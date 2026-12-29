@@ -6012,6 +6012,2706 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "Without a new byte the last one is read for nothing: the reading stops at its first line, before it looks at the mark."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local _physical_sink_active, _physical_sink_generation = false, 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The number is only ever compared with a copy of itself taken earlier, so where it starts cannot be seen."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local _uuid_seeded = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if ok and mode == \"directory\" then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every call of this local helper is a statement of its own: nobody receives the answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every call of this local helper is a statement of its own: nobody receives the answer.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not _uuid_seeded then",
+			"original": "not _uuid_seeded",
+			"replacement": "true",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not _uuid_seeded then",
+			"original": "not _uuid_seeded",
+			"replacement": "false",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not _uuid_seeded then",
+			"original": "not",
+			"replacement": "",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "math.randomseed(math.floor(hs.timer.absoluteTime() / 1000))",
+			"original": "math.randomseed(math.floor(hs.timer.absoluteTime() / 1000))",
+			"replacement": "do end",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "math.randomseed(math.floor(hs.timer.absoluteTime() / 1000))",
+			"original": "/",
+			"replacement": "*",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "math.randomseed(math.floor(hs.timer.absoluteTime() / 1000))",
+			"original": "1000",
+			"replacement": "1001",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "for _ = 1, 5 do math.random() end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "for _ = 1, 5 do math.random() end",
+			"original": "5",
+			"replacement": "6",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "for _ = 1, 5 do math.random() end",
+			"original": "math.random()",
+			"replacement": "do end",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "_uuid_seeded = true",
+			"original": "_uuid_seeded = true",
+			"replacement": "do end",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "_uuid_seeded = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Lua 5.4 already seeds its generator at start, so which random numbers are drawn, and how many are thrown away first, only chooses among equally valid random identifiers."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "for i = 1, 16 do b[i] = math.random(0, 255) end",
+			"original": "16",
+			"replacement": "17",
+			"reason": "The identifier prints the first sixteen bytes by their index, so a seventeenth one is never read."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return obj, false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The second answer is read only when no identity matched, and this line hands over the one that did."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not write_ok then",
+			"original": "not write_ok",
+			"replacement": "false",
+			"reason": "A raise leaves no status, so the check two steps below logs the same sentence and refuses in the same way."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return false, nil",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "The one caller only tests the first answer with « not » and leaves; no answer at all reads the same there.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return false, nil",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "The one caller only tests the first answer with « not » and leaves; no answer at all reads the same there.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return false, nil",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "The one caller only tests the first answer with « not » and leaves; no answer at all reads the same there.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return false, nil",
+			"original": "false, nil",
+			"replacement": "nil",
+			"reason": "The one caller only tests the first answer with « not » and leaves; no answer at all reads the same there.",
+			"occurrence": 4
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not _has_deferred_logs() then return true end",
+			"original": "not _has_deferred_logs()",
+			"replacement": "false",
+			"reason": "The drain is only armed right after a row was queued or found waiting, so the queue is never empty here.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not _has_deferred_logs() then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every call of this local function is a statement of its own, in this file and nowhere else: nobody receives the answer.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return _deferred_log_timer.committed == true",
+			"original": "_deferred_log_timer.committed == true",
+			"replacement": "nil",
+			"reason": "Every call of this local function is a statement of its own, in this file and nowhere else: nobody receives the answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return _deferred_log_timer.committed == true",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "Every call of this local function is a statement of its own, in this file and nowhere else: nobody receives the answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return _deferred_log_timer.committed == true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every call of this local function is a statement of its own, in this file and nowhere else: nobody receives the answer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "scheduled_handle, committed = TimerScheduler.after(delay or 0, function()",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Every caller passes the delay, so the value for a missing one is never used."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if _has_deferred_logs() then",
+			"original": "_has_deferred_logs()",
+			"replacement": "true",
+			"reason": "With an empty queue the called function leaves on its own first line without arming anything.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if scheduled_handle and scheduled_handle.timer ~= nil then",
+			"original": "scheduled_handle and scheduled_handle.timer ~= nil",
+			"replacement": "true",
+			"reason": "The scheduler always hands over a handle; one without a native timer is dropped again by the refusal just below."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if scheduled_handle and scheduled_handle.timer ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The scheduler always hands over a handle; one without a native timer is dropped again by the refusal just below."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not scheduled_handle or scheduled_handle.timer == nil then",
+			"original": "not scheduled_handle or scheduled_handle.timer == nil",
+			"replacement": "false",
+			"reason": "No drain timer was owned when this function got past its first lines, and a handle without a native timer was not kept above, so there is nothing to clear."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not scheduled_handle or scheduled_handle.timer == nil then",
+			"original": "or",
+			"replacement": "and",
+			"reason": "No drain timer was owned when this function got past its first lines, and a handle without a native timer was not kept above, so there is nothing to clear."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "_deferred_log_timer = nil",
+			"original": "_deferred_log_timer = nil",
+			"replacement": "do end",
+			"reason": "No drain timer was owned when this function got past its first lines, and a handle without a native timer was not kept above, so there is nothing to clear.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every call of this local function is a statement of its own, in this file and nowhere else: nobody receives the answer.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "_deferred_log_timer = scheduled_handle",
+			"original": "_deferred_log_timer = scheduled_handle",
+			"replacement": "do end",
+			"reason": "A committed handle always holds its native timer, so the line above has already kept this same handle.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every call of this local function is a statement of its own, in this file and nowhere else: nobody receives the answer.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local rich_str, cur_type, cur_text = \"\", nil, \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "This text is written with the first chunk's own before the kind that allows reading it is set.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if operation.entry == nil then",
+			"original": "operation.entry == nil",
+			"replacement": "true",
+			"reason": "A row is prepared again only before the journal took a receipt of it, and the same detached snapshot then gives a row equal in every field."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local operation = assert(_deferred_log_queue[index], \"keystats deferred-log queue is sparse\")",
+			"original": "\"keystats deferred-log queue is sparse\"",
+			"replacement": "\"\"",
+			"reason": "Rows are only added behind the last one and removed at the front, so there is never a hole for this sentence to name."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if #batch > 0 then",
+			"original": "#batch > 0",
+			"replacement": "true",
+			"reason": "The journal never keeps an empty receipt, and a queue with rows gives at least one or leaves on the line before, so the batch is never empty."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if #batch > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The journal never keeps an empty receipt, and a queue with rows gives at least one or leaves on the line before, so the batch is never empty."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "_queue_deferred_log({ kind = \"typing_snapshot\", value = snapshot })",
+			"original": "\"typing_snapshot\"",
+			"replacement": "\"\"",
+			"reason": "The kind is only compared with the three other kinds, in this file alone; an empty one differs from them as well.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "_queue_deferred_log({ kind = \"typing_snapshot\", value = snapshot })",
+			"original": "\"typing_snapshot\"",
+			"replacement": "\"\"",
+			"reason": "The kind is only compared with the three other kinds, in this file alone; an empty one differs from them as well.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not _has_deferred_logs() then return true end",
+			"original": "not _has_deferred_logs()",
+			"replacement": "false",
+			"reason": "With an empty queue the call below arms nothing, and the function then gives the same answer.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "PhysicalWire.decimal(press.device, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The flag only refuses zero, which the pattern on the line before has already refused."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local RECOVERY_STAGE_RANK = { clear = 0, typing = 1, app_switch = 2, window_switch = 3, system = 4, network = 5 }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The ranks are only tested for being there, never compared with one another."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local RECOVERY_STAGE_RANK = { clear = 0, typing = 1, app_switch = 2, window_switch = 3, system = 4, network = 5 }",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The ranks are only tested for being there, never compared with one another."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local RECOVERY_STAGE_RANK = { clear = 0, typing = 1, app_switch = 2, window_switch = 3, system = 4, network = 5 }",
+			"original": "2",
+			"replacement": "3",
+			"reason": "The ranks are only tested for being there, never compared with one another."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local RECOVERY_STAGE_RANK = { clear = 0, typing = 1, app_switch = 2, window_switch = 3, system = 4, network = 5 }",
+			"original": "3",
+			"replacement": "4",
+			"reason": "The ranks are only tested for being there, never compared with one another."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local RECOVERY_STAGE_RANK = { clear = 0, typing = 1, app_switch = 2, window_switch = 3, system = 4, network = 5 }",
+			"original": "4",
+			"replacement": "5",
+			"reason": "The ranks are only tested for being there, never compared with one another."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local RECOVERY_STAGE_RANK = { clear = 0, typing = 1, app_switch = 2, window_switch = 3, system = 4, network = 5 }",
+			"original": "5",
+			"replacement": "6",
+			"reason": "The ranks are only tested for being there, never compared with one another."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "stored = row.value or \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The column is declared NOT NULL, so a stored value is always there; both texts would be refused as a state anyway."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local started_ns, resumed_at = timer.absoluteTime(), state.offset or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The comparison of the offset with the size a few lines above would already have raised on a missing offset."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "progress.index = math.tointeger(progress.index)",
+			"original": "progress.index = math.tointeger(progress.index)",
+			"replacement": "do end",
+			"reason": "The only caller tests whether a resume point exists and never reads its index."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if device_id == \".\" or device_id == \"..\" or device_id:find(\"/\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "None of the three texts holds a character that Lua patterns treat specially, so searching it as a pattern finds the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "or device_id:find(\"\\\\\", 1, true) or device_id:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "None of the three texts holds a character that Lua patterns treat specially, so searching it as a pattern finds the same.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "or device_id:find(\"\\\\\", 1, true) or device_id:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"reason": "None of the three texts holds a character that Lua patterns treat specially, so searching it as a pattern finds the same.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local facts, detail = Export._typing_rollover_boundaries(ledger, _sq(device_id), false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The flag only fills the list of ids, which nobody reads from the facts of a ledger; only those of the waiting batch are read."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if facts.has_markers and raw_max > (facts.max_id or -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Row numbers start at 1, so every stored one is above both values."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "and not _outbox_covers_typing(db, device_id, facts.max_id or -1) then",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Row numbers start at 1, so asking for those above either value finds the same rows."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if type(device_id) == \"string\" and device_id ~= \"\" and not seen[device_id] then",
+			"original": "type(device_id) == \"string\" and device_id ~= \"\" and not seen[device_id]",
+			"replacement": "true",
+			"reason": "The only caller passes a list of one identifier that its own list has already checked to be a text, not empty and not repeated."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if type(device_id) == \"string\" and device_id ~= \"\" and not seen[device_id] then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The only caller passes a list of one identifier that its own list has already checked to be a text, not empty and not repeated.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if type(device_id) == \"string\" and device_id ~= \"\" and not seen[device_id] then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The only caller passes a list of one identifier that its own list has already checked to be a text, not empty and not repeated."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if type(device_id) == \"string\" and device_id ~= \"\" and not seen[device_id] then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The only caller passes a list of one identifier that its own list has already checked to be a text, not empty and not repeated.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "seen[device_id] = true",
+			"original": "seen[device_id] = true",
+			"replacement": "do end",
+			"reason": "The only caller passes a list of one identifier that its own list has already checked to be a text, not empty and not repeated."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "seen[device_id] = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The only caller passes a list of one identifier that its own list has already checked to be a text, not empty and not repeated."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local device_sql = [[SELECT DISTINCT device_id FROM (",
+			"original": "[[SELECT DISTINCT device_id FROM (\n\t\t\tSELECT device_id FROM events_typing UNION SELECT device_id FROM events_app_switch\n\t\t\tUNION SELECT device_id FROM events_window_switch UNION SELECT device_id FROM events_system\n\t\t) ORDER BY device_id;]]",
+			"replacement": "\"\"",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if type(row.device_id) == \"string\" and row.device_id ~= \"\" then",
+			"original": "type(row.device_id) == \"string\" and row.device_id ~= \"\"",
+			"replacement": "true",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if type(row.device_id) == \"string\" and row.device_id ~= \"\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if type(row.device_id) == \"string\" and row.device_id ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not ok_devices then",
+			"original": "not ok_devices",
+			"replacement": "false",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "Logger.error(LOG, \"Cannot enumerate raw devices for aggregate recovery: %s.\", tostring(device_err))",
+			"original": "Logger.error(LOG, \"Cannot enumerate raw devices for aggregate recovery: %s.\", tostring(device_err))",
+			"replacement": "do end",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs.",
+			"occurrence": 15
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "for i = #device_ids, 1, -1 do",
+			"original": "-",
+			"replacement": "",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "for i = #device_ids, 1, -1 do",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not rebuilding_local then table.insert(device_ids, _device_id); rebuilding_local = true end",
+			"original": "not rebuilding_local",
+			"replacement": "false",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not rebuilding_local then table.insert(device_ids, _device_id); rebuilding_local = true end",
+			"original": "rebuilding_local = true",
+			"replacement": "do end",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not rebuilding_local then table.insert(device_ids, _device_id); rebuilding_local = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The only caller, _publish_rebuilt_partitions, always passes a list of one device, so the branch for a missing list never runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if #device_ids == 0 then return true end",
+			"original": "#device_ids == 0",
+			"replacement": "false",
+			"reason": "The only caller passes one device, so the list is never empty."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if #device_ids == 0 then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The only caller passes one device, so the list is never empty."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "Aggregator.reset_batch()",
+			"original": "Aggregator.reset_batch()",
+			"replacement": "do end",
+			"reason": "The walker holds no pending count here: a flush removes what it wrote, and every refusal, interruption and rotation empties the batch itself.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if math.type(key) ~= \"integer\" or key < 1 or type(event) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The text starts with a bracket or is an empty object, so its decoding only has whole positive numbers as keys.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "plaintext = nil",
+			"original": "plaintext = nil",
+			"replacement": "do end",
+			"reason": "The variable ends with this turn of the loop, and nothing reads it in between."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "processed = math.max(processed, 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The count is only compared with zero by the forced flush that follows, which then sets it to zero."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local decoded_ok, metadata = pcall(json.decode, row.metadata_json or \"{}\")",
+			"original": "\"{}\"",
+			"replacement": "\"\"",
+			"reason": "An empty text decodes to nothing, and nothing adds as little to the row as an empty object does."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local decoded_ok, metadata = pcall(json.decode, row.meta_json or \"{}\")",
+			"original": "\"{}\"",
+			"replacement": "\"\"",
+			"reason": "An empty text decodes to nothing, and nothing adds as little to the row as an empty object does."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if (_unread_rows[device_id] or 0) == 0 then return \"DELETE FROM meta WHERE key=\" .. key .. \";\" end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The walk that has just ended wrote this device's count, so the value for a missing one is never used.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "seen[id] = true; devices[#devices + 1] = id",
+			"original": "seen[id] = true",
+			"replacement": "do end",
+			"reason": "The identifiers come from a DISTINCT query, or from a list of one, so none is met twice."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "seen[id] = true; devices[#devices + 1] = id",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The identifiers come from a DISTINCT query, or from a list of one, so none is met twice."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if #devices == 0 then return true end",
+			"original": "#devices == 0",
+			"replacement": "false",
+			"reason": "The full list always ends with this device, and the other lists hold the one device whose file was imported."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if #devices == 0 then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The full list always ends with this device, and the other lists hold the one device whose file was imported."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "begin_open = false",
+			"original": "begin_open = false",
+			"replacement": "do end",
+			"reason": "Nothing in the protected call can fail after this line, and only a failure reads the flag."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "begin_open = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing in the protected call can fail after this line, and only a failure reads the flag."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local unread_mark = _unread_mark_sql(device) .. \"\\n\"",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Every statement in front of the line break ends with its own semicolon, so the break only separates the lines."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "parts[#parts + 1] = \"UPDATE meta SET value=\" .. _sq(context) .. \" WHERE key='ngram_ctx_json';\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The gap is filled by the next statement, so the same statements are joined in another order, and none depends on another."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "parts[#parts + 1] = \"UPDATE meta SET value=\" .. _sq(AGGREGATE_CACHE_REVISION) .. \" WHERE key='aggregate_cache_revision';\"",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The gap is filled by the next statement, so the same statements are joined in another order, and none depends on another."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "finish_sql = unread_mark .. table.concat(parts, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Every statement in front of the line break ends with its own semicolon, so the break only separates the lines."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "partition(index), detail.days or 0, (timer.absoluteTime() - published_at) / 1e6, (detail.longest_ns or 0) / 1e6)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "One nanosecond still prints as 0 ms.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if snapshot.db:exec(\"DELETE FROM temp.\" .. name .. \" WHERE device_id=\" .. _sq(device) .. \";\") ~= sqlite3.OK then",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "SQLite runs a last statement without its semicolon."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if accepted ~= true then return false, refusal or \"reconstruction refused without a cause\" end",
+			"original": "\"reconstruction refused without a cause\"",
+			"replacement": "\"\"",
+			"reason": "Every refusal inside the protected call gives its reason, so the sentence for a missing one is never used."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local revision = \"0\"",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "The revision is only compared with the revisions 6 and 2, and both texts differ from them."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "revision = tostring(row.value or \"0\")",
+			"original": "\"0\"",
+			"replacement": "\"\"",
+			"reason": "The column is declared NOT NULL, so a stored value is always there."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if db:exec(\"VACUUM INTO \" .. _sq(backup) .. \";\") ~= sqlite3.OK then",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "SQLite runs a last statement without its semicolon."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "committed = true",
+			"original": "committed = true",
+			"replacement": "do end",
+			"reason": "This is the last line of the protected call: when it is reached nothing can fail any more, and only a failure reads the flag."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "committed = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "This is the last line of the protected call: when it is reached nothing can fail any more, and only a failure reads the flag."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if restored and type(ctx) == \"table\" then Aggregator.set_ngram_ctx(ctx) else Aggregator.reset_ngram_ctx() end",
+			"original": "restored and type(ctx) == \"table\"",
+			"replacement": "true",
+			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if restored and type(ctx) == \"table\" then Aggregator.set_ngram_ctx(ctx) else Aggregator.reset_ngram_ctx() end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if restored and type(ctx) == \"table\" then Aggregator.set_ngram_ctx(ctx) else Aggregator.reset_ngram_ctx() end",
+			"original": "Aggregator.reset_ngram_ctx()",
+			"replacement": "do end",
+			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not _pending_rollover then return true end",
+			"original": "not _pending_rollover",
+			"replacement": "false",
+			"reason": "Every caller has just tested or set the flag that says a rotation is pending."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not _pending_rollover then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Every caller has just tested or set the flag that says a rotation is pending."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local error_key = failure_kind .. \":\" .. tostring(failure_detail)",
+			"original": "\":\"",
+			"replacement": "\"\"",
+			"reason": "The two kinds of failure do not start alike, so the key tells them apart without the colon, and it is only compared, never shown."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local ok, decoded = pcall(json.decode, row.value or \"{}\")",
+			"original": "\"{}\"",
+			"replacement": "\"\"",
+			"reason": "The column is declared NOT NULL, so a stored value is always there."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "job.held_until_ns = nil",
+			"original": "job.held_until_ns = nil",
+			"replacement": "do end",
+			"reason": "The clock only grows, so an instant once passed stays passed."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if job.handle == handle then job.handle = nil end",
+			"original": "job.handle == handle",
+			"replacement": "true",
+			"reason": "A recovery arms its next timer only from the slice that this one rings, so the handle kept is always this one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if handle and handle.timer ~= nil then job.handle = handle end",
+			"original": "handle and handle.timer ~= nil",
+			"replacement": "true",
+			"reason": "A handle without a native timer counts as canceled at once, and this function cancels the recovery on the next lines."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "job.stage_cleanup = nil",
+			"original": "job.stage_cleanup = nil",
+			"replacement": "do end",
+			"reason": "The finished job is dropped a few lines below; a job with a copy has already restored its durable mode, the one step that could stop before."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "RECOVERY_SLICE_NS / 1e6)",
+			"original": "1e6",
+			"replacement": "1000001",
+			"reason": "Eight million divided by either number prints as 8."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "assert(_recovery == nil, \"one aggregate recovery at a time\")",
+			"original": "assert(_recovery == nil, \"one aggregate recovery at a time\")",
+			"replacement": "do end",
+			"reason": "Its callers start a recovery only after finding none running."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "assert(_recovery == nil, \"one aggregate recovery at a time\")",
+			"original": "\"one aggregate recovery at a time\"",
+			"replacement": "\"\"",
+			"reason": "Its callers start a recovery only after finding none running."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "job.held_until_ns = seconds > 0 and timer.absoluteTime() + seconds * 1e9 or nil",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "With zero seconds the hold would end at the present instant, which already counts as over."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if _maintenance_request ~= request then return end",
+			"original": "_maintenance_request ~= request",
+			"replacement": "false",
+			"reason": "Every caller passes the request it has just read, and no completion runs in between."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": ".. \" AND json_extract(metadata_json, '$.utc')=\" .. _sq(request.tombstone.metadata.utc) .. \" LIMIT 1\") do",
+			"original": "\" LIMIT 1\"",
+			"replacement": "\"\"",
+			"reason": "The answer only says whether a row exists, and one row or several say the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "\"Metrics export\")",
+			"original": "\"Metrics export\"",
+			"replacement": "\"\"",
+			"reason": "The call is protected and its error text is dropped: only success or failure is read."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if _has_deferred_logs() then _drain_deferred_logs() end",
+			"original": "_has_deferred_logs()",
+			"replacement": "true",
+			"reason": "Draining an empty queue writes nothing, and nobody reads the answer here."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if ctx_snapshot_ok then saved_ngram_ctx_json = ctx_snapshot end",
+			"original": "ctx_snapshot_ok",
+			"replacement": "true",
+			"reason": "What a refused encoding leaves is not the text of a table, so its decoding fails and the same reset follows."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if saved_ngram_ctx_json then",
+			"original": "saved_ngram_ctx_json",
+			"replacement": "true",
+			"reason": "Without a saved context the decoding answers no table, and the same reset as below follows."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if restored_ok and type(restored_ctx) == \"table\" then",
+			"original": "restored_ok and type(restored_ctx) == \"table\"",
+			"replacement": "true",
+			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if restored_ok and type(restored_ctx) == \"table\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "Aggregator.reset_ngram_ctx()",
+			"original": "Aggregator.reset_ngram_ctx()",
+			"replacement": "do end",
+			"reason": "The saved text was encoded from a table by this same function, so it always decodes to a table.",
+			"occurrence": 5
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not timer_handle then return true end",
+			"original": "not timer_handle",
+			"replacement": "false",
+			"reason": "Both callers have already tested that there is a timer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not timer_handle then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Both callers have already tested that there is a timer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if _ingest_timer == timer_handle then _ingest_timer_committed = false end",
+			"original": "_ingest_timer == timer_handle",
+			"replacement": "true",
+			"reason": "Both callers pass the timer this module owns at that moment."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if _ingest_timer == timer_handle then _ingest_timer = nil end",
+			"original": "_ingest_timer == timer_handle",
+			"replacement": "true",
+			"reason": "Both callers pass the timer this module owns at that moment."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if _ingest_timer then return _ingest_timer_committed end",
+			"original": "_ingest_timer",
+			"replacement": "false",
+			"reason": "Both callers start a timer only after finding none."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if _ingest_timer then return _ingest_timer_committed end",
+			"original": "_ingest_timer_committed",
+			"replacement": "nil",
+			"reason": "Both callers start a timer only after finding none."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if ingest_timer then",
+			"original": "ingest_timer",
+			"replacement": "true",
+			"reason": "Without a timer the called function answers at once that there is nothing to stop.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if _deferred_log_timer == deferred_timer then _deferred_log_timer = nil end",
+			"original": "_deferred_log_timer == deferred_timer",
+			"replacement": "true",
+			"reason": "The handle was read from this same variable a few lines above, and canceling it arms no other.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "_device_obj = nil",
+			"original": "_device_obj = nil",
+			"replacement": "do end",
+			"reason": "The next start writes the identity again before the only call that reads it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "_device_id = nil",
+			"original": "_device_id = nil",
+			"replacement": "do end",
+			"reason": "Before the next start only the cleanup of an interrupted rebuild reads it, and that rebuild runs again and names this device before any row is counted."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "device_id = device_obj.device_id",
+			"original": "device_id = device_obj.device_id",
+			"replacement": "do end",
+			"reason": "A published identity is only adopted when its identifier is the one asked for, so the identifier and the paths are the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "paths = _resolve_paths(core_state.LOG_DIR, core_state.CACHE_DIR, device_id)",
+			"original": "paths = _resolve_paths(core_state.LOG_DIR, core_state.CACHE_DIR, device_id)",
+			"replacement": "do end",
+			"reason": "A published identity is only adopted when its identifier is the one asked for, so the identifier and the paths are the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "local ok, decoded = pcall(json.decode, r.value or \"{}\")",
+			"original": "\"{}\"",
+			"replacement": "\"\"",
+			"reason": "The column is declared NOT NULL, so a stored value is always there."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not _ingest_timer then",
+			"original": "not _ingest_timer",
+			"replacement": "true",
+			"reason": "A start only gets here without a timer: one left by a failed start is released before a new start is admitted."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "_physical_sink_generation = _physical_sink_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The number is only compared with a copy of itself taken earlier, and it still changes at each stop without ever coming back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "_physical_sink_generation = _physical_sink_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The number is only compared with a copy of itself taken earlier, and it still changes at each stop without ever coming back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if ingest_timer then",
+			"original": "ingest_timer",
+			"replacement": "true",
+			"reason": "Without a timer the called function answers at once that there is nothing to stop.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if _deferred_log_timer == deferred_timer then _deferred_log_timer = nil end",
+			"original": "_deferred_log_timer == deferred_timer",
+			"replacement": "true",
+			"reason": "The handle was read from this same variable a few lines above, and canceling it arms no other.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if ok_ctx then saved_local_ctx = encoded end",
+			"original": "ok_ctx",
+			"replacement": "true",
+			"reason": "A refused encoding gives an error, not the text of a table: decoding it fails, and the context is then reset exactly as when nothing was saved."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if #name == 1 then return string.upper(name) end",
+			"original": "#name == 1",
+			"replacement": "false",
+			"reason": "A one-character name takes the last line instead, which raises its only character and adds an empty rest: the same text."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if CoreState.is_enabled and action_epoch ~= _last_action_epoch then",
+			"original": "CoreState.is_enabled and action_epoch ~= _last_action_epoch",
+			"replacement": "true",
+			"reason": "The function called leaves at once for an unchanged action; while stopped it only drops the word in progress, as the stopped branch below does, and notes the action, which the next start notes before anything is typed."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if CoreState.is_enabled and action_epoch ~= _last_action_epoch then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The function called leaves at once for an unchanged action; while stopped it only drops the word in progress, as the stopped branch below does, and notes the action, which the next start notes before anything is typed."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "local delay = CoreState.last_time > 0 and math.floor(now - CoreState.last_time) or 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The two differ only for a last key typed during the first millisecond after the Mac booted, before any program runs.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.session_layout    = _cached_layout or \"Unknown\"",
+			"original": "\"Unknown\"",
+			"replacement": "\"\"",
+			"reason": "The layout is always named here: every start writes it, \"Unknown\" included, before the first key can arrive."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if #CoreState.recent_typing_eff > 0 then",
+			"original": "#CoreState.recent_typing_eff > 0",
+			"replacement": "true",
+			"reason": "Removing the last entry of an empty list does nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if #CoreState.recent_typing_eff > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Removing the last entry of an empty list does nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if #CoreState.buffer_text > 0 then",
+			"original": "#CoreState.buffer_text > 0",
+			"replacement": "true",
+			"reason": "An empty text has no last character: the search answers nothing and no correction is kept."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if #CoreState.buffer_text > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty text has no last character: the search answers nothing and no correction is kept."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if ok_off and last_pos then",
+			"original": "ok_off and last_pos",
+			"replacement": "true",
+			"reason": "The text holds at least one byte here, so the search from its end always succeeds with a position, whatever the bytes."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if ok_off and last_pos then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The text holds at least one byte here, so the search from its end always succeeds with a position, whatever the bytes."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if ok_len and char_count and char_count > 1 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A key that types a single character goes through the loop instead, which stores the same character, delay and text once."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not binding then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the subscription reads this answer, and it reads it just after publishing its own binding; the filter writers ignore it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if recorded_at > timestamp_ms then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The value inserted equals the values it would move before: the list is the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "insert_at = insert_at + 1",
+			"original": "insert_at = insert_at + 1",
+			"replacement": "do end",
+			"reason": "Every value inserted is the same time, so their order among themselves changes nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if operation.text ~= \"\" then",
+			"original": "operation.text ~= \"\"",
+			"replacement": "true",
+			"reason": "An empty text has no character to store and counts zero: the same row and the same count.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if operation.text ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty text adds nothing either way (see the line's other entry); only the tool's own marker word, never typed, would be read differently.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "local is_idle = (CoreState.typing_last_active == 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "With nothing typed yet both lists are empty, so the speed is zero whether or not the silence is recognized here."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if CoreState.trigger_roi then",
+			"original": "CoreState.trigger_roi",
+			"replacement": "true",
+			"reason": "The writer has already left unless the engine is on, and every start creates the trigger statistics before it turns the engine on.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "hs.timer.absoluteTime() / 1000000, CoreState.active_app_name or \"Unknown\", Timestamp.now_epoch())",
+			"original": "/",
+			"replacement": "*",
+			"reason": "For a private expansion this time is only checked to be a finite number and never kept."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "hs.timer.absoluteTime() / 1000000, CoreState.active_app_name or \"Unknown\", Timestamp.now_epoch())",
+			"original": "1000000",
+			"replacement": "1000001",
+			"reason": "For a private expansion this time is only checked to be a finite number and never kept."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if accepted then drain_roi() end",
+			"original": "accepted",
+			"replacement": "true",
+			"reason": "A refused expansion queues nothing, and an older row still waiting keeps its own time and leaves with the next key or tick anyway."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "last_flush_time       = hs.timer.absoluteTime() / 1000000,",
+			"original": "/",
+			"replacement": "*",
+			"reason": "Every start writes this time again before the first key, and nothing reads it earlier."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "last_flush_time       = hs.timer.absoluteTime() / 1000000,",
+			"original": "1000000",
+			"replacement": "1000001",
+			"reason": "Every start writes this time again before the first key, and nothing reads it earlier."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "session_generation    = 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared with a copy of itself taken earlier: its first value does not matter."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "typing_last_active    = 0,       -- last typed character, for the live WPM",
+			"original": "0",
+			"replacement": "1",
+			"reason": "With nothing typed yet both lists are empty, so the speed is zero whatever this first time is."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if rich_chunk then table.insert(CoreState.rich_chunks, rich_chunk) end",
+			"original": "rich_chunk",
+			"replacement": "true",
+			"reason": "Adding nothing at the end of a list leaves the list as it is."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "_modifier_context_allowed = allowed",
+			"original": "_modifier_context_allowed = allowed",
+			"replacement": "do end",
+			"reason": "Kept as allowed, it only settles again while still excluded, when no modifier hold and no word can be in progress: the same empty records."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if type(entry.timestamp) == \"number\" then entry.timestamp = Timestamp.format_epoch(entry.timestamp) end",
+			"original": "type(entry.timestamp) == \"number\"",
+			"replacement": "true",
+			"reason": "Every event queued here carries the wall time of this module, always a number."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not _keymap_mod or type(_keymap_mod.is_known_trigger) ~= \"function\" then return nil end",
+			"original": "not _keymap_mod or type(_keymap_mod.is_known_trigger) ~= \"function\"",
+			"replacement": "false",
+			"reason": "The statistics call this question protected and read a failure as they read no answer: the word is not kept."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not _keymap_mod or type(_keymap_mod.is_known_trigger) ~= \"function\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The statistics call this question protected and read a failure as they read no answer: the word is not kept."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not CoreState.trigger_roi then return end",
+			"original": "not CoreState.trigger_roi",
+			"replacement": "false",
+			"reason": "This upkeep only runs on a started engine, and every start creates the trigger statistics.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "local _runtime_generation = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The generation is only compared with an earlier copy of itself: its first value does not matter."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if type(name) == \"string\" and type(code) == \"number\" and not _keycode_to_name[code] then",
+			"original": "type(name) == \"string\" and type(code) == \"number\" and not _keycode_to_name[code]",
+			"replacement": "true",
+			"reason": "The keyboard map only pairs a name with a code or a code with a name; the second kind lands under a name nobody asks for, and which of two names of one key wins is already the unordered walk's choice."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if type(name) == \"string\" and type(code) == \"number\" and not _keycode_to_name[code] then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The keyboard map only pairs a name with a code or a code with a name; the second kind lands under a name nobody asks for, and which of two names of one key wins is already the unordered walk's choice.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if type(name) == \"string\" and type(code) == \"number\" and not _keycode_to_name[code] then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The keyboard map only pairs a name with a code or a code with a name; the second kind lands under a name nobody asks for, and which of two names of one key wins is already the unordered walk's choice.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "Observation.copy({ disabled_apps = CoreState.disabled_apps,",
+			"original": "Observation.copy({ disabled_apps = CoreState.disabled_apps,\n\t\tprivate_filter_enabled = CoreState.private_filter_enabled,\n\t\tsecure_field_filter_enabled = CoreState.secure_field_filter_enabled,\n\t\tsystem_auth_filter_enabled = CoreState.system_auth_filter_enabled })",
+			"replacement": "do end",
+			"reason": "The filters are always booleans, and the list of applications is refused again by the copy taken just below, before anything is installed."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "assert(math.type(capacity) == \"integer\" and capacity > 0, \"Invalid physical observation budget\")",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A budget of zero is refused with the same words by the channel built just below, before anything is installed."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not rawequal(_physical_configuration_binding, binding) then return false end",
+			"original": "not rawequal(_physical_configuration_binding, binding)",
+			"replacement": "false",
+			"reason": "Nothing runs between this second look and the first one, which already took the same binding."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not rawequal(_physical_configuration_binding, binding) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing runs between this second look and the first one, which already took the same binding: this answer is never given."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "local metrics_ui = package.loaded[\"metrics.ui.metrics_typing\"]",
+			"original": "\"metrics.ui.metrics_typing\"",
+			"replacement": "\"\"",
+			"reason": "A window already loaded is answered as it is by the loader just below."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not metrics_ui then",
+			"original": "not metrics_ui",
+			"replacement": "true",
+			"reason": "A window already loaded is answered again, the same one, by the loader."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if _caffeinate_watcher == watcher then _caffeinate_watcher = nil end",
+			"original": "_caffeinate_watcher == watcher",
+			"replacement": "true",
+			"reason": "Nothing replaces the watcher while it stops: a start is refused as long as the stop runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if type(candidate.start) ~= \"function\" then error(\"timer has no start method\") end",
+			"original": "\"timer has no start method\"",
+			"replacement": "\"\"",
+			"reason": "The text of this failure is dropped by the protected call: the start is refused with the name of the timer."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if CoreState.trigger_roi then",
+			"original": "CoreState.trigger_roi",
+			"replacement": "true",
+			"reason": "Before the first start there are no statistics, but nothing may be stored either and dropping the word checks for itself.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.roi_final_pending = true",
+			"original": "CoreState.roi_final_pending = true",
+			"replacement": "do end",
+			"reason": "After this stop the engine is off, so the final row cannot be asked for again before a start, and a start waits until the row has left."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.roi_final_pending = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "After this stop the engine is off, so the final row cannot be asked for again before a start, and a start waits until the row has left."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "_runtime_generation = _runtime_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only equality with an earlier copy is read, and the number still never comes back.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if CoreState.session_start_time > 0 then",
+			"original": "CoreState.session_start_time > 0",
+			"replacement": "true",
+			"reason": "Closing a session that was never opened stores nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if CoreState.session_start_time > 0 then",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Closing a session that was never opened stores nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if CoreState.session_start_time > 0 then",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The two differ only for a session opened during the first millisecond after the Mac booted, before any program runs."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "_event_tap = nil",
+			"original": "_event_tap = nil",
+			"replacement": "do end",
+			"reason": "This local is written in two places and read in none."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if CoreState.ax_observer == observer then CoreState.ax_observer = nil end",
+			"original": "CoreState.ax_observer == observer",
+			"replacement": "true",
+			"reason": "Nothing attaches another observer while this one stops: its stop is a native call that calls nothing back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if type(paused_port) ~= \"function\" or type(pending_port) ~= \"function\" then return {} end",
+			"original": "type(paused_port) ~= \"function\" or type(pending_port) ~= \"function\"",
+			"replacement": "false",
+			"reason": "Asking a port that is not there fails, and the observer reads a failed snapshot, whatever its error, exactly as the empty one given here."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if type(paused_port) ~= \"function\" or type(pending_port) ~= \"function\" then return {} end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Asking a port that is not there fails, and the observer reads a failed snapshot, whatever its error, exactly as the empty one given here."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if type(paused_port) ~= \"function\" or type(pending_port) ~= \"function\" then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The observer turns a snapshot that is no table into an empty one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not stable() then return {} end",
+			"original": "not stable()",
+			"replacement": "false",
+			"reason": "The same comparison with the first state is made again two reads later, before anything is answered.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not stable() then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The observer turns a snapshot that is no table into an empty one.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not stable() then return {} end",
+			"original": "not stable()",
+			"replacement": "false",
+			"reason": "The same comparison with the first state is made again at the next read, before anything is answered.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not stable() then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The observer turns a snapshot that is no table into an empty one.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not stable() or paused ~= paused_after then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The observer turns a snapshot that is no table into an empty one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not stable() or pending ~= pending_after then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The observer turns a snapshot that is no table into an empty one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if generation ~= _runtime_generation then return {} end",
+			"original": "generation ~= _runtime_generation",
+			"replacement": "false",
+			"reason": "Only a start or a stop changes the number, and one made while this answer is read already retires the observer before anything is published."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if generation ~= _runtime_generation then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"reason": "The observer turns a snapshot that is no table into an empty one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.is_secure_field = true",
+			"original": "CoreState.is_secure_field = true",
+			"replacement": "do end",
+			"reason": "The rollback called two lines below closes the context the same way before anything else can run.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.is_secure_field = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The rollback called two lines below closes the context the same way before anything else can run.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "_runtime_generation = _runtime_generation + 1",
+			"original": "_runtime_generation = _runtime_generation + 1",
+			"replacement": "do end",
+			"reason": "The cleanup that begins every start already gave this run a number no earlier run had, and only equality is read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "_runtime_generation = _runtime_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Each stop and each cleanup before a start add one, so a run still never takes the number of an earlier one, and only equality is read.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "_runtime_generation = _runtime_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Only equality with an earlier copy is read, and the number still never comes back.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not _action_listener_registered then",
+			"original": "not _action_listener_registered",
+			"replacement": "true",
+			"reason": "A start only gets here after a complete cleanup, which leaves no listener registered."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.is_secure_field = true",
+			"original": "CoreState.is_secure_field = true",
+			"replacement": "do end",
+			"reason": "The cleanup that begins every start closed the context the same way, and nothing opens it before the first reading of the front application.",
+			"occurrence": 4
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.wpm_activity = WPMActivity.new(Timings.ms(\"ui\", \"wpm_color_hold_ms\"))",
+			"original": "CoreState.wpm_activity = WPMActivity.new(Timings.ms(\"ui\", \"wpm_color_hold_ms\"))",
+			"replacement": "do end",
+			"reason": "The cleanup that begins every start already replaced it by a new one, and nothing is typed in between.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "error(\"caffeinate watcher has no start method\")",
+			"original": "\"caffeinate watcher has no start method\"",
+			"replacement": "\"\"",
+			"reason": "The text of this failure is dropped by the protected call: the start is refused with the name of the watcher."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "_event_tap = true",
+			"original": "_event_tap = true",
+			"replacement": "do end",
+			"reason": "This local is written in two places and read in none."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "_event_tap = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "This local is written in two places and read in none."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.is_secure_field = true",
+			"original": "CoreState.is_secure_field = true",
+			"replacement": "do end",
+			"reason": "The rollback called two lines below closes the context the same way before anything else can run.",
+			"occurrence": 8
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.is_secure_field = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The rollback called two lines below closes the context the same way before anything else can run.",
+			"occurrence": 8
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.foreground_refresh_pending = true",
+			"original": "CoreState.foreground_refresh_pending = true",
+			"replacement": "do end",
+			"reason": "This branch answers no, and the caller writes the same refusal for every answer but yes before anyone can read it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.foreground_refresh_pending = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "This branch answers no, and the caller writes the same refusal for every answer but yes before anyone can read it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.foreground_refresh_pending = true",
+			"original": "CoreState.foreground_refresh_pending = true",
+			"replacement": "do end",
+			"reason": "This branch answers no, and the caller writes the same refusal for every answer but yes before anyone can read it.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "CoreState.foreground_refresh_pending = true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "This branch answers no, and the caller writes the same refusal for every answer but yes before anyone can read it.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if res ~= true then CoreState.foreground_refresh_pending = true end",
+			"original": "res ~= true",
+			"replacement": "false",
+			"reason": "The answer is then no, and the caller writes the same refusal for every answer but yes before anyone can read it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if res ~= true then CoreState.foreground_refresh_pending = true end",
+			"original": "CoreState.foreground_refresh_pending = true",
+			"replacement": "do end",
+			"reason": "The answer is then no, and the caller writes the same refusal for every answer but yes before anyone can read it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if res ~= true then CoreState.foreground_refresh_pending = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The answer is then no, and the caller writes the same refusal for every answer but yes before anyone can read it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not results[1] or results[2] ~= true then CoreState.foreground_refresh_pending = true end",
+			"original": "not results[1] or results[2] ~= true",
+			"replacement": "false",
+			"reason": "Every way to answer no already wrote the refusal, and a failure only comes before the context is read, while the refusal written first still stands."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not results[1] or results[2] ~= true then CoreState.foreground_refresh_pending = true end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A call that failed carries an error and never yes, unless the error is itself the value true, which nothing here raises: the refusal written first still stands."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not results[1] or results[2] ~= true then CoreState.foreground_refresh_pending = true end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every way to answer no already wrote the refusal, and a failure only comes before the context is read, while the refusal written first still stands."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/init.lua",
+			"source": "if not results[1] or results[2] ~= true then CoreState.foreground_refresh_pending = true end",
+			"original": "CoreState.foreground_refresh_pending = true",
+			"replacement": "do end",
+			"reason": "Every way to answer no already wrote the refusal, and a failure only comes before the context is read, while the refusal written first still stands."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not rawequal(_physical_context_binding, binding) then return false end",
+			"original": "not rawequal(_physical_context_binding, binding)",
+			"replacement": "false",
+			"reason": "Nothing runs between this second look and the first one, which already took the same binding."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not rawequal(_physical_context_binding, binding) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing runs between this second look and the first one, which already took the same binding: this answer is never given."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if _ax_value_watch_committed ~= true or element ~= _last_focused_element",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Whatever ends the watch or moves the focus also cancels the pending read, which the line above then turns away."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "local now = hs.timer.absoluteTime() / 1000000",
+			"original": "/",
+			"replacement": "*",
+			"reason": "This time only serves the comparison below, already decided a few lines above on the same clock, which never goes back.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if (now - _state.last_time) > AX_TYPING_WINDOW_MS",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The same silence was already checked a few lines above on the same clock, which never goes back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if (now - _state.last_time) > AX_TYPING_WINDOW_MS",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The same silence was already checked a few lines above on the same clock, which never goes back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "_ax_value_watch_committed = false",
+			"original": "_ax_value_watch_committed = false",
+			"replacement": "do end",
+			"reason": "The line above already closes the observer to every notification, the pending read is canceled on the next one, and a new attachment writes this mark again when it watches a field.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "_ax_value_watch_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The line above already closes the observer to every notification, the pending read is canceled on the next one, and a new attachment writes this mark again when it watches a field.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not observer then return true end",
+			"original": "not observer",
+			"replacement": "false",
+			"reason": "Each of the three callers has an observer in hand when it asks for its release."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not observer then return true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Each of the three callers has an observer in hand when it asks for its release: this answer is never given."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"window\", false)",
+			"original": "mark_context(\"window\", false)",
+			"replacement": "do end",
+			"reason": "The writer around this call already marked the window unread when it began.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"window\", false)",
+			"original": "\"window\"",
+			"replacement": "\"\"",
+			"reason": "The writer around this call already marked the window unread when it began, and nobody reads a mark without a name.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "discard_roi_word()",
+			"original": "discard_roi_word()",
+			"replacement": "do end",
+			"reason": "The window identity was cleared above: the next key, or the next window read, drops the same word before using it.",
+			"occurrence": 4
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"window\", false)",
+			"original": "mark_context(\"window\", false)",
+			"replacement": "do end",
+			"reason": "The resume around this call already marked the window unread when it began.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"window\", false)",
+			"original": "\"window\"",
+			"replacement": "\"\"",
+			"reason": "The resume around this call already marked the window unread when it began, and nobody reads a mark without a name.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "_state.is_private_window = PrivateWindow.matches(title or \"\", get_private_keywords())",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only a window that is not there gets this text, and neither one holds a private marker of any language."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _state or not _log_manager or not _is_paused then return end  -- called before init — silently skip",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The initialization writes the three values together and nothing clears them: they are all there or all missing.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _state or not _log_manager or not _is_paused then return end  -- called before init — silently skip",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The initialization writes the three values together and nothing clears them: they are all there or all missing.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "_last_win_time  = now",
+			"original": "_last_win_time  = now",
+			"replacement": "do end",
+			"reason": "This time is only read while a former title is kept, and the line above has just forgotten it.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "_last_win_time  = now",
+			"original": "_last_win_time  = now",
+			"replacement": "do end",
+			"reason": "This time is only read while a former title is kept, and the line above has just forgotten it.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not activation_event(event_type) then return app_writer(app_name, event_type, app_object) end",
+			"original": "app_writer(app_name, event_type, app_object)",
+			"replacement": "nil",
+			"reason": "For any other event the writer checks the event first, leaves at once and answers nothing: not calling it changes nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if _state.ax_observer == observer then _state.ax_observer = nil end",
+			"original": "_state.ax_observer == observer",
+			"replacement": "true",
+			"reason": "Nothing attaches another observer while this one stops: its stop is a native call that calls nothing back."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "_ax_observer_committed = false",
+			"original": "_ax_observer_committed = false",
+			"replacement": "do end",
+			"reason": "The mark is already down here: it starts down, and the release of a former observer always lowers it first.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"secure\", false)",
+			"original": "mark_context(\"secure\", false)",
+			"replacement": "do end",
+			"reason": "The first line of this attachment already marked the field unread, and nothing marked it read since.",
+			"occurrence": 4
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"secure\", false)",
+			"original": "\"secure\"",
+			"replacement": "\"\"",
+			"reason": "The first line of this attachment already marked the field unread, and nobody reads a mark without a name.",
+			"occurrence": 4
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "local _ax_observer_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every attachment lowers this mark again before it registers the callback that reads it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "local _ax_value_watch_committed = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This mark is only read together with the field in focus, and it is written again whenever one is kept."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "local _last_win_time        = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This time is only read once a former title is kept, which writes it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "return InitGuard.ready(Logger, LOG, _state and _log_manager and _is_paused, func_name, \"M.init()\", \"dependencies not initialized\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The initialization writes the three values together and nothing clears them: they are all there or all missing.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "return InitGuard.ready(Logger, LOG, _state and _log_manager and _is_paused, func_name, \"M.init()\", \"dependencies not initialized\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The initialization writes the three values together and nothing clears them: they are all there or all missing.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "return type(app_name) == \"string\" and app_name ~= \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Both callers have already turned an empty name away; only the tool's own marker word, no application's name, would be read differently."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "assert(math.type(capacity) == \"integer\" and capacity > 0, \"Invalid physical context receipt budget\")",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A budget of zero is refused with the same words by the channel built just below, before anything is installed."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if guard and guard() ~= true then error(\"Physical context sample clock owner unavailable\", 0) end",
+			"original": "guard and guard() ~= true",
+			"replacement": "false",
+			"reason": "The same question is asked again right after the clock, before anything can be published."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if guard and guard() ~= true then error(\"Physical context sample clock owner unavailable\", 0) end",
+			"original": "error(\"Physical context sample clock owner unavailable\", 0)",
+			"replacement": "do end",
+			"reason": "The same question is asked again right after the clock, before anything can be published."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if guard and guard() ~= true then error(\"Physical context sample clock owner unavailable\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The channel drops this text: it answers a failed clock or receipt with words of its own."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if guard and guard() ~= true then error(\"Physical context sample clock owner changed\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The channel drops this text: it answers a failed clock or receipt with words of its own."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if guard and guard() ~= true then error(\"Physical context sample owner unavailable before receipt\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The channel drops this text: it answers a failed clock or receipt with words of its own."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if guard and guard() ~= true then error(\"Physical context sample owner changed during receipt\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The channel drops this text: it answers a failed clock or receipt with words of its own."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ticket == nil then return false end",
+			"original": "ticket == nil",
+			"replacement": "false",
+			"reason": "The channel never owns a missing ticket, and every later step asks it first: the sample still ends with no, before any native read but the pause."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "for _, field in ipairs({ \"app\", \"window\", \"secure\" }) do binding.channel.mark(ticket, field, false) end",
+			"original": "\"app\"",
+			"replacement": "\"\"",
+			"reason": "A permission needs the application, the title and the field read by this very sample: a mark left by an earlier one decides nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "for _, field in ipairs({ \"app\", \"window\", \"secure\" }) do binding.channel.mark(ticket, field, false) end",
+			"original": "\"window\"",
+			"replacement": "\"\"",
+			"reason": "A permission needs the application, the title and the field read by this very sample: a mark left by an earlier one decides nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "for _, field in ipairs({ \"app\", \"window\", \"secure\" }) do binding.channel.mark(ticket, field, false) end",
+			"original": "\"secure\"",
+			"replacement": "\"\"",
+			"reason": "A permission needs the application, the title and the field read by this very sample: a mark left by an earlier one decides nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "for _, field in ipairs({ \"app\", \"window\", \"secure\" }) do binding.channel.mark(ticket, field, false) end",
+			"original": "binding.channel.mark(ticket, field, false)",
+			"replacement": "do end",
+			"reason": "A permission needs the application, the title and the field read by this very sample: a mark left by an earlier one decides nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "for _, field in ipairs({ \"app\", \"window\", \"secure\" }) do binding.channel.mark(ticket, field, false) end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A permission needs the application, the title and the field read by this very sample: a mark left by an earlier one decides nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "binding.channel.mark_app_pid(ticket, nil)",
+			"original": "binding.channel.mark_app_pid(ticket, nil)",
+			"replacement": "do end",
+			"reason": "The process is marked again once the application is read, and a sample that ends earlier decides nothing."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "binding.channel.mark_window_pid(ticket, nil)",
+			"original": "binding.channel.mark_window_pid(ticket, nil)",
+			"replacement": "do end",
+			"reason": "Beginning the sample already forgot the window of the one before."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not rawequal(_physical_context_binding, binding) or not rawequal(_state, state)",
+			"original": "not rawequal(_physical_context_binding, binding) or not rawequal(_state, state)\n\t\t\t\tor not rawequal(_is_paused, pause_port)",
+			"replacement": "false",
+			"reason": "The state and the pause port are written once by the initialization, and a subscriber that left no longer owns the ticket, which every step asks as well."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not rawequal(_physical_context_binding, binding) or not rawequal(_state, state)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The state and the pause port are written once by the initialization, and a subscriber that left no longer owns the ticket, which every step asks as well."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "or not rawequal(_is_paused, pause_port) then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The state and the pause port are written once by the initialization, and a subscriber that left no longer owns the ticket, which every step asks as well."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "or not rawequal(_is_paused, pause_port) then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The state and the pause port are written once by the initialization, and a subscriber that left no longer owns the ticket, which every step asks as well."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller checks the owner again right after this read, before it uses the answer.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Every caller checks the owner again right after this read, before it uses the answer.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every caller checks the owner again right after this read, before it uses the answer.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Every call of this step directly follows the same check.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if type(pause_port) ~= \"function\" then return binding.channel.refuse(\"Missing physical context pause predicate\") end",
+			"original": "type(pause_port) ~= \"function\"",
+			"replacement": "false",
+			"reason": "The initialization refuses a pause port that is no function, and nothing replaces it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if type(pause_port) ~= \"function\" then return binding.channel.refuse(\"Missing physical context pause predicate\") end",
+			"original": "binding.channel.refuse(\"Missing physical context pause predicate\")",
+			"replacement": "nil",
+			"reason": "The initialization refuses a pause port that is no function, and nothing replaces it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if type(pause_port) ~= \"function\" then return binding.channel.refuse(\"Missing physical context pause predicate\") end",
+			"original": "\"Missing physical context pause predicate\"",
+			"replacement": "\"\"",
+			"reason": "The initialization refuses a pause port that is no function, and nothing replaces it."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if original.is_enabled ~= true or paused then return finish({}, paused, function() return false end) end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The permission is only asked for a complete reading, and this one has no application: it is never called."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not ok_app or app == nil then return finish(observed, paused, function() return false end) end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The permission is only asked for a complete reading, and this one has no application: it is never called."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 5
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 6
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 7
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 8
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 9
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 10
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 11
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 12
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 13
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 14
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 15
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "Reading and answering both ask the same question first: the sample still ends with no and no other native read is made.",
+			"occurrence": 16
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "local app_pid = math.type(observed.active_app_pid) == \"integer\" and observed.active_app_pid > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A process numbered zero is refused again by the channel, for the application and for the pair."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "and window_pid > 0 and window_pid or nil)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The channel refuses a window process numbered zero as it does a missing one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_window and window ~= nil then",
+			"original": "ok_window and window ~= nil",
+			"replacement": "true",
+			"reason": "Using an object that was not given fails inside the next protected read, and the part stays unread just the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_window and window ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Using an object that was not given fails inside the next protected read, and the part stays unread just the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_application and window_app ~= nil then",
+			"original": "ok_application and window_app ~= nil",
+			"replacement": "true",
+			"reason": "Using an object that was not given fails inside the next protected read, and the part stays unread just the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_application and window_app ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Using an object that was not given fails inside the next protected read, and the part stays unread just the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_element and app_element ~= nil then",
+			"original": "ok_element and app_element ~= nil",
+			"replacement": "true",
+			"reason": "Using an object that was not given fails inside the next protected read, and the part stays unread just the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_element and app_element ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Using an object that was not given fails inside the next protected read, and the part stays unread just the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_focus and focused ~= nil then",
+			"original": "ok_focus and focused ~= nil",
+			"replacement": "true",
+			"reason": "Using an object that was not given fails inside the next protected read, and the part stays unread just the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_focus and focused ~= nil then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Using an object that was not given fails inside the next protected read, and the part stays unread just the same."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_private and type(private) == \"boolean\" then",
+			"original": "ok_private and type(private) == \"boolean\"",
+			"replacement": "true",
+			"reason": "The comparison of the title with the private words always succeeds with yes or no."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_private and type(private) == \"boolean\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The comparison of the title with the private words always succeeds with yes or no."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "local complete = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The classifier always reports whether it read everything, which writes this value, unless the sample is already lost."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not ok then error(\"Physical context AX observation refused\", 0) end",
+			"original": "\"Physical context AX observation refused\"",
+			"replacement": "\"\"",
+			"reason": "The classifier only notes that the read failed and drops this text."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not ok then error(\"Physical context AX observation refused\", 0) end",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The classifier only notes that the read failed and drops this text."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "return SecureFieldDetector.isElementSecure(proxy, function(known) if current() then complete = known == true end end)",
+			"original": "current()",
+			"replacement": "true",
+			"reason": "A sample whose owner is gone ends just below, whatever was read."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_secure and type(secure) == \"boolean\" and ok_sensitive and type(sensitive) == \"boolean\" then",
+			"original": "ok_secure and type(secure) == \"boolean\" and ok_sensitive and type(sensitive) == \"boolean\"",
+			"replacement": "true",
+			"reason": "The classifier and the list of secure applications always answer yes or no: a failed read is already answered as secure and incomplete."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_secure and type(secure) == \"boolean\" and ok_sensitive and type(sensitive) == \"boolean\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The classifier and the list of secure applications always answer yes or no: a failed read is already answered as secure and incomplete.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_secure and type(secure) == \"boolean\" and ok_sensitive and type(sensitive) == \"boolean\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The classifier and the list of secure applications always answer yes or no: a failed read is already answered as secure and incomplete.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_secure and type(secure) == \"boolean\" and ok_sensitive and type(sensitive) == \"boolean\" then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The classifier and the list of secure applications always answer yes or no: a failed read is already answered as secure and incomplete.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "The channel asks for the permission right after the same check.",
+			"occurrence": 17
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The channel asks for the permission right after the same check.",
+			"occurrence": 17
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "The check made before the receipt refuses the same change, so nothing is published with this answer.",
+			"occurrence": 18
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The check made before the receipt refuses the same change, so nothing is published with this answer.",
+			"occurrence": 18
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "and _state.active_app_pid > 0 and _state.active_app_pid or nil",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The channel refuses a process numbered zero as it does a missing one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_pid and math.type(value) == \"integer\" and value > 0 then pid = value end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The channel refuses a process numbered zero as it does a missing one."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_app and app then",
+			"original": "ok_app and app",
+			"replacement": "true",
+			"reason": "Asking a missing application for its number fails inside the protected call just below, and the window keeps no process either way."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if ok_app and app then",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Asking a missing application for its number fails inside the protected call just below, and the window keeps no process either way."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not current() then return end",
+			"original": "not current()",
+			"replacement": "false",
+			"reason": "The channel asks the same question before it keeps the number.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
+			"original": "not _context_transaction or not _physical_context_binding",
+			"replacement": "false",
+			"reason": "An observer made outside a transaction marks nothing: the mark itself looks for the transaction.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "An observer made outside a transaction marks nothing: the mark itself looks for the transaction.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
+			"original": "not _context_transaction or not _physical_context_binding",
+			"replacement": "true",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
+			"original": "not _context_transaction or not _physical_context_binding",
+			"replacement": "false",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
+			"original": "not",
+			"replacement": "",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"occurrence": 3
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _context_transaction or not _physical_context_binding then return nil end",
+			"original": "not",
+			"replacement": "",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"occurrence": 4
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
+			"original": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"\n\t\t\tand rawequal(pid, _state.active_app_pid))",
+			"replacement": "do end",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
+			"original": "\"secure\"",
+			"replacement": "\"\"",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
+			"original": "==",
+			"replacement": "~=",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"secure\", complete == true and math.type(pid) == \"integer\"",
+			"original": "\"integer\"",
+			"replacement": "\"\"",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "and rawequal(pid, _state.active_app_pid))",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The attachment that follows every one of these readings first marks the field unread, then judges the field in focus itself."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _physical_context_binding and not _context_transaction then return writer(...) end",
+			"original": "not _physical_context_binding and not _context_transaction",
+			"replacement": "false",
+			"reason": "With no subscriber both ways call the writer once and answer the same; with one, every caller is already inside its transaction."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _physical_context_binding and not _context_transaction then return writer(...) end",
+			"original": "not",
+			"replacement": "",
+			"reason": "With no subscriber both ways call the writer once and answer the same; with one, every caller is already inside its transaction.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _physical_context_binding and not _context_transaction then return writer(...) end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "With no subscriber both ways call the writer once and answer the same; with one, every caller is already inside its transaction."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if not _physical_context_binding and not _context_transaction then return writer(...) end",
+			"original": "not",
+			"replacement": "",
+			"reason": "With no subscriber both ways call the writer once and answer the same; with one, every caller is already inside its transaction.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "_expected_context_transaction = previous",
+			"original": "_expected_context_transaction = previous",
+			"replacement": "do end",
+			"reason": "The writer just called takes this value and clears it before it runs, and it was empty before."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "return table.unpack(results, 2, results.n)",
+			"original": "table.unpack(results, 2, results.n)",
+			"replacement": "nil",
+			"reason": "Every caller ignores what the writer answers, and the writer is still called.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "return table.unpack(results, 2, results.n)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "Every caller ignores what the writer answers, and the writer is still called.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "_context_transaction = previous",
+			"original": "_context_transaction = previous",
+			"replacement": "do end",
+			"reason": "Every writer starts a transaction of its own over the last one, and a finished one marks nothing for another subscriber."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if rawequal(_physical_context_binding, binding) then",
+			"original": "rawequal(_physical_context_binding, binding)",
+			"replacement": "true",
+			"reason": "The channel of a subscriber that left is closed: it publishes nothing and refuses nothing any more.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"app\", ok_bundle and ok_path and ok_pid)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The channel also needs the value itself, which a refused read leaves empty: the receipt stays incomplete.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"app\", ok_bundle and ok_path and ok_pid)",
+			"original": "and",
+			"replacement": "or",
+			"reason": "The channel also needs the value itself, which a refused read leaves empty: the receipt stays incomplete.",
+			"occurrence": 2
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if _physical_context_binding and (not _state or not rawequal(_state.ax_observer, observer)",
+			"original": "_physical_context_binding and (not _state or not rawequal(_state.ax_observer, observer)\n\t\t\t\tor watcher ~= observer)",
+			"replacement": "false",
+			"reason": "The next check asks the same three things again; the two only differ for two observers equal without being the same object, and each attachment makes its own."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "if _physical_context_binding and (not _state or not rawequal(_state.ax_observer, observer)",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The next check asks the same three things again; the two only differ for two observers equal without being the same object, and each attachment makes its own."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "or watcher ~= observer) then return end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The next check asks the same three things again; the two only differ for two observers equal without being the same object, and each attachment makes its own."
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"secure\", false)",
+			"original": "mark_context(\"secure\", false)",
+			"replacement": "do end",
+			"reason": "Every writer that ends here already began by marking the field unread: the start of a focus change does, and so does the first line of the attachment.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/context_tracker.lua",
+			"source": "mark_context(\"secure\", false)",
+			"original": "\"secure\"",
+			"replacement": "\"\"",
+			"reason": "Every writer that ends here already began by marking the field unread, and nobody reads a mark without a name.",
+			"occurrence": 1
+		},
+		{
+			"file": "{metrics}/src/macos/engine/journal/log_manager.lua",
+			"source": "if not rebuilding_local then",
+			"original": "not rebuilding_local",
+			"replacement": "true",
+			"reason": "A rebuild of this Mac's own rows runs only inside a recovery, whose end always loads the context again from the cache: what is saved and put back here is replaced."
 		}
 	]
 }
