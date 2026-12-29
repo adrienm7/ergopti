@@ -2736,12 +2736,12 @@ function M.install(ctx)
 
 		-- Completion may already have happened between startup session discovery and
 		-- owner registration. The same terminal path handles that case.
-		local finished, finish_detail = probe_exit_file(false)
+		local finished = probe_exit_file(false)
 		if owner.paused == true then
 			return finish_reattach_dispatch(false)
 		end
 		if finished == nil then
-			do_cancel_reattached(false, finish_detail)
+			do_cancel_reattached(false, "exit_file_probe_failed")
 			return finish_reattach_dispatch(false)
 		end
 		if finished == true then
