@@ -126,8 +126,9 @@ Test("app picker rows: only its own attempt rearms a receipt (bundled-apps)", _A
 ; ======================================
 ; ======================================
 
-; Rewrites the FileDescription of a copied executable to a single letter.
-_APR_ShortDescription(Path, Letter) {
+; Rewrites the FileDescription of a copied executable to a single letter. Units is
+; the length it declares, which counts the final zero or not.
+_APR_ShortDescription(Path, Letter, Units := 2) {
 	Bytes := FileRead(Path, "RAW")
 	Key := "FileDescription"
 	loop (Bytes.Size - 64) // 4 {
@@ -135,7 +136,7 @@ _APR_ShortDescription(Path, Letter) {
 		if NumGet(Bytes, Start, "UShort") != Ord("F") || StrGet(Bytes.Ptr + Start, StrLen(Key), "UTF-16") !== Key
 			continue
 		Value := (Start + (StrLen(Key) + 1) * 2 + 3) & ~3
-		NumPut("UShort", 2, Bytes, Start - 4)
+		NumPut("UShort", Units, Bytes, Start - 4)
 		NumPut("UShort", Ord(Letter), "UShort", 0, Bytes, Value)
 		File := FileOpen(Path, "w")
 		File.RawWrite(Bytes, Bytes.Size)
@@ -151,6 +152,9 @@ _APR_OneLetter() {
 		FileCopy(A_AhkPath, Path, true)
 		AssertTrue(_APR_ShortDescription(Path, "R"), "the copy carries a description to shorten")
 		AssertEqual("R", AppPicker_FileDescription(Path), "a one letter name is a name")
+		FileCopy(A_AhkPath, Path, true)
+		AssertTrue(_APR_ShortDescription(Path, "R", 1))
+		AssertEqual("", AppPicker_FileDescription(Path), "a name without its end is not read")
 	} finally {
 		if FileExist(Path)
 			FileDelete(Path)

@@ -14,6 +14,18 @@
 
 #Requires AutoHotkey v2.0
 
+; A receipt whose save cannot even begin leaves no window behind it.
+TestAppPickerReceipts_Broken() {
+	global _AppPickerActiveReceipts
+	Window := Gui(), List := Window.AddListView("Checked", ["app", "process"]), Handle := Window.Hwnd
+	Receipt := Map("owner", "o", "state", "open", "durable_mode", true)
+	_AppPickerActiveReceipts["o"] := Receipt
+	AssertThrows(() => AppPicker_OnOK(Window, List, (*) => 1, Receipt), "a receipt without its epoch")
+	AssertFalse(DllCall("IsWindow", "Ptr", Handle), "the window is closed")
+}
+Test("app picker receipts: a save that cannot begin closes the window (bundled-apps)",
+	_APK_With.Bind(TestAppPickerReceipts_Broken))
+
 ; Runs Body on fresh picker tables, then puts the driver's back.
 _APX_With(Body) {
 	global _AppPickerOwnerEpochs, _AppPickerActiveReceipts
