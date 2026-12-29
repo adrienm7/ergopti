@@ -3762,7 +3762,7 @@ function _source_recovery.any_open(paths)
 	return false
 end
 
---- The presses consumers took that are still held on the keyboards a new set keeps.
+--- The keys still held on the keyboards a new set keeps, and the presses consumers took.
 --- The application never saw those presses: each keeps its suppression, the key held in
 --- its place and the owner of its release until the finger lifts; its repeats end here.
 --- @param paths table Keyboard source paths now open.
@@ -3772,9 +3772,9 @@ function _source_recovery.kept_presses(paths)
 	local sources, snapshots, lifted = {}, {}, {}
 	for _, path in ipairs(paths) do sources[path] = true end
 	for key, down in pairs(_physical_down) do
-		-- A retained remap hold still needs its original physical source
-		-- for later unplug retirement, even when no consumer swallowed it.
-		if _remap_owned[key] and sources[down.source] then kept.physical[key] = down end
+		-- Every held key stays known with its keyboard: when another one loses events,
+		-- the keys down on this one are read here, and a missing key would go up.
+		if sources[down.source] then kept.physical[key] = down end
 		local modifier = _locks.held_modifier_keys[key]
 		if (_consumed_down[key] or modifier) and sources[down.source] then
 			local snapshot = snapshots[down.source]
@@ -3789,9 +3789,10 @@ function _source_recovery.kept_presses(paths)
 			end
 			-- The kernel can prove a release whose event was lost while the
 			-- descriptor was closed. An unavailable query proves no release.
-			if snapshot.keys ~= nil and snapshot.keys[down.code] ~= true then lifted[key] = down
+			if snapshot.keys ~= nil and snapshot.keys[down.code] ~= true then
+				lifted[key], kept.physical[key] = down, nil
 			else
-				kept.physical[key], kept.modifiers[key] = down, modifier
+				kept.modifiers[key] = modifier
 				kept.consumed[key] = _consumed_down[key] and true or nil
 				kept.releases[key], kept.holds[key] = _consumed_release[key], _consumed_hold[key]
 			end

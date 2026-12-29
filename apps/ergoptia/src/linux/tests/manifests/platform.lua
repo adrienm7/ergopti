@@ -72,6 +72,7 @@ return {
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_consumed_press_ends",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_engine_rows",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_held_press_kept",
+	"tests.unit.platform.input.keyboard_hook.lifecycle.test_held_while_another_loses",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_hook_queries",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_journal_refusals",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_layer_pointer_reports",
