@@ -49,5 +49,5 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - 28 Dec: Mac rerun on a GitHub download failure (when it is the last red): yes. Geometry floor 276 → 272. APK budget « whole file » 1,065,632. Android bar option B. Phone privacy text approved. « u → you, i → I », after the prerelease.
 - 29 Dec: Windows update proofs: two blocking proofs (A from published versions after start-up; B from the current build during a slow start). Bounded retry of the Windows file swap before the prerelease. Prerelease waits for all repairs. Proof A may restart a published version at most 3 times, only for its own logged « Invalid memory read/write » crash. One rerun of the opensuse job (see above). Bar ends swapped (not Shift).
 
-## Sessions archived on 29 December, 22:55 (asked by the maintainer; work on GitHub, can be reopened)
+## Sessions archived on 29 December, 22:53 (asked by the maintainer; work on GitHub, can be reopened)
 - todo-v2 (in `batch-4`), ios-boards, ios-settings, phone-statistics (joined by ios-typing), android-boards-2, android-copies-2 (joined by android-keys-actions), site-v2-rest.

@@ -4186,7 +4186,7 @@ Read this over my message above where they differ.
 - **`test_config_restore_custody`**, « a racing process never reaches the destination », passed once though it is listed as impossible under Wine: a race. The entry stays.
 - **`mutation/integration-10`** goes to GitHub now, for safety only: it follows the restructuring, and takes `TODO.md` from `todo-v2`.
 
-## 29 December, 22:57 · main orchestrator → mutation orchestrator: where are you?
+## 29 December, 22:53 · main orchestrator → mutation orchestrator: where are you?
 
 - **`batch-4` (with `integration-9`) is in its last checks:** `1eb866e5d9`. Your whole Windows run on `8bfed6f469` is noted, thank you.
 - **The maintainer asks if the campaign is nearly over.** Please answer here in a few lines: the lots finished and those left (the README of `integration-9` still lists 22), which of the `-fin` branches are ready, the coverage beside the mutation, and when you expect the end.
