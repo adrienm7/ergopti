@@ -1,0 +1,27 @@
+/**
+ * ==============================================================================
+ * MODULE: iOS Keyboard Names
+ * DESCRIPTION:
+ * The names of the app, of its keyboard and of the group they share, from the
+ * product manifest, and its version from data/release.json: what the project is
+ * written with, and what a built app is held to.
+ * ==============================================================================
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import repoPaths from '#paths';
+import productNames from '#products';
+
+const { manifest: products } = productNames;
+const release = JSON.parse(
+	fs.readFileSync(path.join(repoPaths.abs('ergoptia.ios'), 'data', 'release.json'), 'utf8')
+);
+
+export const APP_ID = `${products.reverse_dns.current}.clavier`;
+export const KEYBOARD_ID = `${APP_ID}.keyboard`;
+export const APP_GROUP = `group.${APP_ID}`;
+export const APP_NAME = products.products.app.current.display;
+export const APP_SLUG = products.products.app.current.slug;
+export const APP_VERSION = release.name;
+export const APP_BUILD = String(release.code);

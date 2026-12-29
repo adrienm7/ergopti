@@ -16,6 +16,8 @@
  *    which skips Swift where no toolchain is: only the job of this gate always has one.
  * 4. Android gave some layouts a last part (« ansi »), and the iOS build, which reads what
  *    Android writes, stopped: only the job with Swift had said so.
+ * 5. An app Xcode did not sign says nothing of the folder it shares: the tools that sign it
+ *    for a free account would ask for none, and the settings would never reach the keyboard.
  * ==============================================================================
  */
 
@@ -24,6 +26,7 @@
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const YAML = require('yaml');
@@ -32,6 +35,7 @@ const Ios = require('../lib/ios-app.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
+const { list, pack, program } = require('./lib/ipa-fixture.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
 const dictionary = (...parts) => repoPaths.rel('dictionary.package', ...parts);
@@ -120,9 +124,108 @@ function checkHost() {
 	assert.match(Ios.unavailable(''), /swift not installed/);
 }
 
+/** The package made for anyone to sign is built by hand, and alone. */
+function checkPackageJob() {
+	const { jobs, on } = YAML.parse(
+		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
+	);
+	assert.deepEqual(on.workflow_dispatch.inputs.what.options, ['simulator', 'ipa']);
+	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
+	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
+	assert.ok(jobs.ipa.steps.some(({ run }) => run === 'npm run build:ios-ipa'));
+}
+
+const IPA_APP = 'Payload/App.app';
+const IPA_KEYBOARD = `${IPA_APP}/PlugIns/Keyboard.appex`;
+const WORDS = `${IPA_KEYBOARD}/carried/words/fr.words`;
+const KEYBOARD_POINT = 'com.apple.keyboard-service';
+
+/** The files of a right package, and the makers of those a fault replaces. */
+function rightPackage(names) {
+	const entitlements = { 'com.apple.security.application-groups': [names.APP_GROUP] };
+	const code = (over) => ({ data: program({ entitlements, ...over }), mode: 0o755 });
+	const info = (id, executable, point) => ({
+		data: Buffer.from(
+			list({
+				CFBundleIdentifier: id,
+				CFBundleExecutable: executable,
+				AppGroup: names.APP_GROUP,
+				CFBundleShortVersionString: names.APP_VERSION,
+				CFBundleVersion: names.APP_BUILD,
+				...(point && { NSExtension: { NSExtensionPointIdentifier: point } })
+			})
+		)
+	});
+	const files = {
+		[`${IPA_APP}/App`]: code(),
+		[`${IPA_APP}/Info.plist`]: info(names.APP_ID, 'App'),
+		[`${IPA_APP}/_CodeSignature/CodeResources`]: { data: Buffer.from('sums') },
+		[`${IPA_KEYBOARD}/Keyboard`]: code({ symbols: [{ name: '_malloc', type: 0x01 }] }),
+		[`${IPA_KEYBOARD}/Info.plist`]: info(names.KEYBOARD_ID, 'Keyboard', KEYBOARD_POINT),
+		[WORDS]: { data: Buffer.from('mots') }
+	};
+	return { files, code, info };
+}
+
+/** What replaces a file of the right package, null taking it away, and what the check then says. */
+function brokenPackages({ KEYBOARD_ID }, { files, code, info }) {
+	const app = (file) => ({ [`${IPA_APP}/App`]: file });
+	const { data } = files[`${IPA_APP}/App`];
+	const extension = (id, point) => ({
+		[`${IPA_KEYBOARD}/Info.plist`]: info(id, 'Keyboard', point)
+	});
+	const leftovers = ['embedded.mobileprovision', 'PlugIns/Tests.xctest/Tests', 'App.dSYM/App'];
+	return [
+		[{ [`${IPA_KEYBOARD}/Keyboard`]: null }, /no Keyboard$/],
+		[{ [`${IPA_APP}/Info.plist`]: null }, /no Info\.plist$/],
+		[app(code({ entitlements: undefined })), /its signature asks null$/],
+		[app(code({ entitlements: {} })), /its signature asks \{\}$/],
+		[app(code({ platform: 7 })), /not for a real device$/],
+		[app({ data }), /not executable$/],
+		[app(code({ symbols: [{ name: '_$s8Keyboard', type: 0x0f }] })), /1 symbols left$/],
+		[app(code({ symbols: [{ name: 'a.swift', type: 0x64 }] })), /1 symbols left$/],
+		[extension('other', KEYBOARD_POINT), /CFBundleIdentifier is other/],
+		[extension(KEYBOARD_ID, 'other'), /not a keyboard$/],
+		[{ [WORDS]: null }, /fr\.words: missing$/],
+		[{ [WORDS]: { data: Buffer.from('old') } }, /not as the build wrote it$/],
+		...leftovers.map((name) => [{ [`${IPA_APP}/${name}`]: { data } }, /has no place here$/])
+	];
+}
+
+/** The check of the package accepts a right one and refuses each fault. */
+async function checkPackage() {
+	const tool = (name) => import(pathToFileURL(repoPaths.abs('ergoptia.ios', 'tools', name)));
+	const names = await tool('app-names.mjs');
+	const { faultsOf } = await tool('check-ipa.mjs');
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ios-package-'));
+	try {
+		const carried = path.join(folder, 'carried');
+		fs.mkdirSync(path.join(carried, 'words'), { recursive: true });
+		fs.writeFileSync(path.join(carried, 'words', 'fr.words'), 'mots');
+		const right = rightPackage(names);
+		const faults = (change) => {
+			const files = Object.entries({ ...right.files, ...change }).filter(([, file]) => file);
+			const file = path.join(folder, 'App.ipa');
+			fs.writeFileSync(file, pack(new Map(files)));
+			return faultsOf(file, carried);
+		};
+		assert.deepEqual(await faults({}), []);
+		for (const [change, fault] of brokenPackages(names, right)) {
+			const said = await faults(change);
+			const isSaid = said.some((line) => fault.test(line));
+			assert.ok(isSaid, `${Object.keys(change)}: ${fault}, not « ${said.join(', ')} »`);
+		}
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
 checkScope();
 checkPlan();
 checkJob();
+checkPackageJob();
 checkSettings();
 checkHost();
-checkLayouts().then(() => console.log(`iOS keyboard: ${Ios.INPUTS.length} inputs of its own OK`));
+checkLayouts()
+	.then(checkPackage)
+	.then(() => console.log(`iOS keyboard: ${Ios.INPUTS.length} inputs of its own OK`));
