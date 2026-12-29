@@ -329,20 +329,6 @@
 		},
 		{
 			"file": "{metrics}/src/linux/engine/aggregate_walker.lua",
-			"source": "local reference = FingerMap.load(\"qwerty\", read_file, Json.decode, path)",
-			"original": "\"qwerty\"",
-			"replacement": "\"\"",
-			"reason": "FingerMap.load reads every layout name other than \"azerty\" as \"qwerty\", so the empty name loads the same lookup."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/aggregate_walker.lua",
-			"source": "if not lookup then return nil end -- Settlement has no typing entry or finger.",
-			"original": "not lookup",
-			"replacement": "false",
-			"reason": "Without a lookup FingerMap.finger_of answers UNKNOWN, and the lines below turn UNKNOWN into the same nil."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/aggregate_walker.lua",
 			"source": "local minute = tonumber(os.date(\"%M\", seconds)) or 0",
 			"original": "0",
 			"replacement": "1",
@@ -880,13 +866,6 @@
 		},
 		{
 			"file": "{metrics}/src/linux/engine/journal/sqlite_child.lua",
-			"source": "reap(n, _child, false)",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The line before marks the child as already waited for, so the function returns before it could kill anything."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_child.lua",
 			"source": "child.stdin = -1",
 			"original": "1",
 			"replacement": "2",
@@ -905,6 +884,664 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The categories hold only letters, spaces and a slash, which mean themselves in a pattern."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "local _persistent_child = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Nothing reads this before a store is open, and every open sets it first."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "_media_terminal_debt = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "This mark is only compared with nil, and false is not nil either."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "_media_terminal_debt = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "This mark is only compared with nil, and false is not nil either."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if not _db_path or not _available then return false end",
+			"original": "not _db_path or not _available",
+			"replacement": "false",
+			"reason": "Every public function that writes first asks whether the store is open, or first reads it, which refuses a closed one."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if not _db_path or not _available then return false end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Every public function that writes first asks whether the store is open, or first reads it, so neither half of this question is ever true here."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if not _db_path or not _available then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every public function that writes first asks whether the store is open, or first reads it, so this answer is never given."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "count = math.max(1, math.floor(tonumber(count) or 1))",
+			"original": "count = math.max(1, math.floor(tonumber(count) or 1))",
+			"replacement": "do end",
+			"reason": "Every caller passes the length of a list it has checked not to be empty, a whole number of at least one, which this line leaves as it is."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "count = math.max(1, math.floor(tonumber(count) or 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "This stands for a missing count, and every caller passes the length of a list."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if not M.is_available() then return nil end",
+			"original": "not M.is_available()",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Every caller has just asked the same question, and the query that follows refuses a closed store with the same missing answer."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "assert(params.utc_offset_min == nil, \"a Linux row's offset is the one of its UTC instant\")",
+			"original": "assert(params.utc_offset_min == nil, \"a Linux row's offset is the one of its UTC instant\")",
+			"replacement": "do end",
+			"reason": "No caller in this file passes the offset, so the check never fails."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "assert(params.utc_offset_min == nil, \"a Linux row's offset is the one of its UTC instant\")",
+			"original": "\"a Linux row's offset is the one of its UTC instant\"",
+			"replacement": "\"\"",
+			"reason": "No caller in this file passes the offset, so the message is never shown."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if not _exec_raw_batch(table.concat(statements, \"\\n\")) then",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return MediaStore.policy(Json.decode(catalogue)), MediaStore.schema_transaction(schema .. \"\\n\" .. purge)",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "The packaged media schema ends with a semicolon, so the purge schema may follow it on the same line."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if current_sql:find(\"linux\", 1, true) then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The searched word holds no pattern character, so a plain search and a pattern search find the same."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "]] .. table.concat(drops, \"\\n\") .. [[",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if not loaded or type(uv.fs_mkdtemp) ~= \"function\" or type(uv.fs_lstat) ~= \"function\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 1,
+			"reason": "Without luv its place holds an error text, which has no functions, and with luv but no fs_mkdtemp the protected call that follows fails: the folder is refused in both cases."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "or dir:sub(#prefix + 1):find(\"[/%z]\") then return nil end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "The two characters added in front are the last of the backup suffix, a letter and a dot, neither of which is searched for."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "local output = _query_output(\"SELECT DISTINCT hex(token) FROM \" .. table_name .. \" WHERE instr(token,'[')>0;\")",
+			"original": "\" WHERE instr(token,'[')>0;\"",
+			"replacement": "\"\"",
+			"reason": "The keys this condition leaves out hold no bracket, so the migration writes nothing for them, and the end of the input or the frame's own semicolon ends the query."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if not _exec_raw_batch(table.concat(statements, \"\\n\")) then",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "}, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "_persistent_child = false",
+			"original": "_persistent_child = false",
+			"replacement": "do end",
+			"reason": "A closed store runs nothing, and every open sets this first."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "_persistent_child = false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "A closed store runs nothing, and every open sets this first."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "assert(type(events) == \"table\" and #events > 0, \"Media batch requires events\")",
+			"original": "\"Media batch requires events\"",
+			"replacement": "\"\"",
+			"reason": "The protected call around this check drops its message; one fixed line is logged."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "assert(type(key) == \"number\" and key % 1 == 0 and key >= 1 and key <= #events, \"Media batch must be dense\")",
+			"original": "\"Media batch must be dense\"",
+			"replacement": "\"\"",
+			"reason": "The protected call around this check drops its message; one fixed line is logged."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "assert(type(source) == \"table\", \"Media event is missing\")",
+			"original": "assert(type(source) == \"table\", \"Media event is missing\")",
+			"replacement": "do end",
+			"reason": "Copying the fields of something that is not a table fails two lines below, inside the same protected call."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "assert(type(source) == \"table\", \"Media event is missing\")",
+			"original": "\"Media event is missing\"",
+			"replacement": "\"\"",
+			"reason": "The protected call around this check drops its message; one fixed line is logged."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "MediaStore.raw_sql(device_id, index, event, Json.encode)",
+			"original": "MediaStore.raw_sql(device_id, index, event, Json.encode)",
+			"replacement": "do end",
+			"reason": "A dry run: the replay and the derived rows built next, in the same protected call, check the action, the key, the source, the device, the application, the time and the duration as strictly."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return _exec(\"BEGIN IMMEDIATE;\\n\" .. table.concat(statements, \"\\n\") .. \"\\nCOMMIT;\", true)",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": ".. \"\\n\" .. Queries.render(\"meta.rev_bump\", \"cli_json\") .. \"\\nCOMMIT;\", true)",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "The rebuild script ends with a semicolon, so the revision statement may follow it on the same line."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if not text_id or not json_id then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "Both names are made from the same row number and both columns are in the sealed list, so they are either both present or both missing."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "assert(kinds[event.kind] == true and type(event.meta) == \"table\", \"Invalid trigger ROI event\")",
+			"original": "\"Invalid trigger ROI event\"",
+			"replacement": "\"\"",
+			"reason": "These rows are only written by a flush, whose protected call drops the message."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "and value == value and value >= 0 and value < math.huge, \"Invalid numeric ROI snapshot\")",
+			"original": "\"Invalid numeric ROI snapshot\"",
+			"replacement": "\"\"",
+			"reason": "These rows are only written by a flush, whose protected call drops the message."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "assert(type(event.meta.session_saved) == \"number\" and type(event.meta.session_fired) == \"number\", \"Incomplete ROI snapshot\")",
+			"original": "\"Incomplete ROI snapshot\"",
+			"replacement": "\"\"",
+			"reason": "These rows are only written by a flush, whose protected call drops the message."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "assert(_media_policy ~= nil, \"Semantic media policy is not admitted\")",
+			"original": "assert(_media_policy ~= nil, \"Semantic media policy is not admitted\")",
+			"replacement": "do end",
+			"reason": "Media rows are only written by a flush that has checked that media are available, and an unsettled flush keeps the store from closing."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "assert(_media_policy ~= nil, \"Semantic media policy is not admitted\")",
+			"original": "\"Semantic media policy is not admitted\"",
+			"replacement": "\"\"",
+			"reason": "Media rows are only written by a flush that has checked that media are available, so the message is never made."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "}) .. \"\\n\" .. Queries.render(\"agg.title_prune\", \"cli_json\", {",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "The title statement ends with a semicolon, so the pruning statement may follow it on the same line."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if body == nil then return nil, false end",
+			"original": "body == nil",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Decoding a missing text gives no table, which the next check refuses with the same answer."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if not ok or type(row) ~= \"table\" or Json.is_array(row) or Json.is_null(row)",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "The query builds one JSON object, never a list or null, and either of those would still be refused for having no date."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "c = math.floor(count), td = math.floor(total_delay or 0),",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The value before this is a number in every case, as the lines that read it end with zero."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "cd = math.floor(delay_count or 0), e = math.floor(error_count or 0),",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The value before this is a number in every case, as the lines that read it end with zero."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "cd = math.floor(delay_count or 0), e = math.floor(error_count or 0),",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The value before this is a number in every case, as the lines that read it end with zero."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "local operation, state = {}, { phase = \"reservation\", child = nil, stopped = false, done = false }",
+			"original": "\"reservation\"",
+			"replacement": "\"\"",
+			"reason": "The first dispatch, made before the operation is handed over, sets the phase again."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "state.read_safe = false",
+			"original": "state.read_safe = false",
+			"replacement": "do end",
+			"reason": "This is only set to true together with the end of the operation, after which nothing is dispatched, so it is not true here."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "assert(type(statement) == \"string\", \"Invalid SQLite flush statement\")",
+			"original": "\"Invalid SQLite flush statement\"",
+			"replacement": "\"\"",
+			"reason": "The protected call around the composition drops its message."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if statement ~= \"\" then statements[#statements + 1] = statement end",
+			"original": "statement ~= \"\"",
+			"replacement": "true",
+			"reason": "An empty statement only adds an empty line to the script."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if statement ~= \"\" then statements[#statements + 1] = statement end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "An empty statement only adds an empty line to the script."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "return WRITE_SETUP .. \"BEGIN IMMEDIATE;\\n\" .. table.concat(statements, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Each of these statements ends with its own semicolon, so SQLite reads the same script without the line break between them."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "elseif state.phase == \"cleanup_retry\" then cleanup()",
+			"original": "state.phase == \"cleanup_retry\"",
+			"replacement": "false",
+			"reason": "A cleanup that could not start ends the operation at once, so an operation that can be tried again is never in this phase."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "elseif state.phase == \"cleanup_retry\" then cleanup()",
+			"original": "\"cleanup_retry\"",
+			"replacement": "\"\"",
+			"reason": "A cleanup that could not start ends the operation at once, so an operation that can be tried again is never in this phase."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "elseif state.phase == \"cleanup_retry\" then cleanup()",
+			"original": "cleanup()",
+			"replacement": "do end",
+			"reason": "A cleanup that could not start ends the operation at once, so an operation that can be tried again is never in this phase."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "elseif state.phase == \"compose_retry\" then",
+			"original": "state.phase == \"compose_retry\"",
+			"replacement": "true",
+			"reason": "Only this phase is left: the four others that can be tried again are answered above."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if state.committed then finish(true)",
+			"original": "state.committed",
+			"replacement": "false",
+			"reason": "After the commit the operation is either cleaning up with a child, ended, or uncertain, and the last two are answered at the top: this is never reached."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if state.committed then finish(true)",
+			"original": "finish(true)",
+			"replacement": "do end",
+			"reason": "After the commit the operation is either cleaning up with a child, ended, or uncertain, and the last two are answered at the top: this is never reached."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "if state.committed then finish(true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "After the commit the operation is either cleaning up with a child, ended, or uncertain, and the last two are answered at the top: this is never reached."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/journal/sqlite_writer.lua",
+			"source": "elseif state.phase == \"cleanup\" then",
+			"original": "state.phase == \"cleanup\"",
+			"replacement": "true",
+			"reason": "Only this phase is left: a child runs in one of four phases and the three others are answered above."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "assert(type(clock) == \"table\" and type(clock.layout) == \"string\", \"Raw metrics require captured physical context\")",
+			"original": "assert(type(clock) == \"table\" and type(clock.layout) == \"string\", \"Raw metrics require captured physical context\")",
+			"replacement": "do end",
+			"reason": "Every caller passes the clock capture_input_clock has just made, whose layout is a family name already checked to be text, so the check never fails."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "assert(type(clock) == \"table\" and type(clock.layout) == \"string\", \"Raw metrics require captured physical context\")",
+			"original": "and",
+			"replacement": "or",
+			"reason": "Every caller passes the clock capture_input_clock has just made, whose layout is a family name already checked to be text, so both halves are always true and either word gives true."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "assert(type(clock) == \"table\" and type(clock.layout) == \"string\", \"Raw metrics require captured physical context\")",
+			"original": "\"Raw metrics require captured physical context\"",
+			"replacement": "\"\"",
+			"reason": "Every caller passes the clock capture_input_clock has just made, whose layout is a family name already checked to be text, so the check never fails and its message is never shown."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "if run then run.closed = true end",
+			"original": "run",
+			"replacement": "false",
+			"reason": "The mark only counts on the last row of an application: the row before the new one is no longer last, a refused write that copies its mark puts the later rows behind it, and the periodic write closes every earlier row itself before it takes the last one out."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "if run then run.closed = true end",
+			"original": "run.closed = true",
+			"replacement": "do end",
+			"reason": "The mark only counts on the last row of an application: the row before the new one is no longer last, a refused write that copies its mark puts the later rows behind it, and the periodic write closes every earlier row itself before it takes the last one out."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "if run then run.closed = true end",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The mark only counts on the last row of an application: the row before the new one is no longer last, a refused write that copies its mark puts the later rows behind it, and the periodic write closes every earlier row itself before it takes the last one out."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "pending.wall_times[#pending.events] = clock.wall_ms / MS_PER_SECOND",
+			"original": "/",
+			"replacement": "*",
+			"occurrence": 3,
+			"reason": "The walk asks for the wall time of generated output only when it is a deletion, and text that cannot be decoded is never one, so the value kept here is never read."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "pending.wall_times[#pending.events] = clock.wall_ms / MS_PER_SECOND",
+			"original": "/",
+			"replacement": "*",
+			"occurrence": 4,
+			"reason": "The walk asks for the wall time of generated output only when it is a deletion, and a single decoded character is never one, so the value kept here is never read."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "if not portable then return false end",
+			"original": "not portable",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "No context means the word in progress was already dropped, and going on without one only drops it again and answers false as well."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "if not portable then return false end",
+			"original": "not portable",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "No context means the word in progress was already dropped, and going on without one drops it again, hands no queued row over without a clock, and answers false as well."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "if not portable then return false end",
+			"original": "not portable",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "No context means the word in progress was already dropped, and going on without one drops it again without looking at the key, hands no queued row over without a clock, and answers false as well."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "_verdict.epoch = _verdict.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "This count is only compared for equality with a copy taken earlier and only grows, so a step of two tells the same as a step of one after a withdrawal that raised."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "if not model or not source then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"reason": "The category file answers both its model and its source or neither of them, so either word refuses the same edits."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "if not may_record() then _capture_boundary = _capture_boundary + 1 end",
+			"original": "+",
+			"replacement": "-",
+			"reason": "This count is only compared for equality with a copy taken earlier, and counting down never meets an earlier value again either."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "if not may_record() then _capture_boundary = _capture_boundary + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "This count is only compared for equality with a copy taken earlier and only grows, so a step of two tells the same as a step of one when recording closes."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "_verdict.epoch = _verdict.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "This count is only compared for equality with a copy taken earlier and only grows, so a step of two tells the same as a step of one for the private window."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "if read == true or (read == nil and not _verdict.withdrawing) then _verdict.epoch = _verdict.epoch + 1 end",
+			"original": "1",
+			"replacement": "2",
+			"reason": "This count is only compared for equality with a copy taken earlier and only grows, so a step of two tells the same as a step of one for the news of a field."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "_verdict.epoch = _verdict.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "This count is only compared for equality with a copy taken earlier and only grows, so a step of two tells the same as a step of one for the private filter."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "_verdict.epoch = _verdict.epoch + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "This count is only compared for equality with a copy taken earlier and only grows, so a step of two tells the same as a step of one for the secure filter."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "if ngram_batch then",
+			"original": "ngram_batch",
+			"replacement": "true",
+			"reason": "Without a batch both readers of it answer empty lists, so nothing is added to the write."
 		},
 		{
 			"file": "{metrics}/src/linux/engine/ledger.lua",
@@ -1245,6 +1882,13 @@
 			"replacement": "\"\"",
 			"occurrence": 3,
 			"reason": "The step only compares the answer of a slice with \"more\" and \"idle\", and an empty text is neither."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/ledger_import.lua",
+			"source": "return table.concat(out, \"\\n\")",
+			"original": "\"\\n\"",
+			"replacement": "\"\"",
+			"reason": "Every statement removing the former rows ends with its own semicolon, so the line breaks between them change nothing."
 		},
 		{
 			"file": "{metrics}/src/linux/engine/ledger_rebuild.lua",

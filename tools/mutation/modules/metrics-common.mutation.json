@@ -1576,13 +1576,6 @@
 			"reason": "Assigning an equal maximum changes nothing."
 		},
 		{
-			"file": "{metrics}/src/common/perf/phase_stats_core.lua",
-			"source": "table.sort(entry.counters, function(a, b) return a.name < b.name end)",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Counter names are unique keys, so no two compared entries are equal."
-		},
-		{
 			"file": "{metrics}/src/common/privacy/network_name.lua",
 			"source": "if not text:find(QUOTED_FIELD, 1, true) then return nil end",
 			"original": "true",
