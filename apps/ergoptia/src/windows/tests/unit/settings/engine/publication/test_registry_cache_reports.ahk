@@ -122,6 +122,12 @@ _RCP_IdentitySources() {
 	for Name in ["migrate.ahk", "manifest_reader.ahk", "config_migration_ops.ahk", "registry_cache.ahk",
 			"helpers.ahk", "inline_tables.ahk", "config_loader.ahk"]
 		AssertTrue(Names.Has(Name), Name . " shapes the cached model")
+	; Another AutoHotkey may parse otherwise: its caches are not reused.
+	Hashed := []
+	Seams.Stub(CryptoSha256, (Text) => (Hashed.Push(Text), "digest"))
+	try AssertEqual("digest", ConfigRegistryCacheCodeIdentity())
+	finally Seams.Restore()
+	AssertContains(Hashed[1], A_AhkVersion . "`n")
 	Seams.Stub(CryptoSha256Bytes, (*) => "short")
 	try _RCA_Refuses(ConfigRegistryCacheCodeIdentity, "parser identity could not be hashed")
 	finally Seams.Restore()
