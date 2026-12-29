@@ -130,3 +130,38 @@ helpers.describe("position observation: a press that ends while its page is aske
 		end)
 	end)
 end)
+
+helpers.describe("position observation: a request the end of the capture meets", function()
+	helpers.it("is not answered by the home row key that waited", function()
+		local told = 0
+		Dispatch.session(nil, function(s)
+			s.hook.set_home_row(Dispatch.HOME_ROW)
+			s.type({ A, 1 })
+			assert(s.hook.capture_position(yes, function() told = told + 1; return true end))
+			s.hook.stop()
+		end)
+		assert_eq(told, 0)
+	end)
+
+	helpers.it("is asked again only by a page that took the key", function()
+		for _, takes in ipairs({ true, false }) do
+			local after
+			Dispatch.session(nil, function(s)
+				assert(s.hook.capture_position(function() after = after and after + 1; return true end, function() after = 0; return takes end))
+				s.type({ A, 1 })
+			end)
+			assert_eq(after, takes and 1 or 0, "takes " .. tostring(takes))
+		end
+	end)
+
+	helpers.it("is not answered when one keyboard's keys were unsure for a moment", function()
+		local told, looks = 0, 0
+		Dispatch.session({ keyboards = { Dispatch.KEYBOARD, Dispatch.SECOND } }, function(s)
+			s.on.reader.capture_pressed_keys = function(capture, ...) looks = looks + 1; return capture(...) end
+			s.on.reader.pressed_keys_current = function() return looks ~= 1 end
+			assert(s.hook.capture_position(yes, function() told = told + 1; return true end))
+			s.type({ A, 1 })
+		end)
+		assert_eq({ told, looks }, { 0, 1 })
+	end)
+end)

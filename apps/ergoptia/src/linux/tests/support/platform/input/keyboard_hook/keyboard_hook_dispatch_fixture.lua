@@ -26,6 +26,10 @@ M.KEYBOARD, M.SECOND, M.MOUSE = "/dev/input/kb0", "/dev/input/kb1", "/dev/input/
 M.KEYBOARD_SLOT, M.SECOND_SLOT = "keyboard:" .. M.KEYBOARD, "keyboard:" .. M.SECOND
 M.MOUSE_SLOT = "pointer:" .. M.MOUSE
 
+--- A home row whose A is Ctrl when held.
+M.HOME_ROW = { keys = { [30] = "ctrl" }, hands = {}, flow = {}, modifiers = { [42] = true }, escape = 1, tap_hold = true,
+	opposite_hand = false, hold_ms = 200, prior_idle_ms = 0, quick_tap_ms = 0, lone_tap_ms = 400 }
+
 -- What the fake layout types: { plain, shifted }.
 local TEXT = { [30] = { "a", "A" }, [31] = { "s", "S" }, [48] = { "b", "B" }, [2] = { "1", "!" }, [3] = { "2", "@" },
 	[57] = { " ", " " } }
