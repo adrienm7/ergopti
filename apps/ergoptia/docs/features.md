@@ -1347,7 +1347,7 @@ Ready themes, light or dark, change every color at once. Each color can also be 
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Darken the background · Opacity of the keys · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Theme · Style of the command keys · Another accent color · Background · Keys · Special keys · Letters · Enter · Background picture
+Settings: Darken the background · Opacity of the keys · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Theme · Night theme · Style of the command keys · Another accent color · Background · Top of the background · Keys · Special keys · Letters · Enter · Background picture
 
 <a id="emoji-style"></a>
 

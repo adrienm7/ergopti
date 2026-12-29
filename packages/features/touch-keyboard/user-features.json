@@ -2010,7 +2010,19 @@
 					"slot:nightTheme",
 					"slot:shareTheme"
 				],
-				"ios": ["theme", "style", "cHot", "cBack", "cKey", "cFn", "cText", "cEnter", "back"]
+				"ios": [
+					"theme",
+					"themeNight",
+					"style",
+					"cHot",
+					"cBack",
+					"cTop",
+					"cKey",
+					"cFn",
+					"cText",
+					"cEnter",
+					"back"
+				]
 			},
 			"systems": {
 				"windows": {

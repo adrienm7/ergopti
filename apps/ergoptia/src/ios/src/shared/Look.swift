@@ -9,11 +9,6 @@ extension UIColor {
 
 /// The colors and sizes of the screen, from the settings.
 struct Look {
-	/// How a key that writes is drawn.
-	enum Shape: String {
-		case relief, flat, outline, bare
-	}
-
 	/// The fonts both phones offer, by the name that Android gives them.
 	private enum Face: String {
 		case plain = "sans-serif"
@@ -34,7 +29,9 @@ struct Look {
 	private let face: Face
 	/// Whether each digit of the pad shows the letters of a telephone. Telephone fields themselves have the pad of iOS.
 	let hasPadLetters: Bool
-	let shape: Shape
+	let shape: KeyLook
+	let outline: KeyOutline
+	let motion: KeyMotion.Kind
 	let sizes: Sizes
 	var barHeight: CGFloat { sizes.hasBar ? sizes.barHeight : 0 }
 	/// The space between two keys, and between two rows.
@@ -75,7 +72,7 @@ struct Look {
 		let isWhole = !hasPicture || UIAccessibility.isReduceTransparencyEnabled || UIAccessibility.isDarkerSystemColorsEnabled
 		solid = isWhole ? 1 : length("solid") / 100
 		palette = Palette(settings, isDark: isDark, needsStrongEdge: UIAccessibility.isDarkerSystemColorsEnabled)
-		shape = settings.choice("look")
+		(shape, outline, motion) = (settings.choice("look"), settings.choice("keyShape"), settings.choice("keyMotion"))
 		(padShape, face) = (settings.choice("padShape"), settings.choice("font"))
 		hasPadLetters = settings.text("padLetters") == "always"
 		(corner, edgeWidth) = (length("round"), length("edgeWidth"))

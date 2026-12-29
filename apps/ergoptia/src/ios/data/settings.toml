@@ -6,7 +6,9 @@
 # row may only change its help, where the shared one speaks of Android. The
 # other rows are those the shared pages leave to code, or that iOS alone has;
 # their lists and defaults still name the shared data where it has them:
-# choices = "file.list", default_of = "file.path", without = ids iOS lacks.
+# choices = "file.list" or several of them, first = the name of the empty choice
+# before them, also = the list of what it may be besides, offered elsewhere,
+# default_of = "file.path", without = ids iOS lacks.
 # needs = ["full_access"] says what iOS allows only then. perMode and perScreen
 # give a value to each way of showing the keyboard, as on Android; « each » makes
 # the rows of what it names: the gestures, the layers; « row » is a row of keys, of
@@ -110,11 +112,15 @@ id = "look"
 title = "Thème et touches"
 symbol = "paintpalette"
 rows = [
-	{ id = "theme", type = "choice", choices = "look.themes", without = ["dynamic"], default_of = "look.themes.0.id", label = "Thème" },
+	{ id = "theme", type = "choice", choices = "look.themes", without = ["dynamic"], also = "themes.ready", default_of = "look.themes.0.id", label = "Thème" },
+	{ id = "slot:readyThemes" },
+	{ id = "themeNight", type = "choice", choices = ["look.themes", "themes.ready"], first = "Le même que le jour", without = ["dynamic"], default = "", label = "Thème de nuit", help = "Porté quand iOS passe en sombre" },
+	{ id = "slot:shareTheme" },
 	{ id = "slot:accents" },
 	{ id = "cHot", type = "color", default = "", label = "Autre couleur d’accent" },
 	{ id = "slot:ownColors" },
 	{ id = "cBack", type = "color", default = "", label = "Fond", when = { id = "theme", in = ["custom"] } },
+	{ id = "cTop", type = "color", default = "", label = "Haut du fond", help = "Le fond va de cette couleur, au-dessus des touches, à l’autre, en dessous", when = { id = "theme", in = ["custom"] } },
 	{ id = "cKey", type = "color", default = "", label = "Touches", when = { id = "theme", in = ["custom"] } },
 	{ id = "cFn", type = "color", default = "", label = "Touches spéciales", when = { id = "theme", in = ["custom"] } },
 	{ id = "cText", type = "color", default = "", label = "Lettres", when = { id = "theme", in = ["custom"] } },
@@ -128,6 +134,7 @@ rows = [
 	{ id = "vivid" },
 	{ id = "commands" },
 	{ id = "look" },
+	{ id = "keyShape" },
 	{ id = "round" },
 	{ id = "edge", help = "Contrastée d’elle-même avec « Augmenter le contraste », dans les réglages d’accessibilité d’iOS" },
 	{ id = "edgeWidth" },
@@ -136,6 +143,7 @@ rows = [
 	{ id = "capitals" },
 	{ id = "bumps" },
 	{ id = "bubble" },
+	{ id = "keyMotion", help = "Quand le doigt quitte la touche. Arrêté en mode économie d’énergie et avec « Réduire les animations », dans les réglages d’accessibilité d’iOS" },
 	{ id = "cornerShift" },
 	{ id = "cornerAlt" },
 	{ id = "cornerBoth" },
@@ -320,14 +328,13 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 "slot:tools" = "the rows tool0 to tool12, numbered as on Android; the others are the dictation, the pictures and the selection of everything, which iOS keeps for itself, and the globe, which it requires"
 "slot:languages" = "word_fr and word_en"
 "slot:themes" = "theme"
+"slot:nightTheme" = "themeNight"
 "slot:between" = "apartOpen, or split_gap without keys between the hands"
 "slot:betweenFlat" = "apart_flatOpen"
 "slot:contacts" = "nameContacts"
 "slot:stand" = "stand and standWidth; the floating keyboard is that of iPadOS"
 
 [skipped.later]
-keyShape = "the shapes of the keys"
-keyMotion = "a struck key that moves"
 openApart = "sizes of their own on the inner screen of a foldable, which no iPhone has"
 height_open = "see openApart"
 width_open = "see openApart"
@@ -339,9 +346,6 @@ space_open = "see openApart"
 lines_open = "see openApart"
 barHeight_open = "see openApart"
 "slot:resetUnfolded" = "see openApart"
-"slot:readyThemes" = "the thirty ready-made themes"
-"slot:nightTheme" = "a theme of its own for the dark mode"
-"slot:shareTheme" = "a theme written as a line of text"
 # Possible, and not written yet.
 # The boards of big keys, with Morse, braille, drawn letters and scanning, are not
 # written yet either: their rows name Android alone, and need no line here.

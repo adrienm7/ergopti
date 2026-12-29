@@ -3,7 +3,7 @@
 import Foundation
 
 /// A color, and what derives others from it.
-public struct Tone: Equatable, Sendable {
+public struct Tone: Equatable, Decodable, Sendable {
 	public let red, green, blue: Double
 
 	public static let white = Tone(red: 1, green: 1, blue: 1)
@@ -32,6 +32,13 @@ public struct Tone: Equatable, Sendable {
 			return value - value * saturation * max(0, min(k, 4 - k, 1))
 		}
 		self.init(red: part(5), green: part(3), blue: part(1))
+	}
+
+	/// A color of the shared data, « #6cb6ff ».
+	public init(from decoder: Decoder) throws {
+		let text = try decoder.singleValueContainer().decode(String.self)
+		guard text.hasPrefix("#"), let tone = Tone(hex: String(text.dropFirst())) else { throw KeyboardDataError("no color: \(text)") }
+		self = tone
 	}
 
 	private var parts: [Double] { [red, green, blue] }
@@ -110,6 +117,8 @@ public struct Palette: Sendable {
 		/// The accent, whatever the theme; the rest is for the theme of the user's own colors.
 		public var accent: Tone?
 		public var back, key, special, ink, enter: Tone?
+		/// The color above the keys, for a background that goes from it to `back`.
+		public var top: Tone?
 
 		public init() {}
 
@@ -117,8 +126,25 @@ public struct Palette: Sendable {
 		init(_ color: (String) -> String) {
 			func tone(_ id: String) -> Tone? { Tone(hex: String(color(id).dropFirst())) }
 			(accent, back, key) = (tone("cHot"), tone("cBack"), tone("cKey"))
-			(special, ink, enter) = (tone("cFn"), tone("cText"), tone("cEnter"))
+			(special, ink, enter, top) = (tone("cFn"), tone("cText"), tone("cEnter"), tone("cTop"))
 		}
+	}
+
+	/// A theme made by hand, whose colors are chosen one by one: the others come from them.
+	public struct Ready: Decodable, Identifiable, Sendable {
+		public let id: String
+		public let name: String
+		/// The one it is listed under.
+		public let group: String
+		let top, back, key, ink, accent: Tone
+		/// Whether every key has a line that stands out.
+		let strong: Bool
+	}
+
+	/// The colors a theme gives, before any of them is moved to read well.
+	private struct Given {
+		var top: Tone?
+		var back, key, ink, accent: Tone
 	}
 
 	/// How the keys that are no letter are dressed.
@@ -196,9 +222,14 @@ public struct Palette: Sendable {
 	private static let edgeDarker = 0.18
 	private static let edgeOffer = 0.35
 	private static let shadowOffer = 0.45
+	/// How much a key that swells changes from one end to the other.
+	private static let swellLight = 0.5
+	private static let swellDark = 0.22
 	/// From this luminance a background counts as light.
 	private static let lightFrom = 0.18
 
+	/// The background: `back` below the keys and `top` above them, the same unless the theme goes from one to the other.
+	public let top: Tone
 	public let back, key, special, ink, dim, pressed, accent, mark, shadow: Tone
 	private let accentInk, deep, vivid, pale, paleInk, enter: Tone
 	private let style: Style
@@ -214,33 +245,58 @@ public struct Palette: Sendable {
 		_ theme: Theme, _ style: Style, star: Star = .style, enter shade: Enter = .deep, edge: Edge = .auto,
 		commands: Int = -75, vivid share: Int = 100, own: Own = Own(), isDark: Bool
 	) {
-		(self.style, self.star, self.edge) = (style, star, edge)
-		let neutral = Palette.neutral
+		self.init(
+			Palette.given(theme, own, isDark: isDark), style, star: star, enter: shade, edge: edge, commands: commands, vivid: share,
+			own: theme == .custom ? own : nil)
+	}
+
+	/// The colors of a ready-made theme, whose accent the user may still change.
+	public init(
+		_ ready: Ready, _ style: Style, star: Star = .style, enter shade: Enter = .deep, edge: Edge = .auto,
+		commands: Int = -75, vivid share: Int = 100, accent: Tone? = nil
+	) {
+		self.init(
+			Given(top: ready.top, back: ready.back, key: ready.key, ink: ready.ink, accent: accent ?? ready.accent), style, star: star,
+			enter: shade, edge: ready.strong && edge == .auto ? .strong : edge, commands: commands, vivid: share, own: nil)
+	}
+
+	private static func given(_ theme: Theme, _ own: Own, isDark: Bool) -> Given {
 		if theme == .custom {
-			accent = own.accent ?? Palette.usualAccent
-			back = own.back ?? Palette.ownBack
-			key = own.key ?? Palette.ownKey
-			// The user picks each color alone: a text too close to what it is written on moves to the nearest shade that reads.
-			ink = (own.ink ?? Palette.ink(on: key)).readable(on: key, Palette.textContrast)
-		} else if let hue = Palette.hues[theme] {
-			accent = own.accent ?? Tone(hue: hue.accent, saturation: 0.55, value: 1)
-			back = Tone(hue: hue.keys, saturation: 0.77, value: 0.22)
-			key = Tone(hue: hue.keys, saturation: 0.62, value: 0.33)
-			ink = .white
-		} else {
-			accent = own.accent ?? Palette.usualAccent
-			let isNight = theme == .dark || (theme == .system && isDark)
-			back = neutral.mixed(with: .white, isNight ? 0.04 : 0.88)
-			key = isNight ? neutral.mixed(with: .white, 0.17) : .white
-			ink = isNight ? neutral.mixed(with: .white, 0.95) : neutral
+			let key = own.key ?? ownKey
+			return Given(
+				top: own.top, back: own.back ?? ownBack, key: key, ink: own.ink ?? ink(on: key), accent: own.accent ?? usualAccent)
 		}
+		if let hue = hues[theme] {
+			return Given(
+				back: Tone(hue: hue.keys, saturation: 0.77, value: 0.22), key: Tone(hue: hue.keys, saturation: 0.62, value: 0.33),
+				ink: .white, accent: own.accent ?? Tone(hue: hue.accent, saturation: 0.55, value: 1))
+		}
+		let accent = own.accent ?? usualAccent
+		guard theme == .dark || (theme == .system && isDark) else {
+			return Given(back: neutral.mixed(with: .white, 0.88), key: .white, ink: neutral, accent: accent)
+		}
+		return Given(
+			back: neutral.mixed(with: .white, 0.04), key: neutral.mixed(with: .white, 0.17), ink: neutral.mixed(with: .white, 0.95),
+			accent: accent)
+	}
+
+	/// - Parameter own: The user's own colors, when they are the theme.
+	private init(
+		_ given: Given, _ style: Style, star: Star, enter shade: Enter, edge: Edge, commands: Int, vivid share: Int, own: Own?
+	) {
+		(self.style, self.star, self.edge) = (style, star, edge)
+		(back, key, accent) = (given.back, given.key, given.accent)
+		top = given.top ?? back
+		// The user picks each color alone: a text too close to what it is written on moves to the nearest shade that reads.
+		ink = given.ink.readable(on: key, Palette.textContrast)
 		let below = back.mixed(with: .black, back.luminance > Palette.lightFrom ? Palette.belowLight : Palette.belowDark)
 		let commands = Double(commands) / 100
-		special = theme == .custom ? own.special ?? key.mixed(with: back, Palette.ownSpecial) : commands < 0 ? key.mixed(with: below, -commands) : key.mixed(with: ink, Palette.lightest * commands)
+		special = own.map { [key, back] in $0.special ?? key.mixed(with: back, Palette.ownSpecial) }
+			?? (commands < 0 ? key.mixed(with: below, -commands) : key.mixed(with: ink, Palette.lightest * commands))
 		shadow = back.mixed(with: .black, back.luminance > Palette.lightFrom ? Palette.shadowLight : Palette.shadowDark)
 		accentInk = Palette.ink(on: accent)
 		deep = accent.readable(on: .white, Palette.deepContrast)
-		let chosen = theme == .custom ? own.enter : nil
+		let chosen = own?.enter
 		vivid = chosen ?? key.mixed(with: Palette.enter(shade, back: back, key: key) ?? deep, Double(share) / 100)
 		pale = Tone.white.mixed(with: accent, 0.1)
 		paleInk = accent.readable(on: pale, Palette.textContrast)
@@ -252,11 +308,24 @@ public struct Palette: Sendable {
 
 	/// The colors the settings give.
 	public init(_ settings: Settings, isDark: Bool, needsStrongEdge: Bool) {
+		self.init(settings, wearing: settings.theme(isDark: isDark), isDark: isDark, needsStrongEdge: needsStrongEdge)
+	}
+
+	/// The colors of a theme, by its name, with everything else as the settings have it.
+	public init(_ settings: Settings, wearing theme: String, isDark: Bool, needsStrongEdge: Bool) {
 		var edge: Edge = settings.choice("edge")
 		if edge == .auto, needsStrongEdge { edge = .strong }
-		self.init(
-			settings.choice("theme"), settings.choice("style"), star: settings.choice("starStyle"), enter: settings.choice("enterColor"),
-			edge: edge, commands: settings.number("commands"), vivid: settings.number("vivid"), own: Own(settings.text), isDark: isDark)
+		var own = Own(settings.text)
+		// The accent the user chose goes with the theme of the day.
+		if theme != settings.text("theme") { own.accent = nil }
+		let (style, star, enter): (Style, Star, Enter) = (settings.choice("style"), settings.choice("starStyle"), settings.choice("enterColor"))
+		let (commands, vivid) = (settings.number("commands"), settings.number("vivid"))
+		if let ready = settings.ready[theme] {
+			self.init(ready, style, star: star, enter: enter, edge: edge, commands: commands, vivid: vivid, accent: own.accent)
+		} else {
+			guard let theme = Theme(rawValue: theme) else { preconditionFailure("no theme \(theme)") }
+			self.init(theme, style, star: star, enter: enter, edge: edge, commands: commands, vivid: vivid, own: own, isDark: isDark)
+		}
 	}
 
 	/// The accent of the app's own pages, as dark or as light as their text needs on white or on black.
@@ -286,8 +355,26 @@ public struct Palette: Sendable {
 	}
 
 	/// What is written straight on the background, whatever the keys look like, and a fainter one.
-	public var inkOnBack: Tone { ink.readable(on: back, Palette.textContrast) }
-	public var dimOnBack: Tone { dim.readable(on: back, Palette.edgeContrast) }
+	public var inkOnBack: Tone { onGround(ink, Palette.textContrast) }
+	public var dimOnBack: Tone { onGround(dim, Palette.edgeContrast) }
+
+	/// The color itself, or its nearest shade that reads both above and below the keys.
+	private func onGround(_ color: Tone, _ least: Double) -> Tone {
+		let low = color.readable(on: back, least)
+		if top == back || low.contrast(with: top) >= least { return low }
+		let high = color.readable(on: top, least)
+		if high.contrast(with: back) >= least { return high }
+		// Two ends too far apart for any shade of it: the one of black and white that reads best where it reads worst.
+		func worst(_ ink: Tone) -> Double { min(ink.contrast(with: back), ink.contrast(with: top)) }
+		return worst(.black) >= worst(.white) ? .black : .white
+	}
+
+	/// The end of a key that swells, at its top when the key is light and at its bottom when it is dark: away from the
+	/// letter, which only reads better on it.
+	public func swelled(_ fill: Tone) -> (tone: Tone, isAtTop: Bool) {
+		let isLight = fill.luminance > Palette.lightFrom
+		return (isLight ? fill.mixed(with: .white, Palette.swellLight) : fill.mixed(with: .black, Palette.swellDark), isLight)
+	}
 	/// What is written on the color of the letters.
 	public var inkOnInk: Tone { back.readable(on: ink, Palette.textContrast) }
 
@@ -351,7 +438,7 @@ public struct Palette: Sendable {
 		case (.gradient, _): return dress(on: special.mixed(with: accent, 0.05 + 0.5 * place * place))
 		case (_, .space): return Dress(fill: key, ink: ink, isPill: isFloating)
 		case (.glow, .star), (.floating, .star): return Dress(fill: pale, ink: paleInk, isPill: isFloating)
-		case (.floating, _): return Dress(fill: back, ink: ink.readable(on: back, Palette.textContrast), isPill: true, isBare: true)
+		case (.floating, _): return Dress(fill: back, ink: inkOnBack, isPill: true, isBare: true)
 		case (.glow, _): return dress(on: special.mixed(with: accent, 0.04))
 		case (.plain, _): return dress(on: special)
 		}

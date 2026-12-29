@@ -13745,6 +13745,16 @@
 					]
 				},
 				{
+					"id": "themeNight",
+					"name": {
+						"en": "Night theme",
+						"fr": "Thème de nuit"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
 					"id": "style",
 					"name": {
 						"en": "Style of the command keys",
@@ -13769,6 +13779,16 @@
 					"name": {
 						"en": "Background",
 						"fr": "Fond"
+					},
+					"systems": [
+						"ios"
+					]
+				},
+				{
+					"id": "cTop",
+					"name": {
+						"en": "Top of the background",
+						"fr": "Haut du fond"
 					},
 					"systems": [
 						"ios"
@@ -14158,7 +14178,8 @@
 						"fr": "Forme"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -14168,7 +14189,8 @@
 						"fr": "Mouvement"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],

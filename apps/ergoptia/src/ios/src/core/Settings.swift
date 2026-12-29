@@ -72,6 +72,9 @@ public struct SettingsCatalog: Decodable, Sendable {
 		/// The choices, and how each is called.
 		public let values: [Value]?
 		public let names: [String]?
+		/// Values it may have besides, which are offered elsewhere than in its list, and how each is called.
+		let alsoValues: [Value]?
+		let alsoNames: [String]?
 		public let min: Int?
 		public let max: Int?
 		public let step: Int?
@@ -95,11 +98,16 @@ public struct SettingsCatalog: Decodable, Sendable {
 		/// The values to choose from, each with its name.
 		public var choices: [(value: Value, name: String)] { Array(zip(values ?? [], names ?? [])) }
 
+		/// The same with the value in force, when it is one that is offered elsewhere.
+		public func choices(with value: Value) -> [(value: Value, name: String)] {
+			choices + zip(alsoValues ?? [], alsoNames ?? []).filter { $0.0 == value }.map { ($0.0, $0.1) }
+		}
+
 		/// Whether a value may be stored: a file of another version may hold what this one no longer offers.
 		func accepts(_ value: Value) -> Bool {
 			switch (type, value) {
 			case (.switch, .flag), (.text, .text), (.row, .text): return true
-			case (.choice, _): return values?.contains(value) ?? false
+			case (.choice, _): return values?.contains(value) ?? false || alsoValues?.contains(value) ?? false
 			case (.color, .text(let text)): return text.isEmpty || Tone(hex: String(text.dropFirst())).map { $0.hex == text } ?? false
 			case (.slider, .number(let number)): return number >= (min ?? number) && number <= (max ?? number)
 			default: return false
@@ -135,9 +143,17 @@ public struct SettingsCatalog: Decodable, Sendable {
 		public let back, key, accent: String
 	}
 
+	/// What the ready-made themes are listed under.
+	public struct ThemeGroup: Decodable, Identifiable, Sendable {
+		public let id: String
+		public let name: String
+	}
+
 	public let pages: [Page]
 	public let accents: [Accent]
 	public let sets: [ColorSet]
+	public let themeGroups: [ThemeGroup]
+	public let readyThemes: [Palette.Ready]
 	/// What may stand in a row of keys, and the rows ready to be taken.
 	public let actions: [RowKeys.Action]
 	public let rows: [RowKeys.Model]
@@ -212,6 +228,8 @@ public struct Settings: Sendable {
 	private let rows: [String: SettingsCatalog.Row]
 	/// What each setting has until the user changes it, when that is another setting and not its default.
 	private let followed: [String: String]
+	/// The themes made by hand, by name.
+	let ready: [String: Palette.Ready]
 	var saved: Saved
 
 	/// - Parameter json: What `encoded()` gave, or nil before the first change.
@@ -229,6 +247,7 @@ public struct Settings: Sendable {
 			if row.perScreen == true { followed[Settings.name(row, .split)] = Settings.name(row, .narrow) }
 		}
 		(self.rows, self.followed) = (rows, followed)
+		ready = Dictionary(uniqueKeysWithValues: catalog.readyThemes.map { ($0.id, $0) })
 		var saved = try json.map { try JSONDecoder().decode(Saved.self, from: $0) } ?? Saved(values: [:], families: [:])
 		saved.values = saved.values.filter { rows[$0.key]?.accepts($0.value) ?? false }
 		self.saved = saved
@@ -378,11 +397,23 @@ public struct Settings: Sendable {
 
 	public mutating func set(family: String, _ isOn: Bool) { saved.families[family] = isOn }
 
+	/// The theme to wear: the one of the night while the system is dark, when the user chose one.
+	func theme(isDark: Bool) -> String {
+		let night = text("themeNight")
+		return isDark && !night.isEmpty ? night : text("theme")
+	}
+
+	/// Wears a ready-made theme, with its own accent.
+	public mutating func wear(_ theme: Palette.Ready) {
+		self["theme"] = .text(theme.id)
+		restore("cHot")
+	}
+
 	/// Takes the three colors of a set, and leaves the others to them.
 	public mutating func take(_ set: SettingsCatalog.ColorSet) {
 		self["theme"] = .text(Palette.Theme.custom.rawValue)
 		for (id, color) in [("cBack", set.back), ("cKey", set.key), ("cHot", set.accent)] { self[id] = .text(color) }
-		for id in ["cFn", "cText", "cEnter"] { restore(id) }
+		for id in ["cTop", "cFn", "cText", "cEnter"] { restore(id) }
 	}
 
 	/// When the user asked to forget the words learned. Only the keyboard holds them: it forgets what is older.

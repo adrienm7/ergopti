@@ -155,6 +155,7 @@ const FILES = {
 		])
 	),
 	look: common('look'),
+	themes: common('themes'),
 	shapes: common('shapes'),
 	arrangements: common('arrangements'),
 	gestures: common('gestures'),
@@ -281,7 +282,7 @@ function each(row) {
 
 /** A row as the keyboard reads it: its choices and its default written out. */
 function completed(own, shared) {
-	const { default_of: source, without = [], ...rest } = own;
+	const { default_of: source, without = [], also, first, ...rest } = own;
 	const isShared = !own.type;
 	if (isShared) {
 		const extra = Object.keys(own).filter(
@@ -311,9 +312,17 @@ function completed(own, shared) {
 	// What only code draws has its own texts there.
 	if (type === 'slot') return { id: own.id, type, label: '', default: '', when };
 	if (choices) {
-		const list = named(choices).filter((choice) => !without.includes(choice.id));
+		const list = [choices]
+			.flat()
+			.flatMap(named)
+			.filter((choice) => !without.includes(choice.id));
+		if (first) list.unshift({ id: '', name: first });
 		row.values = list.map((choice) => choice.id ?? choice.keys);
 		row.names = list.map((choice) => choice.name);
+	}
+	if (also) {
+		row.alsoValues = named(also).map((choice) => choice.id);
+		row.alsoNames = named(also).map((choice) => choice.name);
 	}
 	return { id: own.id, type, label, help, min, max, step, unit, when, ...row };
 }
@@ -358,6 +367,7 @@ function checkedPages() {
 function settings() {
 	const pages = checkedPages();
 	const { accents, sets } = FILES.look;
+	const { groups: themeGroups, ready: readyThemes } = FILES.themes;
 	const { actions, androidOnly, bottom } = FILES.arrangements;
 	fs.writeFileSync(
 		path.join(RESOURCES, 'settings.json'),
@@ -365,6 +375,8 @@ function settings() {
 			pages,
 			accents,
 			sets,
+			themeGroups,
+			readyThemes,
 			actions: actions.filter(({ id }) => !androidOnly.includes(id)),
 			rows: bottom
 		})

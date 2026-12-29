@@ -402,6 +402,10 @@
 		"theme": {
 			"label": "Theme"
 		},
+		"themeNight": {
+			"label": "Night theme",
+			"help": "Worn while iOS is dark"
+		},
 		"style": {
 			"label": "Style of the command keys"
 		},
@@ -812,6 +816,10 @@
 		},
 		"cBack": {
 			"label": "Background"
+		},
+		"cTop": {
+			"label": "Top of the background",
+			"help": "The background goes from this color, above the keys, to the other one, below"
 		},
 		"cKey": {
 			"label": "Keys"

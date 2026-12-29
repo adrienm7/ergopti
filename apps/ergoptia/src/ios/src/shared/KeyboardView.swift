@@ -127,9 +127,13 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private var readied: Double?
 	private var touched = ProcessInfo.processInfo.systemUptime
 	private var glow: Timer?
+	private var motion: KeyMotion
+	/// Draws the keys that move, and rests while none does.
+	private var mover: CADisplayLink?
 
 	var look: Look {
 		didSet {
+			if look.motion != oldValue.motion { motion = KeyMotion(look.motion) }
 			shown = nil
 			refresh()
 		}
@@ -151,6 +155,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	init(model: KeyboardModel, look: Look) {
 		self.model = model
 		self.look = look
+		motion = KeyMotion(look.motion)
 		super.init(frame: .zero)
 		isMultipleTouchEnabled = true
 		contentMode = .redraw
@@ -233,13 +238,15 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	override func draw(_ rect: CGRect) { Pace.measure(.drawing) { drawKeys(in: rect) } }
 
 	private func drawKeys(in rect: CGRect) {
-		for key in model.board.keys where frame(key).insetBy(dx: -look.space, dy: -look.lines).intersects(rect) { draw(key) }
+		for key in model.board.keys where frame(key).insetBy(dx: -look.space, dy: -look.lines).intersects(rect) { drawMoving(key) }
+		drawWaves()
 		if look.hasBubble, let touch = order.last, let press = presses[touch], !press.isSpent, !press.draws { drawBubble(press) }
 		for press in presses.values where press.draws { drawTrace(press.trace ?? []) }
 	}
 
 	private func draw(_ key: Key) {
 		let frame = frame(key)
+		let isPill = isPill(key)
 		let palette = look.palette
 		let isActive = model.isActive(key)
 		let place = Double((key.x + key.width / 2) / model.board.width)
@@ -250,7 +257,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		let isDigit = isPad && key.kind == .text
 		let isAlone = isDigit && look.padShape == .bare
 		if isPressed || !(dress.isBare || isAlone) {
-			drawShape(frame, fill, isPill: dress.isPill || (isDigit && look.padShape == .round), isStrong: isStrong)
+			drawShape(frame, fill, isPill: isPill, isStrong: isStrong)
 		}
 		// Without a key around it, a sign stands on the background.
 		let isLoose = (look.shape == .bare || look.shape == .outline || isAlone) && !isStrong
@@ -290,11 +297,53 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		}
 	}
 
+	/// Whether a key has two round ends, whatever the form of the others.
+	private func isPill(_ key: Key) -> Bool {
+		let place = Double((key.x + key.width / 2) / model.board.width)
+		return look.palette.dress(key.kind, at: place, isActive: model.isActive(key)).isPill
+			|| (isPad && key.kind == .text && look.padShape == .round)
+	}
+
+	/// The outline of a key in the form the user chose, some points inside its place.
+	private func outline(_ frame: CGRect, isPill: Bool, inset: CGFloat = 0) -> UIBezierPath {
+		let place = frame.insetBy(dx: inset, dy: inset)
+		if isPill { return UIBezierPath(roundedRect: place, cornerRadius: place.height / 2) }
+		let corner = max(0, min(look.corner, frame.height / 2) - inset)
+		if look.outline == .round { return UIBezierPath(roundedRect: place, cornerRadius: corner) }
+		func point(_ at: SIMD2<Double>) -> CGPoint { CGPoint(x: place.minX + at.x, y: place.minY + at.y) }
+		let (start, steps) = look.outline.steps(width: place.width, height: place.height, corner: corner)
+		let path = UIBezierPath()
+		path.move(to: point(start))
+		for step in steps {
+			switch step {
+			case .line(let end): path.addLine(to: point(end))
+			case .curve(let end, let one, let two): path.addCurve(to: point(end), controlPoint1: point(one), controlPoint2: point(two))
+			}
+		}
+		path.close()
+		return path
+	}
+
+	/// Fills a key, from a shade to another when keys swell.
+	private func fillShape(_ path: UIBezierPath, _ fill: Tone, isStrong: Bool) {
+		func seen(_ tone: Tone) -> UIColor { isStrong ? UIColor(tone) : look.seen(tone) }
+		seen(fill).setFill()
+		guard look.shape == .swell, let context = UIGraphicsGetCurrentContext() else { return path.fill() }
+		let end = look.palette.swelled(fill)
+		let colors = (end.isAtTop ? [end.tone, fill] : [fill, end.tone]).map { seen($0).cgColor }
+		guard let gradient = CGGradient(colorsSpace: nil, colors: colors as CFArray, locations: nil) else { return path.fill() }
+		context.saveGState()
+		path.addClip()
+		let bounds = path.bounds
+		context.drawLinearGradient(
+			gradient, start: CGPoint(x: bounds.midX, y: bounds.minY), end: CGPoint(x: bounds.midX, y: bounds.maxY), options: [])
+		context.restoreGState()
+	}
+
 	private func drawShape(_ frame: CGRect, _ fill: Tone, isPill: Bool, isStrong: Bool) {
-		let corner = isPill ? frame.height / 2 : min(look.corner, frame.height / 2)
 		if look.shape == .bare, !isStrong { return }
 		if look.shape == .outline, !isStrong {
-			let line = UIBezierPath(roundedRect: frame.insetBy(dx: Size.outline / 2, dy: Size.outline / 2), cornerRadius: corner)
+			let line = outline(frame, isPill: isPill, inset: Size.outline / 2)
 			line.lineWidth = Size.outline
 			UIColor(look.palette.dimOnBack).setStroke()
 			return line.stroke()
@@ -302,13 +351,11 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		// Under a key one sees through, its shadow would darken it.
 		if look.shape == .relief, isStrong || look.solid == 1 {
 			UIColor(look.palette.shadow).setFill()
-			UIBezierPath(roundedRect: frame.offsetBy(dx: 0, dy: Size.relief), cornerRadius: corner).fill()
+			outline(frame.offsetBy(dx: 0, dy: Size.relief), isPill: isPill).fill()
 		}
-		(isStrong ? UIColor(fill) : look.seen(fill)).setFill()
-		UIBezierPath(roundedRect: frame, cornerRadius: corner).fill()
+		fillShape(outline(frame, isPill: isPill), fill, isStrong: isStrong)
 		if let edge = look.palette.edge(of: fill) {
-			let inset = look.edgeWidth / 2
-			let line = UIBezierPath(roundedRect: frame.insetBy(dx: inset, dy: inset), cornerRadius: max(0, corner - inset))
+			let line = outline(frame, isPill: isPill, inset: look.edgeWidth / 2)
 			line.lineWidth = look.edgeWidth
 			UIColor(edge).setStroke()
 			line.stroke()
@@ -442,6 +489,69 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		line.stroke()
 	}
 
+	// ======= Movement =======
+
+	/// Whether nothing may move for pleasure alone.
+	private var isStill: Bool { UIAccessibility.isReduceMotionEnabled || look.isCalm }
+
+	/// Draws a key, smaller or under a color that leaves while it moves.
+	private func drawMoving(_ key: Key) {
+		guard let moving = motion.look(key, at: ProcessInfo.processInfo.systemUptime), let context = UIGraphicsGetCurrentContext() else {
+			return draw(key)
+		}
+		let frame = frame(key)
+		context.saveGState()
+		context.translateBy(x: frame.midX, y: frame.midY)
+		context.scaleBy(x: moving.size, y: moving.size)
+		context.translateBy(x: -frame.midX, y: -frame.midY)
+		draw(key)
+		context.restoreGState()
+		if moving.cover == 0 { return }
+		UIColor(look.palette.pressed).withAlphaComponent(moving.cover).setFill()
+		outline(frame, isPill: isPill(key)).fill()
+	}
+
+	/// The lines that leave the struck keys, over the ones around them.
+	private func drawWaves() {
+		let now = ProcessInfo.processInfo.systemUptime
+		for key in model.board.keys {
+			guard let wave = motion.look(key, at: now)?.wave else { continue }
+			let line = outline(frame(key), isPill: isPill(key), inset: -wave.distance)
+			line.lineWidth = wave.width
+			UIColor(look.palette.mark).withAlphaComponent(wave.force).setStroke()
+			line.stroke()
+		}
+	}
+
+	/// The finger of a key left it: the key moves from now on.
+	private func move(_ key: Key) {
+		motion.left(key, at: ProcessInfo.processInfo.systemUptime, isCalm: isStill)
+		guard motion.has(key), mover == nil else { return }
+		let link = CADisplayLink(target: self, selector: #selector(moveKeys))
+		link.add(to: .main, forMode: .common)
+		mover = link
+	}
+
+	@objc private func moveKeys() {
+		let far = look.motion == .wave ? KeyMotion.far : 0
+		for key in model.board.keys where motion.has(key) {
+			setNeedsDisplay(frame(key).insetBy(dx: -look.space - far, dy: -look.lines - far))
+		}
+		motion.rest(ProcessInfo.processInfo.systemUptime)
+		if !motion.moves(ProcessInfo.processInfo.systemUptime) { rest() }
+	}
+
+	/// A link keeps its view alive: it goes with the last movement, or with the view.
+	private func rest() {
+		mover?.invalidate()
+		mover = nil
+	}
+
+	override func willMove(toWindow window: UIWindow?) {
+		super.willMove(toWindow: window)
+		if window == nil { rest() }
+	}
+
 	// ======= Star =======
 
 	/// Tells whether the star would write a hotstring now.
@@ -465,7 +575,6 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 		guard star.glows, let since = look.glowsAlways ? now : readied.map({ now - $0 }) else {
 			return drawText(Hotstrings.magic, center, size, frame.width, ink)
 		}
-		let isStill = UIAccessibility.isReduceMotionEnabled || look.isCalm
 		let isMoving = star.turns && !isStill
 		let risen = look.glowsAlways || isStill ? 1 : min(1, since / KeyboardView.glowIn)
 		let turn = isMoving ? (1 - cos(2 * .pi * since / look.glowTurn)) / 2 : 0
@@ -491,8 +600,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	private func drawOutline(_ frame: CGRect, _ color: Tone) {
-		let inset = Size.outline / 2
-		let line = UIBezierPath(roundedRect: frame.insetBy(dx: inset, dy: inset), cornerRadius: max(0, look.corner - inset))
+		let line = outline(frame, isPill: false, inset: Size.outline / 2)
 		line.lineWidth = Size.outline
 		UIColor(color).setStroke()
 		line.stroke()
@@ -722,6 +830,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	}
 
 	private func finish(_ touch: UITouch) {
+		if let press = presses[touch], !press.draws { move(press.key) }
 		if let press = presses[touch], press.holdsLayer, model.release(press.key.kind) {
 			presses[touch]?.isSpent = true
 			refresh()

@@ -55,7 +55,7 @@ public struct Backup: Sendable {
 	private static let even = "even,"
 	/// What stays on this phone: the picture behind the keys is not in the file.
 	private static let local = Set(["back"])
-	private static let colors = Set(["cHot", "cBack", "cKey", "cFn", "cText", "cEnter"])
+	private static let colors = Set(["cHot", "cBack", "cTop", "cKey", "cFn", "cText", "cEnter"])
 	/// What Android calls a wide keyboard that is not cut, the layout, those used last, and the user's own hotstrings.
 	private static let (whole, split, layout, recent, hotstrings, family) = ("whole", "split", "layout", "last", "mine", "family_")
 	/// What begins the name of the keys changed in a layout.

@@ -29,7 +29,9 @@ struct ColorRow: View {
 	private var current: Color {
 		if let own = Color(hex: model.settings.text(row.id)) { return own }
 		let palette = Palette(model.settings, isDark: scheme == .dark, needsStrongEdge: false)
-		let tones = ["cHot": palette.accent, "cBack": palette.back, "cKey": palette.key, "cFn": palette.special, "cText": palette.ink]
+		let tones = [
+			"cHot": palette.accent, "cBack": palette.back, "cTop": palette.top, "cKey": palette.key, "cFn": palette.special, "cText": palette.ink
+		]
 		return Color(UIColor(tones[row.id] ?? palette.dress(.enter).fill))
 	}
 
