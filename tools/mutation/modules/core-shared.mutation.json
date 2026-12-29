@@ -86,7 +86,7 @@
 			"tests": [
 				"{ergoptia.linux}/tests/unit/core/timing/**/*.lua",
 				"{ergoptia.linux}/tests/unit/settings/test_*timing*.lua",
-				"packages/services/ai/tests/linux/unit/engine/runtime/test_owned_timer_slots.lua"
+				"{ai.package}/tests/linux/unit/engine/runtime/test_owned_timer_slots.lua"
 			]
 		},
 		{
@@ -95,7 +95,7 @@
 			"tests": [
 				"{ergoptia.macos}/tests/unit/core/timing/**/*.lua",
 				"{ergoptia.macos}/tests/unit/settings/test_*timing*.lua",
-				"packages/services/ai/tests/macos/unit/engine/test_owned_timer_slots.lua"
+				"{ai.package}/tests/macos/unit/engine/test_owned_timer_slots.lua"
 			]
 		},
 		{

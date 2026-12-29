@@ -32,8 +32,8 @@ Closed on `mutation/core-shared-fin`. Scope: `_shared/core/{crypto,fs,i18n,lifec
   elsewhere (paths, timer slots, app switcher). A run takes about an hour; without
   the `tests` filters the logger alone took tens of hours, every test loading it. A mutant
   alive under the filter may be killed by a test outside it: look before writing one.
-- In a filter, `{ai}` is the shared source folder. The tests of the AI package are
-  under `packages/services/ai/tests/`.
+- In a filter, `{ai}` is the shared source folder; the tests of the AI package are under
+  `{ai.package}/tests/`.
 - A child process is not seen by the coverage: `test_host_zone.lua` reads the zone in
   one, so it also reads it in the runner's own process.
 - Verdicts can waver. Apply the mutant by hand before removing an entry a run calls
