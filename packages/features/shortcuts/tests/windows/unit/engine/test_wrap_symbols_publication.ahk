@@ -292,3 +292,21 @@ _WSP_DecisionsAreNotInterrupted(World, Save) {
 }
 Test("wrap symbols publication: the last checks cannot be interrupted",
 	_WSW_Run.Bind(_WSV_Owned.Bind(_WSP_DecisionsAreNotInterrupted), _WSM_SETTINGS))
+
+; The pairs of an earlier start: they note whether a key could interrupt their replacement.
+class _WSP_OldPairs extends Map {
+	static Levels := []
+	__Delete() => _WSP_OldPairs.Levels.Push(A_IsCritical)
+}
+
+_WSP_StartReplacesAtOnce(World) {
+	global _WS_ACTIVE_PAIRS
+	_WSP_OldPairs.Levels := []
+	_WS_ACTIVE_PAIRS := _WSP_OldPairs()
+	Before := Critical("Off")
+	try AssertEqual(1, WrapSymbols_Init(World.Root . "\"))
+	finally Critical(Before)
+	AssertEqual(1, _WSP_OldPairs.Levels.Length, "the earlier pairs are let go once")
+	AssertTrue(_WSP_OldPairs.Levels[1] != 0, "no key meets the replacement half done")
+}
+Test("wrap symbols publication: a start replaces the pairs uninterrupted", _WSW_Run.Bind(_WSP_StartReplacesAtOnce))
