@@ -514,6 +514,10 @@ var KEYVIZ = (function(exports) {
 		layer: "all",
 		deadKey: null
 	});
+	Object.freeze({
+		layer: "base",
+		deadKey: null
+	});
 	const COMBINING = Object.freeze([
 		"caps",
 		"shift",
@@ -696,6 +700,24 @@ var KEYVIZ = (function(exports) {
 		}
 		return out;
 	}
+	function openers(model, deadKey, slots) {
+		const all = new Map();
+		if (deadKey === null) return all;
+		const layers = slots.map(({ layer }) => layer);
+		for (const [code, cells] of Object.entries(model.keys)) {
+			const starting = Object.keys(cells).filter((layer) => cells[layer].state === deadKey);
+			if (starting.length === 0) continue;
+			const shown = starting.find((layer) => layers.includes(layer));
+			const layer = shown ?? starting[0];
+			all.set(code, {
+				cell: cells[layer],
+				layer,
+				shown: shown !== void 0
+			});
+		}
+		const seen = [...all].filter(([, { shown }]) => shown);
+		return seen.length > 0 ? new Map(seen) : all;
+	}
 	function buildViewModel(model, geometry, options = {}) {
 		validateGeometry(geometry);
 		const labels = mergeLabels(options.labels);
@@ -707,6 +729,7 @@ var KEYVIZ = (function(exports) {
 		for (const group of ["remap", "keys"]) for (const id of Object.keys(options[group] ?? {})) if (!ids.has(id)) throw new Error(`keyviz: ${group} names key « ${id} », not in ${geometry.id}`);
 		for (const [id, custom] of Object.entries(options.keys ?? {})) checkCustomKey(id, custom);
 		const slots = slotLayers(model, options);
+		const starts = openers(model, deadKey, slots);
 		const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
 		const name = options.name ?? model.name;
 		const hasCommand = geometry.keys.some((key) => key.legend === "command");
@@ -740,10 +763,9 @@ var KEYVIZ = (function(exports) {
 				badge: custom.badge ?? null,
 				tooltip: custom.tooltip ?? null
 			};
-			const normal = source !== void 0 ? model.keys[source] : void 0;
-			const opensActive = deadKey !== null && normal && Object.values(normal).some((cell) => cell.state === deadKey);
-			const row = source !== void 0 ? opensActive ? normal : cells[source] : void 0;
-			if (opensActive) view.classes.push("keyviz-dead-open");
+			const opener = starts.get(source);
+			const row = opener?.shown ? model.keys[source] : opener ? void 0 : cells[source];
+			if (opener) view.classes.push("keyviz-dead-open");
 			const overlay = options.overlay?.keys?.[source];
 			if (options.overlay && overlay) {
 				view.legends.push({
@@ -763,6 +785,7 @@ var KEYVIZ = (function(exports) {
 				name: custom.caption,
 				captionSize: custom.captionSize
 			});
+			else if (opener && !opener.shown && !custom.legend && !custom.tap) view.legends.push(cellLegend(opener.cell, "single", opener.layer));
 			else if (row && !custom.legend && !custom.tap) {
 				if (typeof remap === "object" && remap.layer) {
 					const layer = model.combinations[remap.layer] ?? remap.layer;

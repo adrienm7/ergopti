@@ -3379,6 +3379,10 @@ var KEYVIZ = (function(exports) {
 		layer: "all",
 		deadKey: null
 	});
+	const BASE_LAYER_STATE = Object.freeze({
+		layer: "base",
+		deadKey: null
+	});
 	const COMBINING = Object.freeze([
 		"caps",
 		"shift",
@@ -3392,7 +3396,6 @@ var KEYVIZ = (function(exports) {
 		return layer.split("_").filter((part) => COMBINING.includes(part));
 	}
 	function layerOf(modifiers) {
-		if (modifiers.length === 0) return "all";
 		return MODIFIERS.filter((modifier) => modifiers.includes(modifier)).join("_");
 	}
 	function layerStateAvailable(model, state, overlays = {}) {
@@ -3401,12 +3404,18 @@ var KEYVIZ = (function(exports) {
 		if (state.layer === "layer" || Object.prototype.hasOwnProperty.call(overlays, state.layer)) return state.deadKey === null && Object.prototype.hasOwnProperty.call(overlays, state.layer);
 		return Object.prototype.hasOwnProperty.call(model.combinations, state.layer);
 	}
+	function escaped(state, released) {
+		if (state.deadKey === null && state.layer === "all") return state;
+		return state.deadKey === null && state.layer === "base" ? INITIAL_LAYER_STATE : released;
+	}
 	function nextLayerState(model, state, action, overlays = {}) {
+		const fromBase = state.layer === "base" || state.view === "base";
+		const released = fromBase ? BASE_LAYER_STATE : INITIAL_LAYER_STATE;
 		let next;
 		if (action.select) next = action.select;
-		else if (action.escape) next = state.deadKey !== null || state.layer !== "all" ? INITIAL_LAYER_STATE : state;
-		else if (action.deadKey !== void 0) next = state.deadKey === action.deadKey ? INITIAL_LAYER_STATE : {
-			layer: "all",
+		else if (action.escape) next = escaped(state, released);
+		else if (action.deadKey !== void 0) next = state.deadKey === action.deadKey ? released : {
+			...released,
 			deadKey: action.deadKey
 		};
 		else if (action.modifier !== void 0) {
@@ -3421,18 +3430,14 @@ var KEYVIZ = (function(exports) {
 				modifiers = on ? [...kept, modifier] : kept;
 			}
 			const deadKey = modifier === "shift" ? state.deadKey : null;
-			if (!(state.layer === "base" || state.view === "base")) next = {
-				layer: layerOf(modifiers),
-				deadKey
-			};
-			else if (modifiers.length === 0) next = {
-				layer: "base",
+			if (modifiers.length === 0) next = {
+				...released,
 				deadKey
 			};
 			else next = {
 				layer: layerOf(modifiers),
 				deadKey,
-				view: "base"
+				...fromBase ? { view: "base" } : {}
 			};
 		} else throw new Error("keyviz: unknown layer action");
 		return layerStateAvailable(model, next, overlays) ? next : state;
@@ -3638,6 +3643,24 @@ var KEYVIZ = (function(exports) {
 		}
 		return out;
 	}
+	function openers(model, deadKey, slots) {
+		const all = new Map();
+		if (deadKey === null) return all;
+		const layers = slots.map(({ layer }) => layer);
+		for (const [code, cells] of Object.entries(model.keys)) {
+			const starting = Object.keys(cells).filter((layer) => cells[layer].state === deadKey);
+			if (starting.length === 0) continue;
+			const shown = starting.find((layer) => layers.includes(layer));
+			const layer = shown ?? starting[0];
+			all.set(code, {
+				cell: cells[layer],
+				layer,
+				shown: shown !== void 0
+			});
+		}
+		const seen = [...all].filter(([, { shown }]) => shown);
+		return seen.length > 0 ? new Map(seen) : all;
+	}
 	function buildViewModel(model, geometry, options = {}) {
 		validateGeometry(geometry);
 		const labels = mergeLabels(options.labels);
@@ -3649,6 +3672,7 @@ var KEYVIZ = (function(exports) {
 		for (const group of ["remap", "keys"]) for (const id of Object.keys(options[group] ?? {})) if (!ids.has(id)) throw new Error(`keyviz: ${group} names key « ${id} », not in ${geometry.id}`);
 		for (const [id, custom] of Object.entries(options.keys ?? {})) checkCustomKey(id, custom);
 		const slots = slotLayers(model, options);
+		const starts = openers(model, deadKey, slots);
 		const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
 		const name = options.name ?? model.name;
 		const hasCommand = geometry.keys.some((key) => key.legend === "command");
@@ -3682,10 +3706,9 @@ var KEYVIZ = (function(exports) {
 				badge: custom.badge ?? null,
 				tooltip: custom.tooltip ?? null
 			};
-			const normal = source !== void 0 ? model.keys[source] : void 0;
-			const opensActive = deadKey !== null && normal && Object.values(normal).some((cell) => cell.state === deadKey);
-			const row = source !== void 0 ? opensActive ? normal : cells[source] : void 0;
-			if (opensActive) view.classes.push("keyviz-dead-open");
+			const opener = starts.get(source);
+			const row = opener?.shown ? model.keys[source] : opener ? void 0 : cells[source];
+			if (opener) view.classes.push("keyviz-dead-open");
 			const overlay = options.overlay?.keys?.[source];
 			if (options.overlay && overlay) {
 				view.legends.push({
@@ -3705,6 +3728,7 @@ var KEYVIZ = (function(exports) {
 				name: custom.caption,
 				captionSize: custom.captionSize
 			});
+			else if (opener && !opener.shown && !custom.legend && !custom.tap) view.legends.push(cellLegend(opener.cell, "single", opener.layer));
 			else if (row && !custom.legend && !custom.tap) {
 				if (typeof remap === "object" && remap.layer) {
 					const layer = model.combinations[remap.layer] ?? remap.layer;

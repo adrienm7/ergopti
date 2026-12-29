@@ -16,7 +16,7 @@
  * 2. Dead keys: with `deadKey` set to a state, every key shows what it gives
  *    after that dead key, from the layout's own rules; dead keys are marked
  *    and say so in their name, and the key that starts the shown one has a
- *    class of its own (keyviz-dead-open).
+ *    class of its own (keyviz-dead-open), on a layer the view shows if any does.
  * 3. Customization without characters: `remap` makes a key show another
  *    physical key's outputs (or one layer of it), `keys` sets functional
  *    legends, tap-hold pairs, classes or hides a key, and `overlay` replaces
@@ -137,6 +137,30 @@ function slotLayers(model, options) {
 }
 
 /**
+ * The keys that start the shown dead key, by code, and where each does. Those that start
+ * it on a layer the view shows are the ones a reader sees; a dead key no shown layer
+ * starts is left by the keys that start it elsewhere.
+ * @param {object} model - From parseKeylayout.
+ * @param {string|null} deadKey - The dead-key state shown.
+ * @param {Array<{slot: string, layer: string}>} slots - The layers the view shows.
+ * @returns {Map<string, {cell: object, layer: string, shown: boolean}>}
+ */
+function openers(model, deadKey, slots) {
+	const all = new Map();
+	if (deadKey === null) return all;
+	const layers = slots.map(({ layer }) => layer);
+	for (const [code, cells] of Object.entries(model.keys)) {
+		const starting = Object.keys(cells).filter((layer) => cells[layer].state === deadKey);
+		if (starting.length === 0) continue;
+		const shown = starting.find((layer) => layers.includes(layer));
+		const layer = shown ?? starting[0];
+		all.set(code, { cell: cells[layer], layer, shown: shown !== undefined });
+	}
+	const seen = [...all].filter(([, { shown }]) => shown);
+	return seen.length > 0 ? new Map(seen) : all;
+}
+
+/**
  * Builds the view model of a layout on a geometry.
  * @param {object} model - From parseKeylayout.
  * @param {object} geometry - A valid geometry.
@@ -198,6 +222,7 @@ export function buildViewModel(model, geometry, options = {}) {
 	for (const [id, custom] of Object.entries(options.keys ?? {})) checkCustomKey(id, custom);
 
 	const slots = slotLayers(model, options);
+	const starts = openers(model, deadKey, slots);
 	const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
 	const name = options.name ?? model.name;
 	const hasCommand = geometry.keys.some((key) => key.legend === 'command');
@@ -239,12 +264,11 @@ export function buildViewModel(model, geometry, options = {}) {
 			badge: custom.badge ?? null,
 			tooltip: custom.tooltip ?? null
 		};
-		// The dead key being shown keeps its own legends, so a second press closes it.
-		const normal = source !== undefined ? model.keys[source] : undefined;
-		const opensActive =
-			deadKey !== null && normal && Object.values(normal).some((cell) => cell.state === deadKey);
-		const row = source !== undefined ? (opensActive ? normal : cells[source]) : undefined;
-		if (opensActive) view.classes.push('keyviz-dead-open');
+		// The dead key being shown keeps its own legends, so a second press closes it; one
+		// started on another layer shows the dead key alone, for the same press.
+		const opener = starts.get(source);
+		const row = opener?.shown ? model.keys[source] : opener ? undefined : cells[source];
+		if (opener) view.classes.push('keyviz-dead-open');
 		const overlay = options.overlay?.keys?.[source];
 		if (options.overlay && overlay) {
 			view.legends.push({
@@ -265,6 +289,8 @@ export function buildViewModel(model, geometry, options = {}) {
 				name: custom.caption,
 				captionSize: custom.captionSize
 			});
+		} else if (opener && !opener.shown && !custom.legend && !custom.tap) {
+			view.legends.push(cellLegend(opener.cell, 'single', opener.layer));
 		} else if (row && !custom.legend && !custom.tap) {
 			if (typeof remap === 'object' && remap.layer) {
 				const layer = model.combinations[remap.layer] ?? remap.layer;
