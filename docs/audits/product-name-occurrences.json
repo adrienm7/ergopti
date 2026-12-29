@@ -1,9 +1,9 @@
 {
 	"_comment": "Written by tools/audit/product-name-occurrences.cjs --write from tools/audit/product-name-occurrences.rules.json; do not edit. app_deferred counts app occurrences whose rule states why they keep their name for now.",
-	"total": 113893,
+	"total": 113899,
 	"files": 7974,
 	"by_class": {
-		"app_deferred": 32809,
+		"app_deferred": 32814,
 		"domain": 595,
 		"former_record": 55118,
 		"lab": 362,
@@ -11,7 +11,7 @@
 		"layout": 20029,
 		"repo": 849,
 		"reverse_dns": 371,
-		"unclassified": 3279
+		"unclassified": 3280
 	},
 	"by_class_and_area": {
 		"app_deferred": {
@@ -21,7 +21,7 @@
 			"layouts": 77,
 			"other": 67,
 			"site": 4308,
-			"tools": 8562
+			"tools": 8567
 		},
 		"domain": {
 			"app_root": 115,
@@ -85,7 +85,7 @@
 			"tools": 134
 		},
 		"unclassified": {
-			"app_root": 1239,
+			"app_root": 1240,
 			"ci": 46,
 			"docs": 95,
 			"other": 56,
@@ -94,7 +94,7 @@
 		}
 	},
 	"by_rule": {
-		"app.code_identifier": 26320,
+		"app.code_identifier": 26325,
 		"app.dotted_identifier": 1254,
 		"app.former_display": 314,
 		"app.former_env_prefix": 37,
@@ -124,7 +124,7 @@
 	},
 	"top_app_segments": {},
 	"top_unclassified_segments": {
-		"Ergopti": 1758,
+		"Ergopti": 1759,
 		"ergopti": 1152,
 		"ERGOPTI": 71,
 		"Ergopti-Startup": 30,
