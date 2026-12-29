@@ -55,6 +55,33 @@ module.exports = async () => {
 	});
 	assert.deepStrictEqual(result.unmapped, [{ what: 'ligature', detail: 'Q' }]);
 
+	// A « %% » cell takes its LIGATURE row's characters; a lone « @ » is no dead key.
+	const joined = F.fromKlc(
+		klc(
+			['0', '1', '2', '6'],
+			[
+				'LAYOUT',
+				'1a Q 0 q %% %% %%',
+				'1e A 0 @ 0040 -1 a@',
+				'LIGATURE',
+				'Q 1 00ab 00a0 // both',
+				'Q 2 0061 0062',
+				'Q 3 zzzz',
+				'W 1 0061'
+			]
+		),
+		SCANCODES
+	);
+	assert.deepStrictEqual(joined.layout.rows, {
+		KeyQ: ['q', '\u00ab\u00a0', null, null],
+		KeyA: ['@', '@', { dead: 'dead_0061' }, null]
+	});
+	// The Ctrl column has no layer, a damaged row and a row without its cell no text.
+	assert.deepStrictEqual(
+		joined.unmapped,
+		['Q', 'Q', 'W'].map((detail) => ({ what: 'ligature', detail }))
+	);
+
 	// A DEADKEY line whose codes are not four hex digits is refused with the line.
 	for (const line of ['006 00e2', '0061 00e2a', '0061 zzzz', '0061 zz@', 'a0061 00e2']) {
 		assert.throws(
