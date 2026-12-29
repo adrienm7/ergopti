@@ -131,7 +131,8 @@
 			"source": "return 1",
 			"original": "return 1",
 			"replacement": "return 0",
-			"reason": "With no command printed, every caller then runs an empty name, which fails just as the refusal did."
+			"occurrence": 2,
+			"reason": "_first_command without any of the commands: it printed nothing, and its three callers then run an empty name with its output discarded: reading and enabling fail as after the refusal, and the removal drops the failure."
 		},
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
@@ -145,28 +146,56 @@
 			"source": "return 0",
 			"original": "return 0",
 			"replacement": "return 1",
-			"reason": "No caller reads this status and the script ends with exit 0."
+			"occurrence": 1,
+			"reason": "An unchanged GNOME extension: the entry point reads no status of the install functions, errexit is off, and the script ends with exit 0."
 		},
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
 			"source": "return 0",
 			"original": "return 0",
 			"replacement": "return 1",
-			"reason": "No caller reads this status and the script ends with exit 0."
+			"occurrence": 2,
+			"reason": "A GNOME extension that could not be copied: the entry point reads no status of the install functions, errexit is off, and the script ends with exit 0."
 		},
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
 			"source": "return 0",
 			"original": "return 0",
 			"replacement": "return 1",
-			"reason": "No caller reads this status and the script ends with exit 0."
+			"occurrence": 3,
+			"reason": "An updated GNOME extension: the entry point reads no status of the install functions, errexit is off, and the script ends with exit 0."
 		},
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
 			"source": "return 0",
 			"original": "return 0",
 			"replacement": "return 1",
-			"reason": "No caller reads this status and the script ends with exit 0."
+			"occurrence": 4,
+			"reason": "A GNOME extension enabled at once: the entry point reads no status of the install functions, errexit is off, and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"occurrence": 5,
+			"reason": "A KWin script that could not be copied: the entry point reads no status of the install functions, errexit is off, and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"occurrence": 6,
+			"reason": "An updated KWin script: the entry point reads no status of the install functions, errexit is off, and the script ends with exit 0."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "return 0",
+			"original": "return 0",
+			"replacement": "return 1",
+			"occurrence": 7,
+			"reason": "A KWin script that could not be enabled: the entry point reads no status of the install functions, errexit is off, and the script ends with exit 0."
 		},
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
@@ -199,27 +228,6 @@
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
 			"source": "if ! \"$first\" && _same_tree \"$source\" \"$KWIN_TARGET\"; then return 0; fi",
-			"original": "return 0",
-			"replacement": "return 1",
-			"reason": "No caller reads this status and the script ends with exit 0."
-		},
-		{
-			"file": "{ergoptia.linux}/install/compositor_focus.sh",
-			"source": "return 0",
-			"original": "return 0",
-			"replacement": "return 1",
-			"reason": "No caller reads this status and the script ends with exit 0."
-		},
-		{
-			"file": "{ergoptia.linux}/install/compositor_focus.sh",
-			"source": "return 0",
-			"original": "return 0",
-			"replacement": "return 1",
-			"reason": "No caller reads this status and the script ends with exit 0."
-		},
-		{
-			"file": "{ergoptia.linux}/install/compositor_focus.sh",
-			"source": "return 0",
 			"original": "return 0",
 			"replacement": "return 1",
 			"reason": "No caller reads this status and the script ends with exit 0."
@@ -397,14 +405,32 @@
 			"source": "enabled=\"$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)\"",
 			"original": " || true",
 			"replacement": "",
-			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+			"occurrence": 1,
+			"reason": "Reading the enabled extensions while enabling: errexit is off and nothing reads the status of the assignment, so a failed gsettings leaves the same empty list."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "enabled=\"$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)\"",
+			"original": " || true",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "Reading the enabled extensions while removing: errexit is off and nothing reads the status of the assignment, so a failed gsettings leaves the same empty list."
 		},
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
 			"source": "enabled=\"$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)\"",
 			"original": "||",
 			"replacement": "&&",
-			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
+			"occurrence": 1,
+			"reason": "Reading the enabled extensions while enabling: true prints nothing, errexit is off and nothing reads the status of the assignment, so the list is the same."
+		},
+		{
+			"file": "{ergoptia.linux}/install/compositor_focus.sh",
+			"source": "enabled=\"$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)\"",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "Reading the enabled extensions while removing: true prints nothing, errexit is off and nothing reads the status of the assignment, so the list is the same."
 		},
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
@@ -430,20 +456,6 @@
 		{
 			"file": "{ergoptia.linux}/install/compositor_focus.sh",
 			"source": "gnome-extensions disable \"$GNOME_FOCUS_UUID\" >/dev/null 2>&1 || true",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
-		},
-		{
-			"file": "{ergoptia.linux}/install/compositor_focus.sh",
-			"source": "enabled=\"$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)\"",
-			"original": " || true",
-			"replacement": "",
-			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
-		},
-		{
-			"file": "{ergoptia.linux}/install/compositor_focus.sh",
-			"source": "enabled=\"$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null || true)\"",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "Without errexit, and with this status read by nothing, a failing command changes nothing; kept for a caller that turns errexit on."
@@ -600,14 +612,8 @@
 			"source": "printf 'Hidden=%s\\nX-Ergopti-Startup=true\\n' \"$hidden\" || return 1",
 			"original": " || return 1",
 			"replacement": "",
-			"reason": "errexit is on here: a failed write or redirection ends the script with status 1 without the guard."
-		},
-		{
-			"file": "{ergoptia.linux}/install/start_at_login.sh",
-			"source": "printf 'Hidden=%s\\nX-Ergopti-Startup=true\\n' \"$hidden\" || return 1",
-			"original": "return 1",
-			"replacement": "return 0",
-			"reason": "errexit is on here: a failed write or redirection ends the script with status 1 without the guard."
+			"occurrence": 2,
+			"reason": "The choice at the end of the entry is written outside the loop, where errexit is on: a failed write ends the script with status 1 without the guard."
 		},
 		{
 			"file": "{ergoptia.linux}/install/startup/public_names.sh",
@@ -642,21 +648,24 @@
 			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
 			"original": "while ",
 			"replacement": "while ! ",
-			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+			"occurrence": 1,
+			"reason": "The lines of the former unit: the « ! » turns only the status of the assignment before the semicolon, which the loop never reads; the read after it decides."
 		},
 		{
 			"file": "{ergoptia.linux}/install/startup/public_names.sh",
 			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
 			"original": "while ",
 			"replacement": "while ! ",
-			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+			"occurrence": 2,
+			"reason": "The records of the receipt: the « ! » turns only the status of the assignment before the semicolon, which the loop never reads; the read after it decides."
 		},
 		{
 			"file": "{ergoptia.linux}/install/startup/public_names.sh",
 			"source": "while line=; IFS= read -r line || [ -n \"$line\" ]; do",
 			"original": "while ",
 			"replacement": "while ! ",
-			"reason": "The « ! » negates only the assignment before the semicolon, whose status the loop does not read."
+			"occurrence": 3,
+			"reason": "The lines of the former login entry: the « ! » turns only the status of the assignment before the semicolon, which the loop never reads; the read after it decides."
 		},
 		{
 			"file": "{ergoptia.linux}/install/startup/public_names.sh",
