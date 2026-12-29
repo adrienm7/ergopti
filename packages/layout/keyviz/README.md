@@ -86,12 +86,8 @@ modules, and the Unicode character names to the page that mounts it.
   a modifier (Shift, AltGr, Caps Lock, Ctrl, a layer key) it latches it, combinations included (Shift + AltGr).
   Escape goes back. Light and dark themes hold 7:1 contrast, keys are at least 44 CSS pixels wide, and a table
   shows the same data.
-- **Two looks** (`LOOKS`). The default, `contrast`, holds every legend at 7:1 on light or dark keys. The other,
-  `classic`, draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge
-  under each key and light white type. The key's first layer is centered at 0.4 of a key, with a different Shift
-  output stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at
-  7:1 too. The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as
-  reaches it. They keep their hue and their edges.
+- **One look**, in light and in dark: flat keys on the page itself, a neutral edge under each and a tint per finger
+  and per hand. Every legend holds 7:1 and every edge 3:1.
 - **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,
   AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys
   are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every
@@ -144,7 +140,6 @@ const keyboard = mountKeyviz(element, {
 	onLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),
 	controls: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },
 	exports: true,
-	look: 'classic', // or 'contrast', the default
 	colorLegend: 'fingers',
 	characterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))
 });
@@ -197,7 +192,7 @@ const view = buildViewModel(model, getGeometry('ansi'), {
 	keys: { CapsLock: { tap: 'enter', hold: 'control' } },
 	labels: { layers: { shift: 'Maj' } } // your words; English by default
 });
-const svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look
+const svg = renderSvg(view);
 const shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons
 const table = renderTable(view);
 ```
@@ -209,10 +204,7 @@ canonical form (schema 1) shared with Ergopti's other readers.
 
 The page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,
 `--keyviz-dead`…). Set `data-theme="dark"` or `"light"` on the root or an ancestor, and `data-colors="fingers"`
-to color keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,
-`-saturation`, `-lightness` and `-opacity` color the edge and border. The pair `-face-saturation` and
-`-face-lightness` color the face under the type. A page tints a key by setting its hue and face, as the site
-does for its frequency heat map.
+to color keys by finger.
 
 ## Data
 
@@ -245,8 +237,7 @@ keyviz.
   `tests/common/unit/reference_widths.js`: never write a width from memory.
 - How to add a functional legend (a key's symbol and name): add it to `LEGENDS` in `src/common/legends.js`.
 - How to change a color or a size of the board: change the custom properties of `src/web/keyviz.css`. The
-  classic look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`. Its colors are the
-  `data-look='classic'` rules of `src/web/keyviz.css` (pinned by `tests/web/unit/classic_style.test.js`).
+  finger hues are the site's (pinned by `tools/test/test-heat-scale.cjs`).
 
 ## Credits
 

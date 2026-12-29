@@ -13,10 +13,11 @@
 
 # The two base hues (degrees) and their chroma. The neutral greys carry a
 # trace of the neutral hue; the accent is the windows' one brand colour.
+# Both are the site's hues, so a window embedded in the Lab reads as its page.
 [base]
-accent_hue = 255
+accent_hue = 262
 accent_chroma = 0.14
-neutral_hue = 255
+neutral_hue = 275
 neutral_chroma = 0.012
 
 # Status colours are not decoration: a passed and a failed check must read as

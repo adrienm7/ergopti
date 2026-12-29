@@ -2,23 +2,23 @@
 
 /**
  * ==============================================================================
- * MODULE: Studio Heat Scale Gate
+ * MODULE: Lab Heat Scale Gate
  * DESCRIPTION:
- * Holds Ergopti Studio's one heat scale (theme.css « Chart look »,
- * --theme-chart-heat-*) to what it was chosen for: blue for the least used
- * key, through green, yellow and orange, to red for the most (maintainer,
- * 2026-11-18, replacing the one-hue blue ramp), readable in the light and the
- * dark theme, and read by every count figure from that one definition.
+ * Holds the Lab's heat scale to what it was chosen for (maintainer,
+ * 2026-12-23): one hue per figure, a deeper shade for a larger value, readable
+ * in the light and the dark theme, and read by every count figure and by every
+ * heat key from the hue's own shades (subject_hues.css). Holds the keyboard's
+ * finger hues to the site's design tokens too.
  *
  * ROOT CAUSE ENCODED:
- * 1. The heat maps, their tables and the bigram matrix mixed one blue hue from
- *    light to dark, and the editor's key colours had their own green-to-red
- *    hsl() formula: two scales, and neither the warm-to-cool one asked for.
- * 2. A multi-hue scale is light in its middle and darker at its ends, so the
- *    heat ink must stay at 7:1 (WCAG 1.4.6) on every point of it, not only at
- *    its stops.
+ * 1. The editor kept a blue-to-red rainbow after the Comparer had moved to one
+ *    hue: two scales on one page, one of them the former site's.
+ * 2. The ink must stay at 7:1 (WCAG 1.4.6) on every point of a scale, not only
+ *    at its stops.
  * 3. Colour is never the only cue: the keys keep their edge against the
  *    surface, and each heat figure keeps its legend from 0 to its largest value.
+ * 4. The keyboard drew its fingers in hues of its own, so one finger had two
+ *    colors between a page of the site and the Lab embedded in it.
  * ==============================================================================
  */
 
@@ -26,9 +26,16 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { shared } = require('../lib/paths.cjs');
+const toml = require('smol-toml');
+const path = require('node:path');
+const { REPO_ROOT, shared } = require('../lib/paths.cjs');
 
-const THEME = fs.readFileSync(shared('ui', 'theme.css'), 'utf8');
+const HUES = fs.readFileSync(shared('ui', '_generated', 'subject_hues.css'), 'utf8');
+const KEYVIZ_CSS = fs.readFileSync(shared('ui', 'keyviz.css'), 'utf8');
+const SITE_TOKENS = fs.readFileSync(
+	path.join(REPO_ROOT, 'apps/site/src/web/lib/design/_generated/tokens.css'),
+	'utf8'
+);
 const SCALE = fs.readFileSync(shared('ui', '_generated', 'theme_scale.css'), 'utf8');
 const STUDIO_CSS = fs.readFileSync(shared('ui', 'layout_analysis', 'style.css'), 'utf8');
 const EDITOR_CSS = fs.readFileSync(shared('ui', 'layout_editor', 'style.css'), 'utf8');
@@ -44,10 +51,10 @@ const KEYVIZ_BOARD_CSS = fs.readFileSync(
 const EDITOR = fs.readFileSync(shared('ui', 'layout_editor', 'editor_page.js'), 'utf8');
 const TEXT_CONTRAST = 7;
 const NON_TEXT_CONTRAST = 3;
-// Adjacent stops of a continuous scale: told apart at a glance (the categorical
-// hues of the chart look need 15, being read without their order).
-const STOP_DELTA_E = 10;
-const STOPS = 5;
+// The two ends of a one-hue scale: told apart at a glance.
+const ENDS_DELTA_E = 9;
+// The shades of a hue a heat figure runs through, from the least to the most.
+const SHADES = [0, 1, 2, 3, 5];
 
 /** A custom property's value in a stylesheet (its first definition). */
 function token(css, name) {
@@ -94,55 +101,66 @@ function oklab(rgb) {
 
 const deltaE = (a, b) => Math.hypot(...oklab(a).map((v, i) => v - oklab(b)[i])) * 100;
 
-// 1/ One definition: the stops, the ink and the gradient through them in order.
-const stops = Array.from({ length: STOPS }, (_, i) =>
-	channels(token(THEME, `theme-chart-heat-${i + 1}`))
-);
-const ink = channels(token(THEME, 'theme-chart-heat-ink'));
-const scale = token(THEME, 'theme-chart-heat-scale');
-assert.deepEqual(
-	[...scale.matchAll(/var\(--theme-chart-heat-(\d)\)/g)].map((m) => Number(m[1])),
-	[1, 2, 3, 4, 5],
-	'the scale runs through its five stops in order'
-);
-for (const name of ['heat-1', 'heat-5', 'heat-ink', 'heat-scale'])
-	assert.equal(
-		(THEME.match(new RegExp('--theme-chart-' + name + ':', 'g')) || []).length,
-		1,
-		`--theme-chart-${name} is defined once, for both themes`
-	);
+// 1/ Every hue of the Lab, in each appearance: one direction from faint to deep, and the
+// text ink on every point of the gradient (CSS interpolates in sRGB).
+const darkScale = block(SCALE, ":root[data-theme='dark']");
+const hues = Object.values(
+	toml.parse(fs.readFileSync(shared('core', 'ui', 'data', 'subject_hues.toml'), 'utf8')).tabs
+		.layout_analysis
+).map((hue) => `.subject-${hue}`);
+assert.ok(hues.length >= 5, `the hues of the Lab's tabs: ${hues.length}`);
+for (const [appearance, sheet, look] of [
+	['light', HUES, SCALE],
+	['dark', HUES.slice(HUES.indexOf("\n:root[data-theme='dark'] ")), darkScale]
+])
+	for (const hue of hues) {
+		const at = sheet.indexOf(`${hue} {`);
+		assert.ok(at >= 0, `${appearance} ${hue} has its shades`);
+		const css = sheet.slice(at, sheet.indexOf('}', at));
+		const ink = channels(token(look, 'scale-text'));
+		const stops = SHADES.map((shade) => channels(token(css, `subject-heat-${shade}`)));
+		const depths = stops.map((stop) => contrast(ink, stop));
+		for (let i = 1; i < stops.length; i++)
+			assert.ok(depths[i] < depths[i - 1], `${appearance} ${hue}: shade ${i + 1} is deeper`);
+		assert.ok(
+			deltaE(stops[0], stops.at(-1)) >= ENDS_DELTA_E,
+			`${appearance} ${hue}: the ends are told apart (ΔE ${deltaE(stops[0], stops.at(-1)).toFixed(1)})`
+		);
+		for (let step = 0; step <= 100; step++) {
+			const at = (step / 100) * (stops.length - 1);
+			const i = Math.min(stops.length - 2, Math.floor(at));
+			const colour = stops[i].map((v, c) => v + (stops[i + 1][c] - v) * (at - i));
+			assert.ok(
+				contrast(ink, colour) >= TEXT_CONTRAST,
+				`${appearance} ${hue}: the ink at ${step} %: ${contrast(ink, colour).toFixed(2)}:1`
+			);
+		}
+	}
 
-// 2/ Warm to cool: blue the least, then green, yellow, orange, red the most.
-const [r1, g1, b1] = stops[0];
-assert.ok(b1 > r1 && b1 > g1, 'the least is blue');
-assert.ok(stops[1][1] > stops[1][0] && stops[1][1] > stops[1][2], 'then green');
-assert.ok(stops[2][0] > 0.9 && stops[2][1] > 0.8 && stops[2][2] < 0.5, 'then yellow');
-assert.ok(
-	stops[3][0] > stops[3][1] && stops[3][1] > stops[3][2] && stops[3][1] > 0.5,
-	'then orange'
-);
-assert.ok(stops[4][0] > 0.9 && stops[4][1] < 0.5 && stops[4][2] < 0.5, 'the most is red');
-for (let i = 1; i < STOPS; i++)
-	assert.ok(
-		deltaE(stops[i - 1], stops[i]) >= STOP_DELTA_E,
-		`stops ${i} and ${i + 1} are told apart (ΔE ${deltaE(stops[i - 1], stops[i]).toFixed(1)})`
-	);
+// 2/ The former rainbow is gone, whatever its name.
+for (const css of [STUDIO_CSS, EDITOR_CSS, KEYVIZ_BOARD_CSS, KEYVIZ_BOARD])
+	assert.ok(!/theme-chart-heat/.test(css), 'no multi-hue heat scale');
 
-// 3/ The ink reads on every point of the gradient (CSS interpolates in sRGB).
-for (let step = 0; step <= 100; step++) {
-	const at = (step / 100) * (STOPS - 1);
-	const i = Math.min(STOPS - 2, Math.floor(at));
-	const f = at - i;
-	const colour = stops[i].map((v, c) => v * (1 - f) + stops[i + 1][c] * f);
-	assert.ok(
-		contrast(ink, colour) >= TEXT_CONTRAST,
-		`the heat ink at ${step} % of the scale: ${contrast(ink, colour).toFixed(2)}:1`
+// 3/ The keyboard's fingers are the site's, face and edge.
+const FINGERS = ['left-pinky', 'left-ring', 'left-middle', 'left-index'].concat([
+	'right-index',
+	'right-middle',
+	'right-ring',
+	'right-pinky'
+]);
+const siteDark = SITE_TOKENS.slice(SITE_TOKENS.indexOf(":root:is([data-theme='dark']"));
+FINGERS.forEach((finger, index) => {
+	const pair = token(KEYVIZ_CSS, `keyviz-finger-${finger}`);
+	assert.deepEqual(
+		pair.match(/#[0-9a-f]{6}/g),
+		[SITE_TOKENS, siteDark].map((css) => token(css, `finger-${index + 1}`)),
+		`the ${finger} finger has the site's color`
 	);
-}
+	assert.equal(token(KEYVIZ_CSS, `keyviz-glow-${finger}`), token(SITE_TOKENS, `glow-${index + 1}`));
+});
 
 // 4/ Every key keeps its edge against the light and the dark surface.
-const dark = block(SCALE, ":root[data-theme='dark']");
-const edges = [SCALE, dark].map((look) => [
+const edges = [SCALE, darkScale].map((look) => [
 	token(look, 'scale-chart-ramp-edge'),
 	token(look, 'scale-card')
 ]);
@@ -152,27 +170,26 @@ for (const [edge, surface] of edges)
 		`the key edge ${edge} stands out on ${surface}`
 	);
 
-// 5/ Every count figure reads the one scale, with the heat ink.
-assert.equal(token(STUDIO_CSS, 'la-heat-scale'), 'var(--theme-chart-heat-scale)');
-assert.equal(token(STUDIO_CSS, 'la-heat-fill-ink'), 'var(--theme-chart-heat-ink)');
+// 5/ Every count figure reads the scale of its hue, in the text ink.
+assert.match(
+	STUDIO_CSS,
+	/--la-heat-scale: linear-gradient\(\s*to right,\s*var\(--subject-heat-0\),\s*var\(--subject-heat-1\),\s*var\(--subject-heat-2\),\s*var\(--subject-heat-3\),\s*var\(--subject-heat-5\)\s*\);/
+);
+assert.equal(token(STUDIO_CSS, 'la-heat-fill-ink'), 'var(--scale-text)');
 // A heat key, on the Comparer's maps and the editor's board alike, is a
-// keyviz key mixed in sRGB between two adjacent stops of the one scale
-// (keyviz_board.js heat), the same colour as the gradient, in the heat ink.
+// keyviz key mixed in sRGB between two adjacent shades of the same scale
+// (keyviz_board.js heat), the same color as the gradient, in the text ink.
 const heatKey = block(KEYVIZ_BOARD_CSS, '.keyviz-root .keyviz-key.la-heat');
 assert.match(
 	heatKey,
 	/--keyviz-key-bg: color-mix\(in srgb, var\(--la-heat-to\) var\(--la-heat-at\), var\(--la-heat-from\)\);/,
 	'a heat key mixes two stops of the scale'
 );
-assert.match(
-	heatKey,
-	/--keyviz-text: var\(--la-heat-fill-ink, var\(--theme-chart-heat-ink\)\);/,
-	'a heat key prints in the heat ink'
-);
+assert.match(heatKey, /--keyviz-text: var\(--scale-text\);/, 'a heat key prints in the heat ink');
 assert.match(
 	KEYVIZ_BOARD,
-	/`var\(--la-heat-\$\{stop\}, var\(--theme-chart-heat-\$\{stop\}\)\)`;[\s\S]*'--la-heat-from': heatStop\(from \+ 1\),\s*'--la-heat-to': heatStop\(from \+ 2\)/,
-	'heat() picks two adjacent stops of the theme scale'
+	/HEAT_SHADES = Object\.freeze\(\[0, 1, 2, 3, 5\]\);\s*const heatStop = \(stop\) => `var\(--subject-heat-\$\{HEAT_SHADES\[stop\]\}\)`;[\s\S]*'--la-heat-from': heatStop\(from\),\s*'--la-heat-to': heatStop\(from \+ 1\)/,
+	'heat() picks two adjacent shades of the hue'
 );
 for (const selector of ['.la-matrix .la-cell-count', '.la-heat-table .la-cell-count']) {
 	const rule = block(STUDIO_CSS, selector);
@@ -206,5 +223,5 @@ assert.ok(
 );
 
 console.log(
-	'ok - heat scale: one blue-to-red scale, readable in both themes, read by every count figure'
+	"ok - heat scale: one hue per figure, readable in both themes; the fingers are the site's"
 );

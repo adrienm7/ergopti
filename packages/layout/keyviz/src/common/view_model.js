@@ -25,7 +25,7 @@
  * ==============================================================================
  */
 
-import { LOOKS, checkLook, legendEntry } from './legends.js';
+import { legendEntry } from './legends.js';
 import { MODIFIER_LEGENDS, layerModifiers } from './layers.js';
 import { deadKeyText, visibleText, wholeWords } from './text.js';
 import { geometryBounds, validateGeometry } from './geometry.js';
@@ -172,8 +172,6 @@ function slotLayers(model, options) {
  *   Labels by code that replace the character legends.
  * @param {string} [options.name] - The layout's display name.
  * @param {object} [options.labels] - Words, see DEFAULT_LABELS.
- * @param {string} [options.look] - One of LOOKS (`contrast` by default); the classic
- *   look prints the classic spelling of a few functional legends.
  * @param {Function} [options.customize] - (view, {model, geometry, options}) → view.
  * @returns {object} {name, geometry: {id, name, minX, minY, width, height}, slots,
  *   deadKey, keys: [{id, code, source, x, y, w, h, bottom, r, rx, ry, hand,
@@ -184,7 +182,6 @@ function slotLayers(model, options) {
 export function buildViewModel(model, geometry, options = {}) {
 	validateGeometry(geometry);
 	const labels = mergeLabels(options.labels);
-	const look = checkLook(options.look ?? LOOKS[0]);
 	const deadKey = options.deadKey ?? null;
 	if (deadKey !== null && !Object.prototype.hasOwnProperty.call(model.deadKeys, deadKey))
 		throw new Error(`keyviz: the layout has no dead key « ${deadKey} »`);
@@ -282,19 +279,18 @@ export function buildViewModel(model, geometry, options = {}) {
 				view.legends.push({
 					slot: 'hold',
 					kind: 'function',
-					...legendEntry(custom.hold, labels, look)
+					...legendEntry(custom.hold, labels)
 				});
 			if (custom.tap)
 				view.legends.push({
 					slot: 'tap',
 					kind: 'function',
-					...legendEntry(custom.tap, labels, look)
+					...legendEntry(custom.tap, labels)
 				});
 			view.classes.push('keyviz-tap-hold');
 		} else if (view.legends.length === 0) {
 			const id = custom.legend ?? key.legend;
-			if (id)
-				view.legends.push({ slot: 'single', kind: 'function', ...legendEntry(id, labels, look) });
+			if (id) view.legends.push({ slot: 'single', kind: 'function', ...legendEntry(id, labels) });
 		}
 		// A key the geometry or the page names by its function (Tab, Shift, the
 		// space bar, a tap-hold key) and not by a character it types.

@@ -209,7 +209,7 @@ function assertHeat(board) {
 	// ======= 4/ Heat ==============
 	// ==============================
 
-	const stop = (n) => `var(--la-heat-${n}, var(--theme-chart-heat-${n}))`;
+	const stop = (n) => `var(--subject-heat-${[0, 1, 2, 3, 5][n - 1]})`;
 	for (const [share, from, at] of [
 		[0, 1, '0%'],
 		[0.25, 2, '0%'],

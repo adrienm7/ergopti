@@ -23,7 +23,6 @@ var KEYVIZ = (function(exports) {
 		}),
 		caps_lock: Object.freeze({
 			symbol: "⇪",
-			classic: "🔒",
 			name: "Caps Lock"
 		}),
 		shift: Object.freeze({
@@ -44,7 +43,6 @@ var KEYVIZ = (function(exports) {
 		}),
 		meta: Object.freeze({
 			symbol: "⊞",
-			classic: "Win",
 			name: "Windows"
 		}),
 		command: Object.freeze({
@@ -53,7 +51,6 @@ var KEYVIZ = (function(exports) {
 		}),
 		option: Object.freeze({
 			symbol: "⌥",
-			classic: "Option",
 			name: "Option"
 		}),
 		fn: Object.freeze({
@@ -190,30 +187,25 @@ var KEYVIZ = (function(exports) {
 		})]))
 	});
 	const LEGEND_IDS = Object.freeze(Object.keys(LEGENDS));
-	const LOOKS = Object.freeze(["contrast", "classic"]);
-	function checkLook(look) {
-		if (!LOOKS.includes(look)) throw new Error(`keyviz: unknown look « ${look} »`);
-		return look;
-	}
-	function legend(id, names = {}, look = LOOKS[0]) {
+	function legend(id, names = {}) {
 		if (!Object.prototype.hasOwnProperty.call(LEGENDS, id)) throw new Error(`keyviz: unknown legend « ${id} »`);
-		const { symbol, classic, name } = LEGENDS[id];
+		const { symbol, name } = LEGENDS[id];
 		return {
-			symbol: checkLook(look) === "classic" && classic !== void 0 ? classic : symbol,
+			symbol,
 			name: names[id] ?? name
 		};
 	}
-	function legendEntry(id, labels, look) {
+	function legendEntry(id, labels) {
 		if (Array.isArray(id)) {
 			if (id.length === 0) throw new Error("keyviz: a chord names at least one legend");
-			const parts = id.map((part) => legend(part, labels.legends, look));
+			const parts = id.map((part) => legend(part, labels.legends));
 			return {
 				text: parts.map((part) => part.symbol).join(" "),
 				name: parts.map((part) => part.name).join(" + "),
 				legend: null
 			};
 		}
-		const { symbol, name } = legend(id, labels.legends, look);
+		const { symbol, name } = legend(id, labels.legends);
 		return {
 			text: symbol,
 			name,
@@ -548,7 +540,7 @@ var KEYVIZ = (function(exports) {
 		8239: "␣̲"
 	});
 	const NO_BREAK_MARK = STAND_INS[160];
-	const NARROW_NO_BREAK_MARK = STAND_INS[8239];
+	STAND_INS[8239];
 	const isCombining = (code) => code >= 768 && code <= 879;
 	function visibleText(text) {
 		if (text === "") return "∅";
@@ -699,7 +691,6 @@ var KEYVIZ = (function(exports) {
 	function buildViewModel(model, geometry, options = {}) {
 		validateGeometry(geometry);
 		const labels = mergeLabels(options.labels);
-		const look = checkLook(options.look ?? LOOKS[0]);
 		const deadKey = options.deadKey ?? null;
 		if (deadKey !== null && !Object.prototype.hasOwnProperty.call(model.deadKeys, deadKey)) throw new Error(`keyviz: the layout has no dead key « ${deadKey} »`);
 		const ids = new Set(geometry.keys.map((key) => key.id));
@@ -778,12 +769,12 @@ var KEYVIZ = (function(exports) {
 				if (custom.hold) view.legends.push({
 					slot: "hold",
 					kind: "function",
-					...legendEntry(custom.hold, labels, look)
+					...legendEntry(custom.hold, labels)
 				});
 				if (custom.tap) view.legends.push({
 					slot: "tap",
 					kind: "function",
-					...legendEntry(custom.tap, labels, look)
+					...legendEntry(custom.tap, labels)
 				});
 				view.classes.push("keyviz-tap-hold");
 			} else if (view.legends.length === 0) {
@@ -791,7 +782,7 @@ var KEYVIZ = (function(exports) {
 				if (id) view.legends.push({
 					slot: "single",
 					kind: "function",
-					...legendEntry(id, labels, look)
+					...legendEntry(id, labels)
 				});
 			}
 			if (custom.legend || custom.tap || custom.hold || key.legend) view.classes.push("keyviz-function");
@@ -972,57 +963,23 @@ var KEYVIZ = (function(exports) {
 		tapHold: .2,
 		minimum: .17
 	});
-	const CLASSIC_TYPE_SCALE = Object.freeze({
-		single: .4,
-		merged: .4,
-		slot: .34,
-		word: .3,
-		caption: .28,
-		corner: .19,
-		stacked: .28,
-		tapHold: .2,
-		minimum: .15,
-		legends: Object.freeze({
-			backspace: .34,
-			delete: .34,
-			alt_graph: .28,
-			option: .28
-		})
-	});
 	const BADGE = Object.freeze({
 		inset: .08,
 		radius: .17,
 		size: .2
 	});
-	const DEPTH = Object.freeze({
-		contrast: .045,
-		classic: .06
-	});
-	const DROP_SHADOW = Object.freeze({
-		x: .1,
-		y: .06
-	});
+	const DEPTH = .045;
 	const TOP_INSET = Object.freeze({
 		side: .055,
 		top: .035,
 		bottom: .1
 	});
-	const FLAT = Object.freeze({
-		side: 0,
-		top: 0,
-		bottom: 0
-	});
-	const CLASSIC_DRAWING = Object.freeze({ radius: .064 });
-	const CLASSIC_LINE_SHIFT = .04;
 	const DEAD_HATCH = Object.freeze({
 		step: .1,
 		width: .03,
 		fade: .06
 	});
-	const DEAD_SPLIT = Object.freeze({
-		classic: .484,
-		contrast: .5
-	});
+	const DEAD_SPLIT = .5;
 	const UPPER_SLOTS = new Set([
 		"shift",
 		"shift_option",
@@ -1070,46 +1027,6 @@ var KEYVIZ = (function(exports) {
 			y: .5
 		}
 	});
-	const STACK_POSITIONS = Object.freeze({
-		top: {
-			x: .5,
-			y: .329
-		},
-		bottom: {
-			x: .5,
-			y: .639
-		}
-	});
-	const STACK_MARK = Object.freeze({
-		weight: 500,
-		gap: .04,
-		edge: .04,
-		shrink: .92
-	});
-	const NOT_MARK = /[\p{L}\p{Nd}\p{Po}]/u;
-	const MARK = /^[\p{Sk}\p{Lm}\p{Pc}\p{So}\p{Lo}\p{No}\p{Sm}\p{Ps}\p{Pe}\p{Pi}\p{Pf}]$/u;
-	const MARK_INK = Object.freeze({
-		height: .5,
-		offset: .15
-	});
-	const CORNER_POSITIONS = Object.freeze({
-		shift: {
-			x: .2,
-			y: .22
-		},
-		shift_option: {
-			x: .8,
-			y: .22
-		},
-		option: {
-			x: .8,
-			y: .78
-		},
-		right: {
-			x: .8,
-			y: .5
-		}
-	});
 	const n = (value) => Number(value.toFixed(3));
 	function textEms(text) {
 		let ems = 0;
@@ -1127,20 +1044,18 @@ var KEYVIZ = (function(exports) {
 	}
 	const FUNCTION_NAME = /^\p{L}[\p{L}\p{N}]+$/u;
 	const functionText = (entry) => entry.kind === "function" ? entry.text : "";
-	function scaleStep(entry, scale) {
+	function scaleStep(entry) {
 		if (entry.slot === "tap" || entry.slot === "hold") return "tapHold";
-		if (entry.corner) return "corner";
-		if (entry.stack) return "stacked";
 		if (entry.captionSize) return entry.captionSize;
-		if (entry.kind === "caption") return Object.prototype.hasOwnProperty.call(scale, "caption") ? "caption" : "single";
+		if (entry.kind === "caption") return "single";
 		if (entry.slot === "single") return Array.from(entry.text).length <= 2 && !FUNCTION_NAME.test(functionText(entry)) ? "single" : "word";
 		if (entry.span) return "merged";
 		return "slot";
 	}
-	function fitLegend(entry, room, unit, scale = TYPE_SCALE, width) {
-		const step = scaleStep(entry, scale);
-		const wanted = (scale.legends?.[entry.legend] ?? scale[step]) * unit;
-		const minimum = scale.minimum * unit;
+	function fitLegend(entry, room, unit, width) {
+		const step = scaleStep(entry);
+		const wanted = TYPE_SCALE[step] * unit;
+		const minimum = TYPE_SCALE.minimum * unit;
 		const ems = width?.(entry) ?? textEms(entry.text);
 		const size = Math.max(minimum, Math.min(wanted, room / ems));
 		return {
@@ -1154,49 +1069,12 @@ var KEYVIZ = (function(exports) {
 		if (chars.length < 2) return escapeXml(text);
 		return chars.map((char) => char === NO_BREAK_MARK ? `<tspan class="keyviz-mark">${escapeXml(char)}</tspan>` : escapeXml(char)).join("");
 	}
-	function arrange(legends, classic) {
-		if (!classic) return legends;
-		const primary = legends.find((entry) => entry.slot === "base" && entry.span !== "right" || entry.span === "left");
-		if (!primary || legends.some((entry) => entry.slot === "tap" || entry.slot === "hold")) return legends;
-		const shift = primary.span === "left" ? null : legends.find((entry) => entry.slot === "shift");
-		const shiftText = shift ? unmarked(shift.text) : null;
-		const stacked = shift !== null && shift !== void 0 && shiftText !== primary.text;
-		return legends.flatMap((entry) => {
-			if (entry === primary) return stacked ? [{
-				...entry,
-				slot: "single",
-				span: void 0,
-				stack: "bottom"
-			}] : [{
-				...entry,
-				slot: "single",
-				span: void 0
-			}];
-			if (entry === shift) return stacked ? [{
-				...entry,
-				slot: "single",
-				text: shiftText,
-				stack: "top"
-			}] : [];
-			return [{
-				...entry,
-				corner: entry.span === "right" ? "right" : entry.slot
-			}];
-		});
-	}
-	function deadPart(arranged) {
+	function deadPart(legends) {
 		let upper = false;
 		let lower = false;
-		for (const entry of arranged) {
+		for (const entry of legends) {
 			if (entry.kind !== "dead") continue;
-			if (entry.stack) {
-				if (entry.stack === "top") upper = true;
-				else lower = true;
-			} else if (entry.corner) {
-				if (entry.corner === "right") return "whole";
-				if (UPPER_SLOTS.has(entry.corner)) upper = true;
-				else lower = true;
-			} else if (entry.slot === "single" || entry.span) return "whole";
+			if (entry.slot === "single" || entry.span) return "whole";
 			else if (UPPER_SLOTS.has(entry.slot)) upper = true;
 			else lower = true;
 		}
@@ -1208,66 +1086,11 @@ var KEYVIZ = (function(exports) {
 		for (let start = -height; start < width; start += step) parts.push(`M ${n(start)} ${n(height)} L ${n(start + height)} 0`);
 		return parts.join(" ");
 	}
-	function unmarked(text) {
-		const kept = text.split(NARROW_NO_BREAK_MARK).join("").split(NO_BREAK_MARK).join("");
-		return kept === "" ? text : kept;
-	}
-	function isMark(text, ink) {
-		if (Array.from(text).length !== 1 || !MARK.test(text)) return false;
-		if (NOT_MARK.test(text) && !/\p{Lm}/u.test(text)) return false;
-		return ink.height < MARK_INK.height && Math.abs(ink.centre) > MARK_INK.offset;
-	}
-	function placeStack(entries, ink, box, unit, singleSize, minimum) {
-		const placed = new Map();
-		const parts = entries.map((entry) => {
-			const metrics = ink(entry.text, STACK_MARK.weight);
-			const mark = isMark(entry.text, metrics);
-			return {
-				entry,
-				metrics,
-				mark,
-				slot: box.y + STACK_POSITIONS[entry.stack].y * box.h,
-				size: mark ? singleSize(entry) : entry.size
-			};
-		});
-		const edge = STACK_MARK.edge * unit;
-		const centreOf = (part) => {
-			const centre = part.mark ? part.slot : part.slot - part.metrics.centre * part.size;
-			const half = part.metrics.height * part.size / 2;
-			const low = box.y + edge + half;
-			const high = box.y + box.h - edge - half;
-			return Math.min(Math.max(centre, low), Math.max(low, high));
-		};
-		const inkOf = (part) => {
-			const half = part.metrics.height * part.size / 2;
-			return {
-				top: centreOf(part) - half,
-				bottom: centreOf(part) + half
-			};
-		};
-		const top = parts.find((part) => part.entry.stack === "top");
-		const bottom = parts.find((part) => part.entry.stack === "bottom");
-		const gap = () => inkOf(bottom).top - inkOf(top).bottom;
-		const floor = (part) => part.mark && part.size > part.entry.size ? part.entry.size : minimum;
-		while (top && bottom && gap() < STACK_MARK.gap * unit) {
-			const marks = parts.filter((part) => part.mark && part.size > part.entry.size);
-			const shrinkable = marks.length ? marks : parts.filter((part) => part.size > minimum);
-			if (shrinkable.length === 0) break;
-			for (const part of shrinkable) part.size = Math.max(floor(part), part.size * STACK_MARK.shrink);
-		}
-		for (const part of parts) placed.set(part.entry.stack, {
-			ty: centreOf(part) + part.metrics.centre * part.size,
-			size: part.size,
-			mark: part.mark
-		});
-		return placed;
-	}
 	function styleText(style) {
 		return Object.entries(style).map(([name, value]) => `${name}: ${value}`).join("; ");
 	}
 	function renderKey(key, drawing, origin, focusId) {
 		const { unit, gap, radius } = drawing;
-		const inset = drawing.look === "classic" ? FLAT : TOP_INSET;
 		const x = (key.x - origin.minX) * unit;
 		const y = (key.y - origin.minY) * unit;
 		const transforms = [];
@@ -1283,9 +1106,7 @@ var KEYVIZ = (function(exports) {
 		if (key.finger) classes.push(`keyviz-finger-${key.finger}`);
 		if (key.hand) classes.push(`keyviz-hand-${key.hand}`);
 		if (key.deadState) classes.push("keyviz-dead");
-		const classic = drawing.look === "classic";
-		const arranged = arrange(key.legends, classic);
-		const hatched = deadPart(arranged);
+		const hatched = deadPart(key.legends);
 		if (hatched) classes.push("keyviz-dead-hatched", `keyviz-dead-${hatched}`);
 		if (key.modifier) classes.push("keyviz-modifier");
 		const attributes = [
@@ -1308,7 +1129,7 @@ var KEYVIZ = (function(exports) {
 			pressed === null || pressed === void 0 ? "" : `aria-pressed="${pressed ? "true" : "false"}"`
 		].filter(Boolean);
 		const r = n(radius * unit);
-		const depth = n(DEPTH[drawing.look] * unit);
+		const depth = n(DEPTH * unit);
 		let shape;
 		let top = "";
 		const outline = (className, extra = "") => key.bottom ? `<path class="${className}" d="${lPath(key, {
@@ -1316,57 +1137,35 @@ var KEYVIZ = (function(exports) {
 			radius
 		}).d}"${extra} vector-effect="non-scaling-stroke"/>` : `<rect class="${className}" width="${n(width)}" height="${n(height)}" rx="${r}"${extra}/>`;
 		const scaled = (offsetX, offsetY) => key.bottom ? ` transform="translate(${offsetX} ${offsetY}) scale(${unit})"` : ` transform="translate(${offsetX} ${offsetY})"`;
-		if (drawing.look === "classic") {
-			const maskId = `${drawing.id}-mask-${key.id}`;
-			const reach = n(unit);
-			const drop = DROP_SHADOW;
-			shape = `<mask id="${escapeXml(maskId)}" maskUnits="userSpaceOnUse" x="${-reach}" y="${-reach}" width="${n(width + 2 * reach)}" height="${n((key.h - gap) * unit + 2 * reach)}"><rect x="${-reach}" y="${-reach}" width="${n(width + 2 * reach)}" height="${n((key.h - gap) * unit + 2 * reach)}" fill="#ffffff"/>` + outline("keyviz-mask-cut", ` fill="#000000"${scaled(0, 0)}`) + `</mask><g mask="url(#${escapeXml(maskId)})">` + outline("keyviz-drop", scaled(n(drop.x * unit), n(drop.y * unit))) + outline("keyviz-shadow", scaled(0, depth)) + "</g>" + outline("keyviz-cap", scaled(0, 0));
-		} else if (key.bottom) shape = outline("keyviz-shadow", scaled(0, depth)) + outline("keyviz-cap", scaled(0, 0));
+		if (key.bottom) shape = outline("keyviz-shadow", scaled(0, depth)) + outline("keyviz-cap", scaled(0, 0));
 		else {
 			shape = outline("keyviz-shadow", ` y="${depth}"`) + outline("keyviz-cap");
-			top = `<rect class="keyviz-top" x="${n(inset.side * unit)}" y="${n(inset.top * unit)}" width="${n(width - 2 * inset.side * unit)}" height="${n(height - (inset.top + inset.bottom) * unit)}" rx="${n(Math.max(radius - inset.side, .04) * unit)}"/>`;
+			top = `<rect class="keyviz-top" x="${n(TOP_INSET.side * unit)}" y="${n(TOP_INSET.top * unit)}" width="${n(width - 2 * TOP_INSET.side * unit)}" height="${n(height - (TOP_INSET.top + TOP_INSET.bottom) * unit)}" rx="${n(Math.max(radius - TOP_INSET.side, .04) * unit)}"/>`;
 		}
 		let mark = "";
 		if (hatched) {
 			const clip = escapeXml(`${drawing.id}-dead-${key.id}`);
 			const lines = `<path class="keyviz-dead-hatch" stroke-width="${n(DEAD_HATCH.width * unit)}" d="${hatchLines(width, height, DEAD_HATCH.step * unit)}"/>`;
-			const live = (maskUrl) => classic ? `<rect class="keyviz-dead-live" width="${n(width)}" height="${n(height)}"${maskUrl}/>` : "";
 			mark = `<clipPath id="${clip}">${outline("keyviz-dead-clip", scaled(0, 0))}</clipPath>`;
 			if (hatched === "whole") mark += `<g clip-path="url(#${clip})">${lines}</g>`;
 			else {
-				const split = DEAD_SPLIT[drawing.look] * height;
+				const split = DEAD_SPLIT * height;
 				const fade = DEAD_HATCH.fade * unit;
 				const band = (id, from) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(split - fade)}" x2="0" y2="${n(split + fade)}"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${from === "#ffffff" ? "#000000" : "#ffffff"}"/></linearGradient><mask id="${id}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${n(width)}" height="${n(height)}"><rect width="${n(width)}" height="${n(height)}" fill="url(#${id})"/></mask>`;
 				const upper = hatched === "upper";
-				mark += band(`${clip}-hatch`, upper ? "#ffffff" : "#000000") + (classic ? band(`${clip}-live`, upper ? "#000000" : "#ffffff") : "") + `<g clip-path="url(#${clip})">${live(` mask="url(#${clip}-live-mask)"`)}<g mask="url(#${clip}-hatch-mask)">${lines}</g></g>`;
+				mark += band(`${clip}-hatch`, upper ? "#ffffff" : "#000000") + `<g clip-path="url(#${clip})"><g mask="url(#${clip}-hatch-mask)">${lines}</g></g>`;
 			}
 		}
-		const surfaceX = inset.side * unit;
-		const surfaceY = inset.top * unit;
-		const surfaceW = width - 2 * inset.side * unit;
-		const surfaceH = (key.bottom ? 1 - gap : key.h - gap) * unit - (inset.top + inset.bottom) * unit;
-		const slotW = Math.min(surfaceW, (1.5 - gap) * unit - 2 * inset.side * unit);
-		const slotH = Math.min(surfaceH, (1 - gap) * unit - (inset.top + inset.bottom) * unit);
+		const surfaceX = TOP_INSET.side * unit;
+		const surfaceY = TOP_INSET.top * unit;
+		const surfaceW = width - 2 * TOP_INSET.side * unit;
+		const surfaceH = (key.bottom ? 1 - gap : key.h - gap) * unit - (TOP_INSET.top + TOP_INSET.bottom) * unit;
+		const slotW = Math.min(surfaceW, (1.5 - gap) * unit - 2 * TOP_INSET.side * unit);
+		const slotH = Math.min(surfaceH, (1 - gap) * unit - (TOP_INSET.top + TOP_INSET.bottom) * unit);
 		const slotX = surfaceX + (surfaceW - slotW) / 2;
 		const slotY = surfaceY + (surfaceH - slotH) / 2;
 		const pad = PADDING * unit;
-		const scale = classic ? CLASSIC_TYPE_SCALE : TYPE_SCALE;
-		let stackPlaces = null;
-		const stacked = arranged.filter((entry) => entry.stack);
-		if (classic && drawing.ink && stacked.length) {
-			const room = surfaceW - 2 * pad;
-			stackPlaces = placeStack(stacked.map((entry) => ({
-				...entry,
-				size: fitLegend(entry, room, unit, scale).size
-			})), drawing.ink, {
-				y: surfaceY,
-				h: surfaceH
-			}, unit, (entry) => fitLegend({
-				...entry,
-				stack: void 0
-			}, room, unit, scale).size, scale.minimum * unit);
-		}
-		const texts = arranged.map((entry) => {
+		const texts = key.legends.map((entry) => {
 			if (entry.kind === "action") {
 				if (!drawing.actionLegend) throw new Error("keyviz: drawing a key that runs an action needs the actionLegend option");
 				return drawing.actionLegend(entry.action, {
@@ -1376,22 +1175,15 @@ var KEYVIZ = (function(exports) {
 				}, unit, textEms);
 			}
 			const whole = entry.slot === "single";
-			const position = entry.stack ? STACK_POSITIONS[entry.stack] : entry.corner ? CORNER_POSITIONS[entry.corner] : entry.span ? SPAN_POSITIONS[entry.span] : SLOT_POSITIONS[entry.slot];
+			const position = entry.span ? SPAN_POSITIONS[entry.span] : SLOT_POSITIONS[entry.slot];
 			const boxX = whole ? surfaceX : slotX;
 			const boxY = whole ? surfaceY : slotY;
 			const boxW = whole ? surfaceW : slotW;
 			const boxH = whole ? surfaceH : slotH;
 			const tx = boxX + position.x * boxW;
-			let ty = boxY + position.y * boxH;
-			const half = entry.slot === "single" || entry.slot === "tap" || entry.slot === "hold";
-			const fit = fitLegend(entry, entry.corner ? boxW * .4 - pad / 2 : half ? boxW - 2 * pad : boxW / 2 - pad, unit, scale, drawing.width);
+			const ty = boxY + position.y * boxH;
+			const fit = fitLegend(entry, entry.slot === "single" || entry.slot === "tap" || entry.slot === "hold" ? boxW - 2 * pad : boxW / 2 - pad, unit, drawing.width);
 			if (whole && key.h < 1) fit.size = Math.min(fit.size, boxH * SHORT_KEY_LEGEND);
-			const place = entry.stack ? stackPlaces?.get(entry.stack) : void 0;
-			if (place) {
-				ty = place.ty;
-				fit.size = place.size;
-			}
-			if (classic && !entry.stack) ty -= CLASSIC_LINE_SHIFT * fit.size;
 			const legendClasses = [
 				"keyviz-legend",
 				`keyviz-slot-${entry.slot}`,
@@ -1399,9 +1191,6 @@ var KEYVIZ = (function(exports) {
 				`keyviz-size-${fit.step}`
 			];
 			if (entry.span) legendClasses.push(`keyviz-span-${entry.span}`);
-			if (entry.corner) legendClasses.push("keyviz-corner");
-			if (entry.stack) legendClasses.push("keyviz-stacked", `keyviz-stack-${entry.stack}`);
-			if (place?.mark) legendClasses.push("keyviz-stack-mark");
 			if (entry.legend) legendClasses.push(`keyviz-fn-${entry.legend}`);
 			const upright = key.r ? ` transform="rotate(${n(-key.r)} ${n(tx)} ${n(ty)})"` : "";
 			const length = fit.length ? ` textLength="${n(fit.length)}" lengthAdjust="spacingAndGlyphs"` : "";
@@ -1415,10 +1204,8 @@ var KEYVIZ = (function(exports) {
 	function renderSvgParts(view, options = {}) {
 		const drawing = {
 			...DRAWING,
-			...options.look === "classic" ? CLASSIC_DRAWING : {},
 			...options,
 			id: options.id ?? "keyviz",
-			look: checkLook(options.look ?? LOOKS[0]),
 			keyRole: options.keyRole ?? KEY_ROLES[0]
 		};
 		if (!KEY_ROLES.includes(drawing.keyRole)) throw new Error(`keyviz: a key is a ${KEY_ROLES.join(" or ")}, not « ${drawing.keyRole} »`);
@@ -1433,11 +1220,7 @@ var KEYVIZ = (function(exports) {
 			...key,
 			active: key.deadState ? key.deadState === view.deadKey : key.active
 		}, drawing, view.geometry, focusId));
-		const classes = [
-			"keyviz",
-			`keyviz-geometry-${view.geometry.id}`,
-			`keyviz-look-${drawing.look}`
-		];
+		const classes = ["keyviz", `keyviz-geometry-${view.geometry.id}`];
 		if (view.deadKey !== null) classes.push("keyviz-dead-mode");
 		return {
 			open: `<svg xmlns="http://www.w3.org/2000/svg" class="${classes.join(" ")}" viewBox="${n(-margin)} ${n(-margin)} ${width} ${height}" style="--keyviz-units: ${n(view.geometry.width)}" role="group" aria-label="${escapeXml(label)}" aria-describedby="${escapeXml(id)}-instructions"><desc id="${escapeXml(id)}-instructions">${escapeXml(view.labels.instructions)}</desc>`,

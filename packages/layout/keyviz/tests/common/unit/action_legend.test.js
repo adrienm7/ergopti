@@ -162,7 +162,7 @@ test('words measured in a wider font keep inside the key', () => {
 
 test('a caption measured by the page shrinks until it fits', () => {
 	const caption = { slot: 'single', kind: 'caption', text: 'Verr. Maj' };
-	const fit = (width) => fitLegend(caption, 108, 100, undefined, width);
+	const fit = (width) => fitLegend(caption, 108, 100, width);
 	assert.ok(fit(undefined).size > 18);
 	assert.equal(fit(() => 6).size, 18);
 	assert.deepEqual(

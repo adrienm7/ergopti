@@ -565,10 +565,8 @@ body {
 .layout-editor .le-score-open {
 	align-items: center;
 	background: var(--le-surface);
-	background-image: linear-gradient(var(--le-accent-soft), var(--le-accent-soft));
-	border: 0.0625rem solid var(--le-accent);
-	border-radius: 62.4375rem;
-	box-shadow: 0 0.125rem 0.625rem color-mix(in srgb, var(--le-text) 12%, transparent);
+	border: 0.0625rem solid var(--le-border);
+	border-radius: 0.5rem;
 	color: var(--le-text);
 	cursor: pointer;
 	display: flex;
@@ -586,8 +584,6 @@ body {
 	color: var(--le-text);
 	font-size: 0.85em;
 	font-weight: 600;
-	letter-spacing: 0.04em;
-	text-transform: uppercase;
 }
 
 .le-score-value {
@@ -772,7 +768,6 @@ body {
 	--keyviz-key-border: var(--le-text);
 	--keyviz-key-hover: var(--le-text);
 	--keyviz-key-top: var(--le-text);
-	--keyviz-key-top-border: var(--le-text);
 	--keyviz-text: var(--le-surface);
 }
 

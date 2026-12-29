@@ -3111,7 +3111,7 @@ var LayoutEditorPage = (function () {
 		// side slot), so keyviz updates its board in place and a focused key keeps
 		// the focus; its listeners are added once. boardDrawn holds the last
 		// drawing's configuration and each key's options before its heat colour.
-		const boardBox = el('div', { class: 'le-board', id: 'le-board' });
+		const boardBox = el('div', { class: 'le-board subject-blue', id: 'le-board' });
 		let boardDrawn = null;
 		/** The board key an event happened on, or null. */
 		const boardCode = (event) => {
@@ -3159,7 +3159,7 @@ var LayoutEditorPage = (function () {
 
 		/**
 		 * Draws the board as last built (board()) with the analysis panel's key
-		 * colours on the Studio's one heat scale, from blue (costs nothing) to red
+		 * shades on the board's heat scale, from faint (costs nothing) to deep
 		 * (the key that costs the most of this layout), and what each costs in its
 		 * name and tooltip, never by colour alone; the shortcut view shows no colours.
 		 */

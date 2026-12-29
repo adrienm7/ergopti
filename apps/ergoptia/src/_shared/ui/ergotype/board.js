@@ -20,8 +20,7 @@
  * 2. A dead key's outputs follow its rules for each character typed; a rule
  *    entering another dead key is a dead cell, so the board can chain them.
  * 3. Pure: no DOM; the page mounts keyviz. Fail fast on an undeclared dead key.
- * 4. The board reads as the site's (keyviz's classic look, maintainer
- *    2026-12-21): keycaps (a letter shows its capital, a different Shift
+ * 4. The board reads as the site's: keycaps (a letter shows its capital, a different Shift
  *    output stacked over the base), the layout's name on the space bar; a
  *    character on AltGr shows that layer alone, and a waiting dead key its
  *    outputs, so the next key is always drawn with what it types.

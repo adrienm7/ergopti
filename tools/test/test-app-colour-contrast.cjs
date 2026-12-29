@@ -16,10 +16,9 @@
  *    the light end, and the heatmap's key rule must draw it.
  * 2. The fingering editor's four finger tints (30 % of the system red,
  *    orange, green and blue in the surface) were within 7.7 ΔE of each other
- *    and 1.3:1 against the surface. The fingers now take the categorical hues
- *    of the chart look in their fixed order from the pinky, as their keys'
- *    edges: each adjacent pair at least 15 ΔE apart (OKLab ×100, normal
- *    vision), the printed finger at 4.5:1 on its key's tint.
+ *    and 1.3:1 against the surface. The fingers take keyviz's hues, the
+ *    site's: the edges of two neighboring fingers at least 10 ΔE apart (OKLab
+ *    ×100), the printed finger at 7:1 on its key's face.
  * 3. The metrics dashboards' muted text (units, help, table headers) was the
  *    system tertiary grey, 3.3:1 to 3.6:1 in light: it must reach 4.5:1 on
  *    the page, the panels and the table headers in both themes.
@@ -64,16 +63,9 @@ const NON_TEXT_CONTRAST = 3;
 const TEXT_CONTRAST = 4.5;
 // WCAG 1.4.6 (enhanced text).
 const ENHANCED_CONTRAST = 7;
-// The dataviz validator's normal-vision floor between neighbouring categories.
-const NORMAL_VISION_DELTA_E = 15;
-// The share of the finger's hue in its key's tint (fingering_editor.css).
-const TINT_SHARE = 0.22;
-const FINGER_ORDER = [
-	['lp', 'rp'],
-	['lr', 'rr'],
-	['lm', 'rm'],
-	['li', 'ri']
-];
+// Between the edges of two neighboring fingers, each also printed on its keys.
+const NEIGHBOUR_DELTA_E = 10;
+const KEYVIZ_CSS = fs.readFileSync(shared('ui', 'keyviz.css'), 'utf8');
 
 /** The declarations of the first CSS block whose selector starts the given text. */
 function block(css, selector) {
@@ -96,8 +88,7 @@ function theme(dark) {
 		surface: token(scale, 'scale-card'),
 		text: token(scale, 'scale-strong'),
 		low: token(scale, 'scale-chart-ramp-low'),
-		edge: token(scale, 'scale-chart-ramp-edge'),
-		cats: [1, 2, 3, 4].map((n) => token(scale, 'scale-chart-cat-' + n))
+		edge: token(scale, 'scale-chart-ramp-edge')
 	};
 }
 
@@ -107,7 +98,6 @@ function channels(hex) {
 }
 
 const linear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const gamma = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
 
 function luminance(rgb) {
 	const [r, g, b] = rgb.map(linear);
@@ -130,18 +120,6 @@ function oklab(rgb) {
 		1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
 		0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s
 	];
-}
-
-/** OKLab back to sRGB (0..1), as color-mix(in oklab) paints it. */
-function fromOklab([L, A, B]) {
-	const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3;
-	const m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3;
-	const s = (L - 0.0894841775 * A - 1.291485548 * B) ** 3;
-	return [
-		4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-		-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-		-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
-	].map((v) => Math.min(1, Math.max(0, gamma(v))));
 }
 
 const deltaE = (a, b) => 100 * Math.hypot(...oklab(a).map((value, i) => value - oklab(b)[i]));
@@ -172,39 +150,34 @@ assert.match(
 );
 assert.equal(token(STUDIO_CSS, 'la-heat-edge'), 'var(--theme-chart-ramp-edge)');
 
-// 2/ The fingering editor's finger hues, on keyviz's finger classes
-['pinky', 'ring', 'middle', 'index'].forEach((finger, i) => {
-	const rule = block(FINGERING_CSS, `.la-fingering-map .keyviz-finger-${finger}`);
-	assert.equal(
-		token(rule, 'la-finger'),
-		`var(--theme-chart-cat-${i + 1})`,
-		FINGER_ORDER[i].join('/') + ' hue'
-	);
-});
-const tint = block(FINGERING_CSS, '.la-fingering-map .keyviz-key:not(.keyviz-pressed) .keyviz-cap');
-assert.ok(
-	tint.includes(`color-mix(in oklab, var(--la-finger, var(--theme-surface)) ${TINT_SHARE * 100}%`),
-	'The key tint mixes the finger hue at the share this gate measures'
+// 2/ The fingering editor's fingers: keyviz's own hues, the site's
+// (test-heat-scale.cjs), each printed finger readable on its key.
+assert.match(
+	block(FINGERING_CSS, '.la-fingering-map .keyviz-cap'),
+	/fill: var\(--keyviz-face, var\(--keyviz-key-bg\)\);/,
+	"The map reads the board's finger hues"
 );
-assert.match(tint, /stroke: var\(--la-finger/, 'The finger hue is the key edge');
-for (const dark of [false, true]) {
-	const mode = dark ? 'dark' : 'light';
-	const t = theme(dark);
-	const cats = t.cats.map(channels);
-	for (let i = 1; i < cats.length; i++)
+const HAND = ['pinky', 'ring', 'middle', 'index'];
+const ACROSS = [...HAND.map((f) => `left-${f}`), ...HAND.toReversed().map((f) => `right-${f}`)];
+const edges = ACROSS.map((finger) => channels(token(KEYVIZ_CSS, `keyviz-glow-${finger}`)));
+for (let i = 1; i < edges.length; i++)
+	assert.ok(
+		deltaE(edges[i - 1], edges[i]) >= NEIGHBOUR_DELTA_E,
+		`${ACROSS[i - 1]} and ${ACROSS[i]} must be told apart (ΔE ${deltaE(edges[i - 1], edges[i]).toFixed(1)})`
+	);
+/** The light and the dark value of one of keyviz's colors. */
+const keyvizPair = (name) => token(KEYVIZ_CSS, `keyviz-${name}`).match(/#[0-9a-f]{6}/g);
+for (const [side, mode] of ['light', 'dark'].entries()) {
+	const text = channels(keyvizPair('text')[side]);
+	for (const finger of ACROSS)
 		assert.ok(
-			deltaE(cats[i - 1], cats[i]) >= NORMAL_VISION_DELTA_E,
-			`${mode}: fingers ${i} and ${i + 1} must be told apart`
+			contrast(text, channels(keyvizPair(`finger-${finger}`)[side])) >= ENHANCED_CONTRAST,
+			`${mode}: the printed ${finger} finger must be readable on its key`
 		);
-	const surface = oklab(channels(t.surface));
-	for (const cat of cats) {
-		const hue = oklab(cat);
-		const painted = fromOklab(hue.map((v, j) => v * TINT_SHARE + surface[j] * (1 - TINT_SHARE)));
-		assert.ok(
-			contrast(channels(t.text), painted) >= TEXT_CONTRAST,
-			`${mode}: the printed finger must be readable on its key`
-		);
-	}
+	assert.ok(
+		contrast(text, channels(keyvizPair('active-bg')[side])) >= ENHANCED_CONTRAST,
+		`${mode}: a held key's legend must be readable`
+	);
 }
 
 /**

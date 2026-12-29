@@ -139,16 +139,6 @@ test('the table follows the view, and a board without one writes none', (t) => {
 	assert.equal(written, 1);
 });
 
-test('the look is the first one until the page picks another, and an unknown one is refused', (t) => {
-	const { board, root, one } = mounted(t);
-	assert.equal(root.dataset.look, 'contrast');
-	board.update({ look: 'classic' });
-	assert.equal(root.dataset.look, 'classic');
-	assert.ok(one('svg').classList.contains('keyviz-look-classic'));
-	assert.equal(keyOf(root, 'MetaLeft').querySelector('text').textContent, 'Win');
-	assert.throws(() => board.update({ look: 'retro' }), /unknown look/);
-});
-
 // =======================
 // ===== The options =====
 // =======================
@@ -164,7 +154,7 @@ test("the page's options are merged at each update, and never written to", (t) =
 	board.update({ options: { single: 'shift' } });
 	assert.equal(board.view().name, 'Mine', 'an option not given stays');
 	assert.equal(keyOf(root, 'KeyQ').querySelector('text').textContent, 'A');
-	board.update({ look: 'contrast' });
+	board.update({ table: false });
 	assert.equal(keyOf(root, 'KeyQ').querySelector('text').textContent, 'A');
 	assert.deepEqual(options, { name: 'Mine', single: 'base' });
 });
@@ -198,7 +188,7 @@ test('the tab stop is the first key that shows something, or the one the page na
 	assert.deepEqual(tabStops(root), ['Backquote']);
 	board.update({ focusKey: 'KeyE' });
 	assert.deepEqual(tabStops(root), ['KeyE']);
-	board.update({ look: 'contrast' });
+	board.update({ table: false });
 	assert.deepEqual(tabStops(root), ['KeyE'], 'it stays through another update');
 	board.update({ options: { keys: { KeyE: { hidden: true }, Backquote: { figure: true } } } });
 	assert.deepEqual(tabStops(root), ['Digit1'], 'a figure takes no focus');
