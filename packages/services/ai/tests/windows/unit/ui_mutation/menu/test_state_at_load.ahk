@@ -14,6 +14,8 @@ global _SAL_Continuation := _LLM_BackendLifecycleReadyContinuation
 global _SAL_Deferred := _LLM_Menu_FirstRestoreHotkeysDeferred
 global _SAL_AwaitEnable := _LLM_Menu_HotkeysAwaitEnable
 global _SAL_ActiveSlot := _LLM_Menu_NavActiveSlot
+global _SAL_PageSession := _LLM_MBW_SessionEpoch
+global _SAL_ListedSession := _LLM_MBW_ListingEpoch
 
 
 _SAL_TagsBeforeAnyBackend() {
@@ -71,3 +73,20 @@ _SAL_NoPlanCommitted() {
 	}
 }
 Test("state at load: no navigation plan owns a chord", _SAL_NoPlanCommitted)
+
+_SAL_FirstModelPage() {
+	global _LLM_Menu, _LLM_MBW_ListingEpoch, _LLM_MBW_Listings, _LLM_MBW_ListingQueue
+	Saved := [_LLM_Menu, _LLM_MBW_ListingEpoch, _LLM_MBW_Listings, _LLM_MBW_ListingQueue]
+	_LLM_MBW_NextListing.DefineProp("Call", {Call: (*) => "asked"})
+	try {
+		_LLM_Menu := Map()
+		_LLM_MBW_ListingEpoch := _SAL_ListedSession
+		AssertEqual("asked", _LLM_MBW_StartListings(_SAL_PageSession + 1),
+			"the first page opened after a start asks the providers for their models")
+	} finally {
+		_LLM_MBW_NextListing.DeleteProp("Call")
+		_LLM_Menu := Saved[1], _LLM_MBW_ListingEpoch := Saved[2]
+		_LLM_MBW_Listings := Saved[3], _LLM_MBW_ListingQueue := Saved[4]
+	}
+}
+Test("state at load: the first model page asks for the models", _SAL_FirstModelPage)
