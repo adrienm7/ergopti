@@ -320,6 +320,14 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         text must be typed. On a Mac, two web searches in a row by gesture.
         On a Mac, an MLX model download: « Retry » then « Cancel » as soon as the window opens (one process left, then none),
         and the port changed several times in a row (the last one wins).
+  - [ ] **The keyboard on Linux, on a real machine**: unplug and replug a keyboard, and lose events, with « Touches de jeu »
+        on and Caps Lock held as a layout modifier; unplug a keyboard while a home row modifier is held on it; open a dialog
+        while a taken key is held; use the mouse of the navigation layer after a refused keymap change; hold a game key (J
+        as E) with a tap-hold key that must not act while that other key is down.
+  - [ ] **The keyboard hooks, seen by the lot `platform-lua`, not repaired**: on
+        Linux, a callback that calls `release_remapped()` on a digit's release ends the capture, `atspi_focus_watch` reads on
+        after `stop()`, an engine that removes itself inside `process` makes the hook raise, and Caps Lock locked by CapsWord
+        stays locked when its capture is retired; on macOS, a failing logger interrupts `fail_queued_batch`.
   - [ ] **macOS, MLX: a failed deletion of a model is announced under the title « Deleted »**: a title of its own, 21
         languages ([ai-macos-models](docs/plans/mutation-lots/ai-macos-models.md), with the rarer faults left).
   - [ ] **Low, latent faults with no known path**: names in quotes under `llm` and `shortcuts` in `inline_updates.lua`
@@ -362,14 +370,15 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
       alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
       mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
       lists them, branch `mutation/tools-equivalents-check`). Configuration, entries/mutants named:
-      platform-lua 418/1,392, ai-windows-engine 276/904, core-windows 167/707, ai-windows-ui 112/572,
-      diagnostics 105/379, hotstrings-linux 84/315, hotstrings-linux-daemon 32/294, settings-windows 48/251,
-      settings 60/218, hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows
-      14/147, menu 49/130, metrics-windows 49/127, metrics-common 45/125, tools-codegen 49/113,
-      python-drivers 9/85, python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58,
-      tap-hold 13/36, keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28,
-      keyboard-linux 9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8, go 2/4,
-      tools-lib-m-z-menu 1/2.
+      ai-windows-engine 276/904, core-windows 167/707, ai-windows-ui 112/572, diagnostics 105/379,
+      hotstrings-linux 84/315, hotstrings-linux-daemon 32/294, settings-windows 48/251, settings 60/218,
+      hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows 14/147, menu
+      49/130, metrics-windows 49/127, metrics-common 45/125, tools-codegen 49/113, python-drivers 9/85,
+      python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58, tap-hold 13/36,
+      keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28, keyboard-linux
+      9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8, go 2/4, tools-lib-m-z-menu 1/2. A `<`
+      turned into `<=` in a `table.sort` comparator is not equivalent because two keys never match: the sort
+      compares an element with itself.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
       by area.

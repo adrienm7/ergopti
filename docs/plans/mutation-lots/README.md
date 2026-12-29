@@ -34,7 +34,7 @@ Finished, their page kept for its notes and its equivalents:
 [tools-diagnostics-rest](tools-diagnostics-rest.md) (two AutoHotkey helpers have no
 verdict), [web-hotstring-editor](web-hotstring-editor.md),
 [web-imports-palette](web-imports-palette.md), [web-metrics](web-metrics.md) and
-[web-packages](web-packages.md). Finished and without a page: `gestures-linux`,
+[web-packages](web-packages.md). Finished and without a page: `platform-lua`, `gestures-linux`,
 `shortcuts-lua`, `shortcuts-macos`, `tools-dev-bench`.
 
 ## Lots to finish
