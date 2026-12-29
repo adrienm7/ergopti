@@ -5903,10 +5903,9 @@ var LayoutEditorPage = (function () {
 
 		function renderTree() {
 			keyView = makeKeyView(doc(), state.platform || host.platform || null);
-			// Undo or redo can remove the layer shown: show the base layer then.
+			// Undo or redo can remove the layer shown, or bring layers back: show the base layer then.
 			const ids = (doc().layers || []).map((layer) => layer.id);
-			if (state.layer && !ids.includes(state.layer))
-				state.layer = ids.includes('base') ? 'base' : null;
+			if (!ids.includes(state.layer)) state.layer = ids.includes('base') ? 'base' : null;
 			const parts = [
 				// The page's one h1, for a screen reader's outline: the tabs show the documents.
 				el('h1', { class: 'le-sr-only', text: tl('heading') }),
