@@ -306,9 +306,15 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
   - [ ] **`tap-hold`, what is left** (its work is on `dev`): on macOS, older than it, a modifier that stays on once every
         key is up (two paths), a letter typed late, a slow roll taken for a shortcut. The lot page has the table of the
         differences to decide.
-  - [ ] **`hotstrings-macos`, read before `dev`** (`bbfb6ca6da`, damaged line alone in a personal file): Linux tolerates it
-        in `personal_hotstrings.toml` only, macOS in every file of the user; a truncated personal file is loaded without
-        its unreadable lines in place of the last valid version, and no test holds that choice.
+  - [ ] **A damaged personal hotstring file** (maintainer, 2026-12-29): one rule on the three systems, in every file of the
+        user: the readable lines work, a message names the line left out. With the lot `hotstrings-macos`.
+  - [ ] **The home row before the Rust core** (maintainer, 2026-12-29): on macOS, repair only the modifier that stays on and
+        the letters lost or late, the other differences wait for Rust. On the three systems, a lock or a sleep releases the
+        modifier a home row key holds.
+  - [ ] **An update asked during a pause** (maintainer, 2026-12-29): the menu accepts it, as the window does; only the
+        automatic checks stay stopped.
+  - [ ] **macOS without its keyboard engine** (maintainer, 2026-12-29): the app starts without remapping and says so, in place
+        of exiting. With the lot `entry-points`.
   - [ ] **`swift`: not on `dev` before the trial on a real Mac** its page describes (`mutation/swift-end`, 72.31 %).
   - [ ] **To try on a real machine**: Windows, fast typing with key chords, the Caps Lock light, Caps Word with the
         touchpad, the touchpad after a restart, the 8 gesture mutants of `gestures-windows`; macOS, a slow roll with one
@@ -327,10 +333,10 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
         `run_installed_sdk_software_controls.py`. The frozen run 38086232014 fixtures are not stale: keep them.
   - [ ] Never run on a Mac: the PTY wrapper step (tooltip cell of `ci-macos.yml`), the baseline contract step
         (`remap-runtime-build.yml`) and `macos-helper-environment.yml` (started by hand).
-- [ ] **Repair the macOS statistics files whose row numbers restarted** (maintainer decides): after a cache rebuild,
+- [ ] **Repair the macOS statistics files whose row numbers restarted** (maintainer, 2026-12-29: yes): after a cache rebuild,
       recent rows leave the statistics though the file still holds them. New cases no longer happen. Facts, steps and
       tests: [metrics-macos.md](docs/plans/mutation-lots/metrics-macos.md).
-- [ ] **Say in the purge question what a purge leaves** (maintainer decides): exported files, and copies left in a
+- [ ] **Say in the purge question what a purge leaves** (maintainer, 2026-12-29: yes): exported files, and copies left in a
       former copy folder. The question now reads as if everything were erased.
 - [ ] **After the mutation campaign, sort `tools/build` and `tools/diagnostics` into folders** (branch
       `reorg/tools-build-diagnostics`: paths replayed, builds on a real Mac and Windows not run), then split `tools/test`
