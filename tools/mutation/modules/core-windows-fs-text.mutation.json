@@ -1486,6 +1486,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "Escaped .= SubStr(out, Pos, Found - Pos) . Format(\"\\u{:04x}\", Ord(SubStr(out, Found, 1)))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Ord reads the first character of the text only."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": "Excluded .= (Excluded == \"\" ? \"\" : \"|\") . \"\\Q\" . Key . \"\\E\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -1498,13 +1505,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "One more key kept out of the run is read by the exact walk, which gives the same members."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "Ws := \"[ \\t\\r\\n]*+\"",
-			"original": "\"[ \\t\\r\\n]*+\"",
-			"replacement": "\"\"",
-			"reason": "A shortcut: what it leaves is read by the exact walk below, with the same answer."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -1575,13 +1575,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
-			"source": "if InStr(Key, \"\\E\", true)",
-			"original": "true",
-			"replacement": "false",
-			"reason": "A key refused by the run alone is found by the exact walk."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": "if found",
 			"original": "found",
 			"replacement": "(false)",
@@ -1613,10 +1606,88 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "key := _JsonParseString(&text, &position, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The whole text was validated first, and a key that holds an end of text was refused there."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, \"&\", Format(\"\\u{:04x}\", 0x26), true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text looked for has no letter, so its case changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, \"<\", Format(\"\\u{:04x}\", 0x3C), true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text looked for has no letter, so its case changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, \">\", Format(\"\\u{:04x}\", 0x3E), true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text looked for has no letter, so its case changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, \"`n\", \"\\n\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text looked for has no letter, so its case changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, \"`r\", \"\\r\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text looked for has no letter, so its case changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
 			"source": "out := StrReplace(out, \"`t\", \"\\t\", true)",
 			"original": "true",
 			"replacement": "false",
 			"reason": "The text searched holds no letter, so its case cannot matter."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, '\"', '\\\"', true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text looked for has no letter, so its case changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, Chr(0x08), \"\\b\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text looked for has no letter, so its case changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, Chr(0x0C), \"\\f\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text looked for has no letter, so its case changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, Chr(0x2028), Format(\"\\u{:04x}\", 0x2028), true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text looked for has no letter, so its case changes nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "out := StrReplace(out, Chr(0x2029), Format(\"\\u{:04x}\", 0x2029), true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The text looked for has no letter, so its case changes nothing."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -1631,6 +1702,13 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "The list of parts is empty, so either number is past its end."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
+			"source": "return wellFormed",
+			"original": "wellFormed",
+			"replacement": "\"\"",
+			"reason": "It only chooses between two sets of patterns, and what the stricter one leaves is read by the exact walk with the same answer."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/json.ahk",
@@ -1659,13 +1737,6 @@
 			"source": "Significant := \"0\"",
 			"original": "\"0\"",
 			"replacement": "\"\"",
-			"reason": "An empty Significant passes the length test as \"0\" does, and Value is read from Raw: the branch changes no answer."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/number.ahk",
-			"source": "Significant := \"0\"",
-			"original": "Significant := \"0\"",
-			"replacement": "",
 			"reason": "An empty Significant passes the length test as \"0\" does, and Value is read from Raw: the branch changes no answer."
 		},
 		{
@@ -1808,16 +1879,72 @@
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
 			"source": "Applied += 1",
-			"original": "+=",
-			"replacement": "-=",
+			"original": "1",
+			"replacement": "2",
 			"reason": "The callers only ask whether something was applied: any count but zero is the same."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "Applied += 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The callers only ask whether something was applied: any count but zero is the same."
+			"source": "ApplyBootConfigToml(Features, FilePath, &AdmittedSnapshot := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "AdmittedSnapshot: ApplyConfigToml sets it first."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "ApplyConfigToml(Features, FilePath, &RejectedOverrides := 0,",
+			"original": "0",
+			"replacement": "1",
+			"reason": "RejectedOverrides: the first lines of the body set it before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "ConfigBindingIdentityScriptStatus(\"script__\", Captured)",
+			"original": "\"script__\"",
+			"replacement": "\"\"",
+			"reason": "The call only checks the published catalogue, before it looks at the name it is asked about, and its answer is not read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "ConfigBindingIdentityTapStatus(\"tap_key__\", Captured)",
+			"original": "\"tap_key__\"",
+			"replacement": "\"\"",
+			"reason": "The call only checks the published catalogue, before it looks at the name it is asked about, and its answer is not read."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "ExpectedType := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every path below gives the type a value or returns one of its own."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "ExpectedType := \"\"",
+			"original": "ExpectedType := \"\"",
+			"replacement": "",
+			"reason": "Every path below gives the type a value or returns one of its own."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "ExpectedType := Entry.Get(\"type\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Each setting of the manifest has a type, which its schema requires."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Failed := true",
+			"original": "Failed := true",
+			"replacement": "",
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Failed := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
@@ -1825,6 +1952,13 @@
 			"original": "Keys.CaseSense := \"On\"",
 			"replacement": "",
 			"reason": "A Map tells cases apart unless told otherwise: the line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "LiteralKind := IsSet(RawValue) ? TOML_LiteralKind(RawValue) : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Without a raw text, each case answers before reading this value."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
@@ -1842,6 +1976,38 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "RejectedOverrides += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"occurrence": 2,
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "RejectedOverrides += 1",
+			"original": "+=",
+			"replacement": "-=",
+			"occurrence": 3,
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "RejectedOverrides += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "RejectedOverrides += 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
 			"source": "Reported[FilePath][Key] := true",
 			"original": "true",
 			"replacement": "false",
@@ -1849,10 +2015,24 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "SectionParts.Push(\"_\")",
+			"original": "\"_\"",
+			"replacement": "\"\"",
+			"reason": "_ConfigTomlSection leaves the last name out: it only holds the place of a key."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
 			"source": "SkippedSections[CurrentSection] := true",
 			"original": "true",
 			"replacement": "false",
 			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "Slots.CaseSense := \"On\"",
+			"original": "Slots.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map is case sensitive from its creation: this line only says so."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
@@ -1877,6 +2057,43 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if !(Parts is Array)",
+			"original": "!(Parts is Array)",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "_ConfigTomlDynamicPersonal asks first whether it is an Array."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if (Allowed is Integer || Allowed is Float) {",
+			"original": "(Allowed is Integer || Allowed is Float)",
+			"replacement": "(true)",
+			"reason": "The values an enumeration lists are texts, taken by the line above, and numbers."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if (Node.Has(Key) and (Node[Key] is Map) != (Value is Map)) {",
+			"original": "(Node.Has(Key) and (Node[Key] is Map) != (Value is Map))",
+			"replacement": "(false)",
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if Failed {",
+			"original": "Failed",
+			"replacement": "(false)",
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if Rest == \"\"",
+			"original": "Rest == \"\"",
+			"replacement": "(false)",
+			"occurrence": 2,
+			"reason": "An empty rest ends the loop, and the last line answers false as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
 			"source": "if StrLen(Trimmed) >= 2 && SubStr(Trimmed, 1, 1) == \"'\" && SubStr(Trimmed, -1) == \"'\"",
 			"original": "2",
 			"replacement": "3",
@@ -1888,6 +2105,127 @@
 			"original": ">=",
 			"replacement": ">",
 			"reason": "Two quotes alone hold an empty text, which the base reader of the next lines gives as well."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "if Type(Slot) != \"String\" || Slot == \"\" || InStr(Slot, \"__\", true) || Slots.Has(Slot)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the slot is asked for, never this value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 7,
+			"reason": "The values an enumeration lists are texts and numbers, and both answered above."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "try LoggerError(\"TomlConfigLoader\",",
+			"original": "LoggerError(\"TomlConfigLoader\",\n\t\t\t\t\t\"v2 override skipped — '[{1}]' resolved to a scalar, not an object — check the manifest shape.\", CurrentSection)",
+			"replacement": "",
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "try LoggerError(\"TomlConfigLoader\",",
+			"original": "LoggerError(\"TomlConfigLoader\",\n\t\t\t\t\"v2 override skipped — dynamic section '[{1}]' crosses a manifest node that is not a table.\", CurrentSection)",
+			"replacement": "",
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "try LoggerWarn(\"TomlConfigLoader\",",
+			"original": "LoggerWarn(\"TomlConfigLoader\",\n\t\t\t\t\t\t\"v2 override skipped - [{1}].{2} would change Map/scalar shape; keeping the manifest-seeded node.\", CurrentSection, Key)",
+			"replacement": "",
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "} else if (IsDynamicPersonalNamespace and Type(Node) == \"Map\") {",
+			"original": "(IsDynamicPersonalNamespace and Type(Node) == \"Map\")",
+			"replacement": "(true)",
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "} else if (IsDynamicPersonalNamespace and Type(Node) == \"Map\") {",
+			"original": "and",
+			"replacement": "or",
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
+			"source": "} else if IsObject(Node) {",
+			"original": "IsObject(Node)",
+			"replacement": "(true)",
+			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "ArrayPaths.CaseSense := \"On\"",
+			"original": "ArrayPaths.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map is case sensitive from its creation: this line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "ArrayPaths[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Cache.CaseSense := \"On\"",
+			"original": "Cache.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map is case sensitive from its creation: this line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Cache[Section].CaseSense := \"On\"",
+			"original": "Cache[Section].CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map is case sensitive from its creation: this line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Canonical := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "No table of the manifest and no setting has this name either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "ExactRight.CaseSense := \"On\"",
+			"original": "ExactRight.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map is case sensitive from its creation: this line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Generations.Delete(Key)",
+			"original": "Generations.Delete(Key)",
+			"replacement": "",
+			"reason": "The next lines take the published snapshot away, which using the kept one again asks for, and a new one replaces it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Namespaces.CaseSense := \"On\"",
+			"original": "Namespaces.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map is case sensitive from its creation: this line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Namespaces[Prefix] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the key is asked for, never its value."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
@@ -1907,6 +2245,27 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Parts := TOML_ParseKeyPath(Record.Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "TOML_ParseDocument read the same headers strictly two lines above."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "ParseConfigTomlFile: Critical turns on with an empty argument as it does with \"On\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Result.CaseSense := \"On\"",
+			"original": "Result.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map is case sensitive from its creation: this line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
 			"source": "RightFields.CaseSense := \"On\"",
 			"original": "RightFields.CaseSense := \"On\"",
 			"replacement": "",
@@ -1914,10 +2273,40 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "Tree.CaseSense := \"On\"",
+			"original": "Tree.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A Map is case sensitive from its creation: this line only says so."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
 			"source": "_ConfigTomlBootReadMemo := 0",
 			"original": "0",
 			"replacement": "1",
 			"reason": "Every reader asks IsObject of it: neither number is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "_ConfigTomlBootReadMemo := Stretch ? Snapshot : 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "It stands for « none »: every use asks whether it is an object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "_ConfigTomlSnapshotReadOwnerCount(Error(\"\", -2).What . \"<\" . Error(\"\", -3).What)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "An Error made only for its « What »: nobody reads the message."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "_ConfigTomlSnapshotReadOwnerCount(Error(\"\", -2).What . \"<\" . Error(\"\", -3).What)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "An Error made only for its « What »: nobody reads the message."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
@@ -1937,10 +2326,26 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "if !IsSet(ConfigurationFile) || ConfigurationFile == \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "No file is kept under an empty name, so the next test ends the same way."
+			"source": "_TomlUnreadableFiles[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "_TomlUnreadableFiles[Path] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Only the presence of the key is asked for, never its value."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if Cache[Section].Has(Key)",
+			"original": "Cache[Section].Has(Key)",
+			"replacement": "(false)",
+			"reason": "Two records never share one place: the document refuses the same path twice, and TOML_RenderKey writes two names in two ways."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
@@ -1948,6 +2353,13 @@
 			"original": "DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot\n\t\t\t|| CompareOwner != _ConfigTomlSnapshotEqual",
 			"replacement": "(false)",
 			"reason": "The name of a function cannot be assigned: both sides are always the same object."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A function name is a constant and its static copy never changes: every comparison is false."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
@@ -1974,10 +2386,31 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "if Right.CaseSense != \"On\" {",
+			"original": "Right.CaseSense != \"On\"",
+			"replacement": "(true)",
+			"reason": "A Map that is case sensitive is then copied into another like it, and searched the same."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
 			"source": "if Value is Map && ((Canonical != \"\" && Namespaces.Has(Canonical))",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "No namespace has an empty name."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "throw Error(\"The native configuration snapshot producer was replaced\")",
+			"original": "\"The native configuration snapshot producer was replaced\"",
+			"replacement": "\"\"",
+			"reason": "A function name is a constant and its static copy never changes: this error is never raised."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
+			"source": "throw ValueError(\"Configuration paths alias one native cache slot\")",
+			"original": "\"Configuration paths alias one native cache slot\"",
+			"replacement": "\"\"",
+			"reason": "Two records never share one place: the document refuses the same path twice, and TOML_RenderKey writes two names in two ways."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
@@ -3367,13 +3800,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "SourceTextRequireUnicodeScalars(StrPtr(k), 0, StrLen(k))",
-			"original": "SourceTextRequireUnicodeScalars(StrPtr(k), 0, StrLen(k))",
-			"replacement": "",
-			"reason": "TOML_EscapeBasicStringContents below makes the same check of the same text."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
 			"source": "Stage := {handle: -1}",
 			"original": "-",
 			"replacement": "",
@@ -3922,6 +4348,14 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
+			"source": "if !RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match) {",
+			"original": "!RegExMatch(Line, _HOTSTRING_ENTRY_PATTERN, &Match)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "A full entry is no short one: HS_ShortEntryAsTable gives it back as it is, and the same match is made again."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
 			"source": "if (InStr(FileContent, \"[_meta\", true, -1) < InStr(FileContent, \"[[\", true))",
 			"original": "(InStr(FileContent, \"[_meta\", true, -1) < InStr(FileContent, \"[[\", true))",
 			"replacement": "(false)",
@@ -4206,6 +4640,105 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Value is only used when it is an object: no string default is one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "HotstringsFileText(FilePath, ReadOwner := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "ReadOwner: ReadTomlFile only takes an object as an owner, and 1 is none either."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "LineEnd := InStr(Source, \"`n\", true, Position) || Length",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line feed has no upper or lower case."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "Memo.Push({ Source: Content, Text: Text })",
+			"original": "Memo.Push({ Source: Content, Text: Text })",
+			"replacement": "",
+			"reason": "The memory of the last files only spares work: a text that is not kept, or kept longer, is rewritten into the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "Memo.RemoveAt(1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The memory of the last files only spares work: a text that is not kept, or kept longer, is rewritten into the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "Stop := InStr(Source, \"`n\", true, Stop || Position) || StrLen(Source) + 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The end of the text: SubStr stops there, no character is read at either place, and the loop of the caller ends for any position after it."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "Stop := InStr(Source, \"`n\", true, Stop || Position) || StrLen(Source) + 1",
+			"original": "true",
+			"replacement": "false",
+			"reason": "A line feed has no upper or lower case."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "StrReplace(Token, \"`n\", \"\", , &Breaks)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Only the count of the line breaks is read, never the text made."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "if !InStr(Content, '\"' . '\"\"', true) && !InStr(Content, \"alternatives\", true) && !RegExMatch(Content, \"(?<![^ \\t\\r\\n=,\\[{])'\")",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Three quotes have no upper or lower case."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "if Entry.Source == Content",
+			"original": "Entry.Source == Content",
+			"replacement": "(false)",
+			"reason": "The memory of the last files only spares work: a text that is not kept, or kept longer, is rewritten into the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "if Memo.Length > MEMO_ENTRIES",
+			"original": ">",
+			"replacement": "<=",
+			"reason": "The memory of the last files only spares work: a text that is not kept, or kept longer, is rewritten into the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "if Memo.Length > MEMO_ENTRIES",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The memory of the last files only spares work: a text that is not kept, or kept longer, is rewritten into the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "if Memo.Length > MEMO_ENTRIES",
+			"original": "Memo.Length > MEMO_ENTRIES",
+			"replacement": "(false)",
+			"reason": "The memory of the last files only spares work: a text that is not kept, or kept longer, is rewritten into the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "if Memo.Length > MEMO_ENTRIES",
+			"original": "Memo.Length > MEMO_ENTRIES",
+			"replacement": "(true)",
+			"reason": "The memory of the last files only spares work: a text that is not kept, or kept longer, is rewritten into the same one."
+		},
+		{
+			"file": "{ergoptia.windows}/core/text/engine/toml/text_forms.ahk",
+			"source": "static MEMO_ENTRIES := 4",
+			"original": "4",
+			"replacement": "5",
+			"reason": "The memory of the last files only spares work: a text that is not kept, or kept longer, is rewritten into the same one."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/utils.ahk",
