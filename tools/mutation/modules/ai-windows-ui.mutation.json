@@ -3432,7 +3432,8 @@
 			"source": "Host.retired := true",
 			"original": "Host.retired := true",
 			"replacement": "",
-			"reason": "_PromptEdWeb_RetireSubscriptionHost, called a few lines below, marks the same host; until then the host is no longer the owner, which every subscription checks too. Should the « if » above then govern the next line, it would only skip clearing an owner that is already 0."
+			"reason": "_PromptEdWeb_RetireSubscriptionHost, called a few lines below, marks the same host; until then the host is no longer the owner, which every subscription checks too. Should the « if » above then govern the next line, it would only skip clearing an owner that is already 0.",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/prompt_editor/init.ahk",
