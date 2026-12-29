@@ -229,3 +229,15 @@ _HTBW_OldStrings() {
 	}
 }
 Test("delimiter writes: the old strings become a list of the user's own (terminator-builtin-writes)", _HTBW_OldStrings)
+
+; Before the owner exists there is nothing to restore: no write and no error.
+_HTBW_RestoreWithoutOwner() {
+	_HTR_WithRuntime(Body)
+	Body() {
+		Errors := []
+		Restored := _HUI_With([[LoggerError, (Args*) => Errors.Push(_HUI_Join(Args))]], () => HotstringsTerminatorRestoreBuiltin())
+		AssertExact(0, Restored, "nothing is restored")
+		AssertExact("", _HUI_Join(Errors), "and no write was attempted")
+	}
+}
+Test("delimiter writes: no owner, nothing to restore (terminator-builtin-writes)", _HTBW_RestoreWithoutOwner)

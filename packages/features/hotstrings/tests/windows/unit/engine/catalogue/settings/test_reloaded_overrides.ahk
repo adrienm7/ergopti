@@ -149,6 +149,15 @@ _ORD_DefaultDelimiters() {
 }
 Test("delimiters: only the shipped ones are on by default (override-reload)", _ORD_DefaultDelimiters)
 
+; The shipped terminators are read once from the generated catalogue.
+_ORD_ShippedOnce() {
+	First := _HSE_TerminatorShippedKeys()
+	Later := _HUI_With([[Terminators.Prototype, "all", () => [Map("key", "added_later")]]], _HSE_TerminatorShippedKeys)
+	AssertTrue(Later == First, "the same keys every time")
+	AssertTrue(First.Has("space") && !First.Has("added_later"), "never one added later")
+}
+Test("delimiters: the shipped ones are read once (override-reload)", _ORD_ShippedOnce)
+
 ; The magic key of the settings ends a word and is taken away with it.
 _ORD_MagicKey() {
 	global HSE_Terminators, HSE_WORD_TERMINATORS, HSE_CONSUMED_DELIMITERS

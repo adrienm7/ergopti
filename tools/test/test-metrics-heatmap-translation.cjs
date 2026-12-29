@@ -531,14 +531,16 @@ mediaTest('macOS physical heatmap never draws remapped output keycodes', () => {
 		kc: { [KC_BACKSPACE]: { count: 50 } },
 		kc_physical: { [KC_LEFT_COMMAND]: { count: 4 } }
 	});
-	assertMedia.ok(keyTooltip(html, KC_LEFT_COMMAND).includes('Presses : <b>4</b>'));
-	assertMedia.ok(keyTooltip(html, KC_BACKSPACE).includes('Presses : <b>0</b>'));
+	const strings = JSON.parse(fs.readFileSync(p.join(mediaLocaleRoot, 'en.json'), 'utf8'));
+	const presses = strings['ui_typing.key_tip_presses'];
+	assertMedia.ok(keyTooltip(html, KC_LEFT_COMMAND).includes(`${presses} <b>4</b>`));
+	assertMedia.ok(keyTooltip(html, KC_BACKSPACE).includes(`${presses} <b>0</b>`));
 	// keyviz draws the keyboard: each key a button that says its popup's words.
 	const key = new RegExp(
 		`data-key-id="kc${KC_LEFT_COMMAND}"[^>]*>\\s*<g class="keyviz-button"[^>]*aria-description="([^"]*)"`
 	).exec(html);
 	assertMedia.ok(key, 'keyviz must draw the left Command key as a button');
-	assertMedia.ok(key[1].includes('Presses : 4'), key[1]);
+	assertMedia.ok(key[1].includes(`${presses} 4`), key[1]);
 });
 mediaTest('macOS physical heatmap states it has no physical presses', () => {
 	const html = heatmapFixture('mac', { kc: { [KC_BACKSPACE]: { count: 50 } }, kc_physical: {} });
@@ -550,7 +552,9 @@ mediaTest('macOS physical heatmap states it has no physical presses', () => {
 mediaTest('PC drivers draw their hardware scan codes, already translated into kc', () => {
 	for (const os of ['win', 'linux']) {
 		const html = heatmapFixture(os, { kc: { 0: { count: 3 } }, kc_physical: {} });
-		assertMedia.ok(keyTooltip(html, '0').includes('Presses : <b>3</b>'), os);
+		const strings = JSON.parse(fs.readFileSync(p.join(mediaLocaleRoot, 'en.json'), 'utf8'));
+		const presses = strings['ui_typing.key_tip_presses'];
+		assertMedia.ok(keyTooltip(html, '0').includes(`${presses} <b>3</b>`), os);
 	}
 });
 console.log(`Media rendering: ${mediaPassed} passed, ${mediaFailed} failed.`);

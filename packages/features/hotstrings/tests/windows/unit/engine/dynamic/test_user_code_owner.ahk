@@ -322,6 +322,17 @@ _UCO_Reloads() {
 }
 Test("user code owner: new rules replace the old ones, wrong ones turn them off (user-code-owner)", _UCO_Reloads)
 
+; A run canceled by a reload may look for a rule: the old ones are gone already.
+_UCO_NoRuleWhileLoading() {
+	Bench := _UCO_Bench(), Found := []
+	Bench.Ask()
+	Bench.cancelAnswer := () => (Found.Push(Bench.owner.Find("x@clock")), true)
+	AssertTrue(Bench.owner.Reload([_UCO_Rule()], _UCO_Source()))
+	AssertExact("1 0", Found.Length . " " . (Found[1] is Map), "nothing is found while the rules are loaded")
+	AssertExact("clock", Bench.owner.Find("x@clock")["id"], "the new ones are found once loaded")
+}
+Test("user code owner: no rule is found while new ones are loaded (user-code-owner)", _UCO_NoRuleWhileLoading)
+
 _UCO_SwitchesAndStops() {
 	Bench := _UCO_Bench(), Owner := Bench.owner
 	for Wrong in ["1", 2, -1]

@@ -70,6 +70,19 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	}
 
 	/**
+	 * Folds a text one code point at a time, as the engines receive typed text:
+	 * lowering a whole word would turn its last « Σ » into « ς ».
+	 * @param {string} text - The text to fold.
+	 * @param {boolean} caseSensitive - True keeps the case.
+	 * @returns {string} The folded text.
+	 */
+	function foldTyped(text, caseSensitive) {
+		return chars(text)
+			.map((character) => fold(character, caseSensitive))
+			.join('');
+	}
+
+	/**
 	 * Checks the injected options and returns the end-character set.
 	 * @param {Object} options - { terminators: string[] }.
 	 * @returns {Set<string>} The end characters.
@@ -99,7 +112,7 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	 * @returns {boolean} True when the trigger ends the text at an admitted start.
 	 */
 	function endsWithTrigger(entry, typed) {
-		const trigger = chars(fold(entry.trigger, entry.is_case_sensitive === true));
+		const trigger = chars(foldTyped(entry.trigger, entry.is_case_sensitive === true));
 		const start = typed.length - trigger.length;
 		if (start < 0) return false;
 		for (let i = 0; i < trigger.length; i++) {
@@ -119,8 +132,8 @@ var HOTSTRING_TRIGGER_CONFLICTS = (function () {
 	 */
 	function firesWithin(other, target, ends) {
 		const caseSensitive = other.is_case_sensitive === true;
-		if (!fold(target.trigger, caseSensitive).includes(fold(other.trigger, caseSensitive)))
-			return false;
+		const typedText = foldTyped(target.trigger, caseSensitive);
+		if (!typedText.includes(foldTyped(other.trigger, caseSensitive))) return false;
 		const typed = chars(target.trigger);
 		// An « at once » target fires on its last character, so only a strict
 		// prefix can fire before it; any other target waits for an end character,
