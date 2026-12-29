@@ -75,6 +75,20 @@ helpers.describe("macOS i18n: a reload re-entered while it stops or arms", funct
 		end)
 	end)
 
+	helpers.it("resumes a deferred delivery once, even when a change is refused while its timer stops", function()
+		with_i18n(nil, function(i18n, w)
+			assert(i18n.set_locale("de"))
+			w.on("publish", function()
+				w.timers[1].callback()
+				w.on("cancel", function() helpers.assert_eq(i18n.set_locale("unknown"), false) end)
+			end)
+			w.clear()
+			assert(i18n.persist_locale("en"))
+			helpers.assert_eq(count(w.journal, "cancel 1"), 1)
+			assert_one_reload(w)
+		end)
+	end)
+
 	for _, moment in ipairs({ "retry", "deferred delivery" }) do
 		helpers.it("keeps no timer when the " .. moment .. " cannot be armed", function()
 			with_i18n(nil, function(i18n, w)
