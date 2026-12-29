@@ -1769,6 +1769,30 @@
 			"reason": "A name that is no text or is empty was refused by the first statement of the function, so this repeated check never meets one."
 		},
 		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "_MR_RenderGroup(ResultMenu, Item, CategoryName, GroupBuilders, ManifestKey := \"\", StateGetters := \"\", Disabled := unset) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "Omitted readers are no Map in either spelling: every reader of them asks `is Map` first, and a snapshot of a plain text is admitted alike."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !(TargetMenu is Menu) || !(PreviousChild is Menu) || !OwnersLive()",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A destination that is no Menu is refused by OwnersLive on the same line, which compares the base of both menus with Menu.Prototype."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/manifest_menu.ahk",
+			"source": "if !OwnersLive() || !(Row is Map) || Row.Get(\"submenu\", false) != PreviousChild || Row.Get(\"disabled\", false)",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "A row that GroupRow answers always carries its submenu, so the default of an absent one is never read."
+		},
+		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
 			"source": "if (Id and Id != 0xFFFFFFFF) {",
 			"original": "(Id and Id != 0xFFFFFFFF)",
