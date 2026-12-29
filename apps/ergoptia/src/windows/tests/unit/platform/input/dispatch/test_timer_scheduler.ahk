@@ -67,19 +67,25 @@ _TSTest_DeliverOneShot(Handle) {
 ; ===================================================
 ; ===================================================
 
+; Long enough never to end by itself: a delay of 1 ms was over before the next line on
+; a loaded machine. Each case delivers or retires its own timer.
+global _TSTEST_FAR_SEC := 60
+
 _TSTest_AfterHandleFiredFalseInitially() {
+	global _TSTEST_FAR_SEC
 	_TS_ResetRegistry()
 	Fired := false
-	H := TimerAfter(0.001, () => (Fired := true))
+	H := TimerAfter(_TSTEST_FAR_SEC, () => (Fired := true))
 	AssertFalse(H["Fired"], "handle.Fired must start false")
 	_TS_ResetRegistry()
 }
 Test("TimerScheduler — after(): handle.Fired is false before callback", _TSTest_AfterHandleFiredFalseInitially)
 
 _TSTest_AfterCallbackFiresOnInvoke() {
+	global _TSTEST_FAR_SEC
 	_TS_ResetRegistry()
 	Fired := false
-	H := TimerAfter(0.001, () => (Fired := true))
+	H := TimerAfter(_TSTEST_FAR_SEC, () => (Fired := true))
 	; Simulate the OS firing the timer by invoking BoundFn directly
 	_TSTest_DeliverOneShot(H)
 	AssertTrue(Fired, "callback must have fired after invoking BoundFn")
