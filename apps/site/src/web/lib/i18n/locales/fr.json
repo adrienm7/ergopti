@@ -2190,6 +2190,26 @@
 			"drawn": {
 				"alt": "Le clavier pendant qu’un doigt trace « merci » : une ligne va de la lettre m à la lettre i, en passant sur chaque lettre du mot.",
 				"caption": "« merci » tracé d’un doigt"
+			},
+			"big": {
+				"alt": "Un clavier de seize grandes touches : une grande lettre au milieu et, sur certaines, des petites autour. Sa barre propose des mots après « bon ».",
+				"caption": "Des grandes touches pour un pouce"
+			},
+			"morse": {
+				"alt": "Un clavier de deux grandes touches, le point et le trait. Sa barre montre « · – », puis la lettre a et les suivantes.",
+				"caption": "Un point, un trait : la barre montre la lettre."
+			},
+			"braille": {
+				"alt": "Six grands points numérotés, trois pour chaque main. Les points 1 et 2 sont pressés.",
+				"caption": "Les points 1 et 2 ensemble écrivent « b »."
+			},
+			"pen": {
+				"alt": "Une grande zone à la place des lettres, où un doigt vient de dessiner un « m ». La barre propose m, n et a.",
+				"caption": "Un « m » dessiné au doigt"
+			},
+			"button": {
+				"alt": "Un clavier dont une rangée entière est allumée.",
+				"caption": "La rangée s’allume : un appui la choisit."
 			}
 		},
 		"layouts": {

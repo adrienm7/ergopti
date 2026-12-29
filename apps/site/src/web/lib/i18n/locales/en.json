@@ -2190,6 +2190,26 @@
 			"drawn": {
 				"alt": "The keyboard while a finger draws “merci”: a line goes from the letter m to the letter i, over each letter of the word.",
 				"caption": "“merci” drawn with one finger"
+			},
+			"big": {
+				"alt": "A keyboard of sixteen big keys: a large letter in the middle and, on some, small ones around it. Its bar offers words after “bon”.",
+				"caption": "Big keys for one thumb"
+			},
+			"morse": {
+				"alt": "A keyboard of two big keys, the dot and the dash. Its bar shows “· –”, then the letter a and the next ones.",
+				"caption": "A dot, a dash: the bar shows the letter."
+			},
+			"braille": {
+				"alt": "Six big numbered dots, three for each hand. Dots 1 and 2 are pressed.",
+				"caption": "Dots 1 and 2 together write “b”."
+			},
+			"pen": {
+				"alt": "A large area in place of the letters, where a finger has just drawn an “m”. The bar offers m, n and a.",
+				"caption": "An “m” drawn with a finger"
+			},
+			"button": {
+				"alt": "A keyboard with a whole row lit.",
+				"caption": "The row lights up: one press chooses it."
 			}
 		},
 		"layouts": {

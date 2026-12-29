@@ -403,7 +403,7 @@
 				"android": "0.47.0"
 			},
 			"page": null,
-			"picture": null,
+			"picture": "big",
 			"clip": null,
 			"states": {
 				"windows": {
@@ -511,7 +511,7 @@
 				"android": "0.47.0"
 			},
 			"page": null,
-			"picture": null,
+			"picture": "morse",
 			"clip": null,
 			"states": {
 				"windows": {
@@ -637,7 +637,7 @@
 				"android": "0.47.0"
 			},
 			"page": null,
-			"picture": null,
+			"picture": "braille",
 			"clip": null,
 			"states": {
 				"windows": {
@@ -743,7 +743,7 @@
 				"android": "0.47.0"
 			},
 			"page": null,
-			"picture": null,
+			"picture": "button",
 			"clip": null,
 			"states": {
 				"windows": {
@@ -1630,7 +1630,7 @@
 				"android": "0.47.0"
 			},
 			"page": null,
-			"picture": null,
+			"picture": "pen",
 			"clip": null,
 			"states": {
 				"windows": {
