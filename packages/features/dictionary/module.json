@@ -35,6 +35,10 @@
 			"path": "src/windows/engine"
 		},
 		{
+			"task": "Change how words are corrected in context on the three computers, whose answers must stay those of Android",
+			"path": "src/common/engine/words"
+		},
+		{
 			"task": "Tune how words are ranked from the words before them",
 			"path": "catalog/languages/context.toml"
 		},

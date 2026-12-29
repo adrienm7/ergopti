@@ -612,10 +612,13 @@ IsModuleTest(Name) {
 		Names["unit/dictionary/test_dictionary_layer.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_sync.ahk"] := true
+		Names["unit/dictionary/test_dictionary_layer_words.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_store_gaps.ahk"] := true
 		Names["unit/dictionary/test_learned.ahk"] := true
+		Names["unit/dictionary/test_words.ahk"] := true
+		Names["unit/dictionary/test_words_host.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_owner_edges.ahk"] := true
 		Names["unit/gestures/adapters/test_raw_touchpad_reader.ahk"] := true
@@ -2581,10 +2584,13 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_sync.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_store_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_learned.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words.ahk
+#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_words_host.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_owner_edges.ahk
 #Include ../../../../../../packages/features/gestures/tests/windows/unit/adapters/test_raw_touchpad_reader.ahk

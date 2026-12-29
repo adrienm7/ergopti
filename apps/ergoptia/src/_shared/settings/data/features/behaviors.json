@@ -15,14 +15,14 @@
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk",
 			"symbol": "_OnPrefixKeyDown",
-			"sha256": "29dc0d7e3ff2363b4a65effb150faf7481fc0696057ecacd21be473dc46dc6ae"
+			"sha256": "00b168ebf4eb5fb00d9d0bdb46642b1a8242401cb7649f6d7236c88105f14360"
 		},
 		{
 			"id": "windows-undo",
 			"platform": "windows",
 			"file": "apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk",
 			"symbol": "HSE_UndoExpansion(Undo",
-			"sha256": "8a4f95db7974dceac6b426bf25e563c2f0d02aa871168abc48ffec4787943775"
+			"sha256": "03bb04c7b6045821b93189501bd3df43f6c904d3359722439c24eb79bd6c220b"
 		},
 		{
 			"id": "macos-repeat",

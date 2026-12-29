@@ -286,6 +286,7 @@ graph TD
         WINDOWS_transfer_files["TransferFiles.ahk"]
         WINDOWS_uia_worker["UiaWorker.ahk"]
         WINDOWS_user_hotstrings_native["UserHotstringsNative.ahk"]
+        WINDOWS_vendor_program["VendorProgram.ahk"]
         WINDOWS_virtual_desktops["VirtualDesktops.ahk"]
         WINDOWS_webview_profiles["WebviewProfiles.ahk"]
         WINDOWS_wifi_probe["WifiProbe.ahk"]

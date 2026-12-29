@@ -557,6 +557,7 @@ if IsSet(UIA)
 #Include tray/adapters/notify_icon.ahk
 #Include core/ui/adapters/tooltip_renderer.ahk
 #Include core/process/adapters/shell_runner.ahk
+#Include core/process/adapters/vendor_program.ahk
 #Include ../_shared/shortcuts/data/actions/brightness.ahk
 #Include shortcuts/adapters/screen_brightness.ahk
 #Include diagnostics/adapters/crash_report_worker.ahk

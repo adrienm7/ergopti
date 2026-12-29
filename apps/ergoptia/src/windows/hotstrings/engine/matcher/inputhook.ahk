@@ -3066,11 +3066,36 @@ _LookupAndRender(CollectFn := unset, ResolveFn := unset) {
 	TooltipShow(Items, 0, true, 0, PREVIEW_RENDER_TIMER_PRIORITY)
 }
 
+; Types a hotstring decided after its end character, on a later turn (the word engine's correction), and syncs the
+; watcher as for one that fires on the character: Ending is what the screen already shows after its trigger.
+; @param Spec {Object} The Spec to dispatch.
+; @param Ending {String} The end character, with what typography put before it.
+; @returns {Boolean} True once it is typed, or on its way.
+_PrefixFireLater(Spec, Ending) {
+	global HSE_LastEndChar, HSE_TypoNbspStripped
+	_PrefixCancelRender()
+	HSE_LastEndChar := Ending, HSE_TypoNbspStripped := false
+	Effect := 0
+	Fired := HSE_DispatchMatch(Spec, Ending, &Effect)
+	if (Fired is Map) && Fired.Has("Pending")
+		return true
+	if !Fired
+		return false
+	_PrefixJournalFire(Spec, false)
+	_PrefixCommitPostFireEffect(Effect)
+	return true
+}
+
 ; With no hotstring row to show, the dictionary layer may offer the completion
 ; of the word (dictionary/engine/layer.ahk); otherwise the empty answer retires
 ; the surface. The offer passes the same last currency check as a hotstring row.
 _PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration, InputContextGeneration) {
-	Items := DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputContextGeneration)
+	; The word engine answers on a later turn, which asks for the row again.
+	Items := DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputContextGeneration,
+		() => _PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration, InputContextGeneration))
+	; Meanwhile the pixels of the letter before stay, as while a render is throttled: nothing claims them.
+	if Items == DICTIONARY_ANSWER_AWAITED
+		return true
 	if !IsObject(Items)
 		return _PrefixRetireEmptyLookup(Owner, DbgTag)
 	if !_PrefixRenderStillCurrent(PrefixSnapshot, ContentGeneration)

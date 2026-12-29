@@ -9,12 +9,17 @@
 --- that macOS and Linux call in their own Lua. A request is « name TAB
 --- fields »; a text in a field writes its tab, line break and backslash as
 --- \t, \n and \\. An answer is « ok TAB fields », « none », or
---- « refused TAB why » for a request it cannot answer.
+--- « refused TAB why » for a request it cannot answer. The files it reads are
+--- named by the request, in two folders the host is given: the data shipped
+--- with the driver, and the words this computer downloaded (packed.lua).
 --- ==============================================================================
 
 local Service = require("dictionary.engine.words.service")
 local Keys = require("dictionary.engine.words.data.keys")
 local Replay = require("dictionary.engine.words.replay")
+local Packed = require("dictionary.engine.words.packed")
+local Inflate = require("dictionary.engine.words.data.inflate")
+local Json = require("core.text.engine.json")
 
 local M = {}
 
@@ -70,10 +75,10 @@ local function answer(...)
 end
 
 --- The requests, by name; each answers the fields after its name.
-local function requests(read_data)
+local function requests(read_data, read_words)
 	local state = {}
-	local function must(name)
-		local text, why = read_data(name)
+	local function must(name, read)
+		local text, why = (read or read_data)(name)
 		if not text then error(why, 0) end
 		return text
 	end
@@ -82,20 +87,32 @@ local function requests(read_data)
 		return state.service
 	end
 	return {
-		-- open, the keys of the layout, the words the user's typing taught: the service, without a language yet.
+		-- open, the keys of the layout, the words the user's typing taught, the files of the letters and of the rules:
+		-- the service, without a language yet.
 		open = function(f)
-			state.service = Service.new({ charset = must("common/charset.txt"), rules = must("languages/context.toml"),
-				keys = keys_of(f[2]), saved = f[3] })
+			state.service = Service.new({ charset = must(f[4]), rules = must(f[5]), keys = keys_of(f[2]), saved = f[3] })
 			return answer()
 		end,
 		load = function(f)
 			service():add_language(f[2], must(f[3]), must(f[4]))
 			return answer()
 		end,
-		-- The file a driver downloaded and unpacked (packed.lua), by its name in the data folder.
+		-- The file a driver downloaded and checked, by its name in the folder of the words (Packed.packed_name).
 		["load-packed"] = function(f)
-			service():add_packed(f[2], must(f[3]))
+			service():add_packed(f[2], Inflate.gunzip(must(f[3], read_words), Packed.UNPACKED_MOST))
 			return answer()
+		end,
+		-- The files a release offers: for each its language, address, size, SHA-256 and name once here. None without a
+		-- version, for a build that no release publishes.
+		offers = function(f)
+			local out = {}
+			for _, offer in ipairs(Packed.offers(Json.decode(must(f[3])), f[2] ~= "" and f[2] or nil)) do
+				for _, value in ipairs({ offer.code, offer.url, tostring(offer.bytes), offer.sha256,
+					Packed.packed_name(offer.code, offer.sha256) }) do
+					out[#out + 1] = value
+				end
+			end
+			return answer_list(out)
 		end,
 		unload = function(f)
 			service():remove_language(f[2])
@@ -107,6 +124,11 @@ local function requests(read_data)
 		end,
 		keys = function(f)
 			service():set_keys(keys_of(f[2]))
+			return answer()
+		end,
+		-- The keys of a computer layout by its id: none for a layout whose keys are not known.
+		keyboard = function(f)
+			service():set_keys(Keys.of_rows(Json.decode(must(f[3])).layouts[f[2]] or {}))
 			return answer()
 		end,
 		correct = function(f)
@@ -145,9 +167,10 @@ end
 
 --- The handler of one host: request line in, answer line out.
 --- @param read_data function read_data(name): the text of a file of the data folder, or nil and why.
+--- @param read_words function read_words(name): the bytes of a file of the downloaded words, or nil and why.
 --- @return function
-function M.new(read_data)
-	local named = requests(read_data)
+function M.new(read_data, read_words)
+	local named = requests(read_data, read_words)
 	return function(line)
 		local name = line:match("^[^\t]*")
 		local request = named[name]
