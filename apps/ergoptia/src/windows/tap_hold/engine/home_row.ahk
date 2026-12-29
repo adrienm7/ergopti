@@ -420,18 +420,6 @@ class HomeRowMachine {
 		this.Holds := [], this.Armed := [], this.LastFlow := "", this.LastTap := Map()
 	}
 
-	; Forgets everything without a Send: the tap-hold ledger has released what this
-	; machine pressed. A key still down stays swallowed until its release.
-	Forget() {
-		for Entry in this.Holds
-			this.Role[Entry["key"]] := "swallowed"
-		for Event in this.Queue
-			if (Event["value"] == HomeRowMachine.DOWN)
-				this.Role[Event["key"]] := "swallowed"
-		this.Queue := [], this.Holds := [], this.Armed := [], this.Wrapped := "", this.Refs := Map()
-		this.LastFlow := "", this.LastTap := Map()
-	}
-
 	; Ends the keys whose release never came (a lock screen took it). IsDownFn(Key)
 	; says whether the hand holds the key now.
 	Reconcile(IsDownFn, Now) {

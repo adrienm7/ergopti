@@ -52934,10 +52934,10 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1323,
-			"windows_ahk_files": 3797,
-			"macos_lua_files": 5235,
-			"linux_lua_files": 3132,
+			"js_checks": 1463,
+			"windows_ahk_files": 3915,
+			"macos_lua_files": 5373,
+			"linux_lua_files": 3285,
 			"shared_lua_files": 4
 		}
 	},
