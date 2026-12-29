@@ -92,6 +92,21 @@ function Session:export()
 	end)
 end
 
+--- Carries out what the user asked of the words.
+--- @param action any
+--- @param word any
+--- @return table|nil state
+function Session:act(action, word)
+	local owner = self.ports.owner
+	if action == "forget_all" then return self:state(owner.forget_all() and "forgotten_all" or "forget_failed") end
+	if action == "export" then return self:export() end
+	if type(word) ~= "string" or not owner.is_ready() then return nil end
+	if action == "add" then return self:state(self:add(word), word) end
+	if action ~= "forget" or not owner.owns(word) then return nil end
+	owner.forget(word)
+	return self:state("forgotten", word)
+end
+
 --- Handles one page message.
 --- @param payload any "ready", or { action, session, word? }.
 --- @return table|nil reply The page's next state.
@@ -103,19 +118,7 @@ function Session:handle(payload)
 	-- A page that never received its token may still close.
 	if payload.action == "cancel" and (payload.session == self.token or payload.session == "") then return nil, true end
 	if payload.session ~= self.token then return nil, false end
-	local owner, action = self.ports.owner, payload.action
-	if action == "forget_all" then return self:state(owner.forget_all() and "forgotten_all" or "forget_failed"), false end
-	if action == "export" then
-		self:export()
-		return nil, false
-	end
-	if type(payload.word) ~= "string" or not owner.is_ready() then return nil, false end
-	if action == "add" then return self:state(self:add(payload.word), payload.word), false end
-	if action == "forget" and owner.owns(payload.word) then
-		owner.forget(payload.word)
-		return self:state("forgotten", payload.word), false
-	end
-	return nil, false
+	return self:act(payload.action, payload.word), false
 end
 
 --- Ends the session: later messages and a late export are ignored.

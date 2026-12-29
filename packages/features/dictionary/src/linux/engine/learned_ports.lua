@@ -17,9 +17,6 @@ local PrivateFile = require("core.fs.engine.private_file")
 local Random = require("core.crypto.engine.random_source")
 local Sha256 = require("core.crypto.crypto").sha256
 
-local MS_PER_SEC = 1000
-local SEC_PER_DAY = 86400
-
 --- Reads a whole file: its text, nil when absent, or false and a reason.
 local function read_text(path)
 	local handle, reason, code = io.open(path, "rb")
@@ -77,7 +74,7 @@ end
 --- The sealed file of this computer.
 --- @param names table constants.toml [learned].
 --- @return table learned_file.lua's file
-local function sealed_file(names)
+function M.sealed_file(names)
 	local state = require("settings.engine.paths").state
 	local path = state(names.file)
 	return File.new({
@@ -100,27 +97,6 @@ local function sealed_file(names)
 			return bytes and NativeCipher.decrypt(key, iv, bytes) or nil
 		end,
 	})
-end
-
---- The ports learned_owner.lua takes on this computer.
---- @param letters table charset.lua's letters.
---- @param limits table constants.toml [learned].
---- @return table
-function M.ports(letters, limits)
-	local Timers = require("core.events.timer_scheduler")
-	return {
-		letters = letters,
-		limits = limits,
-		file = sealed_file(limits),
-		-- The day of the clock on the wall: midnight here, not in Greenwich.
-		day = function()
-			local now = os.date("*t")
-			return math.floor(os.time({ year = now.year, month = now.month, day = now.day, hour = 12 }) / SEC_PER_DAY)
-		end,
-		after = Timers.after,
-		cancel = Timers.cancel,
-		save_after_sec = limits.save_after_ms / MS_PER_SEC,
-	}
 end
 
 return M

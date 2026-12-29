@@ -19,7 +19,11 @@
 		{ "ask": "ending", "value": "zor", "want": null },
 		{ "do": "left", "text": "my zorblax.", "word": "zorblax", "end": "." },
 		{ "ask": "owns", "value": "zorblax", "want": true },
-		{ "ask": "ending", "value": "zor", "want": { "output": "zorblax", "suffix": "blax", "erase": 3 } },
+		{
+			"ask": "ending",
+			"value": "zor",
+			"want": { "output": "zorblax", "suffix": "blax", "erase": 3 }
+		},
 		{ "ask": "ending", "value": "zo", "want": null },
 		{ "ask": "ending", "value": "zorbla", "want": null },
 		{ "ask": "ending", "value": "zorblax", "want": null },
@@ -28,7 +32,13 @@
 		{ "do": "keep", "value": "wibbly", "want": true },
 		{ "do": "keep", "value": "ab1c", "want": false },
 		{ "do": "keep", "value": "", "want": false },
-		{ "ask": "list", "want": [{ "word": "zorblax", "times": 3 }, { "word": "wibbly", "times": 2 }] },
+		{
+			"ask": "list",
+			"want": [
+				{ "word": "zorblax", "times": 3 },
+				{ "word": "wibbly", "times": 2 }
+			]
+		},
 		{ "do": "forget", "value": "zorblax" },
 		{ "ask": "owns", "value": "zorblax", "want": false },
 		{ "ask": "list", "want": [{ "word": "wibbly", "times": 2 }] },

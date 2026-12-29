@@ -43,16 +43,8 @@ end
 
 --- Starts the words the user types often, whatever the switches of the layer: their page lists them.
 local function start_learned()
-	local FileSystem = require("core.fs.adapters.file_system")
-	local Learned = require("dictionary.engine.learned_owner")
-	local folder = require("core.fs.engine.paths").shared("dictionary/data")
-	local constants = require("core.text.engine.toml_codec.codec").decode(
-		assert(FileSystem.read(folder .. "/constants.toml"), "constants.toml missing"))
-	Learned.init(require("dictionary.engine.learned_ports").ports(
-		require("dictionary.engine.charset").load(folder .. "/charset.txt", FileSystem.read), constants.learned))
-	Learned.follow(function(word, kept)
-		if not kept then require("dictionary.engine.dictionary_layer").forgotten(word) end
-	end)
+	require("dictionary.engine.learned_start").start(require("core.fs.engine.paths").shared("dictionary/data"),
+		require("core.fs.adapters.file_system").read, require("dictionary.engine.dictionary_layer").forgotten)
 end
 
 --- The driver is ready: the layer may load, and the learned words are read on a timer turn of their own.

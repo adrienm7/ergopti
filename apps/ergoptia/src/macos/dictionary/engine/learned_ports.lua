@@ -16,10 +16,7 @@ local Crypto = require("core.crypto.crypto")
 local File = require("dictionary.engine.learned_file")
 local FileSystem = require("core.fs.adapters.file_system")
 local Random = require("core.crypto.engine.random_source")
-local Timers = require("core.events.timer_scheduler")
 
-local MS_PER_SEC = 1000
-local SEC_PER_DAY = 86400
 -- The Keychain entry's reference, as token_crypto.lua names it.
 local KEYCHAIN_PREFIX = "keychain:"
 
@@ -55,7 +52,7 @@ end
 --- The sealed file of this computer.
 --- @param names table constants.toml [learned].
 --- @return table learned_file.lua's file
-local function sealed_file(names)
+function M.sealed_file(names)
 	local folder = assert(os.getenv("HOME"), "the learned words need HOME")
 		.. "/" .. require("core.fs.engine.app_dirs").macos.support_relative
 	local path = folder .. "/" .. names.file
@@ -71,26 +68,6 @@ local function sealed_file(names)
 		encrypt = Aes.encrypt,
 		decrypt = Aes.decrypt,
 	})
-end
-
---- The ports learned_owner.lua takes on this computer.
---- @param letters table charset.lua's letters.
---- @param limits table constants.toml [learned].
---- @return table
-function M.ports(letters, limits)
-	return {
-		letters = letters,
-		limits = limits,
-		file = sealed_file(limits),
-		-- The day of the clock on the wall: midnight here, not in Greenwich.
-		day = function()
-			local now = os.date("*t")
-			return os.time({ year = now.year, month = now.month, day = now.day, hour = 12 }) // SEC_PER_DAY
-		end,
-		after = Timers.after,
-		cancel = Timers.cancel,
-		save_after_sec = limits.save_after_ms / MS_PER_SEC,
-	}
 end
 
 return M

@@ -64,7 +64,7 @@ local function started(language_settings, body)
 	local daemon = daemon_double()
 	daemon.words, daemon.learned = words_double(), learned_double()
 	Recorder.with_modules({
-		[START] = false, [LOGGER] = logger, [WORDS] = daemon.words, [LEARNED] = daemon.learned,
+		[START] = false, ["dictionary.engine.learned_start"] = false, [LOGGER] = logger, [WORDS] = daemon.words, [LEARNED] = daemon.learned,
 		[LANGUAGES] = { current = function() return language_settings end },
 		[I18N] = { get = function(key) return "text of " .. key end },
 		[LAYER] = {
@@ -150,7 +150,7 @@ helpers.describe("dictionary layer start (Linux)", function()
 		local logger, lines = Recorder.logger()
 		local daemon = daemon_double()
 		Recorder.with_modules({
-			[START] = false, [LOGGER] = logger, [WORDS] = words_double(), [LEARNED] = learned_double(),
+			[START] = false, ["dictionary.engine.learned_start"] = false, [LOGGER] = logger, [WORDS] = words_double(), [LEARNED] = learned_double(),
 			[LAYER] = { init = function() error("no dictionary data", 0) end, apply_settings = function() return "off" end },
 		}, function()
 			require(START).start(daemon)

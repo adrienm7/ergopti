@@ -69,9 +69,10 @@ helpers.describe("dictionary layer (macOS) and the words typed often", function(
 				mark_ready = function() events[#events + 1] = "layer ready" end,
 				forgotten = function(word) events[#events + 1] = "forgotten " .. tostring(word) end,
 			},
-			["dictionary.engine.learned_ports"] = { ports = function(_, limits) return { limits = limits } end },
+			["dictionary.engine.learned_ports"] = { sealed_file = function(limits) return { times = limits.times } end },
+			["dictionary.engine.learned_start"] = false,
 			["dictionary.engine.learned_owner"] = {
-				init = function(ports) events[#events + 1] = "learned " .. ports.limits.times end,
+				init = function(ports) events[#events + 1] = "learned " .. ports.file.times end,
 				follow = function(fn) listener = fn end,
 			},
 			["core.events.timer_scheduler"] = { after = function(_, fn) started = fn; return {}, true end },

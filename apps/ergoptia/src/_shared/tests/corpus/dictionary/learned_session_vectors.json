@@ -1,16 +1,36 @@
 {
 	"comment": "The page contract of the learned words, replayed by macOS and Linux (learned_session.lua) and by Windows (learned_words_window.ahk). Each step is one page message; \"reply\" is what the next state holds, false when nothing is answered; \"list\" is every word with its times. A step sends the session's own token unless it names one; \"export\" is how the file dialog ends.",
 	"steps": [
-		{ "send": "ready", "reply": { "state": "kept", "learning": true, "shortest": 3, "longest": 40 }, "list": [] },
-		{ "send": { "action": "add", "word": "zo" }, "reply": { "notice": "short", "word": "zo" }, "list": [] },
-		{ "send": { "action": "add", "word": "été" }, "reply": { "notice": "added", "word": "été" }, "list": [["été", 2]] },
+		{
+			"send": "ready",
+			"reply": { "state": "kept", "learning": true, "shortest": 3, "longest": 40 },
+			"list": []
+		},
+		{
+			"send": { "action": "add", "word": "zo" },
+			"reply": { "notice": "short", "word": "zo" },
+			"list": []
+		},
+		{
+			"send": { "action": "add", "word": "été" },
+			"reply": { "notice": "added", "word": "été" },
+			"list": [["été", 2]]
+		},
 		{
 			"send": { "action": "add", "word": "abcdefghijabcdefghijabcdefghijabcdefghijk" },
 			"reply": { "notice": "long" },
 			"list": [["été", 2]]
 		},
-		{ "send": { "action": "add", "word": "ab1c" }, "reply": { "notice": "digit" }, "list": [["été", 2]] },
-		{ "send": { "action": "add", "word": "two words" }, "reply": { "notice": "one_word" }, "list": [["été", 2]] },
+		{
+			"send": { "action": "add", "word": "ab1c" },
+			"reply": { "notice": "digit" },
+			"list": [["été", 2]]
+		},
+		{
+			"send": { "action": "add", "word": "two words" },
+			"reply": { "notice": "one_word" },
+			"list": [["été", 2]]
+		},
 		{ "send": { "action": "forget", "word": "nothing" }, "reply": false },
 		{ "send": { "action": "forget" }, "reply": false },
 		{ "send": { "action": "forget_all", "session": "another" }, "reply": false },
@@ -22,9 +42,19 @@
 			"list": [["été", 2]]
 		},
 		{ "send": { "action": "export" }, "export": "cancelled", "text": "été\t2\n", "reply": false },
-		{ "send": { "action": "export" }, "export": "failed", "text": "été\t2\n", "reply": { "notice": "export_failed" }, "list": [["été", 2]] },
+		{
+			"send": { "action": "export" },
+			"export": "failed",
+			"text": "été\t2\n",
+			"reply": { "notice": "export_failed" },
+			"list": [["été", 2]]
+		},
 		{ "send": { "action": "add", "word": "zorblax" }, "reply": { "notice": "added" } },
-		{ "send": { "action": "forget", "word": "été" }, "reply": { "notice": "forgotten", "word": "été" }, "list": [["zorblax", 2]] },
+		{
+			"send": { "action": "forget", "word": "été" },
+			"reply": { "notice": "forgotten", "word": "été" },
+			"list": [["zorblax", 2]]
+		},
 		{ "send": { "action": "forget_all" }, "reply": { "notice": "forgotten_all" }, "list": [] },
 		{ "send": { "action": "unknown", "word": "zorblax" }, "reply": false },
 		{ "send": { "action": "cancel", "session": "another" }, "reply": false },
