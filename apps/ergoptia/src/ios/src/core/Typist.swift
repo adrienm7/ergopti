@@ -298,10 +298,10 @@ public final class Typist {
 		return true
 	}
 
-	/// The line before the cursor: a hotstring never reaches over the start of a line.
 	/// Whether a word is being written.
 	public var isWriting: Bool { line.last.map { $0.isLetter || $0.isNumber } ?? false }
 
+	/// The line before the cursor: a hotstring never reaches over the start of a line.
 	var line: String {
 		guard let before = target?.before else { return "" }
 		return before.lastIndex(of: "\n").map { String(before[before.index(after: $0)...]) } ?? before

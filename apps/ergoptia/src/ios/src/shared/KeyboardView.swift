@@ -754,7 +754,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 
 	/// Whether the key of a finger only writes: the others work at once, and take part in no gesture.
 	private func writes(_ press: Press) -> Bool {
-		!press.isSpent && press.level == nil && !press.draws && [.character, .text, .space].contains(press.key.kind)
+		!press.isSpent && press.level == nil && press.signs.isEmpty && !press.draws && [.character, .text, .space].contains(press.key.kind)
 	}
 
 	/// Adds a finger that falls with the others: the keys wait until it is known what they do.

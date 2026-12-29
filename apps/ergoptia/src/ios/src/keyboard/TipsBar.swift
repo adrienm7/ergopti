@@ -307,7 +307,7 @@ final class TipsBar: UIView {
 		let ends = isOffered && choices.stays ? choices.ends(needsGlobe: hasGlobe) + (choices.hasName ? [.layouts] : []) : []
 		let others = (isOffered ? emojis.count + ends.count : views.count) + (hasArrow ? 1 : 0)
 		let hasQuiet = isQuiet.map { isOn in
-			choices.showsQuiet(isOn: isOn, beside: others, isOffered: isOffered, in: Double(bounds.width - lentWidth))
+			choices.showsQuiet(isOn: isOn, beside: others, isOffered: isOffered, in: Double(bounds.width - lentWidth - speedPlace.constant))
 		}
 		fillAlways(emojis + (hasQuiet == true ? [.quiet] : []) + ends)
 		// The buttons share the bar, as on Android; an offer takes the room of its word.
