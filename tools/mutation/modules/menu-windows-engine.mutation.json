@@ -859,6 +859,233 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "A registration is only read when it is an object, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "if IsSet(MenuDispatcher_PruneMenu)",
+			"original": "IsSet(MenuDispatcher_PruneMenu)",
+			"replacement": "(true)",
+			"reason": "The dispatcher is part of every script that loads this file, so the function is always there."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "Child.Add(Label, (*) => 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The row is disabled and nobody reads what its callback returns."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "this.Totals := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an Array counts as totals, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "An empty Critical argument turns Critical on with the same value as \"On\" (16, read back under AutoHotkey 2.0.26)."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "Seen[Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "Held[Child.Handle] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the handle is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "_MenuSealedRows_Store(Operation, Ticket, From := 0, To := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Only the operations that write or slice rows read it, and each of their calls gives it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "_MenuSealedRows_Store(Operation, Ticket, From := 0, To := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Only the slice reads it, and its one call gives it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "static Slots := Map(), Serial := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A stamp is compared with an earlier stamp and with 0 only; the first number given does not matter."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "Serial += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Stamps only have to differ from one another and from 0; the step between two does not matter."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The only caller is the destructor of a ticket, which ignores the answer."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "return Serial",
+			"original": "Serial",
+			"replacement": "\"\"",
+			"reason": "The only caller is the constructor of a ticket, which ignores the answer."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "_MenuSealedRows_Copy(Value, Objects := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only an Array collects the objects, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "this.Timer := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The timer is only used once it is callable, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "_MR_RenderRows(MenuObj, Rows, ListId, Depth, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a MenuPopulation can own the nested leaves, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "if _MR_RenderRows(MenuObj, [Row], ListId, Depth, 0, true) > 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Only a MenuPopulation can own the nested leaves, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "_MR_RenderRows(Entry.MenuObj, Batch, Entry.ListId, Entry.Depth, 0, true)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Only a MenuPopulation can own the nested leaves, which neither value is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "this.CompleteWhere((Row) => Row.Get(\"replay_id\", \"\") == Identity, \"reload replay identity\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "A row without an identity must match none, and every identity asked is a composed one that starts with a length: neither text is."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "Complete(Handle, Reason := \"navigation\", RenderFn := 0, MaxRows := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "Neither 0 nor 1 is callable, so an omitted port draws the rows the usual way either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "this.Complete(Handle, \"background\", 0, MENU_POPULATION_BATCH_ROWS)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This is the drawing port of Complete: neither 0 nor 1 is callable, so the rows are drawn the usual way either way."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "if this.Pending.Count > 0 && HasMethod(this.Timer, \"Call\") {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "When nothing is left, the completion just above has already stopped the owner and dropped its timer, so the second half refuses."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/population.ahk",
+			"source": "if LiveHandles.Has(Handle)",
+			"original": "LiveHandles.Has(Handle)",
+			"replacement": "(true)",
+			"reason": "A leaf taken over without being reachable is retired by the loop a few lines below, before anything reads it."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "if (CurSec != \"\" and Trimmed != \"\" and SubStr(Trimmed, 1, 1) != \"#\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "A blank line, or one that reads « mutated », is no « key = value » line and is not counted by the test just below."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "if (CurSec != \"\" and Trimmed != \"\" and SubStr(Trimmed, 1, 1) != \"#\") {",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A comment line then reaches the test just below, which no line starting with a number sign passes."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "if (CurSec != \"\" and Trimmed != \"\" and SubStr(Trimmed, 1, 1) != \"#\") {",
+			"original": "\"#\"",
+			"replacement": "\"\"",
+			"reason": "A comment line then reaches the test just below, which no line starting with a number sign passes."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "SectionCounts[CurSec] := SectionCounts.Get(CurSec, 0) + 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The section got its count of 0 when its header was read, so the default is never used."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "Seen[SecKey] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the section is ever asked (Has); its value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "_HS_BubbleSort(OtherSections)",
+			"original": "_HS_BubbleSort(OtherSections)",
+			"replacement": "",
+			"reason": "The sections come out of a Map keyed by their lower-case names, which already lists them in the order the sort gives."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "Loop n - 1 {",
+			"original": "-",
+			"replacement": "+",
+			"reason": "The two passes more find a list already sorted and change nothing."
+		},
+		{
+			"file": "{ergoptia.windows}/menu/engine/helpers.ahk",
+			"source": "Used[Candidate] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only the presence of the label is ever asked (Has); its value is never read."
 		}
 	]
 }
