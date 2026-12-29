@@ -733,10 +733,7 @@ _TextSendClipboard(Text, Saved, Callback := 0, Opts := 0) {
 	; Schedule restoration after the existing delay; this is not an application acknowledgement.
 	; The closure no-ops if a newer injection advanced the generation counter,
 	; so two rapid clipboard sends never let an earlier restore clobber the later.
-	SavedForTimer := Saved
-	GenerationForTimer := Generation
-	OwnedSequenceForTimer := OwnedSequence
-	SetTimer(() => _TextSendRestoreClipboard(SavedForTimer, GenerationForTimer, OwnedSequenceForTimer), -TEXT_CLIPBOARD_RESTORE_DELAY_MS)
+	SetTimer(() => _TextSendRestoreClipboard(Saved, Generation, OwnedSequence), -TEXT_CLIPBOARD_RESTORE_DELAY_MS)
 }
 
 ; Restores a clipboard snapshot taken by _TextSendClipboard, but only if no newer

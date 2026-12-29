@@ -306,10 +306,17 @@ Test("text sender: a fresh driver has pasted nothing (text-sender-clipboard-rout
 
 _TSCR_CopyComesBack() {
 	global _TEXT_CLIPBOARD_OWNER_TOKEN
+	Paste := _TEXT_CLIPBOARD_GENERATION + 1
 	Done := _TSCR_Paste(0)
 	AssertEqual("payload", Done["clipboard"], "the window reads the text first")
 	AssertEqual(1, Done["timers"].Length)
 	AssertEqual(-150, Done["timers"][1]["period"], "then the copy comes back, once")
+	Given := []
+	_TSCR_With([[_TextSendRestoreClipboard, (Self, Args*) => Given.Push(Args)]], Done["timers"][1]["fn"])
+	AssertEqual(1, Given.Length, "the timer gives one copy back")
+	AssertTrue(Given[1][1] is ClipboardAll, "that of the user")
+	AssertEqual(Paste, Given[1][2], "for this paste")
+	AssertTrue(Given[1][3] > 0, "under the number the clipboard gave it")
 	Asked := []
 	Restore(Self, Args*) {
 		Asked.Push(Args)
