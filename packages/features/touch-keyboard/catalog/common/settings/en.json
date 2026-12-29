@@ -876,6 +876,13 @@
 		},
 		"homeOpposite": {
 			"label": "Only for the other hand"
+		},
+		"stats": {
+			"label": "Count the keys and the speed"
+		},
+		"statsBar": {
+			"label": "Speed in the bar",
+			"help": "Words per minute of the last seconds"
 		}
 	}
 }

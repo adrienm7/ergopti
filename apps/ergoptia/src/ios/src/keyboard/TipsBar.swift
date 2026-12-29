@@ -56,6 +56,19 @@ final class TipsBar: UIView {
 	private lazy var arrowPlace = arrow.widthAnchor.constraint(equalToConstant: 0)
 	/// Whether the buttons were asked for over these offers.
 	private var showsButtons = false
+	/// The words per minute, beside the button that hides, in a place of its own: the offers never move when it changes.
+	private let speed = UILabel()
+	private static let speedWidth: CGFloat = 40
+	/// The speed of the moment; nil while the user does not want it.
+	var wordsPerMinute: Int? {
+		didSet {
+			if wordsPerMinute == oldValue { return }
+			speed.text = wordsPerMinute.map(String.init)
+			speed.accessibilityLabel = wordsPerMinute.map { "\($0) mots par minute" }
+			speedPlace.constant = wordsPerMinute == nil ? 0 : TipsBar.speedWidth
+		}
+	}
+	private lazy var speedPlace = speed.widthAnchor.constraint(equalToConstant: 0)
 	/// At the far right, whatever the bar shows.
 	private let hide = UIView()
 	/// The width of each offer, set once the bar has its own.
@@ -69,6 +82,7 @@ final class TipsBar: UIView {
 		didSet {
 			shown = nil
 			fillHide()
+			speed.textColor = UIColor(look.palette.dress(.hide).ink)
 		}
 	}
 
@@ -83,6 +97,13 @@ final class TipsBar: UIView {
 		always.translatesAutoresizingMaskIntoConstraints = false
 		addSubview(arrow)
 		arrow.translatesAutoresizingMaskIntoConstraints = false
+		addSubview(speed)
+		speed.translatesAutoresizingMaskIntoConstraints = false
+		speed.textAlignment = .center
+		speed.adjustsFontSizeToFitWidth = true
+		speed.font = .monospacedDigitSystemFont(ofSize: TipsBar.textSize, weight: .regular)
+		speed.textColor = UIColor(look.palette.dress(.hide).ink)
+		speed.accessibilityIdentifier = "bar-speed"
 		addSubview(hide)
 		hide.translatesAutoresizingMaskIntoConstraints = false
 		fillHide()
@@ -95,8 +116,10 @@ final class TipsBar: UIView {
 			arrow.leadingAnchor.constraint(equalTo: leadingAnchor), arrowPlace, arrow.bottomAnchor.constraint(equalTo: bottomAnchor),
 			arrow.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset),
 			scroll.leadingAnchor.constraint(equalTo: arrow.trailingAnchor), scroll.trailingAnchor.constraint(equalTo: always.leadingAnchor),
-			alwaysWidth, always.trailingAnchor.constraint(equalTo: hide.leadingAnchor), always.bottomAnchor.constraint(equalTo: bottomAnchor),
+			alwaysWidth, always.trailingAnchor.constraint(equalTo: speed.leadingAnchor), always.bottomAnchor.constraint(equalTo: bottomAnchor),
 			always.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset),
+			speedPlace, speed.trailingAnchor.constraint(equalTo: hide.leadingAnchor),
+			speed.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset), speed.bottomAnchor.constraint(equalTo: bottomAnchor),
 			hide.widthAnchor.constraint(equalToConstant: choices.hasHide ? TipsBar.hideWidth : 0),
 			hide.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -TipsBar.inset),
 			hide.topAnchor.constraint(equalTo: topAnchor, constant: TipsBar.inset), hide.bottomAnchor.constraint(equalTo: bottomAnchor),

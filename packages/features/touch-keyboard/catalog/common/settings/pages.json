@@ -2603,6 +2603,41 @@
 					}
 				]
 			}
+		],
+		"stats": [
+			{
+				"title": "Compter la frappe",
+				"help": "Des nombres pour chaque jour, gardés sur cet appareil seulement : jamais le texte, ni l’application. Rien n’est compté dans un mot de passe ou un champ privé.",
+				"rows": [
+					{
+						"type": "switch",
+						"id": "stats",
+						"label": "Compter les touches et la vitesse",
+						"default": false,
+						"redraws": true
+					},
+					{
+						"type": "switch",
+						"id": "statsBar",
+						"label": "Vitesse dans la barre",
+						"help": "Mots par minute des dernières secondes",
+						"default": false,
+						"when": {
+							"id": "stats",
+							"in": [true]
+						}
+					}
+				]
+			},
+			{
+				"title": "Ce qui a été tapé",
+				"rows": [
+					{
+						"type": "slot",
+						"slot": "stats"
+					}
+				]
+			}
 		]
 	}
 }

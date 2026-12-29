@@ -483,7 +483,7 @@ public final class KeyboardModel {
 	/// - Parameter count: How many words its place stands for, counted from where it fell.
 	public func eraseWords(_ count: Int) {
 		while erased.count < count {
-			let word = typist.backWord()
+			let word = typist.backWord(isKey: erased.isEmpty)
 			if word.isEmpty { return }
 			erased.append(word)
 		}

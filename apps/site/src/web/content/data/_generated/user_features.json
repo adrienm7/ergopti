@@ -10861,7 +10861,8 @@
 			"category": "statistics",
 			"importance": 1,
 			"since": {
-				"computers": "1.0.0"
+				"computers": "1.0.0",
+				"android": "0.50.0"
 			},
 			"page": "statistics",
 			"picture": null,
@@ -10886,13 +10887,13 @@
 					"note": null
 				},
 				"android": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -10917,6 +10918,17 @@
 						"macos",
 						"linux"
 					]
+				},
+				{
+					"id": "stats",
+					"name": {
+						"en": "Count the keys and the speed",
+						"fr": "Compter les touches et la vitesse"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
 				}
 			],
 			"repeated": {
@@ -10927,8 +10939,8 @@
 			"text": {
 				"en": {
 					"name": "Typing statistics",
-					"summary": "Speed, mistakes and tired fingers are measured, on the computer only.",
-					"details": "Dashboards show each day, each application and each finger, and the keys that abbreviations saved. It is off until it is turned on.",
+					"summary": "The speed and the mistakes are measured, on the device only.",
+					"details": "On a computer, dashboards show each day, each application and each finger, how tired it is, and the keys that abbreviations saved. The phone shows the speed, the keys, the mistakes and the typing time of each period. It is off until it is turned on.",
 					"keywords": [
 						"statistics",
 						"words per minute",
@@ -10938,8 +10950,8 @@
 				},
 				"fr": {
 					"name": "Statistiques de frappe",
-					"summary": "La vitesse, les erreurs et la fatigue des doigts sont mesurées, sur l’ordinateur seulement.",
-					"details": "Des tableaux montrent chaque jour, chaque application et chaque doigt, et les touches économisées par les abréviations. C’est coupé au départ.",
+					"summary": "La vitesse et les erreurs sont mesurées, sur l’appareil seulement.",
+					"details": "Sur l’ordinateur, des tableaux montrent chaque jour, chaque application et chaque doigt avec sa fatigue, et les touches économisées par les abréviations. Le téléphone montre la vitesse, les touches, les erreurs et le temps de frappe de chaque période. C’est coupé au départ.",
 					"keywords": [
 						"statistiques",
 						"mots par minute",
@@ -11040,7 +11052,8 @@
 			"category": "statistics",
 			"importance": 2,
 			"since": {
-				"computers": "1.0.0"
+				"computers": "1.0.0",
+				"android": "0.50.0"
 			},
 			"page": "statistics",
 			"picture": null,
@@ -11065,13 +11078,13 @@
 					"note": null
 				},
 				"android": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -11154,8 +11167,8 @@
 			"text": {
 				"en": {
 					"name": "Private moments left out",
-					"summary": "Passwords, private browsing and system sign-in are not measured.",
-					"details": "Any application can be added to the list. An option encrypts the typed text on the disk.",
+					"summary": "Passwords and private fields are not measured.",
+					"details": "On a computer, private browsing and system sign-in are left out too, any application can be added to the list, and an option encrypts the typed text on the disk.",
 					"keywords": [
 						"privacy",
 						"password",
@@ -11164,8 +11177,8 @@
 				},
 				"fr": {
 					"name": "Les moments privés laissés de côté",
-					"summary": "Les mots de passe, la navigation privée et les authentifications du système ne sont pas mesurés.",
-					"details": "Toute application peut rejoindre la liste. Une option chiffre le texte tapé sur le disque.",
+					"summary": "Les mots de passe et les champs privés ne sont pas mesurés.",
+					"details": "Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi, toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque.",
 					"keywords": [
 						"vie privée",
 						"mot de passe",
@@ -11180,7 +11193,8 @@
 			"category": "statistics",
 			"importance": 3,
 			"since": {
-				"computers": "1.0.0"
+				"computers": "1.0.0",
+				"android": "0.50.0"
 			},
 			"page": "statistics",
 			"picture": null,
@@ -11205,13 +11219,13 @@
 					"note": null
 				},
 				"android": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -11284,6 +11298,17 @@
 						"macos",
 						"linux"
 					]
+				},
+				{
+					"id": "statsBar",
+					"name": {
+						"en": "Speed in the bar",
+						"fr": "Vitesse dans la barre"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
 				}
 			],
 			"repeated": {
@@ -11294,8 +11319,8 @@
 			"text": {
 				"en": {
 					"name": "The speed while typing",
-					"summary": "A small floating window, or the menu bar, shows the words per minute.",
-					"details": "Its place, its size and its colors can be chosen.",
+					"summary": "A small floating window, the menu bar, or the bar of the phone keyboard shows the words per minute.",
+					"details": "On a computer, its place, its size and its colors can be chosen.",
 					"keywords": [
 						"wpm",
 						"speed",
@@ -11304,8 +11329,8 @@
 				},
 				"fr": {
 					"name": "La vitesse pendant la frappe",
-					"summary": "Une petite fenêtre flottante, ou la barre des menus, montre les mots par minute.",
-					"details": "Sa place, sa taille et ses couleurs se choisissent.",
+					"summary": "Une petite fenêtre flottante, la barre des menus ou la barre du clavier de téléphone montre les mots par minute.",
+					"details": "Sur l’ordinateur, sa place, sa taille et ses couleurs se choisissent.",
 					"keywords": [
 						"vitesse",
 						"mots par minute",
@@ -16130,6 +16155,9 @@
 						"unbroken-spaces",
 						"coarse-words",
 						"words-of-a-country",
+						"typing-statistics",
+						"private-statistics",
+						"speed-display",
 						"unfolded-screen",
 						"phone-home-row",
 						"phone-two-role-keys",

@@ -23,6 +23,7 @@ final class Spoken extends AccessibilityNodeProvider {
 
 		final String name;
 		final Rect place;
+		/** What a press does, or null for what is only read. */
 		final Runnable press;
 		/** What a long press opens, or null; and what else this key gives, each with its name. */
 		Runnable hold;
@@ -80,14 +81,14 @@ final class Spoken extends AccessibilityNodeProvider {
 		r.offset(at[0], at[1]);
 		n.setBoundsInScreen(r);
 		n.setPackageName(view.getContext().getPackageName());
-		n.setClassName("android.widget.Button");
+		n.setClassName(p.press == null ? "android.widget.TextView" : "android.widget.Button");
 		n.setContentDescription(p.name);
 		n.setParent(view);
 		n.setEnabled(true);
-		n.setClickable(true);
+		n.setClickable(p.press != null);
 		n.setVisibleToUser(true);
 		n.setAccessibilityFocused(id == focus);
-		n.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
+		if (p.press != null) n.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
 		if (p.hold != null) {
 			n.setLongClickable(true);
 			n.addAction(
@@ -139,6 +140,7 @@ final class Spoken extends AccessibilityNodeProvider {
 		List<Part> all = source.parts();
 		if (id < 0 || id >= all.size()) return view.performAccessibilityAction(action, b);
 		if (action == AccessibilityNodeInfo.ACTION_CLICK) {
+			if (all.get(id).press == null) return false;
 			all.get(id).press.run();
 			send(id, AccessibilityEvent.TYPE_VIEW_CLICKED);
 			return true;

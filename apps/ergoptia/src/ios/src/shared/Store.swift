@@ -40,6 +40,10 @@ enum Store {
 	private static var addressesFile: URL { ownFolder.appendingPathComponent("addresses.json") }
 	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.
 	private static var knownFile: URL { shared.appendingPathComponent("known.json") }
+	private static let statisticsName = "statistics.json"
+	private static var statisticsFile: URL { ownFolder.appendingPathComponent(statisticsName) }
+	/// The same numbers for the app to show: the keyboard writes them there only with full access.
+	private static var sharedStatisticsFile: URL { shared.appendingPathComponent(statisticsName) }
 	private static var choicesFile: URL { ownFolder.appendingPathComponent("choices.json") }
 	private static var emojiUsesFile: URL { ownFolder.appendingPathComponent("emojis.json") }
 
@@ -224,6 +228,36 @@ enum Store {
 	static func known() throws -> (known: Known, date: Date)? {
 		guard let data = try optional(knownFile), let written = date(knownFile) else { return nil }
 		return (try JSONDecoder().decode(Known.self, from: data), written)
+	}
+
+	// ======= Statistics =======
+
+	static func statisticsRules() throws -> StatisticsRules { try StatisticsRules(json: data("statistics.json")) }
+
+	/// What was typed each day, none of it when the user asked to erase it since it was written.
+	static func statistics(_ settings: Settings) throws -> Statistics {
+		if let forgotten = settings.forgottenStatistics, let written = date(statisticsFile), written <= forgotten {
+			try FileManager.default.removeItem(at: statisticsFile)
+		}
+		return try optional(statisticsFile).map { try JSONDecoder().decode(Statistics.self, from: $0) } ?? Statistics()
+	}
+
+	static func save(_ statistics: Statistics, isShared: Bool) throws {
+		let json = try JSONEncoder().encode(statistics)
+		try json.write(to: statisticsFile, options: .atomic)
+		if isShared { try json.write(to: sharedStatisticsFile, options: .atomic) }
+	}
+
+	/// What the keyboard gave the app last, and when; nil when it never could.
+	static func sharedStatistics() throws -> (statistics: Statistics, date: Date)? {
+		guard let data = try optional(sharedStatisticsFile), let written = date(sharedStatisticsFile) else { return nil }
+		return (try JSONDecoder().decode(Statistics.self, from: data), written)
+	}
+
+	static func forgetSharedStatistics() throws {
+		if FileManager.default.fileExists(atPath: sharedStatisticsFile.path) {
+			try FileManager.default.removeItem(at: sharedStatisticsFile)
+		}
 	}
 
 	// ======= Pages =======

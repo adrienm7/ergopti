@@ -1087,20 +1087,18 @@ Settings: Mode · Fast model that spots a possible action in what you type · Th
 
 | Feature | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
-| [Typing statistics](#typing-statistics) | Yes | Yes | Yes | Not yet | Not yet |
+| [Typing statistics](#typing-statistics) | Yes | Yes | Yes | Yes | Yes |
 | [Time in each application](#screen-time) | Yes | Yes | Yes | No | No |
-| [Private moments left out](#private-statistics) | Yes | Yes | Yes | Not yet | Not yet |
-| [The speed while typing](#speed-display) | Yes | Yes | Yes | Not yet | Not yet |
+| [Private moments left out](#private-statistics) | Yes | Yes | Yes | Yes | Yes |
+| [The speed while typing](#speed-display) | Yes | Yes | Yes | Yes | Yes |
 
 <a id="typing-statistics"></a>
 
 ### Typing statistics
 
-Speed, mistakes and tired fingers are measured, on the computer only. Dashboards show each day, each application and each finger, and the keys that abbreviations saved. It is off until it is turned on.
+The speed and the mistakes are measured, on the device only. On a computer, dashboards show each day, each application and each finger, how tired it is, and the keys that abbreviations saved. The phone shows the speed, the keys, the mistakes and the typing time of each period. It is off until it is turned on.
 
-Off until it is turned on.
-
-Settings: Typing statistics
+Settings: Typing statistics · Count the keys and the speed
 
 <a id="screen-time"></a>
 
@@ -1114,9 +1112,7 @@ A second dashboard shows where the hours of the day go. By application, by categ
 
 ### Private moments left out
 
-Passwords, private browsing and system sign-in are not measured. Any application can be added to the list. An option encrypts the typed text on the disk.
-
-On at the start.
+Passwords and private fields are not measured. On a computer, private browsing and system sign-in are left out too, any application can be added to the list, and an option encrypts the typed text on the disk.
 
 Settings: Ignore private browsing · Ignore password fields · Ignore system authentication · Never write the typed text in clear · Ignore applications
 
@@ -1124,11 +1120,9 @@ Settings: Ignore private browsing · Ignore password fields · Ignore system aut
 
 ### The speed while typing
 
-A small floating window, or the menu bar, shows the words per minute. Its place, its size and its colors can be chosen.
+A small floating window, the menu bar, or the bar of the phone keyboard shows the words per minute. On a computer, its place, its size and its colors can be chosen.
 
-Off until it is turned on.
-
-Settings: Floating words-per-minute (WPM) widget · Color by input source · Include real-time graph · Words per minute (WPM) in menu bar · Color by input source
+Settings: Floating words-per-minute (WPM) widget · Color by input source · Include real-time graph · Words per minute (WPM) in menu bar · Color by input source · Speed in the bar
 
 ## Layouts
 
@@ -1561,7 +1555,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Typing statistics](#typing-statistics), [Private moments left out](#private-statistics), [The speed while typing](#speed-display), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

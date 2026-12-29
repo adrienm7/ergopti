@@ -21,6 +21,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
 
 const COLOR = /^#[0-9a-f]{6}$/;
@@ -140,6 +141,28 @@ function settingsPages() {
 	}
 	return pages;
 }
+/** The times of the statistics, by the name they have on the computers. */
+const TIMINGS = Object.freeze({
+	pause: 'think_pause_ms',
+	window: 'wpm_window_ms',
+	least: 'wpm_min_duration_ms',
+	idle: 'wpm_idle_reset_ms'
+});
+
+/** The page of the typing statistics, with the times the computers count by. */
+function statistics() {
+	const { periods, figures } = readJson(touch('statistics.json'));
+	const file = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
+	const { keystats } = parse(fs.readFileSync(file, 'utf8'));
+	const timings = Object.fromEntries(
+		Object.entries(TIMINGS).map(([name, id]) => {
+			if (!(keystats?.[id] > 0)) throw new Error(`constants.toml: no [keystats] ${id}`);
+			return [name, keystats[id]];
+		})
+	);
+	return { periods, figures, timings };
+}
+
 const rowsOf = (pages) =>
 	Object.values(pages).flatMap((sections) => sections.flatMap(({ rows }) => rows));
 
@@ -185,8 +208,9 @@ function sharedClass() {
 	].map((name) => touch(`${name}.json`));
 	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
 		Settings: settingsTable(settingsPages()),
+		Statistics: statistics(),
 		WrapSymbols: wrapSymbols()
 	});
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass });
+module.exports = Object.freeze({ settingsPages, sharedClass, statistics });

@@ -207,6 +207,10 @@ public final class Typist {
 	private var address = ""
 	/// The names of the contacts, none while the user does not want them.
 	public var names = Names()
+	/// What counts the keys; nil while the user does not want it.
+	public var counter: TypingCounter?
+	/// How many characters were written and removed since a key or an offer began its work.
+	private var changed = (written: 0, removed: 0)
 
 	public init(
 		layout: Layout, hotstrings: Hotstrings, spaces: AutomaticSpace, words: WordService?, wraps: Wraps = Wraps(), target: TextTarget
@@ -289,6 +293,7 @@ public final class Typist {
 	/// - Parameter remove: The UTF-16 units to remove; the app removes whole characters.
 	private func put(_ remove: Int, _ text: String) {
 		guard let target else { return }
+		(changed.written, changed.removed) = (changed.written + text.unicodeScalars.count, changed.removed + remove)
 		var left = remove
 		var text = text
 		for character in target.before.reversed() where left > 0 {
@@ -298,6 +303,17 @@ public final class Typist {
 			if left < 0, !text.isEmpty { text = String(decoding: character.utf16.prefix(-left), as: UTF16.self) + text }
 		}
 		if !text.isEmpty { target.insert(text) }
+	}
+
+	/// Counts what a key or an offer does. A key counts for one character: what it wrote besides, and what that took the
+	/// place of, is the work of the keyboard.
+	private func counted(isKey: Bool = true, _ work: () -> Void) {
+		guard let counter else { return work() }
+		if isKey { counter.key() }
+		changed = (0, 0)
+		work()
+		let own = isKey ? 1 : 0
+		if changed != (own, 0) { counter.wrote(changed.written, over: changed.removed + own) }
 	}
 
 	// ======= Keys =======
@@ -317,8 +333,11 @@ public final class Typist {
 			deadKey = name
 			return
 		}
-		if wrap(with: value) { return }
-		for scalar in value.unicodeScalars { type(one: String(scalar)) }
+		if wrap(with: value) {
+			counter?.key()
+			return
+		}
+		counted { for scalar in value.unicodeScalars { type(one: String(scalar)) } }
 	}
 
 	/// Puts a sign on both sides of the selected text. iOS lets no keyboard select it again: the cursor stays after it.
@@ -445,12 +464,17 @@ public final class Typist {
 	/// Ends the line, or sends what the field holds: iOS makes both of a new line.
 	public func enter() {
 		words?.lift()
-		type(one: "\n")
+		counted { type(one: "\n") }
 	}
 
 	/// Backspace: just after a replacement, it takes it back, once the space written after it is gone.
 	/// - Parameter edge: Where the finger fell, in key widths, when it was near the edge of the key.
 	public func back(edge: (x: Float, y: Float)? = nil) {
+		counter?.key(erases: true)
+		erase(edge: edge)
+	}
+
+	private func erase(edge: (x: Float, y: Float)? = nil) {
 		undone = nil
 		deadKey = nil
 		drawn = nil
@@ -482,9 +506,9 @@ public final class Typist {
 	/// iOS gives a keyboard no way to the undo of the app.
 	public func undo() {
 		guard last != nil else { return }
-		if hasOwnSpace { back() }
+		if hasOwnSpace { erase() }
 		// The application may have sent the text since: a mere erasing is no undo.
-		if last.map(stands) ?? false { back() }
+		if last.map(stands) ?? false { erase() }
 	}
 
 	/// Writes again the replacement just taken back.
@@ -496,9 +520,11 @@ public final class Typist {
 	}
 
 	/// Removes the word before the cursor.
+	/// - Parameter isKey: Whether a key asked for it, not a finger that goes on sliding.
 	/// - Returns: What was removed.
 	@discardableResult
-	public func backWord() -> String {
+	public func backWord(isKey: Bool = true) -> String {
+		if isKey { counter?.key(erases: true) }
 		moved()
 		let scalars = Array(line.unicodeScalars)
 		guard !scalars.isEmpty else {
@@ -837,8 +863,13 @@ public final class Typist {
 		if tip.kind == .address { addresses?.forget(tip.label) } else { words?.ban(tip.label) }
 	}
 
-	/// Writes what the bar offered.
+	/// Writes what the bar offered. A text the user copied is no typing.
 	public func take(_ tip: Tip) {
+		if case .copied = tip.kind { return write(tip) }
+		counted(isKey: false) { write(tip) }
+	}
+
+	private func write(_ tip: Tip) {
 		moved()
 		switch tip.kind {
 		case .keep: return refuse(tip.removed)
@@ -892,7 +923,8 @@ public final class Typist {
 		let found = try words.drawn(trace, keys: keys, after: isApart ? line + " " : line, names: names.texts).map(cased)
 		guard let word = found.first else { return false }
 		let text = (isApart ? " " : "") + word
-		put(0, text)
+		// The finger went down once, as for a key.
+		counted { put(0, text) }
 		if options.erasesDrawn { last = Change(insert: text, restore: "", mend: nil) }
 		drawn = (word, Array(found.dropFirst()))
 		return true

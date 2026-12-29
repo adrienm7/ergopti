@@ -175,6 +175,17 @@ rows = [
 ]
 
 [[pages]]
+id = "stats"
+title = "Statistiques de frappe"
+symbol = "chart.bar"
+rows = [
+	{ id = "stats" },
+	{ id = "statsBar" },
+	{ id = "slot:stats" },
+	{ id = "slot:forgetStats", type = "action", forgets = "statistics", label = "Effacer les statistiques", help = "Le clavier les efface à sa prochaine ouverture" },
+]
+
+[[pages]]
 id = "gestures"
 title = "Gestes et touches de commande"
 symbol = "hand.draw"

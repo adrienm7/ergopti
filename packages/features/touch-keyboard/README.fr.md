@@ -54,6 +54,8 @@ seules les applications les lisent.
 - `morse.json`, `braille.json`, `chords.json` et `loops.json` : ces codes, pour les claviers qui écrivent avec eux
   ([comment](docs/ways.md)).
 - `pen.json` : les poids qui lisent une lettre dessinée au doigt, et combien ils en lisent ; `train-pen.cjs` l’écrit.
+- `statistics.json` : les périodes et les chiffres de la page des statistiques de frappe ; les durées qui décident d’une
+  pause sont celles des ordinateurs.
 - `practice.json` : les mots de l’entraînement sur ces claviers.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.

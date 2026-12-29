@@ -21,6 +21,9 @@ final class AppModel: ObservableObject {
 	let families: [SettingsCatalog.Family]
 	/// What the keyboard learned from the user, and when it said so.
 	private(set) var known: (known: Store.Known, date: Date)?
+	/// What the keyboard counted, and when it said so.
+	@Published var counted: (statistics: Statistics, date: Date)?
+	let statisticsRules: StatisticsRules
 	@Published var settings: Settings {
 		didSet {
 			do { try Store.save(settings) } catch { problem = "Réglage non enregistré : \(error.localizedDescription)" }
@@ -39,6 +42,7 @@ final class AppModel: ObservableObject {
 			scores = try Store.scores()
 			families = try Store.families()
 			known = try Store.known()
+			(counted, statisticsRules) = (try Store.sharedStatistics(), try Store.statisticsRules())
 			var settings = try Store.settings(catalog)
 			#if DEBUG
 				settings = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) ?? settings

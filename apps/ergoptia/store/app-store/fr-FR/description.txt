@@ -25,6 +25,10 @@ CORRECTIONS
 • Majuscules des noms et des sigles : Les marques, les logiciels et les sigles prennent leurs majuscules pendant la frappe.
 • Fautes courantes en anglais : Les fautes d’orthographe courantes en anglais sont corrigées pendant la frappe.
 
+STATISTIQUES
+• Statistiques de frappe : La vitesse et les erreurs sont mesurées, sur l’appareil seulement.
+• Les moments privés laissés de côté : Les mots de passe et les champs privés ne sont pas mesurés.
+
 FORME ET TAILLE
 • Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
 • Huit formes : Du clavier d’ordinateur aux lettres en colonnes.

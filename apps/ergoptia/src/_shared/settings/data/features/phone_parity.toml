@@ -290,20 +290,20 @@ ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard t
 # ----- Typing statistics -----
 
 [rules."metrics"]
-android = { status = "could", reason = "Typing statistics (words per minute, keys, errors) could be counted on the phone, kept in its private files." }
-ios = { status = "could", reason = "Typing statistics could be counted by the keyboard, kept in its shared container." }
+android = { status = "partial", evidence = "android/Stats.java#Stats", reason = "Words per minute, keys, errors and typing time per day; neither fingers, nor n-grams, nor applications." }
+ios = { status = "partial", evidence = "ios/core/Statistics.swift#TypingCounter", reason = "Words per minute, keys, errors and typing time per day; neither fingers, nor n-grams, nor applications. The app shows them once full access is given." }
 
 [rules."metrics.secure_filter_enabled"]
 android = { status = "have", evidence = "android/Clavier.java#secret" }
-ios = { status = "could", reason = "Once the statistics are counted: iOS already gives no password field to a keyboard of another app." }
+ios = { status = "have", evidence = "ios/keyboard/KeyboardViewController.swift#isSecureTextEntry" }
 
 [rules."metrics.private_filter_enabled"]
 android = { status = "have", evidence = "android/Clavier.java#IME_FLAG_NO_PERSONALIZED_LEARNING" }
-ios = { status = "could", reason = "iOS marks no private field to a keyboard beyond the secure ones." }
+ios = { status = "cannot", reason = "iOS marks no private field to a keyboard beyond the secure ones." }
 
 [rules."metrics.wpm_menubar_visible"]
-android = { status = "could", reason = "Words per minute could show in the suggestion bar." }
-ios = { status = "could", reason = "Words per minute could show in the suggestion bar." }
+android = { status = "have", evidence = "android/Stats.java#statsBar" }
+ios = { status = "have", evidence = "ios/keyboard/TipsBar.swift#wordsPerMinute" }
 
 [rules."metrics.wpm_menubar_colors"]
 android = { status = "cannot", reason = "A menu bar color per input source: a phone has no menu bar." }
@@ -315,7 +315,7 @@ ios = { status = "cannot", reason = "iOS does not tell a keyboard which applicat
 
 [rules."metrics.system_auth_filter_enabled"]
 android = { status = "have", evidence = "android/Clavier.java#secret" }
-ios = { status = "could", reason = "Once the statistics are counted: iOS already gives no password field to a keyboard of another app." }
+ios = { status = "have", evidence = "ios/keyboard/KeyboardViewController.swift#isSecureTextEntry" }
 
 # ----- Shortcuts of a physical keyboard -----
 # What iOS lets such a keyboard reach is in {ergoptia.docs}/research/ios-keyboard.md, part 6, with its sources.
@@ -916,11 +916,11 @@ android = { status = "have", evidence = 'android/Actions.java#"systemsettings"' 
 ios = { status = "cannot", reason = "A keyboard extension cannot open another application." }
 
 [rules."sg_actions.open_metrics_typing"]
-android = { status = "could", reason = "Typing statistics are not counted on the phone yet (see metrics)." }
-ios = { status = "could", reason = "Typing statistics are not counted on the phone yet (see metrics)." }
+android = { status = "partial", evidence = "android/StatsPage.java#StatsPage", reason = "The page opens from the settings of the app; no key or gesture opens it." }
+ios = { status = "partial", evidence = "ios/app/StatisticsView.swift#StatisticsView", reason = "The page opens from the settings of the app; no key or gesture opens it." }
 
 [rules."sg_actions.open_metrics_apps"]
-android = { status = "could", reason = "Statistics per application, once the phone counts them (see metrics)." }
+android = { status = "could", reason = "The phone counts all applications together (see metrics); each could have its own numbers." }
 ios = { status = "cannot", reason = "iOS does not tell a keyboard which application it types in." }
 
 [rules."sg_actions.open_typing_trainer"]

@@ -1087,20 +1087,18 @@ Réglages : Mode · Modèle rapide qui repère une action possible dans le texte
 
 | Fonction | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
-| [Statistiques de frappe](#typing-statistics) | Oui | Oui | Oui | Pas encore | Pas encore |
+| [Statistiques de frappe](#typing-statistics) | Oui | Oui | Oui | Oui | Oui |
 | [Le temps dans chaque application](#screen-time) | Oui | Oui | Oui | Non | Non |
-| [Les moments privés laissés de côté](#private-statistics) | Oui | Oui | Oui | Pas encore | Pas encore |
-| [La vitesse pendant la frappe](#speed-display) | Oui | Oui | Oui | Pas encore | Pas encore |
+| [Les moments privés laissés de côté](#private-statistics) | Oui | Oui | Oui | Oui | Oui |
+| [La vitesse pendant la frappe](#speed-display) | Oui | Oui | Oui | Oui | Oui |
 
 <a id="typing-statistics"></a>
 
 ### Statistiques de frappe
 
-La vitesse, les erreurs et la fatigue des doigts sont mesurées, sur l’ordinateur seulement. Des tableaux montrent chaque jour, chaque application et chaque doigt, et les touches économisées par les abréviations. C’est coupé au départ.
+La vitesse et les erreurs sont mesurées, sur l’appareil seulement. Sur l’ordinateur, des tableaux montrent chaque jour, chaque application et chaque doigt avec sa fatigue, et les touches économisées par les abréviations. Le téléphone montre la vitesse, les touches, les erreurs et le temps de frappe de chaque période. C’est coupé au départ.
 
-Coupée au départ.
-
-Réglages : Statistiques de frappe
+Réglages : Statistiques de frappe · Compter les touches et la vitesse
 
 <a id="screen-time"></a>
 
@@ -1114,9 +1112,7 @@ Un second tableau montre où passent les heures de la journée. Par application,
 
 ### Les moments privés laissés de côté
 
-Les mots de passe, la navigation privée et les authentifications du système ne sont pas mesurés. Toute application peut rejoindre la liste. Une option chiffre le texte tapé sur le disque.
-
-Active au départ.
+Les mots de passe et les champs privés ne sont pas mesurés. Sur l’ordinateur, la navigation privée et les authentifications du système sont laissées de côté aussi, toute application peut rejoindre la liste, et une option chiffre le texte tapé sur le disque.
 
 Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · Ignorer les authentifications système · Ne jamais écrire le texte tapé en clair · Ignorer des applications
 
@@ -1124,11 +1120,9 @@ Réglages : Ignorer la navigation privée · Ignorer les champs mot de passe · 
 
 ### La vitesse pendant la frappe
 
-Une petite fenêtre flottante, ou la barre des menus, montre les mots par minute. Sa place, sa taille et ses couleurs se choisissent.
+Une petite fenêtre flottante, la barre des menus ou la barre du clavier de téléphone montre les mots par minute. Sur l’ordinateur, sa place, sa taille et ses couleurs se choisissent.
 
-Coupée au départ.
-
-Réglages : Widget flottant des mots par minute (MPM) · Couleur par source de saisie · Inclure le graphe temps réel · Mots par minute (MPM) dans la barre des menus · Couleur par source de saisie
+Réglages : Widget flottant des mots par minute (MPM) · Couleur par source de saisie · Inclure le graphe temps réel · Mots par minute (MPM) dans la barre des menus · Couleur par source de saisie · Vitesse dans la barre
 
 ## Dispositions
 
@@ -1561,7 +1555,7 @@ Réglages : Niveau de log · Afficher une fenêtre à chaque erreur
 
 ### Android
 
-- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
+- **0.50.0**: [Effacer mot par mot](#erase-by-words), [Des lettres en boucles autour d’un cercle](#finger-loops), [Les touches qu’une adresse demande](#field-keys), [Les signes d’un appui long](#long-press-signs), [Entrée montre ce qu’elle fait](#enter-key), [Un signe autour du texte sélectionné](#phone-wrap), [Les mots de passe copiés, pendant une heure](#sensitive-copies), [Un mot en capitales sur le téléphone](#phone-caps-word), [Des images personnelles comme mèmes](#own-pictures), [Un bouton qui laisse le texte tranquille](#leave-my-text), [Des espaces insécables](#unbroken-spaces), [Aucun gros mot de lui-même](#coarse-words), [L’orthographe d’un pays](#words-of-a-country), [Statistiques de frappe](#typing-statistics), [Les moments privés laissés de côté](#private-statistics), [La vitesse pendant la frappe](#speed-display), [Des tailles pour l’écran déplié](#unfolded-screen), [Des lettres comme Ctrl, Alt ou Maj, sur téléphone aussi](#phone-home-row), [Deux rôles pour une touche, sur téléphone aussi](#phone-two-role-keys), [Des réglages pour un lecteur d’écran](#spoken-keys), [Des réglages trouvés par un mot](#phone-settings-search)
 - **0.47.0**: [Des claviers à grandes touches](#big-keys), [Le morse](#morse-keyboard), [Le braille à six points](#braille-keyboard), [Écrire avec un seul bouton](#one-button), [Les lettres dessinées au doigt](#finger-writing), [Les accords à huit doigts](#finger-chords), [Une espace après ★](#space-after-star), [Le style des emojis](#emoji-style)
 - **0.45.0**: [La fin de la phrase](#sentence-end), [Les mots qui sonnent pareil](#sound-alike-words)
 - **0.44.0**: [Un mot tracé d’un doigt](#swipe-typing)

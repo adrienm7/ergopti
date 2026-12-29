@@ -45,7 +45,7 @@ public struct SettingsCatalog: Decodable, Sendable {
 
 	/// What the keyboard learned from the user, and the app can only ask it to forget.
 	public enum Kept: String, Decodable, Sendable {
-		case words, addresses, copies
+		case words, addresses, copies, statistics
 	}
 
 	/// Shows a row only while another setting has one of these values, or none of those.
@@ -185,6 +185,8 @@ public struct Settings: Sendable {
 		var forgottenAddresses: Date?
 		/// The same for the private copies.
 		var forgottenCopies: Date?
+		/// The same for the typing statistics.
+		var forgottenStatistics: Date?
 		/// The words and the addresses to forget one by one, each with the time it was asked.
 		var unlearned: [String: Date]?
 		/// How many times the app gave a value to each setting that the keyboard may change too.
@@ -403,6 +405,12 @@ public struct Settings: Sendable {
 		set { saved.forgottenCopies = newValue }
 	}
 
+	/// The same for the typing statistics.
+	public var forgottenStatistics: Date? {
+		get { saved.forgottenStatistics }
+		set { saved.forgottenStatistics = newValue }
+	}
+
 	/// The words and the addresses to forget one by one.
 	public var unlearned: [String: Date] {
 		get { saved.unlearned ?? [:] }
@@ -413,7 +421,7 @@ public struct Settings: Sendable {
 	public mutating func reset() {
 		saved = Saved(
 			values: [:], families: [:], forgotten: saved.forgotten, forgottenAddresses: saved.forgottenAddresses,
-			forgottenCopies: saved.forgottenCopies, unlearned: saved.unlearned, turns: saved.turns)
+			forgottenCopies: saved.forgottenCopies, forgottenStatistics: saved.forgottenStatistics, unlearned: saved.unlearned, turns: saved.turns)
 		for id in [Settings.layoutName] + rows.keys { turned(id) }
 	}
 }

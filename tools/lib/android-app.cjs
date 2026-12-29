@@ -72,7 +72,11 @@ const INPUTS = Object.freeze(
 		'{packages}/features/hotstrings/tests/common/unit/automatic_space_vectors.json',
 		'{ergoptia.shared}/layouts/data/keycodes/physical_keys.json',
 		'{ergoptia.shared}/keyboard/data/wrap_symbols/',
+		// The statistics count as the computers do: the same times, and the same cases.
+		'{ergoptia.shared}/core/timing/data/constants.toml',
+		'{ergoptia.shared}/tests/corpus/keystats/',
 		'{ergoptia.shared}/tests/corpus/layouts/app_layout_vectors.json',
+		'{packages}/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json',
 		'{ergoptia.shared}/tests/corpus/text_case/vectors.json',
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
