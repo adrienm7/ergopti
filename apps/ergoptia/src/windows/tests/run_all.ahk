@@ -2692,6 +2692,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/toml/steps/test_toml_editing_steps.ahk
 #Include unit/core/text/toml/steps/test_toml_exact_reading.ahk
 #Include unit/core/text/toml/steps/test_toml_reading_steps.ahk
+#Include unit/core/text/toml/steps/test_toml_reader_alone.ahk
 #Include unit/core/ui/pages/test_page_look_steps.ahk
 #Include unit/core/ui/pages/test_shared_bubble_life_steps.ahk
 #Include unit/core/ui/pages/test_shared_bubble_steps.ahk
