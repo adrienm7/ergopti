@@ -149,14 +149,32 @@
 			"source": "Action := (Payload is Map) ? Payload.Get(\"action\", \"\") : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "a text that names no action and is no reference is refused exactly as the empty one"
+			"reason": "the text stands for a message without its \"action\": it names none of refresh, close and edit, so the message is refused with the same warning as with the empty text",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
+			"source": "Action := (Payload is Map) ? Payload.Get(\"action\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the text stands for a message that is no Map: it names none of refresh, close and edit, so the message is refused with the same warning as with the empty text",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
 			"source": "Ref := (Payload is Map) ? Payload.Get(\"ref\", \"\") : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "a text that names no action and is no reference is refused exactly as the empty one"
+			"reason": "the text stands for a message without its \"ref\": KeyboardMap_Shows refuses whatever is not a Map, so an edit is refused as with the empty text, and no other action reads it",
+			"occurrence": 1
+		},
+		{
+			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
+			"source": "Ref := (Payload is Map) ? Payload.Get(\"ref\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the text stands for a message that is no Map: its action is then empty, so no branch reads the reference",
+			"occurrence": 2
 		},
 		{
 			"file": "{ergoptia.windows}/keyboard/ui/keyboard_map_window.ahk",
@@ -205,7 +223,16 @@
 			"source": "if !(Opts is Map) || !IsObject(Opts.Get(\"label\", 0)) || !IsObject(Opts.Get(\"hold_label\", 0))",
 			"original": "0",
 			"replacement": "1",
-			"reason": "a number is no more a function than another"
+			"reason": "the default answers for a missing \"label\": IsObject(1) is false as IsObject(0) is, so the same TypeError is thrown",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/keyboard_map.ahk",
+			"source": "if !(Opts is Map) || !IsObject(Opts.Get(\"label\", 0)) || !IsObject(Opts.Get(\"hold_label\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the default answers for a missing \"hold_label\": IsObject(1) is false as IsObject(0) is, so the same TypeError is thrown",
+			"occurrence": 2
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/keyboard_map.ahk",
@@ -2158,7 +2185,24 @@
 			"source": "Scans[Scan] := true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "the list of wanted keys is a set read by its keys alone, with Has or a loop over the names; the value is never read"
+			"reason": "a key of the declared layouts: StarSlotAcquireCohort loops over the names of the map alone, so the value is never read",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "Scans[Scan] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a key the older hotkeys hold: StarSlotAcquireCohort loops over the names of the map alone, so the value is never read",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/star_slot.ahk",
+			"source": "Scans[Scan] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "a key of a personal assignment: StarSlotAcquireCohort loops over the names of the map alone, so the value is never read",
+			"occurrence": 3
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
@@ -2207,7 +2251,16 @@
 			"source": "if !(Token is Integer) or (Token <= 0) or !_SIHO_Owners.Has(Token)",
 			"original": "<=",
 			"replacement": "<",
-			"reason": "the register holds no number 0, so Has already answers for it"
+			"reason": "SIHO_StopOwned with token 0: tokens are counted from 1, so the register holds no 0 and Has refuses it with the same false",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "if !(Token is Integer) or (Token <= 0) or !_SIHO_Owners.Has(Token)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "SIHO_Unregister with token 0: tokens are counted from 1, so the register holds no 0 and Has refuses it with the same false",
+			"occurrence": 2
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
@@ -2249,7 +2302,72 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "AutoHotkey reads an empty setting of Critical as On: A_IsCritical is the same in both, as a test that reads it during the section shows"
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the publication and the start of a hook (SIHO_StartOwned) stay in one section",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the query of SIHO_IsOwned stays in one section",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the lookup of SIHO_StopOwned stays in one section",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the removal of SIHO_Unregister stays in one section",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the snapshot of SIHO_StopAll stays in one section",
+			"occurrence": 5
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the count of SIHO_Count stays in one section",
+			"occurrence": 6
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the note of a modifier edge (_SIHO_CustomModifierKey) stays in one section",
+			"occurrence": 7
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the receipt of the end (_SIHO_CustomModifierEnd) stays in one section",
+			"occurrence": 8
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the retirement of the receipt (_SIHO_CustomModifierRelease) stays in one section",
+			"occurrence": 9
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/suppressive_inputhook_ownership.ahk",
@@ -2352,7 +2470,7 @@
 			"source": "Replaced := false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns",
+			"reason": "this first value is never read: the call or the catch replaces it, and a thrown value that is no Error leaves _WS_Save",
 			"occurrence": 1
 		},
 		{
@@ -2360,7 +2478,7 @@
 			"source": "Written := false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "the first value is never read: the call assigns it on success, and the catch assigns it or returns",
+			"reason": "this first value is never read: the call or the catch replaces it, and a thrown value that is no Error leaves _WS_Save",
 			"occurrence": 1
 		},
 		{
@@ -2385,14 +2503,6 @@
 			"original": "1",
 			"replacement": "2",
 			"reason": "only a change of the counter is compared, never its value",
-			"occurrence": 2
-		},
-		{
-			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "PreviousCritical := Critical(\"On\")",
-			"replacement": "",
-			"reason": "a thread that runs between the two lines finishes before the second one, so it finds the new pairs published and leaves no save waiting on the counter; a save interrupted by this start resumes after both, and the finally restores the level the first claim of the function read",
 			"occurrence": 2
 		},
 		{
@@ -2531,7 +2641,16 @@
 			"source": "Replaced := false",
 			"original": "Replaced := false",
 			"replacement": "",
-			"reason": "either assignment can go alone: without the first the call or the catch assigns it before it is read, and without the one in the catch it still holds the first, as a call that throws assigns nothing"
+			"reason": "Replaced is always set before it is read: a call that succeeds sets it, an Error goes to the catch, which sets false, and any other thrown value leaves _WS_Save",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Replaced := false",
+			"original": "Replaced := false",
+			"replacement": "",
+			"reason": "without the assignment of the catch the variable still holds the false given before the call: a call that throws assigns nothing, and the block runs once",
+			"occurrence": 2
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
@@ -2545,14 +2664,72 @@
 			"source": "Written := false",
 			"original": "Written := false",
 			"replacement": "",
-			"reason": "either assignment can go alone: without the first the call or the catch assigns it before it is read, and without the one in the catch it still holds the first, as a call that throws assigns nothing"
+			"reason": "Written is always set before it is read: a call that succeeds sets it, an Error goes to the catch, which sets false, and any other thrown value leaves _WS_Save",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "Written := false",
+			"original": "Written := false",
+			"replacement": "",
+			"reason": "without the assignment of the catch the variable still holds the false given before the call: a call that throws assigns nothing, and the block runs once",
+			"occurrence": 2
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") turns Critical on exactly as \"On\" does"
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the reset of the state in WrapSymbols_Init stays in one section",
+			"occurrence": 1
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the publication of the active pairs in WrapSymbols_Init stays in one section",
+			"occurrence": 2
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the admission of _WS_BeforeHeldPublication stays in one section",
+			"occurrence": 3
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the fence of _WS_LatchUnacknowledgedPublication stays in one section",
+			"occurrence": 4
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the number of a staging file (WriteSequence) is taken in one section",
+			"occurrence": 5
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the admission before a replacement through given ports stays in one section",
+			"occurrence": 6
+		},
+		{
+			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "Critical(\"\") turns Critical on as Critical(\"On\") does and returns the same earlier setting: the publication in memory of a saved state stays in one section",
+			"occurrence": 7
 		},
 		{
 			"file": "{keyboard.package}/src/windows/engine/wrap_symbols_config.ahk",
