@@ -165,8 +165,10 @@ _TRIN_ReceiptPath() {
 		EnvSet("LOCALAPPDATA", "C:\Local")
 		AssertEqual("C:\Local\" . AppDirsWindowsSupportRelative() . "\updates\swap_update.ps1.log.terminal",
 			_Updater_SwapFailureTerminalPath())
+		AssertEqual("C:\Local\" . AppDirsWindowsSupportRelative() . "\updates\swap_update.ps1.log.attempts", _Updater_SwapAttemptsPath())
 		EnvSet("LOCALAPPDATA", ""), EnvSet("USERPROFILE", "")
 		AssertEqual("", _Updater_SwapFailureTerminalPath(), "no user folder, no receipt")
+		AssertEqual("", _Updater_SwapAttemptsPath(), "nor any refusal to tell")
 	} finally {
 		EnvSet("LOCALAPPDATA", Saved.Local), EnvSet("USERPROFILE", Saved.Profile)
 	}

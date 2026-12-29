@@ -1939,6 +1939,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_background_cadence.ahk"] := true
 		Names["unit/updater/engine/test_background_check.ahk"] := true
 		Names["unit/updater/engine/test_balloon_click_ownership.ahk"] := true
+		Names["unit/updater/engine/test_boot_suspension.ahk"] := true
 		Names["unit/updater/engine/test_build_labels.ahk"] := true
 		Names["unit/updater/engine/test_capture_files.ahk"] := true
 		Names["unit/updater/engine/test_capture_files_end.ahk"] := true
@@ -2027,6 +2028,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_swap_cleanup.ahk"] := true
 		Names["unit/updater/engine/test_swap_exit.ahk"] := true
 		Names["unit/updater/engine/test_swap_handles.ahk"] := true
+		Names["unit/updater/engine/test_swap_held_files.ahk"] := true
 		Names["unit/updater/engine/test_swap_interruptions.ahk"] := true
 		Names["unit/updater/engine/test_swap_receiving.ahk"] := true
 		Names["unit/updater/engine/test_swap_recovery.ahk"] := true
@@ -3974,6 +3976,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_background_cadence.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_background_check.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_balloon_click_ownership.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_boot_suspension.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_build_labels.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_capture_files.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_capture_files_end.ahk
@@ -4062,6 +4065,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_cleanup.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_exit.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_handles.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_held_files.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_interruptions.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_receiving.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_recovery.ahk

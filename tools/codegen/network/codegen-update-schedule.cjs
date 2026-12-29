@@ -57,6 +57,7 @@ function emitAhk(defaults) {
 	const timing = defaults.timing;
 	const transfer = defaults.archive_transfer;
 	const former = defaults.former_name_migration.windows;
+	const swap = defaults.executable_swap.windows;
 	const presets = timing.check_interval_presets
 		.map(
 			(preset) =>
@@ -103,6 +104,14 @@ function emitAhk(defaults) {
 		'\treturn Map(\n' +
 		`\t\t"archive_idle_timeout_ms", ${ahkInt(transfer.archive_idle_timeout_ms, 'archive_idle_timeout_ms')},\n` +
 		`\t\t"archive_phase_timeout_ms", ${ahkInt(transfer.phase_timeout_ms.archive, 'phase_timeout_ms.archive')})\n` +
+		'}\n' +
+		'\n' +
+		'; How often the swap worker tries to put the new executable in place while another\n' +
+		'; program holds it (vendor/ergopti_updater_swap.ps1).\n' +
+		'UpdateExecutableSwapData() {\n' +
+		'\treturn Map(\n' +
+		`\t\t"replace_attempts", ${ahkInt(swap.replace_attempts, 'replace_attempts')},\n` +
+		`\t\t"replace_retry_ms", ${ahkInt(swap.replace_retry_ms, 'replace_retry_ms')})\n` +
 		'}\n' +
 		'\n' +
 		'; The move of an install a 1.1.x update left under the former executable name\n' +

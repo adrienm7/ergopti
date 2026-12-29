@@ -32,9 +32,32 @@
 			"patterns": ["_shared/**/*.ahk"]
 		},
 		{
+			"group": "core-specifications",
+			"reason": "Port and domain specifications, the owned-runtime rows and the config template the generators project into linux/_generated/; the JS suite and the code generators read them, no Linux runtime path does.",
+			"patterns": [
+				"_shared/core/features.json",
+				"_shared/core/ports/**",
+				"_shared/core/text/data/domain/**",
+				"_shared/core/network/data/owned_runtimes.json",
+				"_shared/_generated/config_template.toml"
+			]
+		},
+		{
+			"group": "test-vectors",
+			"reason": "Shared vectors that pin each driver's port of an algorithm in its test suite.",
+			"patterns": ["_shared/**/*_vectors.json", "_shared/**/*_vectors.toml"]
+		},
+		{
 			"group": "developer-tooling",
-			"reason": "Data validators and source-review declarations read by CI and the code generators only.",
-			"patterns": ["_shared/settings/data/features/behaviors.json", "_shared/ai/data/validate_*.py"]
+			"reason": "Data validators, source-review declarations and the parity, evidence and requirement tables read by CI and the code generators only.",
+			"patterns": [
+				"_shared/settings/data/features/behaviors.json",
+				"_shared/settings/data/features/linux_evidence.json",
+				"_shared/settings/data/features/phone_parity.toml",
+				"_shared/settings/data/features/platform_parity.toml",
+				"_shared/settings/data/features/requirements.toml",
+				"_shared/ai/data/validate_*.py"
+			]
 		}
 	]
 }

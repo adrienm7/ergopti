@@ -91,11 +91,18 @@ _TSWH_Retries() {
 	Armed := []
 	Refuse := true
 	Close(Handle) => !Refuse && DllCall("CloseHandle", "Ptr", Handle, "Int") != 0
+	; Any part of the program may arm a timer meanwhile: only the retry's own is counted.
+	Arm(Fn, Period) {
+		global _UpdaterSwapCleanupRetryTimer
+		if Fn == _UpdaterSwapCleanupRetryTimer
+			Armed.Push([Fn, Period])
+	}
 	SwapStand_With(Check)
 	Check(Install, Stand) {
 		First := SwapStand_Event(), Second := SwapStand_Event()
-		UpdaterDoubles_With([[SetTimer, (Fn, Period) => Armed.Push([Fn, Period])], [PLC_CloseNativeHandle, Close]], Body)
+		UpdaterDoubles_With([[SetTimer, Arm], [PLC_CloseNativeHandle, Close]], Body)
 		Body() {
+			SetTimer(() => 0, -1)
 			for Handle in [First, Second]
 				AssertEqual(false, _Updater_ReleaseSwapHandle(Handle))
 			AssertEqual(1, Armed.Length, "one timer for all")

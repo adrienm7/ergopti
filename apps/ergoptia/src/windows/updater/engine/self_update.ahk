@@ -443,13 +443,23 @@ Updater_StopBackgroundChecks(CancelInFlight := true, ExpectedOwner := 0) {
 	return Failure == ""
 }
 
+; Whether the boot has not registered its hotkeys yet. It suspends them itself
+; meanwhile, and the network client refuses every request of a suspended driver: a
+; check sent then found « network unreachable » without asking anything, and was
+; put off as a failure (hosted Windows with a slow start, 29 December 2026).
+; @returns {Boolean}
+_Updater_BootServesNoKeyYet() {
+	global _DriverInputInitPending
+	return IsSet(_DriverInputInitPending) && _DriverInputInitPending && !BootHotkeyWindowIsOver() ? true : false
+}
+
 ; Pause invariant: a suspended driver must be fully silent. SetTimer callbacks
 ; are not gated by native Suspend, so the tick re-arms itself first (the loop
 ; survives the pause) and asks nothing here while suspended. The record is left
 ; unchanged, so the check runs at the first re-evaluation after resuming.
 _Updater_BackgroundMayDispatch(Owner) {
 	global _UpdaterAsyncAdmissionBoundary
-	return !A_IsSuspended and !IsObject(_UpdaterAsyncAdmissionBoundary)
+	return !_Updater_IsPaused() and !IsObject(_UpdaterAsyncAdmissionBoundary)
 		and _Updater_BackgroundOwnerCurrent(Owner) and !Updater_IsLocalSource()
 }
 
@@ -473,6 +483,10 @@ Updater_BackgroundTick(Owner, ArmEpoch, *) {
 	}
 	if !MayRun
 		return false
+	if _Updater_BootServesNoKeyYet() {
+		_Updater_ArmBackgroundOrRetire(Owner, TimingsGet("ui", "suspended_timer_requeue_ms"), "wait for the end of the boot")
+		return false
+	}
 	; The wall clock decides, so a timer that slept through a suspend is
 	; corrected at its next re-evaluation.
 	try Decision := _Updater_ScheduleDecision()
@@ -918,6 +932,29 @@ _Updater_SwapFailureTerminalPath() {
 	return AppFoldersRoot() . "updates\swap_update.ps1.log.terminal"
 }
 
+; Where the swap worker says each time the executable could not be replaced.
+_Updater_SwapAttemptsPath() {
+	return ResolveLocalAppDataDir() == "" ? "" : AppFoldersRoot() . "updates\swap_update.ps1.log.attempts"
+}
+
+; Logs what the swap worker met: it runs once the driver has left, so the next start,
+; of the new version or of the restored one, speaks for it. The file is read once.
+; @returns {Integer} How many refusals were logged.
+_Updater_ReportSwapAttempts(Path := _Updater_SwapAttemptsPath()) {
+	if (Path == "" || !FileExist(Path))
+		return 0
+	Text := FSReadBounded(Path, 8192), Count := 0
+	if (Text is String) {
+		loop parse Text, "`n", "`r"
+			if (A_LoopField != "")
+				Count += 1, LoggerWarn("Updater", "The executable was held during the last update, {1}.", A_LoopField)
+	} else
+		LoggerError("Updater", "The refusals of the last update could not be read from {1}.", Path)
+	if !FSDelete(Path)
+		LoggerError("Updater", "The refusals of the last update could not be deleted from {1}.", Path)
+	return Count
+}
+
 ; The inherited path is a capability, not an arbitrary file-read request. Only
 ; the exact bounded receipt owned by this updater installation is accepted.
 _Updater_LoadSwapFailureTerminal(CandidatePath, ExpectedPath := _Updater_SwapFailureTerminalPath()) {
@@ -1099,7 +1136,7 @@ _Updater_RequestRecoveryHandoffExit(*) {
 _Updater_PrepareRecoverySuspendHandoff() {
 	global _UpdaterRecoverySuspendPrepared
 	Path := _SuspendMarkerPath()
-	if !A_IsSuspended {
+	if !_Updater_IsPaused() {
 		; A prior refused attempt may have left inert pending state. Resuming the
 		; still-live recovery driver revokes that intent before the next ExitApp.
 		Cleaned := _SuspendHandoffCancelMarker(Path)
@@ -1233,7 +1270,7 @@ Updater_ShowUpdatePrompt(Release, Request) {
 	BtnInstall.OnEvent("Click", (*) => _Updater_InstallPromptRelease(G, Release))
 	BtnOpen.OnEvent("Click",    (*) => _Updater_OpenPromptReleaseUrl(Release))
 	BtnLater.OnEvent("Click",   (*) => _Updater_CloseGui(G))
-	G.WVC := 0
+	G.WVC := 0, G.PaneOpening := false, G.CloseAsked := false
 	G.OnEvent("Close",  (*) => _Updater_CloseGui(G))
 	G.OnEvent("Escape", (*) => _Updater_CloseGui(G))
 	if !_Updater_RequestMayPublish(Request) {
@@ -1249,6 +1286,8 @@ Updater_ShowUpdatePrompt(Release, Request) {
 	; Spin up WebView2 after Show() (Hwnd is valid then) and load the shared
 	; release-notes page: the release's changelog, rendered like the Versions window.
 	loader := _VendorDir . "\64bit\WebView2Loader.dll"
+	; Its creation pumps messages: a button may be clicked meanwhile.
+	G.PaneOpening := true
 	try {
 		; Reuse the shared session environment (core/ui/engine/webview/utils.ahk) so no
 		; second Chromium process boots and reopens are near-instant.
@@ -1264,12 +1303,16 @@ Updater_ShowUpdatePrompt(Release, Request) {
 		WVC.Fill()
 		G.WVSub := _Updater_NavigateReleaseNotes(WVC, Release)
 	} catch as Err {
+		G.PaneOpening := false
 		_Updater_CloseGui(G)
+		if G.CloseAsked
+			return
 		return WebView_RefuseUnavailable("update prompt", Err.Message)
 	}
+	G.PaneOpening := false
 	; WebView2 creation/navigation can pump the suspend reactor. A prompt owned
 	; by an async request must not survive if its generation changed mid-build.
-	if !_Updater_RequestMayPublish(Request)
+	if G.CloseAsked || !_Updater_RequestMayPublish(Request)
 		_Updater_CloseGui(G)
 }
 
@@ -1294,7 +1337,7 @@ _Updater_InstallPromptRelease(G, Release) {
 	; The self-update transaction still stops at a pause (its staging monitor,
 	; completion and swap), so an install asked while paused is refused visibly
 	; rather than started and cancelled (UPD-2 leaves installs to a follow-up).
-	if A_IsSuspended
+	if _Updater_IsPaused()
 		return _Updater_RefuseInstallWhileSuspended()
 	Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL)
 	_Updater_CloseGui(G)
@@ -1308,6 +1351,17 @@ _Updater_CloseGui(G) {
 	; the changelog window's own Gui instance, so only clear the singleton
 	; when this call is actually closing the update prompt.
 	IsPromptGui := IsSet(_Updater_PromptGui) && (G.Hwnd == _Updater_PromptGui.Hwnd)
+	; Destroying the window while its page is still being created makes that creation
+	; fail, in the middle of whatever it interrupted: during a start-up, the end of the
+	; driver (hosted Windows, 29 December 2026). It leaves the screen at once, and the
+	; creation closes it when it returns.
+	if G.HasProp("PaneOpening") && G.PaneOpening {
+		G.CloseAsked := true
+		G.Hide()
+		if IsPromptGui
+			_Updater_PromptGui := unset
+		return
+	}
 	; Release the notes pane's bridge subscription while its controller is still
 	; alive: freeing it unsubscribes on the controller, which fails once closed.
 	if G.HasProp("WVSub")
@@ -1821,7 +1875,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	; The self-update transaction still stops at a pause (its staging monitor,
 	; completion and swap), so an install asked while paused is refused visibly
 	; rather than started and cancelled (UPD-2 leaves installs to a follow-up).
-	if (IsSuspended ?? A_IsSuspended)
+	if (IsSuspended ?? _Updater_IsPaused())
 		return _Updater_RefuseInstallWhileSuspended(NotifyFn)
 	if !IsSet(Request)
 		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, IsSuspended?)
@@ -1927,7 +1981,7 @@ Updater_DownloadAndInstall(Release, Request := unset, IsSuspended := unset, Rebu
 	; START precedes owner publication. A logger sink can pump Pause; that callback
 	; must see no transaction until START has returned and the reservation below
 	; atomically claims the exact request + epoch.
-	BoundarySuspended := IsSuspended ?? A_IsSuspended
+	BoundarySuspended := IsSuspended ?? _Updater_IsPaused()
 	Reservation := _Updater_BeginDownloadTransaction(
 		Request, BoundarySuspended, Release.Tag, Asset.Url, ExpectedFailureOwner, InstallObserver)
 	if Reservation.RetryStale
@@ -2183,7 +2237,7 @@ _Updater_MonitorStagingWorker(*) {
 		SetTimer(_Updater_MonitorStagingWorker, 0)
 		return
 	}
-	if !A_IsSuspended {
+	if !_Updater_IsPaused() {
 		_Updater_PublishDownloadProgress()
 		return _Updater_EnforceDownloadDeadline()
 	}
@@ -2519,7 +2573,7 @@ _Updater_PollDownloadAsync(ExitCode, Stdout, Stderr, SwapScriptPath, NewExe, Cur
 		_Updater_EndDownloadTransaction(StagingEpoch)
 		return
 	}
-	if A_IsSuspended {
+	if _Updater_IsPaused() {
 		try LoggerWarn("Updater", "Update staging completion discarded while suspended.")
 		_Updater_NotifyInstallPhase("failed", "changelog_window.install_error_download", Observation)
 		_Updater_EndDownloadTransaction(StagingEpoch)
@@ -2889,7 +2943,8 @@ _Updater_CreateSuspendedSwapOwner(SwapScriptPath, NewExe, CurrentExe, Transactio
 			Owner["AckName"], Owner["FinalExitName"], LocalHandles["ParentHandle"], NewExe,
 			CurrentExe, UPDATER_SWAP_PROBATION_MS, UPDATER_SWAP_BOOT_READY_TIMEOUT_MS,
 			UPDATER_SWAP_RESTORE_ATTEMPTS,
-			UPDATER_SWAP_RESTORE_RETRY_MS, SwapScriptPath . ".log")
+			UPDATER_SWAP_RESTORE_RETRY_MS, SwapScriptPath . ".log",
+			UpdateExecutableSwapData()["replace_attempts"], UpdateExecutableSwapData()["replace_retry_ms"])
 		CommandLine := ""
 		for Arg in Args
 			CommandLine .= (CommandLine == "" ? "" : " ") . _Updater_QuoteCreateProcessArg(Arg)
@@ -3198,7 +3253,7 @@ _Updater_PollSwapHandshake(TransactionId, NowTick := unset,
 	Owner := _Updater_CurrentSwapOwner(TransactionId)
 	if !(Owner is Map)
 		return
-	if A_IsSuspended {
+	if _Updater_IsPaused() {
 		FailFn.Call(TransactionId,
 			"the driver was suspended before the swap handshake completed")
 		return
@@ -3328,7 +3383,7 @@ _Updater_ExitInvocationOwner() {
 _Updater_ExitIntentStillAuthorized(Owner, SuspendedOverride := unset) {
 	PreviousCritical := Critical("On")
 	try {
-		if (SuspendedOverride ?? A_IsSuspended)
+		if (SuspendedOverride ?? _Updater_IsPaused())
 			return false
 		return _Updater_WaitHandleState(Owner["ProcessHandle"]) == 0
 	} finally {

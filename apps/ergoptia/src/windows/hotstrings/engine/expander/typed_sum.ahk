@@ -406,7 +406,7 @@ TypedSum_NewCommaLanguages(Data) {
  */
 TypedSum_CommaLanguages() {
 	global _TypedSumCommaLanguages, _SharedDir
-	if !IsObject(_TypedSumCommaLanguages)
+	if !_TypedSumCommaLanguages
 		_TypedSumCommaLanguages := TypedSum_NewCommaLanguages(
 			JsonParse(FileRead(_SharedDir . "\hotstrings\data\typed_sum.json", "UTF-8")))
 	return _TypedSumCommaLanguages

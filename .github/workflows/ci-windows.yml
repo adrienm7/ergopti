@@ -1537,6 +1537,8 @@ jobs:
       # An installed copy updates with the code it already has: v1.1.5, the
       # last stable release and the last prerelease, unmodified, each find,
       # accept and install the application of this run (windows_update_proof.py).
+      # Then this application itself, accepted during a slowed start, as a hurried
+      # user of the next release would.
       # Last, because it points GitHub's names at this machine while it runs.
       - name: Update every published release to this application
         shell: bash

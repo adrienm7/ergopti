@@ -1375,11 +1375,25 @@ Updater_SetCheckInterval(Seconds, Request := unset, IsSuspended := unset, Notify
 ; ===== 1.3) Version helpers ==========
 ; ====================================
 
+; Whether the user paused the driver. The boot suspends the hotkeys while it registers
+; them: that window is not a pause. Taken for one, it canceled an update accepted during
+; a slow start and put the first check off by five minutes (29 December 2026).
+; @returns {Boolean}
+_Updater_IsPaused() {
+	return A_IsSuspended && !BootHotkeyWindowHoldsSuspend() ? true : false
+}
+
 ; Wrapper called from all updater SetTimer(-50) tray rebuild sites. initMenu()
 ; now stages child menus before publishing the replacement root; it advances the
 ; dispatcher epoch and prunes retired IDs at that publication point. Calling
 ; MenuDispatcher_Reset() here would erase registrations made during staging.
 _Updater_RebuildMenu(PublishAuthorizeFn := 0, WorkerFn := 0) {
+	global _DriverMenuReady
+	; The boot has not built its menu yet, and will read the update when it does.
+	if IsSet(_DriverMenuReady) && !_DriverMenuReady {
+		try LoggerDebug("Updater", "The first menu is still to come; it will show the update.")
+		return true
+	}
 	try {
 		Published := RebuildTrayMenu(PublishAuthorizeFn, WorkerFn, false)
 		if !_Updater_ResultSucceeded(Published) {
@@ -1668,7 +1682,7 @@ _Updater_NewRequestContext(Origin, BornSuspended := unset, Channel := unset) {
 	}
 	PreviousCritical := Critical("On")
 	try {
-		BornSuspended := BornSuspended ?? A_IsSuspended
+		BornSuspended := BornSuspended ?? _Updater_IsPaused()
 		Channel := Channel ?? UPDATER_CHANNEL
 		_UpdaterRequestCounter += 1
 		RequestId := _UpdaterRequestCounter
@@ -1752,7 +1766,7 @@ _Updater_RequestPolicy(Request, IsSuspended := unset) {
 	global UPDATER_REQUEST_POLICY_ALLOW, UPDATER_REQUEST_POLICY_DROP
 	global _UpdaterPauseGeneration
 	global _UpdaterBackgroundGeneration, _UpdaterChannelEpoch
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if !_Updater_RequestContextValid(Request)
 		return UPDATER_REQUEST_POLICY_DROP
 	; A monotone epoch rejects stale main -> dev -> main completions even when
@@ -1777,12 +1791,12 @@ _Updater_RequestPolicy(Request, IsSuspended := unset) {
 ; so an install request born paused drops, and one caught by a pause, or by a
 ; pause and resume since it was born, notifies once instead of running on.
 ; @param Request {Object} The immutable request context.
-; @param IsSuspended {Boolean} The boundary's pause state; A_IsSuspended by default.
+; @param IsSuspended {Boolean} The boundary's pause state; _Updater_IsPaused() by default.
 ; @returns {String} One of the UPDATER_REQUEST_POLICY_* values.
 _Updater_InstallRequestPolicy(Request, IsSuspended := unset) {
 	global UPDATER_REQUEST_ORIGIN_MANUAL, UPDATER_REQUEST_POLICY_ALLOW
 	global UPDATER_REQUEST_POLICY_DROP, UPDATER_REQUEST_POLICY_NOTIFY, _UpdaterPauseGeneration
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	Policy := _Updater_RequestPolicy(Request, IsSuspended)
 	if (Policy != UPDATER_REQUEST_POLICY_ALLOW or Request.Origin != UPDATER_REQUEST_ORIGIN_MANUAL)
 		return Policy
@@ -1843,7 +1857,7 @@ _Updater_QueueManualPauseNotice(Request) {
 ; passes ForInstall and is held to _Updater_InstallRequestPolicy.
 _Updater_RequestMayPublish(Request, IsSuspended := unset, NotifyFn := 0, ForInstall := false) {
 	global UPDATER_REQUEST_POLICY_ALLOW, UPDATER_REQUEST_POLICY_NOTIFY
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if !_Updater_RequestContextValid(Request) {
 		try LoggerError("Updater", "Async completion discarded because request provenance is missing or malformed.")
 		return false
@@ -1876,7 +1890,7 @@ _Updater_AsyncTerminalIsCancelled(Terminal) {
 ; current lifecycle generation.
 _Updater_TryPublishRelease(Request, Release, IsSuspended := unset) {
 	global UPDATER_REQUEST_POLICY_ALLOW, UPDATER_LATEST_RELEASE
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if !Release.HasProp("Tag") {
 		try LoggerError("Updater", "Release publication refused malformed release data.")
 		return false
@@ -1899,7 +1913,7 @@ _Updater_TryPublishRelease(Request, Release, IsSuspended := unset) {
 _Updater_TryReserveReleaseNotification(Request, Tag, IsSuspended := unset) {
 	global UPDATER_REQUEST_ORIGIN_BACKGROUND, UPDATER_REQUEST_POLICY_ALLOW
 	global UPDATER_LAST_NOTIFIED_TAG, _UpdaterPendingReleaseNotification
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if (!_Updater_RequestContextValid(Request) or Tag == "")
 		return 0
 	Reservation := { Tag: Tag }
@@ -1924,7 +1938,7 @@ _Updater_TryReserveReleaseNotification(Request, Tag, IsSuspended := unset) {
 _Updater_CommitReleaseNotification(Reservation, Request, IsSuspended := unset) {
 	global UPDATER_REQUEST_POLICY_ALLOW
 	global UPDATER_LAST_NOTIFIED_TAG, _UpdaterPendingReleaseNotification
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if !IsObject(Reservation)
 		return false
 	Committed := false
@@ -2096,7 +2110,7 @@ Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {
 	Pending := []
 	PreviousCritical := Critical("On")
 	try {
-		if !(IsSuspended ?? A_IsSuspended) {
+		if !(IsSuspended ?? _Updater_IsPaused()) {
 			for RequestId, RequestGeneration in _UpdaterPendingManualPauseNoticeIds
 				Pending.Push({ RequestId: RequestId, Generation: RequestGeneration })
 			_UpdaterPendingManualPauseNoticeIds.Clear()
@@ -2110,7 +2124,7 @@ Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {
 	if (PendingCount <= 0)
 		return false
 	loop PendingCount {
-		if (IsSuspended ?? A_IsSuspended) or _UpdaterPauseGeneration != ResumeGeneration {
+		if (IsSuspended ?? _Updater_IsPaused()) or _UpdaterPauseGeneration != ResumeGeneration {
 			_Updater_RestoreManualPauseNotices(Pending, A_Index)
 			return false
 		}
@@ -2154,7 +2168,7 @@ _Updater_ReplayPendingMenuRebuild(RebuildFn := 0, IsSuspended := unset) {
 	global _UpdaterMenuRebuildPending, _UpdaterPauseGeneration
 	if !_UpdaterMenuRebuildPending
 		return false
-	IsSuspended := IsSuspended ?? A_IsSuspended
+	IsSuspended := IsSuspended ?? _Updater_IsPaused()
 	if IsSuspended
 		return false
 	; A rebuild that does not happen marks itself pending again.
@@ -2166,7 +2180,7 @@ _Updater_ReplayPendingMenuRebuild(RebuildFn := 0, IsSuspended := unset) {
 
 _Updater_MenuGenerationAuthorized(Generation) {
 	global _UpdaterPauseGeneration
-	return !A_IsSuspended and Type(Generation) == "Integer"
+	return !_Updater_IsPaused() and Type(Generation) == "Integer"
 		and Generation == _UpdaterPauseGeneration
 }
 

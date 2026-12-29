@@ -7239,8 +7239,7 @@ function M.init(file_system)
 		local function handle_wake(event)
 			if _wake_watcher ~= wake_candidate or _wake_watcher_committed ~= true then return end
 			if not is_current_lifecycle(wake_epoch) then return end
-			local leaves = event == cw.screensDidLock or event == cw.systemWillSleep
-			if leaves and _state.enabled == true then HomeRowKeys.let_go(_state.home_row, KeVariables.set) end
+			HomeRowKeys.on_session_event(event, cw, _state, KeVariables.set)
 			if event ~= cw.systemDidWake and event ~= cw.screensDidUnlock then return end
 			-- Renew the exact generation before any layout work. Sleep can fence the
 			-- private watchdog while Hammerspoon still believes the previous state.

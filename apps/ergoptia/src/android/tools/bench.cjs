@@ -18,7 +18,10 @@
  * 3. Budgets only get stricter: tests/budgets.json holds the most of what is counted,
  *    never a time, which a busy machine would fail by chance. --check holds them, and
  *    --tighten lowers them to what was measured.
- * 4. --where also tells, for each step, which lines allocate and which take the time.
+ * 4. The same work allocates more or less from one Java to another, in the shadows of
+ *    Robolectric: the budgets name the Java they were counted with, and are held with
+ *    no other.
+ * 5. --where also tells, for each step, which lines allocate and which take the time.
  *
  * USAGE:  npm run bench:android [-- --no-build] [-- --where] [-- --check | --tighten]
  *                               [-- --against=<file>] [-- --save=<file>]
@@ -192,6 +195,23 @@ function tightened(rows, budgets) {
 	return { ...budgets, most };
 }
 
+/**
+ * The version of Java a « java -version » tells.
+ * @param {string} said What it printed.
+ * @returns {number} Its major version.
+ */
+function javaOf(said) {
+	const found = /version "(\d+)/.exec(said);
+	if (!found) throw new Error(`no version of Java in: ${said}`);
+	return Number(found[1]);
+}
+
+/** Refuses to count with another Java than the budgets. */
+function refuseOtherJava({ java }, used) {
+	if (used !== java)
+		throw new Error(`The budgets are counted with Java ${java}; this one is ${used}.`);
+}
+
 /** Holds the budgets, or lowers them. */
 function judge(rows, tighten) {
 	const budgets = JSON.parse(fs.readFileSync(BUDGETS, 'utf8'));
@@ -214,6 +234,11 @@ async function main() {
 		options[found[1]] = found[2] ?? true;
 	}
 	wordFiles.refuse();
+	if (options.check || options.tighten)
+		refuseOtherJava(
+			JSON.parse(fs.readFileSync(BUDGETS, 'utf8')),
+			javaOf(spawnSync('java', ['-version'], { encoding: 'utf8' }).stderr)
+		);
 	if (!options['no-build']) run('node', [path.join(__dirname, 'build-apk.cjs'), '--test-key']);
 	const rows = [...(await measure(options.where)), ...sizes(path.join(OUT, TEST_APK))];
 	const earlier = options.against && JSON.parse(fs.readFileSync(options.against, 'utf8'));
@@ -225,4 +250,4 @@ async function main() {
 
 if (require.main === module) libraries.runTool(main);
 
-module.exports = Object.freeze({ over, tightened });
+module.exports = Object.freeze({ BUDGETS, javaOf, over, refuseOtherJava, tightened });

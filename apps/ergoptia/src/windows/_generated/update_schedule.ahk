@@ -45,6 +45,14 @@ UpdateArchiveTransferData() {
 		"archive_phase_timeout_ms", 1200000)
 }
 
+; How often the swap worker tries to put the new executable in place while another
+; program holds it (vendor/ergopti_updater_swap.ps1).
+UpdateExecutableSwapData() {
+	return Map(
+		"replace_attempts", 10,
+		"replace_retry_ms", 500)
+}
+
 ; The move of an install a 1.1.x update left under the former executable name
 ; (core/lifecycle/engine/legacy_exe_rename.ahk), read before the logger starts.
 UpdateFormerNameData() {

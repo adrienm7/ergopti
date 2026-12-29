@@ -1046,7 +1046,11 @@ class WebView2 {
 	class Environment extends WebView2.Base {
 		static IID := '{b96d755e-0319-4e92-a296-23436f46a1fc}'
 		/** @returns {Promise<WebView2.Controller>} */
-		CreateCoreWebView2ControllerAsync(parentWindow) => (ComCall(3, this, 'ptr', parentWindow, 'ptr', WebView2.AsyncHandler(&p, WebView2.Controller)), p.then(r => r.Fill()))
+		; Local change: the call pumps messages, so a parent window destroyed meanwhile is answered
+		; before then() listens. The promise's own timer threw that refusal where nobody listens:
+		; during the start-up that ends the driver. The promise returned still carries it.
+		CreateCoreWebView2ControllerAsync(parentWindow) => (handler := WebView2.AsyncHandler(&p, WebView2.Controller), p.thrown := true,
+			ComCall(3, this, 'ptr', parentWindow, 'ptr', handler), p.then(r => r.Fill()))
 		CreateWebResourceResponse(content, statusCode, reasonPhrase, headers) => (ComCall(4, this, 'ptr', content, 'int', statusCode, 'wstr', reasonPhrase, 'wstr', headers, 'ptr*', response := WebView2.WebResourceResponse()), response)
 		BrowserVersionString => (ComCall(5, this, 'ptr*', &versionInfo := 0), CoTaskMem_String(versionInfo))
 		/** @param {(sender: WebView2.Environment, args: IUnknown) => void} eventHandler */
@@ -1087,7 +1091,8 @@ class WebView2 {
 		static IID_10 := '{ee0eb9df-6f12-46ce-b53f-3f47b9c928e0}'
 		CreateCoreWebView2ControllerOptions() => (ComCall(20, this, 'ptr*', options := WebView2.ControllerOptions()), options)
 		/** @returns {Promise<WebView2.Controller>} */
-		CreateCoreWebView2ControllerWithOptionsAsync(parentWindow, options) => (ComCall(21, this, 'ptr', parentWindow, 'ptr', options, 'ptr', WebView2.AsyncHandler(&p, WebView2.Controller)), p.then(r => r.Fill()))	; ICoreWebView2ControllerOptions
+		CreateCoreWebView2ControllerWithOptionsAsync(parentWindow, options) => (handler := WebView2.AsyncHandler(&p, WebView2.Controller), p.thrown := true,
+			ComCall(21, this, 'ptr', parentWindow, 'ptr', options, 'ptr', handler), p.then(r => r.Fill()))	; ICoreWebView2ControllerOptions
 		/** @returns {Promise<WebView2.CompositionController>} */
 		CreateCoreWebView2CompositionControllerWithOptionsAsync(parentWindow, options) => (ComCall(22, this, 'ptr', parentWindow, 'ptr', options, 'ptr', WebView2.AsyncHandler(&p, WebView2.CompositionController)), p)	; ICoreWebView2ControllerOptions
 

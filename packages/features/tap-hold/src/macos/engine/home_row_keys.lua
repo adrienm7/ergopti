@@ -70,4 +70,14 @@ function M.let_go(settings, set)
 	for _, name in ipairs(names) do set(Events.name(name), 0) end
 end
 
+--- Lets go when the session locks or sleeps while Ergoptia drives Karabiner.
+--- @param event any The caffeinate event heard.
+--- @param watcher table hs.caffeinate.watcher, whose fields name the events.
+--- @param state table The bridge's state: `enabled` and `home_row`.
+--- @param set function As let_go's.
+function M.on_session_event(event, watcher, state, set)
+	if event ~= watcher.screensDidLock and event ~= watcher.systemWillSleep then return end
+	if state.enabled == true then M.let_go(state.home_row, set) end
+end
+
 return M

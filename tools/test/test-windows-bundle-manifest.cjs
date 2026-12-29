@@ -42,6 +42,7 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 const { indexArcs, quotedPaths } = require('./lib/bundle-paths.cjs');
+const { isContributorTable } = require('./lib/contributor-tables.cjs');
 const { SHARED_REL } = require('../lib/paths.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { OUTPUTS: REPO_PATHS_OUTPUTS } = require('../codegen/repository/codegen-repo-paths.cjs');
@@ -83,10 +84,7 @@ const LICENSE_NOTICES = new Set([`${SHARED_REL}/ui/vendor/LICENSES.md`]);
 // Categories no Windows code can need at run time, judged by what the file is,
 // not by what the manifest says. A reference into one of them is itself a failure.
 const NEVER_RUNTIME = [
-	[
-		'behavior review metadata',
-		(arc) => arc === `${SHARED_REL}/settings/data/features/behaviors.json`
-	],
+	['feature tables of the contributors', isContributorTable],
 	['shared test corpora', (arc) => arc.startsWith(`${SHARED_REL}/tests/`)],
 	// A Python source or anything under a python folder, wherever the layout
 	// puts it (_shared/python/ today, <feature>/adapters/python/ tomorrow).
@@ -1079,11 +1077,7 @@ if (selection && refs) {
 	// add one forbidden file, and require the audit to name it.
 	const sharedTest = universeArcs.find((arc) => arc.startsWith(`${SHARED_REL}/tests/`));
 	const mutations = [
-		[
-			'add',
-			`${SHARED_REL}/settings/data/features/behaviors.json`,
-			'the build-only behavior catalogue'
-		],
+		['add', `${SHARED_REL}/settings/data/features/phone_parity.toml`, 'a build-only feature table'],
 		['drop', `${SHARED_REL}/ai/data/models.json`, 'a file name passed to a helper'],
 		['drop', 'vendor/sqlite3.dll', 'a root-anchored file'],
 		...[
