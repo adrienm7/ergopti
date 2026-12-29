@@ -664,6 +664,22 @@
 			"reason": "The two answers of run() are only compared with true by sync_ai_runtime, which then logs a fixed line: a missing answer is as refused as false."
 		},
 		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "sync_ai_runtime reports a complete switch only when both answers of run() are true, and the second one stays false."
+		},
+		{
+			"file": "{ergoptia.macos}/ai/ui/menu/init.lua",
+			"source": "return false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "sync_ai_runtime reports a complete switch only when both answers of run() are true, and the first one stays false."
+		},
+		{
 			"file": "{ergoptia.macos}/ai/ui/menu/profiles_manager.lua",
 			"source": "boundary_depth = 1",
 			"original": "1",
