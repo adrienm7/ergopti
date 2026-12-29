@@ -1,15 +1,16 @@
 --- tests/unit/platform/input/keyboard_hook/taken/test_engine_retired_under_keys.lua
 
 --- ==============================================================================
---- MODULE: Keys Held When The Tap-Hold Engine Goes
+--- MODULE: Keys Held When The Tap-Hold Engine Or Their Keyboard Goes
 --- DESCRIPTION:
---- An unplugged keyboard, or new tap-hold settings, retire the engine
---- under fingers that may stay down. What the application has of each key must
---- still go up with its finger.
+--- An unplugged keyboard, or new tap-hold settings, retire the engine and the home
+--- row under fingers that may stay down. What the application has of each key
+--- must still go up: with its finger, or with the keyboard that leaves.
 ---
 --- ROOT CAUSE ENCODED:
 --- A key the engine had let through was swallowed until its release, which the
---- application then never saw. Each case below is RED on that code.
+--- application then never saw, and the home row was not told of the keyboard that
+--- left, so its Ctrl stayed down. Each case below is RED on that code.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -18,7 +19,7 @@ local TapHold = require("tap_hold.engine.engine")
 
 local assert_eq = helpers.assert_eq
 local FIRST, SECOND = Dispatch.KEYBOARD_SLOT, Dispatch.SECOND_SLOT
-local A, S, SPACE, CAPS_LOCK = 30, 31, 57, 58
+local A, S, B, SPACE, CAPS_LOCK = 30, 31, 48, 57, 58
 local STEP_US = 10000
 
 --- Runs a session on two keyboards. `press(slot, code, value)` is ten
@@ -97,5 +98,49 @@ helpers.describe("keyboard hook: keys held when the engine is retired", function
 				assert_eq({ s.hook.held_forwarded_keys(), told }, { {}, { "ends" } }, name)
 			end)
 		end
+	end)
+end)
+
+helpers.describe("keyboard hook: home row keys of a keyboard that leaves", function()
+	helpers.it("let go of the modifier they held", function()
+		two_keyboards({}, function(s, press)
+			s.hook.set_home_row(Dispatch.HOME_ROW)
+			press(SECOND, A, 1)
+			s.now = s.now + 300
+			s.hook.pump()
+			assert_eq(s.wire, { "29:1" }, "Ctrl is held")
+			unplug(s)
+			press(FIRST, B, 1)
+			press(FIRST, B, 0)
+			assert_eq(s.wire, { "29:1", "29:0", "48:1", "48:0" }, "and the next letter is no shortcut")
+		end)
+	end)
+
+	helpers.it("leave nothing down when they were still undecided", function()
+		two_keyboards({}, function(s, press)
+			s.hook.set_home_row(Dispatch.HOME_ROW)
+			press(SECOND, A, 1)
+			press(SECOND, B, 1)
+			unplug(s)
+			local written = #s.wire
+			s.now = s.now + 500
+			s.hook.pump()
+			assert_eq({ s.hook.held_forwarded_keys(), #s.wire - written }, { {}, 0 }, "no delay decides for it later")
+		end)
+	end)
+
+	helpers.it("keep the modifier when a keyboard is plugged in instead", function()
+		Dispatch.session({}, function(s)
+			s.hook.set_home_row(Dispatch.HOME_ROW)
+			s.type({ A, 1 })
+			s.now = s.now + 300
+			s.hook.pump()
+			s.keyboards = { Dispatch.KEYBOARD, Dispatch.SECOND }
+			for _ = 1, s.hook.DEVICE_CHECK_TICKS do s.hook.check_device() end
+			assert_eq(s.wire, { "29:1" })
+			s.now = s.now + 300
+			s.type({ A, 0 })
+			assert_eq(s.wire, { "29:1", "29:0" })
+		end)
 	end)
 end)

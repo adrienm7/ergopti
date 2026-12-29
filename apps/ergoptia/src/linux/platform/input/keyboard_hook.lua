@@ -3911,6 +3911,8 @@ end
 --- @param paths table Departing keyboard paths.
 --- @return boolean retired
 function _source_recovery.retire_remaps(paths)
+	-- No key-up will come from a keyboard that leaves: the home row lets go first.
+	if #paths > 0 then _home_row.release_all() end
 	if not _remapper then return true end
 	local departing, needed = {}, false
 	for _, path in ipairs(paths) do departing[path] = true end
