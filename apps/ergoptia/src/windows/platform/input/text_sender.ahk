@@ -1144,7 +1144,7 @@ TextPressKey(Key, Modifiers, LogFailure := true, Transaction := unset) {
 		for _, Tok in Modifiers {
 			Norm := _TextSenderNormalizeModifierKey(Tok)
 			if (Norm == "") {
-				LoggerWarn("TextSender", "TextPressKey: unknown modifier token '{1}' in '{2}' modifier array — ignored.", Tok, Modifiers)
+				LoggerWarn("TextSender", "TextPressKey: unknown modifier token '{1}' in the modifiers of '{2}' - ignored.", Tok, Key)
 				continue
 			}
 			Mods.Push(Norm)
