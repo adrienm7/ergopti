@@ -16,4 +16,17 @@ Identity() {
 		. " script=" . (Known.executable = A_ScriptFullPath))
 }
 
-ChildMain(Map("identity", Identity))
+Sleep(Ms) => Out("sleep " . Ms)
+Expired(Self, Started, Budget) {
+	static Looks := 0
+	Out("budget " . Budget)
+	return ++Looks > 1
+}
+Await() {
+	TickExpired.DefineProp("Call", { Call: Expired })
+	try StartupSmokeAwaitObserver(CHILD_OUT, "0123456789abcdef0123456789abcdef")
+	catch as Err
+		Out(Err.Message)
+}
+
+ChildMain(Map("identity", Identity, "await", Await))

@@ -63,6 +63,9 @@ _DWC_Refused() {
 		"dll Kernel32\GetCurrentProcess", "dll Kernel32\GetProcessTimes", "OSError what=HealthCheck_ControlCreationTime "
 		. "extra=The diagnostics control process lifetime could not be read.")
 }
+Test("diagnostics control: the creation time is asked beside the three others (diagnostics-control-times)",
+	() => PlatformChildExpect(_DWC_FIXTURE, "times", "dll Kernel32\GetCurrentProcess", "dll Kernel32\GetProcessTimes",
+		"times 32 bytes, places 8 16 24, first 0", "77"))
 Test("diagnostics control: a native call that fails is named (diagnostics-control-refused)", _DWC_Refused)
 
 

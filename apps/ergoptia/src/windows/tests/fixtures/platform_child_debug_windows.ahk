@@ -14,7 +14,7 @@
 #Include %A_LineFile%\..\..\..\diagnostics\ui\log_openers.ahk
 #Include %A_LineFile%\..\..\..\diagnostics\ui\report_shortcut.ahk
 
-global Errors := CHILD_OUT . "-errors.txt", Folder := CHILD_OUT . "-logs", Delivered := true
+global Errors := CHILD_OUT . "-errors.txt", Folder := CHILD_OUT . "-logs", Delivered := true, ProcessTimes := false
 
 Listed(Args*) {
 	Line := ""
@@ -39,6 +39,14 @@ WinActivate(Args*) => Out("activate" . Listed(Args*))
 Run(Command) => Out("run" . Listed(Command))
 DllCall(Name, Args*) {
 	Out("dll " . Name)
+	if ProcessTimes && Name = "Kernel32\GetProcessTimes" {
+		Times := Args[4], Places := ""
+		for Index in [6, 8, 10]
+			Places .= " " . (Args[Index] - Times.Ptr)
+		Out("times " . Times.Size . " bytes, places" . Places . ", first " . NumGet(Times, 0, "UInt64"))
+		NumPut("UInt64", 77, "UInt64", 88, "UInt64", 99, "UInt64", 11, Times)
+		return 1
+	}
 	return Name = "Kernel32\GetCurrentProcess" ? -1 : 0
 }
 Hotkey(Chord, Action) => Out("hotkey " . Chord . " " . Action.Name)
@@ -88,4 +96,9 @@ Refused() {
 	Refuse(HealthCheck_ControlCreationTime)
 }
 
-ChildMain(Map("console", ConsoleViews, "openers", Openers, "shortcut", Shortcut, "refused", Refused))
+Times() {
+	global ProcessTimes := true
+	Out(HealthCheck_ControlCreationTime())
+}
+
+ChildMain(Map("times", Times, "console", ConsoleViews, "openers", Openers, "shortcut", Shortcut, "refused", Refused))

@@ -18,6 +18,10 @@ _SSM_Identity() {
 }
 Test("startup receipts: a released build names its own program (startup-identity)", _SSM_Identity)
 
+Test("startup receipts: the observer has ten seconds, looked for every ten milliseconds (startup-await)",
+	() => PlatformChildExpect("startup_identity.ahk", "await", "budget 10000", "sleep 10", "budget 10000",
+		"The startup observer did not acknowledge readiness before the timeout."))
+
 _SSM_Said(Message, Fn) {
 	AssertEqual(Message, _LXO_Message(Fn))
 }
@@ -89,12 +93,38 @@ _SSM_Drained(Folder) {
 		_SSM_Said(_SSM_Uncommitted, Run.Bind(CONFIG_SAVE_OK, After*))
 	_LXO_With(_ConfigFullSaveHasPending, (*) => true,
 		() => _SSM_Said(_SSM_Uncommitted, Run.Bind(CONFIG_SAVE_OK, 3, 3, 3)))
+	_LXO_With(_ConfigFullSaveHasPending, (*) => false,
+		() => _SSM_Said(_SSM_Uncommitted, Run.Bind(CONFIG_SAVE_OK, 4, 4, 3)))
 	Path := Run(CONFIG_SAVE_OK, 4, 5, 6)
 	AssertContains(FSReadUtf8Exact(Path), '"requested":4,"committed":5,"settled":6')
-	AssertEqual(10, Drains)
+	AssertEqual(11, Drains)
 }
 Test("startup receipts: a pending boot generation is saved before its receipt (startup-full-save-drain)",
 	_SSM_With.Bind(_SSM_Drained))
+
+; A released build's receipts, and a coordinator that notes who may interrupt its reader.
+_SSM_Released(Folder) {
+	global _SSR_Nonce
+	Loose := 0
+	Read(Value, *) {
+		Loose += A_IsCritical ? 0 : 1
+		return Value
+	}
+	State := {}
+	for Name in ["requested_generation", "committed_generation", "settled_generation"]
+		State.DefineProp(Name, { Get: Read.Bind(1) })
+	Built := (*) => { pid: 5, executable: "D:\a.exe", compiled: true }
+	Publish := () => [StartupSmokePublishReady(Folder, _SSR_Nonce, true), StartupSmokePublishFullSave(Folder, _SSR_Nonce)]
+	PreviousCritical := Critical("Off")
+	try Paths := _LXO_With(_ConfigFullSaveHasPending, (*) => false, () => _LXO_With(_ConfigFullSaveCoordinator,
+		(*) => State, () => _LXO_With(_StartupSmokeRuntimeIdentity, Built, Publish)))
+	finally Critical(PreviousCritical)
+	for Path in Paths
+		AssertContains(FSReadUtf8Exact(Path), '"pid":5,"executable":"D:\\a.exe","compiled":true,')
+	AssertEqual(0, Loose, "the generations are read together")
+}
+Test("startup receipts: a released build says so, over one state of its saves (startup-released)",
+	_SSM_With.Bind(_SSM_Released))
 
 _SSM_Await(Folder) {
 	global _SSR_Nonce
