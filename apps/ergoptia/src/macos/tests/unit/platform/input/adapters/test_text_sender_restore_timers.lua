@@ -92,6 +92,23 @@ helpers.describe("text sender restore: a retry that cannot be armed", function()
 		end)
 	end
 
+	helpers.it("refuses the next paste while the copy it would lose is still not given back", function()
+		with_sender(function(sender, world)
+			paste(sender, world)
+			-- The application's time to read the paste ends while the timer is refused.
+			world.hooks.after = function() world.now = world.now + DELAY; return no_timer() end
+			world.fire_timers(0)
+			helpers.assert_eq({ #world.deferred, world.restores }, { 1, 0 })
+			world.hooks = { restore = answers_false }
+			world.run_deferred()
+			helpers.assert_eq(sender.send("next", CLIPBOARD), false)
+			helpers.assert_eq({ world.text(), world.payloads }, { "payload", { "payload" } })
+			world.hooks = {}
+			world.fire_timers(DELAY)
+			assert_given_back(world)
+		end)
+	end)
+
 	helpers.it("waits for the paste's end, not for the current event, while Cmd+V is queued", function()
 		with_sender(function(sender, world)
 			helpers.assert_eq(sender.send("payload", CLIPBOARD), true)
