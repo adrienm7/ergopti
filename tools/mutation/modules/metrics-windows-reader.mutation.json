@@ -886,7 +886,7 @@
 			"source": "Version := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "read before it is assigned only when the image has no readable format, and then only compared with the older format, which is neither text"
+			"reason": "read only when the format query throws and the image is rejected, and then only compared with the older format, which differs from both texts"
 		}
 	]
 }

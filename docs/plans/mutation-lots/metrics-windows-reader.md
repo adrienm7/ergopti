@@ -15,20 +15,21 @@ The final run of a file adds `--check-equivalents` and takes no `--mutant-budget
 
 ## State
 
-Measured on 29 December 2026 under Wine. « Open » counts what a short budget left
-unjudged; the run without a budget is under way.
+Measured on 29 and 30 December 2026 under Wine, without a budget, over the list of
+the repaired tool ([statement-hole.md](statement-hole.md)). Every listed
+equivalent was run and none was refuted, except where the last column says so.
 
-| File                 | Mutants | Score   | Open | Remaining                                     |
-| -------------------- | ------- | ------- | ---- | --------------------------------------------- |
-| `partial.ahk`        | 60      | 100 %   | 0    | the check of its equivalents                  |
-| `frames.ahk`         | 272     | 100 %   | 0    | the same, one former equivalent is now killed |
-| `manifest_json.ahk`  | 215     | 100 %   | 0    | the same                                      |
-| `ledger_catalog.ahk` | 103     | 100 %   | 0    | the same                                      |
-| `db.ahk`             | 2,987   | 100 %   | 41   | a run without a budget                        |
-| `ngrams.ahk`         | 868     | 99.88 % | 0    | a new test kills the last one                 |
-| `manifest.ahk`       | 989     | 98.28 % | 0    | new tests and equivalents cover the last 17   |
-| `cache.ahk`          | 774     | 99.22 % | 0    | new tests and an equivalent cover the last 6  |
-| `rebuild.ahk`        | 1,032   | 98.19 % | 39   | new tests and equivalents, to be measured     |
+| File                 | Mutants | Killed | Timeout | Equivalent | Score   | Remaining                                                                 |
+| -------------------- | ------- | ------ | ------- | ---------- | ------- | ------------------------------------------------------------------------- |
+| `partial.ahk`        | 60      | 60     | 0       | 0          | 100 %   | nothing                                                                   |
+| `frames.ahk`         | 274     | 254    | 7       | 13         | 100 %   | nothing                                                                   |
+| `manifest_json.ahk`  | 216     | 216    | 0       | 0          | 100 %   | nothing                                                                   |
+| `ledger_catalog.ahk` | 103     | 100    | 1       | 2          | 100 %   | nothing                                                                   |
+| `ngrams.ahk`         | 871     | 868    | 0       | 3          | 100 %   | nothing                                                                   |
+| `manifest.ahk`       | 993     | 984    | 0       | 9          | 100 %   | nothing                                                                   |
+| `cache.ahk`          | 777     | 766    | 1       | 10         | 100 %   | nothing                                                                   |
+| `db.ahk`             | 2,987   | 2,894  | 24      | 65         | 99.93 % | its two survivors have a test; 6 new mutants to judge, equivalents to run |
+| `rebuild.ahk`        | 1,032   | 1,006  | 3       | 19         | 100 %   | 1 new mutant and 4 constants to judge, equivalents to run                 |
 
 `reader.ahk` only includes the others and holds nothing to mutate. No bug was
 found in the shipped files, and none of them changed.
@@ -43,7 +44,9 @@ found in the shipped files, and none of them changed.
 - `.=` on a variable that was never set starts from an empty text: removing
   `Text := ""` before it changes nothing.
 - `StrGet` with a positive length stops at that many bytes, not characters. Only
-  a NUL byte tells it from a negative length.
+  a NUL byte tells it from a negative length. A length far too large reads the same
+  text or not according to the address of the buffer: a test states the length
+  asked for, or the verdict changes from one run to the next.
 - A `static` value is set once a process: a test of it needs a child process
   (`fixtures/metrics/reader/first_state_body.ahk`).
 - `Critical("")` turns the protection on, as `Critical("On")` does.
