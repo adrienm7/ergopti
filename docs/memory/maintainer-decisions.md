@@ -5236,3 +5236,12 @@ less on a computer, where it is offered too. So `hotstrings.magic_key_space_enab
 (`recommended` is off as well, so no preset turns it on) and the phone keyboard's own setting starts on.
 
 Action: keep one rule for every system in `automatic_space_vectors.json`; do not turn it on for computers.
+
+## Hide begins the phone bar, the layout name ends it (2026-12-29)
+
+The maintainer swapped the two ends of the phone bar: the button that hides the keyboard stands at the far left and the
+« Ergopti ▾ » layout chooser at the far right, on Android (`KeyboardView.drawBar`, both reserved with `end()` before the
+other buttons, mirrored for a keyboard at the left hand) and on iOS (`TipsBar`, `BarChoices.buttons`). The key row does
+not change. The edge of the keys under the hide button is lent to them on the left now (`meantKey`, `lentWidth`).
+
+Action: keep both ends reserved first so the buttons between them give way on a narrow bar; never move them back.

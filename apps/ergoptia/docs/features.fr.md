@@ -1382,7 +1382,7 @@ Réglages : Touche étoile · Quand elle luit · Lenteur de la lueur · Force de
 
 ### La barre du haut
 
-Ses boutons se choisissent, se déplacent ou se cachent. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.
+Ses boutons se choisissent, se déplacent ou se cachent. Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.
 
 Active au départ.
 
