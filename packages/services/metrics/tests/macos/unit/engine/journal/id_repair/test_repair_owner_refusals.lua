@@ -87,12 +87,15 @@ end)
 
 helpers.describe("a cache built from an older file still", function()
 	helpers.it("stays marked, whether the second repair ends or not", function()
-		for _, published in ipairs({ { nil, "no room" }, { "done" } }) do
-			Ports.with(function(_, world)
+		for _, case in ipairs({ { { nil, "no room" }, "1:0" }, { { "done" }, "replaced" } }) do
+			Ports.with(function(repair, world)
 				world.db.meta[BUILT_FROM] = "1:0"
-				world.steps, world.published = { PUBLISH }, { published }
+				world.steps, world.published = { PUBLISH }, { case[1] }
 				world.advance()
-				helpers.assert_eq(world.db.meta[BUILT_FROM], "1:0")
+				helpers.assert_eq(world.db.meta[BUILT_FROM], case[2])
+				repair.cancel()
+				repair.renewed_cache(world.db, Ports.PATHS)
+				helpers.assert_eq(world.count("open"), 1, "the next start counts again")
 			end)
 		end
 	end)

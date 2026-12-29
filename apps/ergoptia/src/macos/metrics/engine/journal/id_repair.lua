@@ -37,8 +37,9 @@ local LOG = "keystats.id_repair"
 M.STAGE_SUFFIX = ".ids"
 
 --- What this Mac's cache keeps of the repair: the last file found with one id per
---- row, and the file the cache was built from once a repair may replace it.
-local Kept = { sound = "ledger_ids_checked", built_from = "ledger_before_id_repair" }
+--- row, and the file the cache was built from once a repair may replace it. That one
+--- holds `replaced`, the identity of no file, once the replacement is done.
+local Kept = { sound = "ledger_ids_checked", built_from = "ledger_before_id_repair", replaced = "replaced" }
 
 --- The pause between two slices, and between two looks at a busy ledger.
 local REPAIR_SLICE_GAP_SEC = require("core.timing.engine.timings").sec("keystats", "purge_rewrite_slice_gap_ms")
@@ -150,6 +151,11 @@ local function settle_done()
 	local job = _job
 	local renumbered, dropped = job.repair.counts()
 	_job = nil
+	-- Marked while the former file still holds its number on the disk: once it is
+	-- gone, the file of a later purge may be given that number
+	if not CacheMeta.replace(job.writer.db, Kept.built_from, Kept.replaced) then
+		Logger.warn(LOG, "The statistics could not be marked as older than the history file.")
+	end
 	local migration = package.loaded["metrics.engine.privacy.text_migration"]
 	if migration then migration.forget_rewrite() end
 	Logger.success(LOG, "The history file has one number per row again: %d row(s) renumbered, %d row(s) counted twice removed.",

@@ -124,6 +124,31 @@ helpers.describe("a history file that is written again", function()
 	end)
 end)
 
+helpers.describe("the statistics counted before a repair", function()
+	helpers.it("are counted again at the next start, also when a later file is given the number of the former one", function()
+		Ports.with(function(repair, world)
+			world.steps = { PUBLISH, { "healthy" } }
+			world.advance()
+			world.advance()
+			world.files[LEDGER] = "1:1"
+			local former = world.db
+			helpers.assert_eq({ repair.renewed_cache(former, Ports.PATHS) ~= former, world.count("open") }, { true, 1 })
+		end)
+	end)
+
+	helpers.it("are said to stay unmarked when the cache refuses it", function()
+		Ports.with(function(_, world)
+			world.steps = { PUBLISH }
+			world.after_publish = function() world.refuse_sql = "ledger_before_id_repair" end
+			helpers.assert_eq({ world.advance(), world.db.meta[BUILT_FROM] }, { "running", "1:1" })
+			helpers.assert_eq(world.logs[1],
+				"warn keystats.id_repair: The statistics could not be marked as older than the history file.")
+		end)
+	end)
+
+
+end)
+
 helpers.describe("the slices of the repair", function()
 	helpers.it("follow each other by timers, further apart while the file is busy", function()
 		Ports.with(function(_, world)
