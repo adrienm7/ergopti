@@ -200,3 +200,27 @@ _MMGE_Missing(Root, Key, Make, Owned) {
 }
 Test("group edges: an extension without a builder shows or names its missing marker",
 	() => _MMXC_With(_MMGE_Missing))
+
+_MMGE_Recipes(Root, Key, Make, Owned) {
+	Shipped := Root[Key]
+	Quiet(Recipe, Why) {
+		Root[Key] := Recipe, Answer := ""
+		Text := _MMDG_Lines(() => Answer := Make())
+		AssertEqual("refused 0", Answer, Why)
+		AssertEqual("", Text, "no template is read for " . Why)
+	}
+	for Field, Values in Map("kind", ["other", 5], "platform", ["hs", 5], "program", ["text", Map()],
+		"result_frame", ["", 5], "append_outcomes", ["text", Map()]) {
+		for Value in Values {
+			Changed := Shipped.Clone(), Changed[Field] := Value
+			Quiet(Changed, "a malformed " . Field)
+		}
+		Changed := Shipped.Clone(), Changed.Delete(Field), Changed["other"] := 1
+		Quiet(Changed, "a recipe without " . Field)
+	}
+	Root[Key] := Shipped
+	AssertEqual("made", Make())
+	AssertEqual(1, Owned.Length)
+}
+Test("group edges: a malformed recipe is refused before anything is read or allocated",
+	() => _MMXC_With(_MMGE_Recipes))

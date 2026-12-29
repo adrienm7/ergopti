@@ -1598,6 +1598,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_row_identity_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_build_edges_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_parent_captions_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_replaced_owners_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_group_edges_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_exact_refusals_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_drawing_seams_behaviour.ahk

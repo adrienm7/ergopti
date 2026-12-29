@@ -160,11 +160,8 @@ _MMDS_States(Root) {
 	AssertEqual("one/g|two — Missing/g|one/g|two — Off/g|", _MMDS_Passes(1),
 		"a row the system reports gray already names its own reason")
 	AssertEqual("one — Missing/g|two — Missing/g|one — Off/g|two — Off/g|", _MMDS_Passes(0))
-	Text := _MMDS_Passes(0xFFFFFFFF)
-	AssertContains(Text, "OSError")
-	AssertContains(Text, "GetMenuState failed")
-	AssertContains(Text, "in _MR_ApplyCapabilityGate|")
-	AssertContains(Text, "in _MR_ApplyCategoryOff|")
+	AssertEqual("OSError GetMenuState failed in _MR_ApplyCapabilityGate|OSError GetMenuState failed in _MR_ApplyCategoryOff|",
+		_MMDS_Passes(0xFFFFFFFF))
 }
 Test("drawing seams: a graying pass stops on a state it cannot read",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMDS_States))

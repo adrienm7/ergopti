@@ -73,6 +73,19 @@ _MMER_Commands(Root) {
 	AssertEqual("0", String(Answer))
 	AssertContains(Text, "No command 'free' for the 'm.c' free entry")
 }
+; A switch grayed for a declared case, but naming no reason of its own.
+_MMER_Toggle(Root) {
+	Item := Map("type", "toggle", "id", "t", "i18n", "k.title", "disabled_when", ["ready"],
+		"disabled_reasons", [Map("when", "newer", "reason_key", "k.newer")]), Root["m"] := [Item]
+	Answer := ""
+	Text := _MMDG_Lines(() => Answer := _MR_ToggleRowData(Item, "m", Map("t", (*) => 0),
+		Map("ready", () => 0, "newer", () => 0)))
+	AssertEqual("", Text, "no reason is looked for")
+	AssertEqual(1, _MMFX_Field(Answer, "disabled"))
+	AssertTrue(Answer.Has("action"))
+}
+Test("exact refusals: a switch without a reason key is grayed without one", () => _MMER_With(_MMER_Toggle))
+
 Test("exact refusals: a row without its command says which one", () => _MMER_With(_MMER_Commands))
 
 
@@ -221,6 +234,8 @@ Test("exact refusals: a list inside itself is refused at its first return", () =
 _MMER_Ports(Root, Child) {
 	File := MenuRenderer_PersonalFileCaptionPolicy(), Folder := MenuRenderer_PersonalFolderCaptionPolicy()
 	Asked := {N: 0}
+	AssertEqual("refused 0", _MMPP_Answer(MenuRenderer_PersonalFolderParentRow(Folder, 0, "d", 5, Child)),
+		"a count is text even where it is not shown")
 	Draw() => _MMPP_Answer(MenuRenderer_PersonalFileParentRow(File, "a", "2", Child))
 		. " " . _MMPP_Answer(MenuRenderer_PersonalFolderParentRow(Folder, 1, "d", "3", Child))
 	AssertEqual("admitted admitted", Draw())
