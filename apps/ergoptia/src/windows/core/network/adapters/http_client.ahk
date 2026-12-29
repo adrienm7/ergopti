@@ -1,5 +1,6 @@
 ﻿; core/network/adapters/http_client.ahk
 
+#Include %A_LineFile%\..\..\..\lifecycle\engine\boot_hotkey_window.ahk
 #Include %A_LineFile%\..\proxy_override.ahk
 
 ; ==============================================================================
@@ -441,8 +442,14 @@ class CurlAsyncRequest {
 			this.ManagedPauseRevoked := true
 	}
 
+	; A pause ends a request. The start's own suspension is no pause: whoever asks
+	; for the network while the hotkeys register is served, with nothing to wait for.
+	_IsPaused() {
+		return DriverIsPaused()
+	}
+
 	_ManagedIsLive() {
-		Paused := A_IsSuspended
+		Paused := this._IsPaused()
 		if this.Completed || this.Aborted || Paused || this._Remaining() <= 0 {
 			this._RetainManagedPauseRevocation(Paused)
 			return false
@@ -456,7 +463,7 @@ class CurlAsyncRequest {
 		}
 		; A captured owner check may itself reenter cancellation. Recheck the
 		; facade and the original clock after it returns, before any effect.
-		Paused := A_IsSuspended
+		Paused := this._IsPaused()
 		Admitted := Current && !this.Completed && !this.Aborted && !Paused && this._Remaining() > 0
 		if !Admitted
 			this._RetainManagedPauseRevocation(Paused)
@@ -1678,7 +1685,7 @@ HTTPPost(Url, Headers, Body, Callback) {
 		; The refusal names the rule, never the refused URL or header bytes.
 		LoggerWarn("HttpClient", "HTTPPost: request refused before dispatch: {1}", Err.Message)
 		Result["error"] := Err.Message
-		if Callback != 0 && !A_IsSuspended {
+		if Callback != 0 && !DriverIsPaused() {
 			try
 				Callback(Result)
 			catch as CallbackErr {
@@ -1720,7 +1727,7 @@ HTTPPost(Url, Headers, Body, Callback) {
 	; the generation comment above.
 	if (_HTTP_REQUEST_GENERATION == MyGeneration)
 		_HTTP_ACTIVE_REQUEST := 0
-	if Callback != 0 && _HTTP_REQUEST_GENERATION == MyGeneration && !A_IsSuspended {
+	if Callback != 0 && _HTTP_REQUEST_GENERATION == MyGeneration && !DriverIsPaused() {
 		try
 			Callback(Result)
 		catch as Err {
@@ -1768,5 +1775,5 @@ _HTTP_ManagedWait(Request) {
 		}
 		Sleep(TimingsGet("adapters", "http_managed_wait_poll_ms"))
 	}
-	return !Request.Aborted && !A_IsSuspended && Request._Remaining() > 0
+	return !Request.Aborted && !DriverIsPaused() && Request._Remaining() > 0
 }
