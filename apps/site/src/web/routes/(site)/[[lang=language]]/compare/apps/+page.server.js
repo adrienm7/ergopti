@@ -22,8 +22,12 @@ const FEATURES = [
 	'combos_chords',
 	'per_application_rules',
 	'text_expansion',
+	'autocorrection',
 	'gui_configuration',
 	'keyboard_layout_install',
+	'typing_statistics',
+	'clipboard_history',
+	'touchpad_gestures',
 	'ai_features',
 	'open_source'
 ];

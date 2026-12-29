@@ -39970,6 +39970,14 @@
 							"source": "https://www.alfredapp.com/help/features/snippets/",
 							"version": "Alfred 6",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "Clipboard history, part of the paid Powerpack.",
+							"source": "https://www.alfredapp.com/help/features/clipboard/",
+							"checked": "2026-12-29",
+							"version": "Alfred 6"
 						}
 					],
 					"they_do_better": [
@@ -40420,6 +40428,14 @@
 							"source": "https://www.trankynam.com/atext/",
 							"version": "aText 3.21 (macOS), 1.41 (Windows)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "partial",
+							"fact": "The Windows version keeps a clipboard history; no page says so of the Mac one.",
+							"source": "https://www.trankynam.com/atext/changelog.windows",
+							"checked": "2026-12-29",
+							"version": "aText 3.21 (macOS), 1.41 (Windows)"
 						}
 					],
 					"they_do_better": [
@@ -41487,6 +41503,14 @@
 							"source": "https://folivora.ai/",
 							"version": "BetterTouchTool 6.1247",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "A clipboard manager tracks what was copied.",
+							"source": "https://docs.folivora.ai/docs/actions/clipboard-manager/",
+							"checked": "2026-12-29",
+							"version": "BetterTouchTool 6.1247"
 						}
 					],
 					"they_do_better": [
@@ -41934,6 +41958,22 @@
 							"source": "https://circut.app/fr/details/#data",
 							"version": "Circut 1.0 (build 2000)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Ready-made packs of corrections, in English and in French, to switch on.",
+							"source": "https://circut.app/details/",
+							"checked": "2026-12-29",
+							"version": "Circut 1.0 (build 2000)"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "Counts its expansions, the keys and the time they saved, not the typing.",
+							"source": "https://circut.app/",
+							"checked": "2026-12-29",
+							"version": "Circut 1.0 (build 2000)"
 						}
 					],
 					"they_do_better": [
@@ -43431,6 +43471,22 @@
 							"source": "https://espanso.org/",
 							"version": "Espanso 2.4.1 (git tag)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "A package of its hub fixes English typos.",
+							"source": "https://hub.espanso.org/typofixer-en/",
+							"checked": "2026-12-29",
+							"version": "Espanso 2.4.1 (git tag)"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "Counts the triggers used most, when switched on, not the typing.",
+							"source": "https://espanso.org/docs/command%20lIne/stats/",
+							"checked": "2026-12-29",
+							"version": "Espanso 2.4.1 (git tag)"
 						}
 					],
 					"they_do_better": [
@@ -44236,6 +44292,22 @@
 							"source": "https://www.hammerspoon.org/",
 							"version": "Hammerspoon 2 (beta, JavaScript, macOS 27); Hammerspoon 1.4.27 (Lua)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "partial",
+							"fact": "An official add-on keeps the texts copied, once loaded by a script.",
+							"source": "https://www.hammerspoon.org/Spoons/ClipboardTool.html",
+							"checked": "2026-12-29",
+							"version": "Hammerspoon 2 (beta, JavaScript, macOS 27); Hammerspoon 1.4.27 (Lua)"
+						},
+						{
+							"key": "touchpad-gestures",
+							"support": "partial",
+							"fact": "A script can read some gestures of the trackpad, such as the zoom.",
+							"source": "https://www.hammerspoon.org/docs/hs.eventtap.event.html",
+							"checked": "2026-12-29",
+							"version": "Hammerspoon 2 (beta, JavaScript, macOS 27); Hammerspoon 1.4.27 (Lua)"
 						}
 					],
 					"they_do_better": [
@@ -45362,6 +45434,22 @@
 							"source": "https://www.keyboardmaestro.com/main/",
 							"version": "Keyboard Maestro 11.1.1",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "The Clipboard History Switcher keeps what was copied.",
+							"source": "https://wiki.keyboardmaestro.com/manual/Clipboard_History_Switcher",
+							"checked": "2026-12-29",
+							"version": "Keyboard Maestro 11.1.1"
+						},
+						{
+							"key": "touchpad-gestures",
+							"support": "partial",
+							"fact": "A shape drawn with the mouse or the trackpad starts a macro; no swipe of several fingers.",
+							"source": "https://wiki.keyboardmaestro.com/manual/Features",
+							"checked": "2026-12-29",
+							"version": "Keyboard Maestro 11.1.1"
 						}
 					],
 					"they_do_better": [
@@ -47301,6 +47389,14 @@
 							"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
 							"version": "macOS 27",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "partial",
+							"fact": "Only the mistakes one enters oneself; the guide gives “teh” as an example.",
+							"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
+							"checked": "2026-12-29",
+							"version": "macOS 27"
 						}
 					],
 					"they_do_better": [],
@@ -48590,6 +48686,30 @@
 							"source": "https://www.phraseexpress.com/",
 							"version": "PhraseExpress v18",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "A supplied collection of spelling corrections, which learns from the mistakes made.",
+							"source": "https://www.phraseexpress.com/features/spelling-correction/",
+							"checked": "2026-12-29",
+							"version": "PhraseExpress v18"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "Measures the typing speed only to work out the time the phrases save.",
+							"source": "https://www.phraseexpress.com/doc/features/time-savings/",
+							"checked": "2026-12-29",
+							"version": "PhraseExpress v18"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "A clipboard manager gives the history of what was copied.",
+							"source": "https://www.phraseexpress.com/features/clipboard-manager/",
+							"checked": "2026-12-29",
+							"version": "PhraseExpress v18"
 						}
 					],
 					"they_do_better": [
@@ -49560,6 +49680,22 @@
 							"source": "https://manual.raycast.com/snippets.md",
 							"version": "Raycast for Windows v2.18.1.0; Mac version not shown",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "partial",
+							"fact": "Its iOS keyboard corrects misspelled words; on a computer, a command corrects on demand.",
+							"source": "https://manual.raycast.com/ios/keyboard",
+							"checked": "2026-12-29",
+							"version": "Raycast for Windows v2.18.1.0; Mac version not shown"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "Built-in clipboard history; three months without a subscription.",
+							"source": "https://manual.raycast.com/clipboard-history",
+							"checked": "2026-12-29",
+							"version": "Raycast for Windows v2.18.1.0; Mac version not shown"
 						}
 					],
 					"they_do_better": [
@@ -49613,6 +49749,14 @@
 							"source": "https://witt-software.com/rockettypist/",
 							"version": "Rocket Typist 3.0",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "partial",
+							"fact": "Its keyboard for iOS corrects; on a Mac, the settings only name optional corrections.",
+							"source": "https://witt-software.com/en/rockettypist/",
+							"checked": "2026-12-29",
+							"version": "Rocket Typist 3.0"
 						}
 					],
 					"they_do_better": [],
@@ -49863,6 +50007,22 @@
 							"source": "https://blaze.today/plans",
 							"version": "web, no version",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "A ready-made folder corrects 180 common English misspellings.",
+							"source": "https://blaze.today/gallery/tools/autocorrect/",
+							"checked": "2026-12-29",
+							"version": "web, no version"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "Counts the snippets used and the time saved, not the typing; not in the free plan.",
+							"source": "https://blaze.today/plans/",
+							"checked": "2026-12-29",
+							"version": "web, no version"
 						}
 					],
 					"they_do_better": [],
@@ -50077,6 +50237,30 @@
 							"source": "https://textexpander.com/",
 							"version": "current release, no version shown",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Ready-made groups of corrections in English, French and German, to subscribe to.",
+							"source": "https://textexpander.com/learn/using/preferences/using-textexpander-for-autocorrection",
+							"checked": "2026-12-29",
+							"version": "current release, no version shown"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "Counts the snippets used and the time saved, not the typing.",
+							"source": "https://textexpander.com/pricing",
+							"checked": "2026-12-29",
+							"version": "current release, no version shown"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "no",
+							"fact": "Its own page says that it keeps no clipboard history.",
+							"source": "https://textexpander.com/vs/beeftext",
+							"checked": "2026-12-29",
+							"version": "current release, no version shown"
 						}
 					],
 					"they_do_better": [
@@ -50574,6 +50758,22 @@
 							"source": "https://www.ergonis.com/products/typinator/",
 							"version": "current release, no version shown",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Supplied sets of corrections for common typos, in several languages.",
+							"source": "https://ergonis.com/en/typinator/features/",
+							"checked": "2026-12-29",
+							"version": "current release, no version shown"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "The Mac version counts its expansions, its corrections and the time saved, not the typing.",
+							"source": "https://ergonis.com/en/typinator/version-history/mac/",
+							"checked": "2026-12-29",
+							"version": "current release, no version shown"
 						}
 					],
 					"they_do_better": [
@@ -51746,6 +51946,36 @@
 				},
 				{
 					"key": "open-source",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"systems": [],
+					"limit": null
+				},
+				{
+					"key": "typing-statistics",
+					"support": "partial",
+					"systems": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"limit": null
+				},
+				{
+					"key": "clipboard-history",
+					"support": "partial",
+					"systems": [
+						"android"
+					],
+					"limit": null
+				},
+				{
+					"key": "touchpad-gestures",
 					"support": "yes",
 					"systems": [],
 					"limit": null

@@ -207,12 +207,19 @@ const TABLE = [
 		systems: ['Windows', 'macOS'],
 		features: { layers: 'yes', tap_hold: null }
 	},
-	{ id: 'b', name: 'B', systems: ['Linux'], features: { layers: 'partial', tap_hold: 'no' } }
+	{
+		id: 'b',
+		name: 'B',
+		price: 'Paid once',
+		systems: ['Linux'],
+		features: { layers: 'partial', tap_hold: 'no' }
+	}
 ];
 
 const OURS = {
 	id: 'ours',
 	name: 'Ours',
+	price: 'Free',
 	systems: ['Windows'],
 	features: { layers: 'partial', tap_hold: 'yes' },
 	details: { layers: ['Windows', 'One layer'], tap_hold: [] }
@@ -229,14 +236,15 @@ async function ourRow() {
 	assert.deepEqual(texts(row.inner, 'td'), [
 		'Windows',
 		t('compare.table.partial'),
-		t('compare.table.yes')
+		t('compare.table.yes'),
+		'Free'
 	]);
 	const why = elements(only(out, 'tbody').inner, 'tr')[0];
 	assert.deepEqual(classes(why), ['why']);
 	assert.equal(only(why.inner, 'th').text, t('compare.table.why'));
 	assert.deepEqual(
 		elements(why.inner, 'td').map((cell) => texts(cell.inner, 'p')),
-		[[], ['Windows', 'One layer'], []]
+		[[], ['Windows', 'One layer'], [], []]
 	);
 	const page = await on('fr', 'FeatureTable', { ...props, ours: { ...OURS, page: '/ergopti' } });
 	assert.deepEqual(hrefs(only(page.out, 'thead').inner), ['/fr/ergopti'], 'no card: its page');
@@ -256,19 +264,28 @@ async function featureTable() {
 		t('compare.table.name'),
 		t('compare.table.systems'),
 		t('compare.features.layers'),
-		t('compare.features.tap_hold')
+		t('compare.features.tap_hold'),
+		t('compare.table.price')
 	]);
 	assert.deepEqual(hrefs(out), ['#ours', '#a', '#b']);
 	const rows = elements(only(out, 'tbody').inner, 'tr');
-	assert.deepEqual(texts(rows[0].inner, 'td'), ['Windows, macOS', t('compare.table.yes'), '–']);
-	assert.equal(only(rows[0].inner, 'abbr').attributes.title, t('compare.table.unknown'));
-	assert.deepEqual(elements(rows[0].inner, 'td').map(classes), [[], ['yes'], []]);
+	assert.deepEqual(texts(rows[0].inner, 'td'), [
+		'Windows, macOS',
+		t('compare.table.yes'),
+		'–',
+		'–'
+	]);
+	assert.equal(elements(rows[0].inner, 'abbr').length, 2);
+	for (const dash of elements(rows[0].inner, 'abbr'))
+		assert.equal(dash.attributes.title, t('compare.table.unknown'));
+	assert.deepEqual(elements(rows[0].inner, 'td').map(classes), [[], ['yes'], [], []]);
 	assert.deepEqual(texts(rows[1].inner, 'td'), [
 		'Linux',
 		t('compare.table.partial'),
-		t('compare.table.no')
+		t('compare.table.no'),
+		'Paid once'
 	]);
-	assert.deepEqual(elements(rows[1].inner, 'td').map(classes), [[], [], []]);
+	assert.deepEqual(elements(rows[1].inner, 'td').map(classes), [[], [], [], []]);
 }
 
 /** Every comparison, the current one marked. */

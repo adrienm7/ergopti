@@ -19,16 +19,21 @@ is said on a line of its own, which leaves with the others.
 	const target = ({ id, page }) => (page ? link(page) : { href: `#${id}` });
 </script>
 
+{#snippet unknown()}<abbr title={t('compare.table.unknown')}>–</abbr>{/snippet}
+
 {#snippet line(entry)}
 	<th scope="row"><a class="title-link" {...target(entry)}>{entry.name}</a></th>
 	<td>{entry.systems.join(', ')}</td>
 	{#each features as id (id)}
 		<td class:yes={entry.features[id] === 'yes'}>
 			{#if entry.features[id] === null}
-				<abbr title={t('compare.table.unknown')}>–</abbr>
+				{@render unknown()}
 			{:else}{t(`compare.table.${entry.features[id]}`)}{/if}
 		</td>
 	{/each}
+	<td
+		>{#if entry.price}{entry.price}{:else}{@render unknown()}{/if}</td
+	>
 {/snippet}
 
 <Scroller {label} stuck>
@@ -40,6 +45,7 @@ is said on a line of its own, which leaves with the others.
 				{#each features.map((id) => t(`compare.features.${id}`)) as title (title)}
 					<th class:long={isLongTitle(title)} scope="col">{title}</th>
 				{/each}
+				<th class="price" scope="col">{t('compare.table.price')}</th>
 			</tr>
 			<tr class="ours">{@render line(ours)}</tr>
 		</thead>
@@ -53,6 +59,7 @@ is said on a line of its own, which leaves with the others.
 							{#each ours.details[id] as reason (reason)}<p>{reason}</p>{/each}
 						</td>
 					{/each}
+					<td></td>
 				</tr>
 			{/if}
 			{#each entries as entry (entry.id)}<tr>{@render line(entry)}</tr>{/each}

@@ -1090,6 +1090,11 @@
 		min-inline-size: 10rem;
 	}
 
+	/* The last column: wide enough for its longest line not to stretch the others. */
+	.matrix thead .price {
+		min-inline-size: 24rem;
+	}
+
 	.matrix tbody th {
 		min-inline-size: 8rem;
 	}
