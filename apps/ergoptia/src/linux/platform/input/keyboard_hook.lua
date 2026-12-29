@@ -4077,6 +4077,11 @@ local function _retire_source_transaction(tx, reason)
 			end
 			_running, _reacquiring, _capture_session = false, false, nil
 			_devices, _pointer_devices, _device = {}, {}, nil
+			-- The leases closed every device: what was read, held or lost on them
+			-- is over, and a later capture must not take a mouse for its own.
+			_pending_events, _sync_dropped = {}, {}
+			_forwarded_down, _physical_down = {}, {}
+			LayerPointer.slots, LayerPointer.buttons = {}, {}
 			_absolute_motion.reset()
 			_armed_input, _live_input_context = nil, nil
 			_origin_ready = false

@@ -81,6 +81,7 @@ return {
 	"tests.unit.platform.focus.atspi.answers.test_half_kept_field",
 	"tests.unit.platform.focus.atspi.watch.test_owner_same_read",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_held_through_loss",
+	"tests.unit.platform.input.keyboard_hook.dispatch.test_retired_capture",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_hook_queries",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_journal_refusals",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_layer_pointer_reports",
