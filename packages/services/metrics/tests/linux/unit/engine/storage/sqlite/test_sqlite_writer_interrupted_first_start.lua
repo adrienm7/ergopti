@@ -51,4 +51,23 @@ helpers.describe("metrics writer: the start after an interrupted first start", f
 			end)
 		end)
 	end
+
+	helpers.it("stays closed while the schema cannot be completed, and says why", function()
+		-- A view in the place of a table takes no index: the schema stops there again.
+		local function blocked(db)
+			interrupted("events_typing")(db)
+			Store.sql(db, "CREATE VIEW events_typing AS SELECT 1 AS date, 2 AS app, 3 AS device_id;")
+		end
+		Store.with({ open = false, prepare = blocked }, function(writer, db)
+			local lines = Store.logged(function()
+				helpers.assert_eq({ writer.open_db(db) }, { false, "store_refused" })
+			end)
+			helpers.assert_eq(writer.get_db_path(), nil, "a refused store is not kept open")
+			helpers.assert_eq(Store.count(lines, "warn", "holds only part of its schema"), 1)
+			helpers.assert_eq(Store.count(lines, "error", "Schema execution failed. [metrics.engine.journal.sqlite_writer]"), 1)
+			helpers.assert_eq(Store.count(lines, "error", ""), 2, "nothing more is tried on it")
+			Store.sql(db, "DROP VIEW events_typing;")
+			helpers.assert_eq(writer.open_db(db), true, "the next open completes it")
+		end)
+	end)
 end)
