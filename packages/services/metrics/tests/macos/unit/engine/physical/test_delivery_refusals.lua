@@ -165,7 +165,8 @@ helpers.describe("physical delivery opening, baseline and ports", function()
 		local versioned = new()
 		frame = Frames.new("epoch", "7").opened
 		frame.version = 2
-		helpers.assert_eq(pcall(versioned.open, frame), false)
+		local versions_ok, refusal = pcall(versioned.open, frame)
+		helpers.assert_eq({ versions_ok, refusal.code }, { false, "unsupported_opening_version" })
 		local receiver = new({ admit = function() return "" end })
 		helpers.assert_eq(pcall(receiver.open, Frames.new("epoch", "7").opened), false)
 		receiver = started()

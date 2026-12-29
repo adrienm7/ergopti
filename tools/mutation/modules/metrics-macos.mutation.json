@@ -130,22 +130,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
-			"source": "if _db == db then _db = nil end",
-			"original": "_db == db",
-			"replacement": "true",
-			"reason": "The handle is the startup debt only while no handle is published, so clearing it changes nothing.",
-			"occurrence": 1
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
-			"source": "if _db == db then _db = nil end",
-			"original": "_db == db",
-			"replacement": "true",
-			"reason": "The handle is the startup debt only while no handle is published, so clearing it changes nothing.",
-			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/sqlite_writer.lua",
 			"source": "if _startup_db_debt == db then _startup_db_debt = nil end",
 			"original": "_startup_db_debt == db",
 			"replacement": "true",
@@ -384,20 +368,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_transport.lua",
-			"source": "state, handle, pending = \"settled\", nil, \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The pending text is read only by a running stream, and a stream that stopped or settled never runs again."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_transport.lua",
-			"source": "state, pending = \"stopping\", \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The pending text is read only by a running stream, and a stream that stopped or settled never runs again."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/physical_transport.lua",
 			"source": "local newline = stdout:find(\"\\n\", offset, true)",
 			"original": "true",
 			"replacement": "false",
@@ -453,14 +423,6 @@
 			"original": "\"\\n\"",
 			"replacement": "\"\"",
 			"reason": "The substitution on the same line removes every line feed put between the fields."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
-			"source": "_waiters = {}",
-			"original": "_waiters = {}",
-			"replacement": "do end",
-			"reason": "A settled probe settles again only after a reset, which empties the list itself.",
-			"occurrence": 1
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/host_signature.lua",
@@ -670,20 +632,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
-			"source": "if wanted > 0 then block = job.files.read(from, wanted) end",
-			"original": "wanted > 0",
-			"replacement": "true",
-			"reason": "A read of zero bytes answers the empty text that is already there."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
-			"source": "if wanted > 0 then block = job.files.read(from, wanted) end",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "A read of zero bytes answers the empty text that is already there."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/journal/purge_rewrite.lua",
 			"source": "if purge then self.purges[#self.purges + 1] = purge end",
 			"original": "purge",
 			"replacement": "true",
@@ -835,13 +783,6 @@
 			"reason": "The mark is handed to the owner, which ignores it with the metrics off, and equals no mark of a cache either way."
 		},
 		{
-			"file": "{metrics}/src/macos/engine/journal/purge_ledger.lua",
-			"source": "if _job.files then _job.files.discard() end",
-			"original": "_job.files",
-			"replacement": "true",
-			"reason": "Every refusal before the files are made drops the job, so a job left in flight always has them."
-		},
-		{
 			"file": "{metrics}/src/macos/engine/journal/purge_offline.lua",
 			"source": "if purge then job.purges[#job.purges + 1] = purge end",
 			"original": "purge",
@@ -917,13 +858,6 @@
 			"original": "state.last_batch",
 			"replacement": "true",
 			"reason": "Assigning nil past the end of a list leaves it as it is."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
-			"source": "elseif state.first_batch then",
-			"original": "state.first_batch",
-			"replacement": "true",
-			"reason": "Without a rollover the last batch is never recorded before the first one, so both are missing and nothing is added."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/ledger_replay.lua",
@@ -1315,7 +1249,7 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/aggregator/sql.lua",
-			"source": "or sql:match(\"UPDATE%s+([%w_]+)\")",
+			"source": "or sql:match(\"^%s*UPDATE%s+([%w_]+)\")",
 			"original": "or",
 			"replacement": "and",
 			"reason": "The flush sends only the aggregate statements of the catalogue, each an INSERT INTO or a DELETE FROM, which the other patterns already name."
@@ -5826,14 +5760,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
-			"source": "a.burst_length_buckets[k] = (a.burst_length_buckets[k] or 0) + (v or 0) * r.source_rows",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A walk over a table never gives an absent value, so the fallback is never taken.",
-			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
 			"source": "a.session_count_total      = (a.session_count_total      or 0) + (r.count_total or 0)",
 			"original": "0",
 			"replacement": "1",
@@ -5881,27 +5807,11 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
-			"source": "h.e_buckets[k] = (h.e_buckets[k] or 0) + (v or 0) * r.source_rows",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A walk over a table never gives an absent value, so the fallback is never taken.",
-			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
 			"source": "local ok, buckets = pcall(json.decode, r.e_buckets_json or \"{}\")",
 			"original": "\"{}\"",
 			"replacement": "\"\"",
 			"reason": "Neither text holds an entry: an empty text gives no table, or an error the protected call keeps, and nothing is added.",
 			"occurrence": 2
-		},
-		{
-			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
-			"source": "h.e_buckets[k] = (h.e_buckets[k] or 0) + (v or 0) * r.source_rows",
-			"original": "0",
-			"replacement": "1",
-			"reason": "A walk over a table never gives an absent value, so the fallback is never taken.",
-			"occurrence": 4
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
@@ -6020,13 +5930,6 @@
 		},
 		{
 			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
-			"source": "for r in db:nrows(\"SELECT DISTINCT date FROM \" .. tbl .. where .. \" ORDER BY date\") do",
-			"original": "\" ORDER BY date\"",
-			"replacement": "\"\"",
-			"reason": "The days are the keys of one table for every family, and the function sorts them before it answers."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
 			"source": "if type(r.date) ~= \"string\" or not r.date:match(\"^%d%d%d%d%-%d%d%-%d%d$\")",
 			"original": "\"^%d%d%d%d%-%d%d%-%d%d$\"",
 			"replacement": "\"\"",
@@ -6088,13 +5991,6 @@
 			"original": ">",
 			"replacement": ">=",
 			"reason": "They differ only for the same day, and storing it again changes nothing."
-		},
-		{
-			"file": "{metrics}/src/macos/engine/reader/sqlite_reader.lua",
-			"source": "for r in _rows(db, _physical_press_sql(start_date, end_date, selected_apps, false), pacer) do",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The rows then come one per application and key, and the loop adds every row of a key to the same count."
 		},
 		{
 			"file": "{metrics}/src/macos/adapters/kc_bridge.lua",
