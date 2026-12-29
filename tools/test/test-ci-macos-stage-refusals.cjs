@@ -65,6 +65,17 @@ function anUnknownStageOrHostIsRefused() {
 		() => roles.matrixOutput('build', 'launch')
 	])
 		refuses(action, /Unknown stage|testbuild|Unknown stage job|Expected values/);
+	// The stage, then the context, are refused before any receipt is read.
+	for (const read of [
+		(stage, given) => roles.union(stage, [null], 'success', given, 1),
+		(stage, given) => roles.record(stage, {}, 'success', null, given, {}, 1)
+	]) {
+		assert.throws(() => read('deploy', context), assert.AssertionError);
+		assert.throws(() => read('unit', { ...context, run_id: '0' }), {
+			name: 'AssertionError',
+			actual: '0'
+		});
+	}
 	refuses(() => roles.macosName('stubbed'), /Not a macOS host/);
 	refuses(() => roles.macosName('riscv'), /Not a macOS host/);
 	refuses(() => roles.confirmMacosVersion({ runner: 'ubuntu-latest' }, '15'), /Not a macOS cell/);

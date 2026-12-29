@@ -105,6 +105,25 @@ function checkFileHash() {
 	assert.ok(captured.content.equals(Buffer.alloc(200000, 7)));
 }
 
+/** Windows defines neither flag of the reader: a file is read all the same. */
+function checkWithoutPosixFlags() {
+	const Module = require('node:module');
+	const script = require.resolve('../ci/release/site-artifact.cjs');
+	const constants = { ...fs.constants, O_NOFOLLOW: undefined, O_NONBLOCK: undefined };
+	const load = Module._load;
+	const loaded = require.cache[script];
+	delete require.cache[script];
+	Module._load = (name, ...rest) =>
+		name === 'node:fs' ? { ...fs, constants } : load(name, ...rest);
+	try {
+		const file = path.join(plant({ a: 'abc' }), 'a');
+		assert.equal(require(script).fileHash(file).sha256, sha256('abc'));
+	} finally {
+		Module._load = load;
+		require.cache[script] = loaded;
+	}
+}
+
 /** A file that changes under the reader is never admitted. */
 function checkRaces() {
 	const folder = plant({ a: 'hello', b: 'other' });
@@ -447,6 +466,7 @@ function checkCommands() {
 
 try {
 	checkFileHash();
+	checkWithoutPosixFlags();
 	checkRaces();
 	checkMembers();
 	checkReceiptRules();

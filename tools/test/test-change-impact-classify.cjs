@@ -286,6 +286,8 @@ function textReads() {
 	const tools = Impact.toolsIndex([...files, ...fixtures]);
 	assert.deepEqual(tools.folders.get(TOOLS + 'test/fixtures'), fixtures);
 	assert.equal(tools.folders.has(TOOLS + 'test/a.cjs'), false);
+	// A script that joins its way up to the root names no file.
+	assert.equal(Impact.siteToolClosure().has(''), false);
 	// Every folder above a file holds it, the top one too.
 	for (const folder of [TOOLS + 'test', TOOLS.slice(0, -1)])
 		assert.deepEqual(tools.folders.get(folder), [...files, ...fixtures], folder);
