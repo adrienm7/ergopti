@@ -25,6 +25,24 @@ local LOG = "platform.input.taken_presses"
 local RECEIPT_FIELDS = { consume = true, repeat_callback = true, release_callback = true,
 	hold_code = true, after_hold = true }
 
+-- KEY_MAX of the kernel's input-event-codes.h.
+local LAST_KEY_CODE = 0x2ff
+
+local function is_key_code(code)
+	return type(code) == "number" and code == math.floor(code) and code >= 1 and code <= LAST_KEY_CODE
+end
+
+--- Whether a consumer's result is a table of the known fields that takes the press.
+--- @param value any
+--- @return boolean
+local function is_plain_receipt(value)
+	if type(value) ~= "table" or getmetatable(value) ~= nil then return false end
+	for key in pairs(value) do
+		if not RECEIPT_FIELDS[key] then return false end
+	end
+	return value.consume == true
+end
+
 --- Accepts only the explicit native repeat receipt; boolean consumers stay once-only.
 --- A receipt may also name the owner of the press's release, and a key to hold
 --- on the wire in the press's place (hold_code, an evdev code) with the
@@ -35,23 +53,13 @@ local RECEIPT_FIELDS = { consume = true, repeat_callback = true, release_callbac
 --- @return function|nil release_callback Called once on the press's key-up.
 --- @return table|nil hold { code, after } The key held in the press's place.
 function M.receipt(receipt)
-	if type(receipt) ~= "table" or getmetatable(receipt) ~= nil or receipt.consume ~= true
-		or type(receipt.repeat_callback) ~= "function" then return nil end
-	for key in pairs(receipt) do
-		if not RECEIPT_FIELDS[key] then return nil end
-	end
+	if not is_plain_receipt(receipt) or type(receipt.repeat_callback) ~= "function" then return nil end
 	local release = receipt.release_callback
 	if release ~= nil and type(release) ~= "function" then return nil end
-	local hold = nil
-	if receipt.hold_code ~= nil then
-		local code = receipt.hold_code
-		if type(code) ~= "number" or code ~= math.floor(code) or code < 1 or code > 0x2ff
-			or (receipt.after_hold ~= nil and type(receipt.after_hold) ~= "function") then return nil end
-		hold = { code = code, after = receipt.after_hold }
-	elseif receipt.after_hold ~= nil then
-		return nil
-	end
-	return receipt.repeat_callback, release, hold
+	local code, after = receipt.hold_code, receipt.after_hold
+	if after ~= nil and (code == nil or type(after) ~= "function") then return nil end
+	if code ~= nil and not is_key_code(code) then return nil end
+	return receipt.repeat_callback, release, code and { code = code, after = after } or nil
 end
 
 --- The taken presses for which `ended(key, down)` answers yes.
@@ -76,26 +84,16 @@ function M.on(paths, state)
 	return M.where(state, function(_, down) return sources[down.source] == true end)
 end
 
---- The keys still held on the keyboards a new set keeps, and the presses taken there.
---- The application never saw those presses: each keeps its suppression, the key held in
---- its place and the owner of its release until the finger lifts.
---- @param paths table Keyboard source paths now open.
---- @param state table { physical, consumed, releases, holds, modifiers }, by source key.
+--- The taken presses whose finger left some keyboards, as the kernel tells it.
+--- @param sources table Keyboard source paths, as a set.
+--- @param state table As for where().
 --- @param pressed_keys function (source) -> set of codes, or nil and the reason.
---- @return table kept The same five tables, for what lasts.
---- @return table lifted The taken presses whose finger left, by source key.
-function M.kept(paths, state, pressed_keys)
-	local kept = { consumed = {}, releases = {}, holds = {}, modifiers = {}, physical = {} }
-	local sources, answers = {}, {}
-	for _, path in ipairs(paths) do sources[path] = true end
-	-- Every held key stays known with its keyboard: when another one loses events,
-	-- the keys down on this one are read here, and a missing key would go up.
-	for key, down in pairs(state.physical) do
-		if sources[down.source] then kept.physical[key] = down end
-	end
+--- @return table presses Physical key records, by source key.
+local function lifted_presses(sources, state, pressed_keys)
+	local answers = {}
 	-- The kernel can prove a release whose event was lost while the descriptor
 	-- was closed. An unavailable query proves no release.
-	local lifted = M.where(state, function(_, down)
+	return M.where(state, function(_, down)
 		if not sources[down.source] then return false end
 		local answer = answers[down.source]
 		if answer == nil then
@@ -109,6 +107,26 @@ function M.kept(paths, state, pressed_keys)
 		end
 		return answer.keys ~= nil and answer.keys[down.code] ~= true
 	end)
+end
+
+--- The keys still held on the keyboards a new set keeps, and the presses taken there.
+--- The application never saw those presses: each keeps its suppression, the key held in
+--- its place and the owner of its release until the finger lifts.
+--- @param paths table Keyboard source paths now open.
+--- @param state table { physical, consumed, releases, holds, modifiers }, by source key.
+--- @param pressed_keys function (source) -> set of codes, or nil and the reason.
+--- @return table kept The same five tables, for what lasts.
+--- @return table lifted The taken presses whose finger left, by source key.
+function M.kept(paths, state, pressed_keys)
+	local kept = { consumed = {}, releases = {}, holds = {}, modifiers = {}, physical = {} }
+	local sources = {}
+	for _, path in ipairs(paths) do sources[path] = true end
+	-- Every held key stays known with its keyboard: when another one loses events,
+	-- the keys down on this one are read here, and a missing key would go up.
+	for key, down in pairs(state.physical) do
+		if sources[down.source] then kept.physical[key] = down end
+	end
+	local lifted = lifted_presses(sources, state, pressed_keys)
 	for key in pairs(lifted) do kept.physical[key] = nil end
 	for key in pairs(kept.physical) do
 		kept.modifiers[key] = state.modifiers[key]
