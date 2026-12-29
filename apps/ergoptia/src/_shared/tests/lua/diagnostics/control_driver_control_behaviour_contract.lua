@@ -305,6 +305,17 @@ local function completion_cases(helpers, Policy, SPEC, Json)
 			helpers.assert_eq(Policy.resolve(SPEC, longest, 7, 1, answering(record())), "completed")
 		end)
 
+		helpers.it("reads its own claim under the same bounds as a new record", function()
+			-- Only this branch answers without going through completion(), which bounds the text too.
+			local claim = answering(record({ state = "claimed", driver_pid = 7, deadline = 10 }))
+			local longest = string.rep(" ", SPEC.max_request_bytes)
+			helpers.assert_eq({ Policy.resolve(SPEC, longest, 7, 10, claim) }, { "completed", DONE })
+			for name, text in pairs({ oversized = longest .. " ", empty = "", ["not a text"] = 7 }) do
+				helpers.assert_nil(Policy.resolve(SPEC, text, 7, 10, claim), name)
+			end
+			helpers.assert_nil(Policy.resolve(SPEC, nil, 7, 10, claim), "absent")
+		end)
+
 		local NULL_TEXT = '{"successor_pid" : null}'
 		local function resolve(over, now, text)
 			return { Policy.resolve(SPEC, text or NULL_TEXT, 7, now or 10, answering(record(over))) }
