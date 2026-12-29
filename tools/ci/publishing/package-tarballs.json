@@ -948,6 +948,9 @@
 				},
 				"package.json": true,
 				"src": {
+					"common": {
+						"emoji_catalogue.js": true
+					},
 					"node": {
 						"index.js": true
 					}

@@ -24,6 +24,7 @@
 	"type": "commonjs",
 	"main": "catalog/common/emoji/list.txt",
 	"files": [
+		"src/common",
 		"src/node",
 		"catalog/common",
 		"!catalog/common/boards",
@@ -32,6 +33,7 @@
 		"types",
 		"README.md",
 		"CHANGELOG.md",
+		"!catalog/common/emoji/names",
 		"!catalog/common/emoji/styles*"
 	],
 	"sideEffects": false,
