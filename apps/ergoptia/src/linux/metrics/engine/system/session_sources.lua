@@ -24,28 +24,30 @@ local Logger = require("core.logger.engine.shim")
 
 local LOG = "metrics.session_sources"
 
---- Binds every source of the session, or the reason why it has none.
---- @param ports table { window_info: table|nil, keystats: table,
----   system_metrics: table|nil, now_ms: function }
-function M.bind(ports)
-	local sources = ports.window_info and ports.window_info.metrics_sources() or {}
-	ports.keystats.bind_pointer_position(sources.pointer, sources.pointer and ports.now_ms or nil,
-		not sources.pointer and "platform_reason.pointer_distance_needs_cursor_position" or nil)
-	local desktop, desktop_reason = sources.desktop, nil
-	if not desktop then
-		desktop, desktop_reason = require("gestures.adapters.workspace_switcher")
-			.current_workspace_source(ports.now_ms)
-	end
-	if ports.system_metrics then
-		ports.system_metrics.bind_desktop_source(desktop,
-			not desktop and "platform_reason.desktop_changes_need_workspace_interface" or nil)
-	end
-	-- The diagnostics trail of the menu's « not measured » rows. Wayland
-	-- grants no client the cursor position or window geometry: that is the
-	-- platform's limit, an expected INFO, while an X11 session without them
-	-- lost a source it should have, a WARNING to investigate.
-	local platform_limit = require("core.ui.engine.display_server").is_wayland()
-	local note_unmeasured = platform_limit and Logger.info or Logger.warn
+--- What no source of the session gives, by its menu text.
+local REASON = {
+	pointer = "platform_reason.pointer_distance_needs_cursor_position",
+	desktop = "platform_reason.desktop_changes_need_workspace_interface",
+	topology = "platform_reason.window_topology_needs_x11",
+}
+
+--- Hands a source to its reader, or the reason why there is none.
+--- @param bind function (source|nil, reason|nil)
+--- @param source any
+--- @param reason string
+local function hand(bind, source, reason)
+	if source then bind(source) else bind(nil, reason) end
+end
+
+--- The diagnostics trail of the menu's « not measured » rows. Wayland grants no
+--- client the cursor position or window geometry: that is the platform's limit, an
+--- expected INFO, while an X11 session without them lost a source it should have, a
+--- WARNING to investigate.
+--- @param sources table
+--- @param desktop any
+--- @param desktop_reason string|nil
+local function report(sources, desktop, desktop_reason)
+	local note_unmeasured = require("core.ui.engine.display_server").is_wayland() and Logger.info or Logger.warn
 	if not sources.pointer then
 		note_unmeasured(LOG, "Metrics: pointer distance is not measured in this session "
 			.. "(no X11 cursor position; Wayland exposes none to a client).")
@@ -54,12 +56,26 @@ function M.bind(ports)
 		Logger.warn(LOG, "Metrics: desktop changes are not measured in this session "
 			.. "(no X11 desktop and no workspace interface: %s).", tostring(desktop_reason))
 	end
-	require("metrics.engine.system.topology_metrics").bind_topology_source(sources.topology,
-		not sources.topology and "platform_reason.window_topology_needs_x11" or nil)
 	if not sources.topology then
 		note_unmeasured(LOG, "Metrics: window topology is not measured in this session "
 			.. "(no X11 window geometry; Wayland exposes none to a client).")
 	end
+end
+
+--- Binds every source of the session, or the reason why it has none.
+--- @param ports table { window_info: table|nil, keystats: table,
+---   system_metrics: table|nil, now_ms: function }
+function M.bind(ports)
+	local sources = ports.window_info and ports.window_info.metrics_sources() or {}
+	hand(function(read, reason) ports.keystats.bind_pointer_position(read, read and ports.now_ms or nil, reason) end,
+		sources.pointer, REASON.pointer)
+	local desktop, desktop_reason = sources.desktop, nil
+	if not desktop then
+		desktop, desktop_reason = require("gestures.adapters.workspace_switcher").current_workspace_source(ports.now_ms)
+	end
+	if ports.system_metrics then hand(ports.system_metrics.bind_desktop_source, desktop, REASON.desktop) end
+	hand(require("metrics.engine.system.topology_metrics").bind_topology_source, sources.topology, REASON.topology)
+	report(sources, desktop, desktop_reason)
 	-- A touchpad tap-to-click never reaches evdev as a button: the metrics
 	-- count the touches libinput turns into one, under the desktop's setting.
 	require("metrics.engine.tap_click_sources").bind(ports.keystats, ports.now_ms)

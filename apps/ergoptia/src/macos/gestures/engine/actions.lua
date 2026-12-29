@@ -1457,7 +1457,7 @@ end
 
 -- Formerly fixed hotkeys only (Ctrl+., Ctrl+P): no gesture or slot could bind them.
 sg("open_emoji_picker", mouse_action("open_emoji_picker"))
-for id, run in pairs(require("gestures.engine.own_features").HANDLERS) do sg(id, run) end
+for id, run in pairs(require("shortcuts.engine.actions.own_features").HANDLERS) do sg(id, run) end
 sg("display_mirror_toggle", mouse_action("toggle_display_mirror"))
 -- Formerly fixed hotkeys only (Ctrl+D, Ctrl+E, Ctrl+I, Ctrl+S, Ctrl+X). The
 -- app-navigation and pixel owners are parent-scoped like the text and mouse

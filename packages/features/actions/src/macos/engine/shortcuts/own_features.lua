@@ -1,4 +1,4 @@
---- gestures/engine/own_features.lua
+--- shortcuts/engine/actions/own_features.lua
 
 --- ==============================================================================
 --- MODULE: Actions of the Program's Own Features (macOS)

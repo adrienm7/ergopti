@@ -490,7 +490,8 @@ for action, handler in pairs(require("gestures.engine.desktop_state_actions").HA
 	M.HANDLERS[action] = function(deps) deps.notify, deps.timings, deps.has_command = notify, Timings, ShellRunner.has_command; return handler(deps) end
 end
 
-for action, handler in pairs(require("gestures.engine.own_features").HANDLERS) do M.HANDLERS[action] = handler end
+local function open_window(window) return require("core.ui.ui.webview_manager").open_app(window) end
+for action, handler in pairs(require("shortcuts.engine.actions.own_features").handlers(open_window)) do M.HANDLERS[action] = handler end
 
 for zone_action in pairs(require("shortcuts.engine.actions.window_zones").ZONES) do
 	M.HANDLERS[zone_action] = function() return place_window(zone_action) end
