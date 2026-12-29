@@ -40,7 +40,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parse } = require('smol-toml');
 
-const { fold, normalise, readCharset, withLigature } = require('./build-dictionaries.cjs');
+const { fold, normalizeWord, readCharset, withLigature } = require('./build-dictionaries.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const {
 	BREAK,
@@ -220,7 +220,7 @@ function chooseVocabulary(counts, dictionary, refused, rules, inMessages) {
 	for (const [word, count] of counts.words) {
 		if (count < rules.min_count || refused.has(word)) continue;
 		// A foreign name may hold a letter no engine can read.
-		if (normalise(word.replaceAll('’', ''), charset) === null) continue;
+		if (normalizeWord(word.replaceAll('’', ''), charset) === null) continue;
 		const shown = spelling(word, counts, rules.capital_share);
 		const elided = word.includes('’');
 		const isBare = !elided && listed.has(fold(word, charset));

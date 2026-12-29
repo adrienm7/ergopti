@@ -84,8 +84,8 @@ assert.strictEqual(
 // The fold the build applies is the one the vectors pin.
 const charset = builder.readCharset();
 assert.strictEqual(builder.fold('cœur', charset), 'coeur');
-assert.strictEqual(builder.normalise('Été', charset), 'été');
-assert.strictEqual(builder.normalise('l’été', charset), null);
+assert.strictEqual(builder.normalizeWord('Été', charset), 'été');
+assert.strictEqual(builder.normalizeWord('l’été', charset), null);
 assert.strictEqual(builder.zipf10(1), 30);
 
 checkInflectedWords();

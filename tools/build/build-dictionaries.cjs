@@ -99,7 +99,7 @@ function readCharset() {
  * @param {Map<string, {upper: string, base: string}>} charset Letters.
  * @returns {string|null} The word in lower case.
  */
-function normalise(word, charset) {
+function normalizeWord(word, charset) {
 	const lower = word.normalize('NFC').toLowerCase();
 	for (const ch of lower) if (!charset.has(ch)) return null;
 	return lower;
@@ -164,7 +164,7 @@ function frenchWords(tsvPath, charset) {
 	for (const line of lines.slice(1)) {
 		if (line === '') continue;
 		const cells = line.split('\t');
-		const listed = normalise(cells[wordColumn], charset);
+		const listed = normalizeWord(cells[wordColumn], charset);
 		if (!listed) continue;
 		const word = withLigature(listed);
 		const z = zipf10(Number(cells[freqColumn]));
@@ -193,7 +193,7 @@ function englishWords(wordsPath, countsPath, charset) {
 	}
 	const words = new Map();
 	for (const raw of fs.readFileSync(wordsPath, 'utf8').split('\n')) {
-		const word = normalise(raw.replace(/[%!+]+$/, ''), charset);
+		const word = normalizeWord(raw.replace(/[%!+]+$/, ''), charset);
 		if (!word) continue;
 		const count = counts.get(word) || 0;
 		const z = zipf10((count / total) * 1e6);
@@ -420,7 +420,7 @@ function readWords(source, { lexique, folder, charset, problems }) {
 		return undefined;
 	}
 	if (!folder) return null;
-	const lists = listedWords(source, folder, (word) => normalise(word, charset));
+	const lists = listedWords(source, folder, (word) => normalizeWord(word, charset));
 	return new Map([...lists].map(([word, perMillion]) => [word, zipf10(perMillion)]));
 }
 
@@ -434,7 +434,7 @@ function main(argv) {
 	const lexique = option(argv, '--lexique');
 	const folder = option(argv, '--inputs');
 	const charset = readCharset();
-	const lower = (word) => normalise(word, charset);
+	const lower = (word) => normalizeWord(word, charset);
 	const constants = parse(fs.readFileSync(CONSTANTS, 'utf8'));
 	const records = [SOURCES, LISTED].map((file) => [
 		file,
@@ -497,4 +497,4 @@ function main(argv) {
 
 if (require.main === module) process.exitCode = main(process.argv.slice(2));
 
-module.exports = { fold, normalise, readCharset, withLigature, zipf10 };
+module.exports = { fold, normalizeWord, readCharset, withLigature, zipf10 };

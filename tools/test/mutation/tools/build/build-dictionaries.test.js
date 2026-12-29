@@ -30,7 +30,7 @@ import {
 test('only the five helpers are exported', () => {
 	assert.deepEqual(Object.keys(builder().exports), [
 		'fold',
-		'normalise',
+		'normalizeWord',
 		'readCharset',
 		'withLigature',
 		'zipf10'
@@ -71,12 +71,12 @@ test('a charset line missing any of its three fields is refused', () => {
 	}
 });
 
-test('normalise composes, lowers and refuses unknown characters', () => {
+test('normalizeWord composes, lowers and refuses unknown characters', () => {
 	const tool = builder();
 	const charset = charsetOf(tool);
-	assert.equal(tool.exports.normalise('E\u0301Ba', charset), 'éba');
-	assert.equal(tool.exports.normalise('ab’c', charset), null);
-	assert.equal(tool.exports.normalise('', charset), '');
+	assert.equal(tool.exports.normalizeWord('E\u0301Ba', charset), 'éba');
+	assert.equal(tool.exports.normalizeWord('ab’c', charset), null);
+	assert.equal(tool.exports.normalizeWord('', charset), '');
 	assert.equal(tool.exports.fold('éàbz', charset), 'eabz');
 });
 
