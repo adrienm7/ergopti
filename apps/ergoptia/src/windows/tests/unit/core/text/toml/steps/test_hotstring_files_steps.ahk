@@ -213,6 +213,8 @@ _HotstringFiles_Counts() {
 		"group, emptied meanwhile", "'1 0' raw 0 counts {}" . P.Ended . " +toml.group_config_parse" . P.Read,
 		"admitted count, emptied meanwhile", "9 raw 0 counts {}" . P.Ended . " counts(V:\shared\cat.toml)",
 		"locked read, emptied meanwhile", "'' raw 0 counts {}" . P.Ended . P.Read,
+		"count, removed meanwhile", "0 raw 0 counts {}" . P.Ended . " counts(V:\shared\cat.toml)" . P.Read . " +toml.section_count_scan",
+		"group, removed meanwhile", "'0 0' raw 0 counts {}" . P.Ended . " +toml.group_config_parse" . P.Read,
 		"count, its map renewed meanwhile", "7 raw 1 counts {}" . P.Ended . " counts(V:\shared\cat.toml)" . P.Read . " +toml.section_count_scan",
 		"group, its map renewed meanwhile", "'1 0' raw 1 counts {}" . P.Ended . " +toml.group_config_parse" . P.Read,
 		"read twice", "'119,119' raw 1 counts {}" . P.Ended . " +toml.file_read read(C:\bound.toml,UTF-8) +toml.file_cache_hit!",
@@ -232,6 +234,7 @@ _HotstringFiles_Metadata() {
 	P := HotstringFilesPiece
 	return ["log name of cat", "'cat' raw 0 counts {}" . P.Ended,
 		"log name of Pack", "'*Pack' raw 0 counts {}" . P.Ended,
+		"log name of beside", "'*beside' raw 0 counts {}" . P.Ended,
 		"log name of personal", "'*personal' raw 0 counts {}" . P.Ended,
 		"log name of missing", "'*missing' raw 0 counts {}" . P.Ended,
 		"log name of nothing", "'' raw 0 counts {}" . P.Ended,
