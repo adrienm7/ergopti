@@ -16,9 +16,12 @@ Branch `mutation/settings-windows-fin`, from `dev` acfc93334a with the repaired 
   23 were code that decided nothing, removed; 6 were refuted and got a test or lost their code. The list itself is gone.
 - `settings/engine/io.ahk` and `settings/engine/migration/`, 14,942 mutants that no equivalent covers: the batches killed 10,801. The full run was stopped there,
   before it judged the others alone. The others are open: a batch can miss a kill, so they are not all survivors.
-- 47 entries of the configuration still cover several mutants each, 249 in all: `node tools/mutation/broad-equivalents.cjs` lists them.
+- The 47 entries that covered 249 mutants at once are gone. 115 of these mutants are named one by one, each read twice; the other 134 are measured again, since
+  several were no equivalents (a value read after it was never set, text put in front of the journal, an empty shortcut that raised).
+- The tests of the shortcuts, keyboard, layouts, gestures and hotstrings packages that call these files now judge them too: they never did, so mutants they
+  kill passed for survivors.
 
-Left, in this order: the open mutants of `io.ahk` and `migration/` (`migrate.ahk`, `ConfigMigrateBoot` first), the 47 entries, the files never measured,
+Left, in this order: the open mutants of `io.ahk` and `migration/` (`migrate.ahk`, `ConfigMigrateBoot` first), the files never measured,
 then the final run with `--check-equivalents` and no budget.
 
 Mutants known to be open: `registry_cache.ahk` lines 187, 194, 199 and 200 (they need a compiled driver, or a program folder without its TOML parser);

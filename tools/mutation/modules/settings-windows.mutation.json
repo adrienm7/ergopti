@@ -15,7 +15,14 @@
 			"tests": [
 				"{ergoptia.windows}/tests/unit/**/*.ahk",
 				"{apps.package}/tests/windows/unit/**/*.ahk",
-				"{dictionary.package}/tests/windows/unit/**/*.ahk"
+				"{dictionary.package}/tests/windows/unit/**/*.ahk",
+				"{gestures}/tests/windows/unit/**/*.ahk",
+				"{hotstrings}/tests/windows/unit/engine/catalogue/**/*.ahk",
+				"{hotstrings}/tests/windows/unit/engine/personal/**/*.ahk",
+				"{hotstrings}/tests/windows/unit/ui/**/*.ahk",
+				"{keyboard.package}/tests/windows/unit/**/*.ahk",
+				"{layouts}/tests/windows/unit/**/*.ahk",
+				"{shortcuts}/tests/windows/unit/**/*.ahk"
 			]
 		}
 	],
@@ -25,21 +32,40 @@
 			"source": "ResetReceipt := false",
 			"original": "ResetReceipt := false",
 			"replacement": "",
-			"reason": "_PathsEdWeb_Reset assigns ResetReceipt := false before anything else."
+			"occurrence": 1,
+			"reason": "_PathsEdWeb_Reset receives ResetReceipt by reference and sets it to false before anything else."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "ResetReceipt := false",
+			"original": "ResetReceipt := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "The one caller that passes ResetReceipt, _PathsEdWeb_TryOpen, sets it to false just before; the other callers do not pass it and never read it."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
 			"source": "if !IsObject(Host)",
 			"original": "!IsObject(Host)",
 			"replacement": "(false)",
-			"reason": "Host is 0 only when a newer request replaced this one; Reset then refuses, ResetReceipt stays false and the same true is returned without reading Host.gui."
+			"occurrence": 1,
+			"reason": "Host is 0 only when this session has ended, by a close, a reset or a newer request, and its epoch is then no longer current: _PathsEdWeb_Reset returns at once, ResetReceipt stays false, « ResetReceipt && … » stops before it reads Host.gui, and the same true is returned."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
 			"source": "SetTimer(_PathsEdWeb_SessionCall.Bind(SessionEpoch, _PathsEdWeb_PushInitData), -1)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A one-shot timer of 2 ms instead of 1 ms."
+			"occurrence": 1,
+			"reason": "The one-shot timer of _PathsEdWeb_OnWebMessage fires after 2 ms instead of 1 ms: both round up to the same system tick, and the page waits for the data either way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "SetTimer(_PathsEdWeb_SessionCall.Bind(SessionEpoch, _PathsEdWeb_PushInitData), -1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The one-shot timer of _PathsEdWeb_OnNavigationCompleted fires after 2 ms instead of 1 ms: both round up to the same system tick, and the page waits for the data either way."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
@@ -60,14 +86,104 @@
 			"source": "message: 0, navigation: 0, in_flight: false, retired: false, closing: false, closed: true, destroy: false}",
 			"original": "0",
 			"replacement": "1",
-			"reason": "A bare host message slot is reset to 0 by the retirement before any reader."
+			"occurrence": 1,
+			"reason": "A bare host never subscribes: its message slot is read by no one before the retirement sets it back to 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "message: 0, navigation: 0, in_flight: false, retired: false, closing: false, closed: true, destroy: false}",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "A bare host never subscribes: its navigation slot is read by no one before the retirement sets it back to 0."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "Critical(\"\") turns Critical on, as \"On\" does (measured)."
+			"occurrence": 1,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _PathsEdWeb_TryOpen is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _PathsEdWeb_TryOpen is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _PathsEdWeb_Reset is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _PathsEdWeb_BeginBareHost is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _PathsEdWeb_BeginSubscriptions is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _PathsEdWeb_Subscribe is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _PathsEdWeb_Subscribe is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _PathsEdWeb_RetireHost is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _PathsEdWeb_RetryRetiredHosts is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _PathsEdWeb_RetryRetiredHosts is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/ui/paths_editor/init.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _PathsEdWeb_RetryRetiredHosts is protected the same way."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
@@ -88,7 +204,24 @@
 			"source": "Cache := _FeatureStateAdmitBootCache(Cache, Map(\"hotstrings\", true, \"script\", true, \"layout\", true))",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The admitter only asks Sections.Has; the values are never read."
+			"occurrence": 1,
+			"reason": "_FeatureStateAdmitBootCache only asks « Sections.Has »: the value beside \"hotstrings\" is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_state.ahk",
+			"source": "Cache := _FeatureStateAdmitBootCache(Cache, Map(\"hotstrings\", true, \"script\", true, \"layout\", true))",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "_FeatureStateAdmitBootCache only asks « Sections.Has »: the value beside \"script\" is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_state.ahk",
+			"source": "Cache := _FeatureStateAdmitBootCache(Cache, Map(\"hotstrings\", true, \"script\", true, \"layout\", true))",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "_FeatureStateAdmitBootCache only asks « Sections.Has »: the value beside \"layout\" is never read."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/preferences/feature_state.ahk",
@@ -133,20 +266,6 @@
 			"reason": "A redundant recheck: the retiring TryAcquire below verifies state and ownership again."
 		},
 		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Function references cannot be rebound, so every operand of the identity guard is false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The issuer proved every sibling token just before, so OwnsOwner cannot fail here."
-		},
-		{
 			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
 			"source": "\"UInt\", 0, \"UInt\", 1, \"Ptr*\", &Handle, \"UInt\") ; KEY_QUERY_VALUE",
 			"original": "0",
@@ -158,7 +277,16 @@
 			"source": "Name := Buffer(Capacity * 2, 0)",
 			"original": "2",
 			"replacement": "3",
-			"reason": "Only a larger name buffer; the announced capacity is unchanged."
+			"occurrence": 1,
+			"reason": "Only makes the first name buffer larger: the capacity told to RegEnumValueW stays Capacity."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
+			"source": "Name := Buffer(Capacity * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"occurrence": 2,
+			"reason": "Only makes the grown name buffer larger: the capacity told to RegEnumValueW stays Capacity."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
@@ -168,25 +296,20 @@
 			"reason": "The only reader tests IsObject(Snapshot)."
 		},
 		{
-			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
-			"source": "|| !IsSet(_ConfigBootOutdatedEntries) || !(_ConfigBootOutdatedEntries is Map)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "_ConfigBootOutdatedEntries is always a Map (helpers.ahk initializes it)."
+			"file": "{ergoptia.windows}/settings/engine/volume.ahk",
+			"source": "ConfigVolumeWarnIfRemote(ConfigDir, DriveTypeFn := 0, NotifyFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The default of DriveTypeFn is only asked IsObject, which answers no for 1 as for 0."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/volume.ahk",
 			"source": "ConfigVolumeWarnIfRemote(ConfigDir, DriveTypeFn := 0, NotifyFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Neither 0 nor 1 is an object, so the native drive query runs either way."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
-			"source": "if (Wanted == \"\")",
-			"original": "(Wanted == \"\")",
-			"replacement": "(false)",
-			"reason": "An empty string finds no named key and has no code point, so \"\" is still returned."
+			"occurrence": 2,
+			"reason": "The default of NotifyFn is only asked IsObject, which answers no for 1 as for 0."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
@@ -214,14 +337,40 @@
 			"source": "Pid := 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Run always overwrites the pid output variable."
+			"occurrence": 1,
+			"reason": "In AL_Launch, Run writes the variable when it succeeds; a failure never reads it."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/launcher.ahk",
+			"source": "Pid := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "In AL_LaunchWithArgs, Run writes the variable when it succeeds; a failure never reads it."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/launcher.ahk",
+			"source": "Pid := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "In AL_LaunchArgvStrict, Run writes the variable when it succeeds; a failure raises before it is read."
 		},
 		{
 			"file": "{apps.package}/src/windows/engine/picker.ahk",
 			"source": "|| (Receipt.Get(\"state\", \"\") != \"open\" && Receipt.Get(\"state\", \"\") != \"claimed\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Either default differs from both \"open\" and \"claimed\"."
+			"occurrence": 1,
+			"reason": "A receipt without a state gives this default, compared with \"open\" alone: \"mutated\" differs from it as \"\" does."
+		},
+		{
+			"file": "{apps.package}/src/windows/engine/picker.ahk",
+			"source": "|| (Receipt.Get(\"state\", \"\") != \"open\" && Receipt.Get(\"state\", \"\") != \"claimed\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "A receipt without a state gives this default, compared with \"claimed\" alone: \"mutated\" differs from it as \"\" does."
 		},
 		{
 			"file": "{apps.package}/src/windows/engine/picker.ahk",
@@ -256,14 +405,32 @@
 			"source": "return FileGetTime(TsvPath, \"M\") > FileGetTime(JsonPath, \"M\")",
 			"original": "\"M\"",
 			"replacement": "\"\"",
-			"reason": "FileGetTime defaults to the modification time."
+			"occurrence": 1,
+			"reason": "FileGetTime gives the modification time of the table when no kind is named."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "return FileGetTime(TsvPath, \"M\") > FileGetTime(JsonPath, \"M\")",
+			"original": "\"M\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "FileGetTime gives the modification time of the JSON file when no kind is named."
 		},
 		{
 			"file": "{i18n.package}/src/windows/locale.ahk",
 			"source": "if !_I18nCacheLoaded",
 			"original": "!_I18nCacheLoaded",
 			"replacement": "(true)",
-			"reason": "_I18nEnsureActiveLoaded returns at once when the cache is loaded."
+			"occurrence": 2,
+			"reason": "In I18nLookup, _I18nEnsureActiveLoaded asks the same question first and returns at once when the cache is loaded."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "if !_I18nCacheLoaded",
+			"original": "!_I18nCacheLoaded",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "In I18nProbe, _I18nEnsureActiveLoaded asks the same question first and returns at once when the cache is loaded."
 		},
 		{
 			"file": "{i18n.package}/src/windows/locale.ahk",
@@ -298,7 +465,16 @@
 			"source": "global ConfigMigrateBootReadProof := { open: false, registry: 0, shadow: 0 }",
 			"original": "0",
 			"replacement": "1",
-			"reason": "the memo is only read while open and compared to the live registry object, which no integer equals"
+			"occurrence": 1,
+			"reason": "The memo is read only while open, and registry is then compared with the live registry object, which no integer equals."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "global ConfigMigrateBootReadProof := { open: false, registry: 0, shadow: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The memo is read only while open, and shadow is then compared with the shadow object, which no integer equals."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
@@ -309,31 +485,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "&& Native.settlement_debt == _ConfigPublicationHasRecoveryDebt && Native.settlement_refusal == TOML_WriteRefusal",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "Native.x == Func comparisons are always true (private statics of function objects); replaced owners are caught by the earlier HasOwnProp Call loop"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
 			"source": "&& Native.variant_refusal == _ConfigMigrateVariantBootRefusal",
 			"original": "&&",
 			"replacement": "||",
 			"reason": "Native.x == Func comparisons are always true (private statics of function objects); replaced owners are caught by the earlier HasOwnProp Call loop"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "if !(Present is Integer) || (Present != 0 && Present != 1)",
-			"original": "!(Present is Integer) || (Present != 0 && Present != 1)",
-			"replacement": "(false)",
-			"reason": "FSStrictExists only answers 0 or 1 and a replaced one is refused by NativeLive"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "return \"failed\"",
-			"original": "\"failed\"",
-			"replacement": "\"\"",
-			"reason": "ClassifyImage is only reached after RegistryLive succeeded in the same request; the failed branch cannot be taken"
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
@@ -354,21 +509,72 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "interrupt protection only; no observable answer changes in a single thread"
+			"occurrence": 1,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of ConfigMigrateWithRegistryProof is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of ConfigMigrateBoot is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of ConfigMigrateBoot is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of ConfigMigrateBoot is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of ConfigMigrateBoot is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of ConfigMigrateBoot is protected the same way."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
 			"source": "StageTicks := PerfStage_Begin()",
 			"original": "StageTicks := PerfStage_Begin()",
 			"replacement": "",
-			"reason": "performance instrumentation only"
+			"occurrence": 2,
+			"reason": "The ticks only feed the duration of the row_compare_and_shadow stage in the performance log, which then also counts the stage before: no answer and no file changes."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
-			"source": "Row.phase := \"prepared\"",
-			"original": "Row.phase := \"prepared\"",
+			"source": "StageTicks := PerfStage_Begin()",
+			"original": "StageTicks := PerfStage_Begin()",
 			"replacement": "",
-			"reason": "the branch is only entered with Row.phase already 'prepared'"
+			"occurrence": 3,
+			"reason": "The ticks only feed the duration of the row_read_image stage in the performance log, which then also counts the stages before: no answer and no file changes."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "StageTicks := PerfStage_Begin()",
+			"original": "StageTicks := PerfStage_Begin()",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "The ticks only feed the duration of the row_classify_image stage in the performance log, which then also counts the stage before: no answer and no file changes."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/migrate_records.ahk",
@@ -435,13 +641,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
-			"source": "if !(Content is String) || Content == \"\" || InStr(Content, \"`r\", true)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "every frame line is matched exactly, so CR, empty or non-string content is refused anyway"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
 			"source": "if !DecodedLocator[\"ok\"]",
 			"original": "!DecodedLocator[\"ok\"]",
 			"replacement": "(false)",
@@ -452,7 +651,8 @@
 			"source": "Content := \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "the plan content is only used when the desired side is present, where it is reassigned"
+			"occurrence": 2,
+			"reason": "The plan of a side that must be absent never writes its content: the content is used only when that side is present, and it is then set from the artifact."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
@@ -484,17 +684,19 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
-			"source": "|| !NativePortLive() || !_ConfigWriteTerminalOwnsExact(Bundle, Observation.locator)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "the same withdrawal and ownership are re-checked before the observation is consumed"
+			"source": "Standing := { registry: 0, shadow: 0 }",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The standing proof compares registry with a registry object, which no integer equals."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/transition_runtime.ahk",
 			"source": "Standing := { registry: 0, shadow: 0 }",
 			"original": "0",
 			"replacement": "1",
-			"reason": "the standing proof is compared to registry objects, which no integer equals"
+			"occurrence": 2,
+			"reason": "The standing proof compares shadow with a shadow object, which no integer equals."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
@@ -505,13 +707,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
-			"source": "|| !Actual[\"found\"] || !(Actual[\"value\"] is Map)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "a [[ header never resolves to a Map and a plain retired header always does, so both operators agree"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
 			"source": "|| TomlConfigSectionSkipKind(\"ahk\") != \"obsolete\"",
 			"original": "||",
 			"replacement": "&&",
@@ -519,24 +714,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
-			"source": "if Child is Map && ChildRaw[Key] is Map && Seed is Map && Seed.Has(Key) && Seed[Key] is Map",
-			"original": "&&",
-			"replacement": "||",
-			"reason": "no record passing the earlier filters can satisfy only part of the conjunction: no feature record holds a nested table"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/migration/unused_keys.ahk",
 			"source": "if Entry.Has(\"retired_root_receipt\") {",
 			"original": "Entry.Has(\"retired_root_receipt\")",
 			"replacement": "(false)",
 			"reason": "the root receipt entry would only add 'ahk' to the listed paths, and ahk is already a whole root"
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "return 0",
-			"original": "0",
-			"replacement": "\"\"",
-			"reason": "the only consumer tests `Boot is Object`, so 0 and \"\" are both \"no boot image\""
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
@@ -550,7 +731,8 @@
 			"source": "_ConfigFullSaveRequest(true, , State, true)",
 			"original": "true",
 			"replacement": "false",
-			"reason": "TerminalRequired is never read once InspectState is supplied"
+			"occurrence": 1,
+			"reason": "With the coordinator given as InspectState, _ConfigFullSaveRequest returns before it reads TerminalRequired."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
@@ -571,7 +753,24 @@
 			"source": "WriterFn := 0, NotifyFn := 0, DurableOutcome := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "a default writer or notifier of 1 is not callable, exactly like 0"
+			"occurrence": 1,
+			"reason": "The default of WriterFn is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "WriterFn := 0, NotifyFn := 0, DurableOutcome := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of NotifyFn is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "WriterFn := 0, NotifyFn := 0, DurableOutcome := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The default of DurableOutcome is only asked « is Map », which answers no for 1 as for 0."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
@@ -589,17 +788,19 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "|| !ReconcileOwners.path_match.Call(Path) || !_ConfigFullSaveHasPending()",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "FinalReconcileSource re-checks the request owner and the bound path before clearing any debt; only discarded collection work differs (a moved binding was tried: same refusal, debt kept)"
+			"source": "|| SourceImage.Get(\"kind\", \"\") != \"rendered\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "In _ConfigCommitOwned the default stands for a missing kind, and \"mutated\" differs from \"rendered\" as \"\" does."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
 			"source": "|| SourceImage.Get(\"kind\", \"\") != \"rendered\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "the Get default is used only when kind is absent, and neither default equals \"rendered\""
+			"occurrence": 2,
+			"reason": "In SaveFullConfig the default stands for a missing kind, and \"mutated\" differs from \"rendered\" as \"\" does."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
@@ -613,14 +814,56 @@
 			"source": "ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0, EmulationFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "a default EmulationFn of 1 is not callable, exactly like 0"
+			"occurrence": 1,
+			"reason": "The default of WriterFn is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0, EmulationFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of NotifyFn is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0, EmulationFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The default of ApplyFn is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0, EmulationFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The default of RebuildFn is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "ToggleCategoryAllFeatures(Category, Value, WriterFn := 0, NotifyFn := 0, ApplyFn := 0, RebuildFn := 0, EmulationFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "The default of EmulationFn is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
 			"source": "_ConfigPublishDesiredState(Desired, RuntimePatches, CandidateCategories := 0, CandidateTapHold := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "a default of 1 is not a Map, exactly like 0"
+			"occurrence": 1,
+			"reason": "The default of CandidateCategories is only asked « is Map », which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "_ConfigPublishDesiredState(Desired, RuntimePatches, CandidateCategories := 0, CandidateTapHold := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of CandidateTapHold is only asked « is Map », which answers no for 1 as for 0."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
@@ -634,28 +877,280 @@
 			"source": "SelectedPath := IsSet(ConfigurationFile) ? ConfigurationFile : 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "0 and 1 are both \"not a String\": the save is refused with the same message"
+			"occurrence": 1,
+			"reason": "Without a configuration path, SaveFullConfig (first reading) only asks « SelectedPath is String », which is false for 1 as for 0: same refusal, same message."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "PreviousCritical := Critical(\"On\")",
-			"replacement": "",
-			"reason": "the block calls nothing that can be interrupted from a test: only a preemption window differs"
+			"source": "SelectedPath := IsSet(ConfigurationFile) ? ConfigurationFile : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Without a configuration path, SaveFullConfig (second reading) only asks « SelectedPath is String », which is false for 1 as for 0: same refusal, same message."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SelectedPath := IsSet(ConfigurationFile) ? ConfigurationFile : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "Without a configuration path, SaveFullConfig (third reading) only asks « SelectedPath is String », which is false for 1 as for 0: same refusal, same message."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SelectedPath := IsSet(ConfigurationFile) ? ConfigurationFile : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "Without a configuration path, _ConfigFullSaveSettleTerminal (first reading) only asks « SelectedPath is String », which is false for 1 as for 0: same refusal, same message."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SelectedPath := IsSet(ConfigurationFile) ? ConfigurationFile : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 5,
+			"reason": "Without a configuration path, _ConfigFullSaveSettleTerminal (second reading) only asks « SelectedPath is String », which is false for 1 as for 0: same refusal, same message."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "SelectedPath := IsSet(ConfigurationFile) ? ConfigurationFile : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 6,
+			"reason": "Without a configuration path, _ConfigFullSaveSettleTerminal (third reading) only asks « SelectedPath is String », which is false for 1 as for 0: same refusal, same message."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
 			"source": "CollectFn := 0, PreLeaseFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "a default PreLeaseFn of 1 is not callable, exactly like 0"
+			"occurrence": 1,
+			"reason": "The default of CollectFn is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "CollectFn := 0, PreLeaseFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of PreLeaseFn is only asked « HasMethod(…, \"Call\") », which answers no for 1 as for 0."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
-			"reason": "tried under Wine: Critical(\"\") turns Critical on exactly like Critical(\"On\")"
+			"occurrence": 1,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveRequest is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveRequest is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveBoundPath is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSavePathMatches is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveHasPending is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveCapture is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveAcknowledge is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveRejectExact is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveResumeRejected is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveAbandonThrough is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveTimerStarted is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigArmFullSaveRetry is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigArmFullSaveRetry is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigCommitOwned is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigCommitOwned is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigCommitOwned is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigCommitOwned is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigReportDeferredFullSaveFailure is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigPublishDesiredState is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 20,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of SaveFullConfig is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 21,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of SaveFullConfig is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 22,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of SaveFullConfig is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 23,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of SaveFullConfig is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 24,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveSettleTerminal is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 25,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveSettleTerminal is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 26,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSaveSettleTerminal is protected the same way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 27,
+			"reason": "Critical(\"\") turns Critical on exactly as Critical(\"On\") does (measured under Wine: A_IsCritical is 16 after both), so the section of _ConfigFullSavePublicationDebtNeedsRetention is protected the same way."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
@@ -669,7 +1164,16 @@
 			"source": "if !ConfigCommitUpdates(Path != \"\" ? Path : ConfigurationFile, [Row], \"the script chords switch\", 0, 0,",
 			"original": "0",
 			"replacement": "1",
-			"reason": "a writer or notifier of 1 is not callable, exactly like 0"
+			"occurrence": 1,
+			"reason": "The writer given here is only asked « HasMethod(…, \"Call\") », which is false for 1 as for 0: the real writer runs."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "if !ConfigCommitUpdates(Path != \"\" ? Path : ConfigurationFile, [Row], \"the script chords switch\", 0, 0,",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The notifier given here is only asked « HasMethod(…, \"Call\") », which is false for 1 as for 0: the real notifier runs."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
@@ -697,21 +1201,72 @@
 			"source": "if Scan == \"\" || KeyboardSlotPhysicalScan(\"meta_\" . Scan) == \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "an empty Scan gives KeyboardSlotPhysicalScan(\"meta_\") = \"\", so the second operand already returns"
+			"occurrence": 1,
+			"reason": "An empty Scan makes KeyboardSlotPhysicalScan(\"meta_\") empty, so the second half of the condition refuses it as well."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
 			"source": "0, 0, 0, false, 0, \"query_debt\")",
 			"original": "0",
 			"replacement": "1",
-			"reason": "query_debt returns before the rollback, cleanup, retention and admission arguments are read"
+			"occurrence": 1,
+			"reason": "\"query_debt\" returns before the arguments past Updates are read; this is the first 0 of the line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "0, 0, 0, false, 0, \"query_debt\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "\"query_debt\" returns before the arguments past Updates are read; this is the second 0 of the line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "0, 0, 0, false, 0, \"query_debt\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "\"query_debt\" returns before the arguments past Updates are read; this is the third 0 of the line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "0, 0, 0, false, 0, \"query_debt\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "\"query_debt\" returns before the arguments past Updates are read; this is the fourth 0 of the line."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/io.ahk",
 			"source": "0, 0, 0, false, 0, \"reconcile_full_save\")",
 			"original": "0",
 			"replacement": "1",
-			"reason": "the reconcile branch returns before the rollback, cleanup, retention and admission arguments are read"
+			"occurrence": 1,
+			"reason": "\"reconcile_full_save\" returns before the arguments past Updates are read; this is the first 0 of the line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "0, 0, 0, false, 0, \"reconcile_full_save\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "\"reconcile_full_save\" returns before the arguments past Updates are read; this is the second 0 of the line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "0, 0, 0, false, 0, \"reconcile_full_save\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "\"reconcile_full_save\" returns before the arguments past Updates are read; this is the third 0 of the line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/io.ahk",
+			"source": "0, 0, 0, false, 0, \"reconcile_full_save\")",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "\"reconcile_full_save\" returns before the arguments past Updates are read; this is the fourth 0 of the line."
 		},
 		{
 			"file": "{ergoptia.windows}/dictionary/menu_rows.ahk",
@@ -732,7 +1287,24 @@
 			"source": "BundledApps_Launch(App, Env := 0, StartFn := 0, ShortcutFn := 0) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The default of Env is only tested with IsObject, which is false for 1 as for 0, so the real one is used either way."
+			"occurrence": 1,
+			"reason": "The default of Env is only asked IsObject, which answers no for 1 as for 0. The real environment is read."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "BundledApps_Launch(App, Env := 0, StartFn := 0, ShortcutFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The default of StartFn is only asked IsObject, which answers no for 1 as for 0. The real start runs."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "BundledApps_Launch(App, Env := 0, StartFn := 0, ShortcutFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "The default of ShortcutFn is only asked IsObject, which answers no for 1 as for 0. The real shortcut is written."
 		},
 		{
 			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
@@ -760,7 +1332,16 @@
 			"source": "return MenuRenderer_Build(\"apps_menu\", \"Applications\", \"\", \"\", Map(\"apps_installed\", (*) => BundledApps_Rows()))",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Dynamic handlers are consulted only behind 'is Map' or for action rows; apps_menu has only a list row."
+			"occurrence": 1,
+			"reason": "The third argument of MenuRenderer_Build is consulted only behind « is Map » or for action rows: apps_menu has one list row."
+		},
+		{
+			"file": "{ergoptia.windows}/apps/ui/menu/apps.ahk",
+			"source": "return MenuRenderer_Build(\"apps_menu\", \"Applications\", \"\", \"\", Map(\"apps_installed\", (*) => BundledApps_Rows()))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The fourth argument, GroupBuilders, is only compared with \"\" to become an empty Map, then handed to group rows: apps_menu has one list row and no group row."
 		},
 		{
 			"file": "{apps.package}/src/windows/adapters/bundled_apps_native.ahk",
@@ -781,7 +1362,24 @@
 			"source": "Pid := 0",
 			"original": "Pid := 0",
 			"replacement": "",
-			"reason": "In AL_Launch, Run writes the output variable on success and a failure never reads it."
+			"occurrence": 1,
+			"reason": "In AL_Launch, Run writes the output variable when it succeeds, set before or not; a failure never reads it."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/launcher.ahk",
+			"source": "Pid := 0",
+			"original": "Pid := 0",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "In AL_LaunchWithArgs, Run writes the output variable when it succeeds, set before or not; a failure never reads it."
+		},
+		{
+			"file": "{apps.package}/src/windows/adapters/launcher.ahk",
+			"source": "Pid := 0",
+			"original": "Pid := 0",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "In AL_LaunchArgvStrict, Run writes the output variable when it succeeds, set before or not; a failure raises before it is read."
 		},
 		{
 			"file": "{apps.package}/src/windows/adapters/launcher.ahk",
