@@ -109,6 +109,8 @@ _KSLC_AltGrProbe() {
 	}
 	Done := _KSLC_Over(_KSLC_Fails, () => KS_ProbeAltGrLayout(1, (*) => 5, (*) => true))
 	AssertEqual(5, Done["answer"]["altgr_vk"], "so is its map")
+	Done := _TSCR_With([[KS_LayoutHasAltGrLevel, (Self, Hkl) => Hkl + 2]], () => KS_ProbeAltGrLayout(1, (*) => 5))
+	AssertEqual(3, Done["altgr_level"], "without a reader every key is asked")
 	Raised := 0
 	Asks() {
 		try KS_ProbeAltGrLayout(0)
@@ -177,17 +179,17 @@ _KSLC_AltGrAnswers() {
 Test("key state layouts: the layout says what its AltGr is (key-state-layout-calls)", _KSLC_AltGrAnswers)
 
 _KSLC_FindsACharacter() {
-	; Key 2 is unmapped, 3 types nothing, 4 is the dead key ^, 5 types é, 6 types é too.
+	; Key 2 is unmapped, 3 types nothing, 4 is the dead key ^, 5 types ő, 6 types ő too.
 	Keyboard(Name, Args) {
 		if (Name == "MapVirtualKeyExW")
 			return Args[2] == 2 ? 0 : Args[2] + 0x40
 		switch Args[4] {
 			case 4: return _KSLC_Types(Args, "^", -1)
-			case 5, 6: return _KSLC_Types(Args, "é", 1)
+			case 5, 6: return _KSLC_Types(Args, "ő", 1)
 			default: return 0
 		}
 	}
-	Done := _KSLC_Over(Keyboard, () => KS_ScanScancodeForChar(1, "é"))
+	Done := _KSLC_Over(Keyboard, () => KS_ScanScancodeForChar(1, "ő"))
 	AssertEqual(5, Done["answer"]["scan"])
 	AssertEqual(0x45, Done["answer"]["vk"])
 	AssertEqual("MapVirtualKeyExW(UInt 1 UInt 3 Ptr 1 UInt)", Done["calls"][1])
@@ -258,7 +260,7 @@ _KSLC_Shifted(Name, Args) {
 		case 2: return _KSLC_Types(Args, "!z", 1)
 		case 3: return _KSLC_Types(Args, "éé", 2)
 		case 4: return _KSLC_Types(Args, "zz", 0)
-		case 5: return _KSLC_Types(Args, "¨z", -1)
+		case 5: return _KSLC_Types(Args, "ˇz", -1)
 		case 6: return _KSLC_Types(Args, " ", 1)
 		case 7: return _KSLC_Types(Args, Chr(0x1F), 1)
 		default: return _KSLC_Types(Args, "é", 1)
@@ -271,7 +273,7 @@ _KSLC_ShiftedDigitRow() {
 	AssertEqual("!", Row[2])
 	AssertEqual("éé", Row[3])
 	AssertFalse(Row.Has(4), "a key that types nothing is left out")
-	AssertEqual("¨", Row[5], "a dead key shows its accent")
+	AssertEqual("ˇ", Row[5], "a dead key shows its accent")
 	AssertEqual("é", Row[11])
 	AssertEqual(9, Row.Count)
 	AssertEqual("ToUnicodeEx(UInt 49 UInt 2 Ptr buf256,16=128,160=128 Ptr buf32 Int 16 UInt 4 Ptr 1 Int)", Done["calls"][1],
@@ -286,7 +288,7 @@ _KSLC_BothLevels() {
 	Done := _KSLC_Over(_KSLC_Shifted, () => KS_LayoutKeyLevels(1, [2, 3, 4, 5, 6, 7, 9]))
 	Levels := Done["answer"]
 	; [key, plain, with Shift]
-	for Row in [[2, " ", "!"], [3, "", "éé"], [4, "A", ""], [5, "A", "¨"], [6, "A", " "], [7, "A", ""], [9, "", ""]] {
+	for Row in [[2, " ", "!"], [3, "", "éé"], [4, "A", ""], [5, "A", "ˇ"], [6, "A", " "], [7, "A", ""], [9, "", ""]] {
 		AssertEqual(Row[2], Levels[Row[1]]["plain"], "key " . Row[1])
 		AssertEqual(Row[3], Levels[Row[1]]["shift"], "key " . Row[1])
 	}
@@ -312,10 +314,10 @@ _KSLC_OneKey() {
 	AssertContains(Done["log"], "[ERROR] [KeyState] KS_ScancodeToVk failed: no keyboard.")
 	; [Shift, Caps, the keyboard state asked about]
 	for Row in [[false, false, "buf256"], [true, false, "buf256,16=128"], [false, true, "buf256,20=1"]] {
-		Done := _KSLC_Over((Name, Args) => _KSLC_Types(Args, "éz", -1), KS_KeyTextNoStateChange.Bind(65, 30, 1, Row[1], Row[2]))
+		Done := _KSLC_Over((Name, Args) => _KSLC_Types(Args, "ˇz", -1), KS_KeyTextNoStateChange.Bind(65, 30, 1, Row[1], Row[2]))
 		AssertEqual("ToUnicodeEx(UInt 65 UInt 30 Ptr " . Row[3] . " Ptr buf32 Int 16 UInt 4 Ptr 1 Int)", Done["calls"][1])
 		AssertEqual(-1, Done["answer"].Count)
-		AssertEqual("é", Done["answer"].Text, "a dead key gives its accent")
+		AssertEqual("ˇ", Done["answer"].Text, "a dead key gives its accent")
 	}
 	Done := _KSLC_Over((Name, Args) => _KSLC_Types(Args, "z", 0), () => KS_KeyTextNoStateChange(65, 30, 1))
 	AssertEqual("ToUnicodeEx(UInt 65 UInt 30 Ptr buf256 Ptr buf32 Int 16 UInt 4 Ptr 1 Int)", Done["calls"][1],

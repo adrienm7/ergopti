@@ -254,6 +254,19 @@ Failing() {
 	Press(0x31, 2)
 	Out(KHPositionCaptureAvailable())
 }
+; A key captured by the first scan code there is, and what a start without a
+; callback does to the one it had.
+Edges() {
+	global Down
+	Down["SC001"] := 1
+	KHCapturePosition(Yes, Delivered)
+	Press(0x1B, 1)
+	KHStart(Map("onChar", Event, "onKey", Event))
+	KHStop()
+	KHStart(Map("onChar", 0, "onKey", 0))
+	_KH_DispatchChar(0, "a")
+	_KH_DispatchKey(true, 0, 0x0D, 28)
+}
 
-ChildMain(Map("probe", Probe, "lifecycle", Lifecycle, "context", Context, "dispatch", Dispatch, "capture", Capture,
+ChildMain(Map("edges", Edges, "probe", Probe, "lifecycle", Lifecycle, "context", Context, "dispatch", Dispatch, "capture", Capture,
 	"modifiers", Modifiers, "cancel", Cancel, "failing", Failing))

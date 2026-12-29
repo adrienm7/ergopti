@@ -89,6 +89,17 @@ _KHP_Cancellation() {
 }
 Test("keyboard hook port: a cancel retires only its own capture", _KHP_Cancellation)
 
+_KHP_Edges() {
+	Lines := ["register down #1 KeyboardHookPosition", "unregister down #1", _KHP_Position("SC001")]
+	_KHP_Subscriptions(Lines, "register", 2)
+	_KHP_Subscriptions(Lines, "unregister", 2)
+	_KHP_Subscriptions(Lines, "register", 5)
+	Lines.Push("event appId=app.exeA char=a timestamp=12345", "event appId=app.exeA isDown=1 key=Enter timestamp=12345")
+	PlatformChildExpect("input_hooks.ahk", "edges", Lines*)
+}
+Test("keyboard hook port: Escape has a position too, and a start without callbacks keeps the ones it had",
+	_KHP_Edges)
+
 _KHP_GuardAndDeliveryFailures() {
 	Enrol := "register down #1 KeyboardHookPosition", Leave := "unregister down #1"
 	PlatformChildExpect("input_hooks.ahk", "failing", "error KeyboardHook The position capture guard failed: {1}. | page gone", "0", "1",
