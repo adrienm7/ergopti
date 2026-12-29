@@ -46,6 +46,25 @@ Applications() {
 	Ask(() => SFD_ProcessNameOf(602))
 }
 
+; The verdict of a window as another thread reads it once the window and its process are known.
+class Interrupted extends Map {
+	__Item[Key] {
+		get => super[Key]
+		set {
+			super[Key] := Value
+			if (Key == "pid")
+				Ask(() => SFD_IsSecureAppWindow(600))
+		}
+	}
+}
+ChangingWindow() {
+	global SFD_SECURE_APP_ROOT
+	Set("process", "KeePass.exe")
+	SFD_SECURE_APP_ROOT := Interrupted("hwnd", 1, "pid", 1, "secure", false)
+	Ask(() => SFD_IsSecureAppWindow(600))
+	Ask(() => SFD_IsSecureAppWindow(600))
+}
+
 UnreadableList() {
 	Set("throws", "FileRead")
 	Ask(() => SFD_SecureApps())
@@ -185,6 +204,6 @@ Native() {
 	}
 }
 
-ChildMain(Map("desktop", Desktop, "applications", Applications, "unreadable", UnreadableList, "field", Field,
+ChildMain(Map("changing", ChangingWindow, "desktop", Desktop, "applications", Applications, "unreadable", UnreadableList, "field", Field,
 	"withholding", Withholding, "later", ReadLater, "listener", Listener, "watch", Watch,
 	"nowatch", FocusWithoutWatch, "native", Native))
