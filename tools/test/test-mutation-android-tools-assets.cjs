@@ -30,6 +30,7 @@ const {
 	ONE_SHOT_MS,
 	SHARED_ID,
 	STYLE,
+	TOUCH,
 	BOARD
 } = require('./lib/mutation-android-tools-assets.cjs');
 
@@ -226,8 +227,28 @@ assert.equal(
 );
 assert.equal(asset('emoji-styles.webp'), 'pictures of the styles');
 assert.equal(asset('emoji-styles-license.txt'), 'who drew them');
-for (const name of ['list', 'words', 'license'])
+for (const name of ['list', 'license'])
 	assert.equal(asset(`emoji-${name}.txt`), `content of emoji ${name}\n`);
+// Each word once, in order, then its places: eight to an emoji, the last one for its keywords.
+const names = fs.readFileSync(box.at(APP, 'out', 'assets', 'emoji-names.bin'));
+const head = 5 * 4;
+assert.deepEqual(
+	Array.from({ length: head / 4 }, (_, i) => names.readInt32BE(4 * i)),
+	[2, 4, 'bluefeulammele'.length, 4, 8],
+	'emojis, words, letters, bytes of the counts, places'
+);
+assert.deepEqual(
+	[...names.subarray(head, -'bluefeulammele'.length)],
+	[
+		...[0, 0, 0, 0], // the high byte of the first place of « blue », « feu », « flamme » and « le »
+		...[0, 0, 1, 0], // the letters each shares with the one before
+		...[4, 3, 5, 2], // the letters each adds
+		...[1, 3, 1, 3], // how many places each has
+		...[7 - 0, 8 - 7, 1 - 0, 1 - 1], // the way to the next places of « feu », then of « le », twice in one name
+		...[9, 0, 7, 0] // the low byte of the first place
+	]
+);
+assert.equal(names.subarray(-'bluefeulammele'.length).toString(), 'bluefeulammele');
 // The pages of settings, each choice with its list in place of the list's name.
 const choice = (id, fallback, ...choices) => ({ id, type: 'choice', default: fallback, choices });
 assert.deepEqual(JSON.parse(asset('settings.json')), {
@@ -323,6 +344,12 @@ const refused = (message) => {
 	assert.ok(child.stderr.includes(message), `${message}\n${child.stderr}`);
 	assert.equal(child.stdout, '');
 };
+// A line without its bar, or with more names than languages.
+for (const line of ['a;b', '1;2;3;4;5;6;7;8|c']) {
+	plant(`${TOUCH}/emoji/words.txt`, `a|b\n${line}\n`);
+	refused(`Error: emoji names, line 2: ${line}`);
+}
+plant(`${TOUCH}/emoji/words.txt`, 'a|b\n');
 for (const id of ['../up', 'a/', '/a', 'a b', '']) {
 	plant(
 		`${SHARED_ID}/ui/layout_analysis/_generated/analysis_data.js`,

@@ -498,6 +498,10 @@ public abstract class Bench {
 				Palette.contrast(ink, behind) >= Palette.SIGN
 			);
 		}
+		if (w instanceof EmojiRows.Cell) Assert.assertTrue(
+			where + " " + ((EmojiRows.Cell) w).written(),
+			Palette.contrast(((EmojiRows.Cell) w).color(), behind) >= Palette.SIGN
+		);
 		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) reads(
 			((ViewGroup) w).getChildAt(i),
 			behind,
@@ -599,7 +603,7 @@ public abstract class Bench {
 				}
 			}
 		);
-		l.words(Store.asset(k, "emoji-words.txt"));
+		l.words(Store.bytes(k, "emoji-names.bin"));
 		return l;
 	}
 

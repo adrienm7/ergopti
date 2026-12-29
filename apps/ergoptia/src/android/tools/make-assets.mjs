@@ -14,6 +14,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
 import repoPaths from '#paths';
+import { packNames } from './emoji-names.mjs';
 import { DEAD, writeLayout } from './layout-pack.mjs';
 import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
@@ -380,11 +381,10 @@ rules();
 scores();
 pen();
 fs.writeFileSync(path.join(ASSETS, 'settings.json'), JSON.stringify(makeData.settingsPages()));
-for (const name of ['list', 'words', 'license'])
-	fs.copyFileSync(
-		feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`),
-		path.join(ASSETS, `emoji-${name}.txt`)
-	);
+const emojis = (name) => feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`);
+for (const name of ['list', 'license'])
+	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));
+fs.writeFileSync(path.join(ASSETS, 'emoji-names.bin'), packNames(read(emojis('words'))));
 styles();
 machineVectors(OUT);
 tapHoldCases(path.join(OUT, 'tap-hold-cases.jsonl'));
