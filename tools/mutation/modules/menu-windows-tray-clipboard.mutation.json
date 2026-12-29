@@ -1413,14 +1413,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
-			"source": "Buf := Buffer((Chars + 1) * 2, 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "The buffer is read only after GetMenuItemInfoW succeeded, which wrote the text and its terminating zero in it."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
 			"source": "Handles[Handle] := true",
 			"original": "true",
 			"replacement": "false",
@@ -1562,14 +1554,6 @@
 			"replacement": "25",
 			"occurrence": 1,
 			"reason": "The 32-bit size: the driver ships and is tested with the 64-bit AutoHotkey only, where the branch is not taken."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
-			"source": "Info := Buffer(A_PtrSize == 8 ? 32 : 24, 0)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "GetObjectW writes the whole BITMAP, or its refusal returns before any of it is read."
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu_font.ahk",
