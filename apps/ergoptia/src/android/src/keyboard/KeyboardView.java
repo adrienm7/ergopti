@@ -2756,7 +2756,8 @@ final class KeyboardView extends View {
 
 	void stop() {
 		release(false);
-		for (Finger f : fingers.values()) if (f.signs && sym) turn();
+		// Asked only on the page of the signs: a field that closes makes no object for it.
+		if (sym) for (Finger f : fingers.values()) if (f.signs && sym) turn();
 		swept = Float.NaN;
 		group.clear();
 		for (Finger f : fingers.values()) if (f.hold != null) hand.removeCallbacks(f.hold);
