@@ -116,14 +116,6 @@
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "if not current(request, attempt) or _active ~= request or request.terminal then",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "From the start of dispatch to this line request.acquiring makes start, retry and cancel refuse and results of an older attempt fail current(), so the request is still _active and not terminal and both operands are false."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
 			"source": "if not current(request, attempt) or _active ~= request or request.terminal then return end",
 			"original": "or",
 			"replacement": "and",
@@ -161,22 +153,6 @@
 			"replacement": "true",
 			"occurrence": 1,
 			"reason": "request.creating was true until the window call returned, during which no other pull can start or be canceled, so _retained is still this request when the line runs."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "if not named or not same or (_retained ~= request and _active ~= request and _retry_request ~= request)",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 1,
-			"reason": "Every step that sets _retained to the request also keeps it in _active or _retry_request until it is terminal, and starting another pull replaces the three slots together, so _retained ~= request already implies the other two; line 475 has excluded a terminal request here."
-		},
-		{
-			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
-			"source": "or (_retained ~= request and _active ~= request and _retry_request ~= request) then return false end",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 1,
-			"reason": "Every step that sets _retained to the request also keeps it in _active or _retry_request until it is terminal, and starting another pull replaces the three slots together, so _retained ~= request already implies the other two; the request was not terminal at line 475 and cannot finish while ui_completing is set and it is canceled."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/model_download.lua",
@@ -600,7 +576,7 @@
 			"original": "frame.after_mutation = nil",
 			"replacement": "do end",
 			"occurrence": 2,
-			"reason": "after_mutation is read only by follow_mutation, which finish reaches only for a frame that is not revoked, and revoked is never reset to false."
+			"reason": "The frame is revoked for good here, and both readers of after_mutation, follow_mutation and the repeated refresh in project, are reached only for a frame that authorized accepts or finish found not revoked."
 		},
 		{
 			"file": "{ai.package}/src/linux/engine/local_servers/model_inventory.lua",
