@@ -34,7 +34,7 @@
 			margin-block-start: var(--gap-large);
 		}
 
-		/* The few words of a card are no running text: filled lines left gaps in « Android (alpha) ». */
+		/* The few words of a card are no running text: justified, a label that wraps spreads its words. */
 		li {
 			text-align: start;
 		}
