@@ -341,4 +341,29 @@ helpers.describe("personal hotstrings menu: saved preferences", function()
 				"configuration stays open while paused")
 		end)
 	end)
+
+	helpers.it("keeps the grayed editor rows of a paused script clickable", function()
+		World.run(function(w)
+			standard(w)
+			w.ctx.paused = true
+			w.ctx.hotstring_editor = nil
+			local rows = w.build(COUNTS).submenu
+			for _, key in ipairs({ "menu.hotstrings.open_editor", "menu.hotstrings.import" }) do
+				local control = Rows.get(rows, key)
+				helpers.assert_eq(control.disabled, true, key)
+				helpers.assert_true(Rows.action(control) ~= nil, key)
+			end
+		end)
+	end)
+
+	helpers.it("opens a personal file whatever word its path is", function()
+		World.run(function(w)
+			standard(w)
+			-- Only a missing or empty path is refused, never a particular name.
+			w.ctx.hotfile_paths = { personal = "mutated" }
+			Rows.click(row(w, "menu.hotstrings.open_file"))
+			require("tests.support.hotstrings.menu_world.desk").drain(w.desk)
+			helpers.assert_eq(w.desk.opened, { "mutated" })
+		end)
+	end)
 end)
