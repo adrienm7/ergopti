@@ -228,15 +228,15 @@ helpers.describe("sqlite child: the edge of the deadline", function()
 
 	helpers.it("leaves a child that ended its output only the rest of the deadline", function()
 		-- Each look at the clock costs a fifth of the deadline.
-		local elapsed = -100
+		local looks = 0
 		Kernel.with({ clock_gettime = function(_, _, spec)
-			elapsed = elapsed + 100
-			spec[0], spec[1] = math.floor(elapsed / 1000), elapsed % 1000 * MS
+			spec[0], spec[1] = math.floor(looks / 10), looks % 10 * 100 * MS
+			looks = looks + 1
 			return 0
 		end }, function(child, dir, db)
 			local result = child.run(Host.stand_in(dir, "lingers", "exec >&-; exec sleep 5"), db, "SELECT 1;", 500)
 			helpers.assert_eq({ result.status, result.detail }, { "lost", "deadline" })
-			helpers.assert_true(elapsed <= 600, "it was ended " .. elapsed .. " ms after the start")
+			helpers.assert_true(looks <= 7, "it was ended at the look number " .. looks)
 		end)
 	end)
 

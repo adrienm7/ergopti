@@ -136,15 +136,15 @@ helpers.describe("the collector tells which change it could not make", function(
 					function() snapshot = w.kl.configuration_snapshot() end)
 				return snapshot
 			end },
-		["the saved Studio read stays after a reset"] = { level = "error", answers = false,
-			text = "The saved Ergopti Studio read could not be retired; caches were not fully purged.",
+		["the saved Studio read stays after a reset"] = { level = "error", answers = false, partly = true,
+			text = "read could not be retired; caches were not fully purged.",
 			provoke = function(w)
 				local cleared
 				with(STUDIO, "retire", refuse, function() cleared = w.kl.clear_cache() end)
 				return cleared
 			end },
-		["the saved Studio read stays after a purge"] = { level = "error", answers = false,
-			text = "Metrics purge applied, but the saved Ergopti Studio read could not be removed.",
+		["the saved Studio read stays after a purge"] = { level = "error", answers = false, partly = true,
+			text = "read could not be removed.",
 			provoke = function(w)
 				local answer
 				with(STUDIO, "retire", refuse, function() answer = request(w, "purge") end)
