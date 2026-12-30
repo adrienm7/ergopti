@@ -196,6 +196,22 @@ helpers.describe("karabiner delay pickers push the new value to the keyboard", f
 			.. "otherwise the new value only reaches the keyboard on a later unrelated click")
 	end)
 
+	helpers.it("tells a delay the engine could not save", function()
+		local previous, notices = package.loaded["core.ui.engine.notifications"], {}
+		package.loaded["core.ui.engine.notifications"] = {
+			notify = function(_, text) notices[#notices + 1] = text; return true end,
+		}
+		local ok, err = pcall(function()
+			local item, karabiner = build_menu()
+			karabiner.set_tap_hold_timeout = function() return false end
+			row_action(find_item(item, TAP_HOLD_ITEM_TITLE))()
+			helpers.assert_eq(notices, { "dialog.bulk_toggle.save_failed" })
+			helpers.assert_eq(karabiner._calls.regenerate, 0)
+		end)
+		package.loaded["core.ui.engine.notifications"] = previous
+		if not ok then error(err, 0) end
+	end)
+
 	-- A rejected / cancelled dialog must not touch karabiner.json: regenerating on
 	-- a no-op write would rewrite the file on every dismissed prompt.
 	helpers.it("does not regenerate when the user cancels the dialog", function()

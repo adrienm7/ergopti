@@ -129,7 +129,10 @@ helpers.describe("menu controller row transactions", function()
 				{ "script_action", "script_control", engine }, { "program_parameter", "gestures", w.gestures } }) do
 				local deps = w.options(case[1] .. ".new")
 				helpers.assert_true(deps[case[2]] == case[3], case[1])
-				helpers.assert_true(deps.save_prefs == w.save, case[1] .. " saves through the ordinary transaction")
+				local saves, fences = w.count("save"), w.count("exclusive")
+				helpers.assert_eq(deps.save_prefs(), true)
+				helpers.assert_eq({ w.count("save") - saves, w.count("exclusive") - fences }, { 1, 0 },
+					case[1] .. " saves through the ordinary transaction")
 				helpers.assert_eq(deps.paused(), "paused")
 				helpers.assert_eq(deps.admission("Label", function() return case[1] end), case[1])
 				if case[1] ~= "program_parameter" then helpers.assert_true(deps.state == w.state) end

@@ -87,4 +87,22 @@ helpers.describe("the macOS Tap-Holds submenu draws its feature switch", functio
 		helpers.assert_eq(observed.enabled, true, "re-enabling restores the feature")
 		helpers.assert_eq(#observed.switch_writes, 2)
 	end)
+
+	helpers.it("tells a switch the engine could not save, and redeploys nothing", function()
+		local previous, notices = package.loaded["core.ui.engine.notifications"], {}
+		package.loaded["core.ui.engine.notifications"] = {
+			notify = function(_, text, level) notices[#notices + 1] = { text, level }; return true end,
+		}
+		local ok, err = pcall(function()
+			local menu = helpers.load_with_stubs("tap_hold.ui.menu_tap_holds", {})
+			local remap = { regenerate = function() error("nothing changed") end,
+				set_tap_holds_enabled = function() return false end, set_key_combinations_enabled = function() return nil end }
+			helpers.assert_eq(menu.set_feature_enabled(remap, true), false)
+			helpers.assert_eq(menu.set_key_combinations_enabled(remap, true), false)
+			local told = { "dialog.bulk_toggle.save_failed", "error" }
+			helpers.assert_eq(notices, { told, told })
+		end)
+		package.loaded["core.ui.engine.notifications"] = previous
+		if not ok then error(err, 0) end
+	end)
 end)

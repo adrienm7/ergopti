@@ -51,6 +51,7 @@ local ConfigKeys = require("settings.engine.keys")
 local ValueCheck = require("settings.engine.value_check")
 local TitleStatus = require("menu.ui.title_status")
 local TapHoldsStatus = require("tap_hold.ui.tap_holds_status")
+local SaveNotice = require("settings.ui.save_notice")
 local Timings = require("core.timing.engine.timings")
 local SettingEditors = require("keyboard.engine.setting_editors")
 local SlotPicker = require("tap_hold.ui.slot_picker")
@@ -153,12 +154,14 @@ end
 --- @param source string User action label for diagnostics.
 --- @param mutate function Synchronous mutation returning literal true on commit.
 --- @param update_menu function|nil Menu refresh callback.
+--- @param page_tells boolean|nil True when the window that asked shows the refusal.
 --- @return boolean accepted
-local function commit_menu_setting(karabiner, source, mutate, update_menu)
+local function commit_menu_setting(karabiner, source, mutate, update_menu, page_tells)
 	local call_ok, committed_or_err = xpcall(mutate, debug.traceback)
 	if not call_ok or committed_or_err ~= true then
 		Logger.error(LOG, "%s setting mutation failed: %s.",
 			tostring(source), tostring(committed_or_err))
+		if not page_tells then SaveNotice.tell() end
 		return false
 	end
 	local accepted = request_regeneration(karabiner, source)
@@ -282,6 +285,7 @@ local function run_bulk_menu_command(
 		else
 			Logger.error(LOG, "Karabiner bulk command '%s' failed: %s.",
 				method_name, tostring(reason))
+			SaveNotice.tell()
 		end
 		if update_menu then
 			local refresh_ok, refresh_err = pcall(update_menu)
@@ -1443,12 +1447,12 @@ function M.build(ctx)
 		end,
 		[ConfigKeys.COMMAND.HOME_ROW_OPEN] = function()
 			return require("tap_hold.ui.home_row").open(karabiner, function(mutate)
-				return commit_menu_setting(karabiner, "Home row modifiers", mutate, update_menu)
+				return commit_menu_setting(karabiner, "Home row modifiers", mutate, update_menu, true)
 			end)
 		end,
 		[ConfigKeys.COMMAND.KEYBOARDS_EDITOR_OPEN] = function()
 			return require("tap_hold.ui.keyboards_editor").open(karabiner, function(mutate)
-				return commit_menu_setting(karabiner, "Keyboards editor", mutate, update_menu)
+				return commit_menu_setting(karabiner, "Keyboards editor", mutate, update_menu, true)
 			end)
 		end,
 	}
@@ -1503,6 +1507,7 @@ function M.set_feature_enabled(karabiner, enabled, update_menu)
 	end
 	if karabiner.set_tap_holds_enabled(enabled == true) ~= true then
 		Logger.error(LOG, "Tap-Holds switch did not persist.")
+		SaveNotice.tell()
 		return false
 	end
 	_picker_cache = nil
@@ -1610,6 +1615,7 @@ function M.set_key_combinations_enabled(karabiner, enabled, update_menu)
 	Logger.start(LOG, "Switching the key combinations %s…", enabled and "on" or "off")
 	if karabiner.set_key_combinations_enabled(enabled == true) ~= true then
 		Logger.error(LOG, "Key-combinations switch did not persist.")
+		SaveNotice.tell()
 		return false
 	end
 	_picker_cache = nil

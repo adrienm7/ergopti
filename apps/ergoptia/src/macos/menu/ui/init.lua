@@ -886,6 +886,12 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 			table.concat(initial_report.repairs, ", "))
 	end
 
+	-- The two saves above are the app's own; every later one is the user's, so a
+	-- refusal is told, whichever menu asked.
+	if transactional_save_prefs then
+		transactional_save_prefs = require("settings.ui.save_notice").telling(transactional_save_prefs)
+	end
+
 	-- The update channel's one owner for this session writes through the same
 	-- preferences transaction and tells the launcher's Sparkle feed; the menu
 	-- follows its durable changes. The About menu reads it from ctx.channel_owner.
