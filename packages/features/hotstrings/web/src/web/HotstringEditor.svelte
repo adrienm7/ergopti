@@ -72,13 +72,26 @@
 		close();
 	}
 
+	/** Deletes a row; the form keeps the hotstring it holds, or closes with it. */
+	function remove(index: number) {
+		if (index === editing) close();
+		else if (editing !== null && index < editing) editing -= 1;
+		publish(removeAt(hotstrings, index));
+	}
+
 	async function onImport(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;
 		const file = (input.files as FileList)[0];
-		const result = importToml(hotstrings, await file.text(), replaceOnImport);
+		const content = await file.text();
+		const replace = replaceOnImport;
+		const result = importToml(hotstrings, content, replace);
 		importErrors = result.errors;
-		publish(result.list);
 		input.value = '';
+		// A file nothing could be read from replaces nothing: the list would be lost.
+		if (result.errors.length > 0 && result.list.length === 0) return;
+		// The hotstring the form holds is gone: saving adds it instead of overwriting another.
+		if (replace) editing = null;
+		publish(result.list);
 	}
 </script>
 
@@ -96,7 +109,7 @@
 					<button type="button" onclick={() => open(index)}>
 						{text.edit}<span class="visually-hidden"> {hotstring.trigger}</span>
 					</button>
-					<button type="button" onclick={() => publish(removeAt(hotstrings, index))}>
+					<button type="button" onclick={() => remove(index)}>
 						{text.remove}<span class="visually-hidden"> {hotstring.trigger}</span>
 					</button>
 				</li>
