@@ -773,6 +773,7 @@ InstallSendNoOps()
 #Include unit/suite/test_runner_shard.ahk
 #Include unit/suite/test_child_receipt_read.ahk
 #Include unit/suite/test_cost_ratio.ahk
+#Include unit/suite/test_critical_double.ahk
 
 ; Metrics boolean preferences retain their existing transaction owner; ordinary
 ; chord syntax tests use the shared parser and registrar without binding hotkeys.
