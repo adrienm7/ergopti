@@ -20,6 +20,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const { ROOT, linked } = require('../../support/native_run_world.cjs');
+const { isolatedGitEnv } = require('../../../lib/isolated-git-env.cjs');
 const { PACKAGE_TREES } = require('../../../../lib/paths.cjs');
 const {
 	BUILDER,
@@ -160,9 +161,11 @@ test('a file of the recipe that is missing refuses it, once one of them is there
 test('the recipe is read from the followed files, or from a commit', () => {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-recipe-'));
 	const git = (...words) => {
-		const env = { ...process.env, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
-		for (const key of Object.keys(env))
-			if (/^GIT_(DIR|WORK_TREE|INDEX_FILE|PREFIX)$/.test(key)) delete env[key];
+		const env = {
+			...isolatedGitEnv(),
+			GIT_CONFIG_GLOBAL: '/dev/null',
+			GIT_CONFIG_NOSYSTEM: '1'
+		};
 		const who = ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid'];
 		return execFileSync('git', [...who, ...words], { cwd: root, env, encoding: 'utf8' });
 	};
