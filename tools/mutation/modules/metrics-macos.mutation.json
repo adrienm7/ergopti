@@ -5216,13 +5216,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
-			"source": "if type(timer_candidate) == \"table\" then _timer = timer_candidate end",
-			"original": "type(timer_candidate) == \"table\"",
-			"replacement": "true",
-			"reason": "Anything else is refused on the next line, and there is nothing to stop in a value that is no timer."
-		},
-		{
-			"file": "{ergoptia.macos}/metrics/ui/wpm/widget.lua",
 			"source": "_generation = _generation + 1",
 			"original": "_generation = _generation + 1",
 			"replacement": "do end",
