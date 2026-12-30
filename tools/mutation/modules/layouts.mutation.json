@@ -3,7 +3,12 @@
 	"targets": [
 		{
 			"lane": "linux",
-			"mutate": ["{ergoptia.shared}/layouts/**/*.lua", "{ergoptia.linux}/layouts/**/*.lua"],
+			"mutate": [
+				"{layouts}/_generated/common/**/*.lua",
+				"{layouts}/src/common/**/*.lua",
+				"{layouts}/src/linux/**/*.lua",
+				"{ergoptia.linux}/layouts/ui/**/*.lua"
+			],
 			"tests": [
 				"{layouts}/tests/linux/unit/**/*.lua",
 				"{keyboard.package}/tests/linux/unit/layers/**/*.lua",
@@ -16,7 +21,12 @@
 		},
 		{
 			"lane": "macos",
-			"mutate": ["{ergoptia.shared}/layouts/**/*.lua", "{ergoptia.macos}/layouts/**/*.lua"],
+			"mutate": [
+				"{layouts}/_generated/common/**/*.lua",
+				"{layouts}/src/common/**/*.lua",
+				"{layouts}/src/macos/**/*.lua",
+				"{ergoptia.macos}/layouts/ui/**/*.lua"
+			],
 			"tests": [
 				"{layouts}/tests/macos/unit/**/*.lua",
 				"{keyboard.package}/tests/macos/unit/engine/layout/*.lua",
