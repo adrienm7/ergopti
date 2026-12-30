@@ -97,6 +97,19 @@ How to read it:
   6 to 11 ms and takes 1.2 to 2.2 ms (server's processor, the seven languages, collector of the
   macOS driver running; the ranges are languages and runs). A language takes 20 % longer to load
   and 1.5 MB more.
+- Lua frees its memory while it allocates. Left alone in the Windows word engine,
+  that made one question in several hundred last 10 to 30 ms. No memory is freed
+  during a question any more: the driver asks « rest » once it has the answer, and one
+  step of the collector is made then, 0.3 ms in the middle and 7.5 ms at most. Over
+  8,000 questions in each of seven languages, 99.9 % of the answers take 1.3 to 1.8 ms
+  at most (8.5 to 13.5 before), the longest 2.7 ms (36 before), and the memory peaks at
+  34 to 45 MB (55 to 66 before).
+- macOS and Linux do no such thing, because it would gain nothing. The macOS driver
+  already spreads its collections (`collector_pacing.lua`): 1.7 ms 99.9 % of the time
+  and 4.4 ms at most, measured with its settings. On Linux 99.9 % of the questions take
+  2 to 3 ms with or without a step after each; one question of 14 to 18 ms comes once
+  in the life of the process, not once per collection, and a step after each question
+  does not always avoid it.
 
 `npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.
@@ -176,23 +189,25 @@ the next word is known:
 |                                        | French      | French talk | English   |
 | -------------------------------------- | ----------- | ----------- | --------- |
 | The form of another person             | 64 → 83     | 68 → 80     | 58 → 59   |
-| The gender or the number of the ending | 32 → 49     | 41 → 62     |           |
+| The gender or the number of the ending | 32 → 50     | 41 → 63     |           |
 | Right words changed, of 1,000          | 1.83 → 1.69 | 2.02 → 1.98 | 0.4 → 0.4 |
 
 - The rules of grammar are lines of a language in `context.toml`: the persons and both
   moods of the verbs (« il faut que tu fasses »), « nous » and « vous » where a clause
   opens, a noun read as its pronoun (« la voiture va »), what a subject and its verb tell
   of a participle (« elle est partie »), and the plural after a noun (« des voitures
-  rouges »). A noun that tells no gender leaves it alone: « les filles sont parti » is
-  « partis ».
+  rouges »).
+- « les » and « l’ » tell no gender, so `noun_genders` does: endings (« -tion » is feminine),
+  the frequent nouns they miss, those they would get wrong, and those of both genders. « les
+  filles sont parti » is « parties ». It takes 5 KB, 0.1 % of the French download.
 - A language may list `agreed_forms`: endings written as `silent_endings`, but looked for only
   where a word before calls for them (`agreed_by`, `bound_by`). « una bueno » can become
   « una buena » and « entrevistada » is no mistake elsewhere. The section below measures them.
 - What the rules find right is left alone, however seldom it is written: « il faut que je
   voie », « les photos que j’ai prises ».
-- The phones judge the last word again when an earlier one changed: « les voiture son
-  rouge. » is « les voitures sont rouges. ». The computers do not know which sign ended the
-  last word, so they put that one right once another word follows.
+- The last word is judged again when an earlier one changed: « les voiture son rouge. » is
+  « les voitures sont rouges. ». The computers wait for the space or the line after a dot,
+  which may go on with a site or a file.
 - The word at the cursor offers its accents, then its other forms (`other_endings`, the
   conjugation), then the words a mistake away.
 - The mistakes the sentences hold themselves (`written_wrong.txt`) are not counted as right words.

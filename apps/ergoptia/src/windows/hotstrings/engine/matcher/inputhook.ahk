@@ -200,13 +200,14 @@ global _PREFIX_WATCHER_CATEGORIES := [
 ; Start the InputHook. The auxiliary catalogue is built later for analytics.
 ; Idempotent — calling it twice is a no-op (the second call only logs).
 HotstringPrefixWatcherInit() {
-	global _PrefixInputHook, _PrefixEndKeyProbe
+	global _PrefixInputHook, _PrefixEndKeyProbe, _PrefixSendChordProbe
 	if _PrefixInputHook {
 		LoggerWarn("PrefixWatcher", "Init called twice — ignoring duplicate.")
 		return
 	}
 	LoggerStart("PrefixWatcher", "Initializing prefix watcher…")
 	_PrefixEndKeyProbe := _PrefixClaimEndKey
+	_PrefixSendChordProbe := _PrefixClaimSendChord
 
 	; The ~3180-entry analytics catalogue is deferred to the boot tail. Preview is
 	; already complete during that window because it asks the live engine directly.
@@ -1629,9 +1630,9 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 				}
 				HSEMatch := HSE_TryRepeatKey(ScriptInformation["MagicKey"])
 			}
-			; The dictionary layer is the lowest priority of all: asked only when no
-			; hotstring and no fallback answered this end character. Its correction is
-			; an end-character Spec, dispatched below like any autocorrection.
+			; The dictionary layer is told of an end character that no hotstring and no
+			; fallback answered: its correction comes on a later turn of the driver, and
+			; is sent only if nothing was typed since (dictionary/engine/layer.ahk).
 			HotPath_LogIfSlow("Prefix.Fallbacks", FallbacksStarted)
 			; Above it, the space after a magic-key expansion: a sign of the word takes
 			; it back.
@@ -1654,10 +1655,8 @@ _OnPrefixChar(IH, Char, PrefeedFn := unset, ContextFn := unset) {
 			}
 			if (HSEMatch == "" and !WinnerExpired) {
 				DictionaryStarted := HotPath_Now()
-				HSEMatch := DictionaryLayer_CorrectionSpec(Char)
+				DictionaryLayer_WordFinished(Char)
 				HotPath_LogIfSlow("Prefix.Dictionary", DictionaryStarted)
-				if (HSEMatch != "")
-					HSE_LastEndChar := Char
 			}
 			; Typography comes last of all: apostrophes, quotes, spaces, ellipsis and
 			; dashes (design page typography.md), an immediate Spec with no end character.
@@ -1837,6 +1836,8 @@ _OnPrefixKeyDown(IH, VK, SC) {
 		if _PrefixTakeUndoOnKeyDown(VK)
 			return
 		HotstringReminder_OnKeyDown(VK)
+		if (VK == 0x0D or VK == 0x09)
+			DictionaryLayer_EndKeyPassed(VK == 0x0D ? "`n" : "`t")
 		; A long enough pause before this key starts a new word, whatever the
 		; key does next (a Backspace or a navigation key then applies on top).
 		_PrefixApplyIdleReset(A_TickCount)
@@ -1915,37 +1916,45 @@ _OnPrefixKeyDown(IH, VK, SC) {
 		} else if (VK == 0x20) {
 			_ResetPrefixBuffer()
 		} else if KS_IsContextResetKey(VK) {
-			; Insert/Delete rewrite text without promising a boundary. Tab/Enter
-			; and Escape may move or destroy the focused control, so publish an
-			; unknown focus token; cursor movers and Space retain the current owner.
-			KnownBoundary := !(VK == 0x2D or VK == 0x2E)
-			FocusToken := (VK == 0x09 or VK == 0x0D or VK == 0x1B)
-				? 0
-				: _PrefixFocusedControlToken
-			; A bare Enter in a terminal submits the line: the prompt that
-			; follows is empty, and a Backspace there deletes nothing. Shift+Enter
-			; inserts a newline in the multi-line TUIs and keeps no such promise.
-			; Enter starts a new line of the same text.
-			if (VK == 0x0D and HSE_PrivateAncestry == "")
-				TypographyLayer_Hold(HSE_Buffer)
-			AtLineStart := (VK == 0x0D and !_PrefixModifierIsDown.Call("LShift")
-				and !_PrefixModifierIsDown.Call("RShift") and _PrefixTerminalHostFocused())
-			; An arrow leaves the word open when hotstrings.arrow_resets_word
-			; is off; the prediction still learns that the caret moved.
-			if (!IsArrow or HSE_WordResetFlagCurrent(ConfigLeaf.ARROW_RESETS_WORD))
-				_PrefixInvalidateInputContext(FocusToken, KnownBoundary, AtLineStart,
-					VK == 0x09 or AtLineStart ? "elsewhere" : VK == 0x0D ? "new_line" : "unsure")
-			else {
-				HotstringReminder_CaretMoved()
-				if LoggerIsDebugEnabled()
-					LoggerDebug("PrefixWatcher", "Arrow key: hotstrings.arrow_resets_word is off — the word stays open.")
-			}
-			if IsSet(LLM_Bridge_FeedKeyDownIfActive)
-				LLM_Bridge_FeedKeyDownIfActive(VK, true)
+			_PrefixLeaveOnKey(VK, IsArrow)
 		}
 	} catch as Err {
 		LoggerError("PrefixWatcher", "OnKeyDown error for VK {1}: {2}.", VK, Err.Message)
 	}
+}
+
+; What a key that moves the caret or leaves the field does to both buffers.
+; @param VK {Integer} The key.
+; @param IsArrow {Boolean} Whether it is an arrow.
+_PrefixLeaveOnKey(VK, IsArrow := false) {
+	global _PrefixFocusedControlToken
+	; Insert/Delete rewrite text without promising a boundary. Tab/Enter
+	; and Escape may move or destroy the focused control, so publish an
+	; unknown focus token; cursor movers and Space retain the current owner.
+	KnownBoundary := !(VK == 0x2D or VK == 0x2E)
+	FocusToken := (VK == 0x09 or VK == 0x0D or VK == 0x1B)
+		? 0
+		: _PrefixFocusedControlToken
+	; A bare Enter in a terminal submits the line: the prompt that
+	; follows is empty, and a Backspace there deletes nothing. Shift+Enter
+	; inserts a newline in the multi-line TUIs and keeps no such promise.
+	; Enter starts a new line of the same text.
+	if (VK == 0x0D and HSE_PrivateAncestry == "")
+		TypographyLayer_Hold(HSE_Buffer)
+	AtLineStart := (VK == 0x0D and !_PrefixModifierIsDown.Call("LShift")
+		and !_PrefixModifierIsDown.Call("RShift") and _PrefixTerminalHostFocused())
+	; An arrow leaves the word open when hotstrings.arrow_resets_word
+	; is off; the prediction still learns that the caret moved.
+	if (!IsArrow or HSE_WordResetFlagCurrent(ConfigLeaf.ARROW_RESETS_WORD))
+		_PrefixInvalidateInputContext(FocusToken, KnownBoundary, AtLineStart,
+			VK == 0x09 or AtLineStart ? "elsewhere" : VK == 0x0D ? "new_line" : "unsure")
+	else {
+		HotstringReminder_CaretMoved()
+		if LoggerIsDebugEnabled()
+			LoggerDebug("PrefixWatcher", "Arrow key: hotstrings.arrow_resets_word is off — the word stays open.")
+	}
+	if IsSet(LLM_Bridge_FeedKeyDownIfActive)
+		LLM_Bridge_FeedKeyDownIfActive(VK, true)
 }
 
 ; Enter and Tab act before a watcher could see them: Enter submits a line, Tab
@@ -1992,7 +2001,7 @@ HotstringEndKeyClaim(VK, Char) {
 ; The live half of HotstringEndKeyClaim, published by the watcher's start.
 _PrefixClaimEndKey(VK, Char) {
 	global _PrefixEndKeyClaim
-	Completes := MagicKeySpace_HoldsEnter(Char) || HotstringEndKeyCompletes(Char)
+	Completes := MagicKeySpace_HoldsEnter(Char) || HotstringEndKeyCompletes(Char) || DictionaryLayer_HoldsEndKey(Char)
 	_PrefixEndKeyClaim := Completes ? VK : 0
 	return Completes
 }
@@ -2008,7 +2017,9 @@ HotstringCompleteEndKey(Char, GateTick := 0) {
 	try {
 		if MagicKeySpace_HoldsEnter(Char)
 			return _PrefixEnsureInputContext() ? MagicKeySpace_CompleteEnter() : false
-		if !HotstringEndKeyCompletes(Char) or !_PrefixEnsureInputContext()
+		if !HotstringEndKeyCompletes(Char)
+			return _PrefixCorrectBeforeKey(Char, Char)
+		if !_PrefixEnsureInputContext()
 			return false
 		_PrefixCancelRender()
 		Match := HSE_FeedChar(Char, true)
@@ -2031,6 +2042,86 @@ HotstringCompleteEndKey(Char, GateTick := 0) {
 	} finally {
 		Critical(PreviousCritical)
 	}
+}
+
+; Corrects the last word before a held key reaches the application (dictionary/engine/layer.ahk).
+; @param Char {String} The end character of the key.
+; @param Typed {String} What the correction types after the word: that character, or "" for a shortcut, which its
+;   caller sends.
+; @returns {Boolean} True when the word was corrected, and Typed is on its way.
+_PrefixCorrectBeforeKey(Char, Typed) {
+	global HSE_LastEndChar, HSE_TypoNbspStripped, HSE_Undoable
+	if !DictionaryLayer_HoldsEndKey(Char) or !_PrefixEnsureInputContext()
+		return false
+	Spec := DictionaryLayer_EndKeySpec(Char)
+	if !IsObject(Spec)
+		return false
+	_PrefixCancelRender()
+	if Typed != ""
+		HSE_FeedChar(Typed, true)
+	HSE_LastEndChar := Typed, HSE_TypoNbspStripped := false
+	Effect := 0
+	; An atomic burst: the hosts that answer later are refused above, except an address bar completing by itself,
+	; whose owner types the key.
+	SpanStart := HotPath_SpanTrace("hotstring.expand")
+	Fired := HSE_DispatchMatch(Spec, Typed, &Effect, false, unset, 0, false)
+	HotPath_SpanDone("hotstring.expand", SpanStart, HotstringDispatchOutcome(Fired))
+	if (Fired is Map) && Fired.Has("Pending")
+		return true
+	if !Fired {
+		if Typed != ""
+			HSE_FeedBackspace(true, true)
+		return false
+	}
+	_PrefixJournalFire(Spec, false)
+	_PrefixCommitPostFireEffect(Effect)
+	; Tab moves to another field, and what a shortcut leaves there is unknown: no Backspace takes the word back.
+	if Char == "`t" || Typed == "" {
+		HSE_Undoable := ""
+		_PrefixInvalidateInputContext(0, true, false, "elsewhere")
+	} else if IsObject(HSE_Undoable) {
+		; Backspace gives the word back as it was typed, never Enter again: it could send the text.
+		HSE_Undoable.Restored := HSE_Undoable.Trigger
+	}
+	return true
+}
+
+; A held key goes to the application as it was typed: it does to both buffers what its key down was kept from doing.
+; @param VK {Integer} The virtual key.
+HotstringEndKeyPassed(VK) {
+	try {
+		HotstringReminder_OnKeyDown(VK)
+		_PrefixLeaveOnKey(VK)
+	} catch as Err
+		LoggerError("PrefixWatcher", "A held key (VK {1}) was passed with an error: {2}.", VK, Err.Message)
+}
+
+; The hotkey criterion of Ctrl+Enter and Shift+Enter: whether the word before one must be corrected first.
+; @returns {Boolean}
+HotstringSendChordClaim() {
+	global _PrefixSendChordProbe
+	; Published by the watcher's start, as HotstringEndKeyClaim's own half is.
+	return IsSet(_PrefixSendChordProbe) ? _PrefixSendChordProbe.Call() : false
+}
+
+; The live half of HotstringSendChordClaim.
+_PrefixClaimSendChord() {
+	global _PrefixEndKeyClaim
+	if !DictionaryLayer_HoldsEndKey("`n")
+		return false
+	_PrefixEndKeyClaim := 0x0D
+	return true
+}
+
+; Corrects the last word, then sends the shortcut the hotkey held back.
+; @param Modifier {String} The modifier held with Enter, as TextPressKey names it.
+HotstringSendAfterCorrection(Modifier) {
+	PreviousCritical := Critical("On")
+	try {
+		if !_PrefixCorrectBeforeKey("`n", "")
+			HotstringEndKeyPassed(0x0D)
+		TextPressKey("Enter", Modifier)
+	} finally Critical(PreviousCritical)
 }
 
 ; The end character of a tap-hold key's tap, "" when it is anything else: a tap
@@ -2087,6 +2178,7 @@ _PrefixCommitBackspace() {
 	global _PrefixBuffer
 	_PrefixRestoreIdleForgottenWord()
 	BufferBefore := HSE_Buffer
+	DictionaryLayer_Erased(BufferBefore)
 	TypographyLayer_Backspaced(SubStr(BufferBefore, -1))
 	HSE_FeedBackspace(true, true)
 	HotstringReminder_Backspaced(BufferBefore)
@@ -3066,11 +3158,36 @@ _LookupAndRender(CollectFn := unset, ResolveFn := unset) {
 	TooltipShow(Items, 0, true, 0, PREVIEW_RENDER_TIMER_PRIORITY)
 }
 
+; Types a hotstring decided after its end character, on a later turn (the word engine's correction), and syncs the
+; watcher as for one that fires on the character: Ending is what the screen already shows after its trigger.
+; @param Spec {Object} The Spec to dispatch.
+; @param Ending {String} The end character, with what typography put before it.
+; @returns {Boolean} True once it is typed, or on its way.
+_PrefixFireLater(Spec, Ending) {
+	global HSE_LastEndChar, HSE_TypoNbspStripped
+	_PrefixCancelRender()
+	HSE_LastEndChar := Ending, HSE_TypoNbspStripped := false
+	Effect := 0
+	Fired := HSE_DispatchMatch(Spec, Ending, &Effect)
+	if (Fired is Map) && Fired.Has("Pending")
+		return true
+	if !Fired
+		return false
+	_PrefixJournalFire(Spec, false)
+	_PrefixCommitPostFireEffect(Effect)
+	return true
+}
+
 ; With no hotstring row to show, the dictionary layer may offer the completion
 ; of the word (dictionary/engine/layer.ahk); otherwise the empty answer retires
 ; the surface. The offer passes the same last currency check as a hotstring row.
 _PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration, InputContextGeneration) {
-	Items := DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputContextGeneration)
+	; The word engine answers on a later turn, which asks for the row again.
+	Items := DictionaryLayer_CompletionItems(PrefixSnapshot, ContentGeneration, InputContextGeneration,
+		() => _PrefixRenderDictionaryOrRetire(Owner, DbgTag, PrefixSnapshot, ContentGeneration, InputContextGeneration))
+	; Meanwhile the pixels of the letter before stay, as while a render is throttled: nothing claims them.
+	if Items == DICTIONARY_ANSWER_AWAITED
+		return true
 	if !IsObject(Items)
 		return _PrefixRetireEmptyLookup(Owner, DbgTag)
 	if !_PrefixRenderStillCurrent(PrefixSnapshot, ContentGeneration)

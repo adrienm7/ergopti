@@ -276,10 +276,7 @@
 		{
 			"id": "clipboard-history",
 			"files": ["{clipboard.package}/catalog/common/clipboard.json"],
-			"version": 2,
-			"migrations": {
-				"2": "The limits of the history before the user chooses one left: a reader takes the default of its setting (clipDays, clipLongest, clipMost, clipWeight, clipCodes, clipSensitive, clipPicturesDays, clipPicturesMost, clipPicturesEach and clipPicturesTotal) in the settings pages of the touch keyboard."
-			},
+			"version": 1,
 			"data_keys": ["kinds"]
 		},
 		{
@@ -308,7 +305,11 @@
 		{
 			"id": "dictionary-constants",
 			"files": ["{dictionary.package}/catalog/common/constants.toml"],
-			"version": 1
+			"version": 3,
+			"migrations": {
+				"2": "[words] strength is gone: how much the word engine dares is the setting hotstrings.dictionary.words_bold of the features manifest, whose default is the same value, normal. A reader ignores the field of a file of version 1.",
+				"3": "[correction] goes with the engine that read it, and [completion] keeps only when a word learned on the computer is offered. What the build of the word lists needs of it moves to [build]: of a file of version 2, completion_min_length is min_prefix_length plus min_extra_letters, completion_min_zipf10 is min_zipf10, and the rest is ignored."
+			}
 		},
 		{
 			"id": "dictionary-limits",
@@ -498,6 +499,11 @@
 		{
 			"id": "keyboard-combos",
 			"files": ["{keyboard.package}/catalog/platforms/macos/combos.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-gif-sites",
+			"files": ["{keyboard.package}/catalog/common/gif_sites.json"],
 			"version": 1
 		},
 		{

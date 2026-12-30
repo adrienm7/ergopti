@@ -321,6 +321,7 @@ _GCMT_GatesAreWired() {
 		["_OnPrefixChar", "GameChatMode_TypingOn()"],
 		["_OnPrefixChar", "GameChatMode_HotstringsOn()"],
 		["HotstringEndKeyCompletes", "GameChatMode_HotstringsOn()"],
+		["DictionaryLayer_HoldsEndKey", "GameChatMode_HotstringsOn()"],
 		["AltGrShiftDispatch", "GameChatMode_TryResyncChord(SC)"],
 		["_AltGrFamilyOnForeground", "GameChatMode_OnForeground()"],
 		["GameKeys_PassThrough", "GameChatMode_OwnsPassThrough(&Owned)"],

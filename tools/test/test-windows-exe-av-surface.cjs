@@ -464,7 +464,7 @@ const selection = JSON.parse(listing.stdout);
 const compacted = new Set(selection.compacted);
 const shippedText = ({ source }) => {
 	const text = fs.readFileSync(path.join(root, source), 'utf8');
-	return compacted.has(source) ? compactSource(source, text) : text;
+	return compacted.has(source) ? compactSource(source, text, 'windows') : text;
 };
 const trackedMembers = selection.files
 	.filter((file) => TEXT_MEMBER.test(file.arcname))

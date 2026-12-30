@@ -271,15 +271,27 @@ _HRD_Details() {
 Test("watcher bubble: the details never hold a private text (watcher-bubble)", _HRD_Details)
 
 _HRD_Completion() {
-	Calls := [], Offer := "", Same := true, World := [true, true]
+	Calls := [], Offer := "", Again := 0, Same := true, World := [true, true]
 	Body() {
 		AssertExact("retired retire:owner|tag", _PrefixRenderDictionaryOrRetire("owner", "tag", "ct", 11, 12) . " " . _HWX_Take(Calls), "no completion")
 		Offer := [1]
 		AssertExact("shown show:<Array>|0|1|0|-1", _PrefixRenderDictionaryOrRetire("owner", "tag", "ct", 11, 12) . " " . _HWX_Take(Calls), "the dictionary's completion")
 		Same := false
 		AssertExact("0 ", _PrefixRenderDictionaryOrRetire("owner", "tag", "ct", 11, 12) . " " . _HWX_Take(Calls), "another key came meanwhile")
+		Same := true, Offer := DICTIONARY_ANSWER_AWAITED
+		AssertExact("1 ", _PrefixRenderDictionaryOrRetire("owner", "tag", "ct", 11, 12) . " " . _HWX_Take(Calls), "while the word engine is asked, the bubble stays as it is")
+		Offer := [1]
+		Again.Call()
+		AssertExact("show:<Array>|0|1|0|-1", _HWX_Take(Calls), "its answer shows the completion")
+		Offer := ""
+		Again.Call()
+		AssertExact("retire:owner|tag", _HWX_Take(Calls), "or retires the bubble when there is none")
 	}
-	_HWX_Scene([[DictionaryLayer_CompletionItems, (Args*) => _HUI_Join(Args) == "ct|11|12" ? Offer : _HWX_Break()], [_PrefixRetireEmptyLookup, _HUI_Note(Calls, "retire", "retired")],
+	Items(Text, Content, Input, OnAnswer) {
+		Again := OnAnswer
+		return Text == "ct" && Content == 11 && Input == 12 ? Offer : _HWX_Break()
+	}
+	_HWX_Scene([[DictionaryLayer_CompletionItems, Items], [_PrefixRetireEmptyLookup, _HUI_Note(Calls, "retire", "retired")],
 		[_PrefixRenderStillCurrent, (Text, Content) => Same && Text == "ct" && Content == 11], [TooltipShow, _HUI_Note(Calls, "show", "shown")]], Body)
 	Retiring() {
 		Owner := { DeferredGeneration: 13 }
@@ -292,3 +304,21 @@ _HRD_Completion() {
 	_HWX_Scene([[_PrefixDeferredCanPublish, (Life) => World[1] && Life == 13], [_PrefixInputCommitStillCurrent, (Owner) => World[2]], [TooltipHide, _HUI_Note(Calls, "hide", "hidden")]], Retiring)
 }
 Test("watcher bubble: the dictionary may complete the word, else the bubble goes (watcher-bubble)", _HRD_Completion)
+
+; A hotstring typed on a later turn is published only once its sender says it is typed.
+_HRD_Later() {
+	global HSE_LastEndChar
+	Calls := [], Verdict := false, Kept := HSE_LastEndChar
+	Dispatch(Spec, Ending, *) => (Calls.Push("sent:" . Ending . "|" . HSE_LastEndChar), Verdict)
+	Body() {
+		AssertExact("0 cancel: sent:!|!", _PrefixFireLater("spec", "!") . " " . _HWX_Take(Calls), "refused by the sender, nothing is published")
+		Verdict := Map("Pending", true)
+		AssertExact("1 cancel: sent:!|!", _PrefixFireLater("spec", "!") . " " . _HWX_Take(Calls), "still being typed, its owner publishes it")
+		Verdict := true
+		AssertExact("1 cancel: sent:!|! journal:spec|0 commit:0", _PrefixFireLater("spec", "!") . " " . _HWX_Take(Calls), "typed, it is counted and the buffers follow")
+	}
+	try _HWX_Scene([[_PrefixCancelRender, _HUI_Note(Calls, "cancel", 0)], [HSE_DispatchMatch, Dispatch],
+		[_PrefixJournalFire, _HUI_Note(Calls, "journal", 0)], [_PrefixCommitPostFireEffect, _HUI_Note(Calls, "commit", 0)]], Body)
+	finally HSE_LastEndChar := Kept
+}
+Test("watcher: a hotstring typed on a later turn is published only once typed (windows-words)", _HRD_Later)

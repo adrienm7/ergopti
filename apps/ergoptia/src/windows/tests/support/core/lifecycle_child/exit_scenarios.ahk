@@ -66,7 +66,7 @@ LCW_AcceptedExit() {
 ; A teardown step that fails is logged and never keeps the process.
 LCW_FailedTeardown() {
 	Out := ""
-	for Name in ["GameKeys_ReleaseAll", "ExitKeyRelease", "UninstallCommit", "StopActivitySimulation", "KL_Stop", "MF_StopFocusRefresh", "SFD_Stop",
+	for Name in ["GameKeys_ReleaseAll", "ExitKeyRelease", "UninstallCommit", "StopActivitySimulation", "ClipboardHistory_Stop", "KL_Stop", "MF_StopFocusRefresh", "SFD_Stop",
 			"AltGrFamilyStopFollowing", "LayoutRegistryWatch_Stop", "KeyboardHookGuard_Stop", "MenuPopulation_Shutdown", "GestureSystemUnwatchMenu",
 			"TrayMenuFont_Uninstall", "TrayMenuStyle_Shutdown", "Updater_ShutdownTrayNotifyHandler", "UiStyle_StopWatchingSystemAccessibility",
 			"WebView_StopWatchingAppearance", "UIASW_ShutdownHandlers", "WPMWidget_ShutdownHandlers", "MenuStartupCommands_Shutdown", "DriverControl_Stop",

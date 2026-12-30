@@ -41,6 +41,7 @@ helpers.describe("menu controller loading", function()
 				'Module "shortcuts engine" loaded successfully (shortcuts.engine).',
 				'Module "dynamic hotstrings engine" loaded successfully (hotstrings.engine.dynamic).',
 				'Module "CapsWord auto-off settings" loaded successfully (keyboard.engine.capsword_auto_off).',
+				'Module "clipboard history" loaded successfully (clipboard.engine.history_owner).',
 			})
 			helpers.assert_eq(w.lines("error"), {})
 			local expected = {

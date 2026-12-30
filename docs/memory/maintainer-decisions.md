@@ -866,7 +866,7 @@ agent's, to review by the maintainer (`apps/ergoptia/docs/design/dictionary-auto
   dictionaries were set aside: no frequencies, and affix rules the AutoHotkey
   driver would have to expand. German, Spanish and Italian wait for a curated
   word list.
-- Off by default (`hotstrings.dictionary.autocorrect` and `.completion`), French
+- Off by default (`hotstrings.dictionary.correct` and `.completion`), French
   only by default (`languages = ["fr"]`). A word of any language typed in the
   window in front is never corrected, and a typed language without a dictionary
   turns autocorrection off in that window.
@@ -4307,7 +4307,7 @@ migration (byte identity confirmed on the PC on 2026-11-16).
 - **Exports in the app.** The app windows keep a strict content policy (no
   `'unsafe-eval'`), so the hosts build XKB and KLC with the native Lua export
   step (`composer/export_step.lua`, `lua_export`): macOS and Linux in process,
-  Windows through the pinned, restricted Lua 5.4 exe `ergopti_lua_export`.
+  Windows through the pinned, restricted Lua 5.4 exe (`lua_host`, which also runs the word engine).
   fengari stays the site's runner.
 - **One format of record.** The Ergopti TOML source is saved and compiled to
   XKB, KLC and `.keylayout`; the export section has one « Format » drop-down and
@@ -5276,6 +5276,18 @@ on every system, or `phone_parity.toml` says why it cannot.
   become shared cases, and the core is measured once.
 
 Action: put no engine migration in a 2.0 item; the list is « After 2.0 » in TODO.md.
+
+## The computers have one word engine, learn at first and wait for their words (2026-12-29)
+
+The maintainer answered three questions about the correction and the completion of Windows, macOS and Linux:
+
+- The older dictionaries of the computers are removed as soon as the Windows word engine host is delivered, without
+  waiting for trials on real machines.
+- While the words of a language download, the computer corrects nothing and the menu says that they are coming.
+- The words typed are learned at first, like on the phone, never those of a password field, with a switch in the menu
+  (`hotstrings.dictionary.learn`).
+
+Action: never bring back a second engine to fill the wait; keep the secure-field refusal ahead of what learns.
 
 ## Shared first: one Rust core, data generated, adapters only (2026-12-27)
 

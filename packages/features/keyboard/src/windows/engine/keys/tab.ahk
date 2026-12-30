@@ -219,8 +219,10 @@ SC00F:: {
 SC00F:: {
 	if _TabAcceptVisiblePrediction()
 		return
-	if !HotstringCompleteEndKey("`t")
-		TapHoldEmitKeyTap("Tab")
+	if HotstringCompleteEndKey("`t")
+		return
+	HotstringEndKeyPassed(0x09)
+	TapHoldEmitKeyTap("Tab")
 }
 #HotIf
 

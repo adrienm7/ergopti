@@ -1458,8 +1458,7 @@ end
 
 -- Formerly fixed hotkeys only (Ctrl+., Ctrl+P): no gesture or slot could bind them.
 sg("open_emoji_picker", mouse_action("open_emoji_picker"))
-sg("hotstring_palette", require("core.ui.engine.window_opener")("hotstrings.ui.hotstring_palette"))
-sg("emoji_picker", require("core.ui.engine.window_opener")("keyboard.ui.emoji_picker"))
+for id, run in pairs(require("shortcuts.engine.actions.own_features").HANDLERS) do sg(id, run) end
 sg("display_mirror_toggle", mouse_action("toggle_display_mirror"))
 -- Formerly fixed hotkeys only (Ctrl+D, Ctrl+E, Ctrl+I, Ctrl+S, Ctrl+X). The
 -- app-navigation and pixel owners are parent-scoped like the text and mouse
@@ -1533,7 +1532,7 @@ end
 for _, id in ipairs({ "sleep_computer", "log_out", "restart_computer", "shut_down", "open_task_manager", "wifi_toggle" }) do
 	sg(id, owner_action("gestures.engine.session_actions", id))
 end
-for _, id in ipairs({ "speak_selection", "hidden_files_toggle" }) do
+for _, id in ipairs({ "speak_selection", "hidden_files_toggle", "dictation" }) do
 	sg(id, owner_action("gestures.engine.speech_actions", id))
 end
 -- Clicks and wheel turns where the pointer is (gestures/engine/pointer_actions.lua).

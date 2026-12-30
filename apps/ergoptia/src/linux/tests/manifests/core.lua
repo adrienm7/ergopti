@@ -264,6 +264,7 @@ return {
 	"tests.unit.platform.input.synthetic_input.test_clipboard_commands",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_edges",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_paste",
+	"tests.unit.platform.input.synthetic_input.test_clipboard_picture",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_selection",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_stage",
 	"tests.unit.platform.input.synthetic_input.test_clipboard_transform",

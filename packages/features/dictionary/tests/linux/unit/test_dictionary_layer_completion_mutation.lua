@@ -37,11 +37,9 @@ local function offer_drawn()
 		local layer, state = ready()
 		helpers.assert_eq(results(layer.on_key(typing("dis bonj"))), { n = 1, true })
 		helpers.assert_eq(state.calls, {
-			{ n = 2, "typed_languages", "gedit" },
-			{ n = 4, "active_languages", { "fr" }, { "en" }, { "en", "fr" } },
-			{ n = 3, "complete", "bonj", { source = "active" } },
 			{ n = 3, "show", BONJ_CANDIDATES, {} },
 		})
+		helpers.assert_eq(state.words.calls, { { n = 4, "best_ending", "bonj", "dis bonj", "normal" } })
 	end)
 
 	helpers.it("dictionary completion draws the whole word when its accents differ", function()
@@ -75,7 +73,7 @@ local function offer_drawn()
 		helpers.assert_eq(results(layer.on_key(typing("a "))), { n = 2, false, "empty" })
 		helpers.assert_eq(layer.on_key(typing("bonj")), true)
 		Recorder.take(state.calls)
-		helpers.assert_eq(results(layer.on_key(typing("b"))), { n = 2, false, "too_short" })
+		helpers.assert_eq(results(layer.on_key(typing("b"))), { n = 2, false, "no_completion" })
 		helpers.assert_eq(state.calls[#state.calls], { n = 1, "hide" })
 		helpers.assert_eq(layer.on_key(typing("bonj")), true)
 		state.settings.completion = false
@@ -165,7 +163,7 @@ end)
 -- ======================================
 -- ======================================
 
---- A loaded layer with « bonj » completed on screen and nothing recorded yet.
+--- A layer with « bonj » completed on screen and nothing recorded yet.
 local function offering(word)
 	local layer, state = ready()
 	helpers.assert_eq(layer.on_key(typing(word or "bonj")), true)
@@ -187,7 +185,7 @@ local function accept_typed()
 			{ n = 5, "record_completion", "bonj", "bonjour", 0, "ledger_category" },
 		})
 		helpers.assert_eq(state.lines,
-			{ "debug dictionary.layer Completion accepted (fr): 0 char(s) erased, 3 typed." })
+			{ "debug dictionary.layer Completion accepted: 0 char(s) erased, 3 typed." })
 		helpers.assert_eq(layer.handle_shortcut(press({})), false, "an offer is accepted once")
 	end)
 
@@ -198,7 +196,7 @@ local function accept_typed()
 		helpers.assert_eq(calls_of(state, "apply_expansion"), { { n = 1, { backspace_count = 5, replacement = "événement" } } })
 		helpers.assert_eq(calls_of(state, "record_completion"), { { n = 4, "evene", "événement", 5, "ledger_category" } })
 		helpers.assert_eq(state.lines,
-			{ "debug dictionary.layer Completion accepted (fr): 5 char(s) erased, 9 typed." }, "letters, not bytes")
+			{ "debug dictionary.layer Completion accepted: 5 char(s) erased, 9 typed." }, "letters, not bytes")
 	end)
 
 	helpers.it("dictionary completion leaves every other key to the application and keeps its offer", function()

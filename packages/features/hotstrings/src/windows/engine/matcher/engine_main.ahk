@@ -1784,6 +1784,7 @@ HSE_PreviewNextDecision(Buffer, NextChar) {
 ; relying on the catalogue loader having been included first.
 #Include %A_LineFile%\..\..\catalogue\language_conflicts.ahk
 #Include %A_LineFile%\..\..\catalogue\app_scope.ahk
+#Include %A_LineFile%\..\..\quiet_typing.ahk
 #Include match.ahk
 #Include injection_plan.ahk
 #Include backspace_steps.ahk

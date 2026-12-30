@@ -1,7 +1,7 @@
 # common/tests/corpus/config_migrations/shipped_caps_word_pairs_left_alone_elsewhere/expected.toml
 
 [_meta]
-schema_version = 32
+schema_version = 33
 
 [tap_holds]
 enabled = true

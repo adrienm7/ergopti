@@ -178,6 +178,28 @@ const choices = JSON.parse(data('settings', 'choices.json'));
 const rows = Object.values(pages).flatMap((sections) =>
 	sections.flatMap((section) => section.rows)
 );
+
+/** The computers read what each limit of the history is until the user chooses in its rules, the phones in the settings. */
+const MINUTE_MS = 60000;
+const MEGABYTE = 1 << 20;
+const { pictures } = clipboard;
+for (const [id, limit] of Object.entries({
+	clipDays: clipboard.usualDays,
+	clipLongest: clipboard.longest,
+	clipMost: clipboard.most,
+	clipWeight: clipboard.heaviest,
+	clipCodes: clipboard.codeMs / MINUTE_MS,
+	clipSensitive: clipboard.sensitiveMs / MINUTE_MS,
+	clipPicturesDays: pictures.usualDays,
+	clipPicturesMost: pictures.usualCount,
+	clipPicturesEach: pictures.heaviest / MEGABYTE,
+	clipPicturesTotal: pictures.heaviestTogether / MEGABYTE
+}))
+	assert.equal(
+		rows.find((row) => row.id === id)?.default,
+		limit,
+		`« ${id} » differs from the rules`
+	);
 const settings = new Map(rows.filter(({ id }) => id).map((row) => [row.id, row]));
 assert.equal(settings.size, rows.filter(({ id }) => id).length, 'a setting is described twice');
 const lists = {

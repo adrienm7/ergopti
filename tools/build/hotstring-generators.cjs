@@ -53,8 +53,11 @@ const HOTSTRING_GENERATORS = [
 		outputs: [
 			'{dictionary.package}/_generated/windows/engine/learned.ahk',
 			'{dictionary.package}/_generated/windows/engine/learned_addresses.ahk',
+			'{dictionary.package}/_generated/windows/engine/learned_share.ahk',
+			'{dictionary.package}/_generated/windows/engine/written.ahk',
 			'{dictionary.package}/_generated/android/engine/LearnedAddresses.java',
-			'{dictionary.package}/_generated/android/engine/LearnedCore.java'
+			'{dictionary.package}/_generated/android/engine/LearnedCore.java',
+			'{dictionary.package}/_generated/android/engine/LearnedShare.java'
 		]
 	},
 	// The Unicode classes the word engine of the computers reads a text by.
@@ -71,6 +74,11 @@ const HOTSTRING_GENERATORS = [
 	{
 		script: 'codegen/dictionary/codegen-word-keyboards.cjs',
 		outputs: ['{dictionary.package}/_generated/common/data/word_keyboards.json']
+	},
+	// The words that nothing writes when the user hides the coarse ones, by language.
+	{
+		script: 'codegen/dictionary/codegen-coarse-words.cjs',
+		outputs: ['{dictionary.package}/_generated/common/data/coarse_words.json']
 	}
 ];
 

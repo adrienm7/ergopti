@@ -3,10 +3,10 @@
 # Dictionary autocorrection and word completion
 
 A third text layer next to the hand-written hotstring catalogues and the AI
-predictions: offline, deterministic, driven by word dictionaries. It corrects
-a finished word that is not a word of any language the user types, and offers
-the most frequent word that starts with the letters being typed. It is off by
-default on Windows, macOS and Linux.
+predictions: offline, driven by word lists, the same engine as the phones. It
+corrects a finished word from the words before it, offers how the word being
+typed ends, and learns the user's own words. It is off by default on Windows,
+macOS and Linux.
 
 ## Sources and licenses
 
@@ -29,75 +29,75 @@ default on Windows, macOS and Linux.
   MPL-2.0 and English (SCOWL) permissive, both redistributable, but they carry
   no frequencies and store stems plus affix rules: the drivers would need an
   affix expander (AutoHotkey included) and a second frequency source.
-- de, es and it use the same format; their only lists in the repository are
-  the noisy 50k subtitle tables, so they wait for a curated word list.
+- German, Spanish, Italian, Portuguese and Dutch come from the free lists and
+  texts that `catalog/languages/words_sources.json` records.
 
 Every record (inputs, SHA-256, SPDX, attribution) is in
 `packages/features/dictionary/catalog/common/dictionaries/sources.json`; `NOTICE.txt` beside the
 files gives the attribution CC BY-SA requires.
 
-## Format and load cost
+## The word lists
 
-`tools/build/build-dictionaries.cjs` writes one UTF-8 text file per language
-(`.txt`: the Windows bundle drops `*.tsv`). Everything that does not depend on
-what the user types is decided at build time:
+`tools/build/build-dictionaries.cjs` writes one UTF-8 text file per language:
+every word (`@lexicon`), the frequent ones by zipf10 (`@frequent`), the accents
+that are restored without doubt (`@accents`) and the frequent words by their
+first letters (`@completions`). They are sources: the word files a release
+publishes, the npm package and the advice of the hotstring import are built from
+them, and no computer ships them. `charset.txt` (lower, upper, base letter) is
+the single source of case and accent folding.
 
-- `@frequent`: words of zipf10 ≥ 30 (once per million words or more), grouped
-  by zipf10. These are the only words a correction or completion may produce,
-  and the only part hashed at load (22k fr, 17k en).
-- `@lexicon`: every word, one line per first-two-letter shard, kept as one
-  string and searched with a plain find (about 1 µs per check). Splitting a
-  shard into a set on first use cost up to 49 ms under LuaJIT for the largest
-  French shard (`dé`, 116 kB) on the keystroke that first needed it.
-- `@accents`: folded spelling → accented word, only where the accented form
-  is at least zipf10 20 and ten times as frequent as any other form of the
-  same key (`événement` / `évènement` is ambiguous and absent).
-- `@completions`: the 30,000 most frequent words of at least five letters,
-  bucketed by their first three folded letters, in frequency order.
+## The word files
 
-`charset.txt` (lower, upper, base letter) is the single source of case and
-accent folding; `keyboard_neighbours.txt` is generated from Ergopti's base layer
-on the ISO geometry of `physical_keys.json`; `constants.toml` holds every
-threshold and cost, read by the build and the three drivers.
+A release publishes one packed file per language (`word_downloads.json`), the
+same for the phones and the computers. The driver downloads those of the
+languages offered and typed, checks size and SHA-256, and keeps them in its cache
+folder. A build that no release publishes downloads nothing. A failed download is
+asked for again every `word_files_retry_ms`, as long as the language is written.
 
-Loading never blocks the boot: a driver loads the dictionaries only when the
-layer is switched on, after « ready », on its own timer turn; the hotstring
-engine never waits for it.
+Until every language offered or typed is loaded, the layer corrects nothing and
+completes nothing (decided by the maintainer on 2026-12-29): a word of a language
+without its words would be taken for a mistake. Under the languages, the menu
+names those whose words still come and those this version has no words for.
+
+Loading never blocks the boot: it starts after « ready », when the layer is on,
+a slice per loop turn on macOS and Linux and in the host's process on Windows.
+
+## The engine
+
+One Lua port of the phones' engine, `packages/features/dictionary/src/common/engine/words/`,
+held to the phones' shared cases (`npm run test:word-context`,
+`test:word-engine-host`). It is the computers' engine for 2.0; a Rust core that
+passes the same cases replaces the Lua, Java and Swift ones later.
+
+- **Where it runs.** In the driver's own Lua on macOS and Linux. On Windows in
+  `lua_host.exe` (`platform/script_native/lua_host.c`, Lua 5.4.6), started by
+  `words_host.ahk` and asked on a named pipe with one line per request. A host
+  that stops is started again later, at the pace of the downloads.
+- **What each driver keeps.** Its layer (`dictionary_layer.lua`, `layer.ahk`)
+  decides when the engine is asked and how its answer is typed.
+- **How much it dares.** `words_bold`, whose three steps and default are the phone's.
+- **Which keys are neighbors.** See « What a text says about itself ».
 
 ## Correction
 
 Asked only at a word end (an end character the hotstring engine did not
 consume), for the letters typed since the word started. An apostrophe (`'`,
 `’`) is not a word end for the layer (`jusqu'` would be « corrected »), nor
-are Enter and Tab, which submit or move the focus before the driver could
-correct anything.
+are Enter and Tab once typed: they submit or move the focus, so the word is
+corrected before the key arrives (see Settings and menu).
 
-1. Refuse a word with a character outside the charset (digit, apostrophe,
-   emoji), a mixed case (`iPhone`), fewer than 3 letters, or a word that exists
-   in any guard language (see Languages).
-2. Accent restoration: the folded typed word looked up in `@accents`
-   (`tres` → `très`, `interessant` → `intéressant`).
-3. One edit (Damerau: deletion, insertion, substitution, transposition) from
-   4 letters up, over the candidate languages' alphabets. Score = zipf10 of the
-   candidate − cost: 5 for a substitution between keys touching on Ergopti or
-   between two forms of one letter, 5 for a transposition, 5 for a doubled
-   letter added or dropped, 15 otherwise. The best must reach zipf10 30 and
-   beat the second by 10, or nothing happens (`chein`: chien / chemin).
-   A word stopped before its end is left alone: the most frequent longer word it
-   starts competes at a cost of 15 (`bonj` stays, `toujour` gives `toujours`).
-4. The output keeps the typed case shape (lower, Title, UPPER).
+The engine judges the word from the words before it and leaves alone a word of
+any language offered or typed. The correction keeps the capitals typed.
 
 The correction is sent as a hotstring of the autocorrection kind: same burst
-(erase the word, type the correction, then the end character), same
-Backspace undo window, same typing ledger. Ties are impossible: the margin
-rule or the code-point order decides.
+(erase the word, type the correction, then the end character), same Backspace
+undo, same typing ledger. It is typed at the end character on macOS and Linux. On
+Windows it is typed on a later turn, only if nothing was typed since and the field
+is the same, so the key itself never waits for the engine.
 
 ## Completion
 
-On each letter, with at least 3 letters typed: the first word of the bucket
-whose folded form starts with the folded prefix and adds at least 2 letters,
-in the language where it is most frequent, unless the prefix is itself a word
-at least as frequent (`pour` offers nothing, `pourq` offers `pourquoi`). It is
+On each letter of a word, the engine's best ending, if it has one. It is
 shown in a bubble the driver already draws while it types, and accepted with
 Tab, the key that accepts an AI prediction; any other key hides it. Windows
 uses the hotstring preview bubble (its prediction tooltip belongs to the AI
@@ -107,18 +107,27 @@ Linux the prediction overlay, which the daemon owns whether or not the AI is
 on; the layer drives each
 directly, so completion works without any AI configured, and it never covers
 nor accepts an AI offer. Accepting erases the typed prefix only when its accents differ
-(`evene` → `événements`), otherwise it types the missing letters.
+(`evene` → `événement`), otherwise it types the missing letters.
+
+## Learning
+
+A word left as typed is learned while `hotstrings.dictionary.learn` is on, as it is
+at first, with completion alone on too. A correction taken back with Backspace
+makes the word typed a word, whatever that switch says. What the engine learned
+lasts until the driver stops. Words typed often and words the user kept are held on
+this computer by `learned_owner.lua` and `learned_words.ahk`, in a file sealed for
+the account: the layer never sends them for a correction, offers them first, and
+tells the engine what the user forgets. Nothing typed in a secure field, a private
+window, an excluded application or a private expansion is learned.
 
 ## Languages
 
-- `hotstrings.dictionary.languages` (default `["fr"]`): the candidate
-  languages, those whose words the layer may produce.
-- Guard languages: the candidates plus the languages typed in the window in
-  front (`hotstrings.typed_languages`, per application
-  `typed_languages_apps`). A word of any guard language is never corrected.
-- A typed language with no dictionary (de, es, it today) leaves its words
-  unrecognizable, so autocorrection is off in that window; completion, which
-  changes nothing without the user's key, stays on.
+- `hotstrings.dictionary.languages` (default `["fr"]`): the languages whose words
+  the layer may produce, among those of `word_downloads.json`.
+- The languages typed (`hotstrings.typed_languages`, `typed_languages_apps`), of
+  every application: a word of any of them is never corrected.
+- A typed language no release has words for keeps the layer silent, everywhere:
+  the menu names it.
 
 ## Safety and priority
 
@@ -132,28 +141,61 @@ nor accepts an AI offer. Accepting erases the typed prefix only when its accents
 - Never inside a word the driver did not see start (unknown word start, a
   buffer reset mid-word), never on a word longer than the buffer.
 - Undo is the hotstring Backspace undo: one Backspace right after the
-  correction restores the typed word and its end character.
+  correction restores the typed word and its end character, except an Enter.
 
 ## Settings and menu
 
-Manifest section `hotstrings.dictionary`: `autocorrect` and `completion`
-(features, default off), `languages` (setting, enum of the shipped languages),
-`disabled_apps` (setting, per application identity as the other per-app
-lists). Tray: Hotstrings › « Dictionnaire » with the two switches, a check per
-language and « Désactiver dans <application> » for the window in front.
+Manifest section `hotstrings.dictionary`, whose rows and defaults are the phone's
+except the first, off until the maintainer decides otherwise:
 
-## Cross-driver sharing
+| Leaf            | Row                                            | Default  |
+| --------------- | ---------------------------------------------- | -------- |
+| `correct`       | typed (`auto`), only offered (`offer`), `off`  | `off`    |
+| `correct_send`  | the last word, before Enter, Tab or a shortcut | on       |
+| `grammar`       | agreements, once the next word is known        | on       |
+| `completion`    | the end of the word, in the bubble             | off      |
+| `learn`         | the words typed often, on this computer alone  | on       |
+| `learn_times`   | uses before a word is offered: 1, 2, 3 or 5    | 2        |
+| `learn_next`    | the word that usually follows, after a space   | on       |
+| `words_bold`    | how sure a correction must be                  | `normal` |
+| `words_mild`    | no coarse word is offered or typed             | off      |
+| `languages`     | a check per language with words                | `["fr"]` |
+| `disabled_apps` | « Désactiver dans <application> »              | none     |
 
-macOS and Linux run `packages/features/dictionary/src/common/engine/` (charset, store, engine).
-Windows runs the AutoHotkey port `packages/features/dictionary/src/windows/engine/dictionary.ahk`
-over the same data files. `packages/features/dictionary/tests/common/unit/dictionary_vectors.json`
-holds the decisions against the shipped dictionaries, read by
-`common/tests/lua/hotstrings/dictionary_contract.lua` (both Lua runners) and
-the AutoHotkey test, so the three drivers correct and complete identically.
+The ids of the rows, what they write and what they show come from one place per
+language: `src/common/engine/menu_rows.lua` for macOS and Linux,
+`dictionary/menu_rows.ahk` for Windows. Migration 33 turns the former
+`autocorrect` switch into `correct` (`auto` or `off`). What the choices mean is in
+`src/common/engine/choices.lua` and its twin `src/windows/engine/choices.ahk`.
+Turning `learn` off stops the learning at once and keeps the words learned; what the
+user typed often comes before the other words, and `words_mild` hides its coarse ones too.
+
+### Before Enter, Tab and the shortcuts that send
+
+Nothing can be erased once a line is sent, so the key waits for the correction:
+
+- The driver holds the key back only when `correct_send` is on, a word is being
+  ended, no trigger, preview nor completion wants the key, and the application
+  and the field allow it. Everywhere else the key keeps its native path.
+- macOS and Linux ask the engine at once. Windows asks its host and waits at most
+  `[adapters] word_host_send_wait_ms`; without an answer the key goes alone.
+- Backspace right after Enter gives the word back as it was typed, never the
+  Enter: typing it again could send the text. After Tab or a shortcut the field is
+  another one, so nothing is given back.
+
+### What a text says about itself
+
+- A letter erased twice at the same place then typed again is meant: the engine
+  no longer corrects that word there.
+- The start of an address, a site or a path (`/`, `\`, `@`, `_`) keeps its letters.
+- Mistakes are weighed by the neighbors of the keys in use: the layout the driver
+  types when it is listed in `word_keyboards.json`, else what each key of the
+  system's own layout types now. A layout of the driver that is not listed gives no
+  neighbor rather than a guess.
 
 ### Words in context
 
-A second engine ranks each word from the words before it, as the phones do.
+The engine ranks each word from the words before it, as the phones do.
 [Words in context](../../../../packages/features/dictionary/docs/word-context.md)
 says how it works. It is written three times:
 
@@ -164,8 +206,7 @@ says how it works. It is written three times:
 | Lua   | `packages/features/dictionary/src/common/engine/words/` | the three computers |
 
 - **For 2.0, the Lua port is the engine of the computers**: Lua 5.4 on macOS,
-  LuaJIT on Linux, the resident host `words_host.exe` on Windows, where
-  `dictionary.ahk` still answers until the host is connected.
+  LuaJIT on Linux, the resident host `lua_host.exe` on Windows, asked on a named pipe.
 - **Later, one Rust core replaces Lua, Java and Swift.** It takes over a
   system once it passes the same shared cases there; until then, a rule changes
   in Java first, then in the two others.
@@ -175,22 +216,18 @@ says how it works. It is written three times:
 
 ## Measurements
 
-Taken on 2026-12-06 on the maintainer's machine while other worktrees ran
-their suites; this CPU runs Lua about five times slower than a typical
-laptop, so read them as upper bounds. Budget: `[logger] hotpath_slow_ms = 5`.
+The engine alone, French offered and English typed, 14 phrases, on 2026-12-30 in a
+Linux cloud container. Budget: `[logger] hotpath_slow_ms = 5`.
 
-| Measure                              | Windows (AHK) | macOS (Lua 5.4) | Linux (LuaJIT) |
-| ------------------------------------ | ------------- | --------------- | -------------- |
-| Load fr + en (after ready, off boot) | 465–475 ms    | 795 ms          | 355–415 ms     |
-| Memory                               | +12 MB        | n/m             | ≈ 18 MB heap   |
-| Correction, accent hit               | 0.7–0.85 ms   | 0.03 ms         | 0.03 ms        |
-| Correction, one edit, 7–8 letters    | 4.2–4.8 ms    | 3.3–4.4 ms      | 1.7–2.3 ms     |
-| Correction, miss                     | 3.5–4.7 ms    | 4.5 ms          | ≈ 2.6 ms       |
-| Completion, per letter               | 0.1–0.4 ms    | ≈ 0.04 ms       | 0.02–0.06 ms   |
+| Measure                    | macOS engine (Lua 5.4) | Linux engine (LuaJIT) |
+| -------------------------- | ---------------------- | --------------------- |
+| Load fr + en (after ready) | 484 ms                 | 239 ms                |
+| Memory                     | 25 MB                  | 21 MB                 |
+| Correction, median / 95 %  | 0.6 / 1.1 ms           | 1.2 / 3.4 ms          |
+| Completion, median / 95 %  | 0.8 / 2.1 ms           | 0.4 / 1.2 ms          |
 
-A correction runs once per word end. Long French words with two languages
-selected reach 6.7 ms on Windows here; each driver logs a slow call under
-its own hot-path segment.
+A correction runs once per word end; the slowest are words with a wrong letter. On
+Windows the engine runs in its own process: the key only queues the request.
 
 The engine of the words in context looks for two mistakes in one word in about
 2 ms at the 99th percentile in Lua 5.4, 0.7 ms at the median; its figures are in
@@ -200,5 +237,3 @@ The engine of the words in context looks for two mistakes in one word in about
 
 - Lexique keeps frequent subtitle spellings as words (`ca`): the layer
   leaves them alone; the French autocorrection catalogue owns those.
-- Two edits and real-word errors (`ces` for `ses`) are out of scope: they need
-  context, which is the AI layer's job.

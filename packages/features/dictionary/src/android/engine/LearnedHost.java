@@ -105,6 +105,19 @@ final class LearnedHost {
 		return false;
 	}
 
+	static String trimEnd(String text, String chars) {
+		int end = text.length();
+		while (end > 0 && chars.indexOf(text.charAt(end - 1)) >= 0) end--;
+		return text.substring(0, end);
+	}
+
+	static String plainText(String text) {
+		String plain = text.startsWith("\uFEFF") ? text.substring(1) : text;
+		return plain
+			.replace("\r", "")
+			.replaceAll("[\\x00-\\x08\\x0B-\\x1F\\x7F\\xA0\\u2000-\\u200F\\u2028\\u2029\\u202F]", " ");
+	}
+
 	static List<String> split(String text, String separator) {
 		List<String> parts = new ArrayList<String>();
 		int from = 0;

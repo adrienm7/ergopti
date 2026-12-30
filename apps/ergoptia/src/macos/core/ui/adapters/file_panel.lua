@@ -24,7 +24,7 @@ local M = {}
 local HOME_DIR = os.getenv("HOME") or "/"
 
 -- The file types an open panel admits, by kind of file.
-M.TYPES = { workflows = { "json" }, png = { "png" }, preset = { "json" }, statistics = { "metrics-transfer" },
+M.TYPES = { workflows = { "json" }, png = { "png" }, preset = { "json" }, words = { "txt" }, statistics = { "metrics-transfer" },
 	images = { "png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp", "heic" } }
 
 --- Runs one panel script.

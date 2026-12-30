@@ -24,7 +24,7 @@
 
 ; The owners an accepted exit stops once no gate can refuse, in no promised order.
 _LCXT_Teardown(Captures, WithArguments) {
-	return Captures . WithArguments . "HotstringPrefixWatcherStop | HotstringPrefixWatcherOnShutdown | KL_Stop | MF_StopFocusRefresh | SFD_Stop | "
+	return Captures . WithArguments . "HotstringPrefixWatcherStop | HotstringPrefixWatcherOnShutdown | ClipboardHistory_Stop | KL_Stop | MF_StopFocusRefresh | SFD_Stop | "
 		. "AltGrFamilyStopFollowing | LayoutRegistryWatch_Stop | KeyboardHookGuard_Stop | TooltipReleaseRenderResources | MenuPopulation_Shutdown | "
 		. "GestureSystemUnwatchMenu | TrayMenuFont_Uninstall | TrayMenuStyle_Shutdown | Updater_ShutdownTrayNotifyHandler | "
 		. "UiStyle_StopWatchingSystemAccessibility | WebView_StopWatchingAppearance | UIASW_ShutdownHandlers | WPMWidget_ShutdownHandlers | "
@@ -81,6 +81,7 @@ _LCXT_FailedTeardown() {
 			["ExitKeyRelease", "keys", 0],
 			["UninstallCommit", "emoval", 0],
 			["StopActivitySimulation", "eep-awake", 0],
+			["ClipboardHistory_Stop", "lipboard history", 0],
 			["KL_Stop", "eystats", 1],
 			["MF_StopFocusRefresh", "etrics focus", 1],
 			["SFD_Stop", "ecure-field", 1],

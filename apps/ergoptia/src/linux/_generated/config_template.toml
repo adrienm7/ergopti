@@ -585,8 +585,15 @@ time_activation_seconds = 0.75
 
 
 [hotstrings.dictionary]
-autocorrect = false
+correct = "off"
+grammar = true
+correct_send = true
+words_bold = "normal"
+words_mild = false
 completion = false
+learn = true
+learn_times = 2
+learn_next = true
 languages = ["fr"]
 disabled_apps = []
 
@@ -959,6 +966,26 @@ on_resume = ""
 
 [category_enabled]
 key_combinations = true
+
+
+
+
+
+[clipboard]
+history_enabled = true
+days = 30
+most = 1000
+longest = 100000
+heaviest = 4000000
+code_minutes = 60
+sensitive_minutes = 60
+private_windows = true
+pictures_enabled = true
+pictures_most = 50
+pictures_days = 7
+picture_megabytes = 16
+pictures_megabytes = 256
+clean_links = false
 
 
 

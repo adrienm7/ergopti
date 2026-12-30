@@ -21,7 +21,7 @@ class HookDispatcher {
 	static Unregister(Event, Callback) => Called("unregister", Event, Callback)
 }
 
-OnClipboardChange(Callback, Count := 1) => Called("watch", Callback, Count)
+CB_Listen(Callback, Count := 1) => Called("watch", Callback, Count)
 CB_DiscardOwnedNotifications() => Called("discard")
 CB_SetOwnershipObserverActive(Active) => Called("own", Active)
 

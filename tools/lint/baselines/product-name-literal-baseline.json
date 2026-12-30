@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2273,
-		"total": 10665,
-		"app": 10100,
-		"reverse_dns": 222,
+		"files": 2269,
+		"total": 10652,
+		"app": 10088,
+		"reverse_dns": 221,
 		"lab": 343
 	},
 	"files": {
@@ -2151,13 +2151,7 @@
 		"apps/ergoptia/src/windows/platform/input/text_sender.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.c": {
-			"app": 1
-		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.pin.json": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export_test.c": {
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c": {
@@ -3986,7 +3980,7 @@
 			"app": 4
 		},
 		"tools/build/build-dictionaries.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/build-domain.cjs": {
 			"app": 14
@@ -4008,7 +4002,7 @@
 			"app": 1
 		},
 		"tools/build/build-lua-export-host.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/build-macos-managed-ollama.py": {
 			"app": 1
@@ -4227,7 +4221,7 @@
 			"app": 2
 		},
 		"tools/build/windows_bundle_manifest.json": {
-			"app": 119
+			"app": 116
 		},
 		"tools/build/write_build_stamp.sh": {
 			"app": 1
@@ -5932,8 +5926,8 @@
 			"app": 1
 		},
 		"tools/test/test-linux-flatpak-preflight.cjs": {
-			"app": 2,
-			"reverse_dns": 2
+			"app": 1,
+			"reverse_dns": 1
 		},
 		"tools/test/test-linux-http-stream-registration.cjs": {
 			"app": 30
@@ -6873,7 +6867,7 @@
 			"app": 2
 		},
 		"tools/test/test-windows-lua-export-out-parameters.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/test/test-windows-managed-bootstrap.cjs": {
 			"app": 1

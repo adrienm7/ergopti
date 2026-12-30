@@ -344,6 +344,16 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 
 ### Typing, hotstrings and shortcuts
 
+- [ ] <!-- field-point: words_before_sending --> **The last word corrected before it is sent (words-computers-menus,
+      2026-12-30):** Hotstrings › Dictionary: correction « automatic », « before sending » on, the words of the
+      language downloaded. (1) In Word, Notepad, Edge and a chat (Teams or Discord), type `je sius` then Enter: the
+      line sent or left reads « je suis », once, with no letter lost. (2) The same with Tab in a form and with
+      Ctrl+Enter in the chat. (3) After Enter in a text editor, Backspace at once: `sius` is back, and Enter is not
+      typed again. (4) In a password field, in Windows Terminal and in a code editor: Enter leaves the text as typed.
+      (5) « Before sending » off: Enter corrects nothing. (6) Type fast for a minute with Enter often: no wait is felt
+      before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered. (8) Two
+      languages, correction and completion on: type fast for a few minutes, no correction comes late, and
+      `lua_host.exe` stays around 35 to 45 MB in the Task Manager.
 - [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings ›
       « Typographie »: switch it on. In Notepad, Word and a browser field, on AZERTY, type `L'important, c'est le
       "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the line
@@ -612,7 +622,7 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       « Keep-awake started. ». Leave it 3 min, stop it: « Keep-awake stopped. », and after the next metrics rebuild
       the typing dashboard counts about 3 min of keep-awake time today (it read 0 before). 2. Start it again, pause
       the driver after 1 min, resume after 1 min: the minute before the pause is counted once and keep-awake comes
-      back. 3. In the layout editor window, with `vendor/ergopti_lua_export.exe` present, rename
+      back. 3. In the layout editor window, with `vendor/lua_host.exe` present, rename
       `packages/layout/layouts/src/common/engine/composer/export_step.lua` in a copy of the install and download the XKB files: the
       editor says « This target cannot be generated from the current layout. », not a generic error code. 4. Start
       keep-awake, quit the driver from the tray after 2 min and start it again: the log holds « Keep-awake

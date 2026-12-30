@@ -235,6 +235,18 @@ global GESTURE_ACTIONS := Map(
 		"emoji_picker", {
 				Fn: (*) => EmojiPicker_Open(),
 		},
+		"learned_words", {
+				Fn: (*) => LearnedWords_OpenWindow(),
+		},
+		"gif_search", {
+				Fn: (*) => GifSearch_OpenWindow(),
+		},
+		"leave_text_alone", {
+				Fn: (*) => QuietTyping_Toggle(),
+		},
+		"clipboard_history", {
+				Fn: (*) => ClipboardHistory_Open(),
+		},
 		"activity_simulation", {
 				Fn: (*) => (
 						IsSet(ToggleActivitySimulation) ? ToggleActivitySimulation() : LoggerWarn("gestures", "Activity Simulation is disabled in shortcuts config.")

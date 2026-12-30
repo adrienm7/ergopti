@@ -636,6 +636,18 @@ WIGetAll() {
 	return Results
 }
 
+; Whether this script shows a menu now: its thread is in Windows' own menu loop.
+; @return {Boolean}
+WIThreadInMenuMode() {
+	static GUI_INMENUMODE := 0x4 ; system-api: a flag of GUITHREADINFO
+	; GUITHREADINFO: its size, then its flags (see WIGetFocusedControlToken).
+	Info := Buffer(8 + 6 * A_PtrSize + 16, 0)
+	NumPut("UInt", Info.Size, Info)
+	if !DllCall("User32\GetGUIThreadInfo", "UInt", DllCall("Kernel32\GetCurrentThreadId", "UInt"), "Ptr", Info, "Int")
+		return false
+	return (NumGet(Info, 4, "UInt") & GUI_INMENUMODE) != 0
+}
+
 ; Machine-readable contract map - consumed by the generic adapter compliance test
 ; (tests/unit/platform/system/test_adapter_compliance.ahk) to verify every required method exists
 ; and is callable without manually listing functions per-adapter.

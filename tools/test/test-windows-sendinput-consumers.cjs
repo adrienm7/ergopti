@@ -38,6 +38,7 @@ const DECIDED = {
 	'platform/input/text_sender.ahk': 1,
 	'settings/engine/io.ahk': 1,
 	'hotstrings/engine/matcher/send.ahk': 5,
+	'clipboard/ui/clipboard_history.ahk': 1,
 	'diagnostics/engine/field_run/input_probe.ahk': 3
 };
 

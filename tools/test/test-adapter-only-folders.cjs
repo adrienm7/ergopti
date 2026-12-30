@@ -28,8 +28,11 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const path = require('node:path');
+const { mountFiles } = require('../build/build-module-mounts.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
+const { allOutputs } = require('../build/generators.cjs');
 const { LIST_MIN, findings, systemOf } = require('../lib/quality/system-folder-code.cjs');
 
 /** A package folder for the planted cases, from the manifest. */
@@ -54,6 +57,21 @@ function count(rel, text) {
 	return Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0));
 }
 
+/** A package's file and the copy the generator writes from it are one file: the source counts. */
+function selfTestCopies() {
+	const copied = mountFiles().filter(({ source }) => systemOf(source));
+	assert.ok(copied.length > 0, 'a system folder of a package is mounted into the app');
+	for (const { mount } of copied)
+		assert.equal(systemOf(mount), null, `${mount} is a generated copy, counted at its source`);
+	const appLinux = `${repoPaths.rel('ergoptia.linux')}/`;
+	const beside = copied.map(({ mount }) => mount).find((mount) => mount.startsWith(appLinux));
+	assert.equal(
+		systemOf(`${path.posix.dirname(beside)}/not_a_mounted_file.lua`),
+		'linux',
+		'a file of the app that no mount writes still counts, even beside a copy'
+	);
+}
+
 function selfTest() {
 	const java = `${FIXTURE}/src/android/engine/A.java`;
 	assert.equal(systemOf(java), 'android');
@@ -62,6 +80,7 @@ function selfTest() {
 		null,
 		'a shared folder is not a system folder'
 	);
+	selfTestCopies();
 	assert.equal(systemOf(`${FIXTURE}/tests/android/A.java`), null, 'tests are not production code');
 	assert.equal(
 		systemOf(`${FIXTURE}/src/macos/launcher/Tests/ATests.swift`),
@@ -138,7 +157,8 @@ runCli({
 	comment:
 		"Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	exemptGlobs: [],
-	exemptFiles: [BASELINE_REL],
+	// What a generator writes is typed once, in its source.
+	exemptFiles: [BASELINE_REL, ...allOutputs()],
 	count,
 	selfTest,
 	riseHint:

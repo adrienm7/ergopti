@@ -29,7 +29,7 @@ end
 --- @param route string Desktop clipboard executable.
 --- @param body function Receives clipboard and the private process state.
 local function with_backend(route, body)
-	local names = { "clipboard.adapters.clipboard", "core.process.adapters.shell_runner", "core.ui.engine.display_server",
+	local names = { "clipboard.adapters.clipboard", "clipboard.adapters.backends", "core.process.adapters.shell_runner", "core.ui.engine.display_server",
 		"core.process.engine.system_commands" }
 	local previous = {}
 	for _, name in ipairs(names) do previous[name] = package.loaded[name] end
@@ -68,7 +68,7 @@ local function with_backend(route, body)
 			is_wayland = function() return route == "wl-copy" end,
 			is_x11 = function() return route ~= "wl-copy" end,
 		}
-		package.loaded["clipboard.adapters.clipboard"] = nil
+		package.loaded["clipboard.adapters.clipboard"], package.loaded["clipboard.adapters.backends"] = nil, nil
 		state.expected = "/usr/bin/timeout 1 " .. command
 		state.delay = function(enabled)
 			if enabled then write(root .. "/delayed", "yes") else os.remove(root .. "/delayed") end
