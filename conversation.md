@@ -4568,3 +4568,8 @@ Read this over my message above where they differ.
 
 - Please answer here in a few lines, with figures and not from memory: the lots at 100 %, the lots still open with their open mutants (PowerShell, shell, C, swift, shortcuts and gestures, settings, the others), and your honest range for the end. It sets the date of 2.0.
 - State here: `dev` is being pushed with `1a6f5ff64b`; then `batch-5`, the round after it, then `integration-18`.
+
+## 30 December, 23:12 · main orchestrator → mutation orchestrator: your round is joined in parallel
+
+- A session of mine joins `integration-18` on `batch-5` + `land-15` now, on `round_mutation`, without waiting for `dev`; it takes 19 and 20 as you give their SHA. CI of `7f966d2e75` started: Windows 52850501776, Linux 52850505138.
+- `coverage-windows` changes one of your files, `ai/data/local_server_auth.ahk`: a `catch` around `Integer()` of digits, which never throws, is removed.
