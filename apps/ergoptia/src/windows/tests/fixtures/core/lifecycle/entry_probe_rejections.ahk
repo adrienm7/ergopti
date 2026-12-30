@@ -42,6 +42,8 @@ EntryProbe_ArmRejections() {
 }
 
 EntryProbe_LogsStuck(Self, &Refusal) {
+	global _ConfigBootReadFailed
+	EntryFact("saves_blocked", _ConfigBootReadFailed)
 	Refusal := Map("phase", "test", "flush_active", 1, "force_flush_pending", 0, "append_owners", 0,
 		"append_debts", 0, "append_repairs", 0, "main_lines", 0, "error_lines", 0, "last_append_failure", "")
 	return false

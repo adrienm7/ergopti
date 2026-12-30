@@ -75,6 +75,7 @@ _EB_Rejected() {
 	Boot := _EB_Boot("rejected", Map("config\autohotkey\config.toml", "[metrics]`nenabled = true`n"))
 	AssertEqual(3, Boot["code"])
 	_EB_Fact(Boot, "exit_requested", "1,1,1,1")
+	_EB_Fact(Boot, "saves_blocked", "1")
 	_EB_Fact(Boot, "message_box", "manifest missing|OK Iconx")
 	_EB_Fact(Boot, "uncaught_first", "The startup smoke could not make its diagnostic logs durable.")
 	_EB_RejectedLog(Boot["log"])

@@ -73,6 +73,8 @@ EntryProbe_Arm() {
 		EntryReplace(RegisterAllHotstrings, (*) => Map("committed", false))
 	else if EntryProbe.Scenario == "first"
 		EntryProbe_ArmDeadAltGr()
+	else if EntryProbe.Scenario == "started"
+		EntryProbe_ArmParts()
 }
 
 ; The user pauses and resumes while the first tray menu is being built: the keys

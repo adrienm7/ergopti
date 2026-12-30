@@ -1,0 +1,126 @@
+﻿; tests/fixtures/core/lifecycle/entry_probe_parts.ahk
+
+; ==============================================================================
+; MODULE: The Parts A Boot Starts
+; DESCRIPTION:
+; Records, in one boot, each part the entry file starts and what it hands to it.
+; The smoke is turned off after its last check but one, so the entry goes on as it
+; does for a user, up to what it arms for the moments after the driver is ready.
+; ==============================================================================
+
+#Requires AutoHotkey v2.0
+
+; How long what the entry arms for after ready is waited for: longer than its delays.
+global ENTRY_PROBE_AFTER_MS := 2800
+
+; Parts that do their work, and parts that would reach outside this test.
+global ENTRY_PROBE_PARTS := [ReloadTakeOver_Own, ReloadTakeOver_OwnKeys, ReloadTakeOver, ReloadTakeOver_Keys,
+	ReloadTimingTakeInherited, SFD_ConfigureUiaWorker, StartupSmokeArmDeadline, Bundle_Init,
+	_InstallSafeBootstrapTray, ConfigSchemaPrepareSource, HotstringsConfigApplyMagicKey,
+	HotstringsSeedLanguageCategoryGates, ErrorDialog_Init, ReadingPrefs_Init, QuitConfirmation_Init,
+	TrayMenuStyle_Init, TrayMenuFont_Init, ProxyOverride_Init, Updater_ConfigureManagedFailurePresenter,
+	Updater_ConfigureDownloadProgressPresenter, Updater_LoadChannel, ReloadHandover_ReportFallback,
+	HotPath_StartStatistics, I18nPreload, ConfigNotifyOlderSchemaAtBoot, UiStyle_WatchSystemAccessibility,
+	WebView_WatchAppearance, HotstringsConfigLoadLlmPredictionColor, EnsurePersonalInfoTomlFile,
+	EnsurePersonalHotstringFeature, HotstringExtensions_Prepare, HotstringsTerminatorRecordsInitBoot,
+	HotstringsOverridesBoot, HotstringsDelimitersBoot, TapHoldMigrateFile, LoadTapHoldToml,
+	PersonalShortcutsInventorySeal, MasterGateInitialize, ReadScriptShortcutsConfig, WPMWidget_LoadConfig,
+	WPMTrayReadout_LoadConfig, TapKeysReadConfig, KeyCombinationsReadConfig, TapHoldLoneTapReadConfig,
+	TapHoldOneShotTimeoutReadConfig, BootHotkeyWindowOpen, HomeRowLoad, HomeRowKeysCreate,
+	_RegisterScriptAltGrHotkeys, DigitRow_RegisterBindings, GameKeys_RegisterReleases, GameChatMode_Init,
+	KeylayoutEmulation_Boot, KeyboardShortcutsBindAll, CapsWordAutoOffReadConfig, StarSlotStart,
+	BootHotkeyWindowClose, _InstallNativeStartupTray, RegisterAllHotstrings, HotstringPrefixWatcherInit,
+	ReloadTimingKeysServed, MF_StartFocusRefresh, BootProfile_Step, ConfigRegistryCacheFlushPending,
+	SuspendWatchdogStart, LLM_Menu_ActivateRuntime, HealthCheck_StartWindowControl, ReportShortcut_Init,
+	PerfCount, PerfCounters_Flush, HSE_DeferredRegistrationStart, TimerArmOneShotMs, KL_IngestStart]
+global ENTRY_PROBE_OUTER_PARTS := [KeyboardArbiterEnsureForLedger, PauseLayoutSwitch_ApplyStartup,
+	ProxyOverride_ScheduleSealAtStart, HTTP_ScheduleCurlCheck, _Updater_ArmRecoveryMaintenanceAfterReady,
+	_Updater_ArmInheritedSwapFailureNotice, LegacyRename_ArmAfterReady, LegacyRename_TakeInheritedRetire,
+	UIASW_WarmStart, TooltipPositionWarmStart, WebView_BeginBrowserWarmup, ConfigUnusedKeysOffer,
+	OnboardingImportRequest_OpenPending, ConfigVolumeWarnIfRemote, BuildLanguageMenuDeferred,
+	WPMWidget_PrewarmGraph, WPMWidget_BootShow, WPMTrayReadout_BootStart, KLWV_WarmSchedule,
+	AltGrFamilyStartFollowing, CheckKeyboardLayoutChange, LayoutRegistryWatch_Start, KeyboardHookGuard_Start,
+	MenuRenderer_BetweenRows]
+global ENTRY_PROBE_STARTED := [], ENTRY_PROBE_LATER := Map()
+
+EntryProbe_ArmParts() {
+	for Part in ENTRY_PROBE_PARTS
+		EntryProbe_Watch(Part, true)
+	for Part in ENTRY_PROBE_OUTER_PARTS
+		EntryProbe_Watch(Part, false)
+	; Under Wine the menu style logs an error, whose window needs a browser.
+	EntryReplace(_ErrorDialog_Present, (*) => 0)
+	EntryReplace(FieldReport_ShowInterruptedRun, EntryProbe_LeaveSmoke)
+}
+
+; Records the calls of the entry file, and those of a timer, then lets the part work.
+EntryProbe_Watch(Part, Works) {
+	Part.DefineProp("Call", {call: Watched})
+	Watched(Self, Values*) {
+		From := EntryProbe_Caller()
+		Said := Part.Name . "(" . EntryProbe_Values(Values) . ")"
+		if From == "entry"
+			ENTRY_PROBE_STARTED.Push(Said)
+		else if From == "timer"
+			ENTRY_PROBE_LATER[Said] := ENTRY_PROBE_LATER.Get(Said, 0) + 1
+		if !Works && From != ""
+			return true
+		Part.DeleteProp("Call")
+		try
+			return Part(Values*)
+		finally
+			Part.DefineProp("Call", {call: Watched})
+	}
+}
+
+; Who called the watched part: "" for another file of the driver.
+EntryProbe_Caller() {
+	; This function, the watched part, then the line that called it.
+	; Taken on a line of its own: a stack quotes the line it is asked on.
+	Stack := Error("").Stack
+	Lines := StrSplit(Stack, "`n", "`r")
+	if InStr(Lines[3], ">") == 1 || InStr(Lines[3], " : [_HotPathRunTimerSpan] ")
+		return "timer"
+	return RegExMatch(Lines[3], "\\" . EntryProbe_AppStem() . "\.ahk \(\d+\) : \[\] ") ? "entry" : ""
+}
+
+EntryProbe_AppStem() => RepoPaths.Products["app.file_stem"]
+
+EntryProbe_Values(Values) {
+	Text := ""
+	for Index, Value in Values
+		Text .= (Index > 1 ? ", " : "") . EntryProbe_Shown(Value?)
+	return Text
+}
+EntryProbe_Shown(Value := "<default>") {
+	if Value is Func
+		return Value.Name == "" ? "function" : Value.Name
+	if IsObject(Value)
+		return Type(Value)
+	Text := StrReplace(String(Value), EnvGet("ENTRY_PROBE_DATA"), "<data>")
+	return Value is String ? '"' . Text . '"' : Text
+}
+
+; What changes from one run to the next: a tick, how many operations were counted.
+EntryProbe_Steady(Started) {
+	Text := StrReplace(Started, _SharedDir, "<shared>")
+	return RegExReplace(Text, InStr(Text, "PerfCount(") == 1 ? "\d+\)$" : "\d{6,}\)$", "<number>)")
+}
+
+EntryProbe_LeaveSmoke(*) {
+	global _DriverStartupSmokeDir := ""
+	SetTimer(EntryProbe_AfterReady, -ENTRY_PROBE_AFTER_MS)
+}
+
+EntryProbe_AfterReady() {
+	global IUIAutomationActivateScreenReader
+	for Started in ENTRY_PROBE_STARTED
+		EntryFact("started", EntryProbe_Steady(Started))
+	for Started, Times in ENTRY_PROBE_LATER
+		EntryFact("later", (Times == 1 ? "once " : "again and again ") . Started)
+	; Windows would otherwise start talking to a screen reader nobody uses.
+	EntryFact("screen_reader_flag", IUIAutomationActivateScreenReader)
+	EntryFact("inspected", 1)
+	try _LoggerFlush(true)
+	DllCall("ExitProcess", "UInt", 0)
+}

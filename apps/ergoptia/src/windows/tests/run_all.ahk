@@ -658,6 +658,7 @@ InstallSendNoOps()
 #Include unit/menu/test_tray_primary_click_opens_menu.ahk
 #Include unit/core/lifecycle/engine/test_boot_hotkey_window.ahk
 #Include unit/core/lifecycle/entry_boot/test_entry_boot_checks.ahk
+#Include unit/core/lifecycle/entry_boot/test_entry_boot_parts.ahk
 #Include unit/core/lifecycle/entry_boot/test_entry_boot_refusals.ahk
 #Include unit/core/lifecycle/entry_boot/test_entry_boot.ahk
 #Include unit/core/lifecycle/engine/test_boot_menu_wait_clock.ahk
