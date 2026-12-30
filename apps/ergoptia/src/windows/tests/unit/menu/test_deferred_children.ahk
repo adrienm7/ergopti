@@ -177,7 +177,9 @@ Test("menu rebuild: restored AI options never read the boot snapshot again (stal
 ; submenu already attached: deleting its placeholder there must not lose the
 ; handle or the rows. No timer runs in that loop, but WM_ENTERIDLE is sent from
 ; it: each idle posts the next key, and a bounded count ends the menu whatever
-; happens, so this test cannot leave a modal loop open.
+; happens, so this test cannot leave a modal loop open. The build runs in that
+; message's own thread, outside this test's call: its failure is kept and thrown
+; here, or the runner's handler of fatal errors would end the whole run.
 _MDC_RealPopupOpenBuildsTheRows() {
 	global _MenuPopulationPublished
 	Owner := MenuPopulation(), _MenuPopulationPublished := Owner
@@ -201,13 +203,22 @@ _MDC_RealPopupOpenBuildsTheRows() {
 		}
 		PostMessage(0x100, Keys.RemoveAt(1), 0, , "ahk_class #32768")
 	}
+	Failure := 0
+	KeepFailure(Err, *) {
+		Failure := Err
+		return 1
+	}
 	PreviousHidden := DetectHiddenWindows(true)
 	OnMessage(0x121, OnIdle)
+	OnError(KeepFailure, -1)
 	try Root.Show(0, 0)
 	finally {
+		OnError(KeepFailure, 0)
 		OnMessage(0x121, OnIdle, 0)
 		DetectHiddenWindows(PreviousHidden)
 	}
+	if Failure
+		throw Failure
 	AssertEqual(1, Built, "the native open built the rows")
 	AssertEqual(2, RowsAfterBuild, "the placeholder went and both rows arrived")
 	AssertEqual(Handle, Child.Handle, "the attached child keeps its native identity")
