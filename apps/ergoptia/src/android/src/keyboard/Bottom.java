@@ -162,6 +162,8 @@ final class Bottom {
 			} catch (IllegalArgumentException e) {
 				continue;
 			}
+			// A key that writes nothing is none.
+			if (own.length == 3 && n.text.isEmpty()) continue;
 			r.add(n);
 		}
 		return r;

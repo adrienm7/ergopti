@@ -1,0 +1,2562 @@
+{
+	"_comment": "Where each key of a board stands, on Android and on iOS. A case is what is asked: a layout of the library, a shape (compact, iso, ansi or a drawing of boards.json), the gap between the hands in keys, whether the digits have a row, the row of keys as the settings keep it, the choices of the last column and of the middle key, the columns before and beyond the letters, what stands beside the digits, and whether the digits are sunk under the letters; defaults holds what a case does not say. keys is the answer, the width and the height of the board first, then what stands at each height: a key is its place in the layout, = and its text, or what it does, then its x, its width unless it is 1, its height unless it is 1. A row without Backspace is not asked: iOS adds the key, Android leaves it out as the user did. rows: a row as a file written by hand may hold it, then its keys, each with its width, its text and its label. Change an answer only when both phones must change.",
+	"defaults": {
+		"gap": 0,
+		"digits": false,
+		"row": "",
+		"last": "show",
+		"middle": "right",
+		"before": "",
+		"beyond": "",
+		"zero": "",
+		"sunk": false
+	},
+	"cases": [
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "iso",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"15 x 4",
+				"0 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, BracketRight 12.5, back 13.5 1.5",
+				"1 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, Backslash 12.75, enter 13.75 1.25",
+				"2 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"3 | page 0 1.452, alt 1.452 1.573, shift 3.024 1.815, star 4.839 1.452, space 6.29 3.629, back 9.919 1.935, word 11.855 1.452, enter 13.306 1.694"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"12 x 5",
+				"0 | =1 0 1.2, =2 1.2 1.2, =3 2.4 1.2, =4 3.6 1.2, =5 4.8 1.2, =6 6 1.2, =7 7.2 1.2, =8 8.4 1.2, =9 9.6 1.2, =0 10.8 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"3 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"4 | alt 0 1.393, shift 1.393 1.607, star 3 1.286, space 4.286 3.214, back 7.5 1.714, word 9.214 1.286, enter 10.5 1.5"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "iso",
+			"gap": 0,
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"15 x 5",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 6, Digit7 7, Digit8 8, Digit9 9, Digit0 10, Minus 11, Equal 12, back 13 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, BracketRight 12.5, enter 13.75 1.25 2",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, Backslash 12.75",
+				"3 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"4 | alt 0 1.741, shift 1.741 2.009, star 3.75 1.607, space 5.357 4.018, back 9.375 2.143, word 11.518 1.607, enter 13.125 1.875"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": false,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"14.4 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4, KeyB 12.4",
+				"3 | page 0 0.833, alt 0.833 0.694, shift 1.528 0.694, star 2.222 0.694, space 2.917 2.083, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "iso",
+			"gap": 2.4,
+			"digits": false,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"17.4 x 4",
+				"0 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 8.9, KeyU 9.9, KeyI 10.9, KeyO 11.9, KeyP 12.9, BracketLeft 13.9, BracketRight 14.9, back 15.9 1.5",
+				"1 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 9.15, KeyJ 10.15, KeyK 11.15, KeyL 12.15, Semicolon 13.15, Quote 14.15, Backslash 15.15, enter 16.15 1.25",
+				"2 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 9.65, KeyM 10.65, Comma 11.65, Period 12.65, Slash 13.65, shift 14.65 2.75",
+				"3 | page 0 1.208, alt 1.208 1.007, shift 2.215 1.007, star 3.222 1.007, space 4.229 3.021, space 9.65 3.875, back 13.525 1.292, word 14.817 1.292, enter 16.108 1.292"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"14.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.4, =7 8.8 1.4, =8 10.2 1.4, =9 11.6 1.4, =0 13 1.4",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"3 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4, KeyB 12.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "iso",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"17.4 x 5",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 8.4, Digit7 9.4, Digit8 10.4, Digit9 11.4, Digit0 12.4, Minus 13.4, Equal 14.4, back 15.4 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 8.9, KeyU 9.9, KeyI 10.9, KeyO 11.9, KeyP 12.9, BracketLeft 13.9, BracketRight 14.9, enter 16.15 1.25 2",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 9.15, KeyJ 10.15, KeyK 11.15, KeyL 12.15, Semicolon 13.15, Quote 14.15, Backslash 15.15",
+				"3 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 9.65, KeyM 10.65, Comma 11.65, Period 12.65, Slash 13.65, shift 14.65 2.75",
+				"4 | alt 0 1.208, shift 1.208 1.208, star 2.417 1.208, space 3.625 3.625, space 9.65 3.875, back 13.525 1.292, word 14.817 1.292, enter 16.108 1.292"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "ansi",
+			"digits": true,
+			"row": "even,shift,star,space,back,word,delete,enter",
+			"keys": [
+				"15 x 6",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 6, Digit7 7, Digit8 8, Digit9 9, Digit0 10, Minus 11, Equal 12, back 13 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, BracketRight 12.5, Backslash 13.5 1.5",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, enter 12.75 2.25",
+				"3 | shift 0 2.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"4 | IntlBackslash 6.5 2",
+				"5 | shift 0 2.6, star 2.6 2.6, space 5.2 4.6, back 9.8 1.3, word 11.1 1.3, delete 12.4 1.3, enter 13.7 1.3"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "ansi",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"keys": [
+				"15 x 6",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 6, Digit7 7, Digit8 8, Digit9 9, Digit0 10, Minus 11, Equal 12, back 13 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, back 12.5 2.5",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, enter 12.75 2.25",
+				"3 | shift 0 2.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"4 | IntlBackslash 6.5 2",
+				"5 | alt 0 1.741, shift 1.741 2.009, star 3.75 1.607, space 5.357 4.018, back 9.375 2.143, word 11.518 1.607, enter 13.125 1.875"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "iso",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"15 x 5",
+				"0 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, BracketRight 12.5, back 13.5 1.5",
+				"1 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, Backslash 12.75, enter 13.75 1.25",
+				"2 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"3 | Digit2 3.5 2, Digit7 5.5 2, Digit9 7.5 2, Digit0 9.5 2",
+				"4 | page 0 1.452, alt 1.452 1.573, shift 3.024 1.815, star 4.839 1.452, space 6.29 3.629, back 9.919 1.935, word 11.855 1.452, enter 13.306 1.694"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"11 x 5",
+				"0 | =1 0 1.1, =2 1.1 1.1, =3 2.2 1.1, =4 3.3 1.1, =5 4.4 1.1, =6 5.5 1.1, =7 6.6 1.1, =8 7.7 1.1, =9 8.8 1.1, =0 9.9 1.1",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"4 | alt 0 1.277, shift 1.277 1.473, star 2.75 1.179, space 3.929 2.946, back 6.875 1.571, word 8.446 1.179, enter 9.625 1.375"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "iso",
+			"gap": 0,
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"15 x 5",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 6, Digit7 7, Digit8 8, Digit9 9, Digit0 10, Minus 11, Equal 12, back 13 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, BracketRight 12.5, enter 13.75 1.25 2",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, Backslash 12.75",
+				"3 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"4 | alt 0 1.741, shift 1.741 2.009, star 3.75 1.607, space 5.357 4.018, back 9.375 2.143, word 11.518 1.607, enter 13.125 1.875"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": false,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"13.4 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"2 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"3 | page 0 0.833, alt 0.833 0.694, shift 1.528 0.694, star 2.222 0.694, space 2.917 2.083, space 7.4 3, back 10.4, word 11.4, enter 12.4"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "iso",
+			"gap": 2.4,
+			"digits": false,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"17.4 x 5",
+				"0 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 8.9, KeyU 9.9, KeyI 10.9, KeyO 11.9, KeyP 12.9, BracketLeft 13.9, BracketRight 14.9, back 15.9 1.5",
+				"1 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 9.15, KeyJ 10.15, KeyK 11.15, KeyL 12.15, Semicolon 13.15, Quote 14.15, Backslash 15.15, enter 16.15 1.25",
+				"2 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 9.65, KeyM 10.65, Comma 11.65, Period 12.65, Slash 13.65, shift 14.65 2.75",
+				"3 | Digit2 4.7 2, Digit7 6.7 2, Digit9 8.7 2, Digit0 10.7 2",
+				"4 | page 0 1.208, alt 1.208 1.007, shift 2.215 1.007, star 3.222 1.007, space 4.229 3.021, space 9.65 3.875, back 13.525 1.292, word 14.817 1.292, enter 16.108 1.292"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"13.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.2, =7 8.6 1.2, =8 9.8 1.2, =9 11 1.2, =0 12.2 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3, back 10.4, word 11.4, enter 12.4"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "iso",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"17.4 x 5",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 8.4, Digit7 9.4, Digit8 10.4, Digit9 11.4, Digit0 12.4, Minus 13.4, Equal 14.4, back 15.4 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 8.9, KeyU 9.9, KeyI 10.9, KeyO 11.9, KeyP 12.9, BracketLeft 13.9, BracketRight 14.9, enter 16.15 1.25 2",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 9.15, KeyJ 10.15, KeyK 11.15, KeyL 12.15, Semicolon 13.15, Quote 14.15, Backslash 15.15",
+				"3 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 9.65, KeyM 10.65, Comma 11.65, Period 12.65, Slash 13.65, shift 14.65 2.75",
+				"4 | alt 0 1.208, shift 1.208 1.208, star 2.417 1.208, space 3.625 3.625, space 9.65 3.875, back 13.525 1.292, word 14.817 1.292, enter 16.108 1.292"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "ansi",
+			"digits": true,
+			"row": "even,shift,star,space,back,word,delete,enter",
+			"keys": [
+				"15 x 5",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 6, Digit7 7, Digit8 8, Digit9 9, Digit0 10, Minus 11, Equal 12, back 13 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, BracketRight 12.5, Backslash 13.5 1.5",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, enter 12.75 2.25",
+				"3 | shift 0 2.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"4 | shift 0 2.6, star 2.6 2.6, space 5.2 4.6, back 9.8 1.3, word 11.1 1.3, delete 12.4 1.3, enter 13.7 1.3"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "ansi",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"keys": [
+				"15 x 5",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 6, Digit7 7, Digit8 8, Digit9 9, Digit0 10, Minus 11, Equal 12, back 13 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, back 12.5 2.5",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, enter 12.75 2.25",
+				"3 | shift 0 2.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"4 | alt 0 1.741, shift 1.741 2.009, star 3.75 1.607, space 5.357 4.018, back 9.375 2.143, word 11.518 1.607, enter 13.125 1.875"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "iso",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"15 x 4",
+				"0 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, BracketRight 12.5, back 13.5 1.5",
+				"1 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, Backslash 12.75, enter 13.75 1.25",
+				"2 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"3 | page 0 1.452, alt 1.452 1.573, shift 3.024 1.815, star 4.839 1.452, space 6.29 3.629, back 9.919 1.935, word 11.855 1.452, enter 13.306 1.694"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"12 x 5",
+				"0 | =1 0 1.2, =2 1.2 1.2, =3 2.4 1.2, =4 3.6 1.2, =5 4.8 1.2, =6 6 1.2, =7 7.2 1.2, =8 8.4 1.2, =9 9.6 1.2, =0 10.8 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"3 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"4 | alt 0 1.393, shift 1.393 1.607, star 3 1.286, space 4.286 3.214, back 7.5 1.714, word 9.214 1.286, enter 10.5 1.5"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "iso",
+			"gap": 0,
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"keys": [
+				"15 x 5",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 6, Digit7 7, Digit8 8, Digit9 9, Digit0 10, Minus 11, Equal 12, back 13 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, BracketRight 12.5, enter 13.75 1.25 2",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, Backslash 12.75",
+				"3 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"4 | alt 0 1.741, shift 1.741 2.009, star 3.75 1.607, space 5.357 4.018, back 9.375 2.143, word 11.518 1.607, enter 13.125 1.875"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": false,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"14.4 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4, KeyB 12.4",
+				"3 | page 0 0.833, alt 0.833 0.694, shift 1.528 0.694, star 2.222 0.694, space 2.917 2.083, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "iso",
+			"gap": 2.4,
+			"digits": false,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"17.4 x 4",
+				"0 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 8.9, KeyU 9.9, KeyI 10.9, KeyO 11.9, KeyP 12.9, BracketLeft 13.9, BracketRight 14.9, back 15.9 1.5",
+				"1 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 9.15, KeyJ 10.15, KeyK 11.15, KeyL 12.15, Semicolon 13.15, Quote 14.15, Backslash 15.15, enter 16.15 1.25",
+				"2 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 9.65, KeyM 10.65, Comma 11.65, Period 12.65, Slash 13.65, shift 14.65 2.75",
+				"3 | page 0 1.208, alt 1.208 1.007, shift 2.215 1.007, star 3.222 1.007, space 4.229 3.021, space 9.65 3.875, back 13.525 1.292, word 14.817 1.292, enter 16.108 1.292"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"14.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.4, =7 8.8 1.4, =8 10.2 1.4, =9 11.6 1.4, =0 13 1.4",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"3 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4, KeyB 12.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "iso",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"keys": [
+				"17.4 x 5",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 8.4, Digit7 9.4, Digit8 10.4, Digit9 11.4, Digit0 12.4, Minus 13.4, Equal 14.4, back 15.4 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 8.9, KeyU 9.9, KeyI 10.9, KeyO 11.9, KeyP 12.9, BracketLeft 13.9, BracketRight 14.9, enter 16.15 1.25 2",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 9.15, KeyJ 10.15, KeyK 11.15, KeyL 12.15, Semicolon 13.15, Quote 14.15, Backslash 15.15",
+				"3 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 9.65, KeyM 10.65, Comma 11.65, Period 12.65, Slash 13.65, shift 14.65 2.75",
+				"4 | alt 0 1.208, shift 1.208 1.208, star 2.417 1.208, space 3.625 3.625, space 9.65 3.875, back 13.525 1.292, word 14.817 1.292, enter 16.108 1.292"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "ansi",
+			"digits": true,
+			"row": "even,shift,star,space,back,word,delete,enter",
+			"keys": [
+				"15 x 6",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 6, Digit7 7, Digit8 8, Digit9 9, Digit0 10, Minus 11, Equal 12, back 13 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, BracketRight 12.5, Backslash 13.5 1.5",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, enter 12.75 2.25",
+				"3 | shift 0 2.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"4 | IntlBackslash 6.5 2",
+				"5 | shift 0 2.6, star 2.6 2.6, space 5.2 4.6, back 9.8 1.3, word 11.1 1.3, delete 12.4 1.3, enter 13.7 1.3"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "ansi",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"keys": [
+				"15 x 6",
+				"0 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 6, Digit7 7, Digit8 8, Digit9 9, Digit0 10, Minus 11, Equal 12, back 13 2",
+				"1 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, back 12.5 2.5",
+				"2 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, enter 12.75 2.25",
+				"3 | shift 0 2.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"4 | IntlBackslash 6.5 2",
+				"5 | alt 0 1.741, shift 1.741 2.009, star 3.75 1.607, space 5.357 4.018, back 9.375 2.143, word 11.518 1.607, enter 13.125 1.875"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "right",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "center",
+			"keys": [
+				"13 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyB 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10",
+				"3 | page 0 1.258, alt 1.258 1.363, shift 2.621 1.573, star 4.194 1.258, space 5.452 3.145, back 8.597 1.677, word 10.274 1.258, enter 11.532 1.468"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "inline",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0.5, KeyZ 1.5, KeyX 2.5, KeyC 3.5, KeyV 4.5, KeyB 5.5, KeyN 6.5, KeyM 7.5, Comma 8.5, Period 9.5, Slash 10.5",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "hide",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyB 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyB 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.846, KeyZ 0.846 0.846, KeyX 1.692 0.846, KeyC 2.538 0.846, KeyV 3.385 0.846, KeyN 4.231 0.846, KeyM 5.077 0.846, Comma 5.923 0.846, Period 6.769 0.846, Slash 7.615 0.846, KeyB 8.462 0.846, Backslash 9.308 0.846, BracketRight 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | IntlBackslash 0 0.923, KeyZ 0.923 0.923, KeyX 1.846 0.923, KeyC 2.769 0.923, KeyV 3.692 0.923, KeyB 4.615 0.923, KeyN 5.538 0.923, KeyM 6.462 0.923, Comma 7.385 0.923, Period 8.308 0.923, Slash 9.231 0.923, Backslash 10.154 0.923, BracketRight 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.846, KeyZ 0.846 0.846, KeyX 1.692 0.846, KeyC 2.538 0.846, KeyV 3.385 0.846, KeyB 4.231 0.846, KeyN 5.077 0.846, KeyM 5.923 0.846, Comma 6.769 0.846, Period 7.615 0.846, Slash 8.462 0.846, Backslash 9.308 0.846, BracketRight 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.917, KeyZ 0.917 0.917, KeyX 1.833 0.917, KeyC 2.75 0.917, KeyV 3.667 0.917, KeyN 4.583 0.917, KeyM 5.5 0.917, Comma 6.417 0.917, Period 7.333 0.917, Slash 8.25 0.917, Backslash 9.167 0.917, BracketRight 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third-swapped",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.846, KeyZ 0.846 0.846, KeyX 1.692 0.846, KeyC 2.538 0.846, KeyV 3.385 0.846, KeyN 4.231 0.846, KeyM 5.077 0.846, Comma 5.923 0.846, Period 6.769 0.846, Slash 7.615 0.846, KeyB 8.462 0.846, BracketRight 9.308 0.846, Backslash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third-swapped",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | IntlBackslash 0 0.923, KeyZ 0.923 0.923, KeyX 1.846 0.923, KeyC 2.769 0.923, KeyV 3.692 0.923, KeyB 4.615 0.923, KeyN 5.538 0.923, KeyM 6.462 0.923, Comma 7.385 0.923, Period 8.308 0.923, Slash 9.231 0.923, BracketRight 10.154 0.923, Backslash 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third-swapped",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.846, KeyZ 0.846 0.846, KeyX 1.692 0.846, KeyC 2.538 0.846, KeyV 3.385 0.846, KeyB 4.231 0.846, KeyN 5.077 0.846, KeyM 5.923 0.846, Comma 6.769 0.846, Period 7.615 0.846, Slash 8.462 0.846, BracketRight 9.308 0.846, Backslash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third-swapped",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.917, KeyZ 0.917 0.917, KeyX 1.833 0.917, KeyC 2.75 0.917, KeyV 3.667 0.917, KeyN 4.583 0.917, KeyM 5.5 0.917, Comma 6.417 0.917, Period 7.333 0.917, Slash 8.25 0.917, BracketRight 9.167 0.917, Backslash 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.846, BracketRight 0.846 0.846, IntlBackslash 1.692 0.846, KeyZ 2.538 0.846, KeyX 3.385 0.846, KeyC 4.231 0.846, KeyV 5.077 0.846, KeyN 5.923 0.846, KeyM 6.769 0.846, Comma 7.615 0.846, Period 8.462 0.846, Slash 9.308 0.846, KeyB 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | Backslash 0 0.923, BracketRight 0.923 0.923, IntlBackslash 1.846 0.923, KeyZ 2.769 0.923, KeyX 3.692 0.923, KeyC 4.615 0.923, KeyV 5.538 0.923, KeyB 6.462 0.923, KeyN 7.385 0.923, KeyM 8.308 0.923, Comma 9.231 0.923, Period 10.154 0.923, Slash 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.846, BracketRight 0.846 0.846, IntlBackslash 1.692 0.846, KeyZ 2.538 0.846, KeyX 3.385 0.846, KeyC 4.231 0.846, KeyV 5.077 0.846, KeyB 5.923 0.846, KeyN 6.769 0.846, KeyM 7.615 0.846, Comma 8.462 0.846, Period 9.308 0.846, Slash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.917, BracketRight 0.917 0.917, IntlBackslash 1.833 0.917, KeyZ 2.75 0.917, KeyX 3.667 0.917, KeyC 4.583 0.917, KeyV 5.5 0.917, KeyN 6.417 0.917, KeyM 7.333 0.917, Comma 8.25 0.917, Period 9.167 0.917, Slash 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left-swapped",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.846, Backslash 0.846 0.846, IntlBackslash 1.692 0.846, KeyZ 2.538 0.846, KeyX 3.385 0.846, KeyC 4.231 0.846, KeyV 5.077 0.846, KeyN 5.923 0.846, KeyM 6.769 0.846, Comma 7.615 0.846, Period 8.462 0.846, Slash 9.308 0.846, KeyB 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left-swapped",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | BracketRight 0 0.923, Backslash 0.923 0.923, IntlBackslash 1.846 0.923, KeyZ 2.769 0.923, KeyX 3.692 0.923, KeyC 4.615 0.923, KeyV 5.538 0.923, KeyB 6.462 0.923, KeyN 7.385 0.923, KeyM 8.308 0.923, Comma 9.231 0.923, Period 10.154 0.923, Slash 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left-swapped",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.846, Backslash 0.846 0.846, IntlBackslash 1.692 0.846, KeyZ 2.538 0.846, KeyX 3.385 0.846, KeyC 4.231 0.846, KeyV 5.077 0.846, KeyB 5.923 0.846, KeyN 6.769 0.846, KeyM 7.615 0.846, Comma 8.462 0.846, Period 9.308 0.846, Slash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left-swapped",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.917, Backslash 0.917 0.917, IntlBackslash 1.833 0.917, KeyZ 2.75 0.917, KeyX 3.667 0.917, KeyC 4.583 0.917, KeyV 5.5 0.917, KeyN 6.417 0.917, KeyM 7.333 0.917, Comma 8.25 0.917, Period 9.167 0.917, Slash 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.846, IntlBackslash 0.846 0.846, KeyZ 1.692 0.846, KeyX 2.538 0.846, KeyC 3.385 0.846, KeyV 4.231 0.846, KeyN 5.077 0.846, KeyM 5.923 0.846, Comma 6.769 0.846, Period 7.615 0.846, Slash 8.462 0.846, KeyB 9.308 0.846, BracketRight 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | Backslash 0 0.923, IntlBackslash 0.923 0.923, KeyZ 1.846 0.923, KeyX 2.769 0.923, KeyC 3.692 0.923, KeyV 4.615 0.923, KeyB 5.538 0.923, KeyN 6.462 0.923, KeyM 7.385 0.923, Comma 8.308 0.923, Period 9.231 0.923, Slash 10.154 0.923, BracketRight 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.846, IntlBackslash 0.846 0.846, KeyZ 1.692 0.846, KeyX 2.538 0.846, KeyC 3.385 0.846, KeyV 4.231 0.846, KeyB 5.077 0.846, KeyN 5.923 0.846, KeyM 6.769 0.846, Comma 7.615 0.846, Period 8.462 0.846, Slash 9.308 0.846, BracketRight 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.917, IntlBackslash 0.917 0.917, KeyZ 1.833 0.917, KeyX 2.75 0.917, KeyC 3.667 0.917, KeyV 4.583 0.917, KeyN 5.5 0.917, KeyM 6.417 0.917, Comma 7.333 0.917, Period 8.25 0.917, Slash 9.167 0.917, BracketRight 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides-swapped",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.846, IntlBackslash 0.846 0.846, KeyZ 1.692 0.846, KeyX 2.538 0.846, KeyC 3.385 0.846, KeyV 4.231 0.846, KeyN 5.077 0.846, KeyM 5.923 0.846, Comma 6.769 0.846, Period 7.615 0.846, Slash 8.462 0.846, KeyB 9.308 0.846, Backslash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides-swapped",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | BracketRight 0 0.923, IntlBackslash 0.923 0.923, KeyZ 1.846 0.923, KeyX 2.769 0.923, KeyC 3.692 0.923, KeyV 4.615 0.923, KeyB 5.538 0.923, KeyN 6.462 0.923, KeyM 7.385 0.923, Comma 8.308 0.923, Period 9.231 0.923, Slash 10.154 0.923, Backslash 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides-swapped",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.846, IntlBackslash 0.846 0.846, KeyZ 1.692 0.846, KeyX 2.538 0.846, KeyC 3.385 0.846, KeyV 4.231 0.846, KeyB 5.077 0.846, KeyN 5.923 0.846, KeyM 6.769 0.846, Comma 7.615 0.846, Period 8.462 0.846, Slash 9.308 0.846, Backslash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides-swapped",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.917, IntlBackslash 0.917 0.917, KeyZ 1.833 0.917, KeyX 2.75 0.917, KeyC 3.667 0.917, KeyV 4.583 0.917, KeyN 5.5 0.917, KeyM 6.417 0.917, Comma 7.333 0.917, Period 8.25 0.917, Slash 9.167 0.917, Backslash 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "right",
+			"keys": [
+				"14.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.4, =7 8.8 1.4, =8 10.2 1.4, =9 11.6 1.4, =0 13 1.4",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"3 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4, KeyB 12.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "center",
+			"keys": [
+				"14.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.4, =7 8.8 1.4, =8 10.2 1.4, =9 11.6 1.4, =0 13 1.4",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"3 | IntlBackslash 0 0.833, KeyZ 0.833 0.833, KeyX 1.667 0.833, KeyC 2.5 0.833, KeyV 3.333 0.833, KeyB 4.167 0.833, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "inline",
+			"keys": [
+				"14.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.4, =7 8.8 1.4, =8 10.2 1.4, =9 11.6 1.4, =0 13 1.4",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"3 | IntlBackslash 0 0.833, KeyZ 0.833 0.833, KeyX 1.667 0.833, KeyC 2.5 0.833, KeyV 3.333 0.833, KeyB 4.167 0.833, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "hide",
+			"keys": [
+				"14.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.4, =7 8.8 1.4, =8 10.2 1.4, =9 11.6 1.4, =0 13 1.4",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"3 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "right",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "center",
+			"keys": [
+				"13 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyB 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10",
+				"3 | page 0 1.258, alt 1.258 1.363, shift 2.621 1.573, star 4.194 1.258, space 5.452 3.145, back 8.597 1.677, word 10.274 1.258, enter 11.532 1.468"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "inline",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0.5, KeyZ 1.5, KeyX 2.5, KeyC 3.5, KeyV 4.5, KeyB 5.5, KeyN 6.5, KeyM 7.5, Comma 8.5, Period 9.5, Slash 10.5",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "hide",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyB 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyB 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.846, KeyZ 0.846 0.846, KeyX 1.692 0.846, KeyC 2.538 0.846, KeyV 3.385 0.846, KeyN 4.231 0.846, KeyM 5.077 0.846, Comma 5.923 0.846, Period 6.769 0.846, Slash 7.615 0.846, KeyB 8.462 0.846, Backslash 9.308 0.846, BracketRight 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | IntlBackslash 0 0.923, KeyZ 0.923 0.923, KeyX 1.846 0.923, KeyC 2.769 0.923, KeyV 3.692 0.923, KeyB 4.615 0.923, KeyN 5.538 0.923, KeyM 6.462 0.923, Comma 7.385 0.923, Period 8.308 0.923, Slash 9.231 0.923, Backslash 10.154 0.923, BracketRight 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.846, KeyZ 0.846 0.846, KeyX 1.692 0.846, KeyC 2.538 0.846, KeyV 3.385 0.846, KeyB 4.231 0.846, KeyN 5.077 0.846, KeyM 5.923 0.846, Comma 6.769 0.846, Period 7.615 0.846, Slash 8.462 0.846, Backslash 9.308 0.846, BracketRight 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.917, KeyZ 0.917 0.917, KeyX 1.833 0.917, KeyC 2.75 0.917, KeyV 3.667 0.917, KeyN 4.583 0.917, KeyM 5.5 0.917, Comma 6.417 0.917, Period 7.333 0.917, Slash 8.25 0.917, Backslash 9.167 0.917, BracketRight 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third-swapped",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.846, KeyZ 0.846 0.846, KeyX 1.692 0.846, KeyC 2.538 0.846, KeyV 3.385 0.846, KeyN 4.231 0.846, KeyM 5.077 0.846, Comma 5.923 0.846, Period 6.769 0.846, Slash 7.615 0.846, KeyB 8.462 0.846, BracketRight 9.308 0.846, Backslash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third-swapped",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | IntlBackslash 0 0.923, KeyZ 0.923 0.923, KeyX 1.846 0.923, KeyC 2.769 0.923, KeyV 3.692 0.923, KeyB 4.615 0.923, KeyN 5.538 0.923, KeyM 6.462 0.923, Comma 7.385 0.923, Period 8.308 0.923, Slash 9.231 0.923, BracketRight 10.154 0.923, Backslash 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third-swapped",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.846, KeyZ 0.846 0.846, KeyX 1.692 0.846, KeyC 2.538 0.846, KeyV 3.385 0.846, KeyB 4.231 0.846, KeyN 5.077 0.846, KeyM 5.923 0.846, Comma 6.769 0.846, Period 7.615 0.846, Slash 8.462 0.846, BracketRight 9.308 0.846, Backslash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third-swapped",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | IntlBackslash 0 0.917, KeyZ 0.917 0.917, KeyX 1.833 0.917, KeyC 2.75 0.917, KeyV 3.667 0.917, KeyN 4.583 0.917, KeyM 5.5 0.917, Comma 6.417 0.917, Period 7.333 0.917, Slash 8.25 0.917, BracketRight 9.167 0.917, Backslash 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.846, BracketRight 0.846 0.846, IntlBackslash 1.692 0.846, KeyZ 2.538 0.846, KeyX 3.385 0.846, KeyC 4.231 0.846, KeyV 5.077 0.846, KeyN 5.923 0.846, KeyM 6.769 0.846, Comma 7.615 0.846, Period 8.462 0.846, Slash 9.308 0.846, KeyB 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | Backslash 0 0.923, BracketRight 0.923 0.923, IntlBackslash 1.846 0.923, KeyZ 2.769 0.923, KeyX 3.692 0.923, KeyC 4.615 0.923, KeyV 5.538 0.923, KeyB 6.462 0.923, KeyN 7.385 0.923, KeyM 8.308 0.923, Comma 9.231 0.923, Period 10.154 0.923, Slash 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.846, BracketRight 0.846 0.846, IntlBackslash 1.692 0.846, KeyZ 2.538 0.846, KeyX 3.385 0.846, KeyC 4.231 0.846, KeyV 5.077 0.846, KeyB 5.923 0.846, KeyN 6.769 0.846, KeyM 7.615 0.846, Comma 8.462 0.846, Period 9.308 0.846, Slash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.917, BracketRight 0.917 0.917, IntlBackslash 1.833 0.917, KeyZ 2.75 0.917, KeyX 3.667 0.917, KeyC 4.583 0.917, KeyV 5.5 0.917, KeyN 6.417 0.917, KeyM 7.333 0.917, Comma 8.25 0.917, Period 9.167 0.917, Slash 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left-swapped",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.846, Backslash 0.846 0.846, IntlBackslash 1.692 0.846, KeyZ 2.538 0.846, KeyX 3.385 0.846, KeyC 4.231 0.846, KeyV 5.077 0.846, KeyN 5.923 0.846, KeyM 6.769 0.846, Comma 7.615 0.846, Period 8.462 0.846, Slash 9.308 0.846, KeyB 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left-swapped",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | BracketRight 0 0.923, Backslash 0.923 0.923, IntlBackslash 1.846 0.923, KeyZ 2.769 0.923, KeyX 3.692 0.923, KeyC 4.615 0.923, KeyV 5.538 0.923, KeyB 6.462 0.923, KeyN 7.385 0.923, KeyM 8.308 0.923, Comma 9.231 0.923, Period 10.154 0.923, Slash 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left-swapped",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.846, Backslash 0.846 0.846, IntlBackslash 1.692 0.846, KeyZ 2.538 0.846, KeyX 3.385 0.846, KeyC 4.231 0.846, KeyV 5.077 0.846, KeyB 5.923 0.846, KeyN 6.769 0.846, KeyM 7.615 0.846, Comma 8.462 0.846, Period 9.308 0.846, Slash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "left-swapped",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.917, Backslash 0.917 0.917, IntlBackslash 1.833 0.917, KeyZ 2.75 0.917, KeyX 3.667 0.917, KeyC 4.583 0.917, KeyV 5.5 0.917, KeyN 6.417 0.917, KeyM 7.333 0.917, Comma 8.25 0.917, Period 9.167 0.917, Slash 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.846, IntlBackslash 0.846 0.846, KeyZ 1.692 0.846, KeyX 2.538 0.846, KeyC 3.385 0.846, KeyV 4.231 0.846, KeyN 5.077 0.846, KeyM 5.923 0.846, Comma 6.769 0.846, Period 7.615 0.846, Slash 8.462 0.846, KeyB 9.308 0.846, BracketRight 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | Backslash 0 0.923, IntlBackslash 0.923 0.923, KeyZ 1.846 0.923, KeyX 2.769 0.923, KeyC 3.692 0.923, KeyV 4.615 0.923, KeyB 5.538 0.923, KeyN 6.462 0.923, KeyM 7.385 0.923, Comma 8.308 0.923, Period 9.231 0.923, Slash 10.154 0.923, BracketRight 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.846, IntlBackslash 0.846 0.846, KeyZ 1.692 0.846, KeyX 2.538 0.846, KeyC 3.385 0.846, KeyV 4.231 0.846, KeyB 5.077 0.846, KeyN 5.923 0.846, KeyM 6.769 0.846, Comma 7.615 0.846, Period 8.462 0.846, Slash 9.308 0.846, BracketRight 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | Backslash 0 0.917, IntlBackslash 0.917 0.917, KeyZ 1.833 0.917, KeyX 2.75 0.917, KeyC 3.667 0.917, KeyV 4.583 0.917, KeyN 5.5 0.917, KeyM 6.417 0.917, Comma 7.333 0.917, Period 8.25 0.917, Slash 9.167 0.917, BracketRight 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides-swapped",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.846, IntlBackslash 0.846 0.846, KeyZ 1.692 0.846, KeyX 2.538 0.846, KeyC 3.385 0.846, KeyV 4.231 0.846, KeyN 5.077 0.846, KeyM 5.923 0.846, Comma 6.769 0.846, Period 7.615 0.846, Slash 8.462 0.846, KeyB 9.308 0.846, Backslash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides-swapped",
+			"middle": "center",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"2 | BracketRight 0 0.923, IntlBackslash 0.923 0.923, KeyZ 1.846 0.923, KeyX 2.769 0.923, KeyC 3.692 0.923, KeyV 4.615 0.923, KeyB 5.538 0.923, KeyN 6.462 0.923, KeyM 7.385 0.923, Comma 8.308 0.923, Period 9.231 0.923, Slash 10.154 0.923, Backslash 11.077 0.923",
+				"3 | page 0 1.161, alt 1.161 1.258, shift 2.419 1.452, star 3.871 1.161, space 5.032 2.903, back 7.935 1.548, word 9.484 1.161, enter 10.645 1.355"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides-swapped",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.846, IntlBackslash 0.846 0.846, KeyZ 1.692 0.846, KeyX 2.538 0.846, KeyC 3.385 0.846, KeyV 4.231 0.846, KeyB 5.077 0.846, KeyN 5.923 0.846, KeyM 6.769 0.846, Comma 7.615 0.846, Period 8.462 0.846, Slash 9.308 0.846, Backslash 10.154 0.846",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "sides-swapped",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | BracketRight 0 0.917, IntlBackslash 0.917 0.917, KeyZ 1.833 0.917, KeyX 2.75 0.917, KeyC 3.667 0.917, KeyV 4.583 0.917, KeyN 5.5 0.917, KeyM 6.417 0.917, Comma 7.333 0.917, Period 8.25 0.917, Slash 9.167 0.917, Backslash 10.083 0.917",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "right",
+			"keys": [
+				"14.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.4, =7 8.8 1.4, =8 10.2 1.4, =9 11.6 1.4, =0 13 1.4",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"3 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4, KeyB 12.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "center",
+			"keys": [
+				"14.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.4, =7 8.8 1.4, =8 10.2 1.4, =9 11.6 1.4, =0 13 1.4",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"3 | IntlBackslash 0 0.833, KeyZ 0.833 0.833, KeyX 1.667 0.833, KeyC 2.5 0.833, KeyV 3.333 0.833, KeyB 4.167 0.833, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "inline",
+			"keys": [
+				"14.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.4, =7 8.8 1.4, =8 10.2 1.4, =9 11.6 1.4, =0 13 1.4",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"3 | IntlBackslash 0 0.833, KeyZ 0.833 0.833, KeyX 1.667 0.833, KeyC 2.5 0.833, KeyV 3.333 0.833, KeyB 4.167 0.833, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "hide",
+			"keys": [
+				"14.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.4, =7 8.8 1.4, =8 10.2 1.4, =9 11.6 1.4, =0 13 1.4",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4, BracketRight 13.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4, Backslash 13.4",
+				"3 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3.5, back 10.9 1.167, word 12.067 1.167, enter 13.233 1.167"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "center",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "show",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "center",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "hide",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "right",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0.5, KeyX 1.5, KeyC 2.5, KeyV 3.5, KeyB 4.5, KeyN 5.5, KeyM 6.5, Comma 7.5, Period 8.5, Slash 9.5",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "center",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0.5, KeyX 1.5, KeyC 2.5, KeyV 3.5, KeyB 4.5, KeyN 5.5, KeyM 6.5, Comma 7.5, Period 8.5, Slash 9.5",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "inline",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0.5, KeyX 1.5, KeyC 2.5, KeyV 3.5, KeyB 4.5, KeyN 5.5, KeyM 6.5, Comma 7.5, Period 8.5, Slash 9.5",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 0,
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"last": "third",
+			"middle": "hide",
+			"keys": [
+				"11 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0.5, KeyX 1.5, KeyC 2.5, KeyV 3.5, KeyB 4.5, KeyN 5.5, KeyM 6.5, Comma 7.5, Period 8.5, Slash 9.5",
+				"3 | page 0 1.065, alt 1.065 1.153, shift 2.218 1.331, star 3.548 1.065, space 4.613 2.661, back 7.274 1.419, word 8.694 1.065, enter 9.758 1.242"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "right",
+			"keys": [
+				"13.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.2, =7 8.6 1.2, =8 9.8 1.2, =9 11 1.2, =0 12.2 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3, back 10.4, word 11.4, enter 12.4"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "center",
+			"keys": [
+				"13.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.2, =7 8.6 1.2, =8 9.8 1.2, =9 11 1.2, =0 12.2 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3, back 10.4, word 11.4, enter 12.4"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "inline",
+			"keys": [
+				"13.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.2, =7 8.6 1.2, =8 9.8 1.2, =9 11 1.2, =0 12.2 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3, back 10.4, word 11.4, enter 12.4"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"gap": 2.4,
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"middle": "hide",
+			"keys": [
+				"13.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.2, =7 8.6 1.2, =8 9.8 1.2, =9 11 1.2, =0 12.2 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.833, shift 0.833 0.833, star 1.667 0.833, space 2.5 2.5, space 7.4 3, back 10.4, word 11.4, enter 12.4"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": false,
+			"row": "left,space,back",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | page 0 2.118, left 2.118 1.765, star 3.882 2.118, space 6 1.765, back 7.765 1.765, enter 9.529 2.471"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"digits": true,
+			"row": "left,space,back",
+			"gap": 2.4,
+			"keys": [
+				"13.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.2, =7 8.6 1.2, =8 9.8 1.2, =9 11 1.2, =0 12.2 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | left 0 2.393, star 2.393 2.871, space 5.264 2.393, back 7.657 2.393, enter 10.05 3.35"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": false,
+			"row": "",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | page 0 1.636, space 1.636 5.455, star 7.091 1.636, back 8.727 1.364, enter 10.091 1.909"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"digits": true,
+			"row": "",
+			"gap": 2.4,
+			"keys": [
+				"13.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.2, =7 8.6 1.2, =8 9.8 1.2, =9 11 1.2, =0 12.2 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | space 0 7.053, star 7.053 2.116, back 9.168 1.763, enter 10.932 2.468"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": false,
+			"row": "even,shift,star,space,back,word,delete,enter",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | page 0 1.6, shift 1.6 1.6, star 3.2 1.6, space 4.8 2.4, back 7.2 1.2, word 8.4 1.2, delete 9.6 1.2, enter 10.8 1.2"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"digits": true,
+			"row": "even,shift,star,space,back,word,delete,enter",
+			"gap": 2.4,
+			"keys": [
+				"13.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.2, =7 8.6 1.2, =8 9.8 1.2, =9 11 1.2, =0 12.2 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | shift 0 2.6, star 2.6 2.6, space 5.2 3, back 8.2 1.3, word 9.5 1.3, delete 10.8 1.3, enter 12.1 1.3"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": false,
+			"row": "even,updown,star,back,enter,shift",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | page 0 2, up 2 2 0.5, star 4 2, back 6 2, enter 8 2, shift 10 2",
+				"3.5 | down 2 2 0.5"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"digits": true,
+			"row": "even,updown,star,back,enter,shift",
+			"gap": 2.4,
+			"keys": [
+				"13.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.2, =7 8.6 1.2, =8 9.8 1.2, =9 11 1.2, =0 12.2 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | up 0 2.68 0.5, star 2.68 2.68, back 5.36 2.68, enter 8.04 2.68, shift 10.72 2.68",
+				"4.5 | down 0 2.68 0.5"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": false,
+			"row": "text=ok=O:1,page,space:3,text=%C3%A9=:2,back",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | =ok 0 1.132, star 1.132 1.358, page 2.491 1.132, space 3.623 3.396, =é 7.019 2.264, back 9.283 1.132, enter 10.415 1.585"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"digits": true,
+			"row": "text=ok=O:1,page,space:3,text=%C3%A9=:2,back",
+			"gap": 2.4,
+			"keys": [
+				"13.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.2, =7 8.6 1.2, =8 9.8 1.2, =9 11 1.2, =0 12.2 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | =ok 0 1.264, star 1.264 1.517, page 2.781 1.264, space 4.045 3.792, =é 7.838 2.528, back 10.366 1.264, enter 11.63 1.77"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": false,
+			"row": "alt,shift,star,left,updown,right,space:9,tab,undo,redo,copy,paste,back,word,enter",
+			"keys": [
+				"12 x 4",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | page 0 0.595, alt 0.595 0.496, shift 1.091 0.496, star 1.587 0.496, left 2.083 0.496, up 2.579 0.496 0.5, right 3.074 0.496, space 3.57 4.463, tab 8.033 0.496, undo 8.529 0.496, redo 9.025 0.496, copy 9.521 0.496, paste 10.017 0.496, back 10.512 0.496, word 11.008 0.496, enter 11.504 0.496",
+				"3.5 | down 2.579 0.496 0.5"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt,shift,star,left,updown,right,space:9,tab,undo,redo,copy,paste,back,word,enter",
+			"gap": 2.4,
+			"keys": [
+				"13.4 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 7.4 1.2, =7 8.6 1.2, =8 9.8 1.2, =9 11 1.2, =0 12.2 1.2",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 7.4, KeyU 8.4, KeyI 9.4, KeyO 10.4, KeyP 11.4, BracketLeft 12.4",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 7.4, KeyJ 8.4, KeyK 9.4, KeyL 10.4, Semicolon 11.4, Quote 12.4",
+				"3 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 7.4, KeyM 8.4, Comma 9.4, Period 10.4, Slash 11.4",
+				"4 | alt 0 0.583, shift 0.583 0.583, star 1.165 0.583, left 1.748 0.583, up 2.33 0.583 0.5, right 2.913 0.583, space 3.496 5.243, tab 8.739 0.583, undo 9.322 0.583, redo 9.904 0.583, copy 10.487 0.583, paste 11.07 0.583, back 11.652 0.583, word 12.235 0.583, enter 12.817 0.583",
+				"4.5 | down 2.33 0.583 0.5"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "keyboard",
+			"beyond": "keyboard",
+			"keys": [
+				"14 x 4",
+				"0 | tab 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12, back 13",
+				"1 | caps 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12, enter 13",
+				"2 | shift 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11, delete 13",
+				"3 | page 0 1.355, alt 1.355 1.468, shift 2.823 1.694, star 4.516 1.355, space 5.871 3.387, back 9.258 1.806, word 11.065 1.355, enter 12.419 1.581"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "keyboard",
+			"beyond": "keyboard",
+			"keys": [
+				"14 x 5",
+				"0 | Backquote 0, =1 1 1.2, =2 2.2 1.2, =3 3.4 1.2, =4 4.6 1.2, =5 5.8 1.2, =6 7 1.2, =7 8.2 1.2, =8 9.4 1.2, =9 10.6 1.2, =0 11.8 1.2, Equal 13",
+				"1 | tab 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12, back 13",
+				"2 | caps 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12, enter 13",
+				"3 | shift 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11, delete 13",
+				"4 | alt 0 1.625, shift 1.625 1.875, star 3.5 1.5, space 5 3.75, back 8.75 2, word 10.75 1.5, enter 12.25 1.75"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "keyboard",
+			"beyond": "keyboard",
+			"keys": [
+				"14 x 4",
+				"0 | tab 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12, back 13",
+				"1 | caps 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12, enter 13",
+				"2 | shift 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11, delete 13",
+				"3 | page 0 1.355, alt 1.355 1.468, shift 2.823 1.694, star 4.516 1.355, space 5.871 3.387, back 9.258 1.806, word 11.065 1.355, enter 12.419 1.581"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "keyboard",
+			"beyond": "keyboard",
+			"keys": [
+				"14 x 5",
+				"0 | Backquote 0, =1 1 1.2, =2 2.2 1.2, =3 3.4 1.2, =4 4.6 1.2, =5 5.8 1.2, =6 7 1.2, =7 8.2 1.2, =8 9.4 1.2, =9 10.6 1.2, =0 11.8 1.2, Equal 13",
+				"1 | tab 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12, back 13",
+				"2 | caps 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12, enter 13",
+				"3 | shift 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11, delete 13",
+				"4 | alt 0 1.625, shift 1.625 1.875, star 3.5 1.5, space 5 3.75, back 8.75 2, word 10.75 1.5, enter 12.25 1.75"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "undo,back,word,delete",
+			"beyond": "undo,back,word,delete",
+			"keys": [
+				"14 x 4",
+				"0 | back 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12, back 13",
+				"1 | word 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12, word 13",
+				"2 | delete 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11, delete 13",
+				"3 | page 0 1.355, alt 1.355 1.468, shift 2.823 1.694, star 4.516 1.355, space 5.871 3.387, back 9.258 1.806, word 11.065 1.355, enter 12.419 1.581"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "undo,back,word,delete",
+			"beyond": "undo,back,word,delete",
+			"keys": [
+				"14 x 5",
+				"0 | undo 0, =1 1 1.2, =2 2.2 1.2, =3 3.4 1.2, =4 4.6 1.2, =5 5.8 1.2, =6 7 1.2, =7 8.2 1.2, =8 9.4 1.2, =9 10.6 1.2, =0 11.8 1.2, undo 13",
+				"1 | back 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12, back 13",
+				"2 | word 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12, word 13",
+				"3 | delete 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11, delete 13",
+				"4 | alt 0 1.625, shift 1.625 1.875, star 3.5 1.5, space 5 3.75, back 8.75 2, word 10.75 1.5, enter 12.25 1.75"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "undo,back,word,delete",
+			"beyond": "undo,back,word,delete",
+			"keys": [
+				"14 x 4",
+				"0 | back 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12, back 13",
+				"1 | word 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12, word 13",
+				"2 | delete 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11, delete 13",
+				"3 | page 0 1.355, alt 1.355 1.468, shift 2.823 1.694, star 4.516 1.355, space 5.871 3.387, back 9.258 1.806, word 11.065 1.355, enter 12.419 1.581"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "undo,back,word,delete",
+			"beyond": "undo,back,word,delete",
+			"keys": [
+				"14 x 5",
+				"0 | undo 0, =1 1 1.2, =2 2.2 1.2, =3 3.4 1.2, =4 4.6 1.2, =5 5.8 1.2, =6 7 1.2, =7 8.2 1.2, =8 9.4 1.2, =9 10.6 1.2, =0 11.8 1.2, undo 13",
+				"1 | back 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12, back 13",
+				"2 | word 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12, word 13",
+				"3 | delete 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11, delete 13",
+				"4 | alt 0 1.625, shift 1.625 1.875, star 3.5 1.5, space 5 3.75, back 8.75 2, word 10.75 1.5, enter 12.25 1.75"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "layout=Backquote,cut,copy,paste",
+			"keys": [
+				"13 x 4",
+				"0 | cut 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12",
+				"1 | copy 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12",
+				"2 | paste 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11",
+				"3 | page 0 1.258, alt 1.258 1.363, shift 2.621 1.573, star 4.194 1.258, space 5.452 3.145, back 8.597 1.677, word 10.274 1.258, enter 11.532 1.468"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "layout=Backquote,cut,copy,paste",
+			"keys": [
+				"13 x 5",
+				"0 | Backquote 0, =1 1 1.2, =2 2.2 1.2, =3 3.4 1.2, =4 4.6 1.2, =5 5.8 1.2, =6 7 1.2, =7 8.2 1.2, =8 9.4 1.2, =9 10.6 1.2, =0 11.8 1.2",
+				"1 | cut 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12",
+				"2 | copy 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12",
+				"3 | paste 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11",
+				"4 | alt 0 1.509, shift 1.509 1.741, star 3.25 1.393, space 4.643 3.482, back 8.125 1.857, word 9.982 1.393, enter 11.375 1.625"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"digits": false,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "layout=Backquote,cut,copy,paste",
+			"keys": [
+				"13 x 4",
+				"0 | cut 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12",
+				"1 | copy 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12",
+				"2 | paste 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11",
+				"3 | page 0 1.258, alt 1.258 1.363, shift 2.621 1.573, star 4.194 1.258, space 5.452 3.145, back 8.597 1.677, word 10.274 1.258, enter 11.532 1.468"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"before": "layout=Backquote,cut,copy,paste",
+			"keys": [
+				"13 x 5",
+				"0 | Backquote 0, =1 1 1.2, =2 2.2 1.2, =3 3.4 1.2, =4 4.6 1.2, =5 5.8 1.2, =6 7 1.2, =7 8.2 1.2, =8 9.4 1.2, =9 10.6 1.2, =0 11.8 1.2",
+				"1 | cut 0, KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10, BracketLeft 11, BracketRight 12",
+				"2 | copy 0, KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11, Backslash 12",
+				"3 | paste 0, IntlBackslash 1, KeyZ 2, KeyX 3, KeyC 4, KeyV 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, KeyB 11",
+				"4 | alt 0 1.509, shift 1.509 1.741, star 3.25 1.393, space 4.643 3.482, back 8.125 1.857, word 9.982 1.393, enter 11.375 1.625"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"zero": "layout=Minus",
+			"keys": [
+				"12 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 5, =7 6, =8 7, =9 8, =0 9, Minus 10, Equal 11",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"3 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"4 | alt 0 1.393, shift 1.393 1.607, star 3 1.286, space 4.286 3.214, back 7.5 1.714, word 9.214 1.286, enter 10.5 1.5"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"zero": "undo,redo",
+			"keys": [
+				"12 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 5, =7 6, =8 7, =9 8, =0 9, undo 10, redo 11",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"3 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"4 | alt 0 1.393, shift 1.393 1.607, star 3 1.286, space 4.286 3.214, back 7.5 1.714, word 9.214 1.286, enter 10.5 1.5"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"zero": "text=a=b,redo",
+			"keys": [
+				"12 x 5",
+				"0 | =1 0, =2 1, =3 2, =4 3, =5 4, =6 5, =7 6, =8 7, =9 8, =0 9, =a 10, redo 11",
+				"1 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"2 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"3 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"4 | alt 0 1.393, shift 1.393 1.607, star 3 1.286, space 4.286 3.214, back 7.5 1.714, word 9.214 1.286, enter 10.5 1.5"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"sunk": true,
+			"keys": [
+				"12 x 5",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10, BracketRight 11",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10, Backslash 11",
+				"2 | IntlBackslash 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9, KeyB 10",
+				"3 | alt 0 1.393, shift 1.393 1.607, star 3 1.286, space 4.286 3.214, back 7.5 1.714, word 9.214 1.286, enter 10.5 1.5",
+				"4 | =1 0 1.2, =2 1.2 1.2, =3 2.4 1.2, =4 3.6 1.2, =5 4.8 1.2, =6 6 1.2, =7 7.2 1.2, =8 8.4 1.2, =9 9.6 1.2, =0 10.8 1.2"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "iso",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"sunk": true,
+			"keys": [
+				"15 x 5",
+				"0 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, BracketRight 12.5, enter 13.75 1.25 2",
+				"1 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, Backslash 12.75",
+				"2 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"3 | alt 0 1.741, shift 1.741 2.009, star 3.75 1.607, space 5.357 4.018, back 9.375 2.143, word 11.518 1.607, enter 13.125 1.875",
+				"4 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 6, Digit7 7, Digit8 8, Digit9 9, Digit0 10, Minus 11, Equal 12, back 13 2"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "compact",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"sunk": true,
+			"keys": [
+				"11 x 5",
+				"0 | KeyQ 0, KeyW 1, KeyE 2, KeyR 3, KeyT 4, KeyY 5, KeyU 6, KeyI 7, KeyO 8, KeyP 9, BracketLeft 10",
+				"1 | KeyA 0, KeyS 1, KeyD 2, KeyF 3, KeyG 4, KeyH 5, KeyJ 6, KeyK 7, KeyL 8, Semicolon 9, Quote 10",
+				"2 | KeyZ 0, KeyX 1, KeyC 2, KeyV 3, KeyB 4, KeyN 5, KeyM 6, Comma 7, Period 8, Slash 9",
+				"3 | alt 0 1.277, shift 1.277 1.473, star 2.75 1.179, space 3.929 2.946, back 6.875 1.571, word 8.446 1.179, enter 9.625 1.375",
+				"4 | =1 0 1.1, =2 1.1 1.1, =3 2.2 1.1, =4 3.3 1.1, =5 4.4 1.1, =6 5.5 1.1, =7 6.6 1.1, =8 7.7 1.1, =9 8.8 1.1, =0 9.9 1.1"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "iso",
+			"digits": true,
+			"row": "alt:1.3,shift:1.5,star:1.2,space:3,back:1.6,word:1.2,enter:1.4",
+			"sunk": true,
+			"keys": [
+				"15 x 5",
+				"0 | tab 0 1.5, KeyQ 1.5, KeyW 2.5, KeyE 3.5, KeyR 4.5, KeyT 5.5, KeyY 6.5, KeyU 7.5, KeyI 8.5, KeyO 9.5, KeyP 10.5, BracketLeft 11.5, BracketRight 12.5, enter 13.75 1.25 2",
+				"1 | caps 0 1.75, KeyA 1.75, KeyS 2.75, KeyD 3.75, KeyF 4.75, KeyG 5.75, KeyH 6.75, KeyJ 7.75, KeyK 8.75, KeyL 9.75, Semicolon 10.75, Quote 11.75, Backslash 12.75",
+				"2 | shift 0 1.25, IntlBackslash 1.25, KeyZ 2.25, KeyX 3.25, KeyC 4.25, KeyV 5.25, KeyB 6.25, KeyN 7.25, KeyM 8.25, Comma 9.25, Period 10.25, Slash 11.25, shift 12.25 2.75",
+				"3 | alt 0 1.741, shift 1.741 2.009, star 3.75 1.607, space 5.357 4.018, back 9.375 2.143, word 11.518 1.607, enter 13.125 1.875",
+				"4 | Backquote 0, Digit1 1, Digit2 2, Digit3 3, Digit4 4, Digit5 5, Digit6 6, Digit7 7, Digit8 8, Digit9 9, Digit0 10, Minus 11, Equal 12, back 13 2"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "corne",
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"gap": 0,
+			"keys": [
+				"12 x 6.3",
+				"0 | =1 0 1.2, =2 1.2 1.2, =3 2.4 1.2, =4 3.6 1.2, =5 4.8 1.2, =6 6 1.2, =7 7.2 1.2, =8 8.4 1.2, =9 9.6 1.2, =0 10.8 1.2",
+				"1 | KeyE 3, KeyI 8",
+				"1.1 | KeyW 2, KeyR 4, KeyU 7, KeyO 9",
+				"1.2 | KeyT 5, KeyY 6",
+				"1.3 | KeyQ 1, KeyP 10",
+				"2 | KeyD 3, KeyK 8",
+				"2.1 | KeyS 2, KeyF 4, KeyJ 7, KeyL 9",
+				"2.2 | KeyG 5, KeyH 6",
+				"2.3 | KeyA 1, Semicolon 10, Quote 11",
+				"3 | KeyX 3, Comma 8",
+				"3.1 | KeyZ 2, KeyC 4, KeyM 7, Period 9",
+				"3.2 | KeyV 5, KeyN 6",
+				"3.3 | shift 0, IntlBackslash 1, Slash 10, shift 11",
+				"4.3 | BracketLeft 2 2, BracketRight 4 2, Backslash 6 2, KeyB 8 2",
+				"5.3 | alt 0, shift 1, star 2, space 3 3, space 6 3, back 9, word 10, enter 11"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "corne",
+			"digits": true,
+			"row": "even,shift,star,space,back,word,delete,enter",
+			"sunk": true,
+			"keys": [
+				"12 x 6.3",
+				"0 | KeyE 3, KeyI 8",
+				"0.1 | KeyW 2, KeyR 4, KeyU 7, KeyO 9",
+				"0.2 | KeyT 5, KeyY 6",
+				"0.3 | KeyQ 1, KeyP 10",
+				"1 | KeyD 3, KeyK 8",
+				"1.1 | KeyS 2, KeyF 4, KeyJ 7, KeyL 9",
+				"1.2 | KeyG 5, KeyH 6",
+				"1.3 | KeyA 1, Semicolon 10, Quote 11",
+				"2 | KeyX 3, Comma 8",
+				"2.1 | KeyZ 2, KeyC 4, KeyM 7, Period 9",
+				"2.2 | KeyV 5, KeyN 6",
+				"2.3 | shift 0, IntlBackslash 1, Slash 10, shift 11",
+				"3.3 | BracketLeft 2 2, BracketRight 4 2, Backslash 6 2, KeyB 8 2",
+				"4.3 | shift 0 2.4, star 2.4 2.4, space 4.8 2.4, back 7.2 1.2, word 8.4 1.2, delete 9.6 1.2, enter 10.8 1.2",
+				"5.3 | =1 0 1.2, =2 1.2 1.2, =3 2.4 1.2, =4 3.6 1.2, =5 4.8 1.2, =6 6 1.2, =7 7.2 1.2, =8 8.4 1.2, =9 9.6 1.2, =0 10.8 1.2"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "planck",
+			"digits": false,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"gap": 2.4,
+			"keys": [
+				"14.4 x 5",
+				"0 | KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 8.4, KeyU 9.4, KeyI 10.4, KeyO 11.4, KeyP 12.4",
+				"1 | KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 8.4, KeyJ 9.4, KeyK 10.4, KeyL 11.4, Semicolon 12.4, Quote 13.4",
+				"2 | shift 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyB 5, KeyN 8.4, KeyM 9.4, Comma 10.4, Period 11.4, Slash 12.4, shift 13.4",
+				"3 | Digit2 2.2 2, Digit7 4.2 2, Digit9 6.2 2, Digit0 8.2 2, BracketLeft 10.2 2",
+				"4 | page 0, alt 1 0.833, shift 1.833 0.833, star 2.667 0.833, space 3.5 2.5, space 8.4 3, back 11.4, word 12.4, enter 13.4"
+			]
+		},
+		{
+			"layout": "qwerty",
+			"shape": "planck",
+			"digits": true,
+			"row": "even,shift,star,space,back,word,delete,enter",
+			"sunk": false,
+			"keys": [
+				"12 x 5",
+				"0 | =1 0 1.2, =2 1.2 1.2, =3 2.4 1.2, =4 3.6 1.2, =5 4.8 1.2, =6 6 1.2, =7 7.2 1.2, =8 8.4 1.2, =9 9.6 1.2, =0 10.8 1.2",
+				"1 | KeyQ 1, KeyW 2, KeyE 3, KeyR 4, KeyT 5, KeyY 6, KeyU 7, KeyI 8, KeyO 9, KeyP 10",
+				"2 | KeyA 1, KeyS 2, KeyD 3, KeyF 4, KeyG 5, KeyH 6, KeyJ 7, KeyK 8, KeyL 9, Semicolon 10, Quote 11",
+				"3 | shift 0, KeyZ 1, KeyX 2, KeyC 3, KeyV 4, KeyB 5, KeyN 6, KeyM 7, Comma 8, Period 9, Slash 10, shift 11",
+				"4 | shift 0 2.4, star 2.4 2.4, space 4.8 2.4, back 7.2 1.2, word 8.4 1.2, delete 9.6 1.2, enter 10.8 1.2"
+			]
+		},
+		{
+			"layout": "bepo",
+			"shape": "ergodox",
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"gap": 2.4,
+			"keys": [
+				"16.9 x 6.375",
+				"0 | Digit3 3.25, Digit8 12.65",
+				"0.125 | Digit2 2.25, Digit4 4.25, Digit7 11.65, Digit9 13.65",
+				"0.25 | Digit5 5.25, Minus 6.25, Equal 9.65, Digit6 10.65",
+				"0.375 | Digit1 1.25, Digit0 14.65",
+				"1 | KeyE 3.25, KeyI 12.65",
+				"1.125 | KeyW 2.25, KeyR 4.25, KeyU 11.65, KeyO 13.65",
+				"1.25 | KeyT 5.25, KeyY 10.65",
+				"1.375 | KeyQ 1.25, KeyP 14.65, Backslash 15.9",
+				"2 | KeyD 3.25, KeyK 12.65",
+				"2.125 | KeyS 2.25, KeyF 4.25, KeyJ 11.65, KeyL 13.65",
+				"2.25 | KeyG 5.25, KeyH 10.65",
+				"2.375 | KeyA 1.25, Semicolon 14.65",
+				"3 | KeyX 3.25, Comma 12.65",
+				"3.125 | KeyZ 2.25, KeyC 4.25, KeyM 11.65, Period 13.65",
+				"3.25 | KeyV 5.25, KeyN 10.65",
+				"3.375 | shift 0, IntlBackslash 1.25, Slash 14.65, shift 15.9",
+				"4.375 | BracketLeft 4.45 2, BracketRight 6.45 2, Quote 8.45 2, KeyB 10.45 2",
+				"5.375 | alt 0 1.208, shift 1.208 1.208, star 2.417 1.208, space 3.625 3.625, space 9.65 3.625, back 13.275 1.208, word 14.483 1.208, enter 15.692 1.208"
+			]
+		},
+		{
+			"layout": "ergol",
+			"shape": "ergodox",
+			"digits": true,
+			"row": "even,shift,star,space,back,word,delete,enter",
+			"sunk": true,
+			"keys": [
+				"14.5 x 5.75",
+				"0 | KeyE 3.25, KeyI 10.25",
+				"0.125 | KeyW 2.25, KeyR 4.25, KeyU 9.25, KeyO 11.25",
+				"0.25 | KeyT 5.25, KeyY 8.25",
+				"0.375 | KeyQ 1.25, KeyP 12.25, Backslash 13.5",
+				"1 | KeyD 3.25, KeyK 10.25",
+				"1.125 | KeyS 2.25, KeyF 4.25, KeyJ 9.25, KeyL 11.25",
+				"1.25 | KeyG 5.25, KeyH 8.25",
+				"1.375 | KeyA 1.25, Semicolon 12.25",
+				"2 | KeyC 3.25, Comma 10.25",
+				"2.125 | KeyX 2.25, KeyV 4.25, KeyM 9.25, Period 11.25",
+				"2.25 | KeyB 5.25, KeyN 8.25",
+				"2.375 | shift 0, KeyZ 1.25, Slash 12.25, shift 13.5",
+				"3.375 | shift 0 2.6, star 2.6 2.6, space 5.2 4.1, back 9.3 1.3, word 10.6 1.3, delete 11.9 1.3, enter 13.2 1.3",
+				"4.375 | Digit3 3.25, Digit8 10.25",
+				"4.5 | Digit2 2.25, Digit4 4.25, Digit7 9.25, Digit9 11.25",
+				"4.625 | Digit5 5.25, Minus 6.25, Equal 7.25, Digit6 8.25",
+				"4.75 | Digit1 1.25, Digit0 12.25"
+			]
+		},
+		{
+			"layout": "qwerty",
+			"shape": "moonlander",
+			"digits": false,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"gap": 0,
+			"keys": [
+				"12 x 4.375",
+				"0 | KeyE 3, KeyI 8",
+				"0.125 | KeyW 2, KeyR 4, KeyU 7, KeyO 9",
+				"0.25 | KeyT 5, KeyY 6",
+				"0.375 | KeyQ 1, KeyP 10, Backslash 11",
+				"1 | KeyD 3, KeyK 8",
+				"1.125 | KeyS 2, KeyF 4, KeyJ 7, KeyL 9",
+				"1.25 | KeyG 5, KeyH 6",
+				"1.375 | KeyA 1, Semicolon 10, Quote 11",
+				"2 | KeyC 3, Comma 8",
+				"2.125 | KeyX 2, KeyV 4, KeyM 7, Period 9",
+				"2.25 | KeyB 5, KeyN 6",
+				"2.375 | shift 0, KeyZ 1, Slash 10, shift 11",
+				"3.375 | page 0, shift 1, star 2, space 3 3, space 6 3, back 9, word 10, enter 11"
+			]
+		},
+		{
+			"layout": "ergopti",
+			"shape": "moonlander",
+			"digits": true,
+			"row": "even,shift,star,space,back,word,delete,enter",
+			"sunk": false,
+			"keys": [
+				"12 x 6.375",
+				"0 | Digit3 3, Digit8 8",
+				"0.125 | Digit2 2, Digit4 4, Digit7 7, Digit9 9",
+				"0.25 | Digit5 5, Digit6 6",
+				"0.375 | Equal 0, Digit1 1, Digit0 10, Minus 11",
+				"1 | KeyE 3, KeyI 8",
+				"1.125 | KeyW 2, KeyR 4, KeyU 7, KeyO 9",
+				"1.25 | KeyT 5, KeyY 6",
+				"1.375 | KeyQ 1, KeyP 10, Backslash 11",
+				"2 | KeyD 3, KeyK 8",
+				"2.125 | KeyS 2, KeyF 4, KeyJ 7, KeyL 9",
+				"2.25 | KeyG 5, KeyH 6",
+				"2.375 | KeyA 1, Semicolon 10, Quote 11",
+				"3 | KeyX 3, Comma 8",
+				"3.125 | KeyZ 2, KeyC 4, KeyM 7, Period 9",
+				"3.25 | KeyV 5, KeyN 6",
+				"3.375 | shift 0, IntlBackslash 1, Slash 10, shift 11",
+				"4.375 | BracketLeft 3 2, BracketRight 5 2, KeyB 7 2",
+				"5.375 | shift 0 2.4, star 2.4 2.4, space 4.8 2.4, back 7.2 1.2, word 8.4 1.2, delete 9.6 1.2, enter 10.8 1.2"
+			]
+		},
+		{
+			"layout": "ergol",
+			"shape": "kinesis_advantage",
+			"digits": true,
+			"row": "alt,shift,star,space:3,|,space:3,back,word,enter",
+			"gap": 2.4,
+			"keys": [
+				"14.65 x 5.25",
+				"0 | Digit2 2.125, Digit3 3.125, Digit4 4.125, Digit5 5.125, Digit6 8.525, Digit7 9.525, Digit8 10.525, Digit9 11.525",
+				"0.25 | Equal 0, Digit1 1.125, Digit0 12.525, Minus 13.65",
+				"1 | KeyW 2.125, KeyE 3.125, KeyR 4.125, KeyT 5.125, KeyY 8.525, KeyU 9.525, KeyI 10.525, KeyO 11.525",
+				"1.25 | KeyQ 1.125, KeyP 12.525, Backslash 13.65",
+				"2 | KeyS 2.125, KeyD 3.125, KeyF 4.125, KeyG 5.125, KeyH 8.525, KeyJ 9.525, KeyK 10.525, KeyL 11.525",
+				"2.25 | KeyA 1.125, Semicolon 12.525, Quote 13.65",
+				"3 | KeyX 2.125, KeyC 3.125, KeyV 4.125, KeyB 5.125, KeyN 8.525, KeyM 9.525, Comma 10.525, Period 11.525",
+				"3.25 | shift 0, KeyZ 1.125, Slash 12.525, shift 13.65",
+				"4.25 | alt 0 1.021, shift 1.021 1.021, star 2.042 1.021, space 3.063 3.063, space 8.525 3.062, back 11.587 1.021, word 12.608 1.021, enter 13.629 1.021"
+			]
+		},
+		{
+			"layout": "azerty",
+			"shape": "kinesis_advantage",
+			"digits": true,
+			"row": "even,shift,star,space,back,word,delete,enter",
+			"sunk": true,
+			"keys": [
+				"12.25 x 6.5",
+				"0 | KeyW 2.125, KeyE 3.125, KeyR 4.125, KeyT 5.125, KeyY 6.125, KeyU 7.125, KeyI 8.125, KeyO 9.125",
+				"0.25 | KeyQ 1.125, KeyP 10.125, Backslash 11.25",
+				"1 | KeyS 2.125, KeyD 3.125, KeyF 4.125, KeyG 5.125, KeyH 6.125, KeyJ 7.125, KeyK 8.125, KeyL 9.125",
+				"1.25 | KeyA 1.125, Semicolon 10.125, Quote 11.25",
+				"2 | KeyX 2.125, KeyC 3.125, KeyV 4.125, KeyB 5.125, KeyN 6.125, KeyM 7.125, Comma 8.125, Period 9.125",
+				"2.25 | shift 0, KeyZ 1.125, Slash 10.125, shift 11.25",
+				"3.25 | BracketLeft 5.125 2",
+				"4.25 | shift 0 2.45, star 2.45 2.45, space 4.9 2.45, back 7.35 1.225, word 8.575 1.225, delete 9.8 1.225, enter 11.025 1.225",
+				"5.25 | Digit2 2.125, Digit3 3.125, Digit4 4.125, Digit5 5.125, Digit6 6.125, Digit7 7.125, Digit8 8.125, Digit9 9.125",
+				"5.5 | Equal 0, Digit1 1.125, Digit0 10.125, Minus 11.25"
+			]
+		}
+	],
+	"rows": [
+		["", ""],
+		[" : , space:4 ,,:2,nothing:1, ", "space 4"],
+		["space, : ,back:", "space 1, back 1"],
+		[" space ,back:1:2", "space 1, back 1"],
+		["space:-3,back:0,enter:900", "space 0.6, back 0.6, enter 9"],
+		["space:NaN,back:wide,enter:Infinity", "space 1, back 1, enter 9"],
+		["space:0.1,back:40", "space 0.6, back 9"],
+		["space:x,back:2", "space 1, back 2"],
+		["text=%zz=c:1,text==c,enter", "enter 1"],
+		["text=a+b=c:1,text=%C3%A9=:2,back", "text 1 « a b » c, text 2 « é », back 1"],
+		["text:1,enter", "enter 1"]
+	]
+}

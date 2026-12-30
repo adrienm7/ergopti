@@ -475,7 +475,7 @@ final class Board {
 		if (beyond.equals(AS_KEYBOARD)) b.column(
 			l,
 			digits,
-			cols > 11 || !digits ? null : R0[12],
+			b.has(R0[12]) ? null : R0[12],
 			new int[] { BACK, ENTER, DELETE },
 			outside
 		);
@@ -510,6 +510,12 @@ final class Board {
 
 	/** A side column with the keys a real keyboard has there. */
 	static final String AS_KEYBOARD = "keyboard";
+
+	/** Whether this key of the layout already stands somewhere. */
+	private boolean has(String code) {
+		for (Key k : keys) if (code.equals(k.code)) return true;
+		return false;
+	}
 
 	/** Whether this key of the layout types a sign that no key of the board has yet. */
 	private boolean brings(Layout l, String code) {
