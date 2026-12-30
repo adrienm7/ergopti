@@ -242,7 +242,7 @@ class World {
 }
 
 /** Loads the cases over a world, and what they only use inside. */
-export function daemon({ lies = {}, env = {}, now } = {}) {
+export function daemon({ lies = {}, env = {}, now, bootstrap } = {}) {
 	const world = new World(lies);
 	const console_ = fakeConsole();
 	const { exports } = load(SCRIPT, {
@@ -255,7 +255,13 @@ export function daemon({ lies = {}, env = {}, now } = {}) {
 			...(now && { Date: { now } })
 		},
 		fakes: {
-			fs,
+			fs: {
+				...fs,
+				readFileSync: (file, ...rest) =>
+					bootstrap && file.endsWith('managed_bootstrap.ahk')
+						? bootstrap
+						: fs.readFileSync(file, ...rest)
+			},
 			child_process: { spawnSync: (...given) => world.spawnSync(...given) },
 			'./fake-network.cjs': {
 				startFakeOllamaRegistry: async (spec) => world.registry(spec),

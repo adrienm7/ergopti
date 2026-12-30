@@ -13,9 +13,10 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
+import { tool } from '../lib/load-source.js';
 import { RELEASE, cases, daemon, installed } from './lib/real_daemon.js';
 
-const FETCH = 'run node tools/test/fetch-real-ollama.cjs (about 1.5 GB)';
+const FETCH = `run node ${tool('test', 'fetch-real-ollama.cjs')} (about 1.5 GB)`;
 const NAMES = {
 	pull: 'real daemon: a pull through the proxy, then a real inference',
 	bytes: 'real daemon: blob bytes come through the proxy too',
@@ -32,6 +33,10 @@ test('the pull error classes are read from the Windows source that owns them', (
 	assert.equal(pullErrorClass('Error: Digest Mismatch, retry'), 'digest_mismatch');
 	assert.equal(pullErrorClass('x509: certificate signed by nobody'), 'certificate');
 	assert.equal(pullErrorClass('all is well'), '');
+	const moved = daemon({ bootstrap: 'global OTHER := []\n' });
+	assert.throws(() => moved.pullErrorClass('x'), {
+		message: 'the bootstrap names its pull error classes'
+	});
 });
 
 test('the release is the pinned one, whole, or the row says how to fetch it', () => {
@@ -413,14 +418,14 @@ test('a layer the daemon kept, or lost, is red', async () => {
 
 test('the quit case waits for the bytes, then sees both processes', async () => {
 	let clock = 0;
-	const now = () => (clock += 1);
+	const now = () => clock;
 	const late = {
 		requests: (sound, rows, world) =>
 			world.registries.at(-1).mode === 'stall' ? ((world.late = rows.splice(3)), rows) : sound()
 	};
 	const never = await cases({ lies: { ...late, delay: (_, ms) => (clock += ms) }, now });
 	assert.match(never.red[NAMES.quit], /never reached the storage URL/);
-	assert.equal(never.world.delays.filter((ms) => ms === 100).length, Math.ceil(119999 / 101));
+	assert.equal(never.world.delays.filter((ms) => ms === 100).length, 120000 / 100);
 	const arrives = {
 		...late,
 		delay: (_, ms, world) => ms === 100 && world.registries.at(-1).requests.push(...world.late)
@@ -432,6 +437,8 @@ test('the quit case waits for the bytes, then sees both processes', async () => 
 		hosted: (_, end, { mode }, world) => mode === 'stall' && (world.running = [120])
 	};
 	assert.match((await cases({ lies: lonely })).red[NAMES.quit], /the daemon and its pull run: 120/);
+	const pair = { hosted: (_, end, { mode }, world) => mode === 'stall' && world.running.shift() };
+	assert.deepEqual((await cases({ lies: pair })).red, {}, 'the daemon and its pull are two');
 	const none = { hosted: (_, end, { mode }, world) => mode === 'stall' && (world.running = []) };
 	assert.match((await cases({ lies: none })).red[NAMES.quit], /the daemon and its pull run: $/m);
 });
@@ -447,6 +454,16 @@ test('the receipt of a stopped run is no receipt for the next', async () => {
 	const { default: fs } = await import('node:fs');
 	const { world } = await cases({ only: 'inference' });
 	assert.equal(fs.existsSync(world.runs[0].receiptPath), false);
+	assert.ok(fs.existsSync(world.runs[0].options.environment.USERPROFILE));
+	const cleaned = await cases({
+		lies: {
+			stop(sound, own) {
+				fs.rmSync(path.join(own.profile.work, 'receipt.json'), { force: true });
+				return sound();
+			}
+		}
+	});
+	assert.deepEqual(cleaned.red, {}, 'a launcher may remove its own receipt');
 });
 
 test('the evidence is one short line', () => {

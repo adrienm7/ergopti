@@ -16,7 +16,7 @@ import path from 'node:path';
 import test from 'node:test';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import stressPlan from '../../../lib/stress-plan.cjs';
-import { playSuite, temporary, wineSuite } from './lib/wine_suite.js';
+import { fakeClock, playSuite, temporary, wineSuite } from './lib/wine_suite.js';
 
 const { seeded, shuffled } = stressPlan;
 const one = (file, name, does = 'pass') => ({ file, test: name, does });
@@ -39,6 +39,8 @@ function checkout(t) {
 			'#include *i %A_ScriptDir%\\unit\\a.ahk ; why',
 			'#Include meta/m.ahk',
 			'#Include unit/gone.ahk',
+			// A folder whose name is as long as that of the tests.
+			'#Include ../other/unit/o.ahk',
 			'	#Include unit/indented.ahk',
 			'#Include unit\\b.ahk'
 		].join('\n')
@@ -46,6 +48,7 @@ function checkout(t) {
 	put('test_framework.ahk');
 	put('unit/a.ahk', '#Include %A_LineFile%\\..\\deep\\c.ahk\n#Include ../meta/n.ahk\n');
 	put('unit/b.ahk');
+	put('../other/unit/o.ahk');
 	put('unit/deep/c.ahk', '#Include d.ahk\n');
 	put('unit/deep/d.ahk');
 	put('unit/indented.ahk');
@@ -55,15 +58,24 @@ function checkout(t) {
 }
 
 /** Runs the command on a small suite, whose entry points all load unless told. */
-async function command(t, args, { tests = [], validate = () => 0, ledger = LEDGER, boot } = {}) {
+async function command(
+	t,
+	args,
+	{ tests = [], validate = () => 0, ledger = LEDGER, boot, silent } = {}
+) {
 	const { driver, root } = checkout(t);
 	const report = path.join(root, 'report.json');
 	const { play, runs } = playSuite(tests);
 	const boots = [];
+	const printed = [];
+	const print = (...given) => {
+		printed.push(given);
+		return real.default.print(...given);
+	};
 	const real = await import('../../../lib/ahk-wine-ledger.cjs');
 	const world = wineSuite(t, {
 		main: true,
-		argv: [`--driver=${driver}`, `--report=${report}`, '--workers=1', ...args],
+		argv: [`--driver=${driver}`, ...(silent ? [] : [`--report=${report}`]), '--workers=1', ...args],
 		answer(call) {
 			if (call.args[2] === 'boot.ahk') return call.child.emit('exit', 0);
 			if (call.args[2] !== '/validate') return play(call);
@@ -71,7 +83,7 @@ async function command(t, args, { tests = [], validate = () => 0, ledger = LEDGE
 			return call.child.emit('exit', file === 'broken.ahk' ? 2 : validate(file));
 		},
 		fakes: {
-			'./lib/ahk-wine-ledger.cjs': { ...real.default, read: () => ledger },
+			'./lib/ahk-wine-ledger.cjs': { ...real.default, read: () => ledger, print },
 			'./lib/wine-boot.cjs': {
 				async bootDriver(...given) {
 					boots.push(given);
@@ -81,8 +93,10 @@ async function command(t, args, { tests = [], validate = () => 0, ledger = LEDGE
 		}
 	});
 	const code = await world.over;
-	const written = fs.existsSync(report) ? JSON.parse(fs.readFileSync(report, 'utf8')) : null;
-	return { code, runs, boots, report: written, driver, ...world };
+	const text = fs.existsSync(report) ? fs.readFileSync(report, 'utf8') : 'null';
+	const written = JSON.parse(text);
+	assert.equal(text, JSON.stringify(written, null, '\t'), 'a person can read the report');
+	return { code, runs, boots, printed, report: written, driver, ...world };
 }
 
 test('every file of the runner runs, each once, and a green run ends with 0', async (t) => {
@@ -142,8 +156,11 @@ test('a runner that does not load runs no test and ends with 1', async (t) => {
 });
 
 test('the load check starts the driver too, once everything loads', async (t) => {
-	const { code, boots, runs, report, session, driver } = await command(t, ['--load-check']);
+	const { code, boots, runs, printed, report, session, driver } = await command(t, [
+		'--load-check'
+	]);
 	assert.deepEqual([code, runs, report.loadFailures], [0, [], []]);
+	assert.deepEqual(printed, [], 'no suite is told of');
 	assert.deepEqual([boots.length, boots[0][0], boots[0][1]], [1, session, driver]);
 	const broken = await command(t, ['--load-check'], {
 		validate: () => 9 && 0,
@@ -245,6 +262,28 @@ test('the command line is refused unless it is whole', (t) => {
 	);
 });
 
+test('a run without a report writes none', async (t) => {
+	const { code, report } = await command(t, ['--all'], { silent: true });
+	assert.deepEqual([code, report], [0, null]);
+});
+
+test('the budget is in seconds, from the start, and the time taken is told', async (t) => {
+	let now = 0;
+	t.mock.method(Date, 'now', () => now);
+	const tests = [one('unit/b.ahk', 'x')];
+	// The load of the runner takes the whole budget, then one millisecond more.
+	const late = (ms) => (file) => {
+		if (file === 'tests\\run_all.ahk') now += ms;
+		return 0;
+	};
+	const whole = await command(t, ['--all', '--budget=3000'], { tests, validate: late(3e6) });
+	assert.deepEqual([whole.report.tests.length, whole.report.notRun.length], [1, 0]);
+	assert.equal(whole.printed[0][3], 3000);
+	now = 0;
+	const over = await command(t, ['--all', '--budget=3000'], { tests, validate: late(3e6 + 1) });
+	assert.deepEqual([over.code, over.report.tests.length, over.report.notRun.length], [0, 0, 6]);
+});
+
 test('an error of the host is status 2, and the session is closed', async (t) => {
 	const { over, session, console } = wineSuite(t, {
 		main: true,
@@ -256,12 +295,22 @@ test('an error of the host is status 2, and the session is closed', async (t) =>
 	assert.deepEqual(console.err, ['run-ahk-wine-suite: no wine here']);
 });
 
+test('a run works on every processor unless told, on one at least', (t) => {
+	const { suite } = wineSuite(t, {
+		answer: () => {},
+		fakes: { os: { availableParallelism: () => 0 } }
+	});
+	assert.equal(suite.parseArguments(['--all']).workers, 1);
+});
+
 test('an interrupted run closes its session and ends with 130', async (t) => {
 	for (const name of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
 		const { over, session, signals } = wineSuite(t, {
 			main: true,
 			argv: ['--all'],
-			answer: () => {}
+			answer: () => {},
+			// A real clock would keep this process alive for the minute a load may take.
+			globals: fakeClock().globals
 		});
 		signals.get(name)();
 		assert.deepEqual([await over, session.disposed], [130, 1], name);

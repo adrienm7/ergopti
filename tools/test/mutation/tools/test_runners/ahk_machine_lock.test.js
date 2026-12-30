@@ -155,15 +155,33 @@ test('a holder that does not answer is given two seconds', async () => {
 	assert.deepEqual([seen.timeout.ms, seen.destroyed], [2000, 1]);
 });
 
+/** Lets the promises and the played network of a turn settle. */
+async function turn() {
+	for (let count_ = 0; count_ < 5; count_++) await new Promise((resolve) => setImmediate(resolve));
+}
+
+test('a waiter gives up at the minute it was given, not one look later', async (t) => {
+	t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+	const world = played(() => 'EADDRINUSE', {
+		connect: (socket) => socket.emit('error', new Error('gone'))
+	});
+	let refused = null;
+	world.acquireMachineLock({}, { waitMinutes: 1 }).catch((error) => (refused = error.message));
+	for (let looked = 1; looked <= 12; looked++) {
+		await turn();
+		assert.deepEqual([world.addresses.length, refused], [looked, null]);
+		t.mock.timers.tick(5000);
+	}
+	await turn();
+	assert.equal(world.addresses.length, 13);
+	assert.match(refused, /Gave up after 1 minute\(s\)\.$/);
+});
+
 test('a waiter takes the lock once it is free, looking every five seconds', async (t) => {
 	t.mock.timers.enable({ apis: ['setTimeout'] });
 	const world = played((attempt) => (attempt < 3 ? 'EADDRINUSE' : null), {
 		connect: (socket) => socket.emit('error', new Error('gone'))
 	});
-	const turn = async () => {
-		for (let count_ = 0; count_ < 5; count_++)
-			await new Promise((resolve) => setImmediate(resolve));
-	};
 	let taken = false;
 	const waiting = world.acquireMachineLock({}, { waitMinutes: 1 }).then(() => (taken = true));
 	await turn();

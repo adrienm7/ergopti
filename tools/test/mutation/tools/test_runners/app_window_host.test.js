@@ -17,6 +17,7 @@ import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
 import repoPaths from '../../../../lib/repo-paths.cjs';
+import { load, tool } from '../lib/load-source.js';
 import { temporary } from './lib/wine_suite.js';
 
 const require = createRequire(import.meta.url);
@@ -171,4 +172,49 @@ test('a fixture keeps its answer, and finds its values and the texts of the host
 		named: `${textPlaceholders().app} and {@nobody} {x}`,
 		count: '4'
 	});
+});
+
+/** The module whose page functions run here, on a window the test holds. */
+function here(more = {}) {
+	const window = {};
+	const timers = [];
+	const { exports } = load(tool('test', 'lib', 'app-window-host.cjs'), {
+		extra: '\nmodule.exports = { ...module.exports, readCatalogue };',
+		globals: { window, setTimeout: (job, ms) => timers.push([job, ms]), ...more },
+		fakes: { fs, http }
+	});
+	return { ...exports, window, timers };
+}
+
+test('the page functions do the same in the realm of the tests', async () => {
+	const webkit = here();
+	webkit.installFakeHost({ family: 'webkit', bridge: 'editor', locale: 'fr' });
+	webkit.window.webkit.messageHandlers.editor.postMessage({ a: 1 });
+	webkit.window.webkit.messageHandlers.editor.postMessage('{"a":2}');
+	assert.deepEqual(webkit.window.__hostMessages, [{ a: 1 }, { a: 2 }]);
+	assert.deepEqual([webkit.timers, 'chrome' in webkit.window], [[], false]);
+	const windows = here();
+	windows.installFakeHost({
+		family: 'windows',
+		locale: 'en',
+		host: 'function (message) { message.answered = true; }'
+	});
+	windows.window.chrome.webview.postMessage('{"b":1}');
+	assert.equal('webkit' in windows.window, false);
+	const [[job, ms]] = windows.timers;
+	assert.deepEqual([windows.timers.length, ms], [1, 0]);
+	job();
+	assert.deepEqual(windows.window.__hostMessages, [{ b: 1, answered: true }]);
+	const asked = [];
+	const texts = { a: '{@app} {@nobody}', b: 2 };
+	const reader = here({ fetch: async (url) => (asked.push(url), { json: async () => texts }) });
+	reader.window._i18n_locale = 'fr';
+	assert.deepEqual(await reader.readCatalogue({ app: 'App' }), { a: 'App {@nobody}', b: '2' });
+	assert.deepEqual(asked, ['../../core/i18n/data/locales/fr.json']);
+});
+
+test('what is declared before an answer is one statement per line', () => {
+	const own = { id: 'one', host: () => {} };
+	host.bindHostGlobals({ one: 1, two: 2 }, [own]);
+	assert.ok(`${own.host}`.startsWith('function (...hostArgs) { const one = 1;\nconst two = 2;\n'));
 });

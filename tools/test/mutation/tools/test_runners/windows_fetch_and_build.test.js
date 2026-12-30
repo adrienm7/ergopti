@@ -24,7 +24,15 @@ const BYTES = 'the archive';
 /** Runs the fetch on a Windows whose curl and PowerShell the test plays. */
 async function fetched(
 	t,
-	{ archive, curl = BYTES, args = [], platform = 'win32', unpack = {}, status = 0 } = {}
+	{
+		archive,
+		before = false,
+		curl = BYTES,
+		args = [],
+		platform = 'win32',
+		unpack = {},
+		status = 0
+	} = {}
 ) {
 	const root = temporary(t);
 	const home = path.join(root, 'home', 'deep');
@@ -37,6 +45,10 @@ async function fetched(
 			assets: { 'windows-amd64': { filename: 'o.zip', bytes: BYTES.length, sha256: digest(BYTES) } }
 		})
 	);
+	if (before) {
+		fs.mkdirSync(path.join(home, 'release'), { recursive: true });
+		fs.writeFileSync(path.join(home, 'release', 'old.dll'), 'of another version');
+	}
 	if (archive !== undefined) {
 		fs.mkdirSync(home, { recursive: true });
 		fs.writeFileSync(path.join(home, 'o.zip'), archive);
@@ -136,6 +148,8 @@ test('an archive already whole is not fetched again, one cut short is', async (t
 		[['the-powershell'], ['o.zip', 'release', 'stamp.json']]
 	);
 	const cut = await fetched(t, { archive: 'the' });
+	const again = await fetched(t, { before: true });
+	assert.deepEqual(fs.readdirSync(path.join(again.home, 'release')), ['ollama.exe']);
 	assert.deepEqual(
 		cut.calls.map(({ command }) => command),
 		['curl.exe', 'the-powershell']

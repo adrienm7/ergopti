@@ -20,7 +20,7 @@ const require = createRequire(import.meta.url);
 const { sortBatch } = require('../../../lib/wine-batch-results.cjs');
 
 const result = (file, status) => ({ file, test: `of ${file}`, status, detail: '', ms: 1 });
-const PASSED = [result('unit/a.ahk', 'pass'), result('unit/b.ahk', 'pass')];
+const PASSED = ['a', 'b', 'c'].map((name) => result(`unit/${name}.ahk`, 'pass'));
 const BATCH = PASSED.map(({ file }) => file);
 const ended = (how) => ({
 	tests: PASSED,
@@ -37,22 +37,26 @@ test('a process that ends well after its last test leaves its results as they ar
 });
 
 test('a failed test explains the exit status of its process', () => {
-	const tests = [PASSED[0], result('unit/b.ahk', 'fail')];
+	const tests = [PASSED[0], result('unit/b.ahk', 'fail'), PASSED[2]];
 	assert.deepEqual(sortBatch(BATCH, ended({ tests, status: 1 })).complete, tests);
 });
 
 for (const [what, how, reason] of [
 	['exits 1 without a failed test', { status: 1 }, /exited 1 .*last words/s],
 	['crashes', { status: 3221225477 }, /exited 3221225477/],
-	['never ends', { status: null, stopped: 'stall' }, /no progress for \d+ s/]
+	['never ends', { status: null, stopped: 'stall' }, /^no progress for 200 s$/]
 ])
 	test(`a process that ${what} after its last test is red`, () => {
 		const { complete, lost } = sortBatch(BATCH, ended(how));
 		assert.deepEqual(lost, []);
-		assert.deepEqual(complete.slice(0, 2), PASSED, 'its results are kept');
-		assert.equal(complete.length, 3);
-		assert.deepEqual([complete[2].file, complete[2].status], ['unit/b.ahk', 'abort']);
-		assert.match(complete[2].detail, reason);
+		assert.deepEqual(complete.slice(0, 3), PASSED, 'its results are kept');
+		assert.equal(complete.length, 4);
+		const { file, test: name, status, detail, ms } = complete[3];
+		assert.deepEqual(
+			[file, name, status, ms],
+			['unit/c.ahk', '(end of the process)', 'abort', null]
+		);
+		assert.match(detail, reason);
 	});
 
 test('a failed test does not explain a crash', () => {
@@ -62,4 +66,9 @@ test('a failed test does not explain a crash', () => {
 
 test('the budget ending a process that had printed every result is no failure', () => {
 	assert.deepEqual(sortBatch(BATCH, ended({ status: null, stopped: 'budget' })).complete, PASSED);
+});
+
+test('a process of one test is judged at its end too', () => {
+	const { complete } = sortBatch(['unit/a.ahk'], ended({ tests: [PASSED[0]], status: 1 }));
+	assert.equal(complete.length, 2);
 });

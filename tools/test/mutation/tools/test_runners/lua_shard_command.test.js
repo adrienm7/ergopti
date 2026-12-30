@@ -27,11 +27,12 @@ const shard = (files, more = {}) => ({
 });
 
 /** Runs the command over shards that ended as told. */
-async function command(args, { shards, skipped, tracked = [], loads = {} } = {}) {
+async function command(args, { shards, skipped, tracked = [], main = true } = {}) {
 	const asked = [];
 	const process_ = fakeProcess({ argv: ['node', COMMAND, ...args] });
 	const console_ = fakeConsole();
 	const errors = [];
+	let isolated = 0;
 	console_.error = (value) => errors.push(value);
 	const answer = async (options) => {
 		asked.push(options);
@@ -40,12 +41,12 @@ async function command(args, { shards, skipped, tracked = [], loads = {} } = {})
 		return { shards };
 	};
 	load(COMMAND, {
-		main: true,
+		main,
 		process: process_,
 		console: console_,
 		fakes: {
 			fs,
-			'./lib/isolated-git-env.cjs': { isolateProcessGitEnv: () => {} },
+			'./lib/isolated-git-env.cjs': { isolateProcessGitEnv: () => (isolated += 1) },
 			'../lib/drivers/driver-files.cjs': {
 				trackedUnder: (prefixes) => {
 					asked.push(prefixes);
@@ -53,11 +54,11 @@ async function command(args, { shards, skipped, tracked = [], loads = {} } = {})
 				}
 			},
 			'./lib/job-slots.cjs': { hostJobs: () => 6 },
-			'./lib/lua-shards.cjs': { TIMING_PREFIX: TIMING, runLuaShards: answer },
-			...loads
+			'./lib/lua-shards.cjs': { TIMING_PREFIX: TIMING, runLuaShards: answer }
 		}
 	});
 	await new Promise((resolve) => setImmediate(() => setImmediate(resolve)));
+	assert.equal(isolated, 1, 'the Git of a hook does not reach the fixtures');
 	return { asked, code: process_.exitCode, out: console_.out, errors };
 }
 
@@ -130,6 +131,28 @@ test('a shard that failed without a red file still shows its output', async (t) 
 	assert.deepEqual(out.slice(1, 3), ['  status=3 signal=none', 'why']);
 });
 
+test('a red file is told even when its process ended well', async (t) => {
+	const { out } = await command(['--driver=linux', listed(t, 'a.lua').files], {
+		shards: [shard(['a.lua'], { red: ['a.lua'], output: 'why' })]
+	});
+	assert.deepEqual(out.slice(1, 3), ['  status=0 signal=none', 'why']);
+});
+
+test('a green run needs no report, and tells its seconds', async (t) => {
+	let now = 0;
+	t.mock.method(Date, 'now', () => (now += 3e6));
+	const { code, out } = await command(['--driver=linux', listed(t, 'a.lua').files], {
+		shards: [shard(['a.lua'])]
+	});
+	assert.equal(code, 0);
+	assert.equal(out.at(-1), '[linux] 1 file(s) in 1 shard(s), 0 red, 3000.0 s');
+});
+
+test('a module that is only read runs nothing', async () => {
+	const { code, asked, errors } = await command([], { main: false });
+	assert.deepEqual([code, asked, errors], [undefined, [], []]);
+});
+
 test('a file no shard ran keeps the run from being green', async (t) => {
 	const { code } = await command(['--driver=linux', listed(t, 'a.lua\nb.lua').files], {
 		shards: [shard(['a.lua'])]
@@ -184,7 +207,7 @@ test('the command line is refused unless it is whole', async () => {
 });
 
 /** Loads the shard module on a host whose processes the test plays. */
-function shards({ platform = 'linux', probe = {}, play, runtime = 'luajit' } = {}) {
+function shards({ platform = 'linux', probe = {}, play, runtime = 'luajit', fakes = {} } = {}) {
 	const calls = [];
 	const spawned = [];
 	const process_ = fakeProcess({ platform, env: { HOSTS: 'own' } });
@@ -219,6 +242,7 @@ function shards({ platform = 'linux', probe = {}, play, runtime = 'luajit' } = {
 					return child;
 				}
 			},
+			...fakes,
 			'../run-linux-lua.cjs': { findRuntime: () => runtime },
 			'./unit-durations.cjs': { expectedSeconds: (_, name) => (name.includes('slow') ? 9 : 1) }
 		}
@@ -434,4 +458,43 @@ test('the Linux order follows the manifest and the lists it joins', (t) => {
 		suiteOrder('linux', root, files),
 		['z', 'm', 'a', 'new'].map((name) => `tests/unit/${name}.lua`)
 	);
+});
+
+test('a path is translated by WSL itself, and joined as Linux joins it', async () => {
+	const probe = ([, args]) => ({
+		status: 0,
+		stdout: args[1] === 'wslpath' ? `/wsl${args[3]}\n` : ''
+	});
+	const windowsJoin = (first, ...rest) =>
+		first.startsWith('/wsl') ? [first, ...rest].join('\\') : path.join(first, ...rest);
+	const world = shards({
+		...{ platform: 'win32', probe, play: green },
+		fakes: { path: { ...path, join: windowsJoin } }
+	});
+	await runList(world, ['tests/a.lua']);
+	const folder = path.dirname(world.spawned[0].files);
+	assert.ok(path.basename(folder).startsWith('ergopti-lua-shard-'));
+	assert.deepEqual(world.calls.at(-1), [
+		'wsl.exe',
+		['--exec', 'wslpath', '-u', folder],
+		{ encoding: 'utf8', timeout: 60000, windowsHide: true }
+	]);
+	assert.ok(world.spawned[0].args.at(-1).endsWith(`/wsl${folder}/red.txt`));
+});
+
+test('each list is queued with its own seconds, and told how long it took', async (t) => {
+	let now = 0;
+	t.mock.method(Date, 'now', () => (now += 3e6));
+	const queued = [];
+	const runPool = async (units, jobs) => {
+		queued.push([jobs, units.map(({ seconds }) => seconds)]);
+		return Promise.all(units.map((unit) => unit.run()));
+	};
+	const world = shards({ play: green, fakes: { './job-slots.cjs': { runPool } } });
+	const { shards: ended } = await world.runLuaShards({
+		...{ driver: 'linux', driverRoot: '/d', jobs: 3 },
+		lists: [['a.lua'], ['slow.lua', 'b.lua']]
+	});
+	assert.deepEqual(queued, [[3, [1, 10]]]);
+	assert.ok(ended.every(({ seconds }) => seconds % 3000 === 0 && seconds > 0));
 });

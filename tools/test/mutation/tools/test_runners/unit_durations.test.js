@@ -110,6 +110,13 @@ test('the last measure of a unit counts, and the slowest are first', (t) => {
 	]);
 });
 
+test('units as slow as each other are in the order of their names', (t) => {
+	for (const order of ['zambk', 'kbmaz', 'mzakb', 'abkmz']) {
+		const { text } = update(t, { 'j.ndjson': [...order].map((id) => result(id, 5000)).join('\n') });
+		assert.deepEqual(Object.keys(JSON.parse(text).js.slow).join(''), 'abkmz');
+	}
+});
+
 test('no file at all is a mistake', (t) => {
 	assert.throws(
 		() => update(t, {}, []),

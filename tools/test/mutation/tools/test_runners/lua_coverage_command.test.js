@@ -52,7 +52,9 @@ async function command(
 			fs: {
 				...fs,
 				readFileSync: (name, ...rest) =>
-					String(name).startsWith(REPO) ? text : fs.readFileSync(name, ...rest)
+					String(name).startsWith(REPO + path.sep) && rest[0] === 'utf8'
+						? text
+						: fs.readFileSync(name, ...rest)
 			},
 			'./record.cjs': {
 				record: async (options) => (asked.push(options), { ran: 'the rows', red, logs })
@@ -112,6 +114,8 @@ test('some tests of a driver are measured, and the files written', async (t) => 
 	assert.deepEqual(asked, [{ driver: 'linux', files: ['a.lua', 'b.lua'], jobs: 3 }]);
 	assert.deepEqual(JSON.parse(fs.readFileSync(at('report'), 'utf8')), judged);
 	assert.equal(fs.readFileSync(at('log'), 'utf8'), 'one\ntwo');
+	await command([`--log=${at('single')}`], { logs: ['one'] });
+	assert.equal(fs.readFileSync(at('single'), 'utf8'), 'one');
 	await command([`--log=${at('empty')}`]);
 	assert.ok(!fs.existsSync(at('empty')), 'a log of nothing is not written');
 });
@@ -151,10 +155,14 @@ test('a check fails on one more unrun line, a stale reason or a red test', async
 		admitted: { 'x/a.lua': { lines: 3, functions: 1 } }
 	});
 	assert.equal(better.code, 0);
-	assert.equal(
-		better.out[1],
-		'2 count(s) went down: npm run coverage:lua -- --shrink writes them.'
-	);
+	const lower = (count) =>
+		`${count} count(s) went down: npm run coverage:lua -- --shrink writes them.`;
+	assert.equal(better.out[1], lower(2));
+	const one = await command(['--check'], {
+		...good,
+		admitted: { 'x/a.lua': { lines: 3, functions: 0 } }
+	});
+	assert.equal(one.out[1], lower(1));
 });
 
 test('a shrink writes the lower counts', async () => {
@@ -359,7 +367,9 @@ test('a whole measure runs both suites, both corpora and the checks that run Lua
 		]
 	);
 	assert.ok(
-		world.programs.every(({ options }) => options.env === host.env && options.stdio[0] === 'ignore')
+		world.programs.every(
+			({ options }) => options.env === host.env && options.stdio.join() === 'ignore,pipe,pipe'
+		)
 	);
 	assert.equal(world.most(), 2);
 	assert.deepEqual(red, ['macos tests/unit/test_b.lua', 'check js-0046']);
@@ -374,6 +384,9 @@ test('a whole measure runs both suites, both corpora and the checks that run Lua
 		world.console.out.includes('[ok] macos tests/e2e/run_e2e.lua') &&
 			world.console.out.includes('[red] check js-0046')
 	);
+	assert.equal(world.built.length, 2, 'both hooks are built first');
+	assert.match(path.basename(host.env.ERGOPTI_LUA_COVERAGE), /^ergopti-lua-coverage-/);
+	assert.match(path.basename(host.env.ERGOPTI_LUA_COVERAGE_BUILD), /^ergopti-lua-hooks-/);
 	assert.ok(
 		!fs.existsSync(host.env.ERGOPTI_LUA_COVERAGE) &&
 			!fs.existsSync(host.env.ERGOPTI_LUA_COVERAGE_BUILD)
@@ -398,6 +411,9 @@ test('chosen tests of one driver run alone', async () => {
 test('a check that left the suites, or a program that cannot start, stops the measure', async () => {
 	await assert.rejects(recorder({ inventory: ['word-context'] }).record(), {
 		message: 'no suite holds the check word-engine-host, js-0046'
+	});
+	await assert.rejects(recorder({ inventory: CHECKS.slice(1) }).record(), {
+		message: 'no suite holds the check word-context'
 	});
 	await assert.rejects(
 		recorder({ ends: () => ({ error: new Error('ENOENT lua') }) }).record(),

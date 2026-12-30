@@ -35,6 +35,7 @@ const SUITE = [
  */
 async function culprit(args, state, { tests = SUITE, fails } = {}) {
 	const runs = [];
+	const deadlines = [];
 	const session = {
 		desktops: ['the desktop'],
 		disposed: 0,
@@ -66,7 +67,7 @@ async function culprit(args, state, { tests = SUITE, fails } = {}) {
 						[on, desktop, folder],
 						[session, 'the desktop', path.join(DRIVER, 'tests')]
 					);
-					assert.ok(Math.abs(deadline - Date.now() - 1800000) < 60000);
+					deadlines.push(deadline);
 					runs.push({ files, only: only?.map((one) => one.test) ?? null, order });
 					const before = [];
 					return {
@@ -81,7 +82,14 @@ async function culprit(args, state, { tests = SUITE, fails } = {}) {
 		}
 	});
 	const code = await over;
-	return { code, runs, disposed: session.disposed, out: console_.out, err: console_.err };
+	return {
+		code,
+		runs,
+		deadlines,
+		disposed: session.disposed,
+		out: console_.out,
+		err: console_.err
+	};
 }
 const PROCESS = '--process=unit/a.ahk,unit/b.ahk,unit/z.ahk';
 const ASKED = '--red=unit/z.ahk - types';
@@ -185,4 +193,15 @@ test('a mistake or a host error ends with 2 and closes the session', async () =>
 		const { code, err, runs } = await culprit(args, () => 'pass');
 		assert.deepEqual([code, err, runs], [2, [`find-order-culprit: ${said}`], []]);
 	}
+});
+
+test('a run that hangs is ended after half an hour', async (t) => {
+	t.mock.method(Date, 'now', () => 5000);
+	const { deadlines } = await culprit([ASKED, PROCESS], () => 'fail');
+	assert.deepEqual(deadlines, [1805000, 1805000]);
+});
+
+test('the first test of its process can be red alone', async () => {
+	const { code, out } = await culprit([ASKED, PROCESS], () => 'fail', { tests: [RED] });
+	assert.deepEqual([code, out.at(-1)], [0, 'The test is red alone: no other test is at fault.']);
 });

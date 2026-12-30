@@ -73,6 +73,16 @@ test('an address at the end of the directory is code, not a forward', () => {
 	assert.equal(entries(image).Zeta, SECOND + 0x100);
 });
 
+test('a forward may stand at the first byte of the directory', () => {
+	const image = dll();
+	put(image, SECOND_RAW + 0x28, { 4: SECOND });
+	assert.equal(entries(image).Zeta, '\x07');
+});
+
+test('a name keeps its bytes, whatever they are', () => {
+	assert.equal(entries(addExportForwards(dll(), { 'B\xe9': 'k.\xe9' }))['B\xe9'], 'k.\xe9');
+});
+
 test('an image without anything to add is returned as it is', () => {
 	const image = dll();
 	assert.equal(addExportForwards(image, { Alpha: 'x.Y' }), image);

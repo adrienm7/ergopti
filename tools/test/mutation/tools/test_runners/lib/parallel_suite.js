@@ -38,6 +38,9 @@ if (plan) {
 	fs.writeFileSync(plan, '\\uFEFF' + rows.map((row) => row + '\\r\\n').join(''));
 	process.exit(suite.planStatus ?? 0);
 }
+const mark = (word) => fs.appendFileSync(env.PARALLEL_SUITE + '.marks', word + '\\n');
+mark('start');
+process.on('exit', () => mark('end'));
 const listed = fs.readFileSync(value('--list='), 'utf8').split('\\n').filter(Boolean);
 fs.appendFileSync(env.PARALLEL_SUITE + '.runs', JSON.stringify({ listed, temp: env.TEMP }) + '\\n');
 const chosen = suite.tests.filter(({ name }) => listed.includes(name));
@@ -106,6 +109,7 @@ lock.acquireMachineLock = async (holder) => {
 		},
 		ledger: () => JSON.parse(fs.readFileSync(path.join(runDir, 'ledger.json'), 'utf8')),
 		holder: () => JSON.parse(fs.readFileSync(at('holder.json'), 'utf8')),
+		ends: () => fs.readFileSync(at('suite.json.marks'), 'utf8').trim().split('\n'),
 		runs: () =>
 			fs.existsSync(at('suite.json.runs'))
 				? fs.readFileSync(at('suite.json.runs'), 'utf8').trim().split('\n').map(JSON.parse)

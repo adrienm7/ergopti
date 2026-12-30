@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
-import { fakeClock, playSuite, wineSuite } from './lib/wine_suite.js';
+import { fakeClock, hostPath, playSuite, wineSuite } from './lib/wine_suite.js';
 
 const MINUTES = 60000;
 const LATER = Date.now() + 60 * MINUTES;
@@ -100,6 +100,42 @@ test('each growth of the results is a sign of life', async (t) => {
 	assert.equal(result.stopped, 'stall');
 });
 
+test('results of one byte are a sign of life too', async (t) => {
+	await watched(t, { stallMs: 1000 }, ({ clock, file, stopped }) => {
+		fs.writeFileSync(file, '1');
+		clock.advance(1250);
+		assert.deepEqual(stopped, [], 'the time counts from the first look');
+		clock.advance(250);
+		assert.deepEqual(stopped, [0]);
+	});
+});
+
+test('an entry point that does not answer is given a minute', async (t) => {
+	const clock = fakeClock();
+	const { suite, session, started, stopped } = wineSuite(t, {
+		answer({ args, child }) {
+			const file = args.at(-1);
+			if (file === 'valid.ahk') child.emit('exit', 0);
+			else if (file === 'broken.ahk') child.emit('exit', 2);
+		},
+		globals: clock.globals
+	});
+	const turn = () => new Promise((resolve) => setImmediate(() => setImmediate(resolve)));
+	const check = suite.loadCheck(session, '/driver');
+	while (started.length < 3) await turn();
+	const before = stopped.length;
+	clock.advance(60000);
+	assert.equal(stopped.length, before);
+	clock.advance(1, 1);
+	assert.equal(stopped.length, before + 1);
+	for (let at = 2; at < 5; at++) {
+		while (started.length <= at) await turn();
+		started[at].child.emit('exit', at === 2 ? null : 0);
+	}
+	const [{ output }, ...others] = await check;
+	assert.deepEqual([output, others], ['no answer (stall)', []]);
+});
+
 test('the deadline ends a process that still answers', async (t) => {
 	const deadline = 1_000_000 + 2000;
 	const result = await watched(t, { stallMs: 9000, deadline }, ({ clock, stopped }) => {
@@ -171,6 +207,18 @@ for (const [what, answers, message] of [
 		await assert.rejects(suite.loadCheck(session, '/driver'), message);
 	});
 
+test('the load of each entry point is told with its seconds', async (t) => {
+	let now = 0;
+	t.mock.method(Date, 'now', () => (now += 1e6));
+	const { suite, session, console } = wineSuite(t, { answer: validates() });
+	await suite.loadCheck(session, '/driver');
+	const seconds = console.out.map((line) => Number(/ \(([\d.]+) s\)$/.exec(line)[1]));
+	assert.ok(
+		seconds.every((took) => took > 0 && took < 1e5 && took % 1000 === 0),
+		seconds.join()
+	);
+});
+
 test('an entry point that does not load is named with what it said', async (t) => {
 	const { suite, session, console } = wineSuite(t, {
 		answer: validates({
@@ -217,11 +265,9 @@ test('the files of a run share one process per desktop, each run once', async (t
 	assert.deepEqual(first.args.slice(1, 3), ['/ErrorStdOut', 'run_all.ahk']);
 	assert.equal(first.args.length, 5, 'neither a list nor an order is asked for');
 	assert.equal(first.options.cwd, path.join(world.root, 'windows', 'tests'));
-	assert.deepEqual(
-		fs.readdirSync(world.root).filter((name) => name.startsWith('batch-')),
-		[],
-		'the folder of a batch goes with it'
-	);
+	const folder = path.dirname(hostPath(first.options.env.ERGOPTI_AHK_RESULTS_FILE));
+	assert.ok(path.basename(folder).startsWith('batch-'));
+	assert.deepEqual(fs.readdirSync(world.root), ['windows'], 'the folder of a batch goes with it');
 });
 
 test('a process runs sixty files at most, and one alone when isolated', async (t) => {
@@ -237,6 +283,25 @@ test('a process runs sixty files at most, and one alone when isolated', async (t
 		alone.runs.map(({ files: list }) => list),
 		[['unit/0.ahk'], ['unit/1.ahk']]
 	);
+});
+
+test('two desktops share two files', async (t) => {
+	const files = ['unit/a.ahk', 'unit/b.ahk'];
+	const tests = files.map((file) => one(file, 'x'));
+	const { runs } = await ran(t, tests, files, { desktops: 2 });
+	assert.deepEqual(
+		runs.map(({ files: list }) => list),
+		[['unit/a.ahk'], ['unit/b.ahk']]
+	);
+});
+
+test('a batch still starts at the deadline itself', async (t) => {
+	const { globals } = fakeClock();
+	const { notRun, runs } = await ran(t, [one('unit/a.ahk', 'x')], ['unit/a.ahk'], {
+		globals,
+		deadline: 1_000_000
+	});
+	assert.deepEqual([notRun, runs.length], [[], 1]);
 });
 
 test('no file at all runs nothing', async (t) => {
@@ -300,20 +365,82 @@ test('what the deadline leaves out is named, never passed', async (t) => {
 });
 
 test('a process the deadline ends leaves its unfinished files not run', async (t) => {
-	const clock = fakeClock();
-	const { play } = playSuite([one('unit/a.ahk', 'x'), one('unit/b.ahk', 'y', 'hang')]);
-	const answer = (call) => {
-		play(call);
-		clock.advance(3000);
-		call.child.emit('exit', null);
+	const tests = [one('unit/a.ahk', 'x'), one('unit/b.ahk', 'y', 'hang')];
+	/** Runs files whose process is still silent once the deadline is past. */
+	const cut = (files) => {
+		const clock = fakeClock();
+		const { play } = playSuite(tests);
+		const answer = (call) => {
+			play(call);
+			clock.advance(3000);
+			call.child.emit('exit', null);
+		};
+		return ran(t, [], files, { answer, globals: clock.globals, deadline: 1_000_000 + 1000 });
 	};
-	const { tests, notRun } = await ran(t, [], ['unit/a.ahk', 'unit/b.ahk'], {
-		answer,
-		globals: clock.globals,
-		deadline: 1_000_000 + 1000
+	const both = await cut(['unit/a.ahk', 'unit/b.ahk']);
+	assert.deepEqual(states(both.tests), [['unit/a.ahk', 'x', 'pass']]);
+	assert.deepEqual([both.notRun, both.world.console.out], [['unit/b.ahk'], []], 'not replayed');
+	const alone = await cut(['unit/b.ahk']);
+	assert.deepEqual([alone.tests, alone.notRun], [[], ['unit/b.ahk']], 'not told as an abort');
+});
+
+test('results that grow keep a process of the suite alive', async (t) => {
+	const clock = fakeClock();
+	const answer = ({ options, child }) => {
+		const tap = hostPath(options.env.ERGOPTI_AHK_RESULTS_FILE);
+		for (let at = 0; at < 3; at++) {
+			clock.advance(150000, 50000);
+			fs.appendFileSync(tap, '# slow\n');
+			clock.advance(250);
+		}
+		child.emit('exit', 0);
+	};
+	const { world } = await ran(t, [], ['unit/a.ahk'], {
+		...{ answer, globals: clock.globals, deadline: Infinity }
 	});
-	assert.deepEqual(states(tests), [['unit/a.ahk', 'x', 'pass']]);
-	assert.deepEqual(notRun, ['unit/b.ahk']);
+	assert.deepEqual(world.stopped, [0], 'it is only stopped once it has ended');
+});
+
+test('a file whose process ends before its plan is named', async (t) => {
+	const answer = ({ child }) => {
+		child.stderr.emit('data', 'does not load');
+		child.emit('exit', 2);
+	};
+	const { tests } = await ran(t, [], ['unit/a.ahk'], { answer });
+	assert.deepEqual(states(tests), [['unit/a.ahk', '(whole file)', 'abort']]);
+	assert.match(tests[0].detail, /exited 2 .*does not load$/);
+});
+
+test('only a runner that says it has nothing to run is believed', async (t) => {
+	const says = (tap, status) => (call) => {
+		const { options, child } = call;
+		fs.writeFileSync(hostPath(options.env.ERGOPTI_AHK_RESULTS_FILE), tap);
+		child.emit('exit', status);
+	};
+	const count = async (tap, status) =>
+		(await ran(t, [], ['unit/a.ahk'], { answer: says(tap, status) })).tests.length;
+	assert.deepEqual(
+		[await count('1..0\n', 1), await count('1..0\n', 5), await count('', 1)],
+		[0, 1, 1]
+	);
+});
+
+test('a copy a dead run left is gone before the tests start', async (t) => {
+	const left = '.ergopti_x_child_1_2_3.ahk';
+	let seen;
+	const { play } = playSuite([one('unit/a.ahk', 'x')]);
+	const { suite, session, root } = wineSuite(t, {
+		answer(call) {
+			seen = fs.existsSync(path.join(call.options.cwd, left));
+			play(call);
+		}
+	});
+	const tests = path.join(root, 'tests');
+	fs.mkdirSync(tests);
+	fs.writeFileSync(path.join(tests, left), '');
+	const [desktop] = session.desktops;
+	await suite.runFiles(session, desktop, tests, ['unit/a.ahk'], null, LATER);
+	assert.equal(seen, false);
 });
 
 test('the progress is told every fifth process, or at each one on a terminal', async (t) => {
@@ -334,9 +461,10 @@ test('a seed and an explicit order reach the runner', async (t) => {
 		suite.runFiles(session, session.desktops[0], root, ['unit/a.ahk'], only, LATER, order);
 	await run(null, 7);
 	assert.equal(runs[0].args.at(-1), '--shuffle=7');
-	const listed = await run([{ test: 'y' }], suite.LISTED);
+	const listed = await run([{ test: 'y' }, { test: 'x' }], suite.LISTED);
+	assert.deepEqual(runs[1].only, ['y', 'x']);
 	assert.equal(runs[1].args.at(-1), '--list-order');
-	assert.deepEqual(states(listed.tests), [['unit/a.ahk', 'y', 'pass']]);
+	assert.equal(listed.tests.length, 2);
 });
 
 test('the end-to-end runner is its own file and takes no list', async (t) => {

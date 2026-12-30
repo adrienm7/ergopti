@@ -90,6 +90,8 @@ test('a failure stays red until it is rerun, alone', (t) => {
 		suite.runs().map(({ listed }) => listed),
 		[['one', 'two', 'three'], ['two'], ['three']]
 	);
+	const ended = suite.ends();
+	assert.deepEqual(ended.slice(-4), ['start', 'end', 'start', 'end'], 'one process at a time');
 	assert.equal(suite.ledger().entries.two.status, 'ok');
 	const one = suite.run('--rerun-failures', '--only=one');
 	assert.deepEqual([one.status, /^0\/0 green/m.test(one.stdout)], [0, true], 'none of them failed');
@@ -146,11 +148,11 @@ test('a suite whose processes print nothing stops after eight of them', (t) => {
 });
 
 test('a process that answers starts the count of silent ones again', (t) => {
-	const tests = Array.from({ length: 12 }, (_, at) => named(`t${at}`, at === 5 ? 'pass' : 'die'));
+	const tests = Array.from({ length: 13 }, (_, at) => named(`t${at}`, at === 4 ? 'pass' : 'die'));
 	const suite = parallelSuite(t, { tests });
 	const { status, stdout } = suite.run('--workers=1');
 	assert.equal(status, 1);
-	assert.match(stdout, /^1\/12 green/m);
+	assert.match(stdout, /^1\/13 green/m);
 });
 
 test('a report reads the ledger and runs nothing', (t) => {

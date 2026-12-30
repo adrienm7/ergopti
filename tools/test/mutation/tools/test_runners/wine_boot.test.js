@@ -76,7 +76,7 @@ async function booted(t, plays = () => ({}), desktops = 1) {
 		if (graph) {
 			const folder = path.join(options.cwd, '_generated', 'ai_off', 'ai');
 			fs.mkdirSync(folder, { recursive: true });
-			fs.writeFileSync(path.join(folder, 'graph.ahk'), '');
+			if (graph !== 'its folder') fs.writeFileSync(path.join(folder, 'graph.ahk'), '');
 		}
 		if (log) {
 			fs.mkdirSync(path.join(data, 'logs'), { recursive: true });
@@ -113,13 +113,15 @@ test('the driver starts without settings, with the shipped ones, and twice witho
 			},
 			stallMs: 60000
 		});
+		assert.match(path.relative(root, data), /^boot-\w+[\\/]data$/);
 		assert.equal(receiptBefore, false, 'the receipt of a start is never the one before');
 		assert.match(wrapper, /^\uFEFF#Requires AutoHotkey v2\.0\+\nOnError\(_WineBoot_End\)\n/);
 		assert.match(wrapper, /^#Include \w+\.ahk$/m);
 		assert.match(wrapper, /DllCall\("ExitProcess", "UInt", 3\)/);
 	}
 	assert.equal(registry.length, 1);
-	assert.deepEqual([registry[0][0], registry[0][1].at(-1)], [0, '5.1.19041.1']);
+	const engine = 'HKLM\\SOFTWARE\\Microsoft\\PowerShell\\3\\PowerShellEngine';
+	assert.deepEqual(registry[0], [0, [engine, '/v', 'PowerShellVersion', '/d', '5.1.19041.1']]);
 	assert.equal(closed.length, 3);
 	assert.deepEqual(
 		personal.map(([code, config]) => [
@@ -173,6 +175,8 @@ test('a second start on the same graph would prove nothing', async (t) => {
 		}
 	]);
 	assert.equal(starts.length, 3, 'only the state with two starts needs the graph');
+	const empty = await booted(t, () => ({ graph: 'its folder' }));
+	assert.equal(empty.failures.length, 1, 'a folder without the graph is none');
 });
 
 test('an error of the log fails the start; the copy of the errors is not read twice', async (t) => {
@@ -180,16 +184,30 @@ test('an error of the log fails the start; the copy of the errors is not read tw
 		config === null
 			? {
 					log: {
-						'main.log': '[INFO] a\n[ERROR] broken\r\n',
-						'errors_main.log': '[ERROR] broken',
+						'main.log': '[INFO] a\n[ERROR] broken\r\n[INFO] b',
+						'main_2.log': '[ERROR] again',
+						'errors_main.log': '[ERROR] copied',
 						'notes.txt': '[ERROR] no log'
 					}
 				}
 			: {}
 	);
 	assert.deepEqual(failures, [
-		{ file: 'the driver with no configuration', output: 'it logged 1 error(s):\n[ERROR] broken' }
+		{
+			file: 'the driver with no configuration',
+			output: 'it logged 2 error(s):\n[ERROR] broken\n[ERROR] again'
+		}
 	]);
+});
+
+test('a start is told with the seconds it took', async (t) => {
+	let now = 0;
+	t.mock.method(Date, 'now', () => (now += 1250));
+	const { said } = await booted(t);
+	assert.ok(
+		said.every((line) => line.endsWith(' (1.3 s)')),
+		said.join()
+	);
 });
 
 test('only what Wine lacks is forgiven, and twelve lines are shown', () => {

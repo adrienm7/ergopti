@@ -78,6 +78,8 @@ test('a program is looked for in each folder of PATH', (t) => {
 	assert.equal(wine.onPath('unzip'), path.join(bin, 'unzip'));
 	delete process_.env.PATH;
 	assert.equal(wine.onPath('unzip'), null);
+	t.mock.method(fs, 'existsSync', (file) => file === 'unzip');
+	assert.equal(wine.onPath('unzip'), 'unzip', 'an empty PATH is the current folder');
 });
 
 test('a first install fetches, checks and prepares; a second one does nothing', (t) => {
@@ -103,6 +105,8 @@ test('a first install fetches, checks and prepares; a second one does nothing', 
 	);
 	const prefix = path.join(cache, 'prefix');
 	const system = path.join(prefix, 'drive_c', 'windows', 'system32');
+	const [asked] = of('wine');
+	assert.deepEqual([asked.args, asked.options], [['--version'], { encoding: 'utf8' }]);
 	const [boot] = of('wineboot');
 	assert.deepEqual([boot.args, boot.options.timeout], [['--init'], 180000]);
 	assert.deepEqual(boot.options.env, {
@@ -205,11 +209,17 @@ test('a command that fails is told with what it said', (t) => {
 test('a display is waited for until it says its number', (t) => {
 	let descriptor;
 	let looks = 0;
-	const { wine, of, killed } = host(t, { commands: { Xvfb: (out) => (descriptor = out) } });
+	const waits = [];
+	const { wine, of, killed } = host(t, {
+		commands: { Xvfb: (out) => (descriptor = out) },
+		globals: { Atomics: { wait: (...given) => waits.push(given) } }
+	});
 	const { readFileSync } = fs;
+	const folders = [];
 	t.mock.method(fs, 'readFileSync', (file, ...rest) => {
 		if (String(file).endsWith('/display')) {
 			looks += 1;
+			if (looks === 1) folders.push(path.dirname(file));
 			if (looks === 2) fs.writeSync(descriptor, '7');
 			if (looks === 3) fs.writeSync(descriptor, '2\n');
 		}
@@ -217,6 +227,15 @@ test('a display is waited for until it says its number', (t) => {
 	});
 	const { display } = wine.startDisplay();
 	assert.deepEqual([display, looks, killed], [':72', 4, []]);
+	assert.throws(() => fs.fstatSync(descriptor), { code: 'EBADF' }, 'its number is let go');
+	assert.deepEqual(
+		folders.map((name) => path.basename(name).startsWith('ergopti-xvfb-')),
+		[true]
+	);
+	assert.ok(!fs.existsSync(folders[0]));
+	assert.ok(
+		waits.length === 2 && waits.every(([, at, value, ms]) => at === 0 && value === 0 && ms === 50)
+	);
 	const [{ args, options }] = of('Xvfb');
 	assert.deepEqual(args, [
 		'-displayfd',
@@ -234,10 +253,10 @@ test('a display is waited for until it says its number', (t) => {
 test('a display that never answers is ended', (t) => {
 	const { wine, killed } = host(t, { commands: { Xvfb: () => {} } });
 	let now = 0;
-	t.mock.method(Date, 'now', () => (now += 30000));
+	t.mock.method(Date, 'now', () => (now += 20000));
 	assert.throws(() => wine.startDisplay(), /Xvfb did not start/);
 	assert.deepEqual(killed, [0]);
-	assert.equal(now, 120000, 'a minute is given');
+	assert.equal(now, 100000, 'a minute is given, and not left before it is past');
 });
 
 test('a session opens its desktops, each with its own copy and display', (t) => {
@@ -366,4 +385,52 @@ test('the command says whether the host is ready', (t) => {
 		[['usage: node wine-host.cjs --install | --status'], 2]
 	);
 	assert.equal(host(t).console.lines.length, 0, 'a module that is only read says nothing');
+});
+
+test('without a server on PATH, the one of Ubuntu is used', (t) => {
+	const { wine, bin } = readyHost(t);
+	fs.rmSync(path.join(bin, 'wineserver'));
+	const kept = fs.existsSync;
+	t.mock.method(fs, 'existsSync', (file) =>
+		String(file).startsWith('/usr/lib') ? false : kept(file)
+	);
+	assert.throws(() => wine.wineServer(), {
+		message: 'no wineserver on PATH or at /usr/lib/x86_64-linux-gnu/wine/wineserver'
+	});
+});
+
+test('an archive already whole is not fetched again', (t) => {
+	const { wine, cache, of } = host(t);
+	fs.mkdirSync(cache, { recursive: true });
+	for (const name of ['ahk', 'curl']) fs.writeFileSync(path.join(cache, `${name}.zip`), name);
+	fs.writeFileSync(path.join(cache, 'node.exe'), 'node');
+	wine.install();
+	assert.deepEqual(of('curl'), []);
+	assert.equal(of('unzip')[0].args[2], path.join(cache, 'curl.zip'));
+	assert.equal(wine.unavailable(), null);
+});
+
+test('a session another run cleared meanwhile, or closed twice, is no error', (t) => {
+	const { wine, cache } = readyHost(t);
+	const { readdirSync } = fs;
+	t.mock.method(fs, 'readdirSync', (folder, ...rest) =>
+		path.basename(String(folder)) === 'sessions' ? ['0-gone'] : readdirSync(folder, ...rest)
+	);
+	const removed = t.mock.method(fs, 'rmSync');
+	const session = wine.openSession(0);
+	session.dispose();
+	session.dispose();
+	assert.deepEqual(
+		removed.mock.calls.map(({ arguments: given }) => given),
+		[
+			[path.join(cache, 'sessions', '0-gone'), { recursive: true, force: true }],
+			...Array(2).fill([session.root, { recursive: true, force: true, maxRetries: 5 }])
+		]
+	);
+});
+
+test('the profile of a desktop is made readable without a word', (t) => {
+	const { wine, of } = readyHost(t);
+	wine.openSession(1).dispose();
+	assert.deepEqual(of('chmod')[0].options, { stdio: 'ignore' });
 });

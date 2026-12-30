@@ -283,12 +283,16 @@ test('a process red at its end is cleared by a run of its file that ends well', 
 test('a run is told, and only a red or a stale entry fails it', () => {
 	const { print, console: said } = ledger();
 	const verdict = (more) => ({ unlisted: [], listed: [], stale: [], ...more });
-	const tests = [one('a', 'pass'), one('b', 'pass'), one('c', 'skip'), one('d', 'fail')];
+	const tests = [
+		...['a', 'b', 'e'].map((name) => one(name, 'pass')),
+		one('c', 'skip'),
+		one('d', 'fail')
+	];
 	assert.equal(print(tests, [], verdict({ listed: [one('d', 'fail')] }), 61.6), 0);
 	assert.deepEqual(said.lines, [
 		[
 			'log',
-			'  Under Wine: 2 passed, 0 failed, 1 listed as impossible under Wine, 0 stale entries, 1 not executed, in 62 s.'
+			'  Under Wine: 3 passed, 0 failed, 1 listed as impossible under Wine, 0 stale entries, 1 not executed, in 62 s.'
 		]
 	]);
 	said.lines.length = 0;
@@ -308,4 +312,21 @@ test('a run is told, and only a red or a stale entry fails it', () => {
 		'  is gone but is listed (c): unit/a.ahk - q',
 		'  Remove these entries from ahk-wine-ledger.json: it only shrinks.'
 	]);
+});
+
+test('one stale entry, or one file left out, is told too', () => {
+	const { print, console: said } = ledger();
+	print(
+		[],
+		['x.ahk'],
+		{ unlisted: [], listed: [], stale: [{ ...one('p', 'pass'), cause: 'c' }] },
+		0
+	);
+	assert.equal(said.err.length, 2);
+	assert.equal(said.out[0], '  The time budget left 1 file(s) to the Windows CI: x.ahk');
+});
+
+test('the end and the whole of a process have a name in the report', () => {
+	const { WHOLE_FILE, END_OF_PROCESS } = ledger();
+	assert.deepEqual([WHOLE_FILE, END_OF_PROCESS], ['(whole file)', '(end of the process)']);
 });

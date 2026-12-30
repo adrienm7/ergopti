@@ -49,18 +49,26 @@ const REAL_COMMANDS = {
 		fs.mkdirSync(path.join(options.env.WINEPREFIX, 'drive_c', 'windows', 'system32'), {
 			recursive: true
 		}),
-	cp: (args) => fs.cpSync(args[1], path.join(args[2], path.basename(args[1])), { recursive: true })
+	// As cp does, it makes no folder above its target.
+	cp: (args) =>
+		fs.cpSync(args[1], path.join(fs.realpathSync(args[2]), path.basename(args[1])), {
+			recursive: true
+		})
 };
 
-/** Writes the pins of a host, by the name of the tracked file each stands for. */
+/** Writes the pins of a host, by the path of the tracked file each stands for. */
 function pinFiles(root) {
+	const real = {
+		toolchain: repoPaths.abs('updater', 'data', 'windows_release_toolchain.json'),
+		pins: repoPaths.abs('tools', 'dev', 'cloud-host-pins.json')
+	};
 	const pinned = (name, value) => {
 		fs.writeFileSync(path.join(root, name), JSON.stringify(value));
 		return path.join(root, name);
 	};
 	return {
-		'windows_release_toolchain.json': pinned('toolchain.json', { runtime: PINS.runtime }),
-		'cloud-host-pins.json': pinned('pins.json', {
+		[real.toolchain]: pinned('toolchain.json', { runtime: PINS.runtime }),
+		[real.pins]: pinned('pins.json', {
 			windows_curl: PINS.curl,
 			windows_node: PINS.node
 		})
@@ -74,7 +82,7 @@ function pinFiles(root) {
  */
 export function host(
 	t,
-	{ commands = {}, env = {}, platform = 'linux', argv = [], main = false } = {}
+	{ commands = {}, env = {}, globals, platform = 'linux', argv = [], main = false } = {}
 ) {
 	const root = temporary(t);
 	const bin = path.join(root, 'bin');
@@ -111,6 +119,7 @@ export function host(
 	const { exports } = load(SCRIPT, {
 		main,
 		extra: EXTRA,
+		globals,
 		process: process_,
 		console: console_,
 		fakes: {
@@ -118,7 +127,7 @@ export function host(
 			child_process: { spawn, spawnSync },
 			'../../lib/repo-paths.cjs': {
 				rel: repoPaths.rel,
-				abs: (...parts) => pins[parts.at(-1)] ?? assert.fail(`unexpected ${parts}`)
+				abs: (...parts) => pins[repoPaths.abs(...parts)] ?? assert.fail(`unexpected ${parts}`)
 			},
 			'./wine-kernel32.cjs': {
 				FORWARDS: { One: 'k.One', Two: 'k.Two' },

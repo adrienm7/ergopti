@@ -73,7 +73,10 @@ const onePort = {
 };
 
 /** Loads the runtime on a Windows whose processes the test plays. */
-export function windows(t, { answer = () => ({}), env = {}, source, spawned = () => {} } = {}) {
+export function windows(
+	t,
+	{ answer = () => ({}), env = {}, source, spawned = () => {}, removes = () => {} } = {}
+) {
 	const root = temporary(t);
 	const local = path.join(root, 'local');
 	const vendor = path.join(root, 'vendor-source');
@@ -93,6 +96,10 @@ export function windows(t, { answer = () => ({}), env = {}, source, spawned = ()
 		fakes: {
 			fs: {
 				...fs,
+				rmSync(...given) {
+					removes(...given);
+					fs.rmSync(...given);
+				},
 				copyFileSync: (from, to) =>
 					fs.copyFileSync(
 						from.includes(`${path.sep}vendor${path.sep}ergopti`) && !from.startsWith(root)
