@@ -201,6 +201,7 @@
 				"{shortcuts}/tests/windows/unit/engine/workflows/test_interpreter.ahk",
 				"{shortcuts}/tests/windows/unit/engine/workflows/test_model.ahk",
 				"{shortcuts}/tests/windows/unit/engine/workflows/test_runner.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_runner_fired_deadline.ahk",
 				"{shortcuts}/tests/windows/unit/engine/workflows/test_screen.ahk",
 				"{ergoptia.windows}/tests/unit/test_updater.ahk",
 				"{ergoptia.windows}/tests/unit/tray/test_tray_menu_adapter.ahk",
@@ -302,6 +303,7 @@
 				"{shortcuts}/tests/windows/unit/engine/workflows/test_editor_host_find.ahk",
 				"{shortcuts}/tests/windows/unit/engine/workflows/test_editor_host_unread_import.ahk",
 				"{shortcuts}/tests/windows/unit/engine/workflows/test_effects_delays.ahk",
+				"{shortcuts}/tests/windows/unit/engine/workflows/test_effects_clipboard_busy.ahk",
 				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/reload/test_suspend_prefetch_receipt.ahk",
 				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/steps/test_lifecycle_alone_steps.ahk",
 				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/steps/test_lifecycle_neighbours_steps.ahk",
@@ -2894,6 +2896,29 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "The same as the column, for the row: Floor(Y + 0.5) is Y for an integer Y, so a window as tall as or taller than the screen keeps its top edge. Tried with the same integer sweep."
+		},
+		{
+			"file": "{packages}/features/workflows/src/windows/engine/runner.ahk",
+			"source": "State := { Workflow: Workflow, Token: 0, Driving: false, Again: false, CancelTimer: 0, Effect: 0 }",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "Again is read in one place, at the foot of the loop of Drive, and the first statement of every turn of that loop sets it to false. No other method reads it, so the starting value is written over before it is ever read."
+		},
+		{
+			"file": "{packages}/features/actions/src/windows/engine/take_note.ahk",
+			"source": "Exact := Active ? Ops.IsExactWindow(WindowHwnd, Job[\"file_name\"]) : false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "This value is taken only when Active is false. The test that follows is « !Activated || !Active || !Exact »: !Active already answers it, then the poll is rescheduled and returns. Exact is assigned again before its next read, in a later poll."
+		},
+		{
+			"file": "{packages}/features/actions/catalog/platforms/windows/program_providers.ahk",
+			"source": "return ProgramProviderAbsolute(Value) ? RTrim(Value, \"\\/\") : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Of the five calls of _Route, one tests « is String », which true and false both fail; the four others compare it by != or == with a route _Discover accepted. That route is an absolute path, a text that is no number, so it differs from 1 as it differs from 0."
 		}
 	]
 }

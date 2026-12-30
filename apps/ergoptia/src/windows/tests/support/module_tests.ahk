@@ -1960,6 +1960,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/workflows/test_editor_host_messages.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_editor_host_unread_import.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_editor_host_window.ahk"] := true
+		Names["unit/shortcuts/engine/workflows/test_effects_clipboard_busy.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_effects_delays.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_effects_empty_app.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_effects_exact.ahk"] := true
@@ -1971,6 +1972,7 @@ IsModuleTest(Name) {
 		Names["unit/shortcuts/engine/workflows/test_interpreter.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_model.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_runner.ahk"] := true
+		Names["unit/shortcuts/engine/workflows/test_runner_fired_deadline.ahk"] := true
 		Names["unit/shortcuts/engine/workflows/test_screen.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_admission.ahk"] := true
 		Names["unit/shortcuts/ui/test_action_picker_arguments.ahk"] := true
@@ -4072,6 +4074,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host_messages.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host_unread_import.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_editor_host_window.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_clipboard_busy.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_delays.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_empty_app.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_effects_exact.ahk
@@ -4083,6 +4086,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_interpreter.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_model.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_runner.ahk
+#Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_runner_fired_deadline.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/engine/workflows/test_screen.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_admission.ahk
 #Include ../../../../../../packages/features/shortcuts/tests/windows/unit/ui/test_action_picker_arguments.ahk
