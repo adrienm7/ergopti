@@ -276,3 +276,16 @@ started to the last one ended.
   on Intel outside a release leaves them beside the stages. Measure it once dev has it.
 - **All thirty were red,** so nothing here says what a green run costs, and the
   release checks of a skipped lane have not run to their end yet.
+
+## Changes (2026-12-29): a run keeps to what its branch reaches
+
+- A manual run of a branch follows the plan (`scope=changed`, the default) and
+  can count from another branch (`base`). Simulated on 40 recent branches, with
+  the classes repaired the same day, all three systems and the site run for 17
+  of them instead of 37; macOS and Linux for 22 instead of 39.
+- The screen readers build the site once. In run 52292179704, 20 of their 24
+  machines spent 97 minutes building the same site, and fetched the whole Git
+  history for its dates. Expected, not measured yet: about two hours of machine
+  time less for each complete run, 50 minutes of them on the eight Macs.
+- The job listings are read 30 at a time: pages of 50 answered 502 on two dev
+  runs of six.
