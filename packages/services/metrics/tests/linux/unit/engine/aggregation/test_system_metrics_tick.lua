@@ -24,13 +24,14 @@ local MODULE = "metrics.engine.system.metrics"
 --- Runs `body` with a sampler whose programs answer only when told to.
 --- @param body function Receives (metrics, at, pending): `at(ms, admitted)` ticks at
 ---   that time, `pending` holds the commands waiting, each { command, answer }.
-local function with_tick(body)
+--- @param sound string|nil The sound program installed, "pactl" by default.
+local function with_tick(body, sound)
 	local calendar = require("metrics.engine.calendar")
 	local previous = { shell = package.loaded[SHELL], module = package.loaded[MODULE], capture = calendar.capture }
 	local pending, now = {}, 0
 	package.loaded[SHELL] = {
 		quote = function(value) return "'" .. value .. "'" end,
-		has_command = function(name) return name == "loginctl" or name == "pactl" end,
+		has_command = function(name) return name == "loginctl" or name == (sound or "pactl") end,
 		exec = function() error("exec() holds the keyboard") end,
 		exec_line = function() error("exec_line() holds the keyboard") end,
 		run_async = function(executable, args, options, callback)
@@ -97,6 +98,27 @@ helpers.describe("system metrics: a tick never waits (linux-system-sample-blocks
 			local day = metrics.current()
 			helpers.assert_eq({ day.battery_count, day.locked_ms, day.audio_muted_ms }, { 2, step, step })
 		end)
+	end)
+
+	helpers.it("reads every channel of an ALSA control, whose answer has many lines", function()
+		local function channels(left, right)
+			return function(command)
+				if not command:find("amixer", 1, true) then return locked_and_muted(command) end
+				return { ok = true, code = 0, stderr = "", stdout = "Simple mixer control 'Master',0\n"
+					.. "  Front Left: Playback 30 [47%] [-34.50dB] [" .. left .. "]\n"
+					.. "  Front Right: Playback 30 [47%] [-34.50dB] [" .. right .. "]\n" }
+			end
+		end
+		for _, case in ipairs({ { "off", "off", true }, { "off", "on", false } }) do
+			with_tick(function(metrics, at, pending)
+				local step = metrics._sample_interval_ms()
+				at(0)
+				answer_all(pending, channels(case[1], case[2]))
+				at(step)
+				answer_all(pending, channels(case[1], case[2]))
+				helpers.assert_eq(metrics.current().audio_muted_ms, case[3] and step or 0, case[1] .. "/" .. case[2])
+			end, "amixer")
+		end
 	end)
 
 	helpers.it("starts nothing while a reading runs or before the interval has passed", function()

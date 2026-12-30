@@ -117,6 +117,25 @@ function M.register(helpers, vectors_path)
 			helpers.assert_true(refused({ key = "k", value = 1 }), "number for a text slot")
 			helpers.assert_true(refused({ key = "k", value = "v", extra = "x" }), "undeclared slot")
 			helpers.assert_true(refused({ key = "k", value = "v", other = "x" }), "undeclared slot")
+			local tried = 0
+			for _, name in ipairs(Queries.names()) do
+				local values, number = params_for(name, ""), nil
+				for _, slot in ipairs(Queries.slots(name)) do
+					values[slot.name] = slot.kind == "s" and "text" or 1
+					if slot.kind ~= "s" then number = slot.name end
+				end
+				if number then
+					tried = tried + 1
+					helpers.assert_true(pcall(Queries.render, name, "native", values), name .. " takes a number")
+					for _, wrong in ipairs({ "1", 0 / 0, math.huge, -math.huge }) do
+						values[number] = wrong
+						local ok, err = pcall(Queries.render, name, "native", values)
+						helpers.assert_true(not ok and tostring(err):find(number .. " must be a finite number", 1, true) ~= nil,
+							name .. " " .. tostring(wrong))
+					end
+				end
+			end
+			helpers.assert_true(tried > 0, "some query writes a number")
 		end)
 
 		helpers.it("splices a filter holding pattern characters verbatim", function()

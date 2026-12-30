@@ -36,14 +36,16 @@ end
 function M.with(files, body)
 	helpers.with_stub_scope({ "ai.engine.api.network_env", "core.fs.adapters.file_system",
 		"core.fs.adapters.storage" }, function()
-		local world = { files = files, closed = 0, stored = nil, absent = {} }
+		local world = { files = files, closed = 0, stored = nil, absent = {}, unowned_refusals = 0 }
 		local real = require("core.fs.adapters.file_system")
 		package.loaded["core.fs.adapters.file_system"] = setmetatable({
 			read_with_status = function(path, report)
 				local found, bytes = scripted(world, path)
 				if not found then return real.read_with_status(path, report) end
 				if bytes == "raise" then error("refused") end
-				return bytes or nil, bytes and "ok" or "error"
+				if bytes then return bytes, "ok" end
+				if report then report("open") else world.unowned_refusals = world.unowned_refusals + 1 end
+				return nil, "error"
 			end,
 			exists = function(path)
 				for _, name in ipairs(world.absent) do
