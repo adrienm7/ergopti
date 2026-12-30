@@ -17,6 +17,7 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include %A_LineFile%\..\worker_claim.ahk
 #Include %A_LineFile%\..\..\..\core\ui\engine\font_scale.ahk
 
 ; The exact binding is unavailable to new held-click acquisitions during its write.
@@ -1188,21 +1189,6 @@ GestureRestartTouchpadDevice(OnDone := 0) {
 		}
 		LoggerSuccess("gestures", "Touchpad restart worker launched (PID {1}).", RestartPid)
 		return True
-}
-
-; Releases a finished worker to the one poll that completes it. Reading its files takes
-; time, and a poll that comes in meanwhile would otherwise run the callback again.
-; @param {Map} Job The restart job, or the one of the onboarding.
-; @param {Integer} Epoch The job the poll was armed for.
-; @param {VarRef} Done Receives the callback of the job.
-; @returns {Boolean} Whether this poll completes it.
-GestureWorkerClaim(Job, Epoch, &Done) {
-		PreviousCritical := Critical("On")
-		Done := Job["done"], Claimed := Job["epoch"] == Epoch && Job["pid"] != 0
-		if Claimed
-				Job["pid"] := 0, Job["done"] := 0
-		Critical(PreviousCritical)
-		return Claimed
 }
 
 _GestureRestartPoll(Epoch) {
