@@ -50,3 +50,6 @@ it person_after io tu lui lei noi voi loro
 de persons bin bist ist sind seid|habe hast hat haben habt|werde wirst wird werden werdet|kann kannst können könnt|muss musst müssen müsst|will willst wollen wollt|weiß weißt wissen wisst
 de person_endings 3 e st t en|te test ten tet
 de person_after ich du er sie es wir ihr
+nl persons ben bent is zijn|heb hebt heeft hebben|word wordt worden|kan kunt kunnen|zal zult zullen|wil wilt willen|ga gaat gaan|doe doet doen
+nl person_endings 3 t en
+nl person_after ik jij hij zij wij jullie

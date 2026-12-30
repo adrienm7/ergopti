@@ -636,5 +636,38 @@ margin_real = { quiet = 59, normal = 44, eager = 33 }
 margin_mixed = { quiet = 51, normal = 32, eager = 22 }
 homophones = ["jou jouw", "hen hun", "zei zij", "wil wilt", "als dan", "vind vindt", "word wordt", "kan kun", "na naar", "dat die", "noch nog"]
 silent_endings = ["- t", "d dt", "- n", "- e"]
+# « drie boek » is « drie boeken ». « de » is left out: « de automatisch gemaakte
+# lijst » is right, and « de » or « het » takes a list of nouns.
+agreed_forms = ["- en", "d t"]
+agreed_endings = ["en s jaar uur keer euro maal man procent kilo meter liter miljoen miljard duizend honderd cent kwart maand"]
+agreed_by = ["twee drie vier vijf zes zeven acht negen tien enkele verschillende meerdere sommige"]
+# « het is gebeurt » is « gebeurd », « hij heeft gewerkd » is « gewerkt »: a « t »
+# stands only after the letters that harden it.
+bound_endings = ["d kt ct pt st ft cht at et ot ut a b c e f g h i j k l m n o p r s u v w x y z"]
+bound_by = ["heb hebt heeft hebben had hadden is ben bent zijn was waren wordt word worden werd werden"]
+margin_bound = { quiet = 20, normal = 12, eager = 8 }
+# Conjugation, as for French. « zij » and « ze » are left out: « ze werkt », « ze
+# werken ». « je » is a possessive too (« je werk »): only the verbs below are
+# corrected after it. « u » often follows a verb (« zal u helpen »). A pronoun
+# after another one is no subject: « dat ik je ».
+# An infinitive after « jij » or « je » stays: « liet je me niet weten ».
+conjugation_persons = ["ik", "jij", "je", "hij men", "we wij jullie"]
+# « dat Tom jullie kan helpen »: a subject only where a clause starts.
+conjugation_openers = ["jullie"]
+conjugation_opens_after = ["dat", "als", "of", "maar", "en", "want", "dus", "wat", "waar", "hoe", "waarom", "wanneer", "omdat", "toen"]
+conjugation_not_after = ["en", "of", "maar", "dan", "als", "van", "voor", "met", "aan", "bij", "op", "in", "over", "tegen", "tot", "uit", "naar", "naast", "tussen", "zonder", "door", "om", "onder", "achter", "ik", "jij", "je", "u", "hij", "men", "we", "wij", "jullie", "ze", "zij", "laat", "zoals", "behalve"]
+conjugation_between = ["me", "mij", "je", "jou", "zich", "ons", "hem", "haar", "hen", "hun", "ze", "het", "niet", "ook", "nog", "al", "altijd", "nooit", "er", "graag", "nu", "echt", "dat"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["ben bent|zijn bent|zijn is zijn", "heb hebt|heeft|hebben hebt|hebben heeft hebben", "word wordt|worden wordt|worden wordt worden", "kan kunt|kan|kun|kunnen kunt|kan|kun|kunnen kan kunnen", "zal zult|zal|zul|zullen zult|zal|zul|zullen zal zullen", "wil wilt|wil|willen wilt|wil|willen wil|wilt willen", "mag mag|mogen mag|mogen mag mogen", "ga gaat|gaan gaat|gaan gaat gaan", "sta staat|staan staat|staan staat staan", "doe doet|doen doet|doen doet doen", "zie ziet|zien ?ziet|zien ziet zien", "kom komt|komen komt|komen komt komen", "vind vindt|vinden vindt|vinden vindt vinden", "weet weet|weten weet|weten weet weten", "moet moet|moeten moet|moeten moet moeten", "was was|waren was|waren was waren", "had had|hadden had|hadden had hadden", "werd werd|werden werd|werden werd werden", "kon kon|konden kon|konden kon konden", "moest moest|moesten moest|moesten moest moesten", "wou|wilde wou|wilde|wilden wou|wilde|wilden wou|wilde wilden", "zou zou|zouden zou|zouden zou zouden", "ging ging|gingen ging|gingen ging gingen", "kwam kwam|kwamen kwam|kwamen kwam kwamen", "zag zag|zagen zag|zagen zag zagen", "gaf gaf|gaven gaf|gaven gaf gaven", "vond vond|vonden vond|vonden vond vonden", "nam nam|namen nam|namen nam namen", "deed deed|deden deed|deden deed deden", "zei zei|zeiden zei|zeiden zei zeiden", "wist wist|wisten wist|wisten wist wisten", "bleef bleef|bleven bleef|bleven bleef bleven", "dacht dacht|dachten dacht|dachten dacht dachten", "liet liet|lieten liet|lieten liet lieten", "geef geeft|geven geeft|geven geeft geven", "blijf blijft|blijven blijft|blijven blijft blijven", "schrijf schrijft|schrijven schrijft|schrijven schrijft schrijven", "lees leest|lezen leest|lezen leest lezen", "leef leeft|leven leeft|leven leeft leven", "geloof gelooft|geloven gelooft|geloven gelooft geloven", "hoef hoeft|hoeven hoeft|hoeven hoeft hoeven", "reis reist|reizen reist|reizen reist reizen", "slaap slaapt|slapen slaapt|slapen slaapt slapen", "loop loopt|lopen loopt|lopen loopt lopen", "koop koopt|kopen koopt|kopen koopt kopen", "eet eet|eten eet|eten eet eten", "laat laat|laten laat|laten laat laten", "zit zit|zitten zit|zitten zit zitten", "zeg zegt|zeggen zegt|zeggen zegt zeggen", "leg legt|leggen legt|leggen legt leggen", "lig ligt|liggen ligt|liggen ligt liggen", "heet heet|heten heet|heten heet heten"]
+conjugation_endings = ["en - t|en * t en", "~aa|ee|oo|uu k kt * kt *", "~aa|ee|oo|uu l lt * lt *", "~aa|ee|oo|uu m mt * mt *", "~aa|ee|oo|uu n nt * nt *", "~aa|ee|oo|uu r rt * rt *", "~aa|ee|oo|uu g gt * gt *", "~aa|ee|oo p pt * pt *", "en te te * te ten"]
+# After its subject and before one of these, a verb is an infinitive or a
+# participle: « als ik werken moet », « dat hij vermoord werd ».
+conjugation_inverted = ["ben", "bent", "is", "zijn", "heb", "hebt", "heeft", "hebben", "had", "hadden", "word", "wordt", "worden", "werd", "werden", "kan", "kunt", "kunnen", "zal", "zult", "zullen", "wil", "wilt", "willen", "mag", "mogen", "moet", "moeten", "ga", "gaat", "gaan", "ging", "gingen", "kon", "konden", "moest", "moesten", "wilde", "wilden", "zou", "zouden", "mocht", "mochten", "was", "waren", "laat", "laten", "liet", "kom", "komt", "blijf", "blijft"]
+# « hoe ik zijn woorden »: « zijn » is a possessive too.
+conjugation_kept = ["zijn", "weer", "maar", "meer", "voor", "met", "net", "het", "dat", "wat", "best", "echt", "zelf", "eer", "haar", "daar", "waar", "naar", "wel", "even", "samen", "alleen", "morgen", "gisteren", "eten", "leven", "zien", "zeker", "ten", "ver", "goed", "heel", "veel", "alle", "beide", "man", "af"]
+conjugation_moods_after = []
+margin_conjugated = { quiet = 14, normal = 8, eager = 4 }
+margin_opened = { quiet = 14, normal = 8, eager = 4 }
 sounds = ["ei ij", "au ou", "d t", "g ch", "f v", "s z", "c k", "ie i", "dt d", "dt t", "uw u", "k c", "e a", "sch s"]
 stock_names = ["boston", "john", "layla", "maria", "mary", "sami", "tom", "toms", "tatoeba", "yanni", "ziri"]

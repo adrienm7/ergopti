@@ -4572,6 +4572,134 @@
 			"before": "du musste",
 			"next": "es",
 			"answer": ["edit", "musst"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "als ik werken",
+			"next": "moet",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "het is gebeurt",
+			"next": "^",
+			"answer": ["edit", "gebeurd"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "hij hebben",
+			"next": "een",
+			"answer": ["grammar", "heeft"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "hij heeft gewerkd",
+			"next": "in",
+			"answer": ["edit", "gewerkt"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "hij werk",
+			"next": "niet",
+			"answer": ["grammar", "werkt"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ik heb het gehoort",
+			"next": "^",
+			"answer": ["edit", "gehoord"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ik heeft",
+			"next": "een",
+			"answer": ["grammar", "heb"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "ik loopt",
+			"next": "naar",
+			"answer": ["grammar", "loop"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "je bent",
+			"next": "niet",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "je werk",
+			"next": "is",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "jij is",
+			"next": "niet",
+			"answer": ["grammar", "bent"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "twee huizen",
+			"next": "in",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "wij gaat",
+			"next": "naar",
+			"answer": ["grammar", "gaan"]
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "hoe ik zijn",
+			"next": "woorden",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Tom jullie kan",
+			"next": "helpen",
+			"answer": []
+		},
+		{
+			"languages": ["nl"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "dat jullie kan",
+			"next": "helpen",
+			"answer": ["grammar", "kunnen"]
 		}
 	],
 	"join": [

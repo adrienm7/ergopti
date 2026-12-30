@@ -1430,17 +1430,17 @@
 			"homophone": {
 				"repaired": 0,
 				"wrong": 0,
-				"repaired_next": 34.2,
+				"repaired_next": 35.7,
 				"wrong_next": 0.8,
-				"repaired_beyond": 34.9,
+				"repaired_beyond": 36.3,
 				"wrong_beyond": 0.8
 			},
 			"real": {
 				"repaired": 0.1,
 				"wrong": 0.1,
-				"repaired_next": 28.6,
+				"repaired_next": 29,
 				"wrong_next": 0.5,
-				"repaired_beyond": 30.2,
+				"repaired_beyond": 30.6,
 				"wrong_beyond": 0.5
 			},
 			"short": {
@@ -1487,6 +1487,14 @@
 				"wrong_next": 0.3,
 				"repaired_beyond": 86.7,
 				"wrong_beyond": 0.3
+			},
+			"person": {
+				"repaired": 0,
+				"wrong": 0,
+				"repaired_next": 77.9,
+				"wrong_next": 0.4,
+				"repaired_beyond": 77.9,
+				"wrong_beyond": 0.4
 			}
 		},
 		"signs": {
