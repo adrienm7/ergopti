@@ -245,8 +245,9 @@ local function languages(world, modules)
 		current = function() return world.dictionary end,
 		set = setter("dictionary_set"),
 	}
+	local SharedRows = require("dictionary.engine.menu_rows")
 	modules["dictionary.engine.menu_rows"] = { rows = rows("dictionary_languages"),
-		build = require("dictionary.engine.menu_rows").build }
+		build = SharedRows.build, own_tables = SharedRows.own_tables }
 	modules["dictionary.engine"] = {
 		available_languages = function(path, read)
 			record(world, "available_languages", path, read)
