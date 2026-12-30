@@ -8,5 +8,15 @@
 		"file": "tools/test/layouts/keyboards/test-keyboards-use-keyviz.cjs",
 		"old": "file: `${LAB_UI}/metrics_typing/table.js`",
 		"new": "file: `${METRICS}/src/web/pages/metrics_typing/table.js`"
+	},
+	{
+		"file": "tools/test/tools-codegen/h-l/keycode-data.test.cjs",
+		"old": "const OUTPUT = `${repoPath('{lab.ui}')}/metrics_typing/_generated/keycode_data.js`;",
+		"new": "const OUTPUT = `${repoPath('{metrics}')}/_generated/web/metrics_typing/keycode_data.js`;"
+	},
+	{
+		"file": "tools/test/tools-codegen/h-l/keystats-tokens.test.cjs",
+		"old": "const JS = `${repoPath('{lab.ui}')}/metrics_typing/_generated/keystats_tokens.js`;",
+		"new": "const JS = `${repoPath('{metrics}')}/_generated/web/metrics_typing/keystats_tokens.js`;"
 	}
 ]
