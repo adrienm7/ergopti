@@ -279,7 +279,7 @@ _LLM_Translate_ValidateConfig(Candidate, Path) {
 	if !(Candidate is Map)
 		throw ValueError(Path . ": the root must be an object.")
 	for Key in ["ui_value", "tag", "user_prefix", "prompt", "prediction_prompt"] {
-		if !(Candidate.Get(Key, "") is String) || Candidate[Key] == ""
+		if !(Candidate.Get(Key, 0) is String) || Candidate[Key] == ""
 			throw ValueError(Path . ": " . Key . " must be a non-empty string.")
 	}
 	if !(Candidate.Get("max_language_bytes", "") is Integer) || Candidate["max_language_bytes"] < 1

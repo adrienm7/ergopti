@@ -59,6 +59,8 @@ _LNAF_AssertReported(Detail, Message) {
 ; =========================
 ; =========================
 global KEYLAYOUT_NEUTRAL_STATE := "none"
+; Every graph row the layout answered with, which a registration keeps.
+global _LNTC_Rows := []
 global KLE_Model := 0, KLE_Id := "", KLE_KeyCodes := Map(), KLE_State := "none"
 
 ; Loads a layout whose keys type a letter, a digit and a dead key.
@@ -79,8 +81,10 @@ KeylayoutEmulation_CaptureCanonicalSource() {
 }
 _LNTC_Row(Model, Codes, Request, State, Scan, Shift) {
 	Output := Model["rows"][Codes[Scan] + 1][Shift + 1]
-	return Map("before_id", 0, "after_id", Output == "" ? 1 : 0, "kind", Output ~= "^[0-9]$" ? 2 : 1, "output", Output,
+	Row := Map("before_id", 0, "after_id", Output == "" ? 1 : 0, "kind", Output ~= "^[0-9]$" ? 2 : 1, "output", Output,
 		"index", Shift, "keycode", Codes[Scan], "scan", Scan)
+	_LNTC_Rows.Push(Row)
+	return Row
 }
 _KLE_CanonicalSourceOwner(*) => 0
 DigitRow_BindingSource() => 0
@@ -173,6 +177,6 @@ _LNTC_Open("stop_scope")
 _LNTC_Open("registration_authority")
 #Include %A_LineFile%\..\terminal_cases\registration_authority.ahk
 
-for _LNTC_Name, _LNTC_Rows in _LNTC_Groups
-	_LOCH_Case(_LNTC_Name . "/" . _LNTC_Rows.Length, _LNTC_Run.Bind(_LNTC_Rows))
+for _LNTC_Name, _LNTC_Cases in _LNTC_Groups
+	_LOCH_Case(_LNTC_Name . "/" . _LNTC_Cases.Length, _LNTC_Run.Bind(_LNTC_Cases))
 _LOCH_RunAll()

@@ -115,6 +115,10 @@ _NBW_FirstStep(Rig, Native) {
 	Flow._Ui("ollama.pull_error.disk_full", "qwen3:0.6b")
 	AssertEqual("setStep(" . StrReplace(t("ollama.pull_error.disk_full"), "%s", "qwen3:0.6b") . ")`n", Native.Shown(),
 		"the next one only changes its text")
+	Flow._Ui("ollama.pull_error.disk_full")
+	AssertEqual("setStep(" . StrReplace(t("ollama.pull_error.disk_full"), "%s", "") . ")`n", Native.Shown(),
+		"a step that names no model leaves its place empty")
+	AssertEqual(StrReplace(t("ollama.model_pull_done"), "%s", ""), Flow._Message("ollama.model_pull_done"), "so does any message")
 	; Its retry button replaces the check in progress, then checks again with the window.
 	Before := _LLM_Deps_Epoch
 	Native.OnRetry.Call()
@@ -292,6 +296,8 @@ _NBW_MenuWindow(Rig, Native) {
 	AssertEqual("done(1," . StrReplace(t("ollama.model_pull_done"), "%s", "qwen3:0.6b") . ")`n", Native.Shown())
 	AssertEqual(true, Flow._MenuPullWindow("fail", Operation, "why"))
 	AssertEqual("setError(why)`n", Native.Shown())
+	AssertEqual(true, Flow._MenuPullWindow("fail", Operation))
+	AssertEqual("setError()`n", Native.Shown(), "a failure without words adds none")
 	AssertEqual("Unknown menu pull window action: hide", _NFP_Caught(() => Flow._MenuPullWindow("hide", Operation), "an unknown action").Message)
 	Native.OnCancel.Call()
 	AssertEqual(1, Native.Closes, "its cancel only hides the window")

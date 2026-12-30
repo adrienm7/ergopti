@@ -160,13 +160,21 @@ _LLM_Parser_LastWord(s) {
 _LLM_Parser_Limits() {
 	global _SharedDir
 	static Limits := 0
-	if !(Limits is Map) {
-		Candidate := JsonParse(FSReadStrict(_SharedDir . "\ai\data\parser_limits.json"))
-		for Name in ["max_operand_bytes", "max_grid_cells", "max_repeated_words"] {
-			if !(Candidate is Map) || !Candidate.Has(Name) || !(Candidate[Name] is Integer) || Candidate[Name] < 1
-				throw ValueError("Invalid shared parser limit: " . Name)
-		}
-		Limits := Candidate
+	if !(Limits is Map)
+		Limits := _LLM_Parser_ReadLimits(_SharedDir . "\ai\data\parser_limits.json")
+	return Limits
+}
+
+/**
+ * Reads a parser policy.
+ * @param {String} Path A policy file, as parser_limits.json.
+ * @returns {Map} The limits, each a positive whole number; anything else throws.
+ */
+_LLM_Parser_ReadLimits(Path) {
+	Limits := JsonParse(FSReadStrict(Path))
+	for Name in ["max_operand_bytes", "max_grid_cells", "max_repeated_words"] {
+		if !(Limits is Map) || !Limits.Has(Name) || !(Limits[Name] is Integer) || Limits[Name] < 1
+			throw ValueError("Invalid shared parser limit: " . Name)
 	}
 	return Limits
 }
@@ -330,6 +338,16 @@ _LLM_Parser_IsSpacingToken(Token) {
 }
 
 /**
+ * Tells whether the shown correction can start after a token, as is_anchor_word
+ * of the shared parser: a word, or anything past ASCII.
+ * @param {String} Token
+ * @returns {Boolean}
+ */
+_LLM_Parser_IsAnchorWord(Token) {
+	return Token ~= "[\w']" or Ord(Token) >= 128
+}
+
+/**
  * Prices the text a correction leaves out before it starts. The model was asked
  * to repeat the tail, so leaving out a part of the tail costs as much as erasing
  * it; the text before the tail is always kept, at no cost.
@@ -350,8 +368,6 @@ _LLM_Parser_KeptTextPrices(Tokens, Tail) {
 				TailTokens -= 1
 			TailStart -= 1
 		}
-		if (TailTokens > 0)
-			TailStart := 0
 	}
 	Prices := [0]
 	for Kept, Token in Tokens
@@ -625,7 +641,7 @@ LLM_Parser_ProcessPrediction(full_text, tail_text, block, min_words := 1, max_wo
  * @param {number} max_words
  * @returns {Map|""}
  */
-_LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, max_words := 15) {
+_LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words, max_words) {
 	if (Type(block) != "String" or StrLen(Trim(block)) == 0)
 		return ""
 	full_text := (Type(full_text) = "String") ? full_text : ""
@@ -869,7 +885,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		max_allowed_dels := is_rewrite ? StrLen(orig_context) : Max(20, StrLen(tc_norm) + 10)
 		if (true_deletes > max_allowed_dels)
 			return ""
-		if (RegExReplace(true_to_type, "[\s\.…]", "") = "")
+		if (_LLM_Parser_StripPadding(true_to_type) = "")
 			return ""
 
 		; 6. Visual ops → display_nw / has_corrections / disable_bold.
@@ -894,7 +910,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 			while (ak >= 1) {
 				stk := kept_tokens[ak]
 				anchor_text := stk . anchor_text
-				if (stk ~= "[\w" . Chr(0x2019) . "']" or Ord(stk) >= 128)
+				if _LLM_Parser_IsAnchorWord(stk)
 					break
 				ak -= 1
 			}
@@ -903,10 +919,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 			ak := first_change_idx - 1
 			while (ak >= 1) {
 				visual_ops.InsertAt(1, ops[ak])
-				; ops[ak] may be an "ins" op (t2 only, no t1) — guard the key access
-				; and skip empty tokens so Ord() never sees an absent value.
-				atk := ops[ak].Has("t1") ? ops[ak]["t1"] : ""
-				if (atk != "" and (atk ~= "[\w" . Chr(0x2019) . "']" or Ord(atk) >= 128))
+				if _LLM_Parser_IsAnchorWord(ops[ak]["t1"])
 					break
 				ak -= 1
 			}
@@ -921,12 +934,10 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		bk := visual_ops.Length
 		while (bk >= 1) {
 			vop := visual_ops[bk]
-			if (vop["type"] != "ins") {
-				t1v := vop.Has("t1") ? vop["t1"] : ""
-				if (RegExReplace(t1v, "[\s" . Chr(0x00A0) . Chr(0x202F) . "]", "") != "") {
-					last_anchor_idx := bk
-					break
-				}
+			; Only an insertion has no source text
+			if (vop.Has("t1") and !_LLM_Parser_IsSpacingToken(vop["t1"])) {
+				last_anchor_idx := bk
+				break
 			}
 			bk -= 1
 		}
@@ -949,14 +960,11 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 					}
 					cj += 1
 				}
-				if (!found_word)
-					nw_start_idx := visual_ops.Length + 1
 			} else {
 				nw_start_idx := last_anchor_idx + 1
 				while (nw_start_idx <= visual_ops.Length) {
 					vop := visual_ops[nw_start_idx]
-					vt2 := vop.Has("t2") ? vop["t2"] : ""
-					if (vop["type"] = "equal" and vt2 ~= "^[\s" . Chr(0x00A0) . Chr(0x202F) . "]+$")
+					if (vop["type"] = "equal" and _LLM_Parser_IsSpacingToken(vop["t2"]))
 						nw_start_idx += 1
 					else
 						break
@@ -972,6 +980,7 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		Loop visual_ops.Length {
 			if (A_Index >= nw_start_idx) {
 				vop := visual_ops[A_Index]
+				; An erased space has no text to show
 				display_nw .= vop.Has("t2") ? vop["t2"] : ""
 			}
 		}
@@ -990,19 +999,15 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		for vi, op in visual_ops {
 			ty := op["type"]
 			if (ty = "equal") {
-				raw_chunks.Push(Map("type", "equal", "text", op.Has("t2") ? op["t2"] : ""))
+				raw_chunks.Push(Map("type", "equal", "text", op["t2"]))
 			} else if (ty = "ins") {
 				has_corr := true
 				raw_chunks.Push(Map("type", "insert", "text", op["t2"]))
 			} else if (ty = "sub") {
 				has_corr := true
-				; A "sub" op always carries both tokens, but guard the key access
-				; and skip empty tokens so Ord() never operates on an absent value.
-				w1 := op.Has("t1") ? op["t1"] : ""
-				w2 := op.Has("t2") ? op["t2"] : ""
-				is_word1 := (w1 != "") and ((w1 ~= "[\w" . Chr(0x2019) . "']") or (Ord(w1) >= 128))
-				is_word2 := (w2 != "") and ((w2 ~= "[\w" . Chr(0x2019) . "']") or (Ord(w2) >= 128))
-				if (is_word1 and is_word2) {
+				w1 := op["t1"]
+				w2 := op["t2"]
+				if (_LLM_Parser_IsAnchorWord(w1) and _LLM_Parser_IsAnchorWord(w2)) {
 					for si, sc in _LLM_Parser_IntraWordDiff(w1, w2)
 						raw_chunks.Push(sc)
 				} else {
@@ -1031,11 +1036,8 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		}
 		if (only_equals and !is_rewrite) {
 			chunks := []
-			if (true_deletes > 0) {
-				appended_len := StrLen(true_to_type)
-				if (true_deletes > 10 or appended_len = 0)
-					return ""
-			}
+			if (true_deletes > 10)
+				return ""
 		}
 
 		disable_bold := (chunks.Length > 0 and chunks[chunks.Length]["type"] = "insert" and (display_nw ~= "\S") > 0)
@@ -1080,7 +1082,6 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 
 	nw := LLM_Parser_StripRepeated(full_text, nw, _LLM_Parser_Limits()["max_repeated_words"])
 	nw := RegExReplace(nw, "\s*\]$", "")
-	nw := RegExReplace(nw, "\s+$", "")
 	nw := _LLM_Parser_EnforceWordLimits(nw, max_words)
 	if (nw = "")
 		return ""
@@ -1098,13 +1099,10 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		if (!is_space and !is_apos and !(type_start ~= "[\s.,;?!" . Chr(0x00A0) . Chr(0x202F) . "]")) {
 			to_type := " " to_type
 			nw := " " nw
-		} else if (is_space and RegExMatch(to_type, "^\s+")) {
-			to_type := RegExReplace(to_type, "^\s+", "")
-			nw := RegExReplace(nw, "^\s+", "")
 		}
 	}
 
-	if RegExReplace(to_type, "[\s\.…]", "") = ""
+	if (_LLM_Parser_StripPadding(to_type) = "")
 		return ""
 
 	word_count := 0
@@ -1252,8 +1250,7 @@ LLM_Parser_ParseResponse(raw, full_text, tail_text, min_words, max_words, is_bat
 		if (pred != "" and _LLM_Parser_IsPhysicallyInjectable(pred))
 			LLM_ApiCommon_InsertPrediction(slots, pred, stats, true)
 	}
-	if IsSet(out_stats)
-		out_stats := stats
+	out_stats := stats
 	out := []
 	for _, p in slots {
 		text := _LLM_ApiCommon_PredText(p)

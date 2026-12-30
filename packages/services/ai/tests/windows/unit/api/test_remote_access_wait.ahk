@@ -242,6 +242,27 @@ _LRAW_WaitBudgetBoundary() {
 }
 Test("remote access wait: the request's budget counts to its last millisecond", _LRAW_WaitBudgetBoundary)
 
+; Runs Body with one millisecond left to every request.
+; @returns {Array} The period of each deadline armed or stopped.
+_LRAW_LastMillisecond(Body) {
+	Periods := []
+	_LTSO_With([[_HTTP_CurlRemaining, (Self, *) => 1],
+		[TimerSetCallback, (Self, Callback, Period) => Periods.Push(Period)]], Body)
+	return Periods
+}
+
+_LRAW_WaitShortestDeadline() {
+	_LRAW_WithRegistry(_Body)
+	_Body(Registry) {
+		Heard := _LRAW_Heard()
+		Reservation := _LRAW_Reserve(Registry, 0, 400)
+		Periods := _LRAW_LastMillisecond(() => _LRAW_WaitPlain(Reservation, Heard))
+		AssertEqual("-1|0", _LMCT_Joined(Periods), "armed for the time left, then stopped by the token")
+		AssertEqual(1, Heard.Dispatched, "and the request is sent")
+	}
+}
+Test("remote access wait: a deadline is armed for the one millisecond left", _LRAW_WaitShortestDeadline)
+
 _LRAW_WaitRefusesUnarmableDelay() {
 	_LRAW_WithRegistry(_Body)
 	_Body(Registry) {

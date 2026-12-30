@@ -421,3 +421,32 @@ _LRP_HttpPending() {
 	}
 }
 Test("Remote poll: an HTTP request not answered yet is asked again after the cadence", _LRP_HttpPending)
+
+; One reply can be seen twice: its timer fires again once it is delivered, or
+; while the transport still reads it, since a read lets other timers run.
+_LRP_RepeatedReply() {
+	for Moment in ["after", "wait", "callback"]
+		_LRL_Run(_Body.Bind(Moment))
+	_Body(Moment, Fx) {
+		Entry := _LRP_Http(Fx, 200, _LRP_ANSWER), Again := 0
+		if Moment == "wait"
+			Fx.Hooks["wait"] := (*) => _Repeat()
+		if Moment == "callback" {
+			Heard := Entry["on_success"]
+			Entry["on_success"] := (Args*) => (_Repeat(), Heard.Call(Args*))
+		}
+		_LLMRemote_PollRequest(301)
+		if Moment == "after"
+			_Repeat()
+		AssertEqual(1, Again, "the reply was seen again: " . Moment)
+		_LRL_AssertSucceeded(Fx, "demain", "a reply seen again: " . Moment)
+		_LRP_AssertGone("a reply seen again: " . Moment)
+		_Repeat() {
+			if Again
+				return
+			Again += 1
+			_LLMRemote_PollRequest(301)
+		}
+	}
+}
+Test("Remote poll: a provider's reply seen twice is delivered once", _LRP_RepeatedReply)
