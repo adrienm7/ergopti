@@ -1141,9 +1141,7 @@ KLR_LedgerSnapshot(path) {
 ; another content written into the same file, which has other bytes there.
 ; @returns {String} "" when they could not be read: such a ledger continues nothing.
 _KLR_LedgerTail(File, End) {
-		; A few rows: row numbers and times make them unlike those of any other content.
-		static TAIL_BYTES := 4096
-		Count := Min(End, TAIL_BYTES)
+		Count := Min(End, RegistryLimitsCount("limits", "ledger_read_tail_bytes"))
 		if !Count
 				return "empty"
 		Bytes := Buffer(Count)

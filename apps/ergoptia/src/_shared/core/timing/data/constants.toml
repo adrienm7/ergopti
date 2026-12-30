@@ -2423,6 +2423,12 @@ system_install_output_bytes = 262144
 ledger_verify_step_bytes = 524288
 ledger_import_step_bytes = 262144
 
+# The last bytes read of a metrics ledger, whose digest tells the Windows dashboard an
+# append from another content written into the same file: a few rows, whose numbers and
+# times make them unlike those of any other content.
+# AHK: metrics/engine/reader/db.ahk.
+ledger_read_tail_bytes = 4096
+
 # The vault's copy of a stored ledger, in slices so the event loop stays free:
 # bytes read per block, bytes copied between two saved resume points, and the
 # last bytes of the replaced file its append journal names.
