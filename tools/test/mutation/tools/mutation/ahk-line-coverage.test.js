@@ -13,9 +13,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { coverageOf, includeCopies } from '../../../../mutation/ahk-line-coverage.cjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
+import {
+	coverageOf,
+	includeCopies,
+	numberPlaces
+} from '../../../../mutation/ahk-line-coverage.cjs';
 import { listPlaces, recordPlaces } from '../../../../mutation/ahk-statements.cjs';
 
+const { rel } = repoPaths;
 const source = (...lines) => `${lines.join('\n')}\n`;
 
 /** The places of a source, as « line kind text », a function's entry without its text. */
@@ -97,6 +103,37 @@ test('a variable named Default hides nothing of what follows it', () => {
 	]);
 });
 
+test('a criterion ends with its line, or with the bracket it opens there', () => {
+	assert.deepEqual(
+		seen(source('#HotIf Ready()', '*SC001::return', '#HotIf (', '\tReady()', ')', 'a::b')),
+		['1 criterion Ready()', '3 criterion (\n\tReady()\n)']
+	);
+});
+
+test('a criterion a source names by its text is no place', () => {
+	const sources = [
+		{
+			source: source(
+				'#HotIf Ready()',
+				'#HotIf Mine()',
+				'#HotIf Mode() == "digits"',
+				'#HotIf A("b")'
+			)
+		},
+		{ source: source('global MINE := "Mine()"', 'global MODE := \'Mode() == "digits"\'') },
+		{ source: source('F() => "A(`"b`")"') }
+	];
+	numberPlaces(sources);
+	assert.deepEqual(
+		sources.map(({ places, first }) => [first, places.length]),
+		[
+			[1, 1],
+			[2, 0],
+			[2, 1]
+		]
+	);
+});
+
 test('what a written hotkey runs is a place, in its block or on its line', () => {
 	const text = source(
 		'#HotIf Ready()',
@@ -110,6 +147,7 @@ test('what a written hotkey runs is a place, in its block or on its line', () =>
 		'a::b'
 	);
 	assert.deepEqual(seen(text), [
+		'1 criterion Ready()',
 		'2 hotkey *SC001::',
 		'5 entry *SC00F up::',
 		'6 expression Held',
@@ -149,19 +187,19 @@ test('a line counts as run only when everything that starts on it ran', () => {
 });
 
 test('the include lines name the copy beside each measured source, and no other script', () => {
-	const windows = 'apps/ergoptia/src/windows';
+	const windows = rel('ergoptia.windows');
 	const copied = new Set([`${windows}/core/a.ahk`, `${windows}/core/b.ahk`]);
 	const from = (file, ...lines) => includeCopies(source(...lines), file, copied);
 	assert.equal(
 		from(`${windows}/tests/run_all.ahk`, '#Include ../core/a.ahk ; first', '#Include unit/t.ahk'),
-		source('#Include ../core/a.coverage.ahk ; first', '#Include unit/t.ahk')
+		source('#Include ../core/a.coverage ; first', '#Include unit/t.ahk')
 	);
 	assert.equal(
 		from(`${windows}/core/a.ahk`, '#Include %A_LineFile%\\..\\b.ahk', '#Include c.ahk'),
-		source('#Include %A_LineFile%\\..\\b.coverage.ahk', '#Include c.ahk')
+		source('#Include %A_LineFile%\\..\\b.coverage', '#Include c.ahk')
 	);
 	assert.equal(
 		from(`${windows}/tests/unit/t.ahk`, '#Include %A_ScriptDir%/../core/b.ahk', 'F("a.ahk")'),
-		source('#Include %A_ScriptDir%/../core/b.coverage.ahk', 'F("a.ahk")')
+		source('#Include %A_ScriptDir%/../core/b.coverage', 'F("a.ahk")')
 	);
 });

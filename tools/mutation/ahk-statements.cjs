@@ -74,7 +74,7 @@ function listArrows(tokens, functions) {
 /**
  * Lists what can run in a source file.
  * @param {string} source File text.
- * @returns {{kind: 'entry'|'statement'|'expression'|'jump'|'arrow'|'hotkey', start: number, end: number, line: number}[]}
+ * @returns {{kind: 'entry'|'statement'|'expression'|'jump'|'arrow'|'hotkey'|'criterion', start: number, end: number, line: number}[]}
  *   In the order of the file. An entry is a function with a block: an arrow
  *   function is its one expression.
  */
@@ -89,7 +89,8 @@ function listPlaces(source) {
 		...listSlots(source),
 		...listJumps(tokens, functions),
 		...listArrows(tokens, functions),
-		...listHotkeys(source, tokens, functions)
+		...listHotkeys(source, tokens, functions),
+		...listCriteria(tokens)
 	].sort((left, right) => left.start - right.start || right.end - left.end);
 	let line = 1;
 	let at = 0;
@@ -103,8 +104,7 @@ function listPlaces(source) {
 
 /**
  * What the hotkeys written in the file run: their block, read as that of a function,
- * or the one expression on their line. The criterion of a « #HotIf » is no place: its
- * text is the name AutoHotkey finds the variant by, so nothing may be added to it.
+ * or the one expression on their line.
  */
 function listHotkeys(source, tokens, functions) {
 	return tokens.flatMap((token, index) => {
@@ -131,11 +131,36 @@ function listHotkeys(source, tokens, functions) {
 	});
 }
 
+/**
+ * The criteria of the « #HotIf » lines. AutoHotkey tells two criteria apart by their
+ * text, and a place's number makes each its own: a criterion another script names by
+ * that text cannot be a place (numberPlaces, ahk-line-coverage.cjs).
+ */
+function listCriteria(tokens) {
+	return tokens.flatMap((token, index) => {
+		const [name, first] = [tokens[index + 1], tokens[index + 2]];
+		if (token.text !== '#' || !/^hotif$/i.test(name?.text) || first?.line !== name.line) return [];
+		// The « * » of a hotkey on the next line continues nothing: a directive ends
+		// with its line, unless a bracket is still open there.
+		let depth = 0;
+		const next = tokens.findIndex((other, at) => {
+			if (at <= index) return false;
+			if (depth === 0 && other.line > tokens[at - 1].line) return true;
+			if (['(', '[', '{'].includes(other.text)) depth += 1;
+			else if ([')', ']', '}'].includes(other.text)) depth -= 1;
+			return false;
+		});
+		const { end } = tokens.at(next === -1 ? -1 : next - 1);
+		return [{ kind: 'criterion', start: first.start, end }];
+	});
+}
+
 /** What is inserted before and after a place. */
 function wrapping({ kind }, id) {
 	const met = `${RECORDER}.At(${id})`;
 	if (kind === 'entry') return { after: `\n${met}\n` };
 	if (kind === 'hotkey') return { before: `${met}, `, after: '' };
+	if (kind === 'criterion') return { before: `(${met}, (`, after: '))' };
 	if (kind === 'expression' || kind === 'arrow') return { before: ` (${met}, (`, after: '\n))' };
 	// A bare block after a line « Fn(A, B) » would make it the definition of a function.
 	return { before: `\nswitch 1 {\ncase 1:\n${met}\n`, after: '\n}\n' };

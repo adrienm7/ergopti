@@ -39,10 +39,11 @@ const wine = require('../test/lib/wine-host.cjs');
 const { listPlaces, recordPlaces, recorderScript } = require('./ahk-statements.cjs');
 const { openSandboxes, treeFiles } = require('./sandbox.cjs');
 
-const RUNNER = path.join('tools', 'test', 'run-ahk-wine-suite.cjs');
+const RUNNER = rel('tools.test', 'run-ahk-wine-suite.cjs');
 const RECORDER_FILE = 'coverage_recorder.ahk';
 const LOGS = 'coverage-logs';
-const BESIDE = '.coverage.ahk';
+// Not « .ahk »: the tests that scan the driver's sources must meet each function once.
+const BESIDE = '.coverage';
 const INCLUDE = /^([ \t]*#Include[ \t]+)([^\r\n;]+?\.ahk)(?=[ \t]*(?:;.*)?\r?$)/gim;
 const DEFAULT_BUDGET_S = 7200;
 
@@ -90,17 +91,34 @@ function shippedSources(files) {
 		.filter(({ file }) => file);
 }
 
+/**
+ * Lists and numbers the places of every source.
+ * The function Hotkey's « HotIf » finds a written criterion by its text, so one a
+ * source quotes keeps it: the functions it calls are places of their own.
+ * @param {{source: string}[]} sources Each one gets its places and its first number.
+ */
+function numberPlaces(sources) {
+	const text = sources.map(({ source }) => source).join('\n');
+	const quoted = (criterion) =>
+		text.includes(`'${criterion}'`) || text.includes(`"${criterion.replace(/"/g, '`"')}"`);
+	let next = 1;
+	for (const entry of sources) {
+		entry.places = listPlaces(entry.source).filter(
+			({ kind, start, end }) => kind !== 'criterion' || !quoted(entry.source.slice(start, end))
+		);
+		entry.first = next;
+		next += entry.places.length;
+	}
+}
+
 /** Writes the reporting copies in the sandbox. */
 function writeCopies(root, sources) {
 	const include = `#Include ${wine.windowsPath(path.join(root, RECORDER_FILE))}`;
 	const logs = path.join(root, LOGS);
 	fs.mkdirSync(logs);
 	fs.writeFileSync(path.join(root, RECORDER_FILE), recorderScript(wine.windowsPath(logs)));
-	let next = 1;
+	numberPlaces(sources);
 	for (const entry of sources) {
-		entry.places = listPlaces(entry.source);
-		entry.first = next;
-		next += entry.places.length;
 		entry.text = recordPlaces(entry.source, entry.places, entry.first, include);
 		for (const file of entry.paths) fs.writeFileSync(path.join(root, file), entry.text);
 	}
@@ -241,7 +259,7 @@ function main() {
 	}
 }
 
-module.exports = { coverageOf, includeCopies, shippedSources, standBeside };
+module.exports = { coverageOf, includeCopies, numberPlaces, shippedSources };
 
 if (require.main === module)
 	try {
