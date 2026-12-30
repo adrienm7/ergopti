@@ -177,6 +177,15 @@ try {
 	const misfits = ['none.txt', 'text.txt'].map((file) => ({ file, old: 'one', new: '' }));
 	assert.throws(() => applyEdits(root, misfits), /not there\.\n.*found 0/, 'every misfit is named');
 
+	// A pin of a source whose settings are named by constant is the pin of the names written out.
+	write('keys.lua', 'local x = require("settings.engine.keys").COMMAND.PERSONAL_SECTION_TOGGLE\n');
+	const [spelled] = snapshot(
+		root,
+		['keys.lua'],
+		[{ of: 'keys.lua', steps: [{ luaKeys: true }] }]
+	).projected;
+	assert.equal(spelled.pin, sha256('local x = "personal_section_toggle"\n'));
+
 	// A check that quotes a respelled line follows it, however it writes the line.
 	const former = `-- the "plaine" row's own caption`;
 	const pairs = respelledLines(

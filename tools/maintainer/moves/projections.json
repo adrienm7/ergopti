@@ -74,6 +74,23 @@
 					"call": "owned_inventory_source"
 				}
 			]
+		},
+		{
+			"of": "custom.lua",
+			"under": "{ergoptia.macos}/hotstrings/ui/menu",
+			"steps": [
+				{
+					"luaKeys": true
+				},
+				{
+					"cutFrom": "\n\t\t\t\tlocal ready = group_enabled",
+					"cutTo": "\n\t\t\t\ttarget[#target + 1] = row"
+				},
+				{
+					"old": "sec.name):gsub(\"_\", \" \")\n\t\t\t\tlbl = ctx.applyTriggerChar(lbl)\n\t\t\t\ttarget[#target + 1] = row",
+					"new": "sec.name):gsub(\"_\", \" \")\n\t\t\t\tlbl = ctx.applyTriggerChar(lbl)\n\t\t\t\ttarget[#target + 1] = {\n\t\t\t\t\tlabel    = sec.count ~= nil and (lbl .. \" (\" .. fmt_count(sec.count) .. \")\") or lbl,\n\t\t\t\t\tchecked  = sec_on or nil,\n\t\t\t\t\taction       = (group_enabled and not paused)\n\t\t\t\t\t\t\t   and toggleSectionFn(ctx, group_name, sec.name, lbl, admission) or nil,\n\t\t\t\t\tdisabled = not group_enabled or paused or nil,\n\t\t\t\t}"
+				}
+			]
 		}
 	]
 }

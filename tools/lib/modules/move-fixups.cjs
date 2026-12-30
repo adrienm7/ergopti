@@ -23,6 +23,7 @@ const { execFileSync } = require('node:child_process');
 const { globToRegExp } = require('../quality/literal-ratchet.cjs');
 const { readmeParts } = require('../site/site-content.cjs');
 const { stampReadme } = require('./readme-translation.cjs');
+const { expandConfigKeys } = require('../drivers/config-key-tokens.cjs');
 
 const HEX64 = /(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])/g;
 // A projected source is a few hundred KiB at most.
@@ -55,7 +56,8 @@ function pythonProjection(module, call, text) {
 /**
  * Rebuilds the earlier text a projection describes.
  * @param {string} text The live file.
- * @param {object[]} steps `cutFrom`/`cutTo`, `old`/`new`, `dropLine`, `pinOf` or
+ * @param {object[]} steps `cutFrom`/`cutTo`, `old`/`new`, `dropLine`, `pinOf`,
+ *   `luaKeys`, the names of the settings written out as the checks read them, or
  *   `python`/`call`, the projection a Python module computes itself.
  * @param {(of: string) => [string, string]} pinsOf The pin of a live file, and of
  *   its own earlier text.
@@ -68,6 +70,7 @@ function project(text, steps, pinsOf, locate) {
 		const [was, now] = step.pinOf ? pinsOf(step.pinOf) : [step.old, step.new];
 		const before = out;
 		if (step.python) out = pythonProjection(locate(step.python), step.call, out);
+		else if (step.luaKeys) out = expandConfigKeys(out);
 		else if (step.cutFrom) {
 			const from = out.indexOf(step.cutFrom);
 			const to = out.indexOf(step.cutTo, from + step.cutFrom.length);
