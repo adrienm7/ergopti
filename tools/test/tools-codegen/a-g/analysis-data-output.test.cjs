@@ -197,7 +197,7 @@ test('the generator writes the data the page reads, then one file per corpus', (
 	const data = evaluate(out);
 	const model = read(MODEL);
 	const weights = read(WEIGHTS);
-	const library = read(catalog('layout_library.json'));
+	const library = repoPaths.readData(catalog('layout_library.json'));
 	const corpora = read(catalog('corpora.json')).corpora;
 
 	assert.equal(data.schema_version, 1);

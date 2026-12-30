@@ -50,6 +50,9 @@ const { TABLE_READER, tableText } = require('../../lib/layouts/analysis/corpus-t
 const { loadComposer, REGISTRY_DIR } = require('../../lib/layouts/layout-composer.cjs');
 const { parse: parseToml } = require('smol-toml');
 
+/** Reads a catalogue that names repository files by path id. */
+const readData = (file) => repoPaths.expandData(JSON.parse(fs.readFileSync(file, 'utf8')));
+
 const OUT_PATH = repoPaths.abs('analyzer', '_generated', 'analysis_data.js');
 const MODEL_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'analysis_model.json');
 const WEIGHTS_PATH = repoPaths.abs('analyzer', 'catalog', 'common', 'score_weights.json');
@@ -604,7 +607,7 @@ function buildLibrary(model) {
 		layout.language = id === 'qwerty' ? 'en' : 'fr';
 		out.push(layout);
 	}
-	const library = repoPaths.readData(LIBRARY_PATH);
+	const library = readData(LIBRARY_PATH);
 	for (const entry of library.layouts) {
 		if ((entry.keys === undefined) === (entry.rows === undefined))
 			throw new Error(`${entry.id}: a library entry has either keys or rows`);
@@ -708,7 +711,7 @@ function restoreDeadKeyPairs(text) {
  *   status, or a shippable entry without license or attribution.
  */
 function corpusRegister() {
-	const register = repoPaths.readData(CORPUS_REGISTER_PATH).files;
+	const register = readData(CORPUS_REGISTER_PATH).files;
 	const onDisk = [];
 	const walk = (dir) => {
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -1192,7 +1195,7 @@ function headingAnchor(heading) {
  *   reference, a missing repository file or anchor, or a non-https URL.
  */
 function buildInfoSources(engine) {
-	const raw = repoPaths.readData(INFO_SOURCES_PATH);
+	const raw = readData(INFO_SOURCES_PATH);
 	// Each analyzer of analyser_scores.js has its « i » item, analyzer.<id>.
 	const analyserItems = Object.keys(
 		JSON.parse(fs.readFileSync(ANALYSERS_PATH, 'utf8')).analysers
@@ -1567,7 +1570,7 @@ function keycraftReferenceLayouts() {
 function buildData() {
 	const model = JSON.parse(fs.readFileSync(MODEL_PATH, 'utf8'));
 	const weights = JSON.parse(fs.readFileSync(WEIGHTS_PATH, 'utf8'));
-	const library = repoPaths.readData(LIBRARY_PATH);
+	const library = readData(LIBRARY_PATH);
 	const engine = loadEngine();
 	const corpora = buildCorpora(engine, buildAnalysers());
 	checkIdealLoad(model.ideal_finger_load);
