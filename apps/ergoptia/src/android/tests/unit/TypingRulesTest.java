@@ -81,6 +81,7 @@ public class TypingRulesTest extends Bench {
 		k.onDestroy();
 		Learned.clear(k);
 		start(1170);
+		ready();
 		settings(one.getJSONObject("settings"));
 		String field = one.getString("field"),
 			before = one.getString("before");
@@ -115,7 +116,6 @@ public class TypingRulesTest extends Bench {
 		JSONArray list = all.getJSONArray("cases");
 		Assert.assertTrue(list.length() > 40);
 		start(1170);
-		ready();
 		StringBuilder wrong = new StringBuilder();
 		for (int i = 0; i < list.length(); i++) {
 			JSONObject one = list.getJSONObject(i);

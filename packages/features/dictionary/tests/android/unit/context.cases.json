@@ -6387,6 +6387,17 @@
 						"listed": ["mo\tmot"],
 						"offered": ["60:mot"],
 						"pairs": ["^\t60:0"],
+						"damage": [["context", "60:mot", ":mot"]],
+						"answer": "refused"
+					}
+				},
+				{
+					"vocabulary": {
+						"language": "fr",
+						"frequent": ["50\tmot"],
+						"listed": ["mo\tmot"],
+						"offered": ["60:mot"],
+						"pairs": ["^\t60:0"],
 						"damage": [["context", "60:mot", "x:mot"]],
 						"answer": "refused"
 					}
