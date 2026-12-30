@@ -18,6 +18,8 @@
  *    coverage records them, and a page is read before it closes.
  * 4. A bundle built in memory for such a page is given its source map, which
  *    alone leads from it back to the sources.
+ * 5. A process its parent kills writes no report: a forked one writes what it
+ *    executed before it answers.
  * ==============================================================================
  */
 
@@ -33,7 +35,8 @@ const v8 = require('node:v8');
 const { threadId } = require('node:worker_threads');
 
 // The originals: a test may replace the functions of these modules.
-const { appendFileSync, chmodSync, existsSync, mkdirSync, renameSync, writeFileSync } = fs;
+const { appendFileSync, chmodSync, existsSync, mkdirSync, renameSync, unlinkSync, writeFileSync } =
+	fs;
 const { join } = path;
 const folder = process.env.NODE_V8_COVERAGE;
 // A package of ours installed from its tarball is ours still.
@@ -42,6 +45,9 @@ const FOREIGN = /^node:|[\\/]node_modules[\\/](?!@ergopti[\\/])/;
 const STARTS_TESTS = process.execArgv.includes('--test') && !process.env.NODE_TEST_CONTEXT;
 // The compiler loads no source of ours to run, and takes minutes when it is recorded.
 const COMPILER = /[\\/]node_modules[\\/]typescript[\\/]bin[\\/]/;
+// Each writes a whole report, and a process may answer thousands of times.
+const ANSWERS_RECORDED = 20;
+let scripts = null;
 let pages = 0;
 // Playwright opens the page of `browser.newPage` through a context, recorded too.
 const recorded = new Map();
@@ -60,25 +66,52 @@ function keepText(text) {
 	return digest;
 }
 
-/** Writes which text each script of this thread had. */
-function writeTexts() {
+/** Opens the debugger of this thread, which names each script, those loaded later too. */
+function listenToScripts() {
 	const session = new inspector.Session();
 	session.connect();
-	const rows = [];
+	const fresh = [];
 	session.on('Debugger.scriptParsed', ({ params: { scriptId, url } }) => {
-		if (!FOREIGN.test(url)) rows.push(scriptId);
+		if (!FOREIGN.test(url)) fresh.push(scriptId);
 	});
 	session.post('Debugger.enable');
-	const lines = rows.map((scriptId) => {
+	// The session stays open: closing the debugger drops the counts by block, and V8
+	// would then report every branch of a function that ran as executed.
+	return { session, fresh };
+}
+
+/** Writes which text each script of this thread had, those already written left out. */
+function writeTexts() {
+	scripts ||= listenToScripts();
+	const lines = scripts.fresh.splice(0).map((scriptId) => {
 		let source = '';
-		session.post('Debugger.getScriptSource', { scriptId }, (error, answer) => {
+		scripts.session.post('Debugger.getScriptSource', { scriptId }, (error, answer) => {
 			source = error ? '' : answer.scriptSource;
 		});
 		return `${scriptId}\t${keepText(source)}\n`;
 	});
-	// The session stays open: closing the debugger drops the counts by block, and V8
-	// would then report every branch of a function that ran as executed.
 	appendFileSync(join(folder, `scripts-${process.pid}-${threadId}`), lines.join(''));
+}
+
+/**
+ * Writes what a forked process executed before each of its first messages: its parent
+ * may kill it once it has the answer, and V8 writes nothing for a process that is killed.
+ */
+function recordBeforeAnswers() {
+	const send = process.send;
+	let left = ANSWERS_RECORDED;
+	process.send = function (...message) {
+		if (left > 0) {
+			left -= 1;
+			writeTexts();
+			// Its parent may kill it here too: the reader then knows why the report is cut.
+			const mark = join(folder, `writing-${process.pid}-${threadId}`);
+			writeFileSync(mark, '');
+			v8.takeCoverage();
+			unlinkSync(mark);
+		}
+		return Reflect.apply(send, this, message);
+	};
 }
 
 /** Writes what one page executed, in the shape V8 gives a process. */
@@ -213,6 +246,7 @@ if (folder && COMPILER.test(process.argv[1] || '')) v8.stopCoverage();
 else if (folder) {
 	recordImports();
 	if (!STARTS_TESTS) process.on('exit', writeTexts);
+	if (process.send && !STARTS_TESTS) recordBeforeAnswers();
 	const load = Module._load;
 	Module._load = function (request, ...rest) {
 		const loaded = load.call(this, request, ...rest);

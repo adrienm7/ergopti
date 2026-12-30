@@ -16,7 +16,8 @@
  * 3. Types are blanked, not removed, before Node runs a TypeScript source, so its
  *    offsets still hold: such a file is recognized by its address and its length.
  * 4. A report cut short by the end of its process is counted, never read as
- *    « nothing ran ».
+ *    « nothing ran ». A process its parent killed while it wrote is not: without
+ *    that report it would have left none at all (hook.cjs).
  * ==============================================================================
  */
 
@@ -139,7 +140,8 @@ class ScriptReader {
 
 	/** Adds what one script executed to the units known to run. */
 	add(ran, places, functions) {
-		const length = functions[0].ranges[0].endOffset;
+		// The later reports of one process name only the functions that ran since.
+		const length = Math.max(...functions.map(({ ranges }) => ranges[0].endOffset));
 		if (places.length === 0) return;
 		const counts = countsOf(length, functions);
 		for (const { source, at, start, end, placed } of places) {
@@ -182,7 +184,7 @@ class ScriptReader {
 				({ result } = JSON.parse(readReport(path.join(folder, name))));
 			} catch (error) {
 				if (!(error instanceof SyntaxError)) throw error;
-				cut += 1;
+				if (!process || !names.includes(`writing-${process[1]}-${process[2]}`)) cut += 1;
 				continue;
 			}
 			const texts = process ? this.textsOf(folder, process) : null;

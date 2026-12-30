@@ -346,6 +346,39 @@ function testCommittedFloor() {
 	assert.deepEqual(floorProblems(gone, sources), ['gone is measured no more: take it out']);
 }
 
+/** A process its parent kills as soon as it has the answer writes nothing at its end. */
+function testKilledAfterItsAnswer() {
+	plant(
+		'killed.cjs',
+		`const { choose } = require('./source.cjs');
+const { never } = require('./source.cjs');
+// One report names both functions and not the script: the first is not the furthest.
+process.on('message', (value) => process.send([choose(value), never().length]));
+process.send('ready');`
+	);
+	const { files, cut, named } = executed(`
+const child = require('node:child_process').fork('${root}/killed.cjs');
+child.on('message', (said) => (said === 'ready' ? child.send(2) : child.kill('SIGKILL')));`);
+	assert.deepEqual([files, cut], [['source.cjs'], 0]);
+	// Read now: the next program takes the place of these reports.
+	const answered = named('source.cjs');
+	const whole = executed(
+		"const { choose, never } = require('./source.cjs'); choose(2); never();"
+	).named('source.cjs');
+	assert.ok(whole.lines.includes(4) && whole.functions.length === 2);
+	for (const kind of ['lines', 'functions', 'branches'])
+		assert.deepEqual(answered[kind].sort(), whole[kind].sort());
+}
+
+/** A report its process was killed in the middle of is known as such, any other cut one is told. */
+function testKilledWhileWriting() {
+	const folder = path.join(root, 'halves');
+	fs.mkdirSync(folder);
+	for (const pid of [7, 8]) fs.writeFileSync(path.join(folder, `coverage-${pid}-1-0.json`), '{');
+	fs.writeFileSync(path.join(folder, 'writing-7-0'), '');
+	assert.equal(new ScriptReader(root, SOURCES).read(folder).cut, 1);
+}
+
 /** Go tells a block once for each package that saw it: one that ran it is enough. */
 function testGo() {
 	const profile = [
@@ -384,6 +417,8 @@ testPython();
 testLedger();
 testApart();
 testCommittedFloor();
+testKilledAfterItsAnswer();
+testKilledWhileWriting();
 testGo();
 // A share is never rounded up to the goal.
 assert.equal(share(99999, 100000), '99999/100000 99.99 %');
