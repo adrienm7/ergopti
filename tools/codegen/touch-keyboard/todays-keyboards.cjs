@@ -34,11 +34,10 @@ function today(id) {
 	const shapes = JSON.parse(
 		fs.readFileSync(repoPaths.abs('packages', CATALOG, 'shapes.json'), 'utf8')
 	).rows;
-	const isLetter = (value) => typeof value === 'string' && /^\p{L}$/u.test(value);
 	return ['upper', 'home', 'lower'].flatMap((name, y) =>
 		shapes[name]
 			.filter((code) => rows[code] && typeof rows[code][0] === 'string')
-			.filter((code, i) => i < 10 || isLetter(rows[code][0]))
+			.filter((code, i) => i < 10 || /^\p{L}$/u.test(rows[code][0]))
 			.map((code, x) => ({ character: rows[code][0].replace('’', "'"), x, y }))
 	);
 }

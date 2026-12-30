@@ -50,8 +50,8 @@ function lay(grid, x, y, turn, length) {
 	const column = Math.min(Math.max(x * GRID - 0.5, 0), GRID - 1 - 1e-6);
 	const row = Math.min(Math.max(y * GRID - 0.5, 0), GRID - 1 - 1e-6);
 	const [left, top] = [Math.floor(column), Math.floor(row)];
-	const first = Math.floor(turn) % TURNS;
-	const beyond = turn - Math.floor(turn);
+	const first = Math.floor(turn);
+	const beyond = turn - first;
 	for (const [cell, across] of [
 		[left, 1 - (column - left)],
 		[left + 1, column - left]
@@ -80,9 +80,8 @@ function featuresOf(strokes) {
 			const [x, y] = [stroke[i - 2], stroke[i - 1]];
 			const [dx, dy] = [(stroke[i] - x) / box.side, (stroke[i + 1] - y) / box.side];
 			const length = Math.hypot(dx, dy);
-			if (length === 0) continue;
 			total += length;
-			const steps = Math.max(1, Math.ceil(length * CUTS));
+			const steps = Math.ceil(length * CUTS);
 			const turn = ((Math.atan2(dy, dx) / (2 * Math.PI) + 1) * TURNS) % TURNS;
 			for (let j = 0; j < steps; j++) {
 				const share = (j + 0.5) / steps;

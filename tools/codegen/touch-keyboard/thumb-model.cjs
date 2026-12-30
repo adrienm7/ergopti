@@ -46,10 +46,8 @@ const MEAN_RATE = Object.values(RATES).reduce((sum, [rate]) => sum + rate, 0) / 
 const DIRECTIONS = ['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'];
 const OUTWARD = new Set(['n', 'nw', 'w', 'sw']);
 const orientation = (direction) =>
-	Object.keys(RATES).find((name) =>
-		direction.length === 1
-			? name.length === 2 && name.includes(direction)
-			: name.length === 4 && name.includes(direction)
+	Object.keys(RATES).find(
+		(name) => name.length === 2 * direction.length && name.includes(direction)
 	);
 
 /** How much longer than usual a movement to this side takes a right thumb. */

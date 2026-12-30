@@ -44,6 +44,7 @@ const WIDEST = 90;
 /**
  * The spread of the angle of a slide, in degrees. Among four directions the borders are 45° away, too far for the
  * angle: what misses there does so for another reason (SLIP), and what eight directions add is the angle.
+ * Its last digits settle near ties between two boards: another way to find it can move letters.
  */
 const SLIP = AMONG_FOUR;
 const SPREAD = (() => {
@@ -63,27 +64,22 @@ const outside = (width) => 2 * beyond(width / 2 / SPREAD);
 const MOVEMENT = 230;
 const REPAIR = 3 * MOVEMENT;
 
-/** By a set of sides, as bits: the chance that a slide to each of them is read as another one. */
-const CHANCES = new Map();
-
 /**
  * The chance that a slide misses its side.
  * @param {number} sides The sides with a letter, one bit each, from the north clockwise.
- * @param {number} side The side meant.
+ * @param {number} side The side meant, one of them.
  * @returns {number} From 0 to 1.
  */
 function chance(sides, side) {
-	const known = CHANCES.get(sides * DIRECTIONS.length + side);
-	if (known !== undefined) return known;
+	const has = (one) => sides & (1 << (one + DIRECTIONS.length) % DIRECTIONS.length);
+	if (!has(side)) throw new Error(`no letter to the side ${side} of the sides ${sides}`);
 	const gap = (step) => {
-		for (let i = 1; i < DIRECTIONS.length; i++)
-			if (sides & (1 << (side + step * i + 8 * DIRECTIONS.length) % DIRECTIONS.length))
-				return Math.min(WIDEST, (i * EIGHTH) / 2);
-		return WIDEST;
+		let away = 1;
+		// The side itself ends the turn when it is alone.
+		while (!has(side + step * away)) away++;
+		return Math.min(WIDEST, (away * EIGHTH) / 2);
 	};
-	const value = SLIP + beyond(gap(1) / SPREAD) + beyond(gap(-1) / SPREAD);
-	CHANCES.set(sides * DIRECTIONS.length + side, value);
-	return value;
+	return SLIP + beyond(gap(1) / SPREAD) + beyond(gap(-1) / SPREAD);
 }
 
 /**
@@ -94,11 +90,11 @@ function chance(sides, side) {
  * @returns {number} The mistakes, in the unit of the frequencies.
  */
 function mistakes(tap, slides, used) {
-	// Beside a side with a letter, a touch that slips writes it.
-	let sum = used ? tap * SLIP : 0;
-	for (let side = 0; side < slides.length; side++)
-		if (used & (1 << side)) sum += slides[side] * chance(used, side);
-	return sum;
+	return slides.reduce(
+		(sum, often, side) => (used & (1 << side) ? sum + often * chance(used, side) : sum),
+		// Beside a side with a letter, a touch that slips writes it.
+		used ? tap * SLIP : 0
+	);
 }
 
 module.exports = { REPAIR, chance, mistakes, outside };
