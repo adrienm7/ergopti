@@ -38,7 +38,7 @@ _KLGD_StartLibrary() {
 	AssertEqual("0 0 0 0 0", Receipt["module"] . " " . Receipt["token"] . " " . Receipt["family"] . " " . Receipt["font"] . " "
 		. Receipt["format"])
 	Receipt["module"] := Native.LoadModule()
-	AssertTrue(Receipt["module"] != 0)
+	AssertTrue(Receipt["module"] is Integer && Receipt["module"] != 0)
 	NumPut("UInt", 1, Input)
 	AssertEqual(0, Native.Startup(Input, &Token))
 	Receipt["token"] := Token
@@ -63,17 +63,18 @@ _KLGD_WithGraphics(Body) {
 	NumPut("UInt", 40, "Int", 60, "Int", -40, "UShort", 1, "UShort", 32, Info)
 	Bitmap := DllCall("Gdi32\CreateDIBSection", "Ptr", Dc, "Ptr", Info, "UInt", 0, "Ptr*", &Pixels := 0, "Ptr", 0, "UInt", 0, "Ptr")
 	Before := DllCall("Gdi32\SelectObject", "Ptr", Dc, "Ptr", Bitmap, "Ptr")
-	Graphics := 0
+	Graphics := 0, Deleted := 0
 	try {
 		AssertEqual(0, _WPMGdipFrameNative.CreateGraphics(Dc, &Graphics))
 		Body.Call(Graphics, Receipt, (X, Y) => NumGet(Pixels, (Y * 60 + X) * 4, "UInt"))
 	} finally {
 		if Graphics
-			_WPMGdipFrameNative.DeleteGraphics(Graphics)
+			Deleted := _WPMGdipFrameNative.DeleteGraphics(Graphics)
 		DllCall("Gdi32\SelectObject", "Ptr", Dc, "Ptr", Before)
 		DllCall("Gdi32\DeleteObject", "Ptr", Bitmap), DllCall("Gdi32\DeleteDC", "Ptr", Dc)
 		AssertTrue(_WPMGdipRelease(Receipt))
 	}
+	AssertEqual(0, Deleted, "the library takes the surface back")
 }
 
 _KLGD_Settings() {
@@ -134,6 +135,36 @@ _KLGD_Shapes() {
 	}
 }
 Test("Widget GDI+: shapes and clip reach the bitmap (widget-gdip-native)", _KLGD_Shapes)
+
+; What a drawing holds already is kept, replaced or crossed as the widget means it.
+_KLGD_Rules() {
+	_KLGD_WithGraphics(_Body)
+	_Body(Graphics, Receipt, Pixel) {
+		Native := _WPMGdipFrameNative, Path := 0, Other := 0, Brush := 0
+		AssertEqual(0, _KLGD_Get("GdipGetStringFormatFlags", Receipt["format"]), "written from left to right")
+		Native.CreatePath(&Path), Native.CreatePath(&Other), Native.CreateBrush(0xFF112233, &Brush)
+		AssertEqual(0, _KLGD_Get("GdipGetPathFillMode", Path), "a line crossed twice bounds a hole")
+		Native.AddPathArc(Path, 0, 0, 20, 20, 0, 360), Native.AddPathArc(Other, 30, 0, 20, 20, 0, 360)
+		Square := Buffer(64)
+		loop 2
+			NumPut("Float", 0, "Float", 0, "Float", 60, "Float", 0, "Float", 60, "Float", 40, "Float", 0, "Float", 40, Square, (A_Index - 1) * 32)
+		AssertEqual(0, Native.FillPolygon(Graphics, Brush, Square, 8))
+		AssertEqual(0, Pixel(40, 30), "an outline drawn twice holds nothing")
+		AssertEqual("0 0", Native.SetClipPath(Graphics, Path) . " " . Native.SetClipPath(Graphics, Other))
+		AssertEqual(0, Native.FillPolygon(Graphics, Brush, Square, 4))
+		AssertEqual("0 112233", Format("{:x} {:x}", Pixel(10, 10), Pixel(40, 10) & 0xFFFFFF), "the last clip replaces the one before")
+		Matrix := 0, Values := Buffer(24)
+		DllCall("gdiplus\GdipTranslateWorldTransform", "Ptr", Graphics, "Float", 10, "Float", 4, "Int", 0)
+		AssertEqual(0, Native.ScaleWorld(Graphics, 1.5))
+		DllCall("gdiplus\GdipCreateMatrix", "Ptr*", &Matrix)
+		DllCall("gdiplus\GdipGetWorldTransform", "Ptr", Graphics, "Ptr", Matrix)
+		DllCall("gdiplus\GdipGetMatrixElements", "Ptr", Matrix, "Ptr", Values)
+		DllCall("gdiplus\GdipDeleteMatrix", "Ptr", Matrix)
+		AssertEqual("[1.5,0,0,1.5,10,4]", NativeRecorder.Spell(Values), "the origin stays where it was")
+		Native.DeletePath(Path), Native.DeletePath(Other), Native.DeleteBrush(Brush)
+	}
+}
+Test("Widget GDI+: what a drawing holds already is replaced, not added to (widget-gdip-native)", _KLGD_Rules)
 
 _KLGD_Label() {
 	_KLGD_WithGraphics(_Body)

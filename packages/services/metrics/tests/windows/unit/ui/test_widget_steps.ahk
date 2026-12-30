@@ -22,4 +22,4 @@ Test("Widget steps: a surface is wired, drawn alone, and says once that it canno
 Test("Widget steps: a change in the middle of a step leaves the newer owner in place (widget-steps)",
 	ChildCases_Run.Bind("widget\display_steps_body.ahk", 8))
 Test("Widget steps: a refused call of the drawing library gives back what was given (widget-steps)",
-	ChildCases_Run.Bind("widget\gdiplus_steps_body.ahk", 5))
+	ChildCases_Run.Bind("widget\gdiplus_steps_body.ahk", 6))

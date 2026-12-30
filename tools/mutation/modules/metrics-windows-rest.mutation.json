@@ -1075,6 +1075,36 @@
 			"reason": "any status but 0 is a refusal"
 		},
 		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk",
+			"source": "FailureMessage := \"\"",
+			"original": "FailureMessage := \"\"",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "In _WPMGdipAcquire the message is only read after the catch, which writes it first; a start that succeeds returns before: the starting text is never needed."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk",
+			"source": "FailureMessage := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "In _WPMGdipAcquire the message is only read after the catch, which writes it first; a start that succeeds returns before: the starting text is never seen."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk",
+			"source": "StartupInput := Buffer(24, 0)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "GdiplusStartup is handed the address alone and reads the 24 bytes of its structure: one byte more at the end is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk",
+			"source": "Status := -1",
+			"original": "-",
+			"replacement": "",
+			"reason": "The value stays only for a kind of resource nobody deletes, and any status but 0 is a refusal: 1 is one like -1."
+		},
+		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
 			"source": "if (EventTick < earliest)",
 			"original": "<",

@@ -12,6 +12,9 @@
 #Include ../child_harness.ahk
 #Include ../../../../metrics/ui/wpm/gdiplus_ownership.ahk
 
+; The calls the adapters make themselves: written down, never made.
+DllCall(Target, Parts*) => Called(Target, Parts*)
+
 ; A library that refuses the call named FailAt and gives nothing for it.
 class Library {
 	fails := "", families := 0
@@ -94,4 +97,21 @@ Case_FrameRefused() {
 	Same("", Calls())
 }
 
-Child_RunCases(() => 0, Case_StartRefused, Case_Ambiguous, Case_SecondFont, Case_NothingTaken, Case_FrameRefused)
+; What cannot be read back from the library: its start and stop, the language of
+; the labels, and how much of a label is written.
+Case_Asked() {
+	Handle := 0
+	Child.answers["Kernel32\LoadLibraryW"] := 77, Child.answers["gdiplus\GdipDeleteGraphics"] := 5
+	Same("77 5", _WPMGdipNative.LoadModule() . " " . _WPMGdipFrameNative.DeleteGraphics(8), "the answers are the library's own")
+	Same("Kernel32\LoadLibraryW Str gdiplus.dll Ptr, gdiplus\GdipDeleteGraphics Ptr 8", Calls())
+	_WPMGdipNative.Startup(Buffer(24, 0), &Handle)
+	Same("gdiplus\GdiplusStartup Ptr* VarRef Ptr Buffer Ptr 0", Calls(), "nothing is wanted back but the token")
+	Same(true, _WPMGdipNative.Shutdown(9))
+	Same("gdiplus\GdiplusShutdown Ptr 9", Calls())
+	_WPMGdipNative.CreateFormat(&Handle)
+	Same("gdiplus\GdipCreateStringFormat Int 0 UShort 0 Ptr* VarRef", Calls(), "in no language of its own")
+	_WPMGdipFrameNative.DrawString(1, "123", 2, 3, 4, 5)
+	Same("gdiplus\GdipDrawString Ptr 1 WStr 123 Int -1 Ptr 2 Ptr 3 Ptr 4 Ptr 5", Calls(), "to the end of the text")
+}
+
+Child_RunCases(() => 0, Case_StartRefused, Case_Ambiguous, Case_SecondFont, Case_NothingTaken, Case_FrameRefused, Case_Asked)
