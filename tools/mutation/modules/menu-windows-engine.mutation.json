@@ -1820,16 +1820,8 @@
 			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
 			"original": "0",
 			"replacement": "1",
-			"occurrence": 1,
-			"reason": "Until the row is bound its token is 0, which no registration holds: a click is refused whatever the item says."
-		},
-		{
-			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",
-			"source": "TrackedObj := { ItemId: 0, Callback: Callback, Epoch: _MenuDispatcherEpoch, Token: 0 }",
-			"original": "0",
-			"replacement": "1",
 			"occurrence": 2,
-			"reason": "Until the row is bound its item is 0, under which no registration is kept: a click is refused whatever the token says."
+			"reason": "While its item is 0 a click runs the command before the token is read, and binding the row writes the real token right after the item."
 		},
 		{
 			"file": "{ergoptia.windows}/menu/engine/dispatcher.ahk",

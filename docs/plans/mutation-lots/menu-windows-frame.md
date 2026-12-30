@@ -31,8 +31,8 @@ Branch `mutation/menu-windows-frame-fin`, started from the end of
 - `TrayMenuFrameNative` (`tray/adapters/menu.ahk`) keeps one call, at start (`"current"`). Its
   other operations (`capture`, `ids`, `count`, `release`) have only tests left. The file belongs
   to the session of the tray.
-- `MenuRenderer_AppendCommand`, `MenuRenderer_AppendToggle`, `MenuRenderer_AppendGroup` and
-  `MenuCapability_Register` have no caller in the shipped code.
+- `MenuRenderer_AppendCommand`, `MenuRenderer_AppendToggle` and `MenuRenderer_AppendGroup` have no
+  caller in the shipped code.
 
 ## To try on a real machine
 
