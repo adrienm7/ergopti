@@ -29,19 +29,13 @@ final class Ui {
 	static final class Picture extends View {
 
 		private final String icon;
-		private int color;
-		private final int size;
+		private final int color, size;
 
 		Picture(Context c, String icon, int color, int size) {
 			super(c);
 			this.icon = icon;
 			this.color = color;
 			this.size = size;
-		}
-
-		void tint(int color) {
-			this.color = color;
-			invalidate();
 		}
 
 		@Override

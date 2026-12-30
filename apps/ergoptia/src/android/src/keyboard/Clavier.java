@@ -842,7 +842,7 @@ public class Clavier
 		if (dictee.on() && (!restarting || secret)) {
 			dictee.stop();
 			notice = "";
-			if (view != null) view.listening = false;
+			view.listening = false;
 		}
 		if (!restarting || secret) history.clear();
 	}
@@ -4067,7 +4067,7 @@ public class Clavier
 
 	/** Enter: the page that is written in, or the end of a word before the application gets the key. */
 	boolean entered() {
-		if (typing == null && !selected.making()) {
+		if (typing == null) {
 			// A message is corrected too, and the key still has to send it.
 			boolean line = lines(getCurrentInputEditorInfo());
 			notes();

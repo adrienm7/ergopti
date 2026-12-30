@@ -332,7 +332,7 @@ final class Learned {
 		List<String> r = new ArrayList<String>();
 		if (!before.endsWith(" ") || !prefs().getBoolean(ON, true) || !prefs().getBoolean(NEXT, true)) return r;
 		String w = last(before.trim());
-		if (w.isEmpty() || !before.trim().endsWith(w)) return r;
+		if (w.isEmpty()) return r;
 		return offered(LearnedCore.following(core, limits(), letters, w, Integer.MAX_VALUE), max);
 	}
 
