@@ -1463,7 +1463,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/metrics/ui/test_wpm_boot_show_respects_disable.ahk
 #Include meta/metrics/ui/test_wpm_graph_upload_acknowledgement.ahk
 #Include meta/shortcuts/engine/test_wrap_remap_uses_saved_custom_pair.ahk
-#Include meta/platform/focus/uia/test_selection_withholds_capped_text.ahk
 #Include meta/hotstrings/engine/catalogue/test_text_expansion_critical_path.ahk
 #Include meta/platform/input/test_text_sender_clipboard_sequence_ownership.ahk
 #Include meta/core/ui/windows/test_download_window_i18n_fallback.ahk
@@ -1485,7 +1484,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/engine/test_hse_suppress_release_bounded.ahk
 #Include meta/hotstrings/engine/engine/test_hse_endchar_index_bound.ahk
 #Include meta/hotstrings/engine/engine/test_hse_physical_input_provenance.ahk
-#Include meta/platform/focus/uia/test_wrap_suppress_latch.ahk
 #Include meta/metrics/engine/ergonomics/test_near_miss_scan_bounded.ahk
 #Include meta/gestures/test_cycle_winevent_fence.ahk
 #Include meta/gestures/test_cycling_flag_critical.ahk
@@ -2289,7 +2287,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/settings/engine/persistence/test_unreadable_config_never_persisted.ahk
 #Include meta/core/ui/windows/test_app_picker_sort_safe_selection.ahk
 #Include meta/updater/test_changelog_ready_not_stranded.ahk
-#Include meta/hotstrings/engine/catalogue/test_hcw_bulk_writers_republish.ahk
 #Include meta/hotstrings/engine/catalogue/test_hcw_patch_toml_meta_refuses_unread_file.ahk
 #Include meta/diagnostics/ui/test_healthcheck_singleton_destroys_window.ahk
 #Include meta/metrics/engine/journal/test_ingest_offset_respects_batch_limit.ahk

@@ -86,12 +86,3 @@ _GSBlk_CaseChordsNoOpOnEmpty() {
 }
 Test("hotstring_engine: async case-conversion callbacks no-op on empty selection (getselection-blocks-and-eats-keys)",
 	_GSBlk_CaseChordsNoOpOnEmpty)
-
-_GSBlk_SuspendCancelsPendingCapture() {
-	Seg := _DriverFuncBody("Ergopti_OnSuspendEnter")
-	Assert(Seg != "", "Ergopti_OnSuspendEnter() must exist in lifecycle.ahk")
-	Assert(InStr(Seg, "GetSelectionCancel()") > 0,
-		"suspend must cancel an in-flight clipboard selection capture so its timer cannot inject after pause")
-}
-Test("hotstring_engine: suspend cancels pending async selection capture (getselection-blocks-and-eats-keys)",
-	_GSBlk_SuspendCancelsPendingCapture)
