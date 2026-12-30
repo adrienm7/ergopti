@@ -79,8 +79,7 @@ local function registered(state, path, projection)
 		document, _, numbers = ReadableLines.parse(status == "ok" and content or nil)
 	end
 	if document and numbers and #numbers > 0 then
-		Logger.error(LOG, "Personal hotstrings: line(s) %s cannot be read and are left out; the others load.",
-			told(numbers))
+		Logger.error(LOG, PersonalFiles.damaged_lines_log, told(numbers))
 	end
 	return true, document, document ~= nil, numbers
 end

@@ -62,7 +62,7 @@ helpers.describe("personal group at load: a damaged line (personal-damaged-line-
 					helpers.assert_eq(Registry.load_toml("personal", path), true)
 					helpers.assert_true(triggers(state), "the other lines are registered")
 					local logged = table.concat(lines, "\n")
-					helpers.assert_true(logged:find("line(s) 5 ", 1, true) ~= nil, "the line number is told: " .. logged)
+					helpers.assert_true(logged:find("Line(s) 5 ", 1, true) ~= nil, "the line number is told: " .. logged)
 					helpers.assert_true(logged:find("secretword", 1, true) == nil, "the text is withheld")
 					helpers.assert_eq(read(path), content, "the file keeps its bytes")
 				end)

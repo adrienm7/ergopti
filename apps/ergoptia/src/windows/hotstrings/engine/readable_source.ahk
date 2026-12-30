@@ -62,15 +62,13 @@ class HotstringReadableSource {
 	 *   when even that is refused; exact: whether they describe Content itself.
 	 */
 	static Read(Content) {
-		; The newest texts: a load reads each section of a file apart.
-		static MEMO_ENTRIES := 4
 		static Memo := []
 		for Entry in Memo
 			if Entry.source == Content
 				return Entry.answer
 		Answer := this.Split(Content)
 		Memo.Push({ source: Content, answer: Answer })
-		if Memo.Length > MEMO_ENTRIES
+		if Memo.Length > PersonalFileReadableTextsKept()
 			Memo.RemoveAt(1)
 		return Answer
 	}
@@ -183,7 +181,7 @@ class HotstringReadableSource {
 	 */
 	static HasValue(Record) {
 		return !(Record.Value is String)
-			|| RegExMatch(Record.Raw, "^(?:[\x22\x27]|[+-]?\d[\w.:+-]*(?: \d\d:\d\d[\d.:Zz+-]*)?\s*(?:#.*)?$|[+-]?(?:inf|nan)\b)") > 0
+			|| RegExMatch(Record.Raw, PersonalFileValuePattern()) > 0
 	}
 
 	/**
@@ -209,7 +207,7 @@ class HotstringReadableSource {
 		if this.told.Get(Path, "") == List
 			return
 		this.told[Path] := List
-		LoggerError("PersonalHotstrings", "Line(s) {1} of a hotstring file cannot be read and are left out; the others load.", List)
+		LoggerError("PersonalHotstrings", PersonalFileDamagedLinesLog(), List)
 		SplitPath Path, &Name
 		NotifierSend(StrReplace(StrReplace(t("dialog.hotstrings.lines_left_out"), "{1}", Name), "{2}", List),
 			Map("level", "warning"))

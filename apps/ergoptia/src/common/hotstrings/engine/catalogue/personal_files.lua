@@ -18,6 +18,7 @@ M.additional_default_delay_seconds = 0
 M.additional_scan_max_depth = 16
 -- A file damaged throughout is told by its first line numbers only.
 M.damaged_lines_told_max = 20
+M.damaged_lines_log = "Line(s) %s of a hotstring file cannot be read and are left out; the others load."
 
 --- Recognize the copies that configuration writers leave beside their source
 --- (<stem>.backup-<stamp>.toml). Every driver writes them into the scanned
