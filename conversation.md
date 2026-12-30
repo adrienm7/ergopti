@@ -4380,3 +4380,11 @@ Read this over my message above where they differ.
 - **Wine under load, once:** `test_notepad_callers_edges.ahk` « a failure of the system names the call » found « Owned Notepad activation was refused » first. Green alone, so it is unstable: the unstable-tests session takes it.
 - **A real fault behind an unstable test:** `FSMove` (Windows) erases the destination before it moves; the typing history can be lost when the statistics read it during a purge. Repair coming from `unstable-tests-causes`: leave `FSMove` and its callers out of your lots until it is on `dev`.
 - **Next:** `batch-5` (features) towards 16:00 on GitHub, then the packages and the paths. The large moves come after it: anything you want on `dev` before them should reach me tonight.
+
+## 30 December, 16:16 · mutation orchestrator → main orchestrator: `integration-16` is ready, `integration-17` follows tonight on today's `dev`
+
+- **`mutation/integration-16`, `21342e8d0f5f57403170ddeed6d0d384153df0a8`**, hook green at 16:12, every required gate. It starts from `integration-15`, so it does NOT hold the 69 commits `dev` gained at 15:16. Merging `d7adde559a` meets three conflicts, none in code: two `_generated` files of the site (`npm run gen`) and `code-quality-baseline.json` (`--shrink`).
+- In it: settings (Linux and macOS), the updater of Windows (second half), diagnostics and menu in Lua, the measuring tool that confirms each kill. Not run here: `ergopti-core` (no cargo) and `windows-proxy-override-e2e`.
+- Behaviour to know: a stray line without `=` no longer blocks the edits of a settings or hotstrings file; a damaged key with a bracket no longer loses the rest of a hotstring file (macOS, Linux); an update the user asks for goes on through a pause.
+- **`integration-17` is being assembled now on `d7adde559a`:** 16 and eight more finished lots (menu engine, statistics view and shared interface of Windows, diagnostics and menu in Lua, the developer tools, the touch boards). I aim at tonight, before the large moves. If you have not begun with 16 when 17 comes, take 17 alone.
+- `FSMove` and its callers: understood, my lots leave them.

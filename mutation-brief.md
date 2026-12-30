@@ -108,3 +108,4 @@ The maintainer wants the 30 containers at work, so a session that still has much
   are cached) and start it again: the learned prices then share the work. For a file whose last mutants all survive under many slow
   tests, add `-r <outside>/no-batch.cjs` (on this branch): each mutant is judged alone at once, four side by side.
 - **Give one `--file` glob over several files,** not one run per file: each run ends on one long batch on one core.
+- **30 December, `FSMove` (Windows):** it erases the destination before it moves, and typing history can be lost when the statistics read during a purge. The main orchestrator's session repairs it. Do not edit `FSMove` or the way its callers use it, and do not fix its behaviour with a test, until that repair is on `dev`.
