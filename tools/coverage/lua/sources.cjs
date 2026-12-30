@@ -96,8 +96,8 @@ function reachableLines(instructions) {
 		else if (JUMPS.test(name)) pending.push(target);
 		else if (name === 'LFALSESKIP') pending.push(at + 2);
 		else if (!ENDS.test(name)) {
-			pending.push(at + 1);
-			if (target) pending.push(target);
+			// Without a jump its target is no number, and names no instruction.
+			pending.push(at + 1, target);
 		}
 	}
 	return lines;
@@ -118,7 +118,7 @@ function readLuacListing(text) {
 			instructions.push({
 				line: Number(row[1]),
 				name: row[2],
-				target: row[3] ? Number(row[3]) : null
+				target: Number(row[3])
 			});
 		if (!files.has(head[1])) files.set(head[1], []);
 		files.get(head[1]).push({

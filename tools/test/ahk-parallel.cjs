@@ -423,6 +423,21 @@ function countStatuses(entries) {
 	};
 }
 
+/**
+ * The verdict of a run: a planned test without a result is as red as a failure.
+ * @param {string[]} checked The tests the run answers for.
+ * @param {Object<string, {status: string, detail: string}>} entries The ledger's entries.
+ * @returns {{reds: string[], green: string, code: number}} What is said, and the exit code.
+ */
+function verdictOf(checked, entries) {
+	const failures = checked.filter((name) => entries[name]?.status === NOT_OK);
+	const absent = checked.filter((name) => !entries[name]);
+	const reds = failures.map((name) => `not ok - ${name} ${entries[name].detail}`);
+	if (absent.length > 0) reds.push(`${absent.length} planned test(s) have no result.`);
+	const green = `${checked.length - failures.length - absent.length}/${checked.length} green.`;
+	return { reds, green, code: failures.length + absent.length > 0 ? 1 : 0 };
+}
+
 async function runQueue(context, queue, workers, chunkOf) {
 	let emptyProcesses = 0;
 	const worker = async (id) => {
@@ -533,16 +548,10 @@ async function main() {
 	for (let id = 1; id <= options.workers; id += 1)
 		fs.rmSync(path.join(options.runDir, `w${id}`), { recursive: true, force: true });
 	console.log(formatReport(ledger, DEFAULTS.reportRows));
-	const failures = checked.filter(
-		(name) => ledger.entries[name] && ledger.entries[name].status === NOT_OK
-	);
-	const absent = checked.filter((name) => !ledger.entries[name]);
-	for (const name of failures) console.log(`not ok - ${name} ${ledger.entries[name].detail}`);
-	if (absent.length) console.log(`${absent.length} planned test(s) have no result.`);
-	console.log(
-		`${checked.length - failures.length - absent.length}/${checked.length} green. Ledger: ${ledgerFile}`
-	);
-	return failures.length || absent.length ? 1 : 0;
+	const { reds, green, code } = verdictOf(checked, ledger.entries);
+	for (const line of reds) console.log(line);
+	console.log(`${green} Ledger: ${ledgerFile}`);
+	return code;
 }
 
 if (require.main === module) {

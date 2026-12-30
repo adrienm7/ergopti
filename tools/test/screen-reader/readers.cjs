@@ -461,8 +461,8 @@ function dryReader() {
 	const phrases = require('./phrases.cjs');
 	let page = null;
 	let outline = null;
-	let heading = 0;
-	let landmark = 0;
+	let heading;
+	let landmark;
 	return {
 		name: 'dry',
 		landmarks: true,
@@ -537,7 +537,7 @@ function dryReader() {
 async function focusedControl(page) {
 	const { parseSnapshotLine } = require('./phrases.cjs');
 	for (const frame of page.frames()) {
-		let focused = false;
+		let focused;
 		try {
 			// Marked rather than matched with :focus, which does not reach into a
 			// shadow root; the mark is removed at once.

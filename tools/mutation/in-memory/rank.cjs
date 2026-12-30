@@ -57,7 +57,7 @@ class Ranking {
 			for (const word of words) seen.set(word, (seen.get(word) || 0) + 1);
 		}
 		/** A word most cases hold says nothing. */
-		this.rarity = (word) => (seen.has(word) ? Math.log(cases.size / seen.get(word)) : 0);
+		this.rarity = (word) => Math.log(cases.size / seen.get(word));
 	}
 
 	/** Notes the case that killed a mutant of a line. */
@@ -65,6 +65,7 @@ class Ranking {
 		this.kills.push({ line, id });
 	}
 
+	/** How much of a text's rare words a case holds. */
 	likeness(around, id) {
 		const mine = this.words.get(id);
 		// 0 / 0 is no number, and one in a comparison loses the whole order.
