@@ -238,6 +238,44 @@ class Phases(facts.Phases):
         self.assertNotIn("closed", self.receipts())
         self.assertIn("retained", self.receipts())
 
+    STOP = "os.kill(os.getpid(), signal.SIGTERM)\n"
+    READ = "try:\n    {}(1, 'a')\nexcept KeyboardInterrupt:\n    tests.calls.append('stopped')\n"
+
+    def test_an_archive_guardian_is_stopped_until_it_gives_its_children_back(self):
+        again = "".join(f"    {line}\n" for line in self.READ.format("reap_available").splitlines())
+        body = "    retire_remaining(1, 'a')\n" + f"    {self.STOP}" + again
+        self.run_archive(body, "guardian['main']([])\n")
+        self.assertEqual(self.calls, [("retire", 1, "a"), ("reap", 1, "a")])
+        # A second guardian is stopped again, though the first gave its children back.
+        body = (
+            "    if arguments:\n        return retire_remaining(1, 'a')\n"
+            + f"    {self.STOP}"
+            + again
+        )
+        self.run_archive(body, "guardian['main'](['one'])\nguardian['main']([])\n")
+        self.assertEqual(self.calls[1:], [("reap", 1, "a"), "stopped"])
+        # Its reading is stopped as well when the program asks for it by itself.
+        self.run_archive("    pass\n", self.STOP + self.READ.format("guardian['reap_available']"))
+        self.assertEqual(self.calls, [("reap", 1, "a"), "stopped"])
+
+    def test_a_stop_while_the_last_child_is_waited_for_is_said(self):
+        for name in (signal.SIGTERM, signal.SIGINT):
+            self.children = [[], [9], []]
+            self.on_sleep = lambda _count, _name=name: os.kill(os.getpid(), _name)
+            with self.subTest(signal=name):
+                self.assertEqual(self.run_fixture("public30", "pass\n")[0], 1)
+                self.assertEqual(self.receipts()["closed"], (1, True))
+            self.empty()
+
+    def test_a_retained_receipt_already_there_is_a_debt(self):
+        self.children = [[], [9], []]
+        (self.receipt / "retained.json").write_text(
+            '{"schema": 1, "state": "retained", "status": 1, "cancelled": false}'
+        )
+        with self.assertRaisesRegex(AssertionError, "waits for ever"):
+            self.run_fixture("public30", "pass\n")
+        self.assertNotIn("closed", self.receipts())
+
     def test_a_refused_preparation_no_longer_answers_a_stop(self):
         seen = []
 
