@@ -6,11 +6,15 @@
  * DESCRIPTION:
  * Records the errors and the unanswered requests of the pages the walk opens, and tells
  * an error of the site from what WebKit says of a request it cut as the walk left the page.
- * Both are read by site-structure.playwright.cjs and held by test-site-directory-redirect.cjs.
+ * Also says whether WebKit's network process ended while a page opened.
+ * All are read by site-structure.playwright.cjs and held by test-site-directory-redirect.cjs.
  * ==============================================================================
  */
 
 'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
 
 /** What WebKit says of a module it could not import, whatever the cause. */
 const WEBKIT_MODULE_ERROR = 'TypeError: Importing a module script failed.';
@@ -71,4 +75,46 @@ function splitUnanswered(request) {
 	return [new URL(request.slice(0, end)), request.slice(end + 1)];
 }
 
-module.exports = { cutByLeaving, recordFailures };
+/** The name Linux keeps of WebKit's network process: its first 15 characters. */
+const NETWORK_PROCESS = 'WebKitNetworkPr';
+
+/**
+ * The network processes of every WebKit running on this machine.
+ * @param {string} processes Folder where the system describes each process.
+ * @returns {string[]|null} Their numbers, or null on a system without that folder.
+ */
+function networkProcesses(processes = '/proc') {
+	if (!fs.existsSync(processes)) return null;
+	return fs.readdirSync(processes).filter((entry) => {
+		try {
+			return (
+				fs.readFileSync(path.join(processes, entry, 'comm'), 'utf8').trim() === NETWORK_PROCESS
+			);
+		} catch {
+			// Not a process, or one that ended since the folder was read.
+			return false;
+		}
+	});
+}
+
+/**
+ * Says whether WebKit's network process ended while a page opened: WebKit tells the
+ * navigations it was serving as its own internal error, and nothing else names the cause.
+ * @param {string[]|null} before networkProcesses() before the opening.
+ * @param {string[]|null} after The same, once the opening failed.
+ * @returns {string} One line, empty where the system cannot say.
+ */
+function networkProcessFate(before, after) {
+	if (before === null || after === null) return '';
+	const ended = before.filter((pid) => !after.includes(pid));
+	return ended.length > 0
+		? `\nWebKit's network process ended meanwhile (${ended.join(', ')}; now ${after.join(', ') || 'none'}).`
+		: `\nWebKit's network process lived on (${after.join(', ') || 'none'}).`;
+}
+
+module.exports = {
+	networkProcesses,
+	networkProcessFate,
+	cutByLeaving,
+	recordFailures
+};
