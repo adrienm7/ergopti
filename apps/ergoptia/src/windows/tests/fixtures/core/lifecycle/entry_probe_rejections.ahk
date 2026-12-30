@@ -21,16 +21,19 @@ EntryProbe_ArmRejections() {
 	EntryReplace(ParseConfigTomlFile, (Values*) => EntryProbe_UnreadableOnce(Parse(Values*)))
 	Ensured := EntryOriginal(EnsureUserConfigsExist)
 	EntryReplace(EnsureUserConfigsExist, (Values*) => (Ensured(Values*), EntryProbe_MissingOnce()))
-	EntryReplace(Ui_MsgBox, (Text, Title, Options := "", *) => EntryFact("message_box", Title . "|" . Options))
+	EntryReplace(Ui_MsgBox, (Text, Title, Options := "", *) => EntryFact("message_box", Title . "|" . Options . "|" . Text))
 	EntryReplace(DiagSnapshot_EarlyLine, EntryProbe_Throw.Bind("environment refused"))
 	HookDispatcher.DefineProp("Start", {call: (*) => false})
-	EntryReplace(KL_Init, (*) => false)
+	EntryReplace(KL_Init, EntryProbe_Throw.Bind("metrics refused"))
+	EntryReplace(KL_IngestStart, (*) => false)
+	EntryReplace(AppIdentity_SetProcess, EntryProbe_Throw.Bind("identity refused"))
 	EntryReplace(KL_CaptureStart, (*) => ["sensor one"])
 	EntryReplace(ShortcutSequencesStart, EntryProbe_Throw.Bind("sequences refused"))
 	EntryReplace(ConfigMigrateBootReadsClose, (*) => false)
-	EntryReplace(ConfigTomlBootReadsRelease, (*) => false)
+	EntryReplace(ConfigTomlBootReadsRelease, EntryProbe_NotQuarantined)
+	EntryReplace(PauseLayoutSwitch_ApplyStartup, (Paused) => (EntryFact("startup_layout", Paused), Suspend(true), false))
 	Report := EntryOriginal(PerfBudget_Report)
-	EntryReplace(PerfBudget_Report, (Values*) => Values[2] == "boot" ? EntryProbe_Throw("budget refused") : Report(Values*))
+	EntryReplace(PerfBudget_Report, (Values*) => Values[1] == "BootProfile" && Values[2] == "boot" ? EntryProbe_Throw("budget refused") : Report(Values*))
 	EntryReplace(DiagSnapshot_Emit, EntryProbe_Throw.Bind("snapshot refused"))
 	EntryReplace(ReloadTimingComplete, EntryProbe_Throw.Bind("timing refused"))
 	EntryReplace(DriverControl_Start, EntryProbe_Throw.Bind("control refused"))
@@ -39,6 +42,13 @@ EntryProbe_ArmRejections() {
 	EntryReplace(BootProfile_OpenStageNames, (*) => "left open")
 	EntryReplace(BootClockCpuMs, (*) => -1)
 	LoggerPrepareShutdown.DefineProp("Call", {call: EntryProbe_LogsStuck})
+}
+
+; The next question is which layout a driver that is not paused starts with.
+EntryProbe_NotQuarantined(*) {
+	global _DriverSmokeInputQuarantined := false
+	Suspend(false)
+	return false
 }
 
 EntryProbe_LogsStuck(Self, &Refusal) {

@@ -74,7 +74,7 @@ global ENTRY_BOOT_PREPARED := [
 	'CapsWordAutoOffReadConfig(Map)',
 	'StarSlotStart()',
 	'BootHotkeyWindowClose()',
-	'_InstallNativeStartupTray(function)',
+	'_InstallNativeStartupTray(function) requests quit',
 	'ReloadTakeOver_Own(function)',
 	'ReloadTakeOver_OwnKeys(_ReleasePhantomModifiers)',
 	'RegisterAllHotstrings(1, 1)',
@@ -84,6 +84,7 @@ global ENTRY_BOOT_PREPARED := [
 global ENTRY_BOOT_SERVED := [
 	'ReloadTimingKeysServed("", <number>)',
 	'ReloadTakeOver("the keys are served")',
+	'LoggerDebug("Startup", "Metrics enabled — WPMWidget.visible={1}, show_graph={2}.", 1, 1)',
 	'MF_StartFocusRefresh()',
 	'BootProfile_Step("metrics", "focus refresh")',
 	'BootProfile_Step("metrics", "keystats initialisation")',
@@ -99,6 +100,8 @@ global ENTRY_BOOT_SERVED := [
 	'ConfigRegistryCacheFlushPending()',
 	'SuspendWatchdogStart()',
 	'LLM_Menu_ActivateRuntime()',
+	'MenuStartupCommands.NotifyReady()',
+	'MenuPopulation.Start()',
 	'ProxyOverride_ScheduleSealAtStart()',
 	'HTTP_ScheduleCurlCheck(0)',
 	'HealthCheck_StartWindowControl()',
@@ -113,6 +116,11 @@ global ENTRY_BOOT_SERVED := [
 	'TimerArmOneShotMs(DictionaryLayer_BootStart, 1)',
 	'TimerArmOneShotMs(TypographyLayer_BootStart, 1)',
 	'KL_IngestStart()',
+	'TrayStartupCommands.NotifyReady()',
+	'TrayStartupClick.NotifyReady()',
+	'PerfBudget_Report("BootProfile", "boot", <number>, <number>)',
+	'DevSourceWatcher_Start("<driver>", "<clone>\.git", ReloadPreservingSuspend)',
+	'FieldRun_Start("<clone>", function)',
 	'_Updater_ArmRecoveryMaintenanceAfterReady()',
 	'_Updater_ArmInheritedSwapFailureNotice()',
 	'WebView_BeginBrowserWarmup()',
@@ -129,6 +137,8 @@ global ENTRY_BOOT_LATER := [
 	'again and again CheckKeyboardLayoutChange()',
 	'once ConfigUnusedKeysOffer("<data>\config\autohotkey\config.toml")',
 	'once OnboardingImportRequest_OpenPending(OpenPersonalEditorImport)',
+	'once SFD_StartFieldWatch(function) 1',
+	'once ShellRunner_CheckWinPsAtStart()',
 	'once TooltipPositionWarmStart()',
 	'once UIASW_WarmStart()',
 	'once WPMWidget_BootShow()',
@@ -163,6 +173,9 @@ _EB_Started() {
 	AssertEqual(0, Boot["code"], Boot["facts"].Get("uncaught", "") . SubStr(Boot["errors"], -1500))
 	_EB_Fact(Boot, "inspected", "1")
 	_EB_Fact(Boot, "screen_reader_flag", "0")
+	_EB_Fact(Boot, "error_net", "ErgoptiGlobalErrorHandler")
+	; The logs close last: they still take what the driver says while it leaves.
+	_EB_Fact(Boot, "shutdown", "driver,logs")
 	Expected := ENTRY_BOOT_PREPARED.Clone()
 	Expected.Push(ENTRY_BOOT_SERVED*)
 	_EB_SameList(Expected, _EB_FactList(Boot, "started"), "part")

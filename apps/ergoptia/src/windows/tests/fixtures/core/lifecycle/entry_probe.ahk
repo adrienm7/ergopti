@@ -73,8 +73,12 @@ EntryProbe_Arm() {
 		EntryReplace(RegisterAllHotstrings, (*) => Map("committed", false))
 	else if EntryProbe.Scenario == "first"
 		EntryProbe_ArmDeadAltGr()
-	else if EntryProbe.Scenario == "started"
+	else if EntryProbe.Scenario == "started" || EntryProbe.Scenario == "other"
 		EntryProbe_ArmParts()
+	else if EntryProbe.Scenario == "released"
+		EntryProbe_ArmReleased()
+	else if EntryProbe.Scenario == "wizard"
+		EntryProbe_ArmWizard()
 }
 
 ; The user pauses and resumes while the first tray menu is being built: the keys
@@ -146,6 +150,8 @@ EntryProbe_ProcessFacts() {
 	EntryFact("pid_is_own", DriverPid == ProcessExist() ? 1 : 0)
 	EntryFact("priority", DllCall("GetPriorityClass", "Ptr", DllCall("GetCurrentProcess", "Ptr"), "UInt"))
 	EntryFact("suspended", A_IsSuspended)
+	EntryFact("title_is_worker", InStr(EntryProbe_Title(), "detached worker") ? 1 : 0)
+	EntryProbe_ClickFacts()
 	EntryFact("menu_mask", A_MenuMaskKey)
 	EntryFact("key_delay", A_KeyDelay)
 	EntryFact("send_mode", A_SendMode)
@@ -218,13 +224,35 @@ EntryProbe_StateFacts() {
 	EntryFact("tap_hold_keys", TapHold is Map && TapHold.Has("keys") ? TapHold["keys"].Count : -1)
 }
 
+EntryProbe_Title() {
+	WasHidden := A_DetectHiddenWindows
+	DetectHiddenWindows(true)
+	Title := WinGetTitle("ahk_id " . A_ScriptHwnd)
+	DetectHiddenWindows(WasHidden)
+	return Title
+}
+
+; Who answers an error nobody caught, once the probe no longer does.
+EntryProbe_NetFact() {
+	OnError(EntryProbe_Uncaught, 0)
+	Answered := Map("by", "nobody")
+	for Handler in [ErgoptiGlobalErrorHandler, DetachedWorkerErrorHandler]
+		EntryReplace(Handler, EntryProbe_Answers.Bind(Answered, Handler.Name))
+	OnError(EntryProbe_Answers.Bind(Answered, "nobody"))
+	SetTimer(EntryProbe_Throw.Bind("nobody caught it"), -1)
+	Sleep(50) ; host-bound: lets the timer above run once
+	EntryFact("error_net", Answered["by"])
+}
+EntryProbe_Answers(Answered, Name, *) {
+	Answered["by"] := Name
+	return 1
+}
+
 ; A detached worker: released hotkeys and a window title of its own.
 EntryProbe_AsWorker(*) {
 	EntryFact("worker_suspended", A_IsSuspended)
-	WasHidden := A_DetectHiddenWindows
-	DetectHiddenWindows(true)
-	EntryFact("worker_title", WinGetTitle("ahk_id " . A_ScriptHwnd))
-	DetectHiddenWindows(WasHidden)
+	EntryFact("worker_title", EntryProbe_Title())
+	EntryProbe_NetFact()
 	EntryFact("worker_pid", ProcessExist())
 	EntryFact("worker_priority", DllCall("GetPriorityClass", "Ptr", DllCall("GetCurrentProcess", "Ptr"), "UInt"))
 	DllCall("ExitProcess", "UInt", 0)

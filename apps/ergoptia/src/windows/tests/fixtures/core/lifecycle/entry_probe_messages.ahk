@@ -13,7 +13,9 @@
 EntryProbe_Told(Name, Work) {
 	Lines := ""
 	Loggers := Map("info", LoggerInfo, "warn", LoggerWarn, "error", LoggerError)
-	Note := (Level, Source, Message, Values*) => Lines .= "|" . Level . " " . Format(Message, Values*)
+	; A timer of another part can speak meanwhile: this function leaves Critical.
+	Note := (Level, Source, Message, Values*) => Lines .= Source == "ErgoptiPlus"
+		? "|" . Level . " " . Format(Message, Values*) : ""
 	for Level, Logger in Loggers
 		EntryReplace(Logger, Note.Bind(Level))
 	try

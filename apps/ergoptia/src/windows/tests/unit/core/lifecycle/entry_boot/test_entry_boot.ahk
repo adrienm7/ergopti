@@ -46,14 +46,17 @@ _EB_Profile(Files) {
 }
 
 ; Sets the child's environment and returns what puts it back.
-_EB_Environment(Root, Scenario) {
+_EB_Environment(Root, Scenario, Extra) {
 	Wanted := Map("LOCALAPPDATA", Root, "ERGOPTI_STARTUP_SMOKE_DIR", Root,
 		"ERGOPTI_STARTUP_SMOKE_NONCE", "0123456789abcdef0123456789abcdef",
 		"ERGOPTI_STARTUP_SMOKE_LIVE_INPUT", "", "ERGOPTI_STARTUP_SMOKE_EXPECT_SUSPENDED", "",
 		"ERGOPTI_STARTUP_SMOKE_FULL_SAVE", "", "ERGOPTI_STARTUP_SMOKE_ACK", "",
 		"ERGOPTI_STARTUP_SMOKE_BOOTSTRAP", "", "ERGOPTI_DEV_SOURCE_ROOT", "",
 		"ENTRY_PROBE_SCENARIO", Scenario, "ENTRY_PROBE_REPORT", Root . "\facts.tsv",
-		"ENTRY_PROBE_DATA", Root)
+		"ENTRY_PROBE_DATA", Root, "ENTRY_PROBE_EXE", "", "ERGOPTI_UPDATER_RECOVERY_CLEANUP", "",
+		"ERGOPTI_UPDATER_BOOT_READY", "", "ERGOPTI_UPDATER_SWAP_TERMINAL", "")
+	for Name, Value in Extra
+		Wanted[Name] := StrReplace(Value, "<data>", Root)
 	Saved := Map()
 	for Name, Value in Wanted {
 		Saved[Name] := EnvGet(Name)
@@ -102,11 +105,23 @@ _EB_CompiledEnsure(Root) {
 	return Path
 }
 
+; The entry as a released executable runs it: a copy beside it, where both what says
+; that it is compiled and its own path are the probe's.
+_EB_ReleasedEntry() {
+	Text := FileRead(_EB_Driver() . "\" . _EB_App() . ".ahk", "UTF-8")
+	Text := StrReplace(Text, "A_IsCompiled", "ENTRY_PROBE_COMPILED", true, &Asked)
+	Text := StrReplace(Text, "A_ScriptFullPath", "ENTRY_PROBE_EXE", true, &Paths)
+	Assert(Asked > 0 && Paths > 0, "the entry asks whether it is compiled, and for its path")
+	_EB_Write(_EB_Driver() . "\.ergopti_entry_released.ahk", Text)
+	return ".ergopti_entry_released.ahk"
+}
+
 ; Runs the wrapper beside the entry and returns its exit code. The forwarding stub
 ; of the checkout is replaced for the boot, so no user's shortcuts load, then put back.
-_EB_Run(Root, Scenario, Options) {
+_EB_Run(Root, Scenario, Options, Extra) {
 	Driver := _EB_Driver()
 	Wrapper := Driver . "\.ergopti_entry_probe.ahk"
+	Released := Scenario == "released"
 	Stub := Driver . "\_generated\personal_shortcuts.ahk"
 	Unlock := _EB_Lock(Driver . "\_generated", ENTRY_BOOT_LOCK_STALE_S)
 	Kept := FileExist(Stub) ? FileRead(Stub, "RAW") : ""
@@ -118,9 +133,10 @@ _EB_Run(Root, Scenario, Options) {
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_gate.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_tail.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_parts.ahk`n"
+		. "#Include tests\fixtures\core\lifecycle\entry_probe_builds.ahk`n"
 		. "#Include " . _EB_CompiledEnsure(Root) . "`n"
-		. "EntryProbe_Arm()`n#Include " . _EB_App() . ".ahk`n")
-	Restore := _EB_Environment(Root, Scenario)
+		. "EntryProbe_Arm()`n#Include " . (Released ? _EB_ReleasedEntry() : _EB_App() . ".ahk") . "`n")
+	Restore := _EB_Environment(Root, Scenario, Extra)
 	Pid := 0, TimedOut := false
 	Stop := () => (TimedOut := true, ProcessClose(Pid))
 	SetTimer(Stop, -ENTRY_BOOT_LIMIT_S * 1000)
@@ -130,6 +146,8 @@ _EB_Run(Root, Scenario, Options) {
 		SetTimer(Stop, 0)
 		Restore.Call()
 		FileDelete(Wrapper)
+		if Released
+			FileDelete(Driver . "\.ergopti_entry_released.ahk")
 		if IsObject(Kept)
 			FileOpen(Stub, "w").RawWrite(Kept)
 		else
@@ -152,16 +170,16 @@ _EB_Logs(Root, Errors) {
 
 ; Under load, a quarantined boot sometimes finds its staged tray menu refused and
 ; the entry stops there. That boot says nothing about the scenario: one more is run.
-_EB_Boot(Scenario, Files, Options := "") {
-	Boot := _EB_BootOnce(Scenario, Files, Options)
+_EB_Boot(Scenario, Files, Options := "", Extra := Map()) {
+	Boot := _EB_BootOnce(Scenario, Files, Options, Extra)
 	Refused := Boot["facts"].Get("uncaught_first", "") == "the configured startup menu could not be published"
-	return Refused && Scenario != "halted" ? _EB_BootOnce(Scenario, Files, Options) : Boot
+	return Refused && Scenario != "halted" ? _EB_BootOnce(Scenario, Files, Options, Extra) : Boot
 }
 
 ; Boots one scenario and returns everything it left.
-_EB_BootOnce(Scenario, Files, Options) {
+_EB_BootOnce(Scenario, Files, Options, Extra := Map()) {
 	Root := _EB_Profile(Files)
-	Code := _EB_Run(Root, Scenario, Options)
+	Code := _EB_Run(Root, Scenario, Options, Extra)
 	Facts := Map()
 	if FileExist(Root . "\facts.tsv") {
 		for Line in StrSplit(FileRead(Root . "\facts.tsv", "UTF-8"), "`n", "`r") {
@@ -213,7 +231,8 @@ _EB_HealthyProcess(Boot) {
 			"menu_mask", "vkFFsc000", "key_delay", "0", "send_mode", "Event",
 			"icon_hidden", "0", "working_dir_is_driver", "1", "mutex_handle", "0", "mutex_decision", "exempt",
 			"boot_icon_hidden", "1", "boot_commands", "1", "lock_is_session_wide", "1", "lock_waits", "3000,1",
-			"start_kind", "0,0,0,0,0,0,0,0", "start_paths", "[]", "shortcut_order", "1", "writes_open", "0")
+			"start_kind", "0,0,0,0,0,0,0,0", "start_paths", "[]", "shortcut_order", "1", "writes_open", "0",
+			"title_is_worker", "0", "click_shows", "nothing", "click_ports", "0,0,0,0")
 		_EB_Fact(Boot, Name, Value)
 	Assert(Integer(Boot["facts"]["boot_tray_rows"]) >= 1, "the tray has a row while the driver boots")
 	for Name in ["driver_dir", "app_dir", "shared_dir", "vendor_dir", "extensions_dir", "img_dir", "static_dir"]
