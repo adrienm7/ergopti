@@ -5,8 +5,8 @@
  * MODULE: Shared Lua Action Catalogue Loads Each Driver's Own Catalogue
  * DESCRIPTION:
  * The macOS and Linux drivers load one shared catalogue
- * (_shared/shortcuts/engine/actions/catalogue_data.lua) filtered at load by
- * _shared/shortcuts/engine/actions/catalogue.lua, instead of a full generated copy each.
+ * (common/shortcuts/engine/actions/catalogue_data.lua) filtered at load by
+ * common/shortcuts/engine/actions/catalogue.lua, instead of a full generated copy each.
  * This test loads every driver's _generated/action_catalogue.lua in a real Lua
  * interpreter and compares the table it returns with the generator's model of
  * that driver (buildModel, the one the per-driver copies used to print), so
@@ -67,7 +67,7 @@ end
  */
 function runLua(driverRoot, body) {
 	const source =
-		`package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path\n` +
+		`package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path\n` +
 		SERIALIZER +
 		body;
 	const result = spawnSync(LUA, ['-'], {
@@ -120,7 +120,7 @@ function expectedCatalogue(model) {
 }
 
 const registry = Generator.parseRegistry(
-	fs.readFileSync(appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml'), 'utf8')
+	fs.readFileSync(appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml'), 'utf8')
 );
 let checks = 0;
 

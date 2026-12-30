@@ -3,10 +3,10 @@
 ; =============================================================================
 ; MODULE: Home Row Modifiers Corpus Replay (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/home_row/vectors.json through HomeRowMachine and
+; Replays common/tests/corpus/home_row/vectors.json through HomeRowMachine and
 ; settings.json beside it through HomeRowReadSettings, the ports of the shared Lua
 ; machine and reader. What leaves at every step must match the corpus, in order,
-; as _shared/tests/lua/keyboard/home_row_contract.lua checks on macOS and Linux.
+; as common/tests/lua/keyboard/home_row_contract.lua checks on macOS and Linux.
 ; =============================================================================
 
 #Requires AutoHotkey v2.0
@@ -27,10 +27,10 @@ global _CHR_CASE_COUNT := 80
 global _CHR_SETTINGS_COUNT := 19
 
 _CHR_Corpus(Name) {
-	return JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\home_row\" . Name, "UTF-8"))
+	return JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\home_row\" . Name, "UTF-8"))
 }
 
-_CHR_Board() => ParseTomlFile(A_ScriptDir . "\..\..\_shared\tap_hold\data\home_row.toml")
+_CHR_Board() => ParseTomlFile(A_ScriptDir . "\..\..\common\tap_hold\data\home_row.toml")
 
 ; The settings of a case: the corpus's own, with the case's laid over them.
 _CHR_Settings(Corpus, Row) {

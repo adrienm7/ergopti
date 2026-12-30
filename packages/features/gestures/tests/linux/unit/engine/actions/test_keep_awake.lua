@@ -261,7 +261,7 @@ end)
 helpers.describe("keep-awake end notice (snu-12-2026-11-21)", function()
 	helpers.it("replays the shared end notice vectors", function()
 		local json = require("core.text.engine.json")
-		local path = helpers.driver_root() .. "/../_shared/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json"
+		local path = helpers.driver_root() .. "/../common/tests/corpus/shortcuts/keep_awake_end_notice_vectors.json"
 		local file = assert(io.open(path, "r"), "keep-awake end notice vectors not found")
 		local data = assert(json.decode(file:read("*a")))
 		file:close()

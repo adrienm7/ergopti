@@ -284,7 +284,7 @@ function M.read_manifest(sqlite_path, start_date, end_date, apps)
 		return rows
 	end
 	-- The per-app-day aggregates. The SQL is the shared catalogue's
-	-- (_shared/metrics/data/db/queries.sql) in the CLI dialect, so field names match the
+	-- (common/metrics/data/db/queries.sql) in the CLI dialect, so field names match the
 	-- macOS and Windows projections exactly: the dashboard is the same one.
 	local where = filters(start_date, end_date, apps)
 	local function manifest_query(name, media_owned)
@@ -551,7 +551,7 @@ local function merge_ngram(target, token, count, esrc_json, total_delay, error_c
 	target[token] = item
 end
 
---- Renders the shared catalogue's n-gram token read (_shared/metrics/data/db/queries.sql)
+--- Renders the shared catalogue's n-gram token read (common/metrics/data/db/queries.sql)
 --- for one family table. Source JSON is merged in Lua rather than selected with
 --- MIN()/MAX(): source counts are additive across dates and devices, just like
 --- the token count. TOTAL accumulates as a float, avoiding SUM's integer
@@ -591,7 +591,7 @@ function M.read_ngrams(sqlite_path, start_date, end_date, apps, exclude_date)
 end
 
 --- Reads the all-time character, bigram and trigram families Ergopti Studio
---- analyses (_shared/metrics/engine/view/studio_ngrams.lua), every device and app
+--- analyses (common/metrics/engine/view/studio_ngrams.lua), every device and app
 --- summed. Read only, like every reader query; the other families are skipped
 --- so a large store answers quickly.
 --- @param sqlite_path string Database path.

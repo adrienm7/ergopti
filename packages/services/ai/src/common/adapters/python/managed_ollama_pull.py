@@ -1,4 +1,4 @@
-# _shared/ai/adapters/python/managed_ollama_pull.py
+# common/ai/adapters/python/managed_ollama_pull.py
 """Own one authenticated model pull through injected native listener/API ports.
 
 Retiring the HTTP request does not retire the daemon operation. A caller keeps

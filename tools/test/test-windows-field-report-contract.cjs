@@ -45,8 +45,8 @@ const { escapeRegExp } = require('../lib/text/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/field-report/collect-windows-field-report.ps1';
-const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.json';
-const APP_DIRS = 'apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml';
+const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.json';
+const APP_DIRS = 'apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml';
 const LOG_SCRUB = 'tools/dev/field-report/field-log-scrub.py';
 const REPORT_REDACT = 'tools/dev/field-report/field-report-redact.py';
 const COLLISIONS = 'tools/dev/field-report/hotstring-collisions.py';
@@ -57,10 +57,10 @@ const ANALYSER = 'tools/dev/field-report/field-log-analyse.py';
 // The machine facts and timeline builder the analysis reads first.
 const FACTS = 'tools/dev/field-report/field-report-facts.py';
 // The field run protocol every driver shares, and the Windows steps.
-const FIELD_RUN_PROTOCOL = 'apps/ergoptia/src/_shared/diagnostics/data/field_run_protocol.json';
+const FIELD_RUN_PROTOCOL = 'apps/ergoptia/src/common/diagnostics/data/field_run_protocol.json';
 const FIELD_RUN_STEPS = 'apps/ergoptia/src/windows/diagnostics/data/field_run_steps.json';
 const BUNDLED_SAMPLE =
-	'apps/ergoptia/src/_shared/hotstrings/data/catalogue/french/autocorrection.toml';
+	'apps/ergoptia/src/common/hotstrings/data/catalogue/french/autocorrection.toml';
 
 const source = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
 const code = source

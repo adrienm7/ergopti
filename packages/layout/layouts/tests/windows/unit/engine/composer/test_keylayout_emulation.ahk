@@ -6,7 +6,7 @@
 ; Windows emulates a registry layout by reading its macOS .keylayout, with no
 ; Windows version of the layout anywhere (layout-registry-emulation). These
 ; tests drive the real modules on the real registry files:
-; - the shared keystroke vectors (_shared/tests/corpus/layouts), read by hand
+; - the shared keystroke vectors (common/tests/corpus/layouts), read by hand
 ;   from the XML, replayed through the emulation for Ergo-L and Ergopti (the
 ;   Ergopti emulation's own tables are pinned by test_ergopti_keylayout_tables);
 ; - the reader's rules on synthetic layouts, and its fail-fast refusals;
@@ -995,7 +995,7 @@ Test("keylayout emulation: a chosen layout without an installed copy emulates th
 	() => _KLT_WithEmulation(_KLT_ShippedCase))
 
 ; macOS and Linux emulate the copy the app ships when the chosen layout is not
-; installed (_shared/layouts/engine/emulation/settings.lua M.source); Windows
+; installed (common/layouts/engine/emulation/settings.lua M.source); Windows
 ; reported « emulation failed » instead (maintainer decision of 2026-12-12).
 _KLT_ShippedCase() {
 	global KLE_Id

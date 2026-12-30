@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The llm_translate_selection action takes an llm_language parameter: "ui"
 --- (the interface language) or a shipped locale code. This replays the parse
---- vectors of _shared/tests/corpus/llm/translate_vectors.json through the real
+--- vectors of common/tests/corpus/llm/translate_vectors.json through the real
 --- gesture validator, and checks the native prompt and the picker's choices
 --- list the interface language first, named natively, then every shipped locale
 --- in the language menu's order.

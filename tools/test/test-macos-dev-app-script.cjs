@@ -31,12 +31,12 @@ const GUARDIAN_LABEL = require('../lib/product/identifiers.cjs').service_labels
 
 const ROOT = path.resolve(__dirname, '../..');
 const SCRIPT = 'tools/dev/run-app/run-macos-dev-app.sh';
-const IDENTIFIERS = 'apps/ergoptia/src/_shared/core/text/data/identifiers.sh';
+const IDENTIFIERS = 'apps/ergoptia/src/common/core/text/data/identifiers.sh';
 // The runner names the launcher log through the field report's folder reader.
 const FIELD_PATHS = [
 	'tools/dev/field-report/field-report-paths.py',
 	repoPaths.rel('tools', 'dev/field-report/field_toml.py'),
-	'apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml',
+	'apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml',
 	// The folder name is the products manifest's (2026-12-16).
 	'manifest/products.json'
 ];

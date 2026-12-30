@@ -1,4 +1,4 @@
---- _shared/ai/engine/prediction/translate.lua
+--- common/ai/engine/prediction/translate.lua
 
 --- ==============================================================================
 --- MODULE: Selection Translation — Shared Lua Implementation
@@ -10,14 +10,14 @@
 --- FEATURES & RATIONALE:
 --- 1. The binding names the target language: "ui" (the interface language,
 ---    followed when the user changes it) or a locale code of
----    _shared/core/i18n/data/locale_names.json. A free language name is also accepted within the
+---    common/core/i18n/data/locale_names.json. A free language name is also accepted within the
 ---    shared byte bound; native input preserves the per-binding receipt.
 --- 2. The prompt names the language by its native name ("Deutsch", "日本語"),
 ---    which models understand, so no second table of names is kept.
---- 3. Prompt, tag and token budget live in _shared/ai/data/translate.json.
+--- 3. Prompt, tag and token budget live in common/ai/data/translate.json.
 ---
 --- The AutoHotkey port is windows/ai/engine/prediction/translate.ahk. Both are pinned by
---- _shared/tests/corpus/llm/translate_vectors.json.
+--- common/tests/corpus/llm/translate_vectors.json.
 --- ==============================================================================
 
 local M = {}

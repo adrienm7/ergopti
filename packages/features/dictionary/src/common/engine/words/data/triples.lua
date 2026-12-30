@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/data/triples.lua
+--- common/dictionary/engine/words/data/triples.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Letters In A Row (Shared)

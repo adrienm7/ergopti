@@ -1,4 +1,4 @@
---- _shared/keyboard/engine/chord/init.lua
+--- common/keyboard/engine/chord/init.lua
 
 --- ==============================================================================
 --- MODULE: Chord Notation (shared core)

@@ -184,7 +184,7 @@ const TESTS_DIR = path.join(DRIVER_ROOT, 'tests');
 //              fixer seeds itself with helpers a PREVIOUS run converted, which
 //              no longer look like reads.)
 //       80 → 75 (2026-08-02: the one refusal, split by hand. A single reader
-//              served both the driver tree and _shared/, so it would have had to
+//              served both the driver tree and common/, so it would have had to
 //              take a selector at three call sites and a path at the fourth;
 //              splitting it in two let the fixer take the driver half.)
 //       75 → 70 (2026-10-31: the three files of the file baseline's 27 → 24.)

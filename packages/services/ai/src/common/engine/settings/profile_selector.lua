@@ -1,15 +1,15 @@
---- _shared/ai/engine/settings/profile_selector.lua
+--- common/ai/engine/settings/profile_selector.lua
 
 --- ==============================================================================
 --- MODULE: ProfileSelector — Shared Lua Implementation
 --- DESCRIPTION:
 --- Canonical Lua implementation of the LLM profile registry and prompt variable
 --- injector, shared between the Hammerspoon driver and any future Lua-based
---- driver. Loads the built-in profile catalogue from _shared/ai/data/profiles.json,
+--- driver. Loads the built-in profile catalogue from common/ai/data/profiles.json,
 --- merges user-defined overrides, resolves the active profile by ID, and
 --- performs template variable substitution.
 ---
---- This module is the Lua counterpart of _shared/core/text/data/domain/ProfileSelector.js.
+--- This module is the Lua counterpart of common/core/text/data/domain/ProfileSelector.js.
 --- All logic and fallback behaviour MUST stay in sync with the JS reference.
 ---
 --- FEATURES & RATIONALE:

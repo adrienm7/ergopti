@@ -50,7 +50,7 @@ helpers.describe("driver module predicate (package.loaded sweeps)", function()
 		local shared = 0
 		for name in pairs(package.loaded) do
 			local file = type(name) == "string" and package.searchpath(name, package.path)
-			if file and file:gsub("\\", "/"):find("/_shared/", 1, true) then
+			if file and file:gsub("\\", "/"):find("/common/", 1, true) then
 				shared = shared + 1
 				helpers.assert_true(not helpers.is_driver_module(name), name)
 			end

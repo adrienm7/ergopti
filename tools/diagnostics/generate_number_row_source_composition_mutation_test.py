@@ -29,9 +29,9 @@ POSITIVE_NAME = "keyboard_geometry_xctest_receipt"
 DIAGNOSTICS = rel("tools", "diagnostics")
 CORE = f"{DIAGNOSTICS}/number_row_native_causal.py"
 PINS = {
-    CORE: "5f18217e34e29887f502ea69f7f4d860420f7a4b37227ef45f4b3388b56e811c",
+    CORE: "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a",
     f"{DIAGNOSTICS}/{POSITIVE_NAME}.py": "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-    f"{DIAGNOSTICS}/test_number_row_native_causal.py": "4ec314515689ef82530ecd6be1f8132111b3304fb2a6c1f333c1f7aa2744bde2",
+    f"{DIAGNOSTICS}/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
     f"{DIAGNOSTICS}/tis_evidence_transport.cjs": "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
 }
 HEAD = "a" * 40

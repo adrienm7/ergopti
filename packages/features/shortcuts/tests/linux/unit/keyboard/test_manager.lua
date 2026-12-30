@@ -81,13 +81,13 @@ helpers.describe("shortcuts.engine.manager", function()
   end)
 
   -- Regression + SSoT guard: the wrap catalogue must be derived from the shared
-  -- JSON (_shared/keyboard/data/wrap_symbols/wrap_symbols.json), never hardcoded. Build
+  -- JSON (common/keyboard/data/wrap_symbols/wrap_symbols.json), never hardcoded. Build
   -- the expected flattened lookup straight from the canonical JSON and deep-equal
   -- it against the module's catalogue, so any drift — or a revert to a hardcoded
   -- subset — fails here.
   helpers.it("wrap catalogue matches the shared wrap_symbols.json SSoT", function()
     local json = require("core.text.engine.json")
-    local path = helpers.driver_root() .. "/../_shared/keyboard/data/wrap_symbols/wrap_symbols.json"
+    local path = helpers.driver_root() .. "/../common/keyboard/data/wrap_symbols/wrap_symbols.json"
     local fh = assert(io.open(path, "r"), "shared wrap_symbols.json must be readable")
     local raw = fh:read("*a")
     fh:close()

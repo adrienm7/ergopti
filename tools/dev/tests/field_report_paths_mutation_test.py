@@ -134,7 +134,7 @@ class MainTests(unittest.TestCase):
         self.assertIn(
             "Print the macOS driver's folders and file names as shell assignments. pos", text
         )
-        self.assertIn("shared the _shared folder of the clone options:", text)
+        self.assertIn("shared the common folder of the clone options:", text)
 
     def test_run_as_a_script_it_exits_with_the_status_of_main(self) -> None:
         self.assertEqual(run_script(SCRIPT)[0], 2)

@@ -774,7 +774,7 @@ its rationale, never the query or an entire test directory.
 
 CodeQL's Go autobuilder can synthesize a repository-root module when it finds
 none. Its `./...` package pattern then ignores directories beginning with `_`,
-including `_shared`, and an apparently successful build can extract zero
+including `common`, and an apparently successful build can extract zero
 packages. Shared Go code needs a discoverable module at its package root and
 physical `go:embed` inputs before extraction. Generate those inputs from their
 canonical owners and preserve the upstream application's separate module when
@@ -803,7 +803,7 @@ spends context and creates stale authorities.
 
 `AGENTS.md` owns rules that apply to every code change; the strict convention
 lint owns mechanical style, and
-`apps/ergoptia/src/_shared/core/logger/data/SPEC.md` owns the logger contract.
+`apps/ergoptia/src/common/core/logger/data/SPEC.md` owns the logger contract.
 Adapter files such as `.github/copilot-instructions.md` only route clients to
 those authorities. Skills must link to the owner rather than inventing numbered
 adapter sections.

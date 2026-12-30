@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Field Report Window (macOS host)
 --- DESCRIPTION:
---- Hosts the shared field report progress page (_shared/ui/field_report/) in a
+--- Hosts the shared field report progress page (common/ui/field_report/) in a
 --- centered WKWebView for Débogage's « Lancer le field report (tous les
 --- tests) »: the steps of the in-app run as they go, then the verdict, the
 --- counts, the results folder and the buttons to open it in Finder, copy the

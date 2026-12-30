@@ -56,7 +56,7 @@ FILE_PREFIX = _PRODUCTS["app.file_stem"] + "-Remap-Runtime-"
 FILE_SUFFIX = ".tar.gz"
 RELEASE_TAG_PREFIX = "remap-runtime-v"
 # The GitHub owner and repository have one declaration, the updater defaults.
-SHARED = Path(__file__).resolve().parents[2] / "apps/ergoptia/src/_shared"
+SHARED = Path(__file__).resolve().parents[2] / "apps/ergoptia/src/common"
 UPDATER_DEFAULTS = SHARED / "updater/data/defaults.json"
 # The GitHub host has one declaration too, the shared identifiers.
 GITHUB_HOST = json.loads((SHARED / "core/text/data/identifiers.json").read_text(encoding="utf-8"))[

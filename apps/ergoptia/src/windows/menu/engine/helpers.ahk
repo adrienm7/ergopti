@@ -229,14 +229,14 @@ FmtCount(N) {
 ; its submenu) is drawn checked: its gate open and at least one hotstring
 ; active. Never « checked (0) » (maintainer, 2026-11-25); the gate stays the
 ; submenu's own switch. The Lua drivers hold the same rule in
-; _shared/menu/engine/labels.lua (family_checked).
+; common/menu/engine/labels.lua (family_checked).
 HS_FamilyChecked(GateOpen, ActiveCount) {
 	return (GateOpen && ActiveCount > 0) ? true : false
 }
 NoAction(*) {
 }
 ; Frames a translated title as a disabled menu section header. The frame is the
-; one format of _shared/menu/data/section_header.json, which macOS and Linux
+; one format of common/menu/data/section_header.json, which macOS and Linux
 ; read through menu.labels too.
 MenuSectionTitle(Text) {
 		return MENU_SECTION_HEADER_PREFIX . Text . MENU_SECTION_HEADER_SUFFIX

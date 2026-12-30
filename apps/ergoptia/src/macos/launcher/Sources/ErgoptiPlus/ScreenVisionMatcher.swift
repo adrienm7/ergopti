@@ -3,7 +3,7 @@
 // ==============================================================================
 // MODULE: Screen Vision Matcher
 // DESCRIPTION:
-// Swift port of _shared/shortcuts/engine/keep_awake/auto_click_matcher.lua, the matcher
+// Swift port of common/shortcuts/engine/keep_awake/auto_click_matcher.lua, the matcher
 // the Linux driver runs in LuaJIT and the Windows driver in its own twin. The
 // macOS driver runs it here, in the signed launcher, because Hammerspoon's
 // Lua 5.4 took about 0.8 s per scale for an 800 x 600 window.
@@ -18,7 +18,7 @@
 //    only), a coarse pass at every pixel phase,
 //    the strongest coarse candidates (score, then y, then x) refined at full
 //    size, ties kept in row-major order.
-// 3. Pinned by _shared/tests/corpus/keep_awake/auto_click_match_vectors.json,
+// 3. Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json,
 //    which ScreenVisionMatcherTests replays.
 // ==============================================================================
 
@@ -31,7 +31,7 @@ struct ScreenVisionGray: Equatable {
 	var pixels: [Int]
 }
 
-/// The matcher options, the keys of _shared/shortcuts/data/auto_click_defaults.json.
+/// The matcher options, the keys of common/shortcuts/data/auto_click_defaults.json.
 struct ScreenVisionMatchOptions {
 	var threshold: Double
 	var scales: [Double]

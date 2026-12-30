@@ -91,7 +91,7 @@ function searches(Impact) {
 	assert.deepEqual(Impact.quotedReadPort([])('a', 'linux'), false);
 	const file = 'notes/guide/page.json';
 	write(`${APP}/linux/feature/reads.lua`, `load("${file}")\n`);
-	write(`${APP}/_shared/feature/reads.lua`, `load("notes/shared-only")\n`);
+	write(`${APP}/common/feature/reads.lua`, `load("notes/shared-only")\n`);
 	write(`${APP}/macos/feature/reads.md`, `'notes/markdown'\n`);
 	write(`${rel('packages')}/a/index.js`, `read('notes/from-package');\n`);
 	write(workflow('ci-windows.yml'), `run: cat 'notes/from-workflow'\n`);
@@ -141,7 +141,7 @@ function siteReads(Impact) {
 		'web/i.js': `'docs.memory' '${app}'`
 	};
 	for (const [name, text] of Object.entries(reads)) write(`${WEB}/${name}`, text + '\n');
-	write(`${APP}/_shared/feature/view.js`, `'notes/by-shared'\n`);
+	write(`${APP}/common/feature/view.js`, `'notes/by-shared'\n`);
 	write(`${rel('packages')}/a/view.js`, `'notes/by-package'\n`);
 	write('vite.config.js', `'notes/by-config'\n`);
 	const closure = [
@@ -201,7 +201,7 @@ function siteReads(Impact) {
 function ports(Impact, base) {
 	const own = `${APP}/linux/feature/init.lua`;
 	const doc = 'notes/x/page.json';
-	const shared = `${APP}/_shared/feature/data.lua`;
+	const shared = `${APP}/common/feature/data.lua`;
 	const top = 'loose-file';
 	for (const name of [own, doc, shared, top, tool('build/win.cjs')]) {
 		write(`${APP}/windows/feature/q-${name.replace(/\W/g, '-')}.lua`, `'${name}'\n`);

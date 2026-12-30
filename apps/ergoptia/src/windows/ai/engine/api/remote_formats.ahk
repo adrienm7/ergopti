@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Remote API Formats Beyond Chat Completions (AHK)
 ; DESCRIPTION:
-; AutoHotkey port of _shared/ai/engine/api/remote_formats.lua: the request and answer
-; shapes of the provider formats of _shared/ai/data/api_providers.json that
+; AutoHotkey port of common/ai/engine/api/remote_formats.lua: the request and answer
+; shapes of the provider formats of common/ai/data/api_providers.json that
 ; are not an OpenAI, Anthropic or Gemini chat call.
 ; - "backboard": Backboard's assistant/thread API. One assistant is created
 ;   once per key; each request is a message on a new thread naming its
@@ -29,7 +29,7 @@
 ;    LLM_REMOTE_JSON_FALSE sentinel and LLM_RemoteFormats_Encode writes it as
 ;    false.
 ;
-; Pinned with the Lua module by _shared/tests/corpus/llm/remote_formats_vectors.json.
+; Pinned with the Lua module by common/tests/corpus/llm/remote_formats_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

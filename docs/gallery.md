@@ -75,7 +75,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 
 <!-- features:end -->
 
-The three drivers share a single source of truth (`apps/ergoptia/src/_shared/`)
+The three drivers share a single source of truth (`apps/ergoptia/src/common/`)
 for hotstrings, the LLM catalogue, locales, menus and webview UIs — so Windows,
 macOS and Linux behave the same by construction.
 

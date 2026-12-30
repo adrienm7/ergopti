@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Sent Secrets Masking (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/diagnostics/sent_secret_vectors.json through
+; Replays common/tests/corpus/diagnostics/sent_secret_vectors.json through
 ; Redact_MaskSent, as macOS and Linux replay it through mask_sent of redact.lua.
 ;
 ; ROOT CAUSE ENCODED:

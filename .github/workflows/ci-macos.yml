@@ -657,8 +657,8 @@ jobs:
           import re
           import tempfile
           from pathlib import Path
-          contract = json.loads(Path('apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').read_text())
-          official = json.loads(Path('apps/ergoptia/src/_shared/ai/data/ollama_release.json').read_text())
+          contract = json.loads(Path('apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').read_text())
+          official = json.loads(Path('apps/ergoptia/src/common/ai/data/ollama_release.json').read_text())
           architecture = {'arm64': 'arm64', 'x86_64': 'amd64'}[platform.machine()]
           assert platform.system() == 'Darwin'
           assert architecture == os.environ['ERGOPTI_OLLAMA_EXPECTED_ARCHITECTURE']
@@ -681,7 +681,7 @@ jobs:
               'ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE': str(root / identity['filename']),
               'ERGOPTI_OLLAMA_OFFICIAL_URL': 'https://github.com/ollama/ollama/releases/download/v' + official['version'] + '/' + identity['filename'],
               'ERGOPTI_OLLAMA_ASSET': str(root / 'assets' / contract['assets']['macos-' + architecture]['filename']),
-              'ERGOPTI_OLLAMA_CATALOGUE': str(root / 'staged/_shared/ai/data/managed_ollama_release.json'),
+              'ERGOPTI_OLLAMA_CATALOGUE': str(root / 'staged/common/ai/data/managed_ollama_release.json'),
           }
           with (root / 'public-inputs.json').open('x', encoding='utf-8') as stream:
               json.dump({'contract': contract, 'official_identity': identity, 'architecture': architecture, 'tested_sha': os.environ['GITHUB_SHA'], 'inputs': values}, stream, sort_keys=True)
@@ -2563,7 +2563,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e "const v=require('./apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+          node -e "const v=require('./apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-go@v5
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && !cancelled()) }}
@@ -2661,7 +2661,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node -e "const v=require('./apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
+          node -e "const v=require('./apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').go_version; if(!/^go\d+\.\d+\.\d+$/.test(v)) throw new Error('invalid Go pin'); console.log('version='+v.slice(2))" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-go@v5
         if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'cold-bootstrap-native' }}

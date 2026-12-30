@@ -4,7 +4,7 @@
 --- MODULE: Notifier Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the Notifier port contract defined in
---- _shared/core/ports/Notifier.spec.js. Sends desktop notifications through the
+--- common/core/ports/Notifier.spec.js. Sends desktop notifications through the
 --- freedesktop `notify-send` command.
 ---
 --- WHY THIS DRIVER HAD NONE:

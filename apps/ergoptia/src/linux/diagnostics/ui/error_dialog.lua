@@ -3,13 +3,13 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: Error Window (Linux)
 --- DESCRIPTION:
---- Opens the shared error window (_shared/ui/error_dialog/) when a logged ERROR
---- passes the shared policy (_shared/diagnostics/data/error_policy.json), and
+--- Opens the shared error window (common/ui/error_dialog/) when a logged ERROR
+--- passes the shared policy (common/diagnostics/data/error_policy.json), and
 --- serves the page's actions: report on GitHub, copy the report, open the file the error
 --- is logged in, close.
 --- Bridge name: "error_dialog"
 --- The host-independent half (policy load, Debug switch, report, first
---- message) is _shared/core/ui/engine/error_dialog_core.lua, shared with the other host.
+--- message) is common/core/ui/engine/error_dialog_core.lua, shared with the other host.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The shared logger core hands every emitted ERROR to M.on_error
@@ -45,7 +45,7 @@ local ConfigKeys = require("settings.engine.keys")
 
 local LOG = "bridge.error_dialog"
 
--- The window's app id (the _shared/ui directory) and the Debug menu setting,
+-- The window's app id (the common/ui directory) and the Debug menu setting,
 -- as the features manifest declares it
 local APP = "error_dialog"
 local SETTING = ConfigKeys.KEY.SCRIPT_SHOW_ERROR_DIALOG

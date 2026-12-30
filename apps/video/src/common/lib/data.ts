@@ -90,7 +90,7 @@ export function hotstring(trigger: string): HotstringDemo {
 
 /**
  * Native window size of a driver webview, from apps.manifest.json.
- * @param id - Folder name under _shared/ui/.
+ * @param id - Folder name under common/ui/.
  */
 export function webviewSize(id: string): { width: number; height: number } {
 	const view = WEBVIEWS.find((w) => w.id === id);

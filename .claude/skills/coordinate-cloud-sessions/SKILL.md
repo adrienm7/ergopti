@@ -69,14 +69,14 @@ restart that discards a child's context.
    rerun with that SHA as the resume point.
 4. Resolve conflicts by owner, never by hand-merging an output:
 
-   | Conflict in                                                                                                         | Resolution                                                                                                                          |
-   | ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-   | `tools/test/features/*/suite.json` ordinals                                                                         | keep both checks, then `node tools/dev/coordinator/renumber-suite-ordinals.cjs` and `node tools/test/test-js-feature-inventory.cjs` |
-   | `packages/services/i18n/locales/*.json`                                                                             | merge the keys in the package (both sides' keys, `en.json` first), then `npm run gen`                                               |
-   | a `_generated/` file                                                                                                | take either side, then `npm run gen` and `npm run gen:check`                                                                        |
-   | a module mount (the `mounts` of `manifest/paths.json`, `apps/ergoptia/src/_shared/core/i18n/data/locales/` for one) | take the incoming side, then back-port it (below)                                                                                   |
-   | `.claude/skills/**`                                                                                                 | resolve `.agents/skills/**`, then `node tools/agents/sync-skills.cjs write`                                                         |
-   | `tools/data/check-scans.json`                                                                                       | `npm run merge:check-scans`, then `git add` it (below)                                                                              |
+   | Conflict in                                                                                                        | Resolution                                                                                                                          |
+   | ------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+   | `tools/test/features/*/suite.json` ordinals                                                                        | keep both checks, then `node tools/dev/coordinator/renumber-suite-ordinals.cjs` and `node tools/test/test-js-feature-inventory.cjs` |
+   | `packages/services/i18n/locales/*.json`                                                                            | merge the keys in the package (both sides' keys, `en.json` first), then `npm run gen`                                               |
+   | a `_generated/` file                                                                                               | take either side, then `npm run gen` and `npm run gen:check`                                                                        |
+   | a module mount (the `mounts` of `manifest/paths.json`, `apps/ergoptia/src/common/core/i18n/data/locales/` for one) | take the incoming side, then back-port it (below)                                                                                   |
+   | `.claude/skills/**`                                                                                                | resolve `.agents/skills/**`, then `node tools/agents/sync-skills.cjs write`                                                         |
+   | `tools/data/check-scans.json`                                                                                      | `npm run merge:check-scans`, then `git add` it (below)                                                                              |
 
    Over a range that moved folders, replay with `git -c merge.directoryRenames=true
 -c merge.renameLimit=0 …`: Git then also moves the files a branch added in a

@@ -209,7 +209,7 @@ Theme 7. macOS and Linux use the new engine; Windows still uses `dictionary.ahk`
       wired to one.
 - [ ] **Words of the statistics in the completion** (`keyboard-metrics-words`), when the statistics lots of the
       mutation campaign are on `dev`.
-- [ ] **Retire the old engine** (`_shared/dictionary/engine/init.lua`, Windows `dictionary.ahk`) once releases publish
+- [ ] **Retire the old engine** (`common/dictionary/engine/init.lua`, Windows `dictionary.ahk`) once releases publish
       the word files and the new engine answers on the three.
 
 ## Small repairs on the computers

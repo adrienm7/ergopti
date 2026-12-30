@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: User Workflow Model Vectors Gate
  * DESCRIPTION:
- * Replays _shared/tests/corpus/workflows/validation_vectors.json through the
+ * Replays common/tests/corpus/workflows/validation_vectors.json through the
  * canonical JS check of the workflow editor
- * (_shared/ui/workflow_model.js), replays the send_shortcut
+ * (common/ui/workflow_model.js), replays the send_shortcut
  * vectors through its key-combination parser, holds steps.json to the timing
  * registry it names, and checks that the macOS and Linux suites replay the
  * shared Lua contracts of the same corpus and that the Windows suite replays
@@ -29,7 +29,7 @@ const { appPath } = require('../lib/paths.cjs');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 
 const errors = [];
 let checks = 0;
@@ -45,7 +45,7 @@ function check(condition, message) {
 }
 
 /**
- * @param {string} relative Path under _shared/.
+ * @param {string} relative Path under common/.
  * @returns {*} The decoded JSON file.
  */
 function readJson(relative) {

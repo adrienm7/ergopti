@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Pins the Windows App Cloner and Encryptor (windows/apps/) to the shared
 ; contracts. The Encryptor decrypts every shared container the macOS and Linux
-; Encryptors write (_shared/tests/corpus/encryptor/vectors.json) and, with the
+; Encryptors write (common/tests/corpus/encryptor/vectors.json) and, with the
 ; same salt, writes the same bytes; a wrong password is always refused, even
 ; one that passes the CBC padding, and leaves an approved destination intact; a
 ; former, untagged container still opens but never replaces a file;

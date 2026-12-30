@@ -13,7 +13,7 @@
 ---    refreshes immediately, and the entry is only persisted to Keychain if the
 ---    availability probe succeeds — on failure the in-memory state is rolled back.
 --- 3. Automatic names: every entry reads <provider>/<model>, told apart by host
----    then order when two share it (_shared/ai/engine/api/entry_names.lua). Adding
+---    then order when two share it (common/ai/engine/api/entry_names.lua). Adding
 ---    an entry asks no name, and a `label` an earlier build stored is not read.
 --- ==============================================================================
 

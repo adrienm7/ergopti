@@ -121,7 +121,7 @@ Test("meta hotstrings: every expansion decision site honors the live-rebuild fen
 ; or malformed file throws: a cross-driver contract that can be deleted without
 ; the suite noticing is not a contract.
 _RKF_CorpusVectors(Name) {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\hotstrings\" . Name
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\" . Name
 	if !FileExist(Path)
 		throw Error("shared corpus not found at '" . Path . "'")
 	Corpus := JsonParse(FileRead(Path, "UTF-8"))

@@ -13,14 +13,14 @@ COMPANION_PATH = "tools/diagnostics/number_row_current_network_causal.py"
 CORE_PATH = "tools/diagnostics/number_row_native_causal.py"
 POSITIVE_PATH = "tools/diagnostics/keyboard_geometry_xctest_receipt.py"
 FIXED_SOURCE_PINS = {
-    CORE_PATH: "5f18217e34e29887f502ea69f7f4d860420f7a4b37227ef45f4b3388b56e811c",
+    CORE_PATH: "626ee3e3bf8b9e7e8653902669f8a9ef91e9cf67ac98af6455949750637d844a",
     POSITIVE_PATH: "9cef4f9256f3604ac07d710d77c95424718012f23c6a8b472f9e5936253ac094",
-    "tools/diagnostics/generate_number_row_source_composition.py": "05c15f8053cd0366616a3621110bc343bfb23bc3945f59faa2eccb46d983f8a5",
-    "tools/diagnostics/prepare_number_row_native_causal.py": "08cab7ad5d444e632abe988d24497469d9e72d94aaae84c7b5ebfd93d697d4f1",
-    "tools/diagnostics/test_number_row_native_causal.py": "4ec314515689ef82530ecd6be1f8132111b3304fb2a6c1f333c1f7aa2744bde2",
-    "tools/diagnostics/test_number_row_source_composition.py": "fc1ce7aaffb5c996c3ae2a9f35639f3b5138395092c4bf2b30cfdb0d91674ef1",
+    "tools/diagnostics/generate_number_row_source_composition.py": "33d3731498de41b749a46d189bac45e98ba156e3af60b5df9d4ba92c9f243296",
+    "tools/diagnostics/prepare_number_row_native_causal.py": "464d291f156d57fc74246492407688f16cd8f3810877c09e9cde2e5103d21610",
+    "tools/diagnostics/test_number_row_native_causal.py": "09adb69fe289a38fd468b54632a199d8a7fe7f3b2a6095a2d37b135ba7cce275",
+    "tools/diagnostics/test_number_row_source_composition.py": "d14bd1a236f4aaec7f5f2c554d5440247ba0737bbd4d5f08ffdc69c6e61aac42",
     "tools/diagnostics/tis_evidence_transport.cjs": "9153a2527206663f54c7ad30e98573ca7d2f8aef26525e5d2ffab2db7dd59666",
-    "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": "55e02e8d6cc6b2d234d3dc0ecdee792f13854ad778a82c9f13609dfb5da8f27a",
+    "tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": "fdba3bfb4fa7475818991f8bdd78d1f6bac1335adca28896bd65781fd5127471",
     "tools/diagnostics/fixtures/number-row-native-causal/g5-source-approvals.json.raw": "2e69bd4901a50172c5e5bcba0ca0af1947bca699618d67af81085d8446b8d52e",
 }
 

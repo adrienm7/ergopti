@@ -26,7 +26,7 @@
  * convention, and the difference is invisible in review because the parentheses
  * look decorative.
  *
- * SCOPE: production Lua across all drivers and _shared. Multi-line returns are
+ * SCOPE: production Lua across all drivers and common. Multi-line returns are
  * not matched — this checks the single-line form the fix applied to.
  * ==============================================================================
  */

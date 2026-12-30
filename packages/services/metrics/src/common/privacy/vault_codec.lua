@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/vault_codec.lua
+--- common/metrics/engine/privacy/vault_codec.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Codec (Shared)
@@ -8,7 +8,7 @@
 --- the recovery code shown to the user once. The AES primitive, the random
 --- source and the operating system's secure store stay platform ports; this
 --- module only builds and checks strings, so the three drivers can replay one
---- corpus (_shared/tests/corpus/keystats/vault_vectors.json).
+--- corpus (common/tests/corpus/keystats/vault_vectors.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Version 1 envelopes derive their key from the machine id: they protect no

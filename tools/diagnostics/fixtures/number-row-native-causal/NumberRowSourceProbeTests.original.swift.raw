@@ -74,7 +74,7 @@ final class NumberRowSourceProbeTests: XCTestCase {
 	func testActualSelectedUSPlainAndShiftUseUnchangedIndependentExpectations() throws {
 		var shared = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
 		for _ in 0..<4 { shared.deleteLastPathComponent() }
-		let corpus = shared.appendingPathComponent("_shared/tests/corpus/layouts/number_row_levels.json")
+		let corpus = shared.appendingPathComponent("common/tests/corpus/layouts/number_row_levels.json")
 		let object = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: corpus)) as? [String: Any])
 		let rows = try XCTUnwrap(object["native"] as? [[String: Any]])
 		let expected = try XCTUnwrap(rows.first { $0["id"] as? String == "qwerty" })

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: evdev Absolute Axis Registry Behaviour Contract (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/platform/keycodes_evdev_abs_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/platform/keycodes_evdev_abs_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

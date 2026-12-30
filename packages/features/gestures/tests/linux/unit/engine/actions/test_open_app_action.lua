@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: open_app and its app parameter (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/action_parameters/app_vectors.json, which the
+--- Replays common/tests/corpus/action_parameters/app_vectors.json, which the
 --- macOS and Windows suites replay too, through the gesture validator, then
 --- runs open_app through the real executor with a recording shell: the
 --- binding's desktop-file id is handed to gtk-launch, quoted, in the background.
@@ -15,7 +15,7 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/action_parameters/app_vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/action_parameters/app_vectors.json"
 
 --- @return table The decoded corpus.
 local function read_corpus()

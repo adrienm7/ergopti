@@ -78,7 +78,7 @@ end
 --- The resolver returns the candidate it probed, not a canonical path, and the
 --- two layouts spell themselves differently: a system package resolves to
 --- "/usr/lib/ergopti/_shared" while a tarball install resolves to
---- "<root>/linux/../_shared". Both are correct and neither is wrong to return —
+--- "<root>/linux/../common". Both are correct and neither is wrong to return —
 --- Lua has no realpath, so the comparison normalises instead of demanding one
 --- spelling and failing a healthy install over punctuation.
 --- @param p string

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: llm_translate_selection parameter (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/translate_vectors.json, which the macOS
+--- Replays common/tests/corpus/llm/translate_vectors.json, which the macOS
 --- suite and the AutoHotkey port replay too: the binding values through the
 --- gesture validator, the target language each resolves to, the prompt, the
 --- user turn and the answer reading. Then pins what the binding editors receive
@@ -19,10 +19,10 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 local ACTION = "llm_translate_selection"
 
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table decoded
 local function read_json(relative)
 	local fh = assert(io.open(SHARED .. relative, "r"), "cannot open " .. relative)

@@ -56,7 +56,7 @@ for (const [file, expected] of [
 	[sourceOf('linux', 'lua'), ['linux']],
 	[sourceOf('windows', 'ahk'), ['windows']],
 	[sourceOf('macos', 'lua'), ['macos']],
-	[first(new RegExp('^' + APP + '/_shared/hotstrings/.+\\.lua$')), ['macos', 'linux']],
+	[first(new RegExp('^' + APP + '/common/hotstrings/.+\\.lua$')), ['macos', 'linux']],
 	[rel('site.routes', '+page.svelte'), ['site']],
 	[first(new RegExp('^' + APP + '/android/.+\\.java$')), ['android']],
 	['TODO.md', []]
@@ -72,7 +72,7 @@ for (const file of ['unknown-root/x.txt', 'package-lock.json'])
 	});
 // The systems chosen by hand only narrow it further.
 held(() => {
-	const file = first(new RegExp('^' + APP + '/_shared/hotstrings/.+\\.lua$'));
+	const file = first(new RegExp('^' + APP + '/common/hotstrings/.+\\.lua$'));
 	const run = branch([file], { CI_LANE_WINDOWS: 'false', CI_LANE_MACOS: 'false' });
 	assert.deepEqual(reached(run), ['linux']);
 	assert.match(run.summary, /\| macOS \| skipped \| not selected \|/);

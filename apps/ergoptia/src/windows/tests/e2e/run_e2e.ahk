@@ -78,7 +78,7 @@ _TestResultsBeginRun()
 ; The stubs place the roots for tests/; this harness runs one folder deeper.
 global _AppDir := A_ScriptDir . "\..\..\.."
 global _StaticDir := _AppDir . "\..\.."
-global _SharedDir := _AppDir . "\_shared"
+global _SharedDir := _AppDir . "\common"
 global _DriverDir := _AppDir . "\windows"
 
 ; Production engine dependencies (same order as run_all.ahk).
@@ -145,8 +145,8 @@ global HSE_CONSUMED_DELIMITERS := HSE_TerminatorDefaultConsumedDelimiters()
 #Include ../../layouts/engine/registry/ergopti.ahk
 #Include ../../layouts/engine/accented_shortcuts.ahk
 #Include ../../layouts/engine/shortcut_layout.ahk
-#Include ../../../_shared/settings/data/features/number_row_policy.ahk
-#Include ../../../_shared/settings/data/features/layout_rows_policy.ahk
+#Include ../../../common/settings/data/features/number_row_policy.ahk
+#Include ../../../common/settings/data/features/layout_rows_policy.ahk
 #Include ../../layouts/engine/registry/shift_caps.ahk
 #Include ../../layouts/engine/registry/emulation_hotkeys.ahk
 #Include ../../layouts/engine/emulation/number_row_send.ahk
@@ -182,7 +182,7 @@ global E2E_SUPPRESSION_RELEASE_FACTOR := 20
 
 ; Load the canonical corpus; missing/empty data must fail instead of skipping.
 global E2E_SCENARIOS := JsonParse(FileRead(A_ScriptDir
-    . "\..\..\..\_shared\tests\corpus\hotstrings\vectors.json", "UTF-8"))["vectors"]
+    . "\..\..\..\common\tests\corpus\hotstrings\vectors.json", "UTF-8"))["vectors"]
 if !(E2E_SCENARIOS is Array) or E2E_SCENARIOS.Length == 0
     throw Error("The shared hotstring corpus contains no E2E vectors.")
 

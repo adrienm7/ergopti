@@ -1,10 +1,10 @@
---- _shared/tap_hold/engine/tap_dance_fields.lua
+--- common/tap_hold/engine/tap_dance_fields.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Dance Fields (shared)
 --- DESCRIPTION:
 --- Derives the tap-dance fields of a [tap_hold.keys.<id>] entry from
---- [tap_dance] of _shared/tap_hold/data/shared_file.toml: how many taps a dance
+--- [tap_dance] of common/tap_hold/data/shared_file.toml: how many taps a dance
 --- counts, the field of each count, and what a field name outside that range is.
 ---
 --- FEATURES & RATIONALE:

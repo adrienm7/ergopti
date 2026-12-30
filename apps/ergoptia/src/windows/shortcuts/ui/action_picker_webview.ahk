@@ -4,7 +4,7 @@
 ; MODULE: Action Picker WebView2 Host
 ; DESCRIPTION:
 ; Renders the action chooser on Windows via WebView2, loading the shared frontend
-; at _shared/ui/action_picker/ so the AHK and Hammerspoon drivers show an
+; at common/ui/action_picker/ so the AHK and Hammerspoon drivers show an
 ; identical searchable, categorised picker. It is the only UI of
 ; ShowActionPicker (shortcuts/ui/action_picker/init.ahk): without WebView2 the picker
 ; refuses with the shared message (maintainer decision 2026-11-21).
@@ -463,7 +463,7 @@ _ActPickWeb_BindCreatedWorkflow(Callback, Id) {
 }
 
 ; The catalogue's items, then the user's workflows and the tray's rows as
-; presets (_shared/shortcuts/engine/actions/picker_sections.lua): a section is
+; presets (common/shortcuts/engine/actions/picker_sections.lua): a section is
 ; listed only when the picker offers its action enabled.
 ; @param {Array} Items The catalogue's picker items.
 ; @returns {Array} A new array.

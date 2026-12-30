@@ -84,7 +84,7 @@ helpers.describe("active layout rows", function()
 		rows[1].action()
 		helpers.assert_eq(state.errors[1], "menu.layout.select_failed_gnome_extension")
 		local en = require("core.i18n.engine.product_names").fill_catalogue(require("core.text.engine.json").decode(read(helpers.driver_root()
-			.. "/../_shared/core/i18n/data/locales/en.json")))
+			.. "/../common/core/i18n/data/locales/en.json")))
 		helpers.assert_true(type(en["menu.layout.select_failed_gnome_extension"]) == "string", "the key is localized")
 	end)
 
@@ -112,7 +112,7 @@ helpers.describe("active layout rows", function()
 
 	helpers.it("is declared for every driver and provided by the layout menu owner", function()
 		local Json = require("core.text.engine.json")
-		local manifest = Json.decode(read(helpers.driver_root() .. "/../_shared/menu/data/menu_manifest.json"))
+		local manifest = Json.decode(read(helpers.driver_root() .. "/../common/menu/data/menu_manifest.json"))
 		local found
 		for _, row in ipairs(manifest.layout_menu) do
 			if row.id == "active_layouts" then found = row end

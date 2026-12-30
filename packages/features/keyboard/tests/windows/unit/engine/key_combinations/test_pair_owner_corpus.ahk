@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Ordered Key Pair Corpus Replay (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/tap_hold/key_pairs/owner_vectors.json, which the
+; Replays common/tests/corpus/tap_hold/key_pairs/owner_vectors.json, which the
 ; shared Lua owner of macOS and Linux replays too, through the criterion and the
 ; handler of the pair hotkeys, the owners of a held modifier and of a held
 ; layer, the activity tracker and the teardown of a pause. Each case is played
@@ -25,7 +25,7 @@
 global _KPOC_CASE_COUNT := 19
 
 _KPOC_Corpus() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\tap_hold\key_pairs\owner_vectors.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\tap_hold\key_pairs\owner_vectors.json", "UTF-8"))
 	return Corpus
 }
 

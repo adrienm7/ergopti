@@ -235,7 +235,7 @@ helpers.describe("pause and resume notices", function()
 		handle:close()
 		local publish = assert(mac:match("local function publish_pause_state%(target_paused%)(.-)\nend\n"),
 			"macOS publish_pause_state moved: re-pin the cross-driver notice contract")
-		local catalogue_handle = assert(io.open(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/en.json", "rb"))
+		local catalogue_handle = assert(io.open(helpers.driver_root() .. "/../common/core/i18n/data/locales/en.json", "rb"))
 		local catalogue = assert(catalogue_handle:read("*a"))
 		catalogue_handle:close()
 		for _, paused in ipairs({ true, false }) do

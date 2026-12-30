@@ -201,7 +201,7 @@ function admittedSourceRetirements(driver, traversed) {
 		'_LLM_Menu_MakeLiveModeHandler'
 	]);
 	// The menu declarations live in the tray-menu source, beside the compiled file.
-	const compiled = appPath('_shared/menu/data/menu_manifest.json');
+	const compiled = appPath('common/menu/data/menu_manifest.json');
 	const toml = require('../lib/menu/menu-source.cjs').readMenuSource();
 	assert.ok(toml.trim(), 'retired live-menu admission requires nonempty source declarations');
 	const manifest = JSON.parse(fs.readFileSync(compiled, 'utf8'));

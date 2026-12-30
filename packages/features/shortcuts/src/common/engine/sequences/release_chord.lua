@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/sequences/release_chord.lua
+--- common/shortcuts/engine/sequences/release_chord.lua
 
 --- ==============================================================================
 --- MODULE: Release Chord
@@ -14,7 +14,7 @@
 ---    a lone modifier tap; the order of the two does not matter.
 --- 3. Pure: times come in. The AutoHotkey port
 ---    (windows/shortcuts/engine/sequences/release_chord.ahk) replays the same
----    corpus (_shared/tests/corpus/shortcuts/release_chord_vectors.json).
+---    corpus (common/tests/corpus/shortcuts/release_chord_vectors.json).
 --- ==============================================================================
 
 local M = {}

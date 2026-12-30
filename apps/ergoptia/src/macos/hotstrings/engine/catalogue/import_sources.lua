@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Installed Import Sources (macOS)
 --- DESCRIPTION:
---- Binds the shared tool detection (_shared/hotstrings/engine/catalogue/import_detection.lua)
+--- Binds the shared tool detection (common/hotstrings/engine/catalogue/import_detection.lua)
 --- to this driver's file ports, for the init payload of the personal hotstrings
 --- editor and of the setup wizard.
 --- ==============================================================================

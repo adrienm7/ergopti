@@ -1,4 +1,4 @@
---- _shared/ai/engine/api/parser_diff.lua
+--- common/ai/engine/api/parser_diff.lua
 
 --- ==============================================================================
 --- MODULE: LLM Parser Token Alignment

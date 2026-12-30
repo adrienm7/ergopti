@@ -17,7 +17,7 @@
 --- 3. JSON export: export_session() returns a JSON-serializable snapshot of
 ---    all accumulated metrics — suitable for the shared healthcheck or WPM widget.
 --- 4. SQLite persistence: flush() writes the current session into the
----    canonical SQLite schema (_shared/metrics/data/db/schema.sql) via the sqlite_writer
+---    canonical SQLite schema (common/metrics/data/db/schema.sql) via the sqlite_writer
 ---    module (sqlite3 CLI wrapper). The shared metrics dashboard reads the same
 ---    schema across macOS, Windows, and Linux.
 --- 5. Graceful degradation: when the sqlite3 binary is absent, flush() writes a
@@ -392,7 +392,7 @@ end
 local _verdict = { private_window = false, secure_field = false, epoch = 0, withdrawing = false, gesture = nil }
 
 -- Password managers and credential UIs: the Linux fragments of the shared list
--- (_shared/data/secure_apps.json), the one macOS and Windows read, matched as
+-- (common/data/secure_apps.json), the one macOS and Windows read, matched as
 -- case-insensitive substrings of the appId. Gated here by
 -- metrics.secure_filter_enabled for recording; the whole-application gate of
 -- text automation is is_context_protected, which no metrics switch turns off

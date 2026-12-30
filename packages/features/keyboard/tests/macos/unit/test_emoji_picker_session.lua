@@ -4,7 +4,7 @@
 --- MODULE: Emoji Picker Session Test (macOS driver)
 --- DESCRIPTION:
 --- Holds the macOS host of the emoji picker to the page contract the drivers share
---- (_shared/tests/lua/keyboard/emoji_picker_session_contract.lua).
+--- (common/tests/lua/keyboard/emoji_picker_session_contract.lua).
 --- ==============================================================================
 
 require("tests.lua.keyboard.emoji_picker_session_contract").register(require("tests.helpers"),

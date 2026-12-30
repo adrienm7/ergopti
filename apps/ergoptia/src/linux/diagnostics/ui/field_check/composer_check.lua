@@ -4,7 +4,7 @@
 --- MODULE: Composer Check Window (Linux)
 --- DESCRIPTION:
 --- The Debug menu's one-click « Test the composed layout »: a click runs the
---- shared steps (_shared/layouts/engine/composer/check_core.lua) over this driver's
+--- shared steps (common/layouts/engine/composer/check_core.lua) over this driver's
 --- composer environment (layouts/engine/composer/check.lua), writes the one
 --- evidence record to the log and shows the result, one line per step, with a
 --- « Copy report » button.

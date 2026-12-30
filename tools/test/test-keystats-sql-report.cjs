@@ -29,8 +29,8 @@ const FOLDERS = [
 	'windows/metrics/engine',
 	'macos/metrics',
 	'linux/metrics/engine',
-	'_shared/metrics/engine',
-	'_shared/core/fs/engine/sqlite'
+	'common/metrics/engine',
+	'common/core/fs/engine/sqlite'
 ];
 
 /** Runs a body on a fresh source root holding every folder the census reads. */
@@ -57,18 +57,18 @@ const DRIVERS = {
 	'linux/metrics/engine/a.lua':
 		'-- "day.total" is named in a comment\nlocal sql = "SELECT app FROM agg WHERE day = " .. d\n' +
 		'local other = "SELECT n FROM own"\n',
-	'_shared/metrics/engine/a.lua': 'local sql = "SELECT n FROM own GROUP BY n"\n',
-	'_shared/core/fs/engine/sqlite/a.lua': 'local sql = "PRAGMA user_version"\n',
+	'common/metrics/engine/a.lua': 'local sql = "SELECT n FROM own GROUP BY n"\n',
+	'common/core/fs/engine/sqlite/a.lua': 'local sql = "PRAGMA user_version"\n',
 	// Left out: tests, another language, a name that is not the catalogue's and
 	// the compiled catalogue itself.
 	'linux/metrics/engine/tests/t.lua': 'q = "SELECT skipped"\n',
 	'linux/metrics/engine/a.txt': 'q = "SELECT skipped"\n',
 	'linux/metrics/engine/b.ahk': 'q := "SELECT skipped"\n',
-	'_shared/metrics/engine/queries.lua': 'q = "SELECT skipped" r = "day.total"\n',
+	'common/metrics/engine/queries.lua': 'q = "SELECT skipped" r = "day.total"\n',
 	// Each driver reads its own language only.
 	'windows/metrics/engine/z.lua': 'q = "SELECT skipped"\n',
 	'macos/metrics/z.ahk': 'q := "SELECT skipped"\n',
-	'_shared/metrics/engine/z.ahk': 'q := "SELECT skipped"\n'
+	'common/metrics/engine/z.ahk': 'q := "SELECT skipped"\n'
 };
 
 const where = (rows) => rows.map((r) => `${r.driver} ${r.file}:${r.line} ${r.sql}`);
@@ -84,9 +84,9 @@ const LISTED = [
 	'linux linux/metrics/engine/a.lua:3 SELECT n FROM own',
 	// A name in a comment is still a site: the call sites are read from the text.
 	'linux linux/metrics/engine/a.lua:1 catalogue:day.total',
-	'shared _shared/core/fs/engine/sqlite/a.lua:1 PRAGMA user_version'
+	'shared common/core/fs/engine/sqlite/a.lua:1 PRAGMA user_version'
 ];
-LISTED.splice(9, 0, 'shared _shared/metrics/engine/a.lua:1 SELECT n FROM own GROUP BY n');
+LISTED.splice(9, 0, 'shared common/metrics/engine/a.lua:1 SELECT n FROM own GROUP BY n');
 
 const REPORT = [
 	'| Driver | Statements | Distinct exact | Distinct shapes |',

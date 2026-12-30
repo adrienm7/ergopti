@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Anti-Sleep Library Window (macOS)
 --- DESCRIPTION:
---- Opens _shared/ui/keep_awake_library (bridge "hsKeepAwake") from the
+--- Opens common/ui/keep_awake_library (bridge "hsKeepAwake") from the
 --- « Anti-veille » menu row and hands its messages to the shared library host
---- (_shared/shortcuts/engine/keep_awake/library_host.lua) with the macOS
+--- (common/shortcuts/engine/keep_awake/library_host.lua) with the macOS
 --- ports: the page push through the WebView, screencapture's selection for
 --- « Ajouter un bouton… », the launcher's vision worker to convert an image
 --- file, and the native open and save panels.

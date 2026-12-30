@@ -92,7 +92,7 @@ helpers.describe("Linux bundled apps launcher", function()
 	-- the dialog command used to refuse every dialog for want of a driver root.
 	helpers.it("bundled apps: an app dialog opens under a relative module path", function()
 		local root = require("core.fs.engine.paths").driver_root()
-		local code = 'package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;"'
+		local code = 'package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;"'
 			.. ' .. package.path; io.write(require("core.ui.ui.native_dialog").command())'
 		local pipe = assert(io.popen("cd " .. quote(root) .. " && " .. quote(require("luv").exepath())
 			.. " -e " .. quote(code) .. " 2>&1"))

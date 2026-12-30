@@ -90,7 +90,7 @@ test('the Lua module returns the info and letters tables', () => {
 		'letters\tn\tlast_name',
 		'letters\tp\tfirst_name'
 	]);
-	assert.ok(lua.startsWith('--- _shared/hotstrings/engine/personal_info/defaults.lua\n'));
+	assert.ok(lua.startsWith('--- common/hotstrings/engine/personal_info/defaults.lua\n'));
 	assert.ok(lua.includes('codegen-personal-info-defaults.cjs; do not edit.'));
 });
 
