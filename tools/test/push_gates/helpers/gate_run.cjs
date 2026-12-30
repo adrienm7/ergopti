@@ -17,6 +17,9 @@ const path = require('node:path');
 const Impact = require('../../../ci/scope/change-impact.cjs');
 const { Evidence, loadPlanner } = require('./planner.cjs');
 
+// The run that starts these tests may be scoped itself: its changed files are not theirs.
+delete process.env.VERIFY_CHANGE_SCOPE;
+
 // The lanes of a range are read from the whole repository: a test that needs them says so.
 const NO_LANE = { lanes: {}, tail: {}, reasons: {}, features: [] };
 
