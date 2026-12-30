@@ -11,102 +11,16 @@
  */
 
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
-import { createRequire } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
-import { skip, withGo } from './lib/fake-go.js';
+import { skip } from './lib/fake-go.js';
+import { DEEP, FAST, HOST, play, SECOND, SLOW, THIRD } from './lib/go-play.js';
 import { write } from './lib/repository.js';
 
-const require = createRequire(import.meta.url);
-const HOST = { linux: 'linux', darwin: 'darwin', win32: 'windows' }[process.platform];
-const [SECOND, THIRD] = ['linux', 'darwin', 'windows'].filter((name) => name !== HOST);
 const LISTER = path.join(repoPaths.REPO_ROOT, repoPaths.rel('tools'), 'mutation', 'go');
-
-const FAST = 'm/a_test.go#TestFast';
-const SLOW = 'm/a_test.go#TestSlow';
-const DEEP = 'm/deep/b_test.go#TestDeep';
-
-/** A mutant of a file, woven in or compiled apart. */
-const mutant = (id, file, more = {}) => ({
-	id,
-	path: file,
-	package: 'm',
-	form: 'switch',
-	site: id,
-	...more
-});
-
-/** Gives some work the lane, new each time, over a module of two packages. */
-const play = (work, more = {}) =>
-	withGo(async (go) => {
-		const root = path.join(go.folder, 'root');
-		const at = (name) => path.join(root, name);
-		write(root, {
-			'm/go.mod': 'module m\n',
-			'm/a.go': 'package m // one = 1\n',
-			'm/other.go': 'package m\n',
-			'm/a_test.go': 'func TestFast(t *T) {}\nfunc TestSlow(t *T) {}\nfunc helper() {}\n',
-			'm/deep/b.go': 'package deep\n',
-			'm/deep/b_test.go': 'func TestDeep(t *T) {}\n'
-		});
-		const mutants = [
-			mutant(1, at('m/a.go')),
-			mutant(2, at('m/a.go'), { form: 'invalid' }),
-			mutant(3, at('m/a.go'), { form: 'build', start: 19, end: 20, replacement: '2' }),
-			mutant(4, at('m/other.go'))
-		];
-		const plan = {
-			lists: {
-				m: {
-					host: {
-						mutants,
-						files: [at('m/a.go'), at('m/other.go'), at('m/deep/b.go')],
-						overlay: { [at('m/a.go')]: 'woven a', [at('m/other.go')]: 'woven other' },
-						binaries: [
-							{ package: 'm', folder: at('m'), uses: ['m'] },
-							{ package: 'm/deep', folder: at('m/deep'), uses: ['m', 'm/deep'] }
-						]
-					},
-					[SECOND]: { mutants: [], files: [] },
-					[THIRD]: { mutants: [mutant(9, at('m/far.go'))], files: [at('m/far.go')] }
-				}
-			},
-			tests: {
-				TestFast: { folder: at('m'), sites: '1\n' },
-				TestSlow: { folder: at('m'), sites: '1\n4\n' },
-				TestDeep: { folder: at('m/deep'), sites: '4\n' }
-			},
-			...more
-		};
-		go.plan(plan);
-		// What it was told of a module is kept by the process: each test asks anew.
-		const file = require.resolve('../../../../mutation/go-lane.cjs');
-		delete require.cache[file];
-		const { listGoMutants, openGoLane } = require(file);
-		const lanes = [];
-		const each = async (items, job) => {
-			for (const item of items) await job(item, 0);
-		};
-		const open = async (accepts = () => true) => {
-			listGoMutants('m/a.go', root);
-			const lane = await openGoLane({ tests: accepts, root, each });
-			lanes.push(lane);
-			return lane;
-		};
-		const replan = (change) => {
-			change(plan);
-			go.plan(plan);
-		};
-		try {
-			await work({ ...go, root, at, mutants, list: listGoMutants, open, openGoLane, each, replan });
-		} finally {
-			lanes.forEach((lane) => lane.dispose());
-		}
-	});
 
 test('a module is listed once for each system, this one first', { skip }, () =>
 	play(({ list, asked, root, at, mutants }) => {
@@ -314,74 +228,6 @@ test('a test may be red once without any mutant, never twice', { skip }, async (
 		assert.deepEqual(fs.readdirSync(own), [], 'nothing is left of a lane that did not open');
 	});
 });
-
-test('each run has temporary files of its own, and none stays', { skip }, () =>
-	play(async ({ open, ran, mutants }) => {
-		const lane = await open();
-		await lane.judgeMutant(0, mutants[0], lane.select([], mutants[0]));
-		const folders = ran().map(({ scratch }) => {
-			assert.deepEqual(scratch.held, [], 'what a run left is not there for the next');
-			return scratch.folder;
-		});
-		assert.ok(folders.length > 3);
-		for (const folder of folders) {
-			assert.equal(path.dirname(folder), lane.base, 'it goes with the lane');
-			assert.equal(fs.existsSync(folder), false);
-		}
-	})
-);
-
-test('a run that is interrupted leaves nothing of the lane', { skip }, () =>
-	play(({ folder }) => {
-		const own = path.join(folder, 'interrupted');
-		fs.mkdirSync(own);
-		const module = require.resolve('../../../../mutation/go-lane.cjs');
-		const script = `const { listGoMutants, openGoLane } = require(${JSON.stringify(module)});
-const root = ${JSON.stringify(path.join(folder, 'root'))};
-listGoMutants('m/a.go', root);
-openGoLane({ tests: () => true, root, each: () => process.exit(130) });`;
-		const { status, stderr } = spawnSync(process.execPath, ['-e', script], {
-			encoding: 'utf8',
-			env: { ...process.env, TMPDIR: own }
-		});
-		assert.equal(status, 130, stderr);
-		assert.deepEqual(fs.readdirSync(own), []);
-	})
-);
-
-test('a lane that cannot be cleared still says why it did not open', { skip }, () =>
-	play(async ({ open, replan, folder }) => {
-		replan(({ tests }) => (tests.TestFast.red = [1, 2, 3]));
-		const [remove, warn, before] = [fs.rmSync, console.warn, process.env.TMPDIR];
-		const own = path.join(folder, 'held');
-		fs.mkdirSync(own);
-		const said = [];
-		process.env.TMPDIR = own;
-		console.warn = (text) => said.push(text);
-		// A child of a test may still write there while it is removed.
-		fs.rmSync = (target, options) => {
-			if (path.basename(target).startsWith('ergopti-go-mutation-'))
-				throw Object.assign(new Error('not empty'), { code: 'ENOTEMPTY' });
-			return remove(target, options);
-		};
-		try {
-			await assert.rejects(open(), /^Error: red without any mutant/);
-		} finally {
-			[fs.rmSync, console.warn] = [remove, warn];
-			if (before === undefined) delete process.env.TMPDIR;
-			else process.env.TMPDIR = before;
-		}
-		assert.equal(said.length, 1);
-		assert.match(said[0], /^The files of the Go lane stay in .*: not empty$/);
-	})
-);
-
-test('a test may reserve the addresses the runtime of Go asks for', { skip }, () =>
-	play(async ({ open, ran }) => {
-		await open();
-		for (const { limit } of ran()) assert.equal(limit, String(4 * 1024 * 1024));
-	})
-);
 
 test('a test that reaches nothing is given no mutant woven in', { skip }, () =>
 	play(async ({ open, mutants, replan }) => {

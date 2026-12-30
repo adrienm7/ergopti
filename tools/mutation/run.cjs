@@ -306,6 +306,16 @@ function printDoubts(alive, unchecked, kept, alleged) {
 	}
 }
 
+/** Names the files built for another system, which only a run there judges. */
+function printElsewhere(mutants) {
+	const files = mutants.filter(({ state }) => state === OTHER_SYSTEM).map(({ file }) => file);
+	if (files.length > 0)
+		console.log(
+			`${files.length} mutant(s) are in files built for another system, to judge there: ` +
+				[...new Set(files)].join(', ')
+		);
+}
+
 /** The mutants of a broad entry, as an entry would name each. */
 const places = (mutants) =>
 	mutants.map(({ occurrence, line }) => `${occurrence} (line ${line})`).join(', ');
@@ -382,12 +392,7 @@ function report({ mutants, total, stale, broad }, options) {
 	const alleged = mutants.filter((mutant) => mutant.alleged).length;
 	printDoubts(alive, unchecked, kept, alleged);
 	cappedByFile(unjudged).forEach((line) => console.log(line));
-	const elsewhere = mutants.filter(({ state }) => state === OTHER_SYSTEM).map(({ file }) => file);
-	if (elsewhere.length > 0)
-		console.log(
-			`${elsewhere.length} mutant(s) are in files built for another system, to judge there: ` +
-				[...new Set(elsewhere)].join(', ')
-		);
+	printElsewhere(mutants);
 	if (options.report) {
 		const named = ({ text, tests, ...mutant }) => ({
 			...Object.fromEntries(REPORTED.map((key) => [key, mutant[key]])),

@@ -62,6 +62,11 @@ function doubtful({ state, tests, confirmed }, unsteady) {
  */
 function pending(name, lane, mutants, cache, rejudgeUnnamed = false, unsteady = null) {
 	const todo = [];
+	const unnamed = rejudgeUnnamed && lane.namesKillers;
+	const unproven = unsteady && lane.confirms;
+	/** Whether the run was asked to judge a kept verdict again. */
+	const asked = (known, killStateOf) =>
+		(unnamed && unconfirmed(known, killStateOf)) || (unproven && doubtful(known, unsteady));
 	for (const mutant of mutants) {
 		const settled = mutant.settled || DEAD.includes(mutant.state);
 		if (!mutant.lanes.includes(name) || settled) continue;
@@ -69,11 +74,8 @@ function pending(name, lane, mutants, cache, rejudgeUnnamed = false, unsteady = 
 		const id = `${name}:${mutant.file}:${mutant.hash}:${mutant.start}:${mutant.end}:${mutant.replacement}`;
 		const known = cache.get(id);
 		const killStateOf = lane.killStateOf ? (file) => lane.killStateOf(file) : () => undefined;
-		const doubted =
-			known &&
-			((rejudgeUnnamed && lane.namesKillers && unconfirmed(known, killStateOf)) ||
-				(unsteady && lane.confirms && doubtful(known, unsteady)));
-		if (!doubted && holds(known, tests, (file) => lane.hashOf(file), killStateOf))
+		const again = known && asked(known, killStateOf);
+		if (!again && holds(known, tests, (file) => lane.hashOf(file), killStateOf))
 			Object.assign(mutant, {
 				state: known.state,
 				tests,
