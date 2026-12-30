@@ -4,10 +4,11 @@
  * ==============================================================================
  * MODULE: Keyboard Keys And Layers
  * DESCRIPTION:
- * Makes the keys of a drawn keyboard ones to press. Every key goes down under a
- * finger. Shift, AltGr, Caps Lock and the dead keys stay down and change the
- * drawing for the layer they open; the same key again goes back. The list and the
- * buttons under a drawing, where the page has them, show the same layer.
+ * Makes the keys of a drawn keyboard ones to press, where its page asks for it: a
+ * figure that explains one layer stays a picture. Every key goes down under a finger.
+ * Shift, AltGr, Caps Lock and the dead keys stay down and change the drawing for the
+ * layer they open; the same key again goes back. The list and the buttons under a
+ * drawing, where the page has them, show the same layer.
  *
  * FEATURES & RATIONALE:
  * 1. Each layer is a drawing of its own, made with the page and fetched when it is
@@ -89,10 +90,9 @@ class Keyboard {
 		list?.addEventListener('change', () => (this.pending = this.show(list.value)));
 		for (const button of this.buttons)
 			button.addEventListener('click', () => this.press(button.dataset.press));
-		for (const box of [...this.drawings, this.chosen]) {
-			box.addEventListener('click', ({ target }) => this.pressKey(target.closest(KEY)));
-			box.addEventListener('keydown', (event) => this.keydown(event));
-		}
+		// On the figure: it holds the buttons that do the same for a keyboard on a phone.
+		figure.addEventListener('click', ({ target }) => this.pressKey(target.closest(KEY)));
+		figure.addEventListener('keydown', (event) => this.keydown(event));
 		for (const near of ['pointerenter', 'focusin'])
 			figure.addEventListener(near, () => this.prepare(), { once: true });
 	}
@@ -265,7 +265,7 @@ class Keyboard {
 	}
 }
 
-for (const figure of document.querySelectorAll('.board')) {
+for (const figure of document.querySelectorAll('.board[data-source]')) {
 	lower(figure);
-	if (figure.dataset.source) new Keyboard(figure).connect();
+	new Keyboard(figure).connect();
 }
