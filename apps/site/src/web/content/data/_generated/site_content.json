@@ -8546,7 +8546,7 @@
 			"group": "features",
 			"parent": null,
 			"dir": "packages/features/touch-keyboard",
-			"description": "What the phone keyboards share, and the emoji picker of the computers with them: the emojis and their search words, the shapes of the keyboard, its colors and themes, and the settings they offer.",
+			"description": "What the phone keyboards share: the shapes of the keyboard, its colors and themes, and the settings they offer. The emojis and their search words also serve the emoji picker of the computers.",
 			"version": "0.1.0",
 			"published": false,
 			"install": {
