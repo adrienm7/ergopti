@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2040,
-		"total": 8219,
-		"slash": 6534,
+		"files": 2039,
+		"total": 8193,
+		"slash": 6508,
 		"rooted": 368,
 		"hop": 846,
 		"piecewise": 436,
@@ -5323,9 +5323,6 @@
 			"hop": 1,
 			"piecewise": 2,
 			"slash": 11
-		},
-		"tools/test/test-linux-field-report-contract.cjs": {
-			"slash": 26
 		},
 		"tools/test/test-linux-flatpak-icon.cjs": {
 			"slash": 7
