@@ -66,7 +66,7 @@ const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { isBeside } = require('./lib/ci-beside-jobs.cjs');
-const { PACKAGE_RULES } = require('./lib/ci-release-jobs.cjs');
+const { PACKAGE_STEPS, RELEASE_NEEDS } = require('./lib/ci-release-jobs.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;
@@ -733,9 +733,7 @@ for (const [id, condition] of Object.entries(ALLOWED_JOB_IFS)) {
 const ALLOWED_STEP_CONTINUE_ON_ERROR = {
 	'Annotate AHK results': 'true',
 	'Install the Wine archives and AutoHotkey': 'true',
-	'Test the Android keyboard and sign its APK': PACKAGE_RULES.goesOn,
-	'Build and check the iOS packages': PACKAGE_RULES.goesOn,
-	'Make the word files of the computers': PACKAGE_RULES.goesOn
+	...PACKAGE_STEPS
 };
 // Nor does a try of an upload that GitHub may refuse, as long as a later step of the
 // same shared action reads its outcome and fails the job (test-managed-ollama-handoff.cjs
@@ -821,17 +819,7 @@ for (const mutated of [
 const release = pipeline.job('release');
 const releaseNeeds = pipeline.needsOf(release);
 check(
-	JSON.stringify(releaseNeeds) ===
-		JSON.stringify([
-			'publication-plan',
-			'promo-film',
-			'computer-words',
-			'macos-update',
-			'language-files',
-			'emoji-fonts',
-			'android-apk',
-			'ios-packages'
-		]),
+	JSON.stringify(releaseNeeds) === JSON.stringify(RELEASE_NEEDS),
 	'release waits only on its complete publication admission and the film it publishes'
 );
 check(

@@ -58,6 +58,13 @@ const PACKAGE_RULES = Object.freeze({
 	required: "${{ needs.publication-plan.outputs.prerelease != 'true' }}"
 });
 
+/** The steps that make them, each with when the release goes on without it. */
+const PACKAGE_STEPS = Object.freeze({
+	'Test the Android keyboard and sign its APK': PACKAGE_RULES.goesOn,
+	'Build and check the iOS packages': PACKAGE_RULES.goesOn,
+	'Make the word files of the computers': PACKAGE_RULES.goesOn
+});
+
 /** The jobs only a release runs. */
 const RELEASE_ONLY_JOBS = Object.freeze([...RELEASE_NEEDS.slice(1), 'release']);
 
@@ -91,6 +98,41 @@ const PHONE_STEP_CONDITIONS = Object.freeze([
 	[EMOJI_FONTS_BOX, 'publish', 'Make the fonts the app expects', ABSENT],
 	[EMOJI_FONTS_BOX, 'publish', 'Create their release', ABSENT]
 ]);
+
+/**
+ * The conditional steps of the packages and of the words of the computers. Only a release is
+ * signed, uploaded and said to have failed; the report of Android is always kept.
+ * @param {string} entry The workflow of every change.
+ * @param {string} release The workflow of a release.
+ * @returns {string[][]} The workflow, the job, the step and its condition.
+ */
+function packageStepConditions(entry, release) {
+	const android = [
+		[entry, 'android'],
+		[release, 'android-apk']
+	].flatMap(([rel, job]) =>
+		[
+			['Require the signing key of a release', "inputs.release == 'true'"],
+			['Open the signing key of a release', "inputs.release == 'true'"],
+			['Keep the coverage report and the pictures of the screens', 'always()'],
+			['Sign the APK of the release', "inputs.release == 'true'"],
+			['Sign the offline APK of the release', "inputs.release == 'true'"],
+			['Upload the offline APK as a release asset', "inputs.release == 'true'"],
+			['Upload the APK as a release asset', "inputs.release == 'true'"],
+			['Keep the App Bundle for Google Play', "inputs.release == 'true'"],
+			[
+				'Say what the release misses',
+				"failure() && inputs.release == 'true' && steps.key.outcome == 'success'"
+			]
+		].map(([name, condition]) => [rel, job, name, condition])
+	);
+	return [
+		...android,
+		[release, 'computer-words', 'Say that the word files are missing', 'failure()'],
+		[release, 'ios-packages', 'Keep a refused package, to read why', 'failure()'],
+		[release, 'ios-packages', 'Say what the release misses', 'failure()']
+	];
+}
 
 /** The workflows that publish what the phones download, each with the name of its one job. */
 const PHONE_BOXES = Object.freeze({
@@ -151,6 +193,7 @@ module.exports = {
 	LANGUAGE_FILES_BOX,
 	PACKAGE_NEEDS,
 	PACKAGE_RULES,
+	PACKAGE_STEPS,
 	PHONE_BOXES,
 	PHONE_STEP_CONDITIONS,
 	RELEASE_JOB_NAMES,
@@ -160,5 +203,6 @@ module.exports = {
 	UPDATE_PROOF_BOX,
 	UPDATE_PROOF_JOB_NAMES,
 	afterPreflight,
+	packageStepConditions,
 	statusFunctionFixtures
 };

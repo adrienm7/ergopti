@@ -62,7 +62,13 @@ const WORKFLOW = path.join(ROOT, '.github', 'actions', 'publish-release', 'actio
 const BODY_STEP = 'Write release body with platform sections';
 const signing = require('../ci/release/windows-stable-signing.cjs');
 const { stageOf } = require('../lib/platform-stages.cjs');
-const { NOTICES, noticeName } = require('../build/build-computer-words.cjs');
+const {
+	ANDROID_APK,
+	OFFLINE_APK,
+	OPTIONAL_ASSETS,
+	checkIosSection,
+	checkWords
+} = require('./lib/release-package-sections.cjs');
 const crypto = require('node:crypto');
 const MIN_VECTORS = 8;
 const EN = fillCatalogue(
@@ -70,16 +76,6 @@ const EN = fillCatalogue(
 		fs.readFileSync(path.join(SHARED, 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
 	)
 );
-/** The one optional file of a release, with the offline one beside it. */
-const ANDROID_APK = `${products.name('app', 'asset_stem')}-android.apk`;
-/** The one that carries its languages, there only when they are published. */
-const OFFLINE_APK = ANDROID_APK.replace('.apk', '-offline.apk');
-const IOS_IPA = `${products.name('app', 'asset_stem')}-ios.ipa`;
-const OFFLINE_IPA = IOS_IPA.replace('.ipa', '-offline.ipa');
-/** The license of the words, which the job that makes them attaches with them. */
-const WORDS_NOTICE = noticeName(NOTICES[0]);
-/** The site's page that says how to install it, « downloadIos » among its routes. */
-const IOS_PAGE = '/download/ios';
 const CI_ENV = {
 	VERSION: '1.2.3',
 	TAG: 'v1.2.3',
@@ -313,25 +309,10 @@ function buildCiBody(
 			continue;
 		}
 
-		// The APK of the release is there only when its job signed one.
-		if (trimmed === `if [ -s release-assets/${ANDROID_APK} ]; then`) {
-			conditions.push(env.ANDROID_APK === true);
-			continue;
-		}
-		if (trimmed === `if [ -s release-assets/${OFFLINE_APK} ]; then`) {
-			conditions.push(env.OFFLINE_APK === true);
-			continue;
-		}
-		if (trimmed === `if [ -s release-assets/${WORDS_NOTICE} ]; then`) {
-			conditions.push(env.WORDS === true);
-			continue;
-		}
-		if (trimmed === `if [ -s release-assets/${IOS_IPA} ]; then`) {
-			conditions.push(env.IOS_IPA === true);
-			continue;
-		}
-		if (trimmed === `if [ -s release-assets/${OFFLINE_IPA} ]; then`) {
-			conditions.push(env.OFFLINE_IPA === true);
+		// A package and its section are there only when the job that makes it succeeded.
+		const asset = /^if \[ -s release-assets\/(\S+) \]; then$/.exec(trimmed)?.[1];
+		if (asset in OPTIONAL_ASSETS) {
+			conditions.push(env[OPTIONAL_ASSETS[asset]] === true);
 			continue;
 		}
 		// `[ -s file ]` is true for a non-empty changelog file only.
@@ -475,6 +456,10 @@ function checkCiBody(modules) {
 	);
 }
 
+/** The downloads of a release that has these packages. */
+const downloadsOf = (more) =>
+	loadModules().splitReleaseBody(buildCiBody({ ...CI_ENV, ...more }, CHANGELOG_MD)).downloads;
+
 /** The Android section is there with its APK alone, under the stage of its system. */
 function checkAndroidSection(modules) {
 	const heading = '#### Android — ';
@@ -499,46 +484,6 @@ function checkAndroidSection(modules) {
 		both.includes(`${ANDROID_APK}.sha256) | Its SHA-256 checksum |\n| [${OFFLINE_APK}]`),
 		'the four files stand in one table'
 	);
-}
-
-/** The words of the computers name their licenses, whether or not a phone's application is there. */
-function checkWords(modules) {
-	const said = (more) =>
-		modules.splitReleaseBody(buildCiBody({ ...CI_ENV, ...more }, CHANGELOG_MD)).downloads;
-	const linked = (text) =>
-		NOTICES.filter((name) =>
-			text.includes(`/releases/download/${CI_ENV.TAG}/${noticeName(name)})`)
-		);
-	expect(linked(said({})).length === 0, 'a release without the words must not link their licenses');
-	const text = said({ WORDS: true });
-	expect(linked(text).length === NOTICES.length, 'the words come with each of their licenses');
-	expect(text.includes('CC BY-SA 4.0'), 'and with the name of the license');
-}
-
-/**
- * The packages of iOS come without a signature: both languages say who signs them, and the
- * light one alone brings the section.
- */
-function checkIosSection(modules) {
-	const heading = `#### iOS — ${products.name('app', 'display')}`;
-	const sectionOf = (more) =>
-		modules
-			.splitReleaseBody(buildCiBody({ ...CI_ENV, ...more }, CHANGELOG_MD))
-			.downloads.split(/^(?=#### )/m)
-			.find((part) => part.startsWith(heading)) ?? '';
-	expect(sectionOf({}) === '', 'a release without the iOS package must not link it');
-	const light = sectionOf({ IOS_IPA: true });
-	const rows = (text) => text.split('\n').filter((line) => /^\| \[.*\.ipa/.test(line)).length;
-	expect(rows(light) === 2, 'the light iOS package comes with its checksum');
-	expect(rows(sectionOf({ IOS_IPA: true, OFFLINE_IPA: true })) === 4, 'and the offline one too');
-	for (const said of [
-		'It must be signed by the person who installs it.',
-		'signs it with their own Apple account',
-		'la personne qui l’installe qui doit le signer, avec son propre compte Apple',
-		`(https://ergopti.fr${IOS_PAGE})`,
-		`(https://ergopti.fr/fr${IOS_PAGE})`
-	])
-		expect(light.includes(said), `the iOS section must say « ${said} »`);
 }
 
 /** The shell model refuses a statement it does not know. */
@@ -1109,8 +1054,8 @@ for (const [name, check] of [
 	['CI body', checkCiBody],
 	['artifact-bound unsigned qualification body', checkUnsignedQualificationBody],
 	['Android section', checkAndroidSection],
-	['iOS section', checkIosSection],
-	['words of the computers', checkWords],
+	['iOS section', () => checkIosSection(downloadsOf, expect)],
+	['words of the computers', () => checkWords(downloadsOf, CI_ENV.TAG, expect)],
 	['unmodelled statements', checkUnmodelledStatements],
 	['Atom bodies', checkAtomBodies],
 	['Versions page', checkVersionsPage],

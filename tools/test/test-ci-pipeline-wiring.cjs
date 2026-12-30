@@ -574,31 +574,8 @@ const WINDOWS_FILE_RETENTION = [
 	}
 ];
 
-// Only a release is signed, uploaded and said to have failed; the report is always kept.
-const ANDROID_STEP_CONDITIONS = [
-	[ENTRY, 'android'],
-	[RELEASE_BOX, 'android-apk']
-].flatMap(([rel, job]) =>
-	[
-		['Require the signing key of a release', "inputs.release == 'true'"],
-		['Open the signing key of a release', "inputs.release == 'true'"],
-		['Keep the coverage report and the pictures of the screens', 'always()'],
-		['Sign the APK of the release', "inputs.release == 'true'"],
-		['Sign the offline APK of the release', "inputs.release == 'true'"],
-		['Upload the offline APK as a release asset', "inputs.release == 'true'"],
-		['Upload the APK as a release asset', "inputs.release == 'true'"],
-		['Keep the App Bundle for Google Play', "inputs.release == 'true'"],
-		[
-			'Say what the release misses',
-			"failure() && inputs.release == 'true' && steps.key.outcome == 'success'"
-		]
-	].map(([name, condition]) => [rel, job, name, condition])
-);
 const STEP_CONDITIONS = [
-	...ANDROID_STEP_CONDITIONS,
-	[RELEASE_BOX, 'computer-words', 'Say that the word files are missing', 'failure()'],
-	[RELEASE_BOX, 'ios-packages', 'Keep a refused package, to read why', 'failure()'],
-	[RELEASE_BOX, 'ios-packages', 'Say what the release misses', 'failure()'],
+	...releaseJobsContract.packageStepConditions(ENTRY, RELEASE_BOX),
 	...releaseJobsContract.PHONE_STEP_CONDITIONS,
 	[
 		LINUX_BOX,

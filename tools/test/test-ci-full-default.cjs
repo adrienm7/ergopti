@@ -8,6 +8,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const Full = require('./ci-full-default.cjs');
+const { RELEASE_NEEDS } = require('./lib/ci-release-jobs.cjs');
 const Raw = require('./ci-pipeline.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const Publication = require('../ci/release/publication-plan.cjs');
@@ -448,16 +449,7 @@ check('release keeps real full predicates and implicit successful dependency adm
 	assert.equal(Raw.field(publication, 'if'), 'always() && !cancelled()');
 	assert.deepEqual(Raw.needsOf(publication), ['macos', 'windows', 'linux', 'core', 'complete']);
 	assert.equal(Raw.field(publication, 'uses'), './.github/workflows/ci-release.yml');
-	assert.deepEqual(Raw.needsOf(Raw.job('release')), [
-		'publication-plan',
-		'promo-film',
-		'computer-words',
-		'macos-update',
-		'language-files',
-		'emoji-fonts',
-		'android-apk',
-		'ios-packages'
-	]);
+	assert.deepEqual(Raw.needsOf(Raw.job('release')), RELEASE_NEEDS);
 	const names = ['validate', 'core', 'macos', 'windows', 'linux', 'complete'];
 	let cases = 0;
 	for (const failure of names)

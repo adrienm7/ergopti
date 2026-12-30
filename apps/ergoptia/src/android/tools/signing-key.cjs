@@ -38,6 +38,10 @@ function keytool(command, file, args = []) {
 	return { isDone: status === 0, said: stdout };
 }
 
+/** Why a keystore does not open. */
+const whyClosed = (said) =>
+	/password was incorrect/.test(said) ? `${PASSWORD} does not open it` : `no keystore in this file`;
+
 /**
  * The name of the one key of a keystore, once it has signed something.
  * @param {string} file The keystore, whose password is in ANDROID_KEYSTORE_PASS.
@@ -47,12 +51,7 @@ function aliasOf(file) {
 	if (!fs.existsSync(file) || fs.statSync(file).size === 0)
 		throw new Error('the Android signing key: there is no keystore, or an empty one');
 	const list = keytool('-list', file, ['-rfc']);
-	if (!list.isDone)
-		throw new Error(
-			/password was incorrect/.test(list.said)
-				? `the Android signing key: ${PASSWORD} does not open the keystore`
-				: 'the Android signing key: this file is no keystore'
-		);
+	if (!list.isDone) throw new Error(`the Android signing key: ${whyClosed(list.said)}`);
 	const names = [...list.said.matchAll(/^Alias name: (.+)$/gm)].map(([, name]) => name);
 	const keys = [...list.said.matchAll(/^Entry type: PrivateKeyEntry$/gm)];
 	if (names.length !== 1 || keys.length !== 1)
