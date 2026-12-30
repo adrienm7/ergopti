@@ -9,14 +9,15 @@ Lane `windows` (AutoHotkey v2 under Wine), configuration
 Under way on 2026-12-30. The figures below join several runs over the list of the
 repaired tool, without `--check-equivalents`: they are no final score.
 
-- 69 of the 70 files with a mutant have no survivor and no mutant without a verdict.
-- `adapters/nav_event_owner.ahk`: its last 178 mutants are settled by reading and by
-  hand. A test catches each of 90 (one of them listed by mistake before), and 89 are
-  equivalent, each for its own reason. Two containers confirm it with the tool.
+- None of the 70 files with a mutant has a survivor or a mutant without a verdict.
+  The last ones, 110 mutants of `adapters/nav_event_owner.ahk`, were judged by two
+  containers: 109 killed, and one that does not load.
 - The pass with `--check-equivalents` over the whole lot is under way in several
   containers, file by file. An entry a test kills is removed as soon as it is seen.
-- Every listed equivalent names one mutant and carries its own reason, read by a
-  reader told to refute it. `broad-equivalents.cjs` lists nothing here.
+- Every listed equivalent names one mutant and has a reason of its own. 644 of them
+  shared 124 copied reasons: each place was read again on 2026-12-30 by a reader told
+  to refute it, and 53 of these mutants are now caught by a test.
+  `broad-equivalents.cjs` lists nothing here.
 - `ai-windows-engine.survivors.tsv` holds the mutants that remain, and only them.
 
 ## Command
@@ -27,8 +28,7 @@ Run it file by file, or with `{a,b}` in the glob. A run with a budget, or one th
 leaves the listed equivalents out, is not a score: the final run takes no budget
 and `--check-equivalents`.
 
-What remains: the confirmation of `nav_event_owner`, then the end of the pass with
-`--check-equivalents`.
+What remains: the end of the pass with `--check-equivalents`.
 
 ## Decisions taken
 
@@ -78,7 +78,14 @@ Windows. `test_remote_poll_outcomes.ahk` holds it for a plain request, and
 - New tests of the module register themselves through `codegen-module-tests.cjs`.
 - `npm run test:windows-terminal-output-custody-adapter` pins source forms of
   `nav_event_owner.ahk`: run it after each edit of that file.
-- Some tests cannot pass under Wine: `tools/test/ahk-wine-ledger.json`.
+- Some tests cannot pass under Wine: `tools/test/ahk-wine-ledger.json`. They judge
+  nothing here, so an equivalent is proved against the other tests only.
+- A pass over the equivalents proves that no test sees them, not that nobody can: read
+  the place again before you trust a reason, above all a copied one.
+- Seen red once under load, then green alone, without a known cause: « a typing pause
+  is triaged and nothing predicts » (`test_agent_ai_off.ahk`), « LLM private context
+  agent private=0 literal=1 » (`test_bridge_apply_expansion.ahk`) and « a request
+  carries its family's control » (`test_remote_thinking_state.ahk`).
 - The `ahk-suite` gate stops after 900 s and still answers « pass »: run the files
   it names with `node tools/test/run-ahk-wine-suite.cjs --files=<list> --budget=5400`.
 - An equivalent matches every mutant of the same text on the same line: only
@@ -108,6 +115,13 @@ question to the tool's owner had no answer.
   - `token_crypto.ahk` never frees a pointer that comes with a size of 0.
   - `LLM_ParseProfilesJSON` and `_LLM_Engine_SplitBatchBlocks` have no caller in the
     driver.
+  - A field that is missing reads 0, and AutoHotkey finds `"0"` equal to 0: a layout or
+    a provider named `0` would pass as the missing one (`nav_event_owner`,
+    `local_servers.ahk`). No caller leaves these fields out today.
+  - An answer without its `ok`, `status` or `saved` field raises instead of being
+    refused (`local_server_auth.ahk`, `local_servers.ahk`).
+  - `LLM_GetModelRam` has no caller but its tests, and `_Error` of
+    `managed_bootstrap.ahk` puts a second period after a message that has one.
   - `nav_event_owner`: a claimed receipt whose owner cannot be found is never
     retired, and a number row that changes during a retirement refuses the stop when
     the port is a custom one.
