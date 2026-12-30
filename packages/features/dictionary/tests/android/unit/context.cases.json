@@ -4641,6 +4641,38 @@
 			"languages": ["de"],
 			"keyboard": "qwertz",
 			"strength": "normal",
+			"before": "ihr habe",
+			"next": "recht",
+			"answer": ["grammar", "habt"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "falls ihr mich brauchen",
+			"next": "solltet",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich will mit ihr reden",
+			"next": "und",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Was möchtet ihr trinke",
+			"next": "^",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
 			"before": "wenn ich gehen",
 			"next": "muss",
 			"answer": []

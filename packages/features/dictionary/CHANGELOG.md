@@ -15,6 +15,7 @@
   neuen »). In English the verb stays bare after « doesn’t » or « can ».
 - In German, an adjective takes the ending « der » or « das » leaves it where they can only be articles: « mit der
   kleiner Katze » is « mit der kleinen Katze ».
+- In German, « ihr » is a subject: « ihr habe recht » is « ihr habt recht », while « mit ihr reden » stays.
 - In Spanish, « tú » after « más que » or « menos que » is no subject: « nadie más que tú puede » stays.
 - In Italian, a noun takes the number « lo », « la », « le » or « gli » gives it where they can only be articles: « con
   gli amico » is « con gli amici ».

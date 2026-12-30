@@ -247,15 +247,19 @@ The right words of the same sentences that change:
 
 Most of the Spanish ones are mistakes of the texts (« nuestras diferencia »). The person of the verb, drawn from the
 short lists of `confused_words.txt` on the sentences kept in this repository, is repaired 0.8 → 75.4 % in Spanish,
-4.2 → 73.9 in Italian, 24.3 → 72.4 in Portuguese, 14.0 → 53.7 in German (« sie » and « ihr » included) and
-22.4 → 77.9 in Dutch: `test:word-context` holds these floors.
+4.2 → 73.9 in Italian, 24.3 → 72.4 in Portuguese, 14.0 → 61.6 in German (« sie » and « ihr » included) and
+22.4 → 77.9 in Dutch: `test:word-context` holds these floors. German « ihr » is a person of its own since
+2026-12-30, in the present, and but after a preposition (« mit ihr reden ») or its past forms (« möchtet ihr »): it
+raised 53.7 % to 61.6 % here and 50.9 % to 58.4 % of 2,582 aside, with fewer other wrong words (2.0 → 1.4 %,
+1.4 → 0.8 %), right words unchanged once its forms of the verbs a participle comes before were listed (« falls ihr
+mich brauchen solltet »). In the past, « ihr könnte » may be « könnt » with an « e » too many as well as « könntet ».
 
 Rules tried and left out, since they changed right sentences:
 
 - Spanish and Portuguese: the gender after an article that is a pronoun too (« la », « los », « o », « a »), and
   Portuguese « dois » and « três ». « você são » may be « vocês são ».
 - Italian « lo », « la », « le » and « gli » anywhere: « se le racconto ».
-- German « sie », « ihr », « es » and « man »: several forms are right after them. « ich kauft » may be « kaufe » or
+- German « sie », « es » and « man »: several forms are right after them. « ich kauft » may be « kaufe » or
   « kaufte ». « der » and « das » anywhere: they are pronouns too. « die » and « ein »: the noun or an adverb decides.
 - Dutch « zij », « ze », « u » and « het », and an adjective after « de » or « het » (« de automatisch gemaakte lijst »).
   Which of the two a noun takes needs a list of nouns.
