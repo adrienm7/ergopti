@@ -258,7 +258,7 @@ function Invoke-Request {
 						[Ergopti.ScreenVision.Capture]::WriteBitmapPng($Target.bitmap, $Private)
 						$Read = Read-Text $Private $Request.ocr
 					} finally { Remove-Item -LiteralPath $Private -Force -ErrorAction SilentlyContinue }
-					# Wrapped whole: PowerShell unrolls what a statement gives, so one word
+					# Wrapped whole: what a statement gives is unrolled, so one word
 					# would be answered as an object and none as null, never as a list.
 					$Answer.words = @(if ($null -ne $Read.words) { $Read.words })
 					if ($null -ne $Read.reason) { $Answer.text_reason = $Read.reason }
