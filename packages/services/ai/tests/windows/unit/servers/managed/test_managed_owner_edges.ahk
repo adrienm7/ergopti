@@ -191,7 +191,7 @@ _MOE_NestedLink() {
 		AssertEqual(1, Answers.Length)
 		AssertEqual(false, Answers[1], "one link, however deep, refuses the removal")
 		AssertTrue(FileExist(Root . "\receipt.json") != "", "and nothing is removed")
-		AssertEqual(1, _LPP_LinesWith(Lines, "ERROR", "A link sits in Ergopti's Ollama folder (" . Blob . ")"))
+		AssertEqual(1, _LPP_LinesWith(Lines, "ERROR", "A link sits in the app's Ollama folder (" . Blob . ")"))
 	} finally {
 		LoggerClearTestSink()
 		DirDelete(Root, true)

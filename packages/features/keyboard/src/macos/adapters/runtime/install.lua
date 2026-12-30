@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Owned Runtime First Install
 --- DESCRIPTION:
---- Installs Ergopti's own Karabiner runtime on this Mac after the user
+--- Installs the app's own Karabiner runtime on this Mac after the user
 --- confirmed it (ADR 011, WP8): the signed launcher's
 --- `--request-owned-runtime-install` role stages the installer helper of the
 --- verified download behind the macOS administrator prompt, the helper
@@ -181,7 +181,7 @@ local KINDS = {
 				"a service of the installed runtime was restarted but another step did not finish" },
 		},
 		refused = "the staged helper failed its checks or refused the repair (the installed runtime is not this release's"
-			.. " exact copy, or an owned service file is not Ergopti's own)",
+			.. " exact copy, or an owned service file is not the app's own)",
 	},
 }
 
@@ -311,7 +311,7 @@ end
 ---   exec(executable, args, timeout, fn(code|nil, stdout, stderr), environment) runs one command;
 ---   exists(path) -> boolean;
 ---   fetch_driver(fn(ok, reason|nil, detail|nil)) downloads and verifies pqrs' pinned package into
----     Ergopti's folder (vhid_update.lua fetch), which the role installs when no driver is;
+---     the app's folder (vhid_update.lua fetch), which the role installs when no driver is;
 ---   diagnose_launcher(token) collects and logs the launcher's identity facts after it refused
 ---     (keyboard/adapters/runtime/launcher_identity_diagnostic.lua);
 ---   progress (optional) a reporter of keyboard/engine/runtime/install_progress.lua.
@@ -413,7 +413,7 @@ function M.new(ports)
 		waiters = { callback }
 		local executable, detail, environment = ports.launcher()
 		if not executable then return settle(false, REASON.LAUNCHER, detail) end
-		Logger.start(LOG, "Installing Ergopti's own Karabiner runtime on the user's request…")
+		Logger.start(LOG, "Installing the app's own Karabiner runtime on the user's request…")
 		local function run_role()
 			-- One step: the role asks for the administrator password, then its helper installs.
 			if progress then progress.step("install") end
@@ -470,7 +470,7 @@ function M.new(ports)
 		repair_waiters = { callback }
 		local executable, detail, environment = ports.launcher()
 		if not executable then return settle_repair(false, REASON.LAUNCHER, detail) end
-		Logger.start(LOG, "Repairing the service of Ergopti's own Karabiner runtime on the user's request…")
+		Logger.start(LOG, "Repairing the service of the app's own Karabiner runtime on the user's request…")
 		ports.exec(executable, { M.REPAIR_FLAG }, M.INSTALL_TIMEOUT_SEC, function(code, stdout)
 			settle_repair(M.parse_repair(code, stdout))
 		end, environment)

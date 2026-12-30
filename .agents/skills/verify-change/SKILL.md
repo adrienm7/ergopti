@@ -115,23 +115,9 @@ A Linux host runs the Windows driver's gates under Wine; install it, and every
 other tool above, with `sudo bash tools/dev/install-cloud-host.sh`. Without Wine
 those gates are deferred with that command, never passed.
 
-- `ahk-parse` loads `Ergoptia.ahk`, `tests/run_all.ahk` and
-  `tests/e2e/run_e2e.ahk`, then starts the real driver in three states (20 s);
-- `ahk-suite` loads the same three, then runs the change's test files and every meta
-  test, over one disposable Wine desktop per CPU;
-- `ahk-e2e` runs the end-to-end corpus.
-
-`tools/test/ahk-wine-ledger.json` lists the tests Wine cannot pass, each with
-its cause. It only shrinks: a red outside it blocks unless the same test is also
-red on the base, and a listed test that passes must be removed from it. Never
-weaken a test to please Wine, and never list a new red: fix it. The Windows CI
-stays the authority, a green under Wine is not a green on Windows. Replay some
-files, or the whole suite, with:
-
-```bash
-node tools/test/run-ahk-wine-suite.cjs --files=<list> --report=<json>
-node tools/test/run-ahk-wine-suite.cjs --all --budget=3600
-```
+What each long gate runs (`ahk-parse`, `ahk-suite`, `ahk-e2e`, `site`, `rename-drill`), what it leaves to CI and
+how to replay it alone: [references/long-gates.md](references/long-gates.md). Never weaken a test to please
+Wine, and never list a new red in its ledger: fix it.
 
 A red that looks random: [references/unstable-tests.md](references/unstable-tests.md).
 
@@ -162,6 +148,8 @@ Guard every source-scanning test with `Assert(Body != "", …)` for this reason.
 | `locales/**`, any user-facing string       | **`test:js`**                             | the translations audit                                                                  |
 | `macos/**`                                 | `test:hs`                                 | —                                                                                       |
 | `linux/**`                                 | `test:linux`                              | —                                                                                       |
+| a page, or data the site reads             | `test:site`                               | a view that leaves the site makes its geometry list stale                               |
+| `manifest/**`, `tools/maintainer/**`       | `test:rename-drill:linux`                 | the gates of the renamed tree run nowhere else before the push                          |
 | section banners, anything                  | `lint:conventions:strict`                 | already enforced by the pre-commit hook                                                 |
 
 **The row that has actually bitten us:** adding one name to an `ADAPTER_*`

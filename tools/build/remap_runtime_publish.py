@@ -41,7 +41,7 @@ from repo_paths import PRODUCTS as _PRODUCTS  # noqa: E402  (the generated produ
 # rebuilt after the history purge, whose deleted .5 tag name cannot be reused;
 # .7: the « Réparer le service » role, the stale runtime retirement before an
 # install, `refused-<case>:<file>:<line>` trail notes and the ErgoptiPlus folder; .8: the Ergoptia rename,
-# fr.ergopti identifiers, Ergoptia-* products and the Ergopti system folder). From .9 the
+# fr.ergopti identifiers, Ergoptia-* products and the app's system folder). From .9 the
 # revision names the application the runtime belongs to (maintainer decision of 2026-12-16):
 # 16.3.0-<app slug>.N, with its identifiers under the application's namespace and its system
 # folder named after the application; the slug and file stem come from manifest/products.json.

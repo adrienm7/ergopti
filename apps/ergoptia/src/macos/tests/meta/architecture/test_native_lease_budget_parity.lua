@@ -197,7 +197,7 @@ helpers.describe("native Karabiner lease budgets stay ordered", function()
 	end)
 
 	-- Lua sends the next PING only after reading the last PONG, and the inner
-	-- fences on silence: an Ergopti menu kept open past that budget lost a
+	-- fences on silence: an app menu kept open past that budget lost a
 	-- healthy lease (issue #100). An on-time deadline therefore writes a
 	-- keepalive at once and every heartbeat interval after it, and both must
 	-- land inside the inner's budget while the outer is idle.

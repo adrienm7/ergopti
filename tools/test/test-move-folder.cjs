@@ -27,9 +27,9 @@ const {
 	physicalRenames,
 	rewritePaths,
 	fixRelative,
-	outsideHistory,
 	strayUnderFormer
 } = require('../maintainer/move-folder.cjs');
+const { outsideHistory } = require('../lib/modules/moved-text.cjs');
 
 const fake = {
 	schema: 1,

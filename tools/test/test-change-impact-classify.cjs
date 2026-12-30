@@ -24,6 +24,7 @@ const { APP_ROOT: APP } = require('./lib/change-features.cjs');
 const Impact = require('../ci/scope/change-impact.cjs');
 const { COUNTED_DATA } = require('../ci/scope/impact-classes.cjs');
 const { narrowing } = require('../ci/scope/run-level.cjs');
+const { pageSources } = require('../ci/scope/page-sources.cjs');
 
 const ALL = ['windows', 'macos', 'linux'];
 const SHARED = sharedRel() + '/';
@@ -167,6 +168,23 @@ const siteSays = (file, site, reason, given = {}) => {
 function siteIfRead(file, unread) {
 	siteSays(file, false, unread);
 	siteSays(file, true, 'read by a site source', { read: true });
+}
+
+/** The files that build the site before a push, and when their readers are searched. */
+function sitePages() {
+	const page = rel('site', 'src', 'web', 'a.svelte');
+	const driver = expand('{ergoptia.linux}/init.lua');
+	const asked = [];
+	const readPort = (read) => (files) => (asked.push(...files), () => read);
+	const said = (files, read = false) => pageSources(files, Impact, readPort(read));
+	assert.deepEqual(said([page, driver]), [page]);
+	assert.deepEqual(said([rel('tools') + '/a.js', 'package.json', expand('{site}/tests/a.js')]), []);
+	assert.deepEqual(said([SHARED + 'a.toml', 'a.js']), []);
+	assert.deepEqual(said([SHARED + 'ui/a.css']), [SHARED + 'ui/a.css']);
+	assert.deepEqual(asked, [], 'nothing is searched while the place answers');
+	assert.deepEqual(said([driver]), []);
+	assert.deepEqual(said([driver], true), [driver]);
+	assert.deepEqual(asked, [driver, driver]);
 }
 
 function siteChain() {
@@ -422,6 +440,7 @@ drivers();
 tools();
 applicationDocs();
 packages();
+sitePages();
 siteChain();
 plans();
 neighbours();

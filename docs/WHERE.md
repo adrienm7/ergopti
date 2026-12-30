@@ -44,7 +44,7 @@ Runs the actions a shortcut, a gesture, a held key or a hotstring starts: window
 
 ### actions-catalog
 
-The actions any Ergopti binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them. (catalog, `@ergopti/actions-catalog`)
+The actions any app binding can run on each system: their ids, menu order, emitted keys, values and confirmations, and the slots and chords that carry them. (catalog, `@ergopti/actions-catalog`)
 
 - The module: [`packages/features/actions/catalog`](../packages/features/actions/catalog)
 - Add or change a bindable action: [`packages/features/actions/catalog/common/actions.toml`](../packages/features/actions/catalog/common/actions.toml)

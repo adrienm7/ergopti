@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Native Application Chooser
 --- DESCRIPTION:
---- Lets the user pick the application an open_app binding launches: Ergopti's
+--- Lets the user pick the application an open_app binding launches: the app's
 --- own file dialog (core/ui/ui/native_dialog.lua) over the system's desktop entries, answered with the
 --- desktop-file id gtk-launch takes (firefox, org.gnome.Nautilus). The same
 --- dialogs pick the file or folder an open_path binding opens (pick_path).

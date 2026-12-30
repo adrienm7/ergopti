@@ -4,7 +4,7 @@
 --- MODULE: Owned Runtime Artifact Fetch
 --- DESCRIPTION:
 --- Gets the pinned owned Karabiner runtime artifact (ADR 011, WP5) onto this Mac
---- the first time it is needed, verifies it, and keeps it in Ergopti's own folder
+--- the first time it is needed, verifies it, and keeps it in the app's own folder
 --- so that every later start uses that same copy without the network. It never
 --- writes to /Applications or to the user's Karabiner folders, and it installs
 --- nothing privileged: the verified payload is the signed privileged helper

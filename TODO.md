@@ -82,6 +82,7 @@ Theme 1. Nothing here waits for the rename; land it first, since every other the
       slow Windows file bridge (Linux tap-hold: 25 modules in 13 min; macOS: 16 in 11 min). Find a fast path that
       keeps no copy of the repository in WSL.
 - [ ] **Narrowed runs of `dev`:** read the first ones: the summary table and the Release preflight of a skipped lane.
+      None is narrowed while a `Dev-Prerelease` request is pending.
 - [ ] **[CI] macOS release cells:** the lane of item 31 (owned Karabiner runtime) runs once its runtime build is
       green.
 - [ ] **macOS 26 on Apple silicon required again** once GitHub serves it in 10 complete runs in a row. It runs beside

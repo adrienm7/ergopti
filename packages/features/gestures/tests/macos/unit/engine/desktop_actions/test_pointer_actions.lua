@@ -93,7 +93,7 @@ helpers.describe("macOS synthetic wheel event (pointer-actions)", function()
 		return Synthetic, require("diagnostics.adapters.event_provenance"), created, eventtap
 	end
 
-	helpers.it("carries no modifier, counts lines and is Ergopti's own (pointer-actions)", function()
+	helpers.it("carries no modifier, counts lines and is the app's own (pointer-actions)", function()
 		local Synthetic, Provenance, created = real()
 		local owner = assert(Synthetic.prepare_scroll_event("pointer_action", 0, 3))
 		helpers.assert_eq(Synthetic.post_mouse_event(owner), true)

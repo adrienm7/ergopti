@@ -95,7 +95,9 @@ const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const StageStatus = require('../ci/verdicts/ci-stage-status.cjs');
 const macContract = require('./fixtures/macos-stage-contract.json');
 const YAML = require('yaml');
-const { commonGeneratorToolProblems } = require('./lib/common-job-tools.cjs');
+const CommonJobTools = require('./lib/common-job-tools.cjs');
+const { commonGeneratorToolProblems } = CommonJobTools;
+const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { RETRY, IDENTITY_STEP } = require('./lib/ci-git-reads.cjs');
 // Initialized before early matrix admission invokes the Mac source guard.
 const LEASE_SILENCE_NATIVE_BODY =
@@ -3375,6 +3377,7 @@ const SITE_DEPLOY_REFUSALS = [
 	['wrong commit source', 'from ${SITE_SOURCE_SHA}', 'from ${GITHUB_SHA}']
 ];
 
+const commonChecks = loadInventory(repoPaths.REPO_ROOT).checks;
 function commonProblems(files) {
 	const problems = commonPlanProblems(files);
 	const entry = files.find((file) => file.rel === ENTRY);
@@ -3642,7 +3645,7 @@ function commonProblems(files) {
 		problems.push(
 			...commonSiteProblems(common.text),
 			...commonVerdictProblems(common.text),
-			...commonGeneratorToolProblems(common.text)
+			...commonGeneratorToolProblems(common.text, commonChecks)
 		);
 	return problems;
 }
@@ -3666,8 +3669,10 @@ for (const [label, from, to] of [
 	]
 ])
 	mustCatch(label, COMMON_BOX, from, to, (files) =>
-		commonGeneratorToolProblems(files.find((file) => file.rel === COMMON_BOX).text)
+		commonGeneratorToolProblems(files.find((file) => file.rel === COMMON_BOX).text, commonChecks)
 	);
+const commonBox = pipeline.files().find((file) => file.rel === COMMON_BOX);
+CommonJobTools.mustRefuseUnprovidedTools(commonBox.text, commonChecks);
 
 for (const [label, from, to] of [
 	['missing site Verdict', '  common-verdict:\n', '  missing-verdict:\n'],

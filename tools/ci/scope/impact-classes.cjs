@@ -36,6 +36,7 @@ const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const SHARED = sharedRel() + '/';
 const WORKFLOWS = rel('github.workflows') + '/';
 const ACTIONS = rel('github') + '/actions/';
+const FORMS = rel('github') + '/ISSUE_TEMPLATE/';
 const APPS = APP.slice(0, APP.lastIndexOf('/') + 1);
 
 const HOTSTRING_DATA = new RegExp('^' + SHARED + 'hotstrings/data/.+\\.toml$');
@@ -73,6 +74,8 @@ const LANE_ACTIONS = Object.freeze({
 });
 // Workflows of the CI run itself; every other one runs on its own trigger.
 const PLANNING_WORKFLOW = 'ci.yml';
+/** The recorded shape of each versioned format: one gate of Common alone reads it. */
+const FORMAT_SHAPES = 'manifest/format-shapes.json';
 /** Root files no build, package or driver test reads. */
 const SETTINGS_FILES = Object.freeze([
 	'.commitlintrc.json',
@@ -158,7 +161,19 @@ const CLASSES = Object.freeze([
 		(file) => TOOLCHAIN_FILES.includes(file),
 		() => record('infrastructure', LANES, 'toolchain or checkout setting', { full: true })
 	],
+	// The report windows name a form in an address; a test that reads its file would run.
+	[
+		(file) => file.startsWith(FORMS),
+		(file, ports) => ({
+			...quotedOnly('data', 'a form of the issue tracker')(file, ports),
+			tail: []
+		})
+	],
 	[(file) => file.startsWith(rel('github') + '/'), githubClass],
+	[
+		(file) => file === FORMAT_SHAPES,
+		() => record('data', [], 'format shapes: checked once, in Common')
+	],
 	[
 		(file) => HOTSTRING_DATA.test(file),
 		(file, { featuresOf }) =>

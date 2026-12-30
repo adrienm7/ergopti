@@ -198,7 +198,7 @@ Python 3.11–3.14 builds the venv without the managed interpreter download from
 GitHub. Failures use the shared classes (certificate, proxy, host_blocked,
 offline) and `network.failure.*` sentences with their actions. Never log the
 word "proxy" in a normal line: the shared classifier matches it bare. A stock
-Ollama daemon Ergopti starts reads only HTTPS_PROXY, so under a PAC-only
+Ollama daemon Ergoptia starts reads only HTTPS_PROXY, so under a PAC-only
 network `network-retry.sh` asks the launcher role `--managed-proxy-route` for
 the registry origin (`resolve_system_route_for_probe`, enabled by
 `pac_probe_url` of the prelude) and exports the first route, or nothing for
@@ -275,7 +275,7 @@ published catalogue instead failed for every unreleased version (field run
 build is reused while the contract and every fingerprinted source still match.
 After those sources change and rebuild, an intact runtime an earlier build
 installed is exchanged for the new one, since its own receipt proves what
-Ergopti put there (`earlier_owned_install`, `managed_ollama_runtime.py`); a
+Ergoptia put there (`earlier_owned_install`, `managed_ollama_runtime.py`); a
 folder that receipt does not vouch for is refused, never displaced: remove
 `~/Library/Application Support/Ergoptia/ollama-native-http` to reinstall.
 Windows and Linux pin the official Ollama in the
@@ -1157,7 +1157,7 @@ Hammerspoon pointed at the checkout why the driver did not start. Users of a
 checkout must still not need a published Ergoptia.app to obtain the native
 remapping dependencies. Developer-app and installed-app onboarding must install
 and select the same pinned owned runtime (`project-hs-owned-remap-runtime`),
-from the same root-owned location, whichever way Ergopti was started. An installed or running
+from the same root-owned location, whichever way Ergoptia was started. An installed or running
 official Karabiner-Elements is a coexistence case, not proof of runtime
 readiness: verify the owned peers by designated requirement and the live stream
 capability, leave the user's `~/.config/karabiner` untouched, and include a
@@ -1166,7 +1166,7 @@ helper does not yet satisfy this bootstrap requirement.
 
 ### project-hs-karabiner-exact-lease-isolation
 
-In shared mode, the production path until the owned runtime ships, Ergopti owns
+In shared mode, the production path until the owned runtime ships, Ergoptia owns
 only token-scoped Karabiner rules and variables and never owns, quits, unloads
 or restarts Karabiner-Elements' UI, daemon, grabber, console user server or
 VirtualHID processes. `tests/meta/architecture/test_karabiner_stock_process_isolation.lua`
@@ -1188,7 +1188,7 @@ self-signed headless 3-product fork of Karabiner-Elements 16.3.0 carrying the
 HS-274 stream. It runs only while Tap-Hold is on; metrics-only users keep the
 Quartz event tap, exact when nothing is remapped. Mechanisms future work must
 keep: the console user server takes its configuration from `$XDG_CONFIG_HOME`,
-so Ergopti owns a complete `karabiner.json` without a source patch; the daemon
+so Ergoptia owns a complete `karabiner.json` without a source patch; the daemon
 ungrabs when its console-user peer closes, and that peer is owned by the signed
 launcher's `--installed-physical-source` role (ADR 011 decision 8), never by a
 Lua-spawned process: the Lua owner spawns nothing and is READY only when the
@@ -1197,7 +1197,7 @@ per Lua VM (a restart takes a reload); root binaries run only from a root-owned
 `/Library/Application Support/Ergoptia/…` copy (its name is compiled
 into the runtime, `[owned_runtime.macos]` of `app_dirs.toml`), never from the
 user-writable app bundle; upstream `same_team_id` trusts every peer of an
-unsigned daemon, so the fork must pin the Ergopti certificate leaf before it is
+unsigned daemon, so the fork must pin the Ergoptia certificate leaf before it is
 distributed. A selected stream never falls back to Quartz or the ledger when it
 is lost: it records a gap. Never ship the 10-product « complete candidate » or
 keep the Updater, which can replace the fork with official binaries.
@@ -1209,12 +1209,12 @@ root daemon and would block owned mode forever. A lease record names its
 runtime (`shared` or `owned`), so a guardian never fences an owned token
 through a stock tool that may not exist, which would retry forever.
 The activation rule has one owner, `keyboard/adapters/runtime/activation.lua`
-(maintainer, 2026-10-31): Ergopti running and not paused starts ours, which
+(maintainer, 2026-10-31): Ergoptia running and not paused starts ours, which
 closes theirs under the default-on consent row (`close_other_instances`;
 unchecked, the owner reports `other_karabiner_running`); a pause stops ours. Theirs is restored
 (`register-core-agents`, the inverse of the quit step) only when the
-`closed-other-karabiner` marker records that Ergopti closed it, so a user who
-quit their own Karabiner never sees Ergopti start it; the marker is a file, so
+`closed-other-karabiner` marker records that Ergoptia closed it, so a user who
+quit their own Karabiner never sees Ergoptia start it; the marker is a file, so
 a crash or forced quit is recovered at the next pause or quit. Teardown
 restores on a quit and never on a reload (`M.revoke` reason
 `hammerspoon_reload`). A resume after a pause reloads the driver, because one
@@ -1266,7 +1266,7 @@ read the older `[karabiner] enabled`: builds before 2026-09-22 wrote `false`
 there on first launch without asking. The launcher never registers the guardian
 LaunchAgent; the Lua lease controller's first guardian observation of a
 lifecycle does (`--register-remap-guardian`), so nothing is registered while
-the switch is off. OFF and « Remove Ergopti from Karabiner » share the exact
+the switch is off. OFF and « Remove Ergoptia from Karabiner » share the exact
 retirement owner and invoke `--unregister-remap-guardian` after aggregate
 STOPPED. The preference remains on until the exact child settles with
 `unregistered\n`; a refused or partially completed native removal recovers a
@@ -1804,7 +1804,7 @@ missing parents require the filesystem transaction adapter and `lstat` semantics
 
 ### project-hs-ignored-window-pass-through
 
-Ignored/private applications bypass all Ergopti text features, including repeat,
+Ignored/private applications bypass all Ergoptia text features, including repeat,
 preview, logging, and expansion.
 
 ### project-hs-require-wrapper-walks-package-loaded
@@ -2383,7 +2383,7 @@ the timer's lateness (late means its own run loop was held), the outer
 reports "Hammerspoon closed its input without STOP" with the last private
 command, and the worker's exit is logged afterwards: an on-time deadline with
 an unanswered command names a slow worker, an answered one a PING that never
-left Hammerspoon. Configuration > Ergopti uses Karabiner > Off stays the
+left Hammerspoon. Configuration > Ergoptia uses Karabiner > Off stays the
 workaround that preserves personal Karabiner rules. Do not infer guardian
 retirement from a signal, a missing handle or a hidden dialog.
 
@@ -2401,12 +2401,12 @@ without the launcher's environment, beside the launcher's own child: issue
 #99 (09:40:03, 1.0.4 update relaunch) and #100 (10:28:12, launcher PID 1051,
 right after a reboot) both show two "session opened" banners in the same
 millisecond, one with no `ERGOPTI_*` key and a config dir from the default
-configuration folder. No Ergopti code launches that bundle without the
+configuration folder. No Ergoptia code launches that bundle without the
 environment, so treat session restore (loginwindow reopening every running
 app, the nested one included) as the trigger until a launcher.log proves
 otherwise. `core/lifecycle/engine/reload/instance_admission.lua` therefore runs before any settings
 write, timer or path resolution and quits such a stray runtime silently; a
-stock Hammerspoon pointed at Ergopti is refused without `os.exit`, which would
+stock Hammerspoon pointed at Ergoptia is refused without `os.exit`, which would
 quit the user's application. The launcher holds a per-user flock
 (`LauncherInstanceOwnership.swift`): `LSMultipleInstancesProhibited` only
 covers other user sessions, not `open -n`, a direct exec or a racing update
@@ -2855,7 +2855,7 @@ the pinned uv the MLX install placed, so the page offers "Install MTPLX" only
 once MLX is installed (`model_browser.reason_mtplx_needs_mlx`; the script exits
 3 with `UV_MISSING` otherwise). Packs are pulled into
 `Application Support/Ergoptia/mtplx-models` (`--cache-dir`), never the MTPLX
-app's `~/.mtplx/models`. Selecting an MTPLX row starts Ergopti's server and
+app's `~/.mtplx/models`. Selecting an MTPLX row starts Ergoptia's server and
 hands it to the local-server discovery (`local_servers.json` row `mtplx`:
 command line `mtplx.server.openai`, `--port`, fingerprint `owned_by` "mtplx"),
 so predictions go through the API backend's OpenAI path; the MTPLX server

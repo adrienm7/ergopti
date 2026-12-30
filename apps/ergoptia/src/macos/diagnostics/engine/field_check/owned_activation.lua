@@ -4,17 +4,17 @@
 --- MODULE: Field Checks Of The Owned Runtime Activation Rule
 --- DESCRIPTION:
 --- The developer field run's proof, on the maintainer's Mac and with no manual
---- action, of the maintainer's rule of 2026-10-31 for Ergopti's own Karabiner
+--- action, of the maintainer's rule of 2026-10-31 for the app's own Karabiner
 --- runtime (ADR 011; keyboard/adapters/runtime/activation.lua):
---- 1. owned_start: Ergopti runs, so the pinned artifact is verified in its own
+--- 1. owned_start: the app runs, so the pinned artifact is verified in its own
 ---    folder, its runtime is ready, and a user Karabiner is closed with the
 ---    close recorded. After a resume the driver reloads and starts the same
 ---    way, so this check also proves close-on-resume on the run after a pause;
---- 2. owned_pause: the field run's own controlled pause stops Ergopti's runtime
+--- 2. owned_pause: the field run's own controlled pause stops the app's runtime
 ---    and gives the user's Karabiner back, clearing the record. The resume is
 ---    queued for after the run has written its results, because a resume
 ---    reloads the driver (one capture per Lua VM) and must not cut the run.
---- 3. owned_install: a missing runtime is installed with no click of Ergopti's (the
+--- 3. owned_install: a missing runtime is installed with no click of the app's (the
 ---    macOS administrator prompt is the one human step), then the driver approval
 ---    is waited for; the field run's next step reloads so the owner admits it.
 --- Restore-on-quit cannot run inside a field run, which ends with the app; it

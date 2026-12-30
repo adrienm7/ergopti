@@ -357,10 +357,10 @@ runChecks(
 					/^\. "\$REPO_ROOT\/tools\/dev\/field-report\/machine\/linux-field-run\.sh"$/m
 				);
 				assert.match(collector, /^field_linux_run "\$\{REPO_ROOT\}" "\$\{out\}"/m);
-				// The composer check needs Ergopti's Python: the collector installs it
+				// The composer check needs the app's Python: the collector installs it
 				// first, running it being the consent, said in one line before the download.
 				const ensure = collector.search(/^field_linux_ensure_python "\$\{REPO_ROOT\}"/m);
-				assert.ok(ensure >= 0, "the collector installs Ergopti's Python");
+				assert.ok(ensure >= 0, "the collector installs the app's Python");
 				assert.ok(
 					ensure < collector.search(/^field_linux_run /m),
 					'Python is installed before the field run asks the daemon'

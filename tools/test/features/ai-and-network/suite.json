@@ -166,7 +166,7 @@
 		{
 			"id": "js-0312",
 			"ordinal": 326,
-			"name": "The stock Ollama installer is retired; only Ergopti's runtime is verified",
+			"name": "The stock Ollama installer is retired; only the app's runtime is verified",
 			"cmd": "node",
 			"args": ["tools/test/test-ollama-stock-installer-retired.cjs"],
 			"repro": "npm run test:ollama-stock-installer-retired"

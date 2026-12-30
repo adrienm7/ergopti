@@ -4164,7 +4164,7 @@ function M.merge_and_deploy_config(
 end
 
 --- Publishes the complete generated configuration to the file the owned
---- runtime reads (ADR 011). Ergopti is that file's only writer, so there is
+--- runtime reads (ADR 011). The app is that file's only writer, so there is
 --- nothing to merge: no personal rule, no legacy signature and no stock UI
 --- preference exists there, and the generated document is the whole file. The
 --- same validation as the shared merge applies, and bytes already on disk are

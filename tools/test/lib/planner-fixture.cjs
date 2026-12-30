@@ -30,7 +30,13 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.test', 'lib/isolated-git-env.cjs'),
 	repoPaths.rel('tools.test', 'lib/change-verdict.cjs'),
 	repoPaths.rel('tools.test', 'lib/host-prerequisites.cjs'),
+	repoPaths.rel('tools.test', 'lib/chromium-executable.cjs'),
 	repoPaths.rel('tools.test', 'lib/host-capabilities.cjs'),
+	// The site and rename drill gates, and the filters of the workflow they follow.
+	repoPaths.rel('tools.test', 'lib/dev-push-gates.cjs'),
+	repoPaths.rel('tools.ci', 'scope/page-sources.cjs'),
+	repoPaths.rel('tools.ci', 'scope/workflow-path-filters.json'),
+	repoPaths.rel('tools.lib', 'quality/literal-ratchet.cjs'),
 	// The Lua shards, the shared job slots, the base runs and their evidence.
 	repoPaths.rel('tools.test', 'lib/carried-evidence.cjs'),
 	repoPaths.rel('tools.test', 'lib/change-baseline.cjs'),

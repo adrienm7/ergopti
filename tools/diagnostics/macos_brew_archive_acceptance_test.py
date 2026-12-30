@@ -429,7 +429,7 @@ class ArchiveAcceptanceControls(unittest.TestCase):
                         return_value=subprocess.CompletedProcess([], code, stdout, b""),
                     ) as child,
                 ):
-                    with self.assertRaisesRegex(probe.AdmissionError, "Foreign running Ergopti"):
+                    with self.assertRaisesRegex(probe.AdmissionError, "Foreign running app"):
                         probe.native_preconditions()
                     self.assertEqual(child.call_count, 1)
 

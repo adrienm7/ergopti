@@ -146,6 +146,8 @@ function planner() {
 			]
 		})
 	};
+	// Its search of the manifest's names keeps the root it was loaded with.
+	delete require.cache[path.join(path.dirname(SCRIPT), 'manifest-names.cjs')];
 	delete require.cache[SCRIPT];
 	return require(SCRIPT);
 }

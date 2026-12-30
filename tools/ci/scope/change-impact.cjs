@@ -47,7 +47,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { manifest, rel, expand } = require('#paths');
+const { rel, expand } = require('#paths');
 const Features = require('../../test/lib/change-features.cjs');
 const UnitScope = require('./unit-scope.cjs');
 const Classes = require('./impact-classes.cjs');
@@ -65,6 +65,7 @@ const {
 } = require('./script-requires.cjs');
 const { lotsOf } = require('./common-lots.cjs');
 const { summaryTable } = require('./plan-summary.cjs');
+const { idsByPath, manifestProjections } = require('./manifest-names.cjs');
 const Android = require('../../lib/android-app.cjs');
 const Ios = require('../../lib/ios-app.cjs');
 
@@ -746,34 +747,6 @@ function quotedReadsOf(text, spellings) {
 }
 
 /**
- * The manifest anchor ids of each repository path. A driver reads a
- * folder through its id (repo_paths.dir('docs.memory')) as well as its path.
- * @returns {Map<string, string[]>} Path to ids.
- */
-function idsByPath() {
-	const byPath = new Map();
-	// A bare root id (site, docs, tools) is a common word, not a read of the folder.
-	for (const id of Object.keys(manifest.anchors)) {
-		const target = rel(id);
-		if (!byPath.has(target)) byPath.set(target, []);
-		byPath.get(target).push(id);
-	}
-	return byPath;
-}
-
-/** The generated projections of the manifest, which spell every path without reading it. */
-function manifestProjections(roots) {
-	try {
-		return git(['grep', '-l', '-F', 'AUTO-GENERATED from manifest/paths.json', '--', ...roots])
-			.split('\n')
-			.filter((line) => line !== '');
-	} catch (error) {
-		if (error.status === 1) return [];
-		throw error;
-	}
-}
-
-/**
  * The lanes that execute a file reading a path, and whether it is shared code.
  * @param {string} reader Repo-relative path of the reading file.
  * @returns {{lanes: string[], shared: boolean}}
@@ -968,6 +941,21 @@ function siteReadPort(files, siteClosure) {
 	return (file) => reads.some((read) => siteStringReads(read, file) || idsOf(file).includes(read));
 }
 
+let closures = null;
+/**
+ * The tools files each lane and the site jobs run. They depend on the checkout
+ * alone, not on the changed files, so one process reads it once: a planner
+ * check that plans forty pushes read every tool forty times.
+ * @returns {{closure: Record<string, Set<string>>, siteClosure: Set<string>}}
+ */
+function treeClosures() {
+	if (closures === null) {
+		const closeOver = toolCloser();
+		closures = { closure: laneToolClosure(closeOver), siteClosure: siteToolClosure(closeOver) };
+	}
+	return closures;
+}
+
 /**
  * The repository ports for a set of changed files.
  * @param {string[]} files Changed files.
@@ -990,11 +978,10 @@ function repositoryPorts(files, base = null) {
 			(NATIVE_SOURCE.test(file) && file.startsWith(rel('packages') + '/')) ||
 			(file.startsWith(SHARED_TREE) && (file.endsWith('.ahk') || file.endsWith('.lua')))
 	);
-	const closeOver = toolCloser();
-	const siteClosure = siteToolClosure(closeOver);
+	const { closure, siteClosure } = treeClosures();
 	return {
 		domains: Features.featureDomains(REPO_ROOT),
-		closure: laneToolClosure(closeOver),
+		closure,
 		named: quotedReadPort(guarded),
 		siteClosure,
 		siteRead: siteReadPort(siteGuarded, siteClosure),
@@ -1345,6 +1332,8 @@ module.exports = {
 	DOCS_PREFIXES,
 	classifyFile,
 	classifySiteFile,
+	WEB_ASSET,
+	treeClosures,
 	siteStringReads,
 	siteReadPort,
 	siteToolClosure,

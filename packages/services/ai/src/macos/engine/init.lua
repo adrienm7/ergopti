@@ -51,7 +51,7 @@ local _SHARED_SCALAR_KEYS = {
 	"llm_streaming", "llm_streaming_multi", ConfigKeys.COMMAND.LLM_INSTANT_ON_WORD_END,
 	ConfigKeys.COMMAND.LLM_AFTER_HOTSTRING, ConfigKeys.COMMAND.LLM_RESET_ON_NAV, "llm_auto_raise_temp",
 	-- llm_ollama_port names the stock Ollama port, which a user's own Ollama
-	-- keeps; Ergopti's own daemon listens on llm_ollama_owned_port.
+	-- keeps; the app's own daemon listens on llm_ollama_owned_port.
 	"llm_ollama_port", "llm_ollama_owned_port",
 	-- Privacy gates for the prediction path. These were absent from this list AND
 	-- hardcoded to true in prediction/engine.lua, so the shared value was
@@ -230,7 +230,7 @@ local function ollama_start_admitted()
 	local source_path, _, source_kind = OllamaBinary.resolve()
 	if source_path == nil then return false, "Ollama is not installed" end
 	if RuntimeChoice.classify(source_kind) ~= "native" then
-		return false, "The selected Ollama service is managed outside Ergopti"
+		return false, "The selected Ollama service is managed outside the app"
 	end
 	return true, nil
 end

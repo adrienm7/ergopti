@@ -1,6 +1,6 @@
 # common/core/timing/data/constants.toml
 #
-# Canonical registry of all timing constants used across Ergopti drivers.
+# Canonical registry of all timing constants used across the app's drivers.
 #
 # Every driver consumes this file:
 #   - Hammerspoon (macOS): core/timing/engine/timings.lua, at startup.
@@ -2299,7 +2299,7 @@ default_timeout_ms = 30000
 # ignored-window probe, the tooltip anchor and the context capture).
 unresponsive_ax_backoff_ms = 30000
 
-# Linux: deadline of the one download of Ergopti's own Python (about 30 MB,
+# Linux: deadline of the one download of the app's own Python (about 30 MB,
 # common/core/network/data/linux_native_runtime.json managed_python) and of its unpacking.
 # LX: layouts/engine/registry/registry.lua (managed_python.lua).
 managed_python_download_timeout_ms = 600000
@@ -2344,7 +2344,7 @@ proxy_relay_probe_timeout_ms = 30000
 # workflow with a notice naming it. Lua: shortcuts/engine/workflows/runner.lua.
 
 [workflows]
-# Keys, text, open, focus, clipboard, mouse, a notification or an Ergopti action.
+# Keys, text, open, focus, clipboard, mouse, a notification or an app action.
 step_timeout_ms = 10000
 
 # A screen capture, an OCR pass, a click on a found image or text, an « if »

@@ -125,8 +125,8 @@ test('outside Git every file is listed but dot entries, links and node_modules',
 	assert.deepEqual(calls, [
 		[
 			'git',
-			['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', 'input'],
-			{ maxBuffer: 64 * 1024 * 1024, cwd: root, encoding: 'utf8' }
+			['ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+			{ maxBuffer: 256 * 1024 * 1024, cwd: root, encoding: 'utf8' }
 		]
 	]);
 });
@@ -223,10 +223,8 @@ test('writing copies bytes and mode, keeps equal files and removes strays', (t) 
 test('strays are removed in path order, however they are listed', (t) => {
 	for (const git of [
 		noGit,
-		(_, args) => ({
-			status: 0,
-			stdout: args.at(-1) === 'm' ? 'm/b\0m/a/x\0m/a.txt\0' : 'input/keep\0'
-		})
+		// A file in conflict is listed once for each of its sides.
+		() => ({ status: 0, stdout: 'm/b\0m/b\0m/a/x\0input/keep\0m/a.txt\0' })
 	]) {
 		const root = tree(t, { 'input/keep': '', 'm/b': '', 'm/a/x': '', 'm/a.txt': '' });
 		const { api } = mounts({ root, git });

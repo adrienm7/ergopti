@@ -412,7 +412,7 @@ function M.build(ctx)
 					end
 					return true
 				end
-				-- App Cloner's helpers run on Ergopti's managed Python and its
+				-- App Cloner's helpers run on the app's managed Python and its
 				-- pinned PyObjC, installed on the user's first agreement.
 				if app_name == APP_CLONER then
 					return require("apps.ui.cloner_python_offer").open(require("ai.engine.bootstrap.managed_pyobjc").default(), launch)

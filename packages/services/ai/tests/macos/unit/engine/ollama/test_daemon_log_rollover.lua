@@ -286,7 +286,7 @@ helpers.describe("Ollama daemon log rollover", function()
 			"test must control the real bootstrap path resolver")
 
 		local ok, err = pcall(function()
-			-- Ergopti's own runtime is verified, then its daemon goes to ApiOllama.
+			-- The app's own runtime is verified, then its daemon goes to ApiOllama.
 			helpers.assert_true(Checker.check_and_install_deps())
 			helpers.assert_true(type(task_args) == "table", "bootstrap task arguments must be captured")
 			helpers.assert_eq(task_args[3], "/bin/bash")

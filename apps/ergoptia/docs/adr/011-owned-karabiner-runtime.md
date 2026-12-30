@@ -37,12 +37,12 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
 ## Decision
 
 1. **Runtime.** Karabiner is no longer installed as the Karabiner-Elements
-   application. Ergopti runs its own background runtime: the unmodified,
+   application. Ergoptia runs its own background runtime: the unmodified,
    pqrs-signed Karabiner-DriverKit-VirtualHIDDevice, plus an Ergopti-built
    headless fork of Karabiner-Elements 16.3.0 (`9312593e`) reduced to three
    products (Core-Service in daemon and agent modes, Console-User-Server and
    `karabiner_cli`) and carrying the HS-274 stream. No settings UI, EventViewer,
-   Updater or MultitouchExtension is shipped. Ergopti owns the runtime's
+   Updater or MultitouchExtension is shipped. Ergoptia owns the runtime's
    configuration.
 2. **Lifetime.** The runtime runs only while Tap-Hold (the remapping that needs
    Karabiner) is enabled. Users with Tap-Hold off never run it; their metrics
@@ -57,7 +57,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
    (`apps/ergoptia/docs/design/owned-runtimes.md`): Tap-Hold on quits the user's Karabiner;
    Tap-Hold off never activates the owned runtime beside theirs.
    **Revised by the maintainer on 2026-10-31**, superseding the Tap-Hold
-   trigger and the option: the rule follows Ergopti running. While Ergopti runs
+   trigger and the option: the rule follows Ergopti running. While Ergoptia runs
    and is not paused it always uses its own runtime and closes a running user
    Karabiner-Elements, and tells the user so; paused or quit, it stops its
    runtime and restarts the user's Karabiner if, and only if, it closed it. A
@@ -70,7 +70,7 @@ handovers on 2026-10-29 and stay in Git at `49c62d77a1`, under
    The owner is `platform/remap/runtime_activation.lua`.
 4. **Branding and signing (question 2).** The pqrs branding of the
    VirtualHIDDevice (hidden manager application, notification, Driver
-   Extensions entry) is acceptable. Ergopti does not get an Apple Developer ID:
+   Extensions entry) is acceptable. Ergoptia does not get an Apple Developer ID:
    the runtime is signed with the stable self-signed Ergopti identity and the
    Gatekeeper and « unidentified developer » friction is accepted.
 5. **Fork ownership (question 3).** The maintainer keeps the 16.3.0 fork and
