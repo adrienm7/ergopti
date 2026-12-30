@@ -43,8 +43,6 @@ nothing: no kill of this lot rests on it.
 
 ## Seen, not changed
 
-- `network.ahk` (its header and the note on its constants) and `network_transitions.lua` still say that
-  Windows looks a name up; no Windows code reads `KLNetConst.NCSI_HOST`.
 - `removeDeadSessions` (`tools/test/lib/wine-host.cjs`) stops with EACCES when an interrupted run left a
   folder a test had closed for writing; every later run fails until the folder is removed by hand.
 
