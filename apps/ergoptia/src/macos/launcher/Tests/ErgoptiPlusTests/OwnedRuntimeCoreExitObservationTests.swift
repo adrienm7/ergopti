@@ -17,6 +17,15 @@ final class OwnedRuntimeCoreExitObservationTests: XCTestCase {
 	private typealias Observation = OwnedRuntimeCoreExitObservation
 	private var children: [pid_t] = []
 
+	/// On Linux the first timer of each clock opens a file that stays: opened by another thread in the middle of a
+	/// test, it would take the number an observation has just closed.
+	override func setUp() {
+		let fired = DispatchSemaphore(value: 0)
+		DispatchQueue.global().asyncAfter(deadline: .now() + .milliseconds(1)) { fired.signal() }
+		DispatchQueue.global().asyncAfter(wallDeadline: .now() + .milliseconds(1)) { fired.signal() }
+		for _ in 0..<2 { XCTAssertEqual(fired.wait(timeout: .now() + 30), .success) }
+	}
+
 	override func tearDown() {
 		children.forEach(end)
 		children = []
