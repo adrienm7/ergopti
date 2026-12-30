@@ -14,6 +14,7 @@
  * 2. A list of objects becomes one array for each of their fields: a list « last »
  *    of { id, name } gives LAST_ID and LAST_NAME, in the same order.
  * 3. A text of « # » and six hexadecimal digits is a color, so it becomes an opaque ARGB number.
+ * 4. The limits of the hotstring engine come from the constants every system reads.
  * ==============================================================================
  */
 
@@ -21,6 +22,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { parse } = require('smol-toml');
 const repoPaths = require('#paths');
 
 const COLOR = /^#[0-9a-f]{6}$/;
@@ -109,6 +111,8 @@ const touch = (...file) =>
 	repoPaths.abs('packages', 'features', 'touch-keyboard', 'catalog', 'common', ...file);
 /** The signs that wrap a selection, which the computers own. */
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
+/** The constants every system reads. */
+const CONSTANTS = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
 
 /** The pairs of the computers in their order, each with the short name of its group, and which groups wrap at first. */
@@ -186,6 +190,14 @@ function defaultsTable(pages) {
 	return defaults;
 }
 
+/** What bounds the hotstring engine on every system; a limit that is gone stops the build. */
+function hotstringLimits() {
+	const signs = parse(fs.readFileSync(CONSTANTS, 'utf8')).hotstrings?.shifted_signs_per_trigger;
+	if (!Number.isSafeInteger(signs) || signs < 1)
+		throw new Error('constants.toml: [hotstrings] shifted_signs_per_trigger is no positive count');
+	return { shiftedSignsPerTrigger: signs };
+}
+
 /** The class the application compiles: every shared file, and the table of its settings. */
 function sharedClass() {
 	const files = [
@@ -210,6 +222,7 @@ function sharedClass() {
 	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
 		Settings: settingsTable(settingsPages()),
 		WrapSymbols: wrapSymbols(),
+		HotstringLimits: hotstringLimits(),
 		Defaults: defaultsTable(settingsPages())
 	});
 }

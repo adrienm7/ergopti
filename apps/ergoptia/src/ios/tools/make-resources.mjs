@@ -39,6 +39,8 @@ const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
 /** What learned words and addresses do, on every system. */
 const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_vectors.json');
 /** The characters that decide of the space after a hotstring, which every system reads. */
+/** The constants every system reads. */
+const CONSTANTS = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
 const OUT = path.join(IOS, 'out');
 /** Never « resources »: iOS would take the keyboard for a bundle of the old Mac kind and miss its Info.plist. */
@@ -106,6 +108,12 @@ function shared() {
 	leaveBigKeysOut();
 	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
+	// What bounds the hotstring engine on every system; the engine refuses a file without it.
+	const { shifted_signs_per_trigger } = parse(fs.readFileSync(CONSTANTS, 'utf8')).hotstrings;
+	fs.writeFileSync(
+		path.join(RESOURCES, 'hotstring_limits.json'),
+		JSON.stringify({ shifted_signs_per_trigger })
+	);
 }
 
 /** The words: what the engine reads as text, and one image for each language. */

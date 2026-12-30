@@ -21,7 +21,7 @@ final class AutomaticSpaceTests: XCTestCase {
 
 	/// A keyboard that knows one hotstring, and takes no word for a mistake.
 	private func typist(_ hotstring: (trigger: String, output: String)?, isFrench: Bool = true) throws -> Typist {
-		let hotstrings = Hotstrings()
+		let hotstrings = try Fixtures.hotstrings([])
 		if let hotstring {
 			hotstrings.add(
 				hotstring.trigger + Hotstrings.magic, hotstring.output, [.wordStart, .immediate], priority: Hotstrings.ownPriority)

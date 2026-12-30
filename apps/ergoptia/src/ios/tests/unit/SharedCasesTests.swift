@@ -11,8 +11,9 @@ final class SharedCasesTests: XCTestCase {
 		try Data(contentsOf: Fixtures.out.appendingPathComponent("cases").appendingPathComponent("\(name).json"))
 	}
 
-	private func typist(_ field: Field, _ hotstrings: Hotstrings = Hotstrings(), wraps: Wraps = Wraps()) throws -> Typist {
-		Typist(layout: try Fixtures.layout("ergopti"), hotstrings: hotstrings, spaces: try Fixtures.spaces(), words: nil, wraps: wraps, target: field)
+	private func typist(_ field: Field, _ hotstrings: Hotstrings? = nil, wraps: Wraps = Wraps()) throws -> Typist {
+		Typist(layout: try Fixtures.layout("ergopti"), hotstrings: try hotstrings ?? Fixtures.hotstrings([]), spaces: try Fixtures.spaces(), words: nil,
+			wraps: wraps, target: field)
 	}
 
 	private struct Wrapped: Decodable {

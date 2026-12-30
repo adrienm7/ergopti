@@ -23,7 +23,7 @@ enum Fixtures {
 	}
 
 	static func hotstrings(_ families: [String]) throws -> Hotstrings {
-		let hotstrings = Hotstrings()
+		let hotstrings = Hotstrings(limits: try Hotstrings.Limits(json: Data(text("hotstring_limits.json").utf8)))
 		for family in families { try hotstrings.add(lines: text("hotstrings/\(family).tsv")) }
 		return hotstrings
 	}

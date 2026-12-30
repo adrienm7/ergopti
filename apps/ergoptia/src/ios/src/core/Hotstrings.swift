@@ -1,5 +1,7 @@
 // apps/ergoptia/src/ios/src/core/Hotstrings.swift
 
+import Foundation
+
 /// The hotstring rules of the Ergopti engine (matcher.ts of the browser
 /// package), without the overlap rule, as the Android keyboard has them.
 public final class Hotstrings {
@@ -37,6 +39,16 @@ public final class Hotstrings {
 		public let restore: String
 	}
 
+	/// What bounds the engine on every system (constants.toml).
+	public struct Limits: Decodable, Sendable {
+		private enum CodingKeys: String, CodingKey { case shiftedSigns = "shifted_signs_per_trigger" }
+
+		/// Beyond this many signs, those of a trigger are taken as they are only (utils_core.lua trig_upper).
+		let shiftedSigns: Int
+
+		public init(json: Data) throws { self = try JSONDecoder().decode(Limits.self, from: json) }
+	}
+
 	private struct Hit {
 		let entry: Entry
 		let output: String
@@ -53,8 +65,6 @@ public final class Hotstrings {
 		",": ["\u{202F}:", "\u{202F};", "\u{00A0}:", "\u{00A0};"],
 		".": ["\u{202F}:", "\u{00A0}:"],
 	]
-	/// Beyond this many signs, those of a trigger are taken as they are only (utils_core.lua trig_upper).
-	private static let mostShiftedSigns = 4
 	private static let quotes = Set("“”«\u{00A0}\u{202F}‘’‚„‹「『»›".unicodeScalars)
 	/// The fewest letters that call for suggestions.
 	private static let shortest = 2
@@ -66,7 +76,9 @@ public final class Hotstrings {
 	private var forms: [Entry] = []
 	private var longest = 0
 
-	public init() {}
+	private let limits: Limits
+
+	public init(limits: Limits) { self.limits = limits }
 
 	public var count: Int { entries.count }
 
@@ -103,7 +115,7 @@ public final class Hotstrings {
 		let rest = String(entry.lower.unicodeScalars.dropFirst())
 		// The Title form of a same text is placed first, so it wins.
 		for sign in Hotstrings.shifted[first] ?? [] { addForm(of: entry, sign + rest, Casing.title(entry.output)) }
-		guard signs <= Hotstrings.mostShiftedSigns else { return }
+		guard signs <= limits.shiftedSigns else { return }
 		var uppers = [""]
 		for scalar in scalars {
 			let typed = (Hotstrings.shifted[scalar] ?? []) + [Casing.upper(String(scalar))]
