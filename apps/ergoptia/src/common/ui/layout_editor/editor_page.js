@@ -343,20 +343,17 @@ var LayoutEditorPage = (function () {
 	let keyView = null;
 
 	function keyName(code) {
-		return keyView ? LayerModel.keyLegend(code, keyView) : code;
+		if (!keyView) return code;
+		return LayoutEditorView.keyName(code, keyView.os ? [] : LayoutEditorModel.PLATFORMS, (os) =>
+			LayerModel.keyLegend(code, os ? { ...keyView, os } : keyView)
+		);
 	}
 
 	/** A modifier as the keycaps name it; one no key names keeps its id. */
 	function modifierLabel(mod) {
 		const code = MODIFIER_NAME_KEYS[mod];
-		if (!code) return mod;
-		const name = keyName(code);
-		if (name !== code) return name;
-		// A key each OS names its own way (Meta) when the view states no OS.
-		const names = LayoutEditorModel.PLATFORMS.map((os) =>
-			LayerModel.keyLegend(code, Object.assign({}, keyView, { os }))
-		).filter((each) => each !== code);
-		return names.length ? [...new Set(names)].join(' / ') : mod;
+		const name = code && keyName(code);
+		return name && name !== code ? name : mod;
 	}
 
 	/** A chord as the keycaps name it: Ctrl + Maj + C. */
@@ -2121,14 +2118,16 @@ var LayoutEditorPage = (function () {
 		 * What a mapping does, in words a screen reader can say: the text it
 		 * types, a dead key by its name (its bare accent alone is easy to miss),
 		 * an action, a chord, a repeat or magic key, or « disabled ».
+		 * @param {object} mapping
+		 * @param {object} [d] - The document it belongs to, which names its dead keys.
 		 */
-		function spokenMapping(mapping) {
+		function spokenMapping(mapping, d = doc()) {
 			const kind = LayoutEditorModel.kindOf(mapping);
 			if (kind === 'dead_key') {
-				const dead = (doc().dead_keys || []).find((entry) => entry.id === mapping.dead_key);
+				const dead = (d.dead_keys || []).find((entry) => entry.id === mapping.dead_key);
 				return tl('board.dead_key', { name: (dead && dead.name) || mapping.dead_key });
 			}
-			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, doc());
+			if (kind === 'text' || kind === 'action' || kind === 'key') return legend(mapping, d);
 			if (CONTEXT_KINDS.includes(kind)) return tl(`kind.${kind}`);
 			return tl('board.disabled');
 		}
@@ -2697,7 +2696,7 @@ var LayoutEditorPage = (function () {
 		/** What one side of a difference types, in words, for the differences table. */
 		function differenceCell(d, change, own) {
 			const mapping = LayoutEditorView.typedMapping(d, change, own);
-			return mapping ? spokenMapping(mapping) || legend(mapping, d) : tl('versions.unmapped');
+			return mapping ? spokenMapping(mapping, d) || legend(mapping, d) : tl('versions.unmapped');
 		}
 
 		/**
@@ -3532,7 +3531,8 @@ var LayoutEditorPage = (function () {
 							text: tl('magic.table_add'),
 							onclick: () =>
 								apply(
-									(d) => LayoutEditorModel.addMagicTable(d, magicTable.value.trim()),
+									// The table is made for the key being edited: its panel goes on with it.
+									(d) => draft.follow(LayoutEditorModel.addMagicTable(d, magicTable.value.trim())),
 									step('edit_history.step.magic_key', { name: magicTable.value.trim() })
 								)
 						}),
@@ -5019,7 +5019,7 @@ var LayoutEditorPage = (function () {
 				() => {},
 				{ id: 'le-mod-mode' }
 			);
-			const keys = el('input', { type: 'text', id: 'le-mod-keys', placeholder: 'ScrollLock' });
+			const keys = el('input', { type: 'text', id: 'le-mod-keys', placeholder: 'IntlBackslash' });
 			return el('section', { class: 'le-panel', id: 'le-modifiers' }, [
 				el('h2', { text: tl('modifier.title') }),
 				el('p', { class: 'le-note', text: tl('modifier.note') }),
@@ -5927,7 +5927,9 @@ var LayoutEditorPage = (function () {
 				stickers()
 			];
 			// A section a state hides is null: it must not reach the page as text.
+			view.holdTyped(root);
 			root.replaceChildren(...parts.filter(Boolean));
+			view.giveTyped(root, [doc(), state.selected, state.layer, state.platform, state.deadKey]);
 			placeScoreChip();
 			root.dispatchEvent(new CustomEvent('layout-editor:rendered', { detail: { doc: doc() } }));
 			if (analysisPanel) analysisPanel.update(doc(), lineage());

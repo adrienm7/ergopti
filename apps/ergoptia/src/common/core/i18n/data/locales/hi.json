@@ -4204,6 +4204,7 @@
 	"mlx.install_title": "AI इंजन (MLX) इंस्टॉल किया जा रहा है",
 	"mlx.launcher_failed": "MLX लॉन्च विफल",
 	"mlx.launcher_failed_body": "लॉन्चर विफल (कोड %d)।",
+	"mlx.delete_fail_title": "MLX विलोपन विफल",
 	"mlx.model_deleted": "हटाया गया (MLX)",
 	"mlx.model_incompatible": "मॉडल %s mlx-lm के साथ संगत नहीं है। कृपया कोई अन्य मॉडल चुनें।",
 	"mlx.model_incompatible_title": "असंगत MLX मॉडल",

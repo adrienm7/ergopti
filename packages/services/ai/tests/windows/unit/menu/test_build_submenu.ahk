@@ -102,6 +102,28 @@ _LBMS_SubmenuBuiltAtFirstOpen() {
 Test("llm menu: the IA submenu is built at its first open (llm-menu-built-at-first-open)",
 	_LBMS_SubmenuBuiltAtFirstOpen)
 
+; With the AI off its settings arrive gray from this driver: each still says why.
+_LBMS_OffRowsNameTheReason() {
+	global _LLM_Menu
+	SavedMenu := _LBMS_Fixture()
+	try {
+		_LLM_Menu["enabled"] := false
+		Head := _MR_ReasonHead(t("menu.category_off_reason"))
+		for Key in ["menu.llm.trigger_menu_title", "menu.llm.generation_menu_title", "menu.llm.display_menu_title",
+			"menu.llm.nav_menu_title", "menu.llm.ollama_runtime.title"] {
+			Found := ""
+			for Label in _LBMS_Labels(LLM_Menu_BuildSubmenu()) {
+				if InStr(Label, t(Key)) == 1
+					Found := Label
+			}
+			AssertEqual(t(Key) . " — " . Head, Found, "a grayed AI row names the reason")
+		}
+	} finally {
+		_LLM_Menu := SavedMenu
+	}
+}
+Test("llm menu: with the AI off, each grayed setting says why (category-off-rule)", _LBMS_OffRowsNameTheReason)
+
 ; The text of every row of a native menu, top to bottom.
 _LBMS_Labels(TargetMenu) {
 	static MF_BYPOSITION := 0x400
@@ -553,6 +575,7 @@ _LBMS_ActualOffGroupsAndSourceWithdrawal() {
 	global _LLM_Menu, _LLM_Menu_Handle
 	Root := _MR_GetManifestRoot(), SavedRows := Root["llm_menu"]
 	SavedMenu := _LBMS_Fixture()
+	OffReason := " — " . _MR_ReasonHead(t("menu.category_off_reason"))
 	HadHandle := IsSet(_LLM_Menu_Handle), PriorHandle := HadHandle ? _LLM_Menu_Handle : 0
 	SavedHandle := Menu(), _LLM_Menu_Handle := SavedHandle
 	try {
@@ -561,7 +584,7 @@ _LBMS_ActualOffGroupsAndSourceWithdrawal() {
 		try {
 			Labels := _LBMS_Labels(Built)
 			for Key in ["menu.llm.trigger_menu_title", "menu.llm.display_menu_title", "menu.llm.nav_menu_title"] {
-				Position := _LBMS_ParentPosition(Labels, t(Key))
+				Position := _LBMS_ParentPosition(Labels, t(Key) . OffReason)
 				AssertTrue(Position >= 0)
 				Flags := DllCall("GetMenuState", "ptr", Built.Handle, "uint", Position, "uint", 0x400, "uint")
 				AssertFalse(Flags == 0xFFFFFFFF)
@@ -579,12 +602,12 @@ _LBMS_ActualOffGroupsAndSourceWithdrawal() {
 		Built := LLM_Menu_BuildSubmenu()
 		try {
 			Labels := _LBMS_Labels(Built)
-			AssertEqual(-1, _LBMS_ParentPosition(Labels, t("menu.llm.nav_menu_title")), "a missing group declaration is genuine absence")
-			AssertTrue(_LBMS_ParentPosition(Labels, t("menu.llm.trigger_menu_title")) >= 0, "unrelated actual group remains published")
+			AssertEqual(-1, _LBMS_ParentPosition(Labels, t("menu.llm.nav_menu_title") . OffReason), "a missing group declaration is genuine absence")
+			AssertTrue(_LBMS_ParentPosition(Labels, t("menu.llm.trigger_menu_title") . OffReason) >= 0, "unrelated actual group remains published")
 		} finally Built.Delete()
 		Root["llm_menu"] := SavedRows
 		Built := LLM_Menu_BuildSubmenu()
-		try AssertTrue(_LBMS_ParentPosition(_LBMS_Labels(Built), t("menu.llm.nav_menu_title")) >= 0,
+		try AssertTrue(_LBMS_ParentPosition(_LBMS_Labels(Built), t("menu.llm.nav_menu_title") . OffReason) >= 0,
 			"the same real declaration restores its existing native child constructor")
 		finally Built.Delete()
 		AssertTrue(ObjPtr(_LLM_Menu_Handle) == ObjPtr(SavedHandle))

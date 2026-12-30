@@ -70,7 +70,8 @@ function M.exclusion_index(apps)
 		local key = M.normalize(app)
 		if key then
 			index.exact[key] = true
-			local comparison = M.comparison_key(key)
+			-- From the name itself: the key has lost its extension and would lose another.
+			local comparison = M.comparison_key(app)
 			if comparison then index.unicode[comparison] = true end
 		end
 	end
@@ -86,12 +87,12 @@ function M.exclusion_contains(index, app, apps)
 	local key = M.normalize(app)
 	if not key then return false end
 	if index.exact[key] then return true end
-	local comparison = M.comparison_key(key)
+	local comparison = M.comparison_key(app)
 	if comparison ~= nil and index.unicode[comparison] == true then return true end
 	if index.overflow then
 		local position = MAX_INDEXED_EXCLUSIONS + 1
 		while apps[position] ~= nil do
-			if M.matches(apps[position], key) then return true end
+			if M.matches(apps[position], app) then return true end
 			position = position + 1
 		end
 	end

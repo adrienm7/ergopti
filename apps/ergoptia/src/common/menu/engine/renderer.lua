@@ -591,14 +591,17 @@ function M.new(deps)
 	--- What the category-off rule does to the rows one manifest entry draws.
 	--- @param item table Manifest entry.
 	--- @return string role "live" stays clickable; "unreasoned" may already be
-	---   grey for another cause and still owes the reason; "plain" owes it unless
-	---   already grey, as a caption or a row naming its own reason is.
+	---   gray for another cause and still owes the reason; "driver_grayed" is
+	---   gray because the category is off (`disabled_when_off`) and owes it
+	---   unless it names another; "plain" owes it unless already gray, as a
+	---   caption or a row naming its own reason is.
 	local function off_rule_role(item)
 		if item.submenu_off_reason_key ~= nil or item.readable_when_off == true
 			or item.independent_of_category == true then return "live" end
 		if item.disabled_when ~= nil and item.disabled_reason_key == nil and is_for_platform(item) then
 			return "unreasoned"
 		end
+		if item.disabled_when_off == true then return "driver_grayed" end
 		return "plain"
 	end
 
@@ -613,7 +616,9 @@ function M.new(deps)
 		for _, row in ipairs(rows) do
 			local role = roles[row]
 			if row.title ~= "-" and role ~= "live" then
-				if (not row.disabled or role == "unreasoned") and type(row.title) == "string" then
+				local owed = not row.disabled or role == "unreasoned"
+					or (role == "driver_grayed" and row.tooltip == nil)
+				if owed and type(row.title) == "string" then
 					row.title = row.title .. suffix
 					if row.tooltip == nil then row.tooltip = reason end
 				end
@@ -1904,7 +1909,11 @@ function M.new(deps)
 				off_reason_key = previous.submenu_off_reason_key
 			end
 			local role = off_rule_role(previous)
-			for index = settled + 1, #result do roles[result[index]] = role end
+			for index = settled + 1, #result do
+				roles[result[index]] = role
+				-- The rows a driver draws below its setting are captions of it.
+				if role == "driver_grayed" and result[index].title ~= "-" then role = "plain" end
+			end
 			settled = #result
 		end
 

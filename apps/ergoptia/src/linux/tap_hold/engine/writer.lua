@@ -4,7 +4,8 @@
 --- MODULE: Tap-Hold Writer (Linux)
 --- DESCRIPTION:
 --- Persists a tray change to the user's tap_hold.toml, then reloads the daemon's
---- tap-hold engine so the change is in force on the next keystroke.
+--- tap-hold engine so the change is in force on the next keystroke. A change
+--- the engine refuses is taken back out of the file.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The Windows writer's rules, on the file all three drivers read: a tap is
@@ -34,6 +35,10 @@
 ---    that binds no key. An existing file is the user's and stays; a change
 ---    that is not saved removes only the file it created. The folder is
 ---    named by init(): a writer bound to none touches no layer file.
+--- 7. The file holds what the engine runs, as on macOS: when the engine refuses
+---    a saved change, the former bytes come back (or the created file goes).
+---    Left there, the change was announced as not saved yet came at the next
+---    start, and every editor opened meanwhile was refused as outdated.
 --- ==============================================================================
 
 local M = {}
@@ -52,6 +57,7 @@ local Migration = require("tap_hold.engine.migration")
 local Paths = require("core.fs.engine.paths")
 local ConfigKeys = require("settings.engine.keys")
 local LoneTap = require("tap_hold.engine.lone_tap")
+local RefusedChange = require("tap_hold.engine.refused_change")
 
 local LOG = "tap_hold.engine.writer"
 
@@ -224,6 +230,7 @@ end
 --- @param path string
 --- @param document table
 --- @return boolean
+--- @return string|nil text What the file now holds.
 local function write_document(path, document, shapes, expected_source, guard)
 	local text = render_document(document, shapes)
 	if type(TomlCodec.decode(text)) ~= "table" then
@@ -279,7 +286,7 @@ local function write_document(path, document, shapes, expected_source, guard)
 		Logger.error(LOG, "Cannot replace '%s' (%s) — the change was not saved.", path, tostring(rename_err))
 		return false
 	end
-	return true
+	return true, text
 end
 
 -- Defined with the document helpers below: every write migrates before it applies.
@@ -289,7 +296,7 @@ local migrate_document
 --- @param what string For the logs.
 --- @param mutate function(document, shapes) Changes the decoded document in place.
 --- @return boolean True when the change is saved and in force.
---- @return boolean saved True once the file holds the change, reloaded or not.
+--- @return boolean saved True while the file holds the change, in force or not.
 local function save_and_reload(what, mutate, prepare, guard)
 	if not _path then
 		Logger.error(LOG, "Tap-hold writer used before init() — '%s' not saved.", what)
@@ -314,13 +321,12 @@ local function save_and_reload(what, mutate, prepare, guard)
 		return false, false
 	end
 	if prepare and prepare() ~= true then return false, false end
-	if not write_document(path, document, shapes, { status = text and "ok" or "absent", content = text }, guard ~= nil and current or nil) then return false, false end
+	local before = { status = text and "ok" or "absent", content = text }
+	local written, published = write_document(path, document, shapes, before, guard ~= nil and current or nil)
+	if not written then return false, false end
 	Logger.info(LOG, "Tap-hold change saved: %s.", what)
 	local called, reloaded = pcall(reload)
-	if not called or reloaded ~= true then
-		Logger.error(LOG, "Tap-hold change '%s' saved but the engine did not reload.", what)
-		return false, true
-	end
+	if not called or reloaded ~= true then return false, not RefusedChange.put_back(TomlWriter, what, path, published, before) end
 	return true, true
 end
 
@@ -552,7 +558,7 @@ function M.set_hold(key_id, kind, id)
 		end
 		return true
 	end)
-	-- A saved key keeps the layer it enters, even when the reload failed.
+	-- A key that stays in the file keeps the layer it enters.
 	if not saved and layer then undo_layer(layer) end
 	return in_force
 end
@@ -684,9 +690,10 @@ local function commit_setting(what, row, guard)
 		return false
 	end
 	Logger.info(LOG, "Tap-hold change saved: %s.", what)
+	local published = TomlWriter.read_classified(config)
 	local reloaded_called, reloaded = pcall(reload)
 	if not reloaded_called or reloaded ~= true then
-		Logger.error(LOG, "Tap-hold change '%s' saved but the engine did not reload.", what)
+		RefusedChange.put_back(TomlWriter, what, config, published, { status = status, content = content })
 		return false
 	end
 	return true

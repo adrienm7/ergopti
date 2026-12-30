@@ -21,6 +21,8 @@ local LABELS = {
 	["lifestyle"] = "lifestyle", ["news"] = "news", ["weather"] = "weather", ["sports"] = "sports",
 	["travel"] = "travel", ["navigation"] = "navigation", ["reference"] = "reference",
 	["developer-tools"] = "development", ["healthcare-fitness"] = "health",
+	-- The genres of the games, which Apple lists beside `games`
+	["action-games"] = "games", ["role-playing-games"] = "games", ["word-games"] = "games",
 }
 
 --- @param category string|nil The category the only application declares.

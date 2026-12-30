@@ -456,6 +456,11 @@ function M.new(deps)
 		end
 		debt.persist = true
 		if not publish_setting(debt, "LLM setting preference save") then
+			local called, detail = pcall(require("settings.engine.publication.save_failure").present, i18n.get, function(text)
+				local sent, reason = Notifications.notify(i18n.get("common.error_title"), text, "error")
+				if not sent then error(tostring(reason)) end
+			end)
+			if not called then Logger.warn(LOG, "The notice of an unsaved setting failed: %s.", tostring(detail)) end
 			return reject_transition("preference save")
 		end
 

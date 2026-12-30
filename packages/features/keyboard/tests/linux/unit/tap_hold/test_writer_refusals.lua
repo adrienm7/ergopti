@@ -213,11 +213,19 @@ local function publish_cases()
 		end)
 	end)
 
-	helpers.it("says a change is saved though the engine did not reload, and keeps it", function()
+	helpers.it("takes back a change the engine refused, and says so when it cannot", function()
 		session(function(writer, path, state)
 			state.reload = false
 			helpers.assert_eq(writer.set_tap("tab", "copy"), false)
-			helpers.assert_true(said(state, "Tap-hold change 'tab tap = copy' saved but the engine did not reload."))
+			helpers.assert_nil(read(path), "the file it created is gone")
+			local TomlWriter = require("core.text.engine.toml_codec.writer")
+			local kept = TomlWriter.remove_if_unchanged
+			TomlWriter.remove_if_unchanged = function() return false, "busy" end
+			local ok, result = pcall(writer.set_tap, "tab", "copy")
+			TomlWriter.remove_if_unchanged = kept
+			helpers.assert_eq({ ok, result }, { true, false })
+			helpers.assert_true(said(state, "The engine refused tap-hold change 'tab tap = copy', which stays in '"
+				.. path .. "' for the next start: busy."), tostring(state.errors[#state.errors]))
 			helpers.assert_true(read(path):find('tap_action = "copy"', 1, true) ~= nil)
 		end)
 	end)

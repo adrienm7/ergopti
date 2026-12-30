@@ -4204,6 +4204,7 @@
 	"mlx.install_title": "正在安装 AI 引擎 (MLX)",
 	"mlx.launcher_failed": "MLX 启动失败",
 	"mlx.launcher_failed_body": "启动器失败（代码 %d）。",
+	"mlx.delete_fail_title": "MLX 删除失败",
 	"mlx.model_deleted": "已删除 (MLX)",
 	"mlx.model_incompatible": "模型 %s 与 mlx-lm 不兼容，请选择其他模型。",
 	"mlx.model_incompatible_title": "不兼容的 MLX 模型",

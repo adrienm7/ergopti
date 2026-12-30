@@ -222,14 +222,14 @@ helpers.describe("tap-hold obsolete source shapes", function()
 	for _, receipt in ipairs({ { name = "false", value = false }, { name = "nil" },
 		{ name = "number", value = 1 }, { name = "string", value = "yes" },
 		{ name = "table", value = {} }, { name = "exception", raises = true } }) do
-		helpers.it("reports persisted but unacknowledged reload " .. receipt.name .. " and retries the same writer", function()
+		helpers.it("takes back a change after the unacknowledged reload " .. receipt.name .. " and retries the same writer", function()
 			with_writer(FUTURE, function(writer, path, state)
 				state.receipt, state.raises = receipt.value, receipt.raises
 				local called, accepted = pcall(writer.set_tap, "caps_lock", "copy")
 				helpers.assert_eq(called, true)
 				helpers.assert_eq(accepted, false, "only exact true acknowledges native reload")
 				helpers.assert_eq(state.reloads, 1)
-				helpers.assert_eq(Loader.load(DEFAULTS, path).keys.caps_lock.tap_action, "copy", "saved is distinct from in force")
+				helpers.assert_eq(read(path), FUTURE, "the file holds what the engine runs")
 				state.receipt, state.raises = true, false
 				helpers.assert_eq(writer.set_tap("caps_lock", "paste"), true)
 				helpers.assert_eq(state.reloads, 2)

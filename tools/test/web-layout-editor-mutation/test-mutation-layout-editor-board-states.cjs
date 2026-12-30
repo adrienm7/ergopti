@@ -203,7 +203,7 @@ test('the key names follow the system edited, else this computer’s', async () 
 			await named('windows'),
 			await named('windows', 'macos')
 		],
-		['MetaLeft', '⌘: row 5', 'Win: row 5', '⌘: row 5']
+		['Win / ⌘ / Super: row 5', '⌘: row 5', 'Win: row 5', '⌘: row 5']
 	);
 });
 

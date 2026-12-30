@@ -484,6 +484,17 @@ function _locks.toggle_word(emit, locked)
 	return false, "the CapsLock key could not be emitted: " .. _locks.describe_failure(emitted), unchanged == true
 end
 
+--- Unlocks the CapsLock a session locked while the output that locked it still
+--- opens, then forgets the hold whatever the answer: the output goes with the capture.
+--- @param reason string Why the hook ends it: the session is told.
+function _locks.end_word_with_capture(reason)
+	if not _locks.word then return end
+	-- A keymap refresh may have started the capture state again, without the lock.
+	if _locks.word.owned and not XkbCapture.caps_locked() then pcall(_locks.capture_tap) end
+	local called, ended = pcall(_locks.end_word, true, reason)
+	if not called or not ended then _locks.end_word(false, reason) end
+end
+
 --- Ends the session's hold on CapsLock.
 --- @param unlock boolean Whether to unlock a CapsLock the session locked.
 --- @param reason string|nil When the hook ends it, why: the session is told.
@@ -1820,6 +1831,11 @@ end
 function _number_row.deliver(plan, ev, source)
 	if plan.suppressed then return false end
 	local record = plan.record
+	if plan.release and not record.owners.has(plan.key) then
+		-- A callback of this very release retired the row, which lifted the digit or still owes it.
+		_number_row.suppressed[plan.key] = nil
+		if not _number_row.retired[record] then return true end
+	end
 	record.event, record.source = ev, source
 	local called, accepted, outcome = pcall(record.owners.event, plan.key, ev, record.mode, ev.code - 1, _held.shift, plan.plan)
 	record.event, record.source = nil, nil
@@ -2549,10 +2565,9 @@ local function _dispatch_event(ev, source)
 		end
 		local at_ms = _event_time_ms(ev)
 		-- A hold due before this event goes down before it.
+		local answering, answering_generation = _remapper, _remapper_generation
 		_tick_remapper(at_ms)
 		if not _running then return end
-		-- A callback of that hold may have taken the engine out: the event is
-		-- then the hand's, as with no engine.
 		local out, tap, binding, frame = nil, nil, nil, nil
 		local original_engine, original_generation, original_output = _remapper, _remapper_generation, _broker
 		local origin = _event_receipts[ev]
@@ -2571,7 +2586,12 @@ local function _dispatch_event(ev, source)
 			_buffer_dispatch = previous_buffer
 			if not called then error(rows,0) end
 			out,tap,binding,frame=rows,requested,selected,owned_frame
-			if _remapper.take_custody then custody = _remapper:take_custody() end
+			if _remapper == original_engine and _remapper.take_custody then custody = _remapper:take_custody() end
+		end
+		-- A callback of that hold, or of the engine's own answer, may have taken the engine
+		-- out: the event is read again as the hand's, or as the release of a press it had taken.
+		if not _armed_input and (_remapper ~= answering or _remapper_generation ~= answering_generation) then
+			return _dispatch_event(ev, source)
 		end
 		local consuming = _armed_input
 		if consuming and _input_ports.input_owner_state(consuming.issuer) == "consumed" then consuming.consumed = true end
@@ -3992,6 +4012,7 @@ end
 local function _retire_source_transaction(tx, reason)
 	local settled = true
 	if tx.authority then
+		if _capture_session == tx.session then _locks.end_word_with_capture("keyboard capture retired") end
 		for _, lease in ipairs(tx.cleanup) do
 			local called, acknowledged = pcall(_input_reader_ports.retire_source, lease)
 			settled = called and acknowledged == true and settled
@@ -4023,8 +4044,6 @@ local function _retire_source_transaction(tx, reason)
 			_source_recovery.forget_capture()
 			_pending_events = {}
 			_absolute_motion.reset()
-			-- The output is retired too: the session hears that its CapsLock is lost.
-			_locks.end_word(false, "keyboard capture retired")
 		end
 	elseif _source_transaction_current(tx) and type(tx.emergency) == "function" then
 		-- Existing unmanaged recorder backends have no native source lease. They

@@ -4204,6 +4204,7 @@
 	"mlx.install_title": "Instalace AI enginu (MLX)",
 	"mlx.launcher_failed": "Spuštění MLX selhalo",
 	"mlx.launcher_failed_body": "Spouštěč selhal (kód %d).",
+	"mlx.delete_fail_title": "Smazání MLX se nezdařilo",
 	"mlx.model_deleted": "Odstraněno (MLX)",
 	"mlx.model_incompatible": "Model %s není kompatibilní s mlx-lm. Zvolte jiný model.",
 	"mlx.model_incompatible_title": "Nekompatibilní model MLX",

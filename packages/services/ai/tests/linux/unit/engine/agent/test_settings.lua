@@ -246,7 +246,8 @@ local function titles(rows)
 	return table.concat(list, "|")
 end
 
---- Builds the tray menu with a scripted text prompt.
+--- Builds the tray menu with a scripted text prompt. The errors its agent rows
+--- show are kept in world.errors: none reaches the real dialog host.
 --- @param world table
 --- @param answers table Queue of prompt answers (false for Cancel).
 --- @return table rows, table prompts
@@ -267,6 +268,13 @@ local function build_menu(world, answers)
 	local ok, rows = pcall(function()
 		-- Both bind the scenario's freshly loaded agent settings.
 		package.loaded["ai.ui.menu.agent_rows"] = nil
+		local agent_rows = require("ai.ui.menu.agent_rows")
+		local build = agent_rows.build
+		world.errors = {}
+		agent_rows.build = function(ctx, dialogs)
+			dialogs.error = function(text) world.errors[#world.errors + 1] = text; return true end
+			return build(ctx, dialogs)
+		end
 		local menu_builder = helpers.load_module("menu.ui.builder.builder")
 		return menu_builder.build({ llm = world.engine, on_menu_changed = function() world.redraws =
 			(world.redraws or 0) + 1 end })
@@ -669,6 +677,7 @@ helpers.describe("AI agent shared system Off row (agent-system-off)", function()
 				end
 				settings.set_spec = original
 				helpers.assert_eq(#observations, 4)
+				helpers.assert_eq(#world.errors, 4, "each refused save is told once")
 				for _, observed in ipairs(observations) do
 					helpers.assert_eq(observed.system, "system1")
 					helpers.assert_eq(observed.value, "")
@@ -698,8 +707,9 @@ helpers.describe("AI agent shared system Off row (agent-system-off)", function()
 			local ok, err = pcall(function()
 				package.loaded["settings.engine.paths"] = { config = function() return path end }
 				local preferences = require("ai.engine.preferences")
-				local changes = 0
-				local menu = require("ai.ui.menu.agent_rows").build({ on_menu_changed = function() changes = changes + 1 end }, {})
+				local changes, refusals = 0, 0
+				local menu = require("ai.ui.menu.agent_rows").build({ on_menu_changed = function() changes = changes + 1 end },
+					{ error = function() refusals = refusals + 1 end })
 				local off = menu.submenu[3].menu[1]
 				local owner = { pending = function() return false end }
 				helpers.assert_eq(preferences.acquire(owner), true)
@@ -727,7 +737,9 @@ helpers.describe("AI agent shared system Off row (agent-system-off)", function()
 				helpers.assert_eq(sandbox.read_bytes(path), foreign, "the real canonical writer refuses the changed source")
 				helpers.assert_eq(changes, 0)
 				helpers.assert_eq(require("ai.engine.settings.agent_settings").get_spec("system1"), "cerebras")
+				helpers.assert_eq(refusals, 2, "each refused save is told once")
 				helpers.assert_eq(off.fn(), true)
+				helpers.assert_eq(refusals, 2, "an accepted save tells nothing")
 				local document = require("core.text.engine.toml_codec").decode(sandbox.read_bytes(path))
 				helpers.assert_nil(document.llm.agent_system1)
 				helpers.assert_eq(document.future.keep, "external")
@@ -818,7 +830,7 @@ helpers.describe("AI agent shared system model control (agent-system-model)", fu
 					retained.fn()
 					helpers.assert_eq(world.preferences.get("llm.agent_system1"), corpus.spec)
 					helpers.assert_eq(world.preferences.get("llm.agent_system2"), corpus.spec)
-					helpers.assert_eq(world.redraws or 0, 0)
+					helpers.assert_eq({ world.redraws or 0, #world.errors }, { 0, 1 }, "told once, nothing redrawn")
 					settings.set_spec = original_set
 					retained.fn()
 					helpers.assert_eq(world.preferences.get("llm.agent_system1"), "cerebras|changed-model")
@@ -882,10 +894,13 @@ helpers.describe("Agent model physical-source ownership (agent-system-model)", f
 			local ok, err = pcall(function()
 				package.loaded["settings.engine.paths"] = { config = function() return path end }
 				local preferences = require("ai.engine.preferences")
-				local changes = 0
+				local changes, refusals = 0, 0
 				local menu = require("ai.ui.menu.agent_rows").build({
 					on_menu_changed = function() changes = changes + 1 end,
-				}, { prompt = function(_, _, _, _, _, on_answer) on_answer("changed-model"); return true end })
+				}, {
+					prompt = function(_, _, _, _, _, on_answer) on_answer("changed-model"); return true end,
+					error = function() refusals = refusals + 1 end,
+				})
 				local children = menu.submenu[3].menu
 				local retained = children[#children]
 				local owner = { pending = function() return false end }
@@ -909,7 +924,9 @@ helpers.describe("Agent model physical-source ownership (agent-system-model)", f
 				helpers.assert_eq(sandbox.read_bytes(path), foreign)
 				helpers.assert_eq(changes, 0)
 				helpers.assert_eq(require("ai.engine.settings.agent_settings").get_spec("system1"), "cerebras|hand/50%")
+				helpers.assert_eq(refusals, 2, "each refused save is told once")
 				retained.fn()
+				helpers.assert_eq(refusals, 2, "an accepted save tells nothing")
 				helpers.assert_eq(sandbox.read_bytes(path), expected, "the hand image retains the external future field")
 				helpers.assert_eq(changes, 1)
 				helpers.assert_eq(require("ai.engine.settings.agent_settings").get_spec("system1"), "cerebras|changed-model")
@@ -1241,6 +1258,7 @@ helpers.describe("Linux Agent complete excluded-applications frame (agent-disabl
 					-- open dialog, and the answer's refused write is observed below.
 					helpers.assert_eq(parent.menu[4].fn(), true)
 					helpers.assert_eq(observed, { {}, { "editor", "terminal" }, { "editor", "another" } })
+					helpers.assert_eq(#world.errors, 3, "each refused save is told once")
 					helpers.assert_eq(world.preferences.get("llm.agent_disabled_apps"), { "editor" })
 					helpers.assert_eq(world.redraws or 0, 0)
 				end)
@@ -1336,6 +1354,7 @@ helpers.describe("Linux Agent complete System1/System2 frames (agent-linux-syste
 					local retained = assert(find(agent.menu[3].menu, "OpenAI"))
 					settings.set_spec = function() return false end
 					helpers.assert_nil(retained.fn(), "the existing backend callback returns nil even when its write refuses")
+					helpers.assert_eq(#world.errors, 1, "a refused save is told once")
 					helpers.assert_eq(world.preferences.get("llm.agent_system1"), corpus.spec)
 					helpers.assert_eq(world.redraws or 0, 0)
 					settings.set_spec = setter

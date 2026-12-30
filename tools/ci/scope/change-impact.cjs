@@ -942,6 +942,12 @@ function siteReadPort(files, siteClosure) {
 	return (file) => reads.some((read) => siteStringReads(read, file) || idsOf(file).includes(read));
 }
 
+/** What the tools of this checkout run: the files of each lane and of the site jobs. */
+function readClosures() {
+	const closeOver = toolCloser();
+	return { closure: laneToolClosure(closeOver), siteClosure: siteToolClosure(closeOver) };
+}
+
 let closures = null;
 /**
  * The tools files each lane and the site jobs run. They depend on the checkout
@@ -950,10 +956,7 @@ let closures = null;
  * @returns {{closure: Record<string, Set<string>>, siteClosure: Set<string>}}
  */
 function treeClosures() {
-	if (closures === null) {
-		const closeOver = toolCloser();
-		closures = { closure: laneToolClosure(closeOver), siteClosure: siteToolClosure(closeOver) };
-	}
+	closures ??= readClosures();
 	return closures;
 }
 
@@ -968,7 +971,7 @@ function repositoryPortsReader() {
 	let read = null;
 	const checkout = () => {
 		if (read === null) {
-			read = { domains: Features.featureDomains(REPO_ROOT), ...treeClosures() };
+			read = { domains: Features.featureDomains(REPO_ROOT), ...readClosures() };
 		}
 		return read;
 	};

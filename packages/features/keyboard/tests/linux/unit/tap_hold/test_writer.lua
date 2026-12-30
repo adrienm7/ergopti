@@ -240,10 +240,18 @@ helpers.describe("tap-hold writer: a tray change reaches the engine", function()
 		end)
 	end)
 
-	helpers.it("(hold-picker-brings-the-layer-2026-10-01) a saved key keeps its layer when the engine does not reload", function()
+	helpers.it("(hold-picker-brings-the-layer-2026-10-01) a key that stays in the file keeps the layer it enters", function()
 		with_folder_writer({ reload_ok = false }, function(writer, dir)
 			helpers.assert_true(not writer.set_hold("caps_lock", "layer", "nav"), "the failed reload is reported")
-			helpers.assert_eq(effective(dir .. "/tap_hold.toml").keys.caps_lock.hold_layer, "nav", "the key is saved")
+			helpers.assert_nil(read_or_nil(dir .. "/tap_hold.toml"), "the refused key leaves the file")
+			helpers.assert_nil(read_or_nil(dir .. "/layers.toml"), "and its layer goes along")
+			local TomlWriter = require("core.text.engine.toml_codec.writer")
+			local kept = TomlWriter.remove_if_unchanged
+			TomlWriter.remove_if_unchanged = function() return false, "busy" end
+			local ok, accepted = pcall(writer.set_hold, "caps_lock", "layer", "nav")
+			TomlWriter.remove_if_unchanged = kept
+			helpers.assert_eq({ ok, accepted }, { true, false })
+			helpers.assert_eq(effective(dir .. "/tap_hold.toml").keys.caps_lock.hold_layer, "nav", "the key could not be taken back")
 			helpers.assert_type(read_or_nil(dir .. "/layers.toml"), "string", "the layer the saved key enters stays")
 		end)
 	end)

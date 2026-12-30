@@ -194,15 +194,15 @@ helpers.describe("AI submenu (linux): generation rows without the profile settin
 end)
 
 helpers.describe("AI submenu (linux): the rows of an AI that is off", function()
-	helpers.it("grays its own rows under their plain titles", function()
+	helpers.it("says on each grayed row that the AI is off", function()
 		with_menu({ enabled = false, config = "[llm]\nenabled = false\n" }, function(w)
-			local rows = w.build()
+			local rows, reason = w.build(), " — " .. tr("menu.category_off_reason"):match("^(.-)%s*:")
 			for _, title in ipairs({ tr("menu.llm.trigger_menu_title"), tr("menu.llm.display_menu_title"),
 				tr("menu.llm.nav_menu_title"), tr("menu.llm.ollama_runtime.title"),
 				string.format(tr("menu.llm.num_predictions_label"),
 					tostring(profiles(w).get("num_predictions"))) }) do
 				local row = must(rows, title)
-				helpers.assert_eq({ row.title, row.disabled }, { title, true })
+				helpers.assert_eq({ row.title, row.disabled }, { title .. reason, true })
 				helpers.assert_nil(row.menu, title)
 			end
 		end)

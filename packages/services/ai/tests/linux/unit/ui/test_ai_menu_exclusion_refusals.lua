@@ -1,10 +1,10 @@
 --- tests/unit/ai/ui/test_ai_menu_exclusion_refusals.lua
 
 --- ==============================================================================
---- MODULE: Linux AI Submenu, Excluded Applications That Are Not Saved
+--- MODULE: Linux AI Submenu, Lists of Applications That Are Not Saved
 --- DESCRIPTION:
---- Excluding an application tells the user when nothing was saved, with the
---- notice of the other trigger settings, and only once per click.
+--- Excluding an application, or choosing its prompt, tells the user when nothing
+--- was saved, once per click.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -83,6 +83,28 @@ helpers.describe("AI submenu (linux): an exclusion that is not saved", function(
 			row.fn()
 			helpers.assert_eq(w.notices, {})
 			helpers.assert_eq(w.changed, 0)
+		end)
+	end)
+end)
+
+helpers.describe("AI submenu (linux): the prompt of an application that is not saved", function()
+	local UNSAVED = { { tr("dialog.bulk_toggle.save_failed") } }
+
+	--- The rows of the prompts per application; the last one maps the application typed in.
+	local function rows(w)
+		return must(w.build(), tr("menu.profiles.per_app_overrides")).menu
+	end
+
+	helpers.it("says so when it cannot be set or cleared, and only then", function()
+		with_menu(typing_in_gimp(), function(w)
+			local set = rows(w)
+			helpers.assert_eq(w.refuse_writes(function() return set[#set].fn() end), false)
+			helpers.assert_eq(w.errors, UNSAVED)
+			helpers.assert_eq(set[#set].fn(), true)
+			local cleared = must(rows(w), "gimp  →  ")
+			helpers.assert_eq(w.errors, UNSAVED, "a saved prompt shows no error")
+			helpers.assert_eq(w.refuse_writes(cleared.fn), false)
+			helpers.assert_eq(w.errors, { UNSAVED[1], UNSAVED[1] })
 		end)
 	end)
 end)

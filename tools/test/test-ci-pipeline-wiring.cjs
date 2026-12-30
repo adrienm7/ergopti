@@ -80,6 +80,7 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const BOUND = { timeout: require('./lib/hang-bound.cjs').HANG_BOUND_MS };
 const pipeline = require('./ci-full-default.cjs');
+const archives = require('./lib/browser-archive-steps.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
@@ -663,18 +664,11 @@ const STEP_CONDITIONS = [
 		'Load the driver and its test runners': "steps.wine.outputs.installed == 'true'",
 		'Say that the driver was not loaded here': "steps.wine.outputs.installed != 'true'"
 	}).map(([name, condition]) => [ENTRY, 'windows-load', name, condition]),
-	// The shared UI job keeps its browsers' Ubuntu archives the same way, also
-	// after a stopped install, so a slow mirror's next run resumes (2026-11-05).
-	[COMMON_BOX, 'common-e2e', 'Name the used Ubuntu archive set', '${{ !cancelled() }}'],
+	// Both browsers' archives, kept even after a stopped install.
+	...archives.conditions(COMMON_BOX),
 	// The reading screenshots are kept for a visual review even when the
 	// reading assertions failed: that is when a reviewer needs them.
 	[COMMON_BOX, 'common-e2e', 'Retain the app windows reading screenshots', '${{ !cancelled() }}'],
-	[
-		COMMON_BOX,
-		'common-e2e',
-		'Save the Ubuntu archive cache',
-		"${{ !cancelled() && steps.ubuntu-apt-used.outputs.count != '0' && steps.ubuntu-apt-used.outputs.key != steps.ubuntu-apt-cache.outputs.cache-matched-key }}"
-	],
 	[
 		LINUX_BOX,
 		'test-linux',
@@ -2576,6 +2570,7 @@ function commonSiteProblems(source) {
 			scan = doc.jobs['common-site-a11y'],
 			test = doc.jobs['common-testbuild'],
 			judge = doc.jobs['common-site-judge'];
+		archives.keepDeclaredSteps(scan, test);
 		same(build.needs, ['common-site-plan'], 'Build once the sites are planned');
 		for (const [job, previous, name, timeout] of [
 			[build, 'common-site-plan', 'Build', 60],
@@ -2642,7 +2637,7 @@ function commonSiteProblems(source) {
 				},
 				'admit the whole source map before production'
 			);
-			for (const step of job.steps)
+			for (const step of archives.judgedSteps(job))
 				for (const key of ['if', 'continue-on-error'])
 					if (step[key] !== undefined) errors.push('production step ' + key);
 			same(
@@ -2688,9 +2683,10 @@ function commonSiteProblems(source) {
 			'Check the search engine rules of the production site — ${{ matrix.lot }}',
 			`set -euo pipefail\nnode ${SEO} --check "$RUNNER_TEMP/common-site-$ERGOPTI_SITE_TARGET/site"\n`
 		);
-		same(scan.steps.length, 8, 'closed accessibility shard steps');
+		same(scan.steps.length, 9, 'closed accessibility shard steps');
+		same(scan.steps[4], archives.restoreStep(), 'the scan reuses the browser archives');
 		same(
-			scan.steps[4],
+			scan.steps[5],
 			{
 				name: 'Install the accessibility scan browser',
 				'timeout-minutes': 30,
@@ -2699,7 +2695,7 @@ function commonSiteProblems(source) {
 			'the scan browser engine'
 		);
 		same(
-			scan.steps[5],
+			scan.steps[6],
 			{
 				name: 'Receive exact production site to scan',
 				uses: 'actions/download-artifact@v4',
@@ -2716,7 +2712,7 @@ function commonSiteProblems(source) {
 			'set -euo pipefail\nmkdir "$RUNNER_TEMP/site-a11y"\nnode tools/test/browser/site-accessibility.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH" --shard="$SITE_A11Y_SHARD" --raw="$RUNNER_TEMP/site-a11y/$SITE_A11Y_SHARD.json"\n'
 		);
 		same(
-			scan.steps[7],
+			scan.steps[8],
 			{
 				name: 'Retain accessibility shard results',
 				uses: 'actions/upload-artifact@v4',
@@ -2729,9 +2725,11 @@ function commonSiteProblems(source) {
 			},
 			'retain each shard result'
 		);
-		same(test.steps.length, 8, 'closed production receiving steps');
+		same(test.steps.length, 10, 'closed production receiving steps');
+		same(test.steps[4], archives.restoreStep('browser-archives'), 'tests reuse the archives');
+		same(test.steps[6], archives.KEEP_STEP, 'the archives are kept');
 		same(
-			test.steps[4],
+			test.steps[5],
 			{
 				name: 'Install production site browsers',
 				'timeout-minutes': 30,
@@ -2740,7 +2738,7 @@ function commonSiteProblems(source) {
 			'both production browser engines'
 		);
 		same(
-			test.steps[5],
+			test.steps[7],
 			{
 				name: 'Receive exact production site',
 				uses: 'actions/download-artifact@v4',
@@ -2757,7 +2755,7 @@ function commonSiteProblems(source) {
 			`set -euo pipefail\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/site-artifact-smoke.playwright.cjs "$RUNNER_TEMP/received-site/site" "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-testbuild.json"\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/site-overflow.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/site-structure.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/keyboard-operability.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nnode ${require('../lib/repo-paths.cjs').rel('tools.test')}/browser/keyboards-use-keyviz.playwright.cjs "$RUNNER_TEMP/received-site/site" "$BASE_PATH"\nmkdir "$RUNNER_TEMP/site-proof"\ncp "$RUNNER_TEMP/received-site/build.json" "$RUNNER_TEMP/site-proof/build.json"\ncp "$RUNNER_TEMP/site-testbuild.json" "$RUNNER_TEMP/site-proof/site-testbuild.json"\n`
 		);
 		same(
-			test.steps[7],
+			test.steps[9],
 			{
 				name: 'Retain production browser proof',
 				uses: 'actions/upload-artifact@v4',

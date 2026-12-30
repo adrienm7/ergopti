@@ -4204,6 +4204,7 @@
 	"mlx.install_title": "Встановлення рушія ШІ (MLX)",
 	"mlx.launcher_failed": "Запуск MLX невдалий",
 	"mlx.launcher_failed_body": "Лаунчер завершився з помилкою (код %d).",
+	"mlx.delete_fail_title": "Помилка видалення MLX",
 	"mlx.model_deleted": "Видалено (MLX)",
 	"mlx.model_incompatible": "Модель %s несумісна з mlx-lm. Виберіть іншу модель.",
 	"mlx.model_incompatible_title": "Несумісна модель MLX",

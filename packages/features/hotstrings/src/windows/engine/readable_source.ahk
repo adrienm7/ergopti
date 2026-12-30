@@ -74,6 +74,7 @@ class HotstringReadableSource {
 	}
 
 	static Split(Content) {
+		Content := TOML_VisibleNuls(Content)
 		Mark := SubStr(Content, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
 		Plain := StrReplace(TOML_LoneReturnsAsLineFeeds(SubStr(Content, StrLen(Mark) + 1)), "`r`n", "`n")
 		; The names the editor writes beside a section's settings are no damage.
@@ -177,9 +178,12 @@ class HotstringReadableSource {
 
 	/**
 	 * Whether an assignment has a value TOML knows. The reader keeps any bare text:
-	 * « "x" = » cut short, or « "x" = by the way » without its quotes.
+	 * « "x" = » cut short, or « "x" = by the way » without its quotes. It also keeps
+	 * the character a NUL was made (TOML_VisibleNuls), which nothing should type.
 	 */
 	static HasValue(Record) {
+		if InStr(ArrayJoin(Record.Path, "") . Record.Raw, TOML_VisibleNuls(Chr(0)), true)
+			return false
 		return !(Record.Value is String)
 			|| RegExMatch(Record.Raw, PersonalFileValuePattern()) > 0
 	}

@@ -4204,6 +4204,7 @@
 	"mlx.install_title": "Installerar AI-motor (MLX)",
 	"mlx.launcher_failed": "MLX-start misslyckades",
 	"mlx.launcher_failed_body": "Startaren misslyckades (kod %d).",
+	"mlx.delete_fail_title": "MLX-borttagning misslyckades",
 	"mlx.model_deleted": "Raderad (MLX)",
 	"mlx.model_incompatible": "Modell %s är inte kompatibel med mlx-lm. Välj en annan modell.",
 	"mlx.model_incompatible_title": "Inkompatibel MLX-modell",

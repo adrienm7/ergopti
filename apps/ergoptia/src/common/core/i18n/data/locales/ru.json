@@ -4204,6 +4204,7 @@
 	"mlx.install_title": "Установка движка ИИ (MLX)",
 	"mlx.launcher_failed": "Запуск MLX завершился неудачей",
 	"mlx.launcher_failed_body": "Лаунчер завершился с ошибкой (код %d).",
+	"mlx.delete_fail_title": "Ошибка удаления MLX",
 	"mlx.model_deleted": "Удалено (MLX)",
 	"mlx.model_incompatible": "Модель %s несовместима с mlx-lm. Выберите другую модель.",
 	"mlx.model_incompatible_title": "Несовместимая модель MLX",

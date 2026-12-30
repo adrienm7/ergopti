@@ -4204,6 +4204,7 @@
 	"mlx.install_title": "AI-engine installeren (MLX)",
 	"mlx.launcher_failed": "MLX starten mislukt",
 	"mlx.launcher_failed_body": "De launcher is mislukt (code %d).",
+	"mlx.delete_fail_title": "MLX-verwijdering mislukt",
 	"mlx.model_deleted": "Verwijderd (MLX)",
 	"mlx.model_incompatible": "Model %s is niet compatibel met mlx-lm. Kies een ander model.",
 	"mlx.model_incompatible_title": "Incompatibel MLX-model",

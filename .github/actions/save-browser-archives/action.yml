@@ -1,0 +1,36 @@
+# .github/actions/save-browser-archives/action.yml
+#
+# Keeps the Ubuntu archives the browsers' install used for the next run, when
+# they differ from the restored set (restore-browser-archives). Call it with
+# `if: ${{ !cancelled() }}`: a stopped install keeps the archives it completed,
+# so the next run resumes the download.
+
+name: Save browser archives
+description: Saves the signed Ubuntu archives the browsers used when the set changed.
+
+inputs:
+  matched_key:
+    description: The key restore-browser-archives found
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Name the used browser archive set
+      id: used
+      if: ${{ !cancelled() }}
+      shell: bash
+      run: |
+        set -euo pipefail
+        used=/var/cache/ergopti-ubuntu-apt-debs/used
+        count="$(find "$used" -maxdepth 1 -name '*.deb' | wc -l)"
+        digest="$(find "$used" -maxdepth 1 -name '*.deb' -printf '%f %s\n' | sort | sha256sum | cut -c1-16)"
+        echo "count=$count" >> "$GITHUB_OUTPUT"
+        echo "key=ubuntu-apt-debs-shared-ui-${{ runner.os }}-${{ runner.arch }}-$digest" >> "$GITHUB_OUTPUT"
+
+    - name: Save the browser archive cache
+      if: ${{ !cancelled() && steps.used.outputs.count != '0' && steps.used.outputs.key != inputs.matched_key }}
+      uses: actions/cache/save@v4
+      with:
+        path: /var/cache/ergopti-ubuntu-apt-debs/used
+        key: ${{ steps.used.outputs.key }}

@@ -55,6 +55,47 @@ helpers.describe("focus watch owner: ended by a frame, « ready » read with it"
 	end)
 end)
 
+helpers.describe("focus watch owner: stopped by a frame while its worker still ends", function()
+	helpers.it("reads no more of the pipe", function()
+		local state = ended(stops)
+		assert_eq({ state.reads, #state.chunks }, { 1, 0 })
+	end)
+
+	helpers.it("raises nothing when the worker had already ended", function()
+		local state
+		state = Owner.new({ on_session_left = function() state.settled = true; state.watch.stop() end })
+		assert(state.watch.start())
+		state.send("session_left")
+		assert_eq(state.watch.pump(), false)
+		assert_eq(state.reads, 1)
+	end)
+
+	helpers.it("waits no longer for an answer", function()
+		local state = Owner.new()
+		state.open()
+		state.on_wait = function() state.watch.stop() end
+		assert_eq({ state.watch.barrier(), #state.waits }, { nil, 1 })
+	end)
+
+	helpers.it("leaves the pipe of the watcher started in its place", function()
+		local state, next_pipe
+		state = Owner.new({ on_session_left = function()
+			state.settled = true
+			state.watch.stop()
+			assert(state.watch.start())
+			state.sequence, state.running, next_pipe = 0, true, true
+			state.send("ready")
+		end })
+		assert(state.watch.start())
+		state.send("session_left")
+		state.send("heartbeat")
+		state.chunks = { table.concat(state.chunks) }
+		state.watch.pump()
+		assert_eq({ next_pipe, #state.chunks }, { true, 1 }, "the new worker's first frame waits for its own read")
+		assert_eq(state.watch.pump(), true)
+	end)
+end)
+
 helpers.describe("focus watch owner: an answer that came too late", function()
 	--- An open watcher whose listener asks again as soon as the field is lost.
 	local function asking_again(ask, fields)

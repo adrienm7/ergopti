@@ -118,8 +118,7 @@ _TOML_InvalidateParseCache(Path) {
 	try {
 		if Owners.Has(Key)
 			Owners.Delete(Key)
-		if _ParseTomlCache.Has(Path)
-			_ParseTomlCache.Delete(Path)
+		_TOML_ForgetSpellings(_ParseTomlCache, Path)
 	} finally Critical(PreviousCritical)
 }
 

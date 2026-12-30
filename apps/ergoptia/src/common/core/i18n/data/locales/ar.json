@@ -4204,6 +4204,7 @@
 	"mlx.install_title": "جارٍ تثبيت محرك الذكاء الاصطناعي (MLX)",
 	"mlx.launcher_failed": "فشل تشغيل MLX",
 	"mlx.launcher_failed_body": "فشل المشغّل (الرمز %d).",
+	"mlx.delete_fail_title": "فشل حذف MLX",
 	"mlx.model_deleted": "تم الحذف (MLX)",
 	"mlx.model_incompatible": "النموذج %s غير متوافق مع mlx-lm. يرجى اختيار نموذج آخر.",
 	"mlx.model_incompatible_title": "نموذج MLX غير متوافق",

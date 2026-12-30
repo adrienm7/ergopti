@@ -1,20 +1,27 @@
-# menu (AHK)
+# menu/ui (AHK)
 
 ## Purpose
 
-Tray context menu orchestrator. Assembles the full menu from category-specific builder modules; all actionable items must go through `RegisterMenuItem` (in `lib/menu_dispatcher.ahk`) rather than raw `Menu.Add` to avoid the AHK 2.0 silent callback-drop bug. The menu is rebuilt on every tray icon click, not cached, so it always reflects current runtime state.
+Builds the Windows tray icon's menu. The rows, their order and their texts are declared once for the three systems in `common/menu/data/menu.toml`; the code here supplies what only Windows knows (native handles, live state, actions) to the renderer in `../engine/manifest_menu.ahk`.
+
+The menu is not rebuilt when the icon is clicked. A whole root is built off screen at startup and after a change that alters it, then published in one step, so a click always meets a complete menu. The heaviest submenus publish a placeholder and build their rows the first time they open (`MenuDeferOrBuild`).
 
 ## Key files
 
-| File                          | Description                                                                      |
-| ----------------------------- | -------------------------------------------------------------------------------- |
-| `init.ahk`                    | `BuildTrayMenu()` — assembles the complete tray menu; called on every tray click |
-| `menu_gestures.ahk`           | Gesture slot sub-menu builder                                                    |
-| `menu_hotstring_switches.ahk` | Hotstring category gate and « all sections » checkbox rows                       |
-| `menu_llm.ahk`                | LLM sub-menu builder (backend, model, profile, temperature)                      |
-| `menu_shortcuts.ahk`          | Shortcut-group toggles sub-menu builder                                          |
-| `menu_manifest.ahk`           | TOML-manifest-driven dynamic section loader                                      |
+| File                             | Description                                                                                         |
+| -------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `tray_menu.ahk`                  | Module index: the shared menu globals, and the includes of the builders and of each category's menu |
+| `builder/menu_init.ahk`          | `initMenu`: assembles a root from the category builders; personal shortcuts and language rows       |
+| `builder/rebuild.ahk`            | Live rebuild and publication of the root; the log-level submenu                                     |
+| `builder/submenus.ahk`           | `InitSubMenus`, the dynamic hotstrings submenu, the counters shown in the titles                    |
+| `builder/engine.ahk`             | Generic item builders, letter pickers and the toggle dispatcher every category shares               |
+| `builder/actions.ahk`            | Standalone actions: open the personal shortcuts, the logs folder, today's log, the error log        |
+| `builder/hotstring_app_rows.ahk` | The hotstring rows that list applications                                                           |
+| `builder/language_rows.ahk`      | The hotstring rows for the languages typed and the words never corrected                            |
+| `builder/tray_shortcut_hint.ahk` | The chord shown beside « Suspend », « Reload » and « Quit »                                         |
+
+The menu of a category lives with its feature (`ai/ui/menu/`, `gestures/ui/menu/`, `metrics/ui/menu/`, `layouts/ui/menu/`…), and `../engine/` holds the renderer, the dispatcher and the replay of a click made during a reload.
 
 ## Key invariant
 
-Every `Menu.Add` call that registers an action handler must go through `RegisterMenuItem` — never `Menu.Add` directly. Violating this causes the AHK 2.0 callback-drop bug where ~30–50 % of tray menu clicks are silently ignored.
+An action row goes through `RegisterMenuItem` (`../engine/dispatcher.ahk`), never through `Menu.Add` alone: AutoHotkey 2.0 can drop the callback of a native item without a word, and the dispatcher is what runs it then.

@@ -613,6 +613,10 @@ local function _build_llm(ctx)
 		--- in force, and one row per mapping that clears it. The same rows as Windows.
 		local function app_override_rows()
 			local AppOverrides = require("ai.engine.policy.app_profile_overrides")
+			local function saved(done)
+				if done ~= true then SaveFailure.present(i18n_safe, show_error) end
+				return done == true
+			end
 			local mapped = AppOverrides.rows(ProfileSettings.app_overrides())
 			local last = type(llm.get_agent_last_app) == "function" and llm.get_agent_last_app() or nil
 			local clear_rows = {}
@@ -623,7 +627,7 @@ local function _build_llm(ctx)
 					label = app .. "  →  " .. (profile and ProfileSettings.menu_label(profile, count) or profile_id),
 					action = function()
 						if not create_ready() then return false end
-						if ProfileSettings.clear_app_override(app) ~= true then return false end
+						if not saved(ProfileSettings.clear_app_override(app)) then return false end
 						refresh()
 						return true
 					end,
@@ -632,7 +636,7 @@ local function _build_llm(ctx)
 			return ManifestMenu.template_rows("llm_profile_app_override_frame", {
 				[COMMAND.LLM_PROFILE_OVERRIDE_ACTIVE_APP] = function()
 					if not create_ready() or AppOverrides.normalize_app(last) == nil then return false end
-					if ProfileSettings.set_app_override(last, effective) ~= true then return false end
+					if not saved(ProfileSettings.set_app_override(last, effective)) then return false end
 					refresh()
 					return true
 				end,
@@ -1050,7 +1054,6 @@ local function _build_llm(ctx)
 		return {
 			label = string.format(i18n_safe("menu.llm.num_predictions_label"), tostring(current)),
 			items = choices,
-			disabled = not enabled or nil,
 		}
 	end
 

@@ -47,6 +47,11 @@ helpers.describe("LLM setting compensation", function()
 			helpers.assert_eq(env.saves[2].llm_max_words, 7, "the old value is persisted again")
 			helpers.assert_eq(env.native.llm_max_words, 5)
 			helpers.assert_true(env.logged("error LLM setting 'llm_max_words' failed at 'preference save'; restoring the previous value."))
+			helpers.assert_eq(env.notes, { { title = "common.error_title", body = "dialog.bulk_toggle.save_failed", kind = "error" } },
+				"the user is told once that nothing was saved")
+			env.behaviour.save = nil
+			helpers.assert_eq(env.manager.apply_setting_transaction(opts(12)), true)
+			helpers.assert_eq(#env.notes, 1, "a saved setting adds no notice")
 		end)
 	end)
 

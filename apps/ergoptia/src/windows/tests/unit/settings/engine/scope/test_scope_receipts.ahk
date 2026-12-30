@@ -152,14 +152,20 @@ _SCR_LiveCommitStamp(Fixture, Seams, Held) {
 Test("scope receipt: a live commit without a stamp dates its backup", _SCR_Run.Bind(_SCR_LiveCommitStamp))
 
 _SCR_SettleForgets(Fixture, Seams, Held) {
-	global _ConfigTomlSnapshots
+	global _ConfigTomlSnapshots, _ParseTomlCache, _TomlFileCache, _TomlFileSectionCounts
 	Seams.Stub(ConfigTransitionRecoverOwned, (*) => _ConfigTransitionResult("ok", "recovered_new"))
-	_ConfigTomlSnapshots[Fixture.path] := "stale"
-	ConfigScopeSettleInProcess("", 0, 0, [Fixture.path])
-	Kept := _ConfigTomlSnapshots.Has(Fixture.path)
-	if Kept
-		_ConfigTomlSnapshots.Delete(Fixture.path)
-	AssertFalse(Kept, "a settled file is read again, never answered from the cache")
+	Caches := [_ConfigTomlSnapshots, _ParseTomlCache, _TomlFileCache, _TomlFileSectionCounts]
+	; Windows reads one file under each of these spellings.
+	for Spelling in [Fixture.path, StrUpper(Fixture.path), StrReplace(Fixture.path, "\", "/")] {
+		for Cache in Caches
+			Cache[Spelling] := "stale"
+		ConfigScopeSettleInProcess("", 0, 0, [Fixture.path])
+		Kept := ""
+		for Cache in Caches
+			if Cache.Has(Spelling)
+				Cache.Delete(Spelling), Kept .= " " . A_Index
+		AssertEqual("", Kept, "a settled file is read again, never answered from a cache: " . Spelling)
+	}
 }
 Test("scope receipt: a settled journal drops the cached source of its files",
 	_SCR_Run.Bind(_SCR_SettleForgets))

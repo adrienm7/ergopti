@@ -35,9 +35,10 @@ const sha = (letter) => letter.repeat(40);
 
 /** What the repository says of a set of files, asked once: the tree does not move here. */
 const answered = new Map();
+const readPorts = Impact.repositoryPortsReader();
 function portsOf(files) {
 	const key = files.join('\n');
-	if (!answered.has(key)) answered.set(key, Impact.repositoryPorts(files));
+	if (!answered.has(key)) answered.set(key, readPorts(files));
 	return answered.get(key);
 }
 

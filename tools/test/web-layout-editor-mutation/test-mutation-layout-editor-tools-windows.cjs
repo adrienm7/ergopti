@@ -190,6 +190,6 @@ test('the modifier form names its fields', async () => {
 		'Add your own modifiers (Kana, Roya, Loya…), held or locked, then layers that use them.'
 	);
 	assert.equal(page.get('#le-mod-id').getAttribute('placeholder'), 'modifier identifier');
-	assert.equal(page.get('#le-mod-keys').getAttribute('placeholder'), 'ScrollLock');
+	assert.equal(page.get('#le-mod-keys').getAttribute('placeholder'), 'IntlBackslash');
 	assert.equal(page.text('#le-mod-add'), 'Add');
 });

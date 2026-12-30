@@ -44,6 +44,33 @@ helpers.describe("keyboard hook: an engine taken out as it answers", function()
 		end)
 	end)
 
+	helpers.it("leaves the press it was answering to the hand", function()
+		ending_in("process", { { code = S, value = 1, holder = "h" } }, takes_engine_out, function(s)
+			s.armed = true
+			s.type({ A, 1 }, { A, 0 })
+			assert_eq({ s.wire, s.hook.isRunning() }, { { "30:1", "30:0" }, true })
+		end)
+	end)
+
+	helpers.it("swallows the release of a press it had taken, and that release alone", function()
+		for _, answering in ipairs({ "process", "tick" }) do
+			local session, armed
+			local function leave() if armed then armed = false; takes_engine_out(session) end end
+			local engine = Engines.new({
+				process = function() if answering == "process" then leave() end; return {} end,
+				tick = function() if answering == "tick" then leave() end; return {} end,
+			}, { has_combinations = false })
+			Dispatch.session({ engine = engine }, function(s)
+				session = s
+				s.type({ A, 1 })
+				armed = true
+				s.type({ A, 0 })
+				s.type({ A, 1 }, { A, 0 })
+				assert_eq({ s.wire, s.hook.isRunning() }, { { "30:1", "30:0" }, true }, answering)
+			end)
+		end
+	end)
+
 	helpers.it("types nothing for the time that passed", function()
 		ending_in("tick", { { code = S, value = 1, holder = "h" } }, takes_engine_out, function(s)
 			s.type({ A, 1 })

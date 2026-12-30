@@ -8,6 +8,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const browsers = require('../ci/runner/install-playwright.cjs');
+const archives = require('./lib/browser-archive-steps.cjs');
+const { rel: ownerRel } = require('../lib/repo-paths.cjs');
 
 const root = path.resolve(__dirname, '../..');
 // Each floor is the workflow's exact count of signed acquisitions, so dropping any
@@ -349,17 +351,62 @@ for (const [file, floor] of scopes) {
 const cacheOwner = fs.readFileSync(path.join(root, 'tools/ci/runner/ubuntu_apt.py'), 'utf8');
 const debCache = (cacheOwner.match(/^DEB_CACHE = Path\("([^"]+)"\)$/m) || [])[1];
 assert.ok(debCache, 'ubuntu_apt.py declares DEB_CACHE');
-const linuxWorkflow = fs.readFileSync(path.join(root, '.github/workflows/ci-linux.yml'), 'utf8');
-const cacheMentions = linuxWorkflow.match(/\/var\/cache\/ergopti-ubuntu-apt-debs[^\s"']*/g) || [];
-assert.ok(
-	cacheMentions.length >= 5,
-	'the E2E rows create, restore, prepare, name and save the cache'
-);
-for (const mention of cacheMentions)
-	assert.ok(
-		[debCache, debCache + '/used'].includes(mention),
-		'foreign archive cache path ' + mention
+for (const [rel, floor] of [
+	[ownerRel('github.workflows', 'ci-linux.yml'), 5],
+	[`${archives.ACTIONS_REL}/install-wine/action.yml`, 5],
+	[`${archives.ACTIONS_REL}/restore-browser-archives/action.yml`, 3],
+	[`${archives.ACTIONS_REL}/save-browser-archives/action.yml`, 2]
+]) {
+	const mentions =
+		fs
+			.readFileSync(path.join(root, rel), 'utf8')
+			.match(/\/var\/cache\/ergopti-ubuntu-apt-debs[^\s"']*/g) || [];
+	assert.ok(mentions.length >= floor, `${rel} names each use of the archive cache`);
+	for (const mention of mentions)
+		assert.ok([debCache, debCache + '/used'].includes(mention), 'foreign archive path ' + mention);
+}
+
+/**
+ * Lists the browser installs that fetch every archive again. On 2026-12-30 the
+ * site job had no cache, and a slow mirror held it for its 30 minutes.
+ */
+function browserArchiveProblems(text, rel) {
+	const found = [];
+	for (const job of pipeline.jobsOfText(text, rel)) {
+		const steps = pipeline.steps(job.body).map((step) => step.body);
+		const uses = (action) =>
+			steps.findIndex(
+				(body) => pipeline.stepField(body, 'uses') === `./${archives.ACTIONS_REL}/${action}`
+			);
+		const install = steps.findIndex((body) =>
+			(pipeline.runOf(body) || []).some((line) =>
+				line.includes('tools/ci/runner/install-playwright.cjs')
+			)
+		);
+		if (install === -1) continue;
+		const restored = uses('restore-browser-archives');
+		if (restored === -1 || restored > install) found.push(`${job.id}: archives not restored`);
+		// Chromium alone needs fewer archives: saving them would replace the whole set.
+		const whole = pipeline.runOf(steps[install]).some((line) => line.includes(browserCommand));
+		if (uses('save-browser-archives') > install !== whole)
+			found.push(`${job.id}: ${whole ? 'archives not kept' : 'a partial set is kept'}`);
+	}
+	return found;
+}
+const accessibilityRel = ownerRel('github.workflows', 'accessibility.yml');
+const accessibility = fs.readFileSync(path.join(root, accessibilityRel), 'utf8');
+assert.deepEqual(browserArchiveProblems(coreWorkflow, coreOwner.file), []);
+assert.deepEqual(browserArchiveProblems(accessibility, accessibilityRel), []);
+for (const [action, expected] of [
+	['restore-browser-archives', 5],
+	['save-browser-archives', 2]
+]) {
+	const without = coreWorkflow.replaceAll(
+		`./${archives.ACTIONS_REL}/${action}`,
+		'actions/checkout@v4'
 	);
+	assert.equal(browserArchiveProblems(without, coreOwner.file).length, expected, action);
+}
 
 // The locked Playwright admits only the Ubuntu releases its own host check
 // names. ubuntu-latest moved to 26.04 under it (2026-11) and every browser
@@ -409,13 +456,18 @@ const floatingRunner = coreWorkflow.replace(/runs-on: ubuntu-24\.04\b/g, 'runs-o
 assert.notEqual(floatingRunner, coreWorkflow, 'the runner mutation changes the workflow');
 assert.equal(browserRunnerProblems(floatingRunner, coreOwner.file).errors.length, 5);
 
-const result = spawnSync(
-	process.platform === 'win32' ? 'python' : 'python3',
-	['tools/ci/runner/ubuntu_apt_test.py'],
-	{ cwd: root, encoding: 'utf8' }
-);
-assert.ifError(result.error);
-assert.equal(result.signal, null);
-assert.equal(result.status, 0, result.stdout + result.stderr);
-assert.match(result.stderr, /Ran 41 tests in /);
+for (const [suite, tests] of [
+	['ubuntu_apt_test.py', 41],
+	['ubuntu_apt_slow_mirror_test.py', 9]
+]) {
+	const result = spawnSync(
+		process.platform === 'win32' ? 'python' : 'python3',
+		[ownerRel('tools.ci', `runner/${suite}`)],
+		{ cwd: root, encoding: 'utf8' }
+	);
+	assert.ifError(result.error);
+	assert.equal(result.signal, null);
+	assert.equal(result.status, 0, result.stdout + result.stderr);
+	assert.ok(result.stderr.includes(`Ran ${tests} tests in `), result.stderr);
+}
 console.log('PASS: signed Ubuntu host acquisition, failure controls and workflow mutations');

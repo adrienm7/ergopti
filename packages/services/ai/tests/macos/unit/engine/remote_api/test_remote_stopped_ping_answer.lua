@@ -30,6 +30,18 @@ helpers.describe("remote warmup: the late answer of an earlier ping", function()
 			end)
 		end)
 	end
+
+	helpers.it("logs no refusal for a good answer to a backend already ready", function()
+		World.with(nil, function(world)
+			world.select(Cases.entry("a"))
+			world.remote.warmup("m")
+			local ping = world.last()
+			world.reply(ping, 200, MODELS)
+			helpers.assert_eq(world.remote.is_ready(), true)
+			world.reply(ping, 200, MODELS)
+			helpers.assert_eq(world.logged("warn", "invalid models response"), 0)
+		end)
+	end)
 end)
 
 return true
