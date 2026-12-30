@@ -249,9 +249,9 @@ async function ourRow() {
 		ask.attributes['aria-label'].toLowerCase().includes(ask.text.toLowerCase()),
 		'its name holds the words it shows'
 	);
-	const note = byAttribute(row.inner, 'div', 'id', ask.attributes.popovertarget);
+	const note = byAttribute(row.inner, 'ul', 'id', ask.attributes.popovertarget);
 	assert.notEqual(note.attributes.popover, undefined, 'the note opens without a script');
-	assert.deepEqual(texts(note.inner, 'p'), ['Not on Android yet.', 'One layer.']);
+	assert.deepEqual(texts(note.inner, 'li'), ['Not on Android yet.', 'One layer.']);
 	const page = await on('fr', 'FeatureTable', { ...props, ours: { ...OURS, page: '/ergopti' } });
 	assert.deepEqual(hrefs(only(page.out, 'thead').inner), ['/fr/ergopti'], 'no card: its page');
 }

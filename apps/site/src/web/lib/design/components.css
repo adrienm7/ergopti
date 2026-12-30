@@ -1176,12 +1176,6 @@
 		text-underline-offset: 0.2em;
 	}
 
-	/* A few words: neither justified nor cut. */
-	.reasons p {
-		hyphens: manual;
-		text-align: start;
-	}
-
 	@media screen {
 		@supports selector(:popover-open) {
 			.reasons {

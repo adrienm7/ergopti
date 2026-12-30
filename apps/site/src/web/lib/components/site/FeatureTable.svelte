@@ -30,9 +30,9 @@ paper, the note is simply there.
 		aria-label={t('compare.table.why', { feature: t(`compare.features.${id}`) })}
 		>{t(`compare.table.${answers[id]}`)}</button
 	>
-	<div class="reasons" id="why-{id}" popover>
-		{#each details[id] as reason (reason)}<p>{reason}</p>{/each}
-	</div>
+	<ul class="reasons" id="why-{id}" popover>
+		{#each details[id] as reason (reason)}<li>{reason}</li>{/each}
+	</ul>
 {/snippet}
 
 {#snippet line(entry)}
