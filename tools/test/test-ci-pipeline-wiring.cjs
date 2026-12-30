@@ -6577,6 +6577,7 @@ const MAC_REPORTER_CELLS = require('../ci/verdicts/macos-stage-roles.cjs')
 		run_id: '1',
 		event_name: 'push',
 		release: false,
+		complete: false,
 		scenarios: ['clean']
 	})
 	.filter((cell) => cell.role === 'launcher-native');
