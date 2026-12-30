@@ -40,12 +40,14 @@ const { execFileSync, spawnSync } = require('node:child_process');
 const Plan = require('./plan.cjs');
 const Edits = require('./edits.cjs');
 const { TREES_REL } = require('../../lib/paths.cjs');
+const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
+const { escapeRegExp } = require('../../lib/text/text-escape.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
+const ROOT = REPO_ROOT;
 const PREFIX = `${TREES_REL}/`;
 
 function git(...args) {
-	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+	return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', maxBuffer: Infinity });
 }
 
 // Windows refuses a command line over 32,767 characters, and a step of a
@@ -94,6 +96,26 @@ function isIgnored(repoPath) {
 // The kinds whose new token newPathToken spells from the referencing file's
 // place; every other kind carries its new text in the row.
 const SPELLED_KINDS = new Set(['path', 'dir', 'dir-successor', 'dir-split-prose', 'dir-split']);
+// The kinds whose old token is long enough to name one site: it is replaced as
+// written wherever it stands, without a look at what surrounds it.
+const SWAPPED_KINDS = new Set([
+	'lua-rewrite',
+	'lua-tail',
+	'lua-climb',
+	'folder-edit',
+	'lua-module-quoted',
+	'lua-module-member',
+	'lua-module-list',
+	'lua-prefix-pattern',
+	'scope-split',
+	'shared-prefix',
+	'source-check',
+	'tree-list',
+	'lua-concat',
+	'ahk-scriptdir',
+	'join',
+	'join-successor'
+]);
 
 /** Builds the new spelling of a path token in the form it was written. */
 function newPathToken(row, movedRepo) {
@@ -237,37 +259,15 @@ function rewriteText(text, rows, movedRepo, file) {
 		// A sentence naming a folder that scatters stays as written; the
 		// review list of the step names it.
 		if (row.new === Plan.SPLIT) continue;
-		const esc = row.old.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-		if (row.kind === 'lua-rewrite') {
-			if (!text.includes(row.old))
-				throw new Error(`${file}: the listed runtime edit no longer matches`);
+		if (row.kind === 'lua-rewrite' && !text.includes(row.old))
+			throw new Error(`${file}: the listed runtime edit no longer matches`);
+		if (SWAPPED_KINDS.has(row.kind)) {
 			swap(row.old, row.new);
 			continue;
 		}
-		if (
-			[
-				'lua-tail',
-				'lua-climb',
-				'folder-edit',
-				'lua-module-quoted',
-				'lua-module-member',
-				'scope-split',
-				'shared-prefix',
-				'source-check',
-				'tree-list',
-				'lua-concat',
-				'ahk-scriptdir'
-			].includes(row.kind)
-		) {
-			swap(row.old, row.new);
-			continue;
-		}
+		const esc = escapeRegExp(row.old);
 		if (row.kind === 'lua-module-field') {
 			text = text.replace(new RegExp(`${esc}(?!\\w)`, 'g'), () => hold(row.new));
-			continue;
-		}
-		if (row.kind === 'lua-module-list') {
-			swap(row.old, row.new);
 			continue;
 		}
 		if (row.kind === 'lua-module-inline') {
@@ -277,15 +277,6 @@ function rewriteText(text, rows, movedRepo, file) {
 		}
 		if (row.kind === 'path-regex') {
 			text = text.replace(new RegExp(`(?<![\\w\\\\])${esc}(?![\\w])`, 'g'), () => hold(row.new));
-			continue;
-		}
-		// A module-prefix sweep literal moves whole, or is held whole (Plan).
-		if (row.kind === 'lua-prefix-pattern') {
-			swap(row.old, row.new);
-			continue;
-		}
-		if (row.kind === 'join' || row.kind === 'join-successor') {
-			swap(row.old, row.new);
 			continue;
 		}
 		if (row.kind === 'lua-module-escaped') {

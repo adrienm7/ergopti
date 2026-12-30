@@ -66,7 +66,6 @@ function run(cmd, args, options = {}) {
 	const started = Date.now();
 	const result = spawnSync(cmd, args, {
 		cwd: ROOT,
-		encoding: 'utf8',
 		maxBuffer: Infinity,
 		shell: options.shell || needsShell(cmd),
 		env: { ...process.env, ...options.env }
@@ -74,7 +73,7 @@ function run(cmd, args, options = {}) {
 	// Both are null when the command could not start.
 	const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
 	return {
-		command: options.shell ? cmd : [cmd, ...args].join(' '),
+		command: [cmd, ...args].join(' '),
 		status: result.status ?? -1,
 		seconds: inSeconds(Date.now() - started),
 		tail: output.split('\n').slice(-40).join('\n'),
