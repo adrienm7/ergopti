@@ -1016,7 +1016,7 @@ function Remove-OllamaEarlierVersions($Root, $Source, [string]$Ticket) {
 			if (-not $closed) { throw 'The moved version retains its directory close debt.' }
 			[void](Remove-OllamaPreparedStage $Root $receipt.ticket $receipt.identity $digest)
 			$journal = Open-OllamaReadFile $journalPath $true
-			Remove-OllamaExactFile $journal
+			try { Remove-OllamaExactFile $journal } finally { $journal.Dispose() }
 			$removed.Add($entry.Name)
 		} catch {
 			$kept.Add([ordered]@{ name = $entry.Name; error = $_.Exception.Message })

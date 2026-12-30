@@ -30,7 +30,8 @@ const TOGETHER = Math.max(1, Math.min(4, os.availableParallelism()));
 function run(file) {
 	const args = ['-NoProfile', '-NonInteractive', '-File', path.join(FOLDER, file)];
 	return new Promise((resolve, reject) => {
-		const child = spawn('pwsh', args, { timeout: HANG_BOUND_MS });
+		const env = { ...process.env, POWERSHELL_TELEMETRY_OPTOUT: '1' };
+		const child = spawn('pwsh', args, { timeout: HANG_BOUND_MS, env });
 		const said = [];
 		for (const stream of [child.stdout, child.stderr]) stream.on('data', (part) => said.push(part));
 		child.on('error', reject);
