@@ -11,7 +11,9 @@
  * 1. A button lists how the names of the files it accepts end, the preferred
  *    first: the macOS app has had two names, and its link then opens the file.
  * 2. A file the stable release does not carry is looked for in the newest releases,
- *    prereleases included. When none has it, its button says so and leads nowhere.
+ *    prereleases included, where the page names them: the development site
+ *    does, the site itself offers stable files alone. When none has it, its
+ *    button says so and leads nowhere.
  * 3. When GitHub does not answer (offline, blocked, too many requests), each
  *    button keeps the working link the page came with, without a size.
  * ==============================================================================
@@ -81,6 +83,7 @@ async function fill(assets) {
 		const file = fileOf(button, assets);
 		if (file) give(button, file);
 		else if (button.dataset.releases) lacking.push(button);
+		else if (button.dataset.missing) withdraw(button);
 	}
 	if (lacking.length > 0) await search(lacking);
 }

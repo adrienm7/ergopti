@@ -256,6 +256,18 @@ async function checksOptionalFile() {
 	assert.equal(none.button.textContent, 'None yet');
 	assert.equal('href' in none.button, false);
 
+	// The site itself names no list: it offers stable files alone, and asks for nothing more.
+	const button = new Element('a', {
+		dataset: { files: '.ipa', found: 'Download', missing: 'None yet' },
+		href: 'fallback',
+		removeAttribute(name) {
+			delete this[name];
+		}
+	});
+	const alone = await optional(stable, [], button);
+	assert.deepEqual(alone.urls, ['https://api.test/latest']);
+	assert.deepEqual([button.textContent, 'href' in button], ['None yet', false]);
+
 	// A refused list of releases leaves that button alone, and the ones after it are still filled.
 	const next = new Element('a', { dataset: { files: '.exe' }, href: 'fallback' });
 	const refused = await optional(lacking, null, next);

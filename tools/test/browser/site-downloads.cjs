@@ -133,11 +133,12 @@ async function exerciseDistribution(browser, address) {
 }
 
 /**
- * The Android button takes its file from the stable release, else from the newest prerelease that
- * has it, and says when none does. When nothing answers it leads to the list of the releases,
+ * The Android button takes its file from the stable release. On a copy of the site, such as the
+ * development one, it then looks in the newest prerelease that has it; the site itself offers
+ * stable files alone. It says when none has it. When nothing answers it leads to the list of the releases,
  * never to a file that may not exist.
  */
-async function exerciseAndroid(browser, address, routes) {
+async function exerciseAndroid(browser, address, routes, copy) {
 	const name = `${products.name('app', 'asset_stem')}-android.apk`;
 	const carrying = (tag, file = name) => ({
 		assets: [
@@ -151,11 +152,13 @@ async function exerciseAndroid(browser, address, routes) {
 	const without = carrying('v9.9.9', `${name}.sha256`);
 	const found = `Download for Android${STAGE && ` (${STAGE})`} 2.5 MB`;
 	const unknown = ['See the published files', /\/releases$/];
+	const none = ['No APK published yet', /^$/];
+	const prereleases = [without, carrying('v9.9.9-dev.3'), carrying('v9.9.9-dev.2')];
 	for (const [stable, newest, text, target] of [
 		[carrying('v9.9.9'), null, found, /\/v9\.9\.9\/[^/]+\.apk$/],
-		[without, [without, carrying('v9.9.9-dev.3'), carrying('v9.9.9-dev.2')], found, /-dev\.3\//],
-		[without, [without], 'No APK published yet', /^$/],
-		[without, null, ...unknown],
+		[without, prereleases, ...(copy ? [found, /-dev\.3\//] : none)],
+		[without, [without], ...none],
+		[without, null, ...(copy ? unknown : none)],
 		[null, null, ...unknown]
 	])
 		await withVisitor(browser, 'Android 15; Mobile; rv:140.0', {}, async (page) => {
@@ -201,7 +204,12 @@ async function exerciseSiteDownloads(page, origin, basePath, appRoute) {
 	const address = origin + basePath;
 	await exerciseMainButton(browser, address, ['/', appRoute]);
 	await exerciseDistribution(browser, address);
-	await exerciseAndroid(browser, address, ['/download', '/download/android', appRoute]);
+	await exerciseAndroid(
+		browser,
+		address,
+		['/download', '/download/android', appRoute],
+		basePath !== ''
+	);
 	await exerciseWithoutScript(browser, address);
 }
 

@@ -290,7 +290,7 @@ async function downloads() {
  * A file not every release has: the button says where to look until the script has found it,
  * and carries what it then says, with the release stage.
  */
-function optionalFile(link, { t, navigation }, href, names) {
+function optionalFile(link, { t }, href, names, releases) {
 	const stage = ' (alpha)';
 	const found = t('app.download.android.action', { stage });
 	assert.ok(found.endsWith(stage));
@@ -298,13 +298,23 @@ function optionalFile(link, { t, navigation }, href, names) {
 		['href', 'data-files', 'data-releases', 'data-found', 'data-missing'].map(
 			(name) => link.attributes[name]
 		),
-		[href, names, navigation.NEWEST_RELEASES_API, found, t('app.download.android.missing')]
+		[href, names, releases, found, t('app.download.android.missing')]
 	);
 	assert.equal(link.text, t('app.download.android.unknown'));
 }
 
-/** The last link lists every file of the release. */
+/** Where a file may be, by the kind of site; the last link lists every file of the release. */
 async function downloadsAll() {
+	// A copy of the site, such as the development one, also looks in the prereleases.
+	const copy = await rendered(
+		'en',
+		'Downloads',
+		{ systems: SYSTEMS },
+		{ page: { params: {}, route: { id: '/' }, data: { original: 'https://site.test' } } }
+	);
+	const button = elements(copy.html, 'a').find((link) => link.attributes.href === '/all');
+	optionalFile(button, copy, '/all', 'a.apk', copy.navigation.NEWEST_RELEASES_API);
+
 	const page = await rendered('en', 'Downloads', { systems: [SYSTEMS[0]] });
 	const all = elements(page.html, 'a').at(-1);
 	assert.equal(all.attributes.href, page.navigation.LATEST_RELEASE);
