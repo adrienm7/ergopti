@@ -39,7 +39,8 @@ test('every language of the tool has a lister for its extension', () => {
 		'.lua',
 		'.mjs',
 		'.py',
-		'.sh'
+		'.sh',
+		'.swift'
 	]);
 });
 
