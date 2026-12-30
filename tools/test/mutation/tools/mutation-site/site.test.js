@@ -12,6 +12,7 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { ROOT, SITE } from '../../../../mutation/modules/svelte-site/paths.mjs';
 import {
@@ -208,7 +209,7 @@ test('a module of the site has a state of its own in each site', async () => {
 	];
 	assert.equal(one.layoutSrc, again.layoutSrc);
 	assert.notEqual(one.layoutSrc, two.layoutSrc);
-	const direct = await import(path.join(SITE, LINK));
+	const direct = await import(pathToFileURL(path.join(SITE, LINK)).href);
 	assert.notEqual(direct.layoutSrc, one.layoutSrc);
 	assert.equal(direct.TRY_DEFAULT_LAYOUT, 'ergopti');
 	const read = await first.import(`${LINK}?raw`);

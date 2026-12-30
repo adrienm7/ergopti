@@ -14,6 +14,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { expandGlobs } from '../../../../mutation/modules/svelte-site/glob.mjs';
 import { ROOT, SITE } from '../../../../mutation/modules/svelte-site/paths.mjs';
@@ -46,7 +47,7 @@ async function run(code, names = {}) {
 	globalThis.globNames = names;
 	const head = Object.keys(names).map((name) => `const ${name} = globalThis.globNames.${name};`);
 	fs.writeFileSync(file, `${head.join('')}${expandGlobs(code, IMPORTER).code}`);
-	return import(file);
+	return import(pathToFileURL(file).href);
 }
 
 /** What `import.meta.glob(…)` gives for some arguments, each file by what it loads. */

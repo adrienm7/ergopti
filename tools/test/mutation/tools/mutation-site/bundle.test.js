@@ -96,13 +96,14 @@ test('another component, variable, stub or list of modules is another build', as
 	const asked = {
 		component: COMPONENT,
 		modules: [],
-		env: { A: 'x' },
+		// No earlier run of this test asked for the same.
+		env: { A: 'x', FOLDER },
 		stubs: { own: { default: 1 } }
 	};
 	const all = [
 		asked,
 		{ ...asked, component: { source: `${COMPONENT.source}!` } },
-		{ ...asked, env: { A: 'y' } },
+		{ ...asked, env: { A: 'y', FOLDER } },
 		{ ...asked, stubs: { own: { default: 2 } } },
 		{ ...asked, stubs: { ...asked.stubs, other: { default: 2 } } },
 		{ ...asked, modules: ['b.js'] }

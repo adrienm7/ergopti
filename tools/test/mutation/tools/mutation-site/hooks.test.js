@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import { getCompileCacheDir } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import { CACHE } from '../../../../mutation/modules/svelte-site/compile.mjs';
 import { fileAddress, SITE } from '../../../../mutation/modules/svelte-site/paths.mjs';
@@ -44,7 +45,7 @@ async function imported(specifier, { attributes = '', from = '.', names = 'own' 
 		file,
 		`import ${names} from ${JSON.stringify(specifier)}${attributes};\nexport default own;`
 	);
-	return (await import(file)).default;
+	return (await import(pathToFileURL(file).href)).default;
 }
 
 test('an ending is found as Vite finds it, the file named first', async () => {
