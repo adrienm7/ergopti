@@ -1633,20 +1633,6 @@
 			"complex_function": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/linux/shortcuts/ui/action_picker/bridge.lua": {
-			"complex_function": 3,
-			"long_file": 1,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/linux/shortcuts/ui/menu/shortcuts.lua": {
-			"complex_function": 4,
-			"duplicate_block": 1,
-			"long_file": 5,
-			"long_function": 3
-		},
-		"apps/ergoptia/src/linux/shortcuts/ui/user_action_editor.lua": {
-			"import_cycle": 1
-		},
 		"apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua": {
 			"complex_function": 1,
 			"long_function": 1
@@ -3964,30 +3950,6 @@
 		},
 		"apps/ergoptia/src/macos/settings/ui/menu/unused_keys_cleanup.lua": {
 			"import_cycle": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/action_picker/init.lua": {
-			"complex_function": 4,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/menu/scope.lua": {
-			"complex_function": 2,
-			"import_cycle": 1,
-			"long_function": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/menu/shortcuts.lua": {
-			"complex_function": 5,
-			"duplicate_block": 2,
-			"long_file": 5,
-			"long_function": 2
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/menu/user_workflows.lua": {
-			"duplicate_block": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/menu/utils.lua": {
-			"complex_function": 6,
-			"duplicate_block": 1,
-			"import_cycle": 1,
-			"long_file": 3
 		},
 		"apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua": {
 			"complex_function": 1,
@@ -8639,6 +8601,20 @@
 			"complex_function": 3,
 			"long_file": 1
 		},
+		"packages/features/shortcuts/src/linux/ui/action_picker/bridge.lua": {
+			"complex_function": 3,
+			"long_file": 1,
+			"long_function": 2
+		},
+		"packages/features/shortcuts/src/linux/ui/menu/shortcuts.lua": {
+			"complex_function": 4,
+			"duplicate_block": 1,
+			"long_file": 5,
+			"long_function": 3
+		},
+		"packages/features/shortcuts/src/linux/ui/user_action_editor.lua": {
+			"import_cycle": 1
+		},
 		"packages/features/shortcuts/src/macos/adapters/physical_history_context.lua": {
 			"complex_function": 1,
 			"long_function": 1
@@ -8686,6 +8662,30 @@
 		},
 		"packages/features/shortcuts/src/macos/engine/tap_keys.lua": {
 			"import_cycle": 1
+		},
+		"packages/features/shortcuts/src/macos/ui/action_picker/init.lua": {
+			"complex_function": 4,
+			"long_function": 2
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/scope.lua": {
+			"complex_function": 2,
+			"import_cycle": 1,
+			"long_function": 1
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/shortcuts.lua": {
+			"complex_function": 5,
+			"duplicate_block": 2,
+			"long_file": 5,
+			"long_function": 2
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/user_workflows.lua": {
+			"duplicate_block": 1
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/utils.lua": {
+			"complex_function": 6,
+			"duplicate_block": 1,
+			"import_cycle": 1,
+			"long_file": 3
 		},
 		"packages/features/shortcuts/tests/linux/unit/actions/test_catalogue_parity.lua": {
 			"long_file": 1,

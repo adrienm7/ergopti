@@ -159,11 +159,11 @@ local function make_wrap_item(s, shortcuts, ctx)
 	-- Any symbol the layout types wraps the selection, AltGr or not: Ergopti puts
 	-- them on AltGr, other layouts elsewhere, so the trigger names no key.
 	local trigger = i18n.get("menu.shortcuts.selection_symbol")
-	-- The wrap row reads as its behaviour alone, « Taper un symbole encadre la
+	-- The wrap row reads as its behavior alone, « Taper un symbole encadre la
 	-- sélection », as on Windows and Linux: its trigger is any typed symbol, so
 	-- a trigger prefix only repeated it (the maintainer's wording, 2026-09-30).
 	-- Provider data since 2026-08-07: the shared renderer's `group` branch
-	-- materialises `items` the same way a `list` row's provider rows are, so a
+	-- materializes `items` the same way a `list` row's provider rows are, so a
 	-- group builder no longer has to assemble the driver's own tree.
 	return {
 		label    = desc ~= "" and desc or trigger,
@@ -647,7 +647,7 @@ function M.build(ctx)
 
 	--- « Raccourcis de gestion du script », declared by script_control_group
 	--- as on every driver: the chords' switch, the restore of their preset,
-	--- the clear to the system's behaviour, then one row per slot. The restore
+	--- the clear to the system's behavior, then one row per slot. The restore
 	--- and the clear apply at once, without a question, through the Shortcuts
 	--- scope owner and its backup. The title is ticked from the switch.
 	--- @return table|nil rows Rendered rows for the group, nil without the module.
@@ -771,7 +771,7 @@ function M.build(ctx)
 			if not external_rows then return {} end
 			for _, row in ipairs(external_rows) do
 				-- « <extension> (n) »: the admitted entries of its menu, separators
-				-- and greyed rows aside (maintainer, 2026-12-21, as every Shortcuts
+				-- and grayed rows aside (maintainer, 2026-12-21, as every Shortcuts
 				-- submenu counts).
 				-- It reads the rows the admission produced, never the raw items.
 				row.label = row.label .. " (" .. Labels.fmt_count(MenuCounts.extension_entries(row.items)) .. ")"
@@ -783,7 +783,7 @@ function M.build(ctx)
 
 	--- Opens the personal-shortcuts file. The ROW is the manifest's — a `command`
 	--- since 2026-08-08, because a static label and a click is exactly what a
-	--- declaration carries — so this is only the behaviour behind it.
+	--- declaration carries — so this is only the behavior behind it.
 	local function cmd_edit_shortcuts()
 		local acts = ctx.actions
 		if type(acts) == "table" and type(acts.open_personal_shortcuts) == "function" then
@@ -823,7 +823,7 @@ function M.build(ctx)
 		[require("settings.engine.keys").LEAF.SCRIPT_CONTROL] = script_control_group,
 		-- « Raccourcis personnels », declared by personal_shortcuts_group: one
 		-- switch per part the personal file registered
-		-- (shortcuts/engine/personal_features.lua), or the greyed hint when it
+		-- (shortcuts/engine/personal_features.lua), or the grayed hint when it
 		-- registered none. « ↳ Éditer le fichier… » is its child row here.
 		["personal_shortcuts"] = function()
 			return ManifestMenu.build("personal_shortcuts_group", "Shortcuts", nil, nil, ctx, {
@@ -889,7 +889,7 @@ function M.build(ctx)
 			})
 		end,
 		-- The number-row tap keys, named by what each types under the current
-		-- input source. Never greyed: with the category off they stay editable,
+		-- input source. Never grayed: with the category off they stay editable,
 		-- so a key can be set up before shortcuts are switched on, and while
 		-- paused an edit is kept by reconcile_tap_keys and bound on resume (EDD-1).
 		tap_keys = function(_ctx)
@@ -981,7 +981,7 @@ function M.build(ctx)
 
 	local s_menu = ManifestMenu.build("shortcuts_menu", "Shortcuts", dyn_handlers, group_builders, sc_ctx, list_providers)
 	local item = receive(s_menu, { shortcuts_enabled = function() return state.shortcuts or nil end })
-	-- A pause does not grey the parent: a pause stops typing, not configuration
+	-- A pause does not gray the parent: a pause stops typing, not configuration
 	-- (EDD-1, maintainer decision 2026-11-12).
 	return require("menu.ui.builder.accessibility_rows").decorate(item)
 end

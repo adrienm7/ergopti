@@ -12,7 +12,7 @@
 --- FEATURES & RATIONALE:
 --- 1. A write is conditional on the bytes it was computed from, so an edit made
 ---    elsewhere in between is never overwritten.
---- 2. An action that needs a value stays listed and greyed, with the reason:
+--- 2. An action that needs a value stays listed and grayed, with the reason:
 ---    this window has no place to ask for it.
 --- 3. Works while paused, as every configuration window does (EDD-1).
 --- ==============================================================================
@@ -56,7 +56,7 @@ end
 local function pick(trigger, current, on_picked)
 	local gestures = require("gestures.engine")
 	local items = require("layouts.ui.menu.keyboard_slots").build_action_items(gestures)
-	-- Greys the actions whose requirement is absent (the AI switched off).
+	-- Grays the actions whose requirement is absent (the AI switched off).
 	require("shortcuts.ui.menu.utils").picker_parameter_fields(gestures, items)
 	EveryAction.grey_valued(items, gestures.get_action_parameter_spec, I18n.get)
 	return require("shortcuts.ui.action_picker").open({

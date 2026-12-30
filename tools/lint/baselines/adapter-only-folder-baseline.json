@@ -1233,12 +1233,6 @@
 			"text": 2,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/linux/shortcuts/ui/menu/shortcuts.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/linux/shortcuts/ui/sequences_editor.lua": {
-			"text": 1
-		},
 		"apps/ergoptia/src/linux/tap_hold/ui/dance_rows.lua": {
 			"text": 1
 		},
@@ -2085,21 +2079,6 @@
 		"apps/ergoptia/src/macos/settings/ui/menu/unused_keys_cleanup.lua": {
 			"text": 1
 		},
-		"apps/ergoptia/src/macos/shortcuts/ui/action_picker/init.lua": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/menu/scope.lua": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/menu/utils.lua": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/script_action_picker.lua": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/shortcuts/ui/sequences_editor.lua": {
-			"text": 1
-		},
 		"apps/ergoptia/src/macos/tap_hold/ui/home_row.lua": {
 			"text": 1
 		},
@@ -2871,18 +2850,6 @@
 			"number_constant": 1,
 			"regex": 2,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk": {
-			"number_constant": 3
-		},
-		"apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk": {
-			"regex": 1,
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk": {
-			"regex": 1,
-			"text": 1,
-			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/tap_hold/ui/home_row_window.ahk": {
 			"word_list": 2
@@ -4009,6 +3976,12 @@
 			"text": 2,
 			"word_list": 1
 		},
+		"packages/features/shortcuts/src/linux/ui/menu/shortcuts.lua": {
+			"text": 1
+		},
+		"packages/features/shortcuts/src/linux/ui/sequences_editor.lua": {
+			"text": 1
+		},
 		"packages/features/shortcuts/src/macos/adapters/physical_history_context.lua": {
 			"text": 1
 		},
@@ -4048,6 +4021,21 @@
 		"packages/features/shortcuts/src/macos/engine/tap_keys.lua": {
 			"text": 2
 		},
+		"packages/features/shortcuts/src/macos/ui/action_picker/init.lua": {
+			"text": 3
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/scope.lua": {
+			"text": 5
+		},
+		"packages/features/shortcuts/src/macos/ui/menu/utils.lua": {
+			"word_list": 1
+		},
+		"packages/features/shortcuts/src/macos/ui/script_action_picker.lua": {
+			"text": 1
+		},
+		"packages/features/shortcuts/src/macos/ui/sequences_editor.lua": {
+			"text": 1
+		},
 		"packages/features/shortcuts/src/windows/engine/auto_click_policy.ahk": {
 			"word_list": 1
 		},
@@ -4084,6 +4072,18 @@
 		},
 		"packages/features/shortcuts/src/windows/shared/star_slot.ahk": {
 			"word_list": 1
+		},
+		"packages/features/shortcuts/src/windows/ui/action_picker_webview.ahk": {
+			"number_constant": 3
+		},
+		"packages/features/shortcuts/src/windows/ui/menu/shortcuts.ahk": {
+			"regex": 1,
+			"text": 2
+		},
+		"packages/features/shortcuts/src/windows/ui/sequences_editor.ahk": {
+			"regex": 1,
+			"text": 1,
+			"word_list": 2
 		},
 		"packages/features/tap-hold/src/android/engine/Bound.java": {
 			"text": 1,
