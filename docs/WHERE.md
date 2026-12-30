@@ -126,6 +126,7 @@ Corrects a finished word from the words before it, completes the word being type
 - Change how words are predicted and corrected in context (Android): [`packages/features/dictionary/src/android/engine`](../packages/features/dictionary/src/android/engine)
 - Change the same on iOS, whose answers must stay those of Android: [`packages/features/dictionary/src/ios/engine`](../packages/features/dictionary/src/ios/engine)
 - Change what is learned from the user (every system: the Windows and Android files are generated): [`packages/features/dictionary/src/common/engine/learned.lua`](../packages/features/dictionary/src/common/engine/learned.lua)
+- Change which languages are corrected when the user chose none (the Windows file is generated): [`packages/features/dictionary/src/common/engine/system_languages.lua`](../packages/features/dictionary/src/common/engine/system_languages.lua)
 - Add a case of learned words every system replays: [`packages/features/dictionary/tests/common/unit/learned_vectors.json`](../packages/features/dictionary/tests/common/unit/learned_vectors.json)
 
 ### editor

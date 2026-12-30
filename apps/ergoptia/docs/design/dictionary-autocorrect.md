@@ -5,8 +5,8 @@
 A third text layer next to the hand-written hotstring catalogues and the AI
 predictions: offline, driven by word lists, the same engine as the phones. It
 corrects a finished word from the words before it, offers how the word being
-typed ends, and learns the user's own words. It is off by default on Windows,
-macOS and Linux.
+typed ends, and learns the user's own words. The correction is on by default on
+Windows, macOS and Linux, in the languages of the computer; the completion is off.
 
 ## Sources and licenses
 
@@ -56,7 +56,8 @@ asked for again every `word_files_retry_ms`, as long as the language is written.
 
 Until every language offered or typed is loaded, the layer corrects nothing and
 completes nothing (decided by the maintainer on 2026-12-29): a word of a language
-without its words would be taken for a mistake. Under the languages, the menu
+without its words would be taken for a mistake. The words of a new
+installation come by themselves at its first start. Under the languages, the menu
 names those whose words still come and those this version has no words for.
 
 Loading never blocks the boot: it starts after « ready », when the layer is on,
@@ -128,8 +129,14 @@ window, an excluded application or a private expansion is learned.
 
 ## Languages
 
-- `hotstrings.dictionary.languages` (default `["fr"]`): the languages whose words
-  the layer may produce, among those of `word_downloads.json`.
+- `hotstrings.dictionary.languages`: the languages whose words the layer may
+  produce, among those of `word_downloads.json`. The default, `["system"]`, stands for
+  the languages of the computer that have words; none of them has, and the layer stays
+  silent. A list the user chose always wins, an empty one included.
+- What « the languages of the computer » are, by `system_languages.lua` (generated for
+  Windows) from what each system says: macOS the languages of its settings, in their
+  order; Windows its own, then those the user added keyboards for; Linux the locale of the
+  session. A keyboard on macOS and Linux names its keys, not a language: it is not read.
 - The languages typed (`hotstrings.typed_languages`, `typed_languages_apps`), of
   every application: a word of any of them is never corrected.
 - A typed language no release has words for keeps the layer silent, everywhere:
@@ -151,12 +158,12 @@ window, an excluded application or a private expansion is learned.
 
 ## Settings and menu
 
-Manifest section `hotstrings.dictionary`, whose rows and defaults are the phone's
-except the first, off until the maintainer decides otherwise:
+Manifest section `hotstrings.dictionary`, whose rows and defaults are the phone's,
+and the languages of the computer:
 
 | Leaf            | Row                                            | Default  |
 | --------------- | ---------------------------------------------- | -------- |
-| `correct`       | typed (`auto`), only offered (`offer`), `off`  | `off`    |
+| `correct`       | typed (`auto`), only offered (`offer`), `off`  | `auto`   |
 | `correct_send`  | the last word, before Enter, Tab or a shortcut | on       |
 | `grammar`       | agreements, once the next word is known        | on       |
 | `completion`    | the end of the word, in the bubble             | off      |
@@ -165,7 +172,7 @@ except the first, off until the maintainer decides otherwise:
 | `learn_next`    | the word that usually follows, after a space   | on       |
 | `words_bold`    | how sure a correction must be                  | `normal` |
 | `words_mild`    | no coarse word is offered or typed             | off      |
-| `languages`     | a check per language with words                | `["fr"]` |
+| `languages`     | those of the computer, or a check per language | `system` |
 | `disabled_apps` | « Désactiver dans <application> »              | none     |
 
 The ids of the rows, what they write and what they show come from one place per

@@ -6,8 +6,8 @@
 ; The choices of the dictionary group (common/menu/data/menu.toml), and the
 ; data of the `hotstring_dictionary_languages` list row of
 ; common/menu/data/menu.toml, the rows macOS and Linux draw from
-; common/dictionary/engine/menu_rows.lua: « Langues du dictionnaire » with a
-; checkbox per language with words, the languages that wait for their words, then « Désactiver dans <application> » for
+; common/dictionary/engine/menu_rows.lua: « Langues du dictionnaire » with
+; « Langues de l’ordinateur » and a checkbox per language with words, the languages that wait for their words, then « Désactiver dans <application> » for
 ; the application a hotstring or a correction last fired in.
 ;
 ; FEATURES & RATIONALE:
@@ -26,17 +26,26 @@
 /**
  * A list with a value added or removed, sorted (menu_rows.lua toggled).
  * @param {Array} List
- * @param {String} Value
+ * @param {String} Value "" for the list as it is, sorted.
  * @returns {Array}
  */
-DictionaryMenuToggled(List, Value) {
+DictionaryMenuToggled(List, Value := "") {
 	Out := []
 	for Item in List
 		if Item !== Value
 			Out.Push(Item)
-	if !_Dictionary_Holds(List, Value)
+	if Value != "" && !_Dictionary_Holds(List, Value)
 		Out.Push(Value)
 	return _Dictionary_Sorted(Out)
+}
+
+; The names of the languages of a list, in the order of the menu.
+_DictionaryMenuNamed(Available, Codes) {
+	Names := ""
+	for Code in Available
+		if _Dictionary_Holds(Codes, Code)
+			Names .= (Names == "" ? "" : ", ") . HotstringsLanguageName(Code)
+	return Names != "" ? Names : t("menu.hotstrings.dictionary.languages_none")
 }
 
 ; Adds the row that says which languages do not answer yet, when there are some.
@@ -51,15 +60,16 @@ _DictionaryMenuPushWaiting(Rows, Key, Codes) {
 /**
  * The rows of the dictionary list.
  * @param {Array} Available Sorted language codes with a dictionary; the shipped ones when omitted.
- * @param {Array} Languages The selected codes; the setting when omitted.
+ * @param {Array} Languages The choice; the setting when omitted.
  * @param {String} App The application identity ("" for none); the last one a hotstring fired in when omitted.
  * @param {Array} DisabledApps The applications turned off; the setting when omitted.
  * @param {Func} WriteFn Port: WriteFn(Path, Value) persists one list, true once written.
  * @param {Object} Waiting { Coming, Missing } The languages without their words; those of the layer when omitted.
+ * @param {Array} Locales The languages this computer is set to; those of Windows when omitted.
  * @returns {Array} The rows for the menu renderer.
  */
 DictionaryMenuRows(Available := unset, Languages := unset, App := unset, DisabledApps := unset, WriteFn := 0,
-		Waiting := unset) {
+		Waiting := unset, Locales := unset) {
 	global _SharedDir
 	if !IsSet(Available)
 		Available := Dictionary_AvailableLanguages(_SharedDir . "\dictionary\data")
@@ -73,17 +83,20 @@ DictionaryMenuRows(Available := unset, Languages := unset, App := unset, Disable
 		WriteFn := DictionaryLayer_WriteSetting
 	if !IsSet(Waiting)
 		Waiting := DictionaryLayer_WordsWaiting()
+	if !IsSet(Locales)
+		Locales := NativeSystemLanguages()
 	Write(Path, Value) => (*) => WriteFn.Call(Path, Value)
-	Items := [], Names := ""
-	for Code in Available {
-		Checked := _Dictionary_Holds(Languages, Code)
-		if Checked
-			Names .= (Names == "" ? "" : ", ") . HotstringsLanguageName(Code)
-		Items.Push(Map("label", HotstringsLanguageName(Code), "checked", Checked,
-			"action", Write(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES, DictionaryMenuToggled(Languages, Code))))
-	}
-	Summary := Names != "" ? Names : t("menu.hotstrings.typed_languages_none")
-	Rows := [Map("label", LabelValue(t("menu.hotstrings.dictionary.languages"), Summary), "items", Items)]
+	OfTheSystem := SystemLanguages_OfTheSystem(), Follows := SystemLanguages_Follows(Languages)
+	; The languages in force: what a language checked or unchecked by hand starts from.
+	Chosen := SystemLanguages_Resolved(Languages, Locales, Available)
+	Items := [Map("label", Format(t("menu.hotstrings.dictionary.languages_system"),
+		_DictionaryMenuNamed(Available, SystemLanguages_Resolved(OfTheSystem, Locales, Available))), "checked", Follows,
+		"action", Write(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES, Follows ? DictionaryMenuToggled(Chosen) : OfTheSystem))]
+	for Code in Available
+		Items.Push(Map("label", HotstringsLanguageName(Code), "checked", _Dictionary_Holds(Chosen, Code),
+			"action", Write(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES, DictionaryMenuToggled(Chosen, Code))))
+	Rows := [Map("label", LabelValue(t("menu.hotstrings.dictionary.languages"), _DictionaryMenuNamed(Available, Chosen)),
+		"items", Items)]
 	_DictionaryMenuPushWaiting(Rows, "menu.hotstrings.dictionary.words_coming", Waiting.Coming)
 	_DictionaryMenuPushWaiting(Rows, "menu.hotstrings.dictionary.words_missing", Waiting.Missing)
 	if App != "" {

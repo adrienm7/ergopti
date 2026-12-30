@@ -60,20 +60,29 @@ local function _load_persisted_locale()
 	return nil
 end
 
+--- The locale names the session is set to: LC_ALL, then LC_MESSAGES, then LANG, as the
+--- shell messages read them. LANGUAGE is left out: it lists what a text missing in the
+--- first language falls back to, not what the user writes. The keyboards are too: their
+--- names say which keys they have (« us » types every language), not a language.
+--- @param getenv function|nil Environment reader (os.getenv by default).
+--- @return table names One at most.
+function M.system_locales(getenv)
+	getenv = getenv or os.getenv
+	for _, name in ipairs({ "LC_ALL", "LC_MESSAGES", "LANG" }) do
+		local value = getenv(name)
+		if type(value) == "string" and value ~= "" then return { value } end
+	end
+	return {}
+end
+
 --- Picks the catalogue of the session language, as the Windows and macOS
---- drivers do for a first run: LC_ALL, then LC_MESSAGES, then LANG, as the
---- shell messages read them; Norwegian bokmål and nynorsk share "no".
+--- drivers do for a first run; Norwegian bokmål and nynorsk share "no".
 --- @param available string[] Discovered catalogue codes.
 --- @param getenv function|nil Environment reader (os.getenv by default).
 --- @return string code A code from available, or the fallback.
 function M.detect_system_locale(available, getenv)
 	assert(type(available) == "table", "the system locale is matched against the discovered catalogues")
-	getenv = getenv or os.getenv
-	local value = nil
-	for _, name in ipairs({ "LC_ALL", "LC_MESSAGES", "LANG" }) do
-		local candidate = getenv(name)
-		if type(candidate) == "string" and candidate ~= "" then value = candidate; break end
-	end
+	local value = M.system_locales(getenv)[1]
 	local language = value and value:match("^(%a+)") or nil
 	language = language and language:lower() or nil
 	if language == "nb" or language == "nn" then language = "no" end

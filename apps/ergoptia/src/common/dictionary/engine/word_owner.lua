@@ -28,6 +28,7 @@ local M = {}
 
 local Logger = require("core.logger.engine.shim")
 local Service = require("dictionary.engine.words.service")
+local SystemLanguages = require("dictionary.engine.system_languages")
 local Keys = require("dictionary.engine.words.data.keys")
 local Learned = require("dictionary.engine.learned_owner")
 
@@ -53,6 +54,8 @@ local _keyboards = nil
 local _keyboard = nil
 -- The coarse words of each language (coarse_words.json), which nothing writes when the user hides them.
 local _coarse = nil
+-- The languages a release has words for.
+local _with_words = {}
 
 --- What names the keys in use, and how to draw them.
 local function keyboard_now(ports)
@@ -85,11 +88,13 @@ end
 --- @param ports table { shared_dir = "<common>/dictionary/data", read(path) -> text|nil,
 ---   decode_json(text) -> table, defer(fn), now_ms() -> a monotonic clock,
 ---   files(arrived) -> word_files object, changed() told when the languages that wait for their words change,
+---   locales() -> the locale names this computer is set to, the preferred one first,
 ---   keyboard() -> the id of the layout Ergopti types, nil when it types none,
 ---   key_text(code) -> the character a key of the system's layout types without a modifier, by its W3C code, or nil }
 function M.init(ports)
 	if _ports ~= nil then error("the words owner is already initialized", 2) end
-	for _, name in ipairs({ "read", "decode_json", "defer", "now_ms", "files", "keyboard", "key_text", "changed" }) do
+	for _, name in ipairs({ "read", "decode_json", "defer", "now_ms", "files", "keyboard", "key_text", "changed",
+		"locales" }) do
 		if type(ports[name]) ~= "function" then error("the words owner needs the " .. name .. " port", 2) end
 	end
 	Logger.start(LOG, "Words in context initializing…")
@@ -98,6 +103,8 @@ function M.init(ports)
 	end
 	_keyboards = ports.decode_json(must("word_keyboards.json"))
 	_coarse = ports.decode_json(must("coarse_words.json")).languages
+	_with_words = {}
+	for index, language in ipairs(ports.decode_json(must("word_downloads.json")).languages) do _with_words[index] = language.code end
 	local draw
 	_keyboard, draw = keyboard_now(ports)
 	_service = Service.new({ charset = must("charset.txt"), rules = must("context.toml"), keys = draw() })
@@ -233,11 +240,11 @@ function M.release()
 end
 
 --- Follows the languages of the settings: those words are offered in, then those typed anywhere besides.
---- @param languages table Codes, in the order chosen.
+--- @param languages table The choice, in its order: codes, and the languages of the computer (system_languages.lua).
 --- @param typed_lists table Lists of codes typed, the global one and those of each application.
 function M.follow(languages, typed_lists)
 	local offered, typed, seen = {}, {}, {}
-	for _, code in ipairs(languages) do
+	for _, code in ipairs(SystemLanguages.resolved(languages, _ports.locales(), _with_words)) do
 		if not seen[code] then seen[code] = true; offered[#offered + 1] = code end
 	end
 	for _, list in ipairs(typed_lists) do

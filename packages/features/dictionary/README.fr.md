@@ -13,7 +13,7 @@ Des listes de mots en sept langues, pour vérifier, compléter et prédire des m
 Le dictionnaire est la troisième couche de texte de l’application : il passe après les hotstrings écrits à la
 main et avant les prédictions de l’IA. Il corrige un mot terminé d’après les mots qui le précèdent, propose la fin du
 mot en cours et apprend les mots de l’utilisateur. Il ne change jamais un mot qui existe dans une langue
-que l’utilisateur tape, et il est désactivé par défaut sur Windows, macOS et Linux. La page de conception
+que l’utilisateur tape. La correction est activée par défaut, dans les langues de l’ordinateur. La page de conception
 (`{ergoptia.docs}/design/dictionary-autocorrect.md`) donne les règles, l’origine des mots et les mesures.
 
 Les pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `dictionary/`

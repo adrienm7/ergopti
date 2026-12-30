@@ -677,6 +677,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.windows}/dictionary/engine/system_languages.ahk",
+			"from": ["{dictionary.package}/_generated/windows/engine/system_languages.ahk"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.windows}/dictionary/engine/written.ahk",
 			"from": ["{dictionary.package}/_generated/windows/engine/written.ahk"],
 			"generated": true

@@ -20,13 +20,13 @@ TestDictionaryMenu_Rows() {
 	AssertEqual(LabelValue(t("menu.hotstrings.dictionary.languages"), HotstringsLanguageName("fr")), Rows[1]["label"],
 		"the summary names the selected languages")
 	Items := Rows[1]["items"]
-	AssertEqual(2, Items.Length, "a check per language with words")
-	AssertFalse(Items[1]["checked"], "English is not selected")
-	AssertTrue(Items[2]["checked"], "French is")
-	Items[1]["action"].Call()
+	AssertEqual(3, Items.Length, "the languages of the computer, then a check per language with words")
+	AssertFalse(Items[1]["checked"] || Items[2]["checked"], "neither the computer's nor English is selected")
+	AssertTrue(Items[3]["checked"], "French is")
+	Items[2]["action"].Call()
 	AssertEqual(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES, Writes[1][1], "a language writes the languages")
 	AssertEqual("en,fr", _DT_Text(Writes[1][2]), "English is added, sorted")
-	Items[2]["action"].Call()
+	Items[3]["action"].Call()
 	AssertEqual("", _DT_Text(Writes[2][2]), "French is removed")
 	AssertEqual(Format(t("menu.hotstrings.dictionary.app_disable"), "winword"), Rows[2]["label"],
 		"the application is named without its extension")
@@ -41,11 +41,34 @@ TestDictionaryMenu_Rows() {
 	AssertEqual(Format(t("menu.hotstrings.dictionary.words_missing"), HotstringsLanguageName("sv")), Rows[3]["label"])
 	AssertTrue(Rows[2]["disabled"] && Rows[3]["disabled"], "they say something and do nothing")
 	AssertEqual(1, DictionaryMenuRows(["en", "fr"], [], "", [], Write).Length, "no application row before a fire")
-	AssertEqual(LabelValue(t("menu.hotstrings.dictionary.languages"), t("menu.hotstrings.typed_languages_none")),
+	AssertEqual(LabelValue(t("menu.hotstrings.dictionary.languages"), t("menu.hotstrings.dictionary.languages_none")),
 		DictionaryMenuRows(["en", "fr"], [], "", [], Write)[1]["label"], "no language reads as none")
 }
 Test("dictionary menu: the language checks and the per-application row (dictionary-autocorrect)",
 	TestDictionaryMenu_Rows)
+
+TestDictionaryMenu_FollowsTheComputer() {
+	Writes := []
+	Write(Path, Value) => (Writes.Push(_DT_Text(Value)), true)
+	RowsFor(Languages, Locales) => DictionaryMenuRows(["de", "en", "fr"], Languages, "", [], Write, , Locales)
+	Rows := RowsFor(["system"], ["fr", "sv", "en"])
+	Both := HotstringsLanguageName("en") . ", " . HotstringsLanguageName("fr")
+	AssertEqual(LabelValue(t("menu.hotstrings.dictionary.languages"), Both), Rows[1]["label"], "the summary names the languages in force")
+	Items := Rows[1]["items"]
+	AssertEqual(Format(t("menu.hotstrings.dictionary.languages_system"), Both), Items[1]["label"])
+	AssertTrue(Items[1]["checked"] && Items[3]["checked"] && Items[4]["checked"])
+	AssertFalse(Items[2]["checked"], "German is not a language of this computer")
+	Items[3]["action"].Call(), Items[2]["action"].Call(), Items[1]["action"].Call()
+	RowsFor(["fr"], ["en"])[1]["items"][1]["action"].Call()
+	AssertEqual("fr", Writes[1], "a language unchecked leaves the others in force")
+	AssertEqual("de,en,fr", Writes[2], "one checked joins them")
+	AssertEqual("en,fr", Writes[3], "the choice is kept as it is once it no longer follows")
+	AssertEqual("system", Writes[4], "and is given up for the computer's")
+	AssertEqual(Format(t("menu.hotstrings.dictionary.languages_system"), t("menu.hotstrings.dictionary.languages_none")),
+		RowsFor(["system"], ["sv"])[1]["items"][1]["label"], "a computer in a language without words has none")
+}
+Test("dictionary menu: the languages of the computer, until the user chooses (correction-on)",
+	TestDictionaryMenu_FollowsTheComputer)
 
 TestDictionaryMenu_Choices() {
 	Writes := []

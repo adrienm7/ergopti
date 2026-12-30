@@ -8220,6 +8220,8 @@
 	"menu.hotstrings.dictionary.completion": "Woordaanvulling voorstellen (Tab)",
 	"menu.hotstrings.dictionary.learn": "Getypte woorden leren",
 	"menu.hotstrings.dictionary.languages": "Woordenboektalen",
+	"menu.hotstrings.dictionary.languages_system": "Talen van deze computer: {1}",
+	"menu.hotstrings.dictionary.languages_none": "geen",
 	"menu.hotstrings.dictionary.words_coming": "Woorden worden gedownload: {1}",
 	"menu.hotstrings.dictionary.words_missing": "Geen woorden in deze versie: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Apps zonder woordenboek",

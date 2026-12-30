@@ -16,6 +16,7 @@ _DCL_WriteData(Dir) {
 	DirCreate(Dir)
 	Write(Name, Text) => FileAppend(Text, Dir . "\" . Name, "UTF-8-RAW")
 	Write("excluded_apps.json", '{"apps":[{"id":"t","windows":["cmd.exe"],"macos":[],"linux":[]}]}')
+	Write("word_downloads.json", '{"languages":[{"code":"en"},{"code":"fr"}]}')
 	Write("constants.toml", '[ledger]' . "`n" . 'category = "autocorrection"' . "`n"
 		. 'correction_section = "dictionary"' . "`n" . 'completion_section = "dictionary_completion"' . "`n"
 		. '[words]' . "`n" . 'strength = "normal"' . "`n" . '[words.files]' . "`n" . 'charset = "charset.txt"' . "`n")
@@ -154,7 +155,7 @@ TestDictionaryLayerSettings_Shapes() {
 		Read(Path) => _DictionaryLayer_Join(DictionaryChoices_Value(Path))
 		for Value in ["en", [""], ["en", 3], Map()] {
 			Features := _DCL_Features("auto", true, Value, Value)
-			Log := _DCL_Log(() => AssertEqual("fr", Read(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES)))
+			Log := _DCL_Log(() => AssertEqual("system", Read(ConfigKey.HOTSTRINGS_DICTIONARY_LANGUAGES)))
 			AssertContains(Log, "holds a value it does not admit — read as its default.")
 			AssertEqual("", Read(ConfigKey.HOTSTRINGS_DICTIONARY_DISABLED_APPS))
 		}

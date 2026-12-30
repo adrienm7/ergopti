@@ -31,6 +31,7 @@ require(ROWS)
 -- ========================
 
 local TEXTS = {
+	["menu.hotstrings.dictionary.languages_system"] = "Computer = {1}",
 	["common.label_value"] = "{1} = {2}",
 	["menu.hotstrings.dictionary.languages"] = "Languages",
 	["menu.hotstrings.dictionary.app_disable"] = "Off in {1}",
@@ -72,7 +73,8 @@ local function with_rows(body)
 	Recorder.with_modules({
 		[ROWS] = false,
 		["core.logger.engine.logger"] = logger,
-		["core.i18n.engine.i18n"] = { get = function(key) return TEXTS[key] or key end },
+		["core.i18n.engine.i18n"] = { get = function(key) return TEXTS[key] or key end,
+			system_locales = function() return { "fr-FR" } end },
 		["dictionary.engine.dictionary_layer"] = {
 			SETTING = Layer.SETTING, field = Layer.field, of_state = Layer.of_state,
 			settings = function() return world.settings end,
@@ -129,6 +131,7 @@ local function register_shown_row_cases()
 			local names = {}
 			for _, row in ipairs(require("_generated.locale_table")) do names[row.code] = row end
 			local languages = { label = "Languages = " .. names.en.name .. ", " .. names.fr.name, items = {
+				{ label = "Computer = " .. names.fr.name, checked = false },
 				{ label = names.en.flag .. " " .. names.en.name, checked = true },
 				{ label = names.fr.flag .. " " .. names.fr.name, checked = true },
 			} }
@@ -172,7 +175,7 @@ local function register_shown_row_cases()
 	helpers.it("saves a language and an application under their own settings", function()
 		with_rows(function(Rows, world)
 			local rows = Rows.languages(world.ctx)
-			helpers.assert_eq(rows[1].items[1].action(), true)
+			helpers.assert_eq(rows[1].items[2].action(), true)
 			helpers.assert_eq(world.ctx.state.dictionary_languages, { "en", "fr" })
 			helpers.assert_eq(rows[2].action(), true)
 			helpers.assert_eq(world.ctx.state.dictionary_disabled_apps, { "com.example.Mail", "com.example.Notes" })

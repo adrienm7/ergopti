@@ -8220,6 +8220,8 @@
 	"menu.hotstrings.dictionary.completion": "建议补全单词（Tab）",
 	"menu.hotstrings.dictionary.learn": "学习输入的单词",
 	"menu.hotstrings.dictionary.languages": "词典语言",
+	"menu.hotstrings.dictionary.languages_system": "此电脑的语言：{1}",
+	"menu.hotstrings.dictionary.languages_none": "无",
 	"menu.hotstrings.dictionary.words_coming": "正在下载单词：{1}",
 	"menu.hotstrings.dictionary.words_missing": "此版本没有以下语言的单词：{1}",
 	"menu.hotstrings.dictionary.disabled_apps": "不使用词典的应用",

@@ -49,7 +49,7 @@ The dictionary is the third text layer of the application, behind the
 hand-written hotstrings and before the AI predictions. It corrects a finished
 word from the words before it, offers how the word being typed ends, and learns
 the user's own words. It never changes a word that exists in a language
-the user types, and it is off by default on Windows, macOS and Linux. The design
+the user types. The correction is on by default, in the languages of the computer. The design
 page (`{ergoptia.docs}/design/dictionary-autocorrect.md`) gives the rules, the
 sources of the words and the measures.
 

@@ -155,6 +155,21 @@ local function data_cases()
 		helpers.assert_eq({ matches("Terminal"), matches("kitty") }, { true, false })
 		helpers.assert_eq(calls, { { n = 1, "/m/excluded_apps.json" } })
 	end)
+
+	helpers.it("the exclusions shipped hold the terminals and the editors a typed key commands, and no writing application", function()
+		local dirname = require("core.fs.engine.native_path").dirname
+		local shared = debug.getinfo(1, "S").source:gsub("^@", "")
+		for _ = 1, 4 do shared = assert(dirname(shared)) end
+		for platform, apps in pairs({
+			windows = { yes = { "GVIM.EXE", "emacs.exe", "WindowsTerminal.exe", "notepad++.exe" }, no = { "WINWORD.EXE", "notepad.exe" } },
+			macos = { yes = { "MacVim", "Emacs", "Terminal", "BBEdit" }, no = { "Notes", "TextEdit" } },
+			linux = { yes = { "Gvim", "Emacs", "org.gnome.Console", "org.kde.kate" }, no = { "org.gnome.TextEditor", "libreoffice-writer" } },
+		}) do
+			local matches = Dictionary.excluded_app_matcher(shared .. "/dictionary/data", platform, Fixture.read)
+			for _, app in ipairs(apps.yes) do helpers.assert_eq(matches(app), true, platform .. " " .. app) end
+			for _, app in ipairs(apps.no) do helpers.assert_eq(matches(app), false, platform .. " " .. app) end
+		end
+	end)
 end
 
 return function(shared_helpers)

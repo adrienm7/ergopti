@@ -8220,6 +8220,8 @@
 	"menu.hotstrings.dictionary.completion": "Föreslå ordkomplettering (Tab)",
 	"menu.hotstrings.dictionary.learn": "Lär in orden som skrivs",
 	"menu.hotstrings.dictionary.languages": "Ordlistans språk",
+	"menu.hotstrings.dictionary.languages_system": "Datorns språk: {1}",
+	"menu.hotstrings.dictionary.languages_none": "inga",
 	"menu.hotstrings.dictionary.words_coming": "Ord på väg: {1}",
 	"menu.hotstrings.dictionary.words_missing": "Inga ord i den här versionen: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Appar utan ordlista",

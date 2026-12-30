@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- The switches and the choices of the dictionary group, and the row data macOS and
 --- Linux draw for the `hotstring_dictionary_languages` list row of
---- common/menu/data/menu.toml: « Langues du dictionnaire » with a checkbox per
---- language with words, then « Désactiver dans <application> » for
+--- common/menu/data/menu.toml: « Langues du dictionnaire », with « Langues de l’ordinateur »
+--- and a checkbox per language with words, then « Désactiver dans <application> » for
 --- the window in front, and between them the languages that wait for their words.
 --- Windows builds the same rows in
 --- windows/dictionary/menu_rows.ahk.
@@ -16,6 +16,7 @@
 local ConfigKeys = require("settings.engine.keys")
 local COMMAND = require("settings.engine.keys").COMMAND
 local LabelValue = require("core.i18n.engine.label_value")
+local SystemLanguages = require("dictionary.engine.system_languages")
 
 local M = {}
 
@@ -35,14 +36,14 @@ end
 
 --- A list with `value` added or removed, sorted.
 --- @param list table
---- @param value string
+--- @param value string|nil nil for the list as it is, sorted.
 --- @return table
 function M.toggled(list, value)
 	local out = {}
 	for _, item in ipairs(list) do
 		if item ~= value then out[#out + 1] = item end
 	end
-	if not holds(list, value) then out[#out + 1] = value end
+	if value ~= nil and not holds(list, value) then out[#out + 1] = value end
 	table.sort(out)
 	return out
 end
@@ -111,7 +112,8 @@ local function waiting_rows(opts)
 end
 
 --- The rows of the dictionary list.
---- @param opts table { t, available = sorted language codes, languages = selected codes,
+--- @param opts table { t, available = sorted language codes, languages = the setting, locales = the locale names
+---   this computer is set to,
 ---   label = function(code) -> row label, name = function(code) -> name in a summary,
 ---   app = front application identity or nil, app_name = its shown name,
 ---   waiting = { coming = codes, missing = codes } (word_owner.lua waiting),
@@ -122,14 +124,24 @@ function M.rows(opts)
 		error("The dictionary rows need their set_languages and set_disabled_apps ports.")
 	end
 	local t = opts.t
-	local items, names = {}, {}
-	for _, code in ipairs(opts.available) do
-		local checked = holds(opts.languages, code)
-		if checked then names[#names + 1] = opts.name(code) end
-		items[#items + 1] = { label = opts.label(code), checked = checked,
-			action = function() return opts.set_languages(M.toggled(opts.languages, code)) end }
+	local function named(codes)
+		local names = {}
+		for _, code in ipairs(opts.available) do
+			if holds(codes, code) then names[#names + 1] = opts.name(code) end
+		end
+		return #names > 0 and table.concat(names, ", ") or t("menu.hotstrings.dictionary.languages_none")
 	end
-	local summary = #names > 0 and table.concat(names, ", ") or t("menu.hotstrings.typed_languages_none")
+	local of_the_system, follows = SystemLanguages.of_the_system(), SystemLanguages.follows(opts.languages)
+	-- The languages in force: what a language checked or unchecked by hand starts from.
+	local chosen = SystemLanguages.resolved(opts.languages, opts.locales, opts.available)
+	local own = SystemLanguages.resolved(of_the_system, opts.locales, opts.available)
+	local items = { { label = fill(t("menu.hotstrings.dictionary.languages_system"), named(own)), checked = follows,
+		action = function() return opts.set_languages(follows and M.toggled(chosen) or of_the_system) end } }
+	for _, code in ipairs(opts.available) do
+		items[#items + 1] = { label = opts.label(code), checked = holds(chosen, code),
+			action = function() return opts.set_languages(M.toggled(chosen, code)) end }
+	end
+	local summary = named(chosen)
 	local rows = { { label = LabelValue.compose(t, t("menu.hotstrings.dictionary.languages"), summary), items = items } }
 	for _, row in ipairs(waiting_rows(opts)) do rows[#rows + 1] = row end
 	if opts.app ~= nil then

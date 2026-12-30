@@ -455,7 +455,7 @@ M.features = {
 		path = "hotstrings.personal.test", id = "test", section = "hotstrings.personal", default = { enabled = false, time_activation_seconds = 0.75 }, type = "feature", description_key = "menu.hotstrings.personal.test", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.75 }, family = "feature",
 	},
 	{
-		path = "hotstrings.dictionary.correct", id = "correct", section = "hotstrings.dictionary", default = "off", type = "enum", description_key = "menu.hotstrings.dictionary.correct", platforms = { "ahk", "hs", "linux" }, recommended = "off", family = "setting", enum_values = { "auto", "offer", "off" },
+		path = "hotstrings.dictionary.correct", id = "correct", section = "hotstrings.dictionary", default = "auto", type = "enum", description_key = "menu.hotstrings.dictionary.correct", platforms = { "ahk", "hs", "linux" }, recommended = "auto", family = "setting", enum_values = { "auto", "offer", "off" },
 	},
 	{
 		path = "hotstrings.dictionary.grammar", id = "grammar", section = "hotstrings.dictionary", default = true, type = "boolean", description_key = "menu.hotstrings.dictionary.grammar", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
@@ -482,7 +482,7 @@ M.features = {
 		path = "hotstrings.dictionary.learn_next", id = "learn_next", section = "hotstrings.dictionary", default = true, type = "boolean", description_key = "menu.hotstrings.dictionary.learn_next", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{
-		path = "hotstrings.dictionary.languages", id = "languages", section = "hotstrings.dictionary", default = { "fr" }, type = "array", description_key = "menu.hotstrings.dictionary.languages", platforms = { "ahk", "hs", "linux" }, recommended = { "fr" }, family = "setting", enum_values = { "de", "en", "es", "fr", "it", "nl", "pt" },
+		path = "hotstrings.dictionary.languages", id = "languages", section = "hotstrings.dictionary", default = { "system" }, type = "array", description_key = "menu.hotstrings.dictionary.languages", platforms = { "ahk", "hs", "linux" }, recommended = { "system" }, family = "setting", enum_values = { "de", "en", "es", "fr", "it", "nl", "pt", "system" },
 	},
 	{
 		path = "hotstrings.dictionary.disabled_apps", id = "disabled_apps", section = "hotstrings.dictionary", default = {  }, type = "array", description_key = "menu.hotstrings.dictionary.disabled_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",

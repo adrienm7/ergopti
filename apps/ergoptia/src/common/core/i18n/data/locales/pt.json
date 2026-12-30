@@ -8220,6 +8220,8 @@
 	"menu.hotstrings.dictionary.completion": "Sugerir o final das palavras (Tab)",
 	"menu.hotstrings.dictionary.learn": "Aprender as palavras digitadas",
 	"menu.hotstrings.dictionary.languages": "Idiomas do dicionário",
+	"menu.hotstrings.dictionary.languages_system": "Idiomas deste computador: {1}",
+	"menu.hotstrings.dictionary.languages_none": "nenhum",
 	"menu.hotstrings.dictionary.words_coming": "Palavras a caminho: {1}",
 	"menu.hotstrings.dictionary.words_missing": "Sem palavras nesta versão: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Aplicativos sem dicionário",

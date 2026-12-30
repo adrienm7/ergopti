@@ -15,7 +15,8 @@ local Fixture = require("tests.lua.dictionary.dictionary_fixture")
 
 local LABELS = {
 	["common.label_value"] = "{1} : {2}",
-	["menu.hotstrings.typed_languages_none"] = "aucune",
+	["menu.hotstrings.dictionary.languages_none"] = "aucune",
+	["menu.hotstrings.dictionary.languages_system"] = "De l’ordinateur : {1}",
 	["menu.hotstrings.dictionary.languages"] = "Langues",
 	["menu.hotstrings.dictionary.app_disable"] = "Désactiver dans {1} ici",
 	["menu.hotstrings.dictionary.correct_send"] = "Avant l’envoi",
@@ -187,7 +188,8 @@ end
 
 --- List options with recording writers.
 local function list(calls, overrides)
-	local opts = { t = t, available = { "de", "en", "fr" }, languages = { "fr", "de" }, disabled_apps = {},
+	local opts = { t = t, available = { "de", "en", "fr" }, languages = { "fr", "de" }, locales = { "en_US.UTF-8" },
+		disabled_apps = {},
 		waiting = { coming = {}, missing = {} },
 		label = function(code) return "[" .. code .. "]" end,
 		name = function(code) return code:upper() end,
@@ -206,11 +208,33 @@ local function list_cases()
 		helpers.assert_eq(rows[1].label, "Langues : DE, FR")
 		local shown = {}
 		for index, item in ipairs(rows[1].items) do shown[index] = { item.label, item.checked } end
-		helpers.assert_eq(shown, { { "[de]", true }, { "[en]", false }, { "[fr]", true } })
+		helpers.assert_eq(shown, { { "De l’ordinateur : EN", false }, { "[de]", true }, { "[en]", false }, { "[fr]", true } })
 		helpers.assert_eq(calls, {}, "drawing changes nothing")
-		helpers.assert_eq(rows[1].items[2].action(), "languages saved")
 		helpers.assert_eq(rows[1].items[3].action(), "languages saved")
+		helpers.assert_eq(rows[1].items[4].action(), "languages saved")
 		helpers.assert_eq(calls, { { "languages", { "de", "en", "fr" } }, { "languages", { "de" } } })
+	end)
+
+	helpers.it("follows the languages of the computer until the user chooses", function()
+		local calls = {}
+		local items = MenuRows.rows(list(calls, { languages = { "system" }, locales = { "fr-FR", "sv-SE", "en-US" } }))[1].items
+		helpers.assert_eq({ items[1].label, items[1].checked }, { "De l’ordinateur : EN, FR", true })
+		helpers.assert_eq({ items[2].checked, items[3].checked, items[4].checked }, { false, true, true })
+		items[3].action()
+		items[2].action()
+		items[1].action()
+		helpers.assert_eq(calls, { { "languages", { "fr" } }, { "languages", { "de", "en", "fr" } }, { "languages", { "en", "fr" } } },
+			"each keeps the languages in force and changes one, or none")
+		calls = {}
+		MenuRows.rows(list(calls))[1].items[1].action()
+		helpers.assert_eq(calls, { { "languages", { "system" } } }, "a choice is given up for the computer's")
+	end)
+
+	helpers.it("names the languages in force in the summary, whoever chose them", function()
+		local row = MenuRows.rows(list({}, { languages = { "system" }, locales = { "de_DE.UTF-8" } }))[1]
+		helpers.assert_eq(row.label, "Langues : DE")
+		row = MenuRows.rows(list({}, { languages = { "system" }, locales = { "sv_SE.UTF-8" } }))[1]
+		helpers.assert_eq({ row.label, row.items[1].label, row.items[1].checked }, { "Langues : aucune", "De l’ordinateur : aucune", true })
 	end)
 
 	helpers.it("says, before the application, which languages wait for their words", function()

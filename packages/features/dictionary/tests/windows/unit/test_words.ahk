@@ -107,7 +107,7 @@ Test("word files: the words of an earlier version stay until the new ones are in
 _WDT_Owner(Body, Version := "1.2.3", Prepare := 0) {
 	Run(Dir) {
 		Trial := { Dir: Dir, OnWait: (*) => 0, Asked: [], Hears: [], Closed: 0, Started: 0, Downloads: [], Laters: [],
-			Changes: 0, Layout: "azerty", System: 0, Fail: 0,
+			Changes: 0, Layout: "azerty", System: 0, Fail: 0, Locales: ["fr"],
 			French: _WDT_Offer("fr", "les mots"), English: _WDT_Offer("en", "the words") }
 		Ask(Self, Fields, OnAnswer) => (Trial.Asked.Push(_WDT_Fields(Fields)), Trial.Hears.Push(OnAnswer))
 		Start(Folders, OnFailed) {
@@ -120,7 +120,7 @@ _WDT_Owner(Body, Version := "1.2.3", Prepare := 0) {
 			KeysFn: (Hkl) => Map("KeyA", Hkl == 7 ? "q" : "a", "KeyS", "s"),
 			HostFn: Start,
 			FetchFn: (Url, Path, Bytes, OnDone) => Trial.Downloads.Push({ Path: Path, OnDone: OnDone }),
-			LaterFn: (Fn) => Trial.Laters.Push(Fn), ChangedFn: () => (Trial.Changes += 1) })
+			LaterFn: (Fn) => Trial.Laters.Push(Fn), Languages: ["en", "fr"], LocalesFn: () => Trial.Locales, ChangedFn: () => (Trial.Changes += 1) })
 		if Prepare
 			Prepare.Call(Trial)
 		Body.Call(Trial)

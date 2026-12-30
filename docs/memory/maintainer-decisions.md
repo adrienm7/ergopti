@@ -866,8 +866,10 @@ agent's, to review by the maintainer (`apps/ergoptia/docs/design/dictionary-auto
   dictionaries were set aside: no frequencies, and affix rules the AutoHotkey
   driver would have to expand. German, Spanish and Italian wait for a curated
   word list.
-- Off by default (`hotstrings.dictionary.correct` and `.completion`), French
-  only by default (`languages = ["fr"]`). A word of any language typed in the
+- The correction is on by default since 2026-12-30, on the computers as on the
+  phones, in the languages of the computer (`languages = ["system"]`), and only once
+  their words are there; the completion stays off. A language the computer has and
+  no release has words for is silent. A written choice always wins. A word of any language typed in the
   window in front is never corrected, and a typed language without a dictionary
   turns autocorrection off in that window.
 - Lowest priority: a hotstring, a hotstring preview and an AI prediction all

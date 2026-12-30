@@ -105,6 +105,18 @@ local _locale_set_fn = nil  -- injected by init() below
 -- =============================
 -- =============================
 
+--- The locale names this Mac is set to: the languages of the system settings, the
+--- preferred one first. The input sources are left out: Hammerspoon names their keys,
+--- not their language.
+--- @return table names Empty when macOS does not say.
+function M.system_locales()
+	local locale = hs.host and hs.host.locale
+	if not locale or type(locale.preferredLanguages) ~= "function" then return {} end
+	local read, names = pcall(locale.preferredLanguages)
+	if not read or type(names) ~= "table" then return {} end
+	return names
+end
+
 --- Detects the macOS system UI locale and returns the best matching supported
 --- locale code. Falls back to the shared system fallback (English) when the
 --- system locale cannot be mapped.

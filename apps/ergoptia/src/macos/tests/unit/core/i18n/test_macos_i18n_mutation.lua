@@ -69,6 +69,30 @@ helpers.describe("macOS i18n: system language", function()
 	end
 end)
 
+helpers.describe("macOS i18n: languages of the system settings", function()
+	helpers.it("names them in their order", function()
+		with_i18n(nil, function(i18n, w)
+			w.hs.host.locale.preferredLanguages = function() return { "fr-FR", "en-US" } end
+			helpers.assert_eq(i18n.system_locales(), { "fr-FR", "en-US" })
+		end)
+	end)
+
+	for _, case in ipairs({
+		{ name = "no hs.host", act = function(w) w.hs.host = nil end },
+		{ name = "no hs.host.locale", act = function(w) w.hs.host = {} end },
+		{ name = "no preferredLanguages()", act = function(w) w.hs.host.locale.preferredLanguages = nil end },
+		{ name = "a raising preferredLanguages()", act = function(w) w.hs.host.locale.preferredLanguages = function() error("x") end end },
+		{ name = "an answer that is no list", act = function(w) w.hs.host.locale.preferredLanguages = function() return "fr" end end },
+	}) do
+		helpers.it("names none with " .. case.name, function()
+			with_i18n(nil, function(i18n, w)
+				case.act(w)
+				helpers.assert_eq(i18n.system_locales(), {})
+			end)
+		end)
+	end
+end)
+
 helpers.describe("macOS i18n: init", function()
 	helpers.it("shows French before init", function()
 		with_i18n(nil, function(i18n) helpers.assert_eq(i18n.get_locale(), "fr") end)

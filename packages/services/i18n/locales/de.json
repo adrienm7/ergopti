@@ -8220,6 +8220,8 @@
 	"menu.hotstrings.dictionary.completion": "Wortvervollständigung vorschlagen (Tab)",
 	"menu.hotstrings.dictionary.learn": "Getippte Wörter lernen",
 	"menu.hotstrings.dictionary.languages": "Wörterbuchsprachen",
+	"menu.hotstrings.dictionary.languages_system": "Sprachen dieses Computers: {1}",
+	"menu.hotstrings.dictionary.languages_none": "keine",
 	"menu.hotstrings.dictionary.words_coming": "Wörter werden geladen: {1}",
 	"menu.hotstrings.dictionary.words_missing": "Keine Wörter in dieser Version: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Apps ohne Wörterbuch",

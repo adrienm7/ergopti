@@ -6283,9 +6283,9 @@
 				}
 			},
 			"on": {
-				"windows": false,
-				"macos": false,
-				"linux": false,
+				"windows": true,
+				"macos": true,
+				"linux": true,
 				"android": null,
 				"ios": null
 			},

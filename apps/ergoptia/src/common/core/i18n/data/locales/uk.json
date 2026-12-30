@@ -8220,6 +8220,8 @@
 	"menu.hotstrings.dictionary.completion": "Пропонувати завершення слів (Tab)",
 	"menu.hotstrings.dictionary.learn": "Запам’ятовувати набрані слова",
 	"menu.hotstrings.dictionary.languages": "Мови словника",
+	"menu.hotstrings.dictionary.languages_system": "Мови цього комп’ютера: {1}",
+	"menu.hotstrings.dictionary.languages_none": "немає",
 	"menu.hotstrings.dictionary.words_coming": "Слова завантажуються: {1}",
 	"menu.hotstrings.dictionary.words_missing": "У цій версії немає слів: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Застосунки без словника",

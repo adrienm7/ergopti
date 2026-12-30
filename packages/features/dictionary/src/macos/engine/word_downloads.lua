@@ -159,6 +159,7 @@ function M.ports(data_dir)
 		end,
 		now_ms = function() return TimerScheduler.now_ns() / 1e6 end,
 		files = files,
+		locales = function() return require("core.i18n.engine.i18n").system_locales() end,
 		-- The layout the driver emulates, else what the keys of the input source in use type.
 		keyboard = function()
 			local status = require("layouts.engine.registry.emulation").status()

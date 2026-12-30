@@ -44,6 +44,15 @@ _TZL_LanguageNeedsAResolvedCode() {
 }
 Test("ui language: the ISO code of the UI language, empty when Windows resolves none", _TZL_LanguageNeedsAResolvedCode)
 
+_TZL_LanguagesOfTheKeyboards() {
+	Read := "locale 1036 89 32 16"
+	PlatformChildExpect("native_facts.ahk", "languages", Read, "keyboards 0", "keyboards 0", "<1>",
+		Read, "keyboards 0", "keyboards 2", "locale 1031 89 32 16", "locale 1033 89 32 16", "<3>",
+		Read, "keyboards 0", "warn SystemLanguages", "<1>")
+}
+Test("system languages: the one of Windows, then those of its keyboards, the first alone when they are not listed",
+	_TZL_LanguagesOfTheKeyboards)
+
 _TZL_LiveLanguageMatchesTheLocaleName() {
 	Language := DllCall("Kernel32\GetUserDefaultUILanguage", "UShort")
 	Name := Buffer(170, 0)

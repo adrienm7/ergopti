@@ -8220,6 +8220,8 @@
 	"menu.hotstrings.dictionary.completion": "단어 자동 완성 제안 (Tab)",
 	"menu.hotstrings.dictionary.learn": "입력한 단어 학습",
 	"menu.hotstrings.dictionary.languages": "사전 언어",
+	"menu.hotstrings.dictionary.languages_system": "이 컴퓨터의 언어: {1}",
+	"menu.hotstrings.dictionary.languages_none": "없음",
 	"menu.hotstrings.dictionary.words_coming": "단어 다운로드 중: {1}",
 	"menu.hotstrings.dictionary.words_missing": "이 버전에 단어가 없음: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "사전을 사용하지 않는 앱",

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Learned Words In AutoHotkey And Java
  * DESCRIPTION:
- * Writes learned.lua, learned_addresses.lua and written.lua, which macOS and Linux
+ * Writes learned.lua, learned_addresses.lua, written.lua and system_languages.lua, which macOS and Linux
  * run, as AutoHotkey for Windows, and the first two as Java for Android, so that a word
  * or an address is learned, offered and forgotten by the same decisions everywhere. What the
  * languages do differently (texts, lists) is named by learned_host.lua, whose
@@ -44,7 +44,13 @@ const MODULES = [
 		prefix: 'LearnedAddresses',
 		java: 'LearnedAddresses'
 	},
-	{ source: 'written.lua', title: 'What Is Written', ahk: 'written.ahk', prefix: 'Written' }
+	{ source: 'written.lua', title: 'What Is Written', ahk: 'written.ahk', prefix: 'Written' },
+	{
+		source: 'system_languages.lua',
+		title: 'Languages Of The Computer',
+		ahk: 'system_languages.ahk',
+		prefix: 'SystemLanguages'
+	}
 ];
 const BOM = '\ufeff';
 

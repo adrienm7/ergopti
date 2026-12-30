@@ -8220,6 +8220,8 @@
 	"menu.hotstrings.dictionary.completion": "Podpowiadaj dokończenie słów (Tab)",
 	"menu.hotstrings.dictionary.learn": "Ucz się wpisywanych słów",
 	"menu.hotstrings.dictionary.languages": "Języki słownika",
+	"menu.hotstrings.dictionary.languages_system": "Języki tego komputera: {1}",
+	"menu.hotstrings.dictionary.languages_none": "brak",
 	"menu.hotstrings.dictionary.words_coming": "Trwa pobieranie słów: {1}",
 	"menu.hotstrings.dictionary.words_missing": "Brak słów w tej wersji: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Aplikacje bez słownika",

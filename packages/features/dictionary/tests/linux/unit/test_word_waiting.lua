@@ -39,6 +39,7 @@ local function service_double()
 			for _, list in ipairs(wanted) do
 				for _, code in ipairs(list) do if not held[code] then return nil end end
 			end
+			if #wanted[1] == 0 then return nil end
 			return {}
 		end,
 	}
@@ -47,7 +48,7 @@ end
 --- Starts the owner for French and English, then runs body(owner, state).
 local function with_owner(body)
 	local logger, lines = Recorder.logger()
-	local state = { names = {}, fetches = {}, laters = {}, changes = 0, lines = lines, files = {} }
+	local state = { locales = { "fr_FR.UTF-8" }, names = {}, fetches = {}, laters = {}, changes = 0, lines = lines, files = {} }
 	local double = service_double()
 	Recorder.with_modules({
 		[OWNER] = false, [WORD_FILES] = false, [LOGGER] = logger,
@@ -57,9 +58,10 @@ local function with_owner(body)
 		local owner = require(OWNER)
 		owner.init({
 			shared_dir = "/shared", read = function() return "text" end, write = function() return true end,
-			decode_json = function() return { layouts = {}, board = {} } end, defer = function(fn) fn() end,
+			decode_json = function() return { layouts = {}, board = {}, languages = { { code = "en" }, { code = "fr" } } } end, defer = function(fn) fn() end,
 			now_ms = function() return 0 end, keyboard = function() return nil end,
 			key_text = function() return nil end,
+			locales = function() return state.locales end,
 			changed = function() state.changes = state.changes + 1 end,
 			files = function(arrived)
 				local coming
@@ -97,6 +99,28 @@ helpers.describe("languages that wait for their words", function()
 			helpers.assert_eq(owner.is_ready(), true)
 			owner.release()
 			helpers.assert_eq(owner.waiting(), { coming = {}, missing = {} }, "a layer that is off waits for nothing")
+		end)
+	end)
+
+	helpers.it("wants the words of the computer's languages when the user chose none, and corrects nothing before", function()
+		with_owner(function(owner, state)
+			state.locales = { "sv_SE.UTF-8", "fr_FR.UTF-8" }
+			owner.follow({ "system" }, {})
+			helpers.assert_eq(owner.waiting(), { coming = { "fr" }, missing = {} }, "Swedish has no words: it is not asked for")
+			helpers.assert_eq(#state.fetches, 1, "the download starts by itself")
+			helpers.assert_eq(owner.is_ready(), false, "nothing corrects without its words")
+			state.fetches[1][2](true)
+			helpers.assert_eq(owner.is_ready(), true)
+		end)
+	end)
+
+	helpers.it("stays silent on a computer in a language without words", function()
+		with_owner(function(owner, state)
+			state.locales = { "sv_SE.UTF-8" }
+			owner.follow({ "system" }, {})
+			helpers.assert_eq(owner.waiting(), { coming = {}, missing = {} })
+			helpers.assert_eq({ #state.fetches, state.changes }, { 0, 0 })
+			helpers.assert_eq(owner.is_ready(), false, "nothing is corrected")
 		end)
 	end)
 

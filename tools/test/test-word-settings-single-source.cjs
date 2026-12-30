@@ -45,8 +45,6 @@ const PHONE_ROW = {
 	words_bold: 'wordsBold',
 	words_mild: 'wordsMild'
 };
-/** The defaults the computers choose for themselves, and why the comment of the manifest says so. */
-const OWN_DEFAULT = { correct: 'off' };
 
 const json = (name) => JSON.parse(fs.readFileSync(path.join(SETTINGS, name), 'utf8'));
 
@@ -81,9 +79,12 @@ for (const [id, phoneId] of Object.entries(PHONE_ROW)) {
 	const entry = entries.get(id);
 	assert.ok(row, `the phone has no row ${phoneId}`);
 	assert.ok(entry, `the computers have no setting hotstrings.dictionary.${id}`);
-	const expected = id in OWN_DEFAULT ? OWN_DEFAULT[id] : row.default;
-	assert.deepEqual(entry.default, expected, `hotstrings.dictionary.${id}: default`);
-	assert.deepEqual(entry.recommended, expected, `hotstrings.dictionary.${id}: recommended value`);
+	assert.deepEqual(entry.default, row.default, `hotstrings.dictionary.${id}: default`);
+	assert.deepEqual(
+		entry.recommended,
+		row.default,
+		`hotstrings.dictionary.${id}: recommended value`
+	);
 	if (row.type !== 'choice') continue;
 	assert.deepEqual(
 		entry.enum_values ?? entry.preset_values,
@@ -91,12 +92,6 @@ for (const [id, phoneId] of Object.entries(PHONE_ROW)) {
 		`hotstrings.dictionary.${id}: answers`
 	);
 }
-for (const [id, value] of Object.entries(OWN_DEFAULT))
-	assert.notDeepEqual(
-		rows.get(PHONE_ROW[id]).default,
-		value,
-		`the phone now ships ${id} as the computers do: drop its exception`
-	);
 
 // Each Lua escape and each AutoHotkey escape names one character; the lists hold nothing else.
 const ESCAPES = { '\\n': '\n', '\\r': '\r', '\\t': '\t', '`n': '\n', '`r': '\r', '`t': '\t' };

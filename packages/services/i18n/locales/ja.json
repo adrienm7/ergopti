@@ -8220,6 +8220,8 @@
 	"menu.hotstrings.dictionary.completion": "単語の補完を提案（Tab）",
 	"menu.hotstrings.dictionary.learn": "入力した単語を学習",
 	"menu.hotstrings.dictionary.languages": "辞書の言語",
+	"menu.hotstrings.dictionary.languages_system": "このコンピューターの言語: {1}",
+	"menu.hotstrings.dictionary.languages_none": "なし",
 	"menu.hotstrings.dictionary.words_coming": "単語をダウンロード中：{1}",
 	"menu.hotstrings.dictionary.words_missing": "このバージョンに単語がない言語：{1}",
 	"menu.hotstrings.dictionary.disabled_apps": "辞書を使わないアプリ",

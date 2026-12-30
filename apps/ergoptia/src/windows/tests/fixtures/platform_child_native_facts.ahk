@@ -3,19 +3,21 @@
 ; ==============================================================================
 ; MODULE: Time Zone, Language And Raw Input Fixture
 ; DESCRIPTION:
-; Loads time_zone.ahk, locale.ahk and raw_input.ahk over a recorder standing for
+; Loads time_zone.ahk, languages.ahk with locale.ahk, and raw_input.ahk over a recorder standing for
 ; kernel32, user32 and hid: each call writes the values a scenario sets.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\platform_child_common.ahk
 #Include %A_LineFile%\..\..\..\platform\system\time_zone.ahk
-#Include %A_LineFile%\..\..\..\platform\system\locale.ahk
+#Include %A_LineFile%\..\..\..\platform\system\languages.ahk
 #Include %A_LineFile%\..\..\..\gestures\adapters\touchpad_hid.ahk
 #Include %A_LineFile%\..\..\..\platform\system\raw_input.ahk
 
 global State := Map("tz", 0, "bias", -60, "standard", 5, "daylight", -30, "zone", 1, "ok", 1, "language", 0x040C,
 	"length", 3, "register", 1, "raw", [], "size", 0, "size2", 1, "type", 2, "devinfo", 1, "page", 0x0D,
-	"status", 0x00110000, "value", 1234, "buttons", [], "module", 5, "proc", 7, "usages", 8, "got", 2)
+	"status", 0x00110000, "value", 1234, "buttons", [], "module", 5, "proc", 7, "usages", 8, "got", 2, "keyboards", [])
+
+LoggerWarn(Source, *) => Out("warn " . Source)
 
 DllCall(Name, A*) {
 	global State
@@ -48,6 +50,13 @@ DllCall(Name, A*) {
 			Out("locale " . A[2] . " " . A[4] . " " . A[6].Size . " " . A[8])
 			StrPut("fr", A[6], "UTF-16")
 			return State["length"]
+		case "User32\GetKeyboardLayoutList":
+			Out("keyboards " . A[2])
+			if !A[2]
+				return State["keyboards"].Length
+			for Index, Layout in State["keyboards"]
+				NumPut("Ptr", Layout, A[4], (Index - 1) * A_PtrSize)
+			return A[2]
 		case "User32\RegisterRawInputDevices":
 			Device := A[2]
 			Out("register " . NumGet(Device, 0, "UShort") . " " . NumGet(Device, 2, "UShort") . " "
@@ -182,6 +191,16 @@ Language() {
 	State["language"] := "broken", State["length"] := "broken"
 	Out("<" . NativeSystemUiLanguageCode() . ">")
 }
+Languages() {
+	global State
+	Show() => Out("<" . NativeSystemLanguages().Length . ">")
+	Show()
+	; A layout holds its language in the low word, whatever the high one is.
+	State["keyboards"] := [0x040C0407, -0x0FFFFBF7]
+	Show()
+	State["keyboards"] := "broken"
+	Show()
+}
 Register() {
 	global State
 	RawInput_Register(13, 5, 256, 4321)
@@ -271,5 +290,5 @@ NoModule() {
 	Attempt(() => RawInputHidReader(1))
 }
 
-ChildMain(Map("offsets", Offsets, "zones", Zones, "language", Language, "register", Register, "reports", Reports,
+ChildMain(Map("offsets", Offsets, "zones", Zones, "language", Language, "languages", Languages, "register", Register, "reports", Reports,
 	"descriptor", Descriptor, "caps", Caps, "values", Values, "noproc", NoEntryPoint, "nomodule", NoModule))

@@ -8220,6 +8220,8 @@
 	"menu.hotstrings.dictionary.completion": "Navrhovat dokončení slov (Tab)",
 	"menu.hotstrings.dictionary.learn": "Učit se psaná slova",
 	"menu.hotstrings.dictionary.languages": "Jazyky slovníku",
+	"menu.hotstrings.dictionary.languages_system": "Jazyky tohoto počítače: {1}",
+	"menu.hotstrings.dictionary.languages_none": "žádný",
 	"menu.hotstrings.dictionary.words_coming": "Slova se stahují: {1}",
 	"menu.hotstrings.dictionary.words_missing": "V této verzi nejsou slova: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Aplikace bez slovníku",

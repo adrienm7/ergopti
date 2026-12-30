@@ -626,7 +626,7 @@ Un dictionnaire sur l’ordinateur corrige les fautes de frappe et propose la fi
 
 Par exemple : bonjuor devient « bonjour ».
 
-Coupée au départ.
+Active au départ.
 
 Réglages : Fautes de frappe et accents · Corriger le dernier mot avant l’envoi (Entrée, Tab) · Corriger aussi la grammaire et la conjugaison · Proposer la fin des mots (Tab) · Apprendre les mots tapés · Proposer un mot nouveau après l’avoir tapé · Proposer aussi le mot suivant · Audace · Masquer les gros mots · Langues du dictionnaire · Applications sans dictionnaire
 

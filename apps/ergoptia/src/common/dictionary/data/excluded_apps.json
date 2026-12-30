@@ -36,7 +36,15 @@
 				"yakuake",
 				"foot",
 				"urxvt",
-				"st-256color"
+				"st-256color",
+				"org.gnome.console",
+				"guake",
+				"lxterminal",
+				"mate-terminal",
+				"qterminal",
+				"cosmic-term",
+				"deepin-terminal",
+				"elementary.terminal"
 			]
 		},
 		{
@@ -45,6 +53,9 @@
 				"wezterm-gui.exe",
 				"alacritty.exe",
 				"mintty.exe",
+				"putty.exe",
+				"Hyper.exe",
+				"warp.exe",
 				"ConEmu64.exe",
 				"kitty.exe",
 				"Tabby.exe"
@@ -78,7 +89,9 @@
 				"goland64.exe",
 				"phpstorm64.exe",
 				"rustrover64.exe",
-				"studio64.exe"
+				"studio64.exe",
+				"rubymine64.exe",
+				"datagrip64.exe"
 			],
 			"macos": [
 				"IntelliJ IDEA",
@@ -89,11 +102,34 @@
 				"GoLand",
 				"PhpStorm",
 				"RustRover",
-				"Android Studio"
+				"Android Studio",
+				"RubyMine",
+				"DataGrip"
 			],
 			"linux": ["jetbrains", "android-studio"]
 		},
 		{ "id": "visual_studio", "windows": ["devenv.exe"], "macos": [], "linux": [] },
-		{ "id": "xcode", "windows": [], "macos": ["Xcode"], "linux": [] }
+		{ "id": "xcode", "windows": [], "macos": ["Xcode"], "linux": [] },
+		{
+			"id": "modal_editors",
+			"windows": ["gvim.exe", "neovide.exe", "nvim-qt.exe", "emacs.exe"],
+			"macos": ["MacVim", "Neovide", "VimR", "Emacs"],
+			"linux": ["gvim", "neovide", "nvim-qt", "emacs"]
+		},
+		{
+			"id": "other_code_editors",
+			"windows": ["notepad++.exe", "pulsar.exe", "rstudio.exe", "eclipse.exe"],
+			"macos": ["BBEdit", "Nova", "TextMate", "Pulsar", "RStudio", "Eclipse"],
+			"linux": [
+				"kate",
+				"kdevelop",
+				"geany",
+				"gnome-builder",
+				"gnome.builder",
+				"pulsar",
+				"rstudio",
+				"eclipse"
+			]
+		}
 	]
 }

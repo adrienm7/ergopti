@@ -1857,21 +1857,21 @@ description_key = "menu.hotstrings.personal.test"
 
 # The offline, deterministic dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md),
 # under the hotstrings and the AI: a hotstring, its preview and an AI prediction
-# always win. The correction and the completion start off (maintainer request of
-# 2026-12-06), and the other rows only refine them. The
+# always win. The correction starts on, as on the phones (maintainer decision of
+# 2026-12-30), once the words of the computer's languages are here; the
+# completion starts off, and the other rows only refine them. The
 # engine is the phones' (common/dictionary/engine/words/), which Windows runs in
 # a program of its own (windows/dictionary/engine/words_host.ahk).
 # What a mistake becomes: « auto » corrects it at the end of the word, « offer »
 # shows the correction while the word is typed (Tab takes it), « off » leaves it.
 # The ids and their meanings are the phone's (touch-keyboard settings `correct`,
 # `grammar`, `correctSend`, `wordsBold`, `wordsMild`, `learnTimes`, `learnNext`):
-# test-word-settings-single-source.cjs holds the two lists together,
-# but for the default of this one, off on the computers.
+# test-word-settings-single-source.cjs holds the two lists together.
 [[features.hotstrings.dictionary]]
 id = "correct"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = "off"
-recommended = "off"
+default = "auto"
+recommended = "auto"
 family = "setting"
 type = "enum"
 enum_values = ["auto", "offer", "off"]
@@ -1967,15 +1967,17 @@ description_key = "menu.hotstrings.dictionary.learn_next"
 
 # The languages whose words the layer may produce: those a release publishes
 # words for (common/dictionary/data/word_downloads.json). The words of every
-# language of `typed_languages` are never corrected either.
+# language of `typed_languages` are never corrected either. « system », the
+# default, stands for the languages the computer is set to, as far as they have
+# words (common/dictionary/engine/system_languages.lua); an empty list is none.
 [[features.hotstrings.dictionary]]
 id = "languages"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
-default = ["fr"]
-recommended = ["fr"]
+default = ["system"]
+recommended = ["system"]
 family = "setting"
 type = "array"
-enum_values = ["de", "en", "es", "fr", "it", "nl", "pt"]
+enum_values = ["de", "en", "es", "fr", "it", "nl", "pt", "system"]
 description_key = "menu.hotstrings.dictionary.languages"
 
 # Applications where the layer stays silent, by the identity

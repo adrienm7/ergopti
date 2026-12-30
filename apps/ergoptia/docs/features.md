@@ -626,7 +626,7 @@ A dictionary on the computer fixes typing mistakes and offers the end of a word.
 
 For example: bonjuor becomes “bonjour”.
 
-Off until it is turned on.
+On at the start.
 
 Settings: Typos and accents · Correct the last word before sending (Enter, Tab) · Correct grammar and conjugation too · Suggest word completions (Tab) · Learn the words typed · Suggest a new word after typing it · Suggest the next word too · Boldness · Hide coarse words · Dictionary languages · Applications without the dictionary
 

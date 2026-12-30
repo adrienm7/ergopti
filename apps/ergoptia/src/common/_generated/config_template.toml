@@ -597,7 +597,7 @@ time_activation_seconds = 0.75
 
 
 [hotstrings.dictionary]
-correct = "off"
+correct = "auto"
 grammar = true
 correct_send = true
 words_bold = "normal"
@@ -606,7 +606,7 @@ completion = false
 learn = true
 learn_times = 2
 learn_next = true
-languages = ["fr"]
+languages = ["system"]
 disabled_apps = []
 
 

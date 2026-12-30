@@ -23,7 +23,11 @@ local KEYBOARDS = {
 	board = { { "KeyQ", 0, 0, 1, 1 }, { "KeyW", 1, 0, 1, 1 }, { "KeyP", 9, 0, 1, 1 }, { "Space", 0, 1, 4, 1 } },
 	layouts = { known = { { "p", "", 0, 0, 1, 1 }, { "a", "", 1, 0, 1, 1 }, { "z", "", 9, 0, 1, 1 } } },
 }
-local FILES = { ["word_keyboards.json"] = KEYBOARDS, ["coarse_words.json"] = { languages = COARSE } }
+local FILES = { ["word_keyboards.json"] = KEYBOARDS, ["coarse_words.json"] = { languages = COARSE },
+	["word_downloads.json"] = { languages = { { code = "de" }, { code = "en" }, { code = "fr" } } } }
+
+-- No word of any language is on this computer, nor comes.
+local NO_FILES = { sync = function() end, stored = function() end, expects = function() return false end, stop = function() end }
 
 --- Runs a case over an owner whose service records what it is told.
 --- @param ports table What the driver answers: keyboard, key_text.
@@ -42,7 +46,7 @@ local function with_owner(ports, body)
 		Owner.init({ shared_dir = "shared", changed = function() end,
 			read = function(path) return path:match("[^/]+$") end,
 			decode_json = function(name) return FILES[name] end, defer = function() end, now_ms = function() return 0 end,
-			files = function() return {} end, keyboard = ports.keyboard, key_text = ports.key_text })
+			files = function() return NO_FILES end, locales = ports.locales or function() return {} end, keyboard = ports.keyboard, key_text = ports.key_text })
 		for index = #calls, 1, -1 do calls[index] = nil end
 		body(Owner, calls, opened.options)
 	end)

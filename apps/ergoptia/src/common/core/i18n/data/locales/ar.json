@@ -8220,6 +8220,8 @@
 	"menu.hotstrings.dictionary.completion": "اقتراح إكمال الكلمات (Tab)",
 	"menu.hotstrings.dictionary.learn": "تعلّم الكلمات المكتوبة",
 	"menu.hotstrings.dictionary.languages": "لغات القاموس",
+	"menu.hotstrings.dictionary.languages_system": "لغات هذا الحاسوب: {1}",
+	"menu.hotstrings.dictionary.languages_none": "لا شيء",
 	"menu.hotstrings.dictionary.words_coming": "يجري تنزيل الكلمات: {1}",
 	"menu.hotstrings.dictionary.words_missing": "لا كلمات في هذا الإصدار: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "التطبيقات دون قاموس",

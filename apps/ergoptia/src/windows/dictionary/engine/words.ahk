@@ -29,6 +29,8 @@
 
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\words_host.ahk
+#Include %A_LineFile%\..\system_languages.ahk
+#Include %A_LineFile%\..\..\..\platform\system\languages.ahk
 #Include %A_LineFile%\..\word_files.ahk
 
 ; The requests about typed text: the reason of a refusal is not logged for them.
@@ -44,18 +46,22 @@ class WordsOwner {
 	 *   SharedDir: the shared modules, DataDir: the shipped dictionary data,
 	 *   DataFiles: the files of that data the host reads (constants.toml [words.files]),
 	 *   WordsDir: the folder of the downloaded words,
+	 *   Languages: those a release has words for,
 	 *   Version: the release that runs, "" for a build that no release publishes,
 	 *   KeyboardFn: () → { Id: the layout the driver types, "" for none, Hkl: the system's layout in front },
 	 *   KeysFn: (Hkl) → what each key of that system layout types, by its W3C code,
 	 *   HostFn: (Folders, OnFailed) → a WordsHost, or why this build has none,
 	 *   FetchFn: the download of WordFiles, LaterFn: what tries again a download or a host that failed,
+	 *   LocalesFn: () → the languages this computer is set to, the preferred one first,
 	 *   ChangedFn: () → told when the languages that wait for their words change }
 	 */
 	__New(Ports) {
 		; Each is read here: AutoHotkey throws the name of one that is missing.
 		this.Ports := { SharedDir: Ports.SharedDir, DataDir: Ports.DataDir, DataFiles: Ports.DataFiles,
 			WordsDir: Ports.WordsDir, Version: Ports.Version, KeyboardFn: Ports.KeyboardFn, KeysFn: Ports.KeysFn,
-			HostFn: Ports.HostFn, FetchFn: Ports.FetchFn, LaterFn: Ports.LaterFn, ChangedFn: Ports.ChangedFn }
+			HostFn: Ports.HostFn, FetchFn: Ports.FetchFn, LaterFn: Ports.LaterFn, LocalesFn: Ports.LocalesFn,
+			ChangedFn: Ports.ChangedFn }
+		this.WithWords := Ports.Languages
 		this.Host := 0
 		this.Files := 0
 		; The file loaded for each language, the language that loads, and those wanted: offered first, then typed besides.
@@ -93,13 +99,13 @@ class WordsOwner {
 
 	/**
 	 * Follows the languages of the settings: those words are offered in, then those typed anywhere besides.
-	 * @param {Array} Languages Codes, in the order chosen.
+	 * @param {Array} Languages The choice, in its order: codes, and the languages of the computer (system_languages.ahk).
 	 * @param {Array} TypedLists Lists of codes typed, the global one and those of each application.
 	 */
 	Follow(Languages, TypedLists) {
 		this.Offered := [], this.Typed := []
 		Seen := Map()
-		for Code in Languages
+		for Code in SystemLanguages_Resolved(Languages, this.Ports.LocalesFn.Call(), this.WithWords)
 			if !Seen.Has(Code)
 				Seen[Code] := true, this.Offered.Push(Code)
 		for List in TypedLists
@@ -506,6 +512,7 @@ WordsOwner_ForDriver(DataDir, DataFiles) {
 		SharedDir: _SharedDir,
 		DataDir: DataDir,
 		DataFiles: DataFiles,
+		Languages: Dictionary_AvailableLanguages(DataDir),
 		WordsDir: AppFoldersCacheDir() . "dictionary\words",
 		Version: Version == "local" ? "" : Version,
 		KeyboardFn: _WordsOwner_Keyboard,
@@ -513,6 +520,7 @@ WordsOwner_ForDriver(DataDir, DataFiles) {
 		HostFn: _WordsOwner_StartHost.Bind(_VendorDir),
 		FetchFn: WordFiles_Fetch,
 		LaterFn: WordFiles_Later,
+		LocalesFn: NativeSystemLanguages,
 		ChangedFn: RebuildTrayMenu
 	})
 }
