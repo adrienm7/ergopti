@@ -1042,10 +1042,16 @@ _LogBootProgress("loading gestures modules")
 #Include unit/onboarding/test_answers_gaps.ahk
 #Include unit/onboarding/test_start_at_login_toggle.ahk
 #Include unit/onboarding/test_start_at_login_rules.ahk
+#Include unit/onboarding/test_start_at_login_commands.ahk
 #Include unit/onboarding/test_finish_reports.ahk
+#Include unit/onboarding/test_finish_owners.ahk
 #Include unit/onboarding/test_webview_opening.ahk
 #Include unit/onboarding/test_webview_page.ahk
+#Include unit/onboarding/test_webview_finish_plan.ahk
 #Include unit/onboarding/test_run_entry.ahk
+#Include unit/onboarding/test_first_boot.ahk
+#Include unit/onboarding/test_translate.ahk
+#Include unit/onboarding/test_answers_import.ahk
 #Include unit/settings/engine/persistence/test_keyboard_binding_identity.ahk
 #Include unit/settings/engine/persistence/test_transactions.ahk
 #Include unit/settings/engine/persistence/test_suspend_marker_handoff.ahk
