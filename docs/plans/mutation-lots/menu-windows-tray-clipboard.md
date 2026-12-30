@@ -18,29 +18,25 @@ progress: a change of a global constant is otherwise judged by the whole suite.
 
 ## State
 
-**100 %** over the list that has the statements the tool used to leave out
-([statement-hole](statement-hole.md)): 5,526 mutants, 5,317 killed (26 by timeout), 1 that does not
-compile, 188 equivalents confirmed, no survivor. The command above was run in slices with `--budget`,
-whose verdicts add up in `.mutation-cache`. Of the 39 new mutants, 37 are killed and 2 are
+**Done, 100 %** over the list that has the statements the tool used to leave out
+([statement-hole](statement-hole.md)): 5,526 mutants, all judged, 5,323 killed (26 by timeout),
+203 equivalents confirmed, no survivor, no stale entry. The command above gave it as it stands,
+without a budget, on 30 December; the verdicts had been gathered before by slices with
+`--budget`, which add up in `.mutation-cache`. Of the 39 new mutants, 37 are killed and 2 are
 equivalents.
 
-**Under way**: 20 mutants that take the whole suite, or time out in every test, are being judged
-again since the tool changed: `menu.ahk` 322, 329, 330, 377, 396 and 419, `menu_font.ahk` 57, 268,
-271 and 272, `menu_style.ahk` 73, `clipboard.ahk` 57, 58 and 65, `editor_replace.ahk` 14 and 15.
-Before that change, 4 of them were killed and the 16 others confirmed equivalent.
-
-| File                   | Score | Killed               | Equivalents confirmed | Left |
-| ---------------------- | ----- | -------------------- | --------------------- | ---- |
-| `menu.ahk`             | 100 % | 593                  | 12                    | 9    |
-| `menu_font.ahk`        | 100 % | 971                  | 40                    | 5    |
-| `menu_style.ahk`       | 100 % | 254 (1 by timeout)   | 5                     | 1    |
-| `notify_icon.ahk`      | 100 % | 508                  | 13                    | 0    |
-| `startup_click.ahk`    | 100 % | 212 (1 by timeout)   | 14                    | 0    |
-| `startup_commands.ahk` | 100 % | 144                  | 4                     | 0    |
-| `bootstrap.ahk`        | 100 % | 163                  | 15                    | 0    |
-| `state_tip.ahk`        | 100 % | 93                   | 7                     | 0    |
-| `clipboard.ahk`        | 100 % | 1968 (24 by timeout) | 68                    | 3    |
-| `editor_replace.ahk`   | 100 % | 411                  | 10                    | 2    |
+| File                   | Score | Killed               | Equivalents confirmed |
+| ---------------------- | ----- | -------------------- | --------------------- |
+| `menu.ahk`             | 100 % | 593                  | 21                    |
+| `menu_font.ahk`        | 100 % | 977                  | 40                    |
+| `menu_style.ahk`       | 100 % | 254 (1 by timeout)   | 6                     |
+| `notify_icon.ahk`      | 100 % | 508                  | 13                    |
+| `startup_click.ahk`    | 100 % | 212 (1 by timeout)   | 14                    |
+| `startup_commands.ahk` | 100 % | 144                  | 4                     |
+| `bootstrap.ahk`        | 100 % | 163                  | 15                    |
+| `state_tip.ahk`        | 100 % | 93                   | 7                     |
+| `clipboard.ahk`        | 100 % | 1968 (24 by timeout) | 71                    |
+| `editor_replace.ahk`   | 100 % | 411                  | 12                    |
 
 A change of a value computed while the script loads is judged by the whole suite, which takes
 half an hour or more for each. To see the others first, add `--mutant-budget=120`: it leaves only
@@ -63,7 +59,7 @@ run without it.
 
 ## Equivalents
 
-Each of the 204 entries names one mutant with its own reason. Second readers, told to refute
+Each of the 203 entries names one mutant with its own reason. Second readers, told to refute
 them, read the first 198: 40 were removed, because a test killed them already or could tell them
 apart, and the missing tests were written. They then read the 46 entries added since: none was
 refuted, three were doubtful, and two of those were replaced by tests. The two entries of the
@@ -87,6 +83,10 @@ Not tried here: Wine cannot tell.
   files measured beside it waits ten minutes for it, once.
 - A test that enters no function of a file is not near its load-time mutants: the port maps
   are tested by calling the port, not only by reading the map.
+- With a wrong offset of `_TrayMenuFont_InfoLayout`, Windows writes through a wild pointer and the
+  process ends anywhere: the kill is not confirmed and the mutant stays « not judged ». The first
+  test of `test_menu_font.ahk` puts the offsets right before it judges them. A layout that never
+  exists (line 268) raises in every test; two runs may then name two tests, and a new run settles it.
 
 ## Seen, not repaired, in files of the menu lot
 
