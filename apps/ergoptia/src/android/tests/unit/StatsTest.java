@@ -404,6 +404,22 @@ public class StatsTest extends Bench {
 		Assert.assertTrue(((android.graphics.RectF) g("speedBox")).isEmpty());
 	}
 
+	/** What can be done to a selection takes the whole bar. */
+	@Test
+	public void theSpeedLeavesTheBarToASelection() throws Exception {
+		open(true);
+		keys("bonjour");
+		lay();
+		shot(fr, "speed_before_selection");
+		Assert.assertFalse(((android.graphics.RectF) g("speedBox")).isEmpty());
+		k.f.setSelection(0, 7);
+		k.onUpdateSelection(7, 7, 0, 7, -1, -1);
+		ShadowLooper.idleMainLooper(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+		Assert.assertTrue("the selection has its own row", v.tips.get(0).change);
+		shot(fr, "speed_selection");
+		Assert.assertTrue(((android.graphics.RectF) g("speedBox")).isEmpty());
+	}
+
 	@Test
 	public void keptWhenTheKeyboardCloses() throws Exception {
 		open(false);

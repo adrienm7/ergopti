@@ -70,7 +70,7 @@ final class LanguageDownloads: ObservableObject {
 		let wait = waits[min(tries, waits.count - 1)]
 		tries += 1
 		next = Task { [weak self] in
-			try? await Task.sleep(nanoseconds: UInt64(wait) * NSEC_PER_SEC)
+			try? await Task.sleep(nanoseconds: UInt64(Double(wait) * 1e9))
 			if !Task.isCancelled { await self?.turn(.needed) }
 		}
 	}

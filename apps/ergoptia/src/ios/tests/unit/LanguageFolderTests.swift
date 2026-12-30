@@ -358,6 +358,6 @@ final class LanguageFolderTests: XCTestCase {
 		XCTAssertEqual(texts.looked(said), "Vérification…")
 		let every: [FreshWords.Wait] = [.network, .damaged, .full, .blocked, .unpublished, .needsApp, .soon, .saver(nil), .saver(1)]
 		XCTAssertEqual(Set(every.map(texts.text)).count, every.count, "each says its own")
-		XCTAssertTrue(texts.layoutsCome("A").hasSuffix("A") && texts.emojisCome("B").hasSuffix("B"))
+		XCTAssertTrue(texts.layoutsCome("A").hasSuffix("A") && texts.emojisWait("B").contains(" B "))
 	}
 }

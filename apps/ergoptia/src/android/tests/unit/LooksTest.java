@@ -17,6 +17,24 @@ import org.robolectric.shadows.*;
 /** Themes, colors, drawings and pictures of the keys. */
 public class LooksTest extends Bench {
 
+	/** On the picture of a page, a finger or a screen reader asks to change a key, and writes nothing. */
+	@Test
+	public void aPictureAsksToChangeAKey() throws Exception {
+		start(1170);
+		v.preview(Mode.now(Store.prefs(k), false));
+		tap(Board.CHAR, "KeyA");
+		Assert.assertEquals("KeyA", k.edited);
+		k.edited = null;
+		tap(Board.SHIFT, null);
+		Assert.assertNull("only what writes can be changed", k.edited);
+		for (int i = 0; k.edited == null; i++) v.getAccessibilityNodeProvider().performAction(
+			i,
+			android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK,
+			null
+		);
+		eq("");
+	}
+
 	@Test
 	@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
 	public void folded() throws Exception {

@@ -84,6 +84,12 @@ public abstract class Bench {
 
 		Fake f;
 		EditorInfo i = new EditorInfo();
+		/** The key a picture of the keyboard asked to change. */
+		String edited;
+
+		public void edit(String code) {
+			edited = code;
+		}
 
 		{
 			i.inputType =
