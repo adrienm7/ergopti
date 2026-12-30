@@ -5270,3 +5270,10 @@ shared cases; each library's size is measured, then held by a ratchet that only 
 and the rejected Lua-everywhere and generated-ports options: `docs/plans/shared-core.md`. Action: follow skill
 `shared-first`; never start a new port of an engine into a system language; never type a default, list, text or rule in
 a system folder.
+
+## A tap-hold delay is rounded to a whole millisecond (2026-12-30)
+
+Question 110, settled by the coordination. A `time_activation_seconds` with a fraction of a millisecond (`0.3005`) is
+applied as 301 ms on Windows, macOS and Linux, and the file keeps the number as written; refusing it was the other
+option. The rule is in `SCHEMA.md` of the tap-hold catalogue. Action: round where the delay is read for the engine,
+never in the file.
