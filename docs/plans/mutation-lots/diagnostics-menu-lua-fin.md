@@ -12,15 +12,15 @@ seven configurations.
 
 Each is the whole configuration with `--check-equivalents`, as a normal user on Linux.
 
-| Configuration    | Mutants | State on 30 December 2026                                                      |
-| ---------------- | ------: | ------------------------------------------------------------------------------ |
-| `go`             |   3,321 | 100 % of those judged; 246 are in Windows or macOS files and were not run      |
-| `linux-install`  |   1,984 | 100 %; two entries whose line is gone were dropped since: to run once more     |
-| `keyviz`         |   7,202 | 99.94 %, four survivors in `mount.js`, killed by tests since: to run once more |
-| `keyboard-linux` |   7,936 | 100 %; three entries the tests now kill were dropped since: to run once more   |
-| `keyboard-lua`   |  37,556 | under way: the Linux lane is judged, the macOS lane is not                     |
-| `menu`           |  22,371 | 99.99 %, two survivors, one killed and one judged since: to run once more      |
-| `diagnostics`    |  30,936 | under way on the repaired tool's list: 212 left for the whole test list        |
+| Configuration    | Mutants | State on 30 December 2026                                                    |
+| ---------------- | ------: | ---------------------------------------------------------------------------- |
+| `go`             |   3,321 | 100 % of those judged; 246 are in Windows or macOS files and were not run    |
+| `linux-install`  |   1,984 | 100 %, exit 0                                                                |
+| `keyviz`         |   7,202 | 100 %, exit 0                                                                |
+| `keyboard-linux` |   7,936 | 100 %; three entries the tests now kill were dropped since: to run once more |
+| `keyboard-lua`   |  37,556 | under way: the Linux lane is judged, the macOS lane is not                   |
+| `menu`           |  22,371 | 100 %; two kills to judge again (see the shared scratch files below)         |
+| `diagnostics`    |  30,936 | 100 %; four kills to judge again (see the shared scratch files below)        |
 
 ## Bug fixed
 
@@ -37,6 +37,13 @@ Each is the whole configuration with `--check-equivalents`, as a normal user on 
 - The Node lane drops, without a word, a check registered with a glob whose script is
   no real path: the 44 test files of `keyviz` were ignored and its score read 24 %.
   They were measured with each file listed as its own check.
+- Shared scratch files: the Lua lanes run a mutant on every worker at once, and 22 of
+  781 test files that write to the temporary folder fail when run beside themselves
+  (`test_toml_cache.lua`, `test_registry_cache.lua`, `test_sink.lua`…). The mutant under
+  test is then called killed though no test saw it. A `TMPDIR` for each worker cures 18
+  of them. The four others: `test_cache_survives_reboot.lua`,
+  `test_jsonl_survives_sqlite_open_failure.lua`, `test_local_server_detection_native.lua`
+  and `test_text_crypto.lua`.
 - The Go lane hides the real error behind `ENOTEMPTY` when it clears its sandbox, and
   ends with status 1 on every host, since the files of the other systems are "not run".
 
