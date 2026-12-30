@@ -19,7 +19,7 @@
 ; written, the log's level and the lines it holds back, the prediction on screen, the
 ; pollers of finished child processes, a warm-up to ask again, the open latency
 ; frames, the hotstring categories a menu build added, the owners of the keyboard
-; output and the menu redraws an update asked for.
+; output, the menu redraws an update asked for and the clipboard a paste borrowed.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -146,6 +146,7 @@ ProcessStatePutBack() {
 	_ProcessResidueCategoriesPutBack()
 	_ProcessResidueOutputOwnersPutBack()
 	_ProcessResidueRedrawsPutBack()
+	_ProcessResiduePastesPutBack()
 }
 
 ; An update that ends redraws the tray menu a moment later. The redraw a test left
@@ -153,7 +154,8 @@ ProcessStatePutBack() {
 ; served here instead, on no menu. Only a test that asked for one costs the wait.
 _ProcessResidueRedrawsPutBack() {
 	static MARGIN_MS := 10, LONGEST_MS := 50
-	static Asked := _ProcessResidueWatchRedraws()
+	static Asked := _ProcessResidueWatch([_Updater_ScheduleMenuRebuildForRequest,
+		_Updater_ScheduleMenuRebuildForGeneration, _Updater_ScheduleCheckIntervalMenu, _Updater_RebuildMenuSoon])
 	if !Asked.Any
 		return
 	Asked.Any := false
@@ -161,16 +163,28 @@ _ProcessResidueRedrawsPutBack() {
 	UpdaterDoubles_With([[RebuildTrayMenu, (*) => true]], () => TestTimersDue(Delay))
 }
 
-; Notes each request for a later redraw, which goes on as before.
-; @returns {Object} Any: whether one was asked for.
-_ProcessResidueWatchRedraws() {
+; A paste gives the clipboard back a moment later. A test that only looked at the paste
+; left that to the next one, which read its log line as its own.
+_ProcessResiduePastesPutBack() {
+	global TEXT_CLIPBOARD_RESTORE_DELAY_MS
+	static MARGIN_MS := 10
+	static Asked := _ProcessResidueWatch([_TextSendClipboard])
+	if !Asked.Any
+		return
+	Asked.Any := false
+	TestTimersDue(TEXT_CLIPBOARD_RESTORE_DELAY_MS + MARGIN_MS)
+}
+
+; Notes each call of functions that leave something for later; they go on as before.
+; @param {Array} Targets The functions.
+; @returns {Object} Any: whether one was called.
+_ProcessResidueWatch(Targets) {
 	Asked := {Any: false}
 	Watch(Target, Args*) {
 		Asked.Any := true
 		return (Func.Prototype.GetOwnPropDesc("Call").Call)(Target, Args*)
 	}
-	for Target in [_Updater_ScheduleMenuRebuildForRequest, _Updater_ScheduleMenuRebuildForGeneration,
-		_Updater_ScheduleCheckIntervalMenu, _Updater_RebuildMenuSoon]
+	for Target in Targets
 		Target.DefineProp("Call", {Call: Watch})
 	return Asked
 }
@@ -187,12 +201,51 @@ _ProcessResidueOutputOwnersPutBack() {
 		"_LLM_AcceptInProgress"]
 	static AtStart := Map()
 	local Name
+	_ProcessResidueNativeOwnerStop()
 	for Name in NAMES {
 		if AtStart.Has(Name)
 			%Name% := AtStart[Name]
 		else
 			AtStart[Name] := %Name%
 	}
+}
+
+; A test may start the driver's own keyboard owner, for the keys an expansion takes: it
+; does not stop before these are given back, and then a moment later. The next test asked
+; it to, heard « pending » and could not start its own.
+_ProcessResidueNativeOwnerStop() {
+	global _LLM_NavEventOwnerModule, _LLM_NavEventOwnerPort
+	static Taken := _ProcessResidueWatchCaptures()
+	; An owner that was stopped since has none of them; the stop below tells the others.
+	for Token in Taken.Clone()
+		try _LLM_NavEventOwnerNativeAbortTerminalCapture(Token)
+	Taken.Clear()
+	if !_LLM_NavEventOwnerModule
+		return
+	_LLM_NavEventOwnerPort := 0
+	Started := A_TickCount
+	while !LLM_NavEventOwner_Stop(false, true) {
+		Assert(!TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS), "the native keyboard owner of an earlier test does not stop")
+		Sleep(1)
+	}
+}
+
+; Notes the captures the driver's own owner holds, which go on as before.
+; @returns {Map} Their tokens, as its keys.
+_ProcessResidueWatchCaptures() {
+	Taken := Map()
+	Watch(Holds, Target, Token) {
+		Answer := (Func.Prototype.GetOwnPropDesc("Call").Call)(Target, Token)
+		if Holds && Answer
+			Taken[Token] := true
+		else if Taken.Has(Token)
+			Taken.Delete(Token)
+		return Answer
+	}
+	_LLM_NavEventOwnerNativeBeginTerminalCapture.DefineProp("Call", {Call: Watch.Bind(true)})
+	for Target in [_LLM_NavEventOwnerNativeCommitTerminalCapture, _LLM_NavEventOwnerNativeAbortTerminalCapture]
+		Target.DefineProp("Call", {Call: Watch.Bind(false)})
+	return Taken
 }
 
 ; The menu build adds the categories of the languages to these tables, in place.

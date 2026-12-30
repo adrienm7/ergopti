@@ -114,6 +114,23 @@ _TPR_UnownedStateIsPutBack() {
 }
 Test("process residue: the state no test owns is put back before each one (process-residue)", _TPR_UnownedStateIsPutBack)
 
+; What a test asked for « in a moment » is over before the next one starts.
+_TPR_LaterWorkIsOver() {
+	static TOKEN := 901
+	Restored := 0
+	AssertTrue(LLM_NavEventOwner_BeginTerminalCapture(TOKEN), "setup: the driver's own keyboard owner takes the keys of an expansion")
+	ProcessStatePutBack()
+	AssertTrue(LLM_NavEventOwner_Stop(false, true), "it has given them back and stopped before the next test")
+	UpdaterDoubles_With([[_TextSendRestoreClipboard, (*) => Restored += 1], [_TextSenderSendBatch, (*) => true]], Paste)
+	Paste() {
+		_TextSendClipboard("residue", ClipboardAll())
+		AssertEqual(0, Restored, "setup: the paste keeps the clipboard for a while")
+		ProcessStatePutBack()
+		AssertEqual(1, Restored, "a borrowed clipboard is given back before the next test")
+	}
+}
+Test("process residue: what a test asked for a moment later is over before the next one (process-residue)", _TPR_LaterWorkIsOver)
+
 _TPR_ErrorWindow(Shown) {
 	global _ED_Busy
 	return _ED_Busy := Shown
