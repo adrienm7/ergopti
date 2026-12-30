@@ -27,7 +27,7 @@ const paths = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/product/products.cjs');
 
 const BANNER_SOURCE = `${paths.MANIFEST_REL} and ${products.MANIFEST_REL}`;
-const REFRESH = 'run `node tools/codegen/repository/codegen-repo-paths.cjs` to refresh.';
+const REFRESH = `run \`node ${path.relative(paths.REPO_ROOT, __filename).replaceAll('\\', '/')}\` to refresh.`;
 
 // The Lua output sits in the shared tree; its header names it from the
 // driver-tree root above that folder (convention 3).
@@ -147,7 +147,7 @@ function renderShell(ids, names, rel = OUTPUTS.shell) {
 		`# AUTO-GENERATED from ${BANNER_SOURCE}.`,
 		`# DO NOT EDIT BY HAND — ${REFRESH}`,
 		'',
-		'# Source after a marker walk (tools/lib/repo_root.sh): every root and anchor',
+		'# Source after a marker walk (repo_root.sh): every root and anchor',
 		'# as P_<ID>, repository-relative, and every current product name as',
 		'# PRODUCT_<PRODUCT>_<FIELD>.',
 		''

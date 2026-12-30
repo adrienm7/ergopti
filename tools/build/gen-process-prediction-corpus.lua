@@ -436,7 +436,7 @@ end
 local lines = {}
 table.insert(lines, "{")
 table.insert(lines, '\t"$schema": "./process_prediction_vectors.schema.json",')
-table.insert(lines, '\t"description": "Cross-driver golden corpus for the LLM semantic-diff parser (process_prediction). Generated from the shared Lua oracle by tools/build/gen-process-prediction-corpus.lua. Parity contract = physical fields only (deletes/to_type/nw/has_corrections/disable_bold); chunks are display-only and excluded.",')
+table.insert(lines, '\t"description": "Cross-driver golden corpus for the LLM semantic-diff parser (process_prediction). Generated from the shared Lua oracle by gen-process-prediction-corpus.lua. Parity contract = physical fields only (deletes/to_type/nw/has_corrections/disable_bold); chunks are display-only and excluded.",')
 table.insert(lines, '\t"version": 1,')
 table.insert(lines, '\t"vectors": [')
 

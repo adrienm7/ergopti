@@ -256,7 +256,7 @@ test('each output names its sources and the command that refreshes it', (t) => {
 		box
 			.read(OUT.shell)
 			.includes(
-				`\n# Source after a marker walk (${repoPath('{tools.lib}')}/repo_root.sh): every root and anchor\n` +
+				`\n# Source after a marker walk (repo_root.sh): every root and anchor\n` +
 					'# as P_<ID>, repository-relative, and every current product name as\n' +
 					'# PRODUCT_<PRODUCT>_<FIELD>.\n\n'
 			)
