@@ -1386,6 +1386,10 @@ RunTests(PlanModuleOf := 0) {
 		}
 		; TAP spells a case that did not run as an ok line with a SKIP directive;
 		; the marker keeps it out of every pass count.
+		; A result is one line. The others of a failure, where a child says why it refused,
+		; were lost, and a report of results among them was read as this run's own: the red
+		; test passed and two that had passed were blamed.
+		Detail := RegExReplace(Detail, "\s*[\r\n]\s*", " | ")
 		_TestPrint((Status == "not executed" ? "ok" : Status) . " " . Index . " - " . TestEntry.name . Detail)
 		_TestPrint("# duration_ms " . Index . " " . Format("{:.3f}", DurationMs))
 		; Preserve the actual owner's supported selection, including isolated runners.

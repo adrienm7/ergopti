@@ -155,7 +155,7 @@ _TPR_OnlyTheLeaverIsRed() {
 	}
 	AssertContains(Tap, "`nok 1 - residue fixture gives back")
 	AssertContains(Tap, "`nnot ok 2 - residue fixture keeps — Test LEFT process state behind (second owner)")
-	AssertContains(Tap, "`nnot ok 3 - residue fixture fails holding — intentional residue fixture failure")
+	AssertContains(Tap, "`nnot ok 3 - residue fixture fails holding — intentional residue fixture failure | said on a second line")
 	AssertContains(Tap, "Test LEFT process state behind (third owner)", "a failed test answers for what it kept too")
 	AssertContains(Tap, "`nok 4 - residue fixture innocent", "the test after it is not blamed")
 }
