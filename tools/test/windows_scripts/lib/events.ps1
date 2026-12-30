@@ -28,10 +28,12 @@ public static class Desk {
 	/// What the driver does: « commit », « final » and « end » when it goes on, less one where it stops.
 	public static string Driver;
 	public static int Open;
+	/// How long each wait may last, in the order they were asked.
+	public static List<int> Limits = new List<int>();
 	static Thread ending;
 	/// Waits for the driver, which a refused run leaves behind.
 	public static void Finish() { if (ending != null) ending.Join(); ending = null; }
-	public static void Clear() { Named.Clear(); Ended.Clear(); Owned.Clear(); Told.Clear(); Replaced.Clear(); Seen = null; Driver = "commit final end"; Open = 0; }
+	public static void Clear() { Named.Clear(); Ended.Clear(); Owned.Clear(); Told.Clear(); Replaced.Clear(); Limits.Clear(); Seen = null; Driver = "commit final end"; Open = 0; }
 	/// A file names the type it finds when it is parsed: only a script parsed later gets the double by its name.
 	public static void Create(string name) { new Threading.EventWaitHandle(false, EventResetMode.AutoReset, name); }
 	public static void EndLater(long handle) {
@@ -49,6 +51,13 @@ public static class Desk {
 	}
 }
 namespace Threading {
+	/// The handles of one wait, each a real one: only the limit is noted.
+	public class WaitHandle {
+		System.Threading.WaitHandle one;
+		public static implicit operator WaitHandle(System.Threading.EventWaitHandle handle) { return new WaitHandle { one = handle }; }
+		public static int WaitAny(WaitHandle[] handles) { return WaitAny(handles, -1); }
+		public static int WaitAny(WaitHandle[] handles, int limit) { Desk.Limits.Add(limit); return System.Threading.WaitHandle.WaitAny(Array.ConvertAll(handles, handle => handle.one), limit); }
+	}
 	public class EventWaitHandle : System.Threading.EventWaitHandle {
 		string name;
 		bool closed;
@@ -60,6 +69,7 @@ namespace Threading {
 			if (!Desk.Named.ContainsKey(named)) throw new WaitHandleCannotBeOpenedException("No event is named " + named + ".");
 			return Desk.Named[named];
 		}
+		public override bool WaitOne(int limit) { Desk.Limits.Add(limit); return base.WaitOne(limit); }
 		public new bool Set() { bool done = base.Set(); Desk.Answer(name); return done && !Desk.Driver.Contains("deaf-" + name); }
 		public new SafeWaitHandle SafeWaitHandle {
 			get { return base.SafeWaitHandle; }

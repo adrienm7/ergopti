@@ -35,7 +35,7 @@ public static class Fence {
 public static class Machine {
 	public static bool Identifies = true;
 	public static string Startup, Temp;
-	public static int Closed;
+	public static int Closed, Reading;
 	public static List<string> Loaded = new List<string>(), Boxes = new List<string>(), Recycled = new List<string>(), Opened = new List<string>(), Released = new List<string>();
 	/// What the Recycle Bin does with a file: « moves », « copies » (another object), « keeps » or « refuses ».
 	public static string Bin = "moves", BinFolder;
@@ -45,7 +45,7 @@ public static class Machine {
 			Microsoft.VisualBasic.FileIO.RecycleOption.SendToRecycleBin, Microsoft.VisualBasic.FileIO.UICancelOption.ThrowException);
 	}
 	public static void Clear() {
-		Identifies = true; Bin = "moves"; Closed = 0;
+		Identifies = true; Bin = "moves"; Closed = 0; Reading = 0;
 		foreach (var list in new[] { Loaded, Boxes, Recycled, Opened, Released }) list.Clear();
 	}
 }
@@ -77,11 +77,19 @@ namespace IO {
 		}
 		protected override void Dispose(bool disposing) { if (disposing) Machine.Closed++; base.Dispose(disposing); }
 	}
+	public class Reader : System.IO.FileStream {
+		public Reader(string path) : base(path, System.IO.FileMode.Open, System.IO.FileAccess.Read, System.IO.FileShare.Read) { Machine.Reading++; }
+		protected override void Dispose(bool disposing) { if (disposing) Machine.Reading--; base.Dispose(disposing); }
+	}
 	public static class File {
 		public static FileStream Open(string path, System.IO.FileMode mode, System.IO.FileAccess access, System.IO.FileShare share) { return new FileStream(path, mode, access, share); }
-		public static System.IO.FileStream OpenRead(string path) { return System.IO.File.OpenRead(path); }
+		public static System.IO.FileStream OpenRead(string path) { return new Reader(path); }
 		public static void Move(string from, string to) { System.IO.File.Move(Fence.Inside(from), Fence.Inside(to)); }
-		public static void Delete(string path) { System.IO.File.Delete(Fence.Inside(path)); }
+		public static void Delete(string path) {
+			// Windows refuses a folder here, a link to one too; Linux takes the link.
+			if (System.IO.Directory.Exists(path)) throw new UnauthorizedAccessException(path);
+			System.IO.File.Delete(Fence.Inside(path));
+		}
 		public static bool Exists(string path) { return System.IO.File.Exists(path); }
 		public static System.IO.FileAttributes GetAttributes(string path) { return System.IO.File.GetAttributes(path); }
 	}
@@ -127,6 +135,7 @@ public class Link {
 }
 public class Shell {
 	public Link CreateShortcut(string path) {
+		if (path.Contains("unreadable")) throw new InvalidOperationException("The Shell cannot read it.");
 		var link = new Link { Path = path };
 		if (Link.Written.ContainsKey(path)) { link.Shown = Link.Written[path][0]; link.Arguments = Link.Written[path][1]; }
 		return link;
@@ -150,6 +159,11 @@ function New-Object([string]$TypeName, $ArgumentList, [string]$ComObject) {
 	if ($null -eq $ArgumentList) { return Microsoft.PowerShell.Utility\New-Object $TypeName }
 	return Microsoft.PowerShell.Utility\New-Object $TypeName -ArgumentList $ArgumentList
 }
+
+# The script names these types in full, and this runtime has them, for Windows only.
+# A name PowerShell is given for a type comes before any type of that name.
+$Named = [System.Management.Automation.PSObject].Assembly.GetType('System.Management.Automation.TypeAccelerators')
+foreach ($Type in 'FileSystem', 'UIOption', 'RecycleOption', 'UICancelOption') { $Named::Add("Microsoft.VisualBasic.FileIO.$Type", ('Machine' -as [type]).Assembly.GetType("Microsoft.VisualBasic.FileIO.$Type")) }
 
 $Uninstaller = Get-RepoPath 'ergoptia.windows' 'vendor', 'ergopti_uninstall.ps1'
 Set-StrictMode -Off

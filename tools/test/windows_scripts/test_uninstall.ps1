@@ -31,16 +31,13 @@ function Invoke-Uninstall([hashtable]$Change = @{}, [string]$Name = 'ergopti-uni
 	return @{ code = $LASTEXITCODE; said = $Said.ToString().Trim(); files = Get-Files $World.Folder }
 }
 
-# The type that recycles is found under its whole name, so it is the real one here too,
-# and it refuses: only Windows has a Recycle Bin. What the script does after a recycle
-# that worked, the erasure of the data among it, can only be tried there.
 Test-Case 'once it said yes and ended, the application is recycled, or keeps its place' {
 	New-Application
 	Write-Fixture "$($World.Folder)/Startup/App.lnk" 'shortcut'; [Link]::Written["$($World.Folder)/Startup/App.lnk"] = [string[]]@($World.Application, '')
-	[Desk]::Driver = 'commit'
+	[Desk]::Driver = 'commit'; [Machine]::Bin = 'refuses'
 	[void][Desk]::Ended[41].Set()
 	$Run = Invoke-Uninstall
-	Assert-Equal @($Run.code, $Run.said) @(1, 'Exception calling "DeleteFile" with "4" argument(s): "UI not available for copy or move"')
+	Assert-Equal @($Run.code, $Run.said) @(1, 'Exception calling "DeleteFile" with "4" argument(s): "The recycle was canceled."')
 	Assert-Equal $Run.files @('app/App.exe') 'its shortcut and the copy of the script are gone, not itself'
 	Assert-Equal @([Machine]::Loaded) @($VisualBasic, $Forms) 'what is loaded'
 	Assert-Equal @([Machine]::Boxes) @('Title: It failed.') 'what the user is shown'
