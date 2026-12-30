@@ -143,9 +143,13 @@ helpers.describe("personal file at load: a damaged line (personal-damaged-line-l
 	helpers.it("leaves a shipped file with such a line refused", function()
 		local Paths = require("core.fs.engine.paths")
 		local shared = Paths.shared
-		-- The temporary folder of the file stands for the shipped catalogue.
+		-- The temporary folder of the file stands for the shipped catalogue. Asked of
+		-- the function that names the file: os.tmpname does not follow TMPDIR.
+		local sample = os.tmpname()
+		os.remove(sample)
+		local temporary = sample:match("^(.*)/")
 		Paths.shared = function(rel)
-			if rel == "hotstrings/data/catalogue" then return (os.getenv("TMPDIR") or "/tmp") end
+			if rel == "hotstrings/data/catalogue" then return temporary end
 			return shared(rel)
 		end
 		local ok, problem = pcall(load, "magickey.toml", source(DAMAGED[1].line), function(catalogue)
