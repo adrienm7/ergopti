@@ -412,7 +412,7 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
       2026-12-29, one session per lot; the live state is `conversation.md` and `mutation-brief.md` on `coordination`.
       What is ready is joined on the `mutation/integration-` branches.
   - [ ] **Not chased to their last mutant,** since these engines move to Rust: the hotstring matcher, `tap-hold`,
-        `tap-hold-windows`, `layouts-windows`.
+        `tap-hold-windows`, `layouts-windows`, and the word engine (`dictionary/engine/words`, but for `packed.lua`).
   - [ ] **Judge again the equivalents that cover several mutants** (`node tools/mutation/broad-equivalents.cjs` counts
         them), and the Windows lots called finished, with `--rejudge-unnamed`.
   - [ ] **`tap-hold` on macOS, older than this work:** a modifier that stays on once every key is up (two paths), a
@@ -484,6 +484,9 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         `combinations.ahk`, `constants.ahk` and `nav_layer_helpers.ahk`.
   - [ ] **Writes nobody reads in `screenshots.ahk`** (Windows): `cleanup_done`, `cancel_reason`, `termination_failed`, and
         `epoch` of a direct capture. Remove them.
+  - [ ] **The words to download, seen in `settings`:** on Linux, a download whose end cannot be followed stops the
+        other languages until the next start, without a word; on the three systems, a words folder emptied but not
+        removable keeps its old name in `paths.toml` until a later start.
   - [ ] **The wrap row of the macOS shortcuts menu, on a real Mac:** « Taper un symbole encadre la sélection » reads as
         before, its tick follows a click and the notification names it.
   - [ ] **Two diagnostic tools, on a real Windows PC:** `notepad-callers.ps1 -Interactive` on the real Notepad, and

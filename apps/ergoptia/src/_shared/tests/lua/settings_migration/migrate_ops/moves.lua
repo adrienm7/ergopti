@@ -49,6 +49,21 @@ local function rename_vectors(helpers, kit)
 			helpers.assert_eq(lines, { { "config_migrate", "[a] new already holds a value; the old [a] old is dropped." } })
 		end)
 
+		helpers.it("says it through the shared logger when the driver's logger module holds none", function()
+			local replaced_line
+			local replaced = { ["settings.engine.migration.migrate"] = false, ["core.logger.engine.logger"] = true,
+				["core.logger.engine.shim"] = { info = function(_, text, ...) replaced_line = string.format(text, ...) end } }
+			local kept = {}
+			for name, value in pairs(replaced) do kept[name], package.loaded[name] = package.loaded[name], value or nil end
+			local called, plan = pcall(function()
+				return require("settings.engine.migration.migrate").plan_operations("[a]\nold = 1\nnew = 2\n",
+					{ { op = "rename", section = "a", key = "old", to_key = "new" } })
+			end)
+			for name in pairs(replaced) do package.loaded[name] = kept[name] end
+			helpers.assert_eq({ called, called and plan.candidate or plan, replaced_line },
+				{ true, "[a]\nnew = 2\n", "[a] new already holds a value; the old [a] old is dropped." })
+		end)
+
 		helpers.it("ignores an absent key or section", function()
 			keeps("[a]\nx = 1\n", { { op = "rename", section = "a", key = "b", to_key = "c" } })
 			keeps("[a]\nx = 1\n", { { op = "rename", section = "b", key = "x", to_section = "a" } })

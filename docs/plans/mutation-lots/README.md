@@ -28,7 +28,7 @@ Finished, their page kept for its notes and its equivalents:
 [gestures-windows](gestures-windows.md), [hotstrings-linux](hotstrings-linux.md), [hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
 [keyboard-macos-engine](keyboard-macos-engine.md),
 [tools-build-python-a](tools-build-python-a.md),
-[updater-lua](updater-lua.md),
+[settings](settings.md) (its word engine left to the Rust core), [updater-lua](updater-lua.md),
 [tools-diagnostics-rest](tools-diagnostics-rest.md), [web-hotstring-editor](web-hotstring-editor.md),
 [web-imports-palette](web-imports-palette.md), [web-metrics](web-metrics.md) and
 [menu-windows-ui](menu-windows-ui.md), [metrics-macos](metrics-macos.md), [metrics-windows-reader](metrics-windows-reader.md), [web-layout-editor](web-layout-editor.md),
@@ -56,7 +56,6 @@ Most of their mutants are killed; the page lists what is left.
 | [ai-windows-engine](ai-windows-engine.md)     | windows         | 582 open at most, 1,971 without a verdict                                                      | `dev`          |
 | [ai-windows-ui](ai-windows-ui.md)             | windows         | about 800 open, 15 files to run again                                                          | `dev`          |
 | [settings-windows](settings-windows.md)       | windows         | 323 open, 22 files never judged by the repaired tool                                           | `dev`          |
-| [settings](settings.md)                       | linux and macos | see the page                                                                                   | `dev`          |
 | [diagnostics-windows](diagnostics-windows.md) | windows         | 85.2 % on one mutant in sixteen; the rest to measure                                           | `dev`          |
 | [layouts-windows](layouts-windows.md)         | windows         | 4,315 not run, 594 not judged, 45 open                                                         | `dev`          |
 | [updater-windows](updater-windows.md)         | windows         | about 190 open, `shell_runner.ahk` to finish                                                   | `dev`          |

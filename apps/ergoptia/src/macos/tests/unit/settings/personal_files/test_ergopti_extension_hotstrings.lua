@@ -196,7 +196,7 @@ helpers.describe("Ergopti extension hotstrings: shipped with the app", function(
 		local function sections_of(with_resolver)
 			package.loaded["hotstrings.engine.catalogue.config"] = nil
 			local Config = helpers.load_with_stubs("hotstrings.engine.catalogue.config")
-			local override = helpers.temp_dir() .. "/hcfg_ergopti_" .. tostring(with_resolver) .. ".toml"
+			local override = require("tests.lua.core.scratch_path").new("hcfg_" .. tostring(with_resolver), ".toml")
 			os.remove(override)
 			Config.init({
 				override_path = override,
