@@ -120,7 +120,11 @@ class Reader {
 		const { text, start } = this.tokens[index];
 		if (this.definitions.has(start)) return this.definition(this.definitions.get(start));
 		const read = READERS.get(text.toLowerCase());
-		if (read) return read(this, index);
+		return read ? read(this, index) : this.plain(index);
+	}
+
+	/** A statement no keyword opens; returns the index after it. */
+	plain(index) {
 		const last = this.statementEnd(index);
 		this.add('statement', index, last);
 		return last + 1;
@@ -149,7 +153,12 @@ const READERS = new Map([
 			return next?.line === line && next.text !== '}' ? reader.value(index + 1) : index + 1;
 		}
 	]),
-	...['case', 'default'].map((word) => [word, (reader, index) => reader.after(index, [':'])]),
+	['case', (reader, index) => reader.after(index, [':'])],
+	[
+		'default',
+		// AutoHotkey lets a variable have this name.
+		(reader, index) => (reader.tokens[index + 1]?.text === ':' ? index + 2 : reader.plain(index))
+	],
 	...['break', 'continue', 'goto'].map((word) => [
 		word,
 		(reader, index) => reader.statementEnd(index) + 1

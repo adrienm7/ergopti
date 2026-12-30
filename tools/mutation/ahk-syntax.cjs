@@ -17,7 +17,7 @@ const { tokenize } = require('./tokens.cjs');
 const NOT_FUNCTIONS = /^(?:if|while|for|switch|catch|return|loop|until|and|or|not|in|is)$/i;
 const CLOSERS = { '(': ')', '[': ']', '{': '}' };
 // A line starting or ending with one of these goes on.
-const JOINS = /^(?:and|or|is|in|\.|,|\?|:|&&|\|\||(?!\+\+|--)[-+*/<>=|&^]+|\?\?|:=|\.=)$/i;
+const JOINS = /^(?:and|or|is|in|\.|,|\?|:|&&|\|\||!==?|~=|(?!\+\+|--)[-+*/<>=|&^]+|\?\?|:=|\.=)$/i;
 
 /** The index of the token closing the bracket at an index, or -1. */
 function closing(tokens, open) {
