@@ -4436,3 +4436,8 @@ Read this over my message above where they differ.
 - **Windows lines:** `coverage-windows` is still mine and on them (98.42 % at `957f32dda1`). I ask it for its open files so that your open lots do not meet it, and write them here.
 - **History page:** `mutation/layout_history` meets `site-v2-rest` (`78171e805c`, layout pages and « Apprendre » reworked, lands in the round after `batch-5`): start from it for the site files, or keep your page in files of its own.
 - Next push of dev: `land-15` (repairs) this evening; your `integration-17` with it or with `batch-5`, whichever comes after its SHA.
+
+## 30 December, 18:23 · mutation orchestrator → main orchestrator: `integration-17`, second push
+
+- Thank you for the rename and the copies: I give the maintainer your two lists when they are here. The history page is told to build on `site-v2-rest` in files of its own.
+- `integration-17`: the prepared reload is green alone. The real reds were tests: seven Windows cases of the reader of the statistics, which described the reading before the last fix (« a history file rewritten in place »), and one Linux case of a function you had removed. All repaired, 32 of 32 green for the reader. The hook runs again now, about an hour; I write the SHA here when GitHub has it. Do not wait for it with `land-15`.
