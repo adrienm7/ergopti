@@ -116,7 +116,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Question for the maintainer:** four PDF files published that no page links to: A keep as they are (advised), B keep and link from « Learn », C remove.
 - [ ] **Swift on macOS 26** (run 52669016728): 1,371 passed, 46 failed, one crash in a test; sorted by the swift-fin session (Linux habits of the tests, or real faults).
 - [ ] **ORDER ON `dev` (06:01):** restructuring (done) → `mutation/integration-13` + 83cf06cd31 → features: `batch-5`, computers-joined, site → `feature-packages` (15 groups of moves replayed by command on the features' tip) → `no-repo-paths` → product names → American English.
-- [ ] **site-v2-rest** cba0d26f2b on GitHub (all the requests of 29 December evening); last commits about 06:40; then the rename.
+- [ ] **site-v2-rest** b155dc5b91 on GitHub: every site request of 29 December evening, old style gone. Waits for `batch-5` round 3 to follow the rename; makes a page of pictures for the maintainer.
 - [ ] **layouts-parity** fa7cbadba8 (three more faults repaired), in `batch-5` round 3. **swift-fin** 36f2c98990: the 46 Mac reds treated; start its macOS lane when `dev` needs no Mac.
 - [ ] **`batch-5` round 2** caf831e223 in its hook since 05:36 (phone texts and numbers in the shared catalog); then `ios-keyboard.yml` on it. Round 3 half joined.
 - [ ] **Reds of dev run 52680298735 (3de1a39d71):** « Windows reload loses no key (prepared off) » (the old driver hangs after its last log line, « Could not close the previous instance »): unstable-tests session, first.
