@@ -2728,6 +2728,8 @@
 				"languages.*.vocabulary.max_words": ["number"],
 				"languages.*.vocabulary.min_count_unlisted": ["number"],
 				"languages.*.vocabulary.refuse_bare": ["boolean"],
+				"languages.*.written_ca": ["list"],
+				"languages.*.written_ca[]": ["string"],
 				"languages.*.written_ch": ["list"],
 				"languages.*.written_ch[]": ["string"],
 				"languages.*.written_endings": ["list"],
