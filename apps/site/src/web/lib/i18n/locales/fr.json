@@ -1150,6 +1150,10 @@
 				"kicker": "Fonctions",
 				"title": "Ce dont l’application est faite."
 			},
+			"core": {
+				"kicker": "Cœur",
+				"title": "Les moteurs que tous les systèmes partagent."
+			},
 			"services": {
 				"kicker": "Services",
 				"title": "Autour de l’application."
