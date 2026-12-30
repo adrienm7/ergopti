@@ -50,6 +50,7 @@ const { OUTPUTS: REPO_PATHS_OUTPUTS } = require('../codegen/repository/codegen-r
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILDER = path.join(ROOT, 'tools', 'build', 'build_static_bundle.py');
 const MANIFEST = path.join(ROOT, 'tools', 'build', 'windows_bundle_manifest.json');
+const FIXTURE_BUILDER = 'tools/build/build_fixture.ps1';
 const REQUIRED_RUNTIME_ASSETS = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).required;
 const DRIVER_REL = repoPaths.rel('ergoptia.windows');
 // The app folder holds the driver folder; the gate names it through the driver's id.
@@ -332,11 +333,11 @@ function builderContract() {
 		// A build output (the screen vision assembly) is listed with its builder
 		// while absent, since only a Windows job can build it, but a bundle
 		// written without it is refused.
-		write('tools/build/build_fixture.ps1', '# fixture builder');
+		write(FIXTURE_BUILDER, '# fixture builder');
 		const builtAsset = {
 			source: 'tree/built.dll',
 			dest: 'static/tree/built.dll',
-			built_by: 'tools/build/build_fixture.ps1'
+			built_by: FIXTURE_BUILDER
 		};
 		const unbuilt = list(manifestWith({ required: [builtAsset] }));
 		const unbuiltRow =
@@ -359,7 +360,7 @@ function builderContract() {
 		const looseAsset = {
 			source: 'loose/built.dll',
 			dest: 'static/loose/built.dll',
-			built_by: 'tools/build/build_fixture.ps1'
+			built_by: FIXTURE_BUILDER
 		};
 		const looseInclude = { source: looseAsset.source, dest: looseAsset.dest, why: 'fixture' };
 		const withLoose = manifestWith({});
@@ -404,9 +405,7 @@ function builderContract() {
 		}
 		const plainBuiltBy = list(
 			manifestWith({
-				include: [
-					{ source: 'tree', dest: 'static/tree', built_by: 'tools/build/build_fixture.ps1' }
-				]
+				include: [{ source: 'tree', dest: 'static/tree', built_by: FIXTURE_BUILDER }]
 			})
 		);
 		if (plainBuiltBy.status === 0 || !/unknown key/.test(plainBuiltBy.stderr || ''))
