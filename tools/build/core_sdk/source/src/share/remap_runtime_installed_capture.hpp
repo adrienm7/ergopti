@@ -1,4 +1,4 @@
-// tools/build/remap_runtime_installed_capture.hpp
+// {tools.build}/remap_runtime_installed_capture.hpp
 // Fixed installed CLI custody; no caller receipt supplies production authority.
 #pragma once
 

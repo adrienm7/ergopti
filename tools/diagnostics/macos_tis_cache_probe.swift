@@ -41,7 +41,7 @@
  * and missed while the system and a fresh process had the new source (stale).
  *
  * Build and run (macOS 13 or later; the CI probe workflow does this on each runner):
- *   swiftc -O -o /tmp/tis-cache-probe tools/diagnostics/macos_tis_cache_probe.swift
+ *   swiftc -O -o /tmp/tis-cache-probe <this file>
  *   /tmp/tis-cache-probe --mode default --cycles 30 [--body] [--target com.apple.keylayout.French]
  * It changes the input source of the machine it runs on and puts the original
  * back; the target is disabled again only when it enabled it and the original

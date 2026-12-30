@@ -1,4 +1,4 @@
-// tools/diagnostics/hs274-installed-readiness.hpp
+// {tools}/diagnostics/hs274-installed-readiness.hpp
 // Pending installed inventory is an observation, never complete capture authority.
 #pragma once
 

@@ -1,4 +1,4 @@
-// tools/diagnostics/hs274-installed-baseline-client.hpp
+// {tools}/diagnostics/hs274-installed-baseline-client.hpp
 // Installed pages keep the original lease and a private Core-derived cut cursor.
 #pragma once
 

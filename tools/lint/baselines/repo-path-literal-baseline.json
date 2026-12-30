@@ -1,10 +1,10 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 402,
-		"total": 1343,
-		"slash": 1194,
-		"rooted": 25,
+		"files": 385,
+		"total": 1322,
+		"slash": 1174,
+		"rooted": 24,
 		"hop": 94,
 		"piecewise": 28,
 		"backslash": 2
@@ -406,19 +406,6 @@
 		"apps/ergoptia/src/macos/launcher/Sources/CPOSIXCompatibility/OwnedInstalledConfiguration.cpp": {
 			"hop": 1
 		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LuaSourceSelection.swift": {
-			"slash": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportReference.swift": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift": {
-			"rooted": 1,
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/onboarding/privacy_panes.json": {
 			"slash": 1
 		},
@@ -460,12 +447,6 @@
 		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export.pin.json": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/windows/platform/script_native/ergopti_lua_export_test.c": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/windows/platform/script_native/ergopti_network_pac.c": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/windows/platform/script_native/ergopti_screen_vision_capture.cs": {
 			"slash": 1
@@ -1025,35 +1006,8 @@
 		"tools/build/build_windows_nav_owner.ps1": {
 			"slash": 1
 		},
-		"tools/build/core_sdk/inputs/hs274-installed-cli.source.hpp": {
-			"slash": 1
-		},
 		"tools/build/core_sdk/installed_cli_source.json": {
 			"slash": 4
-		},
-		"tools/build/core_sdk/source/src/share/hs274-installed-baseline-client.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/hs274-installed-cli.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/hs274-installed-readiness.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/hs274-stream-cli.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/hs274-stream-runtime.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/hs274-stream-source.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/remap_runtime_installed_capture.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/remap_runtime_installed_configuration.hpp": {
-			"slash": 1
 		},
 		"tools/build/remap_runtime_artifact_test.py": {
 			"hop": 1
@@ -1082,12 +1036,6 @@
 		},
 		"tools/diagnostics/macos_release_stage_route_test.py": {
 			"piecewise": 1
-		},
-		"tools/diagnostics/macos_tis_cache_probe.swift": {
-			"slash": 1
-		},
-		"tools/diagnostics/macos_tis_register_probe.swift": {
-			"slash": 2
 		},
 		"tools/diagnostics/macos_tooltip_canvas_test.py": {
 			"hop": 1

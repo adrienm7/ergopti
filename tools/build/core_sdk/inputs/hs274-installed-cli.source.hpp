@@ -1,4 +1,4 @@
-// tools/diagnostics/hs274-installed-cli.hpp
+// {tools}/diagnostics/hs274-installed-cli.hpp
 // Installed-only capture keeps native peer admission and full retirement separate.
 #pragma once
 #include "hs274-stream-cli.hpp"
