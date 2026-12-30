@@ -154,6 +154,7 @@ namespace IO {
 		public static object CreateDirectory(string path) { Drive.Note("make", path); return Real.Directory.CreateDirectory(Drive.At(path)); }
 	}
 	public static class File {
+		public static byte[] ReadAllBytes(string path) { Drive.Note("load", path); return Real.File.ReadAllBytes(Drive.At(path)); }
 		public static Real.FileStream Open(string path, Real.FileMode mode, Real.FileAccess access, Real.FileShare share) {
 			Drive.Note("open " + mode + " " + access + " " + share, path);
 			return new Watched(path, mode, access, "stream");
@@ -277,6 +278,7 @@ public static class Environment {
 	public enum SpecialFolder { LocalApplicationData = 28 }
 	public static Machine OSVersion { get { return new Machine { Platform = Host.Platform }; } }
 	public static string NewLine { get { return "\r\n"; } }
+	public static string GetEnvironmentVariable(string name, string target) { return target == "Process" ? System.Environment.GetEnvironmentVariable(name) : null; }
 	public static string GetFolderPath(SpecialFolder folder) { return "C:\\Profiles\\me\\AppData\\Local"; }
 }
 public static class Host { public static PlatformID Platform = PlatformID.Win32NT; }
