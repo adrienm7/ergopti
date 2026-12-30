@@ -7,7 +7,7 @@
 --- the text before the caret and the character just typed, the edit that makes
 --- them typographic. The Windows port (hotstrings/engine/dynamic/typography/typography.ahk)
 --- and the browser port (hotstrings-web typography/) replay the same vectors,
---- common/tests/corpus/hotstrings/typography_vectors.json. The rules of each
+--- common/tests/corpus/hotstrings/typography.cases.json. The rules of each
 --- character are in typography/rules.lua, what they read in text.lua and code.lua.
 ---
 --- FEATURES & RATIONALE:

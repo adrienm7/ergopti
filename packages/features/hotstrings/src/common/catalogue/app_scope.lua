@@ -9,7 +9,7 @@
 --- stays quiet), for a terminal, a code editor or a spreadsheet.
 --- macOS and Linux run this module; Windows runs its twin in
 --- hotstrings/engine/catalogue/app_scope.ahk, and the three replay
---- common/tests/corpus/hotstrings/app_scope_vectors.json.
+--- common/tests/corpus/hotstrings/app_scope.cases.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Personal means written by the user: their hotstring files, the values of

@@ -9,7 +9,7 @@
  * {{} and {}} type a brace, a line break is Enter and a tab is Tab; anything
  * else is literal text. It is the browser port of parse_output in
  * the shared platform/input/send_input.lua (Windows: SendKeysParseOutput), and
- * it replays the same corpus, output_token_vectors.json.
+ * it replays the same corpus, output_token.cases.json.
  *
  * FEATURES & RATIONALE:
  * 1. The catalogue writes invisible and combining characters as {U+XXXX}

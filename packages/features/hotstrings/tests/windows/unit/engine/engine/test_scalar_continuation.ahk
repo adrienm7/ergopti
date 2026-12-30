@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; A consumed emoji ends a shorter END trigger whole: the high half it shares with
 ; the emoji of a longer STAR trigger does not. The longer trigger over an emoji is
-; in collision_priority_vectors.json.
+; in collision_priority.cases.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

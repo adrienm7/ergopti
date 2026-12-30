@@ -11,7 +11,7 @@
 ; row). These cases pin the Windows side:
 ;
 ; 1. The resolver and the badge geometry answer the cross-driver vectors of
-;    common/tests/corpus/hotstrings/category_glyph_vectors.json.
+;    common/tests/corpus/hotstrings/category_glyph.cases.json.
 ; 2. A magic-key row typed through the real prefix watcher carries its
 ;    category's glyph, and the built tooltip Gui draws it first, as one
 ;    chip control that ends before the output text; the trigger label
@@ -38,7 +38,7 @@
 ; @returns {Map}
 _HCG_Vectors() {
 	global _SharedDir
-	return JsonParse(FSReadUtf8Exact(_SharedDir . "\tests\corpus\hotstrings\category_glyph_vectors.json"))
+	return JsonParse(FSReadUtf8Exact(_SharedDir . "\tests\corpus\hotstrings\category_glyph.cases.json"))
 }
 
 ; A vector's [_meta] as ParseTomlGroupConfig hands it over: a declared field is

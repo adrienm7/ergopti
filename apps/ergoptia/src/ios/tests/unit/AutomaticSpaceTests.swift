@@ -14,7 +14,7 @@ final class AutomaticSpaceTests: XCTestCase {
 
 	/// The cases, each with what it does not say itself.
 	private func cases() throws -> [[String: Any]] {
-		let corpus = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("automatic_space_vectors.json")) as? [String: Any])
+		let corpus = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("automatic_space.cases.json")) as? [String: Any])
 		let defaults = try XCTUnwrap(corpus["defaults"] as? [String: Any])
 		return try XCTUnwrap(corpus["vectors"] as? [[String: Any]]).map { defaults.merging($0) { $1 } }
 	}

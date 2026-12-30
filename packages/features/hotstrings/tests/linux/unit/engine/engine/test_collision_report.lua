@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring collision report — Unit Tests (shared module, Linux)
 --- DESCRIPTION:
---- Replays the shared collision_report_vectors.json corpus through the shared
+--- Replays the shared collision_report.cases.json corpus through the shared
 --- collision module the catalogue loader logs once per load, then checks the
 --- loader's adapter over the matcher's mapping tables. The same corpus runs on
 --- macOS (test_collision_report.lua) and Windows (test_collision_report.ahk).
@@ -16,18 +16,18 @@ local Collisions = require("hotstrings.engine.matcher.collisions")
 --- Reads the shared corpus.
 --- @return table corpus
 local function load_corpus()
-	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/collision_report_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/collision_report.cases.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()
-	return assert(require("core.text.engine.json").decode(raw), "collision_report_vectors.json must be valid JSON")
+	return assert(require("core.text.engine.json").decode(raw), "collision_report.cases.json must be valid JSON")
 end
 
 local CORPUS = load_corpus()
 
-helpers.describe("shared engine: the shared collision_report_vectors.json corpus", function()
+helpers.describe("shared engine: the shared collision_report.cases.json corpus", function()
 	helpers.it("the corpus holds vectors (hotstring-collision-report)", function()
-		helpers.assert_true(#CORPUS.vectors >= 10, "collision_report_vectors.json must hold its vectors")
+		helpers.assert_true(#CORPUS.vectors >= 10, "collision_report.cases.json must hold its vectors")
 	end)
 
 	for _, vector in ipairs(CORPUS.vectors) do

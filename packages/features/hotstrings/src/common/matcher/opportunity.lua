@@ -25,7 +25,7 @@
 ---    One character is what a typo correction saves (« apeler » for
 ---    « appeler »): that would teach the mistake.
 --- Mirrored by windows/hotstrings/engine/expander/opportunity.ahk, both pinned
---- to common/tests/corpus/hotstrings/opportunity_vectors.json.
+--- to common/tests/corpus/hotstrings/opportunity.cases.json.
 --- ==============================================================================
 
 local M = {}

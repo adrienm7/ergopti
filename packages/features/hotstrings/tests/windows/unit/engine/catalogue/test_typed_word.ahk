@@ -4,7 +4,7 @@
 ; MODULE: Last Word Typed Tests (Windows)
 ; DESCRIPTION:
 ; Replays the corpus the macOS and Linux suites replay
-; (common/tests/corpus/hotstrings/typed_word_vectors.json) against the memory and
+; (common/tests/corpus/hotstrings/typed_word.cases.json) against the memory and
 ; against the matcher's own buffer, and holds what Windows adds: that buffer also
 ; contains what is typed in a password field, so a word counts only once its field
 ; was read as no password.
@@ -97,7 +97,7 @@ _TWT_Replay(Vector, Clock) {
 
 _TWT_Vectors() {
 	global _SharedDir
-	Vectors := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\typed_word_vectors.json", "UTF-8"))["vectors"]
+	Vectors := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\typed_word.cases.json", "UTF-8"))["vectors"]
 	AssertTrue(Vectors.Length > 50, "the corpus is read")
 	Replayed := 0
 	for Vector in Vectors {

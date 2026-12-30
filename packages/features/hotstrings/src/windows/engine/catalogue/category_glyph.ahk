@@ -13,7 +13,7 @@
 ; (defaults.toml [glyphs] personal), else the shared default. A declared value
 ; that is not one visible symbol (or not a dotted i18n key) is refused, returned
 ; in Rejected for the caller to log, and never shown. Both ports answer
-; common/tests/corpus/hotstrings/category_glyph_vectors.json.
+; common/tests/corpus/hotstrings/category_glyph.cases.json.
 ; ==============================================================================
 
 ; The shared defaults, loaded at boot from common/hotstrings/data/catalogue/defaults.toml

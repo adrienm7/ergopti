@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstrings Config Resolve Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/config_resolve_vectors.json against
+--- Replays common/tests/corpus/hotstrings/config_resolve.cases.json against
 --- this driver's resolution cascade and requires the same answers the other two
 --- give.
 ---
@@ -31,7 +31,7 @@ local helpers = require("tests.helpers")
 
 local Json = require("core.text.engine.json")
 
-local CORPUS_RELATIVE = "tests/corpus/hotstrings/config_resolve_vectors.json"
+local CORPUS_RELATIVE = "tests/corpus/hotstrings/config_resolve.cases.json"
 
 
 --- Reads and decodes the shared corpus.

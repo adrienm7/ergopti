@@ -29,7 +29,7 @@ interface Corpus {
 
 const corpus = JSON.parse(
 	readFileSync(
-		repositoryPath('ergoptia.shared', 'tests/corpus/hotstrings/typography_vectors.json'),
+		repositoryPath('ergoptia.shared', 'tests/corpus/hotstrings/typography.cases.json'),
 		'utf8'
 	)
 ) as Corpus;

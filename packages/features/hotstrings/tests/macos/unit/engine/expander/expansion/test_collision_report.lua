@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring collision report (macOS)
 --- DESCRIPTION:
---- Replays the shared collision_report_vectors.json corpus through the shared
+--- Replays the shared collision_report.cases.json corpus through the shared
 --- collision module, then builds a live registry and checks the line the boot
 --- logs after its final sort (Registry.collision_report). The same corpus runs on
 --- Linux (test_collision_report.lua) and Windows (test_collision_report.ahk).
@@ -18,11 +18,11 @@ local Collisions = require("hotstrings.engine.matcher.collisions")
 --- Reads the shared corpus.
 --- @return table corpus
 local function load_corpus()
-	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/collision_report_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/collision_report.cases.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()
-	return assert(require("core.text.engine.json").decode(raw), "collision_report_vectors.json must be valid JSON")
+	return assert(require("core.text.engine.json").decode(raw), "collision_report.cases.json must be valid JSON")
 end
 
 --- Builds a live registry holding one entry per rule, each in its own group.
@@ -50,9 +50,9 @@ end
 
 local CORPUS = load_corpus()
 
-helpers.describe("macOS: the shared collision_report_vectors.json corpus", function()
+helpers.describe("macOS: the shared collision_report.cases.json corpus", function()
 	helpers.it("the corpus holds vectors (hotstring-collision-report)", function()
-		helpers.assert_true(#CORPUS.vectors >= 10, "collision_report_vectors.json must hold its vectors")
+		helpers.assert_true(#CORPUS.vectors >= 10, "collision_report.cases.json must hold its vectors")
 	end)
 
 	for _, vector in ipairs(CORPUS.vectors) do

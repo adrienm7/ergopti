@@ -159,7 +159,7 @@
 			"id": "address_bar_inline_completion",
 			"title": "Address bar inline completion: the whole trigger is erased",
 			"checks": [],
-			"not_testable": "Whether a browser's address bar selected its completion and kept no character of the trigger is seen on screen only; CI replays inline_completion_erase_vectors.json through the injector and the focus worker's selection request."
+			"not_testable": "Whether a browser's address bar selected its completion and kept no character of the trigger is seen on screen only; CI replays inline_completion_erase.cases.json through the injector and the focus worker's selection request."
 		},
 		{
 			"id": "tray_reading_font",

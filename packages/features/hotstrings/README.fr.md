@@ -133,7 +133,7 @@ contient les noms de section multilingues du catalogue lui-même, pour les secti
 
 ## Tests
 
-<!-- translates: a82125573ca2 -->
+<!-- translates: ca20a5960cf7 -->
 
 Les tests du module se lancent depuis la racine du dépôt :
 
@@ -152,14 +152,14 @@ node --test "packages/features/hotstrings/tests/web/unit/*.test.js"
 ```
 
 Ils vérifient que la projection versionnée est bien celle qu’écrit le générateur et que chaque
-section garde l’état prévu par le manifeste. Ils rejouent aussi `output_token_vectors.json` avec
-la grammaire de sortie portée. Enfin, ils tapent `catalogue_regression_vectors.json` et
+section garde l’état prévu par le manifeste. Ils rejouent aussi `output_token.cases.json` avec
+la grammaire de sortie portée. Enfin, ils tapent `catalogue_regression.cases.json` et
 `family_samples.json` sur la projection avec le `HotstringMatcher` de hotstrings-web, importé de
 ses sources TypeScript (Node en retire les types).
 
 ## Ce que le navigateur ne peut pas faire
 
-<!-- translates: cf25489e5995 -->
+<!-- translates: 58cdf339dbf2 -->
 
 - **Les hotstrings dynamiques** (`dynamic_hotstrings` : dates, préfixes `@` des informations
   personnelles) sont calculés au moment du développement, à partir de données du système et du
@@ -173,7 +173,7 @@ ses sources TypeScript (Node en retire les types).
 - **Les cascades et `final_result`** : hotstrings-web compare le texte qui précède le curseur. Un
   texte développé s’enchaîne donc toujours avec la suite, sans la limite `cascade_max_arrows` des
   pilotes. Le texte d’une entrée `finalResult` peut lui-même déclencher un hotstring. Dans
-  `final_result_vectors.json`, 6 des 10 vecteurs explicites passent avec hotstrings-web ; les
+  `final_result.cases.json`, 6 des 10 vecteurs explicites passent avec hotstrings-web ; les
   quatre qui échouent ont besoin de `final_result`.
 - **Les fenêtres de temps et les délais** (`time_activation_seconds`, `delay`) : les pilotes ne
   déclenchent une section que dans sa fenêtre de frappe ; le navigateur la déclenche tout de
@@ -187,12 +187,12 @@ ses sources TypeScript (Node en retire les types).
 
 ## Comment ajouter…
 
-<!-- translates: 01a014d542c0 -->
+<!-- translates: c6b3e6a4adba -->
 
-- Un cas de conflit ou de développement : l’ajouter à `tests/common/unit/vectors.json`, que
+- Un cas de conflit ou de développement : l’ajouter à `tests/common/unit/matcher.cases.json`, que
   rejouent tous les moteurs.
 - Une variable de modèle : l’ajouter à `src/common/template/registry.lua`, avec un cas dans
-  `tests/common/unit/template_vectors.json`.
+  `tests/common/unit/template.cases.json`.
 - Une règle de reconnaissance : modifier `src/common/matcher/init.lua` et la fixer par un
   vecteur, car les moteurs de Windows et du navigateur doivent suivre.
 - Un hotstring que le navigateur doit taper comme les pilotes : rien à faire côté web. Il suffit

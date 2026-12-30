@@ -4,7 +4,7 @@
 ; MODULE: Typography While Typing — Windows port
 ; DESCRIPTION:
 ; The Windows port answers every vector of
-; common/tests/corpus/hotstrings/typography_vectors.json with the shipped data,
+; common/tests/corpus/hotstrings/typography.cases.json with the shipped data,
 ; as the shared Lua engine and the browser port do.
 ; ==============================================================================
 
@@ -65,7 +65,7 @@ _TypographyJson(RelativePath) {
 
 TestTypography_Vectors() {
 	Data := _TypographyJson("\hotstrings\data\typography.json")
-	Corpus := _TypographyJson("\tests\corpus\hotstrings\typography_vectors.json")
+	Corpus := _TypographyJson("\tests\corpus\hotstrings\typography.cases.json")
 	Assert(Corpus["vectors"].Length > 0, "the vector corpus must not be empty")
 	for Vector in Corpus["vectors"]
 		AssertEqual(Vector["screen"], _TypographyReplay(Data, Vector["typed"], Vector.Get("settings", Map())), Vector["name"])
@@ -83,7 +83,7 @@ Test("(typography) the first-run wizard shows what typing really gives", TestTyp
 
 TestTypography_UnchangedTexts() {
 	Data := _TypographyJson("\hotstrings\data\typography.json")
-	Corpus := _TypographyJson("\tests\corpus\hotstrings\typography_vectors.json")
+	Corpus := _TypographyJson("\tests\corpus\hotstrings\typography.cases.json")
 	for Group in ["neutral", "correct"] {
 		Assert(Corpus[Group].Length > 0, Group . " must not be empty")
 		for Text in Corpus[Group]

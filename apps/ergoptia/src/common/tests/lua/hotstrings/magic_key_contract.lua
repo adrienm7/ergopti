@@ -16,7 +16,7 @@ return function(helpers, json, shared_root)
 		return json.decode(text)
 	end
 	local rules = MagicKey.new(read("/hotstrings/data/magic_key.json"))
-	local corpus = read("/tests/corpus/hotstrings/magic_key_vectors.json")
+	local corpus = read("/tests/corpus/hotstrings/magic_key.cases.json")
 
 	helpers.describe("magic key shared rules", function()
 		for _, vector in ipairs(corpus.layout_default) do

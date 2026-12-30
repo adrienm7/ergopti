@@ -487,15 +487,15 @@ _HCA_WordStartLink() {
 	_HCA_Run(3, _HCA_WordStartLinkImpl)
 }
 
-; The shared corpus (common/tests/corpus/hotstrings/cascade_vectors.json): the
+; The shared corpus (common/tests/corpus/hotstrings/cascade.cases.json): the
 ; same rules, keystrokes and expected text on the three drivers.
 _HCA_CorpusVectors() {
-	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\cascade_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\cascade.cases.json"
 	if !FileExist(Path)
 		throw Error("shared corpus not found at '" . Path . "'")
 	Corpus := JsonParse(FileRead(Path, "UTF-8"))
 	if !(Corpus is Map) or !Corpus.Has("vectors") or Corpus["vectors"].Length = 0
-		throw Error("shared corpus 'cascade_vectors.json' has no vectors")
+		throw Error("shared corpus 'cascade.cases.json' has no vectors")
 	return Corpus["vectors"]
 }
 

@@ -1,6 +1,6 @@
 {
 	"schema": 1,
-	"description": "What each driver does with an expansion, per system and application: `output` is parsed by the output grammar (output_token_vectors.json), then planned by the insertion policy over the shipped insertion_policy.json. A step is `route:text` (type, paced, paste), `break:chord` or `key:id`; `typed` holds the steps played instead of the first paste when the clipboard cannot be borrowed. `untypable` stands for a text the layout cannot type. macOS and Linux replay it through hotstrings.engine.matcher.insertion_policy, Windows through hotstrings/engine/matcher/insertion_policy.ahk.",
+	"description": "What each driver does with an expansion, per system and application: `output` is parsed by the output grammar (output_token.cases.json), then planned by the insertion policy over the shipped insertion_policy.json. A step is `route:text` (type, paced, paste), `break:chord` or `key:id`; `typed` holds the steps played instead of the first paste when the clipboard cannot be borrowed. `untypable` stands for a text the layout cannot type. macOS and Linux replay it through hotstrings.engine.matcher.insertion_policy, Windows through hotstrings/engine/matcher/insertion_policy.ahk.",
 	"vectors": [
 		{
 			"id": "windows-whatsapp-short",

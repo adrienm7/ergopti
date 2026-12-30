@@ -2154,7 +2154,7 @@ const CHECKS = [
 			};
 			// Each target is read after the expansion and after the Backspace: an
 			// expansion that never fired would leave sru on screen as well. The
-			// terminator comes back after the trigger (backspace_restore_vectors.json).
+			// terminator comes back after the trigger (backspace_restore.cases.json).
 			await session.run('edit_open');
 			try {
 				typeKeys(word);

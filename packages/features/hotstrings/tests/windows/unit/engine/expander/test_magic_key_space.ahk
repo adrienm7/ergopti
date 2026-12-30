@@ -7,7 +7,7 @@
 ; (hotstrings/engine/expander/magic_key_space.ahk) through the watcher's real
 ; character callback and the hotstring dispatcher. A small screen applies every key
 ; and every recorded burst, so each case checks what the application shows. The
-; shared cases (automatic_space_vectors.json) are the ones macOS, Linux and the phone
+; shared cases (automatic_space.cases.json) are the ones macOS, Linux and the phone
 ; keyboard replay.
 ; ==============================================================================
 
@@ -478,7 +478,7 @@ _MagicSpaceReplay(Shared) {
 
 TestMagicKeySpace_SharedCases() {
 	global _SharedDir
-	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\automatic_space_vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\automatic_space.cases.json", "UTF-8"))
 	LeftOut := Map("suggestion", 0, "field", 0, "after", 0)
 	Replayed := 0
 	for Vector in Corpus["vectors"] {

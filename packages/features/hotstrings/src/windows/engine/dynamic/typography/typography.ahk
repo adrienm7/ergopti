@@ -6,7 +6,7 @@
 ; The rules of design page typography.md: given the text before the caret and the
 ; character just typed, the edit that makes them typographic. A port of
 ; common/hotstrings/engine/dynamic/typography/init.lua, held to it by
-; common/tests/corpus/hotstrings/typography_vectors.json.
+; common/tests/corpus/hotstrings/typography.cases.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure: no I/O and no logging. The data is the parsed

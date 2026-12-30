@@ -12,7 +12,7 @@
 ; runs: with erase_trigger (the default) the trigger is erased and the output
 ; typed, exactly as a text entry; without it the text stays as typed, end
 ; character included, and only the output is typed after it.
-; common/tests/corpus/hotstrings/action_entry_vectors.json pins the rules
+; common/tests/corpus/hotstrings/action_entry.cases.json pins the rules
 ; the macOS and Linux engines read too.
 ;
 ; FEATURES & RATIONALE:

@@ -46,7 +46,7 @@ const line = (flags) =>
 
 test('a pack is named by language and file', () => {
 	assert.match(PACK, /features\/hotstrings\/catalog\/languages\/french\/magic_key\.toml$/);
-	assert.match(VECTORS, /hotstrings\/tests\/common\/unit\/catalogue_regression_vectors\.json$/);
+	assert.match(VECTORS, /hotstrings\/tests\/common\/unit\/catalogue_regression\.cases\.json$/);
 	for (const bad of ['french', 'French/a', 'fr/a/b', '../x', 'x french/a', 'french/a.toml', ''])
 		assert.throws(() => hotstring.packPath(bad), {
 			message: `pack « ${bad} »: write <language>/<file>, such as french/magickey`

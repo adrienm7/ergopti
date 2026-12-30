@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Tokens of a hotstring output replay the shared vectors (macOS)
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/output_token_vectors.json, which the
+--- Replays common/tests/corpus/hotstrings/output_token.cases.json, which the
 --- Linux and Windows suites replay too, through send_input.parse_output and the
 --- emitter's tokens_from_repl, over the real vocabulary.
 ---
@@ -24,7 +24,7 @@ local function read_shared(relative)
 	return assert(json.decode(raw), relative .. " is not valid JSON")
 end
 
-local corpus = read_shared("tests/corpus/hotstrings/output_token_vectors.json")
+local corpus = read_shared("tests/corpus/hotstrings/output_token.cases.json")
 local vocabulary = read_shared("shortcuts/data/actions/send_keys.json")
 
 --- @param tokens table Tokens of parse_output, or of the corpus.

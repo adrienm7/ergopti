@@ -44,12 +44,12 @@ function M.register(helpers)
 	end)
 end
 
---- Replays the shared idle_reset_vectors.json corpus.
+--- Replays the shared idle_reset.cases.json corpus.
 --- @param helpers table Test assertions and registration helpers.
 --- @param vectors table The corpus's vectors.
 function M.replay(helpers, vectors)
 	local DelayRules = require("hotstrings.engine.matcher.delay_rules")
-	helpers.describe("idle word reset: the shared idle_reset_vectors.json corpus", function()
+	helpers.describe("idle word reset: the shared idle_reset.cases.json corpus", function()
 		for _, vector in ipairs(vectors) do
 			helpers.it(vector.id .. " (idle-reset-corpus)", function()
 				-- A JSON null decodes to nil or a sentinel: only a number is a keystroke time.
