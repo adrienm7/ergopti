@@ -109,6 +109,9 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **ios-typing** 31c1bebfa2, run 52673590437.
 - [ ] **windows-repairs**: black-box test of the start fault red 9 of 16 today, green with the cure; verify-change running.
 - [x] **computers-clipboard** follow-up e94fcbd965 (uninstall proven on three systems, pictures given up before the key, Linux row), given to computers-joined; the session stays for its part of the ratchet. TODO.md: drop « uninstall removes the Keychain key », add « Linux: keep the clipboard history's space-used line current without rebuilding the tray menu at each copy ».
+- [ ] **coverage-lua** dc9cd08f68 pushed (99.27 % lines, 99.23 % functions; ledger by file; CI job on complete runs). Table by lot to come as a message; `macos/init.lua` (1,407 lines) asked to the mutation orchestrator.
+- [ ] **coverage-js-python**, first figure at 05:09: lines 91.55 %, functions 93.20 %, branches 92.40 % of 1,660 files; most of the 760 Python test files were started by no gate: a runner now does. Nothing pushed yet.
+- [ ] **Question for the maintainer:** renew his signed review records of `fixtures/number-row-current-test` (the rename changed the blob of NumberRowSourceProbeTests.swift, 7b09f332 to 157fee6c)? One Python test is left out of the runner until then.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
