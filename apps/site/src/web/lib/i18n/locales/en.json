@@ -152,11 +152,11 @@
 			"dyslexic": "OpenDyslexic"
 		},
 		"text": {
+			"label": "Text size",
 			"100": "100%",
 			"125": "125%",
 			"150": "150%",
-			"200": "200%",
-			"label": "Text size"
+			"200": "200%"
 		},
 		"spacing": "Space out letters, words and lines",
 		"measure": "Shorter lines",
@@ -480,6 +480,34 @@
 			"typing": "Typing",
 			"ergonomics": "Comfort",
 			"text-expansion": "Text expansion"
+		},
+		"documents": {
+			"kicker": "Documents",
+			"title": "To read or to print.",
+			"lead": "Two guides by others, then our notes from when the layout was being designed.",
+			"facts": "PDF, {size}, in {language}",
+			"languages": {
+				"en": "English",
+				"fr": "French"
+			},
+			"items": {
+				"layouts_guide": {
+					"title": "Keyboard layouts doc, second edition",
+					"text": "The community’s guide by Ec0vid: how a layout is judged, what each measure means, and dozens of layouts side by side."
+				},
+				"best_layout": {
+					"title": "The search for the world’s best keyboard layout",
+					"text": "An article by Paul Guerin, 2020: QWERTY, Dvorak, Colemak and Carpalx, compared by where the frequent letters are."
+				},
+				"optim7_notes": {
+					"title": "Notes on Optim7",
+					"text": "Our working notes about this French layout: typography, a “qu” key, dead keys and symbols."
+				},
+				"advantage360_notes": {
+					"title": "Ideas for the Kinesis Advantage360",
+					"text": "Our working notes about a split keyboard: thumb keys, home row mods and layers."
+				}
+			}
 		},
 		"glossary_title": "Every word, explained.",
 		"figures": {

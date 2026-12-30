@@ -152,11 +152,11 @@
 			"dyslexic": "OpenDyslexic"
 		},
 		"text": {
+			"label": "Taille du texte",
 			"100": "100 %",
 			"125": "125 %",
 			"150": "150 %",
-			"200": "200 %",
-			"label": "Taille du texte"
+			"200": "200 %"
 		},
 		"spacing": "Espacer les lettres, les mots et les lignes",
 		"measure": "Lignes plus courtes",
@@ -480,6 +480,34 @@
 			"typing": "Frappe",
 			"ergonomics": "Confort",
 			"text-expansion": "Abréviations"
+		},
+		"documents": {
+			"kicker": "Documents",
+			"title": "À lire ou à imprimer.",
+			"lead": "Deux guides écrits par d’autres, puis nos notes du temps où la disposition se dessinait.",
+			"facts": "PDF, {size}, en {language}",
+			"languages": {
+				"en": "anglais",
+				"fr": "français"
+			},
+			"items": {
+				"layouts_guide": {
+					"title": "Keyboard layouts doc, deuxième édition",
+					"text": "Le guide de la communauté, par Ec0vid : comment juger une disposition, ce que dit chaque mesure, et des dizaines de dispositions côte à côte."
+				},
+				"best_layout": {
+					"title": "The search for the world’s best keyboard layout",
+					"text": "Un article de Paul Guerin, 2020 : QWERTY, Dvorak, Colemak et Carpalx, comparés selon la place des lettres fréquentes."
+				},
+				"optim7_notes": {
+					"title": "Notes sur Optim7",
+					"text": "Nos notes de travail sur cette disposition française : typographie, touche « qu », touches mortes et symboles."
+				},
+				"advantage360_notes": {
+					"title": "Idées pour le Kinesis Advantage360",
+					"text": "Nos notes de travail sur un clavier en deux parties : touches des pouces, modificateurs sous les doigts et couches."
+				}
+			}
 		},
 		"glossary_title": "Chaque mot, expliqué.",
 		"figures": {

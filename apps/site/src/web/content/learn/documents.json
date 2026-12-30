@@ -1,0 +1,22 @@
+[
+	{
+		"id": "layouts_guide",
+		"file": "documentation/Keyboard layouts doc (2nd edition).pdf",
+		"language": "en"
+	},
+	{
+		"id": "best_layout",
+		"file": "documentation/The search for the world’s best keyboard layout – Paul Guerin.pdf",
+		"language": "en"
+	},
+	{
+		"id": "optim7_notes",
+		"file": "archives/Layout_Optim7.pdf",
+		"language": "fr"
+	},
+	{
+		"id": "advantage360_notes",
+		"file": "archives/Idees_Kinesis_Advantage360.pdf",
+		"language": "fr"
+	}
+]

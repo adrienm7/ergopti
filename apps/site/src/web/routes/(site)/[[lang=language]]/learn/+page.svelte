@@ -1,6 +1,7 @@
 <!-- apps/site/src/web/routes/(site)/[[lang=language]]/learn/+page.svelte -->
 
 <script>
+	import { asset } from '$app/paths';
 	import Opening from '#lib/components/site/Opening.svelte';
 	import Section from '#lib/components/site/Section.svelte';
 	import Stories from '#lib/components/site/Stories.svelte';
@@ -9,11 +10,12 @@
 	import { ROUTES } from '#lib/navigation.js';
 
 	let { data } = $props();
-	const { t, link } = pageTranslator();
+	const { t, link, number } = pageTranslator();
 	// Their counts tell them from the subjects, one of which is « Layouts » too.
 	const more = $derived([
 		{ id: 'layouts', name: t('learn.layouts.all', { count: data.layouts }) },
-		{ id: 'glossary', name: t('learn.all_terms', { count: data.terms }) }
+		{ id: 'glossary', name: t('learn.all_terms', { count: data.terms }) },
+		{ id: 'documents', name: t('learn.documents.kicker') }
 	]);
 </script>
 
@@ -52,3 +54,43 @@
 		<a class="more" {...link(ROUTES.glossary)}>{t('learn.all_terms', { count: data.terms })}</a>
 	</p>
 </Section>
+
+<Section
+	id="documents"
+	tone="alt"
+	kicker={t('learn.documents.kicker')}
+	title={t('learn.documents.title')}
+	lead={t('learn.documents.lead')}
+>
+	<ul class="stories">
+		{#each data.documents as { id, path, language, megabytes } (id)}
+			<li>
+				<h3>
+					<a class="title-link" href={asset(path)} hreflang={language} type="application/pdf"
+						>{t(`learn.documents.items.${id}.title`)}</a
+					>
+				</h3>
+				<p>{t(`learn.documents.items.${id}.text`)}</p>
+				<p class="file">
+					{t('learn.documents.facts', {
+						size: number(megabytes, {
+							style: 'unit',
+							unit: 'megabyte',
+							maximumFractionDigits: 1
+						}),
+						language: t(`learn.documents.languages.${language}`)
+					})}
+				</p>
+			</li>
+		{/each}
+	</ul>
+</Section>
+
+<style>
+	@layer page {
+		.file {
+			font-size: var(--text-small);
+			margin-block-start: 0.375rem;
+		}
+	}
+</style>

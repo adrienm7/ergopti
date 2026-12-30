@@ -47,7 +47,11 @@ async function learn() {
 		{ id: 'metrics', pages: ['m'] },
 		{ id: 'input', pages: ['i', 'j'] }
 	];
-	const data = { subjects, layouts: 5, terms: 80 };
+	const documents = [
+		{ id: 'best_layout', path: 'documents/a.pdf', language: 'en', megabytes: 3.93 },
+		{ id: 'optim7_notes', path: 'documents/b.pdf', language: 'fr', megabytes: 0.3 }
+	];
+	const data = { subjects, layouts: 5, terms: 80, documents };
 	const { out, t, navigation } = await open('learn', data, 'fr');
 	assert.deepEqual(given(out, 'Opening'), [{ title: t('learn.heading'), lead: t('learn.lead') }]);
 	assert.deepEqual(given(out, 'Section'), [
@@ -63,6 +67,13 @@ async function learn() {
 			kicker: t('learn.glossary'),
 			title: t('learn.glossary_title'),
 			lead: t('learn.glossary_lead')
+		},
+		{
+			id: 'documents',
+			tone: 'alt',
+			kicker: t('learn.documents.kicker'),
+			title: t('learn.documents.title'),
+			lead: t('learn.documents.lead')
 		}
 	]);
 	assert.deepEqual(given(out, 'SubjectLinks'), [
@@ -71,7 +82,8 @@ async function learn() {
 			label: t('learn.subjects'),
 			more: [
 				{ id: 'layouts', name: t('learn.layouts.all', { count: 5 }) },
-				{ id: 'glossary', name: t('learn.all_terms', { count: 80 }) }
+				{ id: 'glossary', name: t('learn.all_terms', { count: 80 }) },
+				{ id: 'documents', name: t('learn.documents.kicker') }
 			]
 		}
 	]);
@@ -85,8 +97,20 @@ async function learn() {
 		elements(out, 'a').map((a) => [a.attributes.href, a.text]),
 		[
 			[`/fr${ROUTES.layouts}`, t('learn.layouts.all', { count: 5 })],
-			[`/fr${ROUTES.glossary}`, t('learn.all_terms', { count: 80 })]
+			[`/fr${ROUTES.glossary}`, t('learn.all_terms', { count: 80 })],
+			...documents.map(({ id, path }) => [`/${path}`, t(`learn.documents.items.${id}.title`)])
 		]
+	);
+	const facts = texts(out, 'p').filter((text) => text.startsWith('PDF'));
+	assert.deepEqual(
+		facts.map((text) => text.replaceAll(/\s/g, ' ')),
+		['PDF, 3,9 Mo, en anglais', 'PDF, 0,3 Mo, en français']
+	);
+	assert.deepEqual(
+		elements(out, 'a')
+			.slice(2)
+			.map((a) => a.attributes.hreflang),
+		['en', 'fr']
 	);
 }
 

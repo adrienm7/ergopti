@@ -15,8 +15,6 @@
  *    picture only a README shows lives with the documentation.
  * 2. A family of files a page names by a pattern (a flag per language) declares
  *    that pattern here, and the pattern still has a file and a user.
- * 3. A document kept without a page of its own is listed with its reason, and a
- *    listed document that is gone or is used again is refused.
  * ==============================================================================
  */
 
@@ -49,15 +47,6 @@ const FAMILIES = Object.freeze([
 
 /** Files the host or a tool reads by their name alone. */
 const SERVED_BY_NAME = Object.freeze(['CNAME', 'favicon.ico', 'version.json']);
-
-/** Documents of others that no page links to, kept until the maintainer decides. */
-const KEPT = Object.freeze({
-	[`${STATIC}/documents/archives/Idees_Kinesis_Advantage360.pdf`]: 'an archive of the first ideas',
-	[`${STATIC}/documents/archives/Layout_Optim7.pdf`]: 'an archive, read by the layout tests',
-	[`${STATIC}/documents/documentation/Keyboard layouts doc (2nd edition).pdf`]: 'a reference book',
-	[`${STATIC}/documents/documentation/The search for the world’s best keyboard layout – Paul Guerin.pdf`]:
-		'a reference article'
-});
 
 const TEXT =
 	/\.(?:svelte|js|mjs|cjs|ts|tsx|css|html|json|toml|lua|ahk|sh|ps1|py|java|swift|xml|yml|md)$/;
@@ -123,16 +112,10 @@ function main() {
 			files.some((file) => pattern.test(file)),
 			`the family ${pattern} has no file left`
 		);
-	const unused = unusedFiles(files, sources);
 	assert.deepEqual(
-		unused.filter((file) => !Object.hasOwn(KEPT, file)),
+		unusedFiles(files, sources),
 		[],
 		'the site holds files nothing uses: delete them, or move what only a document shows beside the documentation'
-	);
-	assert.deepEqual(
-		Object.keys(KEPT).filter((file) => !unused.includes(file)),
-		[],
-		'a document listed as kept without a page is gone or used again'
 	);
 
 	// The check refuses a forgotten picture, and takes a named one.

@@ -77,6 +77,7 @@ const learn = (cards = CARDS) => ({
 		],
 		glossarySet: (language) => ({ name: `${language} name`, description: 'words' })
 	},
+	'#lib/server/documents.server.js': { learnDocuments: () => ['a document'] },
 	'#lib/server/reading.server.js': {
 		glossaryJsonld: (language, terms) => [language, ...terms.map(({ title }) => title)]
 	}
@@ -96,6 +97,7 @@ test('the front of Learn lists every article by subject and counts its other par
 		]);
 		assert.equal(page.layouts, 2);
 		assert.equal(page.terms, 3);
+		assert.deepEqual(page.documents, ['a document']);
 	}
 });
 
