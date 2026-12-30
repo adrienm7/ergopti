@@ -217,6 +217,26 @@ local function register_first_send()
 		helpers.assert_eq(#w.timers, 1)
 	end)
 
+	helpers.it("keeps nothing of the window a failed copy was for", function()
+		for label, failing in pairs({ refused = function() return false end, raised = function() error("broken") end }) do
+			local w, ports = world()
+			local kept = setmetatable({}, { __mode = "v" })
+			local capture = ports.capture_destination
+			ports.capture_destination = function()
+				local destination = capture()
+				kept[1] = destination
+				return destination
+			end
+			pcall(w.owner.run, w.owner, "tap", failing, function() return true end)
+			collectgarbage()
+			collectgarbage()
+			helpers.assert_nil(kept[1], label)
+			helpers.assert_eq(w.owner:run("tap", send, function() return true end), true, label)
+			collectgarbage()
+			helpers.assert_true(kept[1] ~= nil, label .. ": a copy that was sent keeps its window for the retry")
+		end
+	end)
+
 	helpers.it("cancels the pending check when a new copy starts or the owner stops", function()
 		local w = world()
 		w.owner:run("tap", send)

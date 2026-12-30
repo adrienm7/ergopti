@@ -53,3 +53,16 @@ local function with_window(body, run)
 end
 
 Contract.register(helpers, "linux", with_window)
+
+helpers.describe("shortcut sequence editor window (Linux): the test seam", function()
+	helpers.it("forgets the page it had", function()
+		with_window("", function(host)
+			host.send("ready")
+			local answered = #host.scripts
+			helpers.assert_true(answered > 0, "the page is answered")
+			require("shortcuts.ui.sequences_editor")._reset()
+			host.send("ready")
+			helpers.assert_eq(#host.scripts, answered)
+		end)
+	end)
+end)
