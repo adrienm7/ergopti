@@ -3506,6 +3506,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Все изображения вместе",
 	"menu.clipboard_history.clean_links": "Вставлять ссылки без меток отслеживания",
 	"menu.clipboard_history.usage": "Занято: записи — {1}, символы — {2}, изображения — {3} МБ",
+	"menu.clipboard_history.unnamed": "Эта среда не сообщает, какое приложение активно: пароль, скопированный в менеджере паролей, может сохраниться",
 	"menu.clipboard_history.unwatched": "Эта среда не позволяет {@app} видеть, что копируется: ничего нового не сохраняется",
 	"menu.clipboard_history.value.minute": "1 минута",
 	"menu.clipboard_history.value.ten_minutes": "10 минут",

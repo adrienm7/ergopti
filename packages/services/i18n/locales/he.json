@@ -3506,6 +3506,7 @@
 	"menu.clipboard_history.pictures_megabytes": "כל התמונות יחד",
 	"menu.clipboard_history.clean_links": "הדבקת קישורים בלי רכיבי המעקב",
 	"menu.clipboard_history.usage": "מקום בשימוש: {1} פריטים, {2} תווים, {3} MB של תמונות",
+	"menu.clipboard_history.unnamed": "שולחן העבודה הזה לא מציין איזה יישום פעיל: סיסמה שהועתקה במנהל סיסמאות עלולה להישמר",
 	"menu.clipboard_history.unwatched": "שולחן העבודה הזה לא מאפשר ל-{@app} לראות מה מועתק: שום דבר חדש לא נשמר",
 	"menu.clipboard_history.value.minute": "דקה אחת",
 	"menu.clipboard_history.value.ten_minutes": "10 דקות",

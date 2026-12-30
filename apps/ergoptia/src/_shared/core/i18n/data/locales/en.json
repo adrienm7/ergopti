@@ -3501,6 +3501,7 @@
 	"menu.clipboard_history.pictures_megabytes": "All the pictures together",
 	"menu.clipboard_history.clean_links": "Paste the links without their trackers",
 	"menu.clipboard_history.usage": "Space used: {1} copies, {2} characters, {3} MB of pictures",
+	"menu.clipboard_history.unnamed": "This desktop does not say which application is active: a password copied in a password manager may be kept",
 	"menu.clipboard_history.unwatched": "This desktop does not let {@app} see what is copied: nothing new is kept",
 	"menu.clipboard_history.value.minute": "1 minute",
 	"menu.clipboard_history.value.ten_minutes": "10 minutes",

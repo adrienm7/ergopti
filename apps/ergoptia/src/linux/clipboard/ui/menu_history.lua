@@ -75,7 +75,12 @@ function M.build(ctx, refused)
 		["clipboard_history_usage"] = function()
 			local service = Owner.service()
 			if not service then return {} end
-			local rows = Owner.refusal() and ManifestMenu.template_rows("clipboard_history_unwatched_rows", {}, {}, {}) or {}
+			local rows = {}
+			if Owner.refusal() then
+				rows = ManifestMenu.template_rows("clipboard_history_unwatched_rows", {}, {}, {})
+			elseif Owner.names_no_app() then
+				rows = ManifestMenu.template_rows("clipboard_history_unnamed_rows", {}, {}, {})
+			end
 			rows[#rows + 1] = { label = Shared.usage_text(service:usage(), filled), disabled = true }
 			return rows
 		end,

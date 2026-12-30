@@ -3506,6 +3506,7 @@
 	"menu.clipboard_history.pictures_megabytes": "所有图片合计",
 	"menu.clipboard_history.clean_links": "粘贴链接时去除跟踪参数",
 	"menu.clipboard_history.usage": "已用空间：{1} 个条目，{2} 个字符，图片 {3} MB",
+	"menu.clipboard_history.unnamed": "此桌面不会告知哪个应用处于活动状态：在密码管理器中复制的密码可能会被保留",
 	"menu.clipboard_history.unwatched": "此桌面不允许 {@app} 查看复制的内容：不会保留新内容",
 	"menu.clipboard_history.value.minute": "1 分钟",
 	"menu.clipboard_history.value.ten_minutes": "10 分钟",

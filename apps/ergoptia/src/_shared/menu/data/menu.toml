@@ -2574,6 +2574,15 @@ i18n = "menu.clipboard_history.unwatched"
 platforms = ["linux"]
 unavailable = "hide"
 
+# At the same place, once a copy was made while the desktop named no application:
+# a password manager that marks nothing cannot be recognized there.
+[[menu.clipboard_history_unnamed_rows]]
+type = "label"
+id = "clipboard_history_unnamed"
+i18n = "menu.clipboard_history.unnamed"
+platforms = ["linux"]
+unavailable = "hide"
+
 # « CapsWord : désactivation automatique », the [shortcuts.caps_word] settings.
 # The delay is one choice row whose values the caps_word.idle_timeout registry
 # projects from the feature's preset_values. The delimiter rows are provider

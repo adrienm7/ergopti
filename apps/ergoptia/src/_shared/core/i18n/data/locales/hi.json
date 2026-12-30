@@ -3506,6 +3506,7 @@
 	"menu.clipboard_history.pictures_megabytes": "सभी चित्र मिलाकर",
 	"menu.clipboard_history.clean_links": "लिंक उनके ट्रैकर के बिना पेस्ट करें",
 	"menu.clipboard_history.usage": "इस्तेमाल हुई जगह: {1} आइटम, {2} वर्ण, {3} MB चित्र",
+	"menu.clipboard_history.unnamed": "यह डेस्कटॉप नहीं बताता कि कौन-सा ऐप सक्रिय है: पासवर्ड मैनेजर में कॉपी किया गया पासवर्ड रखा जा सकता है",
 	"menu.clipboard_history.unwatched": "यह डेस्कटॉप {@app} को यह देखने नहीं देता कि क्या कॉपी किया गया: कुछ नया नहीं रखा जाता",
 	"menu.clipboard_history.value.minute": "1 मिनट",
 	"menu.clipboard_history.value.ten_minutes": "10 मिनट",

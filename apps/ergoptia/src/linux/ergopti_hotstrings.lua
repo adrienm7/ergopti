@@ -3805,7 +3805,8 @@ local function main()
 				local info = window_info and window_info.getFocused() or {}
 				local app = info.appId ~= "" and info.appId or _cached_app_id
 				return app, info.windowTitle or _polled_window.title
-			end, paused = script_actions.is_paused })
+			end, paused = script_actions.is_paused,
+				on_notice = function() if rebuild_tray_menu then rebuild_tray_menu() end end })
 		end)
 	end
 	-- The user's programmable personal source runs last among the services,

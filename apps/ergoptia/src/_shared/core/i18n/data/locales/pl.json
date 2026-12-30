@@ -3506,6 +3506,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Wszystkie obrazy razem",
 	"menu.clipboard_history.clean_links": "Wklejaj linki bez elementów śledzących",
 	"menu.clipboard_history.usage": "Zajęte miejsce: wpisy {1}, znaki {2}, obrazy {3} MB",
+	"menu.clipboard_history.unnamed": "Ten pulpit nie mówi, która aplikacja jest aktywna: hasło skopiowane w menedżerze haseł może zostać zachowane",
 	"menu.clipboard_history.unwatched": "Ten pulpit nie pozwala {@app} widzieć, co jest kopiowane: nic nowego nie jest zachowywane",
 	"menu.clipboard_history.value.minute": "1 minuta",
 	"menu.clipboard_history.value.ten_minutes": "10 minut",

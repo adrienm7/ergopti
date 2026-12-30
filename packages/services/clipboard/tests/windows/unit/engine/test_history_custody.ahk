@@ -230,13 +230,69 @@ _CHC_Forget() {
 	}
 	_CHC_With(Check)
 }
+Test("clipboard history: forgetting leaves no copy, picture nor key (clipboard-history)", _CHC_Forget)
+
+; What is still being written when the store is told to give up.
+class _CHC_WitnessStore extends _CHC_Store {
+	Witness := 0
+
+	Abandon() {
+		if this.Witness
+			this.Witness.Call("before")
+		super.Abandon()
+		if this.Witness
+			this.Witness.Call("after")
+	}
+}
+
+_CHC_Abandon() {
+	Check(Folder) {
+		Store := _CHC_WitnessStore(Folder)
+		Service := ClipboardHistoryService(Store, _CHV_Rules(), true, 0), Service.Start()
+		Service.CopiedPicture("image/png", _CHC_Bytes(2 * KL_TRANSFER_SLICE_BYTES, 9), _CHC_Place())
+		Store.Pass(0.01)
+		Key := Service.Key, Before := KL_Vault_Hex(Key), Wiped := Format("{:0" . 2 * Key.Size . "}", 0)
+		Seen := Map()
+		Store.Witness := (Moment) => Seen[Moment] := { key: KL_Vault_Hex(Key), writes: Store.Sealing.Count, stages: _CHC_Pending(Folder) }
+		AssertEqual(1, Store.Sealing.Count, "the picture is under way")
+		Service.Forget()
+		AssertTrue(Seen.Has("after"), "the writes under way are given up")
+		AssertEqual(1, Seen["before"].writes)
+		AssertEqual(Before, Seen["before"].key, "while the key is still whole")
+		AssertEqual(0, Seen["after"].writes, "nothing is being written any more")
+		AssertEqual(0, Seen["after"].stages, "nor left half written")
+		AssertEqual(Before, Seen["after"].key, "and only then is the key wiped")
+		AssertEqual(Wiped, KL_Vault_Hex(Key), "the key is wiped from memory")
+		Service.Stop()
+	}
+	_CHC_With(Check)
+}
+; How many files of pictures are on the disk, whole or not.
+_CHC_Pending(Folder) {
+	Count := 0
+	loop files Folder . "\pictures\*", "F"
+		Count += 1
+	return Count
+}
+Test("clipboard history: what is being written is given up before the key is wiped (clipboard-history)", _CHC_Abandon)
+
+; « Erase everything » at the uninstall removes folders: the key is in one of them.
+_CHC_Uninstalled() {
+	global _ConfigDir
+	Folders := UninstallDataLocations(AppFoldersRoot(), _ConfigDir, LoggerLogsDir())["Folders"]
+	KeyPath := ClipboardStore(ClipboardHistory_Folder()).KeyPath, Held := false
+	for Named in Folders
+		Held := Held || InStr(KeyPath, Named . "\") == 1
+	AssertTrue(Held, "the key and the copies go with the application's folders")
+}
+Test("clipboard history: the uninstall that erases everything takes its key (clipboard-history)", _CHC_Uninstalled)
+
 _CHC_Joined(Values) {
 	Text := ""
 	for Value in Values
 		Text .= (A_Index == 1 ? "" : "`n") . Value
 	return Text
 }
-Test("clipboard history: forgetting leaves no copy, picture nor key (clipboard-history)", _CHC_Forget)
 
 _CHC_Refused() {
 	Check(Folder) {
@@ -301,7 +357,7 @@ Test("clipboard history: no log holds a copy, a name or an application (clipboar
 
 _CHC_Apart() {
 	global _ConfigDir
-	Home := AppFoldersRoot() . "clipboard\"
+	Home := ClipboardHistory_Folder() . "\"
 	; What is copied, exported or sent is taken from these folders, none of which holds the history's.
 	for Name, Place in Map("the configuration", _ConfigDir, "the default configuration", AppFoldersDefaultConfigDir(),
 			"the logs", LoggerLogsDir(), "the metrics", KL_MetricsDirFor(_ConfigDir)) {

@@ -70,6 +70,10 @@ Logs carry counts and reasons, never a text, a name or an application.
 pictures, and the key: a file recovered from the disk is then unreadable. Turning
 the history off does the same.
 
+« Erase everything » at the uninstall removes them too: the files, and on Windows
+the encrypted key beside them, with the application's folders; every entry of the
+application in the Keychain and in the Secret Service, the key among them.
+
 The window opens only in an unlocked session and closes when it locks.
 
 ## Files
@@ -124,3 +128,8 @@ or with shorter limits, the history would forget what the user copied.
 
 On Linux, a compositor without a data-control protocol tells no other program what
 is copied; the menu says so.
+
+Some desktops tell what is copied but not which application is active. What an
+application marks is still left out there, but a password manager that marks
+nothing is not recognized: the menu says so after the first copy made that way,
+until the desktop names an application once.

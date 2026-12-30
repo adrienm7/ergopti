@@ -206,9 +206,11 @@ root = %q
 with open(root + "/seen", "a") as seen:
 	seen.write(" ".join(sys.argv[1:]) + "\n" + "\n".join(k + "=" + v for k, v in os.environ.items()) + "\n")
 item, command = root + "/item", sys.argv[1]
+def pairs(words): return set(zip(words[0::2], words[1::2]))
 if command == "store":
 	data = sys.stdin.read()
 	open(item, "w").write(data)
+	open(root + "/attributes", "w").write("\n".join(sys.argv[3:]))
 elif command == "lookup":
 	if not os.path.exists(item) or os.path.exists(root + "/locked"): sys.exit(1)
 	sys.stdout.write(open(item).read())
@@ -216,6 +218,7 @@ elif command == "search":
 	if os.path.exists(item): print("[/org/freedesktop/secrets/collection/login/1]")
 elif command == "clear":
 	if not os.path.exists(item): sys.exit(1)
+	if not pairs(sys.argv[2:]) <= pairs(open(root + "/attributes").read().split("\n")): sys.exit(1)
 	os.remove(item)
 ]]
 
@@ -283,6 +286,43 @@ helpers.describe("clipboard history key", function()
 			helpers.assert_nil(none)
 			helpers.assert_true(reason ~= "absent")
 			helpers.assert_eq(read(root .. "/seen"), before, "nothing is asked that would open a prompt")
+		end)
+	end)
+
+	helpers.it("goes with its files when the uninstall erases everything", function()
+		in_folder(function(root)
+			helpers.assert_true((ask(key_store(root).set, KEY)))
+			local Uninstall = require("menu.ui.transactions.uninstall")
+			local Paths = require("settings.engine.paths")
+			local commands = {}
+			local fields = { "S" }
+			for _ = 2, 20 do fields[#fields + 1] = "7" end
+			helpers.assert_true(Uninstall.run({
+				root = "/home/user/prefix/lib/ergopti/linux", title = "T", confirmation = "C", failure = "F",
+				missing_program = "M {1}", paths = Paths, i18n = { get = function(key) return key end },
+				run = function(command) commands[#commands + 1] = command; return true end,
+				read = function() return "123 (daemon) " .. table.concat(fields, " ") end,
+				getenv = function() return nil end, confirm = function() return true end,
+				ask = function() return true end, fail = function() error("the uninstall was refused") end,
+				quit = function() end,
+			}))
+			local worker = commands[#commands]
+			local folder, held = require("clipboard.engine.history_owner").folder(), false
+			local named = 0
+			for erased in worker:gmatch(" %-%-erase%-data '([^']+)'") do
+				named = named + 1
+				held = held or folder:sub(1, #erased + 1) == erased .. "/"
+			end
+			helpers.assert_true(named > 0, "control: the worker is told which folders to erase")
+			helpers.assert_true(held, "its files are in a folder that is erased")
+			-- What uninstall.sh gives to secret-tool: every item that has this attribute.
+			local name, value = worker:match(" %-%-erase%-secrets '([^']+)' '([^']+)'")
+			local cleared
+			OwnedProcess.start("/usr/bin/python3", { root .. "/secret-tool.py", "clear", name, value }, { owner = "test-clear", timeout_ms = LIMIT_MS },
+				function(result) cleared = result.exit_code end)
+			wait_for("the erasure", function() return cleared ~= nil end)
+			helpers.assert_eq(cleared, 0)
+			helpers.assert_nil(read(root .. "/item"), "the key is gone")
 		end)
 	end)
 end)

@@ -3501,6 +3501,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Toutes les images ensemble",
 	"menu.clipboard_history.clean_links": "Coller les liens sans leurs traceurs",
 	"menu.clipboard_history.usage": "Place utilisée : {1} copies, {2} caractères, {3} Mo d’images",
+	"menu.clipboard_history.unnamed": "Ce bureau ne dit pas quelle application est active : un mot de passe copié dans un gestionnaire peut être gardé",
 	"menu.clipboard_history.unwatched": "Ce bureau ne laisse pas {@app} voir ce qui est copié : rien de nouveau n’est gardé",
 	"menu.clipboard_history.value.minute": "1 minute",
 	"menu.clipboard_history.value.ten_minutes": "10 minutes",

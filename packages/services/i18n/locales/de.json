@@ -3506,6 +3506,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Alle Bilder zusammen",
 	"menu.clipboard_history.clean_links": "Links ohne ihre Tracker einfügen",
 	"menu.clipboard_history.usage": "Belegter Platz: {1} Einträge, {2} Zeichen, {3} MB Bilder",
+	"menu.clipboard_history.unnamed": "Dieser Desktop sagt nicht, welche Anwendung aktiv ist: Ein in einem Passwortmanager kopiertes Passwort kann aufbewahrt werden",
 	"menu.clipboard_history.unwatched": "Dieser Desktop lässt {@app} nicht sehen, was kopiert wird: Nichts Neues wird aufbewahrt",
 	"menu.clipboard_history.value.minute": "1 Minute",
 	"menu.clipboard_history.value.ten_minutes": "10 Minuten",

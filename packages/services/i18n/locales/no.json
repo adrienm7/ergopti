@@ -3506,6 +3506,7 @@
 	"menu.clipboard_history.pictures_megabytes": "Alle bildene til sammen",
 	"menu.clipboard_history.clean_links": "Lim inn lenker uten sporing",
 	"menu.clipboard_history.usage": "Brukt plass: {1} utklipp, {2} tegn, {3} MB bilder",
+	"menu.clipboard_history.unnamed": "Dette skrivebordet sier ikke hvilket program som er aktivt: et passord kopiert i en passordbehandler kan bli tatt vare på",
 	"menu.clipboard_history.unwatched": "Dette skrivebordet lar ikke {@app} se hva som kopieres: ingenting nytt blir tatt vare på",
 	"menu.clipboard_history.value.minute": "1 minutt",
 	"menu.clipboard_history.value.ten_minutes": "10 minutter",
