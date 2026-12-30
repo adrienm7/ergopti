@@ -42,6 +42,7 @@ const { functionAt, listFunctions } = require('./ahk-syntax.cjs');
 const { weave } = require('./ahk-weave.cjs');
 const { digest } = require('./digest.cjs');
 const { withFixtures } = require('./fixtures.cjs');
+const { stateNotes } = require('./kept-kills.cjs');
 const { memo } = require('./memo.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { twins } = require('./sandbox.cjs');
@@ -154,6 +155,18 @@ class AhkLane {
 	killStateOf(file) {
 		const at = this.hashes.has(file) ? file : keptPath(file);
 		return this.hashes.has(at) ? this.killStates(at) : undefined;
+	}
+
+	/** Notes the statements behind the state of a test file that killed, for a later run to compare. */
+	noteKiller(file) {
+		if (this.hashes.has(file)) this.notes(path.posix.relative(this.suite, file));
+	}
+
+	/** The statements a kill by a test file depends on now, wherever it was before. */
+	statementsOf(file) {
+		const at = this.hashes.has(file) ? file : keptPath(file);
+		if (!this.hashes.has(at)) return undefined;
+		return [...this.states.shared(), ...this.states.own(path.posix.relative(this.suite, at))];
 	}
 
 	loads(list) {
@@ -414,8 +427,9 @@ async function openAhkLane({ tests, files, mutated, covered, roots, cache, each,
 	const hashes = hashFiles(suite, chosen, runner);
 	const sources = numberFunctions(covered, files);
 	const session = wine.openSession(roots.length);
-	const killOf = runner.killStates();
-	const killStates = (file) => killOf(below(file));
+	const states = runner.killStates();
+	const killStates = (file) => states.state(below(file));
+	cache.carry(new Map(chosen.map((file) => [states.former(below(file)), killStates(file)])));
 	const parts = { session, roots, suite, runner, hashes, killStates, cache, each };
 	const coverage = new Coverage(parts);
 	try {
@@ -429,7 +443,8 @@ async function openAhkLane({ tests, files, mutated, covered, roots, cache, each,
 		folders.some((folder) => runnerPath(file).startsWith(`${folder}/`))
 	);
 	const tree = new TreeGuard(REPO_ROOT, roots, watched);
-	const own = { sources, coverage, tree, quick, budget };
+	const notes = memo(stateNotes(cache, states));
+	const own = { sources, coverage, tree, quick, budget, states, notes };
 	return new AhkLane({ ...parts, ...own });
 }
 

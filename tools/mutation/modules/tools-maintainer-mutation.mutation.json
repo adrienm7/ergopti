@@ -135,6 +135,7 @@
 				"{tools}/mutation/blind-sources.cjs",
 				"{tools}/mutation/broad-equivalents.cjs",
 				"{tools}/mutation/fixtures.cjs",
+				"{tools}/mutation/kept-kills.cjs",
 				"{tools}/mutation/prove-kept.cjs",
 				"{tools}/mutation/run-options.cjs",
 				"{tools}/mutation/shell-lane.cjs",

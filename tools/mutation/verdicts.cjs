@@ -11,7 +11,8 @@
 
 'use strict';
 
-const DEAD = ['killed', 'timeout'];
+const { DEAD, KeptKills } = require('./kept-kills.cjs');
+
 // A mutant of a file this host never compiles: only a run on that system judges it.
 const OTHER_SYSTEM = 'not judged on this system';
 
@@ -70,8 +71,17 @@ const isAlleged = (lane, { state, confirmed }) =>
  *   again, in a lane whose kills name their test.
  * @param {Set<string>} [unsteady] The tests whose kept kills are run again, with those of
  *   a time limit, in a lane that confirms its kills.
+ * @param {KeptKills} [kept] Counts the kills an earlier run kept, and those that hold.
  */
-function pending(name, lane, mutants, cache, rejudgeUnnamed = false, unsteady = null) {
+function pending(
+	name,
+	lane,
+	mutants,
+	cache,
+	rejudgeUnnamed = false,
+	unsteady = null,
+	kept = new KeptKills()
+) {
 	const todo = [];
 	const unnamed = rejudgeUnnamed && lane.namesKillers;
 	const unproven = unsteady && lane.confirmations;
@@ -86,7 +96,9 @@ function pending(name, lane, mutants, cache, rejudgeUnnamed = false, unsteady = 
 		const known = cache.get(id);
 		const killStateOf = lane.killStateOf ? (file) => lane.killStateOf(file) : () => undefined;
 		const again = known && asked(known, killStateOf);
-		if (!again && holds(known, tests, (file) => lane.hashOf(file), killStateOf))
+		const lasts = holds(known, tests, (file) => lane.hashOf(file), killStateOf);
+		kept.count(known, lasts);
+		if (!again && lasts)
 			Object.assign(mutant, {
 				state: known.state,
 				tests,
