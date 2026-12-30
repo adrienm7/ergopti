@@ -94,6 +94,25 @@ _NIW_AnswersAreTheWorkers() {
 Test("notify icon worker: show, hide, reset, stop and start answer what the worker answers",
 	_NIW_AnswersAreTheWorkers)
 
+_NIW_CallsKeepTheWorkersSignature() {
+	Ask := (Name, Status, Types, Body) => _NEC_With([{ Is: _NIW_Export(Name), Types: Types, Give: (*) => Status }], Body)
+	for Call in [["Start", "ptr,uint,int", () => NotifyIcon_WorkerStart(77, 88)],
+			["Show", "ptr,wstr,int", () => NotifyIcon_WorkerShow(0x1234, "tip")], ["Hide", "int", NotifyIcon_WorkerHide],
+			["Reset", "int", NotifyIcon_WorkerReset], ["Stop", "uint,int", () => NotifyIcon_WorkerStop(321)],
+			["GetStats", "ptr,int", NotifyIcon_WorkerStats]] {
+		Outcome := Ask(Call[1], 1, Call[2], Call[3])
+		AssertEqual(0, Outcome.Err, Call[1])
+		AssertEqual("", _NIL_Join(Outcome.Faults), Call[1] . " is called with the worker's own signature")
+	}
+	Outcome := Ask("Stop", -5, "uint,int", () => NotifyIcon_WorkerStop(1))
+	AssertEqual(NOTIFY_ICON_WORKER_STOP_TIMED_OUT, Outcome.Value, "a worker still waiting for Explorer is told apart")
+}
+_NIW_Export(Name) {
+	return { Name: Name, Address: _NotifyIcon_WorkerExport(Name) }
+}
+Test("notify icon worker: each call keeps the worker's signature, a late stop is told apart",
+	_NIW_CallsKeepTheWorkersSignature)
+
 _NIW_IconHandlesAreReleased() {
 	AssertTrue(NotifyIcon_DestroyIcon(0), "no handle, nothing to release")
 	Icon := DllCall("User32\CopyIcon", "Ptr", DllCall("User32\LoadIconW", "Ptr", 0, "Ptr", 32512, "Ptr"), "Ptr")

@@ -148,5 +148,10 @@ _TME_PortMapNamesTheContract() {
 	for Name, Fn in Map("setIcon", TrayMenuSetIcon, "setMenu", TrayMenuSetMenu, "setTooltip", TrayMenuSetTooltip,
 			"destroy", TrayMenuDestroy)
 		AssertTrue(ADAPTER_TRAY_MENU.Has(Name) && ADAPTER_TRAY_MENU[Name] == Fn, Name . " is the port's own")
+	Saved := A_IconTip
+	try {
+		AssertTrue(ADAPTER_TRAY_MENU["setTooltip"].Call("through the port"))
+		AssertEqual("through the port", TrayMenuGetTooltip())
+	} finally A_IconTip := Saved
 }
 Test("tray menu adapter edges: the port map names the four TrayMenu operations", _TME_PortMapNamesTheContract)
