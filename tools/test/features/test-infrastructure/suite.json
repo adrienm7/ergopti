@@ -2321,6 +2321,22 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
 			"repro": "npm run test:ci-voiceover-setup"
+		},
+		{
+			"id": "ci-branch-run",
+			"ordinal": 1464,
+			"name": "a branch run executes only what its changes reach, names the reds of dev and proves nothing else",
+			"cmd": "node",
+			"args": ["tools/test/test-ci-branch-run.cjs"],
+			"repro": "npm run test:ci-branch-run"
+		},
+		{
+			"id": "js-push-base",
+			"ordinal": 1465,
+			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
+			"cmd": "$NODE_EXECUTABLE",
+			"args": ["tools/test/test-push-base.cjs"],
+			"repro": "npm run test:push-base"
 		}
 	]
 }

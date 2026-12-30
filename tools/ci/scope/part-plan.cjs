@@ -153,7 +153,7 @@ function planLane(lane, io) {
 		scope: UnitScope.composed(lane, whole, scoped, [...new Set(files)].sort()),
 		reason: runs
 			? [...reasons].map(([why, parts]) => parts.join(', ') + ': ' + why).join('; ')
-			: 'green and not affected (' + state.reason + ')',
+			: 'not affected (' + state.reason + ')',
 		reds
 	};
 }
@@ -165,7 +165,8 @@ function planLane(lane, io) {
  * @param {(feature: string) => object} io.lotEntry Ledger entry of a lot.
  * @param {(base: string) => object|null} io.planOf
  * @param {(plan: object, base: string) => Set<string>} io.checksOf Selected check ids.
- * @returns {{scope: object, reasons: string[], reds: string[]}}
+ * @returns {{scope: object, reasons: string[], left: string[], reds: string[]}} left:
+ *   the lots no change reaches.
  */
 function planCommon(lots, { lotEntry, planOf, checksOf }) {
 	const decided = {};
@@ -186,7 +187,23 @@ function planCommon(lots, { lotEntry, planOf, checksOf }) {
 		else if (scope.length > 0)
 			reasons.push(lot.lot + ': ' + scope.length + ' check(s), ' + state.reason);
 	}
-	return { scope: CommonScope.scopeOf(decided), reasons, reds };
+	const scope = CommonScope.scopeOf(decided);
+	const left = lots.filter(({ feature }) => !CommonScope.decisionOf(scope, feature).run);
+	return { scope, reasons, left: left.map(({ lot }) => lot), reds };
+}
+
+/**
+ * Whether a plan runs one part of runParts.
+ * @param {string} part
+ * @param {{lanes: object, site: object, android: object, ios: object, common: object}} plan
+ * @returns {boolean}
+ */
+function partRuns(part, plan) {
+	const [owner, name] = part.split(':');
+	if (owner === 'common') return CommonScope.decisionOf(plan.common.scope, name).run;
+	if (!Object.hasOwn(LANE_TITLES, owner)) return plan[owner].runs;
+	const lane = plan.lanes[owner];
+	return name === undefined ? lane.tail : lane.runs && lane.scope.rows.includes(name);
 }
 
 module.exports = {
@@ -197,5 +214,6 @@ module.exports = {
 	runParts,
 	standing,
 	planLane,
-	planCommon
+	planCommon,
+	partRuns
 };

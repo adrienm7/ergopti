@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: What Only a Complete Run Checks
  * DESCRIPTION:
- * The checks a dev push leaves to the complete run of CI: main, a prerelease
- * and a manual run. The run summary of a push names them, so that nothing is
+ * The checks a narrowed run leaves to the complete run of CI: main, a prerelease
+ * and a manual run whose scope is complete. The run summary of a push names them, so that nothing is
  * left out silently (maintainer, 2026-12-24).
  * ==============================================================================
  */

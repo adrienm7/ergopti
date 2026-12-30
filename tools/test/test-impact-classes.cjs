@@ -19,7 +19,11 @@
 const assert = require('node:assert/strict');
 const { rel } = require('#paths');
 const { APP_REL: APP, TREES_REL, sharedRel } = require('../lib/paths.cjs');
-const { impactClass, changedScripts } = require('../ci/scope/impact-classes.cjs');
+const {
+	impactClass,
+	sameButTestCounts,
+	changedScripts
+} = require('../ci/scope/impact-classes.cjs');
 
 const ALL = ['windows', 'macos', 'linux'];
 const WORKFLOWS = rel('github.workflows');
@@ -49,6 +53,29 @@ function packageScripts() {
 	gives('package.json', 'tools', [], 'npm scripts Common runs', {}, { scriptLanes: [] });
 	leaves('package.json');
 	leaves('unknown.json', lanes);
+}
+
+/** The registers of the formats, which one check of Common reads. */
+function registers() {
+	for (const file of ['manifest/formats.json', 'manifest/format-shapes.json'])
+		gives(file, 'tools', [], 'a register Common checks');
+	leaves('manifest/paths.json');
+}
+
+/** The number of tests moves with every added test; any other difference is a page's. */
+function testCounts() {
+	const content = (tests, actions = 3, more = {}) =>
+		JSON.stringify({ counts: { actions, tests: { js_checks: tests } }, ...more });
+	assert.ok(sameButTestCounts(content(1), content(2)));
+	assert.ok(!sameButTestCounts(content(1), content(1, 4)), 'another count');
+	assert.ok(!sameButTestCounts(content(1), content(2, 3, { gaps: {} })), 'another part');
+	const keys = (tests, actions = 3) =>
+		JSON.stringify({
+			keys: { 'counts.tests.js': { value: tests }, 'counts.actions': { value: actions } }
+		});
+	assert.ok(sameButTestCounts(keys(1), keys(2)));
+	assert.ok(!sameButTestCounts(keys(1), keys(2, 4)));
+	assert.ok(sameButTestCounts('{"a":1}', '{"a":1}') && !sameButTestCounts('{"a":1}', '{"a":2}'));
 }
 
 function toolchain() {
@@ -173,6 +200,8 @@ function scripts() {
 }
 
 packageScripts();
+registers();
+testCounts();
 toolchain();
 settings();
 github();

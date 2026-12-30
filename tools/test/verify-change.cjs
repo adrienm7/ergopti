@@ -52,6 +52,7 @@ const Ios = require('../lib/ios-app.cjs');
 const { validateAhkE2eManifest } = require('./validate-ahk-e2e-manifest.cjs');
 const { includeClosure } = require('./test-ahk-test-coverage.cjs');
 const { PRETTIER_EXTENSIONS } = require('../lint/format.cjs');
+const { withManifestReach } = require('./lib/manifest-change.cjs');
 const { checksScanning } = require('./lib/check-scans.cjs');
 const { checkSources, checkSourceText } = require('./lib/check-sources.cjs');
 const Features = require('./lib/change-features.cjs');
@@ -1422,7 +1423,7 @@ function scopeGates(selected, files, changedText, inventory) {
 		// without them a change the js rule matched ran no ratchet at all.
 		const ids = new Set([
 			...(selected.get('feature-js')?.checks || []),
-			...jsChecksForFiles(inventory, files),
+			...jsChecksForFiles(inventory, withManifestReach(files, changedText)),
 			...Features.alwaysCheckIds(inventory)
 		]);
 		js.checks = inventory.checks.filter((check) => ids.has(check.id)).map((check) => check.id);

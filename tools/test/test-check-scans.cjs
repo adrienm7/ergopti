@@ -244,6 +244,25 @@ assert.deepEqual(
 	[],
 	'the first file of its folder is judged by the sources'
 );
+// Files added to one folder share the count of the files beside them, each check its own.
+const pair = ['x', 'y'].map((name) => [scripts(name)[0], beside.get(scripts('new')[0])]);
+assert.deepEqual(
+	Modules.unrecordedNeighbours({ scans: scripts('a', 'b', 'x') }, new Map(pair)),
+	scripts('y')
+);
+assert.deepEqual(Modules.unrecordedNeighbours({ scans: scripts('a') }, new Map(pair)), []);
+// covers is ownersOf without the owners, after each entry added.
+const covering = new Scans.Coverage();
+const asked = ['top.ahk', 'LICENSE', 'planted/LICENSE', 'planted/a/b.ahk', 'planted/a/b.lua'];
+const agreed = asked.map(() => []);
+for (const entry of [undefined, '*.ahk', '**/LICENSE', 'planted/a/b.lua', 'planted/*.ahk']) {
+	if (entry) covering.add(entry, 'reader');
+	asked.forEach((name, index) => {
+		assert.equal(covering.covers(name), covering.ownersOf(name) !== null, `${entry}: ${name}`);
+		agreed[index].push(covering.covers(name));
+	});
+}
+assert.ok(agreed.every((seen) => !seen[0] && seen.at(-1)));
 // The file added beside them loads one more, which the same record must hold too.
 assert.deepEqual(
 	Modules.unrecorded({ scans: scripts('a', 'b') }, [], {
