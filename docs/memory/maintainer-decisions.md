@@ -5263,7 +5263,8 @@ on every system, or `phone_parity.toml` says why it cannot.
   settings windows stay the shared web pages. Android keeps a thin Java entry, iOS a thin Swift one: Kotlin runs at the
   speed of Java, so it brings nothing here.
 - Lots of the mutation campaign on engines that move are landed as they are, not chased to their last mutant: their tests
-  become shared cases, and the core is measured once.
+  become shared cases, and the core is measured once. The same holds for the phones (2026-12-30): before 2.0 only shared
+  cases are added for their engines, and no Java or Swift engine is put through mutation.
 
 Action: put no engine migration in a 2.0 item; the list is TODO-v3.md.
 

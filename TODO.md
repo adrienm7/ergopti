@@ -509,8 +509,9 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
 - [ ] **Coverage at 100 %,** with the same orchestrator.
   - [ ] **Then mutation again:** a file outside every lot or changed for the coverage gets its verdict
         (`run.cjs --file=<glob>`), and a listed equivalent on a line no test ran is judged again with the new test.
-  - [ ] **The phones are in no mutation lot** (30 December): Java of Android and Swift of the iPhone; `run.cjs` reads
-        neither. To decide with the maintainer: before 2.0 or after.
+  - [ ] **The phones, before 2.0: what outlives the move to Rust only** (maintainer, 30 December). Write a missing case of
+        a phone engine as data in the shared case files, which Java, Swift and later Rust replay, not as a test in one
+        language. No mutation of the Java and Swift engines.
 
 ## Maintainer decisions pending
 

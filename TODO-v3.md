@@ -33,6 +33,8 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
       Windows merged into the existing native DLL. Panics are caught at every exported function: the crate builds with
       `panic = "abort"` today. Before relying on it: the unsigned DLL on the maintainer's PC (antivirus), the module
       on a real Mac.
+- [ ] **Mutation of the phones, once the engines are in Rust:** the core once, then the thin Java and Swift adapters that
+      stay; `tools/mutation/run.cjs` reads neither language today.
 - [ ] **3.0, everything in Rust, decided system by system on measures:** first a study of the Windows and Linux shells
       with one small prototype each. Java and Swift stay as thin entries on the phones.
 - [ ] **Legacy Linux updater probes:** `tools/build/add-linux-legacy-update-probes.sh`, its call,
