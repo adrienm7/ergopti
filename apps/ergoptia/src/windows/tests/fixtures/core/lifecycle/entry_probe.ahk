@@ -132,6 +132,7 @@ EntryProbe_AtReady() {
 	EntryProbe_StateFacts()
 	if EntryProbe.Scenario == "healthy" {
 		EntryProbe_FilesChecks()
+		EntryProbe_MessageChecks()
 		EntryProbe_GateChecks()
 		EntryProbe_TailChecks()
 	}

@@ -91,6 +91,7 @@ _EB_Run(Root, Scenario, Options) {
 	_EB_Write(Wrapper, "#Requires AutoHotkey v2.0+`n#Include tests\fixtures\core\lifecycle\"
 		. "entry_probe.ahk`n#Include tests\fixtures\core\lifecycle\entry_probe_rejections.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_files.ahk`n"
+		. "#Include tests\fixtures\core\lifecycle\entry_probe_messages.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_gate.ahk`n"
 		. "#Include tests\fixtures\core\lifecycle\entry_probe_tail.ahk`n"
 		. "EntryProbe_Arm()`n#Include " . _EB_App() . ".ahk`n")

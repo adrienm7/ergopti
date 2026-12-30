@@ -30,6 +30,50 @@ _EB_PersonalShortcuts(Boot) {
 	Stub := Boot["facts"]["stub_text"]
 	for Line in ["; Auto-generated forwarding stub — do not edit.", ";     <personal>", "#Include *i <personal>"]
 		AssertContains(Stub, Line, "the forwarding stub")
+	_EB_ShortcutsTold(Boot)
+	_EB_PublicationTold(Boot)
+}
+
+; What the log says when the personal shortcuts file is made, kept or refused.
+_EB_ShortcutsTold(Boot) {
+	Made := "info Personal shortcuts file created from template at '<data>\told\mine.ahk'."
+	Forwarded := "|info Personal shortcuts forwarding stub refreshed at '<stub>'."
+		. "|info Personal shortcuts file/stub (re)created; skipping Reload (caller opted out)."
+	Unwritten := "0|error Generated personal-shortcuts stage write was not durable at '"
+	_EB_Facts(Boot, Map(
+		"capability_refused", "personal-shortcuts compiled capability must be Boolean,"
+			. "personal-shortcuts startup-smoke capability must be Boolean",
+		"told_empty_path", "0|warn EnsurePersonalShortcutsFile called with empty Path — skipping.",
+		"told_root", Unwritten . "\ergopti_entry_probe.ahk.<stage>' (status=0)."
+			. "|warn Could not create personal shortcuts file at '\ergopti_entry_probe.ahk': "
+			. "the personal shortcuts file could not be published atomically.",
+		"told_created", "1|" . Made . Forwarded, "told_unchanged", "1", "told_marked_stub", "1",
+		"told_file_lost", "exit 0|" . Made
+			. "|info Reloading to pick up freshly-written personal shortcuts chain.",
+		"told_stub_refused", Unwritten . "<stub>.<stage>' (status=0)."
+			. "|warn Could not write forwarding stub at '<stub>': "
+			. "the forwarding stub could not be published atomically.",
+		"told_both", "1|" . Made . Forwarded))
+	_EB_Facts(Boot, Map("stub_reads", "1", "both_reads", "2", "both_create_only", "10",
+		"both_folders", "<driver>\_generated;",
+		"stub_exact", "; Auto-generated forwarding stub — do not edit.\n"
+			. "; Forwards to the user's personal shortcuts file located at:\n;     <personal>\n"
+			. "; Edit that file (e.g. via the tray menu) rather than this stub.\n#Include *i <personal>\n"))
+}
+
+_EB_PublicationTold(Boot) {
+	File := "<data>\told_publish\file.ahk"
+	Stage := "0|error Generated personal-shortcuts stage "
+	Differs := Stage . "verification failed at '" . File . ".<stage>' (expected=4 chars/U+98, observed="
+	_EB_Facts(Boot, Map("lease_kind", "personal-shortcuts-publication",
+		"told_held", "0|error Could not publish generated personal shortcuts at '" . File
+			. "': another configuration transaction owns the target.",
+		"told_not_written", Stage . "write was not durable at '" . File . ".<stage>' (status=0).",
+		"told_other_text", Differs . "2 chars/U+88).", "told_no_text", Differs . "-1 chars/U+-1).",
+		"told_empty_text", Differs . "0 chars/U+-1).",
+		"told_not_moved", "0|error Generated personal-shortcuts atomic publication failed from '" . File
+			. ".<stage>' to '" . File . "' (status=0).",
+		"told_lease_lost", "0|error Generated personal-shortcuts publication lost its config lease for '" . File . "'."))
 }
 
 _EB_Gate(Boot) {
