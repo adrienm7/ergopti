@@ -389,6 +389,7 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 #Include ../core/ui/adapters/tooltip_renderer.ahk
 #Include ../updater/updater.ahk
 #Include ../core/lifecycle/engine/shutdown/uninstall.ahk
+#Include ../onboarding/engine/first_boot.ahk
 #Include ../onboarding/engine/start_at_login.ahk
 #Include ../onboarding/engine/import_request.ahk
 #Include ../hotstrings/engine/import_detection.ahk
@@ -1719,6 +1720,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/text_sender/test_text_sender_clipboard_routes.ahk
 #Include unit/platform/input/text_sender/test_text_sender_strokes.ahk
 #Include unit/platform/input/test_keyboard_hook_guard_answers.ahk
+#Include unit/platform/input/test_clipboard_native_failures.ahk
 #Include unit/platform/input/dispatch/test_keyboard_hook_guard_bounds.ahk
 #Include unit/core/ui/editors/test_magic_key_capture_settlement.ahk
 #Include unit/core/ui/editors/test_magic_key_startup_close.ahk

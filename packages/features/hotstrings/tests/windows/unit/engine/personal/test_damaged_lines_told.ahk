@@ -271,3 +271,14 @@ _DLT_NothingReads() {
 	_DLT_Told(Body)
 }
 Test("damaged lines: an additional file nothing can be read from is left alone and said so", _DLT_NothingReads)
+
+; The two readings around a damaged line each hold the same trigger: only the whole
+; file shows it twice, and the second one is left out like any other damaged line.
+_DLT_RepeatedAcrossDamage() {
+	global _DLT_DAMAGED
+	Read := HotstringReadableSource.Read("[[near]]`n" . _DLT_Row("zzfirst") . "`n" . _DLT_DAMAGED . "`n" . _DLT_Row("zzfirst") . "`n" . _DLT_Row("zzlast") . "`n")
+	AssertEqual("3 4", ArrayJoin(Read.lines, " "), "the damaged line and the repeated one")
+	AssertTrue(IsObject(Read.document), "what is left reads")
+	AssertContains(Read.text, "zzlast")
+}
+Test("damaged lines: a trigger repeated after a damaged line costs that line alone", _DLT_RepeatedAcrossDamage)

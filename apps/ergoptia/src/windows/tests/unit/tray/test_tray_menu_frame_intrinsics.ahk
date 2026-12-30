@@ -95,3 +95,63 @@ _TMFI_HandleShadowedDuringCaptureVoidsIt() {
 }
 Test("tray menu frame intrinsics: a Handle shadowed during the capture voids it (menu-frame)",
 	_TMFI_HandleShadowedDuringCaptureVoidsIt)
+
+
+
+
+
+; ===========================================
+; ===========================================
+; ======= 3/ A menu changed meanwhile =======
+; ===========================================
+; ===========================================
+
+; Runs Body while Answer(Name, Times) may answer { Value } to the Times-th Windows call
+; of that name: the frame makes its calls through the held DllCall, never by name.
+_TMFI_WithWindows(Answer, Body) {
+	Original := Func.Prototype.GetOwnPropDesc("Call")
+	Genuine := Original.Call, Times := Map()
+	Held(Self, Args*) {
+		if Args.Length && Args[1] is String && Self == DllCall {
+			Times[Args[1]] := Times.Get(Args[1], 0) + 1
+			Told := Answer(Args[1], Times[Args[1]])
+			if IsObject(Told)
+				return Told.Value
+		}
+		return Genuine(Self, Args*)
+	}
+	Func.Prototype.DefineProp("Call", { Call: Held })
+	try Body()
+	finally Func.Prototype.DefineProp("Call", Original)
+	return Times
+}
+
+_TMFI_MenuGoneDuringCapture() {
+	M := _MWT_Probe()
+	Capture(Name, At, Value) {
+		Result := { Value: "" }
+		Times := _TMFI_WithWindows((Called, N) => Called == Name && N == At ? { Value: Value } : 0,
+			() => Result.Value := TrayMenuFrameNative("capture", M))
+		AssertTrue(Times.Get(Name, 0) >= At, "setup: the capture asks " . Name)
+		return Result.Value
+	}
+	AssertEqual(2, Capture("GetMenuItemCount", 1, 2)[2].Length, "control: two rows")
+	for Row in [["GetMenuItemCount", 1, -1, "a destroyed menu"], ["GetMenuState", 2, 0xFFFFFFFF, "a row removed meanwhile"],
+			["GetMenuStringW", 2, 1, "a caption that changed between its size and its text"]] {
+		Result := Capture(Row[1], Row[2], Row[3])
+		AssertTrue(Result is Integer && Result == 0, Row[4] . " voids the capture")
+	}
+}
+Test("tray menu frame intrinsics: a menu that changes while it is read is not captured (menu-frame)",
+	_TMFI_MenuGoneDuringCapture)
+
+_TMFI_ReplacedGetterRefuses() {
+	Original := Func.Prototype.GetOwnPropDesc("Name")
+	Answer := ""
+	Func.Prototype.DefineProp("Name", { Get: (*) => "DllCall" })
+	try Answer := TrayMenuFrameNative("current")
+	finally Func.Prototype.DefineProp("Name", Original)
+	AssertTrue(Answer is Integer && Answer == 0, "a function that lies about its name is not trusted")
+	AssertTrue(TrayMenuFrameNative("current"), "control: with the real one it is")
+}
+Test("tray menu frame intrinsics: a replaced name getter is not trusted (menu-frame)", _TMFI_ReplacedGetterRefuses)

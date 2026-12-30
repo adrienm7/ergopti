@@ -200,3 +200,48 @@ TestDictionaryLayer_Lifecycle() {
 }
 Test("dictionary layer: one owner, a second initialization is refused (dictionary-autocorrect)",
 	TestDictionaryLayer_Lifecycle)
+
+TestDictionaryLayer_CompletionGivesWay() {
+	Offered() {
+		global _PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration
+		return DictionaryLayer_CompletionItems(_PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration)
+	}
+	Check() {
+		global HSE_Buffer
+		_DLT_Type("bonj")
+		_LMDB_Watching(Map("LLM_TooltipOwnsSurface", (*) => true),
+			(Log) => AssertEqual("", Offered(), "a prediction on the screen is not covered"))
+		Items := Offered()
+		AssertTrue(Items is Array, "control")
+		DictionaryLayer_CompletionPresented(Items, {})
+		Typed := HSE_Buffer
+		HSE_Buffer := unset
+		try AssertFalse(DictionaryLayer_CompletionVisible(), "before the hotstrings start, Tab stays a Tab")
+		finally HSE_Buffer := Typed
+		AssertTrue(DictionaryLayer_CompletionVisible(), "control")
+	}
+	_DLT_With(Check)
+}
+Test("dictionary layer: a completion gives way to a prediction and to the start (dictionary-autocorrect)",
+	TestDictionaryLayer_CompletionGivesWay)
+
+TestDictionaryLayer_CompletionWaits() {
+	Check() {
+		_DLT_Type("bonj")
+		Told := ""
+		_LMDB_Watching(Map("HSE_DispatchMatch", (*) => Map("Pending", true), "_HSE_QueueFireLog", (*) => 0), Accept)
+		Accept(Log) {
+			global _PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration
+			DictionaryLayer_CompletionPresented(DictionaryLayer_CompletionItems(_PrefixBuffer, _PrefixContentGeneration,
+				_PrefixInputContextGeneration), {})
+			_LMDB_Take(Log)
+			AssertTrue(DictionaryLayer_CompletionTryAccept(), "a word that waits its turn has taken the Tab")
+			Told := _LMDB_Take(Log)
+		}
+		AssertContains(Told, "HSE_DispatchMatch:")
+		AssertFalse(InStr(Told, "_HSE_QueueFireLog"), "and is not counted before it is typed")
+	}
+	_DLT_With(Check)
+}
+Test("dictionary layer: a completion that waits its turn is not counted yet (dictionary-autocorrect)",
+	TestDictionaryLayer_CompletionWaits)

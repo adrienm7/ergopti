@@ -233,3 +233,28 @@ _OBF_RetryAfterLogsFolder(World) {
 	AssertEqual(0, World.dialogs.Length, 'and says nothing')
 }
 Test('onboarding finish: a click after a refused one saves (onboarding-refused-then-retried)', _OBF_WithWorld.Bind(_OBF_RetryAfterLogsFolder))
+
+; Each proof of a commit that does not hold stops it before a file changes.
+_OBF_LostProofs(World) {
+	; Another program writes the file between its reading and its admission.
+	Changed(Args*) {
+		Rendered := (Func.Prototype.Call)(TOML_BuildConfigUpdatedContent, Args*).Clone()
+		Rendered["source_content"] .= "# more`n"
+		return Rendered
+	}
+	for Row in [["TOML_BuildConfigUpdatedContent", (*) => Map(), "commit_candidate_render"], ["TOML_BuildConfigUpdatedContent", Changed, "commit_source_verification"],
+		["ConfigSchemaPrepareOwnedSource", (*) => false, "commit_source_verification"], ["ConfigTransitionExpectedOld", (*) => 0, "commit_source_verification"]] {
+		World.Dialogs.Length := 0
+		_LMDB_Watching(Map(Row[1], Row[2]), (Log) => AssertFalse(_OBF_Commit("")))
+		_OBF_AssertNothingWritten(World, Row[1])
+		_OBF_AssertDialog(World, "onboarding.error." . Row[3], Row[1])
+	}
+	AssertTrue(_LMDB_WatchedAnswer(Map("ConfigTransitionExpectedOld", (*) => 0), () => _Onboarding_TapHoldTarget(World.folder . "\tap_hold.toml", ["caps_lock"])) is String,
+		"a tap-hold file whose bytes cannot be proved is not replaced")
+}
+_LMDB_WatchedAnswer(Answers, Work) {
+	Answer := ""
+	_LMDB_Watching(Answers, (Log) => Answer := Work.Call())
+	return Answer
+}
+Test('onboarding finish: a proof that does not hold writes nothing', _OBF_WithWorld.Bind(_OBF_LostProofs))

@@ -76,3 +76,12 @@ TestLearned_Stories() {
 	AssertTrue(Compared > 80, "the stories were compared")
 }
 Test("dictionary: the stories of learned words", TestLearned_Stories)
+
+TestLearned_FewAddresses() {
+	Letters := Dictionary_LoadCharset(A_ScriptDir . "\..\..\common\dictionary\data\charset.txt")
+	Known := ["anne@exemple.fr", "anais@exemple.fr", "andre@exemple.fr"]
+	Offered(Most) => _LearnedHost_Join(LearnedAddresses_Starting(Known, Letters, "an", [], Most), "|")
+	AssertEqual("anne@exemple.fr", Offered(1), "no more than asked, the last typed first")
+	AssertEqual("anne@exemple.fr|anais@exemple.fr", Offered(2))
+}
+Test("dictionary: no more addresses than asked", TestLearned_FewAddresses)

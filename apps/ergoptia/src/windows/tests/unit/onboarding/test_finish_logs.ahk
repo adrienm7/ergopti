@@ -140,3 +140,41 @@ _OBLOG_RefusedReload(World) {
 	} finally _Stub_ReloadRefused := false
 }
 Test('onboarding finish: a refused reload restores and releases the files', _OBF_WithWorld.Bind(_OBLOG_RefusedReload))
+
+; The reload is refused and the files cannot be put back: they stay owned, so nothing
+; writes over them until the next start resolves the transition.
+_OBLOG_BlockedRollback(World) {
+	global _Stub_ReloadRefused
+	Bundle := 0
+	_Stub_ReloadRefused := true
+	try {
+		_LMDB_Watching(Map("_Onboarding_RollbackRefusedReload", (PreviousDir, PreviousFile, Owner) => (Bundle := Owner, true)),
+			(Log) => AssertEqual(0, _OBF_Commit(World.folder)))
+		AssertTrue(Bundle is Object)
+		AssertTrue(_ConfigWriteTerminalIsActive())
+	} finally {
+		_Stub_ReloadRefused := false
+		if Bundle is Object
+			_ConfigWriteTerminalRelease(Bundle)
+	}
+}
+Test('onboarding finish: a rollback that is blocked keeps the files owned', _OBF_WithWorld.Bind(_OBLOG_BlockedRollback))
+
+_OBLOG_FirstStart(World) {
+	AssertTrue(EnsureUserConfigsExist())
+	AssertTrue(DirExist(World.folder . "\autohotkey"))
+	AssertTrue(EnsureUserConfigsExist(), "a folder already there is ready")
+	DirDelete(World.folder . "\autohotkey")
+	FileAppend("in the way", World.folder . "\autohotkey")
+	Said := ""
+	Work() {
+		try EnsureUserConfigsExist()
+		catch as Err
+			Said := Err.Message
+	}
+	Lines := CoreCapturedLog(Work)
+	Assert(Said != "", "the driver does not start on a folder it could not make")
+	AssertEqual(1, CoreCapturedLogCount(Lines, "[ERROR] [FirstBoot]", "User configuration directory creation failed"))
+	AssertEqual("in the way", FileRead(World.folder . "\autohotkey"))
+}
+Test('first start: the configuration folder is made, or the start stops and says why', _OBF_WithWorld.Bind(_OBLOG_FirstStart))

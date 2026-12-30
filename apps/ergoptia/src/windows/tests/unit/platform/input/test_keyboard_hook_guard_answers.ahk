@@ -164,3 +164,13 @@ _KHGA_MemoryStatusReadsTheSystem() {
 		"load " . Status.load_pct . "%, " . Status.avail_mb . " MB available")
 }
 Test("keyboard hook guard: the memory port reads the system", _KHGA_MemoryStatusReadsTheSystem)
+
+_KHGA_LiveClocks() {
+	Live := _KeyboardHookGuardNativePort()
+	Physical := A_TimeIdlePhysical, Any := A_TimeIdle
+	Read := [Live["idle"].Call(), Live["input_idle"].Call()]
+	; A key struck by nobody: both clocks only grow while they are read.
+	AssertTrue(Physical <= Read[1] && Read[1] <= A_TimeIdlePhysical, "the time since a key of the keyboard: " . Read[1])
+	AssertTrue(Any <= Read[2] && Read[2] <= A_TimeIdle, "the time since any input: " . Read[2])
+}
+Test("keyboard hook guard: the live port reads both idle clocks", _KHGA_LiveClocks)

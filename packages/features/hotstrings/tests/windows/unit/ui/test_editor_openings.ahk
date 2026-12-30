@@ -364,3 +364,26 @@ _EDO_AlreadyOpen() {
 	}
 }
 Test("editor openings: a second opening brings the first window forward (editor-openings)", _EDO_AlreadyOpen)
+
+; A window called off while its browser starts, and a browser that will not close.
+_EDO_StuckBrowser(Make) {
+	_EDO_Closed(Body)
+	Body() {
+		Desk := _EDO_Desk("message", () => Editor.Close.Call() || Editor.Page != "hotstring_editor" || _HsEdWeb_Reset())
+		Desk.DefineProp("Step", { Call: Step })
+		Step(This, Name, Args*) {
+			_EDO_Desk.Prototype.Step.Call(This, Name, Args*)
+			if (Name == "closed")
+				throw Error("stuck")
+		}
+		Editor := Make.Call(Desk), Said := []
+		Editor.Fakes.Push([LoggerError, (Tag, Text, Values*) => Said.Push(Format(Text, Values*))])
+		_HUI_With(Editor.Fakes, () => AssertTrue(Editor.Open.Call() == true))
+		AssertEqual("Retired browser cleanup failed: stuck.", _HUI_Join(Said, "`n"))
+		AssertTrue(InStr(Desk.Text(), "destroyed") > 0, "its window goes all the same")
+		AssertEqual("00000", Editor.Held.Call())
+	}
+}
+Test("editor openings: a settings browser that will not close is said (editor-openings)", _EDO_StuckBrowser.Bind(_EDO_Settings))
+Test("editor openings: a personal hotstrings browser that will not close is said (editor-openings)",
+	_EDO_StuckBrowser.Bind(_EDO_Personal))
