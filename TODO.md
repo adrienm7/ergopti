@@ -386,8 +386,12 @@ Theme 11, last and alone. Every child of `packages/<group>/` has its `module.jso
       area. The branch `reorg/tools-build-diagnostics` replayed the paths; the builds on a real Mac and Windows were
       not run.
 - [ ] **Runtime module roots through the module mount:** `hotstrings`, `ai`, `updater`, `i18n` and `lab.ui` stay out
-      of `movable`, since the drivers reach them by module name. Add each id in the commit where its Windows and macOS
-      drill gates pass.
+      of `movable`, since the drivers reach them by module name and only deleting the shipped copies frees them
+      ([plan](docs/plans/restructure-final.md), step 3.4). Decided on 2026-12-30: before 2.0, load the modules from the
+      packages in the tests only, then read the shared data through one function on each system. After 2.0, ship the
+      packages in the bundles and delete the copies. An installed Linux version refuses an update without
+      `linux/updater/engine/version.lua`, which is one of them (`test-linux-published-updaters.cjs`). `lab.ui` has no
+      resolver for the pages of the three web views yet.
 - [ ] **Rename drill on every root:** left are `ergopti`, `layouts`, `site` (79 literals) and the application root
       (about 3,500); `rename-drill.cjs --list` gives the counts. The paths read from `manifest/paths.json` close most
       of them.
