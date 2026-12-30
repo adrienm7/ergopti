@@ -2461,13 +2461,6 @@
 			"reason": "A backslash at the last byte then counts as an escape, ending the value one past the text: every use clamps there, so the output is the same."
 		},
 		{
-			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/snapshot.lua",
-			"source": "if #issues <= max_lines then",
-			"original": "#issues <= max_lines",
-			"replacement": "false",
-			"reason": "The trim loop then copies the same entries (indices below 1 are nil and append nothing) from a list only this function holds."
-		},
-		{
 			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
 			"source": "if text:sub(at + 1, at + 1) == \"'\" then at = at + 1",
 			"original": "text:sub(at + 1, at + 1) == \"'\"",
