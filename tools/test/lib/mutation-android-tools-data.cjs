@@ -12,6 +12,8 @@
 
 'use strict';
 
+const fs = require('node:fs');
+
 const products = require('#products');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
