@@ -290,18 +290,16 @@ end
 helpers.describe("saved typing preferences", function()
 	helpers.it("publishes the language and dictionary settings before they are used", function()
 		local world = with({ typed_languages = 1, typed_languages_apps = 2, disabled_entries = 3,
-			hotstrings_disabled_apps = 4, hotstrings_personal_only_apps = 5, dictionary_autocorrect = 6,
-			dictionary_completion = 7, dictionary_languages = 8, dictionary_disabled_apps = 9 })
+			hotstrings_disabled_apps = 4, hotstrings_personal_only_apps = 5, })
 		local language = world:calls(KEYMAP .. ".set_language_settings")[1][1]
 		helpers.assert_eq(table.concat({ language.typed_languages, language.typed_languages_apps,
 			language.disabled_entries, language.disabled_apps, language.personal_only_apps }, " "), "1 2 3 4 5")
 		local dictionary = world:calls(KEYMAP .. ".set_dictionary_settings")[1][1]
-		helpers.assert_eq(table.concat({ dictionary.autocorrect, dictionary.completion, dictionary.languages,
-			dictionary.disabled_apps }, " "), "6 7 8 9")
+		helpers.assert_eq(dictionary.of_state.disabled_entries, 3, "the layer reads its settings in the saved ones")
 		helpers.assert_true(world:position("dictionary.engine.dictionary_layer.init")
 			< world:position(KEYMAP .. ".set_dictionary_settings"))
 		helpers.assert_true(world:position(KEYMAP .. ".start")
-			< world:position("dictionary.engine.dictionary_layer.mark_ready"))
+			< world:position("dictionary.engine.layer_ports.mark_ready"))
 	end)
 
 	helpers.it("arms the dynamic hotstrings with the saved values", function()
