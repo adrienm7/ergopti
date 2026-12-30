@@ -34,7 +34,7 @@ const SOURCE_ROUTE_ORIGINS = path.join(
 	'apps',
 	'ergoptia',
 	'src',
-	'_shared',
+	'common',
 	'core',
 	'network',
 	'data',
@@ -575,7 +575,7 @@ try {
 	fs.copyFileSync(SOURCE_UV_RELEASE, path.join(path.dirname(scriptPath), 'uv-release.sh'));
 	const routeOrigins = path.join(
 		fixtureRoot,
-		'_shared',
+		'common',
 		'core',
 		'network',
 		'data',

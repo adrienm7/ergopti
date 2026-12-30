@@ -8,18 +8,18 @@ Des abréviations dans le navigateur : quelques lettres tapées deviennent un lo
 
 ## Rôle
 
-<!-- translates: e60f9a570927 -->
+<!-- translates: 84a41e5b71b8 -->
 
 C’est le moteur de hotstrings du navigateur : il reconnaît les abréviations dans le texte tapé,
 les développe et annule un développement avec Retour arrière. Il sait aussi lire et écrire les
 fichiers TOML de hotstrings, et propose un éditeur Svelte pour les modifier. Le site s’en sert
 pour émuler les hotstrings. Les moteurs des applications de bureau se trouvent dans
 [`@ergopti/hotstrings`](../README.md), et les hotstrings livrés, dans son catalogue ;
-les tests rejouent leur corpus commun (`apps/ergoptia/src/_shared/tests/corpus/hotstrings/`).
+les tests rejouent leur corpus commun (`apps/ergoptia/src/common/tests/corpus/hotstrings/`).
 
 ## API publique
 
-<!-- translates: 129f03f02c53 -->
+<!-- translates: 52c4bee48846 -->
 
 Le point d’entrée public est `src/web/index.ts`, auquel s’ajoute l’éditeur,
 `src/web/HotstringEditor.svelte` ; npm reçoit les deux compilés dans `dist/`, avec leurs types.
@@ -101,7 +101,7 @@ avec sa casse mais sans la touche magique finale, suivie du caractère de fin s�
 (`adn` + Espace → `ADN ` → Retour arrière → `adn `). Un caractère de fin absorbé n’a jamais été
 écrit et ne revient pas (`btw★` → `btw`). Une fois le délai passé, après une première annulation
 ou après toute autre touche (`clear()`), Retour arrière n’efface que le dernier caractère du texte
-développé. C’est la règle de `_shared/hotstrings/engine/backspace_restore.lua`.
+développé. C’est la règle de `common/hotstrings/engine/backspace_restore.lua`.
 
 ### TOML v2
 

@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local driver = assert(os.getenv("ERGOPTI_HTTP_STAGE"))
-local shared = driver .. "/../_shared"
+local shared = driver .. "/../common"
 local repository = assert(os.getenv("ERGOPTI_HTTP_REPOSITORY"))
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
 	.. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path

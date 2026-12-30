@@ -198,11 +198,11 @@ def execute(directory, root, candidate):
         HERE / "layouts/xi2_luajit_receiver.lua",
         Path(__file__),
         candidate,
-        root / "apps/ergoptia/src/_shared/core/logger/engine/shim.lua",
+        root / "apps/ergoptia/src/common/core/logger/engine/shim.lua",
         root / "apps/ergoptia/src/linux/_generated/native_runtime.lua",
         original.FAMILY,
         root / "apps/ergoptia/src/linux/core/ui/engine/display_server.lua",
-        root / "apps/ergoptia/src/_shared/core/logger/engine/init.lua",
+        root / "apps/ergoptia/src/common/core/logger/engine/init.lua",
     ]
     for path in inputs:
         relative = str(path.resolve(strict=True).relative_to(root))
@@ -221,7 +221,7 @@ def execute(directory, root, candidate):
     config = {
         "candidate": str(candidate),
         "lua": str(HERE / "layouts/xi2_luajit_receiver.lua"),
-        "logger": str(root / "apps/ergoptia/src/_shared/core/logger/engine/shim.lua"),
+        "logger": str(root / "apps/ergoptia/src/common/core/logger/engine/shim.lua"),
         "runtime": str(root / "apps/ergoptia/src/linux/_generated/native_runtime.lua"),
         "driver": str(root / "apps/ergoptia/src/linux"),
         "nonce": uuid.uuid4().hex,

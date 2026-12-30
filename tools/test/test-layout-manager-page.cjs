@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Manager Page Regression
  * DESCRIPTION:
- * Executes the shared layout manager page (_shared/ui/layout_manager) against
+ * Executes the shared layout manager page (common/ui/layout_manager) against
  * a minimal DOM and drives it through the host protocol every driver speaks.
  * Pins what the page decides for all three drivers: the status of each
  * registry layout (available, installed, update, built in, provided by a
@@ -12,7 +12,7 @@
  * catalogue line with its error, the result line, the busy state, and that
  * the page only ever posts the allowlisted actions. Every string it shows
  * must exist in every locale. The layout editor's own window
- * (_shared/ui/layout_editor_window) is driven the same way: its host actions,
+ * (common/ui/layout_editor_window) is driven the same way: its host actions,
  * its strings and the install payload it forwards.
  * ==============================================================================
  */
@@ -27,7 +27,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const repoPaths = require('../lib/repo-paths.cjs');
-const SHARED = path.resolve(__dirname, '../../apps/ergoptia/src/_shared');
+const SHARED = path.resolve(__dirname, '../../apps/ergoptia/src/common');
 const PAGE = path.join(SHARED, 'ui/layout_manager');
 const source = fs.readFileSync(path.join(PAGE, 'script.js'), 'utf8');
 const html = fs.readFileSync(path.join(PAGE, 'index.html'), 'utf8');
@@ -2308,7 +2308,7 @@ function codesIn(relative, pattern) {
  */
 function hostRefusalCodes() {
 	const composer = codesIn(
-		'_shared/layouts/engine/composer/composer.lua',
+		'common/layouts/engine/composer/composer.lua',
 		/^M\.FAILURE_\w+ = "([a-z_]+)"/gm
 	);
 	assert.ok(composer.length >= 3, 'composer.lua declares its failure codes');

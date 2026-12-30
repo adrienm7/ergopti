@@ -6,7 +6,7 @@ local function child()
 -- Production Mac persistence/rebuild with actual SQLite and adapted native ports.
 local root, temporary, source_root = assert(arg[1]), assert(arg[2]), assert(arg[3])
 local driver = source_root .. "/apps/ergoptia/src/macos"
-local shared = root .. "/apps/ergoptia/src/_shared"
+local shared = root .. "/apps/ergoptia/src/common"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
 	.. root .. "/apps/ergoptia/src/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 local json = require("core.text.engine.json")
@@ -381,7 +381,7 @@ local function media_child()
 -- Production Mac persistence/rebuild with actual SQLite and adapted native ports.
 local root, temporary, source_root = assert(arg[1]), assert(arg[2]), assert(arg[3])
 local driver = source_root .. "/apps/ergoptia/src/macos"
-local shared = root .. "/apps/ergoptia/src/_shared"
+local shared = root .. "/apps/ergoptia/src/common"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
 	.. root .. "/apps/ergoptia/src/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 local json = require("core.text.engine.json")

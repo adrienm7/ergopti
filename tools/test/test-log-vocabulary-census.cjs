@@ -36,8 +36,8 @@ const HITS = [
 	...hits('linux/core/b.lua', 'reason', 'zeta', 'alpha', 'not a code'),
 	...hits('macos/core/a.lua', 'reason', 'alpha', 'alpha'),
 	...hits('windows/core/a.ahk', 'reason', 'another free value', 'alpha'),
-	...hits('_shared/core/a.lua', 'reason', 'and more words', 'one more here'),
-	...hits('_shared/core/a.lua', 'reason', 'and more words'),
+	...hits('common/core/a.lua', 'reason', 'and more words', 'one more here'),
+	...hits('common/core/a.lua', 'reason', 'and more words'),
 	...hits('linux/core/b.lua', 'log_tag', 'TAG'),
 	...hits('macos/core/a.lua', 'phase', 'open', 'shut'),
 	...hits('linux/core/b.lua', 'phase', 'shut'),
@@ -73,7 +73,7 @@ function counted(repo) {
 			zeta: { count: 1, drivers: { linux: 1 } }
 		},
 		free_form_by_file: {
-			[`${TREES_REL}/_shared/core/a.lua`]: 3,
+			[`${TREES_REL}/common/core/a.lua`]: 3,
 			[`${TREES_REL}/linux/core/b.lua`]: 1,
 			[`${TREES_REL}/windows/core/a.ahk`]: 1
 		}

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Open-named phase timing for work that PerfCounters' closed enum cannot hold:
 --- one phase per child program (process.<program>), boot sub-stages, config
---- parses. The bookkeeping is the shared _shared/metrics/engine/perf/phase_stats_core.lua, the
+--- parses. The bookkeeping is the shared common/metrics/engine/perf/phase_stats_core.lua, the
 --- same code the macOS driver runs; this module adds the Linux clock, the
 --- evidence sink and the flush cadence.
 ---

@@ -19,7 +19,7 @@ local helpers = require("tests.helpers")
 local check   = require("tests.lua.menu.separators")
 
 local PLATFORM      = "hs"
-local MANIFEST_PATH = "../_shared/menu/data/menu_manifest.json"
+local MANIFEST_PATH = "../common/menu/data/menu_manifest.json"
 
 
 helpers.describe("menu: no separator doubles up on macOS", function()

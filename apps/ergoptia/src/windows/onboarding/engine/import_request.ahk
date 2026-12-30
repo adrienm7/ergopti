@@ -7,7 +7,7 @@
 ; kept across the Reload that applies the setup: the wizard stores it when the
 ; answers are committed, and the reloaded driver takes it once and opens the
 ; import dialog of the personal hotstrings editor. Mirrors
-; _shared/onboarding/engine/import_request.lua.
+; common/onboarding/engine/import_request.lua.
 ;
 ; FEATURES & RATIONALE:
 ; 1. One-shot: the request is deleted before the dialog opens, so a dialog that

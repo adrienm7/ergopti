@@ -419,7 +419,7 @@ end
 -- =========================================
 
 -- The macOS column of the shared key catalogue ([tap_hold.catalog] in
--- _shared/tap_hold/data/defaults.toml): which keys this submenu lists, in which
+-- common/tap_hold/data/defaults.toml): which keys this submenu lists, in which
 -- order, under which hand and with which label. Read once, on first use.
 --
 -- It replaces a reader of a `tap_hold_keys_catalog` menu-manifest key that

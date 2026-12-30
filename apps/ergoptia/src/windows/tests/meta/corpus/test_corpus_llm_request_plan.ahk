@@ -22,7 +22,7 @@
 #Requires AutoHotkey v2.0
 
 _CTRP_Read(Relative) {
-	return JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\" . Relative, "UTF-8"))
+	return JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\" . Relative, "UTF-8"))
 }
 
 _CTRP_LiveVector(Vector) {

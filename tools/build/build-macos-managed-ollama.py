@@ -240,7 +240,7 @@ def apply_hooks(source: Path, repository: Path) -> dict[str, str]:
         prepared[relative] = text
     package = source / "internal/ergoptinativehttp"
     package.mkdir(parents=True, exist_ok=False)
-    bridge = repository / "apps/ergoptia/src/_shared/core/network/native/go/native_http"
+    bridge = repository / "apps/ergoptia/src/common/core/network/native/go/native_http"
     for relative in contract["source_fingerprint_paths"]:
         origin = repository / relative
         if origin.suffix == ".go":

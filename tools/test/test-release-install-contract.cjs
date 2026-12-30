@@ -42,7 +42,7 @@ const { appPath } = require('../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const EN = fillCatalogue(
 	JSON.parse(
-		fs.readFileSync(appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+		fs.readFileSync(appPath('common', 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
 	)
 );
 
@@ -289,7 +289,7 @@ function checkMacosInstallCallers() {
 // ==========================================
 
 function checkReasonKeys() {
-	const lua = fs.readFileSync(appPath('_shared/updater/engine/release_install.lua'), 'utf8');
+	const lua = fs.readFileSync(appPath('common/updater/engine/release_install.lua'), 'utf8');
 	const luaBlock = lua.slice(
 		lua.indexOf('M.REASON = {'),
 		lua.indexOf('}', lua.indexOf('M.REASON = {'))
@@ -319,7 +319,7 @@ function checkReasonKeys() {
 		same(shared.sort(), Object.entries(ahkMap).sort()),
 		`the Windows install reasons drifted from the shared ones: ${JSON.stringify(ahkMap)}`
 	);
-	const page = fs.readFileSync(appPath('_shared/ui/changelog/script.js'), 'utf8');
+	const page = fs.readFileSync(appPath('common/ui/changelog/script.js'), 'utf8');
 	const family = /var INSTALL_REASON_KEY = \/(.+)\/;/.exec(page);
 	expect(family !== null, 'the page install reason family could not be read');
 	const accepted = family ? new RegExp(family[1]) : /$^/;

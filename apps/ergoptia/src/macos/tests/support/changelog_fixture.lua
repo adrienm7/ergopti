@@ -10,11 +10,11 @@ local helpers = require("tests.helpers")
 
 -- The real shared updater defaults: release sources are part of the contract.
 local FIXTURE_DIR = (debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)[/\\]") or ".")
-local SHARED_DEFAULTS = FIXTURE_DIR .. "/../../../_shared/updater/data/defaults.json"
+local SHARED_DEFAULTS = FIXTURE_DIR .. "/../../../common/updater/data/defaults.json"
 -- The real update-channel registry: the channel ids the window accepts.
-local SHARED_CHANNELS = FIXTURE_DIR .. "/../../../_shared/updater/data/channels.json"
-local SHARED_NETWORK_POLICY = FIXTURE_DIR .. "/../../../_shared/core/network/data/managed_network.json"
-local SHARED_HEADER_POLICY = FIXTURE_DIR .. "/../../../_shared/core/network/data/http/header_policy.json"
+local SHARED_CHANNELS = FIXTURE_DIR .. "/../../../common/updater/data/channels.json"
+local SHARED_NETWORK_POLICY = FIXTURE_DIR .. "/../../../common/core/network/data/managed_network.json"
+local SHARED_HEADER_POLICY = FIXTURE_DIR .. "/../../../common/core/network/data/http/header_policy.json"
 
 --- The repository identity of the shared defaults, the updater's own source.
 local function read_shared_github()

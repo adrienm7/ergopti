@@ -505,7 +505,7 @@ Test("Keystats reader: a saved Ergopti Studio read out of its format is ignored 
 
 ; (studio-saved-read-vectors) The saved read is one format for the three
 ; drivers: macOS and Linux replay the same vectors
-; (_shared/tests/lua/metrics/studio_ngrams_snapshot_contract.lua).
+; (common/tests/lua/metrics/studio_ngrams_snapshot_contract.lua).
 _KLRSource_StudioSnapshotVectors() {
 	global _SharedDir
 	Corpus := JsonParse(FSReadStrict(_SharedDir . "\tests\corpus\metrics\studio_ngrams_snapshot_vectors.json"))

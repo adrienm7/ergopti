@@ -40,7 +40,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const manifest = JSON.parse(
-	fs.readFileSync(appPath('_shared', 'menu', 'data', 'menu_manifest.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'menu', 'data', 'menu_manifest.json'), 'utf8')
 );
 
 // The feature submenus whose first row must be the category switch.
@@ -85,13 +85,13 @@ function driverSource(driver) {
 
 /**
  * The command ids a driver registers through a shared builder it calls, such as
- * the metrics submenu's: the ids are wired in _shared, not in the driver folder.
+ * the metrics submenu's: the ids are wired in common, not in the driver folder.
  * @param {{rel: string, src: string}[]} natives The driver's production files.
  * @returns {Set<string>}
  */
 function delegatedRegistrations(natives) {
 	return new Set(
-		delegatedMenuSources(natives, appPath('_shared')).flatMap((source) => [...source.handlers])
+		delegatedMenuSources(natives, appPath('common')).flatMap((source) => [...source.handlers])
 	);
 }
 

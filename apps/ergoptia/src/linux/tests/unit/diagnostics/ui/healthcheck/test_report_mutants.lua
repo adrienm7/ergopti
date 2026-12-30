@@ -17,7 +17,7 @@ local DIR = "/logs/diagnostics"
 
 local function documents()
 	return require("diagnostics.engine.healthcheck.snapshot").load_config(function(path)
-		return helpers.driver_root() .. "/../_shared/" .. path
+		return helpers.driver_root() .. "/../common/" .. path
 	end)
 end
 

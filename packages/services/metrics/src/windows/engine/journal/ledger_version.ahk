@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Ledger Version
 ; DESCRIPTION:
-; The Windows mirror of _shared/metrics/engine/journal/ledger_version.lua: the
+; The Windows mirror of common/metrics/engine/journal/ledger_version.lua: the
 ; version of data.sql, stated by its header, and the admission a reader or a
 ; writer asks before it touches a ledger.
 ;

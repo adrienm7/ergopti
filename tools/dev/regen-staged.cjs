@@ -40,7 +40,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 
 /** Paths whose change can alter a generated file. */
 const SOURCE_ROOTS = [
-	'apps/ergoptia/src/_shared/',
+	'apps/ergoptia/src/common/',
 	`${repoPaths.rel('corpus')}/`,
 	// A package file feeds its module mount and the generators that read it.
 	`${repoPaths.rel('packages')}/`,

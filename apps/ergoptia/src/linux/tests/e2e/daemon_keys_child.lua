@@ -30,10 +30,10 @@
 local CONFIG, DEVICE, SCRIPT = arg[1], arg[2], arg[3]
 -- The autocorrection scenarios type against the shipped common sections.
 if (os.getenv("ERGOPTI_E2E_AUTOCORRECT") or "none") ~= "none" then
-	CONFIG = "../_shared/hotstrings/data/catalogue"
+	CONFIG = "../common/hotstrings/data/catalogue"
 end
 arg = { "--device", DEVICE, "--config", CONFIG }
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 
 -- On a Windows checkout the daemon's POSIX edges (HOME, /tmp, mkdir -p, sh
 -- and coreutils) are emulated for this test process as tests/run.lua does for
@@ -69,7 +69,7 @@ end
 -- with one common autocorrection section switched on and the others left
 -- off, so a scenario proves each section fires alone.
 local AUTOCORRECT = os.getenv("ERGOPTI_E2E_AUTOCORRECT") or "none"
--- The common sections of _shared/hotstrings/data/catalogue/autocorrection.toml.
+-- The common sections of common/hotstrings/data/catalogue/autocorrection.toml.
 local COMMON_SECTIONS = { "brands_consumer", "brands_dev", "brands_risky", "acronyms_tech",
 	"acronyms_general", "media", "data_science", "typesetting" }
 local AUTOCORRECT_SECTIONS = {}

@@ -15,7 +15,7 @@
 ; green piece, no typed text, no next words. The parser's own reading now
 ; travels beside the slots to the render, and the retired diff is gone.
 ;
-; The line rule is the Windows port of _shared/core/ui/engine/tooltip/llm_line.lua; section
+; The line rule is the Windows port of common/core/ui/engine/tooltip/llm_line.lua; section
 ; 1 replays the corpus the three drivers share against it.
 ; ==============================================================================
 
@@ -34,7 +34,7 @@
 ; THROWS when the corpus is missing: a cross-driver contract that went missing
 ; must fail this suite, never skip it.
 _LLS_LoadCorpus() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\tooltip\llm_line_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\tooltip\llm_line_vectors.json"
 	if !FileExist(Path)
 		throw Error("LLM line corpus not found at '" . Path . "'")
 	return JsonParse(FileRead(Path, "UTF-8"))

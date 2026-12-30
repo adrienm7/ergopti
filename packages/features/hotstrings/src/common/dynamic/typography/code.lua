@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/dynamic/typography/code.lua
+--- common/hotstrings/engine/dynamic/typography/code.lua
 
 --- ==============================================================================
 --- MODULE: Typography Code Context (shared)

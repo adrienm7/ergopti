@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/splits.lua
+--- common/dictionary/engine/words/splits.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Two Words In One (Shared)

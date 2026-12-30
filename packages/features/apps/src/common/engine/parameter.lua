@@ -1,4 +1,4 @@
---- _shared/apps/engine/parameter.lua
+--- common/apps/engine/parameter.lua
 
 --- ==============================================================================
 --- MODULE: Application Parameter
@@ -9,7 +9,7 @@
 --- gestures/engine/config.ahk (GestureValidateActionParameter).
 ---
 --- FEATURES & RATIONALE:
---- 1. One rule, pinned by _shared/tests/corpus/action_parameters/app_vectors.json,
+--- 1. One rule, pinned by common/tests/corpus/action_parameters/app_vectors.json,
 ---    which the three suites replay.
 --- 2. Syntax only: whether the value names an installed application depends on
 ---    the machine, so the action checks it when it runs and logs a refusal.

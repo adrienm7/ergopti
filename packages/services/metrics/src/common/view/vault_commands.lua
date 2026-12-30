@@ -1,4 +1,4 @@
---- _shared/metrics/engine/view/vault_commands.lua
+--- common/metrics/engine/view/vault_commands.lua
 
 --- ==============================================================================
 --- MODULE: Metrics Vault Commands

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Local Model Presence Vectors (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/local_model_presence.json through the shared
+--- Replays common/tests/corpus/llm/local_model_presence.json through the shared
 --- policy that api_ollama.lua loads, as Linux already does: model-name
 --- normalization, the exact "model not found" errors, the load failure the
 --- model repair reads and the strict listing receipt.

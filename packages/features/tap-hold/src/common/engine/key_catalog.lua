@@ -1,12 +1,12 @@
---- _shared/tap_hold/engine/key_catalog.lua
+--- common/tap_hold/engine/key_catalog.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Hold Key Catalogue (shared)
 --- DESCRIPTION:
---- Reads `[tap_hold.catalog]` from `_shared/tap_hold/data/defaults.toml`: every key a
+--- Reads `[tap_hold.catalog]` from `common/tap_hold/data/defaults.toml`: every key a
 --- tap-hold can be set on, in tray order, with its hand and the id each
 --- driver's engine gives it. Its name is the shared key name table's
---- (_shared/layouts/data/keycodes/key_names.json), under each OS's usual name. A driver asks for its own column and
+--- (common/layouts/data/keycodes/key_names.json), under each OS's usual name. A driver asks for its own column and
 --- gets its keys in order; the Tap-Hold submenu lists them under one header per
 --- hand.
 ---
@@ -107,7 +107,7 @@ end
 -- ==================================
 
 --- One driver's keys, in catalogue order.
---- @param defaults table The decoded `_shared/tap_hold/data/defaults.toml`.
+--- @param defaults table The decoded `common/tap_hold/data/defaults.toml`.
 --- @param platform string "ahk", "hs" or "linux".
 --- @return table Array of { id, key, hand, label_key, combinations }: `id` is the
 ---   driver's own key id, `key` the catalogue id, `label_key` the locale key the
@@ -159,7 +159,7 @@ function M.read_toml(path, read_file)
 end
 
 --- Reads the shared defaults file and returns one driver's keys.
---- @param path string Absolute path of `_shared/tap_hold/data/defaults.toml`.
+--- @param path string Absolute path of `common/tap_hold/data/defaults.toml`.
 --- @param platform string "ahk", "hs" or "linux".
 --- @param read_file function(path) -> string|nil, the driver's file reader.
 --- @return table See M.for_platform.
@@ -223,7 +223,7 @@ function M.retired_delays_for_platform(defaults, platform)
 end
 
 --- The per-key delays the shared defaults used to ship, under the catalogue
---- ids: the ids of the shared tap_hold.toml (_shared/tap_hold/data/SCHEMA.md).
+--- ids: the ids of the shared tap_hold.toml (common/tap_hold/data/SCHEMA.md).
 --- @param defaults table Decoded shared tap-hold defaults.
 --- @return table retired Catalogue key id -> seconds.
 function M.retired_delays(defaults)

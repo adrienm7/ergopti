@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Composer Check Codegen
  * DESCRIPTION:
- * Compiles _shared/layouts/data/composer_check/composition.json into
+ * Compiles common/layouts/data/composer_check/composition.json into
  * composed.keylayout, the small composition the Debug menu's « Test the
  * composed layout » check installs on each driver. Unlike the test corpus it
  * ships with the app, so it is built from the built-in reference layouts only

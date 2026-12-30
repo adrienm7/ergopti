@@ -97,7 +97,7 @@ def main():
             x11.XMapWindow(display, window)
             windows.append((window, child.pid))
         lua = """
-package.path = './?.lua;../_shared/?.lua;../_shared/?/init.lua;' .. package.path
+package.path = './?.lua;../common/?.lua;../common/?/init.lua;' .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require('tests.support.core.system_commands_init')
 local adapter = require('platform.focus.window_info')

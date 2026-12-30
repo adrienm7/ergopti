@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring TOML Reader Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/toml/hotstring_reader_vectors.json through the two
+; Replays common/tests/corpus/toml/hotstring_reader_vectors.json through the two
 ; Windows readers of a hotstring file: _TomlWarmFileCounts for the sections and
 ; ParseTomlGroupConfig for the [_meta.sections.<name>] delays.
 ;
@@ -46,7 +46,7 @@ global _CTHR_PENDING := Map(
 	"quoted-metadata-path-distinct-from-the-literal-rule-name", _CTHR_META_GRAMMAR)
 
 _CTHR_Corpus() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\toml\hotstring_reader_vectors.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\toml\hotstring_reader_vectors.json", "UTF-8"))
 	return Corpus
 }
 

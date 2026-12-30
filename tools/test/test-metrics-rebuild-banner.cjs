@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Metrics Rebuild Banner Guard
  * DESCRIPTION:
- * Executes the real _shared/ui/metrics_rebuild_banner.js and asserts how the
+ * Executes the real common/ui/metrics_rebuild_banner.js and asserts how the
  * metrics dashboards describe a statistics rebuild that is still running.
  *
  * ROOT CAUSE ENCODED:

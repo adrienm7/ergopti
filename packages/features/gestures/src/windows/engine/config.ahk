@@ -612,7 +612,7 @@ _GestureVisionPickBackend(Title, Label, Choices, Selected) {
 		}
 }
 
-; The shared app rule (_shared/tests/corpus/action_parameters/app_vectors.json):
+; The shared app rule (common/tests/corpus/action_parameters/app_vectors.json):
 ; not empty, no leading or trailing whitespace, no control character.
 ; @param {Any} Value
 ; @returns {Boolean}

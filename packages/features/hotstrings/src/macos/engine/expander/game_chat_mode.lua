@@ -4,7 +4,7 @@
 --- MODULE: Game Chat Mode (macOS)
 --- DESCRIPTION:
 --- The macOS owner of game mode and chat mode (maintainer decision of
---- 2026-12-07; the state machine is _shared/layouts/engine/emulation/game_chat.lua).
+--- 2026-12-07; the state machine is common/layouts/engine/emulation/game_chat.lua).
 --- In an application listed in layout.game_keys_apps the keyboard is plain
 --- QWERTY at its physical places: the keymap tap lets every key through
 --- untouched (no emulation, hotstring, magic key, dictionary or AI) and a QWERTY
@@ -28,7 +28,7 @@
 --- 5. Chat detection on screen (layout.game_chat_vision, phase 2): while a game
 ---    with a reference is in front, its chat region alone is captured and
 ---    matched in the launcher's vision worker, paced and confirmed by
----    _shared/layouts/engine/emulation/game_chat_vision.lua. A look runs on a
+---    common/layouts/engine/emulation/game_chat_vision.lua. A look runs on a
 ---    one-shot timer and answers through callbacks, so the keymap tap never
 ---    waits on one; a refusal (Screen Recording not granted) stops the looks
 ---    for that game until it comes back to the front or the settings change,

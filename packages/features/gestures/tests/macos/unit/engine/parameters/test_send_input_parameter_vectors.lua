@@ -3,10 +3,10 @@
 --- ==============================================================================
 --- MODULE: send_text / send_key / send_shortcut parameters replay the shared vectors (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/action_parameters/send_input_vectors.json, which
+--- Replays common/tests/corpus/action_parameters/send_input_vectors.json, which
 --- the Linux and Windows suites replay too, through the real gesture validator
---- and _shared/platform/input over the real vocabulary
---- (_shared/shortcuts/data/actions/send_keys.json).
+--- and common/platform/input over the real vocabulary
+--- (common/shortcuts/data/actions/send_keys.json).
 ---
 --- ROOT CAUSE ENCODED:
 --- No action could type a chosen text or press a chosen key or shortcut, and

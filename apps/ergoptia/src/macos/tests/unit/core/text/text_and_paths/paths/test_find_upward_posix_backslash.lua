@@ -6,7 +6,7 @@
 --- On macOS a backslash is an ordinary filename byte, but the bootstrap resolver
 --- climbed with [/\\] as separators. Above a directory such as "back\slash" it
 --- stepped into "back" instead of the real parent, so a foreign folder named
---- "back" holding _shared could become the shared root, and every level spent
+--- "back" holding common could become the shared root, and every level spent
 --- on the bogus parent was lost (paths-posix-backslash-2026-10-21). Backslash
 --- now separates only when the host itself is Windows, as in the shared
 --- hotstring file helpers and the Linux bootstrap.
@@ -41,18 +41,18 @@ end
 
 helpers.describe("Paths.find_upward treats backslash as data on POSIX (paths-posix-backslash-2026-10-21)", function()
 	helpers.it("climbs from a backslash directory to its real parent", function()
-		on_posix({ ["/Users/a/back/_shared"] = true, ["/Users/a/_shared"] = true }, function(Paths, probed)
-			helpers.assert_eq(Paths.find_upward("/Users/a/back\\slash/macos", "_shared"), "/Users/a/_shared")
+		on_posix({ ["/Users/a/back/common"] = true, ["/Users/a/common"] = true }, function(Paths, probed)
+			helpers.assert_eq(Paths.find_upward("/Users/a/back\\slash/macos", "common"), "/Users/a/common")
 			for _, path in ipairs(probed) do
-				helpers.assert_true(path ~= "/Users/a/back/_shared", "a bogus parent was probed: " .. path)
+				helpers.assert_true(path ~= "/Users/a/back/common", "a bogus parent was probed: " .. path)
 			end
 		end)
 	end)
 
 	helpers.it("finds a target inside a directory whose name contains a backslash", function()
-		on_posix({ ["/Users/a/back\\slash/_shared"] = true }, function(Paths)
-			helpers.assert_eq(Paths.find_upward("/Users/a/back\\slash/macos/", "_shared"),
-				"/Users/a/back\\slash/_shared")
+		on_posix({ ["/Users/a/back\\slash/common"] = true }, function(Paths)
+			helpers.assert_eq(Paths.find_upward("/Users/a/back\\slash/macos/", "common"),
+				"/Users/a/back\\slash/common")
 		end)
 	end)
 end)

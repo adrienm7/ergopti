@@ -1,4 +1,4 @@
---- _shared/keyboard/engine/desktop_navigation.lua
+--- common/keyboard/engine/desktop_navigation.lua
 
 --- ==============================================================================
 --- MODULE: Desktop Navigation
@@ -12,7 +12,7 @@
 --- 1. Pure: the caller reads the current position and the desktop count from
 ---    its operating system and passes them, so the rule is testable without a
 ---    desktop session.
---- 2. One rule, pinned by _shared/tests/corpus/desktop_navigation/vectors.json,
+--- 2. One rule, pinned by common/tests/corpus/desktop_navigation/vectors.json,
 ---    which the three driver suites replay.
 --- 3. Fail fast: a position outside the count is a failed read of the
 ---    operating system, never a position to clamp, so it raises instead of

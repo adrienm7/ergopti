@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/dynamic/typography/text.lua
+--- common/hotstrings/engine/dynamic/typography/text.lua
 
 --- ==============================================================================
 --- MODULE: Typography Text (shared)

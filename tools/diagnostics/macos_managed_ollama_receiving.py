@@ -684,7 +684,7 @@ class Receiver:
         policy_path = rel("ai", "adapters/python/managed_ollama_runtime.py")
         policy = load("ollama_receiving_catalogue_policy", self.root / policy_path)
         inputs.admit(self.root / policy_path)
-        contract = (payload / "_shared/ai/data/managed_ollama_runtime.json").read_bytes()
+        contract = (payload / "common/ai/data/managed_ollama_runtime.json").read_bytes()
         original_bytes = self.options.catalogue.read_bytes()
         require(
             hashlib.sha256(original_bytes).hexdigest() == self.input_hashes["catalogue"],
@@ -747,34 +747,34 @@ class Receiver:
         resources = app / "Contents/Resources"
         payload = app / "Contents/Resources/apps/ergoptia/src"
         relatives = [
-            "_shared/core/network/data/http/redirect_policy.json",
-            "_shared/core/network/data/download_retry.json",
-            "_shared/core/network/data/proxy_policy.json",
-            "_shared/core/network/adapters/python_network_proxy_policy.py",
-            "_shared/ai/data/managed_ollama_runtime.json",
-            "_shared/ai/adapters/python/managed_ollama_runtime.py",
-            "_shared/ai/adapters/python/managed_source_alias.py",
+            "common/core/network/data/http/redirect_policy.json",
+            "common/core/network/data/download_retry.json",
+            "common/core/network/data/proxy_policy.json",
+            "common/core/network/adapters/python_network_proxy_policy.py",
+            "common/ai/data/managed_ollama_runtime.json",
+            "common/ai/adapters/python/managed_ollama_runtime.py",
+            "common/ai/adapters/python/managed_source_alias.py",
             "macos/ai/adapters/source_alias_owner.py",
             "macos/ai/adapters/suspended_image_owner.py",
             "macos/ai/adapters/ollama_bootstrap_owner.py",
-            "_shared/ai/adapters/python/managed_ollama_bootstrap.py",
-            "_shared/ai/data/managed_ollama_bootstrap.json",
-            "_shared/ai/adapters/python/managed_ollama_pull.py",
-            "_shared/ai/data/managed_python_release.json",
+            "common/ai/adapters/python/managed_ollama_bootstrap.py",
+            "common/ai/data/managed_ollama_bootstrap.json",
+            "common/ai/adapters/python/managed_ollama_pull.py",
+            "common/ai/data/managed_python_release.json",
             "macos/core/network/adapters/native_http.py",
             "macos/core/network/adapters/native_ollama_api.py",
             "macos/ai/engine/managed_bootstrap_http.py",
             "macos/ai/engine/ollama/managed_ollama_runtime.py",
             "macos/ai/engine/managed-python-release.sh",
             "macos/ai/engine/managed-python-downloads.json",
-            "_shared/core/text/data/identifiers.sh",
+            "common/core/text/data/identifiers.sh",
             # The installer reads its free-space margin here (OLL-04).
-            "_shared/core/timing/data/constants.toml",
+            "common/core/timing/data/constants.toml",
         ]
         for relative in relatives:
             target = payload / relative
             self.copy_source(target.relative_to(resources).as_posix(), target)
-        catalogue = payload / "_shared/ai/data/managed_ollama_release.json"
+        catalogue = payload / "common/ai/data/managed_ollama_release.json"
         self.receiving_catalogue(catalogue, payload)
         return payload
 
@@ -943,7 +943,7 @@ class Receiver:
         self.prepare_phase = "environment"
         policy = load(
             "ollama_fixture_proxy_policy",
-            self.http_payload / "_shared/core/network/adapters/python_network_proxy_policy.py",
+            self.http_payload / "common/core/network/adapters/python_network_proxy_policy.py",
         )
         environment = dict(os.environ)
         for name in policy.ProxyPolicy().system_lookup_environment_exclusions + (
@@ -1024,7 +1024,7 @@ class Receiver:
         )
         self.pull = load(
             "ollama_fixture_pull_owner",
-            self.api_payload / "_shared/ai/adapters/python/managed_ollama_pull.py",
+            self.api_payload / "common/ai/adapters/python/managed_ollama_pull.py",
         )
         self.alias_native = load(
             "ollama_alias_acquisition",
@@ -1039,7 +1039,7 @@ class Receiver:
             self.http_payload / "macos/ai/adapters/ollama_bootstrap_owner.py",
         )
         self.bootstrap_policy = self.bootstrap_native.BootstrapPolicy(
-            self.http_payload / "_shared/ai/data/managed_ollama_bootstrap.json",
+            self.http_payload / "common/ai/data/managed_ollama_bootstrap.json",
             policy.ProxyPolicy(),
         )
         qualification_source = "tools/diagnostics/macos_qualified_outgoing_worker.py"
@@ -1167,9 +1167,7 @@ class Receiver:
             "session_path": str(self.session_path),
             "remaining_ms": min(30000, int((deadline - time.monotonic()) * 1000)),
             "home": str(self.home.resolve(strict=True)),
-            "network_policy": str(
-                self.http_payload / "_shared/core/network/data/proxy_policy.json"
-            ),
+            "network_policy": str(self.http_payload / "common/core/network/data/proxy_policy.json"),
             "host": "127.0.0.1:" + str(self.port),
             **self.bootstrap_owner.fields(),
             **self.outgoing_context.fields(progress=progress),

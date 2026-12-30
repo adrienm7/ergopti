@@ -135,7 +135,7 @@ M.HOLD_THRESHOLD_MS     = HOLD_THRESHOLD_MS
 M.TITLE_CAP_PER_APP_DAY = AggHelper.TITLE_CAP_PER_APP_DAY
 M.KC_TO_FINGER          = KC_TO_FINGER
 
---- The shared walker (_shared/metrics/engine/walker/walker.lua), keyed on the macOS
+--- The shared walker (common/metrics/engine/walker/walker.lua), keyed on the macOS
 --- virtual keycode a typed keystroke carries in meta.kc.
 M.walker = Walker.new({
 	timings = {

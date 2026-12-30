@@ -1,4 +1,4 @@
-# _shared/metrics/data/wpm_widget/constants.toml
+# common/metrics/data/wpm_widget/constants.toml
 
 # ==============================================================================
 # SCHEMA: WPM Widget Visual Constants — Cross-Driver Canon
@@ -8,14 +8,14 @@
 # (macOS) or tray (Windows, Linux) readout.
 #
 # EVERY DRIVER READS THIS FILE AT RUNTIME. No driver restates a value from it:
-#   Hammerspoon — metrics/ui/wpm/*.lua through the shared _shared/metrics/engine model.
+#   Hammerspoon — metrics/ui/wpm/*.lua through the shared common/metrics/engine model.
 #   Linux       — metrics/ui/wpm/*.lua through the same shared model.
 #   AutoHotkey  — metrics/ui/wpm/config.ahk, which refuses to draw when a key is
 #                 missing rather than falling back to a copied literal.
 # Tests on each driver fail when a key is read nowhere or restated in code.
 #
 # Timings (refresh rates, idle hide, colour hold) live in
-# _shared/core/timing/data/constants.toml [ui] and [keystats].
+# common/core/timing/data/constants.toml [ui] and [keystats].
 #
 # COLOR FORMAT:
 #   Colors are "#RRGGBB" hex strings. Alphas are 0.0-1.0 unless the key name
@@ -303,7 +303,7 @@ simulation_period_s = 9
 # modifier tapped alone, a focus change, any pointer movement (a single pixel), a
 # click, a wheel or touchpad scroll ends the burst and hides it at once.
 # Keys are named by their KeyboardEvent.code in
-# _shared/layouts/data/keycodes/physical_keys.json, which maps them to each
+# common/layouts/data/keycodes/physical_keys.json, which maps them to each
 # driver's native code.
 [typing_burst]
 

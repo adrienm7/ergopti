@@ -1,4 +1,4 @@
---- _shared/gestures/engine/direction.lua
+--- common/gestures/engine/direction.lua
 
 --- ==============================================================================
 --- MODULE: Gesture Direction — Shared Lua Implementation
@@ -21,9 +21,9 @@
 ---    swipe in the diagonal sector falls back to its dominant axis.
 --- 4. Screen convention on both drivers: y grows downward, so a positive dy is
 ---    "down". A diagonal is named horizontal part first (right_down), the way
----    _shared/shortcuts/data/actions/actions.toml declares every swipe slot.
+---    common/shortcuts/data/actions/actions.toml declares every swipe slot.
 ---
---- Pinned by _shared/tests/corpus/gestures/direction_vectors.json, replayed by
+--- Pinned by common/tests/corpus/gestures/direction_vectors.json, replayed by
 --- both drivers in normalised units (a swipe minimum of 1).
 --- ==============================================================================
 

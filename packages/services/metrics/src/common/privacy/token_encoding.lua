@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/token_encoding.lua
+--- common/metrics/engine/privacy/token_encoding.lua
 
 --- ==============================================================================
 --- MODULE: Keystats Token Encoding

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Local OpenAI-Compatible Servers (macOS)
 --- DESCRIPTION:
---- Drives the real catalogue (_shared/ai/data/local_servers.json), the
+--- Drives the real catalogue (common/ai/data/local_servers.json), the
 --- detection (ai/engine/local_servers/local_servers.lua), the remote backend that sends
 --- their requests (ai/engine/api/remote.lua), the API entry persistence
 --- (ai/engine/init.lua) and the AI menus (local_server_panel, agent_panel),

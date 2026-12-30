@@ -308,7 +308,7 @@ function build() {
 	const rules =
 		header(OUT_RULES, [TYPING_PATH]) +
 		'// The analyzer twin of the drivers rules, its source text verbatim.\n' +
-		'// isHotstringWordChar: _shared/core/text/engine/utils_core.lua\n' +
+		'// isHotstringWordChar: common/core/text/engine/utils_core.lua\n' +
 		'// is_hotstring_word_char. layoutMagicChar: magic_key_rules.lua layout_default.\n\n' +
 		readRules().join('\n\n') +
 		'\n';

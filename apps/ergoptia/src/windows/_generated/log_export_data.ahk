@@ -1,5 +1,5 @@
 ﻿; _generated/log_export_data.ahk
-; AUTO-GENERATED from _shared/core/logger/data/log_export.toml.
+; AUTO-GENERATED from common/core/logger/data/log_export.toml.
 ; DO NOT EDIT BY HAND — run `npm run codegen:log-export` to refresh.
 #Requires AutoHotkey v2.0
 

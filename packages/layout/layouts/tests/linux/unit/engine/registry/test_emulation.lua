@@ -411,7 +411,7 @@ local KEY_A, KEY_SPACE, KEY_TAB, KEY_HOME, KEY_INTL, KEY_INSERT = 30, 57, 15, 10
 local KEY_APOSTROPHE = 40
 
 --- A module emulating the source fixture's compiled layout with the emulation
---- fixture's Linux table on top (_shared/tests/corpus/layouts/source/).
+--- fixture's Linux table on top (common/tests/corpus/layouts/source/).
 local function source_fixture(table_)
 	local corpus = "tests/corpus/layouts/source/"
 	local emulation = table_ or Json.decode(read_all(Paths.shared(corpus .. "emulation.json"))).linux

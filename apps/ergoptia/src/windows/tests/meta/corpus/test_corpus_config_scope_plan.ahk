@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Config Scope Plan Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/config_scope/plan_vectors.json through the Windows
+; Replays common/tests/corpus/config_scope/plan_vectors.json through the Windows
 ; manifest reader (ManifestScopeInventory, ManifestScopePlan), with the production
 ; parameter owner, ConfigScopeActionParameterDomain.
 ;
@@ -22,7 +22,7 @@
 global _CTCS_PENDING := Map()
 
 _CTCS_Corpus() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\config_scope\plan_vectors.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\config_scope\plan_vectors.json", "UTF-8"))
 	return Corpus
 }
 

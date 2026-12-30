@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Tooltip Style (Linux)
 --- DESCRIPTION:
---- Reads _shared/core/ui/data/tooltip/constants.toml into the tables the renderer
+--- Reads common/core/ui/data/tooltip/constants.toml into the tables the renderer
 --- draws with. It is the twin of macOS's core/ui/ui/tooltip/config.lua and of the
 --- Windows ui_style.ahk, and the three read the same file.
 ---
@@ -15,7 +15,7 @@
 --- raise; this one now does too.
 ---
 --- FOLLOW THE TOML, NOT SPEC.md:
---- _shared/core/ui/data/tooltip/SPEC.md sources screen_margin from [positioning];
+--- common/core/ui/data/tooltip/SPEC.md sources screen_margin from [positioning];
 --- the TOML declares it under [layout]. The TOML is what every driver reads, so
 --- it is what this module reads — and no gate pins the prose against the data,
 --- so the drift is worth stating rather than silently working around.
@@ -236,7 +236,7 @@ local _llm_line = nil
 ---   next, cursor, label } }
 function M.llm_line()
 	if _llm_line then return _llm_line end
-	-- The shortcut column's modifiers (_shared/core/ui/engine/tooltip/llm_line.lua), named
+	-- The shortcut column's modifiers (common/core/ui/engine/tooltip/llm_line.lua), named
 	-- by the shared key name table in the active language (« Ctrl+Maj+3 »).
 	local shortcut_spec = LlmLine.shortcut_spec(require_key("llm_ui", "shortcut_modifier_order"),
 		require_key("llm_ui", "shortcut_joiner_linux"), function(name)

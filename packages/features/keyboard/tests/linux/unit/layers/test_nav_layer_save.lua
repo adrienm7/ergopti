@@ -18,7 +18,7 @@
 
 local helpers = require("tests.helpers")
 
-local SHARED_ROOT = helpers.driver_root() .. "/../_shared"
+local SHARED_ROOT = helpers.driver_root() .. "/../common"
 local FIXTURE = SHARED_ROOT .. "/tests/corpus/layer_editor/edited_layers.toml"
 
 

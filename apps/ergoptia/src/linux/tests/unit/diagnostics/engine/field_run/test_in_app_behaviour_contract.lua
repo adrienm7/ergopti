@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: In-App Field Run Behaviour Contract (Linux)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/field_run_in_app_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/field_run_in_app_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 
