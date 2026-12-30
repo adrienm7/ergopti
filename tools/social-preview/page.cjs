@@ -142,7 +142,10 @@ async function pageHtml() {
 ${fs.readFileSync(STYLE, 'utf8')}</style></head><body><main class="preview"><div class="stage">${boardMarkup(label)}</div><div class="veil"></div><div class="stage"><div class="text">${logo}${title()}<div class="cards">${cards}</div></div>${sparkles()}${footer()}</div></main></body></html>`;
 }
 
-/** The version of a page, written in its picture. */
-const sourceDigest = (html) => crypto.createHash('sha256').update(html).digest('hex');
+const STYLE_COMMENT = /\/\*[\s\S]*?\*\//g;
+
+/** The version of a page, written in its picture. A comment of the style draws nothing. */
+const sourceDigest = (html) =>
+	crypto.createHash('sha256').update(html.replace(STYLE_COMMENT, '')).digest('hex');
 
 module.exports = { SIZE, pageHtml, sourceDigest };
