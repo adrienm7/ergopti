@@ -7,9 +7,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
-const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const helper = repoAbs('tools.test', 'prepare-linux-distro-unit.sh');
 const bashPath = (value) =>
 	process.platform === 'win32'

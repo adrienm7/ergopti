@@ -72,13 +72,7 @@ local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')
 helpers.describe('system event metadata encoding failure', function()
  for _,case in ipairs({'throw','empty','nil'}) do
  helpers.it('retains replayable system metadata after encoder '..case, function()
-  local script = [=[
-import importlib.util,os,sys,tempfile,json
-from pathlib import Path
-root=Path(sys.argv[1]).resolve()
-path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
-spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
-bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
+  local script = require('tests.support.keystats.rebuild_bridge_preamble') .. [=[
 os.environ['ERGOPTI_RAW_JSON_CASE']=sys.argv[4]
 with tempfile.TemporaryDirectory(prefix='ergopti-raw-json-') as tmp:
  result=bridge.run_fixture(sys.argv[2],Path(sys.argv[3]).resolve(),root,tmp)

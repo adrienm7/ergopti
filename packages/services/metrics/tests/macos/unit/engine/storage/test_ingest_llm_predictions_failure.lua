@@ -67,13 +67,7 @@ helpers.describe('LLM predictions encoding failure', function()
  for _,field in ipairs({'predictions','all_predictions'}) do
  for _,case in ipairs({'throw','empty','nil'}) do
  helpers.it('retains '..field..' after encoder '..case, function()
-  local script = [=[
-import importlib.util,os,sys,tempfile,json
-from pathlib import Path
-root=Path(sys.argv[1]).resolve()
-path=root/']=] .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. [=[/tests/support/keystats/rebuild_sqlite_bridge.py'
-spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
-bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
+  local script = require('tests.support.keystats.rebuild_bridge_preamble') .. [=[
 os.environ['ERGOPTI_RAW_JSON_CASE']=sys.argv[4]
 os.environ['ERGOPTI_LLM_FIELD']=sys.argv[5]
 with tempfile.TemporaryDirectory(prefix='ergopti-raw-json-') as tmp:
