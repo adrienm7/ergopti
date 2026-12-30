@@ -12,6 +12,8 @@
 ; wizard.
 ; ==============================================================================
 
+#Include %A_LineFile%\..\..\..\gestures\engine\worker_claim.ahk
+
 ; Success token the elevated PowerShell worker writes to its result file
 ; ([string]$ErgoptiExitCode, 0 on success). Named because it is a NUMERIC
 ; STRING: comparing the reader's String|false result against `false` makes AHK
