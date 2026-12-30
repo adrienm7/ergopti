@@ -199,6 +199,15 @@ local function undo_cases()
 		end
 	end)
 
+	helpers.it("forgets the word before the cursor when it could not be given back", function()
+		local layer, state = sent()
+		state.inject_error = "no keyboard"
+		helpers.assert_eq(layer.take_back(UNDO), true)
+		helpers.assert_eq(Fixture.calls_of(state, "reset"), { { n = 4, false, nil, nil, "gone" } })
+		helpers.assert_eq(Fixture.calls_of(state, "restore"), {})
+		helpers.assert_eq(state.lines, { "error dictionary.layer The last word was not given back: no keyboard." })
+	end)
+
 	helpers.it("takes nothing back after Tab, a shortcut or another key", function()
 		for _, key in ipairs({ { code = TAB, mods = {} }, { code = ENTER, mods = { ctrl = true } } }) do
 			local layer, state = sent(key)
