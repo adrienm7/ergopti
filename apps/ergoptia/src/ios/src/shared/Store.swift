@@ -89,6 +89,15 @@ enum Store {
 		FileManager.default.fileExists(atPath: file.path) ? try Data(contentsOf: file) : nil
 	}
 
+	/// What a file of the keyboard holds; a damaged one is put aside and counts for none.
+	private static func own<Content: Decodable>(_ file: URL, _ type: Content.Type) -> Content? {
+		OwnFile.read(file, tell: tell) { try JSONDecoder().decode(type, from: $0) }
+	}
+
+	private static func tell(_ damaged: String, _ aside: String?) {
+		log.error("\(damaged, privacy: .public) is damaged, starting without it; kept as \(aside ?? "itself, it cannot be moved", privacy: .public)")
+	}
+
 	// ======= Settings =======
 
 	static func catalog() throws -> SettingsCatalog { try SettingsCatalog(json: data("settings.json")) }
@@ -113,9 +122,7 @@ enum Store {
 	}
 
 	/// What the user chose over the keys.
-	static func choices() throws -> Settings.Choices {
-		try optional(choicesFile).map { try JSONDecoder().decode(Settings.Choices.self, from: $0) } ?? Settings.Choices()
-	}
+	static func choices() -> Settings.Choices { own(choicesFile, Settings.Choices.self) ?? Settings.Choices() }
 
 	static func save(_ choices: Settings.Choices) throws { try JSONEncoder().encode(choices).write(to: choicesFile, options: .atomic) }
 
@@ -213,20 +220,20 @@ enum Store {
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
 			offered: Set(offered), strength: settings.choice("wordsBold"), grammar: settings.flag("grammar"),
 			learnedAfter: settings.number("learnTimes"),
-			learned: learned(settings),
+			learned: "",
 			manners: WordService.Manners(settings, languages: languages, phone: Locale.preferredLanguages, text: text))
+		if try !isForgotten(learnedFile, since: settings.forgotten) {
+			OwnFile.read(learnedFile, tell: tell) { try words.remember(String(decoding: $0, as: UTF8.self)) }
+		}
 		words.fulfil(try wishes(settings, since: learnedFile).filter { !Addresses.isAddress($0.key) })
 		return words
 	}
 
-	/// The words learned, but for those the user asked to forget since they were written.
-	private static func learned(_ settings: Settings) throws -> String {
-		guard let data = try optional(learnedFile) else { return "" }
-		if let forgotten = settings.forgotten, let written = date(learnedFile), written <= forgotten {
-			try FileManager.default.removeItem(at: learnedFile)
-			return ""
-		}
-		return String(decoding: data, as: UTF8.self)
+	/// Whether the user asked to forget a file since it was written, which removes it.
+	private static func isForgotten(_ file: URL, since forgotten: Date?) throws -> Bool {
+		guard let forgotten, let written = date(file), written <= forgotten else { return false }
+		try FileManager.default.removeItem(at: file)
+		return true
 	}
 
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }
@@ -251,7 +258,7 @@ enum Store {
 
 	static func addresses(_ settings: Settings) throws -> Addresses {
 		let isForgotten = settings.forgottenAddresses.map { date in self.date(addressesFile).map { $0 <= date } ?? false } ?? false
-		let kept = isForgotten ? nil : try optional(addressesFile).map { try JSONDecoder().decode([String].self, from: $0) }
+		let kept = isForgotten ? nil : own(addressesFile, [String].self)
 		var addresses = try Addresses(kept ?? [], rules: Addresses.Rules(json: data("mail.json")))
 		// An address can only be forgotten one by one: it is learned by typing it.
 		for address in try wishes(settings, since: addressesFile).keys where Addresses.isAddress(address) { addresses.forget(address) }
@@ -262,12 +269,7 @@ enum Store {
 
 	/// Where each thumb goes on the big keys, forgotten with the words learned.
 	static func thumbs(_ settings: Settings) throws -> Thumbs {
-		guard let data = try optional(thumbsFile) else { return Thumbs() }
-		if let forgotten = settings.forgotten, let written = date(thumbsFile), written <= forgotten {
-			try FileManager.default.removeItem(at: thumbsFile)
-			return Thumbs()
-		}
-		return try JSONDecoder().decode(Thumbs.self, from: data)
+		try isForgotten(thumbsFile, since: settings.forgotten) ? Thumbs() : own(thumbsFile, Thumbs.self) ?? Thumbs()
 	}
 
 	static func save(_ thumbs: Thumbs) throws { try JSONEncoder().encode(thumbs).write(to: thumbsFile, options: .atomic) }
@@ -297,10 +299,7 @@ enum Store {
 
 	/// What was typed each day, none of it when the user asked to erase it since it was written.
 	static func statistics(_ settings: Settings) throws -> Statistics {
-		if let forgotten = settings.forgottenStatistics, let written = date(statisticsFile), written <= forgotten {
-			try FileManager.default.removeItem(at: statisticsFile)
-		}
-		return try optional(statisticsFile).map { try JSONDecoder().decode(Statistics.self, from: $0) } ?? Statistics()
+		try isForgotten(statisticsFile, since: settings.forgottenStatistics) ? Statistics() : own(statisticsFile, Statistics.self) ?? Statistics()
 	}
 
 	static func save(_ statistics: Statistics, isShared: Bool) throws {
@@ -332,23 +331,17 @@ enum Store {
 	static func emojiTexts() throws -> Emojis.Texts { try Emojis.Texts(json: data("emoji.json")) }
 
 	/// The skin tone last chosen for each emoji.
-	static func emojiTones() throws -> [String: String] {
-		try optional(emojiTonesFile).map { try JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
-	}
+	static func emojiTones() -> [String: String] { own(emojiTonesFile, [String: String].self) ?? [:] }
 
 	static func save(emojiTones: [String: String]) throws {
 		try JSONEncoder().encode(emojiTones).write(to: emojiTonesFile, options: .atomic)
 	}
 
-	static func heldUses() throws -> HeldUses {
-		try optional(heldUsesFile).map { try JSONDecoder().decode(HeldUses.self, from: $0) } ?? HeldUses()
-	}
+	static func heldUses() -> HeldUses { own(heldUsesFile, HeldUses.self) ?? HeldUses() }
 
 	static func save(_ uses: HeldUses) throws { try JSONEncoder().encode(uses).write(to: heldUsesFile, options: .atomic) }
 
-	static func emojiUses() throws -> [String: Double] {
-		try optional(emojiUsesFile).map { try JSONDecoder().decode([String: Double].self, from: $0) } ?? [:]
-	}
+	static func emojiUses() -> [String: Double] { own(emojiUsesFile, [String: Double].self) ?? [:] }
 
 	static func save(emojiUses: [String: Double]) throws {
 		try JSONEncoder().encode(emojiUses).write(to: emojiUsesFile, options: .atomic)

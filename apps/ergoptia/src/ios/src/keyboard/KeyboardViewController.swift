@@ -99,7 +99,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		Memory.log("at start")
 		do {
 			var settings = try Store.settings(Store.catalog())
-			choices = try Store.choices()
+			choices = Store.choices()
 			settings.follow(choices)
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
 			words = try Store.words(settings)
@@ -122,7 +122,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
 		}
 		if model.settings.flag("nameContacts") { offerNames() }
-		do { model.heldUses = try Store.heldUses() } catch { Store.log.error("the signs used most are not read: \(error)") }
+		model.heldUses = Store.heldUses()
 		Memory.log("with its data")
 		build()
 		Store.log.notice("built in \(Int((ProcessInfo.processInfo.systemUptime - started) * 1000)) ms")
@@ -141,7 +141,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func offerEmojis() {
 		let all = allEmojis()
-		let uses = (try? Store.emojiUses()) ?? [:]
+		let uses = Store.emojiUses()
 		model.typist.emojisNamed = { all.named($0, uses: uses, max: $1) }
 	}
 
@@ -766,11 +766,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func emojiPage() -> PageView {
 		do {
 			let page = EmojiPage(
-				emojis: allEmojis(), texts: try Store.emojiTexts(), uses: try Store.emojiUses(), tones: try Store.emojiTones(), look: look)
+				emojis: allEmojis(), texts: try Store.emojiTexts(), uses: Store.emojiUses(), tones: Store.emojiTones(), look: look)
 			page.onEmoji = { [weak self] in self?.write($0, as: $1) }
 			page.onTone = { emoji, written in
 				do {
-					var tones = try Store.emojiTones()
+					var tones = Store.emojiTones()
 					tones[emoji.id] = written == emoji.id ? nil : written
 					try Store.save(emojiTones: tones)
 				} catch {
@@ -788,7 +788,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		textDocumentProxy.insertText(written)
 		if target.search == nil { model.typist.moved() }
 		do {
-			var uses = try Store.emojiUses()
+			var uses = Store.emojiUses()
 			Emojis.use(emoji.id, in: &uses, now: Date().timeIntervalSinceReferenceDate)
 			try Store.save(emojiUses: uses)
 		} catch {

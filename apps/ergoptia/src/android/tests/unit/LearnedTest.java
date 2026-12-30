@@ -54,4 +54,30 @@ public class LearnedTest extends Bench {
 		written();
 		Assert.assertTrue(Store.text(Learned.file(k)).contains("motxb"));
 	}
+
+	/** A damaged file is kept under another name, whole, and the keyboard starts without it rather than with half of it. */
+	@Test
+	public void aDamagedFileIsPutAside() throws Exception {
+		start(1170);
+		String half = "{\"words\":{\"bonjour\":[9,1],\"maison\":[9,";
+		java.io.File file = Learned.file(k);
+		java.io.File first = new java.io.File(file.getPath() + ".corrupt"),
+			second = new java.io.File(file.getPath() + ".corrupt.1");
+		for (String damaged : new String[] { half, "{\"words\":{\"bonjour\":[9,1],\"maison\":[9]},\"pairs\":{}}" }) {
+			Store.write(file, damaged);
+			Learned l = new Learned(k);
+			Assert.assertEquals("[]", l.known().toString());
+			Assert.assertFalse(file.exists());
+			l.keep("zorblax");
+			l.keep("zorblax");
+			l.save();
+			written();
+			Assert.assertTrue(new Learned(k).owns("zorblax"));
+		}
+		Assert.assertEquals(half, Store.text(first));
+		Assert.assertTrue(Store.text(second).contains("maison"));
+		String log = org.robolectric.shadows.ShadowLog.getLogsForTag("Clavier").toString();
+		Assert.assertTrue(log, log.contains("put aside as " + second.getName() + ": true"));
+		Assert.assertFalse("What was typed stays out of the log", log.contains("maison"));
+	}
 }

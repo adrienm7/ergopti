@@ -60,13 +60,27 @@ function M.refresh_keys()
 	Logger.info(LOG, "Keys of the layout %s weighed.", tostring(_keyboard))
 end
 
+--- Takes what was learned the last time. A damaged file never stops the words: it is put aside, never written over, and
+--- the learning starts again without it.
+local function remember(ports)
+	local saved = ports.learned_path and ports.read(ports.learned_path)
+	if not saved or pcall(_service.remember, _service, saved) then return end
+	local aside, failure = ports.put_aside(ports.learned_path)
+	if aside then
+		Logger.error(LOG, "The learned words are damaged — kept as %s, starting without them.", aside)
+	else
+		-- A folder where nothing moves takes no new file either: the damaged one is not written over.
+		Logger.error(LOG, "The learned words are damaged and could not be put aside (%s), starting without them.", tostring(failure))
+	end
+end
+
 --- @param ports table { shared_dir = "<common>/dictionary/data", learned_path, read(path) -> text|nil,
----   write(path, text) -> boolean, decode_json(text) -> table, defer(fn), now_ms() -> a monotonic clock,
+---   write(path, text) -> boolean, put_aside(path) -> the new path or nil and why, decode_json(text) -> table, defer(fn), now_ms() -> a monotonic clock,
 ---   files(arrived) -> word_files object,
 ---   keyboard() -> the id of the layout in use, nil when it is not known }
 function M.init(ports)
 	if _ports ~= nil then error("the words owner is already initialized", 2) end
-	for _, name in ipairs({ "read", "write", "decode_json", "defer", "now_ms", "files", "keyboard" }) do
+	for _, name in ipairs({ "read", "write", "put_aside", "decode_json", "defer", "now_ms", "files", "keyboard" }) do
 		if type(ports[name]) ~= "function" then error("the words owner needs the " .. name .. " port", 2) end
 	end
 	Logger.start(LOG, "Words in context initializing…")
@@ -74,8 +88,8 @@ function M.init(ports)
 		return assert(ports.read(ports.shared_dir .. "/" .. name), "the dictionary data has no " .. name)
 	end
 	_keyboards = ports.decode_json(must("word_keyboards.json")).layouts
-	_service = Service.new({ charset = must("charset.txt"), rules = must("context.toml"), keys = keys_now(ports),
-		saved = ports.learned_path and ports.read(ports.learned_path) or nil })
+	_service = Service.new({ charset = must("charset.txt"), rules = must("context.toml"), keys = keys_now(ports) })
+	remember(ports)
 	_ports = ports
 	_files = ports.files(function(code) M.arrived(code) end)
 	Logger.success(LOG, "Words in context initialized (%d learned word(s)).", #_service:learned())
