@@ -9,6 +9,8 @@ final class KeyboardUITests: XCTestCase {
 	private static let patience = 20.0
 	private static let taps = 3
 	private static let focusTime = 5.0
+	/// How far a finger goes from Backspace for each word, in points, as Eraser has it.
+	private static let eraseStep = 22.0
 	private let app = XCUIApplication()
 
 	override func setUp() async throws {
@@ -57,10 +59,16 @@ final class KeyboardUITests: XCTestCase {
 			let focus = XCTNSPredicateExpectation(predicate: NSPredicate(format: "hasKeyboardFocus == true"), object: field)
 			if XCTWaiter().wait(for: [focus], timeout: KeyboardUITests.focusTime) == .completed { break }
 		}
+		waitForTheKeys()
+		return field
+	}
+
+	/// Every field touched waits for them, even one that needs no key: a test that ends while iOS starts our keyboard takes
+	/// its application away. iOS then ends the keyboard, and shows its own to the next tests.
+	private func waitForTheKeys() {
 		let isShown = key("back").waitForExistence(timeout: KeyboardUITests.patience)
 		if !isShown { picture("missing-keyboard") }
 		XCTAssertTrue(isShown, "our keyboard did not appear")
-		return field
 	}
 
 	private func press(_ keys: String...) { for id in keys { key(id).tap() } }
@@ -150,14 +158,13 @@ final class KeyboardUITests: XCTestCase {
 		picture("azerty")
 	}
 
-	/// A slide to the left of Backspace removes words, and gives them back on its way back.
+	/// A slide to the left of Backspace removes a word at each step, here two steps and a half.
 	func testSlidesOnBackspace() {
 		let field = open("try")
 		press("KeyT", "space", "KeyT", "space", "KeyT", "space")
 		let back = key("back").coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
-		back.press(forDuration: 0.05, thenDragTo: back.withOffset(CGVector(dx: -70, dy: 0)))
-		XCTAssertLessThanOrEqual(text(field).count, 2, "two words and the space went: \(text(field))")
-		XCTAssertTrue(text(field).hasPrefix("B"), "the first word stays")
+		back.press(forDuration: 0.05, thenDragTo: back.withOffset(CGVector(dx: -2.5 * KeyboardUITests.eraseStep, dy: 0)))
+		XCTAssertEqual(text(field), "B ", "two words went, and the first one stays")
 	}
 
 	func testDrawsTheSizesAndTheBackup() {
@@ -337,7 +344,9 @@ final class KeyboardUITests: XCTestCase {
 		let search = app.searchFields.firstMatch
 		XCTAssertTrue(search.waitForExistence(timeout: KeyboardUITests.patience))
 		search.tap()
-		search.typeText("largeur")
+		waitForTheKeys()
+		// Found one letter after the other, as a finger writes it: the first ones find the most settings.
+		for letter in "largeur" { search.typeText(String(letter)) }
 		let found = app.descendants(matching: .any).matching(identifier: "found-width").firstMatch
 		XCTAssertTrue(found.waitForExistence(timeout: KeyboardUITests.patience), "the width of the keyboard is found")
 		picture("settings-search")
@@ -413,6 +422,7 @@ final class KeyboardUITests: XCTestCase {
 		for _ in 0..<4 where !layouts.isHittable { app.swipeUp() }
 		layouts.tap()
 		app.searchFields.firstMatch.tap()
+		waitForTheKeys()
 		picture("search")
 		XCTAssertTrue(app.buttons["layout-ergopti"].waitForExistence(timeout: KeyboardUITests.patience))
 	}

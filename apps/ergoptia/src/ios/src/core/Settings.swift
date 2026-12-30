@@ -194,7 +194,8 @@ public struct Settings: Sendable {
 	public static let usualLayout = "ergopti"
 	private static let mostRecent = 10
 
-	private static let layoutName = "layout"
+	/// The name of the choice of the layout, on which rows depend though no row holds it.
+	public static let layoutName = "layout"
 
 	struct Saved: Codable, Sendable {
 		var layout: String?
@@ -348,7 +349,12 @@ public struct Settings: Sendable {
 	}
 
 	/// Whether a row says something with the other settings as they are.
-	public func shows(_ row: SettingsCatalog.Row) -> Bool { row.when.map { $0.holds($0.id == Settings.layoutName ? .text(layout) : self[$0.id]) } ?? true }
+	public func shows(_ row: SettingsCatalog.Row) -> Bool { row.when.map(holds) ?? true }
+
+	/// Whether what a row depends on is so.
+	func holds(_ condition: SettingsCatalog.Condition) -> Bool {
+		condition.holds(condition.id == Settings.layoutName ? .text(layout) : self[condition.id])
+	}
 
 	/// Whether a page leaves a row for later: most people never change it. One the user changed stays in sight.
 	public func keepsBack(_ row: SettingsCatalog.Row, _ mode: Mode) -> Bool {
