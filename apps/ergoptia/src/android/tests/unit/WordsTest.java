@@ -426,7 +426,10 @@ public class WordsTest extends Bench {
 		k.f.e.clear();
 		write("zor");
 		offers("★", "Zorblax", 3);
-		write("★");
+		first().run();
+		eq("Zorblax ");
+		k.f.e.clear();
+		write("zor★");
 		eq("Zorblax ");
 		k.back();
 		eq("Zorblax");

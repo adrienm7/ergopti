@@ -161,6 +161,19 @@ public class GivenActionsTest extends Options {
 			Assert.assertFalse(l, Gestes.takes("link=" + l));
 	}
 
+	/** The page of a picture opens in the browser; a phone without one says so, and the keyboard goes on. */
+	@Test
+	public void aPageOpensOrSaysWhyNot() {
+		text("|");
+		k.open("https://exemple.fr/image");
+		Assert.assertEquals("https://exemple.fr/image", Shadows.shadowOf(k).getNextStartedActivity().getDataString());
+		Assert.assertFalse(bar(), bar().contains("navigateur"));
+		Shadows.shadowOf(k.getApplication()).checkActivities(true);
+		k.open("https://exemple.fr/image");
+		Assert.assertNull(Shadows.shadowOf(k).getNextStartedActivity());
+		Assert.assertTrue(bar(), bar().contains("Aucun navigateur sur ce téléphone"));
+	}
+
 	/** Puts an application on the phone, with an icon to open it. */
 	private void installed(String app, String name) {
 		ShadowPackageManager m = Shadows.shadowOf(k.getPackageManager());
