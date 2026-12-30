@@ -182,6 +182,9 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
   `unstable-tests-causes`). The purge that had the same fault is new in 2.0 and was never released.
 - [ ] **Mac run of the approved launcher repair:** `mutation/swift-fin` (c71af68acd, tip 6647517ef4), os_lanes macos, once
   dev's Mac jobs are done.
+- [ ] **State 30 Dec 17:00**: dev run 52768146165 cannot publish: Windows keystats (history purge → unstable-tests-causes d650bfbcad; closing owner's reused address → land-15 27a905861f) and core (three entry-boot tests → land-15 c4ba9be813). Next push of dev = whichever is ready first once that run ends: small one (land-15 + unstable-tests-causes) or batch-5 (join repairs of 7 JS groups, ≈19:30).
+- [ ] **Round after batch-5**: android-typing-rest d488edc6dc, leftovers-rest 84a0246668, android-actions-rest 1518f60858 (in), site-v2-rest, seen-faults-rest 338111cf318, phone-language-files, windows-repairs, desktop-packages-size.
+- [ ] **Android, to try on a phone with the R8 app**: everything once round; wrong last word then Send in WhatsApp, Messages, Signal, and a touch elsewhere gives the typed word back; dictation with pauses; long press on an unknown offered word; first opening after install. Settled: R8 full mode, 600 ms give-back, contacts not learned, 10 s of silence ends a dictation.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
