@@ -258,7 +258,6 @@ try {
 // ============================================
 
 const COMPACTOR = repoPaths.abs('tools.build', 'compact-bundle-sources.cjs');
-const SHARED = repoPaths.rel('ergoptia.shared');
 const staged = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-compact-tree-'));
 try {
 	const note = '# note\na = 1\n';
@@ -275,28 +274,22 @@ try {
 	}
 	const run = (...args) =>
 		spawnSync(process.execPath, [COMPACTOR, 'linux', '--tree', ...args], { encoding: 'utf8' });
-	assert.equal(run(staged, SHARED).status, 0);
+	assert.equal(run(staged).status, 0);
 	for (const [name, [text, expected]] of Object.entries(files))
 		assert.equal(fs.readFileSync(path.join(staged, name), 'utf8'), expected ?? text, name);
-	assert.match(
-		run(path.join(staged, 'hotstrings'), `${SHARED}/hotstrings`).stderr,
-		/names no file/
-	);
-	assert.match(run(repoPaths.abs('ergoptia.shared'), SHARED).stderr, /Refusing to compact tracked/);
-	assert.equal(run(staged).status, 2);
+	assert.match(run(path.join(staged, 'hotstrings', 'data')).stderr, /names no file/);
+	assert.match(run(repoPaths.abs('ergoptia.shared')).stderr, /Refusing to compact tracked/);
+	assert.equal(run().status, 2);
 } finally {
 	fs.rmSync(staged, { recursive: true, force: true });
 }
 // Each package that ships the shared tree asks for it, before anything seals or packs it.
 for (const [file, next] of [
 	[repoPaths.abs('tools.build', 'build_macos_app.sh'), 'write_build_stamp.sh" write'],
-	[
-		path.join(repoPaths.REPO_ROOT, '.github', 'actions', 'build-linux', 'action.yml'),
-		'appimage-oldest-lts.sh build'
-	]
+	[repoPaths.abs('github', 'actions', 'build-linux', 'action.yml'), 'appimage-oldest-lts.sh build']
 ]) {
 	const text = fs.readFileSync(file, 'utf8');
-	const asked = text.search(/^[^#\n]*compact-bundle-sources\.cjs"? (?:linux|macos) --tree /m);
+	const asked = text.search(/^[^#\n]*compact-bundle-sources\.cjs"? (?:linux|macos) --tree \S/m);
 	assert.ok(asked > 0 && asked < text.indexOf(next), `${file} ships its pages with their comments`);
 }
 

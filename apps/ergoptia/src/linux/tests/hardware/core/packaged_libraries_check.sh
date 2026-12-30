@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# apps/ergoptia/src/linux/tests/hardware/core/packaged_libraries_check.sh
+# tests/hardware/core/packaged_libraries_check.sh
 
 # ===========================================================================
 # Checks the programs and libraries of an installed package that builds its own:

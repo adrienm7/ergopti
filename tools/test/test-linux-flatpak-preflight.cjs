@@ -8,6 +8,7 @@ const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { rel } = require('#paths');
 const pipeline = require('./ci-pipeline.cjs');
+const APP_ID = 'fr.ergopti.Ergoptia';
 const root = path.resolve(__dirname, '../..');
 const PACKAGER = path.join(root, 'tools/build/build-linux-flatpak.sh');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-flatpak-preflight-'));
@@ -109,7 +110,7 @@ try {
 				FLATPAK_STATE_DIR: path.join(build, 'state'),
 				MANIFEST_FILE: path.join(build, 'manifest'),
 				FLATPAK_FILE: artifact,
-				APP_ID: 'fr.ergopti.Ergoptia',
+				APP_ID,
 				BRANCH: 'stable'
 			}
 		}
@@ -138,7 +139,7 @@ try {
 				FLATPAK_STATE_DIR: path.join(build, 'state'),
 				MANIFEST_FILE: path.join(build, 'manifest'),
 				FLATPAK_FILE: artifact,
-				APP_ID: 'fr.ergopti.Ergoptia',
+				APP_ID,
 				BRANCH: 'stable'
 			}
 		}
@@ -192,7 +193,7 @@ ${script.slice(start, end)}`
 					FLATPAK_STATE_DIR: path.join(build, 'state'),
 					MANIFEST_FILE: path.join(build, 'manifest'),
 					FLATPAK_FILE: artifact,
-					APP_ID: 'fr.ergopti.Ergoptia',
+					APP_ID,
 					BRANCH: 'stable'
 				}
 			}

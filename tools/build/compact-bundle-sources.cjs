@@ -25,8 +25,8 @@
  *
  * USAGE: node compact-bundle-sources.cjs <linux|macos|windows> < paths.json > contents.json
  *   A JSON list of absolute paths in, an object path -> compacted text out.
- *        node compact-bundle-sources.cjs <linux|macos> --tree <staged folder> <its folder in the repository>
- *   Compacts in place the files of a staged copy that the rule names.
+ *        node compact-bundle-sources.cjs <linux|macos> --tree <staged folder>
+ *   Compacts in place the files the rule names in a staged copy of the shared tree.
  * ==============================================================================
  */
 
@@ -34,6 +34,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { rel } = require('../lib/repo-paths.cjs');
 const { isDeepStrictEqual } = require('node:util');
 const { compileExclusionGroups, exclusionFor } = require('../lib/host/payload-exclusions.cjs');
 const { compactLua, refuseTrackedTree } = require('./compact-lua-payload.cjs');
@@ -171,12 +172,12 @@ function shippedRule() {
 
 /**
  * Compacts in place the files of a staged tree that the rule names.
- * @param {string} root The staged folder.
- * @param {string} source The repository path the folder is a copy of.
+ * @param {string} root The staged copy of the shared tree.
  * @param {string} system The system whose package is built.
  * @returns {{files: number, before: number, after: number}} What it did.
  */
-function compactTree(root, source, system) {
+function compactTree(root, system) {
+	const source = rel('ergoptia.shared');
 	const named = shippedRule();
 	const total = { files: 0, before: 0, after: 0 };
 	for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
@@ -197,15 +198,13 @@ function compactTree(root, source, system) {
 }
 
 if (require.main === module && process.argv[3] === '--tree') {
-	const [system, , root, source, ...rest] = process.argv.slice(2);
-	if (!root || !source || rest.length > 0) {
-		console.error(
-			'Usage: compact-bundle-sources.cjs <system> --tree <staged folder> <repository folder>'
-		);
+	const [system, , root, ...rest] = process.argv.slice(2);
+	if (!root || rest.length > 0) {
+		console.error('Usage: compact-bundle-sources.cjs <system> --tree <staged folder>');
 		process.exit(2);
 	}
 	refuseTrackedTree(root);
-	const { files, before, after } = compactTree(root, source, system);
+	const { files, before, after } = compactTree(root, system);
 	console.log(`[compact-bundle-sources] ${files} files, ${before} -> ${after} bytes`);
 } else if (require.main === module) {
 	const system = process.argv[2];

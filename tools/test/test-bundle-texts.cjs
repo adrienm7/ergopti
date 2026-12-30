@@ -4,8 +4,8 @@
  * ==============================================================================
  * MODULE: Texts Each Package Leaves Out
  * DESCRIPTION:
- * Proves that no file a package ships names a text that tools/build/bundle-texts.json
- * leaves out of it. A missing text would show its raw key to the user, so a key built
+ * Proves that no file a package ships names a text that bundle-texts.json leaves out
+ * of it. A missing text would show its raw key to the user, so a key built
  * at run time counts too: the beginning of a key, written anywhere, names every key
  * that starts with it. A « keep » entry nothing reads any more is refused as well.
  * ==============================================================================
@@ -16,15 +16,16 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { abs, rel } = require('#paths');
+const { abs, rel, REPO_ROOT } = require('#paths');
 const { fileLists } = require('../ci/security/shipped-av-surface.cjs');
 const { compileExclusionGroups, exclusionFor } = require('../lib/host/payload-exclusions.cjs');
 const { leftOut, SYSTEMS } = require('../build/compact-bundle-sources.cjs');
 const { families } = require('../build/bundle-texts.json');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const LOCALES = `${rel('ergoptia.shared')}/core/i18n/data/locales/`;
-const KEYS = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, LOCALES, 'en.json'), 'utf8')));
+const LOCALES = rel('ergoptia.shared', 'core', 'i18n', 'data', 'locales') + '/';
+const KEYS = Object.keys(
+	JSON.parse(fs.readFileSync(path.join(REPO_ROOT, LOCALES, 'en.json'), 'utf8'))
+);
 const BINARY = /\.(?:png|dll|exe|woff2?|otf|ttf|so|ico|webp|icns|gif|wasm)$/;
 const DOTTED = /[A-Za-z_][\w-]*(?:\.[\w-]*)+/g;
 
@@ -66,8 +67,8 @@ const groups = compileExclusionGroups(
 );
 const inLinuxBundle = (file) =>
 	file.startsWith(common)
-		? `_shared/${file.slice(common.length)}`
-		: file.replace(`${rel('ergoptia.linux')}/`, 'linux/');
+		? path.posix.join('_shared', file.slice(common.length))
+		: path.posix.join('linux', path.relative(rel('ergoptia.linux'), file));
 const compiled = [...packages.windows_script];
 for (const file of fs.readdirSync(abs('ergoptia.shared'), { recursive: true }))
 	if (file.endsWith('.ahk')) compiled.push(common + file.split(path.sep).join('/'));
@@ -89,8 +90,8 @@ for (const [system, files] of Object.entries(SHIPPED)) {
 	assert.ok(read.length > 500, `${system}: the scan lost the package's files`);
 	const written = wordsOf(
 		read
-			.filter((file) => fs.existsSync(path.join(ROOT, file)))
-			.map((file) => [file, fs.readFileSync(path.join(ROOT, file), 'utf8')])
+			.filter((file) => fs.existsSync(path.join(REPO_ROOT, file)))
+			.map((file) => [file, fs.readFileSync(path.join(REPO_ROOT, file), 'utf8')])
 	);
 	for (const key of KEYS) {
 		if (leftOut(key, system)) {

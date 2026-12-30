@@ -485,10 +485,6 @@
 			"sample": "unknown tap-hold key '",
 			"systems": ["linux", "macos"]
 		},
-		"text:3ad3892115bf0d52": {
-			"sample": "will be erased",
-			"systems": ["macos", "windows"]
-		},
 		"text:3d1fb20ed76b65b0": {
 			"sample": "an earlier rollback is still pending",
 			"systems": ["linux", "macos"]
@@ -588,10 +584,6 @@
 		"text:7d283f7c86c24a21": {
 			"sample": "the verification key of the signing policy is unusable",
 			"systems": ["linux", "windows"]
-		},
-		"text:7da07c95d3ddab8a": {
-			"sample": "Restored AI menu state activated with the AI off: its hotkeys and probes wait fo",
-			"systems": ["macos", "windows"]
 		},
 		"text:7ea2f34019caa424": {
 			"sample": "not an object",
@@ -828,10 +820,6 @@
 		"text:f35d91fd9367600d": {
 			"sample": "HTTP header policy is invalid",
 			"systems": ["linux", "macos"]
-		},
-		"text:f3f616a62d02b878": {
-			"sample": "Boot timing started.",
-			"systems": ["macos", "windows"]
 		},
 		"text:f5748d6d9ca04094": {
 			"sample": "physical-key constructor ownership changed",

@@ -34,8 +34,8 @@ const { mountFiles } = require('../../build/build-module-mounts.cjs');
 
 const SYSTEMS = Object.freeze(['windows', 'macos', 'linux', 'android', 'ios']);
 const EXTENSIONS = new Set(['.java', '.swift', '.lua', '.ahk', '.js', '.cjs', '.mjs', '.ts']);
-/** Folders that are no system's production code. */
-const NOT_PRODUCTION = /(^|\/)(tests?|_generated|vendor|fixtures|node_modules)(\/|$)/;
+/** Folders that are no system's production code; a Swift package names its tests `Tests`. */
+const NOT_PRODUCTION = /(^|\/)([Tt]ests?|_generated|vendor|fixtures|node_modules)(\/|$)/;
 /** A line that holds a value of the system's own API, with its reason. */
 const SYSTEM_API = /system-api:\s*\S/;
 /** Fewer strings than this in one list are arguments, not a list. */
@@ -44,9 +44,12 @@ const LIST_MIN = 5;
 const SET_MIN = 3;
 /** A text a person reads: three words or more. */
 const TEXT_WORDS = 3;
-/** A line that logs, throws or asserts: its words are a developer's, owned by the log vocabulary. */
+/**
+ * A line that logs, throws or asserts: its words are a developer's, owned by the log vocabulary. The AutoHotkey
+ * loggers carry their level in their name (LoggerInfo), and Swift stops a program with fatalError.
+ */
 const DEVELOPER_LINE =
-	/\b(log|Log|LOG|logger|Logger|print|println|NSLog|os_log|throw|Error|error|assert|Assert|warn|debug|trace|fail|OutputDebug)\b/;
+	/\b(log|Log|LOG|logger|Logger|print|println|NSLog|os_log|throw|Error|error|assert|Assert|warn|debug|trace|fail|OutputDebug|Logger(?:Trace|Debug|Info|Success|Start|Done|Warn|Error|Evidence|AppendBootstrapLine|AppendBoundedDebug)|fatalError|precondition|preconditionFailure|assertionFailure)\b/;
 
 const STRING = String.raw`"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'`;
 const LIST = new RegExp(
