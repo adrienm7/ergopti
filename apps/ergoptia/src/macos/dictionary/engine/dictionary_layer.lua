@@ -50,18 +50,7 @@ local LOG = "dictionary.layer"
 local PLATFORM = "macos"
 
 --- The setting paths of the layer.
-M.SETTING = {
-	correct = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_CORRECT,
-	correct_send = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_CORRECT_SEND,
-	grammar = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_GRAMMAR,
-	completion = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_COMPLETION,
-	learn_times = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN_TIMES,
-	learn_next = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN_NEXT,
-	words_bold = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_WORDS_BOLD,
-	words_mild = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_WORDS_MILD,
-	languages = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LANGUAGES,
-	disabled_apps = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_DISABLED_APPS,
-}
+M.SETTING = Choices.PATH
 
 --- The menu-state field of a setting (settings/engine/preferences/preferences.lua).
 --- @param name string A key of M.SETTING.

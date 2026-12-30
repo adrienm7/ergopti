@@ -65,10 +65,9 @@ end
 -- ===========================
 
 
--- Every setting of the group under a path of its own, so a row hung on another's shows.
+-- Every switch of the group under a path of its own, so a row hung on another's shows.
 local PATHS = {}
 for _, name in ipairs(MenuRows.SWITCHES) do PATHS[name] = "path." .. name end
-for _, row in ipairs(MenuRows.WIRING) do PATHS[row.setting] = "path." .. row.setting end
 
 --- Options over `values`, whose writer is recorded.
 local function options(values, calls)
@@ -124,11 +123,12 @@ local function switch_cases()
 		local values, calls = { correct = "auto", words_bold = "normal", learn_times = 2 }, {}
 		local ctx = filled(values, calls)
 		helpers.assert_eq(keys(ctx.commands), { "dictionary_correct", "dictionary_learn_times", "dictionary_words_bold" })
-		helpers.assert_eq(keys(ctx.state_getters), { "path.correct", "path.learn_times", "path.words_bold" })
-		helpers.assert_eq(ctx.state_getters["path.correct"](), "auto")
-		helpers.assert_eq(ctx.state_getters["path.learn_times"](), 2)
+		helpers.assert_eq(keys(ctx.state_getters), { "hotstrings.dictionary.correct",
+			"hotstrings.dictionary.learn_times", "hotstrings.dictionary.words_bold" })
+		helpers.assert_eq(ctx.state_getters["hotstrings.dictionary.correct"](), "auto")
+		helpers.assert_eq(ctx.state_getters["hotstrings.dictionary.learn_times"](), 2)
 		values.correct = "offer"
-		helpers.assert_eq(ctx.state_getters["path.correct"](), "offer")
+		helpers.assert_eq(ctx.state_getters["hotstrings.dictionary.correct"](), "offer")
 		helpers.assert_eq(ctx.commands["dictionary_correct"]("off"), "receipt correct")
 		helpers.assert_eq(ctx.commands["dictionary_learn_times"](5), "receipt learn_times")
 		helpers.assert_eq(calls, { { "correct", "off" }, { "learn_times", 5 } })
@@ -155,7 +155,7 @@ local function switch_cases()
 		end
 	end)
 
-	helpers.it("names the setting without a path", function()
+	helpers.it("names the switch without a path", function()
 		for name in pairs(PATHS) do
 			for _, wrong in ipairs({ false, {} }) do
 				local opts = options({}, {})

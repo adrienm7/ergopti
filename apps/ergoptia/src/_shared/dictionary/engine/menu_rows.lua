@@ -12,6 +12,7 @@
 --- Pure data: the drivers' renderers materialise the rows and own the writes.
 --- ==============================================================================
 
+local ConfigKeys = require("settings.engine.keys")
 local COMMAND = require("settings.engine.keys").COMMAND
 local LabelValue = require("core.i18n.engine.label_value")
 
@@ -47,17 +48,19 @@ end
 
 --- The switches of the group, each a `feature` row of the manifest.
 M.SWITCHES = { "correct_send", "grammar", "completion", "learn_next", "words_mild" }
---- Its choices, each a `choice` row whose command is the row's id, with the setting it writes and shows.
+--- Its choices, each a `choice` row whose command is the row's id, with the setting it writes and the
+--- path under which the renderer asks for the value in force.
 M.WIRING = {
-	{ id = COMMAND.DICTIONARY_CORRECT, setting = "correct" },
-	{ id = COMMAND.DICTIONARY_LEARN_TIMES, setting = "learn_times" },
-	{ id = COMMAND.DICTIONARY_WORDS_BOLD, setting = "words_bold" },
+	{ id = COMMAND.DICTIONARY_CORRECT, setting = "correct", path = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_CORRECT },
+	{ id = COMMAND.DICTIONARY_LEARN_TIMES, setting = "learn_times",
+		path = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN_TIMES },
+	{ id = COMMAND.DICTIONARY_WORDS_BOLD, setting = "words_bold", path = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_WORDS_BOLD },
 }
 
 --- Gives the group's rows their data (ctx of _shared/menu/engine/renderer.lua): the manifest decides that each row
 --- exists and where it hangs, this only says what it shows and what it does.
 --- @param ctx table { feature_rows, commands, state_getters }, filled in place.
---- @param opts table { t, paths = setting name -> path, value = function(name) -> the value in force,
+--- @param opts table { t, paths = switch name -> path, value = function(name) -> the value in force,
 ---   set = function(name, value) -> boolean committed }
 function M.build(ctx, opts)
 	if type(opts.value) ~= "function" or type(opts.set) ~= "function" then
@@ -78,7 +81,7 @@ function M.build(ctx, opts)
 	for _, row in ipairs(M.WIRING) do
 		local name = row.setting
 		ctx.commands[row.id] = function(value) return opts.set(name, value) end
-		ctx.state_getters[path_of(name)] = function() return opts.value(name) end
+		ctx.state_getters[row.path] = function() return opts.value(name) end
 	end
 end
 

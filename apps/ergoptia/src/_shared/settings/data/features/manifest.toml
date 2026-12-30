@@ -1861,7 +1861,7 @@ description_key = "menu.hotstrings.personal.test"
 # shows the correction while the word is typed (Tab takes it), « off » leaves it.
 # The ids and their meanings are the phone's (touch-keyboard settings `correct`,
 # `grammar`, `correctSend`, `wordsBold`, `wordsMild`, `learnTimes`, `learnNext`):
-# tools/test/test-word-settings-single-source.cjs holds the two lists together,
+# test-word-settings-single-source.cjs holds the two lists together,
 # but for the default of this one, off on the computers.
 [[features.hotstrings.dictionary]]
 id = "correct"

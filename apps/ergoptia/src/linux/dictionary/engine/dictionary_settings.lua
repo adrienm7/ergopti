@@ -27,6 +27,7 @@ local Writer = require("core.text.engine.toml_codec.writer")
 local Codec = require("core.text.engine.toml_codec")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local ConfigKeys = require("settings.engine.keys")
+local Choices = require("dictionary.engine.choices")
 local LEAF = ConfigKeys.LEAF
 local TableUtil = require("core.text.engine.table_util")
 local ValueCheck = require("settings.engine.value_check")
@@ -34,18 +35,7 @@ local ValueCheck = require("settings.engine.value_check")
 local LOG = "dictionary.settings"
 
 --- The configuration path of each leaf.
-M.PATH = {
-	correct = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_CORRECT,
-	correct_send = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_CORRECT_SEND,
-	grammar = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_GRAMMAR,
-	completion = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_COMPLETION,
-	learn_times = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN_TIMES,
-	learn_next = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN_NEXT,
-	words_bold = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_WORDS_BOLD,
-	words_mild = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_WORDS_MILD,
-	languages = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LANGUAGES,
-	disabled_apps = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_DISABLED_APPS,
-}
+M.PATH = Choices.PATH
 
 local _settings = nil
 

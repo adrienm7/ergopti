@@ -19,7 +19,23 @@
 ---    the word after the last one is offered only when nothing is being typed.
 --- ==============================================================================
 
+local ConfigKeys = require("settings.engine.keys")
+
 local M = {}
+
+--- The configuration path of each setting of the group.
+M.PATH = {
+	correct = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_CORRECT,
+	correct_send = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_CORRECT_SEND,
+	grammar = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_GRAMMAR,
+	completion = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_COMPLETION,
+	learn_times = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN_TIMES,
+	learn_next = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN_NEXT,
+	words_bold = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_WORDS_BOLD,
+	words_mild = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_WORDS_MILD,
+	languages = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LANGUAGES,
+	disabled_apps = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_DISABLED_APPS,
+}
 
 --- The ends of a word that leave the line or send it.
 M.SENDING = { ["\n"] = true, ["\r"] = true, ["\t"] = true }
