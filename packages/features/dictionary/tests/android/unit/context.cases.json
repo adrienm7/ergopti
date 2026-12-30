@@ -4377,6 +4377,38 @@
 			"languages": ["it"],
 			"keyboard": "qwerty",
 			"strength": "normal",
+			"before": "con gli amico",
+			"next": "di",
+			"answer": ["edit", "amici"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "Le ragazza",
+			"next": "sono",
+			"answer": ["edit", "ragazze"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "sono le ragazza",
+			"next": "più",
+			"answer": ["edit", "ragazze"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "se le racconto",
+			"next": "tutto",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
 			"before": "io è",
 			"next": "lui",
 			"answer": ["edit", "e"]
@@ -4548,6 +4580,46 @@
 			"before": "mit einem neue",
 			"next": "auto",
 			"answer": ["edit", "neuen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "mit der kleiner",
+			"next": "katze",
+			"answer": ["edit", "kleinen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "Das neuer",
+			"next": "auto",
+			"answer": ["edit", "neue"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "es handelt sich um ein reine",
+			"next": "zufälliges",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "eine Autorin, die manches",
+			"next": "nicht",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ist das korrektes",
+			"next": "englisch",
+			"answer": []
 		},
 		{
 			"languages": ["de"],

@@ -246,12 +246,34 @@ Rules tried and left out, since they changed right sentences:
 
 - Spanish and Portuguese: the gender after an article that is a pronoun too (« la », « los », « o », « a »), and
   Portuguese « dois » and « três ». « você são » may be « vocês são ».
-- Italian « lo », « la », « le » and « gli »: « se le racconto ».
-- German « sie », « ihr », « es » and « man », and « der », « die », « das » and « ein »: several forms are right after
-  them. « ich kauft » may be « kaufe » or « kaufte ».
+- Italian « lo », « la », « le » and « gli » anywhere: « se le racconto ».
+- German « sie », « ihr », « es » and « man »: several forms are right after them. « ich kauft » may be « kaufe » or
+  « kaufte ». « der » and « das » anywhere: they are pronouns too. « die » and « ein »: the noun or an adverb decides.
 - Dutch « zij », « ze », « u » and « het », and an adjective after « de » or « het » (« de automatisch gemaakte lijst »).
   Which of the two a noun takes needs a list of nouns.
 - English numbers, « this », « one », « both » and « few »: « a three-day event ».
+
+German « der » and « das » tell the ending of the adjective after them where they can only be articles: at the start
+of a sentence and after a preposition (« mit der kleiner Katze » is « kleinen », « Das neuer Auto » is « neue »).
+Measured on 2026-12-30 with the endings « e en er es em » typed one for the other after « der », « die », « das » and
+« ein » (`confused_words.txt`), once the next word is known:
+
+|                                     | Tried | Repaired    | Made another wrong word | Right words changed, of 1,000 |
+| ----------------------------------- | ----- | ----------- | ----------------------- | ----------------------------- |
+| Sentences kept in this repository   | 142   | 11.3 → 20.4 | 1.4 → 2.1               | 0.47 → 0.47                   |
+| Sentences kept aside from the build | 845   | 7.7 → 16.0  | 0.7 → 3.4               | 0.82 → 0.82                   |
+
+« die » and « ein » in the same places repaired 33.1 % here, but made other mistakes wrong: the noun tells
+« die politischen Zwerge » from « die politische Partei », and « ein » goes before an adverb (« ein rein zufälliges »,
+« ein verrückt gewordener »). Anywhere, the four repaired 52 % but changed about five right words more in 77,607; after
+« ist », « hat » or « gibt », « der », « die » and « das » changed some too.
+
+Italian « lo », « la », « le » and « gli » tell it at the start of a sentence, after « con », « per », « tra » and
+« fra », which never join them, and after « è », « sono », « era », « erano », « ha », « hanno », « abbiamo », « avete »
+and « ho » (« con gli amico » is « amici », « Le ragazza sono » is « ragazze »). With « o a i e » typed one for the
+other after them: repaired 22.5 → 26.0 % on the 204 of the sentences kept here, 26.0 → 31.8 % on the 1,168 kept aside,
+right words unchanged but one in 76,719, « Le parola di », a mistake of the text. « la » lets « o e a » end its noun
+(« la mano », « la notte »), so most of these stay as they were typed.
 
 Known to be wrong: Spanish « nadie más que tú puede » becomes « puedes », German « von dem verstehe » becomes « verstehen ».
 

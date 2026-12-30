@@ -472,14 +472,16 @@ homophones = ["das dass", "seit seid", "wen wenn", "den denn", "war wahr", "wied
 silent_endings = ["e en", "em en", "er en", "- e", "t te"]
 # « ich haben » is « ich habe », but « ich hab » is only said so.
 # « ich haben » is « ich habe », but « ich hab » is only said so.
-agreed_endings = ["en", "t", "e b d f g h k l m r s t z ß", "en a b c d f g h i j k l o p q t u v w x y z ß an in on un nn ln rn hn gn ar ir or ur hr rr as is os us ns ts ls rs ss hs am im om um lm rm hm mm weniger eher meiner deiner seiner dieser unserer ihrer eurer jener", "e a b c d f g h i j k l o p q t u v w x y z ß an in on un nn ln rn hn gn ar ir or ur hr rr as is os us ns ts ls rs ss hs am im om um lm rm hm mm weniger meiner deiner seiner dieser unserer ihrer eurer jener"]
-agreed_by = ["wir", "er", "ich", "dem den des einem einen eines keinem keinen meinem meinen deinem deinen seinem seinen ihrem ihren unserem unseren diesem diesen jedem jeden zum zur im am vom beim", "eine"]
+agreed_endings = ["en", "t", "e b d f g h k l m r s t z ß", "en a b c d f g h i j k l o p q t u v w x y z ß an in on un nn ln rn hn gn ar ir or ur hr rr as is os us ns ts ls rs ss hs am im om um lm rm hm mm weniger eher meiner deiner seiner dieser unserer ihrer eurer jener", "e a b c d f g h i j k l o p q t u v w x y z ß an in on un nn ln rn hn gn ar ir or ur hr rr as is os us ns ts ls rs ss hs am im om um lm rm hm mm weniger meiner deiner seiner dieser unserer ihrer eurer jener", "e en a b c d f g h i j k l o p q t u v w x y z ß an in on un nn ln rn hn gn ar ir or ur hr rr as is os us ns ts ls rs ss hs am im om um lm rm hm mm weniger meiner deiner seiner dieser unserer ihrer eurer jener", "e a b c d f g h i j k l o p q t u v w x y z ß an in on un nn ln rn hn gn ar ir or ur hr rr as is os us ns ts ls rs ss hs am im om um lm rm hm mm weniger meiner deiner seiner dieser unserer ihrer eurer jener"]
+agreed_by = ["wir", "er", "ich", "dem den des einem einen eines keinem keinen meinem meinen deinem deinen seinem seinen ihrem ihren unserem unseren diesem diesen jedem jeden zum zur im am vom beim", "eine", "^_der an_der auf_der aus_der bei_der durch_der für_der gegen_der hinter_der in_der mit_der nach_der neben_der ohne_der über_der um_der unter_der von_der vor_der während_der wegen_der zu_der zwischen_der trotz_der seit_der statt_der bis_der", "^_das an_das auf_das aus_das bei_das durch_das für_das gegen_das hinter_das in_das mit_das nach_das neben_das ohne_das über_das um_das unter_das von_das vor_das während_das wegen_das zu_das zwischen_das trotz_das seit_das statt_das bis_das"]
 between = ["nicht", "auch", "noch", "schon", "immer", "nie", "mich", "dich", "sich", "uns", "euch"]
 # The endings an article leaves to the adjective after it: « mit dem kleine
 # Hund » is « kleinen », « eine kleinen Frage » is « kleine ». A word without one
 # of these may be an adverb and stays (« eine stark besuchte »), and so do
-# « weniger », « eher » and « meiner » (« den weniger guten », « einen meiner Freunde »). « der », « die », « das » and « ein » are left
-# out: they allow two endings, or are pronouns.
+# « weniger », « eher » and « meiner » (« den weniger guten », « einen meiner Freunde »). « der » leaves « e » or
+# « en » and « das » leaves « e », but only at the start of a sentence or after a preposition: elsewhere they are as
+# often pronouns (« ist das korrektes »). « die » and « ein » are left out: the noun tells « die politischen
+# Zwerge » from « die politische Partei », and « ein » goes before an adverb (« ein rein zufälliges »).
 agreed_forms = ["e en er es em"]
 # Conjugation, as for French. « sie » and « ihr » are left out: « sie kommt »,
 # « sie kommen », and so are « es » and « man »:
@@ -559,10 +561,12 @@ homophones = ["e è", "a ha", "o ho", "ai hai", "anno hanno", "la là", "li lì"
 silent_endings = ["a à", "o ò", "o a", "i e"]
 # What an article tells of the word after it: « la casa », « le case ». A noun
 # keeps its own ending (« la mano », « il problema »), so the words around must
-# agree by far. « lo », « la », « le » and « gli » are left out: « se le racconto ».
+# agree by far. « lo », « la », « le » and « gli » tell it only at the start of a sentence, after « con »,
+# « per », « tra » or « fra », and after « è », « sono », « era », « erano », « ha », « hanno », « abbiamo », « avete »
+# or « ho »: elsewhere they are as often pronouns (« se le racconto »).
 agreed_forms = ["o i", "a e", "e i", "co chi", "go ghi", "ca che", "ga ghe", "io i"]
 agreed_endings = ["i pro", "i e", "o a e enti ogli", "o e a"]
-agreed_by = ["i dei degli ai agli dai dagli nei negli sui sugli quei quegli questi miei tuoi suoi nostri vostri molti tanti pochi alcuni", "delle alle dalle nelle sulle quelle queste mie tue sue nostre vostre molte tante poche alcune due tre quattro cinque", "il un uno del dello al allo dal dallo nel nello sul sullo quel quello questo mio tuo suo nostro vostro ogni", "una della alla dalla nella sulla quella questa mia tua sua nostra vostra"]
+agreed_by = ["i dei degli ai agli dai dagli nei negli sui sugli quei quegli questi miei tuoi suoi nostri vostri molti tanti pochi alcuni con_gli per_gli tra_gli fra_gli è_gli sono_gli era_gli erano_gli ha_gli hanno_gli abbiamo_gli avete_gli ho_gli ^_gli", "delle alle dalle nelle sulle quelle queste mie tue sue nostre vostre molte tante poche alcune due tre quattro cinque con_le per_le tra_le fra_le è_le sono_le era_le erano_le ha_le hanno_le abbiamo_le avete_le ho_le ^_le", "il un uno del dello al allo dal dallo nel nello sul sullo quel quello questo mio tuo suo nostro vostro ogni con_lo per_lo tra_lo fra_lo è_lo sono_lo era_lo erano_lo ha_lo hanno_lo abbiamo_lo avete_lo ho_lo ^_lo", "una della alla dalla nella sulla quella questa mia tua sua nostra vostra con_la per_la tra_la fra_la è_la sono_la era_la erano_la ha_la hanno_la abbiamo_la avete_la ho_la ^_la"]
 margin_agreed = { quiet = 34, normal = 24, eager = 17 }
 between = ["non", "mi", "ti", "si", "ci", "vi", "ne", "già", "anche", "sempre", "mai", "più"]
 # Conjugation, as for French. « loro casa », « voi due »: only the verbs below.

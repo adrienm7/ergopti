@@ -13,6 +13,10 @@
 - In Spanish, Italian, Portuguese, German and Dutch, a verb agrees with its subject (« tú tiene » is « tú tienes », « ich
   hast » is « ich habe ») and a word with its article (« las casa » is « las casas », « mit einem neue » is « mit einem
   neuen »). In English the verb stays bare after « doesn’t » or « can ».
+- In German, an adjective takes the ending « der » or « das » leaves it where they can only be articles: « mit der
+  kleiner Katze » is « mit der kleinen Katze ».
+- In Italian, a noun takes the number « lo », « la », « le » or « gli » gives it where they can only be articles: « con
+  gli amico » is « con gli amici ».
 - Canadian English has its own spelling: « colour » and « centre », with « realize » and « aluminum ».
 - The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.
 - On the computers, a word with two mistakes is looked for about five times faster, with the same answers.

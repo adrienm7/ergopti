@@ -163,8 +163,8 @@ Theme 3. Nothing is open here; what is being finished is on the branches `site-v
 Theme 4. The rules are data by language in `packages/features/dictionary/catalog`; figures in
 [word-context.md](packages/features/dictionary/docs/word-context.md). The floors of `context_quality.json` only rise.
 
-- [ ] **Grammar, other languages:** German « der die das ein », « sie ihr »; Dutch « de het » and the adjective after
-      them (needs a list of nouns with their gender); Italian « lo la le gli »; Spanish « más que tú puede ».
+- [ ] **Grammar, other languages:** German « die ein » (the noun or an adverb after them decides), « sie ihr »; Dutch
+      « de het » and the adjective after them (needs a list of nouns with their gender); Spanish « más que tú puede ».
 - [ ] **Train the next-word model of French, Spanish, Italian, Portuguese and Dutch** (`tools/build/train-next-word.py`,
       about 80 minutes a language on 4 free cores), as German and English are, and commit `next_word.bin` and
       `next_word.json` beside each `context.txt`, with its line in `NOTICE.txt`. Its reader waits for the shared core.
