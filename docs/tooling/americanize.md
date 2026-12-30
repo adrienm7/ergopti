@@ -78,3 +78,8 @@ A string or a regular expression a test compares with the code follows the line 
 quotes. A log and the test that quotes a part of it are read by the same rule, the
 words beside the British one. « cancelled » needs a sentence around it: alone, it
 is the stored value. The quotations no line explains are listed under `left` in the report: most are values that stay.
+
+A test that names one word of a log, reads its level or tag before it, or fills in
+its value quotes a line the command cannot find. After a replay, run every suite
+whole, the AutoHotkey one with a budget that lets it finish: a list of the tests
+that failed before hides the ones that fail since.
