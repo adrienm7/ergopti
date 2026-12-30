@@ -523,6 +523,27 @@ elisions = ["all", "anch", "bell", "c", "ch", "com", "cos", "d", "dall", "dell",
 shortened = ["ecc", "sig", "sig.ra", "dott", "dott.ssa", "ing", "avv", "p. es", "p.es", "ad es", "pag", "ca"]
 homophones = ["e è", "a ha", "o ho", "ai hai", "anno hanno", "la là", "li lì", "si sì", "da dà", "ne né", "se sé"]
 silent_endings = ["a à", "o ò", "o a", "i e"]
+# What an article tells of the word after it: « la casa », « le case ». A noun
+# keeps its own ending (« la mano », « il problema »), so the words around must
+# agree by far. « lo », « la », « le » and « gli » are left out: « se le racconto ».
+agreed_forms = ["o i", "a e", "e i", "co chi", "go ghi", "ca che", "ga ghe", "io i"]
+agreed_endings = ["i pro", "i e", "o a e enti ogli", "o e a"]
+agreed_by = ["i dei degli ai agli dai dagli nei negli sui sugli quei quegli questi miei tuoi suoi nostri vostri molti tanti pochi alcuni", "delle alle dalle nelle sulle quelle queste mie tue sue nostre vostre molte tante poche alcune due tre quattro cinque", "il un uno del dello al allo dal dallo nel nello sul sullo quel quello questo mio tuo suo nostro vostro ogni", "una della alla dalla nella sulla quella questa mia tua sua nostra vostra"]
+margin_agreed = { quiet = 34, normal = 24, eager = 17 }
+between = ["non", "mi", "ti", "si", "ci", "vi", "ne", "già", "anche", "sempre", "mai", "più"]
+# Conjugation, as for French. « loro casa », « voi due »: only the verbs below.
+conjugation_persons = ["io", "tu", "lui lei egli", "noi", "voi", "loro essi esse"]
+conjugation_openers = []
+conjugation_not_after = ["a", "ad", "con", "contro", "da", "di", "fra", "tra", "in", "per", "su", "senza", "verso", "dopo", "prima", "sopra", "sotto", "come", "e", "ed", "o", "né", "secondo", "eccetto", "tranne", "il", "la", "i", "le", "del", "della", "dei", "delle", "al", "alla", "ai", "alle", "nel", "nella", "nei", "nelle", "dal", "dalla", "dai", "dalle", "sul", "sulla", "sui", "sulle", "è", "era", "sono", "sei", "siamo", "siete", "sia", "sarà", "fu"]
+conjugation_between = ["non", "mi", "ti", "si", "ci", "vi", "lo", "la", "li", "l’", "m’", "t’", "s’", "c’", "ne", "già", "anche", "sempre", "mai", "me", "te", "se", "ce", "ve"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["sono sei è siamo siete sono", "ho hai ha abbiamo avete hanno", "vado vai va andiamo andate vanno", "faccio fai fa facciamo fate fanno", "do dai dà diamo date danno", "sto stai sta stiamo state stanno", "so sai sa sappiamo sapete sanno", "posso puoi può possiamo potete possono", "voglio vuoi vuole vogliamo volete vogliono", "devo devi deve dobbiamo dovete devono", "dico dici dice diciamo dite dicono", "vengo vieni viene veniamo venite vengono", "tengo tieni tiene teniamo tenete tengono", "esco esci esce usciamo uscite escono", "bevo bevi beve beviamo bevete bevono", "rimango rimani rimane rimaniamo rimanete rimangono", "scelgo scegli sceglie scegliamo scegliete scelgono", "capisco capisci capisce capiamo capite capiscono", "finisco finisci finisce finiamo finite finiscono", "preferisco preferisci preferisce preferiamo preferite preferiscono", "ero eri era eravamo eravate erano", "fui fosti fu fummo foste furono", "ebbi avesti ebbe avemmo aveste ebbero", "feci facesti fece facemmo faceste fecero", "dissi dicesti disse dicemmo diceste dissero", "facevo facevi faceva facevamo facevate facevano", "dicevo dicevi diceva dicevamo dicevate dicevano", "suono suoni suona suoniamo suonate suonano|suono", "sarò sarai sarà saremo sarete saranno", "avrò avrai avrà avremo avrete avranno", "farò farai farà faremo farete faranno", "andrò andrai andrà andremo andrete andranno", "potrò potrai potrà potremo potrete potranno", "dovrò dovrai dovrà dovremo dovrete dovranno", "verrò verrai verrà verremo verrete verranno", "vorrò vorrai vorrà vorremo vorrete vorranno", "vedrò vedrai vedrà vedremo vedrete vedranno", "saprò saprai saprà sapremo saprete sapranno", "cerco cerchi cerca cerchiamo cercate cercano", "gioco giochi gioca giochiamo giocate giocano", "pago paghi paga paghiamo pagate pagano", "mangio mangi mangia mangiamo mangiate mangiano", "lascio lasci lascia lasciamo lasciate lasciano", "studio studi studia studiamo studiate studiano", "comincio cominci comincia cominciamo cominciate cominciano"]
+conjugation_endings = ["are o i a|i iamo ate|iate ano|ino", "ere o i|a e|a iamo ete|iate ono|ano", "ire o i|a e|a iamo ite|iate ono|ano", "* avo avi ava avamo avate avano", "* evo evi eva evamo evate evano", "* ivo ivi iva ivamo ivate ivano", "~r ò|ai ai à emo ete anno", "~r ei esti ebbe emmo este ebbero"]
+conjugation_kept = ["due", "tre", "tutti", "tutte", "stessi", "stesso", "stessa", "stesse", "altri", "altre", "tutto", "tutta", "solo", "sola", "soli", "sole"]
+# « io è lui » is « io e lui ».
+conjugation_inverted = ["io", "tu", "lui", "lei", "noi", "voi", "loro"]
+conjugation_moods_after = ["che"]
 sounds = ["c q", "cq q", "cu qu", "gn ni", "sc s", "z s", "gl li", "ch c", "gh g", "cie ce", "gie ge", "m n"]
 stock_names = ["boston", "john", "mary", "sami", "tom", "tatoeba"]
 

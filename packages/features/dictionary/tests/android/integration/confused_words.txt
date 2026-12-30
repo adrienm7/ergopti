@@ -44,3 +44,6 @@ es person_after yo tú él ella usted nosotros nosotras ellos ellas ustedes
 pt persons sou és é somos são|estou estás está estamos estão|tenho tens tem temos têm|vou vais vai vamos vão|posso podes pode podemos podem|quero queres quer queremos querem
 pt person_endings 3 o as a amos am|o es e emos em|ava avas ávamos avam|ia ias íamos iam
 pt person_after eu tu ele ela você nós eles elas vocês
+it persons sono sei è siamo siete|ho hai ha abbiamo avete hanno|vado vai va andiamo andate vanno|posso puoi può possiamo potete possono|voglio vuoi vuole vogliamo volete vogliono|faccio fai fa facciamo fate fanno
+it person_endings 3 o i a iamo ate ano|o i e iamo ete ono|avo avi ava avamo avate avano|evo evi eva evamo evate evano
+it person_after io tu lui lei noi voi loro

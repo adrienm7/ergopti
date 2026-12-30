@@ -4236,6 +4236,150 @@
 			"before": "os usar",
 			"next": "muito",
 			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "che tu sia",
+			"next": "qui",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "delle casa",
+			"next": "sono",
+			"answer": ["edit", "case"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "di lui sono",
+			"next": "le",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "i pro",
+			"next": "e",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "i ragazzo",
+			"next": "sono",
+			"answer": ["edit", "ragazzi"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "il problema",
+			"next": "è",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "io ha",
+			"next": "fame",
+			"answer": ["grammar", "ho"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "io mangia",
+			"next": "la",
+			"answer": ["grammar", "mangio"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "io non vuole",
+			"next": "andare",
+			"answer": ["grammar", "voglio"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "loro casa",
+			"next": "è",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "loro è",
+			"next": "qui",
+			"answer": ["grammar", "sono"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "lui parlano",
+			"next": "molto",
+			"answer": ["grammar", "parla"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "noi due",
+			"next": "siamo",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "noi ho",
+			"next": "fatto",
+			"answer": ["grammar", "abbiamo"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "tu sono",
+			"next": "qui",
+			"answer": ["grammar", "sei"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "una mano",
+			"next": "di",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "una nuovo",
+			"next": "casa",
+			"answer": ["edit", "nuova"]
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "io è",
+			"next": "lui",
+			"answer": ["edit", "e"]
 		}
 	],
 	"join": [
