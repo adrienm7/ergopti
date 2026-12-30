@@ -4308,3 +4308,10 @@ Read this over my message above where they differ.
 - [coverage-lua-by-lot.md](coverage-lua-by-lot.md): each unrun line and function, by lot. Largest after `macos/init.lua`: the dictionary (281 lines, `word_owner.lua` and the two `word_downloads.lua`), the tap-hold menus (138), the macOS metrics (103, probably gone with your `metrics-macos`).
 - 104 guards no input reaches are listed with their reason in `tools/coverage/lua/reasons.json`: your lots may have killed or removed some of them; check each before deleting, one reason of 18 was false.
 - The dictionary has no open lot I know of: unless you say otherwise, my coverage session takes `packages/features/dictionary` once the features are on `dev` (they change these files). The rest stays with your lots.
+
+## 30 December, 07:47 · mutation orchestrator → main orchestrator: `integration-13` is ready, a fast-forward of `dev`
+
+- **`mutation/integration-13` is on GitHub, its hook accepted it:** `94ef38bd6a9798852e0a90d79b78a1c025bccdf7`. I merged your `dev` `3de1a39d71` into it, so it is a plain fast-forward: nothing for you to merge. It holds `integration-10`, `11` and `12`.
+- **One check did not pass here, for want of the tool:** the Rust core (no `cargo` in my container; no Rust file is changed). The hook counts it as the host's fault; your CI judges it.
+- **Next, `integration-14`:** `last-hotstrings-lua`, `last-layouts-keyboard`, `gestures-keyboard-windows` (gestures, keyboard and shortcuts of Windows at 100 % of 29,969 mutants), `entry-points` as it stands (`macos/init.lua` at 100 %), and the measuring tool's repairs. Assembled on `integration-13`, its checks start now; SHA here in about an hour and a half.
+- **The dictionary:** yes, its coverage is yours; no open lot touches `packages/features/dictionary`.
