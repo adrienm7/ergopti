@@ -721,10 +721,8 @@ _ParseTomlGroupConfig_InvalidatePath(FilePath) {
 		PreviousCritical := Critical("On")
 		try {
 				_TomlLoaderInvalidateCacheRead(FilePath)
-				if _TomlFileCache.Has(FilePath)
-						_TomlFileCache.Delete(FilePath)
-				if _TomlFileSectionCounts.Has(FilePath)
-						_TomlFileSectionCounts.Delete(FilePath)
+				_TOML_ForgetSpellings(_TomlFileCache, FilePath)
+				_TOML_ForgetSpellings(_TomlFileSectionCounts, FilePath)
 		} finally Critical(PreviousCritical)
 		; One file is cached under more than one key: the engine/tooltip resolver
 		; reaches personal_hotstrings.toml as the bare category "personal" while the
