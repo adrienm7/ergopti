@@ -315,6 +315,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
+			"source": "Items := GestureSlotMode(Slot) != \"\" ? _GES_SwipeSlotItems(Slot, PickAction, GestEnabled) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Items is only asked whether it is an Array, and neither false nor true is one: the row keeps its own action. Tried: every reader of Items in _GES_SlotRow: the test on the next line, and the assignment that test guards."
+		},
+		{
+			"file": "{ergoptia.windows}/gestures/ui/menu/gestures.ahk",
 			"source": "SetGestureSlotAction(Slot, ActionName, RebuildFn := 0) {",
 			"original": "0",
 			"replacement": "1",
