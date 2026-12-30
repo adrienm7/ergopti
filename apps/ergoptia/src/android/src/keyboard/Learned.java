@@ -47,7 +47,7 @@ final class Learned {
 
 	private final Context c;
 	private final Letters letters;
-	private final LearnedCore.Memory core = LearnedCore.create();
+	private LearnedCore.Memory core = LearnedCore.create();
 	/** The spellings whose correction was taken back. */
 	private final java.util.Set<String> kept = new java.util.TreeSet<String>();
 	/** The words never offered again, in small letters. */
@@ -133,8 +133,11 @@ final class Learned {
 		} catch (IOException e) {
 			Log.w("Clavier", "learned words", e);
 		} catch (JSONException e) {
-			// The message of this error quotes the whole file.
-			Log.w("Clavier", "learned words unreadable");
+			// Nothing is half read, and the message of this error quotes the whole file.
+			core = LearnedCore.create();
+			kept.clear();
+			banned.clear();
+			Damaged.aside(file(c));
 		}
 	}
 
@@ -504,7 +507,7 @@ final class Learned {
 	static void put(Context c, String text) throws IOException {
 		settle();
 		if (text.isEmpty()) {
-			clear(c);
+			erase(c);
 			return;
 		}
 		File part = new File(c.getFilesDir(), "mots-appris.part");
@@ -512,8 +515,14 @@ final class Learned {
 		if (!part.renameTo(file(c))) throw new IOException("copie impossible");
 	}
 
+	/** Forgets it all, a damaged list too: only the user asks for that. */
 	static void clear(Context c) {
 		settle();
+		erase(c);
+		Damaged.forget(file(c));
+	}
+
+	private static void erase(Context c) {
 		if (file(c).exists() && !file(c).delete()) throw new IllegalStateException("learned words not deleted");
 	}
 }

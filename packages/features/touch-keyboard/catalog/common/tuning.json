@@ -9,6 +9,10 @@
 		"pending": 64,
 		"most": 0.4
 	},
+	"aims": {
+		"most": 0.3,
+		"far": 1
+	},
 	"backup": {
 		"shown": 12
 	},
@@ -290,6 +294,7 @@
 		"edgeLighter": 0.12,
 		"edgeDarker": 0.18,
 		"edgeOffer": 0.35,
+		"grayOffer": 0.4,
 		"shadowOffer": 0.45,
 		"swellLight": 0.5,
 		"swellDark": 0.22,

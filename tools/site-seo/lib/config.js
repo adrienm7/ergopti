@@ -139,7 +139,8 @@ export function validateConfig(source, manifests) {
 	requireNullableString(config.twitter_site, 'twitter_site');
 	for (const engine of ['google', 'bing', 'yandex'])
 		requireNullableString(config.verification?.[engine], `verification.${engine}`);
-	if (!/^[a-zA-Z0-9-]{8,128}$/.test(config.indexnow?.key ?? ''))
+	const key = config.indexnow?.key;
+	if (typeof key !== 'string' || !/^[a-zA-Z0-9-]{8,128}$/.test(key))
 		fail('indexnow.key must be 8-128 letters, digits or dashes');
 	requireString(config.indexnow.endpoint, 'indexnow.endpoint');
 	requirePositiveInteger(config.indexnow.max_urls, 'indexnow.max_urls');
@@ -151,7 +152,7 @@ export function validateConfig(source, manifests) {
 	requirePositiveInteger(image.width, 'share_image.width');
 	requirePositiveInteger(image.height, 'share_image.height');
 	for (const colour of ['background', 'accent', 'foreground'])
-		if (!/^#[0-9a-f]{6}$/i.test(image[colour] ?? '')) fail(`share_image.${colour} must be #rrggbb`);
+		if (!/^#[0-9a-f]{6}$/i.test(image[colour])) fail(`share_image.${colour} must be #rrggbb`);
 	if (!Array.isArray(config.crawlers) || config.crawlers.length === 0)
 		fail('crawlers must be a non-empty list');
 	const agents = new Set();
@@ -227,7 +228,7 @@ function deepFreeze(value) {
 export function loadConfig(file = CONFIG_PATH) {
 	// Loaded here, not at the top: a page may import this module for its pure functions.
 	const require = createRequire(import.meta.url);
-	return validateConfig(JSON.parse(fs.readFileSync(file, 'utf8')), {
+	return validateConfig(JSON.parse(fs.readFileSync(file)), {
 		products: require('../../lib/product/products.cjs').manifest,
 		paths: require('../../lib/repo-paths.cjs').manifest
 	});

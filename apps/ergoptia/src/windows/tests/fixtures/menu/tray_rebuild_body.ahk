@@ -369,7 +369,7 @@ Case_Publication() {
 	Expect(true, TrayMenuStage_Publish(), "it is published")
 	Expect("begin | populate 3 | prune 3", Calls(),
 		"old clicks are retired first, then the new tree is filled and the dispatcher pruned from it")
-	; Windows grays a separator by itself and Wine does not: only its kind and its missing tick are read.
+	; Windows grays a separator (0x803) where Wine does not (0x800): only its kind is judged.
 	Expect("8 800 13", Format("{:x} {:x} {:x}", RowState(0) & 0x80B, RowState(1) & 0x808, RowState(2) & 0x1B),
 		"with its ticked row, its separator and its grayed submenu")
 	A_TrayMenu.Delete()

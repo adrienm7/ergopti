@@ -15,6 +15,8 @@
 ---    open a real store, and none has to remember it.
 --- 4. A test about the deadline itself moves the clock the deadline is read on,
 ---    it does not wait for it.
+--- 5. Taking LUA_INIT drops the line hook of a coverage run, so a child loads it
+---    again from here.
 --- ==============================================================================
 
 local M = {}
@@ -60,5 +62,8 @@ install()
 -- LUA_INIT runs this file in a child before its own search path exists: the
 -- module is published by name so a script asks the same instance.
 package.loaded["tests.support.core.native_patience"] = M
+
+local coverage_hook = os.getenv("ERGOPTI_LUA_COVERAGE_HOOK")
+if coverage_hook and not debug.gethook() then dofile(coverage_hook) end
 
 return M

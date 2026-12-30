@@ -1,0 +1,281 @@
+// tools/test/test-coverage-measure.cjs
+
+/**
+ * ==============================================================================
+ * MODULE: Coverage Measure Tests
+ * DESCRIPTION:
+ * Runs small programs under the recorders of coverage/measure.cjs and reads what
+ * it says of them: a figure that is too high hides code no test runs, and one
+ * that is too low sends someone to test what is tested.
+ *
+ * ROOT CAUSE ENCODED:
+ * The first version recognized a source by any of its top-level lines, so each
+ * script that opened with `const fs = require('node:fs')` « covered » that line
+ * in every other source.
+ * ==============================================================================
+ */
+
+'use strict';
+
+const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { pythonExecutable } = require('../lib/host/python.cjs');
+const { compare } = require('../lib/quality/literal-ratchet.cjs');
+const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { countsOf, judge } = require('./coverage/floor.cjs');
+const { openLedger } = require('./coverage/ledger.cjs');
+const { PythonRecorder, pythonUnits } = require('./coverage/python-recorder.cjs');
+const { share } = require('./coverage/report.cjs');
+const { ScriptReader } = require('./coverage/script-reports.cjs');
+const { readSource } = require('./coverage/sources.cjs');
+
+const HOOK = path.join(__dirname, 'coverage', 'hook.cjs');
+const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-test-')));
+process.on('exit', () => fs.rmSync(root, { recursive: true, force: true }));
+
+const SOURCE = `const fs = require('node:fs');
+function choose(value) {
+	if (value > 1) {
+		return 'many';
+	}
+	const word = value ? 'one' : 'none';
+	return word || fs.constants;
+}
+function never() {
+	const words = ['a function no program calls, and long enough to name its source', 'for a text that holds it word for word, whatever is around it'];
+	return words;
+}
+module.exports = { choose, never };
+`;
+
+const SHOWN = `<script>
+	let { many, words } = $props();
+	function never() {
+		return words.length;
+	}
+	const first = words[0];
+</script>
+
+{#if many}
+	<p onclick={never}>{first}</p>
+{:else}
+	<p>{words.join(' and ')}</p>
+{/if}
+`;
+
+/** Writes a file under the planted checkout. */
+function plant(name, text) {
+	fs.mkdirSync(path.dirname(path.join(root, name)), { recursive: true });
+	fs.writeFileSync(path.join(root, name), text);
+	return path.join(root, name);
+}
+
+plant('source.cjs', SOURCE);
+plant('other.cjs', "const fs = require('node:fs');\nmodule.exports = () => fs.constants;\n");
+plant(
+	'typed.ts',
+	"export function typed(value: number): string {\n\treturn value ? 'a' : 'b';\n}\n"
+);
+plant('Shown.svelte', SHOWN);
+const SOURCES = ['source.cjs', 'other.cjs', 'typed.ts', 'Shown.svelte'];
+
+/** What one program executes of the planted sources: each unit by its line. */
+function executed(program, file = 'program.cjs', options = []) {
+	const folder = path.join(root, 'reports');
+	fs.rmSync(folder, { recursive: true, force: true });
+	fs.mkdirSync(path.join(folder, 'texts'), { recursive: true });
+	const { status, stderr } = spawnSync(
+		process.execPath,
+		['--no-warnings', '--require', HOOK, ...options, plant(file, program)],
+		{ encoding: 'utf8', env: { ...process.env, NODE_V8_COVERAGE: folder } }
+	);
+	assert.equal(status, 0, stderr);
+	const { ran, cut } = new ScriptReader(root, SOURCES).read(folder);
+	const named = (name) => {
+		const { units } = readSource(fs.readFileSync(path.join(root, name), 'utf8'), name);
+		const found = ran.get(name);
+		const lines = (kind) => [...found[kind]].map((index) => units[kind][index][0]);
+		return { lines: lines('lines'), functions: lines('functions'), branches: lines('branches') };
+	};
+	return { files: [...ran.keys()].sort(), cut, named };
+}
+
+/** A required source: lines, functions, both sides of a condition. */
+function testRequired() {
+	const { files, named } = executed("require('./source.cjs').choose(1);");
+	assert.deepEqual(files, ['source.cjs'], 'an unloaded source is not executed');
+	assert.deepEqual(named('source.cjs'), {
+		lines: [1, 3, 6, 7, 13],
+		functions: [2],
+		// Past the first condition (3), then the first side of the second one (6).
+		branches: [3, 6]
+	});
+	const both = executed("const { choose } = require('./source.cjs'); choose(0); choose(2);");
+	assert.deepEqual(both.named('source.cjs').lines, [1, 3, 4, 6, 7, 13]);
+	assert.deepEqual(both.named('source.cjs').branches, [3, 3, 6]);
+}
+
+/** A text evaluated without a name, assembled with another or altered. */
+function testEvaluated() {
+	const evaluate = (change) =>
+		executed(`const text = require('node:fs').readFileSync('${root}/source.cjs', 'utf8');
+const box = { require, module: { exports: {} } };
+require('node:vm').runInNewContext(${change}, box);
+box.module.exports.choose(1);`);
+	assert.deepEqual(evaluate('text').named('source.cjs').lines, [1, 3, 6, 7, 13]);
+	const assembled = evaluate("'var before = 1;\\n' + text + '\\nvar after = 2;'");
+	assert.deepEqual(assembled.named('source.cjs').lines, [1, 3, 6, 7, 13]);
+	const altered = evaluate("text.replace('value > 1', 'value > 5')");
+	assert.deepEqual(altered.named('source.cjs').lines, [1, 13], 'an altered function is not ours');
+	assert.deepEqual(altered.named('source.cjs').functions, []);
+}
+
+/** The bug of the first version: the same imports are not the same source. */
+function testSameOpening() {
+	const { files } = executed("const fs = require('node:fs');\nfs.constants;\n");
+	assert.deepEqual(files, []);
+}
+
+/** TypeScript, and a child process the program starts. */
+function testTypesAndChildren() {
+	const typed = executed("import { typed } from './typed.ts';\ntyped(1);\n", 'program.mjs');
+	assert.deepEqual(typed.named('typed.ts'), { lines: [2], functions: [1], branches: [2] });
+	const child = executed(`require('node:child_process').execFileSync(process.execPath, [
+	'-e', "require('${root}/other.cjs')()"], { env: {} });`);
+	assert.deepEqual(child.named('other.cjs').functions, [2], 'a cleared environment is followed');
+}
+
+/** The process that starts the test files has no inspector: it stays green, and they are read. */
+function testStartedByTheRunner() {
+	const program = "require('node:test')('one', () => require('./other.cjs')());";
+	const { named } = executed(program, 'one.test.cjs', ['--test']);
+	assert.deepEqual(named('other.cjs').functions, [2]);
+}
+
+/** A component, through the JavaScript the site's harness makes of it. */
+function testComponent() {
+	fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(root, 'node_modules'));
+	const [{ code }] = readSource(SHOWN, 'Shown.svelte').compiled;
+	plant('Shown.mjs', code);
+	const shown = (many) =>
+		executed(
+			`import { render } from 'svelte/server';
+import Shown from './Shown.mjs';
+const { body } = render(Shown, { props: { many: ${many}, words: ['a', 'b'] } });
+if (!body.includes('${many ? '<p>a</p>' : 'a and b'}')) throw new Error(body);`,
+			'show.mjs'
+		).named('Shown.svelte');
+	const [one, both] = [shown(true), shown(false)];
+	assert.deepEqual(one.functions, [], 'nobody pressed the text');
+	assert.ok(one.lines.includes(6) && one.lines.includes(9) && one.lines.includes(10));
+	assert.ok(!one.lines.includes(12) && both.lines.includes(12));
+	assert.ok(!one.lines.includes(4) && !both.lines.includes(10));
+	assert.deepEqual([one.branches, both.branches], [[9], [9]], 'one side each');
+}
+
+/** A program that leaves no right on what it writes is read all the same. */
+function testTightUmask() {
+	const { named } = executed("process.umask(0o777);\nrequire('./other.cjs')();");
+	assert.deepEqual(named('other.cjs').functions, [2]);
+}
+
+/** A report cut by the end of its process is said, not read as nothing. */
+function testCutReport() {
+	const folder = path.join(root, 'cut');
+	fs.mkdirSync(folder);
+	fs.writeFileSync(path.join(folder, 'coverage-1-1-0.json'), '{"result":[');
+	assert.equal(new ScriptReader(root, SOURCES).read(folder).cut, 1);
+}
+
+const PYTHON = `"""Text."""
+
+import sys
+
+
+def choose(value):
+    """Text."""
+    if value:
+        return "a"
+    else:
+        return "b"
+
+
+def never():
+    return 1
+
+
+choose(len(sys.argv) > 1)
+`;
+
+/** The Python recorder, with an interpreter started with a cleared environment. */
+function testPython() {
+	const script = plant('script.py', PYTHON);
+	const units = pythonUnits(pythonExecutable(), [script])[script];
+	assert.deepEqual(units.lines, [3, 8, 9, 11, 15, 18]);
+	assert.deepEqual(units.branches, [
+		[8, 9],
+		[8, 11]
+	]);
+	const file = path.relative(REPO_ROOT, script);
+	const recorder = new PythonRecorder(pythonExecutable(), path.join(root, 'environment'), [
+		{ file, units }
+	]);
+	const target = path.join(root, 'python-lines');
+	const { PYTHON: python } = recorder.begin(target);
+	assert.equal(spawnSync(python, ['-I', script], { env: {} }).status, 0);
+	const ran = new Map();
+	recorder.read(target, ran);
+	const { lines, functions, branches } = ran.get(file);
+	assert.deepEqual(
+		[...lines].map((index) => units.lines[index]),
+		[3, 8, 11, 18]
+	);
+	assert.deepEqual(
+		[...functions].map((index) => units.functions[index][2]),
+		['choose']
+	);
+	assert.deepEqual([...branches], [1]);
+}
+
+/** The ledger: a red check covers nothing, an entry dies with its source. */
+function testLedger() {
+	const scope = { scripts: ['source.cjs'], python: [] };
+	const checks = [{ id: 'one' }, { id: 'two' }];
+	const left = () => openLedger(root, scope, {}).measured(checks);
+	const ran = { 'source.cjs': { lines: [0, 1], functions: [0], branches: [] } };
+	const answer = { passed: true, seconds: 1, cut: 0, unseen: null, ran };
+	const ledger = openLedger(root, scope, {});
+	assert.deepEqual(left().missing, ['one', 'two']);
+	ledger.keep(checks[0], answer);
+	ledger.keep(checks[1], { ...answer, passed: false });
+	const measured = left();
+	assert.deepEqual(measured.red, ['two']);
+	const [file] = measured.files;
+	assert.equal(file.all.lines - file.left.lines.length, 2);
+	assert.deepEqual(file.left.functions, [{ line: 9, name: 'never' }]);
+	assert.throws(() => judge(measured, { files: {} }), /not whole/);
+	ledger.keep(checks[1], answer);
+	const floor = { files: countsOf(left()) };
+	judge(left(), floor);
+	fs.appendFileSync(path.join(root, 'source.cjs'), '// changed\n');
+	assert.throws(() => judge(left(), floor), /source\.cjs: lines/);
+	assert.equal(compare(countsOf(left()), floor.files).falls.length, 0);
+}
+
+testRequired();
+testEvaluated();
+testSameOpening();
+testTypesAndChildren();
+testStartedByTheRunner();
+testComponent();
+testTightUmask();
+testCutReport();
+testPython();
+testLedger();
+// A share is never rounded up to the goal.
+assert.equal(share(99999, 100000), '99999/100000 99.99 %');
+assert.equal(share(5, 5), '5/5 100.00 %');
+console.log('PASS coverage measure: what ran is what is counted');

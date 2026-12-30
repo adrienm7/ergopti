@@ -3,7 +3,7 @@
 /**
  * Types a text into the typography engine the way a driver does: one character
  * at a time, a buffer of the last characters, the edits applied to a screen.
- * The command characters are those of typography_vectors.json (`_comment`).
+ * The command characters are those of typography.cases.json (`_comment`).
  */
 
 import { readFileSync } from 'node:fs';

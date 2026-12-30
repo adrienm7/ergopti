@@ -1849,6 +1849,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-clipboard-history-page.cjs"],
 			"repro": "npm run test:clipboard-history-page"
+		},
+		{
+			"id": "hotstrings-web-package",
+			"ordinal": 1485,
+			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstrings-web-package.cjs"],
+			"repro": "npm run test:hotstrings-web-package",
+			"platforms": ["linux"]
 		}
 	]
 }

@@ -45,8 +45,9 @@ _HDEC_FindDispatchBlock(src) {
 	start := InStr(src, "static Dispatch(event_type, args*)")
 	if (!start)
 		return ""
-	; Return the next 800 characters — enough to capture the full catch block.
-	return SubStr(src, start, 800)
+	; Up to the next method, without the comments: naming the cap is not applying it.
+	next := InStr(src, "`n	static _TrackFault(", , start)
+	return _StripFullLineComments(SubStr(src, start, next - start))
 }
 
 

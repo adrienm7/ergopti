@@ -50,6 +50,13 @@ helpers.describe("dictionary layer with the word engine shared with the phones",
 		helpers.assert_eq(state.words.calls, { { n = 4, "correct", "je sius", "normal", " " } })
 	end)
 
+	helpers.it("says what kind of mistake it corrected, never the word", function()
+		local layer, state = words_ready(function(s) s.words.slips.sius = { text = "suis", kind = "edit" } end)
+		Recorder.take(state.lines)
+		layer.correction(Fixture.finished("je sius "))
+		helpers.assert_eq(state.lines, { "debug dictionary.layer Correction (edit): 4 char(s) replaced." })
+	end)
+
 	helpers.it("keeps the word typed when Backspace takes a correction back", function()
 		local layer, state = words_ready()
 		layer.undone({ kind = "edit", word = "sius" })

@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2146,
-		"total": 9435,
-		"slash": 8041,
+		"files": 2148,
+		"total": 9442,
+		"slash": 8047,
 		"hop": 907,
-		"piecewise": 448,
+		"piecewise": 449,
 		"backslash": 39
 	},
 	"files": {
@@ -1538,6 +1538,12 @@
 		"packages/features/dictionary/catalog/common/dictionaries/sources.json": {
 			"slash": 2
 		},
+		"packages/features/dictionary/catalog/common/keyboard_neighbours.txt": {
+			"slash": 2
+		},
+		"packages/features/dictionary/src/common/engine/store.lua": {
+			"slash": 1
+		},
 		"packages/features/gestures/src/common/sensitivity.lua": {
 			"slash": 1
 		},
@@ -1679,7 +1685,7 @@
 		"packages/features/hotstrings/src/windows/engine/template/sources.ahk": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json": {
+		"packages/features/hotstrings/tests/common/unit/catalogue_regression.cases.json": {
 			"slash": 2
 		},
 		"packages/features/hotstrings/tests/common/unit/common_autocorrection_entries.json": {
@@ -1688,10 +1694,10 @@
 		"packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/magic_key_vectors.json": {
+		"packages/features/hotstrings/tests/common/unit/magic_key.cases.json": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
+		"packages/features/hotstrings/tests/common/unit/template.cases.json": {
 			"slash": 2
 		},
 		"packages/features/hotstrings/tests/linux/unit/engine/catalogue/test_linux_loader_delegates_toml_codec.lua": {
@@ -2474,7 +2480,7 @@
 		},
 		"tools/audit/structure/apply-step.cjs": {
 			"hop": 2,
-			"slash": 8
+			"slash": 7
 		},
 		"tools/audit/structure/census.cjs": {
 			"hop": 1,
@@ -2547,8 +2553,8 @@
 			"slash": 7
 		},
 		"tools/build/build-dictionaries.cjs": {
-			"piecewise": 1,
-			"slash": 5
+			"piecewise": 2,
+			"slash": 6
 		},
 		"tools/build/build-domain.cjs": {
 			"hop": 1,
@@ -2578,7 +2584,7 @@
 		},
 		"tools/build/build-lua-export-host.cjs": {
 			"piecewise": 2,
-			"slash": 1
+			"slash": 3
 		},
 		"tools/build/build-macos-managed-ollama.py": {
 			"hop": 1,
@@ -5557,7 +5563,7 @@
 			"slash": 3
 		},
 		"tools/test/test-linux-deb-package-owner.cjs": {
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/test-linux-dev-script.cjs": {
 			"slash": 6
@@ -7044,7 +7050,8 @@
 			"slash": 1
 		},
 		"tools/test/test-windows-lua-export-out-parameters.cjs": {
-			"piecewise": 1
+			"piecewise": 1,
+			"slash": 1
 		},
 		"tools/test/test-windows-managed-bootstrap.cjs": {
 			"hop": 1

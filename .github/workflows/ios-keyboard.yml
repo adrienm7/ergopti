@@ -19,12 +19,17 @@ on:
         type: choice
         options: ['simulator', 'ipa']
         default: 'simulator'
+      machine:
+        description: 'The Mac of the simulator: apple when one is free, intel is slower and given at once'
+        type: choice
+        options: ['apple', 'intel']
+        default: 'apple'
 
 permissions:
   contents: read
 
 concurrency:
-  group: ios-keyboard-${{ inputs.what || 'push' }}-${{ github.ref }}
+  group: ios-keyboard-${{ inputs.what || 'push' }}-${{ inputs.machine || 'apple' }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -53,9 +58,10 @@ jobs:
   simulator:
     name: Build and type on a simulator
     if: inputs.what == 'simulator' || contains(github.event.head_commit.message, 'Run-Simulator:')
-    # Apple silicon: on an Intel Mac the simulator was too slow for the UI tests to start.
-    runs-on: macos-26
-    timeout-minutes: 75
+    runs-on: ${{ inputs.machine == 'intel' && 'macos-26-intel' || 'macos-26' }}
+    # On Apple silicon two devices take 50 minutes, and the figures, a release build and its openings, about 10 more. An
+    # Intel Mac may take three times as long.
+    timeout-minutes: ${{ inputs.machine == 'intel' && 270 || 90 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -80,10 +86,11 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-keyboard
+          name: ios-keyboard${{ inputs.machine == 'intel' && '-intel' || '' }}
           path: |
             apps/*/src/ios/out/shots/
             apps/*/src/ios/out/results/*.log
+            apps/*/src/ios/out/results/figures.json
           if-no-files-found: warn
           retention-days: 7
 

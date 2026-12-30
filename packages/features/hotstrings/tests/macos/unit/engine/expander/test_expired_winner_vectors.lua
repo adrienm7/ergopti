@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Expired Winner Corpus (hcd-1-expired-winner)
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/expired_winner_vectors.json through
+--- Replays common/tests/corpus/hotstrings/expired_winner.cases.json through
 --- the real keymap key-down tap. The matcher picks its winner first and asks
 --- only that winner's expansion delay: an expired winner fires nothing, and a
 --- shorter or lower rule whose delay still allows it no longer fires in its
@@ -19,7 +19,7 @@ local KEYCODE_LETTER = 0
 --- Reads the shared vectors.
 --- @return table
 local function read_vectors()
-	local fh = assert(io.open(helpers.shared("tests/corpus/hotstrings/expired_winner_vectors.json"), "r"))
+	local fh = assert(io.open(helpers.shared("tests/corpus/hotstrings/expired_winner.cases.json"), "r"))
 	local raw = fh:read("*a")
 	fh:close()
 	local ok, corpus = pcall(require("hs").json.decode, raw)
@@ -197,7 +197,7 @@ helpers.describe("expired winner: the shared corpus (hcd-1-expired-winner)", fun
 			Keymap.sort_mappings()
 			Keymap.set_repeat_feature_enabled(false)
 			-- The vector's own gap before each key decides the verdict: the shared
-			-- delay policy has its own corpus (time_gate_vectors.json); this one
+			-- delay policy has its own corpus (time_gate.cases.json); this one
 			-- pins which mapping the keymap asks, and that nothing lower fires.
 			local asked = {}
 			local gap = 0

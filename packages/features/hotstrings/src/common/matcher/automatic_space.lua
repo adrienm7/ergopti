@@ -6,7 +6,7 @@
 --- Decides whether a space follows a hotstring the magic key expanded, and what
 --- the next typed character does to that space (hotstrings.magic_key_space_enabled).
 --- The macOS expander and the Linux daemon call it; the AutoHotkey port replays
---- the same vectors (common/tests/corpus/hotstrings/automatic_space_vectors.json), as
+--- the same vectors (common/tests/corpus/hotstrings/automatic_space.cases.json), as
 --- the phone keyboard does.
 ---
 --- FEATURES & RATIONALE:

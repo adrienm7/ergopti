@@ -30,7 +30,9 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
 const os = require('node:os');
+const { execFileSync } = require('node:child_process');
 const Archives = require('../build/macos-release-archives.cjs');
+const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 // The app folder and its name below the bundle's static root, from the manifest.
@@ -228,6 +230,22 @@ for (const mutate of [
 	);
 }
 
+// The program tar hands its stream to is run for real: the stream must come back
+// byte for byte, packed as the extreme strategy does and not as the plain preset.
+{
+	const sample = Buffer.from(build);
+	const python = (code, input) =>
+		execFileSync('python3', ['-c', `import lzma, sys; sys.stdout.buffer.write(${code})`], {
+			input
+		});
+	const packed = execFileSync(bashExecutable(), ['-c', Archives.EXTREME_XZ], { input: sample });
+	assert.deepEqual(python('lzma.decompress(sys.stdin.buffer.read())', packed), sample);
+	const preset = (level) =>
+		python(`lzma.compress(sys.stdin.buffer.read(), preset=${level})`, sample);
+	assert.deepEqual(packed, preset('9 | lzma.PRESET_EXTREME'));
+	assert.notDeepEqual(packed, preset('9'));
+}
+
 // Execute the actual producer with a recording native tool boundary. This
 // checks argument identity, publication, refusal and source preservation;
 // native XCTest supplies real Mac extraction, signatures and metadata proof.
@@ -265,7 +283,7 @@ function verifyArchiveProducerContracts(fs, Archives) {
 				zip || executable === '/usr/bin/tar',
 				'No alternate native archive process is admitted'
 			);
-			const create = args[0] === '-c' || args[0] === '-cJf';
+			const create = args[0] === '-c' || args[0] === '-cf';
 			if (create) {
 				if (zip)
 					assert.deepEqual(args.slice(0, 7), [
@@ -280,8 +298,8 @@ function verifyArchiveProducerContracts(fs, Archives) {
 				else {
 					assert.deepEqual(
 						args.slice(2, 4),
-						['--options', 'xz:compression-level=9'],
-						'The actual native producer must request the maximum exposed Apple libarchive XZ preset'
+						['--use-compress-program', Archives.EXTREME_XZ],
+						'The actual native producer must request the smallest XZ preset, which Apple libarchive does not expose'
 					);
 					assert.deepEqual(args.slice(4), ['-C', scratch, '--', 'Ergoptia.app']);
 				}

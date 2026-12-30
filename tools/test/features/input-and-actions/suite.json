@@ -1885,7 +1885,7 @@
 		},
 		{
 			"id": "app-layout-vectors",
-			"ordinal": 1474,
+			"ordinal": 1473,
 			"name": "the layouts the phone keyboards read share one corpus that the Android and iPhone suites replay",
 			"cmd": "node",
 			"args": ["tools/test/test-app-layout-vectors.cjs"],

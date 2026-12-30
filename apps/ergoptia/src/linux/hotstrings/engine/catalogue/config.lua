@@ -621,17 +621,18 @@ function M.migrate_legacy_delays()
 	if _override_source.status ~= "ok" then return end
 	local previous = _overrides
 	local candidate = copy_overrides(previous)
-	local global = DelayResolver.take_legacy_global(candidate)
+	local global, refused = DelayResolver.take_legacy_global(candidate), nil
 	if global ~= nil then
 		local stored, reason = Preferences.set(BASE_DELAY_PATH, global)
 		if stored ~= true then
 			Logger.error(LOG, "The default delay of the override file could not move to config.toml (%s); it stays "
 				.. "in the override file and the move is retried at the next start.", tostring(reason))
-			candidate[DelayResolver.LEGACY_GLOBAL_CATEGORY] = previous[DelayResolver.LEGACY_GLOBAL_CATEGORY]
-			global = nil
+			global, refused = nil, previous[DelayResolver.LEGACY_GLOBAL_CATEGORY]
 		end
 	end
 	local changed = DelayResolver.adopt_legacy_delays(candidate, base_delay())
+	-- Back only now: adopted as an offset, it would be written and told as moved.
+	candidate[DelayResolver.LEGACY_GLOBAL_CATEGORY] = refused
 	if global == nil and not changed then return end
 	if not save_overrides(candidate, previous) then
 		Logger.error(LOG, "The delay overrides could not be rewritten as offsets of the base expansion delay; "

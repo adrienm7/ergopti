@@ -90,12 +90,15 @@ Test("menu style: a window of another class keeps its corners", _TMS_OtherWindow
 
 ; A real popup menu opened by TrackPopupMenu: the hook reaches its #32768
 ; window while the menu loop runs. No timer runs in that loop, but WM_ENTERIDLE
-; is sent from it, and a bounded count ends the menu whatever happens.
+; is sent from it, and a bounded count ends the menu whatever happens. The loop
+; sends it once each time it has nothing left to read: without a message to read
+; next, a hook that had not answered yet left the menu open for good.
 _TMS_RealPopupIsRounded() {
 	_TMS_With(A_OSVersion, _TMS_RealPopupIsRoundedBody)
 }
 _TMS_RealPopupIsRoundedBody() {
 	global _TMS_DWM_E_COMPOSITIONDISABLED
+	static WM_NULL := 0
 	Root := Menu()
 	Root.Add("first row", (*) => 0)
 	Root.Add("second row", (*) => 0)
@@ -104,6 +107,8 @@ _TMS_RealPopupIsRoundedBody() {
 		Idles += 1
 		if (Idles > 200) || (_TrayMenuStyle.Seen > 0)
 			DllCall("EndMenu")
+		else
+			PostMessage(WM_NULL, 0, 0, , A_ScriptHwnd)
 	}
 	OnMessage(0x121, OnIdle)
 	try Root.Show(0, 0)

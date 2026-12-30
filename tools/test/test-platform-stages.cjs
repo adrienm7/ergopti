@@ -14,7 +14,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -41,6 +41,31 @@ assert.equal(stageOf('linux', withLinux('alpha')).shown, 'alpha');
 assert.match(stageOf('linux', withLinux('alpha')).notice, /^The Linux version is an alpha/);
 assert.throws(() => validate(withLinux('gamma')), /linux is « gamma », not one of/);
 assert.throws(() => stageOf('beos'), /no system « beos »/);
+const [stage] = Object.keys(manifest.stages).filter((id) => manifest.stages[id].notice);
+const withStage = (changes) => ({
+	...manifest,
+	stages: { ...manifest.stages, [stage]: { ...manifest.stages[stage], ...changes } }
+});
+for (const [changed, refused] of [
+	[{ ...manifest, schema: 2 }, 'unsupported schema 2'],
+	[withStage({ meaning: ' ' }), `stage ${stage} says nothing of what it means`],
+	[withStage({ notice: '' }), `the notice of ${stage} does not name the {system}`],
+	[withStage({ notice: 'No name.' }), `the notice of ${stage} does not name the {system}`],
+	[{ ...manifest, systems: { linux: { name: '', stage } } }, 'system linux has no name']
+])
+	assert.throws(() => validate(changed), { message: `${SOURCE_REL}: ${refused}` });
+
+// The release workflow reads the sentence from the command line.
+const command = (...args) =>
+	spawnSync(process.execPath, [repoPaths.abs('tools.lib', 'platform-stages.cjs'), ...args], {
+		encoding: 'utf8'
+	});
+assert.equal(command('notice', 'linux').stdout, `${stageOf('linux').notice}\n`);
+for (const args of [[], ['notice'], ['stage', 'linux'], ['notice', 'linux', 'more']]) {
+	const { status, stdout, stderr } = command(...args);
+	assert.deepEqual([status, stdout], [2, '']);
+	assert.equal(stderr, 'usage: platform-stages.cjs notice <system>\n');
+}
 
 // Every language of the site has a word for each stage that shows.
 const { $comment: _, ...words } = JSON.parse(read(repoPaths.rel('site.learn', 'statuses.json')));

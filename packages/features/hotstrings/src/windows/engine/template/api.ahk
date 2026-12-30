@@ -11,7 +11,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. One grammar and one registry for macOS, Linux, Windows and the editor: the
-;    unit suite replays common/tests/corpus/hotstrings/template_vectors.json,
+;    unit suite replays common/tests/corpus/hotstrings/template.cases.json,
 ;    which the Lua engine and the JavaScript port replay too.
 ; 2. The registry is read at run time, never copied: every limit, key name,
 ;    modifier, token and refusal comes from template_variables.json.

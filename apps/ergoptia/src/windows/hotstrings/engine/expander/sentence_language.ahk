@@ -7,7 +7,7 @@
 ; anglais », language_conflicts.ahk) fires again where the words already typed
 ; rule English out: « même » in a French sentence. The Windows twin of
 ; common/hotstrings/engine/matcher/sentence_language.lua, which states the rule;
-; both replay common/tests/corpus/hotstrings/language_conflicts_vectors.json.
+; both replay common/tests/corpus/hotstrings/language_conflicts.cases.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Asked only of a Spec that matched and that a typed language keeps out: an

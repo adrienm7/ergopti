@@ -940,7 +940,6 @@
 							"pages.json": true
 						},
 						"shapes.json": true,
-						"statistics.json": true,
 						"themes.json": true
 					}
 				},

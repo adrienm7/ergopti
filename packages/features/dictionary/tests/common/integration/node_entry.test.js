@@ -13,6 +13,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { test } = require('node:test');
 const { listLanguages, openDictionary } = require('../../../src/node/index.js');
 
@@ -49,6 +50,14 @@ test('a word typed without its accents finds them, the most frequent first', () 
 	assert.deepEqual(french.accents('etait'), ['était']);
 	assert.equal(french.accents('coeur')[0], 'cœur');
 	assert.deepEqual(french.accents('xqztk'), []);
+	const several = french.accents('cote');
+	assert.ok(['côte', 'côté'].every((word) => several.includes(word)));
+	const uses = several.map(french.frequency);
+	assert.deepEqual(
+		uses,
+		[...uses].sort((a, b) => b - a)
+	);
+	assert.notEqual(uses[0], uses.at(-1), 'the order is one of real frequencies');
 });
 
 test('completions start as typed, accents aside, and never offer a refused word', () => {
@@ -66,4 +75,22 @@ test('the words before decide what follows', () => {
 	assert.notDeepEqual(french.next(['je', 'ne']), french.next(['bonjour']));
 	assert.equal(french.next(['je'], 1).length, 1);
 	assert.deepEqual(french.next(['xqztk']), []);
+});
+
+test('a language without its context, or a record of elsewhere, is refused', (t) => {
+	const read = fs.readFileSync;
+	const damaged = (name, change) =>
+		t.mock.method(fs, 'readFileSync', (file, ...rest) => {
+			const text = read(file, ...rest);
+			if (!String(file).endsWith(name)) return text;
+			const records = JSON.parse(text);
+			change(records.languages);
+			return JSON.stringify(records);
+		});
+	damaged('context_sources.json', (languages) => languages.splice(0, languages.length));
+	assert.throws(() => listLanguages(), /no context for/);
+	damaged('context_sources.json', (languages) => {
+		for (const record of languages) record.context.path = 'elsewhere/context.txt';
+	});
+	assert.throws(() => openDictionary('fr'), /elsewhere\/context\.txt is elsewhere/);
 });

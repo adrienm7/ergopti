@@ -174,7 +174,8 @@ final class BoardVectorsTests: XCTestCase {
 		let boards = ["morse": "morse-two", "braille": "braille", "chords": "chords", "loops": "loops", "pen": "pen"]
 		switch try XCTUnwrap(Fixtures.layout("board-\(boards[kind]!)").big?.signals) {
 		case .morse(let code): return Morse(code, silence: settings.number("morsePause"), isHeard: false, pause: pause, host: host)
-		case .braille(let cells): return Braille(cells, silence: settings.number("braillePause"), pause: pause, host: host)
+		case .braille(let code):
+			return Braille(code, silence: settings.number("braillePause"), pause: pause, line: nil, host: host)
 		case .chords(let table): return Chords(table, host: host)
 		case .loops(let table): return Loops(table, isSpaced: settings.flag("loopSpace"), host: host)
 		case .pen(let net): return Pen(net, silence: settings.number("penPause"), pause: pause, likely: likely, host: host)

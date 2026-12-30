@@ -387,6 +387,14 @@ PLC_TerminateProcessHandle(Handle, ExitCode := 1) {
 		return false
 }
 
+; Ends this process at once, whatever its libraries hold: ExitProcess first runs the end
+; of each of them, which can wait for another program.
+; @param ExitCode {Integer} Process exit code.
+; @return {Boolean} False when Windows refused; it does not return otherwise.
+PLC_TerminateThisProcess(ExitCode) {
+	return PLC_TerminateProcessHandle(DllCall("Kernel32\GetCurrentProcess", "Ptr"), ExitCode)
+}
+
 ; Creates a child with inherited handles into caller-owned native buffers. The
 ; PROCESS_INFORMATION buffer remains caller-owned so an OnExit thread can claim
 ; its handles atomically if creation and shutdown race.

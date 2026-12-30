@@ -15,7 +15,8 @@
  *    window Android gives to the keyboard in use, and by the colors of the screen, for
  *    Android 15 sometimes holds a window on the screen that it shows to nobody.
  * 3. A deed done on a screen that did not turn is not counted: Android forgets a turn asked from the
- *    Home screen, and the second keyboard once left it eight times upright, where nothing goes wrong.
+ *    Home screen, and Android 14 sometimes one asked before it: a keyboard was then left eight times
+ *    upright, where nothing goes wrong. The turn is asked each time, with the page there.
  *
  * USAGE:  node {ergoptia.android}/tools/compare-keyboards.cjs   (after build-probe.cjs)
  * ==============================================================================
@@ -27,7 +28,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Phone = require('./phone.cjs');
 const Systems = require('./type-on-systems.cjs');
-const { APP, OUT, SERVICE, adb, openPage, shell, sleep, tap, turnTo, until } = Phone;
+const { APP, OUT, SERVICE, adb, openPage, shell, sleep, tap, turnTo } = Phone;
 const { MODES, SETTLE_MS, TURNS } = Systems;
 const [UPRIGHT, SIDE] = TURNS;
 
@@ -98,20 +99,13 @@ function isTurned({ turned }) {
 	return turned([width, height]);
 }
 
-/** Turns the phone with a page on it, for Android forgets a turn asked from the Home screen. */
-function turnPage(api, turn) {
-	openPage('Field');
-	turnTo(api, turn);
-	until(`The screen ${turn.name}`, () => isTurned(turn));
-	sleep(SETTLE_MS);
-}
-
 /**
- * Opens a page and presses its field, which fills it: both keyboards are asked for the same way,
+ * Opens a page, this way up, and presses its field, which fills it: both keyboards are asked for the same way,
  * and as a person does, whether Android had already brought them back or not.
  */
-function open(page) {
+function open(page, api, turn) {
 	openPage(page);
+	turnTo(api, turn);
 	sleep(SETTLE_MS);
 	const { width, height } = size();
 	tap({ x: Math.round(width / 2), y: Math.round(height * FIELD) });
@@ -156,17 +150,16 @@ function keptOnItsSide(api) {
 }
 
 /**
- * What each keyboard does. `first` puts the phone the way the visits need it; one visit answers for each of its deeds: whether the keyboard was where it
+ * What each keyboard does. One visit answers for each of its deeds: whether the keyboard was where it
  * had to be, or null when the deed could not be tried.
  */
 const VISITS = [
 	{
 		deeds: [AGAIN, LEAVES],
-		first: (api) => turnPage(api, SIDE),
-		visit() {
+		visit(api) {
 			shell('input', 'keyevent', 'KEYCODE_HOME');
 			sleep(SETTLE_MS);
-			const opened = open('Field');
+			const opened = open('Field', api, SIDE);
 			if (!isTurned(SIDE)) return [null, null];
 			if (!opened) return [false, null];
 			shell('input', 'keyevent', 'KEYCODE_HOME');
@@ -176,19 +169,17 @@ const VISITS = [
 	},
 	{
 		deeds: [TURNS_TOO],
-		first: (api) => turnPage(api, UPRIGHT),
 		visit(api) {
 			turnTo(api, UPRIGHT);
-			if (!open('Field')) return [null];
+			if (!open('Field', api, UPRIGHT)) return [null];
 			return [keptOnItsSide(api)];
 		}
 	},
 	{
 		deeds: [ANEW],
-		first: (api) => turnPage(api, UPRIGHT),
 		visit(api) {
 			turnTo(api, UPRIGHT);
-			if (!open('Remade')) return [null];
+			if (!open('Remade', api, UPRIGHT)) return [null];
 			note('before the turn');
 			const kept = keptOnItsSide(api);
 			note('after the turn');
@@ -199,18 +190,17 @@ const VISITS = [
 
 /**
  * Counts how often a keyboard does each thing well, among the times it could be tried.
- * @param {{deeds: string[], first?: (api: number) => void, visit: (api: number) => (boolean|null)[]}[]} visits What it does.
+ * @param {{deeds: string[], visit: (api: number) => (boolean|null)[]}[]} visits What it does.
  * @param {number} api The version of Android.
  * @param {() => boolean} late Whether the time given to the tool is over: the rest is then left out.
  * @returns {{counts: Object<string, {good: number, tried: number}>, whole: boolean}}
  */
 function count(visits, api, late) {
 	const counts = {};
-	for (const { deeds, first, visit } of visits) {
+	for (const { deeds, visit } of visits) {
 		for (const deed of deeds) counts[deed] = { good: 0, tried: 0 };
 		for (let i = 0; i < TIMES; i++) {
 			if (late()) return { counts, whole: false };
-			if (i === 0) first?.(api);
 			visit(api).forEach((good, at) => {
 				if (good === null) return;
 				counts[deeds[at]].tried++;

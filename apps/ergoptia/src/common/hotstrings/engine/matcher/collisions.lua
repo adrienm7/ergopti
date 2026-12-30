@@ -20,7 +20,7 @@
 ---    and private entries never reach this module, so a trigger that is a
 ---    fragment of a secret is never logged. Windows ports the same rules
 ---    (windows/hotstrings/engine/matcher/collisions.ahk); both replay
----    common/tests/corpus/hotstrings/collision_report_vectors.json.
+---    common/tests/corpus/hotstrings/collision_report.cases.json.
 --- 4. Pure: no logger, no registry, no platform.
 ---
 --- Record fields: trigger, output (strings), auto (completes on its last

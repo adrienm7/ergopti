@@ -11,6 +11,8 @@
  * 1. Android forgets a turn asked from the Home screen, where each keyboard leaves
  *    the phone upright: the second one was then tried upright, under the name « on
  *    its side ». This phone starts there and forgets the same way.
+ *    Android 14 also forgot, once on the Home screen, the turn of the page before it:
+ *    the page came back upright each time. So does this phone.
  * 2. It runs in a process of its own: it takes the place of adb and of every wait.
  *
  * USAGE:  node {tools.test}/lib/android-fake-phone.cjs <compare-keyboards.cjs> turns|stays
@@ -55,7 +57,7 @@ const answers = {
 	input(words) {
 		if (!words.includes('KEYCODE_HOME')) return;
 		if (phone.page) left.push(phone.side);
-		phone.page = false;
+		Object.assign(phone, { page: false, side: false });
 	},
 	dumpsys: () =>
 		phone.page ? '  Window #1 Window{a u0 InputMethod}:\n    isOnScreen=true isVisible=true\n' : ''

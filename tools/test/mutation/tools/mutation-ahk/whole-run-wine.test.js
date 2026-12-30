@@ -24,6 +24,8 @@ const SHARED = path.posix.relative(
 	`${DRIVER}/tests`,
 	repoPaths.expand('{ergoptia.shared}/kept.json')
 );
+// One no driver file is: the lane does not answer for it.
+const OUTSIDE = path.posix.relative(`${DRIVER}/tests`, repoPaths.expand('{packages}/README.md'));
 const SOURCE = [
 	'global STEP := 2',
 	'Scale(A) {',
@@ -43,7 +45,7 @@ const SOURCE = [
 	'}',
 	'Clean(Name) {',
 	'\tif Name == "old"',
-	`\t\tfor Kept in ["../kept.ahk", "${SHARED}"]`,
+	`\t\tfor Kept in ["../kept.ahk", "${SHARED}", "${OUTSIDE}"]`,
 	'\t\t\ttry FileDelete(A_ScriptDir . "/" . Kept)',
 	'}'
 ];
@@ -124,6 +126,7 @@ test('every mutant of a small driver is judged by the tests that can see it', { 
 			'18 == -> !==: survived',
 			'18 Name == "old" -> (false): survived',
 			'18 Name == "old" -> (true): survived',
+			`19 "${OUTSIDE}" -> "": survived`,
 			`19 "${SHARED}" -> "": survived`,
 			'19 "../kept.ahk" -> "": survived',
 			'20 "/" -> "": survived',

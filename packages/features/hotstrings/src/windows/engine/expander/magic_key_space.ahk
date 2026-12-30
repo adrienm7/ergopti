@@ -7,7 +7,7 @@
 ; next key take it back (hotstrings.magic_key_space_enabled). The rule is a port of
 ; common/hotstrings/engine/matcher/automatic_space.lua: same characters
 ; (common/hotstrings/data/magic_key_space.json), same vectors
-; (common/tests/corpus/hotstrings/automatic_space_vectors.json).
+; (common/tests/corpus/hotstrings/automatic_space.cases.json).
 ;
 ; FEATURES & RATIONALE:
 ; 1. The space ends the replacement of the expansion's own burst, so the atomic,

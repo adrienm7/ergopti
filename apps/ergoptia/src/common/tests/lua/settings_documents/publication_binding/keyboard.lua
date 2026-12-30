@@ -66,6 +66,8 @@ local function keyboard_publication(helpers)
 		local accessor = Keyboard.publish(keys, groups, "at_hash")
 		eq(accessor(other_keys, groups, "at_hash"), nil)
 		eq(accessor(keys, other_groups, "at_hash"), nil)
+		eq(accessor({ keys[1], keys[2] }, groups, "at_hash"), nil, "another list of the same keys")
+		eq(accessor(keys, { groups[1], groups[2] }, "at_hash"), nil, "another list of the same groups")
 		eq(accessor(keys, groups, "at_star"), nil)
 		keys[1].label = "unconsumed"
 		eq(accessor(keys, groups, "at_hash").slots.ctrl_a, true, "an unconsumed field withdraws nothing")

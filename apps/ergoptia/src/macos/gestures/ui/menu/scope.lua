@@ -35,12 +35,8 @@ function M.new(options)
 	local function apply_native(values, master)
 		if gestures.disable_all() ~= true then return false end
 		for _, item in ipairs(values) do
-			if item.setter then
-				local result
-				if item.slot then result = gestures[item.setter](item.slot, item.value)
-				else result = gestures[item.setter](item.value) end
-				if result ~= true or gestures[item.getter](item.slot) ~= item.value then return false end
-			end
+			if item.setter and (gestures[item.setter](item.slot, item.value) ~= true
+				or gestures[item.getter](item.slot) ~= item.value) then return false end
 		end
 		if master == true and gestures.enable_all() ~= true then return false end
 		if gestures.is_enabled() ~= master then return false end
