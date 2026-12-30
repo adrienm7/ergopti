@@ -17,6 +17,12 @@ from repo_paths import rel  # noqa: E402  (the generated path projection)
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def fingerprinted(name):
+    """The runtime contract's own spelling of a source, which its catalogue repeats."""
+    contract = json.loads((ROOT / rel("ai", "data/managed_ollama_runtime.json")).read_text("utf-8"))
+    return next(path for path in contract["source_fingerprint_paths"] if path.endswith("/" + name))
+
+
 def load(name, path):
     specification = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(specification)
@@ -60,9 +66,7 @@ class AliasSelectionControls(unittest.TestCase):
         self.catalogue = json.dumps(
             {
                 "repository_source_sha256": {
-                    rel("ai", "data/managed_ollama_bootstrap.json"): hashlib.sha256(
-                        policy.read_bytes()
-                    ).hexdigest()
+                    fingerprinted(policy.name): hashlib.sha256(policy.read_bytes()).hexdigest()
                 }
             }
         ).encode()
