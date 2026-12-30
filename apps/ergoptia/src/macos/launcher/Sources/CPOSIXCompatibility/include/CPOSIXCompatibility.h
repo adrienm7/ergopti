@@ -3,6 +3,8 @@
 #ifndef ERGOPTI_C_POSIX_COMPATIBILITY_H
 #define ERGOPTI_C_POSIX_COMPATIBILITY_H
 
+#include <signal.h>
+#include <stddef.h>
 #include <sys/types.h>
 
 #if defined(__APPLE__)
@@ -18,6 +20,15 @@
 #include "OwnedSuspendedImageCompatibility.h"
 #include "OwnedListenerEventCompatibility.h"
 #include "OwnedRuntimeSignatureCompatibility.h"
+
+/// Returns one when a signal still has its default effect, zero when something handles it, minus one on native error.
+static inline int ergopti_signal_disposition_is_default(int number) {
+	struct sigaction disposition = { 0 };
+	if (sigaction(number, NULL, &disposition) != 0) {
+		return -1;
+	}
+	return disposition.sa_handler == SIG_DFL;
+}
 
 int ergopti_flock_compat(int descriptor, int operation);
 int ergopti_process_exit_monitor_open(pid_t process_identifier, int *error_code);

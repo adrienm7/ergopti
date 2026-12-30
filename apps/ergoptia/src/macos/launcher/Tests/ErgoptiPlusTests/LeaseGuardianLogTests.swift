@@ -138,14 +138,6 @@ final class LeaseGuardianLogTests: XCTestCase {
 	private func wrote(_ words: String) {
 		LeaseGuardianFixture.until("wrote: " + words) { self.lines(words, in: self.childLog) > 0 }
 	}
-	/// A guardian ignores SIGTERM first, and another thread of it listens a moment later. Linux tells which; a Mac
-	/// does not, so there the request goes out at once.
-	private func listensToTermination(_ process: pid_t) -> Bool {
-		guard let status = FileManager.default.contents(atPath: "/proc/\(process)/status") else { return true }
-		let ignored = String(decoding: status, as: UTF8.self).split(separator: "\n").first { $0.hasPrefix("SigIgn:") }
-		let mask = ignored.flatMap { $0.split(separator: "\t").last }.flatMap { UInt64($0, radix: 16) }
-		return mask.map { $0 & (1 << UInt64(SIGTERM - 1)) == 0 } ?? false
-	}
 	private func private_(_ path: String) throws {
 		try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
 	}
@@ -187,10 +179,27 @@ final class LeaseGuardianLogTests: XCTestCase {
 		LeaseGuardianFixture.until("its answer is gone") {
 			!FileManager.default.fileExists(atPath: self.paths.acknowledgementPath(token: self.token))
 		}
-		LeaseGuardianFixture.until("it listens to SIGTERM") { self.listensToTermination(child.process) }
+		// A guardian that answered a session listens already: a stop asked now is never lost.
 		XCTAssertEqual(kill(child.process, SIGTERM), 0)
 		XCTAssertEqual(child.exit(), LeaseWorkerExit.success.rawValue)
 		wrote("SIGTERM received; fencing every published exact token")
+	}
+
+	/// launchd may ask a guardian to stop at the very moment it has started: it then drains or simply ends, but it
+	/// never stays. Each round asks as soon as the guardian says it is there, just before it listens.
+	func testAStopAskedAsTheGuardianStartsIsNeverLost() throws {
+		for round in 1...20 {
+			try withGuardianProcess { child in
+				defer { child.end() }
+				LeaseGuardianFixture.until("it is there") {
+					let said = FileManager.default.contents(atPath: self.paths.singletonLock) ?? Data()
+					return String(decoding: said, as: UTF8.self).contains(LeaseGuardianSingletonState.active.rawValue)
+				}
+				XCTAssertEqual(kill(child.process, SIGTERM), 0)
+				guard let end = child.exit() else { return XCTFail("the request of round \(round) was lost") }
+				XCTAssertTrue([LeaseWorkerExit.success.rawValue, -SIGTERM].contains(end), "\(end)")
+			}
+		}
 	}
 
 	func testAGuardianThatCannotStartSaysWhy() throws {
