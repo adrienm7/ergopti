@@ -297,21 +297,21 @@ function scanned(id, board) {
 			share: share ?? frequencyOf(all, SPACE)
 		}))
 	].sort((a, b) => b.share - a.share);
+	// Row by row: the sort keeps the higher cell first on a diagonal.
 	const cells = Array.from({ length: columns * rows }, (_, i) => ({
 		x: i % columns,
 		y: Math.floor(i / columns)
-	})).sort((a, b) => a.x + a.y - b.x - b.y || a.y - b.y);
+	})).sort((a, b) => a.x + a.y - b.x - b.y);
 	let sign = 0;
+	// Past the last sign a letter has none: JSON leaves the absent one out. The keys of a row are in order already.
 	const keys = uses
 		.map(({ tap, does }, i) => ({
 			...cells[i],
 			w: 1,
 			h: 1,
-			...(does
-				? { does }
-				: { tap, slides: {}, numbers: sign < numbers.length ? { tap: numbers[sign++] } : {} })
+			...(does ? { does } : { tap, slides: {}, numbers: { tap: numbers[sign++] } })
 		}))
-		.sort((a, b) => a.y - b.y || a.x - b.x);
+		.sort((a, b) => a.y - b.y);
 	return {
 		...fileOf(id, { ...board, design: { ...board.design, keys: [] } }, new Map(), []),
 		keys
@@ -331,9 +331,10 @@ function fileOf(id, { name, hint, languages, design }, keys, all) {
 		rows,
 		row,
 		most,
-		...(split === undefined ? {} : { split }),
-		...(guess ? { guess } : {}),
-		...(way ? { way } : {}),
+		// JSON leaves out those the design has not.
+		split,
+		guess,
+		way,
 		keys: design.keys.map((key, i) => {
 			const { numbers, ...place } = key;
 			if (key.does || key.signal) return place;
