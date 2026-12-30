@@ -1,1 +1,136 @@
 file	line	state	operator	original	replacement
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	684	survived	assignment	_ED_WebView := unset	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	436	not judged	assignment	Fields["epoch"] := Epoch	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	436	not judged	string	"epoch"	""
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	462	not judged	condition	!_ErrorDialog_IsCurrent(Epoch, G, Fields)	(false)
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	463	not judged	boolean	false	true
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	465	not judged	statement	G.Hide()	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	492	not judged	string	"en"	""
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	513	not judged	assignment	_ED_MsgSub := Subscription	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	514	not judged	assignment	Host.Controller := WVC, Host.WebView := WV, Host.Subscription := Subscription	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	515	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	535	not judged	assignment	Host.WebView := WV	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	536	not judged	condition	Subscription	(true)
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	536	not judged	condition	Subscription	(false)
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	537	not judged	assignment	Host.Subscription := Subscription	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	538	not judged	assignment	Subscription := 0, WV := 0, WVC := 0	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	541	not judged	assignment	Host.Cancelled := true	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	541	not judged	boolean	true	false
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	544	not judged	condition	_ED_OpeningHost == Host	(false)
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	544	not judged	comparison	==	!==
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	545	not judged	assignment	_ED_OpeningHost := 0	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	545	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	547	not judged	condition	Host.Cancelled && Host.Window	(false)
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	581	not judged	condition	!_ErrorDialog_IsCurrent(Epoch, GuiObj)	(false)
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	585	not judged	condition	!_ErrorDialog_IsCurrent(Epoch, GuiObj)	(false)
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	607	not judged	condition	Existing == Host	(true)
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	630	not judged	assignment	Host.Controller := 0	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	630	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	632	not judged	assignment	Host.WebView := 0	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	635	not judged	assignment	Host.Window := 0	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	635	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	640	not judged	condition	Existing == Host	(true)
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	678	not judged	assignment	_ED_PendingRecord := 0	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	694	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/log_export.ahk	46	survived	condition	!InStr(A_LoopFileAttrib, "L")	(true)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	51	survived	condition	A_IsCompiled	(false)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	condition	!IsSet(BUNDLE_COMMIT) || !RegExMatch(BUNDLE_COMMIT, "iD)^[0-9a-f]{40}$")	(true)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	condition	!IsSet(BUNDLE_COMMIT) || !RegExMatch(BUNDLE_COMMIT, "iD)^[0-9a-f]{40}$")	(false)
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	negation	!	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	comparison	||	&&
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	negation	!	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	52	survived	string	"iD)^[0-9a-f]{40}$"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	53	survived	string	"Installed diagnostic collection requires its complete source build stamp."	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	54	survived	assignment	SourceSha := StrLower(BUNDLE_COMMIT)	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	60	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	133	survived	assignment	Rows[2]["values"]["identity_handle_debt"] := _OllamaIdentityPendingHandles.Count	
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	133	survived	number	2	3
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	133	survived	string	"identity_handle_debt"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	442	survived	string	"false"	""
+{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	472	survived	string	"true"	""
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	31	not judged	number	1048576	1048577
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	33	not judged	number	65536	65537
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	37	not judged	number	0x0002	3
+{ergoptia.windows}/diagnostics/adapters/crash_report_worker.ahk	533	not judged	string	"Primary crash-report worker could not start; trying the isolated minimal writer."	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk	250	survived	string	"ms"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk	190	survived	string	"C"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk	246	not judged	assignment	Content := false	
+{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk	247	not judged	assignment	State := "unreadable"	
+{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk	247	not judged	string	"unreadable"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk	188	not judged	string	"HKLM\HARDWARE\DESCRIPTION\System\CentralProcessor\0"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk	265	not judged	boolean	false	true
+{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk	335	not judged	boolean	false	true
+{ergoptia.windows}/diagnostics/ui/healthcheck/helpers.ahk	550	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk	238	survived	negation	!	
+{ergoptia.windows}/diagnostics/ui/healthcheck/collection.ahk	259	survived	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	1060	survived	condition	!_HC_SessionCurrent(WindowEpoch, Session)	(false)
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	43	not judged	string	""	"mutated"
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	44	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	45	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	46	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	49	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	279	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	290	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	305	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	329	not judged	string	"redaction"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	330	not judged	string	"raw_redaction"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	331	not judged	string	"UTF-8"	""
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	628	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	638	not judged	boolean	false	true
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	642	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	644	not judged	string	""	"mutated"
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	645	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	647	not judged	boolean	false	true
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	648	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	649	not judged	number	0	1
+{ergoptia.windows}/diagnostics/ui/healthcheck/core.ahk	650	not judged	boolean	false	true
+{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk	946	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk	951	survived	boolean	false	true
+{ergoptia.windows}/diagnostics/ui/field_check/field_report.ahk	86	not judged	string	"hook_probe"	""
+{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	379	survived	sign	-	
+{ergoptia.windows}/diagnostics/ui/field_check/network_check.ahk	55	not judged	number	100	101
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	744	survived	string	"schema"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	744	survived	string	"request_id"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	744	survived	string	"pid"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	745	survived	string	"started_at"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	746	survived	string	"finished_at"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	746	survived	string	"elapsed_ms"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	756	survived	condition	Interrupted	(false)
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	799	survived	condition	!RegExMatch(Id, "D)" . this.Spec["request_id_pattern"])	(false)
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	800	survived	string	"The in-app field run id breaks the shared rule: "	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	807	survived	statement	LoggerInfo(FIELD_RUN_TAG, "In-app field run {1} requested from the menu.", Id)	
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	819	survived	statement	LoggerInfo(FIELD_RUN_TAG, "In-app field run {1} cancelled by the person.", Id)	
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	848	survived	string	".tmp-"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	850	survived	string	"The field run file could not be staged: "	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	853	survived	sign	-	
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	853	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	853	survived	string	"The field run file could not be published: "	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	874	survived	condition	IsObject(_FieldRun)	(false)
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	875	survived	string	"The field run already has an owner."	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	877	survived	string	"The field run runs only in developer source mode."	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	878	survived	statement	LoggerStart(FIELD_RUN_TAG, "Starting the developer field run…")	
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	881	survived	string	"/"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	884	survived	string	"runners"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	884	survived	string	"reload"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	885	survived	string	"reload_ms"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	888	survived	statement	LoggerSuccess(FIELD_RUN_TAG, "Developer field run ready ({1} step(s)).", Steps["steps"].Length)	
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	908	survived	string	"runners"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	909	survived	string	"reload"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	909	survived	string	"reload_ms"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	910	survived	statement	Session.Start()	
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	926	survived	string	"The in-app field run folder is unresolved: %"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	926	survived	string	"base"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	926	survived	string	"% is empty."	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	956	survived	statement	LoggerInfo(FIELD_RUN_TAG, "Developer field run retired.")	
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	991	survived	comparison	==	!==
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	1061	survived	string	"verdicts"	""
+{ergoptia.windows}/diagnostics/engine/field_run/field_run.ahk	1061	survived	string	"order"	""
+{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk	667	survived	statement	Sleep(-1)	
+{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk	667	survived	number	1	2
+{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk	927	survived	string	"seen"	""
+{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk	927	survived	string	"fired"	""
+{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk	938	survived	string	"seen"	""
+{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk	938	survived	string	"fired"	""
+{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk	943	survived	string	"seen"	""
+{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk	943	survived	string	"fired"	""
+{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk	934	not judged	number	1000	1001

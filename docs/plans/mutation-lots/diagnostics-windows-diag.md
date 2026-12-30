@@ -40,16 +40,12 @@ Nobody can observe these under Wine, and none of them was tried.
 
 ## Under way
 
-- The repaired mutation tool, which also lists the statements it left out
-  before, was taken from the maintainer's tool branch.
-- `ui/error_dialog.ahk`, `input_probe`, `field_run` and `redact` were measured
-  over that longer list and have their tests; `error_dialog` is measured again
-  with a larger budget, since the first one left mutants not judged.
-- Then a second pass over every file: the tests added since its first measure
-  are not counted in its score yet, nor are the 208 mutants the repaired tool
-  adds to this folder.
-- The equivalents of the files listed as measured were read by a second reader
-  told to refute them, those added later were not.
+- Every file was measured over the list of the repaired mutation tool, which
+  also lists the statements it left out before, with 60 seconds a mutant.
+- What was still open has a test or a reason since. The scores below are those
+  before these last tests, and mutants not judged in 60 seconds stay open.
+- The final run, without a budget and with `--check-equivalents`, comes next.
+- A second reader told to refute them read every equivalent of the list.
 
 ## Pitfalls
 
@@ -69,42 +65,48 @@ Nobody can observe these under Wine, and none of them was tried.
 - `ExitApp`, `Critical("")` and a call of a value that is no function inside a
   `try` were each tried under Wine before a reason was written on them.
 
+- A test that replaces text in the shipped source, or strips its `#Include`
+  lines, is refused by the woven source of the mutation tool and slows every
+  mutant down: strip only the driver's own includes (`%A_LineFile%`).
+- `test_input_probe_runs_behaviour.ahk` keeps the answer of its one child. Were it
+  accepted in a batch, that answer would serve for every mutant after the first.
+
 ## Scores
 
 The open mutants are in `diagnostics-windows-diag.survivors.tsv`; a file counts
 as open until it was measured again after its new tests.
 
-| File, below `{ergoptia.windows}/diagnostics/` | Score        | Mutants | Open |
-| --------------------------------------------- | ------------ | ------- | ---- |
-| `ui/error_dialog.ahk`                         | not measured |         |      |
-| `engine/log_export.ahk`                       | not measured |         |      |
-| `adapters/log_export_files.ahk`               | not measured |         |      |
-| `ui/log_export.ahk`                           | not measured |         |      |
-| `engine/reports/issue_report.ahk`             | not measured |         |      |
-| `engine/reports/error_policy.ahk`             | not measured |         |      |
-| `engine/reports/error_report.ahk`             | not measured |         |      |
-| `engine/reports/error_net.ahk`                | not measured |         |      |
-| `engine/reports/crash_reporter.ahk`           | not measured |         |      |
-| `engine/reports/snapshot.ahk`                 | not measured |         |      |
-| `adapters/crash_report_worker.ahk`            | not measured |         |      |
-| `ui/healthcheck/day_log.ahk`                  | not measured |         |      |
-| `ui/healthcheck/report.ahk`                   | not measured |         |      |
-| `ui/healthcheck/actions.ahk`                  | not measured |         |      |
-| `ui/healthcheck/configuration.ahk`            | not measured |         |      |
-| `ui/healthcheck/helpers.ahk`                  | not measured |         |      |
-| `ui/healthcheck/collection.ahk`               | not measured |         |      |
-| `ui/healthcheck/probes.ahk`                   | not measured |         |      |
-| `ui/healthcheck/core.ahk`                     | not measured |         |      |
-| `ui/field_check/field_report.ahk`             | not measured |         |      |
-| `ui/field_check/network_check.ahk`            | not measured |         |      |
-| `engine/field_run/startup_smoke.ahk`          | not measured |         |      |
-| `engine/test_progress.ahk`                    | not measured |         |      |
-| `adapters/control.ahk`                        | not measured |         |      |
-| `adapters/console_window.ahk`                 | not measured |         |      |
-| `ui/console_window.ahk`                       | not measured |         |      |
-| `ui/report_shortcut.ahk`                      | not measured |         |      |
-| `ui/log_openers.ahk`                          | not measured |         |      |
-| `engine/reports/issue_link.ahk`               | not measured |         |      |
-| `engine/reports/redact.ahk`                   | not measured |         |      |
-| `engine/field_run/field_run.ahk`              | not measured |         |      |
-| `engine/field_run/input_probe.ahk`            | not measured |         |      |
+| File, below `{ergoptia.windows}/diagnostics/` | Score    | Mutants | Open |
+| --------------------------------------------- | -------- | ------- | ---- |
+| `ui/error_dialog.ahk`                         | 99.75 %  | 876     | 33   |
+| `engine/log_export.ahk`                       | 100.00 % | 291     | 0    |
+| `adapters/log_export_files.ahk`               | 100.00 % | 17      | 0    |
+| `ui/log_export.ahk`                           | 99.52 %  | 217     | 1    |
+| `engine/reports/issue_report.ahk`             | 100.00 % | 148     | 0    |
+| `engine/reports/error_policy.ahk`             | 100.00 % | 103     | 0    |
+| `engine/reports/error_report.ahk`             | 100.00 % | 72      | 0    |
+| `engine/reports/error_net.ahk`                | 100.00 % | 467     | 0    |
+| `engine/reports/crash_reporter.ahk`           | 100.00 % | 580     | 0    |
+| `engine/reports/snapshot.ahk`                 | 97.81 %  | 700     | 15   |
+| `adapters/crash_report_worker.ahk`            | 99.72 %  | 773     | 4    |
+| `ui/healthcheck/day_log.ahk`                  | 100.00 % | 358     | 0    |
+| `ui/healthcheck/report.ahk`                   | 99.88 %  | 1719    | 1    |
+| `ui/healthcheck/actions.ahk`                  | 99.77 %  | 446     | 0    |
+| `ui/healthcheck/configuration.ahk`            | 99.72 %  | 362     | 4    |
+| `ui/healthcheck/helpers.ahk`                  | 100.00 % | 859     | 4    |
+| `ui/healthcheck/collection.ahk`               | 99.34 %  | 802     | 2    |
+| `ui/healthcheck/probes.ahk`                   | 99.87 %  | 793     | 0    |
+| `ui/healthcheck/core.ahk`                     | 99.86 %  | 1459    | 21   |
+| `ui/field_check/field_report.ahk`             | 99.81 %  | 1112    | 3    |
+| `ui/field_check/network_check.ahk`            | 99.81 %  | 549     | 2    |
+| `engine/field_run/startup_smoke.ahk`          | 100.00 % | 147     | 0    |
+| `engine/test_progress.ahk`                    | 100.00 % | 106     | 0    |
+| `adapters/control.ahk`                        | 100.00 % | 65      | 0    |
+| `adapters/console_window.ahk`                 | 100.00 % | 22      | 0    |
+| `ui/console_window.ahk`                       | 100.00 % | 76      | 0    |
+| `ui/report_shortcut.ahk`                      | 100.00 % | 35      | 0    |
+| `ui/log_openers.ahk`                          | 100.00 % | 47      | 0    |
+| `engine/reports/issue_link.ahk`               | 100.00 % | 462     | 0    |
+| `engine/reports/redact.ahk`                   | 100.00 % | 919     | 0    |
+| `engine/field_run/field_run.ahk`              | 96.39 %  | 1566    | 36   |
+| `engine/field_run/input_probe.ahk`            | 99.33 %  | 1531    | 9    |
