@@ -4160,13 +4160,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
-			"source": "global _LLM_MBW_ResetDone  := false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Before the first opening there is no window, timer or page that could ask for a reset, and that opening sets the flag to false before anything reads it."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/model_browser/init.ahk",
 			"source": "global _LLM_MBW_SubscriptionOwner := 0",
 			"original": "0",
 			"replacement": "1",
