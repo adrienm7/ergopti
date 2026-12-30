@@ -139,6 +139,7 @@ function committedSizes() {
 function damagedAnswers() {
 	const fixture = plant();
 	const damaged = {
+		'Committed input unavailable': [() => Buffer.alloc(0), (out) => out.subarray(0, 20)],
 		'Committed input frame refused': [
 			(out) => out.subarray(0, out.length - 1),
 			(out) => Buffer.concat([out.subarray(0, out.length - 1), Buffer.from('x')])

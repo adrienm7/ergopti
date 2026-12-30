@@ -34,6 +34,14 @@ const KEYCODES = repoPaths.abs('ergoptia.shared', 'layouts', 'data', 'mac_keycod
 const REPOSITORY_IMPORT = /^\s*(from|import) tools[.\s]|sys\.path/m;
 const ADDRESS = /[\w.+-]+@[a-z0-9-]+\.[a-z]{2,}/i;
 
+/** A key that types and enters a dead state at once, which Linux types without holding the state. */
+const TYPES_AND_HOLDS = `<keyboard name="Sample"><layout first="0" mapSet="s" modifiers="m"/>
+<modifierMap id="m" defaultIndex="0"/>
+<keyMapSet id="s"><keyMap index="0"><key code="0" action="two"/><key code="1" action="a"/></keyMap></keyMapSet>
+<actions><action id="two"><when state="none" next="s2"/></action>
+<action id="a"><when state="none" output="a"/><when state="s2" output="2" next="s2"/></action></actions>
+<terminators><when state="s2" output="~"/></terminators></keyboard>`;
+
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-python-'));
 const stage = path.join(work, 'stage');
 const project = path.join(work, 'project');
@@ -115,6 +123,14 @@ try {
 		/pyproject\.toml has no \[tool\.ergopti\.files\]$/
 	);
 	assert.ok(!fs.existsSync(path.join(work, 'none')), 'a refused project stages nothing');
+
+	// Without options, the files are named after the layout's own and written here.
+	fs.writeFileSync(path.join(project, 'My Layout.keylayout'), TYPES_AND_HOLDS);
+	const warned = python(['-c', run, 'My Layout.keylayout']);
+	assert.equal(warned.status, 0, warned.stderr);
+	assert.equal(warned.stderr.trim(), 'ergopti-xkb: Linux types these dead keys once: s2');
+	for (const file of ['my_layout.xkb', 'my_layout.XCompose', 'xkb_types.txt'])
+		assert.ok(fs.existsSync(path.join(project, file)), file);
 
 	const refused = python(['-c', run, 'absent.keylayout']);
 	assert.equal(refused.status, 1);

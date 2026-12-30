@@ -129,6 +129,28 @@ test('only the asked language is built or checked', async (t) => {
 	assert.deepEqual(await w.main(['--check', '--language', 'none']), []);
 });
 
+test('the learned sentences are written with their weight, and nothing is built or pinned', async (t) => {
+	const inputs = [
+		{ lines: ['aa winter', 'aa mountains'], weight: 2 },
+		{ lines: ['bb autumn', 'bb mountains'], weight: 0.5 }
+	];
+	// Of the long words here, « mountains » is the one the hash keeps aside.
+	const w = world(t, { ...SETUP, inputs, constants: { held_out: { one_in: 2 } } });
+	const before = snapshot(w);
+	const learned = w.file('learned/deep');
+	assert.deepEqual(await w.main(['--inputs', w.folder, '--learned', learned]), []);
+	const written = fs.readdirSync(learned).sort();
+	assert.deepEqual(written, ['xx.aside.txt', 'xx.txt']);
+	assert.equal(w.read('learned/deep/xx.txt'), '2\t^ aa winter\n0.5\t^ bb autumn\n');
+	assert.equal(
+		w.read('learned/deep/xx.aside.txt'),
+		'^ aa mountains\n',
+		'the measured sentences come from the first input'
+	);
+	fs.rmSync(w.file('learned'), { recursive: true });
+	assert.deepEqual(snapshot(w), before);
+});
+
 test('a build needs the inputs folder', async (t) => {
 	const w = world(t, SETUP);
 	const before = snapshot(w);

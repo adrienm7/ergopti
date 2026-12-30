@@ -53113,9 +53113,9 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1472,
+			"js_checks": 1478,
 			"windows_ahk_files": 3897,
-			"macos_lua_files": 5636,
+			"macos_lua_files": 5637,
 			"linux_lua_files": 3394,
 			"shared_lua_files": 4
 		}

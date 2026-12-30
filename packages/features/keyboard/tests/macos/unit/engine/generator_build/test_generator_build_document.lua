@@ -113,8 +113,8 @@ helpers.describe("the navigation layer", function()
 	helpers.it("comes behind the pairs, whose keys win over it", function()
 		World.expect(World.built(options({ control_signals_heard = false })), {
 			"Pair (tab→caps_lock): Escape (tap) / Open (hold) [var-based]",
-			"  caps_lock [left_command! any?] if @tab=1 -> @caps_lock_tap_min=0, run(open) | alone: escape if @caps_lock_tap_min=1 | up: run(close) | later: @caps_lock_tap_min=1 | delay=50 | tap=200",
-			"  caps_lock [any?] if @tab=1 -> @caps_lock_tap_min=0, run(open) | alone: escape if @caps_lock_tap_min=1 | up: run(close) | later: @caps_lock_tap_min=1 | delay=50 | tap=200",
+			"  caps_lock [left_command! any?] if @tab=1 -> @caps_lock_tap_min=0, run(open) | alone: escape if @tab=1 & @caps_lock_tap_min=1 | up: run(close) | later: @caps_lock_tap_min=1 | delay=50 | tap=300",
+			"  caps_lock [any?] if @tab=1 -> @caps_lock_tap_min=0, run(open) | alone: escape if @tab=1 & @caps_lock_tap_min=1 | up: run(close) | later: @caps_lock_tap_min=1 | delay=50 | tap=300",
 			"Navigation layer — generated from layers.toml, active while layer_active == 1",
 			'  h [any?] if layer_active=1 -> left_arrow {description="Navigation layer: KeyH — arrow_left"}',
 			"Caps: Escape (tap) / Layer (hold)",

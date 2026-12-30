@@ -82,7 +82,9 @@ test('the latest version compares numbers, part by part', () => {
 	assert.equal(latest(['v1.10.0', 'v1.9.0', 'v1.2.0']), '1.10.0');
 	assert.equal(latest(['v1.1.9', 'v1.1.10', 'v1.1.2']), '1.1.10');
 	assert.equal(latest(['v2.0.0', 'v1.9.9']), '2.0.0');
-	assert.equal(latest(['v1.0.0', 'v1.0.0']), '1.0.0');
+	assert.equal(latest(['a_v1.0.0', 'b_v1.0.0']), '1.0.0');
+	assert.equal(latest(['v1.0.1', 'v1.0.0']), '1.0.1');
+	assert.equal(latest(['v1.0.0', 'v1.0.1']), '1.0.1');
 	assert.equal(latest([]), null);
 });
 

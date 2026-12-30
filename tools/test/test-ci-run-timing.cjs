@@ -113,6 +113,9 @@ function theReportIsWholeText() {
 	const short = timing.summarize(many(16));
 	assert.equal(short.jobs.length, 15);
 	assert.equal(short.steps.length, 15);
+	// GitHub leaves the steps out of a job it lost: the job still counts.
+	const lost = timing.summarize([job('Lost', [0, 0, 5], { steps: undefined })]);
+	assert.deepEqual([lost.jobs.length, lost.steps], [1, []]);
 	// A job without one of its two times was never executed.
 	for (const times of [
 		[0, null, 5],
@@ -162,6 +165,26 @@ function aSummaryNeedsItsRun() {
 		assert.throws(() => write({ GITHUB_RUN_ID: value }), run, String(value));
 	for (const value of [undefined, '', 'alone'])
 		assert.throws(() => write({ GITHUB_REPOSITORY: value }), run, String(value));
+}
+
+/** The reader may refuse with a plain text: the summary still gives it. */
+function aReasonWithoutAnErrorIsTold() {
+	const written = [];
+	const told = timing.writeStepSummary({
+		env: { GITHUB_RUN_ID: '9', GITHUB_REPOSITORY: 'owner/repo', GITHUB_STEP_SUMMARY: '/s.md' },
+		top: 1,
+		readApi: () => {
+			throw 'no answer\nmore';
+		},
+		append: (...given) => written.push(given),
+		log: (line) => written.push([line])
+	});
+	const reason = "The run's job timings could not be read: no answer";
+	assert.equal(told, false);
+	assert.deepEqual(written, [
+		['/s.md', `## CI timing\n\n${reason}\n`],
+		[`::warning title=CI timing::${reason}`]
+	]);
 }
 
 /** Answers the command's `gh api` calls with one page read from a file. */
@@ -241,6 +264,7 @@ try {
 	theReportIsWholeText();
 	theJobsAreReadToTheEnd();
 	aSummaryNeedsItsRun();
+	aReasonWithoutAnErrorIsTold();
 	theCommandPrintsOrSummarizes(work);
 	console.log('PASS run timing: the whole report, and the command in both modes');
 } finally {

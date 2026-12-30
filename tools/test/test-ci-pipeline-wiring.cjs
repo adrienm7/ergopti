@@ -180,21 +180,7 @@ function macStageProblems(source) {
 		return ['Mac stage source refused: ' + error.message];
 	}
 }
-/** The timings of every Common lot, kept whatever its result: the verdict reads them. */
-const TIMINGS_STEP = Object.freeze({
-	name: 'Retain shared validation timings, including interrupted runs',
-	condition: "always() && steps.common-lot.outputs.suite == 'js'",
-	body: [
-		'      - name: Retain shared validation timings, including interrupted runs',
-		"        if: always() && steps.common-lot.outputs.suite == 'js'",
-		'        uses: actions/upload-artifact@v4',
-		'        with:',
-		'          name: core-js-timings-${{ steps.common-lot.outputs.feature }}',
-		'          path: ${{ runner.temp }}/ergopti-js-suite-*/timings.ndjson',
-		'          if-no-files-found: warn',
-		'          overwrite: true'
-	].join('\n')
-});
+const { PYTHON_PACKAGES_STEP, TIMINGS_STEP } = require('./lib/ci-common-lot-steps.cjs');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
@@ -621,6 +607,7 @@ const STEP_CONDITIONS = [
 		owner.condition
 	]),
 	...MACOS_NATIVE_STEP_CONDITIONS,
+	[COMMON_BOX, 'shared-validation', PYTHON_PACKAGES_STEP.name, PYTHON_PACKAGES_STEP.condition],
 	[COMMON_BOX, 'shared-validation', TIMINGS_STEP.name, TIMINGS_STEP.condition],
 	[
 		WINDOWS_BOX,

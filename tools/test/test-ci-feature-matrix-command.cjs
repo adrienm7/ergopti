@@ -93,6 +93,13 @@ function theCommandWritesWhatALotRuns() {
 			select(CommonScope.fullScope()).written,
 			`suite=${row.suite}\nfeature=menus\nchecks=\n`
 		);
+		// A lot that was given no scope must not take itself for one with nothing to run.
+		const unscoped = run(['select', 'unit'], {
+			COMMON_LOT: lot,
+			COMMON_PLAN: JSON.stringify(plan),
+			COMMON_SCOPE: undefined
+		});
+		assert.deepEqual([unscoped.status, unscoped.written], [1, ''], unscoped.stderr);
 		for (const args of [[], ['plan', 'unit'], ['select'], ['select', 'other'], ['run', 'unit']]) {
 			const usage = run(args);
 			assert.equal(usage.status, 1, args.join(' '));

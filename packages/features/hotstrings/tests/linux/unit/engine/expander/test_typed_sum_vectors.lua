@@ -45,3 +45,5 @@ helpers.describe("typed sums: the shared cases (linux)", function()
 		end)
 	end
 end)
+
+require("tests.lua.phone_sums_contract").run(helpers, helpers.driver_root())

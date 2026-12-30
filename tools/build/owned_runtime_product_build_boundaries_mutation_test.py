@@ -10,6 +10,7 @@ from pathlib import Path
 import signal
 import stat
 import time
+import sys
 import unittest
 from unittest.mock import patch
 from owned_runtime_product_build_mutation_support import (
@@ -126,6 +127,9 @@ class Vanished(Base):
         with self.assertRaises(FileNotFoundError):
             product._lua_headers(self.root)
 
+    @unittest.skipIf(
+        sys.version_info < (3, 13), "the standard library tells a loop of links another way"
+    )
     def test_a_repository_loop_never_reaches_git(self):
         loop = self.root / "loop"
         loop.symlink_to(loop)
@@ -147,6 +151,9 @@ class Vanished(Base):
         with self.assertRaises(FileNotFoundError):
             held.current()
 
+    @unittest.skipIf(
+        sys.version_info < (3, 13), "the standard library tells a loop of links another way"
+    )
     def test_a_missing_resource_parent_takes_no_descriptor(self):
         loop = self.root / "loop"
         loop.symlink_to(loop)

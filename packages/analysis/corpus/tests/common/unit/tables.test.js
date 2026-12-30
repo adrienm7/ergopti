@@ -12,6 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { test } = require('node:test');
 const { LANGUAGES, listTables, readTable } = require('../../../src/node/index.js');
 
@@ -41,4 +42,13 @@ test('a count table and a word list have one shape', () => {
 	assert.ok(list.words.je > 1000);
 	assert.deepEqual(list.chars, {});
 	assert.throws(() => readTable('french/none'), /unknown table/);
+});
+
+test('a file of another format is refused, never read as counts', (t) => {
+	const id = 'french/leipzig/fr_news_2024_1M';
+	const read = fs.readFileSync;
+	t.mock.method(fs, 'readFileSync', (file, ...rest) =>
+		String(file).includes('fr_news_2024_1M') ? '{"format":"other"}' : read(file, ...rest)
+	);
+	assert.throws(() => readTable(id), new RegExp(`${id} is no count table`));
 });

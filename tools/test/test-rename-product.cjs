@@ -35,6 +35,7 @@ const { rewriter } = require('../lib/product-rewrite.cjs');
 const { restampTranslations } = require('../lib/translation-prints.cjs');
 const { splitFrontMatter } = require('./lib/learn-content-check.cjs');
 const { printOf } = require('./lib/learn-translation-check.cjs');
+const { printOf: printOfPart } = require('../lib/modules/readme-translation.cjs');
 const { followDigests } = require('../lib/digest-follow.cjs');
 const { makeCounter } = require('./test-product-name-literals.cjs');
 
@@ -160,6 +161,11 @@ for (const [text, expected] of [
 ])
 	assert.equal(planted(text), expected ?? text, text);
 
+// A root folder at the top holding no other id, and a rename of nothing.
+const top = rewriter([{ from: 'oldapp', to: 'newapp' }], { oldapp: 'oldapp' });
+assert.equal(top("rel('oldapp') {oldapp} oldapp/src"), "rel('oldapp') {oldapp} newapp/src");
+assert.equal(rewriter([], { oldapp: 'oldapp' })('oldapp'), 'oldapp');
+
 // ----- A pin follows the file it names, and the file that pins it -----
 {
 	const { createHash } = require('node:crypto');
@@ -197,6 +203,34 @@ for (const [text, expected] of [
 			])
 		);
 		assert.equal(texts.get(at('fr')) ?? french(mark), french(expected));
+	}
+}
+
+// The same for the README of a module, whose translation holds a print for each part.
+{
+	const at = (language) => `x/README${language}.md`;
+	const page = (name) => `# x\n\n${name} works.\n\n## Use\n\nRun ${name}.\n`;
+	const parts = (name) => [
+		{ heading: '', markdown: `${name} works.` },
+		{ heading: 'Use', markdown: `Run ${name}.` }
+	];
+	const french = ([first, second]) =>
+		`# x\n\n<!-- translates: ${first} -->\n\nTout va.\n\n## Usage\n\n<!-- translates: ${second} -->\n\nLancez.\n`;
+	const prints = (name) => parts(name).map(printOfPart);
+	const old = '0123456789ab';
+	for (const [held, expected] of [
+		[prints('Oldapp'), prints('Newapp')],
+		[[prints('Oldapp')[0], old], null]
+	]) {
+		const texts = new Map([[at(''), page('Newapp')]]);
+		restampTranslations(
+			texts,
+			new Map([
+				[at(''), page('Oldapp')],
+				[at('.fr'), french(held)]
+			])
+		);
+		assert.equal(texts.get(at('.fr')), expected ? french(expected) : undefined);
 	}
 }
 

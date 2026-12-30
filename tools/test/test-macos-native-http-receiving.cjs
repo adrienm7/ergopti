@@ -33,7 +33,7 @@ for (const rejected of [
 
 const root = path.resolve(__dirname, '../..');
 const selection = process.platform === 'win32' ? '--policy-only' : '--protocol-only';
-const expectedCases = process.platform === 'win32' ? 2 : 10;
+const expectedCases = process.platform === 'win32' ? 2 : 11;
 const result = spawnSync(
 	pythonExecutable(),
 	['apps/ergoptia/src/macos/tests/support/core/native_http_receiving_test.py', selection],

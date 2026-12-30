@@ -2340,11 +2340,43 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1472,
+			"ordinal": 1473,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
 			"repro": "npm run test:chromium-executable"
+		},
+		{
+			"id": "coverage-measure",
+			"ordinal": 1474,
+			"name": "the coverage measure counts what ran, no more and no less",
+			"cmd": "node",
+			"args": ["tools/test/test-coverage-measure.cjs"],
+			"repro": "npm run test:coverage-measure",
+			"platforms": ["linux"],
+			"requires": ["python"]
+		},
+		{
+			"id": "python-rest",
+			"ordinal": 1475,
+			"name": "every Python test of the packages, the applications and the tools passes",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tests.cjs", "rest"],
+			"repro": "node tools/test/run-python-tests.cjs rest",
+			"platforms": ["linux"],
+			"requires": ["python"],
+			"exclusive": true
+		},
+		{
+			"id": "python-diagnostics",
+			"ordinal": 1476,
+			"name": "every Python test of the diagnostics passes",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
+			"repro": "node tools/test/run-python-tests.cjs diagnostics",
+			"platforms": ["linux"],
+			"requires": ["python"],
+			"exclusive": true
 		}
 	]
 }

@@ -48,6 +48,10 @@ const { keyUse } = require('../lib/layouts/analysis/key-use.cjs');
 	assert.equal(Math.round(top), 100);
 	assert.equal(Math.round(missing), 30);
 	assert.throws(() => keyUse(layout, { ß: 1 }), /types none/);
+	// A dead key composes nothing with a letter the layout does not type.
+	const lone = structuredClone(layout);
+	lone.dead.circumflex.compose.o = 'ô';
+	assert.equal(keyUse(lone, { e: 1, ô: 1 }).missing, 50);
 }
 
 {
@@ -102,6 +106,7 @@ const { keyUse } = require('../lib/layouts/analysis/key-use.cjs');
 	assert.equal(shared.same_finger_beaten, 0);
 	assert.ok(shared.same_finger_random < 2);
 	assert.throws(() => againstChance(line, { 'a ': 1 }), /no pair/);
+	assert.throws(() => againstChance(line.slice(1), { ab: 1 }), /a key per letter/);
 }
 
 {
@@ -137,6 +142,7 @@ const { keyUse } = require('../lib/layouts/analysis/key-use.cjs');
 		first: { sfb: { name: 'low', value: 1 }, rolls: { name: 'high', value: 9 } }
 	});
 	assert.throws(() => ranks(layouts, [{ id: 'sfb', better: 'none' }]), /neither/);
+	assert.throws(() => ranks([], measures), /no layout to rank/);
 }
 
 {

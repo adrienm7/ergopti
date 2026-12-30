@@ -23,6 +23,16 @@ const OUTSIDE = [
 const RAW = '?raw';
 
 /**
+ * A module as it stands on the disk, told what `import.meta.glob` answers. Its own
+ * text is left whole: the coverage of a source knows it by its words.
+ * @param {string|Buffer} source The text of the module.
+ * @param {string} glob The expression of the function that answers.
+ * @returns {string} The text to run.
+ */
+export const withGlob = (source, glob) =>
+	`import.meta.glob = (...given) => ${glob}(...given);\n${source}`;
+
+/**
  * Resolves an alias of the site that points outside its package.
  * @param {string} specifier What the file imports.
  * @param {string|undefined} parent The URL of the importing file.

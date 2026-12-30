@@ -282,4 +282,9 @@ for (const control of ['\u0001', '\u007f', '\ufeff']) {
 	assert.deepEqual(counts(), { '[BS]': 3 }, escape(control));
 }
 
+// A layout may give a key a space of its own: it keeps its row, apart from the space bar's.
+page.context.window.keycode_layout = { 10: '\u00A0', 49: 'space' };
+draw('c', { c: {}, kc: { 10: entry(4), 49: entry(6) } });
+assert.deepEqual(counts(), { '\u00A0': 4, ' ': 6 });
+
 console.log('test-mutation-metrics-table-characters: PASS');

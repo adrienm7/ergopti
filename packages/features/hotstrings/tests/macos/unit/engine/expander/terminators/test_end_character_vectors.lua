@@ -16,6 +16,14 @@ local helpers = require("tests.helpers")
 local _     = helpers.load_with_stubs("core.logger.engine.logger")
 local State = helpers.load_with_stubs("hotstrings.engine.expander.state")
 
+-- The table's screen keeps the French space the engine looked past; the three computers
+-- still erase it (core-hotstrings.md, difference 5: the shared core brings the
+-- new rule, so do the cases of `typed_back`).
+local FRENCH_SPACE_ERASED = {
+	narrow_no_break_space_before_colon_is_replaced = "cd:",
+	no_break_space_before_semicolon_is_replaced = "cd;",
+}
+
 --- Reads the shared vectors.
 --- @return table
 local function read_vectors()
@@ -27,7 +35,7 @@ local function read_vectors()
 	return corpus.vectors
 end
 
---- Builds a live registry + expander pair recording each replacement.
+--- Builds a live registry + expander pair recording each transaction.
 --- @param mappings table The vector's mappings.
 --- @return table state, table expander, table log
 local function fresh_engine(mappings)
@@ -65,11 +73,12 @@ local function fresh_engine(mappings)
 		typed = text
 		return require("core.text.engine.utils").utf8_len(text), text, text
 	end
-	E.perform_text_replacement = function(_deletes, emit_action, buffer_action)
+	E.perform_text_replacement = function(deletes, emit_action, buffer_action, _is_final,
+		_ignored, _source, _variant, _is_private, terminator_spec)
 		typed = nil
 		emit_action()
 		buffer_action()
-		log[#log + 1] = typed
+		log[#log + 1] = { deletes = deletes, typed = typed, replay = terminator_spec and terminator_spec.chars or "" }
 		return true
 	end
 	return state, E, log
@@ -107,7 +116,13 @@ helpers.describe("end characters: the shared corpus (hcd-2-bare-colon)", functio
 			end
 			helpers.assert_eq(vector.expected.fires == true, fired, "whether the last character fires")
 			if vector.expected.fires then
-				helpers.assert_eq(vector.expected.replacement, log[1], "the typed replacement")
+				helpers.assert_eq(vector.expected.replacement, log[1].typed, "the typed replacement")
+				-- The tap swallows the last character, so it is never on screen to be erased.
+				local shown = #vector.typed - 1
+				helpers.assert_eq(vector.expected.backspace_count, log[1].deletes + 1, "the characters replaced")
+				helpers.assert_eq(FRENCH_SPACE_ERASED[vector.id] or vector.expected.screen,
+					table.concat(vector.typed, "", 1, shown - log[1].deletes) .. log[1].typed .. log[1].replay,
+					"the text left on screen")
 			end
 		end)
 	end

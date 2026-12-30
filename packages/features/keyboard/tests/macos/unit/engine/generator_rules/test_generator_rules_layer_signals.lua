@@ -207,10 +207,10 @@ helpers.describe("a pair's tap runs out of the layer its first key holds", funct
 
 	helpers.it("for the tap alone when the pair has a hold", function()
 		local manipulator = pair("nav", { tap = "esc", hold = "cmd" })
-		local LONG_ENOUGH = when("ke_held_q_tap_min", 1)
+		local STILL_HELD, LONG_ENOUGH = when("ke_held_caps_lock", 1), when("ke_held_q_tap_min", 1)
 		helpers.assert_eq(manipulator.to, { set("ke_held_q_tap_min", 0), key("left_command") })
-		helpers.assert_eq(manipulator.to_if_alone, { set("layer_active", 0, ON, LONG_ENOUGH),
-			{ key_code = "escape", conditions = { LONG_ENOUGH } }, set("layer_active", 1, ON, LONG_ENOUGH) })
+		helpers.assert_eq(manipulator.to_if_alone, { set("layer_active", 0, ON, STILL_HELD, LONG_ENOUGH),
+			{ key_code = "escape", conditions = { STILL_HELD, LONG_ENOUGH } }, set("layer_active", 1, ON, STILL_HELD, LONG_ENOUGH) })
 	end)
 
 	helpers.it("not when the first key holds no layer", function()

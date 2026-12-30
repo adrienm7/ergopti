@@ -52,6 +52,8 @@ function nativeLlmParentPublication(source, builderSource, definition, topLevel,
 		!actualCreate ||
 		!build ||
 		!one(create, 'local state = deps.state') ||
+		rootPositions(create, 'local ManifestMenu').length ||
+		rootPositions(create, 'ManifestMenu =').length ||
 		positions(create, 'local function build_item').length !== 1 ||
 		positions(create, 'build_item =').length !== 1 ||
 		!one(create, 'build_item = build_item,') ||

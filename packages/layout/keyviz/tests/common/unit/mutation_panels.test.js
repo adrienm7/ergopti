@@ -54,3 +54,15 @@ test('a board with nothing to explain has no legend, unless it has colors', () =
 	const colors = { title: 'Heat', items: [{ classes: ['keyviz-heat-1'], label: 'low' }] };
 	assert.ok(renderKeyLegend(view(), { colors }).includes('Heat'));
 });
+
+test('the cap of the legend has its four places, empty where no layer is shown', () => {
+	const slots = [
+		{ slot: 'base', layer: 'base' },
+		{ slot: 'shift', layer: 'extra' }
+	];
+	const markup = renderKeyLegend({ ...view(), slots });
+	const places = [...markup.matchAll(/keyviz-legend-slot[^>]*>([^<]*)</g)].map(([, text]) => text);
+	// Top left, top right, bottom left, bottom right; a layer without a name keeps its id.
+	assert.deepEqual(places, ['extra', '', DEFAULT_LABELS.layers.base, '']);
+	assert.equal(renderKeyLegend({ ...view(), slots: slots.slice(0, 1) }), '');
+});

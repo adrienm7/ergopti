@@ -19,7 +19,7 @@ import { registerHooks } from 'node:module';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import repoPaths from '../../../lib/repo-paths.cjs';
-import { loadAsset, resolveOutside } from './site-vite-imports.mjs';
+import { loadAsset, resolveOutside, withGlob } from './site-vite-imports.mjs';
 
 export const ROOT = repoPaths.REPO_ROOT;
 export const WEB = repoPaths.rel('site');
@@ -55,8 +55,7 @@ registerHooks({
 		if (asset) return asset;
 		const result = nextLoad(url, context);
 		if (!loaded.has(url)) return result;
-		const source = String(result.source).replaceAll('import.meta.glob(', 'globalThis.__siteGlob(');
-		return { ...result, source };
+		return { ...result, source: withGlob(result.source, 'globalThis.__siteGlob') };
 	}
 });
 globalThis.__siteDoubles = doubles;
