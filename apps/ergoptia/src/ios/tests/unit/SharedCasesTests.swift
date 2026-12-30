@@ -24,6 +24,22 @@ final class SharedCasesTests: XCTestCase {
 		let units, signs: [Case]
 	}
 
+	private struct Selections: Decodable {
+		struct Case: Decodable { let text, quoted, bare, tidy: String }
+
+		let cases: [Case]
+	}
+
+	func testASelectedTextChanges() throws {
+		let all = try JSONDecoder().decode(Selections.self, from: cases("selection_vectors")).cases
+		XCTAssertGreaterThan(all.count, 12)
+		for item in all {
+			for (made, expected) in [
+				(Selection.quoted(item.text), item.quoted), (Selection.bare(item.text), item.bare), (Selection.tidy(item.text), item.tidy)
+			] { XCTAssertTrue(made.isSame(as: expected), "\(item.text): \(made), not \(expected)") }
+		}
+	}
+
 	func testANoBreakSpaceTiesAUnitAndAFrenchSign() throws {
 		let all = try JSONDecoder().decode(Tied.self, from: cases("no_break_vectors"))
 		let rules = try Fixtures.rules()

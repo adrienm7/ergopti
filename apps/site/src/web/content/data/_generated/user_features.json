@@ -5430,7 +5430,8 @@
 						"fr": "Agir sur le texte sélectionné"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -6418,7 +6419,8 @@
 						"fr": "Laisser les mots épelés lentement"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{

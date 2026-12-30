@@ -12,6 +12,15 @@ public struct TypingRules: Decodable, Sendable {
 	private let units: [String]
 	/// Two words that a hyphen joins.
 	private let hyphened: Set<String>
+	/// From how many letters, and how long apart on average, a word is spelled rather than typed.
+	private struct Spelled: Decodable, Sendable {
+		let letters, most: Int
+		let apartMs: Double
+	}
+
+	private let spelled: Spelled
+	/// How the changes of a selected text are called.
+	let selection: Selection.Texts
 	/// What may follow the number of an item.
 	private static let afterNumber: Set<Character> = [".", ")"]
 	private static let slash = "/"
@@ -56,6 +65,15 @@ public struct TypingRules: Decodable, Sendable {
 		guard end.count == 2, end[1] == " ", !end[0].isWhitespace else { return nil }
 		if tiedSigns.contains(key) { return TypingRules.noBreak }
 		return spacing == .french && narrowSigns.contains(key) ? TypingRules.narrow : nil
+	}
+
+	/// How many letters it takes to judge the longest word.
+	var mostPaced: Int { spelled.most }
+
+	/// Whether the last letters, whose times are given in seconds, were typed as one spells a word: each of them is meant.
+	func isSpelled(_ times: [Double], letters: Int) -> Bool {
+		guard letters >= spelled.letters, times.count >= letters else { return false }
+		return (times.last! - times[times.count - letters]) * 1000 / Double(letters - 1) >= spelled.apartMs
 	}
 
 	/// Whether a hyphen joins two words in lower case.

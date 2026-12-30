@@ -1440,13 +1440,16 @@ public class Clavier
 	@Override
 	public void touched(String v, float x, float y) {
 		// After a dead key the letter written is not that of the key.
-		if (v.length() == 1 && view.dead == null && Character.isLetter(v.charAt(0))) {
+		boolean letter = v.length() == 1 && view.dead == null && Character.isLetter(v.charAt(0));
+		if (letter) {
 			if (paced == pace.length) System.arraycopy(pace, 1, pace, 0, --paced);
 			pace[paced++] = SystemClock.uptimeMillis();
-		} else paced = 0;
+		}
 		if (v.length() == 1 && view.dead == null) words.touch(v, x, y);
 		else words.lift();
 		value(v);
+		// The sign that ends a word still asks how its letters came.
+		if (!letter) paced = 0;
 	}
 
 	/** What makes letters of the signals of this board; null until one gives some. */
@@ -2736,7 +2739,7 @@ public class Clavier
 	private boolean knownWords;
 
 	/** When the last letters were typed, to tell who spells a word from who writes one. */
-	private final long[] pace = new long[24];
+	private final long[] pace = new long[Shared.Typing.SPELLED_MOST];
 	private int paced;
 
 	/** The last text a letter was erased from, and how many times: typed back twice, it is meant. */

@@ -57,6 +57,8 @@ public struct Tip: Equatable, Sendable {
 		case copied(String)
 		/// The text to write for the name being typed, which it takes the place of.
 		case saved(String)
+		/// The selected text changed: the text to write in its place, which the label only names.
+		case changed(String)
 		/// Not a text: the way back to the digits of a field that takes only them.
 		case pad
 		/// Not a text either: the signals that wait on the big keys, and what they lead to.
@@ -122,6 +124,10 @@ public final class Typist {
 		public var expandsCode = true
 		/// Whether a no-break space ties a unit to its number, and a French sign to its word.
 		public var (tiesUnits, tiesSigns) = (false, false)
+		/// Whether a word whose letters came one by one, slowly, is left as it is.
+		public var trustsSlow = false
+		/// Whether the bar offers changes of a selected text.
+		public var changesSelection = true
 		/// Whether the last two words are offered as the one they make.
 		public var offersWhole = false
 		/// Whether the field is for a search: what is looked for has no period of its own.
@@ -219,6 +225,8 @@ public final class Typist {
 	private var recased: String?
 	/// A longer selection is no word, and may be a whole page.
 	private static let mostRecased = Tuning.Typist.casedMost
+	/// When the last letters came, in seconds, while nothing else was typed between them.
+	private var pace: [Double] = []
 	/// The words given back by Backspace in this field: never corrected twice.
 	private var refused = Set<String>()
 	/// What a correction wrote in this field, with what was typed.
@@ -354,8 +362,14 @@ public final class Typist {
 	// ======= Keys =======
 
 	/// Writes what a key gives, through the dead key that waits for it.
-	/// - Parameter touch: Where the finger fell, in key widths, when it says something of the letter meant.
-	public func type(_ value: String, touch: (x: Float, y: Float)? = nil) {
+	/// - Parameters:
+	///   - touch: Where the finger fell, in key widths, when it says something of the letter meant.
+	///   - time: When, in seconds; nil for what no finger typed.
+	public func type(_ value: String, touch: (x: Float, y: Float)? = nil, time: Double? = nil) {
+		// What ends the word still asks how its letters came.
+		let isPaced = time != nil && deadKey == nil && value.unicodeScalars.count == 1 && value.unicodeScalars.first!.isLetter
+		if isPaced { pace = pace.suffix(rules.mostPaced - 1) + [time!] }
+		defer { if !isPaced { pace = [] } }
 		(recased, undone) = (nil, nil)
 		(drawn, slid) = (nil, "")
 		var value = value
@@ -685,6 +699,7 @@ public final class Typist {
 		guard let word = words?.word(line), !word.isEmpty, !refused.contains(word), !isName(word), !isInsisted(line, word) else {
 			return nil
 		}
+		if options.trustsSlow, rules.isSpelled(pace, letters: word.unicodeScalars.count) { return nil }
 		if let before = line.unicodeScalars.dropLast(word.unicodeScalars.count).last, !before.isWhitespace,
 			!Typist.leads.contains(before)
 		{ return nil }
@@ -905,6 +920,10 @@ public final class Typist {
 		// Inside an address no word is expected.
 		if takesAddresses, isInAddress(token) { return known }
 		guard options.takesWords else { return [] }
+		if options.changesSelection, options.isProse, let text = target?.selected {
+			let changes = Selection.changes(text, rules.selection)
+			if !changes.isEmpty { return changes.map { Tip(label: $0.label, kind: .changed($0.text), removed: "") } }
+		}
 		let line = line
 		if let around = around(line) { return around }
 		let others = otherDrawn(line)
@@ -1001,10 +1020,10 @@ public final class Typist {
 		if tip.kind == .address { addresses?.forget(tip.label) } else { words?.ban(tip.label) }
 	}
 
-	/// Writes what the bar offered. A text the user copied is no typing, nor one that they saved.
+	/// Writes what the bar offered. A text the user copied is no typing, nor one that they saved or selected.
 	public func take(_ tip: Tip) {
 		switch tip.kind {
-		case .copied, .saved: write(tip)
+		case .copied, .saved, .changed: write(tip)
 		default: counted(isKey: false) { write(tip) }
 		}
 	}
@@ -1028,6 +1047,11 @@ public final class Typist {
 		case .sum: return put(0, tip.label)
 		case .copied(let text): return put(0, text)
 		case .saved(let text): return put(tip.removed.utf16.count, text)
+		case .changed(let text):
+			put(0, text)
+			// iOS selects nothing for a keyboard: Shift still finds the text before the cursor.
+			recased = text
+			return
 		case .pad, .signals: preconditionFailure("\(tip.kind) is no text")
 		case .drawn: return put(tip.removed.utf16.count, tip.label)
 		case .address:

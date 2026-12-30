@@ -150,6 +150,8 @@ public final class KeyboardModel {
 		typist.options.undoes = settings.flag("undo")
 		typist.options.expandsCode = settings.flag("hotCode")
 		(typist.options.tiesUnits, typist.options.tiesSigns) = (settings.flag("unitSpace"), settings.flag("frenchSpace"))
+		typist.options.trustsSlow = settings.flag("trustSlow")
+		typist.options.changesSelection = settings.flag("selected")
 		typist.options.offersWhole = settings.flag("wordsWhole")
 		typist.options.erasesDrawn = settings.flag("glideBack")
 		typist.options.learns = settings.flag("learn")
@@ -560,7 +562,7 @@ public final class KeyboardModel {
 			guard let value = key.text ?? key.code.flatMap({ typist.layout.value($0, level ?? self.level) }) else { return nil }
 			// Only what the key writes alone or with Shift says where the finger aimed.
 			let isOwn = [[], .shift].contains(level ?? self.level)
-			typist.type(value, touch: isOwn ? touch.map(scaled) : nil)
+			typist.type(value, touch: isOwn ? touch.map(scaled) : nil, time: time)
 			if KeyboardModel.apostrophes.contains(value) { leaveSigns() }
 		case .space:
 			typist.type(typist.layout.value("Space", level ?? self.level) ?? " ")

@@ -191,6 +191,49 @@ final class KeyboardModelTests: XCTestCase {
 			XCTAssertEqual(field.before, isOn ? "leur porte-monnaie " : "leur porte monnaie")
 		}
 	}
+	/// The bar changes the selected text, for who left it so; nothing is offered in a field that asks for no help.
+	func testTheBarChangesTheSelectedText() throws {
+		func labels(_ selected: String?, isOn: Bool = true, isCode: Bool = false) throws -> (KeyboardModel, [Tip]) {
+			let model = try self.model { $0["selected"] = .flag(isOn) }
+			field.before = "oui "
+			var manners = FieldManners()
+			manners.isCode = isCode
+			model.start(.text, manners)
+			field.selected = selected
+			return (model, model.typist.tips().filter { if case .changed = $0.kind { return true } else { return false } })
+		}
+		XCTAssertEqual(try labels("un  été doux").1.map(\.label), ["Abc", "« »", "Espaces", "é → e"])
+		XCTAssertEqual(try labels("Un Été").1.map(\.label), ["ABC", "« »", "é → e"])
+		XCTAssertEqual(try labels("«\u{00A0}OUI\u{00A0}»").1.map(\.label), ["abc", "Sans « »"])
+		XCTAssertEqual(try labels("123").1.map(\.label), ["« »"])
+		for text in [nil, "", " \n"] { XCTAssertEqual(try labels(text).1, []) }
+		XCTAssertEqual(try labels(String(repeating: "a", count: 5001)).1, [])
+		XCTAssertEqual(try labels("été", isOn: false).1, [])
+		XCTAssertEqual(try labels("été", isCode: true).1, [])
+		let (model, tips) = try labels("un  été doux")
+		model.take(try XCTUnwrap(tips.first { $0.label == "Espaces" }))
+		XCTAssertEqual(field.before, "oui un été doux")
+		XCTAssertTrue(model.typist.recase(isHeld: false), "Shift goes on with the text just written")
+		XCTAssertEqual(field.before, "oui Un Été Doux")
+	}
+	/// Nearly a second between two letters: the word is meant, for who asks for it.
+	func testAWordSpelledSlowlyIsMeant() throws {
+		for (isOn, apart, written) in [(true, 1.0, "maisno "), (false, 1.0, "maison "), (true, 0.2, "maison ")] {
+			let model = try model {
+				$0["trustSlow"] = .flag(isOn)
+				$0["caps"] = .flag(false)
+			}
+			field.before = ""
+			model.start(.text)
+			for (i, letter) in "maisno".enumerated() { _ = model.press(try key(model, String(letter)), time: Double(i) * apart) }
+			_ = model.press(try key(model, .space), time: 7)
+			XCTAssertEqual(field.before, written)
+			field.before = ""
+			model.start(.text)
+			for (i, letter) in "maisno,".enumerated() { _ = model.press(try key(model, String(letter)), time: Double(i) * apart) }
+			XCTAssertEqual(field.before, written.replacingOccurrences(of: " ", with: ","))
+		}
+	}
 	/// The item before decides for the next one; the switch off, no sentence starts after « - ».
 	func testANewItemOfAListFollowsTheOneBefore() throws {
 		struct Case: Decodable {

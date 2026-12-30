@@ -58,7 +58,7 @@ public class ExtrasTest extends Bench {
 	}
 
 	/** The cases both phones replay. */
-	private static org.json.JSONArray shared(String file, String list) throws Exception {
+	static org.json.JSONArray shared(String file, String list) throws Exception {
 		return new org.json.JSONObject(
 			new String(
 				java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(System.getProperty("ergopti.touch"), file)),
@@ -184,6 +184,12 @@ public class ExtrasTest extends Bench {
 			}
 			k.value(" ");
 			eq(on ? "maisno " : "maison ");
+			field(SENTENCES);
+			for (String c : "fiare,".split("")) {
+				android.os.SystemClock.setCurrentTimeMillis(android.os.SystemClock.uptimeMillis() + 1000);
+				k.touched(c, 0, 0);
+			}
+			eq(on ? "fiare," : "faire,");
 		}
 		// At the usual pace the word is corrected, even then.
 		field(SENTENCES);

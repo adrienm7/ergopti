@@ -264,10 +264,12 @@ rows = [
 	{ id = "frenchSpace" },
 	{ id = "unitSpace" },
 	{ id = "hotCode" },
+	{ id = "selected", help = "Majuscules, guillemets, accents, espaces. iOS ne laisse aucun clavier garder le texte sélectionné" },
 	{ id = "tipInput" },
 	{ id = "sums" },
 	{ id = "correct" },
 	{ id = "correctSend" },
+	{ id = "trustSlow" },
 	{ id = "grammar" },
 	{ id = "wordsBold" },
 	{ id = "wordsWhole" },
@@ -407,9 +409,7 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 # Possible, and not written yet.
 aims = "learning where the fingers fall"
 "slot:aims" = "see aims"
-selected = "acting on the selected text"
 wordsGerman = "the country of German, which has no dictionary here yet"
-trustSlow = "leaving the words typed slowly"
 
 [skipped.after_2_0]
 # The maintainer's decision: not before the version 2.0.
