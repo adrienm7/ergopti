@@ -7,13 +7,14 @@
  * A passing pre-push verdict is reused for the same patches only. These hold what
  * once made another patch pass for the verified one: a change of blanks, which
  * moves a Python line into another block, and a merge that holds more than its
- * two sides.
+ * two sides. A verified base that is gone must stop no push either.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { test } = require('node:test');
 const Verdict = require('../push-verdict.cjs');
 const { privateRepository } = require('./helpers/private_repository.cjs');
@@ -57,4 +58,15 @@ test('what a merge adds of its own is verified', (t) => {
 	const { repo, dev, head } = mergedBranch(t, (own) => own.write({ 'c.txt': 'never verified\n' }));
 	assert.equal(decision(repo, dev, head), 'full');
 	assert.deepEqual(Verdict.patchIdentity(repo.root, dev, head).files, ['a.txt', 'c.txt']);
+});
+
+test('a passing push is recorded although the base of its last verdict is gone', (t) => {
+	const repo = privateRepository(t);
+	const base = repo.commit({ 'a.txt': 'a\n' });
+	const head = repo.commit({ 'a.txt': 'b\n' });
+	Verdict.record(repo.root, base, head, ['js']);
+	const store = Verdict.readStore(repo.root);
+	store.verdicts[0].base = 'f'.repeat(40);
+	fs.writeFileSync(Verdict.storePath(repo.root), JSON.stringify(store));
+	assert.deepEqual(Verdict.record(repo.root, base, head, ['hs']).gates, ['hs']);
 });

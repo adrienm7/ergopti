@@ -76,14 +76,17 @@ function commitOf(cwd, revision) {
 	return sha;
 }
 
-/** Whether one commit is an ancestor of another (or the same). */
+/**
+ * Whether one commit is an ancestor of another (or the same). A commit this checkout
+ * no longer has, such as the base of a branch rebased and collected since, is none:
+ * every caller then trusts nothing, and the record of a passing push goes on.
+ */
 function isAncestor(cwd, ancestor, descendant) {
 	try {
 		git(cwd, ['merge-base', '--is-ancestor', ancestor, descendant]);
 		return true;
-	} catch (error) {
-		if (error.status === 1) return false;
-		throw error;
+	} catch {
+		return false;
 	}
 }
 
@@ -253,13 +256,7 @@ function plan(cwd, base, head, selectGates) {
 	const verdict = readStore(cwd).verdicts.find((entry) => entry.key === identity.key);
 	if (!verdict)
 		return { decision: 'full', gates: [], reason: 'no passing verdict of these patches' };
-	let known = true;
-	try {
-		commitOf(cwd, verdict.base);
-	} catch {
-		known = false;
-	}
-	if (!known || !isAncestor(cwd, verdict.base, baseSha))
+	if (!isAncestor(cwd, verdict.base, baseSha))
 		return {
 			decision: 'full',
 			gates: [],
