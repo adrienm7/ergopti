@@ -96,8 +96,20 @@ How to read it:
   0.4 to 0.6 ms in the middle and 1.2 to 1.8 ms at most 99 times out of 100, over
   the seven languages a release publishes, each beside English (French beside
   English), on the same kind of processor. It was 5.1 to 7.5 ms while every start of
-  a word was walked. Once in several hundred questions Lua frees its memory during
-  one, which then takes 10 to 30 ms, before as after.
+  a word was walked.
+- Lua frees its memory while it allocates. Left alone in the Windows word engine,
+  that made one question in several hundred last 10 to 30 ms. No memory is freed
+  during a question any more: the driver asks « rest » once it has the answer, and one
+  step of the collector is made then, 0.3 ms in the middle and 7.5 ms at most. Over
+  8,000 questions in each of seven languages, 99.9 % of the answers take 1.3 to 1.8 ms
+  at most (8.5 to 13.5 before), the longest 2.7 ms (36 before), and the memory peaks at
+  34 to 45 MB (55 to 66 before).
+- macOS and Linux do no such thing, because it would gain nothing. The macOS driver
+  already spreads its collections (`collector_pacing.lua`): 1.7 ms 99.9 % of the time
+  and 4.4 ms at most, measured with its settings. On Linux 99.9 % of the questions take
+  2 to 3 ms with or without a step after each; one question of 14 to 18 ms comes once
+  in the life of the process, not once per collection, and a step after each question
+  does not always avoid it.
 
 `npm run test:word-context` measures the first, second and fourth columns again and
 refuses a figure worse than the recorded one.

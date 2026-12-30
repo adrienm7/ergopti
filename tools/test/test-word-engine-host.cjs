@@ -30,9 +30,9 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { replayLines } = require('./lib/word-cases.cjs');
 const {
 	askHost,
-	checkDistant,
 	checkHostVectors,
 	checkInflate,
+	checkModules,
 	checkPackedVectors
 } = require('./lib/word-replay-lua.cjs');
 
@@ -82,7 +82,7 @@ async function main() {
 		`word engine host: every published word file unpacked as zlib does by ${unpacked.join(', ')}.`
 	);
 	console.log(
-		`word engine host: the words two mistakes away are those of the definition, for ${checkDistant().join(', ')}.`
+		`word engine host: the words two mistakes away are found by their definition, and memory is freed between two questions, for ${checkModules().join(', ')}.`
 	);
 	if (!built) {
 		console.log('word engine host: no host to ask here; the Windows build and CI ask theirs.');

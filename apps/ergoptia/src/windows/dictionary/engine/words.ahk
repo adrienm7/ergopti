@@ -22,7 +22,9 @@
 ; 4. A host that stops is logged and started again later, as a download that
 ;    failed is asked again, or at once by a change of the settings.
 ; 5. Typed text is never logged.
-; 6. The menu says which languages still wait for their words (Waiting), and is
+; 6. The engine frees its memory between two questions, never during one: it is
+;    told to once an answer came, outside the key that asked.
+; 7. The menu says which languages still wait for their words (Waiting), and is
 ;    told when that changes.
 ; ==============================================================================
 
@@ -165,7 +167,7 @@ class WordsOwner {
 	 */
 	Correct(Before, Strength, Learns, OnMade) {
 		this._FollowKeyboard()
-		this._Ask(["correct", Strength, Before], ObjBindMethod(this, "_Corrected", Before, Learns, OnMade))
+		this._AskThenRest(["correct", Strength, Before], ObjBindMethod(this, "_Corrected", Before, Learns, OnMade))
 	}
 
 	_Corrected(Before, Learns, OnMade, Answer) {
@@ -193,7 +195,7 @@ class WordsOwner {
 	 * @param {Func} OnBest (Word) → "" when there is none.
 	 */
 	Suggest(Before, Strength, OnBest) {
-		this._Ask(["suggest", Strength, "1", Before],
+		this._AskThenRest(["suggest", Strength, "1", Before],
 			(Answer) => OnBest.Call(Answer.Kind == "ok" && Answer.Fields.Length ? Answer.Fields[1] : ""))
 	}
 
@@ -212,6 +214,20 @@ class WordsOwner {
 		Out := this.Offered.Clone()
 		Out.Push(this.Typed*)
 		return Out
+	}
+
+	; Asks a question someone waits for, then lets the engine free a piece of its memory once the answer was used.
+	_AskThenRest(Fields, OnAnswer) {
+		Host := this.Host
+		Used(Answer) {
+			try OnAnswer.Call(Answer)
+			finally {
+				; What used the answer may have ended the host.
+				if this.Host == Host
+					this._Ask(["rest"], (*) => 0)
+			}
+		}
+		this._Ask(Fields, Used)
 	}
 
 	; Asks the host; a refusal is an error of the driver, logged without the text asked.

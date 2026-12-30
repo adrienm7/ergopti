@@ -133,6 +133,14 @@ _WDT_Fields(Fields) {
 	return Out
 }
 
+; Answers a question, then the rest the engine is given once its answer was used.
+_WDT_AnswerQuestion(Trial, Request, Kind := "ok", Fields := [], Then := []) {
+	_WDT_Answer(Trial, Request, Kind, Fields)
+	for Asked in Then
+		_WDT_Answer(Trial, Asked*)
+	_WDT_Answer(Trial, "rest")
+}
+
 ; Answers the oldest request, which must be Request.
 _WDT_Answer(Trial, Request, Kind := "ok", Fields := []) {
 	Assert(Trial.Asked.Length > 0, "a request was expected: " . Request)
@@ -283,19 +291,20 @@ TestWords_LearnsWhatItLeaves() {
 		_WDT_Ready(Trial)
 		Made := []
 		Trial.Owner.Correct("il est tres", "normal", true, (Correction) => Made.Push(Correction))
-		_WDT_Answer(Trial, "correct|normal|il est tres", "ok", ["très", "4", "accent"])
+		_WDT_AnswerQuestion(Trial, "correct|normal|il est tres", "ok", ["très", "4", "accent"])
 		AssertEqual("très 4 accent", Made[1].Text . " " . Made[1].Erase . " " . Made[1].Kind)
 		AssertEqual(0, Trial.Asked.Length, "a word corrected is not learned")
 		loop WORDS_LEARNED_SAVE_EVERY {
 			Trial.Owner.Correct("mot", "normal", true, (Correction) => Made.Push(Correction))
-			_WDT_Answer(Trial, "correct|normal|mot", "none")
-			_WDT_Answer(Trial, "learn|mot")
+			Then := [["learn|mot"]]
+			if A_Index == WORDS_LEARNED_SAVE_EVERY
+				Then.Push(["save", "ok", ["learned`tmot`n"]])
+			_WDT_AnswerQuestion(Trial, "correct|normal|mot", "none", , Then)
 		}
 		AssertEqual(1, Made.Length, "a word left as it is corrects nothing")
-		_WDT_Answer(Trial, "save", "ok", ["learned`tmot`n"])
 		AssertEqual("learned`tmot`n", FileRead(Trial.Dir . "\learned\learned_words.txt", "UTF-8"), "what was learned is written down")
 		Trial.Owner.Correct("mot", "normal", false, (Correction) => Made.Push(Correction))
-		_WDT_Answer(Trial, "correct|normal|mot", "none")
+		_WDT_AnswerQuestion(Trial, "correct|normal|mot", "none")
 		AssertEqual(0, Trial.Asked.Length, "nothing is learned once its switch is off")
 		Trial.Owner.Keep("tres")
 		_WDT_Answer(Trial, "keep|tres")
@@ -304,8 +313,7 @@ TestWords_LearnsWhatItLeaves() {
 		Trial.Layout := "bepo"
 		Trial.Owner.Correct("mot", "normal", true, (*) => 0)
 		_WDT_Answer(Trial, "keyboard|bepo|word_keyboards.json")
-		_WDT_Answer(Trial, "correct|normal|mot", "none")
-		_WDT_Answer(Trial, "learn|mot")
+		_WDT_AnswerQuestion(Trial, "correct|normal|mot", "none", , [["learn|mot"]])
 		Trial.Owner.Release()
 		AssertEqual(0, Trial.Closed, "the layer turned off waits for what was learned")
 		_WDT_Answer(Trial, "save", "ok", ["last`n"])
@@ -319,6 +327,24 @@ TestWords_LearnsWhatItLeaves() {
 }
 Test("words: a word left is learned, a word kept is written at once, and the next start reads them (windows-words)",
 	TestWords_LearnsWhatItLeaves)
+
+TestWords_TheEngineRestsBetweenQuestions() {
+	Check(Trial) {
+		_WDT_Ready(Trial)
+		Best := []
+		Trial.Owner.Suggest("je pe", "normal", (Word) => Best.Push(Word))
+		AssertEqual(1, Trial.Asked.Length, "nothing more is asked while someone waits for the answer")
+		_WDT_AnswerQuestion(Trial, "suggest|normal|1|je pe", "ok", ["peux"])
+		AssertEqual("peux", _WDT_Lines(Best))
+		Trial.Owner.Correct("il est tres", "normal", true, (*) => Trial.Owner.Release())
+		_WDT_Answer(Trial, "correct|normal|il est tres", "ok", ["très", "4", "accent"])
+		AssertEqual(1, Trial.Closed)
+		AssertEqual(0, Trial.Asked.Length, "a host ended by the answer is asked nothing")
+	}
+	_WDT_Owner(Check, , (Trial) => _WDT_Store(Trial, Trial.French))
+}
+Test("words: the engine frees its memory after an answer, never while one is awaited (windows-words)",
+	TestWords_TheEngineRestsBetweenQuestions)
 
 TestWords_AHostThatStops() {
 	Check(Trial) {
@@ -366,7 +392,7 @@ TestWords_ARefusalNeverLogsTheText() {
 		_WDT_Ready(Trial)
 		Refuse() {
 			Trial.Owner.Correct("secret", "normal", true, (*) => 0)
-			_WDT_Answer(Trial, "correct|normal|secret", "refused", ["bad text: secret"])
+			_WDT_AnswerQuestion(Trial, "correct|normal|secret", "refused", ["bad text: secret"])
 		}
 		Log := _DCL_Log(Refuse)
 		AssertContains(Log, "refused « correct »")

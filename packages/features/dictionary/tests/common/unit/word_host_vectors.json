@@ -64,6 +64,10 @@
 			"answer": "ok\tzorblax\tsortir"
 		},
 		{
+			"ask": "rest",
+			"answer": "ok"
+		},
+		{
 			"ask": "learned",
 			"answer": "ok\tzorblax"
 		},

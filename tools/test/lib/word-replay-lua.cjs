@@ -40,7 +40,10 @@ const LUA_ENGINES = [
 ];
 const LUA_TESTS = path.join(PACKAGE, 'tests', 'common', 'integration');
 const LUA_REPLAY = path.join(LUA_TESTS, 'replay_context_cases.lua');
-const LUA_DISTANT = path.join(LUA_TESTS, 'check_distant.lua');
+/** The tests of one module each: the words two mistakes away, then when the Windows host frees its memory. */
+const LUA_CHECKS = ['check_distant.lua', 'check_rest.lua'].map((file) =>
+	path.join(LUA_TESTS, file)
+);
 /** Where its modules are: those written by hand, then those generated. */
 const LUA_FOLDERS = ['src', '_generated'].map((root) =>
 	path.join(PACKAGE, root, 'common', 'engine', 'words')
@@ -380,23 +383,26 @@ async function checkInflate() {
 }
 
 /**
- * Holds the search of the words two mistakes away to its definition and to its number of instructions, with the Lua
- * of each interpreter here (check_distant.lua).
+ * Holds the search of the words two mistakes away to its definition and to its number of instructions
+ * (check_distant.lua), and the Windows host to freeing its memory between two questions (check_rest.lua), with the
+ * Lua of each interpreter here.
  * @returns {string[]} Who was checked.
  */
-function checkDistant() {
+function checkModules() {
 	const engines = LUA_ENGINES.map((engine) => ({
 		name: engine.name,
 		command: luaCommand(engine)
 	})).filter(({ command }) => command);
 	for (const { name, command } of engines) {
-		const checked = spawnSync(
-			command,
-			[LUA_REPLAY, 'run', ...LUA_FOLDERS, SHARED, CATALOG, LUA_DISTANT],
-			{ encoding: 'utf8' }
-		);
-		assert.equal(checked.status, 0, `${name}: ${checked.stderr}`);
-		assert.equal(checked.stdout, 'ok\n', `${name}: the words two mistakes away`);
+		for (const check of LUA_CHECKS) {
+			const checked = spawnSync(
+				command,
+				[LUA_REPLAY, 'run', ...LUA_FOLDERS, SHARED, CATALOG, check],
+				{ encoding: 'utf8' }
+			);
+			assert.equal(checked.status, 0, `${name}: ${path.basename(check)}: ${checked.stderr}`);
+			assert.equal(checked.stdout, 'ok\n', `${name}: ${path.basename(check)}`);
+		}
 	}
 	return engines.map(({ name }) => name);
 }
@@ -439,9 +445,9 @@ function regressionLines() {
 
 module.exports = {
 	askHost,
-	checkDistant,
 	checkHostVectors,
 	checkInflate,
+	checkModules,
 	checkPackedVectors,
 	regressionLines,
 	replayLua
