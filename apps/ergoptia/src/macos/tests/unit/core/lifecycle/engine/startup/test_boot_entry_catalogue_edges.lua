@@ -102,7 +102,8 @@ helpers.describe("the language packs", function()
 				end },
 				[EXPANDER] = { get_sections = function() return { { name = "one" } } end },
 				[LIVE] = { init = function(ports) seen.live = ports return true end },
-				[PUBLISHER] = { publish = function(judge) seen.judge = judge return true end },
+				[PUBLISHER] = { loaded = require(PUBLISHER).loaded,
+					publish = function(judge) seen.judge = judge return true end },
 				[PACKS] = {
 					route = function(name, own)
 						if name == "fr_replaced" then return "/ext/replaced.toml" end

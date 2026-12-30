@@ -224,10 +224,13 @@ helpers.describe("choice catalogue", function()
 		local published
 		local world = boot({ dirs = { [OWN] = options.own or {}, [BUNDLED] = { "a.toml", "routed.toml",
 			"replaced.toml" } }, modules = {
-			["hotstrings.engine.matcher.choice_catalogue"] = { publish = function(fn)
-				published = fn
-				return true
-			end },
+			["hotstrings.engine.matcher.choice_catalogue"] = {
+				loaded = require("hotstrings.engine.matcher.choice_catalogue").loaded,
+				publish = function(fn)
+					published = fn
+					return true
+				end,
+			},
 			[KEYMAP] = { get_sections = function(id)
 				if id == "unknown" then return nil end
 				return { { name = "one" }, { name = "two" } }
