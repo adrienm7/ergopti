@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: GIF Search Window (Windows)
 ; DESCRIPTION:
-; Hosts the shared page of the GIF search (_shared/ui/gif_search) on WebView2 and gives
+; Hosts the shared page of the GIF search (common/ui/gif_search) on WebView2 and gives
 ; its session (keyboard/engine/gifs/session.ahk) what Windows has: a key sealed for the
 ; account of the user, the managed network requests, the clipboard and the browser.
 ; ==============================================================================

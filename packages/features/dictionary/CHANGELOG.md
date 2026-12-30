@@ -17,6 +17,10 @@
 - In French, the subjunctive (« il faut que tu fais »), « nous » and « vous » (« vous manger »), a noun that is the
   subject (« la voiture vont ») and the ending of a participle (« elle est parti ») are put right, a whole group in one
   go: « les voiture son rouge. » is « les voitures sont rouges. ».
+- In Spanish, Italian, Portuguese, German and Dutch, a verb agrees with its subject (« tú tiene » is « tú tienes », « ich
+  hast » is « ich habe ») and a word with its article (« las casa » is « las casas », « mit einem neue » is « mit einem
+  neuen »). In English the verb stays bare after « doesn’t » or « can ».
+- Canadian English has its own spelling: « colour » and « centre », with « realize » and « aluminum ».
 - The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.
 - On the computers, a word with two mistakes is looked for about five times faster, with the same answers.
 - In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text
@@ -30,6 +34,8 @@
 - Windows asks the word engine the phones use, as macOS and Linux do: a mistake is corrected from the words before it,
   a word taken back with Backspace is kept, and what is typed is learned on the computer. It answers once a release
   publishes the words of the languages written; until then the lists shipped with the application do.
+- Words written on keys of several letters are ordered with the kinds of words before them: one word in a hundred more
+  is the first one on nine keys.
 - Corrections read the kinds of words around, in the seven languages: « j’ai manger », « il sont », « vous aver »,
   « je ne dais pas », « tout a fait » are put right once the next word or the end of the sentence is known.
 - A space too many (« bon jour ») is found, and an apostrophe left out that wrote another word (« elle ma dit »).

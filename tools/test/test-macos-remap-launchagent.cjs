@@ -5,7 +5,7 @@
  * MODULE: macOS Remap LaunchAgent Crash Guard
  * DESCRIPTION:
  * Proves that ErgoptiPlus ships an independent user LaunchAgent that only the
- * driver registers, and only while « Ergopti uses Karabiner » is on (the GUI
+ * driver registers, and only while « The app uses Karabiner » is on (the GUI
  * launcher never registers it), and that the native lease worker cannot
  * activate a Karabiner generation before the guardian durably arms that exact
  * token.
@@ -177,10 +177,10 @@ check(
 	plistInteger('ThrottleInterval') === 10,
 	'the guardian restart throttle must remain exactly 10 seconds'
 );
-// The label has one source, _shared/core/text/data/identifiers.json, generated into Swift.
+// The label has one source, common/core/text/data/identifiers.json, generated into Swift.
 const IDENTIFIERS = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
+		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
 		'utf8'
 	)
 );
@@ -420,7 +420,7 @@ for (const registration of [
 	check(
 		!appDelegateSource.includes(registration),
 		`the GUI launcher must not register the guardian (${registration}); ` +
-			'the driver does, only while Ergopti uses Karabiner'
+			'the driver does, only while the app uses Karabiner'
 	);
 }
 check(

@@ -77,7 +77,7 @@ public final class Rules: Sendable {
 	}
 
 	/// A list of texts that may hold spaces, empty when a language leaves it out.
-	func texts(_ key: String) throws -> [String] {
+	public func texts(_ key: String) throws -> [String] {
 		guard let list = values[key] else { return [] }
 		return list.dropFirst().dropLast().split(separator: ",").map {
 			String(Rules.trim($0).filter { $0 != "\"" })

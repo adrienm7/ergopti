@@ -1,6 +1,6 @@
 # Mutation lot core-shared: handover
 
-Closed on `mutation/core-shared-fin`. Scope: `_shared/core/{crypto,fs,i18n,lifecycle,logger,network,timing,ui}`
+Closed on `mutation/core-shared-fin`. Scope: `common/core/{crypto,fs,i18n,lifecycle,logger,network,timing,ui}`
 (Lua; the process and clipboard parts belong to other lots). Lanes `linux` and
 `macos`, configuration `tools/mutation/modules/core-shared.mutation.json`.
 

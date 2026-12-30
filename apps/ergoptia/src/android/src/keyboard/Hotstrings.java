@@ -49,10 +49,12 @@ final class Hotstrings {
 	/** For the last character of the triggers of each map, their lengths: a key that ends none of them needs no search. */
 	private final Map<Character, java.util.BitSet> autoEnds = new HashMap<Character, java.util.BitSet>(),
 		endEnds = new HashMap<Character, java.util.BitSet>();
+	/** Beyond this many signs, those of a trigger are taken as they are only (utils_core.lua trig_upper). */
+	private static final int MAX_SHIFTED_SIGNS = Shared.Tuning.HOTSTRINGS_MAX_SHIFTED_SIGNS;
 	/** The most signs that Shift changes in one trigger: a text holding more of them, shifted, is no trigger. */
 	private int mostSigns;
 	/** The letters from which a word announces its hotstrings. */
-	static final int SHORTEST = 2;
+	static final int SHORTEST = Shared.Tuning.HOTSTRINGS_SHORTEST;
 
 	void add(String trigger, String output, int flags, int priority) {
 		Entry e = new Entry();
@@ -65,9 +67,8 @@ final class Hotstrings {
 		all.add(e);
 		place(e);
 		if ((flags & (FOLD | STRICT)) == 0) {
-			int signs = 0;
-			for (int i = 0; i < trigger.length(); i++) if (SIGNS.indexOf(trigger.charAt(i)) >= 0) signs++;
-			mostSigns = Math.max(mostSigns, signs);
+			int signs = signsOf(trigger);
+			if (signs <= MAX_SHIFTED_SIGNS) mostSigns = Math.max(mostSigns, signs);
 		}
 		sorted = null;
 	}
@@ -234,7 +235,7 @@ final class Hotstrings {
 				if ((e.flags & WORD) != 0 && at > 0 && wordChar(text.codePointBefore(at))) continue;
 				Hit h = new Hit();
 				if (signs.nextSetBit(0) == n - 1 && piece.equals(e.lower)) h.out = title(e.output);
-				else if (allShifted(piece, signs) && piece.equals(upper(e.lower))) h.out = upper(e.output);
+				else if (signsOf(piece) <= MAX_SHIFTED_SIGNS && piece.equals(upper(e.lower))) h.out = upper(e.output);
 				else continue;
 				h.e = e;
 				h.typed = text.substring(at);
@@ -244,12 +245,11 @@ final class Hotstrings {
 		return null;
 	}
 
-	/** Whether every sign of the text was typed with Shift: shifted and plain signs are never mixed in one trigger. */
-	private static boolean allShifted(String piece, java.util.BitSet signs) {
-		for (int i = 0; i < piece.length(); i++) if (
-			SIGNS.indexOf(piece.charAt(i)) >= 0 && !signs.get(piece.length() - 1 - i)
-		) return false;
-		return true;
+	/** The number of signs that Shift changes in a text. */
+	private static int signsOf(String text) {
+		int signs = 0;
+		for (int i = 0; i < text.length(); i++) if (SIGNS.indexOf(text.charAt(i)) >= 0) signs++;
+		return signs;
 	}
 
 	private Hit typed(String text, Map<String, List<Entry>> from, Map<Character, java.util.BitSet> ends) {

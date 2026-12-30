@@ -15,15 +15,19 @@
 
 _UPC_Box(Rect) => IsObject(Rect) ? Rect.X . "," . Rect.Y . "," . Rect.W . "," . Rect.H : Rect
 
-; Runs Body with a hidden window at 100,100 of 600 by 400.
+; Runs Body with a hidden window at 100,100 of 600 by 400. The budget of the sources is
+; a case of its own: elsewhere a slow host must not end the search between two of them.
 _UPC_WithWindow(Body) {
-	SavedDetection := A_DetectHiddenWindows
+	global UIASW_CARET_LAYER_BUDGET_MS
+	SavedDetection := A_DetectHiddenWindows, SavedBudget := UIASW_CARET_LAYER_BUDGET_MS
 	Window := Gui("-Caption +ToolWindow", "Owned probe window")
 	try {
+		UIASW_CARET_LAYER_BUDGET_MS := TEST_NATIVE_SETTLE_TIMEOUT_MS
 		DetectHiddenWindows(true)
 		Window.Show("Hide x100 y100 w600 h400")
 		return Body.Call(Window.Hwnd)
 	} finally {
+		UIASW_CARET_LAYER_BUDGET_MS := SavedBudget
 		DetectHiddenWindows(SavedDetection)
 		Window.Destroy()
 	}

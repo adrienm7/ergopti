@@ -1,0 +1,208 @@
+{
+	"_comment": "The behaviors more than one system implements, for shared-core-inventory.cjs beside this folder. paths are tracked files or folder prefixes, written as manifest/paths.json templates (a package side, never its app mount: the script refuses a mount); match keeps only the files whose path passes the expression. vectors are the shared corpus files that guard the behavior; the script finds who loads them. Lines and loaders are measured, never written here.",
+	"behaviors": [
+		{
+			"id": "sums",
+			"title": "« = » sums and the hotstrings calculator",
+			"implementations": [
+				{ "system": "android", "paths": ["{ergoptia.android}/src/keyboard/Sum.java"] },
+				{ "system": "ios", "paths": ["{ergoptia.ios}/src/core/Sum.swift"] },
+				{
+					"system": "macos+linux",
+					"paths": ["{hotstrings}/src/common/template/calc.lua"]
+				},
+				{
+					"system": "windows",
+					"paths": ["{hotstrings}/src/windows/engine/template/calc.ahk"]
+				}
+			],
+			"data": [],
+			"vectors": [
+				"{hotstrings}/tests/common/unit/template_vectors.json",
+				"{packages}/core/ergopti-core/tests/common/unit/sum_vectors.json"
+			]
+		},
+		{
+			"id": "word-engine",
+			"title": "Word engine: correction, completion, prediction, learned words",
+			"implementations": [
+				{
+					"system": "android",
+					"paths": [
+						"{dictionary.package}/src/android",
+						"{ergoptia.android}/src/keyboard/Speller.java",
+						"{ergoptia.android}/src/keyboard/Predictor.java",
+						"{ergoptia.android}/src/keyboard/Known.java",
+						"{ergoptia.android}/src/keyboard/Learned.java",
+						"{ergoptia.android}/src/keyboard/Words.java",
+						"{ergoptia.android}/src/keyboard/Lexicon.java"
+					]
+				},
+				{
+					"system": "ios",
+					"paths": ["{dictionary.package}/src/ios", "{ergoptia.ios}/src/core/WordService.swift"]
+				},
+				{
+					"system": "macos+linux",
+					"paths": [
+						"{dictionary.package}/src/common",
+						"{dictionary.package}/src/macos",
+						"{dictionary.package}/src/linux"
+					]
+				},
+				{ "system": "windows", "paths": ["{dictionary.package}/src/windows"] }
+			],
+			"data": ["{dictionary.package}/catalog"],
+			"vectors": [
+				"{dictionary.package}/tests/common/unit/dictionary_vectors.json",
+				"{dictionary.package}/tests/common/unit/learned_vectors.json",
+				"{dictionary.package}/tests/android/unit/context.cases.json"
+			]
+		},
+		{
+			"id": "hotstrings",
+			"title": "Hotstrings: matching, expansion, undo",
+			"implementations": [
+				{
+					"system": "android",
+					"paths": [
+						"{ergoptia.android}/src/keyboard/Hotstrings.java",
+						"{ergoptia.android}/src/keyboard/Apart.java"
+					]
+				},
+				{ "system": "ios", "paths": ["{ergoptia.ios}/src/core/Hotstrings.swift"] },
+				{ "system": "macos+linux", "paths": ["{hotstrings}/src/common"] },
+				{ "system": "macos", "paths": ["{hotstrings}/src/macos"] },
+				{ "system": "linux", "paths": ["{hotstrings}/src/linux"] },
+				{ "system": "windows", "paths": ["{hotstrings}/src/windows"] },
+				{
+					"system": "web",
+					"paths": ["{hotstrings}/web/src", "{hotstrings}/src/web"]
+				}
+			],
+			"data": [
+				"{hotstrings}/catalog",
+				"{packages}/features/touch-keyboard/catalog/common/hotstrings.json"
+			],
+			"vectors_folder": "{hotstrings}/tests/common/unit"
+		},
+		{
+			"id": "tap-hold",
+			"title": "Tap-hold and home-row decisions",
+			"implementations": [
+				{ "system": "macos+linux", "paths": ["{tap_hold.package}/src/common"] },
+				{ "system": "linux", "paths": ["{tap_hold.package}/src/linux"] },
+				{ "system": "macos", "paths": ["{tap_hold.package}/src/macos"] },
+				{ "system": "windows", "paths": ["{tap_hold.package}/src/windows"] },
+				{ "system": "web", "paths": ["{tap_hold.package}/src/web"] }
+			],
+			"data": ["{tap_hold.package}/catalog"],
+			"vectors_folder": "{tap_hold.package}/tests/common/unit"
+		},
+		{
+			"id": "glide",
+			"title": "Glide typing (a word traced in one stroke)",
+			"implementations": [
+				{ "system": "android", "paths": ["{ergoptia.android}/src/keyboard/Glide.java"] },
+				{ "system": "ios", "paths": ["{ergoptia.ios}/src/core/Glide.swift"] }
+			],
+			"data": [],
+			"vectors": []
+		},
+		{
+			"id": "emoji-search",
+			"title": "Emoji search",
+			"implementations": [
+				{
+					"system": "android",
+					"paths": [
+						"{ergoptia.android}/src/keyboard/Emoji.java",
+						"{ergoptia.android}/src/keyboard/Emojis.java",
+						"{ergoptia.android}/src/keyboard/EmojiRows.java",
+						"{ergoptia.android}/src/keyboard/EmojiTones.java",
+						"{ergoptia.android}/src/keyboard/EmojiUses.java"
+					]
+				},
+				{
+					"system": "ios",
+					"paths": [
+						"{ergoptia.ios}/src/core/Emojis.swift",
+						"{ergoptia.ios}/src/keyboard/EmojiPage.swift"
+					]
+				},
+				{ "system": "web", "paths": ["{packages}/features/touch-keyboard/src/node/index.js"] }
+			],
+			"data": ["{packages}/features/touch-keyboard/catalog/common/emoji"],
+			"vectors": []
+		},
+		{
+			"id": "clipboard-history",
+			"title": "Clipboard history of the phone keyboards",
+			"implementations": [
+				{
+					"system": "android",
+					"paths": ["{ergoptia.android}/src/keyboard/"],
+					"match": "/Clip[A-Za-z]*\\.java$"
+				},
+				{
+					"system": "ios",
+					"paths": [
+						"{ergoptia.ios}/src/keyboard/ClipPage.swift",
+						"{ergoptia.ios}/src/shared/Store.swift"
+					]
+				}
+			],
+			"data": ["{clipboard.package}/catalog/common/clipboard.json"],
+			"vectors": []
+		},
+		{
+			"id": "casing",
+			"title": "Casing and sentence start",
+			"implementations": [
+				{ "system": "ios", "paths": ["{ergoptia.ios}/src/core/Casing.swift"] },
+				{
+					"system": "macos+linux",
+					"paths": ["{hotstrings}/src/common/template/casing.lua"]
+				},
+				{
+					"system": "windows",
+					"paths": ["{hotstrings}/src/windows/engine/template/functions/casing.ahk"]
+				}
+			],
+			"data": [],
+			"vectors": [
+				"{ergoptia.shared}/tests/corpus/text_case/vectors.json",
+				"{dictionary.package}/tests/android/unit/context.cases.json"
+			]
+		},
+		{
+			"id": "layout-loading",
+			"title": "Layouts: loading, keymaps, rows",
+			"implementations": [
+				{
+					"system": "android",
+					"paths": [
+						"{ergoptia.android}/src/keyboard/Layout.java",
+						"{ergoptia.android}/src/keyboard/Keylayout.java",
+						"{ergoptia.android}/src/keyboard/Board.java",
+						"{ergoptia.android}/src/keyboard/Rows.java"
+					]
+				},
+				{
+					"system": "ios",
+					"paths": ["{ergoptia.ios}/src/core/Layout.swift", "{ergoptia.ios}/src/core/Board.swift"]
+				},
+				{
+					"system": "macos+linux",
+					"paths": ["{layouts}/src/common", "{keyboard.package}/src/common/engine/keyboard_map.lua"]
+				},
+				{ "system": "linux", "paths": ["{layouts}/src/linux"] },
+				{ "system": "macos", "paths": ["{layouts}/src/macos"] },
+				{ "system": "windows", "paths": ["{layouts}/src/windows"] },
+				{ "system": "web", "paths": ["{layouts}/src/web"] }
+			],
+			"data": ["{layouts}/catalog"],
+			"vectors_folder": "{ergoptia.shared}/tests/corpus/layouts"
+		}
+	]
+}

@@ -7,7 +7,7 @@
  * The keycode -> finger/hand/home map used by the typing-heatmap dashboard used
  * to be a hand-copied literal `KEYCODE_DATA` array in state.js, with no
  * mechanism catching drift against the canonical
- * `_shared/layouts/data/keycodes/azerty.json`.
+ * `common/layouts/data/keycodes/azerty.json`.
  *
  * This test pins the fix:
  *   1. The generated `_generated/keycode_data.js` carries the exact
@@ -32,7 +32,7 @@ const { characterKeyFingers } = require('../lib/layouts/character-key-fingers.cj
 
 const ROOT = path.resolve(__dirname, '..', '..');
 
-const AZERTY_JSON = path.join(ROOT, 'apps/ergoptia/src/_shared/layouts/data/keycodes/azerty.json');
+const AZERTY_JSON = path.join(ROOT, 'apps/ergoptia/src/common/layouts/data/keycodes/azerty.json');
 const GENERATED_JS = repoPaths.abs('lab.ui', 'metrics_typing/_generated/keycode_data.js');
 const STATE_JS = repoPaths.abs('lab.ui', 'metrics_typing/state.js');
 const INDEX_HTML = repoPaths.abs('lab.ui', 'metrics_typing/index.html');

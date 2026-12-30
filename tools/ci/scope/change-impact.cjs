@@ -16,12 +16,13 @@
  *    and the data files they read).
  * 2. Safety rails: shared infrastructure (workflows, the manifests, the CI and
  *    library tools, the lockfile, toolchain pins) and every unclassified path run
- *    the full matrix. main, publishing runs and manual runs never narrow.
+ *    the full matrix. run-level.cjs says which runs may narrow at all.
  * 3. A dev push counts each part's changes (a Unit row, a lane's tail, a Common
  *    lot, the site chain) from the newest dev run that proved that part green
  *    (job-ledger.cjs). A part with a newer red runs again whole until a push
  *    makes it green, and the plan names that red; a queued push a newer one
- *    replaced is never lost.
+ *    replaced is never lost. A branch run counts them all from the point where
+ *    the branch left its base, and names what dev has red without running it more.
  * 4. A docs, site or driver file that another lane's sources read in a quoted
  *    string keeps that lane (the read guard of the former ci-path-scope).
  * 5. The plan is written to the run summary with the reason of every lane.
@@ -46,15 +47,25 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { manifest, rel, expand } = require('#paths');
+const { rel, expand } = require('#paths');
 const Features = require('../../test/lib/change-features.cjs');
 const UnitScope = require('./unit-scope.cjs');
 const Classes = require('./impact-classes.cjs');
 const Ledger = require('../verdicts/job-ledger.cjs');
 const CommonScope = require('./common-scope.cjs');
+const { narrowing } = require('./run-level.cjs');
+const { comparedWith, redsOfDev } = require('./branch-run.cjs');
 const PartPlan = require('./part-plan.cjs');
+const { APP_REL } = require('../../lib/paths.cjs');
+const {
+	CODE_FILE,
+	RELATIVE_REQUIRE,
+	DIRNAME_JOIN,
+	requiredFrom
+} = require('./script-requires.cjs');
 const { lotsOf } = require('./common-lots.cjs');
 const { summaryTable } = require('./plan-summary.cjs');
+const { idsByPath, manifestProjections } = require('./manifest-names.cjs');
 const Android = require('../../lib/android-app.cjs');
 const Ios = require('../../lib/ios-app.cjs');
 
@@ -67,7 +78,7 @@ const PHONES = Object.freeze({
 const REPO_ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const APP = Features.APP_ROOT;
-const SHARED_TREE = APP + '/_shared/';
+const SHARED_TREE = APP + '/common/';
 const { SHA_PATTERN } = Ledger;
 /**
  * The Common jobs of the site chain, in ci-common.yml order. Their success is
@@ -182,7 +193,8 @@ function classifyFile(file, { domains, closure, named, scriptLanes = null }) {
 	)
 		return result('infrastructure', [...LANES], true, [], 'shared infrastructure');
 	if (DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file)) {
-		const lanes = readers(namesOf(file));
+		// The application's folder is too broad a name to count as a read of its docs.
+		const lanes = readers(namesOf(file).filter((name) => name !== APP_REL));
 		return result('docs', lanes, false, [], lanes.length ? 'read by a lane source' : 'docs');
 	}
 	if (file.startsWith(APP + '/')) {
@@ -215,6 +227,8 @@ function result(kind, lanes, full, features, reason) {
 
 // The shared tree's tests build no page unless a site source names one.
 const SHARED_TEST = new RegExp('^' + SHARED_TREE + 'tests/');
+// Sources only a driver or a phone keyboard compiles or runs.
+const NATIVE_SOURCE = /\.(?:ahk|lua|swift|java|kt)$/;
 // Files a browser loads as they are: one in a driver tree still reaches a page.
 const WEB_ASSET = /\.(?:html?|css|m?js|cjs|svelte)$/;
 
@@ -226,11 +240,13 @@ const WEB_ASSET = /\.(?:html?|css|m?js|cjs|svelte)$/;
  * @param {Set<string>} ports.siteClosure Tools files the site jobs run.
  * @param {(file: string) => boolean} ports.siteRead Whether a site or web
  *   source reads the file (a quoted path, a glob over it or its manifest id).
+ * @param {string[]} [ports.testCounts] Generated site data where the number of tests
+ *   alone changed. Every added test moves it; Common checks it against its generator.
  * @returns {{site: boolean, reason: string}}
  */
 function classifySiteFile(
 	file,
-	{ siteClosure, siteRead, scriptLanes = null, siteScripts = false }
+	{ siteClosure, siteRead, scriptLanes = null, siteScripts = false, testCounts = [] }
 ) {
 	const verdict = (site, reason) => ({ site, reason });
 	const known = Classes.impactClass(file, { readers: () => [], featuresOf: () => [], scriptLanes });
@@ -241,6 +257,7 @@ function classifySiteFile(
 	if (file === 'package.json' && scriptLanes)
 		return verdict(siteScripts, siteScripts ? 'an npm script the site jobs run' : 'npm scripts');
 	if (Classes.BASELINE.test(file)) return verdict(false, 'a ratchet Common checks');
+	if (Classes.REGISTERS.includes(file)) return verdict(false, Classes.REGISTER_REASON);
 	if (
 		INFRASTRUCTURE_FILES.includes(file) ||
 		INFRASTRUCTURE_PREFIXES.some((p) => file.startsWith(p))
@@ -248,11 +265,16 @@ function classifySiteFile(
 		return verdict(true, 'shared infrastructure');
 	if (DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file))
 		return siteRead(file) ? verdict(true, 'read by a site source') : verdict(false, 'docs');
+	if (testCounts.includes(file)) return verdict(false, 'the number of tests the site states');
 	if (file.startsWith(SITE_PREFIX)) return verdict(true, 'site source');
 	if (Classes.HOTSTRING_DATA.test(file) || SHARED_TEST.test(file))
 		return siteRead(file)
 			? verdict(true, 'read by a site source')
 			: verdict(false, 'shared data no site page reads');
+	if (NATIVE_SOURCE.test(file) && file.startsWith(rel('packages') + '/'))
+		return siteRead(file)
+			? verdict(true, 'read by a site source')
+			: verdict(false, 'package driver source no site page reads');
 	if (Object.values(PHONES).some(({ scope }) => file.startsWith(scope.APP)))
 		return siteRead(file)
 			? verdict(true, 'read by a site source')
@@ -343,19 +365,6 @@ function planImpact(files, ports) {
 	};
 }
 
-/**
- * Whether a run may narrow its lanes: a non-publishing dev push or a pull
- * request. main, releases and manual runs keep their full selection.
- * @param {{event: string, ref: string, release: string}} run
- * @returns {{narrow: boolean, reason: string}}
- */
-function narrowing({ event, ref, release }) {
-	if (release !== 'false') return { narrow: false, reason: 'a publishing run runs every lane' };
-	if (event === 'pull_request') return { narrow: true, reason: 'pull request' };
-	if (event === 'push' && ref === 'refs/heads/dev') return { narrow: true, reason: 'dev push' };
-	return { narrow: false, reason: 'only a dev push or a pull request narrows the lanes' };
-}
-
 // ==================================================
 // ==================================================
 // ======= 3/ Repository ports ======================
@@ -380,10 +389,7 @@ function trackedUnder(prefix) {
 		.filter((line) => line !== '');
 }
 
-const CODE_FILE = /\.(?:cjs|mjs|js|sh|ps1|py)$/;
 const TOOLS_MENTION = /\{tools(?:\.[a-z]+)?\}\/[A-Za-z0-9_./-]+|tools\/[A-Za-z0-9_./-]+/g;
-const RELATIVE_REQUIRE = /(?:require\(|import\(|from\s)\s*['"](\.{1,2}\/[^'"]+)['"]/g;
-const DIRNAME_JOIN = /path\.(?:join|resolve)\(\s*__dirname\s*,([^)]*)\)/g;
 
 /**
  * The tools files a text names: tools/ paths, manifest placeholders, and
@@ -460,8 +466,10 @@ function npmScriptsOf(text, scripts) {
  * and post hooks, which npm runs around it), and the transitive requires of
  * every reached script. A data file a reached script names by its basename
  * joins too. Each script's own reads are computed once across closures.
- * @returns {(seeds: {text: string, from: string}[], options?: {through?: (file: string) => boolean}) => Set<string>}
- *   options.through decides whether a reached script's own reads join.
+ * @returns {(seeds: {text: string, from: string}[], options?: {through?: (file: string) => boolean,
+ *   skipped?: (file: string) => boolean}) => Set<string>}
+ *   options.through decides whether a reached script's own reads join;
+ *   options.skipped names the files that never join, nor what they read.
  */
 function toolCloser() {
 	const tools = toolsIndex(trackedUnder(rel('tools')));
@@ -493,11 +501,11 @@ function toolCloser() {
 			);
 		return spellings.get(file);
 	};
-	return (seeds, { through = () => true } = {}) => {
+	return (seeds, { through = () => true, skipped = () => false } = {}) => {
 		const reached = new Set();
 		const queue = [];
 		const reach = (file) => {
-			if (!reached.has(file)) {
+			if (!reached.has(file) && !skipped(file)) {
 				reached.add(file);
 				queue.push(file);
 			}
@@ -517,7 +525,7 @@ function toolCloser() {
 			if (CODE_FILE.test(file)) for (const word of spelledIn(file)) spelled.add(word);
 		for (const file of tools.files) {
 			if (reached.has(file) || CODE_FILE.test(file)) continue;
-			if (spelled.has(path.posix.basename(file))) reached.add(file);
+			if (spelled.has(path.posix.basename(file)) && !skipped(file)) reached.add(file);
 		}
 		return reached;
 	};
@@ -536,7 +544,7 @@ function readRepoFile(file) {
  * @returns {Record<string, Set<string>>}
  */
 function laneToolClosure(closeOver = toolCloser()) {
-	const sharedMentions = mentionsIn([APP + '/_shared', rel('packages')]);
+	const sharedMentions = mentionsIn([APP + '/common', rel('packages')]);
 	const common = commonChecks();
 	const closure = {};
 	for (const lane of LANES) {
@@ -544,17 +552,21 @@ function laneToolClosure(closeOver = toolCloser()) {
 			rel('github.workflows', 'ci-' + lane + '.yml'),
 			rel('github') + '/actions/build-' + lane + '/action.yml'
 		];
-		closure[lane] = closeOver([
-			...entries.map((entry) => ({ text: readRepoFile(entry), from: entry })),
+		closure[lane] = closeOver(
+			[
+				...entries.map((entry) => ({ text: readRepoFile(entry), from: entry })),
+				{
+					text: [...sharedMentions, ...mentionsIn([APP + '/' + lane])].join('\n'),
+					from: 'package.json'
+				}
+			],
 			{
-				text: [...sharedMentions, ...mentionsIn([APP + '/' + lane])].join('\n'),
-				from: 'package.json'
+				skipped: unexecuted(
+					common,
+					entries.flatMap((entry) => executedBy(readRepoFile(entry), entry))
+				)
 			}
-		]);
-		const executed = requiredFrom(
-			entries.flatMap((entry) => executedBy(readRepoFile(entry), entry))
 		);
-		for (const file of common) if (!executed.has(file)) closure[lane].delete(file);
 	}
 	return closure;
 }
@@ -570,9 +582,11 @@ function commonChecks() {
 	const { checks } = require('../../test/lib/js-feature-inventory.cjs').loadInventory(REPO_ROOT);
 	return new Set([
 		...checks.flatMap((check) => check.args.filter((arg) => CODE_FILE.test(arg))),
-		...['browser', 'features', 'run-js-suite.cjs', 'verify-change.cjs'].flatMap((name) =>
+		...['features', 'run-js-suite.cjs', 'verify-change.cjs'].flatMap((name) =>
 			trackedUnder(rel('tools.test') + '/' + name)
-		)
+		),
+		// The baselines beside the browser tests are read by those a job runs.
+		...trackedUnder(rel('tools.test') + '/browser').filter((file) => CODE_FILE.test(file))
 	]);
 }
 
@@ -588,26 +602,15 @@ function executedBy(text, from) {
 	];
 }
 
-/** Those files and what they require, transitively. */
-function requiredFrom(files) {
-	const reached = new Set();
-	const queue = [...files];
-	while (queue.length > 0) {
-		const file = queue.pop();
-		if (reached.has(file)) continue;
-		reached.add(file);
-		if (!CODE_FILE.test(file)) continue;
-		for (const [, target] of readRepoFile(file).matchAll(RELATIVE_REQUIRE)) {
-			const joined = path.posix.join(path.posix.dirname(file), target);
-			for (const suffix of ['', '.cjs', '.js', '.mjs'])
-				if (
-					fs.existsSync(path.join(REPO_ROOT, joined + suffix)) &&
-					path.posix.extname(joined + suffix)
-				)
-					queue.push(joined + suffix);
-		}
-	}
-	return reached;
+/**
+ * The checks of Common that some jobs do not run, though what they read names them.
+ * @param {Set<string>} common From commonChecks.
+ * @param {string[]} commands What the jobs run, from executedBy.
+ * @returns {(file: string) => boolean}
+ */
+function unexecuted(common, commands) {
+	const executed = requiredFrom(commands, REPO_ROOT);
+	return (file) => common.has(file) && !executed.has(file);
 }
 
 /** The web source root: the site and the shared web modules beside it. */
@@ -642,9 +645,10 @@ function siteJobsText(text) {
  */
 function siteToolClosure(closeOver = toolCloser()) {
 	const workflow = rel('github.workflows', 'ci-common.yml');
+	const jobs = siteJobsText(readRepoFile(workflow));
 	return closeOver(
 		[
-			{ text: siteJobsText(readRepoFile(workflow)), from: workflow },
+			{ text: jobs, from: workflow },
 			// Its comments name maintainer tools a folder move uses; the build runs none.
 			...SITE_CONFIG_FILES.map((file) => ({
 				text: readRepoFile(file).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, ''),
@@ -657,7 +661,10 @@ function siteToolClosure(closeOver = toolCloser()) {
 		{
 			// The shared infrastructure's path tables name every maintainer tool in
 			// prose, and a change to it runs the chain whatever it reads.
-			through: (file) => !INFRASTRUCTURE_PREFIXES.some((prefix) => file.startsWith(prefix))
+			through: (file) => !INFRASTRUCTURE_PREFIXES.some((prefix) => file.startsWith(prefix)),
+			// A web source names the selection of the checks in a comment, and through it
+			// every driver test tool: each AutoHotkey test ran the whole site (2026-12-29).
+			skipped: unexecuted(commonChecks(), executedBy(jobs, workflow))
 		}
 	);
 }
@@ -740,34 +747,6 @@ function quotedReadsOf(text, spellings) {
 }
 
 /**
- * The manifest anchor ids of each repository path. A driver reads a
- * folder through its id (repo_paths.dir('docs.memory')) as well as its path.
- * @returns {Map<string, string[]>} Path to ids.
- */
-function idsByPath() {
-	const byPath = new Map();
-	// A bare root id (site, docs, tools) is a common word, not a read of the folder.
-	for (const id of Object.keys(manifest.anchors)) {
-		const target = rel(id);
-		if (!byPath.has(target)) byPath.set(target, []);
-		byPath.get(target).push(id);
-	}
-	return byPath;
-}
-
-/** The generated projections of the manifest, which spell every path without reading it. */
-function manifestProjections(roots) {
-	try {
-		return git(['grep', '-l', '-F', 'AUTO-GENERATED from manifest/paths.json', '--', ...roots])
-			.split('\n')
-			.filter((line) => line !== '');
-	} catch (error) {
-		if (error.status === 1) return [];
-		throw error;
-	}
-}
-
-/**
  * The lanes that execute a file reading a path, and whether it is shared code.
  * @param {string} reader Repo-relative path of the reading file.
  * @returns {{lanes: string[], shared: boolean}}
@@ -797,7 +776,7 @@ function quotedReadPort(files) {
 	const spelled = new Set(names.flatMap((name) => [name, ...(ids.get(name) || [])]));
 	const roots = [
 		...LANES.map((lane) => APP + '/' + lane),
-		APP + '/_shared',
+		APP + '/common',
 		rel('packages'),
 		...LANES.map((lane) => rel('github.workflows', 'ci-' + lane + '.yml'))
 	];
@@ -829,6 +808,7 @@ function quotedReadPort(files) {
 		for (const read of quotedReadsOf(line.slice(nul + 1), spelled)) {
 			// A read counts for the path it names and for every folder above it.
 			for (const name of prefixesOf(read)) {
+				if (Classes.isPlainWord(name, line)) continue;
 				if (!laneReads.has(name)) laneReads.set(name, new Set());
 				for (const lane of lanes) laneReads.get(name).add(lane + (shared ? ':shared' : ''));
 			}
@@ -914,7 +894,7 @@ function siteReadPort(files, siteClosure) {
 	// package's own) read nothing for a page.
 	const code = ['js', 'cjs', 'mjs', 'ts', 'svelte', 'html'];
 	const roots = [
-		...[WEB_ROOT, APP + '/_shared', rel('packages')].flatMap((root) =>
+		...[WEB_ROOT, APP + '/common', rel('packages')].flatMap((root) =>
 			code.map((extension) => ':(glob)' + root + '/**/*.' + extension)
 		),
 		...SITE_CONFIG_FILES,
@@ -961,6 +941,21 @@ function siteReadPort(files, siteClosure) {
 	return (file) => reads.some((read) => siteStringReads(read, file) || idsOf(file).includes(read));
 }
 
+let closures = null;
+/**
+ * The tools files each lane and the site jobs run. They depend on the checkout
+ * alone, not on the changed files, so one process reads it once: a planner
+ * check that plans forty pushes read every tool forty times.
+ * @returns {{closure: Record<string, Set<string>>, siteClosure: Set<string>}}
+ */
+function treeClosures() {
+	if (closures === null) {
+		const closeOver = toolCloser();
+		closures = { closure: laneToolClosure(closeOver), siteClosure: siteToolClosure(closeOver) };
+	}
+	return closures;
+}
+
 /**
  * The repository ports for a set of changed files.
  * @param {string[]} files Changed files.
@@ -980,18 +975,27 @@ function repositoryPorts(files, base = null) {
 			docs(file) ||
 			Classes.HOTSTRING_DATA.test(file) ||
 			SHARED_TEST.test(file) ||
+			(NATIVE_SOURCE.test(file) && file.startsWith(rel('packages') + '/')) ||
 			(file.startsWith(SHARED_TREE) && (file.endsWith('.ahk') || file.endsWith('.lua')))
 	);
-	const closeOver = toolCloser();
-	const siteClosure = siteToolClosure(closeOver);
+	const { closure, siteClosure } = treeClosures();
 	return {
 		domains: Features.featureDomains(REPO_ROOT),
-		closure: laneToolClosure(closeOver),
+		closure,
 		named: quotedReadPort(guarded),
 		siteClosure,
 		siteRead: siteReadPort(siteGuarded, siteClosure),
-		...(files.includes('package.json') && base !== null ? scriptPorts(base) : {})
+		...(files.includes('package.json') && base !== null ? scriptPorts(base) : {}),
+		testCounts: base === null ? [] : files.filter((file) => testCountsAlone(file, base))
 	};
+}
+
+/** Whether a site data file differs from a base by the number of tests alone. */
+function testCountsAlone(file, base) {
+	if (!Classes.COUNTED_DATA.includes(file) || !fs.existsSync(path.join(REPO_ROOT, file)))
+		return false;
+	if (git(['ls-tree', '--name-only', base, '--', file]) === '') return false;
+	return Classes.sameButTestCounts(git(['show', base + ':' + file]), readRepoFile(file));
 }
 
 /**
@@ -1041,6 +1045,19 @@ function changedSince(base) {
 		.filter((line) => line !== '');
 }
 
+/** A branch name Git takes that is no option and holds no range. */
+const BRANCH_NAME = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]*$/;
+
+/**
+ * Where HEAD left a branch of the remote.
+ * @param {string} branch
+ * @returns {string} The commit both hold.
+ */
+function forkPoint(branch) {
+	if (!BRANCH_NAME.test(branch)) throw new Error('Invalid base branch: ' + branch);
+	return git(['merge-base', 'refs/remotes/origin/' + branch, 'HEAD']).trim();
+}
+
 // ==================================================
 // ==================================================
 // ======= 4/ CI entry point ========================
@@ -1060,21 +1077,18 @@ function selectedLanes(env) {
 }
 
 /**
- * Reads what proves each part: the pull request's base for all of them, or the
- * ledger of the last dev runs.
+ * Reads what proves each part: the base of a pull request or of a branch for
+ * all of them, or the ledger of the last dev runs.
  */
-function partLedger(env, io, repo, lots) {
-	const parts = PartPlan.runParts(lots);
-	if (env.CI_EVENT !== 'pull_request')
+function partLedger(env, io, repo, parts) {
+	if (env.CI_EVENT === 'push')
 		return Ledger.readLedger(env.GITHUB_REPOSITORY, parts, {
 			readApi: io.readApi,
 			readApis: io.readApis,
 			descends: (sha) => repo.changedSince(sha) !== null
 		});
-	if (!SHA_PATTERN.test(env.CI_PR_BASE || '')) throw new Error('Invalid pull request base.');
-	return Object.fromEntries(
-		Object.keys(parts).map((part) => [part, { base: env.CI_PR_BASE, run: '', red: null }])
-	);
+	const base = comparedWith(env, repo);
+	return Object.fromEntries(Object.keys(parts).map((part) => [part, { base, run: '', red: null }]));
 }
 
 /** Decides the site chain, and the run whose tested site a skipped one reuses. */
@@ -1091,9 +1105,9 @@ function planSite(entry, planOf, event) {
 	site.reason =
 		(state.plan === null ? '' : state.plan.siteReason + ', ') +
 		state.reason +
-		'; the deployment reuses the site that run tested';
-	// A pull request never deploys, so it names no run to reuse.
-	if (event !== 'pull_request') Object.assign(site, { run: entry.run, sha: entry.base });
+		(event === 'workflow_dispatch' ? '' : '; the deployment reuses the site that run tested');
+	// A pull request or a branch never deploys, so it names no run to reuse.
+	if (event === 'push') Object.assign(site, { run: entry.run, sha: entry.base });
 	return site;
 }
 
@@ -1129,10 +1143,11 @@ function completePlan(selected, reason) {
 	};
 }
 
-/** The decisions of a dev push or a pull request. */
+/** The decisions of a dev push, a pull request or a branch run. */
 function narrowedPlan(env, io, repo, selected) {
 	const lots = lotsOf(env.CI_REF);
-	const ledger = partLedger(env, io, repo, lots);
+	const parts = PartPlan.runParts(lots);
+	const ledger = partLedger(env, io, repo, parts);
 	// One changed-file set per distinct proof.
 	const plans = new Map();
 	const planOf = (base) => {
@@ -1167,7 +1182,13 @@ function narrowedPlan(env, io, repo, selected) {
 	});
 	if (ledger.site.red !== null) common.reds.push(ledger.site.red.job);
 	const features = [...plans.values()].flatMap((plan) => plan?.features || []);
-	return { lanes, site, android, ios, common, features: [...new Set(features)].sort() };
+	const plan = { lanes, site, android, ios, common, features: [...new Set(features)].sort() };
+	if (env.CI_EVENT !== 'workflow_dispatch') return plan;
+	return {
+		...plan,
+		base: { branch: env.CI_BASE_BRANCH, sha: ledger.site.base },
+		devReds: redsOfDev(env, io, repo, parts, plan)
+	};
 }
 
 /**
@@ -1193,12 +1214,18 @@ function narrowedPlan(env, io, repo, selected) {
 function main(env, io) {
 	const repo = io.repo || {
 		changedSince,
+		forkPoint,
 		repositoryPorts,
 		unitScope: repositoryUnitScope,
 		commonChecks: repositoryChecks
 	};
 	const selected = selectedLanes(env);
-	const scope = narrowing({ event: env.CI_EVENT, ref: env.CI_REF, release: env.CI_RELEASE });
+	const scope = narrowing({
+		event: env.CI_EVENT,
+		ref: env.CI_REF,
+		release: env.CI_RELEASE,
+		scope: env.CI_SCOPE
+	});
 	const plan = scope.narrow
 		? narrowedPlan(env, io, repo, selected)
 		: completePlan(selected, scope.reason);
@@ -1226,6 +1253,8 @@ function main(env, io) {
 	}
 	io.log('Common site chain ' + (site.runs ? 'runs' : 'skipped') + ': ' + site.reason + '.');
 	for (const red of reds) io.log('Still red from an older run, run again whole: ' + red + '.');
+	for (const { jobs, run } of (plan.devReds || []).filter(({ runs }) => runs))
+		io.log('Red on dev too (run ' + run + '): ' + jobs.join(', ') + '.');
 	io.summary(summaryTable(scope, plan, reds));
 	for (const lane of LANES) io.output('lane_' + lane + '=' + String(lanes[lane].runs) + '\n');
 	for (const lane of LANES) {
@@ -1303,6 +1332,8 @@ module.exports = {
 	DOCS_PREFIXES,
 	classifyFile,
 	classifySiteFile,
+	WEB_ASSET,
+	treeClosures,
 	siteStringReads,
 	siteReadPort,
 	siteToolClosure,
@@ -1315,7 +1346,6 @@ module.exports = {
 	toolsNamedBy,
 	npmScriptsOf,
 	planImpact,
-	narrowing,
 	laneToolClosure,
 	quotedReadPort,
 	toolsIndex,

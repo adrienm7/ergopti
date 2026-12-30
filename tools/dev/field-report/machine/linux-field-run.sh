@@ -6,7 +6,7 @@
 # DESCRIPTION:
 # Asks the running Linux daemon to run its Debug field checks with no window
 # (apps/ergoptia/src/linux/diagnostics/engine/field_run/field_run.lua, on the shared protocol
-# apps/ergoptia/src/_shared/diagnostics/data/field_run_protocol.json and the Linux steps
+# apps/ergoptia/src/common/diagnostics/data/field_run_protocol.json and the Linux steps
 # file it names): it writes the request into the folder of the daemon that is
 # ready, waits for the done marker or a refusal, copies the
 # results into the report and prints one mark per step, the macOS collector's
@@ -28,7 +28,7 @@
 # XDG_RUNTIME_DIR), the ready, request, refused, results and done names, the
 # every-step word, the schema and the default deadline, one per line, as the driver resolves them.
 field_run_layout() {
-	local driver_root="$1/apps/ergoptia/src/linux" shared="$1/apps/ergoptia/src/_shared"
+	local driver_root="$1/apps/ergoptia/src/linux" shared="$1/apps/ergoptia/src/common"
 	# luajit -e takes no script arguments: the roots travel in the environment.
 	FIELD_RUN_CLONE_ROOT="$1" FIELD_RUN_DRIVER_ROOT="$driver_root" FIELD_RUN_SHARED_ROOT="$shared" \
 	LUA_PATH="$driver_root/?.lua;$driver_root/?/init.lua;$shared/?.lua;$shared/?/init.lua;;" luajit -e '
@@ -48,13 +48,13 @@ field_run_ready_pid() {
 	[ -n "${pid}" ] && kill -0 "${pid}" 2>/dev/null && printf '%s\n' "${pid}"
 }
 
-# Installs Ergopti's Python before the field run, so the composer check runs
+# Installs the app's Python before the field run, so the composer check runs
 # without a click: the maintainer who runs the collector gave the consent, said
 # in one line before the download. A failure is printed and the composer check
 # then reports SKIP python_not_installed with its reason.
 # $1 the clone root. Prints field_python=installed or field_python=<code>.
 field_linux_ensure_python() {
-	local driver_root="$1/apps/ergoptia/src/linux" shared="$1/apps/ergoptia/src/_shared"
+	local driver_root="$1/apps/ergoptia/src/linux" shared="$1/apps/ergoptia/src/common"
 	LUA_PATH="$driver_root/?.lua;$driver_root/?/init.lua;$shared/?.lua;$shared/?/init.lua;;" luajit -e '
 		local uv = require("luv")
 		-- This process owns the trusted command resolver, as the daemon owns its own.

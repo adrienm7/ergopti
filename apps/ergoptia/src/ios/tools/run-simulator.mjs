@@ -16,6 +16,8 @@
  *    keyboard that ends leaves nothing on the screen.
  * 4. Every step has a time of its own, so that one that hangs leaves a log and
  *    not a canceled job.
+ * 5. The build goes on after an error and names every one: a hosted Mac may take
+ *    an hour to come, too long to learn of one fault at a time.
  *
  * USAGE: node run-simulator.mjs [device type]...
  * ==============================================================================
@@ -35,8 +37,11 @@ const RESULTS = path.join(OUT, 'results');
 const SHOTS = path.join(OUT, 'shots');
 const DEVICES = ['iPhone 17', 'iPad Air 11-inch (M3)'];
 const MAX_OUTPUT = 1 << 28;
-/** The end of the keyboard's log is enough to see how it stopped. */
-const LOG_LINES = 1500;
+/**
+ * How many lines are shown: the end of the keyboard's log is enough to see how it stopped, and the steps named as
+ * failed come after the errors that made them fail.
+ */
+const SHOWN = { log: 1500, failures: 60 };
 const MINUTE = 60_000;
 /** The longest each step may last: a hosted Intel Mac took 75 s, then over 180 s, to install the app. */
 const LIMITS = { command: 8 * MINUTE, boot: 15 * MINUTE, build: 10 * MINUTE, tests: 22 * MINUTE };
@@ -77,8 +82,11 @@ async function xcodebuild(name, args, timeout) {
 		console.log(`${name}: ${Math.round((Date.now() - started) / 1000)} s`);
 	} catch (error) {
 		fs.writeFileSync(log, `${error.stdout}\n${error.stderr}`);
-		const lines = `${error.stdout}`.split('\n').filter((line) => /error:|failed/.test(line));
-		console.error([...new Set(lines)].slice(0, 60).join('\n'));
+		const lines = [...new Set(`${error.stdout}`.split('\n'))];
+		const errors = lines.filter((line) => line.includes('error:'));
+		const failures = lines.filter((line) => !line.includes('error:') && line.includes('failed'));
+		// Every error, in whichever file; what failed because of them is only the end of the story.
+		console.error([...errors, ...failures.slice(0, SHOWN.failures)].join('\n'));
 		throw new Error(`${name} ${error.killed ? 'was stopped' : 'failed'}, see ${log}`, {
 			cause: error.code
 		});
@@ -155,7 +163,7 @@ function diagnose(name, device) {
 			),
 			ask('log', 'show', '--style', 'compact', '--info', '--last', '30m', '--predicate', predicate)
 				.split('\n')
-				.slice(-LOG_LINES)
+				.slice(-SHOWN.log)
 				.join('\n')
 		].join('\n\n')
 	);
@@ -230,6 +238,9 @@ await xcodebuild(
 		'build-for-testing',
 		...project,
 		...['-destination', 'generic/platform=iOS Simulator'],
+		// Xcode then builds the other files and targets, and the compiler checks the other files of its batch.
+		'-IDEBuildingContinueBuildingAfterErrors=YES',
+		'OTHER_SWIFT_FLAGS=$(inherited) -continue-building-after-errors', // system-api: a build setting of Xcode
 		'CODE_SIGN_IDENTITY=-',
 		'ONLY_ACTIVE_ARCH=YES',
 		`ARCHS=${process.arch === 'arm64' ? 'arm64' : 'x86_64'}`

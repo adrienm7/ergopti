@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 global _GSWO_Handles := []
 global _GSWO_Terminals := []
 global _GSWO_ExistingFiles := Map()
@@ -625,9 +627,9 @@ _GSWO_WaitCalls(Calls) {
 _GSWO_NativeTaskReportsExactlyOnce() {
 	Ran := [], Calls := []
 	Handle := _GestureScreenshotSpawnNative(_GSWO_NativeCapture.Bind(Ran), _GSWO_NativeDone.Bind(Calls))
-	AssertTrue(Handle.start(), "the in-process capture must start")
-	AssertEqual(0, Ran.Length, "start must defer the capture to its own timer thread")
-	AssertFalse(Handle.start(), "a started capture must refuse a second start")
+	TestTimersHeld(() => (AssertTrue(Handle.start(), "the in-process capture must start"),
+		AssertEqual(0, Ran.Length, "start must defer the capture to its own timer thread"),
+		AssertFalse(Handle.start(), "a started capture must refuse a second start")))
 	_GSWO_WaitCalls(Calls)
 	AssertEqual(1, Ran.Length, "the capture must run exactly once")
 	AssertEqual(1, Calls.Length, "the capture must report exactly once")
@@ -635,8 +637,8 @@ _GSWO_NativeTaskReportsExactlyOnce() {
 
 	Ran := [], Calls := []
 	Handle := _GestureScreenshotSpawnNative(_GSWO_NativeCapture.Bind(Ran), _GSWO_NativeDone.Bind(Calls))
-	AssertTrue(Handle.start())
-	AssertEqual(1, Handle.requestTerminate(), "a pending capture must return an exact quiescence receipt")
+	TestTimersHeld(() => (AssertTrue(Handle.start()),
+		AssertEqual(1, Handle.requestTerminate(), "a pending capture must return an exact quiescence receipt")))
 	_GSWO_WaitCalls(Calls)
 	AssertEqual(0, Ran.Length, "a capture terminated before its timer must never read the screen")
 	AssertEqual(1, Calls.Length, "a terminated capture must still report once so its job is reaped")

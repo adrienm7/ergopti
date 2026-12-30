@@ -4,9 +4,9 @@
 --- MODULE: Dynamic Hotstrings Prefix Corpus Consumer (Hammerspoon)
 --- DESCRIPTION:
 --- Loads the shared cross-driver corpus from
---- _shared/tests/corpus/dynamic_hotstrings/prefix_vectors.json and validates
+--- common/tests/corpus/dynamic_hotstrings/prefix_vectors.json and validates
 --- it against the shared reference implementation itself
---- (_shared/hotstrings/engine/dynamic/core.lua) — the same module macOS's
+--- (common/hotstrings/engine/dynamic/core.lua) — the same module macOS's
 --- rules_engine.lua delegates to at runtime. Pinning the corpus against the
 --- reference (rather than a driver-local reimplementation) proves the corpus
 --- itself is correct; the AHK half in

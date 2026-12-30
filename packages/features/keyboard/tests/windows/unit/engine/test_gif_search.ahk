@@ -4,7 +4,7 @@
 ; MODULE: GIF Search On Windows
 ; DESCRIPTION:
 ; The session of the page (keyboard/engine/gifs/session.ahk) answers
-; _shared/tests/corpus/keyboard/gif_session_vectors.json, which macOS and Linux replay
+; common/tests/corpus/keyboard/gif_session_vectors.json, which macOS and Linux replay
 ; too; its window opens, keeps the choices and the sealed key in one file, follows its
 ; requests to their end, and copies nothing but a picture.
 ; ==============================================================================
@@ -30,7 +30,7 @@ class _GIF_Host {
 }
 
 _GIF_Shared(Relative) {
-	return JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\" . Relative, "UTF-8"))
+	return JsonParse(FileRead(A_ScriptDir . "\..\..\common\" . Relative, "UTF-8"))
 }
 
 ; A computer that answers as the test says.

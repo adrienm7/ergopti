@@ -111,7 +111,7 @@ function M.scope(rules, token)
 	end)
 end
 
---- Proves that no bare or foreign Ergopti runtime reference can be deployed.
+--- Proves that no bare or foreign app runtime reference can be deployed.
 --- @param rule table One centrally gated managed rule.
 --- @param token string Token declared by the rule tag.
 --- @return boolean valid Whether every runtime reference uses the exact token.
@@ -119,13 +119,13 @@ end
 function M.validate_scoped(rule, token)
 	return M.walk(rule, function(_holder, name, path)
 		if LeaseContract.is_runtime_logical_name(name) then
-			return false, string.format("%s retains bare Ergopti runtime variable '%s'", path, name)
+			return false, string.format("%s retains bare app runtime variable '%s'", path, name)
 		end
 		if not LeaseContract.is_runtime_variable_namespace_name(name) then return true end
 		local _logical_name, runtime_token = LeaseContract.parse_runtime_variable_name(name)
 		if runtime_token ~= token then
 			return false, string.format(
-				"%s contains foreign or malformed Ergopti runtime variable '%s'",
+				"%s contains foreign or malformed app runtime variable '%s'",
 				path,
 				name
 			)

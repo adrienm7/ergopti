@@ -221,6 +221,10 @@ function runShard({ runtime, driverRoot, files, receipt = true, shuffle = null, 
 	const list = path.join(folder, 'files.txt');
 	const redFile = path.join(folder, 'red.txt');
 	fs.writeFileSync(list, `${files.join('\n')}\n`, 'utf8');
+	// The distribution containers of CI and every Mac name a temporary folder of
+	// their own, most local hosts none: a test that looked in /tmp was red in CI alone.
+	const temporary = path.join(folder, 'tmp');
+	fs.mkdirSync(temporary);
 	const seen = runtime.wsl ? wslPath(folder) : folder;
 	const inside = (name) => (runtime.wsl ? `${seen}/${name}` : path.join(seen, name));
 	const args = [RUNNER, `--files=${inside('files.txt')}`];
@@ -245,7 +249,7 @@ function runShard({ runtime, driverRoot, files, receipt = true, shuffle = null, 
 	return new Promise((resolve) => {
 		const child = spawn(command, argv, {
 			cwd: driverRoot,
-			env: host?.env || process.env,
+			env: host?.env || { ...process.env, TMPDIR: temporary },
 			stdio: ['ignore', 'pipe', 'pipe'],
 			windowsHide: true
 		});

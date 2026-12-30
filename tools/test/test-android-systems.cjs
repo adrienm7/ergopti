@@ -14,6 +14,8 @@
  *    arrow and its globe in the keyboard's own window and announces them as a
  *    caption bar, so the last row lay under them and no test could see it.
  * 2. The emulator ran on Android 14 alone.
+ * 3. The phones install no package. A script of theirs came to load one through the
+ *    build of the app, and stopped on every system before it did anything.
  * ==============================================================================
  */
 
@@ -22,6 +24,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -34,9 +37,12 @@ const { frameTimes, memoryOf, processorOf, spread } = require(
 );
 const { stepsOf, table } = require(path.join(TOOLS, 'measure-opening.cjs'));
 const { numbers } = require(path.join(TOOLS, 'build-bundle.cjs'));
-const { groups, roles, typed, uinput } = require(path.join(TOOLS, 'type-with-keyboard.cjs'));
+const { emptied, groups, roles, typed, uinput } = require(
+	path.join(TOOLS, 'type-with-keyboard.cjs')
+);
 const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
+const FAKE_PHONE = path.join(__dirname, 'lib', 'android-fake-phone.cjs');
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
 
 /** An answer of the probe: a window 1000 wide that ends at 2000, with one key on its last row. */
@@ -203,6 +209,61 @@ function checkWorse() {
 	assert.deepEqual(Compared.worse(did(0, 0), did(all)), ['deed']);
 }
 
+/** Each thing is tried as often with each keyboard, and a tool that lacks time says so instead of being stopped. */
+function checkCounted() {
+	const visits = [
+		{ deeds: ['opens', 'leaves'], visit: () => [true, false] },
+		{ deeds: ['turns'], visit: () => [null] }
+	];
+	const all = Compared.TIMES;
+	assert.deepEqual(
+		Compared.count(visits, 34, () => false),
+		{
+			counts: {
+				opens: { good: all, tried: all },
+				leaves: { good: 0, tried: all },
+				turns: { good: 0, tried: 0 }
+			},
+			whole: true
+		}
+	);
+	let asked = 0;
+	const late = () => asked++ === 2;
+	const { counts, whole } = Compared.count(visits, 34, late);
+	assert.deepEqual([counts.opens, whole], [{ good: 2, tried: 2 }, false]);
+	const deeds = Compared.VISITS.flatMap((one) => one.deeds);
+	assert.equal(deeds.length, 4, 'what the two keyboards are compared on');
+	assert.equal(new Set(deeds).size, deeds.length);
+	const { steps } = yaml('github.workflows', 'android-emulator.yml').jobs.type;
+	const step = steps.find(({ run }) => run?.includes('compare-keyboards.cjs'));
+	assert.ok(Compared.GIVEN_MS < step['timeout-minutes'] * 60000, 'it ends before it is stopped');
+}
+
+/** The comparison on a phone that turns, or that stays upright. */
+const onAFakePhone = (how) =>
+	spawnSync(process.execPath, [FAKE_PHONE, path.join(TOOLS, 'compare-keyboards.cjs'), how], {
+		encoding: 'utf8'
+	});
+
+/** The comparison leaves for the Home screen from a page on its side, or says that it tried nothing. */
+function checkTurnsOfTheComparison() {
+	const { status, stdout, stderr } = onAFakePhone('turns');
+	assert.equal(status, 0, stderr);
+	const { counts, left } = JSON.parse(stdout);
+	assert.ok(left.length >= Compared.TIMES, 'the Home screen is visited');
+	assert.ok(
+		left.every((side) => side),
+		'each time from a page on its side'
+	);
+	for (const [deed, { good, tried }] of Object.entries(counts))
+		assert.deepEqual([good, tried], [Compared.TIMES, Compared.TIMES], deed);
+	const stuck = onAFakePhone('stays');
+	assert.notEqual(stuck.status, 0, 'a phone that does not turn proves nothing');
+	assert.match(stuck.stderr, /The screen side never came/);
+	const none = { good: 0, tried: 0 };
+	assert.deepEqual(Compared.untried({ a: none, b: { good: 0, tried: 1 } }), ['a']);
+}
+
 /** The bundle is linked with the numbers aapt gave: a line that is not understood would lose one. */
 function checkNumbers() {
 	const found = numbers(
@@ -237,6 +298,42 @@ function checkSystems() {
 		'measure-opening.cjs'
 	])
 		assert.ok(commands.includes(script), script);
+}
+
+/** Loads one script as a phone does: whatever is found in a folder of packages is as absent. */
+const LOAD_WITHOUT_PACKAGES = `
+	const Module = require('node:module');
+	const { sep } = require('node:path');
+	const find = Module._resolveFilename;
+	Module._resolveFilename = (name, ...rest) => {
+		const file = find(name, ...rest);
+		if (file.includes(sep + 'node_modules' + sep)) throw new Error('a phone has no package ' + name);
+		return file;
+	};
+	require(process.argv[1]);
+`;
+const loadWithoutPackages = (file) =>
+	spawnSync(process.execPath, ['-e', LOAD_WITHOUT_PACKAGES, file], { encoding: 'utf8' });
+
+/** Every script of a job that installs no package loads without any. */
+function checkWithoutPackages() {
+	const refused = loadWithoutPackages(require.resolve('yaml'));
+	assert.match(refused.stderr, /a phone has no package/, 'a package is out of reach');
+	const { jobs } = yaml('github.workflows', 'android-emulator.yml');
+	const bare = Object.values(jobs)
+		.map(({ steps }) => steps.map(({ run }) => run ?? '').join('\n'))
+		.filter((commands) => !/^\s*npm ci\b/m.test(commands));
+	assert.ok(bare.length > 0, 'the phones install no package');
+	const scripts = bare.flatMap((commands) =>
+		[...commands.matchAll(/\bnode (\S+\.[cm]js)\b/g)].map(([, script]) => script)
+	);
+	assert.ok(scripts.length > 0, 'the phones run scripts');
+	for (const script of scripts) {
+		const [file, ...others] = fs.globSync(script, { cwd: repoPaths.REPO_ROOT });
+		assert.ok(file && others.length === 0, `${script}: one file was expected`);
+		const { status, stderr } = loadWithoutPackages(path.join(repoPaths.REPO_ROOT, file));
+		assert.equal(status, 0, `${file} does not load on a phone:\n${stderr}`);
+	}
 }
 
 /** What Android prints of its frames, its memory and its processes is read as it means. */
@@ -300,6 +397,9 @@ function checkStrokes() {
 	);
 	const later = order.slice(locks + 1).flatMap(({ settings }) => settings);
 	assert.ok(locks > 0 && !later.includes('turn-off:roles'), 'The roles stay on after Caps Lock');
+	// Android 8 lost the first letter of a line struck in the very moment its field was emptied
+	assert.ok(emptied(26) > 0);
+	assert.equal(emptied(35), 0, 'the keyboard plugged there comes seconds later');
 	const [plugged, ...rest] = uinput(lines[0].strokes);
 	const first = rest.find(({ command }) => command === 'inject');
 	assert.ok(rest.every(({ command }) => ['delay', 'inject'].includes(command)));
@@ -356,8 +456,13 @@ checkCrashes();
 checkDrawn();
 checkKeyed();
 checkWorse();
+checkCounted();
+checkTurnsOfTheComparison();
 checkNumbers();
 checkSystems();
+checkWithoutPackages();
 checkMeasures();
 checkBundleUpload();
-console.log('Android systems: the bar, the crashes, the bundle and the systems tried OK');
+console.log(
+	'Android systems: the bar, the crashes, the bundle, the systems tried and what the phones load OK'
+);

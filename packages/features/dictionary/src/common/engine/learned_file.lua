@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/learned_file.lua
+--- common/dictionary/engine/learned_file.lua
 
 --- ==============================================================================
 --- MODULE: File of the Learned Words (Shared)

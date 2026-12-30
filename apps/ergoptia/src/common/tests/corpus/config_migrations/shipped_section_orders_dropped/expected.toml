@@ -1,0 +1,13 @@
+# common/tests/corpus/config_migrations/shipped_section_orders_dropped/expected.toml
+
+[_meta]
+schema_version = 33
+
+[hotstrings]
+cascade_max_arrows = 3
+
+[hotstrings.rolls]
+enabled = true
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

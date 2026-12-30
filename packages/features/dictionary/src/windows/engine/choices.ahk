@@ -4,7 +4,7 @@
 ; MODULE: What The User Asked Of The Words (Windows)
 ; DESCRIPTION:
 ; What the settings of the dictionary group mean, as
-; _shared/dictionary/engine/choices.lua says it for macOS and Linux: whether the
+; common/dictionary/engine/choices.lua says it for macOS and Linux: whether the
 ; words are needed at all, which ends of a word may correct it and what the
 ; bubble under the caret may offer. The settings are the phone's (manifest
 ; section hotstrings.dictionary).

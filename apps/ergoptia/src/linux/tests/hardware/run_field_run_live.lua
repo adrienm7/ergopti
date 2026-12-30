@@ -114,7 +114,7 @@ if not check(read(ready) ~= nil, "the daemon host publishes its field run sessio
 	os.exit(1)
 end
 
--- As the collector does: it installs Ergopti's Python first (running it is the
+-- As the collector does: it installs the app's Python first (running it is the
 -- consent), so the composer check reaches the installer without a click.
 local handle = io.popen("bash -c " .. quote(". " .. quote(ROOT .. "/tools/dev/field-report/machine/linux-field-run.sh")
 	.. " && field_linux_ensure_python " .. quote(ROOT)
@@ -139,7 +139,7 @@ for index, step in ipairs(steps) do
 end
 check(reload_file ~= nil, "the Linux steps include the timed reload")
 check(output:match("running this collector is the consent") ~= nil, "the collector states its consent before the download")
-check(output:match("field_python=installed") ~= nil, "the collector installs Ergopti's Python")
+check(output:match("field_python=installed") ~= nil, "the collector installs the app's Python")
 check(output:match("field run field_composer: pass") ~= nil, "the composer check passes headless")
 check(output:match("field run driver_reload: pass %(reloaded%)") ~= nil,
 	"the host restarts and the successor resumes the run")

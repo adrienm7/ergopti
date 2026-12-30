@@ -790,7 +790,7 @@ try {
 				configLua,
 				[
 					'-e',
-					'package.path="./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;"..package.path; io.write(require("settings.engine.paths").config_home())'
+					'package.path="./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;"..package.path; io.write(require("settings.engine.paths").config_home())'
 				],
 				{
 					cwd: path.join(root, 'apps/ergoptia/src/linux'),

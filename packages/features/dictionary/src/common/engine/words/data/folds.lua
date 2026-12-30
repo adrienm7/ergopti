@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/data/folds.lua
+--- common/dictionary/engine/words/data/folds.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Folded Spellings In Order (Shared)

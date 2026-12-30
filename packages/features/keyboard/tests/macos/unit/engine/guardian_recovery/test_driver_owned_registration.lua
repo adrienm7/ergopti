@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The launcher no longer registers the remap guardian at startup. The remap
 --- owner registers it itself, on the first native guardian observation of a
---- lifecycle, which it only reaches after reading « Ergopti uses Karabiner » =
+--- lifecycle, which it only reaches after reading « The app uses Karabiner » =
 --- on. Later observations only probe. An off switch never registers anything.
 --- ==============================================================================
 
@@ -51,7 +51,7 @@ helpers.describe("guardian registration is owned by the switch-aware remap owner
 		end)
 	end)
 
-	helpers.it("never registers while Ergopti does not use Karabiner", function()
+	helpers.it("never registers while the app does not use Karabiner", function()
 		with_remap({
 			initial_phase = "idle",
 			guardian_status = "not_requested",
@@ -91,7 +91,7 @@ helpers.describe("guardian registration is owned by the switch-aware remap owner
 		end)
 	end)
 
-	helpers.it("reports « not used » while Ergopti does not use Karabiner", function()
+	helpers.it("reports « not used » while the app does not use Karabiner", function()
 		with_remap({ initial_phase = "idle", guardian_status = "ready", enabled = false }, function(remap, calls)
 			calls.guardian_cached_status = "ready"
 			helpers.assert_eq(remap.guardian_state(), "not_used",

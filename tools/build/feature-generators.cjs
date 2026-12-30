@@ -17,6 +17,16 @@ const { outputPaths } = require('../lib/features/user-feature-outputs.cjs');
 /** @type {{script: string, outputs: string[], precommitInputs?: string[]}[]} */
 const FEATURE_GENERATORS = [
 	{
+		// What the phone keyboards are tuned by and the texts they show, as constants of Swift.
+		script: 'codegen/touch-keyboard/codegen-phone-constants-swift.cjs',
+		outputs: [
+			'{ergoptia.ios}/src/core/_generated/Texts.swift',
+			'{ergoptia.ios}/src/core/_generated/Tuning.swift',
+			'{dictionary.package}/_generated/android/engine/Limits.java',
+			'{dictionary.package}/src/ios/engine/_generated/Limits.swift'
+		]
+	},
+	{
 		// Reads the action inventory above, the hotstring catalogue and the
 		// analyzer library, so it runs after their generators.
 		script: 'codegen/site/codegen-site-content.cjs',

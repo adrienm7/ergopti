@@ -47,7 +47,7 @@ test('a write run builds every file, drops flagged words and pins the outputs', 
 	);
 	const [en, fr] = [writes[0].data, writes[1].data];
 	assert.deepEqual(section(en, 'lexicon'), ['ab\tab', 'ca\tcab']);
-	assert.ok(en.startsWith('# _shared/dictionary/data/dictionaries/en.txt\n'));
+	assert.ok(en.startsWith('# common/dictionary/data/dictionaries/en.txt\n'));
 	assert.deepEqual(section(fr, 'lexicon'), ['dé\tdé']);
 	const written = JSON.parse(writes[2].data);
 	assert.equal(writes[2].data, `${JSON.stringify(written, null, '\t')}\n`);

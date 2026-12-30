@@ -4,7 +4,7 @@
 --- MODULE: Layout Composer Check (Linux)
 --- DESCRIPTION:
 --- The Linux side of the Debug menu's « Test the composed layout »: wires the
---- shared steps (_shared/layouts/engine/composer/check_core.lua) to this driver's layout
+--- shared steps (common/layouts/engine/composer/check_core.lua) to this driver's layout
 --- registry and the shipped check composition. The composed layout goes through
 --- the same XKB conversion and installer as any layout, and is removed again; a
 --- user's own composition is only read.
@@ -46,10 +46,10 @@ function M.env(overrides)
 		deps = deps,
 		exists = exists,
 		log = function(level, message, ...) Logger[level]("layouts.engine.composer.check", message, ...) end,
-		-- The installer runs on Ergopti's own Python, downloaded on consent: a run
+		-- The installer runs on the app's own Python, downloaded on consent: a run
 		-- without it (a headless field run nobody answers) skips the check.
 		prerequisite_code = Registry.FAILURE_PYTHON,
-		prerequisite_name = "Ergopti's Python",
+		prerequisite_name = "Managed Python",
 	}
 
 	require("layouts.engine.composer.check_core").registry_reads(env, Registry, deps, settings.id, read,

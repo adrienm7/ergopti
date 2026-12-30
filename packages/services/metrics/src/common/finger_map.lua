@@ -1,10 +1,10 @@
---- _shared/metrics/engine/finger_map.lua
+--- common/metrics/engine/finger_map.lua
 
 --- ==============================================================================
 --- MODULE: Which Finger Types Which Character
 --- DESCRIPTION:
 --- A character-to-finger and character-to-hand lookup, built from the shared
---- keycode catalogue at `_shared/layouts/data/keycodes/azerty.json` — the same file the
+--- keycode catalogue at `common/layouts/data/keycodes/azerty.json` — the same file the
 --- typing heatmap's key data is generated from.
 ---
 --- WHY BY CHARACTER AND NOT BY KEYCODE:

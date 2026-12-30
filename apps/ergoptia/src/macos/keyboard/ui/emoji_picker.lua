@@ -4,8 +4,8 @@
 --- MODULE: Emoji Picker Window
 --- DESCRIPTION:
 --- The emoji picker on macOS: presents the shared page
---- (_shared/ui/emoji_picker) in an owned WebView and binds it to the shared
---- session (_shared/keyboard/engine/emoji_picker_session.lua). The emoji picked
+--- (common/ui/emoji_picker) in an owned WebView and binds it to the shared
+--- session (common/keyboard/engine/emoji_picker_session.lua). The emoji picked
 --- is typed into the application the user came from, once the picker closed and
 --- that application is frontmost again.
 --- ==============================================================================

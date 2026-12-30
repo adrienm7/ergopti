@@ -346,7 +346,7 @@ check('the Intel managed native role splits XCTest from runtime without dropping
 	}
 });
 check('manual nonrelease retains Item36 and both lease cells', () => {
-	const ctx = { ...context, event_name: 'workflow_dispatch' };
+	const ctx = { ...context, event_name: 'workflow_dispatch', complete: true };
 	assert.deepEqual(
 		roles
 			.displayPlan('e2e', ctx)
@@ -658,7 +658,7 @@ check('E2E human lots retain native architectures and scoped manual roles', () =
 	];
 	const canvas = 'Tooltip canvas (macOS 15, Apple silicon)';
 	const lots = (change) => roles.displayPlan('e2e', { ...context, ...change }).matrix.lot;
-	const manual = { event_name: 'workflow_dispatch' };
+	const manual = { event_name: 'workflow_dispatch', complete: true };
 	assert.deepEqual(lots({}), [...intel, ...ollama, launcher, canvas]);
 	assert.deepEqual(lots(manual), [
 		...intel,
@@ -669,7 +669,14 @@ check('E2E human lots retain native architectures and scoped manual roles', () =
 		'Archive update controls (macOS 26)',
 		'Lease silence (macOS 15, Apple silicon)'
 	]);
-	assert.deepEqual(lots({ ...manual, release: true }), [...intel, ...ollama, launcher, canvas]);
+	// A release, a push and the manual run of a branch that keeps to its changes leave
+	// the slow native cells out.
+	for (const change of [
+		{ ...manual, release: true },
+		{ complete: true },
+		{ ...manual, complete: false }
+	])
+		assert.deepEqual(lots(change), [...intel, ...ollama, launcher, canvas], JSON.stringify(change));
 });
 check('installed-app lots expose every exact scenario and release architecture', () => {
 	for (const release of [false, true])
@@ -685,7 +692,7 @@ check('installed-app lots expose every exact scenario and release architecture',
 });
 for (const [name, ctx] of [
 	['push', context],
-	['manual', { ...context, event_name: 'workflow_dispatch' }],
+	['manual', { ...context, event_name: 'workflow_dispatch', complete: true }],
 	['release', { ...context, event_name: 'workflow_dispatch', release: true }]
 ]) {
 	for (const stage of ['unit', 'e2e', 'testbuild']) {
@@ -1926,7 +1933,7 @@ check('macOS cells name their version from one host table and refuse another', (
 			host_amd64: 'macos-26-intel'
 		}
 	);
-	const ctx = { ...context, event_name: 'workflow_dispatch' };
+	const ctx = { ...context, event_name: 'workflow_dispatch', complete: true };
 	for (const stage of ['e2e', 'testbuild']) {
 		const displayed = roles.displayPlan(stage, ctx);
 		for (const lot of displayed.matrix.lot) {

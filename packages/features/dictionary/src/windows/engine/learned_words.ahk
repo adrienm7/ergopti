@@ -6,8 +6,8 @@
 ; What Windows holds of the words the user types often (learned.ahk): the dictionary
 ; layer teaches it each word left as typed, asks it for the end of a word and leaves the
 ; user's own words alone; its page lists, adds and forgets them. The twin of
-; _shared/dictionary/engine/learned_owner.lua, over the same vectors
-; (_shared/tests/corpus/dictionary/learned_typing_vectors.json).
+; common/dictionary/engine/learned_owner.lua, over the same vectors
+; (common/tests/corpus/dictionary/learned_typing_vectors.json).
 ;
 ; FEATURES & RATIONALE:
 ; 1. What a person types is never written in clear: the file is sealed by the data

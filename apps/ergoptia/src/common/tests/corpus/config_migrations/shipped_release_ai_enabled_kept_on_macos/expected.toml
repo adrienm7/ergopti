@@ -1,0 +1,16 @@
+# common/tests/corpus/config_migrations/shipped_release_ai_enabled_kept_on_macos/expected.toml
+
+[_meta]
+schema_version = 33
+
+[llm]
+enabled = true
+
+[llm.trigger]
+debounce_ms = 200
+
+[shortcuts.keyboard]
+hs_ctrl_space = "llm_generate_prediction"
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

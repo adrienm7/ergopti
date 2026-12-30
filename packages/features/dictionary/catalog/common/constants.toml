@@ -1,4 +1,4 @@
-# _shared/dictionary/data/constants.toml
+# common/dictionary/data/constants.toml
 #
 # Single source of the dictionary layer's constants
 # ({ergoptia.docs}/design/dictionary-autocorrect.md): what the build of the word

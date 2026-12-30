@@ -4,7 +4,7 @@
 --- MODULE: Keymap Utilities (Hammerspoon adapter)
 --- DESCRIPTION:
 --- Hammerspoon-specific keymap helpers layered on top of the shared pure-Lua
---- core from _shared/layouts/engine/utils.lua. Adds OS-level text emission
+--- core from common/layouts/engine/utils.lua. Adds OS-level text emission
 --- (simulated keystrokes and clipboard paste) and ignored-window detection,
 --- which depend on hs.eventtap, hs.pasteboard, hs.timer, and hs.window.
 ---
@@ -2007,7 +2007,7 @@ function M.capture_text_destination()
 end
 
 --- Whether the focus is in the field a receipt names, even if it left it meanwhile (a
---- window of Ergopti's own took it). Rechecks actual AX focus, outside the input callback.
+--- window of the app's own took it). Rechecks actual AX focus, outside the input callback.
 --- @param receipt table Opaque destination from capture_text_destination().
 --- @return boolean back
 function M.is_back_at(receipt)

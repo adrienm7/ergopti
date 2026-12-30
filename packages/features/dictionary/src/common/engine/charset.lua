@@ -1,10 +1,10 @@
---- _shared/dictionary/engine/charset.lua
+--- common/dictionary/engine/charset.lua
 
 --- ==============================================================================
 --- MODULE: Dictionary Charset (Shared)
 --- DESCRIPTION:
 --- The letters a word may hold, with their case and their base letter, read from
---- _shared/dictionary/data/charset.txt, the single source the build tool and
+--- common/dictionary/data/charset.txt, the single source the build tool and
 --- Windows (windows/dictionary/engine/dictionary.ahk) read too.
 ---
 --- WHY NOT string.lower:

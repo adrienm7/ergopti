@@ -44,7 +44,7 @@ _TrayRootBuilderBodies() {
 _DG_ManifestTopLevel() {
 	SplitPath(A_ScriptDir, , &WinDir)
 	SplitPath(WinDir, , &EpDir)
-	ManifestPath := EpDir . "\_shared\menu\data\menu_manifest.json"
+	ManifestPath := EpDir . "\common\menu\data\menu_manifest.json"
 	Root := JsonParse(FileRead(ManifestPath, "UTF-8"))
 	Assert((Root is Map) && Root.Has("top_level") && (Root["top_level"] is Array),
 		"menu_manifest.json must carry a top_level array")

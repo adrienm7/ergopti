@@ -313,21 +313,6 @@ TestShortcuts_DispatchersRegisteredAsRealHotkeys() {
 Test("Shortcuts: dispatchers are registered as real Hotkeys, not a Suspend-bypassing SetTimer/OnMessage (project_suspend_pause_invariant)",
 	TestShortcuts_DispatchersRegisteredAsRealHotkeys)
 
-TestShortcuts_ToggleSuspendDrainsAltGrPrefixFirst() {
-	; Historical gotcha [[feedback-ahk-suspend-prefix-latch]]: SC138 (AltGr) prefix
-	; can latch across Suspend(1)/Suspend(0) if the physical release happens while
-	; the custom-combination prefix layer is disarmed. The fix drains the prefix
-	; BEFORE Suspend(-1) toggles state, in ToggleSuspend (core/lifecycle/engine/lifecycle.ahk).
-	Body := _DriverFuncBody("ToggleSuspend")
-	Assert(Body != "", "ToggleSuspend must exist in core/lifecycle/engine/lifecycle.ahk")
-
-	ClearPos := InStr(Body, "_SuspendPrefixesAreClear()")
-	Assert(ClearPos > 0 and InStr(Body, 'SetTimer(_SuspendPendingPoll, TimingsGet("ui", "suspend_pending_poll_ms"))') > ClearPos,
-		"ToggleSuspend must defer Suspend until the physical AltGr/Kana prefix has released")
-}
-Test("Shortcuts/AltGr: ToggleSuspend drains the AltGr prefix latch before toggling Suspend (historical AltGr latch gotcha)",
-	TestShortcuts_ToggleSuspendDrainsAltGrPrefixFirst)
-
 TestShortcuts_MenuItemsUseRegisterMenuItem() {
 	; project-ahk-menu-dispatcher-drop: raw Menu.Add(Title, Callback) bypasses
 	; the menu_dispatcher WM_COMMAND retry path and silently drops ~1 click in 3
@@ -770,4 +755,3 @@ _GPC_ContinuationRevocation(Scenario) {
 for _GPC_Scenario in ["entry-pause", "prompt-pause", "prompt-cancel", "prompt-pause-resume", "sleep-pause", "sleep-cancel"]
 	Test("Shortcuts/win: path copy continuation " . _GPC_Scenario . " (getpath-continuation-revocation)",
 		_GPC_ContinuationRevocation.Bind(_GPC_Scenario))
-

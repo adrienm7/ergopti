@@ -157,7 +157,7 @@ helpers.describe("HS-033 shortcut prompt settlement propagation", function()
 			package.loaded["core.logger.engine.logger"] = helpers.make_logger_stub()
 			package.loaded["menu.engine.manifest_menu"] = assert(require("menu.engine.renderer").new({
 				platform = "hs",
-				manifest_path = function() return helpers.driver_root() .. "../_shared/menu/data/menu_manifest.json" end,
+				manifest_path = function() return helpers.driver_root() .. "../common/menu/data/menu_manifest.json" end,
 				json_decode = function(raw) return require("core.text.engine.json").decode(raw) end,
 				i18n = {get = function(key) return key end, section = function(key) return key end},
 				logger = package.loaded["core.logger.engine.logger"],

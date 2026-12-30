@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: WPM Widget Canon Tests
 ; DESCRIPTION:
-; The widget's look comes from _shared/metrics/data/wpm_widget/constants.toml, the
+; The widget's look comes from common/metrics/data/wpm_widget/constants.toml, the
 ; canon macOS and Linux draw from too, and its colors follow the same rules:
 ; the AI's text paints it in the AI color — pill and curve alike — neutral
 ; categories never color it, and a group without a usable color takes the
@@ -177,7 +177,7 @@ Test("WPM canon: a tick between the two idle clocks never hides the widget (wpm-
 _WPMC_SpeedReplaysTheSharedVectors() {
 	global _SharedDir
 	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\keystats\wpm_vectors.json", "UTF-8"))
-	AssertEqual(Corpus["chars_per_word"], KeystatsConst.WPM_CHARS_PER_WORD, "a word is the corpus's")
+	AssertEqual(Corpus["chars_per_word"], WpmCharsPerWord(), "a word is the corpus's")
 	AssertTrue(Corpus["vectors"].Length > 0, "the corpus holds vectors")
 	for Vector in Corpus["vectors"] {
 		Speed := Vector.Has("chars_per_word")

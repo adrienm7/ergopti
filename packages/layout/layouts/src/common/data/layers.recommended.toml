@@ -1,4 +1,4 @@
-# _shared/layouts/data/layers.recommended.toml
+# common/layouts/data/layers.recommended.toml
 #
 # Ergopti's recommended navigation layer, as data. It is the preset the
 # first-run wizard and "Restore recommended values" import into the user's
@@ -9,7 +9,7 @@
 # per layer and per scope — `all` for every OS, `windows` / `macos` / `linux`
 # for entries that differ, an OS entry replacing the `all` entry for that key.
 # Keys are W3C KeyboardEvent.code identifiers from
-# _shared/layouts/data/keycodes/physical_keys.json, written quoted because they are
+# common/layouts/data/keycodes/physical_keys.json, written quoted because they are
 # data, not setting names. Values follow the grammar in layer_actions.toml.
 #
 # The `all` table reproduces key for key the Windows layer as it was written by
@@ -24,7 +24,7 @@
 # Windows golden.
 #
 # The layer id is the value a tap-hold key's hold_layer names
-# (_shared/tap_hold/data/defaults.toml [tap_hold.hold_picker].layers).
+# (common/tap_hold/data/defaults.toml [tap_hold.hold_picker].layers).
 
 
 

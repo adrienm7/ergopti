@@ -20,7 +20,7 @@
 ---
 --- THE INVARIANT PINNED HERE:
 --- Every .lua file under the driver's production roots (init.lua, infra/, modules/,
---- ui/, adapters/) and under the shared Lua tree (_shared/) must PARSE.
+--- ui/, adapters/) and under the shared Lua tree (common/) must PARSE.
 --- `loadfile` compiles the chunk to a function without executing it, so this
 --- check needs no hs runtime, no filesystem side effects, and no OS access — it
 --- only proves the source is syntactically valid Lua. A missing or malformed
@@ -45,7 +45,7 @@ local ENTRY_POINT = DRIVER_ROOT .. "init.lua"
 -- Production source roots that must always parse. Fixtures (tests/fixtures),
 -- scratch dirs (tests/scratch_test_dir) and stubs are excluded on purpose — see
 -- the module header. The shared Lua tree is resolved through helpers.shared so
--- the _shared/ folder name stays defined in exactly one place (SHARED_REL).
+-- the common/ folder name stays defined in exactly one place (SHARED_REL).
 -- platform/ and vendor/ were missing: keyboard/engine/init.lua sits at Lua's
 -- 200-local limit, and one more top-level local made it fail to compile
 -- ("too many local variables") while this test stayed green.

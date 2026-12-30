@@ -29,7 +29,7 @@ they share.
 | [**Touchpad gestures**](docs/features.md#touchpad-gestures)<br>A tap or a swipe with two to five fingers runs the action of your choice.                          | Yes             | Yes             | Yes             | In another form | Not yet         |
 | [**Shortcuts of your own**](docs/features.md#keyboard-shortcuts)<br>Any action of the app can be given to a shortcut.                                             | Yes             | Yes             | Yes             | Not possible    | Not possible    |
 | [**AI that finishes the sentence**](docs/features.md#ai-suggestions)<br>After a short pause, a model on the computer suggests the next words.                     | Yes             | Yes             | Yes             | Not yet         | Not yet         |
-| [**Typing statistics**](docs/features.md#typing-statistics)<br>Speed, mistakes and tired fingers are measured, on the computer only.                              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
+| [**Typing statistics**](docs/features.md#typing-statistics)<br>The speed and the mistakes are measured, on the device only.                                       | Yes             | Yes             | Yes             | Yes             | Yes             |
 | [**Any layout, without installing it**](docs/features.md#layout-emulation)<br>Ergopti, BÉPO, Colemak or another layout types at once, over the one of the system. | Yes             | Yes             | Yes             | In another form | In another form |
 | [**One half for each hand**](docs/features.md#split-keyboard)<br>On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.     | No              | No              | No              | Yes             | Yes             |
 | [**A real keyboard too**](docs/features.md#real-keyboard)<br>A Bluetooth or USB keyboard types with the same layout.                                              | In another form | In another form | In another form | Yes             | Not possible    |
@@ -50,15 +50,15 @@ paths manifest lists it in `legacy`, which the structure gate reads.
 
 | Folder            | What it holds                                                                                                      |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `src/_shared/`    | Code, data, locales and WebView windows every driver reads                                                         |
+| `src/common/`     | Code, data, locales and WebView windows every driver reads                                                         |
 | `src/windows/`    | The Windows driver<!-- stage:windows --><!-- /stage -->; see its [README](src/windows/README.md)                   |
 | `src/macos/`      | The macOS driver<!-- stage:macos --><!-- /stage --> and its native launcher; see its [README](src/macos/README.md) |
 | `src/linux/`      | The Linux driver<!-- stage:linux --> (beta)<!-- /stage -->; see its [README](src/linux/README.md)                  |
-| `src/extensions/` | Extension packs the drivers enumerate beside `src/_shared/`                                                        |
+| `src/extensions/` | Extension packs the drivers enumerate beside `src/common/`                                                         |
 | `docs/`           | Architecture, ADRs, security notes and the test strategy of the app                                                |
 | `old/`            | Former releases the site's version history and the layout comparisons still read                                   |
 
-Some folders of `_shared/` are module mounts: generated copies of package
+Some folders of `common/` are module mounts: generated copies of package
 code (manifest/paths.json `mounts`). Edit the package, never the mount.
 
 ## Paths

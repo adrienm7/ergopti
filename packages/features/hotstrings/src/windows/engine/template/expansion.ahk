@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The join between the matcher and the template owners: the loader admission
 ; of a `template = true` entry (the AutoHotkey twin of
-; _shared/hotstrings/engine/template/entry.lua), and the run of a fired template
+; common/hotstrings/engine/template/entry.lua), and the run of a fired template
 ; entry: secure-field gate, prefetch under one deadline, render, then the
 ; operation executor (executor.ahk) and the counters commit (counters.ahk).
 ;

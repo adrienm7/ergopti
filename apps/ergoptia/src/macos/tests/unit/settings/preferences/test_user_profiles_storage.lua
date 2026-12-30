@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- macOS kept the user's prompt profiles in its own [llm.profiles]
 --- user_profiles array while Windows and Linux store them in llm.user_profiles,
---- the versioned envelope of _shared/ai/engine/settings/profile_registry_codec.lua. A
+--- the versioned envelope of common/ai/engine/settings/profile_registry_codec.lua. A
 --- config.toml carried between machines lost its profiles on the way. These
 --- tests pin the shared key and envelope on the macOS save and load.
 --- ==============================================================================

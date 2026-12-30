@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Learned Words Window (macOS)
 --- DESCRIPTION:
---- Presents the shared page of the learned words (_shared/ui/learned_words) and binds
+--- Presents the shared page of the learned words (common/ui/learned_words) and binds
 --- it to the shared session (dictionary/engine/learned_session.lua). Works while
 --- paused, as every configuration window does (EDD-1).
 --- ==============================================================================

@@ -73,7 +73,7 @@ function M.load(ctx)
 
 	local personal_path = menu_paths.get("PersonalTomlPath")
 	-- Personal source-default priority, read from the shared single source
-	-- (_shared/hotstrings/data/catalogue/priority.json, copied into the bundle) so the editor
+	-- (common/hotstrings/data/catalogue/priority.json, copied into the bundle) so the editor
 	-- shows it as the priority field placeholder without hardcoding it. Falls back
 	-- to the engine value (kept identical to that file by the parity gate).
 	local personal_default_priority = keymap.source_priority and keymap.source_priority("personal") or nil

@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/choices.lua
+--- common/dictionary/engine/choices.lua
 
 --- ==============================================================================
 --- MODULE: What The User Asked Of The Words (Shared)

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Session Events Corpus Consumer (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/keystats/session_events_vectors.json through the
+--- Replays common/tests/corpus/keystats/session_events_vectors.json through the
 --- real keystats event tap, the real idle timer (watchers.check_idle) and the
 --- real engine stop. Linux replays the same vectors through the shared state
 --- machine and Windows through its watchers.

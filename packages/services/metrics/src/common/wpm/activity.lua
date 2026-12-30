@@ -1,4 +1,4 @@
---- _shared/metrics/engine/wpm/activity.lua
+--- common/metrics/engine/wpm/activity.lua
 
 --- ==============================================================================
 --- MODULE: WPM Input and Source Activity (Shared)

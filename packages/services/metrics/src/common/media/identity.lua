@@ -1,4 +1,4 @@
---- _shared/metrics/engine/media/identity.lua
+--- common/metrics/engine/media/identity.lua
 
 --- Closed semantic identities and in-memory aggregates for physical media keys.
 --- The caller supplies the reviewed catalogue and owns native admission, privacy,

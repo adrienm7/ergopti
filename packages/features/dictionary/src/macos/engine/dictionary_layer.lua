@@ -7,7 +7,7 @@
 --- {ergoptia.docs}/design/dictionary-autocorrect.md: for the word the
 --- keymap just finished or is typing, it answers the correction or the
 --- completion of the word engine shared with the phones
---- (_shared/dictionary/engine/word_owner.lua), in the window in front. The
+--- (common/dictionary/engine/word_owner.lua), in the window in front. The
 --- keymap sends a correction as a hotstring
 --- (hotstrings/engine/expander/expander.lua try_dictionary_correction); the AI
 --- bridge shows a completion in the prediction tooltip (ai/engine/bridge.lua).

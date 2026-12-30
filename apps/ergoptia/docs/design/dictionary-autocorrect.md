@@ -193,6 +193,28 @@ Nothing can be erased once a line is sent, so the key waits for the correction:
   system's own layout types now. A layout of the driver that is not listed gives no
   neighbor rather than a guess.
 
+### Words in context
+
+A second engine ranks each word from the words before it, as the phones do.
+[Words in context](../../../../packages/features/dictionary/docs/word-context.md)
+says how it works. It is written three times:
+
+| Port  | Where                                                   | Who runs it         |
+| ----- | ------------------------------------------------------- | ------------------- |
+| Java  | `packages/features/dictionary/src/android/engine/`      | Android             |
+| Swift | `packages/features/dictionary/src/ios/engine/`          | iOS                 |
+| Lua   | `packages/features/dictionary/src/common/engine/words/` | the three computers |
+
+- **For 2.0, the Lua port is the engine of the computers**: Lua 5.4 on macOS,
+  LuaJIT on Linux, the resident host `words_host.exe` on Windows, where
+  `dictionary.ahk` still answers until the host is connected.
+- **Later, one Rust core replaces Lua, Java and Swift.** It takes over a
+  system once it passes the same shared cases there; until then, a rule changes
+  in Java first, then in the two others.
+- The shared cases are `packages/features/dictionary/tests/android/unit/context.cases.json`
+  and the questions drawn from texts kept aside. `npm run test:word-context`
+  asks them to every port and fails on the first answer that differs from Java's.
+
 ## Measurements
 
 The engine alone, French offered and English typed, 14 phrases, on 2026-12-30 in a
@@ -207,6 +229,10 @@ Linux cloud container. Budget: `[logger] hotpath_slow_ms = 5`.
 
 A correction runs once per word end; the slowest are words with a wrong letter. On
 Windows the engine runs in its own process: the key only queues the request.
+
+The engine of the words in context looks for two mistakes in one word in about
+2 ms at the 99th percentile in Lua 5.4, 0.7 ms at the median; its figures are in
+[Words in context](../../../../packages/features/dictionary/docs/word-context.md).
 
 The engine of the words in context looks for two mistakes in one word in about
 2 ms at the 99th percentile in Lua 5.4, 0.7 ms at the median; its figures are in

@@ -19,7 +19,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
-const { drillTarget, parseArgs, PLATFORM_GATES } = require('../ci/drills/rename-drill.cjs');
+const { parseArgs, PLATFORM_GATES } = require('../ci/drills/rename-drill.cjs');
+const { drillTarget, fixedRoots } = require('../ci/drills/rename-drill-roots.cjs');
 
 // A served root stays below its longest serving folder; an unserved one leaves it.
 const servers = repoPaths.manifest.public.map((entry) => repoPaths.rel(entry.from));
@@ -29,14 +30,14 @@ for (const id of repoPaths.manifest.movable) {
 	const server = servers
 		.filter((from) => root.startsWith(`${from}/`))
 		.sort((a, b) => b.length - a.length)[0];
-	assert(target.endsWith(`_42`), `${id}: the run suffix makes ${target} unique`);
+	assert(target.includes(`_42`), `${id}: the run suffix makes ${target} unique`);
 	if (server) assert.equal(path.posix.dirname(target), server, `${id} stays served`);
-	else assert.equal(path.posix.dirname(target), 'zz_drill', `${id} is not served`);
+	else assert.equal(target, `zz_drill_42/${path.posix.basename(root)}`, `${id} keeps its name`);
 	assert(!target.startsWith(`${root}/`), `${id} does not move into itself`);
 }
 // Both kinds occur, so neither branch passes vacuously.
 const kinds = new Set(
-	repoPaths.manifest.movable.map((id) => path.posix.dirname(drillTarget(id, '1')) === 'zz_drill')
+	repoPaths.manifest.movable.map((id) => drillTarget(id, '1').startsWith('zz_drill_1/'))
 );
 assert.equal(kinds.size, 2, 'the movable roots include served and unserved ones');
 
@@ -49,6 +50,15 @@ const moduleRoot = Object.keys(repoPaths.ids).find((id) =>
 );
 assert(moduleRoot, 'some manifest id names a module root');
 assert.throws(() => drillTarget(moduleRoot, '1'), /is a module root/);
+
+// Every other root says why it cannot move, and the application itself is no such root.
+const fixed = fixedRoots();
+assert.deepEqual(
+	[...Object.keys(fixed), ...repoPaths.manifest.movable].sort(),
+	Object.keys(repoPaths.manifest.roots).sort(),
+	'each root moves in the drill or has its reason'
+);
+assert(repoPaths.manifest.movable.includes(repoPaths.APP_ID), 'the application moves');
 
 assert.throws(() => parseArgs(['--platform', 'amiga']), /--platform must be one of/);
 assert.equal(parseArgs(['--platform', 'macos']).platform, 'macos');

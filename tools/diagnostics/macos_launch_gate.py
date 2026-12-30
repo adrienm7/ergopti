@@ -11,7 +11,7 @@ starts, then applies the same machine-checked verdict:
 1. the native launcher acknowledged the Lua logger configuration;
 2. launcher.log carries no FATAL line;
 3. the driver log appears in the configured logs folder (~/Library/Logs/
-   Ergopti, or LogsDirPath) with a completed startup marker and no ERROR line;
+   The app, or LogsDirPath) with a completed startup marker and no ERROR line;
 4. both exact processes are still alive after the observation window;
 5. a normal application Quit ends both processes within a bounded time.
 
@@ -114,7 +114,7 @@ LUA_FATAL = "FATAL at boot stage"
 # which the boot log names when it lists the launcher environment.
 FATAL_WORD = re.compile(r"(?<![A-Za-z0-9_])FATAL(?![A-Za-z0-9_])")
 # The default logs folder: launcher.log, the fallback boot log and, without a
-# LogsDirPath override, the driver's own logs (_shared/core/fs/data/paths/app_dirs.toml).
+# LogsDirPath override, the driver's own logs (common/core/fs/data/paths/app_dirs.toml).
 LOGS_RELATIVE = app_dirs.LOGS_RELATIVE
 LAUNCHER_LOG_NAME = app_dirs.LAUNCHER_LOG_NAME
 FALLBACK_BOOT_LOG_NAME = app_dirs.BOOT_JOURNAL_NAME

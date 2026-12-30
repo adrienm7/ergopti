@@ -39,7 +39,7 @@ function manifest(extra = {}) {
 		roots: { [repoPaths.APP_ID]: APP, updater: 'updater' },
 		rest: { history: ['history/**'], ...extra }
 	});
-	made.anchors = { 'ergoptia.shared': '{ergoptia}/src/_shared' };
+	made.anchors = { 'ergoptia.shared': '{ergoptia}/src/common' };
 	return made;
 }
 
@@ -81,7 +81,7 @@ function files({ moved = move(), more = {} } = {}) {
 	return {
 		'.prettierrc': '{ "useTabs": true, "singleQuote": true }\n',
 		'.gitignore': 'node_modules/\n*.tmp\n',
-		'.prettierignore': '# Package mounts: copies\n**/_shared/old/\n',
+		'.prettierignore': '# Package mounts: copies\n**/common/old/\n',
 		[FORM]:
 			'body:\n  - attributes:\n      label: Module\n      options:\n        - corpus\n        - zeta\n',
 		'manifest/products.json': json({
@@ -108,7 +108,7 @@ function files({ moved = move(), more = {} } = {}) {
 		}),
 		[`${SHARED}/feature/data/a.json`]: '{ "schema_version": 2 }\n',
 		[`${SHARED}/feature/data/NOTES.md`]:
-			'See [other](../../other.md) and [a](a.json) in `_shared/feature/data/NOTES.md`.\n',
+			'See [other](../../other.md) and [a](a.json) in `common/feature/data/NOTES.md`.\n',
 		[`${SHARED}/other.md`]: 'Other.\n',
 		[`${SHARED}/feature/gen/list_data.lua`]: 'return {}\n',
 		[`${ENGINE}/x.ahk`]: '; engine\n',
@@ -159,6 +159,9 @@ const fakes = (more = {}) => ({
 	[`${TESTS}/test-format-versions.cjs`]: logs('formats')
 });
 
+/** The mount builder and the module it writes the mounts' roots with. */
+const MOUNT_BUILDER = ['build-module-mounts.cjs', 'build-module-roots.cjs'];
+
 /**
  * The repository of one test, with the real mount builder.
  * @param {import('node:test').TestContext} t
@@ -168,13 +171,12 @@ const fakes = (more = {}) => ({
 function world(t, { moved, more, fake, extra, drop = [] } = {}) {
 	const tracked = files({ moved, more });
 	for (const file of drop) delete tracked[file];
-	const builder = `${BUILD}/build-module-mounts.cjs`;
 	const repo = repository(t, {
 		files: tracked,
 		manifest: manifest(extra),
 		untracked: fakes(fake)
 	});
-	repo.copy(builder);
+	for (const script of MOUNT_BUILDER) repo.copy(`${BUILD}/${script}`);
 	return repo;
 }
 

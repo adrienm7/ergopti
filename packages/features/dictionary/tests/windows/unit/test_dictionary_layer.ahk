@@ -12,7 +12,7 @@
 #Requires AutoHotkey v2.0
 
 _DT_DataDir() {
-	return A_ScriptDir . "\..\..\_shared\dictionary\data"
+	return A_ScriptDir . "\..\..\common\dictionary\data"
 }
 
 ; A list as the text an assertion compares.

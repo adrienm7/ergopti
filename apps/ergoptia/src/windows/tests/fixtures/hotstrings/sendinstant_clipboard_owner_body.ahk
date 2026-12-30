@@ -5,6 +5,8 @@
 ; a same-process timer. Only the private Edit receives delegated native input.
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\support\core\receipt_wait.ahk
+
 _SICO_Require(Condition, Message) {
 	if !Condition
 		throw Error(Message)
@@ -17,11 +19,7 @@ _SICO_Publish(Path, Text) {
 }
 
 _SICO_Wait(Path) {
-	Started := A_TickCount
-	while !FileExist(Path) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
-		Sleep(10)
-	_SICO_Require(FileExist(Path), "The exact independent clipboard writer did not acknowledge its phase.")
-	return FileRead(Path, "UTF-8")
+	return TestAwaitReceipt(Path, "The exact independent clipboard writer did not acknowledge its phase.")
 }
 
 _SICO_Identity(Text, WithSequence := false) {

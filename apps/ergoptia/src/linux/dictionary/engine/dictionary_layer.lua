@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The Linux owner of the offline autocorrection and word completion of
 --- {ergoptia.docs}/design/dictionary-autocorrect.md. The decisions are the
---- word engine's, shared with the phones (_shared/dictionary/engine/word_owner.lua);
+--- word engine's, shared with the phones (common/dictionary/engine/word_owner.lua);
 --- this module owns when it is asked and what its answers become in the daemon: a correction is
 --- an autocorrection hotstring result the daemon commits like any other, a
 --- completion is a local suggestion in the prediction overlay that Tab accepts.
@@ -65,7 +65,7 @@ local _offer = nil
 --- Initializes the layer. apply_settings() has the words follow the
 --- languages written when something needs them.
 --- @param ports table {
----   data_dir = "<_shared>/dictionary/data", dictionary = _shared/dictionary/engine (the data of the layer),
+---   data_dir = "<common>/dictionary/data", dictionary = common/dictionary/engine (the data of the layer),
 ---   decode_toml = function(text) -> table, settings = dictionary/engine/dictionary_settings,
 ---   typed_language_lists = function() -> every typed list (global and per application),
 ---   overlay = core/ui/ui/tooltip/llm or nil, prediction = the AI prediction engine or nil,
@@ -75,7 +75,7 @@ local _offer = nil
 ---   record_completion = function(typed, output, erase, category) ledgers an accepted completion or a correction
 ---   made before Enter or Tab,
 ---   engine = the hotstring engine, dry_run = boolean,
----   words = _shared/dictionary/engine/word_owner (the word engine shared with the phones) }
+---   words = common/dictionary/engine/word_owner (the word engine shared with the phones) }
 function M.init(ports)
 	if _ports ~= nil then error("the dictionary layer is already initialized", 2) end
 	if type(ports) ~= "table" then error("the dictionary layer needs its ports", 2) end

@@ -6,7 +6,8 @@
  * DESCRIPTION:
  * Orders the Windows test files of a change for the Wine gate, whose time budget
  * cuts from the end: first the tests that still name something the change removed,
- * then the changed tests, then those that name what it changed, then the others.
+ * then the changed tests, then those that name what it changed, then every meta
+ * test, then the others.
  *
  * FEATURES & RATIONALE:
  * 1. Eight native probes compose the driver's real functions by their quoted names.
@@ -17,8 +18,10 @@
  * 2. A removed name comes first: a test that still calls it fails for certain. A
  *    removed class method was pushed with its caller among the files the budget
  *    had left out (2026-12-26).
- * 3. The runner appends every meta test after the listed files, so the near ones
- *    are listed here. Nothing else is added, and nothing is left out.
+ * 3. The runner appends every meta test after the listed files, where the budget cut
+ *    them first: an unguarded module state reached dev that way (2026-12-29). They
+ *    read the whole driver, so no change is far from them: all are listed before the
+ *    tests that name nothing of it. Nothing else is added, and nothing is left out.
  * 4. AutoHotkey names ignore case, and so does every comparison.
  * ==============================================================================
  */
@@ -54,7 +57,7 @@ const BUILT_IN_MEMBERS = new Set(
 	].flat()
 );
 // The order of the gate, nearest first.
-const [CALLS_REMOVED, IS_CHANGED, NAMES_CHANGED, OTHER] = [0, 1, 2, 3];
+const [CALLS_REMOVED, IS_CHANGED, NAMES_CHANGED, READS_DRIVER, OTHER] = [0, 1, 2, 3, 4];
 
 /**
  * The function or method a line defines: a parameter list, then a body.
@@ -129,16 +132,18 @@ function distance(text, isChanged, { changed, removed }) {
 /**
  * The files in the order the gate runs them.
  * @param {string[]} files Test files of the change.
- * @param {string[]} appended Those the runner appends, listed only when near.
+ * @param {string[]} appended Those the runner appends: the meta tests.
  * @param {{changed: Set<string>, names: ReturnType<typeof changedNames>,
  *   read: (file: string) => string}} change
  * @returns {string[]}
  */
 function nearestFirst(files, appended, { changed, names, read }) {
-	const rank = (file) => [distance(read(file), changed.has(file), names), file];
-	const listed = new Set(files);
-	const near = appended.filter((file) => !listed.has(file)).map(rank);
-	const ranked = [...files.map(rank), ...near.filter(([far]) => far < OTHER)];
+	const appendedToo = new Set(appended);
+	const rank = (file) => {
+		const near = distance(read(file), changed.has(file), names);
+		return [appendedToo.has(file) ? Math.min(near, READS_DRIVER) : near, file];
+	};
+	const ranked = [...new Set([...files, ...appended])].map(rank);
 	return ranked.sort(([one], [other]) => one - other).map(([, file]) => file);
 }
 

@@ -3,21 +3,18 @@
 ; ==============================================================================
 ; MODULE: Emoji Picker Window
 ; DESCRIPTION:
-; The emoji picker on Windows: the shared page (_shared/ui/emoji_picker) in a
+; The emoji picker on Windows: the shared page (common/ui/emoji_picker) in a
 ; WebView2 window. The emoji picked is typed into the window the user came
 ; from, once the picker closed and that window is active again. The macOS and
 ; Linux hosts answer the same messages through
-; _shared/keyboard/engine/emoji_picker_session.lua; this port keeps the same
+; common/keyboard/engine/emoji_picker_session.lua; this port keeps the same
 ; state file and the same admissions, held to it by the vectors
-; _shared/tests/corpus/emoji_picker/session_vectors.json.
+; common/tests/corpus/emoji_picker/session_vectors.json.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\availability.ahk
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\utils.ahk
 
-global EMOJI_PICKER_STATE_VERSION := 1
-; The skin tones of Unicode; 0 is none.
-global EMOJI_PICKER_LAST_TONE := 5
 ; An emoji holds no ASCII, but for the digit or the sign a keycap starts with.
 global EMOJI_PICKER_SHAPE := "^[0-9#*]?[^\x00-\x7F]+\z"
 
@@ -37,7 +34,7 @@ EmojiPicker_IsEmoji(Text) {
  * @returns {Boolean}
  */
 EmojiPicker_IsTone(Tone) {
-	return (Tone is Integer) && Tone >= 0 && Tone <= EMOJI_PICKER_LAST_TONE
+	return (Tone is Integer) && Tone >= 0 && Tone <= TimingsGet("ui", "emoji_picker_last_tone")
 }
 
 /**
@@ -66,7 +63,7 @@ EmojiPicker_DecodeState(Text) {
 	try Root := JsonParse(Text)
 	catch
 		Root := ""
-	if (Root is Map) && Root.Get("version", "") == EMOJI_PICKER_STATE_VERSION {
+	if (Root is Map) && Root.Get("version", "") == TimingsGet("ui", "emoji_picker_state_version") {
 		Recents := EmojiPicker_AdmittedRecents(Root.Get("recents", ""))
 		if (Recents is Array) && EmojiPicker_IsTone(Root.Get("tone", ""))
 			return Map("recents", Recents, "tone", Root["tone"])
@@ -81,7 +78,7 @@ EmojiPicker_DecodeState(Text) {
  * @returns {String}
  */
 EmojiPicker_EncodeState(State) {
-	return "{" . JsonStringLiteral("version") . ":" . EMOJI_PICKER_STATE_VERSION . "," . _EmojiPicker_Members(State) . "}`n"
+	return "{" . JsonStringLiteral("version") . ":" . TimingsGet("ui", "emoji_picker_state_version") . "," . _EmojiPicker_Members(State) . "}`n"
 }
 
 ; The members « recents » and « tone » of a JSON object.

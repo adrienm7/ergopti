@@ -4,8 +4,8 @@
 --- MODULE: Statistics Transfer Host (Linux)
 --- DESCRIPTION:
 --- Supplies the Linux ports of the shared transfer service
---- (_shared/metrics/engine/transfer/transfer_service.lua): trusted programs,
---- private files, a work folder in the cache, and Ergopti's own dialogs.
+--- (common/metrics/engine/transfer/transfer_service.lua): trusted programs,
+--- private files, a work folder in the cache, and the app's own dialogs.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Nothing here blocks the daemon: the scripts and the dialogs are children

@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/init.lua
+--- common/dictionary/engine/init.lua
 
 --- ==============================================================================
 --- MODULE: Dictionary Layer Data (Shared)
@@ -33,7 +33,7 @@ function M.available_languages(data_dir, read_file)
 end
 
 --- The matcher of the shipped exclusions (terminals, code editors) on one
---- platform: excluded_apps.json has the schema of _shared/data/secure_apps.json
+--- platform: excluded_apps.json has the schema of common/data/secure_apps.json
 --- and the same identities, so it reuses that matcher and its validation.
 --- @param data_dir string
 --- @param platform string "windows", "macos" or "linux".

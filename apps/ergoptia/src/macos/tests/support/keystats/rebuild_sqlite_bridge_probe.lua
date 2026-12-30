@@ -10,7 +10,7 @@
 local root, temporary = assert(arg[1]), assert(arg[2])
 local driver = root .. "/apps/ergoptia/src/macos"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-	.. root .. "/apps/ergoptia/src/_shared/?.lua;" .. package.path
+	.. root .. "/apps/ergoptia/src/common/?.lua;" .. package.path
 local json = require("core.text.engine.json")
 local function request(message)
 	message.kind = "request"

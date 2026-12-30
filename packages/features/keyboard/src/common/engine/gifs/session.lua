@@ -3,11 +3,11 @@
 --- ==============================================================================
 --- MODULE: GIF Search Session
 --- DESCRIPTION:
---- The page contract of the search of GIFs and memes (_shared/ui/gif_search) for macOS
+--- The page contract of the search of GIFs and memes (common/ui/gif_search) for macOS
 --- and Linux: the search turned on or off, the site chosen, the user's own key of a
 --- site, a search, and a picture taken to the clipboard. Windows keeps the same
 --- contract (keyboard/engine/gifs/window.ahk) over the same vectors
---- (_shared/tests/corpus/keyboard/gif_session_vectors.json).
+--- (common/tests/corpus/keyboard/gif_session_vectors.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Off until the user turns it on: nothing goes on the network before.

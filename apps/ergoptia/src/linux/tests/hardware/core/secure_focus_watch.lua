@@ -8,7 +8,7 @@
 --- delivery are controlled: DUMMY is an artificial callback sample, not evdev.
 --- ==============================================================================
 
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")
 require("core.lifecycle.engine.compat.utf8").install()

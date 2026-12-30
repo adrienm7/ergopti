@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2275,
-		"total": 10670,
-		"app": 10105,
+		"files": 2271,
+		"total": 10656,
+		"app": 10091,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -51,431 +51,431 @@
 		".signpath/artifact-configuration.xml": {
 			"app": 5
 		},
-		"apps/ergoptia/src/_shared/core/features.json": {
+		"apps/ergoptia/src/common/core/features.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/fs/data/paths/app_dirs.toml": {
+		"apps/ergoptia/src/common/core/fs/data/paths/app_dirs.toml": {
 			"app": 18
 		},
-		"apps/ergoptia/src/_shared/core/lifecycle/engine/dev_source_root.lua": {
+		"apps/ergoptia/src/common/core/lifecycle/engine/dev_source_root.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/logger/data/vocabulary.json": {
+		"apps/ergoptia/src/common/core/logger/data/vocabulary.json": {
 			"app": 4
 		},
-		"apps/ergoptia/src/_shared/core/logger/engine/init.lua": {
+		"apps/ergoptia/src/common/core/logger/engine/init.lua": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/core/network/data/owned_runtimes.json": {
+		"apps/ergoptia/src/common/core/network/data/owned_runtimes.json": {
 			"app": 8
 		},
-		"apps/ergoptia/src/_shared/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go": {
+		"apps/ergoptia/src/common/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main_test.go": {
+		"apps/ergoptia/src/common/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main_test.go": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/network/native/go/native_http/go.mod": {
+		"apps/ergoptia/src/common/core/network/native/go/native_http/go.mod": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/network/native/go/native_http/worker_darwin.go": {
+		"apps/ergoptia/src/common/core/network/native/go/native_http/worker_darwin.go": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/network/native/go/route_plan/go.mod": {
+		"apps/ergoptia/src/common/core/network/native/go/route_plan/go.mod": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/Notifier.spec.js": {
+		"apps/ergoptia/src/common/core/ports/Notifier.spec.js": {
 			"app": 3
 		},
-		"apps/ergoptia/src/_shared/core/ports/TooltipRenderer.spec.js": {
+		"apps/ergoptia/src/common/core/ports/TooltipRenderer.spec.js": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/TrayMenu.spec.js": {
+		"apps/ergoptia/src/common/core/ports/TrayMenu.spec.js": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/adapters.json": {
+		"apps/ergoptia/src/common/core/ports/adapters.json": {
 			"app": 55
 		},
-		"apps/ergoptia/src/_shared/core/text/data/app_metadata.json": {
+		"apps/ergoptia/src/common/core/text/data/app_metadata.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/data/identifiers.json": {
+		"apps/ergoptia/src/common/core/text/data/identifiers.json": {
 			"app": 22,
 			"reverse_dns": 20
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/utils_core.lua": {
+		"apps/ergoptia/src/common/core/text/engine/utils_core.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/timing/data/constants.toml": {
+		"apps/ergoptia/src/common/core/timing/data/constants.toml": {
 			"app": 2,
 			"lab": 2,
 			"reverse_dns": 1
 		},
-		"apps/ergoptia/src/_shared/core/ui/data/tooltip/constants.toml": {
+		"apps/ergoptia/src/common/core/ui/data/tooltip/constants.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/ui/data/tooltip/dequeue.js": {
+		"apps/ergoptia/src/common/core/ui/data/tooltip/dequeue.js": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/ui/data/tooltip/layout.js": {
+		"apps/ergoptia/src/common/core/ui/data/tooltip/layout.js": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/ui/data/tooltip/lifecycle.js": {
+		"apps/ergoptia/src/common/core/ui/data/tooltip/lifecycle.js": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/core/ui/data/tooltip/tint.js": {
+		"apps/ergoptia/src/common/core/ui/data/tooltip/tint.js": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/diagnostics/data/issue_templates.json": {
+		"apps/ergoptia/src/common/diagnostics/data/issue_templates.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/diagnostics/data/recent_issues.json": {
+		"apps/ergoptia/src/common/diagnostics/data/recent_issues.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/menu/data/menu.toml": {
+		"apps/ergoptia/src/common/menu/data/menu.toml": {
 			"app": 4,
 			"lab": 3
 		},
-		"apps/ergoptia/src/_shared/platform/input/keycodes/core.lua": {
+		"apps/ergoptia/src/common/platform/input/keycodes/core.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/settings/data/config_schema/config.schema.json": {
+		"apps/ergoptia/src/common/settings/data/config_schema/config.schema.json": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/settings/data/config_schema/examples/ahk_tap_hold.example.toml": {
+		"apps/ergoptia/src/common/settings/data/config_schema/examples/ahk_tap_hold.example.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/settings/data/config_schema/examples/hotstrings_config.example.toml": {
+		"apps/ergoptia/src/common/settings/data/config_schema/examples/hotstrings_config.example.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/settings/data/config_schema/examples/hs_tap_hold.example.toml": {
+		"apps/ergoptia/src/common/settings/data/config_schema/examples/hs_tap_hold.example.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/settings/data/config_schema/examples/personal_info.example.toml": {
+		"apps/ergoptia/src/common/settings/data/config_schema/examples/personal_info.example.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/settings/data/config_schema/migrations.toml": {
+		"apps/ergoptia/src/common/settings/data/config_schema/migrations.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/settings/data/config_schema/tap_hold.schema.json": {
+		"apps/ergoptia/src/common/settings/data/config_schema/tap_hold.schema.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/settings/data/features/behaviors.json": {
+		"apps/ergoptia/src/common/settings/data/features/behaviors.json": {
 			"app": 16
 		},
-		"apps/ergoptia/src/_shared/settings/data/features/linux_evidence.json": {
+		"apps/ergoptia/src/common/settings/data/features/linux_evidence.json": {
 			"app": 218
 		},
-		"apps/ergoptia/src/_shared/settings/data/features/manifest.schema.json": {
+		"apps/ergoptia/src/common/settings/data/features/manifest.schema.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/settings/data/features/manifest.toml": {
+		"apps/ergoptia/src/common/settings/data/features/manifest.toml": {
 			"app": 10
 		},
-		"apps/ergoptia/src/_shared/settings/data/features/pause_switch_policy.ahk": {
+		"apps/ergoptia/src/common/settings/data/features/pause_switch_policy.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/settings/data/features/platform_parity.toml": {
+		"apps/ergoptia/src/common/settings/data/features/platform_parity.toml": {
 			"app": 44
 		},
-		"apps/ergoptia/src/_shared/settings/data/features/shortcuts.toml": {
+		"apps/ergoptia/src/common/settings/data/features/shortcuts.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_absent/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_absent/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_ancestor_namespace/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_ancestor_namespace/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_casealias_without_legacy/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_casealias_without_legacy/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_casealias_without_legacy/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_casealias_without_legacy/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_conflicting_destination/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_conflicting_destination/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_conflicting_destination/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_conflicting_destination/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_destination_namespace/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_destination_namespace/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_destination_namespace/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_destination_namespace/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_false/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_false/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_false/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_false/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_integer_legacy/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_integer_legacy/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_integer_legacy/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_integer_legacy/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_malformed_alt_gr/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_malformed_alt_gr/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_malformed_alt_gr/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_malformed_alt_gr/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_malformed_base/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_malformed_base/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_malformed_base/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_malformed_base/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_malformed_source/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_malformed_source/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_malformed_source/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_malformed_source/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_matching_destination/expected.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_matching_destination/expected.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_matching_destination/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_matching_destination/input.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_matching_destination/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_matching_destination/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_neutral_conflict/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_neutral_conflict/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_neutral_conflict/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_neutral_conflict/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_neutral_current/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_neutral_current/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_neutral_occupied/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_neutral_occupied/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_registry_source/expected.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_registry_source/expected.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_registry_source/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_registry_source/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_registry_source/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_registry_source/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_source_namespace/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_source_namespace/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_source_namespace/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_source_namespace/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_string_legacy/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_string_legacy/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_string_legacy/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_string_legacy/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_true_full/expected.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_true_full/expected.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_true_full/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_true_full/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_true_full/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_true_full/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_true_overlay/expected.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_true_overlay/expected.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_true_overlay/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_true_overlay/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_true_overlay/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_true_overlay/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_unknown_destination/input.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_unknown_destination/input.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_unknown_destination/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_unknown_destination/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/joint_variant_unknown_without_legacy/migrations.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/joint_variant_unknown_without_legacy/migrations.toml": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/shipped_release_ai_enabled_kept_on_macos/case.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/shipped_release_ai_enabled_kept_on_macos/case.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/shipped_release_settings_kept_on_linux/case.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/shipped_release_settings_kept_on_linux/case.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/shipped_release_settings_kept_on_windows/case.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/shipped_release_settings_kept_on_windows/case.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/shipped_released_v12_refused/case.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/shipped_released_v12_refused/case.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/config_migrations/shipped_released_v16_refused/case.toml": {
+		"apps/ergoptia/src/common/tests/corpus/config_migrations/shipped_released_v16_refused/case.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/contract_conversion_ledger.json": {
+		"apps/ergoptia/src/common/tests/corpus/contract_conversion_ledger.json": {
 			"app": 50
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/diagnostics/error_report_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/diagnostics/error_report_vectors.json": {
 			"app": 3
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/diagnostics/issue_report_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/diagnostics/issue_report_vectors.json": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/healthcheck/errors_tail_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/healthcheck/errors_tail_vectors.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/healthcheck/recent_error_fact_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/healthcheck/recent_error_fact_vectors.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/healthcheck/report_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/healthcheck/report_vectors.json": {
 			"app": 7
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layer_editor/edited_layers.toml": {
+		"apps/ergoptia/src/common/tests/corpus/layer_editor/edited_layers.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layer_editor/layer_keys.json": {
+		"apps/ergoptia/src/common/tests/corpus/layer_editor/layer_keys.json": {
 			"lab": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json": {
+		"apps/ergoptia/src/common/tests/corpus/layout_analysis/library_golden.json": {
 			"app": 4
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layout_analysis/shortcut_typing_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/layout_analysis/shortcut_typing_vectors.json": {
 			"app": 1,
 			"lab": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layouts/emulation_order_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/layouts/emulation_order_vectors.json": {
 			"app": 3
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layouts/emulation_recents_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/layouts/emulation_recents_vectors.json": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layouts/emulation_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/layouts/emulation_vectors.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layouts/keylayout_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/layouts/keylayout_vectors.json": {
 			"app": 10
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layouts/magic_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/layouts/magic_vectors.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layouts/number_row_policy.json": {
+		"apps/ergoptia/src/common/tests/corpus/layouts/number_row_policy.json": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layouts/source/context_source.toml": {
+		"apps/ergoptia/src/common/tests/corpus/layouts/source/context_source.toml": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layouts/source/ergopti_emulation.json": {
+		"apps/ergoptia/src/common/tests/corpus/layouts/source/ergopti_emulation.json": {
 			"app": 10
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/logger/log_export_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/logger/log_export_vectors.json": {
 			"app": 31
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/logger/parity_vectors.json": {
+		"apps/ergoptia/src/common/tests/corpus/logger/parity_vectors.json": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/menus/linux_about_parent.json": {
+		"apps/ergoptia/src/common/tests/corpus/menus/linux_about_parent.json": {
 			"app": 42
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/menus/macos_canvas_badge_captions.json": {
+		"apps/ergoptia/src/common/tests/corpus/menus/macos_canvas_badge_captions.json": {
 			"app": 42
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/menus/macos_native_root_order.json": {
+		"apps/ergoptia/src/common/tests/corpus/menus/macos_native_root_order.json": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/menus/script_action_original_catalogue_projection.json": {
+		"apps/ergoptia/src/common/tests/corpus/menus/script_action_original_catalogue_projection.json": {
 			"app": 42
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/menus/shortcut_presentation_frames.json": {
+		"apps/ergoptia/src/common/tests/corpus/menus/shortcut_presentation_frames.json": {
 			"app": 6
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/menus/startup_bootstrap_captions.json": {
+		"apps/ergoptia/src/common/tests/corpus/menus/startup_bootstrap_captions.json": {
 			"app": 42
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/menus/windows_agent_fixed_captions_original.json": {
+		"apps/ergoptia/src/common/tests/corpus/menus/windows_agent_fixed_captions_original.json": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/native_presentations/original_captions.json": {
+		"apps/ergoptia/src/common/tests/corpus/native_presentations/original_captions.json": {
 			"app": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/log_export_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/log_export_contract.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core_lifecycle/driver_control_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core_lifecycle/driver_control_contract.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/driver_shared_logic_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/driver_shared_logic_contract.lua": {
 			"app": 4
 		},
-		"apps/ergoptia/src/_shared/tests/lua/error_dialog_core_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/error_dialog_core_contract.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/studio_hotstrings_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/studio_hotstrings_contract.lua": {
 			"lab": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/keylayout_emulation_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/keylayout_emulation_contract.lua": {
 			"app": 8
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/studio_corpus_text_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/studio_corpus_text_contract.lua": {
 			"lab": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/metrics/studio_ngrams_snapshot_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/metrics/studio_ngrams_snapshot_contract.lua": {
 			"lab": 4
 		},
-		"apps/ergoptia/src/_shared/tests/lua/reading_preferences_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/reading_preferences_contract.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/legacy_folder_migration_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/legacy_folder_migration_contract.lua": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/migrate_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/migrate_contract.lua": {
 			"app": 19
 		},
-		"apps/ergoptia/src/_shared/ui/a11y_prefs.js": {
+		"apps/ergoptia/src/common/ui/a11y_prefs.js": {
 			"lab": 1
 		},
-		"apps/ergoptia/src/_shared/ui/apps.manifest.json": {
+		"apps/ergoptia/src/common/ui/apps.manifest.json": {
 			"app": 1,
 			"lab": 1
 		},
-		"apps/ergoptia/src/_shared/ui/edit_history.js": {
+		"apps/ergoptia/src/common/ui/edit_history.js": {
 			"lab": 1
 		},
-		"apps/ergoptia/src/_shared/ui/emulation_picker/script.js": {
+		"apps/ergoptia/src/common/ui/emulation_picker/script.js": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/ui/fonts/atkinson-hyperlegible/font.css": {
+		"apps/ergoptia/src/common/ui/fonts/atkinson-hyperlegible/font.css": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/ui/fonts/opendyslexic/font.css": {
+		"apps/ergoptia/src/common/ui/fonts/opendyslexic/font.css": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/ui/healthcheck/model.js": {
+		"apps/ergoptia/src/common/ui/healthcheck/model.js": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/ui/layout_editor_window/index.html": {
+		"apps/ergoptia/src/common/ui/layout_editor_window/index.html": {
 			"lab": 1
 		},
-		"apps/ergoptia/src/_shared/ui/layout_editor_window/script.js": {
+		"apps/ergoptia/src/common/ui/layout_editor_window/script.js": {
 			"app": 1,
 			"lab": 1
 		},
-		"apps/ergoptia/src/_shared/ui/layout_editor_window/style.css": {
+		"apps/ergoptia/src/common/ui/layout_editor_window/style.css": {
 			"lab": 2
 		},
-		"apps/ergoptia/src/_shared/ui/metrics_typing/state.js": {
+		"apps/ergoptia/src/common/ui/metrics_typing/state.js": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/ui/onboarding/index.html": {
+		"apps/ergoptia/src/common/ui/onboarding/index.html": {
 			"app": 1
 		},
-		"apps/ergoptia/src/_shared/ui/theme.css": {
+		"apps/ergoptia/src/common/ui/theme.css": {
 			"lab": 1
 		},
 		"apps/ergoptia/src/linux/core/crypto/crypto.lua": {
@@ -1035,9 +1035,6 @@
 		},
 		"apps/ergoptia/src/linux/tests/unit/settings/test_logs_dir.lua": {
 			"app": 7
-		},
-		"apps/ergoptia/src/linux/tests/unit/settings/test_paths_shared_root_layouts.lua": {
-			"app": 1
 		},
 		"apps/ergoptia/src/linux/tray/adapters/appindicator.lua": {
 			"app": 1
@@ -2263,7 +2260,7 @@
 			"app": 1
 		},
 		"apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/reload/test_suspend_watchdog_no_prefix_keywait.ahk": {
-			"app": 5
+			"app": 2
 		},
 		"apps/ergoptia/src/windows/tests/meta/core/lifecycle/engine/test_appstate_orphaned_parallel_state.ahk": {
 			"app": 6
@@ -2361,9 +2358,6 @@
 		"apps/ergoptia/src/windows/tests/meta/keyboard/altgr/test_script_altgr_hotkeys.ahk": {
 			"app": 1
 		},
-		"apps/ergoptia/src/windows/tests/meta/keyboard/keys/test_oneshotshift_suspend_guard.ahk": {
-			"app": 3
-		},
 		"apps/ergoptia/src/windows/tests/meta/keyboard/tap_hold/test_taphold_timings_load_order.ahk": {
 			"app": 6
 		},
@@ -2435,9 +2429,6 @@
 		},
 		"apps/ergoptia/src/windows/tests/meta/settings/persistence/test_is_category_all_enabled_loop.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/src/windows/tests/meta/settings/persistence/test_savefullconfig_no_delete.ahk": {
-			"app": 5
 		},
 		"apps/ergoptia/src/windows/tests/meta/settings/test_transition_integration.ahk": {
 			"app": 1
@@ -6864,7 +6855,7 @@
 			"app": 5
 		},
 		"tools/test/test-windows-hook-trace-source.cjs": {
-			"app": 5
+			"app": 4
 		},
 		"tools/test/test-windows-key-combination-cohorts.cjs": {
 			"app": 10
@@ -6927,9 +6918,6 @@
 			"app": 1
 		},
 		"tools/test/test-windows-sendinput-consumers.cjs": {
-			"app": 1
-		},
-		"tools/test/test-windows-terminal-output-custody-adapter.cjs": {
 			"app": 1
 		},
 		"tools/test/test-workflow-model-vectors.cjs": {

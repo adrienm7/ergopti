@@ -4,7 +4,7 @@
 --- MODULE: Shared Timings Reader Tests (Hammerspoon)
 --- DESCRIPTION:
 --- A3 — macOS now reads its timing constants from the cross-driver registry
---- `_shared/core/timing/data/constants.toml` via `lib.timings` instead of hardcoding the
+--- `common/core/timing/data/constants.toml` via `lib.timings` instead of hardcoding the
 --- same literals in each module. These tests pin:
 ---   1. `M.ms` returns the raw millisecond value and fails fast on a bad
 ---      section/key.
@@ -128,7 +128,7 @@ end)
 --- Regression: load_registry() used to test only `type(sections) ~= "table"`.
 --- TomlReader.parse NEVER returns a table without a `sections` field — both of its
 --- failure exits return an empty result whose `sections` is `{}` — so that error
---- was dead code. Worse, Paths.shared() returns nil when the _shared/ tree is
+--- was dead code. Worse, Paths.shared() returns nil when the common/ tree is
 --- missing, and parse(nil) short-circuits, so the path interpolated into the
 --- message was itself nil. The registry silently loaded empty and boot died much
 --- later, elsewhere, with a misleading "missing section [ui]".
@@ -158,12 +158,12 @@ helpers.describe("timings: registry load fail-fast", function()
 		return ok, tostring(err)
 	end
 
-	helpers.it("raises when the _shared/ tree is unreachable", function()
+	helpers.it("raises when the common/ tree is unreachable", function()
 		local ok, err = reload_timings_without_shared_tree()
 		helpers.assert_eq(false, ok,
 			"lib.timings must fail fast at load time when the shared tree is missing")
-		helpers.assert_true(err:find("_shared/", 1, true) ~= nil,
-			"the error must name the unreachable _shared/ tree, got: " .. err)
+		helpers.assert_true(err:find("common/", 1, true) ~= nil,
+			"the error must name the unreachable common/ tree, got: " .. err)
 	end)
 
 	helpers.it("does not report a misleading 'missing section' for an absent tree", function()

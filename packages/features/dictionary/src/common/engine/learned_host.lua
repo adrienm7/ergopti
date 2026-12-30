@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/learned_host.lua
+--- common/dictionary/engine/learned_host.lua
 
 --- ==============================================================================
 --- MODULE: Learned Words, What The Language Provides (Shared)

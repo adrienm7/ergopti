@@ -7,13 +7,13 @@
 ; ({ergoptia.docs}/design/dictionary-autocorrect.md): the languages a release
 ; publishes words for, the applications where nothing is corrected and the
 ; letters a word may hold. macOS and Linux read the same files through
-; _shared/dictionary/engine/init.lua and charset.lua. Malformed data fails fast
+; common/dictionary/engine/init.lua and charset.lua. Malformed data fails fast
 ; with the file it is in.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
-; The platforms of excluded_apps.json, as _shared/apps/engine/secure_apps.lua names them.
+; The platforms of excluded_apps.json, as common/apps/engine/secure_apps.lua names them.
 global DICTIONARY_PLATFORMS := ["windows", "macos", "linux"]
 
 
@@ -116,7 +116,7 @@ Dictionary_AvailableLanguages(DataDir) {
 
 /**
  * The matcher of the shipped exclusions (terminals, code editors) on one
- * platform. excluded_apps.json has the schema of _shared/data/secure_apps.json
+ * platform. excluded_apps.json has the schema of common/data/secure_apps.json
  * and its identities: Windows process names compared without case, macOS
  * display names exactly, Linux lowercase fragments of the identity.
  * @param {String} DataDir

@@ -1,4 +1,4 @@
---- _shared/metrics/engine/journal/row_format.lua
+--- common/metrics/engine/journal/row_format.lua
 
 --- ==============================================================================
 --- MODULE: Ledger Row Format (Shared)
@@ -7,7 +7,7 @@
 --- compact metadata each keystroke of a row carries. The macOS and Linux
 --- drivers call it; the Windows driver reads the same catalog through
 --- windows/_generated/ledger_rows.ahk and replays the same corpus
---- (_shared/tests/corpus/keystats/ledger_row_vectors.json).
+--- (common/tests/corpus/keystats/ledger_row_vectors.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Each driver used to cut rows its own way: Windows every 200 ms flush,

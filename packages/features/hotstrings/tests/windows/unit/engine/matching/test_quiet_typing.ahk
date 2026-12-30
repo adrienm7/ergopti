@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Quiet Typing (« leave my text alone »)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/quiet_typing_vectors.json through
+; Replays common/tests/corpus/hotstrings/quiet_typing_vectors.json through
 ; hotstrings/engine/quiet_typing.ahk (macOS and Linux replay it against
 ; the shared module), then the switch itself and the real matcher: while it is on
 ; only what the magic key ends expands. The corrections, the typography, the sums

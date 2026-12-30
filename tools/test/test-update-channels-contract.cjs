@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The update channels (which tags a channel owns, how a persisted value maps to
  * a channel, which releases a channel's Versions view lists, which candidate an
- * update check offers) are declared once, in _shared/updater/data/
+ * update check offers) are declared once, in common/updater/data/
  * channels.json, and interpreted by one port per runtime.
  *
  * ROOT CAUSE ENCODED:
@@ -17,8 +17,8 @@
  * them, and the Linux spelling silently disagreed with the other two.
  *
  * FEATURES & RATIONALE:
- * 1. The canonical JavaScript matcher (_shared/ui/update_channels.js) replays
- *    _shared/updater/data/channel_vectors.json; the Lua and AHK suites
+ * 1. The canonical JavaScript matcher (common/ui/update_channels.js) replays
+ *    common/updater/data/channel_vectors.json; the Lua and AHK suites
  *    replay the same file through their ports.
  * 2. A malformed registry is refused at creation, never degraded to a default.
  * 3. Every channel names locale keys present and non-empty in all 21 locales.
@@ -45,7 +45,7 @@ const { spawnSync } = require('child_process');
 const { pathToFileURL } = require('url');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const REGISTRY_PATH = path.join(SHARED, 'updater', 'data', 'channels.json');
 const VECTORS_PATH = path.join(SHARED, 'updater', 'data', 'channel_vectors.json');
 const MATCHER_PATH = path.join(SHARED, 'ui', 'update_channels.js');
@@ -567,12 +567,12 @@ const CHANNEL_CONSUMERS = [
 	'linux/updater/engine/manager.lua',
 	'linux/updater/ui/changelog/bridge.lua',
 	'linux/menu/ui/builder/builder.lua',
-	'_shared/updater/engine/channels.lua',
-	'_shared/updater/engine/release_parser.lua',
-	'_shared/ui/update_channels.js',
-	'_shared/ui/changelog/script.js',
-	'_shared/ui/changelog/atom_feed.js',
-	'_shared/updater/data/version.js'
+	'common/updater/engine/channels.lua',
+	'common/updater/engine/release_parser.lua',
+	'common/ui/update_channels.js',
+	'common/ui/changelog/script.js',
+	'common/ui/changelog/atom_feed.js',
+	'common/updater/data/version.js'
 ];
 
 /** Whether a source line is a comment in any of the consumers' languages. */

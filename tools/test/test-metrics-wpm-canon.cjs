@@ -6,9 +6,9 @@
  * DESCRIPTION:
  * The shared web pages compute words per minute with metrics_wpm.js, the
  * twin of the Lua drivers' metrics.lua compute_wpm_from_events. This gate
- * replays the shared vectors (_shared/tests/corpus/keystats/wpm_vectors.json)
+ * replays the shared vectors (common/tests/corpus/keystats/wpm_vectors.json)
  * on the served twin; both Lua suites replay the same file
- * (_shared/tests/lua/metrics/wpm_canon_contract.lua), and the Lua constant is
+ * (common/tests/lua/metrics/wpm_canon_contract.lua), and the Lua constant is
  * read here too, so neither side can change alone.
  * ==============================================================================
  */
@@ -30,9 +30,10 @@ vm.runInContext(fs.readFileSync(CANON, 'utf8'), context, { filename: CANON });
 const WPM = vm.runInContext('METRICS_WPM', context);
 
 assert.equal(WPM.DEFAULT_CHARS_PER_WORD, corpus.chars_per_word, 'the web twin counts the canon');
-const lua = fs.readFileSync(shared('metrics', 'engine', 'metrics.lua'), 'utf8');
-const luaWord = Number(/M\.DEFAULT_CHARS_PER_WORD\s*=\s*(\d+)/.exec(lua)[1]);
-assert.equal(luaWord, corpus.chars_per_word, 'the Lua canon counts the same word');
+// The Lua canon, the Windows driver and the phones read this one (test-wpm-chars-per-word-single-source.cjs).
+const timings = fs.readFileSync(shared('core', 'timing', 'data', 'constants.toml'), 'utf8');
+const word = Number(/^wpm_chars_per_word = (\d+)$/m.exec(timings)[1]);
+assert.equal(word, corpus.chars_per_word, 'the systems count the same word');
 assert.ok(corpus.vectors.length >= 5, 'the vectors are read');
 for (const vector of corpus.vectors) {
 	const wpm = WPM.computeWpmFromEvents(vector.chars, vector.ms, vector.chars_per_word);

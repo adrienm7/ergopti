@@ -248,8 +248,7 @@ public class BarTest extends Bench {
 			open(screen);
 			// The first word that may name one has them read; the bar then answers the same text again.
 			after("merci");
-			for (int i = 0; i < 200 && f(k, "emojis") == null; i++) Thread.sleep(50);
-			org.robolectric.shadows.ShadowLooper.idleMainLooper();
+			pictured();
 			settled();
 			shot(fr, "words_" + screen[2] + "_emoji");
 			@SuppressWarnings("unchecked")

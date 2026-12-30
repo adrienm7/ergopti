@@ -4,7 +4,7 @@
 --- BRIDGE HANDLER: Emoji Picker
 --- DESCRIPTION:
 --- The emoji picker on Linux: binds the shared session
---- (_shared/keyboard/engine/emoji_picker_session.lua) to the WebKit manager's
+--- (common/keyboard/engine/emoji_picker_session.lua) to the WebKit manager's
 --- exact page epoch (core/ui/ui/session_window.lua). The emoji picked is typed
 --- into the window the user came from, once the picker closed and gave the
 --- focus back. Bridge name: "emoji_picker_bridge".

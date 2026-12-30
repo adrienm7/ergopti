@@ -756,7 +756,7 @@ Test("system actions: a deferred system action that throws is contained", _SysAc
 ; ======================================
 ; ======================================
 
-; Replays _shared/tests/corpus/action_parameters/app_vectors.json, which the
+; Replays common/tests/corpus/action_parameters/app_vectors.json, which the
 ; macOS and Linux suites replay too.
 _SysActions_AppCorpus() {
 	global _SharedDir

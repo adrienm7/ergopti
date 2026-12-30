@@ -89,6 +89,7 @@ npm receives `src/node/index.js` and the word lists, without the engines:
 
 - `catalog/common/constants.toml`: the thresholds of the build, how much the
   computers correct and how a correction is counted.
+- `catalog/common/limits.json`: how far the word engine of the phones reads; a generator writes it for Java and Swift.
 - `catalog/common/charset.txt`: the letters, their capitals and their base form.
 - `catalog/common/excluded_apps.json`: where the layer stays silent.
 - `catalog/common/dictionaries/`: the word lists with their sources, licenses and

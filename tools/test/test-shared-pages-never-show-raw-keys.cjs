@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * A shared webview page shows a raw key when the key is missing from the
  * catalogue, or when the catalogue never reaches the page. This gate covers
- * both halves for every page under _shared/ui:
+ * both halves for every page under common/ui:
  * 1. every key a page names literally (data-i18n, data-i18n-title,
  *    data-i18n-placeholder, each option of a data-i18n-option-prefix select,
  *    and every whole quoted key in the first argument of its _t(), t() and
@@ -40,7 +40,7 @@ const vm = require('node:vm');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = appPath('_shared');
+const SHARED = appPath('common');
 const UI = path.join(SHARED, 'ui');
 const VENDOR = path.join(UI, 'vendor');
 const LOCALES = path.join(SHARED, 'core', 'i18n', 'data', 'locales');
@@ -65,7 +65,7 @@ const OPTION_SELECT = /<select\b([^>]*)>([\s\S]*?)<\/select>/g;
 // ===================================
 // ===================================
 
-/** The shared pages: every directory under _shared/ui with an index.html. */
+/** The shared pages: every directory under common/ui with an index.html. */
 function pages() {
 	return fs
 		.readdirSync(UI, { withFileTypes: true })
@@ -288,7 +288,7 @@ function linuxBootDeliversCatalogue() {
 	try {
 		const fixtures = JSON.stringify({ cases: LINUX_BOOT_CASES, catalogue: LINUX_BOOT_CATALOGUE });
 		const source = `
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 require("core.lifecycle.engine.compat.utf8").install()
 local Json = require("core.text.engine.json")
 local Host = require("core.ui.ui.webkit_host")

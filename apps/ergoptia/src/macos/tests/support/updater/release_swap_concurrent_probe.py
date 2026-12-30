@@ -68,7 +68,7 @@ def command_from(driver, physical, arming, app, staged, pid, emission_source):
                 arming.resolve_lua(),
                 "-",
                 str(driver),
-                str(driver.parent / "_shared"),
+                str(driver.parent / "common"),
                 str(app),
                 str(staged),
                 str(pid),

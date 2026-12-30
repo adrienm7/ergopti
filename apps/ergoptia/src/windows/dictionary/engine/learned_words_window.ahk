@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: Learned Words Window (Windows)
 ; DESCRIPTION:
-; Hosts the shared page of the learned words (_shared/ui/learned_words) on WebView2: the
+; Hosts the shared page of the learned words (common/ui/learned_words) on WebView2: the
 ; words the computer learned, one added, one forgotten, all of them forgotten, those
-; never to propose, and their file, written or brought by the user. The twin of _shared/dictionary/engine/learned_session.lua, over the same vectors
-; (_shared/tests/corpus/dictionary/learned_session_vectors.json).
+; never to propose, and their file, written or brought by the user. The twin of common/dictionary/engine/learned_session.lua, over the same vectors
+; (common/tests/corpus/dictionary/learned_session_vectors.json).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Every answer is the whole state, so the page never shows a word that is gone.

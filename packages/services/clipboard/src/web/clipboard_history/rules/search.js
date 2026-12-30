@@ -1,4 +1,4 @@
-// _shared/ui/clipboard_history/rules/search.js
+// common/ui/clipboard_history/rules/search.js
 
 /**
  * ==============================================================================

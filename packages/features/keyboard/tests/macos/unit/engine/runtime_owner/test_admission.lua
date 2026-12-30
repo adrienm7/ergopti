@@ -242,8 +242,8 @@ helpers.describe("owned runtime owner: admission", function()
 		local ok, reason, explanation = admit(owner)
 		helpers.assert_eq(ok, false)
 		helpers.assert_eq(reason, "runtime_job_not_loaded")
-		helpers.assert_eq(explanation, "The launchd job " .. KePaths.OWNED.CORE_LABEL .. " is loaded but not running, "
-			.. "as after a Mac restart; the service repair starts it.")
+		helpers.assert_eq(explanation, "The service repair brings back the launchd job "
+			.. KePaths.OWNED.CORE_LABEL .. " (stopped).")
 	end)
 
 	helpers.it("leaves a VirtualHIDDevice job launchd is restarting to launchd", function()

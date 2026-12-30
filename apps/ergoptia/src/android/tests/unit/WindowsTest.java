@@ -33,7 +33,7 @@ public class WindowsTest extends Options {
 		a.list();
 		settle(a);
 		android.app.AlertDialog d = dialog();
-		Chooser c = chooser(d.getWindow().getDecorView());
+		Chooser c = first(d.getWindow().getDecorView(), Chooser.class);
 		EditText search = KeptTest.edit(c);
 		search.setText("bépo");
 		settle(a);
@@ -49,11 +49,12 @@ public class WindowsTest extends Options {
 		Assert.assertEquals(wanted.id, p.getString("layout", ""));
 	}
 
-	private static Chooser chooser(View w) {
-		if (w instanceof Chooser) return (Chooser) w;
+	/** The first view of a kind in a window, null when it has none. */
+	private static <T extends View> T first(View w, Class<T> kind) {
+		if (kind.isInstance(w)) return kind.cast(w);
 		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
-			Chooser c = chooser(((ViewGroup) w).getChildAt(i));
-			if (c != null) return c;
+			T f = first(((ViewGroup) w).getChildAt(i), kind);
+			if (f != null) return f;
 		}
 		return null;
 	}
@@ -102,6 +103,59 @@ public class WindowsTest extends Options {
 		fill("Seule", "never");
 		answer(NO);
 		Assert.assertEquals("s", ((Layout) g("layout")).at("KeyJ", 0));
+	}
+
+	/** Lifts a finger over the picture of the keyboard, at a place of it. */
+	private static void lift(View picture, float x, float y) {
+		long t = android.os.SystemClock.uptimeMillis();
+		for (int action : new int[] { MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP }) {
+			MotionEvent e = MotionEvent.obtain(t, t, action, x, y, 0);
+			Assert.assertTrue("the picture keeps the touch", picture.dispatchTouchEvent(e));
+			e.recycle();
+		}
+	}
+
+	/** A letter of the picture opens the window of its key, by touch and by a screen reader; its bar opens the layouts. */
+	@Test
+	public void touchedPicture() throws Exception {
+		open(1170);
+		quiet();
+		a = page();
+		KeyboardView picture = first(a.getWindow().getDecorView(), KeyboardView.class);
+		picture.measure(
+			View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+		);
+		picture.layout(0, 0, picture.getMeasuredWidth(), picture.getMeasuredHeight());
+		android.view.accessibility.AccessibilityNodeProvider nodes = picture.getAccessibilityNodeProvider();
+		int letter = -1,
+			keys = nodes.createAccessibilityNodeInfo(View.NO_ID).getChildCount();
+		android.graphics.Rect place = new android.graphics.Rect();
+		for (int i = 0; i < keys; i++) {
+			android.view.accessibility.AccessibilityNodeInfo n = nodes.createAccessibilityNodeInfo(i);
+			if (!"s".contentEquals("" + n.getContentDescription())) continue;
+			letter = i;
+			n.getBoundsInParent(place);
+		}
+		Assert.assertTrue("the picture tells its letter", letter >= 0);
+
+		lift(picture, place.exactCenterX(), place.exactCenterY());
+		settle(a);
+		fill("Seule", "ñ");
+		answer(YES);
+		Assert.assertEquals("ñ", ((Layout) g("layout")).at("KeyJ", 0));
+
+		Shadows.shadowOf(
+			(android.view.accessibility.AccessibilityManager) a.getSystemService(Context.ACCESSIBILITY_SERVICE)
+		).setEnabled(true);
+		nodes.performAction(letter, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null);
+		settle(a);
+		answer(OTHER);
+		Assert.assertEquals("s", ((Layout) g("layout")).at("KeyJ", 0));
+
+		lift(picture, picture.getWidth() / 2f, 1);
+		settle(a);
+		Assert.assertNotNull("the bar opens the layouts", first(dialog().getWindow().getDecorView(), Chooser.class));
 	}
 
 	/** A hotstring of the user's own is added, used, changed and removed. */
@@ -322,6 +376,96 @@ public class WindowsTest extends Options {
 		};
 	}
 
+	/** A field that tells how wide it is: `wide` the first time it is asked, `then` afterwards. */
+	private Fake sized(int wide, int then) {
+		return bounded(new android.graphics.RectF(0, 0, wide, 100), new android.graphics.RectF(0, 0, then, 100));
+	}
+
+	/** A field that tells its bounds, or that it has none: `first` the first time it is asked, `then` afterwards. */
+	private Fake bounded(final android.graphics.RectF first, final android.graphics.RectF then) {
+		return new Fake(new View(k)) {
+			private int times;
+
+			@Override
+			public boolean requestCursorUpdates(int mode, int filter) {
+				android.graphics.RectF at = times++ == 0 ? first : then;
+				k.onUpdateCursorAnchorInfo(
+					new android.view.inputmethod.CursorAnchorInfo.Builder()
+						.setMatrix(new android.graphics.Matrix())
+						.setEditorBoundsInfo(
+							new android.view.inputmethod.EditorBoundsInfo.Builder()
+								.setEditorBounds(at)
+								.setHandwritingBounds(at)
+								.build()
+						)
+						.build()
+				);
+				return true;
+			}
+		};
+	}
+
+	/** Android 16 went on drawing a window that hideWindow() had closed: it must leave the screen, and come back. */
+	@Test
+	public void theWindowItselfLeaves() throws Exception {
+		k = org.robolectric.Robolectric.buildService(Leaving.class).create().get();
+		k.i.inputType = android.text.InputType.TYPE_NULL;
+		k.i.fieldId = 0;
+		k.f = new Fake(new View(k));
+		k.onStartInput(k.i, false);
+		// Android gives the window its place among those of the screen.
+		org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+			k.getWindow(),
+			"setToken",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(android.os.IBinder.class, new android.os.Binder())
+		);
+		k.showWindow(true);
+		View window = k.getWindow().getWindow().getDecorView();
+		Assert.assertEquals("open", View.VISIBLE, window.getVisibility());
+		k.onShowInputRequested(0, true);
+		ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals("over the home screen", View.GONE, window.getVisibility());
+		k.showWindow(true);
+		Assert.assertEquals("opened again", View.VISIBLE, window.getVisibility());
+	}
+
+	/** A keyboard Android does not answer when it asks to be closed. */
+	static class Leaving extends K {
+
+		@Override
+		public void requestHideSelf(int flags) {}
+	}
+
+	/** Android 16 lets a page that has left tell its cursor, and the keyboard stayed over the home screen. */
+	@Test
+	public void aPageOfTheFormerScreenHasLeft() throws Exception {
+		k = org.robolectric.Robolectric.buildService(Closing.class).create().get();
+		Fake alive = new Fake(new View(k));
+		k.f = alive;
+		k.onStartInput(k.i, false);
+		android.graphics.Rect screen = k.getWindow().getWindow().getWindowManager().getMaximumWindowMetrics().getBounds();
+		int fits = screen.width(),
+			former = 2 * screen.width();
+		turned(alive, sized(former, former));
+		// It had a second time to answer.
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals("it kept the size of the former screen", 1, ((Closing) k).closed);
+		Assert.assertEquals("a page on the screen", 0, turned(alive, sized(fits, fits)));
+		Assert.assertEquals("kept once the screen has turned: its field is on the screen", said());
+		Assert.assertEquals("a page slow to take the new size", 0, turned(alive, sized(former, fits)));
+		Assert.assertEquals("a page that knows no bounds", 0, turned(alive, bounded(null, null)));
+		android.graphics.RectF low = new android.graphics.RectF(0, 0, 100, 2 * screen.height());
+		turned(alive, bounded(low, low));
+		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals("a page left for a screen on its side", 1, ((Closing) k).closed);
+	}
+
+	/** The last line of the keyboard in the log. */
+	private static String said() {
+		List<ShadowLog.LogItem> all = ShadowLog.getLogsForTag("Clavier");
+		return all.get(all.size() - 1).msg;
+	}
+
 	/** The screen turns: the page made anew keeps its keyboard, the home screen that no field waits on has none. */
 	@Test
 	public void theKeysStayForAFieldAlone() throws Exception {
@@ -342,12 +486,42 @@ public class WindowsTest extends Options {
 		Fake little = silent(false);
 		Assert.assertEquals("a field that tells its text otherwise", 0, turned(little, little));
 		k.i.inputType = android.text.InputType.TYPE_NULL;
+		k.i.fieldId = View.NO_ID;
 		Assert.assertEquals("a terminal", 0, turned(gone, gone));
+		Assert.assertEquals("a field that knows no place", 0, turned(gone, little));
+		Assert.assertEquals("kept once the screen has turned: its field cannot say where it is", said());
 		// Asked for by an application, nothing is judged.
 		k.f = null;
 		Assert.assertTrue(k.onShowInputRequested(0, false));
 		ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
 		Assert.assertEquals(0, ((Closing) k).closed);
+	}
+
+	/**
+	 * Android 16 gives the keyboard to the home screen, which has no field, then opens it again for the turn: it stayed
+	 * there. The home screen answers as a field without text would, and Android says by the number 0 that it is none.
+	 */
+	@Test
+	public void theHomeScreenIsNoTerminal() throws Exception {
+		k = org.robolectric.Robolectric.buildService(Closing.class).create().get();
+		k.i.inputType = android.text.InputType.TYPE_NULL;
+		k.i.fieldId = 0;
+		Fake empty = new Fake(new View(k));
+		k.f = empty;
+		k.onStartInput(k.i, false);
+		Assert.assertEquals("the home screen", 1, turned(empty, empty));
+		// A request that crossed the turn comes after it, and is judged with it.
+		Closing c = (Closing) k;
+		c.closed = 0;
+		k.onShowInputRequested(0, true);
+		k.onShowInputRequested(0, false);
+		ShadowLooper.idleMainLooper(2, java.util.concurrent.TimeUnit.SECONDS);
+		Assert.assertEquals("asked for during the turn", 1, c.closed);
+		k.i.fieldId = View.NO_ID;
+		Assert.assertEquals("a terminal", 0, turned(empty, empty));
+		k.i.inputType = android.text.InputType.TYPE_CLASS_TEXT;
+		k.i.fieldId = 0;
+		Assert.assertEquals("a field numbered 0 by its application", 0, turned(empty, empty));
 	}
 
 	/** Languages turned on and off quickly end as the user left them. */

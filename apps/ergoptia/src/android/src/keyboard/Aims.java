@@ -18,18 +18,18 @@ final class Aims {
 	/** The file of what is learned, apart from the settings. */
 	static final String FILE = "touches";
 	/** The touches it takes before any area moves. */
-	static final int LEAST = 200;
+	static final int LEAST = Shared.Tuning.TURNS_LEAST;
 	/** A key remembers about its last touches: a new habit replaces an old one. */
-	private static final int MEMORY = 200;
+	private static final int MEMORY = Shared.Tuning.TURNS_MEMORY;
 	/**
 	 * How many touches of its own weigh as much, for a key, as the habit of the whole keyboard. Measured on sentences typed
 	 * with simulated fingers: with less, the keys touched seldom follow their own noise and careful fingers write worse.
 	 */
-	private static final float SHARED = 50;
+	private static final float SHARED = Shared.Tuning.TURNS_SHARED;
 	/** An area moves by at most this, in keys, and a touch further than FAR from a key says nothing about it. */
 	static final float MOST = .3f,
 		FAR = 1;
-	private static final int PENDING = 64;
+	private static final int PENDING = Shared.Tuning.TURNS_PENDING;
 
 	/** The mean of the touches of a key, from its center, in key widths and in row heights. */
 	static final class Spot {

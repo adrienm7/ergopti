@@ -84,7 +84,7 @@ _LNSR_ResetCase(State) {
 		Served := []
 		DllCall("SendMessageW", "Ptr", A_ScriptHwnd, "UInt", 0x8057,
 			"Ptr", 0, "Ptr", 0, "Ptr")
-		Sleep(150)  ; host-bound: a run that must not come has no event to wait for
+		_LNEO_AwaitTimers(() => true, 150)
 		AssertEqual(0, Woken.Length, "a stopped owner no longer hears its wake message")
 		AssertEqual(0, Served.Length, "a stopped owner no longer runs its service timer")
 	} finally {

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Drives the production case actions of shortcuts/engine/actions/text.lua
 --- through their copy stage with a stubbed pasteboard, and compares the text
---- they put back on the clipboard with _shared/tests/corpus/text_case/vectors.json,
+--- they put back on the clipboard with common/tests/corpus/text_case/vectors.json,
 --- the corpus the Linux and Windows suites replay too.
 ---
 --- The toggles used string.upper, string.lower and a %l pattern, which work on

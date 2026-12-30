@@ -21,7 +21,7 @@ end
 
 local function prepare_modules()
 	local driver = config.repo .. "/apps/ergoptia/src/macos"
-	local shared = config.repo .. "/apps/ergoptia/src/_shared"
+	local shared = config.repo .. "/apps/ergoptia/src/common"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
 		.. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 end

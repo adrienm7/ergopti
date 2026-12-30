@@ -12,7 +12,7 @@ enum Fixtures {
 		.deletingLastPathComponent().appendingPathComponent("out")
 	static let resources = out.appendingPathComponent("carried")
 	/// The cases every system replays (the Android suites and the shared core read them too).
-	static let corpus = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("_shared/tests/corpus")
+	static let corpus = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("common/tests/corpus")
 
 	static func text(_ path: String) throws -> String {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
@@ -31,7 +31,9 @@ enum Fixtures {
 	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: Data(text("magic_key_space.json").utf8)) }
 
 	/// A keyboard with its own settings, a few of them changed.
-	static func model(_ field: Field, _ words: WordService, _ change: (inout Settings) -> Void = { _ in }) throws -> KeyboardModel {
+	static func model(
+		_ field: Field, _ words: WordService?, pause: Pause = NoPause(), _ change: (inout Settings) -> Void = { _ in }
+	) throws -> KeyboardModel {
 		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
 		change(&settings)
 		let typist = Typist(
@@ -39,7 +41,7 @@ enum Fixtures {
 			words: words, target: field)
 		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
 		return KeyboardModel(
-			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field)
+			settings: settings, typist: typist, boards: try boards.mapValues { try $0.map(Board.Column.init) }, target: field, pause: pause)
 	}
 
 	static func families() throws -> [SettingsCatalog.Family] {
@@ -59,7 +61,7 @@ enum Fixtures {
 
 	/// Cases that every system replays.
 	static func sharedCases(_ name: String) throws -> Data {
-		let shared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("_shared/tests/corpus/hotstrings")
+		let shared = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("common/tests/corpus/hotstrings")
 		return try Data(contentsOf: shared.appendingPathComponent(name))
 	}
 
@@ -69,13 +71,28 @@ enum Fixtures {
 	/// The stories of learned words and addresses, which every system replays.
 	static func learnedCases() throws -> Data { try Data(contentsOf: out.appendingPathComponent("cases/learned_vectors.json")) }
 
-	/// - Parameter drawn: The languages whose words may be drawn.
-	static func words(learned: String = "", offered: Set<String> = ["fr"], drawn: [String] = []) throws -> WordService {
+	static func settings() throws -> Settings { try Settings(SettingsCatalog(json: Data(text("settings.json").utf8))) }
+
+	/// - Parameters:
+	///   - drawn: The languages whose words may be drawn.
+	///   - phone: The languages of the phone.
+	///   - change: What the user changed in the settings of the words.
+	static func words(
+		learned: String = "", offered: Set<String> = ["fr"], drawn: [String] = [], phone: [String] = [],
+		_ change: (inout Settings) -> Void = { _ in }
+	) throws -> WordService {
+		var settings = try settings()
+		change(&settings)
+		let manners = try WordService.Manners(settings, languages: ["fr", "en"], phone: phone, text: text)
+		return try words(learned: learned, offered: offered, drawn: drawn, manners)
+	}
+
+	static func words(learned: String = "", offered: Set<String>, drawn: [String] = [], _ manners: WordService.Manners) throws -> WordService {
 		try WordService(
 			charset: text("words/charset.txt"), rules: text("words/context.toml"),
 			images: ["fr", "en"].map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) },
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
-			offered: offered, strength: .normal, grammar: true, learnedAfter: 2, learned: learned)
+			offered: offered, strength: .normal, grammar: true, learnedAfter: 2, learned: learned, manners: manners)
 	}
 }
 

@@ -111,7 +111,7 @@ end
 
 --- The dedicated script-control tap survives global PAUSE, but only the
 --- script-management actions of the shared chord catalogue (paused_actions of
---- _shared/shortcuts/data/actions/script_chords.json) may bypass feature admission.
+--- common/shortcuts/data/actions/script_chords.json) may bypass feature admission.
 --- Arbitrary catalogue actions assigned to the same chords remain fenced
 --- normally.
 --- @param name string Action identifier.
@@ -863,7 +863,7 @@ sg("cmd_shift_tab",     switch_to_least_recent_application)
 --
 -- 27 registrations used to be written out here, each spelling a key and its
 -- modifiers into its own closure. They now come from
--- _shared/shortcuts/data/actions/actions.toml via _generated/gesture_emit_actions.lua.
+-- common/shortcuts/data/actions/actions.toml via _generated/gesture_emit_actions.lua.
 --
 -- These are macOS values, not shared ones: of the 24 actions both drivers
 -- implement as a bare keystroke, 15 differ. macOS moves by word with Option
@@ -1335,7 +1335,7 @@ end)
 -- built-in profile gets its action without a hand-written registration here.
 local BUILTIN_PROMPT_PROFILES = ProfileSelector.load_built_in_profiles()
 if #BUILTIN_PROMPT_PROFILES == 0 then
-	error("gestures/actions: _shared/ai/data/profiles.json holds no built-in profile — "
+	error("gestures/actions: common/ai/data/profiles.json holds no built-in profile — "
 		.. "the llm_predict_* actions cannot be registered.")
 end
 for _, profile in ipairs(BUILTIN_PROMPT_PROFILES) do
@@ -1559,7 +1559,7 @@ sg("open_app", function(binding)
 	return System.open_app(value, current_action_parent())
 end)
 -- The user's own command line, file or folder, Apple shortcut and workflow:
--- each value is decoded by _shared/user_action_parameter and never logged.
+-- each value is decoded by common/user_action_parameter and never logged.
 local USER_ACTIONS = {
 	run_command = function(fields, parent)
 		return require("gestures.engine.user_actions").run_command(fields, parent,
@@ -2415,7 +2415,7 @@ sg("open_console",                        function() return require("diagnostics
 
 local _modifier_chords_json = Paths.shared("shortcuts/data/actions/modifier_chords.json")
 
--- The macOS action catalogue, generated from _shared/shortcuts/data/actions/actions.toml
+-- The macOS action catalogue, generated from common/shortcuts/data/actions/actions.toml
 -- by tools/codegen/actions/codegen-action-catalogue.cjs and already filtered to this
 -- platform: picker order, heading levels and locale keys, per-action metadata
 -- and the Karabiner aliases. It replaces a hand-written line reader that only
@@ -2486,7 +2486,7 @@ function M.get_action_parameter_spec(action)
 end
 
 --- The built-in wrap pairs in catalogue order, from the text module that loads
---- _shared/keyboard/data/wrap_symbols/wrap_symbols.json.
+--- common/keyboard/data/wrap_symbols/wrap_symbols.json.
 --- @return table Array of { left, right }.
 local function wrap_pair_list()
 	local ok, Text = pcall(require, "shortcuts.engine.actions.text")
@@ -2509,7 +2509,7 @@ end
 local SEND_KEYS_PATH = Paths.shared("shortcuts/data/actions/send_keys.json")
 local _send_vocabulary = nil
 
---- The decoded _shared/shortcuts/data/actions/send_keys.json. A missing or malformed
+--- The decoded common/shortcuts/data/actions/send_keys.json. A missing or malformed
 --- file raises: every send_* binding would otherwise refuse its value with no
 --- explanation.
 --- @return table
@@ -2699,13 +2699,6 @@ function M.llm_vision_choices()
 		}
 	end
 	return choices
-end
-
---- The target languages a llm_language binding may name: the interface
---- language first, then every shipped locale in the language menu's order.
---- @return table Array of { value, label }.
-function M.llm_language_choices()
-	return require("ai.engine.prediction.selection_translation").choices()
 end
 
 function M.get_action_parameter(binding, action)

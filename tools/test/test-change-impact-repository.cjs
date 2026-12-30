@@ -24,8 +24,20 @@ const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
 const planted = require('./fixtures/planted-checkout.cjs');
 
-const { APP, LANES, SCRIPTS, WEB, commit, plantCheckout, planner, remove, tool, workflow, write } =
-	planted;
+const {
+	APP,
+	LANES,
+	SCRIPTS,
+	WEB,
+	commit,
+	plantCheckout,
+	planner,
+	remove,
+	root,
+	tool,
+	workflow,
+	write
+} = planted;
 const { rel } = repoPaths;
 
 const sorted = (set) => [...set].sort();
@@ -40,6 +52,7 @@ function closures(Impact) {
 			...common,
 			tool('build/win.cjs'),
 			tool('test/check.cjs'),
+			tool('build/before-mac.cjs'),
 			tool('test/browser/common.cjs')
 		])
 	);
@@ -78,7 +91,7 @@ function searches(Impact) {
 	assert.deepEqual(Impact.quotedReadPort([])('a', 'linux'), false);
 	const file = 'notes/guide/page.json';
 	write(`${APP}/linux/feature/reads.lua`, `load("${file}")\n`);
-	write(`${APP}/_shared/feature/reads.lua`, `load("notes/shared-only")\n`);
+	write(`${APP}/common/feature/reads.lua`, `load("notes/shared-only")\n`);
 	write(`${APP}/macos/feature/reads.md`, `'notes/markdown'\n`);
 	write(`${rel('packages')}/a/index.js`, `read('notes/from-package');\n`);
 	write(workflow('ci-windows.yml'), `run: cat 'notes/from-workflow'\n`);
@@ -128,7 +141,7 @@ function siteReads(Impact) {
 		'web/i.js': `'docs.memory' '${app}'`
 	};
 	for (const [name, text] of Object.entries(reads)) write(`${WEB}/${name}`, text + '\n');
-	write(`${APP}/_shared/feature/view.js`, `'notes/by-shared'\n`);
+	write(`${APP}/common/feature/view.js`, `'notes/by-shared'\n`);
 	write(`${rel('packages')}/a/view.js`, `'notes/by-package'\n`);
 	write('vite.config.js', `'notes/by-config'\n`);
 	const closure = [
@@ -188,7 +201,7 @@ function siteReads(Impact) {
 function ports(Impact, base) {
 	const own = `${APP}/linux/feature/init.lua`;
 	const doc = 'notes/x/page.json';
-	const shared = `${APP}/_shared/feature/data.lua`;
+	const shared = `${APP}/common/feature/data.lua`;
 	const top = 'loose-file';
 	for (const name of [own, doc, shared, top, tool('build/win.cjs')]) {
 		write(`${APP}/windows/feature/q-${name.replace(/\W/g, '-')}.lua`, `'${name}'\n`);
@@ -209,6 +222,27 @@ function ports(Impact, base) {
 	assert.ok(given.siteClosure.has(tool('build/by-site-script.cjs')));
 	assert.equal(given.scriptLanes, undefined);
 	assert.equal(given.siteScripts, undefined);
+}
+
+/** Site data where the number of tests alone changed is no change of a page. */
+function testCounts(Impact) {
+	const file = rel('site', 'content/data/_generated/site_content.json');
+	const say = (tests, actions) =>
+		write(file, JSON.stringify({ counts: { actions, tests: { js: tests } } }));
+	const start = commit('before the data');
+	const of = (base) => Impact.repositoryPorts([file], base).testCounts;
+	say(1, 1);
+	const base = commit('data');
+	assert.deepEqual(of(start), [], 'a new file');
+	say(2, 1);
+	commit('a test more');
+	assert.deepEqual(of(base), [file]);
+	assert.deepEqual(of(null), [], 'no base to compare with');
+	say(2, 2);
+	commit('an action more');
+	assert.deepEqual(of(base), []);
+	fs.rmSync(path.join(root, file));
+	assert.deepEqual(of(base), [], 'a removed file');
 }
 
 /** A package.json whose scripts alone changed reaches only what runs them. */
@@ -243,6 +277,7 @@ try {
 	siteReads(Impact);
 	ports(Impact, base);
 	scripts(Impact);
+	testCounts(Impact);
 } finally {
 	remove();
 }

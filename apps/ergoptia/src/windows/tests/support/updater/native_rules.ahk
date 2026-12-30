@@ -58,5 +58,24 @@ NativeRules_Refuse(Name, Nth := 1, ErrorCode := 5, Answer := 0) {
 	return Rule
 }
 
+; The file or folder a handle holds, « » when it holds none. A closed handle is told by
+; it: Windows gives its number to the next thing the process opens, which another thread
+; may do at once, so the number alone may well be open.
+; @returns {String} The volume and the file on it.
+NativeRules_File(Handle) {
+	static INFORMATION_SIZE := 52, VOLUME := 28, INDEX_HIGH := 44, INDEX_LOW := 48
+	Information := Buffer(INFORMATION_SIZE, 0)
+	if !DllCall("GetFileInformationByHandle", "Ptr", Handle, "Ptr", Information, "Int")
+		return ""
+	return Format("{:08X}-{:08X}{:08X}", NumGet(Information, VOLUME, "UInt"), NumGet(Information, INDEX_HIGH, "UInt"),
+		NumGet(Information, INDEX_LOW, "UInt"))
+}
+
+; The handle no longer holds the file it held.
+NativeRules_AssertClosed(Handle, File) {
+	AssertTrue(File != "", "setup: the handle held a file")
+	AssertTrue(NativeRules_File(Handle) != File, "the handle is closed")
+}
+
 ; Whether a native handle is still open.
 NativeRules_Open(Handle) => Handle != 0 && DllCall("GetHandleInformation", "Ptr", Handle, "UInt*", 0, "Int") != 0

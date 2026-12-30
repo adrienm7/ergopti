@@ -45,7 +45,7 @@ let kRegisterRemapGuardianFlag = "--register-remap-guardian"
 let kUnregisterRemapGuardianFlag = "--unregister-remap-guardian"
 let kGuardianLaunchctlUnknownServiceStatus: Int32 = 113
 let kOpenRemapGuardianSettingsFlag = "--open-remap-guardian-settings"
-// One source: _shared/core/text/data/identifiers.json service_labels.macos_remap_guardian.
+// One source: common/core/text/data/identifiers.json service_labels.macos_remap_guardian.
 let kRemapGuardianLabel = Identifiers.ServiceLabels.macosRemapGuardian
 let kRemapGuardianPlistName = kRemapGuardianLabel + ".plist"
 let kRemapGuardianServiceErrorDomain = "SMAppServiceErrorDomain"
@@ -2075,7 +2075,7 @@ enum RemapGuardianRegistrationStatus: String, Equatable {
 	case requiresApproval = "requires_approval"
 	case unavailable
 	/// Exported by the GUI launcher, which never registers the guardian: the
-	/// driver registers it only while « Ergopti uses Karabiner » is on. The
+	/// driver registers it only while « The app uses Karabiner » is on. The
 	/// headless registration and status roles never answer this value.
 	case notRequested = "not_requested"
 }

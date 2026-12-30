@@ -10,16 +10,17 @@
 ; compares them before and after each test (test_framework.ahk), so the test that
 ; leaves one behind is red itself, in every order.
 ;
-; What nobody owns is simply put back before each test: the files the driver
-; refuses to write until it restarts, the navigation layer, the submenus waiting
-; for their rows, the registered hotstrings, an expansion the next Backspace would
-; undo, the text typed before the caret, the keyboard asked for a held modifier, the
-; time of the last key, the runs of keys the ergonomics count, the translations, the
-; application in front, the one the metrics time and the counts they have not
-; written, the log's level and the lines it holds back, the prediction on screen, the
-; pollers of finished child processes, a warm-up to ask again, the open latency
-; frames, the hotstring categories a menu build added, the owners of the keyboard
-; output and the menu redraws an update asked for.
+; What nobody owns is simply put back before each test: the files the driver refuses to
+; write until it restarts, the navigation layer, the submenus waiting for their rows,
+; the rows of menus that are gone, the registered hotstrings, an expansion the next
+; Backspace would undo, the text typed before the caret, the keyboard asked for a held
+; modifier, the time of the last key, the runs of keys the ergonomics count, the
+; translations, the application in front, the one the metrics time and the counts they
+; have not written, the keys and clicks no journal took, the log's level and the lines
+; it holds back, the prediction on screen, the pollers of finished child processes, a
+; warm-up to ask again, the open latency frames, the hotstring categories a menu build
+; added, the owners of the keyboard output, the menu redraws an update asked for and the
+; clipboard a paste borrowed.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -77,7 +78,7 @@ ProcessResidueHeld() {
 ProcessStatePutBack() {
 	global HSE_Undoable, _PrefixIdleForgotten, _PrefixLastKeyTick
 	global _TomlReadFailures, _TomlUnreadableFiles, _ConfigBootReadFailed, LayerEnabled, _TH_OwnedModifiers
-	global _MenuDeferredChildren
+	global _MenuDeferredChildren, _MenuDispatchCallbacks
 	global LOGGER_MIN_LEVEL, _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT, _SR_TreePollRunning, _SR_PollRunning
 	global _LLM_Ollama_WarmupRetryFn
 	global _Stub_LlmTooltipVisible, _Stub_LlmTooltipLoading, _Stub_LlmTooltipText, _Stub_LlmPresentedRecord
@@ -92,6 +93,10 @@ ProcessStatePutBack() {
 	LayerEnabled := false, _TH_OwnedModifiers.Clear()
 	; Submenus still waiting for their rows: a menu search builds every one of them.
 	_MenuDeferredChildren.Clear()
+	; Rows of menus that are gone: the first menu another test gives back sweeps them too,
+	; and that test counted fewer rows after its own menus than before them.
+	if _MenuDispatchCallbacks.Count
+		MenuDispatcher_PruneMenu(A_TrayMenu)
 	; An expansion may run through the rules another test registered.
 	HSE_RegistryClear()
 	HSE_Undoable := ""
@@ -128,6 +133,10 @@ ProcessStatePutBack() {
 	; Counts no ledger has taken yet: the next reader wrote them into its own database.
 	KLW_ResetBatch()
 	KLW.ctx := Map()
+	; Keys and clicks no journal has taken yet: a stop with nothing to save was refused.
+	Keystats.buffer_events := [], Keystats.buffer_text := "", Keystats.rich_chunks := []
+	Keystats.session_clicks := 0, Keystats.session_scrolls := 0, Keystats.mouse_distance := 0
+	Keystats._pending_entries := [], Keystats._retry_snapshots := []
 	; A warm-up asked again seconds later sends its request from another test, whose
 	; own children it then joins.
 	if IsSet(_LLM_Ollama_WarmupRetryFn) && _LLM_Ollama_WarmupRetryFn
@@ -146,6 +155,7 @@ ProcessStatePutBack() {
 	_ProcessResidueCategoriesPutBack()
 	_ProcessResidueOutputOwnersPutBack()
 	_ProcessResidueRedrawsPutBack()
+	_ProcessResiduePastesPutBack()
 }
 
 ; An update that ends redraws the tray menu a moment later. The redraw a test left
@@ -153,7 +163,8 @@ ProcessStatePutBack() {
 ; served here instead, on no menu. Only a test that asked for one costs the wait.
 _ProcessResidueRedrawsPutBack() {
 	static MARGIN_MS := 10, LONGEST_MS := 50
-	static Asked := _ProcessResidueWatchRedraws()
+	static Asked := _ProcessResidueWatch([_Updater_ScheduleMenuRebuildForRequest,
+		_Updater_ScheduleMenuRebuildForGeneration, _Updater_ScheduleCheckIntervalMenu, _Updater_RebuildMenuSoon])
 	if !Asked.Any
 		return
 	Asked.Any := false
@@ -161,16 +172,28 @@ _ProcessResidueRedrawsPutBack() {
 	UpdaterDoubles_With([[RebuildTrayMenu, (*) => true]], () => TestTimersDue(Delay))
 }
 
-; Notes each request for a later redraw, which goes on as before.
-; @returns {Object} Any: whether one was asked for.
-_ProcessResidueWatchRedraws() {
+; A paste gives the clipboard back a moment later. A test that only looked at the paste
+; left that to the next one, which read its log line as its own.
+_ProcessResiduePastesPutBack() {
+	global TEXT_CLIPBOARD_RESTORE_DELAY_MS
+	static MARGIN_MS := 10
+	static Asked := _ProcessResidueWatch([_TextSendClipboard])
+	if !Asked.Any
+		return
+	Asked.Any := false
+	TestTimersDue(TEXT_CLIPBOARD_RESTORE_DELAY_MS + MARGIN_MS)
+}
+
+; Notes each call of functions that leave something for later; they go on as before.
+; @param {Array} Targets The functions.
+; @returns {Object} Any: whether one was called.
+_ProcessResidueWatch(Targets) {
 	Asked := {Any: false}
 	Watch(Target, Args*) {
 		Asked.Any := true
 		return (Func.Prototype.GetOwnPropDesc("Call").Call)(Target, Args*)
 	}
-	for Target in [_Updater_ScheduleMenuRebuildForRequest, _Updater_ScheduleMenuRebuildForGeneration,
-		_Updater_ScheduleCheckIntervalMenu, _Updater_RebuildMenuSoon]
+	for Target in Targets
 		Target.DefineProp("Call", {Call: Watch})
 	return Asked
 }
@@ -187,12 +210,51 @@ _ProcessResidueOutputOwnersPutBack() {
 		"_LLM_AcceptInProgress"]
 	static AtStart := Map()
 	local Name
+	_ProcessResidueNativeOwnerStop()
 	for Name in NAMES {
 		if AtStart.Has(Name)
 			%Name% := AtStart[Name]
 		else
 			AtStart[Name] := %Name%
 	}
+}
+
+; A test may start the driver's own keyboard owner, for the keys an expansion takes: it
+; does not stop before these are given back, and then a moment later. The next test asked
+; it to, heard « pending » and could not start its own.
+_ProcessResidueNativeOwnerStop() {
+	global _LLM_NavEventOwnerModule, _LLM_NavEventOwnerPort
+	static Taken := _ProcessResidueWatchCaptures()
+	; An owner that was stopped since has none of them; the stop below tells the others.
+	for Token in Taken.Clone()
+		try _LLM_NavEventOwnerNativeAbortTerminalCapture(Token)
+	Taken.Clear()
+	if !_LLM_NavEventOwnerModule
+		return
+	_LLM_NavEventOwnerPort := 0
+	Started := A_TickCount
+	while !LLM_NavEventOwner_Stop(false, true) {
+		Assert(!TickExpired(Started, TEST_NATIVE_SETTLE_TIMEOUT_MS), "the native keyboard owner of an earlier test does not stop")
+		Sleep(1)
+	}
+}
+
+; Notes the captures the driver's own owner holds, which go on as before.
+; @returns {Map} Their tokens, as its keys.
+_ProcessResidueWatchCaptures() {
+	Taken := Map()
+	Watch(Holds, Target, Token) {
+		Answer := (Func.Prototype.GetOwnPropDesc("Call").Call)(Target, Token)
+		if Holds && Answer
+			Taken[Token] := true
+		else if Taken.Has(Token)
+			Taken.Delete(Token)
+		return Answer
+	}
+	_LLM_NavEventOwnerNativeBeginTerminalCapture.DefineProp("Call", {Call: Watch.Bind(true)})
+	for Target in [_LLM_NavEventOwnerNativeCommitTerminalCapture, _LLM_NavEventOwnerNativeAbortTerminalCapture]
+		Target.DefineProp("Call", {Call: Watch.Bind(false)})
+	return Taken
 }
 
 ; The menu build adds the categories of the languages to these tables, in place.

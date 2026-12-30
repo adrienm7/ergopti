@@ -128,7 +128,7 @@ _GES_IsEnabled() {
 ; the switch. Before, the scope reloaded the driver (menu-live-apply-2026-12-09).
 ; The clear also puts the touchpad back to its system state (the registry
 ; backup, or the Windows factory defaults): « comportement du système » means
-; Windows' own gestures again, not only an empty Ergopti configuration. It runs
+; Windows' own gestures again, not only an empty app configuration. It runs
 ; first because its touchpad restart asks for elevation, which must not hold
 ; up the configuration commit.
 ; @param Mode {String} "recommended" or "clear".

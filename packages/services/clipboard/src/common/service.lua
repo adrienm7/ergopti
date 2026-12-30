@@ -1,4 +1,4 @@
---- _shared/clipboard/engine/service.lua
+--- common/clipboard/engine/service.lua
 
 --- ==============================================================================
 --- MODULE: Clipboard History Service (Shared)

@@ -7,6 +7,8 @@
 ; authority; deferred restoration timing is outside this probe's contract.
 #Requires AutoHotkey v2.0
 
+#Include %A_LineFile%\..\..\..\support\core\receipt_wait.ahk
+
 _SICO_Require(Condition, Message) {
 	if !Condition
 		throw Error(Message)
@@ -18,23 +20,7 @@ _SICO_Publish(Path, Text) {
 	FileMove(Path . ".pending", Path)
 }
 
-; Readiness is a receipt that reads, not one whose name exists: a scanner may still
-; hold the file the writer just renamed (see tests/support/child_receipt.ahk).
-_SICO_Wait(Path) {
-	Started := A_TickCount
-	loop {
-		Refusal := "no file"
-		if FileExist(Path) {
-			try return FileRead(Path, "UTF-8")
-			catch OSError as Err
-				Refusal := Err.Message
-		}
-		if TickElapsed(Started) >= EnvGet("ERGOPTI_TEST_SETTLE_MS")
-			break
-		Sleep(10)
-	}
-	throw Error("The exact independent clipboard writer did not acknowledge its phase: " . Refusal)
-}
+_SICO_Wait(Path) => TestAwaitReceipt(Path, "The exact independent clipboard writer did not acknowledge its phase.")
 
 _SICO_Identity(Text, WithSequence := false) {
 	Pattern := WithSequence ? "^([0-9]+)\|([0-9]+)\|([0-9]+)$" : "^([0-9]+)\|([0-9]+)$"

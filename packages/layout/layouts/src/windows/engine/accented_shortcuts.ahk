@@ -28,7 +28,7 @@
 ; 5. No letter by default (maintainer decision of 2026-12-14): an unset
 ;    [shortcuts.<id>] letter leaves the chord to the layout. The emulated
 ;    Ergopti layout defines its own letters (AccentedShortcutLayoutLetter, from
-;    _shared/layouts/data/ergopti_shortcut_letters.json); an OS layout defines
+;    common/layouts/data/ergopti_shortcut_letters.json); an OS layout defines
 ;    none, so its chord stays the accented key's. A picked letter overrides
 ;    both.
 ; ==============================================================================

@@ -68,7 +68,7 @@ global DICTIONARY_ANSWER_AWAITED := {}
 
 /**
  * Creates the layer. Called once, from the timer the boot arms after ready.
- * @param {String} DataDir The _shared/dictionary/data folder; the bundled one when omitted.
+ * @param {String} DataDir The common/dictionary/data folder; the bundled one when omitted.
  */
 DictionaryLayer_Init(DataDir := "") {
 	global _DictionaryLayer, _SharedDir

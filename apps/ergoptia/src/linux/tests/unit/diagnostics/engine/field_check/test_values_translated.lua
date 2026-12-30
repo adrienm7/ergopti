@@ -11,7 +11,7 @@ local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 local Report = require("diagnostics.engine.field_check.report")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 local ROOT = helpers.driver_root() .. "/../"
 
 --- Reads a file of the repository.
@@ -38,8 +38,8 @@ end
 -- The producers of step values: the shared composer and network checks, their
 -- Linux, macOS and Windows ports, and the Linux setup, tray and session checks.
 local PRODUCERS = {
-	"_shared/layouts/engine/composer/check_core.lua",
-	"_shared/core/network/engine/field_check_network.lua",
+	"common/layouts/engine/composer/check_core.lua",
+	"common/core/network/engine/field_check_network.lua",
 	"linux/core/network/adapters/check_ports.lua",
 	"linux/layouts/engine/composer/check.lua",
 	"linux/diagnostics/engine/field_check/setup_check.lua",

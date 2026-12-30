@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: GIF Search Page Behavior
  * DESCRIPTION:
- * What the page of the GIF search (_shared/ui/gif_search/) draws from the host's state
+ * What the page of the GIF search (common/ui/gif_search/) draws from the host's state
  * and from the answers of the sites, and every message it posts: its real index.html
  * and script in one vm context, with a recording host.
  * ==============================================================================

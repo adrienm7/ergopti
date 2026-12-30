@@ -64,7 +64,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 | [**Touchpad gestures**](../apps/ergoptia/docs/features.md#touchpad-gestures)<br>A tap or a swipe with two to five fingers runs the action of your choice.                          | Yes             | Yes             | Yes             | In another form | Not yet         |
 | [**Shortcuts of your own**](../apps/ergoptia/docs/features.md#keyboard-shortcuts)<br>Any action of the app can be given to a shortcut.                                             | Yes             | Yes             | Yes             | Not possible    | Not possible    |
 | [**AI that finishes the sentence**](../apps/ergoptia/docs/features.md#ai-suggestions)<br>After a short pause, a model on the computer suggests the next words.                     | Yes             | Yes             | Yes             | Not yet         | Not yet         |
-| [**Typing statistics**](../apps/ergoptia/docs/features.md#typing-statistics)<br>Speed, mistakes and tired fingers are measured, on the computer only.                              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
+| [**Typing statistics**](../apps/ergoptia/docs/features.md#typing-statistics)<br>The speed and the mistakes are measured, on the device only.                                       | Yes             | Yes             | Yes             | Yes             | Yes             |
 | [**Any layout, without installing it**](../apps/ergoptia/docs/features.md#layout-emulation)<br>Ergopti, BÉPO, Colemak or another layout types at once, over the one of the system. | Yes             | Yes             | Yes             | In another form | In another form |
 | [**One half for each hand**](../apps/ergoptia/docs/features.md#split-keyboard)<br>On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.     | No              | No              | No              | Yes             | Yes             |
 | [**A real keyboard too**](../apps/ergoptia/docs/features.md#real-keyboard)<br>A Bluetooth or USB keyboard types with the same layout.                                              | In another form | In another form | In another form | Yes             | Not possible    |
@@ -75,7 +75,7 @@ machine unless you choose a remote AI API instead of a local model. The app's
 
 <!-- features:end -->
 
-The three drivers share a single source of truth (`apps/ergoptia/src/_shared/`)
+The three drivers share a single source of truth (`apps/ergoptia/src/common/`)
 for hotstrings, the LLM catalogue, locales, menus and webview UIs — so Windows,
 macOS and Linux behave the same by construction.
 

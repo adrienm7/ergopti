@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Release Body Splitter Harness
  * DESCRIPTION:
- * Runs the splitter (_shared/ui/changelog/release_body.js) from the tree the
+ * Runs the splitter (common/ui/changelog/release_body.js) from the tree the
  * test sits in, and builds the bodies its suites read.
  * ==============================================================================
  */

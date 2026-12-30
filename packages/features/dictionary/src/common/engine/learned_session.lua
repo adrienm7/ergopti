@@ -3,11 +3,11 @@
 --- ==============================================================================
 --- MODULE: Learned Words Page Session
 --- DESCRIPTION:
---- The page contract of the learned words (_shared/ui/learned_words) for macOS and
+--- The page contract of the learned words (common/ui/learned_words) for macOS and
 --- Linux: the words the computer learned, one added, one forgotten, all of them
 --- forgotten, those never to propose, and their file, written or brought by the user. Windows keeps the same
 --- contract (dictionary/engine/learned_words_window.ahk) over the same vectors
---- (_shared/tests/corpus/dictionary/learned_session_vectors.json).
+--- (common/tests/corpus/dictionary/learned_session_vectors.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Every answer is the whole state, so the page never shows a word that is gone.

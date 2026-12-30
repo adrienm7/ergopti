@@ -27,7 +27,7 @@ final class Subjects {
 	private static final String GENDERLESS = "@";
 	private static final String GENDERLESS_PLURAL = "@s";
 	/** The most words one of these names holds. */
-	static final int LONGEST = 4;
+	static final int LONGEST = Limits.SUBJECT_LONGEST;
 	private static final List<String> PLURALS = Arrays.asList("s", "x");
 
 	/**

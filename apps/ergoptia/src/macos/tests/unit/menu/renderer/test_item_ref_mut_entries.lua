@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Menu Item Reference Entries (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/lua/menu_renderer/item_ref_mut_entries.lua under this driver's Lua:
+--- Replays common/tests/lua/menu_renderer/item_ref_mut_entries.lua under this driver's Lua:
 --- the entry part of a menu item reference.
 --- ==============================================================================
 

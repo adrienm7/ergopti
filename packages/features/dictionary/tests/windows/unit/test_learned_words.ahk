@@ -4,7 +4,7 @@
 ; MODULE: Learned Words On Windows
 ; DESCRIPTION:
 ; The owner of the learned words (dictionary/engine/learned_words.ahk) answers
-; _shared/tests/corpus/dictionary/learned_typing_vectors.json, which macOS and Linux
+; common/tests/corpus/dictionary/learned_typing_vectors.json, which macOS and Linux
 ; replay too; its file is sealed for this account and kept when it cannot be read; and
 ; the dictionary layer teaches it, leaves the user's words alone and offers them first.
 ; ==============================================================================
@@ -16,7 +16,7 @@ class _LWT_Computer {
 	Disk := "", Status := "absent", Writes := 0, Refused := false, Pending := 0
 
 	Ports() {
-		Folder := A_ScriptDir . "\..\..\_shared\dictionary\data\"
+		Folder := A_ScriptDir . "\..\..\common\dictionary\data\"
 		return { Letters: Dictionary_LoadCharset(Folder . "charset.txt"),
 			Limits: ParseTomlFile(Folder . "constants.toml")["learned"],
 			Day: () => 20000,
@@ -73,8 +73,8 @@ _LWT_Left(Step) {
 }
 
 _LWT_Vectors(*) {
-	Document := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\dictionary\learned_typing_vectors.json", "UTF-8"))
-	Constants := ParseTomlFile(A_ScriptDir . "\..\..\_shared\dictionary\data\constants.toml")
+	Document := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\dictionary\learned_typing_vectors.json", "UTF-8"))
+	Constants := ParseTomlFile(A_ScriptDir . "\..\..\common\dictionary\data\constants.toml")
 	for Case_ in Document["contexts"] {
 		Before := LearnedWords_ContextOf(Case_["text"], &Starts)
 		AssertEqual(Case_["before"], Before, "before « " . Case_["text"] . " »")

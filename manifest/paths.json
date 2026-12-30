@@ -20,7 +20,7 @@
 		"video": "apps/video"
 	},
 	"anchors": {
-		"ergoptia.shared": "{ergoptia}/src/_shared",
+		"ergoptia.shared": "{ergoptia}/src/common",
 		"ergoptia.windows": "{ergoptia}/src/windows",
 		"ergoptia.macos": "{ergoptia}/src/macos",
 		"ergoptia.linux": "{ergoptia}/src/linux",
@@ -209,7 +209,7 @@
 	"release_media": {
 		"promo_film": "{app.asset_stem}-promo.mp4"
 	},
-	"movable": ["site", "ergoptia", "site_img", "site_media", "site_documents", "site_demo"],
+	"movable": ["ergoptia", "site_img", "site_media", "site_documents", "site_demo"],
 	"_mounts_comment": "Where the app tree and the site still need a package's files at the path they had before it moved (restructure plan section 9.12). tools/build/build-module-mounts.cjs keeps an exact, tracked copy of the files of each from folder under to, merged (two sources never name the same file), and removes any other file there; a from that is one file is copied to to itself. It runs before every other generator, and a mount marked generated (its sources are generator outputs) is copied by build-generated-mounts.cjs after them; the generator registry lists every copy, so the no-drift gate refuses a hand edit. Edit the package, never a mount.",
 	"mounts": [
 		{
@@ -1529,7 +1529,9 @@
 		"{tools.test}/studio-semantic-html-allowlist.json",
 		"{github.workflows}/*.yml",
 		"{github}/actions/*/action.yml",
-		"{ergoptia.macos}/launcher/Tests/**/*.swift"
+		"{ergoptia.macos}/launcher/Tests/**/*.swift",
+		"{packages}/*/*/Cargo.toml",
+		"{tools.test}/corpus-replay-ledger.json"
 	],
 	"history": [
 		"{docs.audits}/**",
@@ -1564,7 +1566,7 @@
 		"ergopti": ["static/ergopti"],
 		"site_static": ["static"],
 		"layouts.kalamine": ["apps/ergoptia/old/kalamine"],
-		"ergoptia.shared": ["apps/ergoptia/_shared"],
+		"ergoptia.shared": ["apps/ergoptia/_shared", "apps/ergoptia/src/_shared"],
 		"ergoptia.windows": ["apps/ergoptia/windows"],
 		"ergoptia.macos": ["apps/ergoptia/macos"],
 		"ergoptia.linux": ["apps/ergoptia/linux"],

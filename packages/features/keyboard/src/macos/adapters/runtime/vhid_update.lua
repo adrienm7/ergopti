@@ -242,7 +242,7 @@ function M.new(ports)
 		end)
 	end
 
-	--- Downloads and verifies the pinned driver into Ergopti's folder, then continues.
+	--- Downloads and verifies the pinned driver into the app's folder, then continues.
 	--- @param pin table Complete `virtual_hid_device` group.
 	--- @param continue function fn(package_path) once the verified package is kept.
 	local function download(pin, continue)

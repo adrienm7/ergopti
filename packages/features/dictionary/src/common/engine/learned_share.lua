@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/learned_share.lua
+--- common/dictionary/engine/learned_share.lua
 
 --- ==============================================================================
 --- MODULE: Learned Words, Shared Between Computers And Phones

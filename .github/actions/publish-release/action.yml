@@ -560,7 +560,7 @@ runs:
       # download tables and install guides, then the changelog in a folded
       # details block. Each section sits between invisible HTML comment
       # markers (ergopti:section=NAME, closed by /ergopti:section) so the
-      # in-app Versions pages (_shared/ui/changelog/release_body.js) can show
+      # in-app Versions pages (common/ui/changelog/release_body.js) can show
       # the changelog first; the names are pinned by
       # tools/test/test-release-notes-assets-are-uploaded.cjs.
       shell: bash
@@ -584,7 +584,7 @@ runs:
         body_file="$(mktemp)"
         cask="$(node tools/build/homebrew-cask.cjs --token "$CHANNEL")"
         # Read by the installed apps before they offer this release; its form is
-        # fixed (_shared/updater/data/minimum_system.json).
+        # fixed (common/updater/data/minimum_system.json).
         minimum_system="$(node tools/build/release-minimum-system.cjs line)"
         # What manifest/platforms.json says of each system; empty when stable.
         windows_stage="$(node tools/lib/platform-stages.cjs notice windows)"
@@ -753,7 +753,7 @@ runs:
 
         **Installation — app:**
         1. Open the downloaded package with your distribution's software installer and install it.
-        2. Open **Ergoptia** from the applications menu. Input permissions are prepared by the package; if additional authorization is needed, Ergopti opens a graphical administrator prompt.
+        2. Open **Ergoptia** from the applications menu. Input permissions are prepared by the package; if additional authorization is needed, Ergoptia opens a graphical administrator prompt.
         3. Follow the first-use window. If group membership changed, sign out and back in when prompted.
         4. Choose **Global actions → Start at login** to enable or disable automatic startup.
         5. Your personal configuration is stored in \`~/.config/ergoptia/\` (\`\$XDG_CONFIG_HOME/ergoptia/\` when it is set).

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Clipboard History Page Tests
  * DESCRIPTION:
- * Executes the shipped clipboard history (_shared/ui/clipboard_history) with a
+ * Executes the shipped clipboard history (common/ui/clipboard_history) with a
  * small DOM and the real host bridge, as the three hosts load it: the page asks
  * the host for its copies, shows the pinned one first and a sensitive one
  * hidden, pastes with Enter, a digit or a second click, pastes several with the

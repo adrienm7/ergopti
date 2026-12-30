@@ -1,5 +1,5 @@
 {
-	"description": "What « leave my text alone » keeps out (_shared/hotstrings/engine/matcher/quiet_typing.lua and windows/hotstrings/engine/quiet_typing.ahk). `triggers` says whether a hotstring stays out while the switch is on; while it is off none does.",
+	"description": "What « leave my text alone » keeps out (common/hotstrings/engine/matcher/quiet_typing.lua and windows/hotstrings/engine/quiet_typing.ahk). `triggers` says whether a hotstring stays out while the switch is on; while it is off none does.",
 	"triggers": [
 		{
 			"name": "an abbreviation the magic key ends expands",

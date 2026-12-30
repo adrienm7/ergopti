@@ -371,7 +371,7 @@ else
 	OnError(ErgoptiGlobalErrorHandler)
 
 ; In compiled mode the .exe ships an embedded zip of every runtime asset
-; (hotstrings TOMLs, locales, icons, _shared tree, vendor DLLs). The bundle
+; (hotstrings TOMLs, locales, icons, common tree, vendor DLLs). The bundle
 ; bootstrapper extracts it next to the .exe on first launch so the rest of
 ; the driver can keep reading from _StaticDir without caring whether it runs
 ; from source or from a compiled binary. In dev mode Bundle_Init() is a no-op.
@@ -387,7 +387,7 @@ BootProfile_Stamp("Bundle extracted")
 
 ; Compute _StaticDir and _VendorDir early so i18n.ahk and any module-level
 ; t() calls that run during #Include processing can resolve locale file paths.
-; _AppDir is the folder that holds windows/ and _shared/ side by side: in
+; _AppDir is the folder that holds windows/ and common/ side by side: in
 ; compiled mode its repository-relative path under the extracted bundle dir in
 ; LocalAppData (resolved by Bundle_Init above, the bundle mirrors the repository
 ; layout), in dev mode the parent of the script folder. _StaticDir is the folder
@@ -414,9 +414,9 @@ global _StaticDir
 global _VendorDir
 global _ImgDir
 ; Sub-roots derived from _AppDir — declared here so every #Include below can use them.
-global _SharedDir := _AppDir . "\_shared"
+global _SharedDir := _AppDir . "\common"
 global _DriverDir := _AppDir . "\windows"
-; Extension packs sit beside _shared. Resolved once here because two read sites
+; Extension packs sit beside common. Resolved once here because two read sites
 ; had independently derived the pre-reorg path and both failed silently behind
 ; a DirExist() guard.
 global _ExtensionsDir := _AppDir . "\extensions"
@@ -470,12 +470,12 @@ SendMode("Event") ; Mode of the calls that do not name a primitive: Send, Click 
 ; ``LoggerInit()`` is invoked after the configuration file is parsed so the
 ; minimum log level can be honoured from the very first INFO/START line.
 ; Application folder, logs folder and log file names, generated from
-; _shared/core/fs/data/paths/app_dirs.toml; functions too, read by the logger.
+; common/core/fs/data/paths/app_dirs.toml; functions too, read by the logger.
 #Include _generated/app_dirs.ahk
 ; What « Export the logs (zip) » archives and its privacy rules, generated from
-; _shared/core/logger/data/log_export.toml; a function, read at click time.
+; common/core/logger/data/log_export.toml; a function, read at click time.
 #Include _generated/log_export_data.ahk
-; The Ergopti root and its purpose folders, and the one-time move of the folders
+; The Ergoptia root and its purpose folders, and the one-time move of the folders
 ; of the builds before the single folder name (run by core/lifecycle/engine/boot.ahk).
 #Include core/fs/engine/app_folders.ahk
 #Include settings/engine/migration/legacy_folder_migration.ahk
@@ -521,7 +521,7 @@ if !ReloadTakeOver_IsDone() {
 #Include core/ui/engine/caret_geometry.ahk
 #Include core/process/adapters/uia_worker.ahk
 #Include platform/input/hotkey_registrar.ahk
-#Include ../_shared/shortcuts/data/star_slot.ahk
+#Include ../common/shortcuts/data/star_slot.ahk
 #Include keyboard/engine/star_slot.ahk
 #Include platform/system/notifier.ahk
 #Include platform/system/app_identity.ahk
@@ -535,7 +535,7 @@ if IsSet(UIA)
 #Include tray/adapters/menu.ahk
 #Include tray/state_tip.ahk
 #Include platform/input/text_sender.ahk
-#Include ../_shared/core/network/data/failure.ahk
+#Include ../common/core/network/data/failure.ahk
 #Include core/network/adapters/http_client.ahk
 #Include platform/focus/secure_field_detector.ahk
 #Include core/fs/adapters/storage.ahk
@@ -548,9 +548,6 @@ if IsSet(UIA)
 #Include core/network/adapters/wifi_probe.ahk
 #Include platform/input/keyboard_hook.ahk
 #Include ai/adapters/nav_event_owner.ahk
-#Include core/ui/adapters/terminal_output_preview.ahk
-#Include core/ui/adapters/terminal_output_custody.ahk
-#Include core/ui/adapters/terminal_output_sendinput.ahk
 #Include ai/adapters/automation.ahk
 #Include shortcuts/adapters/mouse_control.ahk
 #Include platform/focus/window_manager.ahk
@@ -560,7 +557,7 @@ if IsSet(UIA)
 #Include core/ui/adapters/tooltip_renderer.ahk
 #Include core/process/adapters/shell_runner.ahk
 #Include core/process/adapters/vendor_program.ahk
-#Include ../_shared/shortcuts/data/actions/brightness.ahk
+#Include ../common/shortcuts/data/actions/brightness.ahk
 #Include shortcuts/adapters/screen_brightness.ahk
 #Include diagnostics/adapters/crash_report_worker.ahk
 #Include hotstrings/engine/expander/uia_selection_worker.ahk
@@ -620,7 +617,7 @@ if UIASW_IsWorkerInvocation()
 ; below admits a template entry with them, and the matcher runs it.
 #Include hotstrings/engine/template/expansion.ahk
 ; Generated terminator catalogue (single source of truth — shared with macOS via
-; _shared/core/text/data/domain/Terminators.spec.js). Both the tray and config-window delimiter
+; common/core/text/data/domain/Terminators.spec.js). Both the tray and config-window delimiter
 ; menus render this catalogue so the word-terminator list never drifts between
 ; drivers. Included before the menus and before HSE_Terminators is instantiated.
 #Include _generated/terminators.ahk
@@ -635,7 +632,7 @@ BootProfile_Stamp("Hotstring and TOML state initialised")
 ; evaluated. Re-listing them here would cause AHK to complain about the same
 ; script being included twice.
 #Include onboarding/engine/first_boot.ahk
-#Include ../_shared/settings/data/outdated.ahk
+#Include ../common/settings/data/outdated.ahk
 #Include tap_hold/engine/loader.ahk
 #Include tap_hold/engine/writer.ahk
 ; Tap-hold timing constants must load HERE, before core/lifecycle/engine/boot.ahk calls
@@ -714,10 +711,10 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/ui/personal_toml_editor_webview.ahk
 #Include hotstrings/ui/hotstring_editor_shortcut.ahk
 #Include layouts/engine/registry/altgr.ahk
-#Include ../_shared/settings/data/features/number_row_policy.ahk
-#Include ../_shared/settings/data/features/layout_rows_policy.ahk
-#Include ../_shared/settings/data/features/caps_word_auto_off_policy.ahk
-#Include ../_shared/settings/data/features/pause_switch_policy.ahk
+#Include ../common/settings/data/features/number_row_policy.ahk
+#Include ../common/settings/data/features/layout_rows_policy.ahk
+#Include ../common/settings/data/features/caps_word_auto_off_policy.ahk
+#Include ../common/settings/data/features/pause_switch_policy.ahk
 #Include layouts/engine/registry/shift_caps.ahk
 #Include layouts/engine/registry/emulation_hotkeys.ahk
 #Include layouts/engine/digit_row_bindings.ahk
@@ -1031,7 +1028,7 @@ BootProfile_StageEnd("i18n", "locale " . I18nGetLocale())
 BootProfile_Mark("i18n locale preloaded")
 ConfigNotifyOlderSchemaAtBoot()
 
-; Load tooltip visual constants from _shared/core/ui/data/tooltip/constants.toml so the
+; Load tooltip visual constants from common/core/ui/data/tooltip/constants.toml so the
 ; runtime values stay in sync with the TOML single source of truth.
 ; Must run after _SharedDir is set (line ~51) and ParseTomlFile is available.
 UiStyle_LoadSharedConst()
@@ -1393,7 +1390,7 @@ ReadKeyboardShortcutsConfig()
 #Include settings/engine/io.ahk
 #Include settings/engine/volume.ahk
 #Include settings/engine/scope/scope.ahk
-#Include ../_shared/hotstrings/data/catalogue/scope_overrides.ahk
+#Include ../common/hotstrings/data/catalogue/scope_overrides.ahk
 #Include hotstrings/engine/catalogue/scope.ahk
 #Include platform/system/session_end_watch.ahk
 #Include settings/engine/scope/global_scope.ahk

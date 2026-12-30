@@ -14,7 +14,7 @@ import unittest
 PROBE = r"""
 local root = arg[1]
 package.path = root .. '/?.lua;' .. root .. '/?/init.lua;'
-  .. root .. '/../_shared/?.lua;' .. root .. '/../_shared/?/init.lua;' .. package.path
+  .. root .. '/../common/?.lua;' .. root .. '/../common/?/init.lua;' .. package.path
 -- This process owns the trusted command resolver (no test helpers here). The
 -- driver names mktemp by its resolved path, never through PATH, so the
 -- case's private mktemp is the resolver's one answer for that name.

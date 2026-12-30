@@ -1,4 +1,4 @@
-// _shared/ui/emoji_picker/emoji_catalogue.js
+// common/ui/emoji_picker/emoji_catalogue.js
 
 /**
  * ==============================================================================
@@ -29,6 +29,8 @@ var EMOJI_CATALOGUE = (function () {
 	var FIRST_TONE = 0x1f3fb;
 	var TONES = 5;
 	var GROUP = /^# (.+)$/;
+	/** The first line of a file of names whose language words.txt has. */
+	var PLACE = /^# (\d+)\n/;
 
 	/**
 	 * @typedef {object} CatalogueEmoji
@@ -181,16 +183,20 @@ var EMOJI_CATALOGUE = (function () {
 
 		/**
 		 * Names the emojis in one more language, which the search then reads too.
-		 * @param {string} names A file of names/: one line for each emoji, its name, then
-		 *   « | » and its keywords for a language words.txt lacks.
+		 * @param {string} names A file of names/: one line for each emoji. A language of
+		 *   words.txt starts with « # » and the place of its names there, and a line it
+		 *   leaves empty is that name; another one adds « | » and its keywords.
 		 */
 		function addNames(names) {
-			linesFor(names, all, 'names').forEach(function (line, at) {
-				var bar = line.indexOf('|');
+			var place = PLACE.exec(names);
+			linesFor(names.replace(PLACE, ''), all, 'names').forEach(function (line, at) {
 				var emoji = all[at];
-				emoji.title = bar < 0 ? line : line.slice(0, bar);
-				// The search already knows the names of a language without keywords here.
-				if (bar < 0) return;
+				if (place) {
+					emoji.title = line || emoji.names.split(';')[place[1]].trim();
+					return;
+				}
+				var bar = line.indexOf('|');
+				emoji.title = line.slice(0, bar);
 				emoji.names += '; ' + split(emoji.title).join(' ') + ' ';
 				emoji.words += line.slice(bar + 1) + ' ';
 			});

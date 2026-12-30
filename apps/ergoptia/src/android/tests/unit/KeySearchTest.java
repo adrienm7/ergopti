@@ -126,6 +126,54 @@ public class KeySearchTest extends Bench {
 		assertNotNull(alone);
 	}
 
+	private WordEngine engine(UserWords user) {
+		List<Vocabulary> all = Collections.singletonList(french);
+		KeyNeighbours near = new KeyNeighbours(Collections.singletonList(new KeyNeighbours.Key("a", 0, 0, 1, 1)));
+		return new WordEngine(letters, rules, all, all, near, user);
+	}
+
+	/** « Tom a lutté », « ils se sont moqués »: what kind of word stands before tells the end the pairs of words do not. */
+	@Test
+	public void theKindOfTheWordsBeforeChoosesTheirEnd() {
+		UserWords user = new UserWords(letters, rules);
+		KeySearch s = search(user);
+		WordEngine engine = engine(user);
+		String[] none = {};
+		for (String[] w : new String[][] {
+			{ "Tom a ", "lutte", "lutté" },
+			{ "Ils se sont ", "moquer", "moqués" },
+			{ "Si tu ", "pousser", "pousses" },
+		}) {
+			s.clear();
+			touch(s, letters.fold(w[2]));
+			Context at = Context.of(w[0], none, letters);
+			assertEquals("by the pairs of words", w[1], s.words(at, 8).get(0).text);
+			assertEquals(w[0], w[2], s.words(at, 8, engine).get(0).text);
+			assertEquals(
+				"the same words",
+				new HashSet<String>(whole(s.words(at, 8))),
+				new HashSet<String>(whole(s.words(at, 8, engine)))
+			);
+		}
+	}
+
+	/** What the engine cannot rank stays where it was. */
+	@Test
+	public void aWordTheEngineDoesNotOfferKeepsItsPlace() {
+		UserWords user = new UserWords(letters, rules);
+		for (int i = 0; i < 3; i++) user.learn(before(), "zorglub");
+		KeySearch s = search(user);
+		WordEngine engine = engine(user);
+		touch(s, "zorglub");
+		assertEquals("zorglub", s.words(before(), 8, engine).get(0).text);
+		s.clear();
+		touch(s, "lamour");
+		List<String> plain = whole(s.words(before(), 8)),
+			ranked = whole(s.words(before(), 8, engine));
+		assertEquals("l’amour", ranked.get(0));
+		assertEquals(plain.size(), ranked.size());
+	}
+
 	/** An accent told by a slide is certain; a plain letter forgives the one left out. */
 	@Test
 	public void anAccentIsCertain() {

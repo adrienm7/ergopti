@@ -57,7 +57,7 @@ helpers.describe("action picker window", function()
 		with_picker(function(_, h)
 			h.open({ title = "T", label = "L", current = "copy", allow_native = true, native_label = "Keep",
 				send_vocabulary = "v", parameter_strings = "s", prompt_choices = "p", default_count = 4,
-				vision_choices = "vc", language_choices = "lc", edit_current_label = "edit",
+				vision_choices = "vc", edit_current_label = "edit",
 				items = { { type = "action", id = "copy" } } })
 			local payload = h.init()
 			local expected = {
@@ -65,7 +65,7 @@ helpers.describe("action picker window", function()
 				noneLabel = "dialog.action_picker.disabled", searchPlaceholder = "dialog.action_picker.search",
 				noResults = "dialog.action_picker.no_results", cancelLabel = "button.cancel",
 				executableSyntax = "posix", commandIsPrimary = true, sendVocabulary = "v", parameterStrings = "s",
-				promptChoices = "p", defaultCount = 4, visionChoices = "vc", languageChoices = "lc",
+				promptChoices = "p", defaultCount = 4, visionChoices = "vc",
 				editCurrentLabel = "edit",
 			}
 			for key, value in pairs(expected) do helpers.assert_eq(payload[key], value, key) end

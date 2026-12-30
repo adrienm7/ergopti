@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/written.lua
+--- common/dictionary/engine/written.lua
 
 --- ==============================================================================
 --- MODULE: What Is Written (Shared)

@@ -29,7 +29,7 @@ import unittest
 
 HERE = Path(__file__).resolve().parent.parent
 DRIVER = HERE.parent.parent
-SHARED = DRIVER.parent / "_shared"
+SHARED = DRIVER.parent / "common"
 CATALOGUE = json.loads((SHARED / "ai/data/local_servers.json").read_text())
 STAND_IN = HERE / "core/fake_local_server.py"
 

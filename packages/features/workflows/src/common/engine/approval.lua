@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/workflows/approval.lua
+--- common/shortcuts/engine/workflows/approval.lua
 
 --- ==============================================================================
 --- MODULE: Workflow Approval
@@ -6,7 +6,7 @@
 --- What an imported workflow may not run before the user approved it in the
 --- editor, and the digest that approval is bound to, for the macOS and Linux
 --- drivers. The Windows port is in shortcuts/engine/workflows/model.ahk; the
---- `digests` of _shared/tests/corpus/workflows/validation_vectors.json pin both.
+--- `digests` of common/tests/corpus/workflows/validation_vectors.json pin both.
 --- ==============================================================================
 
 local Sha256 = require("core.crypto.engine.sha256")

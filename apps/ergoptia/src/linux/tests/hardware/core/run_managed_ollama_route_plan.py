@@ -2,7 +2,7 @@
 # tests/hardware/core/run_managed_ollama_route_plan.py
 """Prove the installed managed Ollama route plan against a real desktop PAC.
 
-The Ollama daemon Ergopti starts reads only HTTPS_PROXY and NO_PROXY, and its
+The Ollama daemon the app starts reads only HTTPS_PROXY and NO_PROXY, and its
 blob downloads leave the registry for another host. This harness installs the
 driver as the packages lay it out, runs the shipped proxy stage on the module
 path the launcher wrapper exports, from an unrelated working directory, and
@@ -29,7 +29,7 @@ import unittest
 
 HERE = Path(__file__).resolve().parent.parent
 DRIVER = HERE.parent.parent
-SHARED = DRIVER.parent / "_shared"
+SHARED = DRIVER.parent / "common"
 WRAPPER = DRIVER / "install" / "ergopti-hotstrings"
 CONTROL = HERE / "core/run_managed_ollama_route_plan.lua"
 INVENTORY = json.loads((SHARED / "core/network/data/route_origins.json").read_text())

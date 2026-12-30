@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Renderer Instance (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/lua/menu_renderer/renderer_mut_a_instance.lua under this
+--- Replays common/tests/lua/menu_renderer/renderer_mut_a_instance.lua under this
 --- driver's Lua: what one shared renderer instance refuses, reads, names and answers.
 --- ==============================================================================
 

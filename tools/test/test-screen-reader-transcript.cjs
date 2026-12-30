@@ -288,6 +288,24 @@ function fakeReader() {
 			cells.map(([, list]) => list.split(', ').map(Number)),
 			walks.map(([, count]) => Array.from({ length: Number(count) }, (_, index) => index + 1))
 		);
+		// The site is built once, then received by each reader before its walk.
+		const jobs = Object.fromEntries(
+			workflow
+				.split(/^(?= {2}[a-z]+:\n {4}name:)/m)
+				.slice(1)
+				.map((job) => [job.trim().split(':')[0], job])
+		);
+		assert.deepEqual(Object.keys(jobs), ['dry', 'site', 'nvda', 'voiceover', 'orca']);
+		assert.equal(workflow.match(/run: npm run build$/gm).length, 1, 'one build of the site');
+		assert.match(jobs.site, /npm run build\n[^]*name: screen-reader-site\n +path: build\/\n/);
+		for (const reader of ['nvda', 'voiceover', 'orca']) {
+			assert.match(jobs[reader], /^ {4}needs: \[dry, site\]$/m, reader);
+			assert.match(
+				jobs[reader],
+				/download-artifact@v4\n +with:\n +name: screen-reader-site\n +path: build\n[^]*--site=build /,
+				reader
+			);
+		}
 		checks++;
 	}
 

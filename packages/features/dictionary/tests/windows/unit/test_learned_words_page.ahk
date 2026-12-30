@@ -4,7 +4,7 @@
 ; MODULE: Page Of The Learned Words On Windows
 ; DESCRIPTION:
 ; The session of the page (dictionary/engine/learned_words_window.ahk) answers
-; _shared/tests/corpus/dictionary/learned_session_vectors.json, which macOS and Linux
+; common/tests/corpus/dictionary/learned_session_vectors.json, which macOS and Linux
 ; replay too; its window opens once the words are started, and its export writes the
 ; file the user chose.
 ; ==============================================================================
@@ -39,7 +39,7 @@ _LWP_Joined(Words) {
 }
 
 _LWP_Vectors(Computer) {
-	Document := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\dictionary\learned_session_vectors.json", "UTF-8"))
+	Document := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\dictionary\learned_session_vectors.json", "UTF-8"))
 	Asked := { Text: "", Ending: "", Called: false }
 	Export(Text) {
 		Asked.Text := Text, Asked.Called := true

@@ -39,7 +39,7 @@ const availability = require('../lib/menu/menu-row-availability.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 
-// The drivers' tree, whose root holds _shared; every path below is relative to it.
+// The drivers' tree, whose root holds common; every path below is relative to it.
 const DRIVERS = path.dirname(SHARED_DIR);
 const manifest = JSON.parse(fs.readFileSync(shared('menu/data/menu_manifest.json'), 'utf8'));
 const CAPABILITY = 'remap_runtime';
@@ -269,7 +269,7 @@ for (const [name, declaration] of Object.entries(capabilities)) {
 	);
 }
 for (const file of sharedLua) {
-	if (file === '_shared/menu/engine/capabilities.lua') continue;
+	if (file === 'common/menu/engine/capabilities.lua') continue;
 	assert.doesNotMatch(
 		fs.readFileSync(appPath(file), 'utf8'),
 		/require\("menu\.engine\.capabilities"\)\.register\(/,

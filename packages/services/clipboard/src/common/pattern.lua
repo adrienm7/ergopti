@@ -1,4 +1,4 @@
---- _shared/clipboard/engine/pattern.lua
+--- common/clipboard/engine/pattern.lua
 
 --- ==============================================================================
 --- MODULE: Clipboard Pattern Matcher (Shared)

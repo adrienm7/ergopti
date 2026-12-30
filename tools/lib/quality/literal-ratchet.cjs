@@ -40,7 +40,9 @@ const BASELINES = [
 	repoPaths.rel('tools.lint', 'baselines/repo-path-literal-baseline.json'),
 	repoPaths.rel('tools.lint', 'baselines/product-name-literal-baseline.json'),
 	repoPaths.rel('tools.lint', 'baselines/css-quality-baseline.json'),
-	repoPaths.rel('tools.lint', 'baselines/code-quality-baseline.json')
+	repoPaths.rel('tools.lint', 'baselines/code-quality-baseline.json'),
+	repoPaths.rel('tools.lint', 'baselines/adapter-only-folder-baseline.json'),
+	repoPaths.rel('tools.lint', 'baselines/cross-language-duplicate-baseline.json')
 ];
 
 /** Extensions never scanned: binary or opaque payloads. */
@@ -287,11 +289,28 @@ function runCli(ratchet) {
 	console.log(`${ratchet.name}: ok`, totals(current));
 }
 
+/**
+ * Gives each counted file of a baseline its new path, in the order of the new
+ * paths, so a moved file keeps its counts.
+ * @param {object} baseline A parsed baseline, changed in place.
+ * @param {(file: string) => string} rename The new path of a file.
+ * @returns {boolean} False for a baseline that counts by rule and names no file.
+ */
+function renameCountedFiles(baseline, rename) {
+	if (!('files' in baseline)) return false;
+	const files = {};
+	for (const file of Object.keys(baseline.files).sort((a, b) => (rename(a) < rename(b) ? -1 : 1)))
+		files[rename(file)] = baseline.files[file];
+	baseline.files = files;
+	return true;
+}
+
 module.exports = {
 	BASELINES,
 	globToRegExp,
 	scannedFiles,
 	readText,
+	renameCountedFiles,
 	countAll,
 	compare,
 	shrink,

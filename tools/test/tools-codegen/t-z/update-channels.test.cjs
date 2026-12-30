@@ -85,7 +85,7 @@ function render(t, options = {}) {
 
 const BAR = '='.repeat(78);
 const PAGE_HEADER = [
-	'// _shared/ui/_generated/update_channel_registry.js',
+	'// common/ui/_generated/update_channel_registry.js',
 	'',
 	'// ==========================================',
 	'// AUTO-GENERATED — do not edit manually',
@@ -100,7 +100,7 @@ const PAGE_HEADER = [
 ].join('\n');
 const AHK_HEADER = [
 	'\uFEFF; _generated/update_channels.ahk',
-	'; AUTO-GENERATED from _shared/updater/data/channels.json.',
+	'; AUTO-GENERATED from common/updater/data/channels.json.',
 	'; DO NOT EDIT BY HAND — run `npm run codegen:update-channels` to refresh.',
 	'#Requires AutoHotkey v2.0',
 	'',
@@ -118,7 +118,7 @@ const AHK_HEADER = [
 ].join('\n');
 const SWIFT_HEADER = [
 	`// Sources/${PRODUCTS.products.app.former[0].file_stem}/UpdateChannels.generated.swift`,
-	'// AUTO-GENERATED from _shared/updater/data/channels.json.',
+	'// AUTO-GENERATED from common/updater/data/channels.json.',
 	'// DO NOT EDIT BY HAND -- run `npm run codegen:update-channels` to refresh.',
 	'',
 	`// ${BAR}`,

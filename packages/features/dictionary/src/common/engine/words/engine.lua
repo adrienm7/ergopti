@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/engine.lua
+--- common/dictionary/engine/words/engine.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, The Engine (Shared)
@@ -46,7 +46,7 @@ local CERTAIN_SCORE = U.CERTAIN_SCORE
 local NEVER = U.NEVER
 local START, BREAK = Context.START, Context.BREAK
 local length, idiv, wrap32 = Text.length, Text.idiv, Text.wrap32
-local max, has_apostrophe, contains = U.max, U.has_apostrophe, U.contains
+local max, has_apostrophe = U.max, U.has_apostrophe
 
 
 

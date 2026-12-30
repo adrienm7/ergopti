@@ -1,0 +1,78 @@
+# common/dictionary/data/constants.toml
+#
+# Single source of the dictionary layer's constants
+# ({ergoptia.docs}/design/dictionary-autocorrect.md): what the build of the word
+# lists keeps ([build], tools/build/build-dictionaries.cjs), and what the layers
+# of the three computers read.
+#
+# Frequencies are Zipf values times ten, as integers (zipf10): log10 of the
+# occurrences per billion words, so 30 is one word per million and every
+# step of 10 is ten times as frequent.
+
+[ledger]
+# What the typing ledger and the keystats record a dictionary output under: an
+# autocorrection, in sections of its own so the layer's work can be told apart
+# from the catalogue's.
+category = "autocorrection"
+correction_section = "dictionary"
+completion_section = "dictionary_completion"
+# The i18n key naming the key that accepts a completion, for the bubble.
+accept_label_key = "ui_typing.key_tab"
+
+[completion]
+# A word learned on this computer is offered from this many letters typed.
+min_prefix_length = 3
+# It adds at least this many letters to them.
+min_extra_letters = 2
+
+[build]
+# The frequent words, listed with their frequency: it must not exceed
+# completion_min_zipf10. Rarer words are only listed.
+frequent_min_zipf10 = 30
+# Accent restoration (`tres` → `très`) is decided at build time: a key is
+# kept when its most frequent accented form is at least this frequent and
+# beats every other form of the same key by the margin.
+accent_min_zipf10 = 20
+accent_margin_zipf10 = 10
+# The completion vocabulary: the most frequent words of each language.
+completion_vocabulary_size = 30000
+# A word shorter or rarer than this is not one of them.
+completion_min_length = 5
+completion_min_zipf10 = 30
+# They are grouped by this many folded first letters; it must not exceed
+# completion_min_length.
+completion_bucket_length = 3
+
+[learned]
+# The words the user types often, learned on this computer: owned, and offered
+# first, from `times` times on. Those of Android (Learned.java), whose numbers
+# test-word-engine-host.cjs keeps equal; no address is learned on a computer.
+times = 2
+shortest = 3
+longest = 40
+most_words = 3000
+most_pairs = 6000
+most_addresses = 0
+# They are written once nothing was typed for this long: sealing thousands of
+# words takes longer than a key may wait.
+save_after_ms = 3000
+# The sealed file in the state folder of the app, the entry of its key in the
+# system's key store, and on Linux the file that names that entry.
+file = "learned_words.sealed"
+key_entry = "learned_words"
+key_reference_file = "learned_words.key"
+# The file of words that goes from one keyboard to another (learned_share.lua): the
+# name the export offers, the bytes an import reads at most, and how often a word
+# without a count was typed: the largest choice of learn_times.
+export_file = "learned-words.txt"
+import_most_bytes = 1048576
+usual_times = 5
+
+# The files of this folder the Windows driver names to the word engine host, by
+# what they hold (dictionary/engine/words.ahk).
+[words.files]
+charset = "charset.txt"
+rules = "context.toml"
+keyboards = "word_keyboards.json"
+downloads = "word_downloads.json"
+coarse = "coarse_words.json"

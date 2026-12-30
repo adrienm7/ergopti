@@ -4,10 +4,10 @@
 ; MODULE: Clipboard History Window (Windows)
 ; DESCRIPTION:
 ; The window that lists what was copied: the shared page
-; (_shared/ui/clipboard_history) in a WebView2 window, and the menu of its
+; (common/ui/clipboard_history) in a WebView2 window, and the menu of its
 ; settings. The page chooses and shows; the service owns the copies, and this
 ; host pastes, copies and closes. The macOS and Linux hosts answer the same
-; messages through _shared/clipboard/engine/page_session.lua
+; messages through common/clipboard/engine/page_session.lua
 ; (design page clipboard-history.md).
 ;
 ; FEATURES & RATIONALE:

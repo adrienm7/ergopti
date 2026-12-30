@@ -1,0 +1,348 @@
+{
+	"$description": "Per-app geometry and metadata for every webview UI. Read by all three hosts (macOS ui_builder, Windows WebView_Host_Open, future Linux WebKitGTK host) so geometry is defined once. Entry path convention: common/ui/<id>/index.html. Locales base convention: common/core/i18n/data/locales/. Note: macOS metrics_typing and metrics_apps use screen-relative sizing (sf.w-100, sf.h-100) rather than fixed dimensions — the values here are recommended defaults for non-macOS hosts. An app with \"maximized\": true opens maximized on every host (its size is then the size it restores to), and every host keeps a window inside the screen's work area, so its title bar and buttons stay reachable at any display scale.",
+	"window_title": {
+		"prefix": "Ergoptia",
+		"separator": " — ",
+		"product_names": ["Ergopti Lab"]
+	},
+	"native_windows": {
+		"console": {
+			"width_ratio": 0.7,
+			"height_ratio": 0.75
+		}
+	},
+	"native_presentations": {
+		"profile_shortcut_dialog": {
+			"kind": "dialog",
+			"title_key": "menu.profiles.shortcut_title",
+			"platforms": ["hs"]
+		}
+	},
+	"apps": {
+		"config_cleanup": {
+			"title_key": "dialog.unused_keys.title",
+			"width": 720,
+			"height": 560,
+			"min_width": 480,
+			"min_height": 320,
+			"vhost": "ergopti.configcleanup"
+		},
+		"hotstring_palette": {
+			"title_key": "hotstring_palette.title",
+			"width": 600,
+			"height": 480,
+			"min_width": 400,
+			"min_height": 320,
+			"vhost": "ergopti.hotstringpalette"
+		},
+		"emoji_picker": {
+			"title_key": "emoji_picker.title",
+			"width": 560,
+			"height": 600,
+			"min_width": 400,
+			"min_height": 320,
+			"vhost": "ergopti.emojipicker"
+		},
+		"clipboard_history": {
+			"title_key": "clipboard_history.title",
+			"width": 820,
+			"height": 660,
+			"min_width": 400,
+			"min_height": 320,
+			"vhost": "ergopti.clipboardhistory"
+		},
+		"home_row": {
+			"title_key": "home_row.title",
+			"width": 960,
+			"height": 860,
+			"min_width": 420,
+			"min_height": 360,
+			"vhost": "ergopti.homerow"
+		},
+		"keyboards_editor": {
+			"title_key": "keyboards_editor.title",
+			"width": 960,
+			"height": 860,
+			"min_width": 420,
+			"min_height": 360,
+			"vhost": "ergopti.keyboardseditor"
+		},
+		"gif_search": {
+			"title_key": "gif_search.title",
+			"width": 760,
+			"height": 760,
+			"min_width": 360,
+			"min_height": 320,
+			"vhost": "ergopti.gifsearch"
+		},
+		"learned_words": {
+			"title_key": "learned_words.title",
+			"width": 640,
+			"height": 720,
+			"min_width": 360,
+			"min_height": 320,
+			"vhost": "ergopti.learnedwords"
+		},
+		"shortcut_sequences_editor": {
+			"title_key": "menu.shortcuts.sequences",
+			"width": 720,
+			"height": 720,
+			"min_width": 420,
+			"min_height": 360,
+			"vhost": "ergopti.shortcutsequences"
+		},
+		"action_picker": {
+			"title_key": "dialog.action_picker.label",
+			"width": 460,
+			"height": 560,
+			"min_width": 360,
+			"min_height": 360,
+			"vhost": "ergopti.actionpicker",
+			"presentations": {
+				"keyboard_slot_selection": {
+					"title_key": "dialog.keyboard_shortcut.title_prefix",
+					"label_key": "dialog.keyboard_shortcut.prompt",
+					"platforms": ["hs"]
+				},
+				"keyboard_slot_action": {
+					"kind": "contextual_title",
+					"title_key": "dialog.keyboard_shortcut.title_prefix",
+					"platforms": ["hs"]
+				},
+				"tap_hold_action": {
+					"kind": "contextual_title",
+					"title_key": "tap_hold.picker.title_prefix",
+					"platforms": ["linux", "hs"]
+				},
+				"tap_hold_hold_action": {
+					"kind": "contextual_title",
+					"title_key": "tap_hold.picker.hold_title_prefix",
+					"platforms": ["linux", "hs"]
+				},
+				"key_combination_chord_action": {
+					"kind": "contextual_title",
+					"title_key": "menu.shortcuts.key_combinations_chord_title_prefix",
+					"platforms": ["hs"]
+				},
+				"key_combination_tap_action": {
+					"kind": "contextual_title",
+					"title_key": "menu.shortcuts.key_combinations_hold_tap_title_prefix",
+					"platforms": ["hs"]
+				},
+				"key_combination_hold_action": {
+					"kind": "contextual_title",
+					"title_key": "menu.shortcuts.key_combinations_hold_hold_title_prefix",
+					"platforms": ["hs", "linux"]
+				}
+			}
+		},
+		"changelog": {
+			"title_key": "changelog_window.window_title",
+			"width": 860,
+			"height": 620,
+			"min_width": 860,
+			"min_height": 540,
+			"vhost": "ergopti.changelog"
+		},
+		"download_window": {
+			"title_key": "download_window.window_title",
+			"width": 460,
+			"height": 420,
+			"min_width": 460,
+			"min_height": 420,
+			"vhost": "ergopti.download"
+		},
+		"emulation_picker": {
+			"title_key": "menu.layout.emulated_layout",
+			"width": 440,
+			"height": 520,
+			"min_width": 360,
+			"min_height": 360,
+			"vhost": "ergopti.emulationpicker"
+		},
+		"permission_dialog": {
+			"title_key": "permission_dialog.window_title",
+			"width": 560,
+			"height": 520,
+			"min_width": 560,
+			"min_height": 520,
+			"vhost": "ergopti.permissiondialog"
+		},
+		"field_report": {
+			"title_key": "field_report.title",
+			"width": 560,
+			"height": 520,
+			"min_width": 440,
+			"min_height": 360,
+			"vhost": "ergopti.fieldreport"
+		},
+		"error_dialog": {
+			"title_key": "common.error_title",
+			"width": 560,
+			"height": 460,
+			"min_width": 440,
+			"min_height": 320,
+			"vhost": "ergopti.errordialog"
+		},
+		"healthcheck": {
+			"title_key": "menu.debug.healthcheck",
+			"width": 1060,
+			"height": 720,
+			"min_width": 640,
+			"min_height": 480,
+			"vhost": "ergopti.healthcheck"
+		},
+		"hotstrings_config_window": {
+			"title_key": "hs_config.window_title",
+			"width": 740,
+			"height": 660,
+			"min_width": 560,
+			"min_height": 320,
+			"vhost": "ergopti.hotstringsconfig"
+		},
+		"hotstring_editor": {
+			"title_key": "editor.hotstrings.window_title",
+			"width": 960,
+			"height": 660,
+			"min_width": 720,
+			"min_height": 520,
+			"vhost": "ergopti.hotstrings"
+		},
+		"layout_editor_window": {
+			"title_key": "layout_editor.title",
+			"width": 1180,
+			"height": 820,
+			"min_width": 900,
+			"min_height": 620,
+			"maximized": true,
+			"vhost": "ergopti.layouteditor"
+		},
+		"ergotype": {
+			"title_key": "typing_trainer.title",
+			"width": 1100,
+			"height": 860,
+			"min_width": 720,
+			"min_height": 560,
+			"vhost": "ergopti.typingtrainer"
+		},
+		"keyboard_map": {
+			"title_key": "keyboard_map.window_title",
+			"width": 1280,
+			"height": 860,
+			"min_width": 640,
+			"min_height": 560,
+			"vhost": "ergopti.keyboardmap"
+		},
+		"layout_manager": {
+			"title_key": "layout_manager.window_title",
+			"width": 720,
+			"height": 560,
+			"min_width": 560,
+			"min_height": 400,
+			"vhost": "ergopti.layoutmanager"
+		},
+		"metrics_apps": {
+			"title_key": "metrics_apps.window_title",
+			"width": 940,
+			"height": 640,
+			"min_width": 720,
+			"min_height": 400,
+			"vhost": "ergopti.metricsapps"
+		},
+		"metrics_typing": {
+			"title_key": "metrics_apps.title",
+			"width": 1020,
+			"height": 680,
+			"min_width": 800,
+			"min_height": 500,
+			"vhost": "ergopti.metricstyping"
+		},
+		"model_browser": {
+			"title_key": "model_browser.window_title",
+			"width": 900,
+			"height": 580,
+			"min_width": 780,
+			"min_height": 460,
+			"vhost": "ergopti.modelbrowser"
+		},
+		"numeric_prompt": {
+			"title_key": "numeric_prompt.window_title",
+			"width": 420,
+			"height": 300,
+			"min_width": 360,
+			"min_height": 260,
+			"vhost": "ergopti.numericprompt"
+		},
+		"onboarding": {
+			"title_key": "onboarding.window_title",
+			"width": 720,
+			"height": 640,
+			"min_width": 560,
+			"min_height": 480,
+			"vhost": "ergopti.onboarding"
+		},
+		"paths_editor": {
+			"title_key": "menu.paths.window_title",
+			"width": 720,
+			"height": 440,
+			"min_width": 560,
+			"min_height": 200,
+			"vhost": "ergopti.paths"
+		},
+		"user_workflows": {
+			"title_key": "workflows.editor.window_title",
+			"width": 980,
+			"height": 720,
+			"min_width": 640,
+			"min_height": 420,
+			"vhost": "ergopti.userworkflows"
+		},
+		"keep_awake_library": {
+			"title_key": "keepawake.library.window_title",
+			"width": 920,
+			"height": 700,
+			"min_width": 620,
+			"min_height": 420,
+			"vhost": "ergopti.keepawakelibrary"
+		},
+		"personal_info_editor": {
+			"title_key": "editor.personal_info.window_title",
+			"width": 560,
+			"height": 680,
+			"min_width": 480,
+			"min_height": 400,
+			"vhost": "ergopti.personalinfo"
+		},
+		"prompt_editor": {
+			"title_key": "prompt_editor.title_new",
+			"width": 560,
+			"height": 500,
+			"min_width": 480,
+			"min_height": 360,
+			"vhost": "ergopti.prompteditor"
+		},
+		"token_prompt": {
+			"title_key": "token_prompt.window_title",
+			"width": 720,
+			"height": 155,
+			"min_width": 720,
+			"min_height": 155,
+			"vhost": "ergopti.tokenprompt",
+			"presentations": {
+				"hf_login": {
+					"kind": "window_title",
+					"title_key": "mlx.hf_login_title",
+					"platforms": ["hs"]
+				}
+			}
+		},
+		"update_check": {
+			"title_key": "update_check.window_title",
+			"width": 480,
+			"height": 440,
+			"min_width": 400,
+			"min_height": 340,
+			"vhost": "ergopti.updatecheck"
+		}
+	}
+}

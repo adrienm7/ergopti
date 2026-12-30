@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 
-local engine = helpers.driver_root() .. "/../_shared/core/logger/engine/"
+local engine = helpers.driver_root() .. "/../common/core/logger/engine/"
 local Budget = dofile(engine .. "perf_budget.lua")
 local Followed = dofile(engine .. "followed_config_dir.lua")
 

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Owned Runtime In The Bridge's Lifecycle
 --- DESCRIPTION:
---- With Ergopti's own Karabiner runtime, the bridge binds its owner once, tells
+--- With the app's own Karabiner runtime, the bridge binds its owner once, tells
 --- the activation rule when it runs, pauses, resumes and ends, cleans the user's
 --- own Karabiner file, and gives a Karabiner it closed back on a quit only.
 --- ==============================================================================
@@ -32,7 +32,7 @@ local function wanted(world) return world.last("activation.reconcile")[1] end
 -- ======================================
 -- ======================================
 
-helpers.describe("a boot on Ergopti's own runtime", function()
+helpers.describe("a boot on the app's own runtime", function()
 	helpers.it("binds the owner once and asks it to run", function()
 		fixture.with_running(owned, function(engine, world)
 			helpers.assert_eq(world.last("owner.init")[1], { ports = true })
@@ -119,7 +119,7 @@ end)
 -- ================================
 -- ================================
 
-helpers.describe("the admission of Ergopti's own runtime", function()
+helpers.describe("the admission of the app's own runtime", function()
 	helpers.it("deploys the owned file, while the integration is on", function()
 		for _, enabled in ipairs({ true, false }) do
 			fixture.with_running(function(world) owned(world); world.settings.enabled = enabled end,
@@ -220,7 +220,7 @@ end)
 -- =========================================
 -- =========================================
 
-helpers.describe("Ergopti's own runtime follows the bridge", function()
+helpers.describe("The app's own runtime follows the bridge", function()
 	helpers.it("stops on a pause and runs again on a resume, once each", function()
 		fixture.with_running(owned, function(engine, world)
 			world.forget()

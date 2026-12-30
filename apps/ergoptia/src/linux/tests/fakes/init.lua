@@ -778,7 +778,7 @@ function M.sqlite_writer(opts)
 		local ok, store, policy = pcall(function()
 			local shared = require("metrics.engine.media.store")
 			local json = require("core.text.engine.json")
-			local path = require("tests.helpers").driver_root() .. "/../_shared/layouts/data/keycodes/metrics_media_keys.json"
+			local path = require("tests.helpers").driver_root() .. "/../common/layouts/data/keycodes/metrics_media_keys.json"
 			local file = assert(io.open(path, "rb"))
 			local read, body = pcall(file.read, file, "*a")
 			local closed, acknowledged = pcall(file.close, file)

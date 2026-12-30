@@ -139,7 +139,7 @@ _MAD_FailureDiagnostic() {
 }
 
 ; Lists every script and stylesheet the actual Apps page declares, as paths
-; under _shared. A hand-kept copy list missed the generated category aliases
+; under common. A hand-kept copy list missed the generated category aliases
 ; that helpers.js requires at load, so the private page rendered no row.
 _MAD_PageAssets() {
 	global _MAD_SourceShared

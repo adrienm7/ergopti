@@ -13,6 +13,14 @@ acting on it and correct this file when it is wrong; the stale-reference gate
 (`npm run test:agent-skills-references`) catches moved paths, not changed
 behavior.
 
+## This folder holds adapters only
+
+The Linux folder (`src/linux`, in the app and in every package) holds only what calls evdev, uinput, D-Bus and the desktops: hooks, injection, windows, menus,
+files, permissions. A rule table, a list of words or keys, a default, a limit
+or a text found here belongs in its module's catalogue, generated into this
+system; an engine (parsing, matching, correcting, deciding) belongs in the
+shared core. Follow skill `shared-first` before adding a behavior here.
+
 ## What still holds
 
 ### No login shell; every program through the trusted resolver
