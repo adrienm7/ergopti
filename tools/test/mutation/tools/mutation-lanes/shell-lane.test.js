@@ -18,7 +18,12 @@ import test from 'node:test';
 import { write } from './lib/repository.js';
 import { BASH, RUNS, SCRIPT, skip, withLane } from './lib/shell-lane.js';
 
-const mutate = (root, text) => write(root, { 'install.sh': text });
+/** Judges the script replaced by this text, as a run does. */
+const judge = (lane, root, text, checks) => {
+	write(root, { 'install.sh': text });
+	const whole = { start: 0, end: SCRIPT.length, replacement: text };
+	return lane.judge(0, checks, undefined, { file: 'install.sh', source: SCRIPT, ...whole });
+};
 
 test('checks of every kind judge, the quickest first', { skip }, () =>
 	withLane(
@@ -39,8 +44,10 @@ test('checks of every kind judge, the quickest first', { skip }, () =>
 			assert.deepEqual(said, ['  install.sh: 3 check(s) run it']);
 			assert.deepEqual(lane.select(['other.sh']), []);
 			assert.match(lane.hashOf('checks/test-slow.sh'), /^[0-9a-f]{16}$/);
-			mutate(root, 'exit 1\n');
-			assert.deepEqual(await lane.judge(0, found), { state: 'killed', tests: [found[0]] });
+			assert.deepEqual(await judge(lane, root, 'exit 1\n', found), {
+				state: 'killed',
+				tests: [found[0]]
+			});
 			assert.equal(fs.readFileSync(path.join(root, 'install.sh'), 'utf8'), SCRIPT);
 			assert.deepEqual(await lane.judge(0, found), { state: 'survived', tests: found });
 		}
@@ -51,9 +58,8 @@ test('a check that hangs on a mutant is a timeout', { skip }, () =>
 	withLane(
 		{ 'checks/test-run.sh': RUNS },
 		async ({ lane, root }) => {
-			mutate(root, 'sleep 30\n');
 			lane.limits.get('checks/test-run.sh').limit = 3000;
-			assert.deepEqual(await lane.judge(0, ['checks/test-run.sh']), {
+			assert.deepEqual(await judge(lane, root, 'sleep 30\n', ['checks/test-run.sh']), {
 				state: 'timeout',
 				tests: ['checks/test-run.sh']
 			});
@@ -61,6 +67,33 @@ test('a check that hangs on a mutant is a timeout', { skip }, () =>
 		{ minTimeoutMs: 20000 }
 	)
 );
+
+test('a check that fails once and then passes kills nothing', { skip }, () =>
+	withLane({ 'checks/test-once.sh': RUNS }, async ({ lane, root }) => {
+		const first = lane.run.bind(lane);
+		const answers = [{ status: 1 }, { status: 0 }];
+		const seen = [];
+		lane.run = async (worker, file, limit) => {
+			seen.push(fs.readFileSync(path.join(root, 'install.sh'), 'utf8'));
+			return answers.shift() ?? first(worker, file, limit);
+		};
+		const checks = ['checks/test-once.sh'];
+		assert.deepEqual(await judge(lane, root, 'exit 1\n', checks), {
+			state: 'survived',
+			tests: checks
+		});
+		assert.deepEqual(seen, ['exit 1\n', 'exit 1\n'], 'the mutant is there both times');
+	})
+);
+
+test('a failure is confirmed in a clean copy', { skip }, () => {
+	const spoiled = `[ -e left ] && exit 0\n${RUNS.trim()} || { : >left; exit 1; }\n`;
+	return withLane({ 'checks/test-left.sh': spoiled }, async ({ lane, root }) => {
+		const checks = ['checks/test-left.sh'];
+		const { state } = await judge(lane, root, 'exit 1\n', checks);
+		assert.equal(state, 'killed', 'what the first run left did not hide the mutant');
+	});
+});
 
 test('the time a check may take grows with its own, never below the floor', { skip }, () =>
 	withLane(

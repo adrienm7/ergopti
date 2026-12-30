@@ -37,7 +37,7 @@ test('a batch kill names its file and test', () => {
 		tests: [{ file: 'a.ahk', test: 'killer' }],
 		killers: new Map([[1, { index: 0, by: 'test' }]])
 	};
-	assert.deepEqual(batches.killer(result, 1), { judge: ['a.ahk', 'narrow'], named: KILLER });
+	assert.deepEqual(batches.killer(result, 1), { judge: ['a.ahk', 'narrow'], test: KILLER });
 });
 
 /**

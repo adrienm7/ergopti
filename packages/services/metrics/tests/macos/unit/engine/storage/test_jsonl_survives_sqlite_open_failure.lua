@@ -25,6 +25,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local ScratchPath = require("tests.lua.core.scratch_path")
 
 
 
@@ -44,7 +45,7 @@ local DEVICE_ID = "00000000-0000-4000-8000-000000000001"
 --- host_signature matches what the (stubbed) ioreg call returns.
 local HOST_SIGNATURE = "TEST-HOST-SQLITE-FAILURE"
 
-local SCRATCH_DIR  = helpers.driver_root() .. "tests/scratch_test_dir/jsonl_sqlite_open_failure/"
+local SCRATCH_DIR  = ScratchPath.new("jsonl_sqlite_open_failure") .. "/"
 local BY_DEVICE_DIR = SCRATCH_DIR .. "by_device/" .. DEVICE_ID .. "/"
 local TODAY_LOG     = BY_DEVICE_DIR .. "today.log"
 
@@ -201,4 +202,10 @@ helpers.describe("keystats/log_manager: a db.sqlite open failure must not silenc
 		helpers.assert_eq(decoded.type, "typing")
 		helpers.assert_eq(decoded.text, "x")
 	end)
+
+	if package.config:sub(1, 1) == "\\" then
+		os.execute(string.format("cmd /c rmdir /s /q \"%s\"", (SCRATCH_DIR:gsub("/", "\\"))))
+	else
+		os.execute(string.format("rm -rf \"%s\"", SCRATCH_DIR))
+	end
 end)

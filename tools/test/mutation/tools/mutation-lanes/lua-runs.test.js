@@ -37,6 +37,7 @@ async function withRunner(runner, tests, body) {
 		const names = Object.keys(tests).map((name) => `${ROOT}/tests/unit/${name}.lua`);
 		write(root, {
 			[`${ROOT}/tests/run.lua`]: runner,
+			[`${ROOT}/mod.lua`]: 'return 1',
 			...Object.fromEntries(
 				Object.entries(tests).map(([name, text]) => [`${ROOT}/tests/unit/${name}.lua`, text])
 			)
@@ -62,7 +63,22 @@ const RUNNER = `for name in io.lines(arg[1]:match("=(.*)$")) do
 end
 os.exit(0)
 `;
-const judge = (lane, names) => lane.judge(0, names, undefined, { file: `${ROOT}/mod.lua` });
+const MUTANT = {
+	file: `${ROOT}/mod.lua`,
+	paths: [`${ROOT}/mod.lua`],
+	source: 'return 1',
+	start: 7,
+	end: 8,
+	replacement: '2',
+	line: 1
+};
+/** A test the mutant above turns red. */
+const NOTICES = 'assert(dofile("mod.lua") == 1)';
+/** Judges the mutant in its place, as a run does. */
+const judge = (lane, names) => {
+	fs.writeFileSync(path.join(lane.roots[0], MUTANT.file), 'return 2');
+	return lane.judge(0, names, undefined, MUTANT);
+};
 const ran = (root) => {
 	const log = path.join(root, ROOT, 'ran');
 	const found = fs.readFileSync(log, 'utf8').trim().split('\n');
@@ -124,7 +140,7 @@ test('each run has temporary files of its own, and none stays', { skip }, () =>
 		try {
 			lane.roots.push(root);
 			const both = await Promise.all(
-				[0, 1].map((worker) => lane.judge(worker, names, undefined, { file: `${ROOT}/mod.lua` }))
+				[0, 1].map((worker) => lane.judge(worker, names, undefined, MUTANT))
 			);
 			assert.deepEqual(
 				both.map(({ state }) => state),
@@ -149,10 +165,91 @@ test('the runs of a mutant hold one file, then two, then four', { skip }, () => 
 	const tests = Object.fromEntries(
 		Array.from({ length: 17 }, (_, index) => [`test_${index + 10}`, ''])
 	);
-	tests.test_13 = 'error("red")';
-	return withRunner(RUNNER, tests, async ({ lane, names }) => {
+	tests.test_13 = NOTICES;
+	return withRunner(RUNNER, tests, async ({ lane, names, root }) => {
 		const verdict = await judge(lane, names);
-		assert.deepEqual(verdict, { state: 'killed', tests: names.slice(3, 7) });
+		assert.deepEqual(verdict, { state: 'killed', tests: [names[3]] }, 'the file that killed alone');
+		const alone = names[3].slice(ROOT.length + 1);
+		assert.deepEqual(ran(root).slice(3), [alone, alone, alone], 'red, red again, green without');
+		assert.equal(fs.readFileSync(path.join(root, MUTANT.file), 'utf8'), 'return 2');
+	});
+});
+
+/** Judges the mutant with what the lane says of it. */
+async function toldJudge(lane, names) {
+	const [log, said] = [console.log, []];
+	console.log = (text) => said.push(text);
+	try {
+		return { verdict: await judge(lane, names), said };
+	} finally {
+		console.log = log;
+	}
+}
+
+/** A test red on its first run alone, as one the host's load stops. */
+const ONCE = `local seen = io.open("seen")
+if not seen then io.open("seen", "w"):close() error("once") end`;
+
+test('a failure that does not come back is no kill, and the next files judge', { skip }, () =>
+	withRunner(RUNNER, { test_a: '', test_b: ONCE, test_c: '' }, async ({ lane, names, root }) => {
+		const { verdict, said } = await toldJudge(lane, names);
+		assert.deepEqual(verdict, { state: 'survived', tests: names });
+		assert.deepEqual(said, [
+			`  not believed, ${names[1]}: failed once with a mutant, then passed with the same one`
+		]);
+		assert.deepEqual(
+			ran(root).map((name) => name.at(-5)),
+			['a', 'b', 'b', 'c']
+		);
+		fs.rmSync(path.join(root, ROOT, 'seen'));
+		fs.writeFileSync(path.join(root, names[2]), NOTICES);
+		assert.deepEqual((await toldJudge(lane, names)).verdict, {
+			state: 'killed',
+			tests: [names[2]]
+		});
+	})
+);
+
+test('a file red without any mutant kills none, and is asked once', { skip }, () =>
+	withRunner(RUNNER, { test_a: 'error("always")', test_b: '' }, async ({ lane, names, root }) => {
+		const { verdict, said } = await toldJudge(lane, names);
+		assert.deepEqual(verdict, { state: 'survived', tests: names });
+		assert.deepEqual(said, [`  not believed, ${names[0]}: fails without any mutant too`]);
+		assert.equal(ran(root).length, 5, 'twice with the mutant, twice without, then the next file');
+		assert.deepEqual((await toldJudge(lane, names)).said, [], 'said once');
+		assert.equal(ran(root).length, 3, 'the unchanged source is not run again');
+	})
+);
+
+test('files stopped before any of them started are doubted together', { skip }, () => {
+	const deaf = 'if io.open(arg[1]:match("=(.*)$")):read("a"):find("test_b") then os.exit(1) end';
+	return withRunner(deaf, { test_a: '', test_b: '', test_c: '' }, async ({ lane, names }) => {
+		const { said } = await toldJudge(lane, names);
+		assert.deepEqual(said, [
+			`  not believed, ${names[1]}, ${names[2]}: fails without any mutant too`
+		]);
+	});
+});
+
+test('a file red once on the unchanged source still kills what it notices', { skip }, () => {
+	const unlucky = `if dofile("mod.lua") == 2 then error("noticed") end
+${ONCE}`;
+	return withRunner(RUNNER, { test_a: unlucky }, async ({ lane, names }) => {
+		assert.deepEqual((await toldJudge(lane, names)).verdict, { state: 'killed', tests: names });
+	});
+});
+
+test('a run that takes too long is confirmed like a red one', { skip }, () => {
+	const slow = `${ONCE.replace('error("once")', 'os.execute("sleep 30")')}`;
+	return withRunner(RUNNER, { test_a: slow }, async ({ lane, names, root }) => {
+		const launch = lane.launch.bind(lane);
+		lane.launch = (worker, chunk, extra) => launch(worker, chunk, extra, 700);
+		assert.equal((await toldJudge(lane, names)).verdict.state, 'survived');
+		fs.writeFileSync(
+			path.join(root, names[0]),
+			'if dofile("mod.lua") == 2 then os.execute("sleep 30") end'
+		);
+		assert.deepEqual((await toldJudge(lane, names)).verdict, { state: 'timeout', tests: names });
 	});
 });
 
@@ -165,7 +262,7 @@ test('a run may take twelve times what its files usually do', { skip }, () =>
 
 test('a killer is remembered from an output that was cut', { skip }, () => {
 	const flood = 'io.write(string.rep("x", 400000)) io.stdout:flush()';
-	const tests = { test_a: '', test_b: flood, test_c: 'error("red")' };
+	const tests = { test_a: '', test_b: flood, test_c: NOTICES };
 	return withRunner(RUNNER, tests, async ({ lane, names, root }) => {
 		assert.equal((await judge(lane, names)).state, 'killed');
 		ran(root);
