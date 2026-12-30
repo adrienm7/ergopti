@@ -67,11 +67,6 @@ const JOBS = [
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
-		'android-apk',
-		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
-	],
-	[
-		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
 		'macos-update',
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
 	],
@@ -83,6 +78,16 @@ const JOBS = [
 	[
 		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
 		'emoji-fonts',
+		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
+		'android-apk',
+		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
+		'ios-packages',
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
 	],
 	[

@@ -504,10 +504,11 @@ function sourceProblems(pkg, mac, rootCaller) {
 			JSON.stringify([
 				'publication-plan',
 				'promo-film',
-				'android-apk',
 				'macos-update',
 				'language-files',
-				'emoji-fonts'
+				'emoji-fonts',
+				'android-apk',
+				'ios-packages'
 			])
 	)
 		errors.push('release-preflight');

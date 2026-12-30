@@ -34,6 +34,7 @@ const Impact = require('../ci/scope/change-impact.cjs');
 const { ANDROID_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
 const products = require('../lib/product/products.cjs');
+const { PACKAGE_RULES } = require('./lib/ci-release-jobs.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
@@ -198,12 +199,18 @@ function checkAction() {
 		keyed.map(({ name }) => name),
 		[
 			'Require the signing key of a release',
+			'Open the signing key of a release',
 			'Sign the APK of the release',
 			'Sign the offline APK of the release'
 		],
 		'The key reaches no test and no package'
 	);
-	const [, light, offline] = keyed;
+	const [, opened, light, offline] = keyed;
+	assert.match(opened.run, /^node tools\/build\/android\.cjs check-key$/m);
+	assert.ok(
+		steps.indexOf(opened) < steps.findIndex(({ run }) => run === 'npm run test:android'),
+		'a key that cannot sign is told before the long build'
+	);
 	assert.equal(light.env.PHONE_DATA, undefined, 'the one of the stores comes first');
 	assert.equal(offline.env.PHONE_DATA, 'offline');
 	assert.ok(
@@ -229,6 +236,60 @@ function checkAction() {
 	assert.ok(last > steps.indexOf(offline));
 }
 
+/** A stand-in of keytool: what a keystore answers to « -list », then whether its key signs. */
+const KEYTOOL = `#!${process.execPath}
+const { said = '', opens = true, signs = true } = JSON.parse(process.env.KEYSTORE_SAYS);
+const isList = process.argv.includes('-list');
+if (process.argv.includes(process.env.ANDROID_KEYSTORE_PASS)) throw new Error('the password is shown');
+if (isList) console.log(said);
+process.exitCode = (isList ? opens : signs) ? 0 : 1;
+`;
+
+/** A keystore that cannot sign alone is told in plain words, before anything is built. */
+function checkSigningKey() {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-android-key-'));
+	try {
+		const [file, empty] = ['held', 'empty'].map((name) => path.join(folder, name));
+		fs.writeFileSync(file, 'a keystore');
+		fs.writeFileSync(empty, '');
+		fs.writeFileSync(path.join(folder, 'keytool'), KEYTOOL, { mode: 0o755 });
+		const verdict = (says, key = file) => {
+			const child = spawnSync(process.execPath, [path.join(TOOLS, 'signing-key.cjs')], {
+				encoding: 'utf8',
+				env: {
+					...process.env,
+					PATH: `${folder}${path.delimiter}${process.env.PATH}`,
+					...{ ANDROID_KEYSTORE: key, ANDROID_KEYSTORE_PASS: 'secret' },
+					KEYSTORE_SAYS: JSON.stringify(says)
+				}
+			});
+			return { status: child.status, said: child.stderr.trim() };
+		};
+		const entry = (name, type = 'PrivateKeyEntry') => `Alias name: ${name}\nEntry type: ${type}\n`;
+		assert.deepEqual(verdict({ said: entry('app') }), { status: 0, said: '' });
+		for (const [says, why, key] of [
+			[
+				{ opens: false, said: 'keystore password was incorrect' },
+				/PASS does not open the keystore$/
+			],
+			[{ opens: false, said: 'Invalid keystore format' }, /this file is no keystore$/],
+			[{ said: entry('app') + entry('old') }, /must hold one key .* not 2 entries with 2 keys$/],
+			[{ said: entry('app', 'trustedCertEntry') }, /not 1 entries with 0 keys$/],
+			[{ said: '' }, /not 0 entries with 0 keys$/],
+			[{ said: entry('app'), signs: false }, /the key has another password than its keystore/],
+			[{ said: entry('app') }, /there is no keystore, or an empty one$/, empty],
+			[{ said: entry('app') }, /there is no keystore, or an empty one$/, path.join(folder, 'gone')]
+		]) {
+			const { status, said } = verdict(says, key);
+			assert.equal(status, 1, String(why));
+			assert.match(said, /^::error title=Android signing key::/);
+			assert.match(said, why);
+		}
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
 /** The step of a job that runs the action. */
 function call(file, job) {
 	const body = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8')).jobs[
@@ -241,19 +302,22 @@ function call(file, job) {
 	return { body, step };
 }
 
-/** A change's red is fatal; a release goes on without the app, and says it. */
+/** A change's red is fatal, and so is that of a stable release; a prerelease goes on without the app, and says it. */
 function checkCallers() {
 	const tests = call('ci.yml', 'android');
 	assert.equal(tests.body.name, ANDROID_JOB, 'The change plan reads this job as the proof');
 	assert.equal(tests.step['continue-on-error'], undefined);
 	assert.deepEqual(tests.step.with, { release: 'false' });
-	for (const [file, job, publisher] of [
-		['ci-release.yml', 'android-apk', 'release'],
-		['prerelease-fast.yml', 'android', 'publish']
+	for (const [file, job, publisher, { goesOn, required }] of [
+		['ci-release.yml', 'android-apk', 'release', PACKAGE_RULES],
+		// Never a stable release (test-prerelease-fast-workflow.cjs).
+		['prerelease-fast.yml', 'android', 'publish', { goesOn: true, required: 'false' }]
 	]) {
-		const { step } = call(file, job);
-		assert.equal(step['continue-on-error'], true, `${file}: the release goes on`);
+		const { body, step } = call(file, job);
+		assert.equal(body['continue-on-error'], undefined, `${file}: a red job stops Publish`);
+		assert.equal(step['continue-on-error'], goesOn, `${file}: only a prerelease goes on`);
 		assert.equal(step.with.release, 'true');
+		assert.equal(step.with.required, required);
 		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
 		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for the APK`);
 	}
@@ -490,6 +554,7 @@ checkPlan();
 checkDownloads();
 checkHost();
 checkAction();
+checkSigningKey();
 checkCallers();
 checkCarriedFiles();
 checkPackedFiles();

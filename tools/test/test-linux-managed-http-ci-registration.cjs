@@ -30,6 +30,7 @@ const crypto = require('node:crypto');
 const Pipeline = require('./ci-full-default.cjs');
 const Evidence = require('./linux-managed-http-evidence.cjs');
 const Planner = require('./verify-change.cjs');
+const { RELEASE_NEEDS_TEXT } = require('./lib/ci-release-jobs.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
@@ -328,8 +329,8 @@ for (const [needle, replacement] of [
 	// Publish's own condition: the film render shares it but needs only the plan.
 	const mutated = uniqueReplace(
 		releaseWorkflow,
-		"needs: [publication-plan, promo-film, android-apk, macos-update, language-files, emoji-fonts]\n    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'",
-		'needs: [publication-plan, promo-film, android-apk, macos-update, language-files, emoji-fonts]\n    if: true'
+		`${RELEASE_NEEDS_TEXT}    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'`,
+		`${RELEASE_NEEDS_TEXT}    if: true`
 	);
 	assert.throws(() => validateWorkflow(workflow, entry, mutated));
 	passed++;

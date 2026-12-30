@@ -6,7 +6,8 @@
 # commit says « Run-Simulator: yes », or by hand. Its own branch, which the CI
 # does not follow, runs both. By hand too, and alone, it makes the two packages
 # anyone signs with their own free Apple account: the light one, and the offline one
-# with every language inside. No account and no secret is read.
+# with every language inside. A release makes the same two by the same action
+# (build-ios). No account and no secret is read.
 
 name: iOS keyboard
 
@@ -69,7 +70,7 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Install XcodeGen
-        uses: ./.github/actions/install-xcodegen
+        run: bash tools/ci/runner/install-xcodegen.sh
 
       # With every language inside, made here: its tests need neither the network nor a publication.
       - name: Write the resources and the project
@@ -104,46 +105,7 @@ jobs:
           node-version-file: '.node-version'
           cache: 'npm'
 
-      - name: Install the packages
-        run: npm ci --ignore-scripts
-
-      - name: Install XcodeGen
-        uses: ./.github/actions/install-xcodegen
-
-      - name: Write the resources and the project
-        run: npm run build:ios
-
-      - name: Build, pack and check the light one
-        run: npm run build:ios-ipa
-
-      # The same build with the files of every language inside. It is made of the published files
-      # (publish-language-files.yml): until they exist, or when they cannot be downloaded, the
-      # light one is kept alone.
-      - name: Pack and check the offline one
-        id: offline
-        continue-on-error: true
-        run: npm run build:ios-ipa -- offline
-
-      - name: Say that there is no offline one
-        if: steps.offline.outcome == 'failure'
-        run: |
-          echo '::warning title=No offline iOS package::Its step failed, see above. The light one is there.'
-
-      - name: Keep the packages and their digests
-        uses: actions/upload-artifact@v4
+      - name: Build and check the packages
+        uses: ./.github/actions/build-ios
         with:
-          name: ios-ipa
-          path: |
-            apps/*/src/ios/out/ipa/
-            !apps/*/src/ios/out/ipa/REFUSED-*
-          if-no-files-found: error
-          retention-days: 30
-
-      - name: Keep a refused package, to read why
-        if: failure() || steps.offline.outcome == 'failure'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-ipa-REFUSED
-          path: apps/*/src/ios/out/ipa/REFUSED-*
-          if-no-files-found: ignore
-          retention-days: 7
+          required: 'false'

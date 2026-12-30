@@ -24,6 +24,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { manifest, name: productName } = require('#products');
 const { VERSION, VERSION_NAME, releaseKey } = require('./build-apk.cjs');
+const { aliasOf } = require('./signing-key.cjs');
 const { TEST_APKS, bundletool } = require('./bundletool.cjs');
 const libraries = require('./libraries.cjs');
 const { OUT, run } = require('./run-tool.cjs');
@@ -103,19 +104,6 @@ function pack() {
 		`--output=${UNSIGNED}`
 	]);
 	bundletool(['validate', `--bundle=${UNSIGNED}`]);
-}
-
-/** The name of the one key of a keystore. */
-function aliasOf(key) {
-	const { status, stdout } = spawnSync(
-		'keytool',
-		['-list', '-rfc', '-keystore', key, '-storepass:env', 'ANDROID_KEYSTORE_PASS'],
-		{ encoding: 'utf8', env: { ...process.env, LC_ALL: 'C' } }
-	);
-	const names = [...String(stdout).matchAll(/^Alias name: (.+)$/gm)].map(([, name]) => name);
-	if (status !== 0 || names.length !== 1)
-		throw new Error(`the keystore must open and hold one key; it shows ${names.length}`);
-	return names[0];
 }
 
 /** Signs the bundle and refuses one whose signature does not hold. */

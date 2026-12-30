@@ -1,0 +1,103 @@
+# .github/actions/build-ios/action.yml
+#
+# The one build of the iOS packages that anyone signs with their own Apple account:
+# the light one, which downloads the languages chosen, then the offline one, which is
+# that same build with the published files of every language inside. Each is checked
+# before it is kept (check-ipa.mjs: version, bundles, rights, weight, and nothing that
+# the build did not write), with its SHA-256 beside it.
+# ci-release.yml and prerelease-fast.yml run it for a release, whose publication
+# attaches every assets-* artifact; ios-keyboard.yml runs it by hand.
+# The caller checks out the source and sets Node up, on a Mac with Apple silicon.
+# No Apple account, certificate or key is read here, and none exists: the packages
+# carry the rights they need in a signature without identity.
+# Every input of a composite action is a string: required is compared with 'true'.
+
+name: Build iOS packages
+description: Builds, checks and uploads the iOS packages to sign oneself, light and offline.
+
+inputs:
+  required:
+    description: "'true' when the release cannot go out without both packages; the caller then lets no error pass"
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Install the packages
+      shell: bash
+      run: npm ci --ignore-scripts
+
+    - name: Install XcodeGen
+      shell: bash
+      run: bash tools/ci/runner/install-xcodegen.sh
+
+    - name: Write the resources and the project
+      shell: bash
+      run: npm run build:ios
+
+    - name: Build, pack and check the light package
+      shell: bash
+      run: |
+        set -euo pipefail
+        npm run build:ios-ipa
+        # A flat folder: the publication reads each file at the root of its artifact.
+        mkdir -p "$RUNNER_TEMP/ios-ipa"
+        cp apps/*/src/ios/out/ipa/*-ios.ipa* "$RUNNER_TEMP/ios-ipa/"
+
+    - name: Upload the light package as a release asset
+      id: light
+      uses: actions/upload-artifact@v4
+      with:
+        name: assets-ios
+        path: |
+          ${{ runner.temp }}/ios-ipa/*-ios.ipa
+          ${{ runner.temp }}/ios-ipa/*-ios.ipa.sha256
+        if-no-files-found: error
+        retention-days: 30
+
+    # It is made of the published files (publish-language-files.yml): until they exist, or when
+    # they cannot be downloaded, this fails. It comes last for that: the light one is already kept.
+    - name: Pack and check the offline package
+      shell: bash
+      run: |
+        set -euo pipefail
+        npm run build:ios-ipa -- offline
+        cp apps/*/src/ios/out/ipa/*-ios-offline.ipa* "$RUNNER_TEMP/ios-ipa/"
+
+    - name: Upload the offline package as a release asset
+      uses: actions/upload-artifact@v4
+      with:
+        name: assets-ios-offline
+        path: |
+          ${{ runner.temp }}/ios-ipa/*-ios-offline.ipa
+          ${{ runner.temp }}/ios-ipa/*-ios-offline.ipa.sha256
+        if-no-files-found: error
+        retention-days: 30
+
+    # Under a name the publication does not collect.
+    - name: Keep a refused package, to read why
+      if: failure()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ios-ipa-REFUSED
+        path: apps/*/src/ios/out/ipa/REFUSED-*
+        if-no-files-found: ignore
+        retention-days: 7
+
+    - name: Say what the release misses
+      if: failure()
+      env:
+        LIGHT: ${{ steps.light.outcome }}
+        REQUIRED: ${{ inputs.required }}
+      shell: bash
+      run: |
+        missing='iOS package'
+        if [ "$LIGHT" = 'success' ]; then missing='offline iOS package'; fi
+        if [ "$REQUIRED" = 'true' ]; then
+            text="This release stops: it has no $missing. A step of its job failed, see above."
+            echo "::error title=No $missing::$text"
+        else
+            text="This run goes on without the $missing: a step of its job failed, see above."
+            echo "::warning title=No $missing::$text"
+        fi
+        printf '## iOS\n\n%s\n' "$text" >> "$GITHUB_STEP_SUMMARY"

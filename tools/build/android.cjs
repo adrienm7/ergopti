@@ -13,6 +13,7 @@
  *   node {tools.build}/android.cjs bench [options]    measures what the keyboard costs
  *   node {tools.build}/android.cjs pictures           draws the keyboard for the website
  *   node {tools.build}/android.cjs store              draws the pictures of the store page
+ *   node {tools.build}/android.cjs check-key          opens the signing key, or says why it cannot sign
  *   node {tools.build}/android.cjs release <folder>   signs the APK into a folder, with its
  *                                                     checksum, the App Bundle of Google Play
  *                                                     and the words of the computers, and
@@ -82,8 +83,9 @@ else if (command === 'test') run('run-tests.cjs', args);
 else if (command === 'bench') run('bench.cjs', args);
 else if (command === 'pictures' && args.length === 0) run('make-pictures.cjs', []);
 else if (command === 'store' && args.length === 0) run('store-pictures.cjs', []);
+else if (command === 'check-key' && args.length === 0) run('signing-key.cjs', []);
 else if (command === 'release' && args.length === 1) release(path.resolve(args[0]));
 else
 	throw new Error(
-		'usage: android.cjs libraries | test [--raise] | bench [options] | pictures | store | release <folder>'
+		'usage: android.cjs libraries | test [--raise] | bench [options] | pictures | store | check-key | release <folder>'
 	);

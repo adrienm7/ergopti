@@ -10,9 +10,10 @@
 # as android-app-bundle: only Google Play can use it, so the release does not offer it.
 # ci.yml runs it for a change that reaches the app (change-impact.cjs);
 # ci-release.yml and prerelease-fast.yml run it for a release.
-# The caller checks out the source and sets Node up. A caller that releases
-# lets its step continue on error: a missing key, a refused download or a red test
-# leaves the release without the APKs that were still to come, and the run says why. An APK signed with
+# The caller checks out the source and sets Node up. A missing key, a key that does not open,
+# a refused download or a red test stops a stable release (required). The caller of a prerelease
+# lets its step continue on error: it goes on without the APKs that were still to come, and the
+# run says why. An APK signed with
 # another key is never uploaded: Android would then refuse every later update.
 # A composite action reads no secrets context, so the key arrives as inputs, and
 # every input is a string: release is compared with 'true'.
@@ -24,6 +25,10 @@ inputs:
   release:
     description: "'true' to sign and upload the APK of a release"
     required: true
+  required:
+    description: "'true' when the release cannot go out without both APKs; the caller then lets no error pass"
+    required: false
+    default: 'false'
   keystore_base64:
     description: Signing key of the app, a keystore in base64; empty outside a release or when unset
     required: false
@@ -36,8 +41,7 @@ inputs:
 runs:
   using: composite
   steps:
-    # First, so that a release without a key says so in seconds. It then stops
-    # here: its caller goes on without the APK.
+    # First, so that a release without a key says so in seconds. It then stops here.
     - name: Require the signing key of a release
       id: key
       if: inputs.release == 'true'
@@ -45,11 +49,18 @@ runs:
       env:
         ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
         ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
+        REQUIRED: ${{ inputs.required }}
       run: |
         set -euo pipefail
         if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASS" ]; then
-            text='This release carries no Android APK: the repository secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASS are not both set.'
-            echo "::notice title=No Android APK::$text"
+            why='the repository secrets ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASS are not both set.'
+            if [ "$REQUIRED" = 'true' ]; then
+                text="This release stops: $why"
+                echo "::error title=No Android APK::$text"
+            else
+                text="This release carries no Android APK: $why"
+                echo "::notice title=No Android APK::$text"
+            fi
             printf '## Android\n\n%s\n' "$text" >> "$GITHUB_STEP_SUMMARY"
             exit 1
         fi
@@ -60,6 +71,24 @@ runs:
         distribution: temurin
         # The Java the budgets were counted with (tests/budgets.json): bench.cjs refuses another.
         java-version: '21'
+
+    # Before the long build: a wrong password or a keystore with a second key would fail it at its end.
+    - name: Open the signing key of a release
+      if: inputs.release == 'true'
+      shell: bash
+      env:
+        ANDROID_KEYSTORE_BASE64: ${{ inputs.keystore_base64 }}
+        ANDROID_KEYSTORE_PASS: ${{ inputs.keystore_pass }}
+      run: |
+        set -euo pipefail
+        umask 077
+        export ANDROID_KEYSTORE="$RUNNER_TEMP/android-check.keystore"
+        trap 'rm -f "$ANDROID_KEYSTORE"' EXIT
+        if ! base64 --decode <<< "$ANDROID_KEYSTORE_BASE64" > "$ANDROID_KEYSTORE" 2> /dev/null; then
+            echo '::error title=Android signing key::ANDROID_KEYSTORE_BASE64 is not a keystore in base64.'
+            exit 1
+        fi
+        node tools/build/android.cjs check-key
 
     # The three steps below are the only ones that download: a red one is the
     # network's or a server's, never the app's.
@@ -171,14 +200,20 @@ runs:
         if-no-files-found: error
         retention-days: 7
 
-    - name: Say that the release goes on without the APK
+    - name: Say what the release misses
       if: failure() && inputs.release == 'true' && steps.key.outcome == 'success'
       env:
         LIGHT: ${{ steps.light.outcome }}
+        REQUIRED: ${{ inputs.required }}
       shell: bash
       run: |
         missing='Android APK'
         if [ "$LIGHT" = 'success' ]; then missing='offline Android APK'; fi
-        text="This release carries no $missing: a step of its job failed, see above."
-        echo "::warning title=No $missing::$text"
+        if [ "$REQUIRED" = 'true' ]; then
+            text="This release stops: it has no $missing. A step of its job failed, see above."
+            echo "::error title=No $missing::$text"
+        else
+            text="This release carries no $missing: a step of its job failed, see above."
+            echo "::warning title=No $missing::$text"
+        fi
         printf '## Android\n\n%s\n' "$text" >> "$GITHUB_STEP_SUMMARY"

@@ -13,7 +13,9 @@
  *    the published macOS applications to have updated to this source.
  * 2. It waits too for what the phones download: an application released without
  *    its words is broken. Those wait for every verdict before them.
- * 3. All of them run for a release only, as Publish does; a status function in
+ * 3. The packages of the phones come after those files, which the offline ones
+ *    carry. A red one holds a stable release back; a prerelease goes on without it.
+ * 4. All of them run for a release only, as Publish does; a status function in
  *    their condition would let a release go out after a red one.
  * ==============================================================================
  */
@@ -28,14 +30,27 @@ const UPDATE_PROOF_BOX = repoPaths.rel('github.workflows', 'macos-update-proof.y
 const RELEASE_NEEDS = Object.freeze([
 	'publication-plan',
 	'promo-film',
-	'android-apk',
 	'macos-update',
 	'language-files',
-	'emoji-fonts'
+	'emoji-fonts',
+	'android-apk',
+	'ios-packages'
 ]);
 
-/** What the two publications for the phones wait for: every verdict before Publish. */
-const RELEASE_VERDICTS = Object.freeze(RELEASE_NEEDS.slice(0, -2));
+/** The same as the workflow writes them. */
+const RELEASE_NEEDS_TEXT = `    needs:\n${RELEASE_NEEDS.map((id) => `      - ${id}\n`).join('')}`;
+
+/** What the two publications for the phones wait for: every verdict of the computers. */
+const RELEASE_VERDICTS = Object.freeze(['publication-plan', 'promo-film', 'macos-update']);
+
+/** What the packages of the phones wait for: the published files of the languages. */
+const PACKAGE_NEEDS = Object.freeze(['publication-plan', 'language-files']);
+
+/** When a red package lets the release go on, and what its action is told. */
+const PACKAGE_RULES = Object.freeze({
+	goesOn: "${{ needs.publication-plan.outputs.prerelease == 'true' }}",
+	required: "${{ needs.publication-plan.outputs.prerelease != 'true' }}"
+});
 
 /** The jobs only a release runs. */
 const RELEASE_ONLY_JOBS = Object.freeze([...RELEASE_NEEDS.slice(1), 'release']);
@@ -44,10 +59,11 @@ const RELEASE_ONLY_JOBS = Object.freeze([...RELEASE_NEEDS.slice(1), 'release']);
 const RELEASE_JOB_NAMES = Object.freeze({
 	'publication-plan': 'Verify all lanes and original plan',
 	'promo-film': 'Render the promotional film',
-	'android-apk': 'Android APK',
 	'macos-update': 'Update the published applications',
 	'language-files': 'Language files of the phones',
 	'emoji-fonts': 'Emoji fonts of the phones',
+	'android-apk': 'Android APK',
+	'ios-packages': 'iOS packages',
 	release: 'Publish'
 });
 
@@ -94,6 +110,11 @@ function afterVerdicts(id) {
 	return `    name: '${RELEASE_JOB_NAMES[id]}'\n    needs: [${RELEASE_VERDICTS.join(', ')}]\n`;
 }
 
+/** The start of a job that makes the packages of a phone. */
+function afterLanguageFiles(id) {
+	return `    name: '${RELEASE_JOB_NAMES[id]}'\n    needs: [${PACKAGE_NEEDS.join(', ')}]\n`;
+}
+
 /**
  * Each release-only job with a status function in its condition, which the
  * pipeline wiring check must refuse.
@@ -102,12 +123,14 @@ function afterVerdicts(id) {
  */
 function statusFunctionFixtures(releaseIf) {
 	const starts = {
-		release: `    needs: [${RELEASE_NEEDS.join(', ')}]\n`,
+		// A list, one line each: they no longer fit on one.
+		release: RELEASE_NEEDS_TEXT,
 		'promo-film': afterPreflight('promo-film'),
-		'android-apk': afterPreflight('android-apk'),
 		'macos-update': afterPreflight('macos-update'),
 		'language-files': afterVerdicts('language-files'),
-		'emoji-fonts': afterVerdicts('emoji-fonts')
+		'emoji-fonts': afterVerdicts('emoji-fonts'),
+		'android-apk': afterLanguageFiles('android-apk'),
+		'ios-packages': afterLanguageFiles('ios-packages')
 	};
 	return RELEASE_ONLY_JOBS.map((id) => [
 		`a status function in the condition of ${id}`,
@@ -118,10 +141,13 @@ function statusFunctionFixtures(releaseIf) {
 
 module.exports = {
 	LANGUAGE_FILES_BOX,
+	PACKAGE_NEEDS,
+	PACKAGE_RULES,
 	PHONE_BOXES,
 	PHONE_STEP_CONDITIONS,
 	RELEASE_JOB_NAMES,
 	RELEASE_NEEDS,
+	RELEASE_NEEDS_TEXT,
 	RELEASE_ONLY_JOBS,
 	UPDATE_PROOF_BOX,
 	UPDATE_PROOF_JOB_NAMES,

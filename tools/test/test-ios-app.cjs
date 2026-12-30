@@ -36,6 +36,7 @@ const Ios = require('../lib/ios-app.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
+const { PACKAGE_RULES } = require('./lib/ci-release-jobs.cjs');
 const { list, pack, program } = require('./lib/ipa-fixture.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
@@ -133,30 +134,75 @@ function checkPackageJob() {
 	assert.deepEqual(on.workflow_dispatch.inputs.what.options, ['simulator', 'ipa']);
 	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
 	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
-	// The light one first: what the offline one needs may not be published yet, or not come.
-	const runs = jobs.ipa.steps.filter(({ run }) => run?.includes('build:ios-ipa'));
-	assert.deepEqual(
-		runs.map((step) => [step.run, step['continue-on-error']]),
-		[
-			['npm run build:ios-ipa', undefined],
-			['npm run build:ios-ipa -- offline', true]
-		]
-	);
 	const trial = jobs.simulator.steps.find(({ run }) => run?.startsWith('npm run build:ios'));
 	assert.equal(trial.run, 'npm run build:ios -- --test-key');
 	assert.deepEqual(trial.env, { PHONE_DATA: 'offline' }, 'its tests type words');
-	const kept = jobs.ipa.steps.filter(({ uses }) => uses?.startsWith('actions/upload-artifact@'));
-	const [right, refused] = kept.map((step) => ({ name: step.with.name, if: step.if }));
-	assert.match(
-		kept[0].with.path,
-		/^!.*REFUSED-\*$/m,
-		'a refused one is never among the right ones'
+	assert.deepEqual(callOf(jobs.ipa).with, { required: 'false' });
+}
+
+/** The step of a job that builds the packages. */
+function callOf(job) {
+	const uses = `./${repoPaths.rel('github', 'actions/build-ios')}`;
+	const [step, ...more] = job.steps.filter((one) => one.uses === uses);
+	assert.ok(step && more.length === 0, 'one step builds the packages');
+	return step;
+}
+
+/** One action builds, checks and keeps both packages, the light one whatever the offline one needs. */
+function checkPackageAction() {
+	const text = fs.readFileSync(repoPaths.abs('github', 'actions/build-ios/action.yml'), 'utf8');
+	assert.doesNotMatch(text, /secrets\.|keystore|certificate_|P12/i, 'no account signs them');
+	const { steps } = YAML.parse(text).runs;
+	const at = (test) => {
+		const found = steps.findIndex(test);
+		assert.notEqual(found, -1);
+		return found;
+	};
+	const kept = (artifact, ending) => {
+		const place = at((step) => step.with?.name === artifact);
+		assert.equal(steps[place].if, undefined);
+		assert.equal(steps[place].with['if-no-files-found'], 'error');
+		assert.deepEqual(
+			steps[place].with.path.trim().split('\n'),
+			['', '.sha256'].map((more) => `\${{ runner.temp }}/ios-ipa/*${ending}${more}`)
+		);
+		return place;
+	};
+	const places = [
+		at(({ run }) => /^npm run build:ios-ipa$/m.test(run)),
+		kept('assets-ios', '-ios.ipa'),
+		at(({ run }) => /^npm run build:ios-ipa -- offline$/m.test(run)),
+		kept('assets-ios-offline', '-ios-offline.ipa')
+	];
+	assert.deepEqual(
+		places,
+		[...places].sort((a, b) => a - b),
+		'the light one is kept before the offline one can fail'
 	);
-	assert.deepEqual(right, { name: 'ios-ipa', if: undefined });
-	assert.deepEqual(refused, {
-		name: 'ios-ipa-REFUSED',
-		if: "failure() || steps.offline.outcome == 'failure'"
-	});
+	assert.ok(
+		steps.every((step) => step['continue-on-error'] === undefined),
+		'a failure is seen'
+	);
+	const refused = steps.find(({ with: given }) => given?.path?.includes('REFUSED-'));
+	assert.equal(refused.if, 'failure()');
+	assert.doesNotMatch(refused.with.name, /^assets-/, 'the publication would attach it');
+}
+
+/** A red package stops a stable release; a prerelease goes on without it. */
+function checkReleases() {
+	for (const [file, job, publisher, { goesOn, required }] of [
+		['ci-release.yml', 'ios-packages', 'release', PACKAGE_RULES],
+		// Never a stable release (test-prerelease-fast-workflow.cjs).
+		['prerelease-fast.yml', 'ios', 'publish', { goesOn: true, required: 'false' }]
+	]) {
+		const { jobs } = YAML.parse(fs.readFileSync(repoPaths.abs('github.workflows', file), 'utf8'));
+		const step = callOf(jobs[job]);
+		assert.equal(jobs[job]['continue-on-error'], undefined, `${file}: a red job stops Publish`);
+		assert.equal(step['continue-on-error'], goesOn, `${file}: only a prerelease goes on`);
+		assert.deepEqual(step.with, { required });
+		assert.equal(jobs[job]['runs-on'], 'macos-26');
+		assert.ok(jobs[publisher].needs.includes(job), `${file}: the release waits for them`);
+	}
 }
 
 /** Each run of the workflow gives the app a number of its own, which the check then asks for. */
@@ -342,6 +388,8 @@ checkScope();
 checkPlan();
 checkJob();
 checkPackageJob();
+checkPackageAction();
+checkReleases();
 checkBuildNumber();
 checkSettings();
 checkHost();

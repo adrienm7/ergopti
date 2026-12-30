@@ -217,13 +217,22 @@ runs:
                 fi
             done
         fi
-        # The two APKs are the only optional assets, but never without their checksum.
+        # The packages of the phones are the only optional assets, but never without their checksum.
+        # A stable release never comes here without them: their jobs are red then (ci-release.yml).
         if [ -e release-assets/Ergoptia-android.apk ] && [ ! -s release-assets/Ergoptia-android.apk.sha256 ]; then
             echo "::error::release-assets/Ergoptia-android.apk came without its checksum."
             missing=$((missing + 1))
         fi
         if [ -e release-assets/Ergoptia-android-offline.apk ] && [ ! -s release-assets/Ergoptia-android-offline.apk.sha256 ]; then
             echo "::error::release-assets/Ergoptia-android-offline.apk came without its checksum."
+            missing=$((missing + 1))
+        fi
+        if [ -e release-assets/Ergoptia-ios.ipa ] && [ ! -s release-assets/Ergoptia-ios.ipa.sha256 ]; then
+            echo "::error::release-assets/Ergoptia-ios.ipa came without its checksum."
+            missing=$((missing + 1))
+        fi
+        if [ -e release-assets/Ergoptia-ios-offline.ipa ] && [ ! -s release-assets/Ergoptia-ios-offline.ipa.sha256 ]; then
+            echo "::error::release-assets/Ergoptia-ios-offline.ipa came without its checksum."
             missing=$((missing + 1))
         fi
         if [ "$missing" -gt 0 ]; then
@@ -792,6 +801,31 @@ runs:
         3. Open **Ergoptia** and press its two buttons, in order: the first turns the keyboard on, the second chooses it.
 
         The app never looks for a new version by itself: install the new file over the old one, your settings are kept. Take the light one unless the phone has no network: it downloads the languages you choose by itself. Each installs over the other. The \`Ergoptia-android-words-*.gz\` files are for the computers, which download them by themselves.
+        EOF
+        fi
+        # Likewise for the packages of iOS (build-ios). Both languages: who installs one must know what signing means.
+        if [ -s release-assets/Ergoptia-ios.ipa ]; then
+            plus_section >> "$body_file" << EOF
+        #### iOS — Ergoptia
+
+        **A very first version, to try. It must be signed by the person who installs it.**
+
+        | Asset | Description |
+        |---|---|
+        | [Ergoptia-ios.ipa](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios.ipa) | Touch keyboard for iOS 16 and later, not signed, in French only for now |
+        | [Ergoptia-ios.ipa.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios.ipa.sha256) | Its SHA-256 checksum |
+        EOF
+            if [ -s release-assets/Ergoptia-ios-offline.ipa ]; then
+                cat >> "$body_file" << EOF
+        | [Ergoptia-ios-offline.ipa](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios-offline.ipa) | The same keyboard with every language inside, much heavier, for a device without network |
+        | [Ergoptia-ios-offline.ipa.sha256](https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/Ergoptia-ios-offline.ipa.sha256) | Its SHA-256 checksum |
+        EOF
+            fi
+            cat >> "$body_file" << EOF
+
+        This keyboard is not in the App Store. Whoever installs it signs it with their own Apple account, a free one is enough, with a tool such as SideStore, AltStore or Sideloadly; a free signature lasts seven days, then the tool renews it. Keep the app extensions when the tool asks: the keyboard is one. The steps: [Ergoptia on iOS](https://ergopti.fr/download/ios).
+
+        **En français :** ce clavier n’est pas dans l’App Store. C’est la personne qui l’installe qui doit le signer, avec son propre compte Apple, gratuit, et un outil comme SideStore, AltStore ou Sideloadly ; une signature gratuite dure sept jours, puis l’outil la renouvelle. Garder les extensions quand l’outil le demande : le clavier en est une. Les étapes : [Ergoptia sur iOS](https://ergopti.fr/fr/download/ios).
         EOF
         fi
         cat >> "$body_file" << EOF

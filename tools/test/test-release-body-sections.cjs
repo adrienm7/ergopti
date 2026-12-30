@@ -73,6 +73,10 @@ const EN = fillCatalogue(
 const ANDROID_APK = `${products.name('app', 'asset_stem')}-android.apk`;
 /** The one that carries its languages, there only when they are published. */
 const OFFLINE_APK = ANDROID_APK.replace('.apk', '-offline.apk');
+const IOS_IPA = `${products.name('app', 'asset_stem')}-ios.ipa`;
+const OFFLINE_IPA = IOS_IPA.replace('.ipa', '-offline.ipa');
+/** The site's page that says how to install it, « downloadIos » among its routes. */
+const IOS_PAGE = '/download/ios';
 const CI_ENV = {
 	VERSION: '1.2.3',
 	TAG: 'v1.2.3',
@@ -315,6 +319,14 @@ function buildCiBody(
 			conditions.push(env.OFFLINE_APK === true);
 			continue;
 		}
+		if (trimmed === `if [ -s release-assets/${IOS_IPA} ]; then`) {
+			conditions.push(env.IOS_IPA === true);
+			continue;
+		}
+		if (trimmed === `if [ -s release-assets/${OFFLINE_IPA} ]; then`) {
+			conditions.push(env.OFFLINE_IPA === true);
+			continue;
+		}
 		// `[ -s file ]` is true for a non-empty changelog file only.
 		if (trimmed === 'if [ -s "$RUNNER_TEMP/changelog.md" ]; then') {
 			conditions.push(changelog !== '');
@@ -480,6 +492,32 @@ function checkAndroidSection(modules) {
 		both.includes(`${ANDROID_APK}.sha256) | Its SHA-256 checksum |\n| [${OFFLINE_APK}]`),
 		'the four files stand in one table'
 	);
+}
+
+/**
+ * The packages of iOS come without a signature: both languages say who signs them, and the
+ * light one alone brings the section.
+ */
+function checkIosSection(modules) {
+	const heading = `#### iOS — ${products.name('app', 'display')}`;
+	const sectionOf = (more) =>
+		modules
+			.splitReleaseBody(buildCiBody({ ...CI_ENV, ...more }, CHANGELOG_MD))
+			.downloads.split(/^(?=#### )/m)
+			.find((part) => part.startsWith(heading)) ?? '';
+	expect(sectionOf({}) === '', 'a release without the iOS package must not link it');
+	const light = sectionOf({ IOS_IPA: true });
+	const rows = (text) => text.split('\n').filter((line) => /^\| \[.*\.ipa/.test(line)).length;
+	expect(rows(light) === 2, 'the light iOS package comes with its checksum');
+	expect(rows(sectionOf({ IOS_IPA: true, OFFLINE_IPA: true })) === 4, 'and the offline one too');
+	for (const said of [
+		'It must be signed by the person who installs it.',
+		'signs it with their own Apple account',
+		'la personne qui l’installe qui doit le signer, avec son propre compte Apple',
+		`(https://ergopti.fr${IOS_PAGE})`,
+		`(https://ergopti.fr/fr${IOS_PAGE})`
+	])
+		expect(light.includes(said), `the iOS section must say « ${said} »`);
 }
 
 /** The shell model refuses a statement it does not know. */
@@ -1050,6 +1088,7 @@ for (const [name, check] of [
 	['CI body', checkCiBody],
 	['artifact-bound unsigned qualification body', checkUnsignedQualificationBody],
 	['Android section', checkAndroidSection],
+	['iOS section', checkIosSection],
 	['unmodelled statements', checkUnmodelledStatements],
 	['Atom bodies', checkAtomBodies],
 	['Versions page', checkVersionsPage],

@@ -49,7 +49,8 @@ iPhone and an iPad simulator, and leaves their pictures in `out/shots`.
 `npm run build:ios-ipa`, on a Mac after `build:ios`, builds the app for a real
 device and packs it in `out/ipa`, for anyone to sign with their own account; no
 account is ours. `npm run build:ios-ipa -- offline` then packs the same build with the published files of every language,
-or of those `PHONE_LANGUAGES` names (`fr,en`). By hand, `ios-keyboard.yml` does it with `what: ipa`. On any
+or of those `PHONE_LANGUAGES` names (`fr,en`). A release carries both, made by the action
+`build-ios`: a stable one stops without them, a prerelease says what it misses. By hand, `ios-keyboard.yml` runs the same action with `what: ipa`. On any
 system, `node tools/build/ios.cjs check-ipa <file>` says what is wrong in such a file.
 Its build number ends with that of the run which made it: elsewhere, give it as `GITHUB_RUN_NUMBER`.
 

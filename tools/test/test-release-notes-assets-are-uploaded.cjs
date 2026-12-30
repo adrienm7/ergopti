@@ -360,8 +360,14 @@ const optional = [...release.body.matchAll(/^\s*if \[ -s release-assets\/(\S+) \
 const androidPackages = require(
 	repoPaths.abs('ergoptia.android', 'tools', 'carried-files.cjs')
 ).VARIANTS.map(require(repoPaths.abs('ergoptia.android', 'tools', 'build-apk.cjs')).apkOf);
-if (optional.some((name) => !androidPackages.includes(name.replace(/\.sha256$/, ''))))
-	errors.push(`the Android app alone is optional in a release, not ${optional.join(', ')}`);
+const phonePackages = [
+	...androidPackages,
+	...androidPackages.map((name) => name.replace('-android', '-ios').replace(/\.apk$/, '.ipa'))
+];
+if (optional.some((name) => !phonePackages.includes(name.replace(/\.sha256$/, ''))))
+	errors.push(`the phone apps alone are optional in a release, not ${optional.join(', ')}`);
+if (optional.length !== 2 * phonePackages.length)
+	errors.push(`the packages of both phones each need their two guards, not ${optional.join(', ')}`);
 if (required.length < linked.size - optional.length + UNLINKED_REQUIRED.length) {
 	errors.push(
 		`"${PREFLIGHT}" requires ${required.length} asset(s), fewer than the ${linked.size} linked plus ` +

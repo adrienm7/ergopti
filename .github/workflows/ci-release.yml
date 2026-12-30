@@ -3,7 +3,7 @@
 # Release checks that every lane ran and that the plan validate persisted is
 # intact, renders the promotional film, updates the published macOS
 # applications to this source, publishes what the phone keyboards download when
-# the release is stable, then publishes: tag, assets (the film among
+# the release is stable, builds the packages of both phones, then publishes: tag, assets (the film among
 # them), Sparkle feed, Homebrew cask and notes.
 # ci.yml calls it once every lane has finished and hands it the lane results;
 # only a push to main or dev reaches Publish, and only this workflow receives
@@ -37,7 +37,7 @@ on:
         description: Signing key of the updates, which signs the files of the phones; empty outside a push
         required: false
       ANDROID_KEYSTORE_BASE64:
-        description: Signing key of the Android app; without it the release carries no APK
+        description: Signing key of the Android app; without it a stable release stops and a prerelease carries no APK
         required: false
       ANDROID_KEYSTORE_PASS:
         description: Password of the Android signing key
@@ -170,31 +170,6 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  # The signed APK, or a run that says why there is none: this job never fails the release.
-  android-apk:
-    name: 'Android APK'
-    needs: [publication-plan]
-    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: '.node-version'
-          cache: npm
-
-      - name: Test the Android keyboard and sign its APK
-        # The other systems of a release do not wait for this app to be right.
-        continue-on-error: true
-        timeout-minutes: 20
-        uses: ./.github/actions/build-android
-        with:
-          release: 'true'
-          keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          keystore_pass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
-
   # An installed macOS copy updates with the code it already has, so only the
   # published applications show that they accept this source: they are updated
   # to it on a Mac, and Publish waits for the verdict.
@@ -218,7 +193,7 @@ jobs:
   # a skipped job would skip Publish.
   language-files:
     name: 'Language files of the phones'
-    needs: [publication-plan, promo-film, android-apk, macos-update]
+    needs: [publication-plan, promo-film, macos-update]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     uses: ./.github/workflows/publish-language-files.yml
     permissions:
@@ -231,7 +206,7 @@ jobs:
 
   emoji-fonts:
     name: 'Emoji fonts of the phones'
-    needs: [publication-plan, promo-film, android-apk, macos-update]
+    needs: [publication-plan, promo-film, macos-update]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     uses: ./.github/workflows/publish-emoji-fonts.yml
     with:
@@ -241,7 +216,63 @@ jobs:
 
   # ============================================================
   # ============================================================
-  # ======= 4/ Publish the release — tag, assets, feed =========
+  # ======= 4/ Build the packages of the phones ================
+  # ============================================================
+  # ============================================================
+
+  # After the files of the languages: the offline packages are made of the published
+  # ones. A red package holds a stable release back, like that of any system. A
+  # prerelease goes on without it and says so, since nothing publishes those files
+  # before the first stable release.
+  android-apk:
+    name: 'Android APK'
+    needs: [publication-plan, language-files]
+    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      - name: Test the Android keyboard and sign its APK
+        continue-on-error: ${{ needs.publication-plan.outputs.prerelease == 'true' }}
+        timeout-minutes: 20
+        uses: ./.github/actions/build-android
+        with:
+          release: 'true'
+          required: ${{ needs.publication-plan.outputs.prerelease != 'true' }}
+          keystore_base64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          keystore_pass: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+
+  ios-packages:
+    name: 'iOS packages'
+    needs: [publication-plan, language-files]
+    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
+    # Apple silicon, as for the simulator (ios-keyboard.yml).
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+          cache: npm
+
+      - name: Build and check the iOS packages
+        continue-on-error: ${{ needs.publication-plan.outputs.prerelease == 'true' }}
+        timeout-minutes: 40
+        uses: ./.github/actions/build-ios
+        with:
+          required: ${{ needs.publication-plan.outputs.prerelease != 'true' }}
+
+  # ============================================================
+  # ============================================================
+  # ======= 5/ Publish the release — tag, assets, feed =========
   # ============================================================
   # ============================================================
 
@@ -251,7 +282,14 @@ jobs:
   # A missing plan fails preflight instead of silently skipping publication.
   release:
     name: 'Publish'
-    needs: [publication-plan, promo-film, android-apk, macos-update, language-files, emoji-fonts]
+    needs:
+      - publication-plan
+      - promo-film
+      - macos-update
+      - language-files
+      - emoji-fonts
+      - android-apk
+      - ios-packages
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:

@@ -581,6 +581,7 @@ const ANDROID_STEP_CONDITIONS = [
 ].flatMap(([rel, job]) =>
 	[
 		['Require the signing key of a release', "inputs.release == 'true'"],
+		['Open the signing key of a release', "inputs.release == 'true'"],
 		['Keep the coverage report and the pictures of the screens', 'always()'],
 		['Sign the APK of the release', "inputs.release == 'true'"],
 		['Sign the offline APK of the release', "inputs.release == 'true'"],
@@ -588,13 +589,15 @@ const ANDROID_STEP_CONDITIONS = [
 		['Upload the APK as a release asset', "inputs.release == 'true'"],
 		['Keep the App Bundle for Google Play', "inputs.release == 'true'"],
 		[
-			'Say that the release goes on without the APK',
+			'Say what the release misses',
 			"failure() && inputs.release == 'true' && steps.key.outcome == 'success'"
 		]
 	].map(([name, condition]) => [rel, job, name, condition])
 );
 const STEP_CONDITIONS = [
 	...ANDROID_STEP_CONDITIONS,
+	[RELEASE_BOX, 'ios-packages', 'Keep a refused package, to read why', 'failure()'],
+	[RELEASE_BOX, 'ios-packages', 'Say what the release misses', 'failure()'],
 	...releaseJobsContract.PHONE_STEP_CONDITIONS,
 	[
 		LINUX_BOX,

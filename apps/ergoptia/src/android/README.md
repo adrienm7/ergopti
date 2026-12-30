@@ -202,9 +202,9 @@ a sentence is typed: frames, memory shown and hidden, and the processor used onc
 `tools/build-bundle.cjs` packs the same build as the App Bundle Google Play asks for; a release keeps it with its run
 (`android-app-bundle`). `store/` holds the texts of the store page, and `docs/howto/publish-on-google-play.md` the steps.
 
-A release carries `Ergoptia-android.apk` when the repository secrets
-`ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASS` are set; without them it goes on
-without the APK and says so. The version is the one of `data/release.json`, whose `code`
+A release is signed with the repository secrets `ANDROID_KEYSTORE_BASE64` and
+`ANDROID_KEYSTORE_PASS`; `node tools/build/android.cjs check-key` says whether a keystore can
+sign. A stable release stops without both APKs; a prerelease goes on without them and says so. The version is the one of `data/release.json`, whose `code`
 must grow with each published version.
 
 Two applications come from the same code: `Ergoptia-android.apk`, which downloads the files of its languages, and

@@ -12,7 +12,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 const { create, receive, read, main, FIELDS } = require('../ci/release/publication-plan.cjs');
-const { RELEASE_NEEDS } = require('./lib/ci-release-jobs.cjs');
+const { PACKAGE_NEEDS, RELEASE_NEEDS } = require('./lib/ci-release-jobs.cjs');
 
 const env = {
 	GITHUB_REPOSITORY: 'adrienm7/ergopti',
@@ -400,8 +400,10 @@ function validateWorkflow(workflow) {
 	for (const key of FIELDS.filter((key) => sources[key] !== 'scope'))
 		assert.equal(preflight.outputs[key], '${{ steps.plan.outputs.' + key + ' }}');
 	assert.deepEqual(releaseJobs.release.needs, RELEASE_NEEDS);
-	assert.deepEqual(releaseJobs['android-apk'].needs, ['publication-plan']);
-	assert.equal(releaseJobs['android-apk'].if, releaseJobs.release.if);
+	for (const id of ['android-apk', 'ios-packages']) {
+		assert.deepEqual(releaseJobs[id].needs, PACKAGE_NEEDS);
+		assert.equal(releaseJobs[id].if, releaseJobs.release.if);
+	}
 	// The film renders only for a release; a failed render leaves Publish unrun.
 	assert.deepEqual(releaseJobs['promo-film'].needs, ['publication-plan']);
 	assert.deepEqual(releaseJobs['macos-update'].needs, ['publication-plan']);

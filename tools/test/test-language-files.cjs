@@ -358,8 +358,13 @@ function checkOrder() {
 		fs.readFileSync(repoPaths.abs('github.workflows', 'ci-release.yml'), 'utf8')
 	);
 	const ours = ['language-files', 'emoji-fonts'];
-	const verdicts = jobs.release.needs.filter((id) => !ours.includes(id));
-	assert.equal(verdicts.length + ours.length, jobs.release.needs.length);
+	const packages = ['android-apk', 'ios-packages'];
+	const others = [...ours, ...packages];
+	const verdicts = jobs.release.needs.filter((id) => !others.includes(id));
+	assert.equal(verdicts.length + others.length, jobs.release.needs.length);
+	// The offline applications are made of the published files, so they come after them.
+	for (const id of packages)
+		assert.deepEqual(jobs[id].needs, ['publication-plan', 'language-files'], id);
 	for (const id of ours) {
 		assert.deepEqual(jobs[id].needs, verdicts, id);
 		assert.equal(jobs[id].if, jobs.release.if, `${id}: skipped, it would skip Publish`);

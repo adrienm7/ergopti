@@ -66,6 +66,7 @@ const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
 const appDirs = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { isBeside } = require('./lib/ci-beside-jobs.cjs');
+const { PACKAGE_RULES } = require('./lib/ci-release-jobs.cjs');
 
 const ROOT = require('../lib/repo-paths.cjs').REPO_ROOT;
 const MACOS_BOX = `${repoPaths.rel('github.workflows')}/ci-macos.yml`;
@@ -727,12 +728,13 @@ for (const [id, condition] of Object.entries(ALLOWED_JOB_IFS)) {
 // The same holds one level down: a gating step with continue-on-error turns its
 // own failure green, and its job then gates nothing. The report-only AHK annotator
 // may set it, the step before it remains the gate; and Wine's install, which gates
-// nothing: without Wine the Windows lane loads the driver itself. A release goes on without
-// the Android app, whose own job in ci.yml stays fatal (test-android-app.cjs).
+// nothing: without Wine the Windows lane loads the driver itself. A prerelease goes on without
+// the packages of the phones, a stable release does not (test-android-app.cjs, test-ios-app.cjs).
 const ALLOWED_STEP_CONTINUE_ON_ERROR = {
 	'Annotate AHK results': 'true',
 	'Install the Wine archives and AutoHotkey': 'true',
-	'Test the Android keyboard and sign its APK': 'true'
+	'Test the Android keyboard and sign its APK': PACKAGE_RULES.goesOn,
+	'Build and check the iOS packages': PACKAGE_RULES.goesOn
 };
 // Nor does a try of an upload that GitHub may refuse, as long as a later step of the
 // same shared action reads its outcome and fails the job (test-managed-ollama-handoff.cjs
@@ -822,10 +824,11 @@ check(
 		JSON.stringify([
 			'publication-plan',
 			'promo-film',
-			'android-apk',
 			'macos-update',
 			'language-files',
-			'emoji-fonts'
+			'emoji-fonts',
+			'android-apk',
+			'ios-packages'
 		]),
 	'release waits only on its complete publication admission and the film it publishes'
 );
