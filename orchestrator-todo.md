@@ -139,6 +139,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **`batch-5` 7fe33171b5** in its hook since 08:03 (rounds 2 and 3, dev, unstable-tests-causes): CI and iOS simulator when it is on GitHub.
 - [ ] **Swift lane counts false kills** (part 1, 08:26): a shared process that fails without a mutant counted as a kill, 24 of 448 runs. The scores of the three Swift lots are withdrawn until the lane's repair is pushed and the kills replayed. The macOS lane waits for part 1's next SHA.
 - [ ] **coverage-lua** a95a30cb5a pushed (08:21), 99.27 %: join after `land-13`; run the CI job « Lua coverage » on it once.
+- [ ] **Size of Ergoptia.exe, the maintainer's choice**: 27,584,000 bytes with the computers' features (dev 26,202,624; budget 26,676,000). Real cost: emoji names in 21 languages 540 KB, emoji list 204, interface texts 301, word engine 228 + 150, AutoHotkey code 386, SQLite 138; other files shrank. Waste being removed: about 130 KB; one Lua program for two -200 KB (windows-words). Later, on a real Windows: another packing (CAB or xz), up to 4 MB less.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
