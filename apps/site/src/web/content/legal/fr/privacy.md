@@ -47,6 +47,33 @@ Elle utilise le réseau dans ces cas :
 
 Vous pouvez chiffrer le texte tapé que gardent les statistiques. Pour tout effacer, choisissez Désinstaller dans le menu, puis « Tout effacer ».
 
+## L’historique du presse-papiers sur ordinateur
+
+L’application garde ce qui est copié, pour le retrouver et le coller plus tard. L’historique est activé par défaut. Il reste sur l’ordinateur et n’est envoyé à personne.
+
+**Ce qui est gardé**, avec le nom de l’application et l’heure de la copie :
+
+- **Les textes :** 30 jours.
+- **Les images :** 7 jours, 50 au plus.
+- **Les codes courts**, comme ceux reçus par message : une heure.
+- **Ce qui est copié dans un champ de mot de passe ou une fenêtre privée reconnue :** une heure.
+
+L’historique contient 1 000 copies au plus, sans compter les copies épinglées. Un texte de plus de 100 000 caractères ou une image de plus de 16 Mo n’y entre pas. Toutes ces limites se règlent dans le menu. Une copie épinglée reste jusqu’à sa suppression.
+
+L’historique garde aussi ce qui est copié sur un autre appareil qui partage le presse-papiers, selon les mêmes règles.
+
+**Ce qui n’est jamais gardé :**
+
+- une copie que son application signale comme secrète ;
+- une copie faite dans un gestionnaire de mots de passe que l’application connaît ;
+- une copie faite quand la session est verrouillée ou quand l’application est en pause.
+
+Certains bureaux Linux ne disent pas quelle application est utilisée. Un mot de passe copié dans un gestionnaire qui ne le signale pas comme secret peut alors être gardé. Le menu prévient quand c’est le cas.
+
+**Le chiffrement.** Tout ce qui est écrit sur le disque est chiffré. La clé est protégée par Windows, par le Trousseau de macOS ou par le trousseau de clés de Linux. Sans endroit sûr pour la clé, l’historique reste en mémoire et disparaît à la fermeture de l’application.
+
+**Tout effacer.** Dans le menu, « Tout oublier maintenant » efface chaque copie, même épinglée. Désactiver l’historique efface tout aussi.
+
 ## Ce que fait le clavier {app} pour Android
 
 Le clavier n’a ni compte, ni publicité, ni télémétrie. Par défaut, rien de ce que vous tapez ne quitte votre téléphone, et nous ne recevons rien.
