@@ -52,10 +52,10 @@ const TYPES = {
 	'.svg': 'image/svg+xml'
 };
 
-/** The browser to start. */
+/** The browser to start; none for the one Playwright installed, which it starts its own way. */
 function executable(chromium) {
 	const found = chromiumExecutable(chromium);
-	if (found) return found;
+	if (found) return found === chromium.executablePath() ? undefined : found;
 	throw new InfrastructureError(
 		'No Chromium: run `npx playwright install chromium` or set CHROMIUM_EXECUTABLE'
 	);
