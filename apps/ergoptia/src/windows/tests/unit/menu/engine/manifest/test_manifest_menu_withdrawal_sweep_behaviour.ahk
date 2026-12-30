@@ -273,3 +273,13 @@ _MMWS_NumberedDraw(Root) {
 }
 Test("withdrawal sweep: nothing is drawn of a numbered command whose source moved",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMWS_NumberedDraw))
+
+_MMWS_NoTarget() {
+	Replace(Target, Previous) {
+		Answer := _MMWS_At(0, () => 0, () => MenuRenderer_GroupReplacement(Target, "m", "g", Previous), &Looks)
+		return Answer . " after " . Looks
+	}
+	AssertEqual("0 after 0", Replace({}, Menu()))
+	AssertEqual("0 after 0", Replace(Menu(), {}))
+}
+Test("withdrawal sweep: a replacement without two menus is refused before any owner is checked", _MMWS_NoTarget)
