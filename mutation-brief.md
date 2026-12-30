@@ -104,3 +104,7 @@ The maintainer wants the 30 containers at work, so a session that still has much
   checkout>/only-equivalents.cjs`, then `node -r <that path> tools/mutation/run.cjs <configuration> --check-equivalents ...`. It judges
   only the mutants the entries name, so the missing cache costs nothing. A test that kills one makes its entry « STALE »: the
   owner of the lot repairs it, unless your prompt says you do.
+- **A Windows measure that stays on one core for hours:** the batch phase put every open mutant in one process. Stop it (its kills
+  are cached) and start it again: the learned prices then share the work. For a file whose last mutants all survive under many slow
+  tests, add `-r <outside>/no-batch.cjs` (on this branch): each mutant is judged alone at once, four side by side.
+- **Give one `--file` glob over several files,** not one run per file: each run ends on one long batch on one core.
