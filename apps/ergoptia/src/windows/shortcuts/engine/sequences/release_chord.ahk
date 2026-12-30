@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Recognizes two modifier keys pressed together and let go quickly with nothing
 ; else in between (ADR 013). Port of
-; _shared/shortcuts/engine/sequences/release_chord.lua; the shared corpus
+; common/shortcuts/engine/sequences/release_chord.lua; the shared corpus
 ; release_chord_vectors.json replays both.
 ;
 ; FEATURES & RATIONALE:

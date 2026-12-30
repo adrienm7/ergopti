@@ -4,7 +4,7 @@
 ; MODULE: Tap-Hold Corpus Consumer (AHK)
 ; DESCRIPTION:
 ; Loads the shared cross-driver corpus from
-; _shared/tests/corpus/tap_hold/vectors.json and validates each vector
+; common/tests/corpus/tap_hold/vectors.json and validates each vector
 ; against the AHK tap-hold loader  --  ensuring that a tap-hold configuration
 ; round-trips through LoadTapHoldToml + accessor functions with the expected
 ; values.
@@ -37,8 +37,8 @@
 _CorpusTH_Root() {
 	; Resolve the corpus path relative to the main script's directory (tests/).
 	; A_ScriptDir is always the dir of run_all.ahk, i.e. windows/tests/.
-	; Two levels up from tests/ (windows/tests/ → windows/ → ergopti_plus/) where _shared/ lives.
-	return A_ScriptDir . "\..\..\_shared\tests\corpus\tap_hold\vectors.json"
+	; Two levels up from tests/ (windows/tests/ → windows/ → ergopti_plus/) where common/ lives.
+	return A_ScriptDir . "\..\..\common\tests\corpus\tap_hold\vectors.json"
 }
 
 ; THROWS when the corpus is missing or malformed. It used to return "", and

@@ -1,4 +1,4 @@
---- _shared/ai/engine/api/entry_names.lua
+--- common/ai/engine/api/entry_names.lua
 
 --- ==============================================================================
 --- MODULE: API Entry Names
@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. One rule for the three drivers: macOS and Linux call this module, and
 ---    Windows ports it (ai/ui/menu/api_entries.ahk). All three
----    replay _shared/tests/corpus/llm/api_entry_names_vectors.json.
+---    replay common/tests/corpus/llm/api_entry_names_vectors.json.
 --- 2. The caller resolves each entry first: the model and the base URL the
 ---    requests use, the provider's defaults standing in for empty fields.
 --- 3. Entries of one provider and model (another key or address) are told

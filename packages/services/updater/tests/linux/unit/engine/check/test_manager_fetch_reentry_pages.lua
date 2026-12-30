@@ -172,7 +172,7 @@ helpers.describe("release fetch request and log", function()
 	end)
 
 	helpers.it("(feed-sources) refuses the feed the shared defaults do not describe", function()
-		local path = "../_shared/updater/data/defaults.json"
+		local path = "../common/updater/data/defaults.json"
 		local handle = assert(io.open(path, "rb"))
 		local declared = handle:read("*a")
 		handle:close()

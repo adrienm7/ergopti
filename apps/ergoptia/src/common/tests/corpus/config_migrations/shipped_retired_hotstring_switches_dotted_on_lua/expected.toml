@@ -1,0 +1,14 @@
+# common/tests/corpus/config_migrations/shipped_retired_hotstring_switches_dotted_on_lua/expected.toml
+
+[_meta]
+schema_version = 32
+
+[hotstrings.modules.autocorrection]
+typesetting = true
+data_science = false
+
+[hotstrings.modules.french_autocorrection]
+elision = false
+
+[mod_combos.config.right_option_then_caps_lock]
+tap = "none"

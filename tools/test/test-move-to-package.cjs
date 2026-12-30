@@ -48,17 +48,17 @@ const {
 	withoutMounted
 } = require('../lib/modules/package-move.cjs');
 
-const TRACKED = ['app/_shared/f/data/a.json', 'app/_shared/f/data/b.ahk', 'app/win/f/engine/x.ahk'];
+const TRACKED = ['app/common/f/data/a.json', 'app/common/f/data/b.ahk', 'app/win/f/engine/x.ahk'];
 const SPLIT = [
-	{ from: 'app/_shared/f/data', to: 'catalog/common', except: ['*.ahk'] },
-	{ from: 'app/_shared/f/data', to: 'code/windows/data', only: ['*.ahk'] },
+	{ from: 'app/common/f/data', to: 'catalog/common', except: ['*.ahk'] },
+	{ from: 'app/common/f/data', to: 'code/windows/data', only: ['*.ahk'] },
 	{ from: 'app/win/f/engine', to: 'code/windows/engine' }
 ];
 
 const files = assignFiles(SPLIT, 'pkg/f', TRACKED);
 assert.deepEqual(files, [
-	{ from: 'app/_shared/f/data/a.json', to: 'pkg/f/catalog/common/a.json' },
-	{ from: 'app/_shared/f/data/b.ahk', to: 'pkg/f/code/windows/data/b.ahk' },
+	{ from: 'app/common/f/data/a.json', to: 'pkg/f/catalog/common/a.json' },
+	{ from: 'app/common/f/data/b.ahk', to: 'pkg/f/code/windows/data/b.ahk' },
 	{ from: 'app/win/f/engine/x.ahk', to: 'pkg/f/code/windows/engine/x.ahk' }
 ]);
 assert.deepEqual(
@@ -89,25 +89,25 @@ assert.throws(
 );
 
 assert.deepEqual(mountsOf(SPLIT, 'f'), [
-	{ to: 'app/_shared/f/data', from: ['{f}/catalog/common', '{f}/code/windows/data'] },
+	{ to: 'app/common/f/data', from: ['{f}/catalog/common', '{f}/code/windows/data'] },
 	{ to: 'app/win/f/engine', from: ['{f}/code/windows/engine'] }
 ]);
 
 // Generated files get one mount each, copied after the generators.
 const MIXED = [
-	{ from: 'app/_shared/f/engine', to: 'code/common', except: ['*_data.lua'] },
-	{ from: 'app/_shared/f/engine', to: '_generated', only: ['*_data.lua'], generated: true }
+	{ from: 'app/common/f/engine', to: 'code/common', except: ['*_data.lua'] },
+	{ from: 'app/common/f/engine', to: '_generated', only: ['*_data.lua'], generated: true }
 ];
 const mixed = assignFiles(MIXED, 'pkg/f', [
-	'app/_shared/f/engine/rule.lua',
-	'app/_shared/f/engine/list_data.lua'
+	'app/common/f/engine/rule.lua',
+	'app/common/f/engine/list_data.lua'
 ]);
 assert.deepEqual(takenBy(MIXED[0], 'pkg/f', mixed), ['rule.lua']);
 assert.deepEqual(takenBy(MIXED[1], 'pkg/f', mixed), ['list_data.lua']);
 assert.deepEqual(mountsOf([MIXED[0], { ...MIXED[1], files: ['list_data.lua'] }], 'f'), [
-	{ to: 'app/_shared/f/engine', from: ['{f}/code/common'] },
+	{ to: 'app/common/f/engine', from: ['{f}/code/common'] },
 	{
-		to: 'app/_shared/f/engine/list_data.lua',
+		to: 'app/common/f/engine/list_data.lua',
 		from: ['{f}/_generated/list_data.lua'],
 		generated: true
 	}
@@ -187,10 +187,10 @@ assert.equal(
 );
 
 const IGNORE =
-	'# Package mounts: copies\n# of a package.\n**/_shared/a/\n# Owned elsewhere.\nb.md\n';
+	'# Package mounts: copies\n# of a package.\n**/common/a/\n# Owned elsewhere.\nb.md\n';
 assert.equal(
-	ignoreMounts(IGNORE, ['app/_shared/a/', 'app/win/f/engine/', 'app/win/one.ahk'], 'app'),
-	IGNORE.replace('**/_shared/a/\n', '**/_shared/a/\n**/win/f/engine/\n**/win/one.ahk\n')
+	ignoreMounts(IGNORE, ['app/common/a/', 'app/win/f/engine/', 'app/win/one.ahk'], 'app'),
+	IGNORE.replace('**/common/a/\n', '**/common/a/\n**/win/f/engine/\n**/win/one.ahk\n')
 );
 assert.throws(() => ignoreMounts('b.md\n', ['app/a'], 'app'), /no « # Package mounts » block/);
 
@@ -203,7 +203,7 @@ assert.equal(
 for (const kept of [
 	'`other/win/f/engine/x.ahk`',
 	'`win/f/engine_old/x.ahk`',
-	'`app/_shared/f/data/`, split between two folders'
+	'`app/common/f/data/`, split between two folders'
 ])
 	assert.equal(prose(kept), kept, 'only whole moved paths are rewritten');
 
@@ -225,7 +225,7 @@ assert.equal(
 	),
 	'[a](https://host/app/docs/a.md#x) [n](near.md) [w](https://x.org) [lost](gone.md)'
 );
-const baseline = { note: 'n', files: { 'app/_shared/f/data/b.ahk': { slash: 2 }, 'app/z': 1 } };
+const baseline = { note: 'n', files: { 'app/common/f/data/b.ahk': { slash: 2 }, 'app/z': 1 } };
 assert.deepEqual(rekey(baseline, moved), {
 	note: 'n',
 	files: { 'app/z': 1, 'pkg/f/code/windows/data/b.ahk': { slash: 2 } }

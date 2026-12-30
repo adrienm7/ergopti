@@ -22,7 +22,7 @@ const { REPO, sandbox } = require('../helpers/script-tree-lua.cjs');
 
 const SCRIPT = 'app/codegen-registry-constants.cjs';
 const SRC = `${repoPath('{ergoptia}')}/src`;
-const SOURCE = `${SRC}/_shared/core/timing/data/constants.toml`;
+const SOURCE = `${SRC}/common/core/timing/data/constants.toml`;
 const MAX_MS = 4294967;
 
 const registry = () => toml.parse(fs.readFileSync(path.join(REPO, SOURCE), 'utf8'));

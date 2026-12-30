@@ -49,7 +49,7 @@ local function fixture(overrides)
 		},
 		file_system = {
 			read_with_status = function(path)
-				if path:find("_shared", 1, true) then
+				if path:find("common", 1, true) then
 					local file = io.open(path, "rb")
 					if not file then return nil, "absent" end
 					local text = file:read("*a"); file:close()

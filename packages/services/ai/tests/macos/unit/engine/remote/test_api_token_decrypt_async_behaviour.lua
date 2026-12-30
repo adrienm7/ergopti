@@ -693,7 +693,7 @@ helpers.describe("API menu metadata path", function()
 			local JsonCodec = require("core.fs.adapters.json_codec")
 			local command_renderer = assert(Renderer.new({
 				platform = "hs",
-				manifest_path = function() return helpers.driver_root() .. "../_shared/menu/data/menu_manifest.json" end,
+				manifest_path = function() return helpers.driver_root() .. "../common/menu/data/menu_manifest.json" end,
 				json_decode = JsonCodec.decode,
 				i18n = {
 					get = function(key) return key end,

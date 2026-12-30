@@ -141,8 +141,8 @@ runs:
         import json
         import os
         from pathlib import Path
-        contract = json.loads(Path('apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').read_text())
-        official = json.loads(Path('apps/ergoptia/src/_shared/ai/data/ollama_release.json').read_text())
+        contract = json.loads(Path('apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').read_text())
+        official = json.loads(Path('apps/ergoptia/src/common/ai/data/ollama_release.json').read_text())
         identity = official['assets'][contract['official_asset_key']]
         root = Path(os.environ['RUNNER_TEMP']) / 'managed-ollama-package'
         values = {
@@ -209,8 +209,8 @@ runs:
         import json
         import os
         from pathlib import Path
-        contract = json.loads(Path('apps/ergoptia/src/_shared/ai/data/managed_ollama_runtime.json').read_text())
-        identity = json.loads(Path('apps/ergoptia/src/_shared/ai/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
+        contract = json.loads(Path('apps/ergoptia/src/common/ai/data/managed_ollama_runtime.json').read_text())
+        identity = json.loads(Path('apps/ergoptia/src/common/ai/data/ollama_release.json').read_text())['assets'][contract['official_asset_key']]
         archive = Path(os.environ['ERGOPTI_OLLAMA_OFFICIAL_ARCHIVE'])
         assert archive.stat().st_size == identity['bytes']
         with archive.open('rb') as stream:
@@ -391,7 +391,7 @@ runs:
         name: assets-managed-ollama-catalogue
         if-no-files-found: error
         retention-days: 7
-        path: build/macos/Ergoptia.app/Contents/Resources/apps/ergoptia/src/_shared/ai/data/managed_ollama_release.json
+        path: build/macos/Ergoptia.app/Contents/Resources/apps/ergoptia/src/common/ai/data/managed_ollama_release.json
 
     - name: Upload the independent CI archive source
       uses: actions/upload-artifact@v4

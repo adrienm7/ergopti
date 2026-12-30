@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Selection Case Actions Replay the Shared Vectors (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/text_case/vectors.json, the corpus the macOS and
+; Replays common/tests/corpus/text_case/vectors.json, the corpus the macOS and
 ; Linux suites replay too, through the transform each case action id is bound
 ; to in GestureCaseTransforms(), the map the gesture registry is built from.
 ;

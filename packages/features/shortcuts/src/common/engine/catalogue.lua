@@ -1,11 +1,11 @@
---- _shared/shortcuts/engine/catalogue.lua
+--- common/shortcuts/engine/catalogue.lua
 
 --- ==============================================================================
 --- MODULE: Shortcut Catalogues (Shared)
 --- DESCRIPTION:
 --- The parts of the shortcut owners that the macOS and Linux drivers run
 --- identically: the number-row tap-key list read from
---- _shared/shortcuts/data/actions/tap_keys.json with the identity it publishes to the
+--- common/shortcuts/data/actions/tap_keys.json with the identity it publishes to the
 --- binding registry, and the lookup of the action catalogue that decides which
 --- ids a shortcut slot may hold.
 ---
@@ -46,7 +46,7 @@ local ACTION_CATALOGUE_MODULE = "gestures.engine.manager"
 
 --- Builds one driver's tap-key list owner.
 --- @param ports table {
----   keys_rel_path = string path of the list under _shared/,
+---   keys_rel_path = string path of the list under common/,
 ---   resolve_path = function(rel) -> string|nil: absolute path of a shared file,
 ---   read = function(path) -> string: the file text; raises its own error when
 ---     the file cannot be read completely,

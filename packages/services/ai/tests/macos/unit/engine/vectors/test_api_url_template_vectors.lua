@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: API URL Template Corpus (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/api_url_template_vectors.json through
---- _shared/ai/engine/api/url_template.lua, which fills the address of a
+--- Replays common/tests/corpus/llm/api_url_template_vectors.json through
+--- common/ai/engine/api/url_template.lua, which fills the address of a
 --- per-account provider (Azure resource, AWS region, Cloudflare account id,
 --- Databricks workspace, Snowflake account) from the add-entry form.
 ---

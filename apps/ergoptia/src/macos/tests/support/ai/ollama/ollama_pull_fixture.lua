@@ -216,7 +216,7 @@ local function with_fixture(options, callback)
 	-- core.fs.engine.paths, whose hs.fs this fixture omits: the real data file.
 	package.loaded["ai.engine.ollama.install_error_messages"] = nil
 	package.loaded["core.fs.engine.paths"] = { shared = function(relative)
-		return helpers.driver_root() .. "../_shared" .. (relative and ("/" .. relative) or "")
+		return helpers.driver_root() .. "../common" .. (relative and ("/" .. relative) or "")
 	end }
 	local real_window, native_window
 	if options.real_window then

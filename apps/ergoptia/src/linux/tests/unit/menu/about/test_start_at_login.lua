@@ -286,7 +286,7 @@ local function with_source_startup(body)
 		Shell = helpers.load_module("core.process.adapters.shell_runner")
 		local menu = helpers.load_module("onboarding.ui.menu_start_at_login")
 		assert(Shell.run(helpers.program("mkdir") .. " -p -- " .. Shell.quote(driver .. "/install") .. " " .. Shell.quote(driver .. "/bin")
-			.. " " .. Shell.quote(driver .. "/../_shared/core/i18n/data/locales") .. " " .. Shell.quote(root .. "/commands")))
+			.. " " .. Shell.quote(driver .. "/../common/core/i18n/data/locales") .. " " .. Shell.quote(root .. "/commands")))
 		assert(uv.fs_mkdir(driver .. "/install/startup", 448))
 		for _, name in ipairs({ "start_at_login.sh", "startup/desktop_entry.sh", "config_home.sh" }) do
 			local file = assert(io.open(source_root .. "/install/" .. name, "rb"))
@@ -295,7 +295,7 @@ local function with_source_startup(body)
 		end
 		require("tests.support.shell_messages_fixture").provide(driver .. "/install")
 		write(driver .. "/install/ergopti-hotstrings", "#!/usr/bin/env bash\n")
-		write(driver .. "/../_shared/core/i18n/data/locales/en.json", "{}\n")
+		write(driver .. "/../common/core/i18n/data/locales/en.json", "{}\n")
 		-- No user unit and no enabled service: the XDG entry alone is the startup.
 		write(root .. "/commands/systemctl", "#!/bin/bash\nif [ \"$2\" = is-enabled ]; then exit 1; fi\nexit 0\n")
 		assert(uv.fs_chmod(root .. "/commands/systemctl", 493))

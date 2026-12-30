@@ -1,10 +1,10 @@
---- _shared/dictionary/engine/menu_rows.lua
+--- common/dictionary/engine/menu_rows.lua
 
 --- ==============================================================================
 --- MODULE: Dictionary Menu Rows (Shared)
 --- DESCRIPTION:
 --- The row data macOS and Linux draw for the `hotstring_dictionary_languages`
---- list row of _shared/menu/data/menu.toml: « Langues du dictionnaire » with a
+--- list row of common/menu/data/menu.toml: « Langues du dictionnaire » with a
 --- checkbox per shipped dictionary, then « Désactiver dans <application> » for
 --- the window in front. Windows builds the same rows in
 --- windows/dictionary/menu_rows.ahk.
@@ -44,7 +44,7 @@ function M.toggled(list, value)
 end
 
 --- The group's two switches as the renderer's feature rows (ctx.feature_rows
---- of _shared/menu/engine/renderer.lua): the manifest decides that each row
+--- of common/menu/engine/renderer.lua): the manifest decides that each row
 --- exists and where it hangs, this only supplies its data.
 --- @param opts table { t, paths = { autocorrect = path, completion = path },
 ---   checked = function(key) -> boolean, toggle = function(key, value) -> boolean }

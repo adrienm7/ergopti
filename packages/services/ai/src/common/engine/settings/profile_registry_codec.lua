@@ -1,4 +1,4 @@
---- _shared/ai/engine/settings/profile_registry_codec.lua
+--- common/ai/engine/settings/profile_registry_codec.lua
 
 --- ==============================================================================
 --- MODULE: User LLM Profile Registry Codec — Shared Lua Implementation

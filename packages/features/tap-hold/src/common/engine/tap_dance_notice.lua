@@ -1,4 +1,4 @@
---- _shared/tap_hold/engine/tap_dance_notice.lua
+--- common/tap_hold/engine/tap_dance_notice.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Dance Notices (shared)

@@ -15,7 +15,7 @@
 --- ==============================================================================
 
 local root, temporary = assert(arg[1]), assert(arg[2])
-local shared = root .. "/../_shared"
+local shared = root .. "/../common"
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 
 local json = require("core.text.engine.json")

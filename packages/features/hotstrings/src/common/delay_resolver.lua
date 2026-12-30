@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/delay_resolver.lua
+--- common/hotstrings/engine/delay_resolver.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Delay & Colour Cascade (Shared)
@@ -23,7 +23,7 @@
 ---      (hotstrings.languages.section_default_delay)
 ---   4. [_meta.section_delays] in the category's own TOML
 ---   5. [_meta] in the category's own TOML
----   6. the shared defaults in _shared/hotstrings/data/catalogue/defaults.toml
+---   6. the shared defaults in common/hotstrings/data/catalogue/defaults.toml
 --- A per-category default colour sits between 5 and 6 for colour only, because a
 --- category with no declared colour still wants its own rather than the global.
 --- Rung 3 is the maintainer's decision of 3 November 2026: a built-in section

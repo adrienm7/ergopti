@@ -1,4 +1,4 @@
---- _shared/apps/engine/program_provider_picker.lua
+--- common/apps/engine/program_provider_picker.lua
 
 --- Session-owned discovery for the shared program picker. Native adapters own
 --- enumeration; the saved action remains the existing executable/argv scalar.

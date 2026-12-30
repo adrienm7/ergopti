@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/encodings.lua
+--- common/hotstrings/engine/template/encodings.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Encodings

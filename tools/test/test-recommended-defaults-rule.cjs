@@ -21,7 +21,7 @@
  *      shared note and its platform's reason (Windows: its reason only), and
  *      every row the menu declares stays a short caption in every locale.
  *   4. llm.trigger.debounce_ms is declared once: no per-platform override, the
- *      default and recommended equal _shared defaults.json, and every driver's
+ *      default and recommended equal common defaults.json, and every driver's
  *      generated config template carries that value.
  *   5. The macOS backend recommendation stays MLX, and the Backend submenu
  *      shows its reason (backend_mlx_suffix, naming Apple Silicon).
@@ -44,7 +44,7 @@ const { appPath } = require('../lib/paths.cjs');
 const read = (rel) => readSourceFile(appPath(rel));
 
 const manifest = parseToml(
-	read('_shared/settings/data/features/manifest.toml').replace(
+	read('common/settings/data/features/manifest.toml').replace(
 		/^\[\[features\.([^\]]+)\]\]\r?$/gm,
 		(_m, prefix) => `[[entries]]\npath_prefix = "${prefix}"`
 	)
@@ -80,7 +80,7 @@ for (const platform of ['ahk', 'hs', 'linux'])
 	);
 
 // 3. The menu says why and how to avoid the double action, behind « Infos… ».
-const en = fillCatalogue(JSON.parse(read('_shared/core/i18n/data/locales/en.json')));
+const en = fillCatalogue(JSON.parse(read('common/core/i18n/data/locales/en.json')));
 // The menu rows live in the tray-menu source, beside the generated manifest.
 const doc = { menu: require('../lib/menu/menu-source.cjs').readMenuTables(parseToml) };
 const gesturesMenu = (doc.menu && doc.menu.gestures_menu) || [];
@@ -125,7 +125,7 @@ assert.match(en['menu.gestures.recommended_reason_macos'], /four-finger swipes/)
 assert.match(en['menu.gestures.recommended_reason_macos'], /turn them off/);
 // Every row the Gestures menu declares itself stays a short menu caption.
 const MENU_CAPTION_MAX_UNITS = 80;
-const localeDir = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const localeDir = appPath('common', 'core', 'i18n', 'data', 'locales');
 const localeFiles = fs.readdirSync(localeDir).filter((name) => name.endsWith('.json'));
 assert.ok(localeFiles.length >= 21, 'every locale is checked');
 for (const file of localeFiles) {
@@ -439,7 +439,7 @@ for (const owner of DIALOG_OWNERS) {
 }
 
 // 4. One debounce.
-const defaults = JSON.parse(read('_shared/ai/data/defaults.json'));
+const defaults = JSON.parse(read('common/ai/data/defaults.json'));
 const debounce = entries.find((e) => e.path_prefix === 'llm.trigger' && e.id === 'debounce_ms');
 assert.ok(debounce, 'llm.trigger.debounce_ms is declared');
 assert.equal(debounce.recommended_per_platform, undefined, 'no per-platform recommended debounce');

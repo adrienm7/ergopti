@@ -146,7 +146,7 @@ function findingsOf(source, language) {
 
 /** Every tracked or new test source, with its findings. */
 function scan() {
-	const trees = ['windows', 'macos', 'linux', '_shared'].map((name) =>
+	const trees = ['windows', 'macos', 'linux', 'common'].map((name) =>
 		path.relative(ROOT, appPath(name, 'tests')).split(path.sep).join('/')
 	);
 	const tooling = trackedUnder(['tools'], { untracked: true }).filter((file) =>

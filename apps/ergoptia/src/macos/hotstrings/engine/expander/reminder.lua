@@ -6,7 +6,7 @@
 --- The macOS owner of hotstrings.reminder_mode: when the user types by hand a
 --- text an active hotstring produces, a banner names the trigger, and in strict
 --- mode the text is erased so that the trigger has to be typed. The rule is the
---- shared one (_shared/hotstrings/engine/matcher/reminder.lua); this module
+--- shared one (common/hotstrings/engine/matcher/reminder.lua); this module
 --- gives it the keymap's registry, buffer, clock and notice.
 ---
 --- FEATURES & RATIONALE:

@@ -69,7 +69,7 @@
 		{
 			"id": "js-0142",
 			"ordinal": 154,
-			"name": "Linux LLM defaults single source (temp/port/context/keep_alive from _shared canonicals)",
+			"name": "Linux LLM defaults single source (temp/port/context/keep_alive from common canonicals)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-llm-defaults-single-source.cjs"],
 			"repro": "node tools/test/test-linux-llm-defaults-single-source.cjs"
@@ -619,7 +619,7 @@
 		},
 		{
 			"id": "lua-data-codegen",
-			"ordinal": 1126,
+			"ordinal": 1125,
 			"name": "the data the generators hand to the Lua drivers is the shipped one, and a value that is no positive whole number is refused",
 			"cmd": "node",
 			"args": ["tools/test/test-lua-data-codegen.cjs"],
@@ -627,7 +627,7 @@
 		},
 		{
 			"id": "ai-catalog-validators",
-			"ordinal": 1201,
+			"ordinal": 1200,
 			"name": "AI provider catalogue and menu persistence contract match the drivers",
 			"cmd": "node",
 			"args": ["tools/test/test-ai-catalog-validators.cjs"],
@@ -636,7 +636,7 @@
 		},
 		{
 			"id": "managed-worker-steps",
-			"ordinal": 1342,
+			"ordinal": 1341,
 			"name": "a Windows network worker notes each step with its time, and nothing of the request",
 			"cmd": "node",
 			"args": ["tools/test/test-managed-worker-steps.cjs"],

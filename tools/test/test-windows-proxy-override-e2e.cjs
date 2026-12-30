@@ -53,7 +53,7 @@ const ScriptAssembly = require('./lib/script-assembly.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVER = path.join(ROOT, 'apps/ergoptia/src/windows');
-const SHARED = path.join(ROOT, 'apps/ergoptia/src/_shared');
+const SHARED = path.join(ROOT, 'apps/ergoptia/src/common');
 const VENDOR = path.join(DRIVER, 'vendor');
 const OWNER = path.join(DRIVER, 'tests/live/proxy_override_owner.ahk');
 const AUTOHOTKEY = process.env.ERGOPTI_AHK_EXE || 'C:/Program Files/AutoHotkey/v2/AutoHotkey64.exe';

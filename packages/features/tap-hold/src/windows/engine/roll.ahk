@@ -29,7 +29,7 @@
 ;    the application handles each exactly as if it had just been struck: after
 ;    the tap, or under the hold.
 ; 5. Scope: only the keys of the shared list ([tap_hold.rollover] in
-;    _shared/tap_hold/data/defaults.toml) whose tap is the key itself. A modifier
+;    common/tap_hold/data/defaults.toml) whose tap is the key itself. A modifier
 ;    key, or a key whose tap runs an action, keeps the hold it takes at
 ;    key-down: its chords and its clicks must not wait.
 ; ==============================================================================

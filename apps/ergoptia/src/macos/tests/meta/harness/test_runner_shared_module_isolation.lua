@@ -14,7 +14,7 @@ local helper_source = assert(package.searchpath("tests.helpers", package.path))
 	:gsub("\\", "/")
 local driver_root = helper_source:match("^(.*)/tests/helpers/init%.lua$")
 local drivers_root = driver_root and driver_root:match("^(.*)/[^/]+$")
-local shared_lua = drivers_root and (drivers_root .. "/_shared")
+local shared_lua = drivers_root and (drivers_root .. "/common")
 
 helpers.describe("tests/run.lua isolates shared and platform modules", function()
 	helpers.it("replaces a leaked shared terminator stub with the real catalogue", function()

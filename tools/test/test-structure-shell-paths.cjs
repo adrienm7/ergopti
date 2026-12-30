@@ -85,11 +85,11 @@ function run() {
 		const tool = 'tools/build/zz_probe.py';
 		const command =
 			'driver = prefix / "lib/ergopti"  # apps/ergoptia/src/linux\n' +
-			'cmd = \'exec "$2/bin/luajit" "$3/platform/network/runtime_probe.lua" "$3/_shared"\'\n';
+			'cmd = \'exec "$2/bin/luajit" "$3/platform/network/runtime_probe.lua" "$3/common"\'\n';
 		const toolRows = Plan.scanFile(tool, command, Plan.referenceContext(probeMap));
 		const toolOut = Apply.rewriteText(command, toolRows, new Map(), tool);
 		const probe = map.get(PROBE).slice('linux/'.length);
-		assert.ok(toolOut.includes(`"$3/${probe}" "$3/_shared"`), toolOut);
+		assert.ok(toolOut.includes(`"$3/${probe}" "$3/common"`), toolOut);
 	}
 	console.log(`[OK] a shell path on an unbraced variable follows the file ${step.id} moves.`);
 }

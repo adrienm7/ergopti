@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: API Token Exchange Corpus (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/api_token_exchange_vectors.json through
---- _shared/ai/engine/api/token_exchange.lua: the auth blocks a provider may
+--- Replays common/tests/corpus/llm/api_token_exchange_vectors.json through
+--- common/ai/engine/api/token_exchange.lua: the auth blocks a provider may
 --- declare, the exchange form of a stored key (IBM API key, Google
 --- authorized_user credentials, a Google service-account key's signed
 --- assertion), the answer read and the refresh decision.
@@ -19,7 +19,7 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 
 local Exchange = require("ai.engine.api.token_exchange")
 

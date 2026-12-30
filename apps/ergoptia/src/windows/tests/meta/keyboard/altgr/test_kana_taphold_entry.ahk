@@ -63,7 +63,7 @@ Test("tap-holds: the Kana AltGr held as AltGr passes itself through (altgr-singl
 ; The dynamic layer must retain the upstream physical identities: no RAlt
 ; alias beside SC138, and no Kana-only criterion that loses standard AltGr.
 _AKTE_NavigationOwnsKanaEscape() {
-    SharedDir := A_ScriptDir . "\..\..\_shared"
+    SharedDir := A_ScriptDir . "\..\..\common"
     Ctx := KeymapLayers_LoadContext(SharedDir)
     Text := '[_meta]' . Chr(10) . 'schema_version = 1' . Chr(10) . Chr(10)
         . '[layers.nav.all]' . Chr(10) . '"AltRight" = "escape"' . Chr(10)

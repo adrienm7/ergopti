@@ -1,5 +1,5 @@
 {
-	"$description": "Workflow file checks every implementation replays: the canonical JS check (tools/test/test-workflow-model-vectors.cjs), the shared Lua model (_shared/tests/lua/workflows/workflow_model_contract.lua, macOS and Linux) and the AutoHotkey port. Each vector holds a decoded file (`doc`), optional `limits` merged over steps.json's so bound cases stay small, and the outcome: ok, or the closed reason and the JSON Pointer of the first refusal. Context: send_keys.json and the `timings` below.",
+	"$description": "Workflow file checks every implementation replays: the canonical JS check (tools/test/test-workflow-model-vectors.cjs), the shared Lua model (common/tests/lua/workflows/workflow_model_contract.lua, macOS and Linux) and the AutoHotkey port. Each vector holds a decoded file (`doc`), optional `limits` merged over steps.json's so bound cases stay small, and the outcome: ok, or the closed reason and the JSON Pointer of the first refusal. Context: send_keys.json and the `timings` below.",
 	"timings": {
 		"wait_max_ms": 600000
 	},

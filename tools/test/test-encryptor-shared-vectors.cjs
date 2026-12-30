@@ -5,8 +5,8 @@
  * MODULE: Encryptor Shared Vectors
  * DESCRIPTION:
  * Pins the Encryptor container that every driver reads and writes
- * (_shared/apps/data/encryptor/format.json) to its vectors
- * (_shared/tests/corpus/encryptor/vectors.json). Node's own crypto
+ * (common/apps/data/encryptor/format.json) to its vectors
+ * (common/tests/corpus/encryptor/vectors.json). Node's own crypto
  * (lib/encryptor-container.cjs) opens each current and former container and,
  * with the same salt, seals it back byte for byte, so the vectors are checked
  * by an implementation that is none of the drivers'. A wrong password is
@@ -31,10 +31,10 @@ const { spawnSync } = require('node:child_process');
 const root = path.resolve(__dirname, '../..');
 const plus = path.join(root, 'apps/ergoptia/src');
 const format = JSON.parse(
-	fs.readFileSync(path.join(plus, '_shared/apps/data/encryptor/format.json'), 'utf8')
+	fs.readFileSync(path.join(plus, 'common/apps/data/encryptor/format.json'), 'utf8')
 );
 const vectors = JSON.parse(
-	fs.readFileSync(path.join(plus, '_shared/tests/corpus/encryptor/vectors.json'), 'utf8')
+	fs.readFileSync(path.join(plus, 'common/tests/corpus/encryptor/vectors.json'), 'utf8')
 );
 const macosHelper = path.join(
 	plus,

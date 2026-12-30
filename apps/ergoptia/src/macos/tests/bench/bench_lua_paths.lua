@@ -25,7 +25,7 @@
 
 local self_path = debug.getinfo(1, "S").source:gsub("^@", "")
 local driver_root = self_path:match("^(.*)/tests/bench/bench_lua_paths%.lua$") or "."
-local shared_lua = driver_root .. "/../_shared"
+local shared_lua = driver_root .. "/../common"
 package.path = table.concat({
 	driver_root .. "/?.lua", driver_root .. "/?/init.lua",
 	shared_lua .. "/?.lua", shared_lua .. "/?/init.lua",
@@ -51,7 +51,7 @@ local PROFILE_PERIOD = 200
 local PROFILE_ROWS = 20
 local MS_PER_SECOND = 1000
 local NS_PER_MS = 1e6
-local HOTSTRINGS_DIR = driver_root .. "/../_shared/hotstrings/data/catalogue/"
+local HOTSTRINGS_DIR = driver_root .. "/../common/hotstrings/data/catalogue/"
 local CONFIG_TEMPLATE = driver_root .. "/_generated/config_template.toml"
 local HOTSTRING_PACKS = {
 	{ "magickey", "magickey.toml" },

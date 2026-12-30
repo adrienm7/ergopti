@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Log export replays the shared vectors (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/logger/log_export_vectors.json, which the
+--- Replays common/tests/corpus/logger/log_export_vectors.json, which the
 --- Linux and Windows suites replay too, through core/logger/engine/log_export.lua
 --- and the shared ZIP writer behind « Export the logs (zip) ».
 ---

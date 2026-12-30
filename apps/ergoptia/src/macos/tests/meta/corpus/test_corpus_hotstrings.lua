@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Corpus Consumer (Hammerspoon)
 --- DESCRIPTION:
 --- Loads the shared cross-driver corpus from
---- _shared/tests/corpus/hotstrings/vectors.json and validates each vector
+--- common/tests/corpus/hotstrings/vectors.json and validates each vector
 --- against the Hammerspoon registry module.
 ---
 --- COVERAGE:
@@ -37,7 +37,7 @@ local text_utils = require("core.text.engine.utils_core")
 -- ========================================
 
 -- Resolve the corpus path relative to the driver root
--- The corpus lives two levels above the HS driver: apps/ergoptia/src/_shared/
+-- The corpus lives two levels above the HS driver: apps/ergoptia/src/common/
 local corpus_path = helpers.shared("tests/corpus/hotstrings/vectors.json")
 
 local function read_corpus()

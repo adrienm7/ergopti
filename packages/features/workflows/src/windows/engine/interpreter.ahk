@@ -3,11 +3,11 @@
 ; ==============================================================================
 ; MODULE: User Workflow Interpreter (Windows)
 ; DESCRIPTION:
-; The AutoHotkey port of _shared/shortcuts/engine/workflows/interpreter.lua:
+; The AutoHotkey port of common/shortcuts/engine/workflows/interpreter.lua:
 ; one validated workflow run as a pure state machine. Next() returns the
 ; effect the driver must perform (keys, text, a probe of the screen, a shell
 ; command…), Complete(Result) feeds its outcome back, Abort() stops it.
-; _shared/tests/corpus/workflows/interpreter_vectors.json pins every effect
+; common/tests/corpus/workflows/interpreter_vectors.json pins every effect
 ; and outcome, as it does for the macOS and Linux runner.
 ;
 ; FEATURES & RATIONALE:

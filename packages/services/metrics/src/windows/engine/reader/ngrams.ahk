@@ -203,7 +203,7 @@ KLR_BuildNgramsJson(db, start_date := "", end_date := "", selected_apps := unset
 }
 
 /**
- * Reads Ergopti Studio's contract (_shared/metrics/data/studio_ngrams.json):
+ * Reads Ergopti Studio's contract (common/metrics/data/studio_ngrams.json):
  * the payload schema, its families and the refusal codes, shared with the Lua
  * hosts and the page.
  * @returns {Map} The decoded contract.
@@ -324,7 +324,7 @@ _KLR_StudioSnapshotFits(Json) {
 /**
  * Reads one saved Studio read's text, failing fast on any other: a corrupt or
  * mismatched read is never shown (the vectors of
- * _shared/tests/corpus/metrics/studio_ngrams_snapshot_vectors.json).
+ * common/tests/corpus/metrics/studio_ngrams_snapshot_vectors.json).
  * @param Text {String} The file's content.
  * @returns {Map} Map("stamp", String, "json", String).
  * @throws {Error} When the text is not that format, schema or source.
@@ -392,7 +392,7 @@ KLR_StudioSnapshotRetire(MetricsDir) {
  * keyboard: synthetic sources (hotstrings, AI, other synthetic labels;
  * KLR_NgramSourceProjection) are subtracted. The contract's final_field holds
  * the same families with every source counted, the final text (schema 2).
- * _shared/metrics/engine/view/studio_ngrams.lua does the same on macOS and
+ * common/metrics/engine/view/studio_ngrams.lua does the same on macOS and
  * Linux. No LIMIT: a truncated table would be shown as the user's data.
  * @param db Open SQLite handle.
  * @param Contract {Map} KLR_StudioContract().

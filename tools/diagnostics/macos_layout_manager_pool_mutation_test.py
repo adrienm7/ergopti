@@ -66,13 +66,13 @@ class LayoutManager(pool.SchemaContract, unittest.TestCase):
         SRC + "macos/core/ui/ui/webview_close_owner.lua",
         SRC + "macos/core/events/timer_scheduler.lua",
         SRC + "macos/core/timing/engine/deferred_work.lua",
-        SRC + "_shared/layouts/engine/manager_bridge.lua",
+        SRC + "common/layouts/engine/manager_bridge.lua",
         SRC + "macos/layouts/engine/registry/registry.lua",
-        SRC + "_shared/ui/layout_manager/strings.json",
-        SRC + "_shared/ui/layout_manager/index.html",
-        SRC + "_shared/ui/layout_manager/script.js",
-        SRC + "_shared/ui/layout_manager/style.css",
-        SRC + "_shared/ui/host_bridge.js",
+        SRC + "common/ui/layout_manager/strings.json",
+        SRC + "common/ui/layout_manager/index.html",
+        SRC + "common/ui/layout_manager/script.js",
+        SRC + "common/ui/layout_manager/style.css",
+        SRC + "common/ui/host_bridge.js",
     )
 
 

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Updater Redirect Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/http/get_redirect_vectors.json through
+; Replays common/tests/corpus/http/get_redirect_vectors.json through
 ; Get-ErgoptiUpdaterRedirectDecision, the pure decision of the updater transport,
 ; in a real Windows PowerShell child.
 ;
@@ -44,7 +44,7 @@ global _CTUR_PENDING := Map(
 	"original HTTP floor stays HTTP after an intermediate HTTPS upgrade", _CTUR_HTTPS_ONLY)
 
 _CTUR_CorpusPath() {
-	return A_ScriptDir . "\..\..\_shared\tests\corpus\http\get_redirect_vectors.json"
+	return A_ScriptDir . "\..\..\common\tests\corpus\http\get_redirect_vectors.json"
 }
 
 _CTUR_Corpus() {

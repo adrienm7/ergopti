@@ -101,8 +101,8 @@ function lua() {
 		})
 		.join('\n');
 	return (
-		`--- _shared/metrics/engine/privacy/vault_data.lua\n\n--- ${NOTICE}\n` +
-		`--- Source: _shared/metrics/data/vault.json.\nreturn {\n${body}\n}\n`
+		`--- common/metrics/engine/privacy/vault_data.lua\n\n--- ${NOTICE}\n` +
+		`--- Source: common/metrics/data/vault.json.\nreturn {\n${body}\n}\n`
 	);
 }
 
@@ -112,7 +112,7 @@ function ahk() {
 	);
 	return (
 		`\uFEFF; windows/_generated/metrics_vault.ahk\n\n; ${NOTICE}\n` +
-		`; Source: _shared/metrics/data/vault.json.\n\n${lines.join('\n')}\n`
+		`; Source: common/metrics/data/vault.json.\n\n${lines.join('\n')}\n`
 	);
 }
 

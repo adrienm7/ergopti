@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/publication_recovery.lua
+--- common/hotstrings/engine/publication_recovery.lua
 
 --- ==============================================================================
 --- MODULE: Native Hotstring Publication Recovery

@@ -33,8 +33,8 @@ const { REPO_ROOT, shared } = require('../../lib/paths.cjs');
 
 // Paths derive from the canonical shared-tree resolver (tools/lib/paths.cjs) so a
 // future tree rename is a one-token edit there. The reorg moved
-// static/drivers/{autohotkey,hammerspoon,_shared/{ports,domain}} to
-// apps/ergoptia/src/{windows,macos,_shared/core/{ports,domain}}; the old
+// static/drivers/{autohotkey,hammerspoon,common/{ports,domain}} to
+// apps/ergoptia/src/{windows,macos,common/core/{ports,domain}}; the old
 // hardcoded constants here (plus a ROOT that resolved to tools/ rather than the
 // repo root) pointed at nothing, so the diagram silently regenerated empty.
 const PORTS_DIR = shared('core', 'ports');
@@ -69,7 +69,9 @@ function discoverDrivers() {
 	return (
 		fs
 			.readdirSync(DRIVERS_ROOT, { withFileTypes: true })
+			// The shared tree is no driver, whatever its folder is named.
 			.filter((e) => e.isDirectory() && !e.name.startsWith('_'))
+			.filter((e) => path.join(DRIVERS_ROOT, e.name) !== shared())
 			// Joined to the folder just listed: appPath only knows the trees the
 			// path manifest names, so a new driver resolved beside the source tree.
 			.map((e) => ({ name: e.name, root: path.join(DRIVERS_ROOT, e.name) }))

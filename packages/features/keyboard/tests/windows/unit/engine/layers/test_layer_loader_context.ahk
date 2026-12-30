@@ -177,12 +177,12 @@ Test("layer loader: a missing or locked vocabulary is an error naming its file",
 
 _LYC_ArgumentsAreChecked() {
 	for Dir in ["", 5] {
-		AssertEqual("ValueError at KeymapLayers_LoadContext: KeymapLayers_LoadContext needs the _shared folder path.",
+		AssertEqual("ValueError at KeymapLayers_LoadContext: KeymapLayers_LoadContext needs the common folder path.",
 			TestLayerThrown(KeymapLayers_LoadContext.Bind(Dir)))
-		AssertEqual("ValueError at KeymapLayers_ReadVocabulary: KeymapLayers_ReadVocabulary needs the _shared folder path.",
+		AssertEqual("ValueError at KeymapLayers_ReadVocabulary: KeymapLayers_ReadVocabulary needs the common folder path.",
 			TestLayerThrown(KeymapLayers_ReadVocabulary.Bind(Dir)))
 		AssertEqual("ValueError at KeymapLayers_UserFilePathFromVocabulary: "
-			. "KeymapLayers_UserFilePathFromVocabulary needs the _shared folder path.",
+			. "KeymapLayers_UserFilePathFromVocabulary needs the common folder path.",
 			TestLayerThrown(KeymapLayers_UserFilePathFromVocabulary.Bind(Dir, "C:\cfg")))
 	}
 	AssertEqual("TypeError at KeymapLayers_LoadContext: "

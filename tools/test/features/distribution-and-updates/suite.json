@@ -69,7 +69,7 @@
 		{
 			"id": "js-0107",
 			"ordinal": 119,
-			"name": "Linux modules resolve _shared through infra/paths.lua",
+			"name": "Linux modules resolve common through infra/paths.lua",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-shared-path-resolver.cjs"],
 			"repro": "node tools/test/test-linux-shared-path-resolver.cjs"
@@ -834,7 +834,7 @@
 		},
 		{
 			"id": "js-prior-release-retry",
-			"ordinal": 1132,
+			"ordinal": 1131,
 			"name": "the upgrade check starts the prior release again for its own log refusal only, from a new profile",
 			"cmd": "node",
 			"args": ["tools/test/test-prior-release-retry.cjs"],

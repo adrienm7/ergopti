@@ -231,7 +231,7 @@ helpers.describe("tap-holds end to end: the shipped defaults", function()
 		end)
 	end)
 
-	-- The results come from _shared/tap_hold/data/one_shot_shift.json, which the
+	-- The results come from common/tap_hold/data/one_shot_shift.json, which the
 	-- Windows one-shot reads too (one-shot-results-shared).
 	helpers.it("types the shared one-shot results, and hands the injector what the layout lacks", function()
 		with_session(nil, function(s)

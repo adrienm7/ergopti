@@ -5,8 +5,8 @@
  * MODULE: Sent Secrets Masking Limits Codegen
  * DESCRIPTION:
  * Projects the sent_secrets limits and the secret_placeholder of
- * _shared/diagnostics/data/redaction.json onto the two masks of a secret a
- * service repeats: _shared/diagnostics/engine/reports/sent_secrets.lua (macOS and
+ * common/diagnostics/data/redaction.json onto the two masks of a secret a
+ * service repeats: common/diagnostics/engine/reports/sent_secrets.lua (macOS and
  * Linux) and Redact_MaskSent of windows/diagnostics/engine/reports/redact.ahk.
  *
  * WHY THIS EXISTS:
@@ -77,8 +77,8 @@ function limitsOf(rules) {
  */
 function renderOutputs(rules) {
 	const limits = limitsOf(rules);
-	const lua = `--- _shared/diagnostics/engine/reports/sent_secret_limits.lua
---- AUTO-GENERATED from _shared/diagnostics/data/redaction.json (sent_secrets, secret_placeholder).
+	const lua = `--- common/diagnostics/engine/reports/sent_secret_limits.lua
+--- AUTO-GENERATED from common/diagnostics/data/redaction.json (sent_secrets, secret_placeholder).
 --- DO NOT EDIT BY HAND — run \`${RUN_HINT}\` to refresh.
 
 return ${luaLiteral(limits)}
@@ -87,7 +87,7 @@ return ${luaLiteral(limits)}
 		.map(([key, value]) => `"${key}", ${typeof value === 'number' ? value : `"${value}"`}`)
 		.join(', ');
 	const ahk = `\uFEFF; _generated/sent_secret_limits.ahk
-; AUTO-GENERATED from _shared/diagnostics/data/redaction.json (sent_secrets, secret_placeholder).
+; AUTO-GENERATED from common/diagnostics/data/redaction.json (sent_secrets, secret_placeholder).
 ; DO NOT EDIT BY HAND — run \`${RUN_HINT}\` to refresh.
 #Requires AutoHotkey v2.0
 

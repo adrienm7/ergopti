@@ -12,7 +12,7 @@ local Json = require("core.text.engine.json")
 local Normalize = helpers.load_module("ai.engine.api.api_remote").normalize_base_url
 
 local handle = assert(io.open(helpers.driver_root()
-	.. "/../_shared/tests/corpus/llm/remote_base_url_vectors.json", "rb"))
+	.. "/../common/tests/corpus/llm/remote_base_url_vectors.json", "rb"))
 local corpus = assert(Json.decode(handle:read("*a")), "the base URL corpus must decode")
 handle:close()
 

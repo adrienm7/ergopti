@@ -4,8 +4,8 @@
 --- MODULE: Layout Editor Source Store
 --- DESCRIPTION:
 --- The unified layout editor saves its files from the layout manager window
---- through the shared store (_shared/layouts/engine/composer/source_store.lua) and the
---- shared bridge (_shared/layouts/engine/manager_bridge.lua). These tests pin the
+--- through the shared store (common/layouts/engine/composer/source_store.lua) and the
+--- shared bridge (common/layouts/engine/manager_bridge.lua). These tests pin the
 --- store's bounds (plain names, allowed types, UTF-8, size), reopening the last
 --- saved source, the bridge's routing and refusals, and the Linux bridge
 --- forwarding both operations to the real registry module. The editor's

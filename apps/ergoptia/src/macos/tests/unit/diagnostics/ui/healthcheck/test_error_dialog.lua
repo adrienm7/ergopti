@@ -32,9 +32,9 @@ local ERRORS_FILE = HOME .. "/" .. AppDirs.macos.relative .. "/Ergoptia_errors_2
 local function load_dialog(controls)
 	controls = controls or {}
 	local Json = require("core.text.engine.json")
-	-- Each document is named by its path under _shared, wherever it lives.
+	-- Each document is named by its path under common, wherever it lives.
 	local function shared_document(relative)
-		local file = assert(io.open(helpers.driver_root() .. "/../_shared/" .. relative, "rb"))
+		local file = assert(io.open(helpers.driver_root() .. "/../common/" .. relative, "rb"))
 		local value = Json.decode(file:read("*a")); assert(file:close()); return value
 	end
 	local sharing_schema = require("diagnostics.engine.healthcheck.snapshot").load_config(helpers.shared).schema

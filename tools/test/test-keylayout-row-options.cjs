@@ -5,13 +5,13 @@
  * MODULE: Keylayout Number-Row Options Gate
  * DESCRIPTION:
  * macOS installs a .keylayout that already types the number-row options: the
- * shared Lua editor (_shared/layouts/engine/composer/keylayout_rows.lua) rewrites the cells
+ * shared Lua editor (common/layouts/engine/composer/keylayout_rows.lua) rewrites the cells
  * of the layout's file. Linux applies the same options while converting
  * (xkb_converter.lua) and the web composer while compiling. All three must
  * type the same layout.
  *
  * WHAT IS CHECKED:
- * 1. Every case of _shared/tests/corpus/layouts/row_options_vectors.json:
+ * 1. Every case of common/tests/corpus/layouts/row_options_vectors.json:
  *    converting the layout the editor rewrote gives the same XKB and XCompose
  *    files as converting the plain layout with the options, its report equals
  *    the case's, and the editor changes nothing on the layout the composer

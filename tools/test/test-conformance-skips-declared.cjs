@@ -5,7 +5,7 @@
  * MODULE: Conformance Skip Ledger
  * DESCRIPTION:
  * Every skipped conformance case in the three suites must name a row of
- * `_shared/tests/conformance/manifest.json`, and every row must be referenced by
+ * `common/tests/conformance/manifest.json`, and every row must be referenced by
  * a real skip.
  *
  * WHY SKIPS BECOME DATA:
@@ -43,7 +43,7 @@ const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const LEDGER = appPath('_shared', 'tests', 'conformance', 'manifest.json');
+const LEDGER = appPath('common', 'tests', 'conformance', 'manifest.json');
 
 const SUITES = [
 	{ driver: 'windows', dir: appPath('windows', 'tests'), ext: '.ahk' },
@@ -127,7 +127,7 @@ for (const suite of SUITES) {
 				if (!idMatch) {
 					errors.push(
 						`${where}: a skipped case with no ledger id. Add a row to ` +
-							'_shared/tests/conformance/manifest.json and name it here as "SKIP [ID] — …". ' +
+							'common/tests/conformance/manifest.json and name it here as "SKIP [ID] — …". ' +
 							'A skip that is only prose cannot be told apart from a test somebody disabled.'
 					);
 					return;

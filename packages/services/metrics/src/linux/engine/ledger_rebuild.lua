@@ -252,7 +252,7 @@ end
 -- ================================
 
 --- The derived tables of the shared schema: every agg_* and ngram_* table.
---- @param schema string Text of _shared/metrics/data/db/schema.sql.
+--- @param schema string Text of common/metrics/data/db/schema.sql.
 --- @return table names
 function M.derived_tables(schema)
 	local names = {}

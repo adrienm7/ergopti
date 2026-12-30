@@ -44,7 +44,7 @@ const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const ROOT = REPO_ROOT;
 const BASE = `${TREES_REL}/`;
 const CAMPAIGNS_DIR = 'docs/audits/platform-parity';
-// One name per driver plus _shared: a bare name past that is a common file
+// One name per driver plus common: a bare name past that is a common file
 // name (init.lua, README) and says nothing about the campaign's scope.
 const MAX_BARE_MATCHES = 4;
 // Rename detection over the whole tree dominates the run; four keeps a laptop
@@ -59,7 +59,7 @@ const PATH_TOKEN = new RegExp(
 );
 // A folder may hold a space (`App Cloner.app`) or a `*` wildcard (`windows/updater/ui/*_editor/`).
 const FOLDER_TOKEN =
-	/`(?:apps\/ergoptia\/)?((?:windows|macos|linux|_shared)(?:\/[A-Za-z0-9_. *-]+)+)\/?`/g;
+	/`(?:apps\/ergoptia\/)?((?:windows|macos|linux|common)(?:\/[A-Za-z0-9_. *-]+)+)\/?`/g;
 // The pinned-source line every report since 2026-11-04 opens with.
 const PIN_LINE =
 	/(?:Audited (?:source|SHA|revision)|Revision inspected|Reviewed [^\n]*? at)[^`\n]*`([0-9a-f]{7,40})`/;
@@ -72,7 +72,7 @@ const DECLARED_SCOPE = {
 	'2026-11-13-tooltips-wpm': [/\/tooltip\//, /\/wpm\//, /wpm_widget/, /wpm_surface/],
 	// « the personal information, prompt, paths and personal hotstrings editors »: their shared pages
 	'2026-11-12-editors': [
-		/^apps\/ergoptia\/src\/_shared\/ui\/(?:personal_info|prompt|paths|hotstring)_editor\//
+		/^apps\/ergoptia\/src\/common\/ui\/(?:personal_info|prompt|paths|hotstring)_editor\//
 	]
 };
 
