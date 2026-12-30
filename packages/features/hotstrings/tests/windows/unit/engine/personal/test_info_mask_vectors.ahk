@@ -138,6 +138,23 @@ _PIMV_DeclarationWasRead() {
 Test("personal-info mask: the shared field declaration is read, not guessed (preview-masking-cross-driver)",
 	_PIMV_DeclarationWasRead)
 
+; The reset drops the cached declaration: one read without the shared directory
+; masks every field, and the next read after a reset finds fields.toml again.
+_PIMV_ResetReadsTheDeclarationAgain() {
+	global _SharedDir
+	Saved := _SharedDir
+	PersonalInfoMaskReset()
+	_SharedDir := ""
+	try Assert(PersonalInfoMaskIsMasked("phone_number"),
+		"without the shared directory the declaration fails closed and masks phone_number")
+	finally _SharedDir := Saved
+	PersonalInfoMaskReset()
+	Assert(!PersonalInfoMaskIsMasked("phone_number"),
+		"after a reset the declaration is read again, and phone_number is public")
+}
+Test("personal-info mask: a reset reads the declaration again (preview-masking-cross-driver)",
+	_PIMV_ResetReadsTheDeclarationAgain)
+
 
 ; The acceptance criterion itself.
 _PIMV_EveryVectorMatches() {

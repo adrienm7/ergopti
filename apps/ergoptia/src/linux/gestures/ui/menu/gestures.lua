@@ -74,7 +74,6 @@ local function _build_gestures(ctx)
 			end
 			if committed and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 		end
-		local pending = false
 		local committed = assign_parameterized_action(
 			ctx,
 			ge,
@@ -83,12 +82,13 @@ local function _build_gestures(ctx)
 			function() return ge.set_action(slot, action) end,
 			picked,
 			-- A typed parameter completes later, in its dialog's answer.
-			function(done) pending = true; followed(done) end
+			followed
 		)
-		if not pending then
-			local group = committed and action ~= "none" and slot:match("^(%a+_%d+)") or nil
-			if group then require("gestures.ui.conflicts").show({ key = group, slot = slot }) end
-		end
+		-- Also true once a parameter dialog has merely opened: only the stored
+		-- action tells that the slot is assigned (typed-parameter-warning).
+		local group = committed and action ~= "none" and ge.get_action(slot) == action
+			and slot:match("^(%a+_%d+)") or nil
+		if group then require("gestures.ui.conflicts").show({ key = group, slot = slot }) end
 		return committed
 	end
 

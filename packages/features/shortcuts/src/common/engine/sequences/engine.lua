@@ -180,6 +180,15 @@ local function live(node, ctx)
 	return node ~= nil and pick(node.leaves, ctx) ~= nil
 end
 
+--- Whether a longer sequence than this node's applies in the context. A longer
+--- one of another application must not keep a sequence waiting here.
+local function continues(node, ctx)
+	for _, child in pairs(node.children) do
+		if live(child, ctx) then return true end
+	end
+	return false
+end
+
 --- The binding of a pair released together, nil when none applies there.
 --- @param keys table { first key, second key }, in the shared order.
 --- @param ctx table|nil { app }.
@@ -195,7 +204,7 @@ function M:hints(ctx)
 	for step, child in pairs(self.node.children) do
 		if live(child, ctx) then
 			local done = pick(child.bindings, ctx)
-			if done ~= nil and next(child.children) == nil then
+			if done ~= nil and not continues(child, ctx) then
 				list[#list + 1] = { step = step, action = done.action, trigger = done.trigger }
 			else
 				list[#list + 1] = { step = step, prefix = Data.sequence_kind .. Data.separator .. joined(child.display) }
@@ -325,7 +334,7 @@ local function continue_sequence(self, step, now_ms, ctx, decision)
 	if live(child, ctx) then
 		local done = pick(child.bindings, ctx)
 		decision.consume = true
-		if done ~= nil and next(child.children) == nil then
+		if done ~= nil and not continues(child, ctx) then
 			end_sequence(self)
 			decision.fire = done
 		else

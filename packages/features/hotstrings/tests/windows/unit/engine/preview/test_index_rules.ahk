@@ -168,6 +168,12 @@ _HIR_Folder() {
 		AssertFalse(HS_PersonalDirectoryAdmitted(Root, PersonalFileScanMaxDepth() + 1), "one level too deep")
 		AssertFalse(HS_PersonalDirectoryAdmitted(Root . "\One.TOML", 1), "a file is no folder")
 		AssertFalse(HS_PersonalDirectoryAdmitted(Root . "\gone", 1))
+		; Only the directory bit makes a folder: a read-only file is still no folder.
+		FileSetAttrib("+R", Root . "\One.TOML")
+		try {
+			AssertTrue(DllCall("GetFileAttributesW", "wstr", Root . "\One.TOML", "uint") & 0x1, "the fixture is read-only")
+			AssertFalse(HS_PersonalDirectoryAdmitted(Root . "\One.TOML", 1), "a read-only file is no folder")
+		} finally FileSetAttrib("-R", Root . "\One.TOML")
 		ScriptInformation["PersonalHotstringsDir"] := Root . "\gone"
 		AssertEqual(0, HS_EnumeratePersonalExtFiles().Length)
 		ScriptInformation.Delete("PersonalHotstringsDir")
