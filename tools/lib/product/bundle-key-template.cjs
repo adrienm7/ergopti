@@ -8,7 +8,7 @@
  * them, for every tool that reads the archive of a built executable.
  *
  * FEATURES & RATIONALE:
- * 1. The rule is that of tools/build/bundle_key_template.py, which takes the
+ * 1. The rule is that of bundle_key_template.py, which takes the
  *    keys out, and of bundle_template.ahk, which puts them back on the user's
  *    machine. bundle-key-template.test.js holds this copy to the builder's
  *    own archive.
