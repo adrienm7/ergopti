@@ -21,7 +21,7 @@ _TAO_Write(Source, Path) {
 _TAO_Replay(Vector) {
 	Source := Vector["toml"]
 	for Path in Vector["owned"]
-		AssertThrows(() => _TAO_Write(Source, Path), Path . " belongs to the array")
+		AssertThrows(_TAO_Write.Bind(Source, Path), Path . " belongs to the array")
 	for Path in Vector["rewritable"] {
 		Before := TOML_ParseDocument(Source), After := TOML_ParseDocument(_TAO_Write(Source, Path))
 		Node := Before, Parts := StrSplit(Path, ".")

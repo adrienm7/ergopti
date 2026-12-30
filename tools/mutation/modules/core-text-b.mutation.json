@@ -510,6 +510,13 @@
 			"original": "current.array",
 			"replacement": "true",
 			"reason": "The test only spares the work: the header of a plain table does not open with two brackets, so its array path is nil and adds nothing to the list."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/record_scanner.lua",
+			"source": "if depth > 0 and multiline_quote == nil and not value:find(\"^[%[{]\") then depth = 0 end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A depth of zero that enters the branch is set to zero again. The test only spares the search for the value that leaves nothing open."
 		}
 	]
 }

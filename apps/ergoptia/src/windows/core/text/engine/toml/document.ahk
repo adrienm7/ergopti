@@ -612,18 +612,19 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical, KeepWideIntegers) {
  * Whether the text after an equals sign is a bare value: one that opens with no
  * quote, bracket or brace, not even a closing one. The flat reader takes such a line alone; read by the
  * lexer, a bracket of its text took the next tables for the value, or refused the
- * whole document.
+ * whole document. A double quote it leaves open stays refused by the lexer.
  * @param {String} Text The rest of the line.
  * @param {String} Raw Set to the value, without its comment.
  * @returns {Boolean} Whether it is one.
  */
 _TOML_DocumentBareValue(Text, &Raw) {
 	static Opens := "^[ \t]*(?:[\[\]{}\x22\x27#]|$)", Triple := "\x22{3}|\x27{3}"
+	static Closed := "\x22(?:[^\x22\\]++|\\.)*+\x22"
 	if RegExMatch(Text, Opens)
 		return false
 	; A quote in the comment opens nothing.
 	Raw := TOML_StripInlineComment(Text)
-	return !RegExMatch(Raw, Triple)
+	return !RegExMatch(Raw, Triple) && !InStr(RegExReplace(Raw, Closed), Chr(34))
 }
 
 ; Stores one assignment record in its table, whichever path cut it from the

@@ -601,13 +601,13 @@ local function parse_lines(lines)
 			-- Share the writer's lexical state instead of interpreting it as a header.
 			-- The lines of one value are read together once it closes: its first line
 			-- alone would give a list without its names.
-			local fragment, comment = raw_line, nil
+			local fragment, comment, opening = raw_line, nil, line:sub(1, 1)
 			if value_depth > 0 or value_quote ~= nil then
 				value_depth, value_quote, comment = RecordScanner.advance(raw_line, value_depth, value_quote)
-			elseif line:sub(1, 1) == "#" then
+			elseif opening == "#" then
 				-- Skip TOML comments outside an open value; a blank line says nothing below.
 				goto continue
-			elseif line:sub(1, 1) ~= "[" then
+			elseif opening ~= "[" then
 				fragment = line
 				local _
 				_, _, value_depth, value_quote, comment = RecordScanner.open_assignment(line)
@@ -615,13 +615,14 @@ local function parse_lines(lines)
 			if #value_lines > 0 or value_depth > 0 or value_quote ~= nil then
 				value_lines[#value_lines + 1] = comment and fragment:sub(1, comment - 1) or fragment
 				if value_depth > 0 or value_quote ~= nil then goto continue end
-				line = trim_line(table.concat(value_lines, "\n"))
+				-- An assignment opened the value, whatever its last line looks like.
+				line, opening = trim_line(table.concat(value_lines, "\n")), nil
 				value_lines = {}
 			end
 
 			-- Only a line that opens with a bracket can be a header: an entry, of which
 			-- a catalogue holds thousands, goes straight to its value.
-			if line:sub(1, 1) == "[" then
+			if opening == "[" then
 				-- Header comments are source-owned and are not part of a section name.
 				-- The scanner keeps a # inside a quoted semantic segment intact.
 				local _, _, comment_offset = RecordScanner.advance(line, 0, nil)

@@ -206,7 +206,8 @@ end
 --- @return number|nil comment_offset Index of the comment in the value.
 function M.open_value(value)
 	local depth, multiline_quote, comment_offset = M.advance(value, 0, nil)
-	if multiline_quote == nil and not value:find("^[%[{]") then depth = 0 end
+	-- Most values leave nothing open: a catalogue holds thousands of entries.
+	if depth > 0 and multiline_quote == nil and not value:find("^[%[{]") then depth = 0 end
 	return depth, multiline_quote, comment_offset
 end
 
