@@ -203,10 +203,8 @@ assert.throws(() => root(withReal(289 / 30)), /timeline\.json gives the real sce
 root({ fps: 30, transitionFrames: 1, scenes: [{ id: 'hook', seconds: 0.1 }] });
 
 const RootStub = () => null;
-const page = { documentElement: { dataset: {} } };
-h.load('index.ts', { stubs: { './Root': { Root: RootStub } }, globals: { document: page } });
+h.load('index.ts', { stubs: { './Root': { Root: RootStub } } });
 assert.equal(h.calls.registerRoot.at(-1), RootStub);
-assert.equal(page.documentElement.dataset.theme, 'dark');
 
 // ======= scene map =======
 const sceneImports = {

@@ -1,10 +1,8 @@
 /* apps/video/src/common/styles/theme.css */
 
-/* The film's look is the site's in its dark theme (index.ts sets it): the ground,
+/* The film's look is the site's in its dark theme (the browser prefers it: chromium-options.mjs): the ground,
    the inks and the blue are its design tokens, and the product names take the
-   hues of its fingers, left to right. */
-@import '../../../../site/src/web/lib/design/_generated/tokens.css';
-
+   hues of its fingers, left to right. styles.ts loads the tokens first. */
 @layer film {
 	html {
 		font-size: clamp(0.875rem, 0.3vw + 0.875rem, 1.125rem);

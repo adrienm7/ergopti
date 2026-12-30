@@ -13,6 +13,7 @@ Config.setJpegQuality(92);
 Config.setOverwriteOutput(true);
 // Dashboards draw with Chart.js on a canvas; ANGLE keeps them GPU-accurate.
 Config.setChromiumOpenGlRenderer('angle');
+Config.setChromiumDarkMode(true);
 // The real driver windows load their scripts and fonts; leave them time on a
 // cold cache before a frame is declared stuck.
 Config.setDelayRenderTimeoutInMilliseconds(60000);

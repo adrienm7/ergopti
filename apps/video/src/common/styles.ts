@@ -6,6 +6,7 @@
 import { loadFont as loadMono } from '@remotion/google-fonts/FiraCode';
 import { loadFont as loadSans } from '@remotion/google-fonts/InterTight';
 
+import '@ergopti/site-tokens.css';
 import './styles/theme.css';
 
 export const SANS = loadSans('normal', {
