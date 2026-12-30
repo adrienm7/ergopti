@@ -6,22 +6,21 @@ Lane `windows` (AutoHotkey v2 under Wine), configuration
 
 ## State
 
-Under way on 2026-12-29. **No run of the whole configuration has ended yet**: the
-figures below come from runs over a few files, with a budget and without
-`--check-equivalents`, so they are no final score.
+Under way on 2026-12-30. The figures below join several runs over the list of the
+repaired tool, without `--check-equivalents`: they are no final score.
 
-- At 100 % on their present source: `engine/api/common.ahk`,
-  `engine/api/parser.ahk`, `engine/api/parser_overlap.ahk`,
-  `engine/ollama/managed_bootstrap.ahk`, `engine/ollama/webview.ahk`,
-  `graph_off.ahk`.
-- The other engine and `data/` files are being judged: about 1,400 mutants that need
-  a process of their own, or tests longer than the budget of the earlier runs.
-- `adapters/nav_event_owner.ahk` comes last: its 7,595 mutants have no verdict on
-  this branch.
+- 66 of the 70 files with a mutant have no survivor and no mutant without a verdict.
+- `adapters/nav_event_owner.ahk`: 178 mutants without a verdict. The quick tests do
+  not kill them, and the long ones had no time to. Seven of them (lines 4069, 4102,
+  4114, 4117, 4118, 4151 and 4155) are caught by tests written after that run.
+- `engine/local_servers/local_servers.ahk`: its source changed after its run, so all
+  its mutants are to be judged again. Its one survivor led to that change.
+- `engine/api/remote.ahk` and `engine/prediction/engine.ahk`: six mutants that a test
+  catches when they are applied by hand; the budget of the run ended before it.
 - Every listed equivalent names one mutant and carries its own reason, read by a
-  reader told to refute it. `broad-equivalents.cjs` lists nothing here.
-- `ai-windows-engine.survivors.tsv` and the table at the end date from before this
-  work: both are written again when the run ends.
+  reader told to refute it. `broad-equivalents.cjs` lists nothing here. None has
+  been run in a pass with `--check-equivalents` over the whole lot yet.
+- `ai-windows-engine.survivors.tsv` holds the mutants that remain, and only them.
 
 ## Command
 
@@ -31,9 +30,8 @@ Run it file by file, or with `{a,b}` in the glob. A run with a budget, or one th
 leaves the listed equivalents out, is not a score: the final run takes no budget
 and `--check-equivalents`.
 
-Order that remains: the parser, prediction and agent files, `bridge` and
-`managed_bootstrap`, `api_ollama/`, `ollama/`, `local_servers`, `data/`, then
-`nav_event_owner`, then the whole configuration.
+What remains, in order: `nav_event_owner`, `local_servers`, the six mutants of
+`remote` and `engine`, then the pass with `--check-equivalents`.
 
 ## Decisions taken
 
@@ -49,7 +47,7 @@ Order that remains: the parser, prediction and agent files, `bridge` and
 - Both test folders are measured: the module's own, and the ten AI files that
   stayed in `apps/ergoptia/src/windows/tests/unit/ai`.
 
-## Since the table below
+## Corrected on this branch
 
 Corrected in shipped code, each with a test seen red:
 
@@ -59,6 +57,10 @@ Corrected in shipped code, each with a test seen red:
   unstable; one of its tests also read an epoch of 0 as no epoch.
 - An `inference.json` cut before its end was read as if it were whole. macOS and
   Linux read it with a whole JSON parser and refuse it.
+- A `translate.json` without one of its fields was refused without naming the field.
+- A pause during a search for local servers answered that something had failed,
+  although the search was withdrawn. Linux reads its own table of requests and
+  macOS keeps no such debt: neither is concerned.
 
 Asked and answered: a provider's reply that comes twice is delivered once on
 Windows. `test_remote_poll_outcomes.ahk` holds it for a plain request, and
@@ -96,84 +98,94 @@ question to the tool's owner had no answer.
 
 - `« ` typed with a plain space becomes a no-break one when a tagged reply repeats
   it, on the three systems, as `?`, `!` and `:` do. Kept on purpose.
-- Nothing else known.
+- Seen and left as they are, each to be decided on its own:
+  - `parser_limits.json` bounds the whole context, not the part compared: above
+    about 3,400 bytes a corrected tail is refused, above 4,096 bytes every answer
+    is, while `context_length` allows 4,000 characters. The three systems share it.
+  - A missing option or target key raises an unset-item error instead of a named one
+    (`local_servers.ahk`, `models.ahk`, `runtime_owner.ahk`).
+  - The reader of `engine/api/common.ahk` counts the braces inside quoted texts.
+  - `token_crypto.ahk` never frees a pointer that comes with a size of 0.
+  - `LLM_ParseProfilesJSON` and `_LLM_Engine_SplitBatchBlocks` have no caller in the
+    driver.
+  - `nav_event_owner`: a claimed receipt whose owner cannot be found is never
+    retired, and a number row that changes during a retirement refuses the stop when
+    the port is a custom one.
 
 ## Scores
 
 « Killed » counts the timeouts, and leaves the listed equivalents out. It says
 nothing of the mutants without a verdict.
 
-| File                                       | Killed, of those with a verdict | Listed equivalents | Open survivors | No verdict | Source unchanged since |
-| ------------------------------------------ | ------------------------------- | ------------------ | -------------- | ---------- | ---------------------- |
-| `adapters/automation.ahk`                  | 100.00 % of 115                 | 7                  | 0              | 0          | yes                    |
-| `adapters/nav_event_owner.ahk`             | 99.64 % of 6735                 | 117                | 24             | 969        | yes                    |
-| `adapters/ollama_identity.ahk`             | 100.00 % of 246                 | 12                 | 0              | 0          | yes                    |
-| `catalogue.ahk`                            | no mutant                       |                    |                | 0          |                        |
-| `data/api_url_template.ahk`                | 100.00 % of 162                 | 5                  | 0              | 5          | yes                    |
-| `data/display_policy.ahk`                  | 100.00 % of 319                 | 1                  | 0              | 0          | yes                    |
-| `data/enable_admission.ahk`                | 100.00 % of 129                 | 12                 | 0              | 1          | yes                    |
-| `data/local_model_policy.ahk`              | 100.00 % of 160                 | 10                 | 0              | 0          | yes                    |
-| `data/local_server_auth.ahk`               | 99.72 % of 358                  | 20                 | 1              | 0          | no                     |
-| `data/local_server_discovery.ahk`          | 98.77 % of 486                  | 30                 | 6              | 0          | no                     |
-| `data/local_server_fingerprint.ahk`        | 100.00 % of 193                 | 15                 | 0              | 19         | no                     |
-| `data/local_server_menu.ahk`               | 100.00 % of 217                 | 5                  | 0              | 0          | yes                    |
-| `data/local_server_ports.ahk`              | 100.00 % of 706                 | 12                 | 0              | 0          | no                     |
-| `data/model_capabilities.ahk`              | 100.00 % of 316                 | 17                 | 0              | 0          | yes                    |
-| `data/thinking_off.ahk`                    | 100.00 % of 616                 | 29                 | 0              | 3          | yes                    |
-| `data/trigger_policy.ahk`                  | 100.00 % of 84                  | 0                  | 0              | 0          | yes                    |
-| `engine/action_gate.ahk`                   | 100.00 % of 8                   | 0                  | 0              | 0          | yes                    |
-| `engine/agent/action.ahk`                  | 97.55 % of 1308                 | 34                 | 32             | 0          | no                     |
-| `engine/agent/agent.ahk`                   | 97.94 % of 1212                 | 38                 | 25             | 0          | no                     |
-| `engine/agent/connectors.ahk`              | 100.00 % of 290                 | 14                 | 0              | 5          | yes                    |
-| `engine/api/common.ahk`                    | 100.00 % of 505                 | 17                 | 0              | 0          | yes                    |
-| `engine/api/ollama.ahk`                    | no mutant                       |                    |                | 0          |                        |
-| `engine/api/option_validation.ahk`         | 98.23 % of 623                  | 30                 | 11             | 0          | no                     |
-| `engine/api/parser.ahk`                    | 100.00 % of 1801                | 0                  | 0              | 242        | no                     |
-| `engine/api/parser_overlap.ahk`            | never measured                  |                    |                | 166        |                        |
-| `engine/api/remote.ahk`                    | 99.97 % of 3997                 | 129                | 1              | 0          | yes                    |
-| `engine/api/remote_backboard_exchange.ahk` | 100.00 % of 281                 | 21                 | 0              | 0          | yes                    |
-| `engine/api/remote_formats.ahk`            | 100.00 % of 240                 | 15                 | 0              | 2          | yes                    |
-| `engine/api/request_plan.ahk`              | 100.00 % of 401                 | 0                  | 0              | 35         | yes                    |
-| `engine/api/rs256_signer.ahk`              | 99.63 % of 814                  | 12                 | 3              | 0          | yes                    |
-| `engine/api/token_crypto.ahk`              | 100.00 % of 160                 | 7                  | 0              | 0          | yes                    |
-| `engine/api/token_exchange.ahk`            | 98.83 % of 770                  | 26                 | 9              | 0          | no                     |
-| `engine/api_ollama/curl_environment.ahk`   | 100.00 % of 1                   | 0                  | 0              | 0          | yes                    |
-| `engine/api_ollama/curl_tree_owner.ahk`    | 100.00 % of 97                  | 6                  | 0              | 0          | yes                    |
-| `engine/api_ollama/init.ahk`               | 98.25 % of 627                  | 29                 | 11             | 0          | no                     |
-| `engine/api_ollama/ollama_http.ahk`        | 96.77 % of 1519                 | 73                 | 49             | 0          | no                     |
-| `engine/api_ollama/ollama_payload.ahk`     | 99.71 % of 341                  | 3                  | 1              | 0          | no                     |
-| `engine/api_ollama/ollama_streaming.ahk`   | 96.70 % of 1877                 | 36                 | 62             | 0          | no                     |
-| `engine/api_ollama/ollama_warmup.ahk`      | 96.80 % of 344                  | 3                  | 11             | 0          | no                     |
-| `engine/bridge.ahk`                        | 97.88 % of 2871                 | 56                 | 61             | 0          | no                     |
-| `engine/defaults.ahk`                      | 100.00 % of 176                 | 3                  | 0              | 0          | yes                    |
-| `engine/local_servers/local_servers.ahk`   | 99.61 % of 2065                 | 134                | 8              | 0          | no                     |
-| `engine/local_servers/models.ahk`          | 99.81 % of 518                  | 18                 | 1              | 0          | yes                    |
-| `engine/local_servers/port_scan.ahk`       | 100.00 % of 193                 | 7                  | 0              | 0          | yes                    |
-| `engine/ollama/deps_checker.ahk`           | 91.61 % of 155                  | 5                  | 13             | 0          | no                     |
-| `engine/ollama/install_errors.ahk`         | 98.71 % of 233                  | 12                 | 3              | 0          | yes                    |
-| `engine/ollama/install_files_port.ahk`     | 99.69 % of 639                  | 18                 | 2              | 0          | no                     |
-| `engine/ollama/local_model_offer.ahk`      | 100.00 % of 191                 | 3                  | 0              | 0          | yes                    |
-| `engine/ollama/managed_bootstrap.ahk`      | 92.88 % of 2681                 | 99                 | 191            | 0          | no                     |
-| `engine/ollama/runtime_owner.ahk`          | 96.13 % of 1033                 | 63                 | 40             | 0          | no                     |
-| `engine/ollama/runtime_uninstall.ahk`      | 97.75 % of 311                  | 4                  | 7              | 2          | no                     |
-| `engine/ollama/webview.ahk`                | 100.00 % of 606                 | 26                 | 0              | 0          | yes                    |
-| `engine/prediction/engine.ahk`             | 100.00 % of 236                 | 0                  | 0              | 140        | yes                    |
-| `engine/prediction/exec.ahk`               | 100.00 % of 2264                | 0                  | 0              | 168        | yes                    |
-| `engine/prediction/keystats.ahk`           | 100.00 % of 290                 | 17                 | 0              | 0          | yes                    |
-| `engine/prediction/live.ahk`               | 100.00 % of 205                 | 7                  | 0              | 3          | yes                    |
-| `engine/prediction/ports.ahk`              | 100.00 % of 118                 | 0                  | 0              | 0          | yes                    |
-| `engine/prediction/prompt_action.ahk`      | 100.00 % of 114                 | 0                  | 0              | 8          | yes                    |
-| `engine/prediction/request_latency.ahk`    | 100.00 % of 60                  | 0                  | 0              | 0          | no                     |
-| `engine/prediction/rewrite.ahk`            | 100.00 % of 117                 | 7                  | 0              | 0          | yes                    |
-| `engine/prediction/tone.ahk`               | 100.00 % of 148                 | 5                  | 0              | 39         | no                     |
-| `engine/prediction/tone_action.ahk`        | 100.00 % of 239                 | 0                  | 0              | 12         | yes                    |
-| `engine/prediction/translate.ahk`          | 100.00 % of 233                 | 0                  | 0              | 85         | yes                    |
-| `engine/prediction/translate_action.ahk`   | 100.00 % of 151                 | 0                  | 0              | 6          | yes                    |
-| `engine/prediction/vision.ahk`             | 100.00 % of 342                 | 0                  | 0              | 40         | yes                    |
-| `engine/prediction/vision_action.ahk`      | 98.82 % of 680                  | 21                 | 8              | 1          | yes                    |
-| `engine/settings/models.ahk`               | 99.63 % of 534                  | 22                 | 2              | 7          | no                     |
-| `engine/settings/profiles.ahk`             | 100.00 % of 206                 | 9                  | 0              | 0          | yes                    |
-| `engine/settings/scope_reset.ahk`          | 100.00 % of 32                  | 0                  | 0              | 0          | yes                    |
-| `graph.ahk`                                | 100.00 % of 4                   | 0                  | 0              | 0          | no                     |
-| `graph_off.ahk`                            | 100.00 % of 162                 | 23                 | 0              | 0          | yes                    |
-| `off_variant.ahk`                          | 100.00 % of 325                 | 2                  | 0              | 13         | no                     |
+| File                                       | Killed, of those with a verdict | Listed equivalents | Open survivors | No verdict |
+| ------------------------------------------ | ------------------------------- | ------------------ | -------------- | ---------- |
+| `adapters/automation.ahk`                  | 100.00 % of 116                 | 8                  | 0              | 0          |
+| `adapters/nav_event_owner.ahk`             | 100.00 % of 7424                | 246                | 0              | 178        |
+| `adapters/ollama_identity.ahk`             | 100.00 % of 246                 | 13                 | 0              | 0          |
+| `data/api_url_template.ahk`                | 100.00 % of 164                 | 8                  | 0              | 0          |
+| `data/display_policy.ahk`                  | 100.00 % of 318                 | 2                  | 0              | 0          |
+| `data/enable_admission.ahk`                | 100.00 % of 130                 | 12                 | 0              | 0          |
+| `data/local_model_policy.ahk`              | 100.00 % of 160                 | 10                 | 0              | 0          |
+| `data/local_server_auth.ahk`               | 100.00 % of 357                 | 24                 | 0              | 0          |
+| `data/local_server_discovery.ahk`          | 100.00 % of 491                 | 28                 | 0              | 0          |
+| `data/local_server_fingerprint.ahk`        | 100.00 % of 206                 | 23                 | 0              | 0          |
+| `data/local_server_menu.ahk`               | 100.00 % of 217                 | 5                  | 0              | 0          |
+| `data/local_server_ports.ahk`              | 100.00 % of 708                 | 13                 | 0              | 0          |
+| `data/model_capabilities.ahk`              | 100.00 % of 320                 | 17                 | 0              | 0          |
+| `data/thinking_off.ahk`                    | 100.00 % of 620                 | 33                 | 0              | 0          |
+| `data/trigger_policy.ahk`                  | 100.00 % of 84                  | 0                  | 0              | 0          |
+| `engine/action_gate.ahk`                   | 100.00 % of 8                   | 0                  | 0              | 0          |
+| `engine/agent/action.ahk`                  | 100.00 % of 1304                | 36                 | 0              | 0          |
+| `engine/agent/agent.ahk`                   | 100.00 % of 1192                | 38                 | 0              | 0          |
+| `engine/agent/connectors.ahk`              | 100.00 % of 296                 | 21                 | 0              | 0          |
+| `engine/api/common.ahk`                    | 100.00 % of 525                 | 17                 | 0              | 0          |
+| `engine/api/option_validation.ahk`         | 100.00 % of 596                 | 33                 | 0              | 0          |
+| `engine/api/parser.ahk`                    | 100.00 % of 1886                | 59                 | 0              | 0          |
+| `engine/api/parser_overlap.ahk`            | 100.00 % of 163                 | 3                  | 0              | 0          |
+| `engine/api/remote.ahk`                    | 100.00 % of 4026                | 136                | 0              | 2          |
+| `engine/api/remote_backboard_exchange.ahk` | 100.00 % of 287                 | 21                 | 0              | 0          |
+| `engine/api/remote_formats.ahk`            | 100.00 % of 242                 | 15                 | 0              | 0          |
+| `engine/api/request_plan.ahk`              | 100.00 % of 426                 | 11                 | 0              | 0          |
+| `engine/api/rs256_signer.ahk`              | 100.00 % of 813                 | 13                 | 0              | 0          |
+| `engine/api/token_crypto.ahk`              | 100.00 % of 161                 | 7                  | 0              | 0          |
+| `engine/api/token_exchange.ahk`            | 100.00 % of 772                 | 30                 | 0              | 0          |
+| `engine/api_ollama/curl_environment.ahk`   | 100.00 % of 1                   | 0                  | 0              | 0          |
+| `engine/api_ollama/curl_tree_owner.ahk`    | 100.00 % of 97                  | 6                  | 0              | 0          |
+| `engine/api_ollama/init.ahk`               | 100.00 % of 621                 | 31                 | 0              | 0          |
+| `engine/api_ollama/ollama_http.ahk`        | 100.00 % of 1484                | 70                 | 0              | 0          |
+| `engine/api_ollama/ollama_payload.ahk`     | 100.00 % of 338                 | 3                  | 0              | 0          |
+| `engine/api_ollama/ollama_streaming.ahk`   | 100.00 % of 1794                | 50                 | 0              | 0          |
+| `engine/api_ollama/ollama_warmup.ahk`      | 100.00 % of 328                 | 4                  | 0              | 0          |
+| `engine/bridge.ahk`                        | 100.00 % of 2810                | 59                 | 0              | 0          |
+| `engine/defaults.ahk`                      | 100.00 % of 177                 | 3                  | 0              | 0          |
+| `engine/local_servers/local_servers.ahk`   | 99.95 % of 2079                 | 128                | 1              | 0          |
+| `engine/local_servers/models.ahk`          | 100.00 % of 522                 | 18                 | 0              | 0          |
+| `engine/local_servers/port_scan.ahk`       | 100.00 % of 194                 | 7                  | 0              | 0          |
+| `engine/ollama/deps_checker.ahk`           | 100.00 % of 150                 | 5                  | 0              | 0          |
+| `engine/ollama/install_errors.ahk`         | 100.00 % of 233                 | 12                 | 0              | 0          |
+| `engine/ollama/install_files_port.ahk`     | 100.00 % of 636                 | 19                 | 0              | 0          |
+| `engine/ollama/local_model_offer.ahk`      | 100.00 % of 191                 | 4                  | 0              | 0          |
+| `engine/ollama/managed_bootstrap.ahk`      | 100.00 % of 2601                | 113                | 0              | 0          |
+| `engine/ollama/runtime_owner.ahk`          | 100.00 % of 998                 | 63                 | 0              | 0          |
+| `engine/ollama/runtime_uninstall.ahk`      | 100.00 % of 314                 | 4                  | 0              | 0          |
+| `engine/ollama/webview.ahk`                | 100.00 % of 623                 | 26                 | 0              | 0          |
+| `engine/prediction/engine.ahk`             | 100.00 % of 363                 | 9                  | 0              | 4          |
+| `engine/prediction/exec.ahk`               | 100.00 % of 2383                | 72                 | 0              | 0          |
+| `engine/prediction/keystats.ahk`           | 100.00 % of 295                 | 17                 | 0              | 0          |
+| `engine/prediction/live.ahk`               | 100.00 % of 210                 | 7                  | 0              | 0          |
+| `engine/prediction/ports.ahk`              | 100.00 % of 118                 | 0                  | 0              | 0          |
+| `engine/prediction/prompt_action.ahk`      | 100.00 % of 120                 | 2                  | 0              | 0          |
+| `engine/prediction/request_latency.ahk`    | 100.00 % of 60                  | 0                  | 0              | 0          |
+| `engine/prediction/rewrite.ahk`            | 100.00 % of 115                 | 9                  | 0              | 0          |
+| `engine/prediction/tone.ahk`               | 100.00 % of 189                 | 7                  | 0              | 0          |
+| `engine/prediction/tone_action.ahk`        | 100.00 % of 243                 | 11                 | 0              | 0          |
+| `engine/prediction/translate.ahk`          | 100.00 % of 302                 | 17                 | 0              | 0          |
+| `engine/prediction/translate_action.ahk`   | 100.00 % of 156                 | 3                  | 0              | 0          |
+| `engine/prediction/vision.ahk`             | 100.00 % of 365                 | 18                 | 0              | 0          |
+| `engine/prediction/vision_action.ahk`      | 100.00 % of 686                 | 22                 | 0              | 0          |
+| `engine/settings/models.ahk`               | 100.00 % of 546                 | 22                 | 0              | 0          |
+| `engine/settings/profiles.ahk`             | 100.00 % of 205                 | 10                 | 0              | 0          |
+| `engine/settings/scope_reset.ahk`          | 100.00 % of 34                  | 0                  | 0              | 0          |
+| `graph.ahk`                                | 100.00 % of 4                   | 0                  | 0              | 0          |
+| `graph_off.ahk`                            | 100.00 % of 162                 | 23                 | 0              | 0          |
+| `off_variant.ahk`                          | 100.00 % of 349                 | 2                  | 0              | 0          |
