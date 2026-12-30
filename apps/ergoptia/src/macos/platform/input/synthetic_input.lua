@@ -1754,8 +1754,12 @@ fail_queued_batch = function(batch, reason, reset_pump, quiet)
 	if quiet then
 		defer_diagnostic("error", "Synthetic batch dispatch failed - %s.", reason)
 	else
-		-- A logger that raises must not keep the batch, and every later one, waiting.
-		pcall(Logger.error, LOG, "Synthetic batch dispatch failed - %s.", reason)
+		-- A logger that raises must not keep the batch, and every later one, waiting:
+		-- the batch ends first, then the caller names that error.
+		local logged, log_error = pcall(Logger.error, LOG, "Synthetic batch dispatch failed - %s.", reason)
+		finish_batch(batch, "failed")
+		if not logged then error(log_error, 0) end
+		return
 	end
 	finish_batch(batch, "failed")
 end
