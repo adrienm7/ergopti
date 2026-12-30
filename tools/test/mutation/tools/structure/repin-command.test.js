@@ -11,11 +11,12 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import test from 'node:test';
 
 import { REQUALIFIED_PINS } from '../../../../audit/structure/edits.cjs';
 import { FILES, GO, PINS, RELAY, RELAY_FOLDER, relayPin } from '../lib/structure-pins.cjs';
-import { plantTools, sha256 } from '../lib/structure-tree.cjs';
+import { STRUCTURE, plantTools, sha256 } from '../lib/structure-tree.cjs';
 
 const FRAME = REQUALIFIED_PINS[0].file;
 
@@ -86,3 +87,23 @@ test('each round adds its requalified pins and what it wrote to the files of the
 	assert.deepEqual(JSON.parse(repo.read('.git/requalify')), [record(one, two), record(two, three)]);
 	assert.deepEqual(JSON.parse(repo.read('.git/history')), { 'a.txt': [two, three] });
 });
+
+test('without its options the command leaves no file behind, and a missing input stops it', (t) => {
+	const repo = plantTools(t, { 'a.txt': 'a\n' });
+	lines(repo, ['--check']);
+	lines(repo, []);
+	assert.equal(repo.git('status', '--porcelain'), '');
+	for (const option of ['--moves', '--derived-before']) {
+		const run = repo.run('repin.cjs', [option, '.git/none']);
+		assert.equal(run.status, 1);
+		assert.match(run.stderr, /ENOENT/);
+	}
+});
+
+for (const script of ['repin.cjs', 'run-phase2.cjs', 'apply-step.cjs', 'plan.cjs'])
+	test(`${script} does nothing when another script loads it`, (t) => {
+		const repo = plantTools(t, {});
+		repo.write('load.cjs', `require('./${STRUCTURE}/${script}');\n`);
+		const run = spawnSync(process.execPath, ['load.cjs'], { cwd: repo.root, encoding: 'utf8' });
+		assert.deepEqual([run.status, run.stdout, run.stderr], [0, '', '']);
+	});
