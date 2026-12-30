@@ -496,15 +496,9 @@ An AI submenu repaint swaps only its own row in a settled root
 (`_LLM_Menu_ReplacePublishedRow`); re-staging the root re-renders every feature
 menu. A module whose function the first render reaches must have its globals
 initialized before tray staging: `user_code.ahk` is included early in
-`ErgoptiPlus.ahk` for that reason. The declared DATA frame machinery
-(`MenuRenderer_AppendFrameData`) re-runs its deep checks only after a call to
-code it cannot vouch for (`Guard.Foreign`: the provider, a replaced `Fill`);
-its own pinned owners, the loaded `Fill` and the native publication steps do
-not count. Counting them cost 232 ms of a 352 ms Shortcuts build (2026-12-16).
-Its only user, the personal shortcuts frame, became a plain `list` row on
-2026-12-20, so no menu declares a frame any more. Action: a new frame bumps
-`Guard.Foreign` only for a call that can run foreign code; a menu without a
-frame should not reintroduce one where a `list` row with `status_rows` serves.
+`ErgoptiPlus.ahk` for that reason. The declared DATA frames, whose checks alone
+cost 232 ms of a 352 ms Shortcuts build (2026-12-16), are gone: a submenu whose
+contents are runtime data is a `list` row, with `status_rows` where it needs them.
 A row icon given as a file path is opened, decoded and scaled again by every
 build: flags are loaded once per session (`I18nFlagMenuIcon`, `"HBITMAP:*"`),
 as the Applications icons are (`BundledApps_MenuIcon`, `"HICON:*"`).

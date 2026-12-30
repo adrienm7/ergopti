@@ -1286,7 +1286,6 @@ global _AhkSubDir := ""
 #Include unit/tray/test_tray_menu_destroy.ahk
 #Include unit/tray/test_notify_icon_worker_answers.ahk
 #Include unit/tray/test_menu_font_answers.ahk
-#Include unit/tray/test_tray_menu_frame_intrinsics.ahk
 #Include unit/platform/clipboard/test_clipboard_adapter_logs.ahk
 #Include unit/platform/clipboard/test_native_editor_ports.ahk
 #Include unit/platform/clipboard/test_clipboard_debt_lifecycle.ahk
@@ -1592,8 +1591,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_template_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_build_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_diagnostics_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_frames_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_data_frames_behaviour.ahk
+#Include unit/menu/engine/manifest/test_manifest_menu_receipts_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_entry_rows_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_greyed_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_refusal_logs_behaviour.ahk
@@ -1607,7 +1605,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/menu/engine/manifest/test_manifest_menu_groups_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_personal_captions_behaviour.ahk
 #Include unit/menu/engine/manifest/test_manifest_menu_shared_sections_behaviour.ahk
-#Include unit/menu/engine/manifest/test_manifest_menu_frame_withdrawal_behaviour.ahk
 #Include unit/menu/engine/test_manifest_reader_values_behaviour.ahk
 #Include unit/menu/builder/test_reload_replay_parts_behaviour.ahk
 #Include unit/menu/builder/test_item_ref_tray_behaviour.ahk

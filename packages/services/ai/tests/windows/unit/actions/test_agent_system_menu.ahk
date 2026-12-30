@@ -533,6 +533,20 @@ _LAG_AgentAppsCommandCustody() {
 }
 
 ; Fault is a fresh parameter; count reads never capture a mutable loop variable.
+; Every row of a native menu: caption, command id, state, submenu, callback and token.
+_LAG_NativeRows(MenuObj) {
+	global _MenuDispatchCallbacks, _MenuDispatchTokens
+	Handle := MenuObj.Handle, Text := ""
+	loop TrayMenuHandleItemCount(Handle) {
+		Position := A_Index - 1, Id := TrayMenuHandleItemId(Handle, Position)
+		Callback := _MenuDispatchCallbacks.Get(Id, 0), Token := _MenuDispatchTokens.Get(Id, 0)
+		Text .= Format("{1}|{2}|{3}|{4}|{5}|{6}`n", TrayMenuHandleItemText(Handle, Position), Id,
+			TrayMenuHandleItemState(Handle, Position), TrayMenuSubmenuHandle(Handle, Position),
+			IsObject(Callback) ? ObjPtr(Callback) : Callback, IsObject(Token) ? ObjPtr(Token) : Token)
+	}
+	return Text
+}
+
 _LAG_AgentAppsCommandFault(Fault, Corpus) {
 	global _LLM_Menu, _MenuDispatchCallbacks, _MenuDispatchTokens
 	Root := _MR_GetManifestRoot(), Rows := Root["agent_menu"], SavedRows := Rows.Clone()
@@ -596,7 +610,7 @@ _LAG_AgentAppsCommandFault(Fault, Corpus) {
 		RegisterMenuItem(Native, "Retained apps command destination", Action)
 		Native.Check("Retained apps command destination")
 		Native.Disable("Retained apps command destination")
-		Before := _MR_FrameDestinationSnapshot(Native)
+		Before := _LAG_NativeRows(Native)
 		BeforeRead := InStr(Fault, "before ", true) == 1
 		if BeforeRead
 			Withdraw()
@@ -605,7 +619,7 @@ _LAG_AgentAppsCommandFault(Fault, Corpus) {
 		AssertEqual(0, Added, Fault . ": the genuine central command refuses before its first native leaf write")
 		AssertEqual(BeforeRead ? 0 : 1, Calls["count"], "withdrawal has the exact actual native-count boundary")
 		AssertEqual(0, Calls["foreign"], "foreign getter, callback and currentness observers never execute")
-		AssertTrue(_MR_FrameNativeImageEqual(Before, _MR_FrameDestinationSnapshot(Native)),
+		AssertEqual(Before, _LAG_NativeRows(Native),
 			"refusal preserves actual destination caption, command id, flags, callback and token")
 		AssertEqual(1, TrayMenuItemCount(Native))
 		if PoisonedOwner

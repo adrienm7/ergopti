@@ -362,32 +362,6 @@ function deferredBuildFallbackProblem(configRoot) {
 	return '';
 }
 
-// Shortcuts menu builds judged by sealedPendingRowsProblem over the whole run.
-let sealedPendingRowsJudged = 0;
-
-/**
- * Whether every Shortcuts menu build found the earlier pending submenus' rows
- * sealed. Its personal shortcuts frame holds receipts of every pending submenu
- * of the tray and checks them after each call out; with their rows in the
- * receipts, capturing and walking the 46 pending submenus made the personal row
- * about 310 million cycles (150 ms) of every build (2026-11-22). Sealed rows
- * leave a receipt with no open row, which the probe's counter moves show
- * without a cycle bound.
- * @param {string} configRoot
- * @returns {string} The first offending build, or '' when there is none.
- */
-function sealedPendingRowsProblem(configRoot) {
-	for (const build of deferredMenuBuilds(configRoot)) {
-		if (build.list !== 'shortcuts_menu') continue;
-		if (!build.probe) return `the ${build.list} build logged no probe line to judge`;
-		sealedPendingRowsJudged += 1;
-		const moves = build.probe.match(/menu\.frame_pending_open_rows\+\d+/g);
-		if (moves)
-			return `the ${build.list} build held open pending rows in its receipts (${moves.join(', ')}): ${deferredBuildProbe(build)}`;
-	}
-	return '';
-}
-
 /**
  * Whether every Hotstrings menu build stayed an ordinary menu build: none of
  * its rows may cost more thread cycles than a row of the costliest other menu
@@ -1285,8 +1259,6 @@ async function main() {
 				return fail(`${fixture}: no real Hotstrings submenu render was logged`);
 			const fallback = deferredBuildFallbackProblem(configRoot);
 			if (fallback) return fail(`${fixture}: ${fallback}`);
-			const personalFrame = sealedPendingRowsProblem(configRoot);
-			if (personalFrame) return fail(`${fixture}: ${personalFrame}`);
 			const { problem: render, overBound } = hotstringsRenderProblem(fixture, configRoot);
 			if (render && !overBound) return fail(`${fixture}: ${render}`);
 			if (render) {
@@ -1388,8 +1360,6 @@ async function main() {
 			passed = true;
 			return 0;
 		}
-		if (sealedPendingRowsJudged === 0)
-			return fail('no boot built the Shortcuts menu, so its pending receipts went unjudged');
 		const stale = staleWorkOwners();
 		if (stale.length > 0)
 			return fail(

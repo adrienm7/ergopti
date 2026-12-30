@@ -176,18 +176,6 @@ _MMRL_UnsuppliedMaps(Root) {
 Test("manifest refusals: a build given no group builder and no provider keeps its other rows",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRL_UnsuppliedMaps))
 
-_MMRL_UnsuppliedProviders(Root) {
-	Root["m"] := [Map("type", "command", "id", "c", "i18n", "k.title"), Map("type", "list", "id", "slot")]
-	Root["frame"] := [Map("type", "group", "id", "kids", "i18n", "k.amp")]
-	Binding := Map("manifest_key", "frame", "children_id", "kids",
-		"provider", () => [Map("label", "one", "action", (*) => 1)])
-	Built := MenuRenderer_Build("m", "Cat", Map(), , , Map("c", (*) => 0), , , , Map("slot", Binding))
-	try AssertEqual(2, TrayMenuItemCount(Built), "the declared frame is published with no provider map")
-	finally MenuDispatcher_PruneMenu(Built)
-}
-Test("manifest refusals: a declared frame needs no provider map",
-	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRL_UnsuppliedProviders))
-
 _MMRL_GreyingShape(Root) {
 	Root["m"] := [Map("type", "command", "id", "c", "i18n", "k.title")]
 	Message := ""
@@ -198,3 +186,24 @@ _MMRL_GreyingShape(Root) {
 }
 Test("manifest refusals: group graying that is no map is refused",
 	() => _MMFX_With(Map(), _MMFX_Strings(), _MMRL_GreyingShape))
+
+_MMRL_CapabilityLogs(Root) {
+	Root["capabilities"] := Map("bare", Map(), "text", "x", "eng", Map("reason_key", "k.missing"))
+	Root["m"] := [Map("type", "toggle", "id", "sw", "i18n", "k.title", "checked_when", ["on"],
+		"requires", ["undeclared", "bare", "text", "eng"])]
+	MenuCapability_Register("eng", "t", _MMRD_Throw)
+	Built := ""
+	Text := _MMDG_Lines(() => Built := _MMFX_Native(MenuRenderer_Build("m", "Cat", Map(), , ,
+		Map("sw", (*) => 0), Map("on", () => 1))))
+	AssertEqual("Title/c|", Built, "a probe without an answer leaves the rows live")
+	for Name in ["undeclared", "bare", "text"]
+		AssertContains(Text, "'m' requires the undeclared capability '" . Name . "'")
+	AssertContains(Text, "The 'eng' capability probe gave no answer (the reader failed) — 'm' stays live.")
+}
+_MMRL_WithCapabilities() {
+	Table := _MenuCapabilityTable(), Probes := Table["probes"], Owners := Table["owners"]
+	MenuCapability_ResetForTest()
+	try _MMFX_With(Map(), _MMFX_Strings(), _MMRL_CapabilityLogs)
+	finally Table["probes"] := Probes, Table["owners"] := Owners
+}
+Test("manifest refusals: an unanswerable capability is logged and gates nothing", _MMRL_WithCapabilities)
