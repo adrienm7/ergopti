@@ -52,6 +52,19 @@ helpers.describe("synthetic input batches: the batch behind a faulty one", funct
 		end)
 	end)
 
+	helpers.it("is typed although the line that tells the fault cannot be written", function()
+		Batches.run(function(world)
+			require("core.logger.engine.logger").error = function() error("disk full", 0) end
+			local broken = world.queue("a", "action", { current = function() return false end, cached = function() return false end })
+			world.settle()
+			helpers.assert_eq(broken.completions[1], "failed", "the batch ends")
+			local next_one = world.queue("b")
+			world.settle()
+			helpers.assert_eq(next_one.completions[1], "complete")
+			world.assert_idle("nothing is left waiting")
+		end)
+	end)
+
 	helpers.it("is typed after the one in flight was cancelled", function()
 		Batches.run(function(world)
 			local first, second = world.queue("a"), world.queue("b")
