@@ -22,6 +22,16 @@ _TPE_IconThenProcess() {
 }
 Test("driver end: the icon goes, then this very process with its code (exit-process-end)", _TPE_IconThenProcess)
 
+_TPE_TheIconReallyGoes() {
+	Before := A_IconHidden, Codes := []
+	A_IconHidden := false
+	try {
+		Driver_EndProcess("Exit", 3, , (Code) => Codes.Push(Code . " hidden " . A_IconHidden))
+		AssertEqual("3 hidden 1", _TPE_Join(Codes), "the icon must be gone before the process ends")
+	} finally A_IconHidden := Before
+}
+Test("driver end: the notification icon is taken away before the process ends (exit-process-end)", _TPE_TheIconReallyGoes)
+
 _TPE_RefusalsLetTheExitGoOn() {
 	Trace := []
 	Refuse() {

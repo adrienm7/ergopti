@@ -130,6 +130,27 @@ LCW_ReloadExits() {
 	return Out
 }
 
+; What an accepted reload hands over, or says of itself, and could not: it still ends.
+LCW_HandoverFaults() {
+	global _LifecycleExitRequester
+	Out := ""
+	for Row in [["keys", "PLC_SetEventHandle"], ["menu", "MenuReloadReplay_Publish"], ["request", ""]] {
+		LCW_Reset()
+		World := LCW_Pending()
+		if Row[2] != ""
+			LCW_Set(Row[2], "raise")
+		ReloadHandoverOffered.Event := Row[1] == "keys" ? 66 : 0
+		_LifecycleExitRequester := Row[1] == "request" ? {} : ""
+		try Result := Ergopti_OnShutdown("Reload", 0)
+		finally ReloadHandoverOffered.Event := 0, _LifecycleExitRequester := ""
+		Out .= (Out == "" ? "" : "`n") . Row[1] . ": " . Result . " " . World.Record["state"] . " ended=" . LCW_Did("Gui_DestroyAll")
+		for Line in LCW.Lines
+			if SubStr(Line, 1, 1) ~= "[EW]"
+				Out .= " <" . Line . ">"
+	}
+	return Out
+}
+
 ; An ordinary exit over a reload: the successor is stopped first, whatever the budget.
 LCW_SupersedingExits() {
 	global _LifecycleShutdownVetoAttempts

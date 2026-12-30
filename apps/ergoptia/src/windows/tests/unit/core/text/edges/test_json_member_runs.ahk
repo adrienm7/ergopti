@@ -48,3 +48,13 @@ _TJMR_SkippedTexts() {
 	AssertContains(Said, "invalid escape sequence")
 }
 Test("json members: a backtick in a skipped text is a character like another (json-member-runs)", _TJMR_SkippedTexts)
+
+; A text too hard for the native patterns is read character by character instead.
+_TJMR_PatternsThatFail() {
+	Text := '{"a":1,"b":{"c":"x"}}', Position := 1
+	Members := _JsonParseObject(&Text, &Position, 0, , , Map("member", "(", "key", "(", "values", "(", "members", "("))
+	AssertEqual(2, Members.Count)
+	AssertEqual("1 x", Members["a"] . " " . Members["b"]["c"])
+	AssertEqual(StrLen(Text) + 1, Position)
+}
+Test("json members: a pattern that fails loses no member (json-member-runs)", _TJMR_PatternsThatFail)

@@ -197,3 +197,26 @@ _BWS_WorkerNeverExtracts() {
 }
 Test("bundle: a detached worker never re-extracts under its driver (bundle-worker-read-only)",
 	_BWS_WorkerNeverExtracts)
+
+; A linked workspace leads elsewhere: nothing behind it belongs to the driver.
+_BWS_LinkedWorkspaceIsLeft() {
+	Root := _BWS_Root(), Foreign := Root . "\foreign", Link := Root . "\bundle.workspace-" . _BWS_DEAD_PID . "-1"
+	try {
+		DirCreate(Foreign)
+		FileAppend("mine", Foreign . "\keep.txt", "UTF-8-RAW")
+		; Wine answers a success without making a link, so the link itself is looked at.
+		DllCall("kernel32\CreateSymbolicLinkW", "Str", Link, "Str", Foreign, "UInt", 0x3, "UChar")
+		if !FSIsReparsePoint(Link)
+			TestNotExecuted("This host makes no symbolic link for this user; enable the developer mode of Windows.")
+		Result := _Bundle_SweepStaleWorkspaces(Root . "\bundle", PLC_CurrentProcessIdStrict())
+		AssertEqual(0, Result["removed"])
+		AssertEqual(1, Result["failed"].Length)
+		AssertContains(Result["failed"][1], "reparse point left untouched")
+		AssertEqual("mine", FileRead(Foreign . "\keep.txt"), "what the link leads to is never emptied")
+	} finally {
+		if DirExist(Link)
+			DirDelete(Link)
+		DirDelete(Root, true)
+	}
+}
+Test("bundle sweep: a linked workspace is reported and left alone", _BWS_LinkedWorkspaceIsLeft)

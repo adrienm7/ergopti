@@ -248,3 +248,27 @@ for _SRTDC_ReadVector in _SRTDC_ReadCases
 	Test("shell runner: actual capture " . _SRTDC_ReadVector.Mode . " exit=" . _SRTDC_ReadVector.Code
 		. " private=" . _SRTDC_ReadVector.Private . " preserves refusal provenance (shell-tree-read-refusal)",
 		_SRTDC_NativeCaptureRead.Bind(_SRTDC_ReadVector))
+
+; A paused driver leaves the programs it started alone, and one whose handle is gone
+; waits for its owner instead of being read.
+_SRTDC_PollLeaves() {
+	global _SR_TreeOwnedTasks
+	Id := "poll-leaves", WasSuspended := A_IsSuspended
+	try {
+		_SR_TreeOwnedTasks[Id] := Map()
+		Suspend(true)
+		_SR_TreePoll()
+		AssertEqual(0, _SR_TreeOwnedTasks[Id].Count, "nothing is read or written during a pause")
+		Suspend(WasSuspended)
+		State := Map("TerminalClaimed", false, "ThreadHandle", 0, "RootReaped", false, "ProcessHandle", 0)
+		_SR_TreeOwnedTasks[Id] := State
+		_SR_TreePoll()
+		AssertFalse(State["RootReaped"] || State["TerminalClaimed"], "a program nobody can ask is not declared ended")
+		AssertTrue(_SR_TreeOwnedTasks.Has(Id))
+	} finally {
+		Suspend(WasSuspended)
+		_SR_TreeOwnedTasks.Delete(Id)
+		_SR_TreePoll()
+	}
+}
+Test("shell runner: a poll leaves alone what it cannot ask (shell-tree-poll)", _SRTDC_PollLeaves)

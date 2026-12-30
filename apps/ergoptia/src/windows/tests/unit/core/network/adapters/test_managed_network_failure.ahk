@@ -101,3 +101,10 @@ _ManagedNetwork_TestAlternateCapabilities() {
 	}
 }
 Test("Managed network failures: independent alternative capability corpus", _ManagedNetwork_TestAlternateCapabilities)
+
+; A receipt field the shared data declares with a type no reader knows is refused.
+_ManagedNetwork_TestScalarTypes() {
+	for Row in [["integer", 5, 1], ["integer", 5.5, 0], ["integer", "x", 0], ["string", "x", 1], ["string", 5, 0], ["boolean", 1, 0]]
+		AssertEqual(Row[3], _ManagedNetwork_Scalar(Row[2], Map("type", Row[1])) ? 1 : 0, Row[1] . " " . Row[2])
+}
+Test("Managed network failures: a field of an unknown type is refused", _ManagedNetwork_TestScalarTypes)
