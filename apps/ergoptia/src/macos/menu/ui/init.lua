@@ -1354,11 +1354,6 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		end,
 	}
 
-	-- What the clipboard history takes is a row of the Shortcuts branch, rebuilt alone.
-	if core_mods.clipboard_history then
-		core_mods.clipboard_history.on_usage(function() _refresh_scope.within("shortcuts", updateMenu) end)
-	end
-
 	-- A preset edit or an automatic click changes the « Anti-veille » rows.
 	require("shortcuts.engine.actions.auto_click").on_change(function()
 		_menu_dirty = true
@@ -1885,13 +1880,9 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 
 	ctx.updateMenu   = updateMenu
 	AccessibilityRows.follow(updateMenu)
-	-- « Leave my text alone »: the action and the menu row share one switch.
-	require("hotstrings.engine.matcher.quiet_typing").follow(function(on)
-		require("core.ui.engine.notifications").notify(
-			i18n.get(on and "notify.leave_text_alone_on" or "notify.leave_text_alone_off"))
-		updateMenu()
-	end)
-	require("dictionary.engine.word_downloads").follow(updateMenu)
+	require("menu.ui.row_followers").follow({ update_menu = updateMenu,
+		refresh_shortcuts = function() _refresh_scope.within("shortcuts", updateMenu) end,
+		clipboard_history = core_mods.clipboard_history })
 	ctx.refresh_icon = function() pcall(update_icon) end
 	-- About's check row completes a release whose restart was refused.
 	require("updater.ui.changelog").set_pending_install_observer(updateMenu)

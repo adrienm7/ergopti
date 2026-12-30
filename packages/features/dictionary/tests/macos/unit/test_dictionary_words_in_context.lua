@@ -76,7 +76,9 @@ helpers.describe("dictionary layer (macOS) with the word engine shared with the 
 		helpers.assert_eq(Fixture.results(layer.correction_for("je sius", true, " ")), { n = 2, nil, "off" })
 		helpers.assert_eq(asked, {})
 	end)
+end)
 
+helpers.describe("what the dictionary layer (macOS) offers and tells the shared word engine", function()
 	helpers.it("offers the best ending of the word typed, and its missing letters", function()
 		local layer, asked = words_ready({ corrections = {}, endings = { pe = "peux" } })
 		helpers.assert_eq(Fixture.results(layer.completion_for("je pe", true)), { n = 1,

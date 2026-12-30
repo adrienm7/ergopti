@@ -1798,11 +1798,10 @@ local function _manifest_hotstring_rows(ctx, config)
 			local DictionarySettings = require("dictionary.engine.dictionary_settings")
 			local dictionary_ctx = {}
 			for key, value in pairs(c) do dictionary_ctx[key] = value end
-			dictionary_ctx.feature_rows = {}
-			for key, value in pairs(c.feature_rows or {}) do dictionary_ctx.feature_rows[key] = value end
-			dictionary_ctx.commands, dictionary_ctx.state_getters = {}, {}
-			for key, value in pairs(c.commands or {}) do dictionary_ctx.commands[key] = value end
-			for key, value in pairs(c.state_getters or {}) do dictionary_ctx.state_getters[key] = value end
+			for _, part in ipairs({ "feature_rows", "commands", "state_getters" }) do
+				dictionary_ctx[part] = {}
+				for key, value in pairs(c[part] or {}) do dictionary_ctx[part][key] = value end
+			end
 			require("dictionary.engine.menu_rows").build(dictionary_ctx, {
 				t = i18n_safe, paths = DictionarySettings.PATH,
 				value = function(name) return DictionarySettings.current()[name] end,

@@ -36,11 +36,9 @@
  * keeps the hardcoded Windows sizes honest.
  *
  * COVERAGE IS DERIVED FROM THE MANIFEST, NOT FROM A HAND-WRITTEN LIST:
- * The per-driver maps below used to BE the coverage, so an app absent from them
- * was silently unguarded — and four were. That is how the macOS healthcheck came
- * to open at 700x600 while Windows opened the same diagnostic at the manifest's
- * 740x560: exactly the drift this file exists to prevent, in a window nobody had
- * listed. Every app id in the manifest must now be either checked on a driver or
+ * The per-driver maps below used to BE the coverage, so four apps absent from
+ * them were unguarded, and the macOS healthcheck opened at 700x600 while Windows
+ * opened it at the manifest's 740x560. Every app id in the manifest must now be either checked on a driver or
  * named in that driver's EXCLUSIONS with a written reason, and an exclusion for
  * an app that no longer exists fails too, so the list cannot rot.
  * ==============================================================================

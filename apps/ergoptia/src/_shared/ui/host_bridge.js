@@ -3,8 +3,7 @@
 // ===========================================================================
 // MODULE: Host Bridge Factory
 // DESCRIPTION:
-// makeHostBridge(name) makes the host-agnostic post function of a page,
-// used by every webview app. On Windows (WebView2) the payload is sent as a
+// makeHostBridge(name) makes the post function of every page. On Windows (WebView2) the payload is sent as a
 // JSON string over window.chrome.webview; on macOS (WKWebView) and Linux
 // (WebKit2GTK) the raw payload is posted over window.webkit.messageHandlers[name].
 // String payloads bypass JSON.stringify so plain-string commands ('ready',
