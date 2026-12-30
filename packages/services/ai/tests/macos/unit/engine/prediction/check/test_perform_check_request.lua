@@ -297,7 +297,7 @@ helpers.describe("perform_check: the request it replaces", function()
 			fx.state.buffer = "hello world again"
 			fx.engine.perform_check(false)
 			helpers.assert_eq(fx.logged("info",
-				"LLM request cancelled (request=" .. first_id .. ", reason=supersede)."), 1)
+				"LLM request canceled (request=" .. first_id .. ", reason=supersede)."), 1)
 			first_answer({ { to_type = " late", deletes = 0, chunks = {}, nw = " late" } }, 5, true)
 			helpers.assert_eq(#fx.engine.get_predictions(), 0)
 			helpers.assert_eq(fx.cancels, 0, "typing leaves the backend stream to its own fence")

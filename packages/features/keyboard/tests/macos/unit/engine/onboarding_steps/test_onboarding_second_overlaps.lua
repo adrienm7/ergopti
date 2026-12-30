@@ -11,7 +11,7 @@
 local helpers = require("tests.helpers")
 local World = require("tests.unit.keyboard.engine.onboarding_steps.karabiner_onboarding_world")
 
-local CANCELED = { false, "Installer cancelled." }
+local CANCELED = { false, "Installer canceled." }
 local STOPPED = { true, "onboarding-stopped" }
 
 --- Stops the onboarding and keeps the answers in the world.

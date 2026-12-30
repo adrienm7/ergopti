@@ -162,7 +162,7 @@ function M.decode(payload)
 			return nil, "a row is not { app, profile }"
 		end
 		local key = M.normalize_app(row.app)
-		if not key or key ~= row.app then return nil, "a row names an application that is not stored normalised" end
+		if not key or key ~= row.app then return nil, "a row names an application that is not stored normalized" end
 		if row.profile == "" or #row.profile > M.MAX_FIELD_CHARS then return nil, "a row names no usable profile" end
 		if overrides[key] ~= nil then return nil, "an application appears twice" end
 		overrides[key] = row.profile

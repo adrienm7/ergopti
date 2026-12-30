@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local World = require("tests.unit.keyboard.engine.onboarding_steps.karabiner_onboarding_world")
 
 local PARTIAL = World.CACHE_PATH .. ".ID-1.part"
-local CANCELED = ("Installer %s."):format("cancelled")
+local CANCELED = "Installer canceled."
 local OWNED_TIMER = "exact installer cleanup retry timer remains scheduler-owned: false."
 
 --- Stops the onboarding and keeps the answer in world.outcomes.

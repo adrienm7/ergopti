@@ -43,7 +43,7 @@ helpers.describe("profile prediction trigger", function()
 		}}}, function(fixture)
 			for id, label in pairs({
 				advanced = "Advanced", shared = "Built-in shared", mine = "Mine",
-				bare = "bare", unlabelled = "unlabelled", stranger = "stranger",
+				bare = "bare", untitled = "untitled", stranger = "stranger",
 			}) do
 				helpers.assert_eq(fixture.owner.trigger_prediction_with_profile(id), true)
 				helpers.assert_eq(fixture.calls()[3], "predict true " .. label)

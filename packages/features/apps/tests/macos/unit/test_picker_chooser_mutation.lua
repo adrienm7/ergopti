@@ -71,7 +71,7 @@ local function selection_cases()
 			helpers.assert_eq(world.choosers[2].deleted, 1)
 			local joined = table.concat(messages(world, "debug"), "\n")
 			joined = "\n" .. joined .. "\n"
-			helpers.assert_true(joined:find("\nApplication picker request 1 cancelled.\n", 1, true) ~= nil)
+			helpers.assert_true(joined:find("\nApplication picker request 1 canceled.\n", 1, true) ~= nil)
 			helpers.assert_true(joined:find(
 				"\nApplication picker request 2 selected an already excluded application.\n", 1, true) ~= nil)
 			helpers.assert_true(joined:find("\nApplication picker request 2 started.\n", 1, true) ~= nil,

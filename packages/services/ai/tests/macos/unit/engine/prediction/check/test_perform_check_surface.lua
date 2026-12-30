@@ -181,7 +181,7 @@ helpers.describe("perform_check: a stage that fails", function()
 				helpers.assert_eq(fx.logged("error", case.detail), 1)
 				helpers.assert_eq(fx.hides, 1)
 				helpers.assert_eq(fx.engine.has_pending_work(), false)
-				helpers.assert_eq(fx.logged("info", "cancelled"), 0,
+				helpers.assert_eq(fx.logged("info", "canceled"), 0,
 					"a request reported as failed is not reported as canceled too")
 			end)
 		end)

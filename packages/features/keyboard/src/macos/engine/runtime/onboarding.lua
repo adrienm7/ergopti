@@ -117,7 +117,7 @@ local INSTALL_CLEANUP_MAX_RETRIES = 3
 local WIZARD_TIMER_MAX_ATTEMPTS = 3
 
 -- What the caller of an install reads when M.stop ended it.
-local INSTALL_STOPPED_DETAIL = "Installer cancelled."
+local INSTALL_STOPPED_DETAIL = "Installer canceled."
 
 
 --- File-existence test that does not pull in lfs (not available in HS by default).

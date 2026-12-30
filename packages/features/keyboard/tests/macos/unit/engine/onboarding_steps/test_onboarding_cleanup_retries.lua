@@ -13,7 +13,7 @@ local World = require("tests.unit.keyboard.engine.onboarding_steps.karabiner_onb
 
 local PARTIAL = World.CACHE_PATH .. ".ID-1.part"
 local VOLUME = "/Volumes/Karabiner Test"
-local CANCELED = ("Installer %s."):format("cancelled")
+local CANCELED = "Installer canceled."
 local RETRY_DELAY_SEC = 0.25
 
 --- Stops the onboarding and keeps the answer in world.outcomes.

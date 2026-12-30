@@ -36,7 +36,7 @@ helpers.describe("prediction reset cleanup ownership", function()
 						dispatch_successor(active)
 					end
 					if boundary == "cancellation info" and record.level == "info"
-						and record.message:find("LLM request cancelled", 1, true) then
+						and record.message:find("LLM request canceled", 1, true) then
 						dispatch_successor(active)
 					end
 				end })

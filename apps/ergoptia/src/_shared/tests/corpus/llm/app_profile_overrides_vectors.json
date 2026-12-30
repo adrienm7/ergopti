@@ -70,7 +70,7 @@
 		{
 			"id": "unnormalised-app",
 			"payload": "v1:W3siYXBwIjoiU2xhY2siLCJwcm9maWxlIjoiZm9ybWFsIn1d",
-			"refused": "not stored normalised"
+			"refused": "not stored normalized"
 		},
 		{
 			"id": "duplicate-app",

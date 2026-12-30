@@ -31,7 +31,7 @@ end
 local function cancellations(fixture)
 	local records = {}
 	for _, record in ipairs(fixture.logs) do
-		if record.message:find("LLM request cancelled", 1, true) then
+		if record.message:find("LLM request canceled", 1, true) then
 			records[#records + 1] = record
 		end
 	end

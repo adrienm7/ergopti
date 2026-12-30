@@ -13,7 +13,7 @@ local World = require("tests.unit.keyboard.engine.onboarding_steps.karabiner_onb
 
 local PARTIAL = World.CACHE_PATH .. ".ID-1.part"
 local REFUSED = "onboarding-task-termination-refused"
-local CANCELED = ("Installer %s."):format("cancelled")
+local CANCELED = "Installer canceled."
 
 --- Stops the onboarding and keeps every answer, in order, in world.outcomes.
 --- @param world table Scenario world.

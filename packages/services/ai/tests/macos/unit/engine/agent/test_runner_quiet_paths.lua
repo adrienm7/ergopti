@@ -156,9 +156,9 @@ helpers.describe("AI agent automatic mode: a dropped pause", function()
 					if call[1] == port.timers[1].handle then pending = pending + 1 end
 				end
 				helpers.assert_eq(pending, 1, reason)
-				helpers.assert_eq(count(world, "debug", "Agent pause timer cancelled (" .. reason .. ")."), 1)
+				helpers.assert_eq(count(world, "debug", "Agent pause timer canceled (" .. reason .. ")."), 1)
 				runner.observe_typing(Fixture.SENTENCE)
-				helpers.assert_eq(count(world, "debug", "Agent pause timer cancelled"), 1, "nothing is left to cancel")
+				helpers.assert_eq(count(world, "debug", "Agent pause timer canceled"), 1, "nothing is left to cancel")
 			end)
 		end
 	end)

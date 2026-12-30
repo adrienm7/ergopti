@@ -930,7 +930,7 @@ function M.cancel_typing(reason)
 	if _pause_timer then
 		TimerScheduler.cancel(_pause_timer)
 		_pause_timer = nil
-		Logger.debug(LOG, "Agent pause timer cancelled (%s).", tostring(reason))
+		Logger.debug(LOG, "Agent pause timer canceled (%s).", tostring(reason))
 	end
 end
 

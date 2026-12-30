@@ -192,7 +192,7 @@ end
 --- @param reason string Revocation reason.
 local function log_request_cancellation(request_id, reason)
 	if request_id == nil then return end
-	Logger.info(LOG, "LLM request cancelled (request=%d, reason=%s).", request_id, reason)
+	Logger.info(LOG, "LLM request canceled (request=%d, reason=%s).", request_id, reason)
 end
 
 -- The last buffer+tail string sent to the LLM; prevents re-sending unchanged input

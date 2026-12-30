@@ -669,7 +669,7 @@ function M.interactive_screenshot(parent)
 				notifications.notify(i18n.get("shortcuts.screenshot_copied"), nil, "success")
 				Logger.done(LOG, "Interactive screenshot copied to the clipboard.")
 			elseif outcome == CaptureFlow.OUTCOME_CANCELLED then
-				Logger.info(LOG, "Interactive screenshot cancelled (exit code %s).",
+				Logger.info(LOG, "Interactive screenshot canceled (exit code %s).",
 					tostring(exit_code))
 			else
 				Logger.error(LOG, "Interactive screenshot failed: %s.", tostring(detail))

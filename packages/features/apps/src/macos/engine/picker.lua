@@ -479,7 +479,7 @@ function M.build_menu(current_apps, on_change, placeholder_text)
 						retire_request(request)
 						local completed, completion_err = xpcall(function()
 							if not choice then
-								Logger.debug(LOG, "Application picker request %d cancelled.", request.id)
+								Logger.debug(LOG, "Application picker request %d canceled.", request.id)
 								return
 							end
 

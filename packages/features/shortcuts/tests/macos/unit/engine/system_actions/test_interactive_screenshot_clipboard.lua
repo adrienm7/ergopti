@@ -297,7 +297,7 @@ helpers.describe("Ctrl+H interactive screenshot: verified clipboard result", fun
 			helpers.assert_eq(#f.notifications, 0, "a cancel is not an error")
 			helpers.assert_eq(#f.pasteboard.writes, 0)
 			helpers.assert_eq(f.removed, { f.temp_paths[1] })
-			helpers.assert_contains(f.logs.info[#f.logs.info], "cancelled")
+			helpers.assert_contains(f.logs.info[#f.logs.info], "canceled")
 		end)
 	end)
 
@@ -319,7 +319,7 @@ helpers.describe("Ctrl+H interactive screenshot: verified clipboard result", fun
 			f.tasks[1].callback(0, "", "")
 			helpers.assert_eq(#f.notifications, 0, "an Escape is not an error")
 			helpers.assert_eq(#f.pasteboard.writes, 0)
-			helpers.assert_contains(f.logs.info[#f.logs.info], "cancelled")
+			helpers.assert_contains(f.logs.info[#f.logs.info], "canceled")
 		end)
 	end)
 
@@ -371,7 +371,7 @@ helpers.describe("Ctrl+H interactive screenshot: verified clipboard result", fun
 			-- A change made before the capture is not this capture's copy; with no
 			-- file and no error output the run reads as an Escape, never a copy.
 			helpers.assert_eq(#f.notifications, 0, "an earlier clipboard change is not a copy")
-			helpers.assert_contains(f.logs.info[#f.logs.info], "cancelled")
+			helpers.assert_contains(f.logs.info[#f.logs.info], "canceled")
 		end)
 	end)
 
@@ -382,7 +382,7 @@ helpers.describe("Ctrl+H interactive screenshot: verified clipboard result", fun
 			f.pasteboard.count = f.pasteboard.count - 1
 			f.tasks[1].callback(0, "", "")
 			helpers.assert_eq(#f.notifications, 0, "a regressing count is not a copy")
-			helpers.assert_contains(f.logs.info[#f.logs.info], "cancelled")
+			helpers.assert_contains(f.logs.info[#f.logs.info], "canceled")
 		end)
 	end)
 end)
