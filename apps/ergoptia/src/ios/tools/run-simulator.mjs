@@ -22,8 +22,11 @@
  *    says them in its log (MEASURED), which no build that is given away does.
  * 7. An Intel Mac runs the same tests with more time for each wait. Its figures say
  *    so: they do not compare with those of Apple silicon.
+ * 8. The figures alone (--figures) are the short run: the release build shows that Xcode
+ *    takes every file, its openings how long the keyboard takes to come.
  *
  * USAGE: node run-simulator.mjs [device type]...
+ *        node run-simulator.mjs --figures
  * ==============================================================================
  */
 
@@ -36,7 +39,7 @@ import { setTimeout as wait } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import repoPaths from '#paths';
 
-const { figuresOf, tableOf } = createRequire(import.meta.url)(
+const { builtIn, figuresOf, tableOf } = createRequire(import.meta.url)(
 	repoPaths.abs('tools.lib', 'ios-figures.cjs')
 );
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
@@ -170,11 +173,11 @@ function create(type) {
 /**
  * Starts a simulator with the app and its keyboard.
  * @param {string} device Its identifier.
- * @param {string} app The built app.
+ * @param {string} [app] The built app; without it, another step installs one.
  */
 function prepare(device, app) {
 	simctl('bootstatus', device, '-b');
-	simctl('install', device, app);
+	if (app) simctl('install', device, app);
 	const keyboard = `${APP_ID}.keyboard`;
 	const write = (domain, ...args) => simctl('spawn', device, 'defaults', 'write', domain, ...args);
 	// Each app reads these when it starts, so that the simulator need not start again.
@@ -281,7 +284,12 @@ function pictures(result) {
 	}
 }
 
-const types = process.argv.length > 2 ? process.argv.slice(2) : DEVICES;
+/** Asks for the figures alone, without the tests of the debug build. */
+const FIGURES = '--figures';
+const asked = process.argv.slice(2);
+const isShort = asked[0] === FIGURES;
+if (isShort && asked.length > 1) throw new Error(`${FIGURES} takes no device`);
+const types = asked.length > 0 ? asked : DEVICES;
 for (const folder of [RESULTS, SHOTS]) {
 	fs.rmSync(folder, { recursive: true, force: true });
 	fs.mkdirSync(folder, { recursive: true });
@@ -316,6 +324,12 @@ const build = (name, configuration, conditions) =>
 const built = (configuration) =>
 	path.join(BUILD, 'Build', 'Products', `${configuration}-iphonesimulator`, 'App.app');
 
+/** Builds the app that says its figures. */
+const buildRelease = () =>
+	build('build-release', 'Release', [
+		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) MEASURED' // system-api: a build setting of Xcode
+	]);
+
 /**
  * Opens and types with a release build, and keeps the figures its keyboard says. The first opening needs the process of
  * the keyboard gone, which only its end does: the app is ended first, so that iOS sees no keyboard that crashed.
@@ -323,9 +337,6 @@ const built = (configuration) =>
  * @param {string} device A simulator that is on.
  */
 async function measureRelease(device) {
-	await build('build-release', 'Release', [
-		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) MEASURED' // system-api: a build setting of Xcode
-	]);
 	simctl('install', device, built('Release'));
 	const opening = Date.now();
 	for (const ground of ['', 'image'])
@@ -337,6 +348,7 @@ async function measureRelease(device) {
 			await wait(MEASURED.seconds * 1000);
 		}
 	const opened = keyboardLog('figures-opened', device, opening);
+	console.log(`built in: ${JSON.stringify(builtIn(opened))} ms`);
 	const typing = Date.now();
 	await runTests(
 		'figures-typing',
@@ -374,10 +386,26 @@ const endApp = (device) => end('xcrun', 'simctl', 'terminate', device, APP_ID);
 /** Ends the process of the keyboard, which iOS keeps after the app. */
 const endKeyboard = () => end('pkill', '-f', 'Keyboard.appex/Keyboard');
 
-await build('build', 'Debug', []);
+/** Measures the release build on a simulator of its own. */
+async function measureAlone() {
+	// First: what Xcode refuses is then known before a simulator starts, which takes minutes.
+	await buildRelease();
+	const device = create(MEASURED.type);
+	try {
+		prepare(device);
+		await calm();
+		await measureRelease(device);
+	} finally {
+		diagnose('figures', device);
+		simctl('delete', device);
+	}
+}
+
+if (isShort) await measureAlone();
+else await build('build', 'Debug', []);
 const app = built('Debug');
 let failed = 0;
-for (const type of types) {
+for (const type of isShort ? [] : types) {
 	const name = type.split(' ')[0].toLowerCase();
 	const result = path.join(RESULTS, `${name}.xcresult`);
 	let device;
@@ -410,10 +438,12 @@ for (const type of types) {
 			}
 			diagnose(name, device);
 			if (type === MEASURED.type)
-				await measureRelease(device).catch((error) => {
-					failed += 1;
-					console.error(`no figures: ${error.message}`);
-				});
+				await buildRelease()
+					.then(() => measureRelease(device))
+					.catch((error) => {
+						failed += 1;
+						console.error(`no figures: ${error.message}`);
+					});
 		}
 		if (fs.existsSync(result)) pictures(result);
 		if (device) simctl('delete', device);

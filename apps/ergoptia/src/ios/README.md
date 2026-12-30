@@ -44,7 +44,8 @@ opens or when iOS wakes it, which it does less and less for an app never opened.
 on a Mac with XcodeGen. With `-- --test-key` it also makes the files of the languages, signed with a throwaway key, for
 the tests; `PHONE_DATA=offline` puts them in the app, which the simulator needs. `npm run test:ios` runs the tests without a screen, on
 Linux or a Mac. `npm run test:ios-simulator` builds the app, types with it on an
-iPhone and an iPad simulator, and leaves their pictures in `out/shots`.
+iPhone and an iPad simulator, and leaves their pictures in `out/shots`. With `-- --figures` it only builds the release app and
+measures its openings, its keys and its memory on one iPhone: the short run, `what: figures` in `ios-keyboard.yml`.
 
 `npm run build:ios-ipa`, on a Mac after `build:ios`, builds the app for a real
 device and packs it in `out/ipa`, for anyone to sign with their own account; no

@@ -17,9 +17,9 @@ on:
   workflow_dispatch:
     inputs:
       what:
-        description: 'simulator: build and type; ipa: the packages to sign oneself'
+        description: 'simulator: build and type; figures: the release build and its openings only; ipa: the packages to sign oneself'
         type: choice
-        options: ['simulator', 'ipa']
+        options: ['simulator', 'figures', 'ipa']
         default: 'simulator'
       machine:
         description: 'The Mac of the simulator: apple when one is free, intel is slower and given at once'
@@ -59,7 +59,7 @@ jobs:
 
   simulator:
     name: Build and type on a simulator
-    if: inputs.what == 'simulator' || contains(github.event.head_commit.message, 'Run-Simulator:')
+    if: inputs.what == 'simulator' || inputs.what == 'figures' || contains(github.event.head_commit.message, 'Run-Simulator:')
     runs-on: ${{ inputs.machine == 'intel' && 'macos-26-intel' || 'macos-26' }}
     # On Apple silicon two devices take 50 minutes, and the figures, a release build and its openings, about 10 more. An
     # Intel Mac may take three times as long.
@@ -85,13 +85,13 @@ jobs:
         run: npm run build:ios -- --test-key
 
       - name: Build the app and type with it
-        run: npm run test:ios-simulator
+        run: npm run test:ios-simulator${{ inputs.what == 'figures' && ' -- --figures' || '' }}
 
       - name: Keep the pictures and the logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-keyboard${{ inputs.machine == 'intel' && '-intel' || '' }}
+          name: ios-keyboard${{ inputs.what == 'figures' && '-figures' || '' }}${{ inputs.machine == 'intel' && '-intel' || '' }}
           path: |
             apps/*/src/ios/out/shots/
             apps/*/src/ios/out/results/*.log

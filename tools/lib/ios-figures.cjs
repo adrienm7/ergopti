@@ -26,6 +26,8 @@ const GROUNDS = ['color', 'picture'];
 const OPENING = /opening (first|again) over (\w+): (\d+) ms/;
 const PACE = /pace of (\w+): ([\d.]+) ms, at most ([\d.]+) ms, (\d+) times/;
 const MEMORY = /memory (.+): (\d+) KB, at most (\d+) KB/;
+/** The time the keyboard takes to build itself, said as it comes (KeyboardViewController.swift). */
+const BUILT = /built in (\d+) ms/g;
 /** The moment that says what an open keyboard keeps, as KeyboardViewController.swift names it. */
 const AT_REST = 'two seconds later';
 const KILOBYTES = 1024;
@@ -72,6 +74,18 @@ function readLog(log) {
 			seen[ground][pace[1]].push(pace.slice(2).map(Number));
 	}
 	return seen;
+}
+
+/**
+ * Gives how long the keyboard took to build itself, at each opening.
+ * @param {string} log What the keyboard wrote.
+ * @returns {{median: number, slowest: number, times: number}} In milliseconds.
+ * @throws When the log says none.
+ */
+function builtIn(log) {
+	const times = [...log.matchAll(BUILT)].map(([, time]) => Number(time));
+	if (times.length === 0) throw new Error('the log says no « built in »');
+	return { median: middle(times), slowest: Math.max(...times), times: times.length };
 }
 
 /**
@@ -151,4 +165,4 @@ function tableOf({ mac, grounds }) {
 	].join('\n');
 }
 
-module.exports = { figuresOf, tableOf };
+module.exports = { builtIn, figuresOf, tableOf };

@@ -35,7 +35,7 @@ const sharp = require('sharp');
 const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
-const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
+const { builtIn, figuresOf, tableOf } = require('../lib/ios-figures.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
@@ -134,7 +134,13 @@ function checkPackageJob() {
 	const { jobs, on } = YAML.parse(
 		fs.readFileSync(repoPaths.abs('github.workflows', 'ios-keyboard.yml'), 'utf8')
 	);
-	assert.deepEqual(on.workflow_dispatch.inputs.what.options, ['simulator', 'ipa']);
+	assert.deepEqual(on.workflow_dispatch.inputs.what.options, ['simulator', 'figures', 'ipa']);
+	assert.ok(
+		jobs.simulator.steps.some(({ run }) =>
+			run?.includes("inputs.what == 'figures' && ' -- --figures'")
+		),
+		'the short run is asked by its option'
+	);
 	assert.equal(jobs.ipa.if, "inputs.what == 'ipa'");
 	assert.ok(jobs.simulator.if.startsWith("inputs.what == 'simulator' ||"));
 	const trial = jobs.simulator.steps.find(({ run }) => run?.startsWith('npm run build:ios'));
@@ -458,6 +464,9 @@ function checkFigures() {
 	assert.throws(() => figuresOf('', '', mac), /no figure over a color/);
 	assert.throws(() => figuresOf('opening first over sand: 3 ms', '', mac), /unknown ground: sand/);
 	assert.throws(() => figuresOf('', ''), /name no Mac/, 'two kinds of Mac do not compare');
+	const said = [300, 150, 160].map((time) => `keyboard: built in ${time} ms`).join('\n');
+	assert.deepEqual(builtIn(said), { median: 160, slowest: 300, times: 3 });
+	assert.throws(() => builtIn('built at last'), /no « built in »/);
 }
 
 /** The keyboard says what those figures read, and the package people receive says nothing. */
