@@ -5,7 +5,7 @@ locale: en
 title: How the Ergopti layout was built, in three steps
 summary: Ergopti was built in three steps. First the keys were split between the hands, with all vowels on the left, for hand alternation. Then the most used letters went on the home row. Last, letters were swapped to cut same-finger pairs and scissors while keeping as many rolls as possible.
 description: The three design steps behind the Ergopti keyboard layout, why its vowels are on the left hand, and what that costs for shortcuts.
-category: layouts
+category: ergopti
 related_terms:
   - alternation
   - home-row

@@ -5,7 +5,7 @@ locale: en
 title: What changed in Ergopti, version by version
 summary: Since its first public version, 1.1, Ergopti has moved a few keys at a time. Some changes made its measured figures slightly worse in exchange for comfort, above all in English.
 description: The changes of each version of the Ergopti keyboard layout, from 1.1 to 2.2.1, with the reason for each and what it cost.
-category: layouts
+category: ergopti
 related_terms:
   - ergopti
   - same-finger-bigram

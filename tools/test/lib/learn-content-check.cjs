@@ -36,6 +36,7 @@ const CATEGORIES = new Set([
 	'operating-systems',
 	'input',
 	'text-expansion',
+	'ergopti',
 	'layouts',
 	'typing'
 ]);

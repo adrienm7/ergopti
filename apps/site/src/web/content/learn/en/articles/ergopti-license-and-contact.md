@@ -5,7 +5,7 @@ locale: en
 title: "Ergopti's MIT license, and how to reach its author"
 summary: The Ergopti layout, its drivers and the ergopti.fr site are released under the MIT license, and the source is on GitHub. You may use, change and share them, even commercially, as long as you keep the copyright and license notices. Questions go to GitHub issues or the BÉPO Discord server.
 description: What the MIT license of the Ergopti keyboard layout allows and requires, and where to ask its author a question or report a problem.
-category: layouts
+category: ergopti
 related_terms:
   - ergopti
   - keyboard-layout

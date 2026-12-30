@@ -63,12 +63,12 @@ Learn groups the articles by subject, then by title.
 
 A `term` also has:
 
-| Key        | Required | Meaning                                                                                                          |
-| ---------- | -------- | ---------------------------------------------------------------------------------------------------------------- |
-| `term`     | yes      | The defined term as written in running text (`Same-finger bigram`).                                              |
-| `aliases`  | no       | Other names and abbreviations (`SFB`), the JSON-LD `alternateName`.                                              |
-| `category` | yes      | One of `metrics`, `ergonomics`, `hardware`, `operating-systems`, `input`, `text-expansion`, `layouts`, `typing`. |
-| `demo`     | no       | A hook id of `demos.json` where the browser emulation can show it live.                                          |
+| Key        | Required | Meaning                                                                                                                                      |
+| ---------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `term`     | yes      | The defined term as written in running text (`Same-finger bigram`).                                                                          |
+| `aliases`  | no       | Other names and abbreviations (`SFB`), the JSON-LD `alternateName`.                                                                          |
+| `category` | yes      | One of `metrics`, `ergonomics`, `hardware`, `operating-systems`, `input`, `text-expansion`, `layouts`, `ergopti` (our own layout), `typing`. |
+| `demo`     | no       | A hook id of `demos.json` where the browser emulation can show it live.                                                                      |
 
 A term's `summary` is its one-sentence definition; the body adds the detail.
 

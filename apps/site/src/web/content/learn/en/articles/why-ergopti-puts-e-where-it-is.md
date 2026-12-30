@@ -5,7 +5,7 @@ locale: en
 title: Why Ergopti puts E on the middle finger, not the index
 summary: E is the most common letter in French and English, yet Ergopti puts it under the left middle finger, not the stronger index. Its author's notes give three reasons, fewer same-finger pairs, better vowel rolls and less load on the index, and say what was traded away. This article sorts what is recorded from what is not.
 description: Why the Ergopti layout puts E on the left middle finger and the vowels on the left hand, based on the author's own notes and archived layout files.
-category: layouts
+category: ergopti
 related_terms:
   - home-row
   - same-finger-bigram
