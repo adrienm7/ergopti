@@ -75,6 +75,7 @@
 			"tests": [
 				"{tools.test}/mutation/tools/test_runners/*.test.js",
 				"{tools.test}/mutation/tools/mutation-in-memory/*.test.js",
+				"{tools.test}/mutation/tools/dev/merge-check-scans*.test.js",
 				"{tools.test}/mutation/tools/dev/private-ahk*.test.js",
 				"{tools.test}/mutation/tools/fixes/personal-section.test.js",
 				"{tools.test}/mutation/tools/bench-ahk/*.test.js",
