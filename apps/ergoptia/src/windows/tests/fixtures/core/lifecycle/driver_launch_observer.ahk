@@ -95,8 +95,10 @@ _DLO_PersonalFile() {
 		FileAppend("MsgBox('mine')", Target, "UTF-8-RAW")
 		return 0
 	}
+	; The driver's own folder is refused: the stub it keeps there is this machine's.
+	Write(Stage, Content) => InStr(Stage, Dir) == 1 ? FSWriteDurable(Stage, Content) : 0
 	Critical("On")
-	EnsurePersonalShortcutsFile(Path, false, , Other)
+	EnsurePersonalShortcutsFile(Path, false, Write, Other)
 	_DLO_Say("critical during=" . Seen[1] . " after=" . (A_IsCritical ? 1 : 0))
 	Critical("Off")
 	_DLO_Say("kept " . FileRead(Path, "UTF-8"))

@@ -118,7 +118,7 @@ _ALB_Criteria() {
 				"ergopti_alt_gr", AltGr, "emulate_number_row", NumberRow, "emulate_top_row", TopRow,
 				"emulate_home_row", true, "emulate_bottom_row", true))
 		}
-		; Which groups take their key now: Ergopti+, number row, Ctrl+Alt, other rows.
+		; Which groups take their key now: the Plus variant, number row, Ctrl+Alt, other rows.
 		Taken() {
 			Out := ""
 			for Name in ["SC138 & SC012", "SC138 & SC003", "^!SC003", "SC138 & SC012"] {
@@ -127,18 +127,18 @@ _ALB_Criteria() {
 			}
 			return Out
 		}
-		Set("ergopti_plus", true)
-		AssertEqual("1111", Taken(), "Ergopti+ with its AltGr layer on")
+		Set(_ETR_PlusId(), true)
+		AssertEqual("1111", Taken(), "The Plus variant with its AltGr layer on")
 		Set("ergopti", true)
-		AssertEqual("0111", Taken(), "Ergopti lacks the keys of Ergopti+")
+		AssertEqual("0111", Taken(), "Ergopti lacks the keys of the Plus variant")
 		Set("ergopti", false)
 		AssertEqual("0000", Taken(), "the AltGr layer off")
-		Set("ergopti_plus", true, false)
+		Set(_ETR_PlusId(), true, false)
 		AssertEqual("1001", Taken(), "the number row off leaves its keys to Windows")
-		Set("ergopti_plus", true, true, false)
+		Set(_ETR_PlusId(), true, true, false)
 		AssertEqual("0110", Taken(), "the top row off leaves its keys to Windows")
 		Held := false
-		Set("ergopti_plus", true)
+		Set(_ETR_PlusId(), true)
 		AssertEqual("0010", Taken(), "with AltGr up only the real Ctrl+Alt chords are taken")
 	} finally {
 		ALTGR_PLUS_OVERRIDES := Saved[1], ALTGR_NUMBER_ROW := Saved[2], ALTGR_BASE_ROWS := Saved[3]

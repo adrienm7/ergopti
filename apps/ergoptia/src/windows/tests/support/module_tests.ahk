@@ -1314,6 +1314,7 @@ IsModuleTest(Name) {
 		Names["unit/layouts/engine/keylayout/test_custody_acquisition_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_custody_claim_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_custody_retry_behaviour.ahk"] := true
+		Names["unit/layouts/engine/keylayout/test_emulation_interrupted_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_game_defaults_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_keylayout_criteria_behaviour.ahk"] := true
 		Names["unit/layouts/engine/keylayout/test_keylayout_model_behaviour.ahk"] := true
@@ -3360,6 +3361,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_custody_acquisition_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_custody_claim_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_custody_retry_behaviour.ahk
+#Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_emulation_interrupted_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_game_defaults_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_criteria_behaviour.ahk
 #Include ../../../../../../packages/layout/layouts/tests/windows/unit/engine/keylayout/test_keylayout_model_behaviour.ahk

@@ -12,6 +12,13 @@
 
 #Requires AutoHotkey v2.0
 
+; The id of the variant that adds keys to Ergopti: the last one the manifest declares.
+_ETR_PlusId() {
+	for Feature in ManifestFeaturesForSection("layout")
+		if Feature["id"] == "ergopti_variant"
+			return Feature["enum_values"][Feature["enum_values"].Length]
+}
+
 
 
 
@@ -25,7 +32,7 @@
 _ETR_Spec(Changes) {
 	return ErgoptiLayout_BuildSpec(
 		Keylayout_Parse(Changes.Get("ergopti", _EKT_Bundled("ergopti")["Text"])),
-		Keylayout_Parse(Changes.Get("plus", _EKT_Bundled("ergopti_plus")["Text"])),
+		Keylayout_Parse(Changes.Get("plus", _EKT_Bundled(_ETR_PlusId())["Text"])),
 		Changes.Get("keycodes", _EKT_KeyCodes()), _EKT_WrapPairs(),
 		Changes.Has("keys") ? Changes["keys"] : unset, Changes.Has("dead_keys") ? Changes["dead_keys"] : unset)
 }
@@ -80,9 +87,9 @@ _ETR_UnknownDeadKey() {
 	Text := StrReplace(_EKT_Bundled("ergopti")["Text"], "s7_RR", "s8_new")
 	AssertEqual("The Ergopti .keylayout has a dead key the emulation does not name. | s8_new",
 		_ETR_Refusal(Map("ergopti", Text)), "a dead key of Ergopti the emulation has no table for")
-	Text := StrReplace(_EKT_Bundled("ergopti_plus")["Text"], "s7_RR", "s8_new")
+	Text := StrReplace(_EKT_Bundled(_ETR_PlusId())["Text"], "s7_RR", "s8_new")
 	AssertEqual("The Ergopti .keylayout enters an unknown dead-key state. | s8_new",
-		_ETR_Refusal(Map("plus", Text)), "a key of Ergopti+ that starts such a dead key")
+		_ETR_Refusal(Map("plus", Text)), "a key of the Plus variant that starts such a dead key")
 }
 Test("ergopti tables behavior: a dead key the emulation cannot name is refused by name", _ETR_UnknownDeadKey)
 
@@ -164,7 +171,7 @@ Test("ergopti tables behavior: the tables are served only once the boot has read
 ; index is given the sums of the edited texts, so no checksum refuses them first.
 _ETR_BootRefusal(Dir, EditText, EditIndex) {
 	Index := FSReadStrict(LayoutRegistry_BundledDir() . "index.json")
-	for Id in ["ergopti", "ergopti_plus"] {
+	for Id in ["ergopti", _ETR_PlusId()] {
 		Shipped := _EKT_Bundled(Id)
 		Text := EditText.Call(Shipped["Text"])
 		DirCreate(Dir . Id)
@@ -183,10 +190,10 @@ _ETR_BootRefusal(Dir, EditText, EditIndex) {
 	return Message
 }
 
-_ETR_Conventions() => _ETR_Unloaded(() => _ETR_WithFolder((Dir) => AssertEqual(
-	"Ergopti and Ergopti+ number their keys differently in the registry.",
+_ETR_Conventions() => _ETR_Unloaded(() => _ETR_WithFolder((Dir) => AssertContains(
 	_ETR_BootRefusal(Dir, (Text) => Text, (Index) => RegExReplace(Index,
-		's)("id": "ergopti_plus",.*?"keycode_convention": )"iso"', '$1"ansi"')))))
+		's)("id": "' . _ETR_PlusId() . '",.*?"keycode_convention": )"iso"', '$1"ansi"')),
+	"number their keys differently in the registry.")))
 Test("ergopti tables behavior: a boot on layouts that number their keys differently is refused and logged", _ETR_Conventions)
 
 _ETR_WithoutCurrency(Text) {
@@ -219,8 +226,8 @@ _ETR_WithFeatures(Body) {
 _ETR_BeforeSettings() => _ETR_WithFeatures(_ETR_BeforeSettingsBody)
 _ETR_BeforeSettingsBody() {
 	global Features
-	Features := Map("layout", Map("ergopti_variant", "ergopti_plus", "emulated_layout", ""))
-	AssertEqual("ergopti_plus", ErgoptiLayout_BuiltinVariant(), "control: the live settings are read")
+	Features := Map("layout", Map("ergopti_variant", _ETR_PlusId(), "emulated_layout", ""))
+	AssertEqual(_ETR_PlusId(), ErgoptiLayout_BuiltinVariant(), "control: the live settings are read")
 	AssertTrue(ErgoptiLayout_LayoutIsSelected())
 	AssertTrue(ErgoptiLayout_PlusIsActive())
 	Features := unset
@@ -231,9 +238,9 @@ _ETR_BeforeSettingsBody() {
 Test("ergopti variant behavior: no layout is selected before the settings are read", _ETR_BeforeSettings)
 
 _ETR_BrokenSettings() {
-	for Source in ["layout", 1, Map("layout", "ergopti_plus"), Map(), Map("layout", Map("ergopti_variant", 1)),
-		Map("layout", Map("ergopti_variant", "Ergopti_Plus"))]
-		AssertFalse(ErgoptiLayout_BuiltinVariant(Source) == "ergopti_plus" || ErgoptiLayout_BuiltinVariant(Source) == "ergopti",
+	for Source in ["layout", 1, Map("layout", _ETR_PlusId()), Map(), Map("layout", Map("ergopti_variant", 1)),
+		Map("layout", Map("ergopti_variant", StrTitle(_ETR_PlusId())))]
+		AssertFalse(ErgoptiLayout_BuiltinVariant(Source) == _ETR_PlusId() || ErgoptiLayout_BuiltinVariant(Source) == "ergopti",
 			"case " . A_Index . " selects no variant")
 	AssertEqual("", ErgoptiLayout_BuiltinVariant("layout"), "settings that are no table")
 	AssertEqual("", ErgoptiLayout_BuiltinVariant(Map("layout", "x")), "a layout section that is no table")

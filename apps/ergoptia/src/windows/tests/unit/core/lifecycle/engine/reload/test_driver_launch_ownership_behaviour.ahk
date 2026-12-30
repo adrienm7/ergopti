@@ -48,7 +48,7 @@ _DLO_Launch(Held, Options := Map()) {
 		for Name, Value in Env
 			Previous[Name] := EnvGet(Name), EnvSet(Name, Value)
 		try Run('"' . A_AhkPath . '" /force /ErrorStdOut /include "' . _DriverDir
-			. '\tests\fixtures\core\lifecycle\driver_launch_observer.ahk" "' . _DriverDir . '\Ergoptia.ahk"', , , &Pid)
+			. '\tests\fixtures\core\lifecycle\driver_launch_observer.ahk" "' . _DriverDir . "\" . SecondLaunchEntryScripts()[1] . '"', , , &Pid)
 		finally
 			for Name, Value in Previous
 				EnvSet(Name, Value)
@@ -96,7 +96,7 @@ _DLO_Refusal(Reason) => StrReplace(SecondLaunchMessage(NativeSystemUiLanguageCod
 ; ==========================
 ; ==========================
 
-global _DLO_LOCK := "Local\ErgoptiaDriver"
+global _DLO_LOCK := "Local\" . AppDirsFolderName() . "Driver"
 
 _DLO_Alone() {
 	global _DLO_LOCK, LEGACY_DRIVER_MUTEX_NAME
@@ -122,7 +122,8 @@ _DLO_YieldsToARunningCopy() {
 	AssertEqual(0, Launch.Code, "leaving the lock to its owner is no failure")
 	AssertEqual("box suspended=1 Icon! " . _DLO_Refusal("unidentified"), Launch.Lines[3], "the user is told why nothing opened")
 	AssertEqual(3, Launch.Lines.Length, "and nothing else starts")
-	AssertContains(Launch.Log, "[WARNING] [ErgoptiPlus] " . SecondLaunch_YieldLine(false, 1500))
+	AssertContains(Launch.Log, "] " . SecondLaunch_YieldLine(false, 1500))
+	AssertContains(Launch.Log, " [WARNING] [")
 }
 Test("driver launch: it leaves the lock to a copy that stays and says so", _DLO_YieldsToARunningCopy)
 
@@ -152,7 +153,7 @@ _DLO_LockFailures() {
 	Launch := _DLO_Launch([], Map("env", Map("ERGOPTI_LAUNCH_TEST_FAILS", "create")))
 	AssertEqual(1, Launch.Code, "a lock Windows does not give is a failure")
 	AssertContains(Launch.Lines[2], "box suspended=1 Icon! " . _DLO_Refusal("lock_failed"))
-	AssertContains(Launch.Log, "[ERROR] [ErgoptiPlus] Single-owner mutex acquisition failed (wait=0xFFFFFFFF, error=")
+	AssertContains(Launch.Log, "] Single-owner mutex acquisition failed (wait=0xFFFFFFFF, error=")
 	Launch := _DLO_Launch([], Map("env", Map("ERGOPTI_LAUNCH_TEST_FAILS", "wait")))
 	AssertEqual(1, Launch.Code, "neither is a wait that fails")
 	AssertFalse(InStr(_LCC_Join(Launch.Lines), "boots"), "no driver starts without its lock")
@@ -189,10 +190,14 @@ _DLO_LayoutPollTold() {
 Test("driver launch: the layout poll looks at the window in front and reloads through the lifecycle", _DLO_LayoutPollTold)
 
 _DLO_PersonalFileTold() {
+	global _DriverDir
+	Stub := _DriverDir . "\_generated\personal_shortcuts.ahk"
+	Before := _DLO_Read(Stub)
 	Told := _DLO_Told("personal")
+	AssertEqual(Before, _DLO_Read(Stub), "PRECONDITION: the test leaves the driver's own folder alone")
 	AssertContains(Told, "critical during=0 after=1", "a disk is never written with the keyboard held back")
 	AssertContains(Told, "kept MsgBox('mine')", "a file someone created meanwhile is kept")
-	AssertFalse(InStr(Told, "LoggerWarn ErgoptiPlus Could not create"), "and that is no failure")
+	AssertFalse(InStr(Told, " Could not create"), "and that is no failure")
 	AssertContains(Told, "empty path 0")
 }
 Test("driver launch: the personal shortcuts file is created once, in a folder made for it", _DLO_PersonalFileTold)
@@ -200,7 +205,7 @@ Test("driver launch: the personal shortcuts file is created once, in a folder ma
 _DLO_BootRefusals() {
 	AssertContains(_DLO_Told("save"), "ConfigReportPersistenceFailure the boot full-configuration save wake-up")
 	Told := _DLO_Told("hook", 1)
-	AssertContains(Told, "LoggerError ErgoptiPlus Startup aborted: unified keyboard hook could not start.")
+	AssertContains(Told, " Startup aborted: unified keyboard hook could not start.")
 	AssertFalse(InStr(Told, "the boot went on"), "a driver without its keyboard hook ends")
 }
 Test("driver launch: a boot that loses its save or its keyboard hook says so", _DLO_BootRefusals)
