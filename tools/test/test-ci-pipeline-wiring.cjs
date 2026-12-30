@@ -580,7 +580,12 @@ const ANDROID_STEP_CONDITIONS = [
 		['Require the signing key of a release', "inputs.release == 'true'"],
 		['Keep the coverage report and the pictures of the screens', 'always()'],
 		['Sign the APK of the release', "inputs.release == 'true'"],
-		['Upload the APK as a release asset', "inputs.release == 'true'"],
+		['Sign the offline APK of the release', "inputs.release == 'true'"],
+		[
+			'Say that the release has no offline APK',
+			"inputs.release == 'true' && steps.offline.outcome == 'failure'"
+		],
+		['Upload the APKs as release assets', "inputs.release == 'true'"],
 		['Keep the App Bundle for Google Play', "inputs.release == 'true'"],
 		[
 			'Say that the release goes on without the APK',
