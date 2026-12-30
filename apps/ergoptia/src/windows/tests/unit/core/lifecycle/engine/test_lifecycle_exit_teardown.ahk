@@ -154,6 +154,18 @@ _LCXT_ReloadExits() {
 Test("exit: a reload's exit commits, waits or hands the reload back (lifecycle-exit-teardown)",
 	_LCXT_ReloadExits)
 
+; The next driver may lose its first keys or the held menu commands; it never waits
+; for a driver that would not end.
+_LCXT_HandoverFaults() {
+	AssertLifecycleReport("HandoverFaults", [
+		"keys: 0 finished ended=1 <E *keys*prepared driver*broken*>",
+		"menu: 0 finished ended=1 <E *enu commands*reload successor*broken*>",
+		"request: 0 finished ended=1 <E *exit request*logged*>"
+	])
+}
+Test("exit: a reload that cannot hand its keys or commands over still ends (lifecycle-exit-teardown)",
+	_LCXT_HandoverFaults)
+
 _LCXT_SupersedingExits() {
 	AssertLifecycleReport("SupersedingExits", [
 		"1 stopping told=terminate released=0 serve=1 cancel=1",

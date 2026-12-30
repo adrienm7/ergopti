@@ -2352,20 +2352,12 @@ _SR_TreeQuiesceNative(Claim, TerminateTree, WaitForExit := true) {
 		}
 
 		if process_handle && !assigned {
+			; A natural end never comes here with a process handle: only a forced one waits.
 			local process_diagnostic := ""
-			if TerminateTree && !assigned {
-				process_exited := WaitForExit ? _SR_TreeConfirmProcessExit(process_handle, errors)
-					: _SR_TreeProcessHasExited(process_handle, &process_diagnostic)
-				if process_diagnostic != ""
-					errors.Push(process_diagnostic)
-			} else {
-				process_exited := _SR_TreeProcessHasExited(process_handle,
-					&process_diagnostic)
-				if process_diagnostic != ""
-					errors.Push(process_diagnostic)
-				else if !process_exited
-					errors.Push("Process HANDLE was not signaled after accounting reached zero.")
-			}
+			process_exited := WaitForExit ? _SR_TreeConfirmProcessExit(process_handle, errors)
+				: _SR_TreeProcessHasExited(process_handle, &process_diagnostic)
+			if process_diagnostic != ""
+				errors.Push(process_diagnostic)
 			if process_exited {
 				local final_observed_code := 0
 				local final_exit_diagnostic := ""
@@ -2702,9 +2694,6 @@ _SR_TreePoll(ApplyTimer := 0) {
 	} finally {
 		Critical(previous_critical)
 	}
-	if !IsObject(snapshot)
-		return
-
 	for task_id, state in snapshot {
 		local claim := 0
 		local poll_diagnostic := ""

@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Replaces, before the driver file loads, the digit keys with the full pair of
 ; layouts whose scan codes end in a letter, records the hotkey context the
-; emulation registers under, and owns what the digit hotkeys call.
+; emulation registers under, and owns what the number-row hotkeys ask and call.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\..\platform\input\created_hotkeys.ahk
@@ -19,8 +19,13 @@ _LE_RecordBegin(This, Enabled) {
 	Note("load:begin:" . Enabled)
 }
 
-NumberRowEffectiveMode() => "digits"
-NumberRowTypesDigits(*) => true
-TapHoldKanaAltGrHeld() => false
+global _RowMode := "digits", _RowOwned := false, _RowEdges := false, _RowKana := false
+NumberRowEffectiveMode() => _RowMode
+NumberRowRegistryOwnsRow() => _RowOwned
+NumberRowEdgesEffective() => _RowEdges
+TapHoldKanaAltGrHeld() => _RowKana
+NumberRowTypesDigits(*) => _RowMode == "digits" && !_RowKana
 _DigitRowDown(Digit, *) => _Digits.Push("down " . Digit)
 _DigitRowUp(Digit, *) => _Digits.Push("up " . Digit)
+_NumberRowSymbolsFirstSend(Sc, Shift, *) => _Digits.Push("symbol " . Format("{:03X}", Sc) . (Shift ? "+" : ""))
+_NumberRowEdgeSend(Sc, Shift, *) => _Digits.Push("edge " . Format("{:03X}", Sc) . (Shift ? "+" : ""))

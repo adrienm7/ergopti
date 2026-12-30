@@ -123,13 +123,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
-			"original": "StateOwner != _ConfigWriteLeaseState || DataOwner != _Config",
-			"replacement": "(false)",
-			"reason": "Function references cannot be rebound, so the identity guard is never true."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "if !_ConfigWriteLeaseStateIsData(State) || !_ConfigWriteLeaseOwns(Token)",
 			"original": "||",
 			"replacement": "&&",
@@ -137,31 +130,10 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "Function references cannot be rebound, so every operand of the identity guard is false."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
 			"source": "if IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLive()",
 			"original": "IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLiv",
 			"replacement": "(false)",
 			"reason": "The slow path below answers the same, only with more walks."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "The issuer proved every sibling token just before, so OwnsOwner cannot fail here."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire",
-			"original": "TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssue",
-			"replacement": "(false)",
-			"reason": "Function references cannot be rebound, so the identity guard is never true."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/registry.ahk",

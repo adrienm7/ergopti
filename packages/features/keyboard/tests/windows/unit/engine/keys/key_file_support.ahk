@@ -50,14 +50,26 @@ _KFS_World(Source) {
 	return World
 }
 
+; Keeps the one-line hotkeys of a file and their criteria: a whole module loads
+; collaborators no key needs. A file included by its full path stays: none is
+; written in a shipped source, so it belongs to the tool that measures it.
+KeyFileOnlyHotkeys(Source) {
+	Kept := ""
+	Loop Parse, Source, "`n", "`r"
+		if RegExMatch(A_LoopField, "^(?:#HotIf\b|#Include [A-Za-z]:|[~$*^!+#<>]*[A-Za-z0-9]+::\s*\S)")
+			Kept .= A_LoopField . "`n"
+	return Kept
+}
+
 ; Presses the keys of each case in a child script holding one key file.
 ; @param Symbol {String} A function only that key file defines. For a file that
 ;   defines none, a function of a file beside it, then its name
 ;   (« NavLayer_BuildTable/nav_layer.ahk »).
 ; @param Cases {Array} Arrays holding a case's name, setup, presses and trace.
 ; @param Extra {String} Another file of fixtures/keyboard, for what only this key calls.
-KeyFileExpect(Symbol, Cases, Extra := "") {
-	Traces := KeyFileRun(Symbol, Cases, Extra)
+; @param Keep {Func} Keep(Source) gives the part of the file to run; the whole by default.
+KeyFileExpect(Symbol, Cases, Extra := "", Keep := 0) {
+	Traces := KeyFileRun(Symbol, Cases, Extra, Keep)
 	Wrong := ""
 	for Index, Row in Cases
 		if !(Traces[Index] == Row[4])
@@ -70,12 +82,14 @@ _KFS_Complete(State, Code, Output, ErrorText) {
 }
 
 ; @returns {Array} The trace of each case, in order.
-KeyFileRun(Symbol, Cases, Extra := "") {
+KeyFileRun(Symbol, Cases, Extra := "", Keep := 0) {
 	Owner := StrSplit(Symbol, "/")
 	KeyFile := _DriverProductionFileForSymbol(Owner[1])
 	if (Owner.Length > 1)
 		KeyFile .= "\..\" . Owner[2]
 	Source := _KFS_Generated(FileRead(KeyFile, "UTF-8"))
+	if Keep
+		Source := Keep.Call(Source)
 	Directory := A_Temp . "\key_file_" . A_ScriptHwnd . "_" . A_TickCount . "_" . Random(1000, 999999)
 	Lines := ""
 	for Row in Cases
