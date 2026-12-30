@@ -250,14 +250,12 @@ function diagnose(name, device, since) {
 	crashes(name);
 	const openings = openingsOf(keyboardLog(`${name}-keyboard`, device, since));
 	const lost = lostOf(openings);
-	const told = [
-		`${name}: ${openings.length} openings, ${lost.length} lost`,
-		...lost.map(verdictOf)
-	];
-	console.log(told.join('\n'));
+	const count = `${name}: ${openings.length} openings, ${lost.length} lost`;
+	// Those that came too: how long iOS waits is between the two.
+	console.log([count, ...openings.map(verdictOf)].join('\n'));
 	if (lost.length === 0) return;
 	// Seen even when the tests passed: an Intel Mac opens the field again.
-	summary(`- ${told.join('\n  - ')}\n`);
+	summary(`- ${[count, ...lost.map(verdictOf)].join('\n  - ')}\n`);
 	const began = lost[0].touched ?? lost[0].asked;
 	// The log writes the hour of the Mac, and takes it back the same way.
 	const at = (time) => new Date(time).toISOString().slice(0, 19).replace('T', ' ');

@@ -315,23 +315,49 @@ final class KeyboardUITests: XCTestCase {
 		picture("board-twelve")
 	}
 
-	/// The signals wait as long as they may, since a test is slower than a finger.
+	/// Presses keys that make one letter, whose silence is the longest there is: a busy Mac may still take longer between two
+	/// of them, which are then two letters. That try says nothing, and is made again.
+	private func signal(_ keys: String..., opened: () -> XCUIElement) -> XCUIElement {
+		for last in [false, false, true] {
+			let field = opened()
+			// Found before the first press: looking for a key is what takes long.
+			let places = keys.map { id -> XCUICoordinate in
+				let frame = key(id).frame
+				return app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: frame.midX, dy: frame.midY))
+			}
+			let started = ProcessInfo.processInfo.systemUptime
+			for place in places { place.tap() }
+			let taken = ProcessInfo.processInfo.systemUptime - started
+			if taken < KeyboardUITests.longestSilence || last {
+				print("signals pressed in \(taken) s")
+				return field
+			}
+		}
+		preconditionFailure("the last try is given whatever it took")
+	}
+
+	/// The most the settings accept, in seconds.
+	private static let longestSilence = 3.0
+
 	func testWritesWithSignals() {
-		launch("\"morsePause\": 3000", layout: "board-morse-two")
-		var field = open("try")
-		press("k0", "k1")
+		var field = signal("k0", "k1") {
+			launch("\"morsePause\": 3000", layout: "board-morse-two")
+			return open("try")
+		}
 		picture("board-morse-two")
 		press("space")
 		XCTAssertEqual(text(field), "A ", "a dot and a dash")
-		launch("\"braillePause\": 3000", layout: "board-braille")
-		field = open("try")
-		press("k0", "k1")
+		field = signal("k0", "k1") {
+			launch("\"braillePause\": 3000", layout: "board-braille")
+			return open("try")
+		}
 		picture("board-braille")
 		press("space")
 		XCTAssertEqual(text(field), "B ", "the points 1 and 2, one after the other")
-		launch("\"braillePause\": 3000, \"brailleCode\": \"fr_contracted\"", layout: "board-braille")
-		field = open("try")
-		press("k0", "k1", "space")
+		field = signal("k0", "k1", "space") {
+			launch("\"braillePause\": 3000, \"brailleCode\": \"fr_contracted\"", layout: "board-braille")
+			return open("try")
+		}
 		XCTAssertEqual(text(field), "Bien ", "in contracted French the same points are a word")
 	}
 
