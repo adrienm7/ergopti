@@ -178,7 +178,13 @@ async function measure(lot, options) {
 	const equivalents = readEquivalents(lot.equivalents);
 	const summaries = [];
 	const replays = [];
-	for (const entry of lot.sources.filter(({ file }) => file.includes(options.only || ''))) {
+	const chosen = lot.sources.filter(({ file }) => file.includes(options.only || ''));
+	// No source at all would read as every source done.
+	if (chosen.length === 0)
+		throw new Error(
+			options.only ? `no source of the lot is named ${options.only}` : 'the lot names no source'
+		);
+	for (const entry of chosen) {
 		const place = path.join(lot.cache, lot.expand(entry.file).replaceAll('/', '__'));
 		if (options.again) fs.rmSync(place, { recursive: true, force: true });
 		const subject = new Subject(lot, entry);
