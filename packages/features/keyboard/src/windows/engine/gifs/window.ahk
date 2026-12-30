@@ -20,7 +20,7 @@
 GifSearch_OpenWindow(OpenFn := 0, PortsFn := GifSearch_Ports) {
 	if !HasMethod(OpenFn, "Call")
 		OpenFn := (Opts) => WebViewHost.TryOpen(WindowApp.GIF_SEARCH, Opts)
-	Catalog := JsonParse(FileRead(_SharedDir . "\keyboard\data\gif_sites.json", "UTF-8"))
+	Catalog := JsonParse(FSReadStrict(_SharedDir . "\keyboard\data\gif_sites.json"))
 	Page := { Host: 0 }
 	Ports := PortsFn(Catalog)
 	Ports["Catalog"] := Catalog
@@ -113,16 +113,17 @@ _GifSearch_WriteChoices(Path, Json) {
  */
 GifSearch_Copy(Folder, Name, PictureName) {
 	try {
-		Brought := FileOpen(Folder . Name, "r"), Start := Buffer(Min(Brought.Length, 12))
+		Brought := FSOpenRead(Folder . Name), Start := Buffer(Min(Brought.Length, 12))
 		Brought.RawRead(Start), Brought.Close()
 		Kind := CB_PictureKind(Start)
 		if Kind == ""
 			throw Error("not a picture")
 		; One picture at most: the last one goes.
 		Loop Files Folder . PictureName . ".*"
-			FileDelete(A_LoopFileFullPath)
+			FSDelete(A_LoopFileFullPath)
 		Path := Folder . PictureName . "." . Kind
-		FileMove(Folder . Name, Path, true)
+		if !FSMove(Folder . Name, Path, true)
+			throw Error("the picture could not take its name")
 		return CB_WriteFile(Path)
 	} catch as Err {
 		LoggerWarn("Gifs", "A picture did not reach the clipboard ({1}).", Err.Message)
@@ -155,14 +156,14 @@ class GifSearchRequest {
 			this.Sent := this.Http.Send()
 		} catch as Err
 			LoggerWarn("Gifs", "A request of the GIF search was not sent ({1}).", Type(Err))
-		SetTimer(this.Tick, TimingsGet("adapters", "http_managed_wait_poll_ms"))
+		TimerSetCallback(this.Tick, TimingsGet("adapters", "http_managed_wait_poll_ms"))
 	}
 
 	; Ends the request when it answered, or when nothing can come any more.
 	Look() {
 		if this.Sent && !this.Http.WaitForResponse(0) && !this.Http.Aborted
 			return
-		SetTimer(this.Tick, 0)
+		TimerSetCallback(this.Tick, 0)
 		if !this.Stopped
 			this.Done.Call(this.Sent && !this.Http.Aborted ? this.Http.Status : 0, this.Http.ResponseText)
 		this.Stopped := true
@@ -173,7 +174,7 @@ class GifSearchRequest {
 		if this.Stopped
 			return
 		this.Stopped := true
-		SetTimer(this.Tick, 0)
+		TimerSetCallback(this.Tick, 0)
 		this.Http.Abort()
 	}
 }

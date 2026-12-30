@@ -70,6 +70,7 @@ _FTI_Inventory() {
 		"_RegionSelectTrack",           "15",    ; only armed while the left button drags a Ctrl+O capture region; timings [screen_vision] region_select_track_ms, one pointer read
 		"_ScreenVisionPoll",            "25",    ; only armed while the vision worker starts or a call waits for its answer file, disarmed once the queue is empty; timings [screen_vision] worker_poll_ms
 		"_KeyCombinationChordTimerFn",  "5",    ; only armed while a key waits for its chord or a chord holds its keys; one key-state read per key
+		"this.Tick",                    "10",    ; only while a GIF search or a picture the user asked for is on its way, 8 s at most; timings [adapters] http_managed_wait_poll_ms
 		"_SuspendPendingPoll",          "25",    ; short-lived, awaits a pending suspend
 		"_UserHotstringsPoll",          "25",    ; only while exact worker/Job/stage debt is owned; stale source/focus/input cancellation
 		"ScreenBrightnessPoll",          "50",    ; only while a native backlight worker or exact retirement debt is owned

@@ -109,10 +109,6 @@ const INVENTORY = {
 		'READY service custody. 150 ms bounds cancellation, stale configuration and pause ' +
 		'observation; READY retains the ownership watch after the progress window closes. ' +
 		'Cancel stops the exact callback, and no unowned or external server arms this timer.',
-	'keyboard/engine/gifs/window.ahk:this':
-		'Armed only while a search of GIFs or a picture the user asked for is on its way, ' +
-		'eight seconds at most. It takes the pace every managed request is waited for at ' +
-		'(http_managed_wait_poll_ms); the answer, the deadline or a newer request disarms it.',
 	'hotstrings/engine/dynamic/user_code.ahk:_UserHotstringsPoll':
 		'Armed only while a programmable worker or exact Job/stage retirement debt is owned. ' +
 		'25 ms bounds cooperative cancellation and stale source/focus/input publication; ' +
