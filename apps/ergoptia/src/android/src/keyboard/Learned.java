@@ -507,7 +507,7 @@ final class Learned {
 	static void put(Context c, String text) throws IOException {
 		settle();
 		if (text.isEmpty()) {
-			clear(c);
+			erase(c);
 			return;
 		}
 		File part = new File(c.getFilesDir(), "mots-appris.part");
@@ -515,9 +515,14 @@ final class Learned {
 		if (!part.renameTo(file(c))) throw new IOException("copie impossible");
 	}
 
+	/** Forgets it all, a damaged list too: only the user asks for that. */
 	static void clear(Context c) {
 		settle();
-		if (file(c).exists() && !file(c).delete()) throw new IllegalStateException("learned words not deleted");
+		erase(c);
 		Damaged.forget(file(c));
+	}
+
+	private static void erase(Context c) {
+		if (file(c).exists() && !file(c).delete()) throw new IllegalStateException("learned words not deleted");
 	}
 }
