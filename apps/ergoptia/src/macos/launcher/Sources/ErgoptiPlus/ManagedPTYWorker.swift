@@ -365,13 +365,7 @@ enum ManagedPTYWorker {
 		// Install before stdin or spawn: a pause during suspended-role admission
 		// must order native cancellation instead of abandoning the reservation.
 		let latch = ManagedPTYSignalLatch()
-		var sources: [DispatchSourceSignal] = []
-		for number in [SIGTERM, SIGINT, SIGHUP] {
-			_ = Darwin.signal(number, SIG_IGN)
-			let source = DispatchSource.makeSignalSource(signal: number, queue: .global())
-			source.setEventHandler { latch.set() }
-			source.resume(); sources.append(source)
-		}
+		let sources = listenForStopSignals([SIGTERM, SIGINT, SIGHUP], on: .global()) { latch.set() }
 		defer { for source in sources { source.cancel() } }
 		let started = ProcessInfo.processInfo.systemUptime
 		guard let bytes = readLine(STDIN_FILENO, milliseconds: milliseconds, started: started),

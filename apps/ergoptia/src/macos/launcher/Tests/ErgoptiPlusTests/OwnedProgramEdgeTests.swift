@@ -165,22 +165,13 @@ final class OwnedProgramEdgeTests: XCTestCase {
 		XCTAssertLessThan(heard.utf8.count, words.utf8.count)
 	}
 
+	/// The bridge has a process of its own: in this one another thread could take the number of the closed input.
 	func testAClosedStandardInputKeepsTheGuardianFromEverRunning() throws {
-		let program = try script("echo ran > ran")
-		fflush(nil)
-		let input = fcntl(STDIN_FILENO, F_DUPFD_CLOEXEC, 10), output = fcntl(STDOUT_FILENO, F_DUPFD_CLOEXEC, 10)
-		let said = Darwin.open(path("said"), O_WRONLY | O_CREAT | O_TRUNC, 0o600)
-		dup2(said, STDOUT_FILENO)
-		Darwin.close(said)
-		Darwin.close(STDIN_FILENO)
-		let status = OwnedProgramWorker.runBridge(executable: program, maximumRequestBytes: 4096)
-		dup2(input, STDIN_FILENO)
-		dup2(output, STDOUT_FILENO)
-		Darwin.close(input)
-		Darwin.close(output)
-		XCTAssertEqual(status, 0)
-		XCTAssertEqual(text("said"), "V1 REFUSED \(EBADF)\n")
+		let bridge = try LauncherRoleProcess(["--owned-program-worker"], named: try script("echo ran > ran"), withoutInput: true)
+		XCTAssertEqual(bridge.rest(), ["V1 REFUSED \(EBADF)"])
+		XCTAssertEqual(bridge.exit(), 0)
 		XCTAssertNil(text("ran"))
+		bridge.end()
 	}
 
 	func testAGuardianThatCannotBeResumedIsAskedAgainAfterAPause() throws {

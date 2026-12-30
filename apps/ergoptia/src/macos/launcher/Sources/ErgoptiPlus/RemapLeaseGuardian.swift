@@ -23,6 +23,7 @@
 //    exact per-user ErgoptiPlus LaunchAgent label through direct launchctl argv.
 // ==============================================================================
 
+import CPOSIXCompatibility
 import Darwin
 import Dispatch
 import Foundation
@@ -1179,13 +1180,24 @@ final class RemapLeaseGuardianRuntime {
 
 	/// Converts SIGTERM into a serialized exact-token drain request.
 	private func armTerminationObservation() -> Bool {
-		_ = Darwin.signal(SIGTERM, SIG_IGN)
+		// Another thread registers the source. A request ignored before that would be lost: until then it ends this
+		// process, which watches no session yet.
+		_ = Darwin.signal(SIGTERM, SIG_DFL)
+		let registered = DispatchSemaphore(value: 0)
 		let source = DispatchSource.makeSignalSource(signal: SIGTERM, queue: stateQueue)
+		source.setRegistrationHandler { registered.signal() }
 		source.setEventHandler { [weak self] in
 			self?.beginTermination(reason: "SIGTERM received")
 		}
 		terminationSource = source
 		source.resume()
+		registered.wait()
+		// A system that listens through its own handler keeps it.
+		switch ergopti_signal_disposition_is_default(SIGTERM) {
+		case 0: break
+		case 1: _ = Darwin.signal(SIGTERM, SIG_IGN)
+		default: return false
+		}
 		return true
 	}
 
