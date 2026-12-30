@@ -640,10 +640,20 @@ final class Predictor {
 		String text = french
 			? word.replace("oeu", "œu").replace("Oeu", "Œu").replace("oeil", "œil").replace("Oeil", "Œil")
 			: word;
-		for (Region r : regions) if (isWrittenIn(r.language, word, before)) text = r.write(text, letters);
+		for (Region r : regions) text = written(r, text, before);
 		return before.indexOf('\'') >= 0 && before.indexOf(Letters.APOSTROPHE) < 0
 			? text.replace(Letters.APOSTROPHE, '\'')
 			: text;
+	}
+
+	/** Each word of a text as a country writes it: « the center », two words that lost their space, « color, » too. */
+	private String written(Region region, String text, String before) {
+		StringBuilder all = new StringBuilder();
+		for (java.util.StringTokenizer pieces = new java.util.StringTokenizer(text, " ,", true); pieces.hasMoreTokens(); ) {
+			String piece = pieces.nextToken();
+			all.append(isWrittenIn(region.language, piece, before) ? region.write(piece, letters) : piece);
+		}
+		return all.toString();
 	}
 
 	/** Whether a word is written here as one of this language: « color » is Spanish too. */

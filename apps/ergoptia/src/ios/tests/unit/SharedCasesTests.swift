@@ -291,4 +291,21 @@ final class SharedCasesTests: XCTestCase {
 			XCTAssertEqual(Backup.lines(own), item.to ?? item.from, item.from)
 		}
 	}
+
+	private struct Countries: Decodable {
+		struct Case: Decodable { let country, before: String; let next, answer: String? }
+		let language: String
+		let cases: [Case]
+	}
+
+	/// Each word the keyboard writes takes the spelling of the country, two that lost their space included.
+	func testEachWordTakesTheSpellingOfTheCountry() throws {
+		let all = try JSONDecoder().decode(Countries.self, from: cases("country_vectors"))
+		XCTAssertGreaterThan(all.cases.count, 6)
+		for item in all.cases {
+			let words = try Fixtures.words(offered: [all.language]) { $0["wordsEnglish"] = .text(item.country) }
+			words.place(try Fixtures.model(Field(), words).neighbours)
+			XCTAssertEqual(words.correct(item.before, next: item.next.map { .word($0) } ?? .open), item.answer, "\(item.country): \(item.before)")
+		}
+	}
 }

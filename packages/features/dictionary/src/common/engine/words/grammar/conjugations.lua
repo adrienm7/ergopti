@@ -407,7 +407,9 @@ function Conjugations:only_form(language, vocabulary, context, asked, state, is_
 	local opens = asked.older == Context.START or contains(language.opens_after, asked.older)
 	local is_near = asked.at == 0 and opens and not asked.is_noun
 	local is_sure = asked.mood == SECOND or (is_near and not is_heard and state.is_written)
-	return { form = known[1], reason = reason_of(asked.mood, asked.is_noun, is_sure or is_heard), is_sure = is_sure }
+	return { form = known[1], reason = reason_of(asked.mood, asked.is_noun, is_sure or is_heard), is_sure = is_sure,
+		-- « il ai », but not « she aid » nor « une fois parent »: a pronoun asks it of a form that only verbs have.
+		is_firm = is_sure or (not asked.is_noun and not is_heard and state.is_written) }
 end
 
 --- What a verb should have been, and whether it is right as it is.
@@ -441,7 +443,8 @@ end
 --- The form of the typed verb that agrees with its subject, or nil when it agrees already or nothing is sure.
 --- @param typed string The word, in lower case.
 --- @param next_word string|nil The word after it, as Engine:correct() is told it.
---- @return table|nil { form, reason = the name of its margin, is_sure = whether nothing else can be meant }
+--- @return table|nil { form, reason = the name of its margin, is_sure = whether nothing else can be meant,
+---   is_firm = whether a pronoun asks it of a form that only verbs have }
 function Conjugations:agreeing(vocabulary, context, typed, next_word)
 	local _, agreement = self:judge(vocabulary, context, typed, next_word)
 	return agreement

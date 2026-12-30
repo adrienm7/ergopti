@@ -76,7 +76,15 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private var settingsDate: Date?
 	private var wishesDate: Date?
 	private var likely: [String: Float] = [:]
-	private var emojis: Emojis?
+	private var hotstrings: Hotstrings!
+	/// What the user chose when these were read. A keyboard just made by iOS finds what the one before it read.
+	private struct Chosen: Equatable {
+		let settings: Settings
+		let wishes: Date?
+	}
+	private static let keptWords = Kept<Chosen, WordService>()
+	private static let keptHotstrings = Kept<Settings, Hotstrings>()
+	private static var emojis: Emojis?
 
 	// ======= Life =======
 
@@ -100,7 +108,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	/// Reads the settings and the data they choose, and builds the screen.
 	private func load() {
-		let started = ProcessInfo.processInfo.systemUptime
+		var laps = Laps()
 		Memory.log("at start")
 		do {
 			var settings = try Store.settings(Store.catalog())
@@ -108,12 +116,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			choices = Store.choices()
 			settings.follow(choices)
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
+			laps.end("settings")
 			let wasDamaged = Store.hasDamagedWords
-			words = try Store.words(settings)
+			words = try Self.keptWords.value(for: Chosen(settings: settings, wishes: wishesDate)) { try Store.words(settings) }
 			if Store.hasDamagedWords, !wasDamaged { saying = Texts.Words.damagedNow }
+			laps.end("words")
+			hotstrings = Self.keptHotstrings.value(for: settings) { Store.hotstrings(settings) }
 			let typist = Typist(
-				layout: try Store.typed(settings), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
+				layout: try Store.typed(settings), hotstrings: hotstrings, spaces: try Store.spaces(),
 				rules: try Store.rules(), words: words, wraps: try Store.wraps(), target: target)
+			laps.end("layout")
 			if settings.flag("mail") { typist.addresses = try Store.addresses(settings) }
 			if settings.flag("stats") {
 				typist.counter = TypingCounter(Store.statistics(settings), rules: try Store.statisticsRules())
@@ -126,15 +138,27 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			Store.log.fault("the data cannot be read: \(error, privacy: .public)")
 			fatalError("the keyboard cannot read its data: \(error)")
 		}
-		// Read after the first drawing: the emojis are not needed to type.
-		if model.settings.flag("emojiTips") {
-			DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
-		}
 		if model.settings.flag("nameContacts") { offerNames() }
 		model.heldUses = Store.heldUses()
 		Memory.log("with its data")
+		laps.end("the rest")
 		build()
-		Store.log.notice("built in \(Int((ProcessInfo.processInfo.systemUptime - started) * 1000)) ms")
+		laps.end("views")
+		Store.log.notice("built in \(laps.text, privacy: .public)")
+	}
+
+	/// Reads what the first drawing does without, once it is on the screen: iOS shows its own keyboard when ours is late.
+	/// One thing at a time, so that a key pressed meanwhile waits for one alone.
+	private func readTheRest() {
+		if !hotstrings.isRead {
+			var laps = Laps()
+			hotstrings.read()
+			laps.end("hotstrings")
+			Store.log.notice("read after the drawing in \(laps.text, privacy: .public)")
+			changed()
+		}
+		guard model.settings.flag("emojiTips"), model.typist.emojisNamed == nil else { return }
+		DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
 	}
 
 	/// Asks iOS for the names of the contacts. It gives the text replacements of its settings with them, which are none.
@@ -155,7 +179,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	private func allEmojis() -> Emojis {
-		if let emojis { return emojis }
+		if let emojis = Self.emojis { return emojis }
 		do {
 			let started = ProcessInfo.processInfo.systemUptime
 			Memory.log("before the emojis")
@@ -166,7 +190,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			let counts = [all, every].map { $0.groups.reduce(0) { $0 + $1.emojis.count } }
 			let time = Int((ProcessInfo.processInfo.systemUptime - started) * 1000)
 			Store.log.notice("\(counts[0]) emojis of \(counts[1]) read in \(time) ms")
-			emojis = all
+			Self.emojis = all
 			return all
 		} catch {
 			fatalError("the emojis cannot be read: \(error)")
@@ -281,6 +305,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Memory.log("two seconds later") }
 		Store.log.notice("shown on \(self.view.bounds.width) points, \(self.height.constant) high")
 		RunLines.keep()
+	}
+
+	override func viewDidAppear(_ animated: Bool) {
+		super.viewDidAppear(animated)
+		DispatchQueue.main.async { [weak self] in self?.readTheRest() }
 	}
 
 	override func viewWillDisappear(_ animated: Bool) {
@@ -399,7 +428,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		super.didReceiveMemoryWarning()
 		guard model != nil else { return }
 		if model.page != .emojis {
-			emojis = nil
+			Self.emojis = nil
 			model.typist.emojisNamed = nil
 		}
 	}

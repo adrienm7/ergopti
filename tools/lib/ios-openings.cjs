@@ -25,6 +25,8 @@ const STEPS = Object.freeze({
 	ready: /^opening (?:first|again) over /,
 	shown: /^shown on /
 });
+/** What the keyboard reads once it is drawn, which made it later when it came before. */
+const LATER = /^(?:\d+ emojis of \d+ read|read after the drawing) in /;
 const SECOND = 1000;
 
 /**
@@ -71,7 +73,29 @@ function verdictOf(opening) {
 	return [`opening at ${opening.at}`, ...reached.map(after), end].join(', ');
 }
 
+/**
+ * Finds what was read before the keys were drawn though they do without it.
+ * @param {string} log As openingsOf() takes it.
+ * @returns {string[]} Those lines, without the date.
+ */
+function earlyOf(log) {
+	const early = [];
+	/** What each process of the keyboard read since it began an opening, until it is drawn. */
+	const reading = new Map();
+	for (const line of log.split('\n')) {
+		const [, , pid, said] = LINE.exec(line) ?? [];
+		if (!said) continue;
+		if (STEPS.asked.test(said)) reading.set(pid, []);
+		else if (LATER.test(said)) reading.get(pid)?.push(said);
+		else if (STEPS.ready.test(said)) {
+			early.push(...(reading.get(pid) ?? []));
+			reading.delete(pid);
+		}
+	}
+	return early;
+}
+
 /** The openings our keyboard was not shown for. */
 const lostOf = (openings) => openings.filter(({ shown }) => shown === undefined);
 
-module.exports = Object.freeze({ STEPS, lostOf, openingsOf, verdictOf });
+module.exports = Object.freeze({ STEPS, earlyOf, lostOf, openingsOf, verdictOf });

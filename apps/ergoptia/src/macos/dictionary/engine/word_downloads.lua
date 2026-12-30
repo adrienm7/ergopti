@@ -62,6 +62,21 @@ local function fetch(worker)
 	end
 end
 
+--- Moves a damaged file to the first free name, as the Linux driver does: « learned_words.txt.corrupt », then « .corrupt.1 »…
+--- @param path string
+--- @return string|nil aside The new path.
+--- @return string|nil failure Why it stayed.
+function M.put_aside(path)
+	local aside, count = path .. ".corrupt", 0
+	while FileSystem.exists(aside) do
+		count = count + 1
+		aside = path .. ".corrupt." .. count
+	end
+	local moved, failure = os.rename(path, aside)
+	if moved then return aside, nil end
+	return nil, failure
+end
+
 --- The ports of the word engine shared with the phones on this Mac.
 --- @param data_dir string The shared dictionary data folder.
 --- @return table The ports word_owner.init() takes.
@@ -121,6 +136,7 @@ function M.ports(data_dir)
 			if not ConfigPaths.ensure_dir(learned_dir .. "/") then return false end
 			return FileSystem.write(path, text) == true
 		end,
+		put_aside = M.put_aside,
 		decode_json = Json.decode,
 		defer = defer,
 		now_ms = function() return TimerScheduler.now_ns() / 1e6 end,

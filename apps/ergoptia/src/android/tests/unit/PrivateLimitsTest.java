@@ -180,13 +180,15 @@ public class PrivateLimitsTest extends Bench {
 		learned(c, "{\"words\":");
 		Assert.assertEquals("[]", new Learned(c).known().toString());
 		VaultTest.stuck(Learned.file(c));
-		Assert.assertEquals("[]", new Learned(c).known().toString());
 		try {
 			Learned.text(c);
 			Assert.fail("a backup without them would say nothing");
 		} catch (IllegalStateException e) {
 			Assert.assertEquals("learned words", e.getMessage());
 		}
+		// What cannot be read at all is put aside as well, and the next words are kept.
+		Assert.assertEquals("[]", new Learned(c).known().toString());
+		Assert.assertFalse(Learned.file(c).exists());
 	}
 
 	/** What could not be written is written the next time. */

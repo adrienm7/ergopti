@@ -69,27 +69,49 @@ public final class Hotstrings {
 	private var longest = 0
 	/// The most hotstrings one key writes, each found in the text of the one before; one lets none follow.
 	public var links = 1
+	/// What adds them all, until it is done.
+	private var unread: ((Hotstrings) -> Void)?
 
 	public init() {}
 
-	public var count: Int { entries.count }
+	/// - Parameter fill: Adds them all, when `read()` asks it or at the first key: the keyboard is drawn before.
+	public init(later fill: @escaping (Hotstrings) -> Void) { unread = fill }
+
+	public var isRead: Bool { unread == nil }
+
+	public func read() {
+		guard let fill = unread else { return }
+		unread = nil
+		fill(self)
+	}
+
+	public var count: Int {
+		read()
+		return entries.count
+	}
 	/// The most lines a search shows.
 	public static let mostFound = Tuning.Lessons.found
 
 	/// The active ones whose abbreviation or text holds what is asked, whatever its capitals and accents.
 	public func find(_ asked: String) -> [Entry] {
+		read()
 		let asked = Emojis.fold(asked.split(whereSeparator: \.isWhitespace).joined(separator: " "))
 		for entry in entries.dropFirst(folded.count) { folded.append(Emojis.fold(entry.trigger + "\t" + entry.output)) }
 		return asked.isEmpty ? entries : zip(entries, folded).filter { $1.contains(asked) }.map(\.0)
 	}
 
 	/// Every active one, the first added first.
-	public var all: [Entry] { entries }
+	public var all: [Entry] {
+		read()
+		return entries
+	}
 
 	/// Adds the lines « trigger TAB output TAB flags TAB priority » of a family.
 	public func add(lines: String) throws {
-		for line in lines.split(separator: "\n") {
-			let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(Hotstrings.unescape)
+		// Cut at bytes: finding where each character ends took half of the time.
+		for line in lines.utf8.split(separator: UInt8(ascii: "\n")).map(Substring.init) {
+			let fields = line.utf8.split(separator: UInt8(ascii: "\t"), omittingEmptySubsequences: false)
+				.map { Hotstrings.unescape(Substring($0)) }
 			guard fields.count == 4, let flags = Int(fields[2]), let priority = Int(fields[3]) else {
 				throw KeyboardDataError("hotstrings: malformed line « \(line) »")
 			}
@@ -214,6 +236,7 @@ public final class Hotstrings {
 
 	/// What typing `key` after `before` replaces, or nil when the key is typed as it is.
 	public func match(_ before: String, _ key: String) -> Edit? {
+		read()
 		let now = best(before + key, in: immediate)
 		var ended: Hit?
 		var space = ""
@@ -276,6 +299,7 @@ public final class Hotstrings {
 	/// The entries whose trigger begins with the word being typed, the most useful first.
 	public func suggest(_ word: String, max: Int) -> [Entry] {
 		guard word.utf16.count >= Hotstrings.shortest, max > 0 else { return [] }
+		read()
 		let start = Casing.lower(word)
 		let found = entries.filter {
 			$0.lower.hasPrefix(start) && Hotstrings.output($0, begun: word) != nil && !$0.output.contains("\n")

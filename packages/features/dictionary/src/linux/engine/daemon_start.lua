@@ -33,6 +33,7 @@ local function start_words(data_dir, defer)
 		learned_path = require("settings.engine.paths").data("dictionary/learned_words.txt"),
 		read = FileSystem.read,
 		write = FileSystem.write,
+		put_aside = require("core.fs.engine.corrupt_aside").preserve,
 		decode_json = Json.decode,
 		defer = defer,
 		now_ms = require("core.logger.engine.monotonic").now_ms,

@@ -139,4 +139,18 @@ final class UserFileTests: XCTestCase {
 		XCTAssertNil(UserFile.read(file, failed: { XCTAssertNotNil($1, "\($0)") }, UserFile.text))
 		XCTAssertEqual(UserFile.aside(file).count, 1)
 	}
+
+	/// Half of the words would be written over all of them at the next closing.
+	func testADamagedTextIsRefusedWhole() throws {
+		let good = "4\t1\tzorblax\nparted\tbon jour\nbanned\tlyon\nday\t12\tzorblax\n"
+		let words = try Fixtures.words()
+		try words.remember(good)
+		XCTAssertEqual(words.learned, good)
+		for damage in ["x\t1\tmaison\n", "day\tx\tmaison\n"] {
+			XCTAssertThrowsError(try words.remember(good + damage))
+			XCTAssertEqual(words.learned, "")
+			try words.remember(good)
+			XCTAssertEqual(words.learned, good)
+		}
+	}
 }

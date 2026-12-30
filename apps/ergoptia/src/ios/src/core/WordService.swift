@@ -132,8 +132,16 @@ public final class WordService {
 		try remember(learned)
 	}
 
-	/// Takes what `learned` gave the last time; from a damaged text, nothing at all.
+	/// Takes what `learned` gave the last time. A damaged text is refused whole: half of it would then be all that is kept.
 	public func remember(_ learned: String) throws {
+		do { try take(learned) } catch {
+			user.clear()
+			(parted, banned, days) = ([], [], [:])
+			throw error
+		}
+	}
+
+	private func take(_ learned: String) throws {
 		let lines = learned.split(separator: "\n")
 		func marked(_ mark: String) -> Set<String> { Set(lines.filter { $0.hasPrefix(mark) }.map { String($0.dropFirst(mark.count)) }) }
 		var days: [String: Int] = [:]
@@ -143,10 +151,7 @@ public final class WordService {
 			days[String(fields[2])] = day
 		}
 		let marks = [WordService.partedMark, WordService.bannedMark, WordService.dayMark]
-		do { try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined()) } catch {
-			user.clear()
-			throw error
-		}
+		try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined())
 		(parted, banned, self.days) = (marked(WordService.partedMark), marked(WordService.bannedMark), days)
 	}
 
@@ -402,8 +407,17 @@ public final class WordService {
 				text = text.replacing(apart, with: joined)
 			}
 		}
-		for region in regions where isWritten(region.language, word, before) { text = region.write(text, letters) }
+		for region in regions {
+			text = WordService.pieces(text).map { isWritten(region.language, $0, before) ? region.write($0, letters) : $0 }.joined()
+		}
 		return before.contains("'") && !before.contains("’") ? text.replacing("’", with: "'") : text
+	}
+
+	/// The words of a text, and the spaces and commas beside them: « the center » lost its space, « color, » its comma.
+	private static func pieces(_ text: String) -> [String] {
+		text.reduce(into: [""]) { pieces, sign in
+			if sign == " " || sign == "," { pieces += [String(sign), ""] } else { pieces[pieces.count - 1].append(sign) }
+		}
 	}
 
 	// ======= Learning =======
