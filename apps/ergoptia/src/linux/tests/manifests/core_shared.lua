@@ -15,6 +15,7 @@ return {
 	"tests.unit.core.fs.test_engine_file_selection_boundaries",
 	"tests.unit.core.fs.test_engine_ports_boundaries",
 	"tests.unit.core.fs.test_engine_small_readers",
+	"tests.unit.core.fs.test_held_descriptors",
 	"tests.unit.core.fs.test_engine_source_coordinates",
 	"tests.unit.core.fs.test_engine_source_directory",
 	"tests.unit.core.fs.test_engine_sqlite_literal",
