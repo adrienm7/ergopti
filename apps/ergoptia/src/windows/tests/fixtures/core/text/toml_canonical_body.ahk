@@ -24,4 +24,5 @@ Written(Source, Updates, Prefixes) {
 		return "raised " . Err.Message
 	return (Result is Map ? (Result["preserve_source"] ? "kept " : "") . Marked(Result["content"]) : Result) . Marked(Story.Trace)
 }
+Story.One("a new process", () => "twin <" . TOML_TakeCaseTwinRefusal() . "> unread " . _ConfigBootReadFailed)
 EditAll("toml_canonical.txt", Written)

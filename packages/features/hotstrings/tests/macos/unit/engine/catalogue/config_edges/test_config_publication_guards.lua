@@ -177,8 +177,8 @@ helpers.describe("hotstrings config: a quit taken while a change is prepared", f
 	end)
 
 	helpers.it("blocks writes and common activation when its revalidation cannot start", function()
-		-- The comment after the header makes the change refuse, so the source is read again.
-		World.with("[rolls] # mine\ncolor = \"#000000\"\n", function(w)
+		-- The spelling of the header makes the change refuse, so the source is read again.
+		World.with("[ rolls ]\ncolor = \"#000000\"\n", function(w)
 			init_with_quit(w)
 			eq(w.config.common_autocorrection_admitted(), true)
 			w.quit_now = true

@@ -132,6 +132,21 @@ helpers.describe("one-shot settlement: an engine that changes its mind", functio
 		end
 	end)
 
+	helpers.it("is not settled when a row before the owed one was altered", function()
+		local function three()
+			return { { code = SHIFT, value = 1, holder = "shot" }, { code = D, value = 1, holder = "shot" }, { code = S, value = 1, holder = "shot" } }
+		end
+		assert_eq(settled({ held = { owed(S) }, rows = three() }), let_go(1), "the rows it handed over")
+		local alterations = {
+			["only its key"] = function(rows) rows[2].code = A end,
+			["only its value"] = function(rows) rows[2].value = 0 end,
+			["only its holder"] = function(rows) rows[2].holder = "other" end,
+		}
+		for name, written in pairs(alterations) do
+			assert_eq(settled({ held = { owed(S) }, rows = three(), written = written }), KEPT, name)
+		end
+	end)
+
 	helpers.it("is not settled when it fails to say what it holds", function()
 		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(1, function() return nil end) }), KEPT, "no list")
 		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(1, function() error("engine fault") end) }), KEPT, "a failure")
@@ -149,7 +164,9 @@ helpers.describe("one-shot settlement: an engine that changes its mind", functio
 			assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(2, change) }), KEPT, name)
 		end
 	end)
+end)
 
+helpers.describe("one-shot settlement: an engine asked again", function()
 	helpers.it("is settled later when its last answer is not the rows it gave first", function()
 		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(3, function() return { owed(SHIFT) } end) }), let_go(1), "a copy")
 		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(3, function() error("engine fault") end) }), let_go(1), "a failure")
@@ -167,6 +184,21 @@ helpers.describe("one-shot settlement: an engine that changes its mind", functio
 	helpers.it("is settled without a word once its virtual keyboard is closed", function()
 		local result = settled({ held = { owed(SHIFT), owed(D) }, ended = function(s) assert(s.writer.close_owned(s.output)) end })
 		assert_eq(result, let_go(2))
+	end)
+
+	helpers.it("is not settled while the output holds a key back", function()
+		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(3, function() return nil end), ended = function(s)
+			local broker = require("platform.input.modifier_broker").for_channel(s.writer)
+			assert(broker.edge({}, D, 1, s.writer.emit).ok and broker.handoff(D, "suspended", s.writer.emit).ok)
+		end }), KEPT)
+	end)
+
+	helpers.it("is not settled by another capture", function()
+		assert_eq(settled({ held = { owed(SHIFT) }, answers = answering(3, function() return nil end), ended = function(s)
+			s.on_wire = nil
+			s.hook.start(s.start)
+			assert(s.hook.isRunning(), "the next capture runs")
+		end }), KEPT)
 	end)
 
 	helpers.it("is not settled by a closed virtual keyboard when it fails to answer", function()
@@ -298,6 +330,37 @@ helpers.describe("one-shot settlement: the devices and the output", function()
 			end, runs_on = true, owned = true })
 			assert_eq(retired, true, name)
 		end
+	end)
+end)
+
+helpers.describe("one-shot settlement: a key a busy output refused in an earlier capture", function()
+	helpers.it("is not settled, and ends the capture without a fault", function()
+		local session, allowed, owes = nil, true, false
+		local engine = Engines.new({ release_all = function() return owes and { owed(D) } or {} end, process = function(_, code, value)
+			if code == D and value == 1 then return { down(D) } end
+			if code == S and value == 1 then
+				session.owner_state, owes = "consumed", true
+				return { down(SHIFT), down(S), owed(SHIFT) }
+			end
+			if code ~= A or value ~= 1 then return {} end
+			local frame = Engines.step(nil, {}, { fresh = false, run = function(callback) return callback(ARM, "pair") end })
+			frame.owned = true
+			return {}, ARM, "pair", frame
+		end })
+		Dispatch.session({ engine = engine, on_tap = function() return ARM end, before = function(s)
+			session = s
+			s.on.issuer.capture_input_guard = function() return function() return allowed end end
+		end }, function(s)
+			local injection = assert(require("platform.input.modifier_broker").for_channel(s.writer).begin())
+			s.type({ D, 1 })
+			assert(injection.finish())
+			assert_eq({ s.wire, s.hook.isRunning() }, { {}, false }, "the output was not the hook's to write")
+			s.hook.start(s.start)
+			s.type({ A, 1, 5000 })
+			s.on_wire = function() allowed = false end
+			s.type({ S, 1 })
+			assert_eq({ s.wire, s.hook.isRunning(), s.hook.set_remapper(nil) }, { { "42:1", "42:0" }, false, false })
+		end)
 	end)
 end)
 
