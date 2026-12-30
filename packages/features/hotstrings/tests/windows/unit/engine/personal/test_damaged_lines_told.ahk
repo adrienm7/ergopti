@@ -99,6 +99,11 @@ _DLT_Lines() {
 	AssertExact("3", Lines(StrReplace(_DLT_Text(), "`n", "`r")), "lines that end in a return")
 	AssertExact("3", Lines(Chr(0xFEFF) . _DLT_Text()), "a mark of the encoding")
 	AssertExact("4", Lines('[notes]`nlong = """one`ntwo"""`nbroken`n' . _DLT_Text(, "# a note")), "after a text on two lines")
+	for Broken in [Chr(0) . Chr(0), '"zz" = { output = "' . Chr(0) . '" }', '"z' . Chr(0) . '" = { output = "b" }']
+		AssertExact("3", Lines(_DLT_Text(, Broken)), "a NUL costs its line alone, case " . A_Index)
+	Remark := _DLT_Text(, "# a no" . Chr(0) . "te")
+	AssertExact("", Lines(Remark), "a NUL in a comment costs nothing")
+	AssertExact(2, TomlCountSectionEntries(HotstringReadableSource.Read(Remark).text)["near"], "nor what follows it")
 	AssertExact("2", Lines('[notes]`nlong = """never closed`n' . _DLT_Text(, "# a note")), "a text that never closes keeps the next lines")
 }
 Test("damaged lines: each is known by the number a text editor shows (damaged-lines-told)", _DLT_Lines)
@@ -107,6 +112,9 @@ _DLT_ReadableText() {
 	global _DLT_DAMAGED
 	Text := _DLT_Text()
 	AssertExact(StrReplace(Text, _DLT_DAMAGED, ""), HotstringReadableSource.Read(Text).text, "the others keep their place")
+	Nul := _DLT_Text(, Chr(0) . Chr(0))
+	AssertExact(_DLT_Text(, ""), HotstringReadableSource.Read(Nul).text, "what follows a NUL is given too")
+	AssertExact(1, TomlCountSectionEntries(TOML_VisibleNuls("[[a]]`n" . Chr(0) . "`n" . _DLT_Row("zz1")))["a"], "and counted")
 	Healthy := StrReplace(_DLT_Text(, "# a note"), "`n", "`r`n")
 	AssertExact(Healthy, HotstringReadableSource.Read(Healthy).text, "a healthy file is given byte for byte")
 }

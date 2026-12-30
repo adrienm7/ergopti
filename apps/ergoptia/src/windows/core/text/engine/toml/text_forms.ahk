@@ -37,7 +37,18 @@
  * @returns {String} The content, its texts all one-line basic strings.
  */
 HotstringsFileText(FilePath, ReadOwner := 0) {
-	return TOML_OneLineTexts(ReadTomlFile(FilePath, ReadOwner))
+	return TOML_OneLineTexts(TOML_VisibleNuls(ReadTomlFile(FilePath, ReadOwner)))
+}
+
+/**
+ * The same text for a line reader when a power cut left NULs in a file: most of
+ * AutoHotkey's text functions stop at the first one, which hid every line after it.
+ * Each becomes a character TOML refuses as well, so its line alone is damaged.
+ * @param {String} Content The file's text.
+ * @returns {String} Content itself when it holds no NUL.
+ */
+TOML_VisibleNuls(Content) {
+	return RegExMatch(Content, "\x00") ? RegExReplace(Content, "\x00", Chr(1)) : Content
 }
 
 /**
