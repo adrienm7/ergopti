@@ -813,7 +813,10 @@ there though every real host fills it.
 
 The phase 2 structure migration is complete (S01 to S38 on dev); its
 `tools/audit/structure/` engine (`apply-step.cjs`, `run-phase2.cjs`,
-`repin.cjs`, `edits.cjs`) stays for later moves. `apply-step --apply` and the
+`repin.cjs`, `edits.cjs`) stays for later moves. What one migration decided is
+data, in `docs/design/structure-plan/<date>/`: a step follows the files
+`rules.json` names and never rewrites `edits.json`. A later migration brings its
+own folder and names it in `migration.cjs`. `apply-step --apply` and the
 runner refuse to write without `ERGOPTI_STRUCTURE_PHASE=2`. Fix the tooling,
 never the stepped output, each fix with a regression test that fails on the
 previous tooling. `repin.cjs` re-pins whole-file hashes itself; a hash of a
