@@ -1,0 +1,134 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.codegen}/touch-keyboard/annealing.cjs",
+				"{tools.codegen}/touch-keyboard/arrange.cjs",
+				"{tools.codegen}/touch-keyboard/language-counts.cjs",
+				"{tools.codegen}/touch-keyboard/loops.cjs",
+				"{tools.codegen}/touch-keyboard/pen-net.cjs",
+				"{tools.codegen}/touch-keyboard/pen-shapes.cjs",
+				"{tools.codegen}/touch-keyboard/slide-errors.cjs",
+				"{tools.codegen}/touch-keyboard/thumb-model.cjs",
+				"{tools.codegen}/touch-keyboard/todays-keyboards.cjs",
+				"{tools.codegen}/touch-keyboard/train-pen.cjs"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{tools.codegen}/touch-keyboard/arrange.cjs",
+			"source": "...[...text].map((c) => (c === SPACE ? -1 : indexOf.get(c))),",
+			"original": "1",
+			"replacement": "2",
+			"reason": "A space is told from a character by its sign alone, and -2 has the sign of -1."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/arrange.cjs",
+			"source": "for (let i = 0; i < pending.length; i += 2) costs[pending[i]] = pending[i + 1];",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "One turn more reads past the end of the pending costs, and writes undefined under the name « undefined » of the list, which no sum of the costs reads."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/arrange.cjs",
+			"source": "if (now < best.value - 1e-9) best = { value: now, at: placing.at.slice(0, count) };",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only a cost equal to the best one less exactly 1e-9 tells them apart: the margin is there so that a difference this small, the rounding of the sums, decides nothing."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/language-counts.cjs",
+			"source": "`${fs.readFileSync(file, 'utf8')};this.table = LAYOUT_ANALYSIS_CORPORA[${JSON.stringify(id)}];`,",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which the template converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/loops.cjs",
+			"source": "if (cost < best.cost - 1e-9) best = { cost, at };",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Only a cost equal to the best one less exactly 1e-9 tells them apart: the margin is there so that a difference this small, the rounding of the sums, decides nothing."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/pen-net.cjs",
+			"source": "const turn = ((Math.atan2(dy, dx) / (2 * Math.PI) + 1) * TURNS) % TURNS;",
+			"original": "1",
+			"replacement": "2",
+			"reason": "One whole turn more is taken off by the remainder of the same line: it is only added so that no angle is below zero. What the rounding changes is below what the four-byte numbers of the drawing hold: 400,000 drawings gave the same bits."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/pen-net.cjs",
+			"source": "if (input[i] === 0) continue;",
+			"original": "input[i] === 0",
+			"replacement": "false",
+			"reason": "An input of zero adds zero times each weight, which changes no sum: leaving it out only saves time."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/pen-net.cjs",
+			"source": "for (let o = 0, at = i * out.length; o < out.length; o++, at++)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "One turn more writes past the end of a typed array, which JavaScript ignores, and reads a weight for nothing else."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/slide-errors.cjs",
+			"source": "while (high - low > 1e-6) {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The bounds start 44 apart and are halved each time, up to a rounding far below: 44 / 2^25 is above 1.3e-6 and 44 / 2^26 below 0.66e-6, so their distance is never 1e-6."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/slide-errors.cjs",
+			"source": "if (2 * beyond(EIGHTH / 2 / middle) > AMONG_EIGHT - SLIP) high = middle;",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "The search has no input: it meets the same 26 middles in each run, and none of them gives exactly the share looked for. The spread found is the same to its last digit, which a test holds."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/slide-errors.cjs",
+			"source": "while (!has(side + step * away)) away++;",
+			"original": "+",
+			"replacement": "-",
+			"reason": "Both neighbors are asked for, with a step of 1 and of -1: the other sign asks for the same two in the other order, and the sum of the two shares is the same to its last digit for the four widths a gap can have."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/thumb-model.cjs",
+			"source": "before && before.left === to.left ? same(before, to) - shared(null, before, from) : 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This time is only read as the largest of three, one of which is the 88 ms between two thumbs: 0 and 1 are both below it."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/todays-keyboards.cjs",
+			"source": "`${fs.readFileSync(file, 'utf8')};this.all = LAYOUT_ANALYSIS_DATA.layouts;`,",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which the template converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/todays-keyboards.cjs",
+			"source": "fs.readFileSync(repoPaths.abs('packages', CATALOG, 'shapes.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "An empty encoding makes readFileSync return a Buffer, which JSON.parse converts to the same UTF-8 string."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/train-pen.cjs",
+			"source": "if (v === 0) return;",
+			"original": "v === 0",
+			"replacement": "false",
+			"reason": "An input of zero adds zero times each slope, which changes no sum: leaving it out only saves time."
+		},
+		{
+			"file": "{tools.codegen}/touch-keyboard/train-pen.cjs",
+			"source": "for (let round = 0; round < ROUNDS; round++) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The pace of one round more is half the usual one times 1 + cos(pi), which is exactly 0: it moves no weight, and nothing is drawn after it."
+		}
+	]
+}
