@@ -43,8 +43,9 @@
  *    steps: the build and publication steps moved into shared actions still
  *    belong to the job that runs them, so every lookup above sees them there.
  *    The call step itself is kept, and actions() lists every inlined file. A
- *    missing action, one that is not composite, or a nested local action
- *    throws.
+ *    missing action, one with neither steps nor a program, or a nested
+ *    composite action throws. An action that is one program stays one step.
+ * 8. A path a step reads from its environment is shown as the folder it names.
  * ==============================================================================
  */
 
@@ -52,8 +53,11 @@
 
 const fs = require('fs');
 const path = require('path');
+const { expandEnvironment } = require('../ci/runner/paths-env.cjs');
 const { deepFreeze, memoizeBySource } = require('../lib/drivers/script-source.cjs');
 const { WORKFLOWS: CALLED_BESIDE } = require('./lib/ci-beside-jobs.cjs');
+const { inlineActions } = require('./lib/ci-local-actions.cjs');
+const { fail, indentOf, isComment, trimTrailing } = require('./lib/ci-yaml-lines.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ENTRY_REL = '.github/workflows/ci.yml';
@@ -61,9 +65,6 @@ const ENTRY_REL = '.github/workflows/ci.yml';
 // A local reusable-workflow call; remote `owner/repo/...@ref` calls are not
 // part of this repository's pipeline.
 const LOCAL_CALL = /^\s+uses:\s*['"]?\.\/(\.github\/workflows\/[A-Za-z0-9._-]+\.ya?ml)['"]?\s*$/gm;
-// A step running a local composite action, at the step-head or step-key column.
-const LOCAL_ACTION =
-	/^ {6}(?:- | {2})uses:\s*['"]?\.\/(\.github\/actions\/[A-Za-z0-9._-]+)\/?['"]?\s*$/;
 const JOB_KEY = /^ {2}([A-Za-z0-9_][A-Za-z0-9_-]*):\s*(?:#.*)?$/;
 // The only key spelling field(), needsOf() and stepField() read: plain, one per
 // line. A quoted, complex or flow-mapped key would be invisible to them.
@@ -72,46 +73,9 @@ const STEP_HEAD = /^ {6}- [A-Za-z_][A-Za-z0-9_-]*:(?:\s|$)/;
 const STEP_PROPERTY = /^ {8}[A-Za-z_][A-Za-z0-9_-]*:(?:\s|$)/;
 const BLOCK_SCALAR = /^[>|][-+]?$/;
 
-/** Returns the column of the first non-space character, or -1 for a blank line. */
-function indentOf(line) {
-	if (line.trim() === '') return -1;
-	return line.length - line.trimStart().length;
-}
-
-/** True for a full-line YAML comment. */
-function isComment(line) {
-	return line.trimStart().startsWith('#');
-}
-
 /** Escapes a literal for use inside a RegExp. */
 function escapeRegExp(value) {
 	return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-/** Throws a loader error that names the pipeline. */
-function fail(message) {
-	throw new Error(`[ci-pipeline] ${message}`);
-}
-
-/**
- * Drops trailing blank lines, and trailing comments indented at most `maxIndent`,
- * which belong to whatever follows.
- * @param {string[]} lines
- * @param {number} maxIndent
- * @returns {string[]}
- */
-function trimTrailing(lines, maxIndent) {
-	let end = lines.length;
-	while (end > 0) {
-		const line = lines[end - 1];
-		const ind = indentOf(line);
-		if (ind === -1 || (isComment(line) && ind <= maxIndent)) {
-			end--;
-			continue;
-		}
-		break;
-	}
-	return lines.slice(0, end);
 }
 
 /**
@@ -439,72 +403,7 @@ function blockExits(block, code) {
 
 // ======================================
 // ======================================
-// ======= 4/ Inline Composite Actions ==
-// ======================================
-// ======================================
-
-/**
- * Returns the steps of a composite action file, re-indented from the action's
- * four-space step column to a job's six.
- * @param {string} text Action YAML.
- * @param {string} rel The path to report.
- * @returns {string[]}
- */
-function compositeSteps(text, rel) {
-	const lines = text.split('\n');
-	if (!/^ {2}using:\s*['"]?composite['"]?\s*$/m.test(text))
-		fail(`${rel} is not a composite action`);
-	const at = lines.findIndex((line) => /^ {2}steps:\s*$/.test(line));
-	if (at < 0) fail(`${rel} has no runs.steps block at two spaces`);
-	const body = [];
-	for (let index = at + 1; index < lines.length; index++) {
-		const line = lines[index];
-		const ind = indentOf(line);
-		if (ind !== -1 && ind <= 2 && !isComment(line)) break;
-		body.push(line);
-	}
-	const kept = trimTrailing(body, 2);
-	if (!kept.some((line) => /^ {4}- /.test(line))) fail(`${rel} declares no step`);
-	return kept.map((line) => (line.trim() === '' ? '' : `  ${line}`));
-}
-
-/**
- * Follows every local composite action a workflow text runs, inserting the
- * action's steps after the step that calls it.
- * @param {string} text Workflow YAML.
- * @param {string} rel The workflow path, for errors.
- * @param {(actionRel: string, caller: string) => string} readAction Reads an action file.
- * @returns {string}
- */
-function inlineActions(text, rel, readAction) {
-	const lines = text.split('\n');
-	const out = [];
-	for (let index = 0; index < lines.length; index++) {
-		out.push(lines[index]);
-		const call = LOCAL_ACTION.exec(lines[index]);
-		if (!call) continue;
-		// The call step ends at the next step head or any line at or above it.
-		let end = index + 1;
-		while (end < lines.length) {
-			const ind = indentOf(lines[end]);
-			if (ind !== -1 && !isComment(lines[end]) && ind <= 6) break;
-			end++;
-		}
-		while (end > index + 1 && (indentOf(lines[end - 1]) === -1 || isComment(lines[end - 1]))) end--;
-		for (let copy = index + 1; copy < end; copy++) out.push(lines[copy]);
-		const actionRel = `${call[1]}/action.yml`;
-		const steps = compositeSteps(readAction(actionRel, rel), actionRel);
-		if (steps.some((line) => LOCAL_ACTION.test(line)))
-			fail(`${actionRel} runs another local action; the loader inlines one level only`);
-		out.push('', `      # ci-pipeline: steps of ${actionRel}`, ...steps);
-		index = end - 1;
-	}
-	return out.join('\n');
-}
-
-// ======================================
-// ======================================
-// ======= 5/ Load A Pipeline ===========
+// ======= 4/ Load A Pipeline ===========
 // ======================================
 // ======================================
 
@@ -525,7 +424,7 @@ function open(root) {
 			if (!fs.existsSync(abs)) fail(`${rel} (run from ${caller}) does not exist`);
 			const text = fs.readFileSync(abs, 'utf8');
 			if (text.trim() === '') fail(`${rel} (run from ${caller}) is empty`);
-			actionFiles.set(rel, text);
+			actionFiles.set(rel, expandEnvironment(text));
 		}
 		return actionFiles.get(rel);
 	};
@@ -537,7 +436,7 @@ function open(root) {
 		const text = fs.readFileSync(abs, 'utf8');
 		if (text.trim() === '') fail(`${rel} (called from ${caller}) is empty`);
 		if (!/^jobs:\s*$/m.test(text)) fail(`${rel} has no top-level jobs: block`);
-		return text;
+		return expandEnvironment(text);
 	};
 
 	/** Loads ci.yml and every workflow it calls, depth first, in call order. */

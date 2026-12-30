@@ -20,6 +20,7 @@ const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 const repoPaths = require('#paths');
 const products = require('#products');
+const pipeline = require(repoPaths.abs('tools.test', 'ci-pipeline.cjs'));
 const { environmentLines, expandEnvironment } = require(
 	repoPaths.abs('tools.ci', 'runner/paths-env.cjs')
 );
@@ -60,4 +61,52 @@ test('a workflow text is read with the paths its steps get', () => {
 		`run: node ${repoPaths.rel('tools.test')}/x.cjs \${{ env.OTHER }} "$P_TOOLS"`
 	);
 	assert.throws(() => expandEnvironment('${{ env.P_GONE }}'), /P_GONE names no path id/);
+});
+
+/** Opens a checkout of one entry and one box, whose job runs the given steps. */
+function pipelineOf(t, steps, actions) {
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'repo-paths-pipeline-'));
+	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+	const workflows = repoPaths.rel('github.workflows');
+	const files = {
+		[`${workflows}/ci.yml`]: `jobs:\n  box:\n    uses: ./${workflows}/ci-box.yml\n`,
+		[`${workflows}/ci-box.yml`]: `jobs:\n  test:\n    runs-on: x\n    steps:\n${steps.map((step) => `      - ${step}\n`).join('')}`
+	};
+	for (const [name, text] of Object.entries(actions))
+		files[repoPaths.rel('github', `actions/${name}/action.yml`)] = text;
+	for (const [relative, text] of Object.entries(files)) {
+		fs.mkdirSync(path.dirname(path.join(root, relative)), { recursive: true });
+		fs.writeFileSync(path.join(root, relative), text);
+	}
+	return pipeline.open(root);
+}
+
+const calls = (name) => `uses: ./${repoPaths.rel('github', `actions/${name}`)}`;
+const SCRIPT_ACTION = "runs:\n  using: 'node24'\n  main: index.cjs\n";
+
+test('the pipeline loader reads the paths of a step and of the action it runs', (t) => {
+	const opened = pipelineOf(
+		t,
+		[calls('paths'), 'run: node ${{ env.P_TOOLS_TEST }}/a.cjs', calls('build')],
+		{
+			paths: SCRIPT_ACTION,
+			build: `runs:\n  using: composite\n  steps:\n    - ${calls('paths')}\n    - run: node \${{ env.P_TOOLS }}/b.cjs\n`
+		}
+	);
+	const body = opened.job('test');
+	assert.ok(body.includes(`node ${repoPaths.rel('tools.test')}/a.cjs`));
+	assert.ok(body.includes(`node ${repoPaths.rel('tools')}/b.cjs`));
+	assert.equal(pipeline.steps(body).length, 5);
+});
+
+test('the pipeline loader still refuses an action whose steps it cannot show', (t) => {
+	const nested = `runs:\n  using: composite\n  steps:\n    - ${calls('inner')}\n`;
+	assert.throws(
+		() => pipelineOf(t, [calls('a')], { a: 'runs:\n  using: docker\n' }).files(),
+		/is not a composite action/
+	);
+	assert.throws(
+		() => pipelineOf(t, [calls('a')], { a: nested, inner: nested }).files(),
+		/inlines one level only/
+	);
 });
