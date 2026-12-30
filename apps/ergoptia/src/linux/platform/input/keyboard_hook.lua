@@ -484,6 +484,18 @@ function _locks.toggle_word(emit, locked)
 	return false, "the CapsLock key could not be emitted: " .. _locks.describe_failure(emitted), unchanged == true
 end
 
+--- Unlocks the CapsLock a session locked while the output that locked it still
+--- opens, then forgets the hold whatever the answer: the output goes with the capture.
+--- @param reason string Why the hook ends it: the session is told.
+function _locks.end_word_with_capture(reason)
+	local word = _locks.word
+	if not word then return end
+	-- A keymap refresh may have started the capture state again, without the lock.
+	if word.owned and not XkbCapture.caps_locked() then pcall(_locks.capture_tap) end
+	local called, ended = pcall(_locks.end_word, true, reason)
+	if not called or not ended then _locks.end_word(false, reason) end
+end
+
 --- Ends the session's hold on CapsLock.
 --- @param unlock boolean Whether to unlock a CapsLock the session locked.
 --- @param reason string|nil When the hook ends it, why: the session is told.
@@ -4003,6 +4015,8 @@ end
 local function _retire_source_transaction(tx, reason)
 	local settled = true
 	if tx.authority then
+		-- First, while the daemon's device can still carry the unlock.
+		if _capture_session == tx.session then _locks.end_word_with_capture("keyboard capture retired") end
 		for _, lease in ipairs(tx.cleanup) do
 			local called, acknowledged = pcall(_input_reader_ports.retire_source, lease)
 			settled = called and acknowledged == true and settled
@@ -4034,8 +4048,6 @@ local function _retire_source_transaction(tx, reason)
 			_source_recovery.forget_capture()
 			_pending_events = {}
 			_absolute_motion.reset()
-			-- The output is retired too: the session hears that its CapsLock is lost.
-			_locks.end_word(false, "keyboard capture retired")
 		end
 	elseif _source_transaction_current(tx) and type(tx.emergency) == "function" then
 		-- Existing unmanaged recorder backends have no native source lease. They

@@ -10,7 +10,9 @@
 --- ROOT CAUSE ENCODED:
 --- The keys the engine had swallowed stayed so in the next capture, which lost
 --- the first press of each, and a CapsWord session went on without its lock. Both
---- cases named so are RED on that code.
+--- cases named so are RED on that code. Then the session heard of it, but the
+--- desktop kept the Caps Lock the session had locked: every later letter came out
+--- in capitals.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -52,19 +54,48 @@ helpers.describe("keyboard hook: after a retired capture", function()
 		end)
 	end)
 
-	helpers.it("tells a CapsWord session that its Caps Lock is gone", function()
+	--- Retires the capture of a session that locked Caps Lock.
+	--- @param forgets boolean Whether the refresh starts the layout's state again.
+	--- @param emit_unlock function Answers for the key that unlocks.
+	--- @param check function Receives (session, desktop's Caps Lock, what the session was told).
+	local function retire_locked(forgets, emit_unlock, check)
 		Dispatch.session({}, function(s)
-			local locked, lost, written = false, {}, 0
-			s.on.layout.caps_locked = function() return locked end
+			local captured, desktop, lost, written = false, false, {}, 0
+			s.on.layout.caps_locked = function() return captured end
 			s.on.layout.process = function(base, code, value)
-				if code == CAPS_LOCK and value == 1 then locked = not locked end
+				if code == CAPS_LOCK and value == 1 then captured = not captured end
 				return base(code, value)
 			end
-			local function emit() written = written + 1; return true end
+			local function emit()
+				written = written + 1
+				if written > 1 then
+					local ok, outcome = emit_unlock(s)
+					if ok ~= true then return ok, outcome end
+				end
+				desktop = not desktop
+				return true
+			end
 			assert_eq(s.hook.lock_caps_for_word(emit, function(reason) lost[#lost + 1] = reason end), true)
+			assert_eq(desktop, true)
+			if forgets then captured = false end
 			retire(s)
+			check(s, desktop, lost)
+		end)
+	end
+
+	helpers.it("unlocks the Caps Lock of a CapsWord session before its keyboard goes", function()
+		for _, forgets in ipairs({ false, true }) do
+			local open
+			retire_locked(forgets, function(s) open = s.writer.is_open(); return true end, function(s, desktop, lost)
+				assert_eq({ desktop, open }, { false, true }, "forgets " .. tostring(forgets))
+				assert_eq({ s.hook.caps_word_lock_held(), lost }, { false, { "keyboard capture retired" } })
+			end)
+		end
+	end)
+
+	helpers.it("tells a CapsWord session once that its Caps Lock is gone, though the unlock was refused", function()
+		retire_locked(false, function() return false, { kind = "refused" } end, function(s, _, lost)
 			assert_eq({ s.hook.caps_word_lock_held(), lost }, { false, { "keyboard capture retired" } })
-			assert_eq(written, 1, "nothing is written on the output that was retired too")
 		end)
 	end)
 
