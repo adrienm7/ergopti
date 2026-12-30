@@ -21,7 +21,7 @@ import urllib.parse
 # boot creates it and the updater only sends conditional requests when it exists.
 _APP_DIRS = tomllib.loads(
     (
-        pathlib.Path(__file__).resolve().parents[4] / "_shared/core/fs/data/paths/app_dirs.toml"
+        pathlib.Path(__file__).resolve().parents[4] / "common/core/fs/data/paths/app_dirs.toml"
     ).read_text(encoding="utf-8")
 )
 # The folder is the application name of manifest/products.json, the field [app] names.
@@ -269,7 +269,7 @@ def main():
                         "ERGOPTI_NATIVE_UPDATER_URL": f"https://127.0.0.1:{server.server_port}/{mode}",
                         "XDG_CONFIG_HOME": str(case_root / "config"),
                         "XDG_CACHE_HOME": str(case_root / "cache"),
-                        "LUA_PATH": "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;",
+                        "LUA_PATH": "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;",
                     }
                 )
                 try:

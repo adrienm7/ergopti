@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/context.lua
+--- common/dictionary/engine/words/context.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, What Stands Before The Cursor (Shared)

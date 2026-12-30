@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Key Combination Label Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/tap_hold/combination_labels.json through the real
+; Replays common/tests/corpus/tap_hold/combination_labels.json through the real
 ; menu rows (KeyCombinationRows): a pair Windows offers sits in the list of its
 ; first key's hand, under that key's label, named by both keys' labels; a pair of
 ; another driver's keys is not offered.
@@ -14,7 +14,7 @@
 
 
 _CTHL_Vectors() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\tap_hold\combination_labels.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\tap_hold\combination_labels.json", "UTF-8"))
 	return Corpus["vectors"]
 }
 

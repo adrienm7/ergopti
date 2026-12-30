@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/init.lua
+--- common/dictionary/engine/init.lua
 
 --- ==============================================================================
 --- MODULE: Dictionary Layer (Shared)
@@ -6,7 +6,7 @@
 --- The offline, deterministic autocorrection and word completion of
 --- {ergoptia.docs}/design/dictionary-autocorrect.md, used by the macOS and Linux drivers.
 --- The Windows port is windows/dictionary/engine/dictionary.ahk; both are held
---- to _shared/tests/corpus/dictionary/dictionary_vectors.json.
+--- to common/tests/corpus/dictionary/dictionary_vectors.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Lowest priority: the drivers ask this layer only when no hotstring fired
@@ -75,7 +75,7 @@ local function checked_constants(constants)
 end
 
 --- Creates an engine over the dictionaries of `languages`.
---- @param opts table { data_dir = "<_shared>/dictionary/data", languages = {...}, constants = table,
+--- @param opts table { data_dir = "<common>/dictionary/data", languages = {...}, constants = table,
 ---   read_file = function(path): string|nil, the driver's file reader }
 --- @return table
 function M.new(opts)
@@ -113,7 +113,7 @@ end
 
 
 --- The matcher of the shipped exclusions (terminals, code editors) on one
---- platform: excluded_apps.json has the schema of _shared/data/secure_apps.json
+--- platform: excluded_apps.json has the schema of common/data/secure_apps.json
 --- and the same identities, so it reuses that matcher and its validation.
 --- @param data_dir string
 --- @param platform string "windows", "macos" or "linux".

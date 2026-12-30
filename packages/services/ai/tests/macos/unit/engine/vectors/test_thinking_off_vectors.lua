@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Thinking-Off Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/thinking_off_vectors.json through the
---- shared resolver (_shared/ai/engine/policy/thinking_off.lua), which macOS and Linux
+--- Replays common/tests/corpus/llm/thinking_off_vectors.json through the
+--- shared resolver (common/ai/engine/policy/thinking_off.lua), which macOS and Linux
 --- use and the AutoHotkey port replays too: id normalization, globs, the deep
 --- merge, every family through every provider dialect, the HTTP 400 refusal
 --- of an added field, and the refusal of a malformed table.

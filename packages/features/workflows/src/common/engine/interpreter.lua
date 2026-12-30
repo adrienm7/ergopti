@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/workflows/interpreter.lua
+--- common/shortcuts/engine/workflows/interpreter.lua
 
 --- ==============================================================================
 --- MODULE: User Workflow Interpreter (Shared)
@@ -8,7 +8,7 @@
 --- command…), complete(result) feeds its outcome back, abort() stops it. The
 --- macOS and Linux runner (runner.lua) drives it over timers; the AutoHotkey
 --- port follows the same contract, and
---- _shared/tests/corpus/workflows/interpreter_vectors.json pins every effect
+--- common/tests/corpus/workflows/interpreter_vectors.json pins every effect
 --- and outcome.
 ---
 --- FEATURES & RATIONALE:

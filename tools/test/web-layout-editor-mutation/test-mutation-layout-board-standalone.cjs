@@ -27,8 +27,8 @@ const vm = require('node:vm');
 const { shared } = require('../../lib/paths.cjs');
 
 const SITE = 'https://ergopti.fr/dev';
-const EDITOR = `${SITE}/drivers/_shared/ui/layout_editor/index.html`;
-const SHARED = `${SITE}/drivers/_shared`;
+const EDITOR = `${SITE}/drivers/common/ui/layout_editor/index.html`;
+const SHARED = `${SITE}/drivers/common`;
 const XKB = `${SITE}/ergopti/linux/xkb_generation/data`;
 const REGISTRY = `${SITE}/layouts/registry`;
 const plain = (value) => JSON.parse(JSON.stringify(value));

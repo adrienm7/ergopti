@@ -1,4 +1,4 @@
---- _shared/ai/engine/runtimes/server_lifecycle.lua
+--- common/ai/engine/runtimes/server_lifecycle.lua
 
 --- ==============================================================================
 --- MODULE: Local Model Server Lifecycle

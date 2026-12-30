@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/studio_store.lua
+--- common/layouts/engine/composer/studio_store.lua
 
 --- ==============================================================================
 --- MODULE: Ergopti Studio Layout Store
@@ -16,7 +16,7 @@
 ---    the Lua JSON model cannot hold (null cells of a key row) is never
 ---    rewritten.
 --- 2. Bounded: an id matches the shared pattern, a layout and the number of
----    layouts are bounded (_shared/layouts/data/defaults.json studio).
+---    layouts are bounded (common/layouts/data/defaults.json studio).
 --- 3. Fail fast: an unreadable or malformed store refuses every operation
 ---    with a stable code, and is never replaced by a save, so a damaged file
 ---    cannot silently lose the user's other layouts.
@@ -32,7 +32,7 @@
 ---    a crash (layout_editor/workspace.js owns its content).
 --- 7. The generic Windows layout installer the editor puts in a Windows
 ---    package, for the same reason as the corpus tables: setup_stub reads its
----    own file of _shared (setup_stub_file, within its bound) for the page,
+---    own file of common (setup_stub_file, within its bound) for the page,
 ---    which checks it against the size and SHA-256 its build recorded. It is
 ---    never carried inside a script (antivirus heuristics flag an executable
 ---    encoded in JavaScript).
@@ -60,7 +60,7 @@ M.SCHEMA = 1
 -- ===========================
 
 --- Validates the studio table of the shared layout defaults.
---- @param layout_defaults table Decoded _shared/layouts/data/defaults.json.
+--- @param layout_defaults table Decoded common/layouts/data/defaults.json.
 --- @return table|nil settings { folder, file, id_pattern, id_max_length,
 ---   max_layouts, max_layout_bytes, corpus_folder, corpus_prefix,
 ---   corpus_id_pattern, max_corpus_bytes, profile_file, max_profile_bytes,

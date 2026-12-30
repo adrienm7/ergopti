@@ -187,7 +187,7 @@ test('met-11: an incomplete macOS manifest says so until a complete one lands', 
 });
 
 test('actual Lua fresh then cache JavaScript executes without rolling back state', () => {
-	const luaInput = `package.path='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;'..package.path
+	const luaInput = `package.path='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;'..package.path
 local json=require('core.text.engine.json')
 require('tests.support.metrics.delivery_fixture')(true,function(dashboard,state,evaluations,errors,successes,pending)
  evaluations[1].done('function')
@@ -253,7 +253,7 @@ test('actual Lua category edit survives an older bootstrap and fresh responses s
 	const lua = spawnSync('lua', ['-'], {
 		cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
 		encoding: 'utf8',
-		input: `package.path='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;'..package.path
+		input: `package.path='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;'..package.path
 local json=require('core.text.engine.json')
 require('tests.support.metrics.delivery_fixture')(true,function(dashboard,state,evaluations,errors,successes,pending)
  package.loaded['hs.json'].encode=json.encode
@@ -316,7 +316,7 @@ test('actual Lua application dictionaries retain prototype-named keys in the loa
 	const lua = spawnSync('lua', ['-'], {
 		cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
 		encoding: 'utf8',
-		input: `package.path='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;'..package.path
+		input: `package.path='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;'..package.path
 local json=require('core.text.engine.json')
 require('tests.support.metrics.delivery_fixture')(true,function(dashboard,state,evaluations,errors,successes,pending)
  local names={'Editor','constructor','toString','__proto__'}
@@ -555,7 +555,7 @@ test('defensive order control exposes native publishers only after the final ext
  */
 function readingStyle(font, spacing) {
 	const css = fs.readFileSync(
-		path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui/theme.css'),
+		path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/theme.css'),
 		'utf8'
 	);
 	const rule = (attribute, value) => {

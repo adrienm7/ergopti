@@ -18,8 +18,8 @@ const { spawnSync } = require('node:child_process');
 const { load } = require('../helpers/memory-sandbox.cjs');
 const { appPath } = require('../../../lib/paths.cjs');
 
-const SOURCE = appPath('_shared/core/logger/data/log_export.toml');
-const LUA = appPath('_shared/core/logger/engine/log_export_data.lua');
+const SOURCE = appPath('common/core/logger/data/log_export.toml');
+const LUA = appPath('common/core/logger/engine/log_export_data.lua');
 const AHK = appPath('windows/_generated/log_export_data.ahk');
 
 /** A TOML basic string: JSON escapes are all valid TOML escapes. */
@@ -74,7 +74,7 @@ test('the Lua data is a table of the archive settings and rules in order', () =>
 		),
 		lua
 	);
-	assert.ok(lua.startsWith('--- _shared/core/logger/engine/log_export_data.lua\n'));
+	assert.ok(lua.startsWith('--- common/core/logger/engine/log_export_data.lua\n'));
 	assert.equal(logs.at(-1), '[OK] log export data generated: 3 day(s), 2 scrub rule(s).');
 });
 

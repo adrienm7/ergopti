@@ -138,7 +138,7 @@ const ratio = union.size === 0 ? 0 : (shared.length / union.size) * 100;
 //                    Nine paths became shared at once and the union SHRANK, so
 //                    the twelve "missing ui/*" were never twelve gaps — they
 //                    were one structural choice. Page names come from
-//                    _shared/ui/, the canonical set, rather than from what this
+//                    common/ui/, the canonical set, rather than from what this
 //                    driver happened to call them.
 //
 //   25/47 (53.2 %) — measured 2026-08-04, and the ratchet had been carrying two
@@ -158,7 +158,7 @@ const ratio = union.size === 0 ? 0 : (shared.length / union.size) * 100;
 //                    grew with the shared count, which is the only shape of
 //                    growth this ratchet permits.
 //   29/52 (55.8 %) — ui/error_dialog, the host of the shared error window
-//                    (_shared/ui/error_dialog/), born on all three drivers at
+//                    (common/ui/error_dialog/), born on all three drivers at
 //                    once: the union grew with the shared count again. Measured,
 //                    and tightened to the measurement (the ratchet carried two
 //                    paths of slack).
@@ -306,7 +306,7 @@ const testsShared = [...testsUnion]
 // ── The canonical features, the third measurement this gate never had ───────
 //
 // Comparing the drivers to EACH OTHER says nothing about a feature none of them
-// has, and cannot tell a deliberate absence from an oversight. _shared/core/
+// has, and cannot tell a deliberate absence from an oversight. common/core/
 // features.json is the machine-readable canonical list — it existed only as
 // prose in TODO.md until 2026-08-03, which is why Convention S ("every canonical
 // folder exists on every driver, with a reason where it is unimplemented") had
@@ -317,7 +317,7 @@ const testsShared = [...testsUnion]
 // `modules/<name>/`, and ten of the 25 are windows that live in `ui/`. A feature
 // the user OPERATES is a module; one the user LOOKS AT is a window.
 const CANONICAL = JSON.parse(
-	fs.readFileSync(appPath('_shared', 'core', 'features.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'core', 'features.json'), 'utf8')
 ).features;
 
 /** True when `dir` contains at least one driver source file, at any depth. */
@@ -381,7 +381,7 @@ const canonicalNowhere = CANONICAL.filter((f) => !DRIVERS.some((d) => hasFeature
 //
 // One entry per measured path or canonical feature, naming the drivers that
 // hold it: `tree:<path>` for the architecture, `tests:<path>` for the tests/
-// trees and `canonical:<tree>/<name>` for _shared/core/features.json (`none`
+// trees and `canonical:<tree>/<name>` for common/core/features.json (`none`
 // when no driver ships it). The measurement must equal the ledger, so a
 // regression and an unrelated fix can no longer cancel out, and a failure
 // names the path. The two directions of a difference differ in who records it:
@@ -483,7 +483,7 @@ for (const d of differences) {
 
 if (process.argv.includes('--measure')) {
 	console.log(
-		`canonical features (_shared/core/features.json): ${canonicalOnAll.length} on all three, ` +
+		`canonical features (common/core/features.json): ${canonicalOnAll.length} on all three, ` +
 			`${canonicalPartial.length} partial, ${canonicalNowhere.length} nowhere`
 	);
 	for (const f of canonicalPartial) {

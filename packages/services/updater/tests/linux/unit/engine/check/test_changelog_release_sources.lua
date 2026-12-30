@@ -13,7 +13,7 @@
 local helpers = require("tests.helpers")
 
 local DRIVER_ROOT = helpers.driver_root()
-local SHARED_ROOT = DRIVER_ROOT .. "/../_shared"
+local SHARED_ROOT = DRIVER_ROOT .. "/../common"
 
 --- Reads one shared file as bytes.
 --- @param relative string Path below _shared.

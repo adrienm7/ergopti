@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Tap-Hold Shared Defaults — Documented Lifecycle Guard
  * DESCRIPTION:
- * _shared/tap_hold/data/defaults.toml is read at runtime, on every boot, by all three
+ * common/tap_hold/data/defaults.toml is read at runtime, on every boot, by all three
  * drivers. The documentation said the opposite.
  *
  * ROOT CAUSE ENCODED:
@@ -50,7 +50,7 @@ const toml = require('smol-toml');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DEFAULTS = appPath('_shared/tap_hold/data/defaults.toml');
+const DEFAULTS = appPath('common/tap_hold/data/defaults.toml');
 
 const errors = [];
 const read = (rel) => fs.readFileSync(appPath(rel), 'utf8');
@@ -99,10 +99,7 @@ for (const l of LOADERS) {
 // becomes legal again the day it becomes true.
 const loadersStillRead = errors.length === 0;
 
-const DOCS = [
-	'_shared/settings/data/config_schema/SCHEMA.md',
-	'_shared/tap_hold/data/defaults.toml'
-];
+const DOCS = ['common/settings/data/config_schema/SCHEMA.md', 'common/tap_hold/data/defaults.toml'];
 
 const FALSE_CLAIMS = [
 	/no runtime merge/i,
@@ -198,7 +195,7 @@ if (errors.length > 0) {
 }
 
 console.log(
-	`\x1b[32m[OK] all ${LOADERS.length} driver(s) read _shared/tap_hold/data/defaults.toml at runtime, ` +
+	`\x1b[32m[OK] all ${LOADERS.length} driver(s) read common/tap_hold/data/defaults.toml at runtime, ` +
 		`no document claims otherwise, and both namespaces cover the same ${KEY_MAP.length} physical key(s) ` +
 		`(${KNOWN_UNPAIRED.size} recorded as deliberately unpaired).\x1b[0m`
 );

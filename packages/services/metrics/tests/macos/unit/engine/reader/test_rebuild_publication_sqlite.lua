@@ -10,7 +10,7 @@
 
 local function child()
 	local driver, temporary = assert(arg[1]), assert(arg[2])
-	local shared = driver .. "/../_shared"
+	local shared = driver .. "/../common"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared
 		.. "/?/init.lua;" .. package.path
 	require("tests.lua.core_lifecycle.driver_tests").install(driver)

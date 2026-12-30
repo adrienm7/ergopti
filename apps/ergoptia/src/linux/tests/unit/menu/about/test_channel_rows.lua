@@ -322,7 +322,7 @@ helpers.describe("tray (linux): the About submenu owns the updater rows", functi
 	-- read as raw seconds ("Check frequency: 600") with no ticked row.
 	helpers.it("the frequency picker lists the shared presets with translated labels", function()
 		local Json = require("core.text.engine.json")
-		local handle = assert(io.open(helpers.driver_root() .. "/../_shared/updater/data/defaults.json", "rb"))
+		local handle = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
 		local presets = Json.decode(handle:read("*a")).timing.check_interval_presets
 		handle:close()
 		helpers.assert_true(#presets >= 5, "the shared presets must be present")
@@ -531,7 +531,7 @@ end)
 
 --- Independent presentation captured before replacing the native picker.
 local function channel_corpus()
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/menus/update_channel_rows.json", "rb"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/menus/update_channel_rows.json", "rb"))
 	local raw = handle:read("*a")
 	handle:close()
 	return assert(require("core.text.engine.json").decode(raw))
@@ -544,7 +544,7 @@ helpers.describe("tray (linux): published About channel choices", function()
 		local prior = i18n.get
 		local ok, detail = pcall(function()
 			for _, locale in ipairs({ "en", "fr" }) do
-				local handle = assert(io.open(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/" .. locale .. ".json", "rb"))
+				local handle = assert(io.open(helpers.driver_root() .. "/../common/core/i18n/data/locales/" .. locale .. ".json", "rb"))
 				local labels = assert(require("core.text.engine.json").decode(handle:read("*a")))
 				handle:close()
 				i18n.get = function(key) return labels[key] or key end
@@ -626,7 +626,7 @@ end)
 
 --- Reads independent numeric values and snapped caption expectations.
 local function frequency_corpus()
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/menus/update_check_frequency.json", "rb"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/menus/update_check_frequency.json", "rb"))
 	local raw = assert(handle:read("*a"))
 	assert(handle:close())
 	return assert(require("core.text.engine.json").decode(raw))
@@ -873,14 +873,14 @@ local function with_source_command(alternative, callback)
 		local source = debug.getinfo(1, "S").source:gsub("^@", "")
 		local driver = assert(source:match("^(.*)/tests/unit/"))
 		-- Supply only the unrelated header prerequisite from the shipped English catalogue.
-		local header_file = assert(io.open(driver .. "/../_shared/core/i18n/data/locales/en.json", "rb"))
+		local header_file = assert(io.open(driver .. "/../common/core/i18n/data/locales/en.json", "rb"))
 		local header_raw = header_file:read("*a")
 		assert(header_file:close())
 		local header_labels = assert(require("core.text.engine.json").decode(assert(header_raw)))
 		local header_brand = assert(header_labels["menu.builder.active_brand"])
 		assert(type(header_brand) == "string" and header_brand ~= "" and header_brand ~= "menu.builder.active_brand")
 		labels["menu.builder.active_brand"] = header_brand
-		package.loaded["core.fs.engine.paths"] = { shared = function(relative) return driver .. "/../_shared/" .. relative end }
+		package.loaded["core.fs.engine.paths"] = { shared = function(relative) return driver .. "/../common/" .. relative end }
 		package.loaded["updater.engine.version"] = { identity = function()
 			return {kind = "local", version = "", commit = "known"}
 		end }
@@ -913,7 +913,7 @@ local function with_source_command(alternative, callback)
 			declaration[1].i18n = "common.restore_recommended"
 			declaration[1].disabled_reason_key = "common.clear_to_system"
 		end
-		local handle = assert(io.open(driver .. "/../_shared/updater/data/defaults.json", "rb"))
+		local handle = assert(io.open(driver .. "/../common/updater/data/defaults.json", "rb"))
 		local timing = require("core.text.engine.json").decode(assert(handle:read("*a"))).timing
 		assert(handle:close())
 		local up = { get_channel = function() return "dev" end, set_channel = effect,
@@ -1049,7 +1049,7 @@ end
 
 helpers.describe("About version separator shared fragment (Linux)", function()
 	helpers.it("retains actual rendered version-separator-channel order", function()
-		local handle = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/menus/about_version_separator.json", "rb"))
+		local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/menus/about_version_separator.json", "rb"))
 		local expected = assert(require("core.text.engine.json").decode(handle:read("*a"))); assert(handle:close())
 		helpers.assert_eq(require("menu.engine.manifest_menu").get_root()[expected.section], expected.rows)
 		local rows = submenu_of(build((fake_updater("dev"))), "menu.about.title")

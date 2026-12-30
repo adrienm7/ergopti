@@ -199,8 +199,8 @@ helpers.describe("layouts.engine.layers.terminators: the pause gate is not here"
 			helpers.read_driver_source("Hammerspoon-local re-export of the shared terminator catalogue")
 
 		local shared_fh = io.open(helpers.shared("layouts/engine/layers/terminators.lua"), "r")
-		helpers.assert_true(shared_fh ~= nil, "_shared/layouts/engine/layers/terminators.lua must be readable")
-		sources["_shared/layouts/engine/layers/terminators.lua"] = shared_fh:read("*a")
+		helpers.assert_true(shared_fh ~= nil, "common/layouts/engine/layers/terminators.lua must be readable")
+		sources["common/layouts/engine/layers/terminators.lua"] = shared_fh:read("*a")
 		shared_fh:close()
 
 		local checked = 0

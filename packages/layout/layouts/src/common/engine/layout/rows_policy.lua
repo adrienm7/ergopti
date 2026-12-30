@@ -1,11 +1,11 @@
--- _shared/layouts/engine/layout/rows_policy.lua
+-- common/layouts/engine/layout/rows_policy.lua
 -- ============================================================================
 -- MODULE: Layout Rows Policy
 -- DESCRIPTION:
 -- The four physical rows a layout emulation types, each behind its own [layout]
 -- switch (emulate_<row>, declared in the features manifest): which keys each
 -- row holds, read from the shared physical-key registry, and whether a row is
--- emulated. Twin of _shared/settings/data/features/layout_rows_policy.ahk; both replay
+-- emulated. Twin of common/settings/data/features/layout_rows_policy.ahk; both replay
 -- tests/corpus/layouts/layout_rows.json. Only Windows emulates a layout today,
 -- so macOS and Linux use it to state the rows their menus gray.
 -- ============================================================================
@@ -18,7 +18,7 @@ M.IDS = { "number_row", "top_row", "home_row", "bottom_row" }
 --- The character keys of each emulated row, from the physical-key registry:
 --- the alphanumeric keys that type a character (no layout-independent Send
 --- name) on ISO rows 1 to 4, left to right.
---- @param registry table Decoded _shared/layouts/data/keycodes/physical_keys.json.
+--- @param registry table Decoded common/layouts/data/keycodes/physical_keys.json.
 --- @param is_null function Tells a decoded JSON null apart (the decoder's own sentinel). Required:
 ---   a lossless decode keeps `ahk_send: null` as a sentinel, and read as a Send name it removes
 ---   every key from its row, so every row switch would be ignored.

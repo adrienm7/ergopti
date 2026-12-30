@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Fails when driver code spells a log file-name prefix itself instead of
  * reading it from the generated application-folders data
- * (_shared/core/fs/data/paths/app_dirs.toml, emitted by codegen-app-dirs.cjs).
+ * (common/core/fs/data/paths/app_dirs.toml, emitted by codegen-app-dirs.cjs).
  *
  * ROOT CAUSE ENCODED:
  * The dated names were rebuilt from literals in about twenty files across the
@@ -38,7 +38,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 
 const registry = toml.parse(
-	fs.readFileSync(appPath('_shared/core/fs/data/paths/app_dirs.toml'), 'utf8')
+	fs.readFileSync(appPath('common/core/fs/data/paths/app_dirs.toml'), 'utf8')
 );
 const FILES = registry.logs.files;
 const UNIFIED = FILES.unified_prefix;
@@ -46,7 +46,7 @@ const ERRORS = FILES.errors_prefix;
 
 // The generated owners, which are the only files allowed to spell the names.
 const GENERATED_OWNERS = [
-	'_shared/core/fs/engine/app_dirs.lua',
+	'common/core/fs/engine/app_dirs.lua',
 	'windows/_generated/app_dirs.ahk',
 	'macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift'
 ];
@@ -55,7 +55,7 @@ const SCANNED_ROOTS = [
 	{ dir: appPath('macos'), rel: 'apps/ergoptia/src/macos' },
 	{ dir: appPath('windows'), rel: 'apps/ergoptia/src/windows' },
 	{ dir: appPath('linux'), rel: 'apps/ergoptia/src/linux' },
-	{ dir: appPath('_shared'), rel: 'apps/ergoptia/src/_shared' },
+	{ dir: appPath('common'), rel: 'apps/ergoptia/src/common' },
 	{ dir: path.join(ROOT, 'tools', 'codegen'), rel: 'tools/codegen' }
 ];
 
@@ -232,7 +232,7 @@ console.log(
 function assertManagedWindowsRuntimeContract() {
 	const assert = require('node:assert/strict');
 	const vm = require('node:vm');
-	const source = fs.readFileSync(appPath('_shared/core/fs/data/paths/app_dirs.toml'), 'utf8');
+	const source = fs.readFileSync(appPath('common/core/fs/data/paths/app_dirs.toml'), 'utf8');
 	const generator = fs.readFileSync(
 		path.join(ROOT, 'tools/codegen/app/codegen-app-dirs.cjs'),
 		'utf8'
@@ -244,7 +244,7 @@ function assertManagedWindowsRuntimeContract() {
 		const writes = new Map();
 		const messages = [];
 		let refusal = false;
-		const sourcePath = appPath('_shared/core/fs/data/paths/app_dirs.toml');
+		const sourcePath = appPath('common/core/fs/data/paths/app_dirs.toml');
 		const filesystem = {
 			readFileSync(filename, encoding) {
 				assert.equal(filename, sourcePath);
@@ -405,7 +405,7 @@ function assertManagedWindowsRuntimeContract() {
 	// errors or bootstrap name here would delete a live log on every boot.
 	const retired = declared.logs.files.retired_topical_logs;
 	const generatedLists = {
-		'_shared/core/fs/engine/app_dirs.lua': `retired_topical_logs = { ${retired.map((n) => `"${n}"`).join(', ')} }`,
+		'common/core/fs/engine/app_dirs.lua': `retired_topical_logs = { ${retired.map((n) => `"${n}"`).join(', ')} }`,
 		'windows/_generated/app_dirs.ahk': `AppDirsRetiredTopicalLogs() {\n\treturn [${retired.map((n) => `"${n}"`).join(', ')}]\n}`,
 		'macos/launcher/Sources/ErgoptiPlus/AppDirs.generated.swift': `let kRetiredTopicalLogNames: Set<String> = [\n${retired.map((n) => `\t"${n}",\n`).join('')}]`
 	};

@@ -209,7 +209,7 @@ function ignoreMounts(text, mounts, appDir) {
 
 /**
  * Points prose at the package: every moved file, and every moved folder that
- * was not split, named by its full path or from its app folder (`_shared/…`,
+ * was not split, named by its full path or from its app folder (`common/…`,
  * `windows/…`), as the READMEs and the memory write them.
  * @param {string} text A Markdown text.
  * @param {{from: string, to: string}[]} files The file moves.

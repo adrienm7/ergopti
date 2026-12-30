@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/network_name.lua
+--- common/metrics/engine/privacy/network_name.lua
 
 --- ==============================================================================
 --- MODULE: Stored Wi-Fi Names (Shared)

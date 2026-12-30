@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Personal-Info Field Classification (Linux binding)
 --- DESCRIPTION:
---- Reads _shared/hotstrings/data/personal_info/fields.toml — which personal_info fields
+--- Reads common/hotstrings/data/personal_info/fields.toml — which personal_info fields
 --- are secrets, and how much of one may appear on screen — and hands it to the
 --- shared masking function.
 ---
@@ -61,7 +61,7 @@ local _declaration = nil
 
 --- Resolves the absolute path to the shared declaration, through infra.paths.
 ---
---- This used to count three path components up and append "/_shared/…", carrying
+--- This used to count three path components up and append "/common/…", carrying
 --- a comment that infra.paths could not be used because package.path might not
 --- be complete yet. That was not true: this module already requires logger.shim,
 --- toml_codec and personal_info.mask — all from the shared tree — so the path is

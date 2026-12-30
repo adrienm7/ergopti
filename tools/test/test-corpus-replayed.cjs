@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shared Tables Are Replayed By Every OS
  * DESCRIPTION:
- * A shared table of cases (_shared/tests/corpus, tests/common/unit of a package)
+ * A shared table of cases (common/tests/corpus, tests/common/unit of a package)
  * says that several implementations agree. This gate asks who reads each one: some
  * check must, and the tests of every OS must, or corpus-replay-ledger.json says why
  * an OS does not. An entry that is no longer true fails, so the ledger only shrinks.

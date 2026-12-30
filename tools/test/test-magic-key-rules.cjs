@@ -2,9 +2,9 @@
 
 /**
  * The magic key's display rule in the hotstring editor follows the shared one
- * (_shared/hotstrings/data/magic_key.json): the editor's format is the shared
+ * (common/hotstrings/data/magic_key.json): the editor's format is the shared
  * format and it replays the display vectors of
- * _shared/tests/corpus/hotstrings/magic_key_vectors.json that name no locale
+ * common/tests/corpus/hotstrings/magic_key_vectors.json that name no locale
  * key. Every literal marker key the data lists is a locale key whose English
  * text writes the real ★, so the list cannot keep a key that left or changed.
  * The Lua and AutoHotkey twins replay the same vectors in their driver suites.
@@ -20,7 +20,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SHARED = path.join(ROOT, 'apps/ergoptia/src/_shared');
+const SHARED = path.join(ROOT, 'apps/ergoptia/src/common');
 const SCRIPT = path.join(SHARED, 'ui/hotstring_editor/script.js');
 const EVENT_WIRING_MARKER = '// ======= 15/ Event Wiring';
 

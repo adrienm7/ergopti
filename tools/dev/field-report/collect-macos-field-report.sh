@@ -101,8 +101,8 @@ REPO_ROOT="${REPO_ROOT%.}"
 # The collector keeps going after a failed step, but never without the shared
 # identifiers: a missing file stops it here.
 set -e
-# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
 # shellcheck source=macos-field-shell-checks.sh
 . "$REPO_ROOT/tools/dev/field-report/machine/macos-field-shell-checks.sh"
 # shellcheck source=field-report-git.sh
@@ -118,7 +118,7 @@ bash "$REPO_ROOT/tools/dev/run-app/macos-accept-xcode-license.sh" \
 set +e
 # The folders and file names come from their shared declarations, never from
 # a copy here (tools/dev/field-report/field-report-paths.py).
-field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/_shared")" \
+field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/common")" \
 	|| { printf '[field-report] ERROR: cannot resolve the driver folders.\n' >&2; exit 1; }
 eval "${field_paths}"
 # The application folder name, the last name of the default logs folder; the
@@ -261,7 +261,7 @@ finalize() {
 	# Resolved again: the app's first boot can write LogsDirPath during the run,
 	# and the folders read at start then pointed at yesterday's logs (field
 	# report 2026-11-05). Which one is said without the path, which names the home.
-	field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/_shared")" \
+	field_paths="$(python3 "${REPO_ROOT}/tools/dev/field-report/field-report-paths.py" "${REPO_ROOT}/apps/ergoptia/src/common")" \
 		&& eval "${field_paths}"
 	if [ "${LOG_DIR}" = "${LOG_DEFAULT_DIR}" ]; then
 		printf '%-28s default folder\n' "log_folder" >> "${steps}"
@@ -389,7 +389,7 @@ step karabiner sh -c '"/Library/Application Support/org.pqrs/Karabiner-Elements/
 # reasons so a failed signature check names its cause.
 step karabiner_signature sh -c 'codesign --verify --deep --strict --verbose=4 /Applications/Karabiner-Elements.app; echo "codesign exit=$?"; spctl -a -vv /Applications/Karabiner-Elements.app; echo "spctl exit=$?"'
 step memory sh -c 'memory_pressure | tail -1; vm_stat | head -5'
-# The process names of _shared/ai/data/local_servers.json (discovery) too,
+# The process names of common/ai/data/local_servers.json (discovery) too,
 # so a report shows which local API server runs
 step processes sh -c 'pgrep -ilf "$1|$2|ErgoptiPlus|Hammerspoon|karabiner|ollama|omlx|llama-server|local-ai|LM Studio|llmster|Jan" || true' \
 	sh "${ERGOPTI_APP_NAME}" "${ERGOPTI_APP_ENGINE_EXECUTABLE}"

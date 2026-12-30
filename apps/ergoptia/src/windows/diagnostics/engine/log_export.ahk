@@ -6,8 +6,8 @@
 ; The pure half of « Export the logs (zip) »: which files of the logs folders
 ; enter the archive, the archive's name, and the copy of each entry without the
 ; user's typed text. The AutoHotkey port of
-; _shared/core/logger/engine/log_export.lua, replaying the same shared vectors
-; (_shared/tests/corpus/logger/log_export_vectors.json). The I/O lives in
+; common/core/logger/engine/log_export.lua, replaying the same shared vectors
+; (common/tests/corpus/logger/log_export_vectors.json). The I/O lives in
 ; diagnostics/ui/log_export.ahk.
 ;
 ; FEATURES & RATIONALE:
@@ -16,7 +16,7 @@
 ;    bootstrap log written before the logger starts and the crash reports, and
 ;    nothing else in the folder, a user file or a retired topical file.
 ; 2. The scrub rules are generated (_generated/log_export_data.ahk) from
-;    _shared/core/logger/data/log_export.toml, the runtime port of
+;    common/core/logger/data/log_export.toml, the runtime port of
 ;    tools/dev/field-report/field-log-scrub.py: plain markers, so the three drivers withhold
 ;    exactly the same text, and a bundled trigger is withheld too.
 ; ==============================================================================

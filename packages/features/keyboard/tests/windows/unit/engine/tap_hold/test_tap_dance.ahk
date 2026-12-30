@@ -352,7 +352,7 @@ _TTD_LoadOverDefaults(Text, Told) {
 	_TapHoldUnknownHoldNotify := (Message) => Told.Push(Message)
 	try {
 		FileAppend(Text, Path, "UTF-8-RAW")
-		return LoadTapHoldToml(Path, A_ScriptDir . "\..\..\_shared\tap_hold\data\defaults.toml")["keys"]
+		return LoadTapHoldToml(Path, A_ScriptDir . "\..\..\common\tap_hold\data\defaults.toml")["keys"]
 	} finally {
 		_TapHoldUnknownHoldNotify := Saved
 		if FileExist(Path)

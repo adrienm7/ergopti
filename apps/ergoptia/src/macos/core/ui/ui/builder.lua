@@ -467,7 +467,7 @@ local function load_apps_manifest()
 end
 
 --- Resolves the canonical geometry for a webview app from the shared manifest.
---- Window geometry is defined exactly once in `_shared/ui/apps.manifest.json` so
+--- Window geometry is defined exactly once in `common/ui/apps.manifest.json` so
 --- all three drivers open every window at the same size (SSoT). Callers MUST use
 --- this instead of hardcoding width/height. Fails loud (logs ERROR, returns nil)
 --- on an unknown id so a typo surfaces immediately rather than silently opening a

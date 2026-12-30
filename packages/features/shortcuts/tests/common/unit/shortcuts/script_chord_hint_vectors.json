@@ -1,5 +1,5 @@
 {
-	"description": "Golden vectors for the shortcut the tray shows beside « Suspendre », « Recharger » and « Quitter »: the first script-chord slot, in the order of _shared/shortcuts/data/actions/script_chords.json (the Shortcuts submenu's order), that holds the row's action while its chord runs. An unlisted slot holds \"none\". expected is the slot id, \"\" for no hint. Replayed by the macOS and Linux suites through _shared/keyboard/engine/layers/script_chords.lua (hint_slot) and by the Windows suite through _shared/keyboard/engine/layers/script_chord_hint.ahk.",
+	"description": "Golden vectors for the shortcut the tray shows beside « Suspendre », « Recharger » and « Quitter »: the first script-chord slot, in the order of common/shortcuts/data/actions/script_chords.json (the Shortcuts submenu's order), that holds the row's action while its chord runs. An unlisted slot holds \"none\". expected is the slot id, \"\" for no hint. Replayed by the macOS and Linux suites through common/keyboard/engine/layers/script_chords.lua (hint_slot) and by the Windows suite through common/keyboard/engine/layers/script_chord_hint.ahk.",
 	"vectors": [
 		{
 			"id": "preset_pause",

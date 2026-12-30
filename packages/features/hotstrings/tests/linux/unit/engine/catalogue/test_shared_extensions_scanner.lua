@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Extension Pack Discovery (shared)
 --- DESCRIPTION:
---- Covers _shared/hotstrings/engine/extensions.lua, the scanner both Lua drivers use
+--- Covers common/hotstrings/engine/extensions.lua, the scanner both Lua drivers use
 --- to find installed extension packs.
 ---
 --- WHY THIS EXISTS:
@@ -32,7 +32,7 @@ local Extensions = helpers.load_module("hotstrings.engine.extensions")
 
 -- Shared with the macOS suite and the Windows scanner, so the three readers of a
 -- manifest's historical bindings are pinned to one set of decisions.
-local BINDING_VECTORS_PATH = helpers.driver_root() .. "/../_shared/tests/corpus/layouts/extension_binding_vectors.json"
+local BINDING_VECTORS_PATH = helpers.driver_root() .. "/../common/tests/corpus/layouts/extension_binding_vectors.json"
 
 
 --- Builds an injected filesystem from a plain description.

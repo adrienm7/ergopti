@@ -1,11 +1,11 @@
---- _shared/hotstrings/engine/magic_key_rules.lua
+--- common/hotstrings/engine/magic_key_rules.lua
 
 --- ==============================================================================
 --- MODULE: Magic Key Character Rules (shared)
 --- DESCRIPTION:
 --- The magic key is a configured character, never a physical key position
 --- (maintainer's decision of 2026-11-21). This module holds the two rules every
---- driver applies to that character, read from _shared/hotstrings/data/magic_key.json:
+--- driver applies to that character, read from common/hotstrings/data/magic_key.json:
 ---
 --- 1. Its default follows the layout that types: an AZERTY layout gets « ù », a
 ---    QWERTY layout « ; », any other layout the manifest default « ★ ». A family
@@ -15,9 +15,9 @@
 ---    configured character alone. Locale keys that name the real ★ character
 ---    keep their ★ as written.
 ---
---- Windows mirrors both rules in _shared/hotstrings/data/magic_key.ahk and the
---- hotstring editor in _shared/ui/hotstring_editor/script.js; all three replay
---- _shared/tests/corpus/hotstrings/magic_key_vectors.json.
+--- Windows mirrors both rules in common/hotstrings/data/magic_key.ahk and the
+--- hotstring editor in common/ui/hotstring_editor/script.js; all three replay
+--- common/tests/corpus/hotstrings/magic_key_vectors.json.
 --- ==============================================================================
 
 local M = {}
@@ -35,7 +35,7 @@ local PLACEHOLDER = "{char}"
 -- ==================================
 
 --- Validates the decoded magic_key.json and indexes its literal keys.
---- @param data table Decoded _shared/hotstrings/data/magic_key.json.
+--- @param data table Decoded common/hotstrings/data/magic_key.json.
 --- @return table rules { marker, display_format, layout_families, literal }
 function M.new(data)
 	assert(type(data) == "table", "magic_key: the shared data is missing")

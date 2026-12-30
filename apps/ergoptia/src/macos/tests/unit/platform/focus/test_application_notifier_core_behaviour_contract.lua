@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Application Notification Captions Behaviour Contract (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/platform/application_notifier_core_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/platform/application_notifier_core_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

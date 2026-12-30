@@ -387,7 +387,7 @@ Test("Studio layout store: reads back a document full of quotes up to its bound 
 ; from the layout editor, was missing from the « Layout to emulate » picker. A
 ; source keeps what the page compiled from it beside it, and the picker reads
 ; every saved source by title, as the Lua store does
-; (_shared/tests/lua/layouts/composer_contract.lua, saved layout sources).
+; (common/tests/lua/layouts/composer_contract.lua, saved layout sources).
 _LSS_SavedDisk(Disk) {
 	Ports := _LSS_Ports(Disk)
 	Ports["delete"] := (Path) => (Disk.Delete(Path), true)

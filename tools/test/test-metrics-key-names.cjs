@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Executes the real key name table projection, its page helper and
  * heatmap_win.js, and asserts that the keyboard heatmap names its special keys
- * from _shared/layouts/data/keycodes/key_names.json in the user's language and for the
+ * from common/layouts/data/keycodes/key_names.json in the user's language and for the
  * recording OS.
  *
  * ROOT CAUSE ENCODED:

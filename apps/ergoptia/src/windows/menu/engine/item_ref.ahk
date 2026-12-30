@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Menu Item Reference (Windows)
 ; DESCRIPTION:
-; The AutoHotkey port of _shared/menu/engine/item_ref.lua: names one tray
+; The AutoHotkey port of common/menu/engine/item_ref.lua: names one tray
 ; row of menu_manifest.json from a binding (the menu_command action) or a
 ; workflow step, and runs it through the row the tray registered, so it does
 ; exactly what a click on that row does.
@@ -12,7 +12,7 @@
 ; 1. One grammar with the Lua drivers: « <menu_key>/<row> », plus « :on »,
 ;    « :off » or « :toggle » for a check, toggle or feature row, « =<value> »
 ;    for a choice; the shared vectors of
-;    _shared/tests/corpus/menu/menu_item_ref_vectors.json pin it.
+;    common/tests/corpus/menu/menu_item_ref_vectors.json pin it.
 ; 2. The row is found by its canonical replay identity (_MR_ReplayIdentity),
 ;    the key the reload replay already trusts, deferred submenus completed
 ;    first; it runs through MenuCommandRun, the same gate as a click.

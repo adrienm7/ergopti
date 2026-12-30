@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: TOML Leaf Rows Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/toml/leaf_rows_vectors.json through the writer's own
+; Replays common/tests/corpus/toml/leaf_rows_vectors.json through the writer's own
 ; row vocabulary and prepare step: _TOML_ConfigPathName spells each operation's
 ; section, TOML_BuildConfigDocumentCandidate prepares the bytes.
 ;
@@ -36,7 +36,7 @@ global _CTLR_PENDING := Map(
 	"unrelated-numeric-tokens-kept-inside-a-source-shaped-carried-model", _CTLR_IN_PLACE)
 
 _CTLR_CorpusText() {
-	static Text := FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\toml\leaf_rows_vectors.json", "UTF-8")
+	static Text := FileRead(A_ScriptDir . "\..\..\common\tests\corpus\toml\leaf_rows_vectors.json", "UTF-8")
 	return Text
 }
 

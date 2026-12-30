@@ -6,7 +6,7 @@
 --- Regression model-button-emoji-first. The maintainer replaced the model list
 --- with one tray button on 2026-10-27: the backend's emoji, then the model it
 --- runs — « 🦙 qwen3:4b », « 🚀 Qwen3-4B », « 🌐 OpenAI/gpt-4o-mini ». The emoji
---- comes from _shared/ai/data/backends.json, which Windows, Linux and the
+--- comes from common/ai/data/backends.json, which Windows, Linux and the
 --- selector page read too; these cases read that real file.
 --- ==============================================================================
 

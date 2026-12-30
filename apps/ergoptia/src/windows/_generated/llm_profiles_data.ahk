@@ -2,7 +2,7 @@
 
 ; ==========================================
 ; AUTO-GENERATED — do not edit manually
-; Sources: apps/ergoptia/src/_shared/ai/data/legacy_ids.json, apps/ergoptia/src/_shared/ai/data/profiles.json
+; Sources: apps/ergoptia/src/common/ai/data/legacy_ids.json, apps/ergoptia/src/common/ai/data/profiles.json
 ; Run: npm run codegen:llm-profiles-data:ahk
 ; ==========================================
 

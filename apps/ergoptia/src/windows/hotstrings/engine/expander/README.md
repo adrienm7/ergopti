@@ -4,7 +4,7 @@
 
 Defines the full physical key remapping for the Ergopti layout: base layer, Shift layer, CapsLock layer, AltGr layer, and dead-key sequences (circumflex, acute, grave, diaeresis, tilde). All Unicode character output goes through `layout.ahk`; dead-key state is maintained in a module-level global and resolved on the next keystroke. A background timer polls the Windows keyboard layout (HKL) to adapt dead-key tables when the user switches input languages.
 
-## Ports used (`_shared/core/ports/`)
+## Ports used (`common/core/ports/`)
 
 | Port             | Usage                                              |
 | ---------------- | -------------------------------------------------- |

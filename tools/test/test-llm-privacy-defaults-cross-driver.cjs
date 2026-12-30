@@ -39,7 +39,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 
 const errors = [];
 
@@ -68,7 +68,7 @@ function stripLua(src) {
 
 const defaultsPath = path.join(SHARED, 'ai', 'data', 'defaults.json');
 if (!fs.existsSync(defaultsPath)) {
-	console.error('[ERROR] _shared/ai/data/defaults.json is missing.');
+	console.error('[ERROR] common/ai/data/defaults.json is missing.');
 	process.exit(1);
 }
 const DEFAULTS = JSON.parse(fs.readFileSync(defaultsPath, 'utf8'));

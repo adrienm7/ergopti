@@ -23,7 +23,7 @@ need pcmanfm
 need xdotool
 need xclip
 need luajit
-export LUA_PATH='./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;;'
+export LUA_PATH='./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;'
 export LUA_CPATH="/usr/lib/x86_64-linux-gnu/lua/5.1/?.so;;"
 if [ "${1:-}" != "--inside" ]; then
 	WORK="$(mktemp -d)"

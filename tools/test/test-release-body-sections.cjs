@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The in-app Versions pages must show a release's changelog before its
  * downloads, whatever order github.com needs. The shared splitter
- * (_shared/ui/changelog/release_body.js) is replayed against every body format
+ * (common/ui/changelog/release_body.js) is replayed against every body format
  * CI has published, against the body the current workflow actually writes, and
  * against a body rebuilt from the public Atom feed.
  *
@@ -22,7 +22,7 @@
  *    sed) instead of being copied into a fixture, so a workflow edit that drops
  *    or garbles a section marker fails here. An unrecognised statement throws
  *    rather than being skipped.
- * 2. Shared vectors: _shared/tests/corpus/updater/release_body_vectors.json is
+ * 2. Shared vectors: common/tests/corpus/updater/release_body_vectors.json is
  *    the cross-driver contract; the Windows native notes view replays the same
  *    file through its port.
  * 3. Atom path: GitHub strips comments from rendered notes, so a feed body has
@@ -30,7 +30,7 @@
  * 4. Versions page: every fixture goes through the real page (recording DOM):
  *    the changelog section comes first and expanded, the downloads follow
  *    collapsed, and no fold, summary, anchor or marker line survives as text.
- * 5. Update prompt pane: _shared/ui/release_notes/ (the Windows prompt's notes)
+ * 5. Update prompt pane: common/ui/release_notes/ (the Windows prompt's notes)
  *    shows the changelog only, posts link clicks with its seeded session, and
  *    refuses to start without a seeded body.
  * 6. Update-check window: the same renderer shows the offered release's
@@ -53,7 +53,7 @@ const { spawnSync } = require('node:child_process');
 const { byTag, runPage, textNodes } = require('./support/changelog-page-dom.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const CHANGELOG_UI = path.join(SHARED, 'ui', 'changelog');
 const CORPUS = path.join(SHARED, 'tests', 'corpus', 'updater');
 // The release body is written by the shared publication action that

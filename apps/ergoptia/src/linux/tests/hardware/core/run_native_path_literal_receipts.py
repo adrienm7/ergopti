@@ -39,7 +39,7 @@ assert(context.wrapper == os.getenv("ERGOPTI_NATIVE_INSTALL_WRAPPER"))
 
 def main():
     driver = pathlib.Path.cwd()
-    shared_source = driver.parent / "_shared"
+    shared_source = driver.parent / "common"
     interpreter = os.environ.get("ERGOPTI_PATH_TEST_LUA", "luajit")
     checks, failures = 0, 0
     with tempfile.TemporaryDirectory(prefix="ergopti-native-literal-path-") as folder:

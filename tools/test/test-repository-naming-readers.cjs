@@ -159,9 +159,9 @@ assert.equal(paths.shared('a', 'b.js'), joined(place, 'a', 'b.js'));
 assert.equal(paths.sharedRel('a', 'b.js'), `${place}/a/b.js`);
 assert.equal(paths.sharedRel(), place);
 assert.equal(paths.APP_REL, repoPaths.rel(id.split('.')[0]));
-assert.deepEqual([...paths.TREE_NAMES], ['_shared', 'windows', 'macos', 'extensions', 'linux']);
+assert.deepEqual([...paths.TREE_NAMES], ['common', 'windows', 'macos', 'extensions', 'linux']);
 for (const [name, tree] of [
-	['_shared', 'ergoptia.shared'],
+	['common', 'ergoptia.shared'],
 	['windows', 'ergoptia.windows'],
 	['macos', 'ergoptia.macos'],
 	['extensions', 'ergoptia.extensions'],
