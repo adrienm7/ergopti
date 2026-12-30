@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Module Tests Codegen (Windows)
  * DESCRIPTION:
- * The four AutoHotkey files of codegen-module-tests.cjs are the committed ones,
+ * The five AutoHotkey files of codegen-module-tests.cjs are the committed ones,
  * and what it takes from Git: new files too, only AutoHotkey tests of the modules,
  * the shared files first.
  * ==============================================================================
@@ -36,10 +36,10 @@ function run({ listed, ...options } = {}) {
 	return { ...result, calls, asked };
 }
 
-test('the four files are the committed ones', () => {
+test('the five files are the committed ones', () => {
 	const { calls } = run({ main: true });
-	assert.equal(calls.length, 4);
-	assert.equal(new Set(calls.map(({ output }) => output)).size, 4);
+	assert.equal(calls.length, 5);
+	assert.equal(new Set(calls.map(({ output }) => output)).size, 5);
 	for (const { output, script, render } of calls) {
 		assert.equal(script, repoPaths.rel('tools', `codegen/${SCRIPT}`));
 		const file = `${repoPaths.REPO_ROOT}/${output}`;
