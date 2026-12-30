@@ -58,16 +58,17 @@ select {
 
 header,
 main,
-main > section {
+.area,
+.area > section {
 	display: grid;
 	gap: var(--gs-space);
 	grid-template-columns: minmax(0, 1fr);
 }
 main {
-	margin-block: 1rem;
+	margin-block: var(--gs-space) 1rem;
 }
-main > section,
-main > form {
+.area > section,
+.area > form {
 	background: var(--scale-card);
 	border: var(--gs-line);
 	border-radius: 0.75rem;
@@ -108,14 +109,13 @@ main > form {
 }
 .status {
 	font-weight: 600;
-	margin-block: 1rem;
 }
 .pictures {
 	display: grid;
 	gap: var(--gs-space);
 	grid-template-columns: repeat(auto-fill, minmax(min(10rem, 100%), 1fr));
 	list-style: none;
-	margin: 0 0 1rem;
+	margin: 0;
 	padding: 0;
 }
 .pictures button {

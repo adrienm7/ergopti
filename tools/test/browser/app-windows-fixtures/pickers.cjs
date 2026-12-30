@@ -70,6 +70,13 @@ module.exports = require('../../lib/app-window-host.cjs').bindHostGlobals(global
 	{
 		id: 'gif_search',
 		bridge: 'gif_search_bridge',
+		// The page shows pictures of the network only: the smallest GIF there is answers this address.
+		served: {
+			'https://pictures.invalid/a.gif': {
+				contentType: 'image/gif',
+				body: Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')
+			}
+		},
 		host: function (message) {
 			const say = (state) => window.receiveGifSearch({ session: 'gif-search-1', ...state });
 			const site = { id: 'giphy', name: 'GIPHY', kind: 'gif', credit: 'Powered By GIPHY' };

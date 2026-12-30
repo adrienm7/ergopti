@@ -198,6 +198,8 @@ footer {
 	white-space: pre-wrap;
 }
 .picture {
+	/* Its frame is the picture's: a small one is not stretched to the whole width. */
+	align-self: flex-start;
 	border: 0.0625rem solid var(--history-border);
 	border-radius: var(--history-radius);
 	flex: 0 1 auto;

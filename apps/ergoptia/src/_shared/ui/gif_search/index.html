@@ -18,49 +18,54 @@
 		<header>
 			<h1 data-i18n="gif_search.title"></h1>
 			<p class="note" data-i18n="gif_search.intro"></p>
+		</header>
+		<main>
 			<p class="choice">
 				<input type="checkbox" id="on" />
 				<label for="on" data-i18n="gif_search.turn_on"></label>
 			</p>
-		</header>
-		<main id="search-area" hidden>
-			<section role="region" aria-labelledby="site-label">
-				<p class="field">
-					<label id="site-label" for="site" data-i18n="gif_search.site"></label>
-					<select id="site"></select>
-				</p>
-				<form id="key-form" class="bar" novalidate>
+			<div id="search-area" class="area" hidden>
+				<section role="region" aria-labelledby="site-label">
 					<p class="field">
-						<label id="key-label" for="key"></label>
-						<input
-							type="password"
-							id="key"
-							autocomplete="off"
-							spellcheck="false"
-							aria-describedby="key-help"
-						/>
+						<label id="site-label" for="site" data-i18n="gif_search.site"></label>
+						<select id="site"></select>
 					</p>
-					<button type="submit" id="key-save" data-i18n="gif_search.key_save"></button>
-					<button type="button" id="key-get" data-i18n="gif_search.key_get"></button>
-					<p id="key-help" class="note"></p>
+					<form id="key-form" class="bar" novalidate>
+						<p class="field">
+							<label id="key-label" for="key"></label>
+							<input
+								type="password"
+								id="key"
+								autocomplete="off"
+								spellcheck="false"
+								aria-describedby="key-help"
+							/>
+						</p>
+						<button type="submit" id="key-save" data-i18n="gif_search.key_save"></button>
+						<button type="button" id="key-get" data-i18n="gif_search.key_get"></button>
+						<p id="key-help" class="note"></p>
+					</form>
+					<p id="key-kept"><button type="button" id="key-forget"></button></p>
+					<p id="safe-choice" class="choice">
+						<input type="checkbox" id="safe" />
+						<label for="safe" data-i18n="gif_search.safe"></label>
+					</p>
+					<p class="choice">
+						<input type="checkbox" id="still" />
+						<label for="still" data-i18n="gif_search.still"></label>
+					</p>
+				</section>
+				<form id="searching" class="bar" role="search" aria-labelledby="words-label" novalidate>
+					<div class="field">
+						<label id="words-label" for="words"></label>
+						<input type="search" id="words" autocomplete="off" spellcheck="false" />
+					</div>
+					<button type="submit" data-i18n="common.search"></button>
 				</form>
-				<p id="key-kept"><button type="button" id="key-forget"></button></p>
-				<p id="safe-choice" class="choice">
-					<input type="checkbox" id="safe" />
-					<label for="safe" data-i18n="gif_search.safe"></label>
-				</p>
-				<p class="choice">
-					<input type="checkbox" id="still" />
-					<label for="still" data-i18n="gif_search.still"></label>
-				</p>
-			</section>
-			<form id="searching" class="field" role="search" novalidate>
-				<label id="words-label" for="words"></label>
-				<input type="search" id="words" autocomplete="off" spellcheck="false" />
-			</form>
+			</div>
+			<p id="status" class="status" role="status" aria-live="polite"></p>
+			<ul id="pictures" class="pictures" hidden></ul>
 		</main>
-		<p id="status" class="status" role="status" aria-live="polite"></p>
-		<ul id="pictures" class="pictures" hidden></ul>
 		<footer class="bar">
 			<button type="button" id="credit" hidden></button>
 			<button type="button" id="close" data-i18n="common.close"></button>

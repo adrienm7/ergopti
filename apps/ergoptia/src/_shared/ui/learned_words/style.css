@@ -118,6 +118,12 @@ main > form {
 .words thead {
 	color: var(--scale-muted);
 }
+.words th:nth-child(2),
+.words td:nth-child(2) {
+	font-variant-numeric: tabular-nums;
+	padding-inline-end: 1.5rem;
+	text-align: end;
+}
 .words td:last-child {
 	text-align: end;
 }

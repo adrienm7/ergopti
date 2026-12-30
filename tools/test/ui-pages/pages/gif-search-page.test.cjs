@@ -89,6 +89,7 @@ function loadPage(reducedMotion = false) {
 	const byId = (id) => document.getElementById(id);
 	const page = {
 		document,
+		sandbox,
 		timers,
 		byId,
 		take: () => messages.splice(0),
@@ -237,6 +238,21 @@ test('an answer without a picture says why', () => {
 	}
 	page.answer(0, '', { key_lost: true });
 	assert.equal(page.status(), 'gif_search.key_lost');
+});
+
+test('the names of the pictures follow the texts of the page when these arrive later', () => {
+	const page = loadPage();
+	page.sandbox._i18n_strings = {};
+	page.receive().answer(200, GIPHY_ANSWER);
+	assert.equal(page.buttons()[0].getAttribute('aria-label'), 'gif_search.copy');
+	page.sandbox._i18n_strings = STRINGS;
+	dispatch(page.document, 'i18n:applied');
+	assert.deepEqual(
+		page.buttons().map((button) => button.getAttribute('aria-label')),
+		['copy Cat']
+	);
+	assert.equal(page.status(), 'pictures: 1');
+	assert.deepEqual(page.take(), [], 'nothing is asked again');
 });
 
 test('a state redrawn asks nothing twice; another site or choice asks again', () => {
