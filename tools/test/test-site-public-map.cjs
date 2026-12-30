@@ -18,7 +18,10 @@
  * 6. every URL the corpus served before it took the module template still
  *    serves the file of the same name (an entry's path, with a * segment for
  *    the language, keeps them), and an invalid path is refused;
- * 7. the site's own folder URLs (#lib/publicRoot.js, which the site keyboard
+ * 7. every moving picture of the application still answers at its former
+ *    address, with the file of the same name, and the drawings of the layout at
+ *    theirs: other sites show them, and a static host cannot redirect a picture;
+ * 8. the site's own folder URLs (#lib/publicRoot.js, which the site keyboard
  *    reads the layout registry, the archived layouts and the shared data
  *    through) are the URLs the public tree serves, also for a folder outside
  *    the static root, which a static-root prefix used to refuse.
@@ -160,7 +163,27 @@ assert.throws(() => publicUrl('zz_unserved/x.txt'), /not published by the public
 	assert.throws(() => publicFiles(tracked, starred), /cannot hold generated files/);
 }
 
-// 7. The site's folder URLs agree with the files the public tree serves.
+// 7. The pictures other sites show keep their addresses.
+{
+	const path = require('node:path');
+	const products = require('../lib/product/products.cjs').manifest.products;
+	const former = require('./fixtures/picture-former-urls.json');
+	const app = products.app.former.find((entry) => !entry.folder_only).folder;
+	const layout = products.layout.current.slug;
+	const pictures = [
+		...former.app.map((name) => `media/${app}/${name}`),
+		...former.layout.map((ending) => `img/${layout}${ending}`)
+	];
+	assert.ok(pictures.length >= 24, 'the list of former picture addresses lost its entries');
+	const sourceOf = new Map(files.map((f) => [f.url, f.source]));
+	for (const url of pictures) {
+		const source = sourceOf.get(url);
+		assert.ok(source, `the former picture address ${url} no longer answers`);
+		assert.equal(path.posix.basename(source), path.posix.basename(url), `${url} serves ${source}`);
+	}
+}
+
+// 8. The site's folder URLs agree with the files the public tree serves.
 async function sitePublicRoots() {
 	const { pathToFileURL } = require('node:url');
 	const site = repoPaths.abs('site.lib', 'publicRoot.js');

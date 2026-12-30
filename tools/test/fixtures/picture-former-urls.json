@@ -1,0 +1,31 @@
+{
+	"_comment": "The pictures the site served before the application took its own name (December 2026): app, the files of its former folder below media/; layout, what follows the layout's slug below img/.",
+	"app": [
+		"ai-actions.gif",
+		"ai-everywhere.gif",
+		"ai-local.gif",
+		"ai-predictions.gif",
+		"extreme-hotstrings.gif",
+		"gestures.gif",
+		"menu.gif",
+		"metrics.gif",
+		"nav-layer.gif",
+		"personal-hotstrings.gif",
+		"screen-time.gif",
+		"shortcut-wrap.gif",
+		"shortcuts.gif",
+		"tap-holds.gif",
+		"three-os.gif"
+	],
+	"layout": [
+		".jpg",
+		"_altgr.jpg",
+		"_ctrl.jpg",
+		"_plus.jpg",
+		"_plus_altgr.jpg",
+		"_primaire.jpg",
+		"_shift.jpg",
+		"_shift_altgr.jpg",
+		"_visuel.jpg"
+	]
+}
