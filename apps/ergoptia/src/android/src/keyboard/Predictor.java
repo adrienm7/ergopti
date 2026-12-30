@@ -395,6 +395,11 @@ final class Predictor {
 		return r;
 	}
 
+	/** What the languages in use elide before a vowel: « c », « qu ». */
+	List<String> elisions() {
+		return elisions;
+	}
+
 	/** The words expected after this text, in small letters, each with its score. */
 	Map<String, Integer> expected(String before, int count) {
 		Map<String, Integer> r = new HashMap<String, Integer>();

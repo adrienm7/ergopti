@@ -1649,8 +1649,10 @@ public class Clavier
 			lastAt = SystemClock.uptimeMillis();
 		} else if (
 			last != null &&
-			Store.prefs(this).getBoolean("undo", Shared.Defaults.UNDO) &&
-			SystemClock.uptimeMillis() - lastAt < UNDO_MS &&
+			// A drawn word is one move, whenever it is taken back.
+			(last == tracedAs ||
+				(Store.prefs(this).getBoolean("undo", Shared.Defaults.UNDO) &&
+					SystemClock.uptimeMillis() - lastAt < UNDO_MS)) &&
 			stands(last.insert.substring(last.insert.lastIndexOf('\n') + 1))
 		) {
 			put(last.insert.length(), last.restore);
@@ -1914,7 +1916,7 @@ public class Clavier
 		boolean apart = !chosen && joins(b);
 		if (apart && studies()) learn(b);
 		List<String> all = new ArrayList<String>();
-		drawing.own(learned().often(), named.names());
+		drawing.own(learned().often(), named.names(), words.elisions());
 		for (String w : drawing.find(x, y, n, keys, apart ? b + " " : b, words))
 			if (learned().offers(w)) all.add(cased(words.written(w)));
 		// Erased, then drawn again at the same place: it was not that word.

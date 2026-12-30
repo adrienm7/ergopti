@@ -45,7 +45,7 @@ public final class WordEngine {
 		}
 	}
 
-	private static final int CERTAIN_SCORE = 90;
+	public static final int CERTAIN_SCORE = 90;
 	private static final int TOP_WORDS = 30;
 	private static final String BASE_LETTERS = "abcdefghijklmnopqrstuvwxyz";
 	/** The longest start whose next letters are kept once counted. */
