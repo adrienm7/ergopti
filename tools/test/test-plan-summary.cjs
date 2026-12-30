@@ -68,6 +68,7 @@ function narrowed() {
 			'- Rename drill on the three systems',
 			'- Linux layout installer on every distribution',
 			'- Update of the published macOS applications',
+			'- Slow macOS cells: archive update controls and lease silence (when started by hand)',
 			'- Linux on the other distributions, and the package formats beside .deb, AppImage and archive',
 			'- Unstable tests: every suite, several times, in random order',
 			''

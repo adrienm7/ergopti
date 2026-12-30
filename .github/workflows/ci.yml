@@ -621,6 +621,7 @@ jobs:
       channel: ${{ needs.validate.outputs.channel }}
       unit_scope: ${{ needs.validate.outputs.unit_scope_macos }}
       tail: ${{ needs.validate.outputs.tail_macos == 'true' }}
+      complete: ${{ needs.validate.outputs.complete == 'true' }}
     secrets:
       SPARKLE_PUBLIC_KEY: ${{ secrets.SPARKLE_PUBLIC_KEY }}
       SPARKLE_ED_PRIVATE_KEY: ${{ needs.validate.outputs.release == 'true' && secrets.SPARKLE_ED_PRIVATE_KEY || '' }}
