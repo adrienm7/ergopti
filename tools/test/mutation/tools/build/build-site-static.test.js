@@ -51,9 +51,16 @@ function site(over = {}, options = {}) {
 					return over.tracked || [];
 				}
 			},
-			'./site-locale-packs.cjs': { localePacks: () => new Map(over.made || []) },
+			'./site-locale-packs.cjs': {
+				LAB_PAGES: ['p'],
+				localePacks: () => new Map(over.made || [])
+			},
 			'./site-layout-library.cjs': { layoutLibrary: over.library || (() => []) },
-			'./site-library-ranking.cjs': { libraryRanking: over.ranking || (() => []) }
+			'./site-library-ranking.cjs': { libraryRanking: over.ranking || (() => []) },
+			'./site-page-bundles.cjs': { pageBundles: over.bundles || (() => []) },
+			'./site-registry-index.cjs': {
+				registryIndex: () => ({ source: 'site/web/registry/index.json', text: 'TEXTS' })
+			}
 		},
 		importer: over.importer
 	});
@@ -281,6 +288,13 @@ function assembly(over = {}) {
 			seen.push(['ranking', read('p'), read('q')]);
 			return new Map([['ui/p/index.html', 'RANKED']]);
 		},
+		bundles: (pages, read) => {
+			seen.push(['bundles', pages, read('ui/p/index.html'), read('ui/lib.json')]);
+			return [
+				['ui/p/index.html', 'JOINED'],
+				['ui/p/_bundles/p_1.js', 'BOTH']
+			];
+		},
 		importer: async () => ({
 			minify: async () => ({ code: 'c'.repeat(500), errors: [] })
 		})
@@ -311,12 +325,16 @@ test('the assembly copies, compacts and adds the made files', async () => {
 		'/repo/.out/lab/shared/i18n.js': 'c'.repeat(500),
 		'/repo/.out/lab/shared/p/page.js': 'c'.repeat(500),
 		'/repo/.out/lab/shared/vendor/v.js': '// licence',
-		'/repo/.out/lab/ui/p/index.html': 'RANKED',
-		'/repo/.out/lab/ui/lib.json': 'L'
+		'/repo/.out/lab/ui/p/_bundles/p_1.js': 'BOTH',
+		'/repo/.out/lab/ui/p/index.html': 'JOINED',
+		'/repo/.out/lab/ui/lib.json': 'L',
+		'/repo/.out/registry/index.json': 'TEXTS'
 	});
 	assert.deepEqual(over.seen, [
 		['library', 'PAGE'],
-		['ranking', 'PAGE', undefined]
+		['ranking', 'PAGE', undefined],
+		// A bundle is made of what the other steps published.
+		['bundles', ['p'], 'RANKED', 'L']
 	]);
 	for (const [operation, target] of over.fs.ops)
 		if (operation === 'mkdir') assert.ok(target.startsWith('/repo/.out'), target);
