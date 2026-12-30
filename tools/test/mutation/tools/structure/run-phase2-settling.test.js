@@ -37,7 +37,7 @@ test('what the follow-ups wrote is part of the commit, and a raised bound is nam
 	const repo = plantRunner(t, {
 		codegen: [{}, { writes: { 'made.txt': 'made again\n' } }],
 		repin: [{}, {}, { out: PINS_HOLD, options: { '--requalify-out': [record] } }],
-		bounds: [{ out: 'x\n[RISE] linux/ai: 21\n[OK] y\n', writes: { 'one/new': '1b\n' } }],
+		bounds: [{ out: 'x\n[RISE] linux/ai: 21', writes: { 'one/new': '1b\n' } }],
 		parity: [{ out: '[RISE] union: 9\nnot [RISE] this\n' }],
 		literals: [{ out: '[RISE] pairs: 3\n' }]
 	});
@@ -128,4 +128,19 @@ test('a command that cannot start or is killed counts as a failure', (t) => {
 	const run = repo.start(['--to', 'one', '--gate', 'kill -9 $$']);
 	assert.equal(run.status, 1);
 	assert.equal(repo.receipts()[0].gates.at(-1).status, -1);
+});
+
+test('a generator that still writes an old path is stopped by the file it leaves', (t) => {
+	stopsAtOne(
+		t,
+		{ codegen: [{}, { writes: { 'left behind.txt': 'x\n' } }] },
+		/one: the step left 1 new untracked file\(s\), e\.g\. left behind\.txt: a generator/
+	);
+});
+
+test('a domain build that passed before the step stopped nowhere, whatever it printed', (t) => {
+	const printed = 'Pipeline aborted after failed step: linux\n';
+	const repo = plantRunner(t, { codegen: [{ out: printed }] });
+	assert.equal(repo.start(['--to', 'one']).status, 0);
+	assert.equal(repo.receipts()[0].baseCodegenAborted, null);
 });

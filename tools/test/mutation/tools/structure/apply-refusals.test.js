@@ -133,6 +133,94 @@ test('the check lists what would stop a step, twenty of a kind at most', (t) => 
 	assert.doesNotMatch(run.stdout, /\[OK\]/);
 });
 
+test('the check says how many refusals it leaves out, and only then', (t) => {
+	for (const [count, more] of [
+		[20, null],
+		[21, /^S\d\d \S+: 1 more refusal\(s\)$/m]
+	]) {
+		const walks = Array.from({ length: count }, (_, i) => [
+			rel('tools', `w${i}.cjs`),
+			`walk('${at('linux/infra')}');\n`
+		]);
+		const repo = plantDrivers(t, {
+			...Object.fromEntries(walks),
+			[at('linux/infra/llm_x.lua')]: 'return 1\n'
+		});
+		const said = repo.apply(['--check-all']).stderr.replaceAll('  - ', '');
+		if (more) assert.match(said, more);
+		else assert.doesNotMatch(said, /more refusal/);
+	}
+});
+
+test('a stray file on a place the step needs is a local change too', (t) => {
+	const repo = plantDrivers(t);
+	repo.write(at('linux/core/logger/logger.lua'), 'mine\n');
+	const run = repo.apply(['--check-all']);
+	assert.equal(run.status, 1);
+	assert.match(
+		run.stderr,
+		/1 touched file\(s\) have local changes: .*linux\/core\/logger\/logger\.lua/
+	);
+	refused(repo, ['core/logger', '--apply'], /commit or set aside the local changes above first/);
+});
+
+test('rules that would move a file twice are refused by the check', (t) => {
+	const rules = rel('docs', 'design', 'structure-plan', '2026-11', 'rules.json');
+	const repo = plantDrivers(t, {
+		[at('linux/infra/odd/a.lua')]: 'return 1\n',
+		[at('linux/infra/odd/b.lua')]: 'return 1\n',
+		[at('linux/adapters/notifier.lua')]: 'return 1\n',
+		[at('linux/adapters/power_source.lua')]: 'return 1\n'
+	});
+	// platform/strange/ is no domain: the next pass would send it to platform/system/.
+	const tables = JSON.parse(repo.read(rules));
+	tables.aliases.odd = 'platform/strange';
+	repo.write(rules, JSON.stringify(tables));
+	repo.commit('odd rule');
+	const run = repo.apply(['--check-all']);
+	assert.equal(run.status, 1);
+	assert.equal(
+		run.stderr,
+		'\n[REFUSED] 1 problem(s):\n  - 2 path(s) the rules would move a second time, ' +
+			'e.g. linux/platform/system/notifier.lua -> linux/platform/notifier.lua\n'
+	);
+});
+
+test('a shared module that takes the name a driver still holds is refused too', (t) => {
+	const text = 'core/text/engine';
+	const repo = plantDrivers(t, {
+		[at(`linux/${text}/text_json.lua`)]: 'return 1\n',
+		[at(`linux/${text}/other.lua`)]: 'return 1\n',
+		[at('linux/core/text/ui/a.lua')]: 'return 1\n',
+		[at('linux/core/text/ui/b.lua')]: 'return 1\n',
+		[at('_shared/core/text/data/a.json')]: '{}\n',
+		[at('_shared/core/text/data/b.json')]: '{}\n',
+		[at('_shared/lua/text_json.lua')]: 'return 1\n',
+		[at('_shared/lua/json.lua')]: 'return 1\n'
+	});
+	const said = /collision: core\.text\.engine\.text_json would be answered by linux\/core/;
+	assert.match(repo.apply(['_shared']).stdout, said);
+	refused(repo, ['_shared', '--apply'], /resolve the Lua module collisions above first/);
+	// The collision stands between two other files: this step makes none.
+	repo.move(at('_shared/lua/text_json.lua'), at(`_shared/${text}/text_json.lua`));
+	repo.move(at('_shared/lua/json.lua'), at(`_shared/${text}/json.lua`));
+	repo.commit('shared first');
+	assert.doesNotMatch(repo.apply(['core/logger']).stdout, /collision/);
+});
+
+test('a long list of changed files is read whole', (t) => {
+	const names = Array.from({ length: 90 }, (_, i) => `log_${'x'.repeat(170)}${i}.lua`);
+	const repo = plantDrivers(
+		t,
+		Object.fromEntries(names.map((name) => [at(`linux/infra/${name}`), 'return 1\n']))
+	);
+	for (const name of names) repo.write(at(`linux/infra/${name}`), 'return 2\n');
+	const said = repo.apply(['core/logger']).stdout.split('\n');
+	const changed = said.filter((line) => /^ {4} M \S+$/.test(line)).map((line) => line.trim());
+	assert.deepEqual(changed.sort(), names.map((name) => `M ${at(`linux/infra/${name}`)}`).sort());
+	assert.ok(said.includes('  90 touched path(s) have local changes:'));
+});
+
 test('the check names the first five changed files a step would touch', (t) => {
 	const repo = plantDrivers(t);
 	repo.write('stray.txt', 'x\n');

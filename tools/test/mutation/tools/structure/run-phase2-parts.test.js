@@ -17,6 +17,7 @@ import {
 	inSeconds,
 	needsShell,
 	parseArgs,
+	run,
 	runGenerators,
 	settleCodegen
 } from '../../../../audit/structure/run-phase2.cjs';
@@ -41,6 +42,11 @@ test('the command line is read option by option', () => {
 		{ gates: ['x y', 'z'], from: 'a', to: 'b', receipt: 'r', commit: false }
 	);
 	assert.throws(() => parseArgs(['a']), /unknown argument a/);
+});
+
+test('a command that does not exist is a failure without a word', () => {
+	const { status, tail, output } = run('no-such-command', ['x'], { full: true });
+	assert.deepEqual([status, tail, output], [-1, '', '']);
 });
 
 test('npm alone needs a shell, on Windows alone', () => {

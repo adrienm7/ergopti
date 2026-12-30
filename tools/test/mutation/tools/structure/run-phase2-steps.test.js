@@ -40,15 +40,15 @@ test('a step runs its follow-ups in order, then its gates, then one commit', (t)
 	assert.deepEqual(repo.calls(), [
 		['list', '--list', GO],
 		['list', '--list', GO],
-		['gen', GO],
-		['codegen', GO],
+		['gen', 'run', '--silent', GO],
+		['codegen', 'run', '--silent', GO],
 		['repin', '--derive-out', kept('derived'), GO],
 		['apply', 'one', '--apply', `--moves-out=${kept('moves')}`, GO],
 		['lint', '--fix-banners', '--warn-only', GO],
 		['format', '--write', GO],
 		pins,
-		['gen', GO],
-		['codegen', GO],
+		['gen', 'run', '--silent', GO],
+		['codegen', 'run', '--silent', GO],
 		pins,
 		['bounds', ...RISE],
 		['parity', ...RISE],
@@ -108,6 +108,8 @@ test('the receipt of a step says what ran, how long and what came out of it', (t
 		}
 	);
 	assert.deepEqual([receipt.baseGenerators, receipt.baseCodegenAborted], [[], null]);
+	const saved = `${JSON.stringify(repo.receipts(), null, '\t')}\n`;
+	assert.equal(repo.read('.git/receipt.json'), saved, 'one field a line');
 	for (const time of [receipt.started, receipt.finished])
 		assert.ok(!Number.isNaN(Date.parse(time)));
 	for (const { seconds, tail } of receipt.actions) {

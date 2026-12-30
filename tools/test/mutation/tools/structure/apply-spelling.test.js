@@ -71,6 +71,8 @@ test('a path written from the root of its own tree climbs only when it did or ha
 	assert.equal(spell({ ...shared, old: '../_shared/b/a/x.json' }), '../_shared/b/x.json');
 	assert.equal(spell({ ...shared, old: '../linux/a/x.json' }), '../_shared/b/x.json');
 	assert.equal(spell({ ...shared, old: '../_shared/b' }), '../_shared/b/x.json');
+	// A climb that ends below another tree cannot lead to the target.
+	assert.equal(spell({ ...shared, old: '../linux/a/../x.json' }), '../_shared/b/x.json');
 	const lead = '%A_ScriptDir%/';
 	const script = { ...root, lead, old: `${lead}../macos/a/x.lua` };
 	assert.equal(spell(script), `${lead}../macos/b/c/x.lua`);
@@ -99,6 +101,9 @@ test('the separator of the token is kept, in a Windows string or an escaped one'
 	assert.equal(spell({ ...tree, old: 'x' }), 'windows/b/c/x.ahk');
 	const shared = { form: 'root', old: '\\..\\_shared\\a\\x.json', target: '_shared/b/x.json' };
 	assert.equal(spell(shared), '\\..\\_shared\\b\\x.json');
+	const back = { form: 'root', target: 'macos/b/x.lua' };
+	assert.equal(spell({ ...back, old: '..\\macos\\a\\x.lua' }), '..\\macos\\b\\x.lua');
+	assert.equal(spell({ ...back, old: '..\\\\macos\\\\x.lua' }), '..\\\\macos\\\\b\\\\x.lua');
 });
 
 test('a folder that becomes the root of its base keeps nothing of its name', () => {

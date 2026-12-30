@@ -95,7 +95,7 @@ function isIgnored(repoPath) {
 
 // The kinds whose new token newPathToken spells from the referencing file's
 // place; every other kind carries its new text in the row.
-const SPELLED_KINDS = new Set(['path', 'dir', 'dir-successor', 'dir-split-prose', 'dir-split']);
+const SPELLED_KINDS = new Set(['path', 'dir', 'dir-successor']);
 // The kinds whose old token is long enough to name one site: it is replaced as
 // written wherever it stands, without a look at what surrounds it.
 const SWAPPED_KINDS = new Set([
@@ -153,19 +153,15 @@ function newPathToken(row, movedRepo) {
 		// A token that climbs out of the tree and back in keeps that climb:
 		// driver_root() .. "/../_shared/modules/x" written in a _shared file still
 		// starts from a driver root at run time.
-		const segs = row.old
-			.replace(/\\\\|\\/g, '/')
-			.slice(r.lead.length)
-			.replace(/^\//, '')
-			.split('/');
-		for (let i = segs.length - 1; i > 0; i--) {
-			const head = segs.slice(0, i);
-			if (!head.includes('..')) continue;
-			const dir = path.posix.normalize(`${PREFIX}${refTree}/${head.join('/')}`);
-			if (!r.newRepo.startsWith(`${dir}/`)) continue;
-			out = `${r.lead}${head.join('/')}/${path.posix.relative(dir, r.newRepo)}`;
-			break;
-		}
+		const [climb] =
+			row.old
+				.replaceAll('\\\\', '\\')
+				.replaceAll('\\', '/')
+				.slice(r.lead.length)
+				.match(/^(?:.*\/)?\.\.(?=\/)/) ?? [];
+		const dir = path.posix.normalize(`${PREFIX}${refTree}/${climb}`);
+		if (climb && r.newRepo.startsWith(`${dir}/`))
+			out = `${r.lead}${climb}/${path.posix.relative(dir, r.newRepo)}`;
 	} else {
 		// File-relative: relative to where the referencing file will be.
 		const from = path.posix.dirname(movedRepo.get(row.file) || row.file);
@@ -176,37 +172,32 @@ function newPathToken(row, movedRepo) {
 	// A token spelled with a leading separator (DIR .. "/adapters/x.lua",
 	// _SharedDir . "\modules\x.json") keeps it.
 	if (row.old.startsWith(sep) && out !== '' && !out.startsWith('/')) out = `/${out}`;
-	return sep === '/' ? out : out.replace(/\//g, sep);
+	return out.replaceAll('/', sep);
 }
 
-/** Re-relativises the relative #Include lines of an AHK file that moves. */
+/**
+ * Measures again the relative #Include lines of an AutoHotkey file that moves.
+ * The plan's rows respell a path that names what moves; this keeps the others
+ * true: a neighbor named alone that stays behind, and an optional build output.
+ * bundle.ahk's `#Include *i ../build/bundle_inventory.ahk` names a file only a
+ * build writes: S06 left it on core/lifecycle/build/, so the compiled exe had no
+ * asset inventory and refused its own bundle.
+ */
 function rewriteOwnIncludes(text, oldRepo, newRepo, finalRepo) {
+	const driver = PREFIX + oldRepo.slice(PREFIX.length).split('/')[0];
 	return text.replace(
-		/^(\s*#Include\s+(?:\*i\s+)?)(%A_LineFile%[\\/]\.\.[\\/])?([^\s;%<][^\s;]*)/gm,
-		(all, head, lead, target) => {
-			const sep = target.includes('\\') && !target.includes('/') ? '\\' : '/';
-			const posix = target.replace(/\\/g, '/');
-			const resolvedOld = path.posix.normalize(`${path.posix.dirname(oldRepo)}/${posix}`);
-			// An optional include of a build output (bundle.ahk's
-			// `#Include *i ../build/bundle_inventory.ahk`) names a file only a
-			// build writes: it keeps naming that path of its driver. S06 left
-			// it on core/lifecycle/build/, so the compiled exe had no asset
-			// inventory and refused its own bundle.
-			const optional = /\*i\s+$/.test(head);
-			const driver = PREFIX + oldRepo.slice(PREFIX.length).split('/')[0];
-			if (
-				optional &&
-				!fs.existsSync(path.join(ROOT, resolvedOld)) &&
-				resolvedOld.startsWith(`${driver}/`) &&
-				isIgnored(resolvedOld)
-			) {
-				const rel = path.posix.relative(path.posix.dirname(newRepo), resolvedOld);
-				return head + (lead || '') + (sep === '\\' ? rel.replace(/\//g, '\\') : rel);
-			}
-			if (!fs.existsSync(path.join(ROOT, resolvedOld))) return all; // A_ScriptDir-relative or a directory: untouched
-			const finalTarget = finalRepo.get(resolvedOld) || resolvedOld;
-			const rel = path.posix.relative(path.posix.dirname(newRepo), finalTarget);
-			return head + (lead || '') + (sep === '\\' ? rel.replace(/\//g, '\\') : rel);
+		/^(\s*#Include\s+(\*i\s+)?(?:%A_LineFile%[\\/]\.\.[\\/])?)([^\s;%<][^\s;]*)/gm,
+		(all, head, optional, target) => {
+			const posix = target.replaceAll('\\', '/');
+			const named = path.posix.normalize(`${path.posix.dirname(oldRepo)}/${posix}`);
+			const isOutput = () => optional && named.startsWith(`${driver}/`) && isIgnored(named);
+			// Relative to the script's own folder at run time, or already respelled.
+			if (!fs.existsSync(path.join(ROOT, named)) && !isOutput()) return all;
+			const home = path.posix.dirname(newRepo);
+			const rel = path.posix.relative(home, finalRepo.get(named) ?? named);
+			return (
+				head + (target.includes('/') || !target.includes('\\') ? rel : rel.replaceAll('/', '\\'))
+			);
 		}
 	);
 }
@@ -345,31 +336,27 @@ function dropCoveredScopeLines(text, rows) {
 		const old = new Set(row.old.split('\n').map((l) => l.trim()));
 		for (const line of row.new.split('\n')) if (!old.has(line.trim())) added.add(line.trim());
 	}
-	if (added.size === 0) return text;
 	const lines = text.split('\n');
 	const folderOf = (line) => line.trim().match(/^(.*?)(["'`])([\w./-]+?)\/?\2(.*)$/);
+	// A list runs from the bracket that opens it to the one that closes it.
+	const edge = (line) => line === undefined || /[[]\s*$/.test(line) || /^\s*]/.test(line);
 	const drop = new Set();
-	for (let i = 0; i < lines.length; i++) {
-		if (!added.has(lines[i].trim())) continue;
-		const own = folderOf(lines[i]);
-		if (!own) continue;
-		// The list around the line: contiguous elements up to its brackets.
-		let a = i;
-		while (a > 0 && !/[[]\s*$/.test(lines[a - 1]) && !/^\s*]/.test(lines[a - 1])) a--;
-		let b = i;
-		while (b < lines.length - 1 && !/^\s*]/.test(lines[b + 1]) && !/[[]\s*$/.test(lines[b + 1]))
-			b++;
-		for (let j = a; j <= b; j++) {
-			if (j === i || drop.has(j)) continue;
-			const other = folderOf(lines[j]);
-			if (!other || other[1] !== own[1] || other[4] !== own[4]) continue;
-			const same = other[3] === own[3];
-			if (same ? j < i || !added.has(lines[j].trim()) : own[3].startsWith(`${other[3]}/`)) {
-				drop.add(i);
-				break;
-			}
-		}
-	}
+	lines.forEach((line, i) => {
+		const own = added.has(line.trim()) && folderOf(line);
+		if (!own) return;
+		let from = i;
+		while (!edge(lines[from - 1])) from--;
+		let end = i + 1;
+		while (!edge(lines[end])) end++;
+		const covered = lines.slice(from, end).some((neighbor, at) => {
+			const other = folderOf(neighbor);
+			if (!other || other[1] !== own[1] || other[4] !== own[4]) return false;
+			if (other[3] !== own[3]) return own[3].startsWith(`${other[3]}/`);
+			// The same line twice: the one the step added goes, or the later one.
+			return from + at < i || !added.has(neighbor.trim());
+		});
+		if (covered) drop.add(i);
+	});
 	return lines.filter((_, i) => !drop.has(i)).join('\n');
 }
 
@@ -404,11 +391,12 @@ function repairAhkDirCreate(before, after) {
 		// The DirCreate before this write that made the old folder, or the
 		// nearest folder above it.
 		const parts = oldDir.slice(0, -1).split('\\');
-		let at = -1;
-		for (let n = parts.length; n > 0 && at < 0; n--)
-			at = head.lastIndexOf(create(base, parts.slice(0, n).join('\\')));
+		const at = parts
+			.map((_, n) => head.lastIndexOf(create(base, parts.slice(0, n + 1).join('\\'))))
+			.findLast((place) => place >= 0);
 		// A fixture of its own further down creates its own folder.
-		if (at >= 0 && !head.slice(at).includes(line)) missing.set(`${at} ${line}`, { at, line });
+		if (at !== undefined && !head.slice(at).includes(line))
+			missing.set(`${at} ${line}`, { at, line });
 	});
 	// Last to first, so no insertion moves the next one.
 	return [...missing.values()]
@@ -471,7 +459,7 @@ function repairCoupled(before, after) {
 		// base, base .. "/a/b", or a bare "a/b" a loop joins onto a base itself.
 		const parsed = entries.map((e) => {
 			const m = e.match(/^([A-Za-z_][\w.]*)(?:\s*\.\.\s*(["'])(\/[^"'\n]*)\2)?$/);
-			if (m) return { base: m[1], rel: m[3] || '', q: m[2] || '"' };
+			if (m) return { base: m[1], rel: m[3] || '', q: m[2] };
 			const lit = e.match(/^(["'])([^"'\n\/][^"'\n]*)\1$/);
 			return lit ? { base: '', rel: `/${lit[2]}`, q: lit[1] } : { raw: e };
 		});
@@ -484,7 +472,7 @@ function repairCoupled(before, after) {
 			const key = `${base}|${rel}`;
 			if (seen.has(key)) return;
 			const parent = rel.slice(0, rel.lastIndexOf('/'));
-			if (rel && parent && !seen.has(`${base}|${parent}`) && hasRoot(base)) emit(base, parent, q);
+			if (rel && parent && hasRoot(base)) emit(base, parent, q);
 			seen.add(key);
 			ordered.push(render(base, rel, q));
 		};
@@ -603,14 +591,14 @@ function writePlatformMarkers(markers) {
  * @param {string[]} oldRepoPaths Repository paths of the files that left.
  */
 function pruneEmptyFolders(oldRepoPaths) {
+	const driver = TREES_REL.split('/').length + 1;
+	const depth = (dir) => dir.split('/').length;
 	const folders = new Set();
-	for (const f of oldRepoPaths) {
-		const parts = f.split('/');
-		for (let i = parts.length - 1; i > PREFIX.split('/').length; i--)
-			folders.add(parts.slice(0, i).join('/'));
-	}
+	for (const f of oldRepoPaths)
+		for (let dir = path.posix.dirname(f); depth(dir) > driver; dir = path.posix.dirname(dir))
+			folders.add(dir);
 	// Deepest first, so a parent is seen after its emptied children.
-	for (const dir of [...folders].sort((a, b) => b.split('/').length - a.split('/').length)) {
+	for (const dir of [...folders].sort((a, b) => depth(b) - depth(a))) {
 		const abs = path.join(ROOT, dir);
 		if (fs.existsSync(abs) && fs.readdirSync(abs).length === 0) fs.rmdirSync(abs);
 	}
@@ -623,14 +611,14 @@ function pruneEmptyFolders(oldRepoPaths) {
  * the rules are idempotent (a step recomputed after its predecessors moves
  * nothing twice), no touched file has local changes, and every reference is either rewritten
  * mechanically or listed for review, with nothing refused.
- * @returns {number} The exit code: 0 when the sequence is clean.
+ * @returns {boolean} True when the sequence is clean.
  */
 function checkAll(map, plan) {
 	const problems = [];
 	const targets = [...map.values()].filter(Boolean);
 	const again = Plan.moveMap(targets).map;
 	const twice = [...again].filter(([o, t]) => o !== t);
-	if (twice.length > 0)
+	if (twice.length)
 		problems.push(
 			`${twice.length} path(s) the rules would move a second time, e.g. ${twice[0].join(' -> ')}`
 		);
@@ -640,7 +628,7 @@ function checkAll(map, plan) {
 	for (const s of plan)
 		for (const [o, t] of s.moves) touched.add(PREFIX + o).add(PREFIX + (t || o));
 	for (const r of refs) touched.add(r.file);
-	const dirty = git('status', '--porcelain', '-z')
+	const dirty = git('status', '--porcelain', '-z', '--untracked-files=all')
 		.split('\0')
 		.filter(Boolean)
 		.map((l) => l.slice(3));
@@ -670,12 +658,12 @@ function checkAll(map, plan) {
 		problems.push(`no step: ${r.kind} ${r.file}: ${r.old}`);
 	if (problems.length > 0) {
 		console.error(`\n[REFUSED] ${problems.length} problem(s):\n  - ${problems.join('\n  - ')}`);
-		return 1;
+		return false;
 	}
 	console.log(
 		`\n[OK] ${plan.length} steps, ${refs.length} references: the sequence runs without design work.`
 	);
-	return 0;
+	return true;
 }
 
 function main() {
@@ -687,7 +675,8 @@ function main() {
 		return;
 	}
 	if (args.includes('--check-all')) {
-		process.exit(checkAll(map, plan));
+		process.exitCode = checkAll(map, plan) ? 0 : 1;
+		return;
 	}
 	const wanted = args.find((a) => !a.startsWith('--'));
 	const step = plan.find((s) => s.key === wanted || s.id === wanted);
@@ -733,13 +722,8 @@ function main() {
 			`  ${dirty.length} touched path(s) have local changes:\n    ${dirty.join('\n    ')}`
 		);
 	const after = [...stepMap.values()].filter(Boolean);
-	const before = new Set(Plan.luaCollisions([...map.keys()], false).map((c) => c.file));
-	const created = Plan.luaCollisions(after).filter(
-		(c) =>
-			!before.has(c.file) &&
-			[...movedRepo.values()].some(
-				(t) => Plan.luaModuleName(t.slice(PREFIX.length), true) === c.name
-			)
+	const created = Plan.luaCollisions(after).filter((c) =>
+		[...movedRepo.values()].some((t) => Plan.luaModuleName(t.slice(PREFIX.length), true) === c.name)
 	);
 	for (const c of created)
 		console.log(
@@ -752,9 +736,9 @@ function main() {
 		for (const [file, rows] of edits) {
 			for (const row of rows) {
 				const next =
-					!SPELLED_KINDS.has(row.kind) || row.new === '(retired)' || row.new === Plan.SPLIT
-						? row.new
-						: newPathToken(row, movedRepo);
+					SPELLED_KINDS.has(row.kind) && row.new !== '(retired)'
+						? newPathToken(row, movedRepo)
+						: row.new;
 				console.log(`  ${file}: ${row.old} -> ${next}`);
 			}
 		}
@@ -788,31 +772,25 @@ function main() {
 		rewritten.set(movedRepo.get(file) || file, { file, before: original, after: text });
 	}
 	// The guards that quote their readers' text follow the rewrites.
-	// git grep exits 1 when no file matches: no guard quotes a reader then.
-	const found = spawnSync('git', ['grep', '-l', '-e', 'needles:', '--', 'tools/test'], {
-		cwd: ROOT,
-		encoding: 'utf8'
-	});
-	if (found.status !== 0 && found.status !== 1)
-		throw new Error(`git grep for payload guards failed: ${found.stderr}`);
-	const guards = found.stdout.split('\n').filter(Boolean);
-	for (const guard of guards) {
+	const guards = git('ls-files', '-z', '--', 'tools/test/*.cjs').split('\0').filter(Boolean);
+	const quoting = guards.filter((guard) => {
 		const abs = path.join(ROOT, guard);
 		const text = fs.readFileSync(abs, 'utf8');
 		const next = followGuardNeedles(text, (reader) => rewritten.get(readerFile(reader)) || null);
-		if (next === text) continue;
+		if (next === text) return false;
 		fs.writeFileSync(abs, next);
-		if (!edits.has(guard)) edits.set(guard, []);
-	}
+		return true;
+	});
 	const finalRepo = new Map(
 		[...stepMap].filter(([, t]) => t).map(([o, t]) => [PREFIX + o, PREFIX + t])
 	);
 	for (const [oldRepo, newRepo] of movedRepo) {
 		if (oldRepo.endsWith('.ahk')) {
 			const abs = path.join(ROOT, oldRepo);
-			const text = fs.readFileSync(abs, 'utf8');
-			const next = rewriteOwnIncludes(text, oldRepo, newRepo, finalRepo);
-			if (next !== text) fs.writeFileSync(abs, next);
+			fs.writeFileSync(
+				abs,
+				rewriteOwnIncludes(fs.readFileSync(abs, 'utf8'), oldRepo, newRepo, finalRepo)
+			);
 		}
 		fs.mkdirSync(path.dirname(path.join(ROOT, newRepo)), { recursive: true });
 		git('mv', '--', oldRepo, newRepo);
@@ -832,6 +810,7 @@ function main() {
 			...new Set([
 				...[...edits.keys()].map((f) => movedRepo.get(f) || f),
 				...movedRepo.values(),
+				...quoting,
 				...written
 			])
 		]
