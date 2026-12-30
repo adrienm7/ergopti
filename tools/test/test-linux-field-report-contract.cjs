@@ -193,13 +193,14 @@ function fixture(name, { start = 'dev', localOnly = false, hang = false } = {}) 
 	);
 	fs.writeFileSync(path.join(logs, `${LOG_FILES.main}2000-01-01${LOG_FILES.extension}`), 'old\n');
 	fs.writeFileSync(path.join(logs, LOG_FILES.bootstrap), 'refused session_lock\n');
-	// No person here: each guided step waits one second for its gesture.
+	// No person and no terminal here: each guided step reads its sources and gives its
+	// verdict at once. One second each made 13 s of every run.
 	const env = {
 		...process.env,
 		...GIT_IDENTITY,
 		HOME: home,
 		USER: 'fixtureuser',
-		FIELD_GUIDED_SECONDS_OVERRIDE: '1',
+		FIELD_GUIDED_SECONDS_OVERRIDE: '0',
 		// A one-second heartbeat and a two-second idle window: the idle step then
 		// outlives one heartbeat, which the run must print.
 		FIELD_HEARTBEAT_SECONDS_OVERRIDE: '1',
@@ -432,13 +433,13 @@ runChecks(
 					read(folder, 'field_guided/05_linux_prediction_window_switch.json')
 				);
 				assert.equal(window.verdict, 'needs_person');
-				assert.deepEqual(window.codes, ['gesture_not_observed_1s']);
+				assert.deepEqual(window.codes, ['gesture_not_observed_0s']);
 				const hands = JSON.parse(read(folder, 'field_guided/06_linux_prediction_keep.json'));
 				assert.equal(hands.verdict, 'needs_person');
-				assert.deepEqual(hands.codes, ['no_answer_1s']);
+				assert.deepEqual(hands.codes, ['no_answer_0s']);
 				assert.match(
 					result.stdout,
-					/👉 GUIDED linux_network_toggle \(up to 1 s\): Unplug the network/
+					/👉 GUIDED linux_network_toggle \(up to 0 s\): Unplug the network/
 				);
 				const todoSummary = JSON.parse(read(folder, 'todo_summary.json'));
 				const coverage = JSON.parse(fs.readFileSync(path.join(ROOT, TODO_COVERAGE), 'utf8'));
