@@ -20,12 +20,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
-import path from 'node:path';
 import process from 'node:process';
 import test from 'node:test';
 
-import cjs from '../../../../lib/host/load-cjs-module.cjs';
 import repoPaths from '../../../../lib/repo-paths.cjs';
+import { load } from '../lib/load-source.js';
 
 const PORTS = repoPaths.abs('ergoptia.shared', 'core', 'ports');
 const LEDGER = repoPaths.abs('tools.test', 'port_vector_digests.json');
@@ -39,9 +38,12 @@ const written = (_, value) =>
 const digest = (value) =>
 	createHash('sha256').update(JSON.stringify(value, written)).digest('hex').slice(0, DIGITS);
 
+/** One contract, evaluated under the name of its file, by which a coverage knows it. */
+const contractOf = (file) => load(repoPaths.rel('ergoptia.shared', 'core', 'ports', file)).exports;
+
 /** The digest of what a contract declares, then of each vector by its name. */
 function digestsOf(file) {
-	const { portContract, contractTestVectors } = cjs.loadCjsModule(path.join(PORTS, file));
+	const { portContract, contractTestVectors } = contractOf(file);
 	const vectors = contractTestVectors();
 	return {
 		contract: digest(portContract),
@@ -75,6 +77,39 @@ for (const [file, { contract, vectors }] of Object.entries(now))
 		assert.deepEqual(changed, [], 'change what replays them in each driver, then record them');
 		assert.equal(contract, known.contract, 'change the adapters of each driver, then record it');
 	});
+
+/** A method that declares some arguments. */
+const taking = (count) => Object.defineProperty(() => {}, 'length', { value: count });
+
+test('a driver with nothing, or with other arguments, is told each method at once', () => {
+	for (const file of Object.keys(now)) {
+		const { portContract, validateAdapter } = contractOf(file);
+		const methods = Object.entries(portContract.methods).filter(([, { required }]) => required);
+		const adapter = (more) =>
+			Object.fromEntries(methods.map(([name, { arity }]) => [name, taking(arity + more)]));
+		assert.deepEqual(validateAdapter(adapter(0)), [], file);
+		assert.deepEqual(
+			validateAdapter({}),
+			methods.map(([name]) => `missing method: ${name}`)
+		);
+		assert.deepEqual(
+			validateAdapter(adapter(1)),
+			methods.map(
+				([name, { arity }]) => `method ${name}: expected arity ${arity}, got ${arity + 1}`
+			)
+		);
+		for (const nothing of [null, 'adapter'])
+			assert.deepEqual(validateAdapter(nothing), ['adapter must be a non-null object']);
+	}
+});
+
+test('a method that becomes optional is no longer asked of a driver', () => {
+	for (const file of Object.keys(now)) {
+		const { portContract, validateAdapter } = contractOf(file);
+		for (const method of Object.values(portContract.methods)) method.required = false;
+		assert.deepEqual(validateAdapter({}), [], file);
+	}
+});
 
 test('a value that JSON leaves out still changes the digest', () => {
 	assert.notEqual(digest({ pattern: /a/ }), digest({ pattern: /b/ }));
