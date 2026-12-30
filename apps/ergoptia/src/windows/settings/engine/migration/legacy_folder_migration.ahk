@@ -516,7 +516,8 @@ LegacyFolderOutcomeOf(Report, Source, &Kind) {
 }
 
 ; Keeps the rewrites whose old folder did not stay where it was. Mirrors
-; settle_rewrites: a refused move keeps the data in the folder paths.toml names.
+; settle_rewrites: a refused move keeps the data in the folder paths.toml names; an
+; emptied folder that could not be removed holds none.
 ; @param Rules {Array} Maps with "key", "old", "new" and an optional "source".
 ; @param Report {Map} Report of the moves.
 ; @returns {Array} The rewrites for LegacyFolderRewritePathsText.
@@ -525,7 +526,7 @@ LegacyFolderSettleRewrites(Rules, Report) {
 		for Rule in Rules {
 				if Rule.Has("source") {
 						Row := LegacyFolderOutcomeOf(Report, Rule["source"], &Kind)
-						if (Kind == "kept")
+						if (Kind == "kept" && Row["reason"] != "remove_failed")
 								continue
 						if (Kind == "moved" || Kind == "backed_up") {
 								; A folder chosen below the old one is where its ancestor went.

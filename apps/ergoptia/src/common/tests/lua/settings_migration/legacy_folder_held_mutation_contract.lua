@@ -48,10 +48,18 @@ return function(helpers)
 			local step = { from_dir = "/h/old", to_dir = "/h/new" }
 			local removed = { moved = {}, backed_up = {}, kept = {}, removed = { "/h/other" } }
 			eq({ Migration.relocated(removed, "/h/old", { step }) }, {})
-			local stuck = { from = "/h/old", to = "/h/old", reason = "remove_failed" }
+		end)
+
+		helpers.it("renames the setting of an emptied folder that could not be removed", function()
 			local rule = { key = "K", old = { "/h/old" }, new = "/h/new", source = "/h/old" }
-			eq(Migration.settle_rewrites({ rule }, { moved = {}, backed_up = {}, kept = { stuck }, removed = {} }), {},
-				"an empty folder that could not go is still the one named")
+			local function settled(reason, moved)
+				return Migration.settle_rewrites({ rule }, { moved = moved, backed_up = {}, removed = {},
+					kept = { { from = "/h/old", to = "/h/old", reason = reason } } })
+			end
+			for _, moved in ipairs({ {}, { { from = "/h/old/x", to = "/h/new/x" } } }) do
+				eq(settled("remove_failed", moved), { rule }, "it holds nothing: the file would name an empty folder")
+				eq(settled("list_failed", moved), {}, "it may hold the data the file names")
+			end
 		end)
 
 		helpers.it("reads no value from a string with an unknown escape", function()
