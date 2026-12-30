@@ -22,6 +22,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const { matching } = require('../lib/path_pattern.cjs');
 const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('fs');
@@ -156,7 +157,7 @@ function testStagedFixerDoesNotMutateUnstagedAhk() {
 		fs.rmSync(temporary, { recursive: true, force: true });
 	}
 
-	const hook = fs.readFileSync(HOOK, 'utf8');
+	const hook = readSpelled(HOOK);
 	assert.match(
 		hook,
 		matching`node {tools}/deploy/fix-ahk-encoding\.cjs --staged`,

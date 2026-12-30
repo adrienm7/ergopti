@@ -7,7 +7,7 @@
 			"ordinal": 42,
 			"name": "domain pipeline (manifest, parity, ports, schema, read-sites, drift)",
 			"cmd": "node",
-			"args": ["tools/test/run-writer-in-private-copy.cjs", "generators/build-domain.cjs"],
+			"args": ["{tools.test}/run-writer-in-private-copy.cjs", "generators/build-domain.cjs"],
 			"repro": "npm run build:domain"
 		},
 		{
@@ -15,16 +15,16 @@
 			"ordinal": 171,
 			"name": "cross-driver manifest equivalence (resolved values identical across drivers)",
 			"cmd": "node",
-			"args": ["tools/test/test-manifest-equivalence.cjs"],
-			"repro": "node tools/test/test-manifest-equivalence.cjs"
+			"args": ["{tools.test}/test-manifest-equivalence.cjs"],
+			"repro": "node {tools.test}/test-manifest-equivalence.cjs"
 		},
 		{
 			"id": "js-0226",
 			"ordinal": 237,
 			"name": "features manifest no-drift (every committed _generated/ file matches the live generator)",
 			"cmd": "node",
-			"args": ["tools/test/test-features-manifest-no-drift.cjs"],
-			"repro": "node tools/test/test-features-manifest-no-drift.cjs",
+			"args": ["{tools.test}/test-features-manifest-no-drift.cjs"],
+			"repro": "node {tools.test}/test-features-manifest-no-drift.cjs",
 			"requires": ["makensis"]
 		},
 		{
@@ -32,8 +32,8 @@
 			"ordinal": 238,
 			"name": "drift guard detects targeted output changes and preserves exact edits",
 			"cmd": "node",
-			"args": ["tools/test/test-drift-guard-covers-every-output.cjs"],
-			"repro": "node tools/test/test-drift-guard-covers-every-output.cjs",
+			"args": ["{tools.test}/test-drift-guard-covers-every-output.cjs"],
+			"repro": "node {tools.test}/test-drift-guard-covers-every-output.cjs",
 			"requires": ["git-long-paths", "luajit", "makensis"]
 		},
 		{
@@ -41,23 +41,23 @@
 			"ordinal": 239,
 			"name": "drift coverage rejects invalid receipts and restores damaged targets",
 			"cmd": "node",
-			"args": ["tools/test/test-drift-guard-coverage-oracle.cjs"],
-			"repro": "node tools/test/test-drift-guard-coverage-oracle.cjs"
+			"args": ["{tools.test}/test-drift-guard-coverage-oracle.cjs"],
+			"repro": "node {tools.test}/test-drift-guard-coverage-oracle.cjs"
 		},
 		{
 			"id": "js-0229",
 			"ordinal": 240,
 			"name": "drift restoration preserves healthy siblings after filesystem refusals",
 			"cmd": "node",
-			"args": ["tools/test/test-drift-restore-refusal.cjs"],
-			"repro": "node tools/test/test-drift-restore-refusal.cjs"
+			"args": ["{tools.test}/test-drift-restore-refusal.cjs"],
+			"repro": "node {tools.test}/test-drift-restore-refusal.cjs"
 		},
 		{
 			"id": "js-0239",
 			"ordinal": 251,
 			"name": "generator registry runs (npm run gen: every declared output is produced)",
 			"cmd": "node",
-			"args": ["tools/test/run-writer-in-private-copy.cjs"],
+			"args": ["{tools.test}/run-writer-in-private-copy.cjs"],
 			"repro": "npm run gen",
 			"requires": ["makensis"]
 		},
@@ -66,15 +66,15 @@
 			"ordinal": 261,
 			"name": "feature manifest parity (Windows, macOS, and Linux projections agree)",
 			"cmd": "node",
-			"args": ["tools/test/test-manifest-parity.cjs"],
-			"repro": "node tools/test/test-manifest-parity.cjs"
+			"args": ["{tools.test}/test-manifest-parity.cjs"],
+			"repro": "node {tools.test}/test-manifest-parity.cjs"
 		},
 		{
 			"id": "js-feature-requirements",
 			"ordinal": 547,
 			"name": "every feature declares per OS what it needs, derived from the Karabiner generator inputs and the driver source signatures, and the generated table is in sync",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-feature-requirements.cjs"],
+			"args": ["{tools.test}/test-feature-requirements.cjs"],
 			"repro": "npm run test:feature-requirements"
 		},
 		{
@@ -82,7 +82,7 @@
 			"ordinal": 551,
 			"name": "the one shared config template projects to every driver's template byte for byte and decodes to the same defaults in smol-toml and the Lua codec",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-config-template-shared.cjs"],
+			"args": ["{tools.test}/test-config-template-shared.cjs"],
 			"repro": "npm run test:config-template-shared"
 		},
 		{
@@ -90,7 +90,7 @@
 			"ordinal": 597,
 			"name": "Windows keyboard layout: the tracked keyboard DLL sources are what the generator writes from the registry .keylayout, one virtual key per key, nothing dropped silently",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-keyboard-layout-codegen.cjs"],
+			"args": ["{tools.test}/test-windows-keyboard-layout-codegen.cjs"],
 			"repro": "npm run test:windows-keyboard-layout-codegen"
 		},
 		{
@@ -98,15 +98,15 @@
 			"ordinal": 677,
 			"name": "Windows keyboard layout builder: MSVC stderr stays output under Windows PowerShell 5.1, a failing step still stops the build",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-keyboard-layout-builder.cjs"],
+			"args": ["{tools.test}/test-windows-keyboard-layout-builder.cjs"],
 			"repro": "npm run test:windows-keyboard-layout-builder"
 		},
 		{
 			"id": "js-module-graph",
 			"ordinal": 880,
-			"name": "the module dependency graph has no cycle and no forbidden edge, and docs/architecture.svg draws it",
+			"name": "the module dependency graph has no cycle and no forbidden edge, and {docs}/architecture.svg draws it",
 			"cmd": "node",
-			"args": ["tools/test/test-module-graph.cjs"],
+			"args": ["{tools.test}/test-module-graph.cjs"],
 			"repro": "npm run test:module-graph"
 		},
 		{
@@ -114,7 +114,7 @@
 			"ordinal": 882,
 			"name": "generated files are replaced whole, and only when they change",
 			"cmd": "node",
-			"args": ["tools/test/test-generated-writes.cjs"],
+			"args": ["{tools.test}/test-generated-writes.cjs"],
 			"repro": "npm run test:generated-writes"
 		},
 		{
@@ -122,7 +122,7 @@
 			"ordinal": 987,
 			"name": "every generator and repository tool writes what its unit tests state and refuses bad input",
 			"cmd": "node",
-			"args": ["tools/test/test-tools-codegen-behaviour.cjs"],
+			"args": ["{tools.test}/test-tools-codegen-behaviour.cjs"],
 			"repro": "npm run test:tools-codegen-behaviour",
 			"requires": ["go", "javac", "lua", "luajit", "makensis", "python3", "symlink"]
 		},
@@ -131,7 +131,7 @@
 			"ordinal": 988,
 			"name": "@ergopti/generator converts a layout source and a KLC, writes the four keyboard DLL images, their C sources and installers, and reads an image back, each refusal by its code",
 			"cmd": "node",
-			"args": ["--test", "packages/layout/generator/tests/*/*/*.test.cjs"],
+			"args": ["--test", "{generator}/tests/*/*/*.test.cjs"],
 			"repro": "npm run test:generator"
 		},
 		{
@@ -139,135 +139,135 @@
 			"ordinal": 1222,
 			"name": "behavior of the kbd dll image descriptor",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-dll-image-descriptor.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-dll-image-descriptor.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-dll-image-descriptor.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-dll-image-descriptor.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-edges",
 			"ordinal": 1232,
 			"name": "behavior of the kbd dll image edges",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-dll-image-edges.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-dll-image-edges.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-dll-image-edges.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-dll-image-edges.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-layout",
 			"ordinal": 1246,
 			"name": "behavior of the kbd dll image layout",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-dll-image-layout.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-dll-image-layout.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-dll-image-layout.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-dll-image-layout.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-parse",
 			"ordinal": 1254,
 			"name": "behavior of the kbd dll image parse",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-dll-image-parse.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-dll-image-parse.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-dll-image-parse.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-dll-image-parse.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-tables",
 			"ordinal": 1262,
 			"name": "behavior of the kbd dll image tables",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-dll-image-tables.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-dll-image-tables.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-dll-image-tables.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-dll-image-tables.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-dll-image-writer",
 			"ordinal": 1270,
 			"name": "behavior of the kbd dll image writer",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-dll-image-writer.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-dll-image-writer.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-dll-image-writer.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-dll-image-writer.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-emit-build",
 			"ordinal": 1278,
 			"name": "behavior of the kbd emit build",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-emit-build.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-emit-build.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-emit-build.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-emit-build.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-emit-c",
 			"ordinal": 1286,
 			"name": "behavior of the kbd emit c",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-emit-c.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-emit-c.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-emit-c.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-emit-c.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-emit-installer",
 			"ordinal": 1294,
 			"name": "behavior of the kbd emit installer",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-emit-installer.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-emit-installer.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-emit-installer.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-emit-installer.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-source-caps",
 			"ordinal": 1302,
 			"name": "behavior of the kbd source caps",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-source-caps.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-source-caps.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-source-caps.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-source-caps.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-source-constants",
 			"ordinal": 1310,
 			"name": "behavior of the kbd source constants",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-source-constants.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-source-constants.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-source-constants.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-source-constants.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-source-dead",
 			"ordinal": 1317,
 			"name": "behavior of the kbd source dead",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-source-dead.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-source-dead.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-source-dead.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-source-dead.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-source-from",
 			"ordinal": 1324,
 			"name": "behavior of the kbd source from",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-source-from.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-source-from.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-source-from.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-source-from.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-source-ini",
 			"ordinal": 1332,
 			"name": "behavior of the kbd source ini",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-source-ini.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-source-ini.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-source-ini.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-source-ini.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-source-to",
 			"ordinal": 1338,
 			"name": "behavior of the kbd source to",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-source-to.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-source-to.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-source-to.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-source-to.cjs"
 		},
 		{
 			"id": "js-mutation-kbd-s-cleanup",
 			"ordinal": 1339,
 			"name": "behavior of the kbd s cleanup",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-kbd-s-cleanup.cjs"],
-			"repro": "node tools/test/test-mutation-kbd-s-cleanup.cjs"
+			"args": ["{tools.test}/test-mutation-kbd-s-cleanup.cjs"],
+			"repro": "node {tools.test}/test-mutation-kbd-s-cleanup.cjs"
 		},
 		{
 			"id": "js-phone-parity",
 			"ordinal": 1346,
 			"name": "phone parity table (every computer feature answered for Android and iOS, with evidence or reason)",
 			"cmd": "node",
-			"args": ["tools/test/test-phone-parity.cjs"],
+			"args": ["{tools.test}/test-phone-parity.cjs"],
 			"repro": "npm run test:phone-parity"
 		}
 	]

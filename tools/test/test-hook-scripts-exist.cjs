@@ -29,6 +29,7 @@
 'use strict';
 
 const fs = require('fs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const path = require('path');
 
 const ROOT = require('#paths').REPO_ROOT;
@@ -59,7 +60,7 @@ if (hooks.length === 0) {
 
 let invocations = 0;
 for (const hook of hooks) {
-	const src = fs.readFileSync(path.join(HUSKY, hook), 'utf8');
+	const src = readSpelled(path.join(HUSKY, hook));
 	src.split(/\r?\n/).forEach((line, i) => {
 		// A commented-out invocation is documentation, not a call.
 		if (/^\s*#/.test(line)) return;

@@ -3,7 +3,7 @@
 /** Load the literal, ordered JavaScript check inventory without executing checks. */
 'use strict';
 
-const { expand: repoPath } = require('#paths');
+const { expand: repoPath, readData } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createHash } = require('node:crypto');
@@ -101,9 +101,7 @@ function loadInventory(root) {
 				!children[0].isSymbolicLink(),
 			'missing or orphan feature manifest'
 		);
-		const manifest = JSON.parse(
-			fs.readFileSync(path.join(directory, entry.name, 'suite.json'), 'utf8')
-		);
+		const manifest = readData(path.join(directory, entry.name, 'suite.json'));
 		closedKeys(manifest, ['schema_version', 'feature', 'checks']);
 		requireInventory(
 			manifest.schema_version === 1 && manifest.feature === entry.name,

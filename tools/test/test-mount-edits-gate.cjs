@@ -20,6 +20,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const { matching } = require('../lib/path_pattern.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -314,7 +315,7 @@ const elsewhere = spawnSync(
 assert.deepEqual([elsewhere.status, elsewhere.stderr], [0, '']);
 
 // The wiring: before the regeneration in the hook, over the range in verify-change.
-const hook = fs.readFileSync(path.join(repoPaths.REPO_ROOT, '.husky', 'pre-commit'), 'utf8');
+const hook = readSpelled(path.join(repoPaths.REPO_ROOT, '.husky', 'pre-commit'));
 const gateAt = hook.search(
 	matching.m`^node {tools.lint}/check-mount-edits\.cjs --staged \|\| exit 1$`
 );

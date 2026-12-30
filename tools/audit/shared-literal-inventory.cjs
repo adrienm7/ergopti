@@ -26,7 +26,7 @@
 
 'use strict';
 
-const { REPO_ROOT: ROOT, expand: repoPath } = require('../lib/repo-paths.cjs');
+const { REPO_ROOT: ROOT, expand: repoPath, readData } = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const products = require('../lib/product/products.cjs');
@@ -471,7 +471,7 @@ function gateInventory(root = ROOT) {
 		.readdirSync(path.join(dir, 'features'))
 		.map((f) => path.join(dir, 'features', f, 'suite.json'))
 		.filter((f) => fs.existsSync(f))
-		.map((f) => fs.readFileSync(f, 'utf8'))
+		.map((f) => JSON.stringify(readData(f)))
 		.join('\n');
 	const pkg = fs.readFileSync(path.join(root, 'package.json'), 'utf8');
 	const rows = [];

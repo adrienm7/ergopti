@@ -17,6 +17,7 @@
 'use strict';
 
 const assert = require('assert');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 const { REPO_ROOT: ROOT, rel, expand: repoPath, abs: repoAbs } = require('#paths');
@@ -94,7 +95,7 @@ assert.deepEqual(
 	'these checks regenerate the real tree; run them in a private copy'
 );
 
-const hook = fs.readFileSync(path.join(ROOT, '.husky', 'pre-commit'), 'utf8');
+const hook = readSpelled(path.join(ROOT, '.husky', 'pre-commit'));
 const regen = hook.indexOf(repoPath('node {tools}/dev/regen-staged.cjs || exit 1'));
 const format = hook.indexOf(repoPath('node {tools.lint}/format.cjs --staged'));
 assert.ok(regen !== -1, 'the pre-commit hook regenerates the projections of staged sources');

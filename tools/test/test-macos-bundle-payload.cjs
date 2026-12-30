@@ -1284,7 +1284,7 @@ try {
 	// Dropping a manifest exclusion must bring its files into the audit's view
 	const withoutTests = payload.parseManifest(
 		JSON.stringify({
-			...JSON.parse(fs.readFileSync(path.join(ROOT, payload.MANIFEST_REL), 'utf8')),
+			...repoPaths.readData(path.join(ROOT, payload.MANIFEST_REL)),
 			exclude: manifest.exclude
 				.filter((group) => group.group !== 'tests')
 				.map(({ group, reason, patterns }) => ({ group, reason, patterns }))

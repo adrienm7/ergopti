@@ -30,7 +30,7 @@
 // NOTE: This target could not be built or executed in the environment this
 // fix was authored in (no Xcode / macOS Swift toolchain available). Written
 // carefully against the existing file's style; verify with
-// `swift test --package-path apps/ergoptia/src/macos/launcher` on macOS.
+// `swift test --package-path {ergoptia.macos}/launcher` on macOS.
 // ==============================================================================
 
 import XCTest

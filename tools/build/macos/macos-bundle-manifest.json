@@ -1,23 +1,23 @@
 {
-	"description": "Repository files the macOS app ships under Contents/Resources/apps, at their repository-relative layout. Read by tools/build/macos/macos-bundle-payload.cjs, the only stager, and judged by tools/test/test-macos-bundle-payload.cjs against every path the macOS runtime reads.",
+	"description": "Repository files the macOS app ships under Contents/Resources/apps, at their repository-relative layout. Read by {tools.build}/macos/macos-bundle-payload.cjs, the only stager, and judged by {tools.test}/test-macos-bundle-payload.cjs against every path the macOS runtime reads.",
 	"trees": [
 		{
-			"source": "apps/ergoptia/src/macos",
+			"source": "{ergoptia.macos}",
 			"target": "ergoptia/src/macos",
 			"reason": "The Hammerspoon driver: MJConfigFile points at its init.lua, and every require, dofile and script path resolves inside it."
 		},
 		{
-			"source": "apps/ergoptia/src/common",
+			"source": "{ergoptia.shared}",
 			"target": "ergoptia/src/common",
 			"reason": "Shared Lua modules, WebView applications, locales, hotstrings, database schema and defaults, resolved through core/fs/engine/paths.lua (Paths.shared)."
 		}
 	],
 	"external": [
 		{
-			"target": "packages/layout/layouts/catalog/common",
+			"target": "{layouts.registry}",
 			"root": "resources",
 			"owner": "bundle_layout_registry",
-			"reason": "The offline keyboard-layout registry, copied whole by tools/build/macos/build_macos_app.sh."
+			"reason": "The offline keyboard-layout registry, copied whole by {tools.build}/macos/build_macos_app.sh."
 		},
 		{
 			"target": "ergoptia/src/common/build_stamp.txt",
@@ -46,7 +46,7 @@
 		},
 		{
 			"target": "ergoptia/src/common/ai/data/managed_ollama_release.json",
-			"owner": "tools/build/macos/managed-ollama/stage-macos-managed-ollama-inputs.py",
+			"owner": "{tools.build}/macos/managed-ollama/stage-macos-managed-ollama-inputs.py",
 			"reason": "Generated conditionally from both genuine native producer archives and provenance receipts through the source-qualified catalogue owner; never committed.",
 			"condition": "Only when ERGOPTI_MANAGED_OLLAMA_INPUTS names the producer inputs; a local build may omit this optional runtime."
 		}

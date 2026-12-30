@@ -9,6 +9,6 @@
 	},
 	"inputs": {
 		"path": "../ci/windows/windows-key-combination-cohort-original-inputs.json",
-		"sha256": "a5a51687493d2102edf5f534bf71a9e74e9aa8a576951b63dd9d76cd20306dae"
+		"sha256": "e301cea6fb6d930f06138b53d3fde965c40c8f3742def57fdf948a39e792c5b0"
 	}
 }

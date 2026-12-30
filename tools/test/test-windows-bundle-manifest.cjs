@@ -51,7 +51,7 @@ const ROOT = repoPaths.REPO_ROOT;
 const BUILDER = repoPaths.abs('tools.build', 'release/build_static_bundle.py');
 const MANIFEST = repoPaths.abs('tools.build', 'windows/windows_bundle_manifest.json');
 const FIXTURE_BUILDER = repoPaths.expand('{tools.build}/build_fixture.ps1');
-const REQUIRED_RUNTIME_ASSETS = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).required;
+const REQUIRED_RUNTIME_ASSETS = repoPaths.readData(MANIFEST).required;
 const DRIVER_REL = repoPaths.rel('ergoptia.windows');
 // The app folder holds the driver folder; the gate names it through the driver's id.
 const APP_REL = path.posix.dirname(DRIVER_REL);
@@ -1173,7 +1173,7 @@ if (selection && refs) {
 
 	// An exclude group that removes nothing is stale unless it only guards
 	// against development leftovers.
-	const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
+	const manifest = repoPaths.readData(MANIFEST);
 	for (const group of manifest.exclude) {
 		if (!group.may_be_empty && !(selection.excluded[group.name] > 0))
 			errors.push(`exclude group "${group.name}" removes no file: delete it or fix its globs`);

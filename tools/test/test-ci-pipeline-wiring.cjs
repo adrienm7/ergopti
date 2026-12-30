@@ -99,13 +99,14 @@ const {
 const macRole = require('./fixtures/macos-stage-source.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const StageStatus = require('../ci/verdicts/ci-stage-status.cjs');
-const macContract = require('./fixtures/macos-stage-contract.json');
+const macContract = repoPaths.readData(
+	repoPaths.abs('tools.test', 'fixtures', 'macos-stage-contract.json')
+);
 const YAML = require('yaml');
 const CommonJobTools = require('./lib/common-job-tools.cjs');
 const { commonGeneratorToolProblems } = CommonJobTools;
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { RETRY, IDENTITY_STEP } = require('./lib/ci-git-reads.cjs');
-const { up } = require('./lib/path_spellings.cjs');
 // Initialized before early matrix admission invokes the Mac source guard.
 const LEASE_SILENCE_NATIVE_BODY = repoPath(
 	"    name: 'Native paired lease silence · ${{ matrix.architecture }}'\n    if: ${{ github.event_name == 'workflow_dispatch' && !inputs.release }}\n    runs-on: ${{ matrix.runner }}\n    timeout-minutes: 20\n    strategy:\n      fail-fast: false\n      matrix:\n        include:\n          - runner: macos-15\n            architecture: arm64\n          - runner: macos-15-intel\n            architecture: amd64\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with:\n          node-version-file: '.node-version'\n      - name: Receive closed lease silence transcript controls\n        run: node {tools.test}/test-lease-silence-xctest-evidence.cjs\n      - name: Execute the actual paired native silence control\n        shell: bash\n        run: bash {tools}/diagnostics/macos/xctest/run_lease_silence_native.sh '${{ matrix.architecture }}'\n      - name: Retain exact paired-process native receiving\n        if: always()\n        uses: actions/upload-artifact@v4\n        with:\n          name: lease-silence-native-${{ github.sha }}-${{ matrix.architecture }}-${{ github.run_id }}-${{ github.run_attempt }}\n          retention-days: 7\n          if-no-files-found: error\n          path: |\n            ${{ runner.temp }}/lease-silence-native/source.json\n            ${{ runner.temp }}/lease-silence-native/verdict.json\n            ${{ runner.temp }}/lease-silence-native/xctest.log\n            ${{ runner.temp }}/lease-silence-native/swift-status.txt\n            ${{ runner.temp }}/lease-silence-native/script-status.txt\n            ${{ runner.temp }}/lease-silence-native/capture-status.txt"
@@ -1694,7 +1695,7 @@ const LUA_TIMING_RETENTION = [
 		artifact:
 			'lua-timings-linux-unit-${{ matrix.group }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}',
 		path: '${{ runner.temp }}/linux-lua.json',
-		command: `node ${up(4)}${repoPaths.rel('tools.test')}/report.cjs --name linux-lua --json "\${{ runner.temp }}/linux-lua.json" -- luajit tests/run.lua --module="$LINUX_UNIT_GROUP" 2>&1 | tee "$RUNNER_TEMP/linux-unit.log"`
+		command: `node "$GITHUB_WORKSPACE/${repoPaths.rel('tools.test')}/report.cjs" --name linux-lua --json "\${{ runner.temp }}/linux-lua.json" -- luajit tests/run.lua --module="$LINUX_UNIT_GROUP" 2>&1 | tee "$RUNNER_TEMP/linux-unit.log"`
 	},
 	{
 		file: MACOS_BOX,
@@ -1707,7 +1708,7 @@ const LUA_TIMING_RETENTION = [
 		artifact:
 			'lua-timings-macos-unit-${{ fromJSON(steps.stage-selection.outputs.cell).role }}-${{ fromJSON(steps.stage-selection.outputs.cell).scenario }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}',
 		path: '${{ runner.temp }}/macos-lua.json',
-		command: `node ${up(4)}${repoPaths.rel('tools.test')}/report.cjs --name macos-lua --json "\${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module="$MACOS_UNIT_GROUP"`
+		command: `node "$GITHUB_WORKSPACE/${repoPaths.rel('tools.test')}/report.cjs" --name macos-lua --json "\${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module="$MACOS_UNIT_GROUP"`
 	}
 ];
 

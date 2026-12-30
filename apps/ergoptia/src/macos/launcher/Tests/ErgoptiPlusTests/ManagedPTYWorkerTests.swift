@@ -498,7 +498,7 @@ final class ManagedPTYWorkerTests: XCTestCase {
 	func testEveryAdmittedInstallerShipsAndThePyObjCInstallerIsAdmitted() {
 		var repository = URL(fileURLWithPath: #filePath)
 		for _ in 0..<8 { repository.deleteLastPathComponent() }
-		let folder = repository.appendingPathComponent("apps/ergoptia/src/macos/ai/engine")
+		let folder = repository.appendingPathComponent("\(RepoPaths.ergoptiaMacos)/ai/engine")
 		XCTAssertTrue(ManagedPTYWorker.admittedSourceNames.contains("ensure-managed-pyobjc.sh"))
 		XCTAssertEqual(Set(ManagedPTYWorker.admittedSourceNames).count, ManagedPTYWorker.admittedSourceNames.count)
 		for name in ManagedPTYWorker.admittedSourceNames {

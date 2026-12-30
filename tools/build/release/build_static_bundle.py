@@ -51,7 +51,7 @@ from pathlib import Path
 from bundle_key_template import TemplateError, without_keys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated projection)
+from repo_paths import expand_data, rel  # noqa: E402  (the generated projection)
 
 # The executable name is declared once in common/core/text/data/identifiers.json.
 _IDENTIFIERS = Path(__file__).resolve().parent.parent.parent.parent / rel(
@@ -235,7 +235,7 @@ def _parse_include(entry: object, where: str, *, may_be_built: bool = False) -> 
 def load_manifest(path: Path) -> Manifest:
     """Reads and validates the bundle manifest."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = expand_data(json.loads(path.read_text(encoding="utf-8")))
     except (OSError, json.JSONDecodeError) as exc:
         raise BundleError(f"cannot read the bundle manifest {path}: {exc}") from exc
     _require_keys(

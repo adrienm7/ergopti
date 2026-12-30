@@ -38,7 +38,7 @@ final class NativeAppClonerDockUpdateTests: XCTestCase {
 			do { try errors.close() }
 			catch { ownershipClosed = false; XCTFail("The owned Dock stderr handle did not retire") }
 		}
-		let driver = Self.repositoryURL.appendingPathComponent("apps/ergoptia/src/macos")
+		let driver = Self.repositoryURL.appendingPathComponent("\(RepoPaths.ergoptiaMacos)")
 		let campaign = driver.appendingPathComponent("tests/support/apps/dock_update_campaign.py")
 		let source = driver.appendingPathComponent("apps/App Cloner.app/Contents/Resources/clone_app.sh")
 		let process = Process()

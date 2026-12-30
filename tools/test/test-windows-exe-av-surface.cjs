@@ -674,8 +674,8 @@ assert.ok(
 	!bundleListing.some((file) => /\.cs$/i.test(file.arcname)),
 	'no C# source ships in the bundle'
 );
-const visionManifest = JSON.parse(
-	readRepo(repoPaths.expand('{tools.build}/windows/windows_bundle_manifest.json'))
+const visionManifest = repoPaths.readData(
+	repoPaths.abs('tools.build', 'windows/windows_bundle_manifest.json')
 );
 assert.ok(
 	visionManifest.required.some(

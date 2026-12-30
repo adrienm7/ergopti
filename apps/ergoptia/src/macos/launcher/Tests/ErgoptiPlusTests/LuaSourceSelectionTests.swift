@@ -17,7 +17,7 @@
 //    build; an inherited value never reaches a packaged runtime.
 //
 // NOTE: This target requires the macOS Swift toolchain. Verify with
-// `swift test --package-path apps/ergoptia/src/macos/launcher --filter LuaSourceSelectionTests`.
+// `swift test --package-path {ergoptia.macos}/launcher --filter LuaSourceSelectionTests`.
 // ==============================================================================
 
 import XCTest

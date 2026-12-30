@@ -29,7 +29,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
-const { REPO_ROOT: ROOT, rel, expand: repoPath, abs: repoAbs } = require('#paths');
+const { REPO_ROOT: ROOT, rel, expand: repoPath, expandData, abs: repoAbs } = require('#paths');
 const pipeline = require('./ci-pipeline.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
@@ -314,7 +314,7 @@ check('every builder leaves the download-only layouts out', () => {
 		assert.ok(copy > 0 && list > copy && remove > list, `${name} must drop them after the copy`);
 	}
 	// The Windows bundle and the Nix package name each one.
-	const { exclude } = JSON.parse(builder('windows/windows_bundle_manifest.json'));
+	const { exclude } = expandData(JSON.parse(builder('windows/windows_bundle_manifest.json')));
 	const globs = exclude.find((group) => group.name === 'download-only-layouts').globs;
 	const registry = path.relative(ROOT, REGISTRY).split(path.sep).join('/');
 	assert.deepEqual(

@@ -54,19 +54,22 @@ function readStartupLogCatalog(recipe, root = pipeline.ROOT, execute = spawnSync
 		...recipe
 			.join('\n')
 			.matchAll(
-				/^\s*\$catalogJson = & (python) -c '([^'\r\n]+)' "\$env:GITHUB_WORKSPACE\\([^"\r\n]+)"\s*$/gm
+				/^\s*\$catalogJson = & (python) -c '([^'\r\n]+)' "\$env:GITHUB_WORKSPACE\\([^"\r\n]+)" "\$env:GITHUB_WORKSPACE\\([^"\r\n]+)"\s*$/gm
 			)
 	];
 	assert.ok(commands.length === 1, 'the native log catalogue reader must have one actual owner');
-	const [, program, script, relative] = commands[0];
-	const segments = relative.split('\\');
+	const [, program, script, ...files] = commands[0];
+	const read = files.map((file) => file.split(/[\\/]/));
 	assert.ok(
-		segments.every(
-			(segment) => segment !== '' && segment !== '.' && segment !== '..' && !/[/:]/.test(segment)
-		),
+		read
+			.flat()
+			.every(
+				(segment) => segment !== '' && segment !== '.' && segment !== '..' && !segment.includes(':')
+			),
 		'the native log catalogue reader must stay inside its repository'
 	);
-	const result = execute(program, ['-c', script, path.join(root, ...segments)], {
+	const sources = read.map((segments) => path.join(root, ...segments));
+	const result = execute(program, ['-c', script, ...sources], {
 		encoding: 'utf8',
 		timeout: HANG_BOUND_MS,
 		maxBuffer: 65536,

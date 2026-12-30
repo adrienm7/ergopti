@@ -69,7 +69,7 @@ test('the finder sees a path in a regular expression and a folder that ends a te
 	assert.deepEqual(kinds(`/^${inRegex('ergoptia.windows')}${slash}x/`), ['escaped']);
 	assert.deepEqual(kinds(`/node ${inRegex('tools')}${slash}[a-z]+/`), ['escaped']);
 	assert.deepEqual(kinds(`/a${slash}${inRegex('tools')}${slash}b/`), []);
-	assert.deepEqual(kinds(`f.startsWith('${repoPaths.rel('ergoptia')}/')`), ['slash']);
+	assert.deepEqual(kinds(`f.startsWith('${repoPaths.rel('lab')}/')`), ['slash']);
 	assert.deepEqual(kinds(`x = '${repoPaths.rel('tools')}/';`), ['slash']);
 	assert.deepEqual(kinds('"tools": "docs("'), []);
 });

@@ -26,6 +26,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -390,7 +391,7 @@ check('every collector redacts its folder before `git add`, the hook runs the ga
 	const redact = windows.indexOf("'field-report-redact.py'");
 	assert(redact !== -1, 'the Windows collector redacts');
 	assert(redact < windows.indexOf("Invoke-Git add '-f'"), 'before git add');
-	const hook = fs.readFileSync(path.join(ROOT, '.husky/pre-commit'), 'utf8');
+	const hook = readSpelled(path.join(ROOT, '.husky/pre-commit'));
 	assert.match(hook, /field-report-redact\.py --staged \|\| exit 1/);
 });
 

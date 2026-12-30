@@ -23,6 +23,7 @@
 'use strict';
 
 const { REPO_ROOT: ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -55,7 +56,7 @@ function check(name, fn) {
 console.log('Formatting gate');
 
 check('the pre-commit hook formats the staged files before the convention lint', () => {
-	const hook = read('.husky/pre-commit');
+	const hook = readSpelled(path.join(ROOT, '.husky/pre-commit'));
 	const format = hook.indexOf(repoPath('node {tools.lint}/format.cjs --staged'));
 	assert.ok(format >= 0, 'the hook does not run format.cjs --staged');
 	assert.ok(format < hook.indexOf(repoPath('node {tools.lint}/lint-conventions.js')));

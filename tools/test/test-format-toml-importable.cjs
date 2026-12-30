@@ -37,6 +37,7 @@
 'use strict';
 
 const fs = require('fs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const { matching } = require('../lib/path_pattern.cjs');
 const os = require('os');
 const path = require('path');
@@ -439,15 +440,16 @@ try {
 
 	// The pre-commit hook formats the same files --all checks: its old pattern
 	// matched the catalogue root only and never formatted a language pack.
-	const hook = fs.readFileSync(path.join(ROOT, '.husky', 'pre-commit'), 'utf8');
-	const include = hook.match(matching`grep -E '(\^\({hotstrings}[^']+)'`);
-	const exclude = hook.match(/grep -v -E '([^']+)'/);
+	const hook = readSpelled(path.join(ROOT, '.husky', 'pre-commit'));
+	const include = hook.match(matching`grep -E "(\^\({hotstrings}[^"]+)"`);
+	const exclude = hook.match(/grep -v -E "([^"]+)"/);
+	// The shell removes the backslash that keeps the final dollar for grep.
+	const [included, excluded] = [include, exclude].map(
+		(found) => found && new RegExp(found[1].replaceAll('\\$', '$'))
+	);
 	const relative = expected.map((file) => path.relative(ROOT, file).split(path.sep).join('/'));
 	const unhooked = include
-		? relative.filter(
-				(file) =>
-					!new RegExp(include[1]).test(file) || (exclude && new RegExp(exclude[1]).test(file))
-			)
+		? relative.filter((file) => !included.test(file) || excluded?.test(file))
 		: relative;
 	test(
 		'the pre-commit hook formats every hotstring file --all checks',
@@ -457,12 +459,8 @@ try {
 	test(
 		'the pre-commit hook leaves the catalogue index and defaults alone',
 		exclude !== null &&
-			new RegExp(exclude[1]).test(
-				repoPaths.rel('hotstrings.catalog', 'common', 'catalogue', '_index.toml')
-			) &&
-			new RegExp(exclude[1]).test(
-				repoPaths.rel('hotstrings.catalog', 'common', 'catalogue', 'defaults.toml')
-			),
+			excluded.test(repoPaths.rel('hotstrings.catalog', 'common', 'catalogue', '_index.toml')) &&
+			excluded.test(repoPaths.rel('hotstrings.catalog', 'common', 'catalogue', 'defaults.toml')),
 		exclude ? exclude[1] : 'no exclusion pattern'
 	);
 } finally {

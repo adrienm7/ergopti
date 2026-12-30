@@ -166,7 +166,7 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          node ../../../../tools/test/report.cjs --name linux-lua --json "${{ runner.temp }}/linux-lua.json" -- luajit tests/run.lua --module="$LINUX_UNIT_GROUP" 2>&1 | tee "$RUNNER_TEMP/linux-unit.log"
+          node "$GITHUB_WORKSPACE/${{ env.P_TOOLS_TEST }}/report.cjs" --name linux-lua --json "${{ runner.temp }}/linux-lua.json" -- luajit tests/run.lua --module="$LINUX_UNIT_GROUP" 2>&1 | tee "$RUNNER_TEMP/linux-unit.log"
           unit_pipeline_status=("${PIPESTATUS[@]}")
           set -e
           if [ "${unit_pipeline_status[0]}" -ne 0 ]; then exit "${unit_pipeline_status[0]}"; fi
@@ -350,7 +350,7 @@ jobs:
         run: |
           set -euo pipefail
           set +e
-          node ../../../../tools/test/report.cjs --name linux-lua --json "${{ runner.temp }}/linux-lua.json" -- luajit tests/run.lua --module=integration 2>&1 | tee "$RUNNER_TEMP/linux-integration.log"
+          node "$GITHUB_WORKSPACE/${{ env.P_TOOLS_TEST }}/report.cjs" --name linux-lua --json "${{ runner.temp }}/linux-lua.json" -- luajit tests/run.lua --module=integration 2>&1 | tee "$RUNNER_TEMP/linux-integration.log"
           integration_pipeline_status=("${PIPESTATUS[@]}")
           set -e
           if [ "${integration_pipeline_status[0]}" -ne 0 ]; then exit "${integration_pipeline_status[0]}"; fi
@@ -1919,7 +1919,7 @@ jobs:
         run: |
           set -euo pipefail
           payload="$RUNNER_TEMP/layout-source-install-payload.json"
-          node ../../../../tools/layout-source.cjs install-payload ../../../../packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml linux "$payload"
+          node "$GITHUB_WORKSPACE/${{ env.P_TOOLS }}/layout-source.cjs" install-payload "$GITHUB_WORKSPACE/${{ env.P_LAYOUTS_REGISTRY }}/ergopti/sources/ergopti.toml" linux "$payload"
           env LUA_PATH="$PWD/?.lua;$PWD/?/init.lua;$PWD/../common/?.lua;$PWD/../common/?/init.lua;;" luajit tests/hardware/layouts/run_source_live.lua "$payload"
         timeout-minutes: 3
 

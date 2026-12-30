@@ -7,15 +7,15 @@
 			"ordinal": 8,
 			"name": "Windows Group 7 receipt parser refuses incomplete and malformed native evidence",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/diagnostics/windows/test_windows_group7_receipt.cjs"],
-			"repro": "node tools/diagnostics/windows/test_windows_group7_receipt.cjs"
+			"args": ["{tools}/diagnostics/windows/test_windows_group7_receipt.cjs"],
+			"repro": "node {tools}/diagnostics/windows/test_windows_group7_receipt.cjs"
 		},
 		{
 			"id": "js-0003",
 			"ordinal": 14,
 			"name": "native XI2 three-cookie CI preserves original family and source receipts",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-xi2-cookie-ci-contract.cjs"],
+			"args": ["{tools.test}/test-linux-xi2-cookie-ci-contract.cjs"],
 			"repro": "npm run test:linux-xi2-cookie-ci-contract",
 			"requires": ["python3"]
 		},
@@ -24,7 +24,7 @@
 			"ordinal": 15,
 			"name": "macOS native PAC and WPAD qualification requires all twelve original cases",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-native-pac-qualification.cjs"],
+			"args": ["{tools.test}/test-macos-native-pac-qualification.cjs"],
 			"repro": "npm run test:macos-native-pac-qualification"
 		},
 		{
@@ -32,15 +32,15 @@
 			"ordinal": 16,
 			"name": "macOS archive qualification requires exact native cases and compiler inputs",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-item36-native-qualification.cjs"],
-			"repro": "node tools/test/test-item36-native-qualification.cjs"
+			"args": ["{tools.test}/test-item36-native-qualification.cjs"],
+			"repro": "node {tools.test}/test-item36-native-qualification.cjs"
 		},
 		{
 			"id": "js-0006",
 			"ordinal": 17,
 			"name": "Signed native query CI publisher retains compiler and nested-signature provenance",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-automation-query-ci-publisher.cjs"],
+			"args": ["{tools.test}/test-automation-query-ci-publisher.cjs"],
 			"repro": "npm run test:automation-query-ci-publisher"
 		},
 		{
@@ -48,7 +48,7 @@
 			"ordinal": 21,
 			"name": "source toolchain admission preserves genuine compiler, headers and checkout",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-source-toolchain.cjs"],
+			"args": ["{tools.test}/test-linux-source-toolchain.cjs"],
 			"repro": "npm run test:linux-source-toolchain"
 		},
 		{
@@ -56,7 +56,7 @@
 			"ordinal": 22,
 			"name": "openSUSE first-install prep and requested-capability diagnostics retain native refusal",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-opensuse-first-install-tooling.cjs"],
+			"args": ["{tools.test}/test-opensuse-first-install-tooling.cjs"],
 			"repro": "npm run test:opensuse-first-install-tooling"
 		},
 		{
@@ -64,15 +64,15 @@
 			"ordinal": 23,
 			"name": "Nix runtime receipts and hosted registration preserve native admission",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-nix-native.cjs"],
-			"repro": "node tools/test/test-linux-nix-native.cjs"
+			"args": ["{tools.test}/test-linux-nix-native.cjs"],
+			"repro": "node {tools.test}/test-linux-nix-native.cjs"
 		},
 		{
 			"id": "js-0013",
 			"ordinal": 24,
 			"name": "Ubuntu CI dependencies retain signed archive scope and native failure status",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ubuntu-ci-acquisition.cjs"],
+			"args": ["{tools.test}/test-ubuntu-ci-acquisition.cjs"],
 			"repro": "npm run test:ubuntu-ci-acquisition",
 			"requires": ["python3"]
 		},
@@ -81,15 +81,15 @@
 			"ordinal": 137,
 			"name": "Kana installer refuses local execution and owns its native helper",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-kana-install.cjs"],
-			"repro": "node tools/test/test-ci-kana-install.cjs"
+			"args": ["{tools.test}/test-ci-kana-install.cjs"],
+			"repro": "node {tools.test}/test-ci-kana-install.cjs"
 		},
 		{
 			"id": "js-0181",
 			"ordinal": 191,
 			"name": "native Swift XCTest evidence preserves failures and original pipeline statuses",
 			"cmd": "node",
-			"args": ["tools/test/test-swift-xctest-evidence.cjs"],
+			"args": ["{tools.test}/test-swift-xctest-evidence.cjs"],
 			"repro": "npm run test:swift-xctest-evidence",
 			"requires": ["python"]
 		},
@@ -98,7 +98,7 @@
 			"ordinal": 197,
 			"name": "Linux native FD digest admission requires completed physical receipts",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-fd-sha256-native-gate.cjs"],
+			"args": ["{tools.test}/test-linux-fd-sha256-native-gate.cjs"],
 			"repro": "npm run test:linux-fd-sha256-native-gate"
 		},
 		{
@@ -106,7 +106,7 @@
 			"ordinal": 198,
 			"name": "Linux CI requires successful mandatory jobs and assertion evidence",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-ci-evidence.cjs"],
+			"args": ["{tools.test}/test-linux-ci-evidence.cjs"],
 			"repro": "npm run test:linux-ci-evidence"
 		},
 		{
@@ -114,7 +114,7 @@
 			"ordinal": 199,
 			"name": "Linux native window receipts retain mandatory npm, planner and CI owners",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-window-switch-registration.cjs"],
+			"args": ["{tools.test}/test-linux-window-switch-registration.cjs"],
 			"repro": "npm run test:linux-window-switch-registration",
 			"requires": ["python"]
 		},
@@ -123,7 +123,7 @@
 			"ordinal": 200,
 			"name": "Linux native streaming receipts retain mandatory npm, planner and CI owners",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-http-stream-registration.cjs"],
+			"args": ["{tools.test}/test-linux-http-stream-registration.cjs"],
 			"repro": "npm run test:linux-http-stream-registration"
 		},
 		{
@@ -131,7 +131,7 @@
 			"ordinal": 201,
 			"name": "Linux native runtime prerequisite gate retains both ABIs and mandatory receipts",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-runtime-native-registration.cjs"],
+			"args": ["{tools.test}/test-linux-runtime-native-registration.cjs"],
 			"repro": "npm run test:linux-runtime-native-registration",
 			"requires": ["python3"]
 		},
@@ -140,7 +140,7 @@
 			"ordinal": 202,
 			"name": "Desktop verdicts and parallel shared-core gates",
 			"cmd": "node",
-			"args": ["tools/test/test-desktop-ci-evidence.cjs"],
+			"args": ["{tools.test}/test-desktop-ci-evidence.cjs"],
 			"repro": "npm run test:desktop-ci-evidence",
 			"requires": ["python3"]
 		},
@@ -149,7 +149,7 @@
 			"ordinal": 203,
 			"name": "Windows native desktop cohorts require exact native completion and mandatory evidence",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-native-desktop.cjs"],
+			"args": ["{tools.test}/test-windows-native-desktop.cjs"],
 			"repro": "npm run test:windows-native-desktop"
 		},
 		{
@@ -157,15 +157,15 @@
 			"ordinal": 210,
 			"name": "openSUSE CI package installs use the coherent origin instead of a redirecting mirror",
 			"cmd": "node",
-			"args": ["tools/test/test-opensuse-ci-origin.cjs"],
-			"repro": "node tools/test/test-opensuse-ci-origin.cjs"
+			"args": ["{tools.test}/test-opensuse-ci-origin.cjs"],
+			"repro": "node {tools.test}/test-opensuse-ci-origin.cjs"
 		},
 		{
 			"id": "js-0202",
 			"ordinal": 212,
 			"name": "CI pipeline loader refuses every missing lookup and unreadable layout (fixture self-test)",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-pipeline.cjs"],
+			"args": ["{tools.test}/test-ci-pipeline.cjs"],
 			"repro": "npm run test:ci-pipeline"
 		},
 		{
@@ -173,7 +173,7 @@
 			"ordinal": 213,
 			"name": "Paired lease silence receiving retains exact native case and child statuses",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-lease-silence-xctest-evidence.cjs"],
+			"args": ["{tools.test}/test-lease-silence-xctest-evidence.cjs"],
 			"repro": "npm run test:lease-silence-xctest-evidence"
 		},
 		{
@@ -181,15 +181,15 @@
 			"ordinal": 214,
 			"name": "Full default CI source admission preserves mandatory gates and bounded diagnostic policy",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-full-default.cjs"],
-			"repro": "node tools/test/test-ci-full-default.cjs"
+			"args": ["{tools.test}/test-ci-full-default.cjs"],
+			"repro": "node {tools.test}/test-ci-full-default.cjs"
 		},
 		{
 			"id": "js-0204",
 			"ordinal": 215,
 			"name": "CI pipeline wiring (one root, plan outputs, lane callers, secrets and permissions, no skippable job or gate step, release preflight before any side effect)",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-pipeline-wiring.cjs"],
+			"args": ["{tools.test}/test-ci-pipeline-wiring.cjs"],
 			"repro": "npm run test:ci-pipeline-wiring",
 			"requires": ["python3"]
 		},
@@ -198,7 +198,7 @@
 			"ordinal": 216,
 			"name": "CI release re-runs (plan never republishes a tagged commit and bumps from every subject; the preflight resumes a half-published release or stops; the release and its feed publish what was gated)",
 			"cmd": "node",
-			"args": ["tools/test/test-ci-release-reruns.cjs"],
+			"args": ["{tools.test}/test-ci-release-reruns.cjs"],
 			"repro": "npm run test:ci-release-reruns",
 			"requires": ["python3"]
 		},
@@ -207,7 +207,7 @@
 			"ordinal": 219,
 			"name": "Linux native network runtime is registered and refuses omitted receipts",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-network-runtime-registration.cjs"],
+			"args": ["{tools.test}/test-linux-network-runtime-registration.cjs"],
 			"repro": "npm run test:linux-network-runtime-registration"
 		},
 		{
@@ -215,7 +215,7 @@
 			"ordinal": 221,
 			"name": "Managed native HTTP CI admits authenticated tools and complete source-bound receipts",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-managed-http-ci-registration.cjs"],
+			"args": ["{tools.test}/test-linux-managed-http-ci-registration.cjs"],
 			"repro": "npm run test:linux-managed-http-ci-registration"
 		},
 		{
@@ -223,7 +223,7 @@
 			"ordinal": 223,
 			"name": "test:linux-updater-temp-registration",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-updater-temp-registration.cjs"],
+			"args": ["{tools.test}/test-linux-updater-temp-registration.cjs"],
 			"repro": "npm run test:linux-updater-temp-registration"
 		},
 		{
@@ -231,7 +231,7 @@
 			"ordinal": 225,
 			"name": "test:linux-updater-archive-registration",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-updater-archive-registration.cjs"],
+			"args": ["{tools.test}/test-linux-updater-archive-registration.cjs"],
 			"repro": "npm run test:linux-updater-archive-registration"
 		},
 		{
@@ -239,7 +239,7 @@
 			"ordinal": 335,
 			"name": "Native HTTP clock evidence retains source and command receiving boundaries",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-native-http-clock-evidence.cjs"],
+			"args": ["{tools.test}/test-native-http-clock-evidence.cjs"],
 			"repro": "npm run test:native-http-clock-evidence",
 			"requires": ["python3"]
 		},
@@ -248,7 +248,7 @@
 			"ordinal": 342,
 			"name": "Darwin receiver controlled refusal contracts; actual Darwin remains unexecuted",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-release-stage-native-receiving.cjs"],
+			"args": ["{tools.test}/test-macos-release-stage-native-receiving.cjs"],
 			"repro": "npm run test:macos-release-stage-native-receiving-controls",
 			"platforms": ["linux"]
 		},
@@ -257,7 +257,7 @@
 			"ordinal": 419,
 			"name": "Linux E2E matrix rows keep every former harness once and every row required by the verdict",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-e2e-shards.cjs"],
+			"args": ["{tools.test}/test-linux-e2e-shards.cjs"],
 			"repro": "npm run test:linux-e2e-shards"
 		},
 		{
@@ -265,7 +265,7 @@
 			"ordinal": 421,
 			"name": "Managed Ollama receiving admits only this commit and run clean build from its parallel build cell",
 			"cmd": "node",
-			"args": ["tools/test/test-managed-ollama-handoff.cjs"],
+			"args": ["{tools.test}/test-managed-ollama-handoff.cjs"],
 			"repro": "npm run test:managed-ollama-handoff"
 		},
 		{
@@ -273,7 +273,7 @@
 			"ordinal": 548,
 			"name": "macOS SwiftPM build cache scope (only the Intel XCTest cell restores a build tree, by an exact key)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-swiftpm-cache-scope.cjs"],
+			"args": ["{tools.test}/test-macos-swiftpm-cache-scope.cjs"],
 			"repro": "npm run test:macos-swiftpm-cache-scope"
 		},
 		{
@@ -281,7 +281,7 @@
 			"ordinal": 609,
 			"name": "the Linux Build job caches the flatpak-builder state directory the Flatpak packager uses",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-flatpak-module-cache.cjs"],
+			"args": ["{tools.test}/test-linux-flatpak-module-cache.cjs"],
 			"repro": "npm run test:linux-flatpak-module-cache"
 		},
 		{
@@ -289,7 +289,7 @@
 			"ordinal": 619,
 			"name": "a keyboard-source refusal after an unanswered com.apple.tsm.uiserver message is named tsm_uiserver_unanswered",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-tsm-refusal.cjs"],
+			"args": ["{tools.test}/test-macos-tsm-refusal.cjs"],
 			"repro": "npm run test:macos-tsm-refusal",
 			"requires": ["python3"]
 		},
@@ -298,7 +298,7 @@
 			"ordinal": 656,
 			"name": "a managed phase worker keeps its published closure status under a late owner TERM",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-linux-managed-phase-late-term.cjs"],
+			"args": ["{tools.test}/test-linux-managed-phase-late-term.cjs"],
 			"repro": "npm run test:linux-managed-phase-late-term"
 		},
 		{
@@ -306,7 +306,7 @@
 			"ordinal": 674,
 			"name": "the macOS TIS current-source cache probe stays a manual workflow on the hosted images of the refusals, runs every run-loop mode the probe accepts in its own process, uploads its evidence on failure and is run by no other workflow",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-tis-cache-probe.cjs"],
+			"args": ["{tools.test}/test-macos-tis-cache-probe.cjs"],
 			"repro": "npm run test:macos-tis-cache-probe"
 		},
 		{
@@ -314,39 +314,39 @@
 			"ordinal": 685,
 			"name": "deleting the unsigned stable Windows exception is one step that refuses unsigned stable receipts and still publishes signed releases",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-stable-signing-retirement.cjs"],
-			"repro": "node tools/test/test-windows-stable-signing-retirement.cjs"
+			"args": ["{tools.test}/test-windows-stable-signing-retirement.cjs"],
+			"repro": "node {tools.test}/test-windows-stable-signing-retirement.cjs"
 		},
 		{
 			"id": "prerelease-fast-workflow",
 			"ordinal": 784,
 			"name": "the fast prerelease runs the full CI's own build and publication actions, cannot reach the full CI, numbers its tag beside the dev counter without collision and refuses main, macOS and malformed inputs",
 			"cmd": "node",
-			"args": ["tools/test/test-prerelease-fast-workflow.cjs"],
-			"repro": "node tools/test/test-prerelease-fast-workflow.cjs"
+			"args": ["{tools.test}/test-prerelease-fast-workflow.cjs"],
+			"repro": "node {tools.test}/test-prerelease-fast-workflow.cjs"
 		},
 		{
 			"id": "js-mutation-rehearsal",
 			"ordinal": 786,
 			"name": "every ref but main rehearses the mutation lot and refuses one that cannot fit its budget",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-rehearsal.cjs"],
-			"repro": "node tools/test/test-mutation-rehearsal.cjs"
+			"args": ["{tools.test}/test-mutation-rehearsal.cjs"],
+			"repro": "node {tools.test}/test-mutation-rehearsal.cjs"
 		},
 		{
 			"id": "js-github-api-read",
 			"ordinal": 789,
 			"name": "CI reads of the GitHub API repeat a 5xx or a dropped connection with a bounded backoff",
 			"cmd": "node",
-			"args": ["tools/test/test-github-api-read.cjs"],
-			"repro": "node tools/test/test-github-api-read.cjs"
+			"args": ["{tools.test}/test-github-api-read.cjs"],
+			"repro": "node {tools.test}/test-github-api-read.cjs"
 		},
 		{
 			"id": "package-publication",
 			"ordinal": 814,
 			"name": "the Publish packages workflow releases every public package whose version its registry lacks, through OIDC with no stored token",
 			"cmd": "node",
-			"args": ["tools/test/test-package-publication.cjs"],
+			"args": ["{tools.test}/test-package-publication.cjs"],
 			"repro": "npm run test:package-publication"
 		},
 		{
@@ -354,7 +354,7 @@
 			"ordinal": 816,
 			"name": "package-lock.json locks every npm workspace package.json declares, and no other, so npm ci runs after a merge",
 			"cmd": "node",
-			"args": ["tools/test/test-lockfile-workspaces.cjs"],
+			"args": ["{tools.test}/test-lockfile-workspaces.cjs"],
 			"repro": "npm run test:lockfile-workspaces"
 		},
 		{
@@ -362,7 +362,7 @@
 			"ordinal": 819,
 			"name": "the suite renumbering tool reaches an ordinal past other fields and writes nothing when a check cannot be found",
 			"cmd": "node",
-			"args": ["tools/test/test-renumber-suite-ordinals.cjs"],
+			"args": ["{tools.test}/test-renumber-suite-ordinals.cjs"],
 			"repro": "npm run test:renumber-suite-ordinals"
 		},
 		{
@@ -370,7 +370,7 @@
 			"ordinal": 848,
 			"name": "Dependabot watches every lockfile, Scorecard scores main and the release carries a reproducible SBOM",
 			"cmd": "node",
-			"args": ["tools/test/test-supply-chain.cjs"],
+			"args": ["{tools.test}/test-supply-chain.cjs"],
 			"repro": "npm run test:supply-chain"
 		},
 		{
@@ -378,7 +378,7 @@
 			"ordinal": 903,
 			"name": "only the CI jobs GitHub never started run again, once, and each is named",
 			"cmd": "node",
-			"args": ["tools/test/test-rerun-unstarted.cjs"],
+			"args": ["{tools.test}/test-rerun-unstarted.cjs"],
 			"repro": "npm run test:rerun-unstarted"
 		},
 		{
@@ -386,7 +386,7 @@
 			"ordinal": 905,
 			"name": "an older branch's edit of a module mount reaches the package instead of being regenerated away",
 			"cmd": "node",
-			"args": ["tools/test/test-backport-mount-edits.cjs"],
+			"args": ["{tools.test}/test-backport-mount-edits.cjs"],
 			"repro": "npm run test:backport-mount-edits"
 		},
 		{
@@ -394,7 +394,7 @@
 			"ordinal": 906,
 			"name": "a commit that edits a module mount without its package is refused, cherry-picks included",
 			"cmd": "node",
-			"args": ["tools/test/test-mount-edits-gate.cjs"],
+			"args": ["{tools.test}/test-mount-edits-gate.cjs"],
 			"repro": "npm run test:mount-edits-gate"
 		},
 		{
@@ -402,7 +402,7 @@
 			"ordinal": 907,
 			"name": "a prepared package move refuses what changed since it was prepared and mounts every old folder",
 			"cmd": "node",
-			"args": ["tools/test/test-move-to-package.cjs"],
+			"args": ["{tools.test}/test-move-to-package.cjs"],
 			"repro": "npm run test:move-to-package"
 		},
 		{
@@ -411,7 +411,7 @@
 			"ordinal": 908,
 			"name": "module template: pure common code, true OS parity, an index per code folder, generated files in _generated/ only",
 			"cmd": "node",
-			"args": ["tools/test/test-module-template.cjs"],
+			"args": ["{tools.test}/test-module-template.cjs"],
 			"repro": "npm run test:module-template"
 		},
 		{
@@ -420,7 +420,7 @@
 			"ordinal": 927,
 			"name": "every upward path of a workflow step exists from its working directory",
 			"cmd": "node",
-			"args": ["tools/test/test-workflow-relative-paths.cjs"],
+			"args": ["{tools.test}/test-workflow-relative-paths.cjs"],
 			"repro": "npm run test:workflow-relative-paths"
 		},
 		{
@@ -429,7 +429,7 @@
 			"ordinal": 939,
 			"name": "every climb from an application script to the checkout counts the right number of folders",
 			"cmd": "node",
-			"args": ["tools/test/test-checkout-climbs.cjs"],
+			"args": ["{tools.test}/test-checkout-climbs.cjs"],
 			"repro": "npm run test:checkout-climbs"
 		},
 		{
@@ -437,7 +437,7 @@
 			"ordinal": 960,
 			"name": "every package prepared for npm installs from its tarball outside the repository, runs its README example and type-checks",
 			"cmd": "node",
-			"args": ["tools/test/test-package-tarballs.cjs"],
+			"args": ["{tools.test}/test-package-tarballs.cjs"],
 			"repro": "npm run test:package-tarballs"
 		},
 		{
@@ -445,7 +445,7 @@
 			"ordinal": 961,
 			"name": "no product code reaches a dependency's flaw that no release fixes yet, and the daily check of the pinned versions asks for a hand on a new flaw, a fixed one and a stale entry",
 			"cmd": "node",
-			"args": ["tools/test/test-accepted-advisories.cjs"],
+			"args": ["{tools.test}/test-accepted-advisories.cjs"],
 			"repro": "npm run test:accepted-advisories"
 		},
 		{
@@ -454,7 +454,7 @@
 			"ordinal": 967,
 			"name": "a new file runs every JS check that reads its whole folder, though none names it",
 			"cmd": "node",
-			"args": ["tools/test/test-check-scans.cjs"],
+			"args": ["{tools.test}/test-check-scans.cjs"],
 			"repro": "npm run test:check-scans"
 		},
 		{
@@ -463,7 +463,7 @@
 			"ordinal": 969,
 			"name": "a change to a published package comes with a changeset, and the pinned tool turns it into a version and a changelog entry",
 			"cmd": "node",
-			"args": ["tools/test/test-package-changesets.cjs"],
+			"args": ["{tools.test}/test-package-changesets.cjs"],
 			"repro": "npm run test:package-changesets"
 		},
 		{
@@ -471,7 +471,7 @@
 			"ordinal": 970,
 			"name": "the changelog opens with the hand-written highlights the previous release did not have, in English, whatever order a merge left them in",
 			"cmd": "node",
-			"args": ["tools/test/test-release-changelog.cjs"],
+			"args": ["{tools.test}/test-release-changelog.cjs"],
 			"repro": "npm run test:release-changelog",
 			"requires": ["python3"]
 		},
@@ -480,7 +480,7 @@
 			"ordinal": 974,
 			"name": "outside a release, Build packages the Apple silicon Ollama of an earlier run for the very same sources only",
 			"cmd": "node",
-			"args": ["tools/test/test-managed-ollama-reuse.cjs"],
+			"args": ["{tools.test}/test-managed-ollama-reuse.cjs"],
 			"repro": "npm run test:managed-ollama-reuse"
 		},
 		{
@@ -488,7 +488,7 @@
 			"ordinal": 975,
 			"name": "the Apple silicon cells of an unpublished run hold no stage, and one no Mac ran is named, never green",
 			"cmd": "node",
-			"args": ["tools/test/test-macos-apple-verdict.cjs"],
+			"args": ["{tools.test}/test-macos-apple-verdict.cjs"],
 			"repro": "npm run test:macos-apple-verdict",
 			"requires": ["python3"]
 		},
@@ -497,7 +497,7 @@
 			"ordinal": 976,
 			"name": "a dev run publishes the site it tested as soon as Common is green, without waiting for the other lanes",
 			"cmd": "node",
-			"args": ["tools/test/test-dev-site-publication.cjs"],
+			"args": ["{tools.test}/test-dev-site-publication.cjs"],
 			"repro": "npm run test:dev-site-publication"
 		},
 		{
@@ -505,7 +505,7 @@
 			"ordinal": 978,
 			"name": "the remap runtime is published only from a build whose required jobs succeeded, each read by its name",
 			"cmd": "node",
-			"args": ["tools/test/test-remap-runtime-run-admission.cjs"],
+			"args": ["{tools.test}/test-remap-runtime-run-admission.cjs"],
 			"repro": "npm run test:remap-runtime-run-admission"
 		},
 		{
@@ -513,7 +513,7 @@
 			"ordinal": 979,
 			"name": "packages type their whole public API and break it only in a major version",
 			"cmd": "node",
-			"args": ["tools/test/test-package-api.cjs"],
+			"args": ["{tools.test}/test-package-api.cjs"],
 			"repro": "npm run test:package-api"
 		},
 		{
@@ -523,15 +523,15 @@
 			"cmd": "$NODE_EXECUTABLE",
 			"args": [
 				"--test",
-				"packages/analysis/corpus/tests/common/unit/*.test.js",
-				"packages/features/dictionary/tests/common/integration/*.test.js",
-				"packages/features/touch-keyboard/tests/common/unit/*.test.js",
-				"packages/features/ergotype-engine/tests/common/unit/*.test.js",
-				"packages/layout/format/tests/common/unit/*.test.cjs",
-				"packages/layout/generator/tests/common/unit/*.test.cjs",
-				"packages/layout/generator/tests/windows/unit/*.test.cjs",
-				"packages/services/ai/tests/common/integration/*.test.js",
-				"packages/services/i18n/tests/common/unit/*.test.js"
+				"{corpus}/tests/common/unit/*.test.js",
+				"{dictionary.package}/tests/common/integration/*.test.js",
+				"{packages}/features/touch-keyboard/tests/common/unit/*.test.js",
+				"{ergotype.engine}/tests/common/unit/*.test.js",
+				"{format}/tests/common/unit/*.test.cjs",
+				"{generator}/tests/common/unit/*.test.cjs",
+				"{generator}/tests/windows/unit/*.test.cjs",
+				"{ai.package}/tests/common/integration/*.test.js",
+				"{i18n.package}/tests/common/unit/*.test.js"
 			],
 			"repro": "npm run test:package-units"
 		},
@@ -540,7 +540,7 @@
 			"ordinal": 981,
 			"name": "the Python package runs on its own and converts as the repository does",
 			"cmd": "node",
-			"args": ["tools/test/test-package-python.cjs"],
+			"args": ["{tools.test}/test-package-python.cjs"],
 			"repro": "npm run test:package-python",
 			"requires": ["python3"]
 		},
@@ -549,7 +549,7 @@
 			"ordinal": 1128,
 			"name": "the Android keyboard runs for its own changes alone, tells a refused download from a red test, and hands its key to two steps",
 			"cmd": "node",
-			"args": ["tools/test/test-android-app.cjs"],
+			"args": ["{tools.test}/test-android-app.cjs"],
 			"repro": "npm run test:android-app"
 		},
 		{
@@ -557,15 +557,15 @@
 			"ordinal": 1134,
 			"name": "a remote branch is removed only when dev holds its work and a day has passed",
 			"cmd": "node",
-			"args": ["tools/test/test-finished-branches.cjs"],
-			"repro": "node tools/test/test-finished-branches.cjs"
+			"args": ["{tools.test}/test-finished-branches.cjs"],
+			"repro": "node {tools.test}/test-finished-branches.cjs"
 		},
 		{
 			"id": "ios-app",
 			"ordinal": 1427,
 			"name": "the iOS keyboard is tested for its own changes, for the shared data it reads and after a red",
 			"cmd": "node",
-			"args": ["tools/test/test-ios-app.cjs"],
+			"args": ["{tools.test}/test-ios-app.cjs"],
 			"repro": "npm run test:ios-app"
 		},
 		{
@@ -573,7 +573,7 @@
 			"ordinal": 1429,
 			"name": "a key under the bar of a recent Android is a red, the oldest and the newest Android are tried, and the App Bundle stays off the release page",
 			"cmd": "node",
-			"args": ["tools/test/test-android-systems.cjs"],
+			"args": ["{tools.test}/test-android-systems.cjs"],
 			"repro": "npm run test:android-systems"
 		},
 		{
@@ -581,7 +581,7 @@
 			"ordinal": 1431,
 			"name": "the texts of the Android store page fit Google Play, and every permission of the app is explained",
 			"cmd": "node",
-			"args": ["tools/test/test-android-store.cjs"],
+			"args": ["{tools.test}/test-android-store.cjs"],
 			"repro": "npm run test:android-store"
 		},
 		{
@@ -589,7 +589,7 @@
 			"ordinal": 1433,
 			"name": "the assets of the phone keyboard hold every layout, hotstring, language and style, and nothing is written outside out/",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-android-tools-assets.cjs"],
+			"args": ["{tools.test}/test-mutation-android-tools-assets.cjs"],
 			"repro": "npm run test:mutation-android-tools-assets"
 		},
 		{
@@ -597,7 +597,7 @@
 			"ordinal": 1435,
 			"name": "the APK is built by exact commands, and a missing tool, key or release ends the build by its name",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-android-tools-build.cjs"],
+			"args": ["{tools.test}/test-mutation-android-tools-build.cjs"],
 			"repro": "npm run test:mutation-android-tools-build"
 		},
 		{
@@ -605,7 +605,7 @@
 			"ordinal": 1437,
 			"name": "each hotstring family of the phone keyboard holds its own entries, and every engine case stands alone",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-android-tools-hotstrings.cjs"],
+			"args": ["{tools.test}/test-mutation-android-tools-hotstrings.cjs"],
 			"repro": "npm run test:mutation-android-tools-hotstrings"
 		},
 		{
@@ -613,7 +613,7 @@
 			"ordinal": 1439,
 			"name": "the manifest and the launcher icon of the phone keyboard come from the product names and the logo, or the build stops",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-android-tools-resources.cjs"],
+			"args": ["{tools.test}/test-mutation-android-tools-resources.cjs"],
 			"repro": "npm run test:mutation-android-tools-resources"
 		},
 		{
@@ -621,7 +621,7 @@
 			"ordinal": 1440,
 			"name": "the folder rename keeps identifiers and installed package trees on a planted checkout, and every pending move still plans on the live tree",
 			"cmd": "node",
-			"args": ["tools/test/test-rename-folder.cjs"],
+			"args": ["{tools.test}/test-rename-folder.cjs"],
 			"repro": "npm run test:rename-folder"
 		},
 		{
@@ -629,7 +629,7 @@
 			"ordinal": 1442,
 			"name": "every mounted Lua module resolves through the module roots table to the very package file its copy came from",
 			"cmd": "node",
-			"args": ["tools/test/test-module-roots.cjs"],
+			"args": ["{tools.test}/test-module-roots.cjs"],
 			"repro": "npm run test:module-roots"
 		},
 		{
@@ -637,7 +637,7 @@
 			"ordinal": 1474,
 			"name": "the App Bundle is packed and signed by exact commands, keeps the numbers of its resources, and leaves no password behind",
 			"cmd": "node",
-			"args": ["tools/test/test-mutation-android-tools-bundle.cjs"],
+			"args": ["{tools.test}/test-mutation-android-tools-bundle.cjs"],
 			"repro": "npm run test:mutation-android-tools-bundle"
 		},
 		{
@@ -645,8 +645,8 @@
 			"ordinal": 1481,
 			"name": "every Python test of the builders passes",
 			"cmd": "node",
-			"args": ["tools/test/run-python-tests.cjs", "build"],
-			"repro": "node tools/test/run-python-tests.cjs build",
+			"args": ["{tools.test}/run-python-tests.cjs", "build"],
+			"repro": "node {tools.test}/run-python-tests.cjs build",
 			"platforms": ["linux"],
 			"requires": ["python"],
 			"exclusive": true

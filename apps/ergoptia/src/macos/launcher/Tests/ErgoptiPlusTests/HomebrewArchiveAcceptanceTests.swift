@@ -7,6 +7,8 @@ import Darwin
 import Foundation
 import XCTest
 
+@testable import ErgoptiPlus
+
 final class HomebrewArchiveAcceptanceTests: XCTestCase {
 	private enum FixtureError: Error {
 		case timedOut
@@ -56,7 +58,7 @@ final class HomebrewArchiveAcceptanceTests: XCTestCase {
 		let process = Process()
 		process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
 		process.arguments = ["python3", Self.repositoryURL.appendingPathComponent(
-			"tools/diagnostics/macos/update/macos_brew_archive_acceptance.py").path,
+			"\(RepoPaths.tools)/diagnostics/macos/update/macos_brew_archive_acceptance.py").path,
 			Self.repositoryURL.path, receiptURL.path, "--fixture-parent", root.path, "--evidence-directory", evidenceDirectory.path]
 		process.environment = NativeFixtureChildEnvironment.make()
 		process.currentDirectoryURL = root

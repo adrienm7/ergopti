@@ -25,7 +25,7 @@
 //     exits or the launcher terminates, so the native logger stays responsive.
 //
 // NOTE: This target requires the macOS Swift toolchain. Verify with
-// `swift test --package-path apps/ergoptia/src/macos/launcher` on macOS.
+// `swift test --package-path {ergoptia.macos}/launcher` on macOS.
 // ==============================================================================
 
 import AppKit

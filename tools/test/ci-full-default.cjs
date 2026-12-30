@@ -700,7 +700,9 @@ function validateRaw(files) {
 		);
 	}
 	const macText = entries.get(`${repoPaths.rel('github.workflows')}/ci-macos.yml`);
-	const macContract = require('./fixtures/macos-stage-contract.json');
+	const macContract = repoPaths.readData(
+		repoPaths.abs('tools.test', 'fixtures', 'macos-stage-contract.json')
+	);
 	const macJobs = YAML.parse(macText).jobs;
 	assert.deepEqual(
 		Object.entries(macJobs).map(([id, job]) => ({

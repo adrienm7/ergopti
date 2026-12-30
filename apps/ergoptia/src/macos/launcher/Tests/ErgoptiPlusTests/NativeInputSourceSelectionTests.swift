@@ -30,7 +30,7 @@ final class NativeInputSourceSelectionTests: XCTestCase {
 	private func commandArguments(upgrade: Bool = false, byName: Bool = false,
 		identifiers: [String]) throws -> [String] {
 		let source = try String(contentsOf: Self.repositoryURL.appendingPathComponent(
-			"apps/ergoptia/src/macos/layouts/adapters/input_source_selector.lua"), encoding: .utf8)
+			"\(RepoPaths.ergoptiaMacos)/layouts/adapters/input_source_selector.lua"), encoding: .utf8)
 		let flagName = upgrade ? "UPGRADE_FLAG" : (byName ? "SELECT_BY_NAME_FLAG" : "SELECT_FLAG")
 		let declaration = "local " + flagName + " = \""
 		guard source.components(separatedBy: declaration).count == 2 else {

@@ -70,6 +70,40 @@ function quote(value) {
 	return `"${value}"`;
 }
 
+/** What the Python reader offers to a data file whose paths are written by id. */
+const PYTHON_EXPANSIONS = `def expand(text: str) -> str:
+    """Returns a path written from an id, as data files hold it, as a real one.
+
+    Args:
+            text: e.g. "{ergoptia.windows}/tests"; a text with no id stays.
+
+    Returns:
+            Repository-relative path.
+    """
+    return re.sub(r"^\\{([a-z][\\w.]*)\\}(?=/|$)", lambda found: IDS[found[1]], text)
+
+
+def expand_data(value: object) -> object:
+    """Expands the ids of a data document, in every text and every key.
+
+    An unknown id is refused; a pattern such as a{2} or a {word} alone in a
+    sentence is no path.
+
+    Args:
+            value: A parsed JSON document.
+
+    Returns:
+            The same document with its paths.
+    """
+    if isinstance(value, str):
+        return DATA_PATH.sub(lambda found: IDS[found[0][1:-1]], value)
+    if isinstance(value, list):
+        return [expand_data(each) for each in value]
+    if isinstance(value, dict):
+        return {expand_data(key): expand_data(each) for key, each in value.items()}
+    return value
+`;
+
 function renderPython(ids, names) {
 	const rows = (table) =>
 		Object.entries(table)
@@ -117,6 +151,10 @@ def repo_root(start: Path | None = None) -> Path:
     raise FileNotFoundError(f"No {MANIFEST_REL} above {folder}")
 
 
+# An id a text starts with, or one that a folder follows further on.
+DATA_PATH = re.compile(r"^\\{[a-z][\\w.]*\\}(?=/|$)|\\{[a-z][\\w.]*\\}(?=/)")
+
+
 def rel(path_id: str, *parts: str) -> str:
     """Returns the repository-relative POSIX path of a root or anchor.
 
@@ -130,17 +168,7 @@ def rel(path_id: str, *parts: str) -> str:
     return "/".join((IDS[path_id], *parts))
 
 
-def expand(text: str) -> str:
-    """Returns a path written from an id, as data files hold it, as a real one.
-
-    Args:
-            text: e.g. "{ergoptia.windows}/tests"; a text with no id stays.
-
-    Returns:
-            Repository-relative path.
-    """
-    return re.sub(r"^\\{([a-z][\\w.]*)\\}(?=/|$)", lambda found: IDS[found[1]], text)
-`;
+${PYTHON_EXPANSIONS}`;
 }
 
 function renderShell(ids, names, rel = OUTPUTS.shell) {

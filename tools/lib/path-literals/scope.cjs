@@ -26,8 +26,6 @@ const EXEMPT_GLOBS = Object.freeze([
 	...manifest.history,
 	'**/package-lock.json',
 	'uv.lock',
-	// The JS suite registry lists each test by its path: a sanctioned consumer.
-	`${rel('tools.test')}/features/*/suite.json`,
 	'.claude/**',
 	// A self-contained package names its own files relative to itself, and
 	// may not read the manifest (it imports nothing of the repository).

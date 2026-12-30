@@ -370,9 +370,9 @@ if (!bundler || !bundleManifest) {
 		)
 	);
 } else {
-	const trees = JSON.parse(bundleManifest).include.filter((entry) =>
-		/(?:^|\/)extensions$/.test(entry.source)
-	);
+	const trees = repoPaths
+		.expandData(JSON.parse(bundleManifest))
+		.include.filter((entry) => /(?:^|\/)extensions$/.test(entry.source));
 	if (trees.length !== 1) {
 		errors.push(
 			`windows_bundle_manifest.json declares ${trees.length} extensions trees — the .exe must ship exactly one.`

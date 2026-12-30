@@ -782,7 +782,7 @@ async function main() {
 			[
 				repoPath('{tools.test}/features/release-ci/suite.json'),
 				(source) => {
-					const data = JSON.parse(source);
+					const data = require('../lib/repo-paths.cjs').expandData(JSON.parse(source));
 					const checks = data.checks.filter((check) => check.args[0] === CONTRACT);
 					assert.equal(checks.length, 1, 'mutation reaches the actual feature owner');
 					checks[0].args = ['removed-registration-contract'];

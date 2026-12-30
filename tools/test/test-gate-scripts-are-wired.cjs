@@ -40,6 +40,7 @@
 'use strict';
 
 const { REPO_ROOT: REPO_ROOT, expand: repoPath, abs: repoAbs } = require('#paths');
+const { spelled } = require('./lib/spelled-paths.cjs');
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 
 const fs = require('fs');
@@ -101,7 +102,7 @@ check(
 	repoPath('no workflow files found under {github.workflows}')
 );
 
-const hookSrc = readIfPresent(HOOK);
+const hookSrc = spelled(readIfPresent(HOOK));
 
 // npm script names each runner invokes.
 const suiteScripts = new Set(

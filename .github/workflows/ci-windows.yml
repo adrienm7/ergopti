@@ -1042,6 +1042,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Read the repository paths
+        uses: ./.github/actions/repo-paths
+
       - name: Set up pinned Node.js
         uses: actions/setup-node@v4
         with:
@@ -1295,7 +1298,7 @@ jobs:
               Write-Host "---- native startup log bytes; bounded tails never prove readiness ----"
               try {
                   # Resolve the same shared catalogue as the production logger.
-                  $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); a=json.loads((pathlib.Path(sys.argv[1]).resolve().parents[8]/"manifest"/"products.json").read_text(encoding="utf-8"))["products"]["app"]["current"][c["app"]["folder_name_field"]]; w=c["logs"]["windows"]; f=c["logs"]["files"]; print(json.dumps({"base":w["base"],"segments":[v.replace("{app}",a) for v in w["segments"]],"prefix":f["unified_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\apps\ergoptia\src\common\core\fs\data\paths\app_dirs.toml"
+                  $catalogJson = & python -c 'import json,pathlib,sys,tomllib; c=tomllib.loads(pathlib.Path(sys.argv[1]).read_text()); a=json.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))["products"]["app"]["current"][c["app"]["folder_name_field"]]; w=c["logs"]["windows"]; f=c["logs"]["files"]; print(json.dumps({"base":w["base"],"segments":[v.replace("{app}",a) for v in w["segments"]],"prefix":f["unified_prefix"],"extension":f["extension"]}))' "$env:GITHUB_WORKSPACE\${{ env.P_ERGOPTIA_SHARED }}\core\fs\data\paths\app_dirs.toml" "$env:GITHUB_WORKSPACE\manifest\products.json"
                   if ($LASTEXITCODE -ne 0) { throw "The native log catalogue could not be read (python exit $LASTEXITCODE)." }
                   $catalog = $catalogJson | ConvertFrom-Json -ErrorAction Stop
                   $logsDir = if (-not [string]::IsNullOrEmpty($env:ERGOPTI_STARTUP_SMOKE_DIR)) {
@@ -1477,7 +1480,7 @@ jobs:
           }
           $observationFile = Join-Path $launchRoot 'observation.json'
           [IO.File]::WriteAllText($observationFile, ($observation | ConvertTo-Json -Depth 6) + "`n", [Text.UTF8Encoding]::new($false))
-          node tools/test/desktop-ci-evidence.cjs record-windows $observationFile $exe "$env:RUNNER_TEMP/evidence.json"
+          node ${{ env.P_TOOLS_TEST }}/desktop-ci-evidence.cjs record-windows $observationFile $exe "$env:RUNNER_TEMP/evidence.json"
           if ($LASTEXITCODE -ne 0) { throw 'The native compiled startup evidence was refused.' }
           Write-Host "OK: the exact packaged Ergoptia.exe reached input/menu readiness and exited cleanly after $markerSeconds s."
           "bundle_root=$bundleDir" >> $env:GITHUB_OUTPUT

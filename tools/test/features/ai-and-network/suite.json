@@ -7,7 +7,7 @@
 			"ordinal": 2,
 			"name": "Windows API form retains modal source authority and durable publication",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-api-add-production.cjs"],
+			"args": ["{tools.test}/test-windows-api-add-production.cjs"],
 			"repro": "npm run test:windows-api-add-production"
 		},
 		{
@@ -15,103 +15,103 @@
 			"ordinal": 3,
 			"name": "Windows managed Ollama production uses owned per-user ports and separate consent",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-managed-bootstrap.cjs"],
-			"repro": "node tools/test/test-windows-managed-bootstrap.cjs"
+			"args": ["{tools.test}/test-windows-managed-bootstrap.cjs"],
+			"repro": "node {tools.test}/test-windows-managed-bootstrap.cjs"
 		},
 		{
 			"id": "js-0036",
 			"ordinal": 47,
 			"name": "LLM legacy_ids + BASIC_PROMPT single source",
 			"cmd": "node",
-			"args": ["tools/test/test-llm-legacy-basic-prompt-single-source.cjs"],
-			"repro": "node tools/test/test-llm-legacy-basic-prompt-single-source.cjs"
+			"args": ["{tools.test}/test-llm-legacy-basic-prompt-single-source.cjs"],
+			"repro": "node {tools.test}/test-llm-legacy-basic-prompt-single-source.cjs"
 		},
 		{
 			"id": "js-0091",
 			"ordinal": 102,
 			"name": "prompt-builder constants agree across Lua, JS and the generated AHK (all 10)",
 			"cmd": "node",
-			"args": ["tools/test/test-prompt-builder-constants-parity.cjs"],
-			"repro": "node tools/test/test-prompt-builder-constants-parity.cjs"
+			"args": ["{tools.test}/test-prompt-builder-constants-parity.cjs"],
+			"repro": "node {tools.test}/test-prompt-builder-constants-parity.cjs"
 		},
 		{
 			"id": "js-0137",
 			"ordinal": 148,
 			"name": "max_tokens single source (no literal default in backend adapters)",
 			"cmd": "node",
-			"args": ["tools/test/test-max-tokens-single-source.cjs"],
-			"repro": "node tools/test/test-max-tokens-single-source.cjs"
+			"args": ["{tools.test}/test-max-tokens-single-source.cjs"],
+			"repro": "node {tools.test}/test-max-tokens-single-source.cjs"
 		},
 		{
 			"id": "js-0138",
 			"ordinal": 149,
 			"name": "model-identity normaliser single source (one rule for active + installed)",
 			"cmd": "node",
-			"args": ["tools/test/test-model-identity-single-source.cjs"],
-			"repro": "node tools/test/test-model-identity-single-source.cjs"
+			"args": ["{tools.test}/test-model-identity-single-source.cjs"],
+			"repro": "node {tools.test}/test-model-identity-single-source.cjs"
 		},
 		{
 			"id": "js-0140",
 			"ordinal": 151,
 			"name": "temperature single source (no literal 0.1 default in macOS adapters)",
 			"cmd": "node",
-			"args": ["tools/test/test-temperature-single-source.cjs"],
-			"repro": "node tools/test/test-temperature-single-source.cjs"
+			"args": ["{tools.test}/test-temperature-single-source.cjs"],
+			"repro": "node {tools.test}/test-temperature-single-source.cjs"
 		},
 		{
 			"id": "js-0141",
 			"ordinal": 152,
 			"name": "ollama port single source (no hardcoded port literal in AHK LLM files)",
 			"cmd": "node",
-			"args": ["tools/test/test-ollama-port-single-source.cjs"],
-			"repro": "node tools/test/test-ollama-port-single-source.cjs"
+			"args": ["{tools.test}/test-ollama-port-single-source.cjs"],
+			"repro": "node {tools.test}/test-ollama-port-single-source.cjs"
 		},
 		{
 			"id": "js-0142",
 			"ordinal": 153,
 			"name": "Linux LLM defaults single source (temp/port/context/keep_alive from common canonicals)",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-llm-defaults-single-source.cjs"],
-			"repro": "node tools/test/test-linux-llm-defaults-single-source.cjs"
+			"args": ["{tools.test}/test-linux-llm-defaults-single-source.cjs"],
+			"repro": "node {tools.test}/test-linux-llm-defaults-single-source.cjs"
 		},
 		{
 			"id": "js-0143",
 			"ordinal": 154,
 			"name": "API test-request single source (probe text lives in api_providers.json only)",
 			"cmd": "node",
-			"args": ["tools/test/test-llm-test-request-single-source.cjs"],
-			"repro": "node tools/test/test-llm-test-request-single-source.cjs"
+			"args": ["{tools.test}/test-llm-test-request-single-source.cjs"],
+			"repro": "node {tools.test}/test-llm-test-request-single-source.cjs"
 		},
 		{
 			"id": "js-0144",
 			"ordinal": 155,
 			"name": "API model-extras single source (per-model body fields live in api_providers.json only)",
 			"cmd": "node",
-			"args": ["tools/test/test-llm-model-extras-single-source.cjs"],
-			"repro": "node tools/test/test-llm-model-extras-single-source.cjs"
+			"args": ["{tools.test}/test-llm-model-extras-single-source.cjs"],
+			"repro": "node {tools.test}/test-llm-model-extras-single-source.cjs"
 		},
 		{
 			"id": "js-0154",
 			"ordinal": 165,
 			"name": "LLM model + GPT link single source (no re-typed default literals in AHK)",
 			"cmd": "node",
-			"args": ["tools/test/test-llm-model-single-source.cjs"],
-			"repro": "node tools/test/test-llm-model-single-source.cjs"
+			"args": ["{tools.test}/test-llm-model-single-source.cjs"],
+			"repro": "node {tools.test}/test-llm-model-single-source.cjs"
 		},
 		{
 			"id": "js-0157",
 			"ordinal": 168,
 			"name": "LLM stop-sequences single source (no re-inlined literals in backends)",
 			"cmd": "node",
-			"args": ["tools/test/test-llm-stop-sequences-single-source.cjs"],
-			"repro": "node tools/test/test-llm-stop-sequences-single-source.cjs"
+			"args": ["{tools.test}/test-llm-stop-sequences-single-source.cjs"],
+			"repro": "node {tools.test}/test-llm-stop-sequences-single-source.cjs"
 		},
 		{
 			"id": "js-0185",
 			"ordinal": 195,
 			"name": "Linux portable network packages retain native ABI and command ownership",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-portable-network-runtime.cjs"],
+			"args": ["{tools.test}/test-linux-portable-network-runtime.cjs"],
 			"repro": "npm run test:linux-portable-network-runtime",
 			"requires": ["python3"]
 		},
@@ -120,7 +120,7 @@
 			"ordinal": 196,
 			"name": "Linux portable native admission rejects incomplete and skipped receipts",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-portable-network-registration.cjs"],
+			"args": ["{tools.test}/test-linux-portable-network-registration.cjs"],
 			"repro": "npm run test:linux-portable-network-registration"
 		},
 		{
@@ -128,7 +128,7 @@
 			"ordinal": 218,
 			"name": "Linux managed networking admits actual runtime after package repair",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-network-runtime.cjs"],
+			"args": ["{tools.test}/test-linux-network-runtime.cjs"],
 			"repro": "npm run test:linux-network-runtime"
 		},
 		{
@@ -136,7 +136,7 @@
 			"ordinal": 220,
 			"name": "Managed native HTTP phase owners preserve original modeled closure protocol",
 			"cmd": "node",
-			"args": ["tools/test/test-linux-managed-http-phase-protocol.cjs"],
+			"args": ["{tools.test}/test-linux-managed-http-phase-protocol.cjs"],
 			"repro": "npm run test:linux-managed-http-phase-protocol"
 		},
 		{
@@ -144,23 +144,23 @@
 			"ordinal": 229,
 			"name": "LLM logs carry no typed text (context length only, never a slice of the buffer)",
 			"cmd": "node",
-			"args": ["tools/test/test-llm-no-prompt-content-in-logs.cjs"],
-			"repro": "node tools/test/test-llm-no-prompt-content-in-logs.cjs"
+			"args": ["{tools.test}/test-llm-no-prompt-content-in-logs.cjs"],
+			"repro": "node {tools.test}/test-llm-no-prompt-content-in-logs.cjs"
 		},
 		{
 			"id": "js-0220",
 			"ordinal": 231,
 			"name": "LLM privacy defaults single-sourced (secure fields blocked, URL bars allowed, all three drivers)",
 			"cmd": "node",
-			"args": ["tools/test/test-llm-privacy-defaults-cross-driver.cjs"],
-			"repro": "node tools/test/test-llm-privacy-defaults-cross-driver.cjs"
+			"args": ["{tools.test}/test-llm-privacy-defaults-cross-driver.cjs"],
+			"repro": "node {tools.test}/test-llm-privacy-defaults-cross-driver.cjs"
 		},
 		{
 			"id": "js-0306",
 			"ordinal": 320,
 			"name": "MLX dependency bootstrap fingerprints both dependency manifests",
 			"cmd": "node",
-			"args": ["tools/test/test-mlx-deps-lock-fingerprint.cjs"],
+			"args": ["{tools.test}/test-mlx-deps-lock-fingerprint.cjs"],
 			"repro": "npm run test:mlx-deps-lock-fingerprint"
 		},
 		{
@@ -168,7 +168,7 @@
 			"ordinal": 326,
 			"name": "The stock Ollama installer is retired; only the app's runtime is verified",
 			"cmd": "node",
-			"args": ["tools/test/test-ollama-stock-installer-retired.cjs"],
+			"args": ["{tools.test}/test-ollama-stock-installer-retired.cjs"],
 			"repro": "npm run test:ollama-stock-installer-retired"
 		},
 		{
@@ -176,8 +176,8 @@
 			"ordinal": 327,
 			"name": "MLX emitted downloader refuses failed system trust activation",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-mlx-download-trust-activation.cjs"],
-			"repro": "node tools/test/test-mlx-download-trust-activation.cjs",
+			"args": ["{tools.test}/test-mlx-download-trust-activation.cjs"],
+			"repro": "node {tools.test}/test-mlx-download-trust-activation.cjs",
 			"requires": ["python3"]
 		},
 		{
@@ -185,8 +185,8 @@
 			"ordinal": 328,
 			"name": "managed native HTTP receives actual pipe closure and shared routing",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-native-http-receiving.cjs"],
-			"repro": "node tools/test/test-macos-native-http-receiving.cjs",
+			"args": ["{tools.test}/test-macos-native-http-receiving.cjs"],
+			"repro": "node {tools.test}/test-macos-native-http-receiving.cjs",
 			"requires": ["python3"]
 		},
 		{
@@ -194,8 +194,8 @@
 			"ordinal": 329,
 			"name": "managed bootstrap admits pinned bytes before offline installation",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-managed-bootstrap-http.cjs"],
-			"repro": "node tools/test/test-macos-managed-bootstrap-http.cjs",
+			"args": ["{tools.test}/test-macos-managed-bootstrap-http.cjs"],
+			"repro": "node {tools.test}/test-macos-managed-bootstrap-http.cjs",
 			"requires": ["python3"]
 		},
 		{
@@ -203,32 +203,32 @@
 			"ordinal": 330,
 			"name": "managed Python release projections retain the independent official pin",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-managed-python-release.cjs"],
-			"repro": "node tools/test/test-managed-python-release.cjs"
+			"args": ["{tools.test}/test-managed-python-release.cjs"],
+			"repro": "node {tools.test}/test-managed-python-release.cjs"
 		},
 		{
 			"id": "js-0317",
 			"ordinal": 331,
 			"name": "managed bootstrap shared policy and generated Swift remain source-qualified",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-managed-bootstrap-policy.cjs"],
-			"repro": "node tools/test/test-managed-bootstrap-policy.cjs"
+			"args": ["{tools.test}/test-managed-bootstrap-policy.cjs"],
+			"repro": "node {tools.test}/test-managed-bootstrap-policy.cjs"
 		},
 		{
 			"id": "js-0319",
 			"ordinal": 333,
 			"name": "bootstrap retry canonical data preserves original shell and generated Lua",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-bootstrap-retry-projection.cjs"],
-			"repro": "node tools/test/test-bootstrap-retry-projection.cjs"
+			"args": ["{tools.test}/test-bootstrap-retry-projection.cjs"],
+			"repro": "node {tools.test}/test-bootstrap-retry-projection.cjs"
 		},
 		{
 			"id": "js-0320",
 			"ordinal": 334,
 			"name": "managed Ollama portable admission and operation retirement",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-managed-ollama-protocol.cjs"],
-			"repro": "node tools/test/test-managed-ollama-protocol.cjs",
+			"args": ["{tools.test}/test-managed-ollama-protocol.cjs"],
+			"repro": "node {tools.test}/test-managed-ollama-protocol.cjs",
 			"requires": ["pwsh"]
 		},
 		{
@@ -236,8 +236,8 @@
 			"ordinal": 337,
 			"name": "managed Ollama catalogue preserves native source and publication admission",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-managed-ollama-catalogue.cjs"],
-			"repro": "node tools/test/test-macos-managed-ollama-catalogue.cjs",
+			"args": ["{tools.test}/test-macos-managed-ollama-catalogue.cjs"],
+			"repro": "node {tools.test}/test-macos-managed-ollama-catalogue.cjs",
 			"requires": ["python3"]
 		},
 		{
@@ -245,8 +245,8 @@
 			"ordinal": 338,
 			"name": "native PAC source contract preserves ownership and exact full-URL binding",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-native-pac-source-contract.cjs"],
-			"repro": "node tools/test/test-native-pac-source-contract.cjs",
+			"args": ["{tools.test}/test-native-pac-source-contract.cjs"],
+			"repro": "node {tools.test}/test-native-pac-source-contract.cjs",
 			"requires": ["python3"]
 		},
 		{
@@ -254,23 +254,23 @@
 			"ordinal": 339,
 			"name": "native PAC helpers preserve independent standard function vectors",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-network-pac-helpers.cjs"],
-			"repro": "node tools/test/test-network-pac-helpers.cjs"
+			"args": ["{tools.test}/test-network-pac-helpers.cjs"],
+			"repro": "node {tools.test}/test-network-pac-helpers.cjs"
 		},
 		{
 			"id": "js-0324",
 			"ordinal": 340,
 			"name": "macOS opaque clients refuse unsupported automatic proxy routing",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-opaque-network-admission.cjs"],
-			"repro": "node tools/test/test-macos-opaque-network-admission.cjs"
+			"args": ["{tools.test}/test-macos-opaque-network-admission.cjs"],
+			"repro": "node {tools.test}/test-macos-opaque-network-admission.cjs"
 		},
 		{
 			"id": "js-0327",
 			"ordinal": 343,
 			"name": "Ollama server command preserves exact process ownership",
 			"cmd": "node",
-			"args": ["tools/test/test-ollama-server-command.cjs"],
+			"args": ["{tools.test}/test-ollama-server-command.cjs"],
 			"repro": "npm run test:ollama-server-command",
 			"requires": ["lua"]
 		},
@@ -279,23 +279,23 @@
 			"ordinal": 349,
 			"name": "macOS and shared Python helpers run on Apple's system Python 3.9",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-python-system-compat.cjs"],
-			"repro": "node tools/test/test-macos-python-system-compat.cjs"
+			"args": ["{tools.test}/test-macos-python-system-compat.cjs"],
+			"repro": "node {tools.test}/test-macos-python-system-compat.cjs"
 		},
 		{
 			"id": "js-0334",
 			"ordinal": 350,
 			"name": "prompt editor bridge (shared frontend ↔ Windows host)",
 			"cmd": "node",
-			"args": ["tools/test/test-prompt-editor-bridge.cjs"],
-			"repro": "node tools/test/test-prompt-editor-bridge.cjs"
+			"args": ["{tools.test}/test-prompt-editor-bridge.cjs"],
+			"repro": "node {tools.test}/test-prompt-editor-bridge.cjs"
 		},
 		{
 			"id": "js-0339",
 			"ordinal": 355,
 			"name": "one ready-made prompt action per built-in prompt profile",
 			"cmd": "node",
-			"args": ["tools/test/test-llm-prompt-actions-single-source.cjs"],
+			"args": ["{tools.test}/test-llm-prompt-actions-single-source.cjs"],
 			"repro": "npm run test:llm-prompt-actions-single-source"
 		},
 		{
@@ -303,7 +303,7 @@
 			"ordinal": 356,
 			"name": "Windows rewrite prompt and prompt action ports are included, ordered and wired",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-rewrite-prompt-wiring.cjs"],
+			"args": ["{tools.test}/test-windows-rewrite-prompt-wiring.cjs"],
 			"repro": "npm run test:windows-rewrite-prompt-wiring"
 		},
 		{
@@ -311,7 +311,7 @@
 			"ordinal": 357,
 			"name": "Windows types an accepted prediction as one exact Text-mode batch at TextSender SendLevel",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-llm-accept-injection.cjs"],
+			"args": ["{tools.test}/test-windows-llm-accept-injection.cjs"],
 			"repro": "npm run test:windows-llm-accept-injection"
 		},
 		{
@@ -319,7 +319,7 @@
 			"ordinal": 359,
 			"name": "Windows cycles a visible prediction once per navigation chord in either keyboard-hook order",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-llm-nav-cycle.cjs"],
+			"args": ["{tools.test}/test-windows-llm-nav-cycle.cjs"],
 			"repro": "npm run test:windows-llm-nav-cycle"
 		},
 		{
@@ -327,7 +327,7 @@
 			"ordinal": 360,
 			"name": "every driver cycles a visible prediction on each chord its tooltip advertises: the arrows and either Shift+Tab",
 			"cmd": "node",
-			"args": ["tools/test/test-llm-nav-chord-contract.cjs"],
+			"args": ["{tools.test}/test-llm-nav-chord-contract.cjs"],
 			"repro": "npm run test:llm-nav-chord-contract"
 		},
 		{
@@ -335,7 +335,7 @@
 			"ordinal": 365,
 			"name": "a manual prediction is refused for the same four reasons, with the same notices, on every driver",
 			"cmd": "node",
-			"args": ["tools/test/test-manual-prediction-refusals-single-source.cjs"],
+			"args": ["{tools.test}/test-manual-prediction-refusals-single-source.cjs"],
 			"repro": "npm run test:manual-prediction-refusals"
 		},
 		{
@@ -343,7 +343,7 @@
 			"ordinal": 376,
 			"name": "changelog loads are bounded and fall back to the releases Atom feed",
 			"cmd": "node",
-			"args": ["tools/test/test-changelog-network-resilience.cjs"],
+			"args": ["{tools.test}/test-changelog-network-resilience.cjs"],
 			"repro": "npm run test:changelog-network-resilience"
 		},
 		{
@@ -351,7 +351,7 @@
 			"ordinal": 381,
 			"name": "Versions managed failures retain safe report and exact action ownership",
 			"cmd": "node",
-			"args": ["tools/test/test-changelog-managed-failure.cjs"],
+			"args": ["{tools.test}/test-changelog-managed-failure.cjs"],
 			"repro": "npm run test:changelog-managed-failure"
 		},
 		{
@@ -359,7 +359,7 @@
 			"ordinal": 387,
 			"name": "managed download failures render safe translated actions with captured owners",
 			"cmd": "node",
-			"args": ["tools/test/test-managed-network-failure-ui.cjs"],
+			"args": ["{tools.test}/test-managed-network-failure-ui.cjs"],
 			"repro": "npm run test:managed-network-failure-ui"
 		},
 		{
@@ -367,7 +367,7 @@
 			"ordinal": 388,
 			"name": "managed fixture late accepted clients retain exact retirement ownership",
 			"cmd": "node",
-			"args": ["tools/test/test-managed-remote-retirement.cjs"],
+			"args": ["{tools.test}/test-managed-remote-retirement.cjs"],
 			"repro": "npm run test:managed-remote-retirement",
 			"requires": ["pwsh"]
 		},
@@ -376,7 +376,7 @@
 			"ordinal": 389,
 			"name": "model browser actions retain their operation session across native reuse",
 			"cmd": "node",
-			"args": ["tools/test/test-model-browser-session.cjs"],
+			"args": ["{tools.test}/test-model-browser-session.cjs"],
 			"repro": "npm run test:model-browser-session",
 			"requires": ["lua"]
 		},
@@ -385,7 +385,7 @@
 			"ordinal": 428,
 			"name": "Ollama release pin parity (one 0.40.6 pin, no retired 0.24.0 or 0.40.4 pin or upstream seam)",
 			"cmd": "node",
-			"args": ["tools/test/test-ollama-release-pin-parity.cjs"],
+			"args": ["{tools.test}/test-ollama-release-pin-parity.cjs"],
 			"repro": "npm run test:ollama-release-pin-parity"
 		},
 		{
@@ -393,7 +393,7 @@
 			"ordinal": 429,
 			"name": "managed Ollama no-cloud parity (every owned server gets the shared OLLAMA_NO_CLOUD)",
 			"cmd": "node",
-			"args": ["tools/test/test-managed-ollama-no-cloud.cjs"],
+			"args": ["{tools.test}/test-managed-ollama-no-cloud.cjs"],
 			"repro": "npm run test:managed-ollama-no-cloud"
 		},
 		{
@@ -401,31 +401,31 @@
 			"ordinal": 435,
 			"name": "managed Ollama PAC route (launcher role, shell admission and daemon environment)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-managed-proxy-route-contract.cjs"],
-			"repro": "node tools/test/test-managed-proxy-route-contract.cjs"
+			"args": ["{tools.test}/test-managed-proxy-route-contract.cjs"],
+			"repro": "node {tools.test}/test-managed-proxy-route-contract.cjs"
 		},
 		{
 			"id": "js-0467",
 			"ordinal": 443,
 			"name": "Go route plan gate cannot pass vacuously (missing toolchain, no test files, skipped test)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-go-route-plan-gate.cjs"],
-			"repro": "node tools/test/test-go-route-plan-gate.cjs"
+			"args": ["{tools.test}/test-go-route-plan-gate.cjs"],
+			"repro": "node {tools.test}/test-go-route-plan-gate.cjs"
 		},
 		{
 			"id": "js-0468",
 			"ordinal": 444,
 			"name": "proxy policy single source (every hand-typed precedence pinned to proxy_policy.json, no new copy)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-proxy-policy-single-source.cjs"],
-			"repro": "node tools/test/test-proxy-policy-single-source.cjs"
+			"args": ["{tools.test}/test-proxy-policy-single-source.cjs"],
+			"repro": "node {tools.test}/test-proxy-policy-single-source.cjs"
 		},
 		{
 			"id": "js-0476",
 			"ordinal": 460,
 			"name": "network field check parity (one step list, every label localised, no URL in the evidence)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-network-field-check-parity.cjs"],
+			"args": ["{tools.test}/test-network-field-check-parity.cjs"],
 			"repro": "npm run test:network-field-check-parity"
 		},
 		{
@@ -433,7 +433,7 @@
 			"ordinal": 470,
 			"name": "proxy precedence shell projection (the shell expansions are generated from proxy_policy.json)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-codegen-proxy-precedence.cjs"],
+			"args": ["{tools.test}/test-codegen-proxy-precedence.cjs"],
 			"repro": "npm run test:codegen-proxy-precedence"
 		},
 		{
@@ -441,7 +441,7 @@
 			"ordinal": 493,
 			"name": "Ollama termination ownership (no driver stops Ollama by process name or by its port)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-ollama-termination-owned.cjs"],
+			"args": ["{tools.test}/test-ollama-termination-owned.cjs"],
 			"repro": "npm run test:ollama-termination-owned"
 		},
 		{
@@ -449,7 +449,7 @@
 			"ordinal": 496,
 			"name": "model selector page greys unavailable backends, downloads missing models and keeps keyboard access",
 			"cmd": "node",
-			"args": ["tools/test/test-model-selector-page.cjs"],
+			"args": ["{tools.test}/test-model-selector-page.cjs"],
 			"repro": "npm run test:model-selector-page",
 			"requires": ["lua"]
 		},
@@ -458,7 +458,7 @@
 			"ordinal": 497,
 			"name": "AI backend brand and emoji single source (backends.json, emoji-first model button)",
 			"cmd": "node",
-			"args": ["tools/test/test-llm-backend-brands-single-source.cjs"],
+			"args": ["{tools.test}/test-llm-backend-brands-single-source.cjs"],
 			"repro": "npm run test:llm-backend-brands-single-source"
 		},
 		{
@@ -466,7 +466,7 @@
 			"ordinal": 506,
 			"name": "the AI menu's test prediction: one excerpt length and blank-answer reason, on the three drivers",
 			"cmd": "node",
-			"args": ["tools/test/test-test-prediction-single-source.cjs"],
+			"args": ["{tools.test}/test-test-prediction-single-source.cjs"],
 			"repro": "npm run test:test-prediction-single-source"
 		},
 		{
@@ -474,48 +474,48 @@
 			"ordinal": 540,
 			"name": "Windows route plan replays the shared route-plan vectors in PowerShell",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-route-plan.cjs"],
-			"repro": "node tools/test/test-windows-route-plan.cjs"
+			"args": ["{tools.test}/test-windows-route-plan.cjs"],
+			"repro": "node {tools.test}/test-windows-route-plan.cjs"
 		},
 		{
 			"id": "go-proxy-relay-gate",
 			"ordinal": 546,
 			"name": "Go proxy sign-in relay gate cannot pass vacuously (missing toolchain, no test files, skipped test)",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-go-proxy-relay-gate.cjs"],
-			"repro": "node tools/test/test-go-proxy-relay-gate.cjs"
+			"args": ["{tools.test}/test-go-proxy-relay-gate.cjs"],
+			"repro": "node {tools.test}/test-go-proxy-relay-gate.cjs"
 		},
 		{
 			"id": "macos-proxy-relay-shell",
 			"ordinal": 552,
 			"name": "macOS Ollama daemon starts under the proxy sign-in relay when the proxy demands NTLM or Negotiate",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-macos-proxy-relay-shell.cjs"],
-			"repro": "node tools/test/test-macos-proxy-relay-shell.cjs"
+			"args": ["{tools.test}/test-macos-proxy-relay-shell.cjs"],
+			"repro": "node {tools.test}/test-macos-proxy-relay-shell.cjs"
 		},
 		{
 			"id": "fake-network-controls",
 			"ordinal": 553,
 			"name": "The fake corporate network refuses a wrong NTLM password and ends each proxy mode as it claims",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-fake-network.cjs"],
-			"repro": "node tools/test/test-fake-network.cjs"
+			"args": ["{tools.test}/test-fake-network.cjs"],
+			"repro": "node {tools.test}/test-fake-network.cjs"
 		},
 		{
 			"id": "windows-proxy-relay-bundle",
 			"ordinal": 554,
 			"name": "The bundled Windows proxy relay is the one its sources and manifest name",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-proxy-relay-bundle.cjs"],
-			"repro": "node tools/test/test-windows-proxy-relay-bundle.cjs"
+			"args": ["{tools.test}/test-windows-proxy-relay-bundle.cjs"],
+			"repro": "node {tools.test}/test-windows-proxy-relay-bundle.cjs"
 		},
 		{
 			"id": "windows-proxy-relay-e2e",
 			"ordinal": 555,
 			"name": "Windows proxy relay end to end: real relay, launcher and SSPI through the fake network",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-proxy-relay-e2e.cjs"],
-			"repro": "node tools/test/test-windows-proxy-relay-e2e.cjs",
+			"args": ["{tools.test}/test-windows-proxy-relay-e2e.cjs"],
+			"repro": "node {tools.test}/test-windows-proxy-relay-e2e.cjs",
 			"platforms": ["win32"]
 		},
 		{
@@ -523,8 +523,8 @@
 			"ordinal": 560,
 			"name": "Windows proxy override end to end: the real adapter and workers through the fake network",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-windows-proxy-override-e2e.cjs"],
-			"repro": "node tools/test/test-windows-proxy-override-e2e.cjs",
+			"args": ["{tools.test}/test-windows-proxy-override-e2e.cjs"],
+			"repro": "node {tools.test}/test-windows-proxy-override-e2e.cjs",
 			"platforms": ["win32"]
 		},
 		{
@@ -532,8 +532,8 @@
 			"ordinal": 562,
 			"name": "Perplexity Agent API end to end: the real transport and the shared Lua through the fake network",
 			"cmd": "$NODE_EXECUTABLE",
-			"args": ["tools/test/test-perplexity-agent-e2e.cjs"],
-			"repro": "node tools/test/test-perplexity-agent-e2e.cjs",
+			"args": ["{tools.test}/test-perplexity-agent-e2e.cjs"],
+			"repro": "node {tools.test}/test-perplexity-agent-e2e.cjs",
 			"platforms": ["win32"]
 		},
 		{
@@ -541,7 +541,7 @@
 			"ordinal": 565,
 			"name": "every model selector page action has a handler on macOS, Linux and Windows",
 			"cmd": "node",
-			"args": ["tools/test/test-model-browser-host-actions.cjs"],
+			"args": ["{tools.test}/test-model-browser-host-actions.cjs"],
 			"repro": "npm run test:model-browser-host-actions"
 		},
 		{
@@ -549,23 +549,23 @@
 			"ordinal": 586,
 			"name": "prompt editor preserves literal brace text through its save bridge",
 			"cmd": "node",
-			"args": ["tools/test/test-prompt-editor-literal-token.cjs"],
-			"repro": "node tools/test/test-prompt-editor-literal-token.cjs"
+			"args": ["{tools.test}/test-prompt-editor-literal-token.cjs"],
+			"repro": "node {tools.test}/test-prompt-editor-literal-token.cjs"
 		},
 		{
 			"id": "js-llm-provider-retirements",
 			"ordinal": 600,
 			"name": "remote providers keep no retired endpoint or model as a default",
 			"cmd": "node",
-			"args": ["tools/test/test-llm-provider-retirements.cjs"],
-			"repro": "node tools/test/test-llm-provider-retirements.cjs"
+			"args": ["{tools.test}/test-llm-provider-retirements.cjs"],
+			"repro": "node {tools.test}/test-llm-provider-retirements.cjs"
 		},
 		{
 			"id": "js-ai-keystroke-bench",
 			"ordinal": 758,
 			"name": "AI keystroke benchmark sends the app's prediction request and measures what it claims, against its mock server",
 			"cmd": "node",
-			"args": ["tools/test/test-ai-keystroke-bench.cjs"],
+			"args": ["{tools.test}/test-ai-keystroke-bench.cjs"],
 			"repro": "npm run test:ai-keystroke-bench"
 		},
 		{
@@ -573,7 +573,7 @@
 			"ordinal": 761,
 			"name": "every driver download is registered with the user action, consent or enabled AI that admits it, and no AI download is reachable with AI off and the default configuration",
 			"cmd": "node",
-			"args": ["tools/test/test-download-sites.cjs"],
+			"args": ["{tools.test}/test-download-sites.cjs"],
 			"repro": "npm run test:download-sites"
 		},
 		{
@@ -581,7 +581,7 @@
 			"ordinal": 764,
 			"name": "the Windows relay hop offers the SOCKS username method only with credentials and goes on only with a method it offered (RFC 1928), refusing 0xFF and any other answer",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-relay-hop-socks-methods.cjs"],
+			"args": ["{tools.test}/test-windows-relay-hop-socks-methods.cjs"],
 			"repro": "npm run test:windows-relay-hop-socks-methods"
 		},
 		{
@@ -589,23 +589,23 @@
 			"ordinal": 770,
 			"name": "every reference the Windows driver makes into its AI runtime (ai/graph.ahk) without an IsSet guard is in the ledger, which only shrinks",
 			"cmd": "node",
-			"args": ["tools/test/test-ahk-ai-runtime-boundary.cjs"],
+			"args": ["{tools.test}/test-ahk-ai-runtime-boundary.cjs"],
 			"repro": "npm run test:ahk-ai-runtime-boundary"
 		},
 		{
 			"id": "js-0571",
 			"ordinal": 888,
-			"name": "docs/network-connections.md names every external host the code declares",
+			"name": "{docs}/network-connections.md names every external host the code declares",
 			"cmd": "node",
-			"args": ["tools/test/test-network-connections-document.cjs"],
-			"repro": "node tools/test/test-network-connections-document.cjs"
+			"args": ["{tools.test}/test-network-connections-document.cjs"],
+			"repro": "node {tools.test}/test-network-connections-document.cjs"
 		},
 		{
 			"id": "js-windows-download-resume",
 			"ordinal": 942,
 			"name": "Windows takes an interrupted download up again where it stopped (Ollama and the app's update)",
 			"cmd": "node",
-			"args": ["tools/test/test-windows-download-resume.cjs"],
+			"args": ["{tools.test}/test-windows-download-resume.cjs"],
 			"repro": "npm run test:windows-download-resume"
 		},
 		{
@@ -613,7 +613,7 @@
 			"ordinal": 977,
 			"name": "the Python network adapters keep their routes, bounds and owned processes (proxy policy, relay, native HTTP worker)",
 			"cmd": "node",
-			"args": ["tools/test/run-python-network-tests.cjs"],
+			"args": ["{tools.test}/run-python-network-tests.cjs"],
 			"repro": "npm run test:python-network-adapters",
 			"requires": ["python3"]
 		},
@@ -622,7 +622,7 @@
 			"ordinal": 1124,
 			"name": "the data the generators hand to the Lua drivers is the shipped one, and a value that is no positive whole number is refused",
 			"cmd": "node",
-			"args": ["tools/test/test-lua-data-codegen.cjs"],
+			"args": ["{tools.test}/test-lua-data-codegen.cjs"],
 			"repro": "npm run test:lua-data-codegen"
 		},
 		{
@@ -630,7 +630,7 @@
 			"ordinal": 1199,
 			"name": "AI provider catalogue and menu persistence contract match the drivers",
 			"cmd": "node",
-			"args": ["tools/test/test-ai-catalog-validators.cjs"],
+			"args": ["{tools.test}/test-ai-catalog-validators.cjs"],
 			"repro": "npm run test:ai-catalog-validators",
 			"requires": ["python"]
 		},
@@ -639,7 +639,7 @@
 			"ordinal": 1341,
 			"name": "a Windows network worker notes each step with its time, and nothing of the request",
 			"cmd": "node",
-			"args": ["tools/test/test-managed-worker-steps.cjs"],
+			"args": ["{tools.test}/test-managed-worker-steps.cjs"],
 			"repro": "npm run test:managed-worker-steps",
 			"requires": ["pwsh"]
 		}

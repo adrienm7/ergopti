@@ -178,7 +178,7 @@ jobs:
           ERGOPTI_TEST_FILES: ${{ steps.unit-scope.outputs.files }}
         run: |
           set -euo pipefail
-          node ../../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module="$MACOS_UNIT_GROUP"
+          node "$GITHUB_WORKSPACE/${{ env.P_TOOLS_TEST }}/report.cjs" --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module="$MACOS_UNIT_GROUP"
 
       # Timing JSON is best-effort diagnostics; interrupted runs may have no file.
       - name: Retain macOS Lua timing diagnostics
@@ -253,7 +253,7 @@ jobs:
         working-directory: ${{ env.P_ERGOPTIA_MACOS }}
         env:
           LUA: lua5.4
-        run: node ../../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=integration
+        run: node "$GITHUB_WORKSPACE/${{ env.P_TOOLS_TEST }}/report.cjs" --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=integration
 
       # Timing JSON is best-effort diagnostics; interrupted runs may have no file.
       - name: Retain integration Lua timing diagnostics

@@ -2685,7 +2685,7 @@ function assertLinuxUnitFailureLog(job) {
 	const reporter = code[2].slice(0, -capture.length);
 	assert.match(
 		reporter,
-		/^node \.\.\/\.\.\/\.\.\/\.\.\/tools\/test\/report\.cjs --name linux-lua --json "\$\{\{ runner\.temp \}\}\/linux-lua\.json" -- luajit tests\/run\.lua --module="\$LINUX_UNIT_GROUP"$/,
+		matching`^node "\$GITHUB_WORKSPACE/{tools.test}/report\.cjs" --name linux-lua --json "\$\{\{ runner\.temp \}\}/linux-lua\.json" -- luajit tests/run\.lua --module="\$LINUX_UNIT_GROUP"$`,
 		'each unit row must run its own module group and write the report its evidence counts'
 	);
 	assert.deepStrictEqual(

@@ -38,7 +38,7 @@ final class NativeAppClonerWorkerCompletionTests: XCTestCase {
 			do { try errors.close() }
 			catch { ownershipClosed = false; XCTFail("The native worker stderr handle did not retire") }
 		}
-		let probe = Self.repositoryURL.appendingPathComponent("tools/test/lib/app-cloner-worker-completion-probe.py")
+		let probe = Self.repositoryURL.appendingPathComponent("\(RepoPaths.toolsTest)/lib/app-cloner-worker-completion-probe.py")
 		let process = Process()
 		process.executableURL = URL(fileURLWithPath: "/usr/bin/env")
 		process.arguments = ["python3", probe.path, Self.repositoryURL.path, root.path]

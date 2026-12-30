@@ -22,7 +22,7 @@
 
 'use strict';
 
-const { REPO_ROOT: ROOT, abs: repoAbs, rel: repoRel } = require('#paths');
+const { REPO_ROOT: ROOT, abs: repoAbs, rel: repoRel, readData } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -464,9 +464,7 @@ check("every copy of the registry user agent is the shared client's", () => {
 // from the parent of the static folder), so the bundle must copy that folder to
 // the same path and refuse to build without the files the emulation reads.
 check('the compiled Windows driver ships the registry folder the Ergopti emulation reads', () => {
-	const manifest = JSON.parse(
-		fs.readFileSync(repoAbs('tools.build', 'windows/windows_bundle_manifest.json'), 'utf8')
-	);
+	const manifest = readData(repoAbs('tools.build', 'windows/windows_bundle_manifest.json'));
 	const trees = manifest.include.map((entry) => [entry.source, entry.dest]);
 	assert.ok(trees.length >= 5, `found only ${trees.length} bundle include entries`);
 	assert.ok(

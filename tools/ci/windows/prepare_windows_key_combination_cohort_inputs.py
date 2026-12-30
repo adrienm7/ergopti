@@ -20,9 +20,9 @@ import tempfile
 import types
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated projection)
+from repo_paths import expand_data, rel  # noqa: E402  (the generated projection)
 
-LEGACY_SHA = "a5a51687493d2102edf5f534bf71a9e74e9aa8a576951b63dd9d76cd20306dae"
+LEGACY_SHA = "e301cea6fb6d930f06138b53d3fde965c40c8f3742def57fdf948a39e792c5b0"
 BUNDLE_BUILDER = rel("tools.build", "release/build_static_bundle.py")
 BUNDLE_MANIFEST = rel("tools.build", "windows/windows_bundle_manifest.json")
 WIN = f"{rel('ergoptia.windows')}/"
@@ -209,7 +209,7 @@ def main():
     before = tree(root, commit)
     legacy_bytes = Path(args.legacy_inputs).read_bytes()
     demand(sha(legacy_bytes) == LEGACY_SHA, "Original independent cohort frame changed")
-    legacy = json.loads(legacy_bytes)
+    legacy = expand_data(json.loads(legacy_bytes))
     demand(
         [row["planned"] for row in legacy["cohorts"]] == [16, 12]
         and legacy["planned_total"] == 28

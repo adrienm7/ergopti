@@ -18,7 +18,7 @@
 
 'use strict';
 
-const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
+const { REPO_ROOT: ROOT, expand: repoPath, expandData } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -63,7 +63,9 @@ for (const [script, names] of byScript) {
 
 // 2. The outputs are build products: git-ignored, required by the bundle from
 // this builder, and shipped at the path their script loads them from.
-const bundle = JSON.parse(read(repoPath('{tools.build}/windows/windows_bundle_manifest.json')));
+const bundle = expandData(
+	JSON.parse(read(repoPath('{tools.build}/windows/windows_bundle_manifest.json')))
+);
 for (const item of MANIFEST.assemblies) {
 	const ignored = spawnSync('git', ['-C', ROOT, 'check-ignore', '-q', item.output]);
 	assert.equal(ignored.status, 0, `${item.output} is git-ignored`);

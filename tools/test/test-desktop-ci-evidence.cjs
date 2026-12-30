@@ -2147,14 +2147,11 @@ for (const [from, to] of [
 		// fixture repository keeps both where the real command names them.
 		const command = recipe.find((line) => line.includes('$catalogJson = & python -c '));
 		const fixtureRecipe = [command];
-		const catalogRelative = /"\$env:GITHUB_WORKSPACE\\([^"\r\n]+)"/.exec(command)[1].split('\\');
+		const [catalogRelative, productsSegments] = [
+			...command.matchAll(/"\$env:GITHUB_WORKSPACE\\([^"\r\n]+)"/g)
+		].map(([, file]) => file.split(/[\\/]/));
 		const catalogPath = path.join(directory, ...catalogRelative);
 		fs.mkdirSync(path.dirname(catalogPath), { recursive: true });
-		const productsSegments = /\.parents\[\d+\]((?:\/"[^"]+")+)/
-			.exec(command)[1]
-			.split('/')
-			.filter(Boolean)
-			.map((segment) => JSON.parse(segment));
 		const productsPath = path.join(directory, ...productsSegments);
 		fs.mkdirSync(path.dirname(productsPath), { recursive: true });
 		fs.writeFileSync(

@@ -43,7 +43,7 @@
 
 'use strict';
 
-const { expand: repoPath } = require('../../lib/repo-paths.cjs');
+const { expand: repoPath, readData } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
@@ -171,7 +171,7 @@ function parseManifest(text) {
  * @return {{trees: object[], external: object[], exclude: object[]}}
  */
 function loadManifest(root) {
-	return parseManifest(fs.readFileSync(path.join(root, MANIFEST_REL), 'utf8'));
+	return parseManifest(JSON.stringify(readData(path.join(root, MANIFEST_REL))));
 }
 
 // ===========================================

@@ -45,8 +45,8 @@ const ROOT = repoPaths.REPO_ROOT;
 const read = (rel) => readSpelled(path.join(ROOT, rel));
 
 const build = read(repoPaths.expand('{tools.build}/macos/build_macos_app.sh'));
-const manifest = JSON.parse(
-	read(repoPaths.expand('{tools.build}/macos/macos-bundle-manifest.json'))
+const manifest = repoPaths.readData(
+	repoPaths.abs('tools.build', 'macos/macos-bundle-manifest.json')
 );
 const swift = read(repoPaths.expand('{ergoptia.macos}/launcher/Sources/ErgoptiPlus/main.swift'));
 

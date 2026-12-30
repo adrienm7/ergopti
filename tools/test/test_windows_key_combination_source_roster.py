@@ -19,10 +19,10 @@ import tempfile
 import types
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated projection)
+from repo_paths import expand_data, rel  # noqa: E402  (the generated projection)
 
-OLD = "a5a51687493d2102edf5f534bf71a9e74e9aa8a576951b63dd9d76cd20306dae"
-HELPER = "825b8b9b88e89201c79d10c2c6063700d2747a22ee3c7104068f82c6e03df436"
+OLD = "e301cea6fb6d930f06138b53d3fde965c40c8f3742def57fdf948a39e792c5b0"
+HELPER = "5c9811f134cb82d5a0e992779576252f94cb7f403c873dfdebe1917d05f9cff8"
 CHILD = "dc40081e96f631447d71678a7def720b19f34986ba7a57d759e25cdd6df87aec"
 CONTROL = "7adf645a1a2b79b9358d7e793dd12ccb0b113f25d49b50ef991a37079b4a470a"
 W = f"{rel('ergoptia.windows')}/"
@@ -441,7 +441,7 @@ def receive(
     require(initial["head"] == commit, "Actual HEAD stale")
     original_bytes = legacy.read_bytes()
     require(sha(original_bytes) == OLD, "Immutable original changed")
-    old = decode(original_bytes)
+    old = expand_data(decode(original_bytes))
     current_bytes = (generated / "windows-key-combination-cohort-inputs.json").read_bytes()
     receipt_bytes = (generated / "source-provenance-receipt.json").read_bytes()
     current, receipt = decode(current_bytes), decode(receipt_bytes)
@@ -457,7 +457,7 @@ def receive(
         (generated / "committed-windows-bundle-manifest.json").read_bytes() == manifest_blob,
         "Manifest is not committed image",
     )
-    roles = closure(old, rows, decode(manifest_blob))
+    roles = closure(old, rows, expand_data(decode(manifest_blob)))
     facts, permissions = {}, {}
     for name, source_roles in roles.items():
         require(

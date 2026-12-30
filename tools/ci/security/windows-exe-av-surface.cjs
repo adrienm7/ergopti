@@ -512,7 +512,7 @@ function scanExecutable(
 	image,
 	policy = JSON.parse(fs.readFileSync(POLICY_PATH, 'utf8')),
 	ledger = JSON.parse(fs.readFileSync(SITES_PATH, 'utf8')),
-	manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'))
+	manifest = repoPaths.readData(MANIFEST_PATH)
 ) {
 	validatePolicy(policy);
 	validateSiteLedger(ledger, policy);

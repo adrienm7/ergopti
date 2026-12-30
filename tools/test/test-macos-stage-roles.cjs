@@ -18,7 +18,6 @@ function check(name, body) {
 	console.log('PASS macos-stage-roles: ' + name);
 }
 const { admitted, complete, context, host, needsOf } = require('./fixtures/macos-stage-chain.cjs');
-const { up } = require('./lib/path_spellings.cjs');
 const completed = complete();
 check('exact six visible jobs with only their declared predecessor edges', () => {
 	const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
@@ -1179,7 +1178,7 @@ function assertLiteralIntegration(source) {
 		'working-directory': `${repoPaths.rel('ergoptia.macos')}`,
 		env: { LUA: 'lua5.4' },
 		run:
-			`node ${up(4)}${repoPaths.rel('tools.test')}/report.cjs --name macos-lua --json "\${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=` +
+			`node "$GITHUB_WORKSPACE/${repoPaths.rel('tools.test')}/report.cjs" --name macos-lua --json "\${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=` +
 			cell.scenario
 	});
 	exact('Resolve exact E2E stage roles', {
