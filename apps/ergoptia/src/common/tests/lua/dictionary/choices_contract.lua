@@ -14,7 +14,7 @@ local Choices = require("dictionary.engine.choices")
 
 local LEDGER = { category = "category", correction_section = "correction", completion_section = "completion",
 	accept_label_key = "key" }
-local CONSTANTS = { ledger = LEDGER, completion = { min_prefix_length = 3, min_extra_letters = 2 } }
+local CONSTANTS = { ledger = LEDGER, completion = require("tests.lua.dictionary.learned_computer").CONSTANTS.completion }
 
 --- The settings of a case over those that correct and complete.
 local function settings_with(changes)
@@ -136,7 +136,6 @@ local function own_words_cases(helpers)
 			helpers.assert_eq(Choices.learns(settings_with(case[1])), case[2])
 		end
 		Choices.teach(settings_with({ learn = false }), engine({ learn = true }), "my zorblax", "zorblax", " ")
-		Choices.teach(settings_with({ learn = false }), nil, "my zorblax", "zorblax", " ")
 		helpers.assert_eq(Owner.list(), {}, "the switch stops learning at once")
 	end))
 
@@ -148,7 +147,7 @@ local function own_words_cases(helpers)
 		helpers.assert_eq(#Owner.list(), 1)
 		helpers.assert_eq(Owner.list()[1].times, 2)
 		Choices.teach(settings_with(), engine({ learn = false }), "www.wibbly", "wibbly", ".")
-		Choices.teach(settings_with(), nil, "my wibbly", "wibbly", "'")
+		Choices.teach(settings_with(), engine({ learn = false }), "my wibbly", "wibbly", "'")
 		helpers.assert_eq(#Owner.list(), 1)
 	end))
 

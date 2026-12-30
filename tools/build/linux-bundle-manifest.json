@@ -19,6 +19,11 @@
 			]
 		},
 		{
+			"group": "word-list-sources",
+			"reason": "The word lists the word files, the npm package and the hotstring import advice are built from; a computer downloads the word files of its languages instead.",
+			"patterns": ["_shared/dictionary/data/dictionaries/??.txt"]
+		},
+		{
 			"group": "vendored-build-inputs",
 			"reason": "The vendor folder documents libraries the packages take from the private runtime.",
 			"patterns": ["linux/vendor/**"]

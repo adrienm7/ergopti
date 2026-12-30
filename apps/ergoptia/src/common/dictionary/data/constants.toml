@@ -1,61 +1,33 @@
 # common/dictionary/data/constants.toml
 #
-# Single source of the dictionary layer's thresholds and edit costs: the
-# offline, deterministic autocorrection and word completion of
-# {ergoptia.docs}/design/dictionary-autocorrect.md. Read by
-# tools/build/build-dictionaries.cjs ([build]), common/dictionary/engine/
-# (macOS, Linux) and windows/dictionary/engine/dictionary.ahk; the shared
-# vectors of common/tests/corpus/dictionary/dictionary_vectors.json pin the
-# three readers to the same decisions.
+# Single source of the dictionary layer's constants
+# ({ergoptia.docs}/design/dictionary-autocorrect.md): what the build of the word
+# lists keeps ([build], tools/build/build-dictionaries.cjs), and what the layers
+# of the three computers read.
 #
 # Frequencies are Zipf values times ten, as integers (zipf10): log10 of the
 # occurrences per billion words, so 30 is one word per million and every
-# step of 10 is ten times as frequent. Integers keep Lua and AutoHotkey
-# arithmetic identical.
-
-[correction]
-# A typed word shorter than this, in letters, is never corrected.
-min_word_length = 3
-# The edit-distance-1 search needs at least this many letters: on a shorter
-# word too many real words sit one edit away.
-min_edit_word_length = 4
-# A correction never produces a word rarer than this.
-min_candidate_zipf10 = 30
-# The best edit candidate must beat the second by this much after costs, or
-# the word is ambiguous and stays as typed.
-edit_margin_zipf10 = 10
-# Edit costs, subtracted from the candidate's zipf10.
-cost_adjacent_substitution = 5
-cost_transposition = 5
-cost_doubled_letter = 5
-cost_other_edit = 15
-# A word stopped before its end (« bonj ») is left alone: the longer word it
-# starts competes with the corrections at this cost, and wins by doing nothing.
-cost_unfinished = 15
-
-[completion]
-# The typed prefix needs this many letters before a completion is offered.
-min_prefix_length = 3
-# A completion adds at least this many letters to the prefix.
-min_extra_letters = 2
-# A completion is never rarer than this.
-min_zipf10 = 30
+# step of 10 is ten times as frequent.
 
 [ledger]
 # What the typing ledger and the keystats record a dictionary output under: an
 # autocorrection, in sections of its own so the layer's work can be told apart
-# from the catalogue's. Read by the three drivers through the engine's results.
+# from the catalogue's.
 category = "autocorrection"
 correction_section = "dictionary"
 completion_section = "dictionary_completion"
 # The i18n key naming the key that accepts a completion, for the bubble.
 accept_label_key = "ui_typing.key_tab"
 
+[completion]
+# A word learned on this computer is offered from this many letters typed.
+min_prefix_length = 3
+# It adds at least this many letters to them.
+min_extra_letters = 2
+
 [build]
-# The words hashed at load: every word a correction or a completion may
-# produce. It must not exceed min_candidate_zipf10 nor [completion]
-# min_zipf10. Rarer words only answer « is it a word? », from the lexicon
-# shards the drivers parse on first use.
+# The frequent words, listed with their frequency: it must not exceed
+# completion_min_zipf10. Rarer words are only listed.
 frequent_min_zipf10 = 30
 # Accent restoration (`tres` → `très`) is decided at build time: a key is
 # kept when its most frequent accented form is at least this frequent and
@@ -64,8 +36,11 @@ accent_min_zipf10 = 20
 accent_margin_zipf10 = 10
 # The completion vocabulary: the most frequent words of each language.
 completion_vocabulary_size = 30000
-# Completion buckets are keyed by this many folded letters of the prefix;
-# it must not exceed [completion] min_prefix_length.
+# A word shorter or rarer than this is not one of them.
+completion_min_length = 5
+completion_min_zipf10 = 30
+# They are grouped by this many folded first letters; it must not exceed
+# completion_min_length.
 completion_bucket_length = 3
 
 [learned]

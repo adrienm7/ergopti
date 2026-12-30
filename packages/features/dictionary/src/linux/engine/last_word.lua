@@ -34,8 +34,8 @@ local SENDING_KEYS = { [EvdevCodes.KEY_ENTER] = "\n", [EvdevCodes.KEY_TAB] = "\t
 local LastWord = {}
 LastWord.__index = LastWord
 
---- @param layer table What the dictionary layer answers: { ports() and ledger() once started, is_ready(), words_ready(),
----   refusal(settings, field) -> why nothing is read there or nil, shipped(settings, word, app_id) -> correction|nil,
+--- @param layer table What the dictionary layer answers: { ports() and ledger() once started, is_ready(),
+---   refusal(settings, field) -> why nothing is read there or nil,
 ---   teach(settings, field, before, word, ended_by), undone({ word, learnable }) }
 --- @return table
 function M.new(layer)
@@ -75,23 +75,17 @@ local function failure_of(called, delivery)
 	return tostring(called and type(delivery) == "table" and delivery.error or delivery)
 end
 
---- What a word becomes, by the engine that answers; the user's own words always stay.
+--- What a word becomes; the user's own words always stay.
 --- @param before string The text before the cursor, without the end of word.
 --- @param word string The word it ends with.
---- @return table|nil { word, text, erase, kind, category, section, language }, string|nil reason
-function LastWord:correction_of(settings, before, word, ended_by, app_id)
+--- @return table|nil { word, text, erase, kind, category, section }, string|nil reason
+function LastWord:correction_of(settings, before, word, ended_by)
 	if Learned.owns(word) then return nil, "learned" end
 	local layer = self.layer
-	if layer.words_ready() then
-		local made, ledger = layer.ports().words.correct(before, settings.words_bold, ended_by), layer.ledger()
-		if not made then return nil, "no_correction" end
-		return { word = made.word, text = made.text, erase = made.erase, kind = made.kind,
-			category = ledger.category, section = ledger.correction_section }
-	end
-	local made, unknown = layer.shipped(settings, word, app_id)
-	if not made then return nil, unknown end
-	return { word = word, text = made.output, erase = made.erase, kind = made.kind, language = made.language,
-		category = made.category, section = made.section }
+	local made, ledger = layer.ports().words.correct(before, settings.words_bold, ended_by), layer.ledger()
+	if not made then return nil, "no_correction" end
+	return { word = made.word, text = made.text, erase = made.erase, kind = made.kind,
+		category = ledger.category, section = ledger.correction_section }
 end
 
 --- The word a key ends, when the settings and the field let it be corrected.
@@ -102,8 +96,7 @@ function LastWord:word_at(before, at_boundary, ended_by, read_field)
 	local field = read_field()
 	if self.layer.refusal(settings, field) then return nil end
 	-- A word a space already ended was judged there: nothing is left to judge.
-	local text = self.layer.words_ready() and Written.judged(before) or before
-	local word = TypedWord.before(text, at_boundary, field.is_terminator, false)
+	local word = TypedWord.before(Written.judged(before), at_boundary, field.is_terminator, false)
 	if not word or field.claimed(word) then return nil end
 	return word, settings, field
 end
@@ -140,7 +133,7 @@ function LastWord:before_key(detail, read_field)
 	local before, at_boundary = ports.engine:current_buffer(), ports.engine:buffer_starts_at_word_boundary()
 	local word, settings, field = self:word_at(before, at_boundary, ended_by, read_field)
 	if not word then return false end
-	local made = self:correction_of(settings, before, word, ended_by, field.app_id)
+	local made = self:correction_of(settings, before, word, ended_by)
 	if not made then
 		-- The end of word a shortcut is reaches no buffer: the word is learned now.
 		if chord then self.layer.teach(settings, field, before, word, ended_by) end

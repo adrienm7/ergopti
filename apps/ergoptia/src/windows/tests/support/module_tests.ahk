@@ -608,13 +608,10 @@ IsModuleTest(Name) {
 		Names["unit/clipboard/engine/test_history_vectors.ahk"] := true
 		Names["unit/clipboard/engine/test_history_watcher.ahk"] := true
 		Names["unit/clipboard/ui/test_history_window.ahk"] := true
-		Names["unit/dictionary/test_dictionary.ahk"] := true
 		Names["unit/dictionary/test_dictionary_answer_gaps.ahk"] := true
-		Names["unit/dictionary/test_dictionary_decision_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_gate_gaps.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_gaps.ahk"] := true
-		Names["unit/dictionary/test_dictionary_layer_sync.ahk"] := true
 		Names["unit/dictionary/test_dictionary_layer_words.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows.ahk"] := true
 		Names["unit/dictionary/test_dictionary_menu_rows_gaps.ahk"] := true
@@ -2685,13 +2682,10 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_vectors.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/engine/test_history_watcher.ahk
 #Include ../../../../../../packages/services/clipboard/tests/windows/unit/ui/test_history_window.ahk
-#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_answer_gaps.ahk
-#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_decision_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_gate_gaps.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_gaps.ahk
-#Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_sync.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_layer_words.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows.ahk
 #Include ../../../../../../packages/features/dictionary/tests/windows/unit/test_dictionary_menu_rows_gaps.ahk

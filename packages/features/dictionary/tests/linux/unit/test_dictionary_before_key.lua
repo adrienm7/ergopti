@@ -83,13 +83,11 @@ local function correcting_keys()
 		end
 	end)
 
-	helpers.it("corrects with the shipped dictionaries while the words are not here", function()
-		local layer, state = Fixture.ready(function(state) state.buffer = "on tres" end)
-		helpers.assert_eq(layer.before_key({ code = ENTER, mods = {} }, field()), true)
-		local injected = Fixture.calls_of(state, "inject")
-		helpers.assert_eq({ injected[1][1], injected[1][2] }, { 4, "très" })
-		helpers.assert_eq(Fixture.calls_of(state, "record_completion"), { { n = 4, "tres", "très", 4, "ledger_category" } })
-		helpers.assert_eq(state.words.calls[#state.words.calls][1], "follow", "the word engine is not asked for a word")
+	helpers.it("leaves the last word alone until the words of every language are here", function()
+		local layer, state = typed("je sius", function(state) state.words.ready = false end)
+		helpers.assert_eq(layer.before_key({ code = ENTER, mods = {} }, field()), false)
+		helpers.assert_eq(state.words.calls, {}, "the word engine is not asked for a word")
+		helpers.assert_eq(state.calls, {})
 	end)
 end
 

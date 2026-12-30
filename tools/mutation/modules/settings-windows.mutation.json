@@ -248,20 +248,6 @@
 			"reason": "Either default differs from \"open\"."
 		},
 		{
-			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
-			"source": "Width := (Unit >= 0xD800 && Unit <= 0xDBFF && Position < Units) ? 2 : 1",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "A trailing lone surrogate gives the same one-unit SubStr and ends the loop either way."
-		},
-		{
-			"file": "{dictionary.package}/src/windows/engine/dictionary.ahk",
-			"source": "Dictionary_Complete(Engine, Typed, Active, &Reason := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The body assigns Reason := \"\" before any read."
-		},
-		{
 			"file": "{i18n.package}/src/windows/i18n.ahk",
 			"source": "if !ReloadPreservingSuspend(_I18nReloadReady.Bind(_I18nLocale), 0,",
 			"original": "0",

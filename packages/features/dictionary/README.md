@@ -46,9 +46,9 @@ The 0.x versions may still change their API; the [changelog](CHANGELOG.md) says 
 ## Purpose
 
 The dictionary is the third text layer of the application, behind the
-hand-written hotstrings and before the AI predictions. It restores a missing
-accent, repairs one mistyped letter and offers the most frequent word that
-starts with the letters typed. It never changes a word that exists in a language
+hand-written hotstrings and before the AI predictions. It corrects a finished
+word from the words before it, offers how the word being typed ends, and learns
+the user's own words. It never changes a word that exists in a language
 the user types, and it is off by default on Windows, macOS and Linux. The design
 page (`{ergoptia.docs}/design/dictionary-autocorrect.md`) gives the rules, the
 sources of the words and the measures.
@@ -62,17 +62,16 @@ it. The menu rows stay in the application, with the menu.
 
 ## Public API
 
-The public entry is `src/common/engine/init.lua`, the engine macOS and Linux run:
-it takes a word and the languages in use, and answers a correction or a
-completion. `src/windows/engine/dictionary.ahk` is its AutoHotkey port, held to
-the same vectors. `src/<os>/engine/` also holds each driver's layer, which
-decides when the engine is asked: after the hotstrings, outside the applications
-where the user wants nothing corrected.
-
-Once the words of the languages written are downloaded, the computers ask the
-phones' engine instead (`src/common/engine/words/`, held to Android's cases).
-macOS and Linux run it in their own Lua; Windows runs it in a small program of
-its own and asks it through a named pipe (`src/windows/engine/words_host.ahk`).
+The computers run the phones' engine (`src/common/engine/words/`, held to
+Android's cases) through its owner, `src/common/engine/word_owner.lua`: it
+downloads and loads the words of the languages written, and answers nothing until
+they are all here. macOS and Linux run it in their own Lua; Windows runs it in a
+small program of its own and asks it through a named pipe
+(`src/windows/engine/words_host.ahk`). The public entry,
+`src/common/engine/init.lua`, gives the languages with words and the excluded
+applications. `src/<os>/engine/` also holds each driver's layer, which decides
+when the engine is asked: after the hotstrings, outside the applications where
+the user wants nothing corrected.
 
 `src/android/engine/` is the Android engine, in plain Java 8 with no Android call.
 `WordEngine` predicts the next word, completes and corrects from the words before the cursor;
@@ -88,14 +87,16 @@ npm receives `src/node/index.js` and the word lists, without the engines:
 
 ## Data
 
-- `catalog/common/constants.toml`: every threshold and edit cost, read by the
-  build and by the three drivers.
-- `catalog/common/limits.json`: how far the word engine of the phones reads; a generator writes it for Java and Swift.
+- `catalog/common/constants.toml`: the thresholds of the build, how much the
+  computers correct and how a correction is counted.
+- `catalog/common/limits.json`: the score of all the words of a language in the word engine of the phones; a generator
+  writes it for Java and Swift.
 - `catalog/common/charset.txt`: the letters, their capitals and their base form.
 - `catalog/common/excluded_apps.json`: where the layer stays silent.
 - `catalog/common/dictionaries/`: the word lists with their sources, licenses and
-  notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and
-  `catalog/common/keyboard_neighbours.txt`; never edit those three by hand.
+  notices, which no computer ships: the word files of a release are built from
+  them. `node tools/build/build-dictionaries.cjs` writes `fr.txt` and `en.txt`;
+  never edit them by hand.
 
 - `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user
   chooses from. `context_sources.json` pins the sentences and states their license.
@@ -124,8 +125,8 @@ folder and run on its own system.
 - A language: add its source and license to
   `catalog/common/dictionaries/sources.json`, teach
   `tools/build/build-dictionaries.cjs` to read it, then rebuild.
-- A rule: change `src/common/engine/` and `src/windows/engine/dictionary.ahk`
-  together, with its cases in `tests/common/unit/dictionary_vectors.json`.
+- A rule: change `src/android/engine/` first, then `src/common/engine/words/` and
+  `src/ios/engine/`, with its cases in `tests/android/unit/context.cases.json`.
 
 ## Competitors
 

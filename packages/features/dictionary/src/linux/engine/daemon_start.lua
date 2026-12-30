@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Dictionary Layer Start (Linux)
 --- DESCRIPTION:
---- Gives the dictionary layer its settings, its dictionaries and the daemon's
+--- Gives the dictionary layer its settings, its word engine and the daemon's
 --- ports, on a later turn of the event loop: the boot never waits for it.
 --- ==============================================================================
 
@@ -74,7 +74,6 @@ local function start_layer(daemon)
 	local Layer = require("dictionary.engine.dictionary_layer")
 	local data_dir = require("core.fs.engine.paths").shared("dictionary/data")
 	local LanguageSettings = require("hotstrings.engine.catalogue.language_settings")
-	local Conflicts = require("hotstrings.engine.language_conflicts")
 	local guard = daemon.focus_guard
 	local words = start_words(data_dir, daemon)
 	require("dictionary.engine.learned_start").start(data_dir, require("core.fs.adapters.file_system").read, os,
@@ -84,9 +83,7 @@ local function start_layer(daemon)
 		dictionary = require("dictionary.engine"),
 		decode_toml = require("core.text.engine.toml_codec.codec").decode,
 		settings = require("dictionary.engine.dictionary_settings"),
-		typed_languages = function(app) return (Conflicts.languages_for(LanguageSettings.current(), "linux", app)) end,
 		typed_language_lists = function() return typed_language_lists(LanguageSettings.current()) end,
-		defer = daemon.defer,
 		overlay = daemon.overlay,
 		prediction = daemon.prediction,
 		translate = function(key) return require("core.i18n.engine.i18n").get(key) end,

@@ -35,7 +35,7 @@ end
 --- Why the client took no download: the refusal its operation settled with.
 local function refusal_of(operation)
 	local read, result = pcall(function() return operation:settled_result() end)
-	return tostring(read and type(result) == "table" and result.error or "no reason given")
+	return tostring(read and type(result) == "table" and result.error or "no reason")
 end
 
 --- Downloads a file through the managed HTTP client and tells done(ok, why, offline) once its transfer is settled.
@@ -70,7 +70,7 @@ local function fetch(timeout_ms)
 		if not registered or accepted ~= true then
 			-- Its end will not be told: it is given up, so that the other languages still come and this one is asked again.
 			pcall(operation.cancel, operation)
-			done(false, "the end of the download could not be followed")
+			done(false, WordFiles.UNFOLLOWED)
 			return
 		end
 		settled()

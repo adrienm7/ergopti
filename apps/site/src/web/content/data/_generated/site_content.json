@@ -4045,7 +4045,7 @@
 			"group": "features",
 			"parent": null,
 			"dir": "packages/features/dictionary",
-			"description": "Corrects a finished word that no typed language knows and completes the word being typed, offline, from the French and English word lists every driver shares.",
+			"description": "Corrects a finished word from the words before it, completes the word being typed and learns the user's own words, offline, in seven languages, on the computers and the phones.",
 			"version": "0.1.0",
 			"published": false,
 			"install": {
@@ -4082,7 +4082,7 @@
 			"test": "npm run test:dictionaries",
 			"where": [
 				{
-					"task": "Tune a threshold or an edit cost",
+					"task": "Tune how much is corrected by default, or how a correction is counted in the statistics",
 					"path": "catalog/common/constants.toml"
 				},
 				{
@@ -4094,12 +4094,16 @@
 					"path": "catalog/common/dictionaries/sources.json"
 				},
 				{
-					"task": "Change how a word is corrected or completed (macOS and Linux)",
-					"path": "src/common/engine"
+					"task": "Change when a word is corrected or completed (macOS)",
+					"path": "src/macos/engine/dictionary_layer.lua"
 				},
 				{
-					"task": "Change how a word is corrected or completed (Windows)",
-					"path": "src/windows/engine"
+					"task": "Change when a word is corrected or completed (Linux)",
+					"path": "src/linux/engine/dictionary_layer.lua"
+				},
+				{
+					"task": "Change when a word is corrected or completed (Windows)",
+					"path": "src/windows/engine/layer.ahk"
 				},
 				{
 					"task": "Change how words are corrected in context on the three computers, whose answers must stay those of Android",
@@ -4126,8 +4130,8 @@
 					"path": "src/common/engine/learned.lua"
 				},
 				{
-					"task": "Add a case every driver replays",
-					"path": "tests/common/unit/dictionary_vectors.json"
+					"task": "Add a case of learned words every system replays",
+					"path": "tests/common/unit/learned_vectors.json"
 				}
 			],
 			"readme": {
@@ -4136,15 +4140,15 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The dictionary is the third text layer of the application, behind the\nhand-written hotstrings and before the AI predictions. It restores a missing\naccent, repairs one mistyped letter and offers the most frequent word that\nstarts with the letters typed. It never changes a word that exists in a language\nthe user types, and it is off by default on Windows, macOS and Linux. The design\npage (`{ergoptia.docs}/design/dictionary-autocorrect.md`) gives the rules, the\nsources of the words and the measures.\n\nThe drivers still load these files from the app tree, under `dictionary/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical,\nso the Lua module names, the AutoHotkey includes and the bundles are unchanged.\nEdit the files here, never a mount; `npm run gen` and the pre-commit hook rewrite\nit. The menu rows stay in the application, with the menu."
+						"markdown": "The dictionary is the third text layer of the application, behind the\nhand-written hotstrings and before the AI predictions. It corrects a finished\nword from the words before it, offers how the word being typed ends, and learns\nthe user's own words. It never changes a word that exists in a language\nthe user types, and it is off by default on Windows, macOS and Linux. The design\npage (`{ergoptia.docs}/design/dictionary-autocorrect.md`) gives the rules, the\nsources of the words and the measures.\n\nThe drivers still load these files from the app tree, under `dictionary/` of the\nshared and per-driver folders: each is a generated mount of this package\n(manifest/paths.json `mounts`, restructure plan section 9.12), byte-identical,\nso the Lua module names, the AutoHotkey includes and the bundles are unchanged.\nEdit the files here, never a mount; `npm run gen` and the pre-commit hook rewrite\nit. The menu rows stay in the application, with the menu."
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/common/engine/init.lua`, the engine macOS and Linux run:\nit takes a word and the languages in use, and answers a correction or a\ncompletion. `src/windows/engine/dictionary.ahk` is its AutoHotkey port, held to\nthe same vectors. `src/<os>/engine/` also holds each driver's layer, which\ndecides when the engine is asked: after the hotstrings, outside the applications\nwhere the user wants nothing corrected.\n\nOnce the words of the languages written are downloaded, the computers ask the\nphones' engine instead (`src/common/engine/words/`, held to Android's cases).\nmacOS and Linux run it in their own Lua; Windows runs it in a small program of\nits own and asks it through a named pipe (`src/windows/engine/words_host.ahk`).\n\n`src/android/engine/` is the Android engine, in plain Java 8 with no Android call.\n`WordEngine` predicts the next word, completes and corrects from the words before the cursor;\n`UserWords` holds what the user's own typing teaches, on the device only. The caller never gives\nit a password field. It asks from a thread of its own, never from the one that draws the keys.\n\nnpm receives `src/node/index.js` and the word lists, without the engines:\n\n- `listLanguages()`: each language with its `code`, `title`, number of `words`, `license`, `credit` and\n  `contextCredit`.\n- `openDictionary(code)`: `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` and\n  `next(before, limit)`. The English list has no word of one letter."
+						"markdown": "The computers run the phones' engine (`src/common/engine/words/`, held to\nAndroid's cases) through its owner, `src/common/engine/word_owner.lua`: it\ndownloads and loads the words of the languages written, and answers nothing until\nthey are all here. macOS and Linux run it in their own Lua; Windows runs it in a\nsmall program of its own and asks it through a named pipe\n(`src/windows/engine/words_host.ahk`). The public entry,\n`src/common/engine/init.lua`, gives the languages with words and the excluded\napplications. `src/<os>/engine/` also holds each driver's layer, which decides\nwhen the engine is asked: after the hotstrings, outside the applications where\nthe user wants nothing corrected.\n\n`src/android/engine/` is the Android engine, in plain Java 8 with no Android call.\n`WordEngine` predicts the next word, completes and corrects from the words before the cursor;\n`UserWords` holds what the user's own typing teaches, on the device only. The caller never gives\nit a password field. It asks from a thread of its own, never from the one that draws the keys.\n\nnpm receives `src/node/index.js` and the word lists, without the engines:\n\n- `listLanguages()`: each language with its `code`, `title`, number of `words`, `license`, `credit` and\n  `contextCredit`.\n- `openDictionary(code)`: `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` and\n  `next(before, limit)`. The English list has no word of one letter."
 					},
 					{
 						"heading": "Data",
-						"markdown": "- `catalog/common/constants.toml`: every threshold and edit cost, read by the\n  build and by the three drivers.\n- `catalog/common/limits.json`: how far the word engine of the phones reads; a generator writes it for Java and Swift.\n- `catalog/common/charset.txt`: the letters, their capitals and their base form.\n- `catalog/common/excluded_apps.json`: where the layer stays silent.\n- `catalog/common/dictionaries/`: the word lists with their sources, licenses and\n  notices. `node tools/build/build-dictionaries.cjs` writes `fr.txt`, `en.txt` and\n  `catalog/common/keyboard_neighbours.txt`; never edit those three by hand.\n\n- `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user\n  chooses from. `context_sources.json` pins the sentences and states their license.\n- `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by\n  `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.\n  `never_suggested.txt` beside it lists the coarse words, which an application may hide.\n\nThese are not mounted in the desktop applications."
+						"markdown": "- `catalog/common/constants.toml`: the thresholds of the build, how much the\n  computers correct and how a correction is counted.\n- `catalog/common/limits.json`: the score of all the words of a language in the word engine of the phones; a generator\n  writes it for Java and Swift.\n- `catalog/common/charset.txt`: the letters, their capitals and their base form.\n- `catalog/common/excluded_apps.json`: where the layer stays silent.\n- `catalog/common/dictionaries/`: the word lists with their sources, licenses and\n  notices, which no computer ships: the word files of a release are built from\n  them. `node tools/build/build-dictionaries.cjs` writes `fr.txt` and `en.txt`;\n  never edit them by hand.\n\n- `catalog/languages/context.toml`: how words are ranked in context, and the strengths the user\n  chooses from. `context_sources.json` pins the sentences and states their license.\n- `catalog/languages/<language>/context.txt`: the words that follow one or two others, written by\n  `node tools/build/build-word-context.cjs --inputs <folder>`; never edit it.\n  `never_suggested.txt` beside it lists the coarse words, which an application may hide.\n\nThese are not mounted in the desktop applications."
 					},
 					{
 						"heading": "Tests",
@@ -4152,7 +4156,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- A language: add its source and license to\n  `catalog/common/dictionaries/sources.json`, teach\n  `tools/build/build-dictionaries.cjs` to read it, then rebuild.\n- A rule: change `src/common/engine/` and `src/windows/engine/dictionary.ahk`\n  together, with its cases in `tests/common/unit/dictionary_vectors.json`."
+						"markdown": "- A language: add its source and license to\n  `catalog/common/dictionaries/sources.json`, teach\n  `tools/build/build-dictionaries.cjs` to read it, then rebuild.\n- A rule: change `src/android/engine/` first, then `src/common/engine/words/` and\n  `src/ios/engine/`, with its cases in `tests/android/unit/context.cases.json`."
 					},
 					{
 						"heading": "Competitors",
@@ -4188,15 +4192,15 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "Le dictionnaire est la troisième couche de texte de l’application : il passe après les hotstrings écrits à la\nmain et avant les prédictions de l’IA. Il remet un accent oublié, corrige une lettre mal tapée et propose le mot\nle plus fréquent qui commence par les lettres déjà tapées. Il ne change jamais un mot qui existe dans une langue\nque l’utilisateur tape, et il est désactivé par défaut sur Windows, macOS et Linux. La page de conception\n(`{ergoptia.docs}/design/dictionary-autocorrect.md`) donne les règles, l’origine des mots et les mesures.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `dictionary/`\nde la partie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent. Les lignes de menu restent\ndans l’application, avec le menu."
+							"markdown": "Le dictionnaire est la troisième couche de texte de l’application : il passe après les hotstrings écrits à la\nmain et avant les prédictions de l’IA. Il corrige un mot terminé d’après les mots qui le précèdent, propose la fin du\nmot en cours et apprend les mots de l’utilisateur. Il ne change jamais un mot qui existe dans une langue\nque l’utilisateur tape, et il est désactivé par défaut sur Windows, macOS et Linux. La page de conception\n(`{ergoptia.docs}/design/dictionary-autocorrect.md`) donne les règles, l’origine des mots et les mesures.\n\nLes pilotes chargent encore ces fichiers depuis l’arborescence de l’application, dans le dossier `dictionary/`\nde la partie partagée et de chaque pilote. Chacun de ces dossiers est un montage généré à partir de ce paquet\n(`mounts` dans manifest/paths.json, plan de restructuration, section 9.12). Comme il est identique à l’octet\nprès, les noms des modules Lua, les inclusions AutoHotkey et les bundles n’ont pas changé. Les modifications se\nfont ici, jamais dans un montage, que `npm run gen` et le hook pre-commit réécrivent. Les lignes de menu restent\ndans l’application, avec le menu."
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/common/engine/init.lua`, le moteur de macOS et de Linux. Il reçoit un mot et les\nlangues utilisées, et répond par une correction ou une complétion. Sa version AutoHotkey est\n`src/windows/engine/dictionary.ahk`, tenue de donner les mêmes réponses aux mêmes vecteurs. La couche de chaque\npilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les hotstrings, et jamais dans les\napplications où l’utilisateur ne veut aucune correction.\n\nUne fois les mots des langues écrites téléchargés, les ordinateurs interrogent plutôt le moteur des téléphones.\nIl se trouve dans `src/common/engine/words/` et répond comme Android. macOS et Linux l’exécutent dans leur propre Lua. Windows\nl’exécute dans un petit programme à part et l’interroge par un canal nommé (`src/windows/engine/words_host.ahk`).\n\n`src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot\nsuivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de\nl’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et\nl’interroge depuis son propre fil d’exécution, jamais depuis celui qui dessine les touches.\n\nnpm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :\n\n- `listLanguages()` : chaque langue avec son `code`, son `title`, son nombre de mots (`words`), sa licence\n  (`license`) et les auteurs à citer (`credit` et `contextCredit`).\n- `openDictionary(code)` : `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` et\n  `next(before, limit)`. La liste anglaise n’a aucun mot d’une seule lettre."
+							"markdown": "Les ordinateurs utilisent le moteur des téléphones, qui se trouve dans `src/common/engine/words/` et répond comme\nAndroid. Le module `src/common/engine/word_owner.lua` télécharge et charge les mots des langues écrites. Le moteur ne\nrépond rien tant qu’ils ne sont pas tous là. macOS et Linux l’exécutent dans leur propre Lua. Windows\nl’exécute dans un petit programme à part et l’interroge par un canal nommé (`src/windows/engine/words_host.ahk`).\nLe point d’entrée public, `src/common/engine/init.lua`, donne les langues qui ont des mots et les applications exclues.\nLa couche de chaque pilote se trouve aussi dans `src/<os>/engine/`. Elle décide quand interroger le moteur : après les\nhotstrings, et jamais dans les applications où l’utilisateur ne veut aucune correction.\n\n`src/android/engine/` est le moteur d’Android, en Java 8, sans aucun appel à Android. La classe `WordEngine` prédit le mot\nsuivant, complète et corrige d’après les mots qui précèdent le curseur. La classe `UserWords` garde ce que la frappe de\nl’utilisateur lui apprend, sur l’appareil seulement. L’appelant ne lui donne jamais un champ de mot de passe, et\nl’interroge depuis son propre fil d’exécution, jamais depuis celui qui dessine les touches.\n\nnpm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :\n\n- `listLanguages()` : chaque langue avec son `code`, son `title`, son nombre de mots (`words`), sa licence\n  (`license`) et les auteurs à citer (`credit` et `contextCredit`).\n- `openDictionary(code)` : `has(word)`, `frequency(word)`, `accents(word)`, `complete(start, limit)` et\n  `next(before, limit)`. La liste anglaise n’a aucun mot d’une seule lettre."
 						},
 						{
 							"heading": "Données",
-							"markdown": "- `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par\n  les trois pilotes.\n- `catalog/common/limits.json` : jusqu’où lit le moteur de mots des téléphones ; un générateur l’écrit pour Java et\n  Swift.\n- `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.\n- `catalog/common/excluded_apps.json` : les applications où la couche se tait.\n- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La\n  commande `node tools/build/build-dictionaries.cjs` écrit `fr.txt`, `en.txt` et\n  `catalog/common/keyboard_neighbours.txt` ; ces trois fichiers ne se modifient jamais à la main.\n- `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à\n  l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.\n- `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande\n  `node tools/build/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.\n  À côté, `never_suggested.txt` liste les gros mots, qu’une application peut masquer.\n\nCes fichiers ne sont pas montés dans les applications d’ordinateur."
+							"markdown": "- `catalog/common/constants.toml` : les seuils de la construction, la force des corrections sur les ordinateurs et la\n  façon de les compter.\n- `catalog/common/limits.json` : le score de tous les mots d’une langue dans le moteur de mots des téléphones ; un\n  générateur l’écrit pour Java et Swift.\n- `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.\n- `catalog/common/excluded_apps.json` : les applications où la couche se tait.\n- `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. Aucun ordinateur ne les\n  reçoit : elles servent à construire les fichiers de mots d’une version. La commande\n  `node tools/build/build-dictionaries.cjs` écrit `fr.txt` et `en.txt`, qui ne se modifient jamais à la main.\n- `catalog/languages/context.toml` : la façon de classer les mots selon leur contexte, et les forces proposées à\n  l’utilisateur. `context_sources.json` fixe les phrases utilisées et donne leur licence.\n- `catalog/languages/<langue>/context.txt` : les mots qui en suivent un ou deux autres. La commande\n  `node tools/build/build-word-context.cjs --inputs <dossier>` écrit ce fichier, qui ne se modifie jamais à la main.\n  À côté, `never_suggested.txt` liste les gros mots, qu’une application peut masquer.\n\nCes fichiers ne sont pas montés dans les applications d’ordinateur."
 						},
 						{
 							"heading": "Tests",
@@ -4204,7 +4208,7 @@
 						},
 						{
 							"heading": "Comment ajouter…",
-							"markdown": "- Une langue : ajouter sa source et sa licence à `catalog/common/dictionaries/sources.json`, apprendre à\n  `tools/build/build-dictionaries.cjs` à la lire, puis reconstruire.\n- Une règle : modifier ensemble `src/common/engine/` et `src/windows/engine/dictionary.ahk`, avec ses cas dans\n  `tests/common/unit/dictionary_vectors.json`."
+							"markdown": "- Une langue : ajouter sa source et sa licence à `catalog/common/dictionaries/sources.json`, apprendre à\n  `tools/build/build-dictionaries.cjs` à la lire, puis reconstruire.\n- Une règle : modifier d’abord `src/android/engine/`, puis `src/common/engine/words/` et `src/ios/engine/`, avec ses cas\n  dans `tests/android/unit/context.cases.json`."
 						},
 						{
 							"heading": "Concurrents",
@@ -4229,6 +4233,7 @@
 						"The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.",
 						"On the computers, a word with two mistakes is looked for about five times faster, with the same answers.",
 						"In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text never changes.",
+						"The computers correct with the word engine of the phones alone, in seven languages. The older engine, which looked at one word without those before it, is gone: until the words of the languages written are here, nothing is corrected.",
 						"The menu of the computers says which words are still being downloaded, and a computer that starts without a network gets them once it has one.",
 						"The computers have a switch that stops learning the words typed; it is on at first, as on the phone, and passwords are never learned.",
 						"Windows asks the word engine the phones use, as macOS and Linux do: a mistake is corrected from the words before it, a word taken back with Backspace is kept, and what is typed is learned on the computer. It answers once a release publishes the words of the languages written; until then the lists shipped with the application do.",
@@ -4254,31 +4259,10 @@
 				"style": "lua",
 				"items": [
 					{
-						"name": "new",
-						"kind": "function",
-						"signature": "new(opts)",
-						"description": "Creates an engine over the dictionaries of `languages`.\n  read_file = function(path): string|nil, the driver's file reader }",
-						"params": [
-							{
-								"name": "opts",
-								"type": "table",
-								"optional": false,
-								"description": "{ data_dir = \"<common>/dictionary/data\", languages = {...}, constants = table,"
-							}
-						],
-						"returns": {
-							"type": "table",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
 						"name": "available_languages",
 						"kind": "function",
 						"signature": "available_languages(data_dir, read_file)",
-						"description": "The languages whose dictionary file ships.",
+						"description": "The languages whose words a release publishes.",
 						"params": [
 							{
 								"name": "data_dir",
@@ -4329,183 +4313,6 @@
 						"returns": {
 							"type": "function",
 							"description": "matches(identity): boolean"
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "active_languages",
-						"kind": "function",
-						"signature": "active_languages(selected, typed, available)",
-						"description": "The languages the layer works with in the window in front.",
-						"params": [
-							{
-								"name": "selected",
-								"type": "table",
-								"optional": false,
-								"description": "The layer's languages (`hotstrings.dictionary.languages`)."
-							},
-							{
-								"name": "typed",
-								"type": "table",
-								"optional": false,
-								"description": "The languages typed in that window (`typed_languages`)."
-							},
-							{
-								"name": "available",
-								"type": "table",
-								"optional": false,
-								"description": "Languages with a dictionary."
-							}
-						],
-						"returns": {
-							"type": "table",
-							"description": "{ candidates, guards, autocorrect, reason }"
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "_read",
-						"kind": "function",
-						"signature": "_read(typed)",
-						"description": "Splits and classifies a typed word.",
-						"params": [],
-						"returns": {
-							"type": "table|nil,",
-							"description": "string|nil { chars, lower, word, shape } or nil and a reason."
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "_exists",
-						"kind": "function",
-						"signature": "_exists(word, languages)",
-						"description": "Whether a word exists in any of `languages`.",
-						"params": [
-							{
-								"name": "word",
-								"type": "table",
-								"optional": false,
-								"description": "Read word (its `lower` characters and `word`)."
-							}
-						],
-						"returns": {
-							"type": "boolean",
-							"description": ""
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "_frequency",
-						"kind": "function",
-						"signature": "_frequency(word, languages)",
-						"description": "The highest zipf10 of a frequent word among `languages`, and its language.",
-						"params": [],
-						"returns": {
-							"type": "number|nil,",
-							"description": "string|nil"
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "_edits",
-						"kind": "function",
-						"signature": "_edits(lower, alphabet)",
-						"description": "Every candidate one edit away, with the cheapest cost of reaching it.",
-						"params": [],
-						"returns": {
-							"type": "table",
-							"description": "word → cost"
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "_unfinished_word",
-						"kind": "function",
-						"signature": "_unfinished_word(key, languages)",
-						"description": "The most frequent longer word that letters start, or nil: the user may have\nstopped before its end.",
-						"params": [
-							{
-								"name": "key",
-								"type": "string",
-								"optional": false,
-								"description": "Folded typed word."
-							},
-							{
-								"name": "languages",
-								"type": "table",
-								"optional": false,
-								"description": ""
-							}
-						],
-						"returns": {
-							"type": "string|nil,",
-							"description": "number|nil The word and its zipf10."
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "correct",
-						"kind": "function",
-						"signature": "correct(typed, active)",
-						"description": "The correction of a finished word, or nil and the reason there is none.",
-						"params": [
-							{
-								"name": "typed",
-								"type": "string",
-								"optional": false,
-								"description": "The word as typed, without its end character."
-							},
-							{
-								"name": "active",
-								"type": "table",
-								"optional": false,
-								"description": "Result of M.active_languages."
-							}
-						],
-						"returns": {
-							"type": "table|nil,",
-							"description": "string|nil { output, erase, kind, language, category, section }"
-						},
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/features/dictionary/src/common/engine/init.lua"
-					},
-					{
-						"name": "complete",
-						"kind": "function",
-						"signature": "complete(typed, active)",
-						"description": "The completion of a word being typed, or nil and the reason there is none.",
-						"params": [
-							{
-								"name": "typed",
-								"type": "string",
-								"optional": false,
-								"description": "The letters typed so far."
-							},
-							{
-								"name": "active",
-								"type": "table",
-								"optional": false,
-								"description": "Result of M.active_languages."
-							}
-						],
-						"returns": {
-							"type": "table|nil,",
-							"description": "string|nil { output, erase, suffix, language, category, section, accept_label_key }"
 						},
 						"throws": [],
 						"deprecated": false,
@@ -19826,8 +19633,13 @@
 						"fr"
 					],
 					"enum_values": [
+						"de",
 						"en",
-						"fr"
+						"es",
+						"fr",
+						"it",
+						"nl",
+						"pt"
 					],
 					"active_by_default": false,
 					"label": "Dictionary languages",
@@ -53963,9 +53775,9 @@
 		],
 		"tests": {
 			"js_checks": 1476,
-			"windows_ahk_files": 3904,
-			"macos_lua_files": 5650,
-			"linux_lua_files": 3410,
+			"windows_ahk_files": 3901,
+			"macos_lua_files": 5648,
+			"linux_lua_files": 3407,
 			"shared_lua_files": 4
 		}
 	},

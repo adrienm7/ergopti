@@ -3,39 +3,23 @@
 --- ==============================================================================
 --- MODULE: Dictionary Layer (macOS) — The Word Engine Shared With The Phones
 --- DESCRIPTION:
---- Once the words of every language written are on this Mac, the layer asks
---- the word engine shared with the phones instead of the shipped dictionaries:
---- the correction the keymap sends, the word it learns, the completion the
---- bubble shows, the word Backspace keeps, the languages it follows.
+--- What the layer hands the keymap and the bubble from the word engine shared
+--- with the phones: the correction, the word it learns, the completion, the word
+--- Backspace keeps, the languages it follows.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local Fixture = require("tests.support.hotstrings.dictionary_layer_fixture")
 
---- A loaded layer whose word engine answers, and what that engine was asked.
+--- A started layer whose word engine answers as a case says, and what that engine was asked.
 --- @param private boolean|nil Whether the field in front may not teach.
 local function words_ready(answers, settings, private)
-	local asked = {}
-	local function record(...) asked[#asked + 1] = table.pack(...) end
-	local words = {
-		is_ready = function() return true end,
-		configure = function(...) record("configure", ...) end,
-		follow = function(...) record("follow", ...) end,
-		release = function() record("release") end,
-		correct = function(...) record("correct", ...); return answers.corrections[(...)] end,
-		offer = function(...) record("offer", ...); return (answers.offers or {})[(...)] end,
-		best_ending = function(...) record("best_ending", ...); return answers.endings[(...)] end,
-		next_word = function(...) record("next_word", ...); return (answers.following or {})[(...)] end,
-		erased = function(...) record("erased", ...) end,
-		learn = function(...) record("learn", ...); return true end,
-		keep = function(...) record("keep", ...) end,
-	}
-	local layer = Fixture.loaded(settings, function(world)
+	local layer, world = Fixture.started(settings, function(world)
 		world.learnable = not private
-		world.deps.start_words = function() return words end
+		world.corrections, world.endings = answers.corrections, answers.endings
+		world.offers, world.following = answers.offers or {}, answers.following or {}
 	end)
-	for i = #asked, 1, -1 do asked[i] = nil end
-	return layer, asked
+	return layer, world.asked
 end
 
 helpers.describe("dictionary layer (macOS) with the word engine shared with the phones", function()

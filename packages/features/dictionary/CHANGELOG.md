@@ -25,6 +25,8 @@
 - On the computers, a word with two mistakes is looked for about five times faster, with the same answers.
 - In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text
   never changes.
+- The computers correct with the word engine of the phones alone, in seven languages. The older engine, which looked at
+  one word without those before it, is gone: until the words of the languages written are here, nothing is corrected.
 - The menu of the computers says which words are still being downloaded, and a computer that starts without a network
   gets them once it has one.
 - The computers have a switch that stops learning the words typed; it is on at first, as on the phone, and passwords are

@@ -13,12 +13,12 @@
 
 'use strict';
 
-const { WORDS_SOURCE } = require('../build/build-lua-export-host.cjs');
+const { COMMITTED_SOURCES } = require('../build/build-lua-export-host.cjs');
 const { checkLuaHost } = require('./lib/lua-host-identity.cjs');
 
 checkLuaHost({
 	name: 'words_host',
-	source: WORDS_SOURCE,
+	source: COMMITTED_SOURCES.words,
 	title: 'Windows words host',
-	absent: 'Windows keeps its dictionary layer'
+	absent: 'Windows corrects nothing'
 });

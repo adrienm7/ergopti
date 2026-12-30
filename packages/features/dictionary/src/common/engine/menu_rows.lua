@@ -5,8 +5,8 @@
 --- DESCRIPTION:
 --- The switches and the choices of the dictionary group, and the row data macOS and
 --- Linux draw for the `hotstring_dictionary_languages` list row of
---- common/menu/data/menu.toml: « Langues du dictionnaire » with a
---- checkbox per shipped dictionary, then « Désactiver dans <application> » for
+--- common/menu/data/menu.toml: « Langues du dictionnaire » with a checkbox per
+--- language with words, then « Désactiver dans <application> » for
 --- the window in front, and between them the languages that wait for their words.
 --- Windows builds the same rows in
 --- windows/dictionary/menu_rows.ahk.

@@ -81,6 +81,11 @@
 			"except": ["**/LICENSES.md"]
 		},
 		{
+			"group": "word-list-sources",
+			"reason": "The word lists the word files, the npm package and the hotstring import advice are built from; a computer downloads the word files of its languages instead.",
+			"patterns": ["ergoptia/src/common/dictionary/data/dictionaries/??.txt"]
+		},
+		{
 			"group": "debug-symbols",
 			"reason": "dSYM bundles only serve crash symbolication on a developer machine; dyld and Lua load the .so beside them.",
 			"patterns": ["**/*.dSYM/**"]

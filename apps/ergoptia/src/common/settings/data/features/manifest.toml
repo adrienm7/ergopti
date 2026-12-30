@@ -1859,9 +1859,8 @@ description_key = "menu.hotstrings.personal.test"
 # under the hotstrings and the AI: a hotstring, its preview and an AI prediction
 # always win. The correction and the completion start off (maintainer request of
 # 2026-12-06), and the other rows only refine them. The
-# engine is common/dictionary/engine/ (macOS, Linux) and its Windows port
-# windows/dictionary/engine/dictionary.ahk, held together by
-# common/tests/corpus/dictionary/dictionary_vectors.json.
+# engine is the phones' (common/dictionary/engine/words/), which Windows runs in
+# a program of its own (windows/dictionary/engine/words_host.ahk).
 # What a mistake becomes: « auto » corrects it at the end of the word, « offer »
 # shows the correction while the word is typed (Tab takes it), « off » leaves it.
 # The ids and their meanings are the phone's (touch-keyboard settings `correct`,
@@ -1966,8 +1965,8 @@ family = "setting"
 type = "boolean"
 description_key = "menu.hotstrings.dictionary.learn_next"
 
-# The languages whose words the layer may produce, one per shipped dictionary
-# (common/dictionary/data/dictionaries/sources.json). The words of every
+# The languages whose words the layer may produce: those a release publishes
+# words for (common/dictionary/data/word_downloads.json). The words of every
 # language of `typed_languages` are never corrected either.
 [[features.hotstrings.dictionary]]
 id = "languages"
@@ -1976,7 +1975,7 @@ default = ["fr"]
 recommended = ["fr"]
 family = "setting"
 type = "array"
-enum_values = ["en", "fr"]
+enum_values = ["de", "en", "es", "fr", "it", "nl", "pt"]
 description_key = "menu.hotstrings.dictionary.languages"
 
 # Applications where the layer stays silent, by the identity

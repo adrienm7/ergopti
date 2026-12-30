@@ -36,6 +36,9 @@ local Written = require("dictionary.engine.written")
 
 local LOG = "dictionary.word_files"
 
+--- Why a system gives up a download it started: nothing would tell when it ends.
+M.UNFOLLOWED = "the end of the download could not be followed"
+
 --- What a file is named while it comes, then once unpacked, beside the name it takes once checked.
 local PART = ".part"
 local PACKED = ".gz"

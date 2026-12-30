@@ -105,6 +105,11 @@
 			"why": "Cross-driver corpora and fixtures read only by the JS, Lua and AutoHotkey test suites, which run from the checkout."
 		},
 		{
+			"name": "word-list-sources",
+			"globs": ["**/common/dictionary/data/dictionaries/??.txt"],
+			"why": "The word lists the word files, the npm package and the hotstring import advice are built from; a computer downloads the word files of its languages instead."
+		},
+		{
 			"name": "lua-sources",
 			"globs": ["**/*.lua", "apps/ergoptia/src/common/keyboard/engine/chord/vectors.json"],
 			"except": [

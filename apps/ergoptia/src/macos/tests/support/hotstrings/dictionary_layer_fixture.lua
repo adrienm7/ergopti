@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Dictionary Layer Fixture (macOS)
 --- DESCRIPTION:
---- The recording ports, the scripted shared engine and the loaded layers the
+--- The recording ports, the scripted word engine and the started layers the
 --- exact-decision suites of the macOS dictionary layer share.
 --- ==============================================================================
 
@@ -14,7 +14,6 @@ local Recorder = require("tests.lua.dictionary.recorder")
 
 local LAYER = "dictionary.engine.dictionary_layer"
 local DATA_DIR = "/data/dictionary"
-local STARTED_NS = 7000
 
 -- Loaded now with the runner's own logger, so no dependency keeps a case's.
 require(LAYER)
@@ -36,10 +35,6 @@ local function letters()
 	return { to_lower = to_lower }
 end
 
-local CORRECTION = { output = "très", erase = 4, kind = "accent", language = "fr", category = "autocorrection",
-	section = "dictionary" }
-local COMPLETION = { output = "pourquoi", erase = 5, suffix = "uoi", language = "fr", category = "autocorrection",
-	section = "dictionary_completion", accept_label_key = "ui_typing.key_tab" }
 -- The driver's own manifest declares the settings; the cases choose their defaults.
 local find_entry_by_path = require("menu.engine.manifest_reader").find_entry_by_path
 local DEFAULTS = { correct = "off", correct_send = true, grammar = true, completion = false, learn = true, learn_times = 2,
@@ -70,8 +65,24 @@ local function clock_of(world)
 			return handle, world.armed
 		end,
 		cancel = function(...) record(calls, "cancel", ...); return true end,
-		now_ns = function() return STARTED_NS end,
-		elapsed_ms = function(started) record(calls, "elapsed_ms", started); return 12.4 end,
+	}
+end
+
+--- The word engine the layer starts, which answers from the tables of the world.
+local function words_of(world)
+	local asked = world.asked
+	return {
+		is_ready = function() return world.answering end,
+		configure = function(...) record(asked, "configure", ...) end,
+		follow = function(...) record(asked, "follow", ...) end,
+		release = function() record(asked, "release") end,
+		correct = function(...) record(asked, "correct", ...); return world.corrections[(...)] end,
+		offer = function(...) record(asked, "offer", ...); return world.offers[(...)] end,
+		best_ending = function(...) record(asked, "best_ending", ...); return world.endings[(...)] end,
+		next_word = function(...) record(asked, "next_word", ...); return world.following[(...)] end,
+		erased = function(...) record(asked, "erased", ...) end,
+		learn = function(...) record(asked, "learn", ...); return true end,
+		keep = function(...) record(asked, "keep", ...) end,
 	}
 end
 
@@ -81,31 +92,26 @@ local function new_layer()
 	local logger, lines = Recorder.logger()
 	local world = {
 		lines = lines, calls = {}, timers = {}, armed = true, constants = "constants text", watcher_absent = false,
-		front = { true, "com.example.Notes", "Notes" }, typed = { "en" }, defaults = {},
+		front = { true, "com.example.Notes", "Notes" }, defaults = {},
 	}
 	for key, value in pairs(DEFAULTS) do world.defaults[key] = value end
 	local calls = world.calls
-	world.engine = {
-		charset = letters(),
-		correct = function(self, ...)
-			helpers.assert_true(self == world.engine, "the shared engine is the receiver")
-			record(calls, "correct", ...)
-			if (...) == "tres" then return CORRECTION end
-			return nil, "no_candidate"
-		end,
-		complete = function(self, ...)
-			helpers.assert_true(self == world.engine, "the shared engine is the receiver")
-			record(calls, "complete", ...)
-			if (...) == "pourq" then return COMPLETION end
-			return nil, "too_short"
-		end,
-	}
+	-- What the word engine was asked, and what it answers by the text before the cursor or the word typed.
+	world.asked, world.answering = {}, true
+	world.corrections = { ["tres"] = { text = "très", erase = 4, kind = "accent", word = "tres" },
+		["il est tres"] = { text = "très", erase = 4, kind = "accent", word = "tres" } }
+	world.endings, world.offers, world.following = { pourq = "pourquoi" }, {}, {}
+	world.words = words_of(world)
 	world.deps = {
 		data_dir = DATA_DIR,
 		read_file = function(...) record(calls, "read_file", ...); return world.constants end,
 		clock = clock_of(world),
-		start_words = function() return require("tests.lua.dictionary.words_double").silent() end,
 		learnable = function() return world.learnable == true end,
+		start_words = function()
+			record(calls, "start_words")
+			if world.words_error then error(world.words_error, 0) end
+			return world.words
+		end,
 		front = {
 			read = function()
 				if world.front_error then error(world.front_error, 0) end
@@ -125,23 +131,23 @@ local function new_layer()
 		["core.logger.engine.logger"] = logger,
 		["dictionary.engine"] = {
 			available_languages = function(...) record(calls, "available_languages", ...); return { "en", "fr" } end,
-			new = function(...)
-				record(calls, "new", ...)
-				if world.engine_error then error(world.engine_error, 0) end
-				return world.engine
-			end,
 			excluded_app_matcher = function(...)
 				record(calls, "excluded_app_matcher", ...)
 				if world.matcher_error then error(world.matcher_error, 0) end
 				return function(name) return name == "Terminal" end
 			end,
-			active_languages = function(...) record(calls, "active_languages", ...); return { source = "active" } end,
+		},
+		["dictionary.engine.charset"] = {
+			load = function(...)
+				record(calls, "charset", ...)
+				if world.charset_error then error(world.charset_error, 0) end
+				return letters()
+			end,
 		},
 		["core.text.engine.toml_codec.codec"] = { decode = function(text) return M.decoded(text) end },
-		["hotstrings.engine.language_conflicts"] = {
-			languages_for = function(...) record(calls, "languages_for", ...); return world.typed, true end,
+		["hotstrings.engine.expander.language_filter"] = {
+			settings = function() return { languages = { "en" }, apps = { ["com.example.Mail"] = { "de" } } } end,
 		},
-		["hotstrings.engine.expander.language_filter"] = { settings = function() return { source = "filter" } end },
 		["menu.engine.manifest_reader"] = {
 			default_for = function(path) return world.defaults[path:match("^hotstrings%.dictionary%.([%w_]+)$")] end,
 			find_entry_by_path = find_entry_by_path,
@@ -163,6 +169,7 @@ end
 local function forget(world)
 	Recorder.take(world.calls)
 	Recorder.take(world.lines)
+	Recorder.take(world.asked)
 end
 
 --- A layer that is initialised and ready, with its settings published and nothing recorded.
@@ -176,19 +183,18 @@ local function prepared(settings, adjust)
 	return layer, world
 end
 
---- A layer whose dictionaries are loaded, with nothing recorded.
-local function loaded(settings, adjust)
+--- A started layer whose words are here, with nothing recorded.
+local function started(settings, adjust)
 	local layer, world = prepared(settings, adjust)
 	Recorder.take(world.timers)[1].fire()
-	helpers.assert_eq(layer.is_loaded(), true, "the fixture's layer must be loaded")
+	helpers.assert_eq(layer.is_started(), true, "the fixture's layer must be started")
 	forget(world)
 	return layer, world
 end
 
-local RELEASED = "info dictionary.layer Dictionaries released: autocorrection and completion are off."
+local RELEASED = "info dictionary.layer Dictionary layer released: autocorrection and completion are off."
 
 M.DATA_DIR = DATA_DIR
-M.STARTED_NS = STARTED_NS
 M.DEFAULTS = DEFAULTS
 M.RELEASED = RELEASED
 M.record = record
@@ -198,6 +204,6 @@ M.new_layer = new_layer
 M.calls_of = calls_of
 M.forget = forget
 M.prepared = prepared
-M.loaded = loaded
+M.started = started
 
 return M

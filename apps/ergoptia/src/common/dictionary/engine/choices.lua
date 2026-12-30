@@ -85,19 +85,13 @@ end
 --- A word left as typed teaches, when the settings let it: the word engine until the program stops, then the words kept.
 --- The caller answers for the field: an ordinary one, in no private window.
 --- @param settings table
---- @param words table|nil word_owner.lua when it is ready: what it refuses to learn, a part of an address, is not kept.
+--- @param words table word_owner.lua, ready: what it refuses to learn, a part of an address, is not kept.
 --- @param before string The text before the cursor, without the end of word.
 --- @param word string The word it ends with, waiting dots and colons aside.
 --- @param ended_by string That end of word.
 function M.teach(settings, words, before, word, ended_by)
 	if not M.learns(settings) then return end
-	if words ~= nil then
-		if not words.learn(before, ended_by) then return end
-		before = Written.judged(before)
-	elseif JOINING[ended_by] then
-		return
-	end
-	LearnedTyping.left(before, word, "")
+	if words.learn(before, ended_by) then LearnedTyping.left(Written.judged(before), word, "") end
 end
 
 --- Whether something can be offered in the bubble.
