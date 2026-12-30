@@ -8578,24 +8578,8 @@
 			"source": "LLM_Bridge_MirrorAgentEdit(0, \"\", true)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "a key that ends the agent context empties it before the inserted text is read"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/bridge.ahk",
-			"source": "LLM_Bridge_MirrorAgentEdit(0, \"\", true)",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
 			"occurrence": 2,
 			"reason": "an edit nobody can follow empties the agent context before the inserted text is read"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/bridge.ahk",
-			"source": "LLM_Bridge_MirrorAgentEdit(0, \"\", true)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "a key that ends the agent context empties it whole, so the number of characters to erase is never read"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/bridge.ahk",
@@ -11415,51 +11399,11 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "Record[\"on_exit\"] := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "a canceled start tells nobody of its end: the observer must be callable, and 1 is not"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "Record[\"on_exit\"] := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "the observer of the end was Taken just above, and an ended record is refused before this place could be read"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "Record[\"on_ready\"] := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "a canceled start is never declared ready, and its observer would have to be callable, which 1 is not"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "Record[\"on_ready\"] := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "the observer was taken just before, and a record already ready is not observed a second time"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
 			"source": "Record[\"task\"] := 0",
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 1,
 			"reason": "the stopped server leaves no task: the release and a second stop only ask whether it is an object"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
-			"source": "Record[\"task\"] := 0",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "the ended server leaves no task: the release that follows asks whether an object is still held, and 1 is none"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/ollama/runtime_owner.ahk",
