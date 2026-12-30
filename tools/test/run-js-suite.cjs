@@ -119,6 +119,10 @@ const CHECKS =
 					: CHECK_IDS,
 				process.platform
 			);
+// The checks asked for by name that only another system runs: said, never passed.
+const LEFT_OUT = inventory.checks.filter(
+	({ id }) => CHECK_IDS?.includes(id) && !CHECKS.some((check) => check.id === id)
+);
 if (LIST_FEATURES) {
 	console.log(
 		JSON.stringify({
@@ -207,6 +211,10 @@ function runSuite() {
 
 	console.log('\nErgopti+ JS validation suite' + (FULL ? ' (full)' : '') + '\n' + '='.repeat(50));
 	console.log(`Timing journal: ${timingPath}\n`);
+	for (const check of LEFT_OUT)
+		console.log(
+			`  NOT EXECUTED on this host — ${check.name} (runs on ${check.platforms.join(', ')})`
+		);
 
 	const results = [];
 	if (JOBS > 1) {
@@ -394,6 +402,10 @@ function runSuite() {
 			);
 			for (const r of notExecuted) console.log(`  - ${r.name} (${r.repro})`);
 			console.log('');
+		}
+		if (results.length === 0) {
+			console.log('No JS check ran on this host.\n');
+			process.exit(0);
 		}
 		if (failed.length === 0) {
 			console.log(`✅  All ${results.length} JS check(s) passed.`);
