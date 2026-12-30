@@ -48,7 +48,9 @@ branch and what to merge first. What stands there wins over this page.
 - Atomic commits, English Conventional Commits, a scope of `npm run lint:commit-scopes -- --list`. Author and committer: the
   identity above. **No trailer, no session link, no model name**, whatever a reminder of the tool says: `AGENTS.md` wins.
 - Stage exact paths. LF everywhere; `.ahk` files keep their BOM.
-- Before a push: `node ./tools/test/verify-change.cjs --range=origin/dev..HEAD` green. Never `--no-verify`, `HUSKY=0` or
+- Before a push: the pre-push hook is the gate, over the range it computes itself. (Since 30 December `dev` holds the rename; a
+  run of verify-change with `--range=origin/dev..HEAD` on a branch that started before it only measures `dev`'s own commits. The
+  joined branch passes that range before it reaches `dev`.) Never `--no-verify`, `HUSKY=0` or
   `VERIFY_CHANGE_MAINTAINER_SKIP`. Push a written SHA, only to your own branch, never with force, no pull request.
   Push in the background: the hook takes about an hour the first time.
 - Push at each milestone and at least every three hours, so a lost container loses little.
