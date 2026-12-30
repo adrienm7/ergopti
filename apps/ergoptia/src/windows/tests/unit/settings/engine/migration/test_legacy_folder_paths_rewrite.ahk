@@ -159,7 +159,7 @@ Test("legacy paths.toml: only a line a rule names changes", _LFP_RewritesOnlyThe
 
 _LFP_SettlesRulesFromTheOutcome() {
 	Report := Map("moved", [Map("from", "C:\a", "to", "C:\na")], "backed_up", [Map("from", "C:\b", "to", "C:\bak\b")],
-		"kept", [Map("from", "C:\c", "to", "C:\nc")])
+		"kept", [Map("from", "C:\c", "to", "C:\nc", "reason", "rename_failed")])
 	Renamed := Map("from", "o", "to", "n")
 	Rules := [Map("key", "K", "old", ["C:\a"], "new", "C:\n", "source", "c:/A/", "renamed", Renamed),
 		Map("key", "K", "old", ["C:\b"], "new", "C:\n", "source", "C:\b"),

@@ -244,21 +244,24 @@ _FeatureStateSmokeNeutral() {
 		AssertedScriptSlots += 1
 	}
 	_FeatureStateSmokeAssert(4, AssertedScriptSlots, "the four script shortcut slots")
-	; The ★ key's editor slot is an ordinary declared default behind the closed
-	; Shortcuts master. Its presence does not authorize a native binding at boot.
+	; The ★ key's editor and the emoji combination of Windows are ordinary declared
+	; defaults behind the closed Shortcuts master. Their presence does not authorize
+	; a native binding at boot.
 	_FeatureStateSmokeAssert(false, CategoryEnabled["Shortcuts"], "empty shortcut master remains closed")
+	DeclaredDefaults := Map("meta_star", "open_hotstrings_editor", "meta_period", "emoji_picker")
 	AssertedContextual := 0
 	for Slot, Action in KEYBOARD_SHORTCUT_DEFAULTS {
-		if Slot == "meta_star" {
-			_FeatureStateSmokeAssert("open_hotstrings_editor", Action, "the declared ★ key editor default")
-			_FeatureStateSmokeAssert(ManifestDefaultFor("shortcuts.keyboard.meta_star"), Action,
-				"the ★ key default comes from its actual manifest owner")
+		if DeclaredDefaults.Has(Slot) {
+			_FeatureStateSmokeAssert(DeclaredDefaults[Slot], Action, "the declared default: " . Slot)
+			_FeatureStateSmokeAssert(ManifestDefaultFor("shortcuts.keyboard." . Slot), Action,
+				"the default comes from its actual manifest owner: " . Slot)
 			AssertedContextual += 1
 		} else {
 			_FeatureStateSmokeAssert("none", Action, "empty keyboard shortcut: " . Slot)
 		}
 	}
-	_FeatureStateSmokeAssert(1, AssertedContextual, "exactly one ★ key default remains inert behind its master")
+	_FeatureStateSmokeAssert(DeclaredDefaults.Count, AssertedContextual,
+		"exactly the declared defaults remain inert behind their master")
 	; Not an activation: "auto" lets the layout's own probe name the AltGr key.
 	; A neutral false forced the standard family on every Kana-style layout.
 	_FeatureStateSmokeAssert("auto", ScriptInformation["AltGrIsKanaRemap"], "empty layout remap")
