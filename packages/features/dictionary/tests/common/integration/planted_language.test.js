@@ -188,3 +188,11 @@ test('a file is read once, and only when it is needed', (t) => {
 	next([]);
 	assert.deepEqual(lists(), ['words.txt', 'never.txt', 'context.txt']);
 });
+
+test('a comment of the refused words refuses none', (t) => {
+	plant(t, {
+		'words.txt': '@frequent\n9\t#tag tag\n@lexicon\nta\ttag\n',
+		'never.txt': '#tag\ntag\n'
+	});
+	assert.deepEqual(openDictionary('xx').complete(''), ['#tag']);
+});
