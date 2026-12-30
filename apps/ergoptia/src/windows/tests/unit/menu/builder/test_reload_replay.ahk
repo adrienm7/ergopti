@@ -360,7 +360,8 @@ _MRRF_Refused(Canonical, Mode, Fixture) {
 				"the current caption names a different real declared action")
 		case "ambiguous":
 			Identity := Canonical ? HeldPath.ReplayIdentity : ""
-			AssertEqual(1, RegisterMenuItemInsert(Current.Sub, "1&", "Toggle",
+			Current.Sub.Insert("1&", "Toggle", (*) => 0)
+			AssertEqual(1, RegisterMenuItem(Current.Sub, "Toggle",
 				_MRR_Command.Bind(Fixture.Runs, "ambiguous twin"), Identity))
 			Matches := 0
 			loop _MenuReloadReplayCount(Current.Sub.Handle)

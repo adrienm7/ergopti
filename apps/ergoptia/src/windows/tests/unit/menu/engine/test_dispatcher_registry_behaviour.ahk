@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Menu Dispatcher Registry Behaviour Tests
 ; DESCRIPTION:
-; What menu/engine/dispatcher.ahk records when a row is registered or inserted,
+; What menu/engine/dispatcher.ahk records when a row is registered,
 ; what a reset, a single-menu prune and the terminal retirement remove, and how
 ; an item identifier is read back from a native menu. Private menus and fresh
 ; dispatcher tables stand for the tray's.
@@ -103,19 +103,14 @@ _DRB_Refusals(Menus) {
 	AssertThrows(() => RegisterMenuItem(NativeMenu, "x", (*) => 0, 5), "an identity is a String")
 	AssertThrows(() => RegisterMenuItem(NativeMenu, "x", (*) => 0, "", 5), "a predicate is callable or 0")
 	AssertThrows(() => RegisterMenuItem(NativeMenu, "x", (*) => 0, "", "yes"))
-	AssertThrows(() => RegisterMenuItemInsert(NativeMenu, "1&", "x", (*) => 0, 5))
 	AssertEqual(0, _MenuItemCount(NativeMenu), "a refused registration adds no row")
 	Failing := {Handle: 0}
 	Failing.DefineProp("Add", {Call: (*) => _DRB_Throw("add refused")})
-	Failing.DefineProp("Insert", {Call: (*) => _DRB_Throw("insert refused")})
 	Result := Map()
-	Lines := _DRB_Logged(() => (Result["add"] := RegisterMenuItem(Failing, "Lost", (*) => 0),
-		Result["insert"] := RegisterMenuItemInsert(Failing, "3&", "Lost too", (*) => 0)))
+	Lines := _DRB_Logged(() => (Result["add"] := RegisterMenuItem(Failing, "Lost", (*) => 0)))
 	AssertEqual(0, Result["add"])
-	AssertEqual(0, Result["insert"])
 	AssertEqual(0, _MenuDispatchCallbacks.Count)
 	AssertEqual(1, _DRB_Count(Lines, "Menu.Add failed for 'Lost': add refused"))
-	AssertEqual(1, _DRB_Count(Lines, "Menu.Insert failed for 'Lost too' before '3&': insert refused"))
 }
 _DRB_Throw(Message) {
 	throw Error(Message)
@@ -123,46 +118,23 @@ _DRB_Throw(Message) {
 Test("dispatcher registry: an invalid or refused registration is reported and records nothing",
 	(*) => _DRB_Isolated(_DRB_Refusals))
 
-; A row added by the caller itself, so two rows can share one caption.
-_DRB_Insert(Menus) {
-	global _MenuDispatchCallbacks, _MenuDispatchTokens, _MenuDispatchLastFire, _MenuDispatchOwnerHandles
-	global _MenuDispatchTokenCounter
+; A row added by the caller itself, so two rows share one caption.
+_DRB_Twin(Menus) {
+	global _MenuDispatchCallbacks
 	NativeMenu := _DRB_Menu(Menus)
-	AssertEqual(1, RegisterMenuItem(NativeMenu, "Last", (*) => 0))
-	Before := _MenuDispatchTokenCounter
-	Callback := (*) => 1
-	_MenuDispatchOwnerHandles := Map()
-	AssertEqual(1, RegisterMenuItemInsert(NativeMenu, "1&", "First", Callback, "menu/first"))
-	Id := _MenuItemIdAtPosition(NativeMenu, 0)
-	AssertEqual("First", TrayMenuHandleItemCaption(NativeMenu.Handle, 0))
-	AssertTrue(_MenuDispatchCallbacks[Id] == Callback)
-	AssertEqual(Before + 1, _MenuDispatchTokens[Id])
-	AssertEqual(0, _MenuDispatchLastFire[Id])
-	AssertEqual("menu/first", _MenuReloadReplayIdentityOf(Id))
-	AssertTrue(_MenuDispatchOwnerHandles.Has(NativeMenu.Handle))
-	; Named by caption rather than position: the unique caption finds the new row.
-	Named := (*) => 2
-	AssertEqual(1, RegisterMenuItemInsert(NativeMenu, "Last", "Middle", Named))
-	AssertEqual("Middle", TrayMenuHandleItemCaption(NativeMenu.Handle, 1))
-	AssertTrue(_MenuDispatchCallbacks[_MenuItemIdAtPosition(NativeMenu, 1)] == Named)
-	; A caption present twice names no row when no position is given.
-	Count := _MenuDispatchCallbacks.Count
-	Result := Map()
-	Lines := _DRB_Logged(() => (Result["twin"] := RegisterMenuItemInsert(NativeMenu, "Middle", "Last", (*) => 3)))
-	AssertEqual(0, Result["twin"])
-	AssertEqual(Count, _MenuDispatchCallbacks.Count)
-	AssertEqual(1, _DRB_Count(Lines, "Ambiguous insert label (matched 2 items)"))
-	AssertEqual(1, _DRB_Count(Lines, "Could not resolve an item id for 'Last'"))
-	; The same twin in an Add is the first row of that caption, the one AutoHotkey updates.
-	Updated := (*) => 4
+	AssertEqual(1, RegisterMenuItem(NativeMenu, "First", (*) => 0))
+	Last := (*) => 1, Updated := (*) => 4, Result := Map()
+	AssertEqual(1, RegisterMenuItem(NativeMenu, "Last", Last))
+	NativeMenu.Insert("Last", "Last", (*) => 0)
 	Lines := _DRB_Logged(() => (Result["add"] := RegisterMenuItem(NativeMenu, "Last", Updated)))
 	AssertEqual(1, Result["add"])
-	AssertEqual("Last", TrayMenuHandleItemCaption(NativeMenu.Handle, 1))
-	AssertTrue(_MenuDispatchCallbacks[_MenuItemIdAtPosition(NativeMenu, 1)] == Updated)
+	AssertTrue(_MenuDispatchCallbacks[_MenuItemIdAtPosition(NativeMenu, 1)] == Updated,
+		"the first row of that caption is the one AutoHotkey updates")
+	AssertTrue(_MenuDispatchCallbacks[_MenuItemIdAtPosition(NativeMenu, 2)] == Last, "its twin keeps its command")
 	AssertEqual(0, Lines.Length, "nothing is wrong with it")
 }
-Test("dispatcher registry: an inserted row is bound by position, else by its unique caption",
-	(*) => _DRB_Isolated(_DRB_Insert))
+Test("dispatcher registry: an updated row is bound by the first of its caption",
+	(*) => _DRB_Isolated(_DRB_Twin))
 
 _DRB_Positions(Menus) {
 	NativeMenu := _DRB_Menu(Menus), Child := _DRB_Menu(Menus)
@@ -178,19 +150,14 @@ _DRB_Positions(Menus) {
 	AssertEqual(0, _MenuItemIdAtPosition({}, 0), "an object without a handle")
 	AssertEqual(2, _MenuItemCount(NativeMenu))
 	AssertEqual(-1, _MenuItemCount({}))
-	AssertEqual(Leaf, _FindUniqueMenuItemIdByName(NativeMenu, "Leaf"))
-	AssertEqual(0, _FindUniqueMenuItemIdByName(NativeMenu, "Parent"), "a submenu row is no command")
-	AssertEqual(0, _FindUniqueMenuItemIdByName(NativeMenu, "Absent"))
-	AssertEqual(0, _FindUniqueMenuItemIdByName(NativeMenu, "Lea"))
-	AssertEqual(0, _FindUniqueMenuItemIdByName({Handle: 0}, "Leaf"))
-	AssertEqual(0, _FindUniqueMenuItemIdByName({}, "Leaf"))
-	AssertEqual(1, _ParseInsertPosition("1&"))
-	AssertEqual(12, _ParseInsertPosition("12&"))
-	for Text in ["0&", "a&", "x1&", "1&x", "1", "&1", ""]
-		AssertEqual(0, _ParseInsertPosition(Text), Text)
-	AssertEqual(0, _ParseInsertPosition(3), "a number is not the notation")
+	AssertEqual(Leaf, _MenuItemIdUpdatedByName(NativeMenu, "Leaf"))
+	AssertEqual(0, _MenuItemIdUpdatedByName(NativeMenu, "Parent"), "a submenu row is no command")
+	AssertEqual(0, _MenuItemIdUpdatedByName(NativeMenu, "Absent"))
+	AssertEqual(0, _MenuItemIdUpdatedByName(NativeMenu, "Lea"))
+	AssertEqual(0, _MenuItemIdUpdatedByName({Handle: 0}, "Leaf"))
+	AssertEqual(0, _MenuItemIdUpdatedByName({}, "Leaf"))
 }
-Test("dispatcher registry: item ids, captions and insert positions are read back exactly",
+Test("dispatcher registry: item ids and captions are read back exactly",
 	(*) => _DRB_Isolated(_DRB_Positions))
 
 _DRB_Reset(Menus) {

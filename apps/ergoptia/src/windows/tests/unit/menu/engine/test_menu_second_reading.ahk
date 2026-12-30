@@ -21,10 +21,6 @@ _MSR_Places(Menus) {
 	Seen := Map()
 	_MenuDispatchCollectLiveIds(Empty.Handle, Map(), Seen)
 	AssertEqual(1, Seen.Count, "a menu without a submenu names itself alone")
-	Named := _DRB_Menu(Menus)
-	RegisterMenuItem(Named, "Last", (*) => 0)
-	AssertEqual(0, _PBB_Calls(_MenuItemIdAtPosition, () => RegisterMenuItemInsert(Named, "Last", "New", (*) => 0)).Length,
-		"a row placed before a caption asks for no position")
 }
 Test("menu second reading: a row is bound where it really is (menu-second-reading)",
 	(*) => _DRB_Isolated(_MSR_Places))

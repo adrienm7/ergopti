@@ -1799,7 +1799,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/diagnostics/ui/test_healthcheck_init_dead_reference.ahk
 #Include meta/diagnostics/ui/test_healthcheck_webview_handler.ahk
 #Include meta/hotstrings/engine/engine/test_hse_disable_group_atomic.ahk
-#Include meta/menu/test_insert_id_discovery_label_collision.ahk
 #Include meta/settings/persistence/test_isrepeat_section_name_mismatch_latent_divergence.ahk
 #Include meta/keyboard/keys/test_kh_intercept_dead_flag.ahk
 #Include meta/metrics/engine/test_kl_refresh_context_blocks_on_keystroke.ahk

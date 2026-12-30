@@ -8,7 +8,7 @@ Test_MenuDispatcher_StaleRetryRequiresRegistrationIdentity() {
 		"WM_COMMAND retry dispatch must reject controls by checking both notification code and lParam")
 	RetryBody := _DriverFuncBody("_DispatchIfMissed")
 	TrackedBody := _DriverFuncBody("_TrackedDispatch")
-	InsertBody := _DriverFuncBody("RegisterMenuItemInsert")
+	RegisterBody := _DriverFuncBody("RegisterMenuItem")
 	Assert(InStr(CommandBody, "_MenuDispatcherEpoch") > 0 and InStr(CommandBody, "_MenuDispatchTokens") > 0,
 		"WM_COMMAND must capture the dispatcher epoch and registration token")
 	Assert(InStr(CommandBody, "_DispatchIfMissed.Bind(ItemId, LastFire, _MenuDispatcherEpoch, _MenuDispatchTokens[ItemId], ClickSequence)") > 0,
@@ -35,10 +35,10 @@ Test_MenuDispatcher_StaleRetryRequiresRegistrationIdentity() {
 		"a stale native callback must not mutate a newer registration — the token fence is what enforces this")
 	Assert(InStr(TrackedBody, "TrackedObj.Epoch = _MenuDispatcherEpoch") == 0,
 		"the registration-time epoch must NOT gate native dispatch: submenu items are registered before the publish bump, so it rejects them and silently downgrades every submenu click to the retry path")
-	Assert(InStr(InsertBody, "Epoch: _MenuDispatcherEpoch, Token: 0") > 0,
-		"inserted menu wrappers must initialize every identity field read by _TrackedDispatch")
-	Assert(InStr(InsertBody, "TrackedObj.Token := _MenuDispatchTokenCounter") > 0
-		and InStr(InsertBody, "_MenuDispatchTokens[ItemId]    := TrackedObj.Token") > 0,
-		"inserted menu items must publish their token before their callback can run")
+	Assert(InStr(RegisterBody, "Epoch: _MenuDispatcherEpoch, Token: 0") > 0,
+		"menu wrappers must initialize every identity field read by _TrackedDispatch")
+	Assert(InStr(RegisterBody, "TrackedObj.Token := _MenuDispatchTokenCounter") > 0
+		and InStr(RegisterBody, "_MenuDispatchTokens[ItemId]    := TrackedObj.Token") > 0,
+		"menu items must publish their token before their callback can run")
 }
 Test("menu dispatcher: stale retry cannot cross a rebuild epoch", Test_MenuDispatcher_StaleRetryRequiresRegistrationIdentity)
