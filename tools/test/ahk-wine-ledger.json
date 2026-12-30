@@ -699,10 +699,6 @@
 			}
 		},
 		"unit/settings/engine/migration": {
-			"test_keystats_migration_read_refusal.ahk": {
-				"KL_Mig: native read refusal offset=0 preserves the ledger (migration-native-read-refusal)": "file-locks",
-				"KL_Mig: native read refusal offset=8192 preserves the ledger (migration-native-read-refusal)": "file-locks"
-			},
 			"test_legacy_folder_migration.ahk": {
 				"legacy folder migration: a refused configuration move keeps paths.toml naming it (legacy-folder-migration-refused)": "file-locks",
 				"legacy folder migration: a refused move stops the boot with a localized message (legacy-folder-migration-fail-fast)": "file-locks",
