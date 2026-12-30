@@ -79,7 +79,7 @@ test('an entry covers its file, its name anywhere, and every folder below its ow
 		'a/b/c.lua': ['file', 'other', 'folder'],
 		'a/x.lua': ['folder'],
 		'a/b/deep/x.lua': ['folder'],
-		'packages/x/module.json': ['name'],
+		'x/y/module.json': ['name'],
 		'module.json': ['name'],
 		'README.md': ['root'],
 		[repoPaths.rel('tools.test', 'x.cjs')]: ['place'],
@@ -87,7 +87,7 @@ test('an entry covers its file, its name anywhere, and every folder below its ow
 	};
 	for (const [file, expected] of Object.entries(owners))
 		assert.deepEqual([...held.ownersOf(file)], expected, file);
-	for (const file of ['ab/x.lua', 'a/x.toml', 'docs/README.md', 'x.lua', 'c/Makefile'])
+	for (const file of ['ab/x.lua', 'a/x.toml', 'd/README.md', 'x.lua', 'c/Makefile'])
 		assert.equal(held.ownersOf(file), null, file);
 });
 

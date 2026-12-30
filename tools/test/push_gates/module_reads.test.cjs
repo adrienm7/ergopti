@@ -12,8 +12,6 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const childProcess = require('node:child_process');
 const { test } = require('node:test');
 
@@ -28,18 +26,9 @@ childProcess.spawnSync = (command, args, options) => {
 };
 const Modules = require('../lib/module-reads.cjs');
 const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
+const { plantedCheckout } = require('./helpers/planted_checkout.cjs');
 
 const list = (...names) => names.map((name) => `${name}\0`).join('');
-
-/** Puts these files in the checkout for one test. */
-function checkout(t, files) {
-	const own = (file) => path.relative(REPO_ROOT, file).split(path.sep).join('/');
-	t.mock.method(fs, 'existsSync', (file) => Object.hasOwn(files, own(file)));
-	t.mock.method(fs, 'readFileSync', (file, encoding) => {
-		assert.equal(encoding, 'utf8');
-		return files[own(file)];
-	});
-}
 
 test('the modules of a script are the ones it loads as it starts, from its folder', () => {
 	const source = [
@@ -52,10 +41,10 @@ test('the modules of a script are the ones it loads as it starts, from its folde
 		"// const g = require('./said.cjs');",
 		'const h = 1;'
 	].join('\n');
-	assert.deepEqual(Modules.modulesOf('tools/x/y.cjs', source), [
-		'tools/x/a.cjs',
-		'tools/b.cjs',
-		'tools/x/deep/c.js'
+	assert.deepEqual(Modules.modulesOf('lib/x/y.cjs', source), [
+		'lib/x/a.cjs',
+		'lib/b.cjs',
+		'lib/x/deep/c.js'
 	]);
 });
 
@@ -68,7 +57,7 @@ test('a script of the branch is asked for the modules it did not load on dev', (
 		'diff --name-only -z fork': list('t/old.cjs', 't/new.js', 't/gone.cjs', 't/doc.md'),
 		'show fork:t/old.cjs': loads('kept.cjs')
 	};
-	checkout(t, {
+	plantedCheckout(t, {
 		't/old.cjs': loads('kept.cjs', 'added.cjs'),
 		't/new.js': loads('first.cjs'),
 		't/doc.md': loads('never.cjs')
@@ -85,7 +74,7 @@ test('a script of the branch is asked for the modules it did not load on dev', (
 
 test('without origin/dev the branch is what is not committed', (t) => {
 	outputs = { 'diff --name-only -z HEAD': list('t/a.cjs') };
-	checkout(t, { 't/a.cjs': loads('b.cjs') });
+	plantedCheckout(t, { 't/a.cjs': loads('b.cjs') });
 	assert.deepEqual(Modules.createAddedModules()('t/a.cjs'), ['t/b.cjs']);
 	outputs = { 'merge-base HEAD origin/dev': new Error('no git') };
 	assert.throws(() => Modules.createAddedModules(), { message: 'no git' });

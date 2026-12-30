@@ -41,18 +41,18 @@ const SELECTOR = `${APP_ROOT}/common/tests/lua/core/runner_files.lua`;
 
 test('a file keeps its place in the base below its longest known folder', () => {
 	const now = {
-		app: 'apps/new',
-		driver: 'apps/new/linux',
-		only: 'apps/new/linux/fresh',
+		app: 'here/new',
+		driver: 'here/new/linux',
+		only: 'here/new/linux/fresh',
 		at: 'a.md'
 	};
-	const then = { app: 'old', driver: 'old/lin', at: 'docs/a.md' };
+	const then = { app: 'old', driver: 'old/lin', at: 'there/a.md' };
 	const places = {
-		'apps/new/linux/tests/a.lua': 'old/lin/tests/a.lua',
-		'apps/new/macos/a.lua': 'old/macos/a.lua',
-		'apps/new/linux/fresh/a.lua': 'old/lin/fresh/a.lua',
-		'apps/newer/a.lua': 'apps/newer/a.lua',
-		'a.md': 'docs/a.md'
+		'here/new/linux/tests/a.lua': 'old/lin/tests/a.lua',
+		'here/new/macos/a.lua': 'old/macos/a.lua',
+		'here/new/linux/fresh/a.lua': 'old/lin/fresh/a.lua',
+		'here/newer/a.lua': 'here/newer/a.lua',
+		'a.md': 'there/a.md'
 	};
 	for (const [file, place] of Object.entries(places)) {
 		assert.equal(basePath(file, now, then), place);
@@ -62,15 +62,15 @@ test('a file keeps its place in the base below its longest known folder', () => 
 });
 
 test('of two ids of one folder, the first says where it was', () => {
-	const now = { one: 'apps', two: 'apps' };
-	assert.equal(basePath('apps/a.lua', now, { one: 'first', two: 'other' }), 'first/a.lua');
+	const now = { one: 'here', two: 'here' };
+	assert.equal(basePath('here/a.lua', now, { one: 'first', two: 'other' }), 'first/a.lua');
 });
 
 test('a runner is given its files below the driver, a kept test under its runner path', () => {
 	assert.deepEqual(
 		inDriver('linux', [
 			`${LINUX}/tests/unit/a/test_a.lua`,
-			'packages/features/tap-hold/tests/linux/unit/test_b.lua'
+			`${rel('packages')}/features/tap-hold/tests/linux/unit/test_b.lua`
 		]),
 		['tests/unit/a/test_a.lua', 'tests/unit/tap_hold/test_b.lua']
 	);

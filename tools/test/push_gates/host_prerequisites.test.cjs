@@ -18,6 +18,7 @@ const os = require('node:os');
 const path = require('node:path');
 const childProcess = require('node:child_process');
 const { test } = require('node:test');
+const { onPlatform } = require('./helpers/host.cjs');
 
 // Before the probes are loaded: they keep the function they start programs with.
 let programs = {};
@@ -40,27 +41,30 @@ function probe(name, answers) {
 	return { why: PROBES[name](), ran: started.map(([command, args]) => [command, ...args]) };
 }
 
-const COMMANDS = {
-	python3: ['--version'],
-	pwsh: ['-NoProfile', '-Command', 'exit 0'],
-	javac: ['-version'],
-	lua: ['-v'],
-	'lua5.4': ['-v'],
-	luajit: ['-v'],
-	makensis: ['-VERSION'],
-	xmllint: ['--version'],
-	'7z': ['i'],
-	bzip2: ['--help'],
-	cc: ['--version'],
-	go: ['version'],
-	cargo: ['--version'],
-	sqlite3: ['--version'],
-	'dpkg-deb': ['--version']
-};
+// Each command, and what it is started with.
+const COMMANDS = [
+	'python3 --version',
+	'pwsh -NoProfile -Command exit 0',
+	'javac -version',
+	'lua -v',
+	'lua5.4 -v',
+	'luajit -v',
+	'makensis -VERSION',
+	'xmllint --version',
+	'7z i',
+	'bzip2 --help',
+	'cc --version',
+	'go version',
+	'cargo --version',
+	'sqlite3 --version',
+	'dpkg-deb --version'
+];
 
 test('a command is there when it runs and ends well', () => {
-	for (const [command, args] of Object.entries(COMMANDS)) {
-		assert.deepEqual(probe(command, { [command]: {} }), { why: null, ran: [[command, ...args]] });
+	for (const line of COMMANDS) {
+		const [command] = line.split(' ');
+		const { why: absence, ran } = probe(command, { [command]: {} });
+		assert.deepEqual([absence, ran.map((words) => words.join(' '))], [null, [line]]);
 		const why = `no working ${command} on PATH`;
 		assert.equal(probe(command, {}).why, why);
 		assert.equal(probe(command, { [command]: { status: 1 } }).why, why);
@@ -119,13 +123,6 @@ test('an account that cannot link says how to run the check', (t) => {
 		'this account cannot create symlinks (EPERM); enable Developer Mode to run it here'
 	);
 });
-
-/** Says the platform is another one for one test. */
-function onPlatform(t, name) {
-	const own = Object.getOwnPropertyDescriptor(process, 'platform');
-	Object.defineProperty(process, 'platform', { ...own, value: name });
-	t.after(() => Object.defineProperty(process, 'platform', own));
-}
 
 test('long paths are a setting of Git on Windows alone', (t) => {
 	onPlatform(t, 'linux');

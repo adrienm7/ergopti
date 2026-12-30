@@ -25,6 +25,7 @@ childProcess.spawnSync = (command, args, options) =>
 	intercept?.(command, args, options) ?? startProcess(command, args, options);
 const Verdict = require('../lib/change-verdict.cjs');
 const { UNNAMED } = require('../lib/lua-shards.cjs');
+const { onPlatform } = require('./helpers/host.cjs');
 const { privateRepository } = require('./helpers/private_repository.cjs');
 
 /** Classifies these reds, with what the re-run and the base were asked. */
@@ -312,13 +313,6 @@ test('Git is started quietly, away from the repository a hook names', (t) => {
 	assert.deepEqual([cwd, windowsHide, env.GIT_DIR], ['here', true, undefined]);
 	assert.equal(maxBuffer, 64 * 1024 * 1024);
 });
-
-/** Says the platform is another one for one test. */
-function onPlatform(t, name) {
-	const own = Object.getOwnPropertyDescriptor(process, 'platform');
-	Object.defineProperty(process, 'platform', { ...own, value: name });
-	t.after(() => Object.defineProperty(process, 'platform', own));
-}
 
 test('on Windows the link is a junction, and rmdir alone removes it', (t) => {
 	t.after(() => (intercept = null));

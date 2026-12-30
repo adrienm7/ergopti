@@ -13,6 +13,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
+const { rel } = require('../../lib/repo-paths.cjs');
 const { createNameSearch } = require('../lib/file-naming.cjs');
 
 /** Which of the texts name a file; `shared` basenames are those of several files. */
@@ -35,12 +36,12 @@ test('a name only one file has is enough', () => {
 });
 
 test('a name several files share needs its nearest telling folder just before it', () => {
-	const file = 'apps/network/engine/adapters/init.lua';
+	const file = 'top/network/engine/adapters/init.lua';
 	const shared = ['init.lua'];
 	assert.equal(names("'network/engine/adapters/init.lua'", file, shared), true);
 	assert.equal(names("join('network', 'init.lua')", file, shared), true);
 	assert.equal(names("'adapters/init.lua'", file, shared), false);
-	assert.equal(names("'apps/init.lua'", file, shared), false);
+	assert.equal(names("'top/init.lua'", file, shared), false);
 	assert.equal(names(`network${' '.repeat(73)}init.lua`, file, shared), true);
 	assert.equal(names(`network${' '.repeat(74)}init.lua`, file, shared), false);
 	assert.equal(names(`init.lua network`, file, shared), false);
@@ -49,11 +50,11 @@ test('a name several files share needs its nearest telling folder just before it
 	assert.equal(names("'x/init.lua'", 'init.lua', shared), false);
 	assert.equal(names("'undefined/init.lua'", 'engine/ui/init.lua', shared), false);
 	for (const layer of ['engine', 'adapters', 'data', 'ui', 'native', 'ports', 'tests'])
-		assert.equal(names(`'${layer}/init.lua'`, `apps/${layer}/init.lua`, shared), false, layer);
+		assert.equal(names(`'${layer}/init.lua'`, `top/${layer}/init.lua`, shared), false, layer);
 });
 
 test('a test kept beside its module is told apart by the folder its runner knows', () => {
-	const kept = 'packages/features/tap-hold/tests/linux/unit/init.lua';
+	const kept = `${rel('packages')}/features/tap-hold/tests/linux/unit/init.lua`;
 	assert.equal(names("'unit/tap_hold/init.lua'", kept, ['init.lua']), true);
 	assert.equal(names("'unit/keyboard/init.lua'", kept, ['init.lua']), false);
 });

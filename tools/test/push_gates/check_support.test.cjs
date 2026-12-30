@@ -9,26 +9,15 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const { checkSources, checkSourceText } = require('../lib/check-sources.cjs');
+const { onPlatform } = require('./helpers/host.cjs');
+const { plantedCheckout } = require('./helpers/planted_checkout.cjs');
 const Isolated = require('../lib/isolated-git-env.cjs');
 const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
 
 const CAPABILITIES = require.resolve('../lib/host-capabilities.cjs');
 
-/** Puts these files in the checkout for one test, and counts how often each is read. */
-function checkout(t, files) {
-	const reads = [];
-	const own = (file) => path.relative(REPO_ROOT, file).split(path.sep).join('/');
-	t.mock.method(fs, 'existsSync', (file) => Object.hasOwn(files, own(file)));
-	t.mock.method(fs, 'readFileSync', (file, encoding) => {
-		assert.equal(encoding, 'utf8');
-		reads.push(own(file));
-		return files[own(file)];
-	});
-	return reads;
-}
-
 test('the sources of a check are its scripts and the modules they load', (t) => {
-	const reads = checkout(t, {
+	const reads = plantedCheckout(t, {
 		't/a.cjs': "require('./lib/b'); require( '../c.cjs' ); require('node:fs'); require('./a.cjs')",
 		't/lib/b.js': "require('./never.cjs')",
 		'c.cjs': 'c',
@@ -64,12 +53,10 @@ test('the sources of a check are its scripts and the modules they load', (t) => 
 /** The capability probes of a host, loaded anew: they remember their answer. */
 function capabilities(t, { platform = 'linux', hosted = false } = {}) {
 	delete require.cache[CAPABILITIES];
-	const own = Object.getOwnPropertyDescriptor(process, 'platform');
-	Object.defineProperty(process, 'platform', { ...own, value: platform });
+	onPlatform(t, platform);
 	const saved = process.env.GITHUB_ACTIONS;
 	process.env.GITHUB_ACTIONS = String(hosted);
 	t.after(() => {
-		Object.defineProperty(process, 'platform', own);
 		if (saved === undefined) delete process.env.GITHUB_ACTIONS;
 		else process.env.GITHUB_ACTIONS = saved;
 	});

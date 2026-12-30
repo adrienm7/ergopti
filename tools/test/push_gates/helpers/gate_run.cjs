@@ -135,4 +135,22 @@ function luaSuite(answers) {
 	return { spawn, runs };
 }
 
-module.exports = { luaSuite, runPlanner, writeJournal };
+/** Evidence that notes what it is told of. */
+function noting() {
+	const records = [];
+	return {
+		records,
+		doubles: {
+			'./lib/gate-evidence.cjs': {
+				...Evidence,
+				openEvidence: () => ({
+					passed: () => new Set(),
+					carried: () => new Map(),
+					record: (...args) => records.push(args)
+				})
+			}
+		}
+	};
+}
+
+module.exports = { luaSuite, noting, runPlanner, writeJournal };

@@ -19,6 +19,7 @@ const path = require('node:path');
 const childProcess = require('node:child_process');
 const { once } = require('node:events');
 const { test } = require('node:test');
+const { onPlatform } = require('./helpers/host.cjs');
 
 // Before the module is loaded: it keeps the function it starts its server with.
 const { spawn, spawnSync } = childProcess;
@@ -299,9 +300,7 @@ test('a server that never gets ready stops the run after a minute', (t) => {
 });
 
 test('on Windows the address of the server is a named pipe', async (t) => {
-	const own = Object.getOwnPropertyDescriptor(process, 'platform');
-	Object.defineProperty(process, 'platform', { ...own, value: 'win32' });
-	t.after(() => Object.defineProperty(process, 'platform', own));
+	onPlatform(t, 'win32');
 	const here = process.cwd();
 	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'push-gates-pipe-'));
 	process.chdir(folder);

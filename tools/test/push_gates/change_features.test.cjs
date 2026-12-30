@@ -76,7 +76,7 @@ test('a source belongs to the feature folder that holds it, in any tree', () => 
 	assert.deepEqual(of('linux/tap_hold'), [], 'a file of that name is no folder');
 	assert.deepEqual(of('linux/tests/tap_hold/a.lua'), []);
 	assert.deepEqual(of('ios/tap_hold/a.swift'), []);
-	assert.deepEqual(Features.domainsOfFile('packages/x/tap_hold/a.js', DOMAINS), []);
+	assert.deepEqual(Features.domainsOfFile(`${rel('packages')}/x/tap_hold/a.js`, DOMAINS), []);
 });
 
 test('a shared corpus belongs to the feature its folder names', () => {
@@ -102,8 +102,8 @@ test('the rows of the menu name the features their lines spell', () => {
 
 test('a check joins the features its script name spells', () => {
 	const checks = [
-		{ id: 'a', args: ['--test', 'tools/tap_hold/test-other.cjs'] },
-		{ id: 'b', args: ['--test', 'tools/test/test-tap-hold.cjs'] },
+		{ id: 'a', args: ['--test', 't/tap_hold/test-other.cjs'] },
+		{ id: 'b', args: ['--test', 't/test-tap-hold.cjs'] },
 		{ id: 'c', args: [], always: true },
 		{ id: 'd', args: ['x'], always: 'yes' }
 	];
@@ -111,7 +111,7 @@ test('a check joins the features its script name spells', () => {
 	assert.deepEqual(Features.alwaysCheckIds({ checks }), ['c']);
 });
 
-const KEPT = 'packages/features/tap-hold/tests/linux/unit/test_kept.lua';
+const KEPT = `${rel('packages')}/features/tap-hold/tests/linux/unit/test_kept.lua`;
 const TESTS = [
 	`${APP}/linux/tests/unit/tap_hold/test_rows.lua`,
 	`${APP}/linux/tests/unit/keyboard/test_tap_hold.lua`,

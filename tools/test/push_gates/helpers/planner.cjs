@@ -19,8 +19,6 @@ const Module = require('node:module');
 const path = require('node:path');
 const Features = require('../../lib/change-features.cjs');
 const Evidence = require('../../lib/gate-evidence.cjs');
-const Prerequisites = require('../../lib/host-prerequisites.cjs');
-const WineGate = require('../../lib/wine-gate.cjs');
 const { REPO_ROOT } = require('../../../lib/repo-paths.cjs');
 
 const FILE = require.resolve('../../verify-change.cjs');
@@ -109,4 +107,4 @@ function loadPlanner({ files = {}, installed = [], checks = [], domains = [], do
 	}
 }
 
-module.exports = { APP, Evidence, Prerequisites, WineGate, loadPlanner };
+module.exports = { APP, Evidence, loadPlanner };

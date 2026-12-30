@@ -13,6 +13,7 @@
 
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
+const { REPO_ROOT, rel } = require('../../lib/repo-paths.cjs');
 const { APP, loadPlanner } = require('./helpers/planner.cjs');
 
 const T = {
@@ -28,6 +29,8 @@ const T = {
 	windowsQuotes: `${APP}/windows/tests/unit/other/test_quotes.ahk`,
 	windowsMeta: `${APP}/windows/tests/meta/test_sources.ahk`
 };
+const LIBRARY = rel('tools.lib', 'some_library.cjs');
+const LANE = rel('github', 'ci-lane.yml');
 const FILES = {
 	[T.linuxTap]: '',
 	[T.linuxCore]: '',
@@ -45,11 +48,11 @@ const FILES = {
 	[`${APP}/linux/node_modules/platform_rows.sh`]: '',
 	[`${APP}/linux/__pycache__/platform_rows.sh`]: '',
 	[`${APP}/linux/.git/platform_rows.sh`]: '',
-	'tools/lib/some_library.cjs': '',
-	'.github/ci-lane.yml': '',
+	[LIBRARY]: '',
+	[LANE]: '',
 	'elsewhere/test-tap-hold.cjs': '',
 	't/test-tap-hold.cjs': 'nothing',
-	't/test-library.cjs': "require('../tools/lib/some_library.cjs')",
+	't/test-library.cjs': "require('../lib/some_library.cjs')",
 	't/test-always.cjs': "read('some_library.cjs')",
 	't/test-scan.cjs': ''
 };
@@ -144,7 +147,7 @@ test('a source no feature owns runs the tests that name it, or is said uncovered
 		macos: [everywhere],
 		linux: [everywhere]
 	});
-	assert.deepEqual(scope(planner(), ['tools/other_rows.sh']).unscoped, NONE);
+	assert.deepEqual(scope(planner(), [rel('tools', 'other_rows.sh')]).unscoped, NONE);
 });
 
 test('an AutoHotkey source runs the tests that quote its functions, deleted ones too', () => {
@@ -203,12 +206,12 @@ test('the features of a change are those of its driver sources and shared data',
 test('a check that names a changed file runs, and one whose script changed', () => {
 	const { jsChecksForFiles } = planner();
 	const of = (...files) => jsChecksForFiles({ checks: CHECKS }, files);
-	assert.deepEqual(of('tools/lib/some_library.cjs'), ['library']);
+	assert.deepEqual(of(LIBRARY), ['library']);
 	assert.deepEqual(of('t/test-library.cjs', 't/test-scan.cjs'), ['scan', 'library']);
 	assert.deepEqual(of('t/other.cjs'), []);
 	assert.deepEqual(of(T.linuxTap), [], 'the js rule does not match a driver test');
 	const inventory = { checks: CHECKS };
-	assert.deepEqual(jsChecksForFiles(inventory, ['tools/lib/some_library.cjs']), ['library']);
+	assert.deepEqual(jsChecksForFiles(inventory, [LIBRARY]), ['library']);
 	assert.deepEqual(jsChecksForFiles(inventory, ['t/test-scan.cjs']), ['scan']);
 });
 
@@ -243,7 +246,7 @@ test('a rule keeps its reason and its first three files', () => {
 });
 
 test('the js gate runs the checks of the change in the order of the inventory', () => {
-	const files = ['tools/lib/some_library.cjs', `${APP}/linux/tap_hold/a.json`];
+	const files = [LIBRARY, `${APP}/linux/tap_hold/a.json`];
 	const { js, ...rest } = selected(planner(['scan']), files);
 	assert.deepEqual(
 		js.checks,
@@ -296,7 +299,7 @@ test('a full plan keeps whole suites', () => {
 });
 
 test('a file of the tooling runs the suite of the driver whose test reads it', () => {
-	const gates = selected(planner(), ['.github/ci-lane.yml']);
+	const gates = selected(planner(), [LANE]);
 	assert.deepEqual(gates.linux, {
 		why: 'a test of this driver reads the changed file',
 		sample: [T.linuxNames],
@@ -305,12 +308,12 @@ test('a file of the tooling runs the suite of the driver whose test reads it', (
 	});
 	assert.equal(gates.hs, undefined);
 	assert.equal(gates['ahk-suite'], undefined);
-	const both = selected(planner(), ['.github/ci-lane.yml', `${APP}/linux/platform/a.sh`]);
+	const both = selected(planner(), [LANE, `${APP}/linux/platform/a.sh`]);
 	assert.match(both.linux.why, /^the Linux driver/);
 });
 
 test('a test kept beside its module runs in the suite of its driver', () => {
-	const kept = 'packages/features/tap-hold/tests/linux/unit/test_kept.lua';
+	const kept = `${rel('packages')}/features/tap-hold/tests/linux/unit/test_kept.lua`;
 	const own = planner([], { files: { ...FILES, [kept]: '' } });
 	const gates = selected(own, [kept]);
 	assert.deepEqual(gates.linux.files, [kept]);
@@ -345,7 +348,7 @@ test('the text of a change is its added and removed lines', () => {
 	assert.deepEqual(args, ['diff', '-U0', '--no-color', '--end-of-options', 'a..b', '--', 'x']);
 	assert.deepEqual(uncommitted, ['diff', '-U0', '--no-color', 'HEAD', '--', 'x']);
 	const { cwd, maxBuffer, ...rest } = options;
-	assert.equal(cwd, require('../../lib/repo-paths.cjs').REPO_ROOT);
+	assert.equal(cwd, REPO_ROOT);
 	assert.ok(maxBuffer >= 1 << 26);
 	assert.deepEqual(rest, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 });

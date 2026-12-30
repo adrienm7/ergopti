@@ -18,6 +18,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const { checkTestsAreRegistered, hasAhkFunctionDefinition } = require('../verify-change.cjs');
+const { rel } = require('../../lib/repo-paths.cjs');
 const { APP } = require('./helpers/planner.cjs');
 
 const defines = (...lines) => hasAhkFunctionDefinition(lines.join('\n'), 'Find');
@@ -76,7 +77,7 @@ const why = (file) =>
 	`${file} is not #Include'd by tests/run_all.ahk — it will never run, and the suite will pass without it`;
 
 test('a test runs when the runner includes it, or a test it includes starts it', (t) => {
-	const kept = 'packages/features/tap-hold/tests/windows/unit/test_kept.ahk';
+	const kept = `${rel('packages')}/features/tap-hold/tests/windows/unit/test_kept.ahk`;
 	const problems = checkout(t, {
 		[at('run_all.ahk')]: '#Include unit/test_a.ahk\n#Include meta/Test_B.ahk',
 		[at('unit/test_a.ahk')]: [

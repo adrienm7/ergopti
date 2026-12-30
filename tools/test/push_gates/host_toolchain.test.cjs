@@ -7,6 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const childProcess = require('node:child_process');
 const { test } = require('node:test');
+const { assume } = require('./helpers/host.cjs');
 
 // Before the guard is loaded: it keeps the function it starts programs with.
 let programs = {};
@@ -18,13 +19,6 @@ childProcess.spawnSync = (command, args, options) => {
 const Toolchain = require('../lib/host-toolchain.cjs');
 
 const GOOD = { lua: { stdout: 'Lua 5.4.6  Copyright\n' }, pwsh: { stdout: '7.4.13\n' } };
-
-/** Says something else of this process for one test. */
-function assume(t, name, value) {
-	const own = Object.getOwnPropertyDescriptor(process, name);
-	Object.defineProperty(process, name, { ...own, value });
-	t.after(() => Object.defineProperty(process, name, own));
-}
 
 /** A POSIX host of another user, with these programs. */
 function host(t, given = GOOD) {

@@ -101,11 +101,11 @@ test('a test that reads a file of the tooling is found on its driver', () => {
 		[at('windows/tests/unit/test_d.ahk')]: '  ; ci-lane.yml',
 		[at('windows/tests/unit/test_e.ahk')]: 'Read("ci-lane.yml") ; why'
 	});
-	assert.deepEqual(readers.testsOfTooling('.github/ci-lane.yml'), [
+	assert.deepEqual(readers.testsOfTooling('w/ci-lane.yml'), [
 		['windows', [at('windows/tests/unit/test_e.ahk')]],
 		['macos', []],
 		['linux', [at('linux/tests/unit/test_a.lua')]]
 	]);
-	assert.deepEqual(readers.testsOfTooling('docs/ci-lane.md'), []);
+	assert.deepEqual(readers.testsOfTooling('w/ci-lane.md'), []);
 	assert.deepEqual(readers.testsOfTooling(at('linux/ci-lane.yml')), []);
 });

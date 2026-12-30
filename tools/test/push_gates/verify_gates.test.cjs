@@ -18,14 +18,8 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { APP, loadPlanner } = require('./helpers/planner.cjs');
 const { runPlanner } = require('./helpers/gate_run.cjs');
-const { REPO_ROOT } = require('../../lib/repo-paths.cjs');
-
-/** Says the platform is another one for one test. */
-function onPlatform(t, name) {
-	const own = Object.getOwnPropertyDescriptor(process, 'platform');
-	Object.defineProperty(process, 'platform', { ...own, value: name });
-	t.after(() => Object.defineProperty(process, 'platform', own));
-}
+const { onPlatform } = require('./helpers/host.cjs');
+const { REPO_ROOT, rel } = require('../../lib/repo-paths.cjs');
 
 /** Runs one gate alone, in a full audit whose other gates are left out. */
 function only(t, gate, change = {}) {
@@ -286,7 +280,7 @@ test('on Windows the suite runs with the first interpreter, and its report is re
 test('on Windows the tests of a change are listed for the runner', (t) => {
 	const files = {
 		[`${APP}/windows/tests/unit/x/test_a.ahk`]: '',
-		'packages/features/tap-hold/tests/windows/unit/test_b.ahk': ''
+		[`${rel('packages')}/features/tap-hold/tests/windows/unit/test_b.ahk`]: ''
 	};
 	const host = windows(t, AHK, { changed: Object.keys(files), files });
 	const { outcome } = runPlanner(t, ['--only-gates=ahk-suite'], host.change);

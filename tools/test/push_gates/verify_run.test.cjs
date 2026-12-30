@@ -71,10 +71,11 @@ test('the gates are listed with their reasons, and a plan runs none', (t) => {
 		/^verify-change: 2 changed file\(s\)\.\nverify-change: silent-failure pre-checks passed\.\n\n {2}Gates required by this change:\n {3}- format {2}\(CI checks/
 	);
 	assert.match(text, /\n {7}e\.g\. a\.json\n/);
-	assert.match(
-		text,
-		/\n {7}0 test file\(s\) of this change; the complete suite runs in CI and with --all\n {7}no test names apps\/ergoptia\/src\/linux\/x\/a\.sh\n/
-	);
+	const linux = [
+		'       0 test file(s) of this change; the complete suite runs in CI and with --all',
+		`       no test names ${APP}/linux/x/a.sh`
+	];
+	assert.ok(text.includes(`\n${linux.join('\n')}\n`));
 	assert.match(text, /\n {7}1 JS check\(s\) read the changed files\n/);
 	assert.doesNotMatch(text, /CI lanes/);
 });

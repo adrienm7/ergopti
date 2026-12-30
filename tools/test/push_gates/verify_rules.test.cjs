@@ -206,7 +206,7 @@ test('every rule is held by a case, says why, and has a command of the package',
 		RULES.map(({ gate }) => gate).filter((gate) => !held.includes(gate)),
 		[]
 	);
-	const { scripts } = require('../../../package.json');
+	const { scripts } = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'package.json'), 'utf8'));
 	for (const { gate, why } of RULES) {
 		assert.ok(why.length > 20, gate);
 		const { npm, ahk } = GATE_COMMANDS[gate];
