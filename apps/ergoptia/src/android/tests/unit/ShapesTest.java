@@ -88,7 +88,7 @@ public class ShapesTest extends Bench {
 		eq("k!");
 	}
 
-	/** The bar starts and ends with the keys, and the button that hides the keyboard ends it, with words or not. */
+	/** The bar starts and ends with the keys: the button that hides the keyboard begins it, the name of the layout ends it. */
 	private void barEnds(String name) throws Exception {
 		Board b = (Board) g("board");
 		RectF first = new RectF(),
@@ -107,22 +107,22 @@ public class ShapesTest extends Bench {
 		float gap = KeyboardView.SPACE * v.getResources().getDisplayMetrics().density;
 		Assert.assertEquals(gap, first.left, 1);
 		Assert.assertEquals(gap, v.getWidth() - last.right, 1);
-		Assert.assertEquals(first.left, ((RectF) g("nameBox")).left, 1);
-		// The button that hides the keyboard is always the last one, and ends where the keys end.
-		float end = ((RectF) g("hideBox")).right;
-		Assert.assertEquals(last.right, end, 1);
-		Assert.assertTrue(((RectF) g("gearBox")).right <= ((RectF) g("hideBox")).left);
+		Assert.assertEquals(last.right, ((RectF) g("nameBox")).right, 1);
+		// The button that hides the keyboard is always the first one, and begins where the keys begin.
+		RectF hide = new RectF((RectF) g("hideBox"));
+		Assert.assertEquals(first.left, hide.left, 1);
+		Assert.assertTrue(((RectF) g("gearBox")).right <= ((RectF) g("nameBox")).left);
 		ready();
 		after("je suis tr");
 		lay();
 		shot(fr, name + "_words");
-		Assert.assertEquals("it does not move under the words", end, ((RectF) g("hideBox")).right, 0);
-		Assert.assertTrue(((RectF) g("emojiBox")).right <= ((RectF) g("hideBox")).left);
-		Assert.assertEquals(first.left, ((RectF) ((java.util.List<?>) g("pills")).get(0)).left, 1);
+		Assert.assertEquals("it does not move under the words", hide, g("hideBox"));
+		Assert.assertTrue(((RectF) g("emojiBox")).right <= last.right + 1);
+		Assert.assertTrue(hide.right <= ((RectF) ((java.util.List<?>) g("pills")).get(0)).left);
 		after("je suis ");
 		lay();
 		shot(fr, name + "_space");
-		Assert.assertEquals(first.left, ((RectF) g("moreBox")).left, 1);
+		Assert.assertTrue(hide.right <= ((RectF) g("moreBox")).left);
 	}
 
 	@Test

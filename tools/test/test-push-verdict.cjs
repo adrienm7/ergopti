@@ -156,6 +156,23 @@ try {
 	}
 	assert.equal(Verdict.readStore(work).verdicts.length, Verdict.MAX_VERDICTS);
 	checks++;
+
+	// A range whose patch is larger than one git call may give goes through a
+	// file, with the same identity: one commit of 512 MB of word data stopped
+	// every push of its branch with ENOBUFS (2026-12-28).
+	const before = git('rev-parse', 'HEAD');
+	const line = 'x'.repeat(60);
+	const large = (tag) =>
+		Array.from({ length: 50 }, (_, i) => `${tag} ${i} ${line}`).join('\n') + '\n';
+	commit('c.txt', large('first'), 'large first');
+	const after = commit('c.txt', large('second'), 'large second');
+	const most = git('log', '-p', '-1', '--no-color', '--no-ext-diff', after).length / 2;
+	assert.ok(git('log', '-p', '--no-color', '--no-ext-diff', `${before}..${after}`).length > most);
+	assert.deepEqual(
+		Verdict.patchIdentity(work, before, after, most),
+		Verdict.patchIdentity(work, before, after)
+	);
+	checks++;
 } finally {
 	fs.rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

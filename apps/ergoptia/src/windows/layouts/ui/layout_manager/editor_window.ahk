@@ -639,7 +639,7 @@ LayoutEditorWindow_LuaExportHost(VendorDir) {
 	; Until the Windows CI's executable is committed, this build has no host: the
 	; page then builds its downloads with fengari, as before.
 	return VendorProgram_Verified(VendorDir, Identifiers.WindowsVendor.LUA_EXPORT_EXE,
-		Identifiers.WindowsVendor.LUA_EXPORT_IDENTITY, "export step host")
+		Identifiers.WindowsVendor.LUA_EXPORT_IDENTITY)
 }
 
 /**

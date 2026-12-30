@@ -1626,6 +1626,15 @@ i18n = "menu.keep_awake.title"
 independent_of_category = true
 caption_count_policy = { value_getter = "keep_awake_total", present_getter = "shortcut_count_present", visibility = { ahk = "always", hs = "always", linux = "always" }, style = { ahk = "space", hs = "space", linux = "space" }, format = "%s (%s)", maximum = 9007199254740991 }
 
+# The history of what was copied (design page clipboard-history.md), beside the
+# other function of the whole computer. It does not depend on the Shortcuts
+# switch either. Its rows are clipboard_history_menu.
+[[menu.shortcuts_menu]]
+type = "group"
+id = "clipboard_history"
+i18n = "clipboard_history.title"
+independent_of_category = true
+
 # « Caps Word »: what ends CapsWord on its own, the same submenu on the three
 # drivers (its rows are caps_word_auto_off_group). Titled « CapsWord :
 # désactivation automatique » among the modifier groups until 2026-12-20, when
@@ -2413,6 +2422,167 @@ type = "---"
 type = "list"
 id = "script_control_shortcuts"
 
+# The history of what was copied: its switch, its window, then every limit of
+# clipboard.json as one choice, and at the end the space it uses and what
+# forgets it. The space is a `list`: its numbers are the driver's.
+[[menu.clipboard_history_menu]]
+type = "feature"
+path = "clipboard.history_enabled"
+
+[[menu.clipboard_history_menu]]
+type = "command"
+id = "clipboard_history_open"
+i18n = "menu.clipboard_history.open"
+
+[[menu.clipboard_history_menu]]
+type = "---"
+
+[[menu.clipboard_history_menu]]
+type = "section_header"
+i18n = "menu.clipboard_history.header_texts"
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_days"
+path = "clipboard.days"
+i18n = "menu.clipboard_history.days"
+choice_registry = "clipboard.days"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_most"
+path = "clipboard.most"
+i18n = "menu.clipboard_history.most"
+choice_registry = "clipboard.most"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_longest"
+path = "clipboard.longest"
+i18n = "menu.clipboard_history.longest"
+choice_registry = "clipboard.longest"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_heaviest"
+path = "clipboard.heaviest"
+i18n = "menu.clipboard_history.heaviest"
+choice_registry = "clipboard.heaviest"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_code_minutes"
+path = "clipboard.code_minutes"
+i18n = "menu.clipboard_history.code_minutes"
+choice_registry = "clipboard.code_minutes"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_sensitive_minutes"
+path = "clipboard.sensitive_minutes"
+i18n = "menu.clipboard_history.sensitive_minutes"
+choice_registry = "clipboard.sensitive_minutes"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "feature"
+path = "clipboard.private_windows"
+
+[[menu.clipboard_history_menu]]
+type = "---"
+
+[[menu.clipboard_history_menu]]
+type = "section_header"
+i18n = "menu.clipboard_history.header_pictures"
+
+[[menu.clipboard_history_menu]]
+type = "feature"
+path = "clipboard.pictures_enabled"
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_pictures_most"
+path = "clipboard.pictures_most"
+i18n = "menu.clipboard_history.pictures_most"
+choice_registry = "clipboard.pictures_most"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_pictures_days"
+path = "clipboard.pictures_days"
+i18n = "menu.clipboard_history.pictures_days"
+choice_registry = "clipboard.pictures_days"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_picture_megabytes"
+path = "clipboard.picture_megabytes"
+i18n = "menu.clipboard_history.picture_megabytes"
+choice_registry = "clipboard.picture_megabytes"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "choice"
+id = "clipboard_pictures_megabytes"
+path = "clipboard.pictures_megabytes"
+i18n = "menu.clipboard_history.pictures_megabytes"
+choice_registry = "clipboard.pictures_megabytes"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.clipboard_history_menu]]
+type = "---"
+
+[[menu.clipboard_history_menu]]
+type = "feature"
+path = "clipboard.clean_links"
+
+[[menu.clipboard_history_menu]]
+type = "---"
+
+[[menu.clipboard_history_menu]]
+type = "list"
+id = "clipboard_history_usage"
+
+[[menu.clipboard_history_menu]]
+type = "command"
+id = "clipboard_history_forget"
+i18n = "clipboard_history.action.forget"
+
+# Above the space used, on a desktop that tells no background program what is
+# copied. Windows and macOS always tell.
+[[menu.clipboard_history_unwatched_rows]]
+type = "label"
+id = "clipboard_history_unwatched"
+i18n = "menu.clipboard_history.unwatched"
+platforms = ["linux"]
+unavailable = "hide"
+
+# At the same place, once a copy was made while the desktop named no application:
+# a password manager that marks nothing cannot be recognized there.
+[[menu.clipboard_history_unnamed_rows]]
+type = "label"
+id = "clipboard_history_unnamed"
+i18n = "menu.clipboard_history.unnamed"
+platforms = ["linux"]
+unavailable = "hide"
+
 # « CapsWord : désactivation automatique », the [shortcuts.caps_word] settings.
 # The delay is one choice row whose values the caps_word.idle_timeout registry
 # projects from the feature's preset_values. The delimiter rows are provider
@@ -3102,6 +3272,30 @@ type = "command"
 id = "hotstring_palette_open"
 i18n = "menu.hotstrings.palette"
 
+# « Leave my text alone », for a name or a foreign sentence: while ticked, only
+# the hotstrings the magic key ends still expand. Kept in memory, never in the
+# configuration (_shared/hotstrings/engine/matcher/quiet_typing.lua); the bound
+# action leave_text_alone turns the same switch over.
+[[menu.hotstrings_menu]]
+type = "check"
+id = "leave_text_alone"
+i18n = "menu.hotstrings.leave_text_alone"
+checked_when = ["leave_text_alone_on"]
+
+# The words the computer learned (_shared/ui/learned_words): seen, searched, added,
+# forgotten and exported from one window, which the action learned_words opens too.
+[[menu.hotstrings_menu]]
+type = "command"
+id = "learned_words_open"
+i18n = "menu.hotstrings.learned_words"
+
+# The search of GIFs and memes (_shared/ui/gif_search), off until the user turns it on
+# there, which the action gif_search opens too.
+[[menu.hotstrings_menu]]
+type = "command"
+id = "gif_search_open"
+i18n = "menu.hotstrings.gif_search"
+
 [[menu.hotstrings_menu]]
 type = "group"
 id = "hotstrings_params"
@@ -3138,9 +3332,9 @@ id = "hotstring_disabled_apps"
 type = "list"
 id = "hotstring_personal_only_apps"
 
-# The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): its three
-# switches, then a list row whose data is « Langues du dictionnaire » with a
-# checkbox per language with words and « Désactiver dans <application> » for the
+# The offline dictionary layer ({ergoptia.docs}/design/dictionary-autocorrect.md): what a
+# mistake becomes, what a word being typed offers, how much the engine dares, then a list row whose data is « Langues du dictionnaire » with a
+# checkbox per shipped dictionary and « Désactiver dans <application> » for the
 # window in front. Same rows on the three OS:
 # _shared/dictionary/engine/menu_rows.lua for macOS and Linux,
 # windows/dictionary/ui/menu_rows.ahk.
@@ -3150,9 +3344,25 @@ id = "hotstrings_dictionary"
 i18n = "menu.hotstrings.dictionary"
 
 [[menu.hotstrings_dictionary_group]]
+type = "choice"
+id = "dictionary_correct"
+path = "hotstrings.dictionary.correct"
+i18n = "menu.hotstrings.dictionary.correct"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.hotstrings_dictionary_group]]
 type = "feature"
-path = "hotstrings.dictionary.autocorrect"
-i18n = "menu.hotstrings.dictionary.autocorrect"
+path = "hotstrings.dictionary.correct_send"
+i18n = "menu.hotstrings.dictionary.correct_send"
+
+[[menu.hotstrings_dictionary_group]]
+type = "feature"
+path = "hotstrings.dictionary.grammar"
+i18n = "menu.hotstrings.dictionary.grammar"
+
+[[menu.hotstrings_dictionary_group]]
+type = "---"
 
 [[menu.hotstrings_dictionary_group]]
 type = "feature"
@@ -3163,6 +3373,36 @@ i18n = "menu.hotstrings.dictionary.completion"
 type = "feature"
 path = "hotstrings.dictionary.learn"
 i18n = "menu.hotstrings.dictionary.learn"
+
+[[menu.hotstrings_dictionary_group]]
+type = "choice"
+id = "dictionary_learn_times"
+path = "hotstrings.dictionary.learn_times"
+i18n = "menu.hotstrings.dictionary.learn_times"
+choice_registry = "hotstrings.dictionary.learn_times"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.hotstrings_dictionary_group]]
+type = "feature"
+path = "hotstrings.dictionary.learn_next"
+i18n = "menu.hotstrings.dictionary.learn_next"
+
+[[menu.hotstrings_dictionary_group]]
+type = "---"
+
+[[menu.hotstrings_dictionary_group]]
+type = "choice"
+id = "dictionary_words_bold"
+path = "hotstrings.dictionary.words_bold"
+i18n = "menu.hotstrings.dictionary.words_bold"
+show_current_choice = true
+current_choice_label_value = true
+
+[[menu.hotstrings_dictionary_group]]
+type = "feature"
+path = "hotstrings.dictionary.words_mild"
+i18n = "menu.hotstrings.dictionary.words_mild"
 
 [[menu.hotstrings_dictionary_group]]
 type = "---"

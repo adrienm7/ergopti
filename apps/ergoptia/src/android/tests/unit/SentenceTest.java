@@ -80,6 +80,18 @@ public class SentenceTest extends Bench {
 		typed("Je paye par carte ", "Je paye par carte ");
 	}
 
+	/** What changes before a word tells of it in turn: a sentence is put right whole, and Backspace gives it back. */
+	@Test
+	public void aWholeGroupAgreesInOneGo() throws Exception {
+		open();
+		typed("les voiture son rouge et ", "les voitures sont rouges et ");
+		typed("il faut que tu fais la vaisselle ", "il faut que tu fasses la vaisselle ");
+		typed("les photos que j’ai prises hier ", "les photos que j’ai prises hier ");
+		typed("les voiture son rouge.", "les voitures sont rouges.");
+		k.back();
+		eq("les voitures son rouge.");
+	}
+
 	/** « ; » is on the key of « , », beside « j »: the letter missed is known once the next word is. */
 	@Test
 	public void aSignInThePlaceOfALetterIsThatLetter() throws Exception {

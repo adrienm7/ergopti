@@ -498,17 +498,18 @@ local function trusted_page_epoch(context)
 	return host.current_epoch(APP_NAME) == context.epoch and host.is_visible(APP_NAME) == true and context.epoch or nil
 end
 
---- Captures actual admitted document and pause owners, privately.
+--- Captures the actual admitted document owner, privately. A pause refuses no
+--- install the user asks for (maintainer, 2026-12-29).
 local function failure_owner()
 	local ok, host = pcall(require, "core.ui.ui.webview_manager")
 	local state, epoch, document = _daemon_state, _page_epoch, _page_document
 	if not ok or type(state) ~= "table" then return nil end
 	return { list = _last_list, generation = _fetch_generation, state = state, epoch = epoch,
-		host = host, document = document, pause = state.is_paused }
+		host = host, document = document }
 end
 
 local function failure_current(owner)
-	if type(owner) ~= "table" or type(owner.state) ~= "table" or type(owner.pause) ~= "function"
+	if type(owner) ~= "table" or type(owner.state) ~= "table"
 		or owner.document == nil or not owner.host or owner.epoch == nil then return false end
 	local host = owner.host
 	for _, name in ipairs({ "get_daemon_state", "document_owner_current", "document_owner_retained", "current_epoch", "is_visible" }) do
@@ -520,14 +521,10 @@ local function failure_current(owner)
 		return state == owner.state and epoch == owner.epoch and visible == true
 			and package.loaded["core.ui.ui.webview_manager"] == host and owner.document == _page_document
 			and owner.list ~= nil and owner.list == _last_list and owner.generation == _fetch_generation
-			and owner.state == _daemon_state and owner.state.is_paused == owner.pause
+			and owner.state == _daemon_state
 	end
-	if not identity() then return false end
-	local ok, paused = pcall(owner.pause)
-	if not ok or paused ~= false or not identity() or host.document_owner_current(owner.document) ~= true
-		or not identity() then return false end
-	ok, paused = pcall(owner.pause)
-	return ok and paused == false and identity() and host.document_owner_retained(owner.document) == true and identity()
+	return identity() and host.document_owner_current(owner.document) == true
+		and identity() and host.document_owner_retained(owner.document) == true and identity()
 end
 
 local function install_session()

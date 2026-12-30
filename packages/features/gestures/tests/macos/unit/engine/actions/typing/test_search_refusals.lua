@@ -222,6 +222,16 @@ helpers.describe("a selection that cannot be read", function()
 		w.expect_restored()
 	end)
 
+	it("lets a second gesture during the next search be ignored when the report raised", function(w)
+		w.copied()
+		w.on.read = function() return "" end
+		w.when_logged("produced no text", function() error("LOG_RAISED") end)
+		w.fire()
+		w.expect_log("error", "search_web capture callback failed: ")
+		w.expect_restored()
+		w.expect_healthy()
+	end)
+
 	it("says that the clock failed, and recovers at the next search", function(w)
 		w.copied()
 		w.on.clock = function() error("CLOCK_RAISED") end

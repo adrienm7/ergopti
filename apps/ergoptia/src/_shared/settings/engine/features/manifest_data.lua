@@ -17,8 +17,8 @@ local M = {}
 
 M.version = "2.0.0"
 
-M.section_order = { "script", "hotstrings", "llm", "metrics", "shortcuts", "gestures", "layout", "category_enabled", "ui" }
-M.scopes = { tap_holds = { action_parameters = { domains = { "tap_hold" }, restore = "remove" }, prefixes = { "tap_holds", "category_enabled.tap_holds" }, preset = "tap_hold", restore_exclude = {  }, clear_exclude = { "tap_holds.enabled", "category_enabled.tap_holds" } }, shortcuts = { includes = { "key_combinations" }, action_parameters = { domains = { "keyboard", "script", "tap_key" }, restore = "remove" }, prefixes = { "shortcuts", "mod_combos", "category_enabled.shortcuts", "category_enabled.key_combinations" }, restore_exclude = {  }, dynamic_defaults = { { prefix = "shortcuts.personal", depth = 1, default = false, recommended = false, type = "boolean" }, { prefix = "shortcuts.keyboard", depth = 1, default = "none", recommended = "none", type = "string" } } }, key_combinations = { action_parameters = { domains = { "combination" }, restore = "remove" }, prefixes = { "shortcuts.key_combination_taps", "shortcuts.key_combination_holds", "mod_combos", "category_enabled.key_combinations" }, restore_exclude = {  }, clear_exclude = { "mod_combos.enabled", "category_enabled.key_combinations" }, dynamic_defaults = { { prefix = "shortcuts.key_combination_taps", depth = 1, default = "none", recommended = "none", type = "string" }, { prefix = "shortcuts.key_combination_holds", depth = 1, default = "none", recommended = "none", type = "string" }, { prefix = "mod_combos.config", depth = 2, suffix = "combo", default = "none", recommended = "none", type = "string" } } }, gestures = { action_parameters = { domains = { "gesture" }, restore = "remove" }, prefixes = { "gestures" }, restore_exclude = {  }, clear_exclude = { "gestures.enabled" } }, keyboard_layout = { prefixes = { "layout", "category_enabled.layout", "script.alt_gr_is_kana_remap", "ui" }, restore_exclude = {  } }, hotstrings = { prefixes = { "hotstrings", "category_enabled.hotstrings", "category_enabled.autocorrection", "category_enabled.distances_reduction", "category_enabled.sfbs_reduction", "category_enabled.rolls", "category_enabled.magic_key" }, restore_exclude = { "hotstrings.preview_ai_enabled", "hotstrings.personal", "hotstrings.groups.personal", "hotstrings.modules.personal", "hotstrings.groups.custom", "hotstrings.modules.custom" }, dynamic_defaults = { { prefix = "category_enabled", depth = 1, default = false, recommended = true, type = "boolean" }, { prefix = "hotstrings.groups", depth = 1, default = false, recommended = true, type = "boolean" }, { prefix = "hotstrings.modules", depth = 2, default = false, recommended = true, recommended_from = "hotstrings", type = "boolean" }, { prefix = "hotstrings.personal", depth = 2, suffix = "enabled", default = false, recommended = false, type = "boolean" }, { prefix = "hotstrings.personal", depth = 2, suffix = "time_activation_seconds", default = 0, recommended = 0, type = "integer" } } }, llm = { prefixes = { "llm" }, restore_exclude = { "llm.enabled" }, dynamic_defaults = { { prefix = "llm.profiles.shortcuts", depth = 2, suffix = "mods", default = {  }, recommended = {  }, type = "array" }, { prefix = "llm.profiles.shortcuts", depth = 2, suffix = "key", default = "", recommended = "", type = "string" } } }, metrics = { prefixes = { "metrics" }, restore_exclude = { "metrics.enabled" } }, global = { includes = { "tap_holds", "shortcuts", "gestures", "keyboard_layout", "hotstrings", "llm", "metrics" }, prefixes = { "script" }, restore_exclude = {  } } }
+M.section_order = { "script", "hotstrings", "llm", "metrics", "shortcuts", "clipboard", "gestures", "layout", "category_enabled", "ui" }
+M.scopes = { tap_holds = { action_parameters = { domains = { "tap_hold" }, restore = "remove" }, prefixes = { "tap_holds", "category_enabled.tap_holds" }, preset = "tap_hold", restore_exclude = {  }, clear_exclude = { "tap_holds.enabled", "category_enabled.tap_holds" } }, shortcuts = { includes = { "key_combinations" }, action_parameters = { domains = { "keyboard", "script", "tap_key" }, restore = "remove" }, prefixes = { "shortcuts", "clipboard", "mod_combos", "category_enabled.shortcuts", "category_enabled.key_combinations" }, restore_exclude = {  }, clear_exclude = { "clipboard" }, dynamic_defaults = { { prefix = "shortcuts.personal", depth = 1, default = false, recommended = false, type = "boolean" }, { prefix = "shortcuts.keyboard", depth = 1, default = "none", recommended = "none", type = "string" } } }, key_combinations = { action_parameters = { domains = { "combination" }, restore = "remove" }, prefixes = { "shortcuts.key_combination_taps", "shortcuts.key_combination_holds", "mod_combos", "category_enabled.key_combinations" }, restore_exclude = {  }, clear_exclude = { "mod_combos.enabled", "category_enabled.key_combinations" }, dynamic_defaults = { { prefix = "shortcuts.key_combination_taps", depth = 1, default = "none", recommended = "none", type = "string" }, { prefix = "shortcuts.key_combination_holds", depth = 1, default = "none", recommended = "none", type = "string" }, { prefix = "mod_combos.config", depth = 2, suffix = "combo", default = "none", recommended = "none", type = "string" } } }, gestures = { action_parameters = { domains = { "gesture" }, restore = "remove" }, prefixes = { "gestures" }, restore_exclude = {  }, clear_exclude = { "gestures.enabled" } }, keyboard_layout = { prefixes = { "layout", "category_enabled.layout", "script.alt_gr_is_kana_remap", "ui" }, restore_exclude = {  } }, hotstrings = { prefixes = { "hotstrings", "category_enabled.hotstrings", "category_enabled.autocorrection", "category_enabled.distances_reduction", "category_enabled.sfbs_reduction", "category_enabled.rolls", "category_enabled.magic_key" }, restore_exclude = { "hotstrings.preview_ai_enabled", "hotstrings.personal", "hotstrings.groups.personal", "hotstrings.modules.personal", "hotstrings.groups.custom", "hotstrings.modules.custom" }, dynamic_defaults = { { prefix = "category_enabled", depth = 1, default = false, recommended = true, type = "boolean" }, { prefix = "hotstrings.groups", depth = 1, default = false, recommended = true, type = "boolean" }, { prefix = "hotstrings.modules", depth = 2, default = false, recommended = true, recommended_from = "hotstrings", type = "boolean" }, { prefix = "hotstrings.personal", depth = 2, suffix = "enabled", default = false, recommended = false, type = "boolean" }, { prefix = "hotstrings.personal", depth = 2, suffix = "time_activation_seconds", default = 0, recommended = 0, type = "integer" } } }, llm = { prefixes = { "llm" }, restore_exclude = { "llm.enabled" }, dynamic_defaults = { { prefix = "llm.profiles.shortcuts", depth = 2, suffix = "mods", default = {  }, recommended = {  }, type = "array" }, { prefix = "llm.profiles.shortcuts", depth = 2, suffix = "key", default = "", recommended = "", type = "string" } } }, metrics = { prefixes = { "metrics" }, restore_exclude = { "metrics.enabled" } }, global = { includes = { "tap_holds", "shortcuts", "gestures", "keyboard_layout", "hotstrings", "llm", "metrics" }, prefixes = { "script" }, restore_exclude = {  } } }
 
 M.sections = {
 	["script"] = { description_key = "menu.script", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
@@ -55,6 +55,7 @@ M.sections = {
 	["shortcuts.caps_word.pointer"] = { description_key = "menu.caps_word.pointer_header", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["shortcuts.sequences"] = { description_key = "menu.shortcuts.sequences", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["shortcuts.sequence_settings"] = { description_key = "menu.shortcuts.sequences", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
+	["clipboard"] = { description_key = "clipboard_history.title", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["category_enabled"] = { description_key = "menu.category_enabled", platforms = { "ahk" }, subsections = {  } },
 	["layout"] = { description_key = "menu.layout", platforms = { "ahk", "hs", "linux" }, subsections = {  } },
 	["network"] = { description_key = "menu.debug.proxy_override", platforms = { "ahk" }, subsections = {  } },
@@ -454,7 +455,19 @@ M.features = {
 		path = "hotstrings.personal.test", id = "test", section = "hotstrings.personal", default = { enabled = false, time_activation_seconds = 0.75 }, type = "feature", description_key = "menu.hotstrings.personal.test", platforms = { "ahk", "hs", "linux" }, recommended = { enabled = true, time_activation_seconds = 0.75 }, family = "feature",
 	},
 	{
-		path = "hotstrings.dictionary.autocorrect", id = "autocorrect", section = "hotstrings.dictionary", default = false, type = "boolean", description_key = "menu.hotstrings.dictionary.autocorrect", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",
+		path = "hotstrings.dictionary.correct", id = "correct", section = "hotstrings.dictionary", default = "off", type = "enum", description_key = "menu.hotstrings.dictionary.correct", platforms = { "ahk", "hs", "linux" }, recommended = "off", family = "setting", enum_values = { "auto", "offer", "off" },
+	},
+	{
+		path = "hotstrings.dictionary.grammar", id = "grammar", section = "hotstrings.dictionary", default = true, type = "boolean", description_key = "menu.hotstrings.dictionary.grammar", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.dictionary.correct_send", id = "correct_send", section = "hotstrings.dictionary", default = true, type = "boolean", description_key = "menu.hotstrings.dictionary.correct_send", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.dictionary.words_bold", id = "words_bold", section = "hotstrings.dictionary", default = "normal", type = "enum", description_key = "menu.hotstrings.dictionary.words_bold", platforms = { "ahk", "hs", "linux" }, recommended = "normal", family = "setting", enum_values = { "quiet", "normal", "eager" },
+	},
+	{
+		path = "hotstrings.dictionary.words_mild", id = "words_mild", section = "hotstrings.dictionary", default = false, type = "boolean", description_key = "menu.hotstrings.dictionary.words_mild", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
 	},
 	{
 		path = "hotstrings.dictionary.completion", id = "completion", section = "hotstrings.dictionary", default = false, type = "boolean", description_key = "menu.hotstrings.dictionary.completion", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "feature",
@@ -463,7 +476,13 @@ M.features = {
 		path = "hotstrings.dictionary.learn", id = "learn", section = "hotstrings.dictionary", default = true, type = "boolean", description_key = "menu.hotstrings.dictionary.learn", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
 	},
 	{
-		path = "hotstrings.dictionary.languages", id = "languages", section = "hotstrings.dictionary", default = { "fr" }, type = "array", description_key = "menu.hotstrings.dictionary.languages", platforms = { "ahk", "hs", "linux" }, recommended = { "fr" }, family = "setting", enum_values = { "de", "en", "es", "fr", "it", "nl", "pt" },
+		path = "hotstrings.dictionary.learn_times", id = "learn_times", section = "hotstrings.dictionary", default = 2, type = "number", description_key = "menu.hotstrings.dictionary.learn_times", platforms = { "ahk", "hs", "linux" }, recommended = 2, family = "setting", preset_values = { 1, 2, 3, 5 },
+	},
+	{
+		path = "hotstrings.dictionary.learn_next", id = "learn_next", section = "hotstrings.dictionary", default = true, type = "boolean", description_key = "menu.hotstrings.dictionary.learn_next", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "hotstrings.dictionary.languages", id = "languages", section = "hotstrings.dictionary", default = { "fr" }, type = "array", description_key = "menu.hotstrings.dictionary.languages", platforms = { "ahk", "hs", "linux" }, recommended = { "fr" }, family = "setting", enum_values = { "en", "fr" },
 	},
 	{
 		path = "hotstrings.dictionary.disabled_apps", id = "disabled_apps", section = "hotstrings.dictionary", default = {  }, type = "array", description_key = "menu.hotstrings.dictionary.disabled_apps", platforms = { "ahk", "hs", "linux" }, recommended = {  }, family = "setting",
@@ -1307,6 +1326,48 @@ M.features = {
 	},
 	{
 		path = "ui.menubar_icon", id = "menubar_icon", section = "ui", default = "v1", type = "enum", description_key = "menu.layout.menubar_icon", platforms = { "hs" }, recommended = "v1", family = "setting", enum_values = { "v1", "v2" },
+	},
+	{
+		path = "clipboard.history_enabled", id = "history_enabled", section = "clipboard", default = true, type = "boolean", description_key = "menu.clipboard_history.enable", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "feature", cleared = false,
+	},
+	{
+		path = "clipboard.days", id = "days", section = "clipboard", default = 30, type = "number", description_key = "menu.clipboard_history.days", platforms = { "ahk", "hs", "linux" }, recommended = 30, family = "setting", preset_values = { 0, 1, 7, 30, 365 },
+	},
+	{
+		path = "clipboard.most", id = "most", section = "clipboard", default = 1000, type = "number", description_key = "menu.clipboard_history.most", platforms = { "ahk", "hs", "linux" }, recommended = 1000, family = "setting", preset_values = { 0, 200, 1000, 5000, 10000 },
+	},
+	{
+		path = "clipboard.longest", id = "longest", section = "clipboard", default = 100000, type = "number", description_key = "menu.clipboard_history.longest", platforms = { "ahk", "hs", "linux" }, recommended = 100000, family = "setting", preset_values = { 10000, 100000, 500000 },
+	},
+	{
+		path = "clipboard.heaviest", id = "heaviest", section = "clipboard", default = 4000000, type = "number", description_key = "menu.clipboard_history.heaviest", platforms = { "ahk", "hs", "linux" }, recommended = 4000000, family = "setting", preset_values = { 1000000, 4000000, 10000000 },
+	},
+	{
+		path = "clipboard.code_minutes", id = "code_minutes", section = "clipboard", default = 60, type = "number", description_key = "menu.clipboard_history.code_minutes", platforms = { "ahk", "hs", "linux" }, recommended = 60, family = "setting", preset_values = { -1, 1, 10, 60, 1440, 10080 },
+	},
+	{
+		path = "clipboard.sensitive_minutes", id = "sensitive_minutes", section = "clipboard", default = 60, type = "number", description_key = "menu.clipboard_history.sensitive_minutes", platforms = { "ahk", "hs", "linux" }, recommended = 60, family = "setting", preset_values = { -1, 0, 1, 10, 60, 1440, 10080 },
+	},
+	{
+		path = "clipboard.private_windows", id = "private_windows", section = "clipboard", default = true, type = "boolean", description_key = "menu.clipboard_history.private_windows", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "clipboard.pictures_enabled", id = "pictures_enabled", section = "clipboard", default = true, type = "boolean", description_key = "menu.clipboard_history.pictures_enabled", platforms = { "ahk", "hs", "linux" }, recommended = true, family = "setting",
+	},
+	{
+		path = "clipboard.pictures_most", id = "pictures_most", section = "clipboard", default = 50, type = "number", description_key = "menu.clipboard_history.pictures_most", platforms = { "ahk", "hs", "linux" }, recommended = 50, family = "setting", preset_values = { 0, 10, 50, 200, 500 },
+	},
+	{
+		path = "clipboard.pictures_days", id = "pictures_days", section = "clipboard", default = 7, type = "number", description_key = "menu.clipboard_history.pictures_days", platforms = { "ahk", "hs", "linux" }, recommended = 7, family = "setting", preset_values = { 0, 1, 7, 30, 365 },
+	},
+	{
+		path = "clipboard.picture_megabytes", id = "picture_megabytes", section = "clipboard", default = 16, type = "number", description_key = "menu.clipboard_history.picture_megabytes", platforms = { "ahk", "hs", "linux" }, recommended = 16, family = "setting", preset_values = { 0, 4, 16, 64 },
+	},
+	{
+		path = "clipboard.pictures_megabytes", id = "pictures_megabytes", section = "clipboard", default = 256, type = "number", description_key = "menu.clipboard_history.pictures_megabytes", platforms = { "ahk", "hs", "linux" }, recommended = 256, family = "setting", preset_values = { 0, 64, 256, 1024 },
+	},
+	{
+		path = "clipboard.clean_links", id = "clean_links", section = "clipboard", default = false, type = "boolean", description_key = "menu.clipboard_history.clean_links", platforms = { "ahk", "hs", "linux" }, recommended = false, family = "setting",
 	},
 	{
 		path = "tap_holds.enabled", id = "enabled", section = "tap_holds", default = false, type = "boolean", description_key = "menu.tap_holds", platforms = { "hs", "linux" }, recommended = true, family = "feature", reason_key = "platform_reason.category_master_is_a_gate_on_windows",

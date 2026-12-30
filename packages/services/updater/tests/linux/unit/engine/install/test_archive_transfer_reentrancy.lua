@@ -86,6 +86,15 @@ helpers.describe("archive transfer late signals", function()
 		helpers.assert_eq(asked - before, 0)
 	end)
 
+	helpers.it("(transfer-revoked) asks a canceled request only whether it has ended", function()
+		local h, asked = World.start(), 0
+		h.children.checksum.reply(CHECKSUM_OK)
+		h.operation:request_cancel()
+		h.children.checksum.probe = function() asked = asked + 1 end
+		h.children.checksum.ack()
+		helpers.assert_eq({ asked, h.operation:is_settled(), h.bound }, { 1, true })
+	end)
+
 	helpers.it("(transfer-unsettled) waits while a request says it still runs", function()
 		local h = World.start()
 		h.operation:request_cancel()

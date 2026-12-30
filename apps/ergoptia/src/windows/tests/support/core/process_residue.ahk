@@ -132,6 +132,9 @@ ProcessStatePutBack() {
 	; own children it then joins.
 	if IsSet(_LLM_Ollama_WarmupRetryFn) && _LLM_Ollama_WarmupRetryFn
 		LLM_OllamaCancelWarmupRetry(true)
+	; The AI switch asks for the menus to be recorded 1.5 s later: that ran in another
+	; test, whose log then held « The tray has no IA submenu ».
+	SetTimer(_AiOffVariant_RefreshTimer, 0)
 	; A poller with nobody left to watch stops itself at its next tick: that tick fell
 	; in a later test, which read the stop as one of its own timers.
 	if _SR_TreePollRunning

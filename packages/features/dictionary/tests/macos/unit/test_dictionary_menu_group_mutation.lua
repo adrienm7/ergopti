@@ -4,16 +4,18 @@
 --- MODULE: Dictionary Menu Rows (macOS) — Exact Rows And Writes
 --- DESCRIPTION:
 --- The « Dictionnaire » group over the real shared rows and the real locale
---- table: what each row shows, and what a click does — save, publish the four
---- settings, redraw — with a refused save undone and a refused publication said.
+--- table: what each row shows, and what a click does — save, publish every
+--- setting, redraw — with a refused save undone and a refused publication said.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local Recorder = require("tests.lua.dictionary.recorder")
 
 local ROWS = "dictionary.menu_rows"
-local AUTOCORRECT, COMPLETION = "hotstrings.dictionary.autocorrect", "hotstrings.dictionary.completion"
-local LEARN = "hotstrings.dictionary.learn"
+local SEND, COMPLETION = "hotstrings.dictionary.correct_send", "hotstrings.dictionary.completion"
+local CORRECT, LEARN = "hotstrings.dictionary.correct", "hotstrings.dictionary.learn"
+-- The real names of the settings: the rows and the publication are built from them.
+local Layer = require("dictionary.engine.dictionary_layer")
 
 -- Loaded now with the runner's own logger, so no dependency keeps a case's.
 require(ROWS)
@@ -40,14 +42,14 @@ local function with_rows(body)
 	local logger, lines = Recorder.logger()
 	local world = {
 		lines = lines, events = {}, saves = true, applies = true,
-		settings = { autocorrect = true, completion = false, learn = true, languages = { "fr" }, disabled_apps = { "com.example.Mail" } },
+		settings = { correct = "auto", correct_send = true, completion = false, learn = true, languages = { "fr" },
+			disabled_apps = { "com.example.Mail" } },
 		waiting = { coming = {}, missing = {} },
 		front = { pid = 42, bundle_id = "com.example.Notes" }, front_name = "Notes",
 	}
 	world.ctx = {
-		state = { dictionary_autocorrect = true, dictionary_completion = false, dictionary_learn = true,
-			dictionary_languages = { "fr" },
-			dictionary_disabled_apps = { "com.example.Mail" }, other = "untouched" },
+		state = { dictionary_correct = "auto", dictionary_correct_send = true, dictionary_completion = false,
+			dictionary_learn = true, dictionary_languages = { "fr" }, dictionary_disabled_apps = { "com.example.Mail" }, other = "untouched" },
 		save_prefs = function()
 			local saved = {}
 			for key, value in pairs(world.ctx.state) do saved[key] = value end
@@ -60,12 +62,19 @@ local function with_rows(body)
 		end },
 		updateMenu = function() world.events[#world.events + 1] = { "redraw" } end,
 	}
+	-- What the shared renderer receives, as M.group hands it over.
+	world.drawn = function(Rows)
+		local drawn
+		Rows.group(world.ctx, { build = function(...) drawn = select(5, ...); return {} end,
+			native_child_rows = function() return {} end })
+		return drawn
+	end
 	Recorder.with_modules({
 		[ROWS] = false,
 		["core.logger.engine.logger"] = logger,
 		["core.i18n.engine.i18n"] = { get = function(key) return TEXTS[key] or key end },
 		["dictionary.engine.dictionary_layer"] = {
-			SETTING = { autocorrect = AUTOCORRECT, completion = COMPLETION, learn = LEARN },
+			SETTING = Layer.SETTING, field = Layer.field, of_state = Layer.of_state,
 			settings = function() return world.settings end,
 			available_languages = function() return { "en", "fr" } end,
 		},
@@ -97,17 +106,20 @@ end
 -- =======================
 
 local function register_shown_row_cases()
-	helpers.it("shows its switches with the layer's state", function()
+	helpers.it("shows the switches and the choices with the layer's settings", function()
 		with_rows(function(Rows, world)
-			local rows = Rows.feature_rows(world.ctx)
-			helpers.assert_eq(shown({ rows[AUTOCORRECT](), rows[COMPLETION](), rows[LEARN]() }), {
-				{ label = "menu.hotstrings.dictionary.autocorrect", checked = true },
+			local drawn = world.drawn(Rows)
+			local rows = drawn.feature_rows
+			helpers.assert_eq(shown({ rows[SEND](), rows[COMPLETION](), rows[LEARN]() }), {
+				{ label = "menu.hotstrings.dictionary.correct_send", checked = true },
 				{ label = "menu.hotstrings.dictionary.completion", checked = false },
 				{ label = "menu.hotstrings.dictionary.learn", checked = true },
 			})
-			world.settings = { autocorrect = false, completion = true }
-			helpers.assert_eq(rows[AUTOCORRECT]().checked, false, "a row reads the state when it is drawn")
+			helpers.assert_eq(drawn.state_getters[CORRECT](), "auto")
+			world.settings = { correct = "offer", correct_send = false, completion = true }
+			helpers.assert_eq(rows[SEND]().checked, false, "a row reads the state when it is drawn")
 			helpers.assert_eq(rows[COMPLETION]().checked, true)
+			helpers.assert_eq(drawn.state_getters[CORRECT](), "offer")
 		end)
 	end)
 
@@ -137,23 +149,22 @@ local function register_shown_row_cases()
 		end)
 	end)
 
-	helpers.it("saves a switch, publishes every setting and redraws", function()
-		for _, case in ipairs({ { AUTOCORRECT, "dictionary_autocorrect", "autocorrect", false },
-			{ COMPLETION, "dictionary_completion", "completion", true },
-			{ LEARN, "dictionary_learn", "learn", false } }) do
+	helpers.it("saves a switch or a choice, publishes every setting and redraws", function()
+		local function press(path) return function(drawn) return drawn.feature_rows[path]().action() end end
+		for _, case in ipairs({ { press(SEND), "correct_send", false }, { press(COMPLETION), "completion", true }, { press(LEARN), "learn", false },
+			{ function(drawn) return drawn.commands["dictionary_correct"]("off") end, "correct", "off" } }) do
 			with_rows(function(Rows, world)
-				helpers.assert_eq(Rows.feature_rows(world.ctx)[case[1]]().action(), true)
-				local state = { dictionary_autocorrect = true, dictionary_completion = false, dictionary_learn = true,
-			dictionary_languages = { "fr" },
-					dictionary_disabled_apps = { "com.example.Mail" }, other = "untouched" }
-				state[case[2]] = case[4]
+				helpers.assert_eq(case[1](world.drawn(Rows)), true)
+				local state = { dictionary_correct = "auto", dictionary_correct_send = true, dictionary_completion = false,
+					dictionary_learn = true, dictionary_languages = { "fr" }, dictionary_disabled_apps = { "com.example.Mail" }, other = "untouched" }
+				state["dictionary_" .. case[2]] = case[3]
 				helpers.assert_eq(world.ctx.state, state)
 				helpers.assert_eq(world.events, { { "save", state }, { "publish", {
-					autocorrect = state.dictionary_autocorrect, completion = state.dictionary_completion,
-					learn = state.dictionary_learn,
+					correct = state.dictionary_correct, correct_send = state.dictionary_correct_send,
+					completion = state.dictionary_completion, learn = state.dictionary_learn,
 					languages = { "fr" }, disabled_apps = { "com.example.Mail" },
 				} }, { "redraw" } })
-				helpers.assert_eq(world.lines, { "info dictionary.menu_rows hotstrings.dictionary." .. case[3] .. " updated." })
+				helpers.assert_eq(world.lines, { "info dictionary.menu_rows hotstrings.dictionary." .. case[2] .. " updated." })
 			end)
 		end
 	end)
@@ -165,7 +176,7 @@ local function register_shown_row_cases()
 			helpers.assert_eq(world.ctx.state.dictionary_languages, { "en", "fr" })
 			helpers.assert_eq(rows[2].action(), true)
 			helpers.assert_eq(world.ctx.state.dictionary_disabled_apps, { "com.example.Mail", "com.example.Notes" })
-			helpers.assert_eq(world.events[5], { "publish", { autocorrect = true, completion = false, learn = true,
+			helpers.assert_eq(world.events[5], { "publish", { correct = "auto", correct_send = true, completion = false, learn = true,
 				languages = { "en", "fr" }, disabled_apps = { "com.example.Mail", "com.example.Notes" } } })
 			helpers.assert_eq(world.lines, {
 				"info dictionary.menu_rows hotstrings.dictionary.languages updated.",
@@ -180,12 +191,12 @@ local function register_refused_write_cases()
 		for _, refusal in ipairs({ false, "saved" }) do
 			with_rows(function(Rows, world)
 				world.saves = refusal
-				helpers.assert_eq(Rows.feature_rows(world.ctx)[AUTOCORRECT]().action(), false)
-				helpers.assert_eq(world.ctx.state.dictionary_autocorrect, true)
+				helpers.assert_eq(world.drawn(Rows).feature_rows[SEND]().action(), false)
+				helpers.assert_eq(world.ctx.state.dictionary_correct_send, true)
 				helpers.assert_eq(#world.events, 1, "the refused save is the only effect")
-				helpers.assert_eq(world.events[1][2].dictionary_autocorrect, false, "the new value was offered to it")
+				helpers.assert_eq(world.events[1][2].dictionary_correct_send, false, "the new value was offered to it")
 				helpers.assert_eq(world.lines,
-					{ "error dictionary.menu_rows hotstrings.dictionary.autocorrect was not saved." })
+					{ "error dictionary.menu_rows hotstrings.dictionary.correct_send was not saved." })
 			end)
 		end
 	end)
@@ -194,7 +205,7 @@ local function register_refused_write_cases()
 		for _, refusal in ipairs({ false, "applied" }) do
 			with_rows(function(Rows, world)
 				world.applies = refusal
-				helpers.assert_eq(Rows.feature_rows(world.ctx)[COMPLETION]().action(), false)
+				helpers.assert_eq(world.drawn(Rows).feature_rows[COMPLETION]().action(), false)
 				helpers.assert_eq(world.ctx.state.dictionary_completion, true, "the file holds it: the state stays with it")
 				helpers.assert_eq({ world.events[1][1], world.events[2][1], #world.events }, { "save", "publish", 2 })
 				helpers.assert_eq(world.lines,
@@ -233,7 +244,7 @@ helpers.describe("dictionary menu group, exactly (macOS)", function()
 			local ctx = built[5]
 			for key, value in pairs(world.ctx) do helpers.assert_true(rawequal(ctx[key], value), key) end
 			helpers.assert_eq(world.ctx.feature_rows, nil, "the menu's own context is left as it was")
-			helpers.assert_eq(ctx.feature_rows[AUTOCORRECT]().checked, true)
+			helpers.assert_eq(ctx.feature_rows[SEND]().checked, true)
 			helpers.assert_eq(ctx.feature_rows[COMPLETION]().checked, false)
 			local providers = {}
 			for name in pairs(built[6]) do providers[#providers + 1] = name end

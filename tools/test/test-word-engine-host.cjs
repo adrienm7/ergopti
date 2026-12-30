@@ -11,6 +11,7 @@
  * to the same requests and to the shared cases of the word engines
  * (context.cases.json): every recorded case goes through the host's replay
  * request, in its sandbox, and the first answer that differs fails.
+ * The limits of the learned words (constants.toml [learned]) are held to Android's.
  * test-word-context.cjs asks the same host every drawn question too when
  * WORDS_HOST names it and Java is there to answer them.
  *
@@ -25,6 +26,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { parse } = require('smol-toml');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 const { replayLines } = require('./lib/word-cases.cjs');
@@ -49,17 +51,23 @@ const BUILT =
 		: [];
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 
-/** The number a source gives the one constant a pattern names. */
-function constant(file, pattern) {
-	const found = pattern.exec(read(PACKAGE, 'src', file));
-	assert.ok(found, `${file} names how often it saves`);
-	return found[1];
+/** The words the computers learn are held to the numbers of the Android keyboard. */
+function checkLearnedLimits() {
+	const { learned } = parse(read(CATALOG, 'common', 'constants.toml'));
+	const java = read(repoPaths.abs('ergoptia.android'), 'src', 'keyboard', 'Learned.java');
+	const names = {
+		times: 'TWICE',
+		shortest: 'SHORTEST',
+		longest: 'LONGEST',
+		most_words: 'MOST_WORDS',
+		most_pairs: 'MOST_PAIRS'
+	};
+	for (const [name, constant] of Object.entries(names)) {
+		const found = new RegExp(`\\b${constant} = (\\d+)`).exec(java);
+		assert.ok(found, `Learned.java: ${constant} is gone`);
+		assert.equal(learned[name], Number(found[1]), `constants.toml [learned] ${name}`);
+	}
 }
-assert.equal(
-	constant('windows/engine/words.ahk', /^global WORDS_LEARNED_SAVE_EVERY := (\d+)$/m),
-	constant('common/engine/word_owner.lua', /^local LEARNED_SAVE_EVERY = (\d+)$/m),
-	'the three computers write down the learned words as often'
-);
 
 /** Replays the recorded cases through the host and compares each answer with its record. */
 async function main() {
@@ -69,6 +77,7 @@ async function main() {
 		at > 0 ? path.resolve(process.argv[at + 1]) : BUILT.find((file) => fs.existsSync(file));
 	const built = Boolean(host) && fs.existsSync(host);
 	assert.ok(built || at < 0, `word engine host: ${host} does not exist`);
+	checkLearnedLimits();
 	const asked = await checkHostVectors(built ? host : null);
 	console.log(
 		`word engine host: the requests of a driver answered as recorded by ${asked.join(', ')}.`

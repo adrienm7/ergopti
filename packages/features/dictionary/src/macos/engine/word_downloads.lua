@@ -73,6 +73,18 @@ local function fetch(worker)
 	end
 end
 
+--- What each key of the input source in use types, by its W3C code: the letters one hits by mistake are its neighbors.
+local function system_key_text(Json, Paths)
+	local path = Paths.shared("layouts/data/keycodes/physical_keys.json")
+	local keys = Json.decode(assert(FileSystem.read(path), "physical_keys.json missing")).keys
+	local SystemLayout = require("keyboard.adapters.system_layout")
+	return function(code)
+		-- A key that types nothing carries a name (« f1 », « space »), never a letter.
+		local typed = SystemLayout.key(keys[code].hs)
+		return type(typed) == "string" and utf8.len(typed) == 1 and typed or nil
+	end
+end
+
 --- The ports of the word engine shared with the phones on this Mac.
 --- @param data_dir string The shared dictionary data folder.
 --- @return table The ports word_owner.init() takes.
@@ -86,7 +98,6 @@ function M.ports(data_dir)
 	local identity = Updater.build_identity()
 	local release = type(identity) == "table" and identity.kind == "release" and identity.version or nil
 	local listed = Json.decode(assert(FileSystem.read(data_dir .. "/word_downloads.json"), "word_downloads.json missing"))
-	local learned_dir = (ConfigPaths.get_config_dir():gsub("/+$", "")) .. "/dictionary"
 	local NetworkFailure = require("core.network.engine.failure")
 	local Paths = require("core.fs.engine.paths")
 	local contract = NetworkFailure.canonical_loader(function(rel) return Paths.shared(rel) end, FileSystem.read)
@@ -132,12 +143,7 @@ function M.ports(data_dir)
 	end
 	return {
 		shared_dir = data_dir,
-		learned_path = learned_dir .. "/learned_words.txt",
 		read = FileSystem.read,
-		write = function(path, text)
-			if not ConfigPaths.ensure_dir(learned_dir .. "/") then return false end
-			return FileSystem.write(path, text) == true
-		end,
 		decode_json = Json.decode,
 		defer = defer,
 		changed = function()
@@ -145,8 +151,12 @@ function M.ports(data_dir)
 		end,
 		now_ms = function() return TimerScheduler.now_ns() / 1e6 end,
 		files = files,
-		-- The keys of the layout in use are not known to this layer yet: no key is taken for a neighbor.
-		keyboard = function() return nil end,
+		-- The layout the driver emulates, else what the keys of the input source in use type.
+		keyboard = function()
+			local status = require("layouts.engine.registry.emulation").status()
+			return status.active == true and type(status.id) == "string" and status.id or nil
+		end,
+		key_text = system_key_text(Json, Paths),
 	}
 end
 

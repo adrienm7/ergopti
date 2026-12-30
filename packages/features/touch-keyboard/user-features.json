@@ -67,6 +67,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "big",
 			"text": {
 				"en": {
 					"name": "Keyboards of big keys",
@@ -109,6 +110,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "morse",
 			"text": {
 				"en": {
 					"name": "Morse code",
@@ -151,6 +153,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "braille",
 			"text": {
 				"en": {
 					"name": "Braille with six dots",
@@ -193,6 +196,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "pen",
 			"text": {
 				"en": {
 					"name": "Letters drawn with a finger",
@@ -235,6 +239,7 @@
 					"reason": "android_only"
 				}
 			},
+			"picture": "button",
 			"text": {
 				"en": {
 					"name": "Writing with one button",
@@ -696,6 +701,7 @@
 			"covers": {
 				"phone": [
 					"correct",
+					"grammar",
 					"wordsBold",
 					"slot:languages",
 					"correctSend",
@@ -733,15 +739,15 @@
 				"en": {
 					"name": "Correction as you type",
 					"summary": "Space ends the word and corrects it, and the bar shows the correction first.",
-					"details": "The languages are chosen in a list: {l:word_languages}. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.",
-					"example": "“Ma regle” becomes “Ma règle”: the words before help to decide.",
+					"details": "The languages are chosen in a list: {l:word_languages}. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off.",
+					"example": "“Ma regle” becomes “Ma règle”: the words before help to decide. “Derierre” becomes “derrière”: a letter is missing, and the accent too.",
 					"keywords": ["autocorrect", "spelling", "typo", "accents", "languages"]
 				},
 				"fr": {
 					"name": "Correction pendant la frappe",
 					"summary": "Espace termine le mot et le corrige, et la barre montre la correction avant.",
-					"details": "Les langues se choisissent dans une liste : {l:word_languages}. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Les corrections peuvent aussi être seulement proposées, ou coupées.",
-					"example": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider.",
+					"details": "Les langues se choisissent dans une liste : {l:word_languages}. Un texte peut en mêler plusieurs, et le clavier suit celle de la phrase. Un mot du dictionnaire n’est jamais changé. Retour arrière rend le mot tapé, qui n’est alors plus corrigé dans ce texte. Les corrections peuvent aussi être seulement proposées, ou coupées.",
+					"example": "« Ma regle » devient « Ma règle » : les mots d’avant aident à décider. « Derierre » devient « derrière » : il manquait une lettre, et l’accent aussi.",
 					"keywords": ["correction", "orthographe", "faute de frappe", "accents", "langues"]
 				}
 			}
@@ -787,35 +793,30 @@
 			"category": "correcting",
 			"importance": 2,
 			"since": {
-				"android": "0.50.0"
+				"android": "0.50.0",
+				"computers": "2.0.0"
 			},
 			"covers": {
 				"phone": ["quiet"]
 			},
 			"systems": {
-				"windows": {
-					"reason": "phone_only"
-				},
-				"macos": {
-					"reason": "phone_only"
-				},
-				"linux": {
-					"reason": "phone_only"
-				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done",
 				"android": "done",
 				"ios": "planned"
 			},
 			"text": {
 				"en": {
-					"name": "A button that leaves the text alone",
-					"summary": "One tap in the bar stops the corrections, the automatic capitals and the added spaces.",
-					"details": "Another tap, or closing the keyboard, gives them back. The ★ key and a word tapped in the bar still work.",
+					"name": "A switch that leaves the text alone",
+					"summary": "One press stops the corrections, the automatic capitals and the added spaces.",
+					"details": "Another press gives them back. On a computer, it is a line of the menu and an action for a shortcut or a gesture, and the next start ends it. On a phone, it is a button of the bar, and closing the keyboard ends it. The ★ key still works.",
 					"keywords": ["pause", "no autocorrect", "stop corrections"]
 				},
 				"fr": {
-					"name": "Un bouton qui laisse le texte tranquille",
-					"summary": "Un appui dans la barre coupe les corrections, les majuscules automatiques et les espaces ajoutées.",
-					"details": "Un autre appui, ou la fermeture du clavier, les rend. La touche ★ et un mot choisi dans la barre marchent toujours.",
+					"name": "Un interrupteur qui laisse le texte tranquille",
+					"summary": "Un appui coupe les corrections, les majuscules automatiques et les espaces ajoutées.",
+					"details": "Un autre appui les rend. Sur un ordinateur, c’est une ligne du menu et une action pour un raccourci ou un geste, et le démarrage suivant y met fin. Sur un téléphone, c’est un bouton de la barre, et la fermeture du clavier y met fin. La touche ★ marche toujours.",
 					"keywords": ["pause", "sans correction", "couper les corrections"]
 				}
 			}
@@ -829,13 +830,13 @@
 			},
 			"systems": {
 				"windows": {
-					"reason": "phone_only"
+					"reason": "windows_later"
 				},
 				"macos": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"linux": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"android": "done",
 				"ios": "done"
@@ -941,13 +942,13 @@
 			},
 			"systems": {
 				"windows": {
-					"reason": "phone_only"
+					"reason": "windows_later"
 				},
 				"macos": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"linux": {
-					"reason": "phone_only"
+					"see": "offline-dictionary"
 				},
 				"android": "done",
 				"ios": "planned"
@@ -1058,35 +1059,30 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"switch": ["learn"],
 			"covers": {
 				"phone": ["learn", "learnTimes", "learnNext", "learnTake", "slot:learned", "slot:forget"]
 			},
 			"systems": {
-				"windows": {
-					"reason": "windows_later"
-				},
-				"macos": {
-					"see": "offline-dictionary"
-				},
-				"linux": {
-					"see": "offline-dictionary"
-				}
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
 			},
 			"text": {
 				"en": {
 					"name": "Words it learns",
 					"summary": "A word typed several times is offered from then on.",
-					"details": "Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.",
+					"details": "Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window, and their list is searched, completed and exported from its own page. On Android, it can also be corrected.",
 					"example": "After typing a street name twice, its first letters are enough.",
 					"keywords": ["learn", "vocabulary", "personal"]
 				},
 				"fr": {
 					"name": "Des mots appris",
 					"summary": "Un mot tapé plusieurs fois est ensuite proposé.",
-					"details": "Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.",
+					"details": "Tout reste sur l’appareil, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur ordinateur, les mots s’apprennent quand le dictionnaire corrige ou propose des mots, jamais dans une fenêtre privée, et leur liste se cherche, se complète et s’exporte depuis sa propre page. Sur Android, elle se corrige aussi.",
 					"example": "Après deux fois le nom d’une rue, ses premières lettres suffisent.",
 					"keywords": ["apprentissage", "vocabulaire", "personnel"]
 				}
@@ -1259,34 +1255,29 @@
 			"category": "writing",
 			"importance": 1,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"covers": {
 				"phone": ["emojiTips", "emojiStays"]
 			},
 			"systems": {
-				"windows": {
-					"see": "system-actions"
-				},
-				"macos": {
-					"see": "system-actions"
-				},
-				"linux": {
-					"see": "system-actions"
-				}
+				"windows": "done",
+				"macos": "done",
+				"linux": "done"
 			},
 			"text": {
 				"en": {
 					"name": "Emojis with their search",
 					"summary": "Every emoji is there, found by a word and ranked by use.",
-					"details": "The skin tone chosen last is kept. The bar can also offer the emoji of the word being typed.",
+					"details": "The skin tone chosen is kept. On a computer, an action opens them in a window of their own. On a phone, the bar can also offer the emoji of the word being typed.",
 					"example": "“chat” also offers 🐱.",
 					"keywords": ["emoji", "smiley", "search"]
 				},
 				"fr": {
 					"name": "Des emojis avec leur recherche",
 					"summary": "Tous les emojis sont là, trouvés par un mot et rangés selon l’usage.",
-					"details": "La dernière couleur de peau choisie est gardée. La barre peut aussi proposer l’emoji du mot en cours.",
+					"details": "La couleur de peau choisie est gardée. Sur un ordinateur, une action les ouvre dans une fenêtre. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.",
 					"example": "« chat » propose aussi 🐱.",
 					"keywords": ["emoji", "smiley", "recherche"]
 				}
@@ -1297,10 +1288,25 @@
 			"category": "writing",
 			"importance": 1,
 			"since": {
+				"computers": "2.0.0",
 				"android": "0.16.0"
 			},
-			"switch": ["clipDays"],
+			"switch": ["clipDays", "clipboard.history_enabled"],
 			"covers": {
+				"settings": [
+					"clipboard.history_enabled",
+					"clipboard.days",
+					"clipboard.most",
+					"clipboard.longest",
+					"clipboard.heaviest",
+					"clipboard.code_minutes",
+					"clipboard.pictures_enabled",
+					"clipboard.pictures_most",
+					"clipboard.pictures_days",
+					"clipboard.picture_megabytes",
+					"clipboard.pictures_megabytes",
+					"clipboard.clean_links"
+				],
 				"phone": [
 					"clipDays",
 					"clipStyle",
@@ -1323,15 +1329,9 @@
 				]
 			},
 			"systems": {
-				"windows": {
-					"reason": "phone_only"
-				},
-				"macos": {
-					"reason": "phone_only"
-				},
-				"linux": {
-					"reason": "phone_only"
-				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done",
 				"ios": {
 					"note": {
 						"en": "Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.",
@@ -1344,13 +1344,13 @@
 				"en": {
 					"name": "What was copied before",
 					"summary": "Copied texts and pictures stay at hand, to paste them again.",
-					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.",
+					"details": "Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, they can also be edited and shared, and the last screenshot can be offered.",
 					"keywords": ["clipboard", "copy", "paste", "history"]
 				},
 				"fr": {
 					"name": "Ce qui a été copié",
 					"summary": "Les textes et les images copiés restent à portée, pour être collés de nouveau.",
-					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent, se modifient, se partagent et se collent à plusieurs. La barre propose aussi une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. La dernière capture d’écran peut être proposée aussi.",
+					"details": "Les textes sont gardés un mois et les images une semaine, ou le temps choisi. Ils se cherchent, s’épinglent et se collent à plusieurs, ou une partie seule, comme un lien ou un code. Le nombre gardé et la place prise se règlent. Sur un ordinateur, ils sont chiffrés, et ce que copie un gestionnaire de mots de passe n’est jamais gardé. Sur un téléphone, ils se modifient et se partagent aussi, et la dernière capture d’écran peut être proposée.",
 					"keywords": ["presse-papiers", "copier", "coller", "historique"]
 				}
 			}
@@ -1360,9 +1360,11 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
+				"computers": "2.0.0",
 				"android": "0.50.0"
 			},
 			"covers": {
+				"settings": ["clipboard.sensitive_minutes", "clipboard.private_windows"],
 				"phone": [
 					"clipSensitive",
 					"clipSensitiveTips",
@@ -1376,13 +1378,25 @@
 			},
 			"systems": {
 				"windows": {
-					"reason": "phone_only"
+					"state": "done",
+					"note": {
+						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+					}
 				},
 				"macos": {
-					"reason": "phone_only"
+					"state": "done",
+					"note": {
+						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+					}
 				},
 				"linux": {
-					"reason": "phone_only"
+					"state": "done",
+					"note": {
+						"en": "What is copied in a password field or a private window. What a password manager copies is never kept.",
+						"fr": "Ce qui est copié dans un champ de mot de passe ou une fenêtre privée. Ce que copie un gestionnaire de mots de passe n’est jamais gardé."
+					}
 				},
 				"android": "done",
 				"ios": {
@@ -1397,13 +1411,13 @@
 				"en": {
 					"name": "Copied passwords, for one hour",
 					"summary": "A copied password stays in the history for one hour, encrypted, then goes away.",
-					"details": "What is copied in a private window or in a password field is kept the same way. These copies stay on the phone and are in no backup. They can be hidden, kept for another time, or never kept. The keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.",
+					"details": "What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.",
 					"keywords": ["password", "private", "encrypted", "clipboard"]
 				},
 				"fr": {
 					"name": "Les mots de passe copiés, pendant une heure",
 					"summary": "Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît.",
-					"details": "Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur le téléphone et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application ; dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.",
+					"details": "Ce qui est copié dans une fenêtre privée ou dans un champ de mot de passe est gardé de la même façon. Ces copies restent sur l’appareil et ne sont dans aucune sauvegarde. Elles peuvent être masquées, gardées un autre temps, ou jamais. Le clavier du téléphone peut aussi retenir les mots de passe tapés et les proposer de nouveau dans la même application ; dans un navigateur, il les propose sur tous les sites. C’est coupé au départ, et un gestionnaire de mots de passe est plus sûr.",
 					"keywords": ["mot de passe", "privé", "chiffré", "presse-papiers"]
 				}
 			}
@@ -1413,7 +1427,8 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
-				"android": "0.16.0"
+				"android": "0.16.0",
+				"computers": "2.0.0"
 			},
 			"switch": ["slot:microphone"],
 			"covers": {
@@ -1427,14 +1442,10 @@
 				]
 			},
 			"systems": {
-				"windows": {
-					"reason": "phone_only"
-				},
-				"macos": {
-					"reason": "phone_only"
-				},
+				"windows": "done",
+				"macos": "done",
 				"linux": {
-					"reason": "phone_only"
+					"reason": "linux_dictation"
 				},
 				"ios": {
 					"reason": "ios_microphone"
@@ -1443,14 +1454,14 @@
 			"text": {
 				"en": {
 					"name": "Dictation",
-					"summary": "The microphone key writes what is said.",
-					"details": "It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”.",
+					"summary": "What is said aloud is written.",
+					"details": "On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.",
 					"keywords": ["dictation", "voice", "microphone", "speech"]
 				},
 				"fr": {
 					"name": "Dictée",
-					"summary": "La touche du micro écrit ce qui est dit.",
-					"details": "Elle utilise le moteur vocal choisi sur le téléphone ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ».",
+					"summary": "Ce qui est dit à voix haute s’écrit.",
+					"details": "Sur un téléphone, la touche du micro utilise le moteur vocal choisi ; celui d’Android, ou d’une autre application, peut passer par Internet. Elle continue après une pause, écrit les signes dits à voix haute, et obéit à des ordres comme « efface le dernier mot ». Sur un ordinateur, une action pour un raccourci ou un geste lance la dictée de Windows ou de macOS, avec les réglages du système.",
 					"keywords": ["dictée", "voix", "micro", "parole"]
 				}
 			}
@@ -1496,22 +1507,17 @@
 			"category": "writing",
 			"importance": 2,
 			"since": {
-				"android": "0.30.0"
+				"android": "0.30.0",
+				"computers": "2.0.0"
 			},
 			"switch": ["gifs"],
 			"covers": {
 				"phone": ["gifs", "gifSafe", "slot:gifSites"]
 			},
 			"systems": {
-				"windows": {
-					"reason": "phone_only"
-				},
-				"macos": {
-					"reason": "phone_only"
-				},
-				"linux": {
-					"reason": "phone_only"
-				},
+				"windows": "done",
+				"macos": "done",
+				"linux": "done",
 				"ios": {
 					"reason": "ios_pictures"
 				}
@@ -1519,14 +1525,14 @@
 			"text": {
 				"en": {
 					"name": "GIFs and memes",
-					"summary": "A search in the bar finds a GIF or a meme on the site you choose.",
-					"details": "It is off until it is turned on. Only the words searched leave the phone, with the language of the phone and, for Klipy, its country.",
+					"summary": "A search finds a GIF or a meme on the site you choose.",
+					"details": "It is off until it is turned on. Only the words searched leave the device, with its language and, for Klipy on a phone, its country. On a computer, it has its own page: a click copies the picture, ready to paste. GIPHY and Klipy ask for a free key of your own; Imgflip needs none.",
 					"keywords": ["gif", "meme", "search"]
 				},
 				"fr": {
 					"name": "GIF et mèmes",
-					"summary": "Une recherche dans la barre trouve un GIF ou un mème sur le site choisi.",
-					"details": "Elle est coupée au départ. Seuls les mots cherchés quittent le téléphone, avec sa langue et, pour Klipy, son pays.",
+					"summary": "Une recherche trouve un GIF ou un mème sur le site choisi.",
+					"details": "Elle est coupée au départ. Seuls les mots cherchés quittent l’appareil, avec sa langue et, pour Klipy sur un téléphone, son pays. Sur ordinateur, elle a sa propre page : un clic copie l’image, prête à coller. GIPHY et Klipy demandent une clé personnelle gratuite ; Imgflip n’en demande pas.",
 					"keywords": ["gif", "mème", "recherche"]
 				}
 			}
@@ -1804,13 +1810,13 @@
 				"en": {
 					"name": "One hand, or a small window",
 					"summary": "The keyboard moves to one side, or floats in a window.",
-					"details": "The window goes where you put it, and its width can be set.",
+					"details": "The handle under the window moves it, and its corner changes its size. The width of the keyboard can be set too.",
 					"keywords": ["one-handed", "floating", "window"]
 				},
 				"fr": {
 					"name": "Une main, ou une petite fenêtre",
 					"summary": "Le clavier se range d’un côté, ou flotte dans une fenêtre.",
-					"details": "La fenêtre se place où l’on veut, et sa largeur se règle.",
+					"details": "La poignée sous la fenêtre la déplace, et son coin change sa taille. La largeur du clavier se règle aussi.",
 					"keywords": ["une main", "flottant", "fenêtre"]
 				}
 			}
@@ -2067,13 +2073,13 @@
 			"text": {
 				"en": {
 					"name": "The style of the emojis",
-					"summary": "The keyboard draws the emojis as the phone does, in another free style, or with a font of your own.",
+					"summary": "The keyboard draws the emojis as the phone does, in one of {n:emoji_styles} other free styles, or with a font of your own.",
 					"details": "Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.",
 					"keywords": ["emoji", "style", "font", "noto"]
 				},
 				"fr": {
 					"name": "Le style des emojis",
-					"summary": "Le clavier dessine les emojis comme le téléphone, dans un autre style libre, ou avec une police personnelle.",
+					"summary": "Le clavier dessine les emojis comme le téléphone, dans un des {n:emoji_styles} autres styles libres, ou avec une police personnelle.",
 					"details": "Six emojis montrent chaque style avant son téléchargement, avec son poids, son auteur et sa licence. Une application dessine toujours à sa façon les emojis qu’elle reçoit.",
 					"keywords": ["emoji", "style", "police", "noto"]
 				}
@@ -2203,13 +2209,13 @@
 				"en": {
 					"name": "The top bar",
 					"summary": "Its buttons can be chosen, moved or hidden.",
-					"details": "On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height.",
+					"details": "The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height. One setting puts the one that hides it back under the keys.",
 					"keywords": ["toolbar", "buttons", "bar"]
 				},
 				"fr": {
 					"name": "La barre du haut",
 					"summary": "Ses boutons se choisissent, se déplacent ou se cachent.",
-					"details": "Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur.",
+					"details": "Le bouton qui masque le clavier l’ouvre à gauche et le nom de la disposition la termine à droite. Sur les versions récentes d’Android, les boutons qui masquent le clavier ou en changent y ont aussi leur place, et le clavier prend moins de hauteur. Un réglage remet celui qui le masque sous les touches.",
 					"keywords": ["barre", "boutons", "outils"]
 				}
 			}

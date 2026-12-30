@@ -47,6 +47,8 @@ must("load\tfr\tcommon/dictionaries/fr.txt\tlanguages/french/context.txt", "ok")
 must("languages\tfr\t", "ok")
 called("correct\tnormal\tje sius", "ok\tsuis\t4\tedit\tsius", "stop restart")
 called("suggest\tnormal\t1\tje pe", "ok\tpeux", "stop restart")
+called("offer\tnormal\tje sius", "ok\tsuis\t4\tedit\tsius", "stop restart")
+called("next\t1\tje ", "ok", "stop restart")
 called("rest", "ok", "step")
 collectgarbage = collector
 

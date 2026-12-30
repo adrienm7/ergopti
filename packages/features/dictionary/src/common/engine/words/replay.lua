@@ -142,6 +142,16 @@ local function next_of(f)
 	return nil
 end
 
+--- The coarse words of each language, « fr=un,deux;en=one ».
+local function coarse_of(text)
+	local out = {}
+	for _, list in ipairs(text == "" and {} or split(text, ";")) do
+		local code, words = list:match("^([^=]+)=(.+)$")
+		out[code] = split(words, ",")
+	end
+	return out
+end
+
 local function made(correction)
 	if correction == nil then return "" end
 	return correction.kind .. "|" .. correction.text
@@ -155,6 +165,17 @@ local OPERATIONS = {
 	end,
 	["forget-all"] = function(state)
 		state.user = UserWords.new(state.letters, state.rules)
+		state.grammar = true
+		state.coarse = {}
+		return ""
+	end,
+	coarse = function(state, f)
+		state.coarse = coarse_of(f[2])
+		return ""
+	end,
+	grammar = function(state, f)
+		if f[2] ~= "on" and f[2] ~= "off" then error("on or off: " .. tostring(f[2])) end
+		state.grammar = f[2] == "on"
 		return ""
 	end,
 	learn = function(state, f)
@@ -192,6 +213,7 @@ local OPERATIONS = {
 	end,
 	mend = function(state, f, engine) return made(engine:mend(f[6], next_of(f), f[5], touches(f))) end,
 	join = function(state, f, engine, context) return made(engine:join(context, next_of(f), f[5])) end,
+	["language-of"] = function(_, _, engine, context) return engine:language_of(context) or "" end,
 	["next-letters"] = function(_, _, engine, context) return likeliest(engine:next_letters(context)) end,
 	alternatives = function(state, f, engine, context)
 		return table.concat(engine:alternatives(context, tonumber(f[8])), "|")
@@ -206,13 +228,17 @@ local OPERATIONS = {
 }
 
 --- The operations that ask an engine, from the place of a text.
-local ASKED = { correct = true, mend = true, join = true, ["next-letters"] = true, alternatives = true, suggest = true }
+local ASKED = { correct = true, mend = true, join = true, ["next-letters"] = true, alternatives = true, suggest = true,
+	["language-of"] = true }
 
 local function answer(state, f)
 	local operation = OPERATIONS[f[1]]
 	if not operation then error("unknown operation " .. f[1]) end
 	if not ASKED[f[1]] then return operation(state, f) end
-	return operation(state, f, engine_for(state, f), context_of(state, f[6], split(f[2], ",")[1]))
+	local engine = engine_for(state, f)
+	engine:set_grammar(state.grammar)
+	engine:set_coarse(state.coarse)
+	return operation(state, f, engine, context_of(state, f[6], split(f[2], ",")[1]))
 end
 
 --- @param read function read(name): the text of a file of the catalog (« common/charset.txt »), or nil.
@@ -223,7 +249,7 @@ function M.new(read, names)
 	local letters = Letters.new(must("common/charset.txt"))
 	local rules = Rules.new(must("languages/context.toml"))
 	local state = { letters = letters, rules = rules, user = UserWords.new(letters, rules), languages = {}, keyboards = {},
-		engines = {} }
+		engines = {}, grammar = true, coarse = {} }
 	for _, named_language in ipairs(names) do
 		local code, folder = named_language:match("^([^=]+)=(.+)$")
 		local words = read("common/dictionaries/" .. code .. ".txt") or must("languages/" .. folder .. "/words.txt")

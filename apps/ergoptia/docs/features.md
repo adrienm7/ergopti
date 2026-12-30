@@ -279,18 +279,18 @@ Settings: Vibration · Sound of the keys · Strength · Intensity · Length · D
 | [Your own abbreviations](#personal-hotstrings) | Yes | Yes | Yes | In another form | In another form |
 | [Abbreviations on the phone](#phone-hotstrings) | In another form | In another form | In another form | Yes | Yes |
 | [Suggested words](#word-suggestions) | In another form | In another form | In another form | Yes | Yes |
-| [Emojis with their search](#emojis) | In another form | In another form | In another form | Yes | Yes |
-| [What was copied before](#clipboard-history) | No | No | No | Yes | Yes |
+| [Emojis with their search](#emojis) | Yes | Yes | Yes | Yes | Yes |
+| [What was copied before](#clipboard-history) | Yes | Yes | Yes | Yes | Yes |
 | [Dates and personal details](#live-hotstrings) | Yes | Yes | Yes | Yes | Not yet |
 | [Search the abbreviations](#hotstring-search) | Yes | Yes | Yes | Not yet | Not yet |
 | [Backspace takes it back](#expansion-undo) | Yes | Yes | Yes | In another form | In another form |
 | [Signs around a selection](#wrap-selection) | Yes | Yes | Yes | In another form | Not yet |
 | [The result of a sum](#phone-sums) | Yes | Yes | Yes | Yes | Yes |
 | [A sign around the selected text](#phone-wrap) | In another form | In another form | In another form | Yes | Yes |
-| [Words it learns](#learned-words) | Not yet | In another form | In another form | Yes | Yes |
-| [Copied passwords, for one hour](#sensitive-copies) | No | No | No | Yes | Yes |
-| [Dictation](#dictation) | No | No | No | Yes | Not possible |
-| [GIFs and memes](#gif-search) | No | No | No | Yes | Not possible |
+| [Words it learns](#learned-words) | Yes | Yes | Yes | Yes | Yes |
+| [Copied passwords, for one hour](#sensitive-copies) | Yes | Yes | Yes | Yes | Yes |
+| [Dictation](#dictation) | Yes | Yes | Not possible | Yes | Not possible |
+| [GIFs and memes](#gif-search) | Yes | Yes | Yes | Yes | Not possible |
 | [A preview before the text](#expansion-preview) | Yes | Yes | Yes | In another form | In another form |
 | [A reminder of a forgotten abbreviation](#hotstring-reminder) | Yes | Yes | Yes | Not yet | Not yet |
 | [★ repeats the last letter](#repeat-key) | Yes | Yes | Yes | Yes | Yes |
@@ -349,7 +349,7 @@ Settings: Number of suggestions · Fill the bar · Space after a suggestion · K
 
 ### Emojis with their search
 
-Every emoji is there, found by a word and ranked by use. The skin tone chosen last is kept. The bar can also offer the emoji of the word being typed.
+Every emoji is there, found by a word and ranked by use. The skin tone chosen is kept. On a computer, an action opens them in a window of their own. On a phone, the bar can also offer the emoji of the word being typed.
 
 For example: “chat” also offers 🐱.
 
@@ -359,14 +359,13 @@ Settings: Emojis of the word · Emojis always visible
 
 ### What was copied before
 
-Copied texts and pictures stay at hand, to paste them again. Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned, edited, shared and pasted several at once. The bar also offers one part alone, such as a link or a code. The number kept and the room taken can be set. The last screenshot can be offered too.
+Copied texts and pictures stay at hand, to paste them again. Texts are kept for a month and pictures for a week, or as long as you choose. They can be searched, pinned and pasted several at once, or one part alone, such as a link or a code. The number kept and the room taken can be set. On a computer, they are encrypted, and what a password manager copies is never kept. On a phone, they can also be edited and shared, and the last screenshot can be offered.
 
 On at the start.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
 - iOS: Needs full access, a setting of iOS. A picture goes back to the clipboard, ready to paste.
 
-Settings: Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
+Settings: Keep a history of what is copied · Keep the copies for · Number of copies kept · Longest text kept · All the texts together · Keep the codes received for · Keep the copied pictures · Number of pictures kept · Keep the pictures for · Heaviest picture kept · All the pictures together · Paste the links without their trackers · Keep the copied texts · Look of the copies · Paste without formatting · Copying drops the selection · Number of texts kept · Time a copied code is kept · Longest text · Total length of the texts · Offer a part of the copy · Links without trackers · Copies pasted together · Keep the pictures copied · Number of pictures kept · Time the pictures are kept · Size of a picture · Room for all the pictures
 
 <a id="live-hotstrings"></a>
 
@@ -436,13 +435,9 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.
+A word typed several times is offered from then on. Everything stays on the device, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On a computer, words are learned while the dictionary corrects or offers words, never in a private window, and their list is searched, completed and exported from its own page. On Android, it can also be corrected.
 
 For example: After typing a street name twice, its first letters are enough.
-
-On at the start.
-
-- Windows: Not on Windows yet.
 
 Settings: Learn my words · Offer a word after · Also offer the next word · Accept the first suggestion with
 
@@ -450,20 +445,20 @@ Settings: Learn my words · Offer a word after · Also offer the next word · Ac
 
 ### Copied passwords, for one hour
 
-A copied password stays in the history for one hour, encrypted, then goes away. What is copied in a private window or in a password field is kept the same way. These copies stay on the phone and are in no backup. They can be hidden, kept for another time, or never kept. The keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.
+A copied password stays in the history for one hour, encrypted, then goes away. What is copied in a private window or in a password field is kept the same way. These copies stay on the device and are in no backup. They can be hidden, kept for another time, or never kept. The phone keyboard can also keep the passwords typed and offer them again in the same application; in a browser, it offers them on every site. That is off until it is turned on, and a password manager is safer.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+- Windows, macOS, Linux: What is copied in a password field or a private window. What a password manager copies is never kept.
 - iOS: Only the copies a password manager marks as private. They are erased the next time the keyboard opens after their hour.
 
-Settings: Keep the sensitive copies · Offer them in the bar · Hide them · Also keep private windows · Keep the passwords typed
+Settings: Keep the sensitive copies for · Keep what is copied in a private window (as a sensitive copy) · Keep the sensitive copies · Offer them in the bar · Hide them · Also keep private windows · Keep the passwords typed
 
 <a id="dictation"></a>
 
 ### Dictation
 
-The microphone key writes what is said. It uses the voice engine chosen on the phone; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”.
+What is said aloud is written. On a phone, the microphone key uses the voice engine chosen there; the one of Android, or of another app, may use the Internet. It goes on after a pause, writes the signs said aloud, and obeys orders such as “delete the last word”. On a computer, an action for a shortcut or a gesture starts the dictation of Windows or of macOS, with the settings of the system.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+- Linux: Linux desktops come with no dictation that a program can start.
 - iOS: iOS keeps the microphone from every added keyboard. Its own dictation stays.
 
 Settings: Language · Go on after a pause · Signs said aloud · Orders said aloud · Sound at the start
@@ -472,11 +467,8 @@ Settings: Language · Go on after a pause · Signs said aloud · Orders said alo
 
 ### GIFs and memes
 
-A search in the bar finds a GIF or a meme on the site you choose. It is off until it is turned on. Only the words searched leave the phone, with the language of the phone and, for Klipy, its country.
+A search finds a GIF or a meme on the site you choose. It is off until it is turned on. Only the words searched leave the device, with its language and, for Klipy on a phone, its country. On a computer, it has its own page: a click copies the picture, ready to paste. GIPHY and Klipy ask for a free key of your own; Imgflip needs none.
 
-Off until it is turned on.
-
-- Windows, macOS, Linux: Only in the phone keyboard for now.
 - iOS: iOS lets a keyboard insert text only, no picture.
 
 Settings: Turn on the GIFs · Content for everyone
@@ -622,28 +614,28 @@ Pictures of the phone are found by the words given to them, on the same page as 
 | [English spelling mistakes](#english-corrections) | Yes | Yes | Yes | Yes | Yes |
 | [Typography](#typography) | Yes | Yes | Yes | Not yet | Not yet |
 | [Words and apps left alone](#hotstring-exceptions) | Yes | Yes | Yes | Yes | Not yet |
-| [A button that leaves the text alone](#leave-my-text) | No | No | No | Yes | Not yet |
+| [A switch that leaves the text alone](#leave-my-text) | Yes | Yes | Yes | Yes | Not yet |
 | [A spell checker for the other apps](#android-spell-checker) | No | No | No | Yes | Not possible |
 | [Several languages](#typed-languages) | Yes | Yes | Yes | In another form | In another form |
 | [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Not yet |
 | [Words glued or cut](#glued-words) | Not yet | In another form | In another form | Yes | Yes |
-| [The end of the sentence](#sentence-end) | No | No | No | Yes | Yes |
+| [The end of the sentence](#sentence-end) | Not yet | In another form | In another form | Yes | Yes |
 | [The words before](#earlier-words) | No | No | No | Yes | Yes |
 | [Words that sound alike](#sound-alike-words) | Not yet | In another form | In another form | Yes | Yes |
-| [No coarse word by itself](#coarse-words) | No | No | No | Yes | Not yet |
+| [No coarse word by itself](#coarse-words) | Not yet | In another form | In another form | Yes | Not yet |
 | [The spelling of a country](#words-of-a-country) | No | No | No | Yes | Not yet |
 
 <a id="offline-dictionary"></a>
 
 ### Typos corrected offline
 
-A dictionary on the computer fixes typing mistakes and offers the end of a word. It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. The words of each language written are downloaded once, and nothing typed is sent. It also weighs the words before, separates two glued words, and learns those typed, never a password, until that is turned off.
+A dictionary on the computer fixes typing mistakes and offers the end of a word. It is off until it is turned on. Tab accepts the end of the word, and a word to leave alone goes on a personal list. Nothing is sent. On macOS and Linux, it also weighs the words before, separates two glued words, and learns those typed, never a password, until that is turned off.
 
 For example: bonjuor becomes “bonjour”.
 
 Off until it is turned on.
 
-Settings: Correct typos (offline dictionary) · Suggest word completions (Tab) · Learn the words typed · Dictionary languages · Applications without the dictionary
+Settings: Typos and accents · Correct the last word before sending (Enter, Tab) · Correct grammar and conjugation too · Suggest word completions (Tab) · Learn the words typed · Suggest a new word after typing it · Suggest the next word too · Boldness · Hide coarse words · Dictionary languages · Applications without the dictionary
 
 <a id="french-corrections"></a>
 
@@ -657,16 +649,16 @@ For example: etait becomes “était”, and coeur becomes “cœur”.
 
 ### Correction as you type
 
-Space ends the word and corrects it, and the bar shows the correction first. The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Corrections can also be only suggested, or turned off.
+Space ends the word and corrects it, and the bar shows the correction first. The languages are chosen in a list: French, English, German, Spanish, Italian, Portuguese, and Dutch. A text may mix several, and the keyboard follows the language of the sentence. A word of the dictionary is never changed. Backspace gives back the word you typed, and it is then left alone in that text. Corrections can also be only suggested, or turned off.
 
-For example: “Ma regle” becomes “Ma règle”: the words before help to decide.
+For example: “Ma regle” becomes “Ma règle”: the words before help to decide. “Derierre” becomes “derrière”: a letter is missing, and the accent too.
 
 On at the start.
 
 - Android: In seven languages.
 - iOS: French and English only.
 
-Settings: Typing mistakes and accents · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English
+Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English
 
 <a id="brand-capitals"></a>
 
@@ -706,11 +698,9 @@ Settings: Words never corrected · Applications without hotstrings · Applicatio
 
 <a id="leave-my-text"></a>
 
-### A button that leaves the text alone
+### A switch that leaves the text alone
 
-One tap in the bar stops the corrections, the automatic capitals and the added spaces. Another tap, or closing the keyboard, gives them back. The ★ key and a word tapped in the bar still work.
-
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+One press stops the corrections, the automatic capitals and the added spaces. Another press gives them back. On a computer, it is a line of the menu and an action for a shortcut or a gesture, and the next start ends it. On a phone, it is a button of the bar, and closing the keyboard ends it. The ★ key still works.
 
 Settings: “Leave my text alone” button
 
@@ -765,7 +755,7 @@ A period, a comma or another sign also helps to correct the word before it.
 
 For example: “j’ai manger.” becomes “j’ai mangé.”
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+- Windows: Not on Windows yet.
 
 <a id="earlier-words"></a>
 
@@ -793,7 +783,7 @@ For example: “elles on dit” becomes “elles ont dit”.
 
 No suggestion and no correction writes a coarse word, once this is turned on. A coarse word typed in full stays as it is.
 
-- Windows, macOS, Linux: Only in the phone keyboard for now.
+- Windows: Not on Windows yet.
 
 Settings: Hide coarse words
 
@@ -1237,7 +1227,7 @@ Settings: Shape · Row of digits · Beside the 0 · Last column on the right · 
 
 ### One hand, or a small window
 
-The keyboard moves to one side, or floats in a window. The window goes where you put it, and its width can be set.
+The keyboard moves to one side, or floats in a window. The handle under the window moves it, and its corner changes its size. The width of the keyboard can be set too.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 - iOS: On iOS, the floating window is that of the iPad.
@@ -1353,7 +1343,7 @@ Settings: Darken the background · Opacity of the keys · Strength of the color 
 
 ### The style of the emojis
 
-The keyboard draws the emojis as the phone does, in another free style, or with a font of your own. Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.
+The keyboard draws the emojis as the phone does, in one of eight other free styles, or with a font of your own. Six emojis show each style before it is downloaded, with its weight, its author and its license. An application still draws the emojis it receives its own way.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 - iOS: Only in the Android keyboard for now.
@@ -1382,7 +1372,7 @@ Settings: Star key · When it glows · Slowness of the glow · Strength of the g
 
 ### The top bar
 
-Its buttons can be chosen, moved or hidden. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height.
+Its buttons can be chosen, moved or hidden. The button that hides the keyboard begins it and the name of the layout ends it. On recent versions of Android, the buttons that hide the keyboard and change it sit there too, so the keyboard takes less height. One setting puts the one that hides it back under the keys.
 
 On at the start.
 
@@ -1552,7 +1542,7 @@ Settings: Log level · Show a window for every error
 
 ### Computers
 
-- **2.0.0**: [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
+- **2.0.0**: [Emojis with their search](#emojis), [What was copied before](#clipboard-history), [Search the abbreviations](#hotstring-search), [The result of a sum](#phone-sums), [Words it learns](#learned-words), [Copied passwords, for one hour](#sensitive-copies), [Dictation](#dictation), [GIFs and memes](#gif-search), [A reminder of a forgotten abbreviation](#hotstring-reminder), [Typography](#typography), [A switch that leaves the text alone](#leave-my-text), [Ctrl and Shift under the letters](#home-row-modifiers), [A drawing of what each key does](#keyboard-map), [Different keys on each keyboard](#keys-per-keyboard), [Import from another tool](#remap-import), [Double taps and sequences](#shortcut-sequences), [Typing practice](#typing-trainer)
 - **1.1.5**: [Typos corrected offline](#offline-dictionary), [Words and apps left alone](#hotstring-exceptions), [Several languages](#typed-languages)
 - **1.1.0**: [English spelling mistakes](#english-corrections)
 - **1.0.10**: [Backspace takes it back](#expansion-undo), [Keys for games](#game-keys), [Workflows](#workflows), [Keep the computer awake](#keep-awake), [Make a layout of your own](#layout-lab), [Windows easier to read](#readable-windows)
@@ -1561,7 +1551,7 @@ Settings: Log level · Show a window for every error
 
 ### Android
 
-- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A button that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
+- **0.50.0**: [Backspace erases by words](#erase-by-words), [Letters as loops around a circle](#finger-loops), [The keys an address needs](#field-keys), [The signs of a long press](#long-press-signs), [Enter shows what it does](#enter-key), [A sign around the selected text](#phone-wrap), [Copied passwords, for one hour](#sensitive-copies), [A word in capitals on the phone](#phone-caps-word), [Your own pictures as memes](#own-pictures), [A switch that leaves the text alone](#leave-my-text), [Spaces that never break a line](#unbroken-spaces), [No coarse word by itself](#coarse-words), [The spelling of a country](#words-of-a-country), [Sizes for the open screen](#unfolded-screen), [Letters as Ctrl, Alt or Shift, on a phone too](#phone-home-row), [Two roles for a key, on a phone too](#phone-two-role-keys), [Settings for a screen reader](#spoken-keys), [Settings found by a word](#phone-settings-search)
 - **0.47.0**: [Keyboards of big keys](#big-keys), [Morse code](#morse-keyboard), [Braille with six dots](#braille-keyboard), [Writing with one button](#one-button), [Letters drawn with a finger](#finger-writing), [Chords of eight fingers](#finger-chords), [A space after ★](#space-after-star), [The style of the emojis](#emoji-style)
 - **0.45.0**: [The end of the sentence](#sentence-end), [Words that sound alike](#sound-alike-words)
 - **0.44.0**: [A word drawn with one finger](#swipe-typing)

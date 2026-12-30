@@ -866,7 +866,7 @@ agent's, to review by the maintainer (`apps/ergoptia/docs/design/dictionary-auto
   dictionaries were set aside: no frequencies, and affix rules the AutoHotkey
   driver would have to expand. German, Spanish and Italian wait for a curated
   word list.
-- Off by default (`hotstrings.dictionary.autocorrect` and `.completion`), French
+- Off by default (`hotstrings.dictionary.correct` and `.completion`), French
   only by default (`languages = ["fr"]`). A word of any language typed in the
   window in front is never corrected, and a typed language without a dictionary
   turns autocorrection off in that window.
@@ -1839,7 +1839,7 @@ the reference), Linux `LiveWpm.retract` (`_shared/metrics/engine/wpm/live_wpm.lu
 from `record_hotstring` and `record_synthetic_output`, Windows `WPMRing_Retract`
 (`metrics/ui/wpm/produced_text.ahk`) through `WPMWidget_Retract` from
 `KL_LogHotstring` and the AI commit.
-Windows and Linux replay
+The three OS replay
 `packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json`. The
 dashboards' saved-keystrokes figures are unchanged: they measure savings, not
 speed.
@@ -2031,8 +2031,10 @@ OS, as the shared pair policy (`packages/features/tap-hold/src/common/engine/key
 `activity`) and Karabiner's `to_if_alone` already did. Windows
 `TapHoldOwnImmediateLayer` judged that tap on its release time alone (a
 defect); it now takes an optional `CancelTapFn`, which the pair's `own_layer`
-port fills with `TapHoldShouldCancelTap`, as `TapHoldOwnImmediateModifier`
-does. The keys' own layer hotkeys keep asking the tracker in
+port fills, as `TapHoldOwnImmediateModifier` does. Since 2026-12-29 both holds
+of a pair ask `_KeyCombinationHoldWatch.CancelTap`: the tracker, the key history
+(a key the layer hides never reaches the tracker) and the first key let go before
+the second. Windows replays `key_pairs/owner_vectors.json` with both holds. The keys' own layer hotkeys keep asking the tracker in
 `TapHoldDispatchTap`. Regression: `pair-layer-hold-activity`.
 
 ## The macOS thumb Backspace follows BackSpaceLogic (2026-11-21)
@@ -5236,6 +5238,36 @@ less on a computer, where it is offered too. So `hotstrings.magic_key_space_enab
 (`recommended` is off as well, so no preset turns it on) and the phone keyboard's own setting starts on.
 
 Action: keep one rule for every system in `automatic_space_vectors.json`; do not turn it on for computers.
+
+## Hide begins the phone bar, the layout name ends it (2026-12-29)
+
+The maintainer swapped the two ends of the phone bar: the button that hides the keyboard stands at the far left and the
+« Ergopti ▾ » layout chooser at the far right, on Android (`KeyboardView.drawBar`, both reserved with `end()` before the
+other buttons, mirrored for a keyboard at the left hand) and on iOS (`TipsBar`, `BarChoices.buttons`). The key row does
+not change. The edge of the keys under the hide button is lent to them on the left now (`meantKey`, `lentWidth`).
+
+Action: keep both ends reserved first so the buttons between them give way on a narrow bar; never move them back.
+
+## 2.0 keeps native code; 3.0 moves the engines to one Rust core (2026-12-27)
+
+2.0 ships every feature decided with each system's own language (AutoHotkey, Hammerspoon Lua, LuaJIT, Java, Swift) and
+never waits for the migration. The aim after it: one language instead of five, no AutoHotkey, Hammerspoon or Karabiner
+version to follow, and a bug fixed once. Nothing is duplicated meanwhile: data, defaults, texts and rule tables have one
+source, system folders hold adapters only, and no new engine logic is written in a system language. Every feature exists
+on every system, or `phone_parity.toml` says why it cannot.
+
+- The core holds pure logic; hooks, menus, windows, permissions, sent keys, storage and encryption stay in adapters. Every
+  exported function catches a panic, each call on the key path has a time budget, and a copy is deleted only once the
+  Rust module passes every shared case file on that system.
+- The shape does not change: `src/common` for what is shared, one `src/<os>` folder for each system, as Rust modules later.
+- 3.0 replaces the shells system by system, on measures: Windows (hook, sent keys, tray) and Linux (evdev, uinput) first,
+  each after a small prototype. Karabiner stays on macOS until a real Mac measures a replacement as fast and safe. The
+  settings windows stay the shared web pages. Android keeps a thin Java entry, iOS a thin Swift one: Kotlin runs at the
+  speed of Java, so it brings nothing here.
+- Lots of the mutation campaign on engines that move are landed as they are, not chased to their last mutant: their tests
+  become shared cases, and the core is measured once.
+
+Action: put no engine migration in a 2.0 item; the list is « After 2.0 » in TODO.md.
 
 ## The computers have one word engine, learn at first and wait for their words (2026-12-29)
 

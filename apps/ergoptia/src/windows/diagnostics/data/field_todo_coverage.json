@@ -504,6 +504,12 @@
 			"not_testable": "Needs real IBM and Google accounts and their token services, which no run may use."
 		},
 		{
+			"id": "held_click_elevated",
+			"title": "A click held by a gesture, released in front of an elevated window",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a click held by a touchpad gesture, then an elevated window put in front through an administrator prompt."
+		},
+		{
 			"id": "incremental_swipes",
 			"title": "Windows incremental swipes (raw touchpad reader)",
 			"checks": [],
@@ -855,6 +861,12 @@
 			"title": "Screen-reader switch of the previews",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: Narrator and NVDA heard with the row checked and unchecked."
+		},
+		{
+			"id": "words_before_sending",
+			"title": "The last word corrected before Enter, Tab or the shortcut that sends",
+			"checks": [],
+			"not_testable": "A person types in real applications and reads what they received, and the log withholds typed text; the order of the correction and of the key, the undo and the fields left alone are unit-tested (test_dictionary_layer_words, test_words)."
 		},
 		{
 			"id": "typography_while_typing",

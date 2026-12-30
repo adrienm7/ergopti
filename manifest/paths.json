@@ -269,6 +269,19 @@
 			"from": ["{keyviz}/src/web/keyviz.css"]
 		},
 		{
+			"to": "{lab.ui}/emoji_picker/emoji_catalogue.js",
+			"from": ["{packages}/features/touch-keyboard/src/common/emoji_catalogue.js"]
+		},
+		{
+			"to": "{lab.ui}/emoji_picker/data/_generated/emoji_data.js",
+			"from": ["{packages}/features/touch-keyboard/_generated/web/emoji_data.js"],
+			"generated": true
+		},
+		{
+			"to": "{lab.ui}/emoji_picker/data/locales",
+			"from": ["{packages}/features/touch-keyboard/catalog/common/emoji/names"]
+		},
+		{
 			"to": "{ergoptia.shared}/hotstrings/engine",
 			"from": ["{hotstrings}/src/common"]
 		},
@@ -644,6 +657,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.shared}/dictionary/data/coarse_words.json",
+			"from": ["{dictionary.package}/_generated/common/data/coarse_words.json"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.shared}/dictionary/engine/words/data/unicode_classes.lua",
 			"from": ["{dictionary.package}/_generated/common/engine/words/data/unicode_classes.lua"],
 			"generated": true
@@ -656,6 +674,11 @@
 		{
 			"to": "{ergoptia.windows}/dictionary/engine/learned_addresses.ahk",
 			"from": ["{dictionary.package}/_generated/windows/engine/learned_addresses.ahk"],
+			"generated": true
+		},
+		{
+			"to": "{ergoptia.windows}/dictionary/engine/written.ahk",
+			"from": ["{dictionary.package}/_generated/windows/engine/written.ahk"],
 			"generated": true
 		},
 		{
@@ -771,6 +794,22 @@
 		{
 			"to": "{ergoptia.linux}/apps/strings.lua",
 			"from": ["{apps.package}/src/linux/strings.lua"]
+		},
+		{
+			"to": "{ergoptia.shared}/clipboard/clipboard.json",
+			"from": ["{clipboard.package}/catalog/common/clipboard.json"]
+		},
+		{
+			"to": "{ergoptia.shared}/clipboard/engine",
+			"from": ["{clipboard.package}/src/common"]
+		},
+		{
+			"to": "{lab.ui}/clipboard_history",
+			"from": ["{clipboard.package}/src/web/clipboard_history"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/clipboard/history_vectors.json",
+			"from": ["{clipboard.package}/tests/common/unit/history_vectors.json"]
 		},
 		{
 			"to": "{ergoptia.windows}/clipboard",
@@ -953,6 +992,10 @@
 			"from": ["{actions}/src/macos/engine/ai_actions.lua"]
 		},
 		{
+			"to": "{ergoptia.macos}/gestures/adapters/search_timers.lua",
+			"from": ["{actions}/src/macos/adapters/search_timers.lua"]
+		},
+		{
 			"to": "{ergoptia.macos}/shortcuts/adapters/apple_shortcuts.lua",
 			"from": ["{actions}/src/macos/adapters/apple_shortcuts.lua"]
 		},
@@ -1098,6 +1141,10 @@
 		{
 			"to": "{ergoptia.shared}/tests/corpus/keyboard_map",
 			"from": ["{keyboard.package}/tests/common/unit/keyboard_map"]
+		},
+		{
+			"to": "{ergoptia.shared}/tests/corpus/emoji_picker",
+			"from": ["{keyboard.package}/tests/common/unit/emoji_picker"]
 		},
 		{
 			"to": "{ergoptia.shared}/tests/corpus/keymap_layers",

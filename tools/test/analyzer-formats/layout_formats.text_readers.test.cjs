@@ -113,22 +113,22 @@ function xkbBrackets() {
 			{ what: 'keysym', detail: `AC01:${sym}` }
 		]);
 
-	// The accents a dead key composes, and what it types alone.
+	// The accents a dead key composes, and what it types alone, as X11 does.
 	const accents = [
 		['grave', 'a', 'à', '`'],
-		['acute', 'a', 'á', '´'],
+		['acute', 'a', 'á', "'"],
 		['circumflex', 'a', 'â', '^'],
 		['tilde', 'n', 'ñ', '~'],
 		['macron', 'a', 'ā', '¯'],
 		['breve', 'a', 'ă', '˘'],
 		['abovedot', 'z', 'ż', '˙'],
-		['diaeresis', 'u', 'ü', '¨'],
-		['abovering', 'a', 'å', '˚'],
+		['diaeresis', 'u', 'ü', '"'],
+		['abovering', 'a', 'å', '°'],
 		['doubleacute', 'o', 'ő', '˝'],
 		['doublegrave', 'a', 'ȁ'],
 		['invertedbreve', 'a', 'ȃ'],
-		['belowdot', 'a', 'ạ'],
-		['belowcomma', 's', 'ș'],
+		['belowdot', 'a', 'ạ', '\u0323'],
+		['belowcomma', 's', 'ș', ','],
 		['cedilla', 'c', 'ç', '¸'],
 		['ogonek', 'a', 'ą', '˛'],
 		['caron', 'c', 'č', 'ˇ']

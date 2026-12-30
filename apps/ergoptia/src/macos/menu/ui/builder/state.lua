@@ -385,13 +385,8 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				disabled_apps = state.hotstrings_disabled_apps,
 				personal_only_apps = state.hotstrings_personal_only_apps,
 			} },
-			{ fn = "set_dictionary_settings",         val = {
-				autocorrect = state.dictionary_autocorrect,
-				completion = state.dictionary_completion,
-				learn = state.dictionary_learn,
-				languages = state.dictionary_languages,
-				disabled_apps = state.dictionary_disabled_apps,
-			} },
+			{ fn = "set_dictionary_settings",
+				val = require("dictionary.engine.menu_state").of_state(state) },
 		}) do
 			try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)
 		end
@@ -767,6 +762,9 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 	if capsword and (state[capsword.IDLE_KEY] ~= nil or state[capsword.TERMINATORS_KEY] ~= nil
 		or state[capsword.POINTER_KEY] ~= nil or state[capsword.KEYS_KEY] ~= nil) then
 		try_exact("shortcuts", "capsword_auto_off.apply_state", core_mods.capsword_auto_off.apply_state, state)
+	end
+	if core_mods.clipboard_history then
+		try_exact("clipboard", "clipboard_history.apply_state", core_mods.clipboard_history.apply_state, state)
 	end
 	if core_mods.dyn_hot_mod then
 		if state.dynamichotstrings_user_code_time_activation_seconds ~= nil then

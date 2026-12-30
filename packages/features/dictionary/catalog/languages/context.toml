@@ -76,6 +76,24 @@ margin_bound = { quiet = 8, normal = 0, eager = -5 }
 # The same for a verb after « tu » or a noun after « des », with more exceptions.
 margin_agreed = { quiet = 25, normal = 15, eager = 10 }
 min_stem = 2
+# A verb that does not agree with its subject (« tu a ») gives way to the form
+# that does when that form is this much likelier around it, unless another
+# correction names another word (« s’il vois plaît » is « vous »).
+margin_conjugated = { quiet = 8, normal = 4, eager = 0 }
+# The same where the subject opens its clause right before the verb (« he want »).
+margin_opened = { quiet = 8, normal = 4, eager = 0 }
+# And where the subject is a noun: « la voiture vont ».
+margin_noun = { quiet = 12, normal = 5, eager = 0 }
+# And where words call for the other mood: « il faut que tu fais ».
+margin_called = { quiet = -50, normal = -60, eager = -70 }
+# What a subject and the verb that helps tell of an ending: « elle est parti ».
+margin_told = { quiet = -20, normal = -30, eager = -34 }
+# What an article asks of the word after its noun: « des voitures rouge ». Many
+# nouns stand there too and stay as they are (« des sacs plastique »).
+margin_grouped = { quiet = 60, normal = 50, eager = 45 }
+# What another form of a word needs besides where the rules find the typed one
+# right: « bien que je n’aie rien ».
+margin_kept = { quiet = 0, normal = 0, eager = 0 }
 # They win over an unlike word that fits this much better.
 homophone_ahead = 8
 # And over the same word with its accents by this much (« tu mange » is « tu
@@ -259,25 +277,108 @@ vocabulary = { max_words = 25000, min_count_unlisted = 60 }
 chatty = ["je", "j’", "tu", "t’", "moi", "toi", "on", "vous", "mon", "ma", "mes", "ton", "ta", "tes", "oui", "non", "merci", "salut", "bonjour"]
 ligature = true
 abbreviations = ["ajd", "auj", "bcp", "bg", "bjr", "bsr", "cc", "cdd", "cdi", "dl", "go", "hs", "ht", "jsp", "jtm", "ko", "mdp", "mdr", "mo", "msg", "nb", "np", "oklm", "osef", "pb", "pcq", "pk", "pp", "pq", "ptdr", "ptn", "qcm", "qd", "qqch", "qqn", "rdv", "rh", "rtt", "slt", "stp", "svp", "tel", "tg", "tkt", "tlm", "tt", "ttc", "yt"]
+# Forms nobody writes on purpose, and what they always stand for.
+shorthands = ["faisez faites", "disez dites", "croivent croient"]
 # As accent_seldom, for a short word that no next one explains yet (« ca »).
 accent_seldom_brief = 9
 margin_homophone = { quiet = 55, normal = 42, eager = 32 }
 margin_real = { quiet = 35, normal = 26, eager = 20 }
 margin_mixed = { quiet = 51, normal = 32, eager = 22 }
+# « bien que je n’aie rien »: a right form that is seldom written loses to no other one.
+margin_kept = { quiet = 14, normal = 14, eager = 14 }
+# « je sommes », « vous manger »: each person has its own form, so little else can be meant.
+margin_opened = { quiet = 0, normal = -15, eager = -20 }
 homophones = ["et est es", "on ont", "son sont", "ces ses", "ce se", "ça sa", "ma", "ou où", "a à", "la là", "peu peux peut", "leur leurs", "quel quelle quels quelles", "tout tous", "sur sûr", "du dû", "mai mais mes", "quand quant", "voie voix vois voit"]
 chosen_endings = ["é ée", "és ées", "i ie", "is ies", "u ue", "us ues"]
+# The endings that tell the gender and the number: a subject and the verb that
+# helps choose between them (bound_by), though they may sound apart. The first line
+# that gives a word is the one: « pris » is « prises », not « pries ».
+told_endings = ["er ère ers ères", "é ée és ées er ez", "eul eule euls eules", "ir ire irs ires", "ble bles", "que ques", "ste stes", "ute utes", "eune eunes", "ide ides", "ile iles", "uge uges", "is ise ises", "i ie is ies", "u ue us ues", "it ite its ites", "rt rte rts rtes", "nt nte nts ntes", "nd nde nds ndes", "al ale aux ales", "eux euse euses", "if ive ifs ives", "ain aine ains aines", "on onne ons onnes", "en enne ens ennes", "el elle els elles", "eau elle eaux elles", "lle lles"]
+# These agree with nothing, though they could: « elle est fort jolie ».
+told_not = ["fort", "tout", "net", "court", "haut", "bas", "ouais", "ensuite", "ensemble", "suite", "vite", "tant", "bon", "entendu", "non"]
+# Other endings of one word, for the forms offered on the word at the cursor.
+other_endings = ["- s", "- x", "er é ée és ées ant", "er ère ers ères"]
 silent_endings = ["- s x t d e es ent", "er é ée és ées ez ai", "ais ait aient", "is it i ie ies", "us ut u ue ues"]
 # After these verbs only one of those endings is ever written: « vous avez
 # mangé », « tu n’es pas allé », « elle veut manger ». One line of words for each
-# line of endings. Two words joined by « _ » tell more together: « elle est partie ».
-bound_endings = ["é ée és ées", "er", "e", "es"]
-bound_by = ["ai as a avons avez ont avais avait avions aviez avaient aurai auras aura aurons aurez auront aurais aurait auraient avoir ayant suis es est sommes êtes sont étais était étions étiez étaient sera serait seront seraient été étant", "vais vas va allons allez vont allais allait allaient peux peut pouvons pouvez peuvent pourrais pourrait veux veut voulons voulez veulent voudrais voudrait dois doit devons devez doivent devrais devrait faut faudrait pour sans", "elle_est elle_était elle_sera elle_serait elle_soit", "elles_sont elles_étaient elles_seront elles_seraient"]
+# line of endings. Up to four words joined by « _ » tell more together, gender too:
+# « elle est partie ». There a noun is its pronoun (noun_subjects), what parts them
+# is left out (negations), and « ^ » is the start of a sentence: « les photos que
+# j’ai prises » is no « j’ai pris ».
+bound_endings = ["é ée és ées", "er", "e", "es", "é i u pris mis quis ssis gris clus t d l eux oux f n", "é i u", "ée ie ue", "é er i u is us t d l f n", "é ée i ie u ue t te"]
+bound_by = ["ai as a avons avez ont avais avait avions aviez avaient aurai auras aura aurons aurez auront aurais aurait auraient avoir ayant suis es est sommes êtes sont étais était étions étiez étaient sera serait seront seraient été étant", "vais vas va allons allez vont allais allait allaient peux peut pouvons pouvez peuvent pourrais pourrait veux veut voulons voulez veulent voudrais voudrait dois doit devons devez doivent devrais devrait faut faudrait pour sans", "elle_est elle_était elle_sera elle_serait elle_soit elle_a_été elle_avait_été", "elles_sont elles_étaient elles_seront elles_seraient elles_soient elles_ont_été", "il_est il_était il_sera il_serait il_soit il_a_été", "^_j’_ai ^_tu_as ^_il_a ^_elle_a ^_on_a ^_nous_avons ^_vous_avez ^_ils_ont ^_elles_ont ^_@_a ^_@s_ont ^_j’_avais ^_tu_avais ^_il_avait ^_elle_avait ^_on_avait ^_nous_avions ^_vous_aviez ^_ils_avaient ^_elles_avaient", "elle_s’_est", "c’_est c’_était", "@_est @_était @_sera qui_est qui_était"]
 # The same for a verb after its subject and a noun after a plural: « tu manges »,
 # « il peut », « ils mangent », « je fais », « des voitures », « ils sont partis ».
 # An ending « - » is none: « un chiens » has one too many. « nous » and « vous »
 # are left out: « je veux vous parler ».
 agreed_endings = ["s x z", "-", "s x", "t e a d", "nt", "e is us ds ts rs ns x ai", "s x z", "s x"]
-agreed_by = ["les", "un une ce cette chaque le la ma ta sa notre votre", "tu", "il elle on", "ils elles", "je j’", "des ces mes tes ses nos vos plusieurs quelques deux trois quatre leurs", "sont sommes étaient étions seront"]
+agreed_by = ["les", "un une ce cette chaque le la ma ta sa notre votre", "tu", "il elle on", "ils elles", "je j’", "des ces mes tes ses nos vos plusieurs quelques deux trois quatre leurs", "sont sommes étaient étions seront nous_sommes nous_étions nous_serons ils_sont ils_étaient ils_seront @s_sont @s_étaient @s_seront"]
+# Conjugation, the same in every engine (Conjugations.java): the verb right
+# after its subject takes the person of that subject, « tu a fait » is « tu as
+# fait », « ils est » is « ils sont ». One line of subjects for each person.
+# « @ » is a noun that is a subject and tells no gender, « @s » one in the plural
+# (noun_subjects).
+conjugation_persons = ["je j’", "tu", "il elle on @", "nous", "vous", "ils elles @s"]
+# These are as often what the verb is done to (« il nous a dit »): they are
+# subjects only where a sentence starts, or after one of the words below.
+conjugation_openers = ["nous", "vous"]
+conjugation_opens_after = ["mais", "si", "quand", "donc", "car", "que", "qu’", "lorsque", "puisque", "parce", "alors", "puis", "où", "dont"]
+# After these « nous » may be no subject still: « ce que nous dit la voisine » is
+# right, « que nous avont » is not.
+conjugation_object_after = ["que", "qu’", "dont", "où"]
+# After these a subject is none: « avec elle », « il s’est tu », « a-t-il ». A verb
+# before it is none either: « vas-tu travailler ».
+conjugation_not_after = ["t", "à", "de", "pour", "avec", "chez", "sans", "par", "sur", "sous", "contre", "vers", "entre", "envers", "après", "avant", "selon", "malgré", "dès", "derrière", "devant", "parmi", "est", "es", "était", "étais", "suis", "sont", "êtes", "sommes"]
+# What may stand between the subject and its verb: « tu ne l’as », « je vous ai ».
+conjugation_between = ["ne", "n’", "me", "m’", "te", "t’", "se", "s’", "le", "la", "les", "l’", "lui", "leur", "y", "en", "nous", "vous"]
+# A word that loses its vowel before one: « je » is never before « ai », « j’ »
+# never before « suis », « il ne es » is no « il n’est ».
+conjugation_elided = ["je j’", "ne n’", "me m’", "te t’", "se s’", "le l’", "la l’"]
+conjugation_vowels = ["a", "e", "i", "o", "u", "y", "h"]
+# The forms of a verb, one for each person. « a|b »: both are right, the first is
+# written for a wrong one; « * »: that person is left alone. A form two verbs share
+# (« suis ») is right for both: « tu suis » is never « tu es ».
+# After « / » the same forms in the mood that « il faut que » calls for.
+conjugation_verbs = ["suis es est sommes êtes sont / sois sois soit soyons soyez soient", "ai as a avons avez ont / aie aies ait ayons ayez aient", "vais vas va allons allez vont / aille ailles aille allions alliez aillent", "fais fais fait faisons faites font / fasse fasses fasse fassions fassiez fassent", "peux|puis peux peut pouvons pouvez peuvent / puisse puisses puisse puissions puissiez puissent", "veux veux veut voulons voulez veulent / veuille veuilles veuille voulions vouliez veuillent", "dois dois doit devons devez doivent / doive doives doive devions deviez doivent", "sais sais sait savons savez savent / sache saches sache sachions sachiez sachent", "dis dis dit disons dites disent / dise dises dise disions disiez disent", "vois vois voit voyons voyez voient / voie voies voie voyions voyiez voient", "viens viens vient venons venez viennent / vienne viennes vienne venions veniez viennent", "reviens reviens revient revenons revenez reviennent / revienne reviennes revienne revenions reveniez reviennent", "deviens deviens devient devenons devenez deviennent / devienne deviennes devienne devenions deveniez deviennent", "tiens tiens tient tenons tenez tiennent / tienne tiennes tienne tenions teniez tiennent", "prends prends prend prenons prenez prennent / prenne prennes prenne prenions preniez prennent", "comprends comprends comprend comprenons comprenez comprennent / comprenne comprennes comprenne comprenions compreniez comprennent", "apprends apprends apprend apprenons apprenez apprennent / apprenne apprennes apprenne apprenions appreniez apprennent", "mets mets met mettons mettez mettent / mette mettes mette mettions mettiez mettent", "permets permets permet permettons permettez permettent / permette permettes permette permettions permettiez permettent", "crois crois croit croyons croyez croient / croie croies croie croyions croyiez croient", "suis suis suit suivons suivez suivent / suive suives suive suivions suiviez suivent", "vis vis vit vivons vivez vivent / vive vives vive vivions viviez vivent", "lis lis lit lisons lisez lisent / lise lises lise lisions lisiez lisent", "écris écris écrit écrivons écrivez écrivent / écrive écrives écrive écrivions écriviez écrivent", "bois bois boit buvons buvez boivent / boive boives boive buvions buviez boivent", "reçois reçois reçoit recevons recevez reçoivent / reçoive reçoives reçoive recevions receviez reçoivent", "connais connais connaît connaissons connaissez connaissent / connaisse connaisses connaisse connaissions connaissiez connaissent", "pars pars part partons partez partent / parte partes parte partions partiez partent", "sors sors sort sortons sortez sortent / sorte sortes sorte sortions sortiez sortent", "dors dors dort dormons dormez dorment / dorme dormes dorme dormions dormiez dorment", "sens sens sent sentons sentez sentent / sente sentes sente sentions sentiez sentent", "sers sers sert servons servez servent / serve serves serve servions serviez servent", "cours cours court courons courez courent / coure coures coure courions couriez courent", "meurs meurs meurt mourons mourez meurent / meure meures meure mourions mouriez meurent"]
+# The same as endings: the first is what the verb ends with, « * » for any verb,
+# then the ending for each person; « ?e »: an ending only told, never written.
+# « tu mange » is « tu manges », « je mangeait » is « je mangeais », « tu sera »
+# is « tu seras ». The first person of the future is left alone: « tu voudrai »
+# may be « voudras » or « voudrais ».
+conjugation_endings = ["er e es e ons ez ent / e es e ions iez ent", "ger ge ges ge geons gez gent / ge ges ge gions giez gent", "cer ce ces ce çons cez cent / ce ces ce cions ciez cent", "ir is is it issons issez issent / isse isses isse issions issiez issent", "oyer oie oies oie oyons oyez oient / oie oies oie oyions oyiez oient", "uyer uie uies uie uyons uyez uient / uie uies uie uyions uyiez uient", "dre ds ds d dons dez dent / de des de dions diez dent", "* * ais ait ions iez aient", "* ais * * ions iez aient", "* * as a ons ez ont"]
+# A participle agrees with what was named before its subject: « les photos que
+# j’ai prises ». Its endings, the words before it, and those that name nothing
+# (« parce qu’on a fait »).
+object_endings = ["ée", "és", "ées", "ie", "ies", "ue", "ues", "us", "ite", "its", "ites", "ise", "ises", "erte", "erts", "ertes", "orte", "orts", "ortes", "inte", "ints", "intes"]
+object_by = ["que_j’_ai", "que_j’_avais", "que_j’_aurais", "que_tu_as", "que_tu_avais", "que_tu_aurais", "qu’_il_a", "qu’_il_avait", "qu’_il_aurait", "qu’_elle_a", "qu’_elle_avait", "qu’_elle_aurait", "qu’_on_a", "qu’_on_avait", "qu’_on_aurait", "que_nous_avons", "que_nous_avions", "que_nous_aurions", "que_vous_avez", "que_vous_aviez", "que_vous_auriez", "qu’_ils_ont", "qu’_ils_avaient", "qu’_ils_auraient", "qu’_elles_ont", "qu’_elles_avaient", "qu’_elles_auraient"]
+object_not_after = ["parce", "dit", "dis", "disent", "disait", "dire", "crois", "croit", "croient", "pense", "penses", "pensent", "sais", "sait", "savent", "savais", "savait", "est", "était", "alors", "dès", "depuis", "après", "avant", "sans", "pour", "sûr", "sûre", "certain", "fait", "vrai", "fois", "maintenant", "espère", "vois", "voit"]
+# Never corrected so when a small word parts it from its subject: « on nous ont… »
+# was « on nous on… ».
+conjugation_kept_apart = ["ont"]
+# The subject is after its verb: « as-tu », « a-t-il ».
+conjugation_inverted = ["t", "je", "tu", "il", "elle", "on", "nous", "vous", "ils", "elles"]
+# After these the verb may be in either mood: « je sais qu’il est », « qu’il soit ».
+conjugation_moods_after = ["que", "qu’"]
+# The pronoun that stands for a noun, then the articles that make it so; « + »: only
+# before a consonant (« mon père » is « il », « mon amie » is « elle »). A noun
+# counts at the start of a sentence or after noun_subjects_after: elsewhere another
+# word may be the subject (« la mère des enfants est »).
+noun_subjects = ["il le un ce cet mon+ ton+ son+", "elle la une cette ma ta sa", "@ l’ mon ton son notre votre leur chaque", "@s les des ces mes tes ses nos vos leurs plusieurs"]
+# The pronoun, alone and in the plural, of the nouns whose article tells no gender
+# (« les filles »): « - » and an ending, or a whole noun, which wins over the endings.
+# The last line has those of both genders.
+# Counted in the texts of the word model after « une », « la » or « un », « le ».
+noun_genders = ["elle elles -tion -sion -xion -aison -ité -ette -ance -ence -ure -ie -euse -trice -enne -elle -ante -ente -esse -ée -ade -tude abeille affaire affiche aide aiguille aile aire alerte alternative amende amitié ampoule analyse anecdote angoisse annonce app approche archive arme artère astuce attaque atteinte autoroute autruche avenue bagarre bague baleine balle banane bande banderole banlieue bannière banque barre barrière base bataille beauté berge bibliothèque bière blague blogosphère boisson bombe borne botte boucle boue boule bourse bouteille boutique boîte branche brique bulle bête bêtise cabane cabine cage caisse campagne caméra capitale caractéristique caravane carcasse carotte carrière carte case caserne casserole caste catastrophe cause caverne cellule cendre cerise chaine chaise chambre chanson charge chatte chaîne chemise chenille cheville chose chronique chute chèvre cible cigale cigogne citrouille cité classe clause clef clinique cloche clé collecte colline colonne commande communauté comète conquête consigne contrainte controverse copine coquille corde corne couche couleur coupe cour couronne course coutume crainte cravate crise crotte cuillère cuisine cuisse cyberattaque céréale côte dalle dame danse date demande dent dette devise diaspora difficulté digue directive discipline dispute douane douleur drogue décharge découverte défense démarche dépense dépouille dépêche dérive eau empreinte enceinte enquête entreprise erreur espèce excuse fable faille faillite famille faute faveur façon femme fenêtre ferme feuille fiche figue file filiale fille fin firme flamme fleur flèche foire force forme formule fortune forêt fosse foudre fourmi fraise fraude fresque friandise frontière fuite fève fête gare geôle girafe glace gorge goutte graine grenouille grimace grotte grue grève guerre guirlande guitare guêpe haine hanche hausse hauteur herbe histoire horde hypothèse héroïne icône idole ile image infirmière initiative injustice insulte interface jambe jupe lacune lampe langue lanterne larme larve lenteur lentille lettre leçon liberté ligne limace limite liste loi louange lumière lutte lèvre légende machine main maison maman mandarine mangue manif manière manoeuvre manœuvre marchandise marche marge marque mascotte masse matière matraque menace mer merveille milice mine minute molécule montagne moto mouche mule multinationale muraille musique mère médaille mémoire métaphore méthode métropole nappe neige noce norme note nouveauté nuit odeur offense offre ombre onde opinion orange oreille origine page pancarte panne parole particule pastèque patate patrouille patte paume pause peau peine pente perle personne perspective perte peur phase photo phrase pierre pilule piqûre pirogue piste pizza pièce place plage plaine plainte planche planète plaque plate plateforme plume poche pointe poire police politique polémique pomme pompe poule poursuite pratique preuve prise prison prisonnière prière problématique profondeur propriété prothèse protéine province prune puce pyramide pâte période pêche queue race racine radio rafale rafle raison recherche reine religion relique remarque rencontre requête ressource retraite revue rive rivière robe roche roue route ruche rue ruine rumeur règle récolte récompense réforme région réplique réponse république réserve réunion réussite révolte saison salle salope sandale saucisse saveur scène secousse selle semaine seringue sirène société soeur somme sorte sottise soupe source sphère statistique statue succursale surface surprise suspicion sœur table tache tactique taille tante tarte tartine tasse taxe technique tempête tentative tente tenue terrasse terre thèse toile tomate tombe tonne tortue touche trace tranche tribu tribune troupe trousse tuile tulipe tâche tête union urne usine vache vague valeur valise vanne vapeur variété veine vente verrue vertu veste victime victoire vidéo vie villa ville virgule visite vitamine vitre vitrine volaille zone âme école église élite émeute énigme épine époque épouse épreuve équipe étagère étape étoile étude île œuvre", "il ils -ment -age -eau -ier -ien -isme -teur -ard -oir -et -al bastion comité cyanure dinosaure foie grade génie incendie invité lycée mausolée messie murmure musée parapluie retraité selfie silence sosie squelette stade traité trophée violoncelle zombie augure cookie hydrocarbure renne cours vermicelle apogée", "@ @s pygmée athée camarade hippie malade maure nomade rebelle"]
+noun_subjects_after = ["que", "qu’", "si", "quand", "mais", "car", "donc", "lorsque", "puisque"]
+# Nouns that tell no number (« la plupart sont »), and words that are none.
+noun_subjects_not = ["plupart", "moitié", "majorité", "partie", "tas", "dizaine", "quinzaine", "vingtaine", "trentaine", "centaine", "douzaine", "nombre", "foule", "millier", "ensemble", "groupe", "couple", "paire", "quart", "tiers", "reste", "série", "uns", "unes", "autres", "deux", "trois", "quatre"]
+# What parts a subject from its verb and tells nothing: « elle n’est pas partie ».
+negations = ["ne", "n’"]
+# What may stand between such a noun and its verb: « les gens se parlent », but
+# « les gens en noir ».
+noun_subjects_between = ["ne", "n’", "se", "s’", "me", "m’", "te", "t’"]
+# And after these it is in the second one: « il faut que tu fasses ».
+conjugation_second_after = ["faut_que", "faut_qu’", "faut_pas_que", "faut_pas_qu’", "faudrait_que", "faudrait_qu’", "faudra_que", "faudra_qu’", "fallait_que", "fallait_qu’", "veux_que", "veux_qu’", "veux_pas_que", "veux_pas_qu’", "veut_que", "veut_qu’", "veut_pas_que", "veut_pas_qu’", "voulez_que", "voulez_qu’", "veulent_que", "veulent_qu’", "voudrais_que", "voudrais_qu’", "voudrait_que", "voudrait_qu’", "voulais_que", "voulais_qu’", "voulait_que", "voulait_qu’", "aimerais_que", "aimerais_qu’", "aimerait_que", "aimerait_qu’", "préfère_que", "préfère_qu’", "souhaite_que", "souhaite_qu’", "peur_que", "peur_qu’", "pour_que", "pour_qu’", "avant_que", "avant_qu’", "afin_que", "afin_qu’", "sans_que", "sans_qu’", "^_bien_que", "^_bien_qu’", "quoique", "quoiqu’", "à_moins_que", "à_moins_qu’", "jusqu’_à_ce_que", "jusqu’_à_ce_qu’", "dommage_que", "dommage_qu’", "est_possible_que", "est_possible_qu’", "est_important_que", "est_important_qu’", "content_que", "content_qu’", "est_temps_que", "est_temps_qu’", "propose_que", "propose_qu’"]
 # These are pronouns after a subject, « ne » or « qui »: « je les mange ».
 articles = ["les", "la", "le"]
 # A question puts these after the verb: « as-tu mangé », « suis-je venu ».
@@ -314,6 +415,30 @@ margin_real = { quiet = 46, normal = 34, eager = 26 }
 margin_mixed = { quiet = 29, normal = 18, eager = 13 }
 homophones = ["your you’re", "its it’s", "their there they’re", "then than", "to too", "were we’re", "whose who’s", "lose loose", "of off", "hear here", "buy by", "right write", "affect effect", "passed past", "quite quiet", "weather whether"]
 silent_endings = ["- s", "- d"]
+# Written alone, these are always another word, whatever stands around: « u » is
+# « you », « i » is « I ». Only while the text is in this language.
+shorthands = ["u you", "i I"]
+# Conjugation, as for French. « it » is a subject only where a sentence starts:
+# « make it go ». After a helping verb the subject is part of a question: « does
+# he like », « if he were » is right too.
+conjugation_persons = ["i", "you", "he she it", "we", "they"]
+conjugation_openers = ["it"]
+# « he live » was often « he lived »: the form with « s » must be much likelier.
+margin_conjugated = { quiet = 16, normal = 12, eager = 8 }
+conjugation_not_after = ["and", "or", "nor", "to", "for", "with", "at", "from", "of", "about", "by", "on", "in", "into", "onto", "upon", "without", "behind", "near", "toward", "towards", "against", "between", "among", "around", "through", "over", "under", "after", "before", "like", "unlike", "except", "thank", "thanks", "do", "does", "did", "don’t", "doesn’t", "didn’t", "can", "can’t", "could", "couldn’t", "will", "won’t", "would", "wouldn’t", "shall", "should", "shouldn’t", "may", "might", "must", "is", "isn’t", "are", "aren’t", "was", "wasn’t", "were", "weren’t", "has", "hasn’t", "have", "haven’t", "had", "hadn’t", "am", "let", "make", "if", "wish", "than", "as"]
+conjugation_between = ["also", "always", "never", "often", "still", "just", "really", "usually", "sometimes", "already", "only", "even"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["am are is are are", "was|were were was|were were were", "have have has have have", "do do does do do", "don’t don’t doesn’t don’t don’t", "go go goes go go", "aren’t aren’t isn’t aren’t aren’t", "wasn’t|weren’t weren’t wasn’t|weren’t weren’t weren’t", "haven’t haven’t hasn’t haven’t haven’t"]
+# Only « he », « she » and « it » take an ending: « you guys » and « we humans »
+# are no verbs. « ~s|sh »: the verb ends with one of these (« watches », « rides »
+# is no « rid »).
+conjugation_endings = ["* ?y ?y ies ?y ?y", "~s|sh|ch|x|z|o ?- ?- es ?- ?-", "* ?- ?- s ?- ?-"]
+# Never made to agree: the helping verbs, words that follow a subject without
+# being its verb, and the verbs whose past is their bare form (« he beat her »).
+conjugation_kept = ["as", "so", "us", "if", "at", "in", "can", "could", "will", "would", "shall", "should", "may", "might", "must", "ought", "need", "dare", "better", "used", "and", "or", "but", "too", "alone", "himself", "herself", "itself", "who", "which", "that", "beat", "bet", "burst", "cast", "cost", "cut", "fit", "hit", "hurt", "let", "put", "quit", "read", "set", "shed", "shut", "split", "spread", "thrust"]
+conjugation_inverted = []
+conjugation_moods_after = []
 agreed_endings = ["s", "-"]
 agreed_by = ["these those many several", "a an every each"]
 sounds = ["f ph", "k c", "c ck", "k ck", "ie ei", "s c", "er or", "er ar", "ence ance", "ent ant", "able ible", "ee ea", "u oo", "y ie", "i y", "f gh", "sion tion", "j g", "z s", "w wh", "n kn", "r wr", "o oa", "ai ay", "cede ceed"]

@@ -4,27 +4,23 @@
  * ==============================================================================
  * MODULE: Generator Registry
  * DESCRIPTION:
- * The one list of every generator in the repo and the files it writes. Consumed
- * by `npm run gen` (run them all) and by the no-drift gate (snapshot exactly
- * what they touch, regenerate, diff, restore).
+ * The one list of every generator in the repo and the files it writes. Consumed by `npm run gen`
+ * (run them all) and by the no-drift gate (snapshot what they touch, regenerate, diff, restore).
  *
  * WHY OUTPUTS ARE DECLARED AND NOT GUESSED:
- * Some generators write far from any `_generated/` folder (build-domain.cjs
- * writes the menu manifest and `{docs}/architecture.md`), so a gate that
- * snapshots directories would overwrite those files and never restore them.
- * Each entry states its own outputs, measured by running the generator; one that
- * gains an output updates this list, and both consumers follow.
+ * Some generators write far from any `_generated/` folder (build-domain.cjs writes the menu
+ * manifest and `{docs}/architecture.md`), so a gate that snapshots directories would overwrite
+ * those files and never restore them. Each entry states its own outputs, measured by running the
+ * generator; one that gains an output updates this list, and both consumers follow.
  *
- * Register leaf generators only: build-domain.cjs is a build-and-validation
- * aggregate already covered separately by the JS suite. Registering it here
- * repeats its generators and its validation on every drift probe. Every output
- * has one execution owner; the architecture diagram runs after those owners.
+ * Register leaf generators only: build-domain.cjs is a build-and-validation aggregate the JS suite
+ * covers. Registering it here repeats its generators and its validation on every drift probe.
+ * Every output has one execution owner; the architecture diagram runs after those owners.
  *
  * PATHS ARE TEMPLATES:
  * An output may start with a manifest/paths.json id in braces
- * (`{ergoptia.windows}/_generated/x.ahk`); the registry expands it on load, so
- * every consumer still receives repository-relative paths and a folder move
- * edits the manifest, not this list.
+ * (`{ergoptia.windows}/_generated/x.ahk`); the registry expands it on load, so every consumer still
+ * receives repository-relative paths and a folder move edits the manifest, not this list.
  * ==============================================================================
  */
 
@@ -42,12 +38,8 @@ const { HOTSTRING_GENERATORS } = require('./hotstring-generators.cjs');
 const { SHORTCUT_GENERATORS } = require('./shortcut-generators.cjs');
 
 /**
- * @type {{script: string, outputs: string[], note?: string}[]}
- * `script` is relative to tools/, `outputs` to the repo root.
- */
-/**
- * What makes one mount pass regenerate before a commit: the manifest, the
- * generator and the source and mount folders of that pass.
+ * What makes one mount pass regenerate before a commit: the manifest, the generator and the
+ * source and mount folders of that pass.
  * @param {'sources' | 'generated'} pass The pass.
  * @returns {string[]}
  */
@@ -62,6 +54,7 @@ function mountInputs(pass) {
 	];
 }
 
+/** @type {{script: string, outputs: string[], note?: string}[]} paths from tools/ and the repo root */
 const GENERATORS = [
 	{
 		// First, so a generator reading a mounted path reads the package's bytes.
@@ -268,6 +261,10 @@ const GENERATORS = [
 			'{site_media}/film/captions.fr.vtt',
 			'{site}/content/data/_generated/film-captions.json'
 		]
+	},
+	{
+		script: 'codegen/metrics/codegen-finger-map.cjs',
+		outputs: ['{ergoptia.windows}/_generated/finger_map.ahk']
 	},
 	{
 		script: 'codegen/metrics/codegen-ledger-rows.cjs',
@@ -498,6 +495,13 @@ const GENERATORS = [
 			'{ergoptia.macos}/_generated/locale_table.lua',
 			'{ergoptia.linux}/_generated/locale_table.lua',
 			'{ergoptia.windows}/_generated/locale_table.ahk'
+		]
+	},
+	{
+		script: 'codegen/app/codegen-sent-secret-limits.cjs',
+		outputs: [
+			'{ergoptia.shared}/diagnostics/engine/reports/sent_secret_limits.lua',
+			'{ergoptia.windows}/_generated/sent_secret_limits.ahk'
 		]
 	},
 	{

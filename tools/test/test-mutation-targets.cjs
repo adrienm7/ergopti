@@ -154,8 +154,10 @@ function load_es_module(rel_path) {
 	const abs = path.resolve(__dirname, '../..', rel_path);
 	const src = source_text(abs).replace(/^export\s*\{([^}]*)\}\s*;?\s*$/m, 'module.exports = {$1};');
 	const mod = { exports: {} };
-	// eslint-disable-next-line no-eval
-	const fn = eval(`(function(module,exports,require,__filename,__dirname){${src}})`);
+	// The file's own name lets the coverage of the Node mutation lane place what runs here.
+	const fn = vm.compileFunction(src, ['module', 'exports', 'require', '__filename', '__dirname'], {
+		filename: abs
+	});
 	fn(mod, mod.exports, require, abs, path.dirname(abs));
 	return mod.exports;
 }
@@ -5824,9 +5826,10 @@ suite('26/ Shortcut Typing (clean text to keys)', () => {
 		assert.deepEqual(triggers(dotted), ['İ']);
 	});
 
-	test('expands the Ergopti sign level of a capital trigger', () => {
+	test('expands the Ergopti sign level of a capital trigger, and its sign as it is', () => {
 		const reg = build([["l'a", 'oui', auto]]);
-		assert.deepEqual(triggers(reg), ["l'a", "L'a", 'L' + NNBSP + '?A', 'L' + NBSP + '?A']);
+		assert.deepEqual(triggers(reg), ["l'a", "L'a", 'L' + NNBSP + '?A', 'L' + NBSP + '?A', "L'A"]);
+		assert.equal(typing.expand("L'A", reg), 'OUI');
 		assert.equal(typing.expand('L' + NNBSP + '?A', reg), 'OUI');
 		assert.equal(typing.expand('L' + NBSP + '?A', reg), 'OUI');
 		assert.equal(typing.expand("L'a", reg), 'Oui');

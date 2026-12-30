@@ -72,6 +72,7 @@ _SC_GroupBuilders() {
 		; « Anti-veille », in the « Actions et automatisations » section since
 		; 2026-12-20 (maintainer), built unchanged by shortcuts/engine/auto_click.ahk.
 		"keep_awake",         _MI_BuildKeepAwakeMenu,
+		"clipboard_history",  ClipboardHistory_BuildMenu,
 		ConfigLeaf.SCRIPT_CONTROL,     () => _SC_ScriptControlSubmenu(),
 		"personal_shortcuts", () => _SC_PersonalShortcutsSubmenu())
 }
@@ -831,6 +832,12 @@ ShortcutsScopeFollow(Changes, RebuildFn := 0) {
 	catch as Err {
 		Settled := false
 		LoggerError("Shortcuts", "CapsWord could not take the restored auto-off settings: {1}.", Err.Message)
+	}
+	; The clipboard section is of this scope: its history takes its limits at once.
+	try ClipboardHistory_Follow()
+	catch as Err {
+		Settled := false
+		LoggerError("Shortcuts", "The clipboard history could not take the restored settings: {1}.", Err.Message)
 	}
 	if !Settled {
 		LoggerError("Shortcuts", "The Shortcuts scope is written, but its keyboard slots could not follow live: reloading.")

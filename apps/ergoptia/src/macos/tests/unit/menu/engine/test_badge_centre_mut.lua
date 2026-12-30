@@ -52,6 +52,15 @@ helpers.describe("badge centre: exact places", function()
 		assert_pair(0, "clamped", "half a point short", Centre.pill_x(103, 22, 60, 250))
 	end)
 
+	helpers.it("sizes the image up to the right edge of the centered pill", function()
+		-- 459 / 2 - 22 + 74 / 2 = 244.5 (issue 122)
+		helpers.assert_eq(Centre.image_reaching(459, 22, 74), 245)
+		helpers.assert_eq(Centre.image_reaching(260, 22, 74), 145)
+		for _, bad in ipairs({ -1, 0, NAN, "300", 4000.5 }) do
+			helpers.assert_eq(Centre.image_reaching(bad, 22, 74), 0, tostring(bad))
+		end
+	end)
+
 	helpers.it("forgives a rounding error of a billionth of a point, no more", function()
 		assert_pair(0, nil, "at the tolerance", Centre.pill_x(0, 1e-9, 0, 10))
 		assert_pair(0, "clamped", "past the tolerance", Centre.pill_x(0, 2e-9, 0, 10))

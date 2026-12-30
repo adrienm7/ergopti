@@ -399,7 +399,9 @@ function M.retire(path)
 	local journal = path .. JOURNAL_SUFFIX
 	return owned(path, function()
 		local receipt, _, loaded = load_journal(path)
-		if not loaded or (receipt and receipt.phase ~= "settled") then return false end
+		if not loaded then return false end
+		if receipt == nil then return true end
+		if receipt.phase ~= "settled" then return false end
 		return FileSystem.remove_exact(journal) == true
 	end)
 end

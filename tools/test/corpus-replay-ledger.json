@@ -1,5 +1,5 @@
 {
-	"_comment": "The shared tables an OS does not replay, by reason (test-corpus-replayed.cjs). It only shrinks: replay a table on the OS named, then take its line away. to_replay is owed work and to_decide an open question, not a justification.",
+	"_comment": "The shared tables an OS does not replay, by reason (test-corpus-replayed.cjs). It only shrinks: replay a table on the OS named, then take its line away.",
 	"reasons": {
 		"shared_page": {
 			"why": "A shared page or a build tool holds this code, once for every OS, and a JS check replays it.",
@@ -66,37 +66,26 @@
 					"windows",
 					"macos",
 					"linux"
-				],
-				"packages/services/clipboard/tests/common/unit/history_vectors.json": [
-					"windows",
-					"macos",
-					"linux"
 				]
 			}
 		},
-		"to_replay": {
-			"why": "The OS named implements the rule and does not replay the table yet.",
+		"one_reader": {
+			"why": "The OS named reads its settings through the shared TOML codec alone, which the codec suites hold: it has no scalar reader of its own to compare.",
 			"tables": {
-				"keystats/wpm_vectors.json": ["windows"],
-				"llm/ollama_pull_error_vectors.json": ["macos"],
-				"metrics/live_wpm_produced_text_vectors.json": ["macos"],
-				"tap_hold/key_pairs/owner_vectors.json": ["windows"]
+				"toml/coercion_vectors.json": ["linux"]
 			}
 		},
-		"to_decide": {
-			"why": "Found when this gate was written on 2026-12-24: nobody has said yet whether the OS named must replay it.",
+		"macos_facts": {
+			"why": "Only the macOS manual installation chooses among the archives of a release: Windows and Linux install the one file the shared release data names for them.",
 			"tables": {
-				"action_parameters/program_vectors.json": ["macos"],
-				"keystats/query_results.json": ["macos", "linux"],
-				"layer_editor/layer_keys.json": ["linux"],
-				"layouts/installed_record_outdated.json": ["macos", "linux"],
-				"layouts/source/context_emulation.json": ["windows"],
-				"menu_row_text_allowlist.json": ["windows"],
-				"native_presentations/original_captions.json": ["linux"],
-				"network/download_retry_vectors.json": ["windows", "macos"],
-				"shortcuts/physical_slots.json": ["windows"],
-				"toml/coercion_vectors.json": ["linux"],
 				"updater/release_archives.json": ["windows", "linux"]
+			}
+		},
+		"checked_from_tools": {
+			"why": "A check under tools/ replays the table on this OS's own program, which its suite cannot load: PowerShell and Python for the download retry, the rows the AutoHotkey sources declare for the menu texts.",
+			"tables": {
+				"menu_row_text_allowlist.json": ["windows"],
+				"network/download_retry_vectors.json": ["windows", "macos"]
 			}
 		}
 	}

@@ -35,8 +35,8 @@
 ---    middle), so it is only the first build's place. Once the open menu has
 ---    been measured (menu/ui/builder/badge_measure.lua), a build of the same
 ---    content centres the pill on the measured width (M.layout's menu_w), in an
----    image of the same width so the menu keeps that width; only the state
----    column on the image's left remains a constant.
+---    image that stays inside the measured title column so the menu keeps that
+---    width; only the state column on the image's left remains a constant.
 --- ==============================================================================
 
 local M = {}
@@ -177,8 +177,9 @@ end
 --- the trailing columns after the image and the pill's centre in the image is
 --- half of (image + trailing - left). The text frame is the pill's own, so the
 --- caption is centred inside the pill.
---- With the open menu's measured width, the pill is centred on it instead, in
---- an image of the same width (badge_centre.pill_x).
+--- With the open menu's measured width, the pill is centered on it instead
+--- (badge_centre.pill_x), in an image widened to hold it there when the rows
+--- were estimated narrower than AppKit drew them (badge_centre.image_reaching).
 --- @param widest number Widest root title, as the menu draws it, in points.
 --- @param has_submenu boolean Whether a root row opens a submenu.
 --- @param text_w number Width of the pill's text.
@@ -198,12 +199,13 @@ function M.layout(widest, has_submenu, text_w, menu_w)
 	local pill_x = (canvas_w + shift - pill_w) / 2
 	local placed_from = nil
 	if menu_w ~= nil then
+		canvas_w = math.max(canvas_w, BadgeCentre.image_reaching(menu_w, columns.left, pill_w))
 		local measured_x, why = BadgeCentre.pill_x(menu_w, columns.left, pill_w, canvas_w)
 		if measured_x == nil then
 			Logger.error(LOG, "The measured menu width cannot place the pill (%s); it keeps its estimated place.", tostring(why))
 		else
 			if why == "clamped" then
-				Logger.error(LOG, "The pill's image is too narrow to reach the middle of a %.1f-point menu.", menu_w)
+				Logger.error(LOG, "The measured %.1f-point menu is too narrow for its own pill.", menu_w)
 			end
 			pill_x, placed_from = measured_x, menu_w
 		end

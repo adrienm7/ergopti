@@ -351,6 +351,7 @@ const ADAPTER_FEATURES = [
 // Today's ui/ windows and files.
 const UI_FEATURES = [
 	['menu', /^(menu|tray_menu)$/],
+	['clipboard', /^clipboard_history$/],
 	['updater', /^(changelog|update_check|download_window|release_notes)$/],
 	['diagnostics', /^(healthcheck|field_check|error_dialog|console_window|log_openers)$/],
 	['settings', /^(config_cleanup|paths_editor|config_dir_picker|reload_refusal)$/],
@@ -371,7 +372,7 @@ const UI_FEATURES = [
 		'apps',
 		/^(app_chooser|bundled_apps|app_cloner_python_offer|desktop_application_resolution(_worker)?)$/
 	],
-	['keyboard', /^(virtual_hid_update|legacy_rules_cleanup)$/],
+	['keyboard', /^(virtual_hid_update|legacy_rules_cleanup|emoji_picker)$/],
 	['core/network', /^proxy_override$/],
 	[
 		'core/ui',

@@ -414,7 +414,7 @@ public class WordsTest extends Bench {
 		shot(fr, "bar_typing");
 		Assert.assertTrue(((RectF) g("nameBox")).isEmpty());
 		RectF first = (RectF) ((java.util.List) g("tipBoxes")).get(0);
-		Assert.assertTrue(first.left < 60 * 3);
+		Assert.assertTrue(first.left < ((RectF) g("hideBox")).right + 60 * 3);
 		RectF more = (RectF) g("moreBox");
 		ev(0, more.centerX(), more.centerY());
 		ev(1, more.centerX(), more.centerY());

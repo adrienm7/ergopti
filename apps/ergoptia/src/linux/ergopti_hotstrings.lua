@@ -569,32 +569,12 @@ local shutdown = ShutdownCoordinator.new({
 		{
 			name = "AI agent tools",
 			wait_for_ack = true,
-			stop = (function()
-				local resolved, connectors, stop
-				return function()
-					if not resolved then
-						resolved = true
-						connectors = package.loaded["ai.engine.agent.connectors"]
-						stop = connectors and connectors.shutdown
-					end
-					return not connectors or stop() == true
-				end
-			end)(),
+			stop = ShutdownCoordinator.stop_when_loaded(package.loaded, "ai.engine.agent.connectors"),
 		},
 		{
 			name = "desktop launch confirmations",
 			wait_for_ack = true,
-			stop = (function()
-				local resolved, opener, stop
-				return function()
-					if not resolved then
-						resolved = true
-						opener = package.loaded["apps.adapters.desktop_opener"]
-						stop = opener and opener.shutdown
-					end
-					return not opener or (type(stop) == "function" and stop() == true)
-				end
-			end)(),
+			stop = ShutdownCoordinator.stop_when_loaded(package.loaded, "apps.adapters.desktop_opener"),
 		},
 		{
 			name = "AI agent learning",
@@ -674,6 +654,14 @@ local shutdown = ShutdownCoordinator.new({
 			end,
 		},
 		{
+			-- Writes what is left of it, encrypted, before the loop ends.
+			name = "clipboard history",
+			stop = function()
+				local history = package.loaded["clipboard.engine.history_owner"]
+				if history then history.stop() end
+			end,
+		},
+		{
 			-- Started by the tap-hold manager on Wayland only; absent elsewhere.
 			name = "Wayland clipboard watch",
 			stop = function()
@@ -724,18 +712,7 @@ local shutdown = ShutdownCoordinator.new({
 		{
 			name = "managed HTTP transports",
 			wait_for_ack = true,
-			stop = (function()
-				-- Public exports cannot replace an already retained native debt.
-				local resolved, client, stop
-				return function()
-					if not resolved then
-						resolved = true
-						client = package.loaded["core.network.adapters.http_client"]
-						stop = client and client.shutdown
-					end
-					return not client or stop() == true
-				end
-			end)(),
+			stop = ShutdownCoordinator.stop_when_loaded(package.loaded, "core.network.adapters.http_client"),
 		},
 		{
 			name = "input capture gate",
@@ -1173,6 +1150,7 @@ local function main()
 
 	-- 8.1) Initialize the hotstring engine.
 	local engine = engine_mod.new()
+	require("hotstrings.engine.matcher.quiet_typing").install(function() return MagicKey.get() end)
 	-- The last word typed starts a new hotstring when nothing else does.
 	require("hotstrings.ui.hotstring_editor.opening").init(engine)
 	-- The AI's own typing context, fed by this engine's edits and read by the
@@ -1187,6 +1165,13 @@ local function main()
 	-- later (section 8.9), and a `local` declared after this closure would be
 	-- captured as a nil global instead — the trap this repo has hit three times.
 	local rebuild_tray_menu = nil
+
+	-- « Leave my text alone »: the action and the menu row share one switch.
+	require("hotstrings.engine.matcher.quiet_typing").follow(function(on)
+		local notice = require("core.i18n.engine.i18n").get(on and "notify.leave_text_alone_on" or "notify.leave_text_alone_off")
+		if notifier then notifier.send(notice, { level = "info", transient = true }) end
+		if rebuild_tray_menu then rebuild_tray_menu() end
+	end)
 
 	-- The rebuild is what makes a toggle visible. Without it the menu was drawn
 	-- once at startup and only ever redrawn by the updater's callback, so every
@@ -1547,10 +1532,13 @@ local function main()
 	-- A control can change while app ID and window title stay identical. Raw Tab
 	-- and pointer events therefore invalidate the AT-SPI verdict synchronously;
 	-- the periodic loop probes only after the desktop has consumed the event.
-	-- Says why text automation is open or withheld: the log, the diagnostics
-	-- page and a red tray row of a lasting condition.
+	-- Says why text automation is open or withheld: log, diagnostics page, tray row.
 	local TextAutomationStatus = require("platform.focus.text_automation_status")
-	privacy_owners.watch = require("clipboard.adapters.field_report").attach(require("platform.focus.atspi_focus_watch").new({ on_session_left = engine.forget_typed_word }))
+	privacy_owners.watch = require("clipboard.adapters.field_report").attach(require("platform.focus.atspi_focus_watch").new({
+		on_session_left = require("platform.input.home_row_stage").on_session_left(function()
+			engine.forget_typed_word()
+			require("clipboard.engine.history_owner").session_left()
+		end) }))
 	local secure_focus_guard = FocusGuard.new({
 		watch      = privacy_owners.watch,
 		detector   = secure_field_detector,
@@ -1914,6 +1902,7 @@ local function main()
 				buffer = engine:current_buffer(), at_boundary = engine:buffer_starts_at_word_boundary(),
 				terminator = ch, app_id = _cached_app_id, is_terminator = terminators_mod.is_terminator,
 				preview_showing = preview_was_showing, blocked = secure_focus_guard.blocks_text(),
+				learnable = _metrics_admitted,
 			})
 		end
 
@@ -2670,6 +2659,7 @@ local function main()
 			end
 		end
 		_undoable = after_space
+		if one_character and require("dictionary.engine.daemon_start").take_back() then return end
 
 		-- Backspace edits the buffer as it edited the text. An arrow and a
 		-- shortcut follow hotstrings.arrow_resets_word, shortcut_resets_word or,
@@ -2683,6 +2673,7 @@ local function main()
 			-- The typography layer keeps what it took from the buffer: it is told
 			-- which character went, or that the buffer had none left to give.
 			local erased = engine:current_buffer():match("[%z\1-\127\194-\244][\128-\191]*$")
+			require("dictionary.engine.dictionary_layer").erased()
 			engine:backspace()
 			require("hotstrings.engine.dynamic.typography.layer").erased(erased)
 		else
@@ -3131,6 +3122,8 @@ local function main()
 				function(destination) return injector.inject(1, "", false, nil, destination).ok == true end) then
 			_undoable = nil
 		end
+		-- Enter, Tab and the shortcut that sends correct the last word before they reach the application.
+		require("dictionary.engine.daemon_start").before_key(detail)
 		-- The layout emulation, after the actions the user bound on a key.
 		local emulated, emulated_repeat, emulated_release, emulated_hold = require("layouts.engine.registry.emulation").on_key(detail)
 		if emulated then
@@ -3191,51 +3184,11 @@ local function main()
 	-- The focus poll runs four times a second: on X11 it asks the server inside
 	-- this process (libxcb) instead of forking xdotool twice per poll.
 	if window_info and type(window_info.use_native_x11) == "function" then window_info.use_native_x11() end
-	-- Pointer distance and virtual-desktop changes are read from the X server:
-	-- the cursor's screen position (the pixels Windows and macOS store) and the
-	-- EWMH current desktop. Wayland grants no cursor position to a client; its
-	-- current workspace comes from sway, Hyprland or KWin when one runs. What
-	-- no source answers is said instead of a zero that looks measured. Bound
-	-- before the tray is built: its Metrics submenu names each source this
-	-- session lacks, and a tray drawn first showed the unbound tracker's raw
-	-- placeholder until something rebuilt the menu.
-	do
-		local sources = window_info and window_info.metrics_sources() or {}
-		keystats.bind_pointer_position(sources.pointer, sources.pointer and Monotonic.now_ms or nil,
-			not sources.pointer and "platform_reason.pointer_distance_needs_cursor_position" or nil)
-		local desktop, desktop_reason = sources.desktop, nil
-		if not desktop then
-			desktop, desktop_reason = require("gestures.adapters.workspace_switcher")
-				.current_workspace_source(Monotonic.now_ms)
-		end
-		if system_metrics then
-			system_metrics.bind_desktop_source(desktop,
-				not desktop and "platform_reason.desktop_changes_need_workspace_interface" or nil)
-		end
-		-- The diagnostics trail of the menu's « not measured » rows. Wayland
-		-- grants no client the cursor position or window geometry: that is the
-		-- platform's limit, an expected INFO, while an X11 session without them
-		-- lost a source it should have, a WARNING to investigate.
-		local platform_limit = require("core.ui.engine.display_server").is_wayland()
-		local note_unmeasured = platform_limit and Logger.info or Logger.warn
-		if not sources.pointer then
-			note_unmeasured(LOG, "Metrics: pointer distance is not measured in this session "
-				.. "(no X11 cursor position; Wayland exposes none to a client).")
-		end
-		if not desktop then
-			Logger.warn(LOG, "Metrics: desktop changes are not measured in this session "
-				.. "(no X11 desktop and no workspace interface: %s).", tostring(desktop_reason))
-		end
-		require("metrics.engine.system.topology_metrics").bind_topology_source(sources.topology,
-			not sources.topology and "platform_reason.window_topology_needs_x11" or nil)
-		if not sources.topology then
-			note_unmeasured(LOG, "Metrics: window topology is not measured in this session "
-				.. "(no X11 window geometry; Wayland exposes none to a client).")
-		end
-		-- A touchpad tap-to-click never reaches evdev as a button: the metrics
-		-- count the touches libinput turns into one, under the desktop's setting.
-		require("metrics.engine.tap_click_sources").bind(keystats, Monotonic.now_ms)
-	end
+	-- What the metrics read from the desktop session, bound before the tray is
+	-- built: its Metrics submenu names each source this session lacks, and a tray
+	-- drawn first showed the unbound tracker's raw placeholder.
+	require("metrics.engine.system.session_sources").bind({ window_info = window_info, keystats = keystats,
+		system_metrics = system_metrics, now_ms = Monotonic.now_ms })
 
 	BootProfiler.stage_done("callbacks")
 	-- 8.9) Start the tray menu if requested.
@@ -3843,6 +3796,19 @@ local function main()
 		updater.init({ on_available = on_available, is_paused = script_actions.is_paused,
 			on_checked = function() if rebuild_tray_menu then rebuild_tray_menu() end end })
 	end
+	-- What is copied from now on, encrypted on the disk. A failure costs the history
+	-- alone, never the keyboard.
+	if not opts.dry_run then
+		RuntimeGuard.call("clipboard history start", function()
+			require("clipboard.engine.history_owner").start({ foreground = function()
+				-- Asked now: the polled window may be a quarter of a second old.
+				local info = window_info and window_info.getFocused() or {}
+				local app = info.appId ~= "" and info.appId or _cached_app_id
+				return app, info.windowTitle or _polled_window.title
+			end, paused = script_actions.is_paused,
+				on_notice = function() if rebuild_tray_menu then rebuild_tray_menu() end end })
+		end)
+	end
 	-- The user's programmable personal source runs last among the services,
 	-- once everything it may require is initialized (Windows includes its
 	-- personal .ahk, macOS runs its personal_shortcuts.lua, the same way).
@@ -4345,13 +4311,10 @@ local function main()
 	-- them ({ergoptia.docs}/design/dictionary-autocorrect.md). A refusal leaves it off.
 	require("dictionary.engine.daemon_start").start({
 		engine = engine, defer = event_loop.defer, overlay = llm_overlay, prediction = prediction_engine,
-		focus_guard = secure_focus_guard, dry_run = opts.dry_run == true, refresh_menu = rebuild_tray_menu,
-		inject = function(erase, text, destination) return injector.inject(erase, text, false, nil, destination) end,
-		-- An accepted completion joins the typing ledger as the corrections do.
-		record_completion = function(typed, output, erase, category)
-			keystats.record_hotstring(_cached_app_id or "Unknown", typed, output, math.floor(Monotonic.now_ms()),
-				category, erase, false)
-		end,
+		focus_guard = secure_focus_guard, dry_run = opts.dry_run == true, injector = injector, keystats = keystats,
+		dyn_hotstrings = dyn_hotstrings, app_id = function() return _cached_app_id end, refresh_menu = rebuild_tray_menu,
+		learnable = function() return _metrics_admitted end,
+		preview_showing = function() return tooltip_preview ~= nil and tooltip_preview.is_offered() == true end,
 	})
 
 	require("hotstrings.engine.expander.reminder").start({ engine = engine, defer = event_loop.defer, caret_steps = injector.caret_steps, notifier = notifier })

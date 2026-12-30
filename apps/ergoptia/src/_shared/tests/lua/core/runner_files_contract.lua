@@ -5,7 +5,8 @@
 --- DESCRIPTION:
 --- Pins tests.lua.core.runner_files, the --files selection both Lua runners use
 --- for the tests of a change: listed modules in inventory order, path spellings
---- normalised, and a listed file the runner did not discover refused.
+--- normalized, and a listed file the runner did not discover refused. Pins too
+--- the order --shuffle draws; key_order_contract.lua pins the one of the keys.
 --- ==============================================================================
 
 local M = {}

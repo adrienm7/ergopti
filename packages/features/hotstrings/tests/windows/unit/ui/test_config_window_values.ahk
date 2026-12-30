@@ -87,6 +87,16 @@ _HWV_Defaults() {
 }
 Test("hotstring window values: the default is the file's own value, a section's first (hotstring-window-values)", _HWV_Defaults)
 
+; A section's name is any word the user chose: none is taken for « no section »,
+; « mutated » (the mutation tests' stand-in text) included.
+_HWV_DefaultsOfAnySection() {
+	Asked := []
+	Read(File, Section) => _HWV_WithFile(File, Asked, () => _HWV_Line(_HCW_TomlDefaults(_HWV_Common(), Section)))
+	for Name in ["s", "mutated", "my-words"]
+		AssertEqual("2|#222222|-|6", Read(_HWV_Values(1, "#111111", true, 5, Map(Name, _HWV_Values(2, "#222222", false, 6))), StrUpper(Name)), Name)
+}
+Test("hotstring window values: a section of any name has its own default (hotstring-window-values)", _HWV_DefaultsOfAnySection)
+
 _HWV_Overrides() {
 	global _HotstringsOverrides
 	Asked := []
@@ -143,6 +153,16 @@ _HWV_Resolved() {
 		[HotstringsResolve, (Args*) => (Calls.Push(_HUI_Join(Args)), "resolved")]], Body)
 }
 Test("hotstring window values: the value in use comes from its own source (hotstring-window-values)", _HWV_Resolved)
+
+; In a file of the user's too, a section of any name, « mutated » (the mutation
+; tests' stand-in text) included, gives its own values.
+_HWV_ResolvedOfAnySection() {
+	Asked := []
+	Read(File, Section) => _HWV_WithFile(File, Asked, () => _HWV_Line(_HCW_Resolve(_HWV_Personal(), Section)))
+	for Name in ["s", "mutated", "my-words"]
+		AssertEqual("2|#222222|1|6", Read(_HWV_Values(1, "#111111", false, 5, Map(Name, _HWV_Values(2, "#222222", true, 6))), StrUpper(Name)), Name)
+}
+Test("hotstring window values: a section of any name in the user's file has its own values (hotstring-window-values)", _HWV_ResolvedOfAnySection)
 
 
 
@@ -323,6 +343,16 @@ _HWV_PatchCommentedHeader() {
 		_HCW_BuildTomlMetaPatch("s", "delay", 0.5, "[_meta.sections.s]  # mine`npriority = 3`n[[s]]"))
 }
 Test("hotstring window values: a table whose header carries a comment is the one changed (commented-table-header)", _HWV_PatchCommentedHeader)
+
+; A table the file repeats is still the target after its first block: each
+; block gets the value once, and none loses it.
+_HWV_PatchRepeatedHeader() {
+	AssertEqual("[_meta]`ndelay = 0.500`n[_meta]`ndelay = 0.500`n[[s]]",
+		_HCW_BuildTomlMetaPatch("", "delay", 0.5, "[_meta]`ndelay = 1`n[_meta]`ndelay = 2`n[[s]]"))
+	AssertEqual("[_meta]`ndelay = 0.500`n[_meta]`npriority = 3`ndelay = 0.500",
+		_HCW_BuildTomlMetaPatch("", "delay", 0.5, "[_meta]`ndelay = 1`n[_meta]`npriority = 3"))
+}
+Test("hotstring window values: a repeated table keeps the value in each block (hotstring-window-values)", _HWV_PatchRepeatedHeader)
 
 _HWV_PatchFile() {
 	Calls := []

@@ -23,8 +23,8 @@ local NEVER = 1048576
 --- What each mistake costs here: all differ, so that one taken for another shows.
 local COSTS = { doubled = 5, swapped = 7, missing = 11, added = 13 }
 local BRUSHED, BESIDE = 3, 17
---- The most instructions of Lua 5.4 one question may take: it was 1,370,000 before the starts and the ends of the words
---- were kept, 210,000 since.
+--- The most instructions of Lua 5.4 one question may take: it was 1,370,000 while every start of a
+--- word was walked, 190,000 since the ends of the words are looked up.
 local MOST_INSTRUCTIONS = 250000
 local COUNT_EVERY = 100
 
@@ -90,6 +90,12 @@ local function cost_of(typed, word)
 	return cost[#typed][#word]
 end
 
+--- One spelling of a set of near words: the search promises which ones they are, not their order.
+local function sorted_text(out)
+	table.sort(out)
+	return table.concat(out, " ")
+end
+
 --- Every near word, « place:cost », by the definition.
 local function by_definition(typed, mistakes)
 	local out = {}
@@ -100,13 +106,13 @@ local function by_definition(typed, mistakes)
 			if cost < (mistakes + 1) * MISTAKE then out[#out + 1] = vocabulary:place_at_fold(position) .. ":" .. cost % MISTAKE end
 		end
 	end
-	return table.concat(out, " ")
+	return sorted_text(out)
 end
 
 local function found(typed, mistakes)
 	local out = {}
 	Distant.find(near, slip, COSTS, vocabulary, typed, mistakes, function(place, cost) out[#out + 1] = place .. ":" .. cost end)
-	return table.concat(out, " ")
+	return sorted_text(out)
 end
 
 -- Mistakes at the start, in the middle, at the end and on both sides; swaps, doubled letters, a letter written once

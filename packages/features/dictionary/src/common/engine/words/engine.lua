@@ -9,14 +9,15 @@
 --- engine on the drawn questions, on Lua 5.4 (macOS) and LuaJIT (Linux). One
 --- ranking serves the three: the score of a word in its context, minus what
 --- the mistakes between it and the typed letters cost. Places of words count
---- from 0, as in Java. Its parts are methods of one engine: suggest.lua,
---- edits.lua, splits.lua, judge.lua and mend.lua.
+--- from 0, as in Java. Its parts, listed below, are methods of one engine.
 --- ==============================================================================
 
 local Text = require("dictionary.engine.words.text")
 local Letters = require("dictionary.engine.words.data.letters")
 local Context = require("dictionary.engine.words.context")
 local Homophones = require("dictionary.engine.words.homophones")
+local Subjects = require("dictionary.engine.words.grammar.subjects")
+local Conjugations = require("dictionary.engine.words.grammar.conjugations")
 local Rules = require("dictionary.engine.words.data.rules")
 local Contest = require("dictionary.engine.words.contest")
 local Place = require("dictionary.engine.words.place")
@@ -31,9 +32,10 @@ M.ACCENT = U.ACCENT
 M.EDIT = U.EDIT
 M.SPLIT = U.SPLIT
 M.JOIN = U.JOIN
+M.GRAMMAR = U.GRAMMAR
 
 -- The parts of the engine, each a set of its methods; no two give one name.
-for _, part in ipairs({ "suggest", "edits", "splits", "judge", "mend" }) do
+for _, part in ipairs({ "suggest", "edits", "splits", "judge", "mend", "grammar.agree" }) do
 	for name, method in pairs(require("dictionary.engine.words." .. part)) do
 		assert(Engine[name] == nil, "two parts of the word engine name " .. name)
 		Engine[name] = method
@@ -61,6 +63,17 @@ local function pairs_of(rules, key)
 	return out
 end
 
+--- What each language writes short, and what it stands for.
+local function shorthands_of(rules, languages)
+	local shorthands = {}
+	for _, vocabulary in ipairs(languages) do
+		local whole = {}
+		for _, pair in ipairs(pairs_of(rules, "languages." .. vocabulary.language .. ".shorthands")) do whole[pair[1]] = pair[2] end
+		shorthands[vocabulary.language] = whole
+	end
+	return shorthands
+end
+
 --- @param letters table Letters.
 --- @param rules table Rules.
 --- @param languages table The vocabularies words are offered in.
@@ -70,8 +83,8 @@ end
 --- @return table
 function M.new(letters, rules, languages, guards, neighbors, user)
 	local self = setmetatable({
-		letters = letters, rules = rules, languages = languages, guards = guards, neighbors = neighbors,
-		user = user, names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {},
+		letters = letters, rules = rules, languages = languages, guards = guards, neighbors = neighbors, user = user,
+		names = {}, spellings = {}, sounds = {}, likelihood = {}, after_start = {}, grammar = true, coarse = {},
 	}, Engine)
 	local heads, cut = {}, {}
 	for _, vocabulary in ipairs(languages) do
@@ -87,7 +100,10 @@ function M.new(letters, rules, languages, guards, neighbors, user)
 		for _, name in ipairs(rules:texts(prefix .. ".abbreviations")) do self.names[name] = true end
 	end
 	for _, name in ipairs(rules:list("correction.abbreviations")) do self.names[name] = true end
-	self.homophones = Homophones.new(rules, languages, length)
+	local subjects = Subjects.new(rules, languages, letters)
+	self.homophones = Homophones.new(rules, languages, length, subjects)
+	self.conjugations = Conjugations.new(rules, languages, letters, subjects, self.homophones)
+	self.shorthands = shorthands_of(rules, languages)
 	for i = 0, CERTAIN_SCORE do self.likelihood[i] = 10 ^ ((i - CERTAIN_SCORE) / 10.0) end
 	local nouns = 0
 	for _, vocabulary in ipairs(languages) do
@@ -154,7 +170,6 @@ end
 -- ======= 2/ What a word is =========
 -- ===================================
 -- ===================================
-
 
 --- Whether a language has a lower-case word, whatever the user typed: such a word may still be the wrong one.
 function Engine:is_listed(word)
@@ -229,6 +244,8 @@ local function read_typed(self, context, next_word, beyond, touches)
 	if touches ~= nil and #touches ~= 2 * typed_length then
 		error(math.floor(#touches / 2) .. " touches for " .. typed_length .. " letters", 3)
 	end
+	local whole = self:shorthand(context, typed, shape)
+	if whole ~= nil then return nil, whole end
 	-- « A » alone starts a sentence more often than it is an initial.
 	if typed_length == 1 and next_word == nil then return nil end
 	-- A capital inside a sentence is a name, but in a language that writes every noun with one.
@@ -351,8 +368,15 @@ end
 --- @param strays table|nil The touches that wrote no letter: { at, x, y, erased }.
 --- @return table|nil { text, kind }
 function Engine:correct(context, next_word, beyond, strength, touches, strays)
-	local asked = read_typed(self, context, next_word, beyond, touches)
-	if asked == nil then return nil end
+	local alone = self:judged_alone(context, next_word, beyond, strength, touches, strays)
+	local agreed = self:agreeing(context, next_word, beyond, strength)
+	return self:unless_held(self:is_agreed(context.typed, alone, agreed) and agreed or alone, context.typed)
+end
+
+--- What the words around say of a word, before its verb is made to agree with its subject.
+function Engine:judged_alone(context, next_word, beyond, strength, touches, strays)
+	local asked, whole = read_typed(self, context, next_word, beyond, touches)
+	if asked == nil then return whole end
 	local letters, typed, shape = self.letters, asked.typed, asked.shape
 	local places, is_listed = places_of(self, context, asked)
 	asked.known = self:knows(typed)
@@ -377,38 +401,6 @@ function Engine:correct(context, next_word, beyond, strength, touches, strays)
 	if not self:is_capital(contest.shown, asked.inside) then return nil end
 	return { text = letters:write(contest.shown, shape) .. self:lost_comma(typed, contest.word, next_word),
 		kind = contest.kind }
-end
-
---- What a word already written could have been, best first: its other accents, then the words a mistake away.
---- Unlike a correction, it answers for a right word too: the user asked.
---- @return table The texts.
-function Engine:alternatives(context, count)
-	if count < 1 then error("alternatives wanted: " .. count, 2) end
-	local letters = self.letters
-	local chosen = {}
-	local typed = letters:to_lower(context.typed)
-	local shape = letters:shape(context.typed)
-	if typed == nil or typed == "" or shape == Letters.MIXED then return chosen end
-	local plain = letters:fold(typed)
-	local learned_after = self.user:after(context.second)
-	local accents, mistakes = Contest.listing(), Contest.listing()
-	for _, vocabulary in ipairs(self.languages) do
-		local place = Place.at(self, vocabulary, context, learned_after)
-		self:compare_same_letters(place, plain, accents)
-		self:compare_accents(place, typed, plain, accents)
-		if length(typed) >= self.min_word_length then
-			self:compare_edits(place, typed, shape ~= Letters.LOWER, nil, mistakes)
-			if not self:is_right(typed, shape) then self:compare_splits(place, context, typed, true, mistakes) end
-		end
-	end
-	for _, listing in ipairs({ accents, mistakes }) do
-		for _, entry in ipairs(Contest.ranked(listing.offers)) do
-			local text = letters:write(entry.text, shape)
-			if #chosen == count or (listing == mistakes and entry.score < self.min_score) then break end
-			if text ~= context.typed and not contains(chosen, text) then chosen[#chosen + 1] = text end
-		end
-	end
-	return chosen
 end
 
 --- Whether two words may be one that a space cut in two: lower-case words without apostrophe, long enough.
@@ -474,7 +466,7 @@ function Engine:join(context, next_word, strength)
 			end
 		end
 	end
-	return best
+	return self:unless_held(best, context.typed)
 end
 
 return M

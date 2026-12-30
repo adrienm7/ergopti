@@ -19,6 +19,8 @@ import {
 	charsetOf,
 	render,
 	section,
+	iso,
+	neighbourLines,
 	EN_TXT,
 	EN_TYPED,
 	tree,
@@ -135,6 +137,16 @@ test('words of equal frequency are ordered by code point', () => {
 		['dab', 40]
 	]);
 	assert.deepEqual(section(text, 'frequent'), ['40\tbab cab dab']);
+});
+
+test('neighbours follow the charset order, whatever the key order', () => {
+	const lines = neighbourLines({
+		K1: ['c', iso(2, 0)],
+		K2: ['a', iso(2, 1)],
+		K3: ['b', iso(2, 2)],
+		K4: ['d', iso(3, 1)]
+	});
+	assert.deepEqual(lines, ['b a', 'a bcd', 'c a', 'd a']);
 });
 
 test('a word matching any forbidden pattern is dropped', () => {

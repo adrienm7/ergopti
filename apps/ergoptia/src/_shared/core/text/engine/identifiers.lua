@@ -96,9 +96,17 @@ return {
 		counters_file = "template_counters.json",
 		borrower = "hotstring_template",
 	},
+	emoji_picker = {
+		state_file = "emoji_picker.json",
+	},
 	hotstring_import = {
 		request_key = "onboarding_import_request",
 		sources_file = "hotstrings/data/import_sources.json",
+	},
+	clipboard_history = {
+		store = "clipboard-history",
+		picture_format = "ergopti-clipboard-picture-1",
+		windows_key_purpose = "ergopti-clipboard-history",
 	},
 	linux_launchers = {
 		package = "/usr/bin/ergoptia",

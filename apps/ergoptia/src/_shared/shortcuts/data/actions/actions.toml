@@ -1466,6 +1466,30 @@ emit_ahk = "#."
 # types the chosen one where the user was typing.
 platform = "all"
 
+[sg_actions.emoji_picker]
+# Ergopti's own emoji picker (_shared/ui/emoji_picker), the same on the three
+# systems, which types the emoji picked where the user was typing.
+# open_emoji_picker opens the system's.
+platform = "all"
+
+[sg_actions.leave_text_alone]
+# Turns the switch « leave my text alone » over: while on, only the hotstrings
+# the magic key ends still expand (matcher/quiet_typing.lua).
+platform = "all"
+
+[sg_actions.learned_words]
+# The words the computer learned (_shared/ui/learned_words).
+platform = "all"
+
+[sg_actions.gif_search]
+# The search of GIFs and memes (_shared/ui/gif_search): off until turned on in its page.
+platform = "all"
+
+[sg_actions.clipboard_history]
+# What was copied, found and pasted where the user was typing
+# (_shared/ui/clipboard_history).
+platform = "all"
+
 [sg_actions.take_note]
 platform = "ahk,linux"
 reason_hs = "platform_reason.action_take_note_uses_notepad"
@@ -1528,6 +1552,15 @@ requires_linux = ["tool:xclip", "tool:xdg-open"]
 [sg_actions.speak_selection]
 platform = "all"
 requires_linux = ["tool:xclip", "tool:spd-say"]
+
+# The dictation of the system: voice typing on Windows (Win+H), the item AppKit
+# adds to the Edit menu of an application on macOS. What is said goes where the
+# user's own settings of the system send it, never through this program.
+[sg_actions.dictation]
+platform = "ahk,hs"
+emit_ahk = "#h"
+reason_linux = "platform_reason.action_dictation_is_not_in_linux_desktops"
+equivalent_linux = ["run_command"]
 
 # Explorer's setting on Windows, for every window; the file manager's own
 # shortcut on macOS (it works in an open or save dialog too) and Linux.
@@ -2340,11 +2373,17 @@ items = [
     "pick_color",
     "open_emoji_picker",
     "hotstring_palette",
+    "emoji_picker",
+    "leave_text_alone",
+    "learned_words",
+    "gif_search",
+    "clipboard_history",
     "take_note",
     "activity_simulation",
     "display_mirror_toggle",
     "search_web",
     "speak_selection",
+    "dictation",
     "copy_selected_path",
     "teleport_mouse",
     "spotlight_mouse",

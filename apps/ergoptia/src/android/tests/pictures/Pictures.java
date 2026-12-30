@@ -8,8 +8,8 @@ import org.robolectric.annotation.*;
 import org.robolectric.shadows.ShadowLooper;
 
 /**
- * The pictures of the website: the real keyboard, drawn as its tests draw it. make-pictures.cjs runs this class
- * and gives the pictures to the site.
+ * The pictures of the website: the real keyboard, drawn as its tests draw it. make-pictures.cjs runs the classes
+ * of this folder and gives the pictures to the site.
  *
  * Each picture first checks what its caption says, so a caption cannot outlive the behavior it tells. The theme is the
  * one that follows the phone, light then dark, as the site shows one or the other.
@@ -19,10 +19,10 @@ import org.robolectric.shadows.ShadowLooper;
 @Config(sdk = 34)
 public class Pictures extends Bench {
 
-	private static final String PHONE = "w390dp-h860dp",
-		UNFOLDED = "w700dp-h780dp",
+	static final String PHONE = "w390dp-h860dp",
 		LIGHT = "-notnight-xhdpi",
 		DARK = "-night-xhdpi";
+	private static final String UNFOLDED = "w700dp-h780dp";
 	/** The widths of both screens in pixels: twice their width in dp. */
 	private static final int NARROW = 780,
 		OPEN = 1400;
@@ -177,13 +177,12 @@ public class Pictures extends Bench {
 	/** The bar alone, once a letter comes from a Bluetooth keyboard: B, O, N by their places. */
 	private void physical(String look) throws Exception {
 		typed("");
-		java.lang.reflect.Field places = Clavier.class.getDeclaredField("SCAN");
-		places.setAccessible(true);
-		String[] scan = (String[]) places.get(null);
 		Layout l = (Layout) g("layout");
+		// Every place a scan code of Linux can name.
 		for (String letter : new String[] { "b", "o", "n" })
-			for (int i = 1; i < scan.length; i++) {
-				if (scan[i] == null || !letter.equals(l.at(scan[i], 0))) continue;
+			for (int i = 1; i < Places.CODES; i++) {
+				String place = Places.name(i);
+				if (place == null || !letter.equals(l.at(place, 0))) continue;
 				Assert.assertTrue(k.onKeyDown(KeyEvent.KEYCODE_A, new KeyEvent(0, 0, 0, KeyEvent.KEYCODE_A, 0, 0, 1, i)));
 				break;
 			}

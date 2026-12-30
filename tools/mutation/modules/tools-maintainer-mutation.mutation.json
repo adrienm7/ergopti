@@ -108,6 +108,26 @@
 				"{tools}/social-preview/misfits.js",
 				"{tools}/social-preview/published.cjs",
 				"{tools}/mutation/process-tree.cjs",
+				"{tools}/mutation/ahk-batch.cjs",
+				"{tools}/mutation/ahk-child.cjs",
+				"{tools}/mutation/ahk-compose.cjs",
+				"{tools}/mutation/ahk-confirm.cjs",
+				"{tools}/mutation/ahk-coverage.cjs",
+				"{tools}/mutation/ahk-fitness.cjs",
+				"{tools}/mutation/ahk-includes.cjs",
+				"{tools}/mutation/ahk-judge.cjs",
+				"{tools}/mutation/ahk-kill-state.cjs",
+				"{tools}/mutation/ahk-lane.cjs",
+				"{tools}/mutation/ahk-once.cjs",
+				"{tools}/mutation/ahk-process.cjs",
+				"{tools}/mutation/ahk-recorder.cjs",
+				"{tools}/mutation/ahk-red.cjs",
+				"{tools}/mutation/ahk-runner.cjs",
+				"{tools}/mutation/ahk-steps.cjs",
+				"{tools}/mutation/ahk-syntax.cjs",
+				"{tools}/mutation/ahk-tree.cjs",
+				"{tools}/mutation/ahk-weave.cjs",
+				"{tools}/mutation/broad-equivalents.cjs",
 				"{tools}/mutation/shell-lane.cjs",
 				"{tools}/mutation/shell-mutants.cjs"
 			],
@@ -440,6 +460,13 @@
 			"original": "-",
 			"replacement": "",
 			"reason": "the guard of the line before still reads text[:-1], so only +=, -=, *=, /=, %= and //= get here, and for them text[:1] gives the same key, but for //= where '/' and '//' both map to '*'"
+		},
+		{
+			"file": "{tools}/mutation/lua-lane.cjs",
+			"source": "if (cut <= 0) return;",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "when cut is exactly 0, matchAll finds no index below 0, so the loop breaks at once and named is unchanged, and tail.slice(0) leaves the tail as it is"
 		}
 	]
 }

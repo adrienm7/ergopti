@@ -34,6 +34,7 @@ const reading = require('./browser/site-reading.cjs');
 const legalFacts = require(repoPaths.abs('site', 'content/legal/facts.json'));
 const htmlcs = require('./lib/htmlcs.cjs');
 const targetSize = require('./lib/target-size.cjs');
+const { SYSTEMS } = require('../lib/features/user-feature-sources.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 
@@ -707,8 +708,7 @@ function checkUnfoldedDisclosures() {
 			repoPaths.rel('site.lib', 'components', 'site', 'LinuxChooser.svelte')
 		],
 		[`${APP}/ai`]: repoPaths.rel('site.routes', `(site)/[[lang=language]]${APP}/ai/+page.svelte`),
-		[`${APP}/features/windows`]: described,
-		[`${APP}/features/android`]: described,
+		...Object.fromEntries(SYSTEMS.map((system) => [`${APP}/features/${system}`, described])),
 		[`${APP}/text-expansion/french-autocorrection`]: folded,
 		[`${APP}/actions`]: folded
 	};

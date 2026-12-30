@@ -44,7 +44,7 @@ local OWNED = {
 		sleep_computer = "sleep_computer", open_task_manager = "open_task_manager", wifi_toggle = "wifi_toggle",
 	},
 	["gestures.engine.speech_actions"] = {
-		speak_selection = "speak_selection", hidden_files_toggle = "hidden_files_toggle",
+		speak_selection = "speak_selection", hidden_files_toggle = "hidden_files_toggle", dictation = "dictation",
 	},
 }
 

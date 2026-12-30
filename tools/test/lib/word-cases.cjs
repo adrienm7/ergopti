@@ -25,6 +25,15 @@ const keyText = (key) =>
 		)
 		.join(',');
 
+/** The questions a story may ask between two of its steps. */
+const ASKED_IN_STORIES = ['suggest', 'correct', 'mend', 'join', 'alternatives'];
+
+/** The coarse words of each language as ReplayContextCases reads them, « fr=un,deux;en=one ». */
+const coarseText = (words) =>
+	Object.entries(words)
+		.map(([language, list]) => `${language}=${list.join(',')}`)
+		.join(';');
+
 /**
  * The shared cases as the lines of ReplayContextCases, each with where its answer goes.
  * @param {object} vectors The content of context.cases.json.
@@ -68,7 +77,9 @@ function replayLines(vectors) {
 		['correct', 'correct'],
 		['mend', 'mend'],
 		['join', 'join'],
-		['next_letters', 'next-letters']
+		['next_letters', 'next-letters'],
+		['alternatives', 'alternatives'],
+		['language_of', 'language-of']
 	]) {
 		for (const c of vectors[table]) {
 			lines.push({
@@ -83,7 +94,7 @@ function replayLines(vectors) {
 		for (const step of story.steps) {
 			const [kind] = Object.keys(step);
 			const value = step[kind];
-			if (kind === 'suggest' || kind === 'correct') {
+			if (ASKED_IN_STORIES.includes(kind)) {
 				lines.push({
 					line: question(kind, value),
 					expected: value.answer?.join('|'),
@@ -98,10 +109,12 @@ function replayLines(vectors) {
 						where: story.name
 					});
 				}
+			} else if (kind === 'coarse') {
+				lines.push({ line: ['coarse', coarseText(value)].join('\t'), where: story.name });
 			} else lines.push({ line: [kind, value].join('\t'), where: story.name });
 		}
 	}
 	return lines;
 }
 
-module.exports = { replayLines };
+module.exports = { coarseText, replayLines };

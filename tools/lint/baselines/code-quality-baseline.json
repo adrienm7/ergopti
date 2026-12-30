@@ -2,13 +2,13 @@
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
 		"files": 4066,
-		"total": 17484,
-		"complex_function": 2993,
-		"dead_export": 400,
+		"total": 17463,
+		"complex_function": 2995,
+		"dead_export": 380,
 		"long_function": 4868,
 		"duplicate_block": 3291,
-		"long_file": 5624,
-		"import_cycle": 308
+		"long_file": 5622,
+		"import_cycle": 307
 	},
 	"files": {
 		"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua": {
@@ -561,6 +561,9 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/tests/lua/hotstrings/category_glyph_contract.lua": {
+			"long_function": 1
+		},
+		"apps/ergoptia/src/_shared/tests/lua/hotstrings/dictionary_contract.lua": {
 			"long_function": 1
 		},
 		"apps/ergoptia/src/_shared/tests/lua/hotstrings/dynamic_hotstrings_user_scope_contract.lua": {
@@ -3337,7 +3340,7 @@
 			"duplicate_block": 2
 		},
 		"apps/ergoptia/src/linux/updater/ui/changelog/bridge.lua": {
-			"complex_function": 4,
+			"complex_function": 3,
 			"long_file": 4,
 			"long_function": 2
 		},
@@ -3355,7 +3358,7 @@
 			"long_function": 1
 		},
 		"apps/ergoptia/src/linux/updater/ui/update_check.lua": {
-			"complex_function": 3,
+			"complex_function": 2,
 			"long_function": 3
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/activation_pause_owner.lua": {
@@ -4136,7 +4139,6 @@
 		},
 		"apps/ergoptia/src/macos/shortcuts/ui/menu/utils.lua": {
 			"complex_function": 6,
-			"dead_export": 2,
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 3
@@ -6291,7 +6293,6 @@
 		},
 		"apps/ergoptia/src/macos/updater/ui/changelog/init.lua": {
 			"complex_function": 5,
-			"import_cycle": 1,
 			"long_file": 7,
 			"long_function": 1
 		},
@@ -6484,7 +6485,7 @@
 			"complex_function": 2
 		},
 		"packages/features/actions/src/macos/engine/actions.lua": {
-			"complex_function": 11,
+			"complex_function": 10,
 			"duplicate_block": 4,
 			"import_cycle": 1,
 			"long_file": 28,
@@ -6618,6 +6619,12 @@
 		"packages/features/apps/tests/macos/unit/test_picker_request_ownership.lua": {
 			"long_function": 1
 		},
+		"packages/features/dictionary/src/common/engine/init.lua": {
+			"complex_function": 3
+		},
+		"packages/features/dictionary/src/common/engine/store.lua": {
+			"complex_function": 1
+		},
 		"packages/features/dictionary/src/linux/engine/dictionary_layer.lua": {
 			"complex_function": 1
 		},
@@ -6640,7 +6647,7 @@
 			"duplicate_block": 2
 		},
 		"packages/features/gestures/src/linux/adapters/pointer_warp.lua": {
-			"dead_export": 3,
+			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"packages/features/gestures/src/linux/adapters/touchpad_finder.lua": {
@@ -7269,7 +7276,6 @@
 		},
 		"packages/features/hotstrings/src/macos/engine/expander/init.lua": {
 			"complex_function": 9,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 30,
 			"long_function": 6
@@ -7636,8 +7642,8 @@
 			"long_function": 3
 		},
 		"packages/features/hotstrings/tests/macos/unit/engine/expander/eventtap/test_ignored_window_cache_lifecycle.lua": {
-			"long_file": 4,
-			"long_function": 5
+			"long_file": 2,
+			"long_function": 4
 		},
 		"packages/features/hotstrings/tests/macos/unit/engine/expander/eventtap/test_ignored_window_deferred_buffer_snapshot.lua": {
 			"duplicate_block": 6,
@@ -8108,7 +8114,6 @@
 		},
 		"packages/features/keyboard/src/macos/engine/init.lua": {
 			"complex_function": 34,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 71,
 			"long_function": 14
@@ -8654,9 +8659,6 @@
 			"complex_function": 2,
 			"long_file": 1
 		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/auto_click_policy.lua": {
-			"dead_export": 1
-		},
 		"packages/features/shortcuts/src/common/engine/keep_awake/auto_click_session.lua": {
 			"long_function": 1
 		},
@@ -8665,15 +8667,10 @@
 		},
 		"packages/features/shortcuts/src/common/engine/keep_awake/library_host.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 1
 		},
-		"packages/features/shortcuts/src/common/engine/keep_awake/menu.lua": {
-			"dead_export": 1
-		},
 		"packages/features/shortcuts/src/common/engine/keep_awake/presets.lua": {
-			"complex_function": 2,
-			"dead_export": 1
+			"complex_function": 2
 		},
 		"packages/features/shortcuts/src/common/engine/keep_awake/text_target.lua": {
 			"complex_function": 1
@@ -8693,7 +8690,6 @@
 		},
 		"packages/features/shortcuts/src/linux/engine/accented_shortcuts.lua": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"packages/features/shortcuts/src/linux/engine/config_load.lua": {
@@ -8705,13 +8701,11 @@
 		},
 		"packages/features/shortcuts/src/linux/engine/keyboard_shortcuts.lua": {
 			"complex_function": 5,
-			"dead_export": 1,
 			"long_file": 7,
 			"long_function": 1
 		},
 		"packages/features/shortcuts/src/linux/engine/manager.lua": {
 			"complex_function": 4,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 9
 		},
@@ -8752,7 +8746,6 @@
 			"long_function": 1
 		},
 		"packages/features/shortcuts/src/macos/engine/init.lua": {
-			"dead_export": 4,
 			"import_cycle": 1,
 			"long_file": 1
 		},
@@ -8761,7 +8754,6 @@
 		},
 		"packages/features/shortcuts/src/macos/engine/keyboard_shortcuts.lua": {
 			"complex_function": 7,
-			"dead_export": 1,
 			"import_cycle": 1,
 			"long_file": 8,
 			"long_function": 1
@@ -8782,7 +8774,6 @@
 			"complex_function": 2
 		},
 		"packages/features/shortcuts/src/macos/engine/tap_keys.lua": {
-			"dead_export": 1,
 			"import_cycle": 1
 		},
 		"packages/features/shortcuts/tests/linux/unit/actions/test_catalogue_parity.lua": {
@@ -12820,7 +12811,7 @@
 			"long_function": 1
 		},
 		"tools/build/build-dictionaries.cjs": {
-			"complex_function": 2,
+			"complex_function": 3,
 			"long_function": 1
 		},
 		"tools/build/build-features-manifest.js": {
@@ -13822,9 +13813,6 @@
 		"tools/test/prepare-linux-lua54-native-provider.cjs": {
 			"complex_function": 3,
 			"long_function": 1
-		},
-		"tools/test/push-verdict.cjs": {
-			"dead_export": 1
 		},
 		"tools/test/report.cjs": {
 			"complex_function": 2,

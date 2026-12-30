@@ -56,7 +56,9 @@ const GROUPS = [
 	'linux_stage',
 	'linux_archive',
 	'hotstring_template',
+	'emoji_picker',
 	'hotstring_import',
+	'clipboard_history',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',
@@ -80,13 +82,16 @@ const GROUPS = [
 // install are the daemon's restart targets; tests/unit/updater/engine/install/
 // test_install_origin.lua holds the packagers to the same paths. The hotstring
 // template names (its counters file and its clipboard borrower family) are
-// read by the three template executors (AutoHotkey reads them too, below).
+// read by the three template executors (AutoHotkey reads them too, below), and
+// the emoji picker's state file by its three hosts.
 const LUA_ONLY_GROUPS = new Set([
 	'bytecode_package',
 	'linux_stage',
 	'linux_archive',
 	'hotstring_template',
+	'emoji_picker',
 	'hotstring_import',
+	'clipboard_history',
 	'linux_launchers',
 	'linux_desktop',
 	'linux_host_environment',
@@ -114,12 +119,15 @@ const SWIFT_GROUPS = GROUPS.filter(
 );
 // The system-language fallback reaches AutoHotkey too: Windows falls back to the
 // same catalogue as the Lua drivers (core/i18n/engine/i18n.ahk _I18nDetectSystemLocale, I18W-001),
-// the Windows template executor reads the counters file name, and the import from
+// the Windows template executor reads the counters file name, the emoji picker
+// its state file name, and the import from
 // other applications its pending request and its catalogue.
 const AHK_GROUPS = [
 	...PROJECTED_GROUPS,
 	'hotstring_template',
+	'emoji_picker',
 	'hotstring_import',
+	'clipboard_history',
 	'locales',
 	...WINDOWS_ONLY_GROUPS
 ];
@@ -339,7 +347,9 @@ ${productRows((name, value) => `\t\t\t"${name}": "${value}",`).join('\n')}
 const AHK_CLASS = {
 	...SWIFT_ENUM,
 	hotstring_template: 'HotstringTemplate',
+	emoji_picker: 'EmojiPicker',
 	hotstring_import: 'HotstringImport',
+	clipboard_history: 'ClipboardHistory',
 	locales: 'Locales',
 	windows_vendor: 'WindowsVendor'
 };

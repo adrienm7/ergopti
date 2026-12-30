@@ -31,6 +31,7 @@ local LanguageFilter = require("hotstrings.engine.expander.language_filter")
 local TypedWordOwner = require("hotstrings.engine.catalogue.typed_word_owner")
 local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 local MagicKeySpace = require("hotstrings.engine.matcher.magic_key_space")
+local QuietTyping = require("hotstrings.engine.matcher.quiet_typing")
 local TypedSums = require("hotstrings.engine.matcher.typed_sums")
 -- Characters as one Backspace deletes them: a whole emoji or accent cluster.
 local ComposedText = require("keyboard.engine.composed_text")
@@ -48,6 +49,7 @@ local TextSender = require("platform.input.text_sender")
 local SyntheticInput = require("platform.input.synthetic_input")
 local TooltipRenderer  = require("core.ui.adapters.tooltip_renderer")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
+local LastWord = require("dictionary.engine.last_word")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
 local TemplateChooser = require("hotstrings.engine.template.chooser")
 local Terminators      = require("hotstrings.engine.expander.terminators")
@@ -627,7 +629,7 @@ function M.would_fire(m, buffer)
 	if type(buffer) ~= "string" or type(m) ~= "table" then return nil end
 	-- « Applications sans hotstrings »: none fires in a listed application, or
 	-- only the user's own (hotstrings.personal_only_apps).
-	if LanguageFilter.silences(m) then return nil end
+	if LanguageFilter.silences(m) or QuietTyping.silences(m) then return nil end
 
 	if type(m.tlen) ~= "number" or m.tlen < 1 then return nil end
 	local ok, start = pcall(utf8.offset, buffer, -m.tlen)
@@ -1648,20 +1650,35 @@ function M.try_repeat_feature(chars, is_ignored)
 	return true
 end
 
+--- Lets the Backspace after a dictionary correction bring the word back, when the field still holds it.
+local function remember_correction(key, correction, written, replayed, before, boundary)
+	if key.leaves then
+		_state.undoable = nil
+		if not key.sends then TypedWordOwner.empty(_state, "elsewhere", true) end
+		return
+	end
+	-- Return is not typed again with the word: it may send what the field holds.
+	remember_undo(true, correction.word, written, not key.sends and replayed or nil, false, true, before, boundary)
+	if _state.undoable then
+		_state.undoable.on_undone = function() require("dictionary.engine.dictionary_layer").undone(correction.word) end
+	end
+end
+
 --- Sends a dictionary correction (dictionary/engine/dictionary_layer.lua) as an
---- autocorrection hotstring on the end-character path: the typed word is
---- erased, the correction typed, then the held-back end character replayed;
---- one Backspace right after it brings the typed word and the end character
---- back (M.undo_on_backspace), as for any literal hotstring.
+--- autocorrection hotstring on the end-character path: the typed word is erased, the
+--- correction typed, then the held-back end character replayed; one Backspace right after
+--- brings both back (M.undo_on_backspace), as for any literal hotstring.
 --- @param correction table { word, output, erase, section } The layer's answer; its
 ---   section ([ledger] of _shared/dictionary/data/constants.toml) is the keystats variant.
 --- @param chars string The end character typed, not on screen yet.
 --- @param char_len number Its code points.
+--- @param flags table|nil The modifiers held with it, for Return: Shift+Return stays Shift+Return.
 --- @return boolean fired
-function M.try_dictionary_correction(correction, chars, char_len)
+function M.try_dictionary_correction(correction, chars, char_len, flags)
 	if not require_state("try_dictionary_correction") then return false end
 	local word = correction.word
-	local buffer = _state.buffer
+	local key = LastWord.key_of(chars, flags) -- A chord types nothing: the buffer ends with the word alone.
+	local buffer = _state.buffer .. (key.chord and chars or "")
 	local start_byte = #buffer - #chars - #word + 1
 	if start_byte < 1 or buffer:sub(start_byte) ~= word .. chars then
 		Logger.error(LOG, "Dictionary correction refused: the buffer no longer ends with the corrected word.")
@@ -1672,9 +1689,9 @@ function M.try_dictionary_correction(correction, chars, char_len)
 		event_on_screen = false, nbsp_stripped = false, replacement = correction.output,
 		terminator = chars, consume_terminator = false, final_result = false,
 	})
-	local buffer_before = buffer:sub(1, start_byte - 1)
-	local boundary_before = _state.start_is_word_boundary
+	local buffer_before, boundary_before = buffer:sub(1, start_byte - 1), _state.start_is_word_boundary
 	local replayed = injection.tail
+	if key.sends then injection.replay.mods = key.mods end
 	local replacement_ok = M.perform_text_replacement(
 		injection.erase,
 		function()
@@ -1696,12 +1713,7 @@ function M.try_dictionary_correction(correction, chars, char_len)
 		end,
 		false, false, "hotstring", correction.section, false, injection.replay)
 	if not replacement_ok then return false end
-	remember_undo(true, word, injection.text .. (replayed or ""), replayed, false, true,
-		buffer_before, boundary_before)
-	-- A correction taken back keeps the word typed.
-	if _state.undoable then
-		_state.undoable.on_undone = function() require("dictionary.engine.dictionary_layer").undone(word) end
-	end
+	remember_correction(key, correction, injection.text .. (replayed or ""), replayed, buffer_before, boundary_before)
 	Logger.debug(LOG, "Dictionary correction: '%s' → '%s'.", word, injection.text)
 	return true
 end

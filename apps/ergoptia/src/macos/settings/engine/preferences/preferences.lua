@@ -93,7 +93,7 @@ local MetricsState = require("metrics.engine.state_keys")
 
 
 --- Top-level TOML section names in the order they appear on disk.
-local SECTIONS = { "gestures", "hotstrings", "metrics", "llm", "shortcuts", "layout", "updater", "ui" }
+local SECTIONS = { "gestures", "hotstrings", "metrics", "llm", "shortcuts", "clipboard", "layout", "updater", "ui" }
 
 --- Maps every flat state key (as used in memory throughout the codebase) to
 --- its on-disk location. Fields:
@@ -124,9 +124,15 @@ local KEY_MAP = {
 	hotstrings_personal_only_apps        = { sec = "hotstrings", key = LEAF.PERSONAL_ONLY_APPS        },
 	click_resets_word                    = { sec = "hotstrings"                                        },
 	-- The dictionary layer (dictionary/engine/dictionary_layer.lua).
-	dictionary_autocorrect               = { sec = "hotstrings", path = "dictionary", key = LEAF.AUTOCORRECT   },
+	dictionary_correct                   = { sec = "hotstrings", path = "dictionary", key = LEAF.CORRECT      },
+	dictionary_correct_send              = { sec = "hotstrings", path = "dictionary", key = LEAF.CORRECT_SEND },
+	dictionary_grammar                   = { sec = "hotstrings", path = "dictionary", key = LEAF.GRAMMAR      },
 	dictionary_completion                = { sec = "hotstrings", path = "dictionary", key = LEAF.COMPLETION    },
 	dictionary_learn                     = { sec = "hotstrings", path = "dictionary", key = "learn"            },
+	dictionary_learn_times               = { sec = "hotstrings", path = "dictionary", key = LEAF.LEARN_TIMES  },
+	dictionary_learn_next                = { sec = "hotstrings", path = "dictionary", key = LEAF.LEARN_NEXT   },
+	dictionary_words_bold                = { sec = "hotstrings", path = "dictionary", key = LEAF.WORDS_BOLD   },
+	dictionary_words_mild                = { sec = "hotstrings", path = "dictionary", key = LEAF.WORDS_MILD   },
 	dictionary_languages                 = { sec = "hotstrings", path = "dictionary", key = "languages"        },
 	dictionary_disabled_apps             = { sec = "hotstrings", path = "dictionary", key = LEAF.DISABLED_APPS },
 	-- Typography while typing (hotstrings/engine/dynamic/typography/typography_settings.lua).
@@ -264,6 +270,22 @@ local KEY_MAP = {
 	script_control_enabled               = { sec = "shortcuts", path = require("settings.engine.keys").LEAF.SCRIPT_CONTROL, key = "chords_enabled" },
 	caps_word_idle_timeout_seconds       = { sec = "shortcuts", path = "caps_word", key = ConfigKeys.LEAF.IDLE_TIMEOUT_SECONDS },
 	caps_word_terminators                = { sec = "shortcuts", path = "caps_word", key = "terminators" },
+
+	-- ── Clipboard history (clipboard/engine/history_owner.lua) ─────────────
+	clipboard_history_enabled            = { sec = "clipboard", key = LEAF.HISTORY_ENABLED     },
+	clipboard_days                       = { sec = "clipboard", key = LEAF.DAYS                },
+	clipboard_most                       = { sec = "clipboard", key = LEAF.MOST                },
+	clipboard_longest                    = { sec = "clipboard", key = LEAF.LONGEST             },
+	clipboard_heaviest                   = { sec = "clipboard", key = LEAF.HEAVIEST            },
+	clipboard_code_minutes               = { sec = "clipboard", key = LEAF.CODE_MINUTES        },
+	clipboard_sensitive_minutes          = { sec = "clipboard", key = LEAF.SENSITIVE_MINUTES   },
+	clipboard_private_windows            = { sec = "clipboard", key = LEAF.PRIVATE_WINDOWS     },
+	clipboard_pictures_enabled           = { sec = "clipboard", key = LEAF.PICTURES_ENABLED    },
+	clipboard_pictures_most              = { sec = "clipboard", key = LEAF.PICTURES_MOST       },
+	clipboard_pictures_days              = { sec = "clipboard", key = LEAF.PICTURES_DAYS       },
+	clipboard_picture_megabytes          = { sec = "clipboard", key = LEAF.PICTURE_MEGABYTES   },
+	clipboard_pictures_megabytes         = { sec = "clipboard", key = LEAF.PICTURES_MEGABYTES  },
+	clipboard_clean_links                = { sec = "clipboard", key = LEAF.CLEAN_LINKS         },
 
 	-- ── Updater ────────────────────────────────────────────────────────────
 	update_channel                       = { sec = "updater",  key = "channel"               },

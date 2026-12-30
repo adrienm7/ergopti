@@ -85,26 +85,26 @@ helpers.describe("Shortcuts: the actions section (menu-actions-section)", functi
 		local rows = submenu_titled(items, i18n.get("menu.shortcuts.title"))
 		helpers.assert_true(type(rows) == "table", "the tray must carry the Shortcuts submenu")
 		local drawn = {}
-		for index = 1, 9 do
+		for index = 1, 10 do
 			local row = rows[index]
 			drawn[index] = is_separator(row) and "-" or tostring(row and row.title)
 		end
 		-- « Anti-veille » counts its presets and « Caps Word » the rows its
 		-- submenu ticks (maintainer, 2026-12-21), as on Windows and macOS.
 		local keep_awake_caption, presets = split_count(drawn[7])
-		local caps_word_caption, ticked = split_count(drawn[8])
+		local caps_word_caption, ticked = split_count(drawn[9])
 		helpers.assert_eq(presets, #require("shortcuts.engine.actions.auto_click").preset_rows(),
 			"« Anti-veille » counts its presets: " .. drawn[7])
-		helpers.assert_eq(ticked, caps_word_ticked(), "« Caps Word » counts its ticked rows: " .. drawn[8])
+		helpers.assert_eq(ticked, caps_word_ticked(), "« Caps Word » counts its ticked rows: " .. drawn[9])
 		helpers.assert_true(ticked > 0, "the default delimiters end CapsWord")
-		helpers.assert_eq(#rows[8].menu > 0 and (function()
+		helpers.assert_eq(#rows[9].menu > 0 and (function()
 			local checked = 0
-			for _, row in ipairs(rows[8].menu) do
+			for _, row in ipairs(rows[9].menu) do
 				if row.checked == true and type(row.menu) ~= "table" then checked = checked + 1 end
 			end
 			return checked
 		end)(), ticked, "the count is what the submenu ticks")
-		drawn[7], drawn[8] = keep_awake_caption, caps_word_caption
+		drawn[7], drawn[9] = keep_awake_caption, caps_word_caption
 		helpers.assert_eq(table.concat(drawn, " | "), table.concat({
 			i18n.get("menu.shortcuts.enable"),
 			i18n.get("common.restore_recommended"),
@@ -113,6 +113,7 @@ helpers.describe("Shortcuts: the actions section (menu-actions-section)", functi
 			i18n.decorate_section(i18n.get("menu.shortcuts.header_actions")),
 			i18n.get("menu.shortcuts.user_workflows"),
 			i18n.get("menu.keep_awake.title"),
+			i18n.get("clipboard_history.title"),
 			i18n.get("menu.caps_word.title"),
 			"-",
 		}, " | "), "the actions section follows the first group")
@@ -121,7 +122,9 @@ helpers.describe("Shortcuts: the actions section (menu-actions-section)", functi
 			"« Anti-veille » opens its keep-awake rows")
 		helpers.assert_eq(rows[7].menu[1].title, i18n.decorate_section(i18n.get("menu.keep_awake.header_presets")),
 			"the keep-awake submenu keeps its contents")
-		helpers.assert_true(type(rows[8].menu) == "table" and #rows[8].menu > 0,
+		helpers.assert_eq(rows[8].menu[1].title, i18n.get("menu.clipboard_history.enable"),
+			"the clipboard history opens its settings")
+		helpers.assert_true(type(rows[9].menu) == "table" and #rows[9].menu > 0,
 			"« Caps Word » opens its auto-off settings")
 	end)
 

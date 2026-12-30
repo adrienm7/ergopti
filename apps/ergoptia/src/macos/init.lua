@@ -1080,22 +1080,16 @@ local function teardown_all_resources(termination_kind, on_teardown_ready)
 			}
 		end
 	end
-	steps[#steps + 1] = {
-		name = "report-shortcut",
-		run = function()
-			local module = package.loaded["diagnostics.ui.report_shortcut"]
-			if module == nil then return true end
-			return module.stop()
-		end,
-	}
-	steps[#steps + 1] = {
-		name = "driver-control",
-		run = function()
-			local module = package.loaded["core.lifecycle.engine.driver_control"]
-			if module == nil then return true end
-			return module.stop()
-		end,
-	}
+	for _, owner in ipairs({
+		{ name = "report-shortcut", module = "diagnostics.ui.report_shortcut" },
+		{ name = "clipboard-history", module = "clipboard.engine.history_owner" },
+		{ name = "driver-control", module = "core.lifecycle.engine.driver_control" },
+	}) do
+		steps[#steps + 1] = { name = owner.name, run = function()
+			local module = package.loaded[owner.module]
+			return module == nil or module.stop()
+		end }
+	end
 	steps[#steps + 1] = {
 		name = "field-run",
 		run = function()
@@ -2474,14 +2468,8 @@ end
 -- The dictionary layer's ports; its dictionaries load only once the boot is
 -- complete (mark_ready below), on a timer turn of their own.
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
-DictionaryLayer.init(DictionaryLayer.production_deps())
-if keymap.set_dictionary_settings({
-	autocorrect = boot_saved_prefs.dictionary_autocorrect,
-	completion = boot_saved_prefs.dictionary_completion,
-	learn = boot_saved_prefs.dictionary_learn,
-	languages = boot_saved_prefs.dictionary_languages,
-	disabled_apps = boot_saved_prefs.dictionary_disabled_apps,
-}) ~= true then
+DictionaryLayer.init(require("dictionary.engine.layer_ports").production())
+if keymap.set_dictionary_settings(DictionaryLayer.of_state(boot_saved_prefs)) ~= true then
 	error("the dictionary settings did not commit before the keymap ran")
 end
 -- Typography reads its rules now only when its switch is on; a refusal leaves it off.
@@ -2635,6 +2623,12 @@ Boot.stage("File watchers armed")
 -- Cmd+Shift+R in the application's own windows opens the bug report.
 require("diagnostics.ui.report_shortcut").start(function()
 	return require("diagnostics.ui.healthcheck.report").report_bug({})
+end)
+
+-- The history of what the user copies, once the menu has applied its settings.
+-- Without it, everything else still works: a refusal is logged, not fatal.
+Logger.pcall(LOG, function()
+	return require("clipboard.engine.history_owner").start({ paused = require("shortcuts.engine.script_control").is_paused })
 end)
 
 -- Reopen any UIs that were open before the last file-watcher-triggered reload
@@ -2809,7 +2803,7 @@ end)
 
 Boot.mark("Boot complete (post-init deferrals scheduled)")
 Boot.complete()
-require("dictionary.engine.dictionary_layer").mark_ready()
+require("dictionary.engine.layer_ports").mark_ready()
 -- A release swap that opened this build keeps it only once it reports ready.
 require("updater.engine.boot_ready").report("boot complete")
 -- The reload this boot follows, from its reload call to this boot's end.

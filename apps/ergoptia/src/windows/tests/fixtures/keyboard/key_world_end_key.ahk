@@ -1,13 +1,16 @@
 ﻿; tests/fixtures/keyboard/key_world_end_key.ahk
 
 ; ==============================================================================
-; MODULE: The Hotstring An Enter Or A Tab Completes
+; MODULE: The Hotstring Or The Correction An Enter Or A Tab Completes
 ; DESCRIPTION:
-; Added to key_file_world.ahk for the two keys that end a hotstring.
+; Added to key_file_world.ahk for the two keys that end a hotstring or a word.
 ;
 ; SETUP: on=hotstring     the text before the key is a trigger
 ;        deny=expand      the expansion does not go out
+;        on=correction    the word before a sending shortcut must be corrected first
 ; TRACE: expand(<key>)    the expansion the press asked for
+;        passed(<key>)    the key goes on to the application: its press is told
+;        corrects(<mod>)  the shortcut is sent after the correction
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -25,3 +28,12 @@ HotstringEndKeyClaim(Vk, Char) {
 }
 
 HotstringCompleteEndKey(Char) => KeyNote("expand(" . KeyEndName(Char) . ")")
+
+HotstringEndKeyPassed(Vk) {
+	static Keys := Map(0x0D, "Enter", 0x09, "Tab")
+	KeyNote("passed(" . Keys[Vk] . ")")
+}
+
+HotstringSendChordClaim() => KeyListed("on", "correction")
+
+HotstringSendAfterCorrection(Modifier) => KeyNote("corrects(" . Modifier . ")")

@@ -1,8 +1,104 @@
 # Mutation lot hotstrings-macos: handover
 
-Branch `mutation/hotstrings-macos`. Scope: `{hotstrings}/src/macos` and
+Branch `mutation/hotstrings-macos-end`. Scope: `{hotstrings}/src/macos` and
 `{ergoptia.macos}/hotstrings/ui`. Lane `macos`, configuration
-`tools/mutation/modules/hotstrings-macos.mutation.json` (592 equivalents).
+`tools/mutation/modules/hotstrings-macos.mutation.json`, which now also selects the
+package tests.
+
+## Finished (29 December)
+
+**Take this part first**; « State on 27 December » below is the history of the lot.
+
+- **Final run** on `ff80c2c6a9` (it holds `mutation/hotstrings-windows-end` `befae7840a` and dev `dba566d396`), whole
+  configuration, `--check-equivalents`, no budget, tool of `dc04c85e66` (`tools/mutation` restored uncommitted):
+  **99.89 % over 26,678 mutants**: 25,500 killed, 17 timeouts, 1,127 equivalent, 7 invalid, 27 survived, none
+  left out. A second run of the same tree after dropping 11 stale entries gave 99.87 % (33 survived, 2 entries
+  stale): 8 mutants change verdict from one run to the next (below). No stale, refused or broad equivalent: every entry names one mutant by its `occurrence`.
+- **Equivalents read twice:** the 238 entries split out of broad ones and the 504 written after the tests of
+  29 December were each read by a second reader trying to refute them. 37 were refuted: 6 got a test, 11 became
+  stale once the new tests killed them, the rest are survivors below.
+- **Tests added on 29 December:** about 190 mutants killed, each test seen red with the mutant applied to the
+  package source and its mounted copy, then green. No shipped line changed in this lot today.
+- **The survivors that are left, each with its reason:**
+  - `config.lua` 444, 448, 453, 466, 470 and 481 (16 mutants): the guards over the bytes of the override file
+    are reached only through the `show_tooltip` bug below; a test would pin that bug.
+  - `config.lua` 649 (`writes_blocked = true` to `false` at creation): the begin step of `init` sets it again
+    before any reader.
+  - Thread or callback order only: `utils.lua` 1623 (the clock read again a few microseconds later),
+    `hotstring_editor/init.lua` 427 (only a re-entrant close inside `force_focus`).
+  - Readings that disagree, to settle by a third reader: `personal_info.lua` 371 (`or` to `and`: one reader
+    makes `save_info` raise when the reload fails, another finds that path always returns « ok ») and
+    `hotstrings_config_window/init.lua` 837 (a delay message with an empty group).
+  - Not built in time: `expander.lua` 2018 (twice, only `try_expand("")` reaches it, with a longer-over record
+    waiting), `init.lua` 2139 (twice, the typography layer's provisional state after an erase),
+    `utils.lua` 196 (see the clipboard suspicion below).
+  - `hotstring_editor/init.lua` 202: the editor bug below; the mutant only adds the missing log line.
+- **Verdicts that change between two runs of the same tree** (8 mutants): `config.lua` 306 and 444 (refusal
+  texts), 498 (the schema refusal log), 1118 and 1209 (`+` to `-` on an epoch), the `"\0"` row separator,
+  `extension_packs.lua` 407 (`table.sort(names)` deleted) and `registry_groups.lua` 519 (its name guard). Their
+  killers depend on the order of a Lua table walk or of the tests; each needs a test that fixes that order
+  before its verdict counts.
+- **Seen, not fixed (shipped code):**
+  - `set_override` does not check that `show_tooltip` is a boolean: a value whose text holds `[` or a line
+    break writes unclosed bytes, and the next change is refused.
+  - The editor gives up in silence when reading its file raises (`ensure_file`); a read that only answers an
+    error status is logged.
+  - The fail-closed masking policy of `personal_info_fields.lua` never validates (`math.huge % 1` is NaN): its
+    fields are dead and `Mask.mask` masks the separators too, against the declared `preserve_separators`.
+  - A refused `init` leaves the common autocorrection admitted when a reload inside its delay callback admitted
+    it; `reload` and a lost adoption reset it.
+  - Suspected, not shown: a second paste refused inside one programmable publication, then the publication
+    canceled, may clear the user's clipboard instead of restoring it (`utils.lua` 196).
+  - The repeat fallback of `init.lua` 1645 to 1647 can never fire, though its comment promises it.
+  - The shared TOML codec accepts a line without `=` (`foo [`): the file loads, then every later change is
+    refused with « unterminated TOML assignment ».
+- **To try on a real Mac:** the space after a magic-key expansion (type a hotstring the magic key ends, then a
+  sign, Return and Backspace), a personal file with a damaged line, and the settings window with it.
+
+## State on 27 December
+
+Every file was measured once with a narrowed test list, then tests were added. No
+final run of the whole configuration was made, no new equivalent is listed, and
+`hotstrings-macos.survivors.tsv` is the list from before this session.
+
+| Files                                                   | State after the new tests                                                                |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `expander/init.lua`                                     | 133 open survivors: 89 killed, 44 proposed equivalents                                   |
+| `expander/utils.lua`, `registry.lua`, `expander.lua`    | listed survivors handled, 25 proposed equivalents in `utils.lua`                         |
+| `catalogue/config.lua`                                  | 136 survivors left, all proposed equivalents, no full re-measure                         |
+| `catalogue/personal_hotstrings.lua`                     | 266 / 272, 6 proposed equivalents                                                        |
+| `dynamic/personal_info.lua`                             | 857 / 968: 20 log messages, 90 proposed equivalents                                      |
+| `dynamic/init.lua`                                      | 173 / 180, 6 proposed equivalents                                                        |
+| `dynamic/rules_engine.lua`                              | 33 survivors left of 859, all proposed equivalents                                       |
+| `catalogue/extension_packs.lua`                         | 72 survivors: second bound-file owner, discovery errors, generation signature            |
+| `expander/language_filter.lua`, `magic_key_display.lua` | 7 and 9 survivors                                                                        |
+| `catalogue/config_schema.lua`                           | 9 survivors, all in the uncalled `is_bare_segment`                                       |
+| UI files (15)                                           | measured; about 193 proposed equivalents, mostly in the editor, the window and the menus |
+| the other engine files                                  | every mutant killed or proposed equivalent                                               |
+
+Fixed, each with a test seen red first: a second `defer_sort` lost the pending sort;
+the reason an override file could not be read never reached the log; one damaged line
+of a personal file dropped every hotstring (on Linux, the shipped ones too).
+
+Left: the settings window does not show the damaged line; the editor says a damaged
+file is open elsewhere (`err_file_line` and `err_file_invalid` exist); Windows does not
+tell the user which line it left out.
+
+Damaged lines: macOS tolerates them in every file of the user's own; Linux only in
+`personal_hotstrings.toml` (copies of shipped categories and packs are refused there).
+On both, a truncated personal file now loads without the unreadable lines instead of
+keeping the last healthy version: no test covers it, decide before shipping.
+
+Seen, not fixed: an override header followed by a comment refuses every change to its
+category; `set_override` does not check that `show_tooltip` is a boolean;
+`hotstring_editor/init.lua` defines `M.is_open` twice; `menu/custom.lua` still handles
+`personal_ext_` groups; the repeat fallback comment on an expired winner does not match
+the code.
+
+To resume: `node -r <path>/nearest-killers.cjs tools/mutation/run.cjs
+tools/mutation/modules/hotstrings-macos.mutation.json --file=<source> --report=<json>`
+(`nearest-killers.cjs` is on the `coordination` branch). Read each proposed equivalent
+again before listing it, then run `--check-equivalents`.
 
 ## Command
 
@@ -15,88 +111,6 @@ Measure one file at a time: the expander's eleven files took about five hours.
 Engine files are judged by the tests under `tests/unit/hotstrings` (plus the
 game chat mode test under `unit/layouts`): judging them with every test cost
 several seconds a mutant. UI files also use `unit/menu` and `unit/settings`.
-
-## State
-
-- 68 source files, 26487 mutants.
-- 11 files measured one by one (12269 mutants): 177 survivors, of which 170 are open.
-- 14 template, matcher and adapter files (1538 mutants) measured together once: 81 survivors, each then given a test or an equivalent, never re-run.
-- 43 files (12680 mutants) never measured in full.
-- `hotstrings-macos.survivors.tsv` lists the survivors of each file's last run:
-  `survived` (open), `equivalent-recorded`, `new-test-not-rerun`.
-
-## Files measured one by one
-
-| File                                                           | Mutants | Score    | Survivors | Open |
-| -------------------------------------------------------------- | ------- | -------- | --------- | ---- |
-| `{hotstrings}/src/macos/engine/expander/expander.lua`          | 1970    | 99.75 %  | 5         | 2    |
-| `{hotstrings}/src/macos/engine/expander/game_chat_mode.lua`    | 462     | 100.00 % | 0         | 0    |
-| `{hotstrings}/src/macos/engine/expander/init.lua`              | 3207    | 95.85 %  | 133       | 133  |
-| `{hotstrings}/src/macos/engine/expander/registry.lua`          | 951     | 99.47 %  | 5         | 5    |
-| `{hotstrings}/src/macos/engine/expander/registry_groups.lua`   | 1392    | 100.00 % | 0         | 0    |
-| `{hotstrings}/src/macos/engine/expander/registry_index.lua`    | 687     | 99.85 %  | 1         | 0    |
-| `{hotstrings}/src/macos/engine/expander/reminder.lua`          | 80      | 98.75 %  | 1         | 0    |
-| `{hotstrings}/src/macos/engine/expander/state.lua`             | 159     | 100.00 % | 0         | 0    |
-| `{hotstrings}/src/macos/engine/expander/tap_copy.lua`          | 341     | 99.41 %  | 2         | 0    |
-| `{hotstrings}/src/macos/engine/expander/terminator_replay.lua` | 599     | 100.00 % | 0         | 0    |
-| `{hotstrings}/src/macos/engine/expander/utils.lua`             | 2421    | 98.76 %  | 30        | 30   |
-
-Scores are those of the last run. Tests added after it (reminder, tap copy,
-expander) were not re-run through the tool.
-
-## Never measured
-
-- `{ergoptia.macos}/hotstrings/ui/hotstring_editor/init.lua` (899)
-- `{ergoptia.macos}/hotstrings/ui/hotstring_editor/opening.lua` (5)
-- `{ergoptia.macos}/hotstrings/ui/hotstring_editor/save_validation.lua` (205)
-- `{ergoptia.macos}/hotstrings/ui/hotstring_palette.lua` (128)
-- `{ergoptia.macos}/hotstrings/ui/hotstrings_config_window/init.lua` (1035)
-- `{ergoptia.macos}/hotstrings/ui/menu/counter.lua` (226)
-- `{ergoptia.macos}/hotstrings/ui/menu/custom.lua` (1027)
-- `{ergoptia.macos}/hotstrings/ui/menu/hotstrings.lua` (667)
-- `{ergoptia.macos}/hotstrings/ui/menu/language_rows.lua` (123)
-- `{ergoptia.macos}/hotstrings/ui/menu/management.lua` (1284)
-- `{ergoptia.macos}/hotstrings/ui/menu/programmatic_hotstrings.lua` (51)
-- `{ergoptia.macos}/hotstrings/ui/menu/scope.lua` (783)
-- `{ergoptia.macos}/hotstrings/ui/menu/status.lua` (81)
-- `{ergoptia.macos}/hotstrings/ui/menu/typography_rows.lua` (32)
-- `{ergoptia.macos}/hotstrings/ui/personal_info_editor/init.lua` (364)
-- `{hotstrings}/src/macos/engine/access_grant.lua` (23)
-- `{hotstrings}/src/macos/engine/action_runner.lua` (16)
-- `{hotstrings}/src/macos/engine/catalogue/config.lua` (1696)
-- `{hotstrings}/src/macos/engine/catalogue/config_schema.lua` (37)
-- `{hotstrings}/src/macos/engine/catalogue/extension_live.lua` (276)
-- `{hotstrings}/src/macos/engine/catalogue/extension_packs.lua` (354)
-- `{hotstrings}/src/macos/engine/catalogue/import_sources.lua` (5)
-- `{hotstrings}/src/macos/engine/catalogue/personal_hotstrings.lua` (272)
-- `{hotstrings}/src/macos/engine/catalogue/personal_info_fields.lua` (56)
-- `{hotstrings}/src/macos/engine/catalogue/studio_ports.lua` (44)
-- `{hotstrings}/src/macos/engine/catalogue/typed_word_owner.lua` (101)
-- `{hotstrings}/src/macos/engine/common_hotstrings_boot.lua` (18)
-- `{hotstrings}/src/macos/engine/dynamic/init.lua` (180)
-- `{hotstrings}/src/macos/engine/dynamic/personal_info.lua` (968)
-- `{hotstrings}/src/macos/engine/dynamic/resolution_owner.lua` (42)
-- `{hotstrings}/src/macos/engine/dynamic/rules_engine.lua` (857)
-- `{hotstrings}/src/macos/engine/dynamic/typography/typography_output.lua` (52)
-- `{hotstrings}/src/macos/engine/dynamic/typography/typography_settings.lua` (57)
-- `{hotstrings}/src/macos/engine/dynamic/user_code.lua` (93)
-- `{hotstrings}/src/macos/engine/expander/control_sentinels.lua` (67)
-- `{hotstrings}/src/macos/engine/expander/game_chat_capture.lua` (127)
-- `{hotstrings}/src/macos/engine/expander/insertion_tokens.lua` (89)
-- `{hotstrings}/src/macos/engine/expander/language_filter.lua` (116)
-- `{hotstrings}/src/macos/engine/expander/section_keys.lua` (13)
-- `{hotstrings}/src/macos/engine/expander/selftest_gate.lua` (83)
-- `{hotstrings}/src/macos/engine/expander/terminators.lua` (1)
-- `{hotstrings}/src/macos/engine/expander/typed_text_erase.lua` (48)
-- `{hotstrings}/src/macos/engine/magic_key_display.lua` (79)
-
-Most have new tests whose effect no tool run has checked. The hotstring menu
-files were measured by a throwaway runner at 92.2 % of 4,227 mutants. A first
-partial run of the UI, before those tests, was near 61 %.
-
-Also asked and not done: `{hotstrings}/src/common/catalogue/readable_source.lua`
-of the finished common lot (configuration `hotstrings-common`; its commit
-`cc4e41a945` is merged in this branch).
 
 ## Decisions taken
 
@@ -119,20 +133,3 @@ of the finished common lot (configuration `hotstrings-common`; its commit
 - A shallow clone makes the commit hook fail with `ENOBUFS` after a merge.
 - Several survivors in `registry.lua` only differ for a name equal to the
   tool's placeholder `mutated`.
-
-## Product work left
-
-- Switch `save_validation.lua` to the shared `keep_drafts` once `dev` has it
-  (`fa415dec66`), in one commit; keep the macOS notification of a failed write.
-- Reported to the common lot, state not checked here: the settings of a personal
-  file's named sections are refused (`personal_metadata.lua`); typing `un "`,
-  two Backspaces, then `mot` leaves a stray quotation mark.
-- With the menu lot: the programmable delay row reads `500.0`.
-- With the Linux and Windows lots: an expired hotstring still lets the reminder
-  and the dictionary correction run (read in the code, not played).
-- `registry.lua`: `defer_sort` called twice around a pending sort loses it; the
-  only caller calls it once.
-- Dead code kept: `utils.lua` lines 196, 816, 857, 863, 894, 943, 954, 990, 993,
-  1032, 1132, 1138, 1139, 1306; `game_chat_mode.lua` line 299;
-  `registry_groups.lua` lines 506 and 559.
-- The Firefox `{url}` fix was not tried on a real Mac.

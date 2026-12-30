@@ -92,11 +92,11 @@ How to read it:
 - A question takes 0.01 to 0.08 ms in the middle, and under 0.5 ms 99 times out of
   100; loading a language takes about a quarter of a second. That is a
   server's processor: a phone is to be measured.
-- On the computers (Lua 5.4, the slower interpreter), a word with two mistakes takes
-  0.4 to 0.6 ms in the middle and 1.2 to 1.8 ms at most 99 times out of 100, over
-  the seven languages a release publishes, each beside English (French beside
-  English), on the same kind of processor. It was 5.1 to 7.5 ms while every start of
-  a word was walked.
+- On the computers, a word of six letters or more with two mistakes, typed before the next word,
+  took 3.5 to 5.6 ms on average in Lua 5.4 and takes 0.5 to 0.8 ms; 99 times out of 100 it took
+  6 to 11 ms and takes 1.2 to 2.2 ms (server's processor, the seven languages, collector of the
+  macOS driver running; the ranges are languages and runs). A language takes 20 % longer to load
+  and 1.5 MB more.
 - Lua frees its memory while it allocates. Left alone in the Windows word engine,
   that made one question in several hundred last 10 to 30 ms. No memory is freed
   during a question any more: the driver asks « rest » once it has the answer, and one
@@ -180,6 +180,36 @@ alone (`signs.txt`).
 | Written as it is heard        | 20 → 92     | 20 → 95     | 51 → 94    | 65 → 87     | 56 → 90     | 83 → 95    | 62 → 94     | 55 → 90     |
 | Right words changed, of 1,000 | 3.02 → 1.83 | 2.15 → 2.02 | 0.62 → 0.4 | 0.87 → 0.47 | 0.58 → 0.44 | 0.7 → 0.35 | 1.56 → 1.42 | 0.93 → 0.54 |
 
+Two kinds are asked where a language names its persons and its endings in
+`confused_words.txt`: the verb in the form of another person (« tu mangent »), and an
+ending of the wrong gender or number after a verb that tells it (« elle est parti »).
+Measured on 2026-12-30 on the same sentences, before the rules below and with them, once
+the next word is known:
+
+|                                        | French      | French talk | English   |
+| -------------------------------------- | ----------- | ----------- | --------- |
+| The form of another person             | 64 → 83     | 68 → 80     | 58 → 59   |
+| The gender or the number of the ending | 32 → 50     | 41 → 63     |           |
+| Right words changed, of 1,000          | 1.83 → 1.69 | 2.02 → 1.98 | 0.4 → 0.4 |
+
+- The rules of grammar are lines of a language in `context.toml`: the persons and both
+  moods of the verbs (« il faut que tu fasses »), « nous » and « vous » where a clause
+  opens, a noun read as its pronoun (« la voiture va »), what a subject and its verb tell
+  of a participle (« elle est partie »), and the plural after a noun (« des voitures
+  rouges »).
+- « les » and « l’ » tell no gender, so `noun_genders` does: endings (« -tion » is feminine),
+  the frequent nouns they miss, those they would get wrong, and those of both genders. « les
+  filles sont parti » is « parties ». It takes 5 KB, 0.1 % of the French download.
+- A language may list `agreed_forms`: endings written as `silent_endings`, but looked for only
+  where a word before calls for them (`agreed_by`, `bound_by`). « una bueno » can become
+  « una buena » and « entrevistada » is no mistake elsewhere. No language lists any yet.
+- What the rules find right is left alone, however seldom it is written: « il faut que je
+  voie », « les photos que j’ai prises ».
+- The last word is judged again when an earlier one changed: « les voiture son rouge. » is
+  « les voitures sont rouges. ». The computers wait for the space or the line after a dot,
+  which may go on with a site or a file.
+- The word at the cursor offers its accents, then its other forms (`other_endings`, the
+  conjugation), then the words a mistake away.
 - The mistakes the sentences hold themselves (`written_wrong.txt`) are not counted as right words.
 - Before the next word is known, two mistakes are repaired for 39 % of the French words
   (20 before) and words that exist are hardly touched.

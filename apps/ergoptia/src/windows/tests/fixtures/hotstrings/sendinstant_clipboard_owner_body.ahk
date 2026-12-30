@@ -151,12 +151,23 @@ _SICO_Send(Keys) {
 		_SICO.Emissions += 1
 		Result := _SICO.SendPrimitive.Call(Keys)
 		_SICO.Returned += 1
+		_SICO_AwaitReceiver()
 		return Result
 	} catch Any as Failure {
 		if !IsObject(_SICO.Failure)
 			_SICO.Failure := Failure
 		throw Failure
 	}
+}
+
+; The private Edit stands for the window of another application, which reads its keys
+; while the driver goes on. It belongs to this thread: on a busy host the restore came
+; due before the thread read its own Ctrl+V, and the Edit pasted the old clipboard.
+_SICO_AwaitReceiver() {
+	global _SICO
+	Started := A_TickCount
+	while _SICO.Edit.Value == "" && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
+		Sleep(10)
 }
 
 _SICO_Settle(CheckFailure := true) {

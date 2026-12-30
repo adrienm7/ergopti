@@ -327,6 +327,16 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 
 ### Typing, hotstrings and shortcuts
 
+- [ ] <!-- field-point: words_before_sending --> **The last word corrected before it is sent (words-computers-menus,
+      2026-12-30):** Hotstrings › Dictionary: correction « automatic », « before sending » on, the words of the
+      language downloaded. (1) In Word, Notepad, Edge and a chat (Teams or Discord), type `je sius` then Enter: the
+      line sent or left reads « je suis », once, with no letter lost. (2) The same with Tab in a form and with
+      Ctrl+Enter in the chat. (3) After Enter in a text editor, Backspace at once: `sius` is back, and Enter is not
+      typed again. (4) In a password field, in Windows Terminal and in a code editor: Enter leaves the text as typed.
+      (5) « Before sending » off: Enter corrects nothing. (6) Type fast for a minute with Enter often: no wait is felt
+      before the line breaks. (7) « Learn my words » off: a new word typed three times is not offered. (8) Two
+      languages, correction and completion on: type fast for a few minutes, no correction comes late, and
+      `words_host.exe` stays around 35 to 45 MB in the Task Manager.
 - [ ] <!-- field-point: typography_while_typing --> **Typography while typing (2026-12-22):** (1) Hotstrings ›
       « Typographie »: switch it on. In Notepad, Word and a browser field, on AZERTY, type `L'important, c'est le
       "détail"... Non ?`: it reads « L’important, c’est le « détail »… Non ? », with no-break spaces (the line
@@ -502,6 +512,11 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 
 ### Gestures, metrics and UI
 
+- [ ] <!-- field-point: held_click_elevated --> **A held click in front of an elevated window, to check on a real PC** (2026-12-27). Hold a click with a gesture,
+      put an elevated window in front, pause the driver, then read `GetAsyncKeyState(VK_LBUTTON)`. `Click` returns
+      nothing, so a button-up that Windows drops in silence may count as released: `GestureReleaseLeftClick`
+      (`packages/features/gestures/src/windows/engine/click.ahk`) then forgets a button that is still down. If it reads
+      down, the release must check the button and keep its owner, as it does when `Click` raises.
 - [ ] <!-- field-point: incremental_swipes --> **Windows incremental swipes (raw touchpad reader):** on a Precision Touchpad, after « Configurer
       automatiquement » so the slots are routed to Ergopti: 1. The log at start has
       `Touchpad raw reports registered`, and at the first touch `Touchpad <handle>: N finger(s), X x Y units per mm`

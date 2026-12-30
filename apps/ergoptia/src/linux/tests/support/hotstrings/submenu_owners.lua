@@ -241,12 +241,12 @@ local function languages(world, modules)
 		end,
 	}
 	modules["dictionary.engine.dictionary_settings"] = {
-		PATH = { autocorrect = "hotstrings.dictionary.autocorrect", completion = "hotstrings.dictionary.completion",
-			learn = "hotstrings.dictionary.learn" },
+		PATH = require("dictionary.engine.dictionary_settings").PATH,
 		current = function() return world.dictionary end,
 		set = setter("dictionary_set"),
 	}
-	modules["dictionary.engine.menu_rows"] = { rows = rows("dictionary_languages") }
+	modules["dictionary.engine.menu_rows"] = { rows = rows("dictionary_languages"),
+		build = require("dictionary.engine.menu_rows").build }
 	modules["dictionary.engine"] = {
 		available_languages = function(path, read)
 			record(world, "available_languages", path, read)
@@ -315,6 +315,12 @@ local function windows(world, modules)
 	}
 	modules["hotstrings.ui.hotstring_palette"] = {
 		open = function() record(world, "palette_open"); return "opened" end,
+	}
+	modules["dictionary.engine.learned_words_window"] = {
+		open = function() record(world, "learned_words_open"); return "opened" end,
+	}
+	modules["keyboard.engine.gifs.window"] = {
+		open = function() record(world, "gif_search_open"); return "opened" end,
 	}
 	modules["hotstrings.ui.menu.programmatic_hotstrings"] = {
 		build = function(ctx) record(world, "programmatic_build", ctx); return { { title = "native script" } } end,

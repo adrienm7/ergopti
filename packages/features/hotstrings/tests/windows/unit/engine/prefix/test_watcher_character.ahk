@@ -23,7 +23,7 @@
 ; The answers of a quiet evening: nothing refuses the key, nothing matches it.
 _HCK_World(Overrides := {}) {
 	World := { Playing: true, Recording: false, Replay: false, Scalar: 0, Field: [], Hook: [], Selected: "", Wrapped: false, Gate: true, InGame: true, Debug: false,
-		Match: "", Terminal: false, Waiting: false, Expired: false, Combo: "", UserCode: false, Repeat: "", Reminder: false, Typography: "",
+		Match: "", Terminal: false, Waiting: false, Expired: false, Combo: "", UserCode: false, Repeat: "", Reminder: false, Dictionary: "", Typography: "",
 		Fired: true, Notepad: false, Held: "", Breaks: "", Pauses: false }
 	for Name, Value in Overrides.OwnProps()
 		World.DefineProp(Name, { Value: Value })
@@ -81,7 +81,7 @@ _HCK_Type(World := {}, State := Map(), Char := "a", IH := 0, Args*) {
 		[HSE_TerminalTransactionPending, () => World.Terminal], [_PrefixAppendTypedChar, Step("append")], [HSE_LongerIsWaiting, () => World.Waiting],
 		[HSE_TimeGateExpired, Expired], [HSE_TryPersonalInfoCombo, Step("combo", World.Combo)], [UserHotstringsOnChar, Step("code", World.UserCode)],
 		[_PrefixCancelRender, Step("cancel")], [HSE_TryRepeatKey, Step("repeat", World.Repeat)], [HotstringReminder_OnChar, Step("reminder", World.Reminder)],
-		[DictionaryLayer_WordFinished, Step("dictionary")], [TypographyLayer_Spec, Step("typography", World.Typography)],
+		[DictionaryLayer_CorrectionSpec, Step("dictionary", World.Dictionary)], [TypographyLayer_Spec, Step("typography", World.Typography)],
 		[HotPath_SpanTrace, Step("span")], [HotPath_SpanDone, Step("done")], [HotstringDispatchOutcome, (Fired) => "verdict " . (IsObject(Fired) ? "map" : Fired)],
 		[_HSE_RetainNotepadPrefixChar, Step("notepad", World.Notepad)], [PersonalInfoRedactForLog, (Text) => "hidden"], [_ResolveFireHType, (Spec) => "type " . Spec.Trigger],
 		[_ResolveFireCategory, (Spec) => "category " . Spec.Trigger], [_HSE_QueueFireLog, Step("journal")], [_PrefixCommitPostFireEffect, Step("after")]]
@@ -245,9 +245,11 @@ _HCK_Fallbacks() {
 	AssertExact("8", SubStr(Key.Times, InStr(Key.Times, "Prefix.Fallbacks:") + 17))
 	AssertExact(Start . " combo:★ code:un cta repeat:★" . _HCK_Sent("aa"), _HCK_Type({ Repeat: { Trigger: "aa" } }).Calls, "then the doubled letter")
 	AssertExact(Start . " combo:★ code:un cta repeat:★ reminder:a outcome:typed_text_erased|a", _HCK_Type({ Reminder: true }).Calls, "then the reminder")
-	Key := _HCK_Type({ Typography: { Trigger: "'" } })
-	AssertExact(_HCK_Asked() . StrReplace(_HCK_Sent("'", ""), "|9|", "|10|") . " |0", Key.Calls . " " . Key.EndChar . "|" . Key.Stripped, "typography last, with no end key, once the word engine was told of the key")
+	Key := _HCK_Type({ Dictionary: { Trigger: "teh" } })
+	AssertExact(Start . " combo:★ code:un cta repeat:★ reminder:a dictionary:a" . StrReplace(_HCK_Sent("teh", "a"), "|9|", "|10|") . " a", Key.Calls . " " . Key.EndChar, "then the dictionary, ended by this key")
 	AssertTrue(InStr(Key.Times, "Prefix.Dictionary:9") > 0)
+	Key := _HCK_Type({ Typography: { Trigger: "'" } })
+	AssertExact(_HCK_Asked() . StrReplace(_HCK_Sent("'", ""), "|9|", "|10|") . " |0", Key.Calls . " " . Key.EndChar . "|" . Key.Stripped, "typography last, with no end key")
 	AssertExact(Start . " reminder:a dictionary:a typography:a outcome:no_match|a append:a", _HCK_Type({}, Map("ScriptInformation", Map())).Calls, "without a magic key there is none of its answers")
 	AssertExact(Start . " error:PrefixWatcher|broken", _HCK_Type({ Breaks: "typed" }).Calls, "an error is logged without the character, and the next key still comes")
 }

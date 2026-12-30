@@ -3,44 +3,17 @@
 ; ==============================================================================
 ; MODULE: Dictionary Layer in the Hotstring Engine (dictionary-autocorrect)
 ; DESCRIPTION:
-; The dictionary layer (dictionary/engine/layer.ahk) in the watcher's real
-; character callback, over words that answer when the test says so: where a word
-; is never asked about, an offer that goes stale, and one owner. The helpers of
-; the other tests of the layer are here.
+; The dictionary layer (dictionary/engine/layer.ahk) through the watcher's real
+; character callback and the hotstring dispatcher, with the recorded sends as
+; the screen: a finished misspelled word is corrected on its end character with
+; the hotstring burst; one Backspace restores it; a hotstring that fires, a
+; secure field, an excluded or a disabled application, an unseen word start and
+; an apostrophe keep the text; Tab types a completion's missing letters, or
+; rewrites the word when its accents differ. The lifecycle refuses a second
+; initialization and releases the dictionaries when both switches are off.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
-
-_DT_DataDir() {
-	return A_ScriptDir . "\..\..\_shared\dictionary\data"
-}
-
-; A list as the text an assertion compares.
-_DT_Text(List) {
-	Out := ""
-	for Index, Item in List
-		Out .= (Index > 1 ? "," : "") . Item
-	return Out
-}
-
-; What a test sees of the word engine, and the words that record it there.
-_DLT_Trial() {
-	return { Ready: true, Corrections: [], Suggestions: [], Learned: [], Kept: [], Followed: [], Released: 0 }
-}
-_DLT_Words(Trial) {
-	return {
-		IsReady: (*) => Trial.Ready,
-		Follow: (Self, Languages, Lists) => Trial.Followed.Push({ Languages: Languages, Lists: Lists }),
-		Release: (*) => (Trial.Released += 1),
-		Waiting: (*) => { Coming: [], Missing: [] },
-		Correct: (Self, Before, Strength, Learns, OnMade) =>
-			Trial.Corrections.Push({ Before: Before, Strength: Strength, Learns: Learns, OnMade: OnMade }),
-		Learn: (Self, Before) => Trial.Learned.Push(Before),
-		Suggest: (Self, Before, Strength, OnBest) =>
-			Trial.Suggestions.Push({ Before: Before, Strength: Strength, OnBest: OnBest }),
-		Keep: (Self, Word) => Trial.Kept.Push(Word)
-	}
-}
 
 _DLT_LastBurst() {
 	global _Stub_RecordedSends
@@ -55,9 +28,9 @@ _DLT_Type(Text) {
 	}
 }
 
-; Runs Body(Trial) with a fresh layer (French selected, every switch on) in front
-; of App, and restores every global it touches.
-_DLT_With(Body, App := "winword.exe", Secure := false, SameField := true) {
+; Runs Body with a fresh layer over the shipped dictionaries (French selected,
+; mistakes corrected, words completed) in front of App, and restores every global it touches.
+_DLT_With(Body, App := "winword.exe", Secure := false) {
 	global _DictionaryLayer, CategoryEnabled, Features, _PrefixBuffer, _PrefixFocusedControlToken
 	global _LC_Settings, HSE_Undoable, UI_LLM_HINT_ACCEPT_KEY, _SharedDir
 	Saved := { Layer: _DictionaryLayer, Categories: CategoryEnabled, Features: Features, Prefix: _PrefixBuffer,
@@ -69,21 +42,20 @@ _DLT_With(Body, App := "winword.exe", Secure := false, SameField := true) {
 	HSE_TestReset()
 	_DictionaryLayer := 0
 	try {
+		Features := ManifestBuildFeaturesMap()
 		DictionaryLayer_Init(_DT_DataDir())
-		Trial := _DLT_Trial()
-		DictionaryLayer_UseWords(_DLT_Words(Trial))
-		_DictionaryLayer.Autocorrect := true
-		_DictionaryLayer.Completion := true
-		_DictionaryLayer.Learn := true
+		DictionaryLayer_UseEngine(DictionaryTestEngine())
+		_DictionaryLayer.Choices.Correct := "auto"
+		_DictionaryLayer.Choices.Completion := true
 		_DictionaryLayer.Selected := ["fr"]
-		DictionaryLayer_ConfigureProbes(() => Secure, () => App, (Token) => true, () => SameField)
+		DictionaryLayer_ConfigureProbes(() => Secure, () => App, (Token) => true)
 		CategoryEnabled := Map("Hotstrings", true)
 		Features := Map()
 		_LC_Settings := 0
 		_PrefixBuffer := ""
 		_PrefixFocusedControlToken := 1
 		HSE_Undoable := ""
-		Body.Call(Trial)
+		Body.Call()
 	} finally {
 		_PrefixInvalidateDeferredEffects()
 		_DictionaryLayer := Saved.Layer
@@ -98,12 +70,37 @@ _DLT_With(Body, App := "winword.exe", Secure := false, SameField := true) {
 	}
 }
 
+TestDictionaryLayer_CorrectsOnTheEndCharacter() {
+	_DLT_With(() => (
+		_DLT_Type("tres "),
+		AssertEqual("{BackSpace 5}{Text}très ", _DLT_LastBurst(), "the word and its space are erased, the correction typed"),
+		AssertEqual("très ", HSE_Buffer, "the engine buffer reads the corrected text")
+	))
+}
+Test("dictionary layer: a misspelled word is corrected on its end character (dictionary-autocorrect)",
+	TestDictionaryLayer_CorrectsOnTheEndCharacter)
+
+TestDictionaryLayer_BackspaceRestoresTheTypedWord() {
+	Check() {
+		global HSE_Undoable
+		_DLT_Type("bonjuor ")
+		AssertEqual("{BackSpace 8}{Text}bonjour ", _DLT_LastBurst(), "the edit correction goes out as one burst")
+		Undo := HSE_Undoable
+		Assert(IsObject(Undo), "the correction keeps the hotstring undo record")
+		HSE_Undoable := ""
+		AssertTrue(HSE_UndoExpansion(Undo, 1), "the immediate Backspace restores the typed word")
+		AssertEqual("{BackSpace 7}{Text}bonjuor ", _DLT_LastBurst(), "the typed word and its space come back")
+	}
+	_DLT_With(Check)
+}
+Test("dictionary layer: one Backspace restores the word as typed (dictionary-autocorrect)",
+	TestDictionaryLayer_BackspaceRestoresTheTypedWord)
+
 TestDictionaryLayer_HotstringWins() {
-	Check(Trial) {
+	Check() {
 		CreateHotstring("C", "tres", "TRES")
 		_DLT_Type("tres ")
-		AssertEqual("{BackSpace 5}{Text}TRES ", _DLT_LastBurst(), "the hotstring fires")
-		AssertEqual(0, Trial.Corrections.Length + Trial.Learned.Length, "and the words are not asked")
+		AssertEqual("{BackSpace 5}{Text}TRES ", _DLT_LastBurst(), "the hotstring fires, not the dictionary")
 	}
 	_DLT_With(Check)
 }
@@ -111,69 +108,97 @@ Test("dictionary layer: a hotstring on the same word wins (dictionary-autocorrec
 	TestDictionaryLayer_HotstringWins)
 
 TestDictionaryLayer_Refusals() {
-	Silent(Text, Why, App := "winword.exe", Secure := false, Prepare := (Trial) => 0) {
-		Check(Trial) {
-			Prepare.Call(Trial)
+	Silent(Text, Why, App := "winword.exe", Secure := false, Prepare := 0) {
+		Check() {
+			global _Stub_RecordedSends
+			if Prepare
+				Prepare.Call()
 			_DLT_Type(Text)
-			AssertEqual(0, Trial.Corrections.Length + Trial.Learned.Length, Why)
+			AssertEqual(0, _Stub_RecordedSends.Length, Why)
 		}
 		_DLT_With(Check, App, Secure)
 	}
-	Silent("tres ", "a code editor asks nothing", "Code.exe")
-	Silent("tres ", "a secure field asks nothing", "winword.exe", true)
-	Silent("tres ", "a disabled application asks nothing", "winword.exe", false,
-		(Trial) => (_DictionaryLayer.DisabledApps["winword.exe"] := true))
-	Silent("tres ", "a word whose start was not seen stays", "winword.exe", false, (Trial) => HSE_FeedReset(false))
+	Silent("tres ", "an excluded application (a code editor) keeps the word", "Code.exe")
+	Silent("tres ", "a secure field keeps the word", "winword.exe", true)
+	Silent("tres ", "a disabled application keeps the word", "winword.exe", false,
+		() => (_DictionaryLayer.DisabledApps["winword.exe"] := true))
+	Silent("tres ", "a word whose start was not seen stays", "winword.exe", false, () => HSE_FeedReset(false))
 	Silent("jusqu'", "an apostrophe does not finish a word")
-	Silent("  ", "two spaces finish no word")
-	Silent("tres ", "nothing is asked until the words of every language are here", "winword.exe", false,
-		(Trial) => (Trial.Ready := false))
-	Silent("tres ", "both switches off ask nothing", "winword.exe", false,
-		(Trial) => (_DictionaryLayer.Autocorrect := false, _DictionaryLayer.Learn := false))
+	Silent("maison ", "a real word stays")
+	Silent("tres ", "the switch off keeps the word", "winword.exe", false,
+		() => (_DictionaryLayer.Choices.Correct := "off"))
 }
-Test("dictionary layer: nothing is asked in the places left alone, nor before the words are here (dictionary-autocorrect)",
+Test("dictionary layer: secure fields, excluded and disabled applications and unseen starts are left alone (dictionary-autocorrect)",
 	TestDictionaryLayer_Refusals)
 
+; Types Text, shows its completion as the watcher's render would, then presses Tab.
+_DLT_AcceptCompletion(Text) {
+	global _PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration
+	_DLT_Type(Text)
+	Items := DictionaryLayer_CompletionItems(_PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration)
+	Assert(Items is Array, "a completion is offered for " . Text)
+	AssertFalse(DictionaryLayer_CompletionVisible(), "an offer not yet painted cannot be accepted")
+	AssertTrue(DictionaryLayer_CompletionPresented(Items, {}), "the painted bubble is the offer")
+	AssertTrue(DictionaryLayer_CompletionVisible(), "the painted offer is acceptable")
+	AssertTrue(DictionaryLayer_CompletionTryAccept(), "Tab accepts it")
+	return Items[1].Text
+}
+
+TestDictionaryLayer_CompletionTypesTheSuffix() {
+	Check() {
+		AssertEqual("bonjour", _DLT_AcceptCompletion("bonj"), "the bubble shows the whole word")
+		AssertEqual("{BackSpace 0}{Text}our", _DLT_LastBurst(), "only the missing letters are typed")
+		AssertEqual("bonjour", HSE_Buffer, "the engine buffer reads the completed word")
+		AssertFalse(DictionaryLayer_CompletionVisible(), "the accepted offer is gone")
+		AssertTrue(DictionaryLayer_ClaimTabKeyDown(), "the Tab's own key-down leaves the buffers alone")
+		AssertFalse(DictionaryLayer_ClaimTabKeyDown(), "once")
+	}
+	_DLT_With(Check)
+}
+Test("dictionary layer: Tab types the missing letters of a completion (dictionary-autocorrect)",
+	TestDictionaryLayer_CompletionTypesTheSuffix)
+
+TestDictionaryLayer_CompletionRewritesOtherAccents() {
+	Check() {
+		AssertEqual("Événements", _DLT_AcceptCompletion("Evene"), "the accented word is offered")
+		AssertEqual("{BackSpace 5}{Text}Événements", _DLT_LastBurst(), "the prefix is erased and the word typed")
+	}
+	_DLT_With(Check)
+}
+Test("dictionary layer: a completion whose accents differ rewrites the prefix (dictionary-autocorrect)",
+	TestDictionaryLayer_CompletionRewritesOtherAccents)
+
 TestDictionaryLayer_CompletionGoesStale() {
-	Rows() => DictionaryLayer_CompletionItems(_PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration)
-	Check(Trial) {
+	Check() {
+		global _PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration
 		_DLT_Type("bonj")
-		Rows()
-		Trial.Suggestions[1].OnBest.Call("bonjour")
-		Items := Rows()
-		AssertFalse(DictionaryLayer_CompletionVisible(), "an offer not yet painted cannot be accepted")
+		Items := DictionaryLayer_CompletionItems(_PrefixBuffer, _PrefixContentGeneration, _PrefixInputContextGeneration)
 		DictionaryLayer_CompletionPresented(Items, {})
-		AssertTrue(DictionaryLayer_CompletionVisible(), "the painted offer is acceptable")
 		_DLT_Type("o")
 		AssertFalse(DictionaryLayer_CompletionVisible(), "another letter retires the offer")
 		AssertFalse(DictionaryLayer_CompletionTryAccept(), "and Tab stays a Tab")
 	}
 	_DLT_With(Check)
-	Editor(Trial) {
-		_DLT_Type("bonj")
-		AssertEqual("", Rows(), "no completion in a code editor")
-		AssertEqual(0, Trial.Suggestions.Length)
-	}
-	_DLT_With(Editor, "Code.exe")
+	_DLT_With(() => (_DLT_Type("bonj"), AssertEqual("", DictionaryLayer_CompletionItems(_PrefixBuffer,
+		_PrefixContentGeneration, _PrefixInputContextGeneration), "no completion in a code editor")), "Code.exe")
 }
 Test("dictionary layer: a completion is stale after any other key, and absent where the layer is off (dictionary-autocorrect)",
 	TestDictionaryLayer_CompletionGoesStale)
 
 TestDictionaryLayer_Lifecycle() {
-	global _DictionaryLayer
-	Saved := _DictionaryLayer
+	global _DictionaryLayer, Features
+	Saved := _DictionaryLayer, SavedFeatures := Features
 	_DictionaryLayer := 0
+	Features := ManifestBuildFeaturesMap()
 	try {
 		DictionaryLayer_Init(_DT_DataDir())
 		AssertThrows(() => DictionaryLayer_Init(_DT_DataDir()), "a second initialization is refused")
-		Trial := _DLT_Trial()
-		DictionaryLayer_UseWords(_DLT_Words(Trial))
-		AssertThrows(() => DictionaryLayer_UseWords(_DLT_Words(Trial)), "a second word engine is refused")
+		AssertEqual("en,fr", _DT_Text(_DictionaryLayer.Available), "the shipped languages are known")
+		DictionaryLayer_UseEngine(DictionaryTestEngine())
 		DictionaryLayer_Shutdown()
-		AssertEqual(1, Trial.Released, "its words are let go")
 		AssertEqual(0, _DictionaryLayer, "shutdown forgets the layer")
 		AssertThrows(() => DictionaryLayer_Sync(), "a layer that is not initialized cannot sync")
-	} finally _DictionaryLayer := Saved
+	} finally _DictionaryLayer := Saved, Features := SavedFeatures
 }
 Test("dictionary layer: one owner, a second initialization is refused (dictionary-autocorrect)",
 	TestDictionaryLayer_Lifecycle)

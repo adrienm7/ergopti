@@ -15,6 +15,7 @@
 #Include %A_LineFile%\..\..\..\..\_generated\config_keys.ahk
 
 #Include ../../../menu/engine/row_order.ahk
+#Include ../../engine/constants.ahk
 
 
 
@@ -418,8 +419,7 @@ WPMWidget_Calc(NowTick := unset) {
     ; last keystroke the window grows and WPM decays naturally to 0.
     ; latest - earliest would freeze the WPM at the last typed value.
     elapsed_ms := Max(_WPMWidget_TickDelta(now, earliest), WPMWidgetConst.WPM_MIN_DURATION_MS)
-    wpm := (count / 5) / (elapsed_ms / 60000)
-    return Map("wpm", Round(wpm), "has_hs", has_hs, "has_ai", has_ai, "has_ac", has_ac)
+    return Map("wpm", Round(KL_Wpm(count, elapsed_ms)), "has_hs", has_hs, "has_ai", has_ai, "has_ac", has_ac)
 }
 
 

@@ -77,6 +77,20 @@ helpers.describe("Ollama executable resolver", function()
 		end)
 	end)
 
+	helpers.it("issue-122: tells an installed file without reading its metadata", function()
+		local file = "/Users/u/" .. require("core.fs.engine.app_dirs").macos.support_relative .. "/ollama-native-http/ollama"
+		with_binary({ candidate = file, attributes = EXECUTABLE }, function(Binary, seen)
+			helpers.assert_eq(Binary.has_installed_file(), true)
+			helpers.assert_eq(#seen.asked, 0, "no metadata read, so no process")
+		end)
+		with_binary({ candidate = file, attributes = nil }, function(Binary)
+			helpers.assert_eq(Binary.has_installed_file(), false)
+		end)
+		with_binary({ candidate = file, attributes = EXECUTABLE, home = false }, function(Binary)
+			helpers.assert_eq(Binary.has_installed_file(), false, "no HOME, no install folder")
+		end)
+	end)
+
 	for _, case in ipairs({ { "relative", "Users/u" }, { "empty", "" }, { "absent", false } }) do
 		helpers.it("names no install folder and asks no metadata with a " .. case[1] .. " HOME", function()
 			with_binary({ home = case[2], hint = hint(), attributes = EXECUTABLE }, function(Binary, seen)

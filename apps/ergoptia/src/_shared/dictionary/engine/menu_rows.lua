@@ -3,15 +3,18 @@
 --- ==============================================================================
 --- MODULE: Dictionary Menu Rows (Shared)
 --- DESCRIPTION:
---- The row data macOS and Linux draw for the `hotstring_dictionary_languages`
---- list row of _shared/menu/data/menu.toml: « Langues du dictionnaire » with a
---- checkbox per language with words, then « Désactiver dans <application> » for
+--- The switches and the choices of the dictionary group, and the row data macOS and
+--- Linux draw for the `hotstring_dictionary_languages` list row of
+--- _shared/menu/data/menu.toml: « Langues du dictionnaire » with a
+--- checkbox per shipped dictionary, then « Désactiver dans <application> » for
 --- the window in front, and between them the languages that wait for their words.
 --- Windows builds the same rows in
 --- windows/dictionary/menu_rows.ahk.
 --- Pure data: the drivers' renderers materialise the rows and own the writes.
 --- ==============================================================================
 
+local ConfigKeys = require("settings.engine.keys")
+local COMMAND = require("settings.engine.keys").COMMAND
 local LabelValue = require("core.i18n.engine.label_value")
 
 local M = {}
@@ -44,27 +47,43 @@ function M.toggled(list, value)
 	return out
 end
 
---- The group's switches as the renderer's feature rows (ctx.feature_rows
---- of _shared/menu/engine/renderer.lua): the manifest decides that each row
---- exists and where it hangs, this only supplies its data.
---- @param opts table { t, paths = { autocorrect = path, completion = path, learn = path },
----   checked = function(key) -> boolean, toggle = function(key, value) -> boolean }
---- @return table path -> function returning one row
-function M.feature_rows(opts)
-	if type(opts.checked) ~= "function" or type(opts.toggle) ~= "function" then
-		error("The dictionary switches need their checked and toggle ports.")
+--- The switches of the group, each a `feature` row of the manifest.
+M.SWITCHES = { "correct_send", "grammar", "completion", "learn", "learn_next", "words_mild" }
+--- Its choices, each a `choice` row whose command is the row's id, with the setting it writes and the
+--- path under which the renderer asks for the value in force.
+M.WIRING = {
+	{ id = COMMAND.DICTIONARY_CORRECT, setting = "correct", path = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_CORRECT },
+	{ id = COMMAND.DICTIONARY_LEARN_TIMES, setting = "learn_times",
+		path = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_LEARN_TIMES },
+	{ id = COMMAND.DICTIONARY_WORDS_BOLD, setting = "words_bold", path = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_WORDS_BOLD },
+}
+
+--- Gives the group's rows their data (ctx of _shared/menu/engine/renderer.lua): the manifest decides that each row
+--- exists and where it hangs, this only says what it shows and what it does.
+--- @param ctx table { feature_rows, commands, state_getters }, filled in place.
+--- @param opts table { t, paths = switch name -> path, value = function(name) -> the value in force,
+---   set = function(name, value) -> boolean committed }
+function M.build(ctx, opts)
+	if type(opts.value) ~= "function" or type(opts.set) ~= "function" then
+		error("The dictionary rows need their value and set ports.")
 	end
-	local rows = {}
-	for _, key in ipairs({ "autocorrect", "completion", "learn" }) do
-		local path = opts.paths[key]
-		if type(path) ~= "string" then error("The dictionary switch " .. key .. " has no setting path.") end
-		rows[path] = function()
-			local checked = opts.checked(key) == true
-			return { label = opts.t("menu.hotstrings.dictionary." .. key), checked = checked,
-				action = function() return opts.toggle(key, not checked) end }
+	local function path_of(name)
+		local path = opts.paths[name]
+		if type(path) ~= "string" then error("The dictionary setting " .. name .. " has no path.") end
+		return path
+	end
+	for _, name in ipairs(M.SWITCHES) do
+		ctx.feature_rows[path_of(name)] = function()
+			local checked = opts.value(name) == true
+			return { label = opts.t("menu.hotstrings.dictionary." .. name), checked = checked,
+				action = function() return opts.set(name, not checked) end }
 		end
 	end
-	return rows
+	for _, row in ipairs(M.WIRING) do
+		local name = row.setting
+		ctx.commands[row.id] = function(value) return opts.set(name, value) end
+		ctx.state_getters[row.path] = function() return opts.value(name) end
+	end
 end
 
 --- The rows that say which languages do not answer yet, for want of their words.

@@ -147,7 +147,9 @@ do
 	end
 	local registry = slurp(root .. "/apps/ergoptia/src/_shared/settings/data/config_schema/migrations.toml")
 	local packs = {}
-	for path in io.popen("find '" .. root .. "/apps/ergoptia/src/_shared/hotstrings/data/catalogue' -name '*.toml'"):lines() do
+	-- A checkout may hold a quote in its path: unescaped, find would list nothing.
+	local catalogue = (root .. "/apps/ergoptia/src/_shared/hotstrings/data/catalogue"):gsub("'", "'\\''")
+	for path in io.popen("find '" .. catalogue .. "' -name '*.toml'"):lines() do
 		packs[#packs + 1] = slurp(path)
 	end
 	local decode_ms, reader_ms = {}, {}

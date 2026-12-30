@@ -772,20 +772,51 @@ the trace wrote a file there and the send had no segment, so which one waited is
 known. Action: on the next such red, read `GameKeys.Send` in the stall's culprit. Named,
 Windows held the send; not named, look outside the key's path.
 
+### project-ahk-test-races-the-drivers-own-timers
+
+A test that takes each step itself still shares the process with the timers the driver
+armed: the retry of a refused handle (50 ms), the poll of the swap handshake (50 ms) and
+the retry of a refused exit (100 ms). On a busy host they came due between two checks.
+Two of them left through a real `ExitApp(0)`, which ended the whole run with no red test
+named. A closed handle's value also goes to the next object any thread opens, so
+« this handle is open » compares the object (`CompareObjectHandles`), never the value.
+Action: double the function that arms the timer; `ERGOPTI_TEST_PACE_MS=70` shows such a
+race every time.
+
+### project-ahk-paste-delay-starts-after-the-chord
+
+`SendInstant` arms the clipboard's return before the Ctrl+V, so that a failure cannot
+keep the text there. The delay then also ran during the wait for clipboard readers
+(up to 100 ms) and the injection: the application had what was left of 200 ms, and past
+it pasted the user's old clipboard. Action: the timer is started again once the chord is
+sent; keep both. The gesture's plain paste and macOS and Linux start theirs after it.
+
 ### project-ahk-key-before-the-first-statement
 
-AutoHotkey 2.0.26 arms the hotkeys written in the script before its first statement, and
-the settings each new thread copies are not published yet. A key struck in between makes
-the hook ask for a `#HotIf` answer: the main thread counts one more thread, then reads a
-null pointer (0xc0000005 at 0x14005F01E, traced under Wine on 2026-12-26). Wine ignores
-the fault and the count stays one too high: the driver boots, serves keys until its boot
-ends, then runs no hotkey and no timer, without a line in the log. Seen in about one
-reload in 400 under a typist striking every 15 ms on a loaded host, as « did not complete
-its reloads before the deadline: 5 of 6 ». On a real Windows it is not measured. Nothing
-the script runs comes early enough, `BootHotkeyWindowOpen` included. Action: only fewer
-static `#HotIf` hotkeys (750 today) close it, by registering them from the script. To
-see it again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for
-« ignoring exception ».
+AutoHotkey 2.0.26 arms the hotkeys written in the script before it allocates the
+settings of its threads. A key struck in between makes the hook ask for a `#HotIf`
+answer, and the main thread reads a null pointer (0xc0000005 at 0x14005F01E). What it had
+begun stays: the thread count one too high, the flag that defers messages up, and every
+default setting at zero. Wine ignores the fault: the driver boots, then its idle loop
+returns at once and the process ends with exit code 0 and no line in the log. That is
+« did not complete its reloads before the deadline », the first process « ended with 0 ».
+Measured 2026-12-29 under constant typing: a small script with 750 written hotkeys died
+at 14 starts of 154, every faulted one; the same hotkeys created by `Hotkey()` under
+`Suspend`, 0 of 156, for 15 ms. Windows is expected to end the process instead, as
+0xC000041D (an exception inside a callback). Two such ends had no known cause: a
+statistics worker on 2026-12-14 and a compiled driver on 2026-12-24. A worker runs the
+same entry, so it arms the same hotkeys. That both are this fault is not proven.
+The first boot has it too, where no previous driver could
+help: 3 of about 300 boots on a loaded host, each with its fault in the trace. The host's
+slowness is not the cause: beside 14 busy loops on 4 cores, six reloads still took a
+quarter of the deadline.
+Nothing
+the script runs comes early enough, `BootHotkeyWindowOpen` included, and a relaunch from
+the first statement cannot help a process Windows has ended. Action: create these
+hotkeys from the script (about 740 today). A harness that reads only the exit code
+counts a dead start as a good one: have the script write that it still runs. To see it
+again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for « ignoring
+exception ».
 
 ### project-ahk-thread-ceiling-drops-com-references
 
@@ -2353,3 +2384,24 @@ Configuration » collection under it on ELAN touchpads. Action: walk
 `DEVPKEY_Device_Parent` and cycle only matches with no matching ancestor
 (`_GestureRestartBuildPsScript`), and publish the PowerShell reason in the
 result file, since the elevated console is hidden.
+
+### project-ahk-keys-around-a-reload-figures
+
+Measured on hosted Windows, 23 and 24 December 2026. A prepared reload (`script.prepared_reload`) serves its first key in
+0.2 to 0.3 s, 0.63 s at worst over 143 compiled reloads; an ordinary one in 1.2 to 2.9 s. At a typing pace a reload loses
+1 press in 2,800: the same key again while its first press is still served, since AutoHotkey runs one thread for each
+hotkey. A press gives two characters when the main thread is held for more than the 300 ms Windows allows: 4 of 203
+reloads. An exit of more than 2 s makes AutoHotkey ask « Could not close the previous instance »: 1 of 1,600 since the
+exit waits less for the disk. A start from the sources is ready in 1.4 s; reading the script is its largest step and
+follows the volume of code. One compiled driver died before its first reload (0xC000041D), cause unknown, not seen again
+in 200: the compiled job of `bench.yml` keeps the dump of the next one. Action: compare a change of the start or the
+reload with these figures, and turn the setting on by default only after the maintainer's PC has measured it.
+
+### project-stalls-under-memory-pressure
+
+A PC with 92 to 98 % of its memory in use logged 203 keyboard hook stalls in a day (17 December 2026), 175 naming no
+segment: the thread waited for its pages and computed nothing. Two causes were ours and are repaired: a worker process
+created while input was arriving (`UIASW_StartWhenQuiet` now waits for free memory and a pause), and a statistics worker
+warmed up with no window open. That worker still maps the whole reader image (734 MB for an image of 1.13 GB). Action:
+create no process and warm nothing up above 85 % of memory, and read an unnamed stall as paging before looking for slow
+code.

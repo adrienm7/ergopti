@@ -2,7 +2,11 @@
 # Words people write one for the other, by language: MeasureMistakes puts one in
 # the place of another. « words »: sets of whole words; « endings »: sets of
 # endings nobody hears, a dash for none, and the least letters before them;
-# « sounds »: letters, then what they are heard as, in words of five letters or more.
+# « sounds »: letters, then what they are heard as, in words of five letters or more;
+# « persons » and « person_endings »: the forms of a verb for each person, one put
+# in the place of another after the words of « person_after »;
+# « agreement_endings »: those of the gender and the number, after the words of
+# « agreement_after ».
 # The rules of the engine are elsewhere (context.toml), on purpose: a set added
 # there must not change what is measured here.
 fr words a à|et est|on ont|son sont|ces ses|ce se|ça sa|ou où|la là|peu peux peut|leur leurs|quel quelle quels quelles|tout tous|sur sûr|du dû|mais mes|quand quant|voie voix vois voit|il ils|elle elles|dans d’en|ni n’y|si s’y
@@ -26,3 +30,11 @@ es sounds v b|b v|c s|z s|h -|j g|g j|ll y|qu k|y i|x s
 it sounds cq q|qu cu|gn ni|sc s|cc c|zz z|gli li|h -
 pt sounds ss s|ç s|z s|ch x|x ch|j g|g j|ão am|h -|sc s|o u
 nl sounds ij ei|ei ij|ou au|au ou|ch g|v f|z s|ie i|d t|dt d
+fr persons suis es est sommes êtes sont|ai as a avons avez ont|vais vas va allons allez vont|fais fait faisons faites font|peux peut pouvons pouvez peuvent|veux veut voulons voulez veulent|dois doit devons devez doivent|sais sait savons savez savent|dis dit disons dites disent|vois voit voyons voyez voient|viens vient venons venez viennent|prends prend prenons prenez prennent|mets met mettons mettez mettent|étais était étions étiez étaient|avais avait avions aviez avaient|serai seras sera serons serez seront|aurai auras aura aurons aurez auront|sois soit soyons soyez soient|aie aies ait ayons ayez aient|fasse fasses fassions fassiez fassent|puisse puisses puissions puissiez puissent
+fr person_endings 3 e es ons ez ent|is it issons issez issent|ais ait ions iez aient|rai ras ra rons rez ront
+fr person_after je j’ tu il elle on nous vous ils elles
+fr agreement_endings 2 é ée és ées|i ie is ies|u ue us ues|it ite its ites|is ise ises|rt rte rts rtes|nt nte nts ntes|al ale aux ales|eux euse euses|if ive ifs ives
+fr agreement_after est sont était étaient sera seront été suis sommes êtes
+en persons am is are|has have|does do|was were|goes go
+en person_endings 3 - s
+en person_after i you he she it we they

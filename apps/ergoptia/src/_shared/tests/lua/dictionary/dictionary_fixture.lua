@@ -3,8 +3,9 @@
 --- ==============================================================================
 --- MODULE: Dictionary Fixture (Shared Tests)
 --- DESCRIPTION:
---- Small data files written to a temporary directory, so a test of the
---- dictionary layer chooses their text itself, and what its reader tests share.
+--- Small dictionary data folders written to a temporary directory, so a test
+--- of the dictionary layer chooses every frequency, cost and margin itself
+--- instead of depending on the shipped word lists.
 --- ==============================================================================
 
 local M = {}
@@ -15,6 +16,10 @@ local WINDOWS = package.config:sub(1, 1) == "\\"
 M.CHARSET = table.concat({
 	"# letter upper base", "", "a A a", "b B b", "c C c", "d D d", "e E e", "é É e", "f F f", "o O o", "œ Œ oe", "t T t", "ÿ Ÿ y", "",
 }, "\n")
+
+-- « a » and « b » touch each other; « d » touches « e » and « é », whose own
+-- lines are absent.
+M.NEIGHBOURS = "# letter neighbours\n\na b\nb a\nd eé\n"
 
 
 
@@ -40,13 +45,13 @@ end
 
 --- Writes files under a new folder, passes the folder to `callback` and
 --- removes it, whether the callback raises or not.
---- @param files table Relative path → text; 
+--- @param files table Relative path → text; a path may sit in `dictionaries/`.
 --- @param callback function Receives the folder's absolute path.
 function M.with_files(files, callback)
 	local reserved = os.tmpname()
 	os.remove(reserved)
 	local root = reserved:gsub("\\", "/") .. "_dictionary"
-	on_path("mkdir -p", "mkdir", root)
+	on_path("mkdir -p", "mkdir", root .. "/dictionaries")
 	local ok, failure = pcall(function()
 		for name, text in pairs(files) do
 			local handle = assert(io.open(root .. "/" .. name, "wb"))
@@ -59,13 +64,70 @@ function M.with_files(files, callback)
 	if not ok then error(failure, 0) end
 end
 
+--- The text of one dictionary file.
+--- @param language string Declared language.
+--- @param sections table { alphabet, frequent, lexicon, accents, completions }; each
+---   section is a list of lines.
+--- @return string
+function M.dictionary(language, sections)
+	local lines = { "# synthetic", "@format 1", "@language " .. language,
+		"@alphabet " .. (sections.alphabet or "abcdet"), "@count 1" }
+	for _, name in ipairs({ "frequent", "lexicon", "accents", "completions" }) do
+		lines[#lines + 1] = "@" .. name
+		for _, line in ipairs(sections[name] or {}) do lines[#lines + 1] = line end
+	end
+	lines[#lines + 1] = "@end"
+	return table.concat(lines, "\n") .. "\n"
+end
+
+--- The files of a data folder holding `dictionaries` (language → sections).
+--- @param dictionaries table
+--- @return table
+function M.data_files(dictionaries)
+	local files = { ["charset.txt"] = M.CHARSET, ["keyboard_neighbours.txt"] = M.NEIGHBOURS }
+	for language, sections in pairs(dictionaries) do
+		files["dictionaries/" .. language .. ".txt"] = M.dictionary(language, sections)
+	end
+	return files
+end
+
+
+
+
+
+-- ============================
+-- ============================
+-- ======= 2/ Constants =======
+-- ============================
+-- ============================
+
+--- Constants whose four edit costs are all different, so an answer names the
+--- cost it was given.
+--- @param overrides table|nil Section → key → value.
+--- @return table
+function M.constants(overrides)
+	local constants = {
+		correction = { min_word_length = 3, min_edit_word_length = 4, min_candidate_zipf10 = 30, edit_margin_zipf10 = 10,
+			cost_adjacent_substitution = 3, cost_transposition = 5, cost_doubled_letter = 2, cost_other_edit = 11,
+			cost_unfinished = 20 },
+		completion = { min_prefix_length = 3, min_extra_letters = 2, min_zipf10 = 30 },
+		ledger = { category = "test_category", correction_section = "test_correction",
+			completion_section = "test_completion", accept_label_key = "test.accept" },
+		build = { completion_bucket_length = 3 },
+	}
+	for section, values in pairs(overrides or {}) do
+		for key, value in pairs(values) do constants[section][key] = value end
+	end
+	return constants
+end
+
 
 
 
 
 -- ===========================================
 -- ===========================================
--- ======= 2/ Reader port and refusals =======
+-- ======= 3/ Reader port and refusals =======
 -- ===========================================
 -- ===========================================
 

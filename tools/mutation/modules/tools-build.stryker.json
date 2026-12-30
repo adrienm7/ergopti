@@ -814,7 +814,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 216,
+			"line": 218,
 			"column": 3,
 			"mutator": "ConditionalExpression",
 			"source": "feature?.type !== 'number' ||",
@@ -823,7 +823,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 237,
+			"line": 239,
 			"column": 39,
 			"mutator": "EqualityOperator",
 			"source": "label_prefix: value === 0 ? '' : `${value > 0 ? '+' : ''}${value} `",
@@ -832,7 +832,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 245,
+			"line": 247,
 			"column": 3,
 			"mutator": "ConditionalExpression",
 			"source": "feature?.type !== 'number' ||",
@@ -841,7 +841,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 250,
+			"line": 252,
 			"column": 32,
 			"mutator": "ConditionalExpression",
 			"source": "!Number.isFinite(value) || value < 0 || (index > 0 && value <= values[index - 1])",
@@ -850,7 +850,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 250,
+			"line": 252,
 			"column": 46,
 			"mutator": "ConditionalExpression",
 			"source": "!Number.isFinite(value) || value < 0 || (index > 0 && value <= values[index - 1])",
@@ -859,7 +859,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 250,
+			"line": 252,
 			"column": 46,
 			"mutator": "EqualityOperator",
 			"source": "!Number.isFinite(value) || value < 0 || (index > 0 && value <= values[index - 1])",
@@ -868,7 +868,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 274,
+			"line": 276,
 			"column": 3,
 			"mutator": "ConditionalExpression",
 			"source": "feature?.type !== 'number' ||",
@@ -877,7 +877,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 279,
+			"line": 281,
 			"column": 37,
 			"mutator": "ConditionalExpression",
 			"source": "!Number.isSafeInteger(value) || value < 0 || (index > 0 && value <= values[index - 1])",
@@ -886,7 +886,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 279,
+			"line": 281,
 			"column": 51,
 			"mutator": "ConditionalExpression",
 			"source": "!Number.isSafeInteger(value) || value < 0 || (index > 0 && value <= values[index - 1])",
@@ -895,7 +895,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 279,
+			"line": 281,
 			"column": 51,
 			"mutator": "EqualityOperator",
 			"source": "!Number.isSafeInteger(value) || value < 0 || (index > 0 && value <= values[index - 1])",
@@ -904,7 +904,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 302,
+			"line": 304,
 			"column": 3,
 			"mutator": "ConditionalExpression",
 			"source": "feature?.type !== 'number' ||",
@@ -913,7 +913,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 307,
+			"line": 309,
 			"column": 37,
 			"mutator": "ConditionalExpression",
 			"source": "!Number.isSafeInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
@@ -922,7 +922,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 307,
+			"line": 309,
 			"column": 51,
 			"mutator": "ConditionalExpression",
 			"source": "!Number.isSafeInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
@@ -931,7 +931,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 307,
+			"line": 309,
 			"column": 51,
 			"mutator": "EqualityOperator",
 			"source": "!Number.isSafeInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
@@ -940,7 +940,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 331,
+			"line": 333,
 			"column": 3,
 			"mutator": "ConditionalExpression",
 			"source": "feature?.type !== 'number' ||",
@@ -949,7 +949,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 336,
+			"line": 338,
 			"column": 47,
 			"mutator": "ConditionalExpression",
 			"source": "!Number.isInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
@@ -958,7 +958,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 336,
+			"line": 338,
 			"column": 47,
 			"mutator": "EqualityOperator",
 			"source": "!Number.isInteger(value) || value < 1 || (index > 0 && value <= values[index - 1])",
@@ -967,7 +967,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 403,
+			"line": 408,
 			"column": 43,
 			"mutator": "ArrayDeclaration",
 			"source": "for (const entry of flattened.entries || []) {",
@@ -976,7 +976,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 405,
+			"line": 410,
 			"column": 7,
 			"mutator": "ConditionalExpression",
 			"source": "if (entry.type === 'number') numeric.set(`${entry.path_prefix}.${entry.id}`, entry);",
@@ -985,7 +985,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 483,
+			"line": 488,
 			"column": 6,
 			"mutator": "ConditionalExpression",
 			"source": "!hasCustomCommand ||",
@@ -994,7 +994,7 @@
 		},
 		{
 			"file": "build/build-menu-manifest.js",
-			"line": 483,
+			"line": 488,
 			"column": 6,
 			"mutator": "LogicalOperator",
 			"source": "!hasCustomCommand ||",

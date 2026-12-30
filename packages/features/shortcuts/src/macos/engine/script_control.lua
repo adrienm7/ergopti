@@ -47,6 +47,7 @@ local GestActions = require("gestures.engine.actions")
 local KeyState  = require("platform.input.key_state")
 local KeyEventHealth = require("core.logger.engine.key_event_health")
 local ScriptChords = require("keyboard.engine.layers.script_chords")
+local AiActions = require("shortcuts.engine.ai_actions")
 local ChordCatalogue = require("keyboard.engine.layers.script_chord_catalogue")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigKeys = require("settings.engine.keys")
@@ -979,9 +980,9 @@ local function resume_all()
 	-- weakening the pause guard, so « pause = tout éteint » still holds exactly.
 	-- Lazy require, like the two warmup drivers above: script_control is not wired to
 	-- the keystats module and does not need to be for a one-shot resume call.
-	-- This one-shot refresh is deliberately best-effort: metrics OFF leaves the
-	-- keystats uninitialized, and resync_context() then returns false even though
-	-- resume is otherwise valid. It activates nothing and therefore needs no inverse.
+	-- This one-shot refresh is deliberately best-effort: a refused read is warned
+	-- about and never blocks a valid resume. With the metrics off it answers true,
+	-- having nothing to refresh. It activates nothing and therefore needs no inverse.
 	local ok_kl, kl = pcall(require, "metrics.engine")
 	if not ok_kl then
 		Logger.warn(LOG, "Optional resume operation failed without blocking activation: %s.",
@@ -1117,12 +1118,10 @@ end
 local function complete_pause_transition(transaction, ok, reason)
 	if _pause_transition ~= transaction then return end
 	_pause_transition = nil
-	if transaction.target == true then
-		if ok == true then
-			_pause_admission_fence = transaction.admission_fence
-		else
-			release_pause_admission(transaction.admission_fence)
-		end
+	-- A committed pause keeps the fence published at its acquisition. Never
+	-- record it again: a release during the commit would leave a dead token.
+	if transaction.target == true and ok ~= true then
+		release_pause_admission(transaction.admission_fence)
 	end
 	finish_physical_pause(transaction.physical_ticket, ok == true)
 	if ok ~= true then
@@ -1440,9 +1439,6 @@ request_pause_transition = function(target_paused, input_drained, admission_fenc
 			report_pause_transition_failure(target_paused, commit_reason)
 			return false
 		end
-		if target_paused then
-			_pause_admission_fence = admission_fence
-		end
 		finish_physical_pause(physical_ticket, true)
 		apply_deferred_chords()
 		return true
@@ -1453,7 +1449,7 @@ request_pause_transition = function(target_paused, input_drained, admission_fenc
 		id = _pause_transition_serial,
 		target = target_paused,
 		timer = nil,
-		admission_fence = target_paused and admission_fence or _pause_admission_fence,
+		admission_fence = _pause_admission_fence,
 		physical_ticket = physical_ticket,
 	}
 	_pause_transition = transaction
@@ -1575,6 +1571,19 @@ local function log_shortcut_if_available(label)
 	end
 end
 
+--- The slots' actions as the chords run them now: an AI action is unarmed while
+--- the AI is off, so its chord is the application's again.
+--- @return table actions Slot id -> action id.
+--- @return boolean chords_on The chords' switch.
+local function armed_chords()
+	local actions, chords_on = chord_state()
+	local armed = {}
+	for slot_id, action in pairs(actions) do
+		armed[slot_id] = AiActions.blocked(action) and "none" or action
+	end
+	return armed, chords_on
+end
+
 --- Whether a chord slot runs its action now: the switch is on, the slot holds
 --- an action and, while paused, a script-management one.
 --- @param slot_id string A catalogue slot id.
@@ -1582,7 +1591,7 @@ end
 --- @return boolean runs
 local function slot_runs(slot_id, paused)
 	if paused == nil then paused = _is_paused end
-	local actions, chords_on = chord_state()
+	local actions, chords_on = armed_chords()
 	return ScriptChords.runs(ChordCatalogue.get(), actions[slot_id], chords_on, paused)
 end
 
@@ -1867,8 +1876,12 @@ function M.start(keymap, shortcuts, gestures, karabiner)
 	if not ok_schedule or type(watchdog_handle) ~= "table" or watchdog_committed ~= true then
 		_tap_generation = _tap_generation + 1
 		M.stop()
+		-- A raised scheduler answers its message where the handle would be; an
+		-- `and/or` chain would print the handle for a refused (false) commit.
+		local detail = watchdog_committed
+		if not ok_schedule then detail = watchdog_handle end
 		Logger.error(LOG, "Script-control watchdog could not be armed; eventtap startup rolled back — %s.",
-			tostring(ok_schedule and watchdog_committed or watchdog_handle))
+			tostring(detail))
 		return false
 	end
 	Logger.success(LOG, "Script control started.")
@@ -2061,7 +2074,7 @@ end
 --- of every regeneration (tap_hold/engine set_script_chords_source).
 --- @return table plan { normal = slot -> true, paused = slot -> true }
 function M.karabiner_chords()
-	local plan = ScriptChords.plan(ChordCatalogue.get(), chord_state())
+	local plan = ScriptChords.plan(ChordCatalogue.get(), armed_chords())
 	_karabiner_plan_key = plan_key(plan)
 	return plan
 end
@@ -2076,7 +2089,7 @@ sync_karabiner_chords = function()
 		or type(_karabiner) ~= "table" or type(_karabiner.regenerate) ~= "function" then
 		return
 	end
-	local plan = ScriptChords.plan(ChordCatalogue.get(), chord_state())
+	local plan = ScriptChords.plan(ChordCatalogue.get(), armed_chords())
 	if plan_key(plan) == _karabiner_plan_key then return end
 	_karabiner_sync_queued = true
 	local ok_schedule, handle, committed = pcall(TimerScheduler.after, 0, function()
@@ -2272,5 +2285,9 @@ function M.stop()
 	if not ok then error(result, 0) end
 	return result
 end
+
+-- The AI switch arms or releases the chords bound to an AI action, the
+-- remapper's rules included.
+AiActions.subscribe("script_control", function() sync_karabiner_chords() end)
 
 return M

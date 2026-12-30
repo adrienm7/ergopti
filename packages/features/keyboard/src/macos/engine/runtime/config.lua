@@ -315,17 +315,8 @@ local CLOSE_OTHER_KEY = "close_other_instances"
 -- Builds before 2026-09-22 defaulted to off and wrote `[karabiner] enabled =
 -- false` on first launch; later builds ignored it. It is not the user's
 -- answer to the switch, so it is ignored and retained until explicit cleanup.
-local LEGACY_INTEGRATION_KEY = "enabled"
-
---- Reports the retired preference without interpreting it as integration consent.
---- @param integration table|nil Parsed Karabiner section.
---- @param path string Owning configuration file.
-local function report_retired_integration(integration, path)
-	if type(integration) == "table" and integration[LEGACY_INTEGRATION_KEY] ~= nil then
-		Outdated.report_in_file(path, { INTEGRATION_SECTION, LEGACY_INTEGRATION_KEY },
-			"the retired integration key is ignored; integration_enabled owns consent", Logger)
-	end
-end
+-- (tap_hold/engine/retired_integration.lua owns the key and its cleanup).
+local RetiredIntegration = require("tap_hold.engine.retired_integration")
 
 
 
@@ -887,7 +878,7 @@ function M.load_user_config(tap_hold_keys, mod_combos, user_config_path)
 		end
 		close_other_instances = value
 	end
-	report_retired_integration(integration, user_config_path)
+	RetiredIntegration.report(integration, user_config_path, Logger)
 
 	-- Saves are sparse against the neutral state: an absent table, key, slot or
 	-- timing IS the neutral value, so it is completed silently. Only a present
@@ -1265,7 +1256,7 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 			return true
 		end
 		local integration = document[INTEGRATION_SECTION]
-		report_retired_integration(integration, user_config_path)
+		RetiredIntegration.report(integration, user_config_path, Logger)
 		-- A settings-only candidate carries no switch: only an explicit boolean
 		-- is an integration decision worth writing.
 		if state.enabled ~= nil then

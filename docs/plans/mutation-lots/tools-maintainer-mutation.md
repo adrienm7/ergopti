@@ -2,7 +2,33 @@
 
 Maintainer scripts, the mutation tool itself, search-engine and preview scripts. Branch `mutation/tools-maintainer-mutation`. Tests: node. Rules: [README.md](README.md).
 
-## Progress (27 December, stopped for lack of quota)
+## Progress (27 December, evening, container of `mutation/tools-maintainer-mutation-end`)
+
+Rebased on dev `2b372e41df`. Measured one at a time with `--workers=2 --check-ceiling=30`
+(`test-ci-pipeline-wiring.cjs` is over that ceiling), then every survivor killed by a test
+or listed in the configuration with its reason (49 entries, each read by a second session):
+
+- At 100 % of what can be observed: `verdicts`, `python-mutants`, `lanes`, `node-hook`,
+  `process-tree`, `kill-order`, `python_coverage.py`, `config`, `node-checks`, `sandbox`,
+  `cache`, `equivalents`, `tokens`, `node-coverage`, `node-sandbox`, `node-mutants`,
+  `shell-mutants`, `shell-lane`, `node-lane`, `python-lane`, `python_mutants.py`, `lua-lane`
+  (each measured before its new tests: the final run with `--check-equivalents` is still to do).
+- Still to measure: `python_server.py`, `mutants.cjs`, `run.cjs`; `go-lane.cjs` needs
+  `--check-ceiling=120` (stopped at 60 of 244 by the one-hour limit); the `ahk-*.cjs`,
+  `modules/*`, maintainer, site and preview files as below.
+- **Fixed in the tool:** the sandbox kept a file named like the packages folder
+  (`node_modules.log`) and every empty folder a check made between two mutants; the Lua
+  load check took answers cut at its buffer size for whole ones (Node says `ENOBUFS` with
+  status 0 when the child ends as it is cut). `python-mutants.cjs` reads its list the same
+  way and is not fixed: no test can give it a Python of its own.
+- **Fixed in the maintainer tools:** `rename-product.cjs` went on with a cut `git status`
+  for the same reason (the test « a state of the tree longer than 256 MiB » was red two
+  times out of three under load). Not fixed, no test loads it:
+  `windows-live-checks.cjs` `driverSourcesBefore` reads `git log` and `git diff-tree`
+  without looking at their status or error.
+- The branch `mutation/tools-equivalents-check` is inside this one.
+
+## Earlier progress (27 December, stopped for lack of quota)
 
 - **Tool repairs on the branch, each with its test:** node lane (scripts evaluated with `vm`, by a
   bare path, a `sourceURL` or a `?query`; on disk only then; a truncated V8 report), `EISDIR`,

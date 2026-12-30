@@ -39,6 +39,7 @@ local function with_router(scenario)
 		world.mlx_support = function() return true end
 
 		package.loaded["ai.engine.ollama.binary"] = {
+			has_installed_file = function() return world.installed_file == true end,
 			native_managed_install_dir = function() return world.target end,
 			resolve = function() return world.resolved end,
 			pinned_version = function() return "0.40.6" end,
@@ -411,6 +412,19 @@ helpers.describe("Backend dispatch and boot notice", function()
 				helpers.assert_eq(world.take_logs(TAG)[2],
 					"error: The missing mlx runtime notice was not posted: " .. case[2] .. ".")
 			end
+		end)
+	end)
+end)
+
+helpers.describe("Backend presence from files alone", function()
+	helpers.it("issue-122: reads Ollama's file alone when only files are asked", function()
+		with_router(function(Offer, world)
+			world.available = true
+			helpers.assert_eq(Offer.is_installed("ollama", true), false)
+			world.available, world.installed_file = false, true
+			helpers.assert_eq(Offer.is_installed("ollama", true), true)
+			helpers.assert_eq(Offer.is_installed("ollama", false), false)
+			helpers.assert_eq(Offer.is_installed("mlx", true), false, "MLX is always read from its files")
 		end)
 	end)
 end)

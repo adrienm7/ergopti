@@ -307,7 +307,7 @@
 			"files": ["{dictionary.package}/catalog/common/constants.toml"],
 			"version": 2,
 			"migrations": {
-				"2": "[correction] and [completion] go with the engine that read them, and what the build of the word lists needs of [completion] moves to [build]. Of a file of version 1, completion_min_length is min_prefix_length plus min_extra_letters, completion_min_zipf10 is min_zipf10, and the rest is ignored."
+				"2": "[words] strength is gone: how much the word engine dares is the setting hotstrings.dictionary.words_bold of the features manifest, whose default is the same value, normal. A reader ignores the field of a file of version 1."
 			}
 		},
 		{
@@ -493,6 +493,11 @@
 		{
 			"id": "keyboard-combos",
 			"files": ["{keyboard.package}/catalog/platforms/macos/combos.json"],
+			"version": 1
+		},
+		{
+			"id": "keyboard-gif-sites",
+			"files": ["{keyboard.package}/catalog/common/gif_sites.json"],
 			"version": 1
 		},
 		{

@@ -159,9 +159,15 @@ two disagree in either direction.
 | `hotstrings.personal.email_shortcuts`                         | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.personal.professional_vocabulary`                 | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.personal.test`                                    | —               | `evdev`, `uinput`                      | —                    |
-| `hotstrings.dictionary.autocorrect`                           | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.correct`                               | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.grammar`                               | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.correct_send`                          | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.words_bold`                            | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.words_mild`                            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.completion`                            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.learn`                                 | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.learn_times`                           | —               | `evdev`, `uinput`                      | —                    |
+| `hotstrings.dictionary.learn_next`                            | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.languages`                             | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.dictionary.disabled_apps`                         | —               | `evdev`, `uinput`                      | —                    |
 | `hotstrings.typography.active`                                | —               | `evdev`, `uinput`                      | —                    |
@@ -444,6 +450,20 @@ two disagree in either direction.
 | `category_enabled.key_combinations`                           | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `network.proxy_override`                                      | n/a             | n/a                                    | —                    |
 | `ui.menubar_icon`                                             | —               | n/a                                    | n/a                  |
+| `clipboard.history_enabled`                                   | —               | —                                      | —                    |
+| `clipboard.days`                                              | —               | —                                      | —                    |
+| `clipboard.most`                                              | —               | —                                      | —                    |
+| `clipboard.longest`                                           | —               | —                                      | —                    |
+| `clipboard.heaviest`                                          | —               | —                                      | —                    |
+| `clipboard.code_minutes`                                      | —               | —                                      | —                    |
+| `clipboard.sensitive_minutes`                                 | —               | —                                      | —                    |
+| `clipboard.private_windows`                                   | —               | —                                      | —                    |
+| `clipboard.pictures_enabled`                                  | —               | —                                      | —                    |
+| `clipboard.pictures_most`                                     | —               | —                                      | —                    |
+| `clipboard.pictures_days`                                     | —               | —                                      | —                    |
+| `clipboard.picture_megabytes`                                 | —               | —                                      | —                    |
+| `clipboard.pictures_megabytes`                                | —               | —                                      | —                    |
+| `clipboard.clean_links`                                       | —               | —                                      | —                    |
 | `tap_holds.enabled`                                           | `karabiner`     | `evdev`, `uinput`                      | n/a                  |
 | `tap_holds.lone_modifier_tap_max_ms`                          | `karabiner`     | `evdev`, `uinput`                      | —                    |
 | `tap_holds.sticky_timeout_ms`                                 | —               | `evdev`, `uinput`                      | —                    |

@@ -315,6 +315,26 @@ function checkTimingValidation(schedule, timing) {
 	}
 }
 
+/** One second is the smallest preset, interval, backoff and stale period: each still counts. */
+function checkSmallestValues(schedule, timing) {
+	const preset = { code: '1s', seconds: 1 };
+	const small = {
+		...timing,
+		check_interval_presets: [preset, { code: 'never', seconds: 0 }],
+		default_check_interval_sec: 1,
+		failure_backoff_sec: [1],
+		stale_success_sec: 1
+	};
+	expect(schedule.validateTiming(small) === true, 'a timing of single seconds must validate');
+	expect(schedule.snapInterval(9, small).code === '1s', 'a single preset must take any interval');
+	const due = { now: 100, startedAt: 0, interval: 1, state: { last_check_at: 99 }, timing };
+	expect(schedule.nextDue(due).dueAt === 100, 'an interval of one second must still be due');
+	// 15 seconds leave a jitter of at most one second: both values are drawn.
+	const drawn = new Set();
+	for (let at = 0; at < 50; at += 1) drawn.add(schedule.jitterSeconds('s', at, 15, timing));
+	expect([...drawn].sort().join() === '0,1', `a one-second jitter drew ${[...drawn]}`);
+}
+
 // ==========================================
 // ==========================================
 // ======= 3/ Locales ======================
@@ -455,6 +475,7 @@ function checkPorts() {
 		checkVectors(schedule, timing, vectors);
 		checkJitterBounds(schedule, timing);
 		checkTimingValidation(schedule, timing);
+		checkSmallestValues(schedule, timing);
 	}
 	checkLocales(timing);
 	checkGeneratedData(defaults);

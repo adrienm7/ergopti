@@ -104,28 +104,64 @@
 			"source": "if relative:find(\"/./\", 1, true) or relative:find(\"/../\", 1, true) then return false end",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A relative path is admitted only when it starts with linux/ or _shared/, so none of these characters can stand first."
+			"occurrence": 1,
+			"reason": "A path that begins with /./ is refused by the last line, which asks for linux/ or _shared/ first: only its later places matter here."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if relative:find(\"/./\", 1, true) or relative:find(\"/../\", 1, true) then return false end",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A path that begins with /../ is refused by the last line, which asks for linux/ or _shared/ first: only its later places matter here."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
 			"source": "if type(relative) ~= \"string\" or relative:find(\" \", 1, true) or relative:find(\"\\t\", 1, true)",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A relative path is admitted only when it starts with linux/ or _shared/, so none of these characters can stand first."
+			"occurrence": 1,
+			"reason": "A path that begins with a space is refused by the last line, which asks for linux/ or _shared/ first."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if type(relative) ~= \"string\" or relative:find(\" \", 1, true) or relative:find(\"\\t\", 1, true)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A path that begins with a tab is refused by the last line, which asks for linux/ or _shared/ first."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
 			"source": "if type(relative) ~= \"string\" or relative:find(\" \", 1, true) or relative:find(\"\\t\", 1, true)",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The searched text holds no Lua pattern character, so a pattern search and a plain one agree; the plain one is kept for the boot time of a manifest line."
+			"occurrence": 1,
+			"reason": "A space is an ordinary character of a Lua pattern: the pattern search finds the same place as the plain one."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if type(relative) ~= \"string\" or relative:find(\" \", 1, true) or relative:find(\"\\t\", 1, true)",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A tab is an ordinary character of a Lua pattern: the pattern search finds the same place as the plain one."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
 			"source": "if type(text) ~= \"string\" or text:sub(-1) ~= \"\\n\" or text:find(\"\\r\", 1, true) or text:find(\"\\0\", 1, true) then",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The searched text holds no Lua pattern character, so a pattern search and a plain one agree; the plain one is kept for the boot time of a manifest line."
+			"occurrence": 1,
+			"reason": "A carriage return is an ordinary character of a Lua pattern: both searches find the same place. The plain one is kept for its speed at boot."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "if type(text) ~= \"string\" or text:sub(-1) ~= \"\\n\" or text:find(\"\\r\", 1, true) or text:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A NUL byte alone is an ordinary character of a LuaJIT pattern: both searches find the same place. The plain one is kept for its speed at boot."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
@@ -139,14 +175,32 @@
 			"source": "or relative:find(\"\\\\\", 1, true) or relative:find(\"\\0\", 1, true) then",
 			"original": "1",
 			"replacement": "2",
-			"reason": "A relative path is admitted only when it starts with linux/ or _shared/, so none of these characters can stand first."
+			"occurrence": 1,
+			"reason": "A path that begins with a backslash is refused by the last line, which asks for linux/ or _shared/ first."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "or relative:find(\"\\\\\", 1, true) or relative:find(\"\\0\", 1, true) then",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A path that begins with a NUL byte is refused by the last line, which asks for linux/ or _shared/ first."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
 			"source": "or relative:find(\"\\\\\", 1, true) or relative:find(\"\\0\", 1, true) then",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The searched text is a backslash or a NUL byte alone, neither of which is a Lua pattern on its own: a lone backslash is an ordinary character of Lua patterns, so both searches agree."
+			"occurrence": 1,
+			"reason": "Lua patterns escape with a percent sign, so a lone backslash is an ordinary character: both searches find the same place."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
+			"source": "or relative:find(\"\\\\\", 1, true) or relative:find(\"\\0\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "A NUL byte alone is an ordinary character of a LuaJIT pattern: both searches find the same place."
 		},
 		{
 			"file": "{ergoptia.linux}/core/network/engine/http_redirect_receipt.lua",
@@ -170,13 +224,6 @@
 			"reason": "The file is opened without being created, so its creation mode is never read."
 		},
 		{
-			"file": "{ergoptia.linux}/core/network/engine/openssl_cipher.lua",
-			"source": "assert(library.EVP_CipherInit_ex(context, cipher, nil, key, iv, encrypt and 1 or 0) == 1)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "EVP_CipherInit_ex takes 0 for decryption and -1 for no change; it reads any other value as 1, encryption."
-		},
-		{
 			"file": "{ergoptia.linux}/core/network/engine/openssl_command.lua",
 			"source": "local next_id = 0",
 			"original": "0",
@@ -196,6 +243,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The number only tells one request from the next; where the count starts reaches no reader."
+		},
+		{
+			"file": "{ergoptia.linux}/core/lifecycle/engine/driver_control.lua",
+			"source": "if not ok then reason = ran and why or \"failed\" end",
+			"original": "not ok",
+			"replacement": "true",
+			"reason": "The reason is only read by the branch that refuses: when the boot succeeded, the text it then holds is never used."
 		}
 	]
 }

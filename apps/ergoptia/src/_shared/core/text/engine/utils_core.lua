@@ -591,6 +591,9 @@ function M.clear_trig_case_caches()
 end
 
 --- Generates all possible uppercase variants of a trigger.
+--- A sign the French Shift level changes gives each of its shifted forms, then the
+--- trigger with every sign as it is (capitals locked, or a layout without that
+--- level): the two are never mixed in one trigger, which nobody types.
 --- @param s string The string to convert.
 --- @return table An array of possible uppercase variants.
 function M.trig_upper(s)
@@ -600,6 +603,7 @@ function M.trig_upper(s)
 	if cached then return cached end
 
 	local results = {""}
+	local with_signs, has_sign = "", false
 	-- Any byte starts a unit: one that forms no character stays as it is.
 	for c in s:gmatch(".[\128-\191]*") do
 		local map_val = M.UPPER_TRIGGERS[c]
@@ -607,11 +611,13 @@ function M.trig_upper(s)
 
 		if type(map_val) == "table" then
 			uppers = map_val
+			has_sign = true
 		elseif type(map_val) == "string" then
 			table.insert(uppers, map_val)
 		else
 			table.insert(uppers, string.upper(c))
 		end
+		with_signs = with_signs .. (type(map_val) == "table" and c or uppers[1])
 
 		local new_results = {}
 		for _, res in ipairs(results) do
@@ -621,6 +627,8 @@ function M.trig_upper(s)
 		end
 		results = new_results
 	end
+	-- Last: callers read the first form as the one the layout types.
+	if has_sign then table.insert(results, with_signs) end
 
 	_trig_upper_cache[s] = results
 	return results

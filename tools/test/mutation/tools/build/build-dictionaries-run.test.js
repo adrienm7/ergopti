@@ -19,10 +19,12 @@ import {
 	TOOL_REL,
 	SOURCES,
 	CHARSET,
+	NEIGHBOURS,
 	sha256,
 	CHARSET_TEXT,
 	builder,
 	section,
+	HEADER,
 	LEXIQUE,
 	EN_TXT,
 	FR_TXT,
@@ -40,17 +42,19 @@ test('a write run builds every file, drops flagged words and pins the outputs', 
 	assert.deepEqual(
 		writes.map((w) => [w.file, w.encoding]),
 		[
+			[NEIGHBOURS, 'utf8'],
 			[EN_TXT, 'utf8'],
 			[FR_TXT, 'utf8'],
 			[SOURCES, 'utf8']
 		]
 	);
-	const [en, fr] = [writes[0].data, writes[1].data];
+	assert.equal(writes[0].data, [...HEADER, 'b a', 'a b', ''].join('\n'));
+	const [en, fr] = [writes[1].data, writes[2].data];
 	assert.deepEqual(section(en, 'lexicon'), ['ab\tab', 'ca\tcab']);
 	assert.ok(en.startsWith('# _shared/dictionary/data/dictionaries/en.txt\n'));
 	assert.deepEqual(section(fr, 'lexicon'), ['dé\tdé']);
-	const written = JSON.parse(writes[2].data);
-	assert.equal(writes[2].data, `${JSON.stringify(written, null, '\t')}\n`);
+	const written = JSON.parse(writes[3].data);
+	assert.equal(writes[3].data, `${JSON.stringify(written, null, '\t')}\n`);
 	assert.deepEqual(written.dictionaries[0].output, {
 		sha256: sha256(en),
 		bytes: Buffer.byteLength(en),
@@ -77,12 +81,12 @@ test('a write run builds every file, drops flagged words and pins the outputs', 
 });
 
 test('a check run reports every stale file and writes nothing', () => {
-	const tool = builder(tree([english()], { [EN_TXT]: 'old' }));
+	const tool = builder(tree([english()], { [NEIGHBOURS]: 'old' }));
 	assert.equal(tool.internals.main(['--check']), 1);
 	assert.deepEqual(tool.fs.calls.writes, []);
 	assert.deepEqual(
 		tool.err,
-		[EN_TXT, SOURCES].map(
+		[NEIGHBOURS, EN_TXT, SOURCES].map(
 			(file) => `build-dictionaries: ${path.relative(ROOT, file)} is stale: run node ${TOOL_REL}`
 		)
 	);
@@ -140,7 +144,7 @@ test('the entry point sets the exit code, an import does not run', () => {
 		});
 		return { code: tool.process.exitCode, writes: fs.calls.writes.length };
 	};
-	assert.deepEqual(run(true, []), { code: 0, writes: 2 });
+	assert.deepEqual(run(true, []), { code: 0, writes: 3 });
 	assert.deepEqual(run(true, ['--check']), { code: 1, writes: 0 });
 	assert.deepEqual(run(false, []), { code: undefined, writes: 0 });
 });

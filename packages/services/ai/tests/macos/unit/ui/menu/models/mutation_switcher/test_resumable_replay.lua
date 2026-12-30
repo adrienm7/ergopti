@@ -269,4 +269,14 @@ helpers.describe("switcher resumable requirements: timer cancellation", function
 		dispatch(fx)
 		helpers.assert_eq(seen, { "cancel superseded" })
 	end)
+
+	helpers.it("does not switch the model beside a restart whose timer is still live", function()
+		local fx, seen = waiting_replay()
+		local model = fx.state.llm_model
+		fx.script("timer.cancel", { false })
+		helpers.assert_eq(fx.switcher.switch_model("new"), false)
+		fx.expect_calls({ "profile_gate(<recovery capability>)", "timer.cancel(<timer 1>)" })
+		helpers.assert_eq(fx.state.llm_model, model)
+		helpers.assert_eq(seen, {}, "the waiting restart keeps its replay")
+	end)
 end)

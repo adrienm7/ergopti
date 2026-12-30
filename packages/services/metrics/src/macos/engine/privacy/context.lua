@@ -7,6 +7,13 @@ local SYSTEM_AUTH_BUNDLE_IDS = {
 	["com.apple.CoreAuthUI"] = true,
 }
 
+--- Whether an application is one of the system's own password dialogs.
+--- @param bundle_id string|nil
+--- @return boolean
+function M.is_system_auth(bundle_id)
+	return SYSTEM_AUTH_BUNDLE_IDS[bundle_id or ""] == true
+end
+
 --- Evaluates an observed context without querying native state or mutating it.
 ---@param state table Keystats context and filter configuration.
 ---@return boolean allowed

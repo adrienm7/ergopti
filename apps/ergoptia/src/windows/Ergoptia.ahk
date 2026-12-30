@@ -505,6 +505,8 @@ BootProfile_Stamp("Diagnostics and core state initialised")
 ; that references adapter functions (e.g. NI_GetSsidHash in keystats_network).
 #Include core/crypto/crypto.ahk
 #Include clipboard/adapters/clipboard.ahk
+#Include clipboard/adapters/picture.ahk
+#Include clipboard/adapters/picture_codec.ahk
 #Include core/events/timer_scheduler.ahk
 #Include core/fs/adapters/file_system.ahk
 if !ReloadTakeOver_IsDone() {
@@ -688,6 +690,12 @@ BootProfile_Stamp("Manifest, updater and locale state initialised")
 #Include hotstrings/ui/hotstrings_config_window/init.ahk
 #Include hotstrings/ui/hotstring_palette.ahk
 #Include hotstrings/ui/hotstring_choice.ahk
+#Include clipboard/engine/history.ahk
+#Include clipboard/engine/service.ahk
+#Include clipboard/engine/store.ahk
+#Include clipboard/engine/watcher.ahk
+#Include clipboard/engine/runtime.ahk
+#Include clipboard/ui/clipboard_history.ahk
 #Include shortcuts/ui/sequences_editor.ahk
 #Include hotstrings/ui/hotstrings_config_window/webview.ahk
 #Include keyboard/engine/wrap_symbols_config.ahk
@@ -1482,6 +1490,8 @@ ReloadTakeOver_OwnKeys(_DriverStartKeyboardHook)
 #Include layouts/ui/typing_trainer_window.ahk
 #Include keyboard/engine/keyboard_map.ahk
 #Include keyboard/ui/keyboard_map_window.ahk
+#Include keyboard/ui/emoji_picker.ahk
+#Include keyboard/engine/gifs/window.ahk
 #Include layouts/ui/layout_manager/composer.ahk
 #Include layouts/ui/layout_manager/composer_check.ahk
 #Include layouts/ui/layout_manager/source_store.ahk
@@ -1734,6 +1744,8 @@ TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)
 TimerArmOneShotMs(SFD_StartFieldWatch.Bind(() => IsCategoryGated("Hotstrings")), 1)
 ; And keep the last word typed, for the shortcut that creates a hotstring.
 TimerArmOneShotMs(TypedWord_Start.Bind(SessionEnd_Watch), 1)
+; A lock or a sleep lets go of the modifiers the home row holds.
+TimerArmOneShotMs(SessionEnd_Watch.Bind(HomeRowOnSessionEnd), 1)
 ; The dictionary layer reads its data and, when one of its switches is on, loads
 ; its dictionaries a file per timer turn: hundreds of milliseconds that serve no
 ; boot step (apps/ergoptia/docs/design/dictionary-autocorrect.md).
@@ -1788,6 +1800,11 @@ catch as _SnapshotErr
 try DriverControl_Start()
 catch as _DriverControlErr
 	LoggerError("ErgoptiPlus", "Local reload control unavailable: {1}.", _DriverControlErr.Message)
+; The clipboard history serves no key either. After ready too: a driver prepared
+; by a reload would read the file the running one still writes.
+try ClipboardHistory_Start()
+catch as _ClipboardHistoryErr
+	LoggerError("ClipboardHistory", "The clipboard history could not start: {1}.", _ClipboardHistoryErr.Message)
 ; A developer run (tools/dev/run-app/run-windows-dev.ps1, or this script double-clicked
 ; in a clone) reloads on a saved .ahk.
 try {

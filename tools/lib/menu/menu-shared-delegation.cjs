@@ -11,7 +11,11 @@ const MODULES = new Set(['menu.engine.personal_files', 'menu.engine.programmable
 // Shared command builders: a driver hands its ports to the module's `build`, and
 // the module's WIRING table names the command id each port answers. The ids live
 // in the shared module, so a scan of the driver's own folder alone finds none.
-const COMMAND_BUILDERS = new Set(['metrics.engine.view.menu_commands']);
+const COMMAND_BUILDERS = new Set([
+	'metrics.engine.view.menu_commands',
+	'clipboard.engine.menu_rows',
+	'dictionary.engine.menu_rows'
+]);
 const values = (source) => scriptTokens(source, '.lua');
 const same = (tokens, index, expected) =>
 	expected.every(

@@ -11,7 +11,9 @@ npm run stress:tests -- --suite=linux --seed=<printed seed>        # the same ro
 ```
 
 `--shuffle=<seed>` on `run.lua`, `run_all.ahk` and `run-ahk-wine-suite.cjs`
-replays one order. A test that varies has a cause to repair, in the test or in
+replays one order. For Lua it also orders the text keys that `pairs` gives a test
+file, which each process draws anew: a table of actions where one prepares the next
+is walked with `ipairs` or a sorted list. A test that varies has a cause to repair, in the test or in
 the product (a worker once answered twice when its poll timer met its cleanup):
 never a longer limit without a reason, a retry or a skip.
 
@@ -45,6 +47,13 @@ To find who broke a Windows test in one order, give the red line and the seed:
 smaller and smaller sets of the tests before it and prints the ones that are
 enough. For Lua, replay the batch with the printed seed and evaluate the broken
 condition after each test: the first test where it holds is the one that left it.
+
+A Windows test that is red under load only is replayed with
+`ERGOPTI_TEST_PACE_MS=70 node tools/test/run-ahk-wine-suite.cjs --files=<list>`: each
+check waits 70 ms first, so a timer of the driver due 50 ms later comes due between two
+steps every time. The test answers for that timer (a double of the function that arms
+it), it does not run faster than it. `UpdaterLog_Of` holds every timer back during the
+call it listens to, except while that call waits for one (`TestTimersAwait`).
 
 A wait has one of three bounds:
 

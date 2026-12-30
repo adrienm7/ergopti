@@ -150,8 +150,7 @@ local function switch_cases()
 			.. "integration_enabled = false\n",
 			state = { enabled = false, runtime = "shared", close_other_instances = false },
 			loaded = "info karabiner User config loaded (Ergopti uses Karabiner: false).",
-			says = { outdated("karabiner.enabled", TAP_HOLD,
-				"the retired integration key is ignored; integration_enabled owns consent") } })
+			says = { World.RETIRED_SWITCH } })
 	end)
 
 	helpers.it("reads a master switch section that is not a table as absent", function()

@@ -52,6 +52,13 @@ local function behind(self, vocabulary, context)
 	return min(self.max_foreign, best - own)
 end
 
+--- How much less the last words look like this language than like the likeliest one; 0 with one language.
+--- @param engine table The engine.
+function M.foreign(engine, vocabulary, context)
+	if #engine.languages < 2 then return 0 end
+	return behind(engine, vocabulary, context)
+end
+
 --- The words the context names, with their folded spelling, and their order by it.
 local function new_named(self, vocabulary, pair, triple)
 	local words, folds = {}, {}

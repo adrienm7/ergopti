@@ -188,6 +188,18 @@ helpers.describe("changelog reuse of the open window", function()
 		end)
 	end)
 
+	helpers.it("gives a closed window no focus back once another one is open", function()
+		with_probe(function(env)
+			local seen = focus_spy(env)
+			env.ready()
+			env.changelog.open()
+			local former = seen.is_current
+			env.changelog.close()
+			env.ready()
+			helpers.assert_eq(former(), false)
+		end)
+	end)
+
 	helpers.it("focuses nothing when it closes as the reuse is logged", function()
 		with_probe(function(env)
 			local seen = focus_spy(env)

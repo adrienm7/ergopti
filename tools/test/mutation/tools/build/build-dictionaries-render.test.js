@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Dictionary Rendering Mutation Suite
  * DESCRIPTION:
- * The exact dictionary files the builder renders, with every
+ * The exact dictionary and neighbour files the builder renders, with every
  * threshold on both sides.
  * ==============================================================================
  */
@@ -12,7 +12,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { TOOL_REL, builder, constantsOf, render, section } from './lib/dictionaries.js';
+import {
+	TOOL_REL,
+	builder,
+	constantsOf,
+	render,
+	section,
+	iso,
+	neighbourLines
+} from './lib/dictionaries.js';
 
 test('the dictionary file is rendered exactly', () => {
 	const text = render([
@@ -70,16 +78,18 @@ test('the lexicon shards by the first two letters, words sorted', () => {
 });
 
 test('each threshold may equal its bound and may not exceed it', () => {
-	const bucket = '[build] completion_bucket_length exceeds completion_min_length';
-	const frequent = '[build] frequent_min_zipf10 exceeds completion_min_zipf10';
-	assert.throws(() => render([], constantsOf({ completion_bucket_length: 4 })), {
+	const bucket = '[build] completion_bucket_length exceeds [completion] min_prefix_length';
+	const frequent = '[build] frequent_min_zipf10 exceeds a correction or completion threshold';
+	assert.throws(() => render([], constantsOf({ completion_bucket_length: 3 })), {
 		message: bucket
 	});
-	assert.doesNotThrow(() => render([], constantsOf({ completion_bucket_length: 3 })));
-	assert.doesNotThrow(() => render([], constantsOf({ frequent_min_zipf10: 25 })));
-	assert.throws(() => render([], constantsOf({ frequent_min_zipf10: 26 })), {
+	assert.doesNotThrow(() => render([], constantsOf({ completion_bucket_length: 2 })));
+	const at = { frequent_min_zipf10: 25 };
+	assert.doesNotThrow(() => render([], constantsOf(at)));
+	assert.throws(() => render([], constantsOf(at, {}, { min_candidate_zipf10: 24 })), {
 		message: frequent
 	});
+	assert.throws(() => render([], constantsOf(at, { min_zipf10: 24 })), { message: frequent });
 });
 
 test('an accent is restored only when unambiguous and frequent enough', () => {
@@ -144,6 +154,50 @@ test('completions bucket long frequent words by folded prefix, within the vocabu
 	]);
 	const equal = render([['bad', 25]]);
 	assert.deepEqual(section(equal, 'completions'), ['ba\tbad\tbad']);
+});
+
+test('neighbours are the letters on touching keys, in charset order', () => {
+	const lines = neighbourLines({
+		K1: ['a', iso(0, 0)],
+		K2: ['b', iso(0, 1)],
+		K3: ['c', iso(0, 2)],
+		K4: ['d', iso(1, 1.5)],
+		K5: ['e', iso(1, 9)]
+	});
+	assert.deepEqual(lines, ['b acd', 'a b', 'c bd', 'd bc']);
+});
+
+test('keys with no letter or no ISO geometry are left out', () => {
+	const lines = neighbourLines({
+		K1: ['a', iso(0, 0)],
+		K2: [undefined, iso(0, 1)],
+		K3: ['?', iso(0, 1)],
+		K4: ['c', undefined],
+		K5: ['d', {}],
+		K6: ['e', { geometry: { ansi: { row: 0, col: 1 } } }],
+		K7: ['b', iso(0, 1)]
+	});
+	assert.deepEqual(lines, ['b a', 'a b']);
+});
+
+test('a key centre sits at half its width, one by default', () => {
+	// Centres 0.5 and 1.5 + 0.5: only the wide key's half width moves it away.
+	assert.deepEqual(neighbourLines({ K1: ['a', iso(0, 0)], K2: ['b', iso(0, 1, 2)] }), []);
+	assert.deepEqual(neighbourLines({ K1: ['a', iso(0, 0, 2)], K2: ['b', iso(0, 2)] }), []);
+	assert.deepEqual(neighbourLines({ K1: ['a', iso(0, 0, 2)], K2: ['b', iso(0, 1)] }), [
+		'b a',
+		'a b'
+	]);
+});
+
+test('the neighbour distance is inclusive and never spans more than one row', () => {
+	const pair = (row, col) => neighbourLines({ K1: ['a', iso(0, 0)], K2: ['b', iso(row, col)] });
+	assert.deepEqual(pair(0, 1.15), ['b a', 'a b']);
+	assert.deepEqual(pair(0, 1.16), []);
+	assert.deepEqual(pair(1, 0), ['b a', 'a b']);
+	assert.deepEqual(pair(1, 1), []);
+	assert.deepEqual(pair(1.1, 0), []);
+	assert.deepEqual(pair(-1.1, 0), []);
 });
 
 test('option returns the value after a flag, wherever the flag sits', () => {

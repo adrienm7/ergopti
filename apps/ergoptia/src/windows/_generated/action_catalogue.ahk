@@ -225,11 +225,17 @@ GestureActionCatalogueData() {
 	Items.Push({ Kind: "action", Id: "pick_color" })
 	Items.Push({ Kind: "action", Id: "open_emoji_picker" })
 	Items.Push({ Kind: "action", Id: "hotstring_palette" })
+	Items.Push({ Kind: "action", Id: "emoji_picker" })
+	Items.Push({ Kind: "action", Id: "leave_text_alone" })
+	Items.Push({ Kind: "action", Id: "learned_words" })
+	Items.Push({ Kind: "action", Id: "gif_search" })
+	Items.Push({ Kind: "action", Id: "clipboard_history" })
 	Items.Push({ Kind: "action", Id: "take_note" })
 	Items.Push({ Kind: "action", Id: "activity_simulation" })
 	Items.Push({ Kind: "action", Id: "display_mirror_toggle" })
 	Items.Push({ Kind: "action", Id: "search_web" })
 	Items.Push({ Kind: "action", Id: "speak_selection" })
+	Items.Push({ Kind: "action", Id: "dictation" })
 	Items.Push({ Kind: "action", Id: "copy_selected_path" })
 	Items.Push({ Kind: "action", Id: "teleport_mouse" })
 	Items.Push({ Kind: "action", Id: "spotlight_mouse" })
@@ -307,6 +313,7 @@ GestureActionCatalogueData() {
 	Actions["center_mouse"] := { Family: "sg", LabelKey: "sg_actions.center_mouse", Parameter: "", Confirm: false }
 	Actions["center_window"] := { Family: "sg", LabelKey: "sg_actions.center_window", Parameter: "", Confirm: false }
 	Actions["clear_clipboard"] := { Family: "sg", LabelKey: "sg_actions.clear_clipboard", Parameter: "", Confirm: false }
+	Actions["clipboard_history"] := { Family: "sg", LabelKey: "sg_actions.clipboard_history", Parameter: "", Confirm: false }
 	Actions["close_window"] := { Family: "sg", LabelKey: "sg_actions.close_window", Parameter: "", Confirm: false }
 	Actions["cmd_backspace"] := { Family: "sg", LabelKey: "sg_actions.cmd_backspace", Parameter: "", Confirm: false }
 	Actions["copilot"] := { Family: "sg", LabelKey: "sg_actions.copilot", Parameter: "", Confirm: false }
@@ -323,11 +330,13 @@ GestureActionCatalogueData() {
 	Actions["desktop_next_wrap"] := { Family: "sg", LabelKey: "sg_actions.desktop_next_wrap", Parameter: "", Confirm: false }
 	Actions["desktop_prev"] := { Family: "sg", LabelKey: "sg_actions.desktop_prev", Parameter: "", Confirm: false }
 	Actions["desktop_prev_wrap"] := { Family: "sg", LabelKey: "sg_actions.desktop_prev_wrap", Parameter: "", Confirm: false }
+	Actions["dictation"] := { Family: "sg", LabelKey: "sg_actions.dictation", Parameter: "", Confirm: false }
 	Actions["display_mirror_toggle"] := { Family: "sg", LabelKey: "sg_actions.display_mirror_toggle", Parameter: "", Confirm: false }
 	Actions["doc_end"] := { Family: "sg", LabelKey: "sg_actions.doc_end", Parameter: "", Confirm: false }
 	Actions["doc_start"] := { Family: "sg", LabelKey: "sg_actions.doc_start", Parameter: "", Confirm: false }
 	Actions["double_click"] := { Family: "sg", LabelKey: "sg_actions.double_click", Parameter: "", Confirm: false }
 	Actions["eject_all_disks"] := { Family: "sg", LabelKey: "sg_actions.eject_all_disks", Parameter: "", Confirm: false }
+	Actions["emoji_picker"] := { Family: "sg", LabelKey: "sg_actions.emoji_picker", Parameter: "", Confirm: false }
 	Actions["empty_trash"] := { Family: "sg", LabelKey: "sg_actions.empty_trash", Parameter: "", Confirm: true }
 	Actions["end"] := { Family: "sg", LabelKey: "sg_actions.end", Parameter: "", Confirm: false }
 	Actions["enter"] := { Family: "sg", LabelKey: "sg_actions.enter", Parameter: "", Confirm: false }
@@ -335,9 +344,12 @@ GestureActionCatalogueData() {
 	Actions["find"] := { Family: "sg", LabelKey: "sg_actions.find", Parameter: "", Confirm: false }
 	Actions["force_quit_frontmost"] := { Family: "sg", LabelKey: "sg_actions.force_quit_frontmost", Parameter: "", Confirm: true }
 	Actions["fullscreen"] := { Family: "sg", LabelKey: "sg_actions.fullscreen", Parameter: "", Confirm: false }
+	Actions["gif_search"] := { Family: "sg", LabelKey: "sg_actions.gif_search", Parameter: "", Confirm: false }
 	Actions["hidden_files_toggle"] := { Family: "sg", LabelKey: "sg_actions.hidden_files_toggle", Parameter: "", Confirm: false }
 	Actions["home"] := { Family: "sg", LabelKey: "sg_actions.home", Parameter: "", Confirm: false }
 	Actions["hotstring_palette"] := { Family: "sg", LabelKey: "sg_actions.hotstring_palette", Parameter: "", Confirm: false }
+	Actions["learned_words"] := { Family: "sg", LabelKey: "sg_actions.learned_words", Parameter: "", Confirm: false }
+	Actions["leave_text_alone"] := { Family: "sg", LabelKey: "sg_actions.leave_text_alone", Parameter: "", Confirm: false }
 	Actions["left_click"] := { Family: "sg", LabelKey: "sg_actions.left_click", Parameter: "", Confirm: false }
 	Actions["left_click_toggle"] := { Family: "sg", LabelKey: "sg_actions.left_click_toggle", Parameter: "", Confirm: false }
 	Actions["line_down"] := { Family: "sg", LabelKey: "sg_actions.line_down", Parameter: "", Confirm: false }

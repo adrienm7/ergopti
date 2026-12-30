@@ -30,7 +30,7 @@ local function new_world(opts)
 		journal = {}, logs = {}, results = {}, hooks = {}, selections = {},
 		runtime = opts.runtime or opts.backend,
 		installed = { mlx = opts.mlx_installed ~= false, ollama = opts.ollama_installed ~= false },
-		alternatives = {}, renders = {},
+		alternatives = {}, renders = {}, presence_questions = {},
 	}
 	world.state = {
 		llm_backend = opts.backend,
@@ -124,7 +124,10 @@ local function install_modules(world)
 		stop_owned_server = function() return world.call("stop_owned_server") end,
 	}
 	local offer = {
-		is_installed = function(backend) return world.installed[backend] end,
+		is_installed = function(backend, files_only)
+			world.presence_questions[#world.presence_questions + 1] = { backend = backend, files_only = files_only }
+			return world.installed[backend]
+		end,
 	}
 	for _, backend in ipairs({ "mlx", "ollama" }) do
 		offer["select_" .. backend] = function(...)

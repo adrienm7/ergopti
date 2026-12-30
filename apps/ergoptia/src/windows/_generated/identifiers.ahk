@@ -59,9 +59,17 @@ class Identifiers {
 		static COUNTERS_FILE := "template_counters.json"
 		static BORROWER := "hotstring_template"
 	}
+	class EmojiPicker {
+		static STATE_FILE := "emoji_picker.json"
+	}
 	class HotstringImport {
 		static REQUEST_KEY := "onboarding_import_request"
 		static SOURCES_FILE := "hotstrings/data/import_sources.json"
+	}
+	class ClipboardHistory {
+		static STORE := "clipboard-history"
+		static PICTURE_FORMAT := "ergopti-clipboard-picture-1"
+		static WINDOWS_KEY_PURPOSE := "ergopti-clipboard-history"
 	}
 	class Locales {
 		static SYSTEM_FALLBACK := "en"

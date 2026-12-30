@@ -499,14 +499,16 @@ _HS_TryLiveToggleV2(V2Path) {
 	global Features
 	if V2Path == ConfigKey.HOTSTRINGS_DYNAMIC_USER_CODE
 		return _HS_ToggleProgrammableHotstrings(V2Path)
-	; The dictionary switches are no hotstring section: they load or release the
-	; dictionaries (dictionary/engine/layer.ahk), live.
-	if V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_AUTOCORRECT || V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_COMPLETION
-			|| V2Path == ConfigKey.HOTSTRINGS_DICTIONARY_LEARN
+	; The dictionary switches are no hotstring section: the layer applies them
+	; (dictionary/engine/layer.ahk), live.
+	if InStr(V2Path, ConfigKey.HOTSTRINGS_DICTIONARY . ".", true) == 1
 		return DictionaryLayer_ToggleFeature(V2Path)
 	; Nor are the typography ones (hotstrings/engine/dynamic/typography/layer.ahk).
 	if InStr(V2Path, ConfigKey.HOTSTRINGS_TYPOGRAPHY . ".", true) == 1
 		return TypographyLayer_ToggleFeature(V2Path)
+	; Nor are the clipboard history's (clipboard/engine/runtime.ahk).
+	if InStr(V2Path, ConfigKey.CLIPBOARD . ".", true) == 1
+		return ClipboardHistory_ToggleFeature(V2Path)
 	V2Parts := StrSplit(V2Path, ".")
 	if (V2Parts.Length != 3 or V2Parts[1] != "hotstrings") {
 		try LoggerDebug("Menu", "Live-toggle (v2): '{1}' is not a hotstring section → Reload.", V2Path)
@@ -598,23 +600,14 @@ GetCategoryTitle(Category) {
 		case "Gestures":
 			return t("menu.gestures.title")
 	}
-	; A language-pack category carries the title of the neutral category its file
-	; is named after: French « autocorrection.toml » is still « Autocorrection »,
-	; shown inside the language's own submenu.
-	for _, Pack in HotstringsLanguageCategories() {
-		for _, Cat in Pack["categories"] {
-			if (Cat["v1"] != Category)
-				continue
-			Stem := SubStr(Cat["v2"], StrLen(Pack["id"]) + 2)
-			Title := _CategoryTitleOfNeutralStem(Stem)
-			if (Title != "")
-				return Title
-		}
-	}
-	; A language category an extension supplies has no file in its language
-	; pack (Ergopti+'s suffixes_a.toml is « french_distancesreduction »), so
-	; the loop above misses it and its row read « (0) » with no name. The menu
-	; manifest names its group, which carries the neutral stem the same way.
+	; A language category carries the title of the neutral category it is named
+	; after: French « autocorrection.toml » is still « Autocorrection », shown
+	; inside the language's own submenu. The menu manifest names the group of
+	; every one, a pack's file or one an extension supplies (Ergopti+'s
+	; suffixes_a.toml is « french_distancesreduction »), and the group carries
+	; the neutral stem. A pack category without a manifest group is refused when
+	; the packs are read (HotstringsLanguageCategories), so the group alone
+	; names them all; a lookup through the packs answered the same titles.
 	for GateName, Group in _MG_LoadSubCategories() {
 		if (GateName != Category)
 			continue

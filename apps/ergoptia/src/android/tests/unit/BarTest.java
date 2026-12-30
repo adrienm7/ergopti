@@ -71,7 +71,7 @@ public class BarTest extends Bench {
 				Collections.sort(at);
 				if (at.isEmpty()) continue;
 				float icon = 23 * dp,
-					from = named ? box("nameBox").right + 6 * dp : (float) g("restFrom"),
+					from = (float) g("restFrom"),
 					room = at.get(0) - icon / 2 - from;
 				Assert.assertTrue(said + ": wide enough for a finger", at.size() == 1 || at.get(1) - at.get(0) >= 40 * dp - 1);
 				for (int j = 1; j < at.size(); j++) Assert.assertEquals(
@@ -82,7 +82,8 @@ public class BarTest extends Bench {
 				);
 				Assert.assertEquals(said + ": the end", room, (float) g("restTo") - at.get(at.size() - 1) - icon / 2, dp);
 				RectF hide = box("hideBox");
-				if (!hide.isEmpty()) Assert.assertEquals((float) g("barTo"), hide.right, 1);
+				if (!hide.isEmpty()) Assert.assertEquals((float) g("barFrom"), hide.left, 1);
+				if (named) Assert.assertEquals((float) g("barTo"), box("nameBox").right, 1);
 			}
 		}
 	}
@@ -182,7 +183,13 @@ public class BarTest extends Bench {
 			shot(fr, "x");
 			Assert.assertTrue("no button of the tools", box("moreBox").isEmpty());
 			Assert.assertEquals("the emojis, narrow", (23 + 2 * KeyboardView.SPACE) * dp, box("emojiBox").width(), 1);
-			Assert.assertEquals("words from the first key on", (float) g("barFrom"), boxes("pills").get(0).left, 1);
+			Assert.assertEquals(
+				"words right after the button that hides",
+				(float) g("restFrom"),
+				boxes("pills").get(0).left,
+				1
+			);
+			Assert.assertEquals(box("hideBox").right + 5 * dp, (float) g("restFrom"), 1);
 			String text = k.f.e.toString();
 			RectF word = boxes("tipBoxes").get(1);
 			ev(0, word.centerX(), word.centerY());
@@ -228,7 +235,8 @@ public class BarTest extends Bench {
 				Assert.assertFalse(pills.isEmpty());
 				Assert.assertTrue(pills.get(pills.size() - 1).right <= box("worldBox").left);
 				Assert.assertTrue(box("worldBox").right <= box("gearBox").left);
-				Assert.assertTrue(box("gearBox").right <= box("hideBox").left);
+				Assert.assertTrue(box("gearBox").right <= box("nameBox").left);
+				Assert.assertTrue(box("hideBox").right <= pills.get(0).left);
 			}
 		}
 	}
