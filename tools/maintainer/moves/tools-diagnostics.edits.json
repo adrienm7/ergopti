@@ -272,7 +272,7 @@
 	{
 		"file": "tools/test/test-ci-pipeline-wiring.cjs",
 		"old": "\tconst names = fs.readdirSync(path.join(root, 'tools/diagnostics'));",
-		"new": "\tconst diagnostics = fs\n\t\t.readdirSync(path.join(root, 'tools/diagnostics'), { recursive: true })\n\t\t.map((file) => file.split(path.sep).join('/'));\n\tconst places = new Map(diagnostics.map((file) => [path.posix.basename(file), file]));\n\tconst names = [...places.keys()];"
+		"new": "\tconst places = require('./lib/diagnostic-places.cjs')(root);\n\tconst names = [...places.keys()];"
 	},
 	{
 		"file": "tools/test/test-ci-pipeline-wiring.cjs",
@@ -503,5 +503,35 @@
 		"file": "tools/test/test-macos-release-stage-native-receiving.cjs",
 		"old": "request === '../lib/host/python.cjs' && parent",
 		"new": "request.endsWith('/lib/host/python.cjs') && parent"
+	},
+	{
+		"file": "tools/test/test-ci-pipeline-wiring.cjs",
+		"old": "\t\t\tbody.replace(\n\t\t\t\t'node tools/diagnostics/macos/launch/macos_release_stage_native_receiving.cjs',\n\t\t\t\t'echo'\n\t\t\t),",
+		"new": "\t\t\tbody.replace(/node \\S+\\/macos_release_stage_native_receiving\\.cjs/, 'echo'),"
+	},
+	{
+		"file": "tools/test/test-desktop-ci-evidence.cjs",
+		"old": "\trecords[0].receipt.diagnostics[\n\t\t`${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.lua`\n\t] = '0'.repeat(64);",
+		"new": "\tconst probe = `${repoPaths.rel('tools')}/diagnostics/macos/launch/macos_cold_bootstrap.lua`;\n\trecords[0].receipt.diagnostics[probe] = '0'.repeat(64);"
+	},
+	{
+		"file": "tools/test/test-macos-field-run-contract.cjs",
+		"old": "const ROOT = path.resolve(__dirname, '../..');\n",
+		"new": "const ROOT = path.resolve(__dirname, '../..');\nconst TIS_PROBE = 'tools/diagnostics/macos/text-input/macos_tis_register_probe.swift';\n"
+	},
+	{
+		"file": "tools/test/test-macos-field-run-contract.cjs",
+		"old": "path.join(\n\t\tpaths.clone,\n\t\t'tools/diagnostics/macos/text-input/macos_tis_register_probe.swift'\n\t);",
+		"new": "path.join(paths.clone, TIS_PROBE);"
+	},
+	{
+		"file": "tools/test/test-macos-field-run-contract.cjs",
+		"old": "fs.readFileSync(\n\t\t\t\t\tpath.join(ROOT, 'tools/diagnostics/macos/text-input/macos_tis_register_probe.swift'),\n\t\t\t\t\t'utf8'\n\t\t\t\t);",
+		"new": "fs.readFileSync(path.join(ROOT, TIS_PROBE), 'utf8');"
+	},
+	{
+		"file": "tools/test/test-macos-swift-launcher-ci.cjs",
+		"old": "\t\tfs.readFileSync(\n\t\t\tpath.join(ROOT, 'tools', 'diagnostics', 'macos/launch/macos-release-launch.py'),\n\t\t\t'utf8'\n\t\t)\n",
+		"new": "\t\tpipeline.file(`${repoPaths.rel('tools')}/diagnostics/macos/launch/macos-release-launch.py`)\n"
 	}
 ]
