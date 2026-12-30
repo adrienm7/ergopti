@@ -83,12 +83,14 @@ final class OwnedRuntimeCoreLaunchctlTests: XCTestCase {
 		var former = rlimit()
 		XCTAssertEqual(getrlimit(RLIMIT_NOFILE, &former), 0)
 		let third = STDERR_FILENO + 1
+		// Earlier tests of this process may still hold files above 64: as many more numbers are tried.
+		let others = Int32(openFileCount())
 		// Every number up to 64 is taken; the program finds what it needs above, or the number 3 and one less.
 		var taken: [Int32] = []
 		while true { let next = Darwin.open("/dev/null", O_RDONLY); if next < 0 || next >= 64 { Darwin.close(next); break }; taken.append(next) }
 		defer { taken.forEach { _ = Darwin.close($0) } }
 		func works(limit: Int32, freeingTheThird: Bool = false) throws -> Bool {
-			let saved = fcntl(third, F_DUPFD, 128)
+			let saved = fcntl(third, F_DUPFD, 128 + others)
 			XCTAssertGreaterThanOrEqual(saved, 0)
 			var tight = former, asked = 0
 			tight.rlim_cur = rlim_t(limit)
@@ -102,7 +104,7 @@ final class OwnedRuntimeCoreLaunchctlTests: XCTestCase {
 			Darwin.close(saved)
 			return answer?.status == 0
 		}
-		let least = try XCTUnwrap(try (65...110).first { try works(limit: $0) })
+		let least = try XCTUnwrap(try (65...110 + others).first { try works(limit: $0) })
 		XCTAssertTrue(try works(limit: least - 1, freeingTheThird: true))
 	}
 
