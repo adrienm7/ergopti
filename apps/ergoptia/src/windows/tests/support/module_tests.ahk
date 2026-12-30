@@ -1444,6 +1444,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/capture/test_private_fields.ahk"] := true
 		Names["unit/metrics/engine/capture/test_state_sources.ahk"] := true
 		Names["unit/metrics/engine/context/test_capture_receipts.ahk"] := true
+		Names["unit/metrics/engine/context/test_context_steps.ahk"] := true
 		Names["unit/metrics/engine/context/test_system_committed_retirement.ahk"] := true
 		Names["unit/metrics/engine/context/test_system_delivery_owner.ahk"] := true
 		Names["unit/metrics/engine/context/test_system_duration_accounting.ahk"] := true
@@ -3496,6 +3497,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/capture/test_private_fields.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/capture/test_state_sources.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/context/test_capture_receipts.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/context/test_context_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/context/test_system_committed_retirement.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/context/test_system_delivery_owner.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/context/test_system_duration_accounting.ahk
