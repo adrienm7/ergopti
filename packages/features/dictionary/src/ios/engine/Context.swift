@@ -50,7 +50,7 @@ public struct Context: Sendable {
 	/// A word before the typed one, 0 for the previous one: `start` or `break` where the stretch of words begins, empty
 	/// beyond it.
 	func back(_ at: Int) -> Units {
-		if earlier.isEmpty { return at == 0 ? second : at == 1 ? first : at == 2 ? third : [] }
+		if earlier.isEmpty { return at == 0 ? second : at == 1 ? first : [] }
 		let place = earlier.count - 1 - at
 		return place >= cut ? earlier[place] : place == cut - 1 ? opening : []
 	}
