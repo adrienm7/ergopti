@@ -603,11 +603,11 @@ const RULES = [
 				repoExpand('{ergoptia.linux}/layouts/adapters/xkb_source_probe.lua'),
 				repoExpand('{ergoptia.linux}/platform/input/keyboard_hook.lua'),
 				repoExpand('{ergoptia.linux}/hotstrings/engine/device_finder.lua'),
-				repoExpand('{ergoptia.linux}/hotstrings/engine/magic_key_source.lua'),
+				repoExpand('{ergoptia.linux}/hotstrings/engine/magic_key.lua'),
 				repoExpand('{ergoptia.linux}/shortcuts/engine/keyboard_shortcuts.lua'),
 				repoExpand('{ergoptia.linux}/ergopti_hotstrings.lua'),
 				repoExpand('{ergoptia.linux}/tests/hardware/layouts/run_xkb_source_qualification.lua'),
-				repoExpand('{ergoptia.shared}/shortcuts/engine/magic_editor_core.lua'),
+				repoExpand('{ergoptia.shared}/hotstrings/engine/magic_key_rules.lua'),
 				repoExpand('{tools}/test/run-linux-xkb-source.cjs'),
 				repoExpand('{github}/workflows/ci-linux.yml')
 			].includes(f) || f.startsWith(repoExpand('{ergoptia.shared}/layouts/data/'))
@@ -630,7 +630,7 @@ const RULES = [
 				repoExpand('{ergoptia.linux}/_generated/action_catalogue.lua'),
 				repoExpand('{ergoptia.shared}/shortcuts/engine/actions/catalogue.lua'),
 				repoExpand('{ergoptia.shared}/shortcuts/engine/actions/catalogue_data.lua'),
-				repoExpand('{ergoptia.linux}/_generated/action_emit.lua'),
+				repoExpand('{ergoptia.linux}/_generated/gesture_emit_actions.lua'),
 				repoExpand('{ergoptia.linux}/tests/hardware/core/run_window_switch_receipts.py'),
 				repoExpand('{ergoptia.linux}/tests/hardware/core/run_window_switch_operation.lua'),
 				repoExpand('{tools}/test/run-linux-window-switch-receipts.cjs'),
