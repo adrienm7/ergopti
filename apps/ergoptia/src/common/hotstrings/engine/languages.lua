@@ -186,7 +186,7 @@ M.PERSONAL_GROUP = "personal"
 --- rows, so the caller falls through to the category file and the base.
 --- The AutoHotkey twin is HotstringsSectionDefaultDelay
 --- (common/hotstrings/data/catalogue/scope_overrides.ahk); both replay
---- common/tests/corpus/hotstrings/section_default_delay_vectors.json.
+--- common/tests/corpus/hotstrings/section_default_delay.cases.json.
 --- @param features table The generated manifest's `features` array.
 --- @param group string Hotstring group (file stem or language group id).
 --- @param section string|nil Section name; nil asks for the category, which declares none.

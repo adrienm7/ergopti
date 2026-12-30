@@ -5,6 +5,200 @@
 		"day1": " WHERE date >= '2026-10-01' AND date <= '2026-10-01'"
 	},
 	"queries": {
+		"ledger.event_tables": {
+			"all": {
+				"native": [
+					{
+						"name": "events_app_switch"
+					},
+					{
+						"name": "events_av"
+					},
+					{
+						"name": "events_clipboard"
+					},
+					{
+						"name": "events_ergo"
+					},
+					{
+						"name": "events_hotstring"
+					},
+					{
+						"name": "events_llm"
+					},
+					{
+						"name": "events_mouse"
+					},
+					{
+						"name": "events_network"
+					},
+					{
+						"name": "events_roi"
+					},
+					{
+						"name": "events_session"
+					},
+					{
+						"name": "events_shortcut"
+					},
+					{
+						"name": "events_system"
+					},
+					{
+						"name": "events_typing"
+					},
+					{
+						"name": "events_window_switch"
+					},
+					{
+						"name": "events_window_topo"
+					}
+				],
+				"cli_json": [
+					{
+						"name": "events_app_switch"
+					},
+					{
+						"name": "events_av"
+					},
+					{
+						"name": "events_clipboard"
+					},
+					{
+						"name": "events_ergo"
+					},
+					{
+						"name": "events_hotstring"
+					},
+					{
+						"name": "events_llm"
+					},
+					{
+						"name": "events_mouse"
+					},
+					{
+						"name": "events_network"
+					},
+					{
+						"name": "events_roi"
+					},
+					{
+						"name": "events_session"
+					},
+					{
+						"name": "events_shortcut"
+					},
+					{
+						"name": "events_system"
+					},
+					{
+						"name": "events_typing"
+					},
+					{
+						"name": "events_window_switch"
+					},
+					{
+						"name": "events_window_topo"
+					}
+				]
+			},
+			"day1": {
+				"native": [
+					{
+						"name": "events_app_switch"
+					},
+					{
+						"name": "events_av"
+					},
+					{
+						"name": "events_clipboard"
+					},
+					{
+						"name": "events_ergo"
+					},
+					{
+						"name": "events_hotstring"
+					},
+					{
+						"name": "events_llm"
+					},
+					{
+						"name": "events_mouse"
+					},
+					{
+						"name": "events_network"
+					},
+					{
+						"name": "events_roi"
+					},
+					{
+						"name": "events_session"
+					},
+					{
+						"name": "events_shortcut"
+					},
+					{
+						"name": "events_system"
+					},
+					{
+						"name": "events_typing"
+					},
+					{
+						"name": "events_window_switch"
+					},
+					{
+						"name": "events_window_topo"
+					}
+				],
+				"cli_json": [
+					{
+						"name": "events_app_switch"
+					},
+					{
+						"name": "events_av"
+					},
+					{
+						"name": "events_clipboard"
+					},
+					{
+						"name": "events_ergo"
+					},
+					{
+						"name": "events_hotstring"
+					},
+					{
+						"name": "events_llm"
+					},
+					{
+						"name": "events_mouse"
+					},
+					{
+						"name": "events_network"
+					},
+					{
+						"name": "events_roi"
+					},
+					{
+						"name": "events_session"
+					},
+					{
+						"name": "events_shortcut"
+					},
+					{
+						"name": "events_system"
+					},
+					{
+						"name": "events_typing"
+					},
+					{
+						"name": "events_window_switch"
+					},
+					{
+						"name": "events_window_topo"
+					}
+				]
+			}
+		},
 		"manifest.app_day": {
 			"all": {
 				"native": [
@@ -1696,8 +1890,30 @@
 			}
 		},
 		"meta.rev": {
-			"all": { "native": [{ "value": "0" }], "cli_json": [{ "value": "0" }] },
-			"day1": { "native": [{ "value": "0" }], "cli_json": [{ "value": "0" }] }
+			"all": {
+				"native": [
+					{
+						"value": "0"
+					}
+				],
+				"cli_json": [
+					{
+						"value": "0"
+					}
+				]
+			},
+			"day1": {
+				"native": [
+					{
+						"value": "0"
+					}
+				],
+				"cli_json": [
+					{
+						"value": "0"
+					}
+				]
+			}
 		},
 		"ngram.tokens": {
 			"all": {

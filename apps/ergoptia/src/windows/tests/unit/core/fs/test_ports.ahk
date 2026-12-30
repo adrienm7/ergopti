@@ -83,11 +83,16 @@ _TFSP_RealOwner() {
 	Assert(Ports["reader"] == FSReadWithStatus && Ports["writer"] == FSWriteIfUnchanged
 		&& Ports["publisher"] == FSWriteIfUnchangedAdmitted && Ports["delete"] == FSDelete, "the method identities")
 	AssertEqual(5, ADAPTER_FILE_SYSTEM.Count, "the portable port stays five methods")
+}
+Test("file system ports: the real owner satisfies the spec (file-system-ports)", _TFSP_RealOwner)
+
+; Apart from the test above: it reads the source, which the mutation measure rewrites.
+_TFSP_RealOwnerAtLoad() {
 	Body := _DriverFileSource("file_system.ahk")
 	Assert(RegExMatch(Body, "m)^FSPortsCheckOwner\(FILE_SYSTEM_OWNER\)\s*\z") > 0,
 		"the owner checks itself as the last root statement of its file")
 }
-Test("file system ports: the real owner satisfies the spec at load (file-system-ports)", _TFSP_RealOwner)
+Test("file system ports: the real owner is checked at load (file-system-ports)", _TFSP_RealOwnerAtLoad)
 
 
 

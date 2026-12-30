@@ -25,6 +25,8 @@ local plan = assert(json.decode(assert(os.getenv("PURGE_PLAN"))))
 local metrics_dir = temporary .. "/metrics"
 local outcome = { kind = "done", replies = {}, logs = {}, stopped = false, replacements = 0 }
 local connections = {}
+-- Rounds that settle an ingest, and those after which a rewrite is taken for stuck
+local SETTLED_ROUNDS, MOST_ROUNDS = 12, 2000
 -- The world of a run with a safety copy (purge_copy_ports.lua), or nil
 local copy_world = nil
 
@@ -193,7 +195,7 @@ local function external_ports()
 	local envelope = require("metrics.engine.privacy.text_crypto")
 	package.loaded["metrics.engine.privacy.text_cipher"] = {
 		is_enabled = function() return true end, is_sealing = function() return plan.sealing == true end,
-		is_waiting = function() return false end, readable_keys = function() return "" end,
+		is_waiting = function() return false end, vault_state = function() return "unlocked" end, readable_keys = function() return "" end,
 		encrypt = function(_, _, value) return plan.sealing and value ~= "" and envelope_of(value) or value end,
 		decrypt = function(value)
 			local text = opened(value)
@@ -223,7 +225,7 @@ local function load_manager(native)
 	return helpers.load_with_stubs("metrics.engine.journal.log_manager", {
 		sqlite3 = sqlite_port(), json = json, hash = hash_port(),
 		fs = { attributes = lfs.attributes, dir = lfs.dir, mkdir = lfs.mkdir, rmdir = lfs.rmdir,
-			symlinkAttributes = lfs.symlinkattributes },
+			symlinkAttributes = lfs.symlinkattributes, link = lfs.link },
 		-- The driver creates its folders through a command; every other command is
 		-- the hardware identity, which names the device of this run.
 		execute = function(command)
@@ -233,9 +235,23 @@ local function load_manager(native)
 	})
 end
 
+--- Whether a rewrite of data.sql still has slices to run. Their number depends on the
+--- speed of the host, so no fixed count of rounds stands for its end.
+local function is_rewriting()
+	for _, name in ipairs({ "id_repair", "purge_ledger" }) do
+		local owner = package.loaded["metrics.engine.journal." .. name]
+		if owner and owner.is_running() then return true end
+	end
+	return false
+end
+
 --- Fires the timers armed so far, then ingests, until nothing is left to do.
 local function settle(manager)
-	for _ = 1, 12 do
+	local quiet = 0
+	for _ = 1, MOST_ROUNDS do
+		-- Counted from the last rewrite: the end of one can call for another
+		quiet = is_rewriting() and 0 or quiet + 1
+		if quiet > SETTLED_ROUNDS then return end
 		local timers, armed = hs.timer.__timers, #hs.timer.__timers
 		for index = 1, armed do
 			if timers[index].running then timers[index]:fire() end

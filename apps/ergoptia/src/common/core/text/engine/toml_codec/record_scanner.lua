@@ -299,7 +299,9 @@ scan_source = function(source, quoted)
 					value_parts = { value_text or "" },
 				}
 				records[#records + 1] = open
-				depth, multiline_quote = M.advance(raw, 0, nil)
+				-- Without an equals sign there is no value to leave open: the decoder
+				-- passes over such a line, and it must not refuse every later change.
+				if key_text then depth, multiline_quote = M.advance(raw, 0, nil) end
 			end
 		end
 	end

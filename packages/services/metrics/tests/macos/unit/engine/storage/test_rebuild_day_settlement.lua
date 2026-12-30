@@ -110,7 +110,7 @@ local function child()
  print(json.encode({ kind = 'done', first = first, failure = failure, second = second, before = before, final = final,
   wifi = wifi, errors = errors }))
 end
-if arg and arg[0] and arg[0]:match('test_rebuild_day_settlement%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_rebuild_day_settlement%.lua$') then child(); os.exit(true, true) end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')

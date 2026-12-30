@@ -66,7 +66,7 @@ print(json.encode(receipt))
 	source = replace_once(source, 'test_history_persistence%.lua$', 'test_history_bootstrap%.lua$')
 	assert(load(source, "@" .. original, "t", _G))()
 end
-if arg and arg[0] and arg[0]:match('test_history_bootstrap%.lua$') then composition_child(); return end
+if arg and arg[0] and arg[0]:match('test_history_bootstrap%.lua$') then composition_child(); os.exit(true, true) end
 
 local helpers = require("tests.helpers")
 local Privacy = require("metrics.engine.privacy.context")
@@ -490,7 +490,7 @@ helpers.describe("historical bootstrap fixture source scope", function()
 		local _, actual_suffix = historical_child_scope(captured)
 		local expected_suffix = replace_once(suffix, 'test_history_persistence%.lua$', 'test_history_bootstrap%.lua$')
 		helpers.assert_eq(actual_suffix, expected_suffix, "Only the existing dispatch filename may change in the media suffix")
-		helpers.assert_true(actual_suffix:find('then media_child() else child() end;return end', 1, true) ~= nil)
+		helpers.assert_true(actual_suffix:find('then media_child() else child() end;os.exit(true,true) end', 1, true) ~= nil)
 	end)
 
 	helpers.it("executes the unchanged media child through the composed real SQLite dispatch", function()

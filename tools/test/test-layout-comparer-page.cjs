@@ -467,6 +467,7 @@ const PANEL_SCRIPTS = [
 	// The panel's best swaps (best_swaps.js; the optimiser core is loaded too).
 	'../layout_analysis/board/best_swaps.js',
 	'../layout_analysis/analysis_panel.js',
+	'../layout_editor/editor_view.js',
 	'../layout_editor/editor_page.js'
 ];
 for (const page of ['layout_editor', 'layout_editor_window']) {

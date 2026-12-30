@@ -446,7 +446,7 @@ local function prepare_override_content(overrides)
 			if prefix(header.segments, target) then return nil, "override scalar is already a table" end
 			if #header.segments == #section and prefix(section, header.segments) then
 				headers = headers + 1
-				local raw = TextUtils.trim(scan.lines[header.index].text)
+				local raw = TomlScanner.without_comment(TextUtils.trim(scan.lines[header.index].text))
 				if raw ~= "[" .. row.section .. "]" then return nil, "override header is not reader-owned" end
 			end
 		end
@@ -672,6 +672,8 @@ function M.init(opts)
 	if _state.delay_transaction
 		and _state.delay_transaction(delay_projection(overrides), function() return true end) ~= true then
 		_state.writes_blocked = true
+		-- A reload made while the owner was asked may have admitted it.
+		_state.common_admitted = false
 		Logger.error(LOG, "Override delay owner initialization was refused.")
 		return false
 	end
@@ -1086,6 +1088,11 @@ function M.set_override(category, section, field, value)
 	-- silently reorders every source against every other.
 	if field == "priority" and value ~= nil and not Overrides.is_priority(value) then
 		Logger.error(LOG, "set_override(): priority '%s' is refused by its shared declaration.", tostring(value))
+		return false
+	end
+	-- Any other value would be written as bytes that refuse every later change.
+	if field == "show_tooltip" and value ~= nil and type(value) ~= "boolean" then
+		Logger.error(LOG, "set_override(): show_tooltip must be true or false.")
 		return false
 	end
 

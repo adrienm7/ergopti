@@ -156,6 +156,16 @@ helpers.describe("auto-clicker native ports (Linux)", function()
 		end)
 	end)
 
+	helpers.it("tells the log once that a run was stopped", function()
+		with_module(function(AutoClick, state)
+			AutoClick.start(PLAN)
+			helpers.assert_eq(logged(state, "Auto-click stopped."), 0)
+			AutoClick.stop()
+			AutoClick.stop()
+			helpers.assert_eq(logged(state, "info Auto-click stopped."), 1)
+		end)
+	end)
+
 	helpers.it("asks logind whether the session is locked, one question at a time", function()
 		with_module(function(AutoClick, state)
 			state.answer_lock = false

@@ -38,7 +38,6 @@ for (const [holder, name] of [
 	[fs, 'readFile'],
 	[fs, 'createReadStream'],
 	[fs, 'copyFileSync'],
-	[fs, 'cpSync'],
 	[fs.promises, 'readFile']
 ]) {
 	const original = holder[name];

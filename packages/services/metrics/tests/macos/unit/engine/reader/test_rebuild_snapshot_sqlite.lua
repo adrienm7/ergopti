@@ -77,7 +77,7 @@ local function child()
 
 	print(json.encode(result))
 end
-if arg and arg[0] and arg[0]:match("test_rebuild_snapshot_sqlite%.lua$") then child(); return end
+if arg and arg[0] and arg[0]:match("test_rebuild_snapshot_sqlite%.lua$") then child(); os.exit(true, true) end
 
 local helpers = require("tests.helpers")
 

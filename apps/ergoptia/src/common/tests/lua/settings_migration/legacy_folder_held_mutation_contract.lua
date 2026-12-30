@@ -37,6 +37,23 @@ return function(helpers)
 			eq({ relocated, rawequal(holder, step) }, { "/h/new", true })
 		end)
 
+		helpers.it("sends a former folder on although its emptied remains could not be removed", function()
+			local step = { from_dir = "/h/old", to_dir = "/h/new" }
+			local report = { moved = { { from = "/h/old/x", to = "/h/new/x" } }, backed_up = {}, removed = {},
+				kept = { { from = "/h/old", to = "/h/old", reason = "remove_failed" } } }
+			eq({ Migration.relocated(report, "/h/old", { step }) }, { "/h/new", step })
+		end)
+
+		helpers.it("leaves a former folder nothing left where the setting names it", function()
+			local step = { from_dir = "/h/old", to_dir = "/h/new" }
+			local removed = { moved = {}, backed_up = {}, kept = {}, removed = { "/h/other" } }
+			eq({ Migration.relocated(removed, "/h/old", { step }) }, {})
+			local stuck = { from = "/h/old", to = "/h/old", reason = "remove_failed" }
+			local rule = { key = "K", old = { "/h/old" }, new = "/h/new", source = "/h/old" }
+			eq(Migration.settle_rewrites({ rule }, { moved = {}, backed_up = {}, kept = { stuck }, removed = {} }), {},
+				"an empty folder that could not go is still the one named")
+		end)
+
 		helpers.it("reads no value from a string with an unknown escape", function()
 			eq(Migration.paths_value('K = "\\q00000041"\n', "K") == nil, true)
 			eq(Migration.paths_value('K = "\\U00000041"\n', "K"), "A")

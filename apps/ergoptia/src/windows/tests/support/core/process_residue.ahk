@@ -20,7 +20,7 @@
 ; it holds back, the prediction on screen, the pollers of finished child processes, a
 ; warm-up to ask again, the open latency frames, the hotstring categories a menu build
 ; added, the owners of the keyboard output, the menu redraws an update asked for and the
-; clipboard a paste borrowed.
+; clipboard a paste borrowed and the layout being emulated.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -150,6 +150,9 @@ ProcessStatePutBack() {
 		_SR_TreePoll()
 	if _SR_PollRunning
 		_SR_Poll()
+	; A test loads a small layout, then puts the public tables back by hand: the loader
+	; still answered for the small one, and refused every later start of the keyboard owner.
+	KeylayoutEmulation_Unload()
 	; A frame a test left open holds back the slow line of every later segment.
 	_HotPathResetForTest()
 	_ProcessResidueCategoriesPutBack()

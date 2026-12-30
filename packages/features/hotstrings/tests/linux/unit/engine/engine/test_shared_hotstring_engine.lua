@@ -579,7 +579,7 @@ end)
 
 --- The shared end-character vectors (HCD-2), replayed through the engine.
 local function _end_character_vectors()
-	local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/hotstrings/end_character_vectors.json", "r"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/hotstrings/end_character.cases.json", "r"))
 	local raw = handle:read("*a")
 	handle:close()
 	return require("core.text.engine.json").decode(raw).vectors
@@ -620,7 +620,7 @@ end)
 --- the daemon's gate: the engine reports its winner alone, so an expired one
 --- leaves nothing for a lower rule to fire.
 local function _expired_winner_vectors()
-	local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/hotstrings/expired_winner_vectors.json", "r"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/hotstrings/expired_winner.cases.json", "r"))
 	local raw = handle:read("*a")
 	handle:close()
 	return require("core.text.engine.json").decode(raw).vectors
@@ -838,7 +838,7 @@ end)
 --- The shared time-gate vectors (the expansion delay is the time between the
 --- last letter of the input and the expander), replayed through the engine.
 local function _time_gate_vectors()
-	local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/hotstrings/time_gate_vectors.json", "r"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/hotstrings/time_gate.cases.json", "r"))
 	local raw = handle:read("*a")
 	handle:close()
 	return require("core.text.engine.json").decode(raw).vectors

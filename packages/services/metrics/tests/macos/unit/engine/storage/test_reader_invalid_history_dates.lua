@@ -48,7 +48,7 @@ local function child()
  local value = kind == 'max' and ok and (family == 'manifest' and result['9999-12-31'].Editor.chars or result.c.bad.c) or nil
  print(json.encode({kind = 'done', ok = ok, complete = complete, errors = #errors, closed = closed, value = value }))
 end
-if arg and arg[0] and arg[0]:match('test_reader_invalid_history_dates%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_reader_invalid_history_dates%.lua$') then child(); os.exit(true, true) end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')

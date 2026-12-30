@@ -161,6 +161,19 @@ public class GivenActionsTest extends Options {
 			Assert.assertFalse(l, Gestes.takes("link=" + l));
 	}
 
+	/** The page of a picture opens in the browser; a phone without one says so, and the keyboard goes on. */
+	@Test
+	public void aPageOpensOrSaysWhyNot() {
+		text("|");
+		k.open("https://exemple.fr/image");
+		Assert.assertEquals("https://exemple.fr/image", Shadows.shadowOf(k).getNextStartedActivity().getDataString());
+		Assert.assertFalse(bar(), bar().contains("navigateur"));
+		Shadows.shadowOf(k.getApplication()).checkActivities(true);
+		k.open("https://exemple.fr/image");
+		Assert.assertNull(Shadows.shadowOf(k).getNextStartedActivity());
+		Assert.assertTrue(bar(), bar().contains("Aucun navigateur sur ce téléphone"));
+	}
+
 	/** Puts an application on the phone, with an icon to open it. */
 	private void installed(String app, String name) {
 		ShadowPackageManager m = Shadows.shadowOf(k.getPackageManager());
@@ -254,67 +267,126 @@ public class GivenActionsTest extends Options {
 		choose("Lancer un workflow…");
 		choose("Nouveau workflow…");
 		fill("Signature, adresse, formulaire…", "Adresse");
-		inWindow("Ajouter une étape");
-		choose("Écrire un texte…");
-		fill("Texte à écrire", "1 rue");
-		inWindow("Ajouter une étape");
-		choose("Attendre…");
+		String action = Gestes.action(p, 2, Gestes.TAP);
+		Assert.assertEquals("Workflow : Adresse", Gestes.name(k, action));
+		// Its page is there for its steps.
+		tapRow(Shared.Texts.WORKFLOWS_ADD_STEP);
+		choose("Taper du texte");
+		fill("Taper du texte", "1 rue");
+		tapRow(Shared.Texts.WORKFLOWS_ADD_STEP);
+		choose("Attendre");
+		choose(Shared.Workflows.OTHER);
 		fill("Durée en millisecondes", "999999999");
 		Assert.assertEquals(
 			"De 0 à " + Shared.Workflows.WAIT_MAX_MS + " millisecondes",
 			ShadowToast.getTextOfLatestToast()
 		);
 		fill("Durée en millisecondes", "300");
-		inWindow("Ajouter une étape");
-		choose("Sélectionner la ligne");
-		dialog().getButton(YES).performClick();
-		settle(a);
-		String action = Gestes.action(p, 2, Gestes.TAP);
-		Assert.assertEquals("Workflow : Adresse", Gestes.name(k, action));
+		does("Sélectionner la ligne");
 		Assert.assertTrue(Known.takes(Workflows.KEY, p.getString(Workflows.KEY, null)));
 		k.act(action);
+		idle(0);
 		is("1 rue|");
-		ShadowLooper.idleMainLooper(299, java.util.concurrent.TimeUnit.MILLISECONDS);
+		idle(299);
 		is("1 rue|");
-		ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.MILLISECONDS);
+		idle(1);
 		is("|1 rue|");
-		// It says itself in the page, where its steps move.
-		press(Reglages.GESTURES, "Adresse");
-		inWindow("3. Sélectionner la ligne");
+		// Its steps move in its page, where it is reached from the gestures too.
+		press(Reglages.GESTURES, Shared.Workflows.MINE);
+		tapRow("Adresse");
+		tapRow("3 · ");
 		choose("Monter");
-		inWindow("1. « 1 rue »");
-		choose("Retirer");
-		Workflows.Workflow w = Workflows.all(p).get(0);
-		Assert.assertEquals(Arrays.asList("selectline", "wait=300"), w.steps);
-		inWindow("Supprimer ce workflow");
-		Assert.assertTrue(Workflows.all(p).isEmpty());
-		Assert.assertEquals("Workflow supprimé", Gestes.name(k, action));
+		tapRow("1 · ");
+		choose("Retirer l’étape");
+		Assert.assertEquals("[run_action, wait]", kinds(0).toString());
+		tapRow(Shared.Texts.WORKFLOWS_DELETE);
+		Assert.assertEquals(0, Workflows.all(k).length());
+		Assert.assertEquals(Shared.Texts.WORKFLOWS_GONE, Gestes.name(k, action));
 		k.act(action);
+		idle(0);
 		is("|1 rue|");
+	}
+
+	/** Adds a step that runs this action. */
+	private void does(String action) throws Exception {
+		tapRow(Shared.Texts.WORKFLOWS_ADD_STEP);
+		for (int i = 0; i < Shared.Workflows.KINDS_ID.length; i++) if (
+			Shared.Workflows.KINDS_ID[i].equals("run_action")
+		) choose(Shared.Workflows.KINDS_NAME[i]);
+		choose(action);
+	}
+
+	private static void idle(int ms) {
+		ShadowLooper.idleMainLooper(ms, java.util.concurrent.TimeUnit.MILLISECONDS);
+	}
+
+	private void tapRow(String line) {
+		for (View w : pressed(a.getWindow().getDecorView()))
+			if (words(w).startsWith(line)) {
+				w.performClick();
+				settle(a);
+				return;
+			}
+		Assert.fail("no line " + line);
+	}
+
+	private List<String> kinds(int workflow) throws Exception {
+		List<String> kinds = new ArrayList<>();
+		org.json.JSONArray l = Workflows.all(k).getJSONObject(workflow).getJSONArray("steps");
+		for (int i = 0; i < l.length(); i++) kinds.add(l.getJSONObject(i).getString("kind"));
+		return kinds;
+	}
+
+	/** What a step does is chosen among the actions, and kept as every system writes it. */
+	@Test
+	public void everyActionIsAStep() throws Exception {
+		text("|");
+		installed("org.carnet", "Carnet");
+		p.edit()
+			.putString(Workflows.KEY, "{'schema_version':1,'workflows':[{'id':'w','name':'w','origin':'local','steps':[]}]}")
+			.commit();
+		press(Reglages.WORKFLOWS, "w");
+		does(Shared.Texts.ACTIONS_WRAP);
+		choose("(…)");
+		does(Shared.Texts.ACTIONS_LINK);
+		fill("exemple.fr", "ergopti.fr");
+		does(Shared.Texts.ACTIONS_APP);
+		listed();
+		settle(a);
+		choose("Carnet");
+		does(Shared.Texts.ACTIONS_WORKFLOW);
+		choose("w");
+		// It would run itself: refused, said, and nothing of it stays.
+		Assert.assertEquals(
+			"un workflow se lance lui-même, directement ou à travers un autre",
+			ShadowToast.getTextOfLatestToast()
+		);
+		Assert.assertEquals("[run_action, open, open]", kinds(0).toString());
+		tapRow("3 · ");
+		choose(Shared.Workflows.EDIT);
+		choose(Shared.Texts.ACTIONS_LINK);
+		fill("exemple.fr", "mailto:moi@exemple.fr");
+		org.json.JSONObject step = Workflows.all(k).getJSONObject(0).getJSONArray("steps").getJSONObject(2);
+		Assert.assertEquals("url mailto:moi@exemple.fr", step.getString("target_kind") + " " + step.getString("value"));
 	}
 
 	/** A keyboard that was hidden writes nothing by itself in the field that comes next. */
 	@Test
 	public void aHiddenKeyboardStopsIt() {
 		text("|");
-		Workflows.Workflow w = new Workflows.Workflow("w", "w");
-		w.steps.addAll(Arrays.asList("text=a", "wait=100", "text=b"));
-		Workflows.keep(p, w);
+		stored("{'kind':'type_text','text':'a'},{'kind':'wait','duration_ms':100},{'kind':'type_text','text':'b'}");
 		k.act("workflow=w");
+		idle(0);
 		k.onWindowHidden();
-		ShadowLooper.idleMainLooper(200, java.util.concurrent.TimeUnit.MILLISECONDS);
+		idle(200);
 		is("a|");
 	}
 
-	/** So many workflows of so many steps, as they are stored. */
-	private String many(int workflows, int steps) {
-		List<String> all = new ArrayList<>(),
-			one = new ArrayList<>();
-		for (int i = 0; i < steps; i++) one.add("{\"kind\":\"run_action\",\"action\":\"copy\"}");
-		for (int i = 0; i < workflows; i++) all.add(
-			"{\"id\":\"" + i + "\",\"name\":\"n\",\"steps\":[" + String.join(",", one) + "]}"
-		);
-		return "{\"schema_version\":" + Shared.Workflows.SCHEMA_VERSION + ",\"workflows\":[" + String.join(",", all) + "]}";
+	/** One workflow as the first version of the phone stored it: without what made it. */
+	private void stored(String steps) {
+		p.edit()
+			.putString(Workflows.KEY, "{'schema_version':1,'workflows':[{'id':'w','name':'w','steps':[" + steps + "]}]}")
+			.commit();
 	}
 
 	/** The signs that go around a selection are chosen in a list. */
@@ -329,36 +401,68 @@ public class GivenActionsTest extends Options {
 		Assert.assertTrue(Gestes.name(k, action).startsWith("Encadrer : "));
 	}
 
-	/** Every step is kept as the computers write theirs, and what they would refuse is refused. */
+	/** Every kind of step the first version stored is read, runs, and is kept with what every system asks for. */
 	@Test
 	public void theStoredWorkflows() throws Exception {
 		text("|");
-		Workflows.Workflow w = new Workflows.Workflow("w", "w");
-		List<String> steps = Arrays.asList("text=a=b", "wait=5", "app=org.a", "link=b.fr", "wrap=(", "copy");
-		w.steps.addAll(steps);
-		Workflows.keep(p, w);
-		Assert.assertEquals(steps, Workflows.get(p, "w").steps);
-		org.json.JSONObject o = new org.json.JSONObject(p.getString(Workflows.KEY, ""));
-		Assert.assertEquals(Shared.Workflows.SCHEMA_VERSION, o.getInt("schema_version"));
-		List<String> kinds = new ArrayList<>();
-		org.json.JSONArray l = o.getJSONArray("workflows").getJSONObject(0).getJSONArray("steps");
-		for (int i = 0; i < l.length(); i++) kinds.add(l.getJSONObject(i).getString("kind"));
-		Assert.assertEquals(Arrays.asList("type_text", "wait", "open", "open", "run_action", "run_action"), kinds);
-		String good = p.getString(Workflows.KEY, "");
-		Assert.assertTrue(
-			"as many as allowed",
-			Known.takes(Workflows.KEY, many(Shared.Workflows.WORKFLOWS_MAX, Shared.Workflows.STEPS_MAX))
+		installed("org.a", "A");
+		stored(
+			"{'kind':'type_text','text':'a=b'},{'kind':'wait','duration_ms':5}" +
+				",{'kind':'open','target_kind':'app','value':'org.a'},{'kind':'open','target_kind':'url','value':'b.fr'}" +
+				",{'kind':'run_action','action':'selectline'},{'kind':'run_action','action':'wrap','parameter':'('}"
 		);
-		for (String bad : new String[] {
-			"{",
-			good.replace("copy", "nothing known"),
-			good.replace("\"copy\"", "\"workflow\",\"parameter\":\"w\""),
-			good.replace("\"duration_ms\":5", "\"duration_ms\":-5"),
-			good.replace("type_text", "click"),
-			many(Shared.Workflows.WORKFLOWS_MAX + 1, 1),
-			many(1, Shared.Workflows.STEPS_MAX + 1),
-		})
+		Assert.assertTrue(Known.takes(Workflows.KEY, p.getString(Workflows.KEY, "")));
+		k.act("workflow=w");
+		idle(10);
+		is("(|a=b|)");
+		Assert.assertEquals("https://b.fr", Shadows.shadowOf(k).getNextStartedActivity().getDataString());
+		Assert.assertEquals("org.a", Shadows.shadowOf(k).getNextStartedActivity().getComponent().getPackageName());
+		Workflows.save(k, Workflows.all(k));
+		Assert.assertEquals(
+			"local",
+			new org.json.JSONObject(p.getString(Workflows.KEY, ""))
+				.getJSONArray("workflows")
+				.getJSONObject(0)
+				.getString("origin")
+		);
+	}
+
+	/**
+	 * A text that is no list of workflows is refused; one wrong workflow in a list is told in its page, for the others are
+	 * worth keeping, and none of them runs.
+	 */
+	@Test
+	public void theWrongWorkflows() throws Exception {
+		text("|");
+		Assert.assertEquals(
+			Shared.Texts.WORKFLOWS_LONG_NAME,
+			Workflows.wrongName(new String(new char[99]).replace("\0", "é"))
+		);
+		StringBuilder many = new StringBuilder();
+		for (int i = 0; i < Shared.Workflows.WORKFLOWS_MAX; i++) many
+			.append(i == 0 ? "" : ",")
+			.append("{'id':'" + i + "','name':'n','steps':[]}");
+		String list = "{'schema_version':1,'workflows':[%s]}";
+		Assert.assertTrue(Known.takes(Workflows.KEY, String.format(list, many)));
+		p.edit().putString(Workflows.KEY, String.format(list, many)).commit();
+		press(Reglages.WORKFLOWS, Shared.Workflows.ADD);
+		Assert.assertEquals(Shared.Texts.WORKFLOWS_TOO_MANY, ShadowToast.getTextOfLatestToast());
+		for (String bad : new String[] { "{", "[]", "{}", String.format(list, many + ",{}") })
 			Assert.assertFalse(bad, Known.takes(Workflows.KEY, bad));
+		for (String bad : new String[] {
+			"{'kind':'wait','duration_ms':-5}",
+			"{'kind':'run_action','action':'nothing_known'}",
+			"{'kind':'run_action','action':'wrap','parameter':'x'}",
+			"{'kind':'mouse_click','x':1,'y':1}",
+		}) {
+			stored(bad);
+			k.act("workflow=w");
+			idle(10);
+			is("|");
+			Assert.assertNull(bad, Shadows.shadowOf(k).getNextStartedActivity());
+			a.show(Reglages.WORKFLOWS);
+			settle(a);
+		}
 	}
 
 	/** An action that needs something is stored with it, never alone; the key of a physical keyboard may have one too. */

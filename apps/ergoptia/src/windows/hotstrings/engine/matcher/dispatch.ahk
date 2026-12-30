@@ -2138,7 +2138,7 @@ _HSE_ResetUndoContext(KnownBoundary) {
 		global _PrefixFocusedControlToken
 		; The text the undo erased is no last word, in the buffer or out of it.
 		TypedWord_Restored()
-		_PrefixInvalidateInputContext(_PrefixFocusedControlToken, KnownBoundary ? true : false, , "gone")
+		_PrefixInvalidateInputContext(_PrefixFocusedControlToken, KnownBoundary ? true : false, , KnownBoundary ? "undone" : "gone")
 		_LSCResetFrom([])
 		if IsSet(LLM_Bridge_OnUnknownEdit)
 				try LLM_Bridge_OnUnknownEdit("Backspace undo")

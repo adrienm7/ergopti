@@ -28,7 +28,7 @@ const skip = INTERPRETERS.length < 2 && 'needs luajit and lua';
 
 /** Runs a script of a temporary folder under a hook; returns its output and records. */
 function hooked(interpreter, hook, files, { script = 'main.lua', env = {} } = {}) {
-	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-lua-hook-'));
+	const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-lua-hook-')));
 	try {
 		write(base, files);
 		const out = path.join(base, 'out');
@@ -39,6 +39,8 @@ function hooked(interpreter, hook, files, { script = 'main.lua', env = {} } = {}
 			env: {
 				...process.env,
 				LUA_INIT: `@${path.join(MUTATION, hook)}`,
+				ERGOPTI_MUTATION_SANDBOX: base,
+				ERGOPTI_MUTATION_HOME: base,
 				ERGOPTI_MUTATION_COVERAGE: out,
 				ERGOPTI_MUTATION_COVERAGE_WHOLE: '0',
 				...env

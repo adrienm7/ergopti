@@ -1638,17 +1638,10 @@ local function run_trigger_checks()
 	-- The typed character's arbitration over both paths (length, then priority,
 	-- a mask blocking every lower candidate) is owned by Expander.expand_typed,
 	-- which try_expand and the corpus replays reach too. An expired winner fires
-	-- nothing else, but the repeat fallback below still applies; a mask ends the
-	-- keystroke.
+	-- nothing else. The repeat belongs to the magic key, settled above.
 	local fired, reason = Expander.expand_typed(chars, char_len, false, mapping_delay_ok)
 	if fired then return true end
 	if Expander.is_mask_reason(reason) then return false end
-
-	local star_allowed = CoreState.DELAYS.STAR_TRIGGER * complex_mult
-	if (star_allowed == 0 or _tc_dt <= star_allowed)
-		and Expander.try_repeat_feature(chars, false) then
-		return true
-	end
 
 	-- The space after a magic-key expansion: a sign of the word takes it back. Then « = » after a sum types its result (typed_sums_enabled), never in a field nobody could read.
 	if (_tc_after_space and Expander.decide_magic_key_space(chars)) or (not _tc_window_mode and Expander.type_sum(chars)) then return true end
@@ -2093,6 +2086,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	CoreState.tap_hold_command_pending = false
 	if (flags.cmd or flags.ctrl) and not ARROW_KEYCODES[keyCode] then
 		Reminder.caret_moved()
+		TypographyLayer.forget()
 		-- The application's own undo brings an erased text back: the user keeps it.
 		if undo and undo.on_undone and flags.cmd and chars == "z" then undo.on_undone() end
 		local resets = CoreState.shortcut_resets_word == true
@@ -2138,7 +2132,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 				LlmContext.reset(CoreState)
 			end
 			Reminder.backspaced(before)
-			TypographyLayer.erased(ok and offset and before:sub(offset) or nil)
+			TypographyLayer.erased(ok and offset and before:sub(offset) or nil, CoreState.buffer == "")
 			if not window_mode then
 				LlmContext.backspace(CoreState)
 				update_preview_with_action_recovery(CoreState.buffer)
@@ -2177,9 +2171,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	end
 	if ARROW_KEYCODES[keyCode] then
 		Reminder.caret_moved()
-		if CoreState.arrow_resets_word == true then
-			TypedWordOwner.empty(CoreState, "unsure", true)
-		end
+		TypographyLayer.forget()
+		if CoreState.arrow_resets_word == true then TypedWordOwner.empty(CoreState, "unsure", true) end
 		cancel_action_preview_recovery()
 		LLMBridge.check_nav_reset()
 		return false

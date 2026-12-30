@@ -46,6 +46,7 @@ const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
 const REGISTRY = shared('core', 'timing', 'data', 'constants.toml');
 // The Studio scripts that name history steps (the step keys they hold).
 const STEP_SOURCES = [
+	'layout_editor/editor_view.js',
 	'layout_editor/editor_page.js',
 	'layout_analysis/comparer_page.js',
 	'layout_optimizer/optimizer_page.js',

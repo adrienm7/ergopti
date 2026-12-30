@@ -70,6 +70,7 @@ function loadPage() {
 					// The live analysis panel: page UI that listens on the document
 					// from its load (the app's keystats tables); no export reads it.
 					'layout_analysis/analysis_panel.js',
+					'layout_editor/editor_view.js',
 					'layout_editor/editor_page.js',
 					'layout_editor/standalone.js'
 				].includes(file)

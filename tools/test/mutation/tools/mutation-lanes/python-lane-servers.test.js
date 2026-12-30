@@ -82,6 +82,20 @@ test('a request to a server that already ended is refused, the run not lost', { 
 	)
 );
 
+test('a write its server no longer reads leaves the reason to its exit', { skip }, () =>
+	withInterpreter('case "$1" in *python_server.py) exec sleep 60 ;; esac\nexit 0', () =>
+		withLane(async ({ made }) => {
+			const { child, request } = made.server(0, 'judge');
+			// What a pipe says when the process at its end is gone, before the exit is told.
+			child.stdin.destroy(new Error('write EPIPE'));
+			await new Promise((resolve) => child.stdin.once('close', resolve));
+			child.kill('SIGKILL');
+			await new Promise((resolve) => child.once('exit', resolve));
+			await assert.rejects(request.call(made.server(0, 'judge'), {}), /ended: SIGKILL$/);
+		})
+	)
+);
+
 test('a request whose server never starts is refused and says so', { skip }, () =>
 	withInterpreter('exit 0', (python) =>
 		withLane(async ({ made }) => {

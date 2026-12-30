@@ -7,7 +7,7 @@
 				"contract_conversion_ledger.json": ["windows", "macos", "linux"],
 				"dictionary/word_host_vectors.json": ["windows", "macos", "linux"],
 				"hotstring_palette/search_vectors.json": ["windows", "macos", "linux"],
-				"hotstrings/catalogue_regression_vectors.json": ["windows", "macos", "linux"],
+				"hotstrings/catalogue_regression.cases.json": ["windows", "macos", "linux"],
 				"layout_analysis/analyser_vectors.json": ["windows", "macos", "linux"],
 				"layout_analysis/analysers/ergol_corpus_en_fr.json": ["windows", "macos", "linux"],
 				"layout_analysis/library_golden.json": ["windows", "macos", "linux"],
@@ -27,7 +27,7 @@
 		"windows_facts": {
 			"why": "The table holds how Windows hosts, screens, scan codes or AutoHotkey itself behave.",
 			"tables": {
-				"hotstrings/backspace_step_vectors.json": ["macos", "linux"],
+				"hotstrings/backspace_step.cases.json": ["macos", "linux"],
 				"keystats/composite_key_vectors.json": ["macos", "linux"],
 				"keystats/roi_lowercase_vectors.json": ["macos", "linux"],
 				"layouts/row_options_vectors.json": ["macos", "linux"],
@@ -68,16 +68,6 @@
 					"linux"
 				],
 				"packages/services/clipboard/tests/common/unit/history_vectors.json": [
-					"windows",
-					"macos",
-					"linux"
-				]
-			}
-		},
-		"to_replay": {
-			"why": "The OS named implements the rule and does not replay the table yet.",
-			"tables": {
-				"packages/core/ergopti-core/tests/common/unit/sum_vectors.json": [
 					"windows",
 					"macos",
 					"linux"

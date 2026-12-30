@@ -230,10 +230,10 @@ public abstract class Options extends Bench {
 			l.performItemClick(l.getAdapter().getView(i, null, l), i, i);
 			listed();
 			settle(a);
-			// A line that asks for more keeps nothing until its own window is answered.
 			if (dialog() != null && dialog() != d) {
+				// This line asks another question: what tells it from the others is what it asks.
+				kept.add(words(dialog().getWindow().getDecorView()));
 				dialog().dismiss();
-				tried--;
 			} else kept.add(new HashMap<>(p.getAll()));
 			works(where + " / line " + i);
 		}

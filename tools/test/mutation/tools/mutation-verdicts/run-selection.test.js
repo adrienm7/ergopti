@@ -77,7 +77,8 @@ test('every option it knows is accepted', () => {
 		'--mutant-budget=5',
 		'--check-ceiling=5',
 		'--quick',
-		'--check-equivalents'
+		'--check-equivalents',
+		'--rejudge-unnamed'
 	);
 });
 

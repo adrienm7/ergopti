@@ -251,7 +251,7 @@ class LiveSession {
 			for (const name of fs.readdirSync(this.logs))
 				parts.push(`${name}:${fs.statSync(path.join(this.logs, name)).size}`);
 		const alivePath = path.join(this.live, 'alive.txt');
-		parts.push(fs.existsSync(alivePath) ? fs.readFileSync(alivePath, 'utf8').trim() : '');
+		if (fs.existsSync(alivePath)) parts.push(fs.readFileSync(alivePath, 'utf8').trim());
 		return parts.join('|');
 	}
 
@@ -339,18 +339,16 @@ class LiveSession {
 		fs.renameSync(stage, path.join(this.live, 'cmd.txt'));
 		const deadline = Date.now() + timeoutMs;
 		while (Date.now() < deadline) {
-			if (fs.existsSync(result)) {
-				let text = null;
-				try {
-					text = fs.readFileSync(result, 'utf8');
-				} catch {
-					// The driver is replacing the file at this moment: read it again.
-				}
-				if (text !== null) {
-					const [state, ...detail] = text.replace(/\r?\n$/, '').split('\t');
-					if (state === 'ok') return detail.join('\t');
-					throw new Error(`${name}: ${detail.join('\t')}`);
-				}
+			let text = null;
+			try {
+				text = fs.readFileSync(result, 'utf8');
+			} catch {
+				// No answer yet, or the driver is replacing the file at this moment: read it again.
+			}
+			if (text !== null) {
+				const [state, ...detail] = text.replace(/\r?\n$/, '').split('\t');
+				if (state === 'ok') return detail.join('\t');
+				throw new Error(`${name}: ${detail.join('\t')}`);
 			}
 			if (options.followReload && serving > 0 && !alive(serving)) return null;
 			await sleep(40);

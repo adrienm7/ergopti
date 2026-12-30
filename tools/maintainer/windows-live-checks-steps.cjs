@@ -142,7 +142,7 @@ function closeWindowsSearch() {
 		windowsHide: true,
 		timeout: 30000
 	});
-	return (out.stdout || '').includes('closed');
+	return Boolean(out.stdout?.includes('closed'));
 }
 
 /**
@@ -240,8 +240,7 @@ function parseRows(answer) {
 /** Parses "key=value" pairs out of a command's detail line. */
 function fields(detail) {
 	const found = {};
-	for (const match of (detail || '').matchAll(/(\w+)=(.*?)(?= \w+=|$)/g))
-		found[match[1]] = match[2];
+	for (const match of detail?.matchAll(/(\w+)=(.*?)(?= \w+=|$)/g) || []) found[match[1]] = match[2];
 	return found;
 }
 

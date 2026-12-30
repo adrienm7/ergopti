@@ -11,7 +11,7 @@
 if arg and arg[0] and arg[0]:match("test_native_partial_io%.lua$") then
 	local driver = assert(arg[3]) .. "/apps/ergoptia/src/macos"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. package.path
-	require("tests.support.keystats.ledger_native_process")(); return
+	require("tests.support.keystats.ledger_native_process")(); os.exit(true, true)
 end
 
 local helpers = require("tests.helpers")

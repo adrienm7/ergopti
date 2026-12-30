@@ -127,4 +127,23 @@ helpers.describe("config.toml changed or unreadable when the edit fails", functi
 			end)
 		end)
 	end)
+
+	helpers.it("restores both files when the preferences refuse the restored one, and says so", function()
+		local names = { "settings.engine.preferences.preferences" }
+		helpers.with_stub_scope(names, function()
+			local refused = 0
+			package.loaded[names[1]] = {
+				source_snapshot = function() return { status = "ok", content = ROWS } end,
+				replace_source = function() refused = refused + 1; return false end,
+			}
+			with_files(ROWS, function(desk)
+				reset(desk, worker_lost)
+				helpers.assert_eq(refused, 2, "asked after the save, then after the restore")
+				helpers.assert_eq(desk.files[Edit.ROWS], ROWS)
+				helpers.assert_eq(desk.files[Edit.SETTINGS], KEYS)
+				helpers.assert_eq(desk.logged("warn", "did not adopt the restored", Edit.ROWS), 1)
+				helpers.assert_eq(desk.remap.settings_pending(), false)
+			end)
+		end)
+	end)
 end)

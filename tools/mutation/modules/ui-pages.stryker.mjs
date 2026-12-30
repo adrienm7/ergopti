@@ -85,7 +85,7 @@ export const GROUPS = {
 };
 
 const name = process.env.MUTATION_GROUP;
-if (!Object.hasOwn(GROUPS, name ?? ''))
+if (!Object.hasOwn(GROUPS, name))
 	throw new Error(`MUTATION_GROUP must be one of ${Object.keys(GROUPS).join(', ')}`);
 const [mutate, pattern] = GROUPS[name];
 const tests = fs

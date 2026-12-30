@@ -1299,8 +1299,8 @@ FSWriteFiletime(Path) {
 	} finally Reader.Close()
 }
 
-; Whether two texts hold the same characters. `==` stops at a NUL, which is what a
-; lost block of a file reads as.
+; Whether two texts hold the same characters. `=` and StrCompare stop at a NUL, which
+; is what a lost block of a file reads as.
 FSSameText(A, B) {
 	return _FSSameBuffers({Ptr: StrPtr(A), Size: StrLen(A) * 2}, {Ptr: StrPtr(B), Size: StrLen(B) * 2})
 }

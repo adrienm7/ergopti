@@ -33,9 +33,8 @@ function readSteps(steps) {
 	const ready = /^ready$/m.test(steps);
 	const absent = steps.startsWith('absent');
 	// The script may still be writing the last line.
-	for (const line of steps.split('\n').slice(0, -1).filter(Boolean)) {
+	for (const line of steps.split('\n').slice(0, -1)) {
 		const [number, state, kind, why] = line.split('\t');
-		if (!state) continue;
 		[trying, running] = [null, null];
 		if (number === 'trying') trying = Number(state) - 1;
 		else if (number === 'tried') tried.set(Number(state) - 1, kind);

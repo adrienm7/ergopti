@@ -133,6 +133,30 @@ async function fetchSendsTheTokenAndStops() {
 				(ms) => `GitHub server error, read repeated in ${ms / 1000} s: /a connection failed: reset`
 			)
 		);
+		// The run of dev of 2026-12-30 lost its Apple verdict to an answer cut after its status.
+		let cuts = 1;
+		global.fetch = async () => ({
+			ok: true,
+			status: 200,
+			json: async () => {
+				if (cuts-- > 0) throw new TypeError('terminated');
+				return { whole: true };
+			}
+		});
+		const cut = await pausesOf(async () =>
+			assert.deepEqual(await Read.fetchGitHubApi('/a'), { whole: true })
+		);
+		assert.deepEqual(cut.pauses, PAUSES.slice(0, 1));
+		assert.deepEqual(cut.said, [
+			`GitHub server error, read repeated in ${PAUSES[0] / 1000} s: /a answer cut short: terminated`
+		]);
+		cuts = Infinity;
+		await pausesOf(() =>
+			assert.rejects(
+				Read.fetchGitHubApi('/a'),
+				/^Error: GitHub API \/a answer cut short: terminated$/
+			)
+		);
 		global.fetch = answer(500);
 		const failing = await pausesOf(() =>
 			assert.rejects(Read.fetchGitHubApi('/a'), /^Error: GitHub API \/a answered 500$/)

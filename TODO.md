@@ -112,15 +112,7 @@ in the shared settings: its rows go in a last commit.
       cases (`Capitals`, shared with iOS).
 - [ ] **A long press on a word unknown to all learns it;** it can only be forgotten today.
 - [ ] **Dictation in one long session** (`EXTRA_SEGMENTED_SESSION`, Android 13) where the engine beeps at each pause.
-- [ ] **Physical keyboard:** double taps and keys struck one after the other, as on the computers.
-- [ ] **Workflows of the phone:** the conditions, the repeats and the variables of the computers.
-- [ ] **Drawn words:** « c’est » in one move; a letter or a word drawn for Backspace.
 - [ ] **First opening after an install:** the window, 51 of 123 ms.
-- [ ] **Stickers with any background:** `Sticker.java` removes a plain background only, which the maintainer keeps for
-      now (2026-12-29). Add a stronger way, by preference our own and without ML Kit: study a small model downloaded on
-      demand, like the words of the languages (never in the APK), or a method without a model, and measure its quality,
-      weight and time on a phone. Otherwise offer ML Kit (subject segmentation) as an option, off by default: closed
-      code, needs the Google Play services, which download its model. Android has no API of its own for it.
 - [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
@@ -134,20 +126,19 @@ in the shared settings: its rows go in a last commit.
 Theme 5. The list of the settings not written yet is `[skipped.later]` in `apps/ergoptia/src/ios/data/settings.toml`;
 it only shrinks.
 
-- [ ] **Fields:** hotstrings in the fields without help (`hotCode`).
-- [ ] **Touch:** learned finger places and the second set for one thumb (`aims`).
-- [ ] **Bar and selection:** acting on the selected text (`selected`), two words at once (`wordsWhole`), a prediction by
-      a model (`slot:ai`).
-- [ ] **Options off at first:** lists as the line before (`listCase`), no-break spaces for units and French signs
-      (`unitSpace`, `frenchSpace`), words spelled slowly left alone (`trustSlow`).
-- [ ] **Braille:** the contracted tables and the English code, which Android reads from `braille_*.json`. The hint of
-      `board-braille.json` already names the English code on both phones.
+- [ ] **Workflows:** none runs on iOS yet; `phone.json` of the workflows says what Android does.
+- [ ] **Drawn words:** what is elided and its word in one move (« c’est »), and a drawn word taken back whatever the
+      time, as on Android: `drawn.json`, and `elided` in `glide_vectors.json`.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
-- [ ] **The completion in gray after the cursor,** accepted by a key.
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
 - [ ] **[CI] One run of `ios-keyboard.yml`,** then look at every picture: the last one, 52186479339, failed. Opening,
-      key to letter and memory in a release build, with a picture behind the keys too.
+      key to letter and memory in a release build, with a picture behind the keys too: the run writes them in its
+      summary and in `figures.json`. Once two runs agree, hold them in a budget, as `tests/budgets.json` does for Android.
+
+- [ ] **Try on a real foldable iPhone,** which no one has done: the keyboard open and closed, upright and on its side,
+      folded while a text is typed, with « Tailles à part, écran déplié » on and off. A simulator of it is not on the
+      build machine, and the tests take an iPad for its inner screen.
 
 Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core.
 
@@ -229,10 +220,6 @@ Theme 6.
 Theme 8. The [register](apps/ergoptia/docs/platform-parity-audit.md#review-status-at-pause--november-5-2026) and the
 reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) record what is done.
 
-- [ ] **Karabiner rules replayed whole:** `test_tap_dance_rules.lua` reads the shared cases; the replay of a complete
-      rule file in the simulator is owed.
-- [ ] **One shared table to replay:** `sum_vectors.json` of the phones on the three computers, which replay their own
-      `typed_sum_vectors.json`. The one Rust core for sums (« After 2.0 ») would close it too.
 - [ ] **Hotstring cases as unit cases:** they keep their `*_vectors.json` names until the drivers read them as
       `tests/common/unit/*.cases.json` instead of through the mount.
 - [ ] **Empty `tools/test/module-template-ledger.json`,** and require a `module.json` in every child of
@@ -304,9 +291,7 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
       2026-12-29, one session per lot; the live state is `conversation.md` and `mutation-brief.md` on `coordination`.
       What is ready is joined on the `mutation/integration-` branches.
   - [ ] **Not chased to their last mutant,** since these engines move to Rust: the hotstring matcher, `tap-hold`,
-        `tap-hold-windows`, `layouts-windows`.
-  - [ ] **Two AutoHotkey helpers without a verdict:** `ahk-line-sampler.ahk` and `notepad-callers.ahk` (115 and 625
-        mutants), in no configuration yet.
+        `tap-hold-windows`, `layouts-windows`, and the word engine (`dictionary/engine/words`, but for `packed.lua`). The 100 % the 2.0 waits for does not count them (decided on 30 December).
   - [ ] **Judge again the equivalents that cover several mutants** (`node tools/mutation/broad-equivalents.cjs` counts
         them), and the Windows lots called finished, with `--rejudge-unnamed`.
   - [ ] **`tap-hold` on macOS, older than this work:** a modifier that stays on once every key is up (two paths), a
@@ -318,6 +303,8 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **The core and the AI, on a real Mac**: undo a settings change right after an undo that had nothing to restore; purge
         a word with and without `data.sql.append-journal.json` beside the ledger; open a window whose page loads slowly; with
         the AI off, press a chord bound to an AI action, which the application must receive.
+  - [ ] **The AI menu of macOS, a line nothing reaches**: `restore_preference` in `ai/ui/menu/trigger_orchestrator.lua` falls
+        back on a function no caller uses. Remove it, with its equivalent in `ai-macos-menu.mutation.json`.
   - [ ] **The AI, on real machines**: on each system, an API key the provider refuses must not show in the log or the message.
         On Linux, start a screen reading, ask for a prediction meanwhile, let the reading fail, accept the prediction: its
         text must be typed. On a Mac, two web searches in a row by gesture.
@@ -336,22 +323,85 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         prompt chosen for one application and the agent's list of excluded applications say nothing when they are
         not saved; Windows was not checked for a reply of a provider that comes twice (repaired on Linux in
         `a02a2915c1`; a test holds that macOS hands each reply over once).
+  - [ ] **A damaged personal hotstring file, on real machines** (written on the three systems): the notice that names the
+        lines left out, at the start and at a reload, for the personal file and an additional one; the macOS editor on a
+        damaged file; on macOS, a programmable output with two pastes, then the clipboard. On the Windows PC, an additional file
+        with a section `[[Équipe d'été]]` must load.
+  - [ ] **The keyboard on Linux, on a real machine**: unplug and replug a keyboard, and lose events, with « Touches de jeu »
+        on and Caps Lock held as a layout modifier; unplug a keyboard while a home row modifier is held on it; open a dialog
+        while a taken key is held; use the mouse of the navigation layer after a refused keymap change; hold a game key (J
+        as E) with a tap-hold key that must not act while that other key is down.
+  - [ ] **The keyboard hooks, seen by the lot `platform-lua`, not repaired**: on
+        Linux, a callback that calls `release_remapped()` on a digit's release ends the capture, `atspi_focus_watch` reads on
+        after `stop()`, an engine that removes itself inside `process` makes the hook raise, and Caps Lock locked by CapsWord
+        stays locked when its capture is retired; on macOS, a failing logger interrupts `fail_queued_batch`.
+  - [ ] **Left by `core-windows-fs-text`** (its measure is finished; its 748 equivalents rest on the tests of `core/text` and
+        `core/fs` alone, so one run with every test is left): on Windows, index the hotstrings that follow a NUL in a damaged
+        file; drop the kept snapshot of `config.toml` under every spelling of its path; refuse clearly a multi-line TOML text
+        that ends with a backslash and spaces. On the Windows PC, `_TOML_ReapStaleTemps("name.toml", 0)` must leave an
+        abandoned `\name.toml.4294967295-1.tmp` at the root of the drive.
+  - [ ] **The layout editor, seen and not repaired** ([page](docs/plans/mutation-lots/web-layout-editor.md)): decide what the
+        preview types for a key set for one system alone under « Every OS »; suggest a modifier the drivers can see instead
+        of ScrollLock; name the Win/Cmd key on the website (it says « MetaLeft »); keep « Magic key » chosen after « Create
+        the table », and the text typed and not applied over a redraw.
+  - [ ] **The layout editor, in a real browser with a screen reader**: the focus stays after Undo, Redo, « Save this
+        version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
+  - [ ] **The menu, on the Windows PC**: the touchpad row on a precision touchpad (a click configures it, a refusal shows its
+        dialog); a complete published tray: every row opens, the languages complete after the start, a toggle made during a
+        pause shows at once.
+  - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
+        at every click.
+  - [ ] **The end of a keyboard hook restart on Linux**: in `ergopti_hotstrings.lua`, what follows the start (publication,
+        resynchronization) is not protected: if it raised, a hook that runs would count as failed, and the last attempt would
+        stop the daemon. No input that raises is known.
+  - [ ] **The hotstrings, on a real Linux**: with `config.toml` read-only and an old per-category delay to move, the daemon
+        starts and announces no move; a comment of the personal file survives a save from the editor.
+  - [ ] **The start of the drivers, on real machines**: the trials listed in
+        [entry-points](docs/plans/mutation-lots/entry-points.md) (a pause in the second after a Windows start; a Mac start with
+        the tap-hold defaults renamed).
+  - [ ] **Judge three Windows keyboard files again** once the lot `ai-windows-engine` is joined, which changes them:
+        `combinations.ahk`, `constants.ahk` and `nav_layer_helpers.ahk`.
+  - [ ] **Writes nobody reads in `screenshots.ahk`** (Windows): `cleanup_done`, `cancel_reason`, `termination_failed`, and
+        `epoch` of a direct capture. Remove them.
+  - [ ] **Windows, on a real PC:** make the uninstall question fail, then click « Uninstall » again: it comes back;
+        make the take-over question fail during a boot: the next boot asks again; run
+        `test_bundle_workspace_sweep.ahk` with each of the four linked-folder changes of `bundle.ahk` its page lists: it
+        turns red (Wine never reports a link).
+  - [ ] **Windows `platform`, on a real PC:** a text in an old code page (`native_text.ahk`, `lpDefaultChar`), what
+        `GetFileInformationByHandleEx` and `GetMenuStringW` answer (their listed equivalents were judged under Wine), and
+        the page background on a Windows older than 19041.
+  - [ ] **The words to download, seen in `settings`:** on Linux, a download whose end cannot be followed stops the
+        other languages until the next start, without a word; on the three systems, a words folder emptied but not
+        removable keeps its old name in `paths.toml` until a later start.
+  - [ ] **The wrap row of the macOS shortcuts menu, on a real Mac:** « Taper un symbole encadre la sélection » reads as
+        before, its tick follows a click and the notification names it.
+  - [ ] **Two diagnostic tools, on a real Windows PC:** `notepad-callers.ps1 -Interactive` on the real Notepad, and
+        `ahk-line-sampler.ahk` in front of a running test suite.
+  - [ ] **The statistics, on a real Mac**: the 17 steps of [metrics-macos](docs/plans/mutation-lots/metrics-macos.md), « To
+        try on a real Mac » (steps 12 to 17 try the repair of a history file and the purge question).
+  - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in
+        a protected callback and cannot fail; the game subcategories are not translated.
+  - [ ] **The statistics reader, on a real Windows**: an empty volume mounted as the `by_device` folder (empty store, no error);
+        a network folder lost while its ledgers are listed (refused, the last good dashboard stays); two dashboards opened at
+        once over a store larger than 32 MiB without a saved image (the second waits, then shows it).
+  - [ ] **`test_klr_ledger_listing_failure.ahk`**: open the handle before the rights are taken away, so that the fixture can put
+        them back under Wine, then drop its three entries of `ahk-wine-ledger.json`.
+  - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
         alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
         mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
         lists them, branch `mutation/tools-equivalents-check`). Configuration, entries/mutants named:
-        platform-lua 418/1,392, ai-windows-engine 276/904, core-windows 167/707, ai-windows-ui 112/572,
-        diagnostics 105/379, hotstrings-linux 84/315, hotstrings-linux-daemon 32/294, settings-windows 48/251,
-        settings 60/218, hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows
-        14/147, menu 49/130, metrics-windows 49/127, metrics-common 45/125, tools-codegen 49/113,
-        python-drivers 9/85, python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58,
-        tap-hold 13/36, keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28,
-        keyboard-linux 9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8, go 2/4,
-        tools-lib-m-z-menu 1/2.
-- [ ] **Decided on 29 December, done with the campaign:** an update asked during a pause is accepted everywhere; the
-      purge question says what a purge leaves (exported files, copies in a former folder); the macOS statistics files
-      whose row numbers restarted are repaired; a damaged personal hotstring file loads its readable lines and names
-      the others, on the three systems; a lock or a sleep releases a home row modifier; macOS starts without remapping
+        ai-windows-engine 276/904, core-windows 167/707, ai-windows-ui 112/572, diagnostics 105/379,
+        hotstrings-linux 84/315, hotstrings-linux-daemon 32/294, settings-windows 48/251, settings 60/218,
+        hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows 14/147, menu
+        49/130, metrics-windows 49/127, metrics-common 45/125, tools-codegen 49/113, python-drivers 9/85,
+        python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58, tap-hold 13/36,
+        keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28, keyboard-linux
+        9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8, go 2/4, tools-lib-m-z-menu 1/2. A `<`
+        turned into `<=` in a `table.sort` comparator is not equivalent because two keys never match: the sort
+        compares an element with itself.
+- [ ] **Decided on 29 December, done with the campaign:** an update asked during a pause is accepted everywhere;
+      a lock or a sleep releases a home row modifier; macOS starts without remapping
       when the keyboard engine does not load.
 - [ ] **Coverage at 100 %,** with the same orchestrator.
 
@@ -399,12 +449,18 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
 - [ ] **Item 31, owned Karabiner runtime** ([ADR 011](apps/ergoptia/docs/adr/011-owned-karabiner-runtime.md)): after
       the maintainer's pass (`owned_runtime_wp9`), delete the shared mode and set the three macOS `follow_up` rows of
       `owned_runtimes.json` to done.
+- [ ] **The open screen of a foldable iPhone, from edge to edge:** build the iOS app with the iOS 27.1 SDK once the build
+      machine has it. With the SDK of iOS 26, [Apple](https://developer.apple.com/iphone-duo/prepare/) shows an app in
+      the middle of that screen. Then see whether its fold areas (`reservedRegions`) work in a keyboard, and run the UI
+      tests on that simulator.
 - [ ] **The other Windows tests that read source.**
 - [ ] **A web translation platform** (Weblate, for instance), on an account the maintainer opens; its pull requests
       pass the same locale gates.
 - [ ] **Compiled-module cache on macOS,** to drop if a Mac measures less than 100 ms on its « Boot stage requires »
       lines. It also needs an authenticated cache, since Lua does not verify bytecode and any program of the user can
       write the folder.
+- [ ] **Stickers with any background** cost too much on Android today, and nothing in size on iOS 17:
+      [study](packages/features/touch-keyboard/docs/stickers.md). Look again if Android offers the cut itself.
 
 ## Maintainer decisions pending
 
@@ -415,8 +471,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
       meanwhile.
 - [ ] **110. A Tap-Holds delay with a fraction of a millisecond** (`time_activation_seconds = 0.3005`): rounded to 301
       ms on the three systems, the file left as written. The other option is to refuse it on the three.
-- [ ] **113. An apostrophe after a pause and a Backspace stays straight,** on the three systems: type `l`, pause, `a`,
-      Backspace, then `'`. The text from before the pause is forgotten. Kept meanwhile.
 - [ ] **114. Owned macOS runtime build:** `remap_runtime_build.py --export-owned` and `--source-controls` always
       refuse, their files never having been tracked. Add the files or remove the modes.
 - [ ] **118. Phone extras:** typing statistics, prediction by a model on the phone, tap-hold and the rest of Ergoptia:

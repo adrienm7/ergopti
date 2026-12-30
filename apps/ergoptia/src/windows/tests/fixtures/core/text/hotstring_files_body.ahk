@@ -49,6 +49,10 @@ FileRead(Path, Encoding) {
 	return Disk[Path]
 }
 ManifestFindEntryByPath(Path) => Map("enum_values", ["de", "en", "fr"])
+; Which lines of a user's file read is another module's: here every line does.
+class HotstringReadableSource {
+	static TextOf(Path, Content) => Content
+}
 HotstringsBoundTomlPath(Category, Section := "") => Bound.Get(StrLower(Category . (Section == "" ? "" : "." . Section)), "")
 HotstringsBoundSections(Category) => BoundSections.Get(StrLower(Category), Map())
 HotstringsBundledTomlPath(Category) => "V:\shared\" . StrLower(Category) . ".toml"
@@ -157,6 +161,7 @@ Tell("file missing", () => Ext("C:\missing.toml")), Tell("file missing, selected
 Tell("file selecting its metadata", () => Ext("V:\shared\cat.toml", "_meta")), Tell("file with a wrong source", () => Ext("V:\shared\cat.toml", , 5)), Tell("file of repeats", () => Ext("C:\MagicKey.toml")), Disk["C:\plain.toml"] := '[one]`n"m★" = "★n"', Tell("file of plain entries", () => Ext("C:\plain.toml"))
 Own := PersonalFileAdoptedOwner("owned", Body)
 Tell("file adopted", () => Ext("C:\own.toml", , Page("source"), Own)), Tell("file adopted, selected", () => Ext("C:\own.toml", "two", Page("source"), Own)), Tell("file adopted without a source", () => Ext("C:\own.toml", , , Own)), Tell("file adopted by another", () => Ext("C:\own.toml", , Page("source"), 5)), Tell("file adoption refused", () => Ext("C:\own.toml", , Page("source"), Own), Map("authorize1", 0))
+Tell("file adopted with comments", () => Ext("C:\own.toml", , Page("source"), PersonalFileAdoptedOwner("owned", "[one]`n#`n# word`n`n#`n")))
 
 ; Counts, and what a read keeps when something else happens during it.
 Tell("count", () => CountTomlSection("cat", "One")), Tell("count of a section absent", () => CountTomlSection("cat", "none")), Tell("count of the user", () => CountTomlSection("Personal", "two")), Tell("count of a path", () => CountTomlSection("cat", "bound", "C:\bound.toml")), Tell("count of all", () => CountTomlHotstrings("cat")), Tell("count of all the user's", () => CountTomlHotstrings("personal")), Tell("count of all in a path", () => CountTomlHotstrings("cat", "C:\bound.toml")), Tell("count without a file", () => CountTomlHotstrings("missing")), Tell("count locked", () => CountTomlHotstrings("cat", "C:\locked.toml"))
@@ -177,12 +182,17 @@ Meanwhile(What) {
 }
 for What in ["asked again", "changed", "changed elsewhere", "emptied"]
 	Meanwhile(What)
+; A file removed between the question whether it is there and its reading.
+Gone() => (Disk.Delete("V:\shared\cat.toml"), 1)
+Tell("count, removed meanwhile", () => CountTomlSection("cat", "one"), Map("read1", Gone)), Disk["V:\shared\cat.toml"] := Body
+Tell("group, removed meanwhile", () => ParseTomlGroupConfig("cat").Sections.Count . " " . Show(HotstringGroupConfig.Count), Map("read1", Gone)), Disk["V:\shared\cat.toml"] := Body
 Tell("count, its map renewed meanwhile", () => CountTomlSection("cat", "one"), Map("read1", Renewed)), Tell("group, its map renewed meanwhile", () => ParseTomlGroupConfig("cat").Sections.Count . " " . Show(HotstringGroupConfig.Count), Map("read1", Renewed))
 Tell("read twice", () => StrLen(ReadTomlFile("C:\bound.toml")) . "," . StrLen(ReadTomlFile("C:\bound.toml"))), Tell("read missing", () => ReadTomlFile("C:\missing.toml")), Tell("read by a revoked owner", () => (Late := _TomlLoaderBeginCacheRead("C:\bound.toml"), _TomlLoaderInvalidateCacheRead("C:\bound.toml"), Show(ReadTomlFile("C:\bound.toml", Late)) . Show(Late.readable)))
 Tell("read, kept, by an owner", () => (ReadTomlFile("C:\bound.toml"), Now := _TomlLoaderBeginCacheRead("C:\bound.toml"), StrLen(ReadTomlFile("C:\bound.toml", Now)) . Show(Now.readable))), Tell("read after a failure", () => (_TomlUnreadableFiles["C:\bound.toml"] := true, StrLen(ReadTomlFile("C:\bound.toml")))), Tell("end by an old owner", () => (Old := _TomlLoaderBeginCacheRead("C:\bound.toml"), _TomlLoaderBeginCacheRead("C:\BOUND.toml"), _TomlLoaderEndCacheRead(Old)))
 Tell("ended", () => _TomlLoaderEndCacheRead(_TomlLoaderBeginCacheRead("C:\bound.toml")))
-_HotstringExtensionPaths := Map("pack", "C:\bound.toml")
-for Name in ["cat", "Pack", "personal", "missing", ""]
+; A folder whose name starts like the shipped one is still the user's.
+_HotstringExtensionPaths := Map("pack", "C:\bound.toml", "beside", "V:\shared-mine\words.toml"), Disk["V:\shared-mine\words.toml"] := "[one]"
+for Name in ["cat", "Pack", "personal", "missing", "beside", ""]
 	Tell("log name of " . (Name == "" ? "nothing" : Name), HotstringCategoryLogName.Bind(Name))
 
 ; The metadata of a file.

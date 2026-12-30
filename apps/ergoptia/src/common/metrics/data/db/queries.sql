@@ -268,10 +268,32 @@ ON CONFLICT(device_id) DO UPDATE SET
   name = excluded.name, os = excluded.os, os_version = excluded.os_version,
   host_signature = excluded.host_signature, updated_at = excluded.updated_at;
 
+-- name: devices.recorded_for_host
+-- doc: The id a store holds one machine's rows under. The first one: rows are
+-- doc: never moved from one device to another.
+SELECT device_id FROM devices WHERE os={{s os}} AND host_signature={{s host_signature}} ORDER BY created_at, device_id LIMIT 1;
+
 -- name: devices.import_watermark
 -- doc: Advances a device's imported data.sql watermark once its statements are
 -- doc: applied: the bytes read so far and the SHA-256 of that prefix.
 UPDATE devices SET imported_data_sql_size={{i size}}, imported_data_sql_sha256={{s digest}}, updated_at={{s updated_at}} WHERE device_id={{s device_id}};
+
+-- name: ledger.event_tables
+-- doc: The tables a ledger's rows go to.
+SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'events_*' ORDER BY name;
+
+-- name: ledger.forget_rows
+-- doc: Forgets the rows one device's former ledger brought to a table: the file
+-- doc: that replaced it may number them otherwise, or no longer hold them.
+DELETE FROM {{table}} WHERE device_id={{s device_id}};
+
+-- name: ledger.forget_system_rows
+-- doc: The same for the system events, whose purges stay.
+DELETE FROM events_system WHERE device_id={{s device_id}} AND action<>{{s kept_action}};
+
+-- name: ledger.renumber_purges
+-- doc: Gives the purges kept a number no ledger gives, so they hide none of its rows.
+UPDATE events_system SET id=-rowid WHERE device_id={{s device_id}};
 
 
 -- ============================================================================

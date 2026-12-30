@@ -91,8 +91,9 @@ helpers.describe("the importer's log", function()
 			local db = {
 				exec = function() return 0 end,
 				prepare = function() return nil end,
-				nrows = function()
-					local rows, index = { { imported_data_sql_size = watermark } }, 0
+				nrows = function(_, sql)
+					local rows, index = { sql:find("sqlite_master", 1, true) and { name = "events_typing" }
+						or { imported_data_sql_size = watermark } }, 0
 					return function() index = index + 1; return rows[index] end
 				end,
 			}

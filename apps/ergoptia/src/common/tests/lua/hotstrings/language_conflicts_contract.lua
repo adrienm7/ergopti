@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Language Conflicts Contract
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/language_conflicts_vectors.json
+--- Replays common/tests/corpus/hotstrings/language_conflicts.cases.json
 --- against `hotstrings.engine.language_conflicts`, which the Windows twin
 --- (windows/hotstrings/engine/catalogue/language_conflicts.ahk) replays too, so
 --- the three drivers read the same « Je tape aussi en » settings and drop the
@@ -50,7 +50,7 @@ function M.register(helpers, shared)
 	local Conflicts = require("hotstrings.engine.language_conflicts")
 	local Reader = require("core.text.engine.toml_codec.reader")
 	local default_for = require("menu.engine.manifest_reader").default_for
-	local vectors = Json.decode(read_all(shared("tests/corpus/hotstrings/language_conflicts_vectors.json")))
+	local vectors = Json.decode(read_all(shared("tests/corpus/hotstrings/language_conflicts.cases.json")))
 
 	helpers.describe("hotstring language conflicts (shared vectors)", function()
 		helpers.it("resolves the stored lists (language-conflicts-resolve)", function()

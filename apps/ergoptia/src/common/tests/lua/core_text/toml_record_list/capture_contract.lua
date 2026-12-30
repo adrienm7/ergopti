@@ -48,6 +48,11 @@ local function register_refusals(helpers)
 		local before = "stray\n[zone]\nstray\n[llm.models]\nuser_models = "
 		captures(before .. "[" .. cell("a") .. "]\nstray\n", { kind = "array", before = before, list = "[" .. cell("a") .. "]",
 			trailing = "", elements = { { before = before .. "[", raw = cell("a"), valid = true, fields = tokens } } })
+		-- A bracket on such a line opens nothing: it refused every later change of the file.
+		for _, stray in ipairs({ "{\n", "foo [\n" }) do
+			captures(stray .. block("a"), { kind = "aot", before = stray, list = block("a"),
+				elements = { { before = stray, raw = block("a"), valid = true, fields = tokens } } })
+		end
 		captures("stray\n" .. block("a", "stray\n"), { kind = "aot", before = "stray\n", list = block("a", "stray\n"),
 			elements = { { before = "stray\n", raw = block("a", "stray\n"), valid = true, fields = tokens } } })
 	end)
@@ -89,7 +94,6 @@ local function register_refusals(helpers)
 		}) do
 			Builders.misread(case[1], case[2], function() refuses(case[3], "case " .. index, Records.capture, case[1]) end)
 		end
-		refuses("unterminated TOML assignment", "a brace the decoder passes over", Records.capture, "{\n" .. HEADER)
 	end)
 end
 

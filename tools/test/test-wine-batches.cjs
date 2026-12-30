@@ -16,8 +16,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { batchesOf, gatherSources } = require('./lib/wine-batches.cjs');
-const { processFiles } = require('./find-order-culprit.cjs');
+const { batchesOf, gatherSources, replayArguments } = require('./lib/wine-batches.cjs');
+const { parseArguments, processFiles } = require('./find-order-culprit.cjs');
 const { seeded, shuffled } = require('./lib/stress-plan.cjs');
 const ledger = require('./lib/ahk-wine-ledger.cjs');
 
@@ -65,4 +65,20 @@ assert.deepEqual(
 	shuffled(files, seeded(7)).filter((file) => shared.includes(file)),
 	'in the order of the run'
 );
+
+// Fifteen tests were red in one process and green alone, and nothing said what the
+// process had run: a run prints what replays it, which the search reads.
+const PROCESSES = [['unit/a.ahk', 'unit/b.ahk'], ['unit/c.ahk', 'unit/d.ahk'], ['unit/e.ahk']];
+const reds = ['b', 'a', 'e'].map((name) => ({
+	file: `unit/${name}.ahk`,
+	test: `it's ${name} - x`
+}));
+const commands = replayArguments(reds, PROCESSES, 9);
+assert.equal(commands.length, 1, 'one per process, none for a file that ran alone');
+const { seed, ...asked } = parseArguments(commands[0]);
+assert.deepEqual([seed, asked.file, asked.test], [9, 'unit/b.ahk', "it's b - x"]);
+assert.deepEqual(processFiles([], { ...asked, seed }), PROCESSES[0], 'the files of that process');
+const plain = parseArguments(['--red=unit/b.ahk - x', '--process=unit/a.ahk,unit/b.ahk']);
+assert.equal(plain.seed, undefined, 'a run without a seed keeps the order of the registry');
+assert.equal(replayArguments(reds, PROCESSES)[0].length, 2, 'and none is asked for');
 console.log('[OK] A test file that silences the keyboard under Wine shares its process with none.');

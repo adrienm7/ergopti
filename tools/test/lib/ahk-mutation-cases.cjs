@@ -236,8 +236,8 @@ function checkLogs() {
 	const logs = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-mutation-logs-'));
 	try {
 		assert.deepEqual(
-			readLogs(logs, 'log.txt').outside,
-			[],
+			readLogs(logs, 'log.txt'),
+			{ reached: readReached(''), outside: [] },
 			'a run that entered nothing wrote nothing'
 		);
 		fs.writeFileSync(path.join(logs, 'log.txt'), '1\t4\n');
@@ -341,7 +341,7 @@ function checkWeaving() {
 		[...cloth.places.values()].slice(1),
 		'the places are numbered alike whatever mutants are woven'
 	);
-	const probe = weave(body, picked, '', true).text;
+	const probe = weave(body, [], '', new Set(cloth.places.values())).text;
 	assert.ok(probe.includes('local C :=  (MutationSwitch.Met[1] := true, (A + 4\n))'));
 	assert.doesNotMatch(probe, /MutationSwitch\.On =/, 'a probe changes nothing');
 	// AutoHotkey reads a line starting with « ( » as a continuation section.

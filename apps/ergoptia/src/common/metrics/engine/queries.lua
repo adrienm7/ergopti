@@ -532,6 +532,27 @@ local QUERIES = {
 			},
 		},
 	},
+	["devices.recorded_for_host"] = {
+		params = { "os", "host_signature" },
+		slots = { { "os", "s", false }, { "host_signature", "s", false } },
+		texts = {  },
+		templates = {
+			native = {
+				"SELECT device_id FROM devices WHERE os=",
+				{ slot = "os", kind = "s", nullable = false },
+				" AND host_signature=",
+				{ slot = "host_signature", kind = "s", nullable = false },
+				" ORDER BY created_at, device_id LIMIT 1;",
+			},
+			cli_json = {
+				"SELECT device_id FROM devices WHERE os=",
+				{ slot = "os", kind = "s", nullable = false },
+				" AND host_signature=",
+				{ slot = "host_signature", kind = "s", nullable = false },
+				" ORDER BY created_at, device_id LIMIT 1;",
+			},
+		},
+	},
 	["devices.import_watermark"] = {
 		params = { "size", "digest", "updated_at", "device_id" },
 		slots = { { "size", "i", false }, { "digest", "s", false }, { "updated_at", "s", false }, { "device_id", "s", false } },
@@ -556,6 +577,78 @@ local QUERIES = {
 				", updated_at=",
 				{ slot = "updated_at", kind = "s", nullable = false },
 				" WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				";",
+			},
+		},
+	},
+	["ledger.event_tables"] = {
+		params = {  },
+		slots = {  },
+		texts = {  },
+		templates = {
+			native = {
+				"SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'events_*' ORDER BY name;",
+			},
+			cli_json = {
+				"SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'events_*' ORDER BY name;",
+			},
+		},
+	},
+	["ledger.forget_rows"] = {
+		params = { "table", "device_id" },
+		slots = { { "device_id", "s", false } },
+		texts = {  },
+		templates = {
+			native = {
+				"DELETE FROM ",
+				{ param = "table" },
+				" WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				";",
+			},
+			cli_json = {
+				"DELETE FROM ",
+				{ param = "table" },
+				" WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				";",
+			},
+		},
+	},
+	["ledger.forget_system_rows"] = {
+		params = { "device_id", "kept_action" },
+		slots = { { "device_id", "s", false }, { "kept_action", "s", false } },
+		texts = {  },
+		templates = {
+			native = {
+				"DELETE FROM events_system WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				" AND action<>",
+				{ slot = "kept_action", kind = "s", nullable = false },
+				";",
+			},
+			cli_json = {
+				"DELETE FROM events_system WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				" AND action<>",
+				{ slot = "kept_action", kind = "s", nullable = false },
+				";",
+			},
+		},
+	},
+	["ledger.renumber_purges"] = {
+		params = { "device_id" },
+		slots = { { "device_id", "s", false } },
+		texts = {  },
+		templates = {
+			native = {
+				"UPDATE events_system SET id=-rowid WHERE device_id=",
+				{ slot = "device_id", kind = "s", nullable = false },
+				";",
+			},
+			cli_json = {
+				"UPDATE events_system SET id=-rowid WHERE device_id=",
 				{ slot = "device_id", kind = "s", nullable = false },
 				";",
 			},

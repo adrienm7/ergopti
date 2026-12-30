@@ -3,7 +3,11 @@
 	"targets": [
 		{
 			"lane": "windows",
-			"mutate": ["{metrics}/src/windows/**/*.ahk", "{ergoptia.windows}/metrics/ui/**/*.ahk"],
+			"mutate": [
+				"{metrics}/src/windows/**/*.ahk",
+				"{ergoptia.windows}/metrics/ui/**/*.ahk",
+				"!{metrics}/src/windows/engine/reader/**/*.ahk"
+			],
 			"tests": [
 				"{metrics}/tests/windows/unit/**/*.ahk",
 				"{ai.package}/tests/windows/unit/api/test_token_crypto_receiving.ahk",
@@ -3677,20 +3681,6 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"occurrence": 3,
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/reader/db.ahk",
-			"source": "Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
-			"reason": "both texts turn the protection on"
-		},
-		{
-			"file": "{metrics}/src/windows/engine/reader/db.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "\"On\"",
-			"replacement": "\"\"",
 			"reason": "both texts turn the protection on"
 		},
 		{

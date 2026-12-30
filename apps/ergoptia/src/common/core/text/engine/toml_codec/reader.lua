@@ -35,6 +35,7 @@ local LOG    = "toml_reader"
 local Bom    = require("core.text.engine.toml_codec.bom")
 local BasicString = require("core.text.engine.toml_codec.basic_string")
 local Codec = require("core.text.engine.toml_codec.codec")
+local DamagedLine = require("core.text.engine.toml_codec.damaged_line")
 local KeyPath = require("core.text.engine.toml_codec.key_path")
 local RecordScanner = require("core.text.engine.toml_codec.record_scanner")
 local SourceOpen = require("core.text.engine.toml_codec.source_open")
@@ -270,11 +271,6 @@ local function parse_entry(line, hotstring)
 
 	local result = {}
 	local seen = {}
-	-- A text cut short by a stray quote would otherwise be kept, its flags dropped:
-	-- after a text comes a comma, the closing brace, the end or the next member.
-	local function ends_value(at)
-		return line:find("^%s*[,}]", at) or line:find("^%s*$", at) or line:find("^%s*[%w_]+%s*=", at)
-	end
 	while i <= #line do
 		-- One member per turn: an optional comma, a key, an equals sign. Anything
 		-- else ends the table, its closing brace first.
@@ -291,7 +287,7 @@ local function parse_entry(line, hotstring)
 		local first = line:byte(i)
 		if first == QUOTE or first == APOSTROPHE then
 			local val, ni = parse_string_value(line, i)
-			if val == nil or not ends_value(ni) then return malformed(line, i) end
+			if val == nil or not DamagedLine.ends_value(line, ni) then return malformed(line, i) end
 			result[key] = val
 			i = ni
 		elseif first == OPENING_BRACKET then
@@ -599,6 +595,7 @@ local function parse_lines(lines)
 			-- A value written over several lines is told by its first one.
 			if value_depth <= 0 and value_quote == nil then record_line = line_number end
 			_line_refused = false
+			local key, val -- What the line gives, nil when nothing was read of it
 
 			-- A table-looking physical line inside an assignment is value data.
 			-- Share the writer's lexical state instead of interpreting it as a header.
@@ -707,10 +704,11 @@ local function parse_lines(lines)
 				if arr_val then
 					local order = parse_string_array(arr_val)
 					if order == PARSE_ERROR then semantic_ok = false; return end
+					key, val = "sections_order", order
 					result.meta.sections_order = order
 					for _, name in ipairs(order) do hotstring_sections[name] = true end
 				else
-					local key, val = parse_kv_value(line, true)
+					key, val = parse_kv_value(line, true)
 					if val == PARSE_ERROR then semantic_ok = false; return end
 					if key == "description" and (type(val) == "string" or type(val) == "table") then
 						result.meta.description = val
@@ -730,7 +728,7 @@ local function parse_lines(lines)
 				end
 
 			elseif mode == "meta_sections" then
-				local key, val = parse_kv_string(line)
+				key, val = parse_kv_string(line)
 				if val == PARSE_ERROR then semantic_ok = false; return end
 				if key and val then
 					local entry = ensure_meta_section(key)
@@ -742,7 +740,7 @@ local function parse_lines(lines)
 				end
 
 			elseif mode == "meta_section" then
-				local key, val = parse_kv_value(line, true)
+				key, val = parse_kv_value(line, true)
 				if val == PARSE_ERROR then semantic_ok = false; return end
 				local entry = ensure_meta_section(current_meta_sec)
 				if key == "description" and (type(val) == "string" or type(val) == "table") then
@@ -761,7 +759,7 @@ local function parse_lines(lines)
 				end
 
 			elseif mode == "meta_section_delays" then
-				local key, val = parse_kv_value(line)
+				key, val = parse_kv_value(line)
 				if val == PARSE_ERROR then semantic_ok = false; return end
 				if key and type(val) == "number" then
 					result.meta.section_delays[key] = val
@@ -775,6 +773,7 @@ local function parse_lines(lines)
 					semantic_ok = false
 					return
 				elseif entry then
+					key, val = entry.trigger, entry
 					if not claim_section_definition(current_sec, entry.trigger) then
 						semantic_ok = false
 						return
@@ -785,7 +784,7 @@ local function parse_lines(lines)
 					})
 				else
 					-- Try parsing as a plain key-value pair (e.g. constants.toml)
-					local key, val = parse_kv_value(line)
+					key, val = parse_kv_value(line)
 					if val == PARSE_ERROR then semantic_ok = false; return end
 					if key then
 						if not claim_section_definition(current_sec, key) then
@@ -798,11 +797,11 @@ local function parse_lines(lines)
 				end
 			end
 
+			-- Nothing was read of this line: it is told when TOML refuses it too.
+			if (key == nil or val == nil) and line ~= "" and DamagedLine.is(line) then _line_refused = true end
+
 			::continue::
-			if _line_refused then
-				result.refused_lines = result.refused_lines or {}
-				result.refused_lines[#result.refused_lines + 1] = record_line
-			end
+			if _line_refused then DamagedLine.note(result, record_line) end
 		end
 	end)
 

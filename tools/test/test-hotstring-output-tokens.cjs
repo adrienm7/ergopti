@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shared Hotstring Output Token Corpus Gate
  * DESCRIPTION:
- * Checks common/tests/corpus/hotstrings/output_token_vectors.json against a
+ * Checks common/tests/corpus/hotstrings/output_token.cases.json against a
  * reference implementation of its documented rule over the vocabulary
  * common/shortcuts/data/actions/send_keys.json, checks that the tokens the editors
  * advertise are all in it, and checks that each driver suite replays the corpus.
@@ -25,7 +25,7 @@ const { appPath } = require('../lib/paths.cjs');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CORPUS_RELATIVE = ['tests', 'corpus', 'hotstrings', 'output_token_vectors.json'];
+const CORPUS_RELATIVE = ['tests', 'corpus', 'hotstrings', 'output_token.cases.json'];
 const CORPUS = appPath('common', ...CORPUS_RELATIVE);
 const VOCABULARY = appPath('common', 'shortcuts', 'data', 'actions', 'send_keys.json');
 
@@ -161,7 +161,7 @@ const CONSUMERS = [
 for (const file of CONSUMERS) {
 	const abs = testPath(file);
 	const source = fs.existsSync(abs) ? fs.readFileSync(abs, 'utf8') : '';
-	check(source.includes('output_token_vectors.json'), `${file} must read the shared corpus`);
+	check(source.includes('output_token.cases.json'), `${file} must read the shared corpus`);
 }
 const linuxManifest = fs.readFileSync(appPath('linux', 'tests', 'test_manifest.lua'), 'utf8');
 check(

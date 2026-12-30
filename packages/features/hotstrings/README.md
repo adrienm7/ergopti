@@ -175,8 +175,8 @@ node --test "packages/features/hotstrings/tests/web/unit/*.test.js"
 ```
 
 They check that the committed projection is what the generator writes, that
-every section keeps its manifest state, replay `output_token_vectors.json`
-through the output grammar port, and type `catalogue_regression_vectors.json`
+every section keeps its manifest state, replay `output_token.cases.json`
+through the output grammar port, and type `catalogue_regression.cases.json`
 and `family_samples.json` on the projection through hotstrings-web's own
 matcher, imported from its TypeScript sources (Node strips the types).
 
@@ -194,7 +194,7 @@ matcher, imported from its TypeScript sources (Node strips the types).
 - **Cascades and `final_result`**: hotstrings-web matches the text before the
   caret, so an output always chains with what follows, without the drivers'
   `cascade_max_arrows` bound, and a `finalResult` entry's output is matched
-  again (`final_result_vectors.json`: 6 of 10 explicit vectors pass through
+  again (`final_result.cases.json`: 6 of 10 explicit vectors pass through
   hotstrings-web; the four that fail need `final_result`).
 - **Time gates and delays** (`time_activation_seconds`, `delay`): the drivers
   fire a section only within its typing window; the browser fires at once.
@@ -206,10 +206,10 @@ matcher, imported from its TypeScript sources (Node strips the types).
 
 ## How to add…
 
-- A collision or expansion case: add it to `tests/common/unit/vectors.json`;
+- A collision or expansion case: add it to `tests/common/unit/matcher.cases.json`;
   every engine replays it.
 - A template placeholder: add it to `src/common/template/registry.lua` and a
-  case to `tests/common/unit/template_vectors.json`.
+  case to `tests/common/unit/template.cases.json`.
 - A matcher rule: change `src/common/matcher/init.lua` and pin it with a
   vector, since the Windows and browser engines must follow.
 - A hotstring the browser must type the drivers' way: nothing to do on the

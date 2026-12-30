@@ -40,7 +40,7 @@ local function child()
  local ok, result, complete = pcall(reader.read_manifest, path, '2025-01-01', '2025-12-31', pacer)
  print(json.encode({kind = 'done', ok = ok, complete = complete, errors = #errors, closed = closed, empty = next(result) == nil, chars = result["2025-03-01"] and result["2025-03-01"].Editor.chars or nil, queries = queries }))
 end
-if arg and arg[0] and arg[0]:match('test_reader_empty_manifest_paced%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_reader_empty_manifest_paced%.lua$') then child(); os.exit(true, true) end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')

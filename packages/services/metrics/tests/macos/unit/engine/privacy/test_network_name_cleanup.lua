@@ -59,7 +59,7 @@ end
 
 if arg and arg[0] and arg[0]:match("test_network_name_cleanup%.lua$") then
 	child()
-	return
+	os.exit(true, true)
 end
 
 local helpers = require("tests.helpers")

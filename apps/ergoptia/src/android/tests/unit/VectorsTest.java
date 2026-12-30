@@ -129,6 +129,11 @@ public class VectorsTest {
 			JSONArray p = k.getJSONArray(c);
 			keys.put(c.charAt(0), new float[] { (float) p.getDouble(0), (float) p.getDouble(1) });
 		}
+		glide(v, keys, v.getDouble("tolerance"));
+		glide(v.getJSONObject("elided"), keys, v.getDouble("tolerance"));
+	}
+
+	private static void glide(JSONObject v, final Map<Character, float[]> keys, double tolerance) throws Exception {
 		JSONObject w = v.getJSONObject("words");
 		List<String> words = new ArrayList<String>();
 		for (Iterator<String> i = w.keys(); i.hasNext(); ) words.add(i.next());
@@ -136,7 +141,7 @@ public class VectorsTest {
 		byte[] scores = new byte[words.size()];
 		for (int i = 0; i < scores.length; i++) scores[i] = (byte) w.getInt(words.get(i));
 		Glide.Tree tree = new Glide.Tree(words.toArray(new String[0]), scores);
-		double tolerance = v.getDouble("tolerance");
+		if (v.has("elisions")) tree.after(strings(v.getJSONArray("elisions")));
 		JSONArray traces = v.getJSONArray("traces");
 		for (int c = 0; c < traces.length(); c++) {
 			JSONObject t = traces.getJSONObject(c);

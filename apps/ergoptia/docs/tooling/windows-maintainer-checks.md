@@ -90,7 +90,7 @@ single-owner mutex.
 | `capsword-auto-off`                     | CapsWord auto-off                                              | `test_capsword_state.ahk`, the shared corpus                            |
 | `clear-restore-categories`              | Clear and Restore: per category and global, then restart       | `test_keyboard_slot_group_scope.ahk`                                    |
 | `number-row-layouts`                    | Number row on each installed layout, each ordering             | `test_number_row_symbols.ahk`                                           |
-| `hotstring-delays-recommended-cleared`  | Hotstrings: the declared 0.5 s after Restore and after Clear   | `test_hotstrings_scope.ahk`, `section_default_delay_vectors.json`       |
+| `hotstring-delays-recommended-cleared`  | Hotstrings: the declared 0.5 s after Restore and after Clear   | `test_hotstrings_scope.ahk`, `section_default_delay.cases.json`         |
 | `handwritten-delimiters`                | Handwritten delimiters: Add, toggle, Delete, restart           | `test_terminator_admission.ahk`                                         |
 | `consume-submenu`                       | The delimiters an expansion consumes                           | `test_hotstring_delimiter_global_transaction.ahk`                       |
 | `ai-off-inert`                          | AI off (#97)                                                   | `test_llm_hotkeys_deferred_by_pause.ahk`                                |
@@ -105,15 +105,15 @@ single-owner mutex.
 | `gestures-info-row`                     | Tray > Gestures: one « Infos… » row that opens the dialog      | `test_gesture_menu_status.ahk`                                          |
 | `hotstring-preview-boundaries`          | Hotstring preview boundaries: punctuation, delimiter, ★        | `preview-word-opening`, `boundary-cache`                                |
 | `asa-space-fast`                        | `asa` then Space fast, 20 times                                | `test_text_carrier_avoids_held_key.lua` (macOS)                         |
-| `personal-priority-and-left`            | Personal `sru` at priority 100; a hotstring with `{left}`      | `final_result_vectors.json`                                             |
-| `cascade-fb-item-50`                    | Item 50: `fb` at 1, 2 and 3 arrows, consumed and not           | `cascade_vectors.json`, `test_hotstring_cascade.ahk`                    |
+| `personal-priority-and-left`            | Personal `sru` at priority 100; a hotstring with `{left}`      | `final_result.cases.json`                                               |
+| `cascade-fb-item-50`                    | Item 50: `fb` at 1, 2 and 3 arrows, consumed and not           | `cascade.cases.json`, `test_hotstring_cascade.ahk`                      |
 | `backspace-undo-hosts`                  | Immediate-Backspace restoration: edit, Notepad, console        | `test_backspace_undo.ahk`, `test_hse_send_failure_transaction.ahk`      |
-| `backspace-restore-rules`               | Backspace restore: terminators, `c★`, late, Escape, option off | `backspace_restore_vectors.json`, `test_backspace_undo.ahk`             |
+| `backspace-restore-rules`               | Backspace restore: terminators, `c★`, late, Escape, option off | `backspace_restore.cases.json`, `test_backspace_undo.ahk`               |
 | `hotstring-switches-live`               | Hotstring switches, restore and clear without a reload         | `test_hotstrings_scope.ahk`                                             |
 | `shortcuts-live`                        | Shortcuts category, restore and clear without a reload         | `test_keyboard_slot_group_scope.ahk`                                    |
 | `emulation-live`                        | Emulation switch and Layout category without a reload          | `test_live_apply.ahk`                                                   |
 | `metrics-live`                          | Metrics master switch without a reload                         | none                                                                    |
-| `typography-while-typing`               | Typography while typing, points 1 and 2                        | `typography_vectors.json`                                               |
+| `typography-while-typing`               | Typography while typing, points 1 and 2                        | `typography.cases.json`                                                 |
 | `logs-export`                           | Export the logs (zip): its content                             | `test_log_export.ahk`                                                   |
 
 ## What stays manual

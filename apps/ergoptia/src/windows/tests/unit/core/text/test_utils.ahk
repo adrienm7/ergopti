@@ -106,7 +106,7 @@ Test("text utils: Unicode replay and erasure preserve independent character span
 /** The shared corpus Linux and macOS replay: one step per user-perceived character. */
 _SU_CaretStepsVectors() {
 	global _SharedDir
-	Corpus := JsonParse(FSReadStrict(_SharedDir . "\tests\corpus\hotstrings\caret_steps_vectors.json"))
+	Corpus := JsonParse(FSReadStrict(_SharedDir . "\tests\corpus\hotstrings\caret_steps.cases.json"))
 	AssertTrue(Corpus["vectors"].Length >= 10, "the corpus lists its vectors")
 	for Vector in Corpus["vectors"]
 		AssertEqual(Vector["steps"], _TextCaretSteps(Vector["text"]), Vector["name"])

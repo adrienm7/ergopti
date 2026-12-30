@@ -456,8 +456,9 @@ local function save_all(state, data, context)
 			return false
 		end
 		local parse_ok, current, committed = pcall(reader.parse_text, content)
+		-- A line the reader skipped alone is not in the page: a save would erase it.
 		if not parse_ok or committed ~= true or type(current) ~= "table"
-			or type(current.meta) ~= "table" then
+			or type(current.meta) ~= "table" or current.refused_lines ~= nil then
 			Logger.error(LOG, "Personal source parse refused — nothing saved.")
 			return false
 		end
@@ -806,13 +807,11 @@ function M.on_message(payload, state, context)
 		if not ok then error(saved, 0) end
 		_save_refused = saved ~= true
 		if not saved then
-			-- The page flashes its "saved" toast whatever this returns — it does not
-			-- read bridge responses — so a failed write was visible only as a log
-			-- line the user never sees, and their edits vanished at the next restart
-			-- with a confirmation on screen saying otherwise. macOS raises a native
-			-- notification here; this driver's channel into the page is the alert
-			-- the shared script already defines.
-			M.show_alert(i18n_label("editor.hotstrings.save_error") .. "\n" .. i18n_label("editor.hotstrings.err_write"), context)
+			-- The page flashes its "saved" toast whatever this returns, as it does not
+			-- read bridge responses: without this alert the edits vanished at the next
+			-- restart with a confirmation on screen. macOS raises a native notification.
+			M.show_alert(i18n_label("editor.hotstrings.save_error") .. "\n"
+				.. ReadableSource.save_refusal(opening and opening.source.content, i18n_label), context)
 		end
 		return { saved = saved }
 	end

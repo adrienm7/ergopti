@@ -23,7 +23,8 @@
  *    « not judged », named with the number of those tests, and the run fails.
  * 5. A mutant listed as equivalent is not run again (equivalents.cjs): the summary
  *    counts those, and only a run with --check-equivalents, which judges them all
- *    and names the stale entries, can be the module's final one.
+ *    and names the stale entries, can be the module's final one. A run of some files
+ *    names the stale entries of these files only.
  * 6. An equivalent entry that names several mutants holds only if all of them
  *    survive: one kill refuses it and fails the run, naming the « occurrence » to
  *    write instead, and the summary counts such entries (equivalents.cjs).
@@ -50,6 +51,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { blindWarning } = require('./blind-sources.cjs');
 const { openCache } = require('./cache.cjs');
 const { readConfig } = require('./config.cjs');
 const {
@@ -151,12 +153,10 @@ function collect(config, files, options) {
 	const total = mutants.length;
 	if (options.shard)
 		mutants = mutants.filter((_, index) => index % options.shard[1] === options.shard[0] - 1);
-	if (options.sample && options.sample < mutants.length) {
-		const step = mutants.length / options.sample;
-		mutants = Array.from(
-			{ length: options.sample },
-			(_, index) => mutants[Math.floor(index * step)]
-		);
+	if (options.sample) {
+		const length = Math.min(options.sample, mutants.length);
+		const step = mutants.length / length;
+		mutants = Array.from({ length }, (_, index) => mutants[Math.floor(index * step)]);
 	}
 	return { mutants, total, broad };
 }
@@ -417,6 +417,7 @@ async function main() {
 	const { mutants, total, broad } = collect(config, files, options);
 	console.log(`${total} mutants listed, ${mutants.length} to judge`);
 	if (options.list) return 0;
+	blindWarning({ targets: config.targets, mutants, files }).forEach((line) => console.log(line));
 	// The Go lane compiles through an overlay: it needs no copy of the tree.
 	const copied = config.targets.some(({ lane }) => lane !== 'go');
 	const sandboxes = openSandboxes(copied ? options.workers : 0, files);
@@ -450,10 +451,11 @@ async function main() {
 	} finally {
 		sandboxes.dispose();
 	}
-	const partial =
-		options.file || options.sample || options.shard || options.budget || options.quick;
+	const partial = options.sample || options.shard || options.budget || options.quick;
 	const judged = broad.map(judgeBroadEntry);
-	const stale = acceptEquivalents(mutants, config.equivalents, [...ALIVE, UNJUDGED]);
+	// A file named by the run is judged whole: what is said of its entries holds.
+	const chosen = ({ file }) => !options.file || path.posix.matchesGlob(file, options.file);
+	const stale = acceptEquivalents(mutants, config.equivalents, [...ALIVE, UNJUDGED]).filter(chosen);
 	return report({ mutants, total, stale: partial ? [] : stale, broad: judged }, options);
 }
 

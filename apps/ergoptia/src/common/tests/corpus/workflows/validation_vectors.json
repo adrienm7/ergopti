@@ -2590,6 +2590,30 @@
 			}
 		},
 		{
+			"id": "menu_command_item_too_long",
+			"doc": {
+				"schema_version": 1,
+				"workflows": [
+					{
+						"id": "wf_1",
+						"name": "Test",
+						"origin": "local",
+						"steps": [
+							{
+								"kind": "menu_command",
+								"item": "debug_menu/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+							}
+						]
+					}
+				]
+			},
+			"expected": {
+				"ok": false,
+				"reason": "bad_menu_item",
+				"path": "/workflows/0/steps/0/item"
+			}
+		},
+		{
 			"id": "menu_command_item_carries_no_mode",
 			"doc": {
 				"schema_version": 1,

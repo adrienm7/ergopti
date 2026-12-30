@@ -20,6 +20,7 @@ import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
 import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
 import wordFiles from './word-files.cjs';
+import workflows from './workflow-texts.cjs';
 import products from '#products';
 import { createRequire } from 'node:module';
 
@@ -105,6 +106,7 @@ function layouts() {
 	index.unshift(...bigBoards(texts));
 	pack(texts, usual);
 	fs.writeFileSync(path.join(ASSETS, 'index.json'), JSON.stringify(index));
+	fs.writeFileSync(path.join(ASSETS, 'workflows.json'), JSON.stringify(workflows.rules()));
 	boards(data.boards);
 	return index.length;
 }

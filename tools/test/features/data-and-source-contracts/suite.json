@@ -1458,7 +1458,7 @@
 		},
 		{
 			"id": "windows-words-host-identity",
-			"ordinal": 1341,
+			"ordinal": 1342,
 			"name": "the committed Windows words host matches its pin, sources and identity, or neither is shipped",
 			"cmd": "node",
 			"args": ["tools/test/test-windows-words-host-identity.cjs"],
@@ -1466,7 +1466,7 @@
 		},
 		{
 			"id": "user-features",
-			"ordinal": 1343,
+			"ordinal": 1344,
 			"name": "every feature of the app is described once, and nothing describes one it does not have",
 			"cmd": "node",
 			"args": ["tools/test/test-user-features.cjs"],
@@ -1475,7 +1475,7 @@
 		},
 		{
 			"id": "user-features-lists",
-			"ordinal": 1348,
+			"ordinal": 1349,
 			"name": "the finder leads to a feature, and the full text of the site says each feature once",
 			"cmd": "node",
 			"args": ["tools/test/test-user-features-lists.cjs"],
@@ -1483,7 +1483,7 @@
 		},
 		{
 			"id": "phone-setting-defaults",
-			"ordinal": 1349,
+			"ordinal": 1350,
 			"name": "every phone setting default lives once, in pages.json: Android reads Shared.Defaults and types no new copy",
 			"cmd": "node",
 			"args": ["tools/test/test-phone-setting-defaults.cjs"],
@@ -1492,7 +1492,7 @@
 		},
 		{
 			"id": "adapter-only-folders",
-			"ordinal": 1350,
+			"ordinal": 1351,
 			"name": "a system's folder holds only its adapters: no new list, constant, text or regex there (ratchet)",
 			"cmd": "node",
 			"args": ["tools/test/test-adapter-only-folders.cjs"],
@@ -1501,7 +1501,7 @@
 		},
 		{
 			"id": "cross-language-duplicates",
-			"ordinal": 1351,
+			"ordinal": 1352,
 			"name": "no rule is written again in a second system's folder, whatever the language (ratchet)",
 			"cmd": "node",
 			"args": ["tools/test/test-cross-language-duplicates.cjs"],
@@ -1510,7 +1510,7 @@
 		},
 		{
 			"id": "phone-setting-ids",
-			"ordinal": 1352,
+			"ordinal": 1353,
 			"name": "every setting a phone stores is declared in the shared pages, or marked local state (ratchet)",
 			"cmd": "node",
 			"args": ["tools/test/test-phone-setting-ids.cjs"],
@@ -1519,7 +1519,7 @@
 		},
 		{
 			"id": "ergopti-core",
-			"ordinal": 1353,
+			"ordinal": 1354,
 			"name": "the shared Rust core gives every result of its shared case files",
 			"cmd": "node",
 			"args": ["tools/test/test-ergopti-core.cjs"],

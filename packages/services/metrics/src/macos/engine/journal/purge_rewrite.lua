@@ -23,9 +23,9 @@ local M = {}
 
 local Maintenance = require("metrics.engine.maintenance")
 local Entries = require("metrics.engine.journal.purge_entries")
-local LedgerRewrite = require("metrics.engine.journal.ledger_rewrite")
+local Statements = require("metrics.engine.journal.ledger_statements")
 
-local PURGE_BLOCK_BYTES = require("core.timing.engine.timings").count("limits", "ledger_rewrite_block_bytes")
+local split = Statements.split
 
 local BATCH_HEADER = "^%-%- === ingest batch "
 local ROLLOVER_HEADER = "^%-%- === day rollover "
@@ -39,18 +39,6 @@ local ROLLOVER_HEADER = "^%-%- === day rollover "
 -- ======= 1/ Reading ============
 -- ===============================
 -- ===============================
-
---- @return string comments The blanks and comments before the statement.
---- @return string code The statement from its first word.
-local function split(statement)
-	local at = 1
-	while true do
-		at = statement:find("%S", at) or #statement + 1
-		if statement:sub(at, at + 1) ~= "--" then break end
-		at = (statement:find("\n", at, true) or #statement) + 1
-	end
-	return statement:sub(1, at - 1), statement:sub(at)
-end
 
 --- Names what one statement, with its comments, is for a pass.
 --- @param pass table { rollover, comment, pragma, open, close, row }
@@ -77,31 +65,6 @@ local function walk(pass, statement)
 		pass:row(code)
 	end
 end
-
---- Hands the statements between the pass's position and `limit` to it.
---- @return string status "more", "end" (nothing left but pass.rest) or "failed".
-local function read_statements(job, pass, limit)
-	while true do
-		local from = pass.offset + #pass.rest
-		local wanted = limit and math.min(PURGE_BLOCK_BYTES, limit - from) or PURGE_BLOCK_BYTES
-		-- A refused read answers nil: it is not the end of the file
-		local block = ""
-		if wanted > 0 then block = job.files.read(from, wanted) end
-		if type(block) ~= "string" then return "failed" end
-		local text, at = pass.rest .. block, 0
-		while true do
-			local finish = LedgerRewrite.statement_end(text, at + 1)
-			if not finish then break end
-			walk(pass, text:sub(at + 1, finish))
-			at = finish
-			if job.now_ms() >= job.deadline then break end
-		end
-		pass.offset, pass.rest = pass.offset + at, text:sub(at + 1)
-		if block == "" and at == 0 then return "end" end
-		if job.now_ms() >= job.deadline then return "more" end
-	end
-end
-
 
 
 
@@ -190,7 +153,7 @@ function Copy:row(code)
 end
 
 local function new_copy()
-	return setmetatable({ offset = 0, rest = "", index = 0, out = {}, used = {} }, Copy)
+	return setmetatable({ each = walk, offset = 0, rest = "", index = 0, out = {}, used = {} }, Copy)
 end
 
 
@@ -303,7 +266,7 @@ end
 --- One slice of the first pass.
 local function scan_step(job)
 	local before = job.scan.offset + #job.scan.rest
-	local status = read_statements(job, job.scan)
+	local status = Statements.read(job, job.scan)
 	if status == "failed" then return "failed", "the ledger could not be read" end
 	if status == "more" then return "more" end
 	if job.scan.offset + #job.scan.rest ~= before then job.tail = nil end
@@ -317,7 +280,7 @@ local function copy_step(job)
 	if not job.changed and job.copy.index == 0 and job.files.read(job.judged, 1) == "" then
 		return job.is_idle() and "unchanged" or "wait"
 	end
-	local status = read_statements(job, job.copy, job.judged)
+	local status = Statements.read(job, job.copy, job.judged)
 	if status == "failed" then return "failed", "the ledger could not be read" end
 	if not write_out(job) then return "failed", "the stage could not be written" end
 	if status == "more" then return "more" end
@@ -343,7 +306,7 @@ end
 --- @return table reader { step() -> "more"|"done"|"failed", purges }
 function M.tombstones(options)
 	local job = { files = options.files, now_ms = options.now_ms }
-	local pass = { offset = 0, rest = "", purges = {} }
+	local pass = { each = walk, offset = 0, rest = "", purges = {} }
 	local function skip() end
 	pass.rollover, pass.comment, pass.pragma, pass.open, pass.close = skip, skip, skip, skip, skip
 	function pass:row(code)
@@ -353,7 +316,7 @@ function M.tombstones(options)
 	end
 	return { step = function()
 		job.deadline = job.now_ms() + options.budget_ms
-		local status = read_statements(job, pass)
+		local status = Statements.read(job, pass)
 		if status == "end" then return "done", pass.purges end
 		return status
 	end }
@@ -367,7 +330,7 @@ end
 ---   is_idle = function, now_ms = function, budget_ms = number }
 --- @return table rewrite { step() -> "more"|"wait"|"done"|"unchanged"|"failed", reason }
 function M.new(options)
-	local scan = setmetatable({ offset = 0, rest = "", items = {}, purges = {} }, Scan)
+	local scan = setmetatable({ each = walk, offset = 0, rest = "", items = {}, purges = {} }, Scan)
 	for _, purge in ipairs(options.purges) do scan.purges[#scan.purges + 1] = purge end
 	local job = { files = options.files, is_idle = options.is_idle, now_ms = options.now_ms,
 		budget_ms = options.budget_ms, scan = scan, copy = new_copy(), written = 0, high = 0 }

@@ -4,7 +4,7 @@
 --- MODULE: Word at the Caret Test (macOS driver)
 --- DESCRIPTION:
 --- Replays the shared corpus of the word that starts a new hotstring when nothing
---- is selected (common/tests/corpus/hotstrings/caret_word_vectors.json).
+--- is selected (common/tests/corpus/hotstrings/caret_word.cases.json).
 --- ==============================================================================
 
 require("tests.lua.hotstrings.editor.caret_word_contract").run(require("tests.helpers"))

@@ -147,6 +147,29 @@ check('every write and keyed statement has a vector in both dialects', () => {
 		);
 });
 
+check('forgetting a replaced ledger keeps its purges, under numbers no ledger gives', () => {
+	const db = freshDb();
+	const event = db.prepare(
+		'INSERT INTO events_system (device_id, id, date, ts, action) VALUES (?, ?, ?, ?, ?)'
+	);
+	event.run('gone', 1, '2026-10-01', '2026-10-01T10:00:00', 'metrics_purge');
+	event.run('gone', 2, '2026-10-01', '2026-10-01T10:00:01', 'lock');
+	event.run('kept', 1, '2026-10-01', '2026-10-01T10:00:02', 'lock');
+	db.exec(
+		catalogue('ledger.forget_system_rows', { device_id: 'gone', kept_action: 'metrics_purge' })
+	);
+	db.exec(catalogue('ledger.renumber_purges', { device_id: 'gone' }));
+	const rows = db.prepare('SELECT device_id, id, action FROM events_system ORDER BY device_id');
+	const left = JSON.parse(JSON.stringify(rows.all()));
+	assert.deepEqual(left, [
+		{ device_id: 'gone', id: -1, action: 'metrics_purge' },
+		{ device_id: 'kept', id: 1, action: 'lock' }
+	]);
+	db.exec(catalogue('ledger.forget_rows', { table: 'events_system', device_id: 'kept' }));
+	assert.equal(rows.all().length, 1);
+	db.close();
+});
+
 check(
 	'a slot refuses a missing, mistyped or non-finite value and accepts NULL where declared',
 	() => {

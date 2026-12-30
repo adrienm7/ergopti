@@ -75,6 +75,7 @@ async function openLane(options) {
 	};
 	const wait = () => new Promise((resolve) => setTimeout(resolve, plan.delayMs || 0));
 	const lane = {
+		namesKillers: name === 'windows',
 		select: (_paths, mutant) =>
 			plan.uncovered?.includes(keyOf(mutant)) ? [] : plan.tests || ['t.py'],
 		hashOf: (file) => plan.hashes?.[file] || '1',

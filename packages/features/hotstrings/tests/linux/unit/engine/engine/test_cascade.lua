@@ -323,20 +323,20 @@ helpers.describe("shared engine: the cascade and end characters", function()
 
 end)
 
---- Replays the shared cascade_vectors.json corpus: the same rules, keystrokes and
+--- Replays the shared cascade.cases.json corpus: the same rules, keystrokes and
 --- expected text on the three drivers, so the end-character and arrow-count rules
 --- cannot drift apart.
 local function corpus_vectors()
-	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/cascade_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/cascade.cases.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()
-	local corpus = assert(require("core.text.engine.json").decode(raw), "cascade_vectors.json must be valid JSON")
-	assert(#corpus.vectors > 0, "cascade_vectors.json must hold vectors")
+	local corpus = assert(require("core.text.engine.json").decode(raw), "cascade.cases.json must be valid JSON")
+	assert(#corpus.vectors > 0, "cascade.cases.json must hold vectors")
 	return corpus.vectors
 end
 
-helpers.describe("shared engine: the shared cascade_vectors.json corpus", function()
+helpers.describe("shared engine: the shared cascade.cases.json corpus", function()
 	for _, vector in ipairs(corpus_vectors()) do
 		helpers.it(vector.id .. " (cascade-corpus)", function()
 			local mappings = {}

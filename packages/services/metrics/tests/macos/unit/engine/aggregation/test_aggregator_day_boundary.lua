@@ -45,7 +45,7 @@ local function child()
 	assert(db:close() == sqlite.OK)
 	print(json.encode({ kind = 'done', words = words, bigrams = bigrams, sessions = sessions }))
 end
-if arg and arg[0] and arg[0]:match('test_aggregator_day_boundary%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_aggregator_day_boundary%.lua$') then child(); os.exit(true, true) end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')

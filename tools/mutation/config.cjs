@@ -40,7 +40,9 @@ function onlyKeys(value, keys, where) {
 
 /** Compiles some globs into one predicate; a plain path is compared, a hundred times quicker. */
 function anyOf(globs) {
-	const plain = new Set(globs.filter((glob) => !WILDCARD.test(glob)));
+	const { normalize } = path.posix;
+	// `a//b` and `a/./b` spell no path git lists: they stay patterns, which match `a/b`.
+	const plain = new Set(globs.filter((glob) => !WILDCARD.test(glob) && normalize(glob) === glob));
 	const wild = globs.filter((glob) => !plain.has(glob));
 	return (file) => plain.has(file) || wild.some((glob) => path.posix.matchesGlob(file, glob));
 }
