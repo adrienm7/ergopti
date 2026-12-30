@@ -33,7 +33,7 @@ _REV_Register(Given, Args*) {
 		[_HS_RegisterTextExpansionAndDynamic, Note("expansion")], [_HS_RegisterPersonal, Note("personal")],
 		[HotstringExtensions_Register, (Given, Packs, Allowed) => Calls.Push("packs(" . (Given == World.Features) . "|" . (Packs == _HotstringExtensionPacks) . "|" . Allowed . ")")],
 		[IsCategoryGated, (Name) => Name == "Hotstrings" ? "gate" : "wrong"], [UserHotstringsInit, Note("code")], [HSE_DeferredRegistrationPending, () => World.Later],
-		[TimerArmOneShotMs, (Fn, Ms) => Calls.Push("later(" . (Fn == HSE_LogCollisions) . "|" . Ms . ")")]]
+		[TimerArmOneShotMs, (Fn, Ms) => Calls.Push("later(" . (Fn == HSE_LogCollisions ? 1 : Fn.Name) . "|" . Ms . ")")]]
 	Run() {
 		Features := World.Features
 		return RegisterAllHotstrings(Args*)
@@ -54,17 +54,17 @@ _REV_Register(Given, Args*) {
 _REV_Order() {
 	Says(Expected, Args*) => AssertExact(Expected, _REV_Register(Args*))
 	Steps(Deferred, Space := "") => "distances[" . Space . "] autocorrection(" . Deferred . ") expansion(" . Deferred . ") personal packs(1|1|gate) code"
-	Says("1: cancel " . Steps(0) . " later(1|1)", {})
-	Says("1: " . Steps(1) . " later(1|1)", {}, true)
+	Says("1: cancel " . Steps(0) . " later(1|1) later(HSE_LongerIndexPrepare|1)", {})
+	Says("1: " . Steps(1) . " later(1|1) later(HSE_LongerIndexPrepare|1)", {}, true)
 	Says("1: " . Steps(1), { Later: true }, true)
 	Says("0: log:Hotstrings:no file", { Refusal: "no file" })
 	Says("0: log:Hotstrings:no file", { Refusal: "no file" }, true)
 	; At the start the rest of the hotstrings still works without that one file.
-	Says("3 committed=1 complete=0 unavailable=[autocorrection]: " . Steps(1) . " later(1|1)", { Refusal: "no file" }, true, true)
-	Says("3 committed=1 complete=1 unavailable=[]: cancel " . Steps(0) . " later(1|1)", {}, false, true)
+	Says("3 committed=1 complete=0 unavailable=[autocorrection]: " . Steps(1) . " later(1|1) later(HSE_LongerIndexPrepare|1)", { Refusal: "no file" }, true, true)
+	Says("3 committed=1 complete=1 unavailable=[]: cancel " . Steps(0) . " later(1|1) later(HSE_LongerIndexPrepare|1)", {}, false, true)
 	Node(Value) => Map("hotstrings", Map(ConfigLeaf.DISTANCES_REDUCTION, Map("space_around_symbols", Value)))
-	Says("1: cancel " . Steps(0, " ") . " later(1|1)", { Features: Node(Map("enabled", true)) })
+	Says("1: cancel " . Steps(0, " ") . " later(1|1) later(HSE_LongerIndexPrepare|1)", { Features: Node(Map("enabled", true)) })
 	for Settings in [Node(Map("enabled", false)), Node(Map()), Map("hotstrings", Map()), Map("hotstrings", Map(ConfigLeaf.DISTANCES_REDUCTION, Map()))]
-		Says("1: cancel " . Steps(0) . " later(1|1)", { Features: Settings })
+		Says("1: cancel " . Steps(0) . " later(1|1) later(HSE_LongerIndexPrepare|1)", { Features: Settings })
 }
 Test("all hotstrings: each family in its order, and what a missing file stops (register-everything)", _REV_Order)

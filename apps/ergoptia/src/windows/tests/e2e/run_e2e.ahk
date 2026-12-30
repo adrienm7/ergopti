@@ -99,6 +99,7 @@ global _DriverDir := _AppDir . "\windows"
 ; The shared registry, as boot loads it: the engine reads its limits there.
 #Include ../../core/text/engine/toml/helpers.ahk
 #Include ../../core/timing/engine/config.ahk
+#Include ../../core/events/timer_scheduler.ahk
 TimingsLoadShared(_SharedDir)
 #Include ../../hotstrings/engine/matcher/engine.ahk
 #Include ../../hotstrings/engine/matcher/engine_main.ahk
@@ -185,6 +186,11 @@ global E2E_SCENARIOS := JsonParse(FileRead(A_ScriptDir
     . "\..\..\..\common\tests\corpus\hotstrings\vectors.json", "UTF-8"))["vectors"]
 if !(E2E_SCENARIOS is Array) or E2E_SCENARIOS.Length == 0
     throw Error("The shared hotstring corpus contains no E2E vectors.")
+; What a typed sequence leaves on screen, over several mappings.
+global E2E_SEQUENCES := JsonParse(FileRead(A_ScriptDir
+    . "\..\..\..\_shared\tests\corpus\hotstrings\sequence_vectors.json", "UTF-8"))["vectors"]
+if !(E2E_SEQUENCES is Array) or E2E_SEQUENCES.Length == 0
+    throw Error("The shared hotstring sequences contain no E2E vectors.")
 
 
 
@@ -197,13 +203,28 @@ if !(E2E_SCENARIOS is Array) or E2E_SCENARIOS.Length == 0
 ; =====================================================
 ; =====================================================
 
+; Registers one mapping of the corpus through the production factory.
+_E2E_RegisterMapping(Mapping) {
+    Flags := Mapping.Get("is_word", false) ? "" : "?"
+    ; An explicit consumption policy describes the END path; STAR would fire
+    ; before that future character exists. Both Lua E2E consumers do the same.
+    if Mapping.Get("auto_expand", false) and !Mapping.Has("terminator_consumed")
+        Flags .= "*"
+    if Mapping.Get("is_case_sensitive_strict", false)
+        Flags .= "C"
+    HSE_RegisterFromTomlFlags(Mapping.Get("is_case_sensitive", false),
+        Flags, Mapping["trigger"], Mapping["replacement"],
+        Map("OnlyText", true, "Priority", HSE_PRIORITY_COMMON, "FinalResult", Mapping.Get("final_result", false)))
+}
+
 ; Drive real registration and dispatch while applying captured sends to a virtual
 ; document. Native input hooks and the OS sender are outside this headless tier.
 E2E_RunScenarioPure(Scenario, NativeControl := unset) {
-    global _HotstringRegistrar, HSE_CONSUMED_DELIMITERS, _SendHook
+    global _HotstringRegistrar, HSE_CONSUMED_DELIMITERS, _SendHook, HSE_CascadeMaxArrows
     SavedSendHook := _SendHook
     SavedRegistrar := _HotstringRegistrar
     SavedConsumed := HSE_CONSUMED_DELIMITERS
+    SavedArrows := HSE_CascadeMaxArrows
     HSE_RegistryClear()
     HSE_HardReset()
     ; Release before the reset: HSE_FeedReset ignores a suppressed feed, so a
@@ -212,17 +233,14 @@ E2E_RunScenarioPure(Scenario, NativeControl := unset) {
     HSE_FeedReset(true)
     ResetHotstringRecorders()
     SimulateRegularApp()
-    Trigger := Scenario["trigger"]
-    InputBuffer := Scenario.Get("buffer", "")
-    Term := Scenario.Get("terminator", " ")
+    ; A sequence types its whole text over several mappings; a vector types its
+    ; buffer, then its terminator, over one.
+    IsSequence := Scenario.Has("mappings")
+    if IsSequence
+        HSE_CascadeMaxArrows := HSE_CASCADE_MIN_ARROWS
+    InputBuffer := IsSequence ? Scenario["typed"] : Scenario.Get("buffer", "")
+    Term := IsSequence ? "" : Scenario.Get("terminator", " ")
     AssertTrue(_TextCodepointLength(Term) <= 1, "the corpus terminator must describe one physical character")
-    Flags := Scenario.Get("is_word", false) ? "" : "?"
-    ; An explicit consumption policy describes the END path; STAR would fire
-    ; before that future character exists. Both Lua E2E consumers do the same.
-    if Scenario.Get("auto_expand", false) and !Scenario.Has("terminator_consumed")
-        Flags .= "*"
-    if Scenario.Get("is_case_sensitive_strict", false)
-        Flags .= "C"
     HSE_CONSUMED_DELIMITERS := Scenario.Get("terminator_consumed", false) ? Term : ""
     Document := ""
     DispatchCount := 0
@@ -234,9 +252,8 @@ E2E_RunScenarioPure(Scenario, NativeControl := unset) {
         _HotstringRegistrar := 0
         if IsSet(NativeControl)
             _SendHook := _E2E_SendToNativeEdit.Bind(NativeControl)
-        HSE_RegisterFromTomlFlags(Scenario.Get("is_case_sensitive", false),
-            Flags, Trigger, Scenario["replacement"],
-            Map("OnlyText", true, "Priority", HSE_PRIORITY_COMMON))
+        for Mapping in IsSequence ? Scenario["mappings"] : [Scenario]
+            _E2E_RegisterMapping(Mapping)
         for Char in _TextCodepoints(InputBuffer . Term) {
             Document .= Char
             if IsSet(NativeControl) {
@@ -256,6 +273,9 @@ E2E_RunScenarioPure(Scenario, NativeControl := unset) {
             ; when retained. The shared count excludes only that physical replay.
             ReplayedEnd := EndChar != "" and !InStr(HSE_CONSUMED_DELIMITERS, EndChar)
             LogicalBackspaces += EmittedBackspaces - (ReplayedEnd ? _TextCodepointLength(EndChar) : 0)
+            ; The next key of a sequence comes once the output is out.
+            if IsSequence
+                _E2E_AwaitSuppressionRelease()
         }
         if DispatchCount > 0
             _E2E_AwaitSuppressionRelease()
@@ -265,6 +285,7 @@ E2E_RunScenarioPure(Scenario, NativeControl := unset) {
         _SendHook := SavedSendHook
         _HotstringRegistrar := SavedRegistrar
         HSE_CONSUMED_DELIMITERS := SavedConsumed
+        HSE_CascadeMaxArrows := SavedArrows
         HSE_RegistryClear()
         HSE_HardReset()
     }
@@ -383,6 +404,11 @@ _E2E_RunPureTest(Sc) {
 /** Shares verdict assertions while keeping native output independently observed. */
 _E2E_AssertScenario(Sc, Result) {
     Expected := Sc["expected"]
+    if Sc.Has("mappings") {
+        AssertEqual(Expected["screen"], Result["document"], "the text left on screen")
+        AssertEqual(Expected["expansions"], Result["dispatch_count"], "how many expansions fired")
+        return
+    }
     InputBuffer := Sc.Get("buffer", "")
     Term := Sc.Get("terminator", " ")
     AssertEqual(Expected["matched"], Result["matched"], "dispatch verdict must match the shared vector")
@@ -406,6 +432,8 @@ _E2E_AssertScenario(Sc, Result) {
 for _Sc in E2E_SCENARIOS {
     Test("e2e[pure] " . _Sc["id"], _E2E_RunPureTest.Bind(_Sc))
 }
+for _Sc in E2E_SEQUENCES
+    Test("e2e[pure] sequence " . _Sc["id"], _E2E_RunPureTest.Bind(_Sc))
 
 ; A word trigger flush at the buffer start must fire right after a scenario
 ; that fired, whatever order the corpus lists them in: the earlier fire's
@@ -457,6 +485,8 @@ Test("e2e[native-edit] supplementary trigger and completion preserve native edit
 for _Sc in E2E_SCENARIOS {
     Test("e2e[native-edit] " . _Sc["id"], _E2E_RunNativeEditTest.Bind(_Sc))
 }
+for _Sc in E2E_SEQUENCES
+    Test("e2e[native-edit] sequence " . _Sc["id"], _E2E_RunNativeEditTest.Bind(_Sc))
 
 
 
