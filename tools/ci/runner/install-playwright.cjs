@@ -4,6 +4,7 @@
 
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
+const repoPaths = require('../../lib/repo-paths.cjs');
 const root = path.resolve(__dirname, '../../..');
 
 /** Refuses either installed SDK owner when its exact lock binding is missing. */
@@ -109,7 +110,7 @@ function main(browsers) {
 	const installed = require(path.join(core, 'package.json'));
 	const cliRoot = path.dirname(require.resolve('playwright/package.json'));
 	const cliPackage = require(path.join(cliRoot, 'package.json'));
-	const pinned = require('../../../package-lock.json').packages;
+	const pinned = require(path.join(repoPaths.REPO_ROOT, 'package-lock.json')).packages;
 	pinnedVersion(installed.version, pinned['node_modules/playwright-core'].version);
 	pinnedVersion(cliPackage.version, pinned['node_modules/playwright'].version);
 	const host = require(path.join(core, 'lib/server/utils/hostPlatform.js'));

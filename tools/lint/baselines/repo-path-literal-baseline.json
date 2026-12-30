@@ -2,10 +2,10 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2113,
-		"total": 9271,
-		"slash": 7474,
+		"total": 9267,
+		"slash": 7473,
 		"rooted": 427,
-		"hop": 890,
+		"hop": 887,
 		"piecewise": 442,
 		"backslash": 38
 	},
@@ -2408,7 +2408,7 @@
 			"slash": 3
 		},
 		"stryker.config.mjs": {
-			"slash": 2
+			"slash": 1
 		},
 		"tools/__init__.py": {
 			"slash": 1
@@ -2886,7 +2886,6 @@
 			"slash": 2
 		},
 		"tools/ci/runner/install-playwright.cjs": {
-			"hop": 1,
 			"slash": 2
 		},
 		"tools/ci/runner/ubuntu_apt.py": {
@@ -3938,7 +3937,7 @@
 			"slash": 1
 		},
 		"tools/test/browser/layout-editor.playwright.cjs": {
-			"hop": 2,
+			"hop": 1,
 			"slash": 1
 		},
 		"tools/test/browser/layout-levels.cjs": {
@@ -5712,7 +5711,6 @@
 			"slash": 1
 		},
 		"tools/test/test-linux-uninstall-sandbox.cjs": {
-			"hop": 1,
 			"slash": 2
 		},
 		"tools/test/test-linux-updater-archive-registration.cjs": {

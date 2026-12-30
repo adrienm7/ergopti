@@ -329,7 +329,11 @@ try {
 		assert.ok(fs.existsSync(wrapper), 'a running daemon keeps its installed files');
 		assert.equal(fs.readFileSync(ownershipPath, 'utf8'), validOwnership);
 	}
-	for (const invalidPath of ['linux/../../another-app/keep', 'linux//file', '@unknown']) {
+	for (const invalidPath of [
+		'linux/../../another-app/keep', // move-folder: history
+		'linux//file',
+		'@unknown'
+	]) {
 		for (const terminator of ['\n', '']) {
 			fs.writeFileSync(
 				ownershipPath,
