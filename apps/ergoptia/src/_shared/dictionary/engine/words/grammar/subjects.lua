@@ -23,6 +23,10 @@ Subjects.__index = Subjects
 M.JOINED = "_"
 --- After an article that tells something only before a consonant.
 local CONSONANT = "+"
+--- Before what is an ending in noun_genders: « -tion ».
+local ENDING = "-"
+--- What noun_subjects calls a noun whose article tells no gender, alone and in the plural.
+local GENDERLESS, GENDERLESS_PLURAL = "@", "@s"
 --- The most words one of these names holds.
 local LONGEST = 4
 local PLURALS = { "s", "x" }
@@ -45,6 +49,21 @@ local function set_of(rules, key)
 	return set
 end
 
+--- The pronouns, alone then in the plural, of a noun or of an ending that tells its gender by itself; and the bytes of
+--- the longest ending.
+local function genders_of(rules, prefix)
+	local genders, longest = {}, 0
+	for _, line in ipairs(rules:texts(prefix .. "noun_genders")) do
+		local words = Rules.split(line, " ")
+		local both = { words[1], words[2] }
+		for i = 3, #words do
+			genders[words[i]] = both
+			if words[i]:sub(1, 1) == ENDING then longest = math.max(longest, #words[i] - 1) end
+		end
+	end
+	return genders, longest
+end
+
 --- What a language says of its nouns: the pronoun each article makes of its noun, before any letter then before a
 --- consonant only (« mon père » is « il », « mon amie » is not), and the words that leave a noun out.
 local function language_of(rules, prefix)
@@ -57,6 +76,7 @@ local function language_of(rules, prefix)
 			else language.pronouns[words[i]] = words[1] end
 		end
 	end
+	language.genders, language.longest_ending = genders_of(rules, prefix)
 	language.vowels = set_of(rules, prefix .. "conjugation_vowels")
 	-- What may stand before the article: elsewhere the noun may be no subject (« la mère des enfants est »).
 	language.after = set_of(rules, prefix .. "noun_subjects_after")
@@ -98,6 +118,21 @@ end
 
 local function is_plural(word) return ends_with_any(word, PLURALS) end
 
+--- The pronoun of a noun whose article tells no gender: what the noun tells by itself, or the same.
+local function gendered(language, pronoun, noun)
+	local is_in_plural = pronoun == GENDERLESS_PLURAL
+	if not is_in_plural and pronoun ~= GENDERLESS then return pronoun end
+	local one = is_in_plural and is_plural(noun) and noun:sub(1, -2) or noun
+	-- « les cours » are no « cour ».
+	local both = language.genders[noun] or language.genders[one]
+	local size = math.min(language.longest_ending, #one - 1)
+	while both == nil and size > 0 do
+		both = language.genders[ENDING .. one:sub(-size)]
+		size = size - 1
+	end
+	return both and both[is_in_plural and 2 or 1] or pronoun
+end
+
 --- The pronoun that stands for a noun and its article, or nil when these words are no subject.
 --- @param at integer How many words before the typed one the noun is, 0 for the previous one.
 --- @return string|nil
@@ -117,7 +152,7 @@ function Subjects:pronoun_of(vocabulary, context, at)
 		before = at + 3
 	end
 	local opening = context:back(before)
-	if opening == Context.START or language.after[opening] then return pronoun end
+	if opening == Context.START or language.after[opening] then return gendered(language, pronoun, noun) end
 	return nil
 end
 

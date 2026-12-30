@@ -1,6 +1,7 @@
 // packages/features/dictionary/src/android/engine/Subjects.java
 package ergopti.dictionary;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
@@ -19,9 +20,33 @@ final class Subjects {
 	static final char JOINED = '_';
 	/** After an article that tells something only before a consonant. */
 	private static final char CONSONANT = '+';
+	/** Before what is an ending in noun_genders: « -tion ». */
+	private static final String ENDING = "-";
+	private static final String SPACE = " ";
+	/** What noun_subjects calls a noun whose article tells no gender, alone and in the plural. */
+	private static final String GENDERLESS = "@";
+	private static final String GENDERLESS_PLURAL = "@s";
 	/** The most words one of these names holds. */
 	static final int LONGEST = 4;
 	private static final List<String> PLURALS = Arrays.asList("s", "x");
+
+	/**
+	 * What tells one gender by itself: whole nouns, and endings after ENDING. They stay the text of context.toml, since
+	 * a phone has less memory to give than the few microseconds of looking through it.
+	 */
+	private static final class Gender {
+		final String alone;
+		final String plural;
+		/** The words, each between two spaces. */
+		final String words;
+
+		Gender(String line) {
+			String[] parts = line.split(SPACE, 3);
+			alone = parts[0];
+			plural = parts[1];
+			words = SPACE + parts[2] + SPACE;
+		}
+	}
 
 	/** What a language says of its nouns. */
 	private static final class Language {
@@ -29,6 +54,8 @@ final class Subjects {
 		final Map<String, String> pronouns = new HashMap<String, String>();
 		/** The same before a noun that starts with no vowel: « mon père » is « il », « mon amie » is not. */
 		final Map<String, String> beforeConsonant = new HashMap<String, String>();
+		/** The nouns and the endings of each gender. */
+		final List<Gender> genders = new ArrayList<Gender>();
 		final Set<String> vowels;
 		/** What may stand before the article: elsewhere the noun may be no subject (« la mère des enfants est »). */
 		final Set<String> after;
@@ -48,11 +75,29 @@ final class Subjects {
 					else pronouns.put(words[i], words[0]);
 				}
 			}
+			for (String line : rules.texts(prefix + "noun_genders")) genders.add(new Gender(line));
 			vowels = setOf(rules, prefix + "conjugation_vowels");
 			after = setOf(rules, prefix + "noun_subjects_after");
 			between = setOf(rules, prefix + "noun_subjects_between");
 			not = setOf(rules, prefix + "noun_subjects_not");
 			negations = setOf(rules, prefix + "negations");
+		}
+
+		/** The pronoun of a noun whose article tells no gender: what the noun tells by itself, or the same. */
+		String gendered(String pronoun, String noun) {
+			boolean isPlural = GENDERLESS_PLURAL.equals(pronoun);
+			if (genders.isEmpty() || !isPlural && !GENDERLESS.equals(pronoun)) return pronoun;
+			String one = isPlural && isPlural(noun) ? noun.substring(0, noun.length() - 1) : noun;
+			// « les cours » are no « cour ».
+			Gender found = holding(noun);
+			if (found == null) found = holding(one);
+			for (int from = 1; found == null && from < one.length(); from++) found = holding(ENDING + one.substring(from));
+			return found == null ? pronoun : isPlural ? found.plural : found.alone;
+		}
+
+		private Gender holding(String word) {
+			for (Gender gender : genders) if (gender.words.contains(SPACE + word + SPACE)) return gender;
+			return null;
 		}
 
 		/** Whether a word may be a noun: « ce que » holds none. */
@@ -97,7 +142,7 @@ final class Subjects {
 			before++;
 		}
 		String opening = context.back(before);
-		return opening.equals(Context.START) || language.after.contains(opening) ? pronoun : null;
+		return opening.equals(Context.START) || language.after.contains(opening) ? language.gendered(pronoun, noun) : null;
 	}
 
 	/** Whether a small word may stand between a noun and its verb: « les gens se parlent ». */

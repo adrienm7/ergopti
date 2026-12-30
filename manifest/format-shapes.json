@@ -2669,6 +2669,8 @@
 				"languages.*.margin_real.quiet": ["number"],
 				"languages.*.negations": ["list"],
 				"languages.*.negations[]": ["string"],
+				"languages.*.noun_genders": ["list"],
+				"languages.*.noun_genders[]": ["string"],
 				"languages.*.noun_subjects": ["list"],
 				"languages.*.noun_subjects[]": ["string"],
 				"languages.*.noun_subjects_after": ["list"],

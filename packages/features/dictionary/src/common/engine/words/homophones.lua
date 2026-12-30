@@ -159,10 +159,23 @@ end
 
 --- @param least integer The letters a word keeps when its ending changes.
 function Homophones:ending(sets_of, vocabulary, word, least)
+	return self:ending_in(sets_of[vocabulary.language], vocabulary, word, least)
+end
+
+--- The other genders and numbers of a word, by the first line that gives one: « pris » is « prises », not « pries ».
+function Homophones:told_of(vocabulary, word)
+	for _, set in ipairs(self.told[vocabulary.language]) do
+		local found = self:ending_in({ set }, vocabulary, word, 1).list
+		if #found > 0 then return found end
+	end
+	return {}
+end
+
+function Homophones:ending_in(sets_of, vocabulary, word, least)
 	local found = new_set()
 	local length = self.length
 	local word_length = length(word)
-	for _, set in ipairs(sets_of[vocabulary.language]) do
+	for _, set in ipairs(sets_of) do
 		for _, ending in ipairs(set) do
 			local stop = ending == NONE and "" or ending
 			if ends_with(word, stop) and word_length - length(stop) >= least then
@@ -281,7 +294,7 @@ function Homophones:alike_of(vocabulary, word, is_told)
 		return found.list
 	end
 	local kept = {}
-	for _, other in ipairs(self:ending(self.told, vocabulary, word, 1).list) do
+	for _, other in ipairs(self:told_of(vocabulary, word)) do
 		-- « née » keeps one letter of its stem, but « que » is not « qu ».
 		if self.length(other) > self.stem then kept[#kept + 1] = other end
 	end

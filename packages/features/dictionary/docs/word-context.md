@@ -171,15 +171,17 @@ the next word is known:
 |                                        | French      | French talk | English   |
 | -------------------------------------- | ----------- | ----------- | --------- |
 | The form of another person             | 64 → 83     | 68 → 80     | 58 → 59   |
-| The gender or the number of the ending | 32 → 49     | 41 → 62     |           |
+| The gender or the number of the ending | 32 → 50     | 41 → 63     |           |
 | Right words changed, of 1,000          | 1.83 → 1.69 | 2.02 → 1.98 | 0.4 → 0.4 |
 
 - The rules of grammar are lines of a language in `context.toml`: the persons and both
   moods of the verbs (« il faut que tu fasses »), « nous » and « vous » where a clause
   opens, a noun read as its pronoun (« la voiture va »), what a subject and its verb tell
   of a participle (« elle est partie »), and the plural after a noun (« des voitures
-  rouges »). A noun that tells no gender leaves it alone: « les filles sont parti » is
-  « partis ».
+  rouges »).
+- « les » and « l’ » tell no gender, so `noun_genders` does: endings (« -tion » is feminine),
+  the frequent nouns they miss, those they would get wrong, and those of both genders. « les
+  filles sont parti » is « parties ». It takes 5 KB, 0.1 % of the French download.
 - A language may list `agreed_forms`: endings written as `silent_endings`, but looked for only
   where a word before calls for them (`agreed_by`, `bound_by`). « una bueno » can become
   « una buena » and « entrevistada » is no mistake elsewhere. No language lists any yet.
