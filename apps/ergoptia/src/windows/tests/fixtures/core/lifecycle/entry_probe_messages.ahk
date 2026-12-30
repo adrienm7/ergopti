@@ -13,9 +13,10 @@
 EntryProbe_Told(Name, Work) {
 	Lines := ""
 	Loggers := Map("info", LoggerInfo, "warn", LoggerWarn, "error", LoggerError)
-	; A timer of another part can speak meanwhile: this function leaves Critical.
-	Note := (Level, Source, Message, Values*) => Lines .= Source == "ErgoptiPlus"
-		? "|" . Level . " " . Format(Message, Values*) : ""
+	; A timer can speak meanwhile, since this function leaves Critical: the window of an
+	; error the boot logged under Wine is the one that is due by then.
+	Note := (Level, Source, Message, Values*) => Lines .= Source == "ErrorDialog"
+		? "" : "|" . Level . " " . Format(Message, Values*)
 	for Level, Logger in Loggers
 		EntryReplace(Logger, Note.Bind(Level))
 	try

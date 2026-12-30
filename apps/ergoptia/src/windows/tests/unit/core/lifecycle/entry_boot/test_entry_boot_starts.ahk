@@ -15,8 +15,12 @@ global ENTRY_BOOT_HEX := "0123456789abcdef0123456789abcdef"
 _EB_Released(Files, Env) {
 	Boot := _EB_Boot("released", Files, "", Env)
 	AssertEqual(0, Boot["code"], Boot["facts"].Get("uncaught", "") . SubStr(Boot["errors"], -1500))
-	_EB_Fact(Boot, "released_app", "<bundle>\apps\ergoptia\src")
-	_EB_Fact(Boot, "released_static", "<bundle>\apps")
+	; The bundle keeps the layout of the repository: src, then the application, then its parent.
+	SplitPath("<bundle>\" . StrReplace(RepoPaths.Ids["ergoptia.shared"], "/", "\"), , &Sources)
+	SplitPath(Sources, , &Application)
+	SplitPath(Application, , &Parent)
+	_EB_Fact(Boot, "released_app", Sources)
+	_EB_Fact(Boot, "released_static", Parent)
 	_EB_Fact(Boot, "released_vendor", "<bundle>\vendor")
 	_EB_Fact(Boot, "released_inherited", "[]")
 	Assert(RegExMatch(Boot["facts"]["released_img"], "^<bundle>\\[^/]+\\img$"), "the images are the bundle's: "
@@ -89,6 +93,7 @@ _EB_FirstRunWizard() {
 	_EB_Fact(Boot, "inspected", "1")
 	_EB_Fact(Boot, "ownership", "asked")
 	_EB_Fact(Boot, "boot_reload", "0,0")
+	_EB_Fact(Boot, "wizard_state", "starting,0,0")
 	_EB_Fact(Boot, "click_shows", "menu")
 	_EB_Fact(Boot, "click_ports", "0,0,TrayStartupOnboarding,0")
 	Started := _EB_FactList(Boot, "started")
@@ -126,6 +131,8 @@ _EB_OtherChoices() {
 	Boot := _EB_Boot("other", Files)
 	AssertEqual(0, Boot["code"], Boot["facts"].Get("uncaught", "") . SubStr(Boot["errors"], -1500))
 	_EB_Fact(Boot, "inspected", "1")
+	_EB_Fact(Boot, "booting_space", "[]")
+	_EB_Fact(Boot, "revealed_as", _EB_App())
 	_EB_SameList(_EB_OtherParts(), _EB_FactList(Boot, "started"), "part")
 	_EB_SameList(['again and again CheckKeyboardLayoutChange()',
 		'once ConfigUnusedKeysOffer("<data>\config\autohotkey\config.toml")',

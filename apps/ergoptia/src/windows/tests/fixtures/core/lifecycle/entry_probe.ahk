@@ -119,6 +119,20 @@ EntryProbe_Revealing(Name) {
 	DllCall("GetMenuStringW", "Ptr", A_TrayMenu.Handle, "UInt", 0, "Ptr", Row, "Int", 512, "UInt", 0x400)
 	EntryFact("revealed_as", Name)
 	EntryFact("revealed_row", StrGet(Row, "UTF-16"))
+	EntryProbe_StillBooting()
+}
+
+; What a click or a key meets while the driver still boots.
+EntryProbe_StillBooting() {
+	global _DriverReady, _DriverBootTailPending, _DriverMenuReady, _TrayRootBootDetailsPending, SpaceAroundSymbols
+	; A first run shows its icon before any of them is set.
+	if !IsSet(_DriverReady)
+		return
+	EntryFact("booting_flags", _DriverReady . "," . _DriverBootTailPending . "," . _DriverMenuReady . ","
+		. _TrayRootBootDetailsPending)
+	EntryFact("booting_space", "[" . SpaceAroundSymbols . "]")
+	if EntryProbe.Scenario == "other"
+		Suspend(true)
 }
 
 ; The first tray: what a user can click while the driver still boots.

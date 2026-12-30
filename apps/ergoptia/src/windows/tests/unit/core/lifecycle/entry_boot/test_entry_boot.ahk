@@ -268,12 +268,14 @@ _EB_HealthyProcess(Boot) {
 _EB_HealthyState(Boot) {
 	for Name, Value in Map("phase", "ready", "ready_flags", "1,0,0,1,1,1", "caps_layer", "0,0",
 			"magic_key", "§", "space_around", "[ ]", "own_section", "1", "separator_section", "0",
-			"own_section_enabled", "1", "first_name", "Camille")
+			"own_section_enabled", "1", "first_name", "Camille",
+			"booting_flags", "0,1,0,1", "booting_space", "[ ]")
 		_EB_Fact(Boot, Name, Value)
 }
 
 _EB_HealthyLog(Boot) {
 	Log := Boot["log"]
+	Assert(InStr(Log, "script='.ergopti_entry_probe.tmp'"), "the first line names the script by its file")
 	_EB_Logged(Log, " driver (pid=", "[BootProfile] Boot timing started.",
 		"(pre-logger) Auto-execute entered:", "(pre-logger) Single-owner gate completed:",
 		"(pre-logger) Bundle extracted:", "(pre-logger) UIA include ",
@@ -320,6 +322,8 @@ _EB_HealthyErrors(Boot) {
 	for Line in StrSplit(SubStr(Boot["log"], 1, End), "`n", "`r")
 		Assert(!InStr(Line, "[ERROR]") || InStr(Line, "uxtheme exports no ordinal"),
 			"a healthy boot logs no error: " . Line)
+	for Line in StrSplit(SubStr(Boot["log"], 1, End), "`n", "`r")
+		Assert(!InStr(Line, "[WARNING]") || InStr(Line, "Over budget: "), "a healthy boot warns of nothing: " . Line)
 }
 
 _EB_Healthy() {

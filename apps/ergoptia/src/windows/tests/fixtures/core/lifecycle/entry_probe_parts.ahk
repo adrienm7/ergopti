@@ -97,6 +97,9 @@ EntryProbe_Asked(Part, Values) {
 		return Values[1].Call()
 	if Part != _InstallNativeStartupTray
 		return ""
+	; The icon that appears next is that of a driver nobody paused.
+	if EntryProbe.Scenario == "other"
+		Suspend(false)
 	Request := TrayStartupCommands.Prototype.GetOwnPropDesc("Request")
 	TrayStartupCommands.Prototype.DefineProp("Request", {call: (Self, Id, *) => "requests " . Id})
 	try return Values[1].Call("quit")

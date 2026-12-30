@@ -66,10 +66,11 @@ EntryProbe_ArmWizard() {
 	EntryReplace(Onboarding_Run, EntryProbe_Wizard)
 }
 EntryProbe_Wizard(*) {
-	global _TrayStartupClick
+	global _DriverBootPhase, _DriverSmokeInputQuarantined, _ALTGR_KANA_FIXUP
 	for Started in ENTRY_PROBE_STARTED
 		EntryFact("started", EntryProbe_Steady(Started))
 	EntryProbe_ClickFacts()
+	EntryFact("wizard_state", _DriverBootPhase . "," . _DriverSmokeInputQuarantined . "," . _ALTGR_KANA_FIXUP)
 	EntryFact("inspected", 1)
 	DllCall("ExitProcess", "UInt", 0)
 }
