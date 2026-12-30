@@ -86,7 +86,7 @@ mutants are left to judge, with the broad equivalents its configuration still ho
 The maintainer wants the 30 containers at work, so a session that still has much to do gives files to a new one.
 
 - **The new session starts from the branch of the session it helps**, not from `dev`: `git switch -C <your branch> origin/mutation/<parent lot>-fin`.
-  Then merge the commit `4de056270d` of `origin/mutation/tools-maintainer-mutation-fin` (last repairs of the measuring tool) and
+  Then merge the commit `669597c3c7` of `origin/mutation/tools-maintainer-mutation-fin` (last repairs of the measuring tool) and
   nothing else: no `dev`, no `integration-*`. The folders keep their former names (`_shared`); the orchestrator follows the rename.
 - **Your branch seems to exist on `dev` already:** the start of the container writes a local tracking ref
   `origin/mutation/<your lot>-fin`. It is not on GitHub; `git ls-remote origin mutation/<your lot>-fin` tells the truth. When that
@@ -110,3 +110,10 @@ The maintainer wants the 30 containers at work, so a session that still has much
   tests, add `-r <outside>/no-batch.cjs` (on this branch): each mutant is judged alone at once, four side by side.
 - **Give one `--file` glob over several files,** not one run per file: each run ends on one long batch on one core.
 - **30 December, `FSMove` (Windows):** it erases the destination before it moves, and typing history can be lost when the statistics read during a purge. The main orchestrator's session repairs it. Do not edit `FSMove` or the way its callers use it, and do not fix its behaviour with a test, until that repair is on `dev`.
+
+## Added on 30 December, evening: the last pass of every Windows lot
+
+A kill given by a batch can be false: a run without the mutant leaves a remembered value the mutant then finds. `669597c3c7`
+of `origin/mutation/tools-maintainer-mutation-fin` repairs it and makes `no-batch.cjs` useless. Merge it at your next pause,
+never in the middle of a run; your cached verdicts stay valid. Before your final report, run your configuration once with
+`--prove-kept` (about 2 s for each batch kill on one core) and give in the report how many kills were proved and how many fell.
