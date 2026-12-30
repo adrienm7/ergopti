@@ -46,6 +46,7 @@ const PAGE_ONLY = [
 	'a11y_prefs.js',
 	'theme_choice.js',
 	'i18n.js',
+	'layout_editor/editor_view.js',
 	'layout_editor/editor_page.js',
 	'layout_editor/standalone.js'
 ];

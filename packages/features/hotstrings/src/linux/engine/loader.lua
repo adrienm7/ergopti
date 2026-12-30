@@ -270,12 +270,8 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 		if prepared ~= nil then -- ours, about to be published: refused as a whole
 			ok, data, committed = pcall(Reader.parse_text, prepared)
 		else
-			ok, data, committed = pcall(Reader.parse, path)
-		end
-		-- A damaged line of a personal file costs only itself; any other file
-		-- stays refused as a whole and keeps its last healthy version.
-		if prepared == nil and path:match("/personal_hotstrings%.toml$") then
-			ok, data, committed = DamagedFiles.read(forced_group, path, Reader.parse)
+			ok, data, committed = DamagedFiles.source(source, Reader.parse,
+				(inverse_receipt ~= nil and (inverse or {}) or _source_snapshots)[identity] ~= nil)
 		end
 		if not ok or committed ~= true or type(data) ~= "table" then
 			errors = errors + 1

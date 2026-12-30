@@ -66,6 +66,20 @@ helpers.describe("key text", function()
 end)
 
 helpers.describe("held modifiers", function()
+	helpers.it("names the side of a lone Shift, whatever else is held", function()
+		local cases = { { { 42 }, "left" }, { { 54 }, "right" }, { { 29, 42 }, "left" }, { { 54, 100 }, "right" }, { { 42, 54 } }, { { 29 } } }
+		for index, case in ipairs(cases) do
+			Dispatch.session(nil, function(s)
+				for _, code in ipairs(case[1]) do s.type({ code, 1 }) end
+				assert_eq(s.hook.held_shift_side(), case[2], "case " .. index)
+			end)
+		end
+	end)
+
+	helpers.it("are none before any capture", function()
+		Dispatch.session({ idle = true }, function(s) assert_eq(s.hook.held_modifiers(), {}) end)
+	end)
+
 	helpers.it("lists the ones that choose a text level, Shift first", function()
 		for _, case in ipairs({ { { 42 }, { "shift" } }, { { 100 }, { "altgr" } }, { { 100, 54 }, { "shift", "altgr" } }, { { 29, 56, 125 }, {} } }) do
 			Dispatch.session(nil, function(s)
@@ -144,5 +158,14 @@ helpers.describe("the application in front", function()
 		end)
 		package.preload[FOCUS] = preload
 		assert_eq({ ok, result }, { true, kept }, "no window reader")
+	end)
+end)
+
+helpers.describe("hook queries: a replayed list of events", function()
+	helpers.it("leaves none of its keys down behind it", function()
+		Dispatch.session({ idle = true }, function(s)
+			s.hook._test_drive({ { type = Dispatch.EV_KEY, code = 30, value = 1 } }, { onEmitRaw = function() return true end }, true)
+			assert_eq(s.hook.held_forwarded_keys(), {})
+		end)
 	end)
 end)

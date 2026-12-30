@@ -68,6 +68,16 @@ local function register_spans(helpers)
 			helpers.assert_throws(function() Scanner.scan_records(nil) end, "a missing source is a caller's error, not a refused text")
 		end)
 
+		helpers.it("(toml-record-spans) opens no value on a line without an equals sign, as the decoder reads it", function()
+			for _, line in ipairs({ "foo [", "foo {", 'foo """', "foo '''" }) do
+				local source = "[t]\n" .. line .. "\na = 1\n"
+				helpers.assert_eq(require("core.text.engine.toml_codec").decode(source), { t = { a = 1 } }, line)
+				local scan = Scanner.scan_records(source)
+				helpers.assert_not_nil(scan, line .. " must not refuse the other lines")
+				helpers.assert_eq({ #scan.records, scan.records[1].last, scan.records[2].key }, { 2, 2, "a" }, line)
+			end
+		end)
+
 		helpers.it("(toml-record-spans) drops a byte-order mark from the first line's meaning only", function()
 			local scan = Scanner.scan_records(BOM .. "[t]\na = 1\n" .. BOM .. "[u]\n")
 			helpers.assert_eq(#scan.headers, 1)
