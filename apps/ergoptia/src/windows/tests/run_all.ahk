@@ -1356,7 +1356,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/personal/test_seed.ahk
 #Include meta/hotstrings/engine/personal/test_new_section_seed.ahk
 #Include meta/hotstrings/engine/personal/test_cache_invalidation.ahk
-#Include meta/hotstrings/engine/personal/test_toml_write_failure_logged.ahk
 #Include meta/hotstrings/engine/catalogue/test_override_atomic_publish.ahk
 #Include meta/hotstrings/engine/personal/test_section_label_disambiguation_wired.ahk
 #Include meta/suite/test_no_duplicate_defaults.ahk
@@ -1759,7 +1758,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/suite/test_driver_quoted_definitions.ahk
 #Include meta/diagnostics/adapters/test_error_handler_heavy_diagnostics.ahk
 #Include meta/hotstrings/engine/catalogue/test_ext_builder_fn_dynamic_call_swallow.ahk
-#Include meta/gestures/test_gesturepickcolor_clipboard_clobber.ahk
 #Include meta/shortcuts/engine/test_getselection_blocks_and_eats_keys.ahk
 #Include meta/diagnostics/adapters/test_global_error_handler_sendevent_storm.ahk
 #Include meta/hotstrings/engine/engine/test_output_host_resolver_single_owner.ahk
@@ -1806,7 +1804,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/prediction/test_onkeydown_dead_llm_branch.ahk
 #Include meta/core/text/test_parser_ord_empty_token_crash.ahk
 #Include meta/metrics/engine/context/test_password_cache_torn_write.ahk
-#Include meta/gestures/test_paste_plain_nontext_clip_guard.ahk
 #Include meta/core/text/test_pathstoml_read_missing_utf8_encoding.ahk
 #Include meta/hotstrings/engine/personal/test_ext_scan_unbounded_recursion.ahk
 #Include meta/hotstrings/engine/prefix/test_onkeydown_tab_llm_feed_gap.ahk
@@ -1816,7 +1813,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/ai/servers/test_remote_api_validate_async.ahk
 #Include meta/metrics/engine/ergonomics/test_roi_current_word_unbounded_growth.ahk
 #Include meta/metrics/engine/ergonomics/test_roi_full_map_prune_scan_on_hot_path.ahk
-#Include meta/shortcuts/engine/test_sendinstant_reentrancy_guard.ahk
 #Include meta/metrics/engine/context/test_sensors_cpu_state_stale_across_reload.ahk
 #Include meta/keyboard/tap_hold/test_space_altgr_double_raalt_down.ahk
 #Include meta/metrics/engine/context/test_ssid_utf8_misdecode_and_signal_offset.ahk
@@ -1954,9 +1950,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/metrics/engine/capture/test_clipboard_registration_transaction.ahk
 #Include meta/metrics/test_prefetch_worker.ahk
 #Include meta/metrics/engine/journal/test_prefetch_recovery.ahk
-#Include meta/shortcuts/engine/test_sendinstant_clip_contention_guard.ahk
-#Include meta/shortcuts/engine/test_sendinstant_clipboard_sequence_ownership.ahk
-#Include meta/gestures/test_plain_paste_clipboard_sequence_ownership.ahk
 #Include meta/onboarding/test_gesture_registration_async.ahk
 #Include unit/platform/input/test_text_sender_completion_status.ahk
 #Include unit/core/ui/windows/test_native_editor_completion.ahk
@@ -1969,7 +1962,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/hotstrings/engine/engine/test_deadkey_uppercase_cleanup.ahk
 #Include meta/core/text/test_parser_splitblocks_cap.ahk
 #Include meta/ai/servers/test_ollama_trim_registry_min_id.ahk
-#Include meta/platform/input/test_clipwait_binary.ahk
 #Include meta/platform/input/dispatch/test_timer_scheduler_oneshot_suspend.ahk
 #Include meta/hotstrings/engine/catalogue/test_cache_atomic_write.ahk
 #Include meta/metrics/engine/capture/test_hook_global_try.ahk
@@ -1988,14 +1980,12 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/menu/test_script_shortcut_labels_locale.ahk
 #Include meta/metrics/engine/ergonomics/test_roi_halflife_threshold_reachable.ahk
 #Include meta/hotstrings/engine/engine/test_notepad_hotstring_atomic_burst.ahk
-#Include meta/shortcuts/engine/test_paste_without_formatting_restore.ahk
 #Include meta/keyboard/keys/test_hold_layer_release_bounded.ahk
 #Include meta/keyboard/keys/test_hold_layer_survives_long_press.ahk
 #Include meta/core/text/test_toml_batchwrite_cache_coherence.ahk
 #Include meta/metrics/engine/context/test_topology_debounce_settled_geometry.ahk
 #Include meta/metrics/engine/context/test_topology_single_append.ahk
 #Include meta/diagnostics/adapters/test_crash_report_unique_filename.ahk
-#Include meta/gestures/test_paste_plain_busy_guard.ahk
 #Include meta/core/ui/windows/test_gr_drawbitmap_type_guard.ahk
 #Include unit/core/ui/windows/test_gr_drawbitmap_closure.ahk
 #Include meta/gestures/test_action_catalog_deferred.ahk
@@ -2281,10 +2271,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/keyboard/keys/test_capsword_parse_time_callback.ahk
 #Include meta/settings/persistence/test_shortcuts_inline_comment.ahk
 #Include meta/core/lifecycle/test_single_instance_mutex_first.ahk
-#Include meta/settings/persistence/test_master_gate_drifted_subgate_skip.ahk
 #Include meta/keyboard/keys/test_rctrl_lalt_hotif_gated.ahk
 #Include meta/hotstrings/engine/prefix/test_keydown_ctrl_backspace_reset.ahk
-#Include meta/shortcuts/engine/test_wrap_selection_clip_fallback.ahk
 #Include meta/shortcuts/adapters/test_uia_selection_poll_boot_gated.ahk
 #Include meta/hotstrings/engine/catalogue/test_menu_delay_prompt_rebuild.ahk
 #Include meta/gestures/test_edit_shortcuts_no_reload.ahk

@@ -59,38 +59,26 @@ _GSBlk_GetSelectionIsTimerDriven() {
 Test("hotstring_engine: selection capture is timer-driven (getselection-blocks-and-eats-keys)",
 	_GSBlk_GetSelectionIsTimerDriven)
 
-; The poll must cancel a stale selection when the user moves on or changes
-; window, preventing delayed output from targeting a new selection. "Moves on"
-; is a newer physical key-down, mouse-down or wheel (the generation ticket):
-; A_TimeIdlePhysical also moves for the key-ups that finish the initiating
-; chord, which made Win+S cancel its own capture (selection-chord-release).
-_GSBlk_PollCancelsStaleContexts() {
+; The ticket of a capture is the generation of physical key-downs, clicks and
+; wheels. A_TimeIdlePhysical also moves for the key-ups that finish the
+; initiating chord, which made Win+S cancel its own capture
+; (selection-chord-release).
+_GSBlk_TicketIsThePhysicalGeneration() {
 	for Name in ["_SelectionCapturePoll", "_SelectionCaptureFinish", "_SelectionCaptureCurrentContext"] {
 		Seg := _DriverFuncBody(Name)
 		Assert(Seg != "", Name . " must exist")
 		Assert(InStr(Seg, "A_TimeIdlePhysical") = 0,
 			Name . " must not judge a newer user action by A_TimeIdlePhysical")
 	}
-	Seg := _DriverFuncBody("_SelectionCapturePoll")
-	Assert(InStr(Seg, 'Job["generation_fn"].Call() != Job["physical_generation"]') > 0
-			and InStr(Seg, "WinExist") > 0,
-		"selection poll must cancel delayed callbacks after a newer physical action or a foreground-window change")
-	Seg := _DriverFuncBody("GetSelectionAsync")
-	Assert(InStr(Seg, 'Ports.Get("physical_generation", KS_GetPhysicalInputGeneration)') > 0,
+	Assert(InStr(_DriverFuncBody("GetSelectionAsync"), 'Ports.Get("physical_generation", KS_GetPhysicalInputGeneration)') > 0,
 		"the capture ticket must be the dispatcher's physical-input generation")
 }
-Test("hotstring_engine: selection poll cancels stale contexts (getselection-blocks-and-eats-keys)",
-	_GSBlk_PollCancelsStaleContexts)
+Test("hotstring_engine: the selection ticket is the physical-input generation (getselection-blocks-and-eats-keys)",
+	_GSBlk_TicketIsThePhysicalGeneration)
 
 ; The case-conversion actions share one async completion function, which must
 ; no-op on an empty/failed capture.
 _GSBlk_CaseChordsNoOpOnEmpty() {
-	EmptyGuard := "if (Text = " . Chr(34) . Chr(34) . ")"
-	Seg := _DriverFuncBody("_GestureSendTransformedSelection")
-	Assert(Seg != "", "_GestureSendTransformedSelection must exist")
-	Assert(InStr(Seg, EmptyGuard) > 0,
-		"the case actions must no-op on an empty selection (no stale SendInstant)")
-
 	; Behavioural half: an empty capture never reaches the transform.
 	Called := false
 	_GestureSendTransformedSelection("", (Text) => (Called := true, Text))

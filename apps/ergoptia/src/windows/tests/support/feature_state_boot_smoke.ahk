@@ -227,8 +227,10 @@ _FeatureStateSmokeNeutral() {
 	CategoryEnabled.Delete("Hotstrings")
 	_FeatureStateSmokeAssert(false, IsCategoryGated("Hotstrings"), "missing master stays neutral")
 	_FeatureStateSmokeAssert(false, IsCategoryGated("Personal"), "missing inherited master stays neutral")
+	_FeatureStateSmokeAssert(false, IsCategoryGated("DynamicHotstrings"), "dynamic hotstrings: missing inherited master stays neutral")
 	CategoryEnabled["Hotstrings"] := true
 	_FeatureStateSmokeAssert(true, IsCategoryGated("Personal"), "explicit inherited master remains enabled")
+	_FeatureStateSmokeAssert(true, IsCategoryGated("DynamicHotstrings"), "dynamic hotstrings: explicit inherited master remains enabled")
 	; The script-management chords are the declared exception: an empty
 	; configuration starts them with their preset (maintainer decision of
 	; 2026-09-30, manifest active_by_default).
