@@ -6,15 +6,15 @@
 const path = require('node:path');
 const fs = require('node:fs');
 
-// A feature whose id carries this prefix holds integration checks: it runs as
+// A feature whose id opens this way holds integration checks: it runs as
 // a lot of the Integration stage of ci-common.yml, after every Unit lot. Its
 // label drops the prefix, since the stage already names it.
-const INTEGRATION_PREFIX = 'integration-';
+const INTEGRATION = /^integration[-_]/;
 const STAGES = Object.freeze(['unit', 'integration']);
 
 /** The Common stage a matrix row runs in, derived from its feature id. */
 function stageOf(row) {
-	return row.suite === 'js' && row.feature.startsWith(INTEGRATION_PREFIX) ? 'integration' : 'unit';
+	return row.suite === 'js' && INTEGRATION.test(row.feature) ? 'integration' : 'unit';
 }
 
 function createMatrix(inventory, ref) {
@@ -26,7 +26,7 @@ function createMatrix(inventory, ref) {
 	const include = inventory.features.map((feature) => {
 		if (
 			typeof feature !== 'string' ||
-			!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(feature) ||
+			!/^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$/.test(feature) ||
 			['properties', 'mutation', 'mutation-rehearsal', 'hotstrings-format'].includes(feature) ||
 			seen.has(feature)
 		)
@@ -48,10 +48,8 @@ function createMatrix(inventory, ref) {
 /** Derive display labels from the actual inventory without a second feature roster. */
 function displayPlan(inventory, ref) {
 	const label = (feature) => {
-		const words = feature.startsWith(INTEGRATION_PREFIX)
-			? feature.slice(INTEGRATION_PREFIX.length)
-			: feature;
-		return words[0].toUpperCase() + words.slice(1).replace(/-/g, ' ');
+		const words = feature.replace(INTEGRATION, '');
+		return words[0].toUpperCase() + words.slice(1).replace(/[-_]/g, ' ');
 	};
 	const metadata = Object.fromEntries(
 		createMatrix(inventory, ref).include.map((row) => {
@@ -166,7 +164,6 @@ if (require.main === module) {
 }
 
 module.exports = {
-	INTEGRATION_PREFIX,
 	stageOf,
 	createMatrix,
 	displayPlan,

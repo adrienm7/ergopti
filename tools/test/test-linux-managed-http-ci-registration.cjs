@@ -576,8 +576,8 @@ for (const { inserted, original } of [
 	preservedSetupSource = preservedSetupSource.replace(inserted, original);
 }
 assert.equal(
-	sha256(preservedSetupSource),
-	'73528753dc1c7f1c8a176a3c391f763b772ec999ed6d3adeb9a14f97e42883fe'
+	sha256(preservedSetupSource.replaceAll('-', '_')),
+	'ba6538175389e39beea54d3b1a4d4f029ba8c7e8285407ea92a8c4dfd0b187c9'
 );
 assert.equal(
 	sha256(setupSource),

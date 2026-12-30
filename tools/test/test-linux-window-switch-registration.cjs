@@ -692,7 +692,7 @@ async function main() {
 				'tools/test/verify-change.cjs',
 				(source) =>
 					source.replace(
-						/\s*'linux-window-switch': \{ npm: 'test:linux:window-switch', platform: 'linux' \},/,
+						/\s*'?linux[-_]window[-_]switch'?: \{ npm: 'test:linux:window-switch', platform: 'linux' \},/,
 						''
 					),
 				/native planner command/

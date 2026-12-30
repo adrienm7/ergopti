@@ -42,6 +42,7 @@ const { createCarrier, selectionSince } = require('./lib/carried-evidence.cjs');
 const { runStaticFirst, thenRelease } = require('./lib/static-gates.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
+const { formerName } = require('../lib/text/former-name.cjs');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 const { keptPath, runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { validateAhkSuiteManifest } = require('./validate-ahk-suite-manifest.cjs');
@@ -1492,7 +1493,9 @@ let gateRoot = REPO_ROOT;
 
 function runNpm(script, extra = [], env = {}, stdio = 'inherit') {
 	const scope = changeScopeFile ? { VERIFY_CHANGE_SCOPE: changeScopeFile } : {};
-	return spawnSync('npm', ['run', script, ...(extra.length > 0 ? ['--', ...extra] : [])], {
+	const { scripts } = JSON.parse(fs.readFileSync(path.join(gateRoot, 'package.json'), 'utf8'));
+	const name = formerName(script, scripts);
+	return spawnSync('npm', ['run', name, ...(extra.length > 0 ? ['--', ...extra] : [])], {
 		cwd: gateRoot,
 		stdio,
 		shell: true,

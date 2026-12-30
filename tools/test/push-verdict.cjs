@@ -42,7 +42,7 @@ const { execFileSync } = require('node:child_process');
 const MAX_VERDICTS = 50;
 const STORE_NAME = 'ergopti-push-verdicts.json';
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
-const GATE_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+const GATE_PATTERN = /^[a-z0-9][a-z0-9_-]*$/;
 
 /**
  * The most output one git call may give. The patch of a branch can be larger:

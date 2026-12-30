@@ -26,6 +26,7 @@ const { isolatedGitEnv } = require('./isolated-git-env.cjs');
 const { moduleOf, failuresOfLog, redNames, runLuaShards } = require('./lua-shards.cjs');
 const WineGate = require('./wine-gate.cjs');
 const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');
+const { formerFile, formerName } = require('../../lib/text/former-name.cjs');
 
 // The name what a JS check says on the base is kept under.
 const JS_OUTPUT = 'js-output';
@@ -98,7 +99,7 @@ function baseCheckout(repoRoot, baseRef, repoIds) {
 			baseIds ??= resolveIds(
 				JSON.parse(fs.readFileSync(path.join(base.root, MANIFEST_REL), 'utf8'))
 			);
-			return path.join(base.root, basePath(file, repoIds, baseIds));
+			return formerFile(base.root, basePath(file, repoIds, baseIds));
 		},
 		dispose() {
 			if (base !== null) base.dispose();
@@ -115,22 +116,27 @@ function baseCheckout(repoRoot, baseRef, repoIds) {
  *   when it passes; a check the base lacks is unknown there.
  */
 function runBaseChecks(baseRoot, ids) {
-	const inBase = (...parts) => path.join(baseRoot, ...repoRel('tools.test', ...parts).split('/'));
+	const inBase = (...parts) => formerFile(baseRoot, repoRel('tools.test', ...parts));
 	const { loadInventory } = require(inBase('lib', 'js-feature-inventory.cjs'));
-	const inventory = new Set(loadInventory(baseRoot).checks.map((check) => check.id));
-	const present = ids.filter((id) => inventory.has(id));
-	const unknown = ids.filter((id) => !inventory.has(id));
+	const inventory = loadInventory(baseRoot).checks.map((check) => check.id);
+	const former = new Map(ids.map((id) => [id, formerName(id, inventory)]));
+	const present = ids.filter((id) => inventory.includes(former.get(id)));
+	const unknown = ids.filter((id) => !present.includes(id));
 	if (present.length === 0) return { said: {}, unknown };
 	const journal = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-change-base-js-'));
-	spawnSync(process.execPath, [inBase('run-js-suite.cjs'), `--checks=${present.join(',')}`], {
-		cwd: baseRoot,
-		stdio: 'inherit',
-		env: { ...isolatedGitEnv(), RUNNER_TEMP: journal }
-	});
+	spawnSync(
+		process.execPath,
+		[inBase('run-js-suite.cjs'), `--checks=${present.map((id) => former.get(id)).join(',')}`],
+		{
+			cwd: baseRoot,
+			stdio: 'inherit',
+			env: { ...isolatedGitEnv(), RUNNER_TEMP: journal }
+		}
+	);
 	const red = Verdict.redChecksFromJournals(journal);
 	const outputs = outputsOf(journal, baseRoot);
 	const said = (id) => (red.includes(id) ? (outputs.get(id)?.lines ?? ['no output']) : []);
-	return { said: Object.fromEntries(present.map((id) => [id, said(id)])), unknown };
+	return { said: Object.fromEntries(present.map((id) => [id, said(former.get(id))])), unknown };
 }
 
 /**
@@ -197,7 +203,8 @@ function baseHasGate(checkout, script, info) {
 	const baseRoot = checkout.root();
 	if (script) {
 		const manifest = JSON.parse(fs.readFileSync(path.join(baseRoot, 'package.json'), 'utf8'));
-		if (!manifest.scripts?.[script]) return false;
+		const scripts = manifest.scripts ?? {};
+		if (!scripts[formerName(script, scripts)]) return false;
 	}
 	if (!Array.isArray(info.files)) return true;
 	// A listed AutoHotkey suite needs the files and a runner that takes a list.

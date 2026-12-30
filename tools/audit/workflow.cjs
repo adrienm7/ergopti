@@ -451,7 +451,7 @@ function verifyCommit(rootCandidate, reportOption, scopeOption, id, commitOption
 			(runnerPath(file).startsWith(`${driverPrefix}tests/`) &&
 				(file.endsWith('.ahk') || file.endsWith('.lua'))) ||
 			(file.startsWith(`${driverPrefix}launcher/Tests/`) && file.endsWith('.swift')) ||
-			/^tools\/test\/test-.*\.c?js$/.test(file)
+			/^tools\/test\/test[-_].*\.c?js$/.test(file)
 	);
 	if (production.length === 0)
 		fail('audit fix commit has no production change for the selected scope');

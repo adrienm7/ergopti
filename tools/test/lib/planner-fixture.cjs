@@ -72,7 +72,8 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.build', 'build-module-mounts.cjs'),
 	repoPaths.rel('tools.lib', 'modules/modules.cjs'),
 	repoPaths.rel('tools.lib', 'modules/module-structure.cjs'),
-	repoPaths.rel('tools.lib', 'host/git-paths.cjs')
+	repoPaths.rel('tools.lib', 'host/git-paths.cjs'),
+	repoPaths.rel('tools.lib', 'text/former-name.cjs')
 ]);
 
 /**

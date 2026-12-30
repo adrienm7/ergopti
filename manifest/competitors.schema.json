@@ -352,7 +352,7 @@
 				},
 				"product_ref": {
 					"type": "string",
-					"pattern": "^\\{[a-z0-9_.]+\\}(/[a-z0-9-]+)*$",
+					"pattern": "^\\{[a-z0-9_.]+\\}(/[a-z0-9_-]+)*$",
 					"description": "The module folder whose competitors.json owns this id, written from its path id."
 				},
 				"areas": {

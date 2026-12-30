@@ -86,7 +86,7 @@ function loadInventory(root) {
 			'orphan file or linked feature'
 		);
 		requireInventory(
-			/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(entry.name),
+			/^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$/.test(entry.name),
 			'invalid feature identity'
 		);
 		requireInventory(!foldedFeatures.has(entry.name.toLowerCase()), 'duplicate feature identity');
@@ -138,7 +138,7 @@ function loadInventory(root) {
 			if (Object.hasOwn(check, 'exclusive'))
 				requireInventory(check.exclusive === true, 'exclusive must be true when present');
 			requireInventory(
-				text(check.id) && /^[a-z][a-z0-9-]*$/.test(check.id) && !ids.has(check.id),
+				text(check.id) && /^[a-z][a-z0-9_-]*$/.test(check.id) && !ids.has(check.id),
 				'duplicate or invalid check identity'
 			);
 			requireInventory(

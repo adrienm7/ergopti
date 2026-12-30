@@ -278,7 +278,10 @@ function main() {
 			[
 				'tools/test/verify-change.cjs',
 				(source) =>
-					source.replace(/\s*'linux-http-stream': \{ npm: 'test:linux:http-stream' \},/, ''),
+					source.replace(
+						/\s*'?linux[-_]http[-_]stream'?: \{ npm: 'test:linux:http-stream' \},/,
+						''
+					),
 				/native planner command/
 			],
 			[
