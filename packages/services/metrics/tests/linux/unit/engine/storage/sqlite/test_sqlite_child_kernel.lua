@@ -60,6 +60,15 @@ helpers.describe("sqlite child: a call a signal interrupts", function()
 		end)
 	end)
 
+	helpers.it("is made again: the wait for a child it had to kill", function()
+		local stand_in, left = Kernel.refused_first(Kernel.EINTR, Kernel.EINTR)
+		Kernel.with({ waitpid = stand_in }, function(child, dir, db)
+			local result = child.run(Host.stand_in(dir, "sleeps", "exec sleep 30"), db, "SELECT 1;", 300)
+			helpers.assert_eq({ result.status, result.detail }, { "lost", "deadline" })
+			helpers.assert_eq(left(), 0, "the killed child was left as a zombie")
+		end)
+	end)
+
 	helpers.it("does not make a frame look closed when nothing was there to read", function()
 		local calls = {}
 		Kernel.with(calls, function(child, _, db)
@@ -127,6 +136,39 @@ helpers.describe("sqlite child: a call that fails for good", function()
 			local result = child.run(program, db, "SELECT 1;", 300)
 			helpers.assert_eq({ result.status, result.detail }, { "lost", "deadline" })
 			helpers.assert_eq(asked(), {}, "it waited again")
+			helpers.assert_nil(child.pid())
+		end)
+	end)
+end)
+
+helpers.describe("sqlite child: the end of a child, whoever noticed it", function()
+	helpers.it("calls the outcome unknown at the deadline even when the child itself has left", function()
+		Kernel.with({}, function(child, dir, db)
+			-- Its own child holds the output open, so its end is never announced.
+			local program = Host.stand_in(dir, "leaves", "while [ -d '" .. dir .. "' ]; do sleep 0.1; done & exit 3")
+			local result = child.run(program, db, "SELECT 1;", 500)
+			helpers.assert_eq(result, { status = "lost", detail = "deadline" })
+			helpers.assert_nil(child.pid())
+		end)
+	end)
+
+	helpers.it("waits once for a child it killed, whatever an earlier refusal left behind", function()
+		local waits = 0
+		-- A wait that succeeds leaves the last error number as it was.
+		Kernel.with({ waitpid = function(real, ...)
+			waits = waits + 1
+			assert(waits == 1, "it waited again for a child already reaped")
+			return real(...), Kernel.EINTR
+		end }, function(child, dir, db)
+			local result = child.run(Host.stand_in(dir, "sleeps", "exec sleep 30"), db, "SELECT 1;", 300)
+			helpers.assert_eq({ result.status, waits }, { "lost", 1 })
+		end)
+	end)
+
+	helpers.it("reports a refusal without a code when another wait took the child's end", function()
+		Kernel.with({ waitpid = Kernel.refused_first(10) }, function(child, dir, db) -- ECHILD
+			local result = child.run(Host.stand_in(dir, "quits", "exit 3"), db, "SELECT 1;", RUN)
+			helpers.assert_eq(result, { status = "refused", stderr = "" })
 			helpers.assert_nil(child.pid())
 		end)
 	end)

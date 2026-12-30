@@ -148,21 +148,16 @@ end
 
 --- Ends the child: kills it unless it was already waited for, then reaps it and
 --- closes its descriptors. Waiting for a child left alive would hold the daemon.
---- @return number|nil exit_code
 local function reap(n, child)
 	close_pipes(n, child)
 	if _child == child then _child = nil end
 	-- Already waited for. Its pid is nil, never -1: a signal sent to -1 ends every
 	-- process of the user, and a wait on -1 takes another of the daemon's children.
-	if not child.pid then return nil end
+	if not child.pid then return end
 	n.C.ergopti_sqlite_child_kill(child.pid, SIGKILL)
-	local status = n.ffi.new("int[1]")
-	local waited
 	repeat
-		waited = n.C.ergopti_sqlite_child_waitpid(child.pid, status, 0)
+		local waited = n.C.ergopti_sqlite_child_waitpid(child.pid, nil, 0)
 	until waited ~= -1 or n.ffi.errno() ~= EINTR
-	if waited ~= child.pid then return nil end
-	return exit_code_of(tonumber(status[0]))
 end
 
 
@@ -363,7 +358,10 @@ local function await_exit(n, child, budget_ms)
 			reap(n, child)
 			return true, exit_code_of(tonumber(status[0]))
 		end
-		if waited == -1 and n.ffi.errno() ~= EINTR then return true, reap(n, child) end
+		if waited == -1 and n.ffi.errno() ~= EINTR then
+			reap(n, child)
+			return true -- Another wait took its exit code.
+		end
 		drain_now(n, child.stdout)
 		drain_now(n, child.stderr)
 		-- Pipes already closed are ignored by the kernel, which then only waits
