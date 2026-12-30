@@ -75,6 +75,8 @@ public func SecRequirementCreateWithString(_ text: CFString, _ flags: SecCSFlags
 public func SecCertificateCreateWithData(_ allocator: CFAllocator?, _ data: CFData) -> SecCertificate? { needsMac() }
 public func SecCertificateCopyData(_ certificate: SecCertificate) -> CFData { needsMac() }
 public func SecPolicyCreateSSL(_ server: Bool, _ host: CFString?) -> SecPolicy { needsMac() }
+public func SecPolicyCreateBasicX509() -> SecPolicy { needsMac() }
+public func SecTrustCopyAnchorCertificates(_ anchors: UnsafeMutablePointer<CFArray?>) -> OSStatus { needsMac() }
 public func SecTrustCreateWithCertificates(_ certificates: AnyObject, _ policies: AnyObject?, _ trust: UnsafeMutablePointer<SecTrust?>) -> OSStatus { needsMac() }
 public func SecTrustSetAnchorCertificates(_ trust: SecTrust, _ certificates: CFArray) -> OSStatus { needsMac() }
 public func SecTrustSetAnchorCertificatesOnly(_ trust: SecTrust, _ only: Bool) -> OSStatus { needsMac() }
