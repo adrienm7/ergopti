@@ -106,6 +106,60 @@ _DR_missing_slot() {
 	_DR_Check(InStr(Refusal.Message, "already been attempted"), "a failed registration was retried")
 }
 
+; Runs Fn(Binding, Rank) as each binding's record is created, in mid-registration.
+_DR_During(Fn) {
+	Native := Map.Prototype.__New, Rank := 0
+	Create(This, Pairs*) {
+		if Pairs.Length && Pairs[1] == "digit" {
+			Rank += 1
+			Fn.Call(This, Rank)
+		}
+		return Native.Call(This, Pairs*)
+	}
+	Map.Prototype.DefineProp("__New", {call: Create})
+}
+
+; Registration is refused with Needle, and leaves neither a source nor its criterion.
+_DR_Interrupted(Needle) {
+	Refusal := _DR_Refusal(DigitRow_RegisterBindings)
+	_DR_Check(InStr(Refusal.Message, Needle), "wrong refusal: " . Refusal.Message)
+	_DR_Check(!A_IsCritical, "a refused registration left the thread critical")
+	_DR_CheckCriterionReleased()
+	_DR_Check(DigitRow_BindingSource() == 0, "a refused registration issued a source")
+}
+
+_DR_reentered() {
+	Nested := ""
+	Again(Binding, Rank) {
+		if Rank == 1
+			Nested := _DR_Refusal(DigitRow_RegisterBindings).Message
+	}
+	_DR_During(Again)
+	_DR_Interrupted("lost its original ownership")
+	_DR_Check(InStr(Nested, "was reentered"), "the second registration was not named: " . Nested)
+}
+
+_DR_replaced() {
+	Records := []
+	Replace(Binding, Rank) {
+		Records.Push(Binding)
+		if Rank == 2
+			Records[1]["down"].DefineProp("Call", {call: _DR_Nothing})
+	}
+	_DR_During(Replace)
+	_DR_Interrupted("did not complete all bindings")
+}
+
+_DR_slot_replaced() {
+	DigitRow_RegisterBindings()
+	Source := DigitRow_BindingSource()
+	Slot := DigitRow_CaptureBinding(Source, 0x02)["up"]
+	Slot.DefineProp("Call", {call: _DR_Nothing})
+	_DR_Check(DigitRow_CaptureBinding(Source, 0x03) == 0, "a source with a replaced callback still answered")
+	Slot.DeleteProp("Call")
+	_DR_Check(DigitRow_BindingSource() == 0, "the source came back with the callback")
+}
+
 try {
 	_DR_%A_Args[5]%()
 	FileAppend("PASS digit-row", "*")
