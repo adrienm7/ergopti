@@ -81,7 +81,8 @@ local function with_owner(body)
 	end)
 end
 
-helpers.describe("languages that wait for their words", function()
+--- What is wanted, and what the menu is told of it.
+local function waiting_cases()
 	helpers.it("says which words come, which are in no version, and tells the menu at each change", function()
 		with_owner(function(owner, state)
 			helpers.assert_eq(owner.waiting(), { coming = {}, missing = {} }, "nothing is wanted yet")
@@ -130,7 +131,10 @@ helpers.describe("languages that wait for their words", function()
 			helpers.assert_eq(state.changes, 0, "nothing waited before, nothing waits now")
 		end)
 	end)
+end
 
+--- What a download that fails, or a layer that is off, leaves to do.
+local function retry_cases()
 	helpers.it("asks again later for what failed, once however many downloads fail, and tells the reason once", function()
 		with_owner(function(owner, state)
 			owner.follow({ "fr", "en" }, {})
@@ -167,4 +171,9 @@ helpers.describe("languages that wait for their words", function()
 			helpers.assert_eq(#state.fetches, 1)
 		end)
 	end)
+end
+
+helpers.describe("languages that wait for their words", function()
+	waiting_cases()
+	retry_cases()
 end)

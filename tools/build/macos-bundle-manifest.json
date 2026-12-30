@@ -83,7 +83,7 @@
 		{
 			"group": "word-list-sources",
 			"reason": "The word lists the word files, the npm package and the hotstring import advice are built from; a computer downloads the word files of its languages instead.",
-			"patterns": ["ergoptia/src/common/dictionary/data/dictionaries/??.txt"]
+			"patterns": ["**/common/dictionary/data/dictionaries/??.txt"]
 		},
 		{
 			"group": "debug-symbols",

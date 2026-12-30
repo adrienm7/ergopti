@@ -151,7 +151,9 @@ local function register_shown_row_cases()
 			helpers.assert_eq(row, { label = "menu.hotstrings.dictionary.words_coming", disabled = true })
 		end)
 	end)
+end
 
+local function register_saved_row_cases()
 	helpers.it("saves a switch or a choice, publishes every setting and redraws", function()
 		local function press(path) return function(drawn) return drawn.feature_rows[path]().action() end end
 		for _, case in ipairs({ { press(SEND), "correct_send", false }, { press(COMPLETION), "completion", true }, { press(LEARN), "learn", false },
@@ -220,6 +222,7 @@ end
 
 helpers.describe("dictionary menu rows, exactly (macOS)", function()
 	register_shown_row_cases()
+	register_saved_row_cases()
 	register_refused_write_cases()
 end)
 
