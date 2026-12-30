@@ -1,0 +1,892 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": ["{metrics}/src/windows/engine/reader/**/*.ahk"],
+			"tests": [
+				"{metrics}/tests/windows/unit/**/*.ahk",
+				"{ai.package}/tests/windows/unit/api/test_token_crypto_receiving.ahk",
+				"{ergoptia.windows}/tests/unit/core/fs/sqlite/test_query_failure.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/reload/test_worker_identity.ahk",
+				"{ergoptia.windows}/tests/unit/core/process/shell_runner/test_worker_spawn_args_are_strings.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_{profile_ownership,range_*,reading_preferences,script_outcomes,warm_hosts}.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/windows/test_{app_picker_generation,bounded_focus_snapshot}.ahk",
+				"{ergoptia.windows}/tests/unit/diagnostics/ui/healthcheck/test_owner_snapshots.ahk",
+				"{hotstrings}/tests/windows/unit/engine/catalogue/test_count_units.ahk",
+				"{hotstrings}/tests/windows/unit/engine/engine/test_fire_log_{callable_replacement,privacy,suspend_boundary}.ahk",
+				"{keyboard.package}/tests/windows/unit/engine/keys/test_timings_config.ahk",
+				"{ergoptia.windows}/tests/unit/menu/test_{category_off_rule,command_deferral,live_apply}.ahk",
+				"{ergoptia.windows}/tests/unit/onboarding/test_metrics_path.ahk",
+				"{ergoptia.windows}/tests/unit/platform/input/dispatch/test_{hotpath_*,phase_stats}.ahk",
+				"{ergoptia.windows}/tests/unit/platform/input/test_keyboard_hook_guard.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/migration/test_{keystats_migration_read_refusal,native_write,open_refusal}.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/persistence/test_{shortcuts_types,snapshot_obsolete_parent,typed_producers}.ahk",
+				"{packages}/features/shortcuts/tests/windows/unit/engine/test_keepawake_session_parity.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/ledger_catalog.ahk",
+			"source": "Data := Buffer(592)",
+			"original": "592",
+			"replacement": "593",
+			"reason": "the native record is 592 bytes long, so nothing reads or writes the byte after it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/ledger_catalog.ahk",
+			"source": "if (NumGet(Data, 0, \"UInt\") & 0x10) && Name != \".\" && Name != \"..\" {",
+			"original": "0x10",
+			"replacement": "17",
+			"reason": "the added bit admits a read-only file, whose path followed by data.sql is absent and adds no ledger"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Pending := Buffer(0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "one byte is never more than the first read needs, so the reserve is either grown to that read or already its exact size"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "if Pending.Size < Required",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "a reserve that is exactly full would only be sized again, and keeps its bytes"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Pending.Size := Min(KLRRebuildConst.MAX_FRAME_BYTES + Count, Max(Required, Max(1, Pending.Size * 2)))",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the floor of the reserve is under what the read already requires, or adds a spare byte"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Pending.Size := Min(KLRRebuildConst.MAX_FRAME_BYTES + Count, Max(Required, Max(1, Pending.Size * 2)))",
+			"original": "*",
+			"replacement": "/",
+			"reason": "half the old reserve is under what the read already requires, which is then the size taken"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Pending.Size := Min(KLRRebuildConst.MAX_FRAME_BYTES + Count, Max(Required, Max(1, Pending.Size * 2)))",
+			"original": "2",
+			"replacement": "3",
+			"reason": "only the spare room of the reserve changes, and nothing reads it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "_KLR_RebuildFrameScan(StrGet(Pending, -Complete, \"UTF-8\"), Start, Start + Complete, Index)",
+			"original": "-",
+			"replacement": "",
+			"reason": "the read blanked every NUL, so a length that stops at one reads the same bytes"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Sleep(-1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "any negative pause answers the waiting messages and returns at once"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "if SubStr(Match[0], 1, 2) = \"--\" {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the pattern is one group, so the whole match and its group are the same text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Index[\"commit\"] := ByteCursor + StrPut(Match[0], \"UTF-8\") - 1",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the pattern is one group, so the whole match and its group are the same text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Index[\"commit\"] := ByteCursor + StrPut(Match[0], \"UTF-8\") - 1",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "a commit line holds ASCII alone, one byte per character in every encoding"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "Buf := Buffer(Size + 4)",
+			"original": "4",
+			"replacement": "5",
+			"reason": "only a spare byte after the closing mark changes, and nothing reads it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "StrPut(Closer, Buf.Ptr + Size, 4, \"UTF-8\")",
+			"original": "4",
+			"replacement": "5",
+			"reason": "the longest closing mark fills four bytes with its end, so a wider limit writes nothing more"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/frames.ahk",
+			"source": "StrPut(Closer, Buf.Ptr + Size, 4, \"UTF-8\")",
+			"original": "\"UTF-8\"",
+			"replacement": "\"\"",
+			"reason": "a closing mark holds ASCII alone, the same bytes in every ANSI code page"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "static Shape := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only tested with IsObject, which refuses either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Position += Found.Len[0]",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the length of the name is shorter than the match and the rest of the match opens no other table, so the next search finds the same one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Quoted := \"\"",
+			"original": "Quoted := \"\"",
+			"replacement": "",
+			"reason": "a concatenation to a variable never set starts from an empty text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Sql := \"\"",
+			"original": "Sql := \"\"",
+			"replacement": "",
+			"reason": "a concatenation to a variable never set starts from an empty text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Sql .= \"`n\" . Statement",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"reason": "every statement before the line break ends with a semicolon, so SQLite reads the same statements"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if update.Get(\"changed\", false)",
+			"original": "update.Get(\"changed\", false)",
+			"replacement": "(true)",
+			"reason": "with no tail and no change, the test above has already answered whenever a snapshot is pending, so the list replaced is empty"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if update.Get(\"changed\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "an update without the key is unchanged, and the test above has then answered whenever a snapshot is pending, so the list replaced is empty"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "candidate := 0",
+			"original": "candidate := 0",
+			"replacement": "",
+			"reason": "each of the three branches below assigns the candidate or leaves the function before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "candidate := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "each of the three branches below assigns the candidate or leaves the function before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Failure := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only tested with IsObject, which refuses either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if !KLRCache.disposable",
+			"original": "!KLRCache.disposable",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "the same test follows the block and gives the same store"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Age := -1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "either negative age is outside the interval, so a date that cannot be read is due for a save"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "old_db := 0",
+			"original": "old_db := 0",
+			"replacement": "",
+			"reason": "the first statement of the block below assigns it before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "old_db := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the first statement of the block below assigns it before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if !loaded_snapshot.Get(\"ok\", false) || loaded_snapshot.Get(\"size\", -1) < loaded_offset",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the default is compared with an offset, which is never negative, and either number is below it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if (n <= 1)",
+			"original": "(n <= 1)",
+			"replacement": "(false)",
+			"reason": "an empty text makes the loop below run zero times, and the function ends with the same answer"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if (n <= 1)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "an empty text makes the loop below run zero times, and the function ends with the same answer"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "sql_buf := Buffer(n, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "StrPut writes every byte of the buffer before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "pstmt_buf := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "a pointer is eight bytes long, so nothing reads or writes the byte after it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "pstmt_buf := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "each round writes the pointer before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "ptail_buf := Buffer(8, 0)",
+			"original": "8",
+			"replacement": "9",
+			"reason": "a pointer is eight bytes long, so nothing reads or writes the byte after it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "ptail_buf := Buffer(8, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "each round writes the pointer before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "NumPut(\"Ptr\", 0, ptail_buf, 0)",
+			"original": "NumPut(\"Ptr\", 0, ptail_buf, 0)",
+			"replacement": "",
+			"reason": "the tail left by the round before is never past the current position, and the tests below read such a tail as they read none"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "NumPut(\"Ptr\", 0, ptail_buf, 0)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "a tail of 1 is never past the current position, and the tests below read such a tail as they read none"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "\"Int\",  -1,",
+			"original": "1",
+			"replacement": "2",
+			"reason": "SQLite reads up to the final NUL for any negative length"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "remaining := remaining_bytes > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the loop runs only while bytes remain, so the count is never zero"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "? StrGet(cur, remaining_bytes, \"UTF-8\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the loop runs only while bytes remain, so this branch is never taken"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "CommentEnd := InStr(Text, LineComment ? \"`n\" : \"*/\", true, CommentAt + 2)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "neither a line break nor the end of a comment has a letter, so case changes nothing"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Guard := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only tested with IsObject, which refuses either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "seen_paths[sql_path] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the path is read, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Columns[StrLower(Column[\"name\"])] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the presence of the column is read, never its value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "&& !KLR_LedgerFileIsSame(snapshot, KLRCache.ledger_snapshots.Get(sql_path, 0)) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the comparison refuses whatever is not a Map, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "pending_snapshot := pending.Get(\"snapshot\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the comparison refuses whatever is not a Map, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if !KLR_LedgerFileIsSame(snapshot, tail.Get(\"snapshot\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the comparison refuses whatever is not a Map, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if (KLRCache.pending_snapshots.Count > 0 && !changed)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "with nothing pending and no change, every ledger has its published size, so the answer built below is the same one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Decoded := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only tested with is Array, which refuses either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Success := false",
+			"original": "Success := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "the only assignment of the block above is its last statement, so whatever threw left the false it began with"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "LastDevice := \"\"",
+			"original": "LastDevice := \"\"",
+			"replacement": "",
+			"reason": "read only once a cursor is held, and the first page has assigned it by then"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "LastDevice := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "read only once a cursor is held, and the first page has assigned it by then"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "LastId := 0",
+			"original": "LastId := 0",
+			"replacement": "",
+			"reason": "read only once a cursor is held, and the first page has assigned it by then"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "LastId := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read only once a cursor is held, and the first page has assigned it by then"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": ". \"WHERE 1=1\" . _KLR_DateScope(Dates, \"t.date\") . \" \"",
+			"original": "\"WHERE 1=1\"",
+			"replacement": "\"\"",
+			"reason": "what follows then joins the condition of an inner join, which keeps the same rows"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "for Op, Row in Map(\"INSERT\", \"NEW\", \"DELETE\", \"OLD\", \"UPDATE\", \"OLD\") {",
+			"original": "\"OLD\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "an update takes its own list of two rows and never reads this one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "OwnsTransaction := false",
+			"original": "OwnsTransaction := false",
+			"replacement": "",
+			"occurrence": 2,
+			"reason": "the function returns at the next statement, and nothing reads it after"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "OwnsTransaction := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "the function returns at the next statement, and nothing reads it after"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "OwnsTransaction := false",
+			"original": "OwnsTransaction := false",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "the function returns at the next statement, and nothing reads it after"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "OwnsTransaction := false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 4,
+			"reason": "the function returns at the next statement, and nothing reads it after"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": ". \"AND context=\" . accepted_marker . date_scope . \" \"",
+			"original": "\" \"",
+			"replacement": "\"\"",
+			"reason": "an empty list of days has already returned, so the text before it ends with a quote or a parenthesis, after which SQLite needs no space"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "events := KL_JsonDecode(KLR_RowValue(row, \"events_json\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is JSON, so both decode to an empty Map, which is not an Array"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if !(row is Map)",
+			"original": "!(row is Map)",
+			"replacement": "(false)",
+			"reason": "the next test reads a missing context from whatever is not a Map, and answers the same"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if (KLR_RowValue(row, \"context\", \"\") != KLWConst.LLM_ACCEPTED_METRICS_SOURCE)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is the accepted source"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if IsNumber(RawDeletes)",
+			"original": "IsNumber(RawDeletes)",
+			"replacement": "(true)",
+			"reason": "a text that is not a number makes Number throw, which leaves the count at zero"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "try metadata := JsonParse(KLR_RowValue(row, \"metadata_json\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "neither text is JSON, so both leave an empty Map"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "source_kind := KLR_RowValue(row, \"source_kind\", \"typing\")",
+			"original": "\"typing\"",
+			"replacement": "\"\"",
+			"reason": "only compared with the two other kinds, and neither text is one of them"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": ". \")\" . _KLR_DateScope(Dates, \"t.date\") . \";\")",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "the text ends the only statement given to SQLite, which needs no final semicolon"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": ". CursorWhere . \" ORDER BY k.device_id,k.event_id LIMIT \" . PAGE_ROWS . \";\"",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "the text ends the only statement given to SQLite, which needs no final semicolon"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": ". \" ORDER BY t.device_id, t.id LIMIT \" . PAGE_ROWS . \";\")",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "the text ends the only statement given to SQLite, which needs no final semicolon"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "\"DELETE FROM \" . tbl . \" WHERE 1=1\" . Scope . \";\")",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "the text ends the only statement given to SQLite, which needs no final semicolon"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "\"DELETE FROM \" . tbl . \" WHERE 1=1\" . DateScope . KLR_ReplayScopeSql(tbl) . \";\")",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "the text ends the only statement given to SQLite, which needs no final semicolon"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "\"DELETE FROM \" . tbl . \" WHERE 1=1\" . DateScope . KLR_ReplayScopeSql(tbl, false) . \";\")",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "the text ends the only statement given to SQLite, which needs no final semicolon"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "if !KLR_ExecAggregateStep(db, \"clear \" . tbl, \"DELETE FROM \" . tbl . \" WHERE 1=1\" . DateScope . \";\")",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "the text ends the only statement given to SQLite, which needs no final semicolon"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "return KLR_ExecAggregateStep(db, \"window-title-cap\", \"DELETE FROM agg_app_day_titles WHERE title NOT IN (SELECT t.title FROM agg_app_day_titles AS t WHERE t.device_id = agg_app_day_titles.device_id AND t.date = agg_app_day_titles.date AND t.app = agg_app_day_titles.app ORDER BY (t.c + t.ms) DESC LIMIT \" . KLWConst.TITLE_CAP_PER_APP_DAY . \")\" . _KLR_DateScope(Dates, \"agg_app_day_titles.date\") . \";\")",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "the text ends the only statement given to SQLite, which needs no final semicolon"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/db.ahk",
+			"source": "Rows := SQLite_Query(db, \"SELECT os FROM devices WHERE device_id=\" . SQLite_Q(DeviceId) . \";\")",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "the text ends the only statement given to SQLite, which needs no final semicolon"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/ngrams.ahk",
+			"source": "Sorted := \"\"",
+			"original": "Sorted := \"\"",
+			"replacement": "",
+			"reason": "at least one entry is left here, so the loop concatenates to the variable, which starts from an empty text, before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/ngrams.ahk",
+			"source": "Typed := \"\"",
+			"original": "Typed := \"\"",
+			"replacement": "",
+			"reason": "the contract names at least one family, so the loop concatenates to the variable, which starts from an empty text, before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/ngrams.ahk",
+			"source": "Final := \"\"",
+			"original": "Final := \"\"",
+			"replacement": "",
+			"reason": "the contract names at least one family, so the loop concatenates to the variable, which starts from an empty text, before it is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Text := Count ? StrGet(Buf, -Count, \"UTF-8\") : \"\"",
+			"original": "-",
+			"replacement": "",
+			"reason": "every NUL byte of the piece was blanked, and StrGet stops at the same byte for a length to respect and a length not to pass"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Executable := StrGet(Buf.Ptr + PrefixBytes, -(Count - PrefixBytes), \"UTF-8\") . Ledger[\"carry\"]",
+			"original": "-",
+			"replacement": "",
+			"reason": "every NUL byte of the piece was blanked, and StrGet stops at the same byte for a length to respect and a length not to pass"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Carry := PrefixBytes ? StrGet(Buf, -PrefixBytes, \"UTF-8\") : \"\"",
+			"original": "-",
+			"replacement": "",
+			"reason": "every NUL byte of the piece was blanked, and StrGet stops at the same byte for a length to respect and a length not to pass"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Text := Count ? StrGet(Buf, -Count, \"UTF-8\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a frame that ended at or before the cursor was skipped above, so a piece always has a byte"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Days[Row[\"date\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the days that are keys are read, never their value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Days[Day] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "only the days that are keys are read, never their value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Days[Day] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "only the days that are keys are read, never their value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Written := false",
+			"original": "Written := false",
+			"replacement": "",
+			"reason": "the last statement of the block assigns it, and a failure before that leaves the function"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Written := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the last statement of the block assigns it, and a failure before that leaves the function"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Resume := Ledger[\"cursor\"] + (Ledger[\"carry\"] = \"\" ? 0 : StrPut(Ledger[\"carry\"], \"UTF-8\") - 1)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a text that waits ends with a line break or a COMMIT, so it is never this word, and an empty one counts for no byte either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Reason := \"\"",
+			"original": "Reason := \"\"",
+			"replacement": "",
+			"reason": "the block below assigns it whether it answers or throws an Error, and anything else thrown leaves the function"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Reason := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the block below assigns it whether it answers or throws an Error, and anything else thrown leaves the function"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "if !Ledger[\"finished\"] && StrCompare(Ledger[\"frontier\"], Boundary) > 0",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "days compare by their text, so the one put in place is the day already there"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "&& StrCompare(Header[1], Ledger[\"frontier\"]) < 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "days compare by their text, so the one put in place is the day already there"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "&& StrCompare(Header[1], Ledger[\"frontier\"]) < 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "days compare by their text, so the one put in place is the day already there"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "if StrCompare(Boundary, Previous) < 0",
+			"original": "StrCompare(Boundary, Previous) < 0",
+			"replacement": "(true)",
+			"reason": "no day is after a boundary and up to an earlier or equal one, so the added query, on tables the schema always creates, only reads and gives an empty list"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "if StrCompare(Boundary, Previous) < 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "no day is after a boundary and up to an earlier or equal one, so the added query, on tables the schema always creates, only reads and gives an empty list"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "if StrCompare(Boundary, Previous) < 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "no day is after a boundary and up to an earlier or equal one, so the added query, on tables the schema always creates, only reads and gives an empty list"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/rebuild.ahk",
+			"source": "Loop Files KLR_RebuildCheckpointPath(md) . \".stage.*\", \"F\"",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "a file loop without a mode lists files only"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/cache.ahk",
+			"source": "\"SELECT value FROM klr_cache_meta WHERE key=\" . SQLite_Q(Key) . \";\")",
+			"original": "\";\"",
+			"replacement": "\"\"",
+			"reason": "the text ends the only statement given to SQLite, which needs no final semicolon"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/cache.ahk",
+			"source": "EndOffset := Row.Get(\"end_offset\", -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "either negative offset is refused below"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/cache.ahk",
+			"source": "SnapshotSize := Row.Get(\"size\", -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "an offset of zero or more is above either negative size, and is refused below"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/cache.ahk",
+			"source": "if (Current[\"volume\"] != Row.Get(\"volume\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the ledger on disk gives a number, which equals neither text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/cache.ahk",
+			"source": "|| (Current[\"index_high\"] != Row.Get(\"index_high\", \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the ledger on disk gives a number, which equals neither text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/cache.ahk",
+			"source": "|| (Current[\"index_low\"] != Row.Get(\"index_low\", \"\")) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the ledger on disk gives a number, which equals neither text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/cache.ahk",
+			"source": "else if KLR_LedgerFileIsSame(Row, snapshots.Get(LedgerPath, 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the comparison refuses whatever is not a Map, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/cache.ahk",
+			"source": "Consumed := snapshots.Get(LedgerPath, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the comparison refuses whatever is not a Map, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/cache.ahk",
+			"source": "Seen[Found[1]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "only the days that are keys are read, never their value"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/manifest.ahk",
+			"source": "App := Snapshot.Get(\"app\", \"\"), Day := Snapshot.Get(\"day\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "a missing day is refused either way, since neither text is a date"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/manifest.ahk",
+			"source": "Value := Snapshot.Get(Field, \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a missing value is refused either way, since neither text is an integer"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/manifest.ahk",
+			"source": "KLR_AddCapturedForegroundTime(Manifest, Snapshot, StartDate := \"\", EndDate := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "days are digits, which sort before this word, so it bounds nothing, as no end does"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/manifest.ahk",
+			"source": "KLR_AddLiveForegroundTime(manifest, start_date := \"\", end_date := \"\", Now := unset) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "days are digits, which sort before this word, so it bounds nothing, as no end does"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/manifest.ahk",
+			"source": "if (StartDate != \"\" && StrCompare(Day, StartDate) < 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a first day is empty or a date, never this word, and a day is never before an empty text, so nothing more is left out either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/manifest.ahk",
+			"source": "if (start_date != \"\" && StrCompare(date_str, start_date) < 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a first day is empty or a date, never this word, and a day is never before an empty text, so nothing more is left out either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/manifest.ahk",
+			"source": "if (raw_json = \"\" || raw_json = \"{}\")",
+			"original": "\"{}\"",
+			"replacement": "\"\"",
+			"reason": "an empty object is then parsed, adds nothing, and gives the same answer"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/manifest.ahk",
+			"source": "if (raw_json = \"\" || raw_json = \"[]\")",
+			"original": "\"[]\"",
+			"replacement": "\"\"",
+			"reason": "an empty array is then parsed, adds nothing, and gives the same answer"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/manifest.ahk",
+			"source": ". \" (device_id,date,app,media_id,sum_ms,count,max_ms,tap_count,hold_count)\"",
+			"original": "\" (device_id,date,app,media_id,sum_ms,count,max_ms,tap_count,hold_count)\"",
+			"replacement": "\"\"",
+			"reason": "the values are selected in the order of the columns of the table"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/reader/cache.ahk",
+			"source": "Version := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "read only when the format query throws and the image is rejected, and then only compared with the older format, which differs from both texts"
+		}
+	]
+}

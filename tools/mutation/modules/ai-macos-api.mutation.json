@@ -151,6 +151,13 @@
 			"reason": "reset passes this mark together with an empty text: after_private finds no common prefix between the empty text and any mark, so it stores an empty mark and an empty visible text."
 		},
 		{
+			"file": "{ai.package}/src/macos/engine/api/context.lua",
+			"source": "if not start then M.reset(state); return end",
+			"original": "M.reset(state)",
+			"replacement": "do end",
+			"reason": "last_start is nil only for an empty text, which returned above: the first codepoint always starts a sequence, and invalid UTF-8 raises before this line."
+		},
+		{
 			"file": "{ai.package}/src/macos/adapters/managed_ollama_daemon.lua",
 			"source": "if type(task) == \"table\" then",
 			"original": "type(task) == \"table\"",
@@ -4935,6 +4942,22 @@
 			"original": "type(on_fail) == \"function\"",
 			"replacement": "true",
 			"reason": "protected_call ignores a non-function callback, so the guard is redundant"
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not entry_current() then report_acquisition(false); return false, false end",
+			"original": "report_acquisition(false)",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The reuse block is entered only when on_acquired is not a function: the report then only sets its own flag, and warmup returns at once."
+		},
+		{
+			"file": "{ai.package}/src/macos/engine/api/ollama.lua",
+			"source": "if not entry_current() then report_acquisition(false); return false, false end",
+			"original": "report_acquisition(false)",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "With a function on_acquired the reuse test stops at its first operand, so nothing runs between the check above it and this one, which compare the same variables of the module; without one the report calls nobody."
 		},
 		{
 			"file": "{ai.package}/src/macos/engine/api/network_env.lua",

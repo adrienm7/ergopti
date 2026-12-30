@@ -5560,7 +5560,7 @@
 	"ui_typing.maintenance_purge": "Wyczyść",
 	"ui_typing.maintenance_purge_title": "Usuń wszystkie metryki na każdym urządzeniu synchronizującym ten folder metryk",
 	"ui_typing.maintenance_confirm_export": "Skopiować wszystkie metryki do folderu Pobrane?",
-	"ui_typing.maintenance_confirm_purge": "Usunąć wszystkie metryki na każdym urządzeniu? Tej operacji nie można cofnąć.",
+	"ui_typing.maintenance_confirm_purge": "Usunąć wszystkie metryki na każdym urządzeniu? Pliki już wyeksportowane i kopie pozostawione w dawnym folderze kopii bezpieczeństwa nie zostaną usunięte. Tej operacji nie można cofnąć.",
 	"ui_typing.maintenance_confirm": "Potwierdź",
 	"ui_typing.maintenance_cancel": "Anuluj",
 	"ui_typing.maintenance_pending": "Najpierw zapisywanie najnowszych metryk…",

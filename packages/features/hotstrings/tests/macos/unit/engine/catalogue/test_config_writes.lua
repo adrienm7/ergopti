@@ -77,6 +77,34 @@ local unowned = {
 	'[rolls]\ncolor.x = 1\n',
 }
 
+helpers.describe("hotstrings config: changes that once blocked the file", function()
+	helpers.it("refuses a tooltip choice that is no truth value, and still saves the next change", function()
+		with_config({}, function(Config, world)
+			world.init()
+			helpers.assert_eq(Config.set_override("rolls", nil, "show_tooltip", true), true)
+			local before = read(world.path)
+			for _, value in ipairs({ "[", "a\nb", "true", 1, {} }) do
+				helpers.assert_eq(Config.set_override("rolls", nil, "show_tooltip", value), false, tostring(value))
+				helpers.assert_eq(read(world.path), before, "nothing is written")
+			end
+			helpers.assert_eq(Config.get_user_override("rolls", nil), { show_tooltip = true })
+			helpers.assert_eq(Config.set_override("rolls", nil, "color", "#111111"), true, "the file still takes a change")
+		end)
+	end)
+
+	helpers.it("changes a category whose header carries a note, and keeps the note", function()
+		for _, header in ipairs({ "[rolls] # mine", "[rolls]# mine", '[rolls.ct]  # a "note" [x]' }) do
+			with_config({ overrides = header .. '\ncolor = "#111111"\n' }, function(Config, world)
+				world.init()
+				local section = header:find("rolls.ct", 1, true) and "ct" or nil
+				helpers.assert_eq(Config.set_override("rolls", section, "color", "#222222"), true, header)
+				helpers.assert_eq(read(world.path), header .. '\ncolor = "#222222"\n')
+				helpers.assert_eq(Config.clear_override("rolls", section, "color"), true, header)
+			end)
+		end
+	end)
+end)
+
 helpers.describe("hotstrings config: what a change writes", function()
 	helpers.it("writes each field in its stored form under its own table", function()
 		with_config({}, function(Config, world)

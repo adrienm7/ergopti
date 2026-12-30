@@ -2220,7 +2220,7 @@
 		},
 		{
 			"id": "log-vocabulary-census",
-			"ordinal": 1204,
+			"ordinal": 1205,
 			"name": "the log vocabulary census counts each hand-typed value per driver and refuses what it cannot place",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-log-vocabulary-census.cjs"],
@@ -2228,7 +2228,7 @@
 		},
 		{
 			"id": "parity-census",
-			"ordinal": 1211,
+			"ordinal": 1212,
 			"name": "the parity census says which campaigns cover each area and how far it drifted since",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-parity-census.cjs"],
@@ -2236,7 +2236,7 @@
 		},
 		{
 			"id": "mutation-shell",
-			"ordinal": 1215,
+			"ordinal": 1216,
 			"name": "the shell mutation lane keeps a mutated installer off the machine and counts only the checks that run it",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-mutation-shell.cjs"],
@@ -2244,7 +2244,7 @@
 		},
 		{
 			"id": "format-java",
-			"ordinal": 1229,
+			"ordinal": 1230,
 			"name": "Java files are formatted by their own Prettier in the folders that opted in, and left alone elsewhere",
 			"cmd": "node",
 			"args": ["tools/test/test-format-java.cjs"],
@@ -2252,7 +2252,7 @@
 		},
 		{
 			"id": "import-addresses",
-			"ordinal": 1239,
+			"ordinal": 1240,
 			"name": "no tool gives import() a file path, which only Windows refuses",
 			"cmd": "node",
 			"args": ["tools/test/test-import-addresses.cjs"],
@@ -2260,7 +2260,7 @@
 		},
 		{
 			"id": "quiet-grep-pipes",
-			"ordinal": 1242,
+			"ordinal": 1243,
 			"name": "no script with pipefail pipes a command into grep -q, which misses a word now and then",
 			"cmd": "node",
 			"args": ["tools/test/test-quiet-grep-pipes.cjs"],
@@ -2268,7 +2268,7 @@
 		},
 		{
 			"id": "ci-apt-steps",
-			"ordinal": 1355,
+			"ordinal": 1356,
 			"name": "no CI step installs Ubuntu packages under the time limit of a test",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-apt-steps.cjs"],
@@ -2276,7 +2276,7 @@
 		},
 		{
 			"id": "gate-failures",
-			"ordinal": 1356,
+			"ordinal": 1357,
 			"name": "a red gate is compared with the base failure by failure, and one that names none stops the push",
 			"cmd": "node",
 			"args": ["tools/test/test-gate-failures.cjs"],
@@ -2284,7 +2284,7 @@
 		},
 		{
 			"id": "check-outputs",
-			"ordinal": 1357,
+			"ordinal": 1358,
 			"name": "a red JS check is excused only when it says nothing the base does not say",
 			"cmd": "node",
 			"args": ["tools/test/test-check-outputs.cjs"],
@@ -2292,7 +2292,7 @@
 		},
 		{
 			"id": "wine-batches",
-			"ordinal": 1358,
+			"ordinal": 1359,
 			"name": "a Windows test file that silences the keyboard under Wine shares its process with none",
 			"cmd": "node",
 			"args": ["tools/test/test-wine-batches.cjs"],
@@ -2300,7 +2300,7 @@
 		},
 		{
 			"id": "merge-check-scans",
-			"ordinal": 1359,
+			"ordinal": 1360,
 			"name": "the record of what the checks read is merged check by check, and what a side never saw is judged again",
 			"cmd": "node",
 			"args": ["tools/test/test-merge-check-scans.cjs"],
@@ -2308,7 +2308,7 @@
 		},
 		{
 			"id": "ci-network-retry",
-			"ordinal": 1360,
+			"ordinal": 1361,
 			"name": "a Git read of a workflow is tried again when the network fails",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-network-retry.cjs"],
@@ -2316,7 +2316,7 @@
 		},
 		{
 			"id": "ci-voiceover-setup",
-			"ordinal": 1362,
+			"ordinal": 1363,
 			"name": "a hosted Mac is prepared for VoiceOver again after a stuck Control Center",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
@@ -2324,7 +2324,7 @@
 		},
 		{
 			"id": "ci-branch-run",
-			"ordinal": 1465,
+			"ordinal": 1466,
 			"name": "a branch run executes only what its changes reach, names the reds of dev and proves nothing else",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-branch-run.cjs"],
@@ -2332,7 +2332,7 @@
 		},
 		{
 			"id": "js-push-base",
-			"ordinal": 1467,
+			"ordinal": 1468,
 			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-base.cjs"],
@@ -2340,7 +2340,7 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1472,
+			"ordinal": 1473,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],

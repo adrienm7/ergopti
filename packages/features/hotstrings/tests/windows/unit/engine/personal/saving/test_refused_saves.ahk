@@ -292,7 +292,8 @@ _PRS_BadMetadata() {
 	Body(Path, Logged) {
 		AssertEqual("a=a:", _PFR_Text(ReadPersonalToml(true)))
 		Said := _PRS_Take(Logged)
-		AssertTrue(InStr(Said, "PersonalToml: Metadata source in 'FILE' is not admitted: ") == 1 && InStr(Said, "Editor publication will refuse malformed source."), Said)
+		AssertTrue(InStr(Said, "PersonalHotstrings: Line(s) 2 of a hotstring file cannot be read") == 1
+			&& InStr(Said, " | PersonalToml: Metadata source in 'FILE' is not admitted: ") > 1 && InStr(Said, "Editor publication will refuse malformed source."), Said)
 		ReadPersonalToml(true, 0, "x = 1`nx = 2")
 		AssertEqual("", _PRS_Take(Logged), "a text being checked says nothing")
 	}

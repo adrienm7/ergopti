@@ -1530,6 +1530,12 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 		}
 		if Covered
 			continue
+		; A table that keeps its value keeps its headers too: as a new row it would be
+		; declared twice, and the whole save refused.
+		Original := _TOML_DocumentLookup(Document, Parts)
+		if Original["found"] && TOML_SameValue(Original["value"], Desired["value"])
+				&& !_TOML_ConfigPathDropped(Parts, Dropped)
+			continue
 		SectionParts := []
 		loop Parts.Length - 1
 			SectionParts.Push(Parts[A_Index])

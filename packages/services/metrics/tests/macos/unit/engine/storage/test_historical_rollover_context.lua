@@ -47,6 +47,15 @@ local function with_owner(scenario)
 	end)
 end
 
+--- The devices with raw rows, this one last, as the whole rebuild asks for them.
+local function recorded(state)
+	local devices = {}
+	for name in pairs(state.raw) do if name ~= "device" then devices[#devices + 1] = name end end
+	table.sort(devices)
+	devices[#devices + 1] = "device"
+	return devices
+end
+
 local function with_rebuild(scenario)
 	with_owner(function(facts, manager, state, export)
 		local publish = value(manager.ingest_once, "_publish_rebuilt_partitions")
@@ -228,7 +237,7 @@ helpers.describe("historical rebuild ownership", function()
 			state.raw.device = { 1, 9 }
 			state.ledgers["owned/device/data.sql"] = ledger
 			helpers.assert_eq(cutoffs(db, "device"), nil)
-			helpers.assert_eq(rebuild(db), false)
+			helpers.assert_eq(rebuild(db, recorded(state)), false)
 			helpers.assert_eq(db.deletes, 0)
 		end)
 	end)
@@ -245,7 +254,7 @@ helpers.describe("historical rebuild ownership", function()
 				set_device_id = function() end, reset_batch = function() end, settle_contexts = function() return true end, flush = function() return true end,
 				walk_typing = function() walked = walked + 1 end })
 			helpers.assert_eq(assert(cutoffs(db, "device")), {})
-			helpers.assert_eq(rebuild(db), true, "a legacy restart must not refuse the rebuild forever")
+			helpers.assert_eq(rebuild(db, recorded(state)), true, "a legacy restart must not refuse the rebuild forever")
 			helpers.assert_true(db.deletes > 0, "the partition was rebuilt")
 			helpers.assert_eq(walked, 4, "every retained typing row is replayed")
 		end)
@@ -527,7 +536,7 @@ helpers.describe("historical rebuild ownership", function()
 		with_rebuild(function(_, rebuild, _, db, state)
 			state.raw.foreign, state.raw.device = { 1 }, { 1 }
 			state.ledgers["owned/by_device/foreign/data.sql"] = batch(insert(1, "x", nil, nil, "'foreign'"))
-			helpers.assert_eq(rebuild(db), false)
+			helpers.assert_eq(rebuild(db, recorded(state)), false)
 			helpers.assert_eq(db.deletes, 0)
 		end)
 	end)
@@ -624,7 +633,7 @@ helpers.describe("historical rebuild ownership", function()
 			value(value(rebuild, "_typing_replay_cutoffs"), "_paths").data_sql_path = state.path
 			state.ledgers[state.path] = batch(insert(1)) .. marker .. batch(insert(9))
 			state.write(state.ledgers[state.path])
-			helpers.assert_eq(rebuild(db), false, "missing foreign authority must refuse the full init rebuild")
+			helpers.assert_eq(rebuild(db, recorded(state)), false, "missing foreign authority must refuse the full init rebuild")
 			helpers.assert_eq(db.deletes, 0)
 			helpers.assert_eq(db.revision, "1")
 			local old_context = db.context
@@ -647,7 +656,7 @@ helpers.describe("historical rebuild ownership", function()
 			helpers.assert_eq(db.view_revision, 1, "a completed partial refresh still invalidates dashboard snapshots")
 			helpers.assert_eq(current, { Editor = { cur_word = "old-local" } })
 
-			helpers.assert_eq(rebuild(db), true, "the old revision still permits a complete migration retry")
+			helpers.assert_eq(rebuild(db, recorded(state)), true, "the old revision still permits a complete migration retry")
 			helpers.assert_eq(current, { Editor = { cur_word = "repaired-local" } })
 			helpers.assert_eq(state.publish(db), true)
 			helpers.assert_eq(db.revision, "6")

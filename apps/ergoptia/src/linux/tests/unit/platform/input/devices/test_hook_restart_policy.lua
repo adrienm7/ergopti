@@ -202,7 +202,7 @@ helpers.describe("hook restart policy: what the log says", function()
 			helpers.assert_eq(lines[1].level, "error")
 			helpers.assert_contains(lines[1].text, cause[2])
 			helpers.assert_contains(lines[1].text, string.format("%.1f s", BACKOFF[1] / 1000), "the pause, in seconds")
-			helpers.assert_contains(lines[1].text, "1 of " .. #BACKOFF, "the attempt it announces")
+			helpers.assert_contains(lines[1].text, "attempt 1 of " .. #BACKOFF, "the attempt it announces")
 		end
 	end)
 
@@ -218,7 +218,7 @@ helpers.describe("hook restart policy: what the log says", function()
 			helpers.assert_eq(lines[1].level, "error")
 			helpers.assert_contains(lines[1].text, failure[2])
 			helpers.assert_contains(lines[1].text, string.format("%.1f s", BACKOFF[2] / 1000))
-			helpers.assert_contains(lines[1].text, "2 of " .. #BACKOFF)
+			helpers.assert_contains(lines[1].text, "(2 of " .. #BACKOFF)
 		end
 	end)
 
