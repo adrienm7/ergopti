@@ -3515,6 +3515,20 @@
 			"original": "sameColumn",
 			"replacement": "false",
 			"reason": "Boxes of one column count as pointing right, so x1 is already the right edge this branch computes."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-phone-parity.cjs",
+			"source": "(!best || name.length > best.length)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "Two rules that own one path and are as long as each other are both that path's start of that length: the same rule."
+		},
+		{
+			"file": "{tools.codegen}/settings/codegen-phone-parity.cjs",
+			"source": "const match = /^([a-z_]+)\\/([^#]+)#(.+)$/.exec(cell.evidence || '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text has the shape of an evidence, so a cell without one is refused with the same words."
 		}
 	]
 }
