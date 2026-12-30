@@ -168,6 +168,11 @@ test('each list is written between its marks, whatever was there', () => {
 	);
 });
 
+test('each list is given with the present text of its file', async () => {
+	for (const { file, now } of await require(LISTS).lists())
+		assert.equal(now, fs.readFileSync(at(file), 'utf8'), file);
+});
+
 test('a README without its two marks in order is refused, and nothing is written', () => {
 	for (const text of ['no mark', `${END}\n${BEGIN}`, `before ${END}`, `${BEGIN} alone`]) {
 		const refused = lists(text);

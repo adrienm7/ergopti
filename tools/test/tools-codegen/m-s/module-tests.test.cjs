@@ -79,3 +79,15 @@ test('the shared files come first, then the tests, each by its name', () => {
 		['a_shared.ahk', 'z_shared.ahk', 'test_a.ahk', 'test_b.ahk']
 	);
 });
+
+test('two tests of one name keep the order Git gives', () => {
+	const twice = ['a', 'b'].map((group) =>
+		PACKAGE.replace('/group/', `/${group}/`).concat('/tests/windows/unit/test_a.ahk')
+	);
+	const text = run({ listed: twice }).exports.render();
+	const included = [...text.matchAll(/^#Include (.*)$/gm)].map(([, file]) => file);
+	assert.deepEqual(
+		included.map((file) => file.split('/').at(-6)),
+		['a', 'b']
+	);
+});

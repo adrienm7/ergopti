@@ -3491,13 +3491,6 @@
 		{
 			"file": "{tools.codegen}/codegen-module-tests.cjs",
 			"source": ".sort((left, right) => isTest(left) - isTest(right) || (left.name < right.name ? -1 : 1));",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Two modules never keep a test of one name: the name holds the module, and Git lists a file once."
-		},
-		{
-			"file": "{tools.codegen}/codegen-module-tests.cjs",
-			"source": ".sort((left, right) => isTest(left) - isTest(right) || (left.name < right.name ? -1 : 1));",
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
@@ -3593,14 +3586,7 @@
 			"source": "if (start === -1 || end < start) throw new Error(`${file}: no place for the features (${BEGIN})`);",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "The two marks are different texts, so they never start at one place."
-		},
-		{
-			"file": "{tools.codegen}/site/codegen-user-feature-lists.cjs",
-			"source": "const now = fs.readFileSync(absolute(file), 'utf8');",
-			"original": "'utf8'",
-			"replacement": "''",
-			"reason": "An empty encoding gives a buffer, which finds, cuts and prints the same UTF-8 text."
+			"reason": "Neither mark is the start of the other, so they are found at one place only when both are missing, which is refused before."
 		}
 	]
 }
