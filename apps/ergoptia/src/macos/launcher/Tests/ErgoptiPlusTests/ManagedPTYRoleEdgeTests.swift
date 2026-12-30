@@ -68,6 +68,21 @@ final class ManagedPTYRoleEdgeTests: XCTestCase {
 		XCTAssertEqual(end(try started.get()).prefix(3), [7, 7, 1])
 	}
 
+	/// While its reader rests, a full guardian has nothing to do: it waits, whatever the terminal still holds.
+	func testAGuardianSleepsWhileNobodyReadsALongOutput() throws {
+		let size = 400_000, turns = 6, rest = LauncherTimings.testGuardianSettle.seconds * Double(turns)
+		var shown = 0
+		let used = try ProcessorTime.ofChildren {
+			let role = try self.guardian(try self.request("head -c \(size) /dev/zero\n") + self.now)
+			for _ in 0..<turns { usleep(LauncherTimings.testGuardianSettle.microseconds) }
+			var bytes = [UInt8](repeating: 0, count: 65_536)
+			while case let count = Darwin.read(role.output, &bytes, bytes.count), count > 0 { shown += count }
+			XCTAssertEqual(self.end(role).prefix(4), [0, 0, 1, size])
+		}
+		XCTAssertEqual(shown, size)
+		XCTAssertLessThan(used, rest / 2)
+	}
+
 	func testBytesThatEndNoWordStopNothing() throws {
 		let role = try guardian(try request("echo ran > \"$HOME/ran\"; sleep 0.5; exit 7\n") + now)
 		LeaseGuardianFixture.until("the installer runs") { ran() }

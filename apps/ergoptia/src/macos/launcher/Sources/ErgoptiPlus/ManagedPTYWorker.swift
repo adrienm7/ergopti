@@ -628,8 +628,10 @@ enum ManagedPTYWorker {
 					delivered = false; output.removeAll(); cancelled = true
 				}
 			}
+			// A terminal nothing can be read from yet, for want of room, would end every wait at once.
+			let hasRoom = output.count < 65_536
 			var events = [pollfd(fd: controlDescriptor, events: Int16(POLLIN), revents: 0),
-				pollfd(fd: eof ? -1 : master, events: Int16(POLLIN), revents: 0),
+				pollfd(fd: eof || !hasRoom ? -1 : master, events: Int16(POLLIN), revents: 0),
 				pollfd(fd: output.isEmpty ? -1 : STDOUT_FILENO, events: Int16(POLLOUT), revents: 0)]
 			_ = Darwin.poll(&events, nfds_t(events.count), pollMilliseconds)
 		}
