@@ -49,16 +49,13 @@ end
 local function report(sources, desktop, desktop_reason)
 	local note_unmeasured = require("core.ui.engine.display_server").is_wayland() and Logger.info or Logger.warn
 	if not sources.pointer then
-		note_unmeasured(LOG, "Metrics: pointer distance is not measured in this session "
-			.. "(no X11 cursor position; Wayland exposes none to a client).")
+		note_unmeasured(LOG, "Metrics: pointer distance is not measured in this session (no X11 cursor position; Wayland exposes none to a client).")
 	end
 	if not desktop then
-		Logger.warn(LOG, "Metrics: desktop changes are not measured in this session "
-			.. "(no X11 desktop and no workspace interface: %s).", tostring(desktop_reason))
+		Logger.warn(LOG, "Metrics: desktop changes are not measured in this session (no X11 desktop and no workspace interface: %s).", tostring(desktop_reason))
 	end
 	if not sources.topology then
-		note_unmeasured(LOG, "Metrics: window topology is not measured in this session "
-			.. "(no X11 window geometry; Wayland exposes none to a client).")
+		note_unmeasured(LOG, "Metrics: window topology is not measured in this session (no X11 window geometry; Wayland exposes none to a client).")
 	end
 end
 
