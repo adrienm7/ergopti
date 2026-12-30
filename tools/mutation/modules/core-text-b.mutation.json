@@ -331,6 +331,20 @@
 			"reason": "The missing value raises inside parse_lines' pcall, which refuses the document with the same empty result."
 		},
 		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if value_depth > 0 or value_quote ~= nil then value_depth, value_quote = RecordScanner.advance(line, 0, nil) end",
+			"original": "value_depth > 0 or value_quote ~= nil",
+			"replacement": "true",
+			"reason": "Every assignment is then read twice. The test only spares that work: a value that opened nothing opens nothing when its line is read again."
+		},
+		{
+			"file": "{ergoptia.shared}/core/text/engine/toml_codec/reader.lua",
+			"source": "if value_depth > 0 or value_quote ~= nil then value_depth, value_quote = RecordScanner.advance(line, 0, nil) end",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "A depth is never negative, so every assignment is then read twice. The test only spares that work: a value that opened nothing opens nothing when its line is read again."
+		},
+		{
 			"file": "{ergoptia.shared}/core/text/engine/toml_codec/codec.lua",
 			"source": "if saved and ((saved.value == v and (v ~= 0 or 1 / saved.value == 1 / v))",
 			"original": "1",
