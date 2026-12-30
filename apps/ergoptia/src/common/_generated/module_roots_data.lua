@@ -189,6 +189,7 @@ return {
 		{ path = "ai/engine", kind = "folder", sources = { "packages/services/ai/src/macos/engine" } },
 		{ path = "clipboard", kind = "folder", sources = { "packages/services/clipboard/src/macos" } },
 		{ path = "ai/data", kind = "folder", sources = { "packages/services/ai/src/macos/data" } },
+		{ path = "ai/ui", kind = "folder", sources = { "packages/services/ai/src/macos/ui" } },
 	},
 	linux = {
 		{ path = "layouts/adapters/input_source_group_worker.lua", kind = "file", sources = { "packages/layout/layouts/src/linux/adapters/input_source_group_worker.lua" } },
@@ -249,5 +250,6 @@ return {
 		{ path = "metrics/ui", kind = "folder", sources = { "packages/services/metrics/src/linux/ui" } },
 		{ path = "ai/engine", kind = "folder", sources = { "packages/services/ai/src/linux/engine" } },
 		{ path = "clipboard", kind = "folder", sources = { "packages/services/clipboard/src/linux" } },
+		{ path = "ai/ui", kind = "folder", sources = { "packages/services/ai/src/linux/ui" } },
 	},
 }

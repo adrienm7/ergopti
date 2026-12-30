@@ -417,9 +417,6 @@
 		"apps/ergoptia/src/extensions/ergopti-demo/shortcuts/menu.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/linux/ai/ui/menu/llm.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/linux/core/crypto/crypto.lua": {
 			"slash": 1
 		},
@@ -719,9 +716,6 @@
 		"apps/ergoptia/src/linux/updater/ui/changelog/bridge.lua": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/core/crypto/crypto.lua": {
 			"slash": 1
 		},
@@ -976,9 +970,6 @@
 		},
 		"apps/ergoptia/src/windows/Ergoptia.ahk": {
 			"slash": 5
-		},
-		"apps/ergoptia/src/windows/ai/ui/model_browser/init.ahk": {
-			"slash": 2
 		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
 			"slash": 2
@@ -2051,6 +2042,9 @@
 		"packages/services/ai/src/linux/engine/prediction/engine.lua": {
 			"slash": 2
 		},
+		"packages/services/ai/src/linux/ui/menu/llm.lua": {
+			"slash": 1
+		},
 		"packages/services/ai/src/macos/engine/bridge.lua": {
 			"slash": 1
 		},
@@ -2078,6 +2072,9 @@
 		"packages/services/ai/src/macos/engine/prediction/engine.lua": {
 			"slash": 1
 		},
+		"packages/services/ai/src/macos/ui/menu/models/manager.lua": {
+			"slash": 1
+		},
 		"packages/services/ai/src/windows/engine/api/common.ahk": {
 			"slash": 1
 		},
@@ -2101,6 +2098,9 @@
 		},
 		"packages/services/ai/src/windows/graph_off.ahk": {
 			"slash": 1
+		},
+		"packages/services/ai/src/windows/ui/model_browser/init.ahk": {
+			"slash": 2
 		},
 		"packages/services/ai/tests/common/unit/api_model_listing_vectors.json": {
 			"slash": 2

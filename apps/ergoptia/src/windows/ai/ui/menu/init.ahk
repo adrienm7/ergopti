@@ -1,7 +1,7 @@
 ﻿; ai/ui/menu/init.ahk
 
 ; ==============================================================================
-; MODULE: LLM Tray — Initialisation
+; MODULE: LLM Tray — Initialization
 ; DESCRIPTION:
 ; Bootstraps the LLM tray module at script load. Reads persisted user
 ; preferences (passed in as a Map from ErgoptiPlus's main config loader),
@@ -28,7 +28,7 @@
 
 ; ======================================
 ; ======================================
-; ======= 1/ Tray Initialisation =======
+; ======= 1/ Tray Initialization =======
 ; ======================================
 ; ======================================
 

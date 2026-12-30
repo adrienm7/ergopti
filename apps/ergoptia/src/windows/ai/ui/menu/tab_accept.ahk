@@ -12,7 +12,7 @@
 ;
 ; FEATURES & RATIONALE:
 ; 1. Tab outside a prediction: when no tooltip offers text, Tab passes through
-;    to the active app — the user keeps the OS-native Tab behaviour everywhere
+;    to the active app — the user keeps the OS-native Tab behavior everywhere
 ;    except when actively reviewing a prediction.
 ; 2. Cycle wraps around: Up past the first slot loops to the last, and Down
 ;    past the last loops back to the first — feels snappier than a hard stop

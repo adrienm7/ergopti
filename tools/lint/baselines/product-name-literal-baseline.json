@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 2271,
-		"total": 10662,
-		"app": 10097,
+		"total": 10661,
+		"app": 10096,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -1029,12 +1029,6 @@
 		"apps/ergoptia/src/linux/vendor/fetch_vendor.sh": {
 			"app": 1
 		},
-		"apps/ergoptia/src/macos/ai/ui/menu/init.lua": {
-			"app": 2
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
 			"app": 1
 		},
@@ -1945,9 +1939,6 @@
 		"apps/ergoptia/src/macos/vendor/remap-runtime/manifest.json": {
 			"app": 7,
 			"reverse_dns": 1
-		},
-		"apps/ergoptia/src/windows/ai/ui/menu/init.ahk": {
-			"app": 2
 		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
 			"app": 1
@@ -3459,6 +3450,12 @@
 		"packages/services/ai/src/macos/engine/runtimes/mtplx_python/pyproject.toml": {
 			"app": 1
 		},
+		"packages/services/ai/src/macos/ui/menu/init.lua": {
+			"app": 2
+		},
+		"packages/services/ai/src/macos/ui/menu/models/manager.lua": {
+			"app": 1
+		},
 		"packages/services/ai/src/windows/engine/agent/action.ahk": {
 			"app": 2
 		},
@@ -3476,6 +3473,9 @@
 		},
 		"packages/services/ai/src/windows/engine/prediction/request_latency.ahk": {
 			"app": 1
+		},
+		"packages/services/ai/src/windows/ui/menu/init.ahk": {
+			"app": 2
 		},
 		"packages/services/ai/tests/common/unit/agent_vectors.json": {
 			"app": 4
@@ -4838,7 +4838,7 @@
 			"app": 1
 		},
 		"tools/lint/baselines/log-vocabulary-free-form-baseline.json": {
-			"app": 10
+			"app": 9
 		},
 		"tools/lint/lint-conventions.js": {
 			"app": 1

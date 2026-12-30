@@ -17,7 +17,7 @@
 ---    facade; this module only asks, reports and reloads.
 --- 3. Deferred Report: the outcome arrives from a task callback, where no
 ---    modal dialog may run, so the report goes through the timer scheduler.
---- 4. A Cancelled Prompt Is Not An Error: closing the administrator prompt
+--- 4. A Canceled Prompt Is Not An Error: closing the administrator prompt
 ---    changes nothing and shows nothing.
 --- 5. Service Repair: « Réparer le service » (MRT-004) asks and reports the
 ---    same way for an installed runtime whose service is not loaded, with its
@@ -60,7 +60,7 @@ local REASON = require("keyboard.adapters.runtime.install").REASON
 --- The outcomes an attempt journal records.
 M.OUTCOME = { RUNNING = "running", FAILED = "failed", INSTALLED = "installed", CANCELLED = "cancelled" }
 
--- The sentence of each outcome a later launch reports. Each key is spelt whole.
+-- The sentence of each outcome a later launch reports. Each key is spelled whole.
 local OUTCOME_TEXT = {
 	running = "karabiner.owned_install.previous.interrupted",
 	failed = "karabiner.owned_install.previous.failed",
@@ -82,7 +82,7 @@ local FAILED_TEXT_BY_REASON = {
 }
 
 -- The localized sentence of each refusal; a reason outside the table reads as
--- unexpected. Each key is spelt whole, so the translation audit sees it in use.
+-- unexpected. Each key is spelled whole, so the translation audit sees it in use.
 local REASON_TEXT = {
 	[REASON.LAUNCHER] = "karabiner.owned_runtime_reason.launcher",
 	[REASON.REFUSED] = "karabiner.owned_runtime_reason.refused",
@@ -120,7 +120,7 @@ function M.reason_sentence(reason)
 end
 
 -- The two offers: their facade operation, their texts and their log wording.
--- Each key is spelt whole, so the translation audit sees every one in use.
+-- Each key is spelled whole, so the translation audit sees every one in use.
 local OFFERS = {
 	install = { operation = "install_owned_runtime", name = "install", texts = {
 		title = "karabiner.owned_install.title", body = "karabiner.owned_install.body",
@@ -414,7 +414,7 @@ function M.open_update(remap, permission_due)
 end
 
 --- The sentence a later launch shows for an earlier attempt, or nil when that
---- attempt needs none (cancelled at the prompt: the plain offer is right).
+--- attempt needs none (canceled at the prompt: the plain offer is right).
 --- @param attempt table|nil Journal record { count, outcome }.
 --- @return string|nil key Translation key.
 function M.attempt_text(attempt)

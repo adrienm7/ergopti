@@ -197,7 +197,7 @@ end
 --- @param informative string
 --- @param default string
 --- @param secure boolean|nil Hide what is typed (a key).
---- @return string|nil text Trimmed, nil when cancelled.
+--- @return string|nil text Trimmed, nil when canceled.
 local function ask(message, informative, default, secure)
 	local ok_label = i18n.get("button.ok")
 	local ok, button, typed = pcall(dialog.text_prompt, message, informative, default or "",
@@ -486,7 +486,7 @@ function M.rows(ctx)
 	for _, id in ipairs(data.view_order()) do receipts[id] = capture_view(id) end
 	return ServerMenu.rows({
 		order = data.view_order(), servers = data.view_servers(), detected = data.detected(),
-		-- A pause greys nothing (EDD-1): only the AI off, an unreadable pause or
+		-- A pause grays nothing (EDD-1): only the AI off, an unreadable pause or
 		-- verdicts a pause holds without current evidence leave the rows inert.
 		result = data.result, sweeping = data.is_sweeping(),
 		inert = not admitted(ctx) or not ai_enabled(ctx) or data.is_held(),
