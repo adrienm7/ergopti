@@ -74,7 +74,7 @@ _SPSS_DismissedWhileStarting() {
 	Claim := _SpotlightClaimDismiss(State, 1, Timer)
 	AssertTrue(Claim["ok"] == true && Claim["pending"] == true, "the start is told to give up")
 	AssertEqual("1 0", Claim["generation"] . " " . Claim["receipt"])
-	AssertEqual("cancelling 1 0 0 0,0,0,0", _SPSS_StateText(State))
+	AssertEqual("canceling 1 0 0 0,0,0,0", _SPSS_StateText(State))
 	AssertFalse(_SpotlightClaimStart(State, Timer)["ok"])
 	AssertFalse(_SpotlightClaimDismiss(State, 1, Timer)["ok"])
 	AssertFalse(_SpotlightPublishStart(State, 1, Map(), _SPSS_Data(), Timer), "it is never shown")
