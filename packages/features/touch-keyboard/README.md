@@ -65,6 +65,9 @@ npm receives `src/node/index.js` (`listEmoji`, `searchEmoji` and `LANGUAGES`) an
   its name as written, then `|` and its words when `words.txt` lacks that language.
 - `emoji/license.txt`: the license of these files, which each application carries.
 - `emoji.json`: the emojis most people write the most, and the names of the groups and of the skin tones.
+- `tuning.json`: the numbers both keyboards are tuned by (distances, delays, limits), with a few short lists.
+- `texts.json`: the texts both keyboards show outside of the settings; a word in braces is filled by the code. Android
+  compiles these two files, and `codegen-phone-constants-swift.cjs` writes them as constants of Swift.
 - `mail.json`: how many of the e-mail addresses typed are kept, and the domains offered after an « @ ».
 - `gestures.json`: what fingers that move together, and a key that writes nothing under Shift or AltGr, may do.
 - `shapes.json`: the keyboards one can choose, the keys of each row by their place (`KeyboardEvent.code`), the signs

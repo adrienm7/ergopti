@@ -21,7 +21,7 @@ public struct Area: Sendable {
 /// layout therefore knows a board. The data are those of the Android keyboard, and the rules those of Big.java.
 public struct BigBoard: Decodable, Sendable {
 	/// The sides as a layout names them, clockwise from the top.
-	public static let sides = ["n", "ne", "e", "se", "s", "sw", "w", "nw"]
+	public static let sides = Tuning.Big.sides
 
 	enum Shape: String, Decodable, Sendable {
 		case rectangle, hexagon, disc, sector
@@ -54,17 +54,17 @@ public struct BigBoard: Decodable, Sendable {
 
 	/// The nearest side with a letter is meant, when it is at most this far from where the finger went, in eighths of a
 	/// turn: a side without a letter gives its angle to its neighbors, but a slide the other way is only a touch that slipped.
-	private static let near = 2.0
+	private static let near = Double(Tuning.Big.near)
 	/// Where the letter of a side is written, from the middle of its key, as a share of half the key.
-	private static let rim: Float = 0.7
-	private static let corner: Float = 0.78
-	private static let tight: Float = 0.62
+	private static let rim = Float(Tuning.Big.rim)
+	private static let corner = Float(Tuning.Big.corner)
+	private static let tight = Float(Tuning.Big.tight)
 	/// Between two rows, a finger is this many times surer than between two columns.
-	private static let upright: Float = 2
+	private static let upright = Float(Tuning.Big.upright)
 	/// Half the space between two sectors, in columns.
-	private static let gap: Float = 0.02
+	private static let gap = Float(Tuning.Big.gap)
 	/// The share of the space bar that the key which changes the keyboard takes, where iOS shows none of its own.
-	private static let globe: Float = 0.3
+	private static let globe = Float(Tuning.Big.globe)
 
 	public let columns, rows: Float
 	/// Where the keys of the right hand begin, or 0 when both hands share the keys.
@@ -284,7 +284,7 @@ public struct BigBoard: Decodable, Sendable {
 		}
 	}
 
-	private static let space: UInt16 = 0x20
+	private static let space = " ".utf16.first!
 
 	private func seat(_ code: String, _ side: Double?) -> SIMD2<Float> {
 		let middle = SIMD2(Float(BigBoard.number(code)) * BigBoard.apart, 0)

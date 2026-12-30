@@ -90,7 +90,7 @@ final class KeyboardView extends View {
 	private String third = THIRDS[0];
 	static final int HOLD_MS = Shared.Defaults.HOLD;
 	/** How round the keys are, and the space between keys and between rows, in dp. */
-	static final int ROUND = 6,
+	static final int ROUND = Shared.Tuning.KEYBOARD_ROUND,
 		SPACE = 4,
 		LINES = 4;
 
@@ -222,12 +222,12 @@ final class KeyboardView extends View {
 
 	/** Whether the user draws words and this field takes some: asked once for each field, so that a key costs nothing more. */
 	boolean drawable;
-	private static final int TRACE = 128;
+	private static final int TRACE = Shared.Tuning.KEYBOARD_TRACE;
 	/** How far from its beginning a trace draws a word, in keys: nearer, it is a tap that slipped. */
 	private static final float LEFT = .8f;
 	/** How wide the trace is drawn, in dp. */
-	private static final float INK = 6;
-	private static final int SEEN = 170;
+	private static final float INK = Shared.Tuning.KEYBOARD_INK;
+	private static final int SEEN = Shared.Tuning.KEYBOARD_SEEN;
 
 	Host host;
 	private final Handler hand = new Handler();
@@ -332,9 +332,9 @@ final class KeyboardView extends View {
 	/** The digits of a keyboard. */
 	static final int NUMBERS = 10;
 	/** The buttons of the bar share its width, each wide enough for a finger; fewer of them when it is too narrow. */
-	private static final int TOOL_LEAST = 40;
+	private static final int TOOL_LEAST = Shared.Tuning.KEYBOARD_TOOL_LEAST;
 	/** The picture of a suggestion, a captured screen most often, for its height. */
-	private static final float PICTURE_WIDE = 1.5f;
+	private static final float PICTURE_WIDE = Shared.Tuning.KEYBOARD_PICTURE_WIDE;
 	/** The names of their settings, made once: the bar asks for all of them at each drawing. */
 	private static final String[] TOOL_SETTINGS = new String[TOOLS.length];
 
@@ -374,7 +374,7 @@ final class KeyboardView extends View {
 	boolean quiet;
 	static final String QUIET = "quiet";
 	/** The button that hides the keyboard is the one of every day: at the corner, wider, with the color of a command. */
-	private static final int HIDE_WIDTH = 54,
+	private static final int HIDE_WIDTH = Shared.Tuning.KEYBOARD_HIDE_WIDTH,
 		/** The other buttons at the ends of the bar: as wide as a key, but for a finger at least, and never as wide as it. */
 		END_WIDTH = 38,
 		END_WIDEST = 46,
@@ -384,7 +384,7 @@ final class KeyboardView extends View {
 	private float restFrom, restTo;
 	/** Fingers that landed together: a gesture, or fast typing once they lift one after the other. */
 	private final List<Finger> group = new ArrayList<Finger>();
-	private static final int TOGETHER_MS = 70,
+	private static final int TOGETHER_MS = Shared.Tuning.KEYBOARD_TOGETHER_MS,
 		TAP_MS = 260,
 		LIFT_MS = 80,
 		SWIPE_DP = 26;
@@ -603,7 +603,7 @@ final class KeyboardView extends View {
 	private void more(final Board.Key k, Spoken.Part key) {
 		if (k.kind == Board.BACK) key.does.add(
 			new Spoken.Part(
-				"Effacer le mot",
+				Shared.Texts.KEYBOARD_DELETE_WORD,
 				key.place,
 				new Runnable() {
 					public void run() {
@@ -883,7 +883,7 @@ final class KeyboardView extends View {
 		TIP_GAP_AS_KEYS = "tipGapAsKeys",
 		TIP_GAP = "tipGap";
 	/** About the narrowest suggestion and what parts it from the next one, in dp. */
-	private static final int TIP_NARROW = 40;
+	private static final int TIP_NARROW = Shared.Tuning.KEYBOARD_TIP_NARROW;
 
 	/** How many suggestions the bar may show at most: no more words are worth looking for. */
 	int holds() {
@@ -1066,11 +1066,11 @@ final class KeyboardView extends View {
 	private int nearAims;
 
 	/** A key of the letters is never made narrower than this, in dp, by the margins of the middle. */
-	private static final int KEY_LEAST = 26,
+	private static final int KEY_LEAST = Shared.Tuning.KEYBOARD_KEY_LEAST,
 		/** A narrower space bar has its sign: no name could be read there. */
 		NAMED = 60;
 	/** The height of a usual key, in dp, which the setting « height » changes; that of a big key follows it. */
-	private static final float HEIGHT = 54;
+	private static final float HEIGHT = Shared.Tuning.KEYBOARD_HEIGHT;
 
 	/** The keys, their halves this far apart in key widths: on a whole keyboard, and on one of columns. */
 	private Board board(
@@ -1449,7 +1449,7 @@ final class KeyboardView extends View {
 	 */
 	private final Map<String, Picture[]> recorded = new HashMap<String, Picture[]>();
 	/** More states than a user goes through at once; a dead key makes one of its own. */
-	private static final int MOST_RECORDED = 12;
+	private static final int MOST_RECORDED = Shared.Tuning.KEYBOARD_MOST_RECORDED;
 
 	/** The keys as they stand on the current layer, each one recorded alone: the one under a finger is drawn anew. */
 	private Picture[] keys() {
@@ -1496,7 +1496,7 @@ final class KeyboardView extends View {
 	private int speed = NO_SPEED;
 	/** Its place at the end of the bar, always as wide: the suggestions never move when it changes. */
 	private final RectF speedBox = new RectF();
-	private static final int SPEED_WIDTH = 40,
+	private static final int SPEED_WIDTH = Shared.Tuning.KEYBOARD_SPEED_WIDTH,
 		SPEED_FIGURE = java.util.Arrays.asList(Shared.Statistics.FIGURES_ID).indexOf("speed");
 
 	void speed(int now) {
@@ -1906,7 +1906,7 @@ final class KeyboardView extends View {
 	}
 
 	/** The suggestions that are always seen, and the widest and narrowest a word is written there, by this step, in dp. */
-	private static final int SHOWN = 3,
+	private static final int SHOWN = Shared.Tuning.KEYBOARD_SHOWN,
 		TIP_WIDEST = 210,
 		TIP_LEAST = 34,
 		TIP_STEP = 11,
@@ -2239,16 +2239,16 @@ final class KeyboardView extends View {
 		GLOW_TO = 0xffff3c50;
 	static final String GLOW_TURN = "glowTurn",
 		GLOW_FORCE = "glowForce";
-	static final int GLOW_TURN_USUAL = 8,
+	static final int GLOW_TURN_USUAL = Shared.Tuning.KEYBOARD_GLOW_TURN_USUAL,
 		GLOW_FORCE_USUAL = 60;
 	/** A step each tenth of a second is smooth for so slow a change; it rests a minute after the last touch. */
-	private static final int GLOW_STEP_MS = 100,
+	private static final int GLOW_STEP_MS = Shared.Tuning.KEYBOARD_GLOW_STEP_MS,
 		GLOW_REST_MS = 60000;
 	/** When it glows: only while ★ would write a hotstring, blue and still the rest of the time; or always. */
 	static final String GLOW_WHEN = "glowWhen";
 	static final String[] GLOW_WHENS = Shared.Choices.GLOW_WHEN_ID,
 		GLOW_WHEN_NAMES = Shared.Choices.GLOW_WHEN_NAME;
-	private static final float GLOW_IN_MS = 700;
+	private static final float GLOW_IN_MS = Shared.Tuning.KEYBOARD_GLOW_IN_MS;
 	/** How far its light goes, in dp: a wide one, then a bright one over it. */
 	private static final float[] GLOW_SPREADS = { 12, 5 };
 	/** When the text before the cursor became one that ★ completes; 0 while it is not. */
@@ -2424,7 +2424,7 @@ final class KeyboardView extends View {
 	}
 
 	/** The sizes of the letters of a big key, in dp: that of the touch, and those around it. */
-	private static final int TOUCHED = 27,
+	private static final int TOUCHED = Shared.Tuning.KEYBOARD_TOUCHED,
 		GROUPED = 22,
 		SIGNAL = 54,
 		AROUND = 14,
@@ -2434,7 +2434,7 @@ final class KeyboardView extends View {
 		RING = .25f,
 		GROUP = .84f;
 	/** How much larger the letter that would be written is. */
-	private static final float CHOSEN = 1.2f;
+	private static final float CHOSEN = Shared.Tuning.KEYBOARD_CHOSEN;
 	private final float[] spot = new float[2];
 
 	/** The light that goes over the keys for who has one button; null on every other board. */
@@ -2442,7 +2442,7 @@ final class KeyboardView extends View {
 	/** The suggestions are numbered after all the keys. */
 	private static final int TIPS_FROM = 1000;
 	/** The width of the line around the suggestions it is on, in dp. */
-	private static final float LIT = 3;
+	private static final float LIT = Shared.Tuning.KEYBOARD_LIT;
 
 	/** Whether one button writes here; it is then pressed. */
 	boolean scanned() {
@@ -3082,7 +3082,7 @@ final class KeyboardView extends View {
 	private final List<Finger> line = new ArrayList<Finger>();
 	/** How far a finger goes for a slide, in percent of the smaller side of a big key: farther, a hurried touch slides less. */
 	static final String SLIDES = "bigSlide";
-	static final int SLIDES_USUAL = 28;
+	static final int SLIDES_USUAL = Shared.Tuning.KEYBOARD_SLIDES_USUAL;
 
 	private float slides() {
 		return (prefs().getInt(SLIDES, SLIDES_USUAL) / 100f) * Math.min(unit, rowH);
@@ -3270,13 +3270,13 @@ final class KeyboardView extends View {
 	/** Whether a slide on Space also changes of line, selects with Shift and follows the speed of the finger. */
 	static final String GLIDE_FAR = "glideFar";
 	/** How far the finger slides on Space for one letter, for the first one, and for one line, in dp. */
-	private static final int LETTER_DP = 11,
+	private static final int LETTER_DP = Shared.Tuning.KEYBOARD_LETTER_DP,
 		FIRST_DP = 22,
 		LINE_DP = 28;
 	/** The speed under which each step is one letter, what adds one more to it, in dp by millisecond, and the most of them. */
 	private static final float CALM = .5f,
 		HURRIED = .25f;
-	private static final int MOST_LETTERS = 5;
+	private static final int MOST_LETTERS = Shared.Tuning.KEYBOARD_MOST_LETTERS;
 
 	/** A finger slides on Space: the cursor follows it, letter by letter, then line by line. */
 	private void glide(Finger f, float x, float y) {
@@ -3471,7 +3471,7 @@ final class KeyboardView extends View {
 	}
 
 	/** What the lines between the sides keep of their color. */
-	private static final int FAINT = 90;
+	private static final int FAINT = Shared.Tuning.KEYBOARD_FAINT;
 
 	/** The line of a finger and the letter it would write now. */
 	private void looping(Canvas c, Finger f, int lv) {

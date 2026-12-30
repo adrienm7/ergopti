@@ -39,7 +39,7 @@ const ANEW = 'stays with a page made anew';
 /** The least a keyboard may be: what it does badly too is the part of Android. */
 const BARE = `${APP}.probe/probe.Plain`;
 /** One point of a picture without a format. */
-const BYTES = 4;
+const BYTES = Uint32Array.BYTES_PER_ELEMENT;
 /** The part of the height where any keyboard has keys, above the bar of Android. */
 const FOOT = { from: 0.7, to: 0.88, step: 7 };
 /** A point of the field that no keyboard covers and no bar of Android either, as a share of the height. */

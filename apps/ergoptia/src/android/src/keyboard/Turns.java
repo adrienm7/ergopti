@@ -13,9 +13,9 @@ final class Turns {
 	private static final String LEFT = "left",
 		RIGHT = "right";
 	/** So many slides weigh as much as the straight side one starts with. */
-	private static final int DOUBT = 20;
+	private static final int DOUBT = Shared.Tuning.TURNS_DOUBT;
 	/** Older slides fade once there are this many. */
-	private static final int MEMORY = 200;
+	private static final int MEMORY = Shared.Tuning.TURNS_MEMORY;
 	/** A side never turns more, in eighths of a turn: 18°. */
 	private static final double MOST = .4;
 
@@ -42,7 +42,7 @@ final class Turns {
 		}
 	}
 
-	private static final double SCALE = 1000;
+	private static final double SCALE = Shared.Tuning.TURNS_SCALE;
 
 	/** Whether a text is what save() writes. */
 	static boolean reads(String s) {

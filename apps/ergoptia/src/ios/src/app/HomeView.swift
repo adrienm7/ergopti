@@ -18,7 +18,7 @@ struct HomeView: View {
 				if !asked.isEmpty { FoundRows(asked: asked) } else { menu }
 			}
 			.pageFrame()
-			.searchable(text: $asked, prompt: "Chercher un réglage")
+			.searchable(text: $asked, prompt: Texts.Finder.search)
 			.navigationTitle(Bundle.appName)
 			#if DEBUG
 				// The simulator job opens the keyboard so, without the tests.

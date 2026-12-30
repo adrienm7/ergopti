@@ -1,21 +1,17 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 2211,
-		"total": 21875,
-		"number_constant": 2955,
-		"text": 16209,
-		"word_list": 1049,
+		"files": 2190,
+		"total": 21605,
+		"number_constant": 2798,
+		"word_list": 1044,
+		"text": 16101,
 		"regex": 1662
 	},
 	"files": {
 		"apps/ergoptia/src/android/src/keyboard/Actions.java": {
 			"number_constant": 1,
-			"text": 10,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/android/src/keyboard/Aims.java": {
-			"number_constant": 4
+			"word_list": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/AimsPicture.java": {
 			"number_constant": 1,
@@ -32,12 +28,11 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/BackupPage.java": {
-			"number_constant": 2,
-			"text": 23
+			"number_constant": 1,
+			"text": 16
 		},
 		"apps/ergoptia/src/android/src/keyboard/Big.java": {
-			"number_constant": 3,
-			"word_list": 1
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Board.java": {
 			"number_constant": 3
@@ -52,7 +47,7 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Changes.java": {
-			"text": 15
+			"text": 14
 		},
 		"apps/ergoptia/src/android/src/keyboard/Chooser.java": {
 			"number_constant": 2,
@@ -60,12 +55,11 @@
 			"word_list": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Chords.java": {
-			"text": 1,
-			"word_list": 1
+			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Clavier.java": {
-			"number_constant": 17,
-			"text": 15
+			"number_constant": 1,
+			"text": 12
 		},
 		"apps/ergoptia/src/android/src/keyboard/ClipCell.java": {
 			"number_constant": 3,
@@ -91,7 +85,7 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/ClipPage.java": {
 			"number_constant": 2,
-			"text": 26
+			"text": 20
 		},
 		"apps/ergoptia/src/android/src/keyboard/ClipPictures.java": {
 			"number_constant": 2
@@ -114,7 +108,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Dialogues.java": {
-			"text": 11,
+			"text": 9,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Dictee.java": {
@@ -129,7 +123,7 @@
 			"number_constant": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Emoji.java": {
-			"number_constant": 3,
+			"number_constant": 1,
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/EmojiRows.java": {
@@ -156,7 +150,7 @@
 			"text": 5
 		},
 		"apps/ergoptia/src/android/src/keyboard/Eraser.java": {
-			"number_constant": 6
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Extras.java": {
 			"number_constant": 1,
@@ -169,13 +163,6 @@
 			"number_constant": 2,
 			"text": 2,
 			"word_list": 2
-		},
-		"apps/ergoptia/src/android/src/keyboard/FieldKeys.java": {
-			"number_constant": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/android/src/keyboard/Finder.java": {
-			"number_constant": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Fit.java": {
 			"number_constant": 1
@@ -196,33 +183,21 @@
 		"apps/ergoptia/src/android/src/keyboard/Glide.java": {
 			"number_constant": 3
 		},
-		"apps/ergoptia/src/android/src/keyboard/Guess.java": {
-			"number_constant": 2
-		},
-		"apps/ergoptia/src/android/src/keyboard/Held.java": {
-			"number_constant": 1
-		},
 		"apps/ergoptia/src/android/src/keyboard/HeldPage.java": {
-			"text": 7
-		},
-		"apps/ergoptia/src/android/src/keyboard/HeldUses.java": {
-			"number_constant": 1
+			"text": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/History.java": {
 			"number_constant": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Hotstrings.java": {
-			"number_constant": 2
-		},
-		"apps/ergoptia/src/android/src/keyboard/Ink.java": {
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/KeyShape.java": {
-			"number_constant": 2
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/KeyboardView.java": {
-			"number_constant": 32,
-			"text": 22,
+			"number_constant": 12,
+			"text": 21,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Keylayout.java": {
@@ -243,8 +218,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Learned.java": {
-			"number_constant": 5,
-			"text": 4
+			"number_constant": 5
 		},
 		"apps/ergoptia/src/android/src/keyboard/Lecture.java": {
 			"text": 4
@@ -253,14 +227,13 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Loop.java": {
-			"number_constant": 2
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/LoopFace.java": {
 			"number_constant": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Loops.java": {
-			"text": 11,
-			"word_list": 1
+			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Lying.java": {
 			"word_list": 1
@@ -288,11 +261,7 @@
 			"text": 4
 		},
 		"apps/ergoptia/src/android/src/keyboard/Morse.java": {
-			"number_constant": 4,
 			"text": 1
-		},
-		"apps/ergoptia/src/android/src/keyboard/Motion.java": {
-			"number_constant": 2
 		},
 		"apps/ergoptia/src/android/src/keyboard/Names.java": {
 			"number_constant": 3
@@ -327,7 +296,6 @@
 			"number_constant": 4
 		},
 		"apps/ergoptia/src/android/src/keyboard/Pen.java": {
-			"number_constant": 4,
 			"text": 4
 		},
 		"apps/ergoptia/src/android/src/keyboard/PerApp.java": {
@@ -346,7 +314,6 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Predictor.java": {
-			"number_constant": 3,
 			"regex": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Profiles.java": {
@@ -365,16 +332,13 @@
 		"apps/ergoptia/src/android/src/keyboard/Rows.java": {
 			"number_constant": 1
 		},
-		"apps/ergoptia/src/android/src/keyboard/Scan.java": {
-			"number_constant": 3
-		},
 		"apps/ergoptia/src/android/src/keyboard/Scores.java": {
 			"number_constant": 1,
 			"text": 6,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/SearchBox.java": {
-			"text": 3
+			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Selected.java": {
 			"number_constant": 2,
@@ -402,7 +366,6 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Stage.java": {
-			"number_constant": 3,
 			"text": 10
 		},
 		"apps/ergoptia/src/android/src/keyboard/Stand.java": {
@@ -421,7 +384,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Stroke.java": {
-			"number_constant": 2
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Sum.java": {
 			"number_constant": 1
@@ -433,10 +396,10 @@
 		},
 		"apps/ergoptia/src/android/src/keyboard/ThemePages.java": {
 			"number_constant": 1,
-			"text": 11
+			"text": 4
 		},
 		"apps/ergoptia/src/android/src/keyboard/ThemeText.java": {
-			"number_constant": 2
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/ThemeTile.java": {
 			"number_constant": 2
@@ -447,9 +410,6 @@
 		"apps/ergoptia/src/android/src/keyboard/TryField.java": {
 			"number_constant": 2,
 			"text": 2
-		},
-		"apps/ergoptia/src/android/src/keyboard/Turns.java": {
-			"number_constant": 3
 		},
 		"apps/ergoptia/src/android/src/keyboard/Typed.java": {
 			"number_constant": 1
@@ -464,12 +424,6 @@
 		"apps/ergoptia/src/android/src/keyboard/Vault.java": {
 			"number_constant": 1
 		},
-		"apps/ergoptia/src/android/src/keyboard/Walk.java": {
-			"number_constant": 4
-		},
-		"apps/ergoptia/src/android/src/keyboard/Way.java": {
-			"text": 1
-		},
 		"apps/ergoptia/src/android/src/keyboard/Web.java": {
 			"number_constant": 1,
 			"text": 3,
@@ -479,8 +433,8 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/WordsPage.java": {
-			"number_constant": 3,
-			"text": 22
+			"number_constant": 2,
+			"text": 8
 		},
 		"apps/ergoptia/src/android/tools/bench.cjs": {
 			"number_constant": 3,
@@ -576,27 +530,21 @@
 			"text": 17,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/ios/src/app/BackupView.swift": {
-			"text": 2
-		},
 		"apps/ergoptia/src/ios/src/app/ColorRows.swift": {
 			"number_constant": 2,
 			"text": 1
 		},
 		"apps/ergoptia/src/ios/src/app/HomeView.swift": {
-			"text": 5
+			"text": 4
 		},
 		"apps/ergoptia/src/ios/src/app/HotstringsView.swift": {
 			"text": 2
 		},
 		"apps/ergoptia/src/ios/src/app/KeysView.swift": {
-			"text": 4
+			"text": 1
 		},
 		"apps/ergoptia/src/ios/src/app/LayoutsView.swift": {
 			"text": 5
-		},
-		"apps/ergoptia/src/ios/src/app/LearnedView.swift": {
-			"text": 4
 		},
 		"apps/ergoptia/src/ios/src/app/PictureRow.swift": {
 			"number_constant": 1,
@@ -609,8 +557,7 @@
 			"text": 7
 		},
 		"apps/ergoptia/src/ios/src/app/SettingsPageView.swift": {
-			"number_constant": 1,
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Addresses.swift": {
 			"number_constant": 1
@@ -623,14 +570,13 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Board.swift": {
-			"number_constant": 8,
 			"text": 4
 		},
 		"apps/ergoptia/src/ios/src/core/ClipRules.swift": {
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Clips.swift": {
-			"number_constant": 5
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Drawn.swift": {
 			"number_constant": 6
@@ -647,12 +593,6 @@
 		"apps/ergoptia/src/ios/src/core/Glide.swift": {
 			"number_constant": 5
 		},
-		"apps/ergoptia/src/ios/src/core/Hotstrings.swift": {
-			"number_constant": 2
-		},
-		"apps/ergoptia/src/ios/src/core/KeyboardModel.swift": {
-			"number_constant": 9
-		},
 		"apps/ergoptia/src/ios/src/core/Keylayout.swift": {
 			"number_constant": 3
 		},
@@ -665,9 +605,6 @@
 		},
 		"apps/ergoptia/src/ios/src/core/Names.swift": {
 			"number_constant": 1
-		},
-		"apps/ergoptia/src/ios/src/core/Palette.swift": {
-			"number_constant": 19
 		},
 		"apps/ergoptia/src/ios/src/core/Settings.swift": {
 			"number_constant": 1
@@ -682,9 +619,6 @@
 		"apps/ergoptia/src/ios/src/core/TipWidths.swift": {
 			"number_constant": 2
 		},
-		"apps/ergoptia/src/ios/src/core/Typist.swift": {
-			"number_constant": 7
-		},
 		"apps/ergoptia/src/ios/src/core/Voice.swift": {
 			"number_constant": 1
 		},
@@ -692,8 +626,7 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/keyboard/ClipPage.swift": {
-			"number_constant": 4,
-			"text": 18
+			"number_constant": 4
 		},
 		"apps/ergoptia/src/ios/src/keyboard/EmojiFont.swift": {
 			"number_constant": 1
@@ -708,21 +641,17 @@
 			"text": 3
 		},
 		"apps/ergoptia/src/ios/src/keyboard/KeyboardViewController.swift": {
-			"text": 8
+			"text": 7
 		},
 		"apps/ergoptia/src/ios/src/keyboard/LayoutPage.swift": {
 			"number_constant": 2,
 			"text": 2
-		},
-		"apps/ergoptia/src/ios/src/keyboard/OfferView.swift": {
-			"number_constant": 8
 		},
 		"apps/ergoptia/src/ios/src/keyboard/PageView.swift": {
 			"number_constant": 4,
 			"text": 3
 		},
 		"apps/ergoptia/src/ios/src/keyboard/TipsBar.swift": {
-			"number_constant": 6,
 			"text": 3
 		},
 		"apps/ergoptia/src/ios/src/shared/Feedback.swift": {
@@ -733,10 +662,10 @@
 		},
 		"apps/ergoptia/src/ios/src/shared/KeyboardView.swift": {
 			"number_constant": 27,
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/ios/src/shared/Look.swift": {
-			"text": 13
+			"text": 11
 		},
 		"apps/ergoptia/src/ios/src/shared/Pace.swift": {
 			"number_constant": 1,
@@ -747,7 +676,6 @@
 			"word_list": 2
 		},
 		"apps/ergoptia/src/ios/tools/run-simulator.mjs": {
-			"number_constant": 1,
 			"text": 2,
 			"word_list": 2
 		},
@@ -2767,7 +2695,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/macos/keyboard/adapters/runtime/owner.lua": {
-			"text": 25
+			"text": 24
 		},
 		"apps/ergoptia/src/macos/keyboard/adapters/runtime/owner_ports.lua": {
 			"text": 3
@@ -5747,9 +5675,6 @@
 		"packages/features/dictionary/src/android/engine/KeyNeighbours.java": {
 			"number_constant": 3
 		},
-		"packages/features/dictionary/src/android/engine/KeySearch.java": {
-			"number_constant": 1
-		},
 		"packages/features/dictionary/src/android/engine/LearnedHost.java": {
 			"number_constant": 1
 		},
@@ -5761,9 +5686,6 @@
 		},
 		"packages/features/dictionary/src/android/engine/WordEngine.java": {
 			"number_constant": 5
-		},
-		"packages/features/dictionary/src/ios/engine/Context.swift": {
-			"number_constant": 2
 		},
 		"packages/features/dictionary/src/ios/engine/KeyNeighbours.swift": {
 			"number_constant": 4
@@ -6365,7 +6287,7 @@
 			"text": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/runtime/owner.lua": {
-			"text": 25
+			"text": 24
 		},
 		"packages/features/keyboard/src/macos/adapters/runtime/owner_ports.lua": {
 			"text": 3

@@ -7,14 +7,14 @@ public struct KeyMotion: Sendable {
 	}
 
 	/// How long a key moves once its finger has left, in seconds.
-	static let lasts = 0.18
+	static let lasts = Double(Tuning.Motion.lastsMs) / 1000
 	/// Keys that may move at once: more fingers than that lift within the time of one.
-	private static let most = 8
+	private static let most = Tuning.Motion.most
 	/// How much smaller a key becomes, how strong its color stays, and how far its wave goes, in points.
-	private static let smaller = 0.12
-	private static let strong = 0.59
-	public static let far = 9.0
-	private static let line = 2.0
+	private static let smaller = Tuning.Motion.smaller
+	private static let strong = Tuning.Motion.strong
+	public static let far = Double(Tuning.Motion.far)
+	private static let line = Double(Tuning.Motion.line)
 
 	/// A key that moves, by its place on the board.
 	private struct Struck {

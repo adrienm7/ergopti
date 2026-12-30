@@ -37,9 +37,9 @@ M.RECENTS_LIMIT = Timings.count("ui", "emoji_picker_recents")
 local LOG = M.APP_ID
 -- The longest emoji, in bytes.
 local EMOJI_MAX_BYTES = Timings.count("ui", "emoji_picker_emoji_length")
-local STATE_VERSION = 1
+local STATE_VERSION = Timings.count("ui", "emoji_picker_state_version")
 -- The skin tones of Unicode; 0 is none.
-local LAST_TONE = 5
+local LAST_TONE = Timings.count("ui", "emoji_picker_last_tone")
 -- An emoji holds no ASCII, but for the digit or the sign a keycap starts with.
 local EMOJI_SHAPE = "^[%d#*]?[\128-\255]+$"
 

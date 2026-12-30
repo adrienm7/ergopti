@@ -6441,6 +6441,28 @@
 					]
 				},
 				{
+					"id": "wordsFix_fr",
+					"name": {
+						"en": "Correct in French",
+						"fr": "Corriger en français"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "wordsFix_en",
+					"name": {
+						"en": "Correct in English",
+						"fr": "Corriger en anglais"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
 					"id": "word_fr",
 					"name": {
 						"en": "I write in French",
@@ -6455,26 +6477,6 @@
 					"name": {
 						"en": "I write in English",
 						"fr": "J’écris en anglais"
-					},
-					"systems": [
-						"ios"
-					]
-				},
-				{
-					"id": "wordsFix_fr",
-					"name": {
-						"en": "Correct in French",
-						"fr": "Corriger en français"
-					},
-					"systems": [
-						"ios"
-					]
-				},
-				{
-					"id": "wordsFix_en",
-					"name": {
-						"en": "Correct in English",
-						"fr": "Corriger en anglais"
 					},
 					"systems": [
 						"ios"
@@ -12074,6 +12076,17 @@
 			},
 			"settings": [
 				{
+					"id": "apartOpen",
+					"name": {
+						"en": "Margins of the middle keys",
+						"fr": "Marges des touches du milieu"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
 					"id": "split",
 					"name": {
 						"en": "Split the keyboard in two on a wide screen",
@@ -12108,16 +12121,6 @@
 					"name": {
 						"en": "Between the two hands",
 						"fr": "Entre les deux mains"
-					},
-					"systems": [
-						"ios"
-					]
-				},
-				{
-					"id": "apartOpen",
-					"name": {
-						"en": "Margins of the middle keys",
-						"fr": "Marges des touches du milieu"
 					},
 					"systems": [
 						"ios"
@@ -13441,6 +13444,7 @@
 						"fr": "Marges des touches du milieu, écran déplié ou tablette"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				}
@@ -13857,20 +13861,32 @@
 					]
 				},
 				{
-					"id": "theme",
-					"name": {
-						"en": "Theme",
-						"fr": "Thème"
-					},
-					"systems": [
-						"ios"
-					]
-				},
-				{
 					"id": "themeNight",
 					"name": {
 						"en": "Night theme",
 						"fr": "Thème de nuit"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "cTop",
+					"name": {
+						"en": "Top of the background",
+						"fr": "Haut du fond"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
+					"id": "theme",
+					"name": {
+						"en": "Theme",
+						"fr": "Thème"
 					},
 					"systems": [
 						"ios"
@@ -13901,16 +13917,6 @@
 					"name": {
 						"en": "Background",
 						"fr": "Fond"
-					},
-					"systems": [
-						"ios"
-					]
-				},
-				{
-					"id": "cTop",
-					"name": {
-						"en": "Top of the background",
-						"fr": "Haut du fond"
 					},
 					"systems": [
 						"ios"
@@ -15721,6 +15727,7 @@
 						"fr": "Toujours tous les réglages"
 					},
 					"systems": [
+						"android",
 						"ios"
 					]
 				}

@@ -196,7 +196,7 @@ extension BigBoard {
 		case .braille(let cells): return cells.guide
 		case .chords(let table): return table.guide
 		case .loops(let table): return table.guide
-		case .pen(let net): return net.letters.map { (String($0), "à dessiner dans la zone, en grand") }
+		case .pen(let net): return net.letters.map { (String($0), Texts.Pen.how) }
 		case nil: return []
 		}
 	}

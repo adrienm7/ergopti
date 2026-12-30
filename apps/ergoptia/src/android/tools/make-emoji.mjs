@@ -70,7 +70,7 @@ const SOURCES = {
 	}
 };
 /** The packages of CLDR, unpacked each in its folder. */
-const PACKAGES = ['annotations', 'annotationsDerived', 'misc', 'localenames', 'subdivisions'];
+const PACKAGES = Object.keys(SOURCES).filter((kind) => kind !== 'list');
 
 /**
  * Downloads a source with curl, which follows the proxy settings, and checks it.
@@ -172,8 +172,8 @@ const COUNTRY = /^[\u{1F1E6}-\u{1F1FF}]{2}$/u;
 const PART = /^\u{1F3F4}([\u{E0061}-\u{E007A}]+)\u{E007F}$/u;
 const KEYCAP = /^([#*0-9])\uFE0F?\u20E3$/u;
 const TEN = '🔟';
-const FIRST_INDICATOR = 0x1f1e6;
-const FIRST_TAG = 0xe0061;
+const FIRST_INDICATOR = '\u{1F1E6}'.codePointAt(0);
+const FIRST_TAG = '\u{E0061}'.codePointAt(0);
 
 /**
  * Gives the name CLDR composes for a flag or a keycap its files leave out in a

@@ -20,7 +20,7 @@ final class Subjects {
 	/** After an article that tells something only before a consonant. */
 	private static final char CONSONANT = '+';
 	/** The most words one of these names holds. */
-	static final int LONGEST = 4;
+	static final int LONGEST = Limits.SUBJECT_LONGEST;
 	private static final List<String> PLURALS = Arrays.asList("s", "x");
 
 	/** What a language says of its nouns. */

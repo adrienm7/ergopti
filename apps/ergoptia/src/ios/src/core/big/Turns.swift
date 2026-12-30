@@ -4,12 +4,12 @@
 /// mean of the angles turns each side little by little. Eight numbers and their counts, on this phone alone (Turns.java).
 public struct Turns: Sendable {
 	/// So many slides weigh as much as the straight side one starts with.
-	private static let doubt = 20.0
+	private static let doubt = Double(Tuning.Turns.doubt)
 	/// Older slides fade once there are this many.
-	private static let memory = 200
+	private static let memory = Tuning.Turns.memory
 	/// A side never turns more, in eighths of a turn: 18°.
-	private static let most = 0.4
-	private static let scale = 1000.0
+	private static let most = Tuning.Turns.most
+	private static let scale = Double(Tuning.Turns.scale)
 
 	private struct Side {
 		var mean = 0.0

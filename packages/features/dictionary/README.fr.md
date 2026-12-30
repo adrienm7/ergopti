@@ -47,10 +47,12 @@ npm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :
 
 ## Données
 
-<!-- translates: 214cb2389576 -->
+<!-- translates: 8a26e85e4db7 -->
 
 - `catalog/common/constants.toml` : tous les seuils et le coût de chaque correction, lus à la construction et par
   les trois pilotes.
+- `catalog/common/limits.json` : jusqu’où lit le moteur de mots des téléphones ; un générateur l’écrit pour Java et
+  Swift.
 - `catalog/common/charset.txt` : les lettres, leurs majuscules et leur forme sans accent.
 - `catalog/common/excluded_apps.json` : les applications où la couche se tait.
 - `catalog/common/dictionaries/` : les listes de mots, avec leurs sources et leurs licences. La

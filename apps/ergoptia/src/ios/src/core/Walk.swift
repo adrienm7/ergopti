@@ -4,18 +4,18 @@
 /// first: on made-up touches it brought little. Nothing is kept beyond the last steps.
 public struct Walk: Sendable {
 	/// What the Earth pulls, which iOS counts as 1, in m/s².
-	public static let earth = 9.80665
+	public static let earth = Tuning.Walk.earth
 	/// How often the sensor is read, in seconds.
-	public static let period = 0.06
+	public static let period = Tuning.Walk.period
 	/// How far a likely letter reaches while walking, as the help to aim counts it: what the measure found best.
-	static let reach = 45
+	static let reach = Tuning.Walk.reach
 	/// A step shakes the phone by more than this, in m/s², and comes this long after the one before, in seconds.
-	private static let shake = 1.2
+	private static let shake = Tuning.Walk.shake
 	private static let (soonest, latest) = (0.3, 1.0)
 	/// So many steps in a row are a walk: less is a phone put down or taken.
-	private static let steps = 4
+	private static let steps = Tuning.Walk.steps
 	/// How fast the usual pull, that of the Earth, follows what is felt.
-	private static let follows = 0.05
+	private static let follows = Tuning.Walk.follows
 
 	private var usual: Double?
 	private var isAbove = false

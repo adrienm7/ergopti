@@ -32,18 +32,18 @@ public struct SettingsFinder: Sendable {
 
 	/// How well a word answers, from the beginning of a name to the inside of its help.
 	private enum Mark {
-		static let begins = 8
-		static let inName = 6
-		static let insideName = 4
-		static let inRest = 2
-		static let insideRest = 1
+		static let begins = Tuning.Finder.begins
+		static let inName = Tuning.Finder.inName
+		static let insideName = Tuning.Finder.insideName
+		static let inRest = Tuning.Finder.inRest
+		static let insideRest = Tuning.Finder.insideRest
 	}
 
 	/// The least letters of a word that may hold one mistake.
-	private static let forgiven = 5
+	private static let forgiven = Tuning.Finder.forgiven
 	/// The most letters of a word whose last « s » or « x » is its own.
-	private static let singular = 3
-	public static let most = 40
+	private static let singular = Tuning.Finder.singular
+	public static let most = Tuning.Finder.most
 
 	private let lines: [Line]
 

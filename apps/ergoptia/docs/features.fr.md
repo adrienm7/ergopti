@@ -659,7 +659,7 @@ Active au départ.
 - Android : En sept langues.
 - iOS : En français et en anglais seulement.
 
-Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · J’écris en français · J’écris en anglais · Corriger en français · Corriger en anglais
+Réglages : Fautes de frappe et accents · Grammaire et conjugaison · Audace · Corriger le dernier mot avant l’envoi · Laisser les mots épelés lentement · Langue de la phrase sur Espace · Proposer deux mots en un seul · Corriger en français · Corriger en anglais · J’écris en français · J’écris en anglais
 
 <a id="brand-capitals"></a>
 
@@ -1197,7 +1197,7 @@ Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les 
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Couper le clavier en deux sur un écran large · Écart entre les deux moitiés · Rangée du bas, clavier coupé · Entre les deux mains · Marges des touches du milieu · Marges des touches du milieu, écran couché
+Réglages : Marges des touches du milieu · Couper le clavier en deux sur un écran large · Écart entre les deux moitiés · Rangée du bas, clavier coupé · Entre les deux mains · Marges des touches du milieu, écran couché
 
 <a id="real-keyboard"></a>
 
@@ -1336,7 +1336,7 @@ Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
 
-Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème · Thème de nuit · Style des touches de commande · Autre couleur d’accent · Fond · Haut du fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
+Réglages : Assombrir le fond · Opacité des touches · Force de la couleur d’Entrée · Teinte des touches de commande · Couleur d’Entrée · Couleur de l’application · Thème de nuit · Haut du fond · Thème · Style des touches de commande · Autre couleur d’accent · Fond · Touches · Touches spéciales · Lettres · Entrée · Image de fond
 
 <a id="emoji-style"></a>
 

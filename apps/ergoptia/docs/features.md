@@ -659,7 +659,7 @@ On at the start.
 - Android: In seven languages.
 - iOS: French and English only.
 
-Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · I write in French · I write in English · Correct in French · Correct in English
+Settings: Typing mistakes and accents · Grammar and verb forms · Boldness · Correct the last word before it is sent · Leave words spelled slowly · Language of the sentence on Space · Offer two words as one · Correct in French · Correct in English · I write in French · I write in English
 
 <a id="brand-capitals"></a>
 
@@ -1197,7 +1197,7 @@ On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach e
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Split the keyboard in two on a wide screen · Gap between the two halves · Bottom row, split keyboard · Between the two hands · Margins of the middle keys · Margins of the middle keys, screen on its side
+Settings: Margins of the middle keys · Split the keyboard in two on a wide screen · Gap between the two halves · Bottom row, split keyboard · Between the two hands · Margins of the middle keys, screen on its side
 
 <a id="real-keyboard"></a>
 
@@ -1336,7 +1336,7 @@ Ready themes, light or dark, change every color at once. Each color can also be 
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
 
-Settings: Darken the background · Opacity of the keys · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Theme · Night theme · Style of the command keys · Another accent color · Background · Top of the background · Keys · Special keys · Letters · Enter · Background picture
+Settings: Darken the background · Opacity of the keys · Strength of the color of Enter · Shade of the command keys · Color of Enter · Color of the application · Night theme · Top of the background · Theme · Style of the command keys · Another accent color · Background · Keys · Special keys · Letters · Enter · Background picture
 
 <a id="emoji-style"></a>
 

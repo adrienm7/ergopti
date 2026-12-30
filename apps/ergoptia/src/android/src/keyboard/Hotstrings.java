@@ -50,11 +50,11 @@ final class Hotstrings {
 	private final Map<Character, java.util.BitSet> autoEnds = new HashMap<Character, java.util.BitSet>(),
 		endEnds = new HashMap<Character, java.util.BitSet>();
 	/** Beyond this many signs, those of a trigger are taken as they are only (utils_core.lua trig_upper). */
-	private static final int MAX_SHIFTED_SIGNS = 4;
+	private static final int MAX_SHIFTED_SIGNS = Shared.Tuning.HOTSTRINGS_MAX_SHIFTED_SIGNS;
 	/** The most signs that Shift changes in one trigger: a text holding more of them, shifted, is no trigger. */
 	private int mostSigns;
 	/** The letters from which a word announces its hotstrings. */
-	static final int SHORTEST = 2;
+	static final int SHORTEST = Shared.Tuning.HOTSTRINGS_SHORTEST;
 
 	void add(String trigger, String output, int flags, int priority) {
 		Entry e = new Entry();

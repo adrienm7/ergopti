@@ -194,8 +194,8 @@ final class ActionPick {
 				false,
 				new Written() {
 					String wrong(String text) {
-						if (text.isEmpty()) return link ? "Il faut une adresse" : "Il faut un texte";
-						if (!Needs.takes(Needs.of(id, text))) return "Cette adresse ne peut pas s’ouvrir d’ici";
+						if (text.isEmpty()) return link ? Shared.Texts.WORKFLOWS_NEEDS_ADDRESS : Shared.Texts.WORKFLOWS_NEEDS_TEXT;
+						if (!Needs.takes(Needs.of(id, text))) return Shared.Texts.WORKFLOWS_WRONG_ADDRESS;
 						then.chosen(Needs.of(id, text));
 						return null;
 					}
@@ -209,7 +209,7 @@ final class ActionPick {
 		String[] names = new String[left.length];
 		for (int i = 0; i < names.length; i++) names[i] = left[i] + "…" + Shared.WrapSymbols.PAIRS_RIGHT[i];
 		ui.pick(
-			"Signes autour de la sélection",
+			Shared.Texts.WORKFLOWS_WRAP,
 			names,
 			Arrays.asList(left).indexOf(given),
 			new DialogInterface.OnClickListener() {
@@ -337,7 +337,7 @@ final class ActionPick {
 	/** Asks for its name, then for its steps; it is chosen once its window closes. */
 	private static void make(final Ui ui, final Chosen then) {
 		if (!Workflows.room(ui.prefs)) {
-			ui.say("Il y a déjà trop de workflows");
+			ui.say(Shared.Texts.WORKFLOWS_TOO_MANY);
 			return;
 		}
 		final Workflows.Workflow w = new Workflows.Workflow(
@@ -366,14 +366,16 @@ final class ActionPick {
 	private static void name(final Ui ui, final Workflows.Workflow w, final Act then) {
 		write(
 			ui,
-			"Nom du workflow",
-			"Signature, adresse, formulaire…",
+			Shared.Texts.WORKFLOWS_NAME,
+			Shared.Texts.WORKFLOWS_NAME_HINT,
 			w.name,
 			false,
 			false,
 			new Written() {
 				String wrong(String text) {
-					if (!Workflows.named(text)) return text.trim().isEmpty() ? "Il faut un nom" : "Ce nom est trop long";
+					if (!Workflows.named(text)) return text.trim().isEmpty()
+						? Shared.Texts.WORKFLOWS_NEEDS_NAME
+						: Shared.Texts.WORKFLOWS_LONG_NAME;
 					w.name = text.trim();
 					Workflows.keep(ui.prefs, w);
 					then.run();
@@ -441,7 +443,7 @@ final class ActionPick {
 			);
 		}
 		if (w.steps.size() < Shared.Workflows.STEPS_MAX) in.button(
-			"Ajouter une étape",
+			Shared.Texts.WORKFLOWS_ADD_STEP,
 			false,
 			new Act() {
 				void run() {
@@ -449,9 +451,9 @@ final class ActionPick {
 				}
 			}
 		);
-		in.note("Après Tab ou Entrée, une courte attente laisse au champ suivant le temps de s’ouvrir.");
+		in.note(Shared.Texts.WORKFLOWS_WAITS);
 		in.button(
-			"Supprimer ce workflow",
+			Shared.Texts.WORKFLOWS_DELETE,
 			false,
 			new Act() {
 				void run() {
@@ -539,7 +541,7 @@ final class ActionPick {
 		write(
 			ui,
 			"Attendre",
-			"Durée en millisecondes",
+			Shared.Texts.WORKFLOWS_DURATION,
 			now < 0 ? "" : String.valueOf(now),
 			false,
 			true,

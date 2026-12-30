@@ -496,7 +496,7 @@ public final class Reglages
 	private void more(final int i, int left) {
 		ui.begin(body);
 		ui.button(
-			"Plus de réglages (" + left + ")",
+			Shared.Texts.SETTINGS_MORE.replace("{count}", String.valueOf(left)),
 			false,
 			new Act() {
 				void run() {
@@ -822,7 +822,7 @@ public final class Reglages
 		LinearLayout last = ui.column();
 		last.setPadding(ui.px(16), 0, ui.px(16), 0);
 		if (mine) ui.link(
-			"Changer de clavier",
+			Shared.Texts.KEYBOARD_NEXT,
 			"",
 			"",
 			new Act() {
@@ -1179,7 +1179,7 @@ public final class Reglages
 			null
 		);
 		ui.choice(
-			"Effacer un mot",
+			Shared.Texts.KEYBOARD_DELETE_ONE_WORD,
 			"",
 			"wordSign",
 			KeyboardView.WORD_SIGNS,

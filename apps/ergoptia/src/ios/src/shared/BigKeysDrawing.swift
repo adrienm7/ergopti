@@ -7,22 +7,22 @@ import UIKit
 extension KeyboardView {
 	/// The most points of each letter, and the share of a key each may take.
 	private enum BigSize {
-		static let touched: CGFloat = 27
-		static let grouped: CGFloat = 22
-		static let signal: CGFloat = 54
-		static let around: CGFloat = 14
-		static let close: CGFloat = 12
-		static let middle: CGFloat = 0.42
-		static let ring: CGFloat = 0.25
+		static let touched = CGFloat(Tuning.Keyboard.touched)
+		static let grouped = CGFloat(Tuning.Keyboard.grouped)
+		static let signal = CGFloat(Tuning.Keyboard.signal)
+		static let around = CGFloat(Tuning.Keyboard.around)
+		static let close = CGFloat(Tuning.Keyboard.close)
+		static let middle = CGFloat(Tuning.Keyboard.middle)
+		static let ring = CGFloat(Tuning.Keyboard.ring)
 		/// How wide the letter of a side may be, and those of a group.
 		static let side: CGFloat = 1 / 3
-		static let group: CGFloat = 0.84
+		static let group = CGFloat(Tuning.Keyboard.group)
 		/// How much larger the letter that would be written is.
-		static let chosen: CGFloat = 1.2
+		static let chosen = CGFloat(Tuning.Keyboard.chosen)
 		/// The circle of the loops, and what the lines between its sides keep of their color.
-		static let line: CGFloat = 1
-		static let faint: CGFloat = 0.35
-		static let ringed: CGFloat = 2
+		static let line = CGFloat(Tuning.Keyboard.line)
+		static let faint = CGFloat(Tuning.Keyboard.faintIos)
+		static let ringed = CGFloat(Tuning.Keyboard.ringed)
 	}
 
 	// ======= Places =======

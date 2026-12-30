@@ -44,7 +44,7 @@ public class Clavier
 		SharedPreferences.OnSharedPreferenceChangeListener
 {
 
-	private static final int UNDO_MS = 6000;
+	private static final int UNDO_MS = Shared.Tuning.TYPIST_UNDO_MS;
 	private KeyboardView view;
 	private Fond fond;
 	private Frame frame;
@@ -294,7 +294,7 @@ public class Clavier
 	/** Whether the keyboard is being shown, which never waits for what another thread still reads. */
 	private boolean showing;
 	/** How long until the bar looks again for what was not read yet, about two frames. */
-	private static final int AGAIN_MS = 30;
+	private static final int AGAIN_MS = Shared.Tuning.TYPIST_AGAIN_MS;
 	/** Not that of the view, which keeps its work until it is on the screen. */
 	private final Handler hand = new Handler(Looper.getMainLooper());
 	private final Runnable again = new Runnable() {
@@ -363,7 +363,7 @@ public class Clavier
 	}
 
 	/** The height of these two signs with their space, in dp. */
-	private static final int SIGNS = 48;
+	private static final int SIGNS = Shared.Tuning.TYPIST_SIGNS;
 
 	/** Whether the arrow and the globe of Android stay under the keys, instead of two buttons in our bar. */
 	static final String SIGNS_BELOW = "signsBelow";
@@ -436,7 +436,7 @@ public class Clavier
 	}
 
 	/** The height of the line of the gestures, in dp, as Android draws it. */
-	private static final int GESTURES = 24;
+	private static final int GESTURES = Shared.Tuning.TYPIST_GESTURES;
 
 	/** Gives the keys their place: above what Android draws below, and between what it draws beside them. */
 	private void place() {
@@ -966,7 +966,7 @@ public class Clavier
 		return System.currentTimeMillis();
 	}
 
-	private static final int STOPPED_MS = 100;
+	private static final int STOPPED_MS = Shared.Tuning.TYPIST_STOPPED_MS;
 	/** Puts the speed back to 0 once the user stops. */
 	private final Runnable slowed = new Runnable() {
 		public void run() {
@@ -1072,7 +1072,7 @@ public class Clavier
 	private boolean former;
 	private EditorInfo started;
 	/** The time a page that stays the same is left alone; a page made anew brings its own questions. */
-	private static final int CALM_MS = 300;
+	private static final int CALM_MS = Shared.Tuning.TYPIST_CALM_MS;
 	private final Runnable turned = new Runnable() {
 		public void run() {
 			if (view == null || !isInputViewShown()) return;
@@ -1149,7 +1149,7 @@ public class Clavier
 	}
 
 	/** How many characters are read on each side of the cursor. */
-	private static final int BEFORE = 80,
+	private static final int BEFORE = Shared.Tuning.TYPIST_BEFORE,
 		AFTER = 40;
 	/** What follows the cursor, and whether text is selected, as long as the line before is kept; null until asked. */
 	private String following;
@@ -1258,7 +1258,7 @@ public class Clavier
 	private void quiet(boolean yes) {
 		view.quiet = yes;
 		last = null;
-		said(yes ? "Texte laissé tel quel" : "");
+		said(yes ? Shared.Texts.KEYBOARD_LEFT_ALONE : "");
 		auto();
 	}
 
@@ -2130,7 +2130,7 @@ public class Clavier
 		}
 		undrawn = null;
 		if (all.isEmpty()) {
-			said("Aucun mot reconnu");
+			said(Shared.Texts.KEYBOARD_NOTHING_READ);
 			return;
 		}
 		Hotstrings.Edit e = new Hotstrings.Edit();
@@ -2204,7 +2204,7 @@ public class Clavier
 
 	static final String CASES = "shiftCase";
 	/** A longer selection is no word, and may be a whole page. */
-	private static final int CASED_MOST = 2000;
+	private static final int CASED_MOST = Shared.Tuning.TYPIST_CASED_MOST;
 
 	/**
 	 * A tap only changes what is selected. In a word it is for the next key, « ? » at its end or Backspace that removes
@@ -2542,7 +2542,7 @@ public class Clavier
 		}
 	}
 
-	private static final int MOST_NAMES = 2;
+	private static final int MOST_NAMES = Shared.Tuning.TYPIST_MOST_NAMES;
 
 	/** The result of the sum that « = » has just ended. */
 	private void sum(List<Tip> l) {
@@ -2669,9 +2669,9 @@ public class Clavier
 	}
 
 	/** Asked for besides, since a word sent away is offered no more. */
-	private static final int SPARE = 3;
+	private static final int SPARE = Shared.Tuning.TYPIST_SPARE;
 	/** The words that stay before the emojis and the unfinished hotstrings. */
-	private static final int AHEAD = 2;
+	private static final int AHEAD = Shared.Tuning.TYPIST_AHEAD;
 	static final String EMOJI_TIPS = "emojiTips";
 	/** The emojis by their names, once they are read; and those used the most. */
 	private volatile Emoji.Catalog emojis;
@@ -2742,7 +2742,7 @@ public class Clavier
 	/** The last text a letter was erased from, and how many times: typed back twice, it is meant. */
 	private String erasedFrom = "";
 	private int erasures;
-	private static final int INSISTS = 2;
+	private static final int INSISTS = Shared.Tuning.TYPIST_INSISTS;
 
 	private void insist(String text) {
 		erasures = text.equals(erasedFrom) ? erasures + 1 : 1;
@@ -2836,7 +2836,7 @@ public class Clavier
 	/** The words just ended by the keys, the last one first: the next ones may still tell more about them. */
 	private final java.util.LinkedList<Part> ended = new java.util.LinkedList<Part>();
 	/** How many words are judged again: each time one changes, it tells more about the one before. */
-	private static final int AGAIN = 3;
+	private static final int AGAIN = Shared.Tuning.TYPIST_AGAIN;
 
 	/** What stands before the last word since the last space, that word left out: « j’ », « ( » or nothing. */
 	private static String lead(String text, String word) {
@@ -2937,7 +2937,7 @@ public class Clavier
 	}
 
 	/** How many of the words expected after another one are likely there. */
-	private static final int LIKELY = 20;
+	private static final int LIKELY = Shared.Tuning.TYPIST_LIKELY;
 
 	/** The last two words as the one that a space cut, « bon jour », when nothing else parts them; or null. */
 	private Part joined(String before, String w, String next) {
@@ -3147,7 +3147,7 @@ public class Clavier
 	}
 
 	/** The letters from which a word being typed is worth judging: a shorter one waits for its end. */
-	private static final int SHORTEST = 3;
+	private static final int SHORTEST = Shared.Tuning.TYPIST_SHORTEST;
 
 	/** Offers what the word will become, and what keeps it as typed; or only what it could be. */
 	private void corrections(List<Tip> l) {
@@ -3273,7 +3273,7 @@ public class Clavier
 			clips,
 			new Captures.Given() {
 				public void got(java.io.File f, String mime) {
-					if (here == visit) give(f, mime, direct, "Capture d’écran", "Capture copiée : à coller dans le champ");
+					if (here == visit) give(f, mime, direct, "Capture d’écran", Shared.Texts.KEYBOARD_COPY_READY);
 				}
 
 				public void lost() {
@@ -3405,7 +3405,7 @@ public class Clavier
 			clips.picture(k),
 			k.mime,
 			image ? "Image" : "Capture d’écran",
-			image ? "Image copiée : à coller dans le champ" : "Capture copiée : à coller dans le champ"
+			image ? Shared.Texts.KEYBOARD_IMAGE_READY : Shared.Texts.KEYBOARD_COPY_READY
 		);
 	}
 
@@ -3597,7 +3597,7 @@ public class Clavier
 	}
 
 	/** How far back the item before is looked for. */
-	private static final int LIST = 500;
+	private static final int LIST = Shared.Tuning.TYPIST_LIST;
 
 	private void auto() {
 		// A Shift the user pressed waits for its letter, wherever the cursor goes.
@@ -3703,7 +3703,7 @@ public class Clavier
 			java.io.File f = Web.ready(this, b);
 			close();
 			if (Sticker.is(b) && takes(Sticker.TYPE)) mime = Sticker.TYPE;
-			fit(f, mime, "Image", "Image copiée : à coller dans le champ");
+			fit(f, mime, "Image", Shared.Texts.KEYBOARD_IMAGE_READY);
 		} catch (java.io.IOException e) {
 			said("Image illisible");
 		}
@@ -3802,7 +3802,7 @@ public class Clavier
 	private static final class Fading implements Runnable {
 
 		/** Longer than the thumb of Android stays, then fades: a second and a half, then a third of one. */
-		static final long MS = 2500L;
+		static final long MS = Shared.Tuning.TYPIST_MS;
 		private View page;
 
 		Fading(View page) {
@@ -3887,7 +3887,7 @@ public class Clavier
 	}
 
 	/** The time an application takes to make its page anew once the screen has turned, then to say where its cursor is. */
-	private static final int TURNED_MS = 700,
+	private static final int TURNED_MS = Shared.Tuning.TYPIST_TURNED_MS,
 		SEEN_MS = 700;
 	/**
 	 * Closes what nobody waits for. When the screen turns, Android opens the keyboard again by itself: the page that is

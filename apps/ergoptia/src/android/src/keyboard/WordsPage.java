@@ -38,7 +38,7 @@ final class WordsPage {
 	static final int EXPORT = 20,
 		IMPORT = 21;
 	/** The rows made at once: thousands of them would hold the page still. */
-	static final int SHOWN = 60;
+	static final int SHOWN = Shared.Tuning.WORDS_SHOWN;
 	private static final long DAY_MS = 86400000L;
 	private static final String[] ORDERS = { "Fréquents", "Récents", "De A à Z" };
 
@@ -63,11 +63,9 @@ final class WordsPage {
 		all = learned.all();
 		shown = SHOWN;
 		ui.note("Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur le téléphone.");
-		if (!ui.prefs.getBoolean(Learned.ON, true)) ui.note(
-			"L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus."
-		);
+		if (!ui.prefs.getBoolean(Learned.ON, true)) ui.note(Shared.Texts.WORDS_OFF);
 		ui.card("Chercher");
-		EditText q = ui.field("Chercher un mot appris", false);
+		EditText q = ui.field(Shared.Texts.WORDS_SEARCH, false);
 		quiet(q);
 		q.setText(asked);
 		q.addTextChangedListener(
@@ -107,7 +105,7 @@ final class WordsPage {
 		fill();
 		ui.into(card);
 		ui.button(
-			"Ajouter un mot",
+			Shared.Texts.WORDS_ADD,
 			true,
 			new Act() {
 				void run() {
@@ -154,7 +152,7 @@ final class WordsPage {
 		int least = ui.prefs.getInt(Learned.TIMES, Learned.TWICE);
 		for (int i = 0; i < Math.min(shown, l.size()); i++) word(l.get(i), least);
 		if (l.size() > shown) ui.button(
-			"Montrer la suite",
+			Shared.Texts.KEYBOARD_MORE_ROWS,
 			false,
 			new Act() {
 				void run() {
@@ -166,9 +164,9 @@ final class WordsPage {
 		ui.lines = lines;
 		count.setText(
 			all.isEmpty()
-				? "Aucun mot appris pour l’instant."
+				? Shared.Texts.WORDS_NONE
 				: l.isEmpty()
-					? "Aucun mot appris ne contient « " + asked.trim() + " »."
+					? Shared.Texts.WORDS_NONE_WITH.replace("{asked}", asked.trim())
 					: l.size() + (l.size() > 1 ? " mots" : " mot")
 		);
 	}
@@ -189,7 +187,7 @@ final class WordsPage {
 				void run() {
 					String was = Learned.text(ui.a);
 					new Learned(ui.a).forget(e.word);
-					done("« " + e.word + " » est oublié", was);
+					done(Shared.Texts.WORDS_FORGOTTEN.replace("{word}", e.word), was);
 				}
 			}
 		);
@@ -215,7 +213,7 @@ final class WordsPage {
 			e.times +
 			" fois, " +
 			(ago <= 0 ? "aujourd’hui" : ago == 1 ? "hier" : "il y a " + ago + " jours") +
-			(e.times < least ? ". Pas encore proposé" : "")
+			(e.times < least ? Shared.Texts.WORDS_NOT_YET : "")
 		);
 	}
 
@@ -234,7 +232,7 @@ final class WordsPage {
 		}
 		ui.into(column);
 		AlertDialog.Builder d = new AlertDialog.Builder(ui.a)
-			.setTitle(word == null ? "Ajouter un mot" : "Corriger « " + word + " »")
+			.setTitle(word == null ? Shared.Texts.WORDS_ADD : "Corriger « " + word + " »")
 			.setView(v)
 			.setNegativeButton("Annuler", null)
 			.setPositiveButton(
@@ -246,7 +244,7 @@ final class WordsPage {
 				}
 			);
 		if (word != null) d.setNeutralButton(
-			"Ne plus proposer",
+			Shared.Texts.WORDS_BAN,
 			new DialogInterface.OnClickListener() {
 				public void onClick(DialogInterface x, int w) {
 					String was = Learned.text(ui.a);
@@ -270,7 +268,12 @@ final class WordsPage {
 		if (word == null) l.add(now, Learned.ADDED);
 		else l.rename(word, now);
 		l.save();
-		done(word == null ? "« " + now + " » est ajouté" : "« " + word + " » s’écrit « " + now + " »", was);
+		done(
+			word == null
+				? Shared.Texts.WORDS_ADDED.replace("{word}", now)
+				: Shared.Texts.WORDS_CHANGED.replace("{word}", word).replace("{now}", now),
+			was
+		);
 	}
 
 	/** The words changed: `was` is what the file held before. */
@@ -295,7 +298,7 @@ final class WordsPage {
 	/** The words sent away by a long press. */
 	private void banned(List<String> away) {
 		if (away.isEmpty()) return;
-		ui.card("Jamais proposés", "Ni proposés, ni écrits par la correction. Un appui les propose de nouveau.");
+		ui.card("Jamais proposés", Shared.Texts.WORDS_BANNED_HINT);
 		for (final String s : away)
 			ui.link(
 				s,
@@ -305,7 +308,7 @@ final class WordsPage {
 					void run() {
 						String was = Learned.text(ui.a);
 						new Learned(ui.a).allow(s);
-						done("« " + s + " » est proposé de nouveau", was);
+						done(Shared.Texts.WORDS_BACK.replace("{word}", s), was);
 					}
 				}
 			);
@@ -314,7 +317,7 @@ final class WordsPage {
 	private void files() {
 		ui.card("Fichier", "Un mot par ligne, suivi du nombre de fois où il a été écrit.");
 		if (!all.isEmpty()) ui.link(
-			"Exporter les mots",
+			Shared.Texts.WORDS_EXPORT,
 			"Le fichier va là où il est enregistré, hors de l’application",
 			"",
 			new Act() {
@@ -330,7 +333,7 @@ final class WordsPage {
 			}
 		);
 		ui.link(
-			"Ajouter les mots d’un fichier",
+			Shared.Texts.WORDS_READ,
 			"Texte simple ; les mots déjà connus restent",
 			"",
 			new Act() {
@@ -403,14 +406,18 @@ final class WordsPage {
 			added++;
 		}
 		if (added == 0) {
-			ui.say("Aucun mot à ajouter dans ce fichier");
+			ui.say(Shared.Texts.WORDS_READ_NONE);
 			return;
 		}
 		l.save();
 		done(
 			added +
 				(added > 1 ? " mots ajoutés" : " mot ajouté") +
-				(left == 0 ? "" : left == 1 ? ", 1 ligne laissée" : ", " + left + " lignes laissées"),
+				(left == 0
+					? ""
+					: left == 1
+						? Shared.Texts.WORDS_ONE_LEFT
+						: Shared.Texts.WORDS_LEFT.replace("{count}", String.valueOf(left))),
 			was
 		);
 	}

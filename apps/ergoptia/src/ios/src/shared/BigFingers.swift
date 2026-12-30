@@ -38,9 +38,9 @@ final class BigFingers {
 
 	/// The width of each letter of the list that a long press opens, and how far over the key that list stands.
 	static let cell = CGSize(width: 46, height: 54)
-	static let over: CGFloat = 4
+	static let over = CGFloat(Tuning.Ink.over)
 	/// A point nearer than this to the one before tells nothing.
-	private static let near: CGFloat = 1.5
+	private static let near = CGFloat(Tuning.Ink.near)
 
 	private unowned let view: KeyboardView
 	private var fingers: [UITouch: Finger] = [:]

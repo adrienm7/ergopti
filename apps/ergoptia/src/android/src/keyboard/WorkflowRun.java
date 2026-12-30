@@ -18,7 +18,7 @@ final class WorkflowRun {
 	void start(String id) {
 		stop();
 		Workflows.Workflow w = Workflows.get(Store.prefs(k), id);
-		if (w == null) k.said("Ce workflow n’existe plus");
+		if (w == null) k.said(Shared.Texts.WORKFLOWS_GONE);
 		else go(w.steps, 0);
 	}
 

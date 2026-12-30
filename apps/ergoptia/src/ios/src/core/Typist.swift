@@ -155,18 +155,18 @@ public final class Typist {
 	}
 
 	/// The words that stay before the emojis and the unfinished hotstrings.
-	private static let ahead = 2
+	private static let ahead = Tuning.Typist.ahead
 	/// The most emojis offered with words.
-	private static let emojis = 2
+	private static let emojis = Tuning.Typist.emojis
 	/// The most names offered with words.
-	private static let mostNames = 2
+	private static let mostNames = Tuning.Typist.mostNames
 	/// How many other words to offer for the one the cursor stands in, for each suggestion the user wants.
-	private static let alternatives = 2
+	private static let alternatives = Tuning.Typist.alternatives
 	/// How many words are judged again: each time one changes, it tells more about the one before.
-	private static let again = 3
+	private static let again = Tuning.Typist.again
 
 	/// How many of the words expected after another one are likely there.
-	private static let likely = 20
+	private static let likely = Tuning.Typist.likely
 
 	/// What ends the sentence of a word, and what only cuts it: both tell what the word was.
 	private static let closes = Set(".;:!?…\n".unicodeScalars.map(String.init))
@@ -203,7 +203,7 @@ public final class Typist {
 	var capitals: Capitals
 	/// The last text a letter was erased from, and how many times: typed back twice, it is meant.
 	private var erased = (from: "", times: 0)
-	private static let insists = 2
+	private static let insists = Tuning.Typist.insists
 	/// What a slide from Backspace removed, which one Undo gives back until something else is written.
 	private var slid = ""
 	/// The word just drawn, and what else the trace could be; nil once the text went on.
@@ -211,7 +211,7 @@ public final class Typist {
 	/// A selection whose case just changed. iOS lets no keyboard select it again: the next tap finds it before the cursor.
 	private var recased: String?
 	/// A longer selection is no word, and may be a whole page.
-	private static let mostRecased = 2000
+	private static let mostRecased = Tuning.Typist.casedMost
 	/// The words given back by Backspace in this field: never corrected twice.
 	private var refused = Set<String>()
 	/// What a correction wrote in this field, with what was typed.

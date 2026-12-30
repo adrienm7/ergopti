@@ -43,7 +43,7 @@ public struct BarChoices: Equatable, Sendable {
 	private let hasQuiet: Bool
 
 	/// The width of a button, and the least three offers take on a narrow screen, in points.
-	public static let button = 44.0
+	public static let button = Double(Tuning.Bar.button)
 	private static let leastOffers = 3 * 64.0
 	/// Whether the arrow that brings the buttons stays while a word is being written.
 	public let keepsArrow: Bool

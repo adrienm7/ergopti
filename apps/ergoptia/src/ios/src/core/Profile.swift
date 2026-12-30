@@ -59,7 +59,7 @@ extension Settings {
 		count("Hotstrings fournies", differing(saved.families, after.saved.families))
 		count("Mes hotstrings", Set(hotstrings).symmetricDifference(after.hotstrings).count)
 		count("Touches changées", differing(saved.ownKeys, after.saved.ownKeys))
-		count("Appui long, touche par touche", differing(saved.held, after.saved.held))
+		count(Texts.Held.differs, differing(saved.held, after.saved.held))
 		return lines
 	}
 }

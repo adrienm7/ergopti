@@ -17,13 +17,13 @@ public enum KeyOutline: String, CaseIterable, Sendable {
 	}
 
 	/// How far the curve of a squircle reaches along each side, for each unit of its corner.
-	private static let reach = 1.8
+	private static let reach = Tuning.Shape.reach
 	/// The share of a side past which its curve stays near the corner of the key.
-	private static let tight = 0.25
+	private static let tight = Tuning.Shape.tight
 	/// The share of the height that the wide corners of a leaf and of an arch take, whatever the setting of the corners.
-	private static let wide = 0.42
+	private static let wide = Tuning.Shape.wide
 	/// Where the handles of a curve stand to draw a quarter of a circle, from its corner, for each unit of its radius.
-	private static let circle = 0.4477
+	private static let circle = Tuning.Shape.circle
 
 	/// The outline of a key of this size, from the point where it starts, all around it.
 	/// - Parameter corner: How round the settings want it.

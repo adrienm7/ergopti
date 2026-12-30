@@ -1009,7 +1009,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 			return model.signs(over: key).dropFirst().map { sign in
 				action(KeySign.spoken(model.drawn(sign))) { $0.delegate?.keyboardView($0, picked: sign) }
 			}
-		case .back: return [action("Effacer le mot") { $0.delegate?.keyboardView($0, pressed: Key(kind: .word), on: nil, touch: nil) }]
+		case .back: return [action(Texts.Keyboard.deleteWord) { $0.delegate?.keyboardView($0, pressed: Key(kind: .word), on: nil, touch: nil) }]
 		case .shift: return [action("Changer les majuscules du mot") { _ = $0.delegate?.keyboardViewHeldShift($0) }]
 		default: return []
 		}
