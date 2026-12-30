@@ -2871,6 +2871,28 @@
 			"reason": "the value for the graph is read only when HasGraph is true, and this one is taken only when it is false"
 		},
 		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/edit.ahk",
+			"source": "if !WPMWidget.editing",
+			"original": "!WPMWidget.editing",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "In _WPMWidget_EndEdit. Without an edit, WPMWidget_SetEditing finds the state it is asked for and returns at once: nothing is changed or logged, and its answer is dropped."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/edit.ahk",
+			"source": "return ConfigReportPersistenceFailure(\"widget size\", 0, \"the size store refused the write\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "NotifyFn is only asked whether it can be called: neither number can, and the person is told by the system's notification."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/edit.ahk",
+			"source": "if Bar",
+			"original": "Bar",
+			"replacement": "(true)",
+			"reason": "Without a bar the next line asks false to destroy itself, and its try drops the error: nothing is destroyed, changed or logged either way."
+		},
+		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
 			"source": "StampCritical := Critical(\"On\")",
 			"original": "\"On\"",
