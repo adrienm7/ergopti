@@ -596,7 +596,7 @@ _LAG_AgentAppsCommandFault(Fault, Corpus) {
 		RegisterMenuItem(Native, "Retained apps command destination", Action)
 		Native.Check("Retained apps command destination")
 		Native.Disable("Retained apps command destination")
-		Before := _MR_FrameDestinationSnapshot(Native)
+		Before := _LAG_AgentAppsImage(Native)
 		BeforeRead := InStr(Fault, "before ", true) == 1
 		if BeforeRead
 			Withdraw()
@@ -605,7 +605,7 @@ _LAG_AgentAppsCommandFault(Fault, Corpus) {
 		AssertEqual(0, Added, Fault . ": the genuine central command refuses before its first native leaf write")
 		AssertEqual(BeforeRead ? 0 : 1, Calls["count"], "withdrawal has the exact actual native-count boundary")
 		AssertEqual(0, Calls["foreign"], "foreign getter, callback and currentness observers never execute")
-		AssertTrue(_MR_FrameNativeImageEqual(Before, _MR_FrameDestinationSnapshot(Native)),
+		AssertTrue(Before == _LAG_AgentAppsImage(Native),
 			"refusal preserves actual destination caption, command id, flags, callback and token")
 		AssertEqual(1, TrayMenuItemCount(Native))
 		if PoisonedOwner
@@ -632,6 +632,19 @@ _LAG_AgentAppsCommandFault(Fault, Corpus) {
 		_LAG_AgentAppsRunCleanup(TeardownPrimary, RestoreAuthorities, () => _CTC_ReleaseMenu(Native),
 			() => PoisonedOwner ? _LAG_AgentAppsAssertDescriptor(PoisonedOwner, DescriptorName, HadCall, SavedCall) : false)
 	}
+}
+
+; Every row as the native menu and the dispatcher hold it: caption, flags, child, command and token.
+_LAG_AgentAppsImage(TargetMenu) {
+	global _MenuDispatchCallbacks, _MenuDispatchTokens
+	Handle := TargetMenu.Handle, Image := ""
+	loop TrayMenuItemCount(TargetMenu) {
+		Id := TrayMenuHandleItemId(Handle, A_Index - 1)
+		Image .= Format("{1}|{2}|{3}|{4}|{5}|{6}`n", TrayMenuHandleItemText(Handle, A_Index - 1), Id,
+			TrayMenuHandleItemState(Handle, A_Index - 1), TrayMenuSubmenuHandle(Handle, A_Index - 1),
+			_MenuDispatchCallbacks.Has(Id) ? ObjPtr(_MenuDispatchCallbacks[Id]) : 0, _MenuDispatchTokens.Get(Id, 0))
+	}
+	return Image
 }
 
 ; This subject reaches the actual producer's command registration, not a fake builder.
