@@ -185,6 +185,10 @@ test('the focus is the share of the time marked productive', () => {
 		answer('focus', projection(split(995, 5, 0)), marked).title,
 		'ui_apps.answer.focus share=100 %'
 	);
+	assert.equal(
+		answer('focus', projection(split(HOUR, 0, 0)), marked).title,
+		'ui_apps.answer.focus share=100 %'
+	);
 	const names = (...times) =>
 		answer('focus', projection(split(...times)), marked).drawing.points.map(([name]) =>
 			name.slice(8)

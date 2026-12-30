@@ -194,7 +194,8 @@ test('the calendar adds the applications of a day, and shows its last weeks', ()
 		seen.push([
 			words.id,
 			read(words.title),
-			read(words.actions).includes("'calendar', 'time'"),
+			read(words.actions).includes("'calendar', 'time'") &&
+				/aria-pressed="true" onclick="setMapMode\('calendar', 'chars'\)/.test(words.actions),
 			drawing
 		]);
 	context.show_latest_weeks = (container) => seen.push(container);
@@ -272,6 +273,13 @@ test('the ribbon draws a day per row, an hour per square, darker with use', () =
 	assert.deepEqual([map.words.id, read(map.words.title)], ['ribbon', 'ui_apps.chart_day_strip']);
 	assert.equal(map.words.note, '1 Work · 2 Play', 'the most used type is the first number');
 	const { width, height, marks, tips } = map.drawing;
+	assert.match(marks, /^<text/);
+	assert.match(
+		marks,
+		/00h<\/text>(?:<text[^>]*>\d\dh<\/text>){7}<text[^>]*>dim/,
+		'its head, then its rows'
+	);
+	assert.match(/<text[^>]*>00h/.exec(marks)[0], /text-anchor="middle"/);
 	assert.deepEqual([width, height, tips.length], [702, 62, 48]);
 	const said = tips.map(read);
 	assert.equal(said[0], 'dim 01/03 · 00h — Work (18 min)');
@@ -374,4 +382,28 @@ test('a millisecond is a time, and a map says it', () => {
 	const { context } = open();
 	assert.equal(read(context.mapCount('time', 1)), read(context.formatDuration(1)));
 	assert.equal(context.mapCount('time', 0), '0');
+});
+
+test('the ribbon numbers its types by all their hours, and a long one numbers none', () => {
+	const { context } = open('ribbon_container');
+	let note;
+	context.write_map = (_container, words) => (note = words.note);
+	const used = { '01': { Play: 3 }, '02': { Work: 5 }, '03': { Play: 3 } };
+	context.renderRibbon(rich({ ribbon: { '2026-03-01': used } }));
+	assert.equal(note, '1 Play · 2 Work');
+	const days = Array.from({ length: 32 }, (_, index) =>
+		new Date(Date.UTC(2026, 2, 1 + index)).toJSON().slice(0, 10)
+	);
+	context.renderRibbon(rich({ ribbon: Object.fromEntries(days.map((day) => [day, used])) }));
+	assert.equal(note, '');
+});
+
+test('a day of a millisecond has its share of typing', () => {
+	const { context, chart } = open('daily_active_ratio_chart');
+	const day = { chars: 1, time_ms: 1, active_ms: 1, first_min: null, last_min: null };
+	context.renderDailyTrajectories(rich({ by_date: { '2026-03-01': day, '2026-03-02': day } }));
+	assert.deepEqual(
+		chart('daily_active_ratio_chart').points.map(([, value]) => value),
+		[100, 100]
+	);
 });

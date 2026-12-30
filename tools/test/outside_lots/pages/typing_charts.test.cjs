@@ -110,6 +110,14 @@ test('each drawing belongs to the view that shows it', () => {
 		'speed/speed',
 		'errors/precision'
 	]);
+	const one = open({ time_series: { '2026-03-01': day() }, hourly_series: { '09': { c: 1 } } });
+	one.context.render_charts();
+	assert.deepEqual(one.views.slice(-2), ['speed/speed', 'errors/precision']);
+	assert.deepEqual(
+		['min', 'max'].map((end) => one.drawn.delegation_chart.options.scales.x[end]),
+		[FIRST, FIRST],
+		'a single day is its own first and last'
+	);
 });
 
 test('who wrote the text is three areas, one on the other', () => {
@@ -306,6 +314,7 @@ test('a day tells its speed and its right keys once enough was typed', () => {
 	assert.equal(keys(10, 1), 90);
 	assert.equal(keys(1, 0), 100);
 	assert.equal(keys(10, 8), 20, 'the least that is still told');
+	assert.equal(keys(10, -5), 100, 'no count goes above all');
 	assert.equal(keys(1000, 801), null);
 	assert.equal(keys(0, 0, { hs_chars: 5 }), null);
 	// What was written for the user is right, less what triggered it.
@@ -366,8 +375,84 @@ test('the maps say what they show, and count the days that were typed in', () =>
 		[7, 24]
 	);
 	// What is typed today joins the map while today is in the range, its last day included.
-	context.__state = { today_live_data: { Mail: { chars: 5, hourly: { '09': { c: 6 } } } } };
+	context.matches_typing_app_selection = (name) => ['Mail', '~Own', '_sys'].includes(name);
+	const typed = (c) => ({ hourly: { '09': { c } } });
+	context.__state = { today_live_data: { Mail: typed(1), '~Own': typed(2), _sys: typed(3) } };
 	vm.runInContext('Object.assign(app_state, __state)', context);
 	context._render_hour_weekday_heatmap();
 	assert.equal(read(maps.hour_weekday.words.note), '10 ui_typing.heatmap_hour_total');
+});
+
+test('the small lines name four days at most', () => {
+	const time_series = Object.fromEntries(
+		Array.from({ length: 21 }, (_, index) => [
+			`2026-03-${String(index + 1).padStart(2, '0')}`,
+			day()
+		])
+	);
+	const { context, asked } = open({ time_series });
+	context.render_charts();
+	const { stepSize } = asked('hs_sparkline').options.scales.x.ticks;
+	assert.equal(stepSize / (24 * 60 * MINUTE), 5);
+});
+
+test('a pause of one minute is said in minutes', () => {
+	const { context, elements, read } = open();
+	context._t = () => 'thresh:{thresh};';
+	const said = (value) => {
+		elements.set('pause_threshold', { value });
+		context._fill_precision_info();
+		const { innerHTML } = context.document.getElementById('precision_info');
+		return /thresh:([^;]*);/.exec(read(innerHTML))[1];
+	};
+	assert.deepEqual(['59999', '60000'].map(said), ['59.999 s', '1 min']);
+});
+
+test('the errors of a slot are the ones of the pause chosen', () => {
+	const window = { start_date: '2026-03-01', start_hour: 9, end_date: '2026-03-01', end_hour: 10 };
+	for (const [state, slot] of [
+		[{ time_series: { '2026-03-01': day() } }, 'hourly_series/09'],
+		[{ hour_window: window }, 'minute5_series/2026-03-01T09:05']
+	]) {
+		const { context, drawn, elements } = open();
+		const key = (pause) => context.pause_thresh_to_bucket_key(pause);
+		assert.notEqual(key(1000), key(5000));
+		const [series, name] = slot.split('/');
+		const share = (pause, e_buckets) => {
+			elements.set('pause_threshold', { value: pause });
+			context.__state = { ...state, [series]: { [name]: { c: 10, e_buckets } } };
+			vm.runInContext('Object.assign(app_state, __state)', context);
+			context.render_charts();
+			return drawn.precision_chart.data.datasets[0].data[0].y;
+		};
+		const errors = { [key(1000)]: 1, [key(5000)]: 4 };
+		assert.deepEqual([share('1000', errors), share('5000', errors)], [90, 60], series);
+		assert.equal(share('1000', { [key(1000)]: -5 }), 100, 'no count goes above all');
+	}
+});
+
+test('today is drawn until the hour after this one', () => {
+	for (const [hour, end] of [
+		[5, 6],
+		[22, 23],
+		[23, 23]
+	]) {
+		const { context, drawn } = open({
+			time_series: { '2026-03-01': day() },
+			hourly_series: { '00': { c: 1 } }
+		});
+		context.get_local_date_string = () => '2026-03-01';
+		context.Date = class extends Date {
+			constructor(...given) {
+				super(...(given.length ? given : [new Date(2026, 2, 1, hour, 30).getTime()]));
+			}
+		};
+		context.render_charts();
+		for (const id of ['wpm_chart', 'precision_chart'])
+			assert.equal(
+				new Date(drawn[id].options.scales.x.max).getTime(),
+				new Date(2026, 2, 1, end, 59, 59).getTime(),
+				`${id} at ${hour} h`
+			);
+	}
 });

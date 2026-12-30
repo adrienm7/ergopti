@@ -147,6 +147,8 @@ test('what was saved is a share of the whole text', () => {
 			ordered: true
 		}
 	});
+	given({ time_series: days({ chars: 10, hs_chars: 5 }) });
+	assert.deepEqual(answer('gains').drawing.points, [['1 mars', 5]], 'nothing triggered it');
 });
 
 test('the share of the shortcuts and of the AI is over the text of each day', () => {

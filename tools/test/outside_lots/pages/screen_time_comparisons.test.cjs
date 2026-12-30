@@ -418,3 +418,70 @@ test('two periods are compared figure by figure', () => {
 	assert.equal(read(elements.get('compare-window').textContent), 'ui_apps.empty_comparator');
 	assert.deepEqual(table('compare-rows').rows, [['ui_apps.empty_comparator']]);
 });
+
+test('the shortest session, the longest one and the name of each box are drawn', () => {
+	const { context, html } = open('session_boxplot_container');
+	context.renderSessionBoxplots(
+		rich({}, { Mail: { time_ms: HOUR, session_durations: [HOUR, 1, MINUTE, MINUTE] } })
+	);
+	const markup = html('session_boxplot_container');
+	assert.match(markup, /n=4/, 'a millisecond is a session');
+	assert.match(markup, /boxplot_scale max=1 h 00</, 'the scale ends at the longest');
+	assert.match(/<text[^>]*>Mail/.exec(markup)[0], /text-anchor="end"/);
+	assert.match(markup, /<\/rect><\/svg>/, 'nothing is written after the boxes');
+	// A page without the place draws nothing, whatever there is to draw.
+	open().context.renderSessionBoxplots(
+		rich({}, { Mail: { time_ms: HOUR, session_durations: [1, 1, 1, 1] } })
+	);
+});
+
+test('a table has its rows and nothing between them, a day without text after the others', () => {
+	const { context, html, table } = open('top_days_tbody', 'top_windows_tbody');
+	const day = (chars) => ({ chars, time_ms: 0 });
+	const order = (...counts) => {
+		context.renderTopDaysTable(
+			rich({
+				by_date: Object.fromEntries(
+					counts.map((chars, index) => [`2026-03-0${index + 1}`, day(chars)])
+				)
+			})
+		);
+		return table('top_days_tbody').rows.map(([, chars]) => chars);
+	};
+	assert.equal(order(undefined, 0.5)[1], '0');
+	assert.equal(order(0.5, undefined)[1], '0');
+	assert.match(html('top_days_tbody'), /^(?:<tr>(?:<td(?: class="num")?>[^<]*<\/td>)+<\/tr>)+$/);
+	context.renderTopWindowsTable(rich({}, { Mail: { win_titles: { Inbox: { c: 1 } } } }));
+	assert.equal(table('top_windows_tbody').rows[0][3], read(context.formatDuration(0)));
+});
+
+test('the row and the type of an application answer a click', () => {
+	const { context, elements, posts } = open();
+	const body = elements.get('apps-tbody');
+	const { createElement } = context.document;
+	const made = [];
+	context.document.createElement = (tag) => {
+		const listeners = {};
+		const node = createElement(tag);
+		node.addEventListener = (type, call) => (listeners[type] = call);
+		made.push({ tag, listeners });
+		return node;
+	};
+	const opened = [];
+	context.openAppDrilldown = (name) => opened.push(name);
+	context.renderAppsTable(null, [appRow({ name: 'Mail' })]);
+	context.document.createElement = createElement;
+	assert.equal(body.innerHTML, '', 'nothing stands before the rows');
+	assert.deepEqual(
+		made.map(({ tag }) => tag),
+		['tr', ...Array(11).fill('td')]
+	);
+	const before = posts.length;
+	let stopped = 0;
+	made[2].listeners.click({ stopPropagation: () => (stopped += 1) });
+	assert.equal(stopped, 1);
+	assert.equal(posts.length, before + 1);
+	made[0].listeners.click();
+	assert.deepEqual(opened, ['Mail']);
+	assert.equal(context.appIcon('none'), '');
+});

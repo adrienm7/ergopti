@@ -122,6 +122,12 @@ test('the right keys of a day weigh what it typed', () => {
 	});
 });
 
+test('ten right keys are all of them', () => {
+	context.day_precision = ({ share }) => share ?? null;
+	given({ time_series: days({ share: 100, daily_chars: 10 }) });
+	assert.equal(answer('errors').figure, '100,0 %');
+});
+
 test('the best day is the first of the longest', () => {
 	given({
 		time_series: days({ raw_chars: 5 }, { raw_chars: 9 }, { raw_chars: 9 }, { raw_chars: 0 })
@@ -218,6 +224,15 @@ test('the sessions of an application add up over the days', () => {
 		...Array.from({ length: 14 }, (_, index) => [`App ${index}`, { session_count_total: 1 }])
 	);
 	assert.equal(answer('sessions').drawing.points.length, 12);
+});
+
+test('sessions without typing last nothing', () => {
+	given({});
+	filtered(['Mail', { session_count_total: 1 }]);
+	assert.equal(
+		answer('sessions').title,
+		`${a('sessions')} duration=${read(context.duration_text(0))}`
+	);
 });
 
 test('the letter and the word most typed are shares of the letters and of the words', () => {
