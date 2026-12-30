@@ -161,7 +161,7 @@ LLM_OllamaInstallFreeBytes(Path) {
 	Current := RTrim(Path, "\")
 	while !InStr(FileExist(Current), "D") {
 		SplitPath(Current, , &Parent)
-		if Parent == "" || Parent == Current
+		if Parent == Current
 			throw OSError("No existing folder holds the managed root.")
 		Current := Parent
 	}

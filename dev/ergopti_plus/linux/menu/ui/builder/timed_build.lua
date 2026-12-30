@@ -8,7 +8,7 @@
 --- shows what a tray rebuild costs on both systems. Each rebuild also writes
 --- the macOS line ("Menu tree rebuilt in N ms ...") and is judged against
 --- [budgets] menu_rebuild_ms (_shared/core/logger/engine/perf_budget.lua), so
---- tools/dev/field-log-analyse.py judges both drivers with one pattern. The
+--- tools/dev/field-report/field-log-analyse.py judges both drivers with one pattern. The
 --- builder itself stays untouched: its tests read it as the real tray builder.
 --- The finished root then gets the shortcut hints of Suspend, Reload and Quit
 --- (shortcut_hint.lua), timed with the build.

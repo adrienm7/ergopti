@@ -223,7 +223,7 @@ function M.add_ngram_metric(agg_batch, table_name, key, delay, is_error, synth_t
 		end
 	else
 		item.c = item.c + 1
-		if synth_type == "hotstring" or synth_type == "llm" or (synth_type and synth_type ~= "none") then
+		if synth_type and synth_type ~= "none" then
 			item.esrc[synth_type] = (item.esrc[synth_type] or 0) + 1
 		elseif delay > 0 then
 			item.td = item.td + delay

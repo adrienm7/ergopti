@@ -4,8 +4,9 @@
 ; MODULE: Hotstring Engine — Builders & Text Helpers
 ; DESCRIPTION:
 ; Public hotstring factory functions (CreateHotstring, CreateCaseSensitiveHotstrings,
-; CreateRawCallbackHotstring), the hot-path dispatcher (_HotstringDispatch),
-; and shared text utilities (StrTitle, GenerateUppercaseVariants, GetLastSentCharacterAt).
+; CreateRawCallbackHotstring) and shared text utilities (StrTitle,
+; GenerateUppercaseVariants, GetLastSentCharacterAt). What a match sends is decided
+; and sent by HSE_DispatchMatch (dispatch.ahk).
 ;
 ; Included by hotstrings/engine/matcher/engine.ahk after the send primitives section.
 ; ==============================================================================
@@ -29,27 +30,19 @@
 ; per-section priority override instead of always landing at the common tier (10).
 ; HotstringsConfigInit runs long before RegisterAllHotstrings, so the override file
 ; is loaded here; HotstringsResolve is memoised per (category, section) so this stays
-; cheap across thousands of entries. Falls back to HSE_PRIORITY_COMMON when no
-; category context is available. NB: takes Category/Section, NOT the options Map —
-; callers omit ``options`` entirely (declared ``options := unset``), and passing an
+; cheap across thousands of entries, and always answers a priority. An entry
+; without a category is HSE_PRIORITY_COMMON.
+; NB: takes Category/Section, NOT the options Map — callers omit ``options`` entirely (declared ``options := unset``), and passing an
 ; unset variable as an argument throws UnsetError at the call site in AHK v2, so the
 ; ``IsSet(options)`` guard MUST live in the caller, never in a parameter here.
 _HSE_ResolveRegistrationPriority(Category, Section) {
 		global HSE_PRIORITY_COMMON
-		if (Category != "") {
-				Resolved := HotstringsResolve(Category, Section)
-				if (Resolved.HasOwnProp("Priority") and Resolved.Priority != "") {
-						return Resolved.Priority
-				}
-		}
-		return HSE_PRIORITY_COMMON
+		return Category == "" ? HSE_PRIORITY_COMMON : HotstringsResolve(Category, Section).Priority
 }
 
 ; Public hotstring factory. The Map-based options API is kept because this
-; runs once at startup (cold path); internally the options are decomposed
-; into positional booleans AND the per-firing string ``BackSpaceSeq`` is
-; pre-computed so the hot-path dispatcher ``_HotstringDispatch`` never has
-; to run ``StrLen`` or concatenate on every keystroke.
+; runs once at startup (cold path); the options become the fields of the Spec,
+; which HSE_DispatchMatch reads when the trigger fires.
 CreateHotstring(Flags, Abbreviation, Replacement, options := unset) {
 		OnlyText := (IsSet(options) and options.Has("OnlyText")) ? options["OnlyText"] : True
 		FinalResult := (IsSet(options) and options.Has("FinalResult")) ? options["FinalResult"] : False
@@ -70,18 +63,14 @@ CreateHotstring(Flags, Abbreviation, Replacement, options := unset) {
 				? options["Priority"]
 				: _HSE_ResolveRegistrationPriority(Category, Section)
 
-		; HSE_DispatchMatch fires via Spec.Replacement, so the per-spec callback closure
-		; is only needed when a test has installed _HotstringRegistrar (it records and may
-		; invoke it). In production (Rec == 0) we skip building the closure and the
-		; ":flags:B0O:abbrev" string — both pure boot-time waste. The ternaries
-		; short-circuit, so neither is constructed unless a recorder is present.
+		; A test's recorder reads the assembled ":flags:B0O:abbrev" string; in
+		; production (Rec == 0) it is boot-time waste, so the "and" stops before it.
 		Rec := _HotstringRegistrar
 		EndsWithMagic := InStr(Flags, "*") > 0
 		Meta := _MakeHotstringMeta(Replacement, Abbreviation, OnlyText, FinalResult,
-				TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate,
+				TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate, EndsWithMagic,
 				(IsSet(options) and options.Has("Group")) ? options["Group"] : unset,
-				(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset,
-				EndsWithMagic)
+				(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset)
 		; Personal-info previews must render the value snapshot carried by the
 		; registered Spec, not re-read the mutable PersonalInformation Map.  The
 		; editor publishes that Map before its terminal Reload, so a second read in
@@ -96,13 +85,12 @@ CreateHotstring(Flags, Abbreviation, Replacement, options := unset) {
 				and options["PreviewValues"] is Array) {
 			Meta.PreviewValues := options["PreviewValues"].Clone()
 		}
-		_HSE_WithPreviewOutput(Meta, IsSet(options) ? options.Get("PreviewOutput", "") : "",
-				IsSet(options) ? options.Get("Action", 0) : 0, IsSet(options) ? options.Get("Template", 0) : 0,
-				IsSet(options) ? options.Get("ConflictMask", 0) : 0, IsSet(options) ? options.Get("SourceTrigger", "") : "")
+		_HSE_WithPreviewOutput(Meta,
+				(IsSet(options) and options.Has("PreviewOutput")) ? options["PreviewOutput"] : "", options?)
 		_RegisterHotstringFast(
 				Rec, _HseFlagSubset(Flags), Abbreviation,
-				Rec ? (":" Flags "B0O:" Abbreviation) : "",
-				Rec ? _MakeHotstringCallback(Replacement, Abbreviation, OnlyText, FinalResult, TimeActivationSeconds, Category, Section, IsPrivate, EndsWithMagic) : 0,
+				Rec and (":" Flags "B0O:" Abbreviation),
+				0,
 				Meta
 		)
 }
@@ -135,29 +123,24 @@ CreateRawCallbackHotstring(Flags, Abbreviation, Callback, options := unset) {
 		}
 		if (IsSet(options) and options.Has("Group"))
 				Meta.group := options["Group"]
-		if (IsSet(options) and options.Has("PersonalSource"))
-				Meta.PersonalSource := PersonalFileDescriptorCopy(options["PersonalSource"])
 		_RegisterHotstringFast(
 				Rec, _HseFlagSubset(Flags), Abbreviation,
-				Rec ? (":" Flags "B0O:" Abbreviation) : "",
+				Rec and (":" Flags "B0O:" Abbreviation),
 				Callback, Meta
 		)
 }
 
-; Build the dispatch-metadata object HSE_DispatchMatch consumes. Kept next
-; to the callback factory so the two stay in lockstep — every field used
-; by the dispatcher has a clear origin in the original options dict.
-; Priority defaults to 10 here — the literal mirrors HSE_PRIORITY_COMMON, which
-; an AHK v2 default-parameter expression cannot reference. Both callers
-; (CreateHotstring / CreateCaseSensitiveHotstrings) always pass the resolved
-; value, so this default only guards a hypothetical third caller.
+; Build the dispatch-metadata object HSE_DispatchMatch consumes: every field
+; used by the dispatcher has a clear origin in the original options dict. Both
+; callers (CreateHotstring / CreateCaseSensitiveHotstrings) read those options and
+; own their defaults, so nothing but the owners of the entry is optional here.
 ;
 ; ``IsPrivate`` rides on the Spec rather than being recomputed at the sink: the
 ; fire paths see a matched Spec and a typed buffer, never the personal_info
 ; field the value came from, so a sink that tried to decide for itself would be
 ; guessing from the text. HSE_Register copies every Meta field onto the Spec, so
 ; the flag reaches HSEMatch.IsPrivate at each of the three fire paths.
-_MakeHotstringMeta(Replacement, Abbreviation, OnlyText, FinalResult, TimeActivationSeconds, IsRepeat := false, Category := "", Section := "", Priority := 10, IsPrivate := false, Group := unset, PersonalSource := unset, EndsWithMagic := false) {
+_MakeHotstringMeta(Replacement, Abbreviation, OnlyText, FinalResult, TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate, EndsWithMagic, Group := unset, PersonalSource := unset) {
 		Meta := {
 				Replacement: Replacement,
 				Trigger: Abbreviation,
@@ -189,157 +172,28 @@ _MakeHotstringMeta(Replacement, Abbreviation, OnlyText, FinalResult, TimeActivat
 ; dispatcher hands to its run instead of typing the Replacement.
 ; @param Meta {Object} The dispatch metadata.
 ; @param PreviewOutput {String} The typed text, "" when there is none.
-; @param Action {Map|Integer} The entry's action fields, 0 for a text entry.
-; @param Template {Map|Integer} The compiled template, 0 for any other entry.
-; @param ConflictMask {Integer} The languages in which a word fires the entry
-;   (LanguageConflicts_TagMask); 0 for an untagged entry, which then has no
-;   ConflictMask property and costs _HSE_LanguageBlocks one property test.
-; @param SourceTrigger {String} A bundled entry's trigger as written in the
-;   catalogue, which names it in hotstrings.disabled_entries; "" otherwise.
+; @param Options {Map} The entry's options, unset when it has none:
+;   "Action" (its action fields), "Template" (its compiled template),
+;   "ConflictMask" (the languages in which a word fires the entry,
+;   LanguageConflicts_TagMask; an untagged entry has no ConflictMask property and
+;   costs _HSE_LanguageBlocks one property test) and "SourceTrigger" (a bundled
+;   entry's trigger as written in the catalogue, which names it in
+;   hotstrings.disabled_entries).
 ; @returns {Object} Meta.
-_HSE_WithPreviewOutput(Meta, PreviewOutput, Action := 0, Template := 0, ConflictMask := 0, SourceTrigger := "") {
-		if ConflictMask
-				Meta.ConflictMask := ConflictMask
-		if SourceTrigger != ""
-				Meta.SourceTrigger := SourceTrigger
+_HSE_WithPreviewOutput(Meta, PreviewOutput, Options := unset) {
 		if PreviewOutput != ""
 				Meta.PreviewOutput := PreviewOutput
-		if IsObject(Action)
-				Meta.EntryAction := Action
-		if IsObject(Template)
-				Meta.EntryTemplate := Template
+		if !IsSet(Options)
+				return Meta
+		if ConflictMask := Options.Get("ConflictMask", 0)
+				Meta.ConflictMask := ConflictMask
+		if Options.Has("SourceTrigger")
+				Meta.SourceTrigger := Options["SourceTrigger"]
+		if Options.Has("Action")
+				Meta.EntryAction := Options["Action"]
+		if Options.Has("Template")
+				Meta.EntryTemplate := Options["Template"]
 		return Meta
-}
-
-; Builds the per-keystroke callback for a single hotstring variant. Computes
-; ``BackSpaceSeq`` / ``PrevCharKey`` once at registration time and closes
-; over both plus the positional option booleans. Each call produces a fresh
-; closure with its own captures — safe to call in a loop over variants.
-_MakeHotstringCallback(Replacement, Abbreviation, OnlyText, FinalResult, TimeActivationSeconds, Category := "", Section := "", IsPrivate := false, EndsWithMagic := false) {
-		BackSpaceSeq := "{BackSpace " . _TextCodepointLength(Abbreviation) . "}"
-		AbbreviationLen := StrLen(Abbreviation)
-		PrevCharKey := HSE_TimeGateReferenceChar(Abbreviation, EndsWithMagic)
-		return (*) => _HotstringDispatch(Replacement, A_EndChar, BackSpaceSeq, PrevCharKey, OnlyText, FinalResult,
-				TimeActivationSeconds, AbbreviationLen, Abbreviation, Category, Section, IsPrivate)
-}
-
-; Hot path — runs on every hotstring firing. ``BackSpaceSeq`` and
-; ``PrevCharKey`` are pre-computed at registration time so this function
-; does zero allocation / string work before dispatching the three sends.
-_HotstringDispatch(Replacement, EndChar, BackSpaceSeq, PrevCharKey, OnlyText, FinalResult, TimeActivationSeconds, AbbreviationLen := 0, Trigger := "", Category := "", Section := "", IsPrivate := false) {
-		if IsTimeActivationExpired(PrevCharKey, TimeActivationSeconds) {
-				return false
-		}
-		; Yield to a longer registered trigger that covers the same suffix.
-		; AHK native dispatches the most-recently-registered hotstring when two
-		; triggers overlap (e.g. "t★" fires before "dt★" because the repeat
-		; section is registered last). HSE_LastMatch holds the longest match
-		; found by HSE_FeedChar on the same keystroke — if it is longer than our
-		; abbreviation, a better callback will fire (or already fired): abort.
-		if (AbbreviationLen > 0 and HSE_LastMatch != ""
-				and HSE_LastMatch.HasOwnProp("Length")
-				and HSE_LastMatch.Length > AbbreviationLen) {
-				return false
-		}
-		; Allow Replacement to be a zero-argument callable — resolved at fire time
-		; so dynamic values (dates, live data) are computed on each keystroke.
-		if HasMethod(Replacement)
-				Replacement := Replacement()
-
-		; Mute the prefix watcher's InputHook for the duration of the send burst.
-		; SendEvent re-injects characters that the hook would otherwise observe
-		; in pass-through mode, polluting the buffer with our own replacement
-		; (typing ``ct`` then ★ would surface a ``Taïwan`` preview right after
-		; the expansion because ``c'était`` ends with ``tai``). The release is
-		; deferred via SetTimer so any character still queued in the OS message
-		; loop is silently dropped before observation resumes.
-		if IsSet(PrefixWatcherSuppress) {
-				try PrefixWatcherSuppress(true)
-		}
-
-		; Tag the backspace+replacement burst as synthetic so the keystats keeps
-		; it out of the manual `chars` count and attributes the resulting n-grams
-		; to the hotstring source (esrc). Released on the same deferred timer as
-		; the prefix-watcher suppression so it covers the OS message-loop flush.
-		;
-		; IsPrivate travels with it: the sends below are observed by the
-		; keystats's InputHook character by character, so without the flag the
-		; typing row keeps the replacement this path redacts from the fire row.
-		SyntheticOwner := 0
-		try SyntheticOwner := KL_MarkSynthetic("hotstring", IsPrivate)
-
-		Fired := false
-		try {
-				; Nested so the whole output runs inside _HSE_SendWithAltGrUp, which
-				; lifts a Kana-style layout's AltGr for it; returns the send verdict.
-				SendOutput() {
-						isNotepad := false
-						try isNotepad := OutputHostTakesTextByPaste(OutputHostResolve())
-						if isNotepad {
-								; Windows 11 Notepad mis-handles hotstrings (Windows bug, not AHK),
-								; so we route replacement through the clipboard. Keep the erase and
-								; Ctrl+V in one SendInput transaction: a separate SendEvent erase lets
-								; a physical key interleave before the clipboard paste.
-								_HsNotepadCritical := Critical("On")
-								try Pasted := SendInstant(Replacement . EndChar, BackSpaceSeq)
-								finally Critical(_HsNotepadCritical)
-								return Pasted
-						} else if FinalResult {
-								if !SendFinalResult(BackSpaceSeq, False)
-										return false
-								if !SendFinalResult(Replacement, OnlyText)
-										return false
-								return SendFinalResult(EndChar, False)
-						}
-						if !SendNewResult(BackSpaceSeq, False, false)
-								return false
-						if !SendNewResult(Replacement, OnlyText)
-								return false
-						return SendNewResult(EndChar, False)
-				}
-				Fired := _HSE_SendWithAltGrUp(SendOutput)
-		}
-		finally {
-				; 60 ms is enough margin for the OS to flush the SendEvent bursts
-				; into the InputHook before observation resumes. Tested against the
-				; longest replacements we ship (~30 chars) and against the Notepad
-				; clipboard path which is slower than the direct event injection.
-				if IsSet(PrefixWatcherSuppress) {
-						if Fired
-								SetTimer((*) => PrefixWatcherSuppress(false), -TimingsGet("hotstrings", "synthetic_clear_ms"))
-						else
-								PrefixWatcherSuppress(false)
-				}
-				; Release the synthetic flag on the same flush window — clearing it
-				; inline would let trailing replacement keystrokes look manual.
-				if Fired
-						SetTimer((*) => KL_ClearSynthetic(SyntheticOwner), -TimingsGet("hotstrings", "synthetic_clear_ms"))
-				else
-						KL_ClearSynthetic(SyntheticOwner)
-		}
-		; Notify the WPM widget for end-char fires only — star (immediate) fires
-		; are already logged by the prefix watcher via HSE_DispatchMatch.
-		;
-		; Queued, not called inline: this is the hot path, it runs on the keystroke
-		; thread inside the 60 ms suppress window armed just above, and
-		; KL_LogHotstring is a buffer flush plus a JSONL append plus WPM pushes. A
-		; disk spike there swallows the next physical keys. The direct call below is
-		; kept only as the fallback for contexts where the prefix watcher — which
-		; owns the queue — is not loaded (tools/, standalone tests).
-		if Fired and (EndChar != "") and (Trigger != "") and (Category != "") {
-				repl_str := HasMethod(Replacement) ? "" : Replacement
-				if IsSet(_HSE_QueueFireLog) {
-						try _HSE_QueueFireLog(Trigger, repl_str, "endchar", Category, Section, IsPrivate)
-				} else if IsSet(KL_LogHotstring) {
-						try KL_LogHotstring(Trigger, repl_str, "endchar", "", Category, Section, IsPrivate)
-				} else if IsSet(WPMWidget_Push) {
-						repl_len := HasMethod(Replacement) ? 1 : StrLen(repl_str)
-						try WPMWidget_Retract(StrLen(Trigger))
-						Loop repl_len
-								try WPMWidget_Push(true, false, false, Category, Section)
-				}
-		}
-		return Fired
 }
 
 ; Optional observed ticks preserve the live default while allowing exact deadline replay.
@@ -449,11 +303,7 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 				: _HSE_ResolveRegistrationPriority(Category, Section)
 
 		Rec := _HotstringRegistrar
-		PreviewOutput := IsSet(options) ? options.Get("PreviewOutput", "") : ""
-		EntryAction := IsSet(options) ? options.Get("Action", 0) : 0
-		EntryTemplate := IsSet(options) ? options.Get("Template", 0) : 0
-		EntryConflictMask := IsSet(options) ? options.Get("ConflictMask", 0) : 0
-		EntrySourceTrigger := IsSet(options) ? options.Get("SourceTrigger", "") : ""
+		PreviewOutput := (IsSet(options) and options.Has("PreviewOutput")) ? options["PreviewOutput"] : ""
 
 		; Order matters: nbsp abbreviations must trigger before bare punctuation
 		; so the engine can delete the preceding non-breaking space correctly.
@@ -491,16 +341,16 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 				; Drop the "C" flag so any-case typing matches the single registered spec.
 				ConformFlags := StrReplace(Flags, "C")
 				ConformMeta := _MakeHotstringMeta(Replacement, AbbreviationLowerCase, OnlyText,
-						FinalResult, TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate,
+						FinalResult, TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate, true,
 						(IsSet(options) and options.Has("Group")) ? options["Group"] : unset,
-				(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset, true)
+						(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset)
 				ConformMeta.CaseConform := true
 				ConformMeta.ConformOneChar := ConformOneChar
-				_HSE_WithPreviewOutput(ConformMeta, PreviewOutput, EntryAction, EntryTemplate, EntryConflictMask, EntrySourceTrigger)
+				_HSE_WithPreviewOutput(ConformMeta, PreviewOutput, options?)
 				_RegisterHotstringFast(
 						Rec, _HseFlagSubset(ConformFlags), AbbreviationLowerCase,
-						Rec ? (":" ConformFlags "B0O:" AbbreviationLowerCase) : "",
-						Rec ? _MakeHotstringCallback(Replacement, AbbreviationLowerCase, OnlyText, FinalResult, TimeActivationSeconds, Category, Section, IsPrivate, true) : 0,
+						Rec and (":" ConformFlags "B0O:" AbbreviationLowerCase),
+						0,
 						ConformMeta
 				)
 				return
@@ -518,19 +368,16 @@ CreateCaseSensitiveHotstrings(Flags, Abbreviation, Replacement, options := unset
 		ReplacementTitleCase := _HSE_ReplTitle(Replacement)
 		ReplacementUpperCase := StrUpper(Replacement)
 
-		; Helper closure: installs one hotstring variant with positional args
-		; baked in, plus the pre-computed ``BackSpaceSeq`` / ``PrevCharKey`` so
-		; ``_HotstringDispatch`` skips the StrLen + SubStr work on every firing.
-		; Must be a fat-arrow lambda so it closes over the outer locals; nested
-		; ``f() {}`` functions in AHK v2 do not capture the enclosing scope.
+		; Helper closure: installs one hotstring variant with its own trigger, text
+		; and preview. Must be a fat-arrow lambda so it closes over the outer locals;
+		; nested ``f() {}`` functions in AHK v2 do not capture the enclosing scope.
 		RegisterVariant := (Abbr, Repl, Preview) => _RegisterHotstringFast(
 				Rec, _HseFlagSubset(Flags "C"), Abbr,
-				Rec ? (FlagsPortion Abbr) : "",
-				Rec ? _MakeHotstringCallback(Repl, Abbr, OnlyText, FinalResult, TimeActivationSeconds, Category, Section, IsPrivate, InStr(Flags, "*") > 0) : 0,
-				_HSE_WithPreviewOutput(_MakeHotstringMeta(Repl, Abbr, OnlyText, FinalResult, TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate,
+				Rec and (FlagsPortion Abbr),
+				0,
+				_HSE_WithPreviewOutput(_MakeHotstringMeta(Repl, Abbr, OnlyText, FinalResult, TimeActivationSeconds, IsRepeat, Category, Section, Priority, IsPrivate, IsStarTrigger,
 						(IsSet(options) and options.Has("Group")) ? options["Group"] : unset,
-				(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset,
-				InStr(Flags, "*") > 0), Preview, EntryAction, EntryTemplate, EntryConflictMask, EntrySourceTrigger)
+						(IsSet(options) and options.Has("PersonalSource")) ? options["PersonalSource"] : unset), Preview, options?)
 		)
 		PreviewTitleCase := _HSE_ReplTitle(PreviewOutput)
 		PreviewUpperCase := StrUpper(PreviewOutput)
@@ -599,19 +446,13 @@ _BuildUppercasedSymbols() {
 }
 
 StrTitle(Text) {
-		if (StrLen(Text) > 0) {
-				return StrUpper(SubStr(Text, 1, 1)) StrLower(SubStr(Text, 2))
-		} else {
-				return Text
-		}
+		return StrUpper(SubStr(Text, 1, 1)) StrLower(SubStr(Text, 2))
 }
 
 ; The Title form of a REPLACEMENT: its first character upper-cased, the rest kept
 ; as written (the shared text_utils.repl_title). StrTitle lowercases the rest,
 ; which is right for a trigger variant but turned "PowerPoint" into "Powerpoint".
 _HSE_ReplTitle(Text) {
-		if (Text == "")
-				return Text
 		FirstLen := (Ord(Text) > 0xFFFF) ? 2 : 1
 		return StrUpper(SubStr(Text, 1, FirstLen)) . SubStr(Text, FirstLen + 1)
 }
@@ -640,9 +481,7 @@ _HSE_ConformReplacement(Repl, Typed, Canonical, OneChar, &DoFire) {
 				return Repl
 		}
 		TitleForm := StrTitle(Canonical)
-		; "!==" is case-SENSITIVE inequality — plain "!=" is case-insensitive in AHK v2
-		; and would treat "Ab" and "ab" as equal, collapsing the Title branch.
-		if (Typed == TitleForm and TitleForm !== Canonical) {
+		if (Typed == TitleForm) {
 				return _HSE_ReplTitle(Repl)
 		}
 		if (Typed == StrUpper(Canonical)) {
@@ -671,27 +510,15 @@ GenerateUppercaseVariants(AbbreviationUpperCase, UppercasedSymbols) {
 		return Variants
 }
 
+; The character sent Offset characters ago, from the ring of send.ahk.
+; @param Offset {Integer} -1 for the newest, -2 for the one before it.
+; @returns {String} "" beyond what the ring holds, and for any other Offset.
 GetLastSentCharacterAt(Offset) {
 		global _LSC_RING, _LSC_CAP, _LSC_CURSOR, _LSC_LEN
-		if _LSC_LEN == 0 {
+		K := -Offset
+		if (K < 1 or K > _LSC_LEN) {
 				return ""
 		}
-		if Offset < 0 {
-				K := -Offset
-				if K > _LSC_LEN {
-						return ""
-				}
-				Idx := Mod(_LSC_CURSOR - K + _LSC_CAP, _LSC_CAP) + 1
-				return _LSC_RING[Idx]
-		}
-		if Offset > 0 {
-				if Offset > _LSC_LEN {
-						return ""
-				}
-				; Oldest slot is cursor + 1 wrapped when the buffer is full, otherwise slot 1.
-				OldestIdx := (_LSC_LEN < _LSC_CAP) ? 1 : (Mod(_LSC_CURSOR, _LSC_CAP) + 1)
-				Idx := Mod(OldestIdx - 1 + (Offset - 1), _LSC_CAP) + 1
-				return _LSC_RING[Idx]
-		}
-		return ""
+		Idx := Mod(_LSC_CURSOR - K + _LSC_CAP, _LSC_CAP) + 1
+		return _LSC_RING[Idx]
 }

@@ -17,8 +17,12 @@
 ---   4. a clear on the locked keyring removes nothing and is refused (it
 ---      asks for no unlock); once unlocked, cleared, the next lookup reads
 ---      "absent".
+--- With --no-keyring, in a session whose service never made a keyring:
+---   5. the probe says so, and the daemon's own vault, started by nobody, stores
+---      nothing: no « choose a password for the new keyring » window opens. It
+---      took the focus for five seconds at every start (vault-no-keyring-prompt).
 --- The prompt is answered by typing into the real prompter window (xdotool).
---- Usage: luajit run_keyring_receipts.lua <keyring password>
+--- Usage: luajit run_keyring_receipts.lua <keyring password> | --no-keyring
 --- ==============================================================================
 
 -- This process owns the trusted command resolver (no test helpers here).
@@ -57,6 +61,35 @@ local function answer_prompt(dismiss)
 		.. " [ -n \"$w\" ] && break; sleep 0.25; done; [ -n \"$w\" ] || exit 1; sleep 2;"
 		.. " xdotool windowactivate --sync \"$w\"; xdotool windowfocus --sync \"$w\"; sleep 1; " .. keys
 		.. ") >/dev/null 2>&1 &")
+end
+
+if PASSWORD == "--no-keyring" then
+	local uv = require("luv")
+	local Vault = require("metrics.engine.privacy.vault")
+	print("=== a session that never made a keyring ===")
+	local state, said
+	Store.probe_lock_async(10000, function(...) state, said = ... end)
+	uv.run("default")
+	check(state == "none", "the service names no default keyring: " .. tostring(state) .. " (" .. tostring(said) .. ")")
+	local folder = assert(uv.fs_mkdtemp(uv.os_tmpdir() .. "/ergopti-no-keyring-XXXXXX"))
+	Vault.open(folder, { attach_vault = function() end }, function() end)
+	local ready, reason
+	Vault.provision(function(...) ready, reason = ... end)
+	local prompt = nil
+	-- As long as the silent store's own deadline: the window opened within it
+	local ticker = uv.new_timer()
+	local deadline = uv.now() + require("core.timing.engine.timings").ms("keystats", "vault_store_timeout_ms")
+	ticker:start(0, 250, function()
+		local _, windows = Shell.exec_checked("xdotool search --onlyvisible --class gcr-prompter 2>/dev/null || true")
+		if type(windows) == "string" and windows:find("%d") then prompt = windows end
+		if prompt or uv.now() >= deadline then ticker:close() end
+	end)
+	uv.run("default")
+	check(ready == false and reason == Store.NO_KEYRING, "the vault waits for a person: " .. tostring(reason))
+	check(prompt == nil, "no password window opens behind the user's back")
+	Shell.run("rm -rf -- " .. Shell.quote(folder))
+	print(string.format("%d checks, %d failures", checks, failures))
+	os.exit(failures == 0 and 0 or 1)
 end
 
 print("=== API keys in a real secret service ===")

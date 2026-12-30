@@ -284,12 +284,6 @@ _TH_KeyRows(Hand) {
 	return Rows
 }
 
-; Return the "none" hold option map (first entry in _TH_HoldOptions).
-_TH_NoneHoldOpt() {
-	global _TH_HoldOptions
-	return _TH_HoldOptions[1]
-}
-
 ; ---- Global tap-hold actions --------------------------------------------------
 
 ; Reset all configured keys back to factory defaults by deleting the user
@@ -431,10 +425,6 @@ _TH_DisableAll(*) {
 		finally Critical(InheritedCritical)
 	}
 	try LoggerInfo("TapHoldMenu", "Disabling all tap-hold mappings (script='{1}', pid={2}).", A_ScriptName, DriverPid)
-	if !IsSet(_TH_WriteTapHoldDisabled) {
-		try LoggerError("TapHoldMenu", "Disable-all unavailable: tap-hold writer is not loaded.")
-		return false
-	}
 	if !_TH_WriteTapHoldDisabled()
 		return false
 	return _TH_FollowTapHoldMenu("disable_all", "")
@@ -481,7 +471,6 @@ class _TH_DancePickerFnObj {
 	KeyId := ""
 	KeyLabel := ""
 	Field := ""
-	IsHold := false
 	Call(*) {
 		global TapHold
 		Entry := (IsSet(TapHold) && TapHold["keys"].Has(this.KeyId)) ? TapHold["keys"][this.KeyId] : Map()
@@ -631,9 +620,10 @@ _TH_DanceSlotRow(KeyId, KeyLabel, Command, Field, IsHold, Taps) {
 }
 
 ; Build a bound callback that opens the action picker on one tap-dance slot.
+; @param IsHold {Boolean} Whether Field is a hold slot; both kinds open the same picker.
 _TH_MakeDancePickerFn(KeyId, KeyLabel, Field, IsHold) {
 	obj := _TH_DancePickerFnObj()
-	obj.KeyId := KeyId, obj.KeyLabel := KeyLabel, obj.Field := Field, obj.IsHold := IsHold
+	obj.KeyId := KeyId, obj.KeyLabel := KeyLabel, obj.Field := Field
 	return ObjBindMethod(obj, "Call")
 }
 
@@ -922,6 +912,7 @@ _TH_FollowTapHoldReset(Path, RebuildFn := 0) {
 		}
 		TapHold := Runtime
 	} finally Critical(PreviousCritical)
+	HomeRowLoad(Path)
 	return _TH_FollowTapHoldMenu("reset_defaults", "", RebuildFn)
 }
 
@@ -967,5 +958,6 @@ _TH_ScopeCommands(Options := unset) {
 		MenuCommand.TAPHOLDS_TOGGLE, MenuRenderer_CategoryGateCommand("TapHolds"),
 		MenuCommand.SCOPE_RESTORE, (*) => TapHoldScopeApply("recommended", OwnedOptions),
 		MenuCommand.SCOPE_CLEAR, (*) => TapHoldScopeApply("clear", OwnedOptions),
-		MenuCommand.EDIT_NAV_LAYER, LayoutEditorWindow_OpenOnNav)
+		MenuCommand.EDIT_NAV_LAYER, LayoutEditorWindow_OpenOnNav,
+		MenuCommand.HOME_ROW_OPEN, (*) => HomeRowWindow_Open())
 }

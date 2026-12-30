@@ -47,7 +47,8 @@ local Separators = require("menu.engine.separators")
 local MenuItemRef = require("menu.engine.item_ref")
 
 -- Built row -> the menu item reference naming it, shared by every instance.
-local _row_refs = require("menu.engine.row_refs")
+local _row_refs = require("menu.engine.rows.row_refs")
+local RowEntries = require("menu.engine.rows.row_entries")
 -- What each OS capability a feature requires answers now, shared by every instance.
 local Capabilities = require("menu.engine.capabilities")
 
@@ -387,8 +388,9 @@ function M.new(deps)
 	--- @param source table Provider row it was built from.
 	--- @return table target
 	function R.carry_row_ref(target, source)
-		if type(target) == "table" and type(source) == "table" and _row_refs[source] ~= nil then
+		if type(target) == "table" and type(source) == "table" then
 			_row_refs[target] = _row_refs[source]
+			RowEntries.carry(target, source)
 		end
 		return target
 	end
@@ -562,7 +564,7 @@ function M.new(deps)
 	--- @return table|nil row
 	local function greyed_stand_in(manifest_key, item)
 		if type(item.i18n) ~= "string" or type(item.reason_key) ~= "string" then
-			Logger.error(LOG, "Greyed row '%s' in '%s' lacks its label or reason — not drawn.",
+			Logger.error(LOG, "Grayed row '%s' in '%s' lacks its label or reason — not drawn.",
 				tostring(item.id or item.i18n), manifest_key)
 			return nil
 		end
@@ -785,8 +787,9 @@ function M.new(deps)
 	---   disabled_reason_key?, separator? }.
 	--- @param list_id string The provider's id, for the warning.
 	--- @param depth number|nil Current nesting depth, guarded against a cyclic table.
+	--- @param base string|nil The « menu_key/list_id » a declared list's entries are named by.
 	--- @return table Array of menu item tables.
-	local function render_rows(rows, list_id, depth)
+	local function render_rows(rows, list_id, depth, base)
 		depth = depth or 1
 		local out = {}
 		if depth > MAX_LIST_DEPTH then
@@ -831,9 +834,13 @@ function M.new(deps)
 				-- joins the reload in flight (menu/engine/click_intent.lua).
 				if row.joins_reload == true then entry.joins_reload = true end
 				if row.bypasses_reload == true then entry.bypasses_reload = true end
-				if _row_refs[row] ~= nil then _row_refs[entry] = _row_refs[row] end
+				_row_refs[entry] = _row_refs[row]
+				RowEntries.carry(entry, row)
+				-- A row drawn for an entry of a declared list has no row of its own in
+				-- the manifest: the list names it, and the entry says which one.
+				if base ~= nil and _row_refs[row] == nil and RowEntries.of(row) ~= nil then _row_refs[entry] = base end
 				if type(row.items) == "table" then
-					entry.menu = render_rows(row.items, list_id, depth + 1)
+					entry.menu = render_rows(row.items, list_id, depth + 1, base)
 				elseif type(row.submenu) == "table" then
 					-- A subtree this driver has ALREADY built, handed over whole.
 					--
@@ -923,7 +930,8 @@ function M.new(deps)
 				else
 					row = { label = title, action = action, checked = checked, disabled = disabled, image = image,
 						joins_reload = joins_reload, bypasses_reload = bypasses_reload, radio = radio, tooltip = tooltip }
-					if _row_refs[child] ~= nil then _row_refs[row] = _row_refs[child] end
+					_row_refs[row] = _row_refs[child]
+					RowEntries.carry(row, child)
 					if subtree ~= nil then
 						row.items = convert(subtree, depth + 1)
 						if row.items == nil then return nil end
@@ -1536,7 +1544,7 @@ function M.new(deps)
 			if row_id ~= nil then
 				local selected, matches = nil, 0
 				for _, item in ipairs(declaration) do
-					if item.id == row_id then selected, matches = item, matches + 1 end
+					if type(item) == "table" and item.id == row_id then selected, matches = item, matches + 1 end
 				end
 				if type(row_id) ~= "string" or row_id == "" or matches ~= 1 then
 					Logger.error(LOG, "Missing or ambiguous child-template row '%s.%s' — rows refused.", key, tostring(row_id))
@@ -1607,7 +1615,9 @@ function M.new(deps)
 									if type(child) == "table" and rawget(child, "id") == item.row_id then matches = matches + 1 end
 								end
 							else
-								for _, child in ipairs(target) do if child.id == item.row_id then matches = matches + 1 end end
+								for _, child in ipairs(target) do
+									if type(child) == "table" and child.id == item.row_id then matches = matches + 1 end
+								end
 							end
 							valid = valid and type(item.row_id) == "string" and item.row_id ~= "" and matches == 1
 						end
@@ -1900,7 +1910,8 @@ function M.new(deps)
 
 		for _, item in ipairs(menu_def) do
 			settle_previous_item()
-			previous = item
+			-- An entry that is not a record draws no row and holds no field to settle.
+			previous = type(item) == "table" and item or nil
 			local prefix = command_literal_prefix(item)
 			if prefix == nil then
 				Logger.error(LOG, "Invalid literal command prefix in '%s' — row refused.", manifest_key)
@@ -2180,7 +2191,7 @@ function M.new(deps)
 					-- ERROR inside render_rows names it, and the top-level call was once
 					-- the one caller omitting it — so the single diagnostic that
 					-- identifies a truncated list said "List 'nil'".
-					for _, row in ipairs(render_rows(rows, list_id, 1)) do
+					for _, row in ipairs(render_rows(rows, list_id, 1, manifest_key .. "/" .. list_id)) do
 						table.insert(result, row)
 						item_count = item_count + 1
 					end
@@ -2490,7 +2501,7 @@ function M.new(deps)
 		end
 		local selected, matches = nil, 0
 		for _, item in ipairs(get_menu_def(manifest_key)) do
-			if item.id == row_id then selected, matches = item, matches + 1 end
+			if type(item) == "table" and item.id == row_id then selected, matches = item, matches + 1 end
 		end
 		if type(row_id) ~= "string" or row_id == "" or matches ~= 1
 			or selected.type ~= "group" or rawget(selected, "label_prefix") ~= nil or not is_for_platform(selected)
@@ -2500,7 +2511,8 @@ function M.new(deps)
 			return nil
 		end
 		getters = getters or {}
-		local label = i18n.get(selected.i18n)
+		-- A native caption declares no key, and the catalogue raises without one.
+		local label = selected.i18n ~= nil and i18n.get(selected.i18n) or nil
 		local caption_key = rawget(selected, "caption_getter")
 		if selected.caption_count_policy ~= nil then
 			label = read_translated_count_caption(selected, getters, i18n, platform)
@@ -2839,7 +2851,7 @@ local function fold_long_runs(items, limit)
 				chunk[#chunk + 1] = out[index]
 				index = index + 1
 			end
-			rebuilt[#rebuilt + 1] = { title = fold_row_head(chunk[1]) .. " … " .. fold_row_head(chunk[#chunk]), menu = M.fold_tall_menus(chunk, limit) }
+			rebuilt[#rebuilt + 1] = { title = fold_row_head(chunk[1]) .. " … " .. fold_row_head(chunk[#chunk]), menu = #chunk < #out and M.fold_tall_menus(chunk, limit) or chunk }
 		end
 		for rest = last + 1, #out do rebuilt[#rebuilt + 1] = out[rest] end
 		if #rebuilt >= #out then break end

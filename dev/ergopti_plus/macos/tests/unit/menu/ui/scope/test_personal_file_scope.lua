@@ -396,7 +396,7 @@ helpers.describe("personal directory hand corpus drives the genuine native separ
 			for _,vector in ipairs(hand.directory_cases)do
 				local node={folders={},files={}}
 				for _,name in ipairs(vector.folders)do node.folders[name]={folders={},files={}}end
-				for _,name in ipairs(vector.files)do node.files[#node.files+1]={label=name,count=0,submenu=held}end
+				for _,name in ipairs(vector.files)do node.files[#node.files+1]={name="personal_ext_"..name,label=name,count=0,submenu=held}end
 				local data={}
 				helpers.assert_eq(native_tree(node,data,vector.separate_files),true)
 				local rows=renderer.render_rows(data,"hotstring_personal_directory_frame")

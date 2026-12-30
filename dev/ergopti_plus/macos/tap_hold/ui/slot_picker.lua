@@ -94,4 +94,57 @@ function M.open(karabiner, target, commit)
 	return true
 end
 
+--- Every action a key of a keyboard set apart may run: the shared catalogue, where
+--- the ones the remap engine has keys for are its own and the rest are relayed
+--- (keyboard/engine/runtime/relayed_actions.lua), then what only that engine has.
+--- @param karabiner table Remap facade.
+--- @return table items, table admitted id → true.
+local function every_tap(karabiner)
+	local I18n = require("core.i18n.engine.i18n")
+	local names = require("tap_hold.engine.file").context()
+	local own, own_ids = slot_picker_items(karabiner, "tap")
+	local EveryAction, gestures = require("shortcuts.engine.actions.every_action"), require("gestures.engine")
+	local offered = require("layouts.ui.menu.keyboard_slots").build_action_items(gestures)
+	-- Greys the actions whose requirement is absent (the AI switched off).
+	require("shortcuts.ui.menu.utils").picker_parameter_fields(gestures, offered)
+	EveryAction.grey_valued(offered, gestures.get_action_parameter_spec, I18n.get)
+	local listed = {}
+	for _, item in ipairs(offered) do if item.type == "action" then listed[item.id] = true end end
+	local items = EveryAction.complete(offered, "hs", I18n.get, function(id)
+		local here = names.hs_of_action[id] or id
+		if listed[here] then return false end
+		listed[id] = true
+		if own_ids[here] then return { type = "action", id = here, label = I18n.get("sg_actions." .. id) } end
+	end)
+	local admitted, heading = { [M.NONE_ACTION_ID] = true }, nil
+	for _, item in ipairs(own) do
+		if item.type == "heading" then heading = item
+		elseif not (listed[item.id] or listed[names.shared_of_action[item.id] or item.id]) then
+			items[#items + 1], heading = heading, nil
+			items[#items + 1] = item
+		end
+	end
+	for _, item in ipairs(items) do
+		if item.type == "action" and not item.disabled then admitted[item.id] = true end
+	end
+	return items, admitted
+end
+
+--- Opens the shared picker on every tap, for a key no slot of the facade names (a
+--- keyboard set apart, tap_hold/ui/keyboards_editor.lua).
+--- @param karabiner table Remap facade.
+--- @param target table { suffix, current = the action id now, named = as the file has it }.
+--- @param on_picked function (action_id) -> boolean Whether the pick was saved.
+--- @return boolean opened
+function M.pick_tap(karabiner, target, on_picked)
+	local items, admitted = every_tap(karabiner)
+	return require("shortcuts.ui.action_picker").open({
+		presentation_id = "tap_hold_action", presentation_suffix = target.suffix,
+		current = admitted[target.named] and target.named or target.current, items = items,
+	}, function(action_id)
+		if type(action_id) ~= "string" or not admitted[action_id] then return false end
+		return on_picked(action_id)
+	end) == true
+end
+
 return M

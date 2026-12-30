@@ -57,7 +57,7 @@ end
 --- @return table counts "prefix:kind" → count
 function M.parse_counts(text)
 	local counts = {}
-	for line in tostring(text or ""):gmatch("[^\r\n]+") do
+	for line in tostring(text):gmatch("[^\r\n]+") do
 		local key, count = line:match("^([%a]+:[%w_]+)|(%d+)$")
 		if key then counts[key] = tonumber(count) end
 	end

@@ -38,7 +38,7 @@ local function exact_retained_monitor(handle)
   local receipt=request and request.handles and request.handles[handle]
   return operation and not operation:is_settled() and request.owner==observation_owner
     and request.timer==handle and request.cleanup_monitor==true
-    and receipt and receipt.state=='open'
+    and receipt and receipt.closed==false
 end
 
 local directory=assert(uv.fs_mkdtemp('/tmp/ergopti-body-cleanup-XXXXXX'))
@@ -208,7 +208,7 @@ for _,receipt in ipairs({'nil','false','throw'})do
   local predecessor=assert(native_operations[owner], 'exact native predecessor must be captured')
   local pending_close=false
   for handle,receipt in pairs(predecessor._request.handles)do
-    if receipt.state=='closing' and uv.is_closing(handle)then pending_close=true end
+    if receipt.closed==false and uv.is_closing(handle)then pending_close=true end
   end
   assert(not predecessor:is_settled() and pending_close, 'native close ACK must still be pending at replacement probe')
   local blocked

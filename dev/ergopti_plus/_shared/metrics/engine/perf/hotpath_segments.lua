@@ -44,7 +44,7 @@ local MACOS, LINUX = "macos", "linux"
 
 -- Order: the keystroke path first, then output, then render, because that is the
 -- order a latency investigation walks them in.
-M.SEGMENTS = {
+local SEGMENTS = {
 	{ name = "keydown", drivers = { MACOS },
 		why = "the whole event-tap callback of one physical key press: provenance, trigger matching, preview, synthetic output" },
 	{ name = "hotstring.match", drivers = { MACOS, LINUX },
@@ -68,7 +68,7 @@ M.SEGMENTS = {
 }
 
 local _by_name = {}
-for _, segment in ipairs(M.SEGMENTS) do
+for _, segment in ipairs(SEGMENTS) do
 	assert(_by_name[segment.name] == nil, "duplicate hot-path segment " .. segment.name)
 	assert(type(segment.why) == "string" and segment.why ~= "", "segment without a reason: " .. segment.name)
 	assert(segment.slow_ms == nil or (type(segment.measured) == "string" and segment.measured ~= ""),
@@ -81,7 +81,7 @@ end
 --- @return table segments name -> entry.
 function M.for_driver(driver)
 	local found = {}
-	for _, segment in ipairs(M.SEGMENTS) do
+	for _, segment in ipairs(SEGMENTS) do
 		for _, owner in ipairs(segment.drivers) do
 			if owner == driver then found[segment.name] = segment end
 		end
@@ -120,7 +120,7 @@ function M.new_slow_gate()
 end
 
 -- The WARNING line of one slow segment, the same on both Lua drivers
--- (tools/dev/field-log-analyse.py reads it).
+-- (tools/dev/field-report/field-log-analyse.py reads it).
 M.SLOW_LINE = "Slow %s: %.2f ms own, %.2f ms total, parent %s (%d similar since the last line)."
 
 --- Creates the slow-segment reporter a nesting tracker calls: one WARNING per

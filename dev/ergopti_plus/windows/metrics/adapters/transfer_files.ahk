@@ -18,15 +18,13 @@
 #Requires AutoHotkey v2.0
 
 ; KL_TRANSFER_SLICE_BYTES: bytes read at a time, whole AES blocks.
+; KL_TRANSFER_UNREADABLE_FOLDER: why a listing that Windows refuses stops a copy.
 #Include ../../_generated/metrics_vault.ahk
 
 ; Opens a file to read its bytes.
 ; @returns {File}
 KL_TransferFiles_Open(Path) {
-	Handle := FileOpen(Path, "r")
-	if !IsObject(Handle)
-		throw OSError(A_LastError, -1, "cannot open '" . Path . "'")
-	return Handle
+	return FileOpen(Path, "r")
 }
 
 ; Copies bytes of one file to the end of an open one.
@@ -60,14 +58,14 @@ KL_TransferFiles_Copy(Source, Destination, Count := -1) {
 ; Opens a file to write bytes in, emptied first.
 ; @returns {File}
 KL_TransferFiles_Create(Path) {
-	Handle := FileOpen(Path, "w", "UTF-8-RAW")
-	if !IsObject(Handle)
-		throw OSError(A_LastError, -1, "cannot write '" . Path . "'")
-	return Handle
+	return FileOpen(Path, "w", "UTF-8-RAW")
 }
 
 ; Puts a finished file in place of another.
 KL_TransferFiles_Publish(Stage, Destination) {
+	; FileMove puts a file inside a folder of that name, and answers success
+	if DirExist(Destination)
+		throw Error("'" . Destination . "' is a folder")
 	if !FSMove(Stage, Destination, true)
 		throw OSError(A_LastError, -1, "'" . Destination . "' could not be replaced")
 }
@@ -84,8 +82,6 @@ KL_TransferFiles_Same(PathA, PathB) {
 	Identities := []
 	for Path in [PathA, PathB] {
 		Handle := FileOpen(Path, "r")
-		if !IsObject(Handle)
-			return false
 		try Snapshot := FSHandleSnapshot(Handle.Handle)
 		finally Handle.Close()
 		if !Snapshot["ok"]
@@ -121,11 +117,29 @@ KL_TransferFiles_RemoveFolder(Folder) {
 	return false
 }
 
-; The names in a folder, empty when it does not exist.
+; Throws when something stands at Folder that Windows does not list: « loop files »
+; finds nothing there, as in an empty folder. The error's Reason names it.
+_KL_TransferFiles_RequireListed(Folder) {
+	if !FileExist(Folder)
+		return
+	; WIN32_FIND_DATAW
+	Found := Buffer(592)
+	Opened := DllCall("FindFirstFileW", "Str", Folder . "\*", "Ptr", Found, "Ptr")
+	if Opened == -1 {
+		Refusal := OSError(A_LastError)
+		Refusal.Reason := KL_TRANSFER_UNREADABLE_FOLDER
+		throw Refusal
+	}
+	DllCall("FindClose", "Ptr", Opened)
+}
+
+; The names in a folder, empty when it does not exist. Throws when Windows refuses
+; to list it.
 ; @param Mode {String} "D" for folders, "F" for files.
 ; @param Pattern {String} A file pattern.
 ; @returns {Array} Names; links are left out.
 KL_TransferFiles_Names(Folder, Mode, Pattern := "*") {
+	_KL_TransferFiles_RequireListed(Folder)
 	Names := []
 	loop files Folder . "\" . Pattern, Mode
 		if !InStr(A_LoopFileAttrib, "L")

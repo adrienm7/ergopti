@@ -135,6 +135,8 @@ local VALUE_FAMILIES = {
 	{ pattern = "^past_(%d+)$", key = "past_n" },
 	{ pattern = "^within_(%d+)$", key = "within_n" },
 	{ pattern = "^held_(%d+)$", key = "held_n" },
+	-- A list cut to fit one value: how many names it leaves to the log.
+	{ pattern = "^more_(%d+)$", key = "more_n" },
 }
 
 --- The translate function a report is rendered with: a step label must exist

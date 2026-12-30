@@ -1,0 +1,109 @@
+// apps/ergoptia/src/ios/src/keyboard/ClipStore.swift
+
+import Foundation
+import ImageIO
+import KeyboardCore
+import UIKit
+import UniformTypeIdentifiers
+
+/// The copies in the folder of the keyboard: the plain ones in a file, the private ones encrypted in another, and each
+/// picture in its own, which is never read whole to be shown.
+@MainActor
+enum ClipStore {
+	/// How applications say that a text is private, a convention of the managers of passwords (nspasteboard.org).
+	private static let concealed = ["org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType"]
+	/// The count of the copies of iOS when it was read last: a copy is read once, since iOS tells the user each time.
+	private static let counted = "clipCount"
+
+	private static let folder: URL = {
+		let folder = Store.ownFolder.appendingPathComponent("pictures")
+		try! FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+		return folder
+	}()
+
+	private static var plainFile: URL { Store.ownFolder.appendingPathComponent("clips.json") }
+	private static var privateFile: URL { Store.ownFolder.appendingPathComponent("private.bin") }
+
+	static func file(_ picture: Clips.Picture) -> URL { folder.appendingPathComponent(picture.file) }
+
+	static func read(_ settings: Settings) throws -> Clips {
+		func list(_ data: Data?) throws -> [Clips.Clip] { try data.map { try JSONDecoder().decode([Clips.Clip].self, from: $0) } ?? [] }
+		var kept = try list(Store.optional(plainFile))
+		// Asked in the app since they were written.
+		let isForgotten = settings.forgottenCopies.map { asked in Store.date(privateFile).map { $0 <= asked } ?? false } ?? false
+		if !isForgotten { kept += try list(Store.optional(privateFile).flatMap(Vault.opened)) }
+		return try Clips(
+			kept.sorted { $0.at > $1.at }, limits: .init(settings), rules: ClipRules(json: Store.data("clipboard.json")), now: now)
+	}
+
+	static var now: Double { Date().timeIntervalSinceReferenceDate }
+
+	static func save(_ clips: Clips) throws {
+		let (hidden, plain) = (clips.all.filter { $0.isSensitive == true }, clips.all.filter { $0.isSensitive != true })
+		try JSONEncoder().encode(plain).write(to: plainFile, options: .atomic)
+		if hidden.isEmpty {
+			if FileManager.default.fileExists(atPath: privateFile.path) { try FileManager.default.removeItem(at: privateFile) }
+		} else {
+			try Vault.closed(JSONEncoder().encode(hidden)).write(to: privateFile, options: [.atomic, .completeFileProtection])
+		}
+		for file in try FileManager.default.contentsOfDirectory(atPath: folder.path) where !clips.files.contains(file) {
+			try FileManager.default.removeItem(at: folder.appendingPathComponent(file))
+		}
+	}
+
+	/// The bytes the copies take.
+	static func weight(_ clips: Clips) -> Int {
+		let files = [plainFile, privateFile].compactMap { try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize }
+		return (files + clips.all.compactMap { $0.picture?.bytes }).reduce(0, +)
+	}
+
+	// ======= Copies of iOS =======
+
+	/// Whether something was copied since the last time.
+	static var isNew: Bool { UIPasteboard.general.changeCount != UserDefaults.standard.integer(forKey: counted) }
+
+	/// What was copied elsewhere.
+	enum Copy {
+		case text(String)
+		case picture(Clips.Picture)
+	}
+
+	/// Reads what was copied last. A picture comes later: iOS writes it in a file, so that its weight never enters memory.
+	/// - Parameter add: Keeps the copy, and is told whether its application marked it as private.
+	static func take(keepsPictures: Bool, _ add: @escaping @MainActor (_ copy: Copy, _ isSensitive: Bool) -> Void) {
+		let board = UIPasteboard.general
+		UserDefaults.standard.set(board.changeCount, forKey: counted)
+		let isSensitive = board.contains(pasteboardTypes: concealed)
+		if board.hasStrings, let text = board.string { return add(.text(text), isSensitive) }
+		guard keepsPictures, board.hasImages, let source = board.itemProviders.first,
+			let type = source.registeredTypeIdentifiers.first(where: { UTType($0)?.conforms(to: .image) ?? false })
+		else { return }
+		let folder = folder
+		source.loadFileRepresentation(forTypeIdentifier: type) { @Sendable file, _ in
+			guard let file else { return }
+			// The file of iOS goes with this call.
+			let name = "\(UUID().uuidString).\(file.pathExtension)"
+			let own = folder.appendingPathComponent(name)
+			guard (try? FileManager.default.copyItem(at: file, to: own)) != nil else { return }
+			let bytes = (try? own.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+			Task { @MainActor in add(.picture(Clips.Picture(file: name, type: type, bytes: bytes)), isSensitive) }
+		}
+	}
+
+	/// Puts a picture back among the copies of iOS, for the application to paste: a keyboard may insert none itself.
+	static func copy(_ picture: Clips.Picture) throws {
+		// Mapped, its bytes are read as they are taken, not all at once.
+		UIPasteboard.general.setData(try Data(contentsOf: file(picture), options: .alwaysMapped), forPasteboardType: picture.type)
+		UserDefaults.standard.set(UIPasteboard.general.changeCount, forKey: counted)
+	}
+
+	/// A picture as small as its card.
+	static func small(_ picture: Clips.Picture, side: CGFloat) -> UIImage? {
+		guard let source = CGImageSourceCreateWithURL(file(picture) as CFURL, nil) else { return nil }
+		let options: [CFString: Any] = [
+			kCGImageSourceCreateThumbnailFromImageAlways: true, kCGImageSourceCreateThumbnailWithTransform: true,
+			kCGImageSourceThumbnailMaxPixelSize: Int(side)
+		]
+		return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary).map { UIImage(cgImage: $0) }
+	}
+}

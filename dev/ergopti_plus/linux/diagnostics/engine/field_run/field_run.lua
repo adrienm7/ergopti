@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Field Run (Linux)
 --- DESCRIPTION:
---- Lets tools/dev/collect-linux-field-report.sh ask the running daemon to run
+--- Lets tools/dev/field-report/collect-linux-field-report.sh ask the running daemon to run
 --- its Debug field checks with no window and write one JSON result per step,
 --- so a maintainer's field report needs no click. The protocol is the one
 --- every driver shares, _shared/diagnostics/data/field_run_protocol.json (macOS was first,
@@ -255,8 +255,8 @@ function M.read_declaration(path)
 	if not read or type(text) ~= "string" or not closed or not acknowledged then
 		error("field run: the declaration could not be read and closed: " .. path, 0)
 	end
-	local ok, value = pcall(Json.decode, text)
-	if not ok then error("field run: the declaration is not JSON: " .. path, 0) end
+	local value = Json.decode(text)
+	if value == nil then error("field run: the declaration is not JSON: " .. path, 0) end
 	return value
 end
 

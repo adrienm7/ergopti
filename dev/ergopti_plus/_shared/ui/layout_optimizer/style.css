@@ -86,6 +86,11 @@ body:has(> main.layout-optimizer) {
 	}
 }
 
+/* With a much larger text the bar would cover nearly half of the window. */
+:where([data-a11y-text='150'], [data-a11y-text='200']) .layout-optimizer .page-top {
+	position: static;
+}
+
 /* The text and the keyboard of the search: a label beside its list. */
 .lo-filter {
 	align-items: center;

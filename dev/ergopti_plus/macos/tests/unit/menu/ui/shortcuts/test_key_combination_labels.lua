@@ -137,7 +137,7 @@ helpers.describe("canonical physical combination labels", function()
 			local original = read(matrix_path)
 			local definitions = codec.decode(original)
 			helpers.assert_eq(#definitions, 182, "the complete native matrix is covered")
-			local catalogue = require("tap_hold.engine.key_catalog").load(helpers.shared("tap_hold/data/defaults.toml"), "hs")
+			local catalogue = require("tap_hold.engine.key_catalog").load(helpers.shared("tap_hold/data/defaults.toml"), "hs", require("core.fs.engine.file_head").read)
 			local observed = { calls = {}, regenerations = 0, accepted = true }
 			local facade = remap(definitions, observed)
 			local count = 0
@@ -189,7 +189,7 @@ helpers.describe("canonical physical combination labels", function()
 			end
 			helpers.assert_eq(#chosen, 3, "the actual equivalent physical pairs exist")
 			local observed = { calls = {}, regenerations = 0, refreshes = 0, accepted = false }
-			local catalogue = require("tap_hold.engine.key_catalog").load(helpers.shared("tap_hold/data/defaults.toml"), "hs")
+			local catalogue = require("tap_hold.engine.key_catalog").load(helpers.shared("tap_hold/data/defaults.toml"), "hs", require("core.fs.engine.file_head").read)
 			local strings = require("core.i18n.engine.product_names").fill_catalogue(codec.decode(read(helpers.shared("core/i18n/data/locales/en.json"))))
 			local expected = expected_rows(chosen, catalogue, strings)
 			local rows = physical_rows(menu.build_key_combinations({ karabiner = remap(chosen, observed),

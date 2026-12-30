@@ -704,7 +704,7 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
             self.assertTrue(entered.wait(5))
             closing.start()
             self.assertTrue(classified.wait(5))
-            if admission == [True]:
+            if admission[0]:
                 # The original lets close finish first; only then admit the
                 # actual HTTPX acquisition. No scheduling delay decides this.
                 self.assertTrue(close_done.wait(5))
@@ -726,7 +726,8 @@ class ManagedTransportAdmissionReceiving(unittest.TestCase):
             [False],
             "the actual HTTPX pool acquired a connection after close returned",
         )
-        self.assertEqual(admission, [False], "shutdown did not wait for admitted relay headers")
+        # Its later turns at the lock only forget the transports it closed.
+        self.assertFalse(admission[0], "shutdown did not wait for admitted relay headers")
 
     def test_relay_header_acquisition_retains_shutdown_admission(self):
         acquired = []

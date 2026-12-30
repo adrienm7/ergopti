@@ -415,8 +415,6 @@ LLM_RemoteBackboardChat_Async(Resolved, System, Text, on_success, on_fail, Kind 
 LLM_RemoteDecisions_Async(Resolved, State, Questions, on_success, on_fail, Kind := "", TimeoutMs := 0, CurrentFn := 0) {
     if !(Resolved is Map) || Resolved["Format"] != "decisions"
         throw ValueError("LLM_RemoteDecisions_Async needs a resolved decisions entry.")
-    if !_LLMRemote_RequesterCurrent(CurrentFn)
-        return 0
     Body := LLM_RemoteFormats_Encode(LLM_RemoteFormats_DecisionsBody(Resolved["Model"], State, Questions))
     Url := _LLMRemoteBuildUrl(Resolved["BaseUrl"], Resolved["Format"], Resolved["Token"], Resolved["Model"])
     return _LLMRemote_PostBody(Resolved, Url, Body,
@@ -604,6 +602,12 @@ _LLMRemote_FailInfo(Reason, Status := 0, Message := "", NetworkReport := 0) {
     return Info
 }
 
+; Keeps with a reservation the credential its request carries, the only place the
+; answer's classifier can read it from: the provider may repeat it in a refusal.
+_LLMRemote_KeepSentSecret(Reservation, Resolved) {
+    Reservation["sent_secrets"] := [Resolved["Token"]]
+}
+
 _LLMRemote_FailReserved(req_id, reservation, on_fail, Reason := "dispatch") {
     if reservation.Has("proxy_deadline")
         SetTimer(reservation["proxy_deadline"], 0)
@@ -644,6 +648,7 @@ _LLMRemote_DispatchWinHttp(req_id, resolved, Url, Payload, on_success, on_fail,
         _LLMRemote_DeleteOwned(req_id, reservation)
         return true
     }
+    _LLMRemote_KeepSentSecret(reservation, resolved)
     try {
         http := CreateHttpFn.Call()
         reservation["transport"] := "winhttp"
@@ -828,16 +833,19 @@ _LLMRemote_DispatchCurl(req_id, resolved, Url, Payload, on_success, on_fail,
     TickFn := _LLM_CurlArtifactPortFn(Port, "tick", _LLM_CurlArtifactTick)
     SweepFn := _LLM_CurlArtifactPortFn(Port, "schedule_orphan_sweep",
         _LLM_Ollama_ScheduleOrphanSweep)
+    ; Asked first: AutoHotkey names have no case, so the next line replaces the
+    ; caller's own argument.
+    owns_fallback_reservation := !(Reservation is Map)
     reservation := Reservation is Map ? Reservation
         : _LLMRemote_ReserveRequest(req_id, on_success, on_fail,
             timeout_ms, TickFn.Call(), resolved)
-    owns_fallback_reservation := !(Reservation is Map)
     if !_LLMRemote_RequestOwns(req_id, reservation)
         return true
     Remaining := _HTTP_CurlRemaining(reservation["start_tick"], reservation["timeout_ms"], TickFn)
     if Remaining <= 0
         return _LLMRemote_FailReserved(req_id, reservation, on_fail, "timeout")
     timeout_ms := Remaining
+    _LLMRemote_KeepSentSecret(reservation, resolved)
     ; The managed request uses the Windows HTTP stack: it needs no curl binary.
     if !(Port is Map) || Port.Has("managed_settings")
         return _LLMRemote_DispatchManagedCurl(req_id, reservation, resolved, Url, Payload, Port)
@@ -937,7 +945,6 @@ _LLMRemote_DispatchCurl(req_id, resolved, Url, Payload, on_success, on_fail,
         Cleaned := _LLMRemote_CleanupPrePollArtifacts(tmp_payload, tmp_stdout, tmp_config, terminal, DeleteFn)
         if Remaining <= 0 || !Cleaned
             return _LLMRemote_FailReserved(req_id, reservation, on_fail, Remaining <= 0 ? "timeout" : "dispatch")
-        reservation["proxy_resolution_done"] := false
         return _LLMRemote_DispatchCurl(req_id, resolved, Url, Payload, on_success,
             on_fail, Remaining, Port, reservation)
     }
@@ -950,8 +957,6 @@ _LLMRemote_DispatchCurl(req_id, resolved, Url, Payload, on_success, on_fail,
         . '--data-binary @' . _Q(tmp_payload) . ' '
         . '-o ' . _Q(tmp_stdout)
     cmdLine := _LLM_CurlOwnedCommand(curlCmd, terminal["status"], terminal["exit"])
-    pid := 0
-    process_owner := 0
     try {
         PreviousCritical := Critical("On")
         try {
@@ -960,8 +965,7 @@ _LLMRemote_DispatchCurl(req_id, resolved, Url, Payload, on_success, on_fail,
             reservation["process_owner"] := process_owner
         } finally Critical(PreviousCritical)
     } catch as err {
-        if process_owner is Map
-            _LLM_CurlReleaseProcess(process_owner, true, Port)
+        ; A launch that raises has already released what it started.
         _LLMRemote_CleanupPrePollArtifacts(tmp_payload, tmp_stdout, tmp_config, terminal, DeleteFn)
         try LoggerWarn("LLM.remote", "curl launch failed: {1}.", err.Message)
         _LLMRemote_FailReserved(req_id, reservation, on_fail)
@@ -1061,7 +1065,7 @@ _LLMRemote_ContinueProxyDispatch(req_id, reservation, resolved, Url, Payload,
     if !(ProxySelection is Map) || !ProxySelection.Get("ok", false)
         return _LLMRemote_FailReserved(req_id, reservation, on_fail, "proxy_resolution")
     return _LLMRemote_DispatchCurl(req_id, resolved, Url, Payload, on_success,
-        on_fail, reservation["timeout_ms"] - Elapsed, Port, reservation, ProxySelection)
+        on_fail, reservation["timeout_ms"], Port, reservation, ProxySelection)
 }
 
 _LLMRemote_ProxyDeadline(req_id, reservation, on_fail) {
@@ -1072,7 +1076,9 @@ _LLMRemote_ProxyDeadline(req_id, reservation, on_fail) {
 }
 
 ; Polls the curl child WITHOUT blocking the message loop. Mirrors _LLM_Ollama_PollCurl.
-_LLMRemoteClassifyTerminal(Format, Terminal, Model := "") {
+; Secrets holds what the request sent (_LLMRemote_KeepSentSecret), masked in the
+; provider's own message.
+_LLMRemoteClassifyTerminal(Format, Terminal, Model := "", Secrets := []) {
     global LLM_REMOTE_RAW_FORMATS
     if !_LLM_CurlTerminalOk(Terminal) {
         ; The readable body still goes through classification (never promotion:
@@ -1082,7 +1088,7 @@ _LLMRemoteClassifyTerminal(Format, Terminal, Model := "") {
         ; an answered non-2xx keeps the classifier's own reason.
         ReadBody := (Terminal.Has("body_read") && Terminal["body_read"]
             && Terminal.Has("body")) ? Terminal["body"] : ""
-        Result := _LLMRemoteClassifyResponse(Format, ReadBody, Model)
+        Result := _LLMRemoteClassifyResponse(Format, ReadBody, Model, Secrets)
         Result["terminal_ok"] := false
         ; A Backboard or decisions body is handed on whole, so a readable
         ; non-2xx one classifies as a completion: it is the provider's verdict
@@ -1092,7 +1098,7 @@ _LLMRemoteClassifyTerminal(Format, Terminal, Model := "") {
             Result["reason"] := "transport"
         return Result
     }
-    Result := _LLMRemoteClassifyResponse(Format, Terminal["body"], Model)
+    Result := _LLMRemoteClassifyResponse(Format, Terminal["body"], Model, Secrets)
     Result["terminal_ok"] := true
     return Result
 }
@@ -1122,7 +1128,7 @@ _LLMRemote_PollCurl(req_id, Port := 0) {
         fmt        := entry["format"]
         model_id   := entry.Has("model_id_at_dispatch") ? entry["model_id_at_dispatch"] : ""
         body := terminal["body"]
-        Classified := _LLMRemoteClassifyTerminal(fmt, terminal, model_id)
+        Classified := _LLMRemoteClassifyTerminal(fmt, terminal, model_id, entry.Get("sent_secrets", []))
         if !Classified["terminal_ok"] {
             try LoggerWarn("LLM.remote", "curl terminal failure req_id={1} exit={2} status={3} body_chars={4} reason={5} server_msg={6}.",
                 req_id, terminal["exit"], terminal["status"], StrLen(body), Classified["reason"], Classified["server_message"])
@@ -1260,11 +1266,12 @@ _LLMRemote_PollRequest(req_id) {
         if !_LLMRemote_DeleteOwned(req_id, entry, true) || entry["cancelled"]
             return
         try LoggerWarn("LLM.remote", "Poll deadline exceeded for req_id={1} — aborting.", req_id)
+        if entry.Has("http") && HasProp(entry["http"], "ManagedSteps") && entry["http"].ManagedSteps != ""
+            try LoggerWarn("LLM.remote", "The network worker of req_id={1} went through: {2}.", req_id, entry["http"].ManagedSteps)
         _LLM_InvokeCallback(on_fail, "on_fail", _LLMRemote_FailInfo("timeout"))
         return
     }
     http := entry["http"]
-    ready := false
     ; A COM exception from WaitForResponse (connection dropped mid-request: WiFi cut,
     ; provider socket reset, VPN flap) must abort the dead request immediately rather than
     ; swallow the error and keep waking the message loop every poll interval for the full
@@ -1331,7 +1338,7 @@ _LLMRemote_PollRequest(req_id) {
     ; answered response may hand its provider verdict to the classifier.
     Classified := _LLMRemoteClassifyTerminal(entryFormat,
         Map("exit", 0, "status", status, "body_read", (status is Integer) && status > 0, "body", body),
-        entry.Has("model_id_at_dispatch") ? entry["model_id_at_dispatch"] : "")
+        entry.Has("model_id_at_dispatch") ? entry["model_id_at_dispatch"] : "", entry.Get("sent_secrets", []))
     if !_LLMRemote_DeleteOwned(req_id, entry, true) || entry["cancelled"]
         return
     if !Classified["terminal_ok"] {
@@ -1715,10 +1722,7 @@ _LLMRemote_CompleteReady(Owner, on_result, reachable) {
     if !_LLMRemote_ReadyOwnerIsCurrent(Owner)
         return false
     try _LLM_InvokeCallback(on_result, "on_result", reachable)
-    finally {
-        if Owner is Map
-            LLM_AuxFinish(Owner)
-    }
+    finally LLM_AuxFinish(Owner)
     return true
 }
 
@@ -1904,8 +1908,6 @@ _LLMRemote_DispatchReady(Owner, on_result, PingUrl, ProvFmt, Token, Port, Create
 }
 
 _LLMRemote_ReadyDeadline(Owner, on_result) {
-    if !_LLMRemote_ReadyOwnerIsCurrent(Owner)
-        return false
     return _LLMRemote_CompleteReady(Owner, on_result, false)
 }
 
@@ -1919,7 +1921,6 @@ _LLMRemote_PollReady(Http, on_result, start_tick, timeout_ms, Owner := 0) {
         try Http.Abort()
         return
     }
-    ready := false
     try {
         ready := Http.WaitForResponse(0)
     } catch as com_err {
@@ -1949,8 +1950,7 @@ _LLMRemote_PollReady(Http, on_result, start_tick, timeout_ms, Owner := 0) {
     status := 0
     try status := Http.Status
     ; A validation caller tells a refused key (401/403) from a silent endpoint.
-    if Owner is Map
-        Owner["http_status"] := status
+    Owner["http_status"] := status
     if (Owner is Map) && Owner.Get("listing", false) {
         ; A model listing reads the body the probe already holds; malformed
         ; source bytes are no listing.
@@ -2420,7 +2420,7 @@ _LLMRemoteCompleteBody(Resolved, Body, &Added := "") {
 ; after ``content:null`` or an empty parts array would promote reasoning/metadata
 ; decoys that are not assistant output. Compatibility extraction is allowed only
 ; for valid JSON maps that carry no canonical container and no provider error.
-_LLMRemoteClassifyResponse(Format, Body, Model := "") {
+_LLMRemoteClassifyResponse(Format, Body, Model := "", Secrets := []) {
     global LLM_REMOTE_RAW_FORMATS
     Result := Map(
         "ok", false, "valid_json", false, "recognized", false,
@@ -2440,7 +2440,8 @@ _LLMRemoteClassifyResponse(Format, Body, Model := "") {
     }
     ; Provider error text for the user: error.message (OpenAI / Anthropic /
     ; Gemini shape), else a top-level message (Cerebras error shape). Content
-    ; decoys are never messages. Trimmed: a popup is not a log viewer.
+    ; decoys are never messages. Trimmed: a popup is not a log viewer. A provider
+    ; may repeat the key it refuses: it is masked before the message is kept.
     ServerMsg := ""
     if (Root.Has("error") && Root["error"] is Map && Root["error"].Has("message")
         && Root["error"]["message"] is String)
@@ -2449,6 +2450,7 @@ _LLMRemoteClassifyResponse(Format, Body, Model := "") {
         ServerMsg := Root["message"]
     else if (LLM_REMOTE_RAW_FORMATS.Has(Format) && Root.Has("detail") && Root["detail"] is String)
         ServerMsg := Root["detail"]
+    ServerMsg := Redact_MaskSent(ServerMsg, Secrets)
     if (StrLen(ServerMsg) > 200)
         ServerMsg := TextHeadWithinUnits(ServerMsg, 200) . "..."
     Result["server_message"] := ServerMsg
@@ -2575,24 +2577,26 @@ _LLMRemoteParseStructuredRootState(Format, Root) {
 
 ; Compatibility extraction is intentionally limited to syntactically valid
 ; JSON maps without a canonical response container or provider-error envelope.
+; The texts repeat possessively: one that can be tried again keeps one level of
+; memory for each character, and a long answer raises « PCRE execution error ».
 _LLMRemoteParseResponseRegex(Format, Body) {
     ; An Agent API answer without its output array holds no answer anywhere.
     if (Format == LLM_AGENT_FORMAT)
         return ""
     if (Format == "anthropic") {
         ; { "content": [ { "type": "text", "text": "..." } ], ... }
-        if RegExMatch(Body, 'm)"text"\s*:\s*"((?:[^"\\]|\\.)*)"', &m)
+        if RegExMatch(Body, 'm)"text"\s*:\s*"((?:[^"\\]++|\\.)*+)"', &m)
             return _LLMRemoteJsonUnescape(m[1])
         return ""
     }
     if (Format == "gemini") {
         ; { "candidates": [ { "content": { "parts": [ { "text": "..." } ] } } ] }
-        if RegExMatch(Body, 'm)"text"\s*:\s*"((?:[^"\\]|\\.)*)"', &m)
+        if RegExMatch(Body, 'm)"text"\s*:\s*"((?:[^"\\]++|\\.)*+)"', &m)
             return _LLMRemoteJsonUnescape(m[1])
         return ""
     }
     ; OpenAI shape: { "choices": [ { "message": { "content": "..." } } ] }
-    if RegExMatch(Body, 'm)"content"\s*:\s*"((?:[^"\\]|\\.)*)"', &m)
+    if RegExMatch(Body, 'm)"content"\s*:\s*"((?:[^"\\]++|\\.)*+)"', &m)
         return _LLMRemoteJsonUnescape(m[1])
     return ""
 }
@@ -2752,7 +2756,8 @@ _LLMRemote_CatalogTestRequestIsValid(req) {
 _LLMRemote_CatalogDecisionsTestIsValid(Section) {
     if !(Section is Map)
         return false
-    if !(Section.Get("state", "") is String) || Section["state"] == ""
+    State := Section.Get("state", "")
+    if !(State is String) || State == ""
         return false
     Questions := Section.Get("questions", "")
     if !(Questions is Map) || Questions.Count == 0
@@ -2761,7 +2766,8 @@ _LLMRemote_CatalogDecisionsTestIsValid(Section) {
         if !(Question is Map)
             return false
         for Field in ["type", "instructions"] {
-            if !(Question.Get(Field, "") is String) || Question[Field] == ""
+            Value := Question.Get(Field, "")
+            if !(Value is String) || Value == ""
                 return false
         }
     }
@@ -2879,7 +2885,6 @@ _LLMRemote_LoadCatalog() {
             LocalSpans := JsonDocumentMembers(LocalDocument)
             LocalDialect := LLM_ThinkingOffParseDialectSpan(LocalSpans.Get("thinking_dialect", ""))
         } catch as DialectErr {
-            LocalDialect := Map()
             try LoggerError("LLM.remote", "local_servers.json thinking_dialect is invalid ({1}); only request_fields apply.", DialectErr.Message)
         }
     } catch as Err
@@ -3029,12 +3034,10 @@ LLM_ApiListingIds(Fmt, Decoded) {
         Joined .= (Joined == "" ? "" : "`n") . Id
     }
     Ids := []
-    if (Joined != "") {
-        for Id in StrSplit(Sort(Joined, "C"), "`n") {
-            if Ids.Length >= LLM_API_LISTING_MAX_MODELS
-                break
-            Ids.Push(Id)
-        }
+    for Id in StrSplit(Sort(Joined, "C"), "`n") {
+        if Ids.Length >= LLM_API_LISTING_MAX_MODELS
+            break
+        Ids.Push(Id)
     }
     return Map("ids", Ids)
 }
@@ -3095,9 +3098,8 @@ LLM_ApiListingPlan(View, Listing) {
     for Id in View.Get("extras", [])
         if LLM_ApiListingValidId(Id)
             Extras .= (Extras == "" ? "" : "`n") . Id
-    if (Extras != "")
-        for Id in StrSplit(Sort(Extras, "C"), "`n")
-            Add(Id, false)
+    for Id in StrSplit(Sort(Extras, "C"), "`n")
+        Add(Id, false)
     Reason := State == "pending" ? "pending"
         : (State == "failed" && Listing.Get("reason", "") == "refused" ? "refused" : "unavailable")
     return Map("models", Models, "typed_hint", "model_browser.hint_api_listing_" . Reason)

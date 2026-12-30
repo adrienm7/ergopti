@@ -374,6 +374,17 @@ local function key_to_model(entry, ctx, where, notes)
 	return model
 end
 
+--- The model binding of one key set apart on a keyboard, translated as a key of
+--- `[tap_hold.keys]` is.
+--- @param entry table Its fields in the file.
+--- @param ctx table See M.hs_context.
+--- @param where string Its dotted path, for the notes.
+--- @return table entry, table notes
+function M.key_binding(entry, ctx, where)
+	local notes = {}
+	return key_to_model(entry, ctx, where, notes), notes
+end
+
 --- The Karabiner model of a decoded shared file. Sections the model does not
 --- own are handed on by reference, so a save keeps them.
 --- @param document table Decoded tap_hold.toml.

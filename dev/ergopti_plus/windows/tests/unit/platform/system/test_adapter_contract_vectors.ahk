@@ -465,14 +465,15 @@ _RunTrayMenuContractVectors()
 _RunTextSenderContractVectors() {
 	; eraseChars(0) is a no-op — does not throw (no keystroke emitted)
 	_Result_erase_zero() {
-		Err := "", ContractThrew := false
+		Err := "", ContractThrew := false, Erased := ""
 		try {
-			TextEraseChars(0)
+			Erased := TextEraseChars(0)
 		} catch as E {
 			ContractThrew := true
 			Err := E.Message
 		}
 		Assert(!ContractThrew, "TextEraseChars(0) must not throw: " . Err)
+		AssertTrue(Erased is Integer && Erased == 1, "erasing nothing succeeded: a caller testing the result reads no failure")
 	}
 	Test("TextSender: eraseChars(0) is a no-op", _Result_erase_zero)
 

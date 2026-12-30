@@ -296,7 +296,6 @@ function M.parse(registry, template, options)
 				flush()
 				local body = template:sub(index + 1, closing - 1)
 				index = closing + 1
-				if body == "" then fail("empty_tag", position) end
 				local frame = stack[#stack]
 				local head = body:match("^[a-z_/]*")
 				local after = body:sub(#head + 1)

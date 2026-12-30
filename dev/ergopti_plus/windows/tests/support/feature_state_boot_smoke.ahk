@@ -35,7 +35,7 @@ global HSE_RepeatEnabled := true
 ; This is the production boot dependency order: canonical config helpers,
 ; feature state, then the later-declared category-key normalizer.
 #Include ..\..\_generated\app_dirs.ahk
-#Include ..\..\apps\engine\folders.ahk
+#Include ..\..\core\fs\engine\app_folders.ahk
 #Include ..\..\settings\engine\migration\legacy_folder_migration.ahk
 #Include ..\..\core\logger\engine\tick_count.ahk
 #Include ..\..\core\logger\engine\wall_clock.ahk
@@ -61,6 +61,7 @@ TapKeyAssignments["feature_state_include_once_probe"] := "none"
 #Include ..\..\settings\engine\migration\migrate.ahk
 #Include ..\..\onboarding\engine\first_boot.ahk
 #Include ..\..\gestures\engine\config.ahk
+#Include ..\..\shortcuts\engine\workflows\step_value.ahk
 ; LoggerInit admits the real shared privacy policy through this native codec.
 #Include ..\..\core\text\engine\json.ahk
 ; Canonical classification also consults the real language/category ownership

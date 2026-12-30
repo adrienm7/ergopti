@@ -679,6 +679,10 @@ button:hover {
 	margin: 0.5rem 0;
 }
 
+.practice-try .question-label {
+	margin-block: 0;
+}
+
 .practice-try input {
 	background: var(--scale-card);
 	border: 0.09375rem solid var(--scale-border);

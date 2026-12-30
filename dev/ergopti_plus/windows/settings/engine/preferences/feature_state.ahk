@@ -283,6 +283,12 @@ ReadScriptConfig(Cache) {
 		HSE_BackspaceRestoreEnabled := _FeatureStateWordResetFlag(Cache, ConfigLeaf.BACKSPACE_RESTORE_ENABLED)
 		HSE_BackspaceRestoreWindowMs := _FeatureStateBackspaceRestoreWindowMs(
 			_FeatureStateIniGet(Cache, "hotstrings", ConfigLeaf.BACKSPACE_RESTORE_WINDOW_MS))
+		; Whether a space follows a hotstring the magic key expanded.
+		global HSE_MagicKeySpaceEnabled
+		HSE_MagicKeySpaceEnabled := _FeatureStateWordResetFlag(Cache, ConfigLeaf.MAGIC_KEY_SPACE_ENABLED)
+		; Whether « = » after a sum types its result.
+		global HSE_TypedSumsEnabled
+		HSE_TypedSumsEnabled := _FeatureStateWordResetFlag(Cache, ConfigLeaf.TYPED_SUMS_ENABLED)
 		; The preview-bubble switches: the stored value, or the manifest default.
 		global HSE_PreviewSwitches
 		HSE_PreviewSwitches := Map()

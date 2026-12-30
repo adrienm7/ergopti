@@ -57,7 +57,7 @@ local RoutePlan = require("core.network.engine.route_plan")
 local LOG = "ai.engine.ollama.managed_ollama_proxy"
 
 --- The registry the Ollama daemon pulls from (one source for every driver).
-M.REGISTRY_URL = require("ai.engine.ollama.registry").URL
+local REGISTRY_URL = require("ai.engine.ollama.registry").URL
 
 --- The relay variable the daemon reads for its HTTPS registry and blob traffic.
 M.VARIABLE = "HTTPS_PROXY"
@@ -144,7 +144,7 @@ function M.new(deps)
 	assert(type(relay) == "table" and type(relay.policy) == "table" and type(relay.probe) == "function"
 		and type(relay.timeout_ms) == "number" and relay.timeout_ms > 0, "managed proxy relay dependencies unavailable")
 	-- The registry decides whether an exported relay already covers the daemon.
-	assert(deps.origins[1] == M.REGISTRY_URL, "managed proxy origin inventory does not start with the registry")
+	assert(deps.origins[1] == REGISTRY_URL, "managed proxy origin inventory does not start with the registry")
 	local policy, lookup, owner, origins = deps.policy, deps.lookup, deps.owner, deps.origins
 	return function(budget, authorized, done)
 		-- `inner` is the current lookup child; the operation settles once the
@@ -203,7 +203,7 @@ function M.new(deps)
 		end
 		local rows = deps.environment()
 		if type(rows) ~= "table" then finish({ ok = false, error = "proxy_environment_unavailable" }); return operation end
-		local route, route_error = policy.route(M.REGISTRY_URL, snapshot_of(rows, policy.environment_names()))
+		local route, route_error = policy.route(REGISTRY_URL, snapshot_of(rows, policy.environment_names()))
 		if not route then
 			Logger.error(LOG, "Managed Ollama proxy route refused: %s", tostring(route_error))
 			finish({ ok = false, error = "proxy_route_invalid" })
@@ -233,7 +233,7 @@ function M.new(deps)
 				finish({ ok = false, error = "proxy_timeout" })
 				return
 			end
-			local authority = relay.policy.authority(M.REGISTRY_URL)
+			local authority = relay.policy.authority(REGISTRY_URL)
 			step = step + 1
 			local mine = step
 			local child, probe_error = relay.probe(upstream, authority, {

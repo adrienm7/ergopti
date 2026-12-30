@@ -84,6 +84,17 @@
 			"codes": null,
 			"settings": { "default_keys": ["Enter"], "apps": { "Minecraft.exe": ["KeyT"] } },
 			"expected": {}
+		},
+		{
+			"name": "null forgets every spelling of the game",
+			"platform": "windows",
+			"app": "game.exe",
+			"codes": null,
+			"settings": {
+				"default_keys": ["Enter"],
+				"apps": { "Game.exe": ["KeyT"], "game.exe": ["KeyY"], "other.exe": ["KeyU"] }
+			},
+			"expected": { "other.exe": ["KeyU"] }
 		}
 	],
 	"listed": [

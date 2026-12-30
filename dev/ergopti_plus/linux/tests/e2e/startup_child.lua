@@ -130,6 +130,20 @@ io.popen = function(command, ...) watch_command(command); return real_popen(comm
 -- (_shared/menu/engine/feature_notice.lua); the delimiter steps name the one they cause.
 local expected_off_notice = nil
 package.preload["platform.system.notifier"] = function()
+	-- The notification service is an operating-system edge like the keyboard: a
+	-- host that has notify-send but no session bus fails every notice, which
+	-- would then read as an error of the daemon. The notice still leaves through
+	-- the driver's own asynchronous runner, as a program that accepts it.
+	local shell = require("core.process.adapters.shell_runner")
+	local has_command, run_async = shell.has_command, shell.run_async
+	shell.has_command = function(binary, ...)
+		if binary == "notify-send" then return true end
+		return has_command(binary, ...)
+	end
+	shell.run_async = function(executable, args, ...)
+		if executable == "notify-send" then return run_async("true", {}, ...) end
+		return run_async(executable, args, ...)
+	end
 	local notifier = dofile("platform/system/notifier.lua")
 	local send = notifier.send
 	notifier.send = function(message, opts)
@@ -164,7 +178,7 @@ package.preload["platform.input.uinput_writer"] = function()
 	return require("tests.fakes").uinput_writer()
 end
 package.preload["platform.focus.atspi_focus_watch"] = function()
-	return require("tests.support.focus_watch_fixture")
+	return require("tests.support.platform.focus_watch_fixture")
 end
 package.preload["platform.focus.secure_field_detector"] = function()
 	return {

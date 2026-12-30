@@ -26,6 +26,7 @@ local LabelValue = require("core.i18n.engine.label_value")
 local MenuUtils     = require("menu.ui.builder.utils")
 local ManifestMenu  = require("menu.engine.manifest_menu")
 local SettingEditors = require("keyboard.engine.setting_editors")
+local RowEntries = require("menu.engine.rows.row_entries")
 local WrapMutation  = require("menu.engine.wrap_mutation")
 local ShortcutUtils = require("shortcuts.ui.menu.utils")
 local KeyboardSlots = require("layouts.ui.menu.keyboard_slots")
@@ -131,7 +132,9 @@ end
 --- @param phase string Diagnostic phase.
 --- @return boolean committed
 local function apply_shortcut_row_posture(shortcuts, id, enabled, phase)
-	local lifecycle = enabled and shortcuts.enable or shortcuts.disable
+	-- No `and … or`: a missing `enable` must be refused, never become `disable`.
+	local lifecycle
+	if enabled then lifecycle = shortcuts.enable else lifecycle = shortcuts.disable end
 	if type(lifecycle) ~= "function" then
 		Logger.error(LOG, "Shortcut '%s' %s refused because its lifecycle is unavailable.",
 			tostring(id), tostring(phase))
@@ -386,7 +389,7 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 		for _, pair in ipairs(group_pairs) do
 			local enabled = WrapPair.is_enabled(pair, sym_states)
 			local lbl = WrapPair.label(pair)
-			group_items[#group_items + 1] = {
+			group_items[#group_items + 1] = RowEntries.switch({
 				label    = lbl,
 				checked  = enabled or nil,
 				action       = (function(member)
@@ -398,24 +401,19 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 						end)
 					end
 				end)(pair),
-			}
+			}, pair.left)
 		end
 
 		-- The group's name with the count of its symbols switched on (maintainer,
 		-- 2026-12-21, as every Shortcuts submenu counts), then sample symbols
 		-- generated from its own pairs.
-		local group_name = (type(group.i18n) == "string" and group.i18n ~= "")
-				and i18n.get(group.i18n)
-				or i18n.get("menu.shortcuts.wrap_symbols_title")
-		local group_title = WrapPair.group_label(group_name .. " (" .. Labels.fmt_count(group_on) .. ")", group_pairs)
+		-- An empty key names nothing: no row may cost the user the menu.
+		local name_key = type(group.i18n) == "string" and group.i18n ~= "" and group.i18n or "menu.shortcuts.wrap_symbols_title"
+		local group_title = WrapPair.group_label(i18n.get(name_key) .. " (" .. Labels.fmt_count(group_on) .. ")", group_pairs)
 		-- Check the parent group item when all of its symbols are enabled.
 		-- `items`: the renderer never reads `menu` on a provider row, so the
 		-- group used to open empty.
-		sub[#sub + 1] = {
-			label   = group_title,
-			items   = group_items,
-			checked = group_all_on or nil,
-		}
+		sub[#sub + 1] = RowEntries.mark({ label = group_title, items = group_items, checked = group_all_on or nil }, name_key)
 	end
 
 	-- Custom symbols: the section is always drawn, a separator then its title
@@ -440,7 +438,7 @@ local function build_wrap_symbols_submenu(ctx, state, shortcuts)
 			}, getters)
 			if not del_sub then return {} end
 			-- A custom pair always wraps: its mark is the same as Windows's.
-			custom_rows[#custom_rows + 1] = { label = cs_lbl, checked = true, items = del_sub }
+			custom_rows[#custom_rows + 1] = RowEntries.mark({ label = cs_lbl, checked = true, items = del_sub }, cs.left)
 		end
 	end
 
@@ -523,7 +521,8 @@ function M.build(ctx)
 	--- @param previous boolean Previously committed binding state.
 	--- @return boolean committed True only after exact runtime commitment.
 	local function apply_shortcut_posture(enabled, label)
-		local lifecycle = enabled and shortcuts.resume_bindings or shortcuts.pause_bindings
+		local lifecycle
+		if enabled then lifecycle = shortcuts.resume_bindings else lifecycle = shortcuts.pause_bindings end
 		if type(lifecycle) ~= "function" then
 			Logger.error(LOG, "Shortcuts toggle refused because its lifecycle contract is incomplete.")
 			return false
@@ -891,6 +890,7 @@ function M.build(ctx)
 	-- assignments, so the manifest can name the section but not enumerate it. The
 	-- provider returns row DATA and the renderer draws it.
 	local list_providers = {
+		shortcuts_accessibility = require("menu.ui.builder.accessibility_rows").provider("shortcuts_menu", "shortcuts_accessibility"),
 		-- Its rows are the user's own symbol pairs, so no static entry can
 		-- enumerate them — and the manifest called this Windows-only until
 		-- 2026-08-06 while this driver had been building it all along.
@@ -1013,11 +1013,10 @@ function M.build(ctx)
 	timed_stages(list_providers)
 
 	local s_menu = ManifestMenu.build("shortcuts_menu", "Shortcuts", dyn_handlers, group_builders, sc_ctx, list_providers)
-
 	local item = receive(s_menu, { shortcuts_enabled = function() return state.shortcuts or nil end })
 	-- A pause does not grey the parent: a pause stops typing, not configuration
 	-- (EDD-1, maintainer decision 2026-11-12).
-	return item
+	return require("menu.ui.builder.accessibility_rows").decorate(item)
 end
 
 return M

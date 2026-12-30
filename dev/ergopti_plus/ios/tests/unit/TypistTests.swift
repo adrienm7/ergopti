@@ -1,0 +1,224 @@
+// apps/ergoptia/src/ios/tests/unit/TypistTests.swift
+
+import XCTest
+
+@testable import KeyboardCore
+
+final class TypistTests: XCTestCase {
+	private let field = Field()
+
+	private func typist(_ layout: String = "ergopti", learned: String = "") throws -> Typist {
+		Typist(
+			layout: try Fixtures.layout(layout), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
+			spaces: try Fixtures.spaces(), words: try Fixtures.words(learned: learned), target: field)
+	}
+
+	private func type(_ text: String, _ typist: Typist) { for c in text { typist.type(String(c)) } }
+
+	func testAHotstringIsWrittenAndTakenBack() throws {
+		let typist = try typist()
+		type("bjr★", typist)
+		XCTAssertEqual(field.before, "bonjour ")
+		for left in ["bonjour", "bjr", "bj"] {
+			typist.back()
+			XCTAssertEqual(field.before, left, "the space, then the hotstring, then one character")
+		}
+	}
+
+	func testAWordIsCorrectedThenKeptOnceTakenBack() throws {
+		let typist = try typist()
+		type("Ma regle ", typist)
+		XCTAssertEqual(field.before, "Ma règle ")
+		typist.back()
+		XCTAssertEqual(field.before, "Ma regle ")
+		typist.back()
+		type(" ", typist)
+		XCTAssertEqual(field.before, "Ma regle ", "a word given back is not corrected again")
+	}
+
+	/// The next word tells more of the one before, which Space then judges again; one Backspace gives back both.
+	func testTheNextWordCorrectsTheOneBefore() throws {
+		let typist = try typist()
+		type("je pense que sa va ", typist)
+		XCTAssertEqual(field.before, "je pense que ça va ")
+		typist.back()
+		XCTAssertEqual(field.before, "je pense que sa va ")
+		typist.back()
+		type(" ", typist)
+		XCTAssertEqual(field.before, "je pense que sa va ", "a word given back is not corrected again")
+	}
+
+	/// The words around choose the accents: « la » stays, since both exist and nothing follows it yet.
+	func testAccentsComeBackWhereTheWordsAroundAskThem() throws {
+		let typist = try typist()
+		type("il etait la ", typist)
+		XCTAssertEqual(field.before, "il était la ")
+	}
+
+	func testTheBarOffersTheResultOfASum() throws {
+		let typist = try typist()
+		typist.options.decimalSeparator = ","
+		field.before = "Il reste 12,5*4="
+		let tip = try XCTUnwrap(typist.tips().first)
+		XCTAssertEqual(tip.kind, .sum)
+		typist.take(tip)
+		XCTAssertEqual(field.before, "Il reste 12,5*4=50", "nothing follows a result")
+		field.before = "2*23="
+		XCTAssertEqual(typist.sum()?.label, "46")
+		typist.options.sums = false
+		XCTAssertNil(typist.sum())
+		XCTAssertFalse(typist.tips().contains { $0.kind == .sum })
+	}
+
+	func testTheStarTellsWhenItWouldWrite() throws {
+		let typist = try typist()
+		type("bj", typist)
+		XCTAssertFalse(typist.isStarReady)
+		type("r", typist)
+		XCTAssertTrue(typist.isStarReady)
+	}
+
+	func testNothingIsReplacedWhereTheFieldTakesNoWords() throws {
+		let typist = try typist()
+		typist.options.takesWords = false
+		type("bjr★ regle  ", typist)
+		XCTAssertEqual(field.before, "bjr★ regle  ")
+		XCTAssertTrue(typist.tips().isEmpty)
+	}
+
+	func testADeadKeyWaitsForItsLetter() throws {
+		let typist = try typist("azerty")
+		let circumflex = try XCTUnwrap(typist.layout.value("BracketLeft", []))
+		XCTAssertNotNil(Layout.deadKey(circumflex))
+		typist.type(circumflex)
+		XCTAssertEqual(field.before, "")
+		XCTAssertNotNil(typist.deadKey)
+		typist.type("e")
+		XCTAssertEqual(field.before, "ê")
+		XCTAssertNil(typist.deadKey)
+	}
+
+	func testTwoSpacesMakeAPointAndTheStarRepeats() throws {
+		let typist = try typist()
+		type("Oui  a", typist)
+		XCTAssertEqual(field.before, "Oui. a")
+		field.before = "al"
+		typist.moved()
+		typist.type("★")
+		XCTAssertEqual(field.before, "all")
+	}
+
+	func testBackspaceRemovesAWholeEmoji() throws {
+		let typist = try typist()
+		field.before = "a👨‍👩‍👧"
+		typist.back()
+		XCTAssertEqual(field.before, "a")
+	}
+
+	func testAWordIsRemovedWithTheSpacesAfterIt() throws {
+		let typist = try typist()
+		field.before = "un été  "
+		typist.backWord()
+		XCTAssertEqual(field.before, "un ")
+	}
+
+	func testTheBarOffersTheCorrectionFirst() throws {
+		let typist = try typist()
+		type("Ma regle", typist)
+		let tips = typist.tips()
+		XCTAssertEqual(tips.first?.label, "règle")
+		XCTAssertEqual(tips.first?.kind, .correction)
+		typist.take(tips[1])
+		type(" ", typist)
+		XCTAssertEqual(field.before, "Ma regle ", "the word was kept from the bar")
+	}
+
+	func testTheBarOffersAHotstringWithItsRest() throws {
+		let typist = try typist()
+		type("bjr", typist)
+		let tip = try XCTUnwrap(typist.tips().first { $0.label == "bonjour" })
+		XCTAssertEqual(tip.kind, .hotstring(left: "★"))
+		typist.take(tip)
+		XCTAssertEqual(field.before, "bonjour ")
+	}
+
+	func testTheCursorPutBackInAWordOffersOthers() throws {
+		let typist = try typist()
+		(field.before, field.after) = ("la mai", "son est")
+		typist.moved()
+		let tip = try XCTUnwrap(typist.tips().first)
+		XCTAssertNotEqual(tip.label, "maison")
+		typist.take(tip)
+		XCTAssertEqual(field.before, "la \(tip.label)")
+		XCTAssertEqual(field.after, " est")
+	}
+
+	func testACorrectionTouchedLaterGivesBackWhatWasTyped() throws {
+		let typist = try typist()
+		type("Ma regle ", typist)
+		(field.before, field.after) = ("Ma règle", " ")
+		typist.moved()
+		XCTAssertEqual(typist.tips().first?.label, "« regle »")
+		typist.take(typist.tips()[0])
+		XCTAssertEqual(field.before + field.after, "Ma regle ")
+	}
+
+	func testAWordOffersTheEmojiItNames() throws {
+		let typist = try typist()
+		let emojis = try Emojis(list: Fixtures.text("emoji-list.txt"), words: Data(Fixtures.text("emoji-words.txt").utf8))
+		let first = emojis.groups[0].emojis[0].id
+		XCTAssertEqual(emojis.keeping { $0 == first }.groups.map { $0.emojis.map(\.id) }, [[first]])
+		typist.emojisNamed = { emojis.named($0, uses: [:], max: $1) }
+		type("un chat ", typist)
+		let tip = try XCTUnwrap(typist.tips().first { $0.kind == .emoji }, "\(typist.tips())")
+		typist.take(tip)
+		XCTAssertEqual(field.before, "un chat \(tip.label) ")
+		XCTAssertTrue(emojis.named("tres", uses: [:], max: 2).isEmpty)
+	}
+
+	func testWhatIsTypedIsLearnedAndKept() throws {
+		let first = try typist()
+		type("Bonjour ergoptix, ergoptix.", first)
+		let words = try Fixtures.words()
+		for _ in 0..<2 { words.learn("Bonjour ergoptix") }
+		XCTAssertEqual(words.words, ["ergoptix"])
+		field.before = ""
+		let second = try typist(learned: words.learned)
+		type("ergop", second)
+		XCTAssertTrue(second.tips().contains { $0.label == "ergoptix" })
+	}
+
+	/// The star or Space ends the word with one the user types often, when they chose so; Backspace gives it back.
+	func testAKeyTakesTheFirstLearnedWord() throws {
+		let words = try Fixtures.words()
+		for _ in 0..<3 { words.learn("je vois zorblax") }
+		let learned = words.learned
+		func written(_ text: String, _ taker: Typist.Options.Taker) throws -> Typist {
+			let typist = try self.typist(learned: learned)
+			typist.options.taker = taker
+			field.before = ""
+			type(text, typist)
+			return typist
+		}
+		_ = try written("zor★", .tap)
+		XCTAssertEqual(field.before, "zorr", "the star repeats the letter")
+		let typist = try written("Zor★", .star)
+		XCTAssertEqual(field.before, "Zorblax")
+		typist.back()
+		XCTAssertEqual(field.before, "Zor")
+		_ = try written("zor vert ", .space)
+		XCTAssertEqual(field.before, "zorblax vert ", "a whole word is left alone")
+		_ = try written("bjr★", .star)
+		XCTAssertEqual(field.before, "bonjour ", "a hotstring comes first")
+	}
+
+	func testTheNextWordIsOfferedUnlessTurnedOff() throws {
+		let typist = try typist()
+		field.before = "je suis "
+		XCTAssertTrue(typist.tips().contains { $0.kind == .word })
+		typist.options.offersNext = false
+		XCTAssertFalse(typist.tips().contains { $0.kind == .word })
+		field.before = "je sui"
+		XCTAssertTrue(typist.tips().contains { $0.kind == .word }, "the end of a word is still offered")
+	}
+}

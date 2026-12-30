@@ -151,12 +151,12 @@ end
 
 --- Reads and validates the registry file.
 --- @param path string Absolute path of _shared/tap_hold/data/migrations.toml.
+--- @param read_file function(path) -> string|nil, the driver's file reader.
 --- @return table registry See M.parse_registry.
-function M.load_registry(path)
-	local fh, open_err = io.open(path, "r")
-	if not fh then error("cannot read the tap-hold migration registry: " .. tostring(open_err), 0) end
-	local text = fh:read("*a")
-	fh:close()
+function M.load_registry(path, read_file)
+	assert(type(read_file) == "function", "the tap-hold migration registry needs the driver's file reader")
+	local text = read_file(path)
+	if type(text) ~= "string" then error("cannot read the tap-hold migration registry: " .. tostring(path), 0) end
 	local ok, decoded = pcall(require("core.text.engine.toml_codec").decode, text)
 	if not ok or type(decoded) ~= "table" then
 		error("the tap-hold migration registry does not parse: " .. tostring(path), 0)

@@ -61,8 +61,7 @@ LLM_Translate_IsLanguageText(Value) {
 	while (Offset <= StrLen(Value)) {
 		ScalarUnit := Ord(SubStr(Value, Offset, 1))
 		if (ScalarUnit >= 0xD800 && ScalarUnit <= 0xDBFF) {
-			if (Offset == StrLen(Value))
-				return false
+			; After the last unit there is nothing, which is no low one either
 			Following := Ord(SubStr(Value, Offset + 1, 1))
 			if (Following < 0xDC00 || Following > 0xDFFF)
 				return false
@@ -219,8 +218,8 @@ LLM_Translate_LocaleNames() {
 	if !(Locales is Map) || Locales.Count == 0
 		throw ValueError(Path . ": locales must be a non-empty object.")
 	for Code, Entry in Locales {
-		if !(Entry is Map) || !(Entry.Get("name", "") is String) || Entry["name"] == ""
-				|| !(Entry.Get("flag", "") is String)
+		if !(Entry is Map) || !(Entry.Get("name", "") is String) || Entry.Get("name", "") == ""
+				|| !(Entry.Get("flag", 0) is String)
 			throw ValueError(Path . ": the locale '" . Code . "' needs a name and a flag.")
 	}
 	Names := Candidate

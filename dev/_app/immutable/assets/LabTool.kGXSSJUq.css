@@ -1,0 +1,1 @@
+@layer page{.lab-tool.svelte-teeexf{background:var(--bg);border:0;flex:1;min-block-size:15rem;inline-size:100%}:where(:root:not([data-script])) .lab-tool.svelte-teeexf{display:none}.note.svelte-teeexf{margin:var(--gap-large) auto}}

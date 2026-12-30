@@ -422,7 +422,7 @@ local function full_context()
 			-- The shipped catalogue, so both hand lists have their rows.
 			key_catalog   = function()
 				return require("tap_hold.engine.key_catalog").load(
-					require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml"), "linux")
+					require("core.fs.engine.paths").shared("tap_hold/data/defaults.toml"), "linux", require("core.fs.engine.file_head").read)
 			end,
 		},
 		dyn_hotstrings = {

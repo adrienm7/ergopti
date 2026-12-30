@@ -20,7 +20,7 @@
 --- 3. Native Clock: the clock answer is the native owner's own timebase, taken
 ---    in the same process that later converts the stream's hardware ticks.
 --- 4. Pull Transport: the native module has no callbacks, so a short repeating
----    timer reads the stream, flushes the acknowledgement backlog and watches
+---    timer reads the stream, flushes the acknowledgment backlog and watches
 ---    for the child's exit. A read failure revokes the stream, never retries it.
 --- 5. Settlement Is Native: a handle is settled only when the module says the
 ---    exact child, its pipes and its image are retired, never when a timer
@@ -50,7 +50,7 @@ M.MODULE_RELATIVE = "/Contents/Resources/apps/ergoptia/src/macos/adapters/native
 M.MODULE_ENTRY = "luaopen_ergopti_installed_source_native"
 --- Seconds between two pumps of an open stream. The producer polls every 25 ms.
 M.SOURCE_PUMP_INTERVAL_SEC = 0.025
---- The native module refuses a single acknowledgement larger than this.
+--- The native module refuses a single acknowledgment larger than this.
 M.ACKNOWLEDGEMENT_LIMIT = 65536
 
 --- The refusal of a module that names no reason, or a reason this port does not know.
@@ -145,9 +145,7 @@ local function settlement_observers()
 	function owner.settle()
 		if done then return end
 		done = true
-		local pending = observers
-		observers = {}
-		for _, observer in ipairs(pending) do
+		for _, observer in ipairs(observers) do
 			local ok, failure = xpcall(observer, debug.traceback)
 			if not ok then Logger.error(LOG, "A settlement observer raised: %s", tostring(failure)) end
 		end
@@ -239,23 +237,19 @@ local function stream_handle(owner, timer, on_done, on_chunk)
 	local exit_reported, pumping = false, false
 
 	local function settle()
-		if state == "settled" then return end
 		state = "settled"
-		if pump_timer then timer.cancel(pump_timer); pump_timer = nil end
+		if pump_timer then timer.cancel(pump_timer) end
 		observers.settle()
 	end
 
 	--- Requests the stream's retirement once and keeps the pump until it settles.
 	local function request_stop()
-		if state == "prepared" or state == "settled" then return end
-		if state ~= "stopping" then
-			state = "stopping"
-			backlog = ""
-			owner:request_stop()
-		end
+		if state ~= "running" then return end
+		state = "stopping"
+		owner:request_stop()
 	end
 
-	--- Writes as much of the acknowledgement backlog as the pipe accepts.
+	--- Writes as much of the acknowledgment backlog as the pipe accepts.
 	--- @return boolean ok False when the module refused the write.
 	local function flush()
 		while backlog ~= "" do
@@ -270,7 +264,7 @@ local function stream_handle(owner, timer, on_done, on_chunk)
 	local function pump_once()
 		if state == "running" then
 			if not flush() then
-				Logger.error(LOG, "The stream refused an acknowledgement; revoking it.")
+				Logger.error(LOG, "The stream refused an acknowledgment; revoking it.")
 				request_stop()
 			else
 				local chunk = owner:read()
@@ -288,10 +282,8 @@ local function stream_handle(owner, timer, on_done, on_chunk)
 			local code = state == "running" and owner:completion() or nil
 			if code ~= nil then
 				-- The child ended by itself: report it once, then retire the rest.
-				if not exit_reported then
-					exit_reported = true
-					if on_done then on_done(code, "", "") end
-				end
+				exit_reported = true
+				if on_done then on_done(code, "", "") end
 				request_stop()
 			end
 		end
@@ -310,7 +302,7 @@ local function stream_handle(owner, timer, on_done, on_chunk)
 	--- One guarded pump turn. A raising native call revokes the stream instead of
 	--- leaving the pump latched.
 	local function pump()
-		if pumping or state == "settled" then return end
+		if pumping then return end
 		pumping = true
 		local ok, failure = pcall(pump_once)
 		pumping = false
@@ -339,7 +331,7 @@ local function stream_handle(owner, timer, on_done, on_chunk)
 		return started
 	end
 
-	--- Queues one framed acknowledgement; the pump delivers it.
+	--- Queues one framed acknowledgment; the pump delivers it.
 	--- @param text string One newline-terminated protocol line.
 	--- @return boolean accepted
 	function handle.set_input(text)

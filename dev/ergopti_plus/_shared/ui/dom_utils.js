@@ -1,1 +1,1 @@
-function escapeHtml(s){return String(s==null?``:s).replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`).replace(/"/g,`&quot;`).replace(/'/g,`&#039;`)}function domReady(fn){if(document.readyState===`loading`){document.addEventListener(`DOMContentLoaded`,fn)}else{fn()}}
+function escapeHtml(s){return String(s==null?``:s).replace(/&/g,`&amp;`).replace(/</g,`&lt;`).replace(/>/g,`&gt;`).replace(/"/g,`&quot;`).replace(/'/g,`&#039;`)}

@@ -73,6 +73,16 @@ function M.is_key(code)
 		or (code:match("^usage_%x%x%x%x_%x%x%x%x$") ~= nil and code == code:lower())
 end
 
+--- Reads the name of a key that has no code: its HID usage.
+--- @param code any e.g. "usage_000c_0192"
+--- @return integer|nil page, integer|nil usage Nil for any other name.
+function M.parse_usage(code)
+	if not M.is_key(code) then return nil, nil end
+	local page, usage = code:match("^usage_(%x+)_(%x+)$")
+	if page == nil then return nil, nil end
+	return tonumber(page, 16), tonumber(usage, 16)
+end
+
 --- Reads a chord's name: its modifiers in canonical order, then its key.
 --- @param name any e.g. "ctrl_shift_KeyA"
 --- @return table|nil chord { mods = { name -> true }, code }

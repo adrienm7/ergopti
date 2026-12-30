@@ -124,10 +124,6 @@ local _failure_revision = 0
 -- must never be reused as installed.
 local _runtime_broken = nil
 
--- Repair authority. install_for_selection() grants it for a broken runtime or
--- the repair button; the next check consumes it, like the install grant.
-local _repair_granted = false
-
 -- Callbacks registered while the script is running. Fired all at once when
 -- the script exits so concurrent callers (startup probe + user click) each
 -- get their on_complete called without launching a second bash process.
@@ -144,6 +140,9 @@ local _task_running = false
 -- selects the MLX backend; the next check consumes it. Boot, an AI enable with
 -- another backend, a model check or an update therefore never run the script.
 local _install_granted = false
+-- What the granted selection asks for: a broken runtime or the repair button
+-- rebuilds. It is written with each grant and only read under one.
+local _repair_granted = nil
 
 -- GC root for the live bootstrap hs.task. The handle below is a FUNCTION-local, so
 -- it goes out of scope as soon as the spawning function returns while the
@@ -237,7 +236,7 @@ function M.import_probe()
 	local probe = type(source) == "string" and source:match('\nMLX_IMPORT_PROBE="([^"]+)"') or nil
 	-- The menu embeds it in a single-quoted shell argument: modules, dots,
 	-- spaces and semicolons only.
-	assert(probe and probe:match("^import [%w_%.; ]+$") and not probe:find("'", 1, true),
+	assert(probe and probe:match("^import [%w_%.; ]+$"),
 		"mlx_deps_checker.import_probe: ensure-mlx-deps.sh declares no usable MLX_IMPORT_PROBE")
 	_import_probe = probe
 	return probe
@@ -365,7 +364,6 @@ local PROGRESS_LABELS = {
 --- @param marker string Marker constant to match against.
 --- @return boolean True when the chunk contains the exact marker.
 local function chunk_contains(chunk, marker)
-	if type(chunk) ~= "string" or chunk == "" then return false end
 	for line in chunk:gmatch("([^\n\r]+)") do
 		if line == marker then return true end
 	end
@@ -380,9 +378,6 @@ end
 --- @param owns_ui function|nil Exact shared-window ownership predicate.
 --- @return boolean delivered
 local function forward_chunk(chunk, is_current, owns_ui)
-	if type(chunk) ~= "string" or chunk == "" then return true end
-	is_current = type(is_current) == "function" and is_current or function() return true end
-	owns_ui = type(owns_ui) == "function" and owns_ui or function() return false end
 	for line in chunk:gmatch("([^\n\r]+)") do
 		if line:match("%S") and not KNOWN_MARKERS[line] then
 			if not is_current() then return false end
@@ -464,10 +459,6 @@ local function publish_failure_cause(cause)
 	})
 end
 
---- @return boolean True when the Lua-side knows a real sync ran (slow path).
-local function chunk_marked_real_sync(stdout)
-	return chunk_contains(stdout or "", SYNC_MARKER_LINE)
-end
 
 
 
@@ -518,11 +509,26 @@ end
 
 local function release_window_claim()
 	_ui_claimed = false
-	_ui_session = nil
 end
 
-local function make_streaming_handler(is_current, record_output)
-	is_current = type(is_current) == "function" and is_current or function() return true end
+--- Closes the progress window when it is still this checker's, and gives its
+--- claim up either way, unless the run is withdrawn meanwhile.
+--- @param is_current function Authorization predicate.
+--- @param skipped string What the log says when another operation took the window.
+local function close_owned_window(is_current, skipped)
+	local owned = owns_window()
+	if not is_current() then return end
+	if owned then
+		pcall(llm_progress.hide)
+		-- A run withdrawn here is replayed: it goes on in the same window.
+		if not is_current() then return end
+	else
+		Logger.debug(LOG, skipped)
+	end
+	release_window_claim()
+end
+
+local function make_streaming_handler(is_current, record_output, on_real_sync)
 	-- Each marker may repeat, but only its first complete line transitions UI.
 	local shown = {}
 	local frame_output = require("ai.engine.bootstrap.output").new()
@@ -540,22 +546,19 @@ local function make_streaming_handler(is_current, record_output)
 		if not is_current() then return false end
 		-- The completion receives only what this callback did not take: the
 		-- failure's cause must be kept here or it is gone.
-		if type(record_output) == "function" then record_output(stdout_chunk, stderr_chunk) end
+		record_output(stdout_chunk, stderr_chunk)
 		stdout_chunk, stderr_chunk = frame_output(stdout_chunk, stderr_chunk, terminal)
 		-- Forward stderr (uv's verbose output) so the live log AND the
 		-- progress UI's detail line both reflect real-time progress.
 		if not forward_chunk(stderr_chunk, is_current, owns_window) then return false end
 		if not forward_chunk(stdout_chunk, is_current, owns_window) then return false end
 
-		if type(stdout_chunk) ~= "string" or stdout_chunk == "" then
-			return true
-		end
-
 		-- VENV_SYNC_RAN is the first thing emitted on a slow path: that's
 		-- our cue to show the progress UI for the rest of the run.
 		if not shown[SYNC_MARKER_LINE] and chunk_contains(stdout_chunk, SYNC_MARKER_LINE) then
 			if not is_current() then return false end
 			shown[SYNC_MARKER_LINE] = true
+			on_real_sync()
 			Logger.debug(LOG, "Slow-path marker observed (real sync in progress).")
 			local already_visible = ui_already_visible()
 			if not is_current() then return false end
@@ -636,26 +639,23 @@ end
 
 local arm_owned_timer, cancel_owned_timer, when_owned_timer_settled = _timers.arm, _timers.cancel, _timers.when_settled
 
---- Releases one exact task only from its first native terminal delivery.
+--- Releases one exact task only from its first native terminal delivery. No
+--- successor can own the slot before: it is refused while the task runs.
 --- @param owner table Task lifecycle descriptor.
---- @return boolean released
 local function release_task_owner(owner)
-	if type(owner) ~= "table" or owner.settled == true then return false end
 	owner.settled = true
-	local task = owner.task
-	if task ~= nil then _active_tasks[task] = nil end
-	if _task_owner == owner then _task_owner = nil end
+	_active_tasks[owner.task] = nil
+	_task_owner = nil
 	_task_running = false
-	return true
 end
 
 --- Signals one exact task and waits for its callback to prove settlement.
 --- False, nil, throw, and accepted-but-pending results retain the same owner.
---- @param owner table Task lifecycle descriptor.
+--- @param owner table|nil Task lifecycle descriptor, nil when no task is owned.
 --- @param label string Diagnostic label.
 --- @return boolean settled
 local function terminate_task_owner(owner, label)
-	if type(owner) ~= "table" or owner.settled == true then return true end
+	if owner == nil or owner.settled == true then return true end
 	owner.authorized = false
 	if type(owner.native_terminal_retry) == "function" then
 		owner.native_terminal_retry()
@@ -670,16 +670,29 @@ local function terminate_task_owner(owner, label)
 	return false
 end
 
+--- Rolls a prepared native launch back. A refused rollback stays owned: the
+--- next launch or pause retries it before anything else is prepared.
+--- @param native_pty table|nil Prepared launch, nil on the Python transport.
+local function rollback_native(native_pty)
+	if native_pty ~= nil and native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+end
+
+--- Retries the rollback an earlier launch left behind.
+--- @return boolean settled
+local function retire_native_preflight()
+	if _native_pty_preflight_owner ~= nil then
+		if _native_pty_preflight_owner.rollback() ~= true then return false end
+		_native_pty_preflight_owner = nil
+	end
+	return true
+end
+
 quiesce_owned_work = function()
 	local initial_settled = cancel_owned_timer("initial", "MLX initial bootstrap")
 	local hide_settled = cancel_owned_timer("hide", "MLX bootstrap auto-hide")
 	local deadline_settled = cancel_owned_timer("deadline", "MLX dependency bootstrap deadline")
 	local task_settled = terminate_task_owner(_task_owner, "MLX dependency bootstrap")
-	local preflight_settled = true
-	if _native_pty_preflight_owner ~= nil then
-		preflight_settled = _native_pty_preflight_owner.rollback() == true
-		if preflight_settled then _native_pty_preflight_owner = nil end
-	end
+	local preflight_settled = retire_native_preflight()
 	return initial_settled == true and hide_settled == true
 		and deadline_settled == true and task_settled == true and preflight_settled == true
 end
@@ -689,59 +702,52 @@ schedule_initial_for_token = function(token)
 	if authorization == nil then return false end
 	_resume_intent = { kind = "initial" }
 	local committed = arm_owned_timer("initial", 0, function()
-		if not _pause_controller.is_current(token, authorization) then return false end
-		return M.check_and_install_deps(nil, token)
+		if _pause_controller.is_current(token, authorization) then M.check_and_install_deps(nil, token) end
 	end, "MLX initial bootstrap")
 	if committed ~= true then
 		_pause_controller.complete(token)
 		return false
 	end
-	if _pause_controller.commit(token) ~= true then
-		cancel_owned_timer("initial", "MLX initial bootstrap rollback")
-		_pause_controller.complete(token)
-		return false
-	end
-	return true
+	return _pause_controller.commit(token)
+end
+
+--- Answers the callers an interrupted verdict still owes, then ends its intent.
+--- @param token table Exact bootstrap intent.
+--- @param outcome boolean|nil The verdict, nil when it was delivered or withdrawn.
+--- @param is_current function Authorization predicate, asked before each answer.
+--- @return boolean settled False when a pause took over: its resume answers the rest.
+local function settle_outcome(token, outcome, is_current)
+	-- An invalidated runtime withdrew the verdict: its callers wait for the rebuild.
+	if outcome ~= nil and fire_pending_callbacks(outcome, is_current) ~= true then return false end
+	return _pause_controller.complete(token)
 end
 
 schedule_hide_for_token = function(token, hide_session)
 	local authorization = _pause_controller.capture(token)
-	if authorization == nil then return false end
+	if authorization == nil then return end
+	local function is_current() return _pause_controller.is_current(token, authorization) end
 	local committed = arm_owned_timer("hide", SUCCESS_AUTO_HIDE_SEC, function()
-		if not _pause_controller.is_current(token, authorization) then return false end
+		if not is_current() then return end
+		local replaced = false
 		if hide_session ~= nil then
 			local ok_sid, current = pcall(llm_progress.session_id)
-			if not _pause_controller.is_current(token, authorization) then return false end
-			if ok_sid and current ~= hide_session then
-				Logger.debug(LOG,
-					"Auto-hide skipped — the progress window now belongs to another operation.")
-				release_window_claim()
-				if _terminal_outcome ~= nil then
-					if fire_pending_callbacks(_terminal_outcome, function()
-						return _pause_controller.is_current(token, authorization)
-					end) ~= true then return false end
-					_terminal_outcome = nil
-				end
-				_pause_controller.complete(token)
-				return true
-			end
+			if not is_current() then return end
+			replaced = ok_sid and current ~= hide_session
 		end
-		pcall(llm_progress.hide)
-		if not _pause_controller.is_current(token, authorization) then return false end
+		if replaced then
+			Logger.debug(LOG,
+				"Auto-hide skipped — the progress window now belongs to another operation.")
+		else
+			pcall(llm_progress.hide)
+			if not is_current() then return end
+		end
 		release_window_claim()
-		if _terminal_outcome ~= nil then
-			if fire_pending_callbacks(_terminal_outcome, function()
-				return _pause_controller.is_current(token, authorization)
-			end) ~= true then return false end
-			_terminal_outcome = nil
-		end
-		_pause_controller.complete(token)
-		return true
+		settle_outcome(token, _terminal_outcome, is_current)
 	end, "MLX bootstrap auto-hide")
 	if committed ~= true then
 		return false
 	end
-	if not _pause_controller.is_current(token, authorization) then
+	if not is_current() then
 		cancel_owned_timer("hide", "MLX bootstrap auto-hide rollback")
 		return false
 	end
@@ -751,25 +757,16 @@ end
 
 replay_committed_intent = function(token, _epoch)
 	local intent = _resume_intent
-	if type(intent) ~= "table" then return _pause_controller.complete(token) end
 	if intent.kind == "initial" then return schedule_initial_for_token(token) end
 	if intent.kind == "task" then return M.check_and_install_deps(nil, token) end
-	if intent.kind == "hide" then
-		return schedule_hide_for_token(token, intent.session)
-	end
-	return false
+	return schedule_hide_for_token(token, intent.session)
 end
 
-settle_replay_failure = function(token, _reason)
-	if not _pause_controller.is_committed(token) then return token.cancelled == true end
-	local intent = _resume_intent
-	_resume_intent = nil
-	if type(intent) == "table" and intent.kind == "hide" then return true end
+settle_replay_failure = function(_token, _reason)
+	if _resume_intent.kind == "hide" then return true end
 	_bootstrap_state = "failed"
 	_last_failure_message = i18n.get("mlx.deps_failed")
-	_terminal_outcome = false
-	if fire_pending_callbacks(false) ~= true then return false end
-	_terminal_outcome = nil
+	fire_pending_callbacks(false)
 	return true
 end
 
@@ -823,17 +820,25 @@ end
 
 local function discard_pending_callbacks()
 	_pending_callbacks = {}
-	_terminal_outcome = nil
+end
+
+--- Answers a replayed check whose verdict is already known.
+--- @param token table Exact replayed intent.
+--- @param outcome boolean The verdict.
+--- @return boolean settled
+local function settle_replay(token, outcome)
+	local authorization = _pause_controller.capture(token)
+	if authorization == nil then return false end
+	return settle_outcome(token, outcome,
+		function() return _pause_controller.is_current(token, authorization) end)
 end
 
 function M.check_and_install_deps(on_complete, replay_token)
 	-- Every call consumes the selection's grant, whatever path it takes: one
 	-- left behind by a selection that found the runtime ready would let a
 	-- later plain check install without any selection.
-	local install_granted = _install_granted == true
+	local install_granted = _install_granted
 	_install_granted = false
-	local repair_granted = _repair_granted == true
-	_repair_granted = false
 	if not _pause_controller.is_admitted() then
 		Logger.debug(LOG, "MLX dependency bootstrap rejected by pause admission.")
 		return false
@@ -844,31 +849,18 @@ function M.check_and_install_deps(on_complete, replay_token)
 	if _bootstrap_state == "ready" and not _task_running and not M.runtime_installed() then
 		Logger.info(LOG, "The MLX runtime was removed since it was last ready; checking it again.")
 		_bootstrap_state = "pending"
-		_last_failure_message = nil
 	end
 	-- If already done, fire the callback immediately — no need to re-run.
 	if _bootstrap_state == "ready" then
 		if replay_token ~= nil then
-			local replay_authorization = _pause_controller.capture(replay_token)
-			if replay_authorization == nil then return false end
-			if fire_pending_callbacks(true, function()
-				return _pause_controller.is_current(replay_token, replay_authorization)
-			end) ~= true then return false end
-			_terminal_outcome = nil
-			return _pause_controller.complete(replay_token)
+			return settle_replay(replay_token, true)
 		end
 		ApiCommon.protected_call(on_complete, "MLX dependency on_complete", true)
 		return true
 	end
 	if _bootstrap_state == "failed" then
 		if replay_token ~= nil then
-			local replay_authorization = _pause_controller.capture(replay_token)
-			if replay_authorization == nil then return false end
-			if fire_pending_callbacks(false, function()
-				return _pause_controller.is_current(replay_token, replay_authorization)
-			end) ~= true then return false end
-			_terminal_outcome = nil
-			return _pause_controller.complete(replay_token)
+			return settle_replay(replay_token, false)
 		end
 		ApiCommon.protected_call(on_complete, "MLX dependency on_complete", false)
 		return true
@@ -907,20 +899,17 @@ function M.check_and_install_deps(on_complete, replay_token)
 			installed = false
 		end
 	end
-	local replaying_install = replay_token ~= nil and type(_resume_intent) == "table"
-		and _resume_intent.kind == "task"
+	local replaying_install = replay_token ~= nil and _resume_intent.kind == "task"
 	local install_allowed = install_granted or replaying_install
 	-- A repair rebuilds even a runtime that still reads as installed: the user
 	-- asked for it, or its import probe failed.
-	local repair = install_allowed and (repair_granted
-		or (replaying_install and _resume_intent.repair == true))
+	local repair = (install_granted and _repair_granted) or (replaying_install and _resume_intent.repair)
 	if repair then installed = false end
 	if installed or not install_allowed then
 		if installed then
 			_bootstrap_state = "ready"
 			_last_failure_message = nil
 			_failure_revision = _failure_revision + 1
-			_last_failure_cause = nil
 			Logger.info(LOG, "MLX runtime already installed (%s); reusing it.", tostring(venv_python))
 		else
 			_bootstrap_state = "missing"
@@ -931,14 +920,7 @@ function M.check_and_install_deps(on_complete, replay_token)
 			Logger.warn(LOG, "MLX runtime is not installed; no bootstrap without an MLX backend selection.")
 		end
 		if replay_token ~= nil then
-			local replay_authorization = _pause_controller.capture(replay_token)
-			if replay_authorization == nil then return false end
-			if fire_pending_callbacks(installed, function()
-				return _pause_controller.is_current(replay_token, replay_authorization)
-			end) ~= true then return false end
-			_terminal_outcome = nil
-			ApiCommon.protected_call(on_complete, "MLX dependency on_complete", installed)
-			return _pause_controller.complete(replay_token)
+			return settle_replay(replay_token, installed)
 		end
 		ApiCommon.protected_call(on_complete, "MLX dependency on_complete", installed)
 		return true
@@ -946,7 +928,7 @@ function M.check_and_install_deps(on_complete, replay_token)
 
 	local token = replay_token or _pause_controller.begin()
 	local authorization = token and _pause_controller.capture(token) or nil
-	if token == nil or authorization == nil then
+	if authorization == nil then
 		Logger.debug(LOG, "MLX dependency bootstrap intent acquisition refused.")
 		return false
 	end
@@ -954,40 +936,28 @@ function M.check_and_install_deps(on_complete, replay_token)
 	if type(on_complete) == "function" then
 		table.insert(_pending_callbacks, on_complete)
 	end
-	-- Callback registration creates a terminal obligation even before the
-	-- subprocess intent commits. A reentrant PAUSE may still make this call
-	-- return false, but every registered waiter must then receive false once.
-	local function settle_registered_callbacks()
-		if fire_pending_callbacks(false) ~= true then
-			discard_pending_callbacks()
-			return false
-		end
-		_terminal_outcome = nil
-		return true
-	end
-	local function settle_preflight_failure(message, cause)
-		local current = _pause_controller.is_current(token, authorization)
-		if current then
-			_bootstrap_state = "failed"
-			if cause ~= nil then
-				publish_failure_cause(cause)
-			else
-				_last_failure_message = message
-				_failure_revision = _failure_revision + 1
-				_last_failure_cause = { kind = "exit", line = message, repairable = true }
-			end
-			_pause_controller.complete(token)
-		elseif not _pause_controller.is_committed(token) then
-			_pause_controller.complete(token)
-		end
-		settle_registered_callbacks()
-		return false
-	end
+	--- Ends a launch a pause took over. A committed intent is a replay: the next
+	--- resume launches it, so its waiters stay queued for that verdict. Before the
+	--- commit, every registered caller receives false once.
 	local function settle_stale_intent()
 		if not _pause_controller.is_committed(token) then
 			_pause_controller.complete(token)
+			fire_pending_callbacks(false)
 		end
-		settle_registered_callbacks()
+		return false
+	end
+	local function settle_preflight_failure(message, cause)
+		if not _pause_controller.is_current(token, authorization) then return settle_stale_intent() end
+		_bootstrap_state = "failed"
+		if cause ~= nil then
+			publish_failure_cause(cause)
+		else
+			_last_failure_message = message
+			_failure_revision = _failure_revision + 1
+			_last_failure_cause = { kind = "exit", line = message, repairable = true }
+		end
+		_pause_controller.complete(token)
+		fire_pending_callbacks(false)
 		return false
 	end
 
@@ -1043,9 +1013,6 @@ function M.check_and_install_deps(on_complete, replay_token)
 			return settle_stale_intent()
 		end
 		pcall(llm_progress.set_step, i18n.get("mlx.deps_step_bootstrap"))
-		if not _pause_controller.is_current(token, authorization) then
-			return settle_stale_intent()
-		end
 	end
 	Logger.debug(LOG, "Full bash command: %s", bash_cmd)
 	if not _pause_controller.is_current(token, authorization) then
@@ -1062,22 +1029,18 @@ function M.check_and_install_deps(on_complete, replay_token)
 		local native_environment = {
 			{ "PROJECT_ROOT", hs_root },
 			{ "ERGOPTI_NATIVE_ARCH", PythonInterpreter.native_arch() or "" },
-			{ "ERGOPTI_NATIVE_PYTHONS", table.concat(PythonInterpreter.native_candidates(), ":") },
+			-- No interpreter was resolved, so there is no native one to list.
+			{ "ERGOPTI_NATIVE_PYTHONS", "" },
 		}
 		if repair then native_environment[#native_environment + 1] = { "ERGOPTI_MLX_REPAIR", "1" } end
-		if _native_pty_preflight_owner ~= nil then
-			if _native_pty_preflight_owner.rollback() ~= true then
-				return settle_preflight_failure(nil,
-					{ kind = "no_native_python", state = python_state, repairable = false })
-			end
-			_native_pty_preflight_owner = nil
+		if not retire_native_preflight() then
+			return settle_preflight_failure(nil,
+				{ kind = "no_native_python", state = python_state, repairable = false })
 		end
 		local prepared
 		native_pty, prepared = NativePty.prepare(script_path, native_environment, BOOTSTRAP_TIMEOUT_SEC * 1000)
 		if prepared ~= true then
-			if native_pty ~= nil and native_pty.rollback() ~= true then
-				_native_pty_preflight_owner = native_pty
-			end
+			rollback_native(native_pty)
 			return settle_preflight_failure(nil,
 				{ kind = "no_native_python", state = python_state, repairable = false })
 		end
@@ -1102,7 +1065,7 @@ function M.check_and_install_deps(on_complete, replay_token)
 	end
 	if not _pause_controller.is_current(token, authorization) then
 		PtyProcessGroup.remove(pty_wrapper_path)
-		if native_pty ~= nil and native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+		rollback_native(native_pty)
 		return settle_stale_intent()
 	end
 	Logger.debug(LOG, "PTY wrapper created successfully at %s", pty_wrapper_path)
@@ -1128,12 +1091,9 @@ function M.check_and_install_deps(on_complete, replay_token)
 		start_committed = false,
 		settled = false,
 		terminal_received = false,
-		terminal_processed = false,
 		pending_terminal = nil,
 		pending_streams = {},
 		termination_accepted = false,
-		deadline_wait_registered = false,
-		timed_out = false,
 		-- Every meaningful line the script printed, kept as it streams: the
 		-- completion only receives what the streaming callback did not take.
 		output_tail = Diagnosis.new_tail({ markers = KNOWN_MARKERS }),
@@ -1149,63 +1109,44 @@ function M.check_and_install_deps(on_complete, replay_token)
 		owner.output_tail.push(stdout_chunk, "stdout")
 		owner.output_tail.push(stderr_chunk, "stderr")
 	end
-	local consume_stream = make_streaming_handler(owner_is_current, record_output)
+	-- The marker is the script's first line: the stream takes it long before the
+	-- completion, which then no longer holds it.
+	local ran_real_sync = false
+	local consume_stream = make_streaming_handler(owner_is_current, record_output,
+		function() ran_real_sync = true end)
 	local function process_terminal(exit_code, stdout, stderr)
 		-- Completion callback: fires when the process exits
 		-- Final pass: forward any residual lines the streaming callback may
 		-- have missed if the task ended before its final flush.
 		if not consume_stream(nil, stdout, stderr, true) then return false end
 
-		local ran_real_sync = chunk_marked_real_sync(stdout or "")
-
 		if exit_code == 0 then
 			if not owner_is_current() then return false end
 			local hide_committed = false
 			if ran_real_sync then
 				Logger.success(LOG, "MLX virtualenv synchronised — engine ready.")
-				if owns_window() then
-					if not owner_is_current() then return false end
+				local owned = owns_window()
+				if not owner_is_current() then return false end
+				if owned then
 					pcall(llm_progress.set_step, i18n.get("mlx.deps_step_ready"))
 					if not owner_is_current() then return false end
 					pcall(llm_progress.set_progress, 100)
 					-- The progress window is a shared, single-instance surface. Arm
 					-- hide only for the exact session this checker already claimed.
-					local hide_session = _ui_session
-					hide_committed = schedule_hide_for_token(token, hide_session)
+					hide_committed = schedule_hide_for_token(token, _ui_session)
 					if hide_committed ~= true then
-						if not owner_is_current() then return false end
-						if owns_window() then
-							if not owner_is_current() then return false end
-							pcall(llm_progress.hide)
-							if not owner_is_current() then return false end
-						else
-							Logger.debug(LOG,
-								"Immediate hide skipped: the progress window now belongs to another operation.")
-						end
-						if not owner_is_current() then return false end
-						release_window_claim()
+						close_owned_window(owner_is_current,
+							"Immediate hide skipped: the progress window now belongs to another operation.")
 					end
 				end
 			else
 				Logger.success(LOG, "MLX virtualenv already in sync — fast path.")
 				-- A replay can take the fast path while this checker's earlier
 				-- progress session remains visible. Hide only that exact session.
-				if not owner_is_current() then return false end
-				if owns_window() then
-					if not owner_is_current() then return false end
-					pcall(llm_progress.hide)
-					if not owner_is_current() then return false end
-					release_window_claim()
-				else
-					Logger.debug(LOG, "Fast-path hide skipped: the window now belongs to another operation.")
-				end
-				if not owner_is_current() then return false end
+				close_owned_window(owner_is_current,
+					"Fast-path hide skipped: the window now belongs to another operation.")
 			end
-			if hide_committed == true then
-				if not owner_is_current() then return false end
-			elseif not owner_is_current() then
-				return false
-			end
+			if not owner_is_current() then return false end
 			_bootstrap_state = "ready"
 			_last_failure_message = nil
 			_failure_revision = _failure_revision + 1
@@ -1214,7 +1155,6 @@ function M.check_and_install_deps(on_complete, replay_token)
 			_terminal_outcome = true
 			local callbacks_delivered = fire_pending_callbacks(true, owner_is_current)
 			if callbacks_delivered == true then
-				_terminal_outcome = nil
 				if hide_committed ~= true then _pause_controller.complete(token) end
 			end
 			return callbacks_delivered
@@ -1224,54 +1164,40 @@ function M.check_and_install_deps(on_complete, replay_token)
 			-- lines of the script blame the network whatever failed.
 			local lines = owner.output_tail.lines()
 			local context = platform_context()
-			local network_receipt = native_pty == nil and owner.network_admission.finish(exit_code) or nil
-			if network_receipt ~= nil then
-				context.network_receipt = network_receipt
-				context.network_contract = { classify = NetworkAdmission.report }
-			end
+			context.network_receipt = native_pty == nil and owner.network_admission.finish(exit_code) or nil
+			context.network_contract = { classify = NetworkAdmission.report }
 			local cause = Diagnosis.classify(lines, exit_code, context)
 			local tail = Diagnosis.summary(cause)
 			Logger.error(LOG, "MLX bootstrap failed (exit=%s, cause=%s, path=%s). Last output: %s",
 				tostring(exit_code), tostring(cause.kind), tostring(cause.path), joined_tail(lines))
 			-- Make sure the UI is visible so the error is surfaced even when
 			-- the failure happened before the slow-path marker was emitted.
-			if not owner_is_current() then return false end
 			local active_ok, active = pcall(llm_progress.is_active)
 			if not owner_is_current() then return false end
 			if active_ok and active ~= true then
-				if not owner_is_current() then return false end
 				local shown_ok = pcall(llm_progress.show, {
 					kind     = "mlx_install",
 					title    = i18n.get("mlx.install_title"),
 					subtitle    = i18n.get("mlx.deps_failed"),
 				})
+				local claimed_session = owned_session()
 				if not owner_is_current() then return false end
 				if shown_ok then
-					local claimed_session = owned_session()
-					if not owner_is_current() then return false end
 					_ui_session = claimed_session
 					_ui_claimed = true
 				end
 			end
-			if not owner_is_current() then return false end
 			if owns_window() then
 				pcall(llm_progress.set_error, tail)
 				if not owner_is_current() then return false end
 			end
 			_bootstrap_state = "failed"
 			publish_failure_cause(cause)
-			_terminal_outcome = false
-			local callbacks_delivered = fire_pending_callbacks(false, owner_is_current)
-			if callbacks_delivered == true then
-				_terminal_outcome = nil
-				_pause_controller.complete(token)
-			end
-			return callbacks_delivered
+			return settle_outcome(token, false, owner_is_current)
 		end
 	end
 
 	local function process_settled_terminal(args)
-		if owner.terminal_processed == true then return false end
 		if native_pty ~= nil and native_pty.settle(args[1]) ~= true then
 			owner.native_terminal_retry = function() return process_settled_terminal(args) end
 			Logger.error(LOG, "Native bootstrap completion retained: physical receipt or cleanup is unsettled.")
@@ -1282,8 +1208,6 @@ function M.check_and_install_deps(on_complete, replay_token)
 			end
 			return false
 		end
-		owner.native_terminal_retry = nil
-		owner.terminal_processed = true
 		release_task_owner(owner)
 		PtyProcessGroup.remove(pty_wrapper_path)
 		if owner.start_committed ~= true or not owner_is_current() then return false end
@@ -1291,18 +1215,8 @@ function M.check_and_install_deps(on_complete, replay_token)
 	end
 
 	local function deliver_terminal(args)
-		if owner.terminal_processed == true or owner.deadline_wait_registered == true then
-			return false
-		end
 		if cancel_owned_timer("deadline", "MLX dependency bootstrap deadline") ~= true then
-			owner.pending_terminal = args
-			owner.deadline_wait_registered = true
-			when_owned_timer_settled("deadline", function()
-				owner.deadline_wait_registered = false
-				local pending = owner.pending_terminal
-				owner.pending_terminal = nil
-				if pending ~= nil then process_settled_terminal(pending) end
-			end)
+			when_owned_timer_settled("deadline", function() process_settled_terminal(args) end)
 			return false
 		end
 		return process_settled_terminal(args)
@@ -1350,9 +1264,8 @@ function M.check_and_install_deps(on_complete, replay_token)
 	if task ~= nil and native_pty ~= nil and native_pty.bind_input(task) ~= true then task = nil end
 
 	if not task then
-		owner.authorized = false
 		PtyProcessGroup.remove(pty_wrapper_path)
-		if native_pty ~= nil and native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+		rollback_native(native_pty)
 		return settle_preflight_failure(i18n.get("mlx.deps_task_create_failed"))
 	end
 	owner.task = task
@@ -1361,16 +1274,12 @@ function M.check_and_install_deps(on_complete, replay_token)
 	_active_tasks[task] = true
 	Logger.debug(LOG, "hs.task created successfully")
 	if owner.pending_terminal ~= nil then
-		owner.dispatching = false
 		deliver_terminal(owner.pending_terminal)
 		return settle_preflight_failure(i18n.get("mlx.deps_task_start_failed"))
 	end
 	local deadline_committed = arm_owned_timer("deadline", BOOTSTRAP_TIMEOUT_SEC, function()
-		if owner.terminal_received == true or owner.timed_out == true
-			or owner.start_committed ~= true or not owner_is_current() then
-			return false
-		end
-		owner.timed_out = true
+		if owner.terminal_received == true or owner.start_committed ~= true
+			or not owner_is_current() then return end
 		local lines = owner.output_tail.lines()
 		local cause = Diagnosis.classify(lines, TIMEOUT_EXIT_CODE, platform_context())
 		local message = Diagnosis.summary(cause)
@@ -1380,46 +1289,39 @@ function M.check_and_install_deps(on_complete, replay_token)
 		if owns_window() then pcall(llm_progress.set_error, message) end
 		_bootstrap_state = "failed"
 		publish_failure_cause(cause)
-		_terminal_outcome = false
-		if fire_pending_callbacks(false, owner_is_current) ~= true then
-			discard_pending_callbacks()
-		else
-			_terminal_outcome = nil
-		end
-		_pause_controller.complete(token)
+		-- A caller may pause the script from its own answer: the others stay queued
+		-- and the resume answers them, as after an ordinary failure.
+		settle_outcome(token, false, owner_is_current)
 		terminate_task_owner(owner, "MLX dependency bootstrap timeout")
-		return true
 	end, "MLX dependency bootstrap deadline")
 	if deadline_committed ~= true then
-		owner.dispatching = false
-		owner.authorized = false
 		release_task_owner(owner)
 		PtyProcessGroup.remove(pty_wrapper_path)
-		if native_pty ~= nil and native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+		rollback_native(native_pty)
 		return settle_preflight_failure(i18n.get("mlx.deps_failed"))
 	end
 
 	Logger.debug(LOG, "Starting hs.task…")
 	if native_pty ~= nil and native_pty.mark_start_attempted() ~= true then
-		owner.dispatching = false
-		owner.authorized = false
 		cancel_owned_timer("deadline", "MLX dependency bootstrap deadline")
 		release_task_owner(owner)
-		if native_pty.rollback() ~= true then _native_pty_preflight_owner = native_pty end
+		rollback_native(native_pty)
 		return settle_preflight_failure(i18n.get("mlx.deps_task_start_failed"))
 	end
-	local started = TaskLifecycle.start(task, "MLX dependency bootstrap")
-	if started ~= true then
+	--- Withdraws a launch the native side already knows: its held completion
+	--- settles it, else its process is asked to end.
+	local function terminate_launch(label)
 		owner.dispatching = false
-		owner.authorized = false
 		cancel_owned_timer("deadline", "MLX dependency bootstrap deadline")
 		if owner.pending_terminal ~= nil then
 			deliver_terminal(owner.pending_terminal)
 		else
-			terminate_task_owner(owner, "MLX dependency bootstrap start rollback")
+			terminate_task_owner(owner, label)
 		end
-		local current = _pause_controller.is_current(token, authorization)
-		if current then
+	end
+	if TaskLifecycle.start(task, "MLX dependency bootstrap") ~= true then
+		terminate_launch("MLX dependency bootstrap start rollback")
+		if _pause_controller.is_current(token, authorization) then
 			_bootstrap_state = "failed"
 			_last_failure_message = i18n.get("mlx.deps_task_start_failed")
 			_pause_controller.complete(token)
@@ -1434,14 +1336,7 @@ function M.check_and_install_deps(on_complete, replay_token)
 	end
 	owner.start_committed = true
 	if _pause_controller.commit(token) ~= true then
-		owner.dispatching = false
-		owner.authorized = false
-		cancel_owned_timer("deadline", "MLX dependency bootstrap deadline")
-		if owner.pending_terminal ~= nil then
-			deliver_terminal(owner.pending_terminal)
-		else
-			terminate_task_owner(owner, "MLX dependency bootstrap commit rollback")
-		end
+		terminate_launch("MLX dependency bootstrap commit rollback")
 		if not _pause_controller.is_committed(token) then
 			_pause_controller.complete(token)
 			discard_pending_callbacks()
@@ -1453,13 +1348,10 @@ function M.check_and_install_deps(on_complete, replay_token)
 	for _, args in ipairs(owner.pending_streams) do
 		if not owner_is_current()
 			or consume_stream(table.unpack(args, 1, args.n)) ~= true then
-			owner.authorized = false
-			cancel_owned_timer("deadline", "MLX dependency bootstrap deadline")
-			terminate_task_owner(owner, "MLX dependency bootstrap stream rollback")
+			terminate_launch("MLX dependency bootstrap stream rollback")
 			return false
 		end
 	end
-	owner.pending_streams = {}
 	if owner.pending_terminal ~= nil then deliver_terminal(owner.pending_terminal) end
 	Logger.debug(LOG, "hs.task started successfully")
 	return true
@@ -1517,12 +1409,10 @@ end
 --- @param revision number Captured get_failure_cause().failure_revision.
 --- @return boolean admitted
 function M.failure_action_admitted(revision)
-	if type(revision) ~= "number" or revision <= 0 or revision >= math.huge
-		or revision ~= math.floor(revision) or revision ~= _failure_revision
-		or (_last_failure_cause == nil and _runtime_broken == nil)
-		or _task_running == true or _task_owner ~= nil then return false end
+	-- Asked first: a pause that lands inside this read withdraws the action too.
 	if _pause_controller.is_admitted() ~= true then return false end
-	return revision == _failure_revision and _task_running ~= true and _task_owner == nil
+	return revision == _failure_revision and not _task_running
+		and (_last_failure_cause ~= nil or _runtime_broken ~= nil)
 end
 
 --- @return boolean True while a failed import probe flags the runtime broken.
@@ -1597,7 +1487,7 @@ function M.install_for_selection(on_complete, opts)
 	-- A running task already is the selection's bootstrap: joining it needs no
 	-- grant, and a leftover one must not leak to a later non-selection check.
 	_install_granted = not _task_running
-	_repair_granted = repair and not _task_running
+	_repair_granted = repair
 	local stale = _bootstrap_state == "failed" or _bootstrap_state == "missing"
 		or (repair and _bootstrap_state == "ready")
 	if not _task_running and stale then
@@ -1607,12 +1497,7 @@ function M.install_for_selection(on_complete, opts)
 		_last_failure_cause = nil
 		_terminal_outcome = nil
 	end
-	local accepted = M.check_and_install_deps(on_complete)
-	if accepted ~= true then
-		_install_granted = false
-		_repair_granted = false
-	end
-	return accepted
+	return M.check_and_install_deps(on_complete)
 end
 
 --- Resets a definitively-"failed" bootstrap back to "pending" so the tray
@@ -1643,7 +1528,6 @@ function M.reset_bootstrap_state()
 	_last_failure_message = nil
 	_failure_revision = _failure_revision + 1
 	_last_failure_cause   = nil
-	_terminal_outcome     = nil
 	return true
 end
 

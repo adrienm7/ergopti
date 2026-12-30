@@ -11,7 +11,7 @@ local M = {}
 
 local helpers = require("tests.helpers")
 
-local MODULES = { "keyboard.engine.runtime.config", "tap_hold.engine.file", "core.fs.adapters.file_system", "core.logger.engine.logger",
+local MODULES = { "keyboard.engine.runtime.config", "tap_hold.engine.file", "tap_hold.engine.keyboards_apart", "core.fs.adapters.file_system", "core.logger.engine.logger",
 	"core.logger.engine.shim", "core.text.engine.toml_codec", "core.text.engine.toml.codec" }
 
 M.STAMP = "20990101-000000"

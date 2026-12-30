@@ -156,7 +156,9 @@ WebView_SweepStaleProfiles(Prefix) {
 			continue
 		if Integer(Match[1]) > 0xFFFFFFFF
 			continue
-		Path := SubStr(A_LoopFileFullPath, 1, -8)
+		; A_LoopFileFullPath spells a short folder (C:\Users\RUNNER~1) in full, and the
+		; owners are named as A_Temp is: a profile still in use was then not found.
+		Path := A_Temp . "\" . SubStr(A_LoopFileName, 1, -8)
 		if _WebView_ProfileOwners.Has(Path)
 			continue
 		try _WebView_DeleteRetiredProfile(Path)

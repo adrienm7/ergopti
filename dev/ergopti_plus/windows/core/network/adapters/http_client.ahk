@@ -143,7 +143,7 @@ _HTTP_CurlRuntimeLimitSupported(CurlExe, VersionFn := 0) {
 		HTTP_CURL_RUNTIME_LIMIT_MIN_VERSION)
 }
 
-; The system curl the loopback requests start. Ergopti+ keeps it rather than
+; The system curl the loopback requests start. Ergoptia keeps it rather than
 ; pinning a copy (maintainer decision): the start check below refuses in words.
 ; @returns {String} Its absolute path.
 HTTP_SystemCurlPath() {
@@ -201,7 +201,6 @@ _HTTP_CurlRemaining(StartTick, TimeoutMs, TickFn := 0) {
 }
 
 _HTTP_CurlSweepOrphans(Directory := A_Temp) {
-	CurrentPid := DllCall("Kernel32\GetCurrentProcessId", "UInt")
 	Loop Files Directory . "\ergopti_http_*.*", "F" {
 		if !RegExMatch(A_LoopFileName,
 				"^ergopti_http_([1-9]\d{0,9})_\d+\.(?:conf|body|headers)$", &Match)
@@ -210,14 +209,9 @@ _HTTP_CurlSweepOrphans(Directory := A_Temp) {
 		; Reject invalid ownership before liveness checks or age-based cleanup.
 		if OwnerPid > 0xFFFFFFFF
 			continue
-		OwnerAlive := false
-		if (OwnerPid == CurrentPid)
-			OwnerAlive := true
-		else
-			try OwnerAlive := ProcessExist(OwnerPid) == OwnerPid
 		; Active requests and deferred cleanup debts retain their files even
 		; across clock changes. Only the owning request may retire them early.
-		if !OwnerAlive
+		if ProcessExist(OwnerPid) != OwnerPid
 			try FSDelete(A_LoopFileFullPath)
 	}
 }
@@ -296,6 +290,24 @@ _HTTP_CurlRetryDeferredAborts(*) {
 		Request.Abort()
 }
 
+/**
+ * The steps a managed worker noted before it ended, on one line.
+ * @param {String} Path Its private file: a fixed word and a time on each line.
+ * @returns {String} "started 10:00:00.120, loaded 10:00:00.480"; "" without a file, or
+ *   when it holds anything else, which must not reach a log.
+ */
+_HTTP_CurlReadSteps(Path) {
+	try {
+		if !FileExist(Path)
+			return ""
+		Steps := RTrim(FileRead(Path, "UTF-8-RAW"), "`n")
+	} catch {
+		return ""
+	}
+	return RegExMatch(Steps, "^[a-z_]+ \d\d:\d\d:\d\d\.\d{3}(?:\n[a-z_]+ \d\d:\d\d:\d\d\.\d{3})*\z")
+		? StrReplace(Steps, "`n", ", ") : ""
+}
+
 _HTTP_CurlParseHeaders(RawHeaders) {
 	Result := Map("status", 0, "headers", Map())
 	Normalized := StrReplace(RawHeaders, "`r`n", "`n")
@@ -348,6 +360,9 @@ class CurlAsyncRequest {
 		; A consumer polling after resume still needs the actual revocation cause.
 		this.ManagedPauseRevoked := false
 		this.NativeReceipt := Map()
+		; The steps its worker noted, with their times: what a request that was ended
+		; at its deadline has left to say. Fixed words, never an address or a text.
+		this.ManagedSteps := ""
 		this.RevocationBestEffort := true
 		this.SendStarted := false
 		this.DeadlineStart := 0
@@ -466,6 +481,7 @@ class CurlAsyncRequest {
 		Input .= ',"body":"","headers":[],"request_id":' . JsonStringLiteral(this.CleanupDebtId)
 		Input .= ',"response_path":' . JsonStringLiteral(this.OutputPath != "" ? this.OutputPath : this.BodyPath)
 		Input .= ',"header_path":' . JsonStringLiteral(this.HeaderPath)
+		Input .= ',"progress_path":' . JsonStringLiteral(Directory . "progress.txt")
 		Input .= ',"policy_path":' . JsonStringLiteral(_SharedDir . "\core\network\data\proxy_policy.json")
 		Input .= ',"defaults_path":' . JsonStringLiteral(_SharedDir . "\updater\data\defaults.json")
 		Input .= ',"route_path":' . JsonStringLiteral(_VendorDir . "\ergopti_network_routes.ps1")
@@ -486,8 +502,10 @@ class CurlAsyncRequest {
 			Input .= ',"Bypass":' . JsonStringLiteral(Settings["bypass"]) . '}'
 		}
 		Input .= '}'
-		if !this._ManagedIsLive()
-			return this.Abort()
+		if !this._ManagedIsLive() {
+			this.Abort()
+			return false
+		}
 		if !FSWrite(this.ManagedCapture["TmpFile"], Input)
 			throw Error("The exact managed request input could not be staged.")
 		if !this._ManagedIsLive() {
@@ -652,7 +670,9 @@ class CurlAsyncRequest {
 		if !(this.ManagedCapture is Map)
 			return true
 		Directory := this.ManagedCapture["CaptureDir"]
-		for Name in ["admission.pending", "admission.json", "transport.pending", "transport.json"]
+		if this.ManagedSteps == ""
+			this.ManagedSteps := _HTTP_CurlReadSteps(Directory . "progress.txt")
+		for Name in ["admission.pending", "admission.json", "transport.pending", "transport.json", "progress.txt"]
 			if !FSDelete(Directory . Name)
 				return false
 		if _SR_CaptureRemove(this.ManagedCapture) != 0
@@ -728,7 +748,8 @@ class CurlAsyncRequest {
 	}
 
 	Send(Body := "") {
-		if (this.Method == "" || this.Url == "")
+		; Open sets the method and the address together.
+		if this.Url == ""
 			throw Error("CurlAsyncRequest.Open must succeed before Send.")
 		if this.Completed {
 			if this.Aborted
@@ -745,8 +766,10 @@ class CurlAsyncRequest {
 			this.DeadlineStart := A_TickCount
 			this.DeadlineTimeout := this.TotalTimeoutMs
 		}
-		if this._Remaining() <= 0
-			return this.Abort()
+		if this._Remaining() <= 0 {
+			this.Abort()
+			return false
+		}
 		DeadlineFn := ObjBindMethod(this, "_Deadline")
 		this.DeadlineFn := DeadlineFn
 		SetTimer(DeadlineFn, -Max(1, this._Remaining()))
@@ -800,7 +823,6 @@ class CurlAsyncRequest {
 			return true
 		}
 		if !Succeeded {
-			this.Handle := Handle
 			_HTTP_CurlRetainAbortDebt(this)
 			return false
 		}
@@ -923,7 +945,7 @@ class CurlAsyncRequest {
 ; Returns whether a proxy URL is one curl accepts in its config file.
 SystemProxy_IsValidProxyUrl(Url) {
 	return (Url is String)
-		&& RegExMatch(Url, "i)^(https?|socks4a?|socks5h?)://[A-Za-z0-9._-]+(:\d{1,5})?$") > 0
+		&& RegExMatch(Url, "i)^(https?|socks4a?|socks5h?)://[A-Za-z0-9._-]+(:\d{1,5})?\z") > 0
 }
 
 ; Reads the signed-in user's Windows proxy settings (the WinINet settings that
@@ -1000,8 +1022,6 @@ SystemProxy_ParseProxyList(List, Scheme) {
 	Socks := ""
 	for Entry in StrSplit(Trim(List), [";", " "]) {
 		Entry := Trim(Entry)
-		if (Entry == "")
-			continue
 		if RegExMatch(Entry, "^([A-Za-z]+)=(.+)$", &M) {
 			Key := StrLower(M[1])
 			if (Key == Scheme)
@@ -1081,7 +1101,8 @@ _SystemProxy_RefreshCache(Config) {
 	global _SYSTEM_PROXY_PAC_CACHE, _SYSTEM_PROXY_PAC_CONFIG
 	Identity := Config.Get("auto_detect", false) . "`n" . Config["pac_url"]
 		. "`n" . Config["proxy"] . "`n" . Config["bypass"]
-	if Identity != _SYSTEM_PROXY_PAC_CONFIG {
+	; A path is exact: a script renamed only in case is another script.
+	if Identity !== _SYSTEM_PROXY_PAC_CONFIG {
 		_SYSTEM_PROXY_PAC_CONFIG := Identity
 		_SYSTEM_PROXY_PAC_CACHE := Map()
 	}
@@ -1312,7 +1333,7 @@ _SystemProxy_FinishPac(PacRun, ExitCode, Stdout, Stderr) {
 		if Waiter.Strict {
 			try {
 				Current := _SystemProxy_Config(Waiter.Reader, true)
-				Redo := Redo || _SystemProxy_RefreshCache(Current) != PacRun.ConfigIdentity
+				Redo := Redo || _SystemProxy_RefreshCache(Current) !== PacRun.ConfigIdentity
 			} catch {
 				WaiterResolved := false
 				Redo := false
@@ -1426,7 +1447,7 @@ _SystemProxy_UsableNativeProxy(List, Scheme) {
 _SystemProxy_NativeBypassIsUsable(Bypass) {
 	for Pattern in StrSplit(Bypass, [";", " ", ","]) {
 		Pattern := RegExReplace(StrLower(Trim(Pattern)), "^https?://")
-		if Pattern != "" && Pattern != "<local>" && !RegExMatch(Pattern, "^[a-z0-9.*_-]+$")
+		if Pattern != "" && Pattern != "<local>" && !RegExMatch(Pattern, "^[a-z0-9.*_-]+\z")
 			return false
 	}
 	return true
@@ -1525,7 +1546,7 @@ _SystemProxy_IsLoopbackHost(Host) {
 ; Dotted decimal to a number, -1 for anything else. A leading zero is refused, as
 ; Python's ipaddress does: resolvers read it as octal.
 _SystemProxy_Ipv4Number(Text) {
-	if !RegExMatch(Text, "^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})$", &M)
+	if !RegExMatch(Text, "^(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\.(0|[1-9]\d{0,2})\z", &M)
 		return -1
 	Packed := 0
 	loop 4 {
@@ -1538,11 +1559,11 @@ _SystemProxy_Ipv4Number(Text) {
 
 ; One spelling for an IPv6 address (eight colon-separated numbers), "" when it is not one.
 _SystemProxy_Ipv6Key(Text) {
-	if !RegExMatch(Text, "^[0-9A-Fa-f:]{2,39}$") || InStr(Text, ":::") || StrSplit(Text, "::").Length > 2
+	if !RegExMatch(Text, "^[0-9A-Fa-f:]{2,39}\z") || InStr(Text, ":::") || StrSplit(Text, "::").Length > 2
 		return ""
 	Sides := StrSplit(Text, "::")
-	Head := Sides[1] == "" ? [] : StrSplit(Sides[1], ":")
-	Tail := Sides.Length == 1 || Sides[2] == "" ? [] : StrSplit(Sides[2], ":")
+	Head := StrSplit(Sides[1], ":")
+	Tail := Sides.Length == 1 ? [] : StrSplit(Sides[2], ":")
 	Missing := 8 - Head.Length - Tail.Length
 	if (Sides.Length == 1 ? Missing != 0 : Missing < 1)
 		return ""

@@ -69,7 +69,7 @@ GameChatVision_ValidRef(Ref) {
 	if !(Ref is Map)
 		return false
 	Image := Ref.Get("image", "")
-	if !(Image is String) || !RegExMatch(Image, "^[A-Za-z0-9._-]+\.png$")
+	if !(Image is String) || !RegExMatch(Image, "D)^[A-Za-z0-9._-]+\.png$")
 		return false
 	for Field in ["x", "y"]
 		if !_GameChatVision_Fraction(Ref.Get(Field, ""))

@@ -53,8 +53,8 @@ func ApplyServeEnvironment() error {
 		return err
 	}
 	for name, value := range environment {
-		if err := os.Setenv(name, value); err != nil {
-			return err
+		if refused := os.Setenv(name, value); refused != nil {
+			return refused
 		}
 	}
 	return nil

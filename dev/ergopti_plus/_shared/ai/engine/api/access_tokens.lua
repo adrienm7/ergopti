@@ -42,12 +42,13 @@ M.RETRY_SECONDS = 60
 -- ========================
 
 --- Builds the access-token owner of one driver.
---- @param ports table { now() -> seconds, decode(text) -> table, post(url, headers, body, answer) -> dispatched,
+--- @param ports table { now() -> seconds of any steady clock, epoch() -> the Unix time a signed
+---   assertion carries, decode(text) -> table, post(url, headers, body, answer) -> dispatched,
 ---   schedule(fn) -> committed, logger, tag, notify(waiter, ok, reason) }.
 --- @return table owner { slot, refresh, token, reset }
 function M.new(ports)
 	assert(type(ports) == "table", "access tokens need their ports")
-	for _, name in ipairs({ "now", "decode", "post", "schedule", "notify" }) do
+	for _, name in ipairs({ "now", "epoch", "decode", "post", "schedule", "notify" }) do
 		assert(type(ports[name]) == "function", "access tokens need the port " .. name)
 	end
 	assert(type(ports.logger) == "table" and type(ports.tag) == "string", "access tokens need their logger")
@@ -84,7 +85,7 @@ function M.new(ports)
 		end
 		local name = tostring(provider_id)
 		slot.pending = true
-		TokenExchange.drive(TokenExchange.begin(auth, key, os.time()), ports.schedule, function(request, reason)
+		TokenExchange.drive(TokenExchange.begin(auth, key, ports.epoch()), ports.schedule, function(request, reason)
 			if not request then
 				slot.failure, slot.retry_at = reason, ports.now() + M.RETRY_SECONDS
 				logger.error(tag, "Access token of provider '%s' cannot be asked: %s.", name, reason)
@@ -102,7 +103,8 @@ function M.new(ports)
 				result = type(result) == "table" and result or {}
 				local raw = type(result.body) == "string" and result.body ~= "" and result.body or result.error_body
 				local decoded_ok, decoded = pcall(ports.decode, type(raw) == "string" and raw or "")
-				local token, why = TokenExchange.read(auth, result.status, decoded_ok and decoded or nil, ports.now())
+				local token, why = TokenExchange.read(auth, result.status, decoded_ok and decoded or nil, ports.now(),
+					{ key, request.assertion })
 				if token then
 					slot.token, slot.expires_at, slot.failure, slot.retry_at = token.token, token.expires_at, nil, nil
 					slot.failure_status = nil

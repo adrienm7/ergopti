@@ -29,7 +29,7 @@ helpers.describe("empty configuration boot projection", function()
 		-- The state keeps its historical in-memory names; the configuration keys are the shared ones.
 		local state_names = { wpm_menubar_visible = "menubar_wpm", wpm_menubar_colors = "menubar_colors",
 			wpm_widget_visible = "float_wpm", wpm_widget_graph = "float_graph", wpm_widget_colors = "float_colors" }
-		for _, field in ipairs({ "enabled", "disabled_apps", "encrypt", "wpm_menubar_visible", "wpm_menubar_colors",
+		for _, field in ipairs({ "enabled", "disabled_apps", "wpm_menubar_visible", "wpm_menubar_colors",
 			"wpm_widget_visible", "wpm_widget_graph", "wpm_widget_colors", "private_filter_enabled",
 			"secure_filter_enabled", "system_auth_filter_enabled" }) do
 			helpers.assert_eq(metrics["keystats_" .. (state_names[field] or field)],

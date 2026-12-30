@@ -531,10 +531,14 @@ KLWV_AbortOpen(gui, controller, udir) {
 }
 
 KLWV_IsCurrent(which, Epoch := 0) {
-	if !KLWV.windows.Has(which)
-		return false
-	entry := KLWV.windows[which]
-	return (Epoch = 0 || (entry.Has("epoch") && entry["epoch"] = Epoch))
+	; Nothing closes the window between two looks at the table
+	PreviousCritical := Critical("On")
+	try {
+		if !KLWV.windows.Has(which)
+			return false
+		entry := KLWV.windows[which]
+		return (Epoch = 0 || (entry.Has("epoch") && entry["epoch"] = Epoch))
+	} finally Critical(PreviousCritical)
 }
 
 KLWV_IsAlive(entry) {
@@ -714,6 +718,7 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 												-KLWV.FULL_BUILD_DELAY_MS)
 						}
 		case "request_refresh":
+			KLWV_ClaimFullBuild(entry)
 			KLPF_RequestBuild(which, entry["metrics_dir"], "full", Epoch,
 				KLWV_OnFullBuildTerminal.Bind(which, Epoch, 0))
 		case "range":
@@ -778,15 +783,16 @@ KLWV_OnWebMessage(which, Epoch, sender, args) {
 								KLWV_SendCacheReset(which, Epoch, ResetId, false)
 								return
 						}
-						if KLWV_IsCurrent(which, Epoch)
-								KLWV.windows[which]["full_build_done"] := false
+						entry["full_build_done"] := false
 						try LoggerDebug("Keystats", "KLWV_OnWebMessage: dashboard caches purged.")
 						if !_KLWV_OwnsMessage(which, entry, Epoch, View, HasNavigation, NavigationUrl)
 								return
 						; Before the rebuild: its publication must find the Reset settled.
 						KLWV_SendCacheReset(which, Epoch, ResetId, true)
 						; Projection runs in a detached worker; a late pre-clear result is
-						; fenced by the generation held by KLPF_RequestBuild.
+						; fenced by the generation held by KLPF_RequestBuild. Its failure is
+						; one of today's rows, not of the last whole read: it is tried again.
+						KLWV_ClaimFullBuild(entry)
 						KLPF_RequestBuild(which, entry["metrics_dir"], "full", Epoch,
 								KLWV_OnFullBuildTerminal.Bind(which, Epoch, 0))
 		}
@@ -806,11 +812,7 @@ _KLWV_OwnsMessage(which, Entry, Epoch, View, HasNavigation, NavigationUrl) {
 ; only non-empty string app names make it into the SQLite IN clause.
 KLWV_NormalizeRangeRequest(msg) {
 		result := Map("request_id", 0, "query", 0)
-		try payload := KL_JsonDecode(msg)
-		catch {
-				try LoggerWarn("Keystats", "Range request rejected — malformed JSON payload.")
-				return result
-		}
+		payload := KL_JsonDecode(msg)
 		if !(payload is Map)
 				return result
 		if !payload.Has("request_id") || (Type(payload["request_id"]) != "Integer")
@@ -874,7 +876,7 @@ KLWV_OnRangeBuildTerminal(which, Epoch, request_id, status, stage := "") {
 				KLPF_DeletePrivateStage(stage)
 				return KLWV_SendRangeTerminal(which, Epoch, request_id, status)
 		}
-		if (stage = "") || !FSExists(stage)
+		if !FSExists(stage)
 				return KLWV_SendRangeTerminal(which, Epoch, request_id, "failed")
 		; Native execution is observed without waiting: WebView performs the file read,
 		; JSON parse and range render in its own process, not on the keyboard thread.
@@ -952,9 +954,7 @@ KLWV_RetireRangeStage(Entry, Owner := 0) {
 KLWV_ConsumeRangeStage(which, Epoch, Entry, Message) {
 		if !_KLWV_OwnsDelivery(which, Entry, Epoch)
 				return false
-		try Payload := KL_JsonDecode(Message)
-		catch
-				return false
+		Payload := KL_JsonDecode(Message)
 		if !(Payload is Map) || !(Payload.Get("token", 0) is String)
 				return false
 		Owner := Entry.Get("range_stage", 0)
@@ -984,6 +984,7 @@ KLWV_RunMaintenance(which, Epoch, Kind, MaintenanceId, MetricsDir) {
 		; Built by hand: the page requires a JSON boolean, which AHK has no type for.
 		msg := '{"type":"metrics_maintenance","maintenance_id":' . MaintenanceId
 				. ',"ok":' . (Result["ok"] ? "true" : "false")
+				. ',"state":' . JsonStringLiteral(Result["state"])
 				. ',"path":' . JsonStringLiteral(Result["path"]) . '}'
 		try entry["webview"].PostWebMessageAsString(KLWV_PageMessage(entry, msg))
 		catch as err {
@@ -991,6 +992,26 @@ KLWV_RunMaintenance(which, Epoch, Kind, MaintenanceId, MetricsDir) {
 				return false
 		}
 		return true
+}
+
+; Tells the open dashboards that their history was deleted by no request of theirs: a
+; page keeps what it showed until then. Each is read again in full.
+; @param MetricsDir {String} The store that was purged.
+KLWV_HistoryDeleted(MetricsDir) {
+		for which, entry in KLWV.windows.Clone() {
+				if !(entry is Map) || !KLWV_WarmSameStore(entry.Get("metrics_dir", ""), MetricsDir)
+						continue
+				Epoch := entry.Get("epoch", 0)
+				entry["full_build_done"] := false
+				KLWV_MarkIngestDirty(which, Epoch)
+				KLWV_ScheduleIngestDrain(which, Epoch)
+				; The other page holds no history of its own: the next push replaces it whole
+				if which != "typing"
+						continue
+				try entry["webview"].PostWebMessageAsString(KLWV_PageMessage(entry, '{"type":"history_deleted"}'))
+				catch as err
+						LoggerError("Keystats", "KLWV_HistoryDeleted: '{1}' could not be told: {2}", which, err.Message)
+		}
 }
 
 ; Hands the hotstrings used in a range to the page that asked. The stage is small,
@@ -1234,8 +1255,7 @@ KLWV_InjectI18n(which, ExpectedEpoch := 0) {
 		locale_code := I18nGetLocale()
 		json_path := _SharedDir . "\core\i18n\data\locales\" . locale_code . ".json"
 		json_str := "{}"
-		if FileExist(json_path)
-				try json_str := FileRead(json_path, "UTF-8")
+		try json_str := FileRead(json_path, "UTF-8")
 		; Strip UTF-8 BOM if present — FileRead may leave it in.
 		if (SubStr(json_str, 1, 1) = Chr(0xFEFF))
 				json_str := SubStr(json_str, 2)
@@ -1346,9 +1366,10 @@ KLWV_DelayedFirstPush(which, Epoch, attempt := 0) {
 				Source := View.Source
 				if !_KLWV_OwnsNavigation(which, entry, Epoch, View, HasNavigation, NavigationUrl, Controller)
 						return false
-				if Source == NavigationUrl
+				if Source == NavigationUrl {
 						Controller.IsVisible := true
 						WebView_TakeFocus(Controller)
+				}
 		}
 		if !_KLWV_OwnsNavigation(which, entry, Epoch, View, HasNavigation, NavigationUrl, Controller)
 				return false
@@ -1390,8 +1411,7 @@ KLWV_DelayedFirstPush(which, Epoch, attempt := 0) {
 						KLWV_OnFirstBuildTerminal.Bind(which, Epoch, attempt))
 				return
 		}
-		FirstPaintOk := KLWV_FirstPaintPush(which, Epoch)
-		if !FirstPaintOk {
+		if !KLWV_FirstPaintPush(which, Epoch) {
 				KLWV_ScheduleFirstPaintRetry(which, Epoch, attempt, "push failed")
 				return
 		}
@@ -1400,9 +1420,8 @@ KLWV_DelayedFirstPush(which, Epoch, attempt := 0) {
 				return false
 		; Phase 2 — full historical build in a deferred timer (2 s later).
 		; Provides the historical n-gram tables without blocking the first paint.
-		if FirstPaintOk
-				KLWV_ArmFullBuildTimer(KLWV_DelayedFullBuild.Bind(which, Epoch, 0),
-						-KLWV.FULL_BUILD_DELAY_MS)
+		KLWV_ArmFullBuildTimer(KLWV_DelayedFullBuild.Bind(which, Epoch, 0),
+				-KLWV.FULL_BUILD_DELAY_MS)
 }
 
 KLWV_FullRetryBlocksIngest(entry) {
@@ -1856,7 +1875,7 @@ KLWV_OnSuspendResume() {
 		KLWV_FlushPendingFirstPaintRetries()
 		KLWV_FlushPendingFullBuildRetries()
 		for which, entry in KLWV.windows.Clone() {
-				if !(entry is Map) || (entry.Get("pending_ingest_mode", "") = "")
+				if (entry.Get("pending_ingest_mode", "") = "")
 						continue
 				KLWV_ScheduleIngestDrain(which, entry.Get("epoch", 0))
 		}

@@ -43,7 +43,6 @@ local focus_timer_state = {}
 
 --- Cancels one exact deferred-focus timer and retains failed cleanup for retry.
 --- @param handle table TimerScheduler handle.
---- @return boolean settled True only when the native timer was released.
 local function cancel_focus_timer(handle)
 	focus_timer_state[handle] = false
 	local ok, result_or_err = xpcall(function()
@@ -51,12 +50,11 @@ local function cancel_focus_timer(handle)
 	end, debug.traceback)
 	if ok and result_or_err == true then
 		focus_timer_state[handle] = nil
-		return true
+		return
 	end
 	focus_timer_state[handle] = false
 	Logger.error(LOG, "Deferred dialog-focus timer cleanup remains pending: %s.",
 		tostring(result_or_err))
-	return false
 end
 
 --- Retries only rejected/fired timer cleanup; committed pending nudges stay live.
@@ -99,8 +97,7 @@ local function focus_hammerspoon(defer_open)
 			Logger.debug(LOG, "hs.focus raised before dialog: %s.", tostring(err))
 		end
 		pcall(function()
-			local app = RunningApplication.current()
-			if app then app:activate(true) end
+			RunningApplication.current():activate(true)
 		end)
 	end
 
@@ -133,7 +130,6 @@ local function focus_hammerspoon(defer_open)
 			local candidate = nil
 			local handle, timer_committed = TimerScheduler.after(require("core.timing.engine.timings").sec("ui", "dialog_focus_delay_ms"), function()
 				if focus_timer_state[candidate] ~= true then return end
-				focus_timer_state[candidate] = false
 				if candidate.timer == nil then
 					focus_timer_state[candidate] = nil
 				else
@@ -145,7 +141,7 @@ local function focus_hammerspoon(defer_open)
 			candidate = handle
 			return handle, timer_committed
 		end
-		return nil, false
+		return nil
 	end, debug.traceback)
 	local candidate = handle_or_err
 	if type(candidate) == "table" then focus_timer_state[candidate] = committed == true end
@@ -153,9 +149,9 @@ local function focus_hammerspoon(defer_open)
 		if type(candidate) == "table" then cancel_focus_timer(candidate) end
 		Logger.error(LOG, "Deferred dialog-focus timer could not be committed: %s.",
 			tostring(handle_or_err))
-		return false
+		return nil
 	end
-	return true, candidate
+	return candidate
 end
 
 --- Focus-aware wrapper around hs.dialog.blockAlert.
@@ -564,20 +560,18 @@ function M.alert(...)
 	assert_alert_shape(args)
 	-- The only wrapper whose dialog does not park the runloop, so the only one
 	-- the deferred raise can reach in time to do what it is for.
-	local _, focus_timer = focus_hammerspoon(true)
+	local focus_timer = focus_hammerspoon(true)
 	local callback = args[3]
 	local function retire_focus_timer()
 		local handle = focus_timer
 		focus_timer = nil
 		if handle ~= nil then cancel_focus_timer(handle) end
 	end
-	if type(callback) == "function" then
-		args[3] = function(...)
-			-- The native wrapper deletes its alert before delivering this callback.
-			-- Revoke the delayed raise before user work can restore another app.
-			retire_focus_timer()
-			return callback(...)
-		end
+	args[3] = function(...)
+		-- The native wrapper deletes its alert before delivering this callback.
+		-- Revoke the delayed raise before user work can restore another app.
+		retire_focus_timer()
+		return callback(...)
 	end
 	local result = table.pack(pcall(hs.dialog.alert, table.unpack(args, 1, args.n)))
 	if not result[1] then

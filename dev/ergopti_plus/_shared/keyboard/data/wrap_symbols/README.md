@@ -33,7 +33,7 @@ the ASCII punctuation coverage, the title samples and the code point labels.
 equal `left` for a symmetric pair. A delimiter may carry spaces so the output
 keeps them (the French guillemets are `"« "` and `" »"`), but the key a user
 types is the bare glyph, or the glyph with a non-breaking space. Every driver
-therefore matches a trigger after normalisation and keeps the catalogue
+therefore matches a trigger after normalization and keeps the catalogue
 delimiters for the output; the shared Lua helper is
 `_shared/keyboard/engine` (`trigger_keys`, `register`). Two pairs may share a
 glyph (the standard curly pair and the lower-quote pair both use `“`); the pair

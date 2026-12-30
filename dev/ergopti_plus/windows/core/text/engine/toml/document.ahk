@@ -38,6 +38,32 @@ global _TOML_ParseRepeatOwners := Map("document", Map(), "flat", Map())
 ; reads it instead of a copy.
 global TOML_SHARED_PARSE_ENTRIES := 4
 
+/**
+ * Spells each carriage return that stands alone as a line feed. It ends a line
+ * for every TOML reader of the project: read as part of its line, it glued the
+ * setting before it to the one after it. The text keeps its length, so a
+ * position in one is a position in the other.
+ * @param {String} Text TOML source.
+ * @returns {String} The text, unchanged when it holds none.
+ */
+TOML_LoneReturnsAsLineFeeds(Text) {
+	return InStr(Text, "`r", true) ? RegExReplace(Text, "\r(?!\n)", "`n") : Text
+}
+
+/**
+ * The line break a writer gives the lines it adds to a file.
+ * @param {String} Source The file's text.
+ * @returns {String} CRLF when the file holds one, else LF.
+ */
+TOML_AddedLineBreak(Source) {
+	return InStr(Source, "`r`n", true) ? "`r`n" : "`n"
+}
+
+/** Returns the line break that ends a text, or "" when none does. */
+_TOML_FinalLineBreak(Text) {
+	return RegExMatch(Text, "(?:\r\n|\r|\n)\z", &Ending) ? Ending[0] : ""
+}
+
 /** Returns a case-sensitive semantic table without native configuration effects. */
 _TOML_DocumentTable() {
 	Table := Map()
@@ -182,6 +208,14 @@ _TOML_DocumentMultilineBody(Raw) {
 	Delimiter := SubStr(Raw, 1, 3)
 	if SubStr(Raw, -3) != Delimiter
 		throw ValueError("Unterminated TOML multiline string")
+	; The first three quotes no escape holds close the string, with at most two more
+	; beside them: anything after that is no part of a value.
+	QuoteChar := SubStr(Delimiter, 1, 1), Plain := Raw
+	if QuoteChar == Chr(34)
+		Plain := StrReplace(StrReplace(Raw, "\\", "__"), "\" . Chr(34), "__")
+	Closing := InStr(Plain, Delimiter, true, 4), Tail := SubStr(Plain, Closing)
+	if !Closing || StrLen(Tail) > 5 || StrReplace(Tail, QuoteChar) != ""
+		throw ValueError("Text follows a TOML multiline string")
 	Body := StrReplace(SubStr(Raw, 4, StrLen(Raw) - 6), Chr(13) . Chr(10), Chr(10))
 	if SubStr(Body, 1, 1) == Chr(10)
 		Body := SubStr(Body, 2)
@@ -313,20 +347,65 @@ _TOML_DocumentValue(Raw) {
 
 ; TOML spells an integer with a sign, digit separators or a radix prefix too: read
 ; as text, a same-value write would rewrite the token and a number could not replace
-; it. A value that may not fit 63 bits stays what it was. "" when Raw is none of these.
+; it. "" when Raw is none of these, or does not fit 64 bits.
 _TOML_DocumentSpelledInteger(Raw) {
-	if RegExMatch(Raw, "^[+-]?\d+(_\d+)*$") && RegExMatch(Raw, "[+_]") && StrLen(RegExReplace(Raw, "\D")) <= 18
-		return Integer(StrReplace(StrReplace(Raw, "_"), "+"))
-	if !RegExMatch(Raw, "^0([xob])([0-9A-Fa-f]+(?:_[0-9A-Fa-f]+)*)$", &Match)
-		return ""
-	Digits := StrReplace(Match[2], "_")
-	Bits := Match[1] == "x" ? 4 : (Match[1] == "o" ? 3 : 1)
-	if StrLen(Digits) * Bits > 62 || (Bits < 4 && RegExMatch(Digits, Bits == 3 ? "[^0-7]" : "[^01]"))
-		return ""
+	return RegExMatch(Raw, "[+_xob]") && _TOML_ReadInteger(Raw, &Value) && Value is Integer ? Value : ""
+}
+
+/**
+ * Reads a TOML integer of any spelling.
+ * @param {String} Raw The token.
+ * @param {Integer} Value Set to its value, "" when it is past the signed 64-bit range.
+ * @returns {Boolean} Whether the token is an integer.
+ */
+_TOML_ReadInteger(Raw, &Value) {
+	static Largest := Map("x", "7FFFFFFFFFFFFFFF", "o", "777777777777777777777", "b", StrReplace(Format("{:063}", 0), "0", "1"))
+	static Bits := Map("x", 4, "o", 3, "b", 1)
+	Value := ""
+	if RegExMatch(Raw, "^[+-]?\d+(?:_\d+)*$") {
+		TOML_TryParseInteger(StrReplace(StrReplace(Raw, "_"), "+"), &Value)
+		return true
+	}
+	if !RegExMatch(Raw, "^0(?:(x)[0-9A-Fa-f]+(?:_[0-9A-Fa-f]+)*|(o)[0-7]+(?:_[0-7]+)*|(b)[01]+(?:_[01]+)*)$", &Match)
+		return false
+	Radix := Match[1] . Match[2] . Match[3]
+	Digits := StrUpper(LTrim(StrReplace(SubStr(Raw, 3), "_"), "0"))
+	Limit := Largest[Radix]
+	; The digits are compared, not the number they give: past this value it wraps round.
+	if StrLen(Digits) > StrLen(Limit) || (StrLen(Digits) == StrLen(Limit) && StrCompare(Digits, Limit, true) > 0)
+		return true
 	Value := 0
 	loop parse Digits
-		Value := (Value << Bits) | Integer("0x" . A_LoopField)
-	return Value
+		Value := (Value << Bits[Radix]) | Integer("0x" . A_LoopField)
+	return true
+}
+
+; A run of digits long enough to be past the signed 64-bit range.
+_TOML_WideDigitRun() {
+	return "\d[\d_]{18}|0x[0-9A-Fa-f_]{16}|0o[0-7_]{22}|0b[01_]{64}"
+}
+
+/**
+ * Refuses an assignment whose value holds an integer past the signed 64-bit range:
+ * read as text it would silently be a setting of another kind.
+ * @param {String} Raw The value, without its comments.
+ * @param {String} Source The document.
+ * @param {Integer} Start Where the assignment starts, to name its line.
+ */
+_TOML_DocumentRefuseWideInteger(Raw, Source, Start) {
+	static Texts := 's)"{3}(?:[^"\\]++|\\.|"(?!"{2}))*+"{3,5}|\x27{3}(?:[^\x27]++|\x27(?!\x27\x27))*+\x27{3,5}|"(?:[^"\\]++|\\.)*+"|\x27[^\x27]*+\x27'
+	; A whole integer that is a value: not a key, a float, a date or part of a word.
+	static Token := "(?<![\w.:+-])[+-]?(?:0[xob][0-9A-Fa-f_]+|(?:0|[1-9]\d*(?:_\d+)*))(?![\w.:+-])(?!\s*=)"
+	if !RegExMatch(Raw, _TOML_WideDigitRun())
+		return
+	Plain := RegExReplace(Raw, Texts, '""'), Position := 1
+	while RegExMatch(Plain, Token, &Match, Position) {
+		if _TOML_ReadInteger(Match[0], &Value) && !(Value is Integer) {
+			StrReplace(SubStr(Source, 1, Start - 1), "`n", "", , &LinesBefore)
+			throw ValueError("line " . (LinesBefore + 1) . ": an integer is outside the signed 64-bit range")
+		}
+		Position := Match.Pos + Match.Len
+	}
 }
 
 _TOML_DocumentSealed(Value, Sealed) {
@@ -363,9 +442,11 @@ _TOML_DocumentContainer(Root, Parts, Limit, Arrays, Sealed) {
  * @param {String} Source - TOML source observed by its existing I/O owner.
  * @param {Array} Records - Receives typed assignment identities and raw values.
  * @param {Array} Physical - Receives exact lexical record spans in source order.
+ * @param {Boolean} KeepWideIntegers - Read an integer past the signed 64-bit range
+ *   as its text instead of refusing the document (TOML_ParseHotstringDocument).
  * @returns {Map} Case-sensitive semantic document; malformed namespaces throw.
  */
-TOML_ParseDocument(Source, &Records := 0, &Physical := 0) {
+TOML_ParseDocument(Source, &Records := 0, &Physical := 0, KeepWideIntegers := false) {
 	global _TOML_DocumentParses, _TOML_DocumentSlowSteps
 	if !(Source is String)
 		throw TypeError("TOML document source must be a String")
@@ -375,14 +456,53 @@ TOML_ParseDocument(Source, &Records := 0, &Physical := 0) {
 	_TOML_ParseRepeatNote("document", Source)
 	PerfCount("toml.document_chars", StrLen(Source))
 	SlowStepsBefore := _TOML_DocumentSlowSteps
-	try return _TOML_ParseDocumentRecords(Source, &Records, &Physical)
+	try return _TOML_ParseDocumentRecords(Source, &Records, &Physical, KeepWideIntegers)
 	finally PerfCount("toml.document_slow_steps", _TOML_DocumentSlowSteps - SlowStepsBefore)
 }
 
-_TOML_ParseDocumentRecords(Source, &Records, &Physical) {
+/**
+ * What a log says of a document TOML_ParseDocument refused: the number of the line
+ * and the reason, never the text of the line, which is the user's.
+ * @param {String} Source - The refused text.
+ * @param {Error} Err - What the parse raised.
+ * @returns {String} "line 3: the reason".
+ */
+TOML_DocumentFault(Source, Err) {
+	; The refusal of a wide integer already says its line.
+	if RegExMatch(Err.Message, "^line \d+: ")
+		return Err.Message
+	Physical := [], Line := 1
+	; A refused document leaves in Physical the records read before the fault.
+	try TOML_ParseDocument(Source, , &Physical)
+	for Row in Physical {
+		StrReplace(Row.Text, "`n", , , &Breaks)
+		Line += Breaks
+	}
+	return "line " . Line . ": " . Err.Message
+}
+
+/**
+ * Reads a hotstring file to list or show it. One entry whose priority is no
+ * integer must not hide the other hotstrings of the file, so that number stays
+ * text; a save reads the file through TOML_ParseDocument, which refuses it.
+ * @param {String} Source - The file's text.
+ * @param {Array} Records - As TOML_ParseDocument.
+ * @param {Array} Physical - As TOML_ParseDocument.
+ * @returns {Map} The document.
+ */
+TOML_ParseHotstringDocument(Source, &Records := 0, &Physical := 0) {
+	return TOML_ParseDocument(Source, &Records, &Physical, true)
+}
+
+_TOML_ParseDocumentRecords(Source, &Records, &Physical, KeepWideIntegers) {
 	static Patterns := _TOML_DocumentSimpleMemberPatterns()
 	if SubStr(Source, 1, 1) == Chr(0xFEFF)
 		Source := SubStr(Source, 2)
+	; Records are found in the text whose line breaks all end in a line feed, and
+	; their physical text is cut from the exact source at the same positions.
+	Exact := Source, Source := TOML_LoneReturnsAsLineFeeds(Source)
+	; No configuration holds such digits: one look at the text spares every value.
+	MayBeWide := !KeepWideIntegers && RegExMatch(Source, _TOML_WideDigitRun())
 	Root := _TOML_DocumentTable(), Current := Root, CurrentPath := [], NativeSection := ""
 	Declared := Map(), Dotted := Map(), Arrays := Map(), Sealed := Map()
 	Records := [], Physical := [], Position := 1
@@ -392,7 +512,7 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical) {
 		; blank runs the writers render between sections.
 		if SubStr(Source, Position, 1) == Chr(10) {
 			Position += 1
-			Physical.Push({ Kind: "trivia", Section: NativeSection, Text: Chr(10) })
+			Physical.Push({ Kind: "trivia", Section: NativeSection, Text: SubStr(Exact, Start, 1) })
 			continue
 		}
 		; A one-line assignment of simple tokens, nearly every line of a
@@ -408,14 +528,16 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical) {
 		}
 		if Simple {
 			Position := LineEnd ? LineEnd + 1 : LineStop
-			RawRecord := SubStr(Source, Start, Position - Start)
+			RawRecord := SubStr(Exact, Start, Position - Start)
 			KeyText := Assignment["key"], Raw := Assignment["value"]
+			if MayBeWide
+				_TOML_DocumentRefuseWideInteger(Raw, Source, Start)
 			_TOML_DocumentAssign(Current, CurrentPath, NativeSection, KeyText, Raw, RawRecord,
 				Declared, Dotted, Arrays, Sealed, Records, Physical)
 			continue
 		}
 		Record := _TOML_DocumentToken(Source, &Position, Chr(10))
-		RawRecord := SubStr(Source, Start, Position - Start)
+		RawRecord := SubStr(Exact, Start, Position - Start)
 		if Record == "" {
 			Physical.Push({ Kind: "trivia", Section: NativeSection, Text: RawRecord })
 			continue
@@ -457,6 +579,8 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical) {
 			continue
 		}
 		Raw := Trim(SubStr(Record, SplitPosition), " " . Chr(9) . Chr(13) . Chr(10))
+		if MayBeWide
+			_TOML_DocumentRefuseWideInteger(Raw, Source, Start)
 		_TOML_DocumentAssign(Current, CurrentPath, NativeSection, KeyText, Raw, RawRecord,
 			Declared, Dotted, Arrays, Sealed, Records, Physical)
 	}
@@ -677,11 +801,11 @@ TOML_AdmitWriterCandidate(Source, Before, After, Candidate, Updates, Prefixes) {
 
 
 ; Only an explicit assignment or namespace replacement owns a physical value.
-; The same case-insensitive native Maps select the actual flat writer targets;
-; semantic source admission independently rejects collapsed namespace aliases.
+; TOML names are exact, as the native Maps selecting the writer's targets are: a
+; name differing in case is another section, whose lines are the user's.
 _TOML_RecordSectionDropped(Section, Prefixes) {
 	for Prefix in Prefixes {
-		if Section = Prefix || InStr(Section, Prefix . ".") == 1
+		if Section == Prefix || InStr(Section, Prefix . ".", true) == 1
 			return true
 	}
 	return false
@@ -690,6 +814,19 @@ _TOML_RecordSectionDropped(Section, Prefixes) {
 _TOML_RecordOwned(Record, Owners, Prefixes) {
 	return _TOML_RecordSectionDropped(Record.Section, Prefixes)
 		|| (Owners.Has(Record.Section) && Owners[Record.Section].Has(Record.Key))
+}
+
+; What follows the value of an assignment and survives its rewrite: the comment
+; with the blanks before it and the line break, or the line break alone.
+_TOML_RewrittenLineTail(Text) {
+	Position := 1
+	_TOML_DocumentToken(Text, &Position, "=", &Assigned)
+	if !Assigned
+		throw ValueError("A configuration assignment lost its source delimiter")
+	Value := SubStr(Text, Position), ValuePosition := 1
+	_TOML_DocumentToken(Value, &ValuePosition, "", , , &ValueEnd)
+	Tail := SubStr(Value, ValueEnd + 1)
+	return InStr(Tail, "#") ? Tail : _TOML_FinalLineBreak(Text)
 }
 
 ; Unmatched physical records are user data. Keep their complete lexical spans,
@@ -709,9 +846,13 @@ _TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, 
 			Owners[Update.Section] := Map()
 		Owners[Update.Section][Update.Key] := Update
 	}
+	; The candidate is rendered with line feeds: its lines take the source's break.
+	Eol := TOML_AddedLineBreak(Source)
+	Rendered := (Text) => StrReplace(Text, "`n", Eol)
 	Foreign := false
 	for Record in Physical {
-		if Record.Kind == "assignment" && !_TOML_RecordOwned(Record, Owners, Prefixes)
+		if Record.Kind == "assignment" && (!_TOML_RecordOwned(Record, Owners, Prefixes)
+				|| InStr(_TOML_RewrittenLineTail(Record.Text), "#"))
 			Foreign := true
 		else if Record.Kind == "trivia" && Trim(Record.Text, " " . Chr(9) . Chr(13) . Chr(10)) != ""
 			Foreign := true
@@ -727,23 +868,23 @@ _TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, 
 		return Candidate
 	for Record in Canonical {
 		if Record.Kind == "trivia" {
-			Spacing .= Record.Text
+			Spacing .= Rendered(Record.Text)
 			continue
 		}
 		if Record.Kind == "header" {
 			if Spacing != "" && Separator == ""
 				Separator := Spacing
 			Spacing := ""
-			Headers[Record.Section] := Record.Text
+			Headers[Record.Section] := Rendered(Record.Text)
 			Rows[Record.Section] := Map()
 			Order.Push(Record.Section)
 		} else if Record.Kind == "assignment"
-			Rows[Record.Section][Record.Key] := Record.Text
+			Rows[Record.Section][Record.Key] := Rendered(Record.Text)
 	}
 	Content := "", Seen := Map(), Current := ""
 	Append(Text) {
 		if Content != "" && !TOML_EndsWithLineBreak(Content)
-			Content .= "`n"
+			Content .= Eol
 		Content .= Text
 	}
 	Flush(Section) {
@@ -769,8 +910,13 @@ _TOML_RetainForeignRecords(Source, Candidate, Updates, Prefixes, Physical := 0, 
 			if _TOML_RecordSectionDropped(Record.Section, Prefixes)
 				continue
 			if _TOML_RecordOwned(Record, Owners, Prefixes) {
-				if Rows.Has(Record.Section) && Rows[Record.Section].Has(Record.Key)
-					Append(Rows[Record.Section][Record.Key])
+				if Rows.Has(Record.Section) && Rows[Record.Section].Has(Record.Key) {
+					Row := Rows[Record.Section][Record.Key]
+					Tail := _TOML_RewrittenLineTail(Record.Text)
+					if InStr(Tail, "#")
+						Row := SubStr(Row, 1, StrLen(Row) - StrLen(_TOML_FinalLineBreak(Row))) . Tail
+					Append(Row)
+				}
 			} else
 				Append(Record.Text)
 			if Rows.Has(Record.Section) && Rows[Record.Section].Has(Record.Key)
@@ -1337,6 +1483,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	_TOML_ConfigPruneDeletedAncestors(Expected, Deleted, Records, Physical, Dropped, Owned)
 	if TOML_SameValue(Document, Expected)
 		return Map("content", Source, "preserve_source", true, "header_admission_parses", 0)
+	Eol := TOML_AddedLineBreak(Source)
 
 	; Find the deepest surviving explicit table for each newly introduced leaf.
 	; Appending a root dotted row after a header would silently change its owner.
@@ -1427,7 +1574,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 			if !NewTables.Has(Identity)
 				NewTables[Identity] := []
 			NewTables[Identity].Push(TOML_RenderKey(Parts[Parts.Length]) . " = "
-				. TOML_RenderValue(Desired["value"]) . "`n")
+				. TOML_RenderValue(Desired["value"]) . Eol)
 			continue
 		}
 		Owner := []
@@ -1439,7 +1586,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 		Relative := []
 		loop Parts.Length - Owner.Length
 			Relative.Push(Parts[Owner.Length + A_Index])
-		Line := _TOML_ConfigPathName(Relative) . " = " . TOML_RenderValue(Desired["value"]) . "`n"
+		Line := _TOML_ConfigPathName(Relative) . " = " . TOML_RenderValue(Desired["value"]) . Eol
 		; A table dotted keys already define takes the new key as one more dotted
 		; line after its last sibling, as the shared writer does
 		; (_shared/core/text/engine/toml_codec/writer.lua), not at its header.
@@ -1458,7 +1605,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	Content := "", Current := "", RecordIndex := 0
 	Append(Text) {
 		if Content != "" && !TOML_EndsWithLineBreak(Content)
-			Content .= "`n"
+			Content .= Eol
 		Content .= Text
 	}
 	Flush(Identity) {
@@ -1503,7 +1650,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 					KeyParts := TOML_ParseKeyPath(KeyText, true)
 					Append((KeyParts.Length == 1 ? TOML_RenderKey(KeyParts[1]) : KeyText) . " = "
 						. TOML_RenderValue(Desired["value"])
-						. (TOML_EndsWithLineBreak(PhysicalRecord.Text) ? "`n" : ""))
+						. _TOML_RewrittenLineTail(PhysicalRecord.Text))
 				}
 				if AfterRecord.Has(RecordIndex)
 					for Text in AfterRecord[RecordIndex]
@@ -1514,7 +1661,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 	}
 	Flush(Current)
 	for Identity, Entries in NewTables {
-		Append("[" . Identity . "]`n")
+		Append("[" . Identity . "]" . Eol)
 		for Text in Entries
 			Append(Text)
 	}

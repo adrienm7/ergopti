@@ -11,29 +11,12 @@
 
 local helpers = require("tests.helpers")
 local ModuleGroups = require("tests.support.module_groups")
-local CommandLines = require("tests.support.command_lines")
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
 
 --- Lists every test module the runner discovers, as dotted names.
 --- @return string[] modules
 local function discovered_modules()
-	local root = helpers.driver_root():gsub("[/\\]+$", "")
-	local modules = {}
-	for _, dir in ipairs({ "tests/meta", "tests/unit" }) do
-		local command
-		if package.config:sub(1, 1) == "\\" then
-			command = 'dir /b /s /a-d "' .. (root .. "/" .. dir):gsub("/", "\\") .. '\\test_*.lua"'
-		else
-			command = "find '" .. root .. "/" .. dir .. "' -type f -name 'test_*.lua'"
-		end
-		local inventory = CommandLines.read(command)
-		assert(#inventory > 0, "test module inventory must not be empty: " .. dir)
-		for _, line in ipairs(inventory) do
-			local path = line:gsub("\\", "/")
-			local relative = path:sub(#root + 2):gsub("%.lua$", "")
-			modules[#modules + 1] = relative:gsub("/", ".")
-		end
-	end
-	return modules
+	return DriverTests.names((helpers.driver_root():gsub("[/\\]+$", "")))
 end
 
 helpers.describe("test module groups (macos-test-shards)", function()

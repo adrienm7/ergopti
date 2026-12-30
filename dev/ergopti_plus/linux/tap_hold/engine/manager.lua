@@ -143,6 +143,8 @@ local _paused = false        -- The daemon's pause.
 local _game = false          -- A game has the focus: its keys skip every tap-hold (« Touches de jeu »).
 local _combinations = nil
 local _installed_engine = nil
+local _home_row_installed = false -- Whether the hook holds home row modifiers of ours.
+local _home_row_trace = nil       -- What hears their decisions, while the window's test field has the focus.
 local _generation = 0        -- Revokes queued actions across runtime installations.
 local _tap_copy = nil        -- Checks each tap's copy (keyboard/engine/tap_copy.lua).
 
@@ -150,8 +152,11 @@ local _copies_once = nil     -- Whether the focus is a terminal, whose copy is n
 
 -- The catalogue action whose tap is checked against the clipboard.
 local COPY_ACTION = "copy"
+-- A record never names its engine: the engine keeps these options, and a value
+-- that reaches its own weak key keeps it for ever in Lua.
 local managed_options = setmetatable({}, { __mode = "k" })
-local managed_owners = setmetatable({}, { __mode = "k" })
+-- Weak both ways for the same reason: the pair source keeps its own issuer.
+local managed_owners = setmetatable({}, { __mode = "kv" })
 
 
 -- =========================================
@@ -432,7 +437,7 @@ function M.managed_pair_options_current(owner,configured)
  end
  return getmetatable(M)==nil and rawequal(package.loaded["tap_hold.engine.manager"],M)
   and record~=nil and rawequal(record.owner,owner) and rawequal(_combinations,owner) and rawequal(record.loaded,_loaded)
-  and rawequal(record.engine,_engine) and rawequal(_installed_engine,_engine) and record.generation==_generation
+  and rawequal(_installed_engine,_engine) and record.generation==_generation
   and _initialized and not _paused and rawequal(_hook,_native_hook) and type(_native_hook)=="table"
   and rawequal(package.loaded["shortcuts.engine.key_combinations"],Combinations)
   and rawget(Combinations,"new")==original_combination_constructor
@@ -577,9 +582,13 @@ local function _apply()
 		if install(nil) == false then return false end
 	end
 	_installed_engine = _active() and _engine or nil
+	local home_row = _active() and _loaded.home_row_machine or nil
+	if home_row or _home_row_installed then _hook.set_home_row(home_row, _home_row_trace) end
+	_home_row_installed = home_row ~= nil
+	KeyboardsApart.read_every_node(_enabled and _loaded and _loaded.keyboards or nil)
 	for _,record in pairs(managed_options) do
 		if record.owner==_combinations and record.loaded==_loaded then
-			record.engine,record.generation=_installed_engine,_generation
+			record.generation=_generation
 		end
 	end
 	if _combinations then Combinations.set_instance(_combinations) end
@@ -665,7 +674,7 @@ local function _build(loaded, boot)
   and rawget(PairModule,"new")==original_pair_constructor,
   "original pair/base constructors required")
  local combinations = original_combination_constructor({ keys = loaded.catalog, hold_picker = loaded.hold_picker,
-		is_paused = function() return _paused end, changed = _apply,
+		is_paused = function() return _paused end, changed = _apply, issued = issued,
 		actions = { is_assignable = function(action)
 			-- Native adapter identity selects the request route; frame/source/output
 			-- admission still belongs exclusively to its original controller.
@@ -876,6 +885,18 @@ function M.restore_configuration(snapshot)
 	return apply_candidate(previous)
 end
 
+--- Has the home row modifiers tell each decision, for the test field of their
+--- window (tap_hold/ui/home_row.lua), or ends that with nil.
+--- @param trace function|nil trace(evdev_code, became, why, waited_ms)
+--- @return boolean told False when no home row modifier runs now.
+function M.watch_home_row(trace)
+	_require_init()
+	_home_row_trace = _home_row_installed and trace or nil
+	if not _home_row_installed then return false end
+	_hook.set_home_row(_loaded.home_row_machine, _home_row_trace)
+	return true
+end
+
 --- Whether the runtime feature switch is on.
 --- @return boolean
 function M.is_enabled()
@@ -1025,7 +1046,7 @@ end
 --- @return string|nil action
 function M.get_tap_action(key_id)
 	if not M.is_active() or type(key_id) ~= "string" then return nil end
-	return KeyboardsApart.tap_of(_engine, _loaded, key_id)
+	return KeyboardsApart.tap_of(_engine, key_id)
 end
 
 --- Whether a key of the currently active engine has a tap dance. Its native tap
@@ -1256,6 +1277,8 @@ end
 --- Test seam: forgets the initialisation so a test can init again.
 function M._reset_for_test()
 	if _hook and _hook.set_remapper(nil) == false then return false end
+	if _home_row_installed then _hook.set_home_row(nil) end
+	_home_row_installed, _home_row_trace = false, nil
 	_initialized, _hook, _execute_action, _action_names, _loaded, _engine = false, nil, nil, nil, nil, nil
 	_config_path = nil
 	_on_text_injected = nil

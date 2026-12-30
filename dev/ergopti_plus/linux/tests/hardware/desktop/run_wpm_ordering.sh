@@ -22,5 +22,5 @@ trap desktop_session_stop EXIT
 # The collector's and the widget's own lines stay out of the receipt.
 luajit tests/hardware/desktop/wpm_ordering_live.lua > "${DESKTOP_HOME}/wpm.log" 2>&1
 STATUS=$?
-grep -vE '^[0-9-]+ [0-9:]+ \[[A-Z]+\]' "${DESKTOP_HOME}/wpm.log"
+LC_ALL=C grep -vE '^[0-9-]+ [0-9:]+ \[[A-Z]+\]' "${DESKTOP_HOME}/wpm.log"
 exit "${STATUS}"

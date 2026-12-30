@@ -19,7 +19,7 @@
 --- 3. One reload per file: an accepted reload truncates it, its stages append,
 ---    an exit that supersedes it keeps appending, and the next boot appends
 ---    `boot`, which proves one followed. An exit alone writes nothing.
----    tools/dev/collect-macos-field-report.sh copies the file.
+---    tools/dev/field-report/collect-macos-field-report.sh copies the file.
 --- 4. The default logs folder, whatever LogsDirPath says, like launcher.log:
 ---    the next boot writes there before any configuration is read.
 --- 5. Never in the way: a refused write returns false and logs nothing, since

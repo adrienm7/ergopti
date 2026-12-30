@@ -34,7 +34,6 @@ class KeystatsConst {
     ; idle_end batch dies with the process. Bounded so a pathological backlog
     ; cannot stall a Reload for minutes: 20 passes cover 100 000 lines.
     static SHUTDOWN_INGEST_MAX_PASSES := 20
-    static SCHEMA_VERSION           := 1
     ; Tail size (bytes) read from data.sql at startup to scan for the max event id.
     ; data.sql is append-only and per-device, so the highest id is always near the
     ; end of the file. Reading 64 KB covers thousands of recent INSERTs while keeping

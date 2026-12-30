@@ -53,7 +53,9 @@ class _FSWL_Lock {
 _FSWL_Path() {
 	static Serial := 0
 	Serial += 1
-	Path := A_Temp . "\ergopti_native_write_" . A_ScriptHwnd . "_" . Serial . ".tmp"
+	; Drawn too: Wine gives each run the same window numbers, and a run found what the
+	; one before had left.
+	Path := A_Temp . "\ergopti_native_write_" . A_ScriptHwnd . "_" . Serial . "_" . Random(0, 0x7FFFFFFF) . ".tmp"
 	if FileExist(Path)
 		throw Error("Native write fixture path already exists.")
 	return Path

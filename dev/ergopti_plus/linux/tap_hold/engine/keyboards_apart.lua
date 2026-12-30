@@ -18,6 +18,7 @@ local M = {}
 
 local DanceConfig = require("tap_hold.engine.dance_config")
 local Engine = require("tap_hold.engine.engine")
+local EvdevCodes = require("platform.input.evdev_codes")
 local Keyboards = require("tap_hold.engine.keyboards")
 local Logger = require("core.logger.engine.shim")
 local Outdated = require("settings.engine.migration.outdated")
@@ -25,6 +26,12 @@ local Shapes = require("tap_hold.engine.shapes")
 local TableUtil = require("core.text.engine.table_util")
 
 local LOG = "tap_hold.engine.keyboards_apart"
+
+-- Whether the device finder was told of a keyboard.
+local reads_every_node = false
+
+-- The keys a layout types, then the ones only a keyboard set apart may name.
+local KEY_REGISTRIES = { "layouts/data/keycodes/physical_keys.json", "tap_hold/data/keyboard_only_keys.json" }
 
 
 
@@ -46,17 +53,55 @@ function M.path_to(path, field)
 	return at
 end
 
---- The tap-hold keys by their physical code: { CapsLock = "caps_lock" }. The
---- registry is read only for a file that sets a keyboard apart.
---- @param registry string The text of physical_keys.json.
+--- The evdev code of each key named by its HID usage, which has no physical code.
+local function read_usages(read_shared)
+	return require("core.text.engine.json").decode(read_shared("tap_hold/data/hid_usage_keys.json")).keys
+end
+
+--- Every key of a keyboard by its physical code: { CapsLock = { id = "caps_lock",
+--- evdev = 58 }, KeyA = { id = "KeyA", evdev = 30, typing = true } }. The id is the
+--- tap-hold catalogue's where it has the key, whose rules then apply, else the code.
+--- The registries are read only for a file that sets a keyboard apart, the one of
+--- the HID usages only for a file that names a key by its own.
+--- @param read_shared function read_shared(path) -> text.
 --- @return table
-local function key_ids_by_code(registry)
+local function keys_by_code(read_shared)
 	local ids, by_code = {}, {}
 	for key_id, evdev in pairs(Engine.KEY_CODES) do ids[evdev] = key_id end
-	for code, record in pairs(require("core.text.engine.json").decode(registry).keys) do
-		if record.kind == "key" and ids[record.evdev] then by_code[code] = ids[record.evdev] end
+	local decode = require("core.text.engine.json").decode
+	local function entry_of(code, evdev)
+		return { id = ids[evdev] or code, evdev = evdev, typing = ids[evdev] == nil and EvdevCodes.MODIFIER_OF[evdev] == nil }
 	end
-	return by_code
+	for _, path in ipairs(KEY_REGISTRIES) do
+		for code, record in pairs(decode(read_shared(path)).keys) do
+			if record.evdev and (record.kind or "key") == "key" then
+				by_code[code] = entry_of(code, record.evdev)
+			end
+		end
+	end
+	local usages
+	return setmetatable(by_code, { __index = function(_, code)
+		if Keyboards.parse_usage(code) == nil then return nil end
+		usages = usages or read_usages(read_shared)
+		return usages[code] and entry_of(code, usages[code]) or nil
+	end })
+end
+
+--- The name of a key that has no physical code, by its evdev code.
+--- @param evdev integer
+--- @param read_shared function read_shared(path) -> text.
+--- @return string|nil name Its lowest HID usage; nil for a key named otherwise.
+function M.usage_of(evdev, read_shared)
+	local decode, name = require("core.text.engine.json").decode, nil
+	for _, path in ipairs(KEY_REGISTRIES) do
+		for _, record in pairs(decode(read_shared(path)).keys) do
+			if record.evdev == evdev then return nil end
+		end
+	end
+	for usage, code in pairs(read_usages(read_shared)) do
+		if code == evdev and (name == nil or usage < name) then name = usage end
+	end
+	return name
 end
 
 --- One key's own fields, the unknown ones reported and left out.
@@ -77,6 +122,25 @@ local function known_fields(path, code, stored, port, user_file)
 	return fields
 end
 
+--- One keyboard's chords. A modifier key ends none: it is one of the held ones.
+--- @return table Array, in the order of their names.
+local function chords_of(id, stored, by_code, user_file)
+	local chords = {}
+	for _, name in ipairs(TableUtil.sorted_keys(stored)) do
+		local chord = Keyboards.parse_chord(name)
+		local known = by_code[chord.code]
+		if known and EvdevCodes.MODIFIER_OF[known.evdev] then
+			Outdated.report_in_file(user_file, { Keyboards.SECTION, id, "chords", name }, "a chord ends with a key that is no modifier")
+		elseif known then
+			chords[#chords + 1] = { name = name, evdev = known.evdev, mods = chord.mods, binding = Keyboards.binding(id, name),
+				config = { tap_action = stored[name] } }
+		else
+			Logger.info(LOG, "Chord '%s' set apart on '%s' is unknown to this build: it stays the keyboard's.", name, id)
+		end
+	end
+	return chords
+end
+
 --- The keys some keyboards set apart, validated as a general key is. Such a key
 --- is the whole key: nothing of the general one, nor of the recommendation, is
 --- laid under it.
@@ -86,30 +150,29 @@ end
 --- @param port table The loader's { fields = set of a key's fields, validated,
 ---   hold_picker, global_seconds, dance_fields, translate, read_shared(path) -> text }:
 ---   this module opens no file.
---- @return table|nil keyboards id -> { name, keys = { key id -> { code, binding, config } } };
+--- @return table|nil keyboards id -> { name, keys = { key id -> { code, evdev, typing,
+---   binding, config } }, chords = array of { name, evdev, mods, binding, config } };
 ---   nil when there is none.
 function M.read(user, shapes, user_file, port)
 	local read = Keyboards.read(user, function(value) return Shapes.is_table(value, shapes) end,
 		function(path, detail) Outdated.report_in_file(user_file, path, detail) end)
 	if not read then return nil end
-	local key_ids, result = key_ids_by_code(port.read_shared("layouts/data/keycodes/physical_keys.json")), {}
+	local by_code, result = keys_by_code(port.read_shared), {}
 	for id, keyboard in pairs(read) do
 		local keys = {}
 		for code, stored in pairs(keyboard.keys) do
-			local key_id, path = key_ids[code], { Keyboards.SECTION, id, "keys", code }
-			if key_id then
+			local known, path = by_code[code], { Keyboards.SECTION, id, "keys", code }
+			if known then
+				local key_id = known.id
 				local config = port.validated(key_id, path, known_fields(path, code, stored, port, user_file),
 					port.hold_picker, function() return user_file, true end, port.global_seconds)
-				keys[key_id] = { code = code, binding = Keyboards.binding(id, code), config = config }
+				keys[key_id] = { code = code, evdev = known.evdev, typing = known.typing, binding = Keyboards.binding(id, code), config = config }
 				DanceConfig.warn_if_risky(user_file, key_id, config, port.dance_fields, port.translate)
 			else
-				Logger.info(LOG, "Key '%s' set apart on '%s' is no tap-hold key: this build leaves it to the keyboard.", code, id)
+				Logger.info(LOG, "Key '%s' set apart on '%s' is unknown to this build: it stays the keyboard's.", code, id)
 			end
 		end
-		if next(keyboard.chords) then
-			Logger.info(LOG, "The chords set apart on '%s' are kept in the file: this build does not run them.", id)
-		end
-		result[id] = { name = keyboard.name, keys = keys }
+		result[id] = { name = keyboard.name, keys = keys, chords = chords_of(id, keyboard.chords, by_code, user_file) }
 	end
 	return result
 end
@@ -119,13 +182,17 @@ end
 --- @param loaded table The loaded configuration.
 --- @param supported table Set of the taps it can.
 function M.report_unsupported(loaded, supported)
+	local function check(tap, path)
+		if tap and tap ~= "" and tap ~= "none" and not supported[tap] then
+			Outdated.report_in_file(loaded.user_path, path, "this driver runs no tap action '" .. tap .. "'; the tap does nothing")
+		end
+	end
 	for id, keyboard in pairs(loaded.keyboards or {}) do
 		for _, own in pairs(keyboard.keys) do
-			local tap = own.config.enabled ~= false and own.config.tap_action or ""
-			if tap ~= "" and tap ~= "none" and not supported[tap] then
-				Outdated.report_in_file(loaded.user_path, { Keyboards.SECTION, id, "keys", own.code, "tap_action" },
-					"this driver runs no tap action '" .. tap .. "'; the tap does nothing")
-			end
+			check(own.config.enabled ~= false and own.config.tap_action, { Keyboards.SECTION, id, "keys", own.code, "tap_action" })
+		end
+		for _, chord in ipairs(keyboard.chords) do
+			check(chord.config.tap_action, { Keyboards.SECTION, id, "chords", chord.name })
 		end
 	end
 end
@@ -139,46 +206,49 @@ end
 -- =========================================
 -- =========================================
 
---- The keys set apart, as the engine takes them.
+--- The keys and chords set apart, as the engine takes them.
 --- @param keyboards table|nil M.read()'s.
 --- @param admitted function admitted(action) -> boolean; a tap it refuses (a dry
----   run) leaves the key's own tap.
+---   run) leaves the key's own tap, and a chord's own meaning.
 --- @return table|nil Nil when there is none: the engine is then the one it
 ---   always was.
 function M.runtime(keyboards, admitted)
 	local result = {}
 	for id, keyboard in pairs(keyboards or {}) do
-		if next(keyboard.keys) then
-			result[id] = TableUtil.deep_copy(keyboard.keys)
-			for _, own in pairs(result[id]) do
+		if next(keyboard.keys) or #keyboard.chords > 0 then
+			result[id] = { keys = TableUtil.deep_copy(keyboard.keys), chords = {} }
+			for _, own in pairs(result[id].keys) do
 				if not admitted(own.config.tap_action or "") then own.config.tap_action = "" end
+			end
+			for _, chord in ipairs(keyboard.chords) do
+				if admitted(chord.config.tap_action) then table.insert(result[id].chords, chord) end
 			end
 		end
 	end
 	return next(result) and result or nil
 end
 
---- The code and the catalogue id of the key a binding names.
---- @return integer|nil code, string|nil key_id
-local function code_of(engine, loaded, name)
-	if Engine.KEY_CODES[name] then return Engine.KEY_CODES[name], name end
-	local keyboard = Keyboards.parse_binding(Keyboards.BINDING_PREFIX .. name)
-	local codes = keyboard and engine.keyboards and engine.keyboards[keyboard]
-	for key_id, own in pairs(codes and loaded.keyboards[keyboard].keys or {}) do
-		if own.binding == Keyboards.BINDING_PREFIX .. name then return codes[Engine.KEY_CODES[key_id]], key_id end
-	end
-	return nil, nil
+--- Has every key node of the keyboards set apart read, the media keys' own one
+--- included; the hook takes and gives back nodes at its next device check.
+--- @param keyboards table|nil M.read()'s, nil when none is in use.
+function M.read_every_node(keyboards)
+	if keyboards == nil and not reads_every_node then return end
+	require("hotstrings.engine.device_finder").set_keyboards_apart(TableUtil.sorted_keys(keyboards or {}))
+	reads_every_node = keyboards ~= nil
 end
 
---- The tap an engine runs for a key.
+--- The tap an engine runs for a key, or the action of a chord.
 --- @param engine table
---- @param loaded table The configuration it was built from.
---- @param name string What follows "tap_hold__" in the key's binding.
+--- @param name string What follows "tap_hold__" in the binding.
 --- @return string|nil action
-function M.tap_of(engine, loaded, name)
-	local code, key_id = code_of(engine, loaded, name)
-	local key = code and engine.by_code[code]
-	return key and key.id == key_id and key.tap or nil
+function M.tap_of(engine, name)
+	local code = Engine.KEY_CODES[name]
+	if code then return engine.by_code[code] and engine.by_code[code].tap or nil end
+	local binding = Keyboards.BINDING_PREFIX .. name
+	for _, key in pairs(engine.keyboards and engine.by_code or {}) do
+		if key.binding == binding then return key.tap end
+	end
+	return nil
 end
 
 --- Appends a collision claim per key set apart. A claim names no keyboard, so
@@ -189,7 +259,9 @@ function M.append_claims(engine, claims)
 	for _, codes in pairs(engine and engine.keyboards or {}) do
 		for code, own_code in pairs(codes) do
 			local row = engine.by_code[own_code]
-			if row then claims[#claims + 1] = { kind = "prefix", binding = row.binding, codes = { code }, unmodified_only = true } end
+			-- A key that types is this engine's on its keyboard alone: elsewhere it may
+			-- carry a shortcut, which this one never lets run there.
+			if row and not row.typing then claims[#claims + 1] = { kind = "prefix", binding = row.binding, codes = { code }, unmodified_only = true } end
 		end
 	end
 end

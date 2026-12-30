@@ -731,7 +731,7 @@ function M.start(show_graph)
 		_generation = _generation + 1
 		release_timer()
 		Logger.error(LOG, "WPM widget timer acquisition failed: %s.",
-			tostring(timer_ok and timer_committed or timer_candidate))
+			tostring((not timer_ok) and timer_candidate or timer_committed))
 		return false
 	end
 
@@ -740,7 +740,7 @@ function M.start(show_graph)
 	-- the typing burst (TWD-2, decided by the maintainer on 2026-11-16).
 	local types = hs.eventtap.event.types
 	local tap_ok, tap_candidate = xpcall(function()
-		return hs.eventtap.new({
+		return require("keyboard.adapters.event_tap_gate").new({
 			types.mouseMoved, types.leftMouseDragged, types.rightMouseDragged, types.otherMouseDragged,
 			types.leftMouseDown, types.rightMouseDown, types.otherMouseDown, types.scrollWheel,
 		}, function(event)
@@ -827,14 +827,38 @@ function M.resume_after_pause()
 	return M.start(_show_graph)
 end
 
---- Saves where the user left the pill and, once resized, its size.
+--- Writes several settings as one change: a refused write puts back the ones
+--- already made.
+--- @param updates table Ordered {key, value} pairs.
+--- @return boolean committed
+local function store_together(updates)
+	local previous = {}
+	for index, update in ipairs(updates) do
+		local read, before = Storage.read_exact(update[1])
+		if read then previous[index] = { before } end
+		if not read or Storage.set(update[1], update[2]) ~= true then
+			for undo = index - 1, 1, -1 do
+				local key, value = updates[undo][1], previous[undo][1]
+				if value == nil then Storage.delete(key) else Storage.set(key, value) end
+			end
+			return false
+		end
+	end
+	return true
+end
+
+--- Saves where the user left the pill and, once resized, its size. Both are
+--- kept or neither is, so the pill never returns at a new place with an old size.
 --- Exposed for the drag handlers above, which are declared before this table
 --- is filled in.
 function M._save_placement()
 	if not _SETTINGS_X or not finite_coordinate(_pos_x) or not finite_coordinate(_pos_y) then return end
-	Storage.set(_SETTINGS_X, _pos_x)
-	Storage.set(_SETTINGS_Y, _pos_y)
-	if _scale and _SETTINGS_SCALE then Storage.set(_SETTINGS_SCALE, _scale) end
+	local updates = { { _SETTINGS_X, _pos_x }, { _SETTINGS_Y, _pos_y } }
+	if _scale and _SETTINGS_SCALE then updates[3] = { _SETTINGS_SCALE, _scale } end
+	if not store_together(updates) then
+		Logger.error(LOG, "The widget's new place could not be saved — it returns to the last one on restart.")
+		return
+	end
 	Logger.debug(LOG, "Widget placed at %.0f,%.0f, size %s.", _pos_x, _pos_y, tostring(_scale or "default"))
 end
 

@@ -38,7 +38,6 @@ local LOG = "core.crypto.crypto"
 --- @param data string The input string to hash.
 --- @return string Lowercase hex digest (64 chars), or "" on failure.
 function M.sha256(data)
-	if type(data) ~= "string" then return "" end
 	return M.sha256_bytes(data, function(category)
 		Logger.error(LOG, "sha256(): native digest refused (%s).", category)
 	end)
@@ -74,7 +73,7 @@ function M.sha256_bytes(data, on_error)
 		end
 		return ""
 	end
-	return type(result) == "string" and result or ""
+	return result
 end
 
 return M

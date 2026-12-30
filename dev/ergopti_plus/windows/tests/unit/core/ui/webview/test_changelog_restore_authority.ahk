@@ -4,7 +4,7 @@
 ; restore click, default full-state collection, native disk writes and terminal
 ; generation settlement all execute their genuine production implementations.
 _CRAW_Restore(Mode, Path) {
-	global LOGGER_MIN_LEVEL, LOGGER_DEFAULT_LEVEL, _ConfigDir
+	global LOGGER_MIN_LEVEL, LOGGER_DEFAULT_LEVEL, _ConfigDir, _ConfigTransitionRetainedBarrier
 	SavedLevel := LOGGER_MIN_LEVEL, SavedDir := _ConfigDir
 	SplitPath(Path, , &Cfg)
 	BackupLevel := LOGGER_DEFAULT_LEVEL == "DEBUG" ? "INFO" : "DEBUG"
@@ -20,10 +20,10 @@ _CRAW_Restore(Mode, Path) {
 		Scheduled.Push({callback: Callback, delay: Delay})
 		return true
 	}
-	RecordRestore(Self, ConfigDir, Id, Rules := 0, ClockFn := 0) {
+	RecordRestore(Self, ConfigDir, Id, Rules?, ClockFn?) {
 		AssertEqual(0, A_IsCritical, "the physical restore remains interruptible")
 		Restore.DeleteProp("Call")
-		RestoreResult := Restore.Call(ConfigDir, Id, Rules, ClockFn)
+		RestoreResult := Restore.Call(ConfigDir, Id, Rules?, ClockFn?)
 		return RestoreResult
 	}
 	for Observer in [Eval, Scheduler, Restore]
@@ -84,8 +84,12 @@ _CRAW_Restore(Mode, Path) {
 		; failure in between left it held, and every later writer was refused.
 		if MayTransition && !(Bundle is Object)
 			Bundle := _ConfigWriteLeaseState().terminal
-		if Bundle is Object
+		if Bundle is Object {
 			_ConfigWriteTerminalRelease(Bundle)
+			; A refused settlement keeps the barrier until a restart, which no test makes.
+			if _ConfigTransitionRetainedBarrier == Bundle
+				_ConfigTransitionRetainedBarrier := false
+		}
 		if Generation > 0
 			_ConfigFullSaveRejectExact(Generation)
 		LOGGER_MIN_LEVEL := SavedLevel
@@ -219,10 +223,10 @@ _CRAW_SettlementFailure(Path) {
 		Scripts.Push(Js)
 		return true
 	}
-	RecordRestore(Self, ConfigDir, Id, Rules := 0, ClockFn := 0) {
+	RecordRestore(Self, ConfigDir, Id, Rules?, ClockFn?) {
 		RestoreCalls += 1
 		Restore.DeleteProp("Call")
-		return Restore.Call(ConfigDir, Id, Rules, ClockFn)
+		return Restore.Call(ConfigDir, Id, Rules?, ClockFn?)
 	}
 	RecordTimer(Self, Callback, Delay) {
 		RestoreTimers += 1

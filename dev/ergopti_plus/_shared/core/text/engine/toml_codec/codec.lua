@@ -64,15 +64,11 @@ local M = {}
 -- =================================
 -- =================================
 
---- Returns true when `t` looks like a 1-based dense numeric array.
+--- Returns true when the table `t` looks like a 1-based dense numeric array.
 local function is_array_like(t)
-	if type(t) ~= "table" then return false end
-	local n = 0
-	for k in pairs(t) do
-		if type(k) ~= "number" then return false end
-		n = n + 1
-	end
+	local n = TableUtil.count(t)
 	if n == 0 then return false end -- Empty table → treat as map
+	-- As many slots as keys: any other key leaves one of them empty.
 	for i = 1, n do
 		if t[i] == nil then return false end
 	end
@@ -97,17 +93,9 @@ local encode_value, encode_table
 
 --- Ensures exactly `count` blank lines immediately before the next emitted line.
 local function ensure_blank_lines(out, count)
-	if count < 0 then count = 0 end
-	local trailing = 0
-	for i = #out, 1, -1 do
-		if out[i] == "" then trailing = trailing + 1
-		else break end
-	end
-	if trailing > count then
-		for _ = 1, (trailing - count) do out[#out] = nil end
-	elseif trailing < count then
-		for _ = 1, (count - trailing) do out[#out + 1] = "" end
-	end
+	-- Two blank lines never stand together before this: each header takes its own.
+	local trailing = out[#out] == "" and 1 or 0
+	for _ = 1, (count - trailing) do out[#out + 1] = "" end
 end
 
 encode_value = function(v, shapes, owner, key)
@@ -149,15 +137,14 @@ encode_value = function(v, shapes, owner, key)
 	end
 	if t == "table" then
 		if (shapes and shapes.arrays[v]) or is_array_like(v) then
-			if shapes and shapes.arrays[v] then
-				local count = 0
-				for key in pairs(v) do
-					assert(type(key) == "number" and key >= 1 and key % 1 == 0,
-						"TOML array receipt cannot discard named or invalid slots")
-					count = count + 1
-				end
-				for index = 1, count do assert(v[index] ~= nil, "TOML array receipt requires dense slots") end
+			-- A receipt promises an array: a changed table that is none must not lose a slot.
+			local count = 0
+			for key in pairs(v) do
+				assert(type(key) == "number" and key >= 1 and key % 1 == 0,
+					"TOML array receipt cannot discard named or invalid slots")
+				count = count + 1
 			end
+			for index = 1, count do assert(v[index] ~= nil, "TOML array receipt requires dense slots") end
 			local parts = {}
 			for index, item in ipairs(v) do
 				parts[#parts + 1] = encode_value(item, shapes, v, index)
@@ -323,82 +310,50 @@ end
 -- Sentinel returned by coerce_value on parse failure; propagated to M.decode.
 local PARSE_ERROR = {}
 
+--- Finds the end of the string opened at `index`, one-line or multiline.
+--- @param text string Source holding the string.
+--- @param index number Index of its first quote.
+--- @return number|nil next_index Index after its closing quotes, nil when it never closes.
+local function string_end(text, index)
+	local quote, triple = text:sub(index, index), text:sub(index, index + 2)
+	local multiline = triple == '"""' or triple == "'''"
+	-- Only a basic string has escapes.
+	local stops = quote == '"' and '[\\"]' or "'"
+	index = text:find(stops, index + (multiline and 3 or 1))
+	while index do
+		local step = 1
+		if text:sub(index, index) == "\\" then step = 2
+		elseif not multiline then return index + 1
+		elseif text:sub(index, index + 2) == triple then return RecordScanner.closing_quote_end(text, index) end
+		index = text:find(stops, index + step)
+	end
+	return nil
+end
+
 --- Removes comments only when they occur outside every TOML string form.
 --- Newlines are preserved so multiline-string and array coercion retain their
 --- record structure.
 --- @param source string Complete value or physical line.
 --- @return string uncommented
 local function strip_comments(source)
-	-- Every state copies its characters verbatim and only `#` removes any, so a
-	-- source without one is returned as it is.
-	if not source:find("#", 1, true) then return source end
-	local out = {}
-	local quote = nil
-	local index = 1
-	while index <= #source do
-		-- A run of characters no state reacts to is copied in one slice; the
-		-- stop sets are exactly the characters each branch below acts on.
-		local stop = nil
-		if quote == nil then stop = source:find("[\"'#]", index)
-		elseif quote == '"' then stop = source:find('[\\"]', index)
-		elseif quote == "'" then stop = source:find("'", index, true) end
-		if quote == nil or quote == '"' or quote == "'" then
-			local run_end = (stop or (#source + 1)) - 1
-			if run_end >= index then
-				out[#out + 1] = source:sub(index, run_end)
-				index = run_end + 1
-				if index > #source then break end
-			end
-		end
-		local char = source:sub(index, index)
-		local triple = source:sub(index, index + 2)
-		if quote == '"""' or quote == "'''" then
-			if quote == '"""' and char == "\\" then
-				out[#out + 1] = source:sub(index, math.min(index + 1, #source))
-				index = index + 2
-			elseif triple == quote then
-				local finish = RecordScanner.closing_quote_end(source, index)
-				out[#out + 1] = source:sub(index, finish - 1)
-				quote = nil
-				index = finish
-			else
-				out[#out + 1] = char
-				index = index + 1
-			end
-		elseif quote == '"' then
-			out[#out + 1] = char
-			if char == "\\" then
-				if index < #source then out[#out + 1] = source:sub(index + 1, index + 1) end
-				index = index + 2
-			elseif char == '"' then
-				quote = nil
-				index = index + 1
-			else
-				index = index + 1
-			end
-		elseif quote == "'" then
-			out[#out + 1] = char
-			if char == "'" then quote = nil end
-			index = index + 1
-		elseif triple == '"""' or triple == "'''" then
-			quote = triple
-			out[#out + 1] = triple
-			index = index + 3
-		elseif char == '"' or char == "'" then
-			quote = char
-			out[#out + 1] = char
-			index = index + 1
-		elseif char == "#" then
-			local newline = source:find("\n", index + 1, true)
-			if not newline then break end
-			out[#out + 1] = "\n"
-			index = newline + 1
+	-- Only `#` removes any character, so a source without one is returned as it is.
+	if not source:find("#") then return source end
+	local out, kept = {}, 1
+	local index = source:find("[\"'#]")
+	while index do
+		if source:sub(index, index) == "#" then
+			out[#out + 1] = source:sub(kept, index - 1)
+			index = source:find("\n", index)
+			if index == nil then return table.concat(out) end
+			kept = index
 		else
-			out[#out + 1] = char
-			index = index + 1
+			index = string_end(source, index)
+			-- A string that never closes owns the rest of the text.
+			if index == nil then break end
 		end
+		index = source:find("[\"'#]", index)
 	end
-	return table.concat(out)
+	return table.concat(out) .. source:sub(kept)
 end
 
 --- Removes the comment of one physical line without treating quoted hashes as comments.
@@ -406,7 +361,7 @@ end
 --- @param source string One physical TOML line.
 --- @return string line The original non-comment bytes.
 function M.strip_inline_comment(source)
-	assert(type(source) == "string" and not source:find("\n", 1, true),
+	assert(type(source) == "string" and not source:find("\n"),
 		"strip_inline_comment needs one physical TOML line")
 	return strip_comments(source)
 end
@@ -418,101 +373,36 @@ end
 --- @return table|nil fragments
 local function split_top_level_commas(body, with_spans)
 	local fragments, spans = {}, with_spans and {} or nil
-	local first = 1
-	local current = {}
-	local quote = nil
-	local depth = 0
-	local index = 1
-	local plain_stop = with_spans and "[\"'%[%]{},#]" or "[\"'%[%]{},]"
-	-- No delimiter, quote or comment at all: the body is the single fragment.
-	if not body:find(plain_stop) then
-		if #body > 0 then
-			fragments[1] = body
-			if spans then spans[1] = { first = 1, last = #body } end
-		end
-		return fragments, spans
+	local function add(first, last)
+		fragments[#fragments + 1] = body:sub(first, last)
+		if spans then spans[#spans + 1] = { first = first, last = last } end
 	end
-	while index <= #body do
-		-- Plain runs are appended in one slice (see strip_comments).
-		local stop = nil
-		if quote == nil then stop = body:find(plain_stop, index)
-		elseif quote == '"' then stop = body:find('[\\"]', index)
-		elseif quote == "'" then stop = body:find("'", index, true) end
-		if quote == nil or quote == '"' or quote == "'" then
-			local run_end = (stop or (#body + 1)) - 1
-			if run_end >= index then
-				current[#current + 1] = body:sub(index, run_end)
-				index = run_end + 1
-				if index > #body then break end
-			end
-		end
+	-- A body read for its spans still holds its comments.
+	local stops = with_spans and "[\"'%[%]{},#]" or "[\"'%[%]{},]"
+	local first, depth = 1, 0
+	local index = body:find(stops)
+	while index do
 		local char = body:sub(index, index)
-		local triple = body:sub(index, index + 2)
-		if quote == '"""' or quote == "'''" then
-			if quote == '"""' and char == "\\" then
-				current[#current + 1] = body:sub(index, math.min(index + 1, #body))
-				index = index + 2
-			elseif triple == quote then
-				local finish = RecordScanner.closing_quote_end(body, index)
-				current[#current + 1] = body:sub(index, finish - 1)
-				quote = nil
-				index = finish
-			else
-				current[#current + 1] = char
-				index = index + 1
-			end
-		elseif quote == '"' then
-			current[#current + 1] = char
-			if char == "\\" then
-				if index < #body then current[#current + 1] = body:sub(index + 1, index + 1) end
-				index = index + 2
-			elseif char == '"' then
-				quote = nil
-				index = index + 1
-			else
-				index = index + 1
-			end
-		elseif quote == "'" then
-			current[#current + 1] = char
-			if char == "'" then quote = nil end
-			index = index + 1
-		elseif triple == '"""' or triple == "'''" then
-			quote = triple
-			current[#current + 1] = triple
-			index = index + 3
-		elseif char == '"' or char == "'" then
-			quote = char
-			current[#current + 1] = char
-			index = index + 1
+		local following = index + 1
+		if char == '"' or char == "'" then
+			following = string_end(body, index)
+			if following == nil then return nil end
 		elseif char == "[" or char == "{" then
 			depth = depth + 1
-			current[#current + 1] = char
-			index = index + 1
 		elseif char == "]" or char == "}" then
 			depth = depth - 1
 			if depth < 0 then return nil end
-			current[#current + 1] = char
-			index = index + 1
-		elseif with_spans and char == "#" then
-			local finish = body:find("\n", index, true) or (#body + 1)
-			current[#current + 1] = body:sub(index, finish - 1)
-			index = finish
-		elseif char == "," and depth == 0 then
-			fragments[#fragments + 1] = table.concat(current)
-			if spans then spans[#spans + 1] = { first = first, last = index - 1 } end
-			first = index + 1
-			current = {}
-			index = index + 1
-		else
-			current[#current + 1] = char
-			index = index + 1
+		elseif char == "#" then
+			-- The container closed after it, so a line break ends every comment.
+			following = body:find("[\r\n]", index)
+		elseif depth == 0 then
+			add(first, index - 1)
+			first = following
 		end
+		index = body:find(stops, following)
 	end
-	if quote ~= nil or depth ~= 0 then return nil end
-	if #current > 0 then
-		fragments[#fragments + 1] = table.concat(current)
-		if spans then spans[#spans + 1] = { first = first, last = #body } end
-	end
+	if depth ~= 0 then return nil end
+	if first <= #body then add(first, #body) end
 	return fragments, spans
 end
 
@@ -567,14 +457,11 @@ end
 --- supplied TOML digit alphabet. Validation precedes underscore removal so
 --- malformed lookalikes cannot become valid merely by deleting separators.
 local function valid_digit_run(raw, digit_pattern)
-	if type(raw) ~= "string" or raw == "" then return false end
 	local previous_was_digit = false
 	for index = 1, #raw do
 		local char = raw:sub(index, index)
 		if char == "_" then
 			if not previous_was_digit then return false end
-			local next_char = raw:sub(index + 1, index + 1)
-			if next_char == "" or not next_char:match(digit_pattern) then return false end
 			previous_was_digit = false
 		elseif char:match(digit_pattern) then
 			previous_was_digit = true
@@ -595,58 +482,81 @@ local function valid_decimal_integer(raw)
 	return #compact == 1 or compact:sub(1, 1) ~= "0"
 end
 
+-- 2^63 - 1 in each prefixed radix. The digits are compared, not the number they
+-- give: past this value Lua 5.4 wraps round and LuaJIT rounds.
+local LARGEST_INTEGER = {
+	hexadecimal = "7" .. ("f"):rep(15),
+	octal = ("7"):rep(21),
+	binary = ("1"):rep(63),
+	decimal = "9223372036854775807",
+	negative_decimal = "9223372036854775808",
+}
+
+-- Why a document with a larger integer is refused; decode_document adds its line.
+local INTEGER_RANGE_REFUSAL = "an integer is outside the signed 64-bit range"
+
+--- Whether the digits of an integer give more than the largest one of their radix.
+--- @param digits string Digits, separators included.
+--- @param largest string The largest value's digits, in lower case.
+--- @return boolean
+local function past_largest(digits, largest)
+	local significant = compact_number(digits):gsub("^0+", ""):lower()
+	return #significant > #largest or (#significant == #largest and significant > largest)
+end
+
 --- Parse the TOML 1.0 numeric grammar implemented by this codec.
---- Returns value, true for a recognized numeric form and nil, false otherwise.
+--- Returns value, true for a recognized numeric form and nil otherwise.
 --- A recognized but unrepresentable value returns PARSE_ERROR, true so it can
---- never fall through and masquerade as a user string.
+--- never fall through and masquerade as a user string; the third value then says why.
 local function parse_number(raw)
 	if raw == "inf" or raw == "+inf" then return math.huge, true end
 	if raw == "-inf" then return -math.huge, true end
 	if raw == "nan" or raw == "+nan" or raw == "-nan" then return 0 / 0, true end
 
 	local prefix = raw:sub(1, 2)
-	local base, digit_pattern
+	local base, digit_pattern, largest
 	if prefix == "0x" then
-		base, digit_pattern = 16, "^[0-9A-Fa-f]$"
+		base, digit_pattern, largest = 16, "^[0-9A-Fa-f]$", LARGEST_INTEGER.hexadecimal
 	elseif prefix == "0o" then
-		base, digit_pattern = 8, "^[0-7]$"
+		base, digit_pattern, largest = 8, "^[0-7]$", LARGEST_INTEGER.octal
 	elseif prefix == "0b" then
-		base, digit_pattern = 2, "^[01]$"
+		base, digit_pattern, largest = 2, "^[01]$", LARGEST_INTEGER.binary
 	end
 	if base then
 		local digits = raw:sub(3)
-		if not valid_digit_run(digits, digit_pattern) then return nil, false end
-		local value = tonumber(compact_number(digits), base)
-		return value or PARSE_ERROR, true
+		if not valid_digit_run(digits, digit_pattern) then return nil end
+		if past_largest(digits, largest) then return PARSE_ERROR, true, INTEGER_RANGE_REFUSAL end
+		return tonumber(compact_number(digits), base), true
 	end
 
 	local unsigned = raw
 	local first = unsigned:sub(1, 1)
 	if first == "+" or first == "-" then unsigned = unsigned:sub(2) end
-	if unsigned == "" then return nil, false end
 
 	local exponent_at = unsigned:find("[eE]")
 	local mantissa = unsigned
 	if exponent_at then
-		if unsigned:find("[eE]", exponent_at + 1) then return nil, false end
 		mantissa = unsigned:sub(1, exponent_at - 1)
 		local exponent = unsigned:sub(exponent_at + 1)
 		local exponent_sign = exponent:sub(1, 1)
 		if exponent_sign == "+" or exponent_sign == "-" then exponent = exponent:sub(2) end
-		if not valid_digit_run(exponent, "^[0-9]$") then return nil, false end
+		if not valid_digit_run(exponent, "^[0-9]$") then return nil end
 	end
 
-	local dot_at = mantissa:find(".", 1, true)
+	local dot_at = mantissa:find("%.")
 	if dot_at then
-		if mantissa:find(".", dot_at + 1, true) then return nil, false end
 		local integer_part = mantissa:sub(1, dot_at - 1)
 		local fractional_part = mantissa:sub(dot_at + 1)
 		if not valid_decimal_integer(integer_part)
 			or not valid_digit_run(fractional_part, "^[0-9]$") then
-			return nil, false
+			return nil
 		end
 	elseif not valid_decimal_integer(mantissa) then
-		return nil, false
+		return nil
+	elseif not exponent_at
+		and past_largest(mantissa, first == "-" and LARGEST_INTEGER.negative_decimal or LARGEST_INTEGER.decimal) then
+		-- Lua would round it to a float.
+		return PARSE_ERROR, true, INTEGER_RANGE_REFUSAL
 	end
 
 	local value = tonumber(compact_number(raw))
@@ -654,7 +564,8 @@ local function parse_number(raw)
 end
 
 --- Coerce a raw RHS into a Lua value (string / boolean / number / array / inline-table).
---- Returns PARSE_ERROR on malformed input so M.decode can return nil.
+--- Returns PARSE_ERROR on malformed input so M.decode can return nil, then the
+--- reason when there is one to tell the user.
 local function coerce_value(raw, shapes, owner, key)
 	raw = trim(strip_comments(raw))
 	if raw == "" then return PARSE_ERROR end  -- Missing value (e.g., "key =")
@@ -682,7 +593,7 @@ local function coerce_value(raw, shapes, owner, key)
 		if raw:sub(-1) ~= "'" or #raw < 2 then return PARSE_ERROR end
 		-- Literal string — no escape processing, just return the body
 		local body = raw:sub(2, -2)
-		if body:find("'", 1, true) then return PARSE_ERROR end
+		if body:find("'") then return PARSE_ERROR end
 		return body
 	end
 	-- Double-quoted string — require both opening and closing quote on the same value
@@ -702,7 +613,6 @@ local function coerce_value(raw, shapes, owner, key)
 		local body = trim(raw:sub(2, -2))
 		local tbl = {}
 		local dotted, sealed = {}, {}
-		if body == "" then return tbl end
 		-- `depth` tracks nested [ ] and { } so a comma INSIDE a nested value does
 		-- not split the pair list. Without it, { key = "Left", mods = ["ctrl",
 		-- "super"] } split into three fragments — `key = "Left"`, `mods = ["ctrl"`
@@ -717,13 +627,12 @@ local function coerce_value(raw, shapes, owner, key)
 		if not pairs_raw then return PARSE_ERROR end
 		for _, pair in ipairs(pairs_raw) do
 			local k, v_raw = split_kv(trim(pair))
-			if not k or k=="" then return PARSE_ERROR end
 			local segments = parse_key(k)
 			if segments == nil then return PARSE_ERROR end
 			local owner, key = assignment_owner(tbl, segments, dotted, sealed)
 			if not owner or owner[key] ~= nil then return PARSE_ERROR end
-			local v = coerce_value(v_raw or "", shapes, owner, key)
-			if v == PARSE_ERROR then return PARSE_ERROR end
+			local v, detail = coerce_value(v_raw, shapes, owner, key)
+			if v == PARSE_ERROR then return PARSE_ERROR, detail end
 			owner[key] = v
 			if type(v) == "table" then sealed[v] = true end
 		end
@@ -735,29 +644,24 @@ local function coerce_value(raw, shapes, owner, key)
 		local body = trim(raw:sub(2, -2))
 		local out = {}
 		if shapes then shapes.arrays[out] = true end
-		if body == "" then return out end
 		local elements = split_top_level_commas(body)
 		if not elements then return PARSE_ERROR end
 		for _, element in ipairs(elements) do
-			local final = trim(element)
-			if final == "" then return PARSE_ERROR end
-			out[#out + 1] = coerce_value(final, shapes, out, #out + 1)
-		end
-		-- Propagate any element-level parse errors
-		for _, v in ipairs(out) do
-			if v == PARSE_ERROR then return PARSE_ERROR end
+			local v, detail = coerce_value(element, shapes, out, #out + 1)
+			if v == PARSE_ERROR then return PARSE_ERROR, detail end
+			out[#out + 1] = v
 		end
 		return out
 	end
 	-- Numbers — including TOML 1.0 special float literals
-	local number, is_number = parse_number(raw)
+	local number, is_number, detail = parse_number(raw)
 	if is_number then
 		if shapes and number ~= PARSE_ERROR and owner then
 			local fields = shapes.numbers[owner] or {}
 			shapes.numbers[owner] = fields
 			fields[key] = { value = number, token = raw }
 		end
-		return number
+		return number, detail
 	end
 	-- The existing bare fallback also carries TOML temporal literals as strings.
 	-- Optional source evidence preserves their unchanged spelling without adding
@@ -798,11 +702,10 @@ end
 --- Returns nil on any spec violation (duplicate keys, invalid syntax, etc.).
 --- @param content string The TOML source.
 --- @return table|nil The decoded root table, or nil on error.
+--- @return string|nil detail The line and the reason of a refusal that has one.
 local function decode_document(content, shapes)
 	local root = {}
 	local current = root
-	-- Track which keys have been set in each table to detect duplicates
-	local seen_keys = { [root] = {} }
 	-- TOML definition ownership belongs to the actual table object, not its text
 	-- path. An array-of-tables creates a fresh owner generation on every header,
 	-- so a child path may be declared once in each generation.
@@ -811,25 +714,11 @@ local function decode_document(content, shapes)
 	local aot_arrays = {}
 	local sealed_values = {}
 
-	local function mark_sealed_value(value)
-		if type(value) ~= "table" or sealed_values[value] then return end
-		sealed_values[value] = true
-		for _, child in pairs(value) do
-			mark_sealed_value(child)
-		end
-	end
-
 	-- Resolve an intermediate table path. When an intermediate segment names an
 	-- array of tables, TOML attaches descendants to its latest element.
 	local function resolve_container(segments, limit)
 		local target = root
 		for index = 1, limit do
-			if type(target) ~= "table"
-				or aot_arrays[target]
-				or sealed_values[target] then
-				return nil
-			end
-
 			local next_value = target[segments[index]]
 			if next_value == nil then
 				next_value = {}
@@ -840,7 +729,6 @@ local function decode_document(content, shapes)
 
 			if aot_arrays[next_value] then
 				next_value = next_value[#next_value]
-				if type(next_value) ~= "table" then return nil end
 			end
 			target = next_value
 		end
@@ -848,25 +736,28 @@ local function decode_document(content, shapes)
 	end
 
 	local function claim_value(target, key, value)
+		-- A refused owner has no key.
 		if key == nil or target[key] ~= nil then return false end
-		local sk = seen_keys[target]
-		if not sk then
-			sk = {}
-			seen_keys[target] = sk
-		end
-		if sk[key] then return false end
-		sk[key] = true
 		target[key] = value
-		mark_sealed_value(value)
+		-- What a value holds is only reached through the value itself.
+		if type(value) == "table" then sealed_values[value] = true end
 		return true
 	end
-	-- Active multi-line array accumulator (nil when not inside one). TOML permits
-	-- an array value to span several lines; the decoder collects the fragments
-	-- until the brackets balance, then coerces the joined text as one array.
+	-- Active multi-line container accumulator (nil when not inside one). An array
+	-- or an inline table may span several lines, as on Windows; the decoder
+	-- collects the fragments until the brackets balance, then coerces the joined
+	-- text as one value.
 	local pending = nil
-	if type(content) ~= "string" or content == "" then return root end
-	content = Bom.strip_prefix(content)
-	for line in (content .. "\n"):gmatch("([^\r\n]*)\r?\n") do
+	local line_number = 0
+	--- Refuses the document for the value that starts at a line.
+	local function refused(detail, first_line)
+		if detail == nil then return nil end
+		return nil, "line " .. first_line .. ": " .. detail
+	end
+	if type(content) ~= "string" then return root end
+	content = RecordScanner.unify_breaks(Bom.strip_prefix(content))
+	for line in (content .. "\n"):gmatch("([^\n]*)\n") do
+		line_number = line_number + 1
 		local trimmed = trim(strip_comments(line))
 
 		if pending then
@@ -877,31 +768,24 @@ local function decode_document(content, shapes)
 			pending.depth, pending.multiline_quote =
 				scan_bracket_depth(line, pending.depth, pending.multiline_quote)
 			if pending.depth == 0 and pending.multiline_quote == nil then
-				local v = coerce_value(table.concat(pending.parts, "\n"), shapes, pending.target, pending.key)
-				if v == PARSE_ERROR then return nil end
+				local v, detail = coerce_value(table.concat(pending.parts, "\n"), shapes, pending.target, pending.key)
+				if v == PARSE_ERROR then return refused(detail, pending.first_line) end
 				if not claim_value(pending.target, pending.key, v) then return nil end
 				pending = nil
 			end
 			goto continue_decode
 		end
 
-		if trimmed == "" or trimmed:sub(1, 1) == "#" then
-			-- Comment / blank — skip
-
-		elseif trimmed:sub(1, 1) == "[" and trimmed:sub(-1) ~= "]" then
+		if trimmed:sub(1, 1) == "[" then
 			-- Line starts with '[' but does not close with ']' — malformed header
-			return nil
-
-		elseif trimmed:sub(1, 1) == "[" and trimmed:sub(-1) == "]" then
+			if trimmed:sub(-1) ~= "]" then return nil end
 			-- Section header — validate it
 			-- Detect array-of-tables header: [[name]]
 			local aot_path = trimmed:match("^%[%[(.-)%]%]$")
 			if aot_path ~= nil then
-				-- [[]] with empty name is invalid per the TOML spec
-				aot_path = trim(aot_path)
-				if aot_path == "" then return nil end
 				-- Array-of-tables: append a new owner under the latest parent element.
-				local segments = split_section_path(aot_path)
+				-- A name without a segment, as in [[]], is invalid per the TOML spec.
+				local segments = split_section_path(trim(aot_path))
 				if not segments or #segments == 0 then return nil end
 				local parent = resolve_container(segments, #segments - 1)
 				if not parent then return nil end
@@ -918,13 +802,9 @@ local function decode_document(content, shapes)
 				local new_tbl = {}
 				arr[#arr + 1] = new_tbl
 				current = new_tbl
-				seen_keys[current] = {}
 				goto continue_decode
 			end
-			local path = trim(trimmed:sub(2, -2))
-			-- Empty section name → error
-			if path == "" then return nil end
-			local segments = split_section_path(path)
+			local segments = split_section_path(trim(trimmed:sub(2, -2)))
 			if not segments or #segments == 0 then return nil end
 			local parent = resolve_container(segments, #segments - 1)
 			if not parent then return nil end
@@ -940,46 +820,41 @@ local function decode_document(content, shapes)
 			end
 			if declared_tables[current] then return nil end
 			declared_tables[current] = true
-			if not seen_keys[current] then seen_keys[current] = {} end
 
 		else
 			-- Key-value line: strip any inline comment first, honouring both
 			-- double- and single-quoted regions so a literal string like
 			-- key = 'hello # world' is not truncated at the '#'.
 			local key, raw, original_rhs = split_kv(strip_comments(line))
-			-- Line with no '=' (e.g., multi-line string continuation) — skip
+			-- Line with no '=' (a blank line, a comment) — skip
 			if not key then goto continue_decode end
-			-- Value with no key: line starts with '=' (key is empty string)
-			if trim(key) == "" then return nil end
-			-- Key with no value (raw is nil or empty after trimming)
-			local raw_trimmed = raw and trim(raw) or ""
-			if raw_trimmed == "" then return nil end
 			local segments = parse_key(key)
 			if segments == nil then return nil end
 			local target, parsed_key = assignment_owner(current, segments, dotted_tables,
 				sealed_values, declared_tables, aot_arrays)
-			if not target then return nil end
-			-- Arrays and multiline strings share one exact record boundary. Defer
-			-- coercion until neither a container nor a triple quote remains open.
-			local depth, multiline_quote = scan_bracket_depth(raw_trimmed, 0, nil)
-			if multiline_quote ~= nil or (raw_trimmed:sub(1, 1) == "[" and depth > 0) then
+			-- Arrays, inline tables and multiline strings share one exact record
+			-- boundary. Defer coercion until neither a container nor a triple quote
+			-- remains open.
+			local depth, multiline_quote = scan_bracket_depth(raw, 0, nil)
+			if multiline_quote ~= nil or (raw:find("^[%[{]") and depth > 0) then
 				pending = {
 					key = parsed_key,
 					target = target,
-					parts = { multiline_quote ~= nil and original_rhs or raw_trimmed },
+					first_line = line_number,
+					parts = { multiline_quote ~= nil and original_rhs or raw },
 					depth = depth,
 					multiline_quote = multiline_quote,
 				}
 				goto continue_decode
 			end
-			local v = coerce_value(raw_trimmed, shapes, target, parsed_key)
+			local v, detail = coerce_value(raw, shapes, target, parsed_key)
 			-- Propagate parse errors from coerce_value
-			if v == PARSE_ERROR then return nil end
+			if v == PARSE_ERROR then return refused(detail, line_number) end
 			if not claim_value(target, parsed_key, v) then return nil end
 		end
 		::continue_decode::
 	end
-	-- A multi-line array that never closes is malformed TOML.
+	-- A multi-line value that never closes is malformed TOML.
 	if pending then return nil end
 	return root
 end
@@ -995,27 +870,23 @@ end
 function M.inline_member_spans(raw)
 	if type(raw) ~= "string" or raw:find("[\r\n]") then return nil end
 	local clean = trim(strip_comments(raw))
-	if clean:sub(1, 1) ~= "{" or clean:sub(-1) ~= "}" then return nil end
+	if clean:sub(1, 1) ~= "{" then return nil end
 	local decoded = coerce_value(clean)
 	if decoded == PARSE_ERROR or type(decoded) ~= "table" then return nil end
 	local first = raw:find("%S")
 	local last = first + #clean - 1
-	if raw:sub(first, last) ~= clean then return nil end
 	local result = { first = first, last = last, members = {} }
 	local body = clean:sub(2, -2)
 	if trim(body) == "" then return result end
+	-- The value decoded, so its members do: none of them is refused below.
 	local fragments, spans = split_top_level_commas(body, true)
-	if not fragments then return nil end
 	for index, fragment in ipairs(fragments) do
 		local key, value, rhs = split_kv(fragment)
-		local segments = key and parse_key(key)
-		if not segments or not rhs or not value or value == "" then return nil end
 		local span = spans[index]
 		local value_first = first + span.first + #fragment - #rhs + #rhs:match("^%s*")
 		local value_last = value_first + #value - 1
-		if raw:sub(value_first, value_last) ~= value then return nil end
 		result.members[#result.members + 1] = {
-			segments = segments,
+			segments = parse_key(key),
 			first = first + span.first,
 			last = first + span.last,
 			value_first = value_first,
@@ -1024,6 +895,15 @@ function M.inline_member_spans(raw)
 		}
 	end
 	return result
+end
+
+--- Earliest position at which the string token opened at `first` can close. The
+--- first two quotes of a multiline string alone read as an empty string: its
+--- token closes with the third quote of a second run at the earliest.
+local function shortest_token_end(raw, first)
+	local opening = raw:sub(first, first + 2)
+	local multiline = opening == '"""' or opening == "'''"
+	return multiline and first + 5 or first
 end
 
 --- Describes one plain string token through the canonical decoder.
@@ -1035,8 +915,7 @@ function M.string_value_span(raw)
 	if not document or type(document.value) ~= "string" or shapes.strings[document] then return nil end
 	for key in pairs(document) do if key ~= "value" then return nil end end
 	local first = raw:find("%S")
-	if not first then return nil end
-	for last = first, #raw do
+	for last = shortest_token_end(raw, first), #raw do
 		local char = raw:sub(last, last)
 		if char == '"' or char == "'" then
 			local candidate = M.decode("value = " .. raw:sub(first, last))
@@ -1056,32 +935,26 @@ function M.array_element_spans(raw)
 	if not document or not shapes.arrays[document.value] then return nil end
 	for key in pairs(document) do if key ~= "value" then return nil end end
 	local first = raw:find("%S")
-	if not first or raw:sub(first, first) ~= "[" then return nil end
 	local last
-	for index = first + 1, #raw do
+	for index = first, #raw do
 		if raw:sub(index, index) == "]" then
 			local candidate, evidence = M.decode_with_shapes("value = " .. raw:sub(first, index))
 			if candidate and evidence.arrays[candidate.value] then last = index; break end
 		end
 	end
-	if not last then return nil end
-	local body = raw:sub(first + 1, last - 1)
-	local fragments, boundaries = split_top_level_commas(body, true)
-	if not fragments then return nil end
+	-- The array decoded, so each fragment holds one element, or none after a
+	-- trailing comma.
+	local fragments, boundaries = split_top_level_commas(raw:sub(first + 1, last - 1), true)
 	local result = { first = first, last = last, elements = {}, trailing = "" }
 	for index, fragment in ipairs(fragments) do
-		local parsed = M.decode("value = [" .. fragment .. "\n]")
-		if not parsed then return nil end
-		if #parsed.value == 0 then
-			if index ~= #fragments then return nil end
+		if #M.decode("value = [" .. fragment .. "\n]").value == 0 then
 			result.trailing = fragment
-		elseif #parsed.value == 1 then
+		else
 			result.elements[#result.elements + 1] = {
 				first = first + boundaries[index].first, last = first + boundaries[index].last,
 			}
-		else return nil end
+		end
 	end
-	if #result.elements ~= #document.value then return nil end
 	return result
 end
 
@@ -1090,47 +963,51 @@ end
 --- @return table|nil fields Field names mapped to canonical string token spans.
 function M.record_string_spans(raw)
 	if type(raw) ~= "string" then return nil end
-	local document, shapes = M.decode_with_shapes("value = [" .. raw .. "\n]")
-	if not document or #document.value ~= 1 or type(document.value[1]) ~= "table"
-		or shapes.arrays[document.value[1]] then return nil end
+	local document = M.decode("value = [" .. raw .. "\n]")
+	if not document or #document.value ~= 1 then return nil end
+	-- The record stands after the comments that lead it.
 	local first = 1
-	while first <= #raw do
+	while true do
 		local char = raw:sub(first, first)
 		if char:match("%s") then first = first + 1
-		elseif char == "#" then first = (raw:find("\n", first, true) or #raw) + 1
+		elseif char == "#" then first = raw:find("[\r\n]", first) + 1
 		else break end
 	end
 	if raw:sub(first, first) ~= "{" then return nil end
 	local last
-	for index = first + 1, #raw do
+	for index = first, #raw do
 		if raw:sub(index, index) == "}" and M.decode("value = " .. raw:sub(first, index)) then last = index; break end
 	end
-	if not last then return nil end
-	local fragments, boundaries = split_top_level_commas(raw:sub(first + 1, last - 1), true)
-	if not fragments then return nil end
 	local result = {}
+	local fragments, boundaries = split_top_level_commas(raw:sub(first + 1, last - 1), true)
 	for index, fragment in ipairs(fragments) do
-		local prefix = "[row]\n"
-		local scanned = RecordScanner.scan_records(prefix .. fragment, { quoted_headers = true })
-		if not scanned or #scanned.records ~= 1 then return nil end
+		local scanned = RecordScanner.scan_records(fragment)
+		-- An empty record may hold blanks, which are no field.
 		local record = scanned.records[1]
-		local segments = record.key_text and parse_key(record.key_text)
+		local segments = record and parse_key(record.key_text)
 		if segments and #segments == 1 then
 			local offset = 1
 			for line = 1, record.first - 1 do offset = offset + #scanned.lines[line].text + #scanned.lines[line].eol end
 			local text = scanned.lines[record.first].text
 			local _, _, rhs = RecordScanner.split_assignment(text)
 			local rhs_offset = offset + #text - #rhs
-			local finish = offset - 1
-			for line = record.first, record.last do finish = finish + #scanned.lines[line].text + #scanned.lines[line].eol end
-			local token = M.string_value_span((prefix .. fragment):sub(rhs_offset, finish))
+			-- Only comments can follow the value in its fragment.
+			local token = M.string_value_span(fragment:sub(rhs_offset))
 			if token then
-				local base = first + boundaries[index].first - #prefix + rhs_offset - 1
+				local base = first + boundaries[index].first + rhs_offset - 1
 				result[segments[1]] = { first = base + token.first - 1, last = base + token.last - 1 }
 			end
 		end
 	end
 	return result
+end
+
+--- Completes a message about a refused document with its line and reason.
+--- @param message string What was refused.
+--- @param detail string|nil The reason a decoder gave, when it has one.
+--- @return string
+function M.refusal(message, detail)
+	return detail and message .. " (" .. detail .. ")" or message
 end
 
 -- One preferences save decodes the same config.toml text 17 times across
@@ -1147,10 +1024,11 @@ local _document_memo = SourceMemo.new(DOCUMENT_MEMO_ENTRIES)
 --- Decodes a document with the established untagged Lua value model.
 --- @param content string TOML source.
 --- @return table|nil document
+--- @return string|nil detail The line and the reason of a refusal that has one.
 function M.decode(content)
 	-- A failed decode answers nil, which the memo repeats rather than keeps.
 	if type(content) ~= "string" then return decode_document(content) end
-	return (_document_memo.fetch(content, false, function() return decode_document(content) end))
+	return _document_memo.fetch(content, false, function() return decode_document(content) end)
 end
 
 --- Decodes exact source and retains parsed array identities and numeric tokens.
@@ -1160,23 +1038,24 @@ end
 --- @param content string TOML source.
 --- @return table|nil document
 --- @return table|nil shapes Source-bound arrays and unchanged scalar tokens.
+--- @return string|nil detail The line and the reason of a refusal that has one.
 function M.decode_with_shapes(content)
 	local function build()
 		local shapes = { arrays = {}, numbers = {}, strings = {} }
-		local document = decode_document(content, shapes)
-		if not document then return nil end
+		local document, detail = decode_document(content, shapes)
+		if not document then return nil, detail end
 		shapes.document = document
 		return shapes
 	end
-	local shapes
+	local shapes, detail
 	if type(content) == "string" then
 		-- The memo clones the document and its table-keyed receipts together,
 		-- so the copy's receipts name the copy's own tables.
-		shapes = _shape_memo.fetch(content, false, build)
+		shapes, detail = _shape_memo.fetch(content, false, build)
 	else
-		shapes = build()
+		shapes, detail = build()
 	end
-	if not shapes then return nil, nil end
+	if not shapes then return nil, nil, detail end
 	return shapes.document, shapes
 end
 

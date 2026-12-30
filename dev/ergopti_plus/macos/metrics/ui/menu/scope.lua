@@ -70,7 +70,6 @@ function M.new(options)
 			for key, value in pairs(values) do state[key] = value end
 			if not enabled and core.stop() ~= true then return false end
 			local native = clone(active.core)
-			native.options.encrypt, native.cipher_enabled = state.keystats_encrypt, state.keystats_encrypt
 			native.options.menubar, native.options.float = state.keystats_menubar_wpm, state.keystats_float_wpm
 			native.options.float_graph = state.keystats_float_graph
 			native.disabled_apps = clone(state.keystats_disabled_apps)

@@ -130,9 +130,11 @@ Test("field report: the Debug menu routes the row just before Tests (field-repor
 _TFR_RunsInApp() {
 	Folder := _TFR_Folder()
 	Session := 0
-	Events := []
+	Events := [], Held := []
+	; The first step answers once the second run was refused: a run that ends before that
+	; is no longer busy (red once on a loaded host).
 	Runners := Map(
-		"network", (Spec, Done) => Done.Call("pass", ["ok"], _TFR_Report()),
+		"network", (Spec, Done) => Held.Push(Done),
 		"composer", (Spec, Done) => Done.Call("fail", ["probe_fail"]))
 	try {
 		Session := _TFR_Session(Folder, Runners)
@@ -150,6 +152,8 @@ _TFR_RunsInApp() {
 		Again := Session.SubmitInApp(Map(), &Busy)
 		AssertFalse(IsObject(Again), "a second run is refused while one goes on")
 		AssertEqual("busy", Busy)
+		Assert(_TFR_WaitUntil(() => Held.Length), "the first step starts")
+		Held[1].Call("pass", ["ok"], _TFR_Report())
 		Done := Run["dir"] . "\" . Session.Spec["files"]["done"]
 		Assert(_TFR_WaitUntil(() => FileExist(Done) != ""), "the run writes its done marker")
 		AssertEqual("pass", JsonParse(FSReadUtf8Exact(Run["dir"] . "\01_field_network.json"))["verdict"])

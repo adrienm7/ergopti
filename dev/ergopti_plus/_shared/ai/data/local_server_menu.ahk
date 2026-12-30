@@ -40,10 +40,8 @@ LocalServerMenuHost(BaseUrl) {
  * @returns {String} The label.
  */
 LocalServerMenuLabelOf(Servers, Id, Verdict) {
-	Named := (Verdict is Map) ? Verdict.Get("server", "") : ""
-	if (Named is String) && Named != "" && (Servers.Get(Named, 0) is Map)
-		return Servers[Named]["label"]
-	return Servers[Id]["label"]
+	Named := (Verdict is Map) ? Verdict.Get("server", Id) : Id
+	return Servers[Servers.Get(Named, 0) is Map ? Named : Id]["label"]
 }
 
 /**
@@ -67,7 +65,6 @@ LocalServerMenuRows(Options) {
 		Label := LocalServerMenuLabelOf(Options["servers"], Id, Verdict) . " 🖥️ — " . LocalServerMenuHost(Verdict["base_url"])
 		if Verdict["status"] == "needs_key"
 			Label := Fmt.Call("menu.llm.local_servers.needs_key", Label)
-		Active := Options["active"]
 		Rows.Push(Map("label", Label,
 			"checked", _LocalServerMenuActive(Options, Id),
 			"items", _LocalServerMenuItems(Options, Id, Verdict)))

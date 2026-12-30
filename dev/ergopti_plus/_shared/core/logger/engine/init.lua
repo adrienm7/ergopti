@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Logger Core (Shared)
 --- DESCRIPTION:
---- Platform-neutral logger core shared by all Ergopti+ drivers. Provides the
+--- Platform-neutral logger core shared by all Ergoptia drivers. Provides the
 --- canonical log-line formatter, ring buffer, severity level filter, and the
 --- eight variants (debug/trace/done/info/start/success/warn/error) as specified
 --- in apps/ergoptia/src/_shared/core/logger/data/SPEC.md.
@@ -582,8 +582,7 @@ local function emit_record(exempt, variant, module_name, msg, ...)
 	if variant == "error" and _error_observer then
 		-- Swallowed like a sink failure: the logging call cannot log about itself,
 		-- and must complete whatever a driver callback does
-		local ok = pcall(_error_observer, tostring(module_name), tostring(msg), body)
-		if not ok then end
+		pcall(_error_observer, tostring(module_name), tostring(msg), body)
 	end
 	return line
 end

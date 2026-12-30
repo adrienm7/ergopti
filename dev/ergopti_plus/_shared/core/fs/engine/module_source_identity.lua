@@ -19,11 +19,9 @@ local function normalize(source, directory)
 	-- The ordinary Windows Lua loader emits drive-qualified @file sources.
 	-- Preserve that root exactly; drive-relative sources still need an anchor.
 	local drive = separators ~= "/" and path:match("^%a:/") or nil
-	local absolute = drive ~= nil or path:sub(1, 1) == "/"
-	if not absolute then
+	if not drive and path:sub(1, 1) ~= "/" then
 		if type(directory) ~= "string" or directory:sub(1, 1) ~= "/" or directory:find("%z") then return nil end
 		path = directory:gsub("[" .. separators .. "]", "/") .. "/" .. path
-		absolute = true
 	end
 	local root = drive or "/"
 	if drive then path = path:sub(#drive + 1) end
@@ -31,16 +29,16 @@ local function normalize(source, directory)
 	for part in path:gmatch("[^/]+") do
 		if part == "." then
 			-- A normal loader's explicit current-directory component adds no name.
-		elseif part == ".." and #parts > 0 and parts[#parts] ~= ".." then
+		elseif part == ".." then
+			-- Every path is anchored here, so there is nothing above the root.
+			if #parts == 0 then return nil end
 			parts[#parts] = nil
-		elseif part == ".." and absolute then
-			return nil
 		else
 			parts[#parts + 1] = part
 		end
 	end
 	if #parts == 0 then return nil end
-	return "@" .. (absolute and root or "") .. table.concat(parts, "/")
+	return "@" .. root .. table.concat(parts, "/")
 end
 
 --- Derives an exact relative sibling from a known native module's file suffix.
@@ -50,7 +48,7 @@ end
 --- @return string|nil
 local function sibling_source(source, suffix, sibling, directory)
 	local normalized = normalize(source, directory)
-	if normalized == nil or type(suffix) ~= "string" or suffix == ""
+	if normalized == nil or type(suffix) ~= "string"
 		or type(sibling) ~= "string" or sibling == "" then return nil end
 	local marker = "/" .. suffix
 	local path = normalized:sub(2)

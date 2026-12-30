@@ -148,7 +148,7 @@ LegacyRename_MigrateStartupFolder(Folder, OldExe, NewExe, Approval) {
 		if Arguments != "" || !_StartupShortcutTargetMatches(Target, Expected)
 			continue
 		if Name != LegacyName {
-			FileCreateShortcut(NewExe, Link, Directory, "", "Ergopti login startup")
+			FileCreateShortcut(NewExe, Link, Directory, "", StartupShortcutDescription())
 			if !StartupShortcutOwned(Link, NewExe, "", Directory)
 				throw Error("The login shortcut '" . Name . "' was not retargeted")
 			LoggerInfo("Rename", "The login shortcut '{1}' now starts '{2}'.", Name, NewExe)

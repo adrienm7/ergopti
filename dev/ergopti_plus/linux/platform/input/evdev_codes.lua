@@ -8,7 +8,7 @@
 --- named.
 ---
 --- WHY THIS EXISTS:
---- Capture used to scrape text, so the hook recognised keys by the STRING
+--- Capture used to scrape text, so the hook recognized keys by the STRING
 --- `libinput` and `evtest` printed — "KEY_LEFTSHIFT", "KEY_BACKSPACE". Reading
 --- the device directly means there is no string: the kernel reports a number.
 --- Those numbers were already written down once, as file-locals inside a reader
@@ -102,8 +102,8 @@ M.MODIFIER_OF = {
 -- ==============================================
 -- ==============================================
 
---- Codes named individually because something synthesises them rather than only
---- recognising them. The injector emits Backspace to erase a trigger, so it
+--- Codes named individually because something synthesizes them rather than only
+--- recognizing them. The injector emits Backspace to erase a trigger, so it
 --- needs the number, and a second literal 14 in that file is the duplication
 --- this module exists to prevent. The four arrows are named for the prediction
 --- engine, which moves the tooltip's active prediction with them: Up and Left
@@ -169,8 +169,8 @@ M.CONTROL_NAME_OF = {
 }
 
 --- The KEY_* spelling of a code, for log lines and for the physical-key callback
---- that used to receive one from the text parser. Built from the two tables
---- above rather than written a third time.
+--- that used to receive one from the text parser. The control keys take theirs
+--- from the table above rather than being written a second time.
 local _key_name_of = nil
 
 --- Returns the KEY_* name for a code, or nil when this driver has no name for it.
@@ -178,12 +178,9 @@ local _key_name_of = nil
 --- @return string|nil
 function M.key_name(code)
 	if not _key_name_of then
+		-- Named one by one: MODIFIER_OF collapses left and right into one word,
+		-- and the physical-key callback wants them apart.
 		_key_name_of = {}
-		for c, modifier in pairs(M.MODIFIER_OF) do
-			-- Recover the constant's own spelling: MODIFIER_OF collapses left and
-			-- right into one word, and the physical-key callback wants them apart.
-			_key_name_of[c] = "KEY_" .. modifier:upper()
-		end
 		_key_name_of[M.KEY_LEFTSHIFT]  = "KEY_LEFTSHIFT"
 		_key_name_of[M.KEY_RIGHTSHIFT] = "KEY_RIGHTSHIFT"
 		_key_name_of[M.KEY_LEFTCTRL]   = "KEY_LEFTCTRL"
@@ -194,7 +191,7 @@ function M.key_name(code)
 		_key_name_of[M.KEY_RIGHTMETA]  = "KEY_RIGHTMETA"
 		_key_name_of[M.KEY_CAPSLOCK]   = "KEY_CAPSLOCK"
 		for c, name in pairs(M.CONTROL_NAME_OF) do
-			if not _key_name_of[c] then _key_name_of[c] = "KEY_" .. name:upper() end
+			_key_name_of[c] = "KEY_" .. name:upper()
 		end
 	end
 	return _key_name_of[code]

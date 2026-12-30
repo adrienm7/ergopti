@@ -1,5 +1,5 @@
 {
-	"_comment": "Maps every point of TODO-tests-windows.md « To confirm on the Windows PC » to the Windows field run evidence that decides it. Each unchecked TODO line carries <!-- field-point: <id> --> on its first line. A check names a step of diagnostics/data/field_run_steps.json (the driver's field run, run in-app by Débogage › « Lancer le field report (tous les tests) » and by tools/dev/collect-windows-field-report.ps1). A point with no check states why no field run step decides it (not_testable); a point with checks may state the remainder a person still checks. The in-app report lists each step with the points it decides (diagnostics/ui/field_check/field_report.ahk); tools/dev/field-todo-summary.py --os windows gives one verdict per point (docs/tooling/windows-field-report-coverage.md); tools/test/test-field-todo-summary.cjs fails when a TODO line has no entry or an entry names a missing step.",
+	"_comment": "Maps every point of TODO-tests-windows.md « To confirm on the Windows PC » to the Windows field run evidence that decides it. Each unchecked TODO line carries <!-- field-point: <id> --> on its first line. A check names a step of diagnostics/data/field_run_steps.json (the driver's field run, run in-app by Débogage › « Lancer le field report (tous les tests) » and by tools/dev/field-report/collect-windows-field-report.ps1). A point with no check states why no field run step decides it (not_testable); a point with checks may state the remainder a person still checks. The in-app report lists each step with the points it decides (diagnostics/ui/field_check/field_report.ahk); tools/dev/field-report/field-todo-summary.py --os windows gives one verdict per point (docs/tooling/windows-field-report-coverage.md); tools/test/test-field-todo-summary.cjs fails when a TODO line has no entry or an entry names a missing step.",
 	"schema": 1,
 	"todo": {
 		"file": "TODO-tests-windows.md",
@@ -118,6 +118,24 @@
 			"title": "Ergopti+ ★ key",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: the ★ key, its hotstring and AltGr+Shift typed on a real keyboard."
+		},
+		{
+			"id": "new_catalogue_actions",
+			"title": "New actions of the catalogue: clicks, scrolling, windows, power, radios",
+			"checks": [],
+			"not_testable": "Needs a person at the machine: the actions move real windows, end the session, put the machine to sleep and switch its radios. The commands and their order are unit-tested."
+		},
+		{
+			"id": "workflow_action_values",
+			"title": "Workflow steps with a value",
+			"checks": [],
+			"not_testable": "A person chooses each value in the editor and watches the step act on a real desktop; the model, the nested runs, the approval and the page are tested on `_shared/tests/corpus/workflows/` and in a browser."
+		},
+		{
+			"id": "menu_row_entries",
+			"title": "Menu rows named by their entry",
+			"checks": [],
+			"not_testable": "A person binds rows of a live tray and reads the refusal once an entry is gone; the names, the runs and the refusals are unit-tested on the shared corpus and on the real menu builders."
 		},
 		{
 			"id": "user_workflows",
@@ -357,6 +375,18 @@
 			"not_testable": "Needs a person at the PC: the three hosts and the window's choices; the rules pass in the live check backspace-restore-rules."
 		},
 		{
+			"id": "magic_key_space",
+			"title": "Space after the magic key: added, taken back by a sign, Backspace and Enter",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: Word, Edge, Notepad, a chat and Windows Terminal typed into."
+		},
+		{
+			"id": "typed_sums",
+			"title": "Result after « = »: typed after a sum, undone by Backspace, none for a date or a version",
+			"checks": [],
+			"not_testable": "A field run types no text: a person types sums in a real editor, a browser and a chat, and reads the result, the decimal sign and what Backspace leaves."
+		},
+		{
 			"id": "one_shot_modifiers",
 			"title": "One-shot modifiers",
 			"checks": [],
@@ -472,6 +502,12 @@
 			"title": "Remote authentication with IBM and Google",
 			"checks": [],
 			"not_testable": "Needs real IBM and Google accounts and their token services, which no run may use."
+		},
+		{
+			"id": "held_click_elevated",
+			"title": "A click held by a gesture, released in front of an elevated window",
+			"checks": [],
+			"not_testable": "Needs a person at the PC: a click held by a touchpad gesture, then an elevated window put in front through an administrator prompt."
 		},
 		{
 			"id": "incremental_swipes",
@@ -739,9 +775,9 @@
 		},
 		{
 			"id": "requalify_cohorts",
-			"title": "Requalify the key-combination and updater cohorts",
+			"title": "Requalify the key-combination cohort",
 			"checks": [],
-			"not_testable": "Needs the CI lane's generated inputs and a resealed cohort, run by the cohort tools, not the field run."
+			"not_testable": "Needs the CI lane's generated inputs, run by the cohort tool, not the field run."
 		},
 		{
 			"id": "updater_install",
@@ -754,12 +790,6 @@
 			"title": "api.github.com blocked: Atom fallback",
 			"checks": [],
 			"not_testable": "Needs a person at the PC: api.github.com blocked on the PC; field_network reaches it as any host."
-		},
-		{
-			"id": "exe_details",
-			"title": "File details of a CI-built executable",
-			"checks": [],
-			"not_testable": "Needs a person at the PC: a CI-built exe's Properties dialog read."
 		},
 		{
 			"id": "github_issue_signed_in",
@@ -800,19 +830,19 @@
 			"id": "signpath_application",
 			"title": "SignPath application",
 			"checks": [],
-			"not_testable": "An account action of the maintainer, not a driver behaviour."
+			"not_testable": "An account action of the maintainer, not a driver behavior."
 		},
 		{
 			"id": "update_signing_key",
 			"title": "Update-signing key",
 			"checks": [],
-			"not_testable": "An account action of the maintainer and a release, not a driver behaviour."
+			"not_testable": "An account action of the maintainer and a release, not a driver behavior."
 		},
 		{
 			"id": "virustotal_submissions",
 			"title": "VirusTotal, Defender and vendor submissions",
 			"checks": [],
-			"not_testable": "An account action of the maintainer with vendors, not a driver behaviour."
+			"not_testable": "An account action of the maintainer with vendors, not a driver behavior."
 		},
 		{
 			"id": "tester_followups",
@@ -824,13 +854,13 @@
 			"id": "appimage_retest",
 			"title": "/retest on appimage.github.io#10422",
 			"checks": [],
-			"not_testable": "A GitHub action of the maintainer, not a driver behaviour."
+			"not_testable": "A GitHub action of the maintainer, not a driver behavior."
 		},
 		{
 			"id": "screen_reader_previews_switch",
 			"title": "Screen-reader switch of the previews",
 			"checks": [],
-			"not_testable": "Needs a person at the PC: Narrator and NVDA heard with the row ticked and unticked."
+			"not_testable": "Needs a person at the PC: Narrator and NVDA heard with the row checked and unchecked."
 		},
 		{
 			"id": "typography_while_typing",
@@ -938,13 +968,13 @@
 			"id": "real_scene_clips",
 			"title": "Re-record the film's Real scene clips",
 			"checks": [],
-			"not_testable": "A screen recording made with the installed driver, a maintainer task rather than a driver behaviour."
+			"not_testable": "A screen recording made with the installed driver, a maintainer task rather than a driver behavior."
 		},
 		{
 			"id": "studio_speed_bounds",
 			"title": "Studio speed bounds measured on a quiet PC",
 			"checks": [],
-			"not_testable": "A measurement of the Studio tests on a quiet PC, not a driver behaviour."
+			"not_testable": "A measurement of the Studio tests on a quiet PC, not a driver behavior."
 		},
 		{
 			"id": "layout_dll_signing",
@@ -956,7 +986,7 @@
 			"id": "msvc_native_rebuild",
 			"title": "Rebuild the native binaries with MSVC",
 			"checks": [],
-			"not_testable": "A rebuild in the official MSVC environment by the maintainer, not a driver behaviour."
+			"not_testable": "A rebuild in the official MSVC environment by the maintainer, not a driver behavior."
 		},
 		{
 			"id": "provider_flags_live_key",
@@ -968,13 +998,13 @@
 			"id": "plain_language_ja_zh",
 			"title": "Japanese and Chinese plain language read by a native speaker",
 			"checks": [],
-			"not_testable": "A native speaker's judgement of the Studio catalogue, not a driver behaviour."
+			"not_testable": "A native speaker's judgment of the Studio catalogue, not a driver behavior."
 		},
 		{
 			"id": "optimot_download",
 			"title": "Optimot downloaded, then typed",
 			"checks": [],
-			"not_testable": "A person installs the layout from the layout manager and types its dead keys and locked modes; the greyed row and the download are unit-tested."
+			"not_testable": "A person installs the layout from the layout manager and types its dead keys and locked modes; the grayed row and the download are unit-tested."
 		}
 	]
 }

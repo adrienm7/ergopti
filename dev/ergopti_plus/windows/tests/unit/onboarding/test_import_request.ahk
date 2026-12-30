@@ -108,3 +108,36 @@ _TOIR_CommitCarriesTheAnswer() {
 }
 Test("onboarding import: the commit carries the answer to the reloaded driver (onboarding-import)",
 	_TOIR_CommitCarriesTheAnswer)
+
+_TOIR_OnlyARefusalIsLogged() {
+	Kept := _TOIR_Store(), Broken := _TOIR_Store(true)
+	Failure := "The import answer could not be stored"
+	AssertEqual(0, _OBLOG_Count(_OBLOG_Capture(() => Kept.Record(1)), Failure), "a stored answer reports nothing")
+	AssertEqual(1, _OBLOG_Count(_OBLOG_Capture(() => Broken.Record(1)), Failure), "a lost answer is logged")
+}
+Test("onboarding import: only a refused store is logged (onboarding-import)", _TOIR_OnlyARefusalIsLogged)
+
+_TOIR_Level(Lines, Level, Text) {
+	Count := 0
+	for Line in Lines
+		if InStr(Line, Level) && InStr(Line, Text)
+			Count += 1
+	return Count
+}
+
+; The log is all that says why the wizard's import did or did not appear.
+_TOIR_OpeningIsTraced() {
+	Lines := _OBLOG_Capture(() => OnboardingImportRequest_OpenPending((*) => true, () => true))
+	AssertEqual(1, _TOIR_Level(Lines, "START", "Opening the import asked for in the setup wizard"))
+	AssertEqual(1, _TOIR_Level(Lines, "SUCCESS", "Import dialog opened."))
+	AssertEqual(0, _TOIR_Level(Lines, "ERROR", "could not be opened"))
+	Lines := _OBLOG_Capture(() => OnboardingImportRequest_OpenPending((*) => false, () => true))
+	AssertEqual(1, _TOIR_Level(Lines, "ERROR",
+		"The import dialog asked for in the setup wizard could not be opened."))
+	AssertEqual(0, _TOIR_Level(Lines, "SUCCESS", "Import dialog opened."))
+	Stuck := _TOIR_Store(false, true)
+	Stuck.Record(1)
+	Lines := _OBLOG_Capture(() => Stuck.Take())
+	AssertEqual(1, _TOIR_Level(Lines, "ERROR", "The pending import could not be cleared, so it is not opened."))
+}
+Test("onboarding import: the opening and its refusals are logged (onboarding-import)", _TOIR_OpeningIsTraced)

@@ -22,17 +22,16 @@ HotstringsScopeDelayRecommendations(Mode, Features, Groups, Inherited) {
 			|| !(Groups is Array) || !HasMethod(Inherited, "Call")
 		throw TypeError("Hotstring scope delay planning requires its actual owners.")
 	Recommendations := [], Seen := Map()
-	Seen.CaseSense := "On"
 	for Group in Groups {
 		if !(Group is Map) || !(Group.Get("id", 0) is String) || Group["id"] == ""
 				|| !(Group.Get("sections", 0) is Array)
-				|| !(Group.Get("bundled", -1) is Integer)
+				|| !(Group.Get("bundled", "") is Integer)
 				|| !(Group["bundled"] == 0 || Group["bundled"] == 1)
 			throw TypeError("Hotstring scope delay group is malformed.")
 		Id := Group["id"]
 		if Seen.Has(Id)
 			throw ValueError("Hotstring scope delay group is duplicated.")
-		Seen[Id] := true
+		Seen[Id] := Id
 		for Section in Group["sections"] {
 			if !(Section is String) || Section == ""
 				throw TypeError("Hotstring scope delay section is malformed.")
@@ -83,7 +82,7 @@ HotstringsSectionDefaultDelay(Features, Group, Section) {
 	return Seconds
 }
 
-/** Matches the same bundled section identity as shared hotstrings.languages. */
+/** Matches the same bundled section identity as shared hotstrings.languages; nothing when no row has it. */
 _HotstringsScopeSectionFeature(Features, Group, Section) {
 	Wanted := StrReplace(Group, "_")
 	for Entry in Features {
@@ -92,8 +91,7 @@ _HotstringsScopeSectionFeature(Features, Group, Section) {
 		Path := Entry["section"]
 		if SubStr(Path, 1, StrLen("hotstrings.")) == "hotstrings."
 				&& StrReplace(SubStr(Path, StrLen("hotstrings.") + 1), "_") == Wanted
-				&& Entry.Get("id", "") == Section && Entry.Get("default", 0) is Map
+				&& Entry.Has("id") && Entry["id"] == Section && Entry.Get("default", 0) is Map
 			return Entry
 	}
-	return 0
 }

@@ -52,6 +52,14 @@ helpers.describe("core.fs.adapters.file_system: classified reads and create-only
 			helpers.assert_nil(content)
 			helpers.assert_eq(status, "error", "a missing path prefix is not a creatable final-name absence")
 
+			-- Another program's file, on a machine that never had it (karabiner-never-installed).
+			for path, expected in pairs({ [missing_parent] = "absent", [absent] = "absent", [dangling] = "error",
+				[directory] = "error", [inaccessible] = "error" }) do
+				content, status = adapter.read_optional(path)
+				helpers.assert_nil(content)
+				helpers.assert_eq(status, expected, path)
+			end
+
 			fixture.HOST_RMDIR(directory)
 			fixture.HOST_RMDIR(root)
 		end)

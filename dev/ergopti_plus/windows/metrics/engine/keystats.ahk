@@ -100,6 +100,9 @@ class Keystats {
     static today_log_date   := ""
     static rollover_pending := 0
     static data_sql_receipt := 0
+    ; The purge whose rows are still in this device's files, "" when none is
+    ; (privacy/ledger_purge.ahk). state.json holds it.
+    static ledger_purge := ""
     ; Ownership latch for the multi-batch midnight transaction. It prevents
     ; an ingest timer from starting a second rollover while the first one is
     ; still draining/rotating yesterday's durable JSONL file.
@@ -402,6 +405,7 @@ KL_AppendLine(path, line) {
 #Include journal/io.ahk
 
 
+#Include journal/ledger_version.ahk
 #Include journal/sql_append.ahk
 
 
@@ -550,7 +554,9 @@ KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset,
     static ShutdownClosingTypes := Map("app_switch", true, "window_switch", true, "roi_snapshot", true)
     filtered := false
     try {
-        if !FrozenClosing && !(Keystats._shutting_down && ShutdownClosingTypes.Has(entry["type"]))
+        ; A purge names no window, and the one in front does not decide it.
+        Purge := entry["type"] = "system_event" && entry.Has("utc") && entry["action"] == KLMaintenance.TOMBSTONE_ACTION
+        if !FrozenClosing && !Purge && !(Keystats._shutting_down && ShutdownClosingTypes.Has(entry["type"]))
             filtered := MF_ShouldFilter()
     } catch {
         ; Module not loaded or error — fail closed (treat as filtered) so sensitive
@@ -641,9 +647,6 @@ KL_AppendLog(entry, &RejectedBySuspend := false, PublishGuard := unset,
 		; A supplied guard may synchronously reenter, replace an owner, or alter
 		; the row. Check its immutable preimage after that call, before allocating.
 		if FrozenClosing && !_KL_IsFrozenSessionClose(entry, FrozenClose, PublishCommit?)
-			return false
-		if (entry["type"] == "new_trigger_candidate" || entry["type"] == "trigger_halflife")
-			&& !KL_Roi_AdmitTextEntry(entry)
 			return false
 		KL_AssignStableEventId(entry)
 		if FrozenClosing && !_KL_IsFrozenSessionClose(entry, FrozenClose, PublishCommit?, true)
@@ -1014,7 +1017,10 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 
 #Include privacy/vault.ahk
 #Include privacy/text_cipher.ahk
+#Include privacy/text_migration_sql.ahk
+#Include privacy/text_migration_check.ahk
 #Include privacy/text_migration.ahk
+#Include privacy/vault_keeper.ahk
 #Include ../adapters/transfer_files.ahk
 #Include transfer/transfer.ahk
 #Include transfer/backup.ahk
@@ -1033,6 +1039,7 @@ KL_LogLlmAccepted(prediction_text, app_name, all_predictions, chosen_index) {
 #Include journal/ingest.ahk
 
 #Include journal/rollover.ahk
+#Include journal/next_driver.ahk
 
 KL_MidnightCheck() {
     global _ConfigDir
@@ -1044,6 +1051,7 @@ KL_MidnightCheck() {
         KL_Hook_SplitContextAtMidnight(Keystats.today_log_date)
         KL_DayRollover()
     }
+    KL_VaultKeeper_Tick()
     KL_Backup_Daily(KL_MetricsDirFor(_ConfigDir), _ConfigDir)
 }
 
@@ -1063,16 +1071,22 @@ KL_MidnightCheck() {
 ; ======================================
 ; ======================================
 
+; The ledger ready for its first or next batch. Its heading is written whole or not at all,
+; and a part of one, left by a first start that was cut, is written again: a batch after half
+; a statement would make the whole history unreadable.
 KL_BootstrapDataSql() {
-    if FileExist(Keystats.data_sql_path) {
-		return KL_AdmitExistingDataSql()
-	}
     header := "-- ergopti metrics — device " . Keystats.device_id
-        .  " — schema_version " . KeystatsConst.SCHEMA_VERSION . "`n"
+        .  " — schema_version " . LEDGER_VERSION . "`n"
         .  "-- This file is APPEND-ONLY. Do not edit by hand.`n"
         .  "-- The launcher rebuilds db.sqlite from this file on demand.`n"
         .  "PRAGMA foreign_keys = OFF;`n"
-    try FileAppend(header, Keystats.data_sql_path, "UTF-8")
+    if FileExist(Keystats.data_sql_path) {
+        ; Only a file shorter than the heading is read: a history can be very large.
+        Written := FSSize(Keystats.data_sql_path) < StrPut(Chr(0xFEFF) . header, "UTF-8") ? FSRead(Keystats.data_sql_path) : 0
+        if !(Written is String) || Written == header || !(Written == SubStr(header, 1, StrLen(Written)))
+            return KL_AdmitExistingDataSql()
+    }
+    try KL_WriteAtomic(Keystats.data_sql_path, header)
     catch as err {
         try LoggerError("Keystats", "Could not create data.sql: {1}", err.Message)
         return false
@@ -1114,6 +1128,8 @@ KL_Init(metrics_dir, DeferIngest := false) {
     KL_ResolvePaths(metrics_dir, Keystats.device_id)
     KL_MkdirP(Keystats.by_device_dir)
     KL_MkdirP(KL_ResolveTmpdir() . "ergopti_metrics\" . Keystats.device_id)
+    _KL_Clean("the journal state", KL_ForgetTypedState.Bind(Keystats.state_json_path))
+    _KL_CleanLeft(metrics_dir)
     KL_EnsureGitignore()
     KL_WriteDeviceJson(obj)
     ; The metrics vault's file sits at the folder's root, shared by every
@@ -1134,6 +1150,7 @@ KL_Init(metrics_dir, DeferIngest := false) {
 		}
 		_KL_JournalLeave(RecoveryScope)
 	}
+	KL_EndTornRecord(Keystats.today_log_path)
 
     ; Harden next_event_id against id reuse: never trust state.json alone. A
     ; Reload mid-burst can leave the persisted counter lagging the true max id
@@ -1219,6 +1236,9 @@ KL_Init(metrics_dir, DeferIngest := false) {
 		; replays it, so only a refused timer on a running boot is a failure.
 		if !KL_Mig_RequestPostureSync(KL_MIG_BOOT_DELAY_MS) && !KLMigration.paused
 			throw Error("at-rest posture sync could not be scheduled")
+		; A purge a stop interrupted, or an older version left to the readers, is finished.
+		if Keystats.ledger_purge != ""
+			KL_LedgerPurge_Arm(KL_MIG_BOOT_DELAY_MS)
 	} catch as Err {
 		try KL_TimerGroupStop(Keystats,
 			["_initial_ingest_timer", "_ingest_timer", "_midnight_timer"],
@@ -1306,7 +1326,52 @@ KL_LiveStop() {
 			Keystats.lifecycle_generation += 1
 		}
 	} finally Critical(PreviousCritical)
+	; Metrics that are off keep no typed word of a dead driver in the temporary folder.
+	; The dashboards' own snapshots stay, as the history they show does.
+	KLPF_InitializeCleanup()
+	KL_Backup_ArmWhileOff(RTrim(Keystats.metrics_dir, "\"))
+	LoggerInfo("Keystats", "Metrics are off: the files dead drivers left are removed, the history and its dashboards' snapshots stay.")
 	return true
+}
+
+/**
+ * Removes what a start with the metrics on removes, when they are off: what a stopped driver
+ * left of the typed words, and what an older version kept in this computer's state. The
+ * history stays.
+ * @param MetricsDir {String} The metrics folder.
+ */
+KL_CleanWhileOff(MetricsDir) {
+	if !DirExist(MetricsDir)
+		return
+	_KL_CleanLeft(MetricsDir)
+	KL_Backup_ArmWhileOff(MetricsDir, KL_MIG_BOOT_DELAY_MS)
+	Host := KL_HostSignature()
+	loop files MetricsDir . "\by_device\*", "D" {
+		Device := KL_JsonDecode(FSRead(A_LoopFileFullPath . "\device.json"))
+		; Another computer writes its own state.
+		if Device is Map && Device.Get("host_signature", "") == Host {
+			_KL_Clean("by_device\" . A_LoopFileName . "\state.json", KL_ForgetTypedState.Bind(A_LoopFileFullPath . "\state.json"))
+			if KL_LedgerPurge_WaitsWhileOff(A_LoopFileFullPath, MetricsDir)
+				KL_LedgerPurge_ArmWhileOff(MetricsDir)
+		}
+	}
+}
+
+; What a stopped driver left in the metrics folder and beside the saved copies.
+_KL_CleanLeft(MetricsDir) {
+	_KL_Clean("the cut imports", KL_Transfer_ReapImports.Bind(MetricsDir))
+	_KL_Clean("the saved copies", KLPF_ReapLeftCopies.Bind(MetricsDir))
+}
+
+; Runs one clean-up. One that fails keeps neither the others nor the journal from going on.
+; @param Name {String} What it cleans, for the log.
+; @param CleanFn {Func} Answers false when something is left.
+_KL_Clean(Name, CleanFn) {
+	try {
+		if CleanFn.Call() == false
+			throw Error("a file is in use")
+	} catch as Err
+		LoggerError("Keystats", "The clean-up of {1} failed ({2}).", Name, Err.Message)
 }
 
 /** Emits shutdown stage resources without including event contents or foreground context. */
@@ -1406,8 +1471,12 @@ KL_Stop(Token := 0) {
 	    ; pending drain, and there is no next tick left to defer to. Looped because
 	    ; each pass drains at most INGEST_BATCH_LINES and the RAM-only queue is only
 	    ; flushed once the reader reaches EOF, so a backlog has to be walked out.
-		IngestComplete := false
-	    loop KeystatsConst.SHUTDOWN_INGEST_MAX_PASSES {
+		LeftToNext := KL_NextDriverIngests()
+		if LeftToNext
+			try LoggerInfo("Keystats", "The next driver ingests today.log from byte {1}: its last events are on the disk.",
+				Keystats.today_log_offset)
+		IngestComplete := LeftToNext
+	    loop LeftToNext ? 0 : KeystatsConst.SHUTDOWN_INGEST_MAX_PASSES {
 	        ingest_result := KL_IngestOnce(true, false, Scope.Token)
 	        ; A rollover result carries no "eof" key — nothing left to walk either way.
 			if !ingest_result["ok"] {
@@ -1420,7 +1489,7 @@ KL_Stop(Token := 0) {
 	            break
 			}
 	    }
-		StateSaved := KL_SaveState()
+		StateSaved := LeftToNext || KL_SaveState()
 		_KL_StopTimingMark("ingest_and_state", Timing)
 		HandleClosed := KL_CloseTodayFh(Scope.Token)
 		_KL_StopTimingMark("handle", Timing)

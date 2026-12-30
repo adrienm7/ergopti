@@ -80,6 +80,11 @@ local OWNED_CONFIG_HOME = "~/Library/Application Support/" .. OWNED_FOLDER
 local OWNED_CONFIG_DIR = OWNED_CONFIG_HOME .. "/" .. AppDirs.owned_runtime.macos_user_config_folder
 local SUPPORT_HOME = "~/" .. AppDirs.macos.support_relative
 
+local FORMER_RUNTIME_DIRS = {}
+for index, name in ipairs(AppDirs.owned_runtime.macos_former_system_folder_names) do
+	FORMER_RUNTIME_DIRS[index] = "/Library/Application Support/" .. name
+end
+
 --- Everything the owned runtime puts on disk. The runtime directory and the
 --- launchd labels are the ones the Swift installer writes
 --- (OwnedRuntimeCoreServiceOwner.swift); the CLI and Console names are the
@@ -89,6 +94,9 @@ local SUPPORT_HOME = "~/" .. AppDirs.macos.support_relative
 --- and never the user's ~/.config/karabiner.
 M.OWNED = {
 	RUNTIME_DIR = OWNED_RUNTIME_DIR,
+	-- The folders of the runtimes before the application-named one, which the
+	-- install's administrator shell retires (UninstallWorker.swift formerFolders).
+	FORMER_DIRS = FORMER_RUNTIME_DIRS,
 	CLI = OWNED_RUNTIME_DIR .. "/bin/ergoptia_remap_cli",
 	CORE_SERVICE = OWNED_RUNTIME_DIR .. "/Ergoptia-Remap-Core.app/Contents/MacOS/Ergoptia-Remap-Core",
 	CONSOLE = OWNED_RUNTIME_DIR .. "/Ergoptia-Remap-Console.app/Contents/MacOS/Ergoptia-Remap-Console",

@@ -107,14 +107,6 @@ local function read_file(path)
 	return require("core.fs.engine.regular_file_reader").read_source(path)
 end
 
---- The folder part of a path.
---- @param path string|nil
---- @return string|nil
-local function dirname(path)
-	if type(path) ~= "string" then return nil end
-	return path:match("^(.*)/[^/]*$")
-end
-
 --- The folders and files the page lists and opens by id.
 --- @param schema table
 --- @return table
@@ -776,7 +768,7 @@ local function perform(session, action, state, context)
 				require("core.i18n.engine.i18n").get(documents.schema.share_policy.notice_key), action.day_log == true).text }
 	end
 	if action.action == "day_log" then
-		-- Opt-in: ticking collects and redacts today's log; unticking drops it
+		-- Opt-in: ticking collects and redacts today's log; unchecking drops it
 		local DayLogHost = require("diagnostics.engine.healthcheck.day_log")
 		if not action.enabled then
 			DayLogHost.discard(session.snapshot)
@@ -809,7 +801,6 @@ local function perform(session, action, state, context)
 		cancel_probes(session)
 		if _session ~= session or revision ~= _action_revision then return nil end
 		archive_cleanup_metadata(session)
-		session.detailed = action.detailed
 		local revision = (session.snapshot.export_revision or 1) + 1
 		session.snapshot = M.build_snapshot(state, action.detailed, action.extensive)
 		session.snapshot.export_revision = revision
@@ -868,10 +859,7 @@ function M.on_message(payload, state, context)
 		if _session ~= previous or revision ~= _action_revision then return nil end
 		cancel_probes(previous)
 		if _session ~= previous or revision ~= _action_revision then return nil end
-		local session = {
-			epoch    = epoch,
-			detailed = false,
-		}
+		local session = { epoch = epoch }
 		_session = session
 		session.snapshot = M.build_snapshot(state, false)
 		if _session ~= session or require("core.ui.ui.webview_manager").current_epoch("healthcheck") ~= epoch then return nil end

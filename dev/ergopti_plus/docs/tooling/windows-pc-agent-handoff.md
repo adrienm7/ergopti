@@ -135,7 +135,7 @@ readable through `archive/2026-10-31/<branch>`. Then:
 
 - Dev 3852b250 (1 November, 02:30 UTC), from the latest PC pushes:
   `tools/test/test-config-key-literals.cjs` now counts 18 hand-typed config
-  keys in `windows/keyboard/engine/keys/combinations.ahk` (0 allowed) and 25 in
+  keys in `packages/features/keyboard/src/windows/engine/keys/combinations.ahk` (0 allowed) and 25 in
   `windows/shortcuts/ui/menu/shortcuts.ahk` (22 allowed): use the generated
   `ConfigKey`/`ConfigLeaf` constants. `tools/test/test-duplicate-constant-names.cjs`:
   `WINDOW_MS` gained a copy in `packages/services/metrics/src/windows/engine/perf/hotpath_profiler.ahk`, and its
@@ -201,13 +201,13 @@ readable through `archive/2026-10-31/<branch>`. Then:
   compile-time directive cannot read it, so either drop the URL from the comment
   or give the gate a reviewed exemption for that one directive.
   `tools/test/test-config-key-literals.cjs` counts 7 hand-typed config keys in
-  `windows/keyboard/engine/keys/combinations.ahk` against a baseline of 1: use the
+  `packages/features/keyboard/src/windows/engine/keys/combinations.ahk` against a baseline of 1: use the
   generated `ConfigKey`/`ConfigLeaf` constants.
 - Three new assignable actions are `hs,linux` (`run_command`, `open_path`) and
   `hs` (`run_apple_shortcut`, macOS only) in `actions.toml`
   (`feat/actions-command-path-shortcut`). Their Windows half, under
   AutoHotkey: (1) `run_command` (kind `command`, versioned JSON pinned by
-  `_shared/tests/corpus/action_parameters/user_action_vectors.json`): run the
+  `packages/features/actions/tests/common/unit/parameters/user_action_vectors.json`): run the
   line with `cmd.exe /d /s /c` (or PowerShell, decide and document) hidden,
   bounded by `[gestures] run_command_timeout_ms` and
   `[limits] user_action_output_bytes`, exit code logged, first stderr line
@@ -292,7 +292,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   before section 5 can be checked the same way.
 - The macOS and Linux CI timing: the release preflight now writes the run's
   lane, job and per-step elapsed tables into its job summary
-  (`tools/ci/run-timing.cjs --step-summary`); nothing to do on the PC, but the
+  (`tools/ci/verdicts/run-timing.cjs --step-summary`); nothing to do on the PC, but the
   Windows lane's slowest steps are read there from now on.
 - Thinking off (the TODO item is closed on macOS and Linux): the generic names
   are split (`*-r1*`, `*think*`, `*reasoning*` send nothing; `*qwen3*`,
@@ -321,7 +321,7 @@ downloaded again`). Ollama deletes that layer before it reports the
     `_shared/core/text/engine/number_policy.lua` `MAX_TIMER_DELAY_MS` does; replay
     `_shared/tests/corpus/timer/delay_ceiling_vectors.json` in an AHK test.
   - Build the key-chord policy on Windows from
-    `_shared/tests/corpus/tap_hold/key_combination_chords.json` (the macOS and
+    `packages/features/tap-hold/tests/common/unit/tap_hold/key_combination_chords.json` (the macOS and
     Linux replay is `_shared/tests/lua/core/key_combination_chords_contract.lua`),
     with an AHK test replaying the same cases.
   - Item 109, branded debug GUI: still blocked while AHK 2.0.26 has no
@@ -337,7 +337,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   check with a clear refusal (keeping the native fallback); check the Windows
   PowerShell 5.1 version at start and refuse in words; pin `curl.exe` (an own
   SHA-256-checked copy; SYS is the noted alternative). When a row is done, set
-  its `status` to `done` and run `node tools/codegen/codegen-owned-runtimes.cjs`.
+  its `status` to `done` and run `node tools/codegen/network/codegen-owned-runtimes.cjs`.
   The Windows rows still need an AHK spawn reader in
   `tools/test/lib/spawned-tools.cjs` before the inventory test checks them.
 - Shared config template (PAR-73, 2026-10-31): `windows/_generated/config_template.toml`
@@ -370,7 +370,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   `test_local_server_panel_view_preparation.ahk`. (7) `LocalServerPortsDescriptor`
   accepts the `vllm`/`tabbyapi` descriptors and ignores the `fingerprint` key.
 - Layout catalogue in a source run (2026-10-31): `LayoutCatalogue_Refresh`
-  (`windows/layouts/engine/keylayout/catalogue_refresh.ahk`) still shows
+  (`packages/layout/layouts/src/windows/engine/keylayout/catalogue_refresh.ahk`) still shows
   the shipped registry whenever `Updater_IsLocalSource()` is true. Port the
   macOS/Linux rule: in a source run, run
   `git --no-optional-locks -C <registry folder> status --porcelain --untracked-files=all -- .`
@@ -400,15 +400,15 @@ downloaded again`). Ollama deletes that layer before it reports the
   `tests/unit/platform/input/dispatch/test_hotpath_per_segment_threshold.ahk`. The
   `slow_child_is_reported_with_its_parent_and_the_parent_is_not_billed` case
   fails on today's code.
-- PAR-63, the rest of the 2026-10-18 test items (Windows only): behaviour tests
+- PAR-63, the rest of the 2026-10-18 test items (Windows only): behavior tests
   for the dynamic hotstrings (each rule family, the dates, and a replay of every
   case of `_shared/tests/corpus/dynamic_hotstrings/prefix_vectors.json` rather
   than today's subset), then move the root runners `windows/tests/run_*.ahk` to
   `windows/tests/runners/` with their `#Include` paths and every caller
   (`package.json` scripts, `tools/test/*.cjs`, the Windows CI lane, the docs
   that name them).
-- PAR-76 R23: rewrite `windows/layouts/engine/keylayout/parser.ahk` to
-  the canonical form `_shared/layouts/engine/composer/keylayout.lua` reads (this also
+- PAR-76 R23: rewrite `packages/layout/layouts/src/windows/engine/keylayout/parser.ahk` to
+  the canonical form `packages/layout/layouts/src/common/engine/composer/keylayout.lua` reads (this also
   closes the ".keylayout raw grammar" note above), and replay
   `_shared/tests/corpus/keylayout/` whole.
 - Keystats rename, the Windows test spellings: `windows/tests/unit/modules/keystats/test_keylogger_fire_publication_owner.ahk`
@@ -419,10 +419,7 @@ downloaded again`). Ollama deletes that layer before it reports the
   `test_buffer_snapshot_publication_owner.ahk`, and the `[keylogger]` section
   of `windows/tests/unit/core/text/toml/test_reader_publication.ahk`. Rename
   to `keystats` unless `[keylogger]` there pins a real retired section a
-  migration still reads; then say so in a comment. The macOS-only leftover is
-  the compiled comment of `macos/apps/Encryptor.app/Contents/Resources/Scripts/main.scpt`
-  (its `main.applescript` source already says keystats); it needs `osacompile`
-  on a Mac, not the PC.
+  migration still reads; then say so in a comment.
 - Config policy items 33 and 42 (Windows): the cleanup (`windows/settings/engine/migration/unused_keys.ahk`)
   still cannot offer bare root keys nor an unknown `[[x]]` generation, which the
   Lua engine does (`_shared/settings/engine/migration/unused_keys.lua`, pinned by
@@ -437,7 +434,7 @@ downloaded again`). Ollama deletes that layer before it reports the
 
 Branch `feat/field-report-analysis-3` (171d233f76, 33c3091d9b and the protocol
 fix after them). Nothing below ever ran under AutoHotkey or `pwsh`; the JS and
-meta tests pin names, not behaviour. Run, in order:
+meta tests pin names, not behavior. Run, in order:
 
 1. Parse and the full AHK suite: `core/logger/engine/perf_budget.ahk`,
    `ai/engine/prediction/request_latency.ahk` (included by `prediction_exec.ahk`,
@@ -447,7 +444,7 @@ meta tests pin names, not behaviour. Run, in order:
 2. A prediction with Ollama and one with an API provider: the log carries
    `LLM request: kind=local|remote provider=… family=… outcome=ok in N ms.`,
    and `Over budget: llm.… took …` only past `[budgets]`.
-3. Start `tools/dev/run-windows-dev.ps1`; the log shows `Developer field run
+3. Start `tools/dev/run-app/run-windows-dev.ps1`; the log shows `Developer field run
 ready (3 step(s)).` and `build/field-run/ready.json` names the driver's pid.
 4. Run `collect-windows-field-report.ps1` (Windows PowerShell 5.1, then
    `pwsh`): `field_run/` holds `accepted.json`, `01_field_boot_cost.json`,
@@ -550,12 +547,12 @@ registry emulation tests over it.
 
 ## .keylayout raw grammar (31 October)
 
-The Lua reader (`_shared/layouts/engine/composer/keylayout.lua`), the Python converter and
+The Lua reader (`packages/layout/layouts/src/common/engine/composer/keylayout.lua`), the Python converter and
 the web composer now read single-quoted attribute values and refuse a tag of
 an element they walk (`key`, `keyMap`, `action`, `when`…) that their grammar
 cannot read, instead of skipping it and losing keys. Two fixtures pin it in
 `_shared/tests/corpus/keylayout/edge_cases.json` (the last two vectors).
-`windows/layouts/engine/keylayout/parser.ahk` needs the same two
+`packages/layout/layouts/src/windows/engine/keylayout/parser.ahk` needs the same two
 rules and a test replaying those vectors.
 
 ## Seven more local AI servers (31 October)
@@ -567,7 +564,7 @@ count the old catalogue and will go red until they read it:
 `test_local_server_panel_view_preparation.ahk` (4 and 5 orders, 4 providers).
 Make them read the catalogue, then run the local servers panel once.
 
-## Constants, colours and identifiers left for AutoHotkey (31 October)
+## Constants, colors and identifiers left for AutoHotkey (31 October)
 
 The cloud finished the Lua, JS, shell, tools and Swift parts of PAR-79 to PAR-83
 (branch `fix/todo-final-p3-constants`). What is left needs AutoHotkey:
@@ -576,14 +573,14 @@ The cloud finished the Lua, JS, shell, tools and Swift parts of PAR-79 to PAR-83
   `tools/test/timer-literal-baseline.json`. Read `TimingsGet`/`TimingsGetSec`
   and shrink the baseline.
 - PAR-81: `windows/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk` and `webview.ahk` in
-  `tools/lint/hex-literal-baseline.json` (shrink with
+  `tools/lint/baselines/hex-literal-baseline.json` (shrink with
   `node tools/lint/lint-conventions.js --update-hex-baseline`), from the
-  generated `windows/_generated/native_theme.ahk`. The 24 colours of
+  generated `windows/_generated/native_theme.ahk`. The 24 colors of
   `_shared/core/ui/data/tooltip/constants.toml` and `wpm_widget/constants.toml` stay
   literals until the three drivers' readers can resolve a theme token; that
-  change starts with the AHK reader. The hotstring TOML category colours are user
+  change starts with the AHK reader. The hotstring TOML category colors are user
   data and stay.
-- PAR-83: the AHK copies in `tools/lint/identifier-literal-baseline.json`, and
+- PAR-83: the AHK copies in `tools/lint/baselines/identifier-literal-baseline.json`, and
   `ollama_managed_files.ps1`, from `windows/_generated/identifiers.ahk` (no
   PowerShell copy is generated yet). Shrink with
   `node tools/test/test-repo-url-single-source.cjs --shrink`.
@@ -714,7 +711,7 @@ To do on the PC, after the Windows token exchange itself (the TODO's
    refused keys with their reasons) and the new `parse`/`requests` rows of
    `packages/services/ai/tests/common/unit/api_token_exchange_vectors.json` (the
    service-account rows build their key file from the test keys; the PEM
-   bodies are stored without armour, wrap them in their `label`).
+   bodies are stored without armor, wrap them in their `label`).
 4. Until then Windows keeps refusing `vertex` and `watsonx` with
    `menu.llm.api_provider_token_exchange_unavailable`, so the Linux change that
    makes the first screen action wait for its access token
@@ -734,10 +731,10 @@ them with a small limb division before it signs.
 
 Branch `feat/action-parity` ported catalogue actions to macOS and Linux and gave
 every row that misses an OS a localized `reason_<os>` (table in
-`_shared/shortcuts/data/actions/README.md`). These Windows rows point at an equivalent
+`packages/features/actions/catalog/README.md`). These Windows rows point at an equivalent
 today, but Windows could run them itself; each one is a row of `actions.toml`
 (add `ahk` to `platform`, drop its `reason_ahk`/`equivalent_ahk`) plus a handler
-in `windows/gestures/engine/actions.ahk`:
+in `packages/features/actions/src/windows/engine/actions.ahk`:
 
 - `home`, `end`, `page_up`, `page_down`: plain keystrokes (`emit_ahk_key`
   `Home`, `End`, `PgUp`, `PgDn`).

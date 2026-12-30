@@ -45,12 +45,12 @@ end
 --- @param request function JSON request/response boundary.
 --- @return table sqlite Simulated lsqlite3 capability over real SQLite.
 function M.new(request)
-	local sqlite = { OK = 0, ERROR = 1, BUSY = 5, LOCKED = 6, DONE = 101 }
+	local sqlite = { OK = 0, ERROR = 1, BUSY = 5, LOCKED = 6, CORRUPT = 11, NOTADB = 26, DONE = 101 }
 	local function call(operation, fields)
 		fields = fields or {}
 		fields.op = operation
 		local result = request(fields)
-		return result.ok and result.value or nil, result.error
+		return result.ok and result.value or nil, result.error, result.code
 	end
 	function sqlite.open(path)
 		local id = call("open", { path = path })
@@ -59,9 +59,9 @@ function M.new(request)
 		local function check() if closed then error("attempt to use closed sqlite database") end end
 		function db:exec(sql)
 			check()
-			local value, err = call("exec", { connection = id, sql = sql })
+			local value, err, code = call("exec", { connection = id, sql = sql })
 			detail = err or ""
-			return value or sqlite.ERROR
+			return value or code or sqlite.ERROR
 		end
 		function db:errmsg() return detail end
 		function db:nrows(sql)

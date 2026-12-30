@@ -96,7 +96,7 @@ table {
 	--col-current-width: 4rem;
 	--col-status-width: 8.75rem;
 	--col-actions-width: 14.375rem;
-	--col-num-width: 5.5rem;
+	--col-num-width: 6.25rem;
 	--col-name-min-width: 10em;
 	border-collapse: collapse;
 	min-inline-size: calc(
@@ -384,6 +384,8 @@ tbody tr.group .group-toggle {
 	display: inline-block;
 	font: inherit;
 	font-weight: 600;
+	/* Its text on the edge of the lines under it, the focus ring's room outside. */
+	margin-inline-start: -0.25rem;
 	padding: 0.125rem 0.25rem;
 	text-align: start;
 }
@@ -446,6 +448,10 @@ tbody tr.unavailable {
 tbody tr.group .reason {
 	color: var(--text-dim);
 	font-weight: 400;
+}
+
+/* Alone on its line, it starts on the edge of the group's name. */
+tr.group * + .reason {
 	margin-inline-start: 0.5rem;
 }
 

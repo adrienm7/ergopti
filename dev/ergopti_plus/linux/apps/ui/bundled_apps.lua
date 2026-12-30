@@ -79,9 +79,10 @@ local DEFAULT_DEPS = {
 		if not (status == true or status == 0) then return false end
 		local file = io.open(path, "wb")
 		if not file then return false end
-		file:write(text)
-		file:close()
-		return true
+		local written = file:write(text)
+		-- The last bytes leave the stream buffer at the close, where a full disk shows.
+		local closed = file:close()
+		return written ~= nil and closed == true
 	end,
 }
 
@@ -247,7 +248,7 @@ end
 -- ======================================
 -- ======================================
 
---- The provider rows: one per bundled app, labelled as on macOS.
+--- The provider rows: one per bundled app, labeled as on macOS.
 --- @param deps table|nil
 --- @return table rows
 function M.rows(deps)

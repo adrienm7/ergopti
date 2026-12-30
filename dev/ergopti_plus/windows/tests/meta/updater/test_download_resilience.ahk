@@ -8,7 +8,7 @@
 ;
 ; The G5 Guarantee requires that no background fetches proceed or complete
 ; while the driver is paused. Thus:
-; 1. The staging monitor MUST check A_IsSuspended and terminate the worker.
+; 1. The staging monitor MUST check the pause and terminate the worker.
 ; 2. The AHK completion callback must remain interruptible because disk work is
 ;    owned by the worker process, not protected by Critical on the hook thread.
 ; ==============================================================================
@@ -20,8 +20,8 @@ _G5UD_CheckDownloadPollGuards() {
 	Seg := _DriverFuncBody("_Updater_MonitorStagingWorker")
 	
 	Assert(Seg != "", "_Updater_MonitorStagingWorker must exist in updater.ahk")
-	Assert(InStr(Seg, "A_IsSuspended") > 0,
-		"_Updater_MonitorStagingWorker must check A_IsSuspended and abort (Garantie G5)")
+	Assert(InStr(Seg, "_Updater_IsPaused()") > 0,
+		"_Updater_MonitorStagingWorker must check the pause and abort (Garantie G5)")
 	Assert(InStr(Seg, "_Updater_CancelSelfUpdateForSuspend") > 0,
 		"the monitor backstop must route through the synchronous suspend-event owner")
 	Assert(InStr(Seg, "Critical(") = 0,

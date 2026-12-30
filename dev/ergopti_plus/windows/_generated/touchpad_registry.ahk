@@ -14,7 +14,7 @@
 ; backup exists.
 ; ==============================================================================
 
-; A function rather than a global initialiser so include ORDER cannot matter:
+; A function rather than a global initializer so include ORDER cannot matter:
 ; the first-run wizard reads it before gestures/engine/init.ahk runs. Each
 ; call returns fresh maps, so no caller can alter what another one reads.
 TouchpadRegistryData() {

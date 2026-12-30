@@ -48,7 +48,7 @@ local _layer = nil
 ---   notify = function(text), translate = function(key) -> text,
 ---   caret_steps = function(text) -> Backspaces it takes, is_blocked = function(entry) }
 function M.init(ports)
-	if _ports ~= nil then error("the hotstring reminder is already initialised", 2) end
+	if _ports ~= nil then error("the hotstring reminder is already initialized", 2) end
 	for _, name in ipairs({ "defer", "notify", "translate", "caret_steps", "is_blocked" }) do
 		if type(ports[name]) ~= "function" then error("the hotstring reminder needs the " .. name .. " port", 2) end
 	end

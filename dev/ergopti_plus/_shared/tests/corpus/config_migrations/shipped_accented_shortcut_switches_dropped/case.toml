@@ -5,4 +5,4 @@ description = "v28 drops the accented-letter shortcut switches: a letter written
 drivers = ["ahk", "linux"]
 outcome = "migrated"
 from_version = 27
-to_version = 31
+to_version = 32

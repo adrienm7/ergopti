@@ -31,7 +31,7 @@ includes.
 
 ## Developer mode
 
-`powershell -ExecutionPolicy Bypass -File tools\dev\run-windows-dev.ps1` (from
+`powershell -ExecutionPolicy Bypass -File tools\dev\run-app\run-windows-dev.ps1` (from
 the clone root, or `npm run dev:windows`) asks a running ErgoptiPlus to close,
 then runs this `Ergoptia.ahk` with AutoHotkey v2 x64 and the same `vendor\`
 helpers, AI runtimes and `%LOCALAPPDATA%\Ergoptia\paths.toml` as the exe. A saved

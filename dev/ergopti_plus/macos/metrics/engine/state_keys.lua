@@ -20,7 +20,6 @@
 
 local names = {
 	ENABLED = "keystats_enabled",
-	ENCRYPT = "keystats_encrypt",
 	FLOAT_COLORS = "keystats_float_colors",
 	FLOAT_GRAPH = "keystats_float_graph",
 	FLOAT_WPM = "keystats_float_wpm",

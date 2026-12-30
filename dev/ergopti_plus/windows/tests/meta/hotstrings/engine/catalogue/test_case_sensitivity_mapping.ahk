@@ -74,12 +74,12 @@ _A0720HS_ReloadPersonal(IsCaseSensitive) {
 	Section := "casemappingprobe"
 	SavedFeatures := Features
 	Features := Map("hotstrings", Map("personal", Map(Section, Map("enabled", true, "time_activation_seconds", 0))))
-	Data := Map("sections", Map(Section, Map("entries", [Map(
+	Data := Map("sections_order", [Section], "sections", Map(Section, Map("description", "", "entries", [Map(
 		"trigger", _A0720HS_TRIGGER, "output", "quiz", "is_word", true, "auto_expand", false,
 		"is_case_sensitive", IsCaseSensitive, "final_result", false, "is_case_sensitive_strict", false,
 		"priority", "")])))
 	try
-		ReloadPersonalSection(Data, Section, Map("enabled", true, "time_activation_seconds", 0))
+		_TPE_Reload(Data)
 	finally
 		Features := SavedFeatures
 }

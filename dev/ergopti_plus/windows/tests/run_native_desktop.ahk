@@ -30,7 +30,6 @@ global _NativeDesktopRunArguments := _NativeDesktopArguments(A_Args)
 global _AHK_DRY_RUN := _NativeDesktopRunArguments.DryRun
 global _AHK_ONLY_FILTER := _NativeDesktopRunArguments.Filter
 global _AHK_INTERACTIVE := true
-global _AHK_QUALIFICATION_PROFILE := ""
 
 ; A refused include must terminate instead of opening a headless error dialog.
 _NativeDesktopStartupError(Err, Mode) {
@@ -49,7 +48,7 @@ _TestResultsBeginRun()
 #Include ../core/text/engine/number.ahk
 #Include ../core/logger/engine/wall_clock.ahk
 #Include ../_generated/app_dirs.ahk
-#Include ../apps/engine/folders.ahk
+#Include ../core/fs/engine/app_folders.ahk
 #Include ../settings/engine/migration/legacy_folder_migration.ahk
 global _LogsDir := A_Temp . "\ergopti_test_logs\" . AppDirsFolderName() . "\"
 global _DefaultLogsDir := _LogsDir
@@ -74,6 +73,6 @@ global _DefaultLogsDir := _LogsDir
 
 ; Both complete test modules retain their original registrations and callbacks.
 #Include unit/diagnostics/adapters/test_console_window.ahk
-#Include unit/keyboard/engine/key_combinations/test_key_combinations.ahk
+#Include support/key_combinations_test.ahk
 
 RunTests()

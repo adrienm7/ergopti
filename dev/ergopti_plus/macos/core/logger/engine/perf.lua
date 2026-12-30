@@ -173,11 +173,9 @@ function M.report_all(logger)
 	if type(logger) ~= "function" then return end
 	for name, _ in pairs(_buckets) do
 		local r = M.report(name)
-		if r then
-			logger("perf",
-				"[%s] n=%d  mean=%.1fµs  p50=%.1fµs  p99=%.1fµs  max=%.1fµs  total=%.2fms",
-				name, r.count, r.mean_us, r.p50_us, r.p99_us, r.max_us, r.total_ms)
-		end
+		logger("perf",
+			"[%s] n=%d  mean=%.1fµs  p50=%.1fµs  p99=%.1fµs  max=%.1fµs  total=%.2fms",
+			name, r.count, r.mean_us, r.p50_us, r.p99_us, r.max_us, r.total_ms)
 	end
 end
 

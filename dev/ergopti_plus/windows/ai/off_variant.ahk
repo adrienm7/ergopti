@@ -119,6 +119,13 @@ AiOffVariant_ScheduleRefresh() {
 ; A failed selection leaves the next start on whichever graph is selected; the
 ; variant itself checks the configuration again at its own boot.
 _AiOffVariant_RefreshTimer(*) {
+	; This timer can interrupt a configuration write. The file cannot be saved until
+	; that write ends, which read as a read-only configuration: the snapshot looked
+	; out of date and the driver reloaded for nothing.
+	if ConfigMutationBusy() {
+		AiOffVariant_ScheduleRefresh()
+		return
+	}
 	try AiOffVariant_Refresh()
 	catch as Err
 		LoggerError("AiOffVariant", "Selecting the next start's AI graph failed: {1}.", Err.Message)
@@ -212,6 +219,7 @@ _AiOffVariant_TrayChild(Title, Handle := 0) {
 ; One "menu|section|depth|state|label" line per row, children after their parent.
 ; A child built at its first open is populated first, as opening it would.
 _AiOffVariant_Dump(Section, Handle, Depth) {
+	global AI_OFF_MF_SEPARATOR
 	MenuPopulation_OnInitPopup(Handle)
 	Lines := ""
 	loop TrayMenuHandleItemCount(Handle) {
@@ -219,6 +227,9 @@ _AiOffVariant_Dump(Section, Handle, Depth) {
 		Sub := TrayMenuSubmenuHandle(Handle, Position)
 		; A submenu's high byte counts its rows, so only its low flags are kept.
 		State := TrayMenuHandleItemState(Handle, Position) & (Sub ? 0xFF : 0xFFFF)
+		; Windows calls a separator greyed as well: only its kind is kept.
+		if !Sub && (State & AI_OFF_MF_SEPARATOR)
+			State := AI_OFF_MF_SEPARATOR
 		Lines .= "menu|" . Section . "|" . Depth . "|" . State . "|"
 			. TrayMenuHandleItemText(Handle, Position) . "`n"
 		if Sub
@@ -235,8 +246,10 @@ _AiOffVariant_Dump(Section, Handle, Depth) {
  */
 AiOffVariant_ReadSnapshot() {
 	Path := AiOffVariant_SnapshotPath()
-	if !FileExist(Path)
+	if !FileExist(Path) {
+		LoggerInfo("AiOffVariant", "No AI-off menu snapshot is recorded.")
 		return false
+	}
 	Snapshot := Map("prompt", [], "vision", [], "llm", [], "agent", [])
 	for Line in StrSplit(FSReadStrict(Path), "`n", "`r") {
 		if Line == ""
@@ -244,8 +257,12 @@ AiOffVariant_ReadSnapshot() {
 		Fields := StrSplit(Line, "|")
 		switch Fields[1] {
 			case "key":
-				if SubStr(Line, 5) != AiOffVariant_SnapshotKey()
+				Current := AiOffVariant_SnapshotKey()
+				if SubStr(Line, 5) != Current {
+					LoggerInfo("AiOffVariant", "The AI-off menu snapshot was recorded for « {1} », this start is « {2} ».",
+						SubStr(Line, 5), Current)
 					return false
+				}
 			case "n_predictions":
 				Snapshot["n_predictions"] := Integer(Fields[2])
 			case "prompt":
@@ -311,7 +328,6 @@ _AiOffVariant_Build(Rows, &Index, Depth, Path, LiveFn) {
 		}
 		RowPath := Path.Clone()
 		RowPath.Push(Row.label)
-		Live := false
 		if HasChildren {
 			Child := _AiOffVariant_Build(Rows, &Index, Depth + 1, RowPath, LiveFn)
 			Target.Add(Row.label, Child)
@@ -319,7 +335,11 @@ _AiOffVariant_Build(Rows, &Index, Depth, Path, LiveFn) {
 		} else {
 			Action := LiveFn.Call(RowPath)
 			Live := HasMethod(Action, "Call")
-			Target.Add(Row.label, Live ? Action : _AiOffVariant_Inert)
+			; A click during a configuration write waits for its end, as in the full menu.
+			if Live
+				TrayMenuAddCommand(Target, Row.label, Action)
+			else
+				Target.Add(Row.label, _AiOffVariant_Inert)
 		}
 		if Row.state & AI_OFF_MF_CHECKED
 			Target.Check(Position . "&")
@@ -342,7 +362,7 @@ _AiOffVariant_HasLiveRow(Child) {
 
 ; A greyed row never runs; the callback only satisfies Menu.Add.
 _AiOffVariant_Inert(*) {
-	throw Error("A greyed AI-off menu row was invoked.")
+	throw Error("A grayed AI-off menu row was invoked.")
 }
 
 /**

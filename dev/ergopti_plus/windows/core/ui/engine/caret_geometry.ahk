@@ -102,7 +102,6 @@ CaretGeomIsPlausible(Rect, Frame, MaxHeight) {
 CaretGeomToDriver(Rect, Monitors) {
 	MidY := Rect.Y + Rect.H / 2
 	Nearest := 0
-	NearestDistance := 0
 	for Monitor in Monitors {
 		P := Monitor.Physical
 		Distance := Max(P.X - Rect.X, 0, Rect.X - (P.X + P.W - 1))
@@ -193,10 +192,6 @@ class CaretGeomMemory {
 		if IsObject(Entry) && Learned == ""
 			this.Entries.Delete(Key)
 		return Learned
-	}
-
-	Order(Key, Layers) {
-		return CaretGeomOrderLayers(Layers, this.Learned(Key))
 	}
 
 	Remember(Key, Layer) {

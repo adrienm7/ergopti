@@ -35,8 +35,6 @@ M.IDLE_CPU_PERCENT_MAX = 3
 -- Timer sites of the idle window named as steps, and in the log.
 M.IDLE_TIMERS_REPORTED = 3
 M.IDLE_TIMERS_LOGGED = 8
--- Slowest boot stages written to the log.
-M.BOOT_STAGES_LOGGED = 3
 
 local PS = "/bin/ps"
 local MKFIFO = "/usr/bin/mkfifo"
@@ -92,7 +90,7 @@ end
 --- @param text any
 --- @return integer|nil kilobytes
 function M.parse_rss(text)
-	local value = tostring(text or ""):match("^%s*(%d+)%s*$")
+	local value = tostring(text):match("^%s*(%d+)%s*$")
 	return value and tonumber(value) or nil
 end
 
@@ -101,7 +99,7 @@ end
 --- @param site any Callback site "path:line" from the callback accounting.
 --- @return string name
 function M.timer_site_name(site)
-	local path, line = tostring(site or ""):match("^(.-%.lua):(%d+)$")
+	local path, line = tostring(site):match("^(.-%.lua):(%d+)$")
 	if not path then return "unknown" end
 	return NativePath.basename(path) .. ":" .. line
 end
@@ -219,6 +217,15 @@ end
 -- ==============================
 -- ==============================
 
+--- Reports a step. A passing one carries no value; a failed one says what is there.
+--- @param report table The field check's report.
+--- @param name string
+--- @param passed boolean
+--- @param left string|nil What a failed step found.
+local function step(report, name, passed, left)
+	if passed then report.step(name, PASS) else report.step(name, FAIL, left) end
+end
+
 --- A FIFO is classified without being opened, and neither append nor the atomic
 --- write opens it. ports.fifo() -> { dir, mode(path), exists(path), append(path,
 --- text), write(path, text) } over the driver's file system adapter.
@@ -228,7 +235,7 @@ function M.fifo_safety(ports, report, finish)
 	local fifo = dir .. "/pipe"
 	local function cleanup()
 		ports.exec(RM, { "-rf", dir }, TOOL_SECONDS, function(code)
-			report.step("fifo_cleanup", code == 0 and PASS or FAIL, code == 0 and nil or "left_behind")
+			step(report, "fifo_cleanup", code == 0, "left_behind")
 			finish()
 		end)
 	end
@@ -253,8 +260,8 @@ function M.fifo_safety(ports, report, finish)
 				report.step("fifo_append_refused", fs.append(fifo, "field run\n") == false and PASS or FAIL)
 				report.step("fifo_write_refused", fs.write(fifo, "field run\n") ~= true and PASS or FAIL)
 				local after_status, after_mode = fs.mode(fifo)
-				report.step("fifo_kept", after_status == "present" and after_mode == "named pipe" and PASS or FAIL,
-					after_status == "present" and nil or after_status)
+				local kept = after_status == "present" and after_mode == "named pipe"
+				step(report, "fifo_kept", kept, after_status)
 				-- A writer releases the reader, so nothing waits on the pipe.
 				ports.exec(SH, { "-c", ': > "$1"', "fifo_writer", fifo }, TOOL_SECONDS, function() cleanup() end)
 			end)
@@ -352,7 +359,7 @@ M.LOG_COUNTERS = { lease_bound = true, early_layout = true, db_locked = true, sh
 function M.parse_slow_summary(text)
 	local summary = { segments = {}, phases = {} }
 	local details = {}
-	for line in tostring(text or ""):gmatch("[^\n]+") do
+	for line in tostring(text):gmatch("[^\n]+") do
 		local name, count, own, worst = line:match("^segment (%S+) (%d+) ([%d.]+) ([%d.]+)$")
 		if name then
 			summary.segments[#summary.segments + 1] = { name = name, count = tonumber(count), own_ms = tonumber(own),

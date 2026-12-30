@@ -17,6 +17,9 @@
 ;   reminder.ahk — the reminder of a text typed by hand although a hotstring
 ;     produces it, asked before the dictionary.
 ;   ../typography/layer.ahk — the typography while typing, asked last of all.
+;   ../expander/magic_key_space.ahk — the space after a hotstring the magic key
+;     expanded, and what the next key does to it.
+;   ../expander/typed_sum.ahk — the result typed after the « = » of a sum.
 ;
 ; The personal-info pair is loaded from here rather than from the entry point so
 ; the provider is registered wherever the watcher is: the headless test harness
@@ -32,3 +35,5 @@
 #Include ../expander/reminder.ahk
 #Include ../../../dictionary/engine/layer.ahk
 #Include ../dynamic/typography/layer.ahk
+#Include ../expander/magic_key_space.ahk
+#Include ../expander/typed_sum.ahk

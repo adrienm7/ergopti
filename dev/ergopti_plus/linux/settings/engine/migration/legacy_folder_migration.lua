@@ -37,6 +37,7 @@ local M = {}
 local AppDirs = require("core.fs.engine.app_dirs")
 local Core = require("settings.engine.migration.legacy_folder_migration_core")
 local NativePath = require("core.fs.engine.native_path")
+local Rows = require("settings.engine.migration.legacy_folder_rows")
 local NoReplaceMove = require("core.fs.engine.no_replace_move")
 -- The installer bundles luv; without it a folder is reported as unlistable
 -- (so nothing is merged, and no link can be mistaken for a second folder).
@@ -196,8 +197,12 @@ local function move_clone(ctx)
 	if ports.exists(ctx.to) then
 		-- A newer former folder already gave this clone its place: the older copy
 		-- goes to the backup folder, its shortcut belongs to the newer one.
-		if ports.exists(ctx.backup) or not ports.make_dir(NativePath.dirname(ctx.backup)) then
+		if ports.exists(ctx.backup) then
 			report.kept[#report.kept + 1] = { from = ctx.from, to = ctx.backup, reason = "backup_exists" }
+			return
+		end
+		if not ports.make_dir(NativePath.dirname(ctx.backup)) then
+			report.kept[#report.kept + 1] = { from = ctx.from, to = ctx.backup, reason = "parent_unavailable" }
 			return
 		end
 		local saved, why = ports.rename(ctx.from, ctx.backup)
@@ -209,13 +214,22 @@ local function move_clone(ctx)
 		return
 	end
 	local launcher = ctx.from .. "/launch.sh"
-	local launcher_text = ports.exists(launcher) and ports.read(launcher) or nil
-	local desktop_text = ports.exists(ctx.desktop) and ports.read(ctx.desktop) or nil
-	local new_launcher = launcher_text and retarget(launcher_text, ctx.from, ctx.to)
-	local new_desktop = desktop_text and retarget(desktop_text, ctx.from, ctx.to)
 	local function keep(shortcut)
 		report.clones_kept[#report.clones_kept + 1] = { from = ctx.from, shortcut = shortcut }
 	end
+	local launcher_text, desktop_text
+	-- A file that is there but cannot be read may name the old folder: only an
+	-- absent one has nothing to follow the clone.
+	if ports.exists(launcher) then
+		launcher_text = ports.read(launcher)
+		if not launcher_text then return keep(launcher) end
+	end
+	if ports.exists(ctx.desktop) then
+		desktop_text = ports.read(ctx.desktop)
+		if not desktop_text then return keep(ctx.desktop) end
+	end
+	local new_launcher = launcher_text and retarget(launcher_text, ctx.from, ctx.to)
+	local new_desktop = desktop_text and retarget(desktop_text, ctx.from, ctx.to)
 	if (launcher_text and not new_launcher) or (desktop_text and not new_desktop) then
 		keep(desktop_text and not new_desktop and ctx.desktop or launcher)
 		return
@@ -234,7 +248,12 @@ local function move_clone(ctx)
 	end
 	if new_desktop and not ports.write(ctx.desktop, new_desktop) then
 		-- The shortcut still names the old folder: the clone goes back there.
-		ports.rename(ctx.to, ctx.from)
+		local back, back_error = ports.rename(ctx.to, ctx.from)
+		if not back then
+			-- The launcher keeps naming the new folder, which is where the clone is.
+			report.kept[#report.kept + 1] = { from = ctx.to, to = ctx.from, reason = "restore_failed", detail = back_error }
+			return
+		end
 		if new_launcher then ports.write(launcher, launcher_text) end
 		return keep(ctx.desktop)
 	end
@@ -280,38 +299,78 @@ function M.move_clones(data_home, report, ports, catalogue)
 	end
 end
 
+--- Settles the settings of the folders that moved: what a refused one names
+--- goes back, and a setting already stored for the same folder names its old
+--- path again.
+--- @param report table Core report; receives relocated, restored and kept rows.
+--- @param stored table Array of { row = { key, from, to }, holder } the store accepted.
+--- @param refused table Array of the ones it refused.
+--- @param returning table Set of the report rows that go back.
+--- @param store table adapters.storage (set).
+--- @param ports table Native effects.
+local function settle_refusals(report, stored, refused, returning, store, ports)
+	local function refuse(locator)
+		report.kept[#report.kept + 1] = { from = locator.holder.from or locator.holder.from_dir,
+			to = locator.holder.to or locator.holder.to_dir, reason = "refused", detail = locator.row.key }
+	end
+	-- Settings first: the storage they are written to may be among what goes back.
+	for _, locator in ipairs(stored) do
+		local held = Rows.held(report, locator.holder)
+		local leaves = #held > 0
+		for _, row in ipairs(held) do leaves = leaves and returning[row.entry] == true end
+		if leaves then
+			locator.reverted = store.set(locator.row.key, locator.row.from) == true
+			if not locator.reverted then refuse(locator) end
+		end
+	end
+	for _, locator in ipairs(refused) do
+		Rows.move_back(report, locator.holder, ports)
+		if locator.holder.from_dir then refuse(locator) end
+	end
+	for _, locator in ipairs(stored) do
+		-- What could not come back is still where it went: so is its setting.
+		if locator.reverted and #Rows.held(report, locator.holder) > 0 then
+			locator.reverted = store.set(locator.row.key, locator.row.to) ~= true
+		end
+		if not locator.reverted then report.relocated[#report.relocated + 1] = locator.row end
+	end
+end
+
 --- Points the bootstrap folder settings at where their folder moved.
 ---
---- A configuration or logs folder the user chose inside an old folder moved
---- with it, while storage.json still named the old path. When the setting
---- cannot be stored, the folder moves back to the path it names.
---- @param report table Core report; receives relocated and restored rows.
+--- A configuration or logs folder the user chose inside an old folder, or that
+--- old folder itself, moved while storage.json still named the old path. When
+--- the setting cannot be stored, what moved goes back to the path it names, and
+--- a setting already stored for the same folder names its old path again. A
+--- whole former folder also takes the bootstrap storage back with it, so the
+--- daemon must not start on it: the refusal is a failure and the next start
+--- retries.
+--- @param report table Core report; receives relocated, restored and kept rows.
+--- @param plan table The plan the report comes from.
 --- @param storage table|nil adapters.storage (get, set); loaded only after a move.
 --- @param ports table Native effects.
-local function follow_locators(report, storage, ports)
+local function follow_locators(report, plan, storage, ports)
 	report.relocated, report.restored = {}, report.restored or {}
-	if #report.moved + #report.backed_up == 0 then return end
+	if #report.moved + #report.backed_up + #report.removed == 0 then return end
 	-- Loaded after the moves: its path is the default folder that now holds
 	-- the moved storage.json.
 	local store = storage or require("core.fs.adapters.storage")
+	local stored, refused, returning = {}, {}, {}
 	for _, key in ipairs(require("settings.engine.paths").LOCATOR_STORAGE_KEYS) do
 		local value = store.get(key, nil)
-		local target, entry = nil, nil
-		if type(value) == "string" and value:sub(1, 1) == "/" then target, entry = Core.relocated(report, value) end
+		local target, holder = nil, nil
+		if type(value) == "string" and value:sub(1, 1) == "/" then target, holder = Core.relocated(report, value, plan) end
 		if target then
+			local locator = { row = { key = key, from = value, to = target }, holder = holder }
 			if store.set(key, target) then
-				report.relocated[#report.relocated + 1] = { key = key, from = value, to = target }
+				stored[#stored + 1] = locator
 			else
-				local back, why = ports.rename(entry.to, entry.from)
-				if back then
-					report.restored[#report.restored + 1] = { from = entry.to, to = entry.from }
-				else
-					report.kept[#report.kept + 1] = { from = entry.to, to = entry.from, reason = "restore_failed",
-						detail = why }
-				end
+				refused[#refused + 1] = locator
+				for _, held in ipairs(Rows.held(report, holder)) do returning[held.entry] = true end
 			end
 		end
 	end
+	settle_refusals(report, stored, refused, returning, store, ports)
 end
 
 --- Runs the migration and prepares the cache folder.
@@ -321,9 +380,10 @@ function M.run(options)
 	options = options or {}
 	local config_paths = options.config_paths or require("settings.engine.paths")
 	local ports = options.ports or M.native_ports()
-	local report = Core.apply(M.plan(config_paths, options.cloner_catalogue), ports)
+	local plan = M.plan(config_paths, options.cloner_catalogue)
+	local report = Core.apply(plan, ports)
 	M.move_clones(config_paths.data_home(), report, ports, options.cloner_catalogue)
-	follow_locators(report, options.storage, ports)
+	follow_locators(report, plan, options.storage, ports)
 	report.failures = Core.failures(report)
 	-- The updater sends a conditional request only when its cache folder exists
 	-- and never creates it from the event loop, so boot creates it here.

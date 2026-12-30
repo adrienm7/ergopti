@@ -55,7 +55,7 @@ local KDE_TYPE = " --file kioslaverc --group 'Proxy Settings' --key ProxyType 2>
 local KDE_PAC = " --file kioslaverc --group 'Proxy Settings' --key 'Proxy Config Script' 2>/dev/null"
 
 --- KDE ProxyType values.
-local KDE_KINDS = { ["1"] = "manual", ["2"] = "pac", ["3"] = "discovery", ["4"] = "env" }
+local KDE_KINDS = { ["1"] = "manual", ["2"] = "pac", ["3"] = "discovery" }
 
 --- The real collaborators.
 --- @return table
@@ -68,10 +68,10 @@ local function native()
 			if not ok then return nil end
 			if command == GNOME_MODE or command == GNOME_PAC then
 				local value, refusal = require("core.text.engine.gvariant_string").decode(output)
-				if value == nil then error(refusal, 0) end
+				if value == nil then error(refusal) end
 				return value
 			end
-			return ((output or ""):gsub("%s+$", ""))
+			return output and (output:gsub("%s+$", ""))
 		end,
 		has_command = function(name) return require("core.process.adapters.shell_runner").has_command(name) end,
 		http_get = function(url, headers, options, callback)
@@ -82,8 +82,6 @@ local function native()
 		end,
 		-- The origins the managed Ollama daemon contacts, and the shared selection rules.
 		ollama_origins = function() return require("core.network.engine.route_origins").client("ollama") end,
-		-- The sign-in relay the daemon's start probes ({ergoptia.docs}/design/proxy-auth-relay.md).
-		relay = function() return require("core.network.engine.proxy_auth_relay") end,
 		selection = function(receipt)
 			local policy, reason = require("core.network.engine.proxy_policy").load()
 			if not policy then return nil, reason end
@@ -97,9 +95,7 @@ local function native()
 			local raw = handle:read("*a")
 			local closed = handle:close()
 			if type(raw) ~= "string" or not closed then return nil end
-			local ok, defaults = pcall(Json.decode, raw)
-			if not ok then return nil end
-			local sources = require("updater.engine.release_sources").resolve(defaults)
+			local sources = require("updater.engine.release_sources").resolve(Json.decode(raw))
 			return sources and sources.feed_url or nil
 		end,
 	}
@@ -109,13 +105,8 @@ end
 --- @param deps table
 --- @return table { kinds = string, pac_url = string|nil }
 function M.read_settings(deps)
-	local kinds, seen, pac_url = {}, {}, nil
-	local function add(kind)
-		if not seen[kind] then
-			seen[kind] = true
-			kinds[#kinds + 1] = kind
-		end
-	end
+	local kinds, pac_url = {}, nil
+	local function add(kind) kinds[#kinds + 1] = kind end
 	local ok, environment = pcall(deps.environment)
 	if ok and type(environment) == "table" then
 		for _, value in pairs(environment) do
@@ -134,7 +125,7 @@ function M.read_settings(deps)
 	end
 	for _, reader in ipairs(KDE_READERS) do
 		if deps.has_command(reader) then
-			local kind = KDE_KINDS[tostring(deps.exec(reader .. KDE_TYPE) or "")]
+			local kind = KDE_KINDS[deps.exec(reader .. KDE_TYPE)]
 			if kind == "pac" then
 				add("kde_pac")
 				local script = deps.exec(reader .. KDE_PAC)
@@ -214,9 +205,9 @@ function M.new(deps)
 		local steps = {}
 		local function finish_request(result)
 			if type(result) == "table" and result.ok == true then
+				local status = math.floor(tonumber(result.status) or 0)
 				steps.tls = { state = "pass", value = "trusted" }
-				steps.transfer = { state = (tonumber(result.status) or 0) < 400 and "pass" or "fail",
-					value = "http_" .. tostring(math.floor(tonumber(result.status) or 0)) }
+				steps.transfer = { state = status < 400 and "pass" or "fail", value = "http_" .. tostring(status) }
 			else
 				local token = M.failure_token(result)
 				steps.tls = token == "certificate" and { state = "fail", value = "certificate" }
@@ -283,7 +274,7 @@ function M.new(deps)
 
 	--- Probes the relay the plan selected for the registry, as the daemon's start
 	--- does: not needed, required with its scheme, or a closed refusal.
-	-- Partial test collaborators keep the real binding.
+	-- The sign-in relay the daemon's start probes ({ergoptia.docs}/design/proxy-auth-relay.md).
 	local Binding = deps.relay and deps.relay() or require("core.network.engine.proxy_auth_relay")
 	local function relay_probe(upstream, callback)
 		local policy = Binding.load()

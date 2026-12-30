@@ -11,6 +11,7 @@
 
 local helpers = require("tests.helpers")
 local Manifest = require("tests.test_manifest")
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
 
 -- Built from parts so this file does not match its own search.
 local REMOVAL = "-u " .. "LUA_CPATH"
@@ -20,7 +21,7 @@ helpers.describe("native child interpreters keep the admitted C module path", fu
 		helpers.assert_true(#Manifest > 400, "the scan must see the whole suite, saw " .. #Manifest)
 		local offenders = {}
 		for _, module_name in ipairs(Manifest) do
-			local path = helpers.driver_root() .. "/" .. module_name:gsub("%.", "/") .. ".lua"
+			local path = DriverTests.path(helpers.driver_root(), module_name)
 			local file = assert(io.open(path, "rb"))
 			local source = assert(file:read("*a"))
 			assert(file:close())

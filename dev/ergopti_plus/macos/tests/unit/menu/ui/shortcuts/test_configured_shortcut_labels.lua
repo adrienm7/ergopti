@@ -125,7 +125,8 @@ helpers.describe("real script-action catalogue projection", function()
 				local bytes = assert(file:read("*a")); assert(file:close())
 				return assert(Json.decode(bytes))
 			end
-			local expected = read("tests/corpus/menus/script_action_original_catalogue_projection.json").locales[language].rows
+			local projection = read("tests/corpus/menus/script_action_original_catalogue_projection.json")
+			local expected = projection.locales[language].rows
 			-- The projection keeps product names as placeholders, as the catalogue does.
 			local ProductNames = require("core.i18n.engine.product_names")
 			for _, row in ipairs(expected) do row[2] = ProductNames.fill(row[2]) end
@@ -143,7 +144,8 @@ helpers.describe("real script-action catalogue projection", function()
 			local actions = require("gestures.engine.actions")
 			local script = require("shortcuts.engine.script_control")
 			helpers.assert_eq(script.ACTIONS, actions.SG_NAMES)
-			helpers.assert_eq(#script.ACTIONS, 849)
+			helpers.assert_eq(#script.ACTIONS, projection.entries_per_locale)
+			helpers.assert_eq(#expected, projection.entries_per_locale, "every action has its row")
 			for index, row in ipairs(expected) do
 				helpers.assert_eq(script.ACTIONS[index], row[1], "genuine catalogue order " .. index)
 				helpers.assert_true(row[1] ~= "-" and row[1] ~= "--", "original catalogue has no retired token")

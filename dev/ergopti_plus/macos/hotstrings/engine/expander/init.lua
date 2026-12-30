@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Keymap Core
 --- DESCRIPTION:
---- Core engine for Ergopti+. Initializes the central eventtap loop, manages
+--- Core engine for Ergoptia. Initializes the central eventtap loop, manages
 --- the typing buffer, and routes interactions to the Registry, LLM Bridge, and
 --- Expander. This module is the single source of truth for all keymap defaults.
 ---
@@ -22,6 +22,7 @@ local text_utils = require("core.text.engine.utils")
 local ComposedText = require("keyboard.engine.composed_text")
 local LlmContext = require("ai.engine.api.context")
 local EventProvenance = require("diagnostics.adapters.event_provenance")
+local EventTapGate = require("keyboard.adapters.event_tap_gate")
 local KeyboardGeometry = require("platform.input.keyboard_geometry")
 local ControlSentinels = require("hotstrings.engine.expander.control_sentinels")
 local SelftestGate = require("hotstrings.engine.expander.selftest_gate")
@@ -33,6 +34,7 @@ local Logger     = require("core.logger.engine.logger")
 local Keycodes   = require("platform.input.keycodes")
 local Manifest   = require("menu.engine.manifest_reader")
 local HotstringCore = require("hotstrings.engine.matcher.engine")
+local DelayRules = require("hotstrings.engine.matcher.delay_rules")
 local TextSender = require("platform.input.text_sender")
 local AppFilter  = require("ai.engine.prediction.app_filter")
 
@@ -42,6 +44,7 @@ local LLMBridge  = require("ai.engine.bridge")
 local DictionaryLayer = require("dictionary.engine.dictionary_layer")
 local HotstringReminder = require("hotstrings.engine.expander.reminder")
 local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
+local MagicKeySpace = require("hotstrings.engine.matcher.magic_key_space")
 local CoreStateM = require("hotstrings.engine.expander.state")
 local TerminatorReplay = require("hotstrings.engine.expander.terminator_replay")
 local TemplateRuntime = require("hotstrings.engine.template.runtime")
@@ -53,7 +56,7 @@ local Perf       = require("core.logger.engine.perf")
 local HotPath    = require("metrics.engine.perf.hotpath_profiler")
 local KeystrokeIntegrity = require("core.logger.engine.keystroke_integrity")
 local KeyEventHealth = require("core.logger.engine.key_event_health")
-local UnicodeCarrier = require("clipboard.adapters.unicode_carrier")
+local UnicodeCarrier = require("platform.input.unicode_carrier")
 local EventClock = require("core.events.clock")
 local CapsLockChordEvidence = require("keyboard.engine.keys.capslock_chord_evidence")
 local HidDiagnosticMailbox = require("diagnostics.engine.hid_diagnostic_mailbox")
@@ -109,6 +112,8 @@ M.DELAY_KEY_TO_CATEGORY = {
 M.DEFAULT_STATE = {
 	keymap                      = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_ENABLED),
 	repeat_key_enabled          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_REPEAT_KEY_ENABLED),
+	magic_key_space_enabled     = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_MAGIC_KEY_SPACE_ENABLED),
+	typed_sums_enabled          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_TYPED_SUMS_ENABLED),
 	expansion_delay             = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_EXPANSION_DELAY),
 	idle_reset_seconds          = Manifest.default_for(ConfigKeys.KEY.HOTSTRINGS_IDLE_RESET_SECONDS),
 	cascade_max_arrows          = Manifest.default_for(require("settings.engine.keys").KEY.HOTSTRINGS_CASCADE_MAX_ARROWS),
@@ -153,7 +158,7 @@ local BUFFER_TRIM_BYTE_GATE = BUFFER_MAX_CHARS
 -- longer finger-path time than a bare letter, so the expansion window widens
 -- for them by this factor. Declared once for the three drivers in the shared
 -- timing registry ([hotstrings] complex_key_delay_multiplier, complex_key_carry_ms);
--- the rule is the shared engine's complex_delay_multiplier.
+-- the rule is the shared delay_rules.complex_delay_multiplier.
 local COMPLEX_DELAY_MULT = require("core.timing.engine.timings").ms("hotstrings", "complex_key_delay_multiplier")
 
 -- How long after a complex keystroke the bonus multiplier still applies to
@@ -574,7 +579,7 @@ end
 --- @param secs number hotstrings.idle_reset_seconds; 0 disables the reset.
 --- @return boolean committed False for a value that is not a non-negative number.
 function M.set_idle_reset_seconds(secs)
-	if not HotstringCore.valid_idle_reset_seconds(secs) then
+	if not DelayRules.valid_idle_reset_seconds(secs) then
 		Logger.error(LOG, "Idle reset refused: '%s' is not a non-negative number of seconds.", tostring(secs))
 		return false
 	end
@@ -847,6 +852,9 @@ ControlSentinels.set_listener("keymap.tap_hold_word_reset", M.observe_tap_hold_s
 M.set_idle_reset_seconds(M.DEFAULT_STATE.idle_reset_seconds)
 M.set_cascade_max_arrows(M.DEFAULT_STATE.cascade_max_arrows)
 M.set_click_resets_word(M.DEFAULT_STATE.click_resets_word)
+MagicKeySpace.install(M, CoreState)
+M.set_magic_key_space_enabled(M.DEFAULT_STATE.magic_key_space_enabled)
+require("hotstrings.engine.matcher.typed_sums").install(M, CoreState, M.DEFAULT_STATE.typed_sums_enabled)
 M.set_backspace_restore_enabled(M.DEFAULT_STATE.backspace_restore_enabled)
 M.set_backspace_restore_window_ms(M.DEFAULT_STATE.backspace_restore_window_ms)
 M.set_arrow_resets_word(M.DEFAULT_STATE.arrow_resets_word)
@@ -1537,10 +1545,11 @@ local _tc_chars        = ""
 local _tc_char_len     = 1
 local _tc_dt           = 0
 local _tc_complex_mult = 1
-local _tc_is_ignored   = false
 -- An unread field admitted plain hotstrings only (km_utils.window_mode_admits):
 -- the dictionary layer needs a field verdict, like the AI.
 local _tc_window_mode  = false
+-- Whether the space of a magic-key expansion is right before the character.
+local _tc_after_space  = false
 
 --- Per-mapping delay + group-enable gate, module-level to avoid closure allocation.
 --- @param m table The mapping entry.
@@ -1576,7 +1585,6 @@ end
 local function run_trigger_checks()
 	local chars        = _tc_chars
 	local char_len     = _tc_char_len
-	local is_ignored   = _tc_is_ignored
 	local complex_mult = _tc_complex_mult
 
 	-- Pressing ★ is an explicit validation of whatever the tooltip is displaying,
@@ -1598,7 +1606,8 @@ local function run_trigger_checks()
 			if LLMBridge.owns_visible_magic_action(mapping, before_magic) then return true end
 			return mapping_fires(mapping)
 		end, chars)
-		for _, action in ipairs(resolution and resolution.attempts or {}) do
+		-- Over a shorter one, fired or waiting, expand_typed below decides.
+		for _, action in ipairs(resolution and not resolution.over and not CoreState.longer_wait and resolution.attempts or {}) do
 			if action.kind ~= "autocorrect" and Expander.try_auto_expand(
 				action.mapping, text_utils.utf8_len(chars), false, before_magic .. chars) then
 				return true
@@ -1614,30 +1623,9 @@ local function run_trigger_checks()
 			if LLMBridge.owns_visible_magic_action(mapping, before_magic) then return true end
 			return mapping_fires(mapping)
 		end
-		local logical_buffer = before_magic .. CoreState.magic_key
-		local logical_char_len = text_utils.utf8_len(CoreState.magic_key)
-		local resolution = Expander.resolve_magic_action(
-			before_magic, ordinary_magic_auto_allowed, chars)
-		if resolution then
-			for _, action in ipairs(resolution.attempts) do
-				local fired
-				if action.kind == "autocorrect" then
-					fired = Expander.try_terminator_expand(
-						action.mapping, chars, char_len, false, true)
-				else
-					-- Both true star mappings and ordinary autos whose literal suffix
-					-- became the configured magic key commit through the auto emitter.
-					-- Its explicit match buffer avoids mutating shared state while the
-					-- physical NBSP/NNBSP payload is still needed by fallbacks/errors.
-					fired = Expander.try_auto_expand(
-						action.mapping, logical_char_len, false, logical_buffer)
-				end
-				if fired then return true end
-				-- A no-op (a mask) wins without an edit: returning immediately keeps
-				-- it masking the repeat fallback.
-				if action.is_noop then return false end
-			end
-		end
+		local fired, masked = Expander.expand_magic(chars, char_len, ordinary_magic_auto_allowed)
+		if fired then return true end
+		if masked then return false end
 
 		local star_allowed = CoreState.DELAYS.STAR_TRIGGER * complex_mult
 		if (star_allowed == 0 or _tc_dt <= star_allowed)
@@ -1647,25 +1635,28 @@ local function run_trigger_checks()
 		return false
 	end
 
-	-- The typed character's arbitration over both paths (priority, then length,
+	-- The typed character's arbitration over both paths (length, then priority,
 	-- a mask blocking every lower candidate) is owned by Expander.expand_typed,
 	-- which try_expand and the corpus replays reach too. An expired winner fires
 	-- nothing else, but the repeat fallback below still applies; a mask ends the
 	-- keystroke.
-	local fired, reason = Expander.expand_typed(chars, char_len, is_ignored, mapping_delay_ok)
+	local fired, reason = Expander.expand_typed(chars, char_len, false, mapping_delay_ok)
 	if fired then return true end
 	if Expander.is_mask_reason(reason) then return false end
 
 	local star_allowed = CoreState.DELAYS.STAR_TRIGGER * complex_mult
 	if (star_allowed == 0 or _tc_dt <= star_allowed)
-		and Expander.try_repeat_feature(chars, is_ignored) then
+		and Expander.try_repeat_feature(chars, false) then
 		return true
 	end
+
+	-- The space after a magic-key expansion: a sign of the word takes it back. Then « = » after a sum types its result (typed_sums_enabled), never in a field nobody could read.
+	if (_tc_after_space and Expander.decide_magic_key_space(chars)) or (not _tc_window_mode and Expander.type_sum(chars)) then return true end
 
 	-- hotstrings.reminder_mode: a text typed by hand although a hotstring
 	-- produces it is reminded, or in strict mode erased with the character that
 	-- ended it. Only in a field whose verdict is known, as the text is shown.
-	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
+	if reason == nil and not cased_magic and not _tc_window_mode
 		and Reminder.on_char(chars, _tc_char_len) then
 		return true
 	end
@@ -1673,7 +1664,7 @@ local function run_trigger_checks()
 	-- The dictionary layer comes last: only an end character no hotstring took,
 	-- not even an expired one, and never under a hotstring preview the user
 	-- was shown ({ergoptia.docs}/design/dictionary-autocorrect.md, Safety and priority).
-	if reason == nil and not cased_magic and not is_ignored and not _tc_window_mode
+	if reason == nil and not cased_magic and not _tc_window_mode
 		and Registry.is_terminator(chars) and not star_validated
 		and not LLMBridge.is_hotstring_preview_visible() then
 		local correction = DictionaryLayer.correction_for(
@@ -1684,7 +1675,7 @@ local function run_trigger_checks()
 	end
 
 	-- Typography comes last of all: apostrophes, quotes, spaces, ellipsis, dashes.
-	return not is_ignored and TypographyLayer.is_on()
+	return TypographyLayer.is_on()
 		and require("hotstrings.engine.dynamic.typography.typography_output")
 			.try(CoreState, chars, Expander.apply_typography, _tc_window_mode or not LanguageFilter.runs(false))
 end
@@ -2013,7 +2004,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- so that word stays in the buffer for it ("ab", a pause, Backspace,
 	-- Backspace, "c★" expands). An empty buffer at a word start has nothing to
 	-- forget and keeps the empty line a terminal Return left.
-	if HotstringCore.idle_resets_word(previous_key_ms, now * 1000, CoreState.WORD_TIMEOUT_SEC, 0) then
+	if DelayRules.idle_resets_word(previous_key_ms, now * 1000, CoreState.WORD_TIMEOUT_SEC, 0) then
 		local edits_word = keyCode == Keycodes.BACKSPACE
 			and not (flags.cmd or flags.ctrl or flags.alt)
 		if not edits_word and (CoreState.buffer ~= "" or not CoreState.start_is_word_boundary) then
@@ -2074,7 +2065,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- The cursor stays where it is; the next keystroke starts a fresh run.
 	if keyCode == Keycodes.ESCAPE then
 		CoreState.start_is_word_boundary = true
-		TypedWordOwner.leave(CoreState, "unsure")
+		TypedWordOwner.leave_in_place(CoreState, "unsure")
 		cancel_action_preview_recovery()
 		return LLMBridge.check_escape_reset()
 	end
@@ -2119,7 +2110,11 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- 6. Handle Backspace.
 	if keyCode == Keycodes.BACKSPACE then
 		-- Right after an expansion, a Backspace brings the trigger back (as on Linux).
-		if undo and not flags.alt and Expander.undo_on_backspace(undo) then return true end
+		-- The space after a magic-key expansion goes first, as any character does.
+		if undo and not flags.alt then
+			if undo.magic_key_space then CoreState.undoable = MagicKeySpace.backspaced(undo, now * 1000)
+			elseif Expander.undo_on_backspace(undo) then return true end
+		end
 		-- Option+Backspace deletes the previous word: the caret now sits where
 		-- that word began, so the next character starts a word. (Cmd and Ctrl
 		-- with Backspace were handled above, at an unknown position.)
@@ -2143,6 +2138,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 				LlmContext.reset(CoreState)
 			end
 			Reminder.backspaced(before)
+			TypographyLayer.erased(ok and offset and before:sub(offset) or nil)
 			if not window_mode then
 				LlmContext.backspace(CoreState)
 				update_preview_with_action_recovery(CoreState.buffer)
@@ -2158,6 +2154,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 			-- triggers refuse to fire until a real terminator is observed.
 			CoreState.start_is_word_boundary = false
 			CoreState.start_is_line_start = false
+			-- The character erased may be one the typography layer keeps.
+			TypographyLayer.erased(nil)
 			TypedWordOwner.backspace(CoreState)
 			if not window_mode then LlmContext.backspace(CoreState) end
 			cancel_action_preview_recovery()
@@ -2207,6 +2205,8 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	CoreState.buffer = CoreState.buffer .. chars
 	CoreState.last_typed_sec = now
 	-- A field nobody could classify may be a password: its text is no last word.
+	-- A run typed into an empty buffer starts clean.
+	if buffer_before == "" then CoreState.typed_word_withheld = false end
 	if window_mode then CoreState.typed_word_withheld = true end
 	if #CoreState.buffer > BUFFER_TRIM_BYTE_GATE then
 		local ok, off = pcall(utf8.offset, CoreState.buffer, -BUFFER_MAX_CHARS)
@@ -2252,7 +2252,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	-- and we must not stretch an expansion delay across that gap.
 	local is_complex       = (flags.shift or flags.alt) and true or false
 	-- The shared rule (autocorrections are excluded later, by the mapping's group).
-	local complex_mult     = HotstringCore.complex_delay_multiplier(is_complex,
+	local complex_mult     = DelayRules.complex_delay_multiplier(is_complex,
 		CoreState.last_key_was_complex == true, dt * 1000, COMPLEX_DELAY_MULT, COMPLEX_CARRY_MS, true)
 	CoreState.last_key_was_complex = is_complex
 
@@ -2277,6 +2277,7 @@ local function onKeyDownRaw(e, provenance, provenance_status)
 	end
 	_tc_dt           = dt
 	_tc_window_mode  = window_mode
+	_tc_after_space  = MagicKeySpace.precedes(undo, keyCode, flags)
 	_tc_complex_mult = complex_mult
 	-- The same two values for the cascade's further steps (expander.lua).
 	CoreState.cascade_elapsed      = dt
@@ -2339,7 +2340,7 @@ local AUTOREPEAT_PROPERTY = eventtap.event.properties.keyboardEventAutorepeat
 
 --- Feeds one physical key event to the session's pairing counters
 --- (core/logger/engine/key_event_health.lua) and to the held keys synthetic text avoids
---- (clipboard/adapters/unicode_carrier.lua). Never changes what the key does: every read
+--- (platform/input/unicode_carrier.lua). Never changes what the key does: every read
 --- is protected and both only write tables.
 --- @param e table Physical keyDown or keyUp event.
 --- @param phase string "down" or "up".
@@ -2546,12 +2547,12 @@ end
 -- ===================================
 -- ===================================
 
-tap = eventtap.new({ eventtap.event.types.keyDown }, onKeyDown)
+tap = EventTapGate.new({ eventtap.event.types.keyDown }, onKeyDown)
 
 -- Loopback controls are emitted as Quartz down/up pairs. The main keymap tap
 -- consumes the down phase; this minimal sibling consumes the exact tagged up
 -- phase so an application/hotkey cannot observe an orphan F16 release.
-loopback_keyup_tap = eventtap.new({ eventtap.event.types.keyUp }, function(e)
+loopback_keyup_tap = EventTapGate.new({ eventtap.event.types.keyUp }, function(e)
 	local event_lateness_ms, event_stamp = EventClock.lateness_ms(e)
 	local provenance, status, fence, replay = EventProvenance.classify_with_fence(
 		e, "keymap.loopback_keyup")
@@ -2641,8 +2642,7 @@ local function reset_shift_side()
 	update_shift_side()
 end
 
-shift_tap = eventtap.new(
-	{ eventtap.event.types.flagsChanged },
+shift_tap = EventTapGate.new({ eventtap.event.types.flagsChanged },
 	function(e)
 		local provenance, provenance_status, fence = EventProvenance.classify_with_fence(
 			e, "keymap.shift")
@@ -2782,9 +2782,40 @@ local function observe_pointer_activity(e, type_name)
 	return false
 end
 
+--- Forgets the typed word and quarantines the predictions after a click: the
+--- caret moved somewhere unobservable. The mouse tap calls it for a physical
+--- click, a pointer action for its own, which that tap skips.
+function M.note_click()
+	-- Close the runtime in O(1): Canvas, AX, task cancellation and logging run
+	-- only after Quartz received the original mouse event.
+	CoreState.undoable = nil
+	TypedWordOwner.empty(CoreState, "elsewhere", CoreState.click_resets_word == true)
+	-- hotstrings.click_resets_word: the caret moved somewhere unobservable;
+	-- by default the next run is a new word, as on the other drivers.
+	_last_input_navigated = CoreState.click_resets_word == true
+	cancel_action_preview_recovery()
+	LLMBridge.set_runtime_quarantined(true)
+	local scheduled = SyntheticInput.defer_after_callback("keymap mouse reset",
+		function()
+			local reset_ok, reset_err = xpcall(function()
+				LLMBridge.check_nav_reset()
+				LLMBridge.reconcile_observation_gap()
+			end, debug.traceback)
+			if reset_ok then return end
+			-- Reuse the retained outage retry if a downstream reset fails. This
+			-- stays off CGEventTap and leaves the runtime closed meanwhile.
+			invalidate_observed_context()
+			error(reset_err, 0)
+		end)
+	if not scheduled then
+		-- A failed timer allocation must not reopen stale prediction state.
+		invalidate_observed_context()
+	end
+end
+
 -- Clicks reset the word: the caret moved somewhere unobservable. The other
 -- pointer types only cancel a pending prediction (observe_pointer_activity).
-mouse_tap = eventtap.new(
+mouse_tap = EventTapGate.new(
 	MOUSE_TAP_TYPES,
 	function(e)
 		local activity_type = POINTER_ACTIVITY_TYPES[e:getType()]
@@ -2811,32 +2842,7 @@ mouse_tap = eventtap.new(
 			invalidate_observed_context()
 			return false, fence_events
 		end
-		-- Close the runtime in O(1) before returning the focus-changing click.
-		-- Canvas, AX, task cancellation and logging run only after Quartz receives
-		-- the older fence payload and the original mouse event.
-		CoreState.undoable = nil
-		TypedWordOwner.empty(CoreState, "elsewhere", CoreState.click_resets_word == true)
-		-- hotstrings.click_resets_word: the caret moved somewhere unobservable;
-		-- by default the next run is a new word, as on the other drivers.
-		_last_input_navigated = CoreState.click_resets_word == true
-		cancel_action_preview_recovery()
-		LLMBridge.set_runtime_quarantined(true)
-		local scheduled = SyntheticInput.defer_after_callback("keymap mouse reset",
-			function()
-				local reset_ok, reset_err = xpcall(function()
-					LLMBridge.check_nav_reset()
-					LLMBridge.reconcile_observation_gap()
-				end, debug.traceback)
-				if reset_ok then return end
-				-- Reuse the retained outage retry if a downstream reset fails. This
-				-- stays off CGEventTap and leaves the runtime closed meanwhile.
-				invalidate_observed_context()
-				error(reset_err, 0)
-			end)
-		if not scheduled then
-			-- A failed timer allocation must not reopen stale prediction state.
-			invalidate_observed_context()
-		end
+		M.note_click()
 		return false, fence_events
 	end
 )
@@ -3088,7 +3094,7 @@ function M.tap_states()
 		local state = "absent"
 		if entry[2] then
 			local enabled, state_ok = eventtap_is_enabled(entry[1], entry[2])
-			state = not state_ok and "unreadable" or (enabled and "enabled" or "disabled")
+			state = not state_ok and "unreadable" or (enabled and EventTapGate.is_open() and "enabled" or "disabled")
 		end
 		taps[#taps + 1] = { name = entry[1], state = state }
 	end
@@ -3361,6 +3367,7 @@ function M.start()
 	forget_taps_down("the keymap engine restarted its taps")
 	TypedWordOwner.start(CoreState)
 	_started = true
+	require("hotstrings.engine.access_grant").follow(function() return _started end, CoreState, _one_shot_shift, reset_shift_side, invalidate_observed_context)
 	Logger.success(LOG, "Keymap engine started.")
 	return true
 end

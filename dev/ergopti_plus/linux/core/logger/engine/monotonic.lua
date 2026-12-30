@@ -26,8 +26,7 @@
 
 local M = {}
 
-local ok_luv, luv = pcall(require, "luv")
-if not ok_luv then luv = nil end
+local _, luv = pcall(require, "luv") -- Without it, an error text, which has no hrtime.
 
 -- Nanoseconds per millisecond — luv.hrtime() reports nanoseconds.
 local NS_PER_MS = 1e6
@@ -49,7 +48,7 @@ local OS_TIME_RESOLUTION_MS = 1000
 --- differences between two readings are meaningful.
 --- @return number Milliseconds.
 function M.now_ms()
-	if luv and luv.hrtime then
+	if luv.hrtime then
 		return luv.hrtime() / NS_PER_MS
 	end
 	-- No luv: coarse wall-clock. Deliberately NOT os.clock() (CPU time).
@@ -66,14 +65,14 @@ end
 --- @return string "luv.hrtime" when the high-resolution clock is available,
 ---   otherwise "os.time".
 function M.backend()
-	if luv and luv.hrtime then return "luv.hrtime" end
+	if luv.hrtime then return "luv.hrtime" end
 	return "os.time"
 end
 
 --- Returns true when a sub-second (high-resolution) clock is available.
 --- @return boolean
 function M.has_hires()
-	return luv ~= nil and luv.hrtime ~= nil
+	return luv.hrtime ~= nil
 end
 
 --- Returns how far the difference of two readings can overstate the time

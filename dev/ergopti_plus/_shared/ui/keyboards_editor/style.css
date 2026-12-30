@@ -1,0 +1,351 @@
+/* _shared/ui/keyboards_editor/style.css */
+
+/* ===========================================================================
+ * MODULE: Keyboards Editor Styles
+ * DESCRIPTION:
+ * The editor of the keys one keyboard sets apart: the keyboards, the drawing
+ * whose keys are chosen, the key chosen and the list of what is set. Every
+ * colour derives from the scale of theme_scale.css, so the page follows the
+ * system's look; every size is in rem, so it follows the user's text size.
+ * No @layer: the oldest supported WebViews would drop every rule inside one.
+ * =========================================================================== */
+
+/* Tokens */
+
+:root {
+	color-scheme: light dark;
+	--ke-space: 0.75rem;
+	--ke-radius: 0.75rem;
+	--ke-line: 0.0625rem solid var(--scale-card-edge);
+	/* A control's edge is told from its panel at 3:1 (WCAG 1.4.11). */
+	--ke-control: 0.0625rem solid var(--scale-muted);
+	/* 2.75 rem: every control is a target of its own (WCAG 2.5.5). */
+	--ke-target: 2.75rem;
+}
+
+/* Base */
+
+body {
+	background: var(--scale-page);
+	color: var(--scale-text);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	line-height: 1.5;
+	margin: 0;
+	padding: 1rem 1.25rem;
+}
+h1 {
+	font-size: 1.5rem;
+	line-height: 1.25;
+	margin: 0;
+}
+h2 {
+	font-size: 1.1rem;
+	margin: 0 0 var(--ke-space);
+}
+h3 {
+	font-size: 1rem;
+	margin: 0 0 0.25rem;
+}
+p {
+	margin: 0;
+	max-width: 72ch;
+}
+button,
+select,
+input[type='text'] {
+	background: var(--scale-raised);
+	border: var(--ke-control);
+	border-radius: 0.5rem;
+	box-sizing: border-box;
+	color: var(--scale-text);
+	font: inherit;
+	max-width: 100%;
+	min-height: var(--ke-target);
+	padding: 0.25rem 0.75rem;
+}
+input[type='checkbox'] {
+	accent-color: var(--scale-accent-fill);
+	flex: none;
+	height: 1.5rem;
+	margin: 0;
+	width: 1.5rem;
+}
+
+/* Layout */
+
+fieldset {
+	border: 0;
+	margin: 0;
+	padding: 0;
+}
+header {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem var(--ke-space);
+	justify-content: space-between;
+}
+.intro {
+	flex-basis: 100%;
+}
+main > section {
+	background: var(--scale-card);
+	border: var(--ke-line);
+	border-radius: var(--ke-radius);
+	margin-top: var(--ke-space);
+	padding: 1rem;
+}
+/* The keyboard set and the one to add: a line each, or one when both fit. */
+.bar,
+.group,
+.tools {
+	align-items: end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--ke-space);
+}
+.bar {
+	gap: 1rem 2rem;
+	justify-content: space-between;
+}
+.bar > .note {
+	flex-basis: 100%;
+}
+.group {
+	min-width: 0;
+}
+.tools {
+	align-items: center;
+	gap: 0.5rem 1.5rem;
+}
+.field {
+	display: grid;
+	gap: 0.25rem;
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: start;
+}
+.group .field {
+	justify-items: stretch;
+}
+.numbered input {
+	min-width: 13rem;
+	width: 100%;
+}
+.name input {
+	width: 13rem;
+}
+.drawing select {
+	width: 10rem;
+}
+.drawing,
+.check {
+	align-items: center;
+	display: flex;
+	gap: 0.5rem;
+}
+/* A paragraph shows the hidden legend's words: WebKit sets no legend beside its boxes. */
+.modifiers {
+	align-items: center;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.75rem;
+	min-width: 0;
+}
+.check label {
+	align-content: center;
+	min-height: var(--ke-target);
+}
+.press-note {
+	margin-top: 0.5rem;
+}
+summary {
+	align-content: center;
+	cursor: pointer;
+	min-height: var(--ke-target);
+}
+.numbered {
+	margin-bottom: var(--ke-space);
+}
+.numbered[open] {
+	margin-bottom: 1rem;
+}
+.numbered .note,
+.refused {
+	margin-top: 0.5rem;
+}
+.refused {
+	font-weight: 600;
+}
+/* The key chosen beside what is set; the list alone takes the whole width. */
+.columns {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem;
+}
+.columns > * {
+	flex: 3 1 24rem;
+	min-width: 0;
+}
+.chosen {
+	align-content: start;
+	display: grid;
+	flex: 2 1 18rem;
+	gap: var(--ke-space);
+	grid-template-columns: minmax(0, 1fr);
+}
+.chosen h3 {
+	margin-bottom: -0.5rem;
+}
+footer {
+	display: flex;
+	justify-content: flex-end;
+	margin-top: var(--ke-space);
+}
+
+/* Components */
+
+.board {
+	margin: 0 0 1rem;
+}
+.board .keyviz-key {
+	--keyviz-key-hover: var(--scale-row-hover);
+	--keyviz-key-top: var(--scale-raised);
+}
+.board .ke-quiet {
+	--keyviz-text: var(--scale-muted);
+}
+.ke-set .keyviz-cap {
+	fill: var(--scale-accent-fill);
+	stroke: var(--ke-edge, var(--scale-accent-fill));
+}
+/* The ISO Enter is one outline, with no top of its own. */
+.ke-set path.keyviz-cap {
+	fill: var(--scale-raised);
+	stroke-width: 0.25rem;
+	vector-effect: non-scaling-stroke;
+}
+/* The key chosen: an outline of the text's own colour, whatever it does. */
+.board .ke-chosen {
+	--ke-edge: var(--scale-text);
+}
+.ke-chosen .keyviz-cap {
+	stroke: var(--scale-text);
+	stroke-width: 0.25rem;
+}
+/* The settings, a line each: its key, the tap, the hold and the button that takes it away. */
+.list {
+	border-collapse: collapse;
+	overflow-wrap: break-word;
+	table-layout: fixed;
+	width: 100%;
+}
+.list tr {
+	border-bottom: var(--ke-line);
+}
+.list th,
+.list td {
+	font-weight: inherit;
+	padding: 0 0.5rem 0 0;
+	text-align: start;
+}
+.list thead {
+	color: var(--scale-muted);
+}
+.list thead th {
+	padding-block: 0.25rem;
+}
+.list thead th::first-letter {
+	text-transform: uppercase;
+}
+.list thead :nth-child(2) {
+	width: 40%;
+}
+.list .remove {
+	padding: 0;
+	width: var(--ke-target);
+}
+tbody tr {
+	cursor: pointer;
+}
+tbody tr:hover {
+	background: var(--scale-row-hover);
+}
+.list button {
+	background: transparent;
+	border-width: 0;
+	font-weight: 600;
+	overflow-wrap: break-word;
+	padding: 0;
+	text-align: start;
+}
+.list .remove button {
+	text-align: center;
+	width: 100%;
+}
+.primary {
+	background: var(--scale-accent-fill);
+	border-color: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
+}
+.note {
+	color: var(--scale-muted);
+}
+/* The key chosen is said, not shown: its panel already shows it. */
+.status-said {
+	clip-path: inset(50%);
+	height: 0.0625rem;
+	overflow: hidden;
+	width: 0.0625rem;
+}
+.status:empty,
+.status-said {
+	position: absolute;
+}
+
+/* States, last so that they win */
+
+[hidden],
+.chosen[hidden] {
+	display: none;
+}
+button[aria-pressed='true'] {
+	border-width: 0.1875rem;
+}
+.list .picked {
+	border-bottom-color: var(--scale-text);
+}
+.list button[aria-pressed='true'] {
+	border-width: 0;
+	text-decoration: underline 0.125rem;
+	text-underline-offset: 0.25rem;
+}
+:focus-visible {
+	outline: 0.1875rem solid var(--scale-text);
+	outline-offset: 0.125rem;
+}
+
+/* Too narrow for four columns: what the key does goes under its name. */
+@media (max-width: 34rem) {
+	.list thead {
+		display: none;
+	}
+	.list tr {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) var(--ke-target);
+		padding-block-end: 0.5rem;
+	}
+	.list .tap,
+	.list .held {
+		grid-column: 1;
+	}
+	.held:empty {
+		display: none;
+	}
+	.held::before {
+		content: attr(data-label);
+	}
+	.list .remove {
+		grid-column: 2;
+		grid-row: 1;
+	}
+}

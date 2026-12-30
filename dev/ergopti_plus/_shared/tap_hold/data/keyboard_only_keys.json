@@ -1,0 +1,64 @@
+{
+	"_description": "Keys only a [keyboards] table of tap_hold.toml may name, by W3C KeyboardEvent.code: the ones layouts/data/keycodes/physical_keys.json leaves out because no layout types them. Read only for a file that sets a keyboard apart, so every other start is spared them. evdev is the Linux input-event code. karabiner is its name in the pinned Karabiner (momentary_switch_event_details); a key without one, which that version cannot name, stays the keyboard's on macOS.",
+	"schema_version": 1,
+	"keys": {
+		"F13": { "evdev": 183, "karabiner": { "key_code": "f13" } },
+		"F14": { "evdev": 184, "karabiner": { "key_code": "f14" } },
+		"F15": { "evdev": 185, "karabiner": { "key_code": "f15" } },
+		"F16": { "evdev": 186, "karabiner": { "key_code": "f16" } },
+		"F17": { "evdev": 187, "karabiner": { "key_code": "f17" } },
+		"F18": { "evdev": 188, "karabiner": { "key_code": "f18" } },
+		"F19": { "evdev": 189, "karabiner": { "key_code": "f19" } },
+		"F20": { "evdev": 190, "karabiner": { "key_code": "f20" } },
+		"F21": { "evdev": 191, "karabiner": { "key_code": "f21" } },
+		"F22": { "evdev": 192, "karabiner": { "key_code": "f22" } },
+		"F23": { "evdev": 193, "karabiner": { "key_code": "f23" } },
+		"F24": { "evdev": 194, "karabiner": { "key_code": "f24" } },
+		"PrintScreen": { "evdev": 99, "karabiner": { "key_code": "print_screen" } },
+		"ScrollLock": { "evdev": 70, "karabiner": { "key_code": "scroll_lock" } },
+		"Pause": { "evdev": 119, "karabiner": { "key_code": "pause" } },
+		"NumpadEqual": { "evdev": 117, "karabiner": { "key_code": "keypad_equal_sign" } },
+		"Lang1": { "evdev": 122, "karabiner": { "key_code": "lang1" } },
+		"Lang2": { "evdev": 123, "karabiner": { "key_code": "lang2" } },
+		"MediaPlayPause": { "evdev": 164, "karabiner": { "consumer_key_code": "play_or_pause" } },
+		"MediaStop": { "evdev": 166, "karabiner": { "consumer_key_code": "stop" } },
+		"MediaTrackNext": { "evdev": 163, "karabiner": { "consumer_key_code": "scan_next_track" } },
+		"MediaTrackPrevious": {
+			"evdev": 165,
+			"karabiner": { "consumer_key_code": "scan_previous_track" }
+		},
+		"MediaSelect": {
+			"evdev": 171,
+			"karabiner": { "consumer_key_code": "al_consumer_control_configuration" }
+		},
+		"Eject": { "evdev": 161, "karabiner": { "consumer_key_code": "eject" } },
+		"BrightnessDown": {
+			"evdev": 224,
+			"karabiner": { "consumer_key_code": "display_brightness_decrement" }
+		},
+		"BrightnessUp": {
+			"evdev": 225,
+			"karabiner": { "consumer_key_code": "display_brightness_increment" }
+		},
+		"LaunchMail": { "evdev": 155, "karabiner": { "consumer_key_code": "al_email_reader" } },
+		"LaunchApp1": {
+			"evdev": 144,
+			"karabiner": { "consumer_key_code": "al_local_machine_browser" }
+		},
+		"LaunchApp2": { "evdev": 140, "karabiner": { "consumer_key_code": "al_calculator" } },
+		"BrowserSearch": { "evdev": 217, "karabiner": { "consumer_key_code": "ac_search" } },
+		"BrowserHome": { "evdev": 172, "karabiner": { "consumer_key_code": "ac_home" } },
+		"BrowserBack": { "evdev": 158, "karabiner": { "consumer_key_code": "ac_back" } },
+		"BrowserForward": { "evdev": 159, "karabiner": { "consumer_key_code": "ac_forward" } },
+		"BrowserStop": { "evdev": 128 },
+		"BrowserRefresh": { "evdev": 173, "karabiner": { "consumer_key_code": "ac_refresh" } },
+		"BrowserFavorites": { "evdev": 156, "karabiner": { "consumer_key_code": "ac_bookmarks" } },
+		"Help": { "evdev": 138, "karabiner": { "key_code": "help" } },
+		"Again": { "evdev": 129, "karabiner": { "key_code": "again" } },
+		"Undo": { "evdev": 131, "karabiner": { "key_code": "undo" } },
+		"Copy": { "evdev": 133, "karabiner": { "key_code": "copy" } },
+		"Paste": { "evdev": 135, "karabiner": { "key_code": "paste" } },
+		"Find": { "evdev": 136, "karabiner": { "key_code": "find" } },
+		"Cut": { "evdev": 137, "karabiner": { "key_code": "cut" } }
+	}
+}

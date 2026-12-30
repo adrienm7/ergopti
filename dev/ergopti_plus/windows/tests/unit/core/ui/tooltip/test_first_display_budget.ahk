@@ -6,7 +6,7 @@
 ; macOS judges a prediction's first display (chain start to the first tooltip,
 ; TTFT) against [budgets] prediction_display_ms. The Windows tooltip froze the
 ; same TTFT for its info bar but wrote no budget line, so a slow first display
-; never reached the log or tools/dev/field-log-analyse.py (windows-display-budget,
+; never reached the log or tools/dev/field-report/field-log-analyse.py (windows-display-budget,
 ; timing parity campaign TIM-04). The chain start is moved back so the real
 ; A_TickCount reads a TTFT past or within the budget.
 ; ==============================================================================

@@ -7,7 +7,7 @@
 ---
 --- The page never reaches the network on Linux: this handler fetches the
 --- release list through the shared curl adapter (bounded, proxy variables
---- honoured by curl), trying the GitHub API first and the public Atom feed
+--- honored by curl), trying the GitHub API first and the public Atom feed
 --- second (_shared/updater/engine/release_sources.lua), then pushes the result or
 --- a translated error key back through window.__hostBridgeResponse.
 ---
@@ -201,7 +201,7 @@ load_sources = function()
 	return sources, nil
 end
 
---- Default transport: the shared asynchronous curl adapter. curl itself honours
+--- Default transport: the shared asynchronous curl adapter. curl itself honors
 --- https_proxy/all_proxy/no_proxy from the daemon environment.
 --- @param url string
 --- @param headers table
@@ -227,8 +227,9 @@ local function default_http_get(url, headers, timeout_ms, callback)
 		failure_log_level = "info",
 	}, function(result)
 		result = type(result) == "table" and result or {}
-		finish(result.status, result.body, result.ok == true and nil or result.error,
-			result.ok ~= true and type(result.failure_receipt) == "table" and result.failure_receipt or nil)
+		if result.ok == true then return finish(result.status, result.body) end
+		finish(result.status, result.body, result.error,
+			type(result.failure_receipt) == "table" and result.failure_receipt or nil)
 	end)
 	if started == false then finish(nil, nil, "HTTP request refused") end
 end
@@ -497,17 +498,18 @@ local function trusted_page_epoch(context)
 	return host.current_epoch(APP_NAME) == context.epoch and host.is_visible(APP_NAME) == true and context.epoch or nil
 end
 
---- Captures actual admitted document and pause owners, privately.
+--- Captures the actual admitted document owner, privately. A pause refuses no
+--- install the user asks for (maintainer, 2026-12-29).
 local function failure_owner()
 	local ok, host = pcall(require, "core.ui.ui.webview_manager")
 	local state, epoch, document = _daemon_state, _page_epoch, _page_document
 	if not ok or type(state) ~= "table" then return nil end
 	return { list = _last_list, generation = _fetch_generation, state = state, epoch = epoch,
-		host = host, document = document, pause = state.is_paused }
+		host = host, document = document }
 end
 
 local function failure_current(owner)
-	if type(owner) ~= "table" or type(owner.state) ~= "table" or type(owner.pause) ~= "function"
+	if type(owner) ~= "table" or type(owner.state) ~= "table"
 		or owner.document == nil or not owner.host or owner.epoch == nil then return false end
 	local host = owner.host
 	for _, name in ipairs({ "get_daemon_state", "document_owner_current", "document_owner_retained", "current_epoch", "is_visible" }) do
@@ -519,14 +521,10 @@ local function failure_current(owner)
 		return state == owner.state and epoch == owner.epoch and visible == true
 			and package.loaded["core.ui.ui.webview_manager"] == host and owner.document == _page_document
 			and owner.list ~= nil and owner.list == _last_list and owner.generation == _fetch_generation
-			and owner.state == _daemon_state and owner.state.is_paused == owner.pause
+			and owner.state == _daemon_state
 	end
-	if not identity() then return false end
-	local ok, paused = pcall(owner.pause)
-	if not ok or paused ~= false or not identity() or host.document_owner_current(owner.document) ~= true
-		or not identity() then return false end
-	ok, paused = pcall(owner.pause)
-	return ok and paused == false and identity() and host.document_owner_retained(owner.document) == true and identity()
+	return identity() and host.document_owner_current(owner.document) == true
+		and identity() and host.document_owner_retained(owner.document) == true and identity()
 end
 
 local function install_session()
@@ -858,14 +856,10 @@ function M.on_message(payload, state, context)
 		local opened = Shell.run(SystemCommands.path("xdg-open") .. " " .. Shell.quote(payload.url) .. " >/dev/null 2>&1 &")
 		if opened then
 			Logger.info(LOG, "Opened changelog release URL.")
-		else
-			Logger.error(LOG, "The changelog release URL could not be opened.")
+			return { action = "open_url", opened = opened }
 		end
-		return {
-			action = "open_url",
-			opened = opened,
-			error = opened and nil or "Release URL could not be opened.",
-		}
+		Logger.error(LOG, "The changelog release URL could not be opened.")
+		return { action = "open_url", opened = opened, error = "Release URL could not be opened." }
 	end
 
 	Logger.debug(LOG, "Unknown action: %s", tostring(action))

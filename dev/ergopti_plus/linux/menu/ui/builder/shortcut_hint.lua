@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Shows, beside « Suspendre », « Recharger » and « Quitter », the chord that
 --- runs the same action (maintainer, 2026-11-24): « Recharger (AltGr + ⌫) »,
---- as Windows shows it after a tab and macOS in grey.
+--- as Windows shows it after a tab and macOS in gray.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The chord is the one the Shortcuts submenu names (sg_labels.<slot>) for

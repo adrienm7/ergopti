@@ -8,8 +8,8 @@
 ; the project memory file ``project_ahk_menu_dispatcher_drop.md``: WM_COMMAND
 ; arrives at AHK's hidden window but AHK's internal WM_COMMAND -> callback
 ; dispatcher fails to fire the registered callback, with no error or warning.
-; Bumping ``A_MaxThreads``, adding ``Critical``, and deferring with
-; ``SetTimer(-1)`` all failed to fix it in earlier attempts.
+; Adding ``Critical`` and deferring with ``SetTimer(-1)`` failed to fix it in earlier
+; attempts; ``A_MaxThreads``, tried too, is no variable of AutoHotkey v2.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Parallel dispatch table: every menu callback registered through
@@ -39,7 +39,7 @@
 ; existing item (per AHK 2.0 docs) rather than creating a duplicate, so
 ; the ID stays stable across the two calls.
 ;
-; DEPENDENCIES: ``A_MaxThreads`` should already be bumped well above the
+; DEPENDENCIES: ``#MaxThreads`` should already be bumped well above the
 ; default 10 in Ergoptia.ahk so the retry SetTimer can actually find a
 ; free slot to run on (otherwise the bypass itself would get dropped).
 ;
@@ -75,6 +75,7 @@
 #Include command_origin.ahk
 #Include startup_commands.ahk
 #Include reload_replay.ahk
+#Include row_entries.ahk
 #Include item_ref.ahk
 
 
@@ -180,6 +181,7 @@ MenuDispatcher_Reset() {
 		_MenuDispatchCheckedFns := Map()
 		MenuReloadReplay_ClearIdentities()
 		MenuItemRef_ClearGreyed()
+		MenuRowEntry_Clear()
 		_MenuDispatchClickSequences := Map()
 		_MenuDispatchBypassedClicks := Map()
 		; Nothing is tracked any more, so the ownership set must go with it —
@@ -593,7 +595,7 @@ _MenuCommandAlreadyApplied(Registration) {
 }
 
 _TrackedDispatch(TrackedObj, Args*) {
-		global _MenuDispatchLastFire, _MenuDispatcherEpoch, _MenuDispatchTokens
+		global _MenuDispatchLastFire, _MenuDispatchTokens
 		; Fenced on ItemId + TOKEN. The registration-time epoch used to be part of
 		; this test and had to come out, because it contradicted the intent
 		; TrayMenuStage_Publish states in its own comment: "retain dispatcher entries
@@ -618,8 +620,7 @@ _TrackedDispatch(TrackedObj, Args*) {
 		; TrackedObj can never match. The epoch remains meaningful in
 		; _DispatchIfMissed, where it is captured at CLICK time rather than at
 		; registration time and correctly voids a retry that spans a rebuild.
-		if (TrackedObj.ItemId
-				and _MenuDispatchTokens.Has(TrackedObj.ItemId)
+		if (_MenuDispatchTokens.Has(TrackedObj.ItemId)
 				and _MenuDispatchTokens[TrackedObj.ItemId] = TrackedObj.Token) {
 				if MenuDispatchClickAlreadyBypassed(TrackedObj.ItemId) {
 						try LoggerInfo("MenuDispatcher",
@@ -888,8 +889,6 @@ _MenuItemIdAtPosition(MenuObj, Index) {
 _MenuItemCount(MenuObj) {
 		try {
 				HMENU := MenuObj.Handle
-				if (!HMENU)
-						return -1
 				return DllCall("GetMenuItemCount", "ptr", HMENU, "int")
 		}
 		return -1

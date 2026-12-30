@@ -10,7 +10,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. No subprocess on the boot path: every fact comes from /proc, /etc and the
----    already-initialised modules, so the snapshot costs a few file reads.
+---    already-initialized modules, so the snapshot costs a few file reads.
 --- 2. Injectable reads: the tests drive the real collector against fixture
 ---    files instead of asserting on its source.
 --- 3. Unknown is an answer: monitors and DPI have no probe that does not need a

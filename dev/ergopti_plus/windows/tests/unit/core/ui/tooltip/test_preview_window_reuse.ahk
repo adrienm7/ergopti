@@ -27,6 +27,8 @@
 ; move 4-6 ms, most of it the two window moves DWM has to compose; on the
 ; maintainer's desktop a rebuild costs 15-35 ms.
 global _TPWR_MAX_UPDATE_SHARE := 0.75
+; How many times the two costs are measured in turn.
+global _TPWR_TURNS := 3
 ; Renders timed per mode in the budget case.
 global _TPWR_BUDGET_SAMPLES := 12
 
@@ -284,20 +286,27 @@ _TPWR_InPlaceUpdateStaysWithinBudget() {
 }
 
 _TPWR_InPlaceUpdateStaysWithinBudgetBody() {
-	global _TPWR_MAX_UPDATE_SHARE
-	RebuildMs := _TPWR_MedianRenderMs("rebuild")
-	Kept := _TPWR_Show(_TPWR_Rows("ab"))
-	Hwnd := Kept.Rows[1].Gui.Hwnd
-	Created := TooltipBorderPoolStats.created
-	; A text change resizes a visible window, which DWM composes at about the
-	; cost of a new one: its budget is the deterministic one below.
-	_TPWR_MedianRenderMs("text")
-	CaretMs := _TPWR_MedianRenderMs("caret")
-	; The deterministic half of the budget: no update creates a window.
-	AssertEqual(Hwnd, _TooltipActiveSurface.Rows[1].Gui.Hwnd,
-		"every update of the budget run must redraw the same content window")
-	AssertEqual(Created, TooltipBorderPoolStats.created,
-		"an in-place update must not create a border window")
+	global _TPWR_MAX_UPDATE_SHARE, _TPWR_TURNS
+	RebuildMs := CaretMs := 0
+	; Measured in turns, and each at its best: a machine busy during one of the two
+	; measures alone made an update look as dear as a rebuild.
+	loop _TPWR_TURNS {
+		Rebuild := _TPWR_MedianRenderMs("rebuild")
+		Kept := _TPWR_Show(_TPWR_Rows("ab"))
+		Hwnd := Kept.Rows[1].Gui.Hwnd
+		Created := TooltipBorderPoolStats.created
+		; A text change resizes a visible window, which DWM composes at about the
+		; cost of a new one: its budget is the deterministic one below.
+		_TPWR_MedianRenderMs("text")
+		Caret := _TPWR_MedianRenderMs("caret")
+		; The deterministic half of the budget: no update creates a window.
+		AssertEqual(Hwnd, _TooltipActiveSurface.Rows[1].Gui.Hwnd,
+			"every update of the budget run must redraw the same content window")
+		AssertEqual(Created, TooltipBorderPoolStats.created,
+			"an in-place update must not create a border window")
+		RebuildMs := A_Index == 1 ? Rebuild : Min(RebuildMs, Rebuild)
+		CaretMs := A_Index == 1 ? Caret : Min(CaretMs, Caret)
+	}
 	AssertTrue(CaretMs <= RebuildMs * _TPWR_MAX_UPDATE_SHARE,
 		Format("a caret-only update (median {1:.2f} ms) must cost at most {2:.0f} % of a rebuild (median {3:.2f} ms)",
 			CaretMs, _TPWR_MAX_UPDATE_SHARE * 100, RebuildMs))

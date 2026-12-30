@@ -34,7 +34,7 @@ local M = {}
 
 local RepoPaths = require("core.text.engine.repo_paths")
 
--- The extensions a built-in corpus text has (tools/codegen/codegen-layout-analysis-data-js.cjs).
+-- The extensions a built-in corpus text has (tools/codegen/layouts/codegen-layout-analysis-data-js.cjs).
 local EXTENSIONS = { txt = true, tsv = true }
 -- A refusal code the page receives.
 local CODE = "^[a-z_]+$"
@@ -93,7 +93,7 @@ function M.check(settings, payload)
 	if type(payload) ~= "table" then return nil, "the corpus text request is not a table" end
 	local path = payload.path
 	local ext = type(path) == "string" and path:match("^corpus/[%w_%-/%.]+%.(%a+)$") or nil
-	if not ext or not EXTENSIONS[ext] or path:find("..", 1, true) or path:find("//", 1, true) then
+	if not ext or not EXTENSIONS[ext] or path:find("%.%.") or path:find("//") then
 		return nil, "the path does not name a corpus text"
 	end
 	local sha256 = payload.sha256

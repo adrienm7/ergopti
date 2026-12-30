@@ -14,14 +14,18 @@ ProgramActions_Available() {
 
 ProgramActions_BindingSupported(Binding) {
 	return (Binding is String) && RegExMatch(Binding, "^(gesture|keyboard|script|tap_key|combination)__.+$")
+		|| WorkflowStepIsBinding(Binding)
 }
 
 ; A key combination's binding serves its tap and the chord of the pair that
 ; owns it (KeyCombinationBindingId): either one may run the program (maintainer
-; decision KCD-2 of 2026-11-22). Section is the TOML table that holds it.
+; decision KCD-2 of 2026-11-22). Section is the TOML table that holds it: ""
+; for a workflow step, which names its program itself.
 _ProgramActions_BindingAction(Binding, &Section := "", &Slot := "") {
 	global GestureAssignments, KeyboardShortcutAssignments, ScriptShortcutAssignments, TapKeyAssignments
 	global KeyCombinationChords
+	if WorkflowStepIsBinding(Binding)
+		return "run_program"
 	if !RegExMatch(Binding, "^(gesture|keyboard|script|tap_key|combination)__(.+)$", &Parts)
 		return ""
 	Slot := Parts[2]
@@ -61,9 +65,9 @@ _ProgramActions_Snapshot(Binding) {
 	Content := FSReadUtf8Exact(ConfigurationFile)
 	Document := TOML_ParseDocument(Content)
 	Parameters := Document.Get(ConfigLeaf.ACTION_PARAMETERS, 0)
-	if !(Parameters is Map)
+	if !WorkflowStepIsBinding(Binding) && (!(Parameters is Map)
 		|| !(Parameters.Get(GestureActionParameterKey(Binding, "run_program"), "") == Scalar)
-		|| !(_ProgramActions_StoredAction(Document, Section, Slot) == "run_program")
+		|| !(_ProgramActions_StoredAction(Document, Section, Slot) == "run_program"))
 		return false
 	return Map("binding", Binding, "scalar", Scalar, "source", Content,
 		"path", ConfigurationFile, "generation", _UserProgramGeneration, "program", Program)
@@ -88,7 +92,9 @@ _ProgramActions_Admitted(Snapshot) {
 		return !_UserProgramPaused && !A_IsSuspended && !ConfigWriteLeaseBusy()
 			&& _UserProgramGeneration == Snapshot["generation"]
 			&& ConfigurationFile == Snapshot["path"]
-			&& GestureGetActionParameter(Snapshot["binding"], "run_program") == Snapshot["scalar"]
+			; A step's value ends with its dispatch, and the snapshot holds it.
+			&& (WorkflowStepIsBinding(Snapshot["binding"])
+				|| GestureGetActionParameter(Snapshot["binding"], "run_program") == Snapshot["scalar"])
 			&& _ProgramActions_BindingAction(Snapshot["binding"]) == "run_program"
 			&& FSReadUtf8Exact(Snapshot["path"]) == Snapshot["source"]
 	} catch {

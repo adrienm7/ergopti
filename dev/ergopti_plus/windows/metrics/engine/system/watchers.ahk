@@ -103,6 +103,11 @@ global KLHOOK_MODIFIER_VKS := Map(
 ; pressed, so never the payload of a shortcut.
 global KLHOOK_VK_PACKET := 0xE7
 
+; The code of no key, sent without a place on the keyboard: the mask the driver taps
+; before it releases a lone Alt or Win (A_MenuMaskKey). Nobody typed it. A real key can
+; carry the same code (a key of the user's layout, Fn on some laptops): it has a place.
+global KLHOOK_VK_NONE := 0xFF
+
 
 
 
@@ -429,8 +434,6 @@ KL_Watchers_IdleTick(Now := unset) {
 		if KL_Hook_HasPendingInput()
 			return false
 		_KL_Watchers_SystemDrain()
-		if !KLHook.HasOwnProp("last_tick")
-				return
 		ObservationCritical := Critical("On")
 		try {
 			; A pointer advances the authorized tick alone: KLHook.last_tick times keys.
@@ -441,8 +444,6 @@ KL_Watchers_IdleTick(Now := unset) {
 				SessionGeneration: KLWatch.session_generation,
 				IdleGeneration: KLWatch.idle_generation}
 		} finally Critical(ObservationCritical)
-		if LastTick == 0 && !KLWatch.is_session_active
-				return
 		now := IsSet(Now) ? Now : A_TickCount
 		gap := TickElapsed64(LastTick, now)
 

@@ -8,9 +8,8 @@
 --- sealed even when its bytes begin with the envelope marker, look like a
 --- complete envelope, or copy a genuine one. Not double-wrapping a stored
 --- envelope belongs to the migration, which reads stored values; the real
---- runner is driven here over an in-memory table to keep that idempotence and
---- to prove a decryption pass restores such literals exactly (WCR-001,
---- MCR-003, LCR-001).
+--- runner is driven here over an in-memory table to keep that idempotence
+--- (WCR-001, MCR-003, LCR-001).
 --- ==============================================================================
 
 local M = {}
@@ -21,7 +20,8 @@ function M.register(helpers)
 	local Cipher = require("metrics.engine.privacy.text_cipher_core")
 	local TextCrypto = require("metrics.engine.privacy.text_crypto")
 	local Runner = require("metrics.engine.privacy.text_migration_runner")
-	local Plan = require("metrics.engine.privacy.text_migration_core")
+	local VaultCodec = require("metrics.engine.privacy.vault_codec")
+	local OpenVault = require("tests.lua.metrics.open_vault")
 
 	local DEVICE = "local-device"
 	local CANARY = "SYNTHETIC_CLEAR_CANARY"
@@ -105,13 +105,13 @@ function M.register(helpers)
 		return store
 	end
 
-	local function run_pass(cipher, store, mode)
+	local function run_pass(cipher, store)
 		local logger = {}
 		for _, level in ipairs({ "start", "success", "info", "debug", "warn", "error" }) do
 			logger[level] = function() end
 		end
 		local runner = Runner.new({ logger = logger, log_tag = "TEST", cipher = cipher, backend = store.port })
-		local started = runner.start(mode, DEVICE)
+		local started = runner.start(DEVICE)
 		local pumps = 0
 		while runner.pump() do
 			pumps = pumps + 1
@@ -123,59 +123,39 @@ function M.register(helpers)
 	helpers.describe("typed-text cipher raw ingress (cipher-raw-ingress)", function()
 		helpers.it("(cipher-raw-ingress) seals raw text that looks like an envelope and reads it back exactly", function()
 			local cipher, calls = build()
-			cipher.set_enabled(true)
+			OpenVault.attach(cipher)
 			for index, case in ipairs(raw_literals(cipher)) do
 				local before = calls.encrypt
 				local stored = cipher.encrypt(DEVICE, index, case.text)
 				helpers.assert_eq(calls.encrypt, before + 1, case.name .. " must reach the AES primitive")
 				helpers.assert_true(stored ~= case.text, case.name .. " must not be stored as typed")
-				helpers.assert_true(TextCrypto.is_encrypted(stored), case.name .. " must be stored as an envelope")
+				helpers.assert_true(VaultCodec.is_envelope(stored), case.name .. " must be stored as an envelope")
 				helpers.assert_true(stored:find(CANARY, 1, true) == nil, case.name .. " must not expose the canary")
 				helpers.assert_eq(cipher.decrypt(stored), case.text, case.name .. " must read back as typed")
 			end
 		end)
 
-		helpers.it("(cipher-raw-ingress) keeps disabled encryption a passthrough for marker-prefixed text", function()
+		helpers.it("(cipher-raw-ingress) stores marker-prefixed text as it is without a vault", function()
 			local cipher, calls = build()
 			local literal = TextCrypto.wrap(string.rep("0", 32), CANARY)
 			helpers.assert_eq(cipher.encrypt(DEVICE, 1, literal), literal)
-			helpers.assert_eq(calls.encrypt, 0, "disabled encryption starts nothing")
+			helpers.assert_eq(calls.encrypt, 0, "no vault, no encryption")
 		end)
 
-		helpers.it("(cipher-raw-ingress) the encryption pass still leaves genuine stored envelopes untouched", function()
+		helpers.it("(cipher-raw-ingress) the pass leaves genuine stored envelopes untouched", function()
 			local cipher, calls = build()
-			cipher.set_enabled(true)
+			OpenVault.attach(cipher)
 			local stored = cipher.encrypt(DEVICE, 1, "already protected")
 			local rows = {
 				{ id = 1, values = { text = stored, events_json = "" } },
 				{ id = 2, values = { text = "clear", events_json = "" } },
 			}
 			local before = calls.encrypt
-			helpers.assert_true((run_pass(cipher, backend(rows), Plan.MODE_ENCRYPT)))
+			helpers.assert_true((run_pass(cipher, backend(rows))))
 			helpers.assert_eq(rows[1].values.text, stored, "a stored envelope is never wrapped twice")
 			helpers.assert_eq(calls.encrypt, before + 1, "only the clear row is encrypted")
 			helpers.assert_eq(cipher.decrypt(rows[1].values.text), "already protected")
 			helpers.assert_eq(cipher.decrypt(rows[2].values.text), "clear")
-		end)
-
-		helpers.it("(cipher-raw-ingress) a decryption pass restores marker-prefixed literals exactly", function()
-			local cipher = build()
-			cipher.set_enabled(true)
-			local rows, expected = {}, {}
-			for index, case in ipairs(raw_literals(cipher)) do
-				rows[index] = { id = index, values = {
-					text = cipher.encrypt(DEVICE, Plan.iv_event_id(index, "text"), case.text),
-					events_json = cipher.encrypt(DEVICE, Plan.iv_event_id(index, "events_json"), "[]"),
-				} }
-				expected[index] = case.text
-			end
-			local started, runner = run_pass(cipher, backend(rows), Plan.MODE_DECRYPT)
-			helpers.assert_true(started)
-			helpers.assert_eq(runner.get_progress().converted, #rows, "the pass must complete over every row")
-			for index, row in ipairs(rows) do
-				helpers.assert_eq(row.values.text, expected[index], "the literal typed text is restored")
-				helpers.assert_eq(row.values.events_json, "[]")
-			end
 		end)
 	end)
 end

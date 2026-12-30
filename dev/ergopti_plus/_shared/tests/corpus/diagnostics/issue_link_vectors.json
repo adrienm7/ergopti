@@ -289,6 +289,38 @@
 				"version": "2.1.0"
 			},
 			"expect_error": true
+		},
+		{
+			"id": "url_budget_alone_is_filled",
+			"template": "bug",
+			"max_url_bytes": 171,
+			"values": {
+				"diagnostics": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"expected": "https://github.com/octo/demo/issues/new?template=bug_report.yml&diagnostics=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%20%5B%E2%80%A6%5D"
+		},
+		{
+			"id": "a_redirect_with_room_left_cuts_nothing_more",
+			"template": "bug",
+			"max_url_bytes": 171,
+			"max_redirect_bytes": 1000,
+			"values": {
+				"diagnostics": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+			},
+			"expected": "https://github.com/octo/demo/issues/new?template=bug_report.yml&diagnostics=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa%20%5B%E2%80%A6%5D"
+		},
+		{
+			"id": "a_url_with_room_left_cuts_nothing_more",
+			"template": "bug",
+			"max_url_bytes": 2000,
+			"max_redirect_bytes": 282,
+			"values": {
+				"diagnostics": "                              "
+			},
+			"notes": {
+				"diagnostics": "abcdefghiJ"
+			},
+			"expected": "https://github.com/octo/demo/issues/new?template=bug_report.yml&diagnostics=%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%20%5B%E2%80%A6%5D%0A%0AabcdefghiJ"
 		}
 	],
 	"fit_vectors": [

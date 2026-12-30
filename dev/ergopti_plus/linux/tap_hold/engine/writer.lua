@@ -38,6 +38,7 @@
 
 local M = {}
 
+local FileHead = require("core.fs.engine.file_head")
 local Logger = require("core.logger.engine.shim")
 local TomlCodec = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
@@ -114,8 +115,8 @@ local function read_document(path)
 	local text, status, detail = TomlWriter.read_classified(path)
 	if status == "absent" then return {}, nil, nil, { arrays = {} } end
 	if status ~= "ok" then return nil, detail end
-	local parsed, shapes = TomlCodec.decode_with_shapes(text)
-	if type(parsed) ~= "table" then return nil, "malformed" end
+	local parsed, shapes, refusal = TomlCodec.decode_with_shapes(text)
+	if type(parsed) ~= "table" then return nil, TomlCodec.refusal("malformed", refusal) end
 	return parsed, nil, text, shapes
 end
 
@@ -332,6 +333,15 @@ local function commit(what, mutate, guard)
 	return in_force
 end
 
+--- Changes the tables a window of their own edits: `[keyboards]` (tap_hold/ui/
+--- keyboards_editor.lua) and `[home_row]` (tap_hold/ui/home_row.lua).
+--- @param what string For the logs.
+--- @param mutate function (document) Edits the decoded document in place.
+--- @return boolean True when the change is saved and in force.
+function M.edit_document(what, mutate)
+	return commit(what, function(document) mutate(document) end)
+end
+
 -- What import_layer() answers when a hold brings no layer file.
 local NO_LAYER = { status = LayerPreset.KEPT }
 
@@ -392,7 +402,7 @@ end
 local function retired_delays()
 	-- init() reads it; the wizard import runs without an init, so it reads on demand.
 	if _retired == nil then
-		_retired = KeyCatalog.load_retired_delays(Paths.shared("tap_hold/data/defaults.toml"), "linux")
+		_retired = KeyCatalog.load_retired_delays(Paths.shared("tap_hold/data/defaults.toml"), "linux", FileHead.read)
 	end
 	return _retired
 end
@@ -926,6 +936,12 @@ function M.migrate_file(path)
 		Logger.error(LOG, "'%s' cannot be edited in place (%s) — left untouched and never written.",
 			path, tostring(plan.detail or plan.outcome))
 		return "failed", tostring(plan.detail or plan.outcome)
+	end
+	local missed = Migration.missed_delete(TomlCodec.decode(plan.candidate), operations)
+	if missed then
+		Logger.error(LOG, "'%s' cannot be edited in place ('%s' is not under a table of its own) — left untouched and never written.",
+			path, missed)
+		return "failed", "'" .. missed .. "' is not under a table of its own"
 	end
 	local backup = back_up(path, text)
 	if not backup then

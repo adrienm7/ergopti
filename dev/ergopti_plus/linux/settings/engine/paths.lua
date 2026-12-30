@@ -32,7 +32,7 @@
 ---    /tmp). A temp path is honest — it is obviously not the user's home, it is
 ---    writable, and nothing there is mistaken for durable state.
 --- 2. XDG-aware: XDG_CONFIG_HOME, XDG_DATA_HOME and XDG_STATE_HOME (the logs)
----    are honoured where the spec says they should be, so containerised and
+---    are honored where the spec says they should be, so containerized and
 ---    sandboxed installs work.
 --- 3. No tilde, ever. Every path returned is absolute.
 --- ==============================================================================
@@ -358,7 +358,7 @@ end
 --- A missing logs value preserves its current override; defaults remove keys.
 --- @param config_dir string Configuration override, empty for the default.
 --- @param logs_dir string|nil Logs override, empty for the default.
---- @return boolean saved Strict acknowledgement for the entire batch.
+--- @return boolean saved Strict acknowledgment for the entire batch.
 function M.set_paths(config_dir, logs_dir)
 	local config = normalize_config_override(config_dir)
 	if config == nil then return false end

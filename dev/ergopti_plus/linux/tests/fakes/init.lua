@@ -60,6 +60,7 @@ function M.evdev_reader(opts)
 	-- Scripted table rows/held sets are not native Reader-origin receipts.
 	-- Refuse that optional protocol explicitly; ordinary callback replay remains.
 	function fake.capture_event() return nil end
+	function fake.retain_event() end
 	function fake.event_current() return false end
 	function fake.event_view() return nil end
 	function fake.source_current() return false end

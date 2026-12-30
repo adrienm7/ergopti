@@ -96,6 +96,21 @@ ReloadHandover_LaunchWith(Name, Value, LaunchFn) {
 }
 
 /**
+ * Ends AutoHotkey's hooks, then the native one. The hotkeys that work while suspended keep
+ * the first otherwise: this thread is busy with the exit, so each key would wait a second
+ * for its answer, and the native hook's thread, which is joined here, behind that key.
+ * @param {Func} RemoveFn Test seam: removes AutoHotkey's hooks, and returns whether they
+ *     are gone.
+ * @param {Func} JoinFn Test seam: ends the native hook's thread.
+ * @returns {Boolean} Whether AutoHotkey's hooks are gone.
+ */
+ReloadHandover_EndHooks(RemoveFn := KeyboardHookGuard_RemoveHooks, JoinFn := () => LLM_NavEventOwner_Stop(false, true)) {
+	Removed := RemoveFn.Call()
+	JoinFn.Call()
+	return Removed
+}
+
+/**
  * Releases the keys to the prepared successor: retires every owner of the keyboard
  * and says so. The exit goes on afterwards, and stops them a second time for nothing.
  * @returns {Boolean} Whether a successor was waiting.
@@ -107,12 +122,7 @@ ReloadHandover_ReleaseKeys() {
 	KeyboardHookGuard_Stop()
 	HotstringPrefixWatcherStop()
 	HookDispatcher.Stop()
-	; The native hook's thread may wait for this one's answer.
-	KeyboardHookGuard_AnswerNow()
-	LLM_NavEventOwner_Stop(false, true)
-	; The hotkeys that work while suspended keep the hook otherwise. This thread is
-	; busy with the exit, so each key would wait half a second for its answer.
-	if !KeyboardHookGuard_RemoveHooks()
+	if !ReloadHandover_EndHooks()
 		LoggerWarn("Lifecycle", "The previous driver's keyboard hook could not be removed; the first keys may wait for it.")
 	Signaled := PLC_SetEventHandle(ReloadHandoverOffered.Event)
 	LoggerInfo("Lifecycle", "Keys released to the prepared driver (signaled={1}).", Signaled ? "true" : "false")

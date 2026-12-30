@@ -96,6 +96,15 @@ function M.choose(state, save_prefs, choice)
 		function(values) return publish(state, save_prefs, values) end, Logger, LOG)
 end
 
+--- Chooses whose shortcuts the emulated layout sends: "own", "azerty" or "qwerty".
+--- @param state table
+--- @param save_prefs function
+--- @param choice string
+--- @return boolean committed
+function M.set_shortcut_layout(state, save_prefs, choice)
+	return Settings.set_shortcut_layout(choice, function(values) return publish(state, save_prefs, values) end, Logger, LOG)
+end
+
 --- The « Touches de jeu » settings the menu state holds.
 --- @param state table The menu preference state.
 --- @return table settings layouts/engine/emulation/game_keys.lua's resolve result.

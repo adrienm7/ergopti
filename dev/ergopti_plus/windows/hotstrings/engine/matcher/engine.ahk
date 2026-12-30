@@ -4,8 +4,7 @@
 ; MODULE: Hotstring Engine
 ; DESCRIPTION:
 ; Core hotstring engine used by ErgoptiPlus: low-level send primitives,
-; hotstring builders (case-insensitive and case-sensitive variants), and the
-; shared ``HotstringHandler`` that performs the backspace/replace dance.
+; and hotstring builders (case-insensitive and case-sensitive variants).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Send primitives (``SendNewResult`` / ``SendFinalResult`` / ``SendInstant``)
@@ -16,9 +15,7 @@
 ;    public entry points every feature module should use to register a
 ;    hotstring — they guarantee consistent flags (``B0O``), a shared options
 ;    schema, and the Windows-11 Notepad workaround.
-; 3. ``HotstringHandler`` centralises the replacement logic so adding a new
-;    quirk (e.g. a new mis-triggering app) only touches one place.
-; 4. ``GenerateUppercaseVariants`` / ``StrTitle`` / ``GetLastSentCharacterAt``
+; 3. ``GenerateUppercaseVariants`` / ``StrTitle`` / ``GetLastSentCharacterAt``
 ;    are shared text helpers kept close to the engine because every caller
 ;    sits either in this module or in a feature file that depends on it.
 ;
@@ -60,11 +57,6 @@ global SEND_INSTANT_PASTE_DELAY_MS := 200
 ; for seconds. On timeout GetSelection returns "" and callers no-op.
 global GET_SELECTION_TIMEOUT_SEC := 0.5
 
-; Delay (ms) used by ActivateHotstrings between the Space poke and the
-; BackSpace. Kept explicit so we can tune it in one place without
-; chasing magic numbers across hot paths.
-global ACTIVATE_HOTSTRINGS_DELAY_MS := 50
-
 ; ── Test seams (production = 0, tests can swap them with a recorder). ──
 ; ``_HotstringRegistrar`` intercepts the AHK ``Hotstring()`` registration
 ; call; ``_SendHook`` intercepts every send primitive (SendNewResult,
@@ -73,7 +65,7 @@ global ACTIVATE_HOTSTRINGS_DELAY_MS := 50
 global _HotstringRegistrar := 0
 global _SendHook := 0
 
-; Whether AltGr needs the synthetic Up injection in HotstringHandler is the
+; Whether AltGr needs the synthetic Up injection is the
 ; AltGr family (keyboard/engine/keys/altgr_family.ahk) — auto-detected via a reverse VK→SC
 ; probe (KS_ProbeAltGrLayout), with a manual TOML override
 ; (ScriptInformation["AltGrIsKanaRemap"]) that always wins — decided at boot
@@ -99,24 +91,16 @@ global _SendHook := 0
 ; @param Port {Map} Test seam: "foreground", "thread_of", "focus_of" and
 ;        "layout_of" callables; production uses _ForegroundLayoutPort().
 ; @return {Integer} The HKL, or 0.
-GetForegroundKeyboardLayout(Port := 0) {
-		if !IsObject(Port)
+GetForegroundKeyboardLayout(Port := unset) {
+		if !IsSet(Port)
 				Port := _ForegroundLayoutPort()
-		HWND := Port["foreground"].Call()
-		if (HWND = 0) {
-				return 0
-		}
-		TID := Port["thread_of"].Call(HWND)
+		; No window has no thread, so "thread_of" answers 0 for a window of 0.
+		TID := Port["thread_of"].Call(Port["foreground"].Call())
 		if (TID = 0) {
 				return 0
 		}
-		Focus := Port["focus_of"].Call(TID)
-		if (Focus != 0) {
-				FocusTID := Port["thread_of"].Call(Focus)
-				if (FocusTID != 0)
-						TID := FocusTID
-		}
-		return Port["layout_of"].Call(TID)
+		FocusTID := Port["thread_of"].Call(Port["focus_of"].Call(TID))
+		return Port["layout_of"].Call(FocusTID ? FocusTID : TID)
 }
 
 ; The Win32 calls behind GetForegroundKeyboardLayout.
@@ -130,12 +114,11 @@ _ForegroundLayoutPort() {
 }
 
 ; The focused control of thread Tid (GUITHREADINFO.hwndFocus), or 0 when the
-; thread has none or GetGUIThreadInfo fails.
+; thread has none or GetGUIThreadInfo fails (Info then stays zero).
 _ForegroundFocusedControl(Tid) {
 		Info := Buffer(8 + 6 * A_PtrSize + 16, 0)
 		NumPut("UInt", Info.Size, Info, 0)
-		if !DllCall("GetGUIThreadInfo", "UInt", Tid, "Ptr", Info)
-				return 0
+		DllCall("GetGUIThreadInfo", "UInt", Tid, "Ptr", Info)
 		return NumGet(Info, 8 + A_PtrSize, "Ptr")
 }
 
@@ -146,10 +129,10 @@ _ReadKanaTomlOverride() {
 				return ""
 		}
 		Val := ScriptInformation["AltGrIsKanaRemap"]
-		if (Val == true or Val == 1 or Val == "1" or Val == "true" or Val == "True") {
+		if (Val == 1 or Val == "true" or Val == "True") {
 				return "true"
 		}
-		if (Val == false or Val == 0 or Val == "0" or Val == "false" or Val == "False") {
+		if (Val == 0 or Val == "false" or Val == "False") {
 				return "false"
 		}
 		return ""  ; "auto" or unrecognised → defer to detection
@@ -169,11 +152,9 @@ _ReadKanaTomlOverride() {
 ; the foreground window's layout without a reload (AltGrFamilyFollow).
 ; @param ResolveFn {Func} Test seam, KS_ResolveKeyboardLayout by default.
 ; @param ProbeFn {Func} Test seam, KS_ProbeAltGrLayout by default.
-HotstringEngineInit(ResolveFn := 0, ProbeFn := 0) {
-		if !IsObject(ResolveFn)
-				ResolveFn := KS_ResolveKeyboardLayout
-		AltGrFamilyResetProbes(ProbeFn)
-		AltGrFamilyPublish(AltGrFamilyDecide(ResolveFn.Call()))
+HotstringEngineInit(ResolveFn := unset, ProbeFn := unset) {
+		AltGrFamilyResetProbes(ProbeFn?)
+		AltGrFamilyPublish(AltGrFamilyDecide(IsSet(ResolveFn) ? ResolveFn.Call() : KS_ResolveKeyboardLayout()))
 }
 
 

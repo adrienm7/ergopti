@@ -45,6 +45,7 @@ function M.register(helpers, vectors_path, manifest_path, platform)
 					helpers.assert_true(got ~= nil, name .. " resolves (" .. tostring(code) .. ")")
 					helpers.assert_eq(got.key, case.key, name .. " key")
 					helpers.assert_eq(got.type, case.type, name .. " type")
+					helpers.assert_eq(got.ref.entry, case.entry, name .. " entry")
 					helpers.assert_eq(got.available, case.available, name .. " availability")
 					helpers.assert_eq(got.reason_key, case.reason_key, name .. " reason")
 				end
@@ -190,6 +191,53 @@ function M.register(helpers, vectors_path, manifest_path, platform)
 			end
 			helpers.assert_eq(starts, 3, "each run starts once")
 			helpers.assert_eq(ends, 3, "and ends once: success, warning or error")
+		end)
+
+		helpers.it("names a row drawn once per entry with its entry (menu-row-entries)", function()
+			local Entries = require("menu.engine.rows.row_entries")
+			local decoded = read_json(vectors_path)
+			local tags, ran = {}, {}
+			local function row(key, entry, title, fields)
+				fields = fields or {}
+				fields.title = title
+				if fields.menu == nil then fields.fn = function() ran[#ran + 1] = title end end
+				tags[fields] = key
+				if entry then Entries.mark(fields, entry, fields.switch) end
+				return fields
+			end
+			local list = "debug_menu/providers"
+			local tree = {
+				row(list, "work", "Work", { menu = {
+					row("debug_menu/open_logs", nil, "Work logs"),
+					row(list, "café.toml", "Café", { checked = true, switch = true }),
+				} }),
+				row(list, "home", "Home", { menu = { row("debug_menu/open_logs", nil, "Home logs") } }),
+				row(list, "twin", "Twin A"), row(list, "twin", "Twin B"),
+				row(list, "alone", "Alone"),
+				row(list, "off", "Off", { switch = true }),
+				row(list, ("x"):rep(300), "Too long"),
+			}
+			local function tag_of(r) return tags[r] end
+			local function resolve(text) return Ref.resolve(decoded.manifest, platform, text) end
+			local rows = Ref.flatten(Ref.picker_tree(tree, tag_of, resolve))
+			local offered = {}
+			for _, offer in ipairs(rows) do offered[#offered + 1] = offer.value .. " " .. offer.type end
+			helpers.assert_eq(offered, {
+				"debug_menu/open_logs@work command", list .. "@work/caf%C3%A9.toml check",
+				"debug_menu/open_logs@home command", list .. "@alone command", list .. "@off check",
+			}, "two rows of one entry, and a key no reference can hold, are left out")
+
+			local function run(text) return Ref.run(tree, tag_of, assert(resolve(text), text)) end
+			helpers.assert_eq(run("debug_menu/open_logs@home").status, "ran")
+			helpers.assert_eq(run(list .. "@work/caf%C3%A9.toml:on").status, "already")
+			helpers.assert_eq(run(list .. "@work/caf%C3%A9.toml:off").status, "ran")
+			helpers.assert_eq(run(list .. "@off:off").status, "already", "a switch drawn without its tick is off")
+			helpers.assert_eq(ran, { "Home logs", "Café" })
+			helpers.assert_eq(run("debug_menu/open_logs").reason_key, "menu_command.refused.per_entry")
+			helpers.assert_eq(run("debug_menu/open_logs@school").reason_key, "menu_command.refused.entry_gone")
+			helpers.assert_eq(run(list .. "@alone:on").reason_key, "menu_command.error.mode_forbidden")
+			helpers.assert_eq(run(list .. "@work/caf%C3%A9.toml").reason_key, "menu_command.error.mode_required")
+			helpers.assert_eq(#ran, 2, "a refused reference runs nothing")
 		end)
 
 		helpers.it("lists the tray's rows as a tree mirroring it, without rows drawn per entry", function()

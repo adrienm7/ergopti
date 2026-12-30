@@ -34,7 +34,7 @@ M.APPROVALS_VERSION = 1
 local DIGEST_HEX_LENGTH = 64
 
 -- The model's refusals a file read can end in before the model runs.
-local REFUSAL = { too_long = "too_long", not_object = "not_object" }
+local REFUSAL = { too_long = "too_long" }
 
 --- Whether a decoded approvals document is well formed.
 --- @param doc any
@@ -80,8 +80,8 @@ function M.new(ports)
 		local text = ports.read(ports.path(M.WORKFLOWS_FILE))
 		if text == nil then return { schema_version = ports.catalogue.schema_version, workflows = Json.array({}) } end
 		if #text > ports.catalogue.limits.file_bytes then return nil, { reason = REFUSAL.too_long, path = "" } end
-		local ok, doc = pcall(Json.decode_lossless, text)
-		if not ok or doc == nil then return nil, { reason = REFUSAL.not_object, path = "" } end
+		-- A text that is not JSON decodes to nil, which the model refuses as not_object.
+		local doc = Json.decode_lossless(text)
 		local result = Model.validate_file(doc, ports.catalogue, ports.context)
 		if not result.ok then return nil, { reason = result.reason, path = result.path } end
 		return doc
@@ -141,7 +141,7 @@ function M.new(ports)
 
 	--- Records an approval of a workflow's shell digest.
 	--- @param id string
-	--- @param digest string 64 lowercase hex characters (model.shell_digest).
+	--- @param digest string 64 lowercase hex characters (approval.digest).
 	function store.approve(id, digest)
 		assert(type(digest) == "string" and #digest == DIGEST_HEX_LENGTH and digest:match("^%x+$"),
 			"a workflow approval needs a shell digest")

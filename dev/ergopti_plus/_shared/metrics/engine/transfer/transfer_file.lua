@@ -45,6 +45,9 @@ M.MAX_HEADER_BYTES = require("core.timing.engine.timings").count("limits", "tran
 --- Hex characters of the payload's password.
 M.PASSWORD_HEX_LENGTH = Data.password_hex_length
 
+--- Why a copy or a transfer that misses what the disk refused to list is refused.
+M.UNREADABLE_FOLDER = Data.unreadable_folder
+
 --- Whether a folder name is one device's: a UUID, or an id Linux gave before the
 --- ledger existed. Nothing that could leave the folder passes.
 --- @param name any
@@ -82,13 +85,14 @@ end
 --- Splits a file's first bytes into its parts.
 --- @param head string At least the header, at most MAX_HEADER_BYTES bytes.
 --- @return table|nil { vault_text, envelope, size } size: bytes before the payload.
---- @return string|nil reason "not-a-transfer" or "malformed"
+--- @return string|nil reason "not-a-transfer", or "damaged": a header cut or changed.
+---   Never "malformed", the word for a recovery code typed wrong.
 function M.parse_header(head)
 	if type(head) ~= "string" or head:sub(1, #M.HEADER + 1) ~= M.HEADER .. "\n" then return nil, "not-a-transfer" end
 	local close = head:find("\n\n", 1, true)
-	if not close then return nil, "malformed" end
+	if not close then return nil, "damaged" end
 	local vault_text, envelope = head:sub(#M.HEADER + 2, close):match("^(.*\n)payload:([^\n]+)\n$")
-	if not vault_text then return nil, "malformed" end
+	if not vault_text then return nil, "damaged" end
 	return { vault_text = vault_text, envelope = envelope, size = close + 1 }
 end
 

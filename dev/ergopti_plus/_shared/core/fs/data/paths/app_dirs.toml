@@ -12,7 +12,7 @@
 # as literals in roughly twenty files, and the folder itself had four different
 # names across the three drivers.
 #
-# tools/codegen/codegen-app-dirs.cjs emits this file for the shared Lua tree
+# tools/codegen/app/codegen-app-dirs.cjs emits this file for the shared Lua tree
 # (macOS and Linux), for AutoHotkey and for the native macOS launcher; the
 # generated files are committed, so no driver parses this TOML at runtime.
 # tools/test/test-log-file-names-single-source.cjs fails when a driver spells
@@ -244,7 +244,7 @@ managed_ollama_folder_name = "ollama"
 [owned_runtime.macos]
 # The owned Karabiner runtime (ADR 011) is compiled with the application's own
 # folder name (manifest/products.json app.file_stem, maintainer decisions of
-# 2026-12-16; tools/codegen/codegen-app-dirs.cjs derives it, no literal here): its
+# 2026-12-16; tools/codegen/app/codegen-app-dirs.cjs derives it, no literal here): its
 # root-owned system tree /Library/Application Support/<app>/ and its per-user
 # configuration home ~/Library/Application Support/<app>/<user_config_folder>
 # are spelled in the patched C++ sources and in the published runtime artifact,

@@ -82,9 +82,9 @@ function M.request(label, on_turn)
 		settle(false, "the output probe exited (exit " .. ErrorDescription.describe(exit_code) .. ") before its echo")
 	end, function(_task, stdout_chunk)
 		if settled then return true end
-		if type(stdout_chunk) == "string" and stdout_chunk:find("\n", 1, true) then
+		if type(stdout_chunk) == "string" and stdout_chunk:find("\n") then
 			settle(true, nil)
-			if handle then close_child() end
+			close_child()
 		end
 		return true
 	end)

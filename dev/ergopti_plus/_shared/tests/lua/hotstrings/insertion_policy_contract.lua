@@ -80,10 +80,19 @@ return function(helpers)
 				end
 			end
 		end)
+		helpers.it("leaves a transformed text to the driver where a line break runs a command", function()
+			-- A terminal: only an output the user wrote presses Enter.
+			local terminal = { id = "terminal", line_breaks = "enter" }
+			helpers.assert_eq(Policy.plan_text(Policy.PLAIN_RULE, "ls\nrm x"), nil, "a line feed")
+			helpers.assert_eq(Policy.plan_text(setmetatable(terminal, { __index = Policy.PLAIN_RULE }), "ls\r"), nil, "a return")
+			helpers.assert_eq(spell_all(Policy.plan_text(Policy.PLAIN_RULE, "ls")), "type:ls", "a single line")
+		end)
 		helpers.it("refuses an unknown platform and a malformed document", function()
 			local data = require("hotstrings.engine.matcher.insertion_policy_data")
 			helpers.assert_true(not pcall(Policy.new, data, "beos"), "platform")
 			helpers.assert_true(not pcall(Policy.new, { default = {}, hosts = {} }, "linux"), "document")
+			local _, reason = pcall(Policy.new, { hosts = {} }, "linux")
+			helpers.assert_true(tostring(reason):find("no default or no hosts", 1, true) ~= nil, tostring(reason))
 			helpers.assert_true(not pcall(Policy.plan, Policy.shipped("linux").rule("x"), { {} }), "part")
 		end)
 	end)

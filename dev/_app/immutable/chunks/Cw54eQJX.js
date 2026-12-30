@@ -1,0 +1,1 @@
+import{A as e,F as t,J as n,L as r,X as i,g as a,lt as o}from"./CihyZ_5H.js";var s=r(`<section class="scroll" tabindex="0"><!></section>`);function c(r,c){var l=s(),u=i(l);e(u,()=>c.children),o(l),n(()=>a(l,`aria-label`,c.label)),t(r,l)}export{c as t};

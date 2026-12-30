@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local NoNativePrograms = require("tests.support.core.no_native_programs")
 
 -- =========================================
 -- =========================================
@@ -96,10 +97,12 @@ local function run_every_action(Gestures, ids, configure)
 	local ok, err = pcall(with_recorded_shell, function()
 		Gestures = helpers.load_module("gestures.engine.manager")
 		if configure then configure(Gestures) end
-		for _, id in ipairs(ids) do
-			current = id
-			Gestures.execute_action(id, "test__slot")
-		end
+		NoNativePrograms.run(function()
+			for _, id in ipairs(ids) do
+				current = id
+				Gestures.execute_action(id, "test__slot")
+			end
+		end)
 	end)
 	Logger.debug, Logger.warn = saved.debug, saved.warn
 	package.loaded["gestures.engine.combo_emitter"] = saved.emitter

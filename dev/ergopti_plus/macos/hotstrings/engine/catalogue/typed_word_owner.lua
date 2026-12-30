@@ -57,6 +57,8 @@ end
 ---   "word_deleted" for Option+Backspace, "gone" when the buffer no longer reads
 ---   what is on screen.
 function M.leave(state, caret)
+	-- No longer hotstring can take back text that the caret has left.
+	state.longer_over, state.longer_wait = nil, nil
 	local memory = state.typed_word
 	if not memory then return end
 	if caret == "gone" then
@@ -67,6 +69,16 @@ function M.leave(state, caret)
 		if caret == "word_deleted" then memory:delete_word(text, cut, typed_ms) else memory:leave(text, cut, caret, typed_ms) end
 	end
 	state.typed_word_withheld = false
+end
+
+--- Says the caret left the last word while the buffer keeps its text: what was
+--- withheld is still in it, so it stays withheld.
+--- @param state table CoreState.
+--- @param caret string As for leave().
+function M.leave_in_place(state, caret)
+	local withheld = state.typed_word_withheld
+	M.leave(state, caret)
+	state.typed_word_withheld = withheld
 end
 
 --- Empties the hotstring buffer, once the last word is out of it.
@@ -85,6 +97,7 @@ end
 --- Follows a Backspace the empty buffer could not take.
 --- @param state table CoreState.
 function M.backspace(state)
+	state.longer_over, state.longer_wait = nil, nil
 	if state.typed_word then state.typed_word:backspace() end
 end
 

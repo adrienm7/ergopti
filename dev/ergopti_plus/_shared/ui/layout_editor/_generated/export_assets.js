@@ -28,9 +28,6 @@ local table_unpack = table.unpack or unpack
 
 local M = {}
 
--- UTF-8 codepoint byte pattern: leading byte followed by 0–3 continuation bytes.
-local UTF8_CHAR = "[%z\\\\1-\\\\127\\\\194-\\\\244][\\\\128-\\\\191]*"
-
 --- Decodes one Unicode scalar value at a byte boundary.
 --- The lead/second-byte ranges reject overlong encodings, UTF-16 surrogates,
 --- and values above U+10FFFF rather than merely checking continuation shape.
@@ -94,7 +91,8 @@ local function utf8_len(s)
 	return n
 end
 
---- Returns the byte position of the n-th codepoint in s (1-indexed).
+--- Returns the byte position of the n-th codepoint in s (1-indexed). One past the
+--- last codepoint answers #s + 1, as Lua 5.4 does.
 --- Negative n counts from the end. Returns nil on out-of-range or malformed input.
 --- @param s string
 --- @param n number 1-based codepoint index (negative = from end).
@@ -114,6 +112,7 @@ local function utf8_offset(s, n)
 			if count == n then return i end
 			i = i + byte_count
 		end
+		if n == count + 1 then return #s + 1 end
 		return nil  -- n beyond end
 	else
 		-- Negative offset: count from the end
@@ -126,7 +125,9 @@ local function utf8_offset(s, n)
 end
 
 --- Iterator: for p, c in utf8_codes(s) do … end
---- Yields (byte_position, codepoint_value) for each codepoint in s.
+--- Yields (byte_position, codepoint_value) for each codepoint in s, and raises on
+--- an ill-formed byte as Lua 5.4 does: ending there would pass a truncated text
+--- off as the whole one.
 --- @param s string
 --- @return function iterator
 local function utf8_codes(s)
@@ -135,7 +136,7 @@ local function utf8_codes(s)
 	return function()
 		if i > #s then return nil end
 		local byte_count, codepoint = decode_at(s, i)
-		if not byte_count then return nil end
+		if not byte_count then error("invalid UTF-8 code", 2) end
 		local pos = i
 		i = i + byte_count
 		return pos, codepoint
@@ -180,7 +181,6 @@ local function utf8_codepoint(s, i, j)
 	i = i or 1
 	j = j or i
 	local results = {}
-	local pos = 1
 	local cp_idx = 0
 	local iter = utf8_codes(s)
 	while true do
@@ -251,12 +251,12 @@ local LOSSLESS_NULL = setmetatable({}, {
 
 local function array_length(value)
 	if type(value) ~= "table" or value == LOSSLESS_NULL then return nil end
+	-- As many keys as the indexes 1 to count, all held: there is no other key.
 	local count = 0
-	for index in pairs(value) do
-		if type(index) ~= "number" or index < 1 or index % 1 ~= 0 then return nil end
+	for _ in pairs(value) do
 		count = count + 1
+		if rawget(value, count) == nil then return nil end
 	end
-	for index = 1, count do if rawget(value, index) == nil then return nil end end
 	return count
 end
 
@@ -284,6 +284,9 @@ end
 -- What a lone UTF-16 surrogate decodes to: it names no character, and emitting
 -- it as-is would produce bytes no UTF-8 reader accepts.
 local REPLACEMENT_CHARACTER = 0xFFFD
+-- Read from its text: written -0.0 in the source, it is 0 for a LuaJIT that keeps whole
+-- numbers apart (Alpine's), and the sign was lost.
+local NEGATIVE_ZERO = tonumber("-0.0")
 
 -- The short escapes JSON defines; every other control character is \\u00XX.
 local CONTROL_ESCAPES = { ["\\b"] = "\\\\b", ["\\f"] = "\\\\f", ["\\n"] = "\\\\n", ["\\r"] = "\\\\r", ["\\t"] = "\\\\t" }
@@ -307,20 +310,15 @@ end
 --- @param raw string JSON string.
 --- @return any|nil Decoded Lua value, or nil on parse failure.
 local function decode(raw, lossless, source_members)
-	if type(raw) ~= "string" or raw == "" then return nil end
+	if type(raw) ~= "string" then return nil end
 	local pos = 1
-	local length = #raw
 
 	-- Whitespace and string bodies are skipped with string.find, which runs in C:
 	-- the byte-at-a-time loops they replace dominated decoding the locale
 	-- catalogues (about 230 KB each) on both drivers.
 	local function skip_ws()
-		if pos > length then return nil end
 		local at = raw:find("[^ \\t\\r\\n]", pos)
-		if not at then
-			pos = length + 1
-			return nil
-		end
+		if not at then return nil end
 		pos = at
 		return raw:sub(at, at)
 	end
@@ -329,72 +327,65 @@ local function decode(raw, lossless, source_members)
 
 	local parse_value  -- forward decl
 
+	-- Reads the string whose opening quote is at pos.
 	local function parse_string()
-		if raw:sub(pos, pos) ~= '"' then return nil end
 		pos = pos + 1
 		local res = {}
-		while pos <= length do
-			-- Copy the plain run up to the next quote or backslash in one piece.
-			local stop = raw:find('["\\\\]', pos)
-			if not stop then
-				pos = length + 1
-				return nil
-			end
+		-- Copy the plain run up to the next quote or backslash in one piece.
+		local stop = raw:find('["\\\\]', pos)
+		while stop do
 			if stop > pos then
 				local run = raw:sub(pos, stop - 1)
 				-- Lossless mode refuses raw control characters inside a string.
-				if lossless and (run:find("[\\1-\\31]") or run:find("\\0", 1, true)
+				if lossless and (run:find("[%z\\1-\\31]")
 					or (run:find("[\\128-\\255]") and not strict_utf8.len(run))) then return nil end
 				res[#res + 1] = run
 			end
-			local ch = raw:sub(stop, stop)
 			pos = stop + 1
-			if ch == '"' then return table.concat(res) end
-			if ch == "\\\\" then
-				local esc = raw:sub(pos, pos)
-				pos = pos + 1
-				if     esc == '"'  then res[#res + 1] = '"'
-				elseif esc == "\\\\" then res[#res + 1] = "\\\\"
-				elseif esc == "/"  then res[#res + 1] = "/"
-				elseif esc == "b"  then res[#res + 1] = "\\b"
-				elseif esc == "f"  then res[#res + 1] = "\\f"
-				elseif esc == "n"  then res[#res + 1] = "\\n"
-				elseif esc == "r"  then res[#res + 1] = "\\r"
-				elseif esc == "t"  then res[#res + 1] = "\\t"
-				elseif esc == "u" then
-					local hex = raw:sub(pos, pos + 3)
-					if lossless and not hex:match("^%x%x%x%x$") then return nil end
-					local code = tonumber(hex, 16)
-					if not code then return nil end
-					pos = pos + 4
-					-- A character above the Basic Multilingual Plane arrives as a
-					-- surrogate pair; each half alone is not a character.
-					if code >= 0xD800 and code <= 0xDBFF then
-						local low = raw:sub(pos, pos + 1) == "\\\\u" and tonumber(raw:sub(pos + 2, pos + 5), 16)
-						if low and low >= 0xDC00 and low <= 0xDFFF then
-							pos = pos + 6
-							code = 0x10000 + (code - 0xD800) * 0x400 + (low - 0xDC00)
-						else
-							if lossless then return nil end
-							code = REPLACEMENT_CHARACTER
-						end
-					elseif code >= 0xDC00 and code <= 0xDFFF then
+			if raw:sub(stop, stop) == '"' then return table.concat(res) end
+			local esc = raw:sub(pos, pos)
+			pos = pos + 1
+			if     esc == '"'  then res[#res + 1] = '"'
+			elseif esc == "\\\\" then res[#res + 1] = "\\\\"
+			elseif esc == "/"  then res[#res + 1] = "/"
+			elseif esc == "b"  then res[#res + 1] = "\\b"
+			elseif esc == "f"  then res[#res + 1] = "\\f"
+			elseif esc == "n"  then res[#res + 1] = "\\n"
+			elseif esc == "r"  then res[#res + 1] = "\\r"
+			elseif esc == "t"  then res[#res + 1] = "\\t"
+			elseif esc == "u" then
+				local hex = raw:sub(pos, pos + 3)
+				if lossless and not hex:match("^%x%x%x%x$") then return nil end
+				local code = tonumber(hex, 16)
+				if not code then return nil end
+				pos = pos + 4
+				-- A character above the Basic Multilingual Plane arrives as a
+				-- surrogate pair; each half alone is not a character.
+				if code >= 0xD800 and code <= 0xDBFF then
+					local low = raw:sub(pos, pos + 1) == "\\\\u" and tonumber(raw:sub(pos + 2, pos + 5), 16)
+					if low and low >= 0xDC00 and low <= 0xDFFF then
+						pos = pos + 6
+						code = 0x10000 + (code - 0xD800) * 0x400 + (low - 0xDC00)
+					else
 						if lossless then return nil end
 						code = REPLACEMENT_CHARACTER
 					end
-					res[#res + 1] = utf8_lib.char(code)
-				else
+				elseif code >= 0xDC00 and code <= 0xDFFF then
 					if lossless then return nil end
-					res[#res + 1] = esc
+					code = REPLACEMENT_CHARACTER
 				end
+				res[#res + 1] = utf8_lib.char(code)
+			else
+				if lossless then return nil end
+				res[#res + 1] = esc
 			end
+			stop = raw:find('["\\\\]', pos)
 		end
 		return nil
 	end
 
 	parse_value = function(is_root)
 		local c = skip_ws()
-		if not c then return nil end
 
 		if c == "{" then
 			local recording = source_members and is_root
@@ -473,13 +464,14 @@ local function decode(raw, lossless, source_members)
 			local token = raw:sub(s, e)
 			local number = tonumber(token)
 			if lossless then
-				local mantissa, exponent = token:match("^(.-)[eE](.*)$")
-				if exponent and not exponent:match("^[+-]?%d+$") then return nil end
-				mantissa = mantissa or token
+				-- An exponent without digits leaves no number.
+				local mantissa = token:match("^(.-)[eE]") or token
 				if not (mantissa:match("^%-?0$") or mantissa:match("^%-?[1-9]%d*$")
 					or mantissa:match("^%-?0%.%d+$") or mantissa:match("^%-?[1-9]%d*%.%d+$")) then return nil end
 				if not number or number == math.huge or number == -math.huge then return nil end
 			end
+			-- Lua 5.4 reads this text as the integer 0, which holds no sign.
+			if token == "-0" then return NEGATIVE_ZERO end
 			return number
 		end
 
@@ -546,8 +538,8 @@ function M.encode(val)
 		if val == math.huge or val == -math.huge then return "null" end
 		-- Integral values keep their integer text; every other value is the
 		-- shortest round-trip text (%.17g wrote 0.35 as 0.34999999999999998).
-		if val == 0 then return 1 / val < 0 and "-0" or "0" end
-		if val == math.floor(val) and math.abs(val) < 1e15 then return string.format("%d", val) end
+		-- %d would lose the sign of a negative zero.
+		if val == math.floor(val) and math.abs(val) < 1e15 then return string.format("%.0f", val) end
 		return (require("core.text.engine.number_policy").shortest(val))
 	end
 	if t == "string" then return M.quote(val) end
@@ -611,7 +603,7 @@ local SOURCE_RECEIPT_META = {
 local function decode_root_object_source(raw)
 	local members = {}
 	local model = decode(raw, true, members)
-	if model == nil or not members.open or not members.close then
+	if model == nil or not members.open then
 		return nil, "JSON source requires a strict root object"
 	end
 	local receipt = setmetatable({}, SOURCE_RECEIPT_META)
@@ -624,37 +616,21 @@ function M.decode_root_object_source(raw) return decode_root_object_source(raw) 
 -- Strict edit values use existing JSON identities without changing the legacy
 -- encoder's permissive behavior. Reject values it otherwise drops/normalizes.
 local function edit_kind(value)
-	if rawequal(value, LOSSLESS_NULL) then return "null" end
 	local kind = type(value)
 	if kind ~= "table" then return kind end
+	-- The null token is one of them: it has no kind, and equals only itself.
 	if getmetatable(value) ~= nil then return nil end
 	local count = array_length(value)
 	if ARRAY_VALUES[value] then return count and "array" or nil end
-	if count and count > 0 then return "array" end
-	for key in pairs(value) do if type(key) ~= "string" then return nil end end
-	return "object"
-end
-
-local function valid_edit_value(value, visiting)
-	local kind = edit_kind(value)
-	if kind == "null" or kind == "string" or kind == "boolean" then return true end
-	if kind == "number" then return value == value and value ~= math.huge and value ~= -math.huge end
-	if kind ~= "array" and kind ~= "object" then return false end
-	if visiting[value] then return false end
-	visiting[value] = true
-	for _, child in pairs(value) do
-		if not valid_edit_value(child, visiting) then visiting[value] = nil; return false end
-	end
-	visiting[value] = nil
-	return true
+	return count and count > 0 and "array" or "object"
 end
 
 local function same_edit_value(left, right)
 	local kind = edit_kind(left)
 	if kind ~= edit_kind(right) then return false end
 	if kind ~= "array" and kind ~= "object" then
-		if kind == "number" and left == 0 and right == 0 then return 1 / left == 1 / right end
-		return left == right
+		-- The quotients tell a negative zero from a positive one.
+		return left == right and (kind ~= "number" or 1 / left == 1 / right)
 	end
 	for key, value in pairs(left) do
 		local other = rawget(right, key)
@@ -676,9 +652,10 @@ local function prepare_edit_cells(updates)
 			if value ~= nil then return nil end
 			prepared[key] = { present = false }
 		else
-			if not valid_edit_value(value, {}) then return nil end
+			-- The encoder raises on a cycle and drops or changes what JSON cannot
+			-- hold, so the comparison with the strict reparse refuses all of it.
 			local ok, encoded = pcall(M.encode, value)
-			if not ok or type(encoded) ~= "string" then return nil end
+			if not ok then return nil end
 			local reparsed = decode(encoded, true)
 			if reparsed == nil or not same_edit_value(value, reparsed) then return nil end
 			-- Keep the independent reparsed copy, never caller-owned mutable values.
@@ -731,12 +708,6 @@ function M.splice_root_object_source(receipt, updates)
 	local model, candidate_receipt = decode_root_object_source(candidate)
 	if not model then return nil, "JSON source candidate failed strict reparse" end
 	local original = decode(raw, true)
-	for key, value in pairs(original) do
-		local cell = edits[key]
-		if cell == nil and not same_edit_value(value, rawget(model, key)) then
-			return nil, "JSON source candidate changed an unowned member"
-		end
-	end
 	for key, cell in pairs(edits) do
 		local value = rawget(model, key)
 		if (cell.present and (value == nil or not same_edit_value(cell.value, value)))
@@ -818,7 +789,6 @@ end
 --- @param value any Value to copy.
 --- @return any copy
 function M.deep_copy(value)
-	if type(value) ~= "table" then return value end
 	return deep_copy(value, false, {})
 end
 
@@ -827,7 +797,6 @@ end
 --- @param value any Value to copy.
 --- @return any copy
 function M.deep_copy_with_keys(value)
-	if type(value) ~= "table" then return value end
 	return deep_copy(value, true, {})
 end
 
@@ -979,18 +948,20 @@ local NAMED_ENTITIES = { lt = "<", gt = ">", amp = "&", quot = '"', apos = "'" }
 -- ====================================
 -- ====================================
 
---- Keeps hexadecimal integer text from wrapping through Lua 5.4's signed domain.
---- Decimal and floating-point syntax retain the reader's existing number grammar.
+--- An integer attribute, in the spellings Windows takes: signed, decimal or hexadecimal,
+--- within the signed 64-bit range, so none wraps or rounds to another key.
 local function exact_number(value)
-	if type(value) == "string" then
-		local sign, digits = value:match("^%s*([+-]?)0[xX]([%da-fA-F]+)%s*$")
-		if digits then
-			digits = digits:gsub("^0+", ""):upper()
-			if digits == "" then digits = "0" end
-			local limit = sign == "-" and "8000000000000000" or "7FFFFFFFFFFFFFFF"
-			if #digits > #limit or (#digits == #limit and digits > limit) then return nil end
-		end
+	if type(value) ~= "string" then return nil end
+	local above, below = "7FFFFFFFFFFFFFFF", "8000000000000000"
+	local sign, digits = value:match("^%s*([+-]?)0[xX](%x+)%s*$")
+	if not digits then
+		above, below = "9223372036854775807", "9223372036854775808"
+		sign, digits = value:match("^%s*([+-]?)(%d+)%s*$")
 	end
+	if not digits then return nil end
+	digits = digits:gsub("^0+", ""):upper()
+	local limit = sign == "-" and below or above
+	if #digits > #limit or (#digits == #limit and digits > limit) then return nil end
 	return tonumber(value)
 end
 
@@ -1331,7 +1302,7 @@ function M.parse(text)
 			elseif kind == "action" then
 				if not attrs.id then return nil, "action without id" end
 				if actions[attrs.id] then
-					current_action = { whens = {}, order = {}, discarded = true }
+					current_action = { whens = {}, order = {} }
 				else
 					current_action = { id = attrs.id, whens = {}, order = {} }
 					actions[attrs.id] = current_action
@@ -1523,7 +1494,7 @@ end
 function M.key_positions(content)
 	local keys, pos = {}, 1
 	while true do
-		local open = content:find("<", pos, true)
+		local open = content:find("<", pos)
 		if not open then break end
 		local tag = match_tag(content, open)
 		if not tag then
@@ -2066,7 +2037,6 @@ local function new_converter(layout, keycodes, hints, keysyms, private_states, p
 	local self = setmetatable({}, Converter)
 	self.layout = layout
 	self.type_name = plan.name
-	self.levels = plan.levels
 	-- Dead states whose trigger is borrowed instead of standard, see M.convert.
 	self.private_states = private_states
 	self.keycodes = keycodes
@@ -2174,38 +2144,27 @@ function Converter:state_keysyms(action_id)
 	if not has_base then return typed end
 	local result = { base }
 	for _, keysym in ipairs(typed) do
-		if keysym ~= base and (self.dead_trigger_values[keysym] or self:is_base_level_only_keysym(keysym)) then
-			result[#result + 1] = keysym
-		end
+		if keysym ~= base then result[#result + 1] = keysym end
 	end
 	return result
 end
 
---- True when \`keysym\` is what a base_level_only text (the magic key) types.
-function Converter:is_base_level_only_keysym(keysym)
-	for text in pairs(self.base_level_only) do
-		if ulen(text) == 1 and self:text_keysym(text) == keysym then return true end
-	end
-	return false
+--- The keysym a dead key can send without borrowing one.
+--- @return string|nil keysym nil for a state that keeps none of its own, see M.convert.
+function Converter:own_trigger(state)
+	if self.private_states[state] then return nil end
+	local terminator = self.layout.terminators[state] or ""
+	if self.borrowed.has(terminator) then return self.borrowed.get(terminator) end
+	if KNOWN_DEAD_KEYSYMS["dead_" .. state] then return "dead_" .. state end
+	if DEAD_KEYSYMS_BY_TERMINATOR[terminator] then return DEAD_KEYSYMS_BY_TERMINATOR[terminator] end
+	local named = ulen(terminator) == 1 and self.keysyms[terminator]
+	return named and not self.taken[named] and named or nil
 end
 
 --- Keysym a dead key entering \`state\` produces.
 function Converter:dead_trigger(state)
 	if self.dead_triggers[state] ~= nil then return self.dead_triggers[state] end
-	local terminator = self.layout.terminators[state] or ""
-	local keysym = nil
-	if self.private_states[state] then
-		keysym = nil
-	elseif self.borrowed.has(terminator) then
-		keysym = self.borrowed.get(terminator)
-	elseif KNOWN_DEAD_KEYSYMS["dead_" .. state] then
-		keysym = "dead_" .. state
-	elseif DEAD_KEYSYMS_BY_TERMINATOR[terminator] then
-		keysym = DEAD_KEYSYMS_BY_TERMINATOR[terminator]
-	elseif ulen(terminator) == 1 and self.keysyms[terminator] then
-		local named = self.keysyms[terminator]
-		if not self.taken[named] then keysym = named end
-	end
+	local keysym = self:own_trigger(state)
 	if keysym == nil or self.dead_trigger_values[keysym] then keysym = self:borrow() end
 	self.taken[keysym] = true
 	self.dead_triggers[state] = keysym
@@ -2309,7 +2268,9 @@ end
 --- @param level5_keys table|nil { { xkb, keysym }... }: the keys holding the fifth level.
 function Converter:symbols(template, layout_id, display_name, level5_keys)
 	local text = template:gsub('xkb_symbols%s+"[^"]+"', function() return 'xkb_symbols "' .. layout_id .. '"' end)
-	text = text:gsub('name%[Group1%]%s*=%s*"[^"]+";', function() return 'name[Group1] = "' .. display_name .. '";' end)
+	-- The body of an XKB quoted string: a bare quote or backslash would end it.
+	local quoted = display_name:gsub("\\\\", "\\\\\\\\"):gsub('"', '\\\\"')
+	text = text:gsub('name%[Group1%]%s*=%s*"[^"]+";', function() return 'name[Group1] = "' .. quoted .. '";' end)
 	-- Optional keys the template has no line for, written after its level3 include.
 	local added = {}
 	for _, key in ipairs(self.keycodes) do
@@ -2395,10 +2356,6 @@ function Converter:compose()
 	end
 
 	local explicit = self:explicit_state_keysyms()
-	local chain_heads = {}
-	for _, seqs in pairs(sequences) do
-		for _, seq in ipairs(seqs) do chain_heads[table.concat(seq, " ")] = true end
-	end
 	local first = true
 	local emitted = {}
 	local conflicts = {}
@@ -2428,12 +2385,10 @@ function Converter:compose()
 				end
 				if is_printable(terminator) then
 					local explicit_here = explicit[state] or {}
-					local prefix_key = table.concat(prefix, " ")
 					for _, pair in ipairs(self:typed_texts()) do
 						local keysym, text = pair[1], pair[2]
 						local sequence = head .. " <" .. keysym .. ">"
-						if emitted[sequence] == nil and not explicit_here[keysym]
-							and not chain_heads[prefix_key .. " " .. keysym] then
+						if emitted[sequence] == nil and not explicit_here[keysym] then
 							emitted[sequence] = terminator .. text
 							lines[#lines + 1] = sequence .. "\\t: " .. compose_string(terminator .. text)
 						end
@@ -2466,21 +2421,16 @@ function Converter:shadowed_states(extended)
 	return found
 end
 
---- { keysym, text } of every key/level typing text, in keyboard order. Inside a dead
+--- { keysym, text } of every key/level typing text, in keyboard order, one keysym as
+--- often as it is typed: compose() writes its first. Inside a dead
 --- state macOS types the dead key's terminator then what a key with no composition
 --- there types; compose() writes that fallback explicitly, since native Compose would
 --- cancel the sequence instead. Twin of _typed_texts in keylayout_to_xkb.py.
 function Converter:typed_texts()
-	local found, seen = {}, {}
+	local found = {}
 	for _, key in ipairs(self.keycodes) do
 		for _, cell in ipairs(self.grid[key[1]]) do
-			if cell.kind == "text" then
-				local keysym = self:text_keysym(cell.text)
-				if not seen[keysym] then
-					seen[keysym] = true
-					found[#found + 1] = { keysym, cell.text }
-				end
-			end
+			if cell.kind == "text" then found[#found + 1] = { self:text_keysym(cell.text), cell.text } end
 		end
 	end
 	return found
@@ -2591,17 +2541,13 @@ local function convert_once(canonical, options, private_states)
 		local rows_report = options.rows ~= nil and converter:apply_rows(options.rows) or nil
 		-- Dead triggers first, in state order, so borrowed keysyms do not depend on the
 		-- order keys happen to be listed in.
-		local states, seen = {}, {}
+		local dead = {}
 		for _, key in ipairs(options.keycodes) do
 			for _, cell in ipairs(converter.grid[key[1]]) do
-				if cell.kind == "dead" and not seen[cell.state] then
-					seen[cell.state] = true
-					states[#states + 1] = cell.state
-				end
+				if cell.kind == "dead" then dead[cell.state] = true end
 			end
 		end
-		table.sort(states)
-		for _, state in ipairs(states) do converter:dead_trigger(state) end
+		for _, state in ipairs(TableUtil.sorted_keys(dead)) do converter:dead_trigger(state) end
 		local symbols_text = converter:symbols(options.template, options.layout_id, options.display_name,
 			options.level5 and options.level5.keys)
 		local compose_text = converter:compose()
@@ -2732,7 +2678,7 @@ return M
 --- The one admission and conversion step behind the Linux XKB and Windows KLC
 --- exports of a layout source: the canonical reading of its .keylayout and the
 --- XKB conversion with every check that refuses a construct before any file is
---- written. The repository tool (tools/lib/layout_source_export.lua, Lua 5.4)
+--- written. The repository tool (tools/lib/layouts/layout_source_export.lua, Lua 5.4)
 --- and the layout editor page (layout_editor/lua_runner.js, fengari) call it
 --- with the same explicit input, so both produce the same bytes.
 ---
@@ -2821,15 +2767,13 @@ function M.xkb(input)
 		if Utf8.len(action) ~= 1 then unreachable[action] = true end
 	end
 	projection.unreachable_actions = TableUtil.sorted_keys(unreachable)
-	if #projection.unreachable_actions > 0 then
-		local kept = {}
-		for key, value in pairs(canonical) do kept[key] = value end
-		kept.actions = {}
-		for _, action in ipairs(canonical.actions) do
-			if not unreachable[action.id] then kept.actions[#kept.actions + 1] = action end
-		end
-		canonical = kept
+	local kept = {}
+	for key, value in pairs(canonical) do kept[key] = value end
+	kept.actions = {}
+	for _, action in ipairs(canonical.actions) do
+		if not unreachable[action.id] then kept.actions[#kept.actions + 1] = action end
 	end
+	canonical = kept
 	local result, conversion_error = Converter.convert(canonical, {
 		keycodes = codes, keysyms = input.keysyms, locale_extended_prefixes = input.locale_extended_prefixes,
 		template = input.template, layout_id = input.layout_id, display_name = input.display_name,

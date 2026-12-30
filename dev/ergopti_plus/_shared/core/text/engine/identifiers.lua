@@ -16,9 +16,9 @@ return {
 		ahk = "Ergoptia.ahk",
 		exe = "Ergoptia.exe",
 		bundle = "Ergoptia.app",
+		engine_bundle = "ErgoptiaEngine.app",
+		engine_executable = "ErgoptiaEngine",
 		display_name = "Ergoptia",
-		engine_bundle = "Hammerspoon.app",
-		engine_executable = "Hammerspoon",
 	},
 	bundle_ids = {
 		launcher = "fr.ergopti.ergoptia",
@@ -88,6 +88,10 @@ return {
 		infix = "ergopti",
 		appimage_update_suffix = "ergopti-update.part",
 	},
+	linux_archive = {
+		folder_prefix = "ergopti-transfer-",
+		abandoned_mark = "ergopti-abandoned",
+	},
 	hotstring_template = {
 		counters_file = "template_counters.json",
 		borrower = "hotstring_template",
@@ -101,6 +105,7 @@ return {
 		flatpak = "/app/bin/ergoptia",
 	},
 	linux_desktop = {
+		former_command = "ergopti-hotstrings",
 		gnome_extension_uuid = "focus@ergopti.fr",
 		secret_service_application = "ErgoptiPlus",
 		gnome_switch_path = "/fr/ergopti/InputSource",

@@ -156,7 +156,7 @@ function Get-ErgoptiHttpRelay {
 #    nothing shipped can widen that: a test's self-signed relay is trusted by an
 #    assembly built from a patched copy of the hop's source in the test's own
 #    folder, never by a shipped input.
-# 5. Its C# (windows/shortcuts/native/script_assemblies/ergopti_relay_hop.cs) is built into
+# 5. Its C# (windows/platform/script_native/script_assemblies/ergopti_relay_hop.cs) is built into
 #    ergopti_relay_hop.dll at build time and loaded from beside this file.
 $script:ErgoptiRelayHopTimeoutMs = 10000
 $script:ErgoptiRelayHops = @{}

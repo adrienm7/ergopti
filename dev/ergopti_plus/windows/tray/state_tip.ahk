@@ -7,7 +7,7 @@
 ; read it when the notification area takes the focus. It used to be the
 ; script's file name and the pause was told by the icon alone, so a screen
 ; reader user could not tell a paused driver from a running one. It now says
-; « Ergopti+ » or « Ergopti+ (paused) » in the active language, as the macOS
+; « Ergoptia » or « Ergoptia (paused) » in the active language, as the macOS
 ; menu-bar item and the Linux indicator do. The icon is named before it is
 ; shown (TrayRevealNamed).
 ;
@@ -84,7 +84,7 @@ TrayApplyStateIcon(Suspended, Path, ExistFn := 0, SetIconFn := 0, LogFn := 0) {
 ; Logs a missing tray logo file, once per file (TrayApplyStateIcon).
 ; @param Path {String} The missing file.
 _TrayLogMissingIcon(Path) {
-	try LoggerError("TrayMenu", "Tray icon file '{1}' is missing; the warning sign is drawn instead. Reinstall Ergopti+.", Path)
+	try LoggerError("TrayMenu", "Tray icon file '{1}' is missing; the warning sign is drawn instead. Reinstall Ergoptia.", Path)
 }
 
 ; Publishes the tray text of a pause state. While the navigation layer shows

@@ -294,7 +294,7 @@ done
 # are kept honest when an archive renames a package.
 lua_package_search() {
 	if command -v apt-cache >/dev/null 2>&1; then apt-cache search --names-only "$1" 2>/dev/null
-	elif command -v zypper >/dev/null 2>&1; then zypper --non-interactive search "$1" 2>/dev/null | grep -E "\| *[a-z0-9.-]*$1" 
+	elif command -v zypper >/dev/null 2>&1; then zypper --non-interactive search "$1" 2>/dev/null | LC_ALL=C grep -E "\| *[a-z0-9.-]*$1" 
 	elif command -v dnf >/dev/null 2>&1; then dnf -q search "$1" 2>/dev/null
 	elif command -v pacman >/dev/null 2>&1; then pacman -Ss "$1" 2>/dev/null | grep -v "^ "
 	elif command -v apk >/dev/null 2>&1; then apk search "$1" 2>/dev/null

@@ -118,8 +118,8 @@ be, and so what a combo such as `@np` can name, is not yet the same everywhere:
 
 | Driver  | Accepted alias key                                                                                                     | Owner                                                                            |
 | ------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| macOS   | one cased Unicode scalar, with exact spelling and no normalisation; other keys are refused at load                     | `parse_toml_section` in `dynamic_hotstrings/personal_info.lua`                   |
-| Linux   | exactly one valid UTF-8 code point (a precomposed `é` is accepted, a decomposed spelling is refused, no normalisation) | `strict_codepoint_length` in `dynamic_hotstrings/manager.lua`                    |
+| macOS   | one cased Unicode scalar, with exact spelling and no normalization; other keys are refused at load                     | `parse_toml_section` in `dynamic_hotstrings/personal_info.lua`                   |
+| Linux   | exactly one valid UTF-8 code point (a precomposed `é` is accepted, a decomposed spelling is refused, no normalization) | `strict_codepoint_length` in `dynamic_hotstrings/manager.lua`                    |
 | Windows | one cased letter, ASCII or accented (`@tél` ships), tested by distinct upper and lower forms                           | `_PIPreviewIsTagChar` in `hotstrings/engine/catalogue/personal_info_preview.ahk` |
 
 The three agree on the shipped thirteen aliases and accept accented and non-Latin
@@ -135,7 +135,7 @@ for a physical Windows machine, not a claim made here.
 The first-boot file is written from `defaults.json` on every driver, through the
 generated `hotstrings/engine/personal_info/defaults.lua` (macOS and Linux) and
 `windows/_generated/personal_info_defaults.ahk` (`npm run gen` or
-`tools/codegen/codegen-personal-info-defaults.cjs`), so the editor opens on the
+`tools/codegen/hotstrings/codegen-personal-info-defaults.cjs`), so the editor opens on the
 same placeholder fields on all three. Every placeholder keeps its hotstrings,
 with one exception: the example phone number registers its explicit magic-key
 trigger (`06★`) but none of the typing completions (`0600`, `6000`, `06 00`,

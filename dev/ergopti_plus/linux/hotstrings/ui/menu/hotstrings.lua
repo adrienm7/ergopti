@@ -17,6 +17,7 @@ local Logger = require("core.logger.engine.shim")
 local Extensions = require("hotstrings.engine.extensions")
 local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 local PersonalFileMenu = require("menu.engine.personal_files")
+local RowEntries = require("menu.engine.rows.row_entries")
 local Languages = require("hotstrings.engine.languages")
 local LocaleTable = require("_generated.locale_table")
 local MagicKey = require("hotstrings.engine.magic_key")
@@ -83,7 +84,7 @@ end
 --- parent row show on this driver, where the master is that set of gates
 --- rather than a flag of its own. It used to be « every category on », so the
 --- wizard's recommendation, which opens one category, showed the switch
---- unticked while ★ expanded, and a click switched every category on.
+--- unchecked while ★ expanded, and a click switched every category on.
 --- @param ctx table Menu context: config, dyn_hotstrings.
 --- @return boolean
 local function _hotstrings_on(ctx)
@@ -387,7 +388,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					-- A section an extension binds is drawn in that extension's submenu.
 					if section and section.extension then goto continue_section end
 					-- CHECKED, not ENABLED. The two are different questions and answering
-					-- both with the effective state made a switched-off category untick
+					-- both with the effective state made a switched-off category uncheck
 					-- every section it holds — so the information "here is what comes back
 					-- when you switch it on" disappeared, and it looked as though the
 					-- per-section choices had been reset. They never were; only the screen
@@ -395,12 +396,12 @@ local function _manifest_hotstring_rows(ctx, config)
 					local section_checked = config.is_section_checked
 						and config.is_section_checked(id, name)
 						or (config.is_section_enabled and config.is_section_enabled(id, name))
-					sub[#sub + 1] = {
+					sub[#sub + 1] = RowEntries.switch({
 						-- The count is the point of the row: a section with three entries
 						-- and one with nine hundred are the same line without it.
 						label    = string.format("%s (%d)", section_label(name, section), section and section.count or 0),
 						checked  = section_checked and true or false,
-						-- Greyed rather than hidden while the category is off: a row that
+						-- Grayed rather than hidden while the category is off: a row that
 						-- disappears reads as a bug, and the user still needs to see what
 						-- they will get back when they switch the category on.
 						disabled = not on,
@@ -420,7 +421,7 @@ local function _manifest_hotstring_rows(ctx, config)
 							SaveFailure.present(i18n_safe, function(message) show_error(message, i18n_safe("common.error_title")) end)
 							return false
 						end,
-					}
+					}, name)
 				end
 				::continue_section::
 			end
@@ -465,7 +466,14 @@ local function _manifest_hotstring_rows(ctx, config)
 				enabled = function() return type(config.is_group_enabled) == "function" and config.is_group_enabled(id) == true end,
 				available = function(field) return controls ~= nil and controls.file[field] ~= true end,
 				enable = function(enabled)
-					local committed = (enabled and config.enable_group or config.disable_group)(id) == true
+					-- No `and … or`: a missing `enable_group` must never become `disable_group`.
+					local lifecycle
+					if enabled then lifecycle = config.enable_group else lifecycle = config.disable_group end
+					if type(lifecycle) ~= "function" then
+						Logger.error(LOG, "Personal file switch refused for '%s': the catalogue lacks its method.", id)
+						return false
+					end
+					local committed = lifecycle(id) == true
 					if committed then require("menu.ui.builder.feature_notice").feature(category_label(id, category), enabled) end
 					return committed
 				end,
@@ -484,7 +492,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			})
 		end
 
-		return {
+		return RowEntries.mark({
 			-- The ACTIVE count, not the file's total. A user reads this figure as
 			-- "what is firing right now" and checks a disable by watching it fall;
 			-- it never moved, so a fully disabled Autocorrection went on advertising
@@ -496,7 +504,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			-- composed tray root admits a closed import table.
 			checked = on == true and active_count(id, category) > 0,
 			submenu = rendered,
-		}
+		}, id)
 	end
 
 	--- Kept as the name the callers below already use.
@@ -565,7 +573,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					hotstring_language_name = function() return language_label(pack.locale) end,
 					hotstring_language_count = function() return string.format("%d", total) end,
 				}, { hotstring_language_children = items })
-				for _, row in ipairs(parents or {}) do rows[#rows + 1] = row end
+				for _, row in ipairs(parents or {}) do rows[#rows + 1] = RowEntries.mark(row, pack.id) end
 			end
 		end
 		return rows
@@ -593,7 +601,7 @@ local function _manifest_hotstring_rows(ctx, config)
 	--- @param default number|table|nil Seconds a blank answer resets to (PCK-13),
 	---   or ValueCheck.INHERIT, given back for an override's blank answer.
 	--- @param on_value function Receives the seconds or the INHERIT marker and
-	---   returns the commit's outcome; never called when the dialog is cancelled
+	---   returns the commit's outcome; never called when the dialog is canceled
 	---   or the answer refused (the answer's continuation then returns nil).
 	--- @return boolean opened
 	local function prompt_delay(title, current_sec, key, default, on_value)
@@ -720,7 +728,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			--- Captures enough catalogue state to undo a persistence failure.
 			--- @return table
 			local function snapshot()
-				local saved = { enabled = {}, custom = {} }
+				local saved = { enabled = {}, consume = {}, custom = {} }
 				for _, def in ipairs(Terminators.get_terminator_defs() or {}) do
 					if def.key then
 						saved.enabled[def.key] = Terminators.is_terminator_enabled(def.key)
@@ -731,6 +739,8 @@ local function _manifest_hotstring_rows(ctx, config)
 								label = def.label,
 								consume = def.consume == true,
 							}
+						else
+							saved.consume[def.key] = Terminators.is_terminator_consume(def.key)
 						end
 					end
 				end
@@ -749,6 +759,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					Terminators.add_custom_terminator(def.key, def.char, def.label, def.consume)
 				end
 				Terminators.set_terminators_enabled(saved.enabled)
+				Terminators.set_terminators_consume(saved.consume)
 			end
 
 			--- Persists a mutation, rebuilding the menu only after durable success.
@@ -865,7 +876,7 @@ local function _manifest_hotstring_rows(ctx, config)
 						and Terminators.terminator_is_consumed(first_char) then
 						label = label .. " " .. i18n_safe("menu.hotstrings.consumed_suffix")
 					end
-					sub[#sub + 1] = {
+					sub[#sub + 1] = RowEntries.switch({
 						label   = label,
 						checked = Terminators.is_terminator_enabled(key) and true or false,
 						action      = function()
@@ -876,7 +887,7 @@ local function _manifest_hotstring_rows(ctx, config)
 									Terminators.is_terminator_enabled(key))
 							end
 						end,
-					}
+					}, key)
 					if def.custom then
 						local delete_row = ManifestMenu.command_row("word_expander_custom_menu", require("settings.engine.keys").COMMAND.WORD_EXPANDER_DELETE, {
 							[require("settings.engine.keys").COMMAND.WORD_EXPANDER_DELETE] = function()
@@ -885,7 +896,7 @@ local function _manifest_hotstring_rows(ctx, config)
 								return commit(saved) == true
 							end,
 						}, { ["word_expanders_ready"] = word_expanders_ready })
-						if delete_row then sub[#sub + 1] = delete_row end
+						if delete_row then sub[#sub + 1] = RowEntries.mark(delete_row, key) end
 					end
 				end
 			end
@@ -893,7 +904,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			local catalogue_rows = sub
 			sub = {}
 			--- Validates and stores a delimiter typed in its dialog.
-			--- @param char string|nil The answer; nil when the dialog was cancelled.
+			--- @param char string|nil The answer; nil when the dialog was canceled.
 			--- @return boolean committed
 			local function add_delimiter(char)
 				if not word_expanders_ready() then return false end
@@ -982,7 +993,7 @@ local function _manifest_hotstring_rows(ctx, config)
 						require("platform.input.keycodes.key_names").fill("dialog.magic_key.prompt",
 							MagicKey.display(MagicKey.default()), i18n_safe),
 						current, function(chosen)
-							-- nil is a cancelled dialog, which must change nothing. An empty
+							-- nil is a canceled dialog, which must change nothing. An empty
 							-- string is a user who cleared the box and pressed OK, and that is
 							-- refused by validate() with its own message rather than silently
 							-- treated as a cancel.
@@ -1138,7 +1149,8 @@ local function _manifest_hotstring_rows(ctx, config)
 			return require("dictionary.engine.menu_rows").rows({
 				t = i18n_safe,
 				available = require("dictionary.engine").available_languages(
-					require("core.fs.engine.paths").shared("dictionary/data")),
+					require("core.fs.engine.paths").shared("dictionary/data"),
+					require("core.fs.adapters.file_system").read),
 				languages = settings.languages,
 				label = function(code) return Languages.label(code, LocaleTable) end, name = language_name,
 				app = require("layouts.engine.emulation.game_keys").app_key("linux", front), app_name = front,
@@ -1178,7 +1190,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			-- Its own handler, not append_class. This driver's group list comes from
 			-- TOML file stems and there is no dynamic-hotstrings TOML — the rules are
 			-- registered in code — so append_class matched nothing and the row
-			-- resolved to a greyed "(aucun groupe chargé)" while the engine was
+			-- resolved to a grayed "(aucun groupe chargé)" while the engine was
 			-- running and expanding dates and @-tags. A user could not see the
 			-- category, count it, or switch it off.
 			local dyn = ctx.dyn_hotstrings
@@ -1257,7 +1269,7 @@ local function _manifest_hotstring_rows(ctx, config)
 							-- and the engine that answers what "{date}" is today.
 							label    = family_label,
 							checked  = enabled,
-							-- Greyed while the category itself is off, like a section
+							-- Grayed while the category itself is off, like a section
 							-- row: the tick still says what comes back when it is
 							-- switched on.
 							disabled = not on,
@@ -1508,7 +1520,7 @@ local function _manifest_hotstring_rows(ctx, config)
 			-- reduction and rolls, which keep their historical ids). Grouped by
 			-- extension rather than listed flat because an extension is the unit the
 			-- user installed and the unit they will want to turn off; its individual
-			-- packs are an implementation detail of how its author organised them.
+			-- packs are an implementation detail of how its author organized them.
 			local by_extension, order, names = {}, {}, {}
 			for _, name in ipairs(groups) do
 				local extension_id = Extensions.parse_category_key(name)
@@ -1609,7 +1621,7 @@ local function _manifest_hotstring_rows(ctx, config)
 					bound_rows[#bound_rows + 1] = {
 						label    = string.format("%s (%d)", description, bound.count),
 						checked  = checked and true or false,
-						-- Greyed while its category is off, like a section row there.
+						-- Grayed while its category is off, like a section row there.
 						disabled = not category_on,
 						action   = category_on and function()
 							-- A pause does not refuse it: a pause stops typing, not configuration (EDD-1).
@@ -1653,19 +1665,19 @@ local function _manifest_hotstring_rows(ctx, config)
 	}
 
 	-- word_expanders left params_handlers: its manifest row is `type = "list"`
-	-- now, so the shared renderer materialises every row of the submenu from the
+	-- now, so the shared renderer materializes every row of the submenu from the
 	-- data the provider returns rather than this driver assembling the menu.
 	local params_providers = {
 		["word_expanders"] = params_handlers["word_expanders"],
 		["magic_key_config"] = params_handlers["magic_key_config"],
 		["delays_colors"] = params_handlers["delays_colors"],
 		-- The four toggles the manifest has declared for this driver all along and
-		-- that nothing could reach: core/ui/ui/tooltip/preview.lua honoured them on the hot
+		-- that nothing could reach: core/ui/ui/tooltip/preview.lua honored them on the hot
 		-- path while its set_enabled() had no caller, so they were fixed at their
 		-- load-time value. PreviewSettings owns them now; this menu is the way in.
 		--
 		-- Provider DATA since 2026-08-07: `{label, checked, action}` rows the
-		-- renderer materialises, rather than a menu tree this driver assembled.
+		-- renderer materializes, rather than a menu tree this driver assembled.
 		["preview_bubbles"] = function()
 			local function toggle_preview(name)
 				local saved, noticed = PreviewSettings.toggle_with_notice(name)
@@ -1723,7 +1735,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				["preview_colored_ready"] = function() return true end,
 			})
 			if row then choices[#choices + 1] = row end
-			-- The category symbols, a style switch beside the colours (2026-11-19).
+			-- The category symbols, a style switch beside the colors (2026-11-19).
 			local glyph_rows = {}
 			local glyph_row = ManifestMenu.check_row("preview_glyphs_control", require("settings.engine.keys").LEAF.PREVIEW_CATEGORY_GLYPHS, {
 				[require("settings.engine.keys").LEAF.PREVIEW_CATEGORY_GLYPHS] = function()
@@ -1848,7 +1860,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				return word_reset_changed(WordReset.set_idle_seconds(seconds))
 			end
 			--- Commits a typed idle delay once its asynchronous prompt answers.
-			--- @param answer string|nil The answer; nil when cancelled.
+			--- @param answer string|nil The answer; nil when canceled.
 			--- @return boolean committed
 			local function commit_idle_answer(answer)
 				if answer == nil then return false end
@@ -1891,6 +1903,15 @@ local function _manifest_hotstring_rows(ctx, config)
 			params_ctx.commands[require("settings.engine.keys").COMMAND.TAP_HOLD_RESETS_WORD] = function()
 				return word_reset_changed(WordReset.toggle_tap_hold_resets_word())
 			end
+			params_ctx.commands[COMMAND.MAGIC_KEY_SPACE] = function()
+				return word_reset_changed(WordReset.toggle_magic_key_space_enabled())
+			end
+			params_ctx.state_getters["hotstrings_magic_key_space_enabled"] = WordReset.magic_key_space_enabled
+			-- The result written after a typed sum (hotstrings.typed_sums_enabled).
+			params_ctx.commands[COMMAND.TYPED_SUMS] = function()
+				return word_reset_changed(WordReset.toggle_typed_sums_enabled())
+			end
+			params_ctx.state_getters["hotstrings_typed_sums_enabled"] = WordReset.typed_sums_enabled
 			-- The Backspace undo of an expansion: its checkbox and its window, a
 			-- `backspace_restore_window` choice (presets plus a free entry) answered
 			-- like the idle reset's, the shared value schema owning the range.
@@ -1901,7 +1922,7 @@ local function _manifest_hotstring_rows(ctx, config)
 				return word_reset_changed(WordReset.set_backspace_restore_window_ms(window_ms))
 			end
 			--- Commits a typed Backspace undo window once its prompt answers.
-			--- @param answer string|nil The answer; nil when cancelled.
+			--- @param answer string|nil The answer; nil when canceled.
 			--- @return boolean committed
 			local function commit_backspace_window_answer(answer)
 				if answer == nil then return false end

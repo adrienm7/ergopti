@@ -9,20 +9,16 @@
 --- windows/metrics/engine/journal/journal.ahk; both seal the same fields.
 ---
 --- FEATURES & RATIONALE:
---- 1. "Encrypt logs on disk" used to seal only the SQL columns, while every
----    typing row first sat in today.log in clear until the day's rollover. A
----    sealed row keeps its aggregates readable and turns `text`, `rich_text`
----    and `events` into envelopes of the shared at-rest codec.
+--- 1. A row sits in today.log until the day's rollover, so it is sealed there
+---    too under an open vault. A sealed row keeps its aggregates readable and
+---    turns every text the ledger holds into an envelope.
 --- 2. The `_sealed` flag, not a content prefix, tells the reader to open the
 ---    fields: typed text may itself begin with an envelope marker.
---- 3. Fail closed both ways. A seal that cannot run returns nil so the caller
----    keeps the row instead of writing plaintext; a sealed field that cannot be
----    opened returns nil so the reader holds its checkpoint instead of
+--- 3. No row is lost for a seal: one that cannot be made leaves the whole row in
+---    clear, or with the caller when it may not be written so. A sealed field that
+---    cannot be opened returns nil, so the reader holds its checkpoint instead of
 ---    acknowledging text that never reached the database.
---- 4. A vault (vault_keyring.lua) seals every text the ledger holds, so the
----    hotstring, word candidate and prediction rows are sealed here too. The
----    version 1 option keeps its own scope, the typing rows.
---- 5. The accepted entry is never mutated: the seal works on a shallow copy, so
+--- 4. The accepted entry is never mutated: the seal works on a shallow copy, so
 ---    the in-memory row keeps feeding the database writer in clear.
 --- ==============================================================================
 
@@ -65,15 +61,15 @@ M.MARK = "_sealed"
 --- Returns the journal form of an accepted entry.
 --- @param entry table Accepted event.
 --- @param ports table {
----   cipher = { is_enabled(), vault_state(), encrypt(device_id, event_id, plaintext) },
+---   cipher = { is_sealing(), encrypt(device_id, event_id, plaintext) },
 ---   encode = function(value) -> string: JSON encoder,
 ---   iv_id = function(field) -> string: a per-row, per-field unique IV input }
---- @return table|nil sealed The entry itself or a sealed copy; nil when sealing failed.
---- @return string|nil err The field that could not be sealed.
+--- @return table|nil journaled A sealed copy, or the entry itself when it stays in
+---   clear; nil when it could not be sealed and may not be written in clear.
 function M.seal(entry, ports)
-	if type(entry) ~= "table" or not ports.cipher.is_enabled() then return entry end
+	if type(entry) ~= "table" or not ports.cipher.is_sealing() then return entry end
 	local fields = M.VAULT_FIELDS[entry.type]
-	if not fields or (entry.type ~= "typing" and ports.cipher.vault_state() == "absent") then return entry end
+	if not fields then return entry end
 	local sealed = {}
 	for key, value in pairs(entry) do sealed[key] = value end
 	for _, field in ipairs(fields) do
@@ -81,9 +77,8 @@ function M.seal(entry, ports)
 		if value ~= nil then
 			local plain = JSON_FIELDS[field] and ports.encode(value) or tostring(value)
 			local envelope = ports.cipher.encrypt("journal", ports.iv_id(field), plain)
-			if type(envelope) ~= "string" or (plain ~= "" and envelope == plain) then
-				return nil, field
-			end
+			if envelope == nil then return nil end
+			if plain ~= "" and envelope == plain then return entry end
 			sealed[field] = envelope
 		end
 	end

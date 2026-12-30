@@ -136,24 +136,32 @@ helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", func
 		end)
 	end)
 
-	-- Every tray prompt the user types in must be asynchronous: a blocking one
-	-- (text_prompt.ask through core/ui/ui/modal.lua) hands the keyboard to the
-	-- desktop, so the emulation and the hotstrings do not type in it. The two
-	-- left are not tray prompts: the AI agent's command dialog, opened by a key
-	-- or a gesture from the prediction engine's synchronous action, and the
-	-- application dashboard's category edit, answered inside one page request.
-	helpers.it("(own-fields-async-prompts) no tray prompt blocks the daemon's loop", function()
+	-- LuaJIT built with the Lua 5.2 rules, as some distributions ship it, answers
+	-- the main thread and true where the others answer nil: the prompt then opened
+	-- and suspended the daemon itself.
+	helpers.it("(own-fields-async-prompts) await refuses the main thread that LuaJIT names", function()
+		local running, main = coroutine.running, coroutine.create(function() end)
+		with_async_dialog(function() error("no dialog may open") end, function()
+			coroutine.running = function() return main, true end
+			local ok, refusal = pcall(TextPrompt.await, "T", "P", "")
+			coroutine.running = running
+			helpers.assert_eq(ok, false)
+			helpers.assert_eq(tostring(refusal):find("call it inside text_prompt.run", 1, true) ~= nil, true)
+		end)
+	end)
+
+	-- A blocking prompt (a dialog run through core/ui/ui/modal.lua) hands the
+	-- keyboard to the desktop, so the emulation and the hotstrings do not type in
+	-- it. The prompt has no blocking entry left, and nothing may bring one back.
+	helpers.it("(own-fields-async-prompts) no text prompt blocks the daemon's loop", function()
+		helpers.assert_nil(require("core.ui.ui.text_prompt").ask, "the prompt has no blocking entry")
 		local Directory = require("core.fs.engine.native_directory")
 		local root = require("tests.runner_root")
-		-- Keyed by module name, as the code requires it, not by path.
-		local allowed = { ["ergopti_hotstrings"] = true, ["metrics.ui.metrics_apps.bridge"] = true,
-			["core.ui.ui.text_prompt"] = true }
 		local offenders = {}
 		Directory.walk(root, nil, function(path, kind)
 			if kind ~= "file" or not path:match("%.lua$") then return end
 			local relative = path:sub(#root + 2)
-			local module = relative:gsub("%.lua$", ""):gsub("/", ".")
-			if relative:match("^tests/") or allowed[module] then return end
+			if relative:match("^tests/") then return end
 			local file = assert(io.open(path, "rb"))
 			local source = file:read("*a")
 			file:close()
@@ -164,7 +172,7 @@ helpers.describe("text prompt: asynchronous dialog (own-fields-recording)", func
 				end
 			end
 		end, function(path, message) error(path .. ": " .. tostring(message), 0) end)
-		helpers.assert_eq(offenders, {}, "every tray prompt is asynchronous")
+		helpers.assert_eq(offenders, {}, "every text prompt is asynchronous")
 	end)
 end)
 
@@ -182,5 +190,37 @@ helpers.describe("text prompt: answer rule (wrap-symbol-two-chars-2026-12-20)", 
 			helpers.assert_eq(pcall(TextPrompt.ask_async, "T", "P", "", false, nil, function() end, true), false,
 				"a rule is named, never a flag")
 		end)
+	end)
+end)
+
+helpers.describe("text prompt: a sequence that goes on after an answer", function()
+	--- Runs a sequence of one prompt, answers it later and gives the errors logged.
+	--- @param after function What the sequence does with the answer.
+	--- @return table errors One { tag, text } per logged error.
+	local function errors_after(after)
+		local Logger = require("core.logger.engine.shim")
+		local held, errors, answer = Logger.error, {}, nil
+		Logger.error = function(tag, format, ...) errors[#errors + 1] = { tag, string.format(format, ...) } end
+		local ok, detail = pcall(with_async_dialog, function(_, _, _, callback)
+			answer = callback
+			return { cancel = function() end, on_settled = function() end }
+		end, function()
+			helpers.assert_eq({ TextPrompt.run(function() after(TextPrompt.await("API key", "Key?")) end) }, { true, true })
+			answer({ ok = true, code = 0, stdout = "secret\n" })
+		end)
+		Logger.error = held
+		if not ok then error(detail, 0) end
+		return errors
+	end
+
+	helpers.it("logs nothing when it ends well", function()
+		local value
+		helpers.assert_eq(errors_after(function(answer) value = answer end), {})
+		helpers.assert_eq(value, "secret")
+	end)
+
+	helpers.it("logs under the prompt's own name when it raises, without what was typed", function()
+		helpers.assert_eq(errors_after(function(answer) error(answer) end), { { "core.ui.ui.text_prompt",
+			"A prompt sequence raised after 'API key' (detail withheld): string." } })
 	end)
 end)

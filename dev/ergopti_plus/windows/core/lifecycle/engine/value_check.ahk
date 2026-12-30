@@ -159,7 +159,7 @@ ValueCheckValue(Entry, Value) {
 				return _ValueCheckRefusal("too_long", Entry)
 			; A lowercase http or https scheme, then no ASCII space or control
 			; character, as the JS and Lua ports read a web address.
-			if (Kind == "url" && !RegExMatch(Value, "^https?://[^\x{00}-\x{20}\x{7F}]+$"))
+			if (Kind == "url" && !RegExMatch(Value, "^https?://[^\x{00}-\x{20}\x{7F}]+\z"))
 				return _ValueCheckRefusal("not_url", Entry)
 			return _ValueCheckAdmitted(Value)
 	}

@@ -466,8 +466,13 @@ _SRCL_SweepRetiresManagedRequestMembers() {
 		}
 		DirCreate(Foreign)
 		FileAppend("not the adapter's", Foreign . "\keep.txt", "UTF-8-RAW")
-		AssertEqual(0, RunWait(A_ComSpec . ' /c mklink /J "' . Linked . '" "' . Foreign . '"', , "Hide"),
-			"the fixture must own a real junction")
+		; Some releases of Wine refuse to make a junction (« Failed to open »), so nothing
+		; is learned there. Windows always makes one: a refusal there is a red.
+		Told := Root . "\mklink.txt"
+		Code := RunWait(A_ComSpec . ' /s /c "mklink /J "' . Linked . '" "' . Foreign . '" > "' . Told . '" 2>&1"', , "Hide")
+		if Code && _OwnPub_IsWine()
+			TestNotExecuted("This release of Wine makes no junction; the Windows CI runs the case.")
+		AssertEqual(0, Code, "the fixture must own a real junction: " . FileRead(Told, "CP0"))
 		Lock := _SRCL_OpenCaptureLikeHandle(Held . "\transport.json", SRCL_GENERIC_READ, SRCL_OPEN_EXISTING)
 		Log := _SRCL_BeginLog()
 		try Sweep := _SR_CaptureSweepStale(Root, 0)

@@ -134,7 +134,6 @@ function M.compile(pattern, quantifier_max)
 		local character = chars[index]
 		index = index + 1
 		if character == "(" then
-			if chars[index] == "?" then return nil end
 			groups = groups + 1
 			local slot = groups
 			local body = parse_alternation()
@@ -143,7 +142,7 @@ function M.compile(pattern, quantifier_max)
 			return { t = "group", slot = slot, node = body }
 		elseif character == "[" then
 			local node, following = parse_class(chars, index)
-			if not node or #node.items == 0 then return nil end
+			if not node then return nil end
 			index = following
 			return node
 		elseif character == "." then return { t = "any" }
@@ -173,7 +172,6 @@ function M.compile(pattern, quantifier_max)
 		if low > quantifier_max or (high ~= UNBOUNDED and (high > quantifier_max or high < low)) then return nil end
 		index = following
 		local after = chars[index]
-		if after == "?" or after == "+" or after == "*" then return nil end
 		if after == "{" and brace_quantifier(chars, index) then return nil end
 		return { t = "rep", min = low, max = high, node = atom }
 	end

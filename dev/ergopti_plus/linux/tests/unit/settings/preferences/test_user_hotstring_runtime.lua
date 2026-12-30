@@ -779,7 +779,6 @@ helpers.describe("programmable native Linux runtime", function()
 						end,
 					}
 					package.loaded["core.ui.ui.text_prompt"] = {
-						ask = function() error("the delay prompt must not block the daemon's loop", 0) end,
 						ask_async = function(_, _, _, _, _, on_answer) on_answer("125"); return true end,
 					}
 					package.loaded["core.ui.ui.modal"] = { run = function() error("a refused publication opens no dialog") end }

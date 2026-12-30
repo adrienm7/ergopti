@@ -37,7 +37,7 @@
 ---    control keys come from platform/input/evdev_codes.lua; printable text comes from
 ---    layouts/adapters/xkb_capture.lua, using the server's complete keymap and every
 ---    down/up transition. Static QWERTY/AZERTY tables cannot represent locks,
----    groups, AltGr, Compose or compositor customisations.
+---    groups, AltGr, Compose or compositor customizations.
 --- 5. Nothing blocks. pump() drains what is ready and returns; the descriptor is
 ---    O_NONBLOCK, so an idle daemon costs one failed read per loop rather than a
 ---    stalled event loop.
@@ -53,7 +53,7 @@ local RuntimeGuard = require("core.lifecycle.engine.runtime_guard")
 -- compatibility but supplies no evidence that these authority exports are original.
 local original_reader_load = package.loaded["platform.input.evdev_reader"] == nil
 local EvdevReader = require("platform.input.evdev_reader")
-local INPUT_READER_PORT_NAMES = { "capture_event", "event_view", "event_current", "source_current", "reconcile_sources",
+local INPUT_READER_PORT_NAMES = { "capture_event", "event_view", "event_current", "retain_event", "source_current", "reconcile_sources",
 	"capture_source_owner", "source_owner_current", "retire_source", "open", "close", "grab", "ungrab", "event_capabilities", "use_ffi_backend", "_set_backend", "_reset_backend" }
 local _input_reader_ports = {}
 for _, name in ipairs(INPUT_READER_PORT_NAMES) do
@@ -66,6 +66,7 @@ local Perf = require("core.logger.engine.perf_counters")
 local InputEvent = require("platform.input.event")
 local XkbCapture = require("layouts.adapters.xkb_capture")
 local ModifierBroker = require("platform.input.modifier_broker")
+local _home_row = require("platform.input.home_row_stage")
 local installed_output_broker = ModifierBroker.for_channel
 local INPUT_OUTPUT_PORT_NAMES = { "capture_output", "capture_output_observer", "output_view", "acquire_transaction", "transaction_view", "transaction_current",
 	"transaction_emit", "dispatch_transaction", "commit_transaction", "retire_transaction", "close_owned" }
@@ -876,7 +877,7 @@ local function _input_cleanup_current(ctx)
 	return true
 end
 
--- The cancelled suffix comes from this controller's original delivery iterator.
+-- The canceled suffix comes from this controller's original delivery iterator.
 -- A missing holder by itself never proves that a DOWN was not issued.
 local function _capture_input_retirement(ctx)
 	local called, rows = pcall(ctx.engine_release_all, ctx.engine)
@@ -1054,8 +1055,8 @@ local function _forward_raw(ev, source)
 		return true, receipt
 	end
 	_forwarded_down[key] = prior
-	M.emergency_stop(string.format("raw ownership settlement failed (code=%d value=%d): %s",
-		ev.code, ev.value, receipt.disposition))
+	M.emergency_stop(string.format("raw ownership settlement failed (value=%d): %s",
+		ev.value, receipt.disposition))
 	return false
 end
 
@@ -1255,6 +1256,9 @@ end
 --- @param ev table A decoded event.
 --- @return number
 local function _event_time_ms(ev)
+	-- An event the home row stage held back keeps its time and moves no clock.
+	local struck_at = _home_row.struck_at(ev)
+	if struck_at then return struck_at end
 	local at_ms
 	if type(ev.timestamp_us) == "number" and ev.timestamp_us > 0 then
 		at_ms = ev.timestamp_us / 1000
@@ -1548,7 +1552,7 @@ local function build_row_owners(rows, broker, emitter, owner_current, event_curr
 			record.row_attempted = true
 			local ack = ports.edge(record.owner, record.code, value, emitter)
 			if not receipt(ack) then return false, "row-prefix-unknown" end
-			-- The KEY/SYN acknowledgement is transport evidence, not desktop text.
+			-- The KEY/SYN acknowledgment is transport evidence, not desktop text.
 			local emitted = ack.native_writes == 1
 			if record.shift_attempted then
 				if not admitted_shift(record, ev) then return false, "row-restore-source-refused" end
@@ -1772,13 +1776,18 @@ function _number_row.preview(ev, source)
 		_number_row.retire(); return { suppressed = true }
 	end
 	if record.owners.has(key) and ev.value == InputEvent.VALUE_UP then return { record = record, key = key, release = true } end
+	-- The raw path has no down of a key this row pressed: the repeats of one it
+	-- can no longer plan are dropped, or that path would end the capture.
+	local unplanned = record.owners.has(key) and { suppressed = true } or nil
 	if ev.code < 2 or ev.code > 11 or ev.value == InputEvent.VALUE_UP
 		or (ev.value == InputEvent.VALUE_REPEAT and not record.owners.has(key)) or _consumed_down[key]
-		or _shortcut_modifier_held() or _held.altgr or not _number_row.event_current(record, ev, source) then return nil end
+		or _shortcut_modifier_held() or _held.altgr or not _number_row.event_current(record, ev, source) then return unplanned end
+	-- A Shift no finger holds on its own key (a tap-hold's) cannot be lifted.
+	if _held.shift and not _number_row.shift_codes(record) then return unplanned end
 	local plan = record.rows.prepare({ 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 }, record.mode, ev.code - 1, _held.shift)
-	if not plan then return nil end
+	if not plan then return unplanned end
 	local preview = record.rows.preview(plan)
-	if not preview or not _number_row.event_current(record, ev, source) then record.rows.retire(plan); return nil end
+	if not preview or not _number_row.event_current(record, ev, source) then record.rows.retire(plan); return unplanned end
 	return { record = record, key = key, plan = plan, text = preview.text, identity = preview.identity }
 end
 function _number_row.abandon(plan, ev, consumed)
@@ -1788,7 +1797,7 @@ function _number_row.abandon(plan, ev, consumed)
 	end
 end
 function _number_row.deliver(plan, ev, source)
-	if plan.suppressed then return true, nil, nil end
+	if plan.suppressed then return false end
 	local record = plan.record
 	record.event, record.source = ev, source
 	local called, accepted, outcome = pcall(record.owners.event, plan.key, ev, record.mode, ev.code - 1, _held.shift, plan.plan)
@@ -1917,13 +1926,13 @@ local function _dispatch_post_remap(ev, source)
 	if capture_err then
 		_xkb_failed("XKB capture failed (code=%d value=%d) — %s.", ev.code, ev.value, tostring(capture_err))
 	elseif ev.value == InputEvent.VALUE_DOWN and not role_failed then
-		-- A press asks XKB both questions: answered, XKB is back.
-		_xkb_answered()
+		_xkb_answered() -- A press asks XKB both questions: answered, XKB is back.
 	end
 
-	-- Publish physical identity before any interpretation branch can return.
-	-- Down and up are both exposed so consumers can choose their metric; repeat is
-	-- not a new physical transition. This includes modifiers and CapsLock.
+	-- The mask tapped before a lone Alt or Super goes up is the desktop's: nobody pressed it.
+	if ev.mask then return _forward_raw(ev, source) end
+	-- Publish physical identity before any interpretation branch can return, down and up,
+	-- modifiers and CapsLock included: a repeat is not a new physical transition.
 	if _on_physical and ev.value ~= InputEvent.VALUE_REPEAT and ev.code > 0 then
 		local called, _, retired = _call_callback("physical-key callback", _on_physical,
 			ev.code, EvdevCodes.key_name(ev.code), char, ev.value, source)
@@ -2473,7 +2482,7 @@ local function _dispatch_event(ev, source)
 	-- the physical event was never consumed, and re-emitting would type it twice.
 	if ev.type == EVDEV_TYPE_SYN then
 		if ev.code == SYN_DROPPED then
-			if _number_row.retire() ~= true then M.emergency_stop("native number-row source desynchronised"); return end
+			if _number_row.retire() ~= true then M.emergency_stop("native number-row source desynchronized"); return end
 			if not _sync_dropped[source] then
 				_sync_dropped[source] = true
 				if _on_desync and not _call_callback(
@@ -2481,12 +2490,22 @@ local function _dispatch_event(ev, source)
 			end
 		elseif ev.code == SYN_REPORT and _sync_dropped[source] then
 			local synced, sync_err = _source_recovery.run({ source })
-			if not synced then M.emergency_stop("evdev resynchronisation failed: " .. tostring(sync_err))
+			if not synced then M.emergency_stop("evdev resynchronization failed: " .. tostring(sync_err))
 			else _sync_dropped[source] = nil; _number_row.construct() end
 		end
 		return
 	end
-	if _sync_dropped[source] or ev.type ~= EVDEV_TYPE_KEY then return end
+	if _sync_dropped[source] then return end
+	if ev.type ~= EVDEV_TYPE_KEY then return LayerPointer.relay_tilt(ev, source) end
+
+	-- The home row before everything, what a key is down on included: a key it
+	-- holds back goes down for the driver when it is let go.
+	if _intercept and not ev.remapped and _home_row.active() then
+		local at_ms = _event_time_ms(ev)
+		_tick_remapper(at_ms)
+		if not _running or _home_row.take(ev, source, at_ms,
+			_remapper and _remapper.key_code and _remapper:key_code(ev.code, source) or ev.code) then return end
+	end
 
 	-- Tap-holds first: what the engine hands back is dispatched as if the user
 	-- had pressed it, so the modifier state, the hotstring buffer and the
@@ -2563,7 +2582,7 @@ local function _dispatch_event(ev, source)
 		end
 		for _, row in ipairs(custody) do
 			_dispatch_event({ type = EVDEV_TYPE_KEY, code = row.code, value = row.value,
-				remapped = true, original_owner = row.physical == true, holder = row.holder }, source)
+				remapped = true, original_owner = row.physical == true, holder = row.holder, mask = row.mask }, source)
 		end
 		if out then
 			if frame and frame.owned then
@@ -2579,7 +2598,7 @@ local function _dispatch_event(ev, source)
 				local accepted = _deliver_owned_rows(exact, out, delivery_source, frame)
 				if frame.ack(accepted) ~= true then
 					if frame.buffered and (_broker.has_debt() or _broker.output_retired()==true) then _retired_input_context=_buffered_record(frame.buffered) end
-					if _armed_input then M.emergency_stop("owned input delivery acknowledgement refused") end
+					if _armed_input then M.emergency_stop("owned input delivery acknowledgment refused") end
 					return
 				end
 				for _,token in ipairs(frame.orphans or {}) do
@@ -2635,7 +2654,7 @@ local function _dispatch_event(ev, source)
 					_withdraw_input_arm(_armed_input); return
 				end
 				local emitted_event = { type = EVDEV_TYPE_KEY, code = remapped.code, value = remapped.value,
-					remapped = true, original_owner = remapped.physical == true,
+					remapped = true, original_owner = remapped.physical == true, mask = remapped.mask,
 					holder = remapped.holder or (exact.output_holder and exact:output_holder(remapped)), handoff = remapped.handoff }
 				local emitted_source = remapped.physical and (_remap_source_of[remapped.code] or source) or source
 				_dispatch_event(emitted_event, emitted_source)
@@ -2702,7 +2721,7 @@ _dispatch_owned_rows = function(rows, source, exact, frame)
 		local receipt = { code = row.code, value = row.value, count = 0, accepted = false }
 		_owned_row_receipt = receipt
 		local dispatched = pcall(_dispatch_event, { type = EVDEV_TYPE_KEY, code = row.code, value = row.value, remapped = true,
-			holder = row.holder or (exact.output_holder and exact:output_holder(row)), handoff = row.handoff, original_owner = row.physical == true }, source)
+			holder = row.holder or (exact.output_holder and exact:output_holder(row)), handoff = row.handoff, original_owner = row.physical == true, mask = row.mask }, source)
 		_owned_row_receipt = prior
 		if not dispatched then return false end
 		if receipt.count ~= 1 or receipt.accepted ~= true or not buffered_current()
@@ -2736,6 +2755,7 @@ local function _remapper_batch_current(exact, generation, output)
 end
 
 _release_remapped = function()
+	_home_row.release_all()
 	if _retired_input_context then
 		if not _settle_retired_input(_retired_input_context) then return false end
 		_retired_input_context = nil
@@ -2761,7 +2781,7 @@ _release_remapped = function()
 			if entry.code == released.code then source = entry.source; break end
 		end
 		_dispatch_event({ type = EVDEV_TYPE_KEY, code = released.code, value = released.value,
-			remapped = true, holder = released.holder or (exact.output_holder and exact:output_holder(released)), handoff = released.handoff }, source)
+			remapped = true, holder = released.holder or (exact.output_holder and exact:output_holder(released)), handoff = released.handoff, mask = released.mask }, source)
 		if not _remapper_batch_current(exact, generation, output) or (running and not _running) then return false end
 	end
 	return true
@@ -2808,7 +2828,7 @@ _tick_remapper = function(now_ms, journal_count)
 			-- The action of a key replayed under a hold that just came due.
 			if _on_tap then _call_callback("tap action callback", _on_tap, due.tap, due.binding) end
 		else
-			_dispatch_event({ type = EVDEV_TYPE_KEY, code = due.code, value = due.value, remapped = true, holder = due.holder or (exact.output_holder and exact:output_holder(due)), handoff = due.handoff, original_owner = due.physical == true },
+			_dispatch_event({ type = EVDEV_TYPE_KEY, code = due.code, value = due.value, remapped = true, holder = due.holder or (exact.output_holder and exact:output_holder(due)), handoff = due.handoff, original_owner = due.physical == true, mask = due.mask },
 				_remap_source_of[due.owner] or _device)
 		end
 		if not _remapper_batch_current(exact, generation, output) or not _running then return false end
@@ -2849,6 +2869,14 @@ LayerPointer.EV_REL_BIT = 0x02
 --- Whether bit `bit` of an event-type mask is set (no bit operators under LuaJIT).
 function LayerPointer.has_type(mask, bit)
 	return math.floor(mask / 2 ^ bit) % 2 == 1
+end
+
+--- Relays the tilt of a node grabbed for its media keys (device_finder's
+--- set_keyboards_apart): no other keyboard node grabbed has an axis.
+function LayerPointer.relay_tilt(ev, source)
+	if ev.type ~= InputEvent.EV_REL or not _intercept or LayerPointer.emit_relative == nil then return end
+	local called, accepted = pcall(LayerPointer.emit_relative, ev.code, ev.value)
+	if not called or accepted ~= true then Logger.warn(LOG, "A tilt of %s was not relayed.", tostring(source)) end
 end
 
 function LayerPointer.forwardable(mask)
@@ -2941,7 +2969,7 @@ function LayerPointer.dispatch_rows(rows)
 	for _, row in ipairs(rows) do
 		if not _remapper_batch_current(exact, generation, output) then return false end
 		_dispatch_event({ type = EVDEV_TYPE_KEY, code = row.code, value = row.value, remapped = true,
-			holder = row.holder or (exact.output_holder and exact:output_holder(row)), handoff = row.handoff }, _device)
+			holder = row.holder or (exact.output_holder and exact:output_holder(row)), handoff = row.handoff, mask = row.mask }, _device)
 		if not _remapper_batch_current(exact, generation, output) or not _running then return false end
 	end
 	return true
@@ -2989,7 +3017,7 @@ local function _dispatch_pointer(ev, slot)
 	-- A grabbed mouse may have lost a button release. Retire its output and
 	-- ungrab it before any untrustworthy reports can reach the desktop.
 	if ev.type == EVDEV_TYPE_SYN and ev.code == SYN_DROPPED and slot ~= nil and LayerPointer.slots[slot] then
-		M.emergency_stop("grabbed pointer queue desynchronised")
+		M.emergency_stop("grabbed pointer queue desynchronized")
 		return
 	end
 	if slot ~= nil then
@@ -3006,6 +3034,7 @@ local function _dispatch_pointer(ev, slot)
 	if ev.type == EVDEV_TYPE_KEY and ev.code >= 1 and not pointer_key then
 		-- A mouse may also expose keyboard/media keys on the same node. Those
 		-- keys reach the desktop and count as activity for a held tap-hold.
+		_home_row.pointer()
 		if _remapper then
 			_remapper:activity()
 			local at_ms = _event_clock_now_ms(); if at_ms then _tick_remapper(at_ms) end
@@ -3015,6 +3044,7 @@ local function _dispatch_pointer(ev, slot)
 		-- and so does the release of one, as on Windows (hook_dispatcher's
 		-- _OnLUp ... _OnX2Up): a click begun before the tap ends inside it.
 		-- A finger landing on a touchpad (BTN_TOUCH, BTN_TOOL_*) is neither.
+		if InputEvent.is_pointer_button(ev.code) then _home_row.pointer() end
 		if _remapper and InputEvent.is_pointer_button(ev.code) and ev.value ~= InputEvent.VALUE_REPEAT then
 			_remapper:activity()
 			local at_ms=_event_clock_now_ms(); if at_ms then _tick_remapper(at_ms) end
@@ -3044,11 +3074,12 @@ local function _dispatch_pointer(ev, slot)
 			if not _running or _capture_session ~= session then return end
 			_call_callback("pointer callback", _on_click, ev.code)
 		end
-	elseif ev.type == InputEvent.EV_REL and InputEvent.REL_WHEEL_AXES[ev.code] and _remapper then
+	elseif ev.type == InputEvent.EV_REL and InputEvent.REL_WHEEL_AXES[ev.code] and (_remapper or _home_row.active()) then
+		_home_row.pointer()
 		-- So does a wheel turn: Ctrl+wheel must not paste on release. Only the
 		-- wheel, as on Windows and macOS: every EV_REL used to count, so a hand
 		-- that merely moved the mouse while tapping CapsLock typed no Enter.
-		_remapper:activity()
+		if _remapper then _remapper:activity() end
 		local at_ms=_event_clock_now_ms(); if at_ms then _tick_remapper(at_ms) end
 	end
 	if not _running or _capture_session ~= session then return end
@@ -3159,13 +3190,7 @@ local function _read_source(source)
 			M.emergency_stop("could not release keys from failed source: " .. tostring(release_err))
 			return nil
 		end
-		local any_open = false
-		for _, path in ipairs(_devices) do
-			if EvdevReader.is_open(keyboard_slot(path)) then
-				any_open = true
-				break
-			end
-		end
+		local any_open = _source_recovery.any_open(_devices)
 		if not any_open and not LayerPointer.release_for_recovery(session) then return nil end
 		_running = any_open
 		_reacquiring = true
@@ -3297,7 +3322,10 @@ function LayerPointer.pump_once()
 	-- and read after it came out under the hold.
 	if drained and _running then
 		local now_ms = _event_clock_now_ms()
-		if now_ms then _tick_remapper(now_ms) end
+		if now_ms then
+			_home_row.tick(now_ms)
+			_tick_remapper(now_ms)
+		end
 	end
 end
 
@@ -3355,7 +3383,7 @@ end
 
 --- The layout-level modifiers the user is physically holding right now.
 ---
---- Injection asks before it starts, and neutralises what it finds. Under a grab
+--- Injection asks before it starts, and neutralizes what it finds. Under a grab
 --- the application has already seen the press we re-emitted, so it believes the
 --- modifier is down; an injected "e" would arrive as "E", or as "€" under AltGr.
 --- Releasing them for the duration and pressing them back afterwards is
@@ -3711,6 +3739,16 @@ local function _all_keyboards_open(paths)
 	return true
 end
 
+--- Whether one keyboard of the set can still be read.
+--- @param paths table Keyboard source paths.
+--- @return boolean
+function _source_recovery.any_open(paths)
+	for _, path in ipairs(paths) do
+		if EvdevReader.is_open(keyboard_slot(path)) then return true end
+	end
+	return false
+end
+
 local function _all_pointers_open(paths)
 	for _, path in ipairs(paths) do
 		if not EvdevReader.is_open(pointer_slot(path)) then return false end
@@ -4039,7 +4077,7 @@ local function _acquire(paths, force_path, tx)
 					called, mask = pcall(query, slot)
 				end
 				local checked, allowed = false, false
-				if called and mask ~= nil and type(policy) == "function" then checked, allowed = pcall(policy, mask) end
+				if called and mask ~= nil and type(policy) == "function" then checked, allowed = pcall(policy, mask, path) end
 				if not checked or allowed ~= true or rawget(EvdevReader, "event_capabilities") ~= query
 					or package.loaded["hotstrings.engine.device_finder"] ~= finder
 					or rawget(finder, "is_interceptable_event_mask") ~= policy
@@ -4173,10 +4211,10 @@ function _source_recovery.run(paths, consume_held, existing)
 			end
 			if not selected_snapshot or not _resynchronise(selected_snapshot.source, selected_snapshot, snapshots)
 				or not _source_transaction_current(tx) then return false end
-			-- activate() retired the remapper's old private issuer epoch too.
+			-- activate() retired the old issuer epoch too; only combinations issue one.
 			if tx.engine then
 				local issuer = _input_ports.capture_input_owner(tx.engine)
-				if not issuer or not _input_ports.input_owner_current(issuer) or not _source_transaction_current(tx) then return false end
+				if tx.engine.has_combinations and (not issuer or not _input_ports.input_owner_current(issuer)) or not _source_transaction_current(tx) then return false end
 				_remapper_input_owner, tx.issuer = issuer, issuer
 			end
 			if tx.publisher then
@@ -4208,7 +4246,7 @@ function M.refresh_capture(layout, refresh, selected)
 	local function current()
 		return _source_cohort_current(tx) and package.loaded["layouts.adapters.xkb_capture"] == XkbCapture
 			and rawget(XkbCapture, "inverse_table") == inverse and rawget(XkbCapture, "inverse_current") == inverse_current
-			and (not tx.engine or _input_ports.input_owner_current(tx.issuer) == true)
+			and (not tx.engine or not tx.engine.has_combinations or _input_ports.input_owner_current(tx.issuer) == true)
 	end
 	local called, accepted = pcall(function()
 		-- Freeze the output roster before an inverse provider or menu callback runs.
@@ -4472,8 +4510,10 @@ function M.check_device()
 				return false
 			end
 			if tx.managed then return false end
-			_running = _all_keyboards_open(_devices)
-			_reacquiring = not _running
+			-- A keyboard that still works stays grabbed, so it must stay read
+			-- while the one that was lost cannot be opened yet.
+			_running = _source_recovery.any_open(_devices)
+			_reacquiring = not _all_keyboards_open(_devices)
 			tx.changed = false; tx.waiting = true
 		end
 		return true
@@ -4616,7 +4656,7 @@ function M.start(opts)
 	-- especially before grabbing) a device if that state is missing or cannot be
 	-- recreated cleanly. A guessed QWERTY path is silent text corruption.
 	if not XkbCapture.is_ready() then
-		Logger.error(LOG, "start(): live XKB capture is not initialised — refusing the keyboard device.")
+		Logger.error(LOG, "start(): live XKB capture is not initialized — refusing the keyboard device.")
 		return
 	end
 	local reset_ok, reset_err = XkbCapture.reset_state()
@@ -4715,7 +4755,7 @@ function M.start(opts)
 	
 		-- The pointer is opened last and its failure is not fatal: a machine with no
 		-- pointer, or one whose node this user cannot read, still expands hotstrings.
-		-- It simply cannot notice a click, which is the behaviour this driver had for
+		-- It simply cannot notice a click, which is the behavior this driver had for
 		-- its whole life until now.
 		-- Managed capture must also retain its complete original cleanup cohort.
 		if LayerPointer.wants_sources() and _acquire_pointers(pointers, tx) == false then return false end
@@ -5018,7 +5058,7 @@ function M.while_released(fn, opts)
 			if _intercept and EvdevReader.grab(slot) ~= true then return false, "regrab_failed" end
 		end
 		-- Observe mode receives the same queued evdev input while the blocking
-		-- dialog owns the desktop. Discard it and resynchronise without grabbing
+		-- dialog owns the desktop. Discard it and resynchronize without grabbing
 		-- or creating the native transaction reserved for intercepted sources.
 		if not _source_recovery.run(paths, true, modal_tx) then return false, "resynchronisation_failed" end
 		return true
@@ -5070,6 +5110,25 @@ function M.set_remapper(engine, on_tap)
 	_on_tap = type(on_tap) == "function" and on_tap or nil
 	_number_row.construct()
 	return true
+end
+
+--- Installs (or removes, with nil) the home row modifiers. They stand in front
+--- of the tap-hold engine: what they hold back reaches it once decided.
+--- @param settings table|nil home_row_settings.machine's, its keys in evdev codes.
+--- @param trace function|nil trace(key, became, why, waited_ms) at each decision.
+function M.set_home_row(settings, trace)
+	_home_row.set(settings, {
+		dispatch = function(event, source) return _dispatch_event(event, source or _device) end,
+		layer_active = function() return _remapper ~= nil and (_remapper.layer_depth or 0) > 0 end,
+		-- A typing key still undecided decides by the order of the letters after it.
+		modifier_held = function()
+			return next(M.held_modifiers()) ~= nil or (_remapper ~= nil and _remapper.undecided ~= nil)
+		end,
+		now_ms = function() return _event_clock_now_ms() or 0 end, trace = trace,
+		retain = function(event, held)
+			if _event_receipts[event] then _input_reader_ports.retain_event(_event_receipts[event], held) end
+		end,
+	})
 end
 
 --- Releases every key the tap-hold engine holds (pause, feature switch).

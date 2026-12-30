@@ -157,16 +157,14 @@ TrayMenuStage_Publish(AuthorizeFn := 0, ApplyFn := 0) {
 		; a pause or a newer request cannot publish a stale dispatcher tree.
 		if HasMethod(AuthorizeFn, "Call") {
 			Authorized := AuthorizeFn.Call()
-			if !((Authorized is Integer) and Authorized == 1) {
-				_TrayMenuStage := false
+			; The finally below releases the stage on every exit, this one included.
+			if !((Authorized is Integer) and Authorized == 1)
 				return false
-			}
 		}
 		if HasMethod(ApplyFn, "Call") {
 			Applied := ApplyFn.Call(Stage)
 			if !((Applied is Integer) and Applied == 1)
 				throw Error("Tray-menu publication adapter refused the staged tree")
-			_TrayMenuStage := false
 			return true
 		}
 		; Invalidate retries for the retired tree, but retain dispatcher entries
@@ -795,7 +793,7 @@ RebuildTrayMenu(PublishAuthorizeFn := 0, WorkerFn := 0,
 }
 
 ; The macOS and Linux line of a tray rebuild and its budget, so one pattern of
-; tools/dev/field-log-analyse.py judges every driver. A refused pass rebuilt nothing.
+; tools/dev/field-report/field-log-analyse.py judges every driver. A refused pass rebuilt nothing.
 ; @param ElapsedMs {Number} What the rebuild took.
 ; @param TopLevelItems {Integer} The rows of the published root.
 _TrayRootReportRebuild(ElapsedMs, TopLevelItems) {

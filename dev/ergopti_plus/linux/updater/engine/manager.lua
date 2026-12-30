@@ -321,8 +321,6 @@ local _config_path     = nil       -- config.toml holding [updater] channel; set
 local _channel_persisted = false   -- whether config.toml names the channel (else it is the default)
 local _installed_launcher = nil  -- wrapper of the installation an update replaced
 local _installed_root = nil      -- root of that installation, whose .old the restart watcher restores
-local _download_part   = nil
-local _download_dest   = nil
 local native_transfer, native_verified, native_install, native_channel_intent
 local native_generation = 0
 local _verified_archive = nil
@@ -1697,20 +1695,6 @@ end
 
 M._parse_checksum = parse_checksum
 
---- Returns the byte length of a regular file without loading it into memory.
---- @param path string
---- @return number|nil
-local function file_size(path)
-	local ok, size = pcall(function()
-		local handle = io.open(path, "rb")
-		if not handle then return nil end
-		local value = handle:seek("end")
-		handle:close()
-		return value
-	end)
-	return ok and tonumber(size) or nil
-end
-
 --- Publishes one download result while restoring updater ownership.
 --- @param callback function|nil
 --- @param path string|nil
@@ -1725,17 +1709,10 @@ local function publish_download(callback, path, err, stage, release, failure_sta
 	_state = path and "available" or failure_state
 	_verified_archive = path
 	_verified_release = path and release or nil
-	_download_part = nil
-	_download_dest = nil
 	if err then Logger.error(LOG, "Update download failed (%s): %s.", tostring(stage), tostring(err)) end
 	if type(callback) ~= "function" then return end
-	local ok, callback_error = pcall(callback, path, err, path and nil or stage, failure_receipt)
+	local ok, callback_error = pcall(callback, path, err, not path and stage or nil, failure_receipt)
 	if not ok then Logger.error(LOG, "Update download callback raised: %s.", tostring(callback_error)) end
-end
-
---- Removes the reserved partial file; the destination is not owned until publish.
-local function remove_partial_download()
-	if _download_part then Fs.delete(_download_part) end
 end
 
 --- Downloads one release's archive and its published checksum, and keeps the
@@ -1856,6 +1833,9 @@ local function start_appimage_download(release, download_url, callback, failure_
 	return started == true
 end
 
+--- Whether an accepted AppImage swap still waits its turn: it owns the staged file.
+local function appimage_swap_queued() return _state == "installing" and _appimage_staged ~= nil end
+
 --- Swaps the staged AppImage over the user's file; the callback is told on the next
 --- loop turn, as every native install reports, never from inside this call.
 --- @return boolean Whether the install was admitted.
@@ -1863,7 +1843,7 @@ local function install_appimage(path, tag, callback, admission)
 	local staged = _appimage_staged
 	if not staged or path ~= staged.path or tag ~= staged.tag or type(callback) ~= "function"
 		or type(admission) ~= "function" or native_channel_intent or native_transfer or native_install
-		or _appimage_running then return false end
+		or _appimage_running or appimage_swap_queued() then return false end
 	local checked, current = pcall(admission)
 	if not checked or current ~= true then return false end
 	local resolved, context = pcall(M._resolve_installation)
@@ -1925,18 +1905,18 @@ local function native_source(record)
  for _, key in ipairs({ "tag", "download_url", "checksum_url" }) do
   if rawget(record.release, key) ~= record.selected[key] then return false end
  end
- local inspected, current
- if record.execution then inspected, current = pcall(record.execution)
- elseif type(record.pause) == "function" then
-  local called, paused = pcall(record.pause); inspected, current = called, paused == false
- else return false end
- if not inspected or current ~= true then return false end
+ -- Without a caller's own consent the user's click is the consent: a pause stops
+ -- the automatic checks only (maintainer, 2026-12-29).
+ if record.execution then
+  local inspected, current = pcall(record.execution)
+  if not inspected or current ~= true then return false end
+ end
  for _, key in ipairs({ "tag", "download_url", "checksum_url" }) do
   if rawget(record.release, key) ~= record.selected[key] then return false end
  end
  return native_transfer == record and not record.cancelled and not record.done
   and record.generation == native_generation and M._http_client == record.http
-  and _channel == record.channel and (record.execution ~= nil or _is_paused == record.pause)
+  and _channel == record.channel
 end
 local function capture_operation(operation)
  if type(operation) ~= "table" then return nil end
@@ -1952,7 +1932,7 @@ local function start_native_download(release, download_url, callback, failure_st
  if not selected or selected.download_url ~= download_url or (execution ~= nil and type(execution) ~= "function") then return false end
  local previous_state, predecessor = _state, native_verified
  native_generation = native_generation + 1
- local record = { selected = selected, release = release, http = M._http_client, pause = _is_paused,
+ local record = { selected = selected, release = release, http = M._http_client,
   generation = native_generation, channel = _channel, constructing = true, received = false, done = false, execution = execution }
  native_transfer = record -- Reserve admission before retiring any previous verified artifact.
  _state = "downloading"
@@ -2164,7 +2144,8 @@ end
 --- must not pull either out from under it.
 --- @return boolean
 function M.cancel_update()
- if native_install then return true end -- Accepted installation remains its own physical owner.
+ -- An accepted installation remains its own physical owner.
+ if native_install or appimage_swap_queued() then return true end
  if cancel_appimage_download() then return true end
  if native_transfer then
   local record = native_transfer
@@ -2189,9 +2170,6 @@ function M.cancel_update()
 	local digest_cancelled = M._file_digest.cancel(REQUEST_OWNER)
 	if not http_cancelled or not digest_cancelled then return false end
 	if _state == "installing" then return true end
-	remove_partial_download()
-	_download_part = nil
-	_download_dest = nil
  if not retire_verified_artifact() then return false end
 	if _verified_archive then Fs.delete(_verified_archive); _verified_archive = nil end
 	_verified_release = nil
@@ -2401,7 +2379,7 @@ end
 ---   only where config.toml is read).
 --- @return boolean Whether the active channel matches the request.
 function M.set_channel(new_channel)
- if native_install or native_channel_intent then return false end
+ if native_install or native_channel_intent or appimage_swap_queued() then return false end
  if type(new_channel) ~= "string" or CHANNELS.channel(new_channel) == nil then
   Logger.warn(LOG, "Unknown channel '%s' — keeping '%s'.", tostring(new_channel), _channel)
   return false
@@ -2491,7 +2469,7 @@ end
 
 --- Clears the cached release data.
 function M.clear_cached_release()
- if native_install or native_channel_intent then return false end
+ if native_install or native_channel_intent or appimage_swap_queued() then return false end
 	if (_state == "checking" or _state == "downloading") and (not M.cancel_update() or native_transfer ~= nil or _release_fetch_cancel ~= nil) then
 		Logger.error(LOG, "Cached release cannot clear while updater ownership is live.")
 		return false
@@ -2582,6 +2560,9 @@ function M.init(opts)
 
 	Logger.info(LOG, "Updater initialised (channel=%s, interval=%ds, version=%s).",
 		_channel, _check_interval, M.current_version())
+	local Abandoned = require("updater.engine.archive_abandoned")
+	local swept, failure = pcall(Abandoned.sweep, Abandoned.parent())
+	if not swept then Logger.warn(LOG, "Abandoned archive sweep failed: %s", tostring(failure)) end
 
 	-- A local version run from source has no installation to update: it
 	-- checks for nothing on its own, as on the other two drivers, and the

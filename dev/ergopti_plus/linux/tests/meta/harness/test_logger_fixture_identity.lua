@@ -37,6 +37,7 @@ helpers.describe("instrumentation fixture logger ownership", function()
 				local child = [[
 package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
 require("tests.lua.core.runner_home").isolate()
+require("tests.lua.core_lifecycle.driver_tests").install(require("luv").cwd())
 require("core.lifecycle.engine.compat.utf8").install()
 if ]] .. string.format("%q", mode) .. [[ == "warm" then require("core.timing.engine.timings") end
 local helpers = require("tests.helpers")

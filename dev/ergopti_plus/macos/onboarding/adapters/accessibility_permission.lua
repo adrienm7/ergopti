@@ -24,7 +24,7 @@
 ---    lets the next prompt add a switch that matches the running binary.
 --- 5. Other copies: a second copy signed differently shares the bundle
 ---    identifier and can hold the one switch; the wait asks for them before
----    any reset (clipboard/adapters/accessibility_copies.lua).
+---    any reset (onboarding/adapters/accessibility_copies.lua).
 --- 6. Bounded waits: every Accessibility call runs on the main thread, where
 ---    the keyboard event taps also run. macOS lets a call to an application
 ---    that does not answer wait six seconds; the taps then time out, macOS
@@ -192,8 +192,7 @@ function M.bundle_id()
 end
 
 --- Returns the path of the running runtime bundle. Packaged, it is the
---- Hammerspoon.app nested in Ergoptia.app, which macOS lists as
---- "Hammerspoon".
+--- embedded engine (identifiers.json app.engine_bundle) nested in Ergoptia.app.
 --- @return string|nil path Nil when the running process reports none.
 --- @return string|nil detail Exact reason when path is nil.
 function M.bundle_path()
@@ -215,7 +214,7 @@ end
 function M.grant_app_path()
 	local path, err = M.bundle_path()
 	if path == nil then return nil, err end
-	return require("clipboard.adapters.accessibility_copies").app_path(path)
+	return require("onboarding.adapters.accessibility_copies").app_path(path)
 end
 
 --- Returns the Finder icon of an app, for the steps that name it: the icon
@@ -237,7 +236,7 @@ function M.other_copies(on_done)
 	if bundle_id == nil then return false, id_err end
 	local path, path_err = M.bundle_path()
 	if path == nil then return false, path_err end
-	if require("clipboard.adapters.accessibility_copies").find(bundle_id, path, on_done) ~= true then
+	if require("onboarding.adapters.accessibility_copies").find(bundle_id, path, on_done) ~= true then
 		return false, "the copy probe could not be started"
 	end
 	return true

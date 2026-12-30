@@ -41,7 +41,7 @@ local Logger = require("core.logger.engine.logger")
 
 local LOG = "remap.runtime_activation"
 
-local ACTIVE = { starting = true, admitted = true, peers_starting = true, ready = true, stopping = true }
+local ACTIVE = { starting = true, admitted = true, peers_starting = true, ready = true }
 -- A failed owner can still retain a capture while its stop settles.
 local MUST_STOP = { starting = true, admitted = true, peers_starting = true, ready = true,
 	stopping = true, failed = true, unavailable = true }
@@ -163,7 +163,7 @@ function M.new(ports)
 				ports.owner.stop(on_stopped)
 				return "stopping"
 			end
-			if ACTIVE[state] and state ~= "stopping" then return "starting" end
+			if ACTIVE[state] then return "starting" end
 			if spent then
 				-- This VM already ran a capture: only a reloaded driver can start one.
 				Logger.info(LOG, "Ergopti resumes: reloading to start its own Karabiner runtime again.")

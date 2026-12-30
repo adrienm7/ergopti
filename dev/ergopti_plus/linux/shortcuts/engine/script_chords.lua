@@ -13,7 +13,8 @@
 --- 1. A chord belongs to the daemon only while its slot runs an action
 ---    (_shared/keyboard/engine/layers/script_chords.lua): an unassigned slot, every slot while the
 ---    switch is off, and while paused every action outside script management
----    reach the application untouched, as on Windows and macOS.
+---    reach the application untouched, as on Windows and macOS. An AI action
+---    while the AI is off is one more such case (shortcuts/engine/ai_actions).
 --- 2. Decided in the keyboard hook's consumption callback, the one place this
 ---    daemon can keep a key from the application; the hook then swallows the
 ---    release and the auto-repeats of the consumed press too. AltGr is the
@@ -45,6 +46,7 @@ local ScriptChords = require("keyboard.engine.layers.script_chords")
 local TomlCodec = require("core.text.engine.toml_codec")
 local TomlWriter = require("core.text.engine.toml_codec.writer")
 local ConfigKeys = require("settings.engine.keys")
+local AiActions = require("shortcuts.engine.ai_actions")
 
 local LOG = "shortcuts.engine.script_chords"
 
@@ -338,7 +340,7 @@ local function persist(key, value)
 	local bytes, status = TomlWriter.read_classified(path)
 	if status ~= "ok" and status ~= "absent" then return false end
 	local ok, expected = pcall(function()
-		return M.configuration_candidate(TomlCodec.decode(bytes or ""))
+		return M.configuration_candidate((TomlCodec.decode(bytes or "")))
 	end)
 	if not ok or type(expected) ~= "table" or type(expected.assignments) ~= "table"
 		or _assignments ~= assignments or _chords_on ~= enabled or _dispatch_generation ~= generation
@@ -404,7 +406,7 @@ function M.set_chords_enabled(on)
 	return true
 end
 
---- Whether a slot runs its action now (switch, assignment, pause).
+--- Whether a slot runs its action now (switch, assignment, pause, AI switch).
 --- @param slot_id string
 --- @param paused boolean|nil The pause state to judge by; the daemon's by default.
 --- @return boolean
@@ -412,6 +414,8 @@ function M.slot_runs(slot_id, paused)
 	load_assignments()
 	if paused == nil then paused = _is_paused() end
 	local assignments, chords_on = live_chords()
+	-- An AI action is unarmed while the AI is off: the key keeps its own meaning.
+	if AiActions.blocked(assignments[slot_id]) then return false end
 	return ScriptChords.runs(M.catalogue(), assignments[slot_id], chords_on, paused)
 end
 

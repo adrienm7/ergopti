@@ -31,7 +31,7 @@
 ---
 --- WHAT THIS FEEDS:
 --- The focused-window identity gates password-field suppression and per-app
---- behaviour. An empty appId therefore has to mean "unknown", never "no app" —
+--- behavior. An empty appId therefore has to mean "unknown", never "no app" —
 --- callers that treat it as an identity would apply the wrong rules everywhere.
 ---
 --- FEATURES & RATIONALE:
@@ -102,7 +102,6 @@ end
 --- @param raw string
 --- @return table|nil
 local function decode_json(raw)
-	if type(raw) ~= "string" or raw == "" then return nil end
 	local ok_mod, json = pcall(require, "core.text.engine.json")
 	if not ok_mod or type(json) ~= "table" or type(json.decode) ~= "function" then
 		Logger.warn(LOG, "No JSON decoder — the compositor query cannot be read.")
@@ -279,7 +278,7 @@ local function all_x11()
 		if clients then return infos_of_windows(clients) end
 		Logger.debug(LOG, "Native X11 window list unavailable (%s) — using wmctrl.", tostring(native_reason))
 	end
-	if not Shell.has_command("wmctrl", true) then
+	if not Shell.has_command("wmctrl") then
 		if not _reported_no_window_list then
 			_reported_no_window_list = true
 			Logger.warn(LOG, "wmctrl is not installed — the X11 window list is empty, so the "

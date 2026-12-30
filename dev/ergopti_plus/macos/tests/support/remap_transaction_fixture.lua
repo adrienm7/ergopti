@@ -161,7 +161,7 @@ return function(run, dependencies)
 					end
 					return { { id = "none" } }
 				end,
-				load_tap_hold_keys = function() return { { id = "left_shift" } } end,
+				load_tap_hold_keys = function() return { { id = "left_shift", from = { key_code = "left_shift" } } } end,
 				-- A real combination when the caller writes the shared tap_hold.toml,
 				-- which names a combination by its pair id.
 				load_mod_combos = function() return { { id = options.mod_combo_id or "left_shift+right_shift" } } end,

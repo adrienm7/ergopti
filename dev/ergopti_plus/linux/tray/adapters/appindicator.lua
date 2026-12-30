@@ -10,7 +10,7 @@
 --- It was assembled from one-shot `gdbus` invocations. `gdbus call
 --- org.freedesktop.DBus.RequestName` acquires a bus name in the gdbus PROCESS,
 --- which then exits — releasing the name immediately. The dbusmenu XML was
---- serialised into a temp file nothing read, no icon was ever set, an
+--- serialized into a temp file nothing read, no icon was ever set, an
 --- ItemActivated signal nothing emitted was monitored, and pump() blocked on a
 --- pipe read. Every piece of it was individually plausible and none of it could
 --- ever have produced a tray icon, because SNI is not a call you make — it is an
@@ -19,7 +19,7 @@
 --- WHY libayatana-appindicator AND NOT A HAND-ROLLED DBUSMENU:
 --- Serving com.canonical.dbusmenu means answering GetLayout,
 --- GetGroupProperties, Event and AboutToShow with correctly typed GVariants,
---- and the marshalling alone is more code than the rest of this driver's UI. The
+--- and the marshaling alone is more code than the rest of this driver's UI. The
 --- library does it, it is packaged on every distribution family, and it is what
 --- every Rust and Go daemon that shows a tray icon uses through one binding or
 --- another. This module is the binding.
@@ -87,7 +87,7 @@ local CANDIDATE_LIBS = {
 	indicator = { "ayatana-appindicator3.so.1", "ayatana-appindicator3", "appindicator3.so.1" },
 	gtk       = { "gtk-3.so.0", "gtk-3" },
 	gobject   = { "gobject-2.0.so.0", "gobject-2.0" },
-	-- The menu exporter libayatana links, both flavours (ayatana and canonical)
+	-- The menu exporter libayatana links, both flavors (ayatana and canonical)
 	-- ship these sonames. Loaded by soname, they resolve to the copy the
 	-- indicator already brought in, the private runtime's fallback included.
 	dbusmenu_gtk  = { "dbusmenu-gtk3.so.4", "dbusmenu-gtk3" },
@@ -363,7 +363,7 @@ end
 --- A row of a single-choice group (`radio = true`) is a check item drawn as a
 --- radio, which libdbusmenu-gtk publishes as toggle-type "radio" instead of
 --- "checkmark": a panel then draws one choice of several, and Qt's dbusmenu
---- client does not untick a chosen radio locally when it is clicked again.
+--- client does not uncheck a chosen radio locally when it is clicked again.
 --- @param item table
 --- @return string "separator", "radio", "check" or "plain".
 local function row_kind(item)
@@ -421,12 +421,12 @@ end
 --- click: libdbusmenu-gtk turns a panel's AboutToShow, sent when the pointer
 --- merely hovers a submenu row, into the parent's activate, and a D-Bus Event
 --- reaches an insensitive or inert row too. Plasma showed Hotstrings or
---- Shortcuts unticked after a hover, and a disabled input source unticked
+--- Shortcuts unchecked after a hover, and a disabled input source unchecked
 --- after a click, while nothing had changed.
 ---
 --- The restore alone is not enough either: libdbusmenu exports toggle-state
 --- only when it changes, and its activate handler runs after this one, so it
---- never sees the transient toggle. A panel that ticks or unticks a check item
+--- never sees the transient toggle. A panel that ticks or unchecks a check item
 --- locally on click (Qt's dbusmenu client does) then keeps that local mark
 --- until something else changes the row — a « None » ticked beside the chosen
 --- layout. The opposite mark and back, both silent for this module, leave the
@@ -642,7 +642,6 @@ end
 --- @param node table
 --- @param owned table
 fill_node = function(lib, node, owned)
-	if node.filled then return end
 	local started = Perf.trace("tray.fill")
 	node.filled = true
 	if node.placeholder ~= nil then
@@ -689,15 +688,13 @@ end
 --- id, and the menu only answered again after Reload rebuilt the root.
 --- @param node table
 --- @param items table
---- @param disabled boolean
 --- @return boolean
-local function fits(node, items, disabled)
-	items = items or {}
+local function fits(node, items)
 	if not node.filled then return true end
 	if not same_shape(node, items) then return false end
 	for index, item in ipairs(items) do
 		local row = node.rows[index]
-		if row.has_sub and not fits(row.sub, item.menu, disabled or item.disabled == true) then return false end
+		if row.has_sub and not fits(row.sub, item.menu) then return false end
 	end
 	return true
 end
@@ -715,7 +712,7 @@ local patch_node
 local function replace_row(lib, node, index, item, owned)
 	local old = node.rows[index]
 	if old.action_id then _actions[old.action_id] = nil end
-	if old.sub then retire_node(old.sub) end
+	retire_node(old.sub)
 	node.rows[index] = add_row(lib, node, item, owned, index)
 	lib.gtk.gtk_widget_destroy(old.widget)
 	Perf.count("tray.row_replacements")
@@ -764,7 +761,7 @@ patch_node = function(lib, node, items, disabled, owned)
 		for index, item in ipairs(items) do
 			local row = node.rows[index]
 			if node.root and row.has_sub
-				and not fits(row.sub, item.menu, disabled or item.disabled == true) then
+				and not fits(row.sub, item.menu) then
 				replace_row(lib, node, index, item, owned)
 			else
 				patch_row(lib, node, row, item, owned)
@@ -774,7 +771,6 @@ patch_node = function(lib, node, items, disabled, owned)
 	end
 	retire_node(node)
 	for _, row in ipairs(node.rows) do lib.gtk.gtk_widget_destroy(row.widget) end
-	node.filled = false
 	fill_node(lib, node, owned)
 end
 
@@ -789,7 +785,7 @@ end
 --- @param owned table Receives the action ids the menu registers.
 --- @return table node { menu = GtkMenu, ... }
 local function build_menu(lib, items, owned)
-	local node = { menu = lib.gtk.gtk_menu_new(), items = items or {}, disabled = false, filled = false,
+	local node = { menu = lib.gtk.gtk_menu_new(), items = items or {}, disabled = false,
 		rows = {}, fill_ids = {}, path = "root", root = true }
 	fill_node(lib, node, owned)
 	lib.gtk.gtk_widget_show(node.menu)
@@ -1002,7 +998,7 @@ function M.is_live()
 	return _indicator ~= nil
 end
 
--- GtkWindowType TOPLEVEL and GtkWindowPosition CENTER. Centred because,
+-- GtkWindowType TOPLEVEL and GtkWindowPosition CENTER. Centered because,
 -- without a window manager, a window maps at 0,0, which is where an XEmbed
 -- tray such as stalonetray docks the icon: the window would cover it.
 local GTK_WINDOW_TOPLEVEL = 0

@@ -55,7 +55,7 @@ M.MAXIMUM_OUTPUT_BYTES = 64 * 1024 * 1024
 --- @param stderr any The worker's standard error.
 --- @return string|nil trail `route=direct attempt=1/1, proxy_fallback=native_pac_fetch`, or nil.
 function M.stage_trail(stderr)
-	if type(stderr) ~= "string" or stderr == "" then return nil end
+	if type(stderr) ~= "string" then return nil end
 	local notes = {}
 	for line in stderr:gmatch("[^\n]+") do
 		local kind, attempt = line:match("^# native_http_route kind=(%l+) attempt=(%d+/%d+)%s*$")
@@ -111,20 +111,19 @@ local function discard(path)
 	end
 end
 
---- Whether a failed transfer's receipt proves the network missing.
+--- The cause a failed transfer's receipt gives when it proves the network missing.
 --- @param classify function classify(receipt) -> managed-network report.
 --- @param receipt any
---- @return boolean offline
---- @return string|nil cause
+--- @return string|nil cause Nil for any other failure.
 local function offline_receipt(classify, receipt)
-	if type(receipt) ~= "table" or next(receipt) == nil then return false, nil end
+	if type(receipt) ~= "table" or next(receipt) == nil then return nil end
 	local ok, report = pcall(classify, receipt)
 	if not ok then
 		Logger.error(LOG, "The managed HTTP failure receipt could not be classified: %s.", tostring(report))
-		return false, nil
+		return nil
 	end
-	if type(report) == "table" and report.kind == "offline" then return true, tostring(report.cause) end
-	return false, nil
+	if type(report) == "table" and report.kind == "offline" then return tostring(report.cause) end
+	return nil
 end
 
 --- Creates one transport.
@@ -183,8 +182,8 @@ function M.new(options)
 				}
 				if result.status == 0 then
 					local trail = M.stage_trail(stderr) or "none reported"
-					local offline, cause = offline_receipt(classify, result.failure_receipt)
-					if offline then
+					local cause = offline_receipt(classify, result.failure_receipt)
+					if cause then
 						Logger.info(LOG, "The managed HTTP request found no network (cause %s): %s (worker stages: %s).",
 							cause, tostring(result.error), trail)
 					else

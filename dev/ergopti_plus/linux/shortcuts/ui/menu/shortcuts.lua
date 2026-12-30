@@ -13,6 +13,7 @@ local M = {}
 local SaveFailure = require("settings.engine.publication.save_failure")
 local ParameterLabel = require("shortcuts.engine.actions.parameter_label")
 local RowDialect = require("menu.engine.row_dialect")
+local RowEntries = require("menu.engine.rows.row_entries")
 local Logger = require("core.logger.engine.shim")
 local Extensions = require("hotstrings.engine.extensions")
 local TextPrompt = require("core.ui.ui.text_prompt")
@@ -77,6 +78,12 @@ local function _extension_shortcut_rows()
 		list_dirs  = Loader.list_subdirs,
 		list_files = Loader.find_toml_files,
 		read_file  = Loader.read_file,
+		-- One broken extension is left out; without this the scan raises, and the
+		-- shortcuts of every extension would leave the menu with it.
+		on_error   = function(where, err)
+			Logger.error(LOG, "Extension %s is left out of the Shortcuts menu: %s.",
+				tostring(where.path or (where.id and ("'" .. where.id .. "'")) or where.root), tostring(err))
+		end,
 	})
 	if not ok_scan or type(packs) ~= "table" then return rows end
 
@@ -119,7 +126,7 @@ local function _extension_shortcut_rows()
 					local external_rows = _as_provider_row_list(collected)
 					if external_rows then
 						-- « <extension> (n) »: the admitted entries of its menu,
-						-- separators and greyed rows aside (maintainer, 2026-12-21,
+						-- separators and grayed rows aside (maintainer, 2026-12-21,
 						-- as every Shortcuts submenu counts), never the raw items.
 						local entries = MenuCounts.extension_entries(external_rows)
 						rows[#rows + 1] = { label = (pack.name or id) .. " (" .. entries .. ")", items = external_rows }
@@ -140,7 +147,7 @@ end
 --- @param title_key string
 --- @param prompt_key string
 --- @param allow_empty boolean Whether an empty answer is accepted ("").
---- @param on_symbol function Receives the symbol; never called when cancelled.
+--- @param on_symbol function Receives the symbol; never called when canceled.
 --- @return boolean opened
 local function ask_symbol(title_key, prompt_key, allow_empty, on_symbol)
 	return TextPrompt.ask_async(i18n_safe(title_key), i18n_safe(prompt_key), "", false, nil, function(raw)
@@ -177,7 +184,7 @@ local function wrap_symbol_rows(ctx, sc)
 	local WrapPair = require("keyboard.engine.wrap_pair")
 	if type(sc.get_wrap_choices) ~= "function" or type(sc.commit_wrap_choices) ~= "function"
 		or type(sc.get_wrap_groups) ~= "function" then
-		-- A shortcuts owner without wrap choices: the controls are drawn greyed.
+		-- A shortcuts owner without wrap choices: the controls are drawn grayed.
 		Logger.error(LOG, "The shortcuts owner has no wrap-symbol choices; the wrap controls are unavailable.")
 	end
 	local choices = type(sc.get_wrap_choices) == "function" and sc.get_wrap_choices() or nil
@@ -224,7 +231,7 @@ local function wrap_symbol_rows(ctx, sc)
 		}, getters)
 		if not items then return {} end
 		for _, pair in ipairs(group.pairs) do
-			items[#items + 1] = {
+			items[#items + 1] = RowEntries.switch({
 				label = WrapPair.label(pair),
 				checked = WrapPair.is_enabled(pair, states),
 				disabled = not ready or nil,
@@ -235,17 +242,19 @@ local function wrap_symbol_rows(ctx, sc)
 						return true
 					end)
 				end or nil,
-			}
+			}, pair.left)
 		end
-		rows[#rows + 1] = {
+		-- An empty key names nothing: no row may cost the user the menu.
+		local name_key = type(group.i18n) == "string" and group.i18n ~= "" and group.i18n or "menu.shortcuts.wrap_symbols_title"
+		rows[#rows + 1] = RowEntries.mark({
 			-- The group's name with the count of its symbols switched on
 			-- (maintainer, 2026-12-21, as every Shortcuts submenu counts), then
 			-- sample symbols generated from its own pairs.
-			label = WrapPair.group_label(i18n_safe(group.i18n or "menu.shortcuts.wrap_symbols_title")
+			label = WrapPair.group_label(i18n_safe(name_key)
 				.. " (" .. on .. ")", group.pairs),
 			items = items,
 			checked = all_on,
-		}
+		}, name_key)
 	end
 
 	-- The custom section is always drawn: a separator then its title (the first
@@ -270,11 +279,11 @@ local function wrap_symbol_rows(ctx, sc)
 		}, getters)
 		if not controls then return {} end
 		-- A custom pair always wraps: its mark is the same as Windows's.
-		custom_rows[#custom_rows + 1] = {
+		custom_rows[#custom_rows + 1] = RowEntries.mark({
 			label = left == right and left or (left .. " … " .. right),
 			checked = true,
 			items = controls,
-		}
+		}, left)
 	end
 
 	local add_controls = ManifestMenu.template_rows("wrap_symbols_add_controls", {
@@ -565,7 +574,7 @@ local function _build_shortcuts(ctx)
 
 	-- « Raccourcis de gestion du script », declared by script_control_group as
 	-- on every driver: the chords' switch, the restore of their preset, the
-	-- clear to the system's behaviour, then one row per slot. The restore and
+	-- clear to the system's behavior, then one row per slot. The restore and
 	-- the clear apply at once, without a question, through the Shortcuts scope
 	-- narrowed to the chords; the clear writes "none" in every slot, since an
 	-- absent slot starts with its preset. The title is ticked from the switch.
@@ -578,7 +587,7 @@ local function _build_shortcuts(ctx)
 			action_label = function(action, gestures) return gestures.get_action_label(action) end,
 			open_picker = open_action_picker, error = show_error,
 			-- Asynchronous: the daemon keeps reading the keyboard, so the emulation
-			-- types in the dialog; on_answer receives the text, or nil when cancelled.
+			-- types in the dialog; on_answer receives the text, or nil when canceled.
 			prompt_delay = function(current, declared, on_answer)
 				return TextPrompt.ask_async(i18n_safe("menu.tapholds.simultaneous_dialog_title"),
 					plain_markup(string.format(i18n_safe("menu.tapholds.simultaneous_dialog_prompt"), declared)),
@@ -609,26 +618,9 @@ local function _build_shortcuts(ctx)
 					return on_value(context.prompt_action_parameter(binding, action, spec, prior))
 				end
 				if spec == "program" then return on_value(nil) end
-				local function collect()
-					if spec == "app" then
-						return require("apps.ui.chooser").pick(require("core.process.adapters.shell_runner"),
-							gestures.get_action_parameter_prompt(action))
-					end
-					local title = _fill(i18n_safe("dialog.gestures.param_title"), "{1}", gestures.get_action_label(action))
-					if require("shortcuts.ui.user_action_editor").KINDS[spec] then
-						return require("shortcuts.ui.user_action_editor").ask(spec, title, gestures.get_action_parameter_prompt(action), prior)
-					end
-					-- A backend is picked from a list, as on the action picker page.
-					if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
-					-- A row of the tray, listed by its menu path (menu/ui/command.lua).
-					if spec == "menu_item" then
-						return require("menu.ui.command").ask(title, gestures.get_action_parameter_prompt(action), prior)
-					end
-					return TextPrompt.await(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
-				end
 				local finished, outcome = false, nil
 				local ran = TextPrompt.run(function()
-					outcome = on_value(collect())
+					outcome = on_value(require("shortcuts.ui.user_action_editor").collect(gestures, action, spec, prior))
 					finished = true
 					return outcome
 				end)
@@ -708,7 +700,7 @@ local function _build_shortcuts(ctx)
 	-- applies to the CapsWord running now from its next event.
 	-- « Raccourcis personnels », declared by personal_shortcuts_group: one
 	-- switch per part the personal file registered
-	-- (shortcuts/engine/personal_features.lua), or one greyed hint row when it
+	-- (shortcuts/engine/personal_features.lua), or one grayed hint row when it
 	-- registered none. « ↳ Éditer le fichier… » is its child row here.
 	group_builders["personal_shortcuts"] = function()
 		return ManifestMenu.build("personal_shortcuts_group", "Shortcuts", nil, nil, ctx, {
@@ -790,7 +782,7 @@ local function _build_shortcuts(ctx)
 			return rows
 		end
 		-- One checkbox per kind the manifest declares, in its order; a kind
-		-- this driver cannot see is drawn greyed with its own reason.
+		-- this driver cannot see is drawn grayed with its own reason.
 		providers_cw["caps_word_pointer_kinds"] = function()
 			local rows = {}
 			for _, entry in ipairs(AutoOff.pointer_kind_rows()) do

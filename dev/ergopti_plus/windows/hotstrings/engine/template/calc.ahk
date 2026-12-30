@@ -18,18 +18,21 @@
 ; 3. AutoHotkey's ** throws where C's pow returns NaN or infinity (a negative
 ;    base with a fractional exponent, zero to a negative power); _HsTplPow
 ;    returns what pow returns, so the final check refuses what Lua refuses.
-; 4. The result is rounded to ten decimals and printed without trailing zeros,
-;    the same text as Lua and JavaScript.
+; 4. The result is rounded to ten decimals, fewer when fifteen digits are spent,
+;    and printed without trailing zeros.
 ;
 ; Pure: no logger, no clock, no I/O.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
 
-; The decimals the result keeps, as a scale.
-global HSTPL_CALC_DECIMALS_SCALE := 1e10
+; The decimals the result keeps at most, and the digits a double holds.
+global HSTPL_CALC_DECIMALS := 10
+global HSTPL_CALC_PRECISION := 15
 ; Doubles at or above this magnitude are integral.
 global HSTPL_CALC_INTEGRAL_FLOOR := 9007199254740992.0
+; From this magnitude on, a double holds no half to round with.
+global HSTPL_CALC_ROUNDING_CEILING := 4503599627370496.0
 
 
 
@@ -73,9 +76,8 @@ _HsTplCeilF(Value) {
 _HsTplPow(Left, Right) {
 	if (Right == 0)
 		return 1.0
-	if (Left == 1)
-		return 1.0
-	if (_HsTplIsNaN(Left) || _HsTplIsNaN(Right))
+	; NaN compares false with everything, so no test below may see it: only 1 absorbs it.
+	if (Left != 1 && (_HsTplIsNaN(Left) || _HsTplIsNaN(Right)))
 		return _HsTplInfinity() - _HsTplInfinity()
 	if _HsTplIsInfinite(Right) {
 		Magnitude := Abs(Left)
@@ -83,8 +85,9 @@ _HsTplPow(Left, Right) {
 			return 1.0
 		return ((Magnitude > 1) == (Right > 0)) ? _HsTplInfinity() : 0.0
 	}
+	; An odd power keeps the sign of a negative zero, which max and min then tell apart.
 	if (Left == 0 && Right < 0)
-		return _HsTplInfinity()
+		return Mod(Right, 2) == -1 && SubStr(String(Left), 1, 1) == "-" ? -_HsTplInfinity() : _HsTplInfinity()
 	if (Left < 0 && _HsTplFloorF(Right) != Right) {
 		if _HsTplIsInfinite(Left)
 			return Right > 0 ? _HsTplInfinity() : 0.0
@@ -111,7 +114,7 @@ _HsTplCalcFunctions() {
 
 ; Whether a character is one of a set of operators ("" never is).
 _HsTplCalcIsOperator(Character, Operators) {
-	return Character != "" && InStr(Operators, Character, true)
+	return Character != "" && InStr(Operators, Character)
 }
 
 _HsTplCalcPeek(Parser) {
@@ -217,8 +220,6 @@ _HsTplCalcSum(Parser) {
 ; @returns {Object|String} The tree, or "" when the expression is malformed.
 HsTplCalcParse(Source) {
 	Parser := { Source: RegExReplace(Source, "[ \t\n\x0B\f\r]+"), Index: 1 }
-	if (Parser.Source == "")
-		return ""
 	Tree := _HsTplCalcSum(Parser)
 	if (!IsObject(Tree) || Parser.Index <= StrLen(Parser.Source))
 		return ""
@@ -294,25 +295,31 @@ _HsTplCalcEvaluate(Node) {
 	return Mod(Left, Right)
 }
 
-; Prints a number: ten decimals at most, no trailing zeros, no exponent. Below
-; IntegerMax (the registry's limits.calc_integer_max) an integral result prints
-; without decimals.
-_HsTplCalcFormat(Value, IntegerMax) {
-	Rounded := _HsTplFloorF(Value * HSTPL_CALC_DECIMALS_SCALE + 0.5) / HSTPL_CALC_DECIMALS_SCALE
-	if (Rounded == 0)
-		return "0"
-	if (Rounded == _HsTplFloorF(Rounded) && Abs(Rounded) < IntegerMax)
-		return Format("{:.0f}", Rounded)
-	return RegExReplace(RegExReplace(Format("{:.10f}", Rounded), "0+\z"), "\.\z")
+; Prints a number: ten decimals at most, no trailing zeros, no exponent, and no
+; digit past the precision of a double: 969115573 read 969115572.9999998808.
+_HsTplCalcFormat(Value) {
+	WholeDigits := StrLen(Format("{:.0f}", _HsTplFloorF(Abs(Value))))
+	Decimals := Max(0, Min(HSTPL_CALC_DECIMALS, HSTPL_CALC_PRECISION - WholeDigits))
+	Scale := 10.0 ** Decimals
+	; A double that large holds no decimals, and adding a half would move it.
+	Rounded := Value
+	if (Abs(Value) < HSTPL_CALC_ROUNDING_CEILING) {
+		; Half up at a decimal, half away from zero on the whole number, as Lua and JavaScript.
+		if (Decimals > 0)
+			Rounded := _HsTplFloorF(Value * Scale + 0.5) / Scale
+		else
+			Rounded := (Value < 0 ? -1.0 : 1.0) * _HsTplFloorF(Abs(Value) + 0.5)
+	}
+	Text := Format("{:." . Decimals . "f}", Rounded)
+	return Decimals > 0 ? RTrim(RTrim(Text, "0"), ".") : Text
 }
 
 ; Evaluates a parsed expression to its printed result.
 ; @param {Object} Tree From HsTplCalcParse.
-; @param {Number} IntegerMax The registry's limits.calc_integer_max.
 ; @returns {String} The result, or "" on an arithmetic error or a non-finite result.
-HsTplCalcRun(Tree, IntegerMax) {
+HsTplCalcRun(Tree) {
 	Value := _HsTplCalcEvaluate(Tree)
 	if (!(Value is Float) || _HsTplIsNaN(Value) || _HsTplIsInfinite(Value))
 		return ""
-	return _HsTplCalcFormat(Value, IntegerMax)
+	return _HsTplCalcFormat(Value)
 }

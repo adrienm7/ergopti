@@ -52,8 +52,8 @@ end
 function M.register(helpers, opts)
 	local root = opts.shared_root
 	local corpus = root .. "/tests/corpus/tap_hold_migrations"
-	local registry = Migrate.load_registry(root .. "/tap_hold/data/migrations.toml")
-	local retired = KeyCatalog.load_retired_delays(root .. "/tap_hold/data/defaults.toml", opts.platform)
+	local registry = Migrate.load_registry(root .. "/tap_hold/data/migrations.toml", require("core.fs.engine.file_head").read)
+	local retired = KeyCatalog.load_retired_delays(root .. "/tap_hold/data/defaults.toml", opts.platform, require("core.fs.engine.file_head").read)
 
 	--- Runs one document through the migration.
 	local function run(document, shapes)
@@ -62,6 +62,18 @@ function M.register(helpers, opts)
 	end
 
 	helpers.describe("tap-hold migration contract: " .. opts.driver .. " (tap-hold-migration-contract)", function()
+		helpers.it("names the shared file its driver's reader cannot read, and needs that reader", function()
+			local function unreadable() return nil end
+			for _, load in ipairs({
+				function(read_file) return Migrate.load_registry("gone.toml", read_file) end,
+				function(read_file) return KeyCatalog.load("gone.toml", opts.platform, read_file) end,
+			}) do
+				local ok, detail = pcall(load, unreadable)
+				helpers.assert_true(not ok and tostring(detail):find("gone.toml", 1, true) ~= nil, tostring(detail))
+				ok, detail = pcall(load)
+				helpers.assert_true(not ok and tostring(detail):find("file reader", 1, true) ~= nil, tostring(detail))
+			end
+		end)
 		helpers.it("the shipped registry is one gap-free chain to the current version", function()
 			helpers.assert_eq(registry.unstamped, 0)
 			helpers.assert_eq(registry.current, 1)

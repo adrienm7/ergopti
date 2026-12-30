@@ -61,13 +61,13 @@ function M.createWindow(opts)
 		Logger.error(LOG, "createWindow(): failed — %s", tostring(result))
 		return INVALID_HANDLE
 	end
-	return result or INVALID_HANDLE
+	return result
 end
 
---- Releases the canvas and all associated resources.
+--- Releases the canvas and all associated resources. 0 has no method, so the
+--- protected call does nothing with it, here as in show() and hide().
 --- @param handle userdata|number Canvas handle from createWindow, or 0.
 function M.destroyWindow(handle)
-	if not handle or handle == INVALID_HANDLE then return end
 	pcall(function()
 		handle:delete()
 	end)
@@ -91,14 +91,12 @@ end
 --- Makes the canvas visible without stealing focus.
 --- @param handle userdata|number Canvas handle from createWindow, or 0.
 function M.show(handle)
-	if not handle or handle == INVALID_HANDLE then return end
 	pcall(function() handle:show() end)
 end
 
 --- Hides the canvas.
 --- @param handle userdata|number Canvas handle from createWindow, or 0.
 function M.hide(handle)
-	if not handle or handle == INVALID_HANDLE then return end
 	pcall(function() handle:hide() end)
 end
 

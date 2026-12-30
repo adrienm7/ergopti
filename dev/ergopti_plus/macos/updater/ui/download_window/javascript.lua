@@ -71,4 +71,19 @@ function M.execute(view, code, context)
 	return not context.retired
 end
 
+--- Runs `on_loaded` once the page defines setKind, when its navigation event has not come.
+--- @param view table|userdata Exact native WebView being loaded.
+--- @param context table State returned by new_context for the owning operation.
+--- @param waiting function Returns true while the page is still awaited.
+--- @param on_loaded function Called with the page able to run its functions.
+function M.when_loaded(view, context, waiting, on_loaded)
+	require("core.ui.adapters.page_loaded").follow(view, {
+		name = "setKind",
+		seconds = require("core.timing.engine.timings").sec("ui", "download_window_flush_safety_ms"),
+		label = "download_window.ready_fallback",
+		waiting = waiting, on_loaded = on_loaded,
+		on_refused = function(category) report(context, category) end,
+	})
+end
+
 return M

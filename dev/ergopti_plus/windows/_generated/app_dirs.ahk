@@ -10,7 +10,7 @@
 ; prefixes. core/logger/engine/logger.ahk owns the one logs-folder resolver built on them;
 ; nothing else spells a prefix or a folder formula.
 ;
-; Functions rather than global initialisers so include ORDER cannot matter:
+; Functions rather than global initializers so include ORDER cannot matter:
 ; boot reads them before the logger include has run its own top level.
 ; ==============================================================================
 

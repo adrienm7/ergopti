@@ -48,6 +48,10 @@ local DYNAMIC_GROUP = "dynamichotstrings"
 -- are, which is everything that is not one of these three.
 local DATE_RULE_COUNT = 3
 
+--- The local day the date rules write, one reading for all its components.
+--- @return table day
+local function local_day() return os.date("*t") end
+
 -- U+21E5 RIGHTWARDS ARROW TO BAR, between two fields of a multi-field preview
 -- row. The expansion types a real Tab keystroke there (the values land in
 -- consecutive form fields) and a literal tab is invisible in a bubble, so the
@@ -86,6 +90,7 @@ local _enabled      = false        -- builtin availability and desired master
 local _rules_count  = 0            -- how many rules were registered
 local _info         = {}           -- parsed [info] table
 local _letters      = {}           -- parsed [letters] map
+local _tag_fields   = {}           -- registered "@x" suffix -> field, one per typed case
 local _info_path    = nil          -- active personal_info.toml owner
 local _info_generation = 0
 local _info_edits = setmetatable({}, { __mode = "k" })
@@ -188,9 +193,9 @@ local function _parse_personal_info_toml(path)
 
 	-- Delegate all TOML parsing to the shared codec; decode returns nil on a
 	-- spec violation.
-	local parsed = TomlCodec.decode(content)
+	local parsed, refusal = TomlCodec.decode(content)
 	if type(parsed) ~= "table" then
-		Logger.error(LOG, "personal_info.toml at '%s' is malformed — @-tag shortcuts disabled.", path)
+		Logger.error(LOG, "personal_info.toml at '%s' is %s — @-tag shortcuts disabled.", path, TomlCodec.refusal("malformed", refusal))
 		return {}, {}
 	end
 
@@ -274,11 +279,11 @@ function M.init(opts)
 	local staged_info, staged_letters = _parse_personal_info_toml(info_path)
 
 	-- Register @-tag letter shortcuts (e.g. "@p" → first_name).
+	local staged_tag_fields = {}
 	for letter, field in pairs(staged_letters) do
 		local alias_length = strict_codepoint_length(letter)
-		-- Alias keys are exact codepoints. Precomposed aliases such as NFC "é"
-		-- are accepted; decomposed multi-codepoint spellings are rejected rather
-		-- than normalized, which avoids silently merging two user-owned mappings.
+		-- Alias keys are exact codepoints: a decomposed spelling is rejected rather than
+		-- normalized, which would silently merge two user-owned mappings.
 		if alias_length == 1 and staged_info[field] then
 			-- One rule per typed case, the letter's case setting the value's
 			-- (HCD-5): « @n » types the field as stored, « @N » in capitals. A
@@ -291,6 +296,7 @@ function M.init(opts)
 				local twin = staged_letters[typed]
 				if strict_codepoint_length(typed) == 1 and (typed == letter or twin == nil) then
 					local cased = NamedTags.cased_value(typed, value)
+					staged_tag_fields["@" .. typed] = field
 					Engine.add_rule(
 						"@" .. typed,                        -- suffix: "@p" / "@P"
 						PERSONAL_SECTION,                     -- section
@@ -308,7 +314,7 @@ function M.init(opts)
 	end
 
 	-- Register date rules (td, dt, date).
-	Engine.register_date_rules(_trigger_char)
+	Engine.register_date_rules(_trigger_char, local_day)
 	local registered_rules = Engine.get_rules()
 	if type(registered_rules) ~= "table" then
 		Logger.error(LOG, "Dynamic rule registration returned no readable rule set.")
@@ -322,6 +328,7 @@ function M.init(opts)
 	-- change instead of accumulating the previous initialisation's total.
 	_info = staged_info
 	_letters = staged_letters
+	_tag_fields = staged_tag_fields
 	_rules_count = staged_rules_count
 	_info_path = info_path
 
@@ -537,10 +544,11 @@ end
 --- @param trigger string The trigger character that fired.
 --- @param publication table|nil Retained text destination captured with the trigger.
 --- @param within_delay function (group, section, count) -> boolean expansion-delay admission.
+--- @param space_after function|nil As for on_trigger.
 --- @return boolean fired
 --- @return table|nil event Canonical event details when it fired.
 --- @return boolean|nil claimed True when the combo resolved but its delay expired.
-local function _fire_combo(prefix, trigger, publication, within_delay)
+local function _fire_combo(prefix, trigger, publication, within_delay, space_after)
 	if not M.is_rule_enabled(DYNAMIC_GROUP, PERSONAL_SECTION) then return false end
 
 	local tag = M.trailing_tag(prefix)
@@ -585,7 +593,9 @@ local function _fire_combo(prefix, trigger, publication, within_delay)
 
 	-- is_private is not optional: every value here comes out of personal_info.toml,
 	-- so the payload is the user's own data by construction.
-	local delivery = injector.inject_fields(backspace_count, values, true, publication)
+	-- Several fields are typed in several places: no space follows the last one.
+	local space = #values == 1 and space_after and space_after(values[1]) or nil
+	local delivery = injector.inject_fields(backspace_count, space and { values[1] .. space } or values, true, publication)
 	if type(delivery) ~= "table" or delivery.ok ~= true then
 		Logger.error(LOG,
 			"@-combo output did not commit for '@%s' (%d field(s), %d-byte content withheld).",
@@ -604,7 +614,7 @@ local function _fire_combo(prefix, trigger, publication, within_delay)
 		replacement = table.concat(values),
 		h_type = "dynamic",
 		backspace_count = backspace_count,
-		is_private = true,
+		is_private = true, space = space,
 	}
 end
 
@@ -619,9 +629,11 @@ end
 --- @param within_delay function (group, section, count) -> boolean: whether the
 ---   last `count` codepoints of the input owner (the trigger included) were typed
 ---   within that category's expansion delay. The daemon owns the timing.
+--- @param space_after function|nil (text) -> string|nil: the space after a magic-key
+---   expansion (hotstrings.magic_key_space_enabled); nil where none is wanted.
 --- @return boolean True if a dynamic expansion was performed.
 --- @return table|nil Canonical event details for a successful expansion.
-function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_delay)
+function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_delay, space_after)
 	if type(within_delay) ~= "function" then
 		Logger.error(LOG, "Dynamic expansion refused: no expansion-delay admission (content withheld).")
 		return false
@@ -636,7 +648,6 @@ function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_de
 	local t = _trigger_char
 	if strict_codepoint_length(t) ~= 1 or buffer:sub(-#t) ~= t then return false end
 
-	-- Injector loaded once at init; stored via closure below.
 	local Engine = require("hotstrings.engine.dynamic.core")
 	if not Engine then return false end
 
@@ -651,7 +662,7 @@ function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_de
 		-- @-combo, so a registered tag always wins over the combo of aliases.
 		-- A resolved combo whose delay expired still owns the sequence: the
 		-- programmable source is not a fallback for a late magic key.
-		local expanded, event, claimed = _fire_combo(prefix, t, publication, within_delay)
+		local expanded, event, claimed = _fire_combo(prefix, t, publication, within_delay, space_after)
 		if expanded or claimed then return expanded, event end
 		if UserCode.request(prefix) then return true, { pending_user = true } end
 		return false
@@ -679,12 +690,11 @@ function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_de
 		Logger.warn(LOG, "Dynamic single-field expansion refused: no retained text destination.")
 		return false
 	end
-	-- Injector is loaded once at require-time; the hotstrings injector module
-	-- wraps ydotool and is always available on Linux.
 	local ok_inj, injector = pcall(require, "hotstrings.engine.injector")
 	if ok_inj and injector and type(injector.inject) == "function" then
+		local space = space_after and space_after(match.result) or nil
 		local delivery = injector.inject(backspace_count, match.result,
-			match.rule.section == PERSONAL_SECTION, nil, publication)
+			match.rule.section == PERSONAL_SECTION, space, publication)
 		if type(delivery) ~= "table" or delivery.ok ~= true then
 			Logger.error(LOG,
 				"Dynamic expansion output did not commit for '%s' (family=%s, %d-char content withheld).",
@@ -698,12 +708,9 @@ function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_de
 		-- redacts the equivalent site and macOS has no such line at all; Linux was
 		-- the only driver still writing it.
 		--
-		-- Redacted rather than dropped: the length is what tells you WHICH field
-		-- expanded when a rule misfires, and it is the only diagnostic this line
-		-- carried that is worth keeping. The date rules take the same path, and
-		-- a date is not a secret — but the group cannot be told apart here without
-		-- re-deriving what the resolver already decided, and printing a date is
-		-- not worth a branch that could get the answer wrong.
+		-- Redacted rather than dropped: the length tells WHICH field expanded when a
+		-- rule misfires. A date is no secret, but printing it is not worth a branch
+		-- that could get the answer wrong.
 		Logger.info(LOG, "Dynamic expansion: '%s' → %d char(s) (content withheld).",
 			match.rule.suffix, result_length)
 		return true, {
@@ -716,7 +723,7 @@ function M.on_trigger(buffer, trigger, start_is_boundary, publication, within_de
 			-- registered under "personal_info" resolves a field of the user's own
 			-- personal_info.toml; the three date rules resolve a date, which is not
 			-- a secret and must stay legible in the metrics.
-			is_private = (match.rule.section == PERSONAL_SECTION),
+			is_private = (match.rule.section == PERSONAL_SECTION), space = space,
 		}
 	end
 
@@ -763,18 +770,15 @@ function M.preview_candidates(buffer, start_is_boundary)
 	local rows = {}
 	if not M.is_enabled() then return rows end
 	-- A registered rule (a single-letter @-tag or a date) wins at fire time over
-	-- the combo and the programmable source, so it is the one row offered. The
-	-- static matcher never holds these rules: without this row "@p" and "td"
-	-- expanded on the magic key with no bubble at all.
+	-- the combo and the programmable source, so it is the one row offered: the static
+	-- matcher never holds these rules, and "@p" or "td" would expand with no bubble.
 	local match = require("hotstrings.engine.dynamic.core").match_buffer(buffer, DYNAMIC_GROUP, rule_runs,
 		start_is_boundary)
 	if match then
 		local suffix = match.rule.suffix
 		if match.rule.section == PERSONAL_SECTION then
-			-- `field` is what the preview masks the value against; the alias letter
-			-- follows the "@" of the registered suffix. A row without it would be
-			-- shown unmasked, so none is offered.
-			local field = _letters[suffix:sub(2)]
+			-- `field` masks the value in the preview: without it, no row is offered.
+			local field = _tag_fields[suffix]
 			if type(field) ~= "string" then
 				Logger.error(LOG, "Personal preview withheld: a registered @-tag names no field.")
 				return rows
@@ -974,7 +978,7 @@ function M.save_info(values, receipt, admission)
 		return false
 	end
 	if type(_info_path) ~= "string" or _info_path == "" then
-		Logger.error(LOG, "Personal-info save refused before its source path was initialised.")
+		Logger.error(LOG, "Personal-info save refused before its source path was initialized.")
 		return false
 	end
 
@@ -1094,7 +1098,7 @@ local function _family_label(family)
 
 	local ok_eng, Engine = pcall(require, "hotstrings.engine.dynamic.core")
 	if not ok_eng or not Engine then return label end
-	local today = Engine.today_date_strings()
+	local today = Engine.today_date_strings(local_day)
 	local value = today and today[field]
 	if type(value) ~= "string" then return label end
 

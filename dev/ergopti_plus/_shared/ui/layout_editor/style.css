@@ -70,7 +70,7 @@ body {
 }
 
 .layout-editor h3 {
-	font-size: 0.95em;
+	font-size: 1em;
 	font-weight: 600;
 	margin: 0 0 0.375rem;
 }
@@ -495,9 +495,8 @@ body {
 	font-weight: 600;
 }
 
-/* The layer bar's heading reads as a label, not as a section title. */
+/* The layer bar's heading reads as a label: the size of a title, without its room. */
 .layout-editor .le-label {
-	font-size: inherit;
 	margin: 0;
 }
 
@@ -669,7 +668,7 @@ body {
 .le-group > summary {
 	cursor: pointer;
 	font-weight: 600;
-	padding: 0.125rem 0;
+	padding: var(--theme-target-room) 0;
 }
 
 .le-group[open] > summary {
@@ -832,7 +831,7 @@ body {
 .le-board-table > summary {
 	cursor: pointer;
 	font-weight: 600;
-	padding: 0.25rem 0;
+	padding: var(--theme-target-room) 0;
 }
 
 .le-board-table-wrap {
@@ -1034,14 +1033,15 @@ body {
  * key presses, the result shows inside it, and the clear button sits at its end.
  */
 .le-try {
-	align-items: flex-start;
+	align-items: center;
 	background: var(--le-surface);
 	border: 0.0625rem solid var(--le-border);
 	border-radius: 62.4375rem;
 	display: flex;
 	gap: 0.5rem;
-	min-height: 2.5rem;
-	padding: 0.5rem 0.5rem 0.5rem 1rem;
+	/* The clear button and the two borders: one height, empty or not. */
+	min-height: calc(var(--theme-target-min) + 0.125rem);
+	padding: 0.5rem 1rem;
 	position: relative;
 	transition:
 		border-color 0.12s,
@@ -1060,6 +1060,8 @@ body {
 /* A result over several lines (Enter) turns the pill into a rounded box. */
 .le-try:has(.le-preview-output:not(:empty)) {
 	border-radius: 1.25rem;
+	/* The clear button brings its own room. */
+	padding-inline-end: 0.5rem;
 }
 
 .le-preview-output {
@@ -1081,7 +1083,7 @@ body {
 	position: absolute;
 	right: 2.5rem;
 	text-overflow: ellipsis;
-	top: 0.5rem;
+	top: calc(50% - 0.6875rem);
 	white-space: nowrap;
 }
 
@@ -1126,6 +1128,8 @@ body {
 	height: 1.5rem;
 	justify-content: center;
 	line-height: 1;
+	/* Its 44 px reach into the bar's padding. */
+	margin-block: -0.5rem;
 	padding: 0;
 	position: relative;
 	width: 1.5rem;
@@ -1139,7 +1143,7 @@ body {
 
 /* Nothing to clear: the button gives its place back to the placeholder. */
 .le-preview-output:empty ~ .le-try-clear {
-	visibility: hidden;
+	display: none;
 }
 
 .le-report {
@@ -1153,6 +1157,25 @@ body {
 	border-bottom: 0.0625rem solid var(--le-border);
 	padding: 0.25rem 0.75rem 0.25rem 0;
 	vertical-align: top;
+}
+
+/* A narrow editor: what a target needs goes under its name and state, in lines
+   of a readable length. */
+@container layout-editor (max-width: 37.5rem) {
+	.le-report tr {
+		border-bottom: 0.0625rem solid var(--le-border);
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+	}
+
+	.le-report td {
+		border-bottom: 0;
+		padding-inline-end: 0;
+	}
+
+	.le-report td:last-child {
+		grid-column: 1 / -1;
+	}
 }
 
 .le-status.native {

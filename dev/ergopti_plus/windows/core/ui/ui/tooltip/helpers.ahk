@@ -298,13 +298,11 @@ _TooltipAbsoluteDeadlinesStillLive(Items, NowTick?) {
 ; soon as an interruptible renderer pumps the message queue.
 _TooltipCreateLifecyclePlan(Items, DurationSec, OriginMs) {
 		global _TOOLTIP_TIMEOUT_DECREMENT_SEC, _TOOLTIP_TIMEOUT_FLOOR_SEC
-		HasAnyDur := false
 		HasMixedDur := false
 		FirstDur := 0
 		for , Item in Items {
 			D := Item.HasOwnProp("DurationSec") ? Item.DurationSec : 0
 			if (D > 0) {
-				HasAnyDur := true
 				if (FirstDur == 0)
 					FirstDur := D
 				else if (D != FirstDur)
@@ -326,7 +324,7 @@ _TooltipCreateLifecyclePlan(Items, DurationSec, OriginMs) {
 			DeadlineItems: [],
 			ArmExactDeadline: false
 		}
-		if (HasAbsoluteDeadlines or (HasAnyDur and HasMixedDur)) {
+		if (HasAbsoluteDeadlines or HasMixedDur) {
 			Plan.DequeueItems := []
 			for , Item in Items {
 				D := Item.HasOwnProp("DurationSec") ? Item.DurationSec : 0
@@ -441,7 +439,7 @@ _TooltipNotifySurfacePresented(Items, SurfaceToken) {
 ; (not the struck-through alternates) and a finished prediction's selected
 ; line (not the streaming partials). A re-render of the same text within
 ; [ui] tooltip_announce_repeat_ms is not said again. Decided by the agent on 2026-11-17, to review by the maintainer: the
-; screen reader's own running flag is the opt-in, with no Ergopti+ setting.
+; screen reader's own running flag is the opt-in, with no Ergoptia setting.
 global _TooltipLastAnnouncement := ""
 global _TooltipLastAnnouncementTick := 0
 
@@ -583,7 +581,7 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 		Parked := IsObject(Reuse) && Row.HasOwnProp("Parked")
 		if Parked {
 			PreparedSurface := { Gui: Row.Gui, Rows: [Row], Border: Reuse.Border, Pos: Pos,
-				Anchor: 0, ContentHwnds: Reuse.ContentHwnds, BorderHwnds: Reuse.BorderHwnds,
+				ContentHwnds: Reuse.ContentHwnds, BorderHwnds: Reuse.BorderHwnds,
 				Generation: ExpectedGeneration, LlmPresented: 0, DecisionItems: [] }
 			Reuse.Rows := []
 			Reuse.Border := 0
@@ -591,7 +589,7 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 			Reuse.BorderHwnds := []
 			Row.DeleteProp("ReuseFrom")
 		} else if IsObject(Reuse)
-			PreparedSurface := { Gui: Row.Gui, Rows: [], Border: 0, Pos: Pos, Anchor: 0,
+			PreparedSurface := { Gui: Row.Gui, Rows: [], Border: 0, Pos: Pos,
 				ContentHwnds: [], BorderHwnds: [], Generation: ExpectedGeneration,
 				LlmPresented: 0, DecisionItems: [] }
 		else
@@ -631,8 +629,6 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 		CommitAllowed := false
 		SurfaceSwapped := false
 		NavSwap := 0
-		NavSwapCommitted := false
-		RetiredSurface := 0
 		Selection := { Committed: false }
 		PublishItems := IsObject(Items) ? Items : []
 		PreviousCritical := Critical("On")
@@ -665,8 +661,6 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 					_hpPositionContext := HotPath_Now()
 					PositionCurrent := _TooltipPreparedPositionStillCurrent(PositionContext)
 					HotPath_BreakdownMark("position_context", _hpPositionContext, Breakdown)
-					if !PositionCurrent
-						Selection.Committed := false
 					; Deadline is the last predicate before commit/reveal. A row with 1 ms
 					; remaining cannot expire while a slower decision oracle runs afterward.
 					_hpAbsoluteDeadline := HotPath_Now()
@@ -756,7 +750,6 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 						if NavSwap is Map {
 							if !LLM_NavEventOwner_CommitSurfaceSwap(NavSwap)
 								throw Error("Navigation owner surface commit failed.")
-							NavSwapCommitted := true
 						}
 						; Retire the exact pending request in the same pixel transaction.
 						; A newer B tuple has a different serial and remains untouched.
@@ -823,7 +816,7 @@ _TooltipPresentStack(Pos, Row, ArmSafety, Items, ExpectedGeneration,
 		} catch Error as Err {
 			CommitError := Err
 		} finally {
-			if (NavSwap is Map) && !NavSwapCommitted && !SurfaceSwapped
+			if (NavSwap is Map) && !SurfaceSwapped
 				try LLM_NavEventOwner_AbortSurfaceSwap(NavSwap)
 			Critical(PreviousCritical)
 		}
@@ -880,7 +873,6 @@ _TooltipDequeueRebuild(Items, ExpectedGeneration, ExpectedSurface) {
 		; decision. The full-stack abort is intentional: correctness beats a flash
 		; of content whose advertised action can no longer fire.
 		Items := _TooltipFilterUnexpiredDeadlineItems(Items)
-		DecisionCurrent := false
 		try DecisionCurrent := _TooltipDecisionItemsStillCurrent(Items)
 		catch Error as Err {
 			_UiOracleReportError(
@@ -927,7 +919,6 @@ _TooltipDequeueRebuild(Items, ExpectedGeneration, ExpectedSurface) {
 			Critical(PreviousCritical)
 		}
 
-		Row := 0
 		try {
 				Row := _TooltipBuildGui(Items)
 		} catch {
@@ -959,7 +950,6 @@ _TooltipDequeueRebuild(Items, ExpectedGeneration, ExpectedSurface) {
 		; carry the same attribution — otherwise a slow row expiry looks like a slow
 		; render and the two are indistinguishable in the log.
 		_hpDqPresent := HotPath_Now()
-		Presented := false
 		try {
 				Presented := _TooltipPresentStack(Pos, Row, false, Items,
 					RenderGeneration, false, RebuildRequestSerial,
@@ -1255,7 +1245,7 @@ _TooltipLayoutPlan(Items) {
 
 				; Trigger label on the right.
 				Label := _TooltipItemLabel(Item)
-				if (Label != "" and LabelZone > 0) {
+				if (Label != "") {
 						LS := LabelSizes[Idx]
 						LabelX := TotalW - _TOOLTIP_PADDING_X - MaxLabelW
 						; * sits high in its bounding box in Segoe UI — nudge down slightly.
@@ -1344,9 +1334,8 @@ _TooltipBuildGuiFromPlan(Plan) {
 			; never leave an untracked top-level ghost behind.
 			if IsObject(G) {
 				try {
-					CleanupRow := { Gui: G, H: 0, W: 0, IsSep: false }
 					_TooltipQueueSurfaceDisposal(
-						_TooltipCreateDetachedSurface(CleanupRow, 0))
+						_TooltipCreateDetachedSurface({ Gui: G }, 0))
 				} catch {
 					; Best effort after the original build exception.
 				}
@@ -1714,7 +1703,7 @@ _TooltipBorderPoolRemoveObject(Border) {
 	global _TooltipBorderPool
 	PoolKey := ""
 	try PoolKey := Border._TooltipPoolKey
-	if (PoolKey = "" || !_TooltipBorderPool.Has(PoolKey))
+	if !_TooltipBorderPool.Has(PoolKey)
 		return false
 	Bucket := _TooltipBorderPool[PoolKey]
 	for Idx, Candidate in Bucket {
@@ -1792,7 +1781,6 @@ _TooltipRecycleBorder(Border) {
 	try {
 		if (TOOLTIP_BORDER_POOL_MAX <= 0) {
 			Keep := false
-			Evicted := 0
 		} else {
 			Keep := true
 			Evicted := TooltipBorderPoolStats.pooled >= TOOLTIP_BORDER_POOL_MAX
@@ -1899,13 +1887,12 @@ _TooltipBuildBorder(X, Y, W, H, Target := 0) {
 			return PooledBorder
 
 		; ── Build a 32-bpp DIB ───────────────────────────────────────────────────
-						BmpInfo := Buffer(40, 0)
+						BmpInfo := Buffer(40, 0)   ; what stays zero: biCompression = BI_RGB
 		NumPut("UInt", 40, BmpInfo, 0)   ; biSize
 		NumPut("Int", Wp, BmpInfo, 4)   ; biWidth
 		NumPut("Int", -Hp, BmpInfo, 8)   ; biHeight (top-down)
 		NumPut("UShort", 1, BmpInfo, 12)   ; biPlanes
 		NumPut("UShort", 32, BmpInfo, 14)   ; biBitCount
-		NumPut("UInt", 0, BmpInfo, 16)   ; biCompression = BI_RGB
 
 		GdiReceipt["screen_dc"] := DllCall("User32\GetDC", "Ptr", 0, "Ptr")
 		ScreenDC := GdiReceipt["screen_dc"]
@@ -1925,7 +1912,10 @@ _TooltipBuildBorder(X, Y, W, H, Target := 0) {
 
 		if (!HBmp or !MemDC) {
 				; The finally-owned receipt releases whichever partial allocation
-				; succeeded; never operate on the missing sibling.
+				; succeeded; never operate on the missing sibling. A new tooltip then
+				; shows without its ring; a visible one would keep the ring of its old size.
+				if IsObject(Target)
+					throw Error("Tooltip border repaint refused: Windows gave no bitmap for it.")
 				return
 		}
 		GdiReceipt["old_bitmap"] := DllCall("Gdi32\SelectObject", "Ptr", MemDC,
@@ -1973,16 +1963,14 @@ _TooltipBuildBorder(X, Y, W, H, Target := 0) {
 		; UpdateLayeredWindow expects screen physical pixels — same coordinate space as
 		; AHK v2 Gui.Show (AHK v2 is per-monitor DPI-aware, so Show("xX yY") already
 		; uses physical px).  No DpiScale multiplication needed here.
-		PtDest := Buffer(8, 0)
+		PtDest := Buffer(8)
 		NumPut("Int", X, PtDest, 0)
 		NumPut("Int", Y, PtDest, 4)
-		SizeSrc := Buffer(8, 0)
+		SizeSrc := Buffer(8)
 		NumPut("Int", Wp, SizeSrc, 0)
 		NumPut("Int", Hp, SizeSrc, 4)
 		PtSrc := Buffer(8, 0)   ; origin (0,0) in MemDC
-		Blend := Buffer(4, 0)
-		NumPut("UChar", 0, Blend, 0)   ; BlendOp  = AC_SRC_OVER
-		NumPut("UChar", 0, Blend, 1)   ; BlendFlags
+		Blend := Buffer(4, 0)   ; what stays zero: BlendOp = AC_SRC_OVER, no BlendFlags
 		NumPut("UChar", 255, Blend, 2)   ; SourceConstantAlpha = 255 (per-pixel alpha)
 		NumPut("UChar", 1, Blend, 3)   ; AlphaFormat = AC_SRC_ALPHA
 		Updated := DllCall("User32\UpdateLayeredWindow",
@@ -2019,8 +2007,7 @@ _TooltipBuildBorder(X, Y, W, H, Target := 0) {
 				_TooltipBorderGdiCleanupDebt := GdiReceipt
 			_TooltipBorderGdiEnd()
 			if BuildSucceeded and !Released {
-				if IsObject(BorderGui)
-					try BorderGui.Destroy()
+				try BorderGui.Destroy()
 				throw Error("Tooltip border GDI cleanup was refused")
 			}
 		}
@@ -2031,7 +2018,7 @@ _TooltipBuildBorder(X, Y, W, H, Target := 0) {
 ; and the DWM arc (large, OS-controlled) overrides our GDI region corners.
 _TooltipDisableDwmRounding(Hwnd) {
 		; DWMWA_WINDOW_CORNER_PREFERENCE = 33, DWMWCP_DONOTROUND = 1
-		Pref := Buffer(4, 0)
+		Pref := Buffer(4)
 		NumPut("UInt", 1, Pref)
 		DllCall("Dwmapi\DwmSetWindowAttribute", "Ptr", Hwnd, "UInt", 33, "Ptr", Pref, "UInt", 4)
 }
@@ -2094,7 +2081,6 @@ _TooltipMixTintHex(AccentHex) {
 				return _TOOLTIP_DEFAULT_BG_HEX
 		}
 
-		Hue := 0.0
 		if (MaxC == R) {
 				Hue := Mod((G - B) / Delta + 6, 6)
 		} else if (MaxC == G) {
@@ -2111,9 +2097,6 @@ _TooltipMixTintHex(AccentHex) {
 		X := C * (1 - Abs(Mod(H6, 2) - 1))
 		M := L - C / 2
 
-		Nr := 0.0
-		Ng := 0.0
-		Nb := 0.0
 		if (H6 < 1) {
 				Nr := C
 				Ng := X
@@ -2358,7 +2341,6 @@ _TooltipScheduleUiaBounds(Context,
 		if IsObject(_TooltipUiaProbePending)
 				return true
 		Accepted := false
-		Started := false
 		_TooltipUiaProbePending := Context
 		try {
 				Accepted := !!RequestFn.Call(Context, _TooltipOnUiaBoundsTerminal)
@@ -2381,7 +2363,7 @@ _TooltipScheduleUiaBounds(Context,
 ; caret rectangle; apps that draw their own caret (browsers, Electron) expose
 ; none, and the main tooltip line height stands in for their text line.
 _TooltipCaretHeightPx() {
-		static InfoSize := A_PtrSize == 8 ? 72 : 48
+		static InfoSize := 24 + 6 * A_PtrSize
 		static CaretHwndOffset := 8 + 5 * A_PtrSize
 		static RectOffset := 8 + 6 * A_PtrSize
 		Info := Buffer(InfoSize, 0)
@@ -2406,8 +2388,6 @@ _TooltipResolvePosition(DeferUia := false) {
 		; CoordMode is per-thread and defaults to "Client": without this line the
 		; caret of any window not at the screen origin lands the tooltip far away.
 		CoordMode("Caret", "Screen")
-		Cx := 0
-		Cy := 0
 		GotCaret := false
 		try GotCaret := CaretGetPos(&Cx, &Cy)
 		if (GotCaret and (Cx != 0 or Cy != 0)) {
@@ -2450,10 +2430,6 @@ _TooltipResolvePosition(DeferUia := false) {
 
 		; ----- 3. Active window frame ----------------------------------------
 		try {
-				Wx := 0
-				Wy := 0
-				Ww := 0
-				Wh := 0
 				WinGetPos(&Wx, &Wy, &Ww, &Wh, "ahk_id " . ActiveHwnd)
 				if (Ww > 0 and Wh > 0) {
 						_TooltipCountResolveExit("window")

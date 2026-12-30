@@ -660,5 +660,17 @@ class X11LiveReplaceTests(unittest.TestCase):
             )
 
 
+# An id is matched to its very end: Python's $ also matches before a final
+# line feed (trailing-newline-2026-12-24).
+class ExactLayoutId(unittest.TestCase):
+    def test_an_id_ending_with_a_line_break_reaches_no_command(self) -> None:
+        output = io.StringIO()
+        with mock.patch.object(installer, "user_root") as root, redirect_stdout(output):
+            code = installer.main(["uninstall", "--layout-id", "ergol\n"])
+        self.assertEqual(code, installer.EXIT_ARGUMENTS)
+        self.assertEqual(json.loads(output.getvalue())["detail"], "invalid layout id")
+        root.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

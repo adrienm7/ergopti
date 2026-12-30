@@ -11,7 +11,7 @@
 ; at include time, and a hand-maintained copy would drift.
 ; ==============================================================================
 
-; A function rather than a global initialiser so include ORDER cannot matter:
+; A function rather than a global initializer so include ORDER cannot matter:
 ; the schedule port reads it on first use, after every #Include was processed.
 UpdateScheduleData() {
 	return Map(
@@ -43,6 +43,14 @@ UpdateArchiveTransferData() {
 	return Map(
 		"archive_idle_timeout_ms", 600000,
 		"archive_phase_timeout_ms", 1200000)
+}
+
+; How often the swap worker tries to put the new executable in place while another
+; program holds it (vendor/ergopti_updater_swap.ps1).
+UpdateExecutableSwapData() {
+	return Map(
+		"replace_attempts", 10,
+		"replace_retry_ms", 500)
 }
 
 ; The move of an install a 1.1.x update left under the former executable name

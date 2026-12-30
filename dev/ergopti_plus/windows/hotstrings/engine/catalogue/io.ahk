@@ -299,10 +299,6 @@ HotstringsDelimitersBoot(MigrateFn := 0) {
 		return true
 }
 
-_EscapeTomlString(S) {
-		return TOML_EscapeBasicStringContents(S)
-}
-
 _HotstringsOverrideIdentifiersAreValid(CategoryName, SectionName := "") {
 		; The loader reserves bare ext for extension tables, never a category.
 		if !(CategoryName is String) || CategoryName == "__global__"
@@ -482,7 +478,7 @@ _HotstringsOverrideCategoryIsRepresentable(CategoryName, Values, Seen) {
 			if Key == "" || !_HotstringsOverrideIdentifiersAreValid(CategoryName, Key)
 					|| Sections.Has(StrLower(Key))
 				return false
-			Sections[StrLower(Key)] := true
+			Sections[StrLower(Key)] := StrLower(Key)
 			for Leaf, Scalar in Value
 				if !_HotstringsOverrideLeafIsRepresentable(Leaf, Scalar)
 					return false
@@ -677,13 +673,10 @@ _SaveOverrides(Overrides := unset, WriterFn := 0, ReplaceFn := 0,
 		_SortStringsInPlace(Cats)
 
 		for _, Cat in Cats {
-				if (Cat == "__global__")   ; reserved: no key of it is written any more
-						continue
 				Entry := Source[Cat]
 				; Extension keys are stored as "ext.name" — the header must be written
 				; as [ext.name] (2 segments), not [ext.name] which would be ambiguous
 				; when parsed back. Section headers for ext keys: [ext.name.section].
-				IsExt := SubStr(Cat, 1, 4) == "ext."
 
 				EntryPrio := Entry.HasOwnProp("Priority") ? Entry.Priority : ""
 				EntryDelay := _HotstringsDelayLine(Entry, BaseDelay)

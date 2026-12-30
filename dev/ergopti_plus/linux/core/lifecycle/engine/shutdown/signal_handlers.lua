@@ -57,10 +57,9 @@ local function stop()
 			if closing and is_closing == false then
 				-- close() also stops a watcher if signal_stop refused or raised.
 				-- Only its callback proves physical retirement in either case.
-				local stopped, receipt = pcall(owner.native.signal_stop, entry.handle)
-				if not stopped or receipt == nil or receipt == false then entry.stop_refused = true end
+				pcall(owner.native.signal_stop, entry.handle)
 				pcall(owner.native.close, entry.handle, function()
-					if active ~= owner or entry.closed then return end
+					if entry.closed then return end
 					entry.closed = true
 					for _, pending in ipairs(owner.entries) do if not pending.closed then return end end
 					if not owner.inconclusive then active = nil end

@@ -283,7 +283,7 @@ _ParseTomlFileImpl(Path, UseCache, StoreCache, ProvidedContent := unset,
 		; Values decoded by this parse, published per parse for the boot budget.
 		Decoded := 0
 
-		loop parse, Content, "`n", "`r" {
+		loop parse, Content, "`n`r" {
 				Line := Trim(A_LoopField)
 
 				; --- Continuation of a multi-line array ---
@@ -355,7 +355,7 @@ _ParseTomlFileImpl(Path, UseCache, StoreCache, ProvidedContent := unset,
 				if !eq
 						continue
 				; In a skipped section only an opening array changes the line state.
-				if !SectionKept && SubStr(LTrim(SubStr(Line, eq + 1), " `t"), 1, 1) != "["
+				if !SectionKept && !RegExMatch(SubStr(Line, eq + 1), "^[ `t]*[\[{]")
 						continue
 				key := TOML_DecodeKey(Trim(SubStr(Line, 1, eq - 1)))
 				val := Trim(SubStr(Line, eq + 1))
@@ -369,7 +369,7 @@ _ParseTomlFileImpl(Path, UseCache, StoreCache, ProvidedContent := unset,
 				; A quoted ] on the opening line is data, not the array terminator.
 				PendingQuote := ""
 				PendingEscaped := false
-				PendingDepth := (SubStr(val, 1, 1) = "[")
+				PendingDepth := (SubStr(val, 1, 1) = "[" || (SubStr(val, 1, 1) = "{" && SubStr(val, -1) != "}"))
 						? _TOML_ArrayScanFragment(val, 0, &PendingQuote, &PendingEscaped) : 0
 				if (PendingDepth > 0) {
 						PendingKey := key
@@ -486,7 +486,7 @@ TOML_ArrayRecoveryHeader(Line) {
 			|| StrLen(Match[1]) != StrLen(Match[3])
 		return false
 	Inner := Trim(Match[2])
-	BasicQuoted := '"(?:[^"\\]|\\.)*"'
+	BasicQuoted := '"(?:[^"\\]++|\\.)*+"'
 	Quoted := "(?:" . BasicQuoted . "|'[^']*')"
 	Kind := TOML_LiteralKind(Inner)
 	if RegExMatch(Inner, "^" . Quoted . "$") || (Kind != "unknown" && Kind != "string")
@@ -618,7 +618,7 @@ TOML_LiteralKind(RawValue) {
 		; Multiline literals also allow one or two quotes inside the body or
 		; immediately before the closing triple, but never a closed-token tail.
 		if RegExMatch(Literal, "^'[^']*'$")
-				|| RegExMatch(Literal, "s)^'''(?:(?!''').)*'{3,5}$")
+				|| RegExMatch(Literal, "s)^'''(?:[^']++|'(?!''))*+'{3,5}$")
 				return "string"
 		if (StrLen(Literal) >= 2
 		and SubStr(Literal, 1, 1) == '"'
@@ -672,14 +672,12 @@ TOML_CoerceValue(raw, PreserveBooleanLiterals := false) {
 		if (StrLower(raw) = "false")
 				return PreserveBooleanLiterals ? TOML_Bool(false) : false
 		; Quoted string.
-		if (SubStr(raw, 1, 1) = '"' && SubStr(raw, -1) = '"')
+		if (StrLen(raw) >= 2 && SubStr(raw, 1, 1) = '"' && SubStr(raw, -1) = '"')
 				return TOML_Unescape(SubStr(raw, 2, StrLen(raw) - 2))
 		; Array of strings: [ "a", "b", ... ]
 		if (SubStr(raw, 1, 1) = "[" && SubStr(raw, -1) = "]") {
 				body := Trim(SubStr(raw, 2, StrLen(raw) - 2))
 				out := []
-				if (body = "")
-						return out
 				for Token in TOML_SplitArrayElements(body)
 						out.Push(TOML_CoerceValue(Token, PreserveBooleanLiterals))
 				return out
@@ -1074,28 +1072,13 @@ _TOML_BatchWriteImpl(Path, Updates, ExactSectionPrefixes, Mode,
 			Sections := Parsed.Clone()
 			for sec in Sections
 					Sections[sec] := Sections[sec].Clone()
-			; Track section order so the on-disk layout stays stable across writes.
-			; ``ParseTomlFile`` already iterates the file in declaration order, so
-			; ``for`` over the resulting Map preserves it; we rebuild the order
-			; explicitly to make new sections deterministic.
-			order := []
-			for sec in Sections
-					order.Push(sec)
-
 			; Dynamic record namespaces need replace semantics: a merge-only write
 			; retains records omitted by the caller and resurrects deleted profiles on
 			; the next boot. Match only the exact section or a dot-delimited child so a
 			; sibling such as ``user_profiles_backup`` remains untouched.
-			if (ExactSectionPrefixes.Length > 0) {
-					KeptOrder := []
-					for _, SecName in order {
-							DropSection := _TOML_ExactSectionDropped(SecName, ExactSectionPrefixes)
-							if DropSection
-									Sections.Delete(SecName)
-							else
-									KeptOrder.Push(SecName)
-					}
-					order := KeptOrder
+			for SecName in Parsed {
+					if _TOML_ExactSectionDropped(SecName, ExactSectionPrefixes)
+							Sections.Delete(SecName)
 			}
 
 			for _, U in Updates {
@@ -1111,10 +1094,8 @@ _TOML_BatchWriteImpl(Path, Updates, ExactSectionPrefixes, Mode,
 					; was meant to leave absent, especially in the boot full-save batch.
 					if DeleteRequested && !Sections.Has(Sec)
 							continue
-					if !Sections.Has(Sec) {
+					if !Sections.Has(Sec)
 							Sections[Sec] := Map()
-							order.Push(Sec)
-					}
 					if DeleteRequested {
 							if Sections[Sec].Has(K)
 									Sections[Sec].Delete(K)
@@ -1124,26 +1105,6 @@ _TOML_BatchWriteImpl(Path, Updates, ExactSectionPrefixes, Mode,
 			}
 
 			body := ""
-
-			EnsureTrailingBlankLines(count) {
-					newline_run := 0
-					i := StrLen(body)
-					while (i > 0 && SubStr(body, i, 1) = "`n") {
-							newline_run += 1
-							i -= 1
-					}
-					current := newline_run > 0 ? (newline_run - 1) : 0
-					while (current < count) {
-							body .= "`n"
-							newline_run += 1
-							current += 1
-					}
-					while (current > count) {
-							body := SubStr(body, 1, StrLen(body) - 1)
-							newline_run -= 1
-							current -= 1
-					}
-			}
 
 			; Foreign table-array generations are not flat rendering destinations.
 			; Admission below independently verifies their complete typed subtrees.
@@ -1159,9 +1120,9 @@ _TOML_BatchWriteImpl(Path, Updates, ExactSectionPrefixes, Mode,
 			SortedSections := SortArray(SortedSections)
 			FirstSection := true
 			for _, sec in SortedSections {
-					if !FirstSection {
-							EnsureTrailingBlankLines(TOML_ParseKeyPath(sec).Length > 1 ? 3 : 5)
-					}
+					; What is above ends its line: these are the empty lines before a section.
+					if !FirstSection
+							body .= TOML_ParseKeyPath(sec).Length > 1 ? "`n`n`n" : "`n`n`n`n`n"
 					FirstSection := false
 					body .= "[" . sec . "]`n"
 					; Sort keys alphabetically within each section
@@ -1200,8 +1161,6 @@ _TOML_BatchWriteImpl(Path, Updates, ExactSectionPrefixes, Mode,
 		; Admission may retain foreign physical records around canonical owned rows.
 		; Both detached and ordinary modes publish this one qualified image.
 		FinalCandidate := Admitted["content"]
-		HasByteOrderMark := SubStr(FinalCandidate, 1, 1) == Chr(0xFEFF)
-		body := HasByteOrderMark ? SubStr(FinalCandidate, 2) : FinalCandidate
 		NativeNoop := Admitted["preserve_source"]
 		SchemaAdmission := DocumentMode ? (NativeNoop ? ConfigMigrateBoot(Path, "capture_noop")
 			: ConfigMigrateBoot(Path, "capture_write", FinalCandidate)) : 0
@@ -1348,10 +1307,6 @@ TOML_RenderValue(v, Ancestors := unset) {
 				}
 				return String(v)
 		}
-		if (v = true)
-				return "true"
-		if (v = false)
-				return "false"
 		return TOML_RenderString(String(v))
 }
 

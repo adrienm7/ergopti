@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Tooltip Surface Lifecycle
  * DESCRIPTION:
- * Canonical show / hide / rebuild sequence for the Ergopti+ tooltip overlay.
+ * Canonical show / hide / rebuild sequence for the Ergoptia tooltip overlay.
  * Prevents transient visual defects (border-only ghosts, empty tinted rects,
  * content without border) by defining when each surface may become visible.
  *

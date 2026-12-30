@@ -6,7 +6,7 @@
 ; The one line the Windows driver writes per finished prediction request, the
 ; counterpart of the macOS and Linux answer lines: its provider kind (local or
 ; remote), its provider, its model family, its outcome and its duration, read
-; by tools/dev/field-log-analyse.py and judged against the [budgets]
+; by tools/dev/field-report/field-log-analyse.py and judged against the [budgets]
 ; llm_local_request_ms and llm_remote_request_ms of
 ; _shared/core/timing/data/constants.toml.
 ;

@@ -956,7 +956,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# retained\n[settings]\npersonal.future.enabled = false # untouched owner\npersonal.future.text = \"001\"\nowned = 2\n[foreign]\nkeep = [1, 2]\n"
+				"content": "# retained\n[settings]\npersonal.future.enabled = false # untouched owner\npersonal.future.text = \"001\"\nowned = 2 # own comment\n[foreign]\nkeep = [1, 2]\n"
 			}
 		},
 		{
@@ -972,7 +972,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# retained\n[settings]\npersonal.future.enabled = true\npersonal.future.text = \"001\"\nowned = 1 # own comment\n[foreign]\nkeep = [1, 2]\n",
+				"content": "# retained\n[settings]\npersonal.future.enabled = true # untouched owner\npersonal.future.text = \"001\"\nowned = 1 # own comment\n[foreign]\nkeep = [1, 2]\n",
 				"decoded": [
 					{
 						"path": ["settings", "personal", "future", "enabled"],
@@ -1047,7 +1047,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# exact before\nllm.agent_mode = \"action\"\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
+				"content": "# exact before\nllm.agent_mode = \"action\" # owned comment\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
 			}
 		},
 		{
@@ -1095,7 +1095,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# exact before\nllm.\"agent_mode\" = \"action\"\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
+				"content": "# exact before\nllm.\"agent_mode\" = \"action\" # owned comment\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
 			}
 		},
 		{
@@ -1143,7 +1143,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# exact before\n\"team.name\".agent_mode = \"action\"\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
+				"content": "# exact before\n\"team.name\".agent_mode = \"action\" # owned comment\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
 			}
 		},
 		{
@@ -1191,7 +1191,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# exact before\n'team=name'.agent_mode = \"action\"\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
+				"content": "# exact before\n'team=name'.agent_mode = \"action\" # owned comment\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
 			}
 		},
 		{
@@ -1239,7 +1239,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# exact before\n\"\\u00C9quipe\".agent_mode = \"action\"\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
+				"content": "# exact before\n\"\\u00C9quipe\".agent_mode = \"action\" # owned comment\nfuture.precise = 0.1\nfuture.long = 1.234567890123456789\nfuture.integer = 9007199254740993\nfuture.empty = []\n# exact after\n"
 			}
 		},
 		{
@@ -1633,7 +1633,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# before\n[a]\nsetting = 0.12345678901234566\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
+				"content": "# before\n[a]\nsetting = 0.12345678901234566 # owned\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
 				"decoded": [
 					{
 						"path": ["a", "setting"],
@@ -1659,7 +1659,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# before\n[a]\nsetting = 9007199254740992\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
+				"content": "# before\n[a]\nsetting = 9007199254740992 # owned\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
 				"decoded": [
 					{
 						"path": ["a", "setting"],
@@ -1685,7 +1685,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "# before\n[a]\nsetting = -0.0\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
+				"content": "# before\n[a]\nsetting = -0.0 # owned\nfuture=1.234567890123456789\ninteger=9223372036854775807\nempty=[]\n# after\n",
 				"decoded": [
 					{
 						"path": ["a", "setting"],
@@ -2168,7 +2168,7 @@
 			],
 			"expect": {
 				"ok": true,
-				"content": "[a]\nchild.setting = true\nchild.future=9007199254740993 # foreign\n"
+				"content": "[a]\nchild.setting = true # owned\nchild.future=9007199254740993 # foreign\n"
 			}
 		},
 		{
@@ -2675,6 +2675,341 @@
 						"value": true
 					}
 				]
+			}
+		},
+		{
+			"id": "lone-cr-separates-two-settings",
+			"group": "toml-line-breaks",
+			"source": "[a]\nx = 1\ry = 2\nz = 3\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "z",
+					"value": 4
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\nx = 1\ry = 2\nz = 4\n",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["a", "y"],
+						"value": 2
+					},
+					{
+						"path": ["a", "z"],
+						"value": 4
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-only-file-keeps-every-line",
+			"group": "toml-line-breaks",
+			"source": "[a]\rx = 1\r\r[b]\ry = 2\r",
+			"rows": [
+				{
+					"section": "b",
+					"key": "y",
+					"value": 3
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\rx = 1\r\r[b]\ry = 3\r",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["b", "y"],
+						"value": 3
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-ends-a-comment",
+			"group": "toml-line-breaks",
+			"source": "[a]\n# note\rx = 1\nz = 3 # end\ry = 2\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "new",
+					"value": true
+				}
+			],
+			"expect": {
+				"ok": true,
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["a", "y"],
+						"value": 2
+					},
+					{
+						"path": ["a", "z"],
+						"value": 3
+					},
+					{
+						"path": ["a", "new"],
+						"value": true
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-ends-a-header",
+			"group": "toml-line-breaks",
+			"source": "[a]\rx = 1\n[b] # note\ry = 2\n",
+			"rows": [
+				{
+					"section": "b",
+					"key": "y",
+					"value": 3
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\rx = 1\n[b] # note\ry = 3\n",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["b", "y"],
+						"value": 3
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-before-a-crlf",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\r\nx = 1\r\r\ny = 2\r\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "y",
+					"value": 3
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\r\r\nx = 1\r\r\ny = 3\r\n",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["a", "y"],
+						"value": 3
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-inside-an-array",
+			"group": "toml-line-breaks",
+			"source": "[a]\nx = [1, # one\r2]\rz = 3\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "z",
+					"value": 4
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\nx = [1, # one\r2]\rz = 4\n",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": [1, 2]
+					},
+					{
+						"path": ["a", "z"],
+						"value": 4
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-inside-a-multiline-string-is-a-line-feed",
+			"group": "toml-line-breaks",
+			"source": "[a]\nx = \"\"\"b\rc\\\r  d\"\"\"\nz = 3\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "z",
+					"value": 4
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\nx = \"\"\"b\rc\\\r  d\"\"\"\nz = 4\n",
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": "b\ncd"
+					},
+					{
+						"path": ["a", "z"],
+						"value": 4
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-inside-a-one-line-string-is-refused",
+			"group": "toml-line-breaks",
+			"source": "[a]\nx = \"b\rc\"\nz = 3\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "z",
+					"value": 4
+				}
+			],
+			"expect": {
+				"ok": false
+			}
+		},
+		{
+			"id": "crlf-file-new-key-below-its-header",
+			"group": "toml-line-breaks",
+			"source": "# note\r\n[a]\r\nx = 1\r\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "y",
+					"value": 2
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "# note\r\n[a]\r\ny = 2\r\nx = 1\r\n"
+			}
+		},
+		{
+			"id": "crlf-file-new-table",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\nx = 1\r\n",
+			"rows": [
+				{
+					"section": "b",
+					"key": "y",
+					"value": 2
+				},
+				{
+					"section": "b",
+					"key": "z",
+					"value": "t"
+				}
+			],
+			"expect": {
+				"ok": true,
+				"contains": ["[a]\r\nx = 1\r\n", "\r\n[b]\r\ny = 2\r\nz = \"t\"\r\n"]
+			}
+		},
+		{
+			"id": "crlf-file-new-dotted-sibling",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\nb.x = 1\r\n",
+			"rows": [
+				{
+					"section": "a.b",
+					"key": "y",
+					"value": 2
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\r\nb.x = 1\r\nb.y = 2\r\n"
+			}
+		},
+		{
+			"id": "crlf-file-replaced-value",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\nx = 1\r\ny = 2\r\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "x",
+					"value": 3
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\r\nx = 3\r\ny = 2\r\n"
+			}
+		},
+		{
+			"id": "crlf-file-without-a-final-line-break",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\nx = 1",
+			"rows": [
+				{
+					"section": "b",
+					"key": "y",
+					"value": 2
+				}
+			],
+			"expect": {
+				"ok": true,
+				"decoded": [
+					{
+						"path": ["a", "x"],
+						"value": 1
+					},
+					{
+						"path": ["b", "y"],
+						"value": 2
+					}
+				],
+				"not_contains": ["1\n", "1[", "\"\n"]
+			}
+		},
+		{
+			"id": "crlf-file-replaced-last-line-stays-unended",
+			"group": "toml-line-breaks",
+			"source": "[a]\r\nx = 1",
+			"rows": [
+				{
+					"section": "a",
+					"key": "x",
+					"value": 2
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\r\nx = 2"
+			}
+		},
+		{
+			"id": "one-crlf-decides-the-added-ending",
+			"group": "toml-line-breaks",
+			"source": "[a]\nx = 1\r\n",
+			"rows": [
+				{
+					"section": "a",
+					"key": "y",
+					"value": 2
+				}
+			],
+			"expect": {
+				"ok": true,
+				"content": "[a]\ny = 2\r\nx = 1\r\n"
 			}
 		}
 	]

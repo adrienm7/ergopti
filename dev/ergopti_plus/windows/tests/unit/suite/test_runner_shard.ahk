@@ -89,6 +89,8 @@ _RSH_List() {
 		AssertEqual(2, Selected.Length)
 		AssertEqual("a", Selected[1].name, "a listed replay keeps the registry order")
 		AssertEqual("c", Selected[2].name)
+		Selected := _SelectListed(Tests, ListFile, true)
+		AssertEqual("ca", Selected[1].name . Selected[2].name, "--list-order keeps the order of the list")
 	} finally FileDelete(ListFile)
 	AssertTrue(_SelectListed(Tests, "") == Tests)
 }

@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
 local quote = require("core.text.engine.utils_core").shell_quote
 
 --- Lists every Lua file of the driver, relative to its root.
@@ -18,8 +19,15 @@ local function lua_files()
 	local root = helpers.driver_root()
 	local pipe = assert(io.popen("cd " .. quote(root) .. " && find . -type f -name '*.lua' -not -path './vendor/*'"))
 	local files = {}
-	for line in pipe:lines() do files[#files + 1] = root .. "/" .. line:sub(3) end
+	local listed = {}
+	for line in pipe:lines() do
+		files[#files + 1] = root .. "/" .. line:sub(3)
+		listed[files[#files]] = true
+	end
 	assert(pipe:close())
+	for _, path in ipairs(DriverTests.files(root)) do
+		if not listed[path] then files[#files + 1] = path end
+	end
 	return files
 end
 

@@ -25,7 +25,7 @@
 ;    prefix-watcher suppression or suppressing input hook is active. A busy
 ;    tick is skipped and tried again at the next. The asynchronous key state is
 ;    not scanned: it would add a key-state polling call to the compiled script
-;    (the antivirus surface ceiling of tools/ci/windows-exe-av-surface.json).
+;    (the antivirus surface ceiling of tools/ci/security/windows-exe-av-surface.json).
 ; 3. The cadence is [adapters] keyboard_hook_reinstall_interval_ms, the one
 ;    source of both drivers' timings. A reinstall costs microseconds and the
 ;    gate keeps it off typing, so a minute bounds the outage to the user's next
@@ -102,6 +102,9 @@
 ;    half of it: the menu's own navigation (20303 ms, pumping all along) was
 ;    named for that 653 ms hold. A hold the native menu's loop must have
 ;    contained is said to have fallen in a popup's preparation.
+; 19. A lifecycle that covers less than half of the hold is not its culprit
+;    either: a reload step 2 ms old was named for a hold of 3 s that had ended
+;    before it began (hosted Windows, 2026-12-26).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -577,8 +580,8 @@ _KeyboardHookGuardPumpArm(PeriodMs) {
 
 /**
  * The culprit, in words: the slow segment that covers at least half of the
- * hold, else the longest lifecycle that overlapped it, else the slowest timed
- * segment named as a small part of it, else what neither can see.
+ * hold, else the longest lifecycle that overlapped it and covers as much, else
+ * the slowest timed one named as a small part of it, else what neither can see.
  * @param {Object|Integer} Culprit HotPath_TakeStallCulprit's answer.
  * @param {Object|Integer} Work LoggerTakeLongestLifecycle's answer.
  * @param {Number} HoldMs The shortest the hold can have been.
@@ -592,11 +595,17 @@ _KeyboardHookGuardCulpritText(Culprit, Work, HoldMs := 0) {
 		: ""
 	if IsObject(Culprit) && (Culprit.OwnMs * 2 >= HoldMs)
 		return Segment
-	if IsObject(Work)
-		return Format("[{1}] '{2}' ({3:.0f} ms{4})", Work.Tag, Work.Msg, Work.Ms, Work.Running ? ", still running" : "")
+	Step := IsObject(Work)
+		? Format("[{1}] '{2}' ({3:.0f} ms{4})", Work.Tag, Work.Msg, Work.Ms, Work.Running ? ", still running" : "")
+		: ""
+	if IsObject(Work) && (Work.Ms * 2 >= HoldMs)
+		return Step
 	if IsObject(Culprit)
 		return Format("no [HotPath] segment explains it: the slowest timed one, {1}, covers less than half of it; the rest is {2}",
 			Segment, Unseen)
+	if IsObject(Work)
+		return Format("no [HotPath] segment and no logged lifecycle explains it: the longest one, {1}, covers less than half of it; the rest is {2}",
+			Step, Unseen)
 	return "no [HotPath] segment and no logged lifecycle: " . Unseen
 }
 
@@ -712,10 +721,14 @@ KeyboardHookGuard_ReportStall(Guard, GapMs, InputIdleMs, Culprit, Work := 0, Evi
 ; Whether the driver holds a key or an input transaction is in flight: a
 ; synthetic hold (tap-hold modifiers and their pending releases, a held game
 ; key), a dead-key sequence, a hotstring expansion or prefix watcher holding
-; suppression, or a suppressing input hook (_EmitReachedScreen). Every name is
-; guarded: the headless harness loads a subset of the driver.
-_KeyboardHookGuardInputBusy() {
+; suppression, a suppressing input hook (_EmitReachedScreen), or an exit that left the
+; hooks out and is asked again in a moment. Every name is
+; guarded: the headless harness loads a subset of the driver. ScreenFn is the
+; test seam for _EmitReachedScreen, which that subset does not load.
+_KeyboardHookGuardInputBusy(ScreenFn := 0) {
 	if _KeyboardHookGuardLedgersBusy()
+		return true
+	if IsSet(ExitKeysAreOut) && ExitKeysAreOut()
 		return true
 	if IsSet(InDeadKeySequence) && InDeadKeySequence
 		return true
@@ -727,7 +740,7 @@ _KeyboardHookGuardInputBusy() {
 		return true
 	; A driver that cannot say whether a suppressing capture is live is not
 	; proven idle: the guard waits for the next tick rather than reinstalling.
-	try return !_EmitReachedScreen()
+	try return !(ScreenFn ? ScreenFn.Call() : _EmitReachedScreen())
 	catch as Err {
 		try LoggerDebug("KeyboardHookGuard", "The capture state could not be read ({1}); the guard treats the driver as busy.", Err.Message)
 		return true

@@ -6,10 +6,10 @@ import (
 	"encoding/base64"
 	"errors"
 	"io"
+	"math"
 	"net"
 	"net/http"
 	"net/url"
-	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -81,10 +81,7 @@ func (b *boundedReader) Read(p []byte) (int, error) {
 	if b.remaining <= 0 {
 		return 0, refuse(RefusalUpstreamProtocol, nil)
 	}
-	if len(p) > b.remaining {
-		p = p[:b.remaining]
-	}
-	n, err := b.source.Read(p)
+	n, err := b.source.Read(p[:min(len(p), b.remaining)])
 	b.remaining -= n
 	return n, err
 }
@@ -96,8 +93,9 @@ type connection struct {
 	reader  *bufio.Reader
 }
 
-func dial(ctx context.Context, upstream Upstream, timings Timings) (*connection, error) {
-	dialer := net.Dialer{Timeout: timings.Dial}
+// dial opens one upstream connection within its own limit and the sign-in's.
+func dial(ctx context.Context, upstream Upstream, limit time.Duration, deadline time.Time) (*connection, error) {
+	dialer := net.Dialer{Timeout: limit, Deadline: deadline}
 	conn, err := dialer.DialContext(ctx, "tcp", upstream.address)
 	if err != nil {
 		if isTimeout(err) {
@@ -109,10 +107,11 @@ func dial(ctx context.Context, upstream Upstream, timings Timings) (*connection,
 	return &connection{conn: conn, limiter: limiter, reader: bufio.NewReaderSize(limiter, 4096)}, nil
 }
 
+// isTimeout covers the deadlines of a connection and of a context: both are
+// network errors that report a timeout.
 func isTimeout(err error) bool {
 	var netErr net.Error
-	return errors.Is(err, os.ErrDeadlineExceeded) || errors.Is(err, context.DeadlineExceeded) ||
-		(errors.As(err, &netErr) && netErr.Timeout())
+	return errors.As(err, &netErr) && netErr.Timeout()
 }
 
 // exchange sends one CONNECT (with an optional sign-in token) and reads the
@@ -136,7 +135,6 @@ func (c *connection) exchange(authority string, scheme Scheme, token []byte) (*h
 		// The body bound replaces the head bound: the 407 page is discarded.
 		c.limiter.remaining = MaxBodyBytes + 1
 		read, drainErr := io.Copy(io.Discard, io.LimitReader(response.Body, MaxBodyBytes+1))
-		response.Body.Close()
 		if drainErr != nil {
 			return nil, classifyIO(drainErr)
 		}
@@ -145,7 +143,7 @@ func (c *connection) exchange(authority string, scheme Scheme, token []byte) (*h
 		}
 	}
 	// A tunnel's bytes are not bounded; only the head was.
-	c.limiter.remaining = int(^uint(0) >> 1)
+	c.limiter.remaining = math.MaxInt
 	return response, nil
 }
 
@@ -178,9 +176,7 @@ func OpenTunnel(ctx context.Context, upstream Upstream, authority string, auth A
 		return nil, refuse(RefusalInvalidArguments, nil)
 	}
 	deadline := time.Now().Add(timings.Handshake)
-	ctx, cancel := context.WithDeadline(ctx, deadline)
-	defer cancel()
-	current, err := dial(ctx, upstream, timings)
+	current, err := dial(ctx, upstream, timings.Dial, deadline)
 	if err != nil {
 		return nil, err
 	}
@@ -213,9 +209,12 @@ func OpenTunnel(ctx context.Context, upstream Upstream, authority string, auth A
 	// this one, because NTLM binds the sign-in to the TCP connection.
 	if response.Close {
 		current.conn.Close()
-		if current, err = dial(ctx, upstream, timings); err != nil {
-			return nil, err
+		// current stays set on failure: the deferred close still reads it.
+		next, dialErr := dial(ctx, upstream, timings.Dial, deadline)
+		if dialErr != nil {
+			return nil, dialErr
 		}
+		current = next
 		current.conn.SetDeadline(deadline)
 	}
 	security, err := auth.NewContext(scheme, upstream.host)

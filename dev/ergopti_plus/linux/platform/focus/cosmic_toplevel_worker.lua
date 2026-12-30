@@ -76,7 +76,6 @@ M.STATE_ACTIVATED = 2
 M.INFO_EVENTS = { "toplevel", "finished", "done" }
 M.HANDLE_EVENTS = { "closed", "done", "title", "app_id", "output_enter", "output_leave",
 	"workspace_enter", "workspace_leave", "state", "geometry", "ext_workspace_enter", "ext_workspace_leave" }
-M.LIST_EVENTS = { "toplevel", "finished" }
 M.FOREIGN_HANDLE_EVENTS = { "closed", "done", "title", "app_id", "identifier" }
 
 local PR_SET_PDEATHSIG = 1

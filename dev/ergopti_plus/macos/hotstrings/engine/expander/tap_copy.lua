@@ -146,7 +146,7 @@ function Owner:report_missing(released, why)
 		local past = type(released.held_ms) == "number" and type(threshold_ms) == "number"
 			and released.held_ms > threshold_ms
 		local verdict = past and "held past the threshold, so Karabiner took it as a hold"
-			or "within the threshold, so Karabiner cancelled the tap or its Cmd+C was lost"
+			or "within the threshold, so Karabiner canceled the tap or its Cmd+C was lost"
 		if past then
 			self.stats.missing_past = self.stats.missing_past + 1
 		else

@@ -1,6 +1,6 @@
 ﻿; _generated/repo_paths.ahk
 ; AUTO-GENERATED from manifest/paths.json and manifest/products.json.
-; DO NOT EDIT BY HAND — run `node tools/codegen/codegen-repo-paths.cjs` to refresh.
+; DO NOT EDIT BY HAND — run `node tools/codegen/repository/codegen-repo-paths.cjs` to refresh.
 #Requires AutoHotkey v2.0
 
 ; ==============================================================================
@@ -36,6 +36,8 @@ class RepoPaths {
 		"ergoptia.windows", "apps/ergoptia/src/windows",
 		"ergoptia.macos", "apps/ergoptia/src/macos",
 		"ergoptia.linux", "apps/ergoptia/src/linux",
+		"ergoptia.android", "apps/ergoptia/src/android",
+		"ergoptia.ios", "apps/ergoptia/src/ios",
 		"ergoptia.docs", "apps/ergoptia/docs",
 		"ergoptia.extensions", "apps/ergoptia/src/extensions",
 		"layouts.kalamine", "packages/layout/layouts/docs/history/kalamine",
@@ -66,9 +68,10 @@ class RepoPaths {
 		"docs.plans", "docs/plans",
 		"docs.tooling", "docs/tooling",
 		"github.workflows", ".github/workflows",
-		"hotstrings_web", "packages/features/hotstrings-web",
 		"hotstrings", "packages/features/hotstrings",
+		"hotstrings_web", "packages/features/hotstrings/web",
 		"hotstrings.catalog", "packages/features/hotstrings/catalog",
+		"actions.catalog", "packages/features/actions/catalog",
 		"keyviz", "packages/layout/keyviz",
 		"format", "packages/layout/format",
 		"generator", "packages/layout/generator",
@@ -88,7 +91,16 @@ class RepoPaths {
 		"ergopti.linux.xkb_installation", "apps/ergoptia/src/linux/layouts/adapters/xkb_installation",
 		"layouts.windows_installers", "packages/layout/layouts/catalog/platforms/windows",
 		"layouts.macos_bundles", "packages/layout/layouts/catalog/platforms/macos/bundles",
-		"layouts.macos_archive", "packages/layout/layouts/catalog/platforms/macos/archive"
+		"layouts.macos_archive", "packages/layout/layouts/catalog/platforms/macos/archive",
+		"dictionary.package", "packages/features/dictionary",
+		"apps.package", "packages/features/apps",
+		"clipboard.package", "packages/services/clipboard",
+		"workflows", "packages/features/workflows",
+		"actions", "packages/features/actions",
+		"gestures", "packages/features/gestures",
+		"keyboard.package", "packages/features/keyboard",
+		"shortcuts", "packages/features/shortcuts",
+		"tap_hold.package", "packages/features/tap-hold"
 	)
 
 	static Products := Map(

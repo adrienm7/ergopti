@@ -25,11 +25,12 @@
 /**
  * Validates the parsed magic_key.json and indexes its literal marker keys.
  * @param {Map} Data Parsed _shared/hotstrings/data/magic_key.json.
- * @returns {Map} "marker", "display_format", "layout_families" and "literal" (key → true).
+ * @returns {Map} "marker", "display_format", "layout_families" and "literal" (a set of keys).
  * @throws {TypeError} When a field is missing or malformed.
  */
 MagicKeyRules(Data) {
-	if !(Data is Map) || !(Data.Get("marker", "") is String) || Data.Get("marker", "") == ""
+	Marker := Data is Map ? Data.Get("marker", "") : ""
+	if !(Marker is String) || Marker == ""
 		throw TypeError("Magic key rules: the marker is missing.")
 	DisplayFormat := Data.Get("display_format", "")
 	if !(DisplayFormat is String) || !InStr(DisplayFormat, "{char}", true)
@@ -39,7 +40,7 @@ MagicKeyRules(Data) {
 		throw TypeError("Magic key rules: the layout families are missing.")
 	for Family in Families {
 		if !(Family is Map) || !(Family.Get("base", 0) is Map) || Family["base"].Count == 0
-				|| !(Family.Get("default_char", "") is String) || Family["default_char"] == ""
+				|| !(Family.Get("default_char", 0) is String) || Family["default_char"] == ""
 			throw TypeError("Magic key rules: a layout family lacks its base keys or magic key.")
 	}
 	Keys := Data.Get("literal_marker_keys", 0)
@@ -49,9 +50,9 @@ MagicKeyRules(Data) {
 	for Key in Keys {
 		if !(Key is String) || Key == ""
 			throw TypeError("Magic key rules: a literal marker key is not a key.")
-		Literal[Key] := true
+		Literal[Key] := Key
 	}
-	return Map("marker", Data["marker"], "display_format", DisplayFormat, "layout_families", Families,
+	return Map("marker", Marker, "display_format", DisplayFormat, "layout_families", Families,
 		"literal", Literal)
 }
 
@@ -123,10 +124,7 @@ MagicKeyDisplay(Rules, Char) {
  * @returns {String}
  */
 MagicKeyDisplayText(Rules, Text, Char, Key := "") {
-	if Key != "" && Rules["literal"].Has(Key)
+	if Rules["literal"].Has(Key)
 		return Text
-	Shown := MagicKeyDisplay(Rules, Char)
-	if Shown == Rules["marker"]
-		return Text
-	return StrReplace(Text, Rules["marker"], Shown, true)
+	return StrReplace(Text, Rules["marker"], MagicKeyDisplay(Rules, Char), true)
 }

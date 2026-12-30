@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 
 local function load_menu(start_result, prepare_start)
-	local ctx = { saves = 0, updates = 0, menubar_starts = 0, widget_starts = 0, alerts = {}, revocations = 0,
+	local ctx = { saves = 0, updates = 0, menubar_starts = 0, widget_starts = 0, alerts = {},
 		starts = 0 }
 	local hs_stub = require("tests.stubs.hs")
 	hs_stub.__reset()
@@ -21,7 +21,7 @@ local function load_menu(start_result, prepare_start)
 	package.loaded["hs.fs"] = hs_stub.fs
 
 	local defaults = {
-		keystats_enabled = false, keystats_disabled_apps = {}, keystats_encrypt = false,
+		keystats_enabled = false, keystats_disabled_apps = {},
 		keystats_menubar_wpm = true, keystats_menubar_colors = false,
 		keystats_float_wpm = true, keystats_float_graph = false,
 		keystats_float_colors = false, keystats_private_filter_enabled = true,
@@ -32,7 +32,6 @@ local function load_menu(start_result, prepare_start)
 		start = function() ctx.starts = ctx.starts + 1; return start_result end,
 		prepare_start = prepare_start,
 		set_options = function() return true end,
-		revoke_roi_text = function() ctx.revocations = ctx.revocations + 1 end,
 		set_disabled_apps = function() end,
 	}, { __index = function() return function() end end })
 	package.loaded["apps.engine.picker"] = { build_menu = function() return {} end }
@@ -158,75 +157,5 @@ helpers.describe("menu_metrics: the toggle reads the hardware UUID off the main 
 		local ctx = load_menu(true, function() return true end)
 		helpers.assert_true(ctx.toggle())
 		helpers.assert_eq(ctx.starts, 1)
-	end)
-end)
-
-
-helpers.describe("menu_metrics: encryption refuses pending ROI work", function()
-	local function with_cipher_menu(body)
-		helpers.with_stub_scope({ "metrics.engine.privacy.text_cipher", "metrics.engine.journal.log_manager",
-			"metrics.engine.init", "metrics.engine", "metrics.engine.privacy.text_migration" }, function()
-			package.loaded["metrics.engine.privacy.text_cipher"] = nil
-			package.loaded["metrics.engine.journal.log_manager"] = nil
-			package.loaded["metrics.engine.init"] = nil
-			local ctx = load_menu(false)
-			local path = os.tmpname()
-			assert(os.remove(path))
-			local _, source_status = require("settings.engine.preferences.preferences").load(path)
-			helpers.assert_eq(source_status, "absent")
-			local cipher = require("metrics.engine.privacy.text_cipher")
-			helpers.assert_true(cipher.set_enabled(false))
-			local ports = { settled = true, available = true, migrations = 0, retirements = 0 }
-			cipher.is_available = function() return ports.available end
-			package.loaded["metrics.engine.journal.log_manager"] = { retire_roi_text = function()
-				ports.retirements = ports.retirements + 1
-				return ports.settled
-			end }
-			package.loaded["metrics.engine.privacy.text_migration"] = { start_for_posture = function()
-				ports.migrations = ports.migrations + 1
-			end }
-			body(ctx, cipher, ports)
-		end)
-	end
-
-	helpers.it("does not publish or tick ON while the earlier textual receipt remains pending", function()
-		with_cipher_menu(function(ctx, cipher, ports)
-			ports.settled = false
-			helpers.assert_eq(ctx.commands.encryption(), false)
-			helpers.assert_eq(ctx.state.keystats_encrypt, false)
-			helpers.assert_eq(ctx.getters.metrics_encrypt_enabled(), false)
-			helpers.assert_eq(ctx.saves, 0)
-			helpers.assert_eq(ports.migrations, 0)
-			helpers.assert_eq(cipher.roi_text_enabled(), false)
-			helpers.assert_eq(ctx.alerts, { "dialog.metrics.encryption_pending_write" })
-			helpers.assert_true(ctx.revocations > 0)
-			ports.settled = true
-			helpers.assert_true(ctx.commands.encryption())
-			helpers.assert_true(ctx.getters.metrics_encrypt_enabled())
-			helpers.assert_eq(ctx.saves, 1)
-			helpers.assert_eq(ports.migrations, 1)
-		end)
-	end)
-
-	helpers.it("abandons a clean provider refusal under OFF without restoring the retired text", function()
-		with_cipher_menu(function(ctx, cipher, ports)
-			ports.available = false
-			helpers.assert_eq(ctx.commands.encryption(), false)
-			helpers.assert_eq(ctx.state.keystats_encrypt, false)
-			helpers.assert_eq(ctx.saves, 0)
-			helpers.assert_eq(ports.migrations, 0)
-			helpers.assert_eq(ctx.alerts, { "dialog.metrics.encryption_unavailable" })
-			helpers.assert_true(ctx.revocations > 0)
-			helpers.assert_true(cipher.roi_text_enabled(), "fresh OFF capture can resume after a clean refusal")
-		end)
-	end)
-
-	helpers.it("does not claim an active cipher from an ON preference whose provider stayed off", function()
-		with_cipher_menu(function(ctx, cipher)
-			ctx.state.keystats_encrypt = true
-			helpers.assert_true(cipher.set_enabled(false, true))
-			helpers.assert_eq(ctx.getters.metrics_encrypt_enabled(), false)
-			helpers.assert_eq(cipher.roi_text_enabled(), false)
-		end)
 	end)
 end)

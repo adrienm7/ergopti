@@ -11,6 +11,7 @@
  * 1. Plain elements: results are links in a list, their count is a status a
  *    screen reader announces, and the focus never moves while typing.
  * 2. The query is in the address, so a search can be linked and reloaded.
+ *    So is its scope: the documentation alone when the box is ticked.
  * 3. A failure is said on the page: the index is a file that can be blocked.
  * ==============================================================================
  */
@@ -21,6 +22,7 @@ const TYPING_PAUSE_MS = 150;
 const root = document.querySelector('search[data-index]');
 const form = root.querySelector('form');
 const input = root.querySelector('input');
+const scope = root.querySelector('input[name=in]');
 const status = root.querySelector('[role=status]');
 const list = root.querySelector('ol');
 const more = root.querySelector(':scope > button');
@@ -34,10 +36,16 @@ let latest = 0;
 /** The search engine, loaded once and told where the site starts (/dev/ on the development site). */
 function load() {
 	const index = new URL(words.index, document.baseURI);
-	engine ??= import(index.href).then(async (pagefind) => {
-		await pagefind.options({ baseUrl: new URL('..', index).pathname });
-		return pagefind;
-	});
+	engine ??= import(index.href)
+		.then(async (pagefind) => {
+			await pagefind.options({ baseUrl: new URL('..', index).pathname });
+			return pagefind;
+		})
+		.catch((error) => {
+			// The next search tries to load the index again.
+			engine = undefined;
+			throw error;
+		});
 	return engine;
 }
 
@@ -79,6 +87,21 @@ async function show(search, focus) {
 	if (focus) list.children[from]?.querySelector('a').focus();
 }
 
+/** What the status says of the results found. */
+function summary() {
+	const text = found.length === 0 ? words.none : found.length === 1 ? words.one : words.other;
+	return text.replace('#', found.length);
+}
+
+/** Say that a search failed, unless a newer one has its own answer on the page. */
+function fail(search, error) {
+	console.error('[search] The index did not answer:', error);
+	if (search !== latest) return;
+	// The next search tries to load the index again.
+	engine = undefined;
+	status.textContent = words.failed;
+}
+
 /** Search what the field holds. */
 async function run() {
 	const search = ++latest;
@@ -86,21 +109,39 @@ async function run() {
 	const address = new URL(location.href);
 	if (query) address.searchParams.set('q', query);
 	else address.searchParams.delete('q');
+	if (scope.checked) address.searchParams.set(scope.name, scope.value);
+	else address.searchParams.delete(scope.name);
 	history.replaceState(null, '', address);
 	try {
-		const results = query ? (await (await load()).search(query)).results : [];
+		const filters = scope.checked ? { section: scope.value } : {};
+		const results = query ? (await (await load()).search(query, { filters })).results : [];
 		if (search !== latest) return;
 		found = results;
 		list.replaceChildren();
 		more.hidden = true;
-		const text = found.length === 0 ? words.none : found.length === 1 ? words.one : words.other;
-		status.textContent = query ? text.replace('#', found.length) : '';
+		status.textContent = query ? summary() : '';
 		await show(search, false);
 	} catch (error) {
-		// The next search tries to load the index again.
-		engine = undefined;
-		status.textContent = words.failed;
-		console.error('[search] The index did not answer:', error);
+		fail(search, error);
+	}
+}
+
+/** The search whose next results are on their way. */
+let adding;
+
+/** Add the next results; after a failure the button stays, and asks for them again. */
+async function showMore() {
+	const search = latest;
+	// A second press while they load would add the same results again.
+	if (adding === search) return;
+	adding = search;
+	try {
+		await show(search, true);
+		if (search === latest && status.textContent === words.failed) status.textContent = summary();
+	} catch (error) {
+		fail(search, error);
+	} finally {
+		if (adding === search) adding = undefined;
 	}
 }
 
@@ -109,12 +150,15 @@ input.addEventListener('input', () => {
 	clearTimeout(pause);
 	pause = setTimeout(run, TYPING_PAUSE_MS);
 });
+scope.addEventListener('change', run);
 form.addEventListener('submit', (event) => {
 	event.preventDefault();
 	clearTimeout(pause);
 	run();
 });
-more.addEventListener('click', () => show(latest, true));
+more.addEventListener('click', showMore);
 
-input.value = new URL(location.href).searchParams.get('q') ?? '';
+const { searchParams } = new URL(location.href);
+input.value = searchParams.get('q') ?? '';
+scope.checked = searchParams.get(scope.name) === scope.value;
 if (input.value) run();

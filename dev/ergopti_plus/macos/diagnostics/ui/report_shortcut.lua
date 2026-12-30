@@ -58,7 +58,8 @@ function M.start(report, ports)
 		if bundle ~= own then return release() end
 		if _binding ~= nil then return true end
 		local refusal
-		_binding, refusal = require("platform.input.hotkey_registrar").bind(CHORD, press)
+		_binding, refusal = require("platform.input.hotkey_registrar").bind(CHORD, press,
+			{ without_accessibility = true })
 		if _binding == nil then Logger.warn(LOG, "%s is unavailable: %s.", CHORD, tostring(refusal)) end
 		return _binding ~= nil
 	end

@@ -46,7 +46,7 @@ local REPO_ROOT   = require("core.text.engine.repo_root").above(DRIVER_ROOT, "er
 local PIPELINE  = ".github/workflows/ci.yml"
 local MACOS_BOX = ".github/workflows/ci-macos.yml"
 local HARNESS   = "tests/e2e/run_e2e.lua"
-local ROLE_PLAN = "tools/ci/macos-stage-roles.cjs"
+local ROLE_PLAN = "tools/ci/verdicts/macos-stage-roles.cjs"
 
 --- Reads one repository file, asserting that it exists and is not empty.
 --- @param rel string Repository-relative path.
@@ -103,7 +103,7 @@ local function matrix_harness_name(src, job_at, step_at, name, roles)
 		"the Integration output must forward its actual role-plan step")
 	once(planner, "      e2e_metadata: ${{ steps.stage-plan.outputs.e2e_metadata }}",
 		"the Integration output must forward the complete role map")
-	once(planner, "        id: stage-plan\n        run: node tools/ci/macos-stage-roles.cjs plan e2e\n",
+	once(planner, "        id: stage-plan\n        run: node tools/ci/verdicts/macos-stage-roles.cjs plan e2e\n",
 		"the Integration step must invoke the canonical E2E plan")
 	local step_end = src:find("\n      %- ", step_at + 1) or (#src + 1)
 	once(src:sub(step_at, step_end - 1),
@@ -115,19 +115,14 @@ local function matrix_harness_name(src, job_at, step_at, name, roles)
 		.. "\treturn {\n\t\trole,\n\t\trunner: HOSTS[architecture].runner,\n\t\tarchitecture,\n"
 		.. "\t\ttimeout_minutes: timeout,\n\t\tscenario\n\t};\n}",
 		"matrix role fields must retain their canonical argument mapping")
-	local rows = roles:match("\n\tif %(stage === 'e2e'%) {\n\t\tconst rows = %[(.-)\n\t\t%];")
+	local rows = roles:match("\n\tif %(stage === 'e2e'%).-\n\t\treturn %[(.-)\n\t\t%];")
 	helpers.assert_true(rows ~= nil, "the E2E plan must declare its mandatory literal rows")
 	local architecture, count = nil, 0
 	for line in rows:gmatch("[^\n]+") do
-		-- The fourth argument (a scenario, e.g. the Intel XCTest cohort) is optional.
-		local role, label, timeout = line:match(
-			"^%s*cell%('([^']+)', '([^']+)', (%d+)%),?%s*$")
-		if role == nil then
-			role, label, timeout = line:match(
-				"^%s*cell%('([^']+)', '([^']+)', (%d+), '[%w_%-]+'%),?%s*$")
-		end
-		helpers.assert_true(role ~= nil, "the mandatory matrix row must be a literal canonical cell")
-		if role == "e2e-hs" then
+		-- Only the replay's own row matters here: the others may depend on the run.
+		if line:find("'e2e-hs'", 1, true) then
+			local label, timeout = line:match("^%s*cell%('e2e%-hs', '([^']+)', (%d+)%),?%s*$")
+			helpers.assert_true(label ~= nil, "the mandatory matrix row must be a literal canonical cell")
 			count = count + 1
 			helpers.assert_eq(timeout, "360", "the replay retains its original bound")
 			architecture = label
@@ -148,7 +143,7 @@ local function matrix_harness_name(src, job_at, step_at, name, roles)
 	once(roles, "case 'e2e/e2e-hs':\n\t\t\tassert.equal(architecture, 'stubbed');\n"
 		.. "\t\t\treturn 'Virtual-keyboard replay (stubbed)';",
 		"the authored human lot must explicitly disclose stubbed coverage")
-	once(roles, "const rows = plan(stage, context);\n"
+	once(roles, "const rows = [...plan(stage, context), ...applePlan(stage, context)];\n"
 		.. "\tconst lots = rows.map((selected) => humanLot(stage, selected));\n"
 		.. "\tassert.equal(new Set(lots).size, rows.length, 'Duplicate human lot label');\n"
 		.. "\treturn {\n\t\tmatrix: { lot: lots },\n"
@@ -375,7 +370,7 @@ helpers.describe("F-HIGH-30: matrix role name custody", function()
 				"the harness matrix must consume the actual Integration plan output" },
 			{ "e2e_matrix: ${{ steps.stage-plan.outputs.e2e_matrix }}", "e2e_matrix: []",
 				"the Integration output must forward its actual role-plan step" },
-			{ "run: node tools/ci/macos-stage-roles.cjs plan e2e", "run: echo fake-plan",
+			{ "run: node tools/ci/verdicts/macos-stage-roles.cjs plan e2e", "run: echo fake-plan",
 				"the Integration step must invoke the canonical E2E plan" },
 			{ "Run virtual-keyboard harness (stubbed hs.* — no real Hammerspoon)\n        if: ${{ steps.stage-admission.outcome == 'success' && env.MACOS_STAGE_ROLE == 'e2e-hs' }}",
 				"Run virtual-keyboard harness (stubbed hs.* — no real Hammerspoon)\n        if: ${{ env.MACOS_STAGE_ROLE == 'foreign' }}",

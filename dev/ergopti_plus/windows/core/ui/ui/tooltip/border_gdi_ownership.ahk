@@ -194,9 +194,7 @@ _TooltipApplyOwnedRegion(Hwnd, W, H, Diameter,
 		return false
 	if !_TooltipRegionDrainDebt(Native)
 		return false
-	Receipt := Map("region", 0)
-	Applied := false
-	Released := false
+	Receipt := Map()
 	try {
 		Receipt["region"] := Native.CreateRegion(W, H, Diameter)
 		if !Receipt["region"]
@@ -221,9 +219,7 @@ _TooltipRasterizeBorderRing(DeviceContext, Geometry,
 		Native := _TooltipRegionNative) {
 	if !_TooltipRegionDrainDebt(Native)
 		throw Error("Previous tooltip region cleanup is still pending")
-	Receipt := Map("region", 0)
-	Framed := false
-	Released := false
+	Receipt := Map()
 	try {
 		Receipt["region"] := Native.CreateRegion(Geometry.W, Geometry.H,
 			Geometry.Diam)

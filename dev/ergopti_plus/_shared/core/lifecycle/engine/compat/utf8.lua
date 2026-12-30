@@ -28,9 +28,6 @@ local table_unpack = table.unpack or unpack
 
 local M = {}
 
--- UTF-8 codepoint byte pattern: leading byte followed by 0–3 continuation bytes.
-local UTF8_CHAR = "[%z\\1-\\127\\194-\\244][\\128-\\191]*"
-
 --- Decodes one Unicode scalar value at a byte boundary.
 --- The lead/second-byte ranges reject overlong encodings, UTF-16 surrogates,
 --- and values above U+10FFFF rather than merely checking continuation shape.
@@ -94,7 +91,8 @@ local function utf8_len(s)
 	return n
 end
 
---- Returns the byte position of the n-th codepoint in s (1-indexed).
+--- Returns the byte position of the n-th codepoint in s (1-indexed). One past the
+--- last codepoint answers #s + 1, as Lua 5.4 does.
 --- Negative n counts from the end. Returns nil on out-of-range or malformed input.
 --- @param s string
 --- @param n number 1-based codepoint index (negative = from end).
@@ -114,6 +112,7 @@ local function utf8_offset(s, n)
 			if count == n then return i end
 			i = i + byte_count
 		end
+		if n == count + 1 then return #s + 1 end
 		return nil  -- n beyond end
 	else
 		-- Negative offset: count from the end
@@ -126,7 +125,9 @@ local function utf8_offset(s, n)
 end
 
 --- Iterator: for p, c in utf8_codes(s) do … end
---- Yields (byte_position, codepoint_value) for each codepoint in s.
+--- Yields (byte_position, codepoint_value) for each codepoint in s, and raises on
+--- an ill-formed byte as Lua 5.4 does: ending there would pass a truncated text
+--- off as the whole one.
 --- @param s string
 --- @return function iterator
 local function utf8_codes(s)
@@ -135,7 +136,7 @@ local function utf8_codes(s)
 	return function()
 		if i > #s then return nil end
 		local byte_count, codepoint = decode_at(s, i)
-		if not byte_count then return nil end
+		if not byte_count then error("invalid UTF-8 code", 2) end
 		local pos = i
 		i = i + byte_count
 		return pos, codepoint
@@ -180,7 +181,6 @@ local function utf8_codepoint(s, i, j)
 	i = i or 1
 	j = j or i
 	local results = {}
-	local pos = 1
 	local cp_idx = 0
 	local iter = utf8_codes(s)
 	while true do

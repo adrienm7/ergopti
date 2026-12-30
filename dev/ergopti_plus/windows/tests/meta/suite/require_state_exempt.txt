@@ -52,3 +52,12 @@ shortcuts/engine/workflows/editor_host.ahk
 # empty at its declaration, each window adds itself before it shows and a change
 # of appearance forgets the closed ones; empty means no page window is open.
 core/ui/adapters/page_background.ahk
+# _HomeRowSendSink, _HomeRowYield, _HomeRowTickNow, _HomeRowPressKey and
+# _HomeRowReleaseKey — functions held in globals so a test can stand in for the
+# keyboard. Each is complete at its declaration and the driver never replaces it;
+# without a machine (HomeRowInstall) no key reaches them.
+tap_hold/engine/home_row_input.ahk
+
+# _TypedSumCommaLanguages — a lazy cache of a shared data file: empty means not
+# read yet, and the one function that uses it reads the file first.
+hotstrings/engine/expander/typed_sum.ahk

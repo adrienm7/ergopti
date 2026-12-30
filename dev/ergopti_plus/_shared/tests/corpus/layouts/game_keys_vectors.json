@@ -91,6 +91,17 @@
 			"app": "com.example.Game",
 			"choice": null,
 			"expected": { "com.other": "physical" }
+		},
+		{
+			"name": "following the global choice again removes every spelling of the game",
+			"platform": "windows",
+			"settings": {
+				"choice": "physical",
+				"apps": { "Game.exe": "letters", "game.exe": "letters", "other.exe": "letters" }
+			},
+			"app": "game.exe",
+			"choice": null,
+			"expected": { "other.exe": "letters" }
 		}
 	],
 	"routes": [

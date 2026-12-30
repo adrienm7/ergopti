@@ -40,6 +40,10 @@ local TextUtils = require("core.text.engine.utils_core")
 local Logger        = require("core.logger.engine.shim")
 local SqliteCommand = require("metrics.engine.journal.sqlite_command")
 local SqliteChild   = require("metrics.engine.journal.sqlite_child")
+-- Every write session, silenced, zeroes what it deletes: some SQLite builds
+-- leave deleted rows, typed words included, in the file's free pages.
+local WRITE_SETUP = ".output /dev/null\n"
+	.. require("metrics.engine.privacy.text_migration_core").SECURE_DELETE_SQL .. "\n"
 local TextCipher    = require("metrics.engine.privacy.text_cipher")
 local MigrationPlan = require("metrics.engine.privacy.text_migration_core")
 local EventIdPolicy = require("core.fs.engine.sqlite.event_id_policy")
@@ -84,7 +88,8 @@ local _bootstrapped = false
 -- Source-admitted media policy is separate from native capture admission.
 local _media_policy = nil
 -- A failed terminal observation may follow COMMIT. Retain its exact pipe owner
--- and block replacement rather than replaying caller-owned events ambiguously.
+-- (or true for the persistent child) and block replacement rather than
+-- replaying caller-owned events ambiguously.
 local _media_terminal_debt = nil
 
 -- Pure formatters shared by standalone upserts and the atomic typing batch.
@@ -144,7 +149,7 @@ end
 --- @return boolean True on success.
 local function _exec_child(sql, media_owned, strict_terminal)
 	local result = SqliteChild.run(require("settings.engine.preferences.owned_programs").path("sqlite3"), _db_path,
-		".output /dev/null\n" .. sql, require("core.timing.engine.timings").ms("keystats", "sqlite_child_deadline_ms"))
+		WRITE_SETUP .. sql, require("core.timing.engine.timings").ms("keystats", "sqlite_child_deadline_ms"))
 	if result.status == "unavailable" then
 		Logger.error(LOG, "Cannot spawn the sqlite3 CLI.")
 		return false
@@ -152,7 +157,7 @@ local function _exec_child(sql, media_owned, strict_terminal)
 	if result.status == "lost" then
 		-- Killed before its acknowledgement: whether COMMIT ran is unknown.
 		if media_owned then
-			_media_terminal_debt = { child = result.detail, close_acknowledged = true }
+			_media_terminal_debt = true
 			_db_path = nil
 			Logger.error(LOG, "Semantic media terminal observation failed; exact owner and pending events remain unresolved.")
 		elseif strict_terminal then
@@ -174,7 +179,7 @@ local function _exec_child(sql, media_owned, strict_terminal)
 	local err_out = result.output .. result.stderr
 	if err_out ~= "" then
 		if media_owned then
-			_media_terminal_debt = { child = "output", close_acknowledged = true }
+			_media_terminal_debt = true
 			_db_path = nil
 		end
 		Logger.error(LOG, "SQLite error: %s", SqliteCommand.sanitise_error(err_out))
@@ -193,7 +198,7 @@ local function _exec(sql, media_owned, strict_terminal)
 	-- Results are discarded so that only errors reach the pipe: the schema's
 	-- "PRAGMA journal_mode = DELETE" prints "delete", which read as a failure
 	-- and put every first start on the JSON fallback.
-	local cmd, reason = SqliteCommand.build(_db_path, ".output /dev/null\n" .. sql,
+	local cmd, reason = SqliteCommand.build(_db_path, WRITE_SETUP .. sql,
 		{ capture_stderr = true, capture_exit = true })
 	if not cmd then
 		Logger.error(LOG, "Cannot compose the sqlite3 command: %s.", reason)
@@ -211,7 +216,7 @@ local function _exec(sql, media_owned, strict_terminal)
 		local close_ok, closed = pcall(pipe.close, pipe)
 		if not read_ok or type(body) ~= "string" or not close_ok or closed ~= true then
 			if media_owned then
-				_media_terminal_debt = { pipe = pipe, close_acknowledged = close_ok and closed == true }
+				_media_terminal_debt = pipe
 				_db_path = nil
 				Logger.error(LOG, "Semantic media terminal observation failed; exact owner and pending events remain unresolved.")
 			else
@@ -227,7 +232,7 @@ local function _exec(sql, media_owned, strict_terminal)
 	local accepted, err_out, receipt_error = SqliteCommand.read_exit_receipt(output)
 	if media_owned and ((not accepted and (receipt_error == Errors.SQLITE_EXIT_RECEIPT_MISSING
 		or receipt_error == Errors.SQLITE_EXIT_RECEIPT_INVALID)) or (accepted and err_out ~= "")) then
-		_media_terminal_debt = { pipe = pipe, close_acknowledged = true }
+		_media_terminal_debt = pipe
 		_db_path = nil
 	end
 
@@ -351,12 +356,9 @@ end
 --- @param name string Catalogue name of the INSERT.
 --- @param table_name string One of the plan's sealed tables.
 --- @param params table The row's values, changed in place.
---- @return string|nil sql nil when a text cannot be sealed: the row is not written in clear.
+--- @return string sql
 local function _render_sealed(name, table_name, params)
-	if not MigrationPlan.seal_row(TextCipher, table_name, params.device_id, params.id, params) then
-		Logger.error(LOG, "At-rest encryption failed — %s row %d dropped rather than stored in clear.", table_name, params.id)
-		return nil
-	end
+	MigrationPlan.seal_row(TextCipher, table_name, params.device_id, params.id, params)
 	return _render_event(name, "cli_json", params)
 end
 
@@ -395,37 +397,25 @@ local function _read_media_resource(relative)
 	return body
 end
 
---- Reads, in one sqlite3 process, the two facts an open checks before writing:
---- the raw tables that lack utc_offset_min and the device registry's DDL. Each
---- sqlite3 query is a shell and a process (about 4 ms of boot), and neither
---- read depends on the other's upgrade: the registry rebuild touches devices
---- alone, never a raw table. The missing tables come first, one known name
---- per line, so the DDL is the exact remainder (multiline, as sqlite_master
---- keeps it) and can never be mistaken for one of them.
---- @return table|nil missing Raw table names without the column, nil when the read failed.
---- @return string|nil devices_sql The registry DDL as the CLI prints it, "" when absent.
-local function _read_open_probe()
-	local UtcOffsetColumn = require("metrics.engine.utc_offset_column")
-	local output = _query_output(UtcOffsetColumn.missing_query()
-		.. "\nSELECT sql FROM sqlite_master WHERE type='table' AND name='devices';")
-	if output == nil then return nil, nil end
-	local known = {}
-	for _, name in ipairs(UtcOffsetColumn.TABLES) do known[name] = true end
-	local missing, position = {}, 1
-	while true do
-		local line, after = output:match("^([^\n]*)\n()", position)
-		if not line or not known[line] then break end
-		missing[#missing + 1] = line
-		position = after
+--- Runs the canonical schema. Every statement in it is conditional, so it also
+--- completes a schema that a kill, a power cut or a full disk stopped half way.
+--- @param schema string The canonical schema.sql text.
+--- @return boolean True once every statement ran.
+local function _bootstrap(schema)
+	Logger.start(LOG, "Bootstrapping schema into %s…", _db_path)
+	if not _exec(schema) then
+		Logger.error(LOG, "Schema execution failed.")
+		return false
 	end
-	return missing, output:sub(position)
+	Logger.success(LOG, "Schema bootstrapped.")
+	return true
 end
 
 --- Adds utc_offset_min to the raw tables of a store created before it (maintainer
 --- decision KMD-1 of 11 November 2026) and retires the purge triggers written
 --- before it, in one transaction; _ensure_media_schema, next in the same open,
 --- creates the current triggers. A fresh store has the column from schema.sql.
---- @param missing table Raw table names without the column, from _read_open_probe.
+--- @param missing table Raw table names without the column, from OpenProbe.read.
 --- @return boolean True once every raw table has the column.
 local function _ensure_utc_offset_column(missing)
 	local UtcOffsetColumn = require("metrics.engine.utc_offset_column")
@@ -489,7 +479,7 @@ local LEGACY_DEVICE_SCHEMAS = {
 --- Upgrades databases created before Linux was accepted by devices.os.
 --- The raw event tables deliberately have no foreign keys, but registration
 --- must still succeed so the database remains portable across all three OSes.
---- @param current_sql string The registry DDL read by _read_open_probe.
+--- @param current_sql string The registry DDL read by OpenProbe.read.
 local function _ensure_linux_device_schema(current_sql)
 	-- sqlite_master preserves multiline DDL. The scalar helper reads only its
 	-- first line, so it missed the existing Linux CHECK and rebuilt the current
@@ -506,13 +496,10 @@ local function _ensure_linux_device_schema(current_sql)
 	-- drops them and _ensure_media_schema, next in the same open, creates them.
 	local purge = _read_media_resource("metrics/data/db/purge_schema.sql")
 	if purge == nil then return false end
-	local owned_triggers, owned_names, drops = {}, {}, {}
+	local owned_names, drops = {}, {}
 	for name in purge:gmatch("CREATE TRIGGER IF NOT EXISTS ([%w_]+)") do
-		if not owned_triggers[name] then
-			owned_triggers[name] = true
-			owned_names[#owned_names + 1] = "'" .. _sql_escape(name) .. "'"
-			drops[#drops + 1] = "DROP TRIGGER IF EXISTS " .. name .. ";"
-		end
+		owned_names[#owned_names + 1] = "'" .. _sql_escape(name) .. "'"
+		drops[#drops + 1] = "DROP TRIGGER IF EXISTS " .. name .. ";"
 	end
 	if #owned_names == 0 then
 		Logger.error(LOG, "The packaged purge schema declares no trigger — the device registry is not upgraded.")
@@ -791,8 +778,9 @@ local function _open_db(db_path, opts)
 	end
 
 	-- Bootstrap schema on first open.
+	local schema, existed = nil, false
 	if not _bootstrapped then
-		local schema = _read_schema()
+		schema = _read_schema()
 		if not schema then
 			Logger.error(LOG, "Schema bootstrap failed — cannot open database.")
 			_db_path = nil
@@ -801,7 +789,6 @@ local function _open_db(db_path, opts)
 
 		-- Check if the DB file already exists (has a non-zero size).
 		local fh, detail, code = RegularFileReader.open(_db_path)
-		local existed = false
 		if fh then
 			local seek_ok, size, seek_error = pcall(fh.seek, fh, "end")
 			local close_ok, closed, close_error = pcall(fh.close, fh)
@@ -820,17 +807,21 @@ local function _open_db(db_path, opts)
 			return false, "store_refused"
 		end
 
-		if not existed then
-			Logger.info(LOG, "Bootstrapping schema into %s …", _db_path)
-			if not _exec(schema) then
-				Logger.error(LOG, "Schema execution failed.")
-				_db_path = nil
-				return false, "store_refused"
-			end
-			Logger.success(LOG, "Schema bootstrapped successfully.")
+		if not existed and not _bootstrap(schema) then
+			_db_path = nil
+			return false, "store_refused"
 		end
 	end
-	local missing_utc, devices_sql = _read_open_probe()
+	local OpenProbe = require("metrics.engine.journal.open_probe")
+	local missing_utc, devices_sql, unfinished = OpenProbe.read(_query_output, existed)
+	if unfinished then
+		Logger.warn(LOG, "The database at %s holds only part of its schema; completing it.", _db_path)
+		if not _bootstrap(schema) then
+			_db_path = nil
+			return false, "store_refused"
+		end
+		missing_utc, devices_sql = OpenProbe.read(_query_output, false)
+	end
 	if missing_utc == nil then
 		Logger.error(LOG, "Cannot inspect the device registry and the raw tables' UTC offset column.")
 		_bootstrapped = false
@@ -1021,8 +1012,7 @@ end
 ---
 --- @param device_id  string   Device identifier.
 --- @param events     table    Array of { ts, date, app, text, wpm?, layout? } event tables.
---- @param derived table|nil Optional { ngrams, daily } rows committed with their raw source.
-_raw_sql.typing = function(device_id, events, first_id, derived)
+_raw_sql.typing = function(device_id, events, first_id)
 
 	local statements = {}
 	for i, ev in ipairs(events) do
@@ -1039,13 +1029,6 @@ _raw_sql.typing = function(device_id, events, first_id, derived)
 		if not text_id or not json_id then return nil end
 		local enc_text = TextCipher.encrypt(device_id, text_id, raw_text)
 		local enc_json = TextCipher.encrypt(device_id, json_id, raw_json)
-		if enc_text == nil or enc_json == nil then
-			-- Encryption is on but could not run. Storing the plaintext would
-			-- silently defeat the setting the user turned on, so drop the batch.
-			Logger.error(LOG, "At-rest encryption failed — %d typing event(s) dropped rather than stored in clear.",
-				#events)
-			return false
-		end
 
 		-- WPM is a fractional rate in a REAL column, not an integer counter. The
 		-- pointer activity is since the application's previous row (pointer_metrics).
@@ -1062,41 +1045,16 @@ _raw_sql.typing = function(device_id, events, first_id, derived)
 		})
 	end
 
-	local sql = table.concat(statements, "\n")
-	if derived ~= nil then
-		local composed, statements = pcall(function()
-			assert(type(derived) == "table" and type(derived.ngrams) == "table" and type(derived.daily) == "table")
-			local out = { sql }
-			for _, group in ipairs(derived.ngrams) do
-				out[#out + 1] = assert(_derived_sql.ngrams(device_id, group.date, group.app, group.ngrams, group.table_name))
-			end
-			local families = {
-				chars_class = "chars_class", errors = "errors", hourly = "hourly", hourly_min5 = "hourly_min5",
-				app_buckets = "app_bucket", bursts = "burst", sessions = "session", ergo = "ergo", layouts = "layout",
-			}
-			for family, rows in pairs(derived.daily) do
-				local formatter = assert(_derived_sql[assert(families[family])])
-				assert(type(rows) == "table")
-				for _, row in ipairs(rows) do out[#out + 1] = assert(formatter(device_id, row)) end
-			end
-			return table.concat(out, "\n")
-		end)
-		if not composed then
-			Logger.error(LOG, "Typing batch derived SQL composition refused; pending source remains unacknowledged.")
-			return false
-		end
-		sql = statements
-	end
-	return sql
+	return table.concat(statements, "\n")
 end
 
 --- Commits one canonical raw typing batch and returns its native receipt.
-function M.insert_typing_events(device_id, events, derived)
+function M.insert_typing_events(device_id, events)
 	if not M.is_available() then return end
 	if type(events) ~= "table" or #events == 0 then return end
 	local first_id = _reserve_event_ids(#events)
 	if not first_id then return false end
-	local sql = _compose_raw("typing", device_id, events, first_id, derived)
+	local sql = _compose_raw("typing", device_id, events, first_id)
 	if not sql then return false end
 	return _exec_raw_batch(sql)
 end
@@ -2156,14 +2114,6 @@ function M.start_flush(device_id, payload)
 	payload.raw.window_topo = payload.raw.window_topo or {}
 	payload.raw.av = payload.raw.av or {}
 	payload.raw.roi = payload.raw.roi or {}
-	array(payload.raw.roi)
-	-- New ROI text cannot enter an owned persistence operation under encryption.
-	-- Historical ledger rows keep the capture policy under which they were saved.
-	if not require("metrics.engine.privacy.roi_policy").current() then
-		for index = #payload.raw.roi, 1, -1 do
-			if payload.raw.roi[index].kind ~= "roi_snapshot" then table.remove(payload.raw.roi, index) end
-		end
-	end
 	-- Media rows need the admitted policy and the tap threshold their holds are split by.
 	if #payload.raw.media > 0 and (not M.media_available() or type(payload.media_threshold_ms) ~= "number") then
 		return nil
@@ -2216,7 +2166,7 @@ function M.start_flush(device_id, payload)
 		end
 		statements[#statements + 1] = Queries.render("meta.rev_bump", "cli_json")
 		statements[#statements + 1] = "INSERT INTO meta(key,value) VALUES ('" .. token .. "','committed');"
-		return ".output /dev/null\nBEGIN IMMEDIATE;\n" .. table.concat(statements, "\n")
+		return WRITE_SETUP .. "BEGIN IMMEDIATE;\n" .. table.concat(statements, "\n")
 			.. "\nCOMMIT;\n.output stdout\nSELECT 1;\n"
 	end
 
@@ -2262,7 +2212,8 @@ function M.start_flush(device_id, payload)
 		if state.done or state.phase == "uncertain" then return state.done end
 		if not state.child then
 			if state.stopped then
-				finish(state.committed, state.committed and nil or "SQLite persistence stopped without a conclusive commit receipt")
+				if state.committed then finish(true)
+				else finish(false, "SQLite persistence stopped without a conclusive commit receipt") end
 			end
 			return state.done
 		end

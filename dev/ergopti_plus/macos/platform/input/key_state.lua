@@ -91,8 +91,8 @@ function M.get_shift_side()
 
 		local left_mask = masks.deviceLeftShift or 0
 		local right_mask = masks.deviceRightShift or 0
-		local left_down = left_mask ~= 0 and (mods._raw & left_mask) ~= 0
-		local right_down = right_mask ~= 0 and (mods._raw & right_mask) ~= 0
+		local left_down = (mods._raw & left_mask) ~= 0
+		local right_down = (mods._raw & right_mask) ~= 0
 		if left_down == right_down then return nil end
 		return right_down and "right" or "left"
 	end)

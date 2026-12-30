@@ -1,0 +1,126 @@
+// apps/ergoptia/src/ios/src/app/HomeView.swift
+
+import KeyboardCore
+import SwiftUI
+
+/// The menu: how to turn the keyboard on, a place to try it, and the pages of settings.
+struct HomeView: View {
+	@EnvironmentObject private var model: AppModel
+	@State private var tried = ""
+	@State private var number = ""
+	@FocusState private var isTrying: Bool
+	@Environment(\.openURL) private var openURL
+
+	var body: some View {
+		NavigationStack {
+			List {
+				Section {
+					TextField("Écrire ici : bjr★, etait, mel…", text: $tried, axis: .vertical).lineLimit(1...4)
+						.accessibilityIdentifier("try").focused($isTrying)
+					TextField("Un nombre", text: $number).keyboardType(.decimalPad).accessibilityIdentifier("number")
+				} header: {
+					Text("Essayer").aroundRows()
+				}
+				Section {
+					Button("Ouvrir les réglages d’iOS") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+				} header: {
+					Text("Activer le clavier").aroundRows()
+				} footer: {
+					Text("""
+						Dans « Claviers », activer \(Bundle.appName). « Autoriser l’accès complet » n’est utile que pour le presse-papiers : \
+						sans lui, iOS garantit que rien de ce qui est tapé ne sort du clavier.
+						""").aroundRows()
+				}
+				Section {
+					NavigationLink { LayoutsView() } label: { ValueRow(title: "Disposition utilisée", value: model.layoutName) }
+						.accessibilityIdentifier("layouts")
+				} header: {
+					Text("Disposition").aroundRows()
+				}
+				Section {
+					ForEach(model.catalog.pages.filter { $0.isHidden != true }) { page in
+						NavigationLink { SettingsPageView(page: page) } label: { Label(page.title, systemImage: page.symbol) }
+							.accessibilityIdentifier("page-\(page.id)")
+					}
+					NavigationLink { HotstringsView() } label: { Label("Hotstrings", systemImage: "star") }
+						.accessibilityIdentifier("page-hotstrings")
+				} header: {
+					Text("Réglages").aroundRows()
+				}
+				Section {
+					NavigationLink { BackupView() } label: { Label("Sauvegarde", systemImage: "square.and.arrow.up.on.square") }
+						.accessibilityIdentifier("page-backup")
+					Button("Remettre tous les réglages d’origine", role: .destructive) { model.settings.reset() }
+				}
+			}
+			.pageFrame()
+			.navigationTitle(Bundle.appName)
+			#if DEBUG
+				// The simulator job opens the keyboard so, without the tests.
+				.onAppear { isTrying = ProcessInfo.processInfo.arguments.contains("-tries") }
+			#endif
+			.alert("Problème", isPresented: .init(get: { model.problem != nil }, set: { if !$0 { model.problem = nil } })) {
+			} message: {
+				Text(model.problem ?? "")
+			}
+		}
+	}
+}
+
+/// The keyboard as the settings make it, drawn by the code of the real one.
+struct PreviewView: UIViewRepresentable {
+	let settings: Settings
+	/// The way to show the keyboard whose sizes the page changes.
+	let mode: Mode
+	@Environment(\.colorScheme) private var scheme
+
+	func makeCoordinator() -> Coordinator { Coordinator() }
+
+	final class Coordinator {
+		fileprivate let target = NoText()
+	}
+
+	func makeUIView(context: Context) -> UIView {
+		let view = UIView()
+		view.isUserInteractionEnabled = false
+		view.isAccessibilityElement = true
+		view.accessibilityLabel = "Aperçu du clavier"
+		return view
+	}
+
+	private func keys(_ target: TextTarget) -> KeyboardView {
+		do {
+			var settings = settings
+			settings["split"] = .flag(mode == .split)
+			let typist = Typist(
+				layout: try Store.layout(settings.layout, settings), hotstrings: Hotstrings(), spaces: try Store.spaces(), words: nil,
+				target: target)
+			let model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
+			model.setWide(mode.isWide)
+			let screen = UIScreen.main.bounds
+			let sizes = Sizes(settings, mode, isLying: screen.width > screen.height)
+			model.setWidth(sizes.keys(in: screen.width, isPad: false).width, centerMargin: sizes.apart)
+			return KeyboardView(model: model, look: Look(settings, sizes: sizes, isDark: scheme == .dark))
+		} catch {
+			fatalError("the preview cannot read its data: \(error)")
+		}
+	}
+
+	func updateUIView(_ view: UIView, context: Context) {
+		for old in view.subviews { old.removeFromSuperview() }
+		let keys = keys(context.coordinator.target)
+		let ground = GroundView(frame: view.bounds)
+		ground.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		ground.show(keys.look)
+		view.addSubview(ground)
+		view.backgroundColor = UIColor(keys.look.palette.back)
+		keys.frame = view.bounds
+		keys.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+		view.addSubview(keys)
+	}
+
+	func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIView, context: Context) -> CGSize? {
+		guard let width = proposal.width, let keys = uiView.subviews.last as? KeyboardView else { return nil }
+		return CGSize(width: width, height: keys.idealHeight)
+	}
+}

@@ -215,6 +215,8 @@ input[type='text'].is-default {
 	align-items: center;
 	display: flex;
 	flex-shrink: 0;
+	/* Long labels take a second row rather than being cut. */
+	flex-wrap: wrap;
 	gap: 0.4375rem;
 	justify-content: flex-end;
 	margin-top: 0.75rem;
@@ -252,7 +254,7 @@ button:hover {
 	background: transparent;
 	border: 0.0625rem solid var(--scale-border);
 	color: var(--scale-muted);
-	font-size: 0.71875rem;
+	font-size: 0.78125rem;
 	padding: 0.375rem 0.75rem;
 }
 

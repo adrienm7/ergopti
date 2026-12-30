@@ -2,7 +2,6 @@ window.LAYOUT_ANALYSIS_TABS=(function(){"use strict";const TABS=[{id:`ranking`,h
 				<button type="button" id="${prefix}-group-${id}" ${leads} data-i18n="${name}"></button>
 			</li>`};return`<nav class="page-tabs" aria-labelledby="${prefix}-title">
 		<ul id="${prefix}-tabs">
-			${TABS.map(item).join(`
-			`)}
+			${TABS.map(item).join(``)}
 		</ul>
 	</nav>`}})();

@@ -99,26 +99,21 @@ local function studio_deps(view)
 	}
 end
 
---- Answers one page message of the exact open window.
---- @param view userdata
+--- Answers one page message; the channel only passes those of the open window.
+--- @param view userdata The open window.
 --- @param body any The message body: "ready" or { action, ... }.
---- @return boolean handled
 local function on_message(view, body)
-	if view == nil or view ~= _webview then return false end
 	local action = body
 	if type(body) == "table" then action = body.action end
 	if action == "ready" then
 		push_init(view)
-		return true
+	elseif type(body) == "table" and action == "studio_corpus" then
+		ManagerBridge.handle_studio(studio_deps(view), "studio_corpus", body)
+	elseif type(body) == "table" and action == "studio_corpus_text" then
+		ManagerBridge.handle_corpus_text(studio_deps(view), body)
+	else
+		Logger.warn(LOG, "Refused a typing trainer message with the unknown action '%s'.", tostring(action))
 	end
-	if type(body) == "table" and action == "studio_corpus" then
-		return ManagerBridge.handle_studio(studio_deps(view), "studio_corpus", body)
-	end
-	if type(body) == "table" and action == "studio_corpus_text" then
-		return ManagerBridge.handle_corpus_text(studio_deps(view), body)
-	end
-	Logger.warn(LOG, "Refused a typing trainer message with the unknown action '%s'.", tostring(action))
-	return false
 end
 
 
@@ -136,9 +131,11 @@ end
 function M.close()
 	local view, channel = _webview, _channel
 	_webview, _channel = nil, nil
-	if view then pcall(function() view:delete() end) end
 	if channel then pcall(function() channel:setCallback(nil) end) end
-	if view then Logger.info(LOG, "Typing trainer window closed.") end
+	if view then
+		pcall(function() view:delete() end)
+		Logger.info(LOG, "Typing trainer window closed.")
+	end
 	return true
 end
 
@@ -189,8 +186,9 @@ function M.open()
 		end,
 		on_navigation = function(action)
 			if action == "didFinishNavigation" and candidate ~= nil and candidate == _webview then
+				-- A window closed meanwhile receives nothing: push() only reaches the open one.
 				DeferredWork.after(require("core.timing.engine.timings").sec("ui", "ui_handoff_ms"), function()
-					if candidate ~= nil and candidate == _webview then push_init(candidate) end
+					push_init(candidate)
 				end, "ergotype.navigation")
 			end
 			return true

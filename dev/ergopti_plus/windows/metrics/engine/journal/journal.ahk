@@ -9,10 +9,10 @@
 
 #Include owner.ahk
 #Include sql_append.ahk
-#Include ../privacy/roi_privacy.ahk
+#Include set_aside.ahk
 
 _KL_RolloverPending() {
-	return IsSet(Keystats) && Keystats.HasOwnProp("rollover_pending") ? Keystats.rollover_pending : 0
+	return Keystats.rollover_pending
 }
 
 _KL_JournalOwnerFor(Port := 0) {
@@ -85,9 +85,8 @@ _KL_JournalEncodeDefault(Entry) {
 }
 
 ; The fields that hold a text, by event type, as _shared/metrics/engine/journal/
-; seal.lua lists them. Under at-rest encryption today.log must not keep the
-; readable copy that data.sql seals; the version 1 option seals the typing rows
-; only, a vault all of them.
+; seal.lua lists them. Under an open vault today.log must not keep the readable
+; copy that data.sql seals.
 global KL_JOURNAL_SEALED_FIELDS := _KL_JournalSealedFields()
 
 ; The fields of that list that hold a JSON value rather than a text.
@@ -104,29 +103,27 @@ _KL_JournalSealedFields() {
 		"llm_accepted", Prediction)
 }
 
-; Returns the journal form of an accepted entry. With encryption on, a typing
-; row's literal fields become envelopes keyed like their data.sql columns, and
+; Returns the journal form of an accepted entry. When texts are sealed, a row's
+; literal fields become envelopes, and
 ; "_sealed" tells the reader to open them: a content prefix proves nothing,
 ; since typed text may copy an envelope. The RAM entry is never mutated.
 ; @param Entry {Map} Accepted event carrying its stable identity.
-; @returns {Map} The entry itself, or a sealed clone.
-; @throws {Error} When encryption is on but cannot seal a field; the caller
-;   keeps the batch rather than writing the plaintext.
+; @returns {Map} A sealed clone, or the entry itself when it stays in clear.
+; @throws {Error} When it cannot be sealed and may not be written in clear.
 KL_JournalSealEntry(Entry) {
-	if !KL_Enc_IsEnabled() || !(Entry is Map)
+	if !KL_Enc_IsSealing() || !(Entry is Map)
 		return Entry
 	Kind := Entry.Get("type", "")
-	if !KL_JOURNAL_SEALED_FIELDS.Has(Kind) || (Kind != "typing" && !_KL_Enc_VaultPresent())
+	if !KL_JOURNAL_SEALED_FIELDS.Has(Kind)
 		return Entry
-	Id := Entry["_event_id"]
 	Sealed := Entry.Clone()
 	for Name in KL_JOURNAL_SEALED_FIELDS[Kind] {
 		if !Entry.Has(Name)
 			continue
 		Plain := KL_JOURNAL_JSON_FIELDS.Has(Name) ? KL_JsonEncode(Entry[Name]) : String(Entry[Name])
-		Envelope := KL_Enc_Encrypt(Keystats.device_id, _KL_JournalSealIvId(Id, Name), Plain)
-		if (Plain != "" && !KL_Enc_IsEncrypted(Envelope))
-			throw Error("At-rest encryption could not seal journal field " . Name . ".")
+		Envelope := KL_Enc_Encrypt(Plain)
+		if (Plain != "" && Envelope == Plain)
+			return Entry
 		Sealed[Name] := Envelope
 	}
 	Sealed["_sealed"] := 1
@@ -134,7 +131,7 @@ KL_JournalSealEntry(Entry) {
 }
 
 ; Reopens a sealed journal row read back from today.log. A plaintext row from
-; before encryption was enabled is returned unchanged.
+; before the vault opened is returned unchanged.
 ; @param Entry {Any} Decoded JSONL record.
 ; @returns {Any} The record with its literal fields in clear.
 ; @throws {Error} When a sealed field cannot be opened on this machine.
@@ -153,30 +150,8 @@ KL_JournalUnsealEntry(Entry) {
 	return Entry
 }
 
-; The data.sql builder seals text under the event id and events_json under
-; id . "j"; the journal reuses those IV inputs for the same plaintext.
-_KL_JournalSealIvId(Id, Name) {
-	return Name = "text" ? Id : Name = "events" ? Id . "j" : Name = "rich_text" ? Id . "r" : Id . "-" . Name
-}
-
 _KL_JournalRollbackAppend(Fh, Boundary, FlushFn := 0) {
-	if !IsObject(Fh) || !IsInteger(Boundary) || Boundary < 0
-		return false
-	try {
-		ResolvedFlush := HasMethod(FlushFn, "Call") ? FlushFn : KL_FlushTodayFh
-		Handle := Fh.Handle
-		NewPosition := 0
-		if !DllCall("kernel32\SetFilePointerEx", "Ptr", Handle,
-			"Int64", Boundary, "Int64*", &NewPosition, "UInt", 0, "Int")
-			return false
-		if (NewPosition != Boundary)
-			return false
-		if !DllCall("kernel32\SetEndOfFile", "Ptr", Handle, "Int")
-			return false
-		return ResolvedFlush.Call(Fh) == true
-	} catch {
-		return false
-	}
+	return KL_RollbackDataSqlAppend(Fh, Boundary, HasMethod(FlushFn, "Call") ? FlushFn : KL_FlushTodayFh)
 }
 
 _KL_JournalAppendDefault(Fh, Line, WriteFn := 0) {
@@ -197,28 +172,11 @@ _KL_JournalRestoreSnapshot(Snapshot, StartIndex := 1) {
 		InsertIndex := 1
 		loop Snapshot.Length - StartIndex + 1 {
 			SnapshotIndex := StartIndex + A_Index - 1
-			if KL_Roi_KeepPendingEntry(Snapshot[SnapshotIndex]) {
-				Keystats._pending_entries.InsertAt(InsertIndex, Snapshot[SnapshotIndex])
-				InsertIndex += 1
-			}
+			Keystats._pending_entries.InsertAt(InsertIndex, Snapshot[SnapshotIndex])
+			InsertIndex += 1
 		}
 	} finally {
 		Critical(PreviousCritical)
-	}
-}
-
-_KL_JournalEndsWithNewline(Path, Length) {
-	Fh := false
-	try {
-		Fh := FileOpen(Path, "r")
-		if !IsObject(Fh) or Length = 0
-			return true
-		Fh.Seek(Length - 1, 0)
-		Byte := Buffer(1)
-		return Fh.RawRead(Byte, 1) = 1 && NumGet(Byte, 0, "UChar") = 0x0A
-	} finally {
-		if IsObject(Fh)
-			try Fh.Close()
 	}
 }
 
@@ -238,22 +196,30 @@ _KL_JournalDecodeIdentity(Refusal, Line) {
 	; A sealed row that cannot be opened is complete but unreadable: skipping it
 	; as malformed would acknowledge typed text that never reached data.sql.
 	try return KL_JournalUnsealEntry(Entry)
-	catch as Err {
-		Refusal["sealed"] := Err.Message
-		return Entry
+	catch {
+		Refusal["sealed"].Push(Line)
+		return ""
 	}
 }
 
+; The answer for a journal that could not be read: nothing consumed, no end reached.
+_KL_JournalUnread(Offset) {
+	return Map("ok", false, "offset", Offset, "entries", [], "eof", false)
+}
+
 _KL_ReadJournalEvents(Path, Offset, MaxLines) {
-	Refusal := Map("invalid", false, "sealed", "")
+	Refusal := Map("invalid", false, "sealed", [])
 	Read := _KL_JournalReadLines(Path, Offset, MaxLines, _KL_JournalDecodeIdentity.Bind(Refusal))
 	if Refusal["invalid"] {
 		LoggerError("Keystats", "Journal reserved event identity is not a JSON number; checkpoint unchanged.")
-		return Map("ok", false, "offset", Offset, "entries", [], "eof", false)
+		return _KL_JournalUnread(Offset)
 	}
-	if (Refusal["sealed"] != "") {
-		LoggerError("Keystats", "{1} Checkpoint unchanged.", Refusal["sealed"])
-		return Map("ok", false, "offset", Offset, "entries", [], "eof", false)
+	if Read["ok"] && Refusal["sealed"].Length {
+		try KL_SetAside_Keep(Path, Refusal["sealed"])
+		catch as Err {
+			LoggerError("Keystats", "{1} Checkpoint unchanged.", Err.Message)
+			return _KL_JournalUnread(Offset)
+		}
 	}
 	return Read
 }
@@ -265,7 +231,6 @@ _KL_ReadJournalEvents(Path, Offset, MaxLines) {
 _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 	if !HasMethod(DecodeFn, "Call")
 		throw TypeError("keystats journal decoder must be callable")
-	Fh := false
 	try {
 		if Type(Offset) != "Integer" || Offset < 0
 			throw ValueError("Journal checkpoint must be a nonnegative byte offset")
@@ -275,8 +240,6 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 			return Map("ok", true, "offset", Offset, "entries", [], "eof", true)
 		}
 		Fh := FileOpen(Path, "r", "UTF-8")
-		if !IsObject(Fh)
-			return Map("ok", false, "offset", Offset, "entries", [], "eof", false)
 		SnapshotLength := Fh.Length
 		; EOF authorizes rollover cleanup. A stale checkpoint cannot prove that
 		; the remaining journal was consumed, and resetting it would replay rows.
@@ -287,21 +250,15 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 		; JSONL delimiter. Starting inside a record makes its suffix undecodable
 		; and would silently acknowledge the omitted event as malformed JSON.
 		if Offset != 0 && Offset != InitialPosition {
-			Fh.Seek(Offset - 1, 0)
-			Byte := Buffer(1)
-			if Fh.Pos != Offset - 1 || Fh.RawRead(Byte, 1) != 1 || NumGet(Byte, 0, "UChar") != 0x0A
+			Fh.Pos := Offset - 1
+			if Fh.ReadUChar() != 0x0A
 				throw ValueError("Journal checkpoint is not at a record boundary")
 		}
-		; FileOpen already consumed an optional UTF-8 BOM. Seeking back to zero
-		; exposes it to the JSON decoder and silently discards the first record.
-		Position := Offset = 0 ? InitialPosition : Offset
-		Fh.Seek(Position, 0)
-		if Fh.Pos != Position
-			throw Error("Cannot seek to journal checkpoint")
+		; Read from here on: past an optional UTF-8 BOM, which FileOpen consumed and
+		; the JSON decoder would refuse with the first record, or at the checkpoint.
 		Entries := []
 		Lines := 0
 		Checkpoint := Fh.Pos
-		IncompleteTail := false
 		; ReadLine splits long records at its character limit. Frame UTF-8 bytes
 		; first so neither that limit nor a split code point acknowledges a fragment.
 		Chunk := Buffer(65536)
@@ -326,9 +283,8 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 				Span := Delimiter ? Delimiter - Start : Available - Cursor
 				if Record.Size < RecordLength + Span
 					Record.Size := Max(RecordLength + Span, Record.Size * 2)
-				if Span
-					DllCall("ntdll\RtlMoveMemory", "Ptr", Record.Ptr + RecordLength,
-						"Ptr", Start, "UPtr", Span)
+				DllCall("ntdll\RtlMoveMemory", "Ptr", Record.Ptr + RecordLength,
+					"Ptr", Start, "UPtr", Span)
 				RecordLength += Span
 				Cursor += Span
 				if Delimiter {
@@ -337,24 +293,19 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 					break
 				}
 			}
-			if !Complete {
-				IncompleteTail := true
+			if !Complete
 				break
-			}
 			Checkpoint := Fh.Pos - Available + Cursor
 			; Every complete record costs work, including blank and malformed lines.
 			Lines += 1
-			; StrGet truncates at NUL even with an explicit byte count. Such a
-			; record is malformed JSON, not a valid prefix followed by hidden bytes.
-			if RecordLength && DllCall("msvcrt\memchr", "Ptr", Record.Ptr, "Int", 0,
-				"UPtr", RecordLength, "CDecl Ptr") {
-				continue
-			}
 			if RecordLength && NumGet(Record, RecordLength - 1, "UChar") = 13
 				RecordLength -= 1
-			Line := RecordLength ? StrGet(Record, RecordLength, "UTF-8") : ""
-			if (Line = "")
+			; StrGet truncates at NUL even with an explicit byte count. Such a
+			; record is malformed JSON, not a valid prefix followed by hidden bytes.
+			if !RecordLength || DllCall("msvcrt\memchr", "Ptr", Record.Ptr, "Int", 0,
+				"UPtr", RecordLength, "CDecl Ptr")
 				continue
+			Line := StrGet(Record, RecordLength, "UTF-8")
 			try {
 				Entry := DecodeFn.Call(Line)
 				if (Entry is Map && Entry.Has("type"))
@@ -362,14 +313,14 @@ _KL_JournalReadLines(Path, Offset, MaxLines, DecodeFn) {
 			}
 		}
 		return Map("ok", true, "offset", Checkpoint, "entries", Entries,
-			"eof", Checkpoint >= SnapshotLength && !IncompleteTail)
+			"eof", Checkpoint >= SnapshotLength)
 	} catch as Err {
 		try LoggerError("Keystats", "Cannot read today.log for ingest: {1}.",
 			Err.Message)
-		return Map("ok", false, "offset", Offset, "entries", [], "eof", false)
+		return _KL_JournalUnread(Offset)
 	} finally {
-		if IsObject(Fh)
-			try Fh.Close()
+		if IsSet(Fh)
+			Fh.Close()
 	}
 }
 
@@ -425,7 +376,7 @@ KL_FlushShutdownReady(Port := 0, FlushBufferFn := KL_FlushBuffer, &Reason := "")
 	JournalResult := _KL_JournalPendingEntries(Port)
 	if JournalResult["ok"] = true
 		return true
-	Reason := JournalResult.Get("reason", "journal_failed")
+	Reason := JournalResult["reason"]
 	return false
 }
 
@@ -479,7 +430,7 @@ _KL_JournalPendingEntriesOwned(Port, Owner, Token) {
 		(Fh, Boundary) => _KL_JournalRollbackAppend(Fh, Boundary, FlushFn))
 	PreviousCritical := Critical("On")
 	try {
-		Snapshot := KL_Roi_PreparePending(Keystats._pending_entries)
+		Snapshot := Keystats._pending_entries
 		Keystats._pending_entries := []
 	} finally {
 		Critical(PreviousCritical)
@@ -502,23 +453,13 @@ _KL_JournalPendingEntriesOwned(Port, Owner, Token) {
 
 	Journaled := 0
 	try {
-		Index := 1
-		while Index <= Snapshot.Length {
-			Entry := Snapshot[Index]
-			Line := StrReplace(EncodeFn.Call(Entry), "`n", "\n")
-			Line := StrReplace(Line, "`r", "")
-			if !KL_Roi_ClaimTextAppend(Entry) {
-				Snapshot.RemoveAt(Index)
-				continue
-			}
-			if !AppendFn.Call(Fh, Line)
+		for Entry in Snapshot {
+			if !AppendFn.Call(Fh, EncodeFn.Call(Entry))
 				throw Error("journal append port rejected the line")
 			Journaled += 1
-			Index += 1
 		}
 	} catch as Err {
-		Repaired := Owner.Rollback(Token, Fh, BatchStart,
-			KL_Roi_RepairTextAppends.Bind(Snapshot, RollbackFn))
+		Repaired := Owner.Rollback(Token, Fh, BatchStart, RollbackFn)
 		_KL_JournalRestoreSnapshot(Snapshot)
 		try LoggerError("Keystats",
 			"Journal append failed; batch retained (rollback={1}, error_type={2}, accepted_lines={3}, queued_lines={4}, native_code={5}).",
@@ -530,8 +471,7 @@ _KL_JournalPendingEntriesOwned(Port, Owner, Token) {
 	Flushed := false
 	try Flushed := FlushFn.Call(Fh) = true
 	if !Flushed {
-		Repaired := Owner.Rollback(Token, Fh, BatchStart,
-			KL_Roi_RepairTextAppends.Bind(Snapshot, RollbackFn))
+		Repaired := Owner.Rollback(Token, Fh, BatchStart, RollbackFn)
 		_KL_JournalRestoreSnapshot(Snapshot)
 		try LoggerError("Keystats",
 			"Journal flush failed; batch retained (rollback={1}, queued_lines={2}).",
@@ -539,6 +479,5 @@ _KL_JournalPendingEntriesOwned(Port, Owner, Token) {
 		return Map("ok", false, "journaled", 0,
 			"reason", Repaired ? "flush_failed" : "journal_repair_pending")
 	}
-	KL_Roi_SettleTextAppends(Snapshot, true)
 	return Map("ok", true, "journaled", Journaled)
 }

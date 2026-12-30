@@ -39,7 +39,7 @@ function M.new(config, provenance, policy)
 		local ok, receipt = pcall(fn, ...)
 		return ok and receipt == true
 	end
-	local function owned(entry) return rawequal(entry, active) and not entry.retired end
+	local function owned(entry) return rawequal(entry, active) end
 	local function revoke(entry) entry.cancelled = true; entry.queued = nil end
 	local function source(entry)
 		if not owned(entry) or entry.cancelled then return false end
@@ -90,10 +90,9 @@ function M.new(config, provenance, policy)
 		return false
 	end
 	local function post(entry, command, ordinal, sample_epoch)
-		if entry.event_epoch ~= sample_epoch then return false end
-		if ordinal and not source(entry) then revoke(entry); return false end
+		if ordinal and not source(entry) then revoke(entry); return end
 		local ok, event = pcall(create_event, command.key, command.down)
-		if not ok or event == nil or event == false then revoke(entry); return false end
+		if not ok or event == nil or event == false then revoke(entry); return end
 		local tagged, identity, source_id = pcall(function()
 			-- The trusted native factory owns creation. Its event field is an
 			-- exact identity; the SDK's private selector -1 is not that identity.
@@ -110,10 +109,10 @@ function M.new(config, provenance, policy)
 				or not flags_match(event, command) then return nil end
 			return value, state
 		end)
-		if not tagged or identity == nil or not owned(entry) then revoke(entry); return false end
-		if entry.event_epoch ~= sample_epoch then return false end
-		if ordinal and not source(entry) then revoke(entry); return false end
-		if not literal(entry.tap.isEnabled, entry.tap) or entry.event_epoch ~= sample_epoch then return false end
+		if not tagged or identity == nil or not owned(entry) then revoke(entry); return end
+		if entry.event_epoch ~= sample_epoch then return end
+		if ordinal and not source(entry) then revoke(entry); return end
+		if not literal(entry.tap.isEnabled, entry.tap) or entry.event_epoch ~= sample_epoch then return end
 		-- Set debt before post: a throw or refused return can follow native handoff.
 		if command.down then
 			if command.key == 55 then entry.cmd_debt = true else entry.tab_debt = true end
@@ -124,7 +123,6 @@ function M.new(config, provenance, policy)
 		local posted, receipt = pcall(event.post, event)
 		waiting.admitted = posted and rawequal(receipt, event)
 		if not waiting.admitted then revoke(entry) end
-		return waiting.admitted
 	end
 	local function session_matches(entry, frame, exact)
 		local expected = {}
@@ -201,6 +199,7 @@ function M.new(config, provenance, policy)
 			entry.lease = acquire(cap, admission)
 			entry.lease_unknown = false
 			if entry.lease == nil or entry.lease == false or not source(entry) then return end
+			-- ungated-tap-ok: reads the permission at each step, holds its tap for one switch
 			entry.tap = native.eventtap.new({ types.flagsChanged, types.keyDown, types.keyUp },
 				function(event) return observe(entry, event) end)
 			if not entry.tap then return end
@@ -246,7 +245,6 @@ function M.new(config, provenance, policy)
 	function owner.cancel(cap)
 		if not active or not rawequal(active.cap, cap) then return retired[cap] == true end
 		revoke(active)
-		active.queued = nil
 		return true
 	end
 
@@ -274,7 +272,7 @@ function M.new(config, provenance, policy)
 		end)
 		entry.retiring = false
 		if not ok or not settled then return false end
-		entry.retired, retired[cap], active = true, true, nil
+		retired[cap], active = true, nil
 		return true
 	end
 

@@ -342,6 +342,7 @@ _MenuReloadReplayResolveLabels(Path) {
 			continue
 		}
 		ItemId := TrayMenuHandleItemId(Handle, FoundPosition)
+		; The row was read in several calls: a menu rebuilt in between answers -1 or 0.
 		if !ItemId || ItemId == 0xFFFFFFFF
 			return false
 		return {ItemId: ItemId, Handle: Handle, Position: FoundPosition + 1, Label: Wanted}
@@ -548,7 +549,6 @@ _MenuReloadReplayDecode(Text) {
 					|| !(Command["identity"] is String) || Command["identity"] == "")
 				throw ValueError("a canonical command requires labels and its nonempty identity")
 			Path := Command["labels"]
-			_MenuReloadReplayRequirePath(Path)
 			if HasIdentity {
 				Path.ReplayIdentity := Command["identity"]
 				Path.ReplayContext := Command["context"]

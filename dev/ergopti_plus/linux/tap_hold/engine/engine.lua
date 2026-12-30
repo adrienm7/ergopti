@@ -63,9 +63,13 @@ local DANCE_OPS
 -- Nothing but an evdev code may leave the engine or be looked up in a table of
 -- them: a key set apart on one keyboard has a code of its own (key_table.lua).
 local native = KeyTable.native
+-- Below this, a code is an evdev code already: the path of every ordinary key
+-- compares instead of calling.
+local FIRST_OWN_CODE = KeyTable.FIRST_OWN_CODE
 -- Only the installed wrapper supplies the hook-backed port. Pure engine users
 -- have no native authority and can leave it unset.
-local roll_origin_ports = setmetatable({}, { __mode = "k" })
+-- Weak both ways: ports lead back to their engine, and LuaJIT frees no such cycle.
+local roll_origin_ports = setmetatable({}, { __mode = "kv" })
 local roll_replay_origins = setmetatable({}, { __mode = "k" })
 local roll_origins = setmetatable({}, { __mode = "k" })
 local roll_journaling = setmetatable({}, { __mode = "k" })
@@ -78,7 +82,9 @@ function M:set_roll_origin_capture(capture, current)
 		or next(self.one_shot_swallowed) or self.one_shot_until ~= nil
 		or self.sticky ~= nil or next(self.sticky_keys)
 		or roll_origins[self] and next(roll_origins[self]) then return false end
-	roll_origin_ports[self] = { capture = capture, current = current }
+	local ports = { capture = capture, current = current }
+	-- The engine keeps its ports, through a function that does not show them.
+	roll_origin_ports[self], self.keep_roll_origin_ports = ports, function() return ports end
 	return true
 end
 
@@ -241,6 +247,10 @@ function M.new(opts)
 		passed_down = {},    -- keys that went through untouched and are down (the hand's)
 		modifiers_down = {}, -- modifier keys that went through untouched, and are down
 		physical_down = {},  -- every physical key down now, whatever this engine made of it
+		pressed_as = {},     -- source -> { evdev code -> the code its press was given }, for chords
+		-- The keyboards set apart, by KeyTable.build. False, never absent: every key
+		-- event asks, and an absent field is looked up in the class table too.
+		keyboards = false,
 		undecided = nil,     -- code of the roll key down and not yet a tap or a hold
 	}
 	local roll_keys = {}
@@ -398,7 +408,7 @@ local function pass(self, code, value)
 	local observation = pass_observations[self]
 	if observation and observation.code == code and observation.value == value then observation.forwarded = true end
 	if value == REPEAT then return nil end
-	code = native(code)
+	if code >= FIRST_OWN_CODE then code = native(code) end
 	if MODIFIER_KEYS[code] then self.modifiers_down[code] = value == DOWN or nil end
 	self.passed_down[code] = value == DOWN or nil
 	if self.key_refs[code] then local row = custody(self, code, value, true); return row and { row } or {} end
@@ -419,8 +429,8 @@ local function mask_lone_release(self, out, state)
 	if state.cancelled then return end
 	for _, mod in ipairs(state.emitted) do
 		if MENU_MODIFIERS[mod] and (self.key_refs[mod] or 0) == 1 and not self.passed_down[mod] then
-			out[#out + 1] = { code = EvdevCodes.KEY_F24, value = DOWN }
-			out[#out + 1] = { code = EvdevCodes.KEY_F24, value = UP }
+			out[#out + 1] = { code = EvdevCodes.KEY_F24, value = DOWN, mask = true }
+			out[#out + 1] = { code = EvdevCodes.KEY_F24, value = UP, mask = true }
 			return
 		end
 	end
@@ -887,7 +897,13 @@ local function fire_instant(self, out, config, now_ms)
 		return out, nil
 	end
 	-- An unarmed action leaves the key's own press.
-	local typed = tap == "" and M.KEY_CODES[config.id] or M.KEY_TAPS[tap]
+	local typed = tap == "" and config.key or M.KEY_TAPS[tap]
+	if typed and config.chord and tap ~= "" then
+		-- Ctrl+A set to Enter types Enter, never Ctrl+Enter.
+		self.one_shot_until = nil
+		type_chords(self, out, { { ctrl = false, key = typed } })
+		return out, nil
+	end
 	if typed then return out, type_key_tap(self, out, config, typed, now_ms) end
 	return out, tap, config.binding
 end
@@ -1113,7 +1129,7 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 	if config then
 		if self.instant_down[code] then
 			if value == UP then self.instant_down[code] = nil end
-			if value == REPEAT then return fire_instant(self, out, config, now_ms) end
+			if value == REPEAT and not config.once then return fire_instant(self, out, config, now_ms) end
 			return out
 		end
 		if value == REPEAT then return out end
@@ -1145,7 +1161,7 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 				self.instant_down[code] = true
 				return fire_instant(self, out, config, now_ms)
 			end
-			local native_under_modifier = NATIVE_UNDER_MODIFIER[native(code)] or config.native_under_modifier
+			local native_under_modifier = not config.chord and (NATIVE_UNDER_MODIFIER[native(code)] or config.native_under_modifier)
 			if native_under_modifier and modifier_held(self) then
 				cancel_taps(self, nil)
 				self.native_keys[code] = true
@@ -1249,7 +1265,7 @@ local function process(self, code, value, now_ms, scoped, receipt, skip_layer, s
 
 	-- From here on the key types itself: what goes out, and what the layout is
 	-- asked, is its evdev code, on whichever keyboard it was struck.
-	local typed_code = native(code)
+	local typed_code = code < FIRST_OWN_CODE and code or native(code)
 
 	-- A sticky modifier arm wraps the next key that is not a modifier.
 	local sticky_wrapped = self.sticky_keys[code]
@@ -1350,7 +1366,7 @@ function M:process(code, value, now_ms, receipt)
 		end
 		if value == REPEAT then
 			cancel_taps(self, code)
-			if instant_owner.swallowed then return {} end
+			if instant_owner.swallowed or self.by_code[code].once then return {} end
 			return fire_instant(self, {}, self.by_code[code], now_ms)
 		end
 	end
@@ -1401,6 +1417,7 @@ function M:process(code, value, now_ms, receipt)
 			if next(layer_group) ~= nil then cancel_taps(self, code); return {} end
 			layer_groups[code] = nil
 			return process(self, code, value, now_ms, scoped, receipt)
+		else return process(self, code, value, now_ms, scoped, receipt) -- a repeat, before another source's hold hides it
 		end
 	end
 	local groups = source_holds[self]
@@ -1551,7 +1568,7 @@ local tap_hold_process = M.process
 --- with no such keyboard asks nothing more than that.
 --- A key without a slot, with no dance under way, costs one nil test.
 function M:process(code, value, now_ms, receipt)
-	if self.keyboards then code = self:key_code(code, type(receipt) == "table" and receipt.source or nil) end
+	if self.keyboards then code = KeyTable.event_code(self, code, type(receipt) == "table" and receipt.source or nil, value) end
 	local dances = self.dances
 	if dances == nil then return tap_hold_process(self, code, value, now_ms, receipt) end
 	local dance = dances[code]
@@ -1712,7 +1729,7 @@ function M:release_all()
 	self.sticky, self.sticky_keys = nil, {}
 	self.key_order = {}
 	input_arms[self] = nil
-	self.one_shot_swallowed, self.instant_down = {}, {}
+	self.one_shot_swallowed, self.instant_down, self.pressed_as = {}, {}, {}
 	self.native_keys, self.modifiers_down, self.passed_down = {}, {}, {}
 	-- The hook swallows the rest of every key it took from this engine, so
 	-- their releases never come back here.

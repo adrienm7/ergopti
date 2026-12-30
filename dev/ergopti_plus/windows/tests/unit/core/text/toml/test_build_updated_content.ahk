@@ -17,7 +17,7 @@
 #Include ../../../../test_stubs.ahk
 #Include ../../../../../core/fs/adapters/file_system.ahk
 #Include ../../../../../_generated/app_dirs.ahk
-#Include ../../../../../apps/engine/folders.ahk
+#Include ../../../../../core/fs/engine/app_folders.ahk
 #Include ../../../../../core/text/engine/toml/helpers.ahk
 
 
@@ -228,7 +228,7 @@ _TBUI_UnchangedBooleanLiterals() {
 			{ Section: "existing", Key: "off", Delete: 1 }
 		]))
 		Published := FSRead(Path)
-		AssertTrue(RegExMatch(Published, "m)^on = 1$"),
+		AssertTrue(RegExMatch(Published, "m)^on = 1 # enabled$"),
 			"an explicit numeric replacement must override preserved Boolean intent")
 		AssertFalse(RegExMatch(Published, "m)^off ="),
 			"a deleted Boolean must not be resurrected")

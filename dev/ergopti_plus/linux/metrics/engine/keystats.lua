@@ -51,7 +51,6 @@ local PrivateWindow = require("metrics.engine.view.private_window")
 local SharedMetrics    = require("metrics.engine.metrics")
 local Utils            = require("metrics.engine.utils")
 local TokenEncoding    = require("metrics.engine.privacy.token_encoding")
-local WPM_RING_CAPACITY = SharedMetrics.DEFAULT_WPM_RING_CAPACITY
 local MAX_TYPING_INTERVAL_MS = Timings.ms("keystats", "max_keystroke_delay_ms")
 -- The WPM readouts' live speed and last source, the same tracker macOS reads.
 -- Counted here because every character that reaches the page passes here —
@@ -70,7 +69,7 @@ local function new_live_tracker()
 end
 local _live = new_live_tracker()
 local Roi = { owner = require("metrics.engine.privacy.trigger_roi"), pending = {} }
-Roi.state = Roi.owner.new(Monotonic.now_ms(), false)
+Roi.state = Roi.owner.new(Monotonic.now_ms(), true)
 
 -- The typing session's start and end and its idle spans (events_session), the
 -- state machine macOS and Windows run, ticked by the periodic flush.
@@ -99,10 +98,7 @@ local TapHold = require("tap_hold.engine.manager")
 local function tap_hold_threshold_ms()
 	return TapHold.threshold_ms()
 end
--- Metrics collector is optional — keystats falls back gracefully without it.
-local Metrics  = nil
-local ok_mc, mc_mod = pcall(require, "metrics.engine.collector")
-if ok_mc then Metrics = mc_mod end
+local Metrics = require("metrics.engine.collector")
 
 -- SQLite writer — optional (falls back to JSON when sqlite3 CLI is absent).
 local SqliteWriter = nil
@@ -153,7 +149,7 @@ local BACKSPACE_MARKER = "[BS]"
 -- =========================================
 -- =========================================
 
--- Per-app accumulators: { [appId] = { keystroke_count, wpm_ring, char_window, ngrams } }
+-- Per-app accumulators: { [appId] = { keystroke_count, ngrams } }
 local _app_stats = {}
 
 -- Foreground application accounting is independent of keystroke collection so
@@ -235,8 +231,8 @@ local _pointer = PointerMetrics.new()
 local _flush_state, _flush_stopping, _flush_pumping = nil, false, false
 -- The dashboard's one Export or Purge, owned until its flush settles. One
 -- table: the main chunk sits at LuaJIT's limit of 200 locals.
-local _maintenance = { request = nil, running = false }
-local _flush_generation, _stop_final_dispatched, _stop_fallback_attempted = 0, false, false
+local _maintenance = { request = nil, running = false, purges = 0 }
+local _flush_generation, _stop_final_dispatched = 0, false
 local _flush_listeners = {}
 local _last_flush_committed = false
 local _flush_unavailable_warned = false
@@ -343,7 +339,6 @@ local _DEFAULTS = {
 	private_filter_enabled     = Manifest.default_for(KEY.METRICS_PRIVATE_FILTER_ENABLED),
 	secure_filter_enabled      = Manifest.default_for(KEY.METRICS_SECURE_FILTER_ENABLED),
 	system_auth_filter_enabled = Manifest.default_for(KEY.METRICS_SYSTEM_AUTH_FILTER_ENABLED),
-	encrypt                    = Manifest.default_for(KEY.METRICS_ENCRYPT),
 }
 
 -- Seeded from the manifest at LOAD, and re-seeded from config.toml inside M.init().
@@ -364,7 +359,6 @@ local _enabled                    = _DEFAULTS.enabled
 local _private_filter_enabled     = _DEFAULTS.private_filter_enabled
 local _secure_filter_enabled      = _DEFAULTS.secure_filter_enabled
 local _system_auth_filter_enabled = _DEFAULTS.system_auth_filter_enabled
-local _encrypt_enabled            = _DEFAULTS.encrypt
 
 -- Applications the user excluded from recording, as a lower-cased set; the
 -- configured list is `metrics.disabled_apps`.
@@ -403,7 +397,7 @@ local _verdict = { private_window = false, secure_field = false, epoch = 0, with
 -- metrics.secure_filter_enabled for recording; the whole-application gate of
 -- text automation is is_context_protected, which no metrics switch turns off
 -- (ADD-1, decided by the maintainer on 2026-11-11). The "coverage must never
--- narrow" guard in tests/unit/metrics/engine/core/test_keystats.lua locks it.
+-- narrow" guard in tests/unit/metrics/engine/keystats/test_keystats.lua locks it.
 local _SECURE_APPS = require("apps.engine.secure_apps").linux_fragments()
 
 -- OS-level authentication prompts. Gated by metrics.system_auth_filter_enabled,
@@ -412,33 +406,16 @@ local _SYSTEM_AUTH_APPS = {
 	"gpg", "ssh-agent", "polkit", "sudo",
 }
 
--- The union both flags cover when enabled — which is the default, so the eight
--- entries that were previously one flat list still all match.
-local _DEFAULT_PASSWORD_APPS = {}
-for _, app in ipairs(_SECURE_APPS) do _DEFAULT_PASSWORD_APPS[#_DEFAULT_PASSWORD_APPS + 1] = app end
-for _, app in ipairs(_SYSTEM_AUTH_APPS) do _DEFAULT_PASSWORD_APPS[#_DEFAULT_PASSWORD_APPS + 1] = app end
-
--- Returns a fresh shallow copy so per-init appends never mutate the base list.
-local function _default_password_apps()
-	local out = {}
-	for i = 1, #_DEFAULT_PASSWORD_APPS do out[i] = _DEFAULT_PASSWORD_APPS[i] end
-	return out
-end
-
--- Returns a fresh shallow copy of the secure-app base list.
+-- Returns a fresh shallow copy of the secure-app base list, so per-init appends
+-- never mutate it.
 local function _default_secure_apps()
-	local out = {}
-	for i = 1, #_SECURE_APPS do out[i] = _SECURE_APPS[i] end
-	return out
+	return TableUtil.shallow_copy(_SECURE_APPS)
 end
 
 -- Active secure-app list (base + any custom apps supplied to init). Custom
 -- entries join this list rather than the system-auth one: a user-supplied app is
 -- a credential UI, not an OS authentication prompt.
 local _secure_apps = _default_secure_apps()
-
--- Active full list, kept for diagnostics and the stats snapshot.
-local _password_apps = _default_password_apps()
 
 -- A partially admitted SQLite store cannot safely accept or durably retain
 -- raw events. Keep the persisted user preference separate from this gate.
@@ -465,6 +442,7 @@ end
 -- Opaque producer authority: excluded time can never be reconstructed on release.
 local _hold_token = {}
 local _hold_focus_app = nil
+-- Returns true while recording is admitted, nothing otherwise.
 local settle_capture_policy
 
 -- Base directory for log file persistence (JSON fallback).
@@ -504,8 +482,6 @@ end
 local function new_app_stats(timestamp_ms)
 	return {
 		keystroke_count = 0,
-		wpm_ring         = {},
-		char_window      = {},
 		ngrams           = {},
 		first_seen       = timestamp_ms,
 		typing_time_ms   = 0,
@@ -525,9 +501,10 @@ local function new_app_stats(timestamp_ms)
 		-- keyboard whose whole design is tap-hold, how long a key was held is the
 		-- difference between the two things it can mean.
 		kc_hold            = {},
-		-- title → { c, ms }. The dashboard's apps panel groups a day's work by
-		-- window, which is the difference between "four hours in the editor" and
-		-- "four hours in three files"; this driver had nothing to group by.
+		-- title → { c, ms } in a dated accumulator. The dashboard's apps panel
+		-- groups a day's work by window, which is the difference between "four
+		-- hours in the editor" and "four hours in three files". The live
+		-- accumulator only keeps which titles the application has shown.
 		titles             = {},
 	}
 end
@@ -542,13 +519,10 @@ local daily_stats = Calendar.new(new_app_stats)
 local calendar_observation, focus_prefix
 local ensure_pending, record_app_key
 
---- Creates the canonical title counters in either live or dated accumulators.
-local function new_title_row() return { c = 0, ms = 0 } end
-
 --- Supplies the dated title that owns an interval, without retaining its payload.
 local function dated_title(date, app, title, at)
 	local owner = daily_stats.app(date, app, at)
-	owner.titles[title] = owner.titles[title] or new_title_row()
+	owner.titles[title] = owner.titles[title] or { c = 0, ms = 0 }
 	return owner.titles[title]
 end
 
@@ -559,7 +533,7 @@ end
 
 --- Closes calendar segments while retaining the logical foreground/title owner.
 local function close_calendar_part(boundary, previous_date, next_date, wall)
-	if _focused_app_id and type(_focused_app_started_at) == "number" then
+	if _focused_app_id then
 		local elapsed = math.max(0, boundary - _focused_app_started_at)
 		if elapsed > 0 then
 			local live = ensure_app_stats(_focused_app_id, _focused_app_started_at)
@@ -571,19 +545,13 @@ local function close_calendar_part(boundary, previous_date, next_date, wall)
 				prev_app = _focused_app_id, duration_ms = elapsed,
 			}
 		end
-		if focus_prefix then focus_prefix.closed = true end
 		_focused_app_started_at = boundary
 		focus_prefix = focus_part(next_date, _focused_app_id, boundary)
 	end
-	if _current_title and _current_title_app and type(_title_since) == "number" then
-		local elapsed = math.max(0, boundary - _title_since)
-		if elapsed > 0 then
-			local live = ensure_app_stats(_current_title_app, _title_since)
-			live.titles[_current_title].ms = live.titles[_current_title].ms + elapsed
-			local title = dated_title(previous_date, _current_title_app, _current_title, _title_since)
-			title.ms = title.ms + elapsed
-		end
-		if type(_title_entered_at) == "number" and boundary > _title_entered_at then
+	if _current_title then
+		local title = dated_title(previous_date, _current_title_app, _current_title, _title_since)
+		title.ms = title.ms + math.max(0, boundary - _title_since)
+		if boundary > _title_entered_at then
 			_pending_window_switch_events[#_pending_window_switch_events + 1] = {
 				ts = os.date("!%Y-%m-%d %H:%M:%S", math.floor(wall / MS_PER_SECOND)), date = previous_date,
 				app = _current_title_app, prev_title = _current_title, duration_ms = boundary - _title_entered_at,
@@ -622,9 +590,9 @@ local function retire_focus_prefix()
 	local part = focus_prefix
 	if not part then return end
 	part.dropped = true
-	if part.accepted > part.credited then
+	if part.accepted > 0 then
 		local day = daily_stats.app(part.date, part.app, part.started)
-		day.focus_time_ms = day.focus_time_ms + part.accepted - part.credited
+		day.focus_time_ms = day.focus_time_ms + part.accepted
 		part.credited = part.accepted
 	end
 	focus_prefix = nil
@@ -636,10 +604,9 @@ local function accept_calendar(snapshot)
 	if not mark then return end
 	local part = mark.owner
 	part.accepted = math.max(part.accepted, mark.duration)
-	if part.dropped and part.accepted > part.credited then
+	if part.dropped then
 		local day = daily_stats.app(part.date, part.app, part.started)
 		day.focus_time_ms = day.focus_time_ms + part.accepted - part.credited
-		part.credited = part.accepted
 	end
 end
 
@@ -653,7 +620,7 @@ end
 
 -- =========================================
 -- =========================================
--- ======= 2/ Initialisation ===============
+-- ======= 2/ Initialization ===============
 -- =========================================
 -- =========================================
 
@@ -673,7 +640,15 @@ local function migrate_legacy_categories()
 	end
 end
 
---- Initialises the keystats.
+--- Whether a step of the store's admission ran and was accepted.
+--- @param step function
+--- @return boolean
+local function acknowledged(step, ...)
+	local called, accepted = pcall(step, ...)
+	return called and accepted == true
+end
+
+--- Initializes the keystats.
 --- @param opts table { log_dir?, password_apps?, sqlite_path?, metrics_dir?, defer?,
 ---   persistent_sqlite? (the daemon: one long-lived sqlite3 for the synchronous writer) }
 function M.init(opts)
@@ -686,8 +661,8 @@ function M.init(opts)
 	local preferences = Preferences.snapshot()
 	if SystemMetrics then SystemMetrics.bind_event_capture(may_record, M.on_screen_lock) end
 
-	-- Initialise the underlying metrics collector if available.
-	if Metrics then Metrics.init({}) end
+	-- Initialize the underlying metrics collector.
+	Metrics.init({})
 
 	-- Set up log / SQLite directories for persistence.
 	-- Through the resolver. The old "~" fallback was not expanded by io.open —
@@ -711,7 +686,7 @@ function M.init(opts)
 
 	-- A usable writer must also acknowledge migration and actual registration.
 	_sqlite_admitted = false
-	local open_called, open_result, open_reason = false, false, "sqlite_unavailable"
+	local open_called, open_result, open_reason
 	if SqliteWriter then
 		open_called, open_result, open_reason = pcall(SqliteWriter.open_db, _sqlite_path,
 			{ persistent_child = options.persistent_sqlite == true })
@@ -719,7 +694,7 @@ function M.init(opts)
 	local sqlite_opened = open_called and open_result == true
 	-- The device id is the one of this host's by_device/ folder, which the
 	-- other drivers import; the ledger is refused, never the local store.
-	DeviceLedger.reset(SqliteWriter)
+	DeviceLedger.reset(SqliteWriter, function() return _maintenance.purged_elsewhere() end)
 	local identity = nil
 	if sqlite_opened then
 		local resolved, identity_or_reason = pcall(DeviceLedger.resolve, hostname, options.metrics_dir)
@@ -731,24 +706,18 @@ function M.init(opts)
 		end
 	end
 	_pointer.bind_fractions(_sqlite_path, _device_id)
+	-- Before the ledger starts: what a killed daemon left holds typed words.
+	_maintenance.sweep(identity and (options.metrics_dir or ConfigPaths.config("metrics")) .. "/by_device/" .. _device_id)
 	-- Verify the real device registration before any n-gram rewrite. A schema
 	-- can contain the word "linux" in an unrelated constraint and still reject
 	-- this OS; a failed transactional registration must leave keys untouched.
-	local registration_ok, registered = false, false
-	if sqlite_opened then
-		registration_ok, registered = pcall(SqliteWriter.register_device, _device_id, hostname, "linux",
-			identity and identity.os_version or "", identity and identity.host_signature or hostname)
-	end
-	local migration_ok, migrated = false, false
-	if registration_ok and registered == true then
-		migration_ok, migrated = pcall(SqliteWriter.ensure_token_encoding)
-	end
 	-- awake_ms follows Windows and macOS (keep-awake sessions); earlier
 	-- sampled uptime is cleared and the definition's first date recorded.
-	if migration_ok and migrated == true then
-		migration_ok, migrated = pcall(SqliteWriter.ensure_awake_definition, _device_id, Calendar.capture().date)
-	end
-	local sqlite_ready = migration_ok and migrated == true
+	local sqlite_ready = sqlite_opened
+		and acknowledged(SqliteWriter.register_device, _device_id, hostname, "linux",
+			identity and identity.os_version or "", identity and identity.host_signature or hostname)
+		and acknowledged(SqliteWriter.ensure_token_encoding)
+		and acknowledged(SqliteWriter.ensure_awake_definition, _device_id, Calendar.capture().date)
 	-- The ledger exporter and the at-rest text migration gate no recording:
 	-- the daemon runs them on its loop's first idle tick (options.defer), off
 	-- the boot path, since each sqlite3 query is a process of its own (about
@@ -798,42 +767,16 @@ function M.init(opts)
 		end
 	end
 
-	-- The stored encryption choice, read before the cipher is configured below:
-	-- the migration this block launches depends on which posture is in force, so
-	-- reading it afterwards would resume the wrong direction on the first start
-	-- after the user changed it.
-	_encrypt_enabled = preferences[KEY.METRICS_ENCRYPT]
-	-- The metrics vault (option « Coffre + code ») decides which envelope the
-	-- cipher writes, so it opens before the posture is pushed. A second init in
-	-- the same process keeps the keyring the first one attached.
+	-- The metrics vault decides what is sealed. A vault that exists opens once the
+	-- system's key store answers; the rows typed meanwhile wait (dispatch_flush).
+	-- A second init in the same process keeps the keyring the first one attached.
 	local Vault = require("metrics.engine.privacy.vault")
-	TransferHost.attach({ vault_opened = M.vault_opened, is_vault_sealed = M.is_vault_sealed })
+	TransferHost.attach({ vault_opened = M.vault_opened, is_vault_sealed = M.is_vault_sealed, is_enabled = M.is_enabled })
+	TextCipher.set_never_clear(preferences[KEY.METRICS_NEVER_CLEAR])
 	if not Vault.keyring() then
-		local opened, failure = pcall(Vault.open, options.metrics_dir or ConfigPaths.config("metrics"), TextCipher)
+		local opened, failure = pcall(Vault.open, options.metrics_dir or ConfigPaths.config("metrics"), TextCipher,
+			function(state) if state == "unlocked" then M.vault_opened() end end)
 		if not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
-	end
-
-	-- Push the configured posture into the cipher. Without this the cipher stayed
-	-- off while get_privacy_state() reported the manifest's value, which is the
-	-- "the box is ticked and nothing is encrypted" defect this feature replaced.
-	if _encrypt_enabled and not TextCipher.is_available() then
-		Logger.error(LOG, "At-rest encryption is configured on but unavailable — retaining ON and refusing plaintext persistence.")
-	end
-	TextCipher.set_enabled(_encrypt_enabled)
-	Roi.sync(true)
-	-- Resume only a pass a previous run left unfinished. Starting one
-	-- unconditionally would re-read every stored row at every daemon start, on
-	-- machines that may never have enabled the setting at all.
-	if sqlite_available() then
-		local mode = MigrationPlan.mode_for(_encrypt_enabled, TextCipher.vault_state())
-		local device = _device_id
-		after_admission[#after_admission + 1] = function()
-			if mode == nil or not sqlite_available() then return end
-			-- A vault pass always starts: a daemon stopped between the opening of a
-			-- vault and its first batch left no cursor to resume, and a finished
-			-- pass only reads the rows added after its cursor.
-			if mode == MigrationPlan.MODE_VAULT then TextMigration.start(mode, device) else TextMigration.resume(mode, device) end
-		end
 	end
 
 	-- The user's stored choices, applied over the manifest defaults. Here rather
@@ -850,19 +793,17 @@ function M.init(opts)
 
 	-- Custom password apps (reset then rebuild to avoid duplicates on re-init).
 	if type(options.password_apps) == "table" then
-		_secure_apps   = _default_secure_apps()
-		_password_apps = _default_password_apps()
+		_secure_apps = _default_secure_apps()
 		for _, app in ipairs(options.password_apps) do
-			_secure_apps[#_secure_apps + 1]     = app:lower()
-			_password_apps[#_password_apps + 1] = app:lower()
+			_secure_apps[#_secure_apps + 1] = app:lower()
 		end
 	end
 
 	-- Track session start in milliseconds for unit consistency.
 	_session_started_at = os.time() * 1000
 
-	Logger.success(LOG, "Keystats initialised (log_dir=%s, password_apps=%d).",
-		_log_dir, #_password_apps)
+	Logger.success(LOG, "Keystats initialised (log_dir=%s, secure_apps=%d).",
+		_log_dir, #_secure_apps)
 	-- A later init or a stop between now and the deferred tick retires these.
 	local generation = _flush_generation
 	local function run_after_admission()
@@ -898,8 +839,8 @@ local function ingest_keydown(ch, timestamp_ms, app_id, scancode, marker)
 	-- already told the burst what it does (record_physical_key).
 	local is_correction = marker == true or ch == BACKSPACE_MARKER
 	if type(timestamp_ms) == "number" then queue_session_events(_session.input(timestamp_ms, true), clock) end
-	-- Forward to the base metrics collector if available.
-	if Metrics and not is_correction then
+	-- Forward to the base metrics collector.
+	if not is_correction then
 		Metrics.on_keydown(ch, timestamp_ms)
 	end
 	-- Only text starts or keeps a typing burst (TWD-2): a correction, a new line
@@ -1025,25 +966,21 @@ record_app_key = function(app_id, ch, timestamp_ms, clock)
 	local crossed = _app_key_boundary[app_id] ~= nil and _app_key_boundary[app_id] ~= _capture_boundary
 	_app_key_boundary[app_id] = _capture_boundary
 	if not crossed and type(live.last_key_at) == "number" then
-		local elapsed = timestamp_ms - live.last_key_at
-		if elapsed > 0 then interval = math.min(elapsed, MAX_TYPING_INTERVAL_MS) end
+		interval = math.max(0, math.min(timestamp_ms - live.last_key_at, MAX_TYPING_INTERVAL_MS))
 	end
-	local has_title = _current_title and live.titles[_current_title] ~= nil
 	for _, app in ipairs({ live, dated }) do
 		app.typing_time_ms = app.typing_time_ms + interval
 		app.last_key_at = timestamp_ms
 		if ch ~= BACKSPACE_MARKER then app.keystroke_count = app.keystroke_count + 1 end
-		if has_title then
-			app.titles[_current_title] = app.titles[_current_title] or new_title_row()
-			app.titles[_current_title].c = app.titles[_current_title].c + 1
-		end
-		if type(ch) == "string" and ch ~= "" then
-			local token = TokenEncoding.event_token(ch)
-			app.ngrams[token] = (app.ngrams[token] or 0) + 1
-		end
 	end
-	live.wpm_ring[#live.wpm_ring + 1] = timestamp_ms
-	while #live.wpm_ring > WPM_RING_CAPACITY do table.remove(live.wpm_ring, 1) end
+	if _current_title and live.titles[_current_title] then
+		local title = dated_title(clock.date, app_id, _current_title, timestamp_ms)
+		title.c = title.c + 1
+	end
+	if type(ch) == "string" and ch ~= "" then
+		local token = TokenEncoding.event_token(ch)
+		dated.ngrams[token] = (dated.ngrams[token] or 0) + 1
+	end
 end
 
 --- Records one app key while retaining its capture date independently of flush.
@@ -1248,7 +1185,6 @@ end
 
 --- @param is_private boolean|nil True when `text` is PII and must be redacted.
 local function append_synthetic_events(app_id, text, source, deletes, is_private, clock)
-	assert(type(clock) == "table", "Synthetic metrics require captured input context")
 	local pending = ensure_pending(app_id, clock)
 	local dated = daily_stats.app(clock.date, app_id, clock.mono_ms)
 	-- Generated output owns its capture clock, including before the first manual
@@ -1259,9 +1195,7 @@ local function append_synthetic_events(app_id, text, source, deletes, is_private
 		pending.times[#pending.events] = at
 		pending.wall_times[#pending.events] = clock.wall_ms / MS_PER_SECOND
 		add_synthetic_ngram(dated, BACKSPACE_MARKER, source)
-		add_synthetic_ngram(_app_stats[app_id], BACKSPACE_MARKER, source)
 	end
-	if type(text) ~= "string" or text == "" then return end
 	local ok, len = pcall(utf8.len, text)
 	if not ok or not len then
 		-- A malformed sequence has no codepoints to walk, so the whole string is
@@ -1273,7 +1207,6 @@ local function append_synthetic_events(app_id, text, source, deletes, is_private
 		pending.times[#pending.events] = at
 		pending.wall_times[#pending.events] = clock.wall_ms / MS_PER_SECOND
 		add_synthetic_ngram(dated, blob, source)
-		add_synthetic_ngram(_app_stats[app_id], blob, source)
 		return
 	end
 	for _, codepoint in utf8.codes(text) do
@@ -1283,10 +1216,9 @@ local function append_synthetic_events(app_id, text, source, deletes, is_private
 		pending.times[#pending.events] = at
 		pending.wall_times[#pending.events] = clock.wall_ms / MS_PER_SECOND
 		add_synthetic_ngram(dated, char, source)
-		add_synthetic_ngram(_app_stats[app_id], char, source)
 	end
 	local last = pending.events[#pending.events]
-	if last and (RowFormat.closes_row(last[1]) or RowFormat.is_full(#pending.events)) then pending.closed = true end
+	if RowFormat.closes_row(last[1]) or RowFormat.is_full(#pending.events) then pending.closed = true end
 end
 
 --- Records a completed static-hotstring expansion for metrics parity.
@@ -1329,39 +1261,6 @@ function M.record_suggestion(app_id, kind, timestamp_ms)
 	Logger.debug(LOG, "Suggestion offered (%s).", field)
 end
 
---- Purges newly collected text while preserving cumulative numerical snapshots.
-function Roi.close_text()
-	Roi.owner.set_text_enabled(Roi.state, false)
-	for index = #Roi.pending, 1, -1 do
-		if Roi.pending[index].kind ~= "roi_snapshot" then table.remove(Roi.pending, index) end
-	end
-	-- During allocation the payload still aliases this provisional source. A
-	-- reentrant activation retires it before the writer can begin a new append.
-	-- After allocation returns, uncertain or acquired owners retain their debt.
-	if _flush_state and _flush_state.constructing == true then
-		local events = _flush_state.snapshot.buffers.roi
-		for index = #events, 1, -1 do
-			if events[index].kind ~= "roi_snapshot" then table.remove(events, index) end
-		end
-	end
-end
-
---- Applies the requested and effective cipher policy without reopening old text.
---- @param current boolean|nil Re-read canonical policy outside input callbacks.
-function Roi.sync(current)
-	local policy = require("metrics.engine.privacy.roi_policy")
-	if current == true then Roi.canonical_off = policy.current() end
-	local known_off = Roi.canonical_off == true
-	-- A refused activation with an unsettled owner must not reopen capture.
-	-- Only an off-input canonical observation after retirement can release it.
-	if current == true and Roi.activation_blocked and known_off and _encrypt_enabled == false
-		and not M.has_flush_debt() and not _flush_stopping then Roi.activation_blocked = false end
-	local enabled = not Roi.activation_blocked and policy.text_enabled(_encrypt_enabled)
-		and known_off
-	if enabled then Roi.owner.set_text_enabled(Roi.state, true) else Roi.close_text() end
-	return enabled
-end
-
 --- Transfers admitted ROI events to the same owned flush queue as other raw rows.
 function Roi.queue(clock)
 	return Roi.owner.drain(Roi.state, function(event)
@@ -1379,7 +1278,6 @@ end
 
 --- Counts only a completed expansion admitted by record_hotstring.
 function Roi.record_hotstring(app_id, trigger, replacement, timestamp_ms, is_private, clock)
-	Roi.sync()
 	Roi.owner.hotstring(Roi.state, trigger, replacement, is_private, timestamp_ms or clock.mono_ms, app_id, clock.ts)
 	Roi.queue(clock)
 end
@@ -1394,9 +1292,8 @@ end
 --- @return table|nil Portable context stamped at this observation.
 --- @return table|nil Capture clock, only after policy and identity admit the input.
 function Roi.context(context)
-	-- Cipher synchronisation must still retire pending text when another gate
-	-- refuses capture. Neither refusal may consult physical or calendar owners.
-	if not Roi.sync() or not may_record() or type(context) ~= "table" or M.is_unrecorded_app(context.app_id) then
+	-- A refusal consults neither the physical nor the calendar owners.
+	if not may_record() or type(context) ~= "table" or M.is_unrecorded_app(context.app_id) then
 		Roi.owner.discard(Roi.state)
 		return nil
 	end
@@ -1437,7 +1334,7 @@ function M.record_roi_key(key, detail, context, known_trigger)
 		pageup = "PageUp", pagedown = "PageDown", home = "Home", ["end"] = "End",
 		left = "Left", right = "Right", up = "Up", down = "Down", delete = "Delete", insert = "Delete" }
 	local mods = type(detail) == "table" and type(detail.mods) == "table" and detail.mods or {}
-	if key == "shortcut" or mods.ctrl or mods.alt or mods.meta then Roi.sync(); Roi.owner.discard(Roi.state); return false end
+	if key == "shortcut" or mods.ctrl or mods.alt or mods.meta then Roi.owner.discard(Roi.state); return false end
 	local portable, clock = Roi.context(context)
 	if not portable then return false end
 	local admitted = Roi.owner.key(Roi.state, names[key], portable, known_trigger)
@@ -1612,16 +1509,11 @@ function M.record_pointer(kind, code, value, source, at_us)
 		delta = _pointer.observe(kind, code, value, source, at_us, context)
 		if not delta then return end
 	end
+	-- A verdict read since the touch began is the one the click meets.
 	local clicks, touch_clicks = delta.clicks, 0
 	local began = delta.touch_context
-	if began ~= nil then
-		clicks = 0
-		if began and began.epoch == _verdict.epoch and may_record(true) and not M.is_unrecorded_app(began.app) then
-			touch_clicks = delta.clicks
-		elseif admitted or gesture then
-			-- A verdict read since the touch began is the one the click meets.
-			clicks = delta.clicks
-		end
+	if began and began.epoch == _verdict.epoch and may_record(true) and not M.is_unrecorded_app(began.app) then
+		clicks, touch_clicks = 0, delta.clicks
 	end
 	if touch_clicks == 0 and not admitted and not gesture then return end
 	local clock = capture_input_clock()
@@ -1805,27 +1697,20 @@ local function close_foreground(app_id, now, clock)
 	-- when the title was just reported for this same application: the daemon
 	-- always sends title-then-focus together, and clearing there would
 	-- orphan the window it just named.
-	if _current_title and type(_title_since) == "number"
-		and _current_title_app ~= nil and _current_title_app ~= app_id then
-		local owner = _app_stats[_current_title_app]
-		if owner then
-			local row = owner.titles[_current_title]
-			if row then
-				local elapsed = math.max(0, now - _title_since)
-				row.ms = row.ms + elapsed
-				local dated = dated_title(clock.date, _current_title_app, _current_title, now)
-				dated.ms = dated.ms + elapsed
-			end
-		end
+	if _current_title and _current_title_app ~= app_id then
+		local dated = dated_title(clock.date, _current_title_app, _current_title, now)
+		dated.ms = dated.ms + math.max(0, now - _title_since)
 		_current_title, _title_since, _current_title_app = nil, nil, nil
 	end
-	if _focused_app_id and type(_focused_app_started_at) == "number" then
+	if _focused_app_id then
 		local elapsed = math.max(0, now - _focused_app_started_at)
 		local previous = ensure_app_stats(_focused_app_id, _focused_app_started_at)
 		previous.focus_time_ms = previous.focus_time_ms + elapsed
 		local dated = daily_stats.app(clock.date, _focused_app_id, _focused_app_started_at)
 		dated.focus_time_ms = dated.focus_time_ms + elapsed
-		if focus_prefix then focus_prefix.closed = true end
+		-- Its time is credited just above. Kept, it would be credited again, with
+		-- the locked time, by the next retirement.
+		focus_prefix = nil
 		_pending_app_switch_events[#_pending_app_switch_events + 1] = {
 			-- The instant is UTC and the day is local, which is the convention every
 			-- other table here follows: a timestamp has to be comparable across
@@ -1867,7 +1752,7 @@ function M.on_app_focus(app_id, timestamp_ms)
 	if _focused_app_id == app_id then return end
 	-- A locked screen shows no application: remember the one the unlock returns to.
 	if _locked_foreground then
-		if _locked_foreground.app ~= app_id then _locked_foreground = { app = app_id } end
+		_locked_foreground.app = app_id
 		return
 	end
 	close_foreground(app_id, now, clock)
@@ -1891,14 +1776,16 @@ function M.on_screen_lock(locked, timestamp_ms)
 		local foreground = { app = _focused_app_id, title = _current_title, title_app = _current_title_app }
 		close_foreground(nil, timestamp_ms, clock)
 		_focused_app_id, _focused_app_started_at = nil, nil
-		_current_title, _title_since, _title_entered_at, _current_title_app = nil, nil, nil, nil
 		_locked_foreground = foreground
 		return
 	end
 	local foreground = _locked_foreground
 	_locked_foreground = nil
-	if foreground.title then M.set_window_title(foreground.title_app, foreground.title, timestamp_ms) end
-	if foreground.app then M.on_app_focus(foreground.app, timestamp_ms) end
+	-- The title reported last may be that of a window the lock screen replaced.
+	if foreground.title and foreground.title_app == (foreground.app or foreground.title_app) then
+		M.set_window_title(foreground.title_app, foreground.title, timestamp_ms)
+	end
+	M.on_app_focus(foreground.app, timestamp_ms)
 end
 
 --- Returns per-app statistics.
@@ -1907,30 +1794,30 @@ function M.get_app_stats()
 	local result = {}
 	local now = observe_calendar().mono_ms
 	for app_id, stats in pairs(_app_stats) do
-		local focus_time_ms = stats.focus_time_ms or 0
+		local focus_time_ms = stats.focus_time_ms
 		local physical_scancodes = {}
-		for code, count in pairs(stats.physical_scancodes or {}) do physical_scancodes[code] = count end
-		if app_id == _focused_app_id and type(_focused_app_started_at) == "number" then
+		for code, count in pairs(stats.physical_scancodes) do physical_scancodes[code] = count end
+		if app_id == _focused_app_id then
 			focus_time_ms = focus_time_ms + math.max(0, now - _focused_app_started_at)
 		end
 		result[app_id] = {
 			keystrokes = stats.keystroke_count,
 			first_seen = stats.first_seen,
-			typing_time_ms = stats.typing_time_ms or 0,
+			typing_time_ms = stats.typing_time_ms,
 			focus_time_ms  = focus_time_ms,
-			hs_chars       = stats.hs_chars or 0,
-			hs_triggers    = stats.hs_triggers or 0,
-			hs_input_chars = stats.hs_input_chars or 0,
-			llm_chars = stats.llm_chars or 0,
-			llm_triggers = stats.llm_triggers or 0,
-			llm_input_chars = stats.llm_input_chars or 0,
+			hs_chars       = stats.hs_chars,
+			hs_triggers    = stats.hs_triggers,
+			hs_input_chars = stats.hs_input_chars,
+			llm_chars = stats.llm_chars,
+			llm_triggers = stats.llm_triggers,
+			llm_input_chars = stats.llm_input_chars,
 			-- Named here as well as in the accumulator and the flush. This
 			-- projection is the boundary the flush reads, and a field the
 			-- accumulator increments but this does not copy is lost between the
 			-- two with nothing to show for it — which is precisely how the three
 			-- LLM counters above spent their existence.
-			hs_suggested = stats.hs_suggested or 0,
-			llm_suggested = stats.llm_suggested or 0,
+			hs_suggested = stats.hs_suggested,
+			llm_suggested = stats.llm_suggested,
 			physical_scancodes = physical_scancodes,
 		}
 	end
@@ -1940,8 +1827,7 @@ end
 --- Projects only the fields that own SQLite deltas and live n-gram overlays.
 local function project_day(stats, date, app, clock)
 	local focus = stats.focus_time_ms
-	if focus_prefix and not focus_prefix.closed and not focus_prefix.dropped
-		and focus_prefix.date == date and focus_prefix.app == app then
+	if focus_prefix and focus_prefix.date == date and focus_prefix.app == app then
 		focus = focus + math.max(0, clock.mono_ms - focus_prefix.started)
 	end
 	return {
@@ -1960,7 +1846,7 @@ end
 local function snapshot_calendar(clock)
 	clock = observe_calendar(clock)
 	-- A foreground interval is data even before its first character.
-	if focus_prefix and not focus_prefix.closed and not focus_prefix.dropped then
+	if focus_prefix then
 		daily_stats.app(focus_prefix.date, focus_prefix.app, focus_prefix.started)
 	end
 	local snapshot = daily_stats.snapshot(function(stats, date, app) return project_day(stats, date, app, clock) end)
@@ -2026,14 +1912,9 @@ function M.forget_manifest()
 	return true
 end
 
---- The dashboard's reset control: the cached projection, and Ergopti Studio's
---- saved « My typing » read, derived from the same store (Windows retires both
---- on the same reset).
----
---- The reset clears the filters and expects the next payload to be a clean
---- rebuild. Linux answered nothing at all, so the button reset the page and
---- left the backend serving the same cached manifest it had before — the one
---- visible symptom being that a reset changed nothing.
+--- The dashboard's reset control: forgets the cached projection and Ergopti
+--- Studio's saved « My typing » read, so the next payload is a clean rebuild
+--- (Windows retires both on the same reset).
 --- @return boolean True once neither remains.
 function M.clear_cache()
 	if not M.forget_manifest() then return false end
@@ -2354,8 +2235,7 @@ settle_capture_policy = function()
 		_focused_app_id, _focused_app_started_at = nil, nil
 		_current_title, _title_since, _title_entered_at, _current_title_app = nil, nil, nil, nil
 		if _locked_foreground then _locked_foreground = {} end
-		observe_calendar()
-		return false
+		return
 	end
 	observe_calendar()
 	return true
@@ -2396,23 +2276,21 @@ function M.record_hold(app_id, scancode, held_ms)
 	local duration = tonumber(held_ms)
 	if not code or not duration or code <= 0 or duration < 0 then return end
 
-	local live, dated = app_pair(app_id, nil)
-	for _, app in ipairs({ live, dated }) do
-		local row = app.kc_hold[code]
-		if not row then
-			row = { sum_ms = 0, count = 0, max_ms = 0, tap_count = 0, hold_count = 0 }
-			app.kc_hold[code] = row
-		end
-		row.sum_ms = row.sum_ms + duration
-		row.count = row.count + 1
-		if duration > row.max_ms then row.max_ms = duration end
-		local threshold = tap_hold_threshold_ms()
-		if threshold then
-			if duration >= threshold then
-				row.hold_count = row.hold_count + 1
-			else
-				row.tap_count = row.tap_count + 1
-			end
+	local _, dated = app_pair(app_id, nil)
+	local row = dated.kc_hold[code]
+	if not row then
+		row = { sum_ms = 0, count = 0, max_ms = 0, tap_count = 0, hold_count = 0 }
+		dated.kc_hold[code] = row
+	end
+	row.sum_ms = row.sum_ms + duration
+	row.count = row.count + 1
+	row.max_ms = math.max(row.max_ms, duration)
+	local threshold = tap_hold_threshold_ms()
+	if threshold then
+		if duration >= threshold then
+			row.hold_count = row.hold_count + 1
+		else
+			row.tap_count = row.tap_count + 1
 		end
 	end
 end
@@ -2443,7 +2321,7 @@ function M.set_window_title(app_id, title, timestamp_ms)
 		_locked_foreground.title, _locked_foreground.title_app = title ~= "" and title or nil, app_id
 		return
 	end
-	local owner_app = _current_title_app or app_id
+	local owner_app = _current_title_app
 	if _current_title and type(_title_entered_at) == "number" and type(title) == "string" and title ~= ""
 		and title ~= _current_title and not M.is_unrecorded_app(owner_app) and not M.is_unrecorded_app(app_id) then
 		_pending_window_switch_events[#_pending_window_switch_events + 1] = {
@@ -2458,17 +2336,9 @@ function M.set_window_title(app_id, title, timestamp_ms)
 	-- while recording was allowed, and the incoming application's titles
 	-- table has no such row, so closing there credits nothing. It used to
 	-- run before the gate above, crediting forbidden time on flush.
-	if _current_title and type(_title_since) == "number" then
-		local owner = _app_stats[_current_title_app or app_id]
-		if owner then
-			local row = owner.titles[_current_title]
-			if row then
-				local elapsed = math.max(0, now - _title_since)
-				row.ms = row.ms + elapsed
-				local dated = dated_title(clock.date, _current_title_app or app_id, _current_title, now)
-				dated.ms = dated.ms + elapsed
-			end
-		end
+	if _current_title then
+		local dated = dated_title(clock.date, _current_title_app, _current_title, now)
+		dated.ms = dated.ms + math.max(0, now - _title_since)
 	end
 
 	if type(title) ~= "string" or title == "" then
@@ -2476,9 +2346,7 @@ function M.set_window_title(app_id, title, timestamp_ms)
 		return
 	end
 
-	local app = ensure_app_stats(app_id, now)
-	app.titles[title] = app.titles[title] or new_title_row()
-	dated_title(clock.date, app_id, title, now)
+	ensure_app_stats(app_id, now).titles[title] = true
 	if title ~= _current_title then _title_entered_at = now end
 	_current_title = title
 	_title_since = now
@@ -2525,7 +2393,7 @@ function M.set_script_paused(paused)
 	end
 	if _script_paused == paused then return end
 	_script_paused = paused
-	if paused then _live = new_live_tracker() end
+	_live = new_live_tracker()
 	settle_capture_policy()
 	Logger.info(LOG, "Metrics collection %s with the driver.", paused and "paused" or "resumed")
 end
@@ -2541,7 +2409,7 @@ function M.set_enabled(enabled)
 		return false
 	end
 	_enabled = wanted
-	if not wanted then _live = new_live_tracker() end
+	if not wanted then _live = new_live_tracker(); _maintenance.sweep() end
 	settle_capture_policy()
 	Logger.debug(LOG, "Metrics collection: %s.", tostring(_enabled))
 	return true
@@ -2597,11 +2465,10 @@ end
 --- scope that still owes a rollback holds the preferences; the click then
 --- changes nothing, and it must not do so silently.
 --- @param label string Filter name for the log.
---- @return boolean
+--- @return boolean|nil True when admitted.
 local function admit_filter_change(label)
 	if Preferences.admit() then return true end
 	Logger.error(LOG, "%s filter change refused: a metrics configuration transaction still owns the preferences. Nothing was changed.", label)
-	return false
 end
 
 --- Toggles the private-browsing filter.
@@ -2686,63 +2553,21 @@ function M.set_system_auth_filter_enabled(enabled)
 	return true
 end
 
---- Toggles at-rest encryption of the typed-text columns.
---- Refuses to report success when no key can be derived on this machine: a
---- setting that claims to encrypt and does not is the defect this replaced.
---- @param enabled boolean
---- @return boolean The posture actually in force after the call.
-function M.set_encrypt_enabled(enabled)
-	local want = (enabled == true)
-	if not want and TextCipher.vault_state() ~= "absent" then
-		Logger.warn(LOG, "At-rest encryption stays on: this device's metrics have a vault.")
-		return true
-	end
-	-- The version 1 option does not seal word candidates; a vault does
-	if want and TextCipher.vault_state() == "absent" then Roi.activation_blocked = true; Roi.close_text() end
-	if M.has_flush_debt() or _flush_stopping then return false end
-	if not Preferences.admit() then return false end
-	if want and not TextCipher.is_available() then
-		Logger.error(LOG, "At-rest encryption requested but no key can be derived — keeping the current posture.")
-		Roi.sync(true)
-		return false
-	end
-	if not store_bool(KEY.METRICS_ENCRYPT, want) then
-		Logger.error(LOG, "At-rest encryption state was not persisted — it was not changed.")
-		Roi.sync(true)
-		return false
-	end
-	local changed = (want ~= _encrypt_enabled)
-	_encrypt_enabled = want
-	-- The cipher is flipped BEFORE the migration starts: encrypt() returns the
-	-- plaintext untouched while the toggle is off, so an encrypting pass launched
-	-- first would convert nothing and report success.
-	TextCipher.set_enabled(want)
-	Roi.sync(true)
-	-- Persisted like its siblings. This one matters most of the three: a user who
-	-- turned encryption ON and found it off after a reboot would have a database
-	-- half encrypted and half not, with nothing saying when the posture changed.
-	Logger.debug(LOG, "At-rest encryption: %s.", tostring(_encrypt_enabled))
-	if changed then M.migrate_stored_text() end
-	return _encrypt_enabled
-end
-
---- Starts (or resumes) the conversion of rows written before the current
---- posture. Idempotent: a pass over an already-converted table skips every row.
+--- Starts (or resumes) the sealing of the rows stored before the vault opened.
+--- Idempotent: a pass over sealed rows skips every one.
 --- @return boolean True when a pass is in flight.
 function M.migrate_stored_text()
 	if M.has_flush_debt() or _flush_stopping or not sqlite_available() then return false end
 	if not Preferences.admit() then return false end
 	TextMigration.cancel()
-	local mode = MigrationPlan.mode_for(_encrypt_enabled, TextCipher.vault_state())
-	return mode ~= nil and TextMigration.start(mode, _device_id)
+	return TextMigration.start(_device_id)
 end
 
---- Applies a vault that was just created or opened: typed text may be collected
---- again under it, and the rows stored before it are sealed.
+--- Applies a vault that was just created or opened: the rows stored before it are
+--- sealed. A finished pass only reads the rows added after its cursor.
 function M.vault_opened()
-	Roi.activation_blocked = false
-	Roi.sync(true)
 	VaultPass.request(M.migrate_stored_text)
+	DeviceLedger.vault_opened()
 end
 
 --- Whether no stored row of this device is left outside the vault, in the
@@ -2758,6 +2583,7 @@ end
 --- the daemon where that cost would be felt as input lag.
 function M.pump_migration()
 	if M.has_flush_debt() or not sqlite_available() then return end
+	TransferHost.service().keeper.tick()
 	VaultPass.retry(M.migrate_stored_text)
 	TextMigration.pump()
 end
@@ -2791,12 +2617,6 @@ function M.cancel_migration()
 	TextMigration.cancel()
 end
 
---- Returns whether at-rest encryption is active.
---- @return boolean
-function M.is_encrypt_enabled()
-	return _encrypt_enabled
-end
-
 --- Captures configuration without transient focus state or historical data.
 --- @return table|nil Detached posture; nil during conversion, owned flush or shutdown.
 function M.configuration_snapshot()
@@ -2810,8 +2630,6 @@ function M.configuration_snapshot()
 		private_filter_enabled = _private_filter_enabled,
 		secure_filter_enabled = _secure_filter_enabled,
 		system_auth_filter_enabled = _system_auth_filter_enabled,
-		encrypt = _encrypt_enabled,
-		cipher_enabled = TextCipher.is_enabled(),
 		disabled_apps = M.get_disabled_apps(),
 	}
 end
@@ -2821,43 +2639,25 @@ end
 --- @param candidate table Configuration snapshot to apply or restore.
 --- @return boolean acknowledged
 function M.apply_configuration(candidate)
-	if type(candidate) == "table" and (candidate.encrypt == true or candidate.cipher_enabled == true)
-		and TextCipher.vault_state() == "absent" then
-		Roi.activation_blocked = true
-		Roi.close_text()
-	end
 	if M.has_flush_debt() or _flush_stopping then return false end
 	if type(candidate) ~= "table" or TextMigration.is_running() then return false end
 	for _, key in ipairs({ LEAF.ENABLED, LEAF.PRIVATE_FILTER_ENABLED, LEAF.SECURE_FILTER_ENABLED,
-		LEAF.SYSTEM_AUTH_FILTER_ENABLED, LEAF.ENCRYPT, "cipher_enabled" }) do
+		LEAF.SYSTEM_AUTH_FILTER_ENABLED }) do
 		if type(candidate[key]) ~= "boolean" then return false end
 	end
 	if type(candidate.disabled_apps) ~= "table" then return false end
 	for _, app in ipairs(candidate.disabled_apps) do
 		if type(app) ~= "string" then return false end
 	end
-	-- A vault stays on whatever a restored or recommended configuration says
-	if TextCipher.vault_state() == "absent" and TextCipher.is_enabled() ~= candidate.cipher_enabled then
-		if candidate.cipher_enabled and not TextCipher.is_available() then
-			Logger.error(LOG, "Collector configuration requires an unavailable cipher.")
-			return false
-		end
-		local called, acknowledged = pcall(TextCipher.set_enabled, candidate.cipher_enabled)
-		if not called or acknowledged ~= true or TextCipher.is_enabled() ~= candidate.cipher_enabled then
-			Logger.error(LOG, "Collector configuration cipher transition was not acknowledged.")
-			return false
-		end
-	end
 	_enabled = candidate.enabled
 	_private_filter_enabled = candidate.private_filter_enabled
 	_secure_filter_enabled = candidate.secure_filter_enabled
 	_system_auth_filter_enabled = candidate.system_auth_filter_enabled
-	_encrypt_enabled = candidate.encrypt
-	Roi.sync(true)
 	_disabled_list = {}
 	for index, app in ipairs(candidate.disabled_apps) do _disabled_list[index] = app end
 	_disabled_apps = exclusion_set(_disabled_list)
 	settle_capture_policy()
+	if not _enabled then _maintenance.sweep() end
 	Logger.debug(LOG, "Collector configuration applied without historical conversion.")
 	return true
 end
@@ -2871,7 +2671,6 @@ function M.get_privacy_state()
 		private_filter_enabled     = _private_filter_enabled,
 		secure_filter_enabled      = _secure_filter_enabled,
 		system_auth_filter_enabled = _system_auth_filter_enabled,
-		encrypt                    = _encrypt_enabled or TextCipher.vault_state() ~= "absent",
 		vault                      = TextCipher.vault_state(),
 		private_window             = _verdict.private_window,
 		secure_field               = _verdict.secure_field,
@@ -2890,12 +2689,8 @@ end
 --- All timestamps in milliseconds for unit consistency.
 --- @return table
 function M.export_session()
-	local stats = { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 }
-	local wpm = 0.0
-	if Metrics then
-		stats = Metrics.get_session_stats()
-		wpm   = Metrics.get_wpm(Monotonic.now_ms())
-	end
+	local stats = Metrics.get_session_stats()
+	local wpm   = Metrics.get_wpm(Monotonic.now_ms())
 	local apps  = M.get_app_stats()
 
 	return {
@@ -2944,7 +2739,7 @@ local function encode_open_walk(contexts)
 	local function cursor(value, fields)
 		if type(value) ~= "table" then return "null" end
 		local parts = {}
-		for index, field in ipairs(fields) do parts[index] = Json.encode(value[field] or 0) end
+		for index, field in ipairs(fields) do parts[index] = Json.encode(value[field]) end
 		return "[" .. table.concat(parts, ",") .. "]"
 	end
 	local records = {}
@@ -2994,14 +2789,14 @@ decode_open_walk = function(encoded)
 	return contexts
 end
 
---- Composes one immutable snapshot without advancing public watermarks.
+--- Composes one immutable snapshot without advancing public watermarks. An
+--- aggregate that cannot be derived raises, and dispatch_flush keeps the source:
+--- the replayable stream is the source of truth, never lost with its derivation.
 local function capture_flush()
-	Roi.sync(true)
 	local clock = observe_calendar()
 	local date = clock.date
 	local calendar_snapshot = snapshot_calendar(clock)
-	local payload = { raw = { typing = {}, hotstrings = {}, shortcuts = {}, switches = {}, llm = {}, windows = {},
-		sessions = {}, system = {}, media = {}, network = {}, clipboard = {}, window_topo = {}, av = {}, roi = {} }, upserts = {} }
+	local payload = { upserts = {} }
 	local add = setmetatable({}, { __index = function(_, kind)
 		return function(_, ...)
 			payload.upserts[#payload.upserts + 1] = { kind = kind, args = copy_flush_value({ ... }) }
@@ -3013,16 +2808,8 @@ local function capture_flush()
 		llm = _pending_llm_events, windows = _pending_window_switch_events, sessions = _pending_session_events,
 		network = _raw_pending.network, clipboard = _clipboard.pending, roi = Roi.pending,
 		window_topo = _raw_pending.window_topo, av = _raw_pending.av,
-		system = _pending_system_events, media = _pending_media_events,
+		system = _pending_system_events, media = {},
 	}
-	local _pending_typing_events, _pending_hotstring_events = buffers.typing, buffers.hotstrings
-	local _pending_shortcut_events, _pending_app_switch_events = buffers.shortcuts, buffers.switches
-	local _pending_llm_events = buffers.llm
-	local _pending_clipboard_events = buffers.clipboard
-	local _pending_window_switch_events = buffers.windows
-	local _pending_session_events = buffers.sessions
-	local _pending_system_events = buffers.system
-	local _pending_media_events = buffers.media
 	local _flushed_app_totals = copy_flush_value(_flushed_app_totals)
 	local _flushed_app_titles = copy_flush_value(_flushed_app_titles)
 	local _flushed_app_holds = copy_flush_value(_flushed_app_holds)
@@ -3042,82 +2829,59 @@ local function capture_flush()
 	-- Producer captures retain elapsed stamps and matching wall instants. The
 	-- histogram therefore keeps the input hour even when flush is delayed or
 	-- the native wall offset changes while the stream remains buffered.
-	for app_id, stream in pairs(_pending_typing_events) do
+	for app_id, stream in pairs(buffers.typing) do
 		for _, pending in ipairs(stream.runs) do
 			local date = pending.date
 			-- Pointer activity alone is a row too, with no text, as macOS flushes it.
 			local mouse = pending.mouse
-			if #pending.events > 0 or mouse then
-				local distance = 0
-				if mouse then
-					pointer_fractions[date] = pointer_fractions[date] or {}
-					local exact = mouse.distance + (pointer_fractions[date][app_id] or 0)
-					distance = math.floor(exact)
-					pointer_fractions[date][app_id] = exact - distance
-				end
-				local total_time_ms = 0
-				for _, event in ipairs(pending.events) do total_time_ms = total_time_ms + (event[2] or 0) end
-				typing_batch[#typing_batch + 1] = {
-					ts = pending.ts, date = date, app = dashboard_app_name(app_id),
-					layout = pending.layout,
-					text = table.concat(pending.text),
-					wpm = SharedMetrics.compute_wpm_from_events(#pending.events, total_time_ms),
-					events_json = _to_json(pending.events, _meta_objects),
-					mouse_clicks = mouse and mouse.clicks or 0,
-					mouse_scrolls = mouse and mouse.scrolls or 0,
-					mouse_distance_px = distance,
-				}
+			local distance = 0
+			if mouse then
+				pointer_fractions[date] = pointer_fractions[date] or {}
+				local exact = mouse.distance + (pointer_fractions[date][app_id] or 0)
+				distance = math.floor(exact)
+				pointer_fractions[date][app_id] = exact - distance
 			end
+			local total_time_ms = 0
+			for _, event in ipairs(pending.events) do total_time_ms = total_time_ms + event[2] end
+			typing_batch[#typing_batch + 1] = {
+				ts = pending.ts, date = date, app = dashboard_app_name(app_id),
+				layout = pending.layout,
+				text = table.concat(pending.text),
+				wpm = SharedMetrics.compute_wpm_from_events(#pending.events, total_time_ms),
+				events_json = _to_json(pending.events, _meta_objects),
+				mouse_clicks = mouse and mouse.clicks or 0,
+				mouse_scrolls = mouse and mouse.scrolls or 0,
+				mouse_distance_px = distance,
+			}
 			if #pending.events > 0 then
 				walker_contexts[app_id] = walker_contexts[app_id] or {}
 				if pending.after_exclusion then
-					local ok_settle, settled = pcall(AggregateWalker.settle, walker_contexts[app_id], nil, ngram_batch, true)
-					if not ok_settle then
-						return nil, "Typing aggregate settlement failed; pending source remains unacknowledged"
-					end
-					ngram_batch = settled
+					ngram_batch = AggregateWalker.settle(walker_contexts[app_id], nil, ngram_batch, true)
 				end
-				local ok_walk, walked = pcall(AggregateWalker.walk,
+				ngram_batch = AggregateWalker.walk(
 					pending.events, date, dashboard_app_name(app_id), ngram_batch,
 					{ times = pending.times, wall_times = pending.wall_times,
 						layout = pending.layout, physical_layout = pending.layout }, walker_contexts[app_id])
-				if ok_walk then
-					ngram_batch = walked
-				else
-					-- Loudly, and without taking the raw events down with it: the
-					-- replayable stream is the source of truth and the aggregates are
-					-- derived from it, so losing the derivation must never lose the source.
-					return nil, "Typing aggregate derivation failed; pending source remains unacknowledged"
-				end
 			end
-		end	end
+		end
+	end
 	-- What each context still holds is credited once its own gap has passed,
 	-- and all of it on a new day or at shutdown, so a session ends where the
 	-- user stopped rather than where a flush happened to land.
 	local now_ms = math.floor(Monotonic.now_ms())
 	for _, context in pairs(walker_contexts) do
-		local ok_settle, settled = pcall(AggregateWalker.settle, context, now_ms, ngram_batch,
+		ngram_batch = AggregateWalker.settle(context, now_ms, ngram_batch,
 			_flush_stopping or (context.date ~= nil and context.date ~= date))
-		if not ok_settle then
-			return nil, "Typing aggregate settlement failed; pending source remains unacknowledged"
-		end
-		ngram_batch = settled
 	end
 	-- The sessions and bursts a crashed process left open ended with it: each is
 	-- credited once, to its own day, and this flush's COMMIT clears the record.
-	local recovered = _recovered_walks
-	for _, context in ipairs(recovered or {}) do
-		local ok_recover, credited = pcall(AggregateWalker.settle, copy_flush_value(context), nil, ngram_batch, true)
-		if not ok_recover then
-			return nil, "Recovered open session settlement failed; its record remains retained"
-		end
-		ngram_batch = credited
+	for _, context in ipairs(_recovered_walks or {}) do
+		ngram_batch = AggregateWalker.settle(copy_flush_value(context), nil, ngram_batch, true)
 	end
 	-- What stays open after this flush is recorded in the same transaction, so a
 	-- crash before the next one no longer loses the session in progress.
 	local open_walk = encode_open_walk(walker_contexts)
 	if open_walk ~= _persisted_open_walk then add.open_walk(_device_id, open_walk) end
-	payload.raw.typing = typing_batch
 	if ngram_batch then
 		for _, group in ipairs(AggregateWalker.batches_for_writer(ngram_batch)) do
 			add.ngrams(_device_id, group.date, group.app, group.ngrams, group.table_name)
@@ -3130,40 +2894,12 @@ local function capture_flush()
 			for _, row in ipairs(rows) do add[assert(methods[family])](_device_id, row) end
 		end
 	end
-	if #_pending_hotstring_events > 0 then
-		payload.raw.hotstrings = _pending_hotstring_events
-		_pending_hotstring_events = {}
-	end
-	if #_pending_shortcut_events > 0 then
-		payload.raw.shortcuts = _pending_shortcut_events
-		_pending_shortcut_events = {}
-	end
-	payload.raw.roi = buffers.roi
-	payload.raw.network = buffers.network
-	if #_pending_clipboard_events > 0 then
-		payload.raw.clipboard = _pending_clipboard_events
-		_pending_clipboard_events = {}
-	end
-	payload.raw.window_topo, payload.raw.av = buffers.window_topo, buffers.av
-	if #_pending_llm_events > 0 then
-		payload.raw.llm = _pending_llm_events
-		_pending_llm_events = {}
-	end
-	if #_pending_window_switch_events > 0 then
-		payload.raw.windows = _pending_window_switch_events
-		_pending_window_switch_events = {}
-	end
-	if #_pending_session_events > 0 then
-		payload.raw.sessions = _pending_session_events
-		_pending_session_events = {}
-	end
-	if #_pending_system_events > 0 then
-		payload.raw.system = _pending_system_events
-		_pending_system_events = {}
-	end
+	payload.raw = { typing = typing_batch, hotstrings = buffers.hotstrings, shortcuts = buffers.shortcuts,
+		switches = buffers.switches, llm = buffers.llm, windows = buffers.windows, sessions = buffers.sessions,
+		system = buffers.system, media = {}, network = buffers.network, clipboard = buffers.clipboard,
+		window_topo = buffers.window_topo, av = buffers.av, roi = buffers.roi }
 	-- Media waits for a database whose media store was admitted; until then it
 	-- stays pending, and the wait is said once.
-	buffers.media = {}
 	if #_pending_media_events > 0 then
 		if SqliteWriter.media_available() == true then
 			payload.raw.media = _pending_media_events
@@ -3183,26 +2919,23 @@ local function capture_flush()
 		for _, day in pairs(system_snapshot.values) do add.system_day(_device_id, day) end
 	end
 
-	if #_pending_app_switch_events > 0 then
-		-- Count the transitions from this exact immutable raw snapshot. Its
-		-- source remains retained until the whole transaction is acknowledged.
-		local transitions = {}
-		for _, event in ipairs(_pending_app_switch_events) do
-			-- A midnight interval closure has no destination and is not a switch.
-			if type(event.next_app) == "string" and event.next_app ~= "" then
-				local key = event.date .. "\1" .. event.prev_app .. "\1" .. event.next_app
-				local row = transitions[key]
-				if not row then
-					row = { date = event.date, app_from = event.prev_app, app_to = event.next_app, count = 0 }
-					transitions[key] = row
-				end
-				row.count = row.count + 1
+	-- Count the transitions from this exact immutable raw snapshot. Its source
+	-- remains retained until the whole transaction is acknowledged.
+	local transitions = {}
+	for _, event in ipairs(buffers.switches) do
+		-- A midnight interval closure has no destination and is not a switch.
+		if type(event.next_app) == "string" and event.next_app ~= "" then
+			-- A date has one length, so it needs no separator.
+			local key = event.date .. event.prev_app .. "\1" .. event.next_app
+			local row = transitions[key]
+			if not row then
+				row = { date = event.date, app_from = event.prev_app, app_to = event.next_app, count = 0 }
+				transitions[key] = row
 			end
+			row.count = row.count + 1
 		end
-		payload.raw.switches = _pending_app_switch_events
-		_pending_app_switch_events = {}
-		for _, row in pairs(transitions) do add.switch_to(_device_id, row) end
 	end
+	for _, row in pairs(transitions) do add.switch_to(_device_id, row) end
 
 	-- 2. Upsert only new per-app daily aggregate values.
 	for date, apps in pairs(calendar_snapshot.values) do
@@ -3230,7 +2963,7 @@ local function capture_flush()
 			local flushed_holds = _flushed_app_holds[date][app_id] or {}
 			for code, row in pairs(app_stats.kc_hold or {}) do
 				local before = flushed_holds[code]
-					or { sum_ms = 0, count = 0, max_ms = 0, tap_count = 0, hold_count = 0 }
+					or { sum_ms = 0, count = 0, tap_count = 0, hold_count = 0 }
 				local delta_count = math.max(0, row.count - before.count)
 				if delta_count > 0 then
 					add.kc_hold(_device_id, {
@@ -3245,7 +2978,7 @@ local function capture_flush()
 					})
 				end
 				flushed_holds[code] = {
-					sum_ms = row.sum_ms, count = row.count, max_ms = row.max_ms,
+					sum_ms = row.sum_ms, count = row.count,
 					tap_count = row.tap_count, hold_count = row.hold_count,
 				}
 			end
@@ -3257,15 +2990,15 @@ local function capture_flush()
 			local flushed_titles = _flushed_app_titles[date][app_id] or {}
 			for title, row in pairs(app_stats.titles or {}) do
 				local before = flushed_titles[title] or { c = 0, ms = 0 }
-				local delta_c = math.max(0, (row.c or 0) - before.c)
-				local delta_ms = math.max(0, (row.ms or 0) - before.ms)
+				local delta_c = math.max(0, row.c - before.c)
+				local delta_ms = math.max(0, row.ms - before.ms)
 				if delta_c > 0 or delta_ms > 0 then
 					add.title(_device_id, {
 						date = date, app = app_name, title = title,
 						c = delta_c, ms = delta_ms,
 					})
 				end
-				flushed_titles[title] = { c = row.c or 0, ms = row.ms or 0 }
+				flushed_titles[title] = { c = row.c, ms = row.ms }
 			end
 			_flushed_app_titles[date][app_id] = flushed_titles
 		end
@@ -3309,7 +3042,7 @@ local function capture_flush()
 		watermarks = {
 			totals = _flushed_app_totals, titles = _flushed_app_titles, holds = _flushed_app_holds,
 			ngrams = _flushed_app_ngrams, scancodes = _flushed_app_scancodes, sources = _flushed_app_sources,
-			walker = walker_contexts, open_walk = open_walk, recovered = recovered ~= nil,
+			walker = walker_contexts, open_walk = open_walk,
 			pointer_fractions = pointer_fractions,
 		},
 	}
@@ -3384,7 +3117,7 @@ function M.pump_flush()
 			_pointer.commit_fractions(marks.pointer_fractions)
 			_walker_contexts = marks.walker
 			_persisted_open_walk = marks.open_walk
-			if marks.recovered then _recovered_walks = nil end
+			_recovered_walks = nil
 			_projection_cache = { manifest = {}, today = {} }
 			_last_flush_committed, _flush_state = true, nil
 			-- Committed rows wait for the ledger's next bounded export.
@@ -3419,6 +3152,7 @@ local function restore_flush_buffers(buffers)
 				for _, field in ipairs({ "text", "events", "times", "wall_times" }) do
 					tail[field] = prepend(tail[field], head[field])
 				end
+				tail.closed = head.closed
 				if head.mouse then
 					local mouse = tail.mouse or { clicks = 0, scrolls = 0, distance = 0 }
 					for _, field in ipairs({ "clicks", "scrolls", "distance" }) do mouse[field] = mouse[field] + head.mouse[field] end
@@ -3438,14 +3172,6 @@ local function restore_flush_buffers(buffers)
 	_raw_pending.window_topo = prepend(buffers.window_topo, _raw_pending.window_topo)
 	_raw_pending.av = prepend(buffers.av, _raw_pending.av)
 	_clipboard.pending = prepend(buffers.clipboard, _clipboard.pending)
-	-- A reentrant activation can retire text while this source is detached.
-	-- Nil acquisition owns no append: purge before clearing the reservation or
-	-- a subsequent known-OFF observation would resurrect the revoked source.
-	if not Roi.sync(true) then
-		for index = #buffers.roi, 1, -1 do
-			if buffers.roi[index].kind ~= "roi_snapshot" then table.remove(buffers.roi, index) end
-		end
-	end
 	Roi.pending = prepend(buffers.roi, Roi.pending)
 	_pending_window_switch_events = prepend(buffers.windows, _pending_window_switch_events)
 	_pending_session_events = prepend(buffers.sessions, _pending_session_events)
@@ -3467,10 +3193,14 @@ local function dispatch_flush(periodic)
 		warn_flush_unavailable()
 		return false
 	end
+	-- The key store of the system answers in a moment: until then the rows wait in
+	-- memory, and the last flush of the daemon does not
+	if TextCipher.is_waiting(_flush_stopping) then return false end
+	if not TextCipher.is_enabled() then VaultPass.recording_in_clear() end
 	local held = periodic == true and not _flush_stopping
 		and OpenRows.hold(_pending_typing_events, Monotonic.now_ms()) or {}
-	local captured, snapshot, reason = pcall(capture_flush)
-	if not captured or not snapshot then
+	local captured, snapshot = pcall(capture_flush)
+	if not captured then
 		OpenRows.reinstall(_pending_typing_events, held)
 		Logger.error(LOG, "SQLite flush preparation refused; pending source remains retained.")
 		return false
@@ -3503,9 +3233,8 @@ local function dispatch_flush(periodic)
 	_pending_system_events = {}
 	-- Media left out of this flush (no media store yet) stays pending.
 	if #payload.raw.media > 0 then _pending_media_events = {} end
-	state.constructing = true
+	if _maintenance.request and _maintenance.request.tombstone then _maintenance.tombstone_only(snapshot) end
 	local called, operation = pcall(SqliteWriter.start_flush, _device_id, payload)
-	state.constructing = false
 	if not called then
 		Logger.error(LOG, "SQLite dispatch raised; uncertain ownership and source remain retained.")
 		return false
@@ -3522,13 +3251,15 @@ local function dispatch_flush(periodic)
 	return M.pump_flush()
 end
 
+--- Writes the session summary beside the logs.
+--- @return boolean|nil True once it is saved.
 local function flush_json()
 	local date = os.date("%Y-%m-%d")
 	-- A summary is useful while SQLite is unavailable, but it contains neither
 	-- raw rows nor complete daily aggregates. Its ACK cannot consume SQL source.
 	if not _log_dir then
 		Logger.warn(LOG, "flush(): no log directory configured.")
-		return false
+		return
 	end
 
 	os.execute(string.format("%s -p %s 2>/dev/null", SystemCommands.path("mkdir"), TextUtils.shell_quote(_log_dir)))
@@ -3539,17 +3270,17 @@ local function flush_json()
 	local previous, status, read_err = FileSystem.read_with_status(path)
 	if status ~= "ok" and status ~= "absent" then
 		Logger.error(LOG, "flush(): cannot read the previous summary at '%s' — %s.", path, tostring(read_err or status))
-		return false
+		return
 	end
 	local json, export_err = M.export_json()
 	if not json then
 		Logger.error(LOG, "flush(): cannot encode session summary — %s.", tostring(export_err))
-		return false
+		return
 	end
 	local written, write_err = FileSystem.write_if_unchanged(path, json .. "\n", { status = status, content = previous })
 	if written ~= true then
 		Logger.error(LOG, "flush(): cannot publish the summary at '%s' — %s.", path, tostring(write_err))
-		return false
+		return
 	end
 	Logger.info(LOG, "Session summary saved; SQLite source remains retained: %s.", path)
 	return true
@@ -3582,7 +3313,6 @@ end
 --- @return boolean True only after durable COMMIT and native cleanup ACK.
 function M.flush(options)
 	if _flush_stopping then return false end
-	Roi.sync(true)
 	local clock = observe_calendar()
 	-- The periodic flush is the session's idle check (timings ingest_tick_ms).
 	if may_record() then
@@ -3624,7 +3354,6 @@ end
 --- @return boolean True once no flush is left to wait for.
 local function settle_final_flush()
 	if not _flush_stopping then
-		Roi.sync(true)
 		local clock = observe_calendar()
 		-- The open session ends with the daemon, before the final flush takes it.
 		if may_record() then queue_session_events(_session.stop(), clock) end
@@ -3634,7 +3363,6 @@ local function settle_final_flush()
 		_live = new_live_tracker()
 		_maintenance.advance()
 		_flush_generation = _flush_generation + 1
-		_flush_listeners = {}
 	end
 	M.pump_flush()
 	if SqliteWriter and SqliteWriter.has_private_file_debt() then return false end
@@ -3644,11 +3372,7 @@ local function settle_final_flush()
 		-- A failed, physically settled attempt is not retried during shutdown.
 		-- A live attempt keeps its original deadline and can finish normally.
 		if operation:is_retryable() then operation:cancel(); M.pump_flush() end
-		if operation:is_settled() then
-			local result = operation.result
-			if type(result) == "table" and result.committed ~= true then return true end
-		end
-		if _flush_state then return false end
+		return operation:is_settled()
 	end
 	if _stop_final_dispatched then return true end
 	_stop_final_dispatched = true
@@ -3660,12 +3384,9 @@ local function settle_final_flush()
 		end
 		return true
 	end
-	if not _stop_fallback_attempted then
-		_stop_fallback_attempted = true
-		_last_flush_committed = false
-		if flush_json() ~= true then Logger.error(LOG, "Final session summary publication failed before shutdown.") end
-		Logger.error(LOG, "Final SQLite history remains uncommitted; summary publication cannot acknowledge its source.")
-	end
+	_last_flush_committed = false
+	if not flush_json() then Logger.error(LOG, "Final session summary publication failed before shutdown.") end
+	Logger.error(LOG, "Final SQLite history remains uncommitted; summary publication cannot acknowledge its source.")
 	return true
 end
 
@@ -3686,10 +3407,8 @@ end
 -- =========================================
 
 --- Returns the rolling WPM (delegates to metrics_collector).
---- Returns 0 when metrics_collector is unavailable.
 --- @return number
 function M.get_wpm()
-	if not Metrics then return 0.0 end
 	return Metrics.get_wpm(Monotonic.now_ms())
 end
 
@@ -3701,35 +3420,62 @@ function M.get_live_stats(now_ms)
 end
 
 --- Returns session statistics.
---- Returns a safe empty table when metrics_collector is unavailable.
 --- @return table
 function M.get_session_stats()
-	if not Metrics then return { keystrokes = 0, words = 0, start_time = 0, duration_ms = 0 } end
 	return Metrics.get_session_stats()
 end
 
 --- Returns top N n-grams.
---- Returns empty table when metrics_collector is unavailable.
 --- @param n number
 --- @return table
 function M.get_ngrams(n)
-	if not Metrics then return {} end
 	return Metrics.get_ngrams(n)
+end
+
+--- Leaves a purge's flush its tombstone alone: what else it captured is older,
+--- and its daily counts and words, written after the tombstone, would bring back
+--- what was deleted. The COMMIT still moves every watermark past them and ends
+--- the words and sessions the walk held open.
+function _maintenance.tombstone_only(snapshot)
+	local raw = snapshot.payload.raw
+	for name in pairs(raw) do raw[name] = {} end
+	raw.system = { _maintenance.request.tombstone }
+	snapshot.payload.upserts = { { kind = "open_walk", args = { "[]" } } }
+	snapshot.watermarks.walker, snapshot.watermarks.open_walk = {}, "[]"
+end
+
+--- Removes the files a stopped job left (metrics/engine/left_files.lua).
+function _maintenance.sweep(ledger)
+	return require("metrics.engine.left_files").sweep({ store = _sqlite_path, ledger = ledger })
+end
+
+--- Drops what is kept from before a remote purge. A flush under way would restore it.
+function _maintenance.purged_elsewhere()
+	if _flush_state or not SqliteWriter.upsert_open_walk(_device_id, "[]") then return false end
+	_maintenance.purges, _persisted_open_walk = _maintenance.purges + 1, "[]"
+	_walker_contexts, _recovered_walks = {}, nil
+	Roi.owner.forget(Roi.state); Roi.pending = {}
+	return M.clear_cache() and _maintenance.sweep()
 end
 
 --- Completes the dashboard request once, with its receipt.
 --- @param request table The owned request.
 --- @param success boolean Whether the operation committed.
 --- @param path string|nil The Export copy.
-function _maintenance.finish(request, success, path)
+--- @param recorded boolean|nil True when a purge is committed although it failed:
+---   a file of the deleted data is still on disk.
+function _maintenance.finish(request, success, path, recorded)
 	if _maintenance.request ~= request then return end
 	_maintenance.request = nil
+	if request.kind == "purge" then _maintenance.purges = _maintenance.purges + 1 end
 	if success then
 		Logger.success(LOG, "Metrics %s done.", request.kind)
+	elseif recorded then
+		Logger.error(LOG, "Metrics %s recorded, but a file of the deleted data could not be removed.", request.kind)
 	else
 		Logger.error(LOG, "Metrics %s refused; the store is unchanged.", request.kind)
 	end
-	local called, err = pcall(request.complete, success, path)
+	local called, err = pcall(request.complete, success, path, recorded == true)
 	if not called then
 		Logger.error(LOG, "Metrics %s completion callback raised: %s.", request.kind, ErrorDescription.describe(err))
 	end
@@ -3760,28 +3506,33 @@ end
 function _maintenance.advance()
 	local request = _maintenance.request
 	if not request or _maintenance.running then return end
-	if _flush_stopping or not sqlite_available() then return _maintenance.finish(request, false) end
+	if _flush_stopping or not sqlite_available() then return _maintenance.finish(request, false, nil, request.erasing) end
 	if _flush_state then return end
+	if request.erasing then return DeviceLedger.erase_step() end
 	_maintenance.running = true
 	local called, err = pcall(function()
 		if request.kind == "export" then return _maintenance.export(request) end
 		if request.tombstone then
-			-- A failed COMMIT retains its snapshot in _flush_state, so a settled
-			-- store after the tombstone's dispatch is that tombstone committed.
+			-- A failed COMMIT keeps _flush_state, so a settled store here holds the tombstone.
 			_projection_cache = { manifest = {}, today = {} }
-			if _last_flush_committed ~= true then
-				-- Never let a refused purge commit later with a later flush.
-				for index, event in ipairs(_pending_system_events) do
-					if event == request.tombstone then table.remove(_pending_system_events, index); break end
-				end
+			-- Never let a refused purge commit later with a later flush.
+			for index, event in ipairs(_pending_system_events) do
+				if event == request.tombstone then table.remove(_pending_system_events, index); break end
 			end
 			if _last_flush_committed ~= true then return _maintenance.finish(request, false) end
-			-- Ergopti Studio shows its saved read at once: it must not show what was purged.
+			-- Repeated words, last uses, a return estimate and queued rows quote what was typed before.
+			Roi.owner.forget(Roi.state); Roi.pending = {}
 			if not require("metrics.engine.studio_snapshot").retire(_sqlite_path) then
 				Logger.error(LOG, "Metrics purge applied, but the saved Ergopti Studio read could not be removed.")
-				return _maintenance.finish(request, false)
+				return _maintenance.finish(request, false, nil, true)
 			end
-			return _maintenance.finish(request, true)
+			if not _maintenance.sweep() then return _maintenance.finish(request, false, nil, true) end
+			DeviceLedger.purge_swept()
+			request.erasing = true
+			return DeviceLedger.erase(function(erased)
+				if not erased then return _maintenance.finish(request, false, nil, true) end
+				return _maintenance.finish(request, true)
+			end)
 		end
 		local Maintenance = require("metrics.engine.maintenance")
 		request.tombstone = Maintenance.tombstone(Calendar.capture().wall_ms / 1000,
@@ -3789,7 +3540,11 @@ function _maintenance.advance()
 		-- Linux rows stamp ts in UTC; the writer stores the offset of that
 		-- instant, from which the purge reads the tombstone's local time (KMD-1).
 		request.tombstone.ts = request.tombstone.metadata.utc
+		_maintenance.purges = _maintenance.purges + 1
 		_pending_system_events[#_pending_system_events + 1] = request.tombstone
+		-- Only this write's COMMIT may answer the purge: a dispatch that cannot
+		-- start (no key store yet) leaves the previous flush's verdict standing.
+		_last_flush_committed = false
 		flush_dispatch()
 	end)
 	_maintenance.running = false
@@ -3797,8 +3552,13 @@ function _maintenance.advance()
 		Logger.error(LOG, "Metrics %s raised: %s.", request.kind, ErrorDescription.describe(err))
 		return _maintenance.finish(request, false)
 	end
-	if request.tombstone and _maintenance.request == request and not _flush_state then _maintenance.advance() end
+	if request.tombstone and not request.erasing and _maintenance.request == request and not _flush_state then _maintenance.advance() end
 end
+
+--- Changes when a purge is queued and again when it is answered, so a reader
+--- spread over several turns knows its earlier pages hold deleted rows.
+--- @return integer
+function M.purge_generation() return _maintenance.purges end
 
 --- Owns one dashboard Export or Purge through this single writer. Both wait
 --- for the flush to settle; a Purge appends a tombstone to the ledger that
@@ -3827,12 +3587,12 @@ end
 -- =========================================
 -- =========================================
 
---- Minimal JSON encoder for export (no external dependency).
+--- Minimal JSON encoder for export (no external dependency) of booleans,
+--- numbers, strings and tables of them.
 --- NOTE: assigned (not "local function") so it writes to the forward-declared
 --- upvalue.  Using "local function" would create a shadow local and leave the
 --- upvalue nil for closures defined between the forward-decl and this point.
 _to_json = function(val, objects)
-	if type(val) == "nil" then return "null" end
 	if type(val) == "boolean" then return val and "true" or "false" end
 	if type(val) == "number" then
 		-- Handle NaN/Inf gracefully.
@@ -3855,21 +3615,16 @@ _to_json = function(val, objects)
 			return string.format('\\u%04x', string.byte(ch))
 		end) .. '"'
 	end
-	if type(val) == "table" then
-		local is_array = not (objects and objects[val]) and (#val > 0 or next(val) == nil)
-		if is_array then
-			local parts = {}
-			for _, v in ipairs(val) do parts[#parts + 1] = _to_json(v, objects) end
-			return "[" .. table.concat(parts, ",") .. "]"
-		else
-			local parts = {}
-			for k, v in pairs(val) do
-				parts[#parts + 1] = _to_json(tostring(k), objects) .. ":" .. _to_json(v, objects)
-			end
-			return "{" .. table.concat(parts, ",") .. "}"
-		end
+	local is_array = not (objects and objects[val]) and (#val > 0 or next(val) == nil)
+	local parts = {}
+	if is_array then
+		for _, v in ipairs(val) do parts[#parts + 1] = _to_json(v, objects) end
+		return "[" .. table.concat(parts, ",") .. "]"
 	end
-	return "null"
+	for k, v in pairs(val) do
+		parts[#parts + 1] = _to_json(tostring(k), objects) .. ":" .. _to_json(v, objects)
+	end
+	return "{" .. table.concat(parts, ",") .. "}"
 end
 
 

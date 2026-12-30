@@ -31,6 +31,7 @@ local Logger     = require("core.logger.engine.logger")
 local i18n       = require("core.i18n.engine.i18n")
 local WindowInfo = require("platform.focus.window_info")
 local SelectionPublication = require("ai.engine.prediction.selection_publication")
+local TextUtils  = require("core.text.engine.utils_core")
 
 local LOG = "llm.tone_rewrite"
 
@@ -96,7 +97,7 @@ local function apply_answer(generation, plan, selection, focus, block, parent, p
 	end
 	local text = Tone.extract(block)
 	if not text then
-		Logger.warn(LOG, "Tone answer ignored: it holds no rewrite ('%s').", tostring(block):sub(1, 120))
+		Logger.warn(LOG, "Tone answer ignored: it holds no rewrite ('%s').", TextUtils.utf8_byte_prefix(tostring(block), 120))
 		return
 	end
 	local current_focus = WindowInfo.focused_identity()

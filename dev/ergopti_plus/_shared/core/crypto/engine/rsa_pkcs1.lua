@@ -53,14 +53,15 @@ local RSA_ENCRYPTION_OID = "\42\134\72\134\247\13\1\1\1"
 -- ====================================
 
 -- A big integer is an array of limbs, least significant first, with n = the
--- limb count; zero has n = 0. Every limb lies in [0, BASE).
+-- limb count; zero has n = 0. Every limb lies in [0, BASE). Limbs past n, where
+-- there are any, are zero.
 
---- Drops the leading zero limbs.
+--- Takes the leading zero limbs out of the count.
 --- @param a table
 --- @return table a
 local function trim(a)
 	local n = a.n
-	while n > 0 and a[n] == 0 do a[n] = nil; n = n - 1 end
+	while n > 0 and a[n] == 0 do n = n - 1 end
 	a.n = n
 	return a
 end
@@ -86,9 +87,9 @@ local function from_bytes(bytes)
 end
 
 --- The big-endian bytes of a big integer, left-padded to a length.
---- @param a table
+--- @param a table A value below 256^length.
 --- @param length integer
---- @return string|nil bytes Nil when the value does not fit.
+--- @return string bytes
 local function to_bytes(a, length)
 	local out = {}
 	for i = 1, a.n do
@@ -98,8 +99,6 @@ local function to_bytes(a, length)
 			limb = math.floor(limb / 256)
 		end
 	end
-	while #out > 0 and out[#out] == 0 do out[#out] = nil end
-	if #out > length then return nil end
 	local chars = {}
 	for i = length, 1, -1 do chars[#chars + 1] = string.char(out[i] or 0) end
 	return table.concat(chars)
@@ -150,13 +149,8 @@ local function mul(a, b)
 			carry = math.floor(value / BASE)
 			out[i + j - 1] = value - carry * BASE
 		end
-		local k = i + b.n
-		while carry > 0 do
-			local value = out[k] + carry
-			carry = math.floor(value / BASE)
-			out[k] = value - carry * BASE
-			k = k + 1
-		end
+		-- No earlier row reached this limb, and the carry is below BASE
+		out[i + b.n] = carry
 	end
 	return trim(out)
 end
@@ -169,9 +163,9 @@ local function bit_length(a)
 	return (a.n - 1) * LIMB_BITS + bits
 end
 
---- Whether bit i (0 = least significant) is set.
+--- Whether bit i (0 = least significant, within the limbs of a) is set.
 local function bit_at(a, i)
-	local limb = a[math.floor(i / LIMB_BITS) + 1] or 0
+	local limb = a[math.floor(i / LIMB_BITS) + 1]
 	return math.floor(limb / 2 ^ (i % LIMB_BITS)) % 2
 end
 
@@ -270,7 +264,7 @@ end
 --- x mod m, for any x below m * R.
 local function reduce(ctx, x)
 	-- REDC(x) = x R^-1; a second product by R^2 brings back x mod m
-	local low = mont_mul(ctx, x, { 1, n = 1 })
+	local low = mont_mul(ctx, x, { 1 })
 	return mont_mul(ctx, low, ctx.r2)
 end
 
@@ -278,16 +272,13 @@ end
 --- time from the top, x = (...(c_top * R + c) * R ...) + c_0.
 local function mod(ctx, x)
 	local k = ctx.k
-	if x.n <= k and compare(x, ctx.m) < 0 then return x end
 	local result = { n = 0 }
 	local top = math.ceil(x.n / k) - 1
 	for chunk = top, 0, -1 do
 		local part = { n = k }
 		for i = 1, k do part[i] = x[chunk * k + i] or 0 end
-		trim(part)
 		-- result * R mod m = mont_mul(result, R^2)
-		if result.n > 0 then result = mont_mul(ctx, result, ctx.r2) end
-		result = add(result, reduce(ctx, part))
+		result = add(mont_mul(ctx, result, ctx.r2), reduce(ctx, part))
 		if compare(result, ctx.m) >= 0 then result = sub(result, ctx.m) end
 	end
 	return result
@@ -303,7 +294,7 @@ local function mod_pow(ctx, base, exponent, tick)
 		return out
 	end
 	local one_mont = mont_mul(ctx, mod(ctx, { 1, n = 1 }), ctx.r2)
-	local table_m = { [0] = one_mont, product(base, ctx.r2) }
+	local table_m = { product(base, ctx.r2) }
 	for i = 2, 15 do table_m[i] = product(table_m[i - 1], table_m[1]) end
 	local windows = math.ceil(bit_length(exponent) / 4)
 	local acc = one_mont
@@ -313,7 +304,7 @@ local function mod_pow(ctx, base, exponent, tick)
 		for b = 3, 0, -1 do digit = digit * 2 + bit_at(exponent, w * 4 + b) end
 		if digit ~= 0 then acc = product(acc, table_m[digit]) end
 	end
-	return mont_mul(ctx, acc, { 1, n = 1 })
+	return mont_mul(ctx, acc, { 1 })
 end
 
 

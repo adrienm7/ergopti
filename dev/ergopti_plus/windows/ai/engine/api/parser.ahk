@@ -68,8 +68,6 @@ LLM_Parser_StripThinking(text, streaming := false) {
 ; caller's slots.Length guard fires (llm-split-batch-no-cap fix).
 LLM_Parser_SplitBlocks(raw, max_count := 0) {
 	blocks := []
-	if (raw == "")
-		return blocks
 	work := raw . "==="
 	pos := 1
 	while RegExMatch(work, "s)(.*?)===", &m, pos) {
@@ -87,6 +85,18 @@ LLM_Parser_SplitBlocks(raw, max_count := 0) {
 
 _LLM_Parser_Trim(s) {
 	return Trim(s, " `t`r`n")
+}
+
+/** Removes every blank at both ends, no-break ones included. */
+_LLM_Parser_TrimSpacing(Text) {
+	Blanks := "[\s" . Chr(0x00A0) . Chr(0x202F) . "]+"
+	return RegExReplace(Text, "^" . Blanks . "|" . Blanks . "\z", "")
+}
+
+/** Removes the blanks, periods and ellipses at both ends of a continuation. */
+_LLM_Parser_StripPadding(Text) {
+	Padding := "[\s.…" . Chr(0x00A0) . Chr(0x202F) . "]+"
+	return RegExReplace(Text, "^" . Padding . "|" . Padding . "\z", "")
 }
 
 _LLM_Parser_CleanModelOutput(text) {
@@ -116,32 +126,27 @@ _LLM_Parser_CleanModelOutput(text) {
 }
 
 _LLM_Parser_EnforceWordLimits(text, max_w) {
-	if (text == "")
-		return ""
 	if !(max_w is Number) or max_w <= 0
 		return RegExReplace(text, "\s+$", "")
 	count := 0
 	rebuilt := ""
 	pos := 1
-	while RegExMatch(text, "(\S+)(\s*)", &m, pos) {
+	while RegExMatch(text, "\S+\s*", &m, pos) {
 		count += 1
 		if (count > max_w)
 			break
-		rebuilt .= m[1]
-		if (count < max_w)
-			rebuilt .= m[2]
+		rebuilt .= m[0]
 		pos := m.Pos + m.Len
 	}
 	return RegExReplace(rebuilt, "\s+$", "")
 }
 
 _LLM_Parser_ApplyFrenchTypography(s) {
-	if (s == "")
-		return s
 	s := StrReplace(s, "'", "’")
 	s := RegExReplace(s, " ([?!;])", " $1")
 	s := RegExReplace(s, " :", " :")
-	return s
+	s := StrReplace(s, "« ", "«" . Chr(0x00A0))
+	return StrReplace(s, " »", Chr(0x00A0) . "»")
 }
 
 _LLM_Parser_LastWord(s) {
@@ -152,17 +157,22 @@ _LLM_Parser_LastWord(s) {
 
 ; The transport/word limits do not bound a single model word or a diff grid.
 ; Load the canonical resource policy once; malformed shipped policy fails closed.
-_LLM_Parser_DiffWithinLimits(Original, Corrected) {
+_LLM_Parser_Limits() {
 	global _SharedDir
 	static Limits := 0
 	if !(Limits is Map) {
 		Candidate := JsonParse(FSReadStrict(_SharedDir . "\ai\data\parser_limits.json"))
-		for Name in ["max_operand_bytes", "max_grid_cells"] {
+		for Name in ["max_operand_bytes", "max_grid_cells", "max_repeated_words"] {
 			if !(Candidate is Map) || !Candidate.Has(Name) || !(Candidate[Name] is Integer) || Candidate[Name] < 1
 				throw ValueError("Invalid shared parser limit: " . Name)
 		}
 		Limits := Candidate
 	}
+	return Limits
+}
+
+_LLM_Parser_DiffWithinLimits(Original, Corrected) {
+	Limits := _LLM_Parser_Limits()
 	OriginalBytes := StrPut(Original, "UTF-8") - 1
 	CorrectedBytes := StrPut(Corrected, "UTF-8") - 1
 	; UTF-8 byte counts upper-bound both AHK code units and Lua character counts.
@@ -173,10 +183,6 @@ _LLM_Parser_DiffWithinLimits(Original, Corrected) {
 _LLM_Parser_CharLev(a, b) {
 	m := StrLen(a)
 	n := StrLen(b)
-	if (m = 0)
-		return n
-	if (n = 0)
-		return m
 	; AHK arrays are 1-based and reject index 0, so the classic 0..n Levenshtein
 	; rows are shifted by +1: array slot k holds the value for DP column k-1.
 	; (The previous port used 0-based indices — prev[0]/curr[0] — which threw
@@ -229,9 +235,10 @@ _LLM_Parser_GetChars(s) {
  * @returns {Boolean} True for nonspacing Unicode, ASCII word, or apostrophe.
  */
 _LLM_Parser_IsWordCharacter(Char) {
-	if (Char = "" or Char ~= "^\s$" or Char = Chr(0x00A0) or Char = Chr(0x202F))
+	if (Char = Chr(0x00A0) or Char = Chr(0x202F))
 		return false
-	return Char ~= "^[\w']$" or Char = Chr(0x2019) or Ord(Char) >= 128
+	; The typographic apostrophe is one of the characters past ASCII
+	return Char ~= "^[\w']$" or Ord(Char) >= 128
 }
 
 ; Tokenize into semantic elements: words (type 1), whitespace runs (type 2) and
@@ -268,16 +275,19 @@ _LLM_Parser_Tokenize(s) {
 	return tokens
 }
 
-; Cost of substituting two tokens: 0 if equal, 1000 across types or beyond a 40%
+; Cost of putting one token in the place of another it does not resemble.
+_LLM_Parser_UnrelatedCost() => 1000
+
+; Cost of substituting two tokens: 0 if equal, the unrelated cost across types or beyond a 40%
 ; edit-distance threshold (so unrelated words are never "corrected" into each
 ; other), else the raw char-level Levenshtein distance.
 _LLM_Parser_TokenSubCost(t1, t2) {
 	if (t1 == t2)
 		return 0
-	type1 := (t1 ~= "\s") ? 2 : ((t1 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
-	type2 := (t2 ~= "\s") ? 2 : ((t2 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
+	type1 := _LLM_Parser_IsSpacingToken(t1) ? 2 : ((t1 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
+	type2 := _LLM_Parser_IsSpacingToken(t2) ? 2 : ((t2 ~= "[\w" . Chr(0x2019) . "']") ? 1 : 3)
 	if (type1 != type2)
-		return 1000
+		return _LLM_Parser_UnrelatedCost()
 	c1 := _LLM_Parser_GetChars(t1)
 	c2 := _LLM_Parser_GetChars(t2)
 	n1 := c1.Length
@@ -306,75 +316,216 @@ _LLM_Parser_TokenSubCost(t1, t2) {
 	max_len := Max(n1, n2)
 	threshold := Max(1, Floor(max_len * 0.4))
 	if (dist > threshold)
-		return 1000
+		return _LLM_Parser_UnrelatedCost()
 	return dist
 }
 
-; Semi-global token diff between orig and corr. Returns an array of op Maps:
-; { type: "equal"|"del"|"ins"|"sub", t1?, t2? }. Free leading deletion on orig
-; (d[i][0] = 0) lets the corrected tail align without leading-context artifacts.
-_LLM_Parser_TokenDiffOps(orig, corr) {
-	tokens1 := _LLM_Parser_Tokenize(orig)
-	tokens2 := _LLM_Parser_Tokenize(corr)
-	len1 := tokens1.Length
-	len2 := tokens2.Length
-	; d[i][j] for DP indices 0..len1 x 0..len2, stored 1-based at (i+1, j+1).
-	d := []
-	Loop len1 + 1 {
-		row := []
-		Loop len2 + 1
-			row.Push(0)
-		d.Push(row)
+/**
+ * Tests whether a token holds spacing only, no-break spaces included.
+ * @param {String} Token
+ * @returns {Boolean}
+ */
+_LLM_Parser_IsSpacingToken(Token) {
+	return (Token ~= "^[\s" . Chr(0x00A0) . Chr(0x202F) . "]+$") > 0
+}
+
+/**
+ * Prices the text a correction leaves out before it starts. The model was asked
+ * to repeat the tail, so leaving out a part of the tail costs as much as erasing
+ * it; the text before the tail is always kept, at no cost.
+ * @param {Array} Tokens Tokens of the text.
+ * @param {String} Tail End of the text the model was asked to correct; "" for all of it.
+ * @returns {Array} Prices, slot k + 1 for k tokens kept before the correction.
+ */
+_LLM_Parser_KeptTextPrices(Tokens, Tail) {
+	TailStart := 0
+	if (Tail != "") {
+		; Spacing is not compared: the caller rebuilds the tail from its words.
+		TailTokens := 0
+		for _, Token in _LLM_Parser_Tokenize(Tail)
+			TailTokens += _LLM_Parser_IsSpacingToken(Token) ? 0 : 1
+		TailStart := Tokens.Length
+		while (TailStart > 0 and TailTokens > 0) {
+			if !_LLM_Parser_IsSpacingToken(Tokens[TailStart])
+				TailTokens -= 1
+			TailStart -= 1
+		}
+		if (TailTokens > 0)
+			TailStart := 0
 	}
-	sum2 := 0
-	Loop len2 {
-		j := A_Index
-		sum2 += _LLM_Parser_GetChars(tokens2[j]).Length
-		d[1][j + 1] := sum2
+	Prices := [0]
+	for Kept, Token in Tokens
+		Prices.Push(Prices[Kept] + (Kept > TailStart ? _LLM_Parser_GetChars(Token).Length : 0))
+	return Prices
+}
+
+/**
+ * Lists the places where the correction may start with a token the text does not
+ * hold there: not where its first word would stick to a typed word, and not after
+ * the last word, where it would repeat that word instead of correcting it.
+ * @param {Array} Tokens Tokens of the text.
+ * @param {String} FirstCorrected First token of the correction.
+ * @returns {Array} Flags, slot k + 1 for k tokens kept before the correction.
+ */
+_LLM_Parser_InsertionPlaces(Tokens, FirstCorrected) {
+	LastText := Tokens.Length
+	while (LastText > 0 and _LLM_Parser_IsSpacingToken(Tokens[LastText]))
+		LastText -= 1
+	StartsWithWord := _LLM_Parser_IsWordCharacter(SubStr(FirstCorrected, 1, 1))
+	Places := []
+	Loop Tokens.Length + 1 {
+		Kept := A_Index - 1
+		if (LastText = 0) {
+			Places.Push(Kept = Tokens.Length)
+			continue
+		}
+		if (Kept >= LastText) {
+			Places.Push(false)
+			continue
+		}
+		AfterWord := Kept > 0 and _LLM_Parser_IsWordCharacter(SubStr(Tokens[Kept], 1, 1))
+		Places.Push(!(StartsWithWord and (AfterWord or _LLM_Parser_IsSpacingToken(Tokens[Kept + 1]))))
 	}
-	Loop len1 {
-		i := A_Index
-		Loop len2 {
-			j := A_Index
-			cost_del := d[i][j + 1] + _LLM_Parser_GetChars(tokens1[i]).Length
-			cost_ins := d[i + 1][j] + _LLM_Parser_GetChars(tokens2[j]).Length
-			cost_sub := d[i][j] + _LLM_Parser_TokenSubCost(tokens1[i], tokens2[j])
-			d[i + 1][j + 1] := Min(cost_del, cost_ins, cost_sub)
+	return Places
+}
+
+/**
+ * Prices the replacement of one typed token by one corrected token.
+ * @param {Map} Grid See _LLM_Parser_TokenDiffOps.
+ * @param {Integer} i Typed token.
+ * @param {Integer} j Corrected token.
+ * @param {Boolean} StartsHere Receives whether the correction starts on this token.
+ * @returns {Integer} Value of the alignment through this pair.
+ */
+_LLM_Parser_PairValue(Grid, i, j, &StartsHere) {
+	Typed := Grid["tokens1"][i]
+	Corrected := Grid["tokens2"][j]
+	Cost := _LLM_Parser_TokenSubCost(Typed, Corrected)
+	Before := Grid["cells"][i][j]
+	Start := Grid["starts"][i]
+	; Only a shared token, or a word resembling a word, proves where it starts.
+	StartsHere := j = 1 and Start <= Before and (Typed == Corrected
+		or (Cost < _LLM_Parser_UnrelatedCost()
+			and _LLM_Parser_IsWordCharacter(SubStr(Typed, 1, 1))
+			and _LLM_Parser_IsWordCharacter(SubStr(Corrected, 1, 1))))
+	return (StartsHere ? Start : Before) + Cost * Grid["unit"]
+}
+
+/**
+ * Fills Grid["cells"], stored 1-based at (i + 1, j + 1). A cell holds
+ * cost * unit - kept, where kept counts the tokens left untouched before the
+ * correction: at equal cost, the alignment that keeps the most text wins.
+ * @param {Map} Grid See _LLM_Parser_TokenDiffOps.
+ */
+_LLM_Parser_FillAlignment(Grid) {
+	; Above any reachable value, and far from the 64-bit limit.
+	Unreachable := 1 << 50
+	Cells := Grid["cells"]
+	Loop Grid["tokens1"].Length + 1 {
+		Slot := A_Index
+		Start := Grid["places"][Slot] ? Grid["starts"][Slot] : Unreachable
+		Erased := Slot > 1 ? Cells[Slot - 1][1] + Grid["lengths1"][Slot - 1] * Grid["unit"] : Unreachable
+		Cells.Push([Min(Start, Erased)])
+	}
+	for j, Length in Grid["lengths2"]
+		Cells[1].Push(Cells[1][j] + Length * Grid["unit"])
+	for i, Length1 in Grid["lengths1"] {
+		for j, Length2 in Grid["lengths2"] {
+			Pair := _LLM_Parser_PairValue(Grid, i, j, &StartsHere)
+			Cells[i + 1].Push(Min(Cells[i][j + 1] + Length1 * Grid["unit"],
+				Cells[i + 1][j] + Length2 * Grid["unit"], Pair))
 		}
 	}
-	i := len1
-	j := len2
-	ops := []
-	while (i > 0 or j > 0) {
-		if (j = 0) {
-			ops.InsertAt(1, Map("type", "del", "t1", tokens1[i]))
-			i -= 1
-		} else if (i = 0) {
-			ops.InsertAt(1, Map("type", "ins", "t2", tokens2[j]))
-			j -= 1
-		} else if (tokens1[i] == tokens2[j]) {
-			ops.InsertAt(1, Map("type", "equal", "t1", tokens1[i], "t2", tokens2[j]))
-			i -= 1
-			j -= 1
-		} else {
-			cost_del := d[i][j + 1] + _LLM_Parser_GetChars(tokens1[i]).Length
-			cost_ins := d[i + 1][j] + _LLM_Parser_GetChars(tokens2[j]).Length
-			cost_sub := d[i][j] + _LLM_Parser_TokenSubCost(tokens1[i], tokens2[j])
-			min_cost := Min(cost_del, cost_ins, cost_sub)
-			if (min_cost = cost_sub) {
-				ops.InsertAt(1, Map("type", "sub", "t1", tokens1[i], "t2", tokens2[j]))
+}
+
+/**
+ * Walks the filled alignment back from its end to the start of the correction.
+ * @param {Map} Grid See _LLM_Parser_TokenDiffOps.
+ * @param {Integer} Kept Receives the tokens left untouched before the correction.
+ * @param {Boolean} Anchored Receives whether it starts on a token of the text.
+ * @returns {Array} Operations in reading order.
+ */
+_LLM_Parser_WalkAlignment(Grid, &Kept, &Anchored) {
+	Cells := Grid["cells"]
+	i := Grid["tokens1"].Length
+	j := Grid["tokens2"].Length
+	Ops := []
+	Anchored := false
+	Loop {
+		if (j = 0 and Grid["places"][i + 1] and Cells[i + 1][1] = Grid["starts"][i + 1])
+			break
+		if (j > 0 and i > 0) {
+			Typed := Grid["tokens1"][i]
+			Corrected := Grid["tokens2"][j]
+			if (Cells[i + 1][j + 1] = _LLM_Parser_PairValue(Grid, i, j, &StartsHere)) {
+				Ops.InsertAt(1, Map("type", Typed == Corrected ? "equal" : "sub", "t1", Typed, "t2", Corrected))
 				i -= 1
 				j -= 1
-			} else if (min_cost = cost_del) {
-				ops.InsertAt(1, Map("type", "del", "t1", tokens1[i]))
-				i -= 1
-			} else {
-				ops.InsertAt(1, Map("type", "ins", "t2", tokens2[j]))
-				j -= 1
+				if StartsHere {
+					Anchored := true
+					break
+				}
+				continue
 			}
 		}
+		if (j = 0 or (i > 0
+				and Cells[i + 1][j + 1] = Cells[i][j + 1] + Grid["lengths1"][i] * Grid["unit"])) {
+			Ops.InsertAt(1, Map("type", "del", "t1", Grid["tokens1"][i]))
+			i -= 1
+		} else {
+			Ops.InsertAt(1, Map("type", "ins", "t2", Grid["tokens2"][j]))
+			j -= 1
+		}
 	}
-	return ops
+	Kept := i
+	return Ops
+}
+
+/**
+ * Aligns the end of a text with its correction. The correction may leave out the
+ * start of the text, which is then kept. The place where it starts is part of the
+ * alignment, so a replaced word is always reported as erased, never mistaken for
+ * text the model left out. Mirrors token_diff_ops in the shared Lua parser.
+ * @param {String} orig The original text.
+ * @param {String} corr The corrected text.
+ * @param {String} tail End of the text the model was asked to correct; "" for all of it.
+ * @param {Boolean} is_rewrite True when the whole text is replaced: the start is free.
+ * @param {Array} KeptTokens Receives the tokens of the kept text.
+ * @param {Boolean} Ambiguous Receives true when the correction left out a part of the
+ *        tail and starts with a word that tells nowhere where it belongs.
+ * @returns {Array} Maps { type: "equal"|"del"|"ins"|"sub", t1?, t2? } after the kept text.
+ */
+_LLM_Parser_TokenDiffOps(orig, corr, tail, is_rewrite, &KeptTokens, &Ambiguous) {
+	tokens1 := _LLM_Parser_Tokenize(orig)
+	tokens2 := _LLM_Parser_Tokenize(corr)
+	KeptTokens := tokens1
+	Ambiguous := false
+	if (tokens2.Length = 0)
+		return []
+
+	Lengths := [[], []]
+	for Side, Tokens in [tokens1, tokens2] {
+		for _, Token in Tokens
+			Lengths[Side].Push(_LLM_Parser_GetChars(Token).Length)
+	}
+	Unit := tokens1.Length + 1
+	Prices := _LLM_Parser_KeptTextPrices(tokens1, tail)
+	Places := _LLM_Parser_InsertionPlaces(tokens1, tokens2[1])
+	Starts := []
+	for Slot, Price in Prices {
+		Starts.Push(is_rewrite ? 0 : Price * Unit - (Slot - 1))
+		if is_rewrite
+			Places[Slot] := true
+	}
+	Grid := Map("tokens1", tokens1, "tokens2", tokens2, "lengths1", Lengths[1], "lengths2", Lengths[2],
+		"unit", Unit, "starts", Starts, "places", Places, "cells", [])
+	_LLM_Parser_FillAlignment(Grid)
+	Ops := _LLM_Parser_WalkAlignment(Grid, &Kept, &Anchored)
+	KeptTokens := []
+	Loop Kept
+		KeptTokens.Push(tokens1[A_Index])
+	Ambiguous := !is_rewrite and !Anchored and Prices[Kept + 1] > 0
+	return Ops
 }
 
 ; Extract the word tokens (letters / digits / apostrophes) of a string, used to
@@ -479,7 +630,12 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		return ""
 	full_text := (Type(full_text) = "String") ? full_text : ""
 	tail_text := (Type(tail_text) = "String") ? tail_text : ""
-	block := StrReplace(block, "'", "’")
+	; The answer is written with typographic apostrophes. A typed straight one is
+	; the same word, not a mistake to erase: only what is compared is unified, the
+	; erased text is still named as it was typed.
+	typed_text := full_text
+	full_text := StrReplace(full_text, "'", Chr(0x2019))
+	tail_text := StrReplace(tail_text, "'", Chr(0x2019))
 	block := _LLM_Parser_CleanModelOutput(block)
 
 	; A rewrite answers a rewrite prompt (ai/engine/prediction/rewrite.ahk): it replaces the
@@ -491,37 +647,35 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 	if is_advanced {
 		tc := ""
 		nw := ""
+		; Only spaces of the label's own line are skipped: an empty value must not
+		; take the next line, which holds another label or a comment of the model.
 		if is_rewrite {
-			if RegExMatch(block, "REWRITE:\s*(.*?)(?:\r?\n|$)", &m)
+			if RegExMatch(block, "REWRITE:\h*(.*?)(?:\r?\n|$)", &m)
 				tc := _LLM_Parser_Trim(m[1])
 		} else {
-			if RegExMatch(block, "i)TAIL_CORRECTED\s*:\s*(.*?)(?:\r?\n|$)", &m)
+			if RegExMatch(block, "i)TAIL_CORRECTED\s*:\h*(.*?)(?:\r?\n|$)", &m)
 				tc := _LLM_Parser_Trim(m[1])
-			if RegExMatch(block, "i)NEXT_WORDS\s*:\s*(.*?)(?:\r?\n|$)", &m)
+			if RegExMatch(block, "i)NEXT_WORDS\s*:\h*(.*?)(?:\r?\n|$)", &m)
 				nw := _LLM_Parser_Trim(m[1])
 		}
+		; The cleaner above already took every quotation mark out.
 		tc := RegExReplace(tc, "\s*\]$", "")
-		tc := RegExReplace(tc, '^"', "")
-		tc := RegExReplace(tc, '"$', "")
 		nw := RegExReplace(nw, "\s*\]$", "")
-		nw := RegExReplace(nw, '^"', "")
-		nw := RegExReplace(nw, '"$', "")
 		if !_LLM_Parser_DiffWithinLimits("", tc) || !_LLM_Parser_DiffWithinLimits("", nw) {
 			try LoggerWarn("LLM.parser", "Prediction refused: model text exceeds the shared parser resource limits.")
 			return ""
 		}
 		tc := _LLM_Parser_ApplyFrenchTypography(tc)
-		nw := _LLM_Parser_ApplyFrenchTypography(nw)
-		nw := RegExReplace(nw, "^[\s\.…]+", "")
-		nw := RegExReplace(nw, "[\s\.…]+$", "")
-		if !is_rewrite
-			nw := _LLM_Parser_EnforceWordLimits(nw, max_words)
-		; Word limits constrain the continuation's content. The shared byte and
-		; grid limits below also bound one long word, independent of whitespace
-		; and of the provider's requested (but not guaranteed) token budget.
-		; Rewrites preserve their complete span within the same resource policy.
+		nw := _LLM_Parser_StripPadding(_LLM_Parser_ApplyFrenchTypography(nw))
+		; The rewritten sentence starts and ends on its own words: blanks of the answer are noise
+		if is_rewrite
+			tc := _LLM_Parser_TrimSpacing(tc)
+		; Word limits constrain the continuation only. The corrected text repeats the
+		; words the model was sent: cut to a limit shorter than them, the missing ones
+		; would be read as words to erase. The shared byte and grid limits below bound
+		; it, one long word included, and refuse a runaway answer whole.
 		if !is_rewrite {
-			tc := _LLM_Parser_EnforceWordLimits(tc, max_words)
+			nw := _LLM_Parser_EnforceWordLimits(nw, max_words)
 			if (nw = "")
 				return ""
 		}
@@ -630,16 +784,25 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 			try LoggerWarn("LLM.parser", "Prediction refused: normalized correction exceeds the shared diff resource limits.")
 			return ""
 		}
-		ops := _LLM_Parser_TokenDiffOps(orig_context, tc_norm)
+		; A no-break space the model put before its correction corrects nothing.
+		correction := is_rewrite ? tc_norm
+			: RegExReplace(tc_norm, "^[\s" . Chr(0x00A0) . Chr(0x202F) . "]+", "")
+		ops := _LLM_Parser_TokenDiffOps(orig_context, correction, tail_text, is_rewrite, &kept_tokens, &ambiguous)
+		if ambiguous {
+			try LoggerWarn("LLM.parser", "Prediction refused: nothing tells which typed words the correction replaces.")
+			return ""
+		}
 
-		; 2. Strip leading context (free deletes + leading inserted spaces). A
-		; rewrite keeps its leading deletions: the span starts where the sentence
-		; starts, so a replaced first word must really be erased.
-		stripped_ops := []
-		while (!is_rewrite and ops.Length > 0 and ops[1]["type"] = "del")
-			stripped_ops.Push(ops.RemoveAt(1))
-		while (ops.Length > 0 and ops[1]["type"] = "ins" and ops[1]["t2"] ~= "^[\s" . Chr(0x00A0) . Chr(0x202F) . "]+$")
-			stripped_ops.Push(ops.RemoveAt(1))
+		; 2. The kept tokens are the context the model did not repeat: they stay on
+		; screen and only serve to resolve the anchor. A rewrite keeps nothing: the
+		; span starts where the sentence starts, so a replaced first word must
+		; really be erased.
+		if is_rewrite {
+			while (kept_tokens.Length > 0)
+				ops.InsertAt(1, Map("type", "del", "t1", kept_tokens.Pop()))
+		}
+		while (ops.Length > 0 and ops[1]["type"] = "ins" and _LLM_Parser_IsSpacingToken(ops[1]["t2"]))
+			ops.RemoveAt(1)
 
 		; 3. Append NEXT_WORDS strictly as downstream insertions.
 		if (nw_norm != "") {
@@ -725,15 +888,13 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		}
 
 		visual_ops := []
-		if (needs_anchor and first_change_idx = 1 and stripped_ops.Length > 0) {
+		if (needs_anchor and first_change_idx = 1 and kept_tokens.Length > 0) {
 			anchor_text := ""
-			ak := stripped_ops.Length
+			ak := kept_tokens.Length
 			while (ak >= 1) {
-				; stripped_ops may hold leading-space "ins" ops (t2 only, no t1);
-				; default to "" so neither concat nor Ord() throws "Key not found".
-				stk := stripped_ops[ak].Has("t1") ? stripped_ops[ak]["t1"] : ""
+				stk := kept_tokens[ak]
 				anchor_text := stk . anchor_text
-				if (stk != "" and (stk ~= "[\w" . Chr(0x2019) . "']" or Ord(stk) >= 128))
+				if (stk ~= "[\w" . Chr(0x2019) . "']" or Ord(stk) >= 128)
 					break
 				ak -= 1
 			}
@@ -772,7 +933,9 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		nw_start_idx := visual_ops.Length + 1
 		if (last_anchor_idx > 0) {
 			anchor_op := visual_ops[last_anchor_idx]
-			if (anchor_op["type"] = "del") {
+			; A word erased after its replacement leaves only new words behind it.
+			already_replaced := last_anchor_idx > 1 and visual_ops[last_anchor_idx - 1]["type"] = "ins"
+			if (anchor_op["type"] = "del" and !already_replaced) {
 				found_word := false
 				cj := last_anchor_idx + 1
 				while (cj <= visual_ops.Length) {
@@ -877,14 +1040,15 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 
 		disable_bold := (chunks.Length > 0 and chunks[chunks.Length]["type"] = "insert" and (display_nw ~= "\S") > 0)
 
+		typed_context := SubStr(typed_text, StrLen(typed_text) - StrLen(orig_context) + 1)
 		if is_rewrite
-			return _LLM_Parser_ErasingRecord(orig_context, true_deletes, true_to_type,
+			return _LLM_Parser_ErasingRecord(typed_context, true_deletes, true_to_type,
 				"", has_corr, chunks, disable_bold, true)
 		; A correction that replaces typed text names it the same way: the window
 		; diffed above is an exact suffix of the context, and the operations cover
 		; it from the first change to its end.
 		if (true_deletes > 0)
-			return _LLM_Parser_ErasingRecord(orig_context, true_deletes, true_to_type,
+			return _LLM_Parser_ErasingRecord(typed_context, true_deletes, true_to_type,
 				display_nw, has_corr, chunks, disable_bold, false)
 
 		return Map(
@@ -910,51 +1074,11 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 		return ""
 	}
 	nw := RegExReplace(nw, "^[-•*]+\s*", "")
-	nw := RegExReplace(nw, "^[\s\.…]+", "")
-	nw := RegExReplace(nw, "[\s\.…]+$", "")
-	nw := _LLM_Parser_ApplyFrenchTypography(nw)
+	nw := _LLM_Parser_ApplyFrenchTypography(_LLM_Parser_StripPadding(nw))
 	if (InStr(nw, "www.") or InStr(nw, "http") or InStr(nw, "</"))
 		return ""
 
-	; Strip buffer suffix overlap (last 20 words window)
-	full_words := []
-	pos := 1
-	while RegExMatch(full_text, "(\S+)", &m, pos) {
-		full_words.Push(m[1])
-		pos := m.Pos + m.Len
-	}
-	nw_words := []
-	pos := 1
-	while RegExMatch(nw, "(\S+)", &m, pos) {
-		nw_words.Push(m[1])
-		pos := m.Pos + m.Len
-	}
-	start_idx := Max(1, full_words.Length - 19)
-	loop (full_words.Length - start_idx + 1) {
-		i := start_idx + A_Index - 1
-		buf_suffix_count := full_words.Length - i + 1
-		if (buf_suffix_count <= nw_words.Length) {
-			match := true
-			loop buf_suffix_count {
-				bw := RegExReplace(full_words[i + A_Index - 1], "[[:punct:][:cntrl:]]", "")
-				pw := RegExReplace(nw_words[A_Index], "[[:punct:][:cntrl:]]", "")
-				if (StrLower(bw) != StrLower(pw) or bw = "") {
-					match := false
-					break
-				}
-			}
-			if match {
-				remaining := []
-				loop (nw_words.Length - buf_suffix_count)
-					remaining.Push(nw_words[buf_suffix_count + A_Index])
-				nw := ""
-				for _, w in remaining
-					nw .= (nw = "" ? w : " " w)
-				break
-			}
-		}
-	}
-
+	nw := LLM_Parser_StripRepeated(full_text, nw, _LLM_Parser_Limits()["max_repeated_words"])
 	nw := RegExReplace(nw, "\s*\]$", "")
 	nw := RegExReplace(nw, "\s+$", "")
 	nw := _LLM_Parser_EnforceWordLimits(nw, max_words)
@@ -963,12 +1087,15 @@ _LLM_Parser_ProcessPredictionImpl(full_text, tail_text, block, min_words := 1, m
 
 	to_type := nw
 	deletes := 0
-	if (to_type != "" and tail_text != "") {
-		t_last := SubStr(tail_text, -1)
+	; Spaced against the character before the caret, from the full text: the tail
+	; is rebuilt from words and never keeps the space the user just typed.
+	before_caret := full_text != "" ? full_text : tail_text
+	if (to_type != "" and before_caret != "") {
+		t_last := SubStr(before_caret, -1)
 		is_space := (t_last ~= "\s" or t_last = " " or t_last = " ")
 		is_apos := (t_last ~= "['’]")
 		type_start := SubStr(to_type, 1, 1)
-		if (!is_space and !is_apos and !(type_start ~= "[\s.,;?!]")) {
+		if (!is_space and !is_apos and !(type_start ~= "[\s.,;?!" . Chr(0x00A0) . Chr(0x202F) . "]")) {
 			to_type := " " to_type
 			nw := " " nw
 		} else if (is_space and RegExMatch(to_type, "^\s+")) {

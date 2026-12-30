@@ -42,8 +42,9 @@ local function harness(catalogue, vocabulary, files, overrides)
 	local world = { calls = {}, notices = {}, timers = {}, files = files, confirm = true }
 	local function record(name)
 		return function(...)
+			-- An absent argument is nil, so the last one is found by count.
 			local args = { ... }
-			local done = args[#args]
+			local done = select(select("#", ...), ...)
 			world.calls[#world.calls + 1] = { name = name, args = args }
 			done(true)
 		end
@@ -121,6 +122,86 @@ function M.register(helpers, shared_path)
 			helpers.assert_eq(world.calls[8].args[3], "left")
 			helpers.assert_eq(world.calls[8].args[4], 1)
 			helpers.assert_eq(#world.notices, 0)
+		end)
+
+		helpers.it("workflows: an action step hands its value to the action (workflow-parameters)", function()
+			local owner, world = harness(catalogue, vocabulary, { ["/cfg/workflows.json"] = file_of({
+				{ kind = "run_action", action = "wrap_selection", parameter = "(|)" },
+				{ kind = "run_action", action = "select_all" },
+			}) })
+			helpers.assert_eq(owner.run({ id = "wf_1" }), true)
+			helpers.assert_eq({ world.calls[1].args[1], world.calls[1].args[2] }, { "wrap_selection", "(|)" })
+			helpers.assert_eq(world.calls[2].args[1], "select_all")
+			helpers.assert_nil(world.calls[2].args[2])
+		end)
+
+		--- A file of workflows wf_1, wf_2…, each given as its steps.
+		local function files_of(...)
+			local workflows = {}
+			for index, steps in ipairs({ ... }) do
+				workflows[index] = { id = "wf_" .. index, name = "W" .. index, origin = "local", steps = Json.array(steps) }
+			end
+			return { ["/cfg/workflows.json"] = Json.encode({ schema_version = 1, workflows = Json.array(workflows) }) }
+		end
+		local function run_step(id) return { kind = "run_action", action = "run_workflow", parameter = id } end
+		local function typed(text) return { kind = "type_text", text = text } end
+		local function typed_texts(world)
+			local texts = {}
+			for _, call in ipairs(world.calls) do if call.name == "type_text" then texts[#texts + 1] = call.args[1] end end
+			return table.concat(texts, ",")
+		end
+
+		helpers.it("workflows: a step runs another workflow and waits for its end (workflow-parameters)", function()
+			local owner, world = harness(catalogue, vocabulary, files_of(
+				{ typed("a"), run_step("wf_2"), typed("d") }, { typed("b"), { kind = "wait", duration_ms = 5 }, typed("c") }))
+			helpers.assert_eq(owner.run({ id = "wf_1" }), true)
+			helpers.assert_eq(typed_texts(world), "a,b", "the second workflow waits, and so does the first")
+			for _, timer in ipairs(world.timers) do if timer.live and timer.ms == 5 then timer.live = false; timer.fn() end end
+			helpers.assert_eq(typed_texts(world), "a,b,c,d")
+			helpers.assert_eq(owner.is_running(), false)
+			helpers.assert_eq(#world.notices, 0)
+		end)
+
+		helpers.it("workflows: stopping either one stops both, without a failure notice (workflow-parameters)", function()
+			for _, stop in ipairs({ "all", "wf_1", "wf_2" }) do
+				local owner, world = harness(catalogue, vocabulary, files_of(
+					{ run_step("wf_2"), typed("never") }, { { kind = "wait", duration_ms = 5 } }))
+				owner.run({ id = "wf_1" })
+				if stop == "all" then owner.abort_all() else owner.abort(stop) end
+				helpers.assert_eq(owner.is_running(), false, stop)
+				helpers.assert_eq(typed_texts(world), "", stop)
+				for _, notice in ipairs(world.notices) do
+					helpers.assert_true(notice:find("<workflows.notice.aborted>", 1, true) == 1, stop .. ": " .. notice)
+				end
+			end
+		end)
+
+		helpers.it("workflows: a loop written after the check stops the run (workflow-parameters)", function()
+			local owner, world = harness(catalogue, vocabulary, files_of({ typed("a"), run_step("wf_2") }, { typed("b") }))
+			local looping = files_of({ typed("a") }, { typed("b"), run_step("wf_1") })["/cfg/workflows.json"]
+			-- Another program edits the file while the first workflow runs.
+			local shown = world.files["/cfg/workflows.json"]
+			local reads = 0
+			world.files = setmetatable({}, { __index = function(_, path)
+				if path ~= "/cfg/workflows.json" then return nil end
+				reads = reads + 1
+				return reads == 1 and shown or looping
+			end })
+			owner.run({ id = "wf_1" })
+			helpers.assert_eq(typed_texts(world), "a,b")
+			helpers.assert_true(world.notices[1]:find("workflows.reason.workflow_loop", 1, true) ~= nil, world.notices[1])
+			helpers.assert_eq(owner.is_running(), false)
+		end)
+
+		helpers.it("workflows: a chain stops at the depth limit (workflow-parameters)", function()
+			local chain = {}
+			local deepest = catalogue.limits.nesting_max + 1
+			for index = 1, deepest do chain[index] = { typed(tostring(index)), run_step("wf_" .. (index + 1)) } end
+			chain[deepest + 1] = { typed("too deep") }
+			local owner, world = harness(catalogue, vocabulary, files_of((table.unpack or unpack)(chain)))
+			owner.run({ id = "wf_1" })
+			helpers.assert_eq(typed_texts(world), "1,2,3,4,5,6,7,8")
+			helpers.assert_true(world.notices[1]:find("workflows.reason.workflow_loop", 1, true) ~= nil, world.notices[1])
 		end)
 
 		helpers.it("workflows: a missing workflow and an invalid file are told", function()

@@ -140,12 +140,30 @@ function M.evaluate(expression, variables, now)
 	return left >= right and 1 or 0
 end
 
+--- Models conditions/device.hpp: the fields of one identifier are joined by
+--- "and", the identifiers by "or".
+--- @param identifiers table
+--- @param device table
+--- @return boolean
+local function on_device(identifiers, device)
+	for _, identifier in ipairs(identifiers) do
+		local matches = true
+		for field, value in pairs(identifier) do matches = matches and device[field] == value end
+		if matches then return true end
+	end
+	return false
+end
+
 --- Evaluates one manipulator or to-event condition.
 --- @param condition table Karabiner condition.
 --- @param variables table Variable name → value; unset variables read 0.
 --- @param now number The advance() clock.
+--- @param device table The identifiers of the keyboard the event comes from.
 --- @return boolean holds
-local function condition_holds(condition, variables, now)
+local function condition_holds(condition, variables, now, device)
+	if condition.type == "device_if" or condition.type == "device_unless" then
+		return on_device(condition.identifiers, device) == (condition.type == "device_if")
+	end
 	if condition.type == "variable_if" or condition.type == "variable_unless" then
 		local value = variables[condition.name]
 		if value == nil then value = 0 end
@@ -164,10 +182,11 @@ end
 --- @param conditions table|nil Karabiner conditions.
 --- @param variables table Variable name → value.
 --- @param now number The advance() clock.
+--- @param device table|nil The keyboard's identifiers; an ordinary one when nil.
 --- @return boolean holds
-function M.conditions_hold(conditions, variables, now)
+function M.conditions_hold(conditions, variables, now, device)
 	for _, condition in ipairs(conditions or {}) do
-		if not condition_holds(condition, variables, now) then return false end
+		if not condition_holds(condition, variables, now, device or { is_keyboard = true }) then return false end
 	end
 	return true
 end

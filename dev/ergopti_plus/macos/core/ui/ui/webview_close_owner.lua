@@ -39,18 +39,27 @@ function M.new(DeferredWork, Logger)
 	--- @param owner table Exact retained close owner.
 	--- @return boolean settled
 	local function settle(owner)
-		if pending[owner] ~= true then return true end
 		if notification_depth > 0 or owner.releasing then return false end
-		if consumed(owner) then pending[owner] = nil; return true end
+		-- Held through the report: a logger that opens a window comes back here.
 		owner.releasing = true
-		local ok, detail = xpcall(function()
-			disarm(owner.webview)
-			owner.webview:delete()
-		end, debug.traceback)
-		if consumed(owner) then pending[owner] = nil; owner.releasing = false; return true end
-		pcall(Logger.error, LOG, "Closed WebView cleanup remains owned: %s.", tostring(ok and "userdata not consumed" or detail))
+		local refusal = "userdata not consumed"
+		-- Its own close observer, or the deletion of another window, can have
+		-- deleted it already: a freed native object is never called again.
+		if not consumed(owner) then
+			local ok, detail = xpcall(function()
+				disarm(owner.webview)
+				owner.webview:delete()
+			end, debug.traceback)
+			if not ok then refusal = detail end
+		end
+		local settled = consumed(owner)
+		if settled then
+			pending[owner] = nil
+		else
+			pcall(Logger.error, LOG, "Closed WebView cleanup remains owned: %s.", tostring(refusal))
+		end
 		owner.releasing = false
-		return false
+		return settled
 	end
 
 	--- Acquires a retained timer before invoking any external close callback.

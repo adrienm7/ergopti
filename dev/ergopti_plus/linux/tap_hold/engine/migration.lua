@@ -20,6 +20,7 @@
 
 local M = {}
 
+local FileHead = require("core.fs.engine.file_head")
 local Migrate = require("tap_hold.engine.migrate")
 local Shapes = require("tap_hold.engine.shapes")
 local Paths = require("core.fs.engine.paths")
@@ -32,7 +33,7 @@ local _registry = nil
 --- The validated shared registry, read once.
 --- @return table registry See migrate.parse_registry.
 function M.registry()
-	if _registry == nil then _registry = Migrate.load_registry(Paths.shared("tap_hold/data/migrations.toml")) end
+	if _registry == nil then _registry = Migrate.load_registry(Paths.shared("tap_hold/data/migrations.toml"), FileHead.read) end
 	return _registry
 end
 
@@ -57,6 +58,21 @@ end
 --- @return table|nil ops The edits, for "migrated".
 function M.file_operations(document, shapes, retired)
 	return Migrate.file_operations(document, M.registry(), retired, function(value) return Shapes.is_table(value, shapes) end)
+end
+
+--- The first setting a migration had to delete and the line editor left. It
+--- edits `[table]` sections alone: a key spelled as an inline table keeps its
+--- retired delay, and the stamp would then make it the user's own.
+--- @param edited table The decoded candidate.
+--- @param operations table What M.file_operations() asked for.
+--- @return string|nil path Dotted path of the setting, nil when none is left.
+function M.missed_delete(edited, operations)
+	for _, op in ipairs(operations) do
+		local node = op.section ~= M.META_SECTION and edited or nil
+		for segment in op.section:gmatch("[^%.]+") do node = type(node) == "table" and node[segment] or nil end
+		if type(node) == "table" and node[op.key] ~= nil then return op.section .. "." .. op.key end
+	end
+	return nil
 end
 
 --- Test seam: forgets the cached registry.

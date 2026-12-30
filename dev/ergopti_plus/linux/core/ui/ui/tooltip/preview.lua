@@ -17,7 +17,7 @@
 --- WHERE THE PIECES LIVE:
 ---   the anchor        — this file's cascade, below
 ---   where it goes     — _shared/core/ui/engine/tooltip/layout.lua, shared with macOS
----   what colour it is — _shared/core/ui/engine/tooltip/tint.lua, same
+---   what color it is — _shared/core/ui/engine/tooltip/tint.lua, same
 ---   how it is drawn   — core/ui/adapters/graphics_renderer.lua
 ---   whether to show   — the four preview toggles, and the per-category
 ---                       show_tooltip the delay cascade resolves
@@ -50,16 +50,16 @@ local RENDER_THROTTLE_MS = Timings.ms("tooltip", "preview_render_throttle_ms")
 -- is useful and covers the text it annotates.
 local MAX_ROWS = 6
 
--- The category whose colour each FAMILY of expansion wears. Mirrored from macOS
+-- The category whose color each FAMILY of expansion wears. Mirrored from macOS
 -- (core/ui/ui/tooltip/config.lua TINT_KEY_TO_CATEGORY) so a ★-validated row is the same
--- colour on both drivers.
+-- color on both drivers.
 local TINT_FAMILY = {
 	star        = "magickey",
 	autocorrect = "autocorrection",
 	ai          = "personal",
 }
 
--- The user's own hotstrings, which keep their own colour whichever key validates
+-- The user's own hotstrings, which keep their own color whichever key validates
 -- them.
 local PERSONAL_CATEGORY = "personal"
 
@@ -121,7 +121,7 @@ local _enabled = {
 	announce = true,
 }
 
---- Initialises the preview.
+--- Initializes the preview.
 --- @param opts table { style = table, config = table }
 function M.init(opts)
 	if _surface_guard.debt or _surface_guard.cleanup_busy or _surface_guard.render_busy then return false end
@@ -230,7 +230,7 @@ end
 ---   2. the focused window's frame — no caret, but the right window. The
 ---      tooltip goes at the bottom of it, inset, which is where a status line
 ---      would be.
----   3. the screen — nothing could be resolved. Centre-bottom, which is visible
+---   3. the screen — nothing could be resolved. Center-bottom, which is visible
 ---      without claiming to point at anything.
 --- There is no rung between 1 and 2 on Wayland: a compositor does not expose
 --- window geometry to another process, by design.
@@ -255,7 +255,7 @@ function M.resolve_anchor()
 		}
 	end
 
-	-- 3. Nothing. The layout module centres on the screen for a nil anchor.
+	-- 3. Nothing. The layout module centers on the screen for a nil anchor.
 	note_anchor_rung("screen")
 	return nil
 end
@@ -290,27 +290,27 @@ local function category_shows_tooltip(group, section)
 	return resolved.show_tooltip ~= false
 end
 
---- The accent colour for a group, or nil when colouring is off.
+--- The accent color for a group, or nil when coloring is off.
 --- @param group string|nil
 --- @return table|nil { red, green, blue }
---- The category whose colour a row of this FAMILY wears.
+--- The category whose color a row of this FAMILY wears.
 ---
---- macOS colours by family rather than by the pack that matched, so the colour
+--- macOS colors by family rather than by the pack that matched, so the color
 --- says which kind of expansion is about to fire: a ★-validated row is always the
---- magic-key colour, an end-char row always autocorrection. Aligned here on the
+--- magic-key color, an end-char row always autocorrection. Aligned here on the
 --- maintainer's decision.
 ---
 --- Note what this does NOT change: the "hide the bubble" gate still asks about
---- the MATCHED category and section, exactly as macOS does. Colour is a family
+--- the MATCHED category and section, exactly as macOS does. Color is a family
 --- question; whether to draw at all is the pack's own.
 --- @param kind string|nil "star" | "autocorrect" | "ai"
 --- @param group string|nil The matched category.
 --- @return string|nil
 local function tint_category(kind, group)
-	-- A user's own hotstring keeps its own colour whichever key validates it:
+	-- A user's own hotstring keeps its own color whichever key validates it:
 	-- "personal" is a family as much as a pack, and macOS treats it that way.
 	if group == PERSONAL_CATEGORY then return PERSONAL_CATEGORY end
-	return TINT_FAMILY[kind or ""]
+	return TINT_FAMILY[kind]
 end
 
 --- What a candidate's replacement may look like on screen.
@@ -358,11 +358,11 @@ local function masked_for_preview(candidate)
 end
 
 --- The accent and the category glyph for a row, from ONE resolve of the tint
---- category: the glyph names the category whose colour the row wears, so the
+--- category: the glyph names the category whose color the row wears, so the
 --- two can never disagree, and the keystroke pays for one cached lookup.
 --- @param kind string|nil
 --- @param group string|nil
---- @return table|nil accent { red, green, blue }, nil when colouring is off.
+--- @return table|nil accent { red, green, blue }, nil when coloring is off.
 --- @return string|nil glyph nil when the glyph switch is off.
 --- @return string|nil glyph_name_key The i18n key naming the glyph.
 local function style_for(kind, group)
@@ -376,7 +376,7 @@ local function style_for(kind, group)
 	return accent, resolved.glyph, resolved.glyph_name_key
 end
 
---- The accent for a row, or nil when colouring is off.
+--- The accent for a row, or nil when coloring is off.
 --- @param kind string|nil
 --- @param group string|nil
 --- @return table|nil { red, green, blue }
@@ -410,9 +410,12 @@ local function cancel_pending()
 	if timer then pcall(Scheduler.cancel, timer) end
 end
 
+--- Arms the hide that ends a preview just drawn; M.show has canceled the last one.
+--- @param group string|nil
+--- @param section string|nil
+--- @param revision integer The preview's own revision.
+--- @return boolean kept False when a newer preview, or the hide, took over.
 local function arm_expiry(group, section, revision)
-	cancel_expiry()
-	if revision ~= _revision then return false end
 	if not _config or type(_config.resolve) ~= "function" or not group then return true end
 
 	local ok, resolved = pcall(_config.resolve, group, section)
@@ -452,7 +455,6 @@ local function arm_expiry(group, section, revision)
 	end)
 	if not called or type(handle) ~= "table" or handle.armed ~= true then
 		if _expiry_token == token then
-			_expiry_token = nil
 			Logger.warn(LOG, "Preview expiry could not be armed; hiding the stale preview now.")
 			M.hide()
 		end
@@ -505,9 +507,9 @@ function M.build_rows(candidates, opts)
 			-- answer to "why did nothing happen", and hiding it deletes the answer.
 			dimmed = candidate.fires == false,
 			struck = candidate.fires == false and candidate.blocked == true,
-			-- Each row carries its OWN colour. The panel used to take one accent
+			-- Each row carries its OWN color. The panel used to take one accent
 			-- from the first candidate, so with several categories pending at once
-			-- — the common case — every row after the first wore a colour belonging
+			-- — the common case — every row after the first wore a color belonging
 			-- to a different one.
 			accent = accent,
 			-- The category's symbol beside the label, so a reader who cannot tell
@@ -544,7 +546,7 @@ function M.retry_render_cleanup()
 	_surface_guard.cleanup_busy = false
 	if not called or hidden ~= true or _surface_guard.debt ~= debt then return false end
 	_surface_guard.debt = nil
-	if _on_hidden then pcall(_on_hidden) end
+	pcall(_on_hidden)
 	local expiry = debt.expiry
 	if expiry and expiry.revision == _revision and expiry.callback == _on_expire and _on_expire then
 		pcall(_on_expire)
@@ -567,7 +569,7 @@ local function failed_render(hide)
 	local revision = _revision
 	_showing_rows, _showing_opts = nil, nil
 	_surface_guard.debt = { renderer = Renderer, hide = hide, owner = M }
-	if _on_render_failed then pcall(_on_render_failed) end
+	pcall(_on_render_failed)
 	if revision ~= _revision then return end
 	cancel_expiry()
 	if revision ~= _revision then return end
@@ -584,7 +586,7 @@ local function plan(candidates, kind)
 	if #rows == 0 then return nil end
 	-- The candidate that will actually FIRE decides both questions below, falling
 	-- back to the first listed when none will. Taking the first unconditionally
-	-- made a panel whose whole colour, and whose right to exist at all, came from
+	-- made a panel whose whole color, and whose right to exist at all, came from
 	-- a candidate the engine had already ruled out.
 	local leading = candidates[1] or {}
 	for _, candidate in ipairs(candidates) do
@@ -618,7 +620,7 @@ function M.show(candidates, kind)
 
 	local draw_opts = {
 		style = _style,
-		-- The panel takes the firing candidate's family colour; each row carries
+		-- The panel takes the firing candidate's family color; each row carries
 		-- its own as a bar, so a bubble holding a personal entry beside a shipped
 		-- one says so.
 		accent = accent_for(kind, group),
@@ -634,7 +636,6 @@ function M.show(candidates, kind)
 		_surface_guard.debt = _surface_guard.debt or { renderer = Renderer, hide = hide, owner = M }
 		return false
 	end
-	if revision ~= _revision then return false end
 	if not called or drawn ~= true then failed_render(hide); return false end
 
 	_showing_rows, _showing_opts = rows, draw_opts
@@ -678,7 +679,6 @@ function M.request(candidates, kind, on_drawn)
 		DrawThrottle.wait_ms(Monotonic.now_ms(), _last_draw_ms, RENDER_THROTTLE_MS) / 1000, flush_pending)
 	if not called or type(handle) ~= "table" or handle.armed ~= true then
 		Logger.error(LOG, "Preview draw could not be scheduled: %s", tostring(handle))
-		_pending = nil
 		M.hide()
 		return false
 	end
@@ -735,8 +735,7 @@ end
 --- @return boolean drawn
 function M.redraw()
 	local before = _revision
-	if not M.retry_render_cleanup() or before ~= _revision or not _showing_rows or not _showing_opts then return false end
-	local revision = _revision
+	if not M.retry_render_cleanup() or before ~= _revision or not _showing_rows then return false end
 	local hide = Renderer.hide
 	_surface_guard.render_busy = true
 	local called, drawn = pcall(Renderer.show, _showing_rows, _showing_opts)
@@ -745,7 +744,6 @@ function M.redraw()
 		_surface_guard.debt = _surface_guard.debt or { renderer = Renderer, hide = hide, owner = M }
 		return false
 	end
-	if revision ~= _revision then return false end
 	if not called or drawn ~= true then failed_render(hide); return false end
 	return true
 end

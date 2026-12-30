@@ -50,7 +50,7 @@ session under bytecode was not run.
 2. **When bytecode is trusted.** Proposed: only in an installed tree, whose
    payload `install/ownership.sh` already hashes and which nothing edits in
    place, and only when the manifest's runtime line equals the running
-   `luajit -v`. A developer run (`tools/dev/run-linux-dev.sh`, any checkout)
+   `luajit -v`. A developer run (`tools/dev/run-app/run-linux-dev.sh`, any checkout)
    never reads bytecode, so a saved source file always takes effect.
 3. **What a mismatch does.** Proposed: the daemon loads from source, logs one
    warning naming the reason (runtime changed, manifest missing or partial),

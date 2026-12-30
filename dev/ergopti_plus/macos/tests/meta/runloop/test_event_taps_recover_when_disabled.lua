@@ -40,7 +40,9 @@ helpers.describe("event taps: native-only disable handling stays outside Lua", f
 
 	helpers.it("finds the production tap-owner class before checking it", function()
 		local source = helpers.read_driver_source()
-		local _, owner_count = source:gsub("eventtap%.new", "")
+		local _, direct = source:gsub("event_tap_gate\"%)%.new", "")
+		local _, named = source:gsub("EventTapGate%.new", "")
+		local owner_count = direct + named
 
 		helpers.assert_true(owner_count >= 10,
 			"the scan must reach the production tap owners or every absence check is vacuous")

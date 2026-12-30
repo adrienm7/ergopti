@@ -183,7 +183,7 @@ _LLM_ThinkingOffDialectFromMembers(Members) {
 			throw ValueError("thinking_dialect has an unknown kind " . Kind . ".")
 		if (Span["kind"] != "object") || !_LLM_ThinkingOffFieldsValid(Span["members"])
 			throw ValueError("thinking_dialect." . Kind . " has invalid fields.")
-		if ((Kind == "toggle") == (InStr(Span["text"], '"$level"', true) > 0))
+		if ((Kind == "toggle") == (InStr(Span["text"], '"$level"', true) ? true : false))
 			throw ValueError("thinking_dialect." . Kind . (Kind == "toggle" ? " cannot hold a level." : " needs a level."))
 		Dialect[Kind] := Span["text"]
 	}
@@ -446,11 +446,9 @@ _LLM_ThinkingOffMergeAt(BodyText, FieldsText, Prefix, Added) {
 				"text", _LLM_ThinkingOffMergeAt(Existing["text"], Span["text"], Path, Added)))
 	}
 	Result := _LLM_ThinkingOffSplice(BodyText, Edits)
-	if (Appended == "")
-		return Result
 	if (Body.Count == 0)
 		Appended := SubStr(Appended, 2)
-	Close := InStr(Result, "}", true, -1)
+	Close := InStr(Result, "}", , -1)
 	return SubStr(Result, 1, Close - 1) . Appended . SubStr(Result, Close)
 }
 

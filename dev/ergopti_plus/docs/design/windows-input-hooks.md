@@ -224,7 +224,7 @@ Input mode for that call only, since the driver's default mode is Event for the
 gestures' `Click`. Only the terminal key packets of the AI navigation call the
 Win32 SendInput directly (`_LLM_TerminalOutputPacketNative`), for the count of
 packets inserted that Send does not return; the compiled script names the API
-there alone (`tools/ci/windows-exe-av-sites.json`).
+there alone (`tools/ci/security/windows-exe-av-sites.json`).
 
 | Site                                           | Keeps SendInput because                                                                                                                                                                                                                                                |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -259,7 +259,7 @@ None of this can be done from AutoHotkey, which cannot read `dwExtraInfo`:
    handler conversion and chained or repeat semantics.
 4. Open: removing the parked cycle routes, which only the DLL's `NavPlanIsValid`
    requires. It changes the twelve-entry plan shape across the adapter and its
-   tests, for no change of behaviour.
+   tests, for no change of behavior.
 
 ### Native press ledger (2026-10-31)
 

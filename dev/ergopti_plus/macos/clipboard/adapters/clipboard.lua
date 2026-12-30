@@ -49,11 +49,7 @@ function M.read()
 		return nil
 	end
 
-	if type(result) ~= "string" then
-		return nil
-	end
-
-	return result
+	return type(result) == "string" and result or nil
 end
 
 --- Reads native ownership metadata without logging or adopting a failed read.
@@ -61,8 +57,9 @@ end
 --- @return integer|nil count Zero is a valid native generation.
 --- @return string|nil error
 function M._change_count()
-	local ok, count = pcall(function() return hs.pasteboard.changeCount() end)
-	if not ok or math.type(count) ~= "integer" or count < 0 then
+	-- A raised error is no integer either.
+	local _, count = pcall(function() return hs.pasteboard.changeCount() end)
+	if math.type(count) ~= "integer" or count < 0 then
 		return nil, "native clipboard change count is unavailable"
 	end
 	return count
@@ -80,7 +77,7 @@ local function admit_ownership(receipt)
 	if receipt == nil then return true end
 	receipt.attempted = false
 	capture_ownership(receipt)
-	if receipt.count_ok ~= true then return false end
+	if not receipt.count_ok then return false end
 	if receipt.expected_count ~= nil and receipt.count ~= receipt.expected_count then
 		receipt.detail = "native clipboard ownership changed"
 		return false
@@ -142,16 +139,23 @@ end
 --- @return boolean True on success, false on error.
 function M.write_transient(text, receipt)
 	local written, returned = M.write(text, receipt)
-	if written == true then M.mark_transient() end
+	if written then M.mark_transient() end
 	return written, returned
+end
+
+--- Lists the types of each pasteboard item.
+--- @return table|nil items Nil when the native list cannot be read.
+local function content_types()
+	local _, items = pcall(function() return hs.pasteboard.allContentTypes() end)
+	return type(items) == "table" and items or nil
 end
 
 --- Whether the pasteboard carries one of the nspasteboard.org markers.
 --- @return boolean|nil concealed Nil when its types cannot be read.
 local function concealed()
 	-- One type list per pasteboard item.
-	local ok, items = pcall(function() return hs.pasteboard.allContentTypes() end)
-	if not ok or type(items) ~= "table" then return nil end
+	local items = content_types()
+	if not items then return nil end
 	for _, types in ipairs(items) do
 		for _, uti in ipairs(types) do
 			for _, marker in ipairs(TRANSIENT_TYPES) do
@@ -185,70 +189,45 @@ end
 --- @return boolean read_ok True when nil means an empty clipboard, false on error.
 --- @return integer|nil count Native generation captured with the snapshot.
 function M.save(quiet)
-	local function report(level, ...)
-		if not quiet then Logger[level](LOG, ...) end
-	end
-	-- Hammerspoon's readAllData() snapshots only the first pasteboard item.
-	-- Refuse known multi-item content so a later restore cannot discard items.
-	if not hs or not hs.pasteboard or type(hs.pasteboard.allContentTypes) ~= "function" then
-		report("error", "save(): pasteboard item enumeration is unavailable.")
+	local function refuse(...)
+		if not quiet then Logger.error(LOG, ...) end
 		return nil, false
 	end
 	local before = M._change_count()
-	if before == nil then
-		report("error", "save(): pasteboard generation is unavailable.")
-		return nil, false
-	end
-	local checked, items = pcall(hs.pasteboard.allContentTypes)
-	if not checked or type(items) ~= "table" or #items > 1 then
-		report("error", "save(): cannot preserve every pasteboard item.")
-		return nil, false
-	end
+	if not before then return refuse("save(): pasteboard generation is unavailable.") end
+	-- Hammerspoon's readAllData() snapshots only the first pasteboard item.
+	-- Refuse known multi-item content so a later restore cannot discard items.
+	local items = content_types()
+	if not items or #items > 1 then return refuse("save(): cannot preserve every pasteboard item.") end
 	local ok, result = pcall(function()
 		return hs.pasteboard.readAllData()
 	end)
-
-	if not ok then
-		report("error", "save(): pasteboard error — %s", tostring(result))
-		return nil, false
-	end
-
+	if not ok then return refuse("save(): pasteboard error — %s", tostring(result)) end
 	if type(result) ~= "table" then
-		report("error", "save(): pasteboard returned %s instead of a data table", type(result))
-		return nil, false
+		return refuse("save(): pasteboard returned %s instead of a data table", type(result))
 	end
-	local after = M._change_count()
-	if after == nil or after ~= before then
-		report("error", "save(): pasteboard changed or became unavailable during the snapshot.")
-		return nil, false
+	if M._change_count() ~= before then
+		return refuse("save(): pasteboard changed or became unavailable during the snapshot.")
 	end
-	-- Hammerspoon's readAllData() omits a type when its native data provider
-	-- returns nil. Restoring that partial table would silently lose that type.
-	if #items == 1 then
-		if type(items[1]) ~= "table" then
-			report("error", "save(): pasteboard item types are unavailable.")
-			return nil, false
-		end
-		for _, uti in ipairs(items[1]) do
-			if type(uti) ~= "string" or type(result[uti]) ~= "string" then
-				report("error", "save(): a pasteboard type could not be preserved.")
-				return nil, false
-			end
-		end
-	elseif next(result) ~= nil then
-		report("error", "save(): pasteboard changed during the snapshot.")
-		return nil, false
-	end
-	-- readAllData() returns an empty table when clipboard is empty.
-	if next(result) == nil then
-		return nil, true, after
-	end
-
 	-- readAllData() is a UTI-string-keyed HASH table, not an array, so `#result`
 	-- always reports 0. Count with pairs() so the diagnostic is truthful (F-I3).
-	local n = TableUtil.count(result)
-	report("debug", "save(): clipboard snapshot taken (%d type(s)).", n)
-	return result, true, after
+	local count = TableUtil.count(result)
+	if #items == 0 then
+		if count > 0 then return refuse("save(): pasteboard changed during the snapshot.") end
+	elseif type(items[1]) ~= "table" then
+		return refuse("save(): pasteboard item types are unavailable.")
+	else
+		-- readAllData() omits a type when its native data provider returns nil.
+		-- Restoring that partial table would silently lose that type.
+		for _, uti in ipairs(items[1]) do
+			if type(result[uti]) ~= "string" then return refuse("save(): a pasteboard type could not be preserved.") end
+		end
+	end
+	-- readAllData() returns an empty table when clipboard is empty.
+	if count == 0 then return nil, true, before end
+
+	if not quiet then Logger.debug(LOG, "save(): clipboard snapshot taken (%d type(s)).", count) end
+	return result, true, before
 end
 
 --- Restores the clipboard to a previously saved value.

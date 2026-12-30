@@ -56,7 +56,7 @@ _PWRM_Put(Path, Text) {
 _PWRM_Tree(Dir) {
 	Files := Map()
 	loop files, Dir . "\*", "FR"
-		Files[SubStr(A_LoopFileFullPath, StrLen(Dir) + 2)] := FileRead(A_LoopFileFullPath, "UTF-8-RAW")
+		Files[SubStr(A_LoopFilePath, StrLen(Dir) + 2)] := FileRead(A_LoopFilePath, "UTF-8-RAW")
 	return Files
 }
 

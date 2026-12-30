@@ -139,6 +139,8 @@ local _live_config = nil
 -- clock and the system time zone.
 local _focused_window = nil
 local _ask_text = nil
+-- The llm_agent_command dialog waiting for its answer, one at a time.
+local _agent_command = nil
 local function SYSTEM_CLOCK() return os.time() end
 local _now = SYSTEM_CLOCK
 local _timezone = AgentSettings.timezone
@@ -448,7 +450,7 @@ local function show_candidates(candidates, meta)
 			if not ok then Logger.warn(LOG, "Prediction offer observer failed: %s", require("ai.engine.settings.error_log").describe(err)) end
 		end
 	end
-	if not _overlay or type(_overlay.show) ~= "function" then return #_suggestions > 0 end
+	if not _overlay or type(_overlay.show) ~= "function" then return false end
 	return _overlay.show(_suggestions, meta) == true
 end
 
@@ -462,14 +464,12 @@ end
 
 local function append_unique(target, candidate, extra_deletes)
 	if type(candidate) ~= "table" or type(candidate.to_type) ~= "string"
-		or candidate.to_type == "" then return false end
-	candidate.deletes = math.max(0, math.floor(tonumber(candidate.deletes) or 0))
-		+ math.max(0, math.floor(tonumber(extra_deletes) or 0))
+		or candidate.to_type == "" then return end
+	candidate.deletes = math.max(0, math.floor(tonumber(candidate.deletes) or 0)) + extra_deletes
 	for _, existing in ipairs(target) do
-		if existing.deletes == candidate.deletes and existing.to_type == candidate.to_type then return false end
+		if existing.deletes == candidate.deletes and existing.to_type == candidate.to_type then return end
 	end
 	target[#target + 1] = candidate
-	return true
 end
 
 --- Whether the typed text ends at a word boundary, the shared rule every
@@ -576,6 +576,26 @@ function _debounce.preview_holds(live)
 	return live == true or not M.shows_with_hotstring_rows()
 end
 
+--- What a request keeps of the context it was asked from.
+--- @param output_context table|nil { app_id, input_chars, explicit }
+--- @param live boolean|nil Whether live mode asks.
+--- @param asked boolean|nil True for a shortcut, which always asks explicitly.
+--- @return table context
+function _debounce.request_context(output_context, live, asked)
+	local given = type(output_context) == "table" and output_context or {}
+	-- A shortcut or a typed trigger is the user asking: the minimum interval
+	-- between two requests never holds it back.
+	local explicit = asked == true or given.explicit == true
+	return {
+		app_id = given.app_id,
+		input_chars = given.input_chars or 0,
+		explicit = explicit,
+		-- Typing asked for nothing (no trigger typed, no live prompt): the
+		-- automatic agent may replace this offer.
+		automatic = not live and not explicit,
+	}
+end
+
 local function schedule(context, output_context, event, live)
 	if type(context) ~= "string" or context == "" then
 		Logger.debug(LOG, "No prediction armed: the typing context is empty.")
@@ -599,13 +619,7 @@ local function schedule(context, output_context, event, live)
 		return false
 	end
 	if not _debounce.drain_retired() or _runtime_closed or _scope_owner then return false end
-	local captured = {
-		app_id = type(output_context) == "table" and output_context.app_id or nil,
-		input_chars = type(output_context) == "table" and output_context.input_chars or 0,
-		-- Typing asked for nothing (no trigger typed, no live prompt): the
-		-- automatic agent may replace this offer.
-		automatic = not live and not (type(output_context) == "table" and output_context.explicit == true),
-	}
+	local captured = _debounce.request_context(output_context, live)
 	local handle, fired_early
 	local cancel_timer = _scheduler.cancel
 	handle = _scheduler.after(arm.delay_ms / 1000, function()
@@ -719,6 +733,7 @@ function M.init(opts)
 	_capture_screen = type(options.capture_screen) == "function" and options.capture_screen or nil
 	_focused_window = type(options.focused_window) == "function" and options.focused_window or nil
 	_ask_text = type(options.ask_text) == "function" and options.ask_text or nil
+	_agent_command = nil
 	_now = type(options.now) == "function" and options.now or SYSTEM_CLOCK
 	_timezone = type(options.timezone) == "function" and options.timezone or AgentSettings.timezone
 	-- Live mode is a session state: every start begins with it off.
@@ -1153,7 +1168,6 @@ function M.predict(context, output_context, override, automatic)
 	--- reports the generation, then offers the candidates (or types the first).
 	local function finish_answered()
 		_predicting = false
-		meta.loading = false
 		if _observers.generation then
 			local reported = tokens.prompt ~= nil and {
 				prompt_tokens = tokens.prompt, completion_tokens = tokens.completion,
@@ -1182,7 +1196,6 @@ function M.predict(context, output_context, override, automatic)
 	--- Ends the request after its last call failed: what arrived stays on offer.
 	local function finish_failed()
 		_predicting = false
-		meta.loading = false
 		if #candidates > 0 then publish() else clear_offer() end
 	end
 
@@ -1204,12 +1217,13 @@ function M.predict(context, output_context, override, automatic)
 			variant = request_index + 1,
 		}, now)[1]
 		if verdict.action == "defer" then
+			-- Only a request's first call is ever held (RequestPlan.debounce), so
+			-- giving it up leaves no candidate to keep on offer.
 			local timers_closed = _debounce.drain_retired()
 			if not request_current(false) then return end
 			if not timers_closed then
 				_predicting = false
-				meta.loading = false
-				if #candidates > 0 then publish() else clear_offer() end
+				clear_offer()
 				return
 			end
 			local timer, cancel_timer, fired_early
@@ -1231,10 +1245,8 @@ function M.predict(context, output_context, override, automatic)
 				if _rate_timer then _debounce.retire(_rate_timer) end
 				_rate_timer = nil
 				_predicting = false
-				meta.loading = false
 				Logger.error(LOG, "Prediction could not be paced: timer unavailable.")
-				-- The variants already received stay on offer.
-				if #candidates > 0 then publish() else clear_offer() end
+				clear_offer()
 			end
 			return
 		end
@@ -1379,7 +1391,6 @@ function M.predict(context, output_context, override, automatic)
 					return
 				end
 				_predicting = false
-				meta.loading = false
 				if #candidates > 0 then publish() else clear_offer() end
 				return
 			end
@@ -1425,7 +1436,6 @@ function M.predict(context, output_context, override, automatic)
 		if dispatched == false and not terminal_seen and dispatch_index == request_index and request_current(false) then
 			_inflight_backend = nil
 			_predicting = false
-			meta.loading = false
 			Logger.warn(LOG, "Prediction could not be dispatched: backend unavailable.")
 			if not request_current(false) then return end
 			if #candidates > 0 then publish() else clear_offer() end
@@ -1490,7 +1500,7 @@ local function run_manual(output_context, prompt)
 	if superseded or #_suggestions > 0 then M.dismiss() end
 	Logger.info(LOG, "Manual prediction requested (%d context byte(s), prompt %s).", #context,
 		override and override.profile.id or "from the menu")
-	local refusal = M.predict(context, output_context, override)
+	local refusal = M.predict(context, _debounce.request_context(output_context, false, true), override)
 	if refusal == false then
 		show_notice(TEXT_TARGET_UNAVAILABLE_KEY, "text_target_unavailable")
 		return false
@@ -1804,7 +1814,7 @@ function M.shift_tone(direction, cycle)
 		_debounce.tone_inflight = nil
 		local ok, cancelled = pcall(inflight.backend.cancel)
 		if not ok or cancelled ~= true then
-			Logger.error(LOG, "The superseded tone request could not be cancelled: %s.", ok and "termination refused" or tostring(cancelled))
+			Logger.error(LOG, "The superseded tone request could not be canceled: %s.", ok and "termination refused" or tostring(cancelled))
 		end
 	end
 	M.drop_tone("superseded")
@@ -2040,14 +2050,12 @@ local function offer_missing_model(failure, require_enabled)
 			if type(receipt) == "table" and receipt.ok == true and current() then
 				_modal_resync_owner = owner
 			else
-				_modal_resync_owner = nil
 				_model_consent_owner = nil
 			end
 		elseif stage == "after" then
 			_modal_resync_owner = nil
 			if type(receipt) ~= "table" or receipt.ok ~= true or not current() then _model_consent_owner = nil end
 		elseif stage == "refused" then
-			_modal_resync_owner = nil
 			_model_consent_owner = nil
 		end
 	end
@@ -2074,7 +2082,7 @@ local function request_screen_answers(spec, screen)
 	local answers = spec.answers
 	local backend, target, model, runtime_response = M.resolve_backend()
 	if not backend then
-		clear_offer()
+		if spec.tooltip_epoch == _request_epoch then clear_offer() end
 		show_notice(MANUAL_REFUSAL_KEYS.backend_not_ready, "backend_not_ready")
 		return
 	end
@@ -2087,7 +2095,6 @@ local function request_screen_answers(spec, screen)
 	local function publish()
 		local visible = {}
 		for position, candidate in ipairs(candidates) do visible[position] = candidate end
-		meta.loading = _predicting
 		show_candidates(visible, meta)
 	end
 
@@ -2123,7 +2130,6 @@ local function request_screen_answers(spec, screen)
 			if err then
 				if not _is_paused() and _enabled and LocalModelPolicy.is_missing(err) then
 					_predicting, _inflight_backend = false, nil
-					meta.loading = false
 					clear_offer()
 					offer_missing_model(err, true)
 					return
@@ -2162,24 +2168,28 @@ local function finish_screen_read(flow, spec, text, err)
 		return
 	end
 	_vision_flow = nil
-	flow.reading = false
+	--- Takes down the tooltip this reading drew. A prediction asked for since then
+	--- owns the tooltip: erasing its offer would leave an answer nobody can accept.
+	local function take_down()
+		if spec.tooltip_epoch == _request_epoch then clear_offer() end
+	end
 	if err then
 		Logger.warn(LOG, "Vision request failed: %s", require("ai.engine.settings.error_log").describe(err))
-		clear_offer()
+		take_down()
 		if not _is_paused() and _enabled and offer_missing_model(err, true) then return end
 		show_notice(VISION_READ_FAILED_KEY, "read_failed")
 		return
 	end
 	if _is_paused() or not _enabled then
 		Logger.info(LOG, "Screen transcription dropped: the AI was paused or switched off while it ran.")
-		clear_offer()
+		take_down()
 		return
 	end
 	-- The transcription is what the user's screen shows: only its size is logged.
 	local screen = Vision.extract(Parser.strip_thinking(text or ""), spec.config.screen_tag)
 	if not screen then
 		Logger.warn(LOG, "Vision answer dropped: no %s block (%d chars).", spec.config.screen_tag, #(text or ""))
-		clear_offer()
+		take_down()
 		show_notice(VISION_READ_FAILED_KEY, "read_failed")
 		return
 	end
@@ -2203,7 +2213,7 @@ local function finish_capture(flow, spec, outcome)
 		discard_capture(capture)
 		_vision_flow = nil
 		if type(outcome) == "table" and outcome.status == "cancelled" then
-			Logger.info(LOG, "Screen reading cancelled: no region was captured.")
+			Logger.info(LOG, "Screen reading canceled: no region was captured.")
 			return
 		end
 		Logger.warn(LOG, "Screen capture failed: %s%s", tostring(type(outcome) == "table" and outcome.reason or outcome),
@@ -2239,7 +2249,19 @@ local function finish_capture(flow, spec, outcome)
 		max_tokens = config.read_max_tokens,
 		think = spec.target.format == "ollama" and require("ai.engine.api.api_remote").ollama_think(spec.model),
 	})
+	if _predicting or #_suggestions > 0 then
+		-- A prediction asked for during the capture gives its tooltip up here. Its
+		-- withdrawal can deliver a key, a pause or a newer action: the user then no
+		-- longer wants this screenshot sent.
+		M.dismiss()
+		if _runtime_closed or _scope_owner or not vision_current(flow) or _predicting or _is_paused() or not _enabled then
+			if _vision_flow == flow then _vision_flow = nil end
+			Logger.info(LOG, "Screen capture ignored: a newer action or an edit superseded it.")
+			return
+		end
+	end
 	flow.reading = true
+	spec.tooltip_epoch = _request_epoch
 	-- The tooltip says something is coming: reading a screen takes seconds.
 	flow.shown = true
 	_suggestion_context = nil
@@ -2312,7 +2334,6 @@ function M.read_screen(action, value)
 			flow = { generation = _vision_generation }
 			_vision_flow = flow
 		end
-		flow.waiting = nil
 		local spec = {
 			action = action,
 			label = i18n.get("sg_actions." .. action),
@@ -2337,7 +2358,8 @@ function M.read_screen(action, value)
 		end
 		if type(handle.cancel) ~= "function" or type(handle.discard) ~= "function"
 			or type(handle.path) ~= "string" or handle.path == "" then
-			if type(handle.cancel) == "function" then pcall(handle.cancel) end
+			-- A handle without a cancel makes this a refused call, which pcall absorbs.
+			pcall(handle.cancel)
 			if _vision_flow == flow then _vision_flow = nil end
 			Logger.error(LOG, "Screen capture returned no cleanup owner.")
 			show_notice(VISION_CAPTURE_FAILED_KEY, "capture_failed")
@@ -2352,7 +2374,7 @@ function M.read_screen(action, value)
 	-- its access token arrives: the request waits for it through the access
 	-- lease, and the capture starts once the address is known, so nothing is
 	-- captured for a request that is then refused
-	local settled_now, accepted = false, false
+	local settled_now, accepted = false, nil
 	local waiting = nil
 	VisionRequest.prepare_target(parsed.backend, model, function(target, target_err)
 		if waiting == nil then
@@ -2371,7 +2393,7 @@ function M.read_screen(action, value)
 	M.drop_vision("superseded")
 	_debounce.cancel()
 	if _predicting or #_suggestions > 0 then M.dismiss() end
-	waiting = { generation = _vision_generation, waiting = true }
+	waiting = { generation = _vision_generation }
 	_vision_flow = waiting
 	Logger.info(LOG, "Screen reading waits for the access token of '%s'.", parsed.backend)
 	return true
@@ -2908,7 +2930,8 @@ end
 --- typing or Escape supersede it; a stale answer is dropped.
 --- @param source string "selection" or "command".
 --- @param text string The source text.
---- @param opts table { chat, config, window? }
+--- @param opts table { chat, config, window?, focus? } focus is the field the
+---   request was made from, when a dialog of ours took the focus since.
 --- @return boolean requested
 local function run_agent(source, text, opts)
 	local config, chat = opts.config, opts.chat
@@ -2920,7 +2943,7 @@ local function run_agent(source, text, opts)
 	-- replace or rewrite what the actions are made from.
 	M.drop_vision("superseded")
 	M.drop_tone("superseded")
-	local epoch, meta = open_offer(action, i18n.get("sg_actions." .. action), chat.model, current_focus(), true)
+	local epoch, meta = open_offer(action, i18n.get("sg_actions." .. action), chat.model, opts.focus or current_focus(), true)
 	_suggestion_context.agent = { source = source, config = config }
 	-- The text, the window and the answer are the user's: only sizes are logged.
 	Logger.info(LOG, "Sending agent request (source=%s, backend=%s, model=%s, %d byte(s), %d tool(s)).",
@@ -2972,8 +2995,9 @@ function M.agent_selection()
 end
 
 --- The llm_agent_command action: System 2 reads a command the user types in a
---- dialog. Cancelling it, or confirming nothing, does nothing.
---- @return boolean requested True when the request was started.
+--- dialog. Cancelling it, or confirming nothing, does nothing. The dialog never
+--- blocks the daemon: the emulation and the hotstrings type in its field.
+--- @return boolean opened True when the dialog opened; the request follows its answer.
 function M.agent_command()
 	if _runtime_closed or _scope_owner then return false end
 	if not _ask_text then
@@ -2981,24 +3005,38 @@ function M.agent_command()
 		return false
 	end
 	if agent_refused("Agent command") then return false end
-	local chat, config = system2_chat("Agent command")
-	if not chat then return false end
+	if not system2_chat("Agent command") then return false end
 	if _is_secure_context() then
 		Logger.debug(LOG, "Agent command suppressed: secure field or excluded context.")
 		return false
 	end
+	if _agent_command then
+		Logger.info(LOG, "Agent command ignored: its dialog is already open.")
+		return false
+	end
 	-- Read before the dialog takes the focus: the context is where the user was.
-	local window = focused_window()
-	local ok, text = pcall(_ask_text, i18n.get("dialog.agent.command_title"), i18n.get("dialog.agent.command_prompt"))
-	if not ok then
-		Logger.error(LOG, "Agent command dialog failed: %s", tostring(text))
-		return false
-	end
-	if type(text) ~= "string" or not text:find("%S") then
-		Logger.info(LOG, "Agent command cancelled: nothing was typed.")
-		return false
-	end
-	return run_agent("command", text, { chat = chat, config = config, window = window })
+	local dialog = { window = focused_window(), focus = current_focus() }
+	_agent_command = dialog
+	local ok, opened = pcall(_ask_text, i18n.get("dialog.agent.command_title"), i18n.get("dialog.agent.command_prompt"),
+		function(text)
+			if _agent_command ~= dialog then return end
+			_agent_command = nil
+			if _runtime_closed or _scope_owner then return end
+			if type(text) ~= "string" or not text:find("%S") then
+				Logger.info(LOG, "Agent command canceled: nothing was typed.")
+				return
+			end
+			-- The pause, the AI menu and System 2 may have changed while the user typed.
+			if agent_refused("Agent command") then return end
+			local current_chat, current_config = system2_chat("Agent command")
+			if not current_chat then return end
+			run_agent("command", text, { chat = current_chat, config = current_config,
+				window = dialog.window, focus = dialog.focus })
+		end)
+	if ok and opened == true then return true end
+	if _agent_command == dialog then _agent_command = nil end
+	if not ok then Logger.error(LOG, "Agent command dialog failed: %s", tostring(opened)) end
+	return false
 end
 
 --- Changes the agent's mode, from the menu or the toggle action. The automatic
@@ -3467,7 +3505,6 @@ local function accept_candidate(index, complete)
 				and rawequal(_suggestions[tonumber(index)], candidate) and _apply_prediction == apply and _is_paused == paused
 		end
 		continuation_current = function()
-			if not retained() then return false end
 			local checked, is_paused = pcall(paused)
 			return checked and is_paused == false and retained()
 		end
@@ -3485,6 +3522,10 @@ local function accept_candidate(index, complete)
 	local ok, committed, reason
 	if candidate.on_accept then
 		-- An agent action: its connector runs, nothing is typed.
+		if _is_paused() then
+			Logger.info(LOG, "Agent action refused (paused).")
+			return false
+		end
 		ok, committed = pcall(candidate.on_accept)
 		if ok and committed == true then
 			local agent = context and context.agent or nil
@@ -3497,7 +3538,6 @@ local function accept_candidate(index, complete)
 		-- A translation replaces the selection it was made from, left selected as
 		-- a tone step leaves it. Compared like a tone step's focus: in another
 		-- window the text would land where nothing was selected.
-		if not _replace_selection then return false end
 		local focus = context and context.focus or ""
 		if focus == "" or current_focus() ~= focus or not current() then
 			Logger.info(LOG, "Translation not inserted: another window has the focus.")
@@ -3530,6 +3570,7 @@ local function accept_candidate(index, complete)
 			complete(true)
 		end)
 		if not ok or committed ~= true then
+			-- The refusal's callback may have accepted again: its pending one stays.
 			if context.selection_accepting == pending then context.selection_accepting = nil end
 			return false
 		end
@@ -3556,25 +3597,23 @@ local function accept_candidate(index, complete)
 	end
 	if output then
 		-- What the user took out of what was shown, for the metrics
-		if type(context) == "table" then
-			local shown = {}
-			for position, offered in ipairs(_suggestions) do shown[position] = offered.to_type end
-			context.acceptance = { chosen_index = tonumber(index), all_predictions = shown, deletes = candidate.deletes or 0 }
-		end
+		local shown = {}
+		for position, offered in ipairs(_suggestions) do shown[position] = offered.to_type end
+		context.acceptance = { chosen_index = tonumber(index), all_predictions = shown, deletes = candidate.deletes }
 		local observed, observe_err = pcall(output, candidate.to_type, context)
 		if not observed then Logger.warn(LOG, "Prediction output observer failed: %s", require("ai.engine.settings.error_log").describe(observe_err)) end
 	end
-	if continuation_current and not continuation_current() then complete(true); return true end
-	if not current() then complete(true); return true end
+	-- Only a typed prediction reaches here: its output observer may have revoked it.
+	if not continuation_current() then complete(true); return true end
 	local retired_epoch = close_accepted_offer()
 	-- The accepted text is not asked about again until the user types.
 	if _request_epoch == retired_epoch then
 		_buffer_focus = nil
 		-- The field now holds the accepted words, which the typing context keeps
 		-- (macOS appends them too); only the hotstring word buffer is dropped.
-		if _context then _context:replaced(candidate.deletes or 0, candidate.to_type) end
+		if _context then _context:replaced(candidate.deletes, candidate.to_type) end
 		if _engine and type(_engine.reset_after_text) == "function" then
-			_engine:reset_after_text(candidate.deletes or 0, candidate.to_type)
+			_engine:reset_after_text(candidate.deletes, candidate.to_type)
 		end
 	end
 	complete(true)
@@ -3590,7 +3629,8 @@ function M.accept(index, on_complete)
 	local function complete(committed)
 		if completed then return end
 		completed = true
-		if type(on_complete) == "function" then pcall(on_complete, committed == true) end
+		-- The callback is optional: pcall absorbs its absence as it does its failure.
+		pcall(on_complete, committed == true)
 	end
 	local accepted = accept_candidate(index, complete)
 	if accepted ~= true then complete(false) end
@@ -3697,7 +3737,6 @@ function M.handle_shortcut(detail)
 	if not index then
 		local key = tostring(detail.key or detail.char or "")
 		local digit = key:match("^([0-9])$") or key:match("^[Kk][Pp]_?([0-9])$")
-		if not digit then return false end
 		index = digit == "0" and 10 or tonumber(digit)
 	end
 	if not _suggestions[index] then return false end
@@ -3989,10 +4028,9 @@ function M.enable(on_changed)
 			end
 			local continuation = { claimed = false }
 			function continuation.claim()
-				if continuation.claimed or not current() then return false end
+				if continuation.claimed or not current() then return end
 				continuation.claimed = true
 				modal_generation_offset = modal_generation_offset + 1
-				return true
 			end
 			local function modal_observer(stage, receipt)
 				if stage == "before" then
@@ -4020,15 +4058,16 @@ function M.enable(on_changed)
 				local owner = _runtime_owner
 				-- Reserve teardown admission before any constructor can reenter.
 				-- This frame never acknowledges an unknown/unfinished acquisition.
-				local frame = { acquiring = true, cancelled = false, epoch = _runtime_app_epoch }
+				local frame = { cancelled = false, epoch = _runtime_app_epoch }
 				function frame:is_settled()
-					if self.acquiring or not self.operation or not self.settled then return false end
+					-- The operation and its two methods are set together, once known.
+					if not self.operation then return false end
 					local called, settled = pcall(self.settled, self.operation)
 					return called and settled == true
 				end
 				function frame:cancel()
 					self.cancelled = true
-					if self.acquiring or not self.operation or not self.retire then return false end
+					if not self.operation then return false end
 					local called, retired = pcall(self.retire, self.operation)
 					return called and retired == true and self:is_settled()
 				end
@@ -4038,7 +4077,6 @@ function M.enable(on_changed)
 						and _runtime_request == frame and _runtime_owner == owner
 						and frame.epoch == _runtime_app_epoch and type(on_changed) == "function" then on_changed() end
 				end)
-				frame.acquiring = false
 				if not called or type(request) ~= "table" or type(request.cancel) ~= "function"
 					or type(request.is_settled) ~= "function" or type(request.on_result) ~= "function" then
 					Logger.error(LOG, "Local Ollama repair construction is unknown; its exact acquisition frame remains retained.")
@@ -4649,8 +4687,6 @@ end
 	local collision_tab, collision_digit_table = EvdevCodes.KEY_TAB, EvdevCodes.DIGIT_ROW_SLOT
 	local collision_digits = {}
 	for code, slot in pairs(collision_digit_table) do collision_digits[code] = slot end
-	local collision_arrows = {}
-	for code, step in pairs(ARROW_NAVIGATION_DELTA) do collision_arrows[code] = step end
 
 	local function collision_modifiers(chord)
 		local result = {}
@@ -4664,8 +4700,6 @@ end
 			or getmetatable(collision_digit_table) ~= nil then return false end
 		for code, slot in pairs(collision_digit_table) do if collision_digits[code] ~= slot then return false end end
 		for code, slot in pairs(collision_digits) do if collision_digit_table[code] ~= slot then return false end end
-		for code, step in pairs(ARROW_NAVIGATION_DELTA) do if collision_arrows[code] ~= step then return false end end
-		for code, step in pairs(collision_arrows) do if ARROW_NAVIGATION_DELTA[code] ~= step then return false end end
 		return true
 	end
 
@@ -4704,7 +4738,7 @@ end
 		if not closed then
 			local validation_mods, navigation_mods = collision_modifiers(navigation.validation), collision_modifiers(navigation.navigation)
 			if type(construction.move) == "function" then
-				for code in pairs(collision_arrows) do
+				for code in pairs(ARROW_NAVIGATION_DELTA) do
 					claims[#claims + 1] = { kind = "chord", binding = "prediction__navigation", code = code, mods = navigation_mods }
 				end
 				claims[#claims + 1] = { kind = "chord", binding = "prediction__shift_tab", code = collision_tab, mods = { shift = true } }

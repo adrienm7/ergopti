@@ -135,6 +135,7 @@ h3 {
 	align-items: center;
 	display: inline-flex;
 	gap: 0.5rem;
+	margin-block: 0;
 	margin-inline-end: 0.75rem;
 	min-height: 2.75rem;
 }
@@ -269,6 +270,7 @@ button:disabled {
 	}
 
 	.variants {
+		flex-basis: 100%;
 		min-width: 0;
 	}
 }

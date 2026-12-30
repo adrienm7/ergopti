@@ -77,8 +77,10 @@ summary {
 summary {
 	align-content: center;
 	cursor: pointer;
-	margin-bottom: var(--sequences-space);
 	width: fit-content;
+}
+details[open] > summary {
+	margin-bottom: var(--sequences-space);
 }
 input[type='checkbox'] {
 	flex: none;

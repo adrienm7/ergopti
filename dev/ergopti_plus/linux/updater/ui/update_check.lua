@@ -85,7 +85,9 @@ end
 --- Downloads the exact consented offer for the dialog and the tray entrypoint.
 --- @param updater table Native updater owner.
 --- @param release table Exact cached authenticated release.
---- @param ctx table|nil Captured menu hooks and current pause owner.
+--- A pause stops typing and the automatic checks, never an update the user asked
+--- for (maintainer, 2026-12-29).
+--- @param ctx table|nil Captured menu hooks.
 --- @return boolean started
 function M.download_offered(updater, release, ctx)
 	if type(release) ~= "table" or updater.get_cached_release() ~= release
@@ -116,19 +118,10 @@ function M.download_offered(updater, release, ctx)
 	local I18n = require("core.i18n.engine.i18n")
 	local DownloadWindow = require("updater.ui.download_window.bridge")
 	local function current()
-		if serial ~= _offer_serial or owner.cancelled or owner.succeeded
-			or updater.get_cached_release() ~= release or release.tag ~= tag
-			or release.download_url ~= url or release.checksum_url ~= checksum
-			or updater.get_channel() ~= channel or Installation.is_source_run() then return false end
-		if type(ctx.is_paused) == "function" then
-			local ok, paused = pcall(ctx.is_paused)
-			if not ok or paused ~= false then return false end
-		elseif ctx.paused == true then return false end
-		-- A menu predicate may reenter the owner while checking current pause state.
 		return serial == _offer_serial and not owner.cancelled and not owner.succeeded
 			and updater.get_cached_release() == release and release.tag == tag
 			and release.download_url == url and release.checksum_url == checksum
-			and updater.get_channel() == channel
+			and updater.get_channel() == channel and not Installation.is_source_run()
 	end
 	local function can_retry()
 		if not current() or owner.active or not owner.failed_download then return false end
@@ -254,6 +247,11 @@ function M.download_offered(updater, release, ctx)
 		if started ~= true and not owner.terminal then done(nil, "update dispatch refused", "download") end
 		return started == true
 	end
+	-- A window opened for a dispatch that refuses is never ended.
+	if not current() then
+		Logger.info(LOG, "Update refused: the offer changed.")
+		return false
+	end
 	session_id = DownloadWindow.show({
 		kind = "app_update", label = Identifiers.app.display_name .. " " .. tag,
 		is_current = current, can_retry = can_retry,
@@ -297,7 +295,7 @@ local function new_session(updater)
 				on_result(result)
 				hook("on_menu_changed")
 			end)
-			-- The menu greys its check row while the check runs
+			-- The menu grays its check row while the check runs
 			if dispatched == true then hook("on_menu_changed") end
 			return dispatched
 		end,

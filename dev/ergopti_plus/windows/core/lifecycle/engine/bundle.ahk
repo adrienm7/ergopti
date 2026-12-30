@@ -63,7 +63,7 @@ global BUNDLE_VERSION := "__BUNDLE_VERSION__"
 global BUNDLE_COMMIT := "__BUNDLE_COMMIT__"
 
 ; Year, in Paris time, of that commit, stamped by the CI step « Stamp
-; BUNDLE_BUILD_YEAR » (tools/lib/app-metadata.cjs build-year). The Ahk2Exe
+; BUNDLE_BUILD_YEAR » (tools/lib/product/app-metadata.cjs build-year). The Ahk2Exe
 ; directive after it hands it to _generated/exe_version_info.ahk, where the
 ; exe's copyright notice ends at it; an unstamped build names the first year.
 global BUNDLE_BUILD_YEAR := "__BUNDLE_BUILD_YEAR__"
@@ -107,6 +107,7 @@ global _BundleBootSweep := ""
 #Include ../../fs/adapters/file_system.ahk
 #Include ../../process/adapters/lifecycle.ahk
 #Include *i ../../../build/bundle_inventory.ahk
+#Include bundle_receipt.ahk
 
 
 
@@ -178,6 +179,17 @@ _Bundle_WriteMarker(BundleDir) {
 	return true
 }
 
+; Whether one extracted file holds the bytes its inventory row names.
+; @param Dir {String} The tree it belongs to.
+; @param Row {Array} Its path, size and digest.
+; @return {Boolean} False as well when it cannot be read.
+_Bundle_AssetIsShipped(Dir, Row) {
+	try Bytes := FSReadBytesStrict(Dir . "\" . StrReplace(Row[1], "/", "\"))
+	catch
+		return false
+	return Bytes.Size == Row[2] and _CryptoSha256Cng(Bytes) == Row[3]
+}
+
 ; The compiled inventory comes from the same selected bytes as the embedded ZIP.
 ; Additional runtime caches are allowed; every shipped asset remains immutable.
 _Bundle_VerifyStaging(StagingDir, Inventory := unset) {
@@ -204,8 +216,7 @@ _Bundle_VerifyStaging(StagingDir, Inventory := unset) {
 			if Seen.Has(Key)
 				return false
 			Seen[Key] := true
-			Bytes := FSReadBytesStrict(StagingDir . "\" . StrReplace(Row[1], "/", "\"))
-			if Bytes.Size != Row[2] or _CryptoSha256Cng(Bytes) != Row[3]
+			if !_Bundle_AssetIsShipped(StagingDir, Row)
 				return false
 		}
 		return true
@@ -234,7 +245,12 @@ _Bundle_LiveTreeCanSkip(BundleDir, ExistingMarker, Inventory := unset) {
 		or !_Bundle_IsStamped(BUNDLE_COMMIT, "BUNDLE_COMMIT")
 		or ExistingMarker != _Bundle_BuildMarker())
 		return false
-	return _Bundle_VerifyStaging(BundleDir, Inventory?)
+	if !IsSet(Inventory) {
+		if !IsSet(_Bundle_CompiledAssetInventory)
+			return false
+		Inventory := _Bundle_CompiledAssetInventory()
+	}
+	return _Bundle_Admit(BundleDir, Inventory)
 }
 
 ; Atomically reserve a sibling on the bundle volume. Naming identifies an
@@ -481,7 +497,11 @@ _Bundle_InstallArchive(BundleDir, Workspace, Inventory := unset) {
 		return _Bundle_TarPath()
 			. " is missing or returned non-zero (Windows 10 version 1803 or later is required)."
 	}
-	FileDelete(TmpZip)
+	; Only for the disk space: a virus scanner can still hold an archive just written,
+	; and the workspace takes it away with the rest.
+	try FileDelete(TmpZip)
+	catch as Err
+		OutputDebug("[bundle] The archive stays until the workspace goes: " . Err.Message)
 	if !_Bundle_VerifyStaging(StagingDir, Inventory?) or !_Bundle_WriteMarker(StagingDir) {
 		_Bundle_RetireWorkspace(Workspace)
 		return "staging verification."
@@ -539,10 +559,11 @@ _Bundle_Fail(Stage, Detail, Err := 0, Ports := 0) {
 ; that could then never be deleted. Disk usage therefore stays at one bundle.
 ; The entry point resolves _DriverIsDetachedWorker before this call; a
 ; worker reads it here, so the boot keeps its one Bundle_Init() boundary.
-Bundle_Init() {
+; @param IsCompiled {Boolean} Whether this build ships its files; what AutoHotkey says of it.
+Bundle_Init(IsCompiled := A_IsCompiled) {
 	global _DriverIsDetachedWorker
 	; Dev mode: nothing to extract — the source tree is already laid out.
-	if !A_IsCompiled
+	if !IsCompiled
 		return
 	ReadOnly := IsSet(_DriverIsDetachedWorker) && _DriverIsDetachedWorker
 
@@ -571,8 +592,9 @@ Bundle_Init() {
 		try DirCreate(ParentDir)
 	}
 	; A matching marker is metadata, not proof that the prior extraction is
-	; complete. Verify the live tree before accepting the fast path so a partial
-	; or externally damaged bundle repairs itself on the next compiled boot.
+	; complete. The live tree must be the one a complete verification accepted
+	; (bundle_receipt.ahk) or pass one now, so a partial or externally damaged
+	; bundle repairs itself on the next compiled boot.
 	if _Bundle_LiveTreeCanSkip(BundleDir, Existing) {
 		OutputDebug("[bundle] Marker matches '" . BUNDLE_VERSION . "' — skipping extraction.")
 		ReloadTakeOver_Own(_Bundle_SweepAtBoot.Bind(BundleDir))
@@ -600,5 +622,6 @@ Bundle_Init() {
 	if (Failure != "")
 		_Bundle_Fail("installation", Failure)
 	OutputDebug("[bundle] Extracted bundle version '" . BUNDLE_VERSION . "' to " . BundleDir)
+	_Bundle_WriteReceipt(BundleDir, _Bundle_CompiledAssetInventory())
 	ReloadTakeOver_Own(_Bundle_SweepAtBoot.Bind(BundleDir))
 }

@@ -128,7 +128,8 @@ KLR_LoadPurgeSchema(db) {
 		}
 		if !KLR_EnsureUtcOffsetColumn(db, purge_schema)
 				return false
-		if !SQLite_Exec(db, purge_schema)
+		; A saved image is a copy of its pages: a deleted row must leave no text in them.
+		if !SQLite_Exec(db, purge_schema . "`nPRAGMA secure_delete=ON;")
 				return _KLR_RefuseSchema("purge_schema.sql was refused by SQLite")
 		return true
 }
@@ -266,6 +267,8 @@ class KLRCache {
 		static defer_saves := false
 		; The save requested while deferred: Map(md, log, checkpoint), or 0.
 		static deferred_save := 0
+		; Whether the image leaves out sealed rows no key opens here.
+		static unread := false
 }
 
 KLR_ResetCache() {
@@ -284,6 +287,7 @@ KLR_ResetCache() {
 		KLRCache.saved_sizes := Map()
 		KLRCache.defer_saves := false
 		KLRCache.deferred_save := 0
+		KLRCache.unread := false
 }
 
 ; Opens the private database a projection builds or refreshes before it
@@ -680,12 +684,17 @@ _KLR_CacheSaveNow(md, logPath, DiscardCheckpoint) {
 		; a skipped save only costs the next worker the tail it was going to read
 		; anyway, while saving each tick would write the whole projection to disk
 		; over and over to record a handful of keystrokes.
+		; A purge does not wait: until the next save the file holds what it deleted.
+		Purges := KLPF_PurgesOf(KLRCache.db)
 		if !KLR_CacheSaveDue(KLRCache.saved_at, A_Now, KLR_CacheUnsavedBytes(KLRCache.last_sizes, KLRCache.saved_sizes))
+						&& KLPF_ReadPurgeList(md, "read") == Purges
 				return false
 		if (KLR_CacheSave(KLRCache.db, KLRCache.last_sizes, md, logPath, KLRCache.ledger_snapshots) != 1)
 				return false
 		KLRCache.saved_at := A_Now
 		KLRCache.saved_sizes := KLR_CopyOffsets(KLRCache.last_sizes)
+		if !(KLPF_ReadPurgeList(md, "read") == Purges) && !KLPF_WriteAtomic(KLPF_PurgeListPath(md, "read"), Purges)
+				KLR_PrefetchDebug(logPath, "KLR cache saved; its purges could not be written down")
 		if DiscardCheckpoint
 				KLR_RebuildDiscardCheckpoint(md)
 		return true
@@ -1431,7 +1440,7 @@ KLR_NormalizeTypingEventsJson(RawValue, DeviceId, EventId, &ClearJson, &DecodedE
 		Encrypted := KL_Enc_IsEncrypted(RawValue)
 		ClearJson := RawValue
 		if Encrypted {
-				try ClearJson := KL_Enc_Decrypt(RawValue)
+				try ClearJson := KL_Enc_Decrypt(RawValue, true)
 				catch as err {
 						try LoggerError("KLReader",
 								"Encrypted typing projection decrypt failed for device={1} id={2}: {3}.",
@@ -1439,10 +1448,16 @@ KLR_NormalizeTypingEventsJson(RawValue, DeviceId, EventId, &ClearJson, &DecodedE
 						return false
 				}
 				if (ClearJson = "") {
-						try LoggerError("KLReader",
-								"Encrypted typing projection decrypt failed for device={1} id={2}.",
-								DeviceId, EventId)
-						return false
+						; Another computer's vault, before its code is typed, or a lost key: the
+						; row counts for nothing. Refusing it would hide every other row. The
+						; image says so and is built again once a key was added (cache.ahk).
+						if !KLRCache.unread
+								try LoggerWarn("KLReader",
+										"Sealed rows that no key opens on this computer are left out of the totals.")
+						KLRCache.unread := true
+						ClearJson := "[]"
+						DecodedEvents := []
+						return true
 				}
 		}
 

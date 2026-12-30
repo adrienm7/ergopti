@@ -16,7 +16,7 @@
 --- runs, whatever way a test reloads it.
 ---
 --- The sections are read from the root itself: each is bound there as
---- `require("<module>").build` (the contract tools/lib/linux-menu-parts.cjs
+--- `require("<module>").build` (the contract tools/lib/menu/linux-menu-parts.cjs
 --- enforces), so the set follows every section wherever its feature folder
 --- puts it, instead of a module-name prefix the feature-first tree no longer
 --- shares. The native dialogs the sections import are listed by name.

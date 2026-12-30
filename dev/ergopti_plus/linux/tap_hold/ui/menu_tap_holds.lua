@@ -299,7 +299,7 @@ local function _build_tap_holds(ctx)
 		["tap_hold_global_delay"] = function()
 			local global_ms = math.floor(th.global_seconds() * 1000 + 0.5)
 			local rows = {}
-			-- While the capture cannot remap, the renderer greys this submenu
+			-- While the capture cannot remap, the renderer grays this submenu
 			-- (requires = ["remap_runtime"]); the tray's Reload stays as its way
 			-- out (tap_hold_runtime_reload_rows declares `fixes`).
 			if require("menu.engine.capabilities").read("remap_runtime") == false
@@ -404,6 +404,14 @@ local function _build_tap_holds(ctx)
 			return
 		end
 		require("layouts.ui.layout_manager.bridge").open_editor_window(ctx.webview, { nav = true })
+	end
+
+	render_ctx.commands[require("settings.engine.keys").COMMAND.HOME_ROW_OPEN] = function()
+		return require("core.ui.ui.webview_manager").open_app("home_row")
+	end
+
+	render_ctx.commands[require("settings.engine.keys").COMMAND.KEYBOARDS_EDITOR_OPEN] = function()
+		return require("core.ui.ui.webview_manager").open_app("keyboards_editor")
 	end
 
 	local rows = ManifestMenu

@@ -80,7 +80,6 @@ function M.create(deps)
 		local function on_layout_settled(switched, _output, reason)
 			if claimed then return end
 			claimed = true
-			pending = false
 			settled = true
 			if switched ~= true then
 				Logger.error(LOG, "The pause layout was not applied before quitting (%s); quitting anyway.",
@@ -106,7 +105,6 @@ function M.create(deps)
 			return nil
 		end
 		if not call_ok or state_or_err ~= "pending" then
-			pending = false
 			settled = true
 			if not call_ok then
 				Logger.error(LOG, "Quit layout switch raised: %s.", tostring(state_or_err))

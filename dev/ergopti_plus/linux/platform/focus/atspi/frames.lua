@@ -52,6 +52,7 @@ function M.admit(message, ready)
 	if BARE_KINDS[kind] then return true end
 	if kind == "ready" then return message.accessibility == nil or ACCESSIBILITY[message.accessibility] == true end
 	if kind == "caret" then return is_caret(message) end
+	if kind == "pasted" then return is_count(message.paste) end
 	if kind == "title" then return ready and type(message.title) == "string" end
 	if kind ~= "snapshot" or not ready or not is_snapshot(message) then return false end
 	return true, field_of(message)

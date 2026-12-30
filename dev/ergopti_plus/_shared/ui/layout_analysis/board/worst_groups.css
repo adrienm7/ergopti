@@ -52,9 +52,13 @@
 	--la-ngram-colour: var(--la-mark, var(--theme-chart-cat-5));
 }
 
+/* Titles of one or two lines: the rows of two cards abreast stay level. */
 .la-ngram-title {
-	font-size: 0.95em;
+	align-items: end;
+	display: flex;
+	font-size: 1em;
 	margin: 0 0 0.5rem;
+	min-height: 3em;
 }
 
 .la-ngram-list {
@@ -128,31 +132,11 @@
 	border-style: solid;
 }
 
-/* The Comparer's overview: its board beside the cards, stacked when narrow. */
-.la-ngrams-view {
-	align-items: start;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 1rem;
-}
-
-.la-ngrams-view > * {
-	flex: 1 1 20rem;
-	min-width: 0;
-}
-
-.la-ngrams-view .la-ngrams {
-	margin: 0;
-}
-
-/* The board whole, its keys at their full size: a fifteenth column was cut. */
+/* The Comparer's overview: its cards take the page's width under the board,
+   which is whole and centred, its keys at their full size. */
 .la-ngrams-view > .la-ngrams-board {
-	flex: 0 1 44rem;
-}
-
-.la-ngrams-board {
-	position: sticky;
-	top: 0.5rem;
+	margin-inline: auto;
+	max-width: 44rem;
 }
 
 /* ============================== */

@@ -5,4 +5,4 @@ description = "A pair that already names an action keeps it, « none » and a ho
 drivers = ["hs"]
 outcome = "migrated"
 from_version = 30
-to_version = 31
+to_version = 32

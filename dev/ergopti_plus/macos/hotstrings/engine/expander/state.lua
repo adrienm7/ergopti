@@ -157,6 +157,12 @@ function M.new(defaults, delays_default)
 		-- both from the features manifest and owns their setters.
 		backspace_restore_enabled  = false,
 		backspace_restore_window_ms = nil,
+		-- Whether a space follows a hotstring the magic key expanded
+		-- (hotstrings.magic_key_space_enabled), seeded the same way.
+		magic_key_space_enabled    = false,
+		-- Whether « = » after a sum types its result (hotstrings.typed_sums_enabled),
+		-- seeded the same way.
+		typed_sums_enabled         = false,
 		-- Whether an arrow key (hotstrings.arrow_resets_word) and a Cmd/Ctrl
 		-- shortcut (hotstrings.shortcut_resets_word) start a new word. Neutral
 		-- (the word continues) until keymap/init.lua seeds them the same way.

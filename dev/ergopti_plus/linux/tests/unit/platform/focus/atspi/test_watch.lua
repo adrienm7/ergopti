@@ -31,9 +31,7 @@ helpers.describe("native focus descriptor close receipts", function()
 				fs_unlink = function() return true end, fs_rmdir = function() return true end }
 			local ok, err = xpcall(function()
 				package.loaded.ffi, package.loaded.luv = ffi, uv
-				local name, create = debug.getupvalue(Watch.new, 2)
-				assert(name == "native_transport", "test must exercise the actual native transport")
-				local transport = create()
+				local transport = require("platform.focus.atspi.watch_transport").open()
 				helpers.assert_eq(transport.close(), false)
 				helpers.assert_eq(transport.cleanup(), true, "endpoint paths can be removed independently")
 				helpers.assert_eq(transport.close(), false, "a prior ambiguous native close remains unsettled")

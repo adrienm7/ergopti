@@ -225,7 +225,6 @@ function M.boot(opts)
 	package.loaded["gestures.engine"] = {
 		SINGLE_SLOTS = { "swipe_left" }, DEFAULT_GESTURES = { swipe_left = "none" },
 	}
-	package.loaded["metrics.engine.privacy.text_cipher"] = { set_enabled = function() return true end }
 
 	local identity = function() return true end
 	package.loaded["ai.engine"] = {

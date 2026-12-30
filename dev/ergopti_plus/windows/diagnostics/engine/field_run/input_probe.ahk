@@ -158,9 +158,14 @@ InputProbe_ClassifyText(Expected, Actual, Rival := "") {
 			return Result
 		}
 	}
-	if (StrLen(Cleaned) < StrLen(Expected)) {
+	Missing := StrLen(Expected) - StrLen(Cleaned)
+	; A rival key that never arrived is a key the user lost, unless the text is
+	; also longer than it should be, which is no clean loss
+	if (Missing >= 0 && Rival != "" && !InStr(Actual, Rival))
+		Missing += StrLen(Rival)
+	if (Missing > 0) {
 		Result["kind"] := "lost"
-		Result["lost"] := StrLen(Expected) - StrLen(Cleaned)
+		Result["lost"] := Missing
 		return Result
 	}
 	Result["kind"] := "garbled"
@@ -332,6 +337,7 @@ _IP_TryAcquire(AdmissionFn := 0) {
 ; Opens the window the check types into and makes it the foreground window.
 ; @returns {Map|Integer} { gui, edit, owner }, 0 when native target admission failed.
 _IP_OpenTarget() {
+	; Paused, no window is built at all
 	if A_IsSuspended
 		return 0
 	Window := Gui("", WindowTitle(t("input_probe.title")))

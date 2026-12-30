@@ -30,12 +30,10 @@ local FORMAT_VERSION = "1"
 
 --- Reads a whole file.
 --- @param path string
+--- @param read_file function read_file(path): string|nil, the driver's file reader.
 --- @return string
-local function read_all(path)
-	local handle = assert(io.open(path, "rb"), "dictionary file missing: " .. tostring(path))
-	local text = handle:read("*a")
-	handle:close()
-	return text
+local function read_all(path, read_file)
+	return assert(read_file(path), "dictionary file missing: " .. tostring(path))
 end
 
 --- Splits a string on single spaces.
@@ -58,9 +56,10 @@ end
 
 --- Loads a dictionary file.
 --- @param path string Absolute path of <language>.txt.
+--- @param read_file function read_file(path): string|nil, the driver's file reader.
 --- @return table { language, alphabet, count, frequent, lexicon, accents, completions }
-function M.load(path)
-	local text = read_all(path)
+function M.load(path, read_file)
+	local text = read_all(path, read_file)
 	local dict = { frequent = {}, lexicon = {}, accents = {}, completions = {} }
 	local section, ended = nil, false
 	-- A plain find walks the 2 MB text about twice as fast as gmatch("[^\n]+").
@@ -149,10 +148,11 @@ end
 --- Loads keyboard_neighbours.txt: letter → set of the letters touching it.
 --- @param path string
 --- @param charset table Loaded charset (to split the neighbour letters).
+--- @param read_file function read_file(path): string|nil, the driver's file reader.
 --- @return table
-function M.load_neighbours(path, charset)
+function M.load_neighbours(path, charset, read_file)
 	local out = {}
-	for line in read_all(path):gmatch("[^\n]+") do
+	for line in read_all(path, read_file):gmatch("[^\n]+") do
 		if line:sub(1, 1) ~= "#" then
 			local letter, list = line:match("^(%S+) (%S+)$")
 			assert(letter, "keyboard_neighbours.txt: malformed line « " .. line .. " »")

@@ -211,7 +211,9 @@ function M.new(options)
 				parameters = parameters.parameter_configuration_snapshot(owner) }
 			if type(candidate.parameters) ~= "table" then return false end
 			for _,row in ipairs(updates) do
-				if row.section == "gesture_parameters" then candidate.parameters[row.key] = row.delete and nil or row.value end
+				if row.section == "gesture_parameters" then
+					if row.delete then candidate.parameters[row.key] = nil else candidate.parameters[row.key] = row.value end
+				end
 			end
 			if combinations.configuration_source_matches(owner,frame) ~= true then return false end
 			if install(candidate) ~= true then return false end

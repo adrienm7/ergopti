@@ -645,6 +645,120 @@ class SystemControl {
 			"UInt", Topology | SYSTEM_CONTROL_SDC_APPLY)
 	}
 
+	; How this computer sleeps: with a classic standby state, or as a modern
+	; standby device, which has none and sleeps once its displays are off.
+	; @returns {Object} { Standby, ModernStandby } booleans.
+	; @throws {OSError} When Windows does not report its power capabilities.
+	SleepCapabilities() {
+		; SYSTEM_POWER_CAPABILITIES: the bytes SystemS1 to SystemS3, and AoAc.
+		static STRUCT_SIZE := 76, FIRST_STANDBY := 3, LAST_STANDBY := 5, MODERN_STANDBY := 20
+		Capabilities := Buffer(STRUCT_SIZE, 0)
+		if !DllCall("PowrProf\GetPwrCapabilities", "Ptr", Capabilities, "Char")
+			throw OSError(A_LastError, -1, "GetPwrCapabilities")
+		Standby := false
+		loop LAST_STANDBY - FIRST_STANDBY + 1
+			Standby := Standby || NumGet(Capabilities, FIRST_STANDBY + A_Index - 1, "UChar") != 0
+		return { Standby: Standby, ModernStandby: NumGet(Capabilities, MODERN_STANDBY, "UChar") != 0 }
+	}
+
+	; Puts the computer in standby. Returns once it woke up.
+	; @returns {Boolean} Whether Windows accepted it.
+	Suspend() {
+		return DllCall("PowrProf\SetSuspendState", "Char", false, "Char", false, "Char", false, "Char") != 0
+	}
+
+	; Runs Fn with per-monitor pixels, so the window, its border and its screen
+	; are measured in one unit on screens of different scales.
+	; @returns {Any} What Fn returned.
+	_Physical(Fn) {
+		static PER_MONITOR_AWARE := -3
+		Previous := 0
+		; Absent before Windows 10 1607, where every coordinate is the system's.
+		try Previous := DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", PER_MONITOR_AWARE, "Ptr")
+		try return Fn.Call()
+		finally {
+			if Previous
+				DllCall("User32\SetThreadDpiAwarenessContext", "Ptr", Previous, "Ptr")
+		}
+	}
+
+	; Measures one window, given its own size back first when it is maximized.
+	; @returns {Object|String} { Area: the free part of its screen, Frame: what the
+	;   user sees of it, Border: the invisible resize border { Left, Top, Right,
+	;   Bottom } around that }, or "" when the window is hung or gone.
+	WindowPlacement(Hwnd) {
+		if DllCall("User32\IsHungAppWindow", "Ptr", Hwnd, "Int")
+			return ""
+		try {
+			if WinGetMinMax("ahk_id " . Hwnd) != 0
+				WinRestore("ahk_id " . Hwnd)
+		} catch TargetError
+			return ""
+		return this._Physical(() => this._MeasureWindow(Hwnd))
+	}
+
+	_MeasureWindow(Hwnd) {
+		static DWMWA_EXTENDED_FRAME_BOUNDS := 9, RECT_SIZE := 16
+		static MONITOR_DEFAULTTONEAREST := 2, MONITOR_INFO_SIZE := 40, WORK_AREA_OFFSET := 20
+		Outer := Buffer(RECT_SIZE, 0)
+		if !DllCall("User32\GetWindowRect", "Ptr", Hwnd, "Ptr", Outer, "Int")
+			return ""
+		; Without desktop composition the rectangle has no invisible border.
+		Seen := Buffer(RECT_SIZE, 0)
+		if DllCall("dwmapi\DwmGetWindowAttribute", "Ptr", Hwnd, "UInt", DWMWA_EXTENDED_FRAME_BOUNDS,
+			"Ptr", Seen, "UInt", RECT_SIZE, "Int") != 0
+			Seen := Outer
+		Info := Buffer(MONITOR_INFO_SIZE, 0)
+		NumPut("UInt", MONITOR_INFO_SIZE, Info)
+		Monitor := DllCall("User32\MonitorFromWindow", "Ptr", Hwnd, "UInt", MONITOR_DEFAULTTONEAREST, "Ptr")
+		if !Monitor || !DllCall("User32\GetMonitorInfoW", "Ptr", Monitor, "Ptr", Info, "Int")
+			return ""
+		Edges := (Rect, Offset := 0) => { Left: NumGet(Rect, Offset, "Int"), Top: NumGet(Rect, Offset + 4, "Int"),
+			Right: NumGet(Rect, Offset + 8, "Int"), Bottom: NumGet(Rect, Offset + 12, "Int") }
+		Whole := Edges(Outer), Visible := Edges(Seen), Work := Edges(Info, WORK_AREA_OFFSET)
+		return {
+			Area: { X: Work.Left, Y: Work.Top, W: Work.Right - Work.Left, H: Work.Bottom - Work.Top },
+			Frame: { X: Visible.Left, Y: Visible.Top, W: Visible.Right - Visible.Left, H: Visible.Bottom - Visible.Top },
+			Border: { Left: Visible.Left - Whole.Left, Top: Visible.Top - Whole.Top,
+				Right: Whole.Right - Visible.Right, Bottom: Whole.Bottom - Visible.Bottom }
+		}
+	}
+
+	; Moves and sizes one window so that what the user sees of it fills Rect,
+	; without activating it or waiting for its program.
+	; @param {Object} Rect { X, Y, W, H }.
+	; @param {Object} Border From WindowPlacement.
+	; @returns {Boolean} Whether Windows accepted it.
+	PlaceWindow(Hwnd, Rect, Border) {
+		; SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS.
+		static FLAGS := 0x4 | 0x10 | 0x4000
+		return this._Physical(() => DllCall("User32\SetWindowPos", "Ptr", Hwnd, "Ptr", 0,
+			"Int", Rect.X - Border.Left, "Int", Rect.Y - Border.Top,
+			"Int", Rect.W + Border.Left + Border.Right, "Int", Rect.H + Border.Top + Border.Bottom,
+			"UInt", FLAGS, "Int")) != 0
+	}
+
+	; @returns {Boolean} Whether the minimize request was posted.
+	MinimizeWindow(Hwnd) {
+		static WM_SYSCOMMAND := 0x0112, SC_MINIMIZE := 0xF020
+		return DllCall("User32\PostMessageW", "Ptr", Hwnd, "UInt", WM_SYSCOMMAND, "UPtr", SC_MINIMIZE,
+			"Ptr", 0, "Int") != 0
+	}
+
+	; @returns {Boolean} Whether the window stays above the others.
+	WindowIsTopmost(Hwnd) {
+		static GWL_EXSTYLE := -20, WS_EX_TOPMOST := 0x8
+		return (DllCall("User32\GetWindowLongW", "Ptr", Hwnd, "Int", GWL_EXSTYLE, "UInt") & WS_EX_TOPMOST) != 0
+	}
+
+	; @returns {Boolean} Whether Windows accepted it.
+	SetWindowTopmost(Hwnd, Topmost) {
+		; HWND_TOPMOST or HWND_NOTOPMOST; SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS.
+		static FLAGS := 0x1 | 0x2 | 0x10 | 0x4000
+		return DllCall("User32\SetWindowPos", "Ptr", Hwnd, "Ptr", Topmost ? -1 : -2,
+			"Int", 0, "Int", 0, "Int", 0, "Int", 0, "UInt", FLAGS, "Int") != 0
+	}
+
 	; Moves the pointer at once, in screen coordinates.
 	MoveMouse(X, Y) {
 		CoordMode("Mouse", "Screen")

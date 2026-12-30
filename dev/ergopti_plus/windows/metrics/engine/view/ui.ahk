@@ -121,7 +121,7 @@ KLUI_FindMsedge() {
 				EnvGet("LOCALAPPDATA") . "\Microsoft\Edge\Application\msedge.exe"
 		]
 		for _, path in candidates {
-				if (path != "" && FileExist(path))
+				if FileExist(path)
 						return path
 		}
 		return "msedge.exe"
@@ -164,7 +164,7 @@ KLUI_OnPrefetchTerminal(which, url, title, Attempt, status, stage := "") {
 				; A partial read is never published as the reusable snapshot, so the
 				; page gets a private copy of its stage (flagged incomplete, which the
 				; page labels) and the next open reads the whole history again.
-				if (stage = "" || !FileExist(stage)) {
+				if !FileExist(stage) {
 						try LoggerError("Keystats", "Edge metrics prefetch for '{1}' read an incomplete history but handed over no stage; dashboard was not launched.", which)
 						return
 				}
@@ -329,8 +329,7 @@ KLUI_LaunchEdge(which, url, title, partial_stage := "") {
 				}
 		}
 		catch as err {
-				if IsSet(Owner) && IsObject(Owner)
-						_KLUI_CancelEdgeOwner(which, Owner)
+				_KLUI_CancelEdgeOwner(which, Owner)
 				WebView_AbandonProfile(udir)
 				; The OS or Edge error is English detail: the log keeps it.
 				try LoggerError("Keystats", "The {1} dashboard did not launch: {2}", which, err.Message)

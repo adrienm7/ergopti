@@ -274,7 +274,7 @@ route_origins_for_client() {
 # "REFUSED|<closed reason>". A client holding one environment relay cannot serve
 # two different relays, so that is refused rather than guessed.
 route_plan_from_entries() {
-	awk -F '\t' '
+	LC_ALL=C awk -F '\t' '
 		function refuse(reason) { print "REFUSED|" reason; refused = 1; exit 0 }
 		{ count++; origin[count] = $1; route[count] = $2; fields[count] = NF }
 		END {
@@ -340,7 +340,7 @@ resolve_system_route_for_probe() {
 		output="$("$ERGOPTI_LAUNCHER_EXECUTABLE" --managed-proxy-route "$origin" "$PAC_ROUTE_BUDGET_SEC" 2>&1 </dev/null)"
 		status=$?
 		if [ "$status" -ne 0 ]; then
-			stage="$(printf '%s\n' "$output" | sed -n 's/^STAGE \(native_[a-z_]*\)$/\1/p' | head -n 1)"
+			stage="$(printf '%s\n' "$output" | LC_ALL=C sed -n 's/^STAGE \(native_[a-z_]*\)$/\1/p' | head -n 1)"
 			OPAQUE_NETWORK_ROUTE_LOOKUP_STAGE="${stage:-}"
 			log_info "The automatic network settings named no route (${stage:-unknown step})."
 			return 1
@@ -398,7 +398,7 @@ run_with_proxy_sign_in_relay() {
 	[ "$#" -gt 0 ] || return 2
 	# A receipt names the daemon of its own start, never a later one.
 	[ -z "$receipt" ] || rm -f "$receipt"
-	if ! printf '%s' "$upstream" | grep -Eq '^http://[A-Za-z0-9.-]+:[0-9]{1,5}/?$'; then
+	if ! printf '%s' "$upstream" | LC_ALL=C grep -Eq '^http://[A-Za-z0-9.-]+:[0-9]{1,5}/?$'; then
 		"$@"
 		return
 	fi
@@ -409,7 +409,7 @@ run_with_proxy_sign_in_relay() {
 	case "$dial:$handshake:$idle" in
 		*[!0-9:]*|:*|*::*|*:) authority="" ;;
 	esac
-	if [ -z "$authority" ] || ! printf '%s' "$authority" | grep -Eq '^[A-Za-z0-9.-]+:443$'; then
+	if [ -z "$authority" ] || ! printf '%s' "$authority" | LC_ALL=C grep -Eq '^[A-Za-z0-9.-]+:443$'; then
 		log_error "The proxy sign-in relay was not probed: its inputs are incomplete (relay_unavailable)."
 		start_without_proxy_after_refusal relay_unavailable "$receipt" "$@"
 		return
@@ -440,7 +440,7 @@ run_with_proxy_sign_in_relay() {
 		[23]':{"schema":1,"status":"refused","reason":"'*'"}')
 			reason="${output#*\"reason\":\"}"
 			reason="${reason%\"\}}"
-			printf '%s' "$reason" | grep -Eq '^[a-z_]{1,40}$' || reason=relay_unavailable
+			printf '%s' "$reason" | LC_ALL=C grep -Eq '^[a-z_]{1,40}$' || reason=relay_unavailable
 			;;
 		*) reason=relay_unavailable ;;
 	esac

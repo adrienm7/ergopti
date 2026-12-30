@@ -1,0 +1,247 @@
+{
+	"$schema": "https://ergopti.com/schema/corpus/hotstrings.v1.json",
+	"description": "The result of the sum a text ends with, « = » included (hotstrings.typed_sums_enabled on the computers, « sums » on the phones). typed is the text up to the cursor; decimal_comma (default true, a French machine) says whether the user's language parts decimals with a comma, used only when the sum holds neither a comma nor a point; expected is the result, null when the text ends with no sum; written, when there is a result, is what a computer types right after « = »: the result after the same space as stands before « = ». Where Sum.java and Sum.swift differ the more useful Swift rule holds: a tab is a space, and a number or a step past 38 digits gives nothing. Replayed by _shared/hotstrings/engine/matcher/typed_sum.lua (macOS and Linux), windows/hotstrings/engine/expander/typed_sum.ahk, Sum.java and Sum.swift.",
+	"defaults": {
+		"decimal_comma": true
+	},
+	"vectors": [
+		{
+			"typed": "2+3*4=",
+			"expected": "14",
+			"written": "14"
+		},
+		{
+			"typed": "(2+3)*4 =",
+			"expected": "20",
+			"written": " 20"
+		},
+		{
+			"typed": "Il reste 100 - 37,5 = ",
+			"expected": "62,5",
+			"written": " 62,5"
+		},
+		{
+			"typed": "Total : 12+3 =",
+			"expected": "15",
+			"written": " 15"
+		},
+		{
+			"typed": "- 12+3 =",
+			"expected": "15",
+			"written": " 15"
+		},
+		{
+			"typed": "12 × 3 ÷ 4 =",
+			"expected": "9",
+			"written": " 9"
+		},
+		{
+			"typed": "3x4=",
+			"expected": "12",
+			"written": "12"
+		},
+		{
+			"typed": "10/4=",
+			"expected": "2,5",
+			"written": "2,5"
+		},
+		{
+			"typed": "10 : 4 =",
+			"expected": "2,5",
+			"written": " 2,5"
+		},
+		{
+			"typed": "7.5 + 0.1 =",
+			"expected": "7.6",
+			"written": " 7.6"
+		},
+		{
+			"typed": "-3 − -5 =",
+			"expected": "2",
+			"written": " 2"
+		},
+		{
+			"typed": "1/3=",
+			"expected": "0,333333333333",
+			"written": "0,333333333333"
+		},
+		{
+			"typed": "2-2=",
+			"expected": "0",
+			"written": "0"
+		},
+		{
+			"typed": "1 000 000 * 3 =",
+			"expected": "3000000",
+			"written": " 3000000"
+		},
+		{
+			"typed": "80 + 10% =",
+			"expected": "88",
+			"written": " 88"
+		},
+		{
+			"typed": "80 - 25 % =",
+			"expected": "60",
+			"written": " 60"
+		},
+		{
+			"typed": "200 * 15% =",
+			"expected": "30",
+			"written": " 30"
+		},
+		{
+			"typed": "15% =",
+			"expected": "0,15",
+			"written": " 0,15"
+		},
+		{
+			"typed": "0.1 + 0.2 =",
+			"expected": "0.3",
+			"written": " 0.3"
+		},
+		{
+			"typed": "12 000 + 500 =",
+			"expected": "12500",
+			"written": " 12500"
+		},
+		{
+			"typed": "Total : 19,99 × 3 =",
+			"expected": "59,97",
+			"written": " 59,97"
+		},
+		{
+			"typed": "2 – 5 =",
+			"expected": "-3",
+			"written": " -3"
+		},
+		{
+			"typed": "1e3 + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "Prix : 19,99 × 3 =",
+			"expected": null
+		},
+		{
+			"typed": "été 2+3 =",
+			"expected": "5",
+			"written": " 5"
+		},
+		{
+			"typed": "max2+1 =",
+			"expected": null
+		},
+		{
+			"typed": "",
+			"expected": null
+		},
+		{
+			"typed": "=",
+			"expected": null
+		},
+		{
+			"typed": "a =",
+			"expected": null
+		},
+		{
+			"typed": "12 =",
+			"expected": null
+		},
+		{
+			"typed": "f(2)+3 =",
+			"expected": null
+		},
+		{
+			"typed": "5/0 =",
+			"expected": null
+		},
+		{
+			"typed": "1.2.3 + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "1.000,5 + 1 =",
+			"expected": null
+		},
+		{
+			"typed": "(2+3 =",
+			"expected": null
+		},
+		{
+			"typed": "2+ =",
+			"expected": null
+		},
+		{
+			"typed": "3+4",
+			"expected": null
+		},
+		{
+			"typed": "- =",
+			"expected": null
+		},
+		{
+			"typed": "9999999999999*9999999999999*9999999999999 =",
+			"expected": null
+		},
+		{
+			"typed": "2+3)=",
+			"expected": null
+		},
+		{
+			"typed": "été2+3 =",
+			"expected": null
+		},
+		{
+			"typed": "10/4=",
+			"decimal_comma": false,
+			"expected": "2.5",
+			"written": "2.5"
+		},
+		{
+			"typed": "1/3=",
+			"decimal_comma": false,
+			"expected": "0.333333333333",
+			"written": "0.333333333333"
+		},
+		{
+			"typed": "Il reste 100 - 37,5 =",
+			"decimal_comma": false,
+			"expected": "62,5",
+			"written": " 62,5"
+		},
+		{
+			"typed": "1 000 000 * 3 =",
+			"decimal_comma": false,
+			"expected": "3000000",
+			"written": " 3000000"
+		},
+		{
+			"typed": "2/3=",
+			"expected": "0,666666666667",
+			"written": "0,666666666667"
+		},
+		{
+			"typed": "2+\t3=",
+			"expected": "5",
+			"written": "5"
+		},
+		{
+			"typed": "12\t=",
+			"expected": null
+		},
+		{
+			"typed": "100000000000000000000000000000000000000 - 1 =",
+			"expected": null
+		},
+		{
+			"typed": "100000000000000000000 * 100000000000000000000 / 1000000000000000000000000000000 =",
+			"expected": null
+		},
+		{
+			"typed": "100000000000000000000 / 1000000000000000 =",
+			"expected": "100000",
+			"written": " 100000"
+		}
+	]
+}

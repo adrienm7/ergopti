@@ -157,7 +157,7 @@ HotstringOpportunity_IsLineEnd(Char) {
 ; The marks a sentence puts after a word.
 _HotstringOpportunity_IsClosingMark(Char) {
 	static Marks := ".,;:!?)]}" . Chr(0x22) . Chr(0x27) . Chr(0x2026) . Chr(0xBB) . Chr(0x201D) . Chr(0x2019)
-	return Char != "" && InStr(Marks, Char, true) > 0
+	return Char != "" && InStr(Marks, Char) > 0
 }
 
 ; The last Count characters of a text, oldest first.
@@ -181,8 +181,8 @@ _HotstringOpportunity_TriggerGiving(Entry, Text) {
 	if (Entry.Mode != "conform")
 		return Gives(Entry.Output) ? Entry.Trigger : ""
 	for Spelling in [Entry.Trigger, StrTitle(Entry.Trigger), StrUpper(Entry.Trigger)] {
-		Output := _HSE_ConformReplacement(Entry.Output, Spelling, Entry.Trigger, Entry.OneChar, &DoFire)
-		if DoFire && Gives(Output)
+		Output := _HSE_ConformReplacement(Entry.Output, Spelling, Entry.Trigger, Entry.OneChar, &_Fires)
+		if Gives(Output)
 			return Spelling
 	}
 	return ""

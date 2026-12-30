@@ -1,4 +1,4 @@
-# Ergopti+ — unified configuration schema (v2)
+# Ergoptia — unified configuration schema (v2)
 
 This folder describes the target user-configuration schema after the Scope C refactor. The files under `examples/*.toml` are **reviewable drafts** — no driver reads them. They illustrate a configured file; the neutral first-run state is each driver's generated `config_template.toml`, and the `[layout]` values of the Windows example are held equal to the manifest defaults by `tools/test/test-neutral-installation.cjs`.
 
@@ -77,7 +77,7 @@ drifts and rejects a metrics key the manifest does not declare.
 
 ### Feature toggles with a delay
 
-Every feature that can carry an activation delay is modelled as an **explicit sub-section**:
+Every feature that can carry an activation delay is modeled as an **explicit sub-section**:
 
 ```toml
 [hotstrings.autocorrection.accents]
@@ -117,7 +117,7 @@ the sections the manifest gives it. Validation of `examples/*.toml` is not
 automated, apart from the neutral `[layout]` values of the Windows example
 (`tools/test/test-neutral-installation.cjs`).
 
-A companion `tools/lint/audit-banner-alignment.js` enforces the banner-comment alignment of the convention lint in every `*.toml`. Run it manually with `--fix` to auto-correct, or in pre-commit without it to detect regressions.
+`tools/lint/lint-conventions.js` enforces the banner-comment alignment in every `*.toml`. Run it with `--fix-banners` to auto-correct.
 
 ## Codegen pipeline
 
@@ -139,7 +139,7 @@ It calls [`tools/build/build-features-manifest.js`](../../../../../../../tools/b
    - `macos/_generated/config_template.toml` and `linux/_generated/config_template.toml` — same purpose, filtered per driver.
 
    The tap-hold template is **not** generated: `first_boot.ahk` reads
-   `apps/ergoptia/src/_shared/tap_hold/data/defaults.toml` directly, eliminating the
+   `packages/features/tap-hold/catalog/common/defaults.toml` directly, eliminating the
    redundant generated copy.
 
 `_generated/` is tracked; never hand-edit it. Run `npm run build:manifest` after editing the manifest, and `npm run gen:check` proves the committed output is current.
@@ -157,13 +157,13 @@ If the driver's `config.toml` does not exist at first boot:
 4. It writes the file and continues its normal boot.
 
 `tap_hold.toml` does **not** follow that mechanism, despite three places in this
-document having said it did. Every driver reads `_shared/tap_hold/data/defaults.toml`
+document having said it did. Every driver reads `packages/features/tap-hold/catalog/common/defaults.toml`
 at runtime, on every boot — and each reads it differently. See
 [Tap-hold](#tap-hold) below for what each one actually does.
 
 ## Tap-hold
 
-`_shared/tap_hold/data/defaults.toml` is read **at runtime, on every boot, by all
+`packages/features/tap-hold/catalog/common/defaults.toml` is read **at runtime, on every boot, by all
 three drivers**. It was documented here as a first-boot generation template whose
 output is thereafter complete — "the shared file is never read again at runtime"
 — and that was wrong in three separate places. The three loaders do not even
@@ -172,7 +172,7 @@ agree with each other, and each one's own comments claim it matches the others:
 | Driver  | Sections read                                   | Lifecycle                                                                                                                                                                                                                                                                                                                                                                               |
 | ------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Windows | `[tap_hold.*]`                                  | With `[tap_hold] inherit_defaults = true` in the user file, parses the shared defaults **first**, then merges the user file **on top, per key and per field**: a key the user did not override inherits the shared default, so editing `defaults.toml` changes those installs on the next reload. Without it the file starts from no shipped key at all (`tap_hold/engine/loader.ahk`). |
-| Linux   | `[tap_hold.*]`                                  | `tap_hold/engine/loader.lua` applies the Windows rules to the same files, with one switch: with `[tap_hold] inherit_defaults = true` the user file is laid over the shared defaults key by key and field by field; without it the user file starts from no shipped key at all (an empty file is the keyboard's own behaviour). The scope restore writes the preset explicitly.          |
+| Linux   | `[tap_hold.*]`                                  | `tap_hold/engine/loader.lua` applies the Windows rules to the same files, with one switch: with `[tap_hold] inherit_defaults = true` the user file is laid over the shared defaults key by key and field by field; without it the user file starts from no shipped key at all (an empty file is the keyboard's own behavior). The scope restore writes the preset explicitly.           |
 | macOS   | `[hs_timeouts]`, `[hs_tap_hold]`, `[hs_combos]` | `keyboard/engine/runtime/defaults.lua` reads the shared file in its **module body**, at require time, unconditionally — there is no user file for these sections at all, so an edit always applies.                                                                                                                                                                                     |
 
 The two namespaces in that one file describe the **same seven physical keys**
@@ -193,7 +193,7 @@ This means:
 - On Windows and Linux, a left alias (`lctrl`, `lshift`, `lalt`, `lwin`) holds the left key, and a plain `ctrl` or `shift` on `right_ctrl` / `right_shift` holds that key's own side.
 - On macOS the `[hs_*]` sections are not user-editable (Karabiner owns the key rules, so there is no per-key user file to merge): an edit of `defaults.toml` always applies.
 - The one-shot Shift timeout is the timing registry's `tap_hold.one_shot_shift_timeout_ms` (2000 ms) on all three drivers.
-- No key ships a hold delay, on any driver. Every key follows the global delay: the user's `[tap_hold] time_activation_seconds` on Windows and Linux (the Delay row of the menu on macOS), else the timing registry's `tap_hold.default_activation_ms` (200 ms). A key's own `time_activation_seconds` overrides it for that key and survives a change of the global delay; « Use global delay » removes it. `[tap_hold.retired_delays]` records the per-key delays earlier builds shipped so that the versioned migration of `tap_hold.toml` can remove the copies a rewrite left in a user file. On Linux that is step `v0_to_v1` of `_shared/tap_hold/data/migrations.toml` (stamp `[_meta] schema_version`, run once at boot, replacing the `[tap_hold] explicit_delays` flag); Windows still uses the flag until its loader and writer replay the same step.
+- No key ships a hold delay, on any driver. Every key follows the global delay: the user's `[tap_hold] time_activation_seconds` on Windows and Linux (the Delay row of the menu on macOS), else the timing registry's `tap_hold.default_activation_ms` (200 ms). A key's own `time_activation_seconds` overrides it for that key and survives a change of the global delay; « Use global delay » removes it. `[tap_hold.retired_delays]` records the per-key delays earlier builds shipped so that the versioned migration of `tap_hold.toml` can remove the copies a rewrite left in a user file. On Linux that is step `v0_to_v1` of `packages/features/tap-hold/catalog/common/migrations.toml` (stamp `[_meta] schema_version`, run once at boot, replacing the `[tap_hold] explicit_delays` flag); Windows still uses the flag until its loader and writer replay the same step.
 
 ### Semantics of a tap-hold key
 
@@ -216,12 +216,12 @@ Since we're going clean-state with no backward compatibility, this mapping is **
 | v1 (PascalCase / mixed)                                                              | v2 (unified snake_case)                                                             | Notes                         |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- | ----------------------------- |
 | `[Hotstrings] MagicKey`                                                              | `[hotstrings] trigger_char`                                                         | Semantic rename               |
-| `[Hotstrings.Autocorrection] Accents = true` + `Accents_TimeActivationSeconds = 0.5` | `[hotstrings.autocorrection.accents] enabled = true; time_activation_seconds = 0.5` | Modelling α                   |
+| `[Hotstrings.Autocorrection] Accents = true` + `Accents_TimeActivationSeconds = 0.5` | `[hotstrings.autocorrection.accents] enabled = true; time_activation_seconds = 0.5` | Modeling α                    |
 | `[LLM] ctx_chars`                                                                    | `[llm.generation] context_length`                                                   | Adopts HS naming              |
 | `[LLM] model`                                                                        | `[llm.models] selected` + `[llm.models] ollama = "..."`                             | Explicit multi-backend        |
 | `[Layout] ErgoptiBase`                                                               | `[ahk.layout] ergopti_base`                                                         | AHK-only, prefixed            |
 | `[TapHolds.CapsLock]` (AHK)                                                          | `[tap_hold.keys.caps_lock]` (per-driver tap_hold.toml)                              | Dedicated file                |
-| `[Shortcuts] AGrave = true` + `AGrave_Letter = "v"`                                  | `[shortcuts.a_grave] enabled = true; letter = "v"`                                  | Modelling α extended          |
+| `[Shortcuts] AGrave = true` + `AGrave_Letter = "v"`                                  | `[shortcuts.a_grave] enabled = true; letter = "v"`                                  | Modeling α extended           |
 | `[Shortcuts.AltGrCapsLock]`                                                          | `[shortcuts.key_combination_taps] alt_gr_then_caps_lock`                            | AHK-only                      |
 | `[Gestures]` (AHK, limited vocab)                                                    | `[ahk.gestures]`                                                                    | Prefixed (Win vocab)          |
 | `[gestures]` (HS, rich vocab)                                                        | `[hs.gestures]` + `[hs.gestures.modes]` + `[hs.gestures.sensitivities]`             | Prefixed (Mac vocab)          |

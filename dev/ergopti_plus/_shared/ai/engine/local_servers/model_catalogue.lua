@@ -28,15 +28,20 @@ end
 
 local normalise_name = M.normalise_name
 
---- Parses a parameter-count string ("8.03B", "750M") into billions.
+--- Parses a parameter-count string ("8.03B", "750M", "500K") into billions.
 --- @param value string|number
 --- @return number
 function M.parse_billions(value)
 	if type(value) == "number" then return value end
 	if type(value) ~= "string" then return 0 end
 	local number = tonumber(value:match("([%d%.]+)")) or 0
-	if value:upper():find("M", 1, true) and not value:upper():find("B", 1, true) then
-		number = number / 1000
+	local upper = value:upper()
+	if not upper:find("B", 1, true) then
+		if upper:find("M", 1, true) then
+			number = number / 1000
+		elseif upper:find("K", 1, true) then
+			number = number / 1000000
+		end
 	end
 	return number
 end

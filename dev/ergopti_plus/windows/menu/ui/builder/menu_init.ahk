@@ -180,6 +180,7 @@ _MI_TopLevelBuilders() {
 ; @param IncludeFn {Func} Optional projection filter for manifest rows.
 ; @returns {Integer} How many rows were dispatched.
 _MI_StageTopLevel(TopLevel, Builders, IncludeFn := 0) {
+	global _TrayMenuStage
 	Dispatched := 0
 	SeparatorPending := false
 	for _, Entry in TopLevel {
@@ -198,7 +199,8 @@ _MI_StageTopLevel(TopLevel, Builders, IncludeFn := 0) {
 			try LoggerError("Menu", "No builder for top-level row '{1}' — the entry is missing.", Id)
 			continue
 		}
-		if SeparatorPending {
+		Separated := SeparatorPending
+		if Separated {
 			TrayMenuStage_Add()
 			SeparatorPending := false
 		}
@@ -218,6 +220,11 @@ _MI_StageTopLevel(TopLevel, Builders, IncludeFn := 0) {
 		; report) is no row: the separator that follows it must not open the root.
 		if Before < 0 || TrayMenuStage_Length() > Before
 			Dispatched += 1
+		else if Separated {
+			; Taken back: the next staged row gets it, and the menu never ends on it.
+			_TrayMenuStage.Pop()
+			SeparatorPending := true
+		}
 	}
 	return Dispatched
 }
@@ -269,9 +276,11 @@ _LAY_BuildLayoutMenu(Target, GroupBuilders, ListProviders) {
 		throw Error("The layout_game_keys rows are provided by the Layout menu build alone.")
 	Providers := ListProviders.Clone()
 	Providers["layout_game_keys"] := (*) => _LAY_GameKeysRows()
+	Commands := _LAY_ScopeCommands()
+	Commands[MenuCommand.SHORTCUT_LAYOUT] := ShortcutLayout_Choose
 	MenuRenderer_Build("layout_menu", "Layout", "", GroupBuilders,
-		Providers, _LAY_ScopeCommands(),
-		Map("layout_enabled", () => IsCategoryGated("Layout")), Target)
+		Providers, Commands,
+		Map("layout_enabled", () => IsCategoryGated("Layout"), ConfigKey.LAYOUT_SHORTCUT_LAYOUT, ShortcutLayout_Choice), Target)
 }
 
 ; Builds the live Layout submenu again at a pause or a resume, so its rows show
@@ -374,6 +383,8 @@ _MI_StageHotstrings() {
 		MenuCommand.REPEAT_KEY, ToggleRepeatKeyEnabled,
 		; The Backspace undo: its checkbox, its window choice (called with the
 		; chosen milliseconds) and the window's free entry.
+		MenuCommand.MAGIC_KEY_SPACE, (*) => ToggleHotstringsMagicKeySpace(),
+		MenuCommand.TYPED_SUMS, (*) => ToggleHotstringsTypedSums(),
 		MenuCommand.BACKSPACE_RESTORE, (*) => ToggleHotstringsBackspaceRestore(),
 		MenuCommand.BACKSPACE_RESTORE_WINDOW, (Milliseconds) => SetHotstringsBackspaceRestoreWindowMs(Milliseconds),
 		"backspace_restore_window_custom", (*) => PromptHotstringsBackspaceRestoreWindowMs(),
@@ -391,6 +402,8 @@ _MI_StageHotstrings() {
 	)
 	_HotParamGetters := Map(
 		"hotstrings_repeat_enabled", () => ReadFeatureStateV2(ConfigKey.HOTSTRINGS_REPEAT_KEY_ENABLED).Get("enabled", false),
+		"hotstrings_magic_key_space_enabled", () => HSE_MagicKeySpaceEnabledCurrent(),
+		"hotstrings_typed_sums_enabled", () => HSE_TypedSumsEnabledCurrent(),
 		"hotstrings_backspace_restore_enabled", () => HSE_BackspaceRestoreEnabledCurrent(),
 		ConfigKey.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS, () => HSE_BackspaceRestoreWindowMsCurrent(),
 		ConfigKey.HOTSTRINGS_IDLE_RESET_SECONDS, () => HSE_IdleResetSecondsCurrent(),

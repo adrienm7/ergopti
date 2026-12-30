@@ -30,6 +30,9 @@
 
 #Include ../../../core/logger/engine/tick_count.ahk
 #Include prefetch_seed.ahk
+#Include maintenance.ahk
+#Include purge_receipts.ahk
+#Include ../../adapters/left_files.ahk
 
 
 
@@ -100,6 +103,8 @@ class KLPFWorker {
 		; Workers whose private read was delivered while they still save the reader
 		; image: generation -> process handle, kept until the worker exits.
 		static settling := Map()
+		; The store each of them read, for what it found there: generation -> folder.
+		static settling_stores := Map()
 		; Test seam: production watches the Studio stage through SetTimer.
 		static stage_watch_fn := 0
 		; Why the last KLPF_RequestBuild returned false, "" after one that started:
@@ -282,8 +287,6 @@ KLPF_RetryPrivateStageCleanup(ExpectedToken := 0, *) {
 }
 
 KLPF_ReapOrphanRangeStages(Directory := A_Temp) {
-	CurrentPid := KLPFWorker.process_id
-	CurrentOwner := KLPFWorker.owner_id
 	Loop Files Directory . "\ergopti_metrics_range_*.stage.*.json", "F" {
 		Name := A_LoopFileName
 		if RegExMatch(Name,
@@ -293,12 +296,7 @@ KLPF_ReapOrphanRangeStages(Directory := A_Temp) {
 			; Only a representable Windows PID can establish process ownership.
 			if OwnerPid > 0xFFFFFFFF
 				continue
-			OwnerId := Match[2]
-			if (OwnerPid = CurrentPid) && (OwnerId = CurrentOwner)
-				continue
-			OwnerAlive := false
-			try OwnerAlive := ProcessExist(OwnerPid) = OwnerPid
-			if OwnerAlive
+			if !_KLPF_StageIsLeft(A_LoopFileFullPath, OwnerPid, Match[2])
 				continue
 		} else if !RegExMatch(Name,
 				"^ergopti_metrics_range_(?:typing|apps)\.stage\.[0-9A-Fa-f-]+\.\d+\.json$") {
@@ -309,8 +307,48 @@ KLPF_ReapOrphanRangeStages(Directory := A_Temp) {
 	return true
 }
 
+; Whether nobody owns a private file any more: this driver knows its own by the
+; identity it drew at its start, whatever the clock says.
+_KLPF_StageIsLeft(Path, OwnerPid, OwnerId) {
+	if OwnerPid = KLPFWorker.process_id && OwnerId = KLPFWorker.owner_id
+		return false
+	return KL_LeftFiles_OwnerIsGone(Path, OwnerPid)
+}
+
+; Removes what dead drivers left. It runs at the start, and as soon as the user purges
+; the history or turns the metrics off: these files hold typed words.
 KLPF_InitializeCleanup() {
 	return KLPF_ReapOrphanRangeStages() && KLPF_ReapOrphanRangeMounts() && KLPF_ReapOrphanPrefetchStages()
+		&& KLPF_ReapOrphanPrivateReads() && KL_Transfer_ReapLeft()
+}
+
+; Removes what an unfinished write left beside the copies of one store, when nobody can
+; finish it: the next write of the same copy may never come.
+; @param metrics_dir {String} Absolute metrics store directory.
+KLPF_ReapLeftCopies(metrics_dir) {
+	for Path in [KLR_CachePath(metrics_dir), KLPF_RebuildProgressPath(metrics_dir),
+			KLPF_PrefetchPath("typing", metrics_dir), KLPF_PrefetchPath("apps", metrics_dir),
+			KLPF_PartialSnapshotPath("typing", metrics_dir), KLPF_PartialSnapshotPath("apps", metrics_dir)]
+		_KLPF_DropLeftWrites(Path)
+	; Last: its name is in a file that a damaged installation may lack.
+	_KLPF_DropLeftWrites(KLR_StudioSnapshotPath(metrics_dir))
+}
+
+; @returns {Boolean} False while another process may still be writing one, or one is held.
+_KLPF_DropLeftWrites(Path) {
+	Gone := true
+	SplitPath(Path, &Name)
+	loop files Path . ".*", "F" {
+		if !RegExMatch(SubStr(A_LoopFileName, StrLen(Name) + 1),
+				"^\.(?:([1-9]\d{0,9})-\d+\.tmp|stage\.([1-9]\d{0,9})\.\d+(?:-journal|-wal|-shm)?)$", &Owner)
+			continue
+		Window := Integer(Owner[1] . Owner[2])
+		; This driver finishes or removes its own.
+		if Window = A_ScriptHwnd
+			continue
+		Gone := KL_LeftFiles_WriterIsGone(Window) && FSDelete(A_LoopFileFullPath) && Gone
+	}
+	return Gone
 }
 
 KLPF_ReapOrphanRangeMounts(Directory := A_Temp) {
@@ -319,13 +357,13 @@ KLPF_ReapOrphanRangeMounts(Directory := A_Temp) {
 			continue
 		if !RegExMatch(A_LoopFileName,
 				"^ergopti_metrics_range_(?:typing|apps|usage)\.stage\.([1-9]\d{0,9})\."
-				. "[0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\.\d+\.json\.mount$", &Match)
+				. "([0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})\.\d+\.json\.mount$", &Match)
 			continue
 		OwnerPid := Integer(Match[1])
 		if OwnerPid > 0xFFFFFFFF
 			continue
 		try {
-			if ProcessExist(OwnerPid)
+			if !_KLPF_StageIsLeft(A_LoopFileFullPath, OwnerPid, Match[2])
 				continue
 		} catch {
 			continue
@@ -340,8 +378,8 @@ KLPF_ReapOrphanRangeMounts(Directory := A_Temp) {
 ; snapshots, legacy GUID-only stages, and every live process's private files.
 KLPF_ReapOrphanPrefetchStages(Directory := A_Temp) {
 	Pattern := "^ergopti_metrics_prefetch_(?:v3_)?[0-9A-Fa-f]{64}_(?:typing|apps)\.json\.stage\."
-		. "([1-9]\d{0,9})\.[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-"
-		. "[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\.[1-9]\d*(?:\.request)?"
+		. "([1-9]\d{0,9})\.([0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-"
+		. "[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})\.[1-9]\d*(?:\.request)?"
 		. "(?:\.[1-9]\d*-[1-9]\d*\.tmp)?$"
 	Loop Files Directory . "\ergopti_metrics_prefetch_*.stage.*", "F" {
 		if !RegExMatch(A_LoopFileName, Pattern, &Match)
@@ -349,9 +387,24 @@ KLPF_ReapOrphanPrefetchStages(Directory := A_Temp) {
 		OwnerPid := Integer(Match[1])
 		if OwnerPid > 0xFFFFFFFF
 			continue
-		; A PID reused by another process is conservative retention, never proof
-		; that the old owner's stage is safe to remove.
-		if ProcessExist(OwnerPid)
+		if !_KLPF_StageIsLeft(A_LoopFileFullPath, OwnerPid, Match[2])
+			continue
+		KLPF_DeletePrivateStage(A_LoopFileFullPath)
+	}
+	return true
+}
+
+; The stages of the private reads and the scratch copies of an unfinished write:
+; they hold typed words, so none outlives the driver that asked for them.
+KLPF_ReapOrphanPrivateReads(Directory := A_Temp) {
+	Pattern := "^ergopti_(?:studio_ngrams|metrics_range_(?:typing|apps|usage))\.stage\.([1-9]\d{0,9})\."
+		. "([0-9A-Fa-f]{8}(?:-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12})\.[1-9]\d*\.json(?:\.[1-9]\d*-[1-9]\d*\.tmp)?$"
+	Loop Files Directory . "\ergopti_*.stage.*.json*", "F" {
+		if !RegExMatch(A_LoopFileName, Pattern, &Match)
+			continue
+		OwnerPid := Integer(Match[1])
+		; A number no process can have proves nothing.
+		if OwnerPid > 0xFFFFFFFF || !_KLPF_StageIsLeft(A_LoopFileFullPath, OwnerPid, Match[2])
 			continue
 		KLPF_DeletePrivateStage(A_LoopFileFullPath)
 	}
@@ -539,6 +592,8 @@ KLPF_RequestBuild(which, metrics_dir, mode := "full", epoch := 0, on_terminal :=
 		; and coalesce rather than start a sibling worker in that window.
 		job := Map(
 				"generation", generation,
+				"purge", KL_MetricsPurgeGeneration(),
+				"store", metrics_dir,
 				"foreground", 0,
 				"epoch", epoch,
 				"stage", stage,
@@ -666,6 +721,8 @@ KLPF_RequestRange(which, metrics_dir, query, epoch := 0, on_terminal := unset) {
 				. generation . ".json"
 		job := Map(
 				"generation", generation,
+				"purge", KL_MetricsPurgeGeneration(),
+				"store", metrics_dir,
 				"epoch", epoch,
 				"stage", stage,
 				"handle", 0,
@@ -800,7 +857,7 @@ _KLPF_RequestPrivateRead(mode, label, stage_name, metrics_dir, extra_args, on_te
 		generation := ++KLPFWorker.generation
 		stage := A_Temp . "\" . stage_name . ".stage." . KLPFWorker.process_id . "."
 				. KLPFWorker.owner_id . "." . generation . ".json"
-		job := Map("generation", generation, "epoch", 0, "stage", stage, "handle", 0,
+		job := Map("generation", generation, "purge", KL_MetricsPurgeGeneration(), "store", metrics_dir, "epoch", 0, "stage", stage, "handle", 0,
 				"kind", mode, "mode", mode, "label", label, "on_terminal", on_terminal)
 		KLPFWorker.jobs[job_key] := job
 		if !KLPF_DeletePrivateStage(stage) {
@@ -910,6 +967,7 @@ KLPF_PollStudioStage(Token, job_key, generation, *) {
 				if Ready {
 						Stage := KLPFWorker.jobs[job_key]["stage"]
 						KLPFWorker.settling[generation] := KLPFWorker.jobs[job_key]["handle"]
+						KLPFWorker.settling_stores[generation] := KLPFWorker.jobs[job_key]["store"]
 				}
 		} finally {
 				Critical(PreviousCritical)
@@ -1016,6 +1074,12 @@ KLPF_InvokeTerminal(on_terminal, status, stage := "") {
 		}
 }
 
+; Whether the history was deleted since a job was asked for: its worker may have read
+; what is gone.
+_KLPF_PurgedSince(job) {
+		return job.Get("purge", 0) != KL_MetricsPurgeGeneration()
+}
+
 ; Retire any projection job exactly once. The registry entry remains published
 ; through atomic publication and the terminal callback so re-entrant ingest sees
 ; the active owner and coalesces behind it. A range callback owns its successful
@@ -1042,6 +1106,10 @@ KLPF_CompleteJob(job_key, generation, status, stage := "") {
 				status := "canceled"
 				CancelReason := "the foreground window, its title or the ledger changed during the build"
 		}
+		if (status = "ok" || status = "incomplete") && _KLPF_PurgedSince(job) {
+				status := "canceled"
+				CancelReason := "the history was deleted during the build"
+		}
 
 		delivery_stage := ""
 		if (status = "incomplete") {
@@ -1065,6 +1133,12 @@ KLPF_CompleteJob(job_key, generation, status, stage := "") {
 								; The worker replaced disk outside this process. Retire only that
 								; store's older RAM image before terminal delivery prefers it.
 								KLPF_LAST_JSON.Delete(job["destination"])
+						}
+						; A purge can come in while the file is moved: what it removes is not put back
+						if published && _KLPF_PurgedSince(job) {
+								KLPF_DeletePrivateStage(job["destination"])
+								status := "canceled"
+								CancelReason := "the history was deleted during the publication"
 						}
 				}
 		}
@@ -1100,12 +1174,21 @@ KLPF_CompleteJob(job_key, generation, status, stage := "") {
 }
 
 KLPF_OnWorkerDone(which, generation, exit_code, stdout, stderr) {
-		if KLPFWorker.settling.Has(generation)
-				return KLPF_SettleStudioWorker(generation, exit_code, stdout, stderr)
+		if KLPFWorker.settling.Has(generation) {
+				settled := KLPF_SettleStudioWorker(generation, exit_code, stdout, stderr)
+				if KLPFWorker.settling_stores.Has(generation)
+						_KLPF_LookForPurges(KLPFWorker.settling_stores.Delete(generation))
+				return settled
+		}
 		if !KLPFWorker.jobs.Has(which)
 				return
 		job := KLPFWorker.jobs[which]
 		if (job["generation"] != generation)
+				return
+		; It may have read a purge that this job and the others began before
+		if job.Has("store")
+				_KLPF_LookForPurges(job["store"])
+		if !KLPFWorker.jobs.Has(which) || KLPFWorker.jobs[which] != job
 				return
 		stage := job["stage"]
 		status := A_IsSuspended ? "canceled" : ((exit_code != 0) || !FSExists(stage) ? "failed" : "ok")
@@ -1120,6 +1203,13 @@ KLPF_OnWorkerDone(which, generation, exit_code, stdout, stderr) {
 				KLPF_NoteReadCompleteness(which . ":" . job.Get("mode", "range"), status = "ok",
 						KLPF_WorkerDiagnostic(stdout, stderr))
 		KLPF_CompleteJob(which, generation, status, stage)
+}
+
+; A list that cannot be read leaves the read that ended as it is, and is read again.
+_KLPF_LookForPurges(store) {
+		try KL_FinishForeignPurges(store)
+		catch as err
+				LoggerError("KLReader", "The purges of the other devices could not be looked for: {1}.", err.Message)
 }
 
 ; Pair the warning of an incomplete history read with the info of the first
@@ -1381,8 +1471,6 @@ KLPF_WorkerMain() {
 						KLRRebuild.index_observer := Publisher
 						if A_Args.Length >= flag + 12 && A_Args[flag + 12] != "" {
 								RequestFile := FileOpen(A_Args[flag + 12], "r", "UTF-8")
-								if !IsObject(RequestFile)
-										throw Error("Metrics history request could not be opened.")
 								try RequestJson := RequestFile.Read(KLPFWorker.MAX_SEED_HEADER_CHARS + 1)
 								finally RequestFile.Close()
 								if StrLen(RequestJson) > KLPFWorker.MAX_SEED_HEADER_CHARS
@@ -1621,8 +1709,6 @@ KLPF_RangeJsonWithDay(Json, SnapshotDay) {
 ; Read only the small provenance header; legacy snapshots have no trusted seed.
 KLPF_ReadHistorySeed(Path) {
 		SeedFile := FileOpen(Path, "r", "UTF-8")
-		if !IsObject(SeedFile)
-				throw Error("Metrics snapshot could not be opened for provenance.")
 		try Prefix := SeedFile.Read(KLPFWorker.MAX_SEED_HEADER_CHARS + 1)
 		finally SeedFile.Close()
 		return KLPF_ParseHistorySeedPrefix(Prefix)
@@ -2051,6 +2137,53 @@ KLPF_BuildPartialJson(which, db, Partial, CategoryStoreRoot := "") {
 ; @returns {String} Path of the small progress document.
 KLPF_RebuildProgressPath(metrics_dir) {
 		return RegExReplace(KLPF_PrefetchPath("typing", metrics_dir), "_typing\.json$", "_rebuild.json")
+}
+
+; Removes every copy a purge must not leave: what dead drivers left, the layout editor's
+; saved read, the reader image, and what the dashboards of the store saved between two
+; openings. The workers that read before the purge are stopped first, or they would
+; write their copy again.
+; @param metrics_dir {String} Absolute metrics store directory.
+; @param KeepImage {Boolean} True when the reader image has applied the purge.
+; @returns {Boolean} True when none is left; one that is held is tried again until it goes.
+KLPF_ForgetPurged(metrics_dir, KeepImage := false) {
+		global KLPF_LAST_JSON, KLPF_MANIFEST_CACHE
+		Jobs := KLPFWorker.jobs.Clone(), Saves := KLPFWorker.settling.Clone()
+		KLPF_CancelAll()
+		KLPF_InitializeCleanup()
+		Forget(Path, DeleteFn := FSDelete) => KLPF_DeletePrivateStage(Path, _KLPF_DeleteOnceIdle.Bind(Jobs, Saves, DeleteFn))
+		Forget(KLR_StudioSnapshotPath(metrics_dir), (*) => KLR_StudioSnapshotRetire(metrics_dir))
+		Forget(KLR_CachePath(metrics_dir), (*) => KeepImage || KLR_CacheRetire(metrics_dir))
+		KLPF_MANIFEST_CACHE := unset
+		Forget(Keystats.state_json_path, KL_ForgetTypedState)
+		Forget(KLPF_RebuildProgressPath(metrics_dir))
+		for which in ["typing", "apps"] {
+				Path := KLPF_PrefetchPath(which, metrics_dir)
+				if IsSet(KLPF_LAST_JSON) && KLPF_LAST_JSON.Has(Path)
+						KLPF_LAST_JSON.Delete(Path)
+				Forget(Path)
+				Forget(KLPF_PartialSnapshotPath(which, metrics_dir))
+		}
+		return !KLPF_CopiesHeld()
+}
+
+; Whether a copy that was to be removed is still in use.
+KLPF_CopiesHeld() {
+		return _KLPF_CLEANUP_DEBTS.Count > 0
+}
+
+; Deletes a copy once none of these workers can write it again.
+; @param Jobs {Map} The jobs that ran before the purge, by key.
+; @param Saves {Map} The workers that were still saving the reader image, by generation.
+_KLPF_DeleteOnceIdle(Jobs, Saves, DeleteFn, Path) {
+		for JobKey, Job in Jobs
+				if KLPFWorker.jobs.Get(JobKey, 0) == Job
+						return false
+		for Generation in Saves
+				if KLPFWorker.settling.Has(Generation)
+						return false
+		Deleted := DeleteFn.Call(Path)
+		return _KLPF_DropLeftWrites(Path) && Deleted
 }
 
 ; Turn one rebuild report into the progress document the page displays. The

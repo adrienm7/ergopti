@@ -44,7 +44,7 @@ ASSET_FIELDS = {
     "provenance_sha256",
 }
 RECEIPT_BASENAME = ".ergopti-managed-runtime.json"
-# Clone-relative folder where tools/dev/stage-macos-dev-ollama-catalogue.py keeps
+# Clone-relative folder where tools/dev/run-app/stage-macos-dev-ollama-catalogue.py keeps
 # the asset a developer clone built from its pinned sources. Its unpublished
 # catalogue has no download URL; a sealed bundle never holds this folder.
 DEVELOPER_ASSET_DIRECTORY = "build/macos-dev-ollama"
@@ -91,7 +91,9 @@ def relative_name(name):
         or "\0" in name
         or PurePosixPath(name).is_absolute()
         or str(PurePosixPath(name)) != name
-        or any(part in (".", "..") for part in PurePosixPath(name).parts)
+        # "." names the folder itself and has no part to check.
+        or not PurePosixPath(name).parts
+        or ".." in PurePosixPath(name).parts
     ):
         raise RuntimeRefusal("metadata")
     return name
@@ -349,6 +351,9 @@ def authenticated_receipt(session, headers, payload, challenge, listener, operat
     if (
         len(proofs) != 1
         or not isinstance(proofs[0], str)
+        # compare_digest raises TypeError on non-ASCII text, which no caller
+        # catches: the answer of a stranger must be a refusal like any other.
+        or not proofs[0].isascii()
         or not hmac.compare_digest(proofs[0], expected)
     ):
         raise RuntimeRefusal("session")

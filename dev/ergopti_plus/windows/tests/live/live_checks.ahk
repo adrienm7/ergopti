@@ -663,6 +663,42 @@ LiveCmdPairAssign(Args) {
 	return "pair=" . PairId . " hold=" . HoldId . " started=" . (Done ? 1 : 0)
 }
 
+/**
+ * What « Layout to emulate › Others… » hands its picker: the driver builds the
+ * menu's rows, and its test seam receives the picker's two functions in place of
+ * the window. The layouts it lists, then the choice of one, take the user's path.
+ * @returns {Object} Choices (() => Array of Maps) and Choose ((Id) => ...).
+ */
+_LiveEmulationPicker() {
+	Handed := {Choices: 0, Choose: 0}
+	Capture(ChoicesFn, ChooseFn) {
+		Handed.Choices := ChoicesFn
+		Handed.Choose := ChooseFn
+		return true
+	}
+	Items := _LAY_EmulationChoiceRows(, , , , , , , , Capture)[1]["items"]
+	Items[Items.Length]["action"].Call()
+	if !HasMethod(Handed.Choices, "Call") || !HasMethod(Handed.Choose, "Call")
+		throw Error("the last row of the emulation choices opened no picker")
+	return Handed
+}
+
+/** The layouts the emulation picker offers, as a JSON array of { id, label, current }. */
+LiveCmdEmulationChoices(Args) {
+	Text := ""
+	for Choice in _LiveEmulationPicker().Choices.Call()
+		Text .= (Text == "" ? "" : ",") . '{"id":' . JsonStringLiteral(Choice["id"])
+			. ',"label":' . JsonStringLiteral(Choice["label"])
+			. ',"current":' . (Choice["current"] ? "true" : "false") . "}"
+	return "[" . Text . "]"
+}
+
+/** Chooses one layout of the emulation picker. Argument: its id. */
+LiveCmdEmulationChoose(Args) {
+	_LiveEmulationPicker().Choose.Call(Args[1])
+	return "chosen " . Args[1]
+}
+
 /** Reports a feature value as the live driver holds it, with its AutoHotkey type. Arguments: section, key. */
 LiveCmdFeatureValue(Args) {
 	global Features
@@ -866,6 +902,8 @@ LiveCmdClickReadNotice(Args) {
 }
 
 LiveRegister("hotstring_delay", LiveCmdHotstringDelay)
+LiveRegister("emulation_choices", LiveCmdEmulationChoices)
+LiveRegister("emulation_choose", LiveCmdEmulationChoose)
 LiveRegister("click_read_notice", LiveCmdClickReadNotice)
 LiveRegister("ai_state", LiveCmdAiState)
 LiveRegister("translate", LiveCmdTranslate)

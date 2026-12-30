@@ -263,6 +263,26 @@
 			"name": "a key tag the grammar cannot read is refused, not skipped",
 			"keylayout": "<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n<!DOCTYPE keyboard SYSTEM \"file://localhost/System/Library/DTDs/KeyboardLayout.dtd\">\n<keyboard name=\"Mini\"><layouts><layout first=\"0\" last=\"0\" mapSet=\"s\" modifiers=\"m\"/></layouts><modifierMap id=\"m\" defaultIndex=\"0\"><keyMapSelect mapIndex=\"1\"><modifier keys=\"shift\"/></keyMapSelect></modifierMap><keyMapSet id=\"s\"><keyMap index=\"0\"><key code=\"0\" output=\"x\"/><key code=1 output=\"z\"/></keyMap></keyMapSet></keyboard>\n",
 			"error": true
+		},
+		{
+			"name": "a key code with a decimal point is refused",
+			"keylayout": "<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n<!DOCTYPE keyboard SYSTEM \"file://localhost/System/Library/DTDs/KeyboardLayout.dtd\">\n<keyboard name=\"Mini\"><layouts><layout first=\"0\" last=\"0\" mapSet=\"s\" modifiers=\"m\"/></layouts><modifierMap id=\"m\" defaultIndex=\"0\"><keyMapSelect mapIndex=\"1\"><modifier keys=\"shift\"/></keyMapSelect></modifierMap><keyMapSet id=\"s\"><keyMap index=\"0\"><key code=\"0.0\" output=\"x\"/></keyMap></keyMapSet></keyboard>\n",
+			"error": true
+		},
+		{
+			"name": "a key code with an exponent is refused",
+			"keylayout": "<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n<!DOCTYPE keyboard SYSTEM \"file://localhost/System/Library/DTDs/KeyboardLayout.dtd\">\n<keyboard name=\"Mini\"><layouts><layout first=\"0\" last=\"0\" mapSet=\"s\" modifiers=\"m\"/></layouts><modifierMap id=\"m\" defaultIndex=\"0\"><keyMapSelect mapIndex=\"1\"><modifier keys=\"shift\"/></keyMapSelect></modifierMap><keyMapSet id=\"s\"><keyMap index=\"0\"><key code=\"1e1\" output=\"x\"/></keyMap></keyMapSet></keyboard>\n",
+			"error": true
+		},
+		{
+			"name": "a key code with a hexadecimal exponent is refused",
+			"keylayout": "<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n<!DOCTYPE keyboard SYSTEM \"file://localhost/System/Library/DTDs/KeyboardLayout.dtd\">\n<keyboard name=\"Mini\"><layouts><layout first=\"0\" last=\"0\" mapSet=\"s\" modifiers=\"m\"/></layouts><modifierMap id=\"m\" defaultIndex=\"0\"><keyMapSelect mapIndex=\"1\"><modifier keys=\"shift\"/></keyMapSelect></modifierMap><keyMapSet id=\"s\"><keyMap index=\"0\"><key code=\"0x1p4\" output=\"x\"/></keyMap></keyMapSet></keyboard>\n",
+			"error": true
+		},
+		{
+			"name": "a key code of a hexadecimal prefix alone is refused",
+			"keylayout": "<?xml version=\"1.1\" encoding=\"UTF-8\"?>\n<!DOCTYPE keyboard SYSTEM \"file://localhost/System/Library/DTDs/KeyboardLayout.dtd\">\n<keyboard name=\"Mini\"><layouts><layout first=\"0\" last=\"0\" mapSet=\"s\" modifiers=\"m\"/></layouts><modifierMap id=\"m\" defaultIndex=\"0\"><keyMapSelect mapIndex=\"1\"><modifier keys=\"shift\"/></keyMapSelect></modifierMap><keyMapSet id=\"s\"><keyMap index=\"0\"><key code=\"0x\" output=\"x\"/></keyMap></keyMapSet></keyboard>\n",
+			"error": true
 		}
 	]
 }

@@ -628,20 +628,30 @@ class MenuPopulation {
 		return MenuObj
 	}
 
+	/** Completes only the deferred pickers holding a row drawn for one entry. */
+	CompleteEntry(Key) {
+		this.CompleteWhere((Row) => Row.Has("entry") && Row["entry"].Key == Key, "menu row entry")
+	}
+
 	/** Completes only a deferred picker containing the requested canonical action. */
 	CompleteReplayIdentity(Identity) {
-		MenuDeferred_BuildAll("reload replay identity")
+		this.CompleteWhere((Row) => Row.Get("replay_id", "") == Identity, "reload replay identity")
+	}
+
+	/** Completes the deferred pickers holding a row Wanted accepts. */
+	CompleteWhere(Wanted, Reason) {
+		MenuDeferred_BuildAll(Reason)
 		Handles := []
 		for Handle, Entry in this.Pending {
 			for Row in MenuSealedRows_Slice(Entry.Rows, 1, MenuSealedRows_Count(Entry.Rows)) {
-				if Row is Map && Row.Get("replay_id", "") == Identity {
+				if Row is Map && Wanted.Call(Row) {
 					Handles.Push(Handle)
 					break
 				}
 			}
 		}
 		for Handle in Handles
-			this.Complete(Handle, "reload replay identity")
+			this.Complete(Handle, Reason)
 	}
 
 	/** Appends an owned prefix, or completes all remaining rows before paint. */

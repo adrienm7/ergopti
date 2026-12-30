@@ -48,6 +48,7 @@
 --- bookkeeping are not modelled: the flags recorded for a key are the
 --- modifier_flag_manager state an application reads at that key's key_down,
 --- and Engine:held names the output keys left down, which macOS repeats.
+--- Set `engine.device` to the identifiers of the keyboard the next key comes from.
 ---
 --- OWNED RUNTIME REVISION: the owned runtime is built from revision 9312593e
 --- (ADR 011). Every file of src/share/manipulator, including its types, was
@@ -391,7 +392,7 @@ function Engine:find(key_code)
 	local index = key_index(self.rules)
 	for _, manipulator in ipairs(index[key_code] or {}) do
 		local claimed = M.test_modifiers(manipulator.from.modifiers, pressed)
-		if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
+		if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now, self.device) then
 			return manipulator, claimed
 		end
 	end
@@ -494,7 +495,7 @@ function Engine:down(key_code)
 	for _, manipulator in ipairs(index[key_code] or {}) do
 		cancel_delayed(self, places[manipulator])
 		local claimed = M.test_modifiers(manipulator.from.modifiers, self:pressed())
-		if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
+		if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now, self.device) then
 			self.sessions[key_code] = start_session(self, manipulator, claimed)
 			local own = self.delayed[manipulator]
 			self.delayed[manipulator] = nil
@@ -547,7 +548,7 @@ function Engine:chord(keys)
 				local options = from.simultaneous_options or {}
 				local matches = chord_order_matches(simultaneous, options.key_down_order or "insensitive", keys)
 				local claimed = matches and M.test_modifiers(from.modifiers, pressed) or nil
-				if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now) then
+				if claimed ~= nil and conditions_hold(manipulator.conditions, self.variables, self.now, self.device) then
 					local session = start_session(self, manipulator, claimed)
 					session.remaining = {}
 					session.key_up_when = options.key_up_when or "any"

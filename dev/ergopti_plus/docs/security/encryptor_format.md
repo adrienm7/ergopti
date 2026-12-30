@@ -1,11 +1,11 @@
 # Encryptor file format
 
 **Scope:** the `.enc` files the bundled Encryptor writes and reads on Windows
-(`windows/apps/encryptor_core.ahk`), macOS
-(`macos/apps/Encryptor.app/Contents/Resources/encryptor_convert.sh`) and Linux
-(`linux/apps/encryptor_core.lua`). The constants live in
-`_shared/apps/data/encryptor/format.json`; the vectors every driver decrypts
-are `_shared/tests/corpus/encryptor/vectors.json`.
+(`packages/features/apps/src/windows/encryptor_core.ahk`), macOS
+(`packages/features/apps/src/macos/Encryptor.app/Contents/Resources/encryptor_convert.sh`) and Linux
+(`packages/features/apps/src/linux/encryptor_core.lua`). The constants live in
+`packages/features/apps/catalog/common/encryptor/format.json`; the vectors every driver decrypts
+are `packages/features/apps/tests/common/unit/encryptor/vectors.json`.
 
 ## Why the container is authenticated
 

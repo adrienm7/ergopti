@@ -97,7 +97,7 @@ _HealthCheck_Paths(ReportSubdir) {
 	_HealthCheck_Put(Paths, "log_today", LogToday)
 	_HealthCheck_Put(Paths, "errors_today", _HealthCheck_ErrorsLogPath())
 	_HealthCheck_Put(Paths, "crash_dir", _HealthCheck_Read("the crash reports folder", CrashReport_Dir))
-	_HealthCheck_Put(Paths, "diagnostics_dir", (LogsDir != "") ? LogsDir . "\" . ReportSubdir : "")
+	_HealthCheck_Put(Paths, "diagnostics_dir", (LogsDir != "") ? LogsDir . ReportSubdir : "")
 	_HealthCheck_Put(Paths, "app_dir", A_ScriptDir)
 	return Paths
 }

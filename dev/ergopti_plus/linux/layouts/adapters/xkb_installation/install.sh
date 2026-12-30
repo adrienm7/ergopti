@@ -192,7 +192,7 @@ confirm() {
     if [ "$WANT_YES" = true ]; then
         return 0
     fi
-    local answer=""
+    local answer="" LC_ALL=C
     if [ -r /dev/tty ] && [ -w /dev/tty ]; then
         printf "%s [O/n] " "$1" > /dev/tty
         read -r answer < /dev/tty || answer="n"
@@ -203,6 +203,18 @@ confirm() {
         "" | o | oui | y | yes) return 0 ;;
         *) return 1 ;;
     esac
+}
+
+# In Turkish, [a-z] leaves the letter i out.
+is_branch_name() {
+    local LC_ALL=C
+    [[ "$1" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]
+}
+
+# Lowers a file name the same way in every language: in Turkish, ANSI would become « ansı ».
+lower_ascii() {
+    local LC_ALL=C
+    printf '%s' "${1,,}"
 }
 
 # An unexpected failure under `set -e` used to end the script without a word.
@@ -417,6 +429,15 @@ has_legacy_installation() {
     return "$found"
 }
 
+# Tells whether find lists at least one path. Never through `| grep -q .`: grep
+# leaves at the first line, and a find with a second line to write then dies of
+# SIGPIPE, which pipefail reports as « nothing found ». Alpine's C library writes
+# the first line alone, so its users met it.
+# @param $@ The arguments of find, without -print.
+finds_any() {
+    [ -n "$(find "$@" -print 2>/dev/null)" ]
+}
+
 has_clean_installation() {
     local extensions_root="$1"
     local system_root="$2"
@@ -429,15 +450,14 @@ has_clean_installation() {
     fi
     for component in symbols types; do
         if [ -d "$system_root/$component" ] \
-                && find "$system_root/$component" -maxdepth 1 \
-                    \( -type f -o -type l \) -iname '*ergopti*' -print 2>/dev/null \
-                    | grep -q .; then
+                && finds_any "$system_root/$component" -maxdepth 1 \
+                    \( -type f -o -type l \) -iname '*ergopti*'; then
             CLEAN_EVIDENCE="${CLEAN_EVIDENCE}${CLEAN_EVIDENCE:+, }$system_root/$component/*ergopti* (lien hérité)"
             found=0
         fi
     done
     if [ -f "$system_root/rules/evdev" ] \
-            && grep -i 'ergopti' "$system_root/rules/evdev" | grep -q '='; then
+            && grep -qiE 'ergopti.*=|=.*ergopti' "$system_root/rules/evdev"; then
         CLEAN_EVIDENCE="${CLEAN_EVIDENCE}${CLEAN_EVIDENCE:+, }$system_root/rules/evdev (règle héritée)"
         found=0
     fi
@@ -574,7 +594,7 @@ if [ "$WANT_YES" = true ] && [ "$WANT_UNINSTALL" != true ] && [ "$WANT_DIAGNOSE"
         && { [ -z "$SELECTED_VERSION_ARG" ] || [ -z "$SELECTED_VARIANT_ARG" ]; }; then
     usage_error "--yes requiert --version et --variant"
 fi
-if [[ ! "$SELECTED_BRANCH" =~ ^[A-Za-z0-9][A-Za-z0-9._/-]*$ ]]; then
+if ! is_branch_name "$SELECTED_BRANCH"; then
     usage_error "Branche invalide : $SELECTED_BRANCH"
 fi
 case "$SELECTED_BRANCH" in
@@ -604,7 +624,7 @@ read_paths_env() {
 # @param $1 This script's folder.
 local_layouts_root() {
     local dir="$1"
-    if find "$(dirname "$dir")" -maxdepth 1 -type d -name 'v*' -print 2>/dev/null | grep -q .; then
+    if finds_any "$(dirname "$dir")" -maxdepth 1 -type d -name 'v*'; then
         dirname "$dir"
         return 0
     fi
@@ -612,7 +632,7 @@ local_layouts_root() {
         dir=$(dirname "$dir")
     done
     [ -f "$dir/$PATHS_ENV_REL" ] && read_paths_env "$dir/$PATHS_ENV_REL" || return 0
-    if find "$dir/$TARGET_DIR" -maxdepth 1 -type d -name 'v*' -print 2>/dev/null | grep -q .; then
+    if finds_any "$dir/$TARGET_DIR" -maxdepth 1 -type d -name 'v*'; then
         printf '%s' "$dir/$TARGET_DIR"
     fi
 }
@@ -879,7 +899,7 @@ HAS_PLUS=false
 HAS_STANDARD=false
 while IFS= read -r file; do
     filename=$(basename "$file")
-    filename_lower="${filename,,}"
+    filename_lower="$(lower_ascii "$filename")"
     [[ "$filename_lower" != *.xkb ]] && continue
     case "$filename_lower" in
         *_plus_plus*) : ;; # Ergopti++ n'est plus proposé à l'installation
@@ -932,10 +952,10 @@ printf "${LOG_INDENT}${GREEN}➡️  Variante : $SELECTED_VARIANT_RAW${NO_COLOR}
 # standard variant then depended on the order find lists the directory in.
 FORM_SUFFIX=""
 [ "$WANT_ANSI" = true ] && FORM_SUFFIX="_ansi"
-EXPECTED_XKB_LOWER="ergopti_${REAL_NAME,,}${SUFFIX}${FORM_SUFFIX}.xkb"
+EXPECTED_XKB_LOWER="ergopti_$(lower_ascii "$REAL_NAME")${SUFFIX}${FORM_SUFFIX}.xkb"
 XKB_FILENAME=""
 while IFS= read -r candidate; do
-    candidate_lower=$(basename "${candidate,,}")
+    candidate_lower=$(lower_ascii "$(basename "$candidate")")
     [[ "$candidate_lower" == "$EXPECTED_XKB_LOWER" ]] && { XKB_FILENAME="$candidate"; break; }
 done <<< "$FILE_LIST"
 

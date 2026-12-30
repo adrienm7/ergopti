@@ -23,6 +23,7 @@
 local M = {}
 
 local Logger = require("core.logger.engine.shim")
+local Redact = require("diagnostics.engine.reports.redact")
 local LOG = "diagnostics.ui.log_export"
 
 --- Owner-only mode of the archive (0600).
@@ -63,6 +64,7 @@ local function native()
 		logs_dir = function() return require("core.logger.engine.sink").log_dir() end,
 		default_dir = function() return Paths.default_logs_dir() end,
 		destination_dir = destination_dir,
+		redactor = function() return require("core.logger.engine.sink").capture_redactor() end,
 		now = function() return os.date("*t") end,
 		translate = I18n.get,
 		notify = function(message, title, level)
@@ -158,13 +160,15 @@ local function build(env)
 	end
 	local selected = Export.select(listing)
 	if #selected == 0 then return nil, nil, true end
+	local redact = env.redactor()
+	if not redact then return nil, "the log redactor is unavailable" end
 	local FileSystem = require("core.fs.adapters.file_system")
 	local entries, archived = {}, {}
 	for _, file in ipairs(selected) do
 		local path = folders[file.folder] .. "/" .. file.name
 		local content = FileSystem.read(path)
 		if type(content) ~= "string" then return nil, "cannot read " .. path end
-		entries[#entries + 1] = { name = file.archive, data = Export.scrub_text(content) }
+		entries[#entries + 1] = { name = file.archive, data = Redact.each_line(Export.scrub_text(content), redact) }
 		archived[#archived + 1] = file.archive
 	end
 	return require("core.fs.engine.zip_writer").build(entries, env.now()), archived

@@ -6,7 +6,7 @@
 ; « Export the logs (zip) » in the Debug menu: one archive a tester sends
 ; instead of dozens of files (maintainer decision, 2026-11-25). It holds the
 ; daily logs and errors mirrors of the last N days, the bootstrap log and the
-; crash reports, each copied without the user's typed text
+; crash reports, each copied without the user's typed text and redacted
 ; (diagnostics/engine/log_export.ahk), and lands in the Downloads folder (the
 ; Desktop when there is none), selected in Explorer with its path on the
 ; clipboard and a translated notification.
@@ -118,7 +118,7 @@ _LogExport_Notify(NotifyFn, TitleKey, MessageKey, Level, Path := "") {
 ; another thread's flush is served again from a timer, after that flush
 ; (LoggerReadAfterFlush).
 ; @param Seams {Map|Integer} Tests only: "run_wait" (command line → exit code),
-;   "reveal" (path → Boolean), "clipboard" (text → Boolean), "notify" (NotifierSend
+;   "redaction_context" (→ Redact_Apply's context), "reveal" (path → Boolean), "clipboard" (text → Boolean), "notify" (NotifierSend
 ;   signature), "downloads" (→ folder), "now" (→ YYYYMMDDHH24MISS), "logs_dir",
 ;   "default_dir" and "temp_dir" (folders with their trailing backslash), and
 ;   "flush_ports" (LoggerReadAfterFlush's Ports).
@@ -165,6 +165,7 @@ _LogExport_Archive(Seams) {
 		TempRoot := Seams.Has("temp_dir") ? Seams["temp_dir"] : A_Temp . "\"
 		Staging := LogExportFiles_StagingPath(TempRoot)
 		DirCreate(Staging)
+		Passes := _LogExport_RedactionPasses(Seams)
 		Entries := []
 		for Entry in Selected {
 			Source := (Entry["folder"] == "logs" ? LogsDir
@@ -172,7 +173,8 @@ _LogExport_Archive(Seams) {
 			Target := Staging . "\" . StrReplace(Entry["archive"], "/", "\")
 			SplitPath(Target, , &TargetDir)
 			DirCreate(TargetDir)
-			LogExportFiles_StageScrubbed(Source, Target, LogExport_ScrubText)
+			LogExportFiles_StageScrubbed(Source, Target,
+				(Entry["folder"] == "crash_reports" ? _LogExport_CleanReport : _LogExport_CleanLog).Bind(Passes))
 			Entries.Push(Entry["archive"])
 		}
 		Destination := _LogExport_Destination(DownloadsFn)
@@ -214,6 +216,24 @@ _LogExport_Archive(Seams) {
 		LoggerWarn("LogExport", "Explorer could not select the archive '{1}'.", Final)
 	_LogExport_Notify(NotifyFn, "log_export.done_title", "log_export.done", "success", Final)
 	return true
+}
+
+; The redaction of this export, prepared once for all its files.
+_LogExport_RedactionPasses(Seams) {
+	Context := Seams.Has("redaction_context") ? Seams["redaction_context"].Call() : HealthCheck_RedactionContext()
+	return Redact_Prepare(HealthCheck_Config()["redaction"], Context)
+}
+
+; A crash report is redacted while it is still one JSON document, then scrubbed
+; line by line like a log.
+_LogExport_CleanReport(Passes, Text) {
+	return LogExport_ScrubText(LogExport_RedactJson(Text, Passes))
+}
+
+; A log was written redacted by the logger, which does not know the
+; configuration folder: the names a user chose under it are masked here.
+_LogExport_CleanLog(Passes, Text) {
+	return Redact_ApplyPrepared(LogExport_ScrubText(Text), Passes)
 }
 
 ; Selects the archive in Explorer.

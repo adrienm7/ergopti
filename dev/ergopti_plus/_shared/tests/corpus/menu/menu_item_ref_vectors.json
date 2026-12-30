@@ -1,5 +1,5 @@
 {
-	"$description": "Menu item references (menu/engine/item_ref.lua): « <menu_key>/<row> », plus « :on|off|toggle » for a check, toggle or feature row, or « =<value> » for a choice row. Each case resolves `ref` on `platform` against `manifest` and expects either the closed refusal `code` or the resolved `key`, row `type` and whether the row is drawn there (`available`, with the `reason_key` a refusal names). Replayed by the shared Lua contract (both Lua suites), the JavaScript twin and the AutoHotkey port.",
+	"$description": "Menu item references (menu/engine/item_ref.lua): « <menu_key>/<row> », plus « :on|off|toggle » for a check, toggle or feature row, or « =<value> » for a choice row; « @<entry> » after the row names the one drawn for an entry. Each case resolves `ref` on `platform` against `manifest` and expects either the closed refusal `code` or the resolved `key`, row `type` and whether the row is drawn there (`available`, with the `reason_key` a refusal names). Replayed by the shared Lua contract (both Lua suites), the JavaScript twin and the AutoHotkey port.",
 	"manifest": {
 		"debug_menu": [
 			{ "type": "command", "id": "open_logs", "i18n": "menu.debug.open_logs" },
@@ -192,6 +192,73 @@
 			"ref": "configuration_menu/reading_spacing=narrow",
 			"platform": "hs",
 			"code": "unknown_value"
+		},
+		{
+			"ref": "debug_menu/providers@work",
+			"platform": "linux",
+			"key": "debug_menu/providers",
+			"type": "list",
+			"available": true,
+			"entry": "work"
+		},
+		{
+			"ref": "debug_menu/providers@work/caf%C3%A9.toml:on",
+			"platform": "ahk",
+			"key": "debug_menu/providers",
+			"type": "list",
+			"available": true,
+			"entry": "work/caf%C3%A9.toml"
+		},
+		{
+			"ref": "debug_menu/open_logs@a-b",
+			"platform": "hs",
+			"key": "debug_menu/open_logs",
+			"type": "command",
+			"available": true,
+			"entry": "a-b"
+		},
+		{
+			"ref": "configuration_menu/reading_spacing@x=wide",
+			"platform": "linux",
+			"key": "configuration_menu/reading_spacing=wide",
+			"type": "choice",
+			"available": true,
+			"entry": "x"
+		},
+		{
+			"ref": "debug_menu/providers",
+			"platform": "linux",
+			"code": "not_bindable"
+		},
+		{
+			"ref": "debug_menu/tests@work",
+			"platform": "linux",
+			"code": "not_bindable"
+		},
+		{
+			"ref": "debug_menu/providers@work=wide",
+			"platform": "hs",
+			"code": "value_forbidden"
+		},
+		{
+			"ref": "debug_menu/detailed_log@work",
+			"platform": "ahk",
+			"code": "mode_required"
+		},
+		{
+			"ref": "debug_menu/open_logs@",
+			"platform": "linux",
+			"code": "syntax"
+		},
+		{
+			"ref": "debug_menu/open_logs@a b",
+			"platform": "linux",
+			"code": "syntax"
+		},
+		{
+			"ref": "debug_menu/open_logs@a@b",
+			"platform": "ahk",
+			"code": "syntax"
 		}
 	]
 }

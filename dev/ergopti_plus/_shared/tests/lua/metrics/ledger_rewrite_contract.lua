@@ -6,7 +6,8 @@
 --- Drives the shared ledger rewrite over an in-memory ledger on both Lua
 --- drivers: clear and version 1 values of this device are sealed, every other
 --- byte is kept, a stop at any step resumes without losing or repeating a
---- statement, and rows appended during the copy are in the result.
+--- statement, rows appended during the copy are in the result, and a stage that
+--- lost or changed one byte never replaces the ledger.
 --- ==============================================================================
 
 local M = {}
@@ -45,15 +46,17 @@ end
 
 --- An in-memory ledger and its stage behind the file ports.
 local function disk(text)
-	local store = { ledger = text, stage = "", waits = 0, discarded = 0 }
+	local store = { ledger = text, stage = "", waits = 0, discarded = 0, writes = 0 }
 	store.files = {
 		read = function(offset, count) return store.ledger:sub(offset + 1, offset + count) end,
 		write = function(offset, bytes)
 			if store.write_refused then return false end
 			assert(offset <= #store.stage, "a hole in the stage")
+			store.writes = store.writes + 1
 			store.stage = store.stage:sub(1, offset) .. bytes .. store.stage:sub(offset + #bytes + 1)
 			return true
 		end,
+		read_stage = function(offset, count) return store.stage:sub(offset + 1, offset + count) end,
 		publish = function(source_size, stage_size)
 			if store.waits > 0 then store.waits = store.waits - 1 return "wait" end
 			if #store.ledger ~= source_size then return "wait" end
@@ -67,10 +70,11 @@ local function disk(text)
 end
 
 --- Runs a rewrite to its end; every `restart_every` steps a new process
---- resumes from the persisted state.
+--- resumes from the persisted state, as long as the copy moved since the last
+--- one: the final check is never persisted, so it needs one session to itself.
 local function run(store, options)
 	options = options or {}
-	local now, state, steps = 0, nil, 0
+	local now, state, steps, copied = 0, nil, 0, nil
 	local function start()
 		return Rewrite.new({ device_id = DEVICE, cipher = options.cipher or cipher(), files = store.files, state = state,
 			convert = options.convert,
@@ -84,7 +88,9 @@ local function run(store, options)
 		if status ~= "more" then return status, reason, rewrite.state(), steps end
 		if options.on_step then options.on_step(steps) end
 		state = rewrite.state()
-		if options.restart_every and steps % options.restart_every == 0 then rewrite = start() end
+		if options.restart_every and steps % options.restart_every == 0 and state.source ~= copied then
+			copied, rewrite = state.source, start()
+		end
 	end
 end
 
@@ -142,6 +148,80 @@ local function conversion_cases()
 		helpers.assert_eq(status, "done")
 		helpers.assert_eq(store.ledger, row(1, version_1("foreign"), sealed("[1]")))
 		helpers.assert_eq(state.kept, 1)
+	end)
+end
+
+--- A ledger with every kind of statement and trailing comments.
+local function mixed_ledger()
+	return HEADER .. BATCH .. row(1, "l'été; --", "[1]", nil, "rich")
+		.. row(2, "deux", "") .. row(3, "theirs", "[4]", "other-device") .. row(4, sealed("new"), sealed("[3]")) .. END
+end
+
+--- What stands between the finished stage and the ledger's place.
+local function read_back_cases()
+	local clear = mixed_ledger()
+
+	helpers.it("(ledger-rewrite) never replaces the ledger by a stage that lost or changed a byte", function()
+		local whole = disk(clear)
+		helpers.assert_eq((run(whole)), "done")
+		for at = 1, #whole.ledger do
+			local store = disk(clear)
+			local write = store.files.write
+			store.files.write = function(offset, bytes)
+				local written = write(offset, bytes)
+				-- The disk lost the byte after the write was read back
+				if #store.stage >= at then
+					store.stage = store.stage:sub(1, at - 1) .. "\1" .. store.stage:sub(at + 1)
+				end
+				return written
+			end
+			helpers.assert_eq((run(store)), "failed", "byte " .. at)
+			helpers.assert_eq(store.ledger, clear, "byte " .. at)
+		end
+	end)
+
+	helpers.it("(ledger-rewrite) refuses a valid envelope that opens to another text", function()
+		local store = disk(clear)
+		local write = store.files.write
+		store.files.write = function(offset, bytes)
+			return write(offset, (bytes:gsub(hex("deux"), hex("dieu"))))
+		end
+		helpers.assert_eq((run(store)), "failed")
+		helpers.assert_eq(store.ledger, clear)
+	end)
+
+	helpers.it("(ledger-rewrite) holds the whole old or the whole new ledger, cut after any step", function()
+		local expected = disk(clear)
+		helpers.assert_eq((run(expected)), "done")
+		local _, _, _, steps = run(disk(clear), { budget_ms = 1 })
+		helpers.assert_true(steps > 5, "the copy and its check are cut into steps")
+		for cut = 1, steps do
+			local store = disk(clear)
+			local now, state = 0, nil
+			local function start()
+				return Rewrite.new({ device_id = DEVICE, cipher = cipher(), files = store.files, state = state,
+					now_ms = function() now = now + 1 return now end, budget_ms = 1 })
+			end
+			local rewrite, status = start(), "more"
+			for step = 1, 1000 do
+				-- The state on disk may be one step late
+				if step == cut + 1 then rewrite = start() end
+				state = step < cut and rewrite.state() or state
+				status = rewrite.step()
+				if status ~= "more" then break end
+				helpers.assert_eq(store.ledger, clear, "cut " .. cut)
+			end
+			helpers.assert_eq(status, "done", "cut " .. cut)
+			helpers.assert_eq(store.ledger, expected.ledger, "cut " .. cut)
+		end
+	end)
+
+	helpers.it("(ledger-rewrite) leaves a finished stage alone while its flush runs", function()
+		local store = disk(clear)
+		store.waits = 3
+		local writes = {}
+		helpers.assert_eq((run(store, { on_step = function() writes[#writes + 1] = store.writes end })), "done")
+		helpers.assert_eq(writes[1], writes[3], "a write would undo the flush")
 	end)
 end
 
@@ -236,6 +316,7 @@ function M.register(test_helpers)
 	helpers.describe("metrics ledger rewrite (ledger-rewrite)", function()
 		conversion_cases()
 		refusal_cases()
+		read_back_cases()
 		network_name_cases()
 	end)
 end

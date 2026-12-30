@@ -32,6 +32,7 @@ local Logger = require("core.logger.engine.logger")
 local Queries = require("metrics.engine.queries")
 -- One owner of SQL text values: db:exec ends a statement at a NUL, so doubling
 -- apostrophes alone let one cut a literal (sql-literal-nul-2026-10-21).
+local LedgerVersion = require("metrics.engine.journal.ledger_version")
 local Literal = require("core.fs.engine.sqlite.literal")
 local i18n   = require("core.i18n.engine.i18n")
 local FsDir  = require("core.fs.engine.dir")
@@ -91,6 +92,8 @@ local _initialized = false
 
 --- Bounded verification readers retained across ingest turns by exact source path.
 local _foreign_readers = {}
+-- Ledgers of a newer app already reported, by path: { [path] = reason }.
+local _newer_ledgers = {}
 
 
 
@@ -489,6 +492,31 @@ function M._typing_rollover_boundaries(chunk, device_sql, collect_ids, is_rollov
 	return facts
 end
 
+--- Opens and starts the one reader of a sibling's ledger.
+--- @return table|nil reader Nil while its opening is refused; the log says why.
+local function _open_foreign_reader(path, watermark, digest, size)
+	local reader, failure = ForeignLedgerSnapshot.open(path, size, watermark, digest, LedgerVersion.refusal)
+	if reader then _foreign_readers[path] = reader end
+	if failure then
+		if reader then reader.failed = true end
+		Logger.warn(LOG, "Foreign sync: ledger %s failed; watermark preserved.", failure)
+		return nil
+	end
+	if not ForeignLedgerSnapshot.start(reader) then
+		reader.failed = true
+		Logger.warn(LOG, "Foreign sync: verification scheduling failed; watermark preserved.")
+		return nil
+	end
+	return reader
+end
+
+--- Says once why a sibling's ledger waits for an update of this app.
+local function _report_newer_ledger(path, reason)
+	if _newer_ledgers[path] == reason then return end
+	_newer_ledgers[path] = reason
+	Logger.warn(LOG, "Foreign sync: a device is not imported: %s.", reason)
+end
+
 --- Verify one source generation between ingest turns before admitting its SQL.
 --- A durable prefix receipt is the only authority for retaining an old offset.
 --- @param path string Foreign ledger path.
@@ -503,24 +531,13 @@ local function _read_foreign_sql_tail(path, watermark, digest, size)
 		_foreign_readers[path] = nil
 		reader = nil
 	end
-	if not reader then
-		local failure
-		reader, failure = ForeignLedgerSnapshot.open(path, size, watermark, digest)
-		if reader then _foreign_readers[path] = reader end
-		if failure then
-			if reader then reader.failed = true end
-			Logger.warn(LOG, "Foreign sync: ledger %s failed; watermark preserved.", failure)
-			return nil
-		end
-		if not ForeignLedgerSnapshot.start(reader) then
-			reader.failed = true
-			Logger.warn(LOG, "Foreign sync: verification scheduling failed; watermark preserved.")
-			return nil
-		end
-	end
+	reader = reader or _open_foreign_reader(path, watermark, digest, size)
+	if not reader then return nil end
 	local status, receipt = ForeignLedgerSnapshot.poll(reader)
 	if status == "pending" then return nil end
 	if not reader.handle and not reader.job then _foreign_readers[path] = nil end
+	if status == "refused" then return _report_newer_ledger(path, receipt) end
+	_newer_ledgers[path] = nil
 	if status == "failed" then
 		reader.failed = true
 		Logger.warn(LOG, "Foreign sync: ledger %s failed; watermark preserved.", receipt)

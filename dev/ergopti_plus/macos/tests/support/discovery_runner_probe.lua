@@ -25,7 +25,14 @@ local groups = {
 	["tests/unit/layouts/engine"] = { { "test_input_sources_bounded_mutations.lua", "file" } },
 }
 
+-- The tests the modules keep: none, so that only the driver's own inventory counts.
+local packages = root:gsub("/[^/]+/[^/]+/[^/]+/[^/]+$", "") .. "/packages"
 provider.fs_scandir = function(path, ...)
+	if path == packages then
+		local none = {}
+		scans[none] = { entries = {}, index = 0 }
+		return none
+	end
 	if path:sub(1, #root + 7) ~= root .. "/tests/" then return Native.fs_scandir(path, ...) end
 	if mode == "refused" then return nil, "controlled discovery refusal" end
 	local relative = path:sub(#root + 2)

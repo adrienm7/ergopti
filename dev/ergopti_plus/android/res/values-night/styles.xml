@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<style name="App" parent="android:Theme.Material.NoActionBar">
+		<item name="android:colorPrimaryDark">@color/page</item>
+		<item name="android:navigationBarColor">@color/page</item>
+		<item name="android:colorAccent">@color/accent</item>
+	</style>
+</resources>

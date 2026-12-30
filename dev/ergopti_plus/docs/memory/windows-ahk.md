@@ -27,7 +27,7 @@ the driver holds no key synthetically (its tap-hold and game-key ledgers are
 empty) and no dead key, expansion or suppressing input hook is in flight. The
 guard must not poll the key state: every `GetAsyncKeyState` or `GetKeyState`
 read is an antivirus keylogger signal, admitted only by name and reason in
-`tools/ci/windows-exe-av-sites.json` (its `key_state_polling` family), and the guard has no reason to. The reinstall
+`tools/ci/security/windows-exe-av-sites.json` (its `key_state_polling` family), and the guard has no reason to. The reinstall
 rebuilds the hook's own key state, so never run it under a held key; a removed
 hook sees no input, so its idle clock grows and the guard repairs it unaided.
 The same guard owns the stall watchdog: every `keyboard_hook_watchdog_interval_ms`
@@ -146,7 +146,7 @@ Tree-owned completion reads its stdout capture with `FileRead(path)` in
 UTF-8 without a BOM can therefore produce mojibake under a test runner's native
 code page. For native caption probes, write the actual `Gui.Title` to a private
 UTF-8 receipt and read it with an explicit encoding; retain an ASCII completion
-acknowledgement, the exact exit status and strict error checks. Do not change
+acknowledgment, the exact exit status and strict error checks. Do not change
 the general process port's decoding contract to repair one fixture.
 
 ### project-ahk-unit-suite-runs-under-wine
@@ -204,7 +204,7 @@ Debian's and Ubuntu's `wineserver` aborts with `free(): invalid pointer` when
 `XDG_RUNTIME_DIR`. The whole driver boots there too, through the startup smoke's
 `_DriverStartupSmokeInspect` seam; Wine has no Windows PowerShell, so the private
 copy must leave out `ShellRunner_CheckWinPsAtStart`, which waits forever inside
-the boot. `tools/dev/bench-ahk-keystroke.cjs --wine` does both. A native call
+the boot. `tools/dev/ahk/bench-ahk-keystroke.cjs --wine` does both. A native call
 costs far more than on Windows (`GetKeyState` about 20 us): give the script time
 and the number of native calls beside a Wine duration.
 
@@ -290,7 +290,7 @@ is absent: that is the only parse-time switch between two include graphs.
 Calls to a function the graph lacks are not load errors (`#Warn VarUnset` is
 off), so a variant needs a static check of its references
 (`test-ahk-ai-runtime-boundary.cjs`). Measure a cut with
-`tools/dev/bench-ahk-parse.cjs`; the plan is
+`tools/dev/ahk/bench-ahk-parse.cjs`; the plan is
 `apps/ergoptia/docs/design/windows-ai-parse-split.md`. Since 2026-12-13 a source run with
 the AI and the agent off loads `ai/graph_off.ahk` through the ignored
 `_generated/ai_off/` forwarder that `ai/off_variant.ahk` writes once its menu
@@ -298,7 +298,7 @@ snapshot exists; a symbol the rest of the driver reads from the runtime needs
 an answer in that port with the same parameters (the boundary test fails
 otherwise), and a change to the IA or agent menu is checked by the smoke's
 `ai-and-agent-off` fixture, which boots both graphs and compares their menus.
-`tools/dev/bench-ahk-startup.cjs --ai-off-interleave` pairs their boots.
+`tools/dev/ahk/bench-ahk-startup.cjs --ai-off-interleave` pairs their boots.
 
 About two thirds of the parse remains in the shipped executable: merging the
 669 included files into one, as Ahk2Exe does, took `/validate` from 1,045 to
@@ -413,7 +413,7 @@ to detect an embedded NUL.
 ### project-ahk-strreplace-stops-at-nul
 
 `StrReplace` treats its haystack as ending at the first NUL: nothing after it
-is replaced, while `RegExMatch` and `SubStr` honour the stored length. Bulk text
+is replaced, while `RegExMatch` and `SubStr` honor the stored length. Bulk text
 escaping should still use native `StrReplace` passes (a per-code-unit script
 loop took 3 s on a 2 MB release list), but split the text on NUL with
 `RegExMatch(text, "\x00")` first, as `JsonStringLiteral` does.
@@ -495,7 +495,7 @@ One TOML parse per section and field made the menu take 9-45 s (2026-10-17).
 An AI submenu repaint swaps only its own row in a settled root
 (`_LLM_Menu_ReplacePublishedRow`); re-staging the root re-renders every feature
 menu. A module whose function the first render reaches must have its globals
-initialised before tray staging: `user_code.ahk` is included early in
+initialized before tray staging: `user_code.ahk` is included early in
 `ErgoptiPlus.ahk` for that reason. The declared DATA frame machinery
 (`MenuRenderer_AppendFrameData`) re-runs its deep checks only after a call to
 code it cannot vouch for (`Guard.Foreign`: the provider, a replaced `Fill`);
@@ -565,6 +565,18 @@ of the launched process, never by a wall clock. Before tightening the launch
 smoke's hang bound, re-measure from the `OK: ... after N s` lines of recent
 step logs; the `windows-launch-evidence` artifact expires after 7 days.
 
+### project-compiled-boot-trusts-a-receipt
+
+Every compiled launch once read and hashed the 800 files of its bundle (52 MB) and its
+own 28 MB executable before it served a key; no source run shows such a cost. A
+complete verification leaves the size and write time of each file
+(`bundle_receipt.ahk`). A boot trusts the declared types on it, data and pages, and
+reads their bytes later; whatever Windows runs, and any type nobody declared, stays
+hashed before its first use. Take a file's path below a folder from `A_LoopFilePath`:
+`A_LoopFileFullPath` spells a short folder name (`C:\Users\RUNNER~1`) in full, so no
+prefix matched on a hosted Windows while Wine passed. Read a compiled boot from the
+stages `bench-ahk-reload --compiled` prints.
+
 ### project-bundle-stamp-rewrites-every-placeholder-copy
 
 The CI stamp replaces every literal `__BUNDLE_*__` in `bundle.ahk`, so a
@@ -585,7 +597,7 @@ detonate the first launch. v1.0.4 was blocked after an inline PowerShell
 `Add-Type`/`DllImport` stage reached the script; v1.0.5, clean of it, was
 still blocked as a new unsigned hash. Action: no inline P/Invoke, script host
 unzip or other dropper-like stage in the compiled exe; do the work in process
-(GDI+, `DllCall`) or in a bundled `-File` worker. `tools/ci/windows-exe-av-surface.json`
+(GDI+, `DllCall`) or in a bundled `-File` worker. `tools/ci/security/windows-exe-av-surface.json`
 gates the built exe; lower a ceiling when a launcher goes, and never raise one
 without a reason in the commit. Reputation comes only from signing (SignPath).
 The compiled script carries code and strings, not comments or `#Include`
@@ -605,7 +617,7 @@ still carrying its Mark-of-the-Web. Hide the console through the launcher
 load counts like a compile. Load a framework assembly by strong name
 (`[Reflection.Assembly]::Load`), a prebuilt file with `LoadFrom`, and compile
 new worker C# at build time like `tools/build/build_windows_screen_vision.ps1`
-or `windows/shortcuts/native/script_assemblies` (`assemblies.json`, one assembly per
+or `windows/platform/script_native/script_assemblies` (`assemblies.json`, one assembly per
 script block, built by `tools/build/build_windows_script_assemblies.ps1`)
 (a `built_by` required asset of the bundle manifest, built in every Windows
 job that runs the AHK suites or writes the bundle; a Windows source run builds
@@ -622,7 +634,7 @@ so a source run read « AutoHotkey 64-bit » (field report 2026-12-21). Action:
 `platform/system/app_identity.ahk` sets the ID at the top of the entry and the
 boot registers it beside the tray icon; a new process that shows UI runs that
 entry, and the exe's file description stays the product name alone
-(`tools/ci/windows-exe-version-info.cjs`). Pinned by
+(`tools/ci/windows/windows-exe-version-info.cjs`). Pinned by
 `tools/test/test-windows-app-identity.cjs`; the header itself is a real
 Windows check.
 
@@ -733,7 +745,59 @@ and `LLM_NavEventOwner_Stop`, which joins its hook thread, waited behind that ke
 4 s in one Wine trace. Action:
 nothing slow before `ExitKeyRelease` once the exit is accepted, and code that saves
 during the exit asks `KL_CaptureHeld` or `ExitKeyReleaseHoldsSuspend`, never
-`A_IsSuspended` alone. Measure with `tools/dev/bench-ahk-reload.cjs`.
+`A_IsSuspended` alone. Measure with `tools/dev/ahk/bench-ahk-reload.cjs`.
+
+### project-ahk-exit-loses-the-key-in-hand
+
+An exit asked by a successor interrupts whatever runs, the hotkey of a key included, and
+an accepted one ends that thread: the press comes out nowhere. A fast PC serves a key in
+2 ms and hides it. Three traps on the way (hosted Windows, 100 ms per key, 2026-12-24):
+that thread cannot be seen from OnExit, so only a retry from a timer lets it end; a cap
+on the retries loses the key taken by the last one unless the hooks then stay out; and
+`InstallMouseHook()` puts the keyboard hook back while hotkeys still ask for it
+(hotkey.cpp, `sWhichHookNeeded`), so a hook already out must not be removed again. Wine
+showed only the first. Action: after a change to the exit, start the benchmarks by hand
+with `reload_losses`, and read losses with `lostPresses`: a plain count lets a doubled
+character hide a lost press.
+
+### project-ahk-reload-bench-late-press
+
+« A press came out nowhere » also names a press that came out seconds late: the pairing
+drops one that waits longer than the later ones can pay for. The last line of its
+timeline, the driver's next one, tells them apart. On 2026-12-26 one hosted Windows held
+the main thread six times for 0.6 to 4 s, mostly waiting. Two green runs had the same
+driver and bench byte for byte, and none of 12 other complete runs held it past 0.4 s.
+Both late presses stopped between the trace of a key-down and the send's return;
+the trace wrote a file there and the send had no segment, so which one waited is not
+known. Action: on the next such red, read `GameKeys.Send` in the stall's culprit. Named,
+Windows held the send; not named, look outside the key's path.
+
+### project-ahk-key-before-the-first-statement
+
+AutoHotkey 2.0.26 arms the hotkeys written in the script before its first statement, and
+the settings each new thread copies are not published yet. A key struck in between makes
+the hook ask for a `#HotIf` answer: the main thread counts one more thread, then reads a
+null pointer (0xc0000005 at 0x14005F01E, traced under Wine on 2026-12-26). Wine ignores
+the fault and the count stays one too high: the driver boots, serves keys until its boot
+ends, then runs no hotkey and no timer, without a line in the log. Seen in about one
+reload in 400 under a typist striking every 15 ms on a loaded host, as « did not complete
+its reloads before the deadline: 5 of 6 ». On a real Windows it is not measured. Nothing
+the script runs comes early enough, `BootHotkeyWindowOpen` included. Action: only fewer
+static `#HotIf` hotkeys (750 today) close it, by registering them from the script. To
+see it again, run the reload bench with `WINEDEBUG=err+all,+seh` and look for
+« ignoring exception ».
+
+### project-ahk-thread-ceiling-drops-com-references
+
+AutoHotkey v2 has no `A_MaxThreads`: assigning it makes an ordinary variable, and the
+driver ran at the default ceiling of 10 threads until 2026-12-26 while its code said 64.
+Past the ceiling a `CallbackCreate` callback without `F` returns 0 and never runs. For
+the `AddRef` of a COM object written in the script, the `Release` that follows then frees
+an object still in use: a property that always exists goes missing, then « Invalid memory
+read/write », anywhere. Seen in the published v1.1.5, whose update stopped when clicked
+during a slow start; that the ceiling caused that one is likely, not proven. Action: raise
+the ceiling with `#MaxThreads` only, and create every callback that counts references, or
+answers without running user code, with `F`.
 
 ### project-webview-must-end-before-the-script-does
 
@@ -1401,7 +1465,7 @@ list the probe's `#32770` windows rather than its hot lines.
 
 ### project-llm-tap-hold-tab-is-the-users-tab
 
-The recommended AltGr taps Tab (`_shared/tap_hold/data/defaults.toml`), and a
+The recommended AltGr taps Tab (`packages/features/tap-hold/catalog/common/defaults.toml`), and a
 tap-hold's tap runs on its key's release, so Tab is never physically down and
 the old "physical Tab" policy refused it as synthetic: the Tab was typed over
 every prediction. `TapHoldDispatchTap` names the key whose tap it runs
@@ -1417,7 +1481,7 @@ I1 prefix watcher, because AutoHotkey ranks unmarked input at the highest
 level, but it is never `GetKeyState("Tab", "P")`; the driver cannot tell it
 from its own level-2+ Tabs (remap output, roll replay), so the physical gate
 must stay. External tools (the `apps/video/` real capture) accept through the
-registered message `Ergopti.LLM.AcceptPrediction.v1` instead, honoured by
+registered message `Ergopti.LLM.AcceptPrediction.v1` instead, honored by
 `LLM_Tooltip_TryAcceptAutomation` only while the bridge is active, with the
 chord's focus and held-modifier gates. Injected Ctrl combinations are not
 usable either: the LCtrl tap-hold turns them into a tap (Paste). Action: add
@@ -1843,7 +1907,7 @@ The Ergopti emulation has no hand-written character table: `layout_ergopti.ahk`
 reads the shipped `packages/layout/layouts/catalog/common` Ergopti `.keylayout` files at boot
 and every layer table is derived from that data. To change what a key types,
 change the `.keylayout` (through its macOS bundle), never AHK source.
-Windows-only behaviour lives in the overlays and the two deviation tables of
+Windows-only behavior lives in the overlays and the two deviation tables of
 that module; `tests/fixtures/ergopti_emulation_golden.json` freezes what the
 emulation typed when the hand-written tables were retired, so an intended change
 to Windows output updates that file in the same commit, and a deviation the
@@ -2289,3 +2353,24 @@ Configuration » collection under it on ELAN touchpads. Action: walk
 `DEVPKEY_Device_Parent` and cycle only matches with no matching ancestor
 (`_GestureRestartBuildPsScript`), and publish the PowerShell reason in the
 result file, since the elevated console is hidden.
+
+### project-ahk-keys-around-a-reload-figures
+
+Measured on hosted Windows, 23 and 24 December 2026. A prepared reload (`script.prepared_reload`) serves its first key in
+0.2 to 0.3 s, 0.63 s at worst over 143 compiled reloads; an ordinary one in 1.2 to 2.9 s. At a typing pace a reload loses
+1 press in 2,800: the same key again while its first press is still served, since AutoHotkey runs one thread for each
+hotkey. A press gives two characters when the main thread is held for more than the 300 ms Windows allows: 4 of 203
+reloads. An exit of more than 2 s makes AutoHotkey ask « Could not close the previous instance »: 1 of 1,600 since the
+exit waits less for the disk. A start from the sources is ready in 1.4 s; reading the script is its largest step and
+follows the volume of code. One compiled driver died before its first reload (0xC000041D), cause unknown, not seen again
+in 200: the compiled job of `bench.yml` keeps the dump of the next one. Action: compare a change of the start or the
+reload with these figures, and turn the setting on by default only after the maintainer's PC has measured it.
+
+### project-stalls-under-memory-pressure
+
+A PC with 92 to 98 % of its memory in use logged 203 keyboard hook stalls in a day (17 December 2026), 175 naming no
+segment: the thread waited for its pages and computed nothing. Two causes were ours and are repaired: a worker process
+created while input was arriving (`UIASW_StartWhenQuiet` now waits for free memory and a pause), and a statistics worker
+warmed up with no window open. That worker still maps the whole reader image (734 MB for an image of 1.13 GB). Action:
+create no process and warm nothing up above 85 % of memory, and read an unnamed stall as paging before looking for slow
+code.

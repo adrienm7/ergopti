@@ -1,0 +1,1 @@
+import{F as e,I as t,S as n,T as r,Z as i,at as a,ot as o}from"../chunks/CihyZ_5H.js";import{t as s}from"../chunks/cv2GqC-i.js";function c(c,l){o(l,!0),n(`4qnz5f`,n=>{var a=t(),o=i(a);r(o,()=>l.data.head),e(n,a)}),s(c,{tool:`trainer`,folder:`ergotype`}),a()}export{c as component};

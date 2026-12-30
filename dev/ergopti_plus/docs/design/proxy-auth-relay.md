@@ -52,7 +52,7 @@ caller, which reads them from `_shared/core/timing/data/constants.toml`
 
 The caller runs the relay only when the probe answered `required`. A direct
 route, a proxy that needs no sign-in, a Basic proxy with credentials in its URL,
-or a proxy the user exported keep their current behaviour.
+or a proxy the user exported keep their current behavior.
 
 ## Protocol
 
@@ -87,7 +87,7 @@ the Windows logon session. GSS-API is opened at run time, so no Kerberos
 development package is needed to build and a machine without the library gets a
 named refusal instead of a loader error. A build without cgo answers
 `sign_in_unavailable` for Negotiate on macOS and Linux. No third-party module is
-used, so there is no dependency to pin or licence to record.
+used, so there is no dependency to pin or license to record.
 
 ## Refusals
 
@@ -213,7 +213,7 @@ one Go pin (`managed_ollama_runtime.json` `go_version`) or the module's
   architecture's clang, joins them with `lipo` into
   `Contents/MacOS/ergopti-proxy-relay` and signs it as nested code before the
   launcher, in the full application and the Git-checkout helper. A developer app
-  needs no installed Go: `tools/dev/macos_dev_go.py` hands it the pin, downloaded
+  needs no installed Go: `tools/dev/run-app/macos_dev_go.py` hands it the pin, downloaded
   by digest into `build/macos-dev-go`. When that fails the build says so and the
   developer app goes without the relay, which then reports `not_installed`; a
   release build still requires it.

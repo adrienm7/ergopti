@@ -4,7 +4,7 @@
 --- MODULE: System Accessibility Settings (Linux)
 --- DESCRIPTION:
 --- Reads the desktop's accessibility settings the GNOME schemas expose, which
---- most GTK desktops honour: whether a screen reader is enabled, high contrast,
+--- most GTK desktops honor: whether a screen reader is enabled, high contrast,
 --- animations and the text scale.
 ---
 --- FEATURES & RATIONALE:
@@ -155,7 +155,6 @@ function M.start(now)
 	local refusal
 	_read, refusal = (_bind_override or bind_gio)()
 	if not _read then
-		_read = false
 		report_refusal(refusal)
 		return true
 	end

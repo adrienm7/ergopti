@@ -42,6 +42,15 @@ local Bridge = require("metrics.ui.metrics_apps.bridge")
 Bridge._category_prompt = function(_, _, initial) return initial end
 local case_index = 0
 
+--- Sends one edit and returns what the page finally receives: the answer to its
+--- message, or the delivery that follows the two dialogs.
+local function edit(keystats, payload)
+	local delivered = nil
+	Bridge._push = function(reply) delivered = reply; return true end
+	payload.action = "edit"
+	return Bridge.on_message(payload, { keystats = keystats }) or delivered
+end
+
 local function check(name, fn)
 	checks = checks + 1
 	local ok, reason = xpcall(fn, debug.traceback)
@@ -93,7 +102,7 @@ end
 
 check("a bridge edit is stored in the shared category file and echoed to the page", function()
 	local keystats = start()
-	local reply = Bridge.on_message({ action = "edit", app = "owned ' été app", cat = "Updated 😀", score = 2 }, { keystats = keystats })
+	local reply = edit(keystats, { app = "owned ' été app", cat = "Updated 😀", score = 2 })
 	assert(reply.saved == true)
 	assert(reply.user_categories["owned ' été app"].type == "Updated 😀" and reply.user_categories["owned ' été app"].score == 2)
 	local stored = assert(Store.decode(read_category_file(), Json.decode))
@@ -103,7 +112,7 @@ end)
 check("an out of range score is refused and the file bytes are unchanged", function()
 	local keystats = start()
 	local before = read_category_file()
-	local reply = Bridge.on_message({ action = "edit", app = "owned-app", cat = "Updated", score = 9 }, { keystats = keystats })
+	local reply = edit(keystats, { app = "owned-app", cat = "Updated", score = 9 })
 	assert(reply.saved == false)
 	assert(read_category_file() == before)
 end)
@@ -113,7 +122,7 @@ check("a corrupt category file refuses the edit and the dashboard instead of rea
 	local good = read_category_file()
 	local file = assert(io.open(category_path, "wb"))
 	assert(file:write("{PRIVATE-CORRUPT") and file:close())
-	local reply = Bridge.on_message({ action = "edit", app = "owned-app", cat = "Updated", score = 1 }, { keystats = keystats })
+	local reply = edit(keystats, { app = "owned-app", cat = "Updated", score = 1 })
 	assert(reply == nil or reply.saved == false, "the page was told the edit was stored")
 	assert(read_category_file() == "{PRIVATE-CORRUPT")
 	assert(keystats.get_dashboard_payload({ include_prefetch = false }) == nil)

@@ -856,7 +856,11 @@ end
 --- @return string|nil body, string|nil err Body, or nil plus why the module is not found.
 function M.read_module_source(module_name)
 	local path, missing = package.searchpath(module_name, package.path)
-	if not path then return nil, missing end
+	if not path then
+		-- Loaded here: the end-to-end bootstrap reads these helpers without the native SDK
+		path = require("tests.lua.core_lifecycle.driver_tests").path((M.driver_root():gsub("/$", "")), module_name)
+		if not require("luv").fs_stat(path) then return nil, missing end
+	end
 	return SourceFile.read(path)
 end
 
@@ -1218,6 +1222,11 @@ local MODULE_FAMILIES = {
 		"metrics.adapters.kc_bridge",
 		"metrics.engine.reader.ledger_replay",
 		"metrics.engine.journal.log_manager",
+		"metrics.engine.journal.purge_entries",
+		"metrics.engine.journal.purge_ledger",
+		"metrics.engine.journal.purge_offline",
+		"metrics.engine.journal.purge_rewrite",
+		"metrics.engine.journal.purge_sources",
 		"metrics.adapters.network_watcher",
 		"metrics.engine.capture.physical_accounting_mode",
 		"metrics.engine.capture.physical_baseline",

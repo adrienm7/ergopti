@@ -34,7 +34,7 @@ HsTplCountersPath() {
 ; @param {String} Path
 ; @param {Map} Source Set to the read the write is conditioned on.
 ; @returns {Map|Integer} name -> last value used, or 0 when the file cannot be trusted.
-_HsTplCountersRead(Path, &Source := 0) {
+_HsTplCountersRead(Path, &Source := unset) {
 	global HSTPL_COUNTERS_VERSION, FS_STATUS_ABSENT, FS_STATUS_OK
 	Read := FSReadWithStatus(Path)
 	if (Read["status"] == FS_STATUS_ABSENT) {
@@ -87,10 +87,8 @@ HsTplCountersEncode(Values) {
 	for Name in Values
 		Names .= (Names == "" ? "" : "`n") . Name
 	Body := ""
-	if (Names != "") {
-		for Name in StrSplit(Sort(Names, "C"), "`n")
-			Body .= (Body == "" ? "" : ",") . JsonStringLiteral(Name) . ":" . Values[Name]
-	}
+	for Name in StrSplit(Sort(Names, "C"), "`n")
+		Body .= (Body == "" ? "" : ",") . JsonStringLiteral(Name) . ":" . Values[Name]
 	return '{"counters":{' . Body . '},"version":' . HSTPL_COUNTERS_VERSION . "}`n"
 }
 

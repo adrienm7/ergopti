@@ -59,7 +59,8 @@ AL_ProgramName(AppPath) {
 	; A URI (https:, ms-settings:) is named by its scheme: the rest can be a query.
 	if !RegExMatch(Target, "^[A-Za-z]:[\\/]") && RegExMatch(Target, "^([A-Za-z][A-Za-z0-9+.-]+):", &Scheme)
 		return Scheme[1] . ":"
-	SplitPath(Target, &Name)
+	; SplitPath only knows backslashes; a forward-slash path would keep its directory.
+	SplitPath(StrReplace(Target, "/", "\"), &Name)
 	return Name != "" ? Name : "unknown"
 }
 

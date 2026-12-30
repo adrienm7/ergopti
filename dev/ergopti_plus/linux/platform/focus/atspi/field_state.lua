@@ -61,14 +61,14 @@ end
 local _port = nil
 
 --- Sends one question without waiting for its answer.
---- @return cdata|nil pending
+--- @return cdata|nil pending Equal to nil when it could not be sent.
 local function send(port, connection, object, method, timeout_ms)
 	local message = port.dbus.dbus_message_new_method_call(object.native_bus_name, object.native_object_path, ACCESSIBLE, method)
 	if message == nil then return nil end
 	local slot = port.ffi.new("void *[1]")
-	local sent = port.dbus.dbus_connection_send_with_reply(connection, message, slot, timeout_ms)
+	-- libdbus empties the slot first and fills it only for a question it sent.
+	port.dbus.dbus_connection_send_with_reply(connection, message, slot, timeout_ms)
 	port.dbus.dbus_message_unref(message)
-	if sent == 0 or slot[0] == nil then return nil end
 	return slot[0]
 end
 

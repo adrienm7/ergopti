@@ -59,6 +59,11 @@ local SyntheticInput = require("platform.input.synthetic_input")
 local TableUtil = require("core.text.engine.table_util")
 local LOG            = "keystats"
 
+-- The transfer reads the ledger's owners: a purge is handed it here, metrics on or off
+require("metrics.engine.journal.purge_copy").attach(function()
+	return require("metrics.adapters.transfer_host").purge_ports()
+end)
+
 
 
 
@@ -163,7 +168,6 @@ local NAV_KEY_CODES = {
 M.DEFAULT_STATE = {
 	keystats_enabled                = Manifest.default_for(KEY.METRICS_ENABLED),
 	keystats_disabled_apps          = Manifest.default_for(KEY.METRICS_DISABLED_APPS),
-	keystats_encrypt                = Manifest.default_for(KEY.METRICS_ENCRYPT),
 	keystats_menubar_wpm            = Manifest.default_for(KEY.METRICS_WPM_MENUBAR_VISIBLE),
 	keystats_menubar_colors         = Manifest.default_for(KEY.METRICS_WPM_MENUBAR_COLORS),
 	keystats_float_wpm              = Manifest.default_for(KEY.METRICS_WPM_WIDGET_VISIBLE),
@@ -172,6 +176,7 @@ M.DEFAULT_STATE = {
 	keystats_private_filter_enabled      = Manifest.default_for(KEY.METRICS_PRIVATE_FILTER_ENABLED),
 	keystats_secure_filter_enabled       = Manifest.default_for(KEY.METRICS_SECURE_FILTER_ENABLED),
 	keystats_system_auth_filter_enabled  = Manifest.default_for(KEY.METRICS_SYSTEM_AUTH_FILTER_ENABLED),
+	keystats_never_clear                 = Manifest.default_for(KEY.METRICS_NEVER_CLEAR),
 }
 
 
@@ -194,7 +199,7 @@ local CoreState = {
 	CACHE_DIR = require("settings.engine.paths").metrics_cache_dir(),
 
 	-- Enablement
-	options    = { encrypt = false },
+	options    = {},
 	is_enabled = false,
 
 	-- Keystroke buffer (flushed at sentence boundaries / context switches)
@@ -525,42 +530,21 @@ local function discard_roi_word()
 	if CoreState.trigger_roi then TriggerRoi.discard(CoreState.trigger_roi) end
 end
 
---- Retires every unpersisted ROI word before an encryption policy transition.
-function M.revoke_roi_text()
-	if CoreState.trigger_roi then TriggerRoi.set_text_enabled(CoreState.trigger_roi, false) end
-end
-
---- Requires both the requested configuration and cipher owner to explicitly admit text.
-local function roi_text_enabled()
-	if not CoreState.options or CoreState.options.encrypt ~= false then return false end
-	local cipher = require("metrics.engine.privacy.text_cipher")
-	if type(cipher.roi_text_enabled) ~= "function" then return false end
-	local called, allowed = pcall(cipher.roi_text_enabled)
-	return called and allowed == true
-end
-
---- Refreshes the process owner without reviving previously retired text.
-local function sync_roi_text()
-	if CoreState.trigger_roi then TriggerRoi.set_text_enabled(CoreState.trigger_roi, roi_text_enabled()) end
-end
-
 --- Transfers ROI events to the existing outbox without formatting time in the event tap.
 local function drain_roi()
 	if not CoreState.trigger_roi then return true end
-	sync_roi_text()
 	return TriggerRoi.drain(CoreState.trigger_roi, function(event)
 		return LogManager.defer_entry_builder(function()
 			local entry = TableUtil.shallow_copy(event)
 			if type(entry.timestamp) == "number" then entry.timestamp = Timestamp.format_epoch(entry.timestamp) end
 			return entry
-		end, TriggerRoi.is_text_event(event)) == true
+		end) == true
 	end)
 end
 
 --- Counts only admitted physical text under the context already published by native observers.
 local function record_roi_key(chars, keycode)
 	if not CoreState.trigger_roi then return end
-	sync_roi_text()
 	local context = { app = CoreState.active_app_name, window = CoreState.roi_window_id,
 		title = CoreState.active_win_title, timestamp = Timestamp.now_epoch() }
 	local function known(word)
@@ -577,7 +561,6 @@ end
 --- Samples software-only half-life on the already owned maintenance timer.
 local function tick_roi()
 	if not CoreState.trigger_roi then return end
-	sync_roi_text()
 	if not M.may_persist() then discard_roi_word(); return end
 	TriggerRoi.tick(CoreState.trigger_roi, hs.timer.absoluteTime() / 1000000,
 		CoreState.active_app_name or "Unknown", Timestamp.now_epoch())
@@ -1020,6 +1003,10 @@ local function handle_key(event_obj)
 			end
 		end
 
+		-- Drop synthetic OS-signal keys before any logging or metric update: one
+		-- sent while a modifier is held is still no shortcut of the user's
+		if SILENT_KEYCODES[keycode] then discard_roi_word(); return end
+
 		-- Shortcuts: flush then log immediately without entering the typing pipeline.
 		-- Current-process shortcuts (including paste-backed replacements) already
 		-- returned through the provenance guard above, independent of eventtap order.
@@ -1039,9 +1026,6 @@ local function handle_key(event_obj)
 			end
 			return
 		end
-
-		-- Drop synthetic OS-signal keys before any logging or metric update
-		if SILENT_KEYCODES[keycode] then discard_roi_word(); return end
 
 		-- getCharacters(false) returns the actual composed character for the current
 		-- keyboard layout; nil/empty means a dead-key that needs another stroke to resolve.
@@ -1089,14 +1073,9 @@ local function handle_key(event_obj)
 		-- Every current-process key event returned through the provenance guard.
 		-- The remaining path is therefore physical input; logical synthetic text was
 		-- already recorded by notify_synthetic() before its OS echoes were emitted.
-		local is_synthetic = false
-		local synth_type   = "none"
 
-		-- Time-to-first-key after focus: triggered once per app activation,
-		-- only for genuine human keystrokes (synthetic expansion is excluded —
-		-- a hotstring firing 1 ms after focus is not a "user reaction time")
-		if not is_synthetic
-		   and CoreState.focus_pending_at
+		-- Time-to-first-key after focus: triggered once per app activation
+		if CoreState.focus_pending_at
 		   and not MODIFIER_KEYCODES[keycode]
 		then
 			local latency_ms = math.floor(now - CoreState.focus_pending_at)
@@ -1111,7 +1090,7 @@ local function handle_key(event_obj)
 		-- Update rolling WPM buffers (physical typing keystrokes only).
 		-- F-keys and navigation keys are excluded: they are not typing characters
 		-- and would inflate WPM artificially if counted.
-		if not is_synthetic and keycode ~= 51
+		if keycode ~= 51
 		   and not F_KEY_CODES[keycode] and not NAV_KEY_CODES[keycode]
 		then
 			table.insert(CoreState.recent_typing_eff,  now)
@@ -1127,45 +1106,37 @@ local function handle_key(event_obj)
 		-- owns every physical credit instead (HS-274,
 		-- capture/physical_accounting_mode.lua).
 		local meta = RowFormat.compact_meta({
-			s  = is_synthetic,
-			st = synth_type,
 			kc = AccountingMode.legacy_credits() and keycode or nil,
 		})
 
-		local ev_entry = nil
-
 		if keycode == 51 then
 			-- Backspace
-			if not is_synthetic and #CoreState.recent_typing_eff > 0 then
+			if #CoreState.recent_typing_eff > 0 then
 				table.remove(CoreState.recent_typing_eff)
 			end
 			local deleted_char = ""
-			if not is_synthetic and #CoreState.buffer_text > 0 then
+			if #CoreState.buffer_text > 0 then
 				local ok_off, last_pos = pcall(utf8.offset, CoreState.buffer_text, -1)
 				if ok_off and last_pos then
 					deleted_char = string.sub(CoreState.buffer_text, last_pos)
 					CoreState.buffer_text = string.sub(CoreState.buffer_text, 1, last_pos - 1)
 				end
 			end
-			ev_entry = { "[BS]", delay, meta }
-			local correction = not is_synthetic and deleted_char ~= ""
+			local correction = deleted_char ~= ""
 				and { type = "correction", text = deleted_char } or nil
-			append_buffer_event(ev_entry, correction, now)
+			append_buffer_event({ "[BS]", delay, meta }, correction, now)
 
 		elseif keycode == 48 then
 			-- Tab: log as bracket marker and flush (cursor navigation — breaks N-gram context)
-			ev_entry = { "[TAB]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[TAB]", delay, meta }, nil, now)
 
 		elseif keycode == 53 then
 			-- Escape: log then flush (cancel/navigation action, breaks N-gram context)
-			ev_entry = { "[ESC]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[ESC]", delay, meta }, nil, now)
 
 		elseif keycode == 57 then
 			-- Capslock toggle: log the state change (does not flush — no context break)
-			ev_entry = { "[CAPS]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[CAPS]", delay, meta }, nil, now)
 
 		elseif keycode == 36 then
 			-- Enter: use bracket marker for n-gram tracking; keep "\n" only in
@@ -1174,22 +1145,19 @@ local function handle_key(event_obj)
 			-- the event key — "[ENTER]" survives the filter and appears in the
 			-- characters tab.
 			CoreState.buffer_text = CoreState.buffer_text .. "\n"
-			ev_entry = { "[ENTER]", delay, meta }
-			append_buffer_event(ev_entry, {
-				type = is_synthetic and synth_type or "text",
+			append_buffer_event({ "[ENTER]", delay, meta }, {
+				type = "text",
 				text = "\n",
 			}, now)
 
 		elseif F_KEY_CODES[keycode] then
 			-- F1–F12: log as bracket marker and flush (context-breaking navigation)
-			ev_entry = { "[" .. F_KEY_CODES[keycode] .. "]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[" .. F_KEY_CODES[keycode] .. "]", delay, meta }, nil, now)
 
 		elseif NAV_KEY_CODES[keycode] then
 			-- Arrow keys and extended nav (Delete, Home, End, PageUp, PageDown): log as
 			-- bracket marker and flush — cursor moved, so N-gram context is broken
-			ev_entry = { "[" .. NAV_KEY_CODES[keycode] .. "]", delay, meta }
-			append_buffer_event(ev_entry, nil, now)
+			append_buffer_event({ "[" .. NAV_KEY_CODES[keycode] .. "]", delay, meta }, nil, now)
 
 		else
 			-- Normal character — a keylayout may map one physical key to a multi-codepoint
@@ -1204,28 +1172,18 @@ local function handle_key(event_obj)
 				for _, code in utf8.codes(chars) do
 					local sub_char = utf8.char(code)
 					local ev_delay = first and delay or 0
-					if not is_synthetic then
-						CoreState.buffer_text = CoreState.buffer_text .. sub_char
-					end
-					local sub_entry = { sub_char, ev_delay, meta }
-					append_buffer_event(sub_entry, {
-						type = is_synthetic and synth_type or "text",
+					CoreState.buffer_text = CoreState.buffer_text .. sub_char
+					append_buffer_event({ sub_char, ev_delay, meta }, {
+						type = "text",
 						text = sub_char,
 					}, now)
-					-- Track only the first sub-char event for keyup matching
-					if first then
-						ev_entry = sub_entry
-						first    = false
-					end
+					first = false
 				end
 			else
 				-- Standard single-codepoint path
-				if not is_synthetic then
-					CoreState.buffer_text = CoreState.buffer_text .. chars
-				end
-				ev_entry = { chars, delay, meta }
-				append_buffer_event(ev_entry, {
-					type = is_synthetic and synth_type or "text",
+				CoreState.buffer_text = CoreState.buffer_text .. chars
+				append_buffer_event({ chars, delay, meta }, {
+					type = "text",
 					text = chars,
 				}, now)
 			end
@@ -1269,54 +1227,41 @@ end
 -- ==================================
 -- ==================================
 
---- Configures encryption and other global options.
---- This is the single funnel both the boot sync and the menu toggle go through,
---- which is why the encrypt flag is APPLIED here and not merely recorded: the
---- persisted preference used to be stored in CoreState and nothing else, so a Mac
---- that had encryption turned on came back from a restart with the box ticked and
---- the cipher off — the exact "it says encrypted and nothing is" defect this
---- feature was written to remove.
+--- Records the global options and opens the metrics vault, once per process.
 --- @param opts table The options dictionary.
+--- @return boolean
 function M.set_options(opts)
 	CoreState.options = type(opts) == "table" and opts or {}
-
 	local TextCipher = require("metrics.engine.privacy.text_cipher")
-	-- The metrics vault (option « Coffre + code ») decides which envelope the
-	-- cipher writes; a vault that exists keeps encryption on even while it is
-	-- locked, so the cipher refuses typed text instead of storing it in clear.
+	TextCipher.set_never_clear(CoreState.options.never_clear == true)
+
+	-- The metrics vault decides what is sealed. The Keychain answers later: the
+	-- rows typed meanwhile wait, and those stored before the vault are sealed then
 	local Vault = require("metrics.engine.privacy.vault")
-	require("metrics.adapters.transfer_host").attach(M.vault_opened)
+	require("metrics.adapters.transfer_host").attach({ vault_opened = M.vault_opened,
+		is_enabled = function() return CoreState.is_enabled == true end })
+	-- A store an older version wrote holds typed words, opened or not
+	if not require("metrics.adapters.saved_context").scrub_stores(CoreState.CACHE_DIR) then
+		Logger.error(LOG, "The typed words an older version saved could not be removed.")
+	end
+	-- A killed process leaves a half-written categories file with the apps used
+	require("metrics.adapters.private_copies").remove_interrupted_write(
+		require("settings.engine.paths").get_config_dir() .. require("metrics.engine.apps.category_store").FILE_NAME)
 	if not Vault.keyring() then
-		-- The Keychain answers later: rows stored before the vault are sealed then
-		local opened, failure = pcall(Vault.open, CoreState.LOG_DIR, TextCipher, function(state)
-			if state == "unlocked" then require("metrics.engine.privacy.text_migration").resume_for_posture(true) end
-		end)
+		local opened, failure = pcall(Vault.open, CoreState.LOG_DIR, TextCipher,
+			function(state) if state == "unlocked" then M.vault_opened() end end)
 		if not opened then Logger.error(LOG, "Metrics vault not opened: %s", tostring(failure)) end
 	end
-	local vault_present = Vault.keyring() ~= nil and Vault.keyring().state() ~= "absent"
-	local want = CoreState.options.encrypt == true or vault_present
-	if CoreState.options.encrypt ~= false and TextCipher.prepare_roi_encryption() ~= true then return false end
-	if want and not vault_present and not TextCipher.is_available() then
-		Logger.error(LOG, "At-rest encryption is configured on but no key can be derived — staying off.")
-		want = false
-	end
-	if TextCipher.set_enabled(want, CoreState.options.encrypt ~= false) ~= true then return false end
-	sync_roi_text()
-
-	-- Pick up a conversion a previous session left unfinished. A RESUME only:
-	-- starting one unconditionally would re-read every stored row at every boot,
-	-- on Macs that may never have enabled the setting at all.
-	require("metrics.engine.privacy.text_migration").resume_for_posture(want)
-
-	Logger.debug(LOG, "Options updated (at-rest encryption: %s).", tostring(want))
+	Logger.debug(LOG, "Options updated.")
 	return true
 end
 
---- Applies a vault that was just created or opened: typed text may be collected
---- again under it, and the rows stored before it are sealed.
---- @return boolean
+--- Applies a vault that was just created or opened: the rows stored before it are
+--- sealed. A finished pass only reads the rows added after its last one.
+--- @return boolean started
 function M.vault_opened()
-	return M.set_options(CoreState.options)
+	LogManager.reread_sealed()
+	return require("metrics.engine.privacy.text_migration").start()
 end
 
 --- Copies only plain configuration data, never native handles or metrics records.
@@ -1414,7 +1359,6 @@ function M.configuration_snapshot()
 		private_filter_enabled = CoreState.private_filter_enabled,
 		secure_field_filter_enabled = CoreState.secure_field_filter_enabled,
 		system_auth_filter_enabled = CoreState.system_auth_filter_enabled,
-		cipher_enabled = require("metrics.engine.privacy.text_cipher").is_enabled(),
 	}
 end
 
@@ -1435,25 +1379,8 @@ function M.apply_configuration(config)
 	for _, key in ipairs({ LEAF.PRIVATE_FILTER_ENABLED, "secure_field_filter_enabled", LEAF.SYSTEM_AUTH_FILTER_ENABLED }) do
 		assert(type(config[key]) == "boolean", "invalid metrics filter: " .. key)
 	end
-	assert(type(config.options.encrypt) == "boolean", "invalid metrics encryption preference")
-	local cipher = require("metrics.engine.privacy.text_cipher")
-	local enabled = config.cipher_enabled
-	if enabled == nil then enabled = config.options.encrypt end
-	assert(type(enabled) == "boolean", "invalid native encryption posture")
-	if (enabled or config.options.encrypt) and cipher.prepare_roi_encryption() ~= true then return false end
-	if require("metrics.engine.privacy.text_migration").is_running() then
-		cipher.abandon_roi_encryption(CoreState.options.encrypt)
-		return false
-	end
-	if enabled and cipher.is_available() ~= true then
-		cipher.abandon_roi_encryption(CoreState.options.encrypt)
-		return false
-	end
-	if cipher.set_enabled(enabled, config.options.encrypt) ~= true then return false end
-	-- A vault stays on whatever a restored or recommended configuration says
-	if cipher.vault_state() == "absent" and cipher.is_enabled() ~= enabled then return false end
+	if require("metrics.engine.privacy.text_migration").is_running() then return false end
 	CoreState.options = copy_configuration(config.options)
-	sync_roi_text()
 	CoreState.disabled_apps = _physical_configuration_binding
 		and require("metrics.engine.capture.physical_configuration_observation").own_apps(config.disabled_apps)
 		or copy_configuration(config.disabled_apps)
@@ -1781,7 +1708,6 @@ function M.log_hotstring(trigger, replacement, h_type)
 	end
 	CoreState.last_flush_time = hs.timer.absoluteTime() / 1000000
 	if CoreState.trigger_roi then
-		sync_roi_text()
 		TriggerRoi.hotstring(CoreState.trigger_roi, trigger, replacement, false,
 			CoreState.last_flush_time, app_name, Timestamp.now_epoch())
 		drain_roi()
@@ -1796,7 +1722,6 @@ end
 function M.log_private_hotstring(trigger, replacement)
 	discard_roi_word()
 	if not M.may_persist() or not CoreState.trigger_roi then return false end
-	sync_roi_text()
 	local accepted = TriggerRoi.hotstring(CoreState.trigger_roi, trigger, replacement, true,
 		hs.timer.absoluteTime() / 1000000, CoreState.active_app_name or "Unknown", Timestamp.now_epoch())
 	if accepted then drain_roi() end
@@ -2085,6 +2010,8 @@ end
 --- @param opts table|nil Forwarded to LogManager.stop (`process_exit`).
 --- @return boolean complete True only when every runtime owner is released.
 local function teardown_runtime(opts)
+	-- Rows still waiting for the Keychain are written now, in clear if need be
+	require("metrics.engine.privacy.vault").stop_waiting()
 	-- Queue the final snapshot before teardown revokes persistence. A refused
 	-- transfer remains owned for a later retry, without creating another final row.
 	if CoreState.trigger_roi then
@@ -2322,7 +2249,7 @@ function M.start(script_control)
 		_teardown_state = TeardownTransaction.new_state()
 		Logger.start(LOG, "Starting keystats engine…")
 		if not CoreState.trigger_roi then
-			CoreState.trigger_roi = TriggerRoi.new(hs.timer.absoluteTime() / 1000000, roi_text_enabled())
+			CoreState.trigger_roi = TriggerRoi.new(hs.timer.absoluteTime() / 1000000, true)
 		end
 		CoreState.roi_window_id = nil
 		_script_control = script_control
@@ -2494,6 +2421,23 @@ function M.start(script_control)
 				error("keyboard event tap is unavailable")
 			end
 			_event_tap = true
+			-- The application in front could not be read before the permission: read
+			-- it again, its password fields and private windows included.
+			local EventTapGate = require("keyboard.adapters.event_tap_gate")
+			local function capture_first_context()
+				local ok_capture, captured = Logger.pcall(LOG, ContextTracker.capture_frontmost_app)
+				if ok_capture and captured == true then return end
+				CoreState.is_secure_field = true
+				if EventTapGate.is_open() then
+					Logger.error(LOG, "Initial application context was unavailable — logging remains disabled.")
+				else
+					Logger.info(LOG, "The application in front is read once the Accessibility permission is granted.")
+				end
+			end
+			EventTapGate.on_change("keystats", function(open)
+				if open ~= true or runtime_generation ~= _runtime_generation then return end
+				invoke_runtime_callback(runtime_generation, "Accessibility grant context", capture_first_context)
+			end)
 	
 			local watchdog_committed = acquire_recurring_timer(TAP_WATCHDOG_INTERVAL_SEC,
 				function()
@@ -2534,7 +2478,8 @@ function M.start(script_control)
 					invoke_runtime_callback(runtime_generation, "Maintenance timer", function()
 						Watchers.perform_maintenance()
 						tick_roi()
-						require("metrics.adapters.transfer_host").daily()
+						require("metrics.adapters.private_copies").retry_purged()
+						require("metrics.adapters.transfer_host").maintain()
 					end)
 				end, function(candidate) _maintenance_timer = candidate end)
 			if not maintenance_committed then
@@ -2566,13 +2511,7 @@ function M.start(script_control)
 						Logger.error(LOG,
 							"Foreground-context bootstrap cleanup remains pending.")
 					end
-					local ok_capture, captured = Logger.pcall(LOG,
-						ContextTracker.capture_frontmost_app)
-					if not ok_capture or captured ~= true then
-						CoreState.is_secure_field = true
-						Logger.error(LOG,
-							"Initial application context was unavailable — logging remains disabled.")
-					end
+					capture_first_context()
 				end)
 			end, function(candidate)
 				bootstrap_candidate = candidate
@@ -2584,6 +2523,7 @@ function M.start(script_control)
 			end
 	
 			CoreState.is_enabled = true
+			require("metrics.adapters.private_copies").set_off(false)
 			Logger.success(LOG, "Keystats engine started.")
 		end, debug.traceback)
 		if not acquired then
@@ -2652,11 +2592,17 @@ end
 --- Halts all tracking, stops all timers and watchers, and flushes the buffer.
 --- Idempotent: calling it while not running is a no-op.
 function M.stop()
+	-- Metrics that are off save no copy of the history and keep no half-written one
+	local PrivateCopies = require("metrics.adapters.private_copies")
+	PrivateCopies.set_off(true)
+	PrivateCopies.remove_leftovers()
 	return _physical_lifecycle.run("stop", function()
 		local was_enabled = CoreState.is_enabled
 		if was_enabled then Logger.start(LOG, "Stopping keystats engine…") end
 		local complete = teardown_runtime()
 		if complete then
+			-- A recorded purge still erases this Mac's history file with the metrics off
+			require("metrics.engine.journal.purge_offline").start(CoreState.LOG_DIR, CoreState.CACHE_DIR, LogManager.local_paths)
 			if was_enabled then
 				Logger.success(LOG, "Keystats engine stopped.")
 			else

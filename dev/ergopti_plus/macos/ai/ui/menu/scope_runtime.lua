@@ -37,9 +37,13 @@ function M.new(ctx)
 		local ok, result = Logger.callback(LOG, label, callback, ...)
 		return ok == true and result == true
 	end
-	local function set_value(key, value)
+	local function setter_for(key)
 		local callback = key == "llm_model" and keymap.set_llm_configuration_model or keymap["set_" .. key]
-		if type(callback) ~= "function" then return false end
+		return type(callback) == "function" and callback or nil
+	end
+	local function set_value(key, value)
+		local callback = setter_for(key)
+		if not callback then return false end
 		local ok, result = Logger.callback(LOG, "Scoped native setting", callback, clone(value))
 		if ok ~= true or result == false then return false end
 		local found, actual = keymap.get_llm_runtime_setting(key)
@@ -73,6 +77,9 @@ function M.new(ctx)
 		if ctx.idle() ~= true then return false end
 		if not invoke("Scoped prediction suspension", keymap.set_llm_enabled, false) then return false end
 		if not invoke("Scoped dormant identity", core.apply_configuration, configuration) then return false end
+		-- Every setter is looked for before the first write: found missing halfway, it left
+		-- the settings a hash order had put before it already changed.
+		for key in pairs(values) do if not setter_for(key) then return false end end
 		for key, box in pairs(values) do if not set_value(key, box.value) then return false end end
 		if not invoke("Scoped shortcut settlement", ctx.shortcuts.apply_configuration, shortcuts) then return false end
 		if ctx.reset_health() ~= true then return false end

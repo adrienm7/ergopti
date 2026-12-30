@@ -78,6 +78,8 @@ local _endpoint_probe_in_flight = false
 local _last_cycle_finished_at   = nil
 -- The pending deferred re-entry, so a burst of callers arms ONE timer.
 local _cooldown_timer           = nil
+-- The discovery generation the cooldown timer was armed in.
+local _cooldown_generation = nil
 -- Exact async capabilities for the current poll. They remain owned until a
 -- verified cancel/terminate or their identity-matched callback completes.
 local _poll_timer               = nil
@@ -633,6 +635,17 @@ function M.discover(on_done)
 		end
 	end
 
+	-- A cooldown kept from before a reset starts nothing when it fires, so a
+	-- caller deferred onto it would wait forever.
+	if _cooldown_timer and _cooldown_generation ~= _discovery_gen then
+		if cancel_timer(_cooldown_timer, "stale discovery cooldown") then
+			_cooldown_timer = nil
+		else
+			withdraw_unaccepted_callback()
+			return false
+		end
+	end
+
 	-- Inter-cycle cooldown. Owned here rather than at the one caller that
 	-- re-enters, because every caller of discover() would otherwise have to
 	-- remember it — and the queued-callback path that caused the storm is not the
@@ -648,6 +661,7 @@ function M.discover(on_done)
 				local remaining = DISCOVERY_RETRY_COOLDOWN_SEC - waited
 				Logger.debug(LOG, "Discovery retry deferred %.2fs by the inter-cycle cooldown.", remaining)
 				local generation = _discovery_gen
+				_cooldown_generation = generation
 				local candidate
 				local arm_committed
 				local ok, result = xpcall(function()
@@ -806,6 +820,8 @@ function M.discover(on_done)
 				-- background means its URL gets cached when it eventually responds,
 				-- without blocking the critical path.
 				finish_discovery(true)
+				-- A waiter may have stopped or reset discovery: nothing more is sent then.
+				if my_discovery_gen ~= _discovery_gen then return end
 				probe_one(CHAT_CANDIDATES, 1, nil, "chat", function(found_chat)
 					-- Only update the cached URL — never call finish_discovery here.
 					-- By the time this fires, reset() may have run for a new model;

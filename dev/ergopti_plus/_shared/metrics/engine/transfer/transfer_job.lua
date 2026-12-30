@@ -57,7 +57,8 @@ payload=$work/payload
 local PUBLISH_SCRIPT = [[
 set -u
 @cat@ "$1/header" "$1/payload" >"$2.part" || { @rm@ -f "$2.part"; exit 1; }
-@mv@ -f "$2.part" "$2" || { @rm@ -f "$2.part"; exit 1; }
+# mv puts a file inside a folder of that name, and says it succeeded
+[ ! -d "$2" ] && @mv@ -f "$2.part" "$2" || { @rm@ -f "$2.part"; exit 1; }
 ]]
 
 --- Arguments: work folder, transfer file, position of the payload's first byte.
@@ -143,16 +144,18 @@ end
 -- =========================
 
 --- The arguments of PACK_SCRIPT.
---- @return table args, integer count The number of computers.
+--- @return table args, integer count The number of computers, boolean listed
+---   False when the disk refused to list them all.
 local function pack_arguments(ports, work)
 	local args, count = { work }, 0
-	for _, device in ipairs(ports.devices()) do
+	local devices, listed = ports.devices()
+	for _, device in ipairs(devices) do
 		if File.is_device_folder(device.id) then
 			for _, value in ipairs({ device.id, device.folder, string.format("%.0f", device.bytes) }) do args[#args + 1] = value end
 			count = count + 1
 		end
 	end
-	return args, count
+	return args, count, listed ~= false
 end
 
 --- Seals the payload's description and puts header and payload in place.
@@ -167,7 +170,8 @@ end
 local function export(ports, path, work, finish)
 	local vault_text, vault_reason = ports.keyring().transfer_vault()
 	if not vault_text then return finish(nil, vault_reason) end
-	local args, count = pack_arguments(ports, work)
+	local args, count, listed = pack_arguments(ports, work)
+	if not listed then return finish(nil, File.UNREADABLE_FOLDER) end
 	if count == 0 then return finish(nil, "nothing-to-transfer") end
 	local secret = ports.random(File.PASSWORD_HEX_LENGTH / 2)
 	if not secret then return finish(nil, "random-failed") end
@@ -281,7 +285,8 @@ end
 ---   read = function(path, count) -> string|nil: the first bytes of a file,
 ---   random = function(count) -> string|nil,
 ---   metrics_dir = function() -> string,
----   devices = function() -> table: { id, folder, bytes } of every by_device folder with a ledger,
+---   devices = function() -> table, listed: { id, folder, bytes } of every by_device folder with a ledger,
+---   listed false when the disk refused to list them,
 ---   json = { decode, encode }, log = function(message): a failure's detail }
 --- @return table jobs { export, open, import }
 function M.new(ports)
@@ -296,7 +301,7 @@ function M.new(ports)
 			with_work(ports, on_done, function(work, finish) export(ports, path, work, finish) end)
 		end,
 		--- @return table|nil opened For import().
-		--- @return string|nil reason "not-a-transfer", "malformed", "check-mismatch", "wrong-code", …
+		--- @return string|nil reason "not-a-transfer", "damaged", "malformed" or "check-mismatch" (the code as typed), "wrong-code", …
 		open = function(path, code) return open(ports, path, code) end,
 		--- @param opened table From open().
 		--- @param on_done function ({ added, kept }) computers added and already there, or (nil, reason).

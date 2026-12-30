@@ -231,7 +231,7 @@ function contractTestVectors() {
 		{
 			id: 'set_tooltip_does_not_throw',
 			description: 'setTooltip() with any string does not throw.',
-			input: { text: 'Ergopti+ actif' },
+			input: { text: 'Ergoptia actif' },
 			assert: { no_exception: true }
 		},
 		{

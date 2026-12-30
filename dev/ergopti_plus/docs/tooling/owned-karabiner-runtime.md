@@ -31,12 +31,12 @@ than the newest dev prerelease, request one first (a commit carrying
 for its release run. Then, in the clone:
 
 ```sh
-git switch dev && git pull && bash tools/dev/collect-macos-field-report.sh --installed --push
+git switch dev && git pull && bash tools/dev/field-report/collect-macos-field-report.sh --installed --push
 ```
 
 Without `--installed` the collector tests the branch's developer app and leaves
 out the steps `field_run.json` marks `signed_app`. With it, it installs the
-newest signed dev prerelease (`tools/dev/install-macos-dev-prerelease.sh`) and
+newest signed dev prerelease (`tools/dev/run-app/install-macos-dev-prerelease.sh`) and
 runs the whole field run in that app:
 
 1. `field_owned_install` installs the runtime with no click of the

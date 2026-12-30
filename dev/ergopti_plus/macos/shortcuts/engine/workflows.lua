@@ -30,6 +30,7 @@ local Json = require("core.text.engine.json")
 local Owner = require("shortcuts.engine.workflows.owner")
 local Model = require("shortcuts.engine.workflows.model")
 local Screen = require("shortcuts.engine.workflows.screen")
+local StepValue = require("shortcuts.engine.workflows.step_value")
 
 local LOG = "shortcuts.engine.workflows"
 
@@ -95,13 +96,11 @@ local function effect_ports(deps)
 			local clicked = deps.click.click(x, y, button, count)
 			if clicked then done(true) else done(false, "step_failed") end
 		end,
-		run_action = function(action, done)
+		run_action = function(action, parameter, done)
 			local actions = deps.actions()
-			if actions.get_action_parameter_spec(action) ~= nil then
-				Logger.warn(LOG, "A workflow step names '%s', which takes a parameter.", action)
-				return done(false, "step_failed")
-			end
-			done(actions.execute_single(action, "workflow_step") ~= false)
+			done(StepValue.run(action, parameter, { parameter_spec = actions.get_action_parameter_spec,
+				validate = actions.validate_action_parameter,
+				execute = function(id, binding) return actions.execute_single(id, binding) ~= false end }))
 		end,
 		-- The tray row, run and refused exactly as the menu_command action does.
 		menu_command = function(reference, done) done(deps.actions().run_menu_command(reference) == true) end,
@@ -110,13 +109,13 @@ local function effect_ports(deps)
 			local args = {}
 			for _, name in ipairs(require("core.text.engine.table_util").sorted_keys(env)) do args[#args + 1] = name .. "=" .. env[name] end
 			for _, part in ipairs({ "/bin/sh", "-c", command }) do args[#args + 1] = part end
-			return run(deps, "/usr/bin/env", args, function(ok, out) done(ok, ok and (out or "") or out) end)
+			return run(deps, "/usr/bin/env", args, done)
 		end,
 		app_front = function(app, done)
 			local front = deps.window_info.frontmost_application()
 			local id = front and tostring(front.bundle_id):lower() or ""
 			local wanted = app:lower()
-			done(id ~= "" and (id == wanted or id:find(wanted, 1, true) ~= nil))
+			done(id == wanted or id:find(wanted, 1, true) ~= nil)
 		end,
 	}
 end
@@ -163,7 +162,6 @@ local function screen_vision(deps, ports, matcher_options)
 		end,
 		template = function(bytes, _, done)
 			if templates[bytes] == nil then
-				vision() -- the started service owns the cache folder
 				local path = private_file("template")
 				if not deps.file_system.write(path, bytes) then return done(nil, "template_unreadable") end
 				templates[bytes] = path

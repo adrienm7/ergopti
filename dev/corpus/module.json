@@ -2,7 +2,7 @@
 	"schema": 1,
 	"name": "corpus",
 	"kind": "package",
-	"description": "The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their licence register.",
+	"description": "The text corpus the layout analysis counts: texts, word frequency lists and count tables per language, with their license register.",
 	"entry": "src/common/index.js",
 	"test": "npm test --workspace @ergopti/corpus",
 	"platforms": {
@@ -21,7 +21,7 @@
 			"path": "catalog/languages"
 		},
 		{
-			"task": "Record a corpus text's source and licence",
+			"task": "Record a corpus text's source and license",
 			"path": "catalog/common/register.json"
 		},
 		{

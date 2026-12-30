@@ -967,6 +967,70 @@
 			{
 				"input": "",
 				"expect": "other"
+			},
+			{
+				"input": "«",
+				"expect": "other"
+			},
+			{
+				"input": "»",
+				"expect": "other"
+			},
+			{
+				"input": "°",
+				"expect": "other"
+			},
+			{
+				"input": "§",
+				"expect": "other"
+			},
+			{
+				"input": "¿",
+				"expect": "other"
+			},
+			{
+				"input": "é",
+				"expect": "letter"
+			},
+			{
+				"input": "×",
+				"expect": "other"
+			},
+			{
+				"input": "÷",
+				"expect": "other"
+			},
+			{
+				"input": "ª",
+				"expect": "letter"
+			},
+			{
+				"input": "µ",
+				"expect": "letter"
+			},
+			{
+				"input": "º",
+				"expect": "letter"
+			},
+			{
+				"input": "Ö",
+				"expect": "letter"
+			},
+			{
+				"input": "Ø",
+				"expect": "letter"
+			},
+			{
+				"input": "ø",
+				"expect": "letter"
+			},
+			{
+				"input": "я",
+				"expect": "letter"
+			},
+			{
+				"input": "ש",
+				"expect": "letter"
 			}
 		],
 		"pop_utf8": [

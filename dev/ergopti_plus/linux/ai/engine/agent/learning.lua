@@ -118,7 +118,7 @@ local function load()
 	end
 	-- An overflowing persisted sequence becomes infinity in the legacy decoder,
 	-- leaving LRU eviction without any oldest entry. Admit exact JSON instead.
-	local root = Json.decode_lossless(text or "")
+	local root = Json.decode_lossless(text)
 	if not valid_root(root) then
 		_load_blocked = not preserve_corrupt(path)
 		if _load_blocked then
@@ -131,18 +131,12 @@ local function load()
 	end
 	_load_blocked = false
 	_source = { path = path, status = "ok", content = text }
+	-- valid_root() admitted every entry: a partial map is never loaded.
 	for app, entry in pairs(root.apps) do
-		if type(app) == "string" and type(entry) == "table" and type(entry.used) == "number"
-			and type(entry.thresholds) == "table" then
-			local thresholds = {}
-			for intent, value in pairs(entry.thresholds) do
-				if type(intent) == "string" and type(value) == "number" and value >= 0 and value <= 1 then
-					thresholds[intent] = value
-				end
-			end
-			_map.apps[app] = { used = entry.used, thresholds = thresholds }
-			if entry.used > _map.clock then _map.clock = entry.used end
-		end
+		local thresholds = {}
+		for intent, value in pairs(entry.thresholds) do thresholds[intent] = value end
+		_map.apps[app] = { used = entry.used, thresholds = thresholds }
+		if entry.used > _map.clock then _map.clock = entry.used end
 	end
 	Logger.debug(LOG, "Agent learning loaded.")
 end

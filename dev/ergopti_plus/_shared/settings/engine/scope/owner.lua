@@ -223,9 +223,16 @@ function M.new(options)
 			return receipt
 		end
 
-		local function apply(owner, receipt, value)
+		--- The inverse this owner holds under this receipt, unless it was forgotten.
+		local function held_receipt(owner, receipt)
 			local data = receipts[receipt]
-			if not rawequal(holder, owner) or not data or not rawequal(data.owner, owner) or data.forgotten or data.attempted
+			if not rawequal(holder, owner) or not data or not rawequal(data.owner, owner) or data.forgotten then return nil end
+			return data
+		end
+
+		local function apply(owner, receipt, value)
+			local data = held_receipt(owner, receipt)
+			if not data or data.attempted
 				or data.generation ~= generation or not live() or not equal(state(), data.expected)
 				or not current_module() then return false end
 			local next_value = next_state(data.before, value)
@@ -239,9 +246,8 @@ function M.new(options)
 		end
 
 		local function restore(owner, receipt)
-			local data = receipts[receipt]
-			if not rawequal(holder, owner) or not data or not rawequal(data.owner, owner) or data.forgotten
-				or data.generation ~= generation or not live() then return false end
+			local data = held_receipt(owner, receipt)
+			if not data or data.generation ~= generation or not live() then return false end
 			local current = state()
 			if not rawequal(current.module, module) or not current_module() or not live()
 				or not restorable(current, data.before, data.expected) then return false end

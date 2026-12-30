@@ -220,7 +220,7 @@ function M.report(err, context)
 	local error_msg   = tostring(err or ""):match("^([^\n]+)") or tostring(err or "")
 	local stack_trace = tostring(err or ""):match("\n(.+)$") or ""
 
-	if type(context) == "table" and type(context.stack) == "string" and context.stack ~= "" then
+	if type(context) == "table" and type(context.stack) == "string" then
 		if stack_trace == "" then
 			stack_trace = context.stack
 		end
@@ -241,8 +241,9 @@ function M.report(err, context)
 	local uptime_sec     = 0
 	local adapters_ok    = ""
 	local adapters_failed = ""
-	local session_warnings = "0"
-	local session_errors   = "0"
+	-- Unknown until the diagnostics give them: « 0 » would claim a clean session
+	local session_warnings = "unknown"
+	local session_errors   = "unknown"
 	local collect_probes = COLLECT_SYSTEM_PROBES_DEFAULT
 	if type(context) == "table" and context.system_probes == true then
 		collect_probes = true
@@ -268,8 +269,8 @@ function M.report(err, context)
 			uptime_sec       = system.uptime or 0
 			adapters_ok      = table.concat(developer.modules_ok or {}, ", ")
 			adapters_failed  = table.concat(developer.modules_failed or {}, ", ")
-			session_warnings = tostring(issues.warn_count or 0)
-			session_errors   = tostring(issues.err_count  or 0)
+			session_warnings = tostring(issues.warn_count or "unknown")
+			session_errors   = tostring(issues.err_count  or "unknown")
 		elseif ok_run then
 			Logger.error(LOG, "The diagnostics snapshot has no sections; the report carries no system details.")
 		else
@@ -368,6 +369,17 @@ function M.save(report)
 	return fname
 end
 
+--- Shows a non-blocking notification; a driver that cannot show one stays quiet.
+--- The module is required lazily: it requires the logger, and crash_reporter is
+--- itself reachable from the logger's error paths, so a top-level require would
+--- tighten that cycle for a dependency only this needs.
+--- @param title string Notification title.
+--- @param text string Notification body.
+--- @param kind string "info" or "error".
+local function announce(title, text, kind)
+	pcall(function() require("core.ui.engine.notifications").notify(title, text, kind) end)
+end
+
 --- Saves the crash report immediately (no confirmation) then tells the user where
 --- it landed via a system notification. If saving fails, notifies about that instead.
 --- Safe to call from within an error handler — wrapped in pcall throughout.
@@ -382,25 +394,14 @@ end
 function M.prompt_user(report)
 	Logger.start(LOG, "Saving crash report…")
 
-	-- Required lazily: lib.notifications requires lib.logger, and crash_reporter is
-	-- itself reachable from the logger's error paths, so a top-level require would
-	-- tighten that cycle for a dependency only this one function needs.
-	local ok_notify, Notifications = pcall(require, "core.ui.engine.notifications")
-	local can_notify = ok_notify and type(Notifications) == "table"
-		and type(Notifications.notify) == "function"
-
 	local path = M.save(report)
 
 	if path then
 		Logger.success(LOG, "Crash report saved at '%s'.", path)
-		if can_notify then
-			pcall(Notifications.notify, i18n.get("crash.report.saved_title"), path, "info")
-		end
+		announce(i18n.get("crash.report.saved_title"), path, "info")
 	else
 		Logger.warn(LOG, "Crash report could not be saved.")
-		if can_notify then
-			pcall(Notifications.notify, i18n.get("crash.report.save_failed"), "", "error")
-		end
+		announce(i18n.get("crash.report.save_failed"), "", "error")
 	end
 end
 

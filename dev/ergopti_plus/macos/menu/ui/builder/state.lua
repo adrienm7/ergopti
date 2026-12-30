@@ -284,10 +284,8 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 					Logger.warn(LOG, "sync_state_to_modules: rejected one invalid custom terminator.")
 				end
 			else
+				-- Malformed or a repeated key: the repair drops the record only.
 				custom_repaired = true
-				if type(ct) == "table" and type(ct.key) == "string" then
-					rejected_keys[ct.key] = true
-				end
 			end
 		end
 		if not custom_runtime_failed then
@@ -367,6 +365,8 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			{ fn = "set_cascade_max_arrows",          val = state.cascade_max_arrows },
 			{ fn = "set_reminder_mode",               val = state.reminder_mode },
 			{ fn = "set_click_resets_word",           val = state.click_resets_word },
+			{ fn = "set_magic_key_space_enabled",     val = state.magic_key_space_enabled },
+			{ fn = "set_typed_sums_enabled",          val = state.typed_sums_enabled },
 			{ fn = "set_backspace_restore_enabled",   val = state.backspace_restore_enabled },
 			{ fn = "set_backspace_restore_window_ms", val = state.backspace_restore_window_ms },
 			{ fn = "set_arrow_resets_word",           val = state.arrow_resets_word },
@@ -392,9 +392,7 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				disabled_apps = state.dictionary_disabled_apps,
 			} },
 		}) do
-			if type(keymap[item.fn]) == "function" then
-				try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)
-			end
+			try("hotstrings", "keymap." .. item.fn, keymap[item.fn], item.val)
 		end
 		if type(keymap.set_typography_settings) == "function" then
 			try("hotstrings", "keymap.set_typography_settings", function()
@@ -559,10 +557,10 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 		_keystats_start_pending = false
 		if type(kl.set_options) == "function" then
 			try("metrics", "keystats.set_options", kl.set_options, {
-				encrypt     = state.keystats_encrypt,
 				menubar     = state.keystats_menubar_wpm,
 				float       = state.keystats_float_wpm,
 				float_graph = state.keystats_float_graph,
+				never_clear = state.keystats_never_clear,
 			})
 		end
 		if type(kl.set_disabled_apps) == "function" then try("metrics", "keystats.set_disabled_apps", kl.set_disabled_apps, state.keystats_disabled_apps or {}) end
@@ -624,7 +622,6 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			local function activate()
 				if keystats_generation ~= _keystats_start_generation then return end
 				if scheduling then fired = true; return end
-				if type(kl.start) ~= "function" then return end
 				-- The delay and the UUID read leave room for another owner: a
 				-- menu toggle may have switched Metrics OFF or started it.
 				if not state.keystats_enabled or keystats_running() ~= false then
@@ -633,6 +630,8 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 				end
 				if not prepare(activate) then return end
 				local _t_kl = hs.timer.secondsSinceEpoch()
+				-- try() answers true and nothing for a missing start: a refusal
+				-- like any other, so the pending flag always settles here.
 				local start_ok, started = try("metrics", "keystats.start", kl.start, _shortcuts_ref)
 				if start_ok and started ~= true then
 					record_failure("metrics", "keystats.start", started)
@@ -670,15 +669,6 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 			end
 		end
 	end
-	local cipher_ok, TextCipher = pcall(require, "metrics.engine.privacy.text_cipher")
-	if cipher_ok and type(TextCipher) == "table" and type(TextCipher.set_enabled) == "function" then
-		local called, committed = try("metrics", "keystats.text_cipher.set_enabled", TextCipher.set_enabled,
-			state.keystats_encrypt == true, state.keystats_encrypt ~= false)
-		if not called or committed ~= true then
-			Logger.error(LOG, "Configured encryption remains unpublished while a prior journal write is pending.")
-		end
-	end
-
 	-- Start/stop engines
 	if keymap then
 		if state.keymap then
@@ -823,7 +813,9 @@ function M.sync_state_to_modules(state, saved, config_absent, deps)
 	if core_mods.shortcuts_mod and type(saved) == "table" and type(saved.shortcut_keys) == "table" then
 		local shortcuts = core_mods.shortcuts_mod
 		for id, enabled in pairs(saved.shortcut_keys) do
-			local apply = enabled and shortcuts.enable or shortcuts.disable
+			-- Never "a and b or c": a missing enable would run disable.
+			local apply
+			if enabled then apply = shortcuts.enable else apply = shortcuts.disable end
 			local label = (enabled and "shortcuts.enable " or "shortcuts.disable ") .. id
 			if not try_exact("shortcuts", label, apply, id) then
 				local query_ok, actual = pcall(shortcuts.is_enabled, id)

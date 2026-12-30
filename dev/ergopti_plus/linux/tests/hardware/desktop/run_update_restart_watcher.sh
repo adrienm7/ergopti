@@ -34,7 +34,7 @@ set -u
 DRIVER="$(cd "$(dirname "$0")/../../.." && pwd -P)" || exit 2
 SELF="${DRIVER}/tests/hardware/desktop/run_update_restart_watcher.sh"
 MANAGER=/usr/lib/systemd/systemd
-UNIT=ergopti-hotstrings.service
+UNIT=ergoptia.service
 need() {
 	command -v "$1" >/dev/null 2>&1 || { echo "ENVIRONMENT: $1 is missing" >&2; exit 2; }
 }
@@ -195,7 +195,7 @@ scenario() {
 }
 
 # The real unit, with only its launcher path pointed at the scratch installation.
-sed -e "s|^ExecStart=.*|ExecStart=${ROOT}/bin/ergopti --tray\nStandardOutput=append:${S}/unit.log\nStandardError=append:${S}/unit.log|" "${DRIVER}/ergopti-hotstrings.service" \
+sed -e "s|^ExecStart=.*|ExecStart=${ROOT}/bin/ergopti --tray\nStandardOutput=append:${S}/unit.log\nStandardError=append:${S}/unit.log|" "${DRIVER}/ergoptia.service" \
 	> "${HOME}/.config/systemd/user/${UNIT}"
 "${MANAGER}" --user >"${S}/manager.log" 2>&1 &
 MANAGER_PID=$!

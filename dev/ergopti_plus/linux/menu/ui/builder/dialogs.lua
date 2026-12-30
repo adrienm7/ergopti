@@ -4,7 +4,7 @@
 --- MODULE: Linux Menu Dialogs
 --- DESCRIPTION:
 --- The native dialogs (Ergopti's own, core/ui/ui/native_dialog.lua), prompts and
---- binding helpers the tray's section builders share: placeholder filling, shell quoting, exit-status normalisation, text
+--- binding helpers the tray's section builders share: placeholder filling, shell quoting, exit-status normalization, text
 --- prompts, error and information messages, the yes/no question, and the action
 --- picker and slot-binding rows.
 --- ==============================================================================
@@ -41,7 +41,7 @@ local function shell_quote(value)
 	return require("core.text.engine.utils_core").shell_quote(value or "")
 end
 
---- Normalises a child-process exit status across interpreters.
+--- Normalizes a child-process exit status across interpreters.
 ---
 --- Production runs LuaJIT (Lua 5.1 semantics): os.execute and pipe:close
 --- return a NUMBER, 0 for success. From Lua 5.2 the same success reads as
@@ -59,15 +59,15 @@ end
 --- @param title string Window title.
 --- @param prompt string The question.
 --- @param initial string|nil Pre-filled value.
---- @param on_answer function Receives the entered text, or nil when cancelled.
+--- @param on_answer function Receives the entered text, or nil when canceled.
 --- @return boolean opened False when the dialog could not start (logged).
 local function prompt_text_async(title, prompt, initial, on_answer)
 	return TextPrompt.ask_async(title, prompt, initial, false, nil, on_answer)
 end
 
 --- Shows a message the user must acknowledge.
---- @param message string Already-localised text.
---- @param title string|nil Already-localised window title.
+--- @param message string Already-localized text.
+--- @param title string|nil Already-localized window title.
 --- @param fallback string|nil Safe diagnostic for a failed dialog.
 local function show_error(message, title, fallback)
 	local command = NativeDialog.command() .. " --error"
@@ -81,8 +81,8 @@ local function show_error(message, title, fallback)
 end
 
 --- Shows an informational message the user must acknowledge.
---- @param title string Already-localised window title.
---- @param message string Already-localised text.
+--- @param title string Already-localized window title.
+--- @param message string Already-localized text.
 --- @param fallback string|nil Safe diagnostic for a failed dialog.
 local function show_info(title, message, fallback)
 	local command = NativeDialog.command() .. " --info --title=" .. shell_quote(WindowTitles.compose(title))
@@ -152,40 +152,11 @@ local function assign_parameterized_action(ctx, gestures, binding, action, assig
 	if type(ctx.prompt_action_parameter) == "function" then
 		return finish(ctx.prompt_action_parameter(binding, action, spec, prior))
 	end
-	--- Collects the parameter inside a prompt sequence: a typed value waits for
-	--- its dialog (text_prompt.await) without blocking the daemon's loop.
-	--- @return string|nil value
-	local function collect()
-		if spec == "app" then
-			-- An application is picked among the desktop entries, never typed.
-			local chosen, why = require("apps.ui.chooser").pick(require("core.process.adapters.shell_runner"),
-				gestures.get_action_parameter_prompt(action))
-			if not chosen then Logger.info(LOG, "No application chosen for '%s': %s.", tostring(binding), tostring(why)) end
-			return chosen
-		end
-		local label = type(gestures.get_action_label) == "function"
-			and gestures.get_action_label(action) or action
-		local title = _fill(i18n_safe("dialog.gestures.param_title"), "{1}", label)
-		if require("shortcuts.ui.user_action_editor").KINDS[spec] then
-			-- A command is typed then its options chosen; a path is picked.
-			return require("shortcuts.ui.user_action_editor").ask(spec, title, gestures.get_action_parameter_prompt(action), prior)
-		end
-		-- A backend is picked from a list, as on the action picker page.
-		if spec == "llm_vision" then return require("ai.ui.vision_parameter_prompt").ask(title, prior) end
-		-- A row of the tray, listed by its menu path (menu/ui/command.lua).
-		if spec == "menu_item" then
-			return require("menu.ui.command").ask(title, gestures.get_action_parameter_prompt(action), prior)
-		end
-		-- The prompt belongs to the parameter kind (the gestures manager owns it).
-		-- Escaped: a wrap-pair sample such as <…> would be read as Pango markup.
-		return TextPrompt.await(title, plain_markup(gestures.get_action_parameter_prompt(action)), prior)
-	end
 	local waiting, outcome = false, nil
 	local ran = TextPrompt.run(function()
-		local committed = finish(collect())
+		local committed = finish(require("shortcuts.ui.user_action_editor").collect(gestures, action, spec, prior))
 		outcome = committed
 		if waiting and type(on_done) == "function" then on_done(committed) end
-		return committed
 	end)
 	waiting = true
 	if not ran then return false end
@@ -194,7 +165,7 @@ local function assign_parameterized_action(ctx, gestures, binding, action, assig
 end
 
 --- Opens the shared searchable action catalogue for one current assignment.
---- @param title string Already-localised target label.
+--- @param title string Already-localized target label.
 --- @param current string Current action id.
 --- @param binding string The binding the pick is for: the picker's own editor
 ---   starts from the value it holds for a send_* action.
@@ -239,7 +210,7 @@ end
 --- each of the 39 gesture slots and every keyboard slot — which no tray menu
 --- can present usably and which the picker, with its headings and search,
 --- already offers.
---- @param slot_label string Already-localised target label.
+--- @param slot_label string Already-localized target label.
 --- @param bound string The action currently bound ("none" when unbound).
 --- @param binding string The binding the slot dispatches its action under.
 --- @param assign function(option, picked) Transactional assignment; true on commit.

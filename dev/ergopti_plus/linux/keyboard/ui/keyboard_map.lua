@@ -27,8 +27,6 @@ local Shared = require("tap_hold.engine.key_combinations")
 M.bridge_name = KeyboardMap.BRIDGE_NAME
 
 local OS = "linux"
--- The evdev codes a keyboard's own keys lie under (input-event-codes.h).
-local LAST_KEY_CODE = 255
 
 local window = SessionWindow.new({ app_id = KeyboardMap.APP_ID, name = "keyboard map", receive = KeyboardMap.RECEIVE })
 
@@ -37,31 +35,7 @@ local window = SessionWindow.new({ app_id = KeyboardMap.APP_ID, name = "keyboard
 
 -- ==================================
 -- ==================================
--- ======= 1/ The layout ============
--- ==================================
--- ==================================
-
---- The layout typing uses now: its name and what its keys type.
---- @return string name
---- @return table levels emulation_levels M.of's shape.
-local function layout()
-	local Emulation = require("layouts.engine.registry.emulation")
-	local Keymap = require("layouts.adapters.keyboard_layout")
-	local KeyboardShortcuts = require("shortcuts.engine.keyboard_shortcuts")
-	local base = {}
-	for evdev = 1, LAST_KEY_CODE do
-		local symbol, code = Keymap.base_symbol(evdev), KeyboardShortcuts.physical_code(evdev)
-		if symbol ~= nil and code ~= nil then base[code] = symbol.dead and { dead = symbol.text } or symbol.text end
-	end
-	return KeyboardMap.over_system(Keymap.layout_name(), base, Emulation.status().id, Emulation.levels())
-end
-
-
-
-
--- ==================================
--- ==================================
--- ======= 2/ The settings ==========
+-- ======= 1/ The settings ==========
 -- ==================================
 -- ==================================
 
@@ -125,7 +99,7 @@ end
 function M.snapshot(state)
 	local TapHolds, Gestures = require("tap_hold.engine.manager"), require("gestures.engine.manager")
 	local paused = type(state.is_paused) == "function" and state.is_paused() == true
-	local name, levels = layout()
+	local name, levels = require("keyboard.ui.typed_layout").now()
 	local map = KeyboardMap.new({
 		os = OS, paused = paused, layout = name, levels = levels,
 		label = Gestures.get_action_label,
@@ -146,7 +120,7 @@ end
 
 -- ==================================
 -- ==================================
--- ======= 3/ The window ============
+-- ======= 2/ The window ============
 -- ==================================
 -- ==================================
 

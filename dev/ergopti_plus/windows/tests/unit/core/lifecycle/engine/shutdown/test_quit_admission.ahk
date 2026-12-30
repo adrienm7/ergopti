@@ -392,7 +392,7 @@ _TQA_QuitOverLogFlush() {
 	AssertContains(Receipt, "exited=1 reason=Exit vetoes=1 armed=0 errors=0 notices=0",
 		"one Quit is enough and tells nobody of a flush it interrupted")
 	AssertContains(Receipt, "quit_layout=1", "the retried Quit is still the user's quit")
-	AssertContains(Receipt, "hooks_gone=3 hooks_back=1",
+	AssertContains(Receipt, "hooks_gone=4 hooks_back=1",
 		"each attempt lets the keys through, the refused one serves them again, the exit ends without a hook")
 	AssertContains(Receipt, "Shutdown deferred while the log flush it interrupted settles", "the deferral is logged")
 }

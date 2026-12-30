@@ -19,6 +19,8 @@
 
 local M = {}
 
+local FileHead = require("core.fs.engine.file_head")
+local SharedPaths = require("core.fs.engine.paths")
 local StudioHotstrings = require("hotstrings.engine.studio_hotstrings")
 
 
@@ -43,6 +45,10 @@ function M.ports(deps)
 		return require("core.fs.adapters.file_system").path_status(path) ~= "absent"
 	end
 	return {
+		read_shared = function(relative)
+			local path = SharedPaths.shared(relative)
+			return FileHead.read(path), path
+		end,
 		section_enabled = function(group, section)
 			return keymap.is_group_enabled(group) == true and keymap.is_section_enabled(group, section) == true
 		end,
@@ -60,7 +66,13 @@ function M.ports(deps)
 			end
 			return sources
 		end,
-		parse = function(path) return reader.parse(path) end,
+		-- Every source here is personal: a damaged line costs only itself.
+		parse = function(path)
+			local document, committed = reader.parse(path)
+			local whole = committed == true and document or nil
+			local _, readable, found = require("hotstrings.engine.catalogue.damaged_files").registered(path, whole)
+			return readable, found
+		end,
 		terminators = {
 			defs = function() return keymap.get_terminator_defs() end,
 			enabled = function(key) return keymap.is_terminator_enabled(key) end,

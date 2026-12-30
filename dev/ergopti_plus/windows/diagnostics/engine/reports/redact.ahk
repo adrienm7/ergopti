@@ -22,9 +22,13 @@
 ; 5. Folder and file names chosen by the user are masked whole, spaces and
 ;    non-ASCII letters included; under the configuration directory only the
 ;    names the product ships stay.
+; 6. A provider may repeat the secret of a request in its refusal: Redact_MaskSent
+;    removes the secrets that request sent, whole or in pieces, and keeps the rest
+;    of the sentence (mask_sent of the Lua port, sent_secret_vectors.json).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+#Include ../../../_generated/sent_secret_limits.ahk
 
 
 
@@ -41,11 +45,13 @@
 ; @param Index {Integer} 1-based position.
 ; @param Class {String} "alnum", "word", "word_dash", "jwt", "path", "bearer",
 ;   "space", "quote", "separator", "value_stop", "email_local", "email_domain",
-;   "url_userinfo", "at", "letter", "name" (a character of a folder or file
+;   "url_authority_stop" (what cannot be in the part of a URL that holds the
+;   credential and the host), "at", "letter", "name" (a character of a folder or file
 ;   name chosen by a person: the path characters plus every non-ASCII one, the
 ;   ellipsis a log appends to a shortened path excepted), "name_end" (what can
 ;   follow a complete name: a path separator, a quote, a line break),
-;   "name_end_line" (a separator or a line break) or "path_separator".
+;   "name_end_line" (a separator or a line break), "line_break" or
+;   "path_separator".
 ; @returns {Boolean}
 _Redact_CharIs(Text, Index, Class) {
 	if (Index < 1 || Index > StrLen(Text))
@@ -67,17 +73,23 @@ _Redact_CharIs(Text, Index, Class) {
 		case "bearer":
 			return Alphanumeric || InStr("._~+/=-", Chr(Code), true) > 0
 		case "email_local":
-			return Alphanumeric || InStr("._%+-", Chr(Code), true) > 0
+			; Every non-ASCII character included, so josé@ is one local part
+			return Alphanumeric || Code >= 0x80 || InStr("._%+-", Chr(Code), true) > 0
 		case "email_domain":
 			return Alphanumeric || Code = 0x2E || Code = 0x2D
-		case "url_userinfo":
-			return Alphanumeric || InStr("._~%+:=!*-", Chr(Code), true) > 0
+		case "url_authority_stop":
+			; Whitespace as Lua's %s sees it, then the double quote, slash,
+			; backslash, question mark and hash
+			return (Code >= 0x09 && Code <= 0x0D) || Code = 0x20 || Code = 0x22
+				|| Code = 0x2F || Code = 0x5C || Code = 0x3F || Code = 0x23
 		case "name":
 			return Alphanumeric || Code = 0x5F || Code = 0x2E || Code = 0x2D || (Code >= 0x80 && Code != 0x2026)
 		case "name_end":
 			return Code = 0x5C || Code = 0x2F || Code = 0x22 || Code = 0x27 || Code = 0x0D || Code = 0x0A
 		case "name_end_line":
 			return Code = 0x5C || Code = 0x2F || Code = 0x0D || Code = 0x0A
+		case "line_break":
+			return Code = 0x0D || Code = 0x0A
 		case "path_separator":
 			return Code = 0x5C || Code = 0x2F
 		case "at":
@@ -209,10 +221,18 @@ _Redact_AcceptToken(Rules, Token, Text, First, Last) {
 	return Map("text", Rules["secret_placeholder"], "last", Stop)
 }
 
-; Accepts the credential in front of the @ of a URL and keeps the scheme.
+; Accepts the credential in front of the @ of a URL and keeps the scheme. A
+; password can hold any character, an @ included, so the credential ends at the
+; last @ before the path, as a browser reads it.
 _Redact_AcceptUrlCredential(Rules, Text, First, Last) {
-	Stop := _Redact_RunEnd(Text, Last + 1, "url_userinfo")
-	if (Stop <= Last || !_Redact_CharIs(Text, Stop + 1, "at"))
+	Stop := Last
+	Index := Last + 1
+	while (Index <= StrLen(Text) && !_Redact_CharIs(Text, Index, "url_authority_stop")) {
+		if _Redact_CharIs(Text, Index, "at")
+			Stop := Index - 1
+		Index += 1
+	}
+	if (Stop <= Last)
 		return 0
 	return Map("text", "://" . Rules["secret_placeholder"], "last", Stop)
 }
@@ -263,8 +283,6 @@ _Redact_NameEnd(Text, From, MaxWords) {
 		return FirstEnd
 	Stop := FirstEnd
 	Loop MaxWords - 1 {
-		if (Stop + 1 > StrLen(Text) || _Redact_CharIs(Text, Stop + 1, "name_end"))
-			return Stop
 		if (SubStr(Text, Stop + 1, 1) !== " ")
 			break
 		NextEnd := _Redact_RunEnd(Text, Stop + 2, "name")
@@ -303,9 +321,28 @@ _Redact_AcceptBearer(Rules, Text, First, Last) {
 	return Map("text", SubStr(Text, First, Spaces - First + 1) . Rules["secret_placeholder"], "last", Stop)
 }
 
+; Returns the index of the last character of a quoted value: the one before its
+; closing quote, spaces and escaped quotes included. A value whose quote never
+; closes (a shortened log line) ends with its line, never sooner: the rest of
+; the line may still be the secret.
+; @param Text {String}
+; @param From {Integer} Just after the opening quote.
+; @param Quote {String} The opening quote.
+; @returns {Integer} The value's last index, From - 1 when it is empty.
+_Redact_QuotedValueEnd(Text, From, Quote) {
+	Index := From
+	while (Index <= StrLen(Text) && SubStr(Text, Index, 1) !== Quote && !_Redact_CharIs(Text, Index, "line_break")) {
+		Escapes := SubStr(Text, Index, 1) == "\" && Index < StrLen(Text)
+			&& !_Redact_CharIs(Text, Index + 1, "line_break")
+		Index += Escapes ? 2 : 1
+	}
+	return Index - 1
+}
+
 ; Accepts key=value / "key": "value" and keeps the key and separator.
 _Redact_AcceptKeyValue(Rules, Text, First, Last) {
-	if _Redact_CharIs(Text, First - 1, "word") || _Redact_CharIs(Text, Last + 1, "word")
+	; An underscore before the key only prefixes it (GITHUB_TOKEN)
+	if _Redact_CharIs(Text, First - 1, "alnum") || _Redact_CharIs(Text, Last + 1, "word")
 		return 0
 	Index := Last + 1
 	if _Redact_CharIs(Text, Index, "quote")
@@ -314,12 +351,15 @@ _Redact_AcceptKeyValue(Rules, Text, First, Last) {
 	if !_Redact_CharIs(Text, Index, "separator")
 		return 0
 	Index := _Redact_RunEnd(Text, Index + 1, "space") + 1
-	if _Redact_CharIs(Text, Index, "quote")
+	if _Redact_CharIs(Text, Index, "quote") {
 		Index += 1
-	Stop := Index
-	while (Stop <= StrLen(Text) && !_Redact_CharIs(Text, Stop, "value_stop"))
-		Stop += 1
-	Stop -= 1
+		Stop := _Redact_QuotedValueEnd(Text, Index, SubStr(Text, Index - 1, 1))
+	} else {
+		Stop := Index
+		while (Stop <= StrLen(Text) && !_Redact_CharIs(Text, Stop, "value_stop"))
+			Stop += 1
+		Stop -= 1
+	}
 	if (_Redact_CodePointCount(SubStr(Text, Index, Stop - Index + 1)) < Rules["secret_value_min_length"])
 		return 0
 	return Map("text", SubStr(Text, First, Index - First) . Rules["secret_placeholder"], "last", Stop)
@@ -532,4 +572,142 @@ Redact_PrepareCount(Added := 0) {
 	static Count := 0
 	Count += Added
 	return Count
+}
+
+
+
+
+
+; ===============================
+; ===============================
+; ======= 5/ Sent Secrets =======
+; ===============================
+; ===============================
+
+; The limits and the placeholder are those of redaction.json, which explains them,
+; through SentSecretLimits(): a file that cannot be read must not switch the masking off.
+
+; The values a stored secret is made of: itself, or the secret fields of a JSON
+; key file (Google credentials), which is a secret whole when it has no such
+; field. The others (client_email, token_uri...) name what a refusal is about.
+; @param Secret {String}
+; @returns {Array}
+_Redact_SecretValues(Secret) {
+	Values := []
+	Decoded := 0
+	if RegExMatch(Secret, "^\s*\{") {
+		try Decoded := JsonParse(Secret)
+		catch
+			Decoded := 0 ; Not a key file after all: the secret is masked whole
+	}
+	if (Decoded is Map) {
+		for Name, Value in Decoded {
+			if (Value is String) && Value != "" && !RegExMatch(Name, "_ur[il]$")
+					&& RegExMatch(Name, "i)secret|password|private_key|token")
+				Values.Push(Value)
+		}
+	}
+	return Values.Length ? Values : [Secret]
+}
+
+; The spellings one value can come back in: raw, JSON-escaped, URL-encoded, and for
+; the lines of a PEM key also joined by a space or by nothing. The armor lines of a
+; PEM key are no secret.
+; @param Value {String}
+; @returns {Array}
+_Redact_SecretSpellings(Value) {
+	Lines := RegExReplace(StrReplace(Value, "`r`n", "`n"), "-----[^\n]*?-----")
+	Lines := RegExReplace(Lines, "^\s+|\s+$")
+	Encoded := UriEncode(Lines)
+	Lower := "", Position := 1
+	while Found := RegExMatch(Encoded, "%[0-9A-F]{2}", &Escape, Position) {
+		Lower .= SubStr(Encoded, Position, Found - Position) . StrLower(Escape[0])
+		Position := Found + Escape.Len
+	}
+	return [Lines, RegExReplace(Lines, "\s+", " "), RegExReplace(Lines, "\s+"), JsonStringContents(Lines),
+		Encoded, Lower . SubStr(Encoded, Position)]
+}
+
+; Marks every whole repetition of one spelling: anywhere, or only where it stands
+; alone when it is shorter than a piece.
+_Redact_MarkWhole(Text, Spelling, Marked) {
+	if (StrLen(Spelling) < SentSecretLimits()["min_whole"])
+		return
+	First := InStr(Text, Spelling, true)
+	while First {
+		Last := First + StrLen(Spelling) - 1
+		if (StrLen(Spelling) >= SentSecretLimits()["min_piece"]
+				|| !(_Redact_CharIs(Text, First - 1, "word") || _Redact_CharIs(Text, Last + 1, "word")))
+			_Redact_Mark(Marked, First, Last)
+		First := InStr(Text, Spelling, true, First + 1)
+	}
+}
+
+_Redact_Mark(Marked, First, Last) {
+	Loop Last - First + 1
+		Marked[First + A_Index - 1] := true
+}
+
+; Marks the characters of the text that repeat a secret.
+; @param Text {String}
+; @param Secrets {Array}
+; @returns {Map} Character index -> true.
+_Redact_MarkSecrets(Text, Secrets) {
+	Size := SentSecretLimits()["min_piece"], Pieces := Map(), Marked := Map()
+	for Secret in Secrets {
+		for Value in _Redact_SecretValues(Secret) {
+			for Spelling in _Redact_SecretSpellings(Value) {
+				Loop Max(0, StrLen(Spelling) - Size + 1)
+					Pieces[SubStr(Spelling, A_Index, Size)] := true
+				_Redact_MarkWhole(Text, Spelling, Marked)
+			}
+		}
+	}
+	At := 1, Starts := StrLen(Text) - Size + 1
+	while (At <= Starts) {
+		Last := At - 1
+		while (Last < Starts && Pieces.Has(SubStr(Text, Last + 1, Size)))
+			Last += 1
+		if (Last >= At) {
+			Piece := SubStr(Text, At, Last - At + Size)
+			; A key named "synthetic-token" must not blank "synthetic" in a sentence; a
+			; random key hardly ever holds that many small letters in a row
+			if (StrLen(Piece) >= SentSecretLimits()["long_piece"] || !RegExMatch(Piece, "^[A-Za-z][a-z]+$"))
+				_Redact_Mark(Marked, At, Last + Size - 1)
+			At := Last + 1
+		}
+		At += 1
+	}
+	return Marked
+}
+
+; Masks, in a sentence a service answered, every secret the request sent it: each
+; whole or shortened repetition becomes one placeholder, in every spelling of
+; _Redact_SecretSpellings, and the rest of the sentence stays.
+; @param Text {String} The service's own words, before they are shortened.
+; @param Secrets {Array} The strings sent: keys, tokens, assertions, or a JSON key
+;   file. An empty string is ignored.
+; @returns {String} At most the first max_text characters, masked.
+Redact_MaskSent(Text, Secrets) {
+	if !(Text is String)
+		throw TypeError("redact: Text must be a string.", -1)
+	if !(Secrets is Array)
+		throw TypeError("redact: Secrets must be a list.", -1)
+	Text := SubStr(Text, 1, SentSecretLimits()["max_text"])
+	Marked := _Redact_MarkSecrets(Text, Secrets)
+	if !Marked.Count
+		return Text
+	Out := "", Masking := false
+	Loop Parse Text {
+		; A piece can end inside a surrogate pair: its second half goes with it
+		if Marked.Has(A_Index) || (Masking && Ord(A_LoopField) >= 0xDC00 && Ord(A_LoopField) <= 0xDFFF) {
+			if !Masking
+				Out .= SentSecretLimits()["placeholder"]
+			Masking := true
+			continue
+		}
+		Masking := false
+		Out .= A_LoopField
+	}
+	return Out
 }

@@ -11,7 +11,7 @@ command -v gdbus >/dev/null 2>&1 || { echo "gdbus is missing" >&2; exit 2; }
 answer="$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell \
 	--method org.gnome.Shell.Eval \
 	'String(Main.panel.statusArea.keyboard._inputSourceManager.currentSource.id)')"
-id="$(printf '%s' "${answer}" | sed -n "s/^(true, '\"\\([A-Za-z0-9_+-]*\\)\"')$/\\1/p")"
+id="$(printf '%s' "${answer}" | LC_ALL=C sed -n "s/^(true, '\"\\([A-Za-z0-9_+-]*\\)\"')$/\\1/p")"
 [ -n "${id}" ] || { echo "the shell did not answer: ${answer}" >&2; exit 1; }
 for pair in ${ERGOPTI_LIVE_SIGNATURES}; do
 	[ "${pair%%=*}" = "${id}" ] && { echo "${pair#*=}"; exit 0; }

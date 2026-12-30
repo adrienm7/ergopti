@@ -1,5 +1,5 @@
 {
-	"description": "Cross-driver corpus for layer files (_shared/layouts/data/layers.recommended.toml and the user's layers.toml). Every vector is replayed by the JS reference loader (tools/lib/keymap-layers.cjs), the shared Lua loader (_shared/layouts/engine/layers/layers.lua) under both the macOS and the Linux suite, and the AutoHotkey loader (windows/keyboard/engine/layers/loader.ahk). The expected answers are written by hand from the vocabulary (_shared/layouts/data/layer_actions.toml), not computed by any of the loaders. Files outside the layer-file format described there (valid TOML the AutoHotkey reader cannot read) are toml_invalid on every OS.",
+	"description": "Cross-driver corpus for layer files (_shared/layouts/data/layers.recommended.toml and the user's layers.toml). Every vector is replayed by the JS reference loader (tools/lib/layouts/keymap-layers.cjs), the shared Lua loader (_shared/layouts/engine/layers/layers.lua) under both the macOS and the Linux suite, and the AutoHotkey loader (windows/keyboard/engine/layers/loader.ahk). The expected answers are written by hand from the vocabulary (_shared/layouts/data/layer_actions.toml), not computed by any of the loaders. Files outside the layer-file format described there (valid TOML the AutoHotkey reader cannot read) are toml_invalid on every OS.",
 	"version": 1,
 	"field_semantics": {
 		"os": "The OS the file is resolved for: windows, macos or linux. Sections for the other OSes are still validated.",
@@ -452,6 +452,16 @@
 					"numbers": { "KeyJ": "keystroke:Numpad4" },
 					"spare": {}
 				}
+			}
+		},
+		{
+			"id": "line_separator_is_an_ordinary_character",
+			"description": "U+2028 and U+2029 end no TOML line: a comment or a string holds them, and the string is then read like any other.",
+			"os": "linux",
+			"toml": "[_meta]\nschema_version = 1 # a\u2028b\n\n[layers.nav.all] # a\u2029b\n\"KeyK\" = \"arrow_left\" # a\u2028b\n\"KeyL\" = \"arrow\u2028right\"\n",
+			"expected": {
+				"errors": ["unknown_action|nav|all|KeyL|"],
+				"layers": { "nav": { "KeyK": "keystroke:ArrowLeft@repeat" } }
 			}
 		},
 		{

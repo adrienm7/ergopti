@@ -31,7 +31,7 @@ _USWB_AssertShowAvailableUpdateAsync() {
 	Assert(Entry != "" and Running != "",
 		"the public update action's policy and running delegates must remain defined")
 	Assert(InStr(Body, "_Updater_ShowAvailableUpdateEntry(") > 0
-		and InStr(Entry, "_Updater_ShowAvailableUpdateRunning(") > 0,
+		and InStr(Entry, "ContinueFn := _Updater_ShowAvailableUpdateRunning)") > 0,
 		"the public update action must delegate through pause policy before network dispatch")
 	Flow := Body . Entry . Running
 

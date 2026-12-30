@@ -5,8 +5,9 @@
 ; DESCRIPTION:
 ; Windows counterpart of linux/metrics/engine/privacy/text_cipher.lua and
 ; macos/metrics/engine/privacy/text_cipher.lua. Encrypts the columns that hold
-; literal typed text (events_typing.text and events_json) with a key derived
-; once from this machine's GUID.
+; literal text under the folder key of the open metrics vault (vault.ahk). The key
+; derived once from this machine's GUID only reads the rows a former version
+; wrote with it.
 ;
 ; WHY CNG RATHER THAN A SUBPROCESS:
 ; The other two drivers shell out to openssl. Windows has no openssl by default,
@@ -24,12 +25,9 @@
 ; 32-byte key is cached for the session. Every per-value call reuses it and costs
 ; only the AES itself — no derivation, no process.
 ;
-; THREAT MODEL — STATED PLAINLY:
-; The key derives from the machine GUID, so it can never be lost, but that also
-; means anyone who can run code on the machine can derive it. This protects
-; against OFF-machine disclosure — a stolen disk, a backup, a synced folder — not
-; against code running on the machine itself. Durability was chosen over secrecy
-; on purpose: a key that can be lost turns every stored log into garbage.
+; WHAT IS NEVER REFUSED:
+; Without an open vault a value is stored in clear, never dropped: the statistics
+; come first, and the posture pass seals the row once the vault opens.
 ; ==============================================================================
 
 ; ==============================================================================
@@ -60,10 +58,6 @@ global KL_ENC_IV_BYTES  := 16
 ; ======= 2/ State =============================================================
 ; ==============================================================================
 ; ==============================================================================
-
-; Whether at-rest encryption is active. Off by default, matching the shared
-; manifest's metrics.encrypt.
-global KL_ENC_Enabled := false
 
 ; Cached 32-byte key as a Buffer, and a flag so a failed derivation is not
 ; retried (600 000 iterations) on every flush.
@@ -139,7 +133,7 @@ _KL_Enc_EnsureKey() {
 		machineId := _KL_Enc_MachineId()
 		if (machineId = "") {
 				KL_ENC_DerivationFailed := true
-				LoggerError("Keystats", "At-rest encryption: no MachineGuid available - staying off.")
+				LoggerError("Keystats", "At-rest encryption: no MachineGuid available - former rows stay sealed.")
 				return ""
 		}
 
@@ -149,7 +143,7 @@ _KL_Enc_EnsureKey() {
 				KL_ENC_KDF_ITERATIONS, KL_ENC_KEY_BYTES)
 		if (key = "") {
 				KL_ENC_DerivationFailed := true
-				LoggerError("Keystats", "At-rest key derivation failed - encryption unavailable.")
+				LoggerError("Keystats", "At-rest key derivation failed - former rows stay sealed.")
 				return ""
 		}
 
@@ -166,16 +160,12 @@ _KL_Enc_EnsureKey() {
 ; ==============================================================================
 ; ==============================================================================
 
-; Whether a metrics vault exists on this device, open or not (vault.ahk).
-_KL_Enc_VaultPresent() {
-		return KL_VAULT_State != "" && KL_VAULT_State != "absent"
-}
-
 ; True when a stored value is a version 1 envelope, under the machine's own key.
 KL_Enc_IsVersion1(value) {
 		if (Type(value) != "String")
 				return false
-		return SubStr(value, 1, StrLen(KL_ENC_MARKER) + 1) = KL_ENC_MARKER . KL_ENC_SEPARATOR
+		return RegExMatch(value, "\A" . KL_ENC_MARKER . KL_ENC_SEPARATOR . "[0-9a-fA-F]{" . KL_ENC_IV_BYTES * 2 . "}"
+				. KL_ENC_SEPARATOR) > 0
 }
 
 ; True when a stored value is an envelope of either version.
@@ -183,14 +173,6 @@ KL_Enc_IsEncrypted(value) {
 		return KL_Enc_IsVersion1(value) || KL_Vault_IsEnvelope(value)
 }
 
-; Derives the per-row IV hex from (device_id, event_id) — unique by construction,
-; so no randomness is needed and identical text in two rows never collides.
-_KL_Enc_IvHex(deviceId, eventId) {
-		digest := CryptoSha256(deviceId . KL_ENC_SEPARATOR . eventId)
-		if (StrLen(digest) < KL_ENC_IV_BYTES * 2)
-				return ""
-		return SubStr(digest, 1, KL_ENC_IV_BYTES * 2)
-}
 
 
 
@@ -201,24 +183,19 @@ _KL_Enc_IvHex(deviceId, eventId) {
 ; ==============================================================================
 ; ==============================================================================
 
-; Turns at-rest encryption on or off.
-KL_Enc_SetEnabled(enabled) {
-		global KL_ENC_Enabled
-		KL_ENC_Enabled := (enabled = true || enabled = 1)
-		LoggerDebug("Keystats", "At-rest encryption: {1}.", KL_ENC_Enabled ? "on" : "off")
-}
-
-; Whether at-rest encryption is active: the toggle, or a vault, which stays on
-; whatever the toggle says.
+; Whether what is written now is sealed: the metrics vault is open.
 KL_Enc_IsEnabled() {
-		return KL_ENC_Enabled || _KL_Enc_VaultPresent()
+		return KL_VAULT_State == "unlocked"
 }
 
-; Whether a usable key can be derived on this machine. The menu refuses to tick
-; the box when this is false.
-KL_Enc_IsAvailable() {
-		if _KL_Enc_VaultPresent()
-				return KL_VAULT_State == "unlocked"
+; Whether what is written now is sealed, by the vault or under the former key for
+; whoever may never be written in clear (MetricsFilters.never_clear).
+KL_Enc_IsSealing() {
+		return KL_Enc_IsEnabled() || MetricsFilters.never_clear
+}
+
+; Whether the rows a former version wrote can be opened on this machine.
+KL_Enc_LegacyAvailable() {
 		return _KL_Enc_EnsureKey() != ""
 }
 
@@ -226,37 +203,19 @@ KL_Enc_IsAvailable() {
 ; copy a whole envelope, so a content prefix proves nothing about provenance:
 ; every nonempty raw value is sealed. Skipping an already stored envelope is the
 ; migration's job, the one caller that reads stored values.
-; @return String|"" The envelope, the untouched plaintext when disabled, or ""
-;   when encryption is enabled but impossible — the caller must NOT store the
-;   plaintext in that case.
-KL_Enc_Encrypt(deviceId, eventId, plaintext) {
-		if !KL_Enc_IsEnabled()
+; @return String The envelope, or the untouched value when nothing can seal it: a
+;   row is recorded in clear rather than lost.
+; @throws {Error} When it cannot be sealed and may not be written in clear: the
+;   journal keeps its rows for the next attempt.
+KL_Enc_Encrypt(plaintext) {
+		if (!KL_Enc_IsSealing() || Type(plaintext) != "String" || StrLen(plaintext) = 0)
 				return plaintext
-		if (Type(plaintext) != "String" || StrLen(plaintext) = 0)
-				return plaintext
-
-		; Once a metrics vault exists (vault.ahk), only version 2 is written; a
-		; vault locked on this device refuses rather than falling back to v1.
-		if _KL_Enc_VaultPresent()
-				return _KL_Enc_EncryptV2(plaintext)
-		key := _KL_Enc_EnsureKey()
-		if (key = "")
-				return ""   ; caller must drop the row, never store the plaintext
-
-		ivHex := _KL_Enc_IvHex(deviceId, eventId)
-		if (ivHex = "") {
-				LoggerError("Keystats", "At-rest encryption: cannot derive an IV - refusing to store plaintext.")
-				return ""
+		if KL_Enc_IsEnabled() {
+				try return _KL_Enc_EncryptV2(plaintext)
+				catch as err
+						LoggerError("Keystats", "The vault could not seal a text ({1}).", err.Message)
 		}
-
-		ivBuf := _KL_Enc_HexToBuffer(ivHex)
-		data  := _KL_Enc_Utf8Buffer(plaintext)
-		cipher := CryptoAesCbc(key, ivBuf, data.Ptr, data.UsedSize, true)
-		if (cipher = "")
-				return ""
-
-		cipher.Size := cipher.UsedSize
-		return KL_ENC_MARKER . KL_ENC_SEPARATOR . ivHex . KL_ENC_SEPARATOR . CryptoBase64Encode(cipher)
+		return MetricsFilters.never_clear ? _KL_Enc_EncryptV1(plaintext) : plaintext
 }
 
 ; Decrypts one stored value. A value that is not an envelope is returned
@@ -270,15 +229,8 @@ KL_Enc_Decrypt(value, quiet := false) {
 				return value
 
 		rest   := SubStr(value, StrLen(KL_ENC_MARKER) + StrLen(KL_ENC_SEPARATOR) + 1)
-		sepPos := InStr(rest, KL_ENC_SEPARATOR)
-		if (!sepPos)
-				return ""
-		ivHex := SubStr(rest, 1, sepPos - 1)
-		b64   := SubStr(rest, sepPos + StrLen(KL_ENC_SEPARATOR))
-		; Match the shared codec's unwrap contract before native key work or hex
-		; conversion: a corrupt stored IV is a refused envelope, not an exception.
-		if (StrLen(ivHex) != KL_ENC_IV_BYTES * 2 || !RegExMatch(ivHex, "\A[0-9a-fA-F]+\z"))
-				return ""
+		ivHex  := SubStr(rest, 1, KL_ENC_IV_BYTES * 2)
+		b64    := SubStr(rest, StrLen(ivHex) + StrLen(KL_ENC_SEPARATOR) + 1)
 
 		key := _KL_Enc_EnsureKey()
 		if (key = "") {
@@ -310,23 +262,33 @@ KL_Enc_SetMachineIdOverride(id) {
 }
 
 ; Seals one value as a version 2 envelope under the vault's folder key.
-; @return {String} The envelope, or "" (the caller drops the row).
+; @throws {Error} When it cannot be sealed.
 _KL_Enc_EncryptV2(plaintext) {
-		if (KL_VAULT_State != "unlocked") {
-				LoggerError("Keystats", "The metrics vault is locked on this device ({1}) - refusing to store typed text.",
-						KL_VAULT_LockedReason)
-				return ""
-		}
-		; A random IV: the version 1 hash of the row id repeats when a row is
-		; written again with another text (vault_keyring.lua, RATIONALE 7).
+		encoded := _KL_Enc_Aes(KL_VAULT_FolderKey, plaintext, &ivHex)
+		return KL_Vault_Wrap(KL_VAULT_FolderId, ivHex, encoded, KL_Vault_MacKeyFor(KL_VAULT_FolderId))
+}
+
+; Seals one value as a version 1 envelope, under the former key.
+_KL_Enc_EncryptV1(plaintext) {
+		key := _KL_Enc_EnsureKey()
+		if (key = "")
+				throw Error("A text could not be sealed, and may not be written in clear.")
+		encoded := _KL_Enc_Aes(key, plaintext, &ivHex)
+		return KL_ENC_MARKER . KL_ENC_SEPARATOR . ivHex . KL_ENC_SEPARATOR . encoded
+}
+
+; Encrypts one text under a random IV: the former hash of the row id repeats when a
+; row is written again with another text (vault_keyring.lua, RATIONALE 7).
+; @return String The ciphertext in Base64; ivHex receives the IV.
+_KL_Enc_Aes(key, plaintext, &ivHex) {
 		iv := CryptoRandomBytes(KL_ENC_IV_BYTES)
 		data := _KL_Enc_Utf8Buffer(plaintext)
-		cipher := CryptoAesCbc(KL_VAULT_FolderKey, iv, data.Ptr, data.UsedSize, true)
-		if (cipher = "")
-				return ""
+		cipher := CryptoAesCbc(key, iv, data.Ptr, data.UsedSize, true)
+		if !(cipher is Buffer)
+				throw OSError(0, -1, "AES refused")
 		cipher.Size := cipher.UsedSize
-		return KL_Vault_Wrap(KL_VAULT_FolderId, KL_Vault_Hex(iv), CryptoBase64Encode(cipher),
-				KL_Vault_MacKeyFor(KL_VAULT_FolderId))
+		ivHex := KL_Vault_Hex(iv)
+		return CryptoBase64Encode(cipher)
 }
 
 ; Opens one version 2 envelope; "" when its MAC fails or its key is not here.

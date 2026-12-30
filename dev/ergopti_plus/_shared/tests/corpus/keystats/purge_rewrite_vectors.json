@@ -1,0 +1,842 @@
+{
+	"_description": "What of a device's data.sql stays when a purge rewrites it (maintainer decision 2026-12-26). Each case gives the file in append order (batches with their offsets, day rollover markers, entries outside a batch), every purge the device knows, and whether the device is registered as Linux; « stays » answers item by item, a batch with its header and each entry. A dropped unparsable entry has no readable predecessor later than every purge. Replayed by M.ledger_survivors of metrics/engine/maintenance.lua; macOS and Windows replay the same cases.",
+	"cases": [
+		{
+			"name": "a UTC row is held against the UTC instant",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 4
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 09:59:59.999",
+							"utc_offset_min": 60
+						},
+						{
+							"ts": "2026-12-26 10:00:00.000",
+							"utc_offset_min": 60
+						},
+						{
+							"ts": "2026-12-26 10:00:00.001",
+							"utc_offset_min": 60
+						},
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [false, false, true, true]
+				}
+			]
+		},
+		{
+			"name": "an older macOS or Windows row is held against the tombstone's local time",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 4
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 10:30:00.000"
+						},
+						{
+							"ts": "2026-12-26 11:00:00.000"
+						},
+						{
+							"ts": "2026-12-26 11:00:00.001"
+						},
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [false, false, true, true]
+				}
+			]
+		},
+		{
+			"name": "a tombstone with its offset gives the local time as ts plus that offset",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000",
+					"utc_offset_min": 60
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 2
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 11:59:59.000"
+						},
+						{
+							"ts": "2026-12-26 12:00:00.001"
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [false, true]
+				}
+			]
+		},
+		{
+			"name": "every Linux row is held against the UTC instant",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 3
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 09:00:00.000"
+						},
+						{
+							"ts": "2026-12-26 10:30:00.000"
+						},
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [false, true, true]
+				}
+			]
+		},
+		{
+			"name": "a batch straddling the instant keeps its surviving rows, an emptied one goes",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 2
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 08:00:00.000",
+							"utc_offset_min": 60
+						},
+						{
+							"ts": "2026-12-26 08:30:00.000",
+							"utc_offset_min": 60
+						}
+					]
+				},
+				{
+					"batch": {
+						"from": 2,
+						"to": 4
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 09:00:00.000",
+							"utc_offset_min": 60
+						},
+						{
+							"ts": "2026-12-26 10:30:00.000",
+							"utc_offset_min": 60
+						}
+					]
+				},
+				{
+					"batch": {
+						"from": 4,
+						"to": 5
+					},
+					"entries": [
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": false,
+					"entries": [false, false]
+				},
+				{
+					"batch": true,
+					"entries": [false, true]
+				},
+				{
+					"batch": true,
+					"entries": [true]
+				}
+			]
+		},
+		{
+			"name": "the tombstone's own batch drops the older rows it holds",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 3
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 09:00:00.000"
+						},
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						},
+						{
+							"ts": "2026-12-26 10:00:00.001"
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [false, true, true]
+				}
+			]
+		},
+		{
+			"name": "a file holding only purged rows keeps the newest consumed position, empty",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 1
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 08:00:00.000",
+							"utc_offset_min": 60
+						}
+					]
+				},
+				{
+					"rollover": true
+				},
+				{
+					"batch": {
+						"from": 1,
+						"to": 2
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 09:00:00.000",
+							"utc_offset_min": 60
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": false,
+					"entries": [false]
+				},
+				true,
+				{
+					"batch": true,
+					"entries": [false]
+				}
+			]
+		},
+		{
+			"name": "a file written entirely after the purge stays whole",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 1
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 10:30:00.000"
+						}
+					]
+				},
+				{
+					"rollover": true
+				},
+				{
+					"batch": {
+						"from": 1,
+						"to": 2
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 11:00:00.000"
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [true]
+				},
+				true,
+				{
+					"batch": true,
+					"entries": [true]
+				}
+			]
+		},
+		{
+			"name": "a day rollover goes with the batch after it",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 1
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 11:00:00.000"
+						}
+					]
+				},
+				{
+					"rollover": true
+				},
+				{
+					"batch": {
+						"from": 1,
+						"to": 2
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 09:00:00.000"
+						}
+					]
+				},
+				{
+					"rollover": true
+				},
+				{
+					"batch": {
+						"from": 2,
+						"to": 3
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 11:30:00.000"
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [true]
+				},
+				false,
+				{
+					"batch": false,
+					"entries": [false]
+				},
+				true,
+				{
+					"batch": true,
+					"entries": [true]
+				}
+			]
+		},
+		{
+			"name": "only the newest tombstone of the file stays, and rows are held against it",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				},
+				{
+					"ts": "2026-12-26 13:00:00.000",
+					"utc": "2026-12-26 12:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 4
+					},
+					"entries": [
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						},
+						{
+							"ts": "2026-12-26 11:00:00.000"
+						},
+						{
+							"tombstone": {
+								"ts": "2026-12-26 13:00:00.000",
+								"utc": "2026-12-26 12:00:00.000"
+							}
+						},
+						{
+							"ts": "2026-12-26 12:30:00.000"
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [false, false, true, true]
+				}
+			]
+		},
+		{
+			"name": "a sibling's newer purge, not in this file, erases rows written after this file's own",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				},
+				{
+					"ts": "2026-12-26 13:00:00.000",
+					"utc": "2026-12-26 12:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 3
+					},
+					"entries": [
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						},
+						{
+							"ts": "2026-12-26 11:00:00.000"
+						},
+						{
+							"ts": "2026-12-26 12:00:00.001"
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [true, false, true]
+				}
+			]
+		},
+		{
+			"name": "an unparsable entry after the newest tombstone stays, one before it goes",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 4
+					},
+					"entries": [
+						{
+							"unparsable": true
+						},
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						},
+						{
+							"unparsable": true
+						},
+						{
+							"ts": "2026-12-26 12:00:00.000"
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [false, true, true, true]
+				}
+			]
+		},
+		{
+			"name": "an unparsable entry after an old tombstone goes when a sibling purged since",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				},
+				{
+					"ts": "2026-12-26 13:00:00.000",
+					"utc": "2026-12-26 12:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 2
+					},
+					"entries": [
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						},
+						{
+							"unparsable": true
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [true, false]
+				}
+			]
+		},
+		{
+			"name": "an unparsable entry after a row later than every purge stays",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				},
+				{
+					"ts": "2026-12-26 13:00:00.000",
+					"utc": "2026-12-26 12:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 3
+					},
+					"entries": [
+						{
+							"tombstone": {
+								"ts": "2026-12-26 11:00:00.000",
+								"utc": "2026-12-26 10:00:00.000"
+							}
+						},
+						{
+							"ts": "2026-12-26 12:30:00.000"
+						},
+						{
+							"unparsable": true
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [true, true, true]
+				}
+			]
+		},
+		{
+			"name": "an unparsable entry follows the readable row before it, across batches",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 1
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 09:00:00.000"
+						}
+					]
+				},
+				{
+					"unparsable": true
+				},
+				{
+					"batch": {
+						"from": 1,
+						"to": 2
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 11:00:00.000"
+						}
+					]
+				},
+				{
+					"unparsable": true
+				}
+			],
+			"stays": [
+				{
+					"batch": false,
+					"entries": [false]
+				},
+				false,
+				{
+					"batch": true,
+					"entries": [true]
+				},
+				true
+			]
+		},
+		{
+			"name": "an unparsable entry with nothing readable before it goes",
+			"linux": false,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"unparsable": true
+				},
+				{
+					"batch": {
+						"from": 0,
+						"to": 1
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 12:00:00.000"
+						}
+					]
+				}
+			],
+			"stays": [
+				false,
+				{
+					"batch": true,
+					"entries": [true]
+				}
+			]
+		},
+		{
+			"name": "without a purge every row stays",
+			"linux": false,
+			"purges": [],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 2
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 01:00:00.000"
+						},
+						{
+							"ts": "2026-12-26 02:00:00.000",
+							"utc_offset_min": 60
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [true, true]
+				}
+			]
+		},
+		{
+			"name": "a day rollover with no batch after it stays",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 1
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 11:00:00.000"
+						}
+					]
+				},
+				{
+					"rollover": true
+				}
+			],
+			"stays": [
+				{
+					"batch": true,
+					"entries": [true]
+				},
+				true
+			]
+		},
+		{
+			"name": "the newest position is the last batch written, whose offsets restarted with the day",
+			"linux": true,
+			"purges": [
+				{
+					"ts": "2026-12-26 11:00:00.000",
+					"utc": "2026-12-26 10:00:00.000"
+				}
+			],
+			"items": [
+				{
+					"batch": {
+						"from": 0,
+						"to": 9
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 08:00:00.000"
+						}
+					]
+				},
+				{
+					"rollover": true
+				},
+				{
+					"batch": {
+						"from": 0,
+						"to": 2
+					},
+					"entries": [
+						{
+							"ts": "2026-12-26 09:00:00.000"
+						}
+					]
+				}
+			],
+			"stays": [
+				{
+					"batch": false,
+					"entries": [false]
+				},
+				true,
+				{
+					"batch": true,
+					"entries": [false]
+				}
+			]
+		}
+	]
+}

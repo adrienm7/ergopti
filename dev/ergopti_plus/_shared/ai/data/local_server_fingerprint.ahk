@@ -69,8 +69,7 @@ LocalServerFingerprintParse(Root, Order) {
 		Server := Servers.Get(Id, 0)
 		if !(Server is Map)
 			continue
-		Address := Server.Get("base_url", 0)
-		Group := (Address is String) && Groups.Has(Address) ? Groups[Address] : 0
+		Group := Groups.Get(Server.Get("base_url", 0), 0)
 		if (Group is Array) && Group.Length > 1 {
 			Rule := 0
 			if Server.Has("fingerprint") {
@@ -83,19 +82,29 @@ LocalServerFingerprintParse(Root, Order) {
 			Errors.Push(Id . ".fingerprint is declared on an address no other row shares")
 		}
 	}
-	; Two rows of one address with the same rule could never be told apart
+	; Two rows of one address with the same rule could never be told apart.
+	; Every repeat is found before any rule is cleared: clearing on the way
+	; left a third copy with nothing to be compared with, and it kept its rule.
+	Repeated := Map()
+	Repeated.CaseSense := true
 	for Id, Identity in Identities {
+		Mine := Identity["rule"]
+		First := ""
 		for Other in Identity["group"] {
-			Mine := Identity["rule"]
 			Theirs := Identities.Has(Other) ? Identities[Other]["rule"] : 0
 			if StrCompare(Other, Id, true) < 0 && (Mine is Map) && (Theirs is Map)
-					&& Mine["model_field"] == Theirs["model_field"] && Mine["equals"] == Theirs["equals"] {
-				Errors.Push(Id . ".fingerprint repeats the one of " . Other)
-				Identity["rule"] := 0
-				Identities[Other]["rule"] := 0
-			}
+					&& Mine["model_field"] == Theirs["model_field"] && Mine["equals"] == Theirs["equals"]
+					&& (First == "" || StrCompare(Other, First, true) < 0)
+				First := Other
+		}
+		if First != "" {
+			Errors.Push(Id . ".fingerprint repeats the one of " . First)
+			Repeated[Id] := true
+			Repeated[First] := true
 		}
 	}
+	for Id in Repeated
+		Identities[Id]["rule"] := 0
 	return Map("identities", Identities, "errors", _LocalServerFingerprintSorted(Errors))
 }
 
@@ -103,7 +112,7 @@ _LocalServerFingerprintSorted(Texts) {
 	Joined := ""
 	for Text in Texts
 		Joined .= (A_Index > 1 ? "`n" : "") . Text
-	return Joined == "" ? [] : StrSplit(Sort(Joined, "C"), "`n")
+	return StrSplit(Sort(Joined, "C"), "`n")
 }
 
 
@@ -129,11 +138,8 @@ LocalServerFingerprintIdentify(Body, Id, Identities) {
 	if !(Identity is Map)
 		return Map("server", "", "decision","unshared")
 	Root := 0
-	if Body is String {
-		try Root := JsonParse(Body)
-		catch
-			Root := 0
-	}
+	; What is not a JSON text is refused with the listings that hold no data
+	try Root := JsonParse(Body)
 	if !(Root is Map) || !(Root.Get("data", 0) is Array)
 		return Map("server", "", "decision","invalid")
 	Found := ""

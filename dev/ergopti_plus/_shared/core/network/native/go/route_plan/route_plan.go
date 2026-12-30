@@ -47,7 +47,7 @@ var (
 // routeHost lowercases a DNS host and drops one trailing dot.
 func routeHost(host string) (string, bool) {
 	host = strings.ToLower(strings.TrimSuffix(host, "."))
-	if host == "" || len(host) > 253 || !routeHostPattern.MatchString(host) || strings.Contains(host, "..") {
+	if len(host) > 253 || !routeHostPattern.MatchString(host) || strings.Contains(host, "..") {
 		return "", false
 	}
 	return host, true
@@ -121,7 +121,7 @@ func (p *RoutePlan) NoProxy() string {
 // or a closed refusal: a downgrade or malformed target is invalid, a host the
 // plan never looked up is refused because its route is unknown.
 func (p *RoutePlan) Redirect(target string) (string, string) {
-	if strings.ContainsAny(target, "\\ \t\r\n") || strings.IndexFunc(target, func(r rune) bool { return r < 32 || r == 127 }) >= 0 {
+	if strings.ContainsAny(target, "\\ \t\r\n") {
 		return "", RoutePlanInvalid
 	}
 	parsed, err := url.Parse(target)

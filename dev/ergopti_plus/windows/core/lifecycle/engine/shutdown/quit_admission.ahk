@@ -148,7 +148,7 @@ QuitRequest_Run(Ports) {
 	global _QuitRequestWaiting
 	if _QuitRequestWaiting {
 		; A second click during the wait: the first one still owns the exit.
-		_QuitRequest_Refuse(Ports, QuitAdmission_Decide(Map("owner_available", 1, "exit_pending", 1,
+		_QuitRequest_Tell(Ports, QuitAdmission_Decide(Map("owner_available", 1, "exit_pending", 1,
 			"reload_pending", 0, "writer_active", 0, "publication_pending", 0)))
 		return true
 	}
@@ -173,11 +173,16 @@ _QuitRequest_Start(Ports, Decision) {
 	return QuitRequest_ExitReturned(Ports["retry_owned"], Ports["notify"])
 }
 
-; Logs a refusal, then tells the user. A deferral that expired was already logged
-; with its bound.
+; Ends a request that was refused: the next click may start another.
 _QuitRequest_Refuse(Ports, Decision) {
 	global _QuitRequestWaiting
 	_QuitRequestWaiting := false
+	_QuitRequest_Tell(Ports, Decision)
+}
+
+; Logs a refusal, then tells the user. A deferral that expired was already logged
+; with its bound.
+_QuitRequest_Tell(Ports, Decision) {
 	if !Decision.Get("timed_out", false)
 		Ports["warn"].Call(Decision["message"])
 	Ports["notify"].Call()

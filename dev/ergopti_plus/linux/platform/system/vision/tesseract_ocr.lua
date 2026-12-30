@@ -3,10 +3,10 @@
 --- ==============================================================================
 --- MODULE: Tesseract OCR (Linux)
 --- DESCRIPTION:
---- Recognises the text of a screen vision image, or of an image file, with the
+--- Recognizes the text of a screen vision image, or of an image file, with the
 --- tesseract command, and returns the words with their boxes
 --- ({ergoptia.docs}/design/screen-vision.md). Tesseract is an optional dependency: when it
---- is missing, availability() says so with a reason and the callers grey their
+--- is missing, availability() says so with a reason and the callers gray their
 --- text options; image matching never needs it.
 ---
 --- FEATURES & RATIONALE:
@@ -163,14 +163,18 @@ end
 function M.write_pgm(image, path)
 	local handle, open_error = io.open(path, "wb")
 	if not handle then return false, open_error end
-	handle:write(string.format("P5\n%d %d\n255\n", image.width, image.height))
+	local written, write_error = handle:write(string.format("P5\n%d %d\n255\n", image.width, image.height))
 	local chunk, pixels = {}, image.pixels
 	local row_bytes = image.width
 	for row = 0, image.height - 1 do
+		if not written then break end
 		for col = 1, row_bytes do chunk[col] = string.char(pixels[row * row_bytes + col]) end
-		handle:write(table.concat(chunk, "", 1, row_bytes))
+		written, write_error = handle:write(table.concat(chunk, "", 1, row_bytes))
 	end
-	handle:close()
+	-- A full disk may show only when the buffered bytes are flushed.
+	local closed, close_error = handle:close()
+	if not written then return false, write_error end
+	if not closed then return false, close_error end
 	return true
 end
 
@@ -208,7 +212,7 @@ function M.load_languages(callback)
 	if not handle then callback(nil, reason) end
 end
 
---- Recognises the text of an image file.
+--- Recognizes the text of an image file.
 --- @param path string
 --- @param options table { layout = "sparse"|"block", locale = string }
 --- @param callback function (words|nil, reason)
@@ -228,7 +232,7 @@ function M.recognize_file(path, options, callback, on_settled)
 			callback(nil, "ocr_language_missing")
 			return
 		end
-		Logger.start(LOG, "Recognising text (%s layout, %s).", options.layout, languages)
+		Logger.start(LOG, "Recognizing text (%s layout, %s).", options.layout, languages)
 		local handle, refusal = ShellRunner.run_async(SystemCommands.path("tesseract"),
 			{ path, "stdout", "-l", languages, "--psm", psm, "tsv" },
 			{ timeout_ms = Timings.ms("screen_vision", "ocr_timeout_ms"),
@@ -240,7 +244,7 @@ function M.recognize_file(path, options, callback, on_settled)
 					return
 				end
 				local words = M.parse_tsv(result.stdout or "")
-				Logger.success(LOG, "Text recognised: %d word(s).", #words)
+				Logger.success(LOG, "Text recognized: %d word(s).", #words)
 				callback(words)
 			end)
 		if not handle then
@@ -251,7 +255,7 @@ function M.recognize_file(path, options, callback, on_settled)
 	end)
 end
 
---- Recognises the text of a screen vision image.
+--- Recognizes the text of a screen vision image.
 --- @param image table
 --- @param options table As recognize_file.
 --- @param callback function (words|nil, reason)

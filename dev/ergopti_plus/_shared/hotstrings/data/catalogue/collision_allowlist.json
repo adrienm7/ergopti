@@ -1,6 +1,63 @@
 {
 	"$comment": "Intended overrides in the shipped hotstring data: one case-folded trigger and completion kind registered by several sections with different outputs. tools/test/test-hotstring-catalogue-collisions.cjs fails on any override missing here and on any entry here that no longer occurs. trigger, winner and losers are the collision report's, reason its deciding step (priority, personal or order), why the decision. masks lists the entries whose output is exactly their trigger, each by trigger and section label with why it must type itself back: the same gate fails on any other identity entry, on a listed mask that no longer occurs, and on any entry that only drops its ★.",
-	"entries": [],
+	"entries": [
+		{
+			"trigger": "t'e",
+			"winner": "french_autocorrection.elision",
+			"losers": ["french_autocorrection.minus_apostrophe"],
+			"reason": "order",
+			"why": "At the start of a word this is the pronoun (« t'en », « t'inquiète », « t'offrir »); inside one it is the inversion hyphen (« vat'elle » > « vat-elle »). The first is a word-start rule, so both apply."
+		},
+		{
+			"trigger": "t'i",
+			"winner": "french_autocorrection.elision",
+			"losers": ["french_autocorrection.minus_apostrophe"],
+			"reason": "order",
+			"why": "At the start of a word this is the pronoun (« t'en », « t'inquiète », « t'offrir »); inside one it is the inversion hyphen (« vat'elle » > « vat-elle »). The first is a word-start rule, so both apply."
+		},
+		{
+			"trigger": "t'o",
+			"winner": "french_autocorrection.elision",
+			"losers": ["french_autocorrection.minus_apostrophe"],
+			"reason": "order",
+			"why": "At the start of a word this is the pronoun (« t'en », « t'inquiète », « t'offrir »); inside one it is the inversion hyphen (« vat'elle » > « vat-elle »). The first is a word-start rule, so both apply."
+		},
+		{
+			"trigger": "s',",
+			"winner": "french_autocorrection.elision",
+			"losers": ["french_autocorrection.minus_apostrophe"],
+			"reason": "order",
+			"why": "At the start of a word this is the pronoun (« s'mettre », « s'tenir »); after a letter it is a hyphen (« puis'je » > « puis-je »). The first is a word-start rule, so both apply."
+		},
+		{
+			"trigger": "s'j",
+			"winner": "french_autocorrection.elision",
+			"losers": ["french_autocorrection.minus_apostrophe"],
+			"reason": "order",
+			"why": "At the start of a word this is the pronoun (« s'mettre », « s'tenir »); after a letter it is a hyphen (« puis'je » > « puis-je »). The first is a word-start rule, so both apply."
+		},
+		{
+			"trigger": "s'm",
+			"winner": "french_autocorrection.elision",
+			"losers": ["french_autocorrection.minus_apostrophe"],
+			"reason": "order",
+			"why": "At the start of a word this is the pronoun (« s'mettre », « s'tenir »); after a letter it is a hyphen (« puis'je » > « puis-je »). The first is a word-start rule, so both apply."
+		},
+		{
+			"trigger": "s'n",
+			"winner": "french_autocorrection.elision",
+			"losers": ["french_autocorrection.minus_apostrophe"],
+			"reason": "order",
+			"why": "At the start of a word this is the pronoun (« s'mettre », « s'tenir »); after a letter it is a hyphen (« puis'je » > « puis-je »). The first is a word-start rule, so both apply."
+		},
+		{
+			"trigger": "s't",
+			"winner": "french_autocorrection.elision",
+			"losers": ["french_autocorrection.minus_apostrophe"],
+			"reason": "order",
+			"why": "At the start of a word this is the pronoun (« s'mettre », « s'tenir »); after a letter it is a hyphen (« puis'je » > « puis-je »). The first is a word-start rule, so both apply."
+		}
+	],
 	"masks": [
 		{
 			"trigger": "broide",

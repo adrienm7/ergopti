@@ -138,6 +138,7 @@ function M.with_session(options, body)
 	}
 	package.loaded["layouts.adapters.xkb_capture"] = options.capture or capture
 	package.loaded["hotstrings.engine.device_finder"] = {
+		set_keyboards_apart = function(ids) package.loaded["hotstrings.engine.device_finder"].apart = ids end,
 		find_devices = function()
 			local found = {}; for _, id in ipairs(options.source_ids or { "a", "b" }) do found[#found + 1] = paths[id] end
 			return found, {}

@@ -25,4 +25,4 @@ module there.
 
 ## Shared constants
 
-`_shared/core/ui/data/tooltip/constants.toml` — colours and geometry; `_shared/core/ui/data/tooltip/tint.js` — parity gate with Windows.
+`_shared/core/ui/data/tooltip/constants.toml` — colors and geometry; `_shared/core/ui/data/tooltip/tint.js` — parity gate with Windows.

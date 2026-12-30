@@ -50,15 +50,9 @@ class TerminalOutputConsumer {
 				this.Attempt := LLM_NavEventOwner_BeginTerminalOutputAttempt(this.Handle)
 				if !(this.Attempt is Map)
 					return false
-				try this.Accepted := this.Emitter.Call(this.Attempt)
-				catch as Err {
-					this.Blocked := true
-					throw Err
-				}
-				if !(this.Accepted is Integer) || this.Accepted < 0 || this.Accepted > this.Attempt["unit_count"] {
-					this.Blocked := true
+				this.Accepted := this.Emitter.Call(this.Attempt)
+				if !(this.Accepted is Integer) || this.Accepted < 0 || this.Accepted > this.Attempt["unit_count"]
 					throw ValueError("The emitter did not return an exact accepted prefix.")
-				}
 			}
 			if !LLM_NavEventOwner_AcknowledgeTerminalOutput(this.Handle, this.Attempt, this.Accepted)
 				return false
@@ -69,8 +63,9 @@ class TerminalOutputConsumer {
 				return this.Retired
 			}
 			return false
-		} catch as Err {
-			; A malformed post-emission receipt cannot be repaired by mutating it back.
+		} catch Any as Err {
+			; Whatever raised, the sender included: what was typed is unknown, and a
+			; malformed post-emission receipt cannot be repaired by mutating it back.
 			this.Blocked := true
 			throw Err
 		} finally {
@@ -108,7 +103,7 @@ class TerminalOutputPacketConsumer extends TerminalOutputConsumer {
 			if IsObject(Record) && !this.Retired
 				_LLM_TerminalOutputRequireRecord(OriginalHandle, Record, Authority)
 			return Result
-		} catch as Err {
+		} catch Any as Err {
 			this.Blocked := true
 			if IsObject(Record) && (this.Handle != OriginalHandle
 					|| !_LLM_TerminalOutputBindingCurrent(OriginalHandle, Record)
@@ -131,7 +126,7 @@ class TerminalOutputPacketConsumer extends TerminalOutputConsumer {
 			if IsObject(Record) && !this.Retired
 				_LLM_TerminalOutputRequireRecord(OriginalHandle, Record, Authority)
 			return Result
-		} catch as Err {
+		} catch Any as Err {
 			this.Blocked := true
 			if IsObject(Record) && (this.Handle != OriginalHandle
 					|| !_LLM_TerminalOutputBindingCurrent(OriginalHandle, Record)
@@ -153,7 +148,7 @@ class TerminalOutputPacketConsumer extends TerminalOutputConsumer {
 			_LLM_TerminalOutputRequireRecord(OriginalHandle, Record, Authority)
 			if this.Handle != OriginalHandle || this.Attempt != Attempt
 				throw ValueError("Serialization changed the original consumer identity.")
-		} catch as Err {
+		} catch Any as Err {
 			if this.Handle != OriginalHandle || this.Attempt != Attempt
 					|| !_LLM_TerminalOutputAuthorityCurrent(Authority, Record)
 				_LLM_TerminalOutputMarkUnknown(Record, Authority)
@@ -172,7 +167,7 @@ class TerminalOutputPacketConsumer extends TerminalOutputConsumer {
 				throw ValueError("Packet delivery did not retain an exact owned accepted prefix.")
 			LLM_NavEventOwner_ValidateTerminalOutputPackets(OriginalHandle, Receipt, Authority)
 			return Accepted
-		} catch as Err {
+		} catch Any as Err {
 			_LLM_TerminalOutputMarkUnknown(Record, Authority)
 			throw Err
 		} finally {
@@ -212,7 +207,7 @@ LLM_NavEventOwner_PlanTerminalOutput(Token, State, Port := 0) {
 				Snapshot["sequence"], Text, Length, Key)
 			: _LLM_TerminalOutputNativePlan(Owner,
 				Token, Snapshot["sequence"], Text, Length, Key)
-		catch as Err {
+		catch Any as Err {
 			_LLM_TerminalOutputUnknown := _LLM_TerminalOutputUnknownKey(
 				Owner, Token, Snapshot["sequence"], Key)
 			throw Err
@@ -272,15 +267,15 @@ LLM_NavEventOwner_BeginTerminalOutputAttempt(Handle) {
 		try Status := HasMethod(Fn, "Call")
 			? Fn.Call(Record["owner"], Key, Units, 2048, Count, Attempt)
 			: _LLM_TerminalOutputNativeBegin(Record["owner"], Key, Units, Count, Attempt)
-		catch as Err {
+		catch Any as Err {
 			_LLM_TerminalOutputMarkUnknown(Record, Authority)
-			Record["unknown"] := true, Record["pending"] := true
+			Record["pending"] := true
 			Record["attempt_id"] := Attempt.Size >= 8 ? NumGet(Attempt, 0, "UInt64") : 0
 			Record["attempt_count"] := Record["unit_count"] - Record["accepted"]
 			throw Err
 		}
 		try _LLM_TerminalOutputRequireRecord(Handle, Record, Authority)
-		catch as Err {
+		catch Any as Err {
 			Record["pending"] := true
 			throw Err
 		}
@@ -303,7 +298,7 @@ LLM_NavEventOwner_BeginTerminalOutputAttempt(Handle) {
 				throw ValueError("The output attempt identity or suffix count is invalid.")
 			Decoded := _LLM_TerminalOutputDecodeUnits(Units, Record,
 				Record["accepted"], Record["attempt_count"])
-		} catch as Err {
+		} catch Any as Err {
 			Record["unknown"] := true
 			throw Err
 		}
@@ -342,7 +337,7 @@ LLM_NavEventOwner_AcknowledgeTerminalOutput(Handle, Attempt, Accepted) {
 			? Fn.Call(Record["owner"], Key, Record["attempt_id"], Accepted)
 			: _LLM_TerminalOutputNativeAcknowledge(Record["owner"], Key,
 				Record["attempt_id"], Accepted)
-		catch as Err {
+		catch Any as Err {
 			_LLM_TerminalOutputMarkUnknown(Record, Authority)
 			throw Err
 		}
@@ -416,13 +411,13 @@ _LLM_TerminalOutputRecord(Handle) {
 	if !(Handle is Map) || !_LLM_TerminalOutputRecords.Has(ObjPtr(Handle))
 		return 0
 	Record := _LLM_TerminalOutputRecords[ObjPtr(Handle)]
-	if !(Record is Map) || !(Record.Get("record_id", 0) is Integer) || Record["record_id"] != ObjPtr(Record)
+	if !(Record is Map) || !(Record.Get("record_id", "") is Integer) || Record["record_id"] != ObjPtr(Record)
 		throw ValueError("The terminal custody registry changed its retained record instance.")
 	for Name in ["owner", "token", "sequence", "plan_id", "unit_count"]
 		if !Handle.Has(Name) || !(Handle[Name] is Integer) || Handle[Name] != Record[Name]
 			throw ValueError("The terminal custody handle changed its owned identity.")
-	if !(Handle.Get("delivery_enabled", 1) is Integer)
-			|| !(Handle.Get("cohort_complete", 1) is Integer)
+	if !(Handle.Get("delivery_enabled", "") is Integer)
+			|| !(Handle.Get("cohort_complete", "") is Integer)
 			|| Handle["delivery_enabled"] != 0 || Handle["cohort_complete"] != 0
 		throw ValueError("The terminal custody handle cannot authorize delivery.")
 	return Record
@@ -460,11 +455,11 @@ _LLM_TerminalOutputValidateAttempt(Record, Attempt) {
 	for Name in ["owner", "token", "sequence", "plan_id", "attempt_id"]
 		if !Attempt.Has(Name) || !(Attempt[Name] is Integer) || Attempt[Name] != Record[Name]
 			throw ValueError("The output attempt changed its immutable identity.")
-	if !(Attempt.Get("unit_count", -1) is Integer)
+	if !(Attempt.Get("unit_count", "") is Integer)
 			|| Attempt["unit_count"] != Record["attempt_count"]
 			|| Attempt["units"].Length != Record["attempt_count"]
-			|| !(Attempt.Get("delivery_enabled", 1) is Integer)
-			|| !(Attempt.Get("cohort_complete", 1) is Integer)
+			|| !(Attempt.Get("delivery_enabled", "") is Integer)
+			|| !(Attempt.Get("cohort_complete", "") is Integer)
 			|| Attempt["delivery_enabled"] != 0 || Attempt["cohort_complete"] != 0
 		throw ValueError("The output attempt has an invalid suffix or delivery guard.")
 	Names := ["vk", "scan", "utf16", "kind", "key_up", "repeat", "reserved"]
@@ -490,7 +485,7 @@ _LLM_TerminalOutputRetire(Record, Operation, Handle) {
 		Fn := _LLM_NavEventOwnerPortFn(Operation, Record["port"])
 		try Status := HasMethod(Fn, "Call") ? Fn.Call(Record["owner"], Key)
 			: _LLM_TerminalOutputNativeRetire(Record["owner"], Key, Operation)
-		catch as Err {
+		catch Any as Err {
 			_LLM_TerminalOutputMarkUnknown(Record, Authority)
 			throw Err
 		}
@@ -635,7 +630,7 @@ LLM_NavEventOwner_SerializeTerminalOutputAttempt(Handle, Attempt) {
 			? Fn.Call(Record["owner"], Key, Record["attempt_id"], Packets, 2048, Count)
 			: _LLM_TerminalOutputNativeSerialize(Record["owner"], Key,
 				Record["attempt_id"], Packets, Count)
-		catch as Err {
+		catch Any as Err {
 			_LLM_TerminalOutputMarkUnknown(Record, Authority)
 			throw Err
 		}
@@ -682,7 +677,7 @@ LLM_NavEventOwner_SerializeTerminalOutputAttempt(Handle, Attempt) {
 			Record["packet_private"] := OwnedBytes, Record["packet_public"] := PublicBytes
 			Record["packet_byte_count"] := ByteCount
 			return Receipt
-		} catch as Err {
+		} catch Any as Err {
 			_LLM_TerminalOutputMarkUnknown(Record, Authority)
 			throw Err
 		}
@@ -749,27 +744,23 @@ _LLM_TerminalOutputAuthorityCurrent(Authority, Record) {
 }
 
 /** Restores no ownership after an unregistered or foreign registry replacement. */
-_LLM_TerminalOutputRequireRecord(Handle, Record, Authority := 0) {
-	if !(Authority is Map)
-		Authority := _LLM_TerminalOutputCaptureAuthority(Handle, Record)
+_LLM_TerminalOutputRequireRecord(Handle, Record, Authority) {
 	try {
 		Current := _LLM_TerminalOutputRecord(Handle)
 		if !IsObject(Current) || Current != Record || Authority["handle"] != Handle
 				|| !_LLM_TerminalOutputAuthorityCurrent(Authority, Record)
 			throw ValueError("The callback replaced the original terminal record binding.")
 		return true
-	} catch as Err {
+	} catch Any as Err {
 		_LLM_TerminalOutputMarkUnknown(Record, Authority)
 		throw Err
 	}
 }
 
 /** Lost/mutated bindings retain the original private key and holder, never a successor. */
-_LLM_TerminalOutputMarkUnknown(Record, Authority := 0) {
+_LLM_TerminalOutputMarkUnknown(Record, Authority) {
 	global _LLM_TerminalOutputRecords, _LLM_TerminalOutputUnknown
 	Record["unknown"] := true
-	if !(Authority is Map)
-		Authority := _LLM_TerminalOutputCaptureAuthority(Record["handle"], Record)
 	Handle := Authority["handle"]
 	if !_LLM_TerminalOutputRecords.Has(ObjPtr(Handle))
 			|| _LLM_TerminalOutputRecords[ObjPtr(Handle)] != Record
@@ -844,7 +835,7 @@ LLM_NavEventOwner_ValidateTerminalOutputPackets(Handle, Receipt, Authority := 0)
 					!= NumGet(Record["packet_private"], A_Index - 1, "UChar")
 				throw ValueError("The caller changed an immutable native packet byte.")
 		return true
-	} catch as Err {
+	} catch Any as Err {
 		_LLM_TerminalOutputMarkUnknown(Record, Authority)
 		throw Err
 	}

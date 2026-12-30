@@ -114,7 +114,7 @@ class TypedWordMemory {
 
 	; Follows a Backspace the buffer was too short for.
 	Backspace() {
-		if (this.Kept == "" || this.Caret == "elsewhere")
+		if (this.Caret == "elsewhere")
 			return
 		if (this.Caret == "here") {
 			this.Kept := SubStr(this.Kept, 1, StrLen(this.Kept) - _TextTailCodeUnits(this.Kept, 1))
@@ -140,8 +140,6 @@ class TypedWordMemory {
 			return
 		}
 		Found := CaretWord_Last(Whole, Cut)
-		if (Text == "")
-			TypedMs := this.TypedMs
 		if (this.Caret == "here")
 			this.Drop()
 		if Found
@@ -151,7 +149,7 @@ class TypedWordMemory {
 	; @returns {String} The last word typed, "" when there is none.
 	Find(Text, Cut, TypedMs) {
 		Found := Text != "" && this.IsLive(TypedMs) ? CaretWord_Last(this.Joined(Text, Cut), Cut) : 0
-		if (!Found && this.Kept != "" && this.IsLive(this.TypedMs))
+		if (!Found && this.IsLive(this.TypedMs))
 			Found := CaretWord_Last(this.Kept, false)
 		return Found && Found.Length <= this.MaxChars ? Found.Word : ""
 	}
@@ -187,15 +185,17 @@ TypedWord_Leave(Caret) {
 	global _TypedWordMemory, TypedWordTick, TypedWordField, TypedWordConfirmed, TypedWordWithheld
 	if (TypedWordField == "off")
 		return
-	Text := Caret == "gone" ? "" : _TypedWord_PublicText(&Cut)
-	if (Caret == "gone")
+	if (Caret == "gone") {
 		_TypedWordMemory.Leave("", true, "unsure", 0)
-	else if (Caret == "word_deleted")
-		_TypedWordMemory.DeleteWord(Text, Cut, TypedWordTick)
-	else if (Caret == "new_line")
-		_TypedWordMemory.Leave(Text . "`n", Cut, "here", TypedWordTick)
-	else
-		_TypedWordMemory.Leave(Text, Cut, Caret, TypedWordTick)
+	} else {
+		Text := _TypedWord_PublicText(&Cut)
+		if (Caret == "word_deleted")
+			_TypedWordMemory.DeleteWord(Text, Cut, TypedWordTick)
+		else if (Caret == "new_line")
+			_TypedWordMemory.Leave(Text . "`n", Cut, "here", TypedWordTick)
+		else
+			_TypedWordMemory.Leave(Text, Cut, Caret, TypedWordTick)
+	}
 	TypedWordConfirmed := "", TypedWordWithheld := false
 	; An unread field is asked again with the next run of keys.
 	if (TypedWordField == "asked")
@@ -249,8 +249,6 @@ _TypedWord_PublicText(&Cut) {
 		Text := SubStr(HSE_Buffer, 1, StrLen(TypedWordConfirmed)) == TypedWordConfirmed ? TypedWordConfirmed : ""
 	if (HSE_PrivateAncestry != "" && Text != "") {
 		Cut := true
-		if (SubStr(HSE_PrivateAncestry, 1, StrLen(Text)) == Text)
-			return ""
 		if (SubStr(Text, 1, StrLen(HSE_PrivateAncestry)) == HSE_PrivateAncestry)
 			return SubStr(Text, StrLen(HSE_PrivateAncestry) + 1)
 		return ""

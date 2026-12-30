@@ -19,20 +19,17 @@ _CSTT_WriteConfig(Path, Body, Header := "[metrics]") {
 
 _CSTT_SaveRuntime() {
 	Filters := Map()
-	for Name in ["private_browsing", "secure_field", "system_auth", "encrypt"]
+	for Name in ["private_browsing", "secure_field", "system_auth"]
 		Filters[Name] := MetricsFilters.%Name%
 	return { Enabled: MetricsShortcuts.enabled, Filters: Filters,
-		Apps: MetricsFilters.disabled_apps, Cipher: KL_Enc_IsEnabled(),
-		RoiKnown: KLRoiPrivacy.canonical_known, Visible: WPMWidget.visible, Colors: WPMWidget.use_colors, Graph: WPMWidget.show_graph }
+		Apps: MetricsFilters.disabled_apps, Visible: WPMWidget.visible, Colors: WPMWidget.use_colors, Graph: WPMWidget.show_graph }
 }
 
 _CSTT_RestoreRuntime(Saved) {
-	KLRoiPrivacy.canonical_known := Saved.RoiKnown
 	MetricsShortcuts.enabled := Saved.Enabled
 	MetricsFilters.disabled_apps := Saved.Apps
 	for Name, Value in Saved.Filters
 		MetricsFilters.%Name% := Value
-	KL_Enc_SetEnabled(Saved.Cipher)
 	WPMWidget.visible := Saved.Visible
 	WPMWidget.use_colors := Saved.Colors
 	WPMWidget.show_graph := Saved.Graph
@@ -51,7 +48,7 @@ _CSTT_ActualValue(Key) {
 		return MetricsFilters.disabled_apps
 	Props := Map(ConfigLeaf.PRIVATE_FILTER_ENABLED, "private_browsing",
 		ConfigLeaf.SECURE_FILTER_ENABLED, "secure_field",
-		ConfigLeaf.SYSTEM_AUTH_FILTER_ENABLED, "system_auth", ConfigLeaf.ENCRYPT, "encrypt")
+		ConfigLeaf.SYSTEM_AUTH_FILTER_ENABLED, "system_auth")
 	Prop := Props[Key]
 	return MetricsFilters.%Prop%
 }
@@ -69,7 +66,6 @@ TestConfigShortcutsRejectsEveryInvalidScalarType() {
 			["private_filter_enabled", '""'],
 			["secure_filter_enabled", '""'],
 			["system_auth_filter_enabled", "-1"],
-			["encrypt", '"true"'],
 			["disabled_apps", '"chrome.exe"']
 		]
 		for Index, Fixture in Cases {
@@ -140,7 +136,7 @@ _CSTT_ValidTomlPrivacySettings() {
 	SavedEnabled := MetricsShortcuts.enabled
 	SavedApps := MetricsFilters.disabled_apps
 	SavedFilters := Map()
-	for Name in ["private_browsing", "secure_field", "system_auth", "encrypt"]
+	for Name in ["private_browsing", "secure_field", "system_auth"]
 		SavedFilters[Name] := MetricsFilters.%Name%
 	TestDir := A_Temp . "\ergopti_cs_grammar_" . A_TickCount . "_" . A_ScriptHwnd . "\"
 	DirCreate(TestDir)
@@ -189,7 +185,7 @@ _CSTT_SemanticPrivacySettings(Shape, Enabled) {
 	SavedEnabled := MetricsShortcuts.enabled
 	SavedApps := MetricsFilters.disabled_apps
 	SavedFilters := Map()
-	for Name in ["private_browsing", "secure_field", "system_auth", "encrypt"]
+	for Name in ["private_browsing", "secure_field", "system_auth"]
 		SavedFilters[Name] := MetricsFilters.%Name%
 	TestDir := A_Temp . "\ergopti_cs_semantic_" . A_TickCount . "_" . A_ScriptHwnd
 		. "_" . FixtureSequence . "\"
@@ -359,7 +355,6 @@ for Fixture in [
 	[ConfigLeaf.PRIVATE_FILTER_ENABLED, '"false"'],
 	[ConfigLeaf.SECURE_FILTER_ENABLED, '""'],
 	[ConfigLeaf.SYSTEM_AUTH_FILTER_ENABLED, "-1"],
-	[ConfigLeaf.ENCRYPT, '"true"'],
 	[ConfigLeaf.DISABLED_APPS, '"chrome.exe"'],
 	[ConfigLeaf.WPM_WIDGET_VISIBLE, '"true"'],
 	[ConfigLeaf.WPM_WIDGET_COLORS, '"true"'],

@@ -26,7 +26,7 @@ local function forbidden_bytes()
 	if type(bytes) ~= "table" or #bytes == 0 then return nil, "HTTP header policy is invalid" end
 	local result, count = {}, 0
 	for index, byte in pairs(bytes) do
-		if math.type(index) ~= "integer" or index < 1 or index > #bytes
+		if index > #bytes
 			or math.type(byte) ~= "integer" or byte < 0 or byte > 255 or result[byte] then
 			return nil, "HTTP header policy is invalid"
 		end

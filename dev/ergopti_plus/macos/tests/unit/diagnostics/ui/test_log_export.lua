@@ -71,6 +71,7 @@ local function run(folders, write_refusal)
 		logs_dir = function() return LOGS end,
 		default_logs_dir = function() return LOGS end,
 		home = function() return "/Users/tester" end,
+		redact = function(line) return line end,
 		now = function() return STAMP end,
 		copy = function(text) seen.copies[#seen.copies + 1] = text; return true end,
 		reveal = function(target, done) seen.reveals[#seen.reveals + 1] = target; done({ ok = true }) end,

@@ -48,6 +48,11 @@ if not ok_locale then locale = nil end
 -- ====================================
 
 local GROUP_NAME = "dynamichotstrings"
+
+--- The local day the date rules write, one reading for all its components.
+--- @return table day
+local function local_day() return os.date("*t") end
+
 local ResolutionOwner = require("hotstrings.engine.dynamic.resolution_owner").new(GROUP_NAME)
 
 local _km             = nil
@@ -296,16 +301,18 @@ local function interceptor(event, km_buffer, ctx)
 	-- We do NOT call keystats.log_hotstring here: the result may contain private
 	-- data (phone number, SSN, IBAN) whose plaintext must never reach the log.
 	_is_injecting = true
+	local space = type(_km.magic_key_space_after) == "function" and _km.magic_key_space_after(result) or ""
 
 	local ok, err = pcall(function()
 		if _km and type(_km.inject_dynamic) == "function" then
-			local injected = _km.inject_dynamic(n_back, result, function()
+			local text = result .. space
+			local injected = _km.inject_dynamic(n_back, text, function()
 				if km_utils and type(km_utils.emit_text) == "function" then
-					return km_utils.emit_text(result)
+					return km_utils.emit_text(text)
 				else
-					assert(SyntheticInput.emit_key_strokes(result),
+					assert(SyntheticInput.emit_key_strokes(text),
 						"dynamic fallback text could not be dispatched")
-					return #result, result
+					return #text, text
 				end
 			-- is_private = true for the same reason the comment above declines
 			-- log_hotstring: the result may be a phone number, an SSN or an IBAN.
@@ -317,6 +324,7 @@ local function interceptor(event, km_buffer, ctx)
 			end, "dynamic", true)
 			assert(injected == true,
 				"keymap rejected the dynamic replacement transaction")
+			if space ~= "" then _km.note_magic_key_space() end
 		else
 			-- The fallback still needs the keymap-owned replacement transaction;
 			-- independent action tags would return to keymap as user input.
@@ -605,7 +613,7 @@ end
 --- Builds the menu metadata without publishing it into the keymap registry.
 --- @return table[] sections
 local function build_sections()
-	local dates = SharedEngine.today_date_strings()
+	local dates = SharedEngine.today_date_strings(local_day)
 	local function loc(key) return locale and locale.get(key) or "" end
 	local desc_datefr = loc("dynamichotstrings.datefr")
 	if desc_datefr == "" then desc_datefr = "dt" .. _trigger .. " inserts current date ({date})" end
@@ -806,7 +814,7 @@ function M.start(keymap_module)
 	end
 
 	local rules_ok = run_start_step("shared date-rule registration", function()
-		require_void_commit("shared date-rule registration", SharedEngine.register_date_rules, _trigger)
+		require_void_commit("shared date-rule registration", SharedEngine.register_date_rules, _trigger, local_day)
 		return true
 	end)
 	if not rules_ok then

@@ -427,6 +427,15 @@
 			}
 		},
 		{
+			"id": "default_end_past_the_last_year",
+			"raw": "ACTIONS: [{\"type\":\"calendar\",\"title\":\"T\",\"start\":\"9999-12-31T23:30\"}]",
+			"expected": {
+				"actions": [],
+				"readable": true,
+				"rejected": 1
+			}
+		},
+		{
 			"id": "end_before_start",
 			"raw": "ACTIONS: [{\"type\":\"calendar\",\"title\":\"T\",\"start\":\"2026-10-01T14:00\",\"end\":\"2026-10-01T13:00\"}]",
 			"expected": {
@@ -602,7 +611,7 @@
 				"attendees": ["paul@example.com"],
 				"notes": "Ligne 1\nLigne 2 \\ fin"
 			},
-			"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Ergopti+//Agent//EN\r\nBEGIN:VEVENT\r\nUID:ergopti-1@local\r\nDTSTAMP:20260929T120500Z\r\nDTSTART:20261001T140000\r\nDTEND:20261001T153000\r\nSUMMARY:Réunion\\; budget\\, Q4\r\nLOCATION:Salle B\r\nDESCRIPTION:Ligne 1\\nLigne 2 \\\\ fin\r\nATTENDEE:mailto:paul@example.com\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+			"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Ergoptia//Agent//EN\r\nBEGIN:VEVENT\r\nUID:ergopti-1@local\r\nDTSTAMP:20260929T120500Z\r\nDTSTART:20261001T140000\r\nDTEND:20261001T153000\r\nSUMMARY:Réunion\\; budget\\, Q4\r\nLOCATION:Salle B\r\nDESCRIPTION:Ligne 1\\nLigne 2 \\\\ fin\r\nATTENDEE:mailto:paul@example.com\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
 		},
 		{
 			"id": "long_title_folds",
@@ -614,7 +623,7 @@
 				"start": "2026-10-02T09:00",
 				"end": "2026-10-02T10:00"
 			},
-			"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Ergopti+//Agent//EN\r\nBEGIN:VEVENT\r\nUID:u2\r\nDTSTAMP:20260929T120500Z\r\nDTSTART:20261002T090000\r\nDTEND:20261002T100000\r\nSUMMARY:Préparer la présentation trimestrielle avec l’équipe produit e\r\n t les responsables régionaux\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+			"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Ergoptia//Agent//EN\r\nBEGIN:VEVENT\r\nUID:u2\r\nDTSTAMP:20260929T120500Z\r\nDTSTART:20261002T090000\r\nDTEND:20261002T100000\r\nSUMMARY:Préparer la présentation trimestrielle avec l’équipe produit e\r\n t les responsables régionaux\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
 		},
 		{
 			"id": "task_due",
@@ -625,7 +634,7 @@
 				"title": "Appeler le garage",
 				"due": "2026-09-30T09:00"
 			},
-			"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Ergopti+//Agent//EN\r\nBEGIN:VTODO\r\nUID:u3\r\nDTSTAMP:20260929T120500Z\r\nDUE:20260930T090000\r\nSUMMARY:Appeler le garage\r\nEND:VTODO\r\nEND:VCALENDAR\r\n"
+			"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Ergoptia//Agent//EN\r\nBEGIN:VTODO\r\nUID:u3\r\nDTSTAMP:20260929T120500Z\r\nDUE:20260930T090000\r\nSUMMARY:Appeler le garage\r\nEND:VTODO\r\nEND:VCALENDAR\r\n"
 		},
 		{
 			"id": "task_no_due",
@@ -635,7 +644,7 @@
 				"type": "reminder",
 				"title": "Acheter du pain"
 			},
-			"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Ergopti+//Agent//EN\r\nBEGIN:VTODO\r\nUID:u4\r\nDTSTAMP:20260929T120500Z\r\nSUMMARY:Acheter du pain\r\nEND:VTODO\r\nEND:VCALENDAR\r\n"
+			"ics": "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Ergoptia//Agent//EN\r\nBEGIN:VTODO\r\nUID:u4\r\nDTSTAMP:20260929T120500Z\r\nSUMMARY:Acheter du pain\r\nEND:VTODO\r\nEND:VCALENDAR\r\n"
 		}
 	],
 	"mailto": [

@@ -20,9 +20,15 @@
 --- C declarations are the one state that outlives package.loaded: LuaJIT refuses
 --- to define a struct twice, so a module loaded again answered « this feature is
 --- missing » without a word. The same text declared again is therefore done.
+---
+--- A module the runner keeps also keeps its state. The logger's is put back: a file
+--- that raised its level hid the lines between two equal errors of a later one,
+--- which the logger then counted once.
 --- ==============================================================================
 
 local M = {}
+
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
 
 local function normalize(path)
 	if type(path) ~= "string" then return nil end
@@ -37,6 +43,7 @@ local function is_within(path, root)
 end
 
 local function resolves_inside_project(module_name, driver_root, shared_lua)
+	if DriverTests.loads(module_name) then return true end
 	if type(package.searchpath) ~= "function" then
 		error("package.searchpath is required for cross-file test isolation", 2)
 	end
@@ -97,6 +104,25 @@ local function accept_repeated_declarations()
 	end
 end
 
+--- Remembers how the kept logger was set.
+--- @param kept table The modules the runner keeps, by name.
+--- @return function restore Sets it back and forgets the lines it was folding.
+local function capture_logger(kept)
+	for name, logger in pairs(kept) do
+		if name:match("^core%.logger%.engine") and type(logger) == "table" and type(logger.set_level) == "function"
+			and type(logger.get_level) == "function" and type(logger.reset_dedup) == "function"
+			and type(logger.disable_repeat_collapsing) == "function" then
+			local level = logger.get_level()
+			return function()
+				logger.set_level(level)
+				logger.reset_dedup()
+				logger.disable_repeat_collapsing()
+			end
+		end
+	end
+	return function() end
+end
+
 --- Remembers the production modules a runner has loaded for its test files.
 --- @param driver_root string Absolute driver root.
 --- @param shared_lua string Absolute shared Lua root.
@@ -106,10 +132,12 @@ function M.capture(driver_root, shared_lua)
 	local kept = {}
 	for _, key in ipairs(M.production_modules(driver_root, shared_lua)) do kept[key] = package.loaded[key] end
 	local drop_test_modules = M.capture_test_library(driver_root, shared_lua)
+	local restore_logger = capture_logger(kept)
 	return function()
 		drop_test_modules()
 		for _, key in ipairs(M.production_modules(driver_root, shared_lua)) do package.loaded[key] = nil end
 		for key, module in pairs(kept) do package.loaded[key] = module end
+		restore_logger()
 	end
 end
 

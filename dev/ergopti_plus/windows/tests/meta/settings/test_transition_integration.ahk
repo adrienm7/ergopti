@@ -12,7 +12,6 @@
 ; 1. Assertions strip full-line comments so prose cannot create a false green.
 ; 2. Every migrated caller is enumerated; one hardened site cannot hide a twin.
 ; 3. Critical inheritance is rejected at the runtime and public UI boundaries.
-; 4. Reset intentions are structurally tied to the pure behavioural helper.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -115,17 +114,9 @@ _CTIM_AssertCommonCaller(Name, CommitNeedle, ReloadNeedle, RollbackName,
 		"a refusal after launch must release the bundle unless the rollback retained it")
 	Assert(InStr(Body, "ConfigTransitionLogFailure(", true) > 0,
 		Name . " must log transition refusal with typed detail")
-	DirectNotice := InStr(Body, "MsgBox(", true) > 0
-		or InStr(Body, "_Onboarding_CommitError(", true) > 0
-	DelegatedNotice := InStr(Body, "_ConfigResetShowFailure(", true) > 0
-	Assert(DirectNotice or DelegatedNotice,
+	Assert(InStr(Body, "MsgBox(", true) > 0
+		or InStr(Body, "_Onboarding_CommitError(", true) > 0,
 		Name . " must visibly report a user-requested transition refusal")
-	if DelegatedNotice {
-		NoticeBody := _StripFullLineComments(
-			_DriverFuncBody("_ConfigResetShowFailure"))
-		Assert(NoticeBody != "" && InStr(NoticeBody, "MsgBox(", true) > 0,
-			Name . " must delegate only to a helper that actually presents a visible refusal")
-	}
 	for Forbidden in ["FileOpen(", "FileDelete(", "FSAppend(", "FSMove("]
 		Assert(InStr(Body, Forbidden, true) == 0,
 			Name . " must not bypass the multi-file journal via " . Forbidden)
@@ -189,29 +180,6 @@ Test("config transition integration: onboarding orders config before locator "
 	. "(config-transition-integration-onboarding-order)",
 	_CTIM_OnboardingOrdersConfigBeforeLocator)
 
-_CTIM_ResetUsesThreeTargetIntention() {
-	_CTIM_AssertCommonCaller("ReloadWithDefaultConfig",
-		"ConfigTransitionCommitOwned(",
-		"ReloadPreservingSuspend(0, OwnerBundle,",
-		"_ConfigResetRollbackRefusedReload",
-		"_ConfigResetRollbackRefusedReload(OwnerBundle)")
-	Body := _StripFullLineComments(_DriverFuncBody("ReloadWithDefaultConfig"))
-	Build := InStr(Body, "_ConfigResetTransitionTargets(", true)
-	Commit := InStr(Body, "ConfigTransitionCommitOwned(", true)
-	Assert(Build > 0 && Commit > Build,
-		"reset must build all three target intentions before one journal commit")
-	Helper := _StripFullLineComments(
-		_DriverFuncBody("_ConfigResetTransitionTargets"))
-	Assert(InStr(Helper,
-		"ConfigTransitionPresentTarget(ConfigPath", true) > 0)
-	Assert(InStr(Helper,
-		"ConfigTransitionAbsentTarget(TapHoldPath)", true) > 0)
-	Assert(InStr(Helper,
-		"ConfigTransitionAbsentTarget(ApiEntriesPath)", true) > 0)
-}
-Test("config transition integration: reset is one three-target intention "
-	. "(config-transition-integration-reset-specs)",
-	_CTIM_ResetUsesThreeTargetIntention)
 
 
 

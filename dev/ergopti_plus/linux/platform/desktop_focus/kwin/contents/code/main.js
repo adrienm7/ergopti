@@ -1,4 +1,4 @@
-// linux/platform/desktop_focus/kwin/contents/code/main.js
+// platform/desktop_focus/kwin/contents/code/main.js
 
 /**
  * ==============================================================================

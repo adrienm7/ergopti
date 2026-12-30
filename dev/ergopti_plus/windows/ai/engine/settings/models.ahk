@@ -500,7 +500,7 @@ _LLM_TagFromUrl(url) {
 }
 
 /**
- * Parses a "30.53B" / "3B" / "750M" parameter count and returns the numeric
+ * Parses a "30.53B" / "3B" / "750M" / "500K" parameter count and returns the numeric
  * value in **billions**. Returns 0 on malformed input so the caller can use
  * the result for thresholds without an isFinite-style guard.
  *
@@ -510,12 +510,14 @@ _LLM_TagFromUrl(url) {
 _LLM_ParseBillions(s) {
 	if (s == "" or IsObject(s) or s == "N/A")
 		return 0.0
-	if !RegExMatch(s, "^([0-9]+(?:\.[0-9]+)?)\s*([BbMm]?)", &m)
+	if !RegExMatch(s, "^([0-9]+(?:\.[0-9]+)?)\s*([BbMmKk]?)", &m)
 		return 0.0
 	val := m[1] + 0
 	unit := StrLower(m[2])
 	if (unit == "m")
 		return val / 1000.0
+	if (unit == "k")
+		return val / 1000000.0
 	return val
 }
 
@@ -526,16 +528,7 @@ _LLM_ParseBillions(s) {
  * rejected before we treat them as zeros.
  */
 _LLM_IsNumber(v) {
-	global JSON_NULL
-	if (v == JSON_NULL)
-		return false
-	if IsObject(v)
-		return false
-	if (v == "")
-		return false
-	; Use Type() — AHK v2 reports "Integer" or "Float" for numeric values.
-	typeStr := Type(v)
-	return (typeStr == "Integer" or typeStr == "Float")
+	return v is Number
 }
 
 

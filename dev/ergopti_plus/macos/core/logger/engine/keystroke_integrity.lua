@@ -65,7 +65,6 @@ local _exposures_scheduled = false
 
 --- Clears the ring and every counter; tests and a full driver stop use it.
 function M.reset()
-	_times, _decisions = {}, {}
 	_head, _filled, _drops = 0, 0, 0
 	_pending = {}
 	_pending_scheduled = false
@@ -167,7 +166,7 @@ function M.report_exposure(cause)
 		"infra.keystroke_integrity.report_exposure: cause must be non-empty")
 	local count = M.recent_count(M.EXPOSURE_WINDOW_MS)
 	if count == 0 then return false end
-	_exposures[cause] = math.max(_exposures[cause] or 0, count)
+	_exposures[cause] = math.max(_exposures[cause] or count, count)
 	if not _exposures_scheduled then
 		_exposures_scheduled = DeferredWork.after(0, flush_exposures, "keystroke exposure report")
 	end

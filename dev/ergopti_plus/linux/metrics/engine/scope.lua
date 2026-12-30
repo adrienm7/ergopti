@@ -22,7 +22,7 @@ function M.new(options)
 	assert(type(collector) == "table" and type(widget) == "table" and type(readout) == "table",
 		"metrics scope requires all runtime owners")
 	local function capture(source)
-		if source then Preferences.resolve(Codec.decode(source.content or "")) end
+		if source then Preferences.resolve((Codec.decode(source.content or ""))) end
 		local state = { collector = collector.configuration_snapshot(),
 			widget = widget.configuration_snapshot(), readout = readout.configuration_snapshot() }
 		for _, key in ipairs({ "collector", "widget", "readout" }) do
@@ -54,7 +54,6 @@ function M.new(options)
 				local path = "metrics." .. key
 				if touched[path] then state.collector[key] = values[path] end
 			end
-			if touched[KEY.METRICS_ENCRYPT] then state.collector.cipher_enabled = values[KEY.METRICS_ENCRYPT] end
 			local widget_paths = { running = KEY.METRICS_WPM_WIDGET_VISIBLE,
 				use_source_colors = KEY.METRICS_WPM_WIDGET_COLORS, graph = KEY.METRICS_WPM_WIDGET_GRAPH }
 			for key, path in pairs(widget_paths) do

@@ -50,6 +50,9 @@ local KePaths = require("keyboard.adapters.karabiner.ke_paths")
 local TableUtil = require("core.text.engine.table_util")
 local ConfigKeys = require("settings.engine.keys")
 local TapHoldFile = require("tap_hold.engine.file")
+local Keyboards = require("tap_hold.engine.keyboards")
+local HomeRowKeys = require("tap_hold.engine.home_row_keys")
+local KeyboardsApart = require("tap_hold.engine.keyboards_apart")
 -- Resolved at use, as before: the shared writer binds its native admission when loaded.
 local function writer() return require("core.text.engine.toml_codec.writer") end
 -- Declared here, above the readers below: section 1 declares its own TomlCodec later.
@@ -109,15 +112,13 @@ local Outdated = {
 --- One shape receipt for a model merged from tap_hold.toml and config.toml.
 --- @param left table|nil
 --- @param right table|nil
---- @return table|nil
+--- @return table shapes Its arrays, the one receipt the model's readers ask for.
 local function merged_shapes(left, right)
-	if left == nil and right == nil then return nil end
 	local arrays = {}
 	for _, receipt in ipairs({ left or {}, right or {} }) do
 		for value, flag in pairs(receipt.arrays or {}) do arrays[value] = flag end
 	end
-	return { arrays = arrays, numbers = left and left.numbers or {}, strings = left and left.strings or {},
-		document = left and left.document or nil }
+	return { arrays = arrays }
 end
 
 --- Reads the config.toml beside tap_hold.toml for its tap-hold rows. A module
@@ -135,9 +136,10 @@ function M._read_config_part(user_config_path)
 		Logger.error(LOG, "Cannot read '%s' for the tap-hold rows; treating the remap settings as unavailable.", path)
 		return nil, source
 	end
-	local ok, document, shapes = pcall(ConfigCodec.decode_with_shapes, raw)
+	local ok, document, shapes, refusal = pcall(ConfigCodec.decode_with_shapes, raw)
 	if not ok or type(document) ~= "table" then
-		Logger.error(LOG, "Cannot parse '%s' as TOML — refusing the tap-hold rows it holds.", path)
+		Logger.error(LOG, "%s — refusing the tap-hold rows it holds.",
+			ConfigCodec.refusal(string.format("Cannot parse '%s' as TOML", path), refusal))
 		return nil, source
 	end
 	return TapHoldFile.read_config(document, shapes, path), source, shapes
@@ -190,29 +192,22 @@ local OUTDATED_BINDING_REASON = "a binding is a table of actions; the neutral on
 local OUTDATED_ARRAY_REASON = "a remap dictionary is not an array; the neutral state is used"
 
 --- Reads one timing leaf without treating obsolete data as a file failure.
---- A leaf the shared value schema declares (`declaration`) is checked against
---- it; the model holds milliseconds, so `scale` converts to the declared unit
---- (0.001 for a delay the files store in seconds).
+--- The leaf is checked against its declaration in the shared value schema; the
+--- model holds milliseconds, so `scale` converts to the declared unit (0.001 for
+--- a delay the files store in seconds).
 --- @return number value The existing numeric policy or the canonical default.
 --- @return boolean outdated True when the raw leaf must survive ordinary saves.
 local function timing_leaf(section, key, default, path, section_name, declaration, scale)
 	if section[key] == nil then return default, false end
 	local raw = section[key]
-	if declaration ~= nil then
-		local checked = ValueCheck.check_value(ValueCheck.declaration(declaration),
-			type(raw) == "number" and raw * (scale or 1) or raw)
-		-- The model is whole milliseconds: the generator writes integers.
-		if checked.ok and raw % 1 == 0 then return raw, false end
-		Outdated.report_in_file(path, { section_name, key }, string.format(
-			"%s is refused (%s, %s..%s); the canonical default is used", tostring(raw),
-			checked.ok and "not_integer" or checked.reason, tostring(checked.min), tostring(checked.max)), Logger)
-		return default, true
-	end
-	local called, value = pcall(tonumber, raw)
-	if called and require("core.text.engine.number_policy").within_timer_ceiling(value)
-		and value > 0 and value % 1 == 0 then return value, false end
-	Outdated.report_in_file(path, { section_name, key },
-		"a timing is a finite positive whole number of milliseconds; the canonical default is used", Logger)
+	local checked = ValueCheck.check_value(ValueCheck.declaration(declaration),
+		type(raw) == "number" and raw * (scale or 1) or raw)
+	-- A delay between two milliseconds stays as the file has it, so a save never
+	-- rewrites it: whoever deploys or shows it rounds (key_binding.lua whole_ms).
+	if checked.ok then return raw, false end
+	Outdated.report_in_file(path, { section_name, key }, string.format(
+		"%s is refused (%s, %s..%s); the canonical default is used", tostring(raw),
+		checked.reason, tostring(checked.min), tostring(checked.max)), Logger)
 	return default, true
 end
 
@@ -365,9 +360,10 @@ function M._load_toml_file(path)
 			.. "(failure content withheld).")
 		return nil, "read_error"
 	end
-	local ok, data, shapes = pcall(TomlCodec.decode_with_shapes, raw)
+	local ok, data, shapes, refusal = pcall(TomlCodec.decode_with_shapes, raw)
 	if not ok or type(data) ~= "table" then
-		Logger.error(LOG, "Cannot parse '%s' as TOML — refusing to silently reset user config.", path)
+		Logger.error(LOG, "%s — refusing to silently reset user config.",
+			TomlCodec.refusal(string.format("Cannot parse '%s' as TOML", path), refusal))
 		return nil, "parse_error"
 	end
 	local file = TapHoldFile.read(data, shapes, path)
@@ -418,7 +414,6 @@ local _chord_catalogue = nil
 --- picker's layer label (name_held_layers). A sticky label is a template its
 --- modifiers fill from the same table (« 📌 {1} rémanents »).
 --- @param actions table The decoded action list, mutated in place.
---- @return number localised How many labels came from the registry.
 local function localise_action_labels(actions)
 	local ok_reg, Registry = pcall(require, "gestures.engine.actions")
 	local aliases = {}
@@ -447,7 +442,6 @@ local function localise_action_labels(actions)
 		end
 	end
 	Logger.debug(LOG, "Localised %d of %d action label(s) from the shared registry.", localised, #actions)
-	return localised
 end
 
 --- Names the bare modifier and modifier-combination holds (those declaring
@@ -832,13 +826,11 @@ end
 function M.load_user_config(tap_hold_keys, mod_combos, user_config_path)
 	local data, err, source, shapes = M._load_toml_file(user_config_path)
 
-	if not data then
-		if err == "parse_error" or err == "read_error" then
-			-- File exists but is corrupt: _load_toml_file already logged the
-			-- error with the full path. Fall back to defaults so the driver can
-			-- run, but do NOT overwrite the corrupt file.
-			return nil, "error"
-		end
+	if err == "parse_error" or err == "read_error" then
+		-- File exists but is corrupt: _load_toml_file already logged the
+		-- error with the full path. Fall back to defaults so the driver can
+		-- run, but do NOT overwrite the corrupt file.
+		return nil, "error"
 	end
 	-- The manifest rows live in config.toml: an unsafe one refuses the state
 	-- like a corrupt tap_hold.toml, rather than read its rows as neutral.
@@ -995,19 +987,16 @@ function M.load_user_config(tap_hold_keys, mod_combos, user_config_path)
 		end
 	end
 
-	-- Reads one optional number; absence is the canonical default.
-	local function timing(section, key, default, label, declaration, scale)
-		local section_name = assert(label:match("^([^.]+)%."), "a timing needs its owning section")
-		return timing_leaf(section, key, default, user_config_path, section_name, declaration, scale)
-	end
-	local timeout_ms = timing(tap_holds, "timeout_ms", TAP_HOLD_TIMEOUT_MS_DEFAULT, ConfigKeys.KEY.TAP_HOLDS_TIMEOUT_MS,
-		GLOBAL_DELAY_KEY, 0.001)
+	-- Each reads one optional number; absence is the canonical default.
+	local timeout_ms = timing_leaf(tap_holds, "timeout_ms", TAP_HOLD_TIMEOUT_MS_DEFAULT, user_config_path,
+		ConfigKeys.KEY.TAP_HOLDS, GLOBAL_DELAY_KEY, 0.001)
 	local sticky_ms = one_shot_timeout_leaf(tap_holds, ConfigKeys.LEAF.STICKY_TIMEOUT_MS, STICKY_TIMEOUT_MS_DEFAULT,
 		user_config_path, ConfigKeys.KEY.TAP_HOLDS)
 	local lone_tap_ms = lone_tap_leaf(tap_holds, ConfigKeys.LEAF.LONE_MODIFIER_TAP_MAX_MS,
 		M.LONE_MODIFIER_TAP_MAX_MS_DEFAULT, user_config_path, ConfigKeys.KEY.TAP_HOLDS)
-	local simultaneous_ms = timing(combos, ConfigKeys.LEAF.SIMULTANEOUS_THRESHOLD_MS, SIMULTANEOUS_THRESHOLD_MS_DEFAULT,
-		ConfigKeys.KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS, ConfigKeys.KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
+	local simultaneous_ms = timing_leaf(combos, ConfigKeys.LEAF.SIMULTANEOUS_THRESHOLD_MS,
+		SIMULTANEOUS_THRESHOLD_MS_DEFAULT, user_config_path, ConfigKeys.KEY.MOD_COMBOS,
+		ConfigKeys.KEY.MOD_COMBOS_SIMULTANEOUS_THRESHOLD_MS)
 
 	local combo_symmetric = combinations_symmetric(combos, user_config_path)
 
@@ -1031,6 +1020,8 @@ function M.load_user_config(tap_hold_keys, mod_combos, user_config_path)
 		key_combinations_enabled  = key_combinations_enabled,
 		mod_combos_enabled        = mod_combos_enabled,
 		tap_hold_config           = tap_hold_config,
+		keyboards_apart           = KeyboardsApart.read(data, shapes, tap_hold_keys, user_config_path),
+		home_row                  = HomeRowKeys.read(data, shapes, user_config_path),
 		mod_combos_config         = combos_config,
 		tap_hold_timeout_ms       = timeout_ms,
 		lone_modifier_tap_max_ms  = lone_tap_ms,
@@ -1141,6 +1132,11 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 				shared_file = TapHoldFile.read(decoded, shapes, user_config_path)
 				-- The save edits these bytes line by line: comments and other drivers' text stay.
 				shared_file.source_text = source
+				-- The keyboards editor's change: a section the model hands on as it is.
+				if state.edit_document then
+					state.edit_document(shared_file.document)
+					shared_file.model[Keyboards.SECTION] = shared_file.document[Keyboards.SECTION]
+				end
 				if not shared_file.writable then
 					Logger.error(LOG, "Refusing to overwrite '%s': it was saved by a newer build or its version is unusable — settings NOT saved.",
 						user_config_path)
@@ -1170,11 +1166,13 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 		end
 	end
 
+	if state.edit_document and source_status == "absent" and not overwrite_corrupt then state.edit_document(document) end
+
 	-- An ordinary save keeps every config.toml row it does not change, outdated
 	-- spellings included; a reset replaces what macOS owns there too.
 	if not overwrite_corrupt then overlay_config(document, config_part, config_shapes) end
 	document_shapes = merged_shapes(document_shapes, config_shapes)
-	local config_rows
+	local config_rows, config_inverse_rows
 	local candidate_refusal = nil
 	local ok, payload = pcall(function()
 		local function table_at(parent, key)
@@ -1352,6 +1350,7 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 			if next(mod_combos) == nil then document.mod_combos = nil end
 		end
 		config_rows = TapHoldFile.config_rows(config_part, document, document_shapes)
+		config_inverse_rows = TapHoldFile.config_rows(document, config_part, document_shapes)
 		-- Only an ordinary valid-source read owns the parsed identities. Explicit
 		-- resets, absent files and backed corrupt repair start a new shared file.
 		if reset_base then return TapHoldFile.encode_reset(reset_base.document, reset_base.shapes, document) end
@@ -1378,12 +1377,25 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 		local called, published, publish_detail, config_cleanup = pcall(writer().publish_if_unchanged,
 			config_source.path, config_candidate, FileSystem, prepared_source or config_expected)
 		companion = { path = config_source.path, source = config_expected, candidate = config_candidate,
-			verify_absence = true }
+			verify_absence = true, inverse_rows = config_inverse_rows }
+		-- The preferences compare their next save with the bytes they last saw.
+		companion.on_restored = function(previous, restored)
+			local Preferences = require("settings.engine.preferences.preferences")
+			if Preferences.source_snapshot(config_source.path) ~= nil
+				and Preferences.replace_source(config_source.path, previous, restored) ~= true then
+				Logger.warn(LOG, "The preferences did not adopt the restored '%s'.", config_source.path)
+			end
+		end
 		if type(config_cleanup) == "function" then companion.publication_cleanup = config_cleanup end
 		if not called or published ~= true then
 			Logger.error(LOG, "Cannot publish the tap-hold rows to '%s' — settings NOT saved.", config_source.path)
+			-- The shared writer answers a raise like a refusal, so only the file tells
+			-- whether these bytes reached it and are owed back.
+			local current, status = FileSystem.read_with_status(config_source.path)
+			local owed = status == "error" or (status == "ok" and current == config_candidate)
+			companion.effect_unproven = true
 			return false, tostring(called and publish_detail or published),
-				type(config_cleanup) == "function" and companion or nil
+				(type(config_cleanup) == "function" or owed) and companion or nil
 		end
 		adopt_config_publication(config_source.path, config_expected, config_candidate)
 	end
@@ -1393,13 +1405,22 @@ function M.save_user_config(state, user_config_path, overwrite_corrupt, expected
 	local receipt = { path = user_config_path, source = publication_source, candidate = payload, verify_absence = true,
 		companion = companion }
 	if type(retry_cleanup) == "function" then receipt.publication_cleanup = retry_cleanup end
+	-- A refusal without a cleanup is a proven no-effect: the bytes already are the
+	-- source, and only the companion is owed. Restoring this file as well would
+	-- wait for a candidate it never held and refuse every later setting. A writer
+	-- that raised proves nothing: the inverse then asks the file itself.
+	if not write_ok then
+		receipt.effect_unproven = true
+	elseif retry_cleanup == nil and written ~= true then
+		receipt.restored = true
+	end
 	if not write_ok or written ~= true then
 		Logger.error(LOG, "Cannot atomically publish user config to '%s' — settings NOT saved.",
 			user_config_path)
 		-- A refusal can follow publication. Only its exact native receipt can
 		-- distinguish that inverse from a proven no-effect cleanup on retry.
 		return false, tostring(write_ok and detail or written),
-			(type(retry_cleanup) == "function" or companion ~= nil) and receipt or nil
+			(type(retry_cleanup) == "function" or companion ~= nil or not write_ok) and receipt or nil
 	end
 	Logger.debug(LOG, "User config saved.")
 	return true, nil, receipt

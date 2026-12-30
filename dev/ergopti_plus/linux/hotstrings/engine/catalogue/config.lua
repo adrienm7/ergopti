@@ -33,6 +33,7 @@ local Loader = require("hotstrings.engine.loader")
 local Shell = require("core.process.adapters.shell_runner")
 local Writer = require("core.text.engine.toml_codec.writer")
 local LeafRows = require("core.text.engine.toml_codec.leaf_rows")
+local InlineUpdates = require("core.text.engine.toml_codec.inline_updates")
 local DelayResolver = require("hotstrings.engine.delay_resolver")
 local Priority = require("hotstrings.engine.priority")
 local Extensions = require("hotstrings.engine.extensions")
@@ -59,6 +60,9 @@ local ConfigKeys = require("settings.engine.keys")
 local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "hotstrings.engine.catalogue.config"
+local InstalledExtensions = require("hotstrings.engine.catalogue.installed_extensions")({
+	Paths = Paths, Loader = Loader, Logger = Logger,
+})
 local _personal_sources = {}
 local _personal_adoptions = {}
 
@@ -1181,22 +1185,9 @@ end
 -- =========================================
 -- =========================================
 
---- The extensions installed on this machine, as the shared scanner reports them.
---- A root or pack the scanner refuses is logged and left out, so one broken
---- third-party folder never costs the reload every other hotstring.
+--- The extensions installed on this machine that the current load can use.
 --- @return table Array of extension records (toml_files, bound_files, …).
-function M.discover_extensions()
-	if type(Paths.extension_roots) ~= "function" then return {} end
-	return Extensions.scan(Paths.extension_roots(), {
-		list_dirs  = Loader.list_subdirs,
-		list_files = Loader.find_toml_files,
-		read_file  = Loader.read_file,
-		on_error   = function(where, err)
-			Logger.error(LOG, "Extension %s is left out: %s.",
-				tostring(where.path or (where.id and ("'" .. where.id .. "'")) or where.root), tostring(err))
-		end,
-	})
-end
+function M.discover_extensions() return InstalledExtensions:discover() end
 
 --- The extension packs installed on this machine, as loader entries.
 ---
@@ -1568,7 +1559,7 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 		return #_mappings, false, "personal-source-pending"
 	end
 	if not _engine then
-		Logger.error(LOG, "load_all(): engine not initialised.")
+		Logger.error(LOG, "load_all(): engine not initialized.")
 		return 0, false, "engine-not-initialized"
 	end
 	local choices = _choices
@@ -1619,6 +1610,9 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 		canonical_magic_key = _canonical_magic_key,
 		defer_source_snapshots = true,
 	}, _prepared_personal_sources, inverse_sources)
+	if catalogue.committed ~= true and InstalledExtensions:leave_out(catalogue.failed) then
+		return load_all_internal(personal_owner, cold_boot, inverse_sources)
+	end
 	_parse_errors = tonumber(catalogue.errors) or 0
 	if catalogue.committed ~= true then
 		Logger.error(LOG,
@@ -1732,6 +1726,7 @@ end
 
 --- Loads a catalogue without borrowing a transaction's inverse source receipt.
 function M.load_all(personal_owner, cold_boot)
+	InstalledExtensions:judge_again()
 	return load_all_internal(personal_owner, cold_boot, nil)
 end
 
@@ -1794,6 +1789,25 @@ local function choice_refusal()
 	if _scope_owner ~= nil then return "scope-pending" end
 end
 
+--- Replaces the changes an existing inline table holds with one edit of that
+--- table, so a quoted group name such as an extension pack's keeps its line.
+--- @param content string Exact source bytes.
+--- @param operations table `{ path, value|delete }` changes.
+--- @return table operations The same changes, addressed to what the file holds.
+local function folded_operations(content, operations)
+	local rows, originals = {}, {}
+	for _, operation in ipairs(operations) do
+		local parent = {}
+		for index = 1, #operation.path - 1 do parent[index] = operation.path[index] end
+		local row = { section = KeyPath.render(parent), key = operation.path[#operation.path],
+			value = operation.value, delete = operation.delete }
+		rows[#rows + 1], originals[row] = row, operation
+	end
+	local untouched, folded = InlineUpdates.fold(content, rows, "hotstrings")
+	for _, row in ipairs(untouched) do folded[#folded + 1] = originals[row] end
+	return folded
+end
+
 --- Publishes candidate choices to the engine, then to config.toml.
 ---
 --- The engine goes first so a catalogue it refuses never reaches the file. A
@@ -1811,7 +1825,7 @@ local function commit_choices(changes, label)
 		return false, refusal
 	end
 	if not _engine then
-		Logger.error(LOG, "%s refused: engine not initialised.", label)
+		Logger.error(LOG, "%s refused: engine not initialized.", label)
 		return false, "engine-not-initialized"
 	end
 	for _, change in ipairs(changes) do
@@ -1872,7 +1886,7 @@ local function commit_choices(changes, label)
 		if not require("hotstrings.engine.catalogue.personal_metadata").exact_rows_available(source.content or "", personal_rows) then
 			return false, "ambiguous-personal-preference-owner"
 		end
-		local rows = LeafRows.prepare(source.content or "", operations)
+		local rows = LeafRows.prepare(source.content or "", folded_operations(source.content or "", operations))
 		for _, row in ipairs(rows) do
 			local parts = KeyPath.parse(row.section, true)
 			if parts and #parts == 3 and parts[1] == "hotstrings" and parts[2] == "modules"
@@ -2646,6 +2660,7 @@ function M.restore_configuration(owner, snapshot)
 	_choices, _overrides, _resolve_cache = copy_choices(snapshot.choices), copy_overrides(snapshot.overrides), {}
 	_override_source = { status = snapshot.override_source.status, content = snapshot.override_source.content }
 	_magic_key, _canonical_magic_key = snapshot.magic_key, snapshot.canonical_magic_key
+	InstalledExtensions:judge_again()
 	local _, committed = load_all_internal(nil, nil, _scope_inverse_sources)
 	return committed == true
 end
@@ -2693,16 +2708,19 @@ end
 function M.get_category_order()
 	local declared, seen, ordered = {}, {}, {}
 
-	local ok_paths, Paths = pcall(require, "core.fs.engine.paths")
-	if ok_paths then
-		local ok_read, parsed = pcall(function()
-			return require("core.text.engine.toml.reader").parse(Paths.shared("hotstrings/data/catalogue/_index.toml"))
-		end)
-		local menu = ok_read and type(parsed) == "table" and parsed.sections
-			and parsed.sections.menu or nil
-		if type(menu) == "table" and type(menu.categories_order) == "table" then
-			declared = menu.categories_order
-		end
+	-- The index is plain TOML: the hotstring file reader only knows sections of
+	-- entries, and read no list from it.
+	local ok_read, index = pcall(function()
+		local fh = assert(RegularFile.open_source(Paths.shared("hotstrings/data/catalogue/_index.toml")))
+		local raw = fh:read("*a")
+		fh:close()
+		return TomlCodec.decode(raw)
+	end)
+	local menu = ok_read and type(index) == "table" and index.menu or nil
+	if type(menu) == "table" and type(menu.categories_order) == "table" then
+		declared = menu.categories_order
+	else
+		Logger.warn(LOG, "The hotstring index declares no readable category order; the categories are listed by name.")
 	end
 
 	for _, id in ipairs(declared) do

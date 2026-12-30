@@ -4,7 +4,7 @@
 --- MODULE: Typed-Text At-Rest Migration Driver Surface (Shared)
 --- DESCRIPTION:
 --- The public surface both drivers expose for the at-rest migration of stored
---- typed text (metrics/engine/privacy/text_migration.lua): start, resume, pump,
+--- typed text (metrics/engine/privacy/text_migration.lua): start, pump,
 --- cancel, progress, the test seam that swaps the backend, and the optional
 --- slicing. The state machine is metrics/engine/privacy/text_migration_runner.lua and the SQL
 --- is metrics/engine/privacy/text_migration_core.lua; what a driver supplies here is only its
@@ -19,15 +19,11 @@
 ---    from its own periodic tick (Linux daemon); with one, every started pass
 ---    schedules its own next slice (Hammerspoon has no tick to borrow, and one
 ---    long loop would block the run loop that services the keyboard tap).
---- 3. The posture entry points exist only with a scheduler and a default device,
----    because only a driver that owns its own device identity can start a pass
----    from the setting alone.
---- 4. No load-time driver dependency: every collaborator is a port, so the module
+--- 3. No load-time driver dependency: every collaborator is a port, so the module
 ---    loads in a test that builds no driver paths.
 --- ==============================================================================
 
 local Runner = require("metrics.engine.privacy.text_migration_runner")
-local Plan   = require("metrics.engine.privacy.text_migration_core")
 
 local M = {}
 
@@ -115,7 +111,7 @@ function M.new(ports)
 	run_slice = function()
 		_slice = nil
 		local more = _runner.is_running() and _runner.pump()
-		if not more and ports.follow_up and _runner.get_progress().completed == Plan.MODE_VAULT then
+		if not more and ports.follow_up and _runner.get_progress().completed then
 			more = ports.follow_up()
 		end
 		if more then arm() end
@@ -127,23 +123,15 @@ function M.new(ports)
 		_runner = build((type(replacement) == "table") and replacement or ports.backend)
 	end
 
-	--- Starts a migration pass, cancelling the one in flight when sliced.
-	--- @param mode       string One of Plan.MODES.
-	--- @param device_id  string|nil The LOCAL device.
+	--- Starts a pass, cancelling the one in flight when sliced. Nothing runs while
+	--- the vault is not open. A finished pass only reads the rows added after its
+	--- cursor, so a start that has nothing to do costs one query.
+	--- @param device_id string|nil The LOCAL device.
 	--- @return boolean True when a pass is now in flight.
-	function module.start(mode, device_id)
+	function module.start(device_id)
 		if scheduler then module.cancel() end
-		if not _runner.start(mode, resolve_device(device_id)) then return false end
-		return arm()
-	end
-
-	--- Resumes only a pass a previous run left unfinished.
-	--- @param mode       string
-	--- @param device_id  string|nil
-	--- @return boolean True when a pass is now in flight.
-	function module.resume(mode, device_id)
-		if scheduler then module.cancel() end
-		if not _runner.resume(mode, resolve_device(device_id)) then return false end
+		if ports.cipher.vault_state() ~= "unlocked" then return false end
+		if not _runner.start(resolve_device(device_id)) then return false end
 		return arm()
 	end
 
@@ -168,36 +156,6 @@ function M.new(ports)
 	--- Snapshot of the pass, for the menu and for diagnostics.
 	--- @return table
 	function module.get_progress() return _runner.get_progress() end
-
-	if scheduler and ports.device_id then
-		--- The pass matching a posture: a vault, once there is one, decides alone.
-		local function posture_mode(encrypt_enabled)
-			return Plan.mode_for(encrypt_enabled, ports.cipher.vault_state())
-		end
-
-		--- Starts the pass matching a posture. Called when the user flips the
-		--- setting or opens a vault; nothing runs while the vault is locked.
-		--- @param encrypt_enabled boolean The posture now in force.
-		--- @return boolean True when a pass is now in flight.
-		function module.start_for_posture(encrypt_enabled)
-			local mode = posture_mode(encrypt_enabled)
-			return mode ~= nil and module.start(mode)
-		end
-
-		--- Resumes the pass matching a posture, if a previous run left one
-		--- unfinished. A vault pass always starts: a process stopped between the
-		--- opening of a vault and its first batch left no cursor to resume, and
-		--- a finished pass only reads the rows added after its cursor.
-		--- @param encrypt_enabled boolean The posture now in force.
-		--- @param device_id string|nil
-		--- @return boolean True when a pass is now in flight.
-		function module.resume_for_posture(encrypt_enabled, device_id)
-			local mode = posture_mode(encrypt_enabled)
-			if mode == nil then return false end
-			if mode == Plan.MODE_VAULT then return module.start(mode, device_id) end
-			return module.resume(mode, device_id)
-		end
-	end
 
 	return module, nil
 end

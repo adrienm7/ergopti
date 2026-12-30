@@ -20,12 +20,13 @@
 local helpers = require("tests.helpers")
 local SourceFile = require("tests.support.source_file")
 local CommandLines = require("tests.support.command_lines")
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
 
 --- Assignment head that installs or restores the shared shell_runner slot.
 local ASSIGN_PATTERN = 'package%.loaded%[%"core%.process%.adapters%.shell_runner%"%]%s*=%s*'
 
---- Directories whose test files are scanned, relative to the driver root.
-local SCAN_DIRS = { "tests/unit", "tests/meta", "tests/integration" }
+--- Test files scanned beside the unit and meta tests, relative to the driver root.
+local SCAN_DIRS = { "tests/integration" }
 
 
 
@@ -130,7 +131,7 @@ end
 
 helpers.describe("shell_runner stub hygiene across the whole suite", function()
 	helpers.it("every test file restores core.process.adapters.shell_runner after its last stub install", function()
-		local files = {}
+		local files = DriverTests.files((helpers.driver_root():gsub("[/\\]+$", "")))
 		for _, dir in ipairs(SCAN_DIRS) do
 			collect_test_files(helpers.driver_root() .. "/" .. dir, files)
 		end

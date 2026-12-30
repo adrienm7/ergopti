@@ -6,6 +6,40 @@ The Ergoptia app: the keyboard drivers for Windows (AutoHotkey), macOS
 (Hammerspoon) and Linux (LuaJIT), and the code, data and WebView windows
 they share.
 
+## What it does
+
+<!-- features:begin (npm run codegen:user-features) -->
+
+| Feature                                                                                                                                                           | Windows         | macOS           | Linux           | Android         | iOS             |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | --------------- | --------------- | --------------- | --------------- |
+| [**Hundreds of layouts**](docs/features.md#phone-layouts)<br>The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library.            | In another form | In another form | In another form | Yes             | Yes             |
+| [**A word drawn with one finger**](docs/features.md#swipe-typing)<br>One finger slides from letter to letter without lifting, and the word is written.            | No              | No              | No              | Yes             | Yes             |
+| [**Text expansion**](docs/features.md#text-expansion)<br>A few letters and the ★ key write a whole phrase, in any program.                                        | Yes             | Yes             | Yes             | In another form | In another form |
+| [**Your own abbreviations**](docs/features.md#personal-hotstrings)<br>Select a text, add it, and a few letters write it from then on.                             | Yes             | Yes             | Yes             | In another form | In another form |
+| [**Abbreviations on the phone**](docs/features.md#phone-hotstrings)<br>A few letters and the ★ key write the whole word, and the bar shows it first.              | In another form | In another form | In another form | Yes             | Yes             |
+| [**Suggested words**](docs/features.md#word-suggestions)<br>The bar offers the end of the word, then the next one.                                                | In another form | In another form | In another form | Yes             | Yes             |
+| [**Emojis with their search**](docs/features.md#emojis)<br>Every emoji is there, found by a word and ranked by use.                                               | In another form | In another form | In another form | Yes             | Yes             |
+| [**What was copied before**](docs/features.md#clipboard-history)<br>Copied texts and pictures stay at hand, to paste them again.                                  | No              | No              | No              | Yes             | Yes             |
+| [**Typos corrected offline**](docs/features.md#offline-dictionary)<br>A dictionary on the computer fixes typing mistakes and offers the end of a word.            | Yes             | Yes             | Yes             | In another form | In another form |
+| [**French accents and hyphens**](docs/features.md#french-corrections)<br>Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.     | Yes             | Yes             | Yes             | Yes             | Yes             |
+| [**Correction as you type**](docs/features.md#phone-correction)<br>Space ends the word and corrects it, and the bar shows the correction first.                   | In another form | In another form | In another form | Yes             | Yes             |
+| [**Arrows under the fingers**](docs/features.md#navigation-layer)<br>While one key is held, the letters move the cursor, select text and arrange windows.         | Yes             | Yes             | Yes             | In another form | No              |
+| [**One key, two jobs**](docs/features.md#tap-hold-keys)<br>A key does one thing when tapped, and another when held.                                               | Yes             | Yes             | Yes             | In another form | No              |
+| [**Move and arrange windows**](docs/features.md#window-actions)<br>A key or a gesture puts a window to one side, in a corner or on the other screen.              | Yes             | Yes             | Yes             | Not possible    | Not possible    |
+| [**Touchpad gestures**](docs/features.md#touchpad-gestures)<br>A tap or a swipe with two to five fingers runs the action of your choice.                          | Yes             | Yes             | Yes             | In another form | Not yet         |
+| [**Shortcuts of your own**](docs/features.md#keyboard-shortcuts)<br>Any action of the app can be given to a shortcut.                                             | Yes             | Yes             | Yes             | Not possible    | Not possible    |
+| [**AI that finishes the sentence**](docs/features.md#ai-suggestions)<br>After a short pause, a model on the computer suggests the next words.                     | Yes             | Yes             | Yes             | Not yet         | Not yet         |
+| [**Typing statistics**](docs/features.md#typing-statistics)<br>Speed, mistakes and tired fingers are measured, on the computer only.                              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
+| [**Any layout, without installing it**](docs/features.md#layout-emulation)<br>Ergopti, BÉPO, Colemak or another layout types at once, over the one of the system. | Yes             | Yes             | Yes             | In another form | In another form |
+| [**One half for each hand**](docs/features.md#split-keyboard)<br>On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.     | No              | No              | No              | Yes             | Yes             |
+| [**A real keyboard too**](docs/features.md#real-keyboard)<br>A Bluetooth or USB keyboard types with the same layout.                                              | In another form | In another form | In another form | Yes             | Not possible    |
+| [**Themes and colors**](docs/features.md#keyboard-themes)<br>Ready themes, light or dark, change every color at once.                                             | No              | No              | No              | Yes             | Yes             |
+| [**The app in 21 languages**](docs/features.md#interface-languages)<br>Menus, windows and messages speak the language of the system, or another one.              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
+
+[All 132 features](docs/features.md), system by system.
+
+<!-- features:end -->
+
 ## Layout
 
 The app moved here from `static/ergopti_plus/` with its inner layout
@@ -14,15 +48,15 @@ unchanged; its split into the module template (`src/{common,windows,macos,linux}
 ([section 9.8](../../docs/plans/restructure-by-product.md)). Until then the
 paths manifest lists it in `legacy`, which the structure gate reads.
 
-| Folder            | What it holds                                                                    |
-| ----------------- | -------------------------------------------------------------------------------- |
-| `src/_shared/`    | Code, data, locales and WebView windows every driver reads                       |
-| `src/windows/`    | The Windows driver; see its [README](src/windows/README.md)                      |
-| `src/macos/`      | The macOS driver and its native launcher; see its [README](src/macos/README.md)  |
-| `src/linux/`      | The Linux driver (alpha); see its [README](src/linux/README.md)                  |
-| `src/extensions/` | Extension packs the drivers enumerate beside `src/_shared/`                      |
-| `docs/`           | Architecture, ADRs, security notes and the test strategy of the app              |
-| `old/`            | Former releases the site's version history and the layout comparisons still read |
+| Folder            | What it holds                                                                                                      |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `src/_shared/`    | Code, data, locales and WebView windows every driver reads                                                         |
+| `src/windows/`    | The Windows driver<!-- stage:windows --><!-- /stage -->; see its [README](src/windows/README.md)                   |
+| `src/macos/`      | The macOS driver<!-- stage:macos --><!-- /stage --> and its native launcher; see its [README](src/macos/README.md) |
+| `src/linux/`      | The Linux driver<!-- stage:linux --> (beta)<!-- /stage -->; see its [README](src/linux/README.md)                  |
+| `src/extensions/` | Extension packs the drivers enumerate beside `src/_shared/`                                                        |
+| `docs/`           | Architecture, ADRs, security notes and the test strategy of the app                                                |
+| `old/`            | Former releases the site's version history and the layout comparisons still read                                   |
 
 Some folders of `_shared/` are module mounts: generated copies of package
 code (manifest/paths.json `mounts`). Edit the package, never the mount.
@@ -47,7 +81,7 @@ repository's JavaScript gates (`npm run test:js`).
 <!-- competitors:begin (generated from competitors.json) -->
 
 Facts, sources and dates live in [competitors.json](competitors.json); edit it, then
-run `node tools/codegen/codegen-competitors-readme.cjs`.
+run `node tools/codegen/repository/codegen-competitors-readme.cjs`.
 
 - **[QMK Firmware](https://qmk.fm/)**, compared with QMK 0.35.2 (git tag) on 2026-12-21 (keyboard firmware; open-source, free).
   - Keyboard firmware: the logic runs on the keyboard itself.
@@ -57,9 +91,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [Caps Word](https://docs.qmk.fm/features/caps_word): Idle timeout default
   - [Achordion](https://getreuer.info/posts/keyboards/achordion/index.html): Userspace predecessor of Chordal Hold
   - Does better: Mature tap-hold tuning (Permissive Hold, Chordal Hold) on the keyboard itself.
-  - Does better: Supports home-row mods on letter keys.
-  - Does better: Has an opposite-hand rule (Chordal Hold).
-  - Does better: Has a prior-idle rule (Flow Tap) so a key struck mid-word is always a tap.
   - Does better: Lets a tap then a hold repeat the tap key.
   - Does better: Sends the modifier speculatively for mod-click.
   - Does better: Offers a leader key, tap dance and a one-shot tap toggle.
@@ -70,20 +101,17 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: QMK needs a programmable keyboard and a firmware build; Ergoptia runs on any keyboard.
   - Deliberate difference: Runs in keyboard firmware, so changes need a reflash and there are no per-app rules.
   - Deliberate difference: Buffers every event until the tap-hold decision.
-  - Deliberate difference: Exact behaviour at exactly the term boundary is not documented.
+  - Deliberate difference: Exact behavior at exactly the term boundary is not documented.
   - Deliberate difference: Ergoptia needs no programmable keyboard: it brings layers and tap-holds to any built-in or office keyboard, plus text features firmware cannot offer.
 - **[ZMK Firmware](https://zmk.dev/)**, compared with ZMK v0.3 on 2026-12-21 (keyboard firmware; open-source, free).
   - Firmware for wireless custom keyboards.
-  - [Hold-tap behavior](https://zmk.dev/docs/keymaps/behaviors/hold-tap): Flavours, positional hold-tap, prior idle and comparison with QMK
+  - [Hold-tap behavior](https://zmk.dev/docs/keymaps/behaviors/hold-tap): Flavors, positional hold-tap, prior idle and comparison with QMK
   - [Behavior configuration](https://zmk.dev/docs/config/behaviors): Hold-tap property defaults
   - [Urob zmk-config](https://github.com/urob/zmk-config): Timeless home-row-mod settings
   - [ZMK Studio](https://zmk.dev/docs/features/studio): Runtime keymap editing
-  - Does better: Supports home-row mods on letter keys.
-  - Does better: Has an opposite-hand rule through positional hold-tap.
-  - Does better: Has a prior-idle rule.
   - Does better: Lets a tap then a hold repeat the tap key.
   - Does better: Offers tap dance.
-  - Does better: Shows a diagram comparing its flavours against the term.
+  - Does better: Shows a diagram comparing its flavors against the term.
   - Does better: Runs on the keyboard, so nothing is installed on the host; runtime keymap editing with ZMK Studio.
   - Taken: Tap-hold decision vectors: threshold plus and minus 1 ms, roll into a thumb key, tap then hold without quick-tap, double tap (branch research-software)
   - Deliberate difference: ZMK needs a programmable, usually wireless, keyboard; Ergoptia runs on any keyboard.
@@ -96,24 +124,21 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [v1.12.0 release](https://newreleases.io/project/github/jtroo/kanata/release/v1.12.0): Home-row-mod variants added
   - [KeyPath guide](https://malpern.github.io/KeyPath/guides/home-row-mods/): GUI over Kanata with typing-feel presets
   - Does better: One cross-platform config format for layers and tap-hold.
-  - Does better: Supports home-row mods on letter keys.
-  - Does better: Has opposite-hand and prior-idle rules.
   - Does better: Has an online simulator to test a configuration.
   - Does better: Reloads its configuration live.
-  - Does better: One plain-text configuration describes firmware-grade behaviour (layers, tap-hold, chords, macros, leader keys) on all three systems.
+  - Does better: One plain-text configuration describes firmware-grade behavior (layers, tap-hold, chords, macros, leader keys) on all three systems.
   - Does better: Small, focused and quick to set up for people who like configuration files.
   - Taken: Nested-letter tap-hold vectors (branch research-software)
   - Deliberate difference: Its opposite-hand variant taps on timeout by default, unlike the hold-on-timeout of most tools.
   - Deliberate difference: On Windows, Win+L locks before its hook can act, and the issue was closed as not planned.
   - Deliberate difference: Global options such as prior idle and concurrency combine with per-action ones.
   - Deliberate difference: Ergoptia adds what a remapper does not cover: hotstrings and autocorrection, local AI predictions, typing metrics and trackpad gestures, set from a menu.
-  - Deliberate difference: Its behaviour is tested per OS in the repository's own suites.
+  - Deliberate difference: Its behavior is tested per OS in the repository's own suites.
 - **[KMonad](https://github.com/kmonad/kmonad)**, compared with KMonad 0.4.5 (git tag) on 2026-12-21 (Linux, Windows, macOS; open-source, free).
   - A mature remapper in the same family as Kanata.
   - [Tutorial config](https://github.com/kmonad/kmonad/blob/master/keymap/tutorial.kbd): Tap-hold variants with press and release notation
-  - Does better: Supports home-row mods on letter keys.
   - Does better: QMK-style layers and multi-tap buttons from a single config language on every system.
-  - Does better: MIT licence and a long track record.
+  - Does better: MIT license and a long track record.
   - Deliberate difference: Its tutorial uses a compact press and release notation that maps directly to tests.
   - Deliberate difference: It has no opposite-hand rule.
   - Deliberate difference: Ergoptia is an end-user application with menus and defaults rather than a configuration language.
@@ -122,8 +147,6 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - The lightweight Linux daemon many Linux users already run.
   - [keyd manual](https://github.com/rvaiya/keyd/blob/master/docs/keyd.scdoc): Overload family, idle rule and timing defaults
   - [keyd README](https://github.com/rvaiya/keyd): Device ids and application mapper
-  - Does better: Supports home-row mods on letter keys through lettermod.
-  - Does better: Has a prior-idle rule.
   - Does better: Works on X11, Wayland and the console with very little overhead.
   - Does better: A short INI-like file is enough for layers, overloads and chords.
   - Deliberate difference: Runs as a Linux daemon below the display server, so it works under Wayland.
@@ -146,7 +169,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [Home-row mods recipe](https://gregorias.github.io/posts/home-row-mods-karabiner-elements): Community approach and its limits
   - Does better: Reloads its configuration live from a watched JSON file.
   - Does better: A general, battle-tested rule system for any remapping on macOS, with a GUI for simple cases and a large set of importable rules.
-  - Does better: Public-domain licence and a long, stable release history.
+  - Does better: Public-domain license and a long, stable release history.
   - Deliberate difference: Ergoptia installs a remapping engine only on the user's click (maintainer decision).
   - Deliberate difference: It offers primitives rather than a tap-hold decision model.
   - Deliberate difference: to_if_alone sends down and up together, so a tapped key cannot auto-repeat.
@@ -171,7 +194,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Deliberate difference: The macOS driver is built on Hammerspoon; the comparison is with scripting it by hand.
   - Deliberate difference: It is a scripting platform, and Ergoptia's macOS driver itself runs on it.
   - Deliberate difference: Ergoptia is a finished, tested application on top of it, with the same features on Windows and Linux.
-- **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime licence; 14-day free trial without account).
+- **[Circut](https://circut.app/fr/)**, compared with Circut 1.0 (build 2000) on 2026-12-21 (macOS; proprietary, one-time €39 lifetime license; 14-day free trial without account).
   Shared facts: [packages/features/hotstrings](../../packages/features/hotstrings/competitors.json).
   - [Little Big Details](https://circut.app/fr/details/): 100+ one-line quality-of-life details (editor, palette, typing, variables, packs, import, sync, system); re-read when working on hotstrings, the palette, import or app polish.
   - [Testimonials](https://circut.app/fr/testimonials/): What users value: the missed-opportunity reminder that builds habits (« le coup de génie »), didactic onboarding, no truncation in WhatsApp, Messages and Things, keyboard-only UI, easy migration, local data.
@@ -179,7 +202,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [Launch article](https://jonathanlefevre.com/articles/circut-beta): Why the product exists and how the beta was run (October 2026).
   - Does better: Didactic onboarding and keyboard-only UI across the whole app.
   - Taken: App polish (branch circut-polish)
-- **[AutoHotkey (hotstrings)](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
+- **[AutoHotkey](https://www.autohotkey.com/)**, compared with AutoHotkey v2.0.35 (git tag) on 2026-12-21 (Windows; open-source, free).
   Shared facts: [packages/features/hotstrings](../../packages/features/hotstrings/competitors.json).
   - [Hotstrings](https://www.autohotkey.com/docs/v2/Hotstrings.htm): End characters, options, case conformity and reset rules
   - [Hotstring function](https://www.autohotkey.com/docs/v2/lib/Hotstring.htm): Runtime options such as EndChars and MouseReset
@@ -188,8 +211,8 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - [TapHoldManager](https://github.com/evilC/TapHoldManager): Community tap-hold library used by the remapper entry
   - Deliberate difference: It is Ergoptia's own Windows engine; a low-level hook that exceeds the system timeout is removed silently, so tap-hold timers must not block the callback.
 - **[BetterTouchTool](https://folivora.ai/)**, compared with BetterTouchTool 6.1247 on 2026-12-21 (macOS; proprietary, $15 one-time (2 years of updates); $25 lifetime).
-  - An all-in-one input customiser for macOS.
-  - Does better: Keyboard, trackpad, mouse and Touch Bar customisation in one polished app, without code.
+  - An all-in-one input customizer for macOS.
+  - Does better: Keyboard, trackpad, mouse and Touch Bar customization in one polished app, without code.
   - Does better: A low one-time price.
   - Deliberate difference: Ergoptia is free and open source, and its gestures, tap-holds and hotstrings also run on Windows and Linux.
 - **[Keyboard Maestro](https://www.keyboardmaestro.com/main/)**, compared with Keyboard Maestro 11.1.1 on 2026-12-21 (macOS; proprietary, $36 one-time).
@@ -197,7 +220,7 @@ run `node tools/codegen/codegen-competitors-readme.cjs`.
   - Does better: Visual macros with many triggers and actions, far beyond typing.
   - Does better: A one-time price with no subscription.
   - Deliberate difference: Ergoptia stays focused on typing and is free, open source and cross-platform.
-- **[Interception Tools](https://gitlab.com/interception/linux/tools)**, compared with Interception Tools 0.6.8 on 2026-12-21 (Linux; open-source, Free).
+- **[Interception Tools](https://gitlab.com/interception/linux/tools)**, compared with Interception Tools 0.6.8 on 2026-12-21 (Linux; open-source, free).
   - A minimal evdev pipeline for Linux plugins.
   - Does better: Composable, tiny and independent of the display server.
   - Deliberate difference: Ergoptia is a complete application rather than a building block, on all three systems.

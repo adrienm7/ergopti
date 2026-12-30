@@ -82,6 +82,12 @@ require("tests.support.secret_service_fake").isolate()
 -- A reloaded tray root reloads its section modules with it
 -- (tests/support/menu/part_reload.lua).
 require("tests.support.menu.part_reload").install()
+-- A replaced upvalue is read even by a function compiled before
+-- (tests/support/core/upvalue_writes.lua).
+require("tests.support.core.upvalue_writes").install()
+-- A case that asks what is still held must not find what only compiled code names
+-- (tests/support/core/full_collection.lua).
+require("tests.support.core.full_collection").install()
 
 -- Install the pure-Lua UTF-8 compatibility shim BEFORE any test module is
 -- loaded. LuaJIT 2.x does not bundle Lua 5.3's built-in utf8 library, and
@@ -221,6 +227,13 @@ for _, dir in ipairs(TEST_DIRS) do
 		os.exit(1)
 	end
 	for _, module_name in ipairs(modules) do discovered_modules[#discovered_modules + 1] = module_name end
+end
+
+-- The tests a module keeps in its own folder, under the same names.
+local DriverTests = require("tests.lua.core_lifecycle.driver_tests")
+DriverTests.install(driver_root)
+for _, module_name in ipairs(DriverTests.kept_names(driver_root)) do
+	discovered_modules[#discovered_modules + 1] = module_name
 end
 
 table.sort(discovered_modules)

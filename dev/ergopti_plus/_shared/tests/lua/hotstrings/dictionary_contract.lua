@@ -25,8 +25,9 @@ return function(helpers)
 	assert(#document.correct > 0 and #document.complete > 0, "the vector corpus must not be empty")
 	local data_dir = shared .. "/dictionary/data"
 	local constants = Codec.decode(read(data_dir .. "/constants.toml"))
-	local available = Dictionary.available_languages(data_dir)
-	local engine = Dictionary.new({ data_dir = data_dir, languages = available, constants = constants })
+	local available = Dictionary.available_languages(data_dir, read)
+	local engine = Dictionary.new({ data_dir = data_dir, languages = available, constants = constants,
+		read_file = read })
 	local charset = engine.charset
 
 	local function list(value)
@@ -83,18 +84,20 @@ return function(helpers)
 
 	for index, vector in ipairs(document.excluded_apps) do
 		helpers.it("dictionary excluded application vector " .. index, function()
-			local matches = Dictionary.excluded_app_matcher(data_dir, vector.platform)
+			local matches = Dictionary.excluded_app_matcher(data_dir, vector.platform, read)
 			helpers.assert_eq(matches(vector.app), vector.excluded, vector.platform .. " " .. vector.app)
 		end)
 	end
 
+	helpers.it("a missing dictionary file is an error that names it", function()
+		local ok, err = pcall(require("dictionary.engine.store").load, "fr.txt", function() return nil end)
+		assert(not ok and tostring(err):find("missing: fr.txt", 1, true), tostring(err))
+	end)
+
 	helpers.it("a dictionary file refuses another format version", function()
-		local path = os.tmpname()
-		local handle = assert(io.open(path, "wb"))
-		handle:write("@format 2\n@language fr\n@alphabet a\n@count 0\n@end\n")
-		handle:close()
-		local ok, err = pcall(require("dictionary.engine.store").load, path)
-		os.remove(path)
+		local ok, err = pcall(require("dictionary.engine.store").load, "fr.txt", function()
+			return "@format 2\n@language fr\n@alphabet a\n@count 0\n@end\n"
+		end)
 		assert(not ok and tostring(err):find("format", 1, true), "format 2 must be refused")
 	end)
 end

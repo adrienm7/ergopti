@@ -54,9 +54,6 @@ func parseChallenges(header http.Header) (found []challenge, other bool, err err
 			}
 			entry := challenge{scheme: scheme}
 			if len(fields) > 1 {
-				if len(fields[1]) > MaxChallengeBytes*4/3+4 {
-					return nil, other, refuse(RefusalUpstreamProtocol, nil)
-				}
 				decoded, decodeErr := base64.StdEncoding.DecodeString(fields[1])
 				if decodeErr != nil || len(decoded) > MaxChallengeBytes {
 					return nil, other, refuse(RefusalUpstreamProtocol, decodeErr)

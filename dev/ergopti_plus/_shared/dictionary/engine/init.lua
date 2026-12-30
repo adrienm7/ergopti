@@ -54,7 +54,8 @@ end
 local function checked_constants(constants)
 	local required = {
 		correction = { "min_word_length", "min_edit_word_length", "min_candidate_zipf10", "edit_margin_zipf10",
-			"cost_adjacent_substitution", "cost_transposition", "cost_doubled_letter", "cost_other_edit" },
+			"cost_adjacent_substitution", "cost_transposition", "cost_doubled_letter", "cost_other_edit",
+			"cost_unfinished" },
 		completion = { "min_prefix_length", "min_extra_letters", "min_zipf10" },
 		build = { "completion_bucket_length" },
 	}
@@ -74,18 +75,20 @@ local function checked_constants(constants)
 end
 
 --- Creates an engine over the dictionaries of `languages`.
---- @param opts table { data_dir = "<_shared>/dictionary/data", languages = {...}, constants = table }
+--- @param opts table { data_dir = "<_shared>/dictionary/data", languages = {...}, constants = table,
+---   read_file = function(path): string|nil, the driver's file reader }
 --- @return table
 function M.new(opts)
 	assert(type(opts) == "table" and type(opts.data_dir) == "string", "dictionary.new needs data_dir")
 	assert(type(opts.languages) == "table", "dictionary.new needs languages")
+	assert(type(opts.read_file) == "function", "dictionary.new needs read_file")
 	local self = setmetatable({}, Engine)
 	self.constants = checked_constants(opts.constants)
-	self.charset = Charset.load(join(opts.data_dir, "charset.txt"))
-	self.neighbours = Store.load_neighbours(join(opts.data_dir, "keyboard_neighbours.txt"), Charset)
+	self.charset = Charset.load(join(opts.data_dir, "charset.txt"), opts.read_file)
+	self.neighbours = Store.load_neighbours(join(opts.data_dir, "keyboard_neighbours.txt"), Charset, opts.read_file)
 	self.dicts = {}
 	for _, language in ipairs(opts.languages) do
-		local dict = Store.load(join(opts.data_dir, "dictionaries", language .. ".txt"))
+		local dict = Store.load(join(opts.data_dir, "dictionaries", language .. ".txt"), opts.read_file)
 		assert(dict.language == language, "dictionary " .. language .. ".txt declares " .. tostring(dict.language))
 		dict.alphabet_chars = Charset.chars(dict.alphabet)
 		self.dicts[language] = dict
@@ -95,13 +98,12 @@ end
 
 --- The languages whose dictionary file ships.
 --- @param data_dir string
+--- @param read_file function read_file(path): string|nil, the driver's file reader.
 --- @return table Sorted language codes.
-function M.available_languages(data_dir)
+function M.available_languages(data_dir, read_file)
 	local out = {}
-	local handle = io.open(join(data_dir, "dictionaries", "sources.json"), "rb")
-	assert(handle, "dictionary sources.json missing under " .. data_dir)
-	local text = handle:read("*a")
-	handle:close()
+	local text = assert(read_file(join(data_dir, "dictionaries", "sources.json")),
+		"dictionary sources.json missing under " .. data_dir)
 	for language in text:gmatch('"language"%s*:%s*"([%a_]+)"') do out[#out + 1] = language end
 	table.sort(out)
 	return out
@@ -115,13 +117,13 @@ end
 --- and the same identities, so it reuses that matcher and its validation.
 --- @param data_dir string
 --- @param platform string "windows", "macos" or "linux".
+--- @param read_file function read_file(path): string|nil, the driver's file reader.
 --- @return function matches(identity): boolean
-function M.excluded_app_matcher(data_dir, platform)
+function M.excluded_app_matcher(data_dir, platform, read_file)
 	local Json = require("core.text.engine.json")
 	local SecureApps = require("apps.engine.secure_apps")
-	local handle = assert(io.open(join(data_dir, "excluded_apps.json"), "rb"), "dictionary excluded_apps.json missing")
-	local document = assert(Json.decode(handle:read("*a")), "dictionary excluded_apps.json is not JSON")
-	handle:close()
+	local text = assert(read_file(join(data_dir, "excluded_apps.json")), "dictionary excluded_apps.json missing")
+	local document = assert(Json.decode(text), "dictionary excluded_apps.json is not JSON")
 	return SecureApps.matcher(document, platform)
 end
 
@@ -268,6 +270,28 @@ function Engine:_edits(lower, alphabet)
 	return out
 end
 
+--- The most frequent longer word that letters start, or nil: the user may have
+--- stopped before its end.
+--- @param key string Folded typed word.
+--- @param languages table
+--- @return string|nil, number|nil The word and its zipf10.
+function Engine:_unfinished_word(key, languages)
+	local bucket_key = key:sub(1, self.constants.build.completion_bucket_length)
+	local best, best_z = nil, nil
+	for _, language in ipairs(languages) do
+		local dict = self.dicts[language]
+		local bucket = Store.bucket(dict, bucket_key)
+		for i, longer in ipairs(bucket and bucket.keys or {}) do
+			if #longer > #key and longer:sub(1, #key) == key then
+				local z = dict.frequent[bucket.words[i]]
+				if not best_z or z > best_z then best, best_z = bucket.words[i], z end
+				break
+			end
+		end
+	end
+	return best, best_z
+end
+
 --- The correction of a finished word, or nil and the reason there is none.
 --- @param typed string The word as typed, without its end character.
 --- @param active table Result of M.active_languages.
@@ -320,6 +344,11 @@ function Engine:correct(typed, active)
 	end)
 	local first, second = scores[1], scores[2]
 	if second and first.score - second.score < c.edit_margin_zipf10 then return nil, "ambiguous" end
+	-- « bonj » is « bonjour » cut short rather than « bon » or « bons ».
+	local longer, longer_z = self:_unfinished_word(key, active.candidates)
+	if longer and longer ~= first.word and first.score - (longer_z - c.cost_unfinished) < c.edit_margin_zipf10 then
+		return nil, "unfinished"
+	end
 	return { output = Charset.apply_case(self.charset, first.word, word.shape), erase = #word.chars,
 		kind = "edit", language = first.language,
 		category = self.constants.ledger.category, section = self.constants.ledger.correction_section }

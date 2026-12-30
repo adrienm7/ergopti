@@ -539,6 +539,30 @@ aux_shell_timeout_ms = 10000
 # LX: gestures/engine/system_actions.lua. HS: gestures/engine/system_actions.lua
 # and AHK: gestures/engine/system_actions.ahk keep a copy of the same count.
 new_text_file_name_attempts = 100
+# The longest selection, in bytes, the Linux voice is given: over half an hour
+# of reading. A shell takes its command as one argument of 128 KiB, and a quoted
+# apostrophe takes four bytes there.
+speech_max_bytes = 30000
+
+# Wheel notches one scroll_up, scroll_down, scroll_left or scroll_right action
+# turns: what one notch of a real wheel scrolls is a few lines, too little for
+# one press of a key.
+# HS: gestures/engine/pointer_actions.lua. LX: gestures/adapters/pointer_actions.lua.
+# AHK: the emit_ahk sequences of actions.toml, which the gate
+# test-scroll-notches-single-source.cjs compares with this.
+scroll_action_notches = 3
+
+# Linux: the pause between two clicks or notches of one pointer action (the
+# tool's own default, 100 ms, would be waited for at every notch), and the
+# longest the tool may take before the held modifiers come back without it.
+# LX: gestures/adapters/pointer_actions.lua.
+pointer_click_interval_ms = 1
+pointer_tool_timeout_ms = 1000
+
+# How long a maximized window gets to take its own size back before a window
+# action measures it: until then an X11 window reports the frame it had.
+# LX: gestures/adapters/window_placement.lua.
+window_unmaximize_settle_ms = 150
 
 # Longest a hidden run_command child may run before it is stopped and its
 # failure notified (a terminal window is the user's own and is not bounded).
@@ -788,6 +812,17 @@ ingest_tick_ms = 5000
 # LX: metrics/engine/keystats.lua pump_import.
 ledger_import_interval_ms = 60000
 
+# How long the metrics vault waits before it asks the system's key store again,
+# when it could be neither created nor opened. Statistics are recorded in clear
+# meanwhile, so it stays short; an attempt opens no password prompt.
+# HS and LX: metrics/engine/privacy/vault_keeper.lua. AHK: metrics/engine/privacy/vault_keeper.ahk.
+vault_retry_interval_ms = 60000
+
+# Linux: longest the Secret Service may take to say whether it is locked, or to
+# store this device's key. The rows typed meanwhile wait in memory.
+# LX: metrics/engine/privacy/vault.lua.
+vault_store_timeout_ms = 5000
+
 # Windows: the first ingest after the ingest timers arm, so a fresh start or a
 # deferred boot shows today's keys without waiting a whole ingest tick.
 # AHK: keystats.ahk KL_Init and the deferred ingest start.
@@ -798,6 +833,12 @@ initial_ingest_delay_ms = 250
 # the configuration folder is a network share, so sustained typing pays it
 # once per interval instead of on every ingest tick. AHK: journal/ingest.ahk.
 typing_journal_interval_ms = 30000
+
+# Windows: when the files of a metrics purge are cleaned again after another
+# program held one of them (a synchronization, an antivirus). Each attempt reads
+# the whole history, so it stays rare; the next start tries as well.
+# AHK: metrics/engine/privacy/ledger_purge.ahk.
+ledger_purge_retry_ms = 600000
 
 # Hard deadline for one private SQLite script, including its stdin feed.
 # Linux: reservation, transactional flush and commit-receipt resolution are
@@ -825,6 +866,14 @@ sqlite_read_busy_timeout_ms = 500
 # AHK: keystats.ahk / keystats_walker.ahk THINK_PAUSE_MS.
 # HS: aggregator.lua THINK_PAUSE_THRESHOLD_MS.
 think_pause_ms = 2000
+
+# Pause between two slices of a purge's rewrite of the ledger.
+# HS: metrics/engine/journal/purge_ledger.lua, metrics/engine/journal/purge_offline.lua.
+purge_rewrite_slice_gap_ms = 50
+# Pause before looking again at a ledger another writer holds.
+# HS: metrics/engine/journal/purge_ledger.lua.
+purge_rewrite_busy_gap_ms = 1000
+
 
 # Cap for inter-keystroke delay used in WPM bucketing / n-gram analysis.
 # AHK: keystats.ahk / keystats_walker.ahk WPM_MAX_DELAY_MS.
@@ -1081,6 +1130,29 @@ max_activation_ms = 10000
 # AHK: tap_holds/constants.ahk ONE_SHOT_SHIFT_TIMEOUT_SEC (seconds).
 one_shot_shift_timeout_ms = 2000
 
+# macOS: how long after one digit of a relayed action's number the next may come
+# (keyboard/engine/runtime/relayed_actions.lua). Karabiner types the three at once;
+# the time is for a Hammerspoon that is busy between two of them.
+relayed_action_digit_ms = 500
+
+# macOS: the limit Karabiner puts on a lone press where the press has none (a
+# one-shot modifier of the home row, tap_hold/engine/home_row_rules.lua).
+karabiner_unlimited_ms = 3600000
+
+# Windows: how often a key held as a home row modifier is checked against the native
+# press ledger, for a release a lock screen or an elevated window took
+# (tap_hold/engine/home_row_input.ahk).
+home_row_watch_ms = 1000
+
+# Windows: the shortest wait that lets the hotkeys of the keys just sent run to their
+# end before a home row modifier changes what they type (same module).
+home_row_yield_ms = 1
+
+# Windows: how late the hotkey of a key may start after the hook chose it, for the
+# home row: until then a modifier it let go may still be in the hotkey's name, and the
+# keys struck after it wait their turn (same module).
+home_row_hotkey_backlog_ms = 100
+
 # How long a tap-hold copy (Cmd+C / Ctrl+C) waits before reading the
 # clipboard's change counter, for the copy and again for its one retry. A busy
 # application publishes its selection within the 200 ms the clipboard settle
@@ -1122,9 +1194,6 @@ copilot_instant_release_ms = 15
 # ──────────────────────────────────────────────────────────────────────
 
 [hotstrings]
-# Windows: how long a hotstring's synthetic output stays marked as its own.
-synthetic_clear_ms = 60
-
 # A Shift, Alt or AltGr/Option keystroke takes longer finger-path time than a
 # bare letter, and the Ergopti layout is Shift/AltGr-heavy. The expansion delay
 # gate (the gap from the last letter of the input to the expander, see
@@ -1373,12 +1442,26 @@ suspend_pending_poll_ms = 25
 # AHK: core/lifecycle/engine/reload/terminal_handoff.ahk.
 reload_successor_deadline_ms = 30000
 
+# Windows: a reload asked this soon after an input may have interrupted the hotkey
+# of a key, and is asked again once that key is served. More than a hotkey takes to
+# type its character on a loaded PC.
+# AHK: core/lifecycle/engine/shutdown/key_release.ahk.
+reload_recent_input_ms = 1000
+
 # Windows: the delay before the second sweep of stale bundle workspaces, long
 # enough for the replaced driver's images and WebView2 children to be released,
 # short enough to free the disk in the same session. Armed once the registry is
 # loaded: the boot sweep itself runs before it, inside Bundle_Init.
 # AHK: core/lifecycle/engine/bundle.ahk Bundle_ArmDeferredSweep.
 bundle_deferred_sweep_ms = 60000
+
+# Windows: when a compiled driver reads the files its boot trusted on their size
+# and write time, well after the keys are served; how long each turn may read
+# before the driver serves the keys again; and the pause between two turns.
+# AHK: core/lifecycle/engine/bundle_receipt.ahk.
+bundle_deferred_check_ms = 90000
+bundle_check_slice_ms = 10
+bundle_check_pause_ms = 100
 
 # Windows: the quiet time a burst of many saved sources (a pull, a checkout, a
 # sync) needs before the developer source watcher reloads. Pinned to
@@ -1919,7 +2002,7 @@ hotpath_statistics_interval_ms = 60000
 #
 # How long one measured operation may take before the driver that measures it
 # logs "Over budget: <what> took N ms (budget B ms)." at WARNING, and before the
-# field log analyser (tools/dev/field-log-analyse.py) judges it over. Values
+# field log analyser (tools/dev/field-report/field-log-analyse.py) judges it over. Values
 # are taken from the macOS field logs of 2026-10-30 (report
 # mac-2026-10-30_191337: 38 boots, 27 reloads, 54 menu rebuilds), so a healthy
 # day passes and a regression does not. The wording of the warning is
@@ -2197,6 +2280,11 @@ unresponsive_ax_backoff_ms = 30000
 # LX: layouts/engine/registry/registry.lua (managed_python.lua).
 managed_python_download_timeout_ms = 600000
 
+# Deadline of the download of the words of one language (about 2 MB,
+# _shared/dictionary/data/word_downloads.json), of its digest and of its unpacking.
+# HS, LX: dictionary/engine/word_downloads.lua.
+word_files_timeout_ms = 120000
+
 # Linux: how long the GNOME focus worker waits, once it owns fr.ergopti.Focus,
 # for the Shell extension's first report before it asks GNOME Shell again for the
 # extension's state. An enabled extension reports as soon as the name appears,
@@ -2344,6 +2432,12 @@ ledger_rewrite_block_bytes = 65536
 ledger_rewrite_checkpoint_bytes = 4194304
 ledger_rewrite_tail_bytes = 256
 
+# First bytes of a metrics ledger that hold its header line, which states the
+# version a reader asks before anything else.
+# Lua: _shared/metrics/engine/journal/ledger_version.lua.
+# AHK: metrics/engine/journal/ledger_version.ahk.
+ledger_head_bytes = 512
+
 # Longest header a statistics transfer file may have: a few vault lines.
 # Lua: _shared/metrics/engine/transfer/transfer_file.lua.
 transfer_header_bytes = 65536
@@ -2481,7 +2575,7 @@ metrics_overlay_slack_bytes = 268435456
 
 # Every sleep and poll interval of the Swift launcher (macos/launcher), its
 # fixtures and its tests. The launcher cannot parse this file, so
-# tools/codegen/codegen-registry-constants.cjs projects the section onto
+# tools/codegen/app/codegen-registry-constants.cjs projects the section onto
 # LauncherTimings.generated.swift; tools/test/test-launcher-sleep-registry.cjs
 # refuses a literal sleep duration and a key no Swift file reads. macOS only:
 # Windows and Linux have no native launcher.

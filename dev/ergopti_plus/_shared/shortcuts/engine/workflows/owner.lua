@@ -22,10 +22,14 @@ local Store = require("shortcuts.engine.workflows.store")
 local Effects = require("shortcuts.engine.workflows.effects")
 local Runner = require("shortcuts.engine.workflows.runner")
 local Model = require("shortcuts.engine.workflows.model")
+local UserActionParameter = require("shortcuts.engine.actions.user_action_parameter")
 
 local M = {}
 
 local LOG = "workflows"
+
+-- The run reasons (steps.json run_reasons) a nested run answers.
+local RUN_REASON = { workflow_loop = "workflow_loop", already_running = "already_running", step_failed = "step_failed" }
 
 --- Replaces {1}, {2}… in one pass: an inserted name or reason may itself hold
 --- a % or a {n}, which must stay text.
@@ -100,12 +104,71 @@ function M.new(ports)
 		ports.notify(M.fill(ports.translate(key), values or {}))
 	end
 
-	local runner = Runner.new({
+	-- The workflows a step of another one runs: each run's parent, by id, and
+	-- the run each pending effect waits for.
+	local parents, children = {}, {}
+	local runner
+
+	--- Why a workflow may not run another one now.
+	--- @param parent string The running workflow's id.
+	--- @param id string The workflow its step names.
+	--- @return string|nil reason
+	local function nesting_refusal(parent, id)
+		local level, at = 1, parent
+		while at ~= nil do
+			if at == id then return RUN_REASON.workflow_loop end
+			level, at = level + 1, parents[at]
+		end
+		if level > ports.store.catalogue.limits.nesting_max then return RUN_REASON.workflow_loop end
+		return runner.is_running(id) and RUN_REASON.already_running or nil
+	end
+
+	--- Runs the workflow a step names, and answers the step once it ended. The
+	--- file check refuses a loop, but the file may have changed since.
+	--- @param effect table The run_action effect.
+	--- @param done function done({ ok, reason })
+	--- @param workflow table The workflow the step belongs to.
+	local function run_nested(effect, done, workflow)
+		local fields = UserActionParameter.parse("workflow", effect.parameter)
+		local reason = fields and nesting_refusal(workflow.id, fields.id) or not fields and RUN_REASON.step_failed or nil
+		if reason then return done({ ok = false, reason = reason }) end
+		local id = fields.id
+		parents[id], children[effect] = workflow.id, id
+		-- A store that cannot be read raises: the child's records must not outlive it.
+		local called, started = pcall(owner.start, id, { on_end = function(outcome)
+			parents[id] = nil
+			-- Cancelled by its parent, which is ending already.
+			if children[effect] == nil then return end
+			children[effect] = nil
+			-- Stopped on its own, by Escape or a pause: the workflow that waits for it stops too.
+			if outcome.op == "aborted" then runner.abort(workflow.id) return end
+			done({ ok = outcome.op == "done", reason = RUN_REASON.step_failed })
+		end })
+		if called and started then return end
+		parents[id], children[effect] = nil, nil
+		if not called then
+			listeners[id] = nil
+			Logger.error(LOG, "Workflow %s could not be started by a step: %s.", id, tostring(started))
+		end
+		done({ ok = false, reason = RUN_REASON.step_failed })
+	end
+
+	runner = Runner.new({
 		catalogue = ports.store.catalogue,
 		timeouts = ports.timeouts,
 		after = ports.after,
-		perform = effects.perform,
-		cancel = effects.cancel,
+		perform = function(effect, done, workflow)
+			if effect.op == "run_action" and effect.action == ports.store.catalogue.workflow_action then
+				return run_nested(effect, done, workflow)
+			end
+			return effects.perform(effect, done, workflow)
+		end,
+		cancel = function(effect)
+			local child = children[effect]
+			if child == nil then return effects.cancel(effect) end
+			children[effect] = nil
+			runner.abort(child)
+		end,
 		approvals = { get = store.approval },
 		on_step = function(workflow, effect)
 			local listener = listeners[workflow.id]
@@ -149,9 +212,7 @@ function M.new(ports)
 			return false
 		end
 		listeners[id] = listener
-		local started = runner.start(workflow)
-		if not started then listeners[id] = nil end
-		return started
+		return runner.start(workflow)
 	end
 
 	--- Test-runs a workflow the editor holds, saved or not: it is checked by
@@ -165,9 +226,7 @@ function M.new(ports)
 		if not result.ok then return false, { reason = result.reason, path = result.path } end
 		if runner.is_running(workflow.id) then return false end
 		listeners[workflow.id] = listener
-		local started = runner.start(workflow)
-		if not started then listeners[workflow.id] = nil end
-		return started
+		return runner.start(workflow)
 	end
 
 	--- The run_workflow action: a decoded parameter { id }.
@@ -188,6 +247,11 @@ function M.new(ports)
 	--- The check context { vocabulary, timings } of the owner.
 	--- @return table
 	function owner.context() return ports.store.context end
+
+	--- Stops one running workflow, and what it runs or is run by.
+	--- @param id string
+	--- @return boolean stopped
+	function owner.abort(id) return runner.abort(id) end
 
 	--- Stops every running workflow (Escape).
 	--- @return integer stopped

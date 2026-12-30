@@ -5,7 +5,7 @@
  * PORT: TooltipRenderer
  * DESCRIPTION:
  * Contract for the OS-level floating overlay port. Every driver adapter that
- * displays the Ergopti+ tooltip MUST satisfy this interface. The port accepts
+ * displays the Ergoptia tooltip MUST satisfy this interface. The port accepts
  * the draw_calls[] IR and translates it to native drawing calls. The IR is the
  * payload SHAPE this contract passes; the composer that once built it
  * (_shared/core/ui/data/tooltip/draw_calls.js, 433 lines) was deleted on 2026-08-03

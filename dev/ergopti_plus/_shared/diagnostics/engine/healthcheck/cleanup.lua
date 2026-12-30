@@ -50,6 +50,27 @@ function M.cancel(session)
 	M.refresh(session)
 end
 
+--- A settled business result can still retain exact native cleanup debt: retries
+--- the probe's capabilities without finishing or publishing it again.
+--- @param run table The probe run.
+--- @param id string Probe id.
+--- @param actor table|nil What the probe body returned.
+--- @param cancel_timer function The host's timer cancellation, true once released.
+--- @param refused function Receives the error of an actor that raised.
+--- @return table|nil released The watchdog handle released now.
+function M.retry(run, id, actor, cancel_timer, refused)
+	if actor and type(actor.cancel) == "function" then
+		local ok, err = pcall(actor.cancel)
+		if not ok then refused(err) end
+	end
+	local retained = run.watchdogs[id]
+	if not retained then return nil end
+	local ok, acknowledged = pcall(cancel_timer, retained)
+	if not (ok and acknowledged == true) then return nil end
+	if run.watchdogs[id] == retained then run.watchdogs[id] = nil end
+	return retained
+end
+
 --- Archives a cancelled cohort before the host replaces its snapshot.
 --- @param session table Diagnostics session.
 function M.archive(session)

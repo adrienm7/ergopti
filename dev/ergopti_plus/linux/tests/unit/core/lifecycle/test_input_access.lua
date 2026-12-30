@@ -12,6 +12,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local COMMAND = require("updater.engine.public_names").COMMAND
 
 --- Reads a file from the driver tree.
 --- @param rel string
@@ -314,7 +315,7 @@ helpers.describe("input_access: the service does not loop on it", function()
 
 	helpers.it("declares the exit status in RestartPreventExitStatus", function()
 		local Access = helpers.load_module("platform.input.access")
-		local unit = read("ergopti-hotstrings.service")
+		local unit = read(COMMAND .. ".service")
 		local declared = unit:match("\nRestartPreventExitStatus=(%d+)")
 		helpers.assert_eq(tonumber(declared), Access.EXIT_ACCESS,
 			"systemd would restart the daemon every 3 s and repeat the notification")
@@ -324,7 +325,7 @@ helpers.describe("input_access: the service does not loop on it", function()
 		-- The default burst (5 in 10 s) never trips with RestartSec=3s, so an exit
 		-- status other than 78 (no device, unopenable /dev/uinput, unreadable
 		-- keymap) restarted the daemon every three seconds for the whole session.
-		local unit = read("ergopti-hotstrings.service")
+		local unit = read(COMMAND .. ".service")
 		local unit_section = unit:match("\n%[Unit%]\n(.-)\n%[Service%]")
 		local interval = tonumber(unit_section:match("\nStartLimitIntervalSec=(%d+)"))
 		local burst = tonumber(unit_section:match("\nStartLimitBurst=(%d+)"))

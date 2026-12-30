@@ -48,7 +48,7 @@ class _UpdaterCurlCaptureLedger {
 				if !Handle
 					throw OSError(A_LastError, "Curl capture exclusive file allocation refused.")
 				this.Files[Name] := Map("path", Path, "handle", Handle, "directory", false)
-				if !this.Snapshot(Handle).Get("ok", false)
+				if !this.Snapshot(Handle)["ok"]
 					throw Error("Curl capture file identity refused.")
 			}
 			return this
@@ -63,10 +63,10 @@ class _UpdaterCurlCaptureLedger {
 		this.Worker := Worker
 	}
 	AcquireDirectoryLease(DeleteAccess := false) {
-		if !(this.Directory is Map) || !this.Directory.Get("handle", 0) || this.ProbeCloseDebt.Length
+		if !(this.Directory is Map) || !this.Directory["handle"] || this.ProbeCloseDebt.Length
 			return 0
 		Original := this.Snapshot(this.Directory["handle"])
-		if !Original.Get("ok", false) || !Original["directory"] || Original["delete_pending"]
+		if !Original["ok"] || !Original["directory"] || Original["delete_pending"]
 			return 0
 		; Excluding FILE_SHARE_DELETE fences directory rename for the whole
 		; observation/removal, rather than relying on a closed identity probe.
@@ -183,7 +183,6 @@ class _UpdaterCurlCaptureLedger {
 					if !DllCall("kernel32\CloseHandle", "Ptr", this.Directory["handle"], "Int")
 						return false
 					this.Directory["handle"] := 0
-					this.Directory["retired"] := true
 				} finally this.CloseProbe(Lease)
 			} else if this.Files.Count != 0
 				return false
@@ -218,7 +217,7 @@ class _UpdaterCurlCaptureLedger {
 			"size", (NumGet(Info, 32, "UInt") << 32) | NumGet(Info, 36, "UInt"))
 	}
 	Same(Original, Actual) {
-		if !Original.Get("ok", false) || !Actual.Get("ok", false)
+		if !Original["ok"] || !Actual["ok"]
 			return false
 		for Key in ["directory", "volume", "index_high", "index_low"]
 			if Original[Key] != Actual[Key]
@@ -234,13 +233,18 @@ class _UpdaterCurlCaptureLedger {
 		return false
 	}
 	RetireEntry(Entry) {
-		if Entry.Get("retired", false)
+		if Entry.Has("retired")
 			return true
 		if !Entry["handle"]
 			return false
 		Original := this.Snapshot(Entry["handle"])
-		if !Original.Get("ok", false) || Original["directory"] != Entry["directory"]
-			|| (!Original["directory"] && Original["links"] != 1)
+		if !Original["ok"] || Original["directory"] != Entry["directory"]
+			return false
+		; Already deleted, by an antivirus or by an attempt that ended here: NTFS counts
+		; no link, and only the handle held here keeps it. Its name no longer opens.
+		if !Original["directory"] && Original["delete_pending"] && Original["links"] == 0
+			return this.ReleaseEntry(Entry)
+		if !Original["directory"] && Original["links"] != 1
 			return false
 		Probe := this.Open(Entry["path"], 0x10000, 3, Entry["directory"], 3)
 		NativeError := A_LastError
@@ -259,6 +263,9 @@ class _UpdaterCurlCaptureLedger {
 			if this.ProbeCloseDebt.Length
 				return false
 		}
+		return this.ReleaseEntry(Entry)
+	}
+	ReleaseEntry(Entry) {
 		if !DllCall("kernel32\CloseHandle", "Ptr", Entry["handle"], "Int")
 			return false
 		Entry["handle"] := 0
@@ -300,7 +307,7 @@ class _UpdaterStagedArtifactRetirement extends _UpdaterCurlCaptureLedger {
 	}
 	Identity(Entry) {
 		Native := this.Snapshot(Entry["handle"])
-		if !Native.Get("ok", false) || Native["delete_pending"]
+		if !Native["ok"] || Native["delete_pending"]
 			throw Error("Staged native identity was refused.")
 		return Format("{:08x}:{:08x}{:08x}", Native["volume"], Native["index_high"], Native["index_low"])
 	}

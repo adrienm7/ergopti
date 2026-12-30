@@ -36,10 +36,11 @@ local TimerScheduler   = require("core.events.timer_scheduler")
 
 local LOG = "login_items_guide"
 
--- The dialog kind this guide must wait behind. The kind it shows is its key
--- in PermissionDialog.KINDS, "login_items", named where the dialog is called
--- as permission_dialog/init.lua names its own kinds.
-local ACCESSIBILITY = "accessibility_copies"
+-- The dialog kinds this guide must wait behind: the Accessibility steps, with
+-- one copy of the app or several. The kind it shows is its key in
+-- PermissionDialog.KINDS, "login_items", named where the dialog is called as
+-- permission_dialog/init.lua names its own kinds.
+local ACCESSIBILITY = { "accessibility", "accessibility_copies" }
 
 -- Guardian states read from platform.remap.guardian_state(): the one the steps
 -- are for, and the one a failed or superseded probe leaves while it lasts.
@@ -152,12 +153,21 @@ local function on_steps_closed(guide)
 	finish(guide, false)
 end
 
+--- Whether the Accessibility steps hold the one permission dialog.
+--- @return boolean open
+local function accessibility_steps_open()
+	for _, kind in ipairs(ACCESSIBILITY) do
+		if PermissionDialog.is_open(kind) then return true end
+	end
+	return false
+end
+
 --- Shows the steps, or keeps them waiting while the Accessibility ones are open.
 --- @param guide table The running guide.
 --- @return boolean offered True when the steps are open or waiting to open.
 local function present(guide)
 	if guide.closing then return false end
-	if PermissionDialog.is_open(ACCESSIBILITY) then
+	if accessibility_steps_open() then
 		if not guide.queued then
 			guide.queued = true
 			Logger.info(LOG, "The Accessibility steps are open; the Login Items steps follow once they close.")

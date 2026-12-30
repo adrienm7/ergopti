@@ -31,7 +31,6 @@ function M.new(native_new, Logger)
 	--- @param lease table Private lease record.
 	local function retire(lease)
 		local entry = lease.entry
-		if lease.view and entry.routes[lease.view] == lease then entry.routes[lease.view] = nil end
 		entry.leases[lease.token] = nil
 		if entry.pending == lease then entry.pending = nil end
 		lease.receiver, lease.view, lease.released = nil, nil, true
@@ -86,7 +85,7 @@ function M.new(native_new, Logger)
 				if type(message) ~= "table" or rawget(message, "name") ~= port then return end
 				local source = rawget(message, "webView")
 				local lease = entry.routes[source]
-				if not lease or not rawequal(source, lease.view) or lease.revoked or not lease.committed then return end
+				if not lease or not lease.committed then return end
 				local receiver = lease.receiver
 				local delivered, detail = xpcall(function() receiver(message) end, debug.traceback)
 				if not delivered then pcall(Logger.error, LOG, "WebView bridge delivery failed: %s.", tostring(detail)) end
@@ -142,8 +141,9 @@ function M.new(native_new, Logger)
 	--- @return boolean committed
 	function api.commit(token)
 		local lease = leases[token]
-		if not lease or lease.revoked or not lease.view or not lease.receiver
-			or not lease.entry.bound or lease.entry.pending or lease.entry.busy then return false end
+		-- A revoked lease has no receiver left, and an entry whose native callback is
+		-- being changed is not bound.
+		if not lease or not lease.view or not lease.receiver or not lease.entry.bound then return false end
 		lease.committed = true
 		return true
 	end

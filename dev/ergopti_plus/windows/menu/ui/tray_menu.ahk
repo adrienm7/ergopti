@@ -52,13 +52,10 @@ _GestureAutoConfigureActionDone(Ok) {
 ; Main menu initialization
 ; =========================
 
-global MenuHotstrings := "⚡ Hotstrings"
-global MenuConfigurationShortcuts := t("menu.script_control.title")
 ; Holds the « Suspendre » label so UpdateTrayIcon can check/uncheck the
 ; entry by its exact text on A_TrayMenu. Re-assigned in initMenu so future
 ; label tweaks (icons, hints) only need to change the menu builder.
 global MenuSuspend := t("menu.global.suspend")
-global MenuDebugging := t("menu.debug.title")
 
 ; Load category lists from the shared manifest instead of hard-coding them here
 global _HotstringGroups        := MenuManifest_LoadHotstringGroups()

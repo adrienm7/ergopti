@@ -81,7 +81,7 @@ function M.new(manifest)
 					local tail, depth = path:sub(#definition.prefix + 2), 0
 					for _ in tail:gmatch("[^%.]+") do depth = depth + 1 end
 					if depth == definition.depth and (not definition.suffix or tail:match("[^%.]+$") == definition.suffix)
-						and not tail:find("..", 1, true)
+						and not tail:find("%.%.")
 						and tail:sub(1, 1) ~= "."
 						and tail:sub(-1) ~= "." then return definition end
 				end

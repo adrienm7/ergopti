@@ -13,7 +13,7 @@
 [project]
 name = "ergopti-mtplx"
 version = "0.1.0"
-description = "Pinned MTPLX runtime for the Ergopti+ Hammerspoon driver."
+description = "Pinned MTPLX runtime for the Ergoptia Hammerspoon driver."
 requires-python = ">=3.11.5"
 
 dependencies = [

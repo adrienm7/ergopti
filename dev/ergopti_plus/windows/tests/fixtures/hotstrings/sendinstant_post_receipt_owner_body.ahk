@@ -18,12 +18,22 @@ _SICO_Publish(Path, Text) {
 	FileMove(Path . ".pending", Path)
 }
 
+; Readiness is a receipt that reads, not one whose name exists: a scanner may still
+; hold the file the writer just renamed (see tests/support/child_receipt.ahk).
 _SICO_Wait(Path) {
 	Started := A_TickCount
-	while !FileExist(Path) && TickElapsed(Started) < EnvGet("ERGOPTI_TEST_SETTLE_MS")
+	loop {
+		Refusal := "no file"
+		if FileExist(Path) {
+			try return FileRead(Path, "UTF-8")
+			catch OSError as Err
+				Refusal := Err.Message
+		}
+		if TickElapsed(Started) >= EnvGet("ERGOPTI_TEST_SETTLE_MS")
+			break
 		Sleep(10)
-	_SICO_Require(FileExist(Path), "The exact independent clipboard writer did not acknowledge its phase.")
-	return FileRead(Path, "UTF-8")
+	}
+	throw Error("The exact independent clipboard writer did not acknowledge its phase: " . Refusal)
 }
 
 _SICO_Identity(Text, WithSequence := false) {
@@ -57,6 +67,9 @@ _SICO_RequestCopy(Phase) {
 ; Keep the seed setter genuine. The actual payload publication uses native CAS;
 ; observe its complete unlocked return before the original authentication step.
 CB_Write(Text) => _SICO_ActualWrite(Text)
+
+; CapsWord is not part of this child: a text sent ends nothing here.
+CapsWordAutoOffObserveOutput(Text) => 0
 
 _CB_PlainNativeMutationCAS(Record, Text) {
 	global _SICO

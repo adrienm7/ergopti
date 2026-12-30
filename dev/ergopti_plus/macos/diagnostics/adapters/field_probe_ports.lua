@@ -349,7 +349,8 @@ local OWNED_CRASH_PROCESSES = {
 	{ "^" .. ENGINE_PROCESS, ENGINE_PROCESS },
 	-- The launcher executable is Ergoptia since the rename; reports of the builds
 	-- before it keep their former name for the day they stay recent.
-	{ "^ergoptiplus", "ergoptiplus" }, { "^ergoptia", "ergoptia" }, { "^hammerspoon", "hammerspoon" }, { "^ollama", "ollama" },
+	{ "^ergoptiplus", "ergoptiplus" }, { "^ergoptia", "ergoptia" },
+	{ "^hammerspoon", "hammerspoon" }, { "^ollama", "ollama" },
 	{ "^python", "python" }, { "^karabiner", "karabiner" },
 }
 

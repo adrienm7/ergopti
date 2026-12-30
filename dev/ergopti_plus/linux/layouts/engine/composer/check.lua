@@ -52,7 +52,8 @@ function M.env(overrides)
 		prerequisite_name = "Ergopti's Python",
 	}
 
-	require("layouts.engine.composer.check_core").registry_reads(env, Registry, deps, settings.id, read, overrides.read_fixture)
+	require("layouts.engine.composer.check_core").registry_reads(env, Registry, deps, settings.id, read,
+		require("core.fs.engine.paths").shared, overrides.read_fixture)
 
 	--- @param info table|nil The install's result ({ verified }), nil for an existing composition.
 	function env.host_ready(info)

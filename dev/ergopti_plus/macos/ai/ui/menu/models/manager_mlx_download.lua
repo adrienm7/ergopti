@@ -233,13 +233,13 @@ function M.install(ctx)
 	end
 
 	local function cancel_owner_timers(owner, except_slot)
-		local settled = true
-		for slot in pairs(owner.timers or {}) do
-			if slot ~= except_slot and cancel_owner_timer(owner, slot) ~= true then
-				settled = false
-			end
+		-- A cancellation can re-enter and arm another slot: traversing the live
+		-- table would then raise "invalid key to 'next'"
+		local slots = {}
+		for slot in pairs(owner.timers or {}) do slots[#slots + 1] = slot end
+		for _, slot in ipairs(slots) do
+			if slot ~= except_slot then cancel_owner_timer(owner, slot) end
 		end
-		return settled
 	end
 
 	local function schedule_owner_timer(owner, slot, delay, callback)
@@ -1141,13 +1141,11 @@ function M.install(ctx)
 			end
 
 			local estimated_bytes_total = 0
-			local m_table = nil
 			
 			for _, provider in ipairs(presets) do
 				for _, family in ipairs(provider.families or {}) do
 					for _, m in ipairs(family.models or {}) do
 						if m.name == target_model then
-							m_table = m
 							local hw = m.hardware_requirements and m.hardware_requirements.mlx or {}
 							if type(hw.download_gb) == "number" then
 								estimated_bytes_total = math.floor(hw.download_gb * 1e9)
@@ -1158,15 +1156,6 @@ function M.install(ctx)
 						end
 					end
 				end
-			end
-
-			local ui_sizes = nil
-			if m_table then
-				local hw = m_table.hardware_requirements and m_table.hardware_requirements.mlx or {}
-				ui_sizes = {
-					dl     = hw.download_gb and (hw.download_gb .. " Go"),
-					params = m_table.parameters and m_table.parameters.total
-				}
 			end
 
 			local clean_repo = repo:gsub("[%c%s]", "")
@@ -1919,6 +1908,12 @@ function M.install(ctx)
 					end
 					return false
 				end
+				-- Restarted before the process was known: its PID only serves the
+				-- cleanup, and must not cancel the restart that waits for it
+				if owner.retry_pending == true then
+					schedule_pid_cleanup()
+					return false
+				end
 				if not current_or_cancel() then return false end
 				return true
 			end
@@ -1926,10 +1921,14 @@ function M.install(ctx)
 			local function finish_launcher(code, stdout, stderr)
 				if owner.tasks.launcher ~= launcher_task then return false end
 				owner.tasks.launcher = nil
+				local final_output = tostring(stdout or "") .. tostring(stderr or "")
 				if deps.active_tasks and deps.active_tasks["download"] == launcher_task then
 					deps.active_tasks["download"] = nil
 				end
 				if operation_closed or owner.revoked then
+					-- The process may be named only here, when its launcher ended before it
+					-- was stopped: unread, a canceled download would go on out of reach
+					adopt_launcher_pid(final_output)
 					if owner.partial.pid then schedule_pid_cleanup() end
 					release_download_owner(owner)
 					return false
@@ -1956,7 +1955,6 @@ function M.install(ctx)
 				-- 2026-10-27 21:08 and 2026-10-28 12:05: exit 0, sentinel only in the
 				-- final output): that line is the same evidence, so it is adopted.
 				if code == 0 and not owner.partial.pid then
-					local final_output = tostring(stdout or "") .. tostring(stderr or "")
 					local adopted = adopt_launcher_pid(final_output)
 					if adopted == false then return false end
 					if adopted == true then
@@ -1969,7 +1967,6 @@ function M.install(ctx)
 					-- the final output, after the stream had stopped, so the next report says why.
 					-- The 2026-11-15 run showed "exit=1" alone: the step and the launcher's
 					-- own lines (the interpreter's import error) now follow it.
-					local final_output = tostring(stdout or "") .. tostring(stderr or "")
 					launcher_output.push(stdout, "stdout")
 					launcher_output.push(stderr, "stderr")
 					local output_lines = launcher_output.lines()
@@ -2701,7 +2698,7 @@ function M.install(ctx)
 			Logger.callback(LOG, "MLX reattached exit-file removal", os.remove, exit_path)
 			owner.remove_session()
 			local success = exit_code == 0
-			settle_reattached(success, success and nil or "process_failed", false)
+			settle_reattached(success, not success and "process_failed" or nil, false)
 			Logger.info(LOG, "Reattach: download finished (exit=%d).", exit_code)
 			return success
 		end
@@ -2747,12 +2744,12 @@ function M.install(ctx)
 
 		-- Completion may already have happened between startup session discovery and
 		-- owner registration. The same terminal path handles that case.
-		local finished, finish_detail = probe_exit_file(false)
+		local finished = probe_exit_file(false)
 		if owner.paused == true then
 			return finish_reattach_dispatch(false)
 		end
 		if finished == nil then
-			do_cancel_reattached(false, finish_detail)
+			do_cancel_reattached(false, "exit_file_probe_failed")
 			return finish_reattach_dispatch(false)
 		end
 		if finished == true then

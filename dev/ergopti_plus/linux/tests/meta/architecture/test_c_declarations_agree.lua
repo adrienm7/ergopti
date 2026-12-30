@@ -41,6 +41,8 @@ end
 --- @return table declared { [name] = { [signature] = true } }
 local function declarations(source)
 	local declared = {}
+	-- A name of the module's own is still one name for the whole process.
+	source = source:gsub("%s*__asm__%s*%b()", "")
 	for head, name, parameters in source:gmatch("([%w_][%w_ ]*[ %*]+)([%w_]+)%(([^()]*)%)%s*;") do
 		local types = {}
 		for parameter in (parameters .. ","):gmatch("(.-),") do types[#types + 1] = parameter_type(parameter) end
@@ -129,6 +131,7 @@ helpers.describe("C declarations of the Linux driver", function()
 		helpers.assert_eq(#pair("int open(const char *path, int flags, ...);", "int open(const char *path, int flags);"), 1)
 		helpers.assert_eq(#pair("struct a *open(int uid);", "struct b *open(int uid);"), 1)
 		helpers.assert_eq(#pair("struct a *open(int uid);", 'struct b *own_open(int uid) __asm__("open");'), 0)
+		helpers.assert_eq(#pair('int open(int fd) __asm__("open64");', 'int open(int fd, ...) __asm__("open64");'), 1, "an alias is compared too")
 	end)
 
 	helpers.it("(c-declarations-agree) every module declares a C library function the same way", function()

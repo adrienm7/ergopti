@@ -151,6 +151,10 @@ local function read_watcher(native)
 		return nil, nil, "NameHasOwner refused: " .. tostring(owned_err)
 	end
 	local watcher = reply_boolean(native, owned_reply, false)
+	if watcher == nil then
+		gio.g_object_unref(connection)
+		return nil, nil, "NameHasOwner gave no boolean"
+	end
 	local host = nil
 	if watcher then
 		local host_reply = call(native, connection, M.WATCHER_NAME, WATCHER_PATH, PROPERTIES_INTERFACE, "Get",

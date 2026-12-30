@@ -297,11 +297,11 @@ _A11yT_LayerRestoresTheRebasedText() {
 	}
 	Label := () => "navigation layer"
 	try {
-		AssertTrue(NavigationLayerUpdateIndicator(true, () => "Ergopti+", WriteTitle, Label))
+		AssertTrue(NavigationLayerUpdateIndicator(true, () => "Ergoptia", WriteTitle, Label))
 		AssertTrue(NavigationLayerIndicatorRebase("Ergoptia (paused)"))
 		AssertTrue(NavigationLayerUpdateIndicator(false, () => "unused", WriteTitle, Label))
 		AssertEqual("Ergoptia (paused)", Writes[Writes.Length])
-		AssertFalse(NavigationLayerIndicatorRebase("Ergopti+"), "no layer, no rebase")
+		AssertFalse(NavigationLayerIndicatorRebase("Ergoptia"), "no layer, no rebase")
 	} finally {
 		NavigationLayerUpdateIndicator(false, () => "", WriteTitle, Label)
 	}
@@ -320,13 +320,13 @@ _A11yT_IconIsNamedBeforeItIsShown() {
 	RevealFn() {
 		Events.Push("reveal")
 	}
-	AssertTrue(TrayRevealNamed("Ergopti+", RevealFn, SetFn))
+	AssertTrue(TrayRevealNamed("Ergoptia", RevealFn, SetFn))
 	AssertEqual(2, Events.Length)
-	AssertEqual("name:Ergopti+", Events[1])
+	AssertEqual("name:Ergoptia", Events[1])
 	AssertEqual("reveal", Events[2], "the icon appears only once it has its name")
 	; A refused name still shows the driver's only control surface, and says so.
 	Events.Length := 0
-	AssertFalse(TrayRevealNamed("Ergopti+", RevealFn, (T) => false))
+	AssertFalse(TrayRevealNamed("Ergoptia", RevealFn, (T) => false))
 	AssertEqual("reveal", Events[Events.Length])
 	Refused := false
 	try TrayRevealNamed("", RevealFn, SetFn)

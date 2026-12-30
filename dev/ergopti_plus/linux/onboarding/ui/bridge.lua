@@ -295,7 +295,7 @@ local function restore_snapshot(authorities, snapshot, phases, expected)
 		end
 		-- A refused forward callback may have left this scalar unchanged. Only
 		-- the initial exact snapshot read can avoid an unnecessary inverse. Once
-		-- an inverse was attempted, its literal acknowledgement remains required.
+		-- an inverse was attempted, its literal acknowledgment remains required.
 		if actual == before and phases[key] == nil then
 			phases[key] = true
 			return
@@ -685,7 +685,7 @@ function M.on_message(payload, state, context)
 	elseif action == "finish" then
 		return finish(state, payload.answers)
 	elseif action == "registerGesturesAuto" or action == "registerGesturesManual" then
-		-- These controls are shown on Windows only. Recognising them still keeps
+		-- These controls are shown on Windows only. Recognizing them still keeps
 		-- the shared action vocabulary exhaustive and fail-closed.
 		return { supported = false }
 	end

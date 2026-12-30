@@ -103,6 +103,9 @@ _TBPT_ColdTrayAppearsLocalizedAndNamed() {
 	Normal := RegExMatch(Source, "ReloadTakeOver_Own\(\(\) => TrayRevealNamed\(\s*"
 		. "TrayStateTipText\(A_IsSuspended && !BootHotkeyWindowHoldsSuspend\(\)\), _DriverRevealTrayIcon\)\)")
 	Assert(Normal > FirstNative, "a normal boot names its icon in the configured locale, then shows it")
+	Served := InStr(Source, 'BootProfile_StageEnd("layout and remaps")')
+	Assert(Served > 0 && FirstNative > Served,
+		"the first key waits neither for the locale's texts nor for the taskbar (tray-after-keys-2026-12-24)")
 	FirstRun := InStr(Source, "_InstallSafeBootstrapTray(TrayBootstrapInertLabel(ONBOARDING_FIRST_RUN_LOCALE))")
 	Onboarding := InStr(Source, "Onboarding_Run()", , Max(1, FirstRun))
 	Assert(FirstRun > 0 && Onboarding > FirstRun && FirstRun < I18nReady,

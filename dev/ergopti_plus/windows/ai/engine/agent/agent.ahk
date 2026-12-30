@@ -98,7 +98,7 @@ _LLM_Agent_ValidateConfig(Candidate, Path) {
 			throw ValueError(Path . ": every intent must be a non-empty string.")
 	}
 	Defaults := Candidate.Get("default_models", "")
-	if !(Defaults is Map) || !(Defaults.Get("local", "") is String) || Defaults["local"] == ""
+	if !(Defaults is Map) || !(Defaults.Get("local", "") is String) || Defaults.Get("local", "") == ""
 		throw ValueError(Path . ": default_models.local must be a non-empty string.")
 	System1 := Candidate.Get("system1", "")
 	if !(System1 is Map)
@@ -172,7 +172,7 @@ _LLM_Agent_RequireText(Owner, Key, Where) {
 ; Throws unless Rule is a field rule the validator knows.
 _LLM_Agent_ValidateRule(Rule, Where) {
 	static Types := Map("text", true, "datetime", true, "emails", true, "tool", true)
-	if !(Rule is Map) || !(Rule.Get("type", "") is String) || !Types.Has(Rule["type"])
+	if !(Rule is Map) || !(Rule.Get("type", "") is String) || !Types.Has(Rule.Get("type", ""))
 		throw ValueError(Where . " must name a known field type.")
 	if (Rule["type"] == "text" || Rule["type"] == "emails")
 		_LLM_Agent_RequirePositive(Rule, "max", Where)
@@ -546,8 +546,7 @@ LLM_Agent_ValidateAction(Config, Action, Tools, &Reason := "") {
 	}
 	Out := Map("type", ActionType)
 	for Name, Rule in Schema {
-		Value := Action.Has(Name) ? Action[Name] : ""
-		Present := Action.Has(Name) && !_LLM_Agent_IsNull(Value)
+		Present := Action.Has(Name) && !_LLM_Agent_IsNull(Action[Name])
 		if !Present {
 			if Rule.Get("required", false) {
 				Reason := Name . " is missing"
@@ -555,16 +554,20 @@ LLM_Agent_ValidateAction(Config, Action, Tools, &Reason := "") {
 			}
 			continue
 		}
-		Normalized := _LLM_Agent_CheckField(Name, Rule, Value, Tools, &Reason)
+		Normalized := _LLM_Agent_CheckField(Name, Rule, Action[Name], Tools, &Reason)
 		if (Reason != "")
 			return ""
 		Out[Name] := Normalized
 	}
 	if (ActionType == "calendar") {
 		Start := LLM_Agent_ParseDatetime(Out["start"])
-		if !Out.Has("end")
+		if !Out.Has("end") {
 			Out["end"] := LLM_Agent_FormatDatetime(Start + Config["default_duration_minutes"])
-		else if (LLM_Agent_ParseDatetime(Out["end"]) <= Start) {
+			; Past the last minute of year 9999 the default end is no local time
+			_LLM_Agent_CheckField("end", Schema["end"], Out["end"], Tools, &Reason)
+			if (Reason != "")
+				return ""
+		} else if (LLM_Agent_ParseDatetime(Out["end"]) <= Start) {
 			Reason := "end is not after start"
 			return ""
 		}
@@ -591,13 +594,10 @@ LLM_Agent_ParseActions(Config, Raw, Tools, &Rejected := "") {
 		return ""
 	Body := SubStr(Raw, At + StrLen(Tag))
 	First := InStr(Body, "[")
-	Last := InStr(Body, "]", true, -1)
-	if (!First || !Last || Last < First)
-		return ""
+	Last := InStr(Body, "]", , -1)
+	; Without both brackets in order what is cut is no JSON, and with them it is a list
 	try List := JsonParse(SubStr(Body, First, Last - First + 1))
 	catch
-		return ""
-	if !(List is Array)
 		return ""
 	Actions := []
 	for Item in List {
@@ -650,34 +650,34 @@ _LLM_Agent_CheckField(Name, Rule, Value, Tools, &Reason) {
 		case "text":
 			if !(Value is String) {
 				Reason := Name . " is not text"
-				return ""
+				return
 			}
 			Value := RegExReplace(Value, "^" . LLM_AGENT_SPACE_CLASS . "+|" . LLM_AGENT_SPACE_CLASS . "+\z", "")
 			if (Value == "") {
 				Reason := Name . " is empty"
-				return ""
+				return
 			}
 			if (LLM_Rewrite_CodepointLength(Value) > Rule["max"]) {
 				Reason := Name . " is too long"
-				return ""
+				return
 			}
 			return Value
 		case "datetime":
 			if (LLM_Agent_ParseDatetime(Value) == "") {
 				Reason := Name . " is not a local time"
-				return ""
+				return
 			}
 			return Value
 		case "emails":
 			if !(Value is Array) || Value.Length > Rule["max"] {
 				Reason := Name . " is not a short list"
-				return ""
+				return
 			}
 			List := []
 			for Item in Value {
 				if !_LLM_Agent_IsEmail(Item) {
 					Reason := Name . " holds a non-address"
-					return ""
+					return
 				}
 				List.Push(Item)
 			}
@@ -685,7 +685,7 @@ _LLM_Agent_CheckField(Name, Rule, Value, Tools, &Reason) {
 		case "tool":
 			if !(Value is String) {
 				Reason := Name . " is not text"
-				return ""
+				return
 			}
 			if (Tools is Array) {
 				for Tool in Tools {
@@ -694,7 +694,7 @@ _LLM_Agent_CheckField(Name, Rule, Value, Tools, &Reason) {
 				}
 			}
 			Reason := Name . " is not one of the user's tools"
-			return ""
+			return
 	}
 	throw ValueError("LLM_Agent: unknown field rule " . String(Rule["type"]) . ".")
 }
@@ -726,7 +726,7 @@ _LLM_Agent_CodepointPrefix(Text, Count) {
 	Taken := 0
 	while (Position <= Units && Taken < Count) {
 		Unit := Ord(SubStr(Text, Position, 1))
-		Position += (Unit >= 0xD800 && Unit <= 0xDBFF && Position < Units) ? 2 : 1
+		Position += (Unit >= 0xD800 && Unit <= 0xDBFF) ? 2 : 1
 		Taken += 1
 	}
 	return SubStr(Text, 1, Position - 1)
@@ -881,7 +881,7 @@ _LLM_Agent_MailtoEncode(Text) {
 	loop Size - 1 {
 		Byte := NumGet(Bytes, A_Index - 1, "UChar")
 		Char := Chr(Byte)
-		Out .= (Byte < 0x80 && RegExMatch(Char, LLM_AGENT_MAILTO_LITERAL)) ? Char : Format("%{:02X}", Byte)
+		Out .= RegExMatch(Char, LLM_AGENT_MAILTO_LITERAL) ? Char : Format("%{:02X}", Byte)
 	}
 	return Out
 }
@@ -907,9 +907,5 @@ LLM_Agent_Learn(Config, Threshold, Accepted) {
 	Learning := Config["learning"]
 	Next := Accepted ? Threshold - Learning["step"] : Threshold + Learning["step"]
 	Next := Floor(Next * 1000 + 0.5) / 1000
-	if (Next < Learning["min_threshold"])
-		return Learning["min_threshold"]
-	if (Next > Learning["max_threshold"])
-		return Learning["max_threshold"]
-	return Next
+	return Min(Max(Next, Learning["min_threshold"]), Learning["max_threshold"])
 }

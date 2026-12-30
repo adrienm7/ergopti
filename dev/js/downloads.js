@@ -10,7 +10,9 @@
  * FEATURES & RATIONALE:
  * 1. A button lists how the names of the files it accepts end, the preferred
  *    first: the macOS app has had two names, and its link then opens the file.
- * 2. When GitHub does not answer (offline, blocked, too many requests), each
+ * 2. A file the stable release does not carry is looked for in the newest releases,
+ *    prereleases included. When none has it, its button says so and leads nowhere.
+ * 3. When GitHub does not answer (offline, blocked, too many requests), each
  *    button keeps the working link the page came with, without a size.
  * ==============================================================================
  */
@@ -31,25 +33,57 @@ function inWords(bytes) {
 	}).format(bytes / (small ? BYTES_PER_KB : BYTES_PER_MB));
 }
 
+/** What GitHub answers at an address, or nothing when it refuses. */
+async function ask(address) {
+	const response = await fetch(address, { headers: { accept: 'application/vnd.github+json' } });
+	return response.ok ? response.json() : null;
+}
+
+/** The first of its files a button finds in a release. */
+function fileOf(button, assets) {
+	return button.dataset.files
+		.split(' ')
+		.map((ending) => assets.find(({ name }) => name.endsWith(ending)))
+		.find(Boolean);
+}
+
+/** A button whose file is in no release yet says so, and is no longer a link. */
+function withdraw(button) {
+	button.textContent = button.dataset.missing;
+	button.removeAttribute('href');
+}
+
+/** Lead a button to its file, with its size. */
+function give(button, file) {
+	if (button.dataset.found) button.textContent = button.dataset.found;
+	button.href = file.browser_download_url;
+	const size = document.createElement('span');
+	size.className = 'size';
+	size.textContent = inWords(file.size);
+	button.append(' ', size);
+}
+
+/** Look for a file the stable release lacks, from the newest release back. */
+async function search(button) {
+	const releases = await ask(button.dataset.releases);
+	if (!releases) return;
+	const file = releases.map(({ assets }) => fileOf(button, assets)).find(Boolean);
+	if (file) give(button, file);
+	else withdraw(button);
+}
+
 /** Give each button the first of its files the release has. */
-function fill(assets) {
+async function fill(assets) {
 	for (const button of document.querySelectorAll('[data-files]')) {
-		const file = button.dataset.files
-			.split(' ')
-			.map((ending) => assets.find(({ name }) => name.endsWith(ending)))
-			.find(Boolean);
-		if (!file) continue;
-		button.href = file.browser_download_url;
-		const size = document.createElement('span');
-		size.className = 'size';
-		size.textContent = inWords(file.size);
-		button.append(' ', size);
+		const file = fileOf(button, assets);
+		if (file) give(button, file);
+		else if (button.dataset.releases) await search(button);
 	}
 }
 
 try {
-	const response = await fetch(release, { headers: { accept: 'application/vnd.github+json' } });
-	if (response.ok) fill((await response.json()).assets);
+	const stable = await ask(release);
+	if (stable) await fill(stable.assets);
 } catch {
 	// No answer: the links work as they are.
 }

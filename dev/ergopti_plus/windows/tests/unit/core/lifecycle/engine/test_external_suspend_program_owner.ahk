@@ -21,7 +21,7 @@ _ESPO_Source() {
 	Seen := Map()
 	for Symbol in ["Ergopti_OnSuspendEnter", "LLM_NavEventOwner_QuiesceForLifecycle",
 		"ProgramActions_Stop", "ShellRunner_SpawnTreeOwned", "FSReadUtf8Exact",
-		"TOML_UnescapeBasicStringContents", "ProgramParameterParse", "GestureGetActionParameter",
+		"TOML_UnescapeBasicStringContents", "ProgramParameterParse", "GestureGetActionParameter", "WorkflowStepIsBinding",
 		"ConfigWriteLeaseBusy", "JsonStringLiteral", "LoggerInfo", "WallClockTimestamp", "PerfCount"] {
 		Owner := _DriverProductionFileForSymbol(Symbol)
 		AssertTrue(Owner != "" && FileExist(Owner) != "",

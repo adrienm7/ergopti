@@ -3,10 +3,12 @@
 --- ==============================================================================
 --- MODULE: Hotstring Editor Save Validation
 --- DESCRIPTION:
---- Validates the complete bridge document before conversion can discard fields.
+--- Validates the complete bridge document before conversion can discard fields,
+--- and keeps the drafts a refused save did not turn into hotstrings.
 --- ==============================================================================
 
 local ActionEntry = require("hotstrings.engine.matcher.action_entry")
+local EditorRequests = require("hotstrings.engine.catalogue.editor_requests")
 
 local M = {}
 local BOOLEAN_FIELDS = { "is_word", "auto_expand", "is_case_sensitive", "final_result", "is_case_sensitive_strict" }
@@ -64,6 +66,20 @@ function M.validate(data)
 		if not seen[name] then return false, "unlisted section" end
 	end
 	return true
+end
+
+--- Writes the drafts file the page sends.
+--- @param files table The file system adapter.
+--- @param path string The drafts file.
+--- @param text string The text the page sends.
+--- @param keep boolean Whether the last save was refused, so no draft may leave.
+--- @return boolean written
+function M.write_drafts(files, path, text, keep)
+	if keep then
+		local current, status = files.read_with_status(path)
+		if status == "ok" then text = EditorRequests.keep_drafts(current, text) end
+	end
+	return files.write(path, text) == true
 end
 
 return M

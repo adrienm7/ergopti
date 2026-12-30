@@ -33,14 +33,14 @@ function M.gesture_binding_fits(binding, catalogue)
 	assert(type(catalogue) == "table" and type(catalogue.prefix) == "string"
 		and type(catalogue.slots) == "table", "config_binding_identity: invalid published catalogue")
 	for slot, present in pairs(catalogue.slots) do
-		assert(type(slot) == "string" and slot ~= "" and not slot:find("__", 1, true) and present == true,
+		assert(type(slot) == "string" and slot ~= "" and not slot:find("__") and present == true,
 			"config_binding_identity: invalid published slot set")
 	end
 	if type(binding) ~= "string" then return nil end
 	local prefix = catalogue.prefix
 	local slot
 	if prefix == "" then
-		if binding:find("__", 1, true) then return nil end
+		if binding:find("__") then return nil end
 		slot = binding
 	else
 		if binding:sub(1, #prefix) ~= prefix then return nil end
@@ -74,7 +74,7 @@ function M.tap_binding_catalogue(keys)
 	for index, key in next, keys do
 		assert(type(index) == "number" and index >= 1 and index % 1 == 0
 			and type(key) == "table" and getmetatable(key) == nil and type(key.id) == "string" and key.id ~= ""
-			and not key.id:find("__", 1, true) and slots[key.id] == nil,
+			and not key.id:find("__") and slots[key.id] == nil,
 			"config_binding_identity: invalid native tap-key catalogue")
 		slots[key.id], count = true, count + 1
 	end
@@ -106,7 +106,7 @@ function M.keyboard_binding_catalogue(ids)
 	local slots, count = {}, 0
 	for index, id in next, ids do
 		assert(type(index) == "number" and index >= 1 and index % 1 == 0
-			and type(id) == "string" and id ~= "" and not id:find("__", 1, true) and slots[id] == nil,
+			and type(id) == "string" and id ~= "" and not id:find("__") and slots[id] == nil,
 			"config_binding_identity: invalid native keyboard catalogue")
 		slots[id], count = true, count + 1
 	end

@@ -79,7 +79,7 @@ _HCActions_ValidName(Name, Report) {
 	if (SubStr(Name, 1, StrLen(Prefix)) !== Prefix) || (SubStr(Name, -StrLen(Suffix)) !== Suffix)
 		return false
 	Body := SubStr(Name, StrLen(Prefix) + 1, StrLen(Name) - StrLen(Prefix) - StrLen(Suffix))
-	return RegExMatch(Body, "^[A-Za-z0-9._-]+$") > 0
+	return RegExMatch(Body, "D)^[A-Za-z0-9._-]+$") > 0
 }
 
 ; The optional boolean flag of a message: absent is false. The AHK JSON reader

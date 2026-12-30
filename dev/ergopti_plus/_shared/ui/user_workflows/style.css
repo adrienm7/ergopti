@@ -260,6 +260,8 @@ button:disabled {
 .btns {
 	display: flex;
 	flex-shrink: 0;
+	/* Long labels take a second row rather than being cut. */
+	flex-wrap: wrap;
 	gap: 0.5rem;
 	justify-content: flex-end;
 	margin-top: 0.5rem;

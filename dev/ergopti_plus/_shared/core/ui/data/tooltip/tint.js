@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Tooltip Tint Mixing
  * DESCRIPTION:
- * Pure HSL-based tint mixing algorithm shared across all Ergopti+ drivers.
+ * Pure HSL-based tint mixing algorithm shared across all Ergoptia drivers.
  * Takes an accent color (RGB) and produces the characteristic "dark background
  * with a colored wash" tooltip background color used on every platform.
  *
@@ -138,7 +138,7 @@ function hslToRgb(hue, saturation, lightness) {
 
 /**
  * Mixes an accent color into a near-black background using hue-only blending.
- * This is the canonical algorithm implemented by every Ergopti+ driver.
+ * This is the canonical algorithm implemented by every Ergoptia driver.
  *
  * Only the hue of `accent` is used. Lightness and saturation are fixed at
  * the values in DEFAULT_LIGHTNESS / DEFAULT_SATURATION (from constants.toml).
@@ -184,11 +184,11 @@ function mixTint(accent, lightness = DEFAULT_LIGHTNESS, saturation = DEFAULT_SAT
 function parseHex(hex) {
 	if (typeof hex !== 'string' || hex === '') return null;
 	const h = hex.startsWith('#') ? hex.slice(1) : hex;
-	if (h.length !== 6) return null;
+	// parseInt alone reads "1z" as 1 and "-1" as a negative channel.
+	if (!/^[0-9a-fA-F]{6}$/.test(h)) return null;
 	const ri = parseInt(h.slice(0, 2), 16);
 	const gi = parseInt(h.slice(2, 4), 16);
 	const bi = parseInt(h.slice(4, 6), 16);
-	if (isNaN(ri) || isNaN(gi) || isNaN(bi)) return null;
 	return { r: ri / 255, g: gi / 255, b: bi / 255 };
 }
 

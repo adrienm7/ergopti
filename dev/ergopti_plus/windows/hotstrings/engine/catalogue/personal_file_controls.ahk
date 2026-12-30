@@ -27,9 +27,10 @@ class PersonalFileControls {
 		} finally Handle.Close()
 	}
 
-	/** Parsing excludes the UTF-8 BOM; ownership retains it in the exact source receipt. */
+	/** The text the line readers scan: no BOM, one form of text. Ownership and every
+	 * write keep the exact source. */
 	static ParseContent(Content) {
-		return SubStr(Content, 1, 1) == Chr(0xFEFF) ? SubStr(Content, 2) : Content
+		return TOML_OneLineTexts(SubStr(Content, 1, 1) == Chr(0xFEFF) ? SubStr(Content, 2) : Content)
 	}
 
 	/** Decode quoted native section identifiers without splitting a literal dotted name. */
@@ -50,7 +51,9 @@ class PersonalFileControls {
 					throw Error("The personal source receipt changed during discovery.")
 			}
 			catch {
-				Pack["unreadable"] := true
+				; A file in another encoding reads as no text: its reason is that, not
+				; what the parser would say of the missing text.
+				Pack["unreadable"] := true, Pack["content"] := ""
 			}
 			Candidates.Push(Candidate)
 		}
@@ -84,7 +87,8 @@ class PersonalFileControls {
 			global HS_TOML_SECTION_HEADER_PATTERN, _HOTSTRING_ENTRY_PATTERN, _HOTSTRING_SIMPLE_ENTRY_PATTERN
 			ExactContent := Packs[Index].Get("content", "")
 			try {
-				Document := TOML_ParseDocument(ExactContent, &ParsedRecords, &PhysicalRecords)
+				; One priority out of range must not cost the user every hotstring of the file.
+				Document := TOML_ParseHotstringDocument(ExactContent, &ParsedRecords, &PhysicalRecords)
 				for PhysicalRecord in PhysicalRecords {
 					if PhysicalRecord.Kind == "opaque"
 						throw Error("The source has an unaddressable TOML record.")
@@ -101,7 +105,7 @@ class PersonalFileControls {
 				Record["reason"] := "malformed-source"
 			}
 			Record["content"] := ExactContent
-			loop parse, this.ParseContent(ExactContent), "`n", "`r" {
+			loop parse, this.ParseContent(ExactContent), "`n`r" {
 				if RegExMatch(TOML_StripInlineComment(Trim(A_LoopField)), HS_TOML_SECTION_HEADER_PATTERN, &Header) {
 					Original := Trim(Header[1])
 					try Folded := this.SectionName(Original)
@@ -111,7 +115,7 @@ class PersonalFileControls {
 						Record["reason"] := "unaddressable-section"
 						continue
 					}
-					if Original == "_meta" || InStr(Original, "_meta.") {
+					if TomlIsMetaTable(Original) {
 						SourceSection := ""
 						continue
 					}
@@ -254,11 +258,11 @@ class PersonalFileAdoptedOwner {
 		this.sections := Sections.Get("value", 0) is Map ? Sections["value"] : Map()
 		this.sectionNames := Map(), this.counts := Map(), Current := ""
 		global HS_TOML_SECTION_HEADER_PATTERN, _HOTSTRING_ENTRY_PATTERN, _HOTSTRING_SIMPLE_ENTRY_PATTERN
-		loop parse, this.parsedContent, "`n", "`r" {
+		loop parse, this.parsedContent, "`n`r" {
 			if RegExMatch(TOML_StripInlineComment(Trim(A_LoopField)), HS_TOML_SECTION_HEADER_PATTERN, &Match) {
 				Name := PersonalFileControls.SectionName(Match[1])
-				if Name != "_meta" && !InStr(Name, "_meta.") {
-					this.sectionNames[Name] := true
+				if !TomlIsMetaTable(Name) {
+					this.sectionNames[Name] := Name
 					this.counts[Name] := this.counts.Get(Name, 0)
 					Current := Name
 				} else
@@ -370,15 +374,16 @@ class PersonalFileAdoptedOwner {
 		try {
 			; The owner's own content is immutable for its generation and was parsed
 			; once at discovery; only a candidate patch needs a fresh parse.
-			if IsSet(Content)
+			if IsSet(Content) {
 				Document := TOML_ParseDocument(Content, &Records, &Physical)
-			else
-				Document := this.parsed["document"], Records := this.parsed["records"],
-					Physical := this.parsed["physical"]
-			for Record in Physical {
-				if Record.Kind != "header"
-					continue
-				Parts := TOML_ParseKeyPath(Record.Section, true)
+				Declared := this.MetadataPaths(Records, Physical)
+			} else {
+				Document := this.parsed["document"]
+				if !this.HasOwnProp("declared")
+					this.declared := this.MetadataPaths(this.parsed["records"], this.parsed["physical"])
+				Declared := this.declared
+			}
+			for Parts in Declared.headers {
 				if this.FoldedPath(Parts, Target) && !this.ExactPath(Parts, Target)
 					return false
 			}
@@ -386,14 +391,35 @@ class PersonalFileAdoptedOwner {
 			Stored := _TOML_DocumentLookup(Document, Target)
 			if Stored["blocked"] || (Stored["found"] && !this.MetadataValueValid(Field, Stored["value"]))
 				return false
-			for Record in Records {
-				if this.FoldedPath(Record.Path, Target) && !this.ExactPath(Record.Path, Target)
+			for Path in Declared.records {
+				if this.FoldedPath(Path, Target) && !this.ExactPath(Path, Target)
 					return false
 			}
 			return true
 		} catch {
 			return false
 		}
+	}
+
+	/**
+	 * The paths of a source that can spell a metadata one: the tables and members
+	 * under `_meta`, in any case. A menu asks four fields of every section, and each
+	 * question walked every hotstring of the file.
+	 */
+	MetadataPaths(Records, Physical) {
+		Declared := { headers: [], records: [] }
+		for Record in Physical {
+			if Record.Kind != "header"
+				continue
+			Parts := TOML_ParseKeyPath(Record.Section, true)
+			if StrLower(Parts[1]) == "_meta"
+				Declared.headers.Push(Parts)
+		}
+		for Record in Records {
+			if StrLower(Record.Path[1]) == "_meta"
+				Declared.records.Push(Record.Path)
+		}
+		return Declared
 	}
 
 	/** Classify stored values before allowing a field's native editor to replace them. */

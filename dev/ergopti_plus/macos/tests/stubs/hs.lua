@@ -212,8 +212,7 @@ M.timer = {
 -- The driver only uses hs.json.decode / hs.json.encode. We provide a thin
 -- pass-through that delegates to a pure-Lua JSON if available, or a minimal
 -- fallback that handles the limited shapes used in tests.
-local function _json_decode(s)
-	if type(s) ~= "string" or s == "" then return nil end
+local function _json_parse(s)
 	-- All real locale JSON files are UTF-8-with-BOM by convention. The real
 	-- (native) hs.json.decode tolerates a leading BOM transparently; this
 	-- hand-rolled stub parser does not skip it, so it silently returned 0 keys
@@ -342,6 +341,8 @@ local function _json_decode(s)
 	if not ok then return nil end
 	return result
 end
+
+local _json_decode = require("tests.support.json_documents").keeping(_json_parse)
 
 local function _json_encode(v)
 	local t = type(v)
@@ -779,6 +780,15 @@ M.mouse = {
 	setAbsolutePosition = function() end,
 }
 
+--- One pointer event: its construction arguments, and properties that read back.
+local function tagged_event(event)
+	local properties = {}
+	event.getProperty = function(_, prop) return properties[prop] or 0 end
+	event.setProperty = function(self, prop, value) properties[prop] = value; return self end
+	event.post = function(self) return self end
+	return event
+end
+
 M.eventtap = {
 	-- The third argument is recorded so tests can assert an explicit delay was passed.
 	-- Real hs.eventtap.keyStroke() defaults it to a BLOCKING 200 000 us usleep on the
@@ -864,14 +874,9 @@ M.eventtap = {
 			}
 			return event
 		end,
-		newMouseEvent = function(t, pos, mods)
-			local properties = {}
-			return {
-				t = t, pos = pos, mods = mods,
-				getProperty = function(_, prop) return properties[prop] or 0 end,
-				setProperty = function(self, prop, value) properties[prop] = value; return self end,
-				post = function(self) return self end,
-			}
+		newMouseEvent = function(t, pos, mods) return tagged_event({ t = t, pos = pos, mods = mods }) end,
+		newScrollEvent = function(offsets, mods, unit)
+			return tagged_event({ t = 22, offsets = offsets, mods = mods, unit = unit })
 		end,
 	},
 	checkKeyboardModifiers = function() return {} end,

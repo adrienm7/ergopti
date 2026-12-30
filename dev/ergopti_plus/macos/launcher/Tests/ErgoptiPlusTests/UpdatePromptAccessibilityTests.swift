@@ -110,7 +110,7 @@ final class UpdatePromptAccessibilityTests: XCTestCase {
 	private func presentPrompt(_ titles: [String]) throws -> (UpdatePromptPanel, NSPanel) {
 		let presenter = UpdatePromptPanel()
 		let previous = Set(NSApplication.shared.windows.map { ObjectIdentifier($0) })
-		presenter.present(UpdatePrompt(title: "Mise à jour disponible", message: "Ergopti+ 9.9.9 est prête.",
+		presenter.present(UpdatePrompt(title: "Mise à jour disponible", message: "Ergoptia 9.9.9 est prête.",
 			buttons: titles), activate: false) { _ in }
 		return (presenter, try newPanel(since: previous))
 	}
@@ -125,7 +125,7 @@ final class UpdatePromptAccessibilityTests: XCTestCase {
 		let content = try XCTUnwrap(panel.contentView)
 		let texts = views(in: content).compactMap { $0 as? NSTextField }
 		XCTAssertTrue(texts.contains {
-			accessibleElement(of: $0)?.accessibilityRole() == .staticText && $0.stringValue == "Ergopti+ 9.9.9 est prête."
+			accessibleElement(of: $0)?.accessibilityRole() == .staticText && $0.stringValue == "Ergoptia 9.9.9 est prête."
 		}, "the message is static text VoiceOver reads in the window")
 		let found = try buttons(of: panel)
 		XCTAssertEqual(found.map(\.title), titles, "one button per answer, in order")

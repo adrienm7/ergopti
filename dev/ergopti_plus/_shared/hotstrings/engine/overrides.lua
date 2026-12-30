@@ -43,7 +43,7 @@ local EXTENSION_PREFIX = "ext"
 --- @param value any
 --- @return boolean
 local function is_bare_segment(value)
-	return type(value) == "string" and value ~= "" and value:match("^[%w_%-]+$") ~= nil
+	return type(value) == "string" and value:match("^[%w_%-]+$") ~= nil
 end
 
 --- Canonicalizes a bare category or an ext.<id> category to its shared key.
@@ -164,8 +164,8 @@ M.POLICIES = {
 function M.parse(content, policy)
 	assert(type(policy) == "table" and type(policy.category) == "function" and type(policy.section) == "function",
 		"the override parser needs a key policy")
-	local document = TomlCodec.decode(content)
-	assert(type(document) == "table", "the override file is not valid TOML")
+	local document, refusal = TomlCodec.decode(content)
+	assert(type(document) == "table", TomlCodec.refusal("the override file is not valid TOML", refusal))
 	local tree = {}
 	for name, values in pairs(document) do
 		if type(values) == "table" and name ~= M.RESERVED_TABLE then

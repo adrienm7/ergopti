@@ -185,6 +185,29 @@
 			"expected": "Il a dit « oui » hier."
 		},
 		{
+			"id": "two_quoted_parts_kept",
+			"block": "REWRITE: \"Oui\" ou \"non\"",
+			"expected": "\"Oui\" ou \"non\""
+		},
+		{
+			"id": "two_guillemet_parts_kept",
+			"block": "REWRITE: « a » et « b »",
+			"expected": "« a » et « b »"
+		},
+		{
+			"id": "wrapping_quotes_around_a_quote_removed",
+			"block": "REWRITE: \"Il a dit \"oui\" hier.\"",
+			"expected": "Il a dit \"oui\" hier."
+		},
+		{
+			"id": "empty_quotes",
+			"block": "REWRITE: \"\""
+		},
+		{
+			"id": "empty_guillemets",
+			"block": "REWRITE: «»"
+		},
+		{
 			"id": "preamble_before_tag",
 			"block": "Sure! REWRITE: Hi there.",
 			"expected": "Hi there."

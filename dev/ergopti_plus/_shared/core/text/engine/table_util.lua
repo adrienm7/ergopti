@@ -65,7 +65,6 @@ end
 --- @param value any Value to copy.
 --- @return any copy
 function M.deep_copy(value)
-	if type(value) ~= "table" then return value end
 	return deep_copy(value, false, {})
 end
 
@@ -74,7 +73,6 @@ end
 --- @param value any Value to copy.
 --- @return any copy
 function M.deep_copy_with_keys(value)
-	if type(value) ~= "table" then return value end
 	return deep_copy(value, true, {})
 end
 

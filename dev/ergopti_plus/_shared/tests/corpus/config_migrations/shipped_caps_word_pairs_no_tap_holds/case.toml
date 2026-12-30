@@ -5,4 +5,4 @@ description = "A Mac without tap-holds and without a tap_hold.toml: only right O
 drivers = ["hs"]
 outcome = "migrated"
 from_version = 30
-to_version = 31
+to_version = 32

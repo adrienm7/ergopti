@@ -49,10 +49,9 @@ Typography_New(Data, Settings) {
 	if !Data["languages"].Has(Settings.Language)
 		throw Error("Typography: unknown language " . Settings.Language . ".")
 	Concerned := Map()
-	Concerned.CaseSense := "On"
 	Profile := Data["languages"][Settings.Language]
 	for Char in StrSplit("'" . '" ?!:;.{}`n`r' . Profile["quote_open"] . Profile["quote_close"] . Data["no_break"])
-		Concerned[Char] := true
+		Concerned[Char] := Char
 	Engine := { Data: Data, Code: Data["code"], Settings: Settings,
 		Profile: Profile, Concerned: Concerned, Limit: Data["context_chars"] }
 	_Typography_QuoteSides(Engine)
@@ -74,7 +73,7 @@ _Typography_QuoteSides(Engine) {
 _Typography_Without(Set, Others) {
 	Rest := ""
 	loop parse Set
-		if !InStr(Others, A_LoopField, true)
+		if !InStr(Others, A_LoopField)
 			Rest .= A_LoopField
 	return Rest
 }
@@ -90,8 +89,7 @@ Typography_Forget(Engine) {
 	Engine.Last := 0
 	Engine.Kept := 0
 	Engine.SpacedQuote := false
-	Engine.QuoteOpen := false
-	Engine.QuoteOpenOnLine := false
+	Engine.QuoteOpen := Engine.QuoteOpenOnLine := false
 	Engine.Braces := 0
 }
 
@@ -101,8 +99,37 @@ Typography_Forget(Engine) {
  * @param {String} Buffer The buffer before the reset.
  */
 Typography_Hold(Engine, Buffer) {
+	; The first hold after an edit: what an undo of that edit returns to.
+	if IsObject(Engine.Last) && !Engine.Last.HasOwnProp("HeldBefore")
+		Engine.Last.HeldBefore := Engine.Held
 	Engine.Held := SubStr(Engine.Held . Buffer, -Engine.Limit)
 	Engine.HeldIsFresh := true
+}
+
+/**
+ * Takes away from the kept text what is no longer before the caret, or is in the
+ * buffer again.
+ * @param {Object} Engine
+ * @param {Integer} Count How many characters.
+ */
+Typography_Erased(Engine, Count) {
+	Engine.Held := SubStr(Engine.Held, 1, Max(0, StrLen(Engine.Held) - Count))
+}
+
+/**
+ * Follows a Backspace that erased one character before the caret.
+ * @param {Object} Engine
+ * @param {String} Char The character the driver took from its own text, "" when that
+ *   text was already empty and the kept one ends on screen.
+ */
+Typography_Backspaced(Engine, Char) {
+	Engine.Provisional := 0, Engine.Last := 0
+	if Char == "" {
+		Char := SubStr(Engine.Held, -1)
+		Typography_Erased(Engine, 1)
+	}
+	if Char == Engine.Profile["quote_open"] && Char !== Engine.Profile["quote_close"]
+		Engine.QuoteOpen := Engine.QuoteOpenOnLine := false
 }
 
 /**
@@ -111,9 +138,15 @@ Typography_Hold(Engine, Buffer) {
  * @param {String} Erase The text given back, the edit's Erase.
  */
 Typography_Undone(Engine, Erase) {
-	if IsObject(Engine.Last) && Engine.Last.Erase == Erase
-		Engine.Kept := Engine.Last
-	Engine.Last := 0
+	Last := Engine.Last, Engine.Last := 0
+	if !IsObject(Last) || Last.Erase !== Erase
+		return
+	Engine.Kept := Last
+	; The text before the edit is back too: what was kept of it, and the quotation the
+	; edit opened or closed, are undone.
+	if Last.HasOwnProp("HeldBefore")
+		Engine.Held := Last.HeldBefore
+	Engine.QuoteOpen := Last.QuoteOpen, Engine.QuoteOpenOnLine := Last.QuoteOpenOnLine
 }
 
 /**
@@ -132,10 +165,15 @@ Typography_Typed(Engine, Char, Before, StartKnown) {
 		Engine.HeldIsFresh := false
 	}
 	Engine.Last := 0
+	; A closing mark typed by hand ends the quotation too, though no quote rule wrote
+	; it. Where one mark both opens and closes, only the rules can tell.
+	if Char == Engine.Profile["quote_close"] && Engine.Profile["quote_close"] !== Engine.Profile["quote_open"]
+		Engine.QuoteOpen := Engine.QuoteOpenOnLine := false
 	if !IsObject(Engine.Provisional) && !Engine.Concerned.Has(Char)
-		return ""
+		return
 	; What a reset forgot, then the buffer, until the buffer alone fills the context.
 	Text := StrLen(Before) < Engine.Limit ? Engine.Held . Before : Before
+	QuoteOpen := Engine.QuoteOpen, QuoteOpenOnLine := Engine.QuoteOpenOnLine
 	Correction := _Typography_Settle(Engine, Char, Text)
 	if !IsObject(Correction)
 		Correction := _Typography_Convert(Engine, Char, Text, StartKnown)
@@ -145,14 +183,14 @@ Typography_Typed(Engine, Char, Before, StartKnown) {
 	Remaining := SubStr(Full, 1, StrLen(Full) - StrLen(Correction.Erase))
 	if _Typography_IsKept(Engine, Full, StrLen(Remaining)) {
 		Engine.Provisional := 0
-		return ""
+		return
 	}
 	; After a pause the edit may reach into the held text: the buffer that
 	; follows it then holds that part.
 	if StrLen(Correction.Erase) > StrLen(Before) + StrLen(Char)
 		Engine.Held := Remaining
 	Engine.Last := { Before: SubStr(Remaining, -TYPOGRAPHY_PLACE_CHARS), Erase: Correction.Erase,
-		IsWhole: StrLen(Remaining) < TYPOGRAPHY_PLACE_CHARS }
+		IsWhole: StrLen(Remaining) < TYPOGRAPHY_PLACE_CHARS, QuoteOpen: QuoteOpen, QuoteOpenOnLine: QuoteOpenOnLine }
 	return Correction
 }
 
@@ -166,7 +204,7 @@ _Typography_IsKept(Engine, Full, Start) {
 	if !Found || (Kept.IsWhole && Found > 1)
 		return false
 	PlaceStart := Found - 1 + StrLen(Kept.Before)
-	return Start < PlaceStart + StrLen(Kept.Erase) && StrLen(Full) > PlaceStart
+	return Start < PlaceStart + StrLen(Kept.Erase)
 }
 
 
@@ -180,7 +218,7 @@ _Typography_IsKept(Engine, Full, Start) {
 ; ====================================
 
 _Typography_In(Set, Char) {
-	return Char != "" && InStr(Set, Char, true) > 0
+	return Char != "" && InStr(Set, Char) > 0
 }
 
 ; The character Offset places before the end of a text, "" before its start.
@@ -190,12 +228,10 @@ _Typography_CharAt(Text, Offset := 0) {
 }
 
 _Typography_IsDigit(Char) {
-	return Char != "" && Ord(Char) >= 0x30 && Ord(Char) <= 0x39
+	return Ord(Char) >= 0x30 && Ord(Char) <= 0x39
 }
 
 _Typography_IsLetter(Engine, Char) {
-	if Char == ""
-		return false
 	Code := Ord(Char)
 	for Range in Engine.Data["letters"]
 		if Code >= Range[1] && Code <= Range[2]
@@ -209,7 +245,7 @@ _Typography_EndsName(Engine, Char) {
 
 _Typography_LettersBefore(Engine, Text) {
 	Start := StrLen(Text) + 1
-	while Start > 1 && _Typography_IsLetter(Engine, SubStr(Text, Start - 1, 1))
+	while _Typography_IsLetter(Engine, SubStr(Text, Start - 1, 1))
 		Start -= 1
 	return SubStr(Text, Start)
 }
@@ -218,7 +254,7 @@ _Typography_LettersBefore(Engine, Text) {
 _Typography_WordBefore(Engine, Text) {
 	Separators := " `t" . TYPOGRAPHY_LINE_BREAKS . Engine.Data["no_break"]
 	Start := StrLen(Text) + 1
-	while Start > 1 && !InStr(Separators, SubStr(Text, Start - 1, 1), true)
+	while Start > 1 && !InStr(Separators, SubStr(Text, Start - 1, 1))
 		Start -= 1
 	return SubStr(Text, Start)
 }
@@ -230,8 +266,6 @@ _Typography_IsCodeWord(Engine, Word) {
 		Char := SubStr(Word, A_Index, 1)
 		if _Typography_In(Engine.Code["word_chars"], Char)
 			return true
-		if A_Index == 1
-			continue
 		AfterName := _Typography_EndsName(Engine, SubStr(Word, A_Index - 1, 1))
 		if Char == "(" && AfterName
 			return true
@@ -326,7 +360,7 @@ _Typography_IsCode(Engine, Text, StartKnown) {
 	if (_Typography_IsTruncated(Engine, Text) ? Engine.Braces : _Typography_OpenBraces(Engine, Text)) > 0
 		return true
 	Fence := Chr(0x60) . Chr(0x60) . Chr(0x60)
-	StrReplace(Text, Fence, Fence, true, &Fences)
+	StrReplace(Text, Fence, Fence, , &Fences)
 	if Mod(Fences, 2) == 1
 		return true
 	if Engine.Settings.Quotes && _Typography_OpenQuotes(Engine, Text).Straight
@@ -336,7 +370,7 @@ _Typography_IsCode(Engine, Text, StartKnown) {
 	if (Offset > 0 || StartKnown) && SubStr(LTrim(Line, " `t"), 1, 1) == "="
 		return true
 	for Marker in Engine.Code["line_markers"]
-		if InStr(Line, Marker, true)
+		if InStr(Line, Marker)
 			return true
 	return _Typography_IsInCall(Engine, Line)
 }
@@ -372,8 +406,8 @@ _Typography_IsStringPrefix(Engine, Text) {
 _Typography_ClosesStraightQuote(Engine, Text) {
 	Open := false
 	Position := _Typography_LineOffset(Text)
-	while Position := InStr(Text, "'", true, Position + 1) {
-		Prev := Position > 1 ? SubStr(Text, Position - 1, 1) : ""
+	while Position := InStr(Text, "'", , Position + 1) {
+		Prev := SubStr(Text, Position - 1, 1)
 		if Open
 			Open := false
 		else if _Typography_IsLetter(Engine, Prev)
@@ -384,7 +418,7 @@ _Typography_ClosesStraightQuote(Engine, Text) {
 	if !Open
 		return false
 	; « 'tain, j' »: one letter after a space is an elision, not the end of a quotation.
-	return StrLen(_Typography_LettersBefore(Engine, Text)) > 1 || _Typography_CharAt(Text, 1) != " "
+	return _Typography_CharAt(Text, 1) != " "
 }
 
 
@@ -405,17 +439,19 @@ _Typography_Edit(Kind, Erase, Insert, Undoable := true) {
 _Typography_Settle(Engine, Char, Text) {
 	Held := Engine.Provisional
 	if !IsObject(Held)
-		return ""
+		return
 	Engine.Provisional := 0
 	if SubStr(Text, -StrLen(Held.Tail)) !== Held.Tail
-		return ""
+		return
 	Code := Engine.Code
 	IsLetter := _Typography_IsLetter(Engine, Char)
 	switch Held.Kind {
 		case "leading":
 			Mark := _Typography_IsDigit(Char) ? Engine.Data["apostrophe"]
 				: IsLetter ? Engine.Profile["leading_apostrophe"] : ""
-			return Mark == "" ? "" : _Typography_Edit("apostrophe", Held.Tail . Char, Mark . Char)
+			if Mark != ""
+				return _Typography_Edit("apostrophe", Held.Tail . Char, Mark . Char)
+			return
 		case "quote":
 			; « "" » is no quotation.
 			Refuted := Char == '"'
@@ -434,28 +470,29 @@ _Typography_Settle(Engine, Char, Text) {
 				|| (_Typography_In(Code["spread_openers"], Held.Detail) && IsLetter)
 		default:
 			if _Typography_In(" `t" . TYPOGRAPHY_LINE_BREAKS . Engine.Data["no_break"], Char)
-				return ""
+				return
 			if _Typography_In(Engine.Data["after_sign"][Held.Detail], Char) {
 				Engine.Provisional := { Kind: Held.Kind, Tail: Held.Tail . Char, Original: Held.Original . Char,
 					Detail: Held.Detail }
-				return ""
+				return
 			}
 			Refuted := true
 	}
-	return Refuted ? _Typography_Edit("restore", Held.Tail . Char, Held.Original . Char, false) : ""
+	if Refuted
+		return _Typography_Edit("restore", Held.Tail . Char, Held.Original . Char, false)
 }
 
 ; The rule of the typed character.
 _Typography_Convert(Engine, Char, Text, StartKnown) {
 	if _Typography_In(TYPOGRAPHY_LINE_BREAKS, Char) {
 		Engine.QuoteOpenOnLine := false
-		return ""
+		return
 	}
 	if Char == "{" || Char == "}" {
 		Engine.Braces := _Typography_OpenBraces(Engine, Text . Char)
-		return ""
+		return
 	}
-	On := Engine.Settings, Profile := Engine.Profile, Correction := ""
+	On := Engine.Settings, Profile := Engine.Profile, Correction := 0
 	if Char == "'" {
 		if On.Apostrophe
 			Correction := _Typography_Apostrophe(Engine, Text, StartKnown)
@@ -478,10 +515,10 @@ _Typography_Convert(Engine, Char, Text, StartKnown) {
 			Correction := _Typography_BeforeQuote(Engine, Text, Char)
 	}
 	if !IsObject(Correction)
-		return ""
+		return
 	if _Typography_IsCode(Engine, Text, StartKnown) {
 		Engine.Provisional := 0
-		return ""
+		return
 	}
 	if Correction.Kind == "quotes"
 		_Typography_NoteQuote(Engine, Correction.Insert)
@@ -506,15 +543,15 @@ _Typography_NoteQuote(Engine, Insert) {
 _Typography_Apostrophe(Engine, Text, StartKnown) {
 	Prev := _Typography_CharAt(Text)
 	if _Typography_OpensWord(Engine, Prev, StartKnown) || Prev == "[" {
-		Engine.Provisional := { Kind: "leading", Tail: "'", Original: "'", Detail: "" }
-		return ""
+		Engine.Provisional := { Kind: "leading", Tail: "'" }
+		return
 	}
 	if !_Typography_IsLetter(Engine, Prev) || _Typography_IsStringPrefix(Engine, Text)
 			|| _Typography_IsCodeWord(Engine, _Typography_WordBefore(Engine, Text))
 			|| _Typography_ClosesStraightQuote(Engine, Text)
-		return ""
+		return
 	Mark := Engine.Data["apostrophe"]
-	Engine.Provisional := { Kind: "apostrophe", Tail: Mark, Original: "'", Detail: "" }
+	Engine.Provisional := { Kind: "apostrophe", Tail: Mark, Original: "'" }
 	return _Typography_Edit("apostrophe", "'", Mark)
 }
 
@@ -524,38 +561,41 @@ _Typography_Quote(Engine, Text, StartKnown) {
 	Prev := _Typography_CharAt(Text), Earlier := _Typography_CharAt(Text, 1)
 	Open := _Typography_OpenQuotes(Engine, Text)
 	if Open.StraightOnLine
-		return ""
-	OpensGlued := Profile["glued_quotes"] && !Open.Outer && Prev != "" && Ord(Prev) >= TYPOGRAPHY_FIRST_WIDE
+		return
+	OpensGlued := Profile["glued_quotes"] && !Open.Outer && Ord(Prev) >= TYPOGRAPHY_FIRST_WIDE
 	if OpensGlued || _Typography_OpensWord(Engine, Prev, StartKnown) {
-		if Prev == "(" && _Typography_EndsName(Engine, Earlier)
-			return ""
-		; « -m "message" »: the value of a command's option.
-		if Prev == " " && RegExMatch(_Typography_WordBefore(Engine, SubStr(Text, 1, -1)), "^-+[A-Za-z]")
-			return ""
+		; « -m "message" »: the value of a command's option. A shell takes any
+		; number of spaces between the two.
+		if Prev == " " && RegExMatch(_Typography_WordBefore(Engine, RTrim(Text, " ")), "^-+[A-Za-z]")
+			return
 		; The user puts spaces inside the quotes: this one closes. A quotation
 		; opened in an earlier paragraph closes only where a sentence ends.
 		if Prev == " " && Engine.SpacedQuote && (Open.OuterOnLine
 				|| (Open.Outer && _Typography_In(Engine.Data["sentence_ends"], Earlier)))
 			return _Typography_ClosingQuote(Engine, ' "')
-		if Open.OuterOnLine && Profile["inner_open"] != ""
-			return Open.Inner > 0 ? "" : _Typography_Edit("quotes", '"', Profile["inner_open"])
+		if Open.OuterOnLine && Profile["inner_open"] != "" {
+			if Open.Inner == 0
+				return _Typography_Edit("quotes", '"', Profile["inner_open"])
+			return
+		}
 		Insert := Profile["quote_open"] . Profile["quote_space"]
-		Engine.Provisional := { Kind: "quote", Tail: Insert, Original: '"', Detail: "" }
+		Engine.Provisional := { Kind: "quote", Tail: Insert, Original: '"' }
 		return _Typography_Edit("quotes", '"', Insert)
 	}
 	; « 'word'" »: single quotes left straight end inside the quotation.
 	if !_Typography_ClosesAfter(Engine, Prev) && !(Prev == "'" && Open.OuterOnLine)
-		return ""
-	if Profile["inner_close"] != "" && Open.Inner > 0
+		return
+	if Open.Inner > 0
 		return _Typography_Edit("quotes", '"', Profile["inner_close"])
-	return Open.Outer ? _Typography_ClosingQuote(Engine, '"') : ""
+	if Open.Outer
+		return _Typography_ClosingQuote(Engine, '"')
 }
 
 ; The quote that closes the quotation; Erase is what the user typed for it.
 _Typography_ClosingQuote(Engine, Erase) {
 	Insert := Engine.Profile["quote_space"] . Engine.Profile["quote_close"]
 	if Engine.Profile["quote_in_word"]
-		Engine.Provisional := { Kind: "closing", Tail: Insert, Original: Erase, Detail: "" }
+		Engine.Provisional := { Kind: "closing", Tail: Insert, Original: Erase }
 	return _Typography_Edit("quotes", Erase, Insert)
 }
 
@@ -563,9 +603,9 @@ _Typography_ClosingQuote(Engine, Erase) {
 _Typography_AfterQuote(Engine, Text, Typed) {
 	Prev := _Typography_CharAt(Text)
 	if Engine.Profile["quote_space"] == "" || !(Engine.Settings.Spaces || Engine.Settings.Quotes)
-		return ""
+		return
 	if !_Typography_In(Engine.Data["no_break"], Prev) || _Typography_CharAt(Text, 1) != Engine.Profile["quote_open"]
-		return ""
+		return
 	if Typed == " "
 		Engine.SpacedQuote := true
 	return _Typography_Edit("spaces", Prev . Typed, Prev)
@@ -574,17 +614,19 @@ _Typography_AfterQuote(Engine, Text, Typed) {
 ; A space: doubled after an opening quote, or what settles a glued sign or a dash.
 _Typography_Space(Engine, Text, StartKnown) {
 	Prev := _Typography_CharAt(Text)
-	if Prev == "-"
-		return Engine.Settings.Dashes && _Typography_IsDash(Text, StartKnown)
-			? _Typography_Edit("dashes", "-- ", Engine.Profile["dash"] . " ") : ""
+	if Prev == "-" {
+		if Engine.Settings.Dashes && _Typography_IsDash(Text, StartKnown)
+			return _Typography_Edit("dashes", "-- ", Engine.Profile["dash"] . " ")
+		return
+	}
 	if _Typography_In(Engine.Data["no_break"], Prev)
 		return _Typography_AfterQuote(Engine, Text, " ")
 	if !Engine.Settings.Spaces || !_Typography_In(Engine.Data["signs"], Prev)
-		return ""
+		return
 	; « étape 1: »: the no-break space a glued sign still lacks once its space confirms it.
 	Space := Engine.Profile["sign_spaces"].Get(Prev, "")
 	if Space == "" || !_Typography_TakesGluedSign(Engine, SubStr(Text, 1, -1), Prev)
-		return ""
+		return
 	return _Typography_Edit("spaces", Prev . " ", Space . Prev . " ")
 }
 
@@ -608,7 +650,7 @@ _Typography_TakesGluedSign(Engine, Text, Sign) {
 	if Sign != ":"
 		return true
 	; A drive letter, an emoji code or an address, a URL scheme.
-	if RegExMatch(Word, "^[A-Za-z]$") || InStr(Word, ":", true)
+	if RegExMatch(Word, "^[A-Za-z]$") || InStr(Word, ":")
 		return false
 	for Scheme in Engine.Code["url_schemes"]
 		if StrLower(Word) == Scheme
@@ -620,19 +662,19 @@ _Typography_TakesGluedSign(Engine, Text, Sign) {
 _Typography_Sign(Engine, Text, Sign) {
 	Space := Engine.Profile["sign_spaces"].Get(Sign, "")
 	if Space == ""
-		return ""
+		return
 	if _Typography_CharAt(Text) == " " {
 		Prev := _Typography_CharAt(Text, 1)
 		if !_Typography_IsLetter(Engine, Prev) && !_Typography_IsDigit(Prev)
 				&& !_Typography_In(Engine.Data["before_spaced_sign"], Prev)
-			return ""
+			return
 		Typed := " " . Sign
 	} else {
 		if !_Typography_TakesGluedSign(Engine, Text, Sign)
-			return ""
+			return
 		; « 12:30 »: a number takes its space only once a space follows the colon.
 		if Sign == ":" && RegExMatch(_Typography_WordBefore(Engine, Text), "^[0-9]+$")
-			return ""
+			return
 		Typed := Sign
 	}
 	Engine.Provisional := { Kind: "sign", Tail: Space . Sign, Original: Typed, Detail: Sign }
@@ -646,20 +688,20 @@ _Typography_BeforeQuote(Engine, Text, Char) {
 	if Prev == " "
 		return _Typography_Edit("spaces", " " . Char, Insert)
 	if Prev == "" || _Typography_In(Engine.Data["no_break"] . TYPOGRAPHY_LINE_BREAKS, Prev)
-		return ""
+		return
 	return _Typography_Edit("spaces", Char, Insert)
 }
 
 ; The third dot of « ... ».
 _Typography_Dots(Engine, Text) {
 	if SubStr(Text, -2) != ".."
-		return ""
+		return
 	Prev := _Typography_CharAt(Text, 2)
 	Word := _Typography_WordBefore(Engine, SubStr(Text, 1, -2))
 	if SubStr(Word, 1, 1) == "["
 		Word := SubStr(Word, 2)
 	if Prev == "." || _Typography_IsCodeWord(Engine, Word)
-		return ""
+		return
 	; « [...a, ...b] »: what a comma separates counts as following it.
 	IsAfterComma := Prev == " " && _Typography_CharAt(Text, 3) == ","
 	Mark := Engine.Data["ellipsis"]

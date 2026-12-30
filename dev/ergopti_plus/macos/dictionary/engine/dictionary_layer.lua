@@ -25,6 +25,10 @@
 --- 4. A word counts only when the keymap saw it start: the letters after a
 ---    non-letter, or from the buffer start when that start is a known word
 ---    boundary.
+--- 5. The word engine shared with the phones (_shared/dictionary/engine/word_owner.lua)
+---    answers once the words of every language written are here, from the text
+---    before the cursor; it learns the words it leaves, and keeps a word whose
+---    correction Backspace took back. The shipped dictionaries answer until then.
 --- ==============================================================================
 
 local Dictionary = require("dictionary.engine")
@@ -71,6 +75,8 @@ local _excluded = nil      -- Matcher of the shipped exclusions.
 local _load_handle = nil   -- The pending load timer.
 local _watcher = nil       -- The application watcher, while loaded.
 local _front = { known = false, bundle_id = nil, name = nil }
+local _constants = nil     -- constants.toml, once loaded: the strength and ledger sections of the word engine.
+local _words = nil         -- The word engine shared with the phones, once started on the load turn.
 
 --- The manifest default of one setting.
 local function default_of(key)
@@ -189,12 +195,28 @@ end
 -- ============================================
 -- ============================================
 
+--- Gives the word engine shared with the phones the languages written, starting it on its first call.
+local function follow_words()
+	if _words == nil then
+		local started, failure = pcall(function() _words = _deps.start_words() end)
+		if not started then
+			Logger.error(LOG, "The word engine shared with the phones was not started: %s", tostring(failure))
+			return
+		end
+	end
+	local typed = LanguageFilter.settings()
+	local lists = { typed.languages }
+	for _, list in pairs(typed.apps or {}) do lists[#lists + 1] = list end
+	_words.follow(settings().languages, lists)
+end
+
 --- Drops the dictionaries and the application watcher.
 local function release()
 	if _load_handle ~= nil then
 		_deps.cancel(_load_handle)
 		_load_handle = nil
 	end
+	if _words ~= nil then _words.release() end
 	if _engine == nil then return end
 	_engine, _available, _excluded = nil, nil, nil
 	stop_front_tracking()
@@ -211,9 +233,11 @@ local function load()
 	local ok, err = xpcall(function()
 		local text = _deps.read_file(data_dir .. "/constants.toml")
 		if type(text) ~= "string" then error("constants.toml unreadable under " .. data_dir) end
-		local available = Dictionary.available_languages(data_dir)
-		local engine = Dictionary.new({ data_dir = data_dir, languages = available, constants = Codec.decode(text) })
-		_excluded = Dictionary.excluded_app_matcher(data_dir, PLATFORM)
+		local available = Dictionary.available_languages(data_dir, _deps.read_file)
+		_constants = Codec.decode(text)
+		local engine = Dictionary.new({ data_dir = data_dir, languages = available, constants = _constants,
+			read_file = _deps.read_file })
+		_excluded = Dictionary.excluded_app_matcher(data_dir, PLATFORM, _deps.read_file)
 		_engine, _available = engine, available
 	end, debug.traceback)
 	if not ok then
@@ -224,6 +248,7 @@ local function load()
 	start_front_tracking()
 	Logger.success(LOG, "Dictionaries loaded in %.0f ms (%s).",
 		_deps.elapsed_ms(started), table.concat(_available, ", "))
+	follow_words()
 end
 
 --- Asks for the load on its own timer turn, when the layer is on.
@@ -243,15 +268,16 @@ end
 
 --- Gives the layer its ports. Once per driver life.
 --- @param deps table { data_dir, read_file(path), after(sec, fn) -> handle, committed,
----   cancel(handle), now_ns(), elapsed_ms(start_ns), front = { read() -> ok, bundle_id, name; watch(fn) -> watcher } }
+---   cancel(handle), now_ns(), elapsed_ms(start_ns), front = { read() -> ok, bundle_id, name; watch(fn) -> watcher },
+---   start_words() -> the word engine shared with the phones, started }
 function M.init(deps)
 	if _deps ~= nil then error("dictionary layer: init called twice", 2) end
 	if type(deps) ~= "table" or type(deps.data_dir) ~= "string" or type(deps.read_file) ~= "function"
 		or type(deps.after) ~= "function" or type(deps.cancel) ~= "function" or type(deps.now_ns) ~= "function"
-		or type(deps.elapsed_ms) ~= "function"
+		or type(deps.elapsed_ms) ~= "function" or type(deps.start_words) ~= "function"
 		or type(deps.front) ~= "table" or type(deps.front.read) ~= "function"
 		or type(deps.front.watch) ~= "function" then
-		error("dictionary layer: init needs data_dir, read_file, after, cancel, now_ns, elapsed_ms and front ports", 2)
+		error("dictionary layer: init needs data_dir, read_file, after, cancel, now_ns, elapsed_ms, start_words and front ports", 2)
 	end
 	Logger.start(LOG, "Initializing the dictionary layer…")
 	_deps = deps
@@ -275,7 +301,12 @@ function M.configure(raw)
 	Logger.debug(LOG, "Settings: autocorrect %s, completion %s, languages %s, %d disabled application(s).",
 		tostring(_settings.autocorrect), tostring(_settings.completion),
 		table.concat(_settings.languages, ","), #_settings.disabled_apps)
-	if wanted() then schedule_load() elseif _deps ~= nil then release() end
+	if wanted() then
+		schedule_load()
+		if _engine ~= nil then follow_words() end
+	elseif _deps ~= nil then
+		release()
+	end
 	return true
 end
 
@@ -301,7 +332,7 @@ end
 --- @return table
 function M.available_languages()
 	if _deps == nil then error("dictionary layer: available_languages before init", 2) end
-	return Dictionary.available_languages(_deps.data_dir)
+	return Dictionary.available_languages(_deps.data_dir, _deps.read_file)
 end
 
 --- Whether the dictionaries are loaded.
@@ -311,7 +342,7 @@ function M.is_loaded() return _engine ~= nil end
 --- Releases everything and forgets the ports (tests).
 function M._reset_for_tests()
 	if _deps ~= nil then release() end
-	_deps, _ready, _settings = nil, false, nil
+	_deps, _ready, _settings, _words, _constants = nil, false, nil, nil, nil
 	_front = { known = false }
 end
 
@@ -364,10 +395,25 @@ function M.correction_for(before, start_is_word_boundary, end_chars)
 	if refusal then return nil, refusal end
 	local word = M.trailing_word(_engine.charset, before, start_is_word_boundary)
 	if word == nil then return nil, "no_word" end
+	if _words ~= nil and _words.is_ready() then
+		local made = _words.correct(before, _constants.words.strength)
+		if made == nil then
+			_words.learn(before)
+			return nil, "no_correction"
+		end
+		return { word = made.word, output = made.text, erase = utf8.len(made.word), kind = made.kind,
+			section = _constants.ledger.correction_section, words = true }
+	end
 	local result, reason = _engine:correct(word, active_languages())
 	if result == nil then return nil, reason end
 	return { word = word, output = result.output, erase = result.erase, kind = result.kind, language = result.language,
 		section = result.section }
+end
+
+--- A correction of the word engine taken back by Backspace: the word typed is a word from now on.
+--- @param word string The word the correction had replaced.
+function M.undone(word)
+	if _words ~= nil and _words.is_ready() then _words.keep(word) end
 end
 
 --- Whether a completion may be asked for now (cheap, eventtap-safe).
@@ -386,6 +432,13 @@ function M.completion_for(buffer, start_is_word_boundary)
 	if refusal then return nil, refusal end
 	local word = M.trailing_word(_engine.charset, buffer, start_is_word_boundary)
 	if word == nil then return nil, "no_word" end
+	if _words ~= nil and _words.is_ready() then
+		local best = _words.best_ending(word, buffer, _constants.words.strength)
+		if best == nil then return nil, "no_completion" end
+		return { word = word, output = best, erase = utf8.len(word),
+			suffix = best:sub(1, #word) == word and best:sub(#word + 1) or nil,
+			section = _constants.ledger.completion_section }
+	end
 	local result, reason = _engine:complete(word, active_languages())
 	if result == nil then return nil, reason end
 	return { word = word, output = result.output, erase = result.erase, suffix = result.suffix,
@@ -417,6 +470,11 @@ function M.production_deps()
 		-- The same monotonic clock as now_ns, read in milliseconds by its owner.
 		elapsed_ms = require("metrics.engine.perf.hotpath_profiler").elapsed_ms,
 		front = { read = FrontApplication.frontmost_identity, watch = FrontApplication.watch },
+		start_words = function()
+			local Words = require("dictionary.engine.word_owner")
+			Words.init(require("dictionary.engine.word_downloads").ports(Paths.shared("dictionary/data")))
+			return Words
+		end,
 	}
 end
 

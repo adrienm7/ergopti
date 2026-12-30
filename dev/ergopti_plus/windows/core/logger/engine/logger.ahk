@@ -697,7 +697,6 @@ _LoggerFinishAppendDebt(Path, Debt, Repaired) {
 }
 
 _LoggerRepairAppendDebt(Path, FlushFn, TruncateFn) {
-	Debt := 0
 	Claim := _LoggerClaimAppendDebt(Path, &Debt)
 	if (Claim = 0)
 		return true
@@ -731,7 +730,6 @@ _LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,
 	ResolvedTruncate := HasMethod(TruncateFn, "Call")
 		? TruncateFn : _LoggerTruncateAppend
 	FileObject := 0
-	Boundary := 0
 	RollbackSucceeded := false
 	Stage := "owner"
 	; Native sharing protects file identity, but a replacement can reuse its path.
@@ -740,7 +738,7 @@ _LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,
 	PreviousCritical := Critical("On")
 	try {
 		if _LOGGER_APPEND_OWNERS.Has(Key)
-			return false
+			return _LoggerRefuseAppend(Stage)
 		_LOGGER_APPEND_OWNERS[Key] := true
 	} finally Critical(PreviousCritical)
 	try {
@@ -776,11 +774,14 @@ _LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,
 		return !MaxBytes || FileGetSize(Path) <= MaxBytes
 	} catch {
 		_LoggerRefuseAppend(Stage)
-		if IsObject(FileObject)
+		; Without a known end nothing was written: there is nothing to take back, and
+		; a guessed boundary would erase the lines the file already holds.
+		if IsObject(FileObject) && IsSet(Boundary) {
 			try RollbackSucceeded := ResolvedTruncate.Call(FileObject, Boundary,
 				ResolvedFlush) == true
-		if IsObject(FileObject) && !RollbackSucceeded
-			_LoggerRememberAppendDebt(Path, Boundary, &FileObject)
+			if !RollbackSucceeded
+				_LoggerRememberAppendDebt(Path, Boundary, &FileObject)
+		}
 		return false
 	} finally {
 		if IsObject(FileObject)
@@ -789,6 +790,34 @@ _LoggerAppendComplete(Path, Blob, ForceFlush := false, OpenFn := 0,
 		try _LOGGER_APPEND_OWNERS.Delete(Key)
 		finally Critical(PreviousCritical)
 	}
+}
+
+; Files written since an exit began, whose content only the system holds yet.
+global _LOGGER_STABLE_DEFERRED := false
+global _LOGGER_UNSTABLE_PATHS := Map()
+
+/**
+ * Leaves the forced writes of an exit to its last flush. An exit flushes about five times,
+ * two files each, and each forced write waits for the disk; the lines reach the system at
+ * once, so only a power cut in between could lose them.
+ * @param Defer {Boolean} False when the exit was refused: the driver goes on as before.
+ */
+LoggerDeferStableFlush(Defer) {
+	global _LOGGER_STABLE_DEFERRED
+	_LOGGER_STABLE_DEFERRED := Defer ? true : false
+	if !Defer
+		_LoggerStabilize()
+}
+
+; Forces to the disk each file an exit wrote without waiting for it. A failure leaves no
+; line: the log is what fails.
+; @param FlushFn {Func} Test seam: forces one path.
+_LoggerStabilize(FlushFn := FSFlushPath) {
+	global _LOGGER_UNSTABLE_PATHS
+	Paths := _LOGGER_UNSTABLE_PATHS
+	_LOGGER_UNSTABLE_PATHS := Map()
+	for Path in Paths
+		FlushFn.Call(Path)
 }
 
 _LoggerFlush(ForceFlush := false) {
@@ -805,7 +834,6 @@ _LoggerFlush(ForceFlush := false) {
 		Critical(PreviousCritical)
 	}
 
-	ReplayForced := false
 	try {
 		_LoggerFlushOwned(ForceFlush)
 		return true
@@ -1038,7 +1066,7 @@ _LoggerShutdownRefusalSnapshot(Phase) {
 ; Called only by the serialized owner above. When ``ForceFlush`` is true, both
 ; the exact byte count and the FlushFileBuffers receipt must succeed before the
 ; batch is acknowledged. Failure restores the pre-append boundary.
-_LoggerFlushOwned(ForceFlush := false) {
+_LoggerFlushOwned(ForceFlush) {
 	global _LOGGER_PENDING, _LOGGER_PENDING_ERRORS, LOGGER_LOG_PATH, LOGGER_ERRORS_LOG_PATH
 	global _LOGGER_PATH_DATE, LOGGER_RETENTION_DAYS
 
@@ -1137,14 +1165,18 @@ _LoggerDatedPathForDate(Date, ErrorsOnly := false) {
 }
 
 _LoggerAppendDatedQueue(Lines, ErrorsOnly, FallbackDate, ForceFlush) {
+	global _LOGGER_STABLE_DEFERRED, _LOGGER_UNSTABLE_PATHS
 	Result := Map("failed", [], "wrote", false)
+	IsDeferred := ForceFlush && _LOGGER_STABLE_DEFERRED
 	for Date, DatedLines in _LoggerGroupLinesByDate(Lines, FallbackDate) {
 		Blob := ""
 		for _, Line in DatedLines
 			Blob .= Line . "`r`n"
 		Path := _LoggerDatedPathForDate(Date, ErrorsOnly)
-		if (Path != "" && _LoggerAppendComplete(Path, Blob, ForceFlush, 0, 0, 0, 0, DatedLines)) {
+		if (Path != "" && _LoggerAppendComplete(Path, Blob, ForceFlush && !IsDeferred, 0, 0, 0, 0, DatedLines)) {
 			Result["wrote"] := true
+			if IsDeferred
+				_LOGGER_UNSTABLE_PATHS[Path] := true
 			continue
 		}
 		for _, Line in DatedLines
@@ -1225,6 +1257,7 @@ _LoggerOnExitFlush(ExitReason, ExitCode) {
 		; Use the forced-flush path on exit too — a subsequent OS kill cannot
 		; replay the buffered append.
 		_LoggerFlush(true)
+		LoggerDeferStableFlush(false)
 		return 0
 }
 

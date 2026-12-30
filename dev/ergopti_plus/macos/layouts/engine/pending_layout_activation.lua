@@ -286,7 +286,7 @@ function M.production_deps()
 	}
 end
 
---- Test seam: forgets the collaborators.
-function M._reset() _deps = nil; _revisions = {}; _selecting = {} end
+--- Test seam: forgets the collaborators and the selections under way.
+function M._reset() _deps = nil; _selecting = {} end
 
 return M

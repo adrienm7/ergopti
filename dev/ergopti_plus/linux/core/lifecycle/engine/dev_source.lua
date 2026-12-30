@@ -4,7 +4,7 @@
 --- MODULE: Developer Source Mode (Linux)
 --- DESCRIPTION:
 --- Answers whether this daemon is a developer run of a repository clone
---- (bash tools/dev/run-linux-dev.sh), and resolves what such a run needs that
+--- (bash tools/dev/run-app/run-linux-dev.sh), and resolves what such a run needs that
 --- an installed daemon finds in its install layout: the launcher that starts
 --- it again on Reload, and the source trees whose saved .lua edits restart it.
 ---
@@ -33,7 +33,7 @@ M.DRIVER_SUBPATH = "/apps/ergoptia/src/linux"
 --- The shared Lua tree inside a clone, reloaded like the driver's own sources.
 M.SHARED_LUA_SUBPATH = "/apps/ergoptia/src/_shared"
 --- The developer launcher inside a clone, relayed by a Reload.
-M.LAUNCHER_SUBPATH = "/tools/dev/run-linux-dev.sh"
+M.LAUNCHER_SUBPATH = "/tools/dev/run-app/run-linux-dev.sh"
 
 -- Cached root of this process; false once resolved as "not a developer run".
 local _resolved = nil

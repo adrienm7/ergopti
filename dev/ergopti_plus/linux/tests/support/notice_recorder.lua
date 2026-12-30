@@ -30,6 +30,9 @@ local SHELL = "core.process.adapters.shell_runner"
 -- The recording notifier, built by install().
 local _notifier = nil
 
+-- Its own functions, by name: a case may replace one on the shared instance.
+local _functions = {}
+
 -- What the current case sent, in order.
 local _notices = {}
 
@@ -75,6 +78,7 @@ function M.install()
 	package.loaded[SHELL], package.loaded[NOTIFIER] = before[SHELL], before[NOTIFIER]
 	if not ok then error("the recording notifier could not load: " .. tostring(result), 0) end
 	_notifier = result
+	for name, value in pairs(result) do _functions[name] = value end
 	return _notifier
 end
 
@@ -114,6 +118,8 @@ end
 function M.begin_case(is_fixture_double)
 	assert(_notifier, "the recording notifier is not installed")
 	_notices = {}
+	-- A case that put its own send() here kept every later notice of the run.
+	for name, value in pairs(_functions) do _notifier[name] = value end
 	local current = package.loaded[NOTIFIER]
 	if current ~= nil and current ~= _notifier and is_fixture_double(current) then return end
 	if current ~= _notifier then _baseline = current end

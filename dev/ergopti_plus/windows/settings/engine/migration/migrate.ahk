@@ -343,12 +343,6 @@ ConfigMigrateStampNewFile(Updates, Path) {
 ; ======================
 ; ======================
 
-; The comparison class of a typed value: integers and floats compare by value,
-; every other value only within its own kind.
-_ConfigMigrateKind(Value) {
-	return _TOML_ValueKind(Value)
-}
-
 ; The document reader owns typed equality for both migration and ordinary saves.
 ConfigMigrateSameValue(Left, Right) {
 	return TOML_SameValue(Left, Right)
@@ -973,14 +967,14 @@ _ConfigMigrateWriterBatch(Before, After, &DropSections) {
 _ConfigMigrateStampCandidate(Source, Version, Scan) {
 	Bom := SubStr(Source, 1, 1) == Chr(0xFEFF) ? Chr(0xFEFF) : ""
 	Text := Bom != "" ? SubStr(Source, 2) : Source
-	Eol := InStr(Text, "`r`n") ? "`r`n" : "`n"
+	Eol := TOML_AddedLineBreak(Text)
 	Section := ""
 	MetaInsert := 0
 	Offset := 1
 	Depth := 0
 	Quote := ""
 	Escaped := false
-	loop parse, Text, "`n" {
+	loop parse, TOML_LoneReturnsAsLineFeeds(Text), "`n" {
 		Row := A_LoopField
 		Line := Trim(Row, " `t`r")
 		if Depth > 0 {
@@ -1217,7 +1211,7 @@ ConfigMigrateRun(FilePath, Registry := 0, Stamp := "", BackupFn := 0, PublishFn 
 		Result["read_only"] := 1
 		TOML_RefuseWrites(FilePath, Detail)
 		Effect := _TOML_SessionHasPartialPublication(FilePath)
-			? "This session contains a native publication without complete durable acknowledgement; no further writes are admitted."
+			? "This session contains a native publication without complete durable acknowledgment; no further writes are admitted."
 			: "The file is left untouched and this session will not write it."
 		try LoggerError("ConfigMigrate", "Config migration of '{1}' refused ({2}): {3}. {4}",
 			FilePath, Status, Detail, Effect)

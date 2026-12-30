@@ -22,6 +22,7 @@ local LabelValue = require("core.i18n.engine.label_value")
 local hotstrings_config = require("hotstrings.engine.catalogue.config")
 local ManifestReader = require("menu.engine.manifest_reader")
 local ManifestMenu   = require("menu.engine.manifest_menu")
+local RowEntries = require("menu.engine.rows.row_entries")
 local KeymapLifecycle = require("menu.ui.keyboard.keymap_lifecycle")
 local Terminators     = require("layouts.engine.layers.terminators")
 local LOG               = "menu_hotstrings"
@@ -188,12 +189,42 @@ function M.build_management(ctx)
 	local defs    = ctx.keymap and type(ctx.keymap.get_terminator_defs) == "function" and ctx.keymap.get_terminator_defs() or {}
 	local exp_sub = {}
 
+	--- Reads what a change to these delimiters may move, so a refused save can
+	--- put it back: the save rollback re-applies only the keys the file held.
+	--- @param keys table Set of delimiter keys.
+	--- @return function restore Puts the engine and the state back.
+	local function delimiter_checkpoint(keys)
+		local keymap = ctx.keymap
+		local enabled, consumed, stored_enabled, stored_consume = {}, {}, {}, {}
+		for key in pairs(keys) do
+			if type(keymap.is_terminator_enabled) == "function" then enabled[key] = keymap.is_terminator_enabled(key) end
+			if type(keymap.is_terminator_consume) == "function" then consumed[key] = keymap.is_terminator_consume(key) end
+			stored_enabled[key] = (state.terminator_states or {})[key]
+			stored_consume[key] = (state.terminator_consume or {})[key]
+		end
+		local had_consume = state.terminator_consume ~= nil
+		return function()
+			if next(enabled) ~= nil and keymap.set_terminators_enabled(enabled) ~= true then
+				Logger.error(LOG, "Word expanders could not be put back after a refused save.")
+			end
+			if next(consumed) ~= nil and keymap.set_terminators_consume(consumed) ~= true then
+				Logger.error(LOG, "Delimiter consumption could not be put back after a refused save.")
+			end
+			for key in pairs(keys) do
+				if state.terminator_states then state.terminator_states[key] = stored_enabled[key] end
+				if state.terminator_consume then state.terminator_consume[key] = stored_consume[key] end
+			end
+			if not had_consume then state.terminator_consume = nil end
+		end
+	end
+
 	-- Bulk actions — mirror the Windows word-expanders submenu so both drivers
 	-- expose the same set: enable all / disable all / reset the built-in
 	-- terminators to their catalogue defaults. Custom terminators are managed
 	-- individually below and are left untouched here.
 	local function commit_terminator_changes(changes, reason, consumption)
 		local keymap = ctx.keymap
+		local restore = keymap and delimiter_checkpoint(changes)
 		local committed = KeymapLifecycle.commit_mutation(ctx, reason, function()
 			if not keymap or type(keymap.set_terminators_enabled) ~= "function" then return false end
 			if consumption == nil then return keymap.set_terminators_enabled(changes) end
@@ -220,7 +251,10 @@ function M.build_management(ctx)
 			if type(state.terminator_consume) ~= "table" then state.terminator_consume = {} end
 			for key in pairs(consumption) do state.terminator_consume[key] = nil end
 		end
-		if ctx.save_prefs() ~= true then return false end
+		if ctx.save_prefs() ~= true then
+			restore()
+			return false
+		end
 		ctx.updateMenu()
 		return true
 	end
@@ -273,7 +307,7 @@ function M.build_management(ctx)
 					and ctx.keymap.is_terminator_consume(def.key) or def.consume
 				if consumed_t then lbl = lbl .. " " .. i18n.get("menu.hotstrings.consumed_suffix") end
 
-				exp_sub[#exp_sub + 1] = {
+				exp_sub[#exp_sub + 1] = RowEntries.switch({
 					label    = ctx.applyTriggerChar(lbl),
 					checked  = enabled_t or nil,
 					action       = (function(k, l) return function()
@@ -281,6 +315,7 @@ function M.build_management(ctx)
 						if ctx.keymap and type(ctx.keymap.is_terminator_enabled) == "function" then
 							nv = not ctx.keymap.is_terminator_enabled(k)
 						end
+						local restore = ctx.keymap and delimiter_checkpoint({ [k] = true })
 						local committed = KeymapLifecycle.commit_mutation(ctx,
 							"toggle word expander", function()
 								if not ctx.keymap or type(ctx.keymap.set_terminator_enabled) ~= "function" then
@@ -290,12 +325,15 @@ function M.build_management(ctx)
 							end)
 						if not committed then return false end
 						state.terminator_states[k] = nv
-						if ctx.save_prefs() ~= true then return false end
+						if ctx.save_prefs() ~= true then
+							restore()
+							return false
+						end
 						ctx.notify_feature(string.format(i18n.get("notify.word_expander_prefix"), ctx.applyTriggerChar(l)), nv)
 						ctx.updateMenu()
 						return true
 					end end)(def.key, lbl),
-				}
+				}, def.key)
 			end
 		end
 	end
@@ -313,6 +351,7 @@ function M.build_management(ctx)
 				checked  = consumed or nil,
 				action   = function()
 					local next_consume = not consumed
+					local restore = ctx.keymap and delimiter_checkpoint({ [def.key] = true })
 					local committed = KeymapLifecycle.commit_mutation(ctx, "toggle delimiter consumption", function()
 						if not ctx.keymap or type(ctx.keymap.set_terminators_consume) ~= "function" then return false end
 						return ctx.keymap.set_terminators_consume({ [def.key] = next_consume })
@@ -325,7 +364,10 @@ function M.build_management(ctx)
 					else
 						state.terminator_consume[def.key] = next_consume
 					end
-					if ctx.save_prefs() ~= true then return false end
+					if ctx.save_prefs() ~= true then
+						restore()
+						return false
+					end
 					ctx.notify_feature(string.format(i18n.get("notify.word_expander_prefix"),
 						label .. " " .. i18n.get("menu.hotstrings.consumed_suffix")), next_consume)
 					ctx.updateMenu()
@@ -375,11 +417,11 @@ function M.build_management(ctx)
 		}, { ["word_expanders_ready"] = word_expanders_ready })
 		local ct_sub = delete_row and { delete_row } or {}
 
-		exp_sub[#exp_sub + 1] = {
+		exp_sub[#exp_sub + 1] = RowEntries.mark({
 			label    = ct_lbl,
 			checked  = enabled_t or nil,
 			items     = ct_sub,
-		}
+		}, ct.key)
 		::continue_ct::
 	end
 
@@ -806,6 +848,17 @@ function M.build_management(ctx)
 		if ctx.keymap and type(ctx.keymap.get_reminder_mode) == "function" then return ctx.keymap.get_reminder_mode() end
 		return ctx.state[ConfigKeys.LEAF.REMINDER_MODE]
 	end
+	local magic_key_space = ctx.keymap and type(ctx.keymap.is_magic_key_space_enabled) == "function"
+		and ctx.keymap.is_magic_key_space_enabled()
+	params_ctx.commands[ConfigKeys.COMMAND.MAGIC_KEY_SPACE] = function()
+		return commit_word_reset(ConfigKeys.LEAF.MAGIC_KEY_SPACE_ENABLED, "set_magic_key_space_enabled",
+			not magic_key_space)
+	end
+	local typed_sums = ctx.keymap and type(ctx.keymap.is_typed_sums_enabled) == "function"
+		and ctx.keymap.is_typed_sums_enabled()
+	params_ctx.commands[ConfigKeys.COMMAND.TYPED_SUMS] = function()
+		return commit_word_reset(ConfigKeys.LEAF.TYPED_SUMS_ENABLED, "set_typed_sums_enabled", not typed_sums)
+	end
 	-- The Backspace undo and its window, plumbed as the click reset and the idle
 	-- reset: the window is a fixed choice plus a free entry checked by the shared
 	-- value check, which names the declared range in its refusal.
@@ -873,6 +926,8 @@ function M.build_management(ctx)
 	params_ctx.state_getters[require("settings.engine.keys").KEY.HOTSTRINGS_IDLE_RESET_SECONDS] = current_idle_reset
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_CASCADE_MAX_ARROWS] = current_cascade_max_arrows
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_REMINDER_MODE] = current_reminder_mode
+	params_ctx.state_getters["hotstrings_magic_key_space_enabled"] = function() return magic_key_space == true end
+	params_ctx.state_getters["hotstrings_typed_sums_enabled"] = function() return typed_sums == true end
 	params_ctx.state_getters["hotstrings_backspace_restore_enabled"] = function() return backspace_restore_enabled == true end
 	params_ctx.state_getters[ConfigKeys.KEY.HOTSTRINGS_BACKSPACE_RESTORE_WINDOW_MS] = current_backspace_restore_window
 	params_ctx.state_getters["hotstrings_click_resets_word"] = function() return click_enabled == true end

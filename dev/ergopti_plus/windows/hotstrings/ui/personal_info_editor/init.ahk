@@ -280,7 +280,7 @@ _PiEdWeb_EditorSourceCurrent(Epoch, EditorSource) {
 	return EditorSource is Map && EditorSource == _PiEdWeb_EditorSource
 		&& Epoch == _PiEdWeb_SessionEpoch && !_PiEdWeb_ResetDone
 		&& EditorSource.Get("web_epoch", 0) == Epoch && _PersonalInfoEditorPathCurrent(EditorSource)
-		&& EditorSource.Get("active", 0) is Integer && EditorSource["active"] == 1
+		&& EditorSource.Get("active", "") is Integer && EditorSource["active"] == 1
 }
 
 ; Persists the edited values to personal_info.toml and reloads (the engine
@@ -396,14 +396,6 @@ _PiEdWeb_HtmlUrl() {
 ; ======= 4/ Helpers / teardown =======
 ; =====================================
 ; =====================================
-
-; Fire-and-forget script eval (never await inside a WebView2 callback).
-_PiEdWeb_Eval(Js) {
-	global _PiEdWeb_WebView
-	if !IsSet(_PiEdWeb_WebView)
-		return
-	WebView_RunScriptAsync(_PiEdWeb_WebView, Js, "PersonalInfoEditor")
-}
 
 ; Returns a quoted, escaped JS string literal for safe interpolation.
 _PiEdWeb_JsStr(s) {

@@ -28,7 +28,7 @@ local _active_index = 1
 local _meta = {}
 local _cleanup_pending = nil
 local _cleanup_busy = false
-local _generation = 0
+local _generation = {}
 local _presenting = nil
 local _retiring = false
 local settle_cleanup
@@ -36,7 +36,7 @@ local settle_cleanup
 -- covered = fn }. rows() answers the preview rows to draw above the
 -- suggestions (llm.trigger.while_hotstring_tooltip = "both"), nil otherwise.
 local _companion = nil
--- An offer's lifetime, armed at its first shown answer and cancelled by hide():
+-- An offer's lifetime, armed at its first shown answer and canceled by hide():
 -- { handle, token }, and the owner told when it runs out (the engine's dismiss).
 local _expiry = nil
 local _on_expire = nil
@@ -66,9 +66,9 @@ end
 
 --- Builds renderer rows without touching GTK.
 ---
---- A prediction row is a prefix and coloured segments, as on macOS: the mark
---- in front of the selected line, the typed text grey, the corrections green
---- and the continuation orange on it, every other line grey, and the chord
+--- A prediction row is a prefix and colored segments, as on macOS: the mark
+--- in front of the selected line, the typed text gray, the corrections green
+--- and the continuation orange on it, every other line gray, and the chord
 --- that inserts each line right-aligned in a muted column
 --- (_shared/core/ui/data/tooltip/constants.toml [llm_ui]).
 --- @param candidates table Array of { to_type, chunks?, nw?, has_corrections? }.
@@ -132,7 +132,7 @@ function M.build_rows(candidates, active_index, meta)
 	return rows
 end
 
---- Initialises the presentation adapter.
+--- Initializes the presentation adapter.
 --- @param opts table { style, renderer?, anchor_provider?, screen_provider?, companion?,
 ---   on_expire?, lifetime_override? (answers the user's llm_prediction delay, nil when unset) }
 --- @return boolean
@@ -151,7 +151,7 @@ function M.init(opts)
 	_on_expire = type(opts.on_expire) == "function" and opts.on_expire or nil
 	_lifetime_override = type(opts.lifetime_override) == "function" and opts.lifetime_override or nil
 	if type(_style) ~= "table" or type(_renderer) ~= "table" then
-		Logger.error(LOG, "Suggestion overlay initialisation failed: style or renderer unavailable.")
+		Logger.error(LOG, "Suggestion overlay initialization failed: style or renderer unavailable.")
 		return false
 	end
 	return true
@@ -183,7 +183,7 @@ local function prepare_companion(companion)
 	if type(companion.ready) == "function" then
 		local ok, ready = pcall(companion.ready)
 		if (not ok or ready ~= true) and #_candidates > 0 then
-			_generation = _generation + 1
+			_generation = {}
 			_candidates, _active_index, _meta = {}, 1, {}
 		end
 	end
@@ -199,7 +199,6 @@ end
 local function companion_owner_status()
 	local companion, generation = _companion, _generation
 	if companion == nil then return false end
-	if type(companion.showing) ~= "function" then return nil end
 	local ok, result = pcall(function()
 		local revision = type(companion.revision) == "function" and companion.revision() or nil
 		local showing = companion.showing()
@@ -228,7 +227,8 @@ settle_cleanup = function()
 		if companion and type(companion.showing) == "function" then
 			showing = companion.showing() == true
 		end
-		local callback = showing and companion.redraw or renderer and renderer.hide
+		local callback
+		if showing then callback = companion.redraw else callback = renderer.hide end
 		return type(callback) == "function" and callback() == true
 	end)
 	_cleanup_busy = false
@@ -239,17 +239,16 @@ end
 
 local function draw(generation)
 	_presenting = generation
-	if type(_renderer) ~= "table" or type(_renderer.show) ~= "function" then error("suggestion renderer unavailable") end
+	assert(type(_renderer) == "table" and type(_renderer.show) == "function")
 	local renderer, companion = _renderer, _companion
 	local companion_revision
 	if companion and type(companion.revision) == "function" then
 		local ok, value = pcall(companion.revision)
-		if not ok then _candidates, _active_index, _meta, _presenting = {}, 1, {}, nil; return false end
+		if not ok then _candidates, _active_index, _meta = {}, 1, {}; return false end
 		companion_revision = value
 	end
 	local rows = M.build_rows(_candidates, _active_index, _meta)
 	if #rows == 0 then
-		if _presenting == generation then _presenting = nil end
 		M.hide(); return false
 	end
 	local preview_rows = companion_rows()
@@ -260,26 +259,23 @@ local function draw(generation)
 	local anchor = type(_anchor_provider) == "function" and _anchor_provider() or nil
 	local screen = type(_screen_provider) == "function" and _screen_provider()
 		or { x = 0, y = 0, w = 1920, h = 1080 }
-	if generation ~= _generation then
-		if _presenting == generation then _presenting = nil end
-		return false
-	end
+	if generation ~= _generation then return false end
 	if companion_revision ~= nil then
 		local ok, current = pcall(companion.revision)
 		if not ok or current ~= companion_revision then
-			_candidates, _active_index, _meta, _presenting = {}, 1, {}, nil
+			_candidates, _active_index, _meta = {}, 1, {}
 			return false
 		end
 	end
 	local called, drawn = pcall(renderer.show, rows, { style = _style, accent = nil, anchor = anchor, screen = screen })
-	if _presenting == generation then _presenting = nil end
+	_presenting = nil
 	if not rawequal(package.loaded["core.ui.ui.tooltip.llm"], M) then return false end
 	if generation ~= _generation then
 		-- An older native call can finish after a reentrant replacement. Repair
 		-- the current owner rather than allowing that stale call to cover it.
 		if _cleanup_pending then settle_cleanup()
-		elseif #_candidates > 0 and _presenting == nil then M.redraw()
-		elseif #_candidates == 0 then
+		elseif #_candidates > 0 then M.redraw()
+		else
 			_cleanup_pending = { renderer = renderer, companion = companion }
 			settle_cleanup()
 		end
@@ -306,9 +302,10 @@ end
 
 local function attempt_draw(generation)
 	local called, result = pcall(draw, generation)
+	-- A draw that raised is over even when a newer call replaced it meanwhile.
+	_presenting = nil
 	if not called and generation == _generation then
 		_candidates, _active_index, _meta = {}, 1, {}
-		if _presenting == generation then _presenting = nil end
 		if _renderer ~= nil then
 			_cleanup_pending = { renderer = _renderer, companion = _companion }
 			settle_cleanup()
@@ -382,7 +379,7 @@ function M.show(candidates, meta)
 	-- A fresh owner without a draw method has touched no surface to clean up.
 	-- An existing offer still needs the usual cleanup if its renderer changed.
 	if #_candidates == 0 and (type(_renderer) ~= "table" or type(_renderer.show) ~= "function") then return false end
-	_generation = _generation + 1
+	_generation = {}
 	_candidates = candidates
 	_meta = type(meta) == "table" and meta or {}
 	_active_index = math.min(math.max(1, tonumber(_meta.active_index) or 1), math.max(1, #candidates))
@@ -398,7 +395,7 @@ function M.select(index)
 	local before = _generation
 	if not prepare_companion(_companion) or before ~= _generation then return false end
 	if type(index) ~= "number" or index % 1 ~= 0 or index < 1 or index > #_candidates then return false end
-	_generation = _generation + 1
+	_generation = {}
 	_active_index = index
 	return attempt_draw(_generation)
 end
@@ -411,7 +408,7 @@ function M.move(delta)
 	local before = _generation
 	if not prepare_companion(_companion) or before ~= _generation then return false end
 	if #_candidates < 2 or type(delta) ~= "number" then return false end
-	_generation = _generation + 1
+	_generation = {}
 	_active_index = ((_active_index - 1 + delta) % #_candidates) + 1
 	return attempt_draw(_generation)
 end
@@ -430,7 +427,7 @@ function M.redraw()
 	local before = _generation
 	if #_candidates == 0 or not prepare_companion(_companion) or not settle_cleanup()
 		or before ~= _generation then return false end
-	_generation = _generation + 1
+	_generation = {}
 	return attempt_draw(_generation)
 end
 
@@ -448,7 +445,7 @@ end
 --- Revokes an offer covered by a failed companion draw, without touching its surface.
 function M.revoke_presentation()
 	cancel_expiry()
-	_generation = _generation + 1
+	_generation = {}
 	_candidates, _active_index, _meta = {}, 1, {}
 end
 
@@ -457,7 +454,7 @@ function M.hide()
 	if _retiring then return false end
 	local before = _generation
 	if not prepare_companion(_companion) or not settle_cleanup() or before ~= _generation then return false end
-	_generation = _generation + 1
+	_generation = {}
 	-- The preview drawn over the suggestions keeps the window; it hides itself.
 	local showing = companion_owner_status()
 	if showing == nil then return false end
@@ -471,7 +468,6 @@ function M.hide()
 	cancel_expiry()
 	_candidates = {}
 	_active_index = 1
-	_meta = {}
 	-- Shown together, the preview stays on screen alone.
 	if shared then
 		if not _companion or type(_companion.redraw) ~= "function" then return false end
@@ -498,7 +494,7 @@ function M.is_showing()
 end
 
 --- Whether these exact candidates are the ones presented: an owner that shows
---- its own offer (the dictionary completion) recognises it after another
+--- its own offer (the dictionary completion) recognizes it after another
 --- owner may have replaced or hidden it.
 --- @param candidates table The table given to show().
 --- @return boolean
@@ -520,7 +516,7 @@ function M.destroy()
 	if not prepare_companion(_companion) or generation ~= _generation then return false end
 	local showing = companion_owner_status()
 	if showing == nil then return false end
-	if showing then _renderer, _style = nil, nil; return true end
+	if showing then _renderer = nil; return true end
 	if _renderer and type(_renderer.destroy) == "function" then
 		_retiring = true
 		local called, destroyed = pcall(_renderer.destroy)
@@ -528,7 +524,6 @@ function M.destroy()
 		if not called or destroyed ~= true then return false end
 	end
 	_renderer = nil
-	_style = nil
 	return true
 end
 

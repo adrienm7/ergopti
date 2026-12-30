@@ -882,6 +882,8 @@ function M.handle_action(ctx, body, probes, collected)
 			probes, row.runtime_name)
 	end
 	if action == "delete_model" then
+		-- The page hides the button of such a row; a stale message must not pass
+		if row.deletable == false then return false end
 		if not ready or row.installed ~= true or row.custom or row_backend.kind ~= "local" then return false end
 		local ok, choice = pcall(dialog.block_alert,
 			i18n.get("menu.llm.delete_model_title"),

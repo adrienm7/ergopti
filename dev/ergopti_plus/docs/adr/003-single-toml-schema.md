@@ -17,7 +17,7 @@ sometimes disagreed on the canonical name for the same setting.
 
 This caused silent bugs: a user editing `TapHoldDelay` in one driver's config
 would see no effect on the other driver, which read `tap_hold_delay`. Worse,
-the divergence was invisible — neither driver errored on unrecognised keys.
+the divergence was invisible — neither driver errored on unrecognized keys.
 
 Additionally, the codegen step for the features manifest (ADR-002) needed a
 single canonical key name to use in every generated output. Having two casing
@@ -60,7 +60,7 @@ linter can act on.
 
 ### Neutral
 
-- TOML's native convention also favours `snake_case` for keys, so this
+- TOML's native convention also favors `snake_case` for keys, so this
   decision aligns with the upstream spec.
 
 ## Alternatives considered

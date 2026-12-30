@@ -23,8 +23,8 @@ local LOG = "metrics.ui.menu.metrics"
 
 --- Builds the metrics/keystats submenu.
 --- Reports the at-rest migration and offers to stop it.
---- Converting a year of stored rows takes minutes, and without this entry the
---- user ticks menu.metrics.encrypt_at_rest and sees nothing happen at all.
+--- Sealing a year of stored rows after an update takes minutes, and without this
+--- entry the menu would not say why the computer works.
 ---
 --- PROVIDER data — the `metrics_migration` list declares the slot and the shared
 --- renderer draws the row. A `list` and not a `command`, because the label IS the
@@ -128,10 +128,10 @@ local function _manifest_metrics_rows(ctx, k)
 		metrics_filter_private = privacy(require("settings.engine.keys").LEAF.PRIVATE_FILTER_ENABLED),
 		metrics_filter_secure  = privacy(require("settings.engine.keys").LEAF.SECURE_FILTER_ENABLED),
 		metrics_filter_sysauth = privacy(require("settings.engine.keys").LEAF.SYSTEM_AUTH_FILTER_ENABLED),
-		-- The manifest gates the colour row on the widget being visible: choosing
-		-- how to colour something that is not on screen is a control with no
+		-- The manifest gates the color row on the widget being visible: choosing
+		-- how to color something that is not on screen is a control with no
 		-- subject. Without this getter the resolver logs an error and falls back to
-		-- the safe answer, so the row would be permanently greyed — right by
+		-- the safe answer, so the row would be permanently grayed — right by
 		-- accident, and wrong the moment the widget is shown.
 		wpm_widget_visible     = function()
 			local widget = wpm_widget()
@@ -189,7 +189,6 @@ local function _manifest_metrics_rows(ctx, k)
 				return
 			end
 			local result = setter(not privacy(key)())
-			-- Encryption returns its posture, so false can also acknowledge OFF.
 			-- Re-read the owner after either outcome; never publish an optimistic tick.
 			if type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 			return result
@@ -237,7 +236,7 @@ local function _manifest_metrics_rows(ctx, k)
 
 	local handlers = {}
 
-	-- The declarative rows read their state and their behaviour off the context:
+	-- The declarative rows read their state and their behavior off the context:
 	-- `state_getters` answers the manifest's checked_when / disabled_when keys,
 	-- `commands` answers its `command` (defaulting to the row id). Passing them
 	-- on a COPY of ctx keeps the caller's table untouched — the same ctx is
@@ -252,9 +251,7 @@ local function _manifest_metrics_rows(ctx, k)
 		if committed == true and type(ctx.on_menu_changed) == "function" then ctx.on_menu_changed() end
 		return committed
 	end
-	getters["metrics_encrypt_enabled"] = privacy("encrypt")
 	local TransferHost = require("metrics.engine.transfer.host")
-	getters["metrics_vault_absent"] = TransferHost.vault_absent
 	TransferHost.set_on_changed(ctx.on_menu_changed)
 	--- One vault row: the service is built when a row is used, not with the menu.
 	local function vault(name)
@@ -325,7 +322,7 @@ local function _manifest_metrics_rows(ctx, k)
 
 	-- This driver's ports; the command ids they answer are wired once, in
 	-- _shared/metrics/engine/view/menu_commands.lua. `command` rows since
-	-- 2026-08-07: the label and the greying are the manifest's, so this driver
+	-- 2026-08-07: the label and the graying are the manifest's, so this driver
 	-- supplies only the window each one opens; the `check` rows' label and tick
 	-- are the manifest's too, so this supplies only the toggle.
 	local Leaf = require("settings.engine.keys").LEAF
@@ -344,7 +341,6 @@ local function _manifest_metrics_rows(ctx, k)
 	render_ctx.commands = require("metrics.engine.view.menu_commands").build({
 		collection = { toggle = toggle_collection },
 		scope = { restore = restore_metrics_scope },
-		encryption = { toggle = toggle("encrypt", k.set_encrypt_enabled) },
 		vault = { show_code = vault("show_code"), transfer = vault("transfer"), import = vault("import"),
 			backup = vault("backup") },
 		filters = filter_port,
@@ -356,6 +352,11 @@ local function _manifest_metrics_rows(ctx, k)
 	-- The migration readout, as the one row a `list` provider returns: its label
 	-- is the progress itself.
 	local providers = {
+		[require("settings.engine.keys").COMMAND.VAULT_NOTICE] = function()
+			return TransferHost.notice_rows(function(commands, getters)
+				return ManifestMenu.template_rows("metrics_vault_notice_rows", commands, getters)
+			end)
+		end,
 		["metrics_migration"] = function() return { _migration_row(k) } end,
 		["metrics_availability"] = function() return _availability_rows(k) end,
 		-- The applications whose typing is never recorded: the same submenu the
@@ -363,12 +364,12 @@ local function _manifest_metrics_rows(ctx, k)
 		["exclude_apps"] = function()
 			local AppRows = require("apps.ui.menu.exclusion_rows")
 			local count = #k.get_disabled_apps()
-			local on = type(k.is_enabled) == "function" and k.is_enabled() == true
 			-- The add-application prompt's caption, not a row label.
 			local prompt_title = i18n_safe("menu.metrics.exclude_apps")
 			return { {
 				label = AppRows.caption(count),
-				disabled = on,
+				-- The manifest's own rule, as on macOS and Windows
+				disabled = ManifestMenu.resolve_disabled_when("metrics_menu", "exclude_apps", getters),
 				items = AppRows.rows({
 					get = k.get_disabled_apps,
 					set = k.set_disabled_apps,

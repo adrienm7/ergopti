@@ -1,0 +1,9 @@
+{
+	"created_at": "2026-12-24 15:09:47.000",
+	"device_id": "9511b970-7f16-43a9-93b2-c3d53a6da1e0",
+	"host_signature": "0123456789abcdef0123456789abcdef",
+	"name": "vm",
+	"os": "linux",
+	"os_version": "6.18.44-fc-v5705",
+	"schema_version": 1
+}

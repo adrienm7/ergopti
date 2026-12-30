@@ -238,7 +238,7 @@ AppCloner_Write(Plan) {
 	for Link in Plan["links"] {
 		if DirExist(Link["target"]) && !FileExist(Link["link"]) {
 			if !BundledAppsNative_Junction(Link["link"], Link["target"])
-				throw OSError(0, -1, "Cannot link " . Link["link"] . ".")
+				throw Error("Cannot link " . Link["link"] . ".")
 		}
 	}
 	SplitPath(Plan["shortcut"], , &Folder)

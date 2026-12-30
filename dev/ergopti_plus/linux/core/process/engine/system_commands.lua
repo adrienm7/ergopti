@@ -199,12 +199,12 @@ end
 local function on_read_only_mount(real)
 	local table_of = mounts()
 	if table_of == false then return nil end
-	local best, read_only = -1, false
+	local best, read_only = 0, false
 	for point, flag in pairs(table_of) do
 		local covers = point == "/" or real == point or real:sub(1, #point + 1) == point .. "/"
 		if covers and #point > best then best, read_only = #point, flag end
 	end
-	return best >= 0 and read_only
+	return read_only
 end
 
 --- Checks one candidate path inside a Flatpak sandbox.
@@ -213,7 +213,7 @@ end
 --- @return string|nil reason Why it was refused, when it exists.
 local function check_flatpak(candidate)
 	local real = _deps.realpath(candidate)
-	if type(real) ~= "string" then return nil, nil end
+	if type(real) ~= "string" then return nil end
 	local inside = false
 	for _, root in ipairs(M.FLATPAK_ROOTS) do
 		if real:sub(1, #root) == root then inside = true end
@@ -229,7 +229,7 @@ local function check_flatpak(candidate)
 	local read_only = on_read_only_mount(real)
 	if read_only == nil then return nil, "lies on a mount the unreadable " .. M.MOUNTINFO .. " cannot vouch for" end
 	if not read_only then return nil, "lies on a writable mount" end
-	return real, nil
+	return real
 end
 
 --- Checks one resolved program file.
@@ -252,9 +252,9 @@ local function check_real(real)
 		if not root_guarded(_deps.stat(folder)) then
 			return false, "lies in a folder that is not root-owned or is group/other-writable (" .. folder .. ")"
 		end
-		dir = whole_chain and dir ~= "" and NativePath.dirname(dir) or nil
+		dir = whole_chain and NativePath.dirname(dir) or nil
 	end
-	return true, nil
+	return true
 end
 
 --- Joins a link's target to the link's folder, folding "." and "..".
@@ -279,16 +279,16 @@ end
 --- @return string|nil link The link to start, nil when the resolved file is the answer.
 --- @return string|nil reason Why a direct link that a user could change is refused.
 local function multi_call_link(candidate, real)
-	if NativePath.basename(real) == NativePath.basename(candidate) then return nil, nil end
+	if NativePath.basename(real) == NativePath.basename(candidate) then return nil end
 	local target = _deps.readlink(candidate)
-	if type(target) ~= "string" or target == "" then return nil, nil end
+	if type(target) ~= "string" then return nil end
 	local folder = NativePath.dirname(candidate)
-	if join_link(folder, target) ~= real then return nil, nil end
+	if join_link(folder, target) ~= real then return nil end
 	if not root_guarded(_deps.stat(folder)) then
 		return nil, "names its applet through a link in a folder that is not root-owned or is group/other-writable ("
 			.. folder .. ")"
 	end
-	return candidate, nil
+	return candidate
 end
 
 --- Checks one candidate path.
@@ -297,12 +297,12 @@ end
 --- @return string|nil reason Why it was refused, when it exists.
 local function check(candidate)
 	local real = _deps.realpath(candidate)
-	if type(real) ~= "string" then return nil, nil end
+	if type(real) ~= "string" then return nil end
 	local admitted, reason = check_real(real)
 	if not admitted then return nil, reason end
 	local link, refusal = multi_call_link(candidate, real)
 	if refusal then return nil, refusal end
-	return link or real, nil
+	return link or real
 end
 
 --- Takes the file-system ports once.
@@ -383,7 +383,7 @@ function M.fill(text)
 	local command = text:gsub("@{([%w][%w._+%-]*)}", function(name)
 		return (M.resolve(name)) or (M.ABSENT_DIR .. "/" .. name)
 	end)
-	if command:find("@{", 1, true) then error("system_commands.fill: malformed program marker in " .. text, 2) end
+	if command:find("@{") then error("system_commands.fill: malformed program marker in " .. text, 2) end
 	return command
 end
 
@@ -424,9 +424,6 @@ local function ffi_ports(ffi)
 	]])
 	local supported, statx = pcall(function() return ffi.C.ergopti_commands_statx end)
 	if not supported then return nil, "the C library has no statx" end
-	assert(ffi.sizeof("struct ergopti_commands_statx") == 256
-		and ffi.offsetof("struct ergopti_commands_statx", "uid") == 20
-		and ffi.offsetof("struct ergopti_commands_statx", "mode") == 28, "unexpected statx record layout")
 	local AT_FDCWD, STATX_TYPE_MODE_UID = -100, 11 -- STATX_TYPE | STATX_MODE | STATX_UID
 	local S_IFREG, S_IFDIR = 32768, 16384
 	return {
@@ -450,7 +447,7 @@ local function ffi_ports(ffi)
 			local mask = tonumber(record.mask)
 			if mask % 2 ~= 1 or math.floor(mask / 2) % 2 ~= 1 or math.floor(mask / 8) % 2 ~= 1 then return nil end
 			local mode = tonumber(record.mode)
-			local kind = mode % 65536 - mode % 4096
+			local kind = mode - mode % 4096
 			return { type = kind == S_IFREG and "file" or kind == S_IFDIR and "directory" or "other",
 				uid = tonumber(record.uid), mode = mode }
 		end,

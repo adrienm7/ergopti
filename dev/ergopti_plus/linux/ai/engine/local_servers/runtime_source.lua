@@ -31,8 +31,10 @@ function M.new(deps)
 	local native_admit=deps.engine.admit_write
 	local path=deps.path
 	assert(type(path)=='string' and path~='', 'runtime preference path unavailable')
-	for _,fn in ipairs({get_many,generation,admit,revision_current,enable,disable,is_enabled,prepare,operation,native_get,native_publish,native_restore,native_admit})do
-		assert(type(fn)=='function','runtime source owner unavailable')
+	-- By count: `ipairs` would stop at the first absent owner and accept the rest
+	local owners={get_many,generation,admit,revision_current,enable,disable,is_enabled,prepare,operation,native_get,native_publish,native_restore,native_admit}
+	for index=1,13 do
+		assert(type(owners[index])=='function','runtime source owner unavailable')
 	end
 	local records=setmetatable({}, {__mode='k'})
 	local proofs=setmetatable({}, {__mode='k'})

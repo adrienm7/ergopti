@@ -5,4 +5,4 @@ description = "v29 rebuilds the application-keyed maps the macOS save of 1.1.3 t
 drivers = ["hs"]
 outcome = "migrated"
 from_version = 28
-to_version = 31
+to_version = 32

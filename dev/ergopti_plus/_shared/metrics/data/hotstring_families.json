@@ -1,5 +1,5 @@
 {
-	"_description": "The hotstring families the keystats store in clear (events_hotstring.h_type) and the dashboard ranks. Only a shipped family keeps its name: a group the user made is stored as personal and a pack's as extensions, so no chosen name leaves the sealed columns. The families of the language packs come from the shipped catalogue.",
+	"_description": "The hotstring families the keystats store in clear (events_hotstring.h_type) and the dashboard ranks. Only a shipped family keeps its name: a group the user made is stored as personal and a pack's as extensions, so no chosen name leaves the sealed columns. The families of the language packs come from the shipped catalog.",
 	"unclassified": "unknown",
 	"unclassified_groups": ["static", "star", "endchar"],
 	"personal": "personal",

@@ -3,8 +3,7 @@
 ; ==============================================================================
 ; MODULE: Keystats Audio/Video State
 ; DESCRIPTION:
-; Tracks audio volume changes, default audio device switches, and
-; screen-recording / sharing activity. Emits discrete events into the
+; Tracks audio volume changes and screen-recording / sharing activity. Emits discrete events into the
 ; keystats pipeline so the metrics dashboard can correlate typing patterns
 ; with communication context (muted during meetings, screen-sharing while
 ; explaining code, etc.).
@@ -14,11 +13,7 @@
 ;    When the level changes by more than VOLUME_DELTA_PCT or the mute state
 ;    flips, a volume_change event is emitted. This is the most lightweight
 ;    indicator of meeting activity: users unmute to speak and mute back.
-; 2. Audio device change — Windows emits WM_DEVICECHANGE (0x0219) when
-;    a device is plugged/unplugged. We additionally poll for the default
-;    audio output device name; a change indicates a headset swap (moving
-;    from speakers to headphones correlates with calls / focus music).
-; 3. Screen recording detection — queries the running process list for
+; 2. Screen recording detection — queries the running process list for
 ;    known capture / conferencing executables (OBS, Teams presenter mode,
 ;    Zoom share, etc.) every SLOW_TICK_MS. Emits screen_recording_start
 ;    and screen_recording_end events when capture software enters or leaves
@@ -88,9 +83,6 @@ class KLAVState {
 		; Volume / mute baseline
 		static last_volume      := -1.0
 		static last_muted       := -1     ; -1 = unknown, 0 = unmuted, 1 = muted
-
-		; Audio device baseline
-		static last_device_name := ""
 
 		; Capture process baseline
 		static capture_active   := false

@@ -1,0 +1,56 @@
+Ergoptia is a free and open keyboard for people who care about how they type.
+
+TYPING
+• Hundreds of layouts: The keyboard types with AZERTY, BÉPO, QWERTY, Ergopti or any other layout of the library.
+• A word drawn with one finger: One finger slides from letter to letter without lifting, and the word is written.
+• Keyboards of big keys: Few keys, two to three times as wide as usual: a touch writes a letter, a slide writes a rarer one.
+• Morse code: One key or two write in Morse code, and the bar shows the letter as it forms.
+• Braille with six dots: Six dots, three for each hand, are pressed together and write a letter in braille.
+• Writing with one button: The rows, then the keys, light up in turn: a single press chooses.
+• A number pad: It opens by itself where only digits are expected.
+• Help for touches that miss: Around a likely letter, a touch slightly off still counts for it.
+• Keys that follow your fingers: After 200 touches, the area of each key moves to where the fingers land.
+• Slides on a key: Sliding on Space moves the cursor, and sliding on a letter gives its other signs.
+• Backspace erases by words: Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step.
+• Gestures of two or three fingers: Two or three fingers together can copy, paste, undo or do what you choose.
+
+WRITE FASTER
+• Abbreviations on the phone: A few letters and the ★ key write the whole word, and the bar shows it first.
+• Suggested words: The bar offers the end of the word, then the next one.
+• Emojis with their search: Every emoji is there, found by a word and ranked by use.
+• What was copied before: Copied texts and pictures stay at hand, to paste them again.
+• Dates and personal details: An abbreviation can hold today’s date, a name, an address or the clipboard. The date only, once turned on.
+• The result of a sum: After an equals sign, the result comes by itself.
+• A sign around the selected text: A bracket, a quote or a star typed on selected text goes on both sides instead of replacing it.
+• Words it learns: A word typed several times is offered from then on.
+• Copied passwords, for one hour: A copied password stays in the history for one hour, encrypted, then goes away.
+• Dictation: The microphone key writes what is said.
+• GIFs and memes: A search in the bar finds a GIF or a meme on the site you choose.
+
+CORRECTIONS
+• French accents and hyphens: Missing accents, ligatures, hyphens and apostrophes of French are fixed as you type.
+• Correction as you type: Space ends the word and corrects it, and the bar shows the correction first. In seven languages.
+• Capitals of names and acronyms: Brands, software and acronyms get their capitals as they are typed.
+• English spelling mistakes: Common English misspellings are fixed as they are typed.
+• Words and apps left alone: A word, or a whole application, can be left out of the corrections.
+• A button that leaves the text alone: One tap in the bar stops the corrections, the automatic capitals and the added spaces.
+
+SHAPE AND SIZE
+• One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.
+• A real keyboard too: A Bluetooth or USB keyboard types with the same layout.
+• Eight shapes: From the keyboard of a computer to letters in columns.
+
+LOOK
+• Themes and colors: Ready themes, light or dark, change every color at once.
+
+PRIVATE BY DESIGN
+• Free and open source, under the MIT license.
+• No account.
+• No ads.
+• No subscription.
+• No tracking in the app, and no server of the project behind it.
+• The keyboard uses the Internet for three things only. It downloads the words of the languages you choose, from GitHub. It downloads the style of emojis you choose, from GitHub. It searches for GIFs and memes on Klipy, GIPHY and Imgflip, once you turn that on.
+
+The menus of the keyboard are in French for now.
+
+This is an early version: features are missing, and others can change. Reports are welcome on GitHub.

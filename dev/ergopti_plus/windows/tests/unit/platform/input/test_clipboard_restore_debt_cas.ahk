@@ -110,9 +110,12 @@ _CRDC_Run(Mode) {
 			}
 			AssertTrue(FSWriteCreateDurable(Root . "\before.request", "release"))
 			AssertEqual("released", _CALC_AwaitReceipt(Root . "\before.receipt", State))
-			AssertTrue(CB_RetryRestoreDebt(), "the admitted retry must settle its retained debt")
+			; A program of the desktop reading the clipboard keeps the debt for one more try.
+			AssertTrue(_CBT_Eventually(CB_RetryRestoreDebt), "the admitted retry must settle its retained debt")
 		} else
-			AssertTrue(Result, "the actual coordinator must settle its exact admitted request")
+			; A lock the desktop refused leaves the debt for the retry, as in the driver.
+			AssertTrue(Result || _CBT_Eventually(CB_RetryRestoreDebt),
+				"the actual coordinator must settle its exact admitted request")
 		AssertEqual(1, State.SequenceReads)
 		ExpectedRestores := Mode == "foreign" || Mode == "borrowed" ? 0 : 1
 		AssertEqual(ExpectedRestores, State.Restores, "only the still-owned payload may be restored")

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Developer Source Mode Tests (Linux)
 --- DESCRIPTION:
---- A developer run starts from tools/dev/run-linux-dev.sh, which names the
+--- A developer run starts from tools/dev/run-app/run-linux-dev.sh, which names the
 --- clone root. These tests pin that only an exact root is accepted, and that a
 --- Reload of such a run relays the developer launcher: a checkout has no
 --- install-layout wrapper, so the restart was refused there before.
@@ -71,7 +71,7 @@ helpers.describe("Linux developer source mode", function()
 		DaemonRestart._reset_for_test()
 		helpers.assert_true(called, tostring(how))
 		helpers.assert_eq(how, "relay", "a developer checkout can restart without an installation")
-		helpers.assert_contains(commands[1], ROOT .. "/tools/dev/run-linux-dev.sh")
+		helpers.assert_contains(commands[1], ROOT .. "/tools/dev/run-app/run-linux-dev.sh")
 		helpers.assert_contains(commands[1], "--tray")
 	end)
 

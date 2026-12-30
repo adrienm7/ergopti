@@ -1,0 +1,1 @@
+import{$ as e,F as t,J as n,L as r,N as i,Q as a,Z as o,y as s}from"./CihyZ_5H.js";var c=r(`<span class="name"> </span> <span class="track" aria-hidden="true"><span></span></span> <span class="score"> </span>`,1);function l(r,l){var u=c(),d=o(u),f=a(d,!0),p=e(d,2),m=a(p),h=e(p,2),g=a(h,!0);n(()=>{i(f,l.name),s(m,`--share: ${l.share??``}%`),i(g,l.value)}),t(r,u)}export{l as t};

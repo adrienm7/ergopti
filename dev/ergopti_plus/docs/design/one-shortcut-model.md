@@ -31,7 +31,7 @@ One slot, one action, one neutral id, on every driver:
   (`none` clears the slot). A feature that was a boolean becomes the action
   that toggles it.
 - One section, `shortcuts.keyboard`, declared once in the manifest with
-  `platforms` per slot where an OS cannot honour the chord (with a
+  `platforms` per slot where an OS cannot honor the chord (with a
   `reason_key`, see PAR-37).
 - Personal shortcuts stay a separate surface (a script on Windows and macOS, a
   set of slots on Linux, see the reason text of `edit_shortcuts`).
@@ -90,12 +90,12 @@ through `ConfigOutdated` and offered by the cleanup, on macOS and Linux.
   manifest and the driver sources.
 - Step 2 done: `_shared/shortcuts/data/actions/slot_roles.json` holds the roles
   (`primary`, `secondary`, `alt`, `meta`, `shift`), generated to
-  `_shared/shortcuts/engine/slot_roles_data.lua` and resolved by
-  `_shared/shortcuts/engine/slot_roles.lua`. `secondary` is the Mac's Ctrl next to
+  `packages/features/shortcuts/_generated/common/slot_roles_data.lua` and resolved by
+  `packages/features/shortcuts/src/common/engine/slot_roles.lua`. `secondary` is the Mac's Ctrl next to
   Cmd; `meta` is the Win/Super key and has no Mac equivalent.
   `tools/test/test-slot-roles-single-source.cjs` holds the table to
   `modifier_chords.json` and to the slot prefix families.
-- Step 7, shared part done: `_shared/tests/corpus/shortcuts/neutral_slots.json`
+- Step 7, shared part done: `packages/features/shortcuts/tests/common/unit/shortcuts/neutral_slots.json`
   is replayed by the macOS and Linux unit gates through
   `_shared/tests/lua/keyboard/slot_roles_contract.lua`. Windows replays it when it adopts.
 - Key catalogue gap: Win+', Win+CapsLock, Ctrl+CapsLock, Ctrl+' and Cmd+\* use keys
@@ -149,9 +149,9 @@ through `ConfigOutdated` and offered by the cleanup, on macOS and Linux.
   switch left on becomes its action, off becomes `none`, a slot the user set wins
   (the same known edge as macOS: a cleared slot beats a switch left on).
 - Windows reads `slot_roles.json` through `windows/_generated/slot_roles.ahk` and
-  `windows/keyboard/engine/slot_roles.ahk`, and replays `neutral_slots.json`. Its slot-only
+  `packages/features/keyboard/src/windows/engine/slot_roles.ahk`, and replays `neutral_slots.json`. Its slot-only
   keys (`extra_keys`) are `quote`, `capslock` and `sc029`.
-- Three switch behaviours a slot did not have were kept, not lost. A slot's letter
+- Three switch behaviors a slot did not have were kept, not lost. A slot's letter
   binds the key that types it under the emulation (`KeyboardSlotLayoutScan`), so
   the slots bind after the layout tables and before `MagicEditorStart`, and a Win
   slot on such a key joins the physical broker. `select_line` and

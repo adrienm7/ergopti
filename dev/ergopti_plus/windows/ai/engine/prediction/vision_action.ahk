@@ -205,14 +205,12 @@ _LLM_Vision_BeginCapture(Kind, Parsed, Model, Config, AnswersKey, Target, AuxGen
 	Flow := Map(
 		"generation", _LLM_Vision_Generation,
 		"requester_current", Requester,
-		"kind", Kind,
 		"backend", Parsed["backend"],
 		"model", Model,
 		"target", Target,
 		"path", "",
 		"config", Config,
 		"prompts", Config[AnswersKey],
-		"screen", "",
 		"answers", [],
 		"index", 0,
 		"source", ""
@@ -304,7 +302,6 @@ _LLM_Vision_Base64File(Path) {
 ; @param {String} Reason Why the capture ended.
 _LLM_Vision_OnCaptured(Flow, Ok, Reason := "") {
 	global LLM_VISION_CAPTURE_CANCELLED, LLM_VISION_READ_USER_TEXT
-	Image := ""
 	try {
 		if !_LLM_Vision_IsCurrent(Flow) {
 			LoggerInfo("LLM", "Screen reading #{1} dropped: a newer one superseded its capture.",

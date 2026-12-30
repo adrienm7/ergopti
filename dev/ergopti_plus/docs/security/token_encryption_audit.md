@@ -98,7 +98,7 @@ shape that the rest of the codebase never needs to inspect.
   `decrypt` and `delete`; the write path uses `hs.task` (no shell involvement).
   **Minor finding:** the read/delete paths go through `hs.execute` with a
   shell-escaped string. This is safe for reasonable `entry_id` values but a
-  defence-in-depth improvement would be to use `hs.task` there too (see §4).
+  defense-in-depth improvement would be to use `hs.task` there too (see §4).
 - **Double-wrap prevention.** `is_encrypted` guard in `encrypt` prevents
   re-wrapping an already-stored reference.
 - **No key material on disk.** Confirmed — only `keychain:<entry_id>` is persisted.

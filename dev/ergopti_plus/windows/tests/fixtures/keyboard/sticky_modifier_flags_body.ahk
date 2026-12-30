@@ -7,7 +7,7 @@ if A_Args.Length != 2 || A_Args[1] != "--allow-explicit-owned-edit-native-modifi
 	throw Error("Explicit native modifier injection opt-in is required.")
 if A_PtrSize != 8 || !(A_Args[2] == "plain" || A_Args[2] == "shift")
 	throw Error("The exact 64-bit INPUT40 probe and known case are required.")
-global ONE_SHOT_SHIFT_TIMEOUT_SEC := 2, TEXT_SENDER_SEND_LEVEL := 0
+global ONE_SHOT_SHIFT_TIMEOUT_SEC := 2, TEXT_SENDER_SEND_LEVEL := 0, _TextSenderKeepsHook := false
 ; A valid production policy keeps shortcut words open. Its actual complete-scalar
 ; predicate and policy reader run below; no transaction/commit function is stubbed.
 global HSE_ArrowResetsWord := false, HSE_ShortcutResetsWord := false, HSE_TapHoldResetsWord := false

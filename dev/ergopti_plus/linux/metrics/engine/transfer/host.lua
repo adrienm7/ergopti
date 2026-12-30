@@ -43,7 +43,8 @@ local _engine = nil
 local function work_folder()
 	local name = Random.bytes(8)
 	if not name then return nil end
-	local path = Paths.cache("transfer-" .. Codec.to_hex(name))
+	-- Named after this process, so a start removes the folder of a killed daemon
+	local path = Paths.cache(require("metrics.engine.left_files").work_folder_name(Codec.to_hex(name)))
 	local made = Shell.exec_checked(SystemCommands.path("mkdir") .. " -p " .. Shell.quote(Paths.cache()) .. " && "
 		.. SystemCommands.path("mkdir") .. " -m 700 " .. Shell.quote(path))
 	return made == true and path or nil
@@ -90,20 +91,25 @@ local function dialogs(changed)
 	local TextPrompt = require("core.ui.ui.text_prompt")
 	local text = require("core.i18n.engine.i18n").get
 	local Transfer = require("metrics.engine.transfer.transfer_file")
+	-- The dialog is a child: it opens beside the daemon and nothing waits for it
+	local function warn(title, body) Dialog.message("warning", title, body) end
 	local function home(name) return Paths.home():gsub("/+$", "") .. "/" .. name end
 	return {
 		text = text,
-		-- The keyring creates this device's key itself, on the first use
-		provision = function(on_done)
-			local reason = require("metrics.engine.privacy.vault").unavailable()
-			on_done(reason == nil, reason)
+		provision = function(on_done, asked) require("metrics.engine.privacy.vault").provision(on_done, asked) end,
+		remind = function()
+			require("platform.system.notifier").send(text("dialog.metrics.vault_reminder"),
+				{ title = text("dialog.metrics.vault_title"), level = "warning" })
 		end,
 		opened = function() engine().vault_opened() end,
 		confirm = function(title, body, on_answer)
 			Dialog.confirm(title, body, text("common.ok"), text("common.cancel"), on_answer)
 		end,
-		show_code = function(title, body, copy_label, on_copy)
-			Dialog.confirm_secret(title, body, copy_label, text("common.close"), function(copy) if copy then on_copy() end end)
+		show_code = function(title, body, copy_label, on_copy, on_closed)
+			Dialog.confirm_secret(title, body, copy_label, text("common.close"), function(copy)
+				if copy then on_copy() end
+				on_closed()
+			end)
 		end,
 		copy = function(value)
 			if require("clipboard.adapters.clipboard").write_transient(value) ~= true then
@@ -112,7 +118,8 @@ local function dialogs(changed)
 		end,
 		ask = function(title, question, on_answer) TextPrompt.ask_async(title, question, "", false, nil, on_answer) end,
 		inform = function(title, body) Dialog.message("info", title, body) end,
-		refuse = function(title, body) Dialog.message("warning", title, body) end,
+		refuse = warn,
+		warn = warn,
 		choose_save = function(title, name, on_answer)
 			Dialog.choose_path(title, { save = true, start = home(name) }, on_answer)
 		end,
@@ -140,15 +147,21 @@ local function build(changed)
 		dialogs = dialogs(changed),
 		config_dir = Paths.config,
 		list = function(folder)
-			local names = {}
-			for _, entry in ipairs(ledger_ports.list(folder) or {}) do names[#names + 1] = entry.name end
-			return names
+			local names, entries = {}, ledger_ports.list(folder)
+			for _, entry in ipairs(entries or {}) do names[#names + 1] = entry.name end
+			return names, entries ~= nil
 		end,
 		size = ledger_ports.size,
 		read_state = function() return FileHead.read(Paths.state(STATE_FILE)) end,
 		write_state = function(text) return PrivateFile.replace(Paths.state(STATE_FILE), text) == true end,
+		wanted = function() return engine().is_enabled() end,
+		reload = function(on_done) require("metrics.engine.privacy.vault").reload(on_done) end,
+		read_mark = function() return require("metrics.engine.privacy.vault").read_mark() end,
+		write_mark = function(id) return require("metrics.engine.privacy.vault").write_mark(id) end,
+		now_ms = require("core.logger.engine.monotonic").now_ms,
 		clock = os.time,
 		is_sealed = function() return engine().is_vault_sealed() end,
+		is_sealing = function() return require("metrics.engine.privacy.text_cipher").is_sealing() end,
 		date = function() return os.date("%Y-%m-%d") end,
 	}
 end
@@ -157,7 +170,8 @@ end
 local M = Service.owner(build, keyring)
 
 --- Names what the metrics engine answers for.
---- @param engine_ports table { vault_opened = function(), is_vault_sealed = function() -> boolean }
+--- @param engine_ports table { vault_opened = function(), is_vault_sealed = function() -> boolean,
+---   is_enabled = function() -> boolean }
 function M.attach(engine_ports) _engine = engine_ports end
 
 return M

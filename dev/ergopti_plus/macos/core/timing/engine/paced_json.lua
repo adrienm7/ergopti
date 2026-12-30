@@ -130,9 +130,7 @@ function M.encode(value, pacer)
 		elseif kind == "table" then
 			local n = #v
 			local keys = TableUtil.count(v)
-			if keys == 0 then
-				emit("[]")
-			elseif n == keys then
+			if n == keys then
 				emit("[")
 				for i = 1, n do
 					if i > 1 then emit(",") end

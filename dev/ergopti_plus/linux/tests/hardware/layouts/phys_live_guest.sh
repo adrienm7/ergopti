@@ -185,7 +185,7 @@ request_reload() { # receipt file
 	as_user "sh ${SRC}/tools/control/request_driver_reload.sh ${RELOAD_TIMEOUT_SECONDS}" > "$1" 2>&1
 }
 json_field() { sed -n "s/.*\"$2\":\([0-9]*\).*/\1/p" "$1" | head -1; }
-json_state() { sed -n 's/.*"state":"\([a-z_]*\)".*/\1/p' "$1" | head -1; }
+json_state() { LC_ALL=C sed -n 's/.*"state":"\([a-z_]*\)".*/\1/p' "$1" | head -1; }
 
 section "systemd restart"
 request_reload "${RECEIPTS}/systemd-reload.json"
@@ -232,7 +232,7 @@ daemon_pid() {
 	local dir
 	for dir in /proc/[0-9]*; do
 		[ "$(stat -c %u "${dir}" 2>/dev/null)" = "${PHYS_UID}" ] || continue
-		tr '\0' ' ' < "${dir}/cmdline" 2>/dev/null | grep -q 'ergopti_hotstrings\.lua' && { echo "${dir#/proc/}"; return 0; }
+		grep -q 'ergopti_hotstrings\.lua' <<< "$(tr '\0' ' ' 2>/dev/null < "${dir}/cmdline")" && { echo "${dir#/proc/}"; return 0; }
 	done
 	return 1
 }

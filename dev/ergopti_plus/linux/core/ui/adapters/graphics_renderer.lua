@@ -9,14 +9,14 @@
 --- WHY GTK AND CAIRO RATHER THAN A WEBVIEW:
 --- The driver already embeds WebKit2GTK for its settings windows, and a tooltip
 --- is not a settings window. It appears on a keystroke, must be measured before
---- it is placed (the layout maths needs the panel's size to clamp it on screen),
+--- it is placed (the layout math needs the panel's size to clamp it on screen),
 --- must never take focus, and must never eat a click. A WebView gives none of
 --- those cheaply and costs a page load per preview.
 ---
 --- WHY IT IS AN ADAPTER AND NOT A UI MODULE:
 --- Everything here is the OS drawing surface. What to draw — which candidates,
 --- in what order, dimmed or not — is core/ui/ui/tooltip/preview.lua, and the geometry
---- and colours are shared with the other two drivers. This file knows about
+--- and colors are shared with the other two drivers. This file knows about
 --- cairo and knows nothing about hotstrings.
 ---
 --- FEATURES & RATIONALE:
@@ -87,7 +87,7 @@ local _hiding = false
 local _showing = false
 local _surface_rows = nil
 local _style = nil
-local _size = { w = 0, h = 0 }
+local _size
 -- The screen frame of the last draw, and the window's top-left corner.
 local _screen = nil
 local _position = nil
@@ -192,7 +192,7 @@ local function segment_font(segment, style)
 end
 
 --- Measures a segmented row: a prefix, then pieces that each have their own
---- colour, weight and size, laid out one after the other on a single line,
+--- color, weight and size, laid out one after the other on a single line,
 --- and an optional label right-aligned on the same line (the AI tooltip's
 --- shortcut column).
 --- @param row table { prefix?, segments, label? }
@@ -213,8 +213,8 @@ local function measure_segmented_row(row, style, pango_layout)
 		width = width + w
 		height = math.max(height, h)
 	end
-	local label_w, label_h = 0, 0
-	if row.label and row.label ~= "" then
+	local label_w, label_h = 0, height
+	if row.label then
 		label_w, label_h = measure(pango_layout, row.label, style.fonts.main, style.sizes.hint)
 	end
 	return {
@@ -265,7 +265,8 @@ function M.measure_rows(rows, style, pango_layout)
 
 	-- One badge column for the hotstring rows, as wide as their widest glyph, so
 	-- the outputs stay aligned; zero wide, with no gap, when none shows a glyph.
-	local glyph_w, glyph_h, glyph_widths = 0, 0, {}
+	local glyph_w, glyph_widths = 0, {}
+	local glyph_h = glyph_w
 	for i, row in ipairs(rows) do
 		if type(row.segments) ~= "table" and M.has_glyph(row) then
 			local w, h = measure(pango_layout, row.glyph, style.fonts.main, style.sizes.hint)
@@ -283,7 +284,7 @@ function M.measure_rows(rows, style, pango_layout)
 			row_h = metrics[i].height
 		else
 			local text_w, text_h = measure(pango_layout, row.text or "", style.fonts.main, style.sizes.main)
-			local label_w, label_h = 0, 0
+			local label_w, label_h = 0, text_h
 			if row.label and row.label ~= "" then
 				label_w, label_h = measure(pango_layout, row.label, style.fonts.main, style.sizes.hint)
 			end
@@ -292,7 +293,7 @@ function M.measure_rows(rows, style, pango_layout)
 			-- the badge column, the text and the label plus the gaps between them —
 			-- not as wide as the wider of them.
 			row_w = badge.zone + text_w + (label_w > 0 and (style.layout.label_gap + label_w) or 0)
-			row_h = math.max(text_h, label_h, glyph_widths[i] and badge.h or 0)
+			row_h = math.max(text_h, label_h, glyph_widths[i] and badge.h or text_h)
 
 			metrics[i] = { text_w = text_w, text_h = text_h, label_w = label_w, height = row_h,
 				text_x = style.layout.pad_x + badge.zone, badge = glyph_widths[i] and badge or nil,
@@ -333,8 +334,8 @@ local function rounded_rect(cr, w, h, radius)
 	cr:close_path()
 end
 
---- Paints a segmented row: the prefix when it has a colour (without one it is
---- spacing only), then each piece in its own colour, weight and size. The
+--- Paints a segmented row: the prefix when it has a color (without one it is
+--- spacing only), then each piece in its own color, weight and size. The
 --- pieces sit on the row's bottom edge, so a smaller one lines up with the
 --- text beside it instead of hanging from the top.
 --- @param cr userdata Cairo context.
@@ -363,10 +364,8 @@ local function paint_segmented_row(cr, pango_layout, row, m, style, y, panel_w)
 		cr:set_source_rgba(color.red, color.green, color.blue, 1)
 		cr:move_to(x, y + (m.height - height))
 		g.PangoCairo.show_layout(cr, pango_layout)
-		if max_w then
-			pango_layout:set_ellipsize("NONE")
-			pango_layout:set_width(-1)
-		end
+		pango_layout:set_ellipsize("NONE")
+		pango_layout:set_width(-1)
 	end
 
 	if row.prefix_color and m.prefix_w > 0 then
@@ -403,7 +402,7 @@ local function paint(cr, rows, metrics, style, size, background)
 	local g = bind()
 
 	-- Transparent first, so the corners outside the rounded path are not black
-	-- squares on a compositor that honours alpha.
+	-- squares on a compositor that honors alpha.
 	cr:set_operator("SOURCE")
 	cr:set_source_rgba(0, 0, 0, 0)
 	cr:paint()
@@ -431,14 +430,14 @@ local function paint(cr, rows, metrics, style, size, background)
 		end
 		-- A dimmed row is one the engine will not fire — a candidate whose
 		-- category is off, or one a higher-priority mapping beats. Showing it
-		-- greyed rather than hiding it is what tells the user WHY nothing
+		-- grayed rather than hiding it is what tells the user WHY nothing
 		-- happened.
 		local alpha = row.dimmed and 0.45 or 1.0
 
 		-- The row's own accent, as a bar down its left edge. One accent for the
 		-- WHOLE panel is what this used to draw, taken from the first candidate —
 		-- so when several categories were pending at once, which is the common
-		-- case, every row after the first was labelled by a colour belonging to
+		-- case, every row after the first was labeled by a color belonging to
 		-- another category. A bar per row is the smallest thing that cannot lie.
 		if row.accent then
 			cr:set_source_rgba(row.accent.red, row.accent.green, row.accent.blue, alpha)
@@ -447,8 +446,8 @@ local function paint(cr, rows, metrics, style, size, background)
 		end
 
 		-- The category glyph chip first, at the far left: a square fill in the
-		-- chip grey, dimmed with the row like its label, and the glyph centred on
-		-- it in the panel's own colour (knocked out), as on Windows and macOS.
+		-- chip gray, dimmed with the row like its label, and the glyph centered on
+		-- it in the panel's own color (knocked out), as on Windows and macOS.
 		local text_y = y + math.floor((m.height - m.text_h) / 2)
 		if m.badge then
 			local badge = m.badge
@@ -466,7 +465,7 @@ local function paint(cr, rows, metrics, style, size, background)
 				badge_y + style.layout.glyph_badge_pad_y)
 			-- Filled and outlined by a fraction of a pixel: DejaVu Sans draws ✎
 			-- with strokes thinner than a pixel at the hint size, so no pixel of it
-			-- reached the knocked-out colour and it read at 4.8:1 on its chip
+			-- reached the knocked-out color and it read at 4.8:1 on its chip
 			-- (tests/hardware/run_preview_bubble_pixels.lua asks 7:1).
 			g.PangoCairo.layout_path(cr, pango_layout)
 			cr:fill_preserve()
@@ -493,7 +492,7 @@ local function paint(cr, rows, metrics, style, size, background)
 			cr:stroke()
 		end
 
-		if row.label and row.label ~= "" then
+		if row.label then
 			local label_description = g.Pango.FontDescription.from_string(style.fonts.main)
 			label_description:set_size(style.sizes.hint * PANGO_SCALE)
 			pango_layout:set_font_description(label_description)
@@ -671,7 +670,6 @@ local function show_owned(rows, opts)
 	if not g or type(rows) ~= "table" or #rows == 0 then return false end
 
 	local window = ensure_window()
-	if not window then return false end
 
 	local desktop, style, size, metrics, background = prepare(g, rows, opts)
 	_style = style
@@ -705,10 +703,8 @@ end
 --- @return boolean placed False when nothing is on screen or the move failed.
 function M.move(anchor)
 	if _destroying or _hiding or _showing or not _surface_rows or not M.is_visible() then return false end
-	local before = _position
 	local called, placed = pcall(place, _window, anchor)
 	if not called or placed ~= true then
-		_position = before
 		Logger.error(LOG, "The preview could not follow the caret: %s", tostring(placed))
 		return false
 	end
@@ -741,7 +737,6 @@ end
 
 --- @return boolean True when a preview is on screen.
 function M.is_visible()
-	if not _window then return false end
 	local ok, visible = pcall(function() return _window:get_visible() end)
 	return ok and visible == true
 end

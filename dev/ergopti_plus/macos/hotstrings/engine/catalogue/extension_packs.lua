@@ -166,45 +166,6 @@ function M.scan(roots, io_fns)
 	return Extensions.scan(roots or M.roots(), io_fns or default_io())
 end
 
---- Resolves every bound file of the given packs through the shared owner, which
---- raises on two owners of one category or section.
---- @param packs table Shared extension records.
-local function check_bound_owners(packs)
-	for _, pack in ipairs(packs) do
-		for _, file in ipairs(pack.bound_files) do
-			local binding = file.binding
-			if binding.sections == nil then
-				Extensions.bound_source(packs, binding.category)
-			else
-				for _, section in ipairs(binding.sections) do
-					Extensions.bound_source(packs, binding.category, section)
-				end
-			end
-		end
-	end
-end
-
---- Keeps the packs, in catalogue order, whose bound sources no earlier pack owns.
---- The accepted set never holds two owners, so a conflict always involves the
---- pack under test, and every later reader of the catalogue resolves without one.
---- @param packs table Shared extension records.
---- @param report function Receives ({ id, dir }, err) for each refused pack.
---- @return table Accepted records.
-local function accept_bound_owners(packs, report)
-	local accepted = {}
-	for _, pack in ipairs(packs) do
-		local candidate = { pack }
-		for _, kept in ipairs(accepted) do candidate[#candidate + 1] = kept end
-		local ok, err = pcall(check_bound_owners, candidate)
-		if ok then
-			accepted[#accepted + 1] = pack
-		else
-			report({ id = pack.id, dir = pack.dir }, err)
-		end
-	end
-	return accepted
-end
-
 --- Routes every bound file through the shared owner, which refuses two owners of
 --- one category or section.
 --- @param packs table Shared extension records.
@@ -262,7 +223,7 @@ local function build_generation(roots, io_fns, scope)
 		report({}, found)
 		found = {}
 	end
-	local packs = accept_bound_owners(found, report)
+	local packs = Extensions.accept_bound_owners(found, report)
 	local routes = route_bound_files(packs)
 	local files, bound = 0, 0
 	for _, pack in ipairs(packs) do
@@ -366,16 +327,17 @@ function M.routes()
 end
 
 --- The section sources a user's copy of a category leaves to the extensions:
---- the bound sections it does not declare itself. An unreadable copy declares
---- none; the loader then reports that file.
+--- the bound sections it does not declare itself. A damaged line costs only
+--- itself; a copy nothing can be read from declares none.
 --- @param section_sources table|nil Array of { path, sections }.
 --- @param path string The user's copy.
 --- @return table|nil
 local function sections_left_by(section_sources, path)
 	if section_sources == nil then return nil end
 	local ok, data, committed = pcall(require("core.text.engine.toml.reader").parse, path)
-	local declared = (ok and committed == true and type(data) == "table" and type(data.sections) == "table")
-		and data.sections or {}
+	local _, readable = require("hotstrings.engine.catalogue.damaged_files").registered(path,
+		ok and committed == true and type(data) == "table" and data or nil)
+	local declared = readable and readable.sections or {}
 	local left = {}
 	for _, source in ipairs(section_sources) do
 		local sections = {}

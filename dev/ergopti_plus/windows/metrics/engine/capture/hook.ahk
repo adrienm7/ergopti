@@ -724,7 +724,7 @@ _KL_Hook_FrameCharacters(Intent, Token, &Delay) {
 	Pending := Keystats.scalar_fragment
 	Keystats.scalar_fragment := false
 	Paired := false
-	if Token != "" && _KL_Hook_ScalarOwnerCurrent(Pending, Intent)
+	if _KL_Hook_ScalarOwnerCurrent(Pending, Intent)
 		&& History.gaps.Length && History.gaps[-1] == Pending.gap
 		&& Pending.gap.position = History.position {
 		First := NumGet(StrPtr(Token), 0, "UShort")
@@ -790,9 +790,9 @@ _KL_Hook_CommitInput(Intent) {
 	} finally Critical(EntryCritical)
 	; FIFO commits the named predecessor first. Only its actual canonical
 	; publication can consume the matching native control-character echo.
-	if Intent.kind = "char" && IsObject(Intent.echo_of) && Intent.echo_of.recorded
-			&& _KL_Hook_InputLifecycleCurrent(Intent.echo_of)
+	if IsObject(Intent.echo_of) && Intent.echo_of.recorded
 		return true
+	; Asked again under Critical by the guard below; kept here as a second barrier.
 	if !Intent.filtered && !_KL_LlmJournalPrivacyStillCurrent(Intent.privacy)
 		Intent.filtered := true
 	GuardFn := _KL_Hook_InputCurrent.Bind(Intent)
@@ -952,7 +952,7 @@ KL_Hook_OnChar(ih, c, FilterFn := unset, NowTick := unset, ErgoFn := unset) {
 }
 
 KL_Hook_OnKeyDown(ih, vk, sc, FilterFn := unset, NowTick := unset, ShortcutFn := unset, ErgoFn := unset) {
-	if KL_CaptureHeld()
+	if KL_CaptureHeld() || (vk = KLHOOK_VK_NONE && !sc)
 		return
 	Intent := false
 	PotentialFocusMove := vk = 0x09
@@ -997,6 +997,8 @@ KL_Hook_OnKeyDown(ih, vk, sc, FilterFn := unset, NowTick := unset, ShortcutFn :=
 
 ; A released key cannot authorize dropping a later standalone LF/Tab payload.
 KL_Hook_OnKeyUp(ih, vk, sc) {
+	if vk = KLHOOK_VK_NONE && !sc
+		return
 	; A modifier tapped alone ends the speed widget's typing burst (TWD-2).
 	try WPMWidget_ObserveKeyUp(sc)
 	PreviousCritical := Critical("On")

@@ -102,7 +102,7 @@ SQLite_OpenCopyOnWrite(SourceDb, SlackBytes, CacheKiB) {
 	Gran := C.GRANULARITY
 	Head := Size // Gran * Gran
 	Total := Head + (Size - Head + SlackBytes + Gran - 1) // Gran * Gran
-	Region := Map("base", 0, "head", Head, "total", Total, "size", Size)
+	Region := Map("base", 0, "head", Head)
 	Section := 0
 	Db := 0
 	Owned := false
@@ -117,7 +117,6 @@ SQLite_OpenCopyOnWrite(SourceDb, SlackBytes, CacheKiB) {
 		if !Base
 			throw OSError(A_LastError, "VirtualAlloc2 placeholder")
 		Region["base"] := Base
-		Region["placeholder"] := true
 		if Head {
 			if !DllCall("VirtualFree", "Ptr", Base, "UPtr", Head,
 					"UInt", C.MEM_RELEASE | C.MEM_PRESERVE_PLACEHOLDER, "Int")
@@ -135,7 +134,6 @@ SQLite_OpenCopyOnWrite(SourceDb, SlackBytes, CacheKiB) {
 			"Ptr", 0, "UInt", 0, "Ptr")
 		if Growth != Base + Head
 			throw OSError(A_LastError, "VirtualAlloc2 growth area")
-		Region["growth"] := true
 		; The last partial granule cannot be mapped into its own placeholder; it
 		; is read into the growth area at its own offset instead.
 		if Size > Head
@@ -225,7 +223,6 @@ _SQLiteCow_Release(Region) {
 	if !Base
 		return
 	Head := Region["head"]
-	Released := true
 	if Region.Get("split", false) {
 		Released := Region.Get("view", false)
 			? DllCall("UnmapViewOfFile", "Ptr", Base, "Int")

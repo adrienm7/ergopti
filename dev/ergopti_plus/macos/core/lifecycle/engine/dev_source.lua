@@ -62,7 +62,7 @@ local _resolved = nil
 --- The driver folder this module was loaded from (infra/ is one level below).
 --- @return string|nil
 local function own_driver_dir()
-	local source = ((debug.getinfo(1, "S") or {}).source or ""):gsub("^@", "")
+	local source = debug.getinfo(1, "S").source:gsub("^@", "")
 	return source:match("^(.*)/core/lifecycle/engine/[^/]+$")
 end
 

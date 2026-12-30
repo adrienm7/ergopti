@@ -82,6 +82,14 @@ helpers.describe("linux-callback-error-description", function()
 				end)
 			end
 		end
+		helpers.it("linux-callback-error-description: a stalled machine does not fire the watchdog", function()
+			local executable = assert(arg and arg[-1], "running Lua interpreter must be identifiable")
+			local fixture = helpers.driver_root() .. "/tests/fixtures/core/native_callback_error_description.lua"
+			local function quote(value) return "'" .. value:gsub("'", "'\\''") .. "'" end
+			local result = os.execute(quote(executable) .. " " .. quote(fixture) .. " periodic string failing_callback stalled_loop")
+			helpers.assert_true(result == true or result == 0,
+				"a stall longer than the overdue time must leave the watchdog waiting")
+		end)
 		helpers.it("linux-callback-error-description: admitted loop without callbacks remains bounded", function()
 			local executable = assert(arg and arg[-1], "running Lua interpreter must be identifiable")
 			local fixture = helpers.driver_root() .. "/tests/fixtures/core/native_callback_error_description.lua"

@@ -20,7 +20,7 @@
 ;    workers it starts later never report a reload.
 ; 4. The same log line as macOS and Linux ("Reload completed in N ms ...") and
 ;    the shared overrun warning (core/logger/engine/perf_budget.ahk), so
-;    tools/dev/field-log-analyse.py reads the three drivers with one pattern.
+;    tools/dev/field-report/field-log-analyse.py reads the three drivers with one pattern.
 ; 5. The line of the keys served again splits the reload for the user: until the
 ;    previous driver ends, it still serves every key. The analyser pairs that
 ;    line with the exit request of the previous driver, the last moment it does.

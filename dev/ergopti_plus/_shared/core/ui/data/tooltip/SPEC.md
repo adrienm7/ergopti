@@ -1,7 +1,7 @@
-# Ergopti+ — Tooltip Engine Specification (cross-driver)
+# Ergoptia — Tooltip Engine Specification (cross-driver)
 
 This folder is the **single source of truth** for the tooltip visual contract
-shared by all Ergopti+ drivers. Every driver implementation MUST conform to
+shared by all Ergoptia drivers. Every driver implementation MUST conform to
 the constants, algorithms, and draw_calls[] IR defined here.
 
 ---
@@ -31,7 +31,7 @@ Driver-side files that MUST stay in sync with this spec:
 
 ## 2. Visual Design
 
-The Ergopti+ tooltip is a **dark, semi-transparent, rounded-rectangle overlay**
+The Ergoptia tooltip is a **dark, semi-transparent, rounded-rectangle overlay**
 that appears near the text insertion point. It shows:
 
 - **Stacked rows** (hotstring tooltip): one row per expansion candidate, each
@@ -44,7 +44,7 @@ that appears near the text insertion point. It shows:
 
 ### 2.1 Shared visual parameters
 
-All values are defined in `constants.toml`. This table summarises the most
+All values are defined in `constants.toml`. This table summarizes the most
 important ones — refer to the TOML file for the full list.
 
 | Parameter          | Value                               | Notes                            |
@@ -121,8 +121,8 @@ Each driver queries for an anchor in this priority order:
 | -------- | ----------------------------------- | ------------------------------------------ |
 | 1        | Platform caret API                  | CaretGetPos (AHK) / AXBoundsForRange (HS)  |
 | 2        | Accessibility element bounds        | UIA.GetFocusedElement (AHK) / AXFrame (HS) |
-| 3        | Active window frame (bottom-centre) | Always available                           |
-| 4        | Screen centre-bottom                | Fallback of last resort (never fails)      |
+| 3        | Active window frame (bottom-center) | Always available                           |
+| 4        | Screen center-bottom                | Fallback of last resort (never fails)      |
 
 AHK adds a step between 3 and 4: mouse cursor coordinates.
 HS adds VSCode Bridge before step 1.
@@ -132,9 +132,9 @@ HS adds VSCode Bridge before step 1.
 | Anchor type   | Placement                                                        |
 | ------------- | ---------------------------------------------------------------- |
 | `"caret"`     | Below-right: `x = anchor.x + 15`, `y = anchor.y + anchor.h + 18` |
-| `"input_box"` | Below, horizontally centred; flips above if bottom overflow      |
+| `"input_box"` | Below, horizontally centered; flips above if bottom overflow     |
 | `"window"`    | Same as `input_box`                                              |
-| `null`        | Screen centre-bottom                                             |
+| `null`        | Screen center-bottom                                             |
 
 ### Screen-Edge Clamping
 

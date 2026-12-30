@@ -1,0 +1,1 @@
+import{t as e}from"../chunks/P3Pd_6ND.js";import"../chunks/CihyZ_5H.js";import"../chunks/CaTKTuHk.js";import{t}from"../chunks/CihOidum.js";var n=e({csr:()=>!1,trailingSlash:()=>r}),r=`always`;function i(e){t(e,{from:`/ergopti/utilisation`})}export{i as component,n as universal};

@@ -113,7 +113,6 @@ end
 --- @return boolean true if the kill was issued, false on any error.
 function M.kill(spec)
 	local ok, result = pcall(function()
-		if type(spec) ~= "string" then return false end
 		local app = running_app(spec)
 		if not app then return false end
 		-- The port promises forceful termination; kill() only asks the app to quit.

@@ -764,6 +764,107 @@
 				],
 				"source_entries": 1
 			}
+		},
+		{
+			"id": "lone-cr-only-file",
+			"group": "toml-line-breaks",
+			"text": "[[one]]\r\"a\" = { output = \"A\" }\r\"b\" = { output = \"B\" }\r[[two]]\r\"c\" = { output = \"C\" }\r",
+			"expect": {
+				"committed": true,
+				"sections": [
+					{
+						"name": "one",
+						"output": "A"
+					},
+					{
+						"name": "two",
+						"output": "C"
+					}
+				],
+				"first_section": "one",
+				"source_entries": 3
+			}
+		},
+		{
+			"id": "lone-cr-ends-a-header-comment",
+			"group": "toml-line-breaks",
+			"text": "[[one]] # note\r\"a\" = { output = \"A\" }\n# note\r[[two]]\n\"c\" = { output = \"C\" }\n",
+			"expect": {
+				"committed": true,
+				"sections": [
+					{
+						"name": "one",
+						"output": "A"
+					},
+					{
+						"name": "two",
+						"output": "C"
+					}
+				],
+				"first_section": "one",
+				"source_entries": 2
+			}
+		},
+		{
+			"id": "lone-cr-before-a-crlf-header",
+			"group": "toml-line-breaks",
+			"text": "[[one]]\r\r\n\"a\" = { output = \"A\" }\r\r\n[[two]]\r\r\n\"c\" = { output = \"C\" }\r\r\n",
+			"expect": {
+				"committed": true,
+				"sections": [
+					{
+						"name": "one",
+						"output": "A"
+					},
+					{
+						"name": "two",
+						"output": "C"
+					}
+				],
+				"first_section": "one",
+				"source_entries": 2
+			}
+		},
+		{
+			"id": "lone-cr-between-metadata-lines",
+			"group": "toml-line-breaks",
+			"text": "[_meta.sections.one]\rdelay = 40\r[[one]]\r\"a\" = { output = \"A\" }\r",
+			"expect": {
+				"committed": true,
+				"sections": [
+					{
+						"name": "one",
+						"output": "A"
+					}
+				],
+				"source_entries": 1,
+				"meta_delays": [
+					{
+						"name": "one",
+						"delay": 40
+					}
+				]
+			}
+		},
+		{
+			"id": "lone-cr-inside-a-value-list",
+			"group": "toml-line-breaks",
+			"text": "[_meta]\nsections_order = [\"two\", # note\r\"one\"]\n[[one]]\n\"a\" = { output = \"A\" }\n[[two]]\n\"c\" = { output = \"C\" }\n",
+			"expect": {
+				"committed": true,
+				"sections": [
+					{
+						"name": "one",
+						"output": "A"
+					},
+					{
+						"name": "two",
+						"output": "C"
+					}
+				],
+				"first_section": "two",
+				"source_entries": 2
+			}
 		}
 	]
 }

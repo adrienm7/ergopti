@@ -23,6 +23,7 @@
 --- ==============================================================================
 
 local Config = require("shortcuts.engine.sequences.config")
+local EditorSession = require("core.ui.engine.editor_session")
 local Engine = require("shortcuts.engine.sequences.engine")
 local Grammar = require("shortcuts.engine.sequences.grammar")
 local Keys = require("settings.engine.keys")
@@ -108,12 +109,7 @@ end
 ---   keyboard layout with, stopped = whether a shortcut keeps it from doing so }.
 --- @return table session
 function M.new(opts)
-	if type(opts) ~= "table" or type(opts.driver) ~= "string" then
-		error("The sequence editor needs its driver and its ports.", 2)
-	end
-	for _, name in ipairs(REQUIRED_PORTS) do
-		if type(opts[name]) ~= "function" then error("The sequence editor needs its " .. name .. " port.", 2) end
-	end
+	EditorSession.require_ports(opts, "sequence editor", "driver", REQUIRED_PORTS)
 	_serial = _serial + 1
 	return setmetatable({ token = "shortcut-sequences-" .. _serial, ports = opts, closed = false, busy = false,
 		suspended = false, ready = false }, Session)
@@ -210,16 +206,6 @@ local function refusal_of(self, trigger)
 		if problem.trigger == trigger and Engine.REFUSALS[problem.kind] then return problem.kind end
 	end
 	return nil
-end
-
---- Runs one port while the session refuses every other message.
-function Session:run(port, ...)
-	self.busy = true
-	local ok, result = pcall(port, ...)
-	self.busy = false
-	-- The host reports a failed action; a raised one is a defect it must see.
-	if not ok then error(result, 0) end
-	return result
 end
 
 --- Writes rows and answers with the state that results.
@@ -338,26 +324,7 @@ function Session:suspend(on)
 	self.ports.suspend(on)
 end
 
---- Handles one page message.
---- @param payload any "ready", or { action, session, … }.
---- @return table|nil reply The state to push to the page.
---- @return boolean close Whether the host closes the window.
-function Session:handle(payload)
-	if self.closed or self.busy then return nil, false end
-	if payload == "ready" then
-		self.ready = true
-		return self:state(), false
-	end
-	if type(payload) ~= "table" then return nil, false end
-	-- The page may close before its state arrived: it has no token yet.
-	if payload.action == "cancel" and (payload.session == self.token or payload.session == "") then
-		self:close()
-		return nil, true
-	end
-	local handler = HANDLERS[payload.action]
-	if payload.session ~= self.token or not self.ready or handler == nil then return nil, false end
-	return handler(self, payload), false
-end
+EditorSession.extend(Session, HANDLERS)
 
 --- Ends the session: later messages are refused and the shortcuts run again.
 function Session:close()
@@ -365,17 +332,10 @@ function Session:close()
 	self:suspend(false)
 end
 
---- Opens the editor in a driver's session window, or brings forward the one
---- already open.
+--- Opens the editor, or brings forward the one already open.
 --- @param window table core/ui/ui/session_window.lua of the driver.
 --- @param ports function (owner) -> the ports of the new session.
 --- @return boolean opened
-function M.open(window, ports)
-	return window:open(function()
-		local owner = {}
-		owner.session = M.new(ports(owner))
-		return owner
-	end)
-end
+function M.open(window, ports) return EditorSession.open(window, M.new, ports) end
 
 return M

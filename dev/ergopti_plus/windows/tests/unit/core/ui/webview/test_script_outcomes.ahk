@@ -10,6 +10,15 @@
 #Requires AutoHotkey v2.0
 
 #Include ../../../../support/core/webview_script_fixture.ahk
+; The lines of the script calls. A timer of another module may log while one is awaited.
+_WVSO_ScriptLines(Lines) {
+	Own := []
+	for Line in Lines
+		if InStr(Line, "WebViewScript")
+			Own.Push(Line)
+	return Own
+}
+
 _WVSO_LocaleOutcome(Reject, View, Lines, Unhandled, Failure) {
 	KLWV.windows := Map("apps", Map("epoch", 51, "webview", View))
 	KLWV_RunScript("apps", "PRIVATE-SCRIPT-CANARY", Reject ? "en" : "fr", 51)
@@ -22,10 +31,12 @@ _WVSO_LocaleOutcome(Reject, View, Lines, Unhandled, Failure) {
 	AssertEqual(1, View.Scripts.Length)
 	AssertEqual(0, Unhandled.Length, "a rejected native Promise must not escape on a timer")
 	AssertEqual(0, Before, "submitting a native call is not its successful completion")
-	AssertEqual(1, Lines.Length, "one native outcome must produce one local diagnostic")
-	AssertContains(Lines[1], Reject ? "[ERROR]" : "[DEBUG]")
-	AssertContains(Lines[1], "Keystats.locale")
-	AssertFalse(InStr(Lines[1], "PRIVATE-SCRIPT"), "neither script nor rejected payload may enter logs")
+	Own := _WVSO_ScriptLines(Lines)
+	AssertEqual(1, Own.Length, "one native outcome must produce one local diagnostic")
+	AssertContains(Own[1], Reject ? "[ERROR]" : "[DEBUG]")
+	AssertContains(Own[1], "Keystats.locale")
+	for Line in Lines
+		AssertFalse(InStr(Line, "PRIVATE-SCRIPT"), "neither script nor rejected payload may enter logs")
 }
 Test("WebView script: locale native success is observed only after completion (webview-script-outcome)",
 	_WVSO_WithFixture.Bind(_WVSO_LocaleOutcome.Bind(false)))
@@ -57,10 +68,11 @@ _WVSO_DirectOutcome(Mode, View, Lines, Unhandled, Failure) {
 	AssertEqual(0, Unhandled.Length)
 	AssertEqual(1, Calls.Length, "the consumer receives exactly one outcome")
 	AssertEqual(Mode != "sync" && Mode != "reject", Calls[1])
-	AssertEqual(Mode == "callback" ? 2 : 1, Lines.Length)
-	AssertContains(Lines[-1], Mode == "resolve" ? "[DEBUG]" : "[ERROR]")
+	Own := _WVSO_ScriptLines(Lines)
+	AssertEqual(Mode == "callback" ? 2 : 1, Own.Length)
+	AssertContains(Own[-1], Mode == "resolve" ? "[DEBUG]" : "[ERROR]")
 	if Mode == "callback"
-		AssertContains(Lines[-1], "phase=callback")
+		AssertContains(Own[-1], "phase=callback")
 	for Line in Lines
 		AssertFalse(InStr(Line, "PRIVATE-SCRIPT"), "outcome diagnostics must be payload-free")
 }

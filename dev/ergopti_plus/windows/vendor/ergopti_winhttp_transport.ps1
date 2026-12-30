@@ -23,7 +23,7 @@
 #   - Every native handle is closed and acknowledged before the result claims
 #     the request is retired (Retired), so the parent Job can trust the ack.
 if (-not ('ErgoptiWinHttpTransport' -as [type])) {
-# Built at build time from windows/shortcuts/native/script_assemblies (never compiled here).
+# Built at build time from windows/platform/script_native/script_assemblies (never compiled here).
 [void][Reflection.Assembly]::LoadFrom((Join-Path $PSScriptRoot 'ergopti_winhttp_transport.dll'))
 }
 
@@ -109,7 +109,9 @@ function New-ErgoptiWinHttpAttemptEngine {
             $Spec.HeaderPath = $InputValue.header_path
             $Spec.ConnectTimeoutMs = [int]$InputValue.connect_timeout_ms
             $Spec.BudgetMs = [Math]::Max(1, $Budget - $Reserve)
-            $Spec.ReserveMs = $Reserve
+            # The other half is for the worker to write its answer before its parent ends it.
+            $Spec.ReserveMs = [int][Math]::Max(25, $Reserve / 2)
+            if ($InputValue.progress_path -is [string]) { $Spec.ProgressPath = $InputValue.progress_path }
             $Spec.MaxResponseBytes = [long]$InputValue.max_response_bytes
             $Spec.MaxHeaderBytes = [int]$InputValue.max_header_bytes
             $Spec.RevocationBestEffort = [bool]$InputValue.revocation_best_effort

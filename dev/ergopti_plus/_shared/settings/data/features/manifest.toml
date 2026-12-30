@@ -1,5 +1,5 @@
 # _shared/settings/data/features/manifest.toml
-# Single source of truth for every Ergopti+ feature toggle and its default value.
+# Single source of truth for every Ergoptia feature toggle and its default value.
 #
 # Consumers:
 #   1. The first-boot config generator: each driver renders the appropriate
@@ -67,7 +67,7 @@
 #                               setup (which may leave it off). "setting" says
 #                               how a feature works once active: its recommended
 #                               value equals its default (decision of
-#                               2026-11-02). tools/lib/feature-family-rule.cjs
+#                               2026-11-02). tools/lib/features/feature-family-rule.cjs
 #                               holds the rule; the generator and
 #                               tools/test/test-feature-family-rule.cjs apply it.
 #       rule_exception          Required on a row its family's rule would refuse,
@@ -569,6 +569,41 @@ recommended = true
 family = "feature"
 type = "boolean"
 description_key = "menu.hotstrings.repeat_key_enabled"
+
+# Whether a space follows a hotstring the magic key expanded (« fb★ » gives
+# « Facebook » and a space), never the letter the magic key repeats. The space is
+# taken back when the next sign belongs to the word, and Backspace removes it
+# before it undoes the expansion. The rule is one shared function,
+# _shared/hotstrings/engine/matcher/automatic_space.lua, which the AutoHotkey port and the
+# phone keyboard replay from the same vectors. Off on a computer, where Space is
+# under the thumb; the phone keyboard has its own setting, on by default
+# (maintainer request of 2026-12-27).
+[[features.hotstrings]]
+id = "magic_key_space_enabled"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.magic_key_space_enabled"
+
+# Whether typing « = » after a sum writes its result: « 12 + 30 = » gives
+# « 12 + 30 = 42 », after the same space as stands before « = ». Numbers,
+# + − × ÷, parentheses and percents in their usual order; a date, a version or
+# « f(2) = » give nothing. The rule is one shared function,
+# _shared/hotstrings/engine/matcher/typed_sum.lua, which the AutoHotkey port and the phone
+# keyboards (Sum.java, Sum.swift) replay from typed_sum_vectors.json. Off on a
+# computer, where text appears unasked; the phones offer the result in their bar,
+# on by default (maintainer request of 2026-12-27: every phone feature on the
+# computers, a doubtful one off).
+[[features.hotstrings]]
+id = "typed_sums_enabled"
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = false
+recommended = false
+family = "setting"
+type = "boolean"
+description_key = "menu.hotstrings.typed_sums_enabled"
 
 # Whether a Backspace pressed right after an expansion undoes it: the output
 # goes and the text typed for it comes back, the terminator that fired it
@@ -2420,14 +2455,16 @@ family = "setting"
 type = "boolean"
 description_key = "menu.metrics.system_auth_filter_enabled"
 
+# No menu row: the update sets it for whoever had turned encryption on before the
+# metrics vault existed (config migration v31_to_v32).
 [[features.metrics]]
-id = "encrypt"
+id = "never_clear"
 requires = { macos = ["karabiner"], linux = ["evdev"], windows = ["webview2"] }
 default = false
 recommended = false
 family = "setting"
 type = "boolean"
-description_key = "menu.metrics.encrypt_toggle"
+description_key = "menu.metrics.never_clear"
 
 # Applications whose typing is never recorded. The element is that OS's own
 # application identity (executable name, bundle identifier), so only the key
@@ -5065,6 +5102,22 @@ type = "boolean"
 description_key = "menu.layout.ergopti_alt_gr"
 superseded_reason_key = "menu.layout.superseded_ergopti_only"
 
+# Whose Ctrl, Alt, Win or Cmd shortcuts an emulated layout sends: its own, or
+# those of AZERTY or QWERTY on the three letter rows
+# (_shared/layouts/data/shortcut_layouts.json). No typing layer changes, and a
+# letter picked for an accented key still wins. Not a feature on its own: it
+# only decides which key a chord names.
+[[features.layout]]
+id = "shortcut_layout"
+platforms = ["ahk", "hs", "linux"]
+requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
+default = "own"
+recommended = "own"
+family = "setting"
+type = "enum"
+enum_values = ["own", "azerty", "qwerty"]
+description_key = "menu.layout.shortcut_layout"
+
 [[features.layout]]
 id = "ergopti_variant"
 platforms = ["ahk", "hs", "linux"]
@@ -5617,7 +5670,7 @@ restore_exclude = []
 
 # The shared wizard (_shared/ui/onboarding) asks, after the language and
 # configuration-folder steps, one question per page in the approved menu order.
-# tools/codegen/codegen-onboarding-catalogue.cjs projects these declarations
+# tools/codegen/settings/codegen-onboarding-catalogue.cjs projects these declarations
 # into _shared/ui/_generated/onboarding_catalogue.{js,json}: the page renders
 # them and every host validates the finished answers against the same data.
 #

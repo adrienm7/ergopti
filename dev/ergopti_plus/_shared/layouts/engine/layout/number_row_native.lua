@@ -3,7 +3,7 @@
 
 local Policy = require("layouts.engine.layout.number_row_policy")
 local Timings = require("core.timing.engine.timings")
-local utf8_lib = (type(utf8) == "table" and type(utf8.len) == "function") and utf8 or require("core.lifecycle.engine.compat.utf8")
+local Utf8 = require("core.lifecycle.engine.compat.utf8")
 local M = {}
 M.POSITIONS = 10
 M.LEVELS = 40
@@ -24,8 +24,8 @@ local function dense(values, count)
 end
 
 local function text(value)
-	if type(value) ~= "string" or #value > M.MAX_TEXT_BYTES or value:find("\0", 1, true) then return false end
-	local ok, length = pcall(utf8_lib.len, value)
+	if type(value) ~= "string" or #value > M.MAX_TEXT_BYTES or value:find("%z") then return false end
+	local ok, length = pcall(Utf8.len, value)
 	return ok and length ~= nil
 end
 
@@ -88,7 +88,7 @@ end
 
 --- Selects the exact native action descriptor; emission retains native parameters.
 function M.select(levels, mode, position, caps, physical_shift)
-	if not Policy.mode(mode) or mode == "native" or not integer(position, M.POSITIONS) or position == 0
+	if not integer(position, M.POSITIONS) or position == 0
 		or type(caps) ~= "boolean" or type(physical_shift) ~= "boolean" or not M.capable(levels, mode) then return nil end
 	local pair = levels[caps][position]
 	local digit_shift = pair.shift.dead == false and pair.shift.text == pair.digit

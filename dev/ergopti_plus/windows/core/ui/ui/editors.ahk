@@ -315,8 +315,13 @@ _EditorWordResetGlobal(Key, Value) {
 	global HSE_IdleResetSeconds, HSE_ClickResetsWord, HSE_CascadeMaxArrows
 	global HSE_ArrowResetsWord, HSE_ShortcutResetsWord, HSE_TapHoldResetsWord
 	global HSE_BackspaceRestoreEnabled, HSE_BackspaceRestoreWindowMs, HSE_ReminderMode
+	global HSE_MagicKeySpaceEnabled, HSE_TypedSumsEnabled
 	if (Key == ConfigLeaf.IDLE_RESET_SECONDS)
 		HSE_IdleResetSeconds := Value
+	else if (Key == ConfigLeaf.MAGIC_KEY_SPACE_ENABLED)
+		HSE_MagicKeySpaceEnabled := Value
+	else if (Key == ConfigLeaf.TYPED_SUMS_ENABLED)
+		HSE_TypedSumsEnabled := Value
 	else if (Key == ConfigLeaf.BACKSPACE_RESTORE_ENABLED)
 		HSE_BackspaceRestoreEnabled := Value
 	else if (Key == ConfigLeaf.BACKSPACE_RESTORE_WINDOW_MS)
@@ -467,6 +472,24 @@ PromptHotstringsIdleResetSeconds(PromptFn := 0, WriterFn := 0, NotifyFn := 0, Re
 }
 
 /**
+ * Toggles the space after a hotstring the magic key expanded.
+ * @returns {Integer|Boolean} 1 once persisted and redrawn, otherwise false.
+ */
+ToggleHotstringsMagicKeySpace(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
+	return _EditorCommitWordReset(ConfigLeaf.MAGIC_KEY_SPACE_ENABLED, !HSE_MagicKeySpaceEnabledCurrent(),
+		"the magic key space toggle", WriterFn, NotifyFn, RebuildFn)
+}
+
+/**
+ * Toggles the result typed after the « = » of a sum.
+ * @returns {Integer|Boolean} 1 once persisted and redrawn, otherwise false.
+ */
+ToggleHotstringsTypedSums(WriterFn := 0, NotifyFn := 0, RebuildFn := 0) {
+	return _EditorCommitWordReset(ConfigLeaf.TYPED_SUMS_ENABLED, !HSE_TypedSumsEnabledCurrent(),
+		"the typed sums toggle", WriterFn, NotifyFn, RebuildFn)
+}
+
+/**
  * Flips whether a Backspace right after an expansion undoes it.
  * @returns {Integer|Boolean} 1 once persisted and redrawn, otherwise false.
  */
@@ -562,13 +585,17 @@ ToggleHotstringsPreviewSwitch(Key, WriterFn := 0, NotifyFn := 0, RebuildFn := 0)
 		return false
 	}
 	Candidate := !HSE_PreviewSwitchCurrent(Key)
-	if !_EditorCommitWordReset(Key, Candidate, "the " . Key . " toggle",
-			WriterFn, NotifyFn, RebuildFn)
+	Redrawn := _EditorCommitWordReset(Key, Candidate, "the " . Key . " toggle",
+		WriterFn, NotifyFn, RebuildFn)
+	if !Redrawn && HSE_PreviewSwitchCurrent(Key) != Candidate
 		return false
 	; Retire what the old value promised: a bubble on screen, a prediction timer.
+	; A tray that could not be redrawn leaves the new value saved and in force.
 	TooltipHide("PreviewSwitch", true)
 	if (Key == ConfigLeaf.PREVIEW_AI_ENABLED && !Candidate && IsSet(LLM_Engine_CancelTimer))
 		LLM_Engine_CancelTimer()
+	if !Redrawn
+		return false
 	static NoticeKeys := Map(ConfigLeaf.PREVIEW_STAR_ENABLED, "menu.hotstrings.notify_bubble_star",
 		ConfigLeaf.PREVIEW_AUTOCORRECT_ENABLED, "menu.hotstrings.notify_bubble_autocorrect",
 		ConfigLeaf.PREVIEW_AI_ENABLED, "menu.hotstrings.notify_bubble_ai",

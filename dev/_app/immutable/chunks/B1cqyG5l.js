@@ -1,0 +1,1 @@
+var e=Object.freeze([`fr`]),t=Object.freeze([`en`,...e]),n=Object.freeze([`/404`,`/docs`]);function r(e){return!function(e,t){let[n]=t.split(/[?#]/);return e.some(e=>n===e||n.startsWith(`${e}/`))}(n,e)}function i(e,t){return e===`en`||!r(t)?{path:t,language:`en`}:{path:`/${e}${t}`.replace(/\/(?=$|[?#])/,``),language:e}}export{r as i,e as n,i as r,t};

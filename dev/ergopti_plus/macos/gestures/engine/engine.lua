@@ -23,6 +23,7 @@ local Manifest = require("menu.engine.manifest_reader")
 local FrameClock = require("gestures.engine.frame_clock")
 local AccessibilityPermission = require("onboarding.adapters.accessibility_permission")
 local MouseControl = require("shortcuts.adapters.mouse_control")
+local EventProvenance = require("diagnostics.adapters.event_provenance")
 local TimerScheduler = require("core.events.timer_scheduler")
 local LOG      = "gestures.engine"
 
@@ -343,8 +344,8 @@ end
 --- @param delivered number Delivery time of the lift, comparable with scroll events.
 local function noteGestureEnd(delivered)
 	-- An aborted gesture that already fired was a swipe whose tail moved on as a
-	-- pair, not a scroll.
-	if (gs.aborted and not gs.hadLiveFire)
+	-- pair, not a scroll; a refused step count was never a scroll either.
+	if (gs.aborted and gs.aborted ~= "steps" and not gs.hadLiveFire)
 		or (gs.active and gs.maxFingers == 2 and gs.lockedDir ~= nil) then
 		lastScrollEndAt = delivered
 	end
@@ -408,14 +409,6 @@ local function noteSwallowedScroll(event, properties)
 	if SCROLL_PHASES_ACTIVE[event:getProperty(properties.scrollWheelEventScrollPhase)] then
 		scrollPhaseSwallowed = true
 	end
-end
-
---- Computes continuous signed distance (absolute trackpad coordinates).
---- @param pos table Current position coordinates.
---- @return number Adjusted delta.
-local function signedDist(pos)
-	if not gs.startPos then return 0 end
-	return pos.x - gs.startPos.x
 end
 
 --- The direction a diagonal slot names (swipe_3_right_up gives right_up).
@@ -588,7 +581,7 @@ local function incrementalCountAdmitted(count, slot)
 	if count <= Geometry.MAX_INCREMENTAL_ACTIONS_PER_FRAME then return true end
 	Logger.error(LOG, "Gesture '%s' requested %s incremental actions in one frame; gesture aborted.",
 		tostring(slot), tostring(count))
-	gs.aborted = true
+	gs.aborted = "steps"
 	if not gs.hadLiveFire then stopScrollBlock() end
 	return false
 end
@@ -1200,6 +1193,8 @@ function M.process_frame(touches, frame_stamp)
 					rejectCandidate("frames held", "%d -> %d held %d frame(s), %.0f ms < %.0f ms",
 						gs.maxFingers, gs.candidateFingers, gs.candidateFrames,
 						(now - (gs.candidateSince or now)) * 1000, PAIR_JOIN_CONFIRM_SEC * 1000)
+					-- The refused contact armed the scroll blocker: the pair scrolls on.
+					if n == 2 and not gs.hadLiveFire then stopScrollBlock() end
 				end
 				gs.candidateFingers = nil
 				gs.candidateSince   = nil
@@ -1270,6 +1265,8 @@ function M.process_frame(touches, frame_stamp)
 				local reason, detail = Geometry.joinRefusal(touches)
 				rejectCandidate("finger geometry", "%s, %s (%d -> %d), contacts %s", reason, detail,
 					gs.maxFingers, n, Geometry.describeContacts(touches))
+				-- Armed for three contacts above: a refused one must not stop the pair.
+				if gs.maxFingers == 2 and not gs.hadLiveFire then stopScrollBlock() end
 				gs.candidateFingers = nil
 				gs.candidateSince   = nil
 				gs.candidateFrames  = 0
@@ -1476,19 +1473,18 @@ function M.init(core_state, actions_mod)
 	local evTypes, evProperties = evApi.types, evApi.properties
 	local candidate = nil
 	local created, candidate_or_error = xpcall(function()
-		candidate = hs.eventtap.new(
+		candidate = require("keyboard.adapters.event_tap_gate").new(
 			{ evTypes.scrollWheel, evTypes.gesture },
 			function(event)
 				local blocking = scrollBlocker == candidate
 					and scrollBlockerCommitted == true
 					and isBlockingScroll == true
+					-- A scroll action of this very gesture is not the fingers' scroll.
+					and not EventProvenance.is_owned(event)
 				-- A scroll this tap lets through is the user's native scroll or its
 				-- momentum: a multi-finger gesture landing on it must not fire.
-				if not blocking and scrollBlocker == candidate then
-					noteNativeScroll(event, evProperties)
-				elseif blocking then
-					noteSwallowedScroll(event, evProperties)
-				end
+				if blocking then noteSwallowedScroll(event, evProperties)
+				elseif scrollBlocker == candidate then noteNativeScroll(event, evProperties) end
 				return blocking
 			end
 		)

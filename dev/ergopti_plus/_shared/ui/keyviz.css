@@ -489,6 +489,7 @@
 	border: 1px solid var(--keyviz-key-border);
 	border-radius: 8px;
 	display: grid;
+	flex: none;
 	font-size: 0.75rem;
 	gap: 0 10px;
 	grid-template-areas:

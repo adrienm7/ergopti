@@ -42,7 +42,7 @@ local KIND_SUBTITLE_SPECS = {
 }
 
 --- Resolves a notification subtitle in the active locale.
---- @param kind string Notification urgency kind.
+--- @param kind any Notification urgency kind; any other value than "warn" and "error" has no subtitle.
 --- @return string subtitle Localized subtitle or an empty string.
 local function subtitle_for_kind(kind)
 	local spec = KIND_SUBTITLE_SPECS[kind]
@@ -66,10 +66,9 @@ end
 function M.send(title, opts)
 	local options  = type(opts) == "table" and opts or {}
 	local body     = type(options.body) == "string" and options.body or ""
-	local kind     = type(options.kind) == "string" and options.kind or "info"
 
 	local ok, accepted_or_err = pcall(function()
-		local subtitle = subtitle_for_kind(kind)
+		local subtitle = subtitle_for_kind(options.kind)
 		local note = hs.notify.new({
 			title        = title,
 			informativeText = body,

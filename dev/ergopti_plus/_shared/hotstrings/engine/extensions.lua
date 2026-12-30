@@ -292,7 +292,7 @@ function M.scan(roots, io_fns)
 		end
 		for _, dir in ipairs(dirs or {}) do
 			local id = NativePath.basename(NativePath.without_trailing_separators(dir))
-			if id and id ~= "" then
+			if id then
 				local read, record = true, nil
 				if on_error then
 					local function skip_file(path, err)
@@ -419,6 +419,41 @@ function M.bound_source(packs, category, section)
 		end
 	end
 	return owner
+end
+
+--- Resolves every bound file of the given packs through the shared owner, which
+--- raises on two owners of one category or section.
+--- @param packs table Shared extension records.
+local function check_bound_owners(packs)
+	for _, pack in ipairs(packs) do
+		for _, file in ipairs(pack.bound_files) do
+			-- A file bound to a whole category names no section.
+			for _, section in ipairs(file.binding.sections or { false }) do
+				M.bound_source(packs, file.binding.category, section or nil)
+			end
+		end
+	end
+end
+
+--- Keeps the packs, in catalogue order, whose bound sources no earlier pack owns.
+--- The accepted set never holds two owners, so a conflict always involves the
+--- pack under test, and every later reader of the catalogue resolves without one.
+--- @param packs table Shared extension records.
+--- @param report function Receives ({ id, dir }, err) for each refused pack.
+--- @return table Accepted records.
+function M.accept_bound_owners(packs, report)
+	local accepted = {}
+	for _, pack in ipairs(packs) do
+		local candidate = { pack }
+		for _, kept in ipairs(accepted) do candidate[#candidate + 1] = kept end
+		local ok, err = pcall(check_bound_owners, candidate)
+		if ok then
+			accepted[#accepted + 1] = pack
+		else
+			report({ id = pack.id, dir = pack.dir }, err)
+		end
+	end
+	return accepted
 end
 
 --- The historical categories an extension binds, in the order its Hotstrings

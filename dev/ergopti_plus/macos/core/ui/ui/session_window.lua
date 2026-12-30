@@ -50,7 +50,6 @@ function Window:close(owner, native_closed)
 		Logger.error(self.app_id, "The %s retained native close ownership.", self.name)
 		return false
 	end
-	self.retiring = nil
 	Logger.info(self.app_id, "The %s window closed.", self.name)
 	return true
 end
@@ -122,7 +121,7 @@ function Window:present(owner)
 			owner.view = view
 			return self.active == owner
 		end,
-		on_close = function() if self.active == owner then self:close(owner, true) end end,
+		on_close = function() self:close(owner, true) end,
 	})
 end
 
@@ -150,10 +149,7 @@ end
 ---   function called once an opened window ended, ... }.
 --- @return boolean opened
 function Window:open(create)
-	if self.retiring then
-		if not WebviewChannel.release(self.retiring) then return false end
-		self.retiring = nil
-	end
+	if self.retiring and not WebviewChannel.release(self.retiring) then return false end
 	if self.active then
 		local owner = self.active
 		if not owner.view then return false end
@@ -166,7 +162,7 @@ function Window:open(create)
 	local ok, result = xpcall(function() return self:present(owner) end, debug.traceback)
 	if not ok or not result or self.active ~= owner then
 		owner.refused = true
-		if self.active == owner then self:close(owner) end
+		self:close(owner)
 		Logger.error(self.app_id, "The %s window could not open: %s.", self.name, tostring(result))
 		return false
 	end

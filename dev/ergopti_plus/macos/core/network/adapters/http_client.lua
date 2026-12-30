@@ -178,7 +178,7 @@ end
 local function redirect_headers(headers, strip_sensitive, strip_entity)
 	local copied = {}
 	for key, value in pairs(type(headers) == "table" and headers or {}) do
-		local lower = type(key) == "string" and key:lower() or ""
+		local lower = key:lower()
 		if not (strip_sensitive and SENSITIVE_HEADERS[lower])
 			and not (strip_entity and ENTITY_HEADERS[lower]) then
 			copied[key] = value
@@ -190,13 +190,12 @@ end
 --- Parses the security-relevant components of an absolute HTTP URL.
 --- @param url string Candidate absolute URL.
 --- @return table|nil parsed
---- @return string|nil detail
+--- @return string|nil detail Why a redirect target is refused; a target holds no
+---   space or control byte, its own check came first.
 local function parse_http_url(url)
-	if type(url) ~= "string" or url == "" or url:find("[%c%s\\]") then
-		return nil, "redirect URL is malformed"
-	end
+	if url:find("[%c%s\\]") then return nil end
 	local scheme, authority, tail = url:match("^([%a][%w+%.%-]*)://([^/?#]+)(.*)$")
-	if not scheme or not authority or authority:find("@", 1, true) then
+	if not scheme or authority:find("@") then
 		return nil, "redirect URL has no safe authority"
 	end
 	scheme = scheme:lower()
@@ -210,26 +209,26 @@ local function parse_http_url(url)
 	else
 		host, port = authority:match("^([^:]+):?(%d*)$")
 	end
-	if not host or host == "" then return nil, "redirect URL has no host" end
+	if not host then return nil, "redirect URL has no host" end
 	if port == "" then port = scheme == "https" and "443" or "80" end
 	-- The shared redirect law admits ports 1 to 65535 and compares them as
 	-- numbers, so a padded spelling names the same origin.
-	port = port:match("^0*(%d+)$")
-	local number = port and #port <= 5 and tonumber(port)
-	if not number or number < 1 or number > 65535 then
+	local number = tonumber(port)
+	if number < 1 or number > 65535 then
 		return nil, "redirect URL has an invalid port"
 	end
-	port = tostring(number)
-	local path = tail:match("^([^?#]*)") or ""
+	local path = tail:match("^([^?#]*)")
 	if path == "" then path = "/" end
 	return {
 		scheme = scheme,
 		authority = authority,
-		origin = scheme .. "://" .. host:lower() .. ":" .. port,
+		origin = scheme .. "://" .. host:lower() .. ":" .. number,
 		path = path,
 		query = tail:match("^[^?#]*(%?[^#]*)") or "",
 	}
 end
+
+local HEADERS_REFUSAL = "headers cannot be represented by the native HTTP bridge"
 
 --- Returns why a request cannot be handed to hs.http, or nil when admissible.
 --- Runs before any ownership change, so a refused replacement never cancels
@@ -250,15 +249,15 @@ local function request_refusal(url, headers, body)
 	if headers ~= nil and type(headers) ~= "table" then return "headers must be a table" end
 	local captured = nil
 	if headers ~= nil then
+		for name, value in pairs(headers) do
+			if type(name) ~= "string" or type(value) ~= "string" then return HEADERS_REFUSAL end
+		end
 		local ok, result = pcall(function()
 			local policy = require("core.network.engine.http_header_policy")
-			for name, value in pairs(headers) do
-				if type(name) ~= "string" or type(value) ~= "string" then error("header is not a string") end
-			end
 			local _, view = require("core.network.engine.http_headers").capture(headers, policy.validate)
 			return view
 		end)
-		if not ok then return "headers cannot be represented by the native HTTP bridge" end
+		if not ok then return HEADERS_REFUSAL end
 		captured = result
 	end
 	if body ~= nil and type(body) ~= "string" then return "the body must be a string" end
@@ -296,19 +295,13 @@ local function normalize_url_path(path)
 	-- repeated slashes identify different resources and must remain intact.
 	local output = ""
 	while path ~= "" do
-		if path:sub(1, 3) == "../" then
-			path = path:sub(4)
-		elseif path:sub(1, 2) == "./" then
-			path = path:sub(3)
-		elseif path:sub(1, 3) == "/./" then
+		if path:sub(1, 3) == "/./" then
 			path = path:sub(3)
 		elseif path == "/." then
 			path = "/"
 		elseif path:sub(1, 4) == "/../" or path == "/.." then
 			path = path == "/.." and "/" or path:sub(4)
 			output = output:gsub("/?[^/]*$", "")
-		elseif path == "." or path == ".." then
-			path = ""
 		else
 			local segment, remaining = path:match("^(/?[^/]*)(.*)$")
 			output = output .. segment
@@ -319,14 +312,13 @@ local function normalize_url_path(path)
 end
 
 --- Resolves one Location value against the current absolute URL.
---- @param current_url string Current hop URL.
+--- @param current_url string Current hop URL, already admitted.
 --- @param location string Location response header.
 --- @return string|nil resolved
 --- @return table|nil current_parts
 --- @return table|string|nil next_parts_or_detail
 local function resolve_redirect(current_url, location)
-	local current, current_err = parse_http_url(current_url)
-	if not current then return nil, nil, current_err end
+	local current = parse_http_url(current_url)
 	if type(location) ~= "string" or location == ""
 		or location:find("[%c%s\\]") then
 		return nil, nil, "redirect Location is malformed"
@@ -349,7 +341,7 @@ local function resolve_redirect(current_url, location)
 		resolved = current.scheme .. "://" .. current.authority .. current.path .. current.query .. location
 	else
 		local relative_path, suffix = location:match("^([^?#]*)(.*)$")
-		local base_dir = current.path:match("^(.*)/") or ""
+		local base_dir = current.path:match("^(.*)/")
 		resolved = current.scheme .. "://" .. current.authority
 			.. base_dir .. "/" .. relative_path .. suffix
 	end
@@ -394,7 +386,6 @@ local function new(options)
 	elseif type(timeout_ms) ~= "number"
 		or timeout_ms ~= timeout_ms
 		or timeout_ms == math.huge
-		or timeout_ms == -math.huge
 		or timeout_ms <= 0 then
 		error("HttpClient.new(): timeout_ms must be a finite positive number", 2)
 	end
@@ -405,13 +396,12 @@ local function new(options)
 	-- Keep its exact terminal receipt independently of the current generation.
 	local _native_requests = {}
 	local _timeout_timer   = nil
+	-- The timer handles whose native release is uncertain, each one a key.
 	local _timeout_cleanup = {}
 	local _observed_timeout_handles = {}
 	local _settlement_observers = {}
 	local _lifecycle_depth = 0
-	local _settlement_notification_pending = false
 	local _request_active  = false
-	local _cancelled       = false
 	-- Bumped on every post()/get()/cancel() so a callback captured by an
 	-- older generation can detect it has been superseded and self-discard,
 	-- even if cancel() did not manage to abort the OS-level request in time.
@@ -425,17 +415,12 @@ local function new(options)
 		return _request_active ~= true
 			and next(_native_requests) == nil
 			and _timeout_timer == nil
-			and #_timeout_cleanup == 0
+			and next(_timeout_cleanup) == nil
 	end
 
 	--- Delivers settlement observers outside an active lifecycle mutation.
 	local function _notify_settlement_observers()
-		if not _fully_settled() then return end
-		if _lifecycle_depth > 0 then
-			_settlement_notification_pending = true
-			return
-		end
-		_settlement_notification_pending = false
+		if not _fully_settled() or _lifecycle_depth > 0 then return end
 		local observers = _settlement_observers
 		_settlement_observers = {}
 		for _, observer in ipairs(observers) do
@@ -443,38 +428,17 @@ local function new(options)
 		end
 	end
 
-	--- Removes one exact timer debt without disturbing sibling capabilities.
-	--- @param handle table TimerScheduler handle.
-	local function _remove_timeout_cleanup(handle)
-		for index = #_timeout_cleanup, 1, -1 do
-			if _timeout_cleanup[index] == handle then
-				table.remove(_timeout_cleanup, index)
-			end
-		end
-	end
-
 	--- Retains one exact scheduler handle once native release is uncertain.
 	--- @param handle table|nil TimerScheduler handle.
 	local function _retain_timeout_cleanup(handle)
 		if type(handle) ~= "table" or handle.timer == nil then return end
-		for _, retained in ipairs(_timeout_cleanup) do
-			if retained == handle then
-				return
-			end
-		end
-		_timeout_cleanup[#_timeout_cleanup + 1] = handle
-		if type(TimerScheduler.onSettled) == "function"
-			and _observed_timeout_handles[handle] ~= true then
-			_observed_timeout_handles[handle] = true
-			local registered = TimerScheduler.onSettled(handle, function()
+		_timeout_cleanup[handle] = true
+		if type(TimerScheduler.onSettled) == "function" and not _observed_timeout_handles[handle] then
+			_observed_timeout_handles[handle] = TimerScheduler.onSettled(handle, function()
 				_observed_timeout_handles[handle] = nil
-				if _timeout_timer == handle then _timeout_timer = nil end
-				_remove_timeout_cleanup(handle)
+				_timeout_cleanup[handle] = nil
 				_notify_settlement_observers()
 			end)
-			if registered ~= true then
-				_observed_timeout_handles[handle] = nil
-			end
 		end
 	end
 
@@ -497,17 +461,12 @@ local function new(options)
 	--- Retries every exact timeout capability retained from an earlier refusal.
 	--- @return boolean settled True only when no cleanup debt remains.
 	local function _retry_timeout_cleanup()
+		local snapshot = {}
+		for handle in pairs(_timeout_cleanup) do snapshot[#snapshot + 1] = handle end
 		local settled = true
-		for index = #_timeout_cleanup, 1, -1 do
-			local handle = _timeout_cleanup[index]
+		for _, handle in ipairs(snapshot) do
 			if _cancel_timeout_handle(handle, "Timeout cleanup retry") then
-				-- TimerScheduler may synchronously notify settlement and remove
-				-- this exact handle while cancel() is still on the stack.
-				if _timeout_cleanup[index] == handle then
-					table.remove(_timeout_cleanup, index)
-				else
-					_remove_timeout_cleanup(handle)
-				end
+				_timeout_cleanup[handle] = nil
 			else
 				settled = false
 			end
@@ -516,49 +475,36 @@ local function new(options)
 	end
 
 	--- Stops the current timeout and moves uncertain release into exact debt.
-	--- @return boolean settled True only when the current timer was released.
 	local function _stop_timeout()
 		local handle = _timeout_timer
 		_timeout_timer = nil
-		if not handle then return true end
-		if _cancel_timeout_handle(handle, "Current request") then return true end
-		_retain_timeout_cleanup(handle)
-		return false
+		if handle and not _cancel_timeout_handle(handle, "Current request") then
+			_retain_timeout_cleanup(handle)
+		end
 	end
 
-	--- Retires one optional task only after cancel acknowledgement or its callback.
-	--- A nil handle cannot acknowledge native settlement.
-	--- @param receipt table Exact native dispatch receipt.
-	--- @return boolean settled
+	--- Retires one returned task only after cancel acknowledgement or its callback.
+	--- @param receipt table Exact native dispatch receipt, with its task.
 	local function _cancel_native_request(receipt)
-		if not _native_requests[receipt] then return true end
-		local task = receipt.task
-		if task == nil then return false end
-		local ok, result_or_err = xpcall(function()
-			if type(task.cancel) ~= "function" then return false end
-			return task:cancel()
-		end, debug.traceback)
+		local ok, result_or_err = xpcall(function() return receipt.task:cancel() end, debug.traceback)
 		-- A synchronous terminal callback is stronger than the later cancel result.
-		if not _native_requests[receipt] then return true end
+		if not _native_requests[receipt] then return end
 		if not ok or result_or_err ~= true then
 			Logger.error(LOG, "HTTP task cancellation failed after logical revocation: %s.",
 				ErrorDescription.describe(result_or_err))
-			return false
+			return
 		end
 		_native_requests[receipt] = nil
-		return true
 	end
 
-	--- Cancels exact returned tasks; taskless native requests remain receipt-owned.
-	--- @return boolean settled Whether every returned task settled.
+	--- Cancels exact returned tasks; taskless native requests remain receipt-owned,
+	--- as a missing handle cannot acknowledge native settlement.
 	local function _cancel_native_tasks()
 		local snapshot = {}
 		for receipt in pairs(_native_requests) do snapshot[#snapshot + 1] = receipt end
-		local settled = true
 		for _, receipt in ipairs(snapshot) do
-			if receipt.task ~= nil and not _cancel_native_request(receipt) then settled = false end
+			if receipt.task ~= nil then _cancel_native_request(receipt) end
 		end
-		return settled
 	end
 
 	--- Reports task cleanup debt which must block immediate logical supersession.
@@ -591,8 +537,8 @@ local function new(options)
 	local function _record_native_return(receipt, task)
 		if not _native_requests[receipt] then return end
 		receipt.task = task
-		if receipt.generation ~= _generation or _cancelled or not _request_active then
-			_cancel_native_request(receipt)
+		if receipt.generation ~= _generation or not _request_active then
+			if task ~= nil then _cancel_native_request(receipt) end
 			_notify_settlement_observers()
 		end
 	end
@@ -607,16 +553,12 @@ local function new(options)
 		local timeout_handle
 		local schedule_ok, handle_or_err, committed = xpcall(function()
 			return TimerScheduler.after(timeout_ms / MS_PER_SEC, function()
-				if _cancelled or not _request_active or my_generation ~= _generation
-					or _timeout_timer ~= timeout_handle then
-					return
-				end
+				if not _request_active or my_generation ~= _generation then return end
 
 				_timeout_timer = nil
 				-- TimerScheduler fences delivery before native stop. A non-nil
 				-- timer here is the exact terminal cleanup debt it could not release
 				_retain_timeout_cleanup(timeout_handle)
-				_cancelled = true
 				_request_active = false
 				_cancel_native_tasks()
 				if my_generation ~= _generation then
@@ -667,19 +609,15 @@ local function new(options)
 				_notify_settlement_observers()
 				return
 			end
-			if _cancelled or not _request_active then
+			if not _request_active then
 				_notify_settlement_observers()
 				return
 			end
-			_cancelled = true
 			_request_active = false
 			_stop_timeout()
-			if my_generation ~= _generation then
-				_notify_settlement_observers()
-				return
-			end
+			if my_generation ~= _generation then return end
 			local native_status = type(status) == "number" and status or 0
-			local public_status = native_status >= 0 and native_status or 0
+			local public_status = math.max(native_status, 0)
 			local is_ok  = public_status >= 200 and public_status < 300
 			local err_msg = nil
 			if not is_ok then
@@ -704,33 +642,16 @@ local function new(options)
 	--- @param callback function Completion callback.
 	--- @return integer|nil generation New request generation, or nil on refusal.
 	local function _prepare_request(callback)
-		local admission_generation = _generation
-		if _request_active or _timeout_timer or next(_native_requests) ~= nil then
-			local cancelled = inst.cancel()
-			admission_generation = admission_generation + 1
-			-- cancel() notifies real settlement observers after its mutation.
-			-- Their newer request/cancel intent supersedes this outer admission.
-			if admission_generation ~= _generation then return nil end
-			-- Taskless predecessors may overlap a replacement, as the public API
-			-- already permits. They still prevent physical settlement. Returned-task
-			-- and timer cleanup debt continue to block every successor.
-			if cancelled ~= true and (_has_pending_tasks() or #_timeout_cleanup > 0) then
-				Logger.error(LOG, "HTTP request refused while native cancellation remains pending.")
-				if admission_generation ~= _generation then return nil end
-				invoke_callback(callback, {
-					ok = false,
-					status = 0,
-					body = "",
-					error = TIMEOUT_CLEANUP_PENDING_ERROR,
-				})
-				return nil
-			end
-		end
-		local cleanup_settled = _retry_timeout_cleanup()
-		if admission_generation ~= _generation then return nil end
-		if not cleanup_settled then
-			Logger.error(LOG, "HTTP request refused while timeout cleanup remains pending.")
-			if admission_generation ~= _generation then return nil end
+		local my_generation = _generation + 1
+		inst.cancel()
+		-- cancel() notifies real settlement observers after its mutation.
+		-- Their newer request/cancel intent supersedes this outer admission.
+		if my_generation ~= _generation then return nil end
+		-- Taskless predecessors may overlap a replacement, as the public API
+		-- already permits. They still prevent physical settlement. Returned-task
+		-- and timer cleanup debt continue to block every successor.
+		if _has_pending_tasks() or next(_timeout_cleanup) ~= nil then
+			Logger.error(LOG, "HTTP request refused while native cancellation remains pending.")
 			invoke_callback(callback, {
 				ok = false,
 				status = 0,
@@ -740,13 +661,9 @@ local function new(options)
 			return nil
 		end
 
-		_cancelled = false
-		_generation = _generation + 1
-		local my_generation = _generation
 		local armed = _arm_timeout(callback, my_generation)
 		if my_generation ~= _generation then return nil end
 		if not armed then
-			_cancelled = true
 			invoke_callback(callback, {
 				ok = false,
 				status = 0,
@@ -805,7 +722,6 @@ local function new(options)
 				_notify_settlement_observers()
 				return false
 			end
-			_cancelled = true
 			_request_active = false
 			_stop_timeout()
 			Logger.error(LOG, "%s(): native HTTP dispatch failed — %s.", method, ErrorDescription.describe(task_or_err))
@@ -841,7 +757,7 @@ local function new(options)
 		-- a chain that returns to an exact earlier URL can never terminate.
 		local visited = {}
 		local initial = parse_http_url(url)
-		if initial then visited[initial.origin .. initial.path .. initial.query] = true end
+		visited[initial.origin .. initial.path .. initial.query] = true
 
 		local dispatch_hop
 		dispatch_hop = function(hop_method, hop_url, hop_headers, hop_body)
@@ -853,7 +769,7 @@ local function new(options)
 					hop_headers,
 					hop_body,
 					_native_completion(receipt, function(status, response_body, response_headers)
-						if my_generation ~= _generation or _cancelled or not _request_active then
+						if my_generation ~= _generation or not _request_active then
 							_notify_settlement_observers()
 							return
 						end
@@ -896,8 +812,7 @@ local function new(options)
 								hop_headers,
 								current_parts.origin ~= next_parts.origin,
 								changes_to_get)
-							if not dispatch_hop(next_method, next_url, next_headers, next_body)
-								and my_generation == _generation and _request_active then
+							if not dispatch_hop(next_method, next_url, next_headers, next_body) then
 								terminal_callback(0, "", {})
 							end
 							return
@@ -913,7 +828,6 @@ local function new(options)
 					Logger.error(LOG, "%s(): redirect-aware HTTP dispatch failed: %s.",
 						hop_method, ErrorDescription.describe(result_or_err))
 				end
-				_notify_settlement_observers()
 				return false
 			end
 			_record_native_return(receipt, result_or_err)
@@ -921,9 +835,7 @@ local function new(options)
 		end
 
 		if not dispatch_hop(method, url, redirect_headers(headers, false, false), body) then
-			if my_generation == _generation and _request_active then
-				terminal_callback(0, "", {})
-			end
+			terminal_callback(0, "", {})
 			return false
 		end
 		return true
@@ -991,22 +903,21 @@ local function new(options)
 	--- @return string|nil detail "pending" when only taskless requests await completion.
 	function inst.cancel()
 		_lifecycle_depth = _lifecycle_depth + 1
-		_cancelled  = true
 		_request_active = false
 		_generation = _generation + 1
-		local task_settled = _cancel_native_tasks() == true
+		_cancel_native_tasks()
 		_stop_timeout()
 		-- _stop_timeout retains an uncertain timer in the exact cleanup ledger.
 		-- Retry that ledger now and expose the final settlement to lifecycle owners;
 		-- legacy nil made pause publish success while native timeout debt survived.
-		local timers_settled = _retry_timeout_cleanup() == true
+		local timers_settled = _retry_timeout_cleanup()
 		-- A settlement observer may acquire a newer generation. Preserve the
 		-- physical receipt for the revoked set before invoking that continuation;
 		-- isSettled() still reports any newly acquired request as pending.
-		local receipt_settled = task_settled and timers_settled and next(_native_requests) == nil
+		local receipt_settled = timers_settled and next(_native_requests) == nil
 		-- Only taskless receipts left: the request is revoked and its late answer
 		-- is fenced by the generation; native completion alone is still awaited.
-		local detail = (not receipt_settled and task_settled and timers_settled
+		local detail = (not receipt_settled and timers_settled
 			and not _has_pending_tasks()) and "pending" or nil
 		_lifecycle_depth = _lifecycle_depth - 1
 		_notify_settlement_observers()

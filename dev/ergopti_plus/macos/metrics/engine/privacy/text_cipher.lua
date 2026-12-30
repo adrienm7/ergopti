@@ -6,14 +6,9 @@
 --- macOS counterpart of linux/metrics/engine/privacy/text_cipher.lua. Supplies the
 --- ports of the shared cipher policy (_shared/metrics/engine/privacy/text_cipher_core.lua),
 --- which runs the shared at-rest codec (_shared/metrics/engine/privacy/text_crypto.lua)
---- against the columns that hold literal typed text, with a key derived once
---- from this Mac's hardware UUID.
----
---- WHAT THIS REPLACES:
---- The "Chiffrement" menu entry used to call two empty stubs. It ticked its box,
---- persisted the setting, and encrypted nothing — while the privacy guide told
---- users to enable it for at-rest protection. It also collected `*.log.gz` files,
---- a storage format retired when persistence moved to SQLite.
+--- against the columns that hold literal typed text. An open metrics vault seals
+--- them; the key derived from this Mac's hardware UUID only reads the rows a
+--- former version wrote with it.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The key is derived ONCE and cached. `openssl enc -pbkdf2 -iter 600000`
@@ -25,8 +20,8 @@
 ---    and neither a key nor typed text leaves it: `openssl enc` takes a raw key
 ---    only as its -K argument, readable by every local account in the process
 ---    table.
---- 3. Fail CLOSED on encryption, OPEN on decryption — identical to Linux, so a
----    database written on one machine reads on the other.
+--- 3. Without an open vault a value is stored in clear, never dropped: the
+---    statistics come first, and the migration seals the row once it opens.
 --- 4. Bytes and receipts are exact. Every byte of a value is sealed, NUL
 ---    included, and a payload whose padding does not check is refused, never
 ---    returned in part. The derivation needs a zero exit and a key it printed.
@@ -78,7 +73,7 @@ local function derive_key()
 	local machine_id = Shell.exec(_machine_id_command_override or MACHINE_ID_COMMAND)
 	machine_id = type(machine_id) == "string" and machine_id:gsub("%s+", "") or ""
 	if machine_id == "" then
-		Logger.error(LOG, "No hardware UUID available — at-rest encryption unavailable.")
+		Logger.error(LOG, "No hardware UUID available — version 1 values cannot be read.")
 		return nil
 	end
 
@@ -108,7 +103,7 @@ end
 --- @return string|nil The envelope payload, or nil after logging the refusal.
 local function encrypt_value(key, iv, plaintext)
 	local payload, reason = Aes.encrypt(key, iv, plaintext)
-	if not payload then Logger.error(LOG, "Encryption refused (%s) — refusing to store plaintext.", reason) end
+	if not payload then Logger.error(LOG, "Encryption refused (%s).", reason) end
 	return payload
 end
 
@@ -148,70 +143,15 @@ function M._set_machine_id_command(command)
 	Cipher.reset_key()
 end
 
--- Requested posture is independent of key readiness and starts unknown.
-local _requested_enabled = nil
-
---- Admits textual ROI when an open vault will seal it, or when the requested and
---- active postures are both known off: the version 1 option does not seal it.
---- @return boolean
-function M.roi_text_enabled()
-	local vault = Cipher.vault_state()
-	if vault ~= "absent" then return vault == "unlocked" end
-	if _requested_enabled ~= false or Cipher.is_enabled() ~= false then return false end
-	local preferences = package.loaded["settings.engine.preferences.preferences"]
-	if type(preferences) ~= "table" or type(preferences.roi_encryption_requested) ~= "function" then return false end
-	local called, requested = pcall(preferences.roi_encryption_requested)
-	return called and requested == false
-end
-
---- Closes textual capture before checking encryption availability or publishing a posture.
---- @return boolean settled Whether the exact prior journal receipt is settled.
-function M.prepare_roi_encryption()
-	_requested_enabled = true
-	-- Read only constructed owners: initialization must not recursively load them.
-	local engine = package.loaded["metrics.engine.init"] or package.loaded["metrics.engine"]
-	if type(engine) == "table" and type(engine.revoke_roi_text) == "function" then engine.revoke_roi_text() end
-	local manager = package.loaded["metrics.engine.journal.log_manager"]
-	if type(manager) == "table" and type(manager.retire_roi_text) == "function"
-		and manager.retire_roi_text() ~= true then
-		Logger.error(LOG, "Encryption transition refused: a prior textual ROI journal write remains pending.")
-		return false
-	end
-	return true
-end
-
---- Abandons a refused attempt only with a proven off preference and no journal debt.
---- The retired words are never restored when fresh capture becomes available.
---- @param requested boolean Canonical preference after refusal.
---- @return boolean abandoned
-function M.abandon_roi_encryption(requested)
-	if requested ~= false or Cipher.is_enabled() ~= false then return false end
-	local manager = package.loaded["metrics.engine.journal.log_manager"]
-	if type(manager) == "table" and type(manager.retire_roi_text) == "function"
-		and manager.retire_roi_text() ~= true then return false end
-	_requested_enabled = false
-	return true
-end
-
---- Publishes encryption only after the prior textual journal receipt settles.
---- @param value boolean Effective cipher posture.
---- @param requested boolean|nil Requested policy; defaults to the effective posture.
---- @return boolean committed
-function M.set_enabled(value, requested)
-	assert(type(value) == "boolean", "Encryption posture must be explicit")
-	if requested == nil then requested = value end
-	assert(type(requested) == "boolean", "Encryption policy must be explicit")
-	if (_requested_enabled ~= false or requested or value) and M.prepare_roi_encryption() ~= true then return false end
-	_requested_enabled = requested
-	return Cipher.set_enabled(value)
-end
-
 M.is_enabled = Cipher.is_enabled
-M.is_available = Cipher.is_available
+M.is_waiting = Cipher.is_waiting
+M.is_sealing = Cipher.is_sealing
+M.set_never_clear = Cipher.set_never_clear
 M.encrypt = Cipher.encrypt
 M.decrypt = Cipher.decrypt
 M.attach_vault = Cipher.attach_vault
 M.vault_state = Cipher.vault_state
 M.legacy_available = Cipher.legacy_available
+M.readable_keys = Cipher.readable_keys
 
 return M

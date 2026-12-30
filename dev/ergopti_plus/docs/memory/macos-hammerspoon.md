@@ -30,7 +30,7 @@ built in the same run, installed over those user states. A run that does not
 publish uses the `ci` profile on Apple silicon; a release run uses the `release`
 profile on Apple silicon and macos-15-intel, against the archive that ships.
 Apple silicon spans two versions: its last lot runs on macOS 26 (macos-latest),
-the others on macos-15, and `testbuildCells` in `tools/ci/macos-stage-roles.cjs`
+the others on macos-15, and `testbuildCells` in `tools/ci/verdicts/macos-stage-roles.cjs`
 refuses a macOS 26 lot holding `clean` or `karabiner_config`, whose deferrable
 AppleEvent receipts name only the two macOS 15 runners. Either
 way a failed launch fails the macOS lane, and `Release` needs that lane.
@@ -38,7 +38,7 @@ The launcher XCTest appends to the real
 `~/Library/Logs/Ergoptia/launcher.log`, while `macos-release-launch.py`
 refuses to judge a launch over an existing launcher log. It therefore runs in
 the E2E cell `Launcher XCTest and native probes (macOS 26)` (role
-`launcher-native` of `tools/ci/macos-stage-roles.cjs`) on a runner of its own,
+`launcher-native` of `tools/ci/verdicts/macos-stage-roles.cjs`) on a runner of its own,
 never on the Build runner that smoke-tests the release archive; Build only
 builds, packages and signs behind that crash-on-launch smoke test
 (`test-macos-stage-roles.cjs` refuses any other test step in it, the cold MLX
@@ -50,15 +50,16 @@ Add a scenario to `SCENARIOS` there for every new launch failure that depends
 on existing user state: `--print-matrix` derives both profiles from it, and
 only `RELEASE_ONLY_SCENARIOS` stay out of the `ci` profile. Hosted runners
 cannot grant Accessibility without interactive approval, so healthy scenarios
-omit config.toml and complete at the first-run wizard; post-onboarding success
-and the menu Quit row remain outside the gate. v0.0.0-dev.128 passed them all
+omit config.toml and complete at the first-run wizard; `configured_symlink` alone
+has one, and its boot must complete without the permission
+(project-macos-boot-without-accessibility). The menu Quit row remains outside the
+gate. v0.0.0-dev.128 passed them all
 and still vanished for a user with config.toml: the untrusted packaged runtime
 (its own identity, never asked because onboarding was skipped) died at the
 first eventtap, and the launcher took the exit status 0 after logger readiness
 for a Quit. Never infer a clean exit from Hammerspoon's status: every fatal Lua
 path writes `diagnostics/adapters/boot_fatal.lua`'s report, which the launcher turns into
-a modal alert. `configured_symlink` now requires that named refusal, and
-`plain_open` launches without `open -n`. Logs left the configuration folder
+a modal alert, and `plain_open` launches without `open -n`. Logs left the configuration folder
 (2026-09): `symlink_logs` keeps a legacy linked `hammerspoon/logs` that must
 stay untouched, `symlink_logs_dir` points LogsDirPath through a link and checks
 the picked folder keeps its permissions, and `dangling_logs` is a LogsDirPath
@@ -144,7 +145,7 @@ shrink it onto a gray or white rounded plate. The full-bleed square logo did
 exactly that (field report 2026-11-23). `Ergoptia.icns`, shared by the
 launcher and the embedded Hammerspoon, is built from
 `apps/site/src/web/static/img/logo/logo_macos_app_icon.png`, which
-`tools/codegen/codegen-macos-app-icon.cjs` renders from
+`tools/codegen/app/codegen-macos-app-icon.cjs` renders from
 `logo_simple_square.svg`; change the logo there and regenerate, never feed
 `build_icon` a square image. The body must stay opaque: a translucent seam or a
 drop shadow outside the body counts as content past the shape.
@@ -165,7 +166,7 @@ its interpreter from `ai/adapters/python_interpreter.lua`, which reads Mach-O
 slices without executing anything and refuses one without the native slice;
 a refusal opens `ai/ui/python_runtime_offer.lua`. Never start `python3` by a
 fixed path or PATH, and never run an interpreter to ask its architecture.
-Unit tests get the real resolver over a modelled Mac through
+Unit tests get the real resolver over a modeled Mac through
 `helpers.load_with_stubs` (`HEALTHY_PYTHON`); the boot harness declares each
 spawned executable's slices and fails on E2E_ROSETTA (`hardening-h-no-rosetta`).
 The App Cloner's own scripts still run `python3` from PATH/`/usr/bin`.
@@ -257,14 +258,14 @@ generates it from the native producer and seals it in the bundle, and each
 release attaches it as an asset. The developer app runs the clone's Python and
 shared data, so without it the owned Ollama install refused at
 `runtime_install` with `OLLAMA_MANAGED_CATALOGUE_MISSING`.
-`tools/dev/run-macos-dev-app.sh` (and the field-report collector when it
+`tools/dev/run-app/run-macos-dev-app.sh` (and the field-report collector when it
 reuses a running developer app) therefore runs
-`tools/dev/stage-macos-dev-ollama-catalogue.py`, which runs the release
+`tools/dev/run-app/stage-macos-dev-ollama-catalogue.py`, which runs the release
 producer and catalogue generator on the Mac from the clone's own pins: the
 official archive admitted by its `ollama_release.json` SHA-256 and size, the
 upstream source at the contract's `source_commit`, and the contract's
 `go_version` (a downloaded toolchain only through the Go checksum database).
-A Mac without Go uses `tools/dev/macos_dev_go.py`, the digest-pinned private copy
+A Mac without Go uses `tools/dev/run-app/macos_dev_go.py`, the digest-pinned private copy
 in `build/macos-dev-go` that the developer build's proxy relay shares; it must
 keep running on the Xcode tools' Python 3.9, so it may not need tarfile filters.
 The catalogue is `unpublished-ci` with no URL; the installer then admits the
@@ -293,7 +294,7 @@ folders 0700 and owned by the user, file created O_EXCL at 0400, its identity
 (inode, size, mode, mtime, ctime) and SHA-256 proved through the retained
 read-only descriptor after the copy and again right before bash is activated, and
 removed after the group retires; folders of dead guardians are swept at start.
-The installer recognises its own snapshot by `ERGOPTI_BOOTSTRAP_SNAPSHOT`. Never
+The installer recognizes its own snapshot by `ERGOPTI_BOOTSTRAP_SNAPSHOT`. Never
 reintroduce `/dev/fd`, `bash -s` or stdin scripts for a child that must run on a
 managed Mac, and keep a field probe of the exact exec shape when changing it.
 
@@ -377,7 +378,7 @@ tap-hold or combination can name an `llm_*` action, so there is nothing to
 disarm there. Action: a new key-claiming layer asks `AiActions.blocked`; extend
 `test_ai_off_disarms_ai_actions.lua`. The agent's manual actions refuse with the
 AI off (`agent_runner.admit`, notice `llm.manual_prediction.disabled`) and the
-picker greys them: `shortcut_utils.picker_parameter_fields` reads the `ai:on`
+picker grays them: `shortcut_utils.picker_parameter_fields` reads the `ai:on`
 token of the generated catalogue. The agent's automatic mode is disarmed too:
 `agent_runner.observe_typing` arms no pause and `auto_blocker` refuses a triage
 or System 2 request while the AI is off, `set_llm_enabled(false)` cancels the
@@ -504,7 +505,7 @@ It redirects instead of refusing because hosted CI runs with the runner's real
 HOME. A child started with `io.popen` still sees the real environment, so a test
 that spawns one must pass its own HOME. A fixture that owns a config path still
 routes it explicitly (`Config._set_config_file_for_test` with
-`tests/support/hotstrings/choices.lua`): the redirect is a net, not a licence.
+`tests/support/hotstrings/choices.lua`): the redirect is a net, not a license.
 
 ### project-hs-suite-order-contamination
 
@@ -578,7 +579,7 @@ API's actual return contract, including false/nil operational refusal.
 `hs.pasteboard.clearContents()` returns no Lua values in the pinned native
 binding. Normalize a successful call at its consumer boundary; requiring a
 boolean `true` rejects healthy clearing. `writeAllData()` still requires its
-actual boolean acknowledgement. Preserve both thrown errors and false/nil
+actual boolean acknowledgment. Preserve both thrown errors and false/nil
 write refusals in tests and diagnostics.
 
 ### project-hs-json-native-test-conversions
@@ -783,6 +784,14 @@ sources cache unarmed on every Mac (2026-12-08), while table fakes passed. Check
 for a callable `stop` on userdata or table, and give a test a userdata fake
 (`debug.setmetatable` on a closed `io.tmpfile()`).
 
+### A resume inside the pause of one action owner was never reproduced (2026-12-27)
+
+`rollback_resume` (`actions.lua` of `packages/features/actions/src/macos/engine`) could leave paused an owner whose own
+`pause` ran a whole resume, then closed. No owner does: a resume was forced at each call made inside the `pause` of the
+seven real ones, and each stays open once it has set its pause flag. Only a double that closes last shows it.
+
+Action: an owner sets its pause flag before any native call; one that sets it after would bring the fault.
+
 ## Keyboard and OS integration
 
 ### project-hs-synthetic-injection-choke-point
@@ -825,7 +834,7 @@ A synthetic Unicode text event still names a key code, and a key-down of a key
 the user holds is lost downstream. Every text event used key code 0, the A key
 on Ergopti and QWERTY: with a rollover (Space pressed before the last A is
 released) « asa » expanded to « SA » (2026-10-28). The keymap taps report each
-physical edge to `clipboard/adapters/unicode_carrier.lua`, and text rides the first plain
+physical edge to `platform/input/unicode_carrier.lua`, and text rides the first plain
 character key not held; Return, Tab, Space, Delete, Escape and the keypad are
 never carriers because applications act on those codes. Linux releases held
 forwarded keys before typing; Windows `{Text}` (VK_PACKET) names no key. Action:
@@ -871,7 +880,7 @@ A restart can keep failing (a revoked Accessibility or Input Monitoring
 permission): the keymap watchdog then records the tap in `_restart_failed`,
 logs its outage once and its recovery once, and retries quietly
 (`start_eventtap(name, tap, true)`). `taps_down()` feeds the Hotstrings
-title's red dot and greyed reason row (`hotstrings/ui/menu/status.lua`,
+title's red dot and grayed reason row (`hotstrings/ui/menu/status.lua`,
 `tap-outage-reported`, `hotstrings-taps-down-dot`). A new watchdog must keep
 that state instead of logging an ERROR per tick with nothing in the menu.
 
@@ -982,42 +991,59 @@ certificate hash. Action: sign every object through `sign_code` in
 costs every user one re-grant), and read the requirement the release log
 prints before blaming the driver for a lost grant.
 
+### project-macos-boot-without-accessibility
+
+The boot never waits for the Accessibility permission (2026-12-23). macOS enables
+no event tap of an untrusted process and says nothing, so one refused tap used to
+roll back its owner's transaction and the whole boot. Every tap is now built by
+`keyboard/adapters/event_tap_gate.lua`: closed, it records the starts, answers
+`isEnabled()` with what the owner asked for (so no saved switch is demoted and no
+watchdog complains), and starts them in order with the grant.
+`onboarding/engine/accessibility_monitor.lua` reads the permission every second,
+opens the gate with a grant and closes it with a removal: a live tap of an
+untrusted process can hold the keys and the clicks. Action for new code: build a
+tap through the gate (`{ waits = false }` when it serves one action), never with
+`hs.eventtap.new`; re-read in `on_change` what was missed meanwhile. A hotkey
+waits too, or it would swallow a key for an action macOS refuses, unless it passes
+`without_accessibility`. While closed, the remap rules send no F19, F20 or menu
+key signal (`state.control_signals_heard`): nothing would delete them before the
+application in front. Windows asks no permission for its hook and the Linux
+installer grants the input devices first, so neither has a gate.
+
 ### project-macos-accessibility-grant-names-the-app
 
-The launcher opens the embedded runtime (`Contents/Frameworks/Hammerspoon.app`)
+The launcher opens the embedded runtime (`Contents/Frameworks/ErgoptiaEngine.app`)
 through Launch Services from inside its own bundle. On a first install
 (2026-11-23) macOS's prompt offered a "Hammerspoon" entry; turning it on did
 not trust the driver, which started only once `Ergoptia.app` itself was
 added with + and turned on, with "Hammerspoon" left on too. Whether the
 runtime entry is also needed is unproven: read TCC's attribution on a Mac
 (`tools/diagnostics/hs274_accessibility_diagnostics.py`) before narrowing it.
-Action: the boot wait always shows `ui/permission_dialog` steps naming the
+Action: the guided wait always shows `ui/permission_dialog` steps naming the
 launcher bundle (`accessibility_permission.grant_app_path`), never the nested
 runtime; the stale-entry reset still targets the runtime's identifier only.
 
-### project-macos-engine-folder-is-pinned-in-the-installed-runtime
+### project-macos-engine-folder-is-not-checked-by-the-shipped-runtime
 
 The embedded engine's folder and executable are `identifiers.json`
-`app.engine_bundle` and `app.engine_executable` (still `Hammerspoon.app` and
-`Hammerspoon`), read by the launcher, the build scripts and the Lua runtime.
-Two native copies cannot read them: `OwnedRuntimeMaintenanceLineage.hpp`
-(compiled into the owned remap runtime, a separately signed release asset whose
-source is pinned in `core_sdk/sdk_source.py`) and
-`installed_physical_source.mm`, which ships inside the app. The app updates by
-itself, the installed runtime only on the user's administrator install, and a
-runtime that does not know the running app's folder refuses its capture
-(`remap_runtime_installed_peer.hpp` `acquire`), so every tap-hold stops. From
-16.3.0-ergoptia.11 the runtime admits exactly two folders, `ErgoptiaEngine.app`
-and `Hammerspoon.app`; an earlier one admits only the second. A new pin never
-replaces the installed runtime by itself: `owner.lua` compares its bytes with
-the pinned payload and, when an unpinned one ends the capture before its first
-stream, names `capture_identity_refused`, whose menu fix is the reinstall.
-Action: rename the engine only in or after the commit that pins runtime .11 or
-later, keep both folders while an app of either side can run, and let
-`test-macos-engine-folder-native-copies.cjs` hold the two native copies; the
+`app.engine_bundle` and `app.engine_executable` (`ErgoptiaEngine.app` and
+`ErgoptiaEngine`; `Hammerspoon.app` in every app before 2.0.0), read by the launcher, the build scripts and the Lua runtime.
+Two native copies cannot read them: `installed_physical_source.mm`, which ships
+inside the app and moves with it, and `OwnedRuntimeMaintenanceLineage.hpp`,
+which belongs to the runtime's SDK source profile
+(`owned_installed_sdk_source_v1`). The published build (`--package-owned`)
+compiles `owned_vhd_broker_source_v2`, without that check: the programs of .9
+and .11 hold no engine folder and never import `proc_pidpath`, so neither can
+refuse a renamed engine. Until 2026-12-25 this entry said the opposite, read in
+the source and never in the programs, and the rename waited for .11 for nothing.
+A new pin never replaces the installed runtime by itself: `owner.lua` compares
+its bytes with the pinned payload.
+Action: before saying what a released runtime accepts, read its programs
+(`python3 tools/build/remap_runtime_engine_folders.py --pinned`; the artifact
+build and the macOS update proof run it), never the source. Keep the bundle
+identifier: TCC grants, preferences and the stale-entry reset key on it. The
 `engine_bundle` kind of `identifier-literal-baseline.json` lists every other
-typed copy. Keep the bundle identifier: TCC grants, preferences and the
-stale-entry reset key on it.
+typed copy.
 
 ### project-hs-input-source-single-owner
 
@@ -1124,7 +1150,7 @@ first physical input.
 
 ### project-hs-fork-admission-in-both-launch-modes
 
-A Git checkout runs through the developer app (`tools/dev/run-macos-dev-app.sh`),
+A Git checkout runs through the developer app (`tools/dev/run-app/run-macos-dev-app.sh`),
 never through ordinary Hammerspoon: `core/lifecycle/engine/reload/instance_admission.lua` admits only
 a runtime the launcher started with its logger authority, and tells a stock
 Hammerspoon pointed at the checkout why the driver did not start. Users of a
@@ -1147,7 +1173,7 @@ VirtualHID processes. `tests/meta/architecture/test_karabiner_stock_process_isol
 enforces this; keep it strict until WP6 of the HS-274 plan (item 31 of
 `TODO.md`, [ADR 011](../adr/011-owned-karabiner-runtime.md)) lands
 the owned runtime together with the exact code it must allow. ADR 011 then
-permits two things only: controlling the Ergopti-labelled runtime peers, and
+permits two things only: controlling the Ergopti-labeled runtime peers, and
 quitting stock Karabiner through the default-on « close other Karabiner
 instances » option while the owned runtime runs. Any other control of stock
 `/Library/Application Support/org.pqrs/Karabiner-Elements` processes remains a
@@ -1185,7 +1211,7 @@ through a stock tool that may not exist, which would retry forever.
 The activation rule has one owner, `keyboard/adapters/runtime/activation.lua`
 (maintainer, 2026-10-31): Ergopti running and not paused starts ours, which
 closes theirs under the default-on consent row (`close_other_instances`;
-unticked, the owner reports `other_karabiner_running`); a pause stops ours. Theirs is restored
+unchecked, the owner reports `other_karabiner_running`); a pause stops ours. Theirs is restored
 (`register-core-agents`, the inverse of the quit step) only when the
 `closed-other-karabiner` marker records that Ergopti closed it, so a user who
 quit their own Karabiner never sees Ergopti start it; the marker is a file, so
@@ -1262,7 +1288,7 @@ rules.
 ### project-hs-layout-name-forms
 
 One macOS layout has two names: `hs.keycodes.currentLayout()` returns its
-localised name (`Ergopti+`, `Français`), `defaults read com.apple.HIToolbox
+localized name (`Ergopti+`, `Français`), `defaults read com.apple.HIToolbox
 AppleSelectedInputSources` its KeyboardLayout Name (`Ergopti_v2_2_2_plus`,
 `French`), quoted only when not purely alphanumeric. The remap input-source
 watcher seeded its baseline with the first and compared the poll's second
@@ -1328,7 +1354,7 @@ whatever `LogsDirPath` says; only the daily logs and errors mirrors move. The ma
 field-report collector looked for them in the moved folder and skipped them
 without a trace, so no 2026-10-30 report carried `launcher.log` and the reload
 lost at 21:06 kept no record of how the launcher saw its runtime end. Read them
-from `LOG_DEFAULT_DIR` (`tools/dev/field-report-paths.py`).
+from `LOG_DEFAULT_DIR` (`tools/dev/field-report/field-report-paths.py`).
 
 ### project-macos-controlled-reload-has-a-deadline
 
@@ -1407,7 +1433,7 @@ opens; only the callback form runs, from NSMenu's menuNeedsUpdate, as AppKit
 opens it. hs.timer timers are added in the run loop's common modes, so one
 armed there fires while the menu tracks, and hs.window.list (CGWindowList, no
 permission, no message to this process) then shows the open menu as a window
-of this pid at layer 101. The header pill is centred that way
+of this pid at layer 101. The header pill is centered that way
 (`menu/ui/builder/badge_measure.lua`): four photo calibrations of an estimated
 menu width each drifted (2026-11-24 to 2026-12-19, up to 13 points). Action:
 never recalibrate the column constants from a photo; read the field check's
@@ -1475,6 +1501,21 @@ yet" is therefore the normal idle state, not a lost stream: the gesture health
 loop must never re-arm the startup probe for it (it warned and recycled every
 minute of idleness until 2026-10-27).
 
+### project-karabiner-a-key-set-apart-on-one-keyboard
+
+Karabiner alone knows the keyboard of a key on macOS: its core posts everything from one virtual keyboard, so no event
+tap can tell. A key that `[keyboards]` of tap_hold.toml sets apart gets the generator's own rule limited by `device_if`,
+and the general rule of that key carries `device_unless` (`keyboard/engine/runtime/keyboard_rules.lua`). Both are needed:
+every tap dance is ruled before the other tap-hold keys, because a key-down settles the pending taps in rule order, so a
+general dance stands in front of the keyboard's own plain key. Each keyboard's dance has variables of its own (`_k<n>`).
+A key combination consumes what its first key holds, so it is copied for a keyboard that holds something else there. With
+no keyboard set apart the graph is byte for byte the older one. Serial numbers need Karabiner 16.99.20, later than the
+runtime Ergopti ships: identify by vendor, product and `is_built_in_keyboard`. A key outside the tap-hold catalogue accepts Caps Lock alone, so Command+A
+stays itself when only A is set; a chord lists its modifiers as mandatory, which takes them from what its action types.
+A chord on a tap-hold key is ruled before every dance, or the key's dance would take the press. Karabiner keeps the last
+key of an action down and macOS repeats it: `once` marks it `repeat = false`. Action: whatever asks which actions a key
+can run reads `all_bindings` (`tap_hold/engine/keyboards_apart.lua`), never `tap_hold_config` alone.
+
 ### project-karabiner-unlisted-held-modifier-blocks-the-rule
 
 Karabiner matches a rule only when every held modifier is mandatory or optional
@@ -1509,7 +1550,7 @@ replays the whole class.
 
 ### project-karabiner-v16-rule-semantics
 
-Read from the pinned v16.0.0 source (`src/share/manipulator`) and modelled in
+Read from the pinned v16.0.0 source (`src/share/manipulator`) and modeled in
 `tests/support/karabiner_model.lua`. A mandatory `any` claims every pressed
 flag, Caps Lock too while the lock is on, and lifts it around `to`,
 `to_if_alone` and `to_after_key_up`, one press per flag, so a flag two keys
@@ -1545,7 +1586,7 @@ output back to the rules, but v16.3.0 evaluates each to-event's own
 key-up). The tap minimum uses it: the key-down clears a `ke_held_<key>_tap_min`
 variable, a `to_delayed_action` timed by `tap_hold.tap_min_duration_ms` raises
 it, and every tap event requires it (`generator.lua` `apply_tap_minimum`). The
-delayed action is cancelled by any later key-down, never by its own key-up
+delayed action is canceled by any later key-down, never by its own key-up
 (`basic.hpp` calls `cancel` for key-downs only), so a late raise after a
 bounce is harmless: the next press clears it first. Keep the name a `ke_held_`
 logical name inside a `name` field, which the deploy scopes to the lease;
@@ -1650,7 +1691,7 @@ third contact joining a pair on ONE frame, and a count drop shifted startPos
 without endPos, so a palm touching below two scrolling fingers committed a
 vertical three-finger swipe (tab switching). `gestures/engine/engine.lua` now
 lets a third finger join a pair only before the pair has scrolled (direction
-locked, `Geometry.SWIPE_MIN_2` travelled, a macOS scroll phase) and within
+locked, `Geometry.SWIPE_MIN_2` traveled, a macOS scroll phase) and within
 `multi_finger_landing_ms`, once it held `pair_join_confirm_ms`; checks that every
 contact covered `Geometry.COHESION_MIN_SHARE` of the travel since the promotion;
 aborts a three-finger gesture that continues as a moving pair; and holds
@@ -1977,7 +2018,7 @@ for a visible window it still schedules a fade. Its close notification precedes
 native userdata consumption. Latch the exact request before calling delete and
 never repeat an uncertain request while its metatable remains. Observe retirement
 outside the notification, and release bridge callbacks only after userdata
-consumption and the exact observation timer's stop acknowledgement. A callback
+consumption and the exact observation timer's stop acknowledgment. A callback
 delivery alone does not prove that its timer retired.
 Do not require another closing notification after an accepted delete: the
 window may already be closed when native destruction runs. Start the owned
@@ -2034,7 +2075,7 @@ consumer's own WebView returned AX `Messaging failed` despite true Accessibility
 trust and a matching foreground PID. The separate Cocoa target passed exact AX
 field/window checks and all four privacy transitions through the same consumer
 modules. Reuse `tools/diagnostics/hs274-context-target.swift` and its owned
-controller; target command acknowledgements are not substitutes for independent
+controller; target command acknowledgments are not substitutes for independent
 AX observations. Native acceptance and its remaining coverage limits are in the
 external target receipt (`docs/audits/hammerspoon/2026_09_09/native-hammerspoon.md, section "external-target-acceptance-on-native-macos"` at 49c62d77a1).
 
@@ -2095,11 +2136,11 @@ empty consumer-only interfaces. Pages are bounded because the native IPC limit
 is 32 KiB; do not serialize all 64 interfaces into the opening frame.
 
 `baseline_ack` names the exact pending row cursor independently of raw sequence
-acknowledgements. Every page and the final completion check use the controller's
+acknowledgments. Every page and the final completion check use the controller's
 shared session identity and sticky loss verdict. Overflow or topology loss must
 invalidate even an already frozen snapshot. The last page is acknowledged once;
 `baseline_ready` has no second downstream receipt. Raw pulling starts only after
-the final page acknowledgement. Keep these rules aligned across source, CLI,
+the final page acknowledgment. Keep these rules aligned across source, CLI,
 Python fixture reader and Lua transport.
 
 Lua delivery requires the descriptor and completed baseline before any credit.
@@ -2132,7 +2173,7 @@ The stream credits the macOS virtual keycode Quartz would have reported for the
 same physical key, so history and the heatmap keep one identity:
 `metrics/engine/capture/physical_key_identity.lua` resolves through
 `_generated/hid_key_identity.lua`, generated from the registry's `hs` and
-`macos_iso.hs` and from `_shared/layouts/data/keycodes/hid_usages.json`
+`macos_iso.hs` and from `packages/layout/layouts/src/common/data/keycodes/hid_usages.json`
 (`npm run codegen:hid-key-identity:hs`). Keep HID data out of
 `physical_keys.json`: Windows parses the registry at boot whenever a
 layers.toml exists, and only macOS needs it. A usage names a position by the
@@ -2252,7 +2293,7 @@ The Seatbelt sandbox network grammar accepts the host `localhost` or `*` only,
 not `127.0.0.1:*`. Carbon `RunApplicationEventLoop` is 32-bit only: use
 `ReceiveNextEvent` with `AEProcessEvent`. `codesign --display` prints the
 designated requirement as a commented `# designated => ` record, so a parser
-must accept the bare and the commented prefix. In Swift, an unparenthesised cast
+must accept the bare and the commented prefix. In Swift, an unparenthesized cast
 in a `case` pattern parses as an as-pattern, `lipo -verify_arch` is greedy (put
 the file first), and an Apple SSL server-policy leaf certificate needs the
 serverAuth EKU. A native Ollama build needs an explicit macOS SDK and a writable
@@ -2275,7 +2316,7 @@ keeps a new app only once its boot reports ready, as the Windows swap waits
 for its boot-ready event: it opens the app with `open --env
 ERGOPTI_UPDATER_BOOT_READY=<tmp>/ergopti-boot-ready.<x>/ready`, waits up to 60
 s for `updater/engine/boot_ready.lua` to write the launcher pid there (boot
-complete, the Accessibility wait or onboarding), then checks that pid after a
+complete, with or without the Accessibility permission, or onboarding), then checks that pid after a
 0.75 s probation. A build that never reports, reports garbage or quits is
 stopped (its pid, else every `$app/Contents/` process except the rename-lock
 role), moved to `$app.failed-<pid>` and the previous app is put back and opened
@@ -2375,7 +2416,7 @@ fatal dialog.
 
 ### project-macos-field-run-drives-the-developer-app
 
-`tools/dev/collect-macos-field-report.sh` asks a developer Ergoptia.app to
+`tools/dev/field-report/collect-macos-field-report.sh` asks a developer Ergoptia.app to
 run every Debug field check, the diagnostics snapshot and the Ollama and MLX
 flows through `diagnostics/engine/field_run/field_run.lua`: a request file in the clone folder that
 `apps/ergoptia/src/macos/diagnostics/data/field_run.json` names, one JSON result per
@@ -2639,7 +2680,7 @@ baseline` line (item 38).
   `gesture_seconds` is `needs_person` (`gesture_not_observed_<n>s`,
   `no_answer_<n>s`); a skip is `skipped_by_person`. A menu attest can change
   the configuration: the guard puts it back and names it. No mode leaves
-  the block out: one report does everything. `tools/dev/field-todo-summary.py` then gives every
+  the block out: one report does everything. `tools/dev/field-report/field-todo-summary.py` then gives every
   TODO « To confirm on the Mac » point its verdict in `todo_summary.md`
   (`diagnostics/data/field_todo_coverage.json`; docs/tooling/macos-field-report-coverage.md).
 - `field_fifo_safety` works in its own folder under `TMPDIR`, attaches a reader
@@ -2691,13 +2732,12 @@ baseline` line (item 38).
   threshold equal the key's own delay, else the global one (PAR-15).
   `thresholds_match` fails as `mismatch_<n>:<key id>:<actual>_not_<expected>`;
   a mismatch with green unit tests means a stale or rewritten deploy.
-- The collector's own `scpt_recompile` step (no app needed) rebuilds every
-  tracked `.scpt` whose `.applescript` decompiles differently
-  (`tools/dev/recompile-applescripts.py`): `scpt_recompiled:<n>`, or
-  `scpt_failed:<path>:<reason>` (`decompile_existing`, `osacompile_exit_<n>`,
-  `decompile_rebuilt`, `roundtrip_mismatch`) with the `.scpt` untouched. The
-  rebuilt files are committed on the field branch apart from the report:
-  cherry-pick that commit to the base, as only a Mac can compile them.
+- No compiled AppleScript is committed: the macOS build compiles each droplet's
+  `main.applescript` and proves the result comes from it
+  (`tools/build/compile-macos-applescripts.py`), and `run-macos-dev-app.sh`
+  compiles it in the clone. The committed Encryptor `main.scpt` predated the fix
+  of its source and still passed the password as an `openssl` argument.
+  `test-macos-applescripts.cjs` refuses a tracked `.scpt`.
 
 ## Keyboard input sources: read the state from a fresh process
 

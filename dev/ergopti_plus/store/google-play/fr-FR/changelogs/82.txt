@@ -1,0 +1,4 @@
+Nouveau dans cette version :
+• Effacer mot par mot : Gardée appuyée, la touche Effacer passe des lettres aux mots entiers ; un glissé vers la gauche retire un mot à chaque pas.
+• Des lettres en boucles autour d’un cercle : Le doigt quitte un cercle, tourne autour et revient : une lettre s’écrit.
+• Les touches qu’une adresse demande : Dans le champ d’une adresse Web ou e-mail, ses touches, comme « @ », « / » et la fin d’un site, sont à côté d’Espace.

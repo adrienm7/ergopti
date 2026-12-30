@@ -32,8 +32,8 @@ local function split_records(source)
 	local records = {}
 	local cursor = 1
 	while cursor <= #source do
-		local cr_at = source:find("\r", cursor, true)
-		local lf_at = source:find("\n", cursor, true)
+		local cr_at = source:find("\r", cursor)
+		local lf_at = source:find("\n", cursor)
 		local eol_at
 		if cr_at and lf_at then
 			eol_at = math.min(cr_at, lf_at)
@@ -70,11 +70,10 @@ local function serialize_records(records)
 	return table.concat(chunks)
 end
 
+--- The line ending in use at a record. Only the last record of a file can have
+--- none, so the records above it are the ones to ask.
 local function local_eol(records, pivot)
 	for index = pivot, 1, -1 do
-		if records[index].eol ~= "" then return records[index].eol end
-	end
-	for index = pivot + 1, #records do
 		if records[index].eol ~= "" then return records[index].eol end
 	end
 	return "\n"
@@ -129,8 +128,6 @@ local function scan_table(lines, target_header, field)
 				depth, multiline_quote = M.advance_continuation(raw, 0, nil)
 			end
 		end
-
-		if depth == 0 and multiline_quote == nil then open_field_range = nil end
 	end
 
 	if depth > 0 or multiline_quote ~= nil then
@@ -143,33 +140,11 @@ local function remove_range(lines, range)
 	for index = range.last, range.first, -1 do table.remove(lines, index) end
 end
 
---- Preserves a trailing comment outside strings when replacing an assignment.
-local function trailing_comment(lines, range)
-	local depth, quote, comment = 0, nil, nil
-	for index = range.first, range.last do
-		local raw = lines[index].text
-		local offset
-		depth, quote, offset = Scanner.advance(raw, depth, quote)
-		if index == range.last and offset then
-			local before = raw:sub(1, offset - 1)
-			comment = (before:match("[ \t]*$") or "") .. raw:sub(offset)
-		end
-	end
-	return comment or ""
-end
-
 local function section_has_value(lines, header_line)
-	local depth = 0
-	local multiline_quote = nil
 	for index = header_line + 1, #lines do
-		local raw = lines[index].text
-		if depth > 0 or multiline_quote ~= nil then
-			return true
-		end
-		local trimmed = TextUtils.trim(raw)
+		local trimmed = TextUtils.trim(lines[index].text)
 		if trimmed:sub(1, 1) == "[" then return false end
 		if trimmed ~= "" and trimmed:sub(1, 1) ~= "#" then return true end
-		depth, multiline_quote = M.advance_continuation(raw, 0, nil)
 	end
 	return false
 end
@@ -200,7 +175,7 @@ function M.patch_table_field(source, target_header, field, encoded_value, option
 		local first = ranges[1]
 		if new_line then
 			local replacement_eol = lines[first.last].eol
-			new_line = new_line .. trailing_comment(lines, first)
+			new_line = new_line .. Scanner.trailing_comment(lines, first.first, first.last)
 			for index = first.last, first.first + 1, -1 do table.remove(lines, index) end
 			lines[first.first] = { text = new_line, eol = replacement_eol }
 		else
@@ -222,7 +197,7 @@ function M.patch_table_field(source, target_header, field, encoded_value, option
 		local eol = local_eol(lines, #lines)
 		local keep_final_eol = #lines > 0 and lines[#lines].eol ~= ""
 		if #lines > 0 then
-			if lines[#lines].eol == "" then lines[#lines].eol = eol end
+			lines[#lines].eol = eol
 			if lines[#lines].text ~= "" then
 				lines[#lines + 1] = { text = "", eol = eol }
 			end
@@ -239,7 +214,7 @@ function M.patch_table_field(source, target_header, field, encoded_value, option
 		and not section_has_value(lines, scan.header_line)
 		-- A header can carry user-authored context. Retaining a harmless empty
 		-- table preserves that text, including quoted keys containing '#'.
-		and not lines[scan.header_line].text:find("#", 1, true) then
+		and not lines[scan.header_line].text:find("#") then
 		table.remove(lines, scan.header_line)
 	end
 

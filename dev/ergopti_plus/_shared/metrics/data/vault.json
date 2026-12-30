@@ -26,6 +26,7 @@
 		"key_name": "ergopti-metrics-vault-device",
 		"reference_file": "metrics_vault_device.ref",
 		"copy_file": "metrics_vault_copy.key",
+		"noted_file": "metrics_vault_code.noted",
 		"windows_key_file": "vault_device.key",
 		"windows_copy_file": "vault_copy.key"
 	},
@@ -34,12 +35,14 @@
 		"extension": "metrics-transfer",
 		"salt_mark": "Salted__",
 		"password_hex_length": 64,
-		"slice_bytes": 1048576
+		"slice_bytes": 1048576,
+		"unreadable_folder": "unreadable-folder"
 	},
 	"backup": {
 		"state_file": "metrics_backup.json",
 		"interval_seconds": 86400,
 		"retry_seconds": 3600,
+		"purge_retry_seconds": 60,
 		"no_folder": "no-backup-folder",
 		"vault_locked": "vault-locked",
 		"copy_failed": "copy-failed:",

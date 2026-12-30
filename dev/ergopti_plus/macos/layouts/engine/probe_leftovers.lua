@@ -145,10 +145,11 @@ function M.run(on_done)
 	local accepted = _deps.disable_prefix(M.PREFIX, M.PREFIX .. "*", function(ok, _, reason)
 		if ok then
 			Logger.success(LOG, "Removed %d probe layout(s) and their input-source entries.", #removed)
+			finish(ok == true, removed)
 		else
 			Logger.error(LOG, "The probe layouts' input-source entries could not be removed: %s.", tostring(reason))
+			finish(false, removed, reason)
 		end
-		finish(ok == true, removed, ok and nil or reason)
 	end)
 	if accepted ~= true then
 		Logger.error(LOG, "The probe layouts' input-source entries could not be removed: the edit did not start.")

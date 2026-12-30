@@ -81,6 +81,8 @@ function M.build_world(options)
 			package.loaded[name] = nil
 		end
 	end
+	-- The real registry, read once: parsing it again per world is most of the cost.
+	helpers.provide_timings()
 	local _gestures = helpers.load_with_stubs("gestures.engine")
 	world.actions = require("gestures.engine.actions")
 	world.actions.init({ action_params = {} })

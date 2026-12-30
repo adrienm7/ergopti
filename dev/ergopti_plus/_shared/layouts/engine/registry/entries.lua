@@ -94,7 +94,7 @@ end
 --- Attaches the shared entries to a driver's layout registry module.
 --- @param R table The driver module.
 --- @param ctx table { store, read_shared_json, logger, tag, platform, settings() -> settings|nil, err,
----   default_deps(settings) -> deps, scope(deps) -> deps, config_dir() -> string,
+---   shared_root() -> folder|nil, getenv(name) -> string|nil, default_deps(settings) -> deps, scope(deps) -> deps, config_dir() -> string,
 ---   copies_dir(deps) -> string, composer(deps) -> { shortcuts, active_id, select_after_login? } }.
 --- @return table helpers { resolve_deps, composer_operations, with_source, with_studio, refresh }
 function M.install(R, ctx)
@@ -196,7 +196,7 @@ function M.install(R, ctx)
 			log = log,
 			-- The editor's downloads land where the metrics export does.
 			downloads_dir = deps.downloads_dir or function()
-				return require("metrics.engine.maintenance").downloads_dir(os.getenv)
+				return require("metrics.engine.maintenance").downloads_dir(ctx.getenv)
 			end,
 		})
 	end
@@ -208,12 +208,12 @@ function M.install(R, ctx)
 		local StudioStore = require("layouts.engine.composer.studio_store")
 		local settings, settings_err = StudioStore.settings(layout_defaults)
 		if not settings then return nil, settings_err end
-		local Paths = require("core.fs.engine.paths")
+		local shared_root = ctx.shared_root()
 		return StudioStore.new({
 			settings = settings,
 			config_dir = config_dir(deps),
 			-- The root of _shared, where the built-in corpus tables are generated.
-			shared_dir = deps.shared_dir or (Paths.shared_root() and Paths.shared_root() .. "/"),
+			shared_dir = deps.shared_dir or (shared_root and shared_root .. "/"),
 			read_bounded = deps.read_bounded,
 			exists = deps.exists,
 			write = function(path, content) return store.write_file(deps, path, content) end,
@@ -243,6 +243,32 @@ function M.install(R, ctx)
 	local with_studio = with_store(studio_operations, function(detail)
 		logger.error(tag, "The Ergopti Studio layout store is unusable: %s.", detail)
 	end)
+
+	--- The layout sources saved from the layout editor, for its « Start from »
+	--- panel: their list, or the text of one.
+	--- @param payload table { filename = the source to read, nil for the list }
+	--- @param on_done function on_done(true, { sources = { { file, name } } } or
+	---   { filename, text }) or on_done(false, code, detail)
+	--- @param deps table|nil
+	--- @return boolean dispatched
+	function R.source_saved(payload, on_done, deps)
+		return with_source(deps, function(operations)
+			if payload.filename ~= nil then
+				local text, detail = operations.saved_text(payload.filename)
+				if text == nil then
+					logger.error(tag, "The saved layout source cannot be opened: %s.", detail)
+					return on_done(false, operations.saved_failure, detail)
+				end
+				return on_done(true, { filename = payload.filename, text = text })
+			end
+			-- An unreadable folder raises, logged by the store.
+			local listed, entries = pcall(operations.saved, nil)
+			if not listed then return on_done(false, operations.saved_failure, tostring(entries)) end
+			local sources = {}
+			for index, entry in ipairs(entries) do sources[index] = { file = entry.file, name = entry.name } end
+			on_done(true, { sources = sources })
+		end, function(detail) on_done(false, R.FAILURE_WRITE, detail) end)
+	end
 
 	--- Reads the text of a built-in corpus for Ergopti Studio, from the cache
 	--- folder or downloaded from this repository on the registry's branch

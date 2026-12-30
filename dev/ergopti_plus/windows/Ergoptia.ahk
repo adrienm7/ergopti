@@ -351,7 +351,11 @@ global DriverPid := DllCall("GetCurrentProcessId", "UInt")
 #Include menu/engine/manifest_reader.ahk
 #Include settings/engine/preferences/feature_io.ahk
 
+
+
+; ==================================================================
 ; ===== Global error net — armed BEFORE the first message pump =====
+; ==================================================================
 ; Without this, any uncaught error pops an AHK dialog mid-keystroke and can leave
 ; modifiers stuck down. We log and continue so one bad callback never locks the
 ; keyboard. The handler must return true to consider the error "handled".
@@ -447,12 +451,14 @@ A_MenuMaskKey := "vkff" ; Change the masking key to the void key
 A_MaxHotkeysPerInterval := 150 ; Reduce messages saying too many hotkeys pressed in the interval
 
 ; AHK silently DROPS new pseudo-threads (hotkey callbacks, tray-menu items,
-; OnMessage handlers, SetTimer callbacks) once A_MaxThreads concurrent
+; OnMessage handlers, SetTimer callbacks) once #MaxThreads concurrent
 ; threads are already active. The default ceiling of 10 is easy to hit
 ; with the keystats's ~6 background timers + mouse/keyboard hooks. The
 ; menu-dispatcher bypass in menu/engine/dispatcher.ahk also relies on a free
 ; slot for its retry SetTimer, so the headroom matters even more there.
-A_MaxThreads := 64
+; A directive: AutoHotkey v2 has no variable for it, and « A_MaxThreads := 64 » left
+; the ceiling at 10 until 2026-12-26.
+#MaxThreads 64
 
 SetKeyDelay(0) ; No delay between key presses
 SendMode("Event") ; Mode of the calls that do not name a primitive: Send, Click and MouseMove. The gestures hold
@@ -471,7 +477,7 @@ SendMode("Event") ; Mode of the calls that do not name a primitive: Send, Click 
 #Include _generated/log_export_data.ahk
 ; The Ergopti root and its purpose folders, and the one-time move of the folders
 ; of the builds before the single folder name (run by core/lifecycle/engine/boot.ahk).
-#Include apps/engine/folders.ahk
+#Include core/fs/engine/app_folders.ahk
 #Include settings/engine/migration/legacy_folder_migration.ahk
 #Include core/logger/engine/tick_count.ahk
 #Include core/logger/engine/wall_clock.ahk
@@ -574,6 +580,7 @@ if UIASW_IsWorkerInvocation()
 #Include core/timing/engine/reload_timing.ahk
 #Include layouts/engine/registry/ergopti.ahk
 #Include layouts/engine/accented_shortcuts.ahk
+#Include layouts/engine/shortcut_layout.ahk
 
 ; Active-app cache must come before hotstring_engine.ahk because both
 ; ``HotstringHandler`` and ``MicrosoftApps``.
@@ -818,8 +825,14 @@ BootProfile_Stamp("Module includes initialised")
 ; The code in this section shouldn't be modified
 ; All features can be changed by using the configuration file
 
+
+
+
+
+; =============================================
 ; =============================================
 ; ======= 1.1) Variables initialization =======
+; =============================================
 ; =============================================
 
 #Include core/lifecycle/engine/reload/suspend_handoff.ahk
@@ -932,13 +945,6 @@ BootProfile_Stamp("Script preferences applied")
 HotstringsSeedLanguageCategoryGates(CategoryEnabled)
 ReadCategoryEnabled(_IniCache)
 I18nInit(_IniCache)
-; The native startup commands and the icon's name in the configured locale,
-; then the icon: never French rows or the file name for a user of another
-; language (the Linux daemon had the same order bug, test_i18n_is_ready_before_the_tray).
-_InstallNativeStartupTray(ObjBindMethod(_TrayStartupCommands, "Request"))
-; Two icons side by side would be two drivers for the user.
-ReloadTakeOver_Own(() => TrayRevealNamed(
-	TrayStateTipText(A_IsSuspended && !BootHotkeyWindowHoldsSuspend()), _DriverRevealTrayIcon))
 BootProfile_Stamp("Config parsed (TOML + i18n)")
 
 ; Resolve _ALTGR_KANA_FIXUP: TOML override (ScriptInformation["AltGrIsKanaRemap"])
@@ -1073,8 +1079,14 @@ if (_ALTGR_LAYOUT_PROBE["source"] == "unresolved") {
 global PersonalInformation := PersonalInfoDefaultInfo()
 global PersonalInformationLetters := PersonalInfoDefaultLetters()
 
+
+
+
+
+; ======================================================================
 ; ======================================================================
 ; ======= 1.2) Variables update if there is a configuration file =======
+; ======================================================================
 ; ======================================================================
 
 ; Configuration is hydrated from the user's v2 config.toml by
@@ -1484,12 +1496,19 @@ ReloadTakeOver_OwnKeys(_DriverStartKeyboardHook)
 #Include keyboard/engine/suppressive_inputhook_ownership.ahk
 
 #Include keyboard/engine/script_altgr_hotkeys.ahk
+#Include tap_hold/engine/home_row.ahk
+#Include tap_hold/engine/home_row_settings.ahk
+#Include tap_hold/engine/home_row_input.ahk
+#Include tap_hold/ui/home_row_window.ahk
 BootProfile_StageBegin("layout and remaps")
 ; Every dynamic hotkey of the stage is created suspended and the suspension
 ; lifted once: AutoHotkey re-manifests all hotkeys after each enabled creation,
 ; a cost quadratic in their number (core/lifecycle/engine/boot_hotkey_window.ahk).
 if !BootHotkeyWindowIsOpen()
 	BootHotkeyWindowOpen()
+; The home row modifiers, before any other hotkey of a letter.
+HomeRowLoad(_ConfigDir . _AhkSubDir . "tap_hold.toml")
+HomeRowKeysCreate()
 _RegisterScriptAltGrHotkeys()
 ; Update the original static slots in place: creating runtime variants would
 ; move the direct digits behind the static typing tap-hold roll variants.
@@ -1558,6 +1577,16 @@ if ReloadTakeOver_IsDone()
 ; micro-bench (tests/bench_boot_hotstrings.ahk) shows magic-key text expansion is
 ; the heaviest registration category by a wide margin.
 BootProfile_StageEnd("layout and remaps")
+BootProfile_StageBegin("tray icon")
+; Once the layout answers the keys, which waited for the locale's texts and for the
+; taskbar before. The native startup commands and the icon's name in the configured locale,
+; then the icon: never French rows or the file name for a user of another
+; language (the Linux daemon had the same order bug, test_i18n_is_ready_before_the_tray).
+_InstallNativeStartupTray(ObjBindMethod(_TrayStartupCommands, "Request"))
+; Two icons side by side would be two drivers for the user.
+ReloadTakeOver_Own(() => TrayRevealNamed(
+	TrayStateTipText(A_IsSuspended && !BootHotkeyWindowHoldsSuspend()), _DriverRevealTrayIcon))
+BootProfile_StageEnd("tray icon")
 BootProfile_Mark("Layout/shortcuts/tap-holds + AltGr registered")
 ; Clear any phantom modifier carried across a Reload BEFORE the input hook starts
 ; observing keystrokes, so a Reload that landed mid-AltGr cannot leave this fresh
@@ -1641,7 +1670,8 @@ if MetricsShortcuts.enabled {
 		; HookDispatcher is already started unconditionally above.
 		for _RefusedCapture in KL_CaptureStart((Label) => BootProfile_Step("metrics", Label))
 			LoggerError("Keystats", "The {1} capture refused to start.", _RefusedCapture)
-}
+} else
+		KL_CleanWhileOff(KL_MetricsDirFor(_ConfigDir))
 
 BootProfile_StageEnd("metrics", MetricsShortcuts.enabled ? "keystats and sensors started" : "metrics disabled")
 BootProfile_Mark("Metrics/keystats started")
@@ -1703,6 +1733,8 @@ TimerArmOneShotMs(HotstringPrefixWatcherRebuildIndex, 1)
 TimerArmOneShotMs(SFD_StartFieldWatch.Bind(() => IsCategoryGated("Hotstrings")), 1)
 ; And keep the last word typed, for the shortcut that creates a hotstring.
 TimerArmOneShotMs(TypedWord_Start.Bind(SessionEnd_Watch), 1)
+; A lock or a sleep lets go of the modifiers the home row holds.
+TimerArmOneShotMs(SessionEnd_Watch.Bind(HomeRowOnSessionEnd), 1)
 ; The dictionary layer reads its data and, when one of its switches is on, loads
 ; its dictionaries a file per timer turn: hundreds of milliseconds that serve no
 ; boot step (apps/ergoptia/docs/design/dictionary-autocorrect.md).
@@ -1757,7 +1789,7 @@ catch as _SnapshotErr
 try DriverControl_Start()
 catch as _DriverControlErr
 	LoggerError("ErgoptiPlus", "Local reload control unavailable: {1}.", _DriverControlErr.Message)
-; A developer run (tools/dev/run-windows-dev.ps1, or this script double-clicked
+; A developer run (tools/dev/run-app/run-windows-dev.ps1, or this script double-clicked
 ; in a clone) reloads on a saved .ahk.
 try {
 	if (DevSource_Root() != "") {
@@ -1859,6 +1891,7 @@ if (_DriverStartupSmokeDir != "") {
 ; canonical Current.exe and request the guarded OnExit handoff. A canonical
 ; Current.exe similarly retires the old recovery copy only after it is ready.
 _Updater_ArmRecoveryMaintenanceAfterReady()
+_Updater_ReportSwapAttempts()
 _Updater_ArmInheritedSwapFailureNotice()
 ; After the inherited boot-ready signal above: a copy started by a 1.1.x update
 ; as ErgoptiPlus.exe moves to Ergoptia.exe, and the copy it started deletes it.

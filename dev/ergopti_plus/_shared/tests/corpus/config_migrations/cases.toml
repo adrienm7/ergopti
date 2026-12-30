@@ -126,5 +126,7 @@ cases = [
 	"shipped_caps_word_pairs_custom_layer_key",
 	"shipped_caps_word_pairs_tap_holds_off",
 	"shipped_caps_word_pairs_left_alone_elsewhere",
-	"op_set_if_absent_when"
+	"op_set_if_absent_when",
+	"shipped_metrics_encrypt_off_removed",
+	"shipped_metrics_encrypt_on_kept_as_promise"
 ]

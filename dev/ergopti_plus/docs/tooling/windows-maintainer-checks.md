@@ -3,7 +3,7 @@
 The "To confirm on the Windows PC" lines of `TODO-tests-windows.md` ask for
 things only a real driver shows: a tray row clicked, a dialog opened, a window
 titled, a reload followed. `tools/maintainer/windows-live-checks.cjs` runs the
-ones that can be automated against a real `ErgoptiPlus.ahk` booted from the
+ones that can be automated against a real `Ergoptia.ahk` booted from the
 working tree in an isolated profile, and reports one verdict per check. What it
 cannot do is the short manual list at the end of this page.
 
@@ -36,6 +36,7 @@ node tools/maintainer/windows-live-checks.cjs --list
 node tools/maintainer/windows-live-checks.cjs --only tap-delay-row,reload-command
 node tools/maintainer/windows-live-checks.cjs                  # every check
 node tools/maintainer/windows-live-checks.cjs --keep           # keep the scratch tree
+node tools/maintainer/windows-live-checks.cjs --strict         # « not executed » is red too
 node tools/maintainer/windows-live-checks.cjs --without-fix-of <commit[,commit]>
 ```
 
@@ -47,9 +48,18 @@ Run it when the machine is not busy: one driver needs about 400 MB, and under
 memory pressure the Versions window falls back to its native form, which is
 reported as "not executed".
 
+The checks are listed in `windows-live-checks-list.cjs`; those of the rows that
+must act without a restart are in `windows-live-checks-tray.cjs`, those of everyday
+use in `windows-live-checks-use.cjs`, and what they share in
+`windows-live-checks-steps.cjs`.
+
+The complete CI runs every check with `--strict` on a hosted Windows Server
+desktop (job « Windows live checks » of `unstable-tests.yml`). A PC run still
+says more: Windows 11, a real keyboard, the user's own layout and scale.
+
 ## Real keys and a driver already running
 
-A check that types real keys refuses to run while another ErgoptiPlus driver
+A check that types real keys refuses to run while another driver of the application
 (the maintainer's own, a build under test) is on the desktop: close it first.
 Two drivers each act on the same keys, so the session's typing comes out
 doubled. A session started beside one boots paused and owns no input, and the
@@ -72,7 +82,7 @@ single-owner mutex.
 | `taphold-pickers`                       | Tap-hold pickers                                               | none                                                                    |
 | `keycombo-picker`                       | Key-combination picker                                         | `test_key_combinations.ahk`                                             |
 | `keycombo-pair-saved`                   | Number row and key combinations: a pair saved and reloaded     | same                                                                    |
-| `number-row-inert-choice`               | Number row: an inert choice ticked, greyed and suffixed        | `test_number_row_symbols.ahk`                                           |
+| `number-row-inert-choice`               | Number row: an inert choice ticked, grayed and suffixed        | `test_number_row_symbols.ahk`                                           |
 | `window-titles`                         | Window titles                                                  | `test_window_manager_present_window.ahk`                                |
 | `versions-tabs`                         | Versions tabs                                                  | `test-changelog-channel-sync.cjs`                                       |
 | `win-s-open-target`                     | Win+S open target                                              | `test_open_target_vectors.ahk`, `test_shortcuts.ahk`                    |
@@ -91,7 +101,7 @@ single-owner mutex.
 | `quit-refused-during-write`             | Quit during a configuration write                              | `test_quit_admission.ahk`                                               |
 | `ai-agent-unavailable-row`              | AI agent submenu composed-menu qualification (121, 123, 137)   | `test_llm_agent.ahk`                                                    |
 | `autocorrection-family-alone`           | Each common autocorrection family alone (104, 105)             | `test_hotstrings_cache.ahk`, `test_corpus_hotstring_family_samples.ahk` |
-| `layout-emulation-row`                  | Layout emulation row: the list, the tick, None, a missing id   | `test_layout_manager_host.ahk`                                          |
+| `layout-emulation-row`                  | Layout emulation row: the list, the tick, None, a missing id   | `test_quick_picker.ahk`                                                 |
 | `gestures-info-row`                     | Tray > Gestures: one « Infos… » row that opens the dialog      | `test_gesture_menu_status.ahk`                                          |
 | `hotstring-preview-boundaries`          | Hotstring preview boundaries: punctuation, delimiter, ★        | `preview-word-opening`, `boundary-cache`                                |
 | `asa-space-fast`                        | `asa` then Space fast, 20 times                                | `test_text_carrier_avoids_held_key.lua` (macOS)                         |
@@ -99,11 +109,17 @@ single-owner mutex.
 | `cascade-fb-item-50`                    | Item 50: `fb` at 1, 2 and 3 arrows, consumed and not           | `cascade_vectors.json`, `test_hotstring_cascade.ahk`                    |
 | `backspace-undo-hosts`                  | Immediate-Backspace restoration: edit, Notepad, console        | `test_backspace_undo.ahk`, `test_hse_send_failure_transaction.ahk`      |
 | `backspace-restore-rules`               | Backspace restore: terminators, `c★`, late, Escape, option off | `backspace_restore_vectors.json`, `test_backspace_undo.ahk`             |
+| `hotstring-switches-live`               | Hotstring switches, restore and clear without a reload         | `test_hotstrings_scope.ahk`                                             |
+| `shortcuts-live`                        | Shortcuts category, restore and clear without a reload         | `test_keyboard_slot_group_scope.ahk`                                    |
+| `emulation-live`                        | Emulation switch and Layout category without a reload          | `test_live_apply.ahk`                                                   |
+| `metrics-live`                          | Metrics master switch without a reload                         | none                                                                    |
+| `typography-while-typing`               | Typography while typing, points 1 and 2                        | `typography_vectors.json`                                               |
+| `logs-export`                           | Export the logs (zip): its content                             | `test_log_export.ahk`                                                   |
 
 ## What stays manual
 
 Press, look for, and bring back the lines named. The driver logs are in
-`%LOCALAPPDATA%\Ergoptia\logs` (`ErgoptiPlus_<date>.log`; `today.log` holds
+`%LOCALAPPDATA%\Ergoptia\logs` (`Ergoptia_<date>.log`; `today.log` holds
 the typed-keys ledger).
 
 1. **Win+S, what leaves the driver.** In Notepad type each text, select it,
@@ -162,11 +178,11 @@ names each by its number; report each as pass, fail or not run.
 2. **Clear and Restore** (item 5): per category and global, then restart; unknown and outdated keys
    preserved; personal hotstrings unchanged by Restore; exact backups; an external write refused.
 3. **Number row and key combinations**: on AZERTY, US QWERTY and Ergopti, each ordering and
-   edge-key choice, each row emulation switch, an inert choice ticked, greyed and suffixed « — non
+   edge-key choice, each row emulation switch, an inert choice ticked, grayed and suffixed « — non
    appliqué », the ² key; a pair assignment saved and reloaded.
 4. **Installed build**: install, start, Diagnostics cold and reopened (UIA/render probes, cold
    WebView), Quit during a keystats flush, File/Exit and Windows shutdown with exit code 0;
-   uninstall greyed on a source run. Item 101: capture the watcher/debt state if `watchers=0`
+   uninstall grayed on a source run. Item 101: capture the watcher/debt state if `watchers=0`
    recurs.
 5. **Item 51 matrix**: arrows and both Shift+Tab over a multi-slot prediction move the marker once
    and wrap (also after reload, with `nav_modifiers = ctrl`, with a tap-hold Tab); footer "⇧G + Tab
@@ -179,7 +195,7 @@ names each by its number; report each as pass, fail or not run.
    recommended and cleared back to 1.0 s; handwritten delimiters and `[[hotstrings.terminators]]`
    through Add, Delete, toggle, save and restart; with no Ergopti layout installed the shipped pack,
    the 24 suffix rules and magic-key repeat appear once; personal files (duplicates, unreadable,
-   junctions, depth 16) and their delay, priority, colour and tooltip edits; each common
+   junctions, depth 16) and their delay, priority, color and tooltip edits; each common
    autocorrection family alone (34/95/11 rules); `run_all.ahk --only "programmable hotstrings"`
    and the compiled probe `tools/test/run-compiled-user-hotstrings.ps1`; `update` never proposes
    `date`. Full list: `49c62d77a1:docs/handovers/2026-10-04-parallel-containers/GROUP2-WINDOWS-TODO.md`.

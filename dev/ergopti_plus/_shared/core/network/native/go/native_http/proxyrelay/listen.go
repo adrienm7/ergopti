@@ -30,10 +30,7 @@ func Listen(server *Server, stdin io.Reader, stdout io.Writer) error {
 		return err
 	}
 	defer server.Close()
-	line, err := json.Marshal(ListenLine{Schema: 1, Port: server.listener.Addr().(*net.TCPAddr).Port, Token: server.Token})
-	if err != nil {
-		return refuse(RefusalRelayListenFailed, err)
-	}
+	line, _ := json.Marshal(ListenLine{Schema: 1, Port: server.listener.Addr().(*net.TCPAddr).Port, Token: server.Token})
 	if _, err := fmt.Fprintln(stdout, string(line)); err != nil {
 		// An owner that cannot read the line cannot hand the route over.
 		return refuse(RefusalRelayListenFailed, err)

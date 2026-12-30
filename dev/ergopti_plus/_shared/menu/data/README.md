@@ -5,7 +5,7 @@
 **The tray menu is defined in `menu.toml`.** Edit it, run `npm run build:menu`,
 and commit the regenerated `menu_manifest.json` with it. Every row of every
 tray submenu (Windows, macOS and Linux) is declared there: its type, label key,
-order, platforms, checkmark and greying conditions, and the command it runs.
+order, platforms, checkmark and graying conditions, and the command it runs.
 Each driver only supplies the **data** of a named `list` provider (installed
 models, profiles, applications…) and the **handlers** of the declared commands.
 Adding, removing or renaming a row happens in `menu.toml`, never in a driver.
@@ -37,14 +37,14 @@ Adding, removing or renaming a row happens in `menu.toml`, never in a driver.
 | `---`            | A separator (deferred, never doubled or trailing)                               | nothing                           |
 
 `feature`, `action`, `include`, `letter_picker` and `native_content` are older
-or specialised types described in the generated file's header. There is no
+or specialized types described in the generated file's header. There is no
 `dynamic` type: it handed a row back to platform code, and the generator
 refuses it. `platforms = ["ahk", "hs", "linux"]` restricts a row; with
 `unavailable = "hide"` it is absent elsewhere, with `unavailable = "grey"` and a
-`reason_key` it is drawn greyed with the reason.
+`reason_key` it is drawn grayed with the reason.
 
 A category's enable row declares `submenu_off_reason_key`: while it reads off,
-the renderers grey every other row of the menu with that reason, except a
+the renderers gray every other row of the menu with that reason, except a
 `command` declaring `readable_when_off`, which only reads data, and a `group`
 or `command` declaring `independent_of_category`, whose feature does not
 depend on that switch (the anti-sleep submenu under Shortcuts).

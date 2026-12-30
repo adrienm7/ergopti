@@ -1,0 +1,286 @@
+package keyboard;
+
+import android.content.*;
+import android.graphics.*;
+import android.net.Uri;
+import android.os.PersistableBundle;
+import android.text.InputType;
+import android.view.*;
+import java.io.*;
+import org.junit.*;
+import org.robolectric.*;
+import org.robolectric.annotation.*;
+import org.robolectric.shadows.*;
+
+/** The pictures copied in other applications: kept unless turned off, within their limits, and given back whole. */
+@Config(qualifiers = "w390dp-h860dp-notnight-480dpi")
+public class CopiedPicturesTest extends Bench {
+
+	private Clips clips;
+
+	/** The room left on the phone, in bytes. */
+	private void room(long bytes) {
+		int block = ShadowStatFs.BLOCK_SIZE;
+		ShadowStatFs.registerStats(k.getFilesDir().getPath(), (int) (bytes / block), 0, (int) (bytes / block));
+	}
+
+	private void open(boolean on) throws Exception {
+		start(1170);
+		room(4L << 30);
+		Store.prefs(k).edit().putBoolean(ClipPictures.ON, on).commit();
+		clips = (Clips) f(k, "clips");
+	}
+
+	private static byte[] png(int color, int alpha) throws Exception {
+		Bitmap b = Bitmap.createBitmap(900, 600, Bitmap.Config.ARGB_8888);
+		b.eraseColor((color & 0xffffff) | (alpha << 24));
+		ByteArrayOutputStream o = new ByteArrayOutputStream();
+		b.compress(Bitmap.CompressFormat.PNG, 100, o);
+		return o.toByteArray();
+	}
+
+	/** Copies these bytes as an application does: an address of its own, and their type. */
+	private void copy(String name, String type, byte[] b) throws Exception {
+		Uri u = Uri.parse("content://org.photos/" + name);
+		Shadows.shadowOf(k.getContentResolver()).registerInputStreamSupplier(u, () -> new ByteArrayInputStream(b));
+		put(new ClipData(new ClipDescription("", new String[] { type }), new ClipData.Item(u)));
+	}
+
+	private void put(ClipData d) throws Exception {
+		((ClipboardManager) k.getSystemService(Context.CLIPBOARD_SERVICE)).setPrimaryClip(d);
+		ShadowLooper.idleMainLooper();
+		done();
+	}
+
+	/** Waits for the thread that copies them. */
+	private void done() throws Exception {
+		java.lang.reflect.Field copied = Clips.class.getDeclaredField("copied"),
+			work = ClipPictures.class.getDeclaredField("work");
+		copied.setAccessible(true);
+		work.setAccessible(true);
+		((java.util.concurrent.ExecutorService) work.get(copied.get(clips))).submit(() -> {}).get();
+		ShadowLooper.idleMainLooper();
+	}
+
+	private int files() {
+		String[] l = Clips.pictures(k).list();
+		return l == null ? 0 : l.length;
+	}
+
+	/** The maintainer's choice: a copied picture is in the history without anything to turn on. */
+	@Test
+	public void keptFromTheStart() throws Exception {
+		start(1170);
+		room(4L << 30);
+		clips = (Clips) f(k, "clips");
+		Assert.assertFalse(Store.prefs(k).contains(ClipPictures.ON));
+		copy("a", "image/png", png(0x2266cc, 255));
+		Assert.assertEquals(ClipKind.IMAGE, clips.all.get(0).kind());
+	}
+
+	@Test
+	public void noneOnceTurnedOff() throws Exception {
+		open(false);
+		copy("a", "image/png", png(0x2266cc, 255));
+		Assert.assertEquals(0, clips.all.size());
+		Assert.assertEquals(0, files());
+	}
+
+	/** The bar offers it where it can be written, the page keeps it, and it comes back byte for byte. */
+	@Test
+	public void keptAndGiven() throws Exception {
+		open(true);
+		k.i.contentMimeTypes = new String[] { "image/*" };
+		byte[] art = png(0x2266cc, 255);
+		copy("a", "image/png", art);
+		lay();
+		shot(fr, "clip_picture_bar");
+		Assert.assertEquals(":Insérer l’image;", bar());
+		sent = null;
+		v.tips.get(0).run();
+		Assert.assertEquals("", bar());
+		Partage p = Robolectric.setupContentProvider(Partage.class);
+		Assert.assertEquals("image/png", p.getType(sent));
+		try (InputStream in = new FileInputStream(p.openFile(sent, "r").getFileDescriptor())) {
+			byte[] b = new byte[art.length];
+			Assert.assertEquals(art.length, in.read(b));
+			Assert.assertArrayEquals(art, b);
+		}
+		copy("b", "image/png", png(0xcc6622, 0));
+		k.clips();
+		settle();
+		shot(fr, "clip_pictures");
+		Assert.assertTrue(named(fr, "Image, " + ClipTimes.moment(clips.all.get(0).at)) != null);
+		Assert.assertTrue(
+			"a picture with holes keeps them",
+			BitmapFactory.decodeFile(clips.thumbnail(clips.all.get(0)).getPath()).hasAlpha()
+		);
+		k.close();
+		// What is written on the disk is read again by the next keyboard.
+		Clips again = new Clips(k, k);
+		Assert.assertEquals(2, again.all.size());
+		Assert.assertEquals(ClipKind.IMAGE, again.all.get(0).kind());
+		again.stop();
+		Assert.assertEquals(4, files());
+		// Its lines are lost: the names of the files tell what they are.
+		written();
+		Store.write(Clips.file(k), "[");
+		again = new Clips(k, k);
+		Assert.assertEquals(2, again.all.size());
+		Assert.assertEquals("image/png", again.all.get(1).mime);
+		again.stop();
+	}
+
+	/** Where no picture can be written it goes to the clipboard, and that copy of our own is not kept again. */
+	@Test
+	public void notTwice() throws Exception {
+		open(true);
+		byte[] art = png(0x2266cc, 255);
+		copy("a", "image/png", art);
+		clips.all.get(0).pinned = true;
+		Assert.assertEquals("the application pastes it by itself", "", bar());
+		copy("b", "image/png", png(0xcc6622, 255));
+		copy("c", "image/png", art);
+		Assert.assertEquals(2, clips.all.size());
+		Assert.assertTrue("the same picture comes first again, and stays pinned", clips.all.get(0).pinned);
+		k.picture(clips.all.get(1));
+		done();
+		Assert.assertEquals(2, clips.all.size());
+		Assert.assertTrue(
+			k.getSystemService(ClipboardManager.class).getPrimaryClip().getItemAt(0).getUri().toString().contains("image-")
+		);
+	}
+
+	/** Some applications put an empty text beside a picture, and others a text for each thing chosen. */
+	@Test
+	public void severalThings() throws Exception {
+		open(true);
+		Uri u = Uri.parse("content://org.photos/z");
+		byte[] art = png(0x2266cc, 255);
+		Shadows.shadowOf(k.getContentResolver()).registerInputStreamSupplier(u, () -> new ByteArrayInputStream(art));
+		put(new ClipData(new ClipDescription("", new String[] { "image/png" }), new ClipData.Item("", null, u)));
+		Assert.assertEquals(ClipKind.IMAGE, clips.all.get(0).kind());
+		ClipData two = ClipData.newPlainText("", "un");
+		two.addItem(new ClipData.Item("deux"));
+		put(two);
+		Assert.assertEquals("un\ndeux", clips.all.get(0).text);
+	}
+
+	@Test
+	public void refused() throws Exception {
+		open(true);
+		// The sensitive ones have an encrypted place otherwise (SealedTest).
+		Store.prefs(k).edit().putInt(ClipLimits.SENSITIVE, ClipLimits.NEVER).commit();
+		copy("a", "image/png", "no picture at all".getBytes());
+		copy("b", "image/png", new byte[0]);
+		copy("c", "application/pdf", png(1, 255));
+		byte[] cut = java.util.Arrays.copyOf(png(1, 255), 20);
+		copy("d", "image/png", cut);
+		copy("e", "image/png", java.util.Arrays.copyOf(png(1, 255), Shared.Clipboard.PICTURES_HEAVIEST + 1));
+		// An address nobody answers for, a file of ours and a plain file.
+		put(ClipData.newRawUri("", Uri.parse("file:///data/data/x.png")));
+		ClipData secret = new ClipData(
+			new ClipDescription("", new String[] { "image/png" }),
+			new ClipData.Item(Uri.parse("content://org.photos/s"))
+		);
+		PersistableBundle x = new PersistableBundle();
+		x.putBoolean("android.content.extra.IS_SENSITIVE", true);
+		secret.getDescription().setExtras(x);
+		byte[] art = png(5, 255);
+		Shadows.shadowOf(k.getContentResolver()).registerInputStreamSupplier(Uri.parse("content://org.photos/s"), () ->
+			new ByteArrayInputStream(art)
+		);
+		put(secret);
+		field(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+		copy("f", "image/png", art);
+		Assert.assertEquals(0, clips.all.size());
+		Assert.assertEquals("nothing is left of them", 0, files());
+	}
+
+	/** The oldest ones leave, with their files; a pinned one stays, and the texts are not counted. */
+	@Test
+	public void limits() throws Exception {
+		open(true);
+		Store.prefs(k).edit().putInt(ClipPictures.MOST, 10).commit();
+		copy("0", "image/png", png(1000, 255));
+		clips.all.get(0).pinned = true;
+		clips.add("un texte");
+		for (int i = 1; i <= 12; i++) {
+			copy("" + i, "image/png", png(i * 4000, 255));
+			Thread.sleep(3); // Their names are their times.
+		}
+		Assert.assertEquals(12, clips.all.size());
+		clips.tidy();
+		Assert.assertEquals(22, files());
+		Clips.Clip old = clips.all.get(3);
+		old.at -= 8L * 86400000;
+		clips.all.get(11).at -= 80L * 86400000;
+		clips.tidy();
+		Assert.assertFalse(clips.all.contains(old));
+		Assert.assertEquals(11, clips.all.size());
+		Assert.assertEquals(20, files());
+		Store.prefs(k).edit().putInt(ClipPictures.DAYS, 0).commit();
+		clips.all.get(4).at -= 20L * 86400000;
+		clips.tidy();
+		Assert.assertEquals(11, clips.all.size());
+		Store.prefs(k).edit().putInt("clipDays", -1).commit();
+		ShadowLooper.idleMainLooper();
+		Assert.assertEquals(0, files());
+	}
+
+	/** The weight of one and of all are the user's choice; « no limit » leaves only the room of the phone. */
+	@Test
+	public void weights() throws Exception {
+		open(true);
+		byte[] art = png(7, 255),
+			five = java.util.Arrays.copyOf(art, 5 << 20),
+			twenty = java.util.Arrays.copyOf(art, 20 << 20);
+		Store.prefs(k).edit().putInt(ClipPictures.EACH, 4).commit();
+		copy("a", "image/png", five);
+		Assert.assertEquals(0, clips.all.size());
+		Store.prefs(k)
+			.edit()
+			.putInt(ClipPictures.EACH, 0)
+			.putInt(ClipPictures.TOTAL, 64)
+			.putInt(ClipPictures.MOST, 0)
+			.commit();
+		for (int i = 0; i < 4; i++) {
+			twenty[twenty.length - 1] = (byte) i;
+			copy("b" + i, "image/png", twenty);
+		}
+		Assert.assertEquals("64 MB hold three of 20", 3, clips.all.size());
+		Store.prefs(k).edit().putInt(ClipPictures.TOTAL, 0).commit();
+		twenty[twenty.length - 1] = 9;
+		copy("c", "image/png", twenty);
+		Assert.assertEquals(4, clips.all.size());
+		// A nearly full phone keeps its last room.
+		room(210L << 20);
+		copy("d", "image/png", java.util.Arrays.copyOf(png(8, 255), 11 << 20));
+		Assert.assertEquals(4, clips.all.size());
+	}
+
+	@Test
+	public void types() throws Exception {
+		String[][] all = {
+			{ "\u0089PNG\r\n\u001a\nabcd", "png" },
+			{ "\u00ff\u00d8\u00ff\u00e0abcdefgh", "jpg" },
+			{ "GIF89aabcdefgh", "gif" },
+			{ "RIFF1234WEBPVP8 ", "webp" },
+			{ "RIFF1234WAVEfmt ", null },
+			{ "1234ftypheic1234", "heic" },
+			{ "1234ftypmif11234", "heic" },
+			{ "1234ftypavif1234", "avif" },
+			{ "1234ftypisom1234", null },
+			{ "short", null },
+		};
+		start(1170);
+		File f = new File(k.getCacheDir(), "x");
+		for (String[] x : all) {
+			try (FileOutputStream o = new FileOutputStream(f)) {
+				o.write(x[0].getBytes("ISO-8859-1"));
+			}
+			Assert.assertEquals(x[0], x[1], ClipPictures.end(f));
+			if (x[1] != null) Assert.assertTrue(ClipPictures.mime("a." + x[1]).startsWith("image/"));
+		}
+	}
+}

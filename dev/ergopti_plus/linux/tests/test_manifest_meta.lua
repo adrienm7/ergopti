@@ -1,10 +1,10 @@
 --- tests/test_manifest_meta.lua
 
 --- ==============================================================================
---- MODULE: Linux Meta Test Module Manifest
+--- MODULE: Linux Test Module Manifest, Last Part
 --- DESCRIPTION:
---- The source and harness checks of test_manifest.lua (tests/meta), which joins
---- them after the unit modules.
+--- The end of the list of test_manifest.lua, which joins it: the last unit
+--- modules (the pages), then the source and harness checks (tests/meta).
 --- ==============================================================================
 
 return {
@@ -12,24 +12,16 @@ return {
 	"tests.meta.harness.test_document_fixture_transactional",
 	"tests.meta.harness.test_runner_double_leak_guard",
 	"tests.meta.harness.test_runner_files",
+	"tests.meta.harness.test_driver_tests",
 	"tests.meta.harness.test_hardware_resolver_owner",
 	"tests.meta.harness.test_prepared_native_port_import_isolation",
 	"tests.meta.architecture.test_curl_engine_scan",
 	"tests.meta.corpus.test_corpus_cross_driver",
 	"tests.meta.corpus.test_corpus_diagnostics",
 	"tests.meta.corpus.test_corpus_hotstring_engine",
-	"tests.meta.corpus.test_corpus_hotstring_usage",
 	"tests.meta.corpus.test_corpus_hotstrings_config_resolve",
 	"tests.meta.corpus.test_corpus_keymap_layers",
-	"tests.meta.corpus.test_corpus_keystats_aggregation",
-	"tests.meta.corpus.test_corpus_keystats_token_encoding",
-	"tests.meta.corpus.test_corpus_ledger_rows",
-	"tests.meta.corpus.test_corpus_transfer_job",
-	"tests.meta.corpus.test_corpus_vault_codec",
-	"tests.meta.corpus.test_corpus_vault_commands",
-	"tests.meta.corpus.test_corpus_ledger_rewrite",
-	"tests.meta.corpus.test_corpus_vault_keyring",
-	"tests.meta.corpus.test_corpus_keystats_wpm_canon",
+	"tests.meta.corpus.test_corpus_ledger_version",
 	"tests.meta.corpus.test_corpus_locale_resolution",
 	"tests.meta.corpus.test_corpus_logger_behaviour",
 	"tests.meta.corpus.test_corpus_logger_parity",
@@ -70,6 +62,7 @@ return {
 	"tests.meta.corpus.test_corpus_api_model_listing",
 	"tests.meta.corpus.test_corpus_temperature",
 	"tests.meta.corpus.test_corpus_process_prediction",
+	"tests.meta.corpus.test_corpus_home_row",
 	"tests.meta.corpus.test_corpus_tap_dance",
 	"tests.meta.harness.test_logger_fixture_identity",
 	"tests.meta.harness.test_notify_send_guard",

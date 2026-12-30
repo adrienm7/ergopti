@@ -3,7 +3,7 @@
 	"dictionaries": [
 		{
 			"language": "fr",
-			"path": "apps/ergoptia/src/_shared/dictionary/data/dictionaries/fr.txt",
+			"path": "{dictionary.package}/catalog/common/dictionaries/fr.txt",
 			"title": "French word forms and subtitle frequencies of Lexique 4.10",
 			"spdx": "CC-BY-SA-4.0",
 			"attribution": "Lexique 4 by B. New, C. Pallier, G. Schalchli, J. Bourgin and M. Gimenes, www.lexique.org (CC BY-SA 4.0); adapted by Ergopti (single-word forms, Zipf frequencies, accent and completion indexes)",
@@ -18,14 +18,14 @@
 				}
 			],
 			"output": {
-				"sha256": "11dcc8f52d64c9c314d89a99512475f74293b397068267a94131990740bad982",
-				"bytes": 2573110,
-				"words": 165511
+				"sha256": "c1188073f71764c1a83e1b710523f400c9b220992ed5917acc5323305a910b29",
+				"bytes": 2574170,
+				"words": 165583
 			}
 		},
 		{
 			"language": "en",
-			"path": "apps/ergoptia/src/_shared/dictionary/data/dictionaries/en.txt",
+			"path": "{dictionary.package}/catalog/common/dictionaries/en.txt",
 			"title": "English words of 12dicts 2of12inf ranked by OpenSubtitles 2018 frequencies",
 			"spdx": "CC-BY-SA-4.0",
 			"attribution": "12dicts by Alan Beale (public domain) with AGID inflections by Kevin Atkinson (notice in en_agid_licence.txt); frequencies from Hermit Dave's FrequencyWords (CC BY-SA 4.0), from OpenSubtitles2018 via OPUS (P. Lison and J. Tiedemann, 2016)",
@@ -44,9 +44,9 @@
 				}
 			],
 			"output": {
-				"sha256": "cb1ef7951034015862765bd1e037abf6e83fab997dc374264e5276eefab169db",
-				"bytes": 1196908,
-				"words": 81883
+				"sha256": "d81bc07badb80fd845c5ca0adeaccddd42256ad3772fc6f9f9b067aefaabbbe9",
+				"bytes": 1197235,
+				"words": 81941
 			}
 		}
 	]

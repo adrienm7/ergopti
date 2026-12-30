@@ -82,7 +82,8 @@ end
 local function run(box, interactive, env)
 	local handle = assert(io.open(box.out, "wb")); handle:close()
 	local command = "PATH='" .. box.bin .. "' " .. (env or "WAYLAND_DISPLAY=wayland-0") .. " "
-		.. ProgramBox.move(Portal.command(interactive), box.bin, true) .. " '" .. box.out .. "' >/dev/null 2>&1"
+		-- A wait of seconds in place of the minutes a user is given.
+		.. ProgramBox.move((Portal.command(interactive):gsub("%-lt " .. Portal.WAIT_STEPS, "-lt 50")), box.bin, true) .. " '" .. box.out .. "' >/dev/null 2>&1"
 	local ok, kind, code = os.execute(command)
 	if ok == true then return 0 end
 	if type(ok) == "number" then return ok / 256 end

@@ -3,11 +3,10 @@
 --- ==============================================================================
 --- MODULE: Typed-Text At-Rest Migration (Hammerspoon)
 --- DESCRIPTION:
---- macOS counterpart of linux/metrics/engine/privacy/text_migration.lua. Converts
---- events_typing rows that were ALREADY stored before the at-rest setting
---- changed: ticking "Chiffrement" wrapped only the rows written from that point
---- on, so a user with a year of logs enabled a setting that left every one of
---- those rows in clear. Unticking it had the mirror defect.
+--- macOS counterpart of linux/metrics/engine/privacy/text_migration.lua. Seals
+--- the rows stored before the vault opened, in clear or under the former key:
+--- the history of a former version, and what was typed while the Keychain did
+--- not answer.
 ---
 --- WHAT IS HERE AND WHAT IS SHARED:
 --- The state machine — cursor discipline, the fail-closed rule, idempotence —
@@ -32,7 +31,7 @@
 --- restart, and the meta row that names the vault is written only at its end.
 ---
 --- FEATURES & RATIONALE:
---- 1. Cancellable. The scheduled handle is kept so the menu can stop a pass; the
+--- 1. Cancellable. The scheduled handle is kept so a stop can end a pass; the
 ---    stored cursor makes that a pause rather than a revert.
 --- 2. No direct OS API. The SQLite calls live in sqlite_writer, which already
 ---    owns the handle, and the scheduling goes through the timer adapter — so
@@ -52,6 +51,7 @@ local VaultData    = require("metrics.engine.privacy.vault_data").migration
 local LedgerRewrite = require("metrics.engine.journal.ledger_rewrite")
 local LedgerFiles  = require("core.fs.adapters.ledger_rewrite_files")
 local Json         = require("core.text.engine.json")
+local Queries      = require("metrics.engine.queries")
 
 local LOG = "metrics.engine.privacy.text_migration_core"
 
@@ -138,6 +138,9 @@ end
 
 local function now_ms() return Scheduler.now_ns() / 1e6 end
 
+-- The cache and the data.sql of this Mac while the metrics are off, or nil.
+local _closed_cache, _closed_ledger = nil, nil
+
 -- The copy in flight: { vault_id, file, rewrite, saved } or nil.
 local _copy = nil
 
@@ -171,6 +174,8 @@ end
 --- Runs one step of the ledger copy that follows a vault pass.
 --- @return boolean True when there is more to do.
 local function rewrite_ledger()
+	-- A purge replaces data.sql first: the pass waits for it
+	if require("metrics.engine.journal.purge_ledger").is_running() then return true end
 	local keyring = require("metrics.engine.privacy.vault").keyring()
 	local _, vault_id = keyring.active()
 	if vault_id == nil or SqliteWriter.get_db() == nil then return false end
@@ -227,14 +232,45 @@ assert(module, err)
 --- @return boolean
 function module.is_rewriting() return _copy ~= nil end
 
+--- Drops the copy of data.sql in flight and its resume point, whose offsets a
+--- replacement of the file makes false. The pass copies it again.
+function module.forget_rewrite()
+	if _copy then _copy.rewrite.cancel() end
+	forget_copy()
+end
+
+--- Names the files that answer is_ledger_sealed() while no writer has them open.
+--- @param path string db.sqlite of this Mac.
+--- @param ledger string data.sql of this Mac.
+function module.set_closed_cache(path, ledger) _closed_cache, _closed_ledger = path, ledger end
+
+--- The vault data.sql was sealed for, as the cache records it.
+--- @return string|nil
+local function ledger_vault()
+	if SqliteWriter.get_db() then return SqliteWriter.get_meta(LEDGER_VAULT_META) end
+	local recorded = nil
+	if _closed_cache then
+		require("core.fs.adapters.ledger_scrub").with_database(_closed_cache, function(db)
+			for row in db:nrows(Queries.render("meta.get", "native", { key = LEDGER_VAULT_META })) do recorded = row.value end
+		end)
+	end
+	return recorded
+end
+
 --- Whether no stored row of this Mac is left outside the open vault, in the
---- cache and in data.sql alike.
+--- cache and in data.sql alike. With the metrics off no row is added: what the
+--- closed cache recorded stays true, and data.sql itself answers for a cache that
+--- recorded nothing, is gone or cannot be read.
 --- @return boolean
 function module.is_ledger_sealed()
 	local keyring = require("metrics.engine.privacy.vault").keyring()
-	if not keyring or SqliteWriter.get_db() == nil then return false end
+	if not keyring then return false end
 	local _, vault_id = keyring.active()
-	return vault_id ~= nil and SqliteWriter.get_meta(LEDGER_VAULT_META) == vault_id
+	if vault_id == nil then return false end
+	local recorded = ledger_vault()
+	if recorded ~= nil or not _closed_ledger or SqliteWriter.get_db() then return recorded == vault_id end
+	return require("metrics.engine.privacy.ledger_seal").is_sealed(_closed_ledger,
+		function() return SqliteWriter.get_db() == nil end)
 end
 
 return module

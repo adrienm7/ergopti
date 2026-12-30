@@ -37,7 +37,10 @@ class WorkflowEditorHost {
 	/**
 	 * @param {Map} Ports "owner" (WorkflowOwner), "push" (FunctionName, Json)
 	 *   calling window[FunctionName] in the page, "strings" () -> Map,
-	 *   "actions" () -> Array of Map("id", "label"), "menu_items" () -> Array of
+	 *   "actions" () -> Array of Map("id", "label", and "parameter": the kind of
+	 *   value the action takes, if any), "pick_parameter" (Action, Value, Done)
+	 *   asking for that value with the prompt of a binding and calling Done
+	 *   (Value) unless the user cancels, "menu_items" () -> Array of
 	 *   Map("value", "label", "type") (the tray rows, MenuItemRef_TrayChoices), "catalogue_json" () and
 	 *   "vocabulary_json" () -> the shared files' text, "pick_save_file"
 	 *   (DefaultName) and "pick_open_file" (Kind "workflows" or "png") -> a path the
@@ -45,7 +48,7 @@ class WorkflowEditorHost {
 	 *   (Path) -> Buffer or 0, "write_text" (Path, Text) -> Boolean, "close" ().
 	 */
 	__New(Ports) {
-		_WorkflowRequirePorts(Ports, ["push", "strings", "actions", "menu_items", "catalogue_json", "vocabulary_json",
+		_WorkflowRequirePorts(Ports, ["push", "strings", "actions", "pick_parameter", "menu_items", "catalogue_json", "vocabulary_json",
 			"pick_save_file", "pick_open_file", "read_text", "read_bytes", "write_text", "close"], "A workflow editor host")
 		if !(Ports.Get("owner", 0) is WorkflowOwner)
 			throw TypeError("A workflow editor host needs the workflow owner.", -1)
@@ -63,7 +66,7 @@ class WorkflowEditorHost {
 		global JSON_TRUE, JSON_FALSE
 		Approved := Map()
 		for Workflow in Doc["workflows"] {
-			Digest := WorkflowShellDigest(Workflow)
+			Digest := WorkflowShellDigest(Workflow, this.Store.Catalogue)
 			Approved[Workflow["id"]] := Digest != "" && this.Store.Approval(Workflow["id"]) == Digest
 				? JSON_TRUE : JSON_FALSE
 		}
@@ -97,6 +100,7 @@ class WorkflowEditorHost {
 			Approved := this.ApprovedMap(Doc)
 		this.Push("initData", "{" . JsonStringLiteral("actions") . ":" . WorkflowJsonEncode(this.Ports["actions"].Call())
 			. "," . JsonStringLiteral("menu_items") . ":" . WorkflowJsonEncode(this.Ports["menu_items"].Call())
+			. "," . JsonStringLiteral("executable_syntax") . ":" . JsonStringLiteral("windows")
 			. "," . JsonStringLiteral("approved") . ":" . WorkflowJsonEncode(Approved)
 			. "," . JsonStringLiteral("catalogue") . ":" . this.Ports["catalogue_json"].Call()
 			. "," . JsonStringLiteral("doc") . ":" . WorkflowJsonEncode(Doc)
@@ -137,11 +141,11 @@ class WorkflowEditorHost {
 		Workflow := this.Find(Doc, Id)
 		if !IsObject(Workflow) || !WorkflowValidate(Workflow, this.Store.Catalogue, this.Store.Timings)["ok"]
 			return
-		Digest := WorkflowShellDigest(Workflow)
+		Digest := WorkflowShellDigest(Workflow, this.Store.Catalogue)
 		if Digest == ""
 			return
 		this.Store.Approve(Id, Digest)
-		LoggerInfo(WORKFLOW_LOG, "The user approved the shell commands of workflow {1}.", Id)
+		LoggerInfo(WORKFLOW_LOG, "The user approved the commands and programs of workflow {1}.", Id)
 		this.Push("onSaved", Map("ok", JSON_TRUE, "approved", this.ApprovedMap(Doc)))
 	}
 
@@ -174,7 +178,7 @@ class WorkflowEditorHost {
 			return this.Refused("onImported", Result)
 		for Workflow in Doc["workflows"]
 			Workflow["origin"] := "import"
-		LoggerInfo(WORKFLOW_LOG, "Imported {1} workflow(s); their shell steps wait for an approval.", Doc["workflows"].Length)
+		LoggerInfo(WORKFLOW_LOG, "Imported {1} workflow(s); their commands and programs wait for an approval.", Doc["workflows"].Length)
 		this.Push("onImported", Map("ok", JSON_TRUE, "workflows", Doc["workflows"]))
 	}
 
@@ -198,6 +202,17 @@ class WorkflowEditorHost {
 			return this.Push("onImagePicked", Map("ok", JSON_FALSE, "reason", "too_long"))
 		SplitPath(Path, , , , &Stem)
 		this.Push("onImagePicked", Map("ok", JSON_TRUE, "name", Stem, "data", Encoded))
+	}
+
+	; Asks for the value of an action step (Value "" when it has none).
+	PickParameter(Action, Value) {
+		global WORKFLOW_LOG
+		if !(Action is String) || !(Value is String) || GestureActionParameterSpec(Action) == "" {
+			LoggerWarn(WORKFLOW_LOG, "The workflow editor asked for a value no action takes.")
+			return
+		}
+		this.Ports["pick_parameter"].Call(Action, Value,
+			(Picked) => this.Push("onParameterPicked", Map("target", Action, "value", Picked)))
 	}
 
 	/**
@@ -229,6 +244,8 @@ class WorkflowEditorHost {
 				return this.Import()
 			case "pick_image":
 				return this.PickImage()
+			case "pick_parameter":
+				return this.PickParameter(Message.Get("target", 0), Message.Get("value", 0))
 			case "close":
 				this.Owner.AbortAll()
 				return this.Ports["close"].Call()
@@ -257,14 +274,27 @@ _WorkflowEditorStrings() {
 	return Strings
 }
 
-; The parameterless actions this driver runs, for the « Ergopti action » step.
+; The actions this driver runs, each with the kind of value it takes, for the
+; « Ergopti action » step.
 _WorkflowEditorActions() {
 	global GESTURE_ACTION_CATALOGUE, GESTURE_ACTIONS
 	Choices := []
 	for Id, Entry in GESTURE_ACTION_CATALOGUE.Actions
-		if Entry.Parameter == "" && GESTURE_ACTIONS.Has(Id) && Id != "none"
-			Choices.Push(Map("id", Id, "label", t(Entry.LabelKey)))
+		if GESTURE_ACTIONS.Has(Id) && Id != "none" {
+			Choice := Map("id", Id, "label", t(Entry.LabelKey))
+			if Entry.Parameter != ""
+				Choice["parameter"] := Entry.Parameter
+			Choices.Push(Choice)
+		}
 	return Choices
+}
+
+; Asks for the value of a step's action with the prompt of a binding, over the
+; step's own value: nothing is read from or stored in the configuration.
+_WorkflowEditorPickParameter(Action, Value, Done) {
+	Picked := WorkflowStepWithValue(Action, Value, (Binding) => GesturePromptActionParameter(Binding, Action))
+	if (Picked is Map) && Picked["has_value"]
+		Done.Call(Picked["value"])
 }
 
 ; The tray rows a « menu command » step offers, by menu path in tray order.
@@ -306,6 +336,7 @@ _WorkflowEditorPorts(Window) {
 	return Map("owner", WorkflowsInit(),
 		"push", (Name, Json) => Window.Call().Eval("if(window." . Name . ") window." . Name . "(" . Json . ")"),
 		"strings", _WorkflowEditorStrings, "actions", _WorkflowEditorActions,
+		"pick_parameter", _WorkflowEditorPickParameter,
 		"menu_items", _WorkflowEditorMenuItems,
 		"catalogue_json", () => FSReadStrict(_SharedDir . "\" . WorkflowCataloguePath()),
 		"vocabulary_json", SendKeysVocabularyJson,

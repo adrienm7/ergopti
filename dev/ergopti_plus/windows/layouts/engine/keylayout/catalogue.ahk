@@ -624,7 +624,7 @@ _LayoutCatalogueOnInstallIndex(Id, LocalDir, Transport, Bundled, BundledDir, Fin
 		return
 	}
 	; The shipped copy is used only when it IS the file the index describes. A
-	; listed layout with no file here is one the app only downloads (its licence
+	; listed layout with no file here is one the app only downloads (its license
 	; keeps it out of the installer), or a file lost since: the registry serves
 	; the same bytes, as catalogue.lua acquire.
 	Shipped := LayoutCatalogue_Entry(Bundled, Id)

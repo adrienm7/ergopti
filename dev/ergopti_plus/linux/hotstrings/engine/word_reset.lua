@@ -14,7 +14,9 @@
 --- keystroke and follows the same scope (adopt, restore, cleanup ownership).
 --- And the Backspace undo of an expansion: `hotstrings.backspace_restore_enabled`
 --- and `hotstrings.backspace_restore_window_ms`, read on the Backspace that
---- follows each expansion and owned by the same scope.
+--- follows each expansion and owned by the same scope. And the two switches the
+--- keystroke path reads after a character, owned by the same scope:
+--- `hotstrings.magic_key_space_enabled` and `hotstrings.typed_sums_enabled`.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Before them the buffer kept the last word for as long as the user stayed
@@ -59,6 +61,7 @@ local Codec = require("core.text.engine.toml_codec")
 local Preferences = require("hotstrings.engine.matcher.preferences")
 local ConfigOutdated = require("settings.engine.migration.outdated")
 local Engine = require("hotstrings.engine.engine")
+local DelayRules = require("hotstrings.engine.matcher.delay_rules")
 local Monotonic = require("core.logger.engine.monotonic")
 local BackspaceRestore = require("hotstrings.engine.backspace_restore")
 local Reminder = require("hotstrings.engine.matcher.reminder")
@@ -77,13 +80,15 @@ local REMINDER_PATH = KEY.HOTSTRINGS_REMINDER_MODE
 -- The boolean leaves of [hotstrings] this module owns, each a runtime field of
 -- the same name, and the full feature path of each.
 local SWITCHES = { LEAF.CLICK_RESETS_WORD, LEAF.ARROW_RESETS_WORD, LEAF.SHORTCUT_RESETS_WORD, LEAF.TAP_HOLD_RESETS_WORD,
-	LEAF.BACKSPACE_RESTORE_ENABLED }
+	LEAF.BACKSPACE_RESTORE_ENABLED, LEAF.MAGIC_KEY_SPACE_ENABLED, LEAF.TYPED_SUMS_ENABLED }
 local SWITCH_PATH = {
 	[LEAF.CLICK_RESETS_WORD] = KEY.HOTSTRINGS_CLICK_RESETS_WORD,
 	[LEAF.ARROW_RESETS_WORD] = KEY.HOTSTRINGS_ARROW_RESETS_WORD,
 	[LEAF.SHORTCUT_RESETS_WORD] = KEY.HOTSTRINGS_SHORTCUT_RESETS_WORD,
 	[LEAF.TAP_HOLD_RESETS_WORD] = KEY.HOTSTRINGS_TAP_HOLD_RESETS_WORD,
 	[LEAF.BACKSPACE_RESTORE_ENABLED] = KEY.HOTSTRINGS_BACKSPACE_RESTORE_ENABLED,
+	[LEAF.MAGIC_KEY_SPACE_ENABLED] = KEY.HOTSTRINGS_MAGIC_KEY_SPACE_ENABLED,
+	[LEAF.TYPED_SUMS_ENABLED] = KEY.HOTSTRINGS_TYPED_SUMS_ENABLED,
 }
 
 -- The caret keys arrow_resets_word governs, by the hook's control-key name.
@@ -161,7 +166,8 @@ end
 --- @param mark function|nil Cleanup ownership visitor.
 --- @return table settings `{ idle_seconds, cascade_max_arrows, click_resets_word,
 ---   arrow_resets_word, shortcut_resets_word, tap_hold_resets_word,
----   backspace_restore_enabled, backspace_restore_window_ms, reminder_mode }`.
+---   backspace_restore_enabled, backspace_restore_window_ms, magic_key_space_enabled,
+---   typed_sums_enabled, reminder_mode }`.
 local function resolve_settings(document, mark)
 	local section = ConfigOutdated.settings_table(document.hotstrings, { "hotstrings" }, Logger)
 	local idle = section and section.idle_reset_seconds
@@ -169,7 +175,7 @@ local function resolve_settings(document, mark)
 		-- The engine's domain and the shared value schema's declared range.
 		local ValueCheck = require("settings.engine.value_check")
 		local checked = ValueCheck.check_value(ValueCheck.declaration(ValueCheck.KEY.HOTSTRINGS_IDLE_RESET_SECONDS), idle)
-		if not (checked.ok and Engine.valid_idle_reset_seconds(idle)) then
+		if not (checked.ok and DelayRules.valid_idle_reset_seconds(idle)) then
 			ConfigOutdated.report(IDLE_PATH, string.format("the value is refused (%s, %s..%s s)",
 				tostring(checked.reason), tostring(checked.min), tostring(checked.max)), Logger)
 			idle = nil
@@ -177,7 +183,7 @@ local function resolve_settings(document, mark)
 	end
 	if idle == nil then idle = Manifest.default_for(IDLE_PATH)
 	elseif mark then mark(KEY.HOTSTRINGS, LEAF.IDLE_RESET_SECONDS) end
-	assert(Engine.valid_idle_reset_seconds(idle), "the manifest default of idle_reset_seconds must be valid")
+	assert(DelayRules.valid_idle_reset_seconds(idle), "the manifest default of idle_reset_seconds must be valid")
 
 	local arrows = section and section.cascade_max_arrows
 	if arrows ~= nil and not Engine.valid_cascade_max_arrows(arrows) then
@@ -280,7 +286,7 @@ end
 --- @param snapshot table Value returned by snapshot().
 --- @return boolean restored
 function M.restore_configuration(snapshot)
-	if type(snapshot) ~= "table" or not Engine.valid_idle_reset_seconds(snapshot.idle_seconds)
+	if type(snapshot) ~= "table" or not DelayRules.valid_idle_reset_seconds(snapshot.idle_seconds)
 		or not Engine.valid_cascade_max_arrows(snapshot.cascade_max_arrows)
 		or not BackspaceRestore.valid_window_ms(snapshot[RESTORE_WINDOW_FIELD])
 		or not Reminder.is_mode(snapshot[LEAF.REMINDER_MODE]) then return false end
@@ -333,6 +339,16 @@ end
 ---   hold, starts a new word.
 function M.tap_hold_resets_word()
 	return M.current().tap_hold_resets_word
+end
+
+--- @return boolean Whether a space follows a hotstring the magic key expanded.
+function M.magic_key_space_enabled()
+	return M.current()[LEAF.MAGIC_KEY_SPACE_ENABLED]
+end
+
+--- @return boolean Whether « = » typed after a sum writes its result.
+function M.typed_sums_enabled()
+	return M.current()[LEAF.TYPED_SUMS_ENABLED]
 end
 
 --- @return boolean Whether a Backspace right after an expansion undoes it.
@@ -401,7 +417,7 @@ end
 --- @return boolean committed
 function M.set_idle_seconds(seconds)
 	local ValueCheck = require("settings.engine.value_check")
-	if not Engine.valid_idle_reset_seconds(seconds)
+	if not DelayRules.valid_idle_reset_seconds(seconds)
 		or not ValueCheck.check_value(ValueCheck.declaration(ValueCheck.KEY.HOTSTRINGS_IDLE_RESET_SECONDS), seconds).ok then
 		Logger.warn(LOG, "Invalid idle delay '%s' refused.", tostring(seconds))
 		return false
@@ -486,6 +502,32 @@ function M.toggle_backspace_restore_enabled()
 	return M.set_backspace_restore_enabled(not M.backspace_restore_enabled())
 end
 
+--- Sets whether a space follows a hotstring the magic key expanded.
+--- @param enabled boolean
+--- @return boolean committed
+function M.set_magic_key_space_enabled(enabled)
+	return set_switch(LEAF.MAGIC_KEY_SPACE_ENABLED, enabled)
+end
+
+--- Flips the space after a hotstring the magic key expanded.
+--- @return boolean committed
+function M.toggle_magic_key_space_enabled()
+	return M.set_magic_key_space_enabled(not M.magic_key_space_enabled())
+end
+
+--- Sets whether « = » typed after a sum writes its result.
+--- @param enabled boolean
+--- @return boolean committed
+function M.set_typed_sums_enabled(enabled)
+	return set_switch(LEAF.TYPED_SUMS_ENABLED, enabled)
+end
+
+--- Flips the result written after a typed sum.
+--- @return boolean committed
+function M.toggle_typed_sums_enabled()
+	return M.set_typed_sums_enabled(not M.typed_sums_enabled())
+end
+
 --- Sets what a text typed by hand although a hotstring produces it does.
 --- @param mode string "off", "reminder" or "strict".
 --- @return boolean committed
@@ -537,7 +579,7 @@ end
 function M.observe_key(now_ms)
 	local previous = _last_key_ms
 	_last_key_ms = now_ms
-	return Engine.idle_resets_word(previous, now_ms, M.idle_seconds(), Monotonic.resolution_ms())
+	return DelayRules.idle_resets_word(previous, now_ms, M.idle_seconds(), Monotonic.resolution_ms())
 end
 
 --- Forgets the last keystroke time (tests and a restarted input session).

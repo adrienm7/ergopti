@@ -167,10 +167,24 @@ class ConfigRegistryCodec {
 	}
 }
 
+/**
+ * Identity of the parser inside a compiled driver. The build names its commit, and
+ * the size and write time tell two local builds of one commit apart, so the 28 MB
+ * of the executable are not read and hashed at every launch.
+ * @param {String} Path The executable.
+ * @returns {String} SHA-256.
+ */
+_ConfigRegistryExecutableIdentity(Path) {
+	if !_Bundle_IsStamped(BUNDLE_VERSION, "BUNDLE_VERSION") || !_Bundle_IsStamped(BUNDLE_COMMIT, "BUNDLE_COMMIT")
+		return CryptoSha256Bytes(FSReadBytesStrict(Path))
+	return CryptoSha256("executable-v1`n" . A_AhkVersion . "`n" . _Bundle_BuildMarker() . "`n"
+		. FileGetSize(Path) . "`n" . FileGetTime(Path))
+}
+
 /** Includes dirty parser changes and compiled releases in the cache identity. */
 ConfigRegistryCacheCodeIdentity() {
 	if A_IsCompiled
-		return CryptoSha256Bytes(FSReadBytesStrict(A_ScriptFullPath))
+		return _ConfigRegistryExecutableIdentity(A_ScriptFullPath)
 	SplitPath(A_LineFile, , &Directory)
 	Root := Directory . "\..\..\.."
 	Files := [Root . "\settings\engine\migration\migrate.ahk", Root . "\menu\engine\manifest_reader.ahk",

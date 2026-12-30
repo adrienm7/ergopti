@@ -23,6 +23,7 @@
 
 local M = {}
 local json = require("core.text.engine.json")
+local TableUtil = require("core.text.engine.table_util")
 
 -- The adapter capabilities a receipt pins; a reentrant callback that replaces
 -- one of them invalidates every receipt captured before.
@@ -153,11 +154,10 @@ function M.new(options)
 	--- @return table|nil aliases_copy
 	function owned.alias_list(list)
 		if type(list) ~= "table" or getmetatable(list) ~= nil then return nil end
-		local count, seen, copy = 0, {}, {}
-		for index in pairs(list) do
-			if type(index) ~= "number" or index < 1 or index % 1 ~= 0 then return nil end
-			count = count + 1
-		end
+		local seen, copy = {}, {}
+		-- Any key that is not one of 1..count leaves a hole in that range, which
+		-- the loop below refuses.
+		local count = TableUtil.count(list)
 		if count == 0 then return nil end
 		for index = 1, count do
 			local alias = rawget(list, index)
@@ -196,7 +196,7 @@ function M.new(options)
 		local pending = rawget(owner, "pending")
 		local okay = true
 		if pending ~= nil then
-			local called, result = false, nil
+			local called, result
 			if type(pending) == "function" then called, result = pcall(pending) end
 			okay = called and result == false and rawequal(rawget(owner, "pending"), pending)
 		end

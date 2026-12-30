@@ -242,7 +242,6 @@ TimerRestartAfter(Handle, DelaySec) {
 		UserCallback := Handle["UserCallback"]
 		if !HasMethod(UserCallback, "Call")
 			throw TypeError("TimerRestartAfter handle has no callable user callback.")
-		RequeuedFn := Handle.Get("RequeuedFn", 0)
 		if Handle.Has("RequeuedFn") {
 			try _TimerAdapterCancelNative(Handle["RequeuedFn"])
 			catch as Err {
@@ -554,10 +553,7 @@ class _LocalServerModelsTimerNativeAdapter {
 		if !(Period is Integer) || Period > 0
 			throw TypeError("Models timers require cancellation or a negative one-shot period.")
 		TimerRequireDelayMs(Period, "Models timers")
-		if Period == 0
-			SetTimer(Callback, 0)
-		else
-			SetTimer(Callback, -Abs(Period))
+		SetTimer(Callback, -Abs(Period))
 		return true
 	}
 }
@@ -568,10 +564,7 @@ class _LocalServersTimerNativeAdapter {
 		if !(Period is Integer) || Period > 0
 			throw TypeError("Local server queue timers require cancellation or a negative one-shot period.")
 		TimerRequireDelayMs(Period, "Local server queue timers")
-		if Period == 0
-			SetTimer(Callback, 0)
-		else
-			SetTimer(Callback, -Abs(Period))
+		SetTimer(Callback, -Abs(Period))
 		return true
 	}
 }

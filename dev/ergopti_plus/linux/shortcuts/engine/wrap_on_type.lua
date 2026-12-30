@@ -190,11 +190,11 @@ function M.new(opts)
 		local ok, selected = read_primary()
 		if not current(owner, epoch) or ok ~= true or type(selected) ~= "string" or selected == "" then return false end
 		if selected == window then
-			Logger.debug(LOG, "PRIMARY unchanged since the selection window opened — typing '%s'.", char)
+			Logger.debug(LOG, "PRIMARY unchanged since the selection window opened — typing the key (withheld).")
 			return false
 		end
 
-		Logger.debug(LOG, "Wrapping a %d-byte selection in %s…%s.", #selected, left, right)
+		Logger.debug(LOG, "Wrapping a %d-byte selection.", #selected)
 		active = opts.is_active()
 		if not current(owner, epoch) or not active then return false end
 		local publication = {

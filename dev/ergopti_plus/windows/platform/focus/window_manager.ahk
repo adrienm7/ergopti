@@ -309,8 +309,6 @@ class _WMForegroundNative {
 ; exposes HWnd as the foreground postcondition. The thread attachment is always
 ; released, including on Boolean refusal and exceptions.
 WMForceForeground(HWnd, Native := _WMForegroundNative) {
-	ForeThread := 0
-	TargThread := 0
 	Attached := false
 	Success := false
 	try {

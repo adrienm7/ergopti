@@ -15,6 +15,7 @@ local Logger = require("core.logger.engine.shim")
 local TextPrompt = require("core.ui.ui.text_prompt")
 local PrivacyPolicy = require("ai.engine.policy.trigger_policy")
 local LlmBackendRows = require("ai.ui.menu.backend_rows")
+local RowEntries = require("menu.engine.rows.row_entries")
 local COMMAND = require("settings.engine.keys").COMMAND
 local KeyNames = require("platform.input.keycodes.key_names")
 local ok_mm, ManifestMenu = pcall(require, "menu.engine.manifest_menu")
@@ -226,7 +227,7 @@ local function _build_llm(ctx)
 	local group_builders = {}
 
 	-- Inactivity and privacy controls. Unlike the model and generation lists,
-	-- this is one labelled submenu, so the manifest keeps its cross-driver
+	-- this is one labeled submenu, so the manifest keeps its cross-driver
 	-- declared group and this driver supplies only the runtime child contents.
 	group_builders["llm_trigger"] = function()
 		local origin = choice_origin()
@@ -391,13 +392,27 @@ local function _build_llm(ctx)
 		-- The applications the trigger never runs in: the submenu the other two drivers draw.
 		local AppRows = require("apps.ui.menu.exclusion_rows")
 		local exclusion_title = i18n_safe("menu.llm.exclude_from_ai")
+		--- Stores the list, or tells the user that nothing was saved.
+		local function set_exclusions(list)
+			if not ready() then return false end
+			-- The writer names a setting spelled twice itself; an older receipt says nothing of this click.
+			local Writer = require("core.text.engine.toml_codec.writer")
+			Writer.take_case_twin_notice()
+			if TriggerSettings.set_disabled_apps(list) then return true end
+			local named = Writer.take_case_twin_notice() ~= nil
+			local okay, notifier = pcall(require, "platform.system.notifier")
+			if not named and okay and type(notifier.send) == "function" then
+				pcall(notifier.send, i18n_safe("dialog.personal_info.save_failed_title"), { level = "error" })
+			end
+			return false
+		end
 		rows[#rows + 1] = {
 			label = AppRows.caption(#TriggerSettings.disabled_apps(),
 				{ none = "menu.llm.exclude_from_ai", counted = "menu.llm.disabled_in_label" }),
 			disabled = not ready() or nil,
 			items = AppRows.rows({
 				get = TriggerSettings.disabled_apps,
-				set = function(list) return ready() and TriggerSettings.set_disabled_apps(list) end,
+				set = set_exclusions,
 				current = type(llm.get_agent_last_app) == "function" and llm.get_agent_last_app or function() return nil end,
 				prompt = function(title, text, initial, hidden, choices, on_answer)
 					return TextPrompt.ask_async(title, plain_markup(text), initial, hidden, choices, on_answer)
@@ -515,13 +530,13 @@ local function _build_llm(ctx)
 					effective_label = label
 					active_builtin = profile
 				end
-				rows[#rows + 1] = {
+				rows[#rows + 1] = RowEntries.mark({
 					label = label,
 					checked = effective == profile_id,
 					action = function()
 						select_profile(profile_id)
 					end,
-				}
+				}, profile_id)
 			end
 			return rows
 		end
@@ -546,7 +561,7 @@ local function _build_llm(ctx)
 					end
 					return matches == 1
 				end
-				rows[#rows + 1] = {
+				rows[#rows + 1] = RowEntries.mark({
 					label = label,
 					items = ManifestMenu.template_rows("llm_custom_profile_controls", {
 						[require("settings.engine.keys").COMMAND.LLM_PROFILE_USE] = function() return select_profile(profile_id) end,
@@ -580,7 +595,7 @@ local function _build_llm(ctx)
 						end,
 						["llm_custom_profile_ready"] = child_ready,
 					}, {}) or {},
-				}
+				}, profile_id)
 			end
 			return rows
 		end
@@ -946,7 +961,7 @@ local function _build_llm(ctx)
 				i18n_safe("ollama.uninstall.remove_models_button"), i18n_safe("ollama.uninstall.keep_models_button")) == true
 			-- The sequence receives only the four engine functions it calls, not
 			-- the engine itself: the native AI parent route admits the engine
-			-- handle in its reviewed owners alone (tools/lib/menu-native-llm-parent-binding.cjs).
+			-- handle in its reviewed owners alone (tools/lib/menu/menu-native-llm-parent-binding.cjs).
 			local engine = {
 				runtime_pending = llm.runtime_pending,
 				get_cached_models_status = llm.get_cached_models_status,
@@ -1004,7 +1019,7 @@ local function _build_llm(ctx)
 		})
 		if not row then return {} end
 		-- The button stays enabled when config.toml refuses writes: the page it
-		-- opens greys every backend with that cause, as on Windows and macOS.
+		-- opens grays every backend with that cause, as on Windows and macOS.
 		return { row }
 	end
 
@@ -1190,9 +1205,9 @@ local function _build_llm(ctx)
 		return type(llm.toggle) == "function" and Preferences.admit() == true
 			and (not paused or (type(llm.is_enabled) == "function" and llm.is_enabled() == true))
 	end
-	-- The AI rows that write config.toml: greyed, and their retained clicks
+	-- The AI rows that write config.toml: grayed, and their retained clicks
 	-- refused, while paused or while the configuration refuses writes.
-	-- A pause does not grey them: a pause stops typing, not configuration (EDD-1).
+	-- A pause does not gray them: a pause stops typing, not configuration (EDD-1).
 	local function scope_ready()
 		return Preferences.admit() == true
 	end
@@ -1206,7 +1221,7 @@ local function _build_llm(ctx)
 	end
 	-- The restore alone: the AI menu's clear row was retired.
 	llm_ctx.commands[require("settings.engine.keys").COMMAND.SCOPE_RESTORE] = function()
-		-- A retained row rechecks what greyed it when it was built.
+		-- A retained row rechecks what grayed it when it was built.
 		if not scope_ready() then
 			Logger.warn(LOG, "AI settings restore refused: the configuration is protected from writes.")
 			return false
@@ -1226,7 +1241,7 @@ local function _build_llm(ctx)
 	llm_ctx.state_getters = {}
 	for key, value in pairs(ctx.state_getters or {}) do llm_ctx.state_getters[key] = value end
 	llm_ctx.state_getters["llm_enabled"] = function() return enabled end
-	-- The same source/scope admission greys the row and fences retained clicks.
+	-- The same source/scope admission grays the row and fences retained clicks.
 	llm_ctx.state_getters["llm_toggle_ready"] = toggle_ready
 	llm_ctx.state_getters["llm_scope_ready"] = scope_ready
 	llm_ctx.state_getters["config_newer_schema"] = newer_schema

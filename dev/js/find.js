@@ -15,6 +15,8 @@
  * 2. Case, accents and the kind of apostrophe do not matter, and an asterisk
  *    finds the ★ key, which few keyboards have.
  * 3. An entry whose abbreviation starts with the search comes first.
+ * 4. A row of the page may lead somewhere: its link comes with it to the results. It may
+ *    also hold words to be found by that it does not show (data-find).
  * ==============================================================================
  */
 
@@ -44,7 +46,12 @@ function plain(text) {
 async function cells() {
 	if (!words.source) {
 		const rows = lists.flatMap((list) => [...list.querySelectorAll('tbody tr')]);
-		return rows.map((row) => [...row.cells].map((cell) => cell.textContent));
+		return rows.map((row) =>
+			Object.assign(
+				[...row.cells].map((cell) => cell.textContent),
+				{ href: row.cells[0].firstElementChild?.href, more: row.dataset?.find ?? '' }
+			)
+		);
 	}
 	const answer = await fetch(words.source);
 	if (!answer.ok) throw new Error(`${answer.url}: ${answer.status}`);
@@ -53,9 +60,19 @@ async function cells() {
 
 /** Every entry with its two compared texts, read once. */
 function entries() {
-	index ??= cells().then((rows) =>
-		rows.map((row) => ({ row, typed: plain(row[0]), written: plain(row[1]) }))
-	);
+	index ??= cells()
+		.then((rows) =>
+			rows.map((row) => ({
+				row,
+				typed: plain(row[0]),
+				written: plain(`${row[1]} ${row.more ?? ''}`)
+			}))
+		)
+		.catch((error) => {
+			// The next letter asks for the file again.
+			index = undefined;
+			throw error;
+		});
 	return index;
 }
 
@@ -70,11 +87,16 @@ function matches(all, query) {
 }
 
 /** A row of the results. */
-function drawn({ row: [typed, written] }) {
+function drawn({ row: entry }) {
+	const [typed, written] = entry;
 	const row = document.createElement('tr');
-	const code = document.createElement('code');
-	code.textContent = typed;
-	row.insertCell().append(code);
+	const first = row.insertCell();
+	if (entry.href) {
+		const link = first.appendChild(document.createElement('a'));
+		link.href = entry.href;
+		link.textContent = typed;
+	} else if (words.plain) first.textContent = typed;
+	else first.appendChild(document.createElement('code')).textContent = typed;
 	row.insertCell().textContent = written;
 	return row;
 }
@@ -98,15 +120,15 @@ async function find() {
 		results.tBodies[0].replaceChildren(...found.slice(0, SHOWN).map(drawn));
 		status.textContent = query ? summary(found.length) : '';
 	} catch (error) {
-		// The next letter asks for the file again.
-		index = undefined;
-		status.textContent = words.failed;
 		console.error('[find] The list did not come:', error);
+		// A newer search has its own answer on the page.
+		if (search === latest) status.textContent = words.failed;
 	}
 }
 
 // The entries are read when the visitor comes to the field, so the first letter does not wait.
-field.addEventListener('focus', () => entries().catch(() => (index = undefined)), { once: true });
+// A failure here is not said: the first letter asks again, and says its own.
+field.addEventListener('focus', () => entries().catch(() => {}), { once: true });
 field.addEventListener('input', find);
 finder.querySelector('ul').addEventListener('click', ({ target }) => {
 	if (!target.matches('button')) return;

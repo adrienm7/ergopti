@@ -75,6 +75,9 @@ _TestLegacyRenameReplaysOneOneUpdate() {
 		AssertFalse(Approval.Values.Has("ErgoptiPlus.lnk"), "the former approval value is removed")
 		AssertEqual(StrLower(NewExe), StrLower(_LERShortcutTarget(Root . "\startup\My Ergopti.lnk").Target),
 			"a login shortcut the user named keeps its name and starts Ergoptia.exe")
+		; startup-shortcut-product-name: it read « Ergopti login startup » after an update
+		FileGetShortcut(Root . "\startup\My Ergopti.lnk", , , , &Description)
+		AssertEqual(StartupShortcutDescription(), Description, "a retargeted login shortcut is described by the product name")
 		AssertEqual(StrLower(Other), StrLower(_LERShortcutTarget(Root . "\startup\Other.lnk").Target),
 			"a foreign shortcut is left alone")
 

@@ -38,6 +38,7 @@ local TrayMenu      = require("tray.adapters.menu")
 local MenuWindow    = require("tray.adapters.menu_window")
 local BadgeMeasure  = require("menu.ui.builder.badge_measure")
 local MenubarLogo   = require("menu.ui.menubar_logo")
+local AccessibilityRows = require("menu.ui.builder.accessibility_rows")
 local Paths         = require("core.fs.engine.paths")
 local Storage      = require("core.fs.adapters.storage")
 local TimerScheduler = require("core.events.timer_scheduler")
@@ -56,7 +57,6 @@ local LogOpeners = require("diagnostics.ui.log_openers")
 local ShellRunner = require("core.process.adapters.shell_runner")
 
 local LOG = "menu"
-local load_errors = {}
 
 -- Delay before applying the user's "resume" keyboard layout at startup / reload.
 -- The script boots in the active (non-paused) state, so the resume layout should
@@ -93,7 +93,6 @@ local function safe_require(module_id, label)
 	local ok, mod_or_err = pcall(require, module_id)
 	if not ok then
 		local err_msg = tostring(mod_or_err)
-		load_errors[module_id] = err_msg
 		Logger.error(LOG, string.format("Failed to load \"%s\" (%s): %s.", tostring(label), tostring(module_id), err_msg))
 		return nil
 	end
@@ -347,7 +346,8 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	local function update_icon(custom_text)
 		custom_text = custom_text or _status_text
 		local shortcuts = core_mods.shortcuts_mod
-		local paused    = shortcuts and type(shortcuts.is_paused) == "function" and shortcuts.is_paused() or false
+		-- No event tap runs without the Accessibility permission: the paused logo, and a tooltip saying why.
+		local paused    = AccessibilityRows.is_waiting() or shortcuts and type(shortcuts.is_paused) == "function" and shortcuts.is_paused() or false
 
 		-- config.toml [ui] menubar_icon, merged into the menu state. A value the
 		-- manifest does not list is reported once and drawn as its default.
@@ -379,7 +379,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 
 		-- The tooltip names the item for VoiceOver, paused or not, and says
 		-- when the logo file is missing.
-		local tooltip = _status_tooltip or i18n.get(MenubarLogo.tooltip_key(paused, missing_logo ~= nil))
+		local tooltip = _status_tooltip or (missing_logo == nil and AccessibilityRows.tooltip()) or i18n.get(MenubarLogo.tooltip_key(paused, missing_logo ~= nil))
 		local icon_key = tostring(variant) .. "|" .. tostring(paused) .. "|" .. tostring(tooltip)
 		if custom_text == nil and icon_key == _last_icon_key then return end
 		_last_icon_key = (custom_text == nil) and icon_key or nil
@@ -392,7 +392,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		if missing_logo then
 			if not _missing_logos_reported[missing_logo] then
 				_missing_logos_reported[missing_logo] = true
-				Logger.error(LOG, "Menu-bar logo '%s' is missing; the warning sign is drawn instead. Reinstall Ergopti+.",
+				Logger.error(LOG, "Menu-bar logo '%s' is missing; the warning sign is drawn instead. Reinstall Ergoptia.",
 					missing_logo)
 			end
 		else
@@ -600,7 +600,6 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	for slot in pairs(gestures_core_mod and gestures_core_mod.DEFAULT_GESTURES or {}) do
 		if not global_gesture_slot_set[slot] then
 			global_gesture_slots[#global_gesture_slots + 1] = slot
-			global_gesture_slot_set[slot] = true
 		end
 	end
 	table.sort(global_gesture_slots)
@@ -1153,6 +1152,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		return accepted
 	end
 
+	local await_quit = QuitAdmission.single_wait()
 	--- Quits as the menu row asks, whatever asked for it.
 	--- @return boolean started True when the quit started or waits.
 	local function quit_from_menu()
@@ -1185,7 +1185,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		end
 		local pending_kind = TerminationCoordinator.pending_kind
 		local started = false
-		local state = QuitAdmission.await({
+		local state = await_quit({
 			facts = function()
 				local kind = pending_kind()
 				return {
@@ -1878,6 +1878,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	end
 
 	ctx.updateMenu   = updateMenu
+	AccessibilityRows.follow(updateMenu)
 	ctx.refresh_icon = function() pcall(update_icon) end
 	-- About's check row completes a release whose restart was refused.
 	require("updater.ui.changelog").set_pending_install_observer(updateMenu)
@@ -1921,9 +1922,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	end
 
 	local function rebuild_menu_cache()
-		require("onboarding.ui.menu_start_at_login").request("status", function()
-			if type(updateMenu) == "function" then updateMenu() end
-		end)
+		require("onboarding.ui.menu_start_at_login").request("status", updateMenu)
 		local t0 = hs.timer.secondsSinceEpoch()
 		local ok_b, items = pcall(Builder.generate, ctx, menu_mods, actions)
 		local elapsed_ms = (hs.timer.secondsSinceEpoch() - t0) * 1000
@@ -2007,7 +2006,10 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 		_menu_refresh_timer = hs.timer.doAfter(MENU_REFRESH_COALESCE_SEC, function()
 			_menu_refresh_timer = nil
 			Logger.debug(LOG, "Menu refresh requested by %s.", requester)
-			pcall(refresh_menu_now)
+			local refreshed, reason = pcall(refresh_menu_now)
+			if not refreshed then
+				Logger.error(LOG, "Menu refresh failed; the previous menu stays: %s.", tostring(reason))
+			end
 		end)
 	end
 
@@ -2053,9 +2055,7 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	-- by that build, an enabled login item flipped the baked state and forced a
 	-- second full rebuild at every boot (two 0.5 to 0.6 s holds on the Mac, 23:34).
 	-- Before priming its answer only marks the menu dirty.
-	require("onboarding.ui.menu_start_at_login").request("status", function()
-		if type(updateMenu) == "function" then updateMenu() end
-	end)
+	require("onboarding.ui.menu_start_at_login").request("status", updateMenu)
 
 	-- Warm the expensive menu-discovery caches off the boot path so the FIRST
 	-- click renders instantly. Without this, building the keyboard-layout and
@@ -2177,15 +2177,13 @@ function M.start(base_dir, hotfiles, gestures, keymap, dynamic_hotstrings, modul
 	M._layout_sources_cache = require("layouts.engine.registry.sources_cache").start({
 		LayoutInstall.SYSTEM_LAYOUTS_DIR, LayoutInstall.USER_LAYOUTS_DIR })
 
-	M._theme_watcher = MenuWatchers.start_theme_watcher(function()
-		-- updateMenu refreshes the icon itself, so the bare call was the same double
-		-- render as the pause listener's. And the icon does not depend on the system
-		-- theme in the first place: the variant is chosen from `paused` alone and it
-		-- is pushed with setIcon(icon, false) — the non-template form, so macOS never
-		-- re-tints it for light or dark either. What a theme change actually needs is
-		-- the menu rebuild below.
-		if type(updateMenu) == "function" then updateMenu() end
-	end)
+	-- updateMenu refreshes the icon itself, so the bare call was the same double
+	-- render as the pause listener's. And the icon does not depend on the system
+	-- theme in the first place: the variant is chosen from `paused` alone and it
+	-- is pushed with setIcon(icon, false) — the non-template form, so macOS never
+	-- re-tints it for light or dark either. What a theme change actually needs is
+	-- the menu rebuild below.
+	M._theme_watcher = MenuWatchers.start_theme_watcher(updateMenu)
 
 	-- No "script ready" notification: boot is now ~1 s (like the AHK driver), so a
 	-- per-launch banner is pure noise. Notifications are reserved for things the

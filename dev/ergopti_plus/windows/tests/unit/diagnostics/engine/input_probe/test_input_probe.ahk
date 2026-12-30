@@ -258,6 +258,8 @@ Test("input probe: every text the checks show exists in English", _IPT_EveryShow
 
 #Include test_clipboard_owner.ahk
 
+#Include test_input_probe_flow.ahk
+
 
 _IPTest_RefuseHookRemoval(Hook) {
 	throw Error("simulated native removal failure")

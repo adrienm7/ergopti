@@ -24,10 +24,13 @@ local text_utils    = require("core.text.engine.utils")
 local FileSystem    = require("core.fs.adapters.file_system")
 local KeyState      = require("platform.input.key_state")
 local SyntheticInput = require("platform.input.synthetic_input")
+local PointerCatalogue = require("shortcuts.engine.actions.pointer_actions")
+local WindowActions = require("gestures.engine.window_actions")
 local Clipboard     = require("clipboard.adapters.clipboard")
 local ClipboardBorrowers = require("clipboard.borrowers")
 local TerminationCoordinator = require("core.lifecycle.engine.shutdown.termination_coordinator")
 local Click         = require("gestures.engine.actions_click")
+local SearchTimers  = require("gestures.adapters.search_timers")
 local Sticky        = require("gestures.engine.sticky_modifiers")
 local AuxOwner      = require("gestures.engine.actions_aux_owner")
 local ScreenshotSave = require("shortcuts.engine.actions.screenshot_save")
@@ -36,6 +39,7 @@ local DesktopNavigation = require("keyboard.engine.desktop_navigation")
 local SendInput     = require("platform.input.send_input")
 local ProgramParameter = require("settings.engine.program_parameter")
 local UserActionParameter = require("shortcuts.engine.actions.user_action_parameter")
+local StepValue = require("shortcuts.engine.workflows.step_value")
 local _program_revision = 0
 local _program_parameters_owned = false
 local PromptAction  = require("ai.engine.prediction.prompt_action")
@@ -190,22 +194,6 @@ local function sysKey(key)
 	local down_posted = post_phase(true)
 	local up_posted = post_phase(false)
 	return down_posted and up_posted
-end
-
-local function apply_focused_window_action(label, callback)
-	local focused, window_or_error = xpcall(hs.window.focusedWindow, debug.traceback)
-	if not focused then
-		Logger.error(LOG, "%s focused-window lookup failed: %s.",
-			label, tostring(window_or_error))
-		return false
-	end
-	if window_or_error == nil or window_or_error == false then return false end
-	local applied, result = xpcall(callback, debug.traceback, window_or_error)
-	if not applied or result == nil or result == false then
-		Logger.error(LOG, "%s was refused: %s.", label, tostring(result))
-		return false
-	end
-	return true
 end
 
 --- Simulates a keystroke with optional modifiers.
@@ -482,7 +470,7 @@ function M.trigger_lookup(explicit_parent)
 			tostring(position_or_error))
 		return false
 	end
-	if not aux_admission_open(parent) then
+	if not aux_admission_open(parent) or operation.authorized ~= true then
 		cleanup_lookup_operation(parent)
 		return false
 	end
@@ -496,19 +484,20 @@ function M.trigger_lookup(explicit_parent)
 			tostring(event_types_or_error))
 		return false
 	end
+	operation.boundary_active = true -- A re-entrant cleanup waits for both events
 	local down_event, down_error = construct_lookup_mouse_event(
 		event_types_or_error.rightMouseDown, position_or_error, parent, "down")
 	operation.down_event = down_event
 	local up_event, up_error = construct_lookup_mouse_event(
 		event_types_or_error.rightMouseUp, position_or_error, parent, "up")
-	operation.up_event = up_event
+	operation.up_event, operation.boundary_active = up_event, false
 	if down_event == nil or up_event == nil then
 		cleanup_lookup_operation(parent)
 		Logger.error(LOG, "Dictionary lookup mouse event construction failed: %s / %s.",
 			tostring(down_error), tostring(up_error))
 		return false
 	end
-	if not aux_admission_open(parent) then
+	if not aux_admission_open(parent) or operation.authorized ~= true then
 		cleanup_lookup_operation(parent)
 		return false
 	end
@@ -834,6 +823,8 @@ local function native_switcher_publication(binding)
 		assignment_method = assignment_owner and assignment_owner.capture_action_delivery_guard
 		if type(assignment_method) ~= "function" then return nil end
 		assignment = assignment_method(binding, "system_app_switcher")
+	elseif binding == StepValue.BINDING then
+		assignment = function() return _state == state end
 	elseif state and state.ga and state.ga[binding] == "system_app_switcher" then
 		local actions = state.ga
 		assignment = function() return _state == state and state.ga == actions and actions[binding] == "system_app_switcher" end
@@ -1085,20 +1076,21 @@ sg("sticky_altgr_shift",       function() arm_sticky({ "alt", "shift" }) end)
 sg("win_app_prev",        function() return switch_application_window(-1) end)
 sg("win_app_next",        function() return switch_application_window(1) end)
 sg("snap_left",              function()
-	return apply_focused_window_action("Snap left", function(win)
+	return WindowActions.apply("Snap left", function(win)
 		return win:moveToUnit(hs.layout.left50)
 	end)
 end)
 sg("snap_right",             function()
-	return apply_focused_window_action("Snap right", function(win)
+	return WindowActions.apply("Snap right", function(win)
 		return win:moveToUnit(hs.layout.right50)
 	end)
 end)
 sg("maximize",                     function()
-	return apply_focused_window_action("Maximize", function(win)
+	return WindowActions.apply("Maximize", function(win)
 		return win:maximize()
 	end)
 end)
+for window_action, run in pairs(WindowActions.ACTIONS) do sg(window_action, run) end
 sg("space_prev",             function() space_step(DesktopNavigation.PREVIOUS) end)
 sg("space_next",               function() space_step(DesktopNavigation.NEXT) end)
 sg("space_prev_wrap",        function() return wrapping_space_step(DesktopNavigation.PREVIOUS) end)
@@ -1539,6 +1531,19 @@ local SYSTEM_ACTIONS = {
 for _, system_action in ipairs(SYSTEM_ACTIONS) do
 	sg(system_action, owner_action("gestures.engine.system_actions", system_action))
 end
+for _, id in ipairs({ "sleep_computer", "log_out", "restart_computer", "shut_down", "open_task_manager", "wifi_toggle" }) do
+	sg(id, owner_action("gestures.engine.session_actions", id))
+end
+for _, id in ipairs({ "speak_selection", "hidden_files_toggle" }) do
+	sg(id, owner_action("gestures.engine.speech_actions", id))
+end
+-- Clicks and wheel turns where the pointer is (gestures/engine/pointer_actions.lua).
+for pointer_id in pairs(PointerCatalogue.ACTIONS) do
+	sg(pointer_id, function()
+		return require("gestures.engine.pointer_actions").run(pointer_id,
+			{ note_click = function() require("hotstrings.engine.expander").note_click() end })
+	end)
+end
 -- The application is the binding's own parameter, as for open_url.
 sg("run_program", function(binding) return M.run_program(binding) end)
 sg("open_app", function(binding)
@@ -1717,10 +1722,7 @@ local _search_result_receipt = nil
 local _search_capture_generation = 0
 local _search_recovery_only = false
 local _search_capture_authorized = false
-local _search_capture_timer = nil
-local _search_restore_retry_timer = nil
-local _search_capture_timer_parent = nil
-local _search_restore_retry_timer_parent = nil
+local _search_timers = SearchTimers.new(Logger, LOG)
 local _search_deferred_retry_armed = false
 local _search_mutation_depth = 0
 local _search_cleanup_requested = false
@@ -1734,61 +1736,12 @@ local function search_capture_is_current(parent, generation)
 		and aux_admission_open(parent)
 end
 
---- Returns the exact timer currently owned by one search slot.
---- @param slot string `capture` or `restore`.
---- @return table|userdata|nil handle
-local function get_search_timer(slot)
-	return slot == "capture" and _search_capture_timer or _search_restore_retry_timer
-end
-
-local function get_search_timer_parent(slot)
-	return slot == "capture"
-		and _search_capture_timer_parent or _search_restore_retry_timer_parent
-end
-
---- Publishes one exact timer into its search slot.
---- @param slot string `capture` or `restore`.
---- @param handle table|userdata|nil Native timer handle.
-local function set_search_timer(slot, handle, parent)
-	if slot == "capture" then
-		_search_capture_timer = handle
-		_search_capture_timer_parent = handle and parent or nil
-	else
-		_search_restore_retry_timer = handle
-		_search_restore_retry_timer_parent = handle and parent or nil
-	end
-end
-
---- Stops one exact timer without clearing a refused cleanup capability.
---- @param slot string `capture` or `restore`.
---- @return boolean settled
-local function stop_search_timer(slot, parent)
-	local handle = get_search_timer(slot)
-	if handle == nil then return true end
-	if parent ~= nil and get_search_timer_parent(slot) ~= parent then return true end
-	local ok_method, stop_method = pcall(function() return handle.stop end)
-	if not ok_method or type(stop_method) ~= "function" then
-		Logger.error(LOG, "search_web %s timer has no readable stop method.", slot)
-		return false
-	end
-	local ok_stop, stop_result = xpcall(function()
-		return stop_method(handle)
-	end, debug.traceback)
-	if not ok_stop or stop_result == nil or stop_result == false then
-		Logger.error(LOG, "search_web %s timer stop refused; exact handle retained: %s.",
-			slot, tostring(stop_result))
-		return false
-	end
-	if get_search_timer(slot) == handle then set_search_timer(slot, nil, nil) end
-	return true
-end
-
 local function release_search_clipboard(generation)
 	if generation ~= _search_capture_generation then return end
 	if _search_dispatch and _search_dispatch.pending then return false, "search transaction retirement pending" end
 	local parent = _search_parent
-	local capture_stopped = stop_search_timer("capture", parent)
-	local restore_stopped = stop_search_timer("restore", parent)
+	local capture_stopped = _search_timers:stop("capture", parent)
+	local restore_stopped = _search_timers:stop("restore", parent)
 	if not capture_stopped or not restore_stopped then
 		return false, "search timer cleanup pending"
 	end
@@ -1866,49 +1819,23 @@ local function restore_search_clipboard(generation)
 	return settled, detail, outcome
 end
 
+--- Arms one search timer that acts only while its search still wants it.
 local function arm_search_timer(slot, delay, label, generation, parent, callback)
-	if stop_search_timer(slot, parent) ~= true then
-		return false, "predecessor timer cleanup pending"
-	end
-	local handle = nil
-	local installing = true
-	local callback_ran = false
-	local ok_timer, timer_or_error = pcall(hs.timer.doAfter, delay, function()
-		callback_ran = true
-		if installing then return end
-		if get_search_timer(slot) ~= handle then return end
-		if get_search_timer_parent(slot) ~= parent then return end
-		-- Delivery is exact terminal proof for this one-shot even after the
-		-- logical search generation has been revoked. Retire the native slot
-		-- before applying the business fence so a later PAUSE retry does not
-		-- signal an already-terminal handle again.
-		set_search_timer(slot, nil, nil)
-		if generation ~= _search_capture_generation then return end
-		if slot == "capture" and not search_capture_is_current(parent, generation) then return end
-		local ok_callback, callback_error = xpcall(callback, debug.traceback)
-		if not ok_callback then
-			Logger.error(LOG, "search_web %s callback failed: %s.", label, tostring(callback_error))
-			_search_recovery_only = true
-		end
-	end)
-	installing = false
-	handle = ok_timer and timer_or_error or nil
-	if handle ~= nil and handle ~= false then set_search_timer(slot, handle, parent) end
-	if not ok_timer or timer_or_error == nil or timer_or_error == false or callback_ran then
-		stop_search_timer(slot, parent)
-		return false, ok_timer and (callback_ran and "timer fired during installation"
-			or "hs.timer.doAfter returned no handle") or timer_or_error
-	end
-	if slot == "capture" and not search_capture_is_current(parent, generation) then
-		stop_search_timer(slot, parent)
-		return false, "search capture superseded during timer acquisition"
-	end
-	return true
+	return _search_timers:arm({
+		slot = slot, parent = parent, delay = delay, label = label, callback = callback,
+		is_current = function()
+			if slot == "capture" then return search_capture_is_current(parent, generation) end
+			return generation == _search_capture_generation
+		end,
+		on_raised = function()
+			if generation == _search_capture_generation then _search_recovery_only = true end
+		end,
+	})
 end
 
 local queue_search_restore_retry
 queue_search_restore_retry = function(generation)
-	if _search_restore_retry_timer or _search_deferred_retry_armed then return true end
+	if _search_timers:holds("restore") or _search_deferred_retry_armed then return true end
 	local function attempt_restore()
 			local restored, restore_error = restore_search_clipboard(generation)
 			if restored or generation ~= _search_capture_generation then return end
@@ -1966,9 +1893,14 @@ local function start_search_dispatch(generation, parent, callback)
 	local function failed(detail)
 		if not owns_dispatch() then return end
 		_search_capture_authorized = false
-		stop_search_timer("capture", parent)
+		_search_timers:stop("capture", parent)
 		local restored, restore_error = restore_search_clipboard(generation)
-		if not restored then _search_recovery_only = true; queue_search_restore_retry(generation) end
+		-- A pause inside that stop has already ended this search: the flag would then
+		-- make the next one look failed, and a second gesture would cancel it
+		if not restored and generation == _search_capture_generation then
+			_search_recovery_only = true
+			queue_search_restore_retry(generation)
+		end
 		Logger.error(LOG, "search_web copy transaction failed: %s (restore=%s).", tostring(detail), tostring(restore_error))
 	end
 	local function arm(delay)
@@ -2026,8 +1958,8 @@ local function cleanup_search_capture(parent)
 	local scope_id = type(parent) == "string" and parent ~= ""
 		and parent or GESTURE_ACTION_PARENT
 	if not _search_capture_in_flight or _search_parent ~= scope_id then
-		local capture_stopped = stop_search_timer("capture", scope_id)
-		local restore_stopped = stop_search_timer("restore", scope_id)
+		local capture_stopped = _search_timers:stop("capture", scope_id)
+		local restore_stopped = _search_timers:stop("restore", scope_id)
 		return capture_stopped == true and restore_stopped == true
 	end
 	-- Fence browser publication before crossing fallible timer/clipboard cleanup.
@@ -2144,7 +2076,7 @@ sg("search_web", function(binding)
 		local restored, restore_error, restore_outcome = restore_search_clipboard(my_generation)
 		if restore_outcome == "revoked" then return end
 		if not restored then
-			_search_recovery_only = true
+			if my_generation == _search_capture_generation then _search_recovery_only = true end
 			Logger.error(LOG, "search_web clipboard restore refused; ownership retained: %s.",
 				tostring(restore_error))
 			if not search_capture_is_current(parent, my_generation) then return end
@@ -2182,9 +2114,9 @@ sg("search_web", function(binding)
 		return
 	end
 	if not search_capture_is_current(parent, my_generation) then
-		stop_search_timer("capture", parent)
 		if _search_capture_in_flight and _search_parent == parent
 			and _search_capture_generation == my_generation then
+			_search_timers:stop("capture", parent) -- Never the timer of a successor
 			_search_capture_authorized = false
 			local restored, restore_error = restore_search_clipboard(my_generation)
 			if not restored then
@@ -2333,10 +2265,10 @@ function M.resume_after_cleanup(parent)
 		-- dispatch from cleanup observes the closed composite fence as well.
 		if lifecycle.transition == attempt then
 			lifecycle.transition = nil
-			lifecycle.admission_open = false
 			lifecycle.epoch = lifecycle.epoch + 1
 		end
 		for index = #attempted, 1, -1 do
+			if lifecycle.admission_open then return false end -- The children of a later resume
 			call_scoped_child(attempted[index], "pause", scope_id)
 		end
 		return false
@@ -2486,7 +2418,7 @@ sg("open_console",                        function() return require("diagnostics
 local _modifier_chords_json = Paths.shared("shortcuts/data/actions/modifier_chords.json")
 
 -- The macOS action catalogue, generated from _shared/shortcuts/data/actions/actions.toml
--- by tools/codegen/codegen-action-catalogue.cjs and already filtered to this
+-- by tools/codegen/actions/codegen-action-catalogue.cjs and already filtered to this
 -- platform: picker order, heading levels and locale keys, per-action metadata
 -- and the Karabiner aliases. It replaces a hand-written line reader that only
 -- understood `key = "string"` and stored anything else as a raw string without
@@ -2779,6 +2711,7 @@ function M.llm_language_choices()
 end
 
 function M.get_action_parameter(binding, action)
+	if binding == StepValue.BINDING then return StepValue.read(action) end
 	if type(binding) == "string" and (binding:sub(1, 9) == "tap_key__" or binding:sub(1, 10) == "keyboard__" or binding:sub(1, 8) == "script__") then
 		local fits, reason = M.action_parameter_binding_fits(binding)
 		if fits == false then
@@ -2794,7 +2727,7 @@ end
 
 --- Identifies existing executable binding families without inventing another invoker.
 function M.program_binding_supported(binding)
-	return type(binding) == "string" and ((type(_state) == "table" and type(_state.ga) == "table"
+	return type(binding) == "string" and (binding == StepValue.BINDING or (type(_state) == "table" and type(_state.ga) == "table"
 		and _state.ga[binding] ~= nil) or binding:match("^keyboard__.+$") ~= nil
 		or binding:match("^script__.+$") ~= nil or binding:match("^tap_key__.+$") ~= nil)
 end
@@ -2837,6 +2770,8 @@ function M.run_program(binding)
 		local parsed = ProgramParameter.parse(scalar, "posix")
 		if not parsed then return false end
 		local function binding_action()
+			-- A workflow step names its action itself: it has no slot, so no section.
+			if binding == StepValue.BINDING then return "run_program" end
 			if type(_state.ga) == "table" and _state.ga[binding] ~= nil then
 				return _state.ga[binding], "gestures", binding
 			end
@@ -2868,13 +2803,13 @@ function M.run_program(binding)
 		local parameters = type(config.gestures) == "table" and config.gestures.action_parameters
 		local actions = section == "gestures" and config.gestures
 			or type(config.shortcuts) == "table" and config.shortcuts[section]
-		if type(actions) ~= "table" or actions[id] ~= "run_program" or type(parameters) ~= "table"
-			or parameters[parameter_key(binding, "run_program")] ~= scalar then return false end
+		if section ~= nil and (type(actions) ~= "table" or actions[id] ~= "run_program" or type(parameters) ~= "table"
+			or parameters[parameter_key(binding, "run_program")] ~= scalar) then return false end
 		local revision = _program_revision
 		local function admitted()
 			if not program_admission_open() or not aux_admission_open(parent) or revision ~= _program_revision
 				or ConfigPaths.get("ConfigTomlPath") ~= path
-				or M.get_action_parameter(binding, "run_program") ~= scalar
+				or section ~= nil and M.get_action_parameter(binding, "run_program") ~= scalar
 				or binding_action() ~= "run_program"
 				or Preferences.source_matches(source, Preferences.source_snapshot(path)) ~= true then return false end
 			local current, current_status = FileSystem.read_with_status(path)

@@ -409,7 +409,7 @@ local function split_shortcuts(body, canonical, copies)
 				if map.stop == nil then fail("keyMap index " .. copy.index .. " is not in the text") end
 				local original = body:sub(map.start, map.stop - 1)
 				local list = maps[id]
-				list[#list + 1] = "\n    " .. original:gsub('^([^>]-%sindex%s*=%s*)"[^"]*"', '%1"' .. index .. '"', 1)
+				list[#list + 1] = "\n    " .. original:gsub("^([^>]-%sindex%s*=%s*)([\"'])[^\"']*%2", '%1"' .. index .. '"', 1)
 			end
 		end
 		for _, press in ipairs(copy.presses) do

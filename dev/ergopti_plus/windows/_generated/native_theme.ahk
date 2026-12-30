@@ -3,7 +3,7 @@
 ; DO NOT EDIT BY HAND: run `npm run gen` to refresh.
 #Requires AutoHotkey v2.0
 
-; The ordered palette of the hotstrings settings window, the 14 colours the three drivers offer.
+; The ordered palette of the hotstrings settings window, the 14 colors the three drivers offer.
 ; @returns {Array} Maps { Name, I18n, Hex }, in the order of the source.
 NativeThemeHotstringPalette() {
 	return [

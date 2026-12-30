@@ -44,11 +44,11 @@
 
 
 
-; ======================================
-; ======================================
+; =======================================
+; =======================================
 ; ======= 1/ The tap-dance fields =======
-; ======================================
-; ======================================
+; =======================================
+; =======================================
 
 ; The fields are the loader's (TapDanceTapFields, TapDanceHoldFields in
 ; loader.ahk), read at run time so their include order does not matter. A
@@ -70,11 +70,11 @@ TapDanceSupports(KeyId) => _TapDanceKeyNames().Has(KeyId)
 
 
 
-; =====================================
-; =====================================
-; ======= 2/ The decision machine =====
-; =====================================
-; =====================================
+; =======================================
+; =======================================
+; ======= 2/ The decision machine =======
+; =======================================
+; =======================================
 
 ; The pure machine of one key, ported method by method from tap_dance.lua (its
 ; header holds the rules). Taps and Holds map a count to its action, any
@@ -543,13 +543,14 @@ _TapDanceRunEvent(Dance, Op, At) {
 				_TapDanceRunEvent(State["active"], "other", At)
 			IsPress := !Machine.KeyDown()
 			State["active"] := Dance
-			Decisions := Machine.Down(At)
+			; A press heard before the late timer types the tap that waited first, or
+			; that tap would let go of the modifier this press takes.
+			_TapDanceRun(Dance, Machine.Down(At))
 			if (IsPress && Machine.Stage == "down" && Dance["eager"] && Dance["holds"].Has(Machine.Count)
 					&& Dance["holds"][Machine.Count].Has("mods")) {
 				_TapDancePressHold(Dance, Dance["holds"][Machine.Count])
 				Dance["eager_down"] := true
 			}
-			_TapDanceRun(Dance, Decisions)
 			; LCtrl struck under CapsLock or LAlt is part of their chord, and a key
 			; struck under the one it is released with is part of that shortcut.
 			if IsPress && (_TapDanceUnderPartner.Call(Dance["key"]) || Dance["key"] == "left_ctrl"

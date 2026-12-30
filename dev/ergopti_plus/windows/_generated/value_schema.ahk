@@ -11,7 +11,7 @@
 ; at include time, and a hand-maintained copy would drift.
 ; ==============================================================================
 
-; A function rather than a global initialiser so include ORDER cannot matter;
+; A function rather than a global initializer so include ORDER cannot matter;
 ; the Map is built once and shared by every caller.
 ValueSchemaData() {
 	static Data := 0

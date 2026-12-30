@@ -215,11 +215,11 @@ function M.pack_uint_le(value, width)
 	return table.concat(bytes)
 end
 
---- Packs a signed 32-bit integer little-endian (two's complement).
+--- Packs a signed 32-bit integer little-endian (two's complement, which the
+--- floored division of pack_uint_le gives a negative value by itself).
 --- @param value integer
 --- @return string
 function M.pack_i32_le(value)
-	if value < 0 then value = value + 0x100000000 end
 	return M.pack_uint_le(value, 4)
 end
 
@@ -316,12 +316,13 @@ function M.decode(data, size)
 	if long_width % 1 ~= 0 then return nil end
 	local seconds = M.unpack_uint_le(data, 1, long_width)
 	local microseconds = M.unpack_uint_le(data, long_width + 1, long_width)
-	if not seconds or not microseconds then return nil end
+	-- The buffer holds the whole struct, so a field is only missing when the
+	-- size leaves no byte for the timeval; both halves miss together.
+	if not seconds then return nil end
 	local at = timeval_bytes + 1
 	local ev_type = M.unpack_u16_le(data, at)
 	local code    = M.unpack_u16_le(data, at + 2)
 	local value   = M.unpack_i32_le(data, at + 4)
-	if not ev_type or not code or not value then return nil end
 	return {
 		type = ev_type,
 		code = code,

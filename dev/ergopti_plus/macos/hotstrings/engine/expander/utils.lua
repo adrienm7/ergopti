@@ -635,7 +635,7 @@ local function perform_paste(value, handoff)
 		if status ~= "complete" then _paste_recovery_only = true end
 		if status ~= "complete" and handoff.status ~= "dispatched" then
 			local restored, restore_error = restore_owned_clipboard()
-			if not restored then queue_paste_restore_retry("cancelled paste transaction") end
+			if not restored then queue_paste_restore_retry("canceled paste transaction") end
 			if not restored then
 				Logger.error(LOG, "Clipboard rollback after %s transaction failed: %s.",
 					tostring(status), tostring(restore_error))
@@ -1764,7 +1764,8 @@ local function probe_ignored_window(ignored_titles, ignored_patterns, now)
 
 	-- Exact-title match.
 	if type(ignored_titles) == "table" and ignored_titles[title] then
-		Logger.debug(LOG, "Window '%s' ignored (exact match).", title)
+		-- Never the title: these lines reach the crash report and the exported logs
+		Logger.debug(LOG, "Window ignored (exact title).")
 		_ignored_win_cache_value = true
 		publish_automation_mode("closed", "ignored_window")
 		return true
@@ -1772,10 +1773,10 @@ local function probe_ignored_window(ignored_titles, ignored_patterns, now)
 
 	-- Pattern match.
 	if type(ignored_patterns) == "table" then
-		for _, pat in ipairs(ignored_patterns) do
+		for index, pat in ipairs(ignored_patterns) do
 			local ok_match, matched = pcall(string.match, title, pat)
 			if type(pat) == "string" and ok_match and matched then
-				Logger.debug(LOG, "Window '%s' ignored (pattern '%s').", title, pat)
+				Logger.debug(LOG, "Window ignored (title pattern %d).", index)
 				_ignored_win_cache_value = true
 				publish_automation_mode("closed", "ignored_window")
 				return true
@@ -2123,7 +2124,7 @@ function M.stop()
 	if _ignored_win_refresh_handle then
 		local cancelled = TimerScheduler.cancel(_ignored_win_refresh_handle)
 		if cancelled ~= true then
-			Logger.error(LOG, "Ignored-window refresh timer could not be cancelled during stop.")
+			Logger.error(LOG, "Ignored-window refresh timer could not be canceled during stop.")
 			settled = false
 		else
 			_ignored_win_refresh_handle = nil
@@ -2133,7 +2134,7 @@ function M.stop()
 	if _ignored_win_ttl_handle then
 		local cancelled = TimerScheduler.cancel(_ignored_win_ttl_handle)
 		if cancelled ~= true then
-			Logger.error(LOG, "Ignored-window TTL timer could not be cancelled during stop.")
+			Logger.error(LOG, "Ignored-window TTL timer could not be canceled during stop.")
 			settled = false
 		else
 			_ignored_win_ttl_handle = nil

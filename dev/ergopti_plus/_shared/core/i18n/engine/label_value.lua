@@ -26,7 +26,7 @@ local NO_CATALOGUE_TEMPLATE = "{1}: {2}"
 function M.compose(get, label, value)
 	local template = get(M.KEY)
 	if template == M.KEY then template = NO_CATALOGUE_TEMPLATE end
-	if type(template) ~= "string" or not template:find("{1}", 1, true) or not template:find("{2}", 1, true) then
+	if type(template) ~= "string" or not template:find("{1}") or not template:find("{2}") then
 		error("locale key " .. M.KEY .. " does not hold {1} and {2}: " .. tostring(template), 2)
 	end
 	return (template:gsub("{([12])}", function(slot)

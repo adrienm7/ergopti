@@ -33,7 +33,7 @@ M.TYPES = { workflows = { "json" }, png = { "png" }, preset = { "json" }, statis
 --- @return string|nil path
 local function run(script, caller)
 	local ok, path = Logger.run_modal(hs.osascript.applescript, script)
-	if ok ~= true then error("file_panel." .. caller .. ": the native panel failed", 3) end
+	if ok ~= true then error("file_panel." .. caller .. ": the native panel failed", 2) end
 	return type(path) == "string" and path ~= "" and path or nil
 end
 

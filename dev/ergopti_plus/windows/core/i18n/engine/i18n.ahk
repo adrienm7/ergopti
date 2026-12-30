@@ -319,25 +319,11 @@ I18n_LocaleRows() {
 I18nFlagIconPath(Code) {
 	global _ImgDir, _I18nFlagExistsCache
 
-	try {
-		if !IsSet(_I18nFlagExistsCache) || !(_I18nFlagExistsCache is Map)
-			_I18nFlagExistsCache := Map()
-	} catch {
+	if !IsSet(_I18nFlagExistsCache) || !(_I18nFlagExistsCache is Map)
 		_I18nFlagExistsCache := Map()
-	}
-
 	Path := _ImgDir . "\flags\" . Code . ".bmp"
-	HasFlag := false
-	try {
-		if _I18nFlagExistsCache.Has(Code) {
-			HasFlag := _I18nFlagExistsCache[Code]
-		} else {
-			HasFlag := FileExist(Path)
-			_I18nFlagExistsCache[Code] := HasFlag
-		}
-	} catch {
-		HasFlag := FileExist(Path)
-	}
+	HasFlag := _I18nFlagExistsCache.Has(Code) ? _I18nFlagExistsCache[Code] : FileExist(Path)
+	_I18nFlagExistsCache[Code] := HasFlag
 	return HasFlag ? Path : ""
 }
 

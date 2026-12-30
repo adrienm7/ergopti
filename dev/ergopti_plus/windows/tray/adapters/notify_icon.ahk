@@ -164,10 +164,7 @@ _NotifyIcon_SnapToParity(Height, Side) {
 	Low := Floor(Height)
 	if Mod(Side - Low, 2) != 0
 		Low := (Height - (Low - 1) <= (Low + 1) - Height) ? Low - 1 : Low + 1
-	Ceiling := Side - 2
-	if Mod(Side - Ceiling, 2) != 0
-		Ceiling -= 1
-	return Max(Mod(Side, 2) = 0 ? 2 : 1, Min(Low, Ceiling))
+	return Max(Mod(Side, 2) = 0 ? 2 : 1, Min(Low, Side - 2))
 }
 
 ; Lays the digits out on their ink, pixel-snapped: Model.icon_digit_layout in

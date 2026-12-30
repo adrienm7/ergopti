@@ -10,11 +10,11 @@
 --- 1. Two families. An override: two sources register the same trigger
 ---    (case-folded) for the same completion kind with different outputs, and
 ---    only one of them can ever fire. A mask: an entry whose output is its own
----    trigger (`arrê` > `arrê`) hides a shorter, lower-ranked entry that ends
+---    trigger (`arrê` > `arrê`) hides a shorter entry that ends
 ---    its trigger (`rrê` > `rru`), on purpose.
 --- 2. One order. The winner follows the collision order every engine applies
----    (project-hotstring-collision-order): effective priority, then trigger
----    length, then registration order; the reason names the deciding step, a
+---    (project-hotstring-collision-order): trigger length, then effective
+---    priority, then registration order; the reason names the deciding step, a
 ---    personal entry outranking a bundled one being its own reason.
 --- 3. One input shape. Each driver adapts its registry to the records below
 ---    and private entries never reach this module, so a trigger that is a
@@ -50,13 +50,13 @@ M.DEFAULT_LIMIT = 3
 -- ==================================
 -- ==================================
 
---- Whether record a outranks record b under the shared collision order.
+--- Whether record a outranks record b under the shared collision order. Both fold
+--- to the same trigger, so their length is equal and priority decides first.
 --- @param a table
 --- @param b table
 --- @return boolean
 local function beats(a, b)
 	if a.priority ~= b.priority then return a.priority > b.priority end
-	if a.tlen ~= b.tlen then return a.tlen > b.tlen end
 	return a.order < b.order
 end
 
@@ -101,7 +101,7 @@ end
 
 --- Validates and normalises the driver's records.
 --- @param records table Array of records (see the module header).
---- @return table normalised Array of copies with fold, tlen and key.
+--- @return table normalized Array of copies with fold and key.
 local function normalise(records)
 	if type(records) ~= "table" then error("collisions.detect(): records must be a table", 3) end
 	local out = {}
@@ -115,7 +115,7 @@ local function normalise(records)
 		out[#out + 1] = {
 			trigger = r.trigger, output = r.output, auto = r.auto == true, exact = r.exact == true,
 			priority = r.priority, label = r.label, personal = r.personal == true, order = r.order,
-			fold = fold, tlen = TextUtils.utf8_len(r.trigger),
+			fold = fold,
 			key = fold .. "\0" .. (r.auto == true and "a" or "e"),
 		}
 	end
@@ -137,22 +137,20 @@ function M.detect(records)
 
 	local overrides = {}
 	for _, list in pairs(by_key) do
-		if #list > 1 then
-			table.sort(list, beats)
-			local winner = list[1]
-			local losers, seen, reason = {}, { [winner.label] = true }, nil
-			for i = 2, #list do
-				local e = list[i]
-				if not seen[e.label] and conflicting(winner, e) then
-					seen[e.label] = true
-					losers[#losers + 1] = e.label
-					reason = reason or reason_of(winner, e)
-				end
+		table.sort(list, beats)
+		local winner = list[1]
+		local losers, seen, reason = {}, { [winner.label] = true }, nil
+		for i = 2, #list do
+			local e = list[i]
+			if not seen[e.label] and conflicting(winner, e) then
+				seen[e.label] = true
+				losers[#losers + 1] = e.label
+				reason = reason or reason_of(winner, e)
 			end
-			if #losers > 0 then
-				overrides[#overrides + 1] = { trigger = winner.trigger, winner = winner.label,
-					losers = losers, reason = reason }
-			end
+		end
+		if #losers > 0 then
+			overrides[#overrides + 1] = { trigger = winner.trigger, winner = winner.label,
+				losers = losers, reason = reason }
 		end
 	end
 
@@ -166,7 +164,7 @@ function M.detect(records)
 				local suffix = table.concat(cps, "", start)
 				local hidden = nil
 				for _, e in ipairs(by_key[suffix .. "\0" .. kind] or {}) do
-					if not is_identity(e) and e.priority <= m.priority
+					if not is_identity(e)
 						and (not hidden or beats(e, hidden)) then
 						hidden = e
 					end

@@ -227,9 +227,9 @@ LayoutComposer_Check(DeclarationText, Keylayout) {
 		Refuse("The keycode convention is neither iso nor ansi.")
 	try {
 		Model := Keylayout_Parse(Keylayout)
-		if Model["Name"] != Name
+		if Model["Name"] !== Name
 			Refuse("The compiled layout is not named after the composition.")
-		if Model["MapSet"] != Composer["id"]
+		if Model["MapSet"] !== Composer["id"]
 			Refuse("The compiled layout is not a composer product.")
 		; Every key of every keyMap must resolve: an undefined action throws here
 		; rather than at the first keystroke of the emulation.
@@ -316,7 +316,7 @@ LayoutComposer_CheckSource(SourceText, Keylayout) {
 	try Document := TOML_ParseDocument(SourceText)
 	catch
 		Refuse("The layout source is not valid TOML.")
-	if _LayoutComposer_TomlField(Document, "format") != LayoutRegistry_Composer()["source_format"]
+	if _LayoutComposer_TomlField(Document, "format") !== LayoutRegistry_Composer()["source_format"]
 			|| _LayoutComposer_TomlField(Document, "version", 0) != LayoutRegistry_Composer()["source_version"]
 		Refuse("The layout source has an unknown format or version.")
 	Name := _LayoutComposer_TomlField(Document, "layout.name")
@@ -408,7 +408,7 @@ LayoutComposer_CheckNative(Payload, Document) {
 	if Dll !== _LayoutComposer_TomlField(Document, "exports.windows.dll_name")
 		Refuse("The DLL is not the one the source's exports.windows names.")
 	LayoutId := _LayoutComposer_TomlField(Document, "exports.windows.layout_id")
-	if !RegExMatch(LayoutId, "^[0-9A-Fa-f]{8}$")
+	if !RegExMatch(LayoutId, "D)^[0-9A-Fa-f]{8}$")
 		Refuse("The source's exports.windows.layout_id is not eight hexadecimal digits.")
 	Company := _LayoutComposer_TomlField(Document, "exports.windows.company")
 	if RegExMatch(Company, "[\x00-\x1F]")
@@ -807,7 +807,7 @@ _LayoutComposer_Register(Deps, Words, Staging, Failure) {
 		return Map("ok", false, "code", LayoutComposer_Failure("elevation"), "detail", Err.Message, "klid", "")
 	}
 	if ExitCode == KbdRegister_Constant("elevation_cancelled")
-		return Map("ok", false, "code", LayoutComposer_Failure("elevation"), "detail", "the prompt was cancelled", "klid", "")
+		return Map("ok", false, "code", LayoutComposer_Failure("elevation"), "detail", "the prompt was canceled", "klid", "")
 	Text := FileExist(ResultPath) ? Deps["read_text"].Call(ResultPath) : false
 	try Result := (Text is String) ? JsonParse(Text) : 0
 	catch

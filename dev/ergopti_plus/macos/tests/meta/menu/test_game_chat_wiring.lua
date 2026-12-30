@@ -40,7 +40,7 @@ helpers.describe("game chat mode wiring (macOS)", function()
 		helpers.assert_true(pass < at(text, "LLMBridge.handle_llm_keys(keyCode, flags, false)", raw), "before the AI keys")
 		helpers.assert_true(gate > at(text, "ControlSentinels.claim_key(keyCode, true", raw),
 			"after the Karabiner sentinels, which no application may receive")
-		local up = at(text, "loopback_keyup_tap = eventtap.new(")
+		local up = at(text, "loopback_keyup_tap = EventTapGate.new(")
 		helpers.assert_true(at(text, "pcall(GameChatMode.key_up, e, keycode)", up) < at(text, "pcall(LayoutEmulation.key_up, e, keycode)", up),
 			"a release follows its press before the emulation releases")
 		at(text, "or not GameChatMode.ergopti_on()")

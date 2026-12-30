@@ -83,7 +83,8 @@ class SessionLockTests(unittest.TestCase):
             stubs.mkdir()
             (stubs / "luajit").write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
             (stubs / "luajit").chmod(0o755)
-            environment = dict(os.environ)
+            # The refusal is read in English, whatever language this machine speaks.
+            environment = dict(os.environ, LANG="C", LC_ALL="C", LANGUAGE="")
             environment["XDG_RUNTIME_DIR"] = "relative-runtime"
             environment["PATH"] = str(stubs) + os.pathsep + environment["PATH"]
             code = (

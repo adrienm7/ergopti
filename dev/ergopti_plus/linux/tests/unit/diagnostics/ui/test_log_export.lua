@@ -79,6 +79,7 @@ local function export(logs, default, destination)
 		logs_dir = function() return logs end,
 		default_dir = function() return default end,
 		destination_dir = function() return destination, destination and nil or "no destination" end,
+		redactor = function() return function(line) return line end end,
 		now = function() return { year = 2026, month = 11, day = 25, hour = 9, min = 7, sec = 3 } end,
 		translate = function(key) return key == "log_export.done" and "done %s" or key end,
 		notify = function(message, title, level)

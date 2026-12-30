@@ -48,7 +48,7 @@ _LLM_TerminalOutputPacketOwned(Handle, Record, EmitFn, Authority, Receipt) {
 		if !(Accepted is Integer) || Accepted < 0 || Accepted > Count
 			throw ValueError("The terminal key packets did not return an exact inserted prefix.")
 		return Accepted
-	} catch as Err {
+	} catch Any as Err {
 		; The original packet consumer owns uncertain output and cancellation.
 		; Preserve its original holder even if the callback removed the registry.
 		_LLM_TerminalOutputMarkUnknown(Record, Authority)

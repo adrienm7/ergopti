@@ -11,7 +11,7 @@ Run the corresponding npm script to regenerate.
 | `prompt_builder.ahk`     | `npm run codegen:prompt-builder:ahk`         | ✅ Wired — `#Include`'d in tests, used by `prediction_engine.ahk` |
 | `llm_profiles_data.ahk`  | `npm run codegen:llm-profiles-data:ahk`      | ✅ Wired — `#Include`'d in `Ergoptia.ahk` before `ai/engine/settings/profiles.ahk` (DL-2/DL-3) |
 | `touchpad_registry.ahk`  | `npm run codegen:touchpad-registry`          | ✅ Wired — `#Include`'d in `Ergoptia.ahk` before `gestures/adapters/touchpad_registry.ahk` |
-| `native_theme.ahk`       | `node tools/codegen/codegen-native-theme.cjs` | ✅ Wired — `#Include`'d by `hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk` |
+| `native_theme.ahk`       | `node tools/codegen/app/codegen-native-theme.cjs` | ✅ Wired — `#Include`'d by `hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk` |
 | `unicode_title.ahk`      | `npm run codegen:unicode-case`               | ✅ Wired — `#Include`'d by `hotstrings/engine/text_case.ahk` |
 | `exe_version_info.ahk`   | `npm run codegen:exe-version-info`           | ✅ Wired — `#Include`'d in `Ergoptia.ahk` right after `core/lifecycle/engine/bundle.ahk` (Ahk2Exe directives only) |
 | `registry_limits.ahk`    | `npm run codegen:registry-constants`         | ✅ Wired — `#Include`'d by `metrics/engine/reader/db.ahk`, `metrics/engine/view/webview.ahk` and `hotstrings/engine/expander/uia_selection_worker.ahk` (read before the timing registry loads) |

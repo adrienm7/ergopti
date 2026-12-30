@@ -1,7 +1,7 @@
-# Ergopti+ — Ports & Adapters Specification (Hexagonal Architecture — Step 1)
+# Ergoptia — Ports & Adapters Specification (Hexagonal Architecture — Step 1)
 
 This folder defines the **port contracts** for the twenty OS-facing port interfaces that
-every Ergopti+ driver must implement. A "port" is a pure, platform-agnostic
+every Ergoptia driver must implement. A "port" is a pure, platform-agnostic
 interface description. A "driver adapter" is the OS-specific implementation that
 satisfies it.
 
