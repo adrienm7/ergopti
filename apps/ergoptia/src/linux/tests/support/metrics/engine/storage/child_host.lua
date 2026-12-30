@@ -55,17 +55,6 @@ local function reaped(pid)
 	return tonumber(parent) ~= require("luv").os_getpid()
 end
 
-local function descriptors()
-	local uv, count = require("luv"), 0
-	-- A long run holds files and handles of earlier cases until they are collected.
-	collectgarbage("collect")
-	collectgarbage("collect")
-	uv.run("nowait")
-	local scan = assert(uv.fs_scandir("/proc/self/fd"))
-	while uv.fs_scandir_next(scan) do count = count + 1 end
-	return count
-end
-
 local function seconds(body)
 	local uv = require("luv")
 	local started = uv.hrtime()
@@ -73,4 +62,4 @@ local function seconds(body)
 	return (uv.hrtime() - started) / 1e9
 end
 
-return { CHILD = CHILD, RUN = RUN, ANSWER_TOKENS = ANSWER_TOKENS, with_child = with_child, stand_in = stand_in, alive = alive, reaped = reaped, descriptors = descriptors, seconds = seconds }
+return { CHILD = CHILD, RUN = RUN, ANSWER_TOKENS = ANSWER_TOKENS, with_child = with_child, stand_in = stand_in, alive = alive, reaped = reaped, seconds = seconds }

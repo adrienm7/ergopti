@@ -4,7 +4,7 @@
 --- MODULE: Native File Doubles
 --- DESCRIPTION:
 --- What the file tests share: a folder of their own, whole-file reads and
---- writes, the count of open descriptors, and the replacement of libuv, of the
+--- writes, and the replacement of libuv, of the
 --- C interface or of a standard function for the time of one body. Each double
 --- keeps every real call a case does not name, so a refusal is the only
 --- difference from the native module.
@@ -115,14 +115,6 @@ function M.read(path)
 	local text = handle:read("*a")
 	handle:close()
 	return text
-end
-
---- How many descriptors this process holds.
---- @return number
-function M.descriptors()
-	local count, scan = 0, assert(uv.fs_scandir("/proc/self/fd"))
-	while uv.fs_scandir_next(scan) do count = count + 1 end
-	return count
 end
 
 --- Whether a refusal says why.
