@@ -98,7 +98,7 @@
 			position: relative;
 		}
 
-		/* Two abreast on a wide screen, a card is wider than a line reads well. */
+		/* A group of one package gives its card the whole width: its lines stay short. */
 		.bento p {
 			max-inline-size: 34rem;
 		}
