@@ -4,7 +4,10 @@ Ergopti dictionaries: attribution and licences
 The files of this folder, and the words.txt of a language in
 catalog/languages, are built by tools/build/build-dictionaries.cjs. The
 sources.json of this folder, and catalog/languages/words_sources.json, record
-their inputs, SHA-256 pins and licences.
+their inputs, SHA-256 pins and licences. The next_word.bin of a language is
+learned by tools/build/train-next-word.py from the sentences its context.txt
+counts, whose inputs catalog/languages/context_sources.json pins; its
+next_word.json records how.
 
 fr.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
   Adapted from Lexique 4.10 by B. New, C. Pallier, G. Schalchli, J. Bourgin
@@ -73,6 +76,20 @@ dutch/words.txt (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
   missing their accents left out,
   frequencies turned into Zipf values, accent restoration and completion
   indexes added.
+
+german/next_word.bin (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  A model of the next word learned from the sentences of the Tatoeba
+  contributors (https://tatoeba.org, CC BY 2.0 FR) and of Global Voices
+  (https://globalvoices.org, CC BY 3.0), through OPUS (J. Tiedemann, 2012),
+  over the words of german/context.txt. Changes: the sentences cut into words,
+  a recurrent network learned from them, its weights written in 8 bits.
+
+english/next_word.bin (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)
+  A model of the next word learned from the sentences of the Tatoeba
+  contributors (https://tatoeba.org, CC BY 2.0 FR), through OPUS
+  (J. Tiedemann, 2012), over the words of english/context.txt. Changes: the
+  sentences cut into words, a recurrent network learned from them, its weights
+  written in 8 bits.
 
 You may share and adapt these files under the terms of CC BY-SA 4.0: give
 the attribution above and distribute adaptations under the same licence.

@@ -994,6 +994,7 @@
 		"test:hotstring-forgotten-accents": "node ./tools/test/test-hotstring-forgotten-accents.cjs",
 		"test:hotstring-trigger-conflicts": "node ./tools/test/test-hotstring-trigger-conflicts.cjs",
 		"test:dictionaries": "node ./tools/test/test-dictionaries.cjs",
+		"test:next-word-models": "node ./tools/test/test-next-word-models.cjs",
 		"test:word-context": "node ./tools/test/test-word-context.cjs",
 		"test:word-engine-host": "node ./tools/test/test-word-engine-host.cjs",
 		"test:windows-words-host-identity": "node ./tools/test/test-windows-words-host-identity.cjs",

@@ -165,9 +165,9 @@ Theme 4. The rules are data by language in `packages/features/dictionary/catalog
 
 - [ ] **Grammar, other languages:** German « der die das ein », « sie ihr »; Dutch « de het » and the adjective after
       them (needs a list of nouns with their gender); Italian « lo la le gli »; Spanish « más que tú puede ».
-- [ ] **Train the next-word model for the seven languages** (`tools/build/train-next-word.py`, about 80 minutes a
-      language on 4 free cores) and commit `next_word.bin` and `next_word.json` beside each `context.txt`. Only French
-      was studied: first 23.7 % against 22.1 %, in three 37.3 % against 35.6 %. Its reader waits for the shared core.
+- [ ] **Train the next-word model of French, Spanish, Italian, Portuguese and Dutch** (`tools/build/train-next-word.py`,
+      about 80 minutes a language on 4 free cores), as German and English are, and commit `next_word.bin` and
+      `next_word.json` beside each `context.txt`, with its line in `NOTICE.txt`. Its reader waits for the shared core.
 - [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** about 1.8 to 2.1 ms; confirm on a real Mac. LuaJIT is at
       about 4 ms on the same benchmark.
 

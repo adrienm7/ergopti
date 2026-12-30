@@ -16,6 +16,9 @@
 - Canadian English has its own spelling: « colour » and « centre », with « realize » and « aluminum ».
 - The word at the cursor offers its other forms: its plural, its feminine, the persons of a verb.
 - On the computers, a word with two mistakes is looked for about five times faster, with the same answers.
+- German and English carry a model of the next word beside their words, for the engines to read once the shared core
+  does: mixed with the counts, it finds the first word 18.6 % of the time instead of 15.7 % in German, 20.4 % instead of
+  19.3 % in English.
 - In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text
   never changes.
 - Words written on keys of several letters are ordered with the kinds of words before them: one word in a hundred more
