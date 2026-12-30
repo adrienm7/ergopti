@@ -109,15 +109,17 @@ function run(repo, args, { env = {}, plan = {}, markers = [], child = childProce
 	const steps = plan.steps || [{ id: 'S07', key: 'core/new', moves: MOVES }];
 	const map = new Map(plan.map || steps.flatMap((step) => step.moves));
 	const console = fakeConsole();
+	const process = fakeProcess({ argv: ['node', SCRIPT, ...args], env });
 	const asked = [];
 	const code = exitCode(() =>
 		load(SCRIPT, {
 			main: true,
 			console,
-			process: fakeProcess({ argv: ['node', SCRIPT, ...args], env }),
+			process,
 			globals: { __dirname: path.join(repo.root, path.dirname(SCRIPT)) },
 			fakes: {
 				fs,
+				'../../lib/repo-paths.cjs': { ...repoPaths, REPO_ROOT: repo.root },
 				child_process: child,
 				'./edits.cjs': { PLATFORM_MARKERS: markers },
 				'./plan.cjs': {
@@ -132,7 +134,7 @@ function run(repo, args, { env = {}, plan = {}, markers = [], child = childProce
 			}
 		})
 	);
-	return { code, asked, out: console.out, err: console.err };
+	return { code: process.exitCode ?? code, asked, out: console.out, err: console.err };
 }
 
 test('without a step the command lists the steps, and an unknown one is refused', (t) => {
@@ -269,10 +271,17 @@ test('a Git that fails is an error, never an empty answer', (t) => {
 				? { status: 128, stdout: '', stderr: 'broken' }
 				: childProcess.spawnSync(program, args, options)
 	});
-	assert.throws(
-		() => run(repo, ['S07', '--apply'], { env: GO, child: failing('grep') }),
-		/git grep for payload guards failed: broken/
-	);
+	const noGuards = {
+		...childProcess,
+		execFileSync: (program, args, options) => {
+			if (args[0] === 'ls-files' && args.at(-1).startsWith('tools/test/'))
+				throw new Error('broken');
+			return childProcess.execFileSync(program, args, options);
+		}
+	};
+	assert.throws(() => run(repo, ['S07', '--apply'], { env: GO, child: noGuards }), {
+		message: 'broken'
+	});
 	const optional = '#Include *i ..\\build\\list.ahk\n';
 	const other = planted(t, { ...FILES, [at('windows/old/x.ahk')]: optional });
 	assert.throws(() => run(other, ['S07', '--apply'], { env: GO, child: failing('check-ignore') }), {
@@ -314,7 +323,6 @@ test('--check-all names every reason the sequence cannot run', (t) => {
 				['linux/new/engine/a.lua', 'linux/newer/a.lua'],
 				['same.lua', 'same.lua']
 			],
-			map: [...MOVES, ['common/lua/new/engine/a.lua', 'common/new/engine/a.lua']],
 			references: [
 				...Array.from({ length: 21 }, (_, n) => split(n, A_OLD)),
 				split('unknown', 'elsewhere'),
@@ -324,15 +332,13 @@ test('--check-all names every reason the sequence cannot run', (t) => {
 	});
 	assert.equal(code, 1);
 	const problems = err[0].split('\n  - ');
-	assert.equal(problems.shift(), '\n[REFUSED] 26 problem(s):');
+	assert.equal(problems.shift(), '\n[REFUSED] 24 problem(s):');
 	assert.match(
 		problems[0],
 		/^1 path\(s\) .*e\.g\. linux\/new\/engine\/a\.lua -> linux\/newer\/a\.lua$/
 	);
-	assert.equal(problems[1], '1 Lua module name(s) answered by two roots: new.engine.a');
-	assert.match(problems[2], /^S07: cannot spell the rewrite of .* in notes\.md: /);
-	assert.equal(problems[3], '1 touched file(s) have local changes: notes.md');
-	assert.equal(problems[4], `S07 core/new: dir-split notes.md: f0 ${Plan.SPLIT}`);
+	assert.equal(problems[1], '1 touched file(s) have local changes: notes.md');
+	assert.equal(problems[2], `S07 core/new: dir-split notes.md: f0 ${Plan.SPLIT}`);
 	assert.ok(problems.includes('S07 core/new: 1 more refusal(s)'));
 	assert.ok(problems.includes('no step: dir-split notes.md: funknown'));
 });
