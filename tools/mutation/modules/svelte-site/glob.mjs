@@ -94,7 +94,10 @@ function matches(globs, importer) {
 		.map((pattern) => globExpression(absolutePattern(pattern.slice(1), importer)));
 	const relative = kept.every((pattern) => /^\.\.?\//.test(pattern));
 	const files = new Set(
-		kept.flatMap((pattern) => fs.globSync(absolutePattern(pattern, importer), { cwd: ROOT }))
+		kept
+			.flatMap((pattern) => fs.globSync(absolutePattern(pattern, importer), { cwd: ROOT }))
+			// A pattern that starts with « ** » gives the names it finds from the root.
+			.map((file) => path.resolve(ROOT, file))
 	);
 	return [...files]
 		.filter((file) => fs.statSync(file).isFile())
