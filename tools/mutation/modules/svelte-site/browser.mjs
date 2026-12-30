@@ -52,6 +52,12 @@ const TYPES = {
 	'.svg': 'image/svg+xml'
 };
 
+/** Chrome asks for the icon of a page that names none; its headless shell does not. */
+const NO_ICON = '<link rel="icon" href="data:,">';
+
+/** The answer of an address nobody serves. Chrome fails a request whose 404 has no body. */
+const NOTHING_HERE = { status: 404, body: 'Not found' };
+
 /** The browser to start. */
 function executable(chromium) {
 	const found = chromiumExecutable(chromium);
