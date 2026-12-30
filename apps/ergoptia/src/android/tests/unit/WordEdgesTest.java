@@ -233,4 +233,104 @@ public class WordEdgesTest {
 		s.remove();
 		assertEquals(3, s.size());
 	}
+
+	/** The same place in the text, with other letters typed. */
+	@Test
+	public void otherLettersInTheSamePlace() throws Exception {
+		WordEngine e = Tiny.engine(french, null, keys(""));
+		List<String> a = new ArrayList<>(),
+			b = new ArrayList<>();
+		for (WordEngine.Suggestion x : e.suggest(Tiny.place("je suis cont"), NORMAL)) a.add(x.text);
+		for (WordEngine.Suggestion x : e.suggest(
+			org.robolectric.util.ReflectionHelpers.<Context>callInstanceMethod(
+				Tiny.place("je suis "),
+				"typing",
+				org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, "cont")
+			),
+			NORMAL
+		))
+			b.add(x.text);
+		assertFalse(a.isEmpty());
+		assertEquals(a, b);
+	}
+
+	private static WordEngine two(boolean guarded) throws Exception {
+		WordEngine e = new WordEngine(
+			Tiny.letters(),
+			Tiny.rules(),
+			Arrays.asList(french, french),
+			guarded ? Arrays.asList(french) : Collections.<Vocabulary>emptyList(),
+			new KeyNeighbours(keys("")),
+			new UserWords(Tiny.letters(), Tiny.rules())
+		);
+		e.grammar(true);
+		return e;
+	}
+
+	/** A verb agrees with its subject, whether a dictionary guards it or not; the same language twice changes nothing. */
+	@Test
+	public void aVerbAgreesInTwoLanguages() throws Exception {
+		for (boolean guarded : new boolean[] { false, true }) {
+			WordEngine.Correction c = two(guarded).correct(Tiny.place("tu a"), "mangé", NORMAL, null);
+			assertNotNull("" + guarded, c);
+			assertEquals("as", c.text);
+		}
+	}
+
+	/** « ne vous mange »: what stands before « vous » is too short to be a verb, whatever its end. */
+	@Test
+	public void aShortWordIsNoVerb() throws Exception {
+		WordEngine e = two(true);
+		for (String before : new String[] { "e", "te", "es", "er", "ait", "ons", "ez", "ent", "a" }) {
+			WordEngine.Correction c = e.correct(Tiny.place(before + " vous chante"), "bien", NORMAL, null);
+			if (c != null) assertEquals(before, "chantez", c.text);
+		}
+	}
+
+	/** A letter that is two once unaccented has no touch of its own: the word is found as if none was known. */
+	@Test
+	public void theTouchesOfADoubleLetter() throws Exception {
+		WordEngine e = Tiny.engine(french, null, keys(""));
+		for (String typed : new String[] { "manœuvrr", "sœurrs", "zœxkqvwt", "manœxtre" }) {
+			float[] fell = new float[2 * typed.length()];
+			Arrays.fill(fell, 1);
+			WordEngine.Correction a = e.correct(Tiny.place(typed), null, NORMAL, null),
+				b = e.correct(Tiny.place(typed), null, NORMAL, fell);
+			if (a != null && b != null) assertEquals(typed, a.text, b.text);
+		}
+	}
+
+	/** Two words, or signs no word holds, have no score of their own as the form of a verb. */
+	@Test
+	public void theScoreOfAForm() throws Exception {
+		WordEngine e = Tiny.engine(french, null, keys(""));
+		Integer never = org.robolectric.util.ReflectionHelpers.getStaticField(WordEngine.class, "NEVER");
+		for (String x : new String[] { "à la", "\u4e00" })
+			assertEquals(
+				never,
+				org.robolectric.util.ReflectionHelpers.callInstanceMethod(
+					e,
+					"formScore",
+					org.robolectric.util.ReflectionHelpers.ClassParameter.from(List.class, new ArrayList<>(placesOf(e))),
+					org.robolectric.util.ReflectionHelpers.ClassParameter.from(String.class, x)
+				)
+			);
+	}
+
+	private static List<Object> placesOf(WordEngine e) throws Exception {
+		Class<?> place = Class.forName("ergopti.dictionary.WordEngine$Place");
+		for (java.lang.reflect.Constructor<?> c : place.getDeclaredConstructors()) {
+			Class<?>[] of = c.getParameterTypes();
+			boolean inner = of[0] == WordEngine.class;
+			if (
+				of.length != (inner ? 4 : 3) || of[of.length - 2] != Context.class || of[of.length - 1] != Map.class
+			) continue;
+			c.setAccessible(true);
+			Object[] with = inner
+				? new Object[] { e, french, Tiny.place(""), Collections.emptyMap() }
+				: new Object[] { french, Tiny.place(""), Collections.emptyMap() };
+			return Collections.singletonList(c.newInstance(with));
+		}
+		throw new AssertionError(Arrays.toString(place.getDeclaredConstructors()));
+	}
 }

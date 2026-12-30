@@ -204,4 +204,35 @@ public class PhysicalEdgesTest extends Bench {
 			assertEquals(first, 1, k.f.e.length());
 		}
 	}
+
+	/** A letter of the home row waits less than a role: it is looked at again first, whichever came first. */
+	@Test
+	public void theFirstOfTwoWaits() throws Exception {
+		open();
+		roles(Roles.againKey("space", 3, false), "undo");
+		int both = 0;
+		for (int hold : new int[] { 20, 900 })
+			for (boolean letter : new boolean[] { false, true }) {
+				Store.prefs(k)
+					.edit()
+					.putBoolean(HomeKeys.ON, true)
+					.putInt(HomeKeys.HOLD, hold)
+					.putInt(HomeKeys.IDLE, 0)
+					.commit();
+				ShadowLooper.idleMainLooper();
+				ShadowLooper.idleMainLooper(3000, java.util.concurrent.TimeUnit.MILLISECONDS);
+				strike(true, "space", KeyEvent.KEYCODE_SPACE, 0);
+				strike(false, "space", KeyEvent.KEYCODE_SPACE, 0);
+				if (letter) ShadowLooper.idleMainLooper(100, TimeUnit.MILLISECONDS);
+				strike(true, "KeyF", KeyEvent.KEYCODE_F, 0);
+				ergopti.taphold.HomeRow row = ReflectionHelpers.getField(p, "row");
+				long due = ((ergopti.taphold.TapHold) ReflectionHelpers.getField(p, "engine")).due(),
+					first = row.deadline();
+				if (due >= 0 && first >= 0) both += first < due ? 1 : 10;
+				ShadowLooper.idleMainLooper(3000, java.util.concurrent.TimeUnit.MILLISECONDS);
+				assertEquals("nothing waits any more", -1, row.deadline());
+				strike(false, "KeyF", KeyEvent.KEYCODE_F, 0);
+			}
+		assertTrue("each came first once: " + both, both % 10 > 0 && both >= 10);
+	}
 }
