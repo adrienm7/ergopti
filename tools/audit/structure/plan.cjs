@@ -2186,6 +2186,10 @@ function scanFile(file, text, ctx) {
 			const oldTarget = path.posix.normalize(`${foldersAbove(file).at(-1 - climbs)}/${m[6]}`);
 			if (!EXISTING.has(oldTarget)) continue;
 			const newTarget = moveOf(oldTarget) || oldTarget;
+			if (newTarget === PREFIX) {
+				add('dir-split', m[0], '(split)', { oldRepo: oldTarget });
+				continue;
+			}
 			const newFile = moveOf(file) || file;
 			if (newTarget === oldTarget && newFile === file) continue;
 			const homes = foldersAbove(newFile).reverse();
@@ -2218,39 +2222,25 @@ function scanFile(file, text, ctx) {
 		for (const m of text.matchAll(/\s*([/,])\s*(["'])[\w.?-]+\2(?:\s*\1\s*(["'])[\w.?-]+\3)*/g)) {
 			const pieces = [...m[0].matchAll(/(["'])([\w.?-]+)\1/g)].map((x) => x[2]);
 			const at = pieces.findIndex((p) => Census.TREES.includes(p));
-			if (at < 0 || at === pieces.length - 1) continue;
-			let tail = pieces.slice(at);
-			let lua = false;
-			if (rootSwitch && tail[0] === '_shared' && tail[1] === 'lua') {
-				tail = ['_shared', ...tail.slice(2)];
-				lua = true;
+			const named = pieces.slice(at);
+			let old = PREFIX + named.join('/');
+			let target = moveOf(old);
+			if (target === SPLIT || target === PREFIX) {
+				if (!isProse(file, text, code, m.index))
+					add('dir-split', m[0].trim(), '(split)', { oldRepo: old });
+				continue;
 			}
-			const wild = tail.some((p) => p.includes('?'));
-			const repo = PREFIX + tail.join('/');
-			let target = null;
-			if (!wild) {
-				// A whole move only: a scattered folder has no one new spelling here.
-				const moved = byRepoPath.get(repo) || byRepoDir.get(repo);
-				if (moved === SPLIT && !isProse(file, text, code, m.index)) {
-					add('dir-split', m[0].trim(), '(split)', { oldRepo: repo });
-					continue;
-				}
-				if (moved && moved !== SPLIT && moved !== repo && EXISTING.has(repo)) target = moved;
-			}
-			if (!target && !lua) continue;
+			// What the old shared root holds no more, or never held, is now in _shared.
+			if (!target && rootSwitch && old.startsWith(`${PREFIX}${SHARED_LUA_ROOT}`))
+				target = old = PREFIX + ['_shared', ...named.slice(2)].join('/');
+			if (!target) continue;
 			const quote = m[0].match(/["']/)[0];
-			const kept = pieces.slice(0, at).map((p) => `${quote}${p}${quote}`);
-			const fresh = (target ? target.slice(PREFIX.length).split('/') : tail).map(
-				(p) => `${quote}${p}${quote}`
-			);
+			const fresh = [...pieces.slice(0, at), ...target.slice(PREFIX.length).split('/')];
 			add(
 				'join',
 				m[0].trim().replace(/^[/,]\s*/, ''),
-				[...kept, ...fresh].join(m[1] === '/' ? ' / ' : ', '),
-				{
-					oldRepo: repo,
-					newRepo: target || repo
-				}
+				fresh.map((p) => `${quote}${p}${quote}`).join(m[1] === '/' ? ' / ' : ', '),
+				{ oldRepo: old, newRepo: target }
 			);
 		}
 	// "$SCRIPT_DIR/ui/dialog_host.lua" in a driver's shell script: the path

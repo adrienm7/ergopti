@@ -255,14 +255,46 @@ table(test, open, [
 		'p = ROOT / "linux" / "ss"',
 		'dir-split: / "linux" / "ss" => (split) (~/linux/ss)'
 	],
+	[
+		'a retired target of a climb is refused',
+		PY,
+		'p = Path(__file__).parents[2] / "gg/a.lua"',
+		'path: gg/a.lua => (retired) (root; ~/linux/gg/a.lua; now ~/)',
+		'dir-split: Path(__file__).parents[2] / "gg/a.lua" => (split) (~/linux/gg/a.lua)'
+	],
 	['but left in a comment', '{tools}/zz/x.py', '# p = ROOT / "linux" / "ss"'],
 	['pieces that stay', '{tools}/zz/x.py', 'p = ROOT / "linux" / "py" / "data.json"'],
 	['pieces nobody has', '{tools}/zz/x.py', 'p = ROOT / "linux" / "none"'],
 	[
-		'the old shared root in pieces',
+		'a module of the old shared root in pieces',
 		'{tools}/zz/x.py',
-		'p = ROOT / "_shared" / "lua" / "zz.lua"',
-		'join: "_shared" / "lua" / "zz.lua" => "_shared" / "zz.lua" (~/_shared/zz.lua; now ~/_shared/zz.lua)'
+		'p = ROOT / "_shared" / "lua" / "uu" / "r.lua"',
+		'join: "_shared" / "lua" / "uu" / "r.lua" => "_shared" / "zz" / "engine" / "r.lua" (~/_shared/lua/uu/r.lua; now ~/_shared/zz/engine/r.lua)'
+	],
+	[
+		'a folder of it',
+		'{tools}/zz/x.py',
+		'p = ROOT / "_shared" / "lua" / "uu"',
+		'join: "_shared" / "lua" / "uu" => "_shared" / "zz" / "engine" (~/_shared/lua/uu; now ~/_shared/zz/engine)'
+	],
+	[
+		'a file it never held',
+		'{tools}/zz/x.py',
+		'p = ROOT / "_shared" / "lua" / "none.lua"',
+		'join: "_shared" / "lua" / "none.lua" => "_shared" / "none.lua" (~/_shared/none.lua; now ~/_shared/none.lua)'
+	],
+	[
+		'the root itself',
+		'{tools}/zz/x.py',
+		'p = ROOT / "_shared" / "lua"',
+		'join: "_shared" / "lua" => "_shared" (~/_shared/lua; now ~/_shared)'
+	],
+	['a folder of that name elsewhere', '{tools}/zz/x.py', 'p = ROOT / "linux" / "lua" / "none.lua"'],
+	[
+		'a retired file in pieces is refused',
+		'{tools}/zz/x.py',
+		'p = ROOT / "linux" / "gg" / "a.lua"',
+		'dir-split: / "linux" / "gg" / "a.lua" => (split) (~/linux/gg/a.lua)'
 	],
 	[
 		'with a wildcard',
