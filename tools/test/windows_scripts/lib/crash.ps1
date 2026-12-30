@@ -7,14 +7,15 @@
 # that refuses what a case plans, and a run of one of the two crash writers.
 # ==============================================================================
 
+. (Join-Path $PSScriptRoot 'windows_json.ps1')
 Add-Doubles @'
 using System.Collections.Generic;
 public static class Crash {
-	public static byte[] Memory; public static int Length, Short; public static string Fault, Told, Os; public static bool Wide; public static List<byte[]> Out = new List<byte[]>(); public static List<string> Files = new List<string>();
-	public static void Clear() { Memory = null; Length = 0; Short = 0; Fault = ""; Told = ""; Os = "Windows 11"; Wide = true; Out.Clear(); Files.Clear(); }
+	public static byte[] Memory; public static int Length, Short; public static string Fault, Told; public static bool Wide; public static List<byte[]> Out = new List<byte[]>(); public static List<string> Files = new List<string>();
+	public static void Clear() { Memory = null; Length = 0; Short = 0; Fault = ""; Told = ""; Wide = true; Out.Clear(); Files.Clear(); }
 }
 public static class Environment { public static bool Is64BitOperatingSystem { get { return Crash.Wide; } } public static string NewLine { get { return "\r\n"; } } public static OsSaid OSVersion { get { return new OsSaid(); } } }
-public class OsSaid { public string VersionString { get { if (Crash.Os == null) throw new System.Exception("no version"); return Crash.Os; } } }
+public class OsSaid { public string VersionString { get { return "Windows 11"; } } }
 public static class Console { public static CrashOut OpenStandardOutput() { return new CrashOut(); } }
 public class CrashOut {
 	public void Write(byte[] bytes, int from, int count) { var part = new byte[count]; System.Array.Copy(bytes, from, part, 0, count); Crash.Out.Add(part); }
@@ -48,15 +49,6 @@ namespace IO {
 	}
 }
 '@
-# PowerShell 7 reads a date out of any text that looks like one; Windows
-# PowerShell 5.1, which runs these scripts, leaves it as it is written.
-function ConvertFrom-Json([Parameter(ValueFromPipeline)][string]$Text) {
-	process {
-		$Read = $Text -creplace '"(\d{4}-\d\d-\d\dT[^"]*)"', '"text:$1"' | Microsoft.PowerShell.Utility\ConvertFrom-Json
-		foreach ($Field in $Read.PSObject.Properties) { if ($Field.Value -is [string] -and $Field.Value.StartsWith('text:')) { $Field.Value = $Field.Value.Substring(5) } }
-		return $Read
-	}
-}
 $World.Reports = $null
 $World.At = '2030-01-02T03:04:05Z'
 $ReadCrash = 'open:map:Read view:0:0:Read view-closed map-closed '
