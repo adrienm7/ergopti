@@ -295,6 +295,9 @@ rm -f -- "$PAYLOAD_DIR/lib/ergopti/bin/libergopti_archive_publication.so" "$PAYL
 mkdir -p "$PAYLOAD_DIR/${P_TOOLS_BUILD}"
 install -m 755 "$SCRIPT_DIR/build-linux-native-output.sh" "$PAYLOAD_DIR/${P_TOOLS_BUILD}/build-linux-native-output.sh"
 install -m 755 "$SCRIPT_DIR/build-proxy-relay.sh" "$PAYLOAD_DIR/${P_TOOLS_BUILD}/build-proxy-relay.sh"
+# Both source the generated folder names from here; without them the SDK build stops.
+mkdir -p "$PAYLOAD_DIR/${P_TOOLS_LIB}/_generated"
+install -m 644 "$PROJECT_ROOT/${P_TOOLS_LIB}/_generated/paths.env" "$PAYLOAD_DIR/${P_TOOLS_LIB}/_generated/paths.env"
 # The bundle carries no native source (linux-bundle-manifest.json): the SDK
 # compiles this tracked copy, which stays outside lib/ergopti and out of /app.
 mkdir -p "$PAYLOAD_DIR/native-sources"
