@@ -19,4 +19,8 @@ helpers.describe("menu (linux): the capability gate", function()
 		helpers.assert_eq(table.concat(gated, ","), "key_combinations_group,tap_holds_menu",
 			"the tap-holds and the key combinations require the remap runtime")
 	end)
+
+	helpers.it("raises on a capability the menu does not declare", function()
+		require("tests.lua.menu.capability_gate_contract").assert_undeclared_names_raise(helpers)
+	end)
 end)

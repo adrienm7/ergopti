@@ -1387,21 +1387,6 @@
 			"stays_in_lua": []
 		},
 		{
-			"contract": "apps/ergoptia/src/common/tests/lua/menu/capability_names_contract.lua",
-			"lua_sites": 2,
-			"data_driven": [],
-			"stays_in_lua": [
-				{
-					"case": "answer the declared name",
-					"reason": "generated_manifest"
-				},
-				{
-					"case": "raise on a name the menu does not declare",
-					"reason": "generated_manifest"
-				}
-			]
-		},
-		{
 			"contract": "apps/ergoptia/src/common/tests/lua/menu/caption_layout_contract.lua",
 			"lua_sites": 5,
 			"data_driven": [],

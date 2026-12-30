@@ -20,6 +20,10 @@ helpers.describe("menu (macOS): the capability gate", function()
 			"the tap-holds and the key combinations require the remap runtime")
 	end)
 
+	helpers.it("raises on a capability the menu does not declare", function()
+		require("tests.lua.menu.capability_gate_contract").assert_undeclared_names_raise(helpers)
+	end)
+
 	helpers.it("refuses a second owner for one capability, and lets its owner register again", function()
 		local Capabilities = require("menu.engine.capabilities")
 		Capabilities._reset_for_test()

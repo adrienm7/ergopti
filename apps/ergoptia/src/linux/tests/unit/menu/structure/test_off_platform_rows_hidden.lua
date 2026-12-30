@@ -260,7 +260,6 @@ helpers.describe("menu: no off-platform explanation is rendered on linux", funct
 end)
 
 require("tests.lua.menu.platform_lookup").register(helpers, "linux")
-require("tests.lua.menu.capability_names_contract").register(helpers)
 
 
 require("tests.lua.menu.native_composition").register(helpers, "linux")

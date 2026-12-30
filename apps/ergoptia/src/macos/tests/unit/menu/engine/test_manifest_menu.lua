@@ -620,7 +620,6 @@ require("tests.lua.menu.command_literal_prefix_contract").register(helpers, "mac
 require("tests.lua.menu.disabled_reasons_contract").register(helpers, "macos")
 
 require("tests.lua.menu.platform_lookup").register(helpers, "hs")
-require("tests.lua.menu.capability_names_contract").register(helpers)
 
 
 require("tests.lua.menu.native_composition").register(helpers, "hs")
