@@ -642,6 +642,15 @@
 			"args": ["tools/test/test-managed-worker-steps.cjs"],
 			"repro": "npm run test:managed-worker-steps",
 			"requires": ["pwsh"]
+		},
+		{
+			"id": "word-context-quality",
+			"ordinal": 1472,
+			"name": "words predicted, completed and corrected in context: on sentences the data never learned from, the quality only rises",
+			"cmd": "node",
+			"args": ["tools/test/test-word-context.cjs", "--part=quality"],
+			"repro": "npm run test:word-context -- --part=quality",
+			"requires": ["javac"]
 		}
 	]
 }

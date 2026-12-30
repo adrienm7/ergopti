@@ -1156,10 +1156,10 @@
 		{
 			"id": "word-context",
 			"ordinal": 1130,
-			"name": "words predicted, completed and corrected in context: pinned data, recorded cases on the Java engine, and a quality that only rises",
+			"name": "words predicted, completed and corrected in context: pinned data, and every engine gives the recorded and drawn answers",
 			"cmd": "node",
-			"args": ["tools/test/test-word-context.cjs"],
-			"repro": "npm run test:word-context",
+			"args": ["tools/test/test-word-context.cjs", "--part=answers"],
+			"repro": "npm run test:word-context -- --part=answers",
 			"requires": ["javac"]
 		},
 		{
@@ -1884,7 +1884,7 @@
 		},
 		{
 			"id": "next-word-models",
-			"ordinal": 1472,
+			"ordinal": 1473,
 			"name": "each next-word model is the one its record names, numbers the words of the context.txt beside it, finds more next words than the counts alone and is attributed",
 			"cmd": "node",
 			"args": ["tools/test/test-next-word-models.cjs"],
@@ -1892,7 +1892,7 @@
 		},
 		{
 			"id": "word-two-mistakes-bench",
-			"ordinal": 1478,
+			"ordinal": 1479,
 			"name": "the speed measure of words with two mistakes draws the same words each run, answers as the replay of the tests, times only them and reports their median and 99th percentile",
 			"cmd": "node",
 			"args": ["tools/test/test-word-two-mistakes-bench.cjs"],

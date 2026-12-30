@@ -190,9 +190,9 @@ jobs:
       fail-fast: false
       matrix:
         part: [1, 2, 3, 4, 5, 6, 7, 8]
-    # Nothing here depends on the processor. Apple silicon Macs are the scarce ones: on
-    # 2026-12-30 GitHub gave none to six of these eight parts, and the release waited.
-    runs-on: macos-15-intel
+    # Not on the Intel Macs, though GitHub has more of them: in run 52797245577 two parts
+    # never heard the first heading of a window that Apple silicon announces.
+    runs-on: macos-15
     # VoiceOver is heard by polling its last phrase over AppleScript: 45 targets
     # passed 85 minutes, and one part has 19.
     timeout-minutes: 120
