@@ -35,11 +35,12 @@ const childInclude = (root) => `#Include ${wine.windowsPath(childFile(root))}`;
  * Writes what the next child scripts of a copy are told.
  * @param {string} root The copy.
  * @param {string} [log] Windows path of the log of what is entered; none by default.
+ * @param {number} [mutant] The number of the woven mutant to switch on; none by default.
  */
-function tellChildren(root, log = '') {
+function tellChildren(root, log = '', mutant = 0) {
 	fs.writeFileSync(
 		childFile(root),
-		`class ${TOLD} {\n\tstatic Mutant := 0, Log := "${log.replaceAll('`', '``')}"\n}\n`
+		`class ${TOLD} {\n\tstatic Mutant := ${mutant}, Log := "${log.replaceAll('`', '``')}"\n}\n`
 	);
 }
 

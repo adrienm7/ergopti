@@ -17,17 +17,7 @@
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'svelte/compiler';
-
-/** Every node of a Svelte tree. */
-function* walk(node) {
-	if (Array.isArray(node)) {
-		for (const child of node) yield* walk(child);
-	} else if (node && typeof node === 'object') {
-		if (typeof node.type === 'string') yield node;
-		for (const child of Object.values(node))
-			if (child && typeof child === 'object') yield* walk(child);
-	}
-}
+import { walk } from './tree.mjs';
 
 /** The object literals that are a whole tag, written as the end of a sequence. */
 function objectEdits(source, nodes) {

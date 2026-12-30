@@ -24,6 +24,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { absoluteUrl } from './config.js';
 import { findAll, findFirst, parseHtml, textContent } from './html.js';
+import { compareText } from './text.js';
 
 /**
  * Lists the files of a folder recursively.
@@ -75,7 +76,7 @@ function metaContent(head, selector) {
 	const [key, value] = selector;
 	const element = findAll(
 		head,
-		(node) => node.tag === 'meta' && (node.attrs[key] ?? '').toLowerCase() === value
+		(node) => node.tag === 'meta' && node.attrs[key]?.toLowerCase() === value
 	)[0];
 	return element ? (element.attrs.content ?? '') : null;
 }
@@ -112,7 +113,7 @@ function readPage(config, root, relative, { base = '' } = {}) {
 	const titleElement = findFirst(head, 'title');
 	const canonicalElement = findAll(
 		head,
-		(node) => node.tag === 'link' && (node.attrs.rel ?? '').toLowerCase() === 'canonical'
+		(node) => node.tag === 'link' && node.attrs.rel?.toLowerCase() === 'canonical'
 	)[0];
 	const robots = (metaContent(head, ['name', 'robots']) ?? '').toLowerCase();
 	const refresh = metaContent(tree, ['http-equiv', 'refresh']);
@@ -121,8 +122,7 @@ function readPage(config, root, relative, { base = '' } = {}) {
 	const excluded = isExcludedPath(config, sitePath);
 	const jsonld = findAll(
 		tree,
-		(node) =>
-			node.tag === 'script' && (node.attrs.type ?? '').toLowerCase() === 'application/ld+json'
+		(node) => node.tag === 'script' && node.attrs.type?.toLowerCase() === 'application/ld+json'
 	).map((node) => textContent(node));
 	const scope = findFirst(body, 'main') ?? body;
 	const links = findAll(
@@ -150,7 +150,7 @@ function readPage(config, root, relative, { base = '' } = {}) {
 		head,
 		(node) =>
 			node.tag === 'link' &&
-			(node.attrs.rel ?? '').toLowerCase() === 'alternate' &&
+			node.attrs.rel?.toLowerCase() === 'alternate' &&
 			typeof node.attrs.hreflang === 'string'
 	).map((node) => ({ hreflang: node.attrs.hreflang, href: node.attrs.href ?? '' }));
 	return {
@@ -205,7 +205,7 @@ export function readSite(config, root, options = {}) {
 	const pages = files
 		.filter((file) => file.endsWith('.html'))
 		.map((file) => readPage(config, root, file, options));
-	pages.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+	pages.sort((a, b) => compareText(a.path, b.path));
 	return { files: new Set(files), pages };
 }
 
@@ -218,18 +218,16 @@ export function readSite(config, root, options = {}) {
  * @returns {{path: string, fragment: string} | null} The decoded site path and fragment.
  */
 export function resolveLink(page, href, config) {
-	if (/^(mailto|tel|javascript|data|blob):/i.test(href)) return null;
 	let url;
 	try {
 		url = new URL(href, `${config.origin}${page.base}${page.path}`);
 	} catch {
 		return { path: href, fragment: '' };
 	}
+	// Neither is a mail address, a telephone number or a script, which have no origin.
 	if (url.origin !== config.origin) return null;
 	let sitePath = decodeURIComponent(url.pathname);
-	if (page.base) {
-		if (sitePath !== page.base && !sitePath.startsWith(`${page.base}/`)) return null;
-		sitePath = sitePath.slice(page.base.length) || '/';
-	}
+	if (sitePath !== page.base && !sitePath.startsWith(`${page.base}/`)) return null;
+	sitePath = sitePath.slice(page.base.length) || '/';
 	return { path: sitePath, fragment: decodeURIComponent(url.hash.replace(/^#/, '')) };
 }

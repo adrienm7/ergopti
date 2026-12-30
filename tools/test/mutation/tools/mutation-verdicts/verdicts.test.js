@@ -136,6 +136,44 @@ test('a lane with a narrower state keeps the verdict of an edited test', () => {
 	assert.equal(pending('linux', narrow, [mutant()], cache).length, 0);
 });
 
+test('a kept kill is in doubt for a time limit or an unsteady test, until confirmed', () => {
+	const steady = { ...lane(['t', 'm/a_test.go#TestOne']), confirmations: {} };
+	const left = (state, test, more = {}, asked = steady) => {
+		const cache = remember(mutant(), state, [[test, '1']]);
+		for (const verdict of cache.values()) Object.assign(verdict, more);
+		const unsteady = new Set(['t', 'm/a_test.go']);
+		return pending('linux', asked, [mutant()], cache, false, unsteady).length;
+	};
+	assert.equal(left('killed', 't'), 1);
+	assert.equal(left('killed', 'm/a_test.go#TestOne'), 1, 'a Go test goes with its file');
+	assert.equal(left('killed', 'other'), 0);
+	assert.equal(left('timeout', 'other'), 1);
+	assert.equal(left('timeout', 't', { confirmed: true }), 0);
+	assert.equal(left('killed', 't', {}, lane(['t'])), 0, 'a lane that confirms nothing');
+});
+
+test('only a kept kill that no second run confirmed is alleged', () => {
+	/** Whether a kept verdict is said to come from one failure nothing confirmed. */
+	const alleged = (state, asked, more = {}) => {
+		const cache = remember(mutant(), state, [['t', '1']]);
+		for (const verdict of cache.values()) Object.assign(verdict, more);
+		const subject = mutant();
+		pending('linux', asked, [subject], cache);
+		assert.equal(subject.kept, true);
+		return subject.alleged;
+	};
+	const confirming = { ...lane(['t']), confirmations: {} };
+	assert.equal(alleged('killed', confirming), true);
+	assert.equal(alleged('timeout', confirming), true);
+	assert.equal(alleged('killed', confirming, { confirmed: true }), false);
+	assert.equal(alleged('survived', confirming), false, 'nothing failed');
+	assert.equal(alleged('killed', lane(['t'])), false, 'a lane that confirms nothing');
+	const proving = { ...lane(['t']), proveKill() {} };
+	assert.equal(alleged('killed', proving), true);
+	assert.equal(alleged('killed', proving, { confirmed: true }), false);
+	assert.equal(alleged('timeout', proving), false, 'it always replayed those');
+});
+
 test('a mutant of another lane, settled or already dead is not run', () => {
 	const elsewhere = mutant({ lanes: ['macos'] });
 	const settled = mutant({ settled: true, state: 'x' });

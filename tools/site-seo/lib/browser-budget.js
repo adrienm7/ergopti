@@ -60,7 +60,7 @@ export function serveBuild(root, files, base) {
 	const server = http.createServer((request, response) => {
 		let sitePath = decodeURIComponent(new URL(request.url, 'http://localhost').pathname);
 		if (base && (sitePath === base || sitePath.startsWith(`${base}/`)))
-			sitePath = sitePath.slice(base.length) || '/';
+			sitePath = sitePath.slice(base.length);
 		const file = fileForPath(files, sitePath);
 		const chosen = file ?? (files.has('404.html') ? '404.html' : null);
 		if (chosen === null) {
@@ -70,7 +70,7 @@ export function serveBuild(root, files, base) {
 		const type = TYPES[path.extname(chosen).toLowerCase()] ?? 'application/octet-stream';
 		let body = fs.readFileSync(path.join(root, chosen));
 		const headers = { 'content-type': type, 'cache-control': 'max-age=600' };
-		if (COMPRESSIBLE.test(type) && /gzip/.test(request.headers['accept-encoding'] ?? '')) {
+		if (COMPRESSIBLE.test(type) && /gzip/.test(request.headers['accept-encoding'])) {
 			body = gzipSync(body);
 			headers['content-encoding'] = 'gzip';
 		}
@@ -149,8 +149,7 @@ export async function measurePage(browser, url, profile, localOrigin) {
 	const deadline = Date.now() + 5000;
 	for (;;) {
 		const quietSince = await page.evaluate(() => {
-			const tasks = window.__siteSeoBudget.longTasks;
-			const last = tasks.length ? tasks[tasks.length - 1] : null;
+			const last = window.__siteSeoBudget.longTasks.at(-1);
 			return performance.now() - (last ? last.start + last.duration : 0);
 		});
 		if (quietSince >= profile.settle_ms || Date.now() > deadline) break;
