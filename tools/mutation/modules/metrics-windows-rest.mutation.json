@@ -1286,14 +1286,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/menu/actions.ahk",
-			"source": "return _MetricsSaveAppPickerLive(Selected, 0, 0, 0, Receipt)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 3,
-			"reason": "RebuildFn is optional: the gateway or the menu rebuild calls it only when HasMethod finds « Call », which neither 0 nor 1 has"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/menu/actions.ahk",
 			"source": "_MetricsSaveAppPickerLive(Selected, WriterFn := 0, NotifyFn := 0,",
 			"original": "0",
 			"replacement": "1",
@@ -1362,14 +1354,6 @@
 			"replacement": "1",
 			"occurrence": 1,
 			"reason": "ReloadFn is optional: the reload or the menu rebuild calls it only when HasMethod finds « Call », which neither 0 nor 1 has"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/menu/actions.ahk",
-			"source": "ReloadFn := 0, RebuildFn := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "RebuildFn is optional: the reload or the menu rebuild calls it only when HasMethod finds « Call », which neither 0 nor 1 has"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/buffer_snapshot.ahk",

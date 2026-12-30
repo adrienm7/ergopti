@@ -14,4 +14,4 @@
 Test("Menu steps: statistics leave and arrive through the vault rows (menu-steps)",
 	ChildCases_Run.Bind("private\vault_rows_body.ahk", 6))
 Test("Menu steps: a step that fails after a saved preference is said, and owns its window (menu-steps)",
-	ChildCases_Run.Bind("private\actions_steps_body.ahk", 7))
+	ChildCases_Run.Bind("private\actions_steps_body.ahk", 8))
