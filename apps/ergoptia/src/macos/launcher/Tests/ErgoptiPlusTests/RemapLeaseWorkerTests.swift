@@ -3713,6 +3713,18 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 		XCTAssertEqual(initializerCalls, 1)
 	}
 
+	/// Whether a number still names the open file that `held`, a copy made of it, names. A status flag belongs to
+	/// the open file, so it changes under both; another thread may have taken the number for a file of its own.
+	private func names(_ descriptor: Int32, theOpenFileOf held: Int32) -> Bool {
+		let flags = fcntl(held, F_GETFL)
+		XCTAssertGreaterThanOrEqual(flags, 0)
+		return [flags | O_NONBLOCK, flags & ~O_NONBLOCK].allSatisfy { changed in
+			XCTAssertEqual(fcntl(held, F_SETFL, changed), 0)
+			let seen = fcntl(descriptor, F_GETFL)
+			return seen >= 0 && seen & O_NONBLOCK == changed & O_NONBLOCK
+		}
+	}
+
 	/// Proves a CLI close-action failure aborts before creating any child.
 	func testCLICloseActionFailureRefusesSpawn() {
 		let standardDescriptors = [STDIN_FILENO, STDOUT_FILENO, STDERR_FILENO]
@@ -3720,9 +3732,12 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 			XCTFail("the CLI close-action harness requires open standard descriptors")
 			return
 		}
-		var closeDescriptors: [Int32] = []
+		var closeDescriptors: [Int32] = [], held: [Int32] = []
+		defer { held.forEach { Darwin.close($0) } }
 		let executor = PosixLeaseCLIExecutor(addCloseAction: { _, descriptor in
 			closeDescriptors.append(descriptor)
+			held.append(fcntl(descriptor, F_DUPFD_CLOEXEC, 0))
+			XCTAssertTrue(self.names(descriptor, theOpenFileOf: held.last ?? -1), "it is open until then")
 			return EIO
 		})
 
@@ -3735,12 +3750,8 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 
 		XCTAssertEqual(result, .spawnFailed(EIO))
 		XCTAssertEqual(closeDescriptors.count, 1)
-		for descriptor in closeDescriptors {
-			errno = 0
-			let probeStatus = fcntl(descriptor, F_GETFD)
-			let probeError = errno
-			XCTAssertEqual(probeStatus, -1)
-			XCTAssertEqual(probeError, EBADF)
+		for (descriptor, copy) in zip(closeDescriptors, held) {
+			XCTAssertFalse(names(descriptor, theOpenFileOf: copy), "it is closed")
 		}
 	}
 
@@ -3833,12 +3844,15 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 
 		for failingCall in 1...baselineCloseCalls {
 			var closeCalls = 0
-			var closeDescriptors: [Int32] = []
+			var closeDescriptors: [Int32] = [], held: [Int32] = []
+			defer { held.forEach { Darwin.close($0) } }
 			let spawner = PosixLeaseInnerSpawner(
 				executablePath: "/usr/bin/true",
 				addCloseAction: { fileActions, descriptor in
 					closeCalls += 1
 					closeDescriptors.append(descriptor)
+					held.append(fcntl(descriptor, F_DUPFD_CLOEXEC, 0))
+					XCTAssertTrue(self.names(descriptor, theOpenFileOf: held.last ?? -1), "it is open until then")
 					if closeCalls == failingCall { return EIO }
 					return addLeaseSpawnCloseAction(
 						fileActions: &fileActions,
@@ -3857,12 +3871,8 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 				"close-action failure \(failingCall) must abort before posix_spawn"
 			)
 			XCTAssertEqual(closeCalls, failingCall)
-			for descriptor in closeDescriptors {
-				errno = 0
-				let probeStatus = fcntl(descriptor, F_GETFD)
-				let probeError = errno
-				XCTAssertEqual(probeStatus, -1)
-				XCTAssertEqual(probeError, EBADF)
+			for (descriptor, copy) in zip(closeDescriptors, held) {
+				XCTAssertFalse(names(descriptor, theOpenFileOf: copy), "it is closed")
 			}
 		}
 	}

@@ -72,6 +72,18 @@ enum UpdateInstallConsent {
 	}
 }
 
+/// Bytes of the running download, as Sparkle reports them.
+struct UpdateDownloadProgress {
+	/// Announced length; zero until the server gives one.
+	var expectedBytes: UInt64 = 0
+	var receivedBytes: UInt64 = 0
+
+	/// Share received, at most the whole, or nil while the length is unknown.
+	var fraction: Double? {
+		expectedBytes > 0 ? min(1.0, Double(receivedBytes) / Double(expectedBytes)) : nil
+	}
+}
+
 final class CatalogUpdateUserDriver: NSObject, SPUUserDriver, UpdateInstallConsenting {
 	private let textsProvider: () -> UpdatePromptTexts?
 	private let presenter: UpdatePromptPresenting
@@ -80,8 +92,7 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver, UpdateInstallConse
 	private var pendingUpdateReply: ((SPUUserUpdateChoice) -> Void)?
 	private var pendingAcknowledgement: (() -> Void)?
 	private var cancellation: (() -> Void)?
-	private var expectedBytes: UInt64 = 0
-	private var receivedBytes: UInt64 = 0
+	private var download = UpdateDownloadProgress()
 	/// The user closed the download window: the download goes on unseen.
 	private var downloadHidden = false
 	/// Release the user chose for the running check; consumed by its answer.
@@ -262,27 +273,24 @@ final class CatalogUpdateUserDriver: NSObject, SPUUserDriver, UpdateInstallConse
 
 	func showDownloadInitiated(cancellation: @escaping () -> Void) {
 		self.cancellation = cancellation
-		expectedBytes = 0
-		receivedBytes = 0
+		download = UpdateDownloadProgress()
 		downloadHidden = false
 		showDownloadProgress()
 	}
 
 	func showDownloadDidReceiveExpectedContentLength(_ expectedContentLength: UInt64) {
-		expectedBytes = expectedContentLength
-		receivedBytes = 0
+		download = UpdateDownloadProgress(expectedBytes: expectedContentLength)
 		showDownloadProgress()
 	}
 
 	func showDownloadDidReceiveData(ofLength length: UInt64) {
-		receivedBytes += length
+		download.receivedBytes += length
 		showDownloadProgress()
 	}
 
 	private func showDownloadProgress() {
 		guard !downloadHidden, let texts = resolveTexts() else { return }
-		let fraction = expectedBytes > 0 ? min(1.0, Double(receivedBytes) / Double(expectedBytes)) : nil
-		presenter.showProgress(texts.downloading(), fraction: fraction, onCancel: { [weak self] in
+		presenter.showProgress(texts.downloading(), fraction: download.fraction, onCancel: { [weak self] in
 			self?.cancelOperation()
 		}, onClose: { [weak self] in
 			self?.downloadHidden = true

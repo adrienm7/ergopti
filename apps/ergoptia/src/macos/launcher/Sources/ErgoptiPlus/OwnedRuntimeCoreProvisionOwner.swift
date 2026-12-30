@@ -6,73 +6,67 @@ import Foundation
 import Security
 
 final class OwnedRuntimeCoreProvisionOwner {
-	private static let identifier = "\(Identifiers.BundleIds.launcher).runtime-installer"
 	private static let runtimeURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/Runtime", isDirectory: true)
-	private static let dataURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)/RemapRuntime", isDirectory: true)
 	private static let target = "system/\(Identifiers.ServiceLabels.macosCore)"
 	private let creator = getpid()
 	private let publisher: OwnedRuntimePublisherIdentity
 	private let principal: SecCode, leaf: Data, helper: OwnedRuntimeInstallTree, runtime: OwnedRuntimeInstallTree, payload: OwnedRuntimeInstallTree
 	private let lifecycle: OwnedRuntimeServiceLifecycleLock
 	private let publicationParent: OwnedRuntimeFirstInstallOwner?
+	let site: OwnedRuntimeCoreSite
 	private let lock = NSRecursiveLock()
 	private var custody: OwnedRuntimeCorePlistCustody?, serviceTouched = false, committed = false, closeAttempted = false, closeRefused = false
 	private init(publisher: OwnedRuntimePublisherIdentity, principal: SecCode, leaf: Data, helper: OwnedRuntimeInstallTree, runtime: OwnedRuntimeInstallTree, payload: OwnedRuntimeInstallTree,
-		lifecycle: OwnedRuntimeServiceLifecycleLock, publicationParent: OwnedRuntimeFirstInstallOwner?) {
-		self.publisher = publisher; self.principal = principal; self.leaf = leaf; self.helper = helper; self.runtime = runtime; self.payload = payload; self.lifecycle = lifecycle; self.publicationParent = publicationParent
+		lifecycle: OwnedRuntimeServiceLifecycleLock, publicationParent: OwnedRuntimeFirstInstallOwner?, site: OwnedRuntimeCoreSite) {
+		self.site = site; self.publisher = publisher; self.principal = principal; self.leaf = leaf; self.helper = helper; self.runtime = runtime; self.payload = payload; self.lifecycle = lifecycle; self.publicationParent = publicationParent
 	}
 	/// No paths, signatures, PIDs, flags or serialized receipts can create production provision authority.
-	static func acquire() -> OwnedRuntimeCoreProvisionOwner? {
-		guard !Thread.isMainThread, let lifecycle = OwnedRuntimeServiceLifecycleLock.acquireExclusive() else { return nil }
-		return acquireOriginalNamespace(lifecycle: lifecycle, publicationParent: nil)
+	static func acquire(_ site: OwnedRuntimeCoreSite = OwnedRuntimeCoreSite()) -> OwnedRuntimeCoreProvisionOwner? {
+		guard !Thread.isMainThread, let lifecycle = OwnedRuntimeServiceLifecycleLock.acquireExclusive(site.helper) else { return nil }
+		return acquireOriginalNamespace(lifecycle: lifecycle, publicationParent: nil, site: site)
 	}
 	/// Only the actual first-publication owner lends its existing native EX custody. No pathname/Boolean parameter is authority.
-	static func acquire(afterPublication owner: OwnedRuntimeFirstInstallOwner) -> OwnedRuntimeCoreProvisionOwner? {
+	static func acquire(afterPublication owner: OwnedRuntimeFirstInstallOwner, _ site: OwnedRuntimeCoreSite = OwnedRuntimeCoreSite()) -> OwnedRuntimeCoreProvisionOwner? {
 		do {
-			let result = try owner.withPublishedNamespace { acquireOriginalNamespace(lifecycle: $0, publicationParent: owner) }
+			let result = try owner.withPublishedNamespace { acquireOriginalNamespace(lifecycle: $0, publicationParent: owner, site: site) }
 			guard let result else { return nil }
 			try result.verifyForPlistCustody(); return result
 		} catch { OwnedRuntimeInstallTrail.note("core-provision-custody-" + String(describing: error)); return nil }
 	}
 	private static func acquireOriginalNamespace(lifecycle: OwnedRuntimeServiceLifecycleLock,
-		publicationParent: OwnedRuntimeFirstInstallOwner?) -> OwnedRuntimeCoreProvisionOwner? {
+		publicationParent: OwnedRuntimeFirstInstallOwner?, site: OwnedRuntimeCoreSite) -> OwnedRuntimeCoreProvisionOwner? {
 		var complete = false; defer { if !complete && publicationParent == nil { _ = lifecycle.retire() } }
-		guard !Thread.isMainThread, getuid() == 0, geteuid() == 0, Bundle.main.bundleIdentifier == identifier,
-			Bundle.main.bundleURL.pathExtension == "app" else { OwnedRuntimeInstallTrail.note("core-provision-bundle"); return nil }
-		guard let publisher = OwnedRuntimePublisherIdentity.currentStagedInstaller() else { OwnedRuntimeInstallTrail.note("core-provision-publisher"); return nil }
-		var principal: SecCode?
-		guard SecCodeCopySelf([], &principal) == errSecSuccess, let principal, let leaf = signingLeaf(principal), leaf == publisher.leaf else {
-			OwnedRuntimeInstallTrail.note("core-provision-principal"); return nil
-		}
+		let helperSite = site.helper
+		guard !Thread.isMainThread, helperSite.isAdministratorHelper() else { OwnedRuntimeInstallTrail.note("core-provision-bundle"); return nil }
+		guard let publisher = helperSite.publisher() else { OwnedRuntimeInstallTrail.note("core-provision-publisher"); return nil }
+		guard let principal = helperSite.principal(signedBy: publisher) else { OwnedRuntimeInstallTrail.note("core-provision-principal"); return nil }
+		let leaf = publisher.leaf, runtimeURL = helperSite.runtime
 		guard lifecycle.current(), lifecycle.permitsServiceProvision() else { OwnedRuntimeInstallTrail.note("core-provision-lifecycle"); return nil }
 		var step = "trees"
 		do {
-			let helper = try OwnedRuntimeInstallTree(root: Bundle.main.bundleURL, protected: true)
-			let runtime = try OwnedRuntimeInstallTree(root: runtimeURL, protected: true)
-			guard let resources = Bundle.main.resourceURL else { throw OwnedRuntimeInstallFailure.traced(.source) }
-			let payload = try OwnedRuntimeInstallTree(root: resources.appendingPathComponent("OwnedRuntime"), protected: true)
+			let helper = try helperSite.tree(helperSite.surroundings.bundle())
+			let runtime = try helperSite.tree(runtimeURL)
+			guard let resources = helperSite.resources() else { throw OwnedRuntimeInstallFailure.traced(.source) }
+			let payload = try helperSite.tree(resources.appendingPathComponent("OwnedRuntime"))
 			step = "payload-match"
 			guard try payload.matchesBytes(of: runtime) else { throw OwnedRuntimeInstallFailure.traced(.source) }
 			step = "idle-revision"
 			guard idleRevision(try Data(contentsOf: runtimeURL.appendingPathComponent("Ergoptia-Remap-Core.app/Contents/Info.plist"))) else { throw OwnedRuntimeInstallFailure.traced(.source) }
 			step = "signed-products"
-			try OwnedRuntimeInstallOwner.validateSignedProductsForBuild(at: runtimeURL, leaf: leaf)
+			try helperSite.validateSigned(runtimeURL, leaf)
 			step = "verify"
 			try helper.verify(); try runtime.verify(); try payload.verify()
-			guard publisher.current(), lifecycle.current(), lifecycle.permitsServiceProvision(), signingLeaf(principal) == leaf else {
+			guard publisher.current(), lifecycle.current(), lifecycle.permitsServiceProvision(), helperSite.leaf(of: principal) == leaf else {
 				throw OwnedRuntimeInstallFailure.traced(.principal)
 			}
 			let result = OwnedRuntimeCoreProvisionOwner(publisher: publisher, principal: principal, leaf: leaf, helper: helper,
-				runtime: runtime, payload: payload, lifecycle: lifecycle, publicationParent: publicationParent)
+				runtime: runtime, payload: payload, lifecycle: lifecycle, publicationParent: publicationParent, site: site)
 			complete = true; return result
 		} catch { OwnedRuntimeInstallTrail.note("core-provision-" + step + "-" + String(describing: error)); return nil }
 	}
 	deinit { _ = closeOwnedObservations() }
-	private static func signingLeaf(_ principal: SecCode) -> Data? {
-		OwnedRuntimePublisherSignature.currentLeaf(principal, role: .installer)
-	}
 	func verifyForPlistCustody() throws {
-		guard !closeAttempted, publisher.current(), getpid() == creator, getuid() == 0, geteuid() == 0, Self.signingLeaf(principal) == leaf,
+		guard !closeAttempted, publisher.current(), getpid() == creator, site.helper.runsAsRoot(), site.helper.leaf(of: principal) == leaf,
 			lifecycle.current(), lifecycle.permitsServiceProvision() else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 		if let publicationParent {
 			guard try publicationParent.withPublishedNamespace({ $0 === lifecycle }) else { throw OwnedRuntimeInstallFailure.traced(.principal) }
@@ -145,34 +139,39 @@ final class OwnedRuntimeCoreProvisionOwner {
 		dataOwned = false; guard Darwin.close(data) == 0 else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
 		rootOwned = false; guard Darwin.close(root) == 0, tree.releaseOwnedDescriptors() else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
 	}
-	private func requireConfigurationAbsence() throws {
-		// Missing ancestors and denied observations refuse. They never become guessed ENOENT grants.
-		guard try Self.configurationAbsent(parent: Self.dataURL.appendingPathComponent("config"), protected: true) else {
-			throw OwnedRuntimeInstallFailure.traced(.source)
-		}
-	}
 	func provisionAndStartCore() throws -> OwnedRuntimeCoreServiceOwner {
-		guard !Thread.isMainThread else { throw OwnedRuntimeInstallFailure.traced(.principal) }
-		lock.lock(); defer { lock.unlock() }
-		guard !serviceTouched, !committed, custody == nil else { throw OwnedRuntimeInstallFailure.traced(.destination) }
-		try verifyForPlistCustody()
-		let absent = try OwnedRuntimeCoreLaunchctl.run(arguments: ["print", Self.target])
-		guard absent.status == 113 else { OwnedRuntimeInstallTrail.note("core-print-" + String(absent.status)); throw OwnedRuntimeInstallFailure.traced(.destination) }
-		return try startCore(adoptExisting: false)
+		try startingCore { try $0.provision() }
 	}
 	/// Service repair of an already published Runtime (MRT-004): the same start as the first install's, from the
 	/// exact owned plist when it is already on disk. A loaded Core job is left as it is and answers nil. The
 	/// first-start fence is unchanged: the Core starts only while its system `core.json` is absent, which Ergopti
 	/// never writes (it writes the console user's configuration), and a present one is never moved or removed.
 	func repairAndStartCore() throws -> OwnedRuntimeCoreServiceOwner? {
+		try startingCore { try $0.repair() }
+	}
+	private func startingCore<T>(_ body: (OwnedRuntimeCoreStart<OwnedRuntimeCoreServiceOwner>) throws -> T) throws -> T {
 		guard !Thread.isMainThread else { throw OwnedRuntimeInstallFailure.traced(.principal) }
 		lock.lock(); defer { lock.unlock() }
 		guard !serviceTouched, !committed, custody == nil else { throw OwnedRuntimeInstallFailure.traced(.destination) }
-		try verifyForPlistCustody()
-		let observed = try OwnedRuntimeCoreLaunchctl.run(arguments: ["print", Self.target])
-		if observed.status == 0 { OwnedRuntimeInstallTrail.note("core-already-loaded"); return nil }
-		guard observed.status == 113 else { OwnedRuntimeInstallTrail.note("core-print-" + String(observed.status)); throw OwnedRuntimeInstallFailure.traced(.destination) }
-		return try startCore(adoptExisting: true)
+		let place = site.helper
+		return try body(OwnedRuntimeCoreStart(target: Self.target, run: { try self.site.run($0).status },
+			verify: { try self.verifyForPlistCustody() },
+			prepareCustody: { adoptExisting in
+				let custody = try OwnedRuntimeCorePlistCustody.createProduction(owner: self, at: place, adoptExisting: adoptExisting); self.custody = custody
+				try custody.prepare()
+			},
+			prepareDirectories: {
+				try Self.prepareDirectories(parent: place.support, protected: place.protected, admission: { try self.verifyForPlistCustody() })
+			},
+			// Missing ancestors and denied observations refuse. They never become guessed ENOENT grants.
+			configurationAbsent: { try Self.configurationAbsent(parent: place.support.appendingPathComponent("RemapRuntime/config"), protected: place.protected) },
+			custodyCurrent: { self.custody?.current() == true },
+			touch: { self.serviceTouched = true },
+			observe: { OwnedRuntimeCoreServiceOwner.acquire(afterProvision: self, self.site) },
+			commit: { core in
+				guard core.startedCoreObservation(forProvision: self), self.custody?.commitRegistered(core: core, owner: self) == true else { return false }
+				self.committed = true; return true
+			}))
 	}
 	/// Whether this provision created or adopted a Core plist custody.
 	func holdsPlistCustody() -> Bool { lock.lock(); defer { lock.unlock() }; return custody != nil }
@@ -183,33 +182,6 @@ final class OwnedRuntimeCoreProvisionOwner {
 		lock.lock(); defer { lock.unlock() }
 		guard !serviceTouched, !committed, custody == nil else { return false }
 		do { try verifyForPlistCustody(); return closeOwnedObservations() } catch { return false }
-	}
-	private func startCore(adoptExisting: Bool) throws -> OwnedRuntimeCoreServiceOwner {
-		let custody = try OwnedRuntimeCorePlistCustody.createProduction(owner: self, adoptExisting: adoptExisting); self.custody = custody
-		try custody.prepare()
-		try Self.prepareDirectories(parent: Self.dataURL.deletingLastPathComponent(), protected: true, admission: { try self.verifyForPlistCustody() })
-		try verifyForPlistCustody(); try requireConfigurationAbsence()
-		guard custody.current() else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
-		serviceTouched = true
-		let bootstrap = try OwnedRuntimeCoreLaunchctl.run(arguments: ["bootstrap", "system", "/Library/LaunchDaemons/\(Identifiers.ServiceLabels.macosCore).plist"])
-		guard bootstrap.status == 0 else { OwnedRuntimeInstallTrail.note("core-bootstrap-" + String(bootstrap.status)); throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
-		try verifyForPlistCustody(); try requireConfigurationAbsence()
-		guard custody.current() else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
-		let start = try OwnedRuntimeCoreLaunchctl.run(arguments: ["kickstart", Self.target])
-		guard start.status == 0 else { OwnedRuntimeInstallTrail.note("core-kickstart-" + String(start.status)); throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
-		// Real dynamic code, kernel birth, launchd observation and native exit monitor are required separately.
-		let deadline = ProcessInfo.processInfo.systemUptime + 10
-		var observed: OwnedRuntimeCoreServiceOwner?
-		repeat {
-			try verifyForPlistCustody(); guard custody.current() else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
-			observed = OwnedRuntimeCoreServiceOwner.acquire(afterProvision: self)
-			if observed != nil { break }
-			if ProcessInfo.processInfo.systemUptime >= deadline { OwnedRuntimeInstallTrail.note("core-observation-timeout"); throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
-			usleep(LauncherTimings.ownedRuntimeCoreServicePoll.microseconds)
-		} while true
-		guard let core = observed, core.startedCoreObservation(forProvision: self),
-			custody.commitRegistered(core: core, owner: self) else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
-		committed = true; return core
 	}
 	/// A typed original owner supplies the same kernel EX custody; no second independent lock is acquired.
 	func withCoreNamespace<T>(_ body: (OwnedRuntimeServiceLifecycleLock) throws -> T) throws -> T {
@@ -250,4 +222,105 @@ final class OwnedRuntimeCoreProvisionOwner {
 	}
 	static func fixtureConfigurationAbsent(parent: URL) throws -> Bool { try configurationAbsent(parent: parent, protected: false) }
 	#endif
+}
+
+/// The order in which the Core service is started, apart from what each step asks the system.
+struct OwnedRuntimeCoreStart<Core> {
+	/// launchctl's status for a label it does not know.
+	private static var unknownService: Int32 { 113 }
+	private static var observationTimeout: TimeInterval { 10 }
+	let target: String
+	/// The one closed door to launchd: it refuses any command outside the owned services.
+	var run: ([String]) throws -> Int32 = { try OwnedRuntimeCoreLaunchctl.run(arguments: $0).status }
+	let verify: () throws -> Void
+	/// Creates, or adopts when asked, the exact plist and its ledger.
+	let prepareCustody: (Bool) throws -> Void
+	let prepareDirectories: () throws -> Void
+	let configurationAbsent: () throws -> Bool
+	let custodyCurrent: () -> Bool
+	/// From here a failure leaves service debt, never a clean refusal.
+	let touch: () -> Void
+	let observe: () -> Core?
+	let commit: (Core) -> Bool
+	var uptime: () -> TimeInterval = { ProcessInfo.processInfo.systemUptime }
+	var pause: () -> Void = { usleep(LauncherTimings.ownedRuntimeCoreServicePoll.microseconds) }
+
+	/// The first install's start: a Core job launchd already knows is refused.
+	func provision() throws -> Core {
+		try verify()
+		let status = try run(["print", target])
+		guard status == Self.unknownService else { throw refusal("print", status, .destination) }
+		return try start(adoptExisting: false)
+	}
+	/// The repair's start: a loaded Core job is left as it is and answers nil.
+	func repair() throws -> Core? {
+		try verify()
+		let status = try run(["print", target])
+		if status == 0 { OwnedRuntimeInstallTrail.note("core-already-loaded"); return nil }
+		guard status == Self.unknownService else { throw refusal("print", status, .destination) }
+		return try start(adoptExisting: true)
+	}
+	private func refusal(_ step: String, _ status: Int32, _ failure: OwnedRuntimeInstallFailure) -> OwnedRuntimeInstallFailure {
+		OwnedRuntimeInstallTrail.note("core-" + step + "-" + String(status))
+		return .traced(failure)
+	}
+	private func requireUnchanged() throws {
+		try verify()
+		guard try configurationAbsent() else { throw OwnedRuntimeInstallFailure.traced(.source) }
+		guard custodyCurrent() else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
+	}
+	private func start(adoptExisting: Bool) throws -> Core {
+		try prepareCustody(adoptExisting)
+		try prepareDirectories()
+		try requireUnchanged()
+		touch()
+		let bootstrap = try run(["bootstrap", "system", "/Library/LaunchDaemons/\(Identifiers.ServiceLabels.macosCore).plist"])
+		guard bootstrap == 0 else { throw refusal("bootstrap", bootstrap, .cleanupPending) }
+		try requireUnchanged()
+		let kickstart = try run(["kickstart", target])
+		guard kickstart == 0 else { throw refusal("kickstart", kickstart, .cleanupPending) }
+		// Real dynamic code, kernel birth, launchd observation and native exit monitor are required separately.
+		let deadline = uptime() + Self.observationTimeout
+		while true {
+			try verify(); guard custodyCurrent() else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
+			if let core = observe() {
+				guard commit(core) else { throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
+				return core
+			}
+			if uptime() >= deadline { OwnedRuntimeInstallTrail.note("core-observation-timeout"); throw OwnedRuntimeInstallFailure.traced(.cleanupPending) }
+			pause()
+		}
+	}
+}
+
+/// What an install or a repair asks of a provision, in the order it asks: the Core, the keyboard daemon, the end.
+struct OwnedRuntimeServiceSteps {
+	/// Starts the Core, and answers what releases this helper's observations once both services run.
+	let startCore: () throws -> () -> Bool
+	let startVirtualHID: () throws -> Void
+	let touchedService: () -> Bool
+	let holdsPlistCustody: () -> Bool
+	let rollbackUnregisteredPlist: () -> Bool
+}
+extension OwnedRuntimeServiceSteps {
+	/// The first install's services, inside its own publication.
+	init(installing provision: OwnedRuntimeCoreProvisionOwner) {
+		self.init(provision, startCore: {
+			let core = try provision.provisionAndStartCore()
+			return { core.retireStartedObservation(forProvision: provision) && provision.retireCommittedObservations() }
+		}, adoptExisting: false)
+	}
+	/// A repair's services: the exact plists already on disk are adopted, and a loaded job is left alone.
+	init(repairing provision: OwnedRuntimeCoreProvisionOwner) {
+		self.init(provision, startCore: {
+			guard let core = try provision.repairAndStartCore() else { return provision.retireUntouchedObservations }
+			return { core.retireStartedObservation(forProvision: provision) && provision.retireCommittedObservations() }
+		}, adoptExisting: true)
+	}
+	private init(_ provision: OwnedRuntimeCoreProvisionOwner, startCore: @escaping () throws -> () -> Bool, adoptExisting: Bool) {
+		self.init(startCore: startCore,
+			startVirtualHID: { try OwnedRuntimeVirtualHIDProvisionOwner.provision(within: provision, adoptExisting: adoptExisting) },
+			touchedService: provision.touchedService, holdsPlistCustody: provision.holdsPlistCustody,
+			rollbackUnregisteredPlist: provision.rollbackUnregisteredPlist)
+	}
 }

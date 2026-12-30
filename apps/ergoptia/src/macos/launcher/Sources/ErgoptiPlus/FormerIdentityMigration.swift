@@ -64,6 +64,43 @@ enum FormerIdentityMigration {
 	/// Keys never copied: the launcher writes them itself for the bundle that runs now.
 	static let launcherOwnedKeys: Set<String> = [kHammerspoonConfigKey]
 
+	/// The preferences of the current user, on every computer.
+	struct Preferences {
+		var keys: (_ domain: String) -> [String] = { domain in
+			CFPreferencesCopyKeyList(domain as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String] ?? []
+		}
+		var value: (_ key: String, _ domain: String) -> CFTypeRef? = { key, domain in
+			CFPreferencesCopyValue(key as CFString, domain as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+		}
+		var set: (_ key: String, _ value: CFTypeRef, _ domain: String) -> Void = { key, value, domain in
+			CFPreferencesSetValue(key as CFString, value, domain as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+		}
+		var synchronize: (_ domain: String) -> Void = { domain in
+			CFPreferencesSynchronize(domain as CFString, kCFPreferencesCurrentUser, kCFPreferencesAnyHost)
+		}
+		/// Sets one value and keeps it.
+		func write(_ key: String, _ value: CFTypeRef, _ domain: String) { set(key, value, domain); synchronize(domain) }
+	}
+
+	/// What the migration asks of the system. The defaults are a real Mac.
+	struct System {
+		var preferences = Preferences()
+		/// Runs a program without its output and answers its status.
+		var run: (_ program: String, _ arguments: [String]) throws -> Int32 = { program, arguments in
+			let process = Process()
+			process.executableURL = URL(fileURLWithPath: program)
+			process.arguments = arguments
+			process.standardOutput = FileHandle.nullDevice
+			process.standardError = FileHandle.nullDevice
+			try process.run()
+			process.waitUntilExit()
+			return process.terminationStatus
+		}
+		var trash: (_ path: String) -> String? = { trashBundle($0) }
+		/// Opens another copy in place of this process, which ends: on a real Mac this never returns.
+		var open: (_ path: String) -> Void = { CopyHandover.exitAndOpen($0) }
+	}
+
 	/// What one bundle path holds, read without following a final symlink.
 	struct BundleRecord: Equatable {
 		let identifier: String?
@@ -111,12 +148,11 @@ enum FormerIdentityMigration {
 	}
 
 	/// Leaves why the bundle kept its former name for the Lua runtime's notice.
-	/// - Parameter reason: English detail, logged and shown inside the localized notice.
-	static func recordRenameFailure(_ reason: String) {
-		let user = kCFPreferencesCurrentUser, host = kCFPreferencesAnyHost
-		CFPreferencesSetValue(renameFailureSettingKey as CFString, reason as CFString,
-			kEmbeddedHammerspoonBundleId as CFString, user, host)
-		CFPreferencesSynchronize(kEmbeddedHammerspoonBundleId as CFString, user, host)
+	/// - Parameters:
+	///   - reason: English detail, logged and shown inside the localized notice.
+	///   - preferences: The user's preferences.
+	static func recordRenameFailure(_ reason: String, in preferences: Preferences = Preferences()) {
+		preferences.write(renameFailureSettingKey, reason as CFString, kEmbeddedHammerspoonBundleId)
 	}
 
 	/// Moves one bundle to the Trash, where the user can still recover it.
@@ -146,64 +182,41 @@ enum FormerIdentityMigration {
 	///   - former: The former domain (bundle id).
 	///   - current: The new domain.
 	///   - skipping: Keys never copied.
+	///   - preferences: The user's preferences.
 	/// - Returns: The number of keys copied.
 	@discardableResult
-	static func copyPreferences(from former: String, to current: String, skipping: Set<String> = []) -> Int {
-		let user = kCFPreferencesCurrentUser, host = kCFPreferencesAnyHost
-		guard let keys = CFPreferencesCopyKeyList(former as CFString, user, host) as? [String], !keys.isEmpty else {
-			return 0
-		}
+	static func copyPreferences(from former: String, to current: String, skipping: Set<String> = [],
+		in preferences: Preferences = Preferences()) -> Int {
+		let keys = preferences.keys(former)
+		guard !keys.isEmpty else { return 0 }
 		var copied = 0
 		for key in keys where !skipping.contains(key) {
-			guard CFPreferencesCopyValue(key as CFString, current as CFString, user, host) == nil,
-				let value = CFPreferencesCopyValue(key as CFString, former as CFString, user, host) else { continue }
-			CFPreferencesSetValue(key as CFString, value, current as CFString, user, host)
+			guard preferences.value(key, current) == nil, let value = preferences.value(key, former) else { continue }
+			preferences.set(key, value, current)
 			copied += 1
 		}
-		CFPreferencesSynchronize(current as CFString, user, host)
+		preferences.synchronize(current)
 		return copied
-	}
-
-	/// True when the former launcher or Hammerspoon domain holds any preference.
-	static func formerPreferencesPresent() -> Bool {
-		let user = kCFPreferencesCurrentUser, host = kCFPreferencesAnyHost
-		for domain in [Identifiers.MacosFormer.launcherBundleId, Identifiers.MacosFormer.hammerspoonBundleId] {
-			if let keys = CFPreferencesCopyKeyList(domain as CFString, user, host) as? [String], !keys.isEmpty {
-				return true
-			}
-		}
-		return false
 	}
 
 	/// Copies the former preferences once and leaves the notice flag for the Lua runtime.
 	/// Runs only in the sole launcher, before the embedded runtime starts.
-	static func migratePreferencesOnce() {
-		let user = kCFPreferencesCurrentUser, host = kCFPreferencesAnyHost
-		let launcher = kErgoptiBundleId as CFString
-		guard CFPreferencesCopyValue(migratedKey as CFString, launcher, user, host) == nil else { return }
-		guard formerPreferencesPresent() else {
-			CFPreferencesSetValue(migratedKey as CFString, true as CFBoolean, launcher, user, host)
-			CFPreferencesSynchronize(launcher, user, host)
+	/// - Parameter system: The system's answers.
+	static func migratePreferencesOnce(in system: System = System()) {
+		let preferences = system.preferences, done = true as CFBoolean
+		guard preferences.value(migratedKey, kErgoptiBundleId) == nil else { return }
+		guard [Identifiers.MacosFormer.launcherBundleId, Identifiers.MacosFormer.hammerspoonBundleId].contains(where: { !preferences.keys($0).isEmpty }) else {
+			preferences.write(migratedKey, done, kErgoptiBundleId)
 			return
 		}
 		LauncherLog.write("former identity migration started: copying the former preferences")
-		retireFormerGuardian()
-		let launcherCopied = copyPreferences(from: Identifiers.MacosFormer.launcherBundleId, to: kErgoptiBundleId)
-		let runtimeCopied = copyPreferences(
-			from: Identifiers.MacosFormer.hammerspoonBundleId, to: kEmbeddedHammerspoonBundleId,
-			skipping: launcherOwnedKeys)
-		CFPreferencesSetValue(noticeSettingKey as CFString, true as CFBoolean,
-			kEmbeddedHammerspoonBundleId as CFString, user, host)
-		CFPreferencesSynchronize(kEmbeddedHammerspoonBundleId as CFString, user, host)
-		CFPreferencesSetValue(migratedKey as CFString, true as CFBoolean, launcher, user, host)
-		CFPreferencesSynchronize(launcher, user, host)
+		retireGuardian(label: Identifiers.MacosFormer.remapGuardianLabel, in: system)
+		let launcherCopied = copyPreferences(from: Identifiers.MacosFormer.launcherBundleId, to: kErgoptiBundleId, in: preferences)
+		let runtimeCopied = copyPreferences(from: Identifiers.MacosFormer.hammerspoonBundleId, to: kEmbeddedHammerspoonBundleId,
+			skipping: launcherOwnedKeys, in: preferences)
+		preferences.write(noticeSettingKey, done, kEmbeddedHammerspoonBundleId)
+		preferences.write(migratedKey, done, kErgoptiBundleId)
 		LauncherLog.write("former identity migration succeeded: \(launcherCopied) launcher and \(runtimeCopied) runtime preferences copied")
-	}
-
-	/// Boots out the remap guardian agent the former bundle registered under its former label, which would
-	/// otherwise keep pointing at a bundle path that no longer holds it. A label that is not loaded is skipped.
-	static func retireFormerGuardian() {
-		retireGuardian(label: Identifiers.MacosFormer.remapGuardianLabel)
 	}
 
 	/// The launcher domain key recording that the 16.3.0-ergopti.8 dev builds' guardian label was retired.
@@ -212,25 +225,20 @@ enum FormerIdentityMigration {
 	/// Boots out, once, the remap guardian the dev builds before the runtime took the application's namespace
 	/// registered under its interim label: its job still names this bundle's executable, so it would run
 	/// a second guardian beside the current one.
-	static func retireInterimGuardianOnce() {
-		let user = kCFPreferencesCurrentUser, host = kCFPreferencesAnyHost, launcher = kErgoptiBundleId as CFString
-		guard CFPreferencesCopyValue(interimGuardianRetiredKey as CFString, launcher, user, host) == nil else { return }
-		retireGuardian(label: Identifiers.MacosFormer.interimRemapGuardianLabel)
-		CFPreferencesSetValue(interimGuardianRetiredKey as CFString, true as CFBoolean, launcher, user, host)
-		CFPreferencesSynchronize(launcher, user, host)
+	/// - Parameter system: The system's answers.
+	static func retireInterimGuardianOnce(in system: System = System()) {
+		guard system.preferences.value(interimGuardianRetiredKey, kErgoptiBundleId) == nil else { return }
+		retireGuardian(label: Identifiers.MacosFormer.interimRemapGuardianLabel, in: system)
+		system.preferences.write(interimGuardianRetiredKey, true as CFBoolean, kErgoptiBundleId)
 	}
 
-	private static func retireGuardian(label: String) {
+	/// Boots out a remap guardian agent registered under a former label, which would otherwise keep pointing at a
+	/// bundle path that no longer holds it. A label that is not loaded is skipped.
+	private static func retireGuardian(label: String, in system: System) {
 		let target = "gui/\(getuid())/\(label)"
-		let process = Process()
-		process.executableURL = URL(fileURLWithPath: "/bin/launchctl")
-		process.arguments = ["bootout", target]
-		process.standardOutput = FileHandle.nullDevice
-		process.standardError = FileHandle.nullDevice
 		do {
-			try process.run()
-			process.waitUntilExit()
-			LauncherLog.write("former remap guardian \(target): bootout status \(process.terminationStatus)")
+			let status = try system.run("/bin/launchctl", ["bootout", target])
+			LauncherLog.write("former remap guardian \(target): bootout status \(status)")
 		} catch {
 			LauncherLog.write("former remap guardian \(target) could not be booted out: \(error.localizedDescription)")
 		}
@@ -238,47 +246,61 @@ enum FormerIdentityMigration {
 
 	/// Renames a former bundle, or finds a newer copy, and ends this process so that copy opens in its place
 	/// (CopyHandover). Returns false when it keeps running from where it is.
-	/// - Parameter bundle: The running bundle.
+	/// - Parameters:
+	///   - bundle: The running bundle.
+	///   - system: The system's answers.
 	@MainActor
-	static func renameAndRelaunchIfNeeded(bundle: Bundle = .main) -> Bool {
-		let plan = bundlePlan(bundlePath: bundle.bundlePath, bundleIdentifier: bundle.bundleIdentifier,
-			bundleVersion: bundle.infoDictionary?["CFBundleVersion"] as? String, existing: bundleRecord(at:))
+	static func renameAndRelaunchIfNeeded(bundle: Bundle = .main, in system: System = System()) -> Bool {
+		start(bundlePlan(bundlePath: bundle.bundlePath, bundleIdentifier: bundle.bundleIdentifier,
+			bundleVersion: bundle.infoDictionary?["CFBundleVersion"] as? String, existing: bundleRecord(at:)),
+			from: bundle.bundlePath, in: system)
+	}
+
+	/// Carries a plan out. Returns true once another copy opens in this one's place.
+	/// - Parameters:
+	///   - plan: The plan.
+	///   - path: The running bundle.
+	///   - system: The system's answers.
+	@MainActor
+	static func start(_ plan: BundlePlan, from path: String, in system: System) -> Bool {
 		switch plan {
 		case .keep:
 			return false
 		case let .blocked(reason):
-			return keepFormerName(bundle.bundlePath, reason: reason)
+			return keepFormerName(path, reason: reason, in: system)
 		case let .replaceOlder(from, to):
 			LauncherLog.write("former bundle rename: an older copy holds \(to); moving it to the Trash")
-			if let failure = trashBundle(to) {
-				return keepFormerName(from, reason: "the older copy \(to) could not be moved to the Trash: \(failure)")
+			if let failure = system.trash(to) {
+				return keepFormerName(from, reason: "the older copy \(to) could not be moved to the Trash: \(failure)", in: system)
 			}
-			return rename(from: from, to: to)
+			return rename(from: from, to: to, in: system)
 		case let .startNewer(retire, start):
 			LauncherLog.write("former bundle rename: a newer copy holds \(start); retiring \(retire) and starting it")
-			if let failure = trashBundle(retire) {
-				return keepFormerName(retire, reason: "\(retire) could not be moved to the Trash: \(failure)")
+			if let failure = system.trash(retire) {
+				return keepFormerName(retire, reason: "\(retire) could not be moved to the Trash: \(failure)", in: system)
 			}
-			CopyHandover.exitAndOpen(start)
+			system.open(start)
+			return true
 		case let .rename(from, to):
-			return rename(from: from, to: to)
+			return rename(from: from, to: to, in: system)
 		}
 	}
 
 	@MainActor
-	private static func rename(from: String, to: String) -> Bool {
+	private static func rename(from: String, to: String, in system: System) -> Bool {
 		LauncherLog.write("former bundle rename started: \(from) -> \(to)")
 		if let failure = renameBundle(from: from, to: to) {
-			return keepFormerName(from, reason: "the rename to \(to) failed: \(failure)")
+			return keepFormerName(from, reason: "the rename to \(to) failed: \(failure)", in: system)
 		}
 		LauncherLog.write("former bundle rename succeeded: starting \(to)")
-		CopyHandover.exitAndOpen(to)
+		system.open(to)
+		return true
 	}
 
 	/// Logs and records a rename that cannot happen; the app keeps running under its former name.
-	private static func keepFormerName(_ path: String, reason: String) -> Bool {
+	private static func keepFormerName(_ path: String, reason: String, in system: System) -> Bool {
 		LauncherLog.write("former bundle rename failed: \(reason); the app keeps running from \(path)")
-		recordRenameFailure(reason)
+		recordRenameFailure(reason, in: system.preferences)
 		return false
 	}
 }

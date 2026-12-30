@@ -104,19 +104,22 @@ struct OwnedLogDirectory {
 
 enum OwnedLogDirectoryResolver {
 	/// Resolves, creates when missing, opens, and validates one log folder.
-	/// - Parameter path: Absolute folder path as configured by the driver.
+	/// - Parameters:
+	///   - path: Absolute folder path as configured by the driver.
+	///   - resolve: The symlink-free path of an existing one, or nil with errno; only a test names another one.
 	/// - Returns: The open directory, or the exact user-fixable refusal.
-	static func open(_ path: String) -> Result<OwnedLogDirectory, LogDirectoryFailure> {
+	static func open(_ path: String, resolve: (String) -> String? = { realPath($0) }) -> Result<OwnedLogDirectory, LogDirectoryFailure> {
 		guard let normalized = normalizedAbsoluteDirectoryPath(path) else {
 			return .failure(LogDirectoryFailure(path: path, refusal: .invalidPath))
 		}
 		let resolvedPath: String
-		switch resolveCreatingMissing(normalized) {
+		switch resolveCreatingMissing(normalized, resolve) {
 		case let .success(value): resolvedPath = value
 		case let .failure(refusal):
 			return .failure(LogDirectoryFailure(path: normalized, refusal: refusal))
 		}
 
+		// O_DIRECTORY refuses anything but a folder with ENOTDIR.
 		let descriptor = Darwin.open(
 			resolvedPath,
 			O_RDONLY | O_DIRECTORY | O_CLOEXEC | O_NOFOLLOW_ANY
@@ -131,8 +134,6 @@ enum OwnedLogDirectoryResolver {
 		let refusal: LogDirectoryRefusal?
 		if Darwin.fstat(descriptor, &attributes) != 0 {
 			refusal = .unavailable(errorCode: errno)
-		} else if (attributes.st_mode & S_IFMT) != S_IFDIR {
-			refusal = .notDirectory
 		} else if attributes.st_uid != geteuid() {
 			refusal = .notOwned(resolvedPath: resolvedPath)
 		} else if isApplicationFolder(normalized), Darwin.fchmod(descriptor, S_IRWXU) != 0 {
@@ -161,15 +162,14 @@ enum OwnedLogDirectoryResolver {
 	static func normalizedAbsoluteDirectoryPath(_ path: String) -> String? {
 		guard path.hasPrefix("/"), !path.contains("\0"), path.utf8.count < Int(PATH_MAX)
 		else { return nil }
-		let normalized = URL(fileURLWithPath: path, isDirectory: true)
-			.standardizedFileURL.path
-		guard normalized.hasPrefix("/"), normalized != "/" else { return nil }
+		let normalized = URL(fileURLWithPath: path).standardizedFileURL.path
+		guard normalized != "/" else { return nil }
 		return normalized
 	}
 
 	/// Returns the symlink-free path of `path`, creating missing trailing folders.
-	private static func resolveCreatingMissing(_ path: String) -> Result<String, LogDirectoryRefusal> {
-		if let resolved = realPath(path) { return .success(resolved) }
+	private static func resolveCreatingMissing(_ path: String, _ resolve: (String) -> String?) -> Result<String, LogDirectoryRefusal> {
+		if let resolved = resolve(path) { return .success(resolved) }
 		let resolveError = errno
 		guard resolveError == ENOENT else { return .failure(refusalForOpenError(resolveError)) }
 
@@ -177,23 +177,16 @@ enum OwnedLogDirectoryResolver {
 		// Creating a dangling link's target would write wherever the link points,
 		// so only a genuinely absent component is created.
 		var attributes = stat()
-		if Darwin.lstat(path, &attributes) == 0 {
-			if (attributes.st_mode & S_IFMT) == S_IFLNK {
-				return .failure(.danglingSymlink(link: path))
-			}
-			return .failure(.unavailable(errorCode: resolveError))
-		}
+		if Darwin.lstat(path, &attributes) == 0 { return resolveFound(path, resolve) }
+		// The root always resolves, so this ends there at the latest.
 		let parent = (path as NSString).deletingLastPathComponent
 		let leaf = (path as NSString).lastPathComponent
-		guard !parent.isEmpty, parent != path, !leaf.isEmpty else {
-			return .failure(.unavailable(errorCode: resolveError))
-		}
 		let resolvedParent: String
-		switch resolveCreatingMissing(parent) {
+		switch resolveCreatingMissing(parent, resolve) {
 		case let .success(value): resolvedParent = value
 		case let .failure(refusal): return .failure(refusal)
 		}
-		let candidate = resolvedParent == "/" ? "/" + leaf : resolvedParent + "/" + leaf
+		let candidate = (resolvedParent as NSString).appendingPathComponent(leaf)
 		if Darwin.mkdir(candidate, S_IRWXU) != 0 && errno != EEXIST {
 			let createError = errno
 			if createError == EACCES || createError == EPERM {
@@ -201,14 +194,19 @@ enum OwnedLogDirectoryResolver {
 			}
 			return .failure(.cannotCreate(errorCode: createError))
 		}
-		// A concurrent creator may have won with a link; resolution decides again.
-		if let resolved = realPath(candidate) { return .success(resolved) }
-		let finalError = errno
-		if finalError == ENOENT, Darwin.lstat(candidate, &attributes) == 0,
-			(attributes.st_mode & S_IFMT) == S_IFLNK {
-			return .failure(.danglingSymlink(link: candidate))
+		return resolveFound(candidate, resolve)
+	}
+
+	/// Resolves a name that exists: another process may have created it, as a folder or as a link, since it was
+	/// missing. Only a link that still leads nowhere is dangling.
+	private static func resolveFound(_ path: String, _ resolve: (String) -> String?) -> Result<String, LogDirectoryRefusal> {
+		if let resolved = resolve(path) { return .success(resolved) }
+		let resolveError = errno
+		var attributes = stat()
+		if resolveError == ENOENT, Darwin.lstat(path, &attributes) == 0, (attributes.st_mode & S_IFMT) == S_IFLNK {
+			return .failure(.danglingSymlink(link: path))
 		}
-		return .failure(refusalForOpenError(finalError))
+		return .failure(refusalForOpenError(resolveError))
 	}
 
 	private static func realPath(_ path: String) -> String? {

@@ -10,31 +10,31 @@ enum OwnedVirtualHIDDaemonReportWorker {
 	}
 
 	/// The observer enforces the actual executing publisher and native identity independently of routing.
-	static func run(arguments: [String]) -> Int32 {
+	static func run(arguments: [String], in system: OwnedVHDReportSystem = OwnedVHDReportSystem()) -> Int32 {
 		guard handles(arguments: arguments) else { return 64 }
-		guard getuid() == 0, geteuid() == 0 else { return 77 }
+		guard system.isAdministrator() else { return 77 }
 		let completion = Completion(), finished = DispatchSemaphore(value: 0)
 		DispatchQueue(label: "fr.ergopti.virtual-hid-daemon-report").async {
 			defer { finished.signal() }
-			completion.finish(receiveReport(completion))
+			completion.finish(receiveReport(completion, in: system))
 		}
-		if finished.wait(timeout: .now() + 120) == .timedOut {
+		if finished.wait(timeout: .now() + system.patience) == .timedOut {
 			completion.stop()
 			return 75 // Original cleanup is unknown; process exit is not a staging-retirement ACK.
 		}
 		return completion.result() ?? 75
 	}
 
-	private static func receiveReport(_ completion: Completion) -> Int32 {
-		let root = OwnedVirtualHIDDaemonReportRequestChannel.Root.acquire()
-		guard let began = OwnedVirtualHIDDaemonReportClock.now() else { _ = root.retire(); return 75 }
+	private static func receiveReport(_ completion: Completion, in system: OwnedVHDReportSystem) -> Int32 {
+		let root = OwnedVirtualHIDDaemonReportRequestChannel.Root.acquire(in: system)
+		guard let began = system.clock() else { _ = root.retire(); return 75 }
 		var accepted: OwnedVirtualHIDDaemonReportRequestChannel.Root.Request?
-		while root.current(), OwnedVirtualHIDDaemonReportClock.remains(began), !completion.withdrawn() {
+		while root.current(), system.remains(began), !completion.withdrawn() {
 			if let request = root.receiveRequest() { accepted = request; break }
 			usleep(LauncherTimings.vhidReportRequestPoll.microseconds)
 		}
 		guard let request = accepted else { return root.retire() == nil ? 75 : 77 }
-		let stage = OwnedVirtualHIDDaemonReportStageOwner.capture(from: request)
+		let stage = OwnedVirtualHIDDaemonReportStageOwner.capture(from: request, in: system)
 		guard stage.captured() else {
 			_ = root.send(observation: .cleanupPending(.cleanup))
 			_ = root.retire()
@@ -46,7 +46,7 @@ enum OwnedVirtualHIDDaemonReportWorker {
 		} else if !request.current() {
 			observation = .unavailable(.authority)
 		} else {
-			let observer = OwnedVirtualHIDDaemonReportObserver.acquire()
+			let observer = OwnedVirtualHIDDaemonReportObserver.acquire(in: system)
 			completion.retain(observer)
 			let pump = WithdrawalPump(root: root, request: request, observer: observer)
 			pump.start()

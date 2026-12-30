@@ -10,7 +10,7 @@ enum OwnedVirtualHIDDaemonReportClock {
 		guard seconds <= (UInt64.max - fraction) / 1_000_000_000 else { return nil }
 		return seconds * 1_000_000_000 + fraction
 	}
-	static func remains(_ start: UInt64, limit: UInt64 = 2_000_000_000) -> Bool {
-		guard let now = now(), now >= start else { return false }; return now - start < limit
+	static func remains(_ start: UInt64, limit: UInt64 = 2_000_000_000, now: UInt64? = OwnedVirtualHIDDaemonReportClock.now()) -> Bool {
+		guard let now, now >= start else { return false }; return now - start < limit
 	}
 }

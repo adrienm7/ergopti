@@ -68,6 +68,26 @@ enum UserOwnedLocationRelocation {
 		let updatableByUser: Bool
 	}
 
+	/// The running app and what its start asks of the system. The defaults are the real ones: only a test names others.
+	struct Start {
+		let path: String, identifier: String?, version: String?
+		var home = NSHomeDirectory(), applications = "/Applications"
+		/// What a path holds, or nil when it is free.
+		var record: (String) -> BundleRecord? = { UserOwnedLocationRelocation.bundleRecord(at: $0) }
+		var trash: (String) throws -> Void = { try FileManager.default.trashItem(at: URL(fileURLWithPath: $0), resultingItemURL: nil) }
+		/// Runs one system tool: nil once it succeeded, else why it did not.
+		var tool: (String, [String]) -> String? = { UserOwnedLocationRelocation.run($0, $1) }
+		/// Ends this process once the other copy is open in its place.
+		var open: @MainActor (String) -> Bool = { CopyHandover.exitAndOpen($0) }
+		var defaults = UserDefaults.standard
+		var log: (String) -> Void = { LauncherLog.write($0) }
+
+		init(path: String, identifier: String?, version: String?) { self.path = path; self.identifier = identifier; self.version = version }
+		init(bundle: Bundle) {
+			self.init(path: bundle.bundlePath, identifier: bundle.bundleIdentifier, version: bundle.infoDictionary?["CFBundleVersion"] as? String)
+		}
+	}
+
 	/// The relocation target: the app's bundle name in ~/Applications.
 	/// - Parameter home: The account's home folder.
 	/// - Returns: Absolute path of the target bundle.
@@ -115,13 +135,14 @@ enum UserOwnedLocationRelocation {
 	///   - bundlePath: Absolute path of the running .app.
 	///   - bundleVersion: The running bundle's CFBundleVersion.
 	///   - home: The account's home folder.
+	///   - applications: The folder every account shares.
 	///   - existing: What a path holds, or nil when it is free (injectable for tests).
 	/// - Returns: The leftover's path, or nil when there is none.
-	static func leftoverPath(bundlePath: String, bundleVersion: String?, home: String,
+	static func leftoverPath(bundlePath: String, bundleVersion: String?, home: String, applications: String = "/Applications",
 		existing: (String) -> BundleRecord?) -> String? {
 		let running = URL(fileURLWithPath: bundlePath).standardizedFileURL.path
 		guard running == URL(fileURLWithPath: targetPath(home: home)).standardizedFileURL.path else { return nil }
-		let protected = "/Applications/" + Identifiers.App.bundle
+		let protected = applications + "/" + Identifiers.App.bundle
 		// Only a copy this account cannot update is one the relocation replaced; another is the user's own choice.
 		guard let held = existing(protected), held.identifier == kErgoptiBundleId, !held.updatableByUser,
 			let mine = bundleVersion, let theirs = held.version,
@@ -131,23 +152,22 @@ enum UserOwnedLocationRelocation {
 
 	/// Moves the leftover to the Trash when this account can (it may write the copy and its folder), so one app
 	/// remains; otherwise names it in the launcher log, since removing it needs an administrator.
-	/// - Parameter bundle: The running bundle.
-	static func retireLeftover(bundle: Bundle) {
-		guard let leftover = leftoverPath(bundlePath: bundle.bundlePath,
-			bundleVersion: bundle.infoDictionary?["CFBundleVersion"] as? String, home: NSHomeDirectory(),
-			existing: bundleRecord(at:)) else { return }
+	/// - Parameter start: The running app.
+	static func retireLeftover(_ start: Start) {
+		guard let leftover = leftoverPath(bundlePath: start.path, bundleVersion: start.version, home: start.home,
+			applications: start.applications, existing: start.record) else { return }
 		let parent = URL(fileURLWithPath: leftover).deletingLastPathComponent().path
 		guard access(leftover, W_OK) == 0, access(parent, W_OK) == 0 else {
-			LauncherLog.write("WARNING: user-owned relocation left \(leftover) behind, an older or same copy of this app; "
+			start.log("WARNING: user-owned relocation left \(leftover) behind, an older or same copy of this app; "
 				+ "this account cannot remove it, an administrator can delete it")
-			announceOnce(leftover)
+			announceOnce(leftover, start)
 			return
 		}
 		do {
-			try FileManager.default.trashItem(at: URL(fileURLWithPath: leftover), resultingItemURL: nil)
-			LauncherLog.write("user-owned relocation: moved the copy left in \(leftover) to the Trash")
+			try start.trash(leftover)
+			start.log("user-owned relocation: moved the copy left in \(leftover) to the Trash")
 		} catch {
-			LauncherLog.write("ERROR: user-owned relocation could not move the copy left in \(leftover) to the Trash: "
+			start.log("ERROR: user-owned relocation could not move the copy left in \(leftover) to the Trash: "
 				+ error.localizedDescription)
 		}
 	}
@@ -165,11 +185,12 @@ enum UserOwnedLocationRelocation {
 	static func needsAnnouncement(_ marker: String, announced: String?) -> Bool { marker != announced }
 
 	/// Marks the leftover for the driver's one notice.
-	/// - Parameter leftover: The leftover's path.
-	private static func announceOnce(_ leftover: String) {
-		let build = bundleRecord(at: leftover)?.version ?? "unknown"
+	/// - Parameters:
+	///   - leftover: The leftover's path.
+	///   - start: The running app.
+	private static func announceOnce(_ leftover: String, _ start: Start) {
+		let defaults = start.defaults, build = start.record(leftover)?.version ?? "unknown"
 		let marker = leftover + "@" + build
-		let defaults = UserDefaults.standard
 		guard needsAnnouncement(marker, announced: defaults.string(forKey: announcedLeftoverKey)) else { return }
 		defaults.set(marker, forKey: announcedLeftoverKey)
 		leftoverToAnnounce = leftover
@@ -226,47 +247,46 @@ enum UserOwnedLocationRelocation {
 
 	/// Moves the running bundle to ~/Applications when this account cannot update it where it is.
 	/// Ends this process when the user-owned copy opens in its place (CopyHandover); returns false otherwise.
-	/// - Parameter bundle: The running bundle.
+	/// - Parameter start: The running app.
 	@MainActor
-	static func relocateIfNeeded(bundle: Bundle = .main) -> Bool {
-		let path = bundle.bundlePath
-		let decision = plan(bundlePath: path, bundleIdentifier: bundle.bundleIdentifier,
-			bundleVersion: bundle.infoDictionary?["CFBundleVersion"] as? String,
-			updatableByUser: updatableByUser(path), home: NSHomeDirectory(), existing: bundleRecord(at:))
+	static func relocateIfNeeded(_ start: Start = Start(bundle: .main)) -> Bool {
+		let path = start.path
+		let decision = plan(bundlePath: path, bundleIdentifier: start.identifier, bundleVersion: start.version,
+			updatableByUser: updatableByUser(path), home: start.home, existing: start.record)
 		switch decision {
 		case .keep:
-			retireLeftover(bundle: bundle)
+			retireLeftover(start)
 			return false
 		case let .blocked(reason):
-			LauncherLog.write("ERROR: user-owned relocation failed: \(reason); updates of \(path) need an administrator")
+			start.log("ERROR: user-owned relocation failed: \(reason); updates of \(path) need an administrator")
 			return false
 		case let .startExisting(target):
-			LauncherLog.write("user-owned relocation: \(path) needs an administrator to update; starting \(target)")
-			CopyHandover.exitAndOpen(target)
+			start.log("user-owned relocation: \(path) needs an administrator to update; starting \(target)")
+			return start.open(target)
 		case let .replaceOlder(from, to):
-			LauncherLog.write("user-owned relocation: an older copy holds \(to); moving it to the Trash")
+			start.log("user-owned relocation: an older copy holds \(to); moving it to the Trash")
 			do {
-				try FileManager.default.trashItem(at: URL(fileURLWithPath: to), resultingItemURL: nil)
+				try start.trash(to)
 			} catch {
-				LauncherLog.write("ERROR: user-owned relocation failed: the older copy \(to) could not be moved to "
+				start.log("ERROR: user-owned relocation failed: the older copy \(to) could not be moved to "
 					+ "the Trash: \(error.localizedDescription); updates of \(from) need an administrator")
 				return false
 			}
-			return install(from: from, to: to)
+			return install(from: from, to: to, start)
 		case let .install(from, to):
-			return install(from: from, to: to)
+			return install(from: from, to: to, start)
 		}
 	}
 
 	@MainActor
-	private static func install(from: String, to: String) -> Bool {
-		LauncherLog.write("user-owned relocation started: \(from) -> \(to)")
-		if let failure = copyBundle(from: from, to: to) {
-			LauncherLog.write("ERROR: user-owned relocation failed: \(failure); updates of \(from) need an administrator")
+	private static func install(from: String, to: String, _ start: Start) -> Bool {
+		start.log("user-owned relocation started: \(from) -> \(to)")
+		if let failure = copyBundle(from: from, to: to, tool: start.tool) {
+			start.log("ERROR: user-owned relocation failed: \(failure); updates of \(from) need an administrator")
 			return false
 		}
-		LauncherLog.write("user-owned relocation succeeded: starting \(to)")
-		CopyHandover.exitAndOpen(to)
+		start.log("user-owned relocation succeeded: starting \(to)")
+		return start.open(to)
 	}
 
 	/// Copies the bundle into a staging name beside the target, clears its quarantine and renames it into place
@@ -274,8 +294,9 @@ enum UserOwnedLocationRelocation {
 	/// - Parameters:
 	///   - from: The running bundle.
 	///   - to: The target bundle path.
+	///   - tool: Runs one system tool, nil once it succeeded.
 	/// - Returns: nil on success, else the failure text.
-	static func copyBundle(from: String, to: String) -> String? {
+	static func copyBundle(from: String, to: String, tool: (String, [String]) -> String? = { run($0, $1) }) -> String? {
 		let folder = URL(fileURLWithPath: to).deletingLastPathComponent()
 		do {
 			try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -284,8 +305,8 @@ enum UserOwnedLocationRelocation {
 		}
 		let staging = folder.appendingPathComponent(".\(Identifiers.App.bundle).relocating-\(UUID().uuidString)").path
 		defer { try? FileManager.default.removeItem(atPath: staging) }
-		if let failure = run("/usr/bin/ditto", [from, staging]) { return "copying the bundle failed: \(failure)" }
-		if let failure = run("/usr/bin/xattr", ["-dr", Identifiers.MacosHost.quarantineAttribute, staging]) {
+		if let failure = tool("/usr/bin/ditto", [from, staging]) { return "copying the bundle failed: \(failure)" }
+		if let failure = tool("/usr/bin/xattr", ["-dr", Identifiers.MacosHost.quarantineAttribute, staging]) {
 			return "clearing the quarantine of the copy failed: \(failure)"
 		}
 		if renamex_np(staging, to, UInt32(RENAME_EXCL)) != 0 {
@@ -299,7 +320,7 @@ enum UserOwnedLocationRelocation {
 	///   - tool: Absolute path of the tool.
 	///   - arguments: Its arguments.
 	/// - Returns: nil on exit status 0, else the failure text.
-	private static func run(_ tool: String, _ arguments: [String]) -> String? {
+	static func run(_ tool: String, _ arguments: [String]) -> String? {
 		let process = Process()
 		process.executableURL = URL(fileURLWithPath: tool)
 		process.arguments = arguments

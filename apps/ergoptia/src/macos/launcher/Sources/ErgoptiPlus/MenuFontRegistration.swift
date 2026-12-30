@@ -68,7 +68,7 @@ enum MenuFontRegistration {
 	/// - Parameter configDir: The driver folder the runtime reads its Lua from.
 	/// - Returns: The folder holding menu_faces.json.
 	static func fontsDirectory(configDir: String) -> URL {
-		return URL(fileURLWithPath: configDir, isDirectory: true)
+		return URL(fileURLWithPath: configDir)
 			.deletingLastPathComponent()
 			.appendingPathComponent("_shared/ui/fonts", isDirectory: true)
 	}

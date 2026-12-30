@@ -6,38 +6,33 @@ import Foundation
 import Security
 
 final class OwnedRuntimeBootstrapStageOwner {
-	private static let parentURL = URL(fileURLWithPath: "/Library/Application Support/\(kOwnedRuntimeSystemFolderName)", isDirectory: true)
 	private let publication: OwnedRuntimeFirstInstallOwner
 	private let creator = getpid()
-	private let plan: OwnedRuntimeBootstrapStagePlan
-	private init(publication: OwnedRuntimeFirstInstallOwner, plan: OwnedRuntimeBootstrapStagePlan) {
-		self.publication = publication; self.plan = plan
+	private let plan: OwnedRuntimeBootstrapStagePlan, site: OwnedRuntimeHelperSite
+	private init(publication: OwnedRuntimeFirstInstallOwner, plan: OwnedRuntimeBootstrapStagePlan, site: OwnedRuntimeHelperSite) {
+		self.publication = publication; self.plan = plan; self.site = site
 	}
 	/// The argument is an original private-factory native owner, not a caller-supplied publication flag or path.
 	/// The scope is the executing signed helper's own fixed UUID bootstrap copy, never an installed app/profile.
-	static func acquire(afterPublication publication: OwnedRuntimeFirstInstallOwner) -> OwnedRuntimeBootstrapStageOwner? {
-		guard publication.authorizesBootstrapStageRetirement(), getuid() == 0, geteuid() == 0,
-			Bundle.main.bundleIdentifier == Identifiers.SigningIds.runtimeInstaller,
-			Bundle.main.bundleURL.lastPathComponent == "Helper.app" else { return nil }
-		let stage = Bundle.main.bundleURL.deletingLastPathComponent()
-		guard stage.deletingLastPathComponent().standardizedFileURL == parentURL,
+	static func acquire(afterPublication publication: OwnedRuntimeFirstInstallOwner, _ site: OwnedRuntimeHelperSite = OwnedRuntimeHelperSite()) -> OwnedRuntimeBootstrapStageOwner? {
+		let here = site.surroundings, bundle = here.bundle()
+		guard publication.authorizesBootstrapStageRetirement(), site.isAdministratorHelper(), bundle.lastPathComponent == "Helper.app" else { return nil }
+		let stage = bundle.deletingLastPathComponent()
+		guard stage.deletingLastPathComponent().standardizedFileURL == site.support,
 			stage.lastPathComponent.hasPrefix(".runtime-installer-"),
 			UUID(uuidString: String(stage.lastPathComponent.dropFirst(".runtime-installer-".count))) != nil else { return nil }
-		var principal: SecCode?, code: SecStaticCode?, nativePath: CFURL?
-		guard SecCodeCopySelf([], &principal) == errSecSuccess, let principal,
-			SecCodeCopyStaticCode(principal, [], &code) == errSecSuccess, let code,
-			SecCodeCopyPath(code, [], &nativePath) == errSecSuccess, let nativePath,
-			(nativePath as URL).standardizedFileURL == Bundle.main.bundleURL.standardizedFileURL
-				|| (nativePath as URL).standardizedFileURL == Bundle.main.executableURL?.standardizedFileURL else { return nil }
+		let (copied, principal) = here.principal()
+		guard copied == errSecSuccess, let principal else { return nil }
+		let (read, code) = here.system.staticCode(principal)
+		guard read == errSecSuccess, let code, let path = here.path(code)?.standardizedFileURL, path == bundle || path == here.executable() else { return nil }
 		do {
-			let plan = try OwnedRuntimeBootstrapStagePlan(stage: stage, protected: true)
+			let plan = try OwnedRuntimeBootstrapStagePlan(stage: stage, protected: site.protected)
 			guard publication.authorizesBootstrapStageRetirement() else { return nil }
-			return OwnedRuntimeBootstrapStageOwner(publication: publication, plan: plan)
+			return OwnedRuntimeBootstrapStageOwner(publication: publication, plan: plan, site: site)
 		} catch { return nil }
 	}
 	func retire() -> Bool {
-		guard getpid() == creator, getuid() == 0, geteuid() == 0,
-			Bundle.main.bundleIdentifier == Identifiers.SigningIds.runtimeInstaller else { return false }
+		guard getpid() == creator, site.runsAsRoot(), site.surroundings.identifier() == Identifiers.SigningIds.runtimeInstaller else { return false }
 		// After the first owned unlink, the helper's own signature/resource paths intentionally cease to exist.
 		// The original native owner/EX lock and immutable held-vnode plan remain in this same process until exit.
 		return plan.retire()

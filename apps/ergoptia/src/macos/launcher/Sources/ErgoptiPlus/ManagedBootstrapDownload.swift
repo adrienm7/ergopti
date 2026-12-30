@@ -424,10 +424,18 @@ enum ManagedBootstrapDownload {
 	static let flag = "--managed-bootstrap-download"
 	static func handles(arguments: [String]) -> Bool { arguments.dropFirst().first == flag }
 
+	/// Sends one request: its frames go to the last argument, a stage that fell back to a direct
+	/// connection to the one before. Answers the transport's status, 0 once the whole answer arrived.
+	typealias Transport = (ManagedHTTPRequest, (ManagedHTTPFailureStage) -> Void, @escaping (Data) -> Bool) -> Int32
+
+	/// Downloads one pinned file: follows its redirects, checks every byte, then publishes it.
+	/// - Parameter transport: Replaces the native transport, for the tests.
+	/// - Returns: `complete`, or the one word that says what stopped it.
 	static func execute(_ request: ManagedBootstrapRequest, policy: ManagedBootstrapPolicy,
 		started: TimeInterval = ProcessInfo.processInfo.systemUptime,
 		environment: [String: String] = ProcessInfo.processInfo.environment,
-		settingsProvider: () -> CFDictionary? = { CFNetworkCopySystemProxySettings()?.takeRetainedValue() }) -> String {
+		settingsProvider: () -> CFDictionary? = { CFNetworkCopySystemProxySettings()?.takeRetainedValue() },
+		transport: Transport? = nil) -> String {
 		let budget = Double(request.timeoutMilliseconds) / 1000
 		let remaining = { budget - (ProcessInfo.processInfo.systemUptime - started) }
 		guard remaining() > 0 else { return "deadline" }
@@ -436,22 +444,26 @@ enum ManagedBootstrapDownload {
 		var hops = 0
 		var result = "unavailable"
 		var fallbackStage: String?
+		func send(_ native: ManagedHTTPRequest, onDirectFallback: (ManagedHTTPFailureStage) -> Void,
+			output: @escaping (Data) -> Bool) -> Int32 {
+			if let transport { return transport(native, onDirectFallback, output) }
+			return ManagedHTTPWorker.execute(native, maximumSelections: policy.maximumSelections,
+				started: started, settingsProvider: settingsProvider, environment: environment,
+				onDirectFallback: onDirectFallback, output: output)
+		}
 		while remaining() > 0 {
 			let collector = ManagedBootstrapCollector(maximumBytes: request.size, remaining: remaining,
 				writeBody: { spool.write($0, remaining: remaining) })
 			let native = ManagedHTTPRequest(url: url, method: "GET", headers: [("Accept-Encoding", "identity")],
 				timeout: budget, idleTimeout: request.idleTimeoutMilliseconds.map { Double($0) / 1000 } ?? budget,
 				direct: policy.direct(url, environment: environment))
-			let status = ManagedHTTPWorker.execute(native, maximumSelections: policy.maximumSelections,
-				started: started, settingsProvider: settingsProvider, environment: environment,
-				onDirectFallback: { stage in
+			let status = send(native, onDirectFallback: { stage in
 					// One warning per download, even when every redirect hop goes direct.
 					guard fallbackStage == nil else { return }
 					fallbackStage = stage.rawValue
 					ManagedPACFallbackLog.write(ManagedPACFallbackLog.marker + stage.rawValue)
 					ManagedPACFallbackLog.write(ManagedPACFallbackLog.started(stage.rawValue))
-				},
-				output: collector.consume)
+				}, output: collector.consume)
 			guard remaining() > 0 else { result = "deadline"; break }
 			if let failure = collector.failure { result = failure; break }
 			if collector.redirectCancelled {
@@ -484,37 +496,50 @@ enum ManagedBootstrapDownload {
 		return settled
 	}
 
-	static func run(arguments: [String]) -> Int32 {
+	/// The role's process: a request on its input, one line of JSON on its output.
+	/// - Parameters:
+	///   - input: Where the request is read.
+	///   - output: Where the answer goes.
+	///   - policyBytes: Reads the bundled network policy.
+	///   - download: Runs the admitted request, from the time the role started.
+	static func run(arguments: [String], input: Int32 = STDIN_FILENO, output: FileHandle = .standardOutput,
+		policyBytes: () -> Data? = { bundledPolicy() },
+		download: (ManagedBootstrapRequest, ManagedBootstrapPolicy, TimeInterval) -> String
+			= { execute($0, policy: $1, started: $2) }) -> Int32 {
+		func report(_ reason: String) -> Int32 { Self.report(reason, to: output) }
 		let started = ProcessInfo.processInfo.systemUptime
 		guard arguments.count == 3, let milliseconds = Int(arguments[2]),
 			milliseconds > 0, milliseconds <= Int(Int32.max) else { return 64 }
 		let budget = Double(milliseconds) / 1000
-		var input = Data()
+		var received = Data()
 		var buffer = [UInt8](repeating: 0, count: 4096)
 		while true {
 			let remaining = budget - (ProcessInfo.processInfo.systemUptime - started)
 			guard remaining > 0 else { return report("deadline") }
-			var descriptor = pollfd(fd: STDIN_FILENO, events: Int16(POLLIN | POLLHUP), revents: 0)
+			var descriptor = pollfd(fd: input, events: Int16(POLLIN | POLLHUP), revents: 0)
 			let ready = poll(&descriptor, 1, Int32(min(remaining * 1000, Double(Int32.max))))
 			if ready < 0 && errno == EINTR { continue }
 			guard ready >= 0 else { return report("protocol") }
 			if ready == 0 { continue }
-			let count = Darwin.read(STDIN_FILENO, &buffer, buffer.count)
+			let count = Darwin.read(input, &buffer, buffer.count)
 			if count < 0 && errno == EINTR { continue }
-			guard count >= 0, count <= 65_536 - input.count else { return report("protocol") }
+			guard count >= 0, count <= 65_536 - received.count else { return report("protocol") }
 			if count == 0 { break }
-			input.append(contentsOf: buffer.prefix(count))
+			received.append(contentsOf: buffer.prefix(count))
 		}
-		guard let request = ManagedBootstrapRequest.parse(input), request.timeoutMilliseconds == milliseconds else { return 64 }
-		let path = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/apps/ergoptia/src/_shared/core/network/data/proxy_policy.json")
-		guard let bytes = try? Data(contentsOf: path), let policy = ManagedBootstrapPolicy.parse(bytes) else { return report("unavailable") }
-		return report(execute(request, policy: policy, started: started))
+		guard let request = ManagedBootstrapRequest.parse(received), request.timeoutMilliseconds == milliseconds else { return 64 }
+		guard let bytes = policyBytes(), let policy = ManagedBootstrapPolicy.parse(bytes) else { return report("unavailable") }
+		return report(download(request, policy, started))
 	}
 
-	private static func report(_ reason: String) -> Int32 {
+	static func bundledPolicy() -> Data? {
+		let path = Bundle.main.bundleURL.appendingPathComponent("Contents/Resources/apps/ergoptia/src/_shared/core/network/data/proxy_policy.json")
+		return try? Data(contentsOf: path)
+	}
+
+	private static func report(_ reason: String, to output: FileHandle) -> Int32 {
 		guard let data = try? JSONSerialization.data(withJSONObject: ["version": 1, "success": reason == "complete", "reason": reason]) else { return 74 }
-		FileHandle.standardOutput.write(data)
-		FileHandle.standardOutput.write(Data([10]))
+		output.write(data + Data([10]))
 		return reason == "complete" ? 0 : (reason == "deadline" ? 75 : 74)
 	}
 }

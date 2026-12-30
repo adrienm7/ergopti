@@ -36,13 +36,18 @@ final class UpdateChannelFeed: NSObject, SPUUpdaterDelegate, UpdateChannelSelect
 	///   - feeds: Appcast file name of every registry channel.
 	init(
 		defaults: UserDefaults = .standard,
-		bundleFeedURL: String? = Bundle.main.object(forInfoDictionaryKey: "SUFeedURL") as? String,
+		bundleFeedURL: String? = UpdateChannelFeed.stampedFeedURL(in: .main),
 		feeds: [String: String] = kUpdateChannelFeeds
 	) {
 		self.defaults = defaults
 		self.bundleFeedURL = bundleFeedURL
 		self.feeds = feeds
 		super.init()
+	}
+
+	/// The feed the build stamped into a bundle's Info.plist, under the key Sparkle reads.
+	static func stampedFeedURL(in bundle: Bundle) -> String? {
+		return bundle.object(forInfoDictionaryKey: "SUFeedURL") as? String
 	}
 
 	/// Records the subscribed channel; an id outside the registry is ignored.

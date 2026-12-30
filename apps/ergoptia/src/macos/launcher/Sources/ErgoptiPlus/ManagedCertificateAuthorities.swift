@@ -20,42 +20,40 @@ enum ManagedCertificateAuthorities {
 		return !removed.contains(false)
 	}
 
+	/// The extra authorities an environment names, as the system reads them.
+	static func load(environment: [String: String]) throws -> [SecCertificate] {
+		try load(environment: environment) { SecCertificateCreateWithData(nil, $0 as CFData) }
+	}
+
 	/// Certificate data is bounded independently of the network request. These
 	/// paths arrive only from the admitted immutable private bootstrap snapshot.
-	static func load(environment: [String: String]) throws -> [SecCertificate] {
+	/// - Parameters:
+	///   - environment: The variables that name one file and folders of files.
+	///   - decode: Reads one DER certificate, nil when it is not one.
+	/// - Returns: Every certificate, none when no variable names any.
+	static func load<Certificate>(environment: [String: String], decode: (Data) -> Certificate?) throws -> [Certificate] {
 		let names = ManagedNetworkBootstrapPolicy.trustEnvironment
 		var bytesRead = 0
 		var filesRead = 0
-		var certificates: [SecCertificate] = []
+		var certificates: [Certificate] = []
 		func read(_ path: String) throws {
-			guard !path.isEmpty, !path.utf8.contains(0), filesRead < ManagedNetworkBootstrapPolicy.maximumCertificateFiles else { throw Refusal.certificate }
+			guard !path.utf8.contains(0), filesRead < ManagedNetworkBootstrapPolicy.maximumCertificateFiles else { throw Refusal.certificate }
 			filesRead += 1
 			// Stock Go certificate directories permit hashed symlink entries. The
 			// resolved regular FD owns only certificate data, never executable or
 			// source authority, and is held through the bounded read and close.
 			let descriptor = Darwin.open(path, O_RDONLY | O_CLOEXEC | O_NONBLOCK)
 			guard descriptor >= 0 else { throw Refusal.certificate }
-			var owned = descriptor
-			defer { if owned >= 0 { Darwin.close(owned) } }
+			defer { Darwin.close(descriptor) }
 			var identity = stat()
 			let available = ManagedNetworkBootstrapPolicy.maximumCertificateBytes - bytesRead
 			guard fstat(descriptor, &identity) == 0, (identity.st_mode & S_IFMT) == S_IFREG,
-				identity.st_size > 0, identity.st_size <= available else { throw Refusal.certificate }
-			var data = Data()
-			var bytes = [UInt8](repeating: 0, count: 8192)
-			while true {
-				let count = Darwin.read(descriptor, &bytes, min(bytes.count, available - data.count + 1))
-				if count < 0 && errno == EINTR { continue }
-				guard count >= 0 else { throw Refusal.certificate }
-				if count == 0 { break }
-				guard count <= available - data.count else { throw Refusal.certificate }
-				data.append(contentsOf: bytes.prefix(count))
-			}
-			owned = -1
-			guard Darwin.close(descriptor) == 0, data.count == identity.st_size,
+				identity.st_size <= available,
+				let data = try FileHandle(fileDescriptor: descriptor).read(upToCount: Int(identity.st_size)),
+				data.count == identity.st_size,
 				let text = String(data: data, encoding: .utf8) else { throw Refusal.certificate }
 			bytesRead += data.count
-			certificates += try decodePEM(text)
+			certificates += try decodePEM(text, decode: decode)
 		}
 		if let file = environment[names[0]], !file.isEmpty { try read(file) }
 		if let value = environment[names[1]], !value.isEmpty {
@@ -70,26 +68,26 @@ enum ManagedCertificateAuthorities {
 					try read(file)
 				}
 			}
+			// A named folder that holds no certificate is a mistake, not a wish for none.
+			guard !certificates.isEmpty else { throw Refusal.certificate }
 		}
-		if names.contains(where: { !(environment[$0] ?? "").isEmpty }), certificates.isEmpty { throw Refusal.certificate }
 		return certificates
 	}
 
-	static func decodePEM(_ text: String) throws -> [SecCertificate] {
+	/// The certificates of a PEM text that holds nothing else, at least one.
+	static func decodePEM<Certificate>(_ text: String, decode: (Data) -> Certificate?) throws -> [Certificate] {
 		let opening = "-----BEGIN CERTIFICATE-----"
 		let closing = "-----END CERTIFICATE-----"
 		var remaining = text.trimmingCharacters(in: .whitespacesAndNewlines)
-		var result: [SecCertificate] = []
-		while !remaining.isEmpty {
+		var result: [Certificate] = []
+		repeat {
 			guard remaining.hasPrefix(opening), let end = remaining.range(of: closing) else { throw Refusal.certificate }
 			let encoded = remaining[remaining.index(remaining.startIndex, offsetBy: opening.count)..<end.lowerBound]
-			let compact = encoded.unicodeScalars.filter { !CharacterSet.whitespacesAndNewlines.contains($0) }.map(String.init).joined()
-			guard let bytes = Data(base64Encoded: compact), !bytes.isEmpty,
-				let certificate = SecCertificateCreateWithData(nil, bytes as CFData) else { throw Refusal.certificate }
+			let compact = encoded.components(separatedBy: .whitespacesAndNewlines).joined()
+			guard let bytes = Data(base64Encoded: compact), let certificate = decode(bytes) else { throw Refusal.certificate }
 			result.append(certificate)
 			remaining = String(remaining[end.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines)
-		}
-		guard !result.isEmpty else { throw Refusal.certificate }
+		} while !remaining.isEmpty
 		return result
 	}
 

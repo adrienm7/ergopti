@@ -322,7 +322,7 @@ func performConfirmedUninstall(
 }
 
 /// Pins the callback result across the kernel monitor's background queue.
-private final class UninstallExitObservation {
+final class UninstallExitObservation {
 	private let lock = NSLock()
 	private let semaphore = DispatchSemaphore(value: 0)
 	private var result: EmbeddedProcessExit?
@@ -334,8 +334,9 @@ private final class UninstallExitObservation {
 		semaphore.signal()
 	}
 
-	func wait() -> Bool {
-		guard semaphore.wait(timeout: .now() + 60) == .success else { return false }
+	/// Whether the watched process ended by itself, without an error, in time.
+	func wait(seconds: TimeInterval = 60) -> Bool {
+		guard semaphore.wait(timeout: .now() + seconds) == .success else { return false }
 		lock.lock()
 		defer { lock.unlock() }
 		return result == .exited(code: 0)
@@ -362,6 +363,72 @@ enum UninstallWorker {
 		return (true, arguments[4], Array(arguments[5...]))
 	}
 
+	/// Says it is ready, then waits for the one word that authorizes the removal.
+	/// - Parameters:
+	///   - input: Where the driver writes COMMIT, or closes to give up.
+	///   - seconds: How long the driver has.
+	static func receivesCommit(input: Int32, output: FileHandle, seconds: TimeInterval = 30) throws -> Bool {
+		let expected = Data("COMMIT\n".utf8)
+		try output.write(contentsOf: Data("READY\n".utf8))
+		var message = Data()
+		let deadline = ProcessInfo.processInfo.systemUptime + seconds
+		while message.count < expected.count {
+			let remaining = deadline - ProcessInfo.processInfo.systemUptime
+			guard remaining > 0 else { return false }
+			var event = pollfd(fd: input, events: Int16(POLLIN), revents: 0)
+			let ready = Darwin.poll(&event, 1, Int32(remaining * 1000))
+			if ready < 0 && errno == EINTR { continue }
+			guard ready > 0 else { return false }
+			var byte: UInt8 = 0
+			guard Darwin.read(input, &byte, 1) == 1 else { return false }
+			message.append(byte)
+			if byte == 10 { break }
+		}
+		guard message == expected else { return false }
+		try output.write(contentsOf: Data("ACK\n".utf8))
+		return true
+	}
+
+	/// Whether no keyboard session is recorded any more. An unreadable or foreign record folder is never empty.
+	static func holdsNoLease(_ records: String) throws -> Bool {
+		var attributes = stat()
+		if Darwin.lstat(records, &attributes) != 0 {
+			if errno == ENOENT { return true }
+			throw UninstallFailure.activeLease
+		}
+		guard attributes.st_mode & S_IFMT == S_IFDIR,
+			attributes.st_uid == getuid() else { throw UninstallFailure.activeLease }
+		return try FileManager.default.contentsOfDirectory(atPath: records).isEmpty
+	}
+
+	/// What stands at a path, a link never followed: nil when nothing does.
+	static func inspect(_ path: String) -> (directory: Bool, owned: Bool)? {
+		var attributes = stat()
+		guard Darwin.lstat(path, &attributes) == 0 else { return nil }
+		return ((attributes.st_mode & S_IFMT) == S_IFDIR, attributes.st_uid == getuid())
+	}
+
+	/// Runs a program to its end, silently: true only when it ended by itself without an error.
+	static func succeeds(_ program: String, _ arguments: [String]) throws -> Bool {
+		let process = Process()
+		process.executableURL = URL(fileURLWithPath: program)
+		process.arguments = arguments
+		process.standardOutput = FileHandle.nullDevice
+		process.standardError = FileHandle.nullDevice
+		try process.run()
+		process.waitUntilExit()
+		return process.terminationReason == .exit && process.terminationStatus == 0
+	}
+
+	/// The text under the alert's title. When the application is gone, it names what is left to remove by hand.
+	/// - Parameters:
+	///   - refused: The driver's text for an uninstall that kept everything.
+	///   - incomplete: The driver's text for an incomplete erasure, with `{1}` in place of the list.
+	static func explanation(for error: Error, refused: String, incomplete: String) -> String {
+		guard let remaining = error as? UninstallDataRemaining else { return refused }
+		return incomplete.replacingOccurrences(of: "{1}", with: remaining.paths.joined(separator: "\n"))
+	}
+
 	static func run(arguments: [String]) -> Int32 {
 		guard let request = parse(arguments: arguments) else { return 64 }
 		let bundle = Bundle.main.bundleURL.standardizedFileURL
@@ -380,50 +447,12 @@ enum UninstallWorker {
 					bundleIdentifier: Bundle.main.bundleIdentifier,
 					environment: environment, expectedIdentity: expectedIdentity)
 			}, authorize: {
-				try FileHandle.standardOutput.write(contentsOf: Data("READY\n".utf8))
-				var message = Data()
-				let deadline = ProcessInfo.processInfo.systemUptime + 30
-				while message.count < 7 {
-					let remaining = deadline - ProcessInfo.processInfo.systemUptime
-					guard remaining > 0 else { return false }
-					var input = pollfd(fd: STDIN_FILENO, events: Int16(POLLIN), revents: 0)
-					let ready = Darwin.poll(&input, 1, Int32(remaining * 1000))
-					if ready < 0 && errno == EINTR { continue }
-					guard ready > 0 else { return false }
-					var byte: UInt8 = 0
-					guard Darwin.read(STDIN_FILENO, &byte, 1) == 1 else { return false }
-					message.append(byte)
-					if byte == 10 { break }
-				}
-				guard message == Data("COMMIT\n".utf8) else { return false }
-				try FileHandle.standardOutput.write(contentsOf: Data("ACK\n".utf8))
-				return true
-			}, waitForCleanExit: observation.wait, checkLeaseRetirement: {
+				try receivesCommit(input: STDIN_FILENO, output: .standardOutput)
+			}, waitForCleanExit: { observation.wait() }, checkLeaseRetirement: {
 				let records = LeaseGuardianPaths().records
-				guard try waitForUninstallLeaseRetirement(isEmpty: {
-					var attributes = stat()
-					if Darwin.lstat(records, &attributes) != 0 {
-						if errno == ENOENT { return true }
-						throw UninstallFailure.activeLease
-					}
-					guard attributes.st_mode & S_IFMT == S_IFDIR,
-						attributes.st_uid == getuid() else { throw UninstallFailure.activeLease }
-					return try FileManager.default.contentsOfDirectory(atPath: records).isEmpty
-				}) else { throw UninstallFailure.activeLease }
+				guard try waitForUninstallLeaseRetirement(isEmpty: { try holdsNoLease(records) }) else { throw UninstallFailure.activeLease }
 			}, retireOwnedRuntime: {
-				try OwnedRuntimeUninstall.retire(exists: { path in
-					var attributes = stat()
-					return Darwin.lstat(path, &attributes) == 0
-				}, runAsAdministrator: { script in
-					let process = Process()
-					process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-					process.arguments = ["-e", script]
-					process.standardOutput = FileHandle.nullDevice
-					process.standardError = FileHandle.nullDevice
-					try process.run()
-					process.waitUntilExit()
-					return process.terminationReason == .exit && process.terminationStatus == 0
-				})
+				try OwnedRuntimeUninstall.retire(exists: { inspect($0) != nil }, runAsAdministrator: { try succeeds("/usr/bin/osascript", ["-e", $0]) })
 			}, unregister: {
 				guard removeLegacyRemapGuardian(executablePath: executable) else {
 					throw UninstallFailure.guardian
@@ -439,11 +468,7 @@ enum UninstallWorker {
 			}, eraseData: {
 				guard request.erase else { return }
 				let home = FileManager.default.homeDirectoryForCurrentUser.standardizedFileURL.path
-				try UninstallDataErasure.erase(folders: request.folders, home: home, inspect: { path in
-					var attributes = stat()
-					guard Darwin.lstat(path, &attributes) == 0 else { return nil }
-					return ((attributes.st_mode & S_IFMT) == S_IFDIR, attributes.st_uid == getuid())
-				}, remove: { path in
+				try UninstallDataErasure.erase(folders: request.folders, home: home, inspect: inspect, remove: { path in
 					try FileManager.default.removeItem(atPath: path)
 				}, deleteCredentials: {
 					UninstallDataErasure.deleteKeychainItems(delete: {
@@ -465,13 +490,7 @@ enum UninstallWorker {
 			app.activate(ignoringOtherApps: true)
 			let alert = NSAlert()
 			alert.messageText = arguments[2]
-			if let remaining = error as? UninstallDataRemaining {
-				// The application is gone; name what is left so it can be removed by hand.
-				alert.informativeText = request.incomplete.replacingOccurrences(
-					of: "{1}", with: remaining.paths.joined(separator: "\n"))
-			} else {
-				alert.informativeText = arguments[3]
-			}
+			alert.informativeText = explanation(for: error, refused: arguments[3], incomplete: request.incomplete)
 			alert.alertStyle = .critical
 			alert.runModal()
 			return 70

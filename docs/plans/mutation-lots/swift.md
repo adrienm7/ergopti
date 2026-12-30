@@ -1,46 +1,115 @@
 # Mutation lot swift (macOS launcher): handover
 
-Two branches; merge dev again before integrating (`mutation/swift` stands on dev
-`031eaf2dd8`, `mutation/swift-lane` on `13354d2a4d`).
+Branches (26 December, evening):
 
-- `mutation/swift`: tests, repairs and a few refactors of
-  `{ergoptia.macos}/launcher`, plus the Linux test package
-  (`tools/mutation/swift`). **Do not integrate it before the Mac run below is
-  green.**
-- `mutation/swift-lane` at `f6817ffd69`: the mutation lane (tools only, already
-  checked). Integrate it first; `mutation/swift` holds none of its lane.
+- `mutation/swift-end`: `mutation/swift` with dev `ff096b65e4` merged in
+  (`2cd5c7748b`), then the tests of the second pass. **Do not bring it to dev
+  before the Mac run below is green.**
+- `mutation/swift-lane` at `f6817ffd69`: the mutation lane (tools only). It can go
+  to dev first. It stands on an older dev: measure in a worktree of that branch
+  with the launcher folder of `mutation/swift-end` checked out over it.
 
-## The Mac run comes first
+## To try on a real Mac
 
-Nothing of `mutation/swift` was ever compiled with Apple's SDK: everything ran on
-Linux with stand-ins. Frozen version for the Mac: `e293f815dd` (later commits are
-documents only). 54 launcher sources differ from dev, many run with administrator
-rights. Full Xcode is needed, and the application must be quit.
+Nothing of this branch was ever compiled with Apple's SDK: everything ran on Linux
+with stand-ins. More than fifty launcher sources differ from dev, many run with
+administrator rights. Full Xcode is needed and the application must be quit.
 
-    git fetch origin mutation/swift
-    git worktree add --detach ../ergopti-swift e293f815dd && cd ../ergopti-swift
+### 1. Build and tests (about half an hour, no password)
+
+    git fetch origin mutation/swift-end
+    git worktree add --detach ../ergopti-swift origin/mutation/swift-end && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
 
-Green: « owned runtime helper compile check: N commands passed », then
-« Test Suite 'All tests' passed » and « [OK] macOS Swift launcher release build,
-plist lint, and XCTest passed. » No password is asked. Estimated at half an hour.
+- [ ] « owned runtime helper compile check: N commands passed »
+- [ ] « Test Suite 'All tests' passed » and « [OK] macOS Swift launcher release
+      build, plist lint, and XCTest passed. »
+- [ ] No window asks for a password while the tests run.
 
-After the merge, on the signed dev prerelease only: install or reinstall the
-runtime (one password prompt); cancel that prompt (the runtime in place still
-works); `sudo launchctl bootout system/fr.ergopti.ergoptia.runtime.core`, reload
-and repair the service; start at login on and off; save and clear a token; check
-for updates; and
-`"/Applications/Ergoptia.app/Contents/MacOS/Ergoptia" --request-virtual-hid-daemon-report`,
-which ends with 0 and a line, or 1 when canceled, and leaves no
-`/private/tmp/.ergopti-vhd-report-*`.
+A red whose only message is a closed file number in `OwnedSuspendedImageTests`:
+run it again alone.
+
+### 2. On the signed dev prerelease, after the merge
+
+- [ ] Install, then reinstall, the runtime: one password prompt each.
+- [ ] Cancel that prompt: the runtime already in place still works.
+- [ ] Install while another program writes in `/Applications`: it succeeds.
+- [ ] `sudo launchctl bootout system/fr.ergopti.ergoptia.runtime.core`, then
+      reload and repair the service from the menu.
+- [ ] Turn start at login on, restart the session, turn it off.
+- [ ] Save an AI token, use it, clear it.
+- [ ] Check for updates.
+- [ ] Type with tap-holds, quit the application and kill it once while a key is
+      held: no key stays stuck and the keyboard stays usable (remap guardian).
+- [ ] Start and stop the local AI server, then ask it for several completions in a
+      row: none ends with a protocol error.
+- [ ] `"/Applications/Ergoptia.app/Contents/MacOS/Ergoptia" --request-virtual-hid-daemon-report`
+      ends with 0 and a line; canceled, it ends with 1; `ls /private/tmp/.ergopti-vhd-report-*`
+      finds nothing afterwards in both cases.
+
+### 3. What each repair changed (try these first if something fails)
+
+| Commit                     | What a Mac user would see if the repair were wrong        |
+| -------------------------- | --------------------------------------------------------- |
+| `118f85b8d1`               | install or update fails on an open runtime folder         |
+| `f0ed81cffb`               | install refused, or accepted over a changed folder        |
+| `20cdd2dd26`               | tap-hold remaps no longer armed or released               |
+| `9b89961e8d`               | a later install waits for ever on the runtime lock        |
+| `f44f5bf0fc`               | a clean stop of the keyboard reader reported as status 70 |
+| `cc8d13aa64`               | the virtual keyboard report crashes at its first read     |
+| `996bfb507e`, `087971b37b` | a hidden process or a folder left in `/private/tmp`       |
+| `5a867ae77b`               | the report uses the wrong helper                          |
+| `f4a71df96a`               | install request or build validation never ends            |
+| `2d21731145`               | « dangling link » shown for the log folder                |
+| `0709cb4328`               | a verified helper refused now and then                    |
+| `398e7e52f3`               | a password prompt after the report was canceled           |
+
+## Second pass (27 December)
+
+Tests only, in new files under `Tests/ErgoptiPlusTests/`, pushed on
+`mutation/swift-end`, then one repair seen red first:
+`ManagedOllamaConnection.line` refused a line within its limit when a read
+stopped between CR and LF (Linux and Windows parse no chunk by hand). A second
+repair: an install beginning while the Console looked at its child reported that
+child's signature as refused.
+A full run on these tests was stopped on 27 December, about halfway (13,556 of
+25,368 mutants replayed), so the score below is still the last complete one. Of
+the 14,901 mutants judged by then, 11,728 were killed, 894 timed out and 2,279
+survived; mutants no test reaches are not in that count. To start it again, in a
+worktree of `mutation/swift-lane` with the launcher folder of
+`mutation/swift-end` (about eight hours on four cores):
+
+    node tools/mutation/run.cjs tools/mutation/modules/swift.mutation.json --workers=4 --report=<outside the checkout>.json
+
+Lane faults met, to repair on `mutation/swift-lane`:
+
+- A run of many tests passes their names as one argument, and the start fails
+  with `E2BIG` past 128 KiB: split the runs in `chunks` of `swift-lane.cjs`.
+- One test red without a mutant stops the whole run after half an hour of
+  compiling. In the woven build two tests still depend on time:
+  `ManagedHTTPRoleEdgeTests/testAWaitAndABudgetOfOneSecondOrLessAreServed` and
+  `OwnedProgramEdgeTests/testAClosedStandardInputKeepsTheGuardianFromEverRunning`
+  (also `ManagedPACCallbackTests/testLessThanASecondIsStillTimeToRead`, once).
+  Fix them or set them aside before measuring.
+- The test package may fail to compile with « 'stat' has no member
+  'st_mtimespec' », depending on how many test files there are. Declaring the two
+  names of `module/NativeFieldNames.swift` again in
+  `test-support/NativeTestNames.swift` cures it (done in the measuring worktree
+  only).
+- The lane stands on a dev older than the moves of `tools/lib`: it does not load
+  over a current checkout.
+
+To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
+before the first guard seems to be reported as a refusal; a request of about
+12 MB to `OwnedProgramWorker` takes minutes, its line decoder reading the whole
+buffer again after each 4 KB.
 
 ## Lane, configuration, command
 
 Lane `swift`, configuration `tools/mutation/modules/swift.mutation.json`, both on
-`mutation/swift-lane`. Swift 6.1.2 for Linux is needed (`/opt/swift/usr` here).
-Take that branch's `tools/mutation` and the launcher of `mutation/swift` in one
-worktree, then:
+`mutation/swift-lane`. Swift 6.1.2 for Linux is needed (`/opt/swift/usr` here), and
+a user that may create user namespaces. In the worktree described above, then:
 
     node tools/mutation/run.cjs tools/mutation/modules/swift.mutation.json --workers=10 --report=swift.json
 

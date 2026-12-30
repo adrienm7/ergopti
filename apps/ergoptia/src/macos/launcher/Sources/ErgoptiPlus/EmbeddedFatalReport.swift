@@ -80,7 +80,7 @@ struct EmbeddedFatalReport: Equatable {
 	static func parse(_ text: String) -> EmbeddedFatalReport? {
 		var fields: [String: String] = [:]
 		var logPaths: [String] = []
-		for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
+		for line in text.split(separator: "\n") {
 			guard let separator = line.firstIndex(of: "=") else { continue }
 			let key = String(line[..<separator])
 			let value = String(line[line.index(after: separator)...])

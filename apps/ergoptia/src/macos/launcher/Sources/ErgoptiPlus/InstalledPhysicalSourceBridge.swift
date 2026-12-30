@@ -13,15 +13,32 @@ enum InstalledPhysicalSourceBridge {
 	static let role = "--installed-physical-source"
 	private static let maximumPendingBytes = 65536
 
+	/// The Console that runs beside the capture, and the owner that keeps it alive.
+	struct Console {
+		let owner: AnyObject
+		let start: () -> Bool, stop: () -> Void, ended: () -> Bool, failed: () -> Bool
+	}
+	/// What the bridge asks of the system. The defaults are the installed runtime itself: only a test answers otherwise.
+	struct System {
+		var peer: () -> OwnedRuntimeInstalledPeerOwner? = { OwnedRuntimeInstalledPeerOwner.acquire() }
+		var privateSession: () -> Int32 = { ergopti_owned_program_create_private_session() }
+		var console: (OwnedRuntimeInstalledPeerOwner) -> Console? = { peer in
+			OwnedRuntimeUserConsoleOwner.acquire(peer: peer).map { owner in
+				Console(owner: owner, start: { owner.requestStart() }, stop: { owner.requestRetirement() }, ended: { owner.retired() },
+					failed: { owner.failure() != nil })
+			}
+		}
+	}
+
 	private final class RefusedCustody {
 		let program: OpaquePointer
 		let peer: OwnedRuntimeInstalledPeerOwner
 		let image: OwnedRuntimeInstalledPeerOwner.CLIImageLease
-		let console: OwnedRuntimeUserConsoleOwner
+		let console: Console
 		let descriptors: [Int32]
 		init(program: OpaquePointer, peer: OwnedRuntimeInstalledPeerOwner,
 			image: OwnedRuntimeInstalledPeerOwner.CLIImageLease,
-			console: OwnedRuntimeUserConsoleOwner, descriptors: [Int32]) {
+			console: Console, descriptors: [Int32]) {
 			self.program = program; self.peer = peer; self.image = image
 			self.console = console; self.descriptors = descriptors
 		}
@@ -93,18 +110,18 @@ enum InstalledPhysicalSourceBridge {
 	}
 
 	/// No caller executable, arguments, descriptor or authority options are accepted.
-	static func run() -> Int32 {
+	static func run(_ system: System = System()) -> Int32 {
 		var pipeCloseRefused = false
 		func closePipe(_ descriptor: Int32) {
 			if Darwin.close(descriptor) != 0 { pipeCloseRefused = true }
 		}
-		guard let peer = OwnedRuntimeInstalledPeerOwner.acquire() else { return 77 }
+		guard let peer = system.peer() else { return 77 }
 		guard let image = peer.acquireCLIImage() else {
 			peer.requestRetirement()
 			return peer.retired() ? 77 : 70
 		}
-		guard ergopti_owned_program_create_private_session() == 0,
-			peer.current(), image.current(), let console = OwnedRuntimeUserConsoleOwner.acquire(peer: peer) else {
+		guard system.privateSession() == 0,
+			peer.current(), image.current(), let console = system.console(peer) else {
 			image.requestRetirement()
 			guard image.retired() else { return 70 }
 			peer.requestRetirement()
@@ -129,10 +146,10 @@ enum InstalledPhysicalSourceBridge {
 		}
 		// Every return after this point explicitly settles the native image lease.
 		func settleImage() -> Bool {
-			console.requestRetirement()
-			while !console.retired() {
+			console.stop()
+			while !console.ended() {
 				// Refusal keeps the Console owner's exact native debt; never convert it to ACK.
-				if console.failure() != nil { return false }
+				if console.failed() { return false }
 				_ = Darwin.poll(nil, 0, 25)
 			}
 			guard !pipeCloseRefused else { return false }
@@ -164,7 +181,7 @@ enum InstalledPhysicalSourceBridge {
 			for case let pointer? in argv { free(pointer) }
 			for case let pointer? in envp { free(pointer) }
 		}
-		guard console.requestStart() else {
+		guard console.start() else {
 			for descriptor in input + output + errors { closePipe(descriptor) }
 			return settleImage() ? 77 : 70
 		}
@@ -252,15 +269,18 @@ enum InstalledPhysicalSourceBridge {
 			inbound.append(block)
 			return true
 		}
+		func running() -> Bool { !ergopti_owned_program_poll(retained).leader_exited }
 		while true {
 			let receipt = ergopti_owned_program_poll(retained)
 			if stopping() || inputEOF { cooperativeStop = true }
-			if !peer.current() || !image.current() || console.failure() != nil { cancelled = true }
+			if !peer.current() || !image.current() || console.failed() { cancelled = true }
+			// The program may end by itself after the look above: only one that still runs can be a stranger
+			// or refuse to stop. Its last words and its status are then judged below, as any end is.
 			if !receipt.leader_exited && activated && !cancelled &&
-				!image.guestCurrent(ergopti_owned_program_active_identity(retained)) { cancelled = true }
+				!image.guestCurrent(ergopti_owned_program_active_identity(retained)) { cancelled = running() }
 			if cooperativeStop && !cooperativeSent && activated && !receipt.leader_exited && !cancelled {
 				// Fixed cooperative TERM does not arm the original 50 ms forced-kill grace.
-				if ergopti_owned_program_request_stream_stop(retained) != 0 { cancelled = true }
+				if ergopti_owned_program_request_stream_stop(retained) != 0 { cancelled = running() }
 				else { cooperativeSent = true }
 			}
 			if !cooperativeStop && !cancelled {
