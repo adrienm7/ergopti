@@ -14,6 +14,10 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const { networkProcesses, networkProcessFate } = require('./browser/site-page-failures.cjs');
 const { reachFormer } = require('./browser/site-structure.playwright.cjs');
 
 const TARGET = 'http://site.test/dev/help#faq';
@@ -58,9 +62,36 @@ async function main() {
 	await reach(replaced);
 	assert.equal(replaced.opened, 1);
 
+	// The same error, and nothing shown after it: the site was never judged.
+	const refused = { at: [], says: 'page.goto: WebKit encountered an internal error' };
+	const again = browserOf(refused, { at: [TARGET] });
+	await reach(again);
+	assert.equal(again.opened, 2, 'an opening WebKit gave up is made again');
+
 	const never = browserOf(stuck(), stuck(), stuck());
 	await assert.rejects(reach(never), /Former address \/old#faq never opened[^]*Timeout 15000ms/);
 	assert.equal(never.closed, 3);
+
+	// An internal error says whether WebKit's network process ended (run 52691673546).
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-processes-'));
+	try {
+		for (const [pid, name] of [
+			['7', 'WebKitNetworkPr'],
+			['8', 'WebKitWebProces']
+		]) {
+			fs.mkdirSync(path.join(folder, pid));
+			fs.writeFileSync(path.join(folder, pid, 'comm'), name + '\n');
+		}
+		fs.mkdirSync(path.join(folder, 'sys'));
+		assert.deepEqual(networkProcesses(folder), ['7']);
+	} finally {
+		fs.rmSync(folder, { recursive: true });
+	}
+	assert.equal(networkProcesses(folder), null, 'a system that cannot say');
+	assert.match(networkProcessFate(['7'], ['9']), /ended meanwhile \(7; now 9\)/);
+	assert.match(networkProcessFate(['7'], []), /ended meanwhile \(7; now none\)/);
+	assert.match(networkProcessFate(['7'], ['7']), /lived on \(7\)/);
+	assert.equal(networkProcessFate(null, null), '');
 	console.log('[OK] A former address is judged by the page the browser shows.');
 }
 

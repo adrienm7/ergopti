@@ -372,75 +372,6 @@
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
-			"source": "if not capabilities and type(probe) == \"function\" then",
-			"original": "not capabilities and type(probe) == \"function\"",
-			"replacement": "false",
-			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
-			"source": "if not capabilities and type(probe) == \"function\" then",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
-			"source": "if not capabilities and type(probe) == \"function\" then",
-			"original": "\"function\"",
-			"replacement": "\"\"",
-			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
-			"source": "if called and type(result) == \"table\" then capabilities = result end",
-			"original": "called and type(result) == \"table\"",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
-			"source": "if called and type(result) == \"table\" then capabilities = result end",
-			"original": "called and type(result) == \"table\"",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
-			"source": "if called and type(result) == \"table\" then capabilities = result end",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 2,
-			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
-			"source": "if called and type(result) == \"table\" then capabilities = result end",
-			"original": "==",
-			"replacement": "~=",
-			"occurrence": 2,
-			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
-			"source": "if called and type(result) == \"table\" then capabilities = result end",
-			"original": "\"table\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
-			"source": "if called and type(result) == \"table\" then capabilities = result end",
-			"original": "capabilities = result",
-			"replacement": "do end",
-			"occurrence": 2,
-			"reason": "Unreachable: an ambiguous device already has its capabilities from the slot probe."
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/adapters/touchpad_finder.lua",
 			"source": "if type(maximum) == \"number\" and maximum >= 0 and maximum <= 5 and maximum % 1 == 0 then",
 			"original": ">=",
 			"replacement": ">",
@@ -1416,13 +1347,6 @@
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "if section == \"key_combination_chords\" then return KeyCombinations.capture_chord(binding, action) end",
-			"original": "section == \"key_combination_chords\"",
-			"replacement": "true",
-			"reason": "combination_guard is only called for the tap or the chord section"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
 			"source": "notify()",
 			"original": "notify()",
 			"replacement": "do end",
@@ -1524,20 +1448,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "with no close function the refusal is the same: detail is chosen either way and the acknowledgment is nil"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "if not M.is_assignable(action) then",
-			"original": "not M.is_assignable(action)",
-			"replacement": "false",
-			"reason": "walk_user_config only visits an action that is_assignable already accepted, so this branch is unreachable"
-		},
-		{
-			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",
-			"source": "Logger.warn(LOG, \"Unknown action '%s' for slot '%s' in config.toml — ignored.\",",
-			"original": "Logger.warn(LOG, \"Unknown action '%s' for slot '%s' in config.toml — ignored.\",\n\t\t\t\t\ttostring(action), tostring(slot))",
-			"replacement": "do end",
-			"reason": "walk_user_config only visits an action that is_assignable already accepted, so this line never runs (the call spans two source lines)"
 		},
 		{
 			"file": "{packages}/features/gestures/src/linux/engine/manager.lua",

@@ -11,8 +11,11 @@
  *
  * USAGE:
  *   node find-order-culprit.cjs --red="<file> - <test>" --shuffle=<seed> [--files=<list>]
+ *   node find-order-culprit.cjs --red="<file> - <test>" [--shuffle=<seed>] --process=<file>,<file>…
  * --red is the line a run prints after « not ok », or its beginning.
  * --files is the list the run was given; without it, the run was --all.
+ * --process is what a red run prints: the files that shared the process, whose tests
+ * ran in the order of the registry when no seed is given.
  * Exit: 0 found, 1 the test is not red there, 2 usage or host error.
  * ==============================================================================
  */
@@ -35,25 +38,28 @@ const RED = new Set(['fail', 'abort']);
 function parseArguments(argv) {
 	const options = {};
 	for (const argument of argv) {
-		const [, name, value] = argument.match(/^--(red|shuffle|files)=(.+)$/s) || [];
+		const [, name, value] = argument.match(/^--(red|shuffle|files|process)=(.+)$/s) || [];
 		if (!name) throw new Error(`unknown or incomplete option ${argument}`);
 		options[name] = value;
 	}
 	const [file, ...test] = (options.red || '').split(' - ');
 	if (!/\.ahk$/.test(file) || test.length === 0)
 		throw new Error('--red needs "<file> - <test>", as the run printed it');
-	if (!/^[1-9]\d*$/.test(options.shuffle || ''))
+	const together = options.process?.split(',');
+	if (!/^[1-9]\d*$/.test(options.shuffle ?? (together ? '1' : '')))
 		throw new Error('--shuffle needs the seed of the run');
-	return { ...options, file, test: test.join(' - '), seed: Number(options.shuffle) };
+	const seed = options.shuffle && Number(options.shuffle);
+	return { ...options, file, test: test.join(' - '), seed, process: together };
 }
 
 /**
  * The files that shared the red test's process.
  * @param {string[]} files The files of the run, in registry order.
- * @param {{seed: number, file: string}} options
+ * @param {{seed: number, file: string, process?: string[]}} options
  * @returns {string[]}
  */
-function processFiles(files, { seed, file }) {
+function processFiles(files, { seed, file, process: together }) {
+	if (together) return together;
 	const order = shuffled(files, seeded(seed));
 	const batch = batchesOf(order, BATCH_FILES).find((files) => files.includes(file));
 	if (!batch) throw new Error(`${file} is not a file of that run`);

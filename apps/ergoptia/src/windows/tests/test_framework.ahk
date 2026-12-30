@@ -1460,6 +1460,9 @@ TestTimerTurn() {
 
 ; What each round of TestCostRatio keeps, so that the next one meets another heap.
 global TEST_COST_HEAP_STEP_BYTES := 1000
+; The free place every other round offers Work, between two blocks in use: larger than the
+; 32 KB the interpreter takes for a nested call. Under 512 KB, or it leaves the heap.
+global TEST_COST_HEAP_HOLE_BYTES := 128 * 1024
 
 ; How many times dearer Work is than Reference, on this machine and at this
 ; moment. The two run in turn and only the fastest run of each counts: another
@@ -1468,7 +1471,9 @@ global TEST_COST_HEAP_STEP_BYTES := 1000
 ; instead of holding one against a number of milliseconds.
 ; Each round also leaves the heap another shape. When the free end of the heap is just
 ; too short for what Work allocates, the system takes a page back and gives it again at
-; every call: Work then cost five times more in every round of that process.
+; every call: Work then cost five times more in every round of that process. That state
+; lasts 31 steps and up to 155, more than the rounds, so moving on does not always leave it:
+; every other round frees a place that is not the end, where Work's memory stays.
 ; @param Work, Reference {Func} Called without arguments.
 ; @param Rounds {Integer} Runs of each.
 ; @returns {Float}
@@ -1476,6 +1481,13 @@ TestCostRatio(Work, Reference, Rounds := 30) {
 	FastestWork := FastestReference := "", Kept := []
 	loop Rounds {
 		Kept.Push(Buffer(TEST_COST_HEAP_STEP_BYTES))
+		Below := Hole := Above := 0
+		if Mod(A_Index, 2) == 0 {
+			Below := Buffer(TEST_COST_HEAP_HOLE_BYTES)
+			Hole := Buffer(TEST_COST_HEAP_HOLE_BYTES)
+			Above := Buffer(TEST_COST_HEAP_HOLE_BYTES)
+			Hole := 0
+		}
 		for IsWork, Subject in [Reference, Work] {
 			Started := _TestClockMs()
 			Subject.Call()
