@@ -16,9 +16,9 @@ const { tokenize } = require('./tokens.cjs');
 
 const NOT_FUNCTIONS = /^(?:if|while|for|switch|catch|return|loop|until|and|or|not|in|is)$/i;
 const CLOSERS = { '(': ')', '[': ']', '{': '}' };
+// The index of what is not there: no token stands at it, nor just after it.
+const NONE = -Infinity;
 // A line starting or ending with one of these goes on.
-// The index of what is not there.
-const NONE = -1;
 const JOINS = /^(?:and|or|is|in|\.|,|\?|:|&&|\|\||(?!\+\+|--)[-+*/<>=|&^]+|\?\?|:=|\.=)$/i;
 
 /** Whether a token starting at an offset is the first of its line, at column 0. */
