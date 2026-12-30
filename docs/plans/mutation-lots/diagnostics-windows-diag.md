@@ -80,14 +80,14 @@ as open until it was measured again after its new tests.
 | --------------------------------------------- | ------------ | ------- | ---- |
 | `engine/log_export.ahk`                       | 100.00 %     | 291     | 0    |
 | `adapters/log_export_files.ahk`               | 100.00 %     | 17      | 0    |
-| `ui/log_export.ahk`                           | 99.52 %      | 217     | 1    |
-| `engine/reports/snapshot.ahk`                 | 99.85 %      | 700     | 1    |
+| `ui/log_export.ahk`                           | 100.00 %     | 218     | 0    |
+| `engine/reports/snapshot.ahk`                 | 100.00 %     | 699     | 0    |
 | `engine/reports/issue_report.ahk`             | 100.00 %     | 148     | 0    |
 | `engine/reports/error_report.ahk`             | 100.00 %     | 72      | 0    |
-| `ui/healthcheck/report.ahk`                   | 99.94 %      | 1719    | 1    |
+| `ui/healthcheck/report.ahk`                   | 100.00 %     | 1719    | 0    |
 | `ui/healthcheck/actions.ahk`                  | 100.00 %     | 446     | 0    |
 | `ui/healthcheck/collection.ahk`               | 100.00 %     | 802     | 0    |
-| `ui/healthcheck/configuration.ahk`            | 99.15 %      | 362     | 3    |
+| `ui/healthcheck/configuration.ahk`            | 100.00 %     | 362     | 0    |
 | `ui/healthcheck/probes.ahk`                   | 100.00 %     | 793     | 0    |
 | `ui/healthcheck/day_log.ahk`                  | 100.00 %     | 358     | 0    |
 | `ui/field_check/field_report.ahk`             | 100.00 %     | 1112    | 0    |
@@ -103,10 +103,10 @@ as open until it was measured again after its new tests.
 | `engine/reports/issue_link.ahk`               | 100.00 %     | 462     | 0    |
 | `engine/reports/error_net.ahk`                | 100.00 %     | 467     | 0    |
 | `engine/reports/crash_reporter.ahk`           | 100.00 %     | 580     | 0    |
-| `engine/reports/redact.ahk`                   | not measured |         |      |
-| `adapters/crash_report_worker.ahk`            | not measured |         |      |
-| `engine/reports/error_policy.ahk`             | not measured |         |      |
-| `ui/healthcheck/helpers.ahk`                  | not measured |         |      |
-| `engine/field_run/input_probe.ahk`            | not measured |         |      |
+| `engine/reports/redact.ahk`                   | 100.00 %     | 919     | 0    |
+| `adapters/crash_report_worker.ahk`            | 100.00 %     | 773     | 0    |
+| `engine/reports/error_policy.ahk`             | 100.00 %     | 103     | 0    |
+| `ui/healthcheck/helpers.ahk`                  | 100.00 %     | 858     | 0    |
+| `engine/field_run/input_probe.ahk`            | 100.00 %     | 1531    | 0    |
+| `ui/error_dialog.ahk`                         | 99.76 %      | 876     | 2    |
 | `ui/healthcheck/core.ahk`                     | not measured |         |      |
-| `ui/error_dialog.ahk`                         | not measured |         |      |

@@ -1,7 +1,3 @@
 file	line	state	operator	original	replacement
-{ergoptia.windows}/diagnostics/ui/log_export.ahk	46	survived	condition	!InStr(A_LoopFileAttrib, "L")	(true)
-{ergoptia.windows}/diagnostics/engine/reports/snapshot.ahk	442	survived	string	"false"	""
-{ergoptia.windows}/diagnostics/ui/healthcheck/report.ahk	250	survived	string	"ms"	""
-{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk	246	survived	assignment	Content := false	
-{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk	247	survived	assignment	State := "unreadable"	
-{ergoptia.windows}/diagnostics/ui/healthcheck/configuration.ahk	247	survived	string	"unreadable"	""
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	535	survived	assignment	Host.WebView := WV	
+{ergoptia.windows}/diagnostics/ui/error_dialog.ahk	538	survived	assignment	Subscription := 0, WV := 0, WVC := 0	
