@@ -575,12 +575,13 @@ InstallSendNoOps()
 #Include unit/diagnostics/adapters/test_console_window_behaviour.ahk
 #Include unit/diagnostics/adapters/test_diagnostics_control_behaviour.ahk
 #Include unit/core/ui/windows/test_spotlight_ownership.ahk
-#Include unit/platform/input/test_text_sender_modifiers.ahk
+#Include unit/platform/input/text_sender/test_text_sender_modifiers.ahk
 #Include unit/platform/input/dispatch/test_timer_scheduler.ahk
 #Include unit/platform/input/dispatch/test_timer_delay_ceiling.ahk
 #Include unit/menu/test_tray_pause_greys_features.ahk
 #Include unit/platform/input/dispatch/test_hook_dispatcher.ahk
 #Include unit/platform/input/dispatch/test_hook_dispatcher_native.ahk
+#Include unit/platform/input/dispatch/test_hook_dispatcher_life.ahk
 #Include unit/platform/input/dispatch/test_hook_dispatcher_counters.ahk
 #Include unit/platform/input/test_own_injection_is_not_activity.ahk
 #Include unit/core/logger/test_logger.ahk
@@ -745,6 +746,7 @@ InstallSendNoOps()
 #Include unit/platform/focus/test_secure_field_detector_cache.ahk
 #Include unit/platform/focus/test_secure_field_detector_probe.ahk
 #Include unit/platform/focus/test_window_info_native.ahk
+#Include unit/platform/focus/test_window_info_answers.ahk
 #Include unit/platform/focus/test_window_manager_native.ahk
 #Include unit/core/network/test_external_url_policy.ahk
 #Include unit/core/lifecycle/engine/test_value_check_vectors.ahk
@@ -769,6 +771,7 @@ InstallSendNoOps()
 #Include unit/core/lifecycle/engine/shutdown/test_quit_confirmation.ahk
 ; The About row actions; menu_init.ahk is included with the tray root below.
 #Include ../menu/ui/builder/actions.ahk
+#Include unit/platform/system/test_screen_capture_calls.ahk
 #Include unit/platform/system/test_screen_vision.ahk
 #Include unit/platform/system/test_screen_vision_lifecycle.ahk
 #Include unit/platform/system/test_screen_vision_requests.ahk
@@ -1697,10 +1700,18 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_identity.ahk
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_lifecycle.ahk
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_answers.ahk
+#Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_key_names.ahk
+#Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_states.ahk
 #Include unit/platform/input/test_key_state_probes.ahk
+#Include unit/platform/input/test_key_state_layout_calls.ahk
+#Include unit/platform/input/test_key_state_held_keys.ahk
+#Include unit/platform/input/test_keyboard_hook_guard_reports.ahk
 #Include unit/platform/input/dispatch/test_key_state_refusals.ahk
-#Include unit/platform/input/test_text_sender_output_guards.ahk
-#Include unit/platform/input/test_text_sender_paste_endings.ahk
+#Include unit/platform/input/text_sender/test_text_sender_output_guards.ahk
+#Include unit/platform/input/text_sender/test_text_sender_paste_endings.ahk
+#Include unit/platform/input/text_sender/test_text_sender_atomic_reports.ahk
+#Include unit/platform/input/text_sender/test_text_sender_clipboard_routes.ahk
+#Include unit/platform/input/text_sender/test_text_sender_strokes.ahk
 #Include unit/platform/input/test_keyboard_hook_guard_answers.ahk
 #Include unit/platform/input/dispatch/test_keyboard_hook_guard_bounds.ahk
 #Include unit/core/ui/editors/test_magic_key_capture_settlement.ahk
@@ -2003,7 +2014,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include meta/onboarding/test_gesture_registration_async.ahk
 #Include unit/platform/input/test_text_sender_completion_status.ahk
 #Include unit/core/ui/windows/test_native_editor_completion.ahk
-#Include unit/platform/input/test_text_sender_sendinput_failure.ahk
+#Include unit/platform/input/text_sender/test_text_sender_sendinput_failure.ahk
 #Include meta/settings/persistence/test_savefullconfig_no_delete.ahk
 #Include meta/metrics/engine/test_scan_max_id_tail.ahk
 #Include meta/gestures/test_screenshot_no_tempfile.ahk

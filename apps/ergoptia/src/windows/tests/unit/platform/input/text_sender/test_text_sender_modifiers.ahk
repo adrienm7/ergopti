@@ -1,4 +1,4 @@
-﻿; apps/ergoptia/src/windows/tests/unit/platform/input/test_text_sender_modifiers.ahk
+﻿; apps/ergoptia/src/windows/tests/unit/platform/input/text_sender/test_text_sender_modifiers.ahk
 
 ; ==============================================================================
 ; MODULE: TextPressKey Modifier-String Regression Tests
@@ -165,7 +165,7 @@ Test("TextPressKey: empty Key with 'Up' is refused, not sent as '{ Up}'", _TSM_E
 ; shortcuts cluster's documented "no modifiers" convention (TextPressKey(Key, [])),
 ; so every CapsWord Space/Enter and every backspace/delete/enter/escape/tab action
 ; spammed the errors log (18x Enter + 2x Tab in one day's real logs). The warn must
-; fire only when a NON-empty array had all its tokens fail normalization. Behavioural
+; fire only when a NON-empty array had all its tokens fail normalization. Behavioral
 ; capture cannot see the (unstubbable) LoggerWarn, so assert the source guard.
 _TSM_EmptyInputArrayDoesNotWarn() {
 	Body := _DriverFuncBody("TextPressKey")

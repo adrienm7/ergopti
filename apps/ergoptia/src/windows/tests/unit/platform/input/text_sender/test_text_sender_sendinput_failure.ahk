@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/test_text_sender_sendinput_failure.ahk
+﻿; tests/unit/platform/input/text_sender/test_text_sender_sendinput_failure.ahk
 
 ; ============================================================================== 
 ; MODULE: TextSender SendInput Failure Containment Tests

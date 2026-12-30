@@ -1,4 +1,4 @@
-﻿; tests/unit/platform/input/test_text_sender_output_guards.ahk
+﻿; tests/unit/platform/input/text_sender/test_text_sender_output_guards.ahk
 
 ; ==============================================================================
 ; MODULE: TextSender refusals, clipboard guards and what it reports

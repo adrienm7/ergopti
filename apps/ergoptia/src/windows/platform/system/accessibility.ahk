@@ -191,26 +191,39 @@ _A11ySystem_SetHwndProp(Hwnd, PropGuid, Value) {
 		throw ValueError("The property GUID did not parse", -1, PropGuid)
 	IsText := Value is String
 	Slot := IsText ? A11Y_SET_HWND_PROP_STR_SLOT : A11Y_SET_HWND_PROP_SLOT
-	Variant := Buffer(A_PtrSize = 8 ? 24 : 16, 0)
-	if !IsText {
-		NumPut("UShort", 3, Variant, 0)   ; VT_I4
-		NumPut("Int", Value, Variant, 8)
-	}
-	; A GUID or VARIANT passed by value travels by reference on x64 and as its
-	; 32-bit words on x86.
 	Args := ["Ptr", Hwnd, "UInt", A11Y_OBJID_CLIENT, "UInt", A11Y_CHILDID_SELF]
-	for Block in [PropId, IsText ? 0 : Variant] {
-		if !IsObject(Block)
-			continue
-		if (A_PtrSize = 8)
-			Args.Push("Ptr", Block)
-		else
-			Loop Block.Size // 4
-				Args.Push("UInt", NumGet(Block, (A_Index - 1) * 4, "UInt"))
-	}
+	Args.Push(_A11ySystem_ByValue(PropId, A_PtrSize)*)
 	if IsText
 		Args.Push("WStr", Value)
+	else
+		Args.Push(_A11ySystem_ByValue(_A11ySystem_IntVariant(Value, A_PtrSize), A_PtrSize)*)
 	ComCall(Slot, Services, Args*)
+}
+
+; A VARIANT holding one 32-bit integer.
+; @param Value {Integer} The integer.
+; @param PointerBytes {Integer} 8 on x64, 4 on x86: the structure ends with two pointers.
+; @returns {Buffer}
+_A11ySystem_IntVariant(Value, PointerBytes) {
+	static VT_I4 := 3, VALUE_OFFSET := 8
+	Variant := Buffer(VALUE_OFFSET + 2 * PointerBytes, 0)
+	NumPut("UShort", VT_I4, Variant, 0)
+	NumPut("Int", Value, Variant, VALUE_OFFSET)
+	return Variant
+}
+
+; The arguments that pass a structure by value: a reference on x64, its 32-bit
+; words on x86.
+; @param Block {Buffer} The structure.
+; @param PointerBytes {Integer} 8 on x64, 4 on x86.
+; @returns {Array} Types and values, as DllCall and ComCall take them.
+_A11ySystem_ByValue(Block, PointerBytes) {
+	if (PointerBytes = 8)
+		return ["Ptr", Block]
+	Words := []
+	Loop Block.Size // 4
+		Words.Push("UInt", NumGet(Block, (A_Index - 1) * 4, "UInt"))
+	return Words
 }
 
 ; Gives a control the accessible name a screen reader says, when its visible

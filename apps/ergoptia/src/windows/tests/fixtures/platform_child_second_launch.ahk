@@ -32,13 +32,15 @@ DllCall(Name, A*) {
 			return 0
 		case "User32\GetWindowThreadProcessId":
 			for Window in State["windows"]
-				if Window[1] == A[2]
+				; A window that is gone leaves the output untouched.
+				if Window[1] == A[2] && Window[2] != ""
 					%A[4]% := Window[2]
 			return 1
 		case "User32\InternalGetWindowText":
 			Out("title " . A[2] . " " . A[4].Size . " " . A[6])
 			for Window in State["windows"]
-				if Window[1] == A[2]
+				; A title that cannot be read leaves the buffer untouched.
+				if Window[1] == A[2] && Window[3] != ""
 					StrPut(Window[3], A[4], "UTF-16")
 			return 1
 		case "Kernel32\ProcessIdToSessionId":
@@ -68,7 +70,7 @@ DllCall(Name, A*) {
 			Out("versize " . A[2])
 			return State["versize"]
 		case "Version\GetFileVersionInfoW":
-			Out("verread " . A[2] . " " . A[6] . " " . A[8].Size)
+			Out("verread " . A[2] . " " . A[4] . " " . A[6] . " " . A[8].Size)
 			return State["verread"]
 		case "Version\VerQueryValueW":
 			Out("query " . A[4])
@@ -190,6 +192,8 @@ Windows() {
 	State["windows"] := [[31, 4, "a"], [32, 7, "the title"], [33, 7, "second"]]
 	Out(SecondLaunch_MainWindow(7, &Title) . " <" . Title . ">")
 	Out(SecondLaunch_MainWindow(8, &Title) . " <" . Title . ">")
+	State["windows"] := [[34, "", "gone"], [35, 1, ""]]
+	Out(SecondLaunch_MainWindow(1, &Title) . " <" . Title . ">")
 }
 Facts() {
 	global State
@@ -202,7 +206,7 @@ Facts() {
 			() => SecondLaunch_FileWriteTime("C:\f"), () => SecondLaunch_ImagePath(88)] {
 		try Read.Call()
 		catch OSError as Err
-			Out("OSError " . Err.Number . " " . Err.Extra)
+			Out("OSError " . Err.Number . " in " . Err.What . " " . Err.Extra)
 	}
 }
 Product() {

@@ -105,19 +105,13 @@ _WIInfoFromHwnd(HWND) {
 	local Info := _WIEmptyInfo()
 	local WinSpec := HWND = 0 ? "A" : "ahk_id " . HWND
 	try {
-		local Title := WinGetTitle(WinSpec)
-		if Title != ""
-			Info["windowTitle"] := Title
+		Info["windowTitle"] := WinGetTitle(WinSpec)
 	}
 	try {
-		local ProcName := WinGetProcessName(WinSpec)
-		if ProcName != ""
-			Info["appId"] := ProcName
+		Info["appId"] := WinGetProcessName(WinSpec)
 	}
 	try {
-		local ProcPath := WinGetProcessPath(WinSpec)
-		if ProcPath != ""
-			Info["executablePath"] := ProcPath
+		Info["executablePath"] := WinGetProcessPath(WinSpec)
 	}
 	return Info
 }
@@ -156,7 +150,7 @@ _WIAcquireProcessIdentity(ProcessId) {
 		PathBuffer := Buffer(WI_FOCUS_PROCESS_PATH_MAX_CHARS * 2, 0)
 		PathChars := WI_FOCUS_PROCESS_PATH_MAX_CHARS
 		if !DllCall("Kernel32\QueryFullProcessImageNameW", "Ptr", ProcessHandle,
-			"UInt", 0, "Ptr", PathBuffer.Ptr, "UInt*", &PathChars, "Int")
+			"UInt", 0, "Ptr", PathBuffer, "UInt*", &PathChars, "Int")
 			return false
 		if (PathChars <= 0 || PathChars >= WI_FOCUS_PROCESS_PATH_MAX_CHARS)
 			return false
@@ -387,7 +381,7 @@ _WIReadProcessIdentityCached(ProcessId) {
 _WIReadClassNameLocal(HWND) {
 	ClassBuffer := Buffer(WI_FOCUS_CLASS_MAX_CHARS * 2, 0)
 	ClassChars := DllCall("User32\GetClassNameW", "Ptr", HWND,
-		"Ptr", ClassBuffer.Ptr, "Int", WI_FOCUS_CLASS_MAX_CHARS, "Int")
+		"Ptr", ClassBuffer, "Int", WI_FOCUS_CLASS_MAX_CHARS, "Int")
 	if (ClassChars <= 0 || ClassChars >= WI_FOCUS_CLASS_MAX_CHARS - 1)
 		return false
 	return StrGet(ClassBuffer, ClassChars, "UTF-16")
@@ -411,7 +405,7 @@ _WIReadTitleBounded(HWND, TimeoutMs) {
 	DllCall("Kernel32\SetLastError", "UInt", 0)
 	Sent := DllCall("User32\SendMessageTimeoutW",
 		"Ptr", HWND, "UInt", WI_WM_GETTEXT,
-		"UPtr", WI_FOCUS_TITLE_MAX_CHARS, "Ptr", TitleBuffer.Ptr,
+		"UPtr", WI_FOCUS_TITLE_MAX_CHARS, "Ptr", TitleBuffer,
 		"UInt", WI_SMTO_BOUNDED_FLAGS, "UInt", BoundedTimeoutMs,
 		"UPtr*", &MessageResult, "Ptr")
 	if !Sent {
@@ -435,7 +429,7 @@ _WIReadForegroundTitleLocal(HWND) {
 	TitleBuffer := Buffer(WI_FOCUS_TITLE_MAX_CHARS * 2, 0)
 	DllCall("Kernel32\SetLastError", "UInt", 0)
 	TitleChars := DllCall("User32\GetWindowTextW", "Ptr", HWND,
-		"Ptr", TitleBuffer.Ptr, "Int", WI_FOCUS_TITLE_MAX_CHARS, "Int")
+		"Ptr", TitleBuffer, "Int", WI_FOCUS_TITLE_MAX_CHARS, "Int")
 	LastError := DllCall("Kernel32\GetLastError", "UInt")
 	if (TitleChars < 0 || TitleChars >= WI_FOCUS_TITLE_MAX_CHARS - 1)
 		return { ok: false, title: "", timed_out: false }
@@ -465,8 +459,7 @@ WICaptureBoundedFocusSnapshot(TitleTimeoutMs := WI_FOCUS_TITLE_TIMEOUT_MS) {
 	; resident caller. A future caller cannot accidentally stretch its own
 	; non-interruptible transaction across the target-window message.
 	InheritedCritical := A_IsCritical
-	if InheritedCritical
-		Critical("Off")
+	Critical("Off")
 	try {
 		HWND := DllCall("User32\GetForegroundWindow", "Ptr")
 		if !HWND
@@ -513,8 +506,7 @@ WICaptureBoundedFocusSnapshot(TitleTimeoutMs := WI_FOCUS_TITLE_TIMEOUT_MS) {
 	} catch {
 		return _WIRejectedFocusSnapshot("native_error")
 	} finally {
-		if InheritedCritical
-			Critical(InheritedCritical)
+		Critical(InheritedCritical)
 	}
 }
 
@@ -594,7 +586,7 @@ WIGetFocusedControlToken() {
 		; The static buffer removes the matching hot-path allocation; Critical only
 		; protects that buffer across this non-blocking in-process API call.
 		NumPut("UInt", Info.Size, Info, 0)
-		if DllCall("User32\GetGUIThreadInfo", "UInt", 0, "Ptr", Info.Ptr, "Int") {
+		if DllCall("User32\GetGUIThreadInfo", "UInt", 0, "Ptr", Info, "Int") {
 			FocusHwnd := NumGet(Info, 8 + A_PtrSize, "Ptr")
 			if FocusHwnd
 				return FocusHwnd

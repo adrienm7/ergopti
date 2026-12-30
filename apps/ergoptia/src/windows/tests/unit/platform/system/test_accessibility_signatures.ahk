@@ -40,3 +40,22 @@ _AXS_Held() {
 }
 Test("accessibility: only a read screen reader flag is put back (accessibility-signatures)",
 	_AXS_Held)
+
+_AXS_ByValue() {
+	AssertEqual(24, _A11ySystem_IntVariant(7, 8).Size)
+	Variant := _A11ySystem_IntVariant(-2, 4)
+	AssertEqual(16, Variant.Size, "two pointers are shorter on x86")
+	AssertEqual("UInt 3 UInt 0 UInt 4294967294 UInt 0", _AXS_Joined(_A11ySystem_ByValue(Variant, 4)),
+		"x86 takes the structure itself, word by word")
+	Args := _A11ySystem_ByValue(Variant, 8)
+	AssertEqual(2, Args.Length)
+	AssertEqual("Ptr", Args[1])
+	Assert(Args[2] == Variant, "x64 takes a reference to it")
+}
+_AXS_Joined(Values) {
+	Text := ""
+	for Value in Values
+		Text .= (A_Index > 1 ? " " : "") . Value
+	return Text
+}
+Test("accessibility: a structure is passed as each processor takes it (accessibility-signatures)", _AXS_ByValue)

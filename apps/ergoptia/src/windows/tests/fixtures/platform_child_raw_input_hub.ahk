@@ -145,10 +145,12 @@ Failures() {
 	Broken(Message) {
 		throw Error(Message)
 	}
-	Message := "first"
+	Message := ""
 	RawInputHub.Subscribe(5, ReaderA, (Payload) => Broken(Message), (*) => 0)
 	Add(5, ReaderB, "b")
 	Out("---")
+	RawInputHub.Deliver({device: 100}), Flush()
+	Message := "first"
 	RawInputHub.Deliver({device: 100}), Flush()
 	RawInputHub.Deliver({device: 100}), Flush()
 	Message := "second"
