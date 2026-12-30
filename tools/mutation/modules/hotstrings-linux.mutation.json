@@ -1897,14 +1897,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
-			"source": "record.admitted, record.exclusive, record.reason = false, false, \"unavailable-owner\"",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "exclusive is read only on a record whose admitted is true, or compared with the same assignment of a fresh inventory"
-		},
-		{
-			"file": "{hotstrings}/src/linux/engine/catalogue/config.lua",
 			"source": "if parts and #parts == 3 and parts[1] == \"hotstrings\" and parts[2] == \"modules\"",
 			"original": "and",
 			"replacement": "or",

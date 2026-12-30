@@ -58,6 +58,7 @@ return {
 	"tests.unit.hotstrings.engine.catalogue.config.test_config_a_sources",
 	"tests.unit.hotstrings.engine.catalogue.config.test_config_a_extensions",
 	"tests.unit.hotstrings.engine.catalogue.test_extension_broken_beside",
+	"tests.unit.hotstrings.engine.catalogue.test_extension_folder_removed",
 	"tests.unit.hotstrings.engine.catalogue.test_damaged_user_files",
 	"tests.unit.hotstrings.engine.catalogue.config.test_config_a_priority",
 	"tests.unit.hotstrings.engine.catalogue.config.test_config_a_migrate",
