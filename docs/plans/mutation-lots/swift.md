@@ -205,16 +205,20 @@ reason. Only a run on `eb9ecd6a6f` or later gives a score.
 
 **Valid scores**, on the repaired lane:
 
-| File                       | Score           | Killed | Timed out | Survived | Never reached | Not run | Measured on               |
-| -------------------------- | --------------- | ------ | --------- | -------- | ------------- | ------- | ------------------------- |
-| `RemapLeaseGuardian.swift` | 89.93 % of 1479 | 1031   | 299       | 69       | 80            | 2       | `a4a56de8d7`, 30 December |
-| `RemapLeaseWorker.swift`   | 93.21 % of 1936 | 1436   | 184       | 60       | 58            | 2       | `fdaf5cce6d`, 30 December |
+| File                                  | Score           | Killed | Timed out | Survived | Never reached | Not run | Measured on               |
+| ------------------------------------- | --------------- | ------ | --------- | -------- | ------------- | ------- | ------------------------- |
+| `RemapLeaseGuardian.swift`            | 89.93 % of 1479 | 1031   | 299       | 69       | 80            | 2       | `a4a56de8d7`, 30 December |
+| `RemapLeaseWorker.swift`              | 93.21 % of 1936 | 1436   | 184       | 60       | 58            | 2       | `fdaf5cce6d`, 30 December |
+| `main.swift`                          | 77.62 % of 724  | 478    | 84        | 46       | 116           | 46      | `f288109d9f`, 30 December |
+| `InstalledPhysicalSourceBridge.swift` | 69.38 % of 614  | 344    | 82        | 130      | 58            | 0       | `f288109d9f`, 30 December |
 
 The guardian was at 79.76 % of 1571 on `82cd54676b`. Of the ten points, about five come from the 92
 equivalents, which left the count, and the rest from new tests. The worker was at 81.87 %
 on `6647517ef4`; 126 equivalents left its count since. Neither run judged the
-equivalents again: the final one needs `--check-equivalents`. The rows of these
-two files in `swift.survivors.tsv` come from these runs; the others are older.
+equivalents again: the final one needs `--check-equivalents`. `main.swift` was at
+71.03 %; what no test here reaches in it is mostly the start of the application
+itself (windows, update panel, fonts), which only a Mac runs. The rows of these
+four files in `swift.survivors.tsv` come from these runs; the others are older.
 
 Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.31 %** of the 28,774 judged mutants (18,473 killed, 2,334 timeouts, 5,413 survived, 2,554 never reached), beside 629 the compiler refused and 596 not run. It was 29.51 % before the lot, with the code compiled for tests only still counted.
 
@@ -312,7 +316,8 @@ counts the mutants that lead to a call only a Mac answers.
 
 Three parts that share no source file; each session writes its tests in new files
 named after its sources. The counts are the lines of `swift.survivors.tsv`
-when the split was made; the guardian has 149 left, the worker 118.
+when the split was made; the guardian has 149 left, the worker 118, `main` 162 and
+the capture bridge 188.
 
 1. **Keys and the start of the application** (1,977, 32 files): `RemapLeaseGuardian`
    (494), `RemapLeaseWorker` (471), `main` (299), `InstalledPhysicalSourceBridge`
@@ -330,8 +335,8 @@ when the split was made; the guardian has 149 left, the worker 118.
 
 ## What is left, in three kinds
 
-- **Equivalents: 218**, 92 in `RemapLeaseGuardian.swift` and 126 in
-  `RemapLeaseWorker.swift`. A second reader tried to refute each draft. Of the 114 of
+- **Equivalents: 242**, 92 in `RemapLeaseGuardian.swift`, 126 in
+  `RemapLeaseWorker.swift` and 24 in `main.swift`. A second reader tried to refute each draft. Of the 114 of
   the guardian more than twenty were shaken and left the list; of the 129 of the worker
   three were refuted and left it, ten got a corrected reason. One refusal showed a
   difference that is tested now: the error a caller reads after a socket was refused. Many survivors of the other files are one of several looks in a row at
