@@ -505,13 +505,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
-			"source": "if type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current() then return nil end",
-			"original": "type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current()",
-			"replacement": "false",
-			"reason": "The preparation runs protected and checks the same owners again."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
 			"source": "or not owners_current() then return nil end",
 			"original": "or",
 			"replacement": "and",
@@ -870,25 +863,11 @@
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "or (item.row_id ~= nil and (type(item.row_id) ~= \"string\" or item.row_id == \"\"))",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "a non-string or empty row id can match no valid inert row, so the later count refuses it"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
 			"source": "local seen, count, maximum = {}, 0, 0",
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "The platforms of an inert row: the highest place then starts at 1, which every accepted place reaches, and an empty list is refused by its count of zero."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if type(row_id) ~= \"string\" or row_id == \"\" or matches ~= 1 then",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the include already validated the row id and found exactly one match, so only a sentinel id differs"
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -1660,14 +1639,6 @@
 			"source": "if not receive then return {} end",
 			"original": "{}",
 			"replacement": "nil",
-			"occurrence": 1,
-			"reason": "The Hotstrings entry without its parent receiver: the one reader of the entry functions takes an empty list when they answer nil."
-		},
-		{
-			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
-			"source": "if not receive then return {} end",
-			"original": "{}",
-			"replacement": "nil",
 			"occurrence": 2,
 			"reason": "The keyboard layout entry without its parent receiver: the one reader of the entry functions takes an empty list when they answer nil."
 		},
@@ -2112,20 +2083,6 @@
 			"original": "+",
 			"replacement": "-",
 			"reason": "The generation is only compared for equality, so counting down stays unique."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if type(item.row_id) ~= \"string\" or item.row_id == \"\" then",
-			"original": "type(item.row_id) ~= \"string\" or item.row_id == \"\"",
-			"replacement": "false",
-			"reason": "the include's last clause re-checks the row id is a non-empty string, so this early branch cannot change the refusal"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if type(item.row_id) ~= \"string\" or item.row_id == \"\" then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "the include's last clause re-checks the row id is a non-empty string, so this early branch cannot change the refusal"
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -2716,6 +2673,14 @@
 			"replacement": "do end",
 			"occurrence": 4,
 			"reason": "The reading after the inverse publication was released: the same guard only reads again two lines below. The release in between is of a removal, and a compensation never holds a publication and a removal together."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "or type(decoded.gestures) ~= \"table\" or type(decoded.gestures.action_parameters) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The gestures section and its parameters in the file read back: when one of them is no table, reading the parameter on the next line raises or gives another value, so the edit is refused and undone at the same stage."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/uninstall.lua",
