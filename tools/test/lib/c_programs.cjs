@@ -423,6 +423,25 @@ const PROGRAMS = [
 		// Without its test seams: these are the branches that ship.
 		defines: PORTABLE_DEFINES.filter((name) => !TESTING.includes(name))
 	},
+	{
+		name: 'pac-limits',
+		host: 'native',
+		elsewhere: 'it needs the Duktape archive',
+		test: `${WINDOWS_TESTS}/pac_limits_test.c`,
+		sources: [`${PAC}/pac_runtime.c`, `${DUKTAPE}/duktape.c`],
+		includes: [CASES, DUKTAPE, PAC],
+		libraries: ['m'],
+		doors: [
+			'malloc',
+			'realloc',
+			'_Exit',
+			'duk_create_heap',
+			'duk_destroy_heap',
+			'duk_get_current_magic',
+			'duk_push_buffer_raw',
+			'duk_get_lstring'
+		]
+	},
 	pacWindows('worker'),
 	pacWindows('platform', { forced: ABSENT }),
 	luaExport('lua-export-host', {
