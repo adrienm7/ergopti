@@ -7140,6 +7140,76 @@
 			"original": "IsObject(Snapshot)",
 			"replacement": "(true)",
 			"reason": "Snapshot is no object only when CS_Read caught a failed read, and it then returns a new empty Map. _CS_AdmitMetricsCache returns that same Map at its first line, because it holds no [metrics], before it touches Snapshot."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/transition.ahk",
+			"source": "? Content : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "This answer is never given. A valid record has at least one target, so the loop above ran and refused any text longer than the budget after its last target; the text is ASCII only (hexadecimal paths, validated identifier, phase and hashes), so its byte length is its character length and the comparison on the line before is always true."
+		},
+		{
+			"file": "{ergoptia.windows}/onboarding/ui/webview.ahk",
+			"source": "Folder := (Dir is String) ? ConfigTransitionNormalizeConfigDir(_Onboarding_ConfigDirFor(Dir)) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The next line asks only whether Folder is a String and refuses with the same message and the same answer when it is not: true is no String either, and Folder is not read again after that refusal."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "owner: Row.phase == \"owned\" ? Row.owned_bundle : false, present: Present }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The owner of this private record is read in one place, by consume_read_failure, behind Failure.phase == \"owned\". The phase is recorded by the same statement, so the replaced value is only stored when that phase is another one, and then it is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "Row := { phase: \"constructing\", path: FilePath, image: false, recovery_initialized: Request == \"capture_recovery\" }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The value stands only until the constructor has read its first image; every later write to Row.image stores an Object. While it stands (constructing, or refused after a failed constructor) its only reachable read is the \"is Object\" test of the capture and check_write requests, which refuses false and true alike. It is never copied into a read-failure record: only capture_read observes a read failure, and it does so after that test has passed. The reads of its source and presence require the phase \"prepared\" or \"owned\", which is given only once an image Object has been stored."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "OldImage := Recovery.old is Object ? { source: Recovery.old.source, present: Recovery.old.present } : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "OldImage is only handed to RecoveredMatch, whose first question is whether it is an Object: true is refused exactly as false is, before any property is read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "NewImage := Recovery.new is Object ? { source: Recovery.new.source, present: Recovery.new.present } : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "NewImage is only handed to RecoveredMatch, whose first question is whether it is an Object: true is refused exactly as false is, before any property is read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "ExpectedNoopBundle := Row.phase == \"owned\" ? Row.owned_bundle : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The returned guard compares this bundle only when ExpectedNoopPhase is \"owned\". That phase is copied on an earlier statement, and a timer or message thread can run between the two (a non-critical AutoHotkey thread is interruptible between lines), so the phase may be recorded as \"owned\" while the replaced value is chosen. Even then the answer is the same: the comparison is reached only after the guard has found the row \"owned\" again and OwnerLive has accepted Row.owned_bundle, which is therefore an Object, and an Object equals neither false nor true. In every other case the replaced value is not read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/migration/migrate.ahk",
+			"source": "ExpectedWriteBundle := Row.phase == \"owned\" ? Row.owned_bundle : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The returned guard compares this bundle only when ExpectedWritePhase is \"owned\". That phase is copied on an earlier statement, and a timer or message thread can run between the two (a non-critical AutoHotkey thread is interruptible between lines), so the phase may be recorded as \"owned\" while the replaced value is chosen. Even then the answer is the same: the comparison is reached only after the guard has found the row \"owned\" again and OwnerLive has accepted Row.owned_bundle, which is therefore an Object, and an Object equals neither false nor true. In every other case the replaced value is not read."
+		},
+		{
+			"file": "{dictionary.package}/src/windows/engine/layer.ahk",
+			"source": "Loc := IsSet(Features) ? FeatureDesiredLocateV2(Features, Path) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Without a feature tree the next line asks whether Loc is a Map and raises the same error for true as for false; its message names the path only."
+		},
+		{
+			"file": "{i18n.package}/src/windows/locale.ahk",
+			"source": "ParseStatus := { Complete: false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_I18nParseTSV always writes Status.Complete before it returns, whatever the text holds, and when it raises the catch below runs without reading ParseStatus. The first value is therefore never read."
 		}
 	]
 }
