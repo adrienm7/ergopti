@@ -210,7 +210,35 @@ reason. Only a run on `eb9ecd6a6f` or later gives a score.
 | `RemapLeaseGuardian.swift`            | 89.93 % of 1479 | 1031   | 299       | 69       | 80            | 2       | `a4a56de8d7`, 30 December |
 | `RemapLeaseWorker.swift`              | 93.21 % of 1936 | 1436   | 184       | 60       | 58            | 2       | `fdaf5cce6d`, 30 December |
 | `main.swift`                          | 77.62 % of 724  | 478    | 84        | 46       | 116           | 46      | `f288109d9f`, 30 December |
-| `InstalledPhysicalSourceBridge.swift` | 69.38 % of 614  | 344    | 82        | 130      | 58            | 0       | `f288109d9f`, 30 December |
+| `InstalledPhysicalSourceBridge.swift` | 89.44 % of 540  | 408    | 75        | 33       | 24            | 0       | `5b714af33c`, 30 December |
+| `CatalogUpdateUserDriver.swift`       | 99.07 % of 107  | 106    | 0         | 0        | 1             | 0       | `5b714af33c`, 30 December |
+| `CopyHandover.swift`                  | 71.43 % of 14   | 10     | 0         | 0        | 4             | 0       | `5b714af33c`, 30 December |
+| `EmbeddedChildActivity.swift`         | 90.00 % of 10   | 9      | 0         | 0        | 1             | 0       | `5b714af33c`, 30 December |
+| `EmbeddedEngineRename.swift`          | 19.05 % of 21   | 4      | 0         | 0        | 17            | 0       | `5b714af33c`, 30 December |
+| `EmbeddedFatalReport.swift`           | 100.00 % of 64  | 64     | 0         | 0        | 0             | 0       | `5b714af33c`, 30 December |
+| `EmbeddedProcessExitMonitor.swift`    | 67.86 % of 56   | 20     | 18        | 17       | 1             | 0       | `5b714af33c`, 30 December |
+| `FormerIdentityMigration.swift`       | 94.50 % of 109  | 103    | 0         | 4        | 2             | 0       | `5b714af33c`, 30 December |
+| `InputSourceSelectionWorker.swift`    | 86.67 % of 75   | 65     | 0         | 2        | 8             | 2       | `5b714af33c`, 30 December |
+| `InputSourceUpgradeWorker.swift`      | 93.15 % of 73   | 67     | 1         | 2        | 3             | 0       | `5b714af33c`, 30 December |
+| `KeyboardSourceProbe.swift`           | 91.96 % of 112  | 98     | 5         | 3        | 6             | 0       | `5b714af33c`, 30 December |
+| `KeychainTokenWorker.swift`           | 89.44 % of 142  | 114    | 13        | 15       | 0             | 0       | `5b714af33c`, 30 December |
+| `LauncherConstants.swift`             | 80.00 % of 5    | 4      | 0         | 1        | 0             | 0       | `5b714af33c`, 30 December |
+| `LauncherInstanceOwnership.swift`     | 94.52 % of 73   | 65     | 4         | 4        | 0             | 0       | `5b714af33c`, 30 December |
+| `LauncherLocalization.swift`          | 92.73 % of 55   | 51     | 0         | 4        | 0             | 0       | `5b714af33c`, 30 December |
+| `LoginStartupWorker.swift`            | 97.06 % of 68   | 65     | 1         | 1        | 1             | 0       | `5b714af33c`, 30 December |
+| `MenuFontRegistration.swift`          | 80.00 % of 40   | 32     | 0         | 0        | 8             | 0       | `5b714af33c`, 30 December |
+| `NumberRowSourceProbe.swift`          | 65.12 % of 172  | 111    | 1         | 3        | 57            | 3       | `5b714af33c`, 30 December |
+| `OwnedLogDirectory.swift`             | 75.00 % of 88   | 63     | 3         | 17       | 5             | 0       | `5b714af33c`, 30 December |
+| `POSIXCompatibility.swift`            | 88.89 % of 9    | 7      | 1         | 0        | 1             | 0       | `5b714af33c`, 30 December |
+| `PermissionDragPanel.swift`           | 89.16 % of 83   | 74     | 0         | 1        | 8             | 100     | `5b714af33c`, 30 December |
+| `PreviousCopyRetirement.swift`        | 68.52 % of 54   | 37     | 0         | 0        | 17            | 0       | `5b714af33c`, 30 December |
+| `ReleaseRenameWorker.swift`           | 88.33 % of 257  | 227    | 0         | 22       | 8             | 0       | `5b714af33c`, 30 December |
+| `ScreenVisionMatcher.swift`           | 93.38 % of 468  | 428    | 9         | 31       | 0             | 0       | `5b714af33c`, 30 December |
+| `UninstallWorker.swift`               | 83.16 % of 380  | 299    | 17        | 15       | 49            | 0       | `5b714af33c`, 30 December |
+| `UpdateChannelFeed.swift`             | 88.89 % of 9    | 8      | 0         | 0        | 1             | 0       | `5b714af33c`, 30 December |
+| `UpdatePromptTexts.swift`             | 98.25 % of 57   | 56     | 0         | 0        | 1             | 0       | `5b714af33c`, 30 December |
+| `UpdaterCommandRouter.swift`          | 98.16 % of 163  | 160    | 0         | 2        | 1             | 0       | `5b714af33c`, 30 December |
+| `UserOwnedLocationRelocation.swift`   | 91.03 % of 156  | 142    | 0         | 13       | 1             | 0       | `5b714af33c`, 30 December |
 
 The guardian was at 79.76 % of 1571 on `82cd54676b`. Of the ten points, about five come from the 92
 equivalents, which left the count, and the rest from new tests. The worker was at 81.87 %
@@ -218,7 +246,7 @@ on `6647517ef4`; 126 equivalents left its count since. Neither run judged the
 equivalents again: the final one needs `--check-equivalents`. `main.swift` was at
 71.03 %; what no test here reaches in it is mostly the start of the application
 itself (windows, update panel, fonts), which only a Mac runs. The rows of these
-four files in `swift.survivors.tsv` come from these runs; the others are older.
+files in `swift.survivors.tsv` come from these runs; the others are older.
 
 Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.31 %** of the 28,774 judged mutants (18,473 killed, 2,334 timeouts, 5,413 survived, 2,554 never reached), beside 629 the compiler refused and 596 not run. It was 29.51 % before the lot, with the code compiled for tests only still counted.
 
@@ -317,7 +345,8 @@ counts the mutants that lead to a call only a Mac answers.
 Three parts that share no source file; each session writes its tests in new files
 named after its sources. The counts are the lines of `swift.survivors.tsv`
 when the split was made; the guardian has 149 left, the worker 118, `main` 162 and
-the capture bridge 188.
+the capture bridge 57, and
+the 28 smaller files of this part 358 together.
 
 1. **Keys and the start of the application** (1,977, 32 files): `RemapLeaseGuardian`
    (494), `RemapLeaseWorker` (471), `main` (299), `InstalledPhysicalSourceBridge`
@@ -335,8 +364,9 @@ the capture bridge 188.
 
 ## What is left, in three kinds
 
-- **Equivalents: 242**, 92 in `RemapLeaseGuardian.swift`, 126 in
-  `RemapLeaseWorker.swift` and 24 in `main.swift`. A second reader tried to refute each draft. Of the 114 of
+- **Equivalents: 316**, 92 in `RemapLeaseGuardian.swift`, 126 in
+  `RemapLeaseWorker.swift`, 24 in `main.swift` and 74 in
+  `InstalledPhysicalSourceBridge.swift`. A second reader tried to refute each draft. Of the 114 of
   the guardian more than twenty were shaken and left the list; of the 129 of the worker
   three were refuted and left it, ten got a corrected reason. One refusal showed a
   difference that is tested now: the error a caller reads after a socket was refused. Many survivors of the other files are one of several looks in a row at
