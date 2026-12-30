@@ -11,7 +11,11 @@
 . (Join-Path $PSScriptRoot 'lib/world.ps1')
 . (Join-Path $PSScriptRoot 'lib/crash.ps1')
 $Writers = [ordered]@{ ergopti_crash_worker = @{}; ergopti_crash_fallback_worker = @{ MaxPayloadBytes = 100000 } }
-function Get-CimInstance([string]$ClassName) { Write-Error "no $ClassName" }
+function Get-CimInstance([string]$ClassName) {
+	if ($World.Memory -and $ClassName -eq 'Win32_OperatingSystem') { return @{ BuildNumber = 1; TotalVisibleMemorySize = $World.Memory; FreePhysicalMemory = $World.Memory } }
+	Write-Error "no $ClassName"
+}
+$World.Memory = $null
 
 <#
 .SYNOPSIS
@@ -32,6 +36,15 @@ Test-Case 'what WMI refuses is said in the report, not left empty' {
 	Set-Crash ([ordered]@{ timestamp = $World.At; _transport_reports_dir = $World.Reports; git_hash = 'abc' })
 	$Report = (Write-Crash 'ergopti_crash_worker').files[0] | Microsoft.PowerShell.Utility\ConvertFrom-Json -AsHashtable
 	Assert-Equal @($Report.enrichment_errors, $Report.ContainsKey('os_build')) @(@('os: no Win32_OperatingSystem', 'cpu: no Win32_Processor'), $false)
+}
+
+Test-Case 'the memory of the machine is told to the hundredth of a gigabyte' {
+	# Just above 32.005 GB: a unit a hair larger would round it down.
+	$World.Memory = 33559676; $World.Reports = "$($World.Folder)/reports"
+	Set-Crash ([ordered]@{ timestamp = $World.At; _transport_reports_dir = $World.Reports; git_hash = 'abc' })
+	$Report = (Write-Crash 'ergopti_crash_worker').files[0] | Microsoft.PowerShell.Utility\ConvertFrom-Json -AsHashtable
+	$World.Memory = $null
+	Assert-Equal @($Report.ram_total_gb, $Report.ram_free_gb) @('32.01', '32.01')
 }
 
 Test-Case 'the first failure ends the writer, and is the one it says' {
