@@ -178,3 +178,25 @@ _OBLOG_FirstStart(World) {
 	AssertEqual("in the way", FileRead(World.folder . "\autohotkey"))
 }
 Test('first start: the configuration folder is made, or the start stops and says why', _OBF_WithWorld.Bind(_OBLOG_FirstStart))
+
+; The settings stay locked when a refused commit cannot give them back: the log
+; must say so, the window cannot.
+_OBLOG_SettingsKept(World) {
+	Refused := false
+	Refuse(*) {
+		Refused := true
+		return 0
+	}
+	; The real recovery still runs, so nothing stays owned after the test.
+	Recover(Args*) {
+		Answer := (Func.Prototype.Call)(ConfigTransitionRecoverOwned, Args*)
+		return Refused ? Map("status", "refused", "kind", "kept_by_test", "detail", "still lent") : Answer
+	}
+	Lines := _OBLOG_Capture(() => _LMDB_Watching(Map("ConfigTransitionExpectedOld", Refuse,
+		"ConfigTransitionRecoverOwned", Recover), (Log) => AssertFalse(_OBF_Commit(""))))
+	AssertEqual(1, _OBLOG_Count(Lines, "Configuration transition failed (refused/kept_by_test): still lent"),
+		"the settings a refused commit keeps are named in the log")
+	Lines := _OBLOG_Capture(() => _LMDB_Watching(Map("ConfigTransitionExpectedOld", Refuse), (Log) => AssertFalse(_OBF_Commit(""))))
+	AssertEqual(0, _OBLOG_Count(Lines, "Configuration transition failed"), "settings given back are not reported")
+}
+Test('onboarding finish log: settings a refused commit cannot give back are reported', _OBF_WithWorld.Bind(_OBLOG_SettingsKept))
