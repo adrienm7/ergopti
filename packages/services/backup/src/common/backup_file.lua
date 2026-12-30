@@ -40,8 +40,12 @@ M.EXTENSION = Data.file.extension
 --- Fewest characters of a chosen password.
 M.SHORTEST_PASSWORD = Data.password.shortest
 
---- Longest header a reader accepts.
-M.MAX_HEADER_BYTES = require("core.timing.engine.timings").count("limits", "transfer_header_bytes")
+--- Longest header a reader accepts. Read when asked: a window that only names
+--- the extension must not need the registry.
+--- @return integer bytes
+function M.max_header_bytes()
+	return require("core.timing.engine.timings").count("limits", "transfer_header_bytes")
+end
 
 --- PBKDF2 rounds of a new password (OWASP's floor for HMAC-SHA256).
 M.PASSWORD_ITERATIONS = Data.password.iterations
@@ -118,7 +122,7 @@ local function parse_lines(text)
 end
 
 --- Splits a file's first bytes into its parts.
---- @param head string At least the header, at most MAX_HEADER_BYTES bytes.
+--- @param head string At least the header, at most max_header_bytes() bytes.
 --- @return table|nil parts As build_header() takes them, with `size`: bytes before the payload.
 --- @return string|nil reason "not-a-backup", "newer" or "damaged"
 function M.parse_header(head)

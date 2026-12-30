@@ -203,7 +203,7 @@ end
 -- ==========================
 
 local function open(ports, path, secret, work, finish)
-	local head = ports.read(path, File.MAX_HEADER_BYTES)
+	local head = ports.read(path, File.max_header_bytes())
 	if not head then return finish(nil, "unreadable") end
 	local parts, reason = File.parse_header(head)
 	if not parts then return finish(nil, reason) end

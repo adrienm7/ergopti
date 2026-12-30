@@ -12,8 +12,11 @@ local M = {}
 
 local Data = require("metrics.engine.privacy.vault_data").transfer
 
---- Longest device.json a reader accepts.
-M.MAX_DEVICE_BYTES = require("core.timing.engine.timings").count("limits", "transfer_header_bytes")
+--- Longest device.json a reader accepts. Read when asked, not while loading.
+--- @return integer bytes
+function M.max_device_bytes()
+	return require("core.timing.engine.timings").count("limits", "transfer_header_bytes")
+end
 
 --- Why a copy or a transfer that misses what the disk refused to list is refused.
 M.UNREADABLE_FOLDER = Data.unreadable_folder

@@ -205,7 +205,7 @@ end
 
 --- Drops the claim of an imported device.json on this computer.
 local function detach(ports, path)
-	local text = ports.read(path, File.MAX_DEVICE_BYTES)
+	local text = ports.read(path, File.max_device_bytes())
 	local called, device = pcall(ports.json.decode, text or "")
 	if not called or type(device) ~= "table" then return false end
 	local host = type(device.host_signature) == "string" and device.host_signature or ""
