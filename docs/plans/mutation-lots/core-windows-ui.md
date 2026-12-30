@@ -2,17 +2,22 @@
 
 # Mutation lot core-windows-ui
 
-Branch `mutation/core-windows-ui-fin`. Scope: `{ergoptia.windows}/core/ui/**`, 37 files, 14,513 mutants. Lane
+Branch `mutation/core-windows-ui-fin`. Scope: `{ergoptia.windows}/core/ui/**`, 37 files, 14,635 mutants. Lane
 `windows` (Wine). Configuration `tools/mutation/modules/core-windows-ui.mutation.json`: the entries of these files,
 copied from `core-windows.mutation.json`, which keeps them until the lots are joined.
 
-## State on 29 December
+## State on 30 December
 
-First pass, listed equivalents left out: nothing is left alive in any of the 36 files that have mutants
+First pass, listed equivalents left out: nothing was left alive in any of the 36 files that have mutants
 (`ui/tooltip/init.ahk` has none). The 661 open mutants of `terminal_output_custody.ahk` had never been judged: the
 tests beside it kill them. Two toggles of `editors.ahk` had no test of their steps; they have one now.
 
-Under way: the closing run, with `--check-equivalents` and without a time limit. There is no final score yet.
+The repaired lister ([statement-hole.md](statement-hole.md)) adds 122 mutants to these files. Tried one by one with the
+tests near them, outside the tool: 120 are killed by tests that were there, one by a new test (a message sent to the
+folder picker before it opens), one does not parse.
+
+A first closing run was stopped by agreement: it had confirmed 190 of the 387 listed equivalents, and the merge of the
+lister makes them all be judged again. Under way: one closing run over the new list. There is no final score yet.
 
 ## Command
 
