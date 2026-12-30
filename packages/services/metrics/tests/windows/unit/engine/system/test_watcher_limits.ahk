@@ -96,3 +96,46 @@ _KWL_CancelledShutdown(System) {
 }
 Test("Watcher limits: a close goes on when the shutdown is called off in its middle (watcher-limits)",
 	JournalHome_Run.Bind(_KWL_Run.Bind(_KWL_CancelledShutdown)))
+
+; Plays Interrupt once, just after the next look at a close held under Name: what a key does
+; when it comes in between that look and what the periodic check does of it.
+_KWL_InterruptLook(Name, Interrupt) {
+	Held := {Value: KLWatch.%Name%, Waiting: true}
+	Look(This) {
+		Seen := Held.Value
+		if Held.Waiting && IsObject(Seen) {
+			Held.Waiting := false
+			Interrupt.Call()
+		}
+		return Seen
+	}
+	KLWatch.DefineProp(Name, {Get: Look, Set: (This, Value) => Held.Value := Value})
+	return Held
+}
+
+_KWL_KeyDuringRetry(Name, System) {
+	global _Stub_AppendLogRows, _Stub_AppendLogAccept
+	KLWatch.is_session_active := true, KLWatch.session_started_at := 1000, KLWatch.last_authorized_tick := 5000
+	KLWatch.is_idle := true, KLWatch.idle_started_at := 40000
+	_Stub_AppendLogAccept := false
+	if Name = "session_close"
+		AssertFalse(_KL_Watchers_CloseSession(5000, 60000), "the close is refused and kept")
+	else
+		AssertFalse(_KL_Watchers_EndIdle(60000), "the end of the pause is refused and kept")
+	_Stub_AppendLogAccept := true
+	Held := _KWL_InterruptLook(Name, () => KL_Watchers_OnKeystroke(0, 70000))
+	try {
+		KL_Watchers_IdleTick(70001)
+		AssertFalse(Held.Waiting, "the key came in during the look")
+		AssertFalse(IsObject(Held.Value), "the key wrote what was kept")
+	} finally KLWatch.DefineProp(Name, {Value: false})
+	Wrote := ""
+	for Row in _Stub_AppendLogRows
+		Wrote .= Row["type"] . (Row.Has("duration_ms") ? " " . Row["duration_ms"] : "") . ";"
+	AssertEqual(Name = "session_close" ? "idle_end 20000;session_end 4000;session_start;" : "idle_end 20000;", Wrote)
+	AssertTrue(KLWatch.is_session_active, "the user is typing")
+	AssertFalse(KLWatch.session_close_draining)
+}
+for _KWL_Name in ["session_close", "idle_close"]
+	Test("Watcher limits: a key that writes the kept " . _KWL_Name . " first leaves nothing to the look (watcher-limits)",
+		JournalHome_Run.Bind(_KWL_Run.Bind(_KWL_KeyDuringRetry.Bind(_KWL_Name))))
