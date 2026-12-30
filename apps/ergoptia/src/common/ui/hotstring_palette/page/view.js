@@ -37,7 +37,6 @@
 			pill.textContent = '#' + category.label;
 			box.appendChild(pill);
 		});
-		return offered;
 	}
 
 	/** What the status line says: the refusal of the host, else what the search found. */
