@@ -254,6 +254,16 @@ function movements(before, after) {
 	};
 }
 
+/** A letter a French note names alone, « le Q » ; in English, « A » is also a word. */
+const NAMED_LETTER = /(?<!\p{L})\p{Lu}(?!\p{L})/gu;
+
+/** The letters a file's name says moved, and that the files show in the same place. */
+function unmovedLetters(id, moves) {
+	const changed = new Set(Object.values(moves ?? {}).flat());
+	const named = (notes[id]?.fr.match(NAMED_LETTER) ?? []).map((letter) => letter.toLowerCase());
+	return moves ? [...new Set(named)].filter((letter) => !changed.has(letter)) : [];
+}
+
 /** A geometry whose keys show only what the version's file says. */
 const bare = (geometry) => ({
 	...geometry,
@@ -419,6 +429,7 @@ export async function layoutHistory(language) {
 				note: notes[step.id]?.[language],
 				compared: step.compared && { series: step.compared.series, version: step.compared.version },
 				moves: step.moves,
+				unmoved: unmovedLetters(step.id, step.moves),
 				measures: step.measures,
 				drawings: drawingsOf(step, step.changes),
 				changes: step.changes.map(({ number, former, row }) => {

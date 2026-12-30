@@ -62,6 +62,20 @@ test('the list of a step names each changed key, and the drawing marks as many',
 	assert.ok(marks('optim7_ergodox_v24', 'changed-layer') === 3);
 });
 
+test('a letter the name of a file says moved, and that did not, is told', () => {
+	assert.deepEqual(
+		all
+			.filter(({ unmoved }) => unmoved.length > 0)
+			.map(({ id, unmoved }) => [id, unmoved.join('')]),
+		[
+			['optim7_ergodox_v1', 'wx'],
+			['optim7_ergodox_v5', 'q'],
+			['optim7_ergodox_v6', 'êv'],
+			['optim7_ergodox_v27', 'p']
+		]
+	);
+});
+
 test('a sign nobody could read is said so, in the language of the page', () => {
 	const french = history.fr.series[1].steps[0];
 	assert.ok(french.changes.some(({ before }) => before === '- 7 signe illisible'));

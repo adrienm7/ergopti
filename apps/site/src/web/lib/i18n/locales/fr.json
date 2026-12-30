@@ -2947,6 +2947,7 @@
 		"unnumbered_full": "Optim7 ISO, sans numéro, « full »",
 		"better": "Optim7 ISO, version 26, second fichier",
 		"warned": "Le nom de son fichier la signale comme un problème.",
+		"unmoved": "C’est ce que dit le nom de son fichier, mais ces lettres n’ont pas bougé depuis la version d’avant :",
 		"first": "La première sur ce clavier : il n’y a rien à quoi la comparer.",
 		"alone": "Sans numéro de version, elle n’est comparée à rien.",
 		"moved": "Déplacés :",

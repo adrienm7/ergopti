@@ -53,6 +53,9 @@ text all that the drawing marks.
 		<h3>{name}</h3>
 		{#if step.date}<time datetime={step.date}>{months.format(new Date(step.date))}</time>{/if}
 		{#if step.note}<p class="note-of-file">{step.note}</p>{/if}
+		{#if step.unmoved.length > 0}
+			<p>{t('history.unmoved')} <Keys keys={step.unmoved} /></p>
+		{/if}
 		{#if step.warned}<p>{t('history.warned')}</p>{/if}
 		{#each movements as { kind, keys } (kind)}
 			<p>{t(`history.${kind}`)} <Keys {keys} /></p>

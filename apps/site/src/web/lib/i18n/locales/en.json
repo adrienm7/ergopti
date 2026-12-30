@@ -2947,6 +2947,7 @@
 		"unnumbered_full": "Optim7 ISO, without a number, « full »",
 		"better": "Optim7 ISO, version 26, second file",
 		"warned": "The name of its file marks it as a problem.",
+		"unmoved": "The name of its file says so, but these have not moved since the version before:",
 		"first": "The first one on this keyboard: there is nothing to compare it with.",
 		"alone": "No version number: it is compared with nothing.",
 		"moved": "Moved:",
