@@ -260,6 +260,128 @@ Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.3
 the code and did not notice) and `uncovered` (no test here ran it). « Not run »
 counts the mutants that lead to a call only a Mac answers.
 
+## Administrator rights (part 2, 30 December)
+
+The 28 files `OwnedRuntime*`, `OwnedVirtualHID*` and `OwnedVHD*` (`ReportProtocol` had
+no survivor to begin with). Tests only, except the
+four repairs below that the maintainer allowed. Two tools made them possible, both for Linux only (a Mac
+skips those tests):
+
+- `AdministratorRoom.swift`: a copy of the test process in a namespace and a root
+  folder of its own, where it is really the administrator. The cage of the lane
+  became the whole disk of a test for that (`cage.sh`).
+- `SystemCalls.swift`: that copy answers its own system calls, so a failure of the
+  disk, a file replaced between two looks or another account happens at one exact
+  call, in every run. « Only a race shows it » is no longer a reason to leave a
+  mutant.
+
+A removed lock is judged without a race too: the test takes the object's own lock
+(through `Mirror`), and the call on another thread must wait for it.
+
+### Faults found, four of them repaired
+
+The first four concern code that runs as administrator or starts a helper. Each has a
+commit and a test of its own (`OwnedRuntimeFaultProofTests.swift`), seen red on the
+code before it. None has run on a real Mac yet: try them there first.
+
+1. `OwnedRuntimeInstallScratch.init` (`067f22f5e9`): a refused copy closed its folder
+   numbers twice, the second time perhaps under another thread. `deinit` alone closes
+   them now.
+2. `OwnedVirtualHIDDaemonReportMainOperation.queryPurpose` (`808aa44cbe`): a helper
+   that ignores the stop request outlived the launcher. It is now ended after a
+   bounded time.
+3. The same function (`11de3c941b`): when closing the launcher's own pipe ends failed
+   just after the helper was created, the helper stayed suspended for ever. It is now
+   ended before the function returns.
+4. `OwnedVirtualHIDDaemonReportStageOwner.retire` (`7560471b27`): an entry removed just
+   before a failed look at its folder never had its number closed. The next try does.
+
+The last two are noted only, not repaired:
+
+5. `OwnedRuntimeUserConsoleOwner.run()`: a stop asked after `requestStart()` and
+   before the child is prepared is recorded as the failure `admission`. Nothing reads
+   `failure()` today, so a user sees nothing.
+6. Never read or never called: `OwnedRuntimePublisherSignature.information(_:role:)`,
+   `OwnedRuntimeInstalledPublisher.fixtureObserveOriginalTree`,
+   `scriptReturned` of the report's main operation, `publisherAttempted` and
+   `treeAttempted` of its stage, `routePath` of its request channel, `firstErrno` and
+   `closeError` of its observer. Their mutants are declared equivalent for that
+   reason and go away with them.
+
+### Measure
+
+Each file was measured again with the repaired lane, 10,509 mutants in all, and the
+declared equivalents were judged too (`--check-equivalents`). « Before » counts the
+lines of the file in `swift.survivors.tsv` at `cd196e4de7`, which the older lane had
+judged; the other columns are this branch, on Linux. The score leaves out what the compiler
+refuses and what is declared equivalent, one by one, with its reason.
+
+A timeout counted here only when it happened twice. The lane of the repository takes
+one, and this machine stalled once: two mutants declared equivalent then came out as
+« timeout ». All 492 timeouts were judged again under that rule: 432 stayed, 58 became
+ordinary kills, and those two came out as equivalent again. The rule is not in the lane yet.
+
+| File                                              | Before | Survived | Never reached | Equivalent | Score       |
+| ------------------------------------------------- | ------ | -------- | ------------- | ---------- | ----------- |
+| `OwnedRuntimeBootstrapStageOwner.swift`           | 130    | 0        | 12            | 28         | 95.60 %     |
+| `OwnedRuntimeBuildValidationEntry.swift`          | 29     | 0        | 1             | 0          | 99.19 %     |
+| `OwnedRuntimeCoreExitObservation.swift`           | 18     | 0        | 0             | 5          | 100.00 %    |
+| `OwnedRuntimeCoreLaunchctl.swift`                 | 130    | 4        | 22            | 28         | 91.19 %     |
+| `OwnedRuntimeCorePlistCustody.swift`              | 152    | 1        | 13            | 33         | 97.07 %     |
+| `OwnedRuntimeCoreProvisionOwner.swift`            | 165    | 0        | 13            | 18         | 97.07 %     |
+| `OwnedRuntimeCoreServiceOwner.swift`              | 160    | 0        | 12            | 33         | 97.93 %     |
+| `OwnedRuntimeDownloadedHelper.swift`              | 33     | 0        | 0             | 9          | 100.00 %    |
+| `OwnedRuntimeFirstInstallOwner.swift`             | 39     | 0        | 0             | 3          | 100.00 %    |
+| `OwnedRuntimeIdleServiceEntry.swift`              | 1      | 0        | 0             | 0          | 100.00 %    |
+| `OwnedRuntimeInstallJournal.swift`                | 172    | 0        | 13            | 34         | 98.36 %     |
+| `OwnedRuntimeInstallMainOperation.swift`          | 18     | 0        | 4             | 4          | 98.44 %     |
+| `OwnedRuntimeInstallOwner.swift`                  | 42     | 8        | 4             | 9          | 96.85 %     |
+| `OwnedRuntimeInstallWorker.swift`                 | 234    | 7        | 41            | 22         | 93.20 %     |
+| `OwnedRuntimeInstalledPeerOwner.swift`            | 84     | 0        | 0             | 18         | 100.00 %    |
+| `OwnedRuntimePublisherIdentity.swift`             | 62     | 1        | 7             | 16         | 97.83 %     |
+| `OwnedRuntimeServiceLifecycleLock.swift`          | 118    | 0        | 18            | 16         | 94.30 %     |
+| `OwnedRuntimeServiceRepairEntry.swift`            | 1      | 0        | 0             | 0          | 100.00 %    |
+| `OwnedRuntimeUserConsoleOwner.swift`              | 144    | 0        | 23            | 32         | 94.76 %     |
+| `OwnedRuntimeVirtualHIDProvisionOwner.swift`      | 9      | 0        | 0             | 1          | 100.00 %    |
+| `OwnedVHDReportCapture.swift`                     | 15     | 0        | 0             | 4          | 100.00 %    |
+| `OwnedVirtualHIDDaemonReportClock.swift`          | 13     | 2        | 0             | 10         | 93.33 %     |
+| `OwnedVirtualHIDDaemonReportMainOperation.swift`  | 377    | 0        | 3             | 57         | 99.74 %     |
+| `OwnedVirtualHIDDaemonReportObserver.swift`       | 364    | 0        | 0             | 83         | 100.00 %    |
+| `OwnedVirtualHIDDaemonReportProtocol.swift`       | 0      | 0        | 0             | 0          | 100.00 %    |
+| `OwnedVirtualHIDDaemonReportRequestChannel.swift` | 239    | 1        | 0             | 42         | 99.86 %     |
+| `OwnedVirtualHIDDaemonReportStageOwner.swift`     | 193    | 1        | 13            | 25         | 97.06 %     |
+| `OwnedVirtualHIDDaemonReportWorker.swift`         | 45     | 7        | 0             | 4          | 95.27 %     |
+| **All**                                           | 2987   | 32       | 199           | 534        | **97.63 %** |
+
+### Left to a Mac, or to nobody
+
+Every line is in `swift.survivors.tsv`. None is declared equivalent.
+
+- **Access lists** (`acl_valid`, `acl_get_entry`, `acl_free`, in
+  `BootstrapStageOwner` 122–123, `CoreLaunchctl` 64, `CorePlistCustody` 138–140,
+  `CoreProvisionOwner` 118–119, `CoreServiceOwner` 306, `InstallJournal` 80–83,
+  `InstallWorker` 262, 279–293 and 392, `ServiceLifecycleLock` 137–139,
+  `ReportStageOwner` 79–81): Linux has no macOS access list, so no file here can
+  carry one.
+- **Apple's signature** (`CoreLaunchctl` 48–50, `InstallOwner` 22–33,
+  `InstallMainOperation` 53, `PublisherIdentity` 62, 238 and 256,
+  `BuildValidationEntry` 11, `ServiceLifecycleLock` 94–97, `InstallWorker` 44): the
+  Security framework itself, or a program signed as the launcher or the installer.
+- **AppleScript** (`InstallMainOperation` 61, `ReportMainOperation` 22): the
+  administrator prompt; a test for a Mac exists.
+- **The native configuration of the session** (`UserConsoleOwner` 19–38): needs a
+  user session of macOS.
+- **An empty character in a name** (`"\0"`: `CorePlistCustody` 121, `InstallWorker`
+  135 and 297, `ReportStageOwner` 118; the `/` of `InstallWorker` 135 too): Foundation
+  on Linux cuts or refuses such a name before the line is reached.
+- **`sun_len`** (`ReportRequestChannel` 139): the field does not exist on Linux.
+- **Nobody can show them on demand**: the same instant read twice from the clock
+  (`CoreLaunchctl` 122, 134, 150), a clock read in the very first nanosecond of a
+  second (`ReportClock` 8), a start that fails yet gives a process number
+  (`CoreLaunchctl` 114), no memory left for a few words (`ReportMainOperation` 180,
+  182), and seven locks of two private objects that live inside one call
+  (`ReportWorker` 110 to 150), whose absence only a rare race would show.
+
 ## The split of the survivors
 
 Three parts that share no source file; each session writes its tests in new files
