@@ -68,7 +68,15 @@ const LONG_PROFILE = 'runneradministrator';
 const WINEBOOT_TIMEOUT_MS = 180000;
 const DISPLAY_TIMEOUT_MS = 60000;
 const DISPLAY_POLL_MS = 50;
-const SCREEN = '1280x1024x24';
+const SCREEN = '1280x1024';
+const DISPLAY_SCREEN = `${SCREEN}x24`;
+// The windows of a desktop live inside one X window. Otherwise Wine gives the foreground
+// to the desktop itself, for good, when the X server reports late that a window lost the
+// keyboard: 5 windows in 156, each opened as another closed, then never became active.
+const OWN_DESKTOP = [
+	['HKCU\\Software\\Wine\\Explorer', '/v', 'Desktop', '/d', 'Default'],
+	['HKCU\\Software\\Wine\\Explorer\\Desktops', '/v', 'Default', '/d', SCREEN]
+];
 
 /**
  * Reads the AutoHotkey runtime the Windows CI and releases use.
@@ -186,7 +194,7 @@ function startDisplay() {
 	try {
 		const child = spawn(
 			'Xvfb',
-			['-displayfd', '3', '-screen', '0', SCREEN, '-nolisten', 'tcp', '-noreset'],
+			['-displayfd', '3', '-screen', '0', DISPLAY_SCREEN, '-nolisten', 'tcp', '-noreset'],
 			{ stdio: ['ignore', 'ignore', 'ignore', out] }
 		);
 		const deadline = Date.now() + DISPLAY_TIMEOUT_MS;
@@ -404,6 +412,7 @@ function openSession(count) {
 			const { display, child } = startDisplay();
 			servers.push(child);
 			desktops.push({ index, env: desktopEnv(prefix, display) });
+			for (const value of OWN_DESKTOP) addRegistryValue(desktops[index], value);
 			desktops[index].temp = shortenTemp(desktops[index]);
 		}
 	} catch (error) {

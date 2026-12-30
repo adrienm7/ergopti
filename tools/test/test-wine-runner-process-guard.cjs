@@ -2,7 +2,7 @@
 
 /**
  * Exercise the actual Wine admission guard against private NUL-delimited process records,
- * and the temporary folder a Wine desktop gives its programs.
+ * the temporary folder a Wine desktop gives its programs, and who keeps the foreground there.
  */
 'use strict';
 
@@ -12,6 +12,9 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const wine = require('./lib/wine-host.cjs');
+
+const OPENING_S = 10;
+const LOSS_S = 2;
 
 assert.equal(process.platform, 'linux', 'The /proc Wine admission guard requires Linux.');
 const source = fs.readFileSync(path.join(__dirname, 'run-ahk-under-wine.sh'), 'utf8');
@@ -132,6 +135,34 @@ if (missing === null) {
 		assert.equal(read, desktop.temp, 'AutoHotkey reads the folder the desktop was given');
 		assert.match(read, /~/, 'the temporary folder of a desktop has a short form');
 		console.log(`Wine desktop: its programs read ${read}`);
+
+		// The X server takes the keyboard from the window, as it does late when another closes.
+		const front = path.join(session.root, 'front.ahk');
+		const steal = path.join(session.root, 'steal.py');
+		fs.writeFileSync(
+			steal,
+			`import ctypes
+x = ctypes.CDLL("libX11.so.6")
+x.XOpenDisplay.restype = ctypes.c_void_p
+display = ctypes.c_void_p(x.XOpenDisplay(None))
+x.XSetInputFocus(display, ctypes.c_ulong(x.XDefaultRootWindow(display)), 0, ctypes.c_ulong(0))
+x.XCloseDisplay(display)`
+		);
+		fs.writeFileSync(
+			front,
+			`Front := Gui(), Front.Show("w120 h60"), Own := "ahk_id " . Front.Hwnd
+WinActivate(Own)
+Opened := WinWaitActive(Own, , ${OPENING_S}) != 0
+Run("${wine.windowsPath('/usr/bin/python3')} ${steal}")
+FileAppend(Opened . (WinWaitNotActive(Own, , ${LOSS_S}) ? " lost" : " kept"), "*")
+ExitApp()`
+		);
+		const foreground = spawnSync('wine', [session.ahk, '/ErrorStdOut', front], {
+			env: desktop.env,
+			encoding: 'utf8'
+		}).stdout;
+		assert.equal(foreground, '1 kept', 'a window keeps the foreground until another one takes it');
+		console.log('Wine desktop: a window keeps the foreground');
 	} finally {
 		session.dispose();
 	}
