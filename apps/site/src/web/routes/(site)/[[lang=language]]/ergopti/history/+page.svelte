@@ -78,23 +78,19 @@
 			padding: 0;
 		}
 
-		.signs li {
-			align-items: center;
-			display: flex;
-			gap: 0.75rem;
-		}
-
 		.signs li::before {
 			block-size: 2rem;
 			border: 0.1875rem solid var(--accent);
 			border-radius: 0.375rem;
 			color: var(--accent);
 			content: '•' / '';
-			flex: none;
+			display: inline-block;
 			font-weight: 700;
 			inline-size: 2rem;
 			line-height: 1;
+			margin-inline-end: 0.75rem;
 			padding-inline-start: 0.25rem;
+			vertical-align: middle;
 		}
 
 		.signs .layer::before {
