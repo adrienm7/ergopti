@@ -11,6 +11,8 @@
 
 #Requires AutoHotkey v2.0
 
+#Include %A_ScriptDir%/support/core/timers_due.ahk
+
 _SBT_Data() {
 	global _SharedDir
 	return JsonParse(FileRead(_SharedDir . "\shortcuts\data\actions\brightness.json", "UTF-8"))
@@ -53,7 +55,10 @@ class _SBT_Process {
 	requestTerminate() => (++this.retirements, this.retired)
 }
 
-_SBT_Owned(Action, Body, Configure := 0, ExpectedStart := true) {
+; The owner's poll comes by a timer: each case polls by itself.
+_SBT_Owned(Args*) => TestTimersHeld(() => _SBT_WithOwner(Args*))
+
+_SBT_WithOwner(Action, Body, Configure := 0, ExpectedStart := true) {
 	Saved := [ScreenBrightnessOwner.job, ScreenBrightnessOwner.generation,
 		ScreenBrightnessOwner.spawn_fn, ScreenBrightnessOwner.notify_fn, ScreenBrightnessOwner.data]
 	AssertFalse(IsObject(Saved[1]), "the fixture may not replace an existing native owner")
@@ -717,7 +722,8 @@ _SBT_OldTerminalMustNotDisarmSuccessor(Fake, Observed, Notices) {
 }
 
 Test("screen brightness: old terminal cannot disarm successor timeout (brightness-timer-successor)",
-	() => _SBT_Owned("brightness_up", _SBT_OldTerminalMustNotDisarmSuccessor))
+	; This case is about the timers themselves: they run.
+	() => _SBT_WithOwner("brightness_up", _SBT_OldTerminalMustNotDisarmSuccessor))
 
 
 ; At the expired poll cutpoint, finish the exact old worker and let its normal
