@@ -666,7 +666,7 @@
 			"two": {
 				"repaired": 34.2,
 				"wrong": 9.1,
-				"repaired_next": 54.3,
+				"repaired_next": 54.4,
 				"wrong_next": 10.2,
 				"repaired_beyond": 54.6,
 				"wrong_beyond": 10.3
@@ -674,17 +674,17 @@
 			"homophone": {
 				"repaired": 0,
 				"wrong": 0.5,
-				"repaired_next": 27.7,
+				"repaired_next": 28.9,
 				"wrong_next": 0.8,
-				"repaired_beyond": 28.3,
+				"repaired_beyond": 29.4,
 				"wrong_beyond": 0.8
 			},
 			"real": {
 				"repaired": 0.1,
 				"wrong": 0.5,
-				"repaired_next": 20.2,
+				"repaired_next": 20.7,
 				"wrong_next": 0.6,
-				"repaired_beyond": 20.9,
+				"repaired_beyond": 21.4,
 				"wrong_beyond": 0.6
 			},
 			"short": {
@@ -731,6 +731,14 @@
 				"wrong_next": 0,
 				"repaired_beyond": 92.1,
 				"wrong_beyond": 0
+			},
+			"person": {
+				"repaired": 0,
+				"wrong": 0.4,
+				"repaired_next": 53.7,
+				"wrong_next": 2,
+				"repaired_beyond": 53.7,
+				"wrong_beyond": 2
 			}
 		},
 		"signs": {

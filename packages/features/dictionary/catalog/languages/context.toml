@@ -468,9 +468,37 @@ margin_mixed = { quiet = 51, normal = 32, eager = 22 }
 homophones = ["das dass", "seit seid", "wen wenn", "den denn", "war wahr", "wieder wider", "ihm im", "ihn in", "man mann", "viel fiel", "mehr meer", "hast hasst", "ist isst"]
 silent_endings = ["e en", "em en", "er en", "- e", "t te"]
 # « ich haben » is « ich habe », but « ich hab » is only said so.
-agreed_endings = ["en", "t", "e b d f g h k l m r s t z ß"]
-agreed_by = ["wir", "er", "ich"]
+# « ich haben » is « ich habe », but « ich hab » is only said so.
+agreed_endings = ["en", "t", "e b d f g h k l m r s t z ß", "en a b c d f g h i j k l o p q t u v w x y z ß an in on un nn ln rn hn gn ar ir or ur hr rr as is os us ns ts ls rs ss hs am im om um lm rm hm mm weniger eher meiner deiner seiner dieser unserer ihrer eurer jener", "e a b c d f g h i j k l o p q t u v w x y z ß an in on un nn ln rn hn gn ar ir or ur hr rr as is os us ns ts ls rs ss hs am im om um lm rm hm mm weniger meiner deiner seiner dieser unserer ihrer eurer jener"]
+agreed_by = ["wir", "er", "ich", "dem den des einem einen eines keinem keinen meinem meinen deinem deinen seinem seinen ihrem ihren unserem unseren diesem diesen jedem jeden zum zur im am vom beim", "eine"]
 between = ["nicht", "auch", "noch", "schon", "immer", "nie", "mich", "dich", "sich", "uns", "euch"]
+# The endings an article leaves to the adjective after it: « mit dem kleine
+# Hund » is « kleinen », « eine kleinen Frage » is « kleine ». A word without one
+# of these may be an adverb and stays (« eine stark besuchte »), and so do
+# « weniger », « eher » and « meiner » (« den weniger guten », « einen meiner Freunde »). « der », « die », « das » and « ein » are left
+# out: they allow two endings, or are pronouns.
+agreed_forms = ["e en er es em"]
+# Conjugation, as for French. « sie » and « ihr » are left out: « sie kommt »,
+# « sie kommen », and so are « es » and « man »:
+# « es sind viele », « man habe Geduld ».
+conjugation_persons = ["ich", "du", "er", "wir"]
+conjugation_openers = []
+conjugation_not_after = ["und", "oder", "als", "wie", "außer", "sondern", "weder", "noch", "auch", "ich", "du", "er", "man", "wir", "sie", "ihr", "lass", "lasst", "lassen"]
+conjugation_between = ["mich", "dich", "sich", "uns", "euch", "mir", "dir", "ihm", "ihn", "ihnen", "es", "das", "nicht", "auch", "noch", "schon", "immer", "nie", "gern", "gerne", "nur", "jetzt", "heute"]
+conjugation_elided = []
+conjugation_vowels = []
+conjugation_verbs = ["bin|sei bist ist|sei sind", "habe hast hat|habe haben", "werde wirst wird|werde werden", "kann|könne kannst kann|könne können", "muss|müsse musst muss|müsse müssen", "will|wolle willst will|wolle wollen", "soll|solle sollst soll|solle sollen", "darf|dürfe darfst darf|dürfe dürfen", "mag|möge magst mag|möge mögen", "weiß|wisse weißt weiß|wisse wissen", "war warst war waren", "hatte hattest hatte hatten", "wurde wurdest wurde wurden", "konnte konntest konnte konnten", "musste ?musstest musste mussten", "musste * ?musst *", "wollte wolltest wollte wollten", "sollte solltest sollte sollten", "durfte durftest durfte durften", "mochte mochtest mochte mochten", "möchte möchtest möchte möchten", "würde würdest würde würden", "hätte hättest hätte hätten", "wäre wärst|wärest wäre wären", "könnte könntest könnte könnten", "müsste müsstest müsste müssten", "dürfte dürftest dürfte dürften", "gebe gibst gibt|gebe geben", "nehme nimmst nimmt|nehme nehmen", "sehe siehst sieht|sehe sehen", "lese liest liest|lese lesen", "esse isst isst|esse essen", "spreche sprichst spricht|spreche sprechen", "verspreche versprichst verspricht|verspreche versprechen", "helfe hilfst hilft|helfe helfen", "treffe triffst trifft|treffe treffen", "vergesse vergisst vergisst|vergesse vergessen", "sterbe stirbst stirbt|sterbe sterben", "werfe wirfst wirft|werfe werfen", "breche brichst bricht|breche brechen", "verstehe verstehst versteht|verstehe verstehen", "fahre fährst fährt|fahre fahren", "schlafe schläfst schläft|schlafe schlafen", "laufe läufst läuft|laufe laufen", "trage trägst trägt|trage tragen", "halte hältst hält|halte halten", "lasse lässt lässt|lasse lassen", "falle fällst fällt|falle fallen", "schlage schlägst schlägt|schlage schlagen", "fange fängst fängt|fange fangen", "wasche wäschst wäscht|wasche waschen", "tue tust tut|tue tun", "ging gingst ging gingen", "kam kamst kam kamen", "bekam bekamst bekam bekamen", "sah sahst sah sahen", "gab gabst gab gaben", "fand fandest|fandst fand fanden", "stand standest|standst stand standen", "nahm nahmst nahm nahmen", "ließ ließt|ließest ließ ließen", "blieb bliebst blieb blieben", "schrieb schriebst schrieb schrieben", "sprach sprachst sprach sprachen", "wusste wusstest wusste wussten", "dachte dachtest dachte dachten", "brachte brachtest brachte brachten", "saß saßt|saßest saß saßen", "trank trankst trank tranken", "las last|lasest las lasen", "aß aßt|aßest aß aßen", "fuhr fuhrst fuhr fuhren", "lief liefst lief liefen", "rief riefst rief riefen", "tat tatest|tatst tat taten", "verlor verlorst verlor verloren", "begann begannst begann begannen", "hielt hieltst|hieltest hielt hielten", "schlief schliefst schlief schliefen", "kannte kanntest kannte kannten"]
+# « er habe » is right in reported speech. « ich kauft » is « kaufe » or « kaufte »:
+# left alone.
+conjugation_endings = ["en e st t|e en", "~t|d|chn|ffn|gn e est et|e en", "en te test te ten", "en te * ?t|te *", "~t|d|chn|ffn|gn ete etest ete eten", "~s|ß|z|x e t t|e en"]
+# After its subject and before one of these, a verb is an infinitive or a
+# participle: « wenn ich gehen muss », « die ich bekommen habe ».
+conjugation_inverted = ["bin", "bist", "ist", "sind", "seid", "sei", "solle", "wolle", "könne", "dürfe", "möge", "habe", "hast", "hat", "haben", "habt", "werde", "wirst", "wird", "werden", "werdet", "worden", "kann", "kannst", "können", "könnt", "könne", "muss", "musst", "müssen", "müsst", "müsse", "will", "willst", "wollen", "wollt", "soll", "sollst", "sollen", "sollt", "darf", "darfst", "dürfen", "dürft", "mag", "magst", "mögen", "war", "warst", "waren", "wart", "hatte", "hattest", "hatten", "hattet", "wurde", "wurdest", "wurden", "konnte", "konntest", "konnten", "musste", "musstest", "mussten", "wollte", "wolltest", "wollten", "sollte", "solltest", "sollten", "durfte", "durftest", "durften", "möchte", "möchtest", "möchten", "würde", "würdest", "würden", "hätte", "hättest", "hätten", "wäre", "wärst", "wären", "könnte", "könntest", "könnten", "müsste", "müsstest", "müssten", "dürfte", "dürften", "lasse", "lässt", "lassen", "ließ", "ließen", "gehe", "gehst", "geht", "gehen", "ging", "gingen", "sehe", "siehst", "sieht", "sah", "sahen", "höre", "hört", "hörte", "gelernt", "gegangen", "gehört", "gesehen", "gelassen", "brauche", "brauchst", "braucht", "brauchen", "brauchte", "helfe", "hilft", "half", "bleibe", "bleibt", "blieb"]
+conjugation_kept = ["einen", "keinen", "meinen", "deinen", "seinen", "ihren", "unseren", "diesen", "jeden", "allen", "vielen", "anderen", "alle", "viele", "beide", "eine", "keine", "seine", "meine", "deine", "selbst", "selbe", "erst", "sonst", "meist", "zuerst", "besten", "ersten", "letzten"]
+conjugation_moods_after = []
+margin_agreed = { quiet = 30, normal = 20, eager = 14 }
+margin_conjugated = { quiet = 16, normal = 10, eager = 6 }
+margin_opened = { quiet = 16, normal = 10, eager = 6 }
 sounds = ["f v", "f ph", "ei ai", "s ss", "d t", "ie i", "k ck", "z tz", "eu au", "v w", "b p", "g k", "ks x", "chs x", "e a", "i y", "t th", "k c"]
 stock_names = ["boston", "elke", "johannes", "john", "layla", "liisa", "maria", "marias", "markku", "mary", "sami", "tom", "toms", "yanni", "ziri"]
 

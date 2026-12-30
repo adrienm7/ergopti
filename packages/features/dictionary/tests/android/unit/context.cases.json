@@ -2662,7 +2662,7 @@
 			"strength": "normal",
 			"before": "wir habe",
 			"next": "keine",
-			"answer": ["edit", "haben"]
+			"answer": ["grammar", "haben"]
 		},
 		{
 			"languages": ["de"],
@@ -2670,7 +2670,7 @@
 			"strength": "normal",
 			"before": "ich haben",
 			"next": "keine",
-			"answer": ["edit", "habe"]
+			"answer": ["grammar", "habe"]
 		},
 		{
 			"languages": ["de"],
@@ -4420,6 +4420,158 @@
 			"before": "she can plays",
 			"next": "the",
 			"answer": ["edit", "play"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "dem kleine",
+			"next": "mann",
+			"answer": ["edit", "kleinen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "dem verstehen",
+			"next": "der",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "den alter",
+			"next": "mann",
+			"answer": ["edit", "alten"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "du gehst",
+			"next": "nach",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "du habe",
+			"next": "recht",
+			"answer": ["grammar", "hast"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "eine gute",
+			"next": "idee",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "eine neuer",
+			"next": "idee",
+			"answer": ["edit", "neue"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "er habe",
+			"next": "keine",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "er machen",
+			"next": "das",
+			"answer": ["grammar", "macht"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "er sind",
+			"next": "hier",
+			"answer": ["grammar", "ist"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "er und ich sind",
+			"next": "hier",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich hast",
+			"next": "keine",
+			"answer": ["grammar", "habe"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich kauft",
+			"next": "ein",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "ich kommt",
+			"next": "aus",
+			"answer": ["grammar", "komme"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "im nächste",
+			"next": "jahr",
+			"answer": ["edit", "nächsten"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "mit einem neue",
+			"next": "auto",
+			"answer": ["edit", "neuen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "wenn ich gehen",
+			"next": "muss",
+			"answer": []
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "wir kommt",
+			"next": "morgen",
+			"answer": ["grammar", "kommen"]
+		},
+		{
+			"languages": ["de"],
+			"keyboard": "qwertz",
+			"strength": "normal",
+			"before": "du musste",
+			"next": "es",
+			"answer": ["edit", "musst"]
 		}
 	],
 	"join": [

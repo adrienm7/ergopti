@@ -47,3 +47,6 @@ pt person_after eu tu ele ela você nós eles elas vocês
 it persons sono sei è siamo siete|ho hai ha abbiamo avete hanno|vado vai va andiamo andate vanno|posso puoi può possiamo potete possono|voglio vuoi vuole vogliamo volete vogliono|faccio fai fa facciamo fate fanno
 it person_endings 3 o i a iamo ate ano|o i e iamo ete ono|avo avi ava avamo avate avano|evo evi eva evamo evate evano
 it person_after io tu lui lei noi voi loro
+de persons bin bist ist sind seid|habe hast hat haben habt|werde wirst wird werden werdet|kann kannst können könnt|muss musst müssen müsst|will willst wollen wollt|weiß weißt wissen wisst
+de person_endings 3 e st t en|te test ten tet
+de person_after ich du er sie es wir ihr
