@@ -213,16 +213,17 @@ _GIF_WriteBytes(Path, Hex) {
 }
 
 _GIF_KnowsPictures(Folder) {
+	Catalog := _GIF_Shared("keyboard\data\gif_sites.json")
 	for Sample in [["474946383961aabb", "gif"], ["474946383761aabb", "gif"], ["52494646010203045745425056503820", "webp"],
 			["89504e470d0a1a0a00", "png"], ["ffd8ffe000", "jpeg"], ["3c21646f6374797065", ""],
 			["524946460102030457415645", ""]] {
 		_GIF_WriteBytes(Folder . "a", Sample[1])
 		File := FileOpen(Folder . "a", "r"), Start := Buffer(File.Length)
 		File.RawRead(Start), File.Close()
-		AssertEqual(Sample[2], CB_PictureKind(Start), Sample[1])
+		AssertEqual(Sample[2], CB_PictureKind(Start, Catalog["pictures"]), Sample[1])
 	}
 	_GIF_WriteBytes(Folder . "a", "3c21646f6374797065")
-	AssertFalse(GifSearch_Copy(Folder, "a", "ergopti-picture"), "a page is no picture")
+	AssertFalse(GifSearch_Copy(Folder, "a", Catalog), "a page is no picture")
 	AssertEqual("", _GIF_Pictures(Folder))
 }
 Test("GIF search: a picture is known by its first bytes", () => _GIF_WithFolder(_GIF_KnowsPictures))
@@ -235,12 +236,13 @@ _GIF_Pictures(Folder) {
 }
 
 _GIF_Copies(Folder) {
+	Catalog := _GIF_Shared("keyboard\data\gif_sites.json")
 	Saved := ClipboardAll()
 	try {
 		_GIF_WriteBytes(Folder . "a", "474946383961aabb")
-		AssertTrue(GifSearch_Copy(Folder, "a", "ergopti-picture"))
+		AssertTrue(GifSearch_Copy(Folder, "a", Catalog))
 		_GIF_WriteBytes(Folder . "a", "89504e470d0a1a0a00")
-		AssertTrue(GifSearch_Copy(Folder, "a", "ergopti-picture"))
+		AssertTrue(GifSearch_Copy(Folder, "a", Catalog))
 		AssertEqual("ergopti-picture.png,", _GIF_Pictures(Folder), "one picture at most")
 		; AutoHotkey reads a list of files as their paths.
 		AssertEqual(Folder . "ergopti-picture.png", A_Clipboard)

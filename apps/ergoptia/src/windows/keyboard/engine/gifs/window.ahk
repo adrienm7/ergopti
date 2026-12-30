@@ -70,7 +70,7 @@ GifSearch_Ports(Catalog, Folder := AppFoldersRoot()) {
 		"Open", _GifSearch_OpenKey,
 		"Search", (Address, Done) => Ask("Search", Address, "", Done),
 		"Take", (Address, Done) => Ask("Picture", Address, Folder . "picture.download",
-			(Status, *) => Done(Status == GIFS_HTTP_OK && GifSearch_Copy(Folder, "picture.download", Catalog["picture_name"]))),
+			(Status, *) => Done(Status == GIFS_HTTP_OK && GifSearch_Copy(Folder, "picture.download", Catalog))),
 		"Visit", (Address) => ExternalUrl_OpenHttp(Address),
 		"Language", I18nGetLocale)
 }
@@ -108,14 +108,15 @@ _GifSearch_WriteChoices(Path, Json) {
  * Puts the picture just brought on the clipboard, under a name that says what it is.
  * @param {String} Folder With its trailing backslash.
  * @param {String} Name The file the picture was brought to.
- * @param {String} PictureName The name the picture takes, without its extension.
+ * @param {Map} Catalog gif_sites.json: the name the picture takes, and how each kind starts.
  * @returns {Boolean}
  */
-GifSearch_Copy(Folder, Name, PictureName) {
+GifSearch_Copy(Folder, Name, Catalog) {
+	PictureName := Catalog["picture_name"]
 	try {
-		Brought := FSOpenRead(Folder . Name), Start := Buffer(Min(Brought.Length, 12))
+		Brought := FSOpenRead(Folder . Name), Start := Buffer(Min(Brought.Length, Catalog["picture_start_bytes"]))
 		Brought.RawRead(Start), Brought.Close()
-		Kind := CB_PictureKind(Start)
+		Kind := CB_PictureKind(Start, Catalog["pictures"])
 		if Kind == ""
 			throw Error("not a picture")
 		; One picture at most: the last one goes.

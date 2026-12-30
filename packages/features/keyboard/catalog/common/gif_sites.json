@@ -1,8 +1,15 @@
 {
-	"comment": "The sites the search of GIFs and memes may ask, for the three computers. An address is filled by the session (keyboard/engine/gifs/session.lua and window.ahk): {key} is the user's own, {words} what is searched, {rating} the site's word for « safe » or « open ». A key is kept in the key store of the system under key_entry and the site's own name; the picture copied waits in a file named picture_name. The limits and the sites are Android's (Web.java).",
+	"comment": "The sites the search of GIFs and memes may ask, for the three computers. An address is filled by the session (keyboard/engine/gifs/session.lua and window.ahk): {key} is the user's own, {words} what is searched, {rating} the site's word for « safe » or « open ». A key is kept in the key store of the system under key_entry and the site's own name; the picture copied waits in a file named picture_name. pictures are the kinds of picture taken, each with the patterns of its first bytes, in hexadecimal, a dot for any digit, which Lua and AutoHotkey read alike; picture_start_bytes is what the longest of them needs. The limits and the sites are Android's (Web.java).",
 	"file": "gif_search.json",
 	"key_entry": "gifs-",
 	"picture_name": "ergopti-picture",
+	"pictures": [
+		{ "kind": "gif", "starts": ["^474946383761", "^474946383961"] },
+		{ "kind": "webp", "starts": ["^52494646........57454250"] },
+		{ "kind": "png", "starts": ["^89504e470d0a1a0a"] },
+		{ "kind": "jpeg", "starts": ["^ffd8ff"] }
+	],
+	"picture_start_bytes": 12,
 	"defaults": { "on": false, "safe": true },
 	"limits": {
 		"timeout_ms": 8000,
