@@ -455,15 +455,11 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         the table », and the text typed and not applied over a redraw.
   - [ ] **The layout editor, in a real browser with a screen reader**: the focus stays after Undo, Redo, « Save this
         version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
-  - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
-        at every click.
   - [ ] **The end of a keyboard hook restart on Linux**: in `ergopti_hotstrings.lua`, what follows the start (publication,
         resynchronization) is not protected: if it raised, a hook that runs would count as failed, and the last attempt would
         stop the daemon. No input that raises is known.
   - [ ] **Judge three Windows keyboard files again** once the lot `ai-windows-engine` is joined, which changes them:
         `combinations.ahk`, `constants.ahk` and `nav_layer_helpers.ahk`.
-  - [ ] **Writes nobody reads in `screenshots.ahk`** (Windows): `cleanup_done`, `cancel_reason`, `termination_failed`, and
-        `epoch` of a direct capture. Remove them.
   - [ ] **The words to download, seen in `settings`:** on Linux, a download whose end cannot be followed stops the
         other languages until the next start, without a word; on the three systems, a words folder emptied but not
         removable keeps its old name in `paths.toml` until a later start.
@@ -476,8 +472,6 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         it was armed for ») and passes alone: find why.
   - [ ] **`tools/test/lib/wine-host.cjs`:** `removeDeadSessions` stops on a folder a cut run left closed for writing
         (EACCES), and every later run fails until it is removed by hand.
-  - [ ] **`network.ahk` and `network_transitions.lua`** say that Windows looks a name up; nothing reads
-        `KLNetConst.NCSI_HOST`: correct the comments and remove the constant if so.
   - [ ] **Structure tools:** read the tree names from the manifest (`restructure-final.md` 5.1b, point 2); point 1 is done
         for the 2026-11 migration.
   - [ ] **Structure plan** (`tools/audit/structure/plan.cjs`): before the next real move, make it report the cases it says

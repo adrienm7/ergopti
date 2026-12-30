@@ -71,8 +71,3 @@ test reads them.
   appears when the registry or the restart of the device refuses.
 - A complete published tray on Windows: each of its rows opens, the languages are complete
   after the boot, and one toggle under a pause shows in the menu at once.
-
-## Left
-
-- `menu/ui/README.md` names files that no longer exist (`init.ahk`, `menu_llm.ahk`,
-  `menu_shortcuts.ahk` and others) and says the menu is rebuilt at every click.
