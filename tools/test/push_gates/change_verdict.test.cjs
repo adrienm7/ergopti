@@ -19,7 +19,7 @@ const { test } = require('node:test');
 const { writeJournal } = require('../lib/journal-fixture.cjs');
 const Verdict = require('../lib/change-verdict.cjs');
 const { UNNAMED } = require('../lib/lua-shards.cjs');
-const { privateRepository } = require('./helpers/private_repository.cjs');
+const { changedRepository } = require('./helpers/private_repository.cjs');
 
 /** The verdict of one Lua run, with the questions its base was asked. */
 async function lua(shards, alone, answer) {
@@ -84,24 +84,11 @@ test('the red checks of a folder are those its journals do not call passed', (t)
 	assert.deepEqual(Verdict.redChecksFromJournals(folder), ['red', 'killed']);
 });
 
-/** A repository with dependencies of its own, and its base worktree. */
-function basedOn(t) {
-	const repo = privateRepository(t);
-	const base = repo.commit({ 'a.txt': 'base', '.gitignore': 'node_modules\n.claude\n' });
-	repo.commit({ 'a.txt': 'change' });
-	repo.write({ 'node_modules/shared/index.js': 'x' });
-	return { repo, base };
-}
-
-test('the base is checked out beside the checkouts, with the shared dependencies', (t) => {
-	const { repo, base } = basedOn(t);
+test('the base goes with the other worktrees, and takes the shared dependencies', (t) => {
+	const { repo, base } = changedRepository(t, '.claude');
 	const { root, dispose } = Verdict.createBaseWorktree(repo.root, base);
 	assert.equal(path.dirname(root), path.join(repo.root, '.claude', 'worktrees'));
-	assert.equal(fs.readFileSync(path.join(root, 'a.txt'), 'utf8'), 'base');
-	assert.equal(fs.existsSync(path.join(root, 'node_modules', 'shared', 'index.js')), true);
-	assert.equal(fs.lstatSync(path.join(root, 'node_modules')).isSymbolicLink(), true);
+	assert.deepEqual(fs.readdirSync(root).sort(), ['.git', '.gitignore', 'a.txt', 'node_modules']);
 	dispose();
-	assert.equal(fs.existsSync(root), false);
-	assert.equal(fs.existsSync(path.join(repo.root, 'node_modules', 'shared', 'index.js')), true);
-	assert.equal(repo.git('worktree', 'list').split('\n').length, 1);
+	assert.deepEqual(fs.readdirSync(path.dirname(root)), []);
 });

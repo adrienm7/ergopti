@@ -45,4 +45,19 @@ function privateRepository(t) {
 	return { root, git, write, commit };
 }
 
-module.exports = { privateRepository };
+/**
+ * Makes a repository with a base commit, one change after it, and dependencies no
+ * commit holds.
+ * @param {{after: Function}} t The test.
+ * @param {string} ignored Folder the worktrees go in.
+ * @returns {{repo: ReturnType<typeof privateRepository>, base: string}}
+ */
+function changedRepository(t, ignored) {
+	const repo = privateRepository(t);
+	const base = repo.commit({ 'a.txt': 'base', '.gitignore': `node_modules\n${ignored}\n` });
+	repo.commit({ 'a.txt': 'change' });
+	repo.write({ 'node_modules/shared/index.js': 'x' });
+	return { repo, base };
+}
+
+module.exports = { changedRepository, privateRepository };

@@ -25,18 +25,12 @@ childProcess.spawnSync = (command, args, options) =>
 const { createBaseWorktree } = require('../src/base_checkout.cjs');
 const { temporaryPrefix } = require('../src/identity.cjs');
 const { onPlatform } = require('./helpers/host.cjs');
-const { privateRepository } = require('./helpers/private_repository.cjs');
+const { changedRepository } = require('./helpers/private_repository.cjs');
 
 const PLACES = { folder: path.join('.trees', 'deep'), shared: ['node_modules'] };
 
-/** A repository with dependencies of its own, and its base worktree. */
-function basedOn(t) {
-	const repo = privateRepository(t);
-	const base = repo.commit({ 'a.txt': 'base', '.gitignore': 'node_modules\n.trees\n' });
-	repo.commit({ 'a.txt': 'change' });
-	repo.write({ 'node_modules/shared/index.js': 'x' });
-	return { repo, base };
-}
+/** A changed repository whose base worktrees go in the folder of PLACES. */
+const basedOn = (t) => changedRepository(t, '.trees');
 
 test('the base is checked out beside the checkouts, with the shared dependencies', (t) => {
 	const { repo, base } = basedOn(t);

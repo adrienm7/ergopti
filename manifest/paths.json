@@ -1354,7 +1354,7 @@
 			"generated": true
 		}
 	],
-	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],
+	"independent_projects": ["apps/video", "packages/features/hotstrings/web", "tools/optitest"],
 	"_where_comment": "The task-to-path map of docs/WHERE.md, which tools/codegen/repository/codegen-where.cjs generates from this list and the where recipes of each module.json. A path is a {id}/suffix template, so a folder move keeps the map right; tools/test/test-where-map.cjs checks every path exists.",
 	"where": [
 		{

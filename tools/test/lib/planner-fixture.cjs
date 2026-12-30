@@ -26,8 +26,9 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	repoPaths.rel('tools.lib', 'drivers/driver-tests.cjs'),
 	repoPaths.rel('tools.test', 'lib/js-feature-inventory.cjs'),
 	repoPaths.rel('tools.test', 'lib/check-scans.cjs'),
-	...['package.json', 'src/coverage.cjs', 'src/identity.cjs', 'src/job_slots.cjs'].map((file) =>
-		repoPaths.rel('tools', 'optitest', file)
+	repoPaths.rel('tools', 'optitest', 'package.json'),
+	...['coverage', 'identity', 'job_slots'].map((name) =>
+		repoPaths.rel('tools', 'optitest', 'src', `${name}.cjs`)
 	),
 	repoPaths.rel('tools.test', 'lib/check-sources.cjs'),
 	repoPaths.rel('tools.test', 'lib/isolated-git-env.cjs'),

@@ -85,15 +85,15 @@ test('the same commit pushed to a second branch runs nothing again but what read
 		assert.equal(gate, 'windows');
 		return unit === 'ratchet';
 	};
-	open({ files: ['a.txt'] }).record('windows', ['one.ahk', 'ratchet', 'two.ahk']);
+	open({ files: ['a.txt'] }).record('windows', ['one.lua', 'ratchet', 'two.lua']);
 	// The second branch starts elsewhere, so its range holds more files.
 	const second = { files: ['a.txt', 'b.txt', 'other.txt'], range: `${head}..HEAD`, isBound };
-	assert.deepEqual(passed(second, 'windows'), ['one.ahk', 'two.ahk']);
+	assert.deepEqual(passed(second, 'windows'), ['one.lua', 'two.lua']);
 	repo.git('update-ref', 'refs/remotes/origin/dev', head);
 	const moved = { files: ['a.txt'], isBound };
-	assert.deepEqual(passed(moved, 'windows'), ['one.ahk', 'two.ahk'], 'dev moved meanwhile');
+	assert.deepEqual(passed(moved, 'windows'), ['one.lua', 'two.lua'], 'dev moved meanwhile');
 	open(moved).record('windows', ['ratchet']);
-	assert.deepEqual(passed(moved, 'windows').sort(), ['one.ahk', 'ratchet', 'two.ahk']);
+	assert.deepEqual(passed(moved, 'windows').sort(), ['one.lua', 'ratchet', 'two.lua']);
 	assert.deepEqual(passed({ ...moved, host: 'other' }, 'windows'), []);
 });
 

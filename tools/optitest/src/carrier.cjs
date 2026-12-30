@@ -64,4 +64,4 @@ function createCarrier({ earlier, files, changedSince, reached, isBound = () => 
 	};
 }
 
-module.exports = { MAX_EARLIER, createCarrier };
+module.exports = { createCarrier };

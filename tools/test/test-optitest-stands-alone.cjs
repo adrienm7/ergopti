@@ -4,7 +4,7 @@
  * ==============================================================================
  * TEST MODULE: The Check Runner Stands Alone
  * DESCRIPTION:
- * tools/optitest will leave for a repository of its own. Copied to an empty folder it
+ * The check runner will leave for a repository of its own. Copied to an empty folder it
  * passes its own tests, and no source of it names this product.
  *
  * FEATURES & RATIONALE:
