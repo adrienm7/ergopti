@@ -110,6 +110,17 @@ local function register_exclusions(helpers)
 		helpers.assert_eq(AppIdentity.exclusion_contains(index, nil, apps), false)
 	end)
 
+	helpers.it("one more extension is another file, for the list as for a comparison", function()
+		local asked = AppIdentity.exclusion_index({ "tool" })
+		helpers.assert_eq(AppIdentity.exclusion_contains(asked, "tool.exe.exe", {}), false)
+		local listed_twice = AppIdentity.exclusion_index({ "tool.exe.exe" })
+		helpers.assert_eq(AppIdentity.exclusion_contains(listed_twice, "tool", {}), false)
+		helpers.assert_eq(AppIdentity.exclusion_contains(listed_twice, "TOOL.exe.exe", {}), true)
+		local apps = listed(200)
+		apps[201] = "tool"
+		helpers.assert_eq(AppIdentity.exclusion_contains(AppIdentity.exclusion_index(apps), "tool.exe.exe", apps), false)
+	end)
+
 	helpers.it("a list ends at its first gap", function()
 		local apps = { "a", [201] = "b" }
 		local index = AppIdentity.exclusion_index(apps)
