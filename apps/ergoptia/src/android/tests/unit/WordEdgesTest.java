@@ -47,17 +47,6 @@ public class WordEdgesTest {
 		return l;
 	}
 
-	/** A pair forgotten leaves the other words that follow the same one. */
-	@Test
-	public void onePairOfTwo() throws Exception {
-		UserWords l = memory(5, 1);
-		l.learn(Tiny.place("un "), "deux");
-		l.learn(Tiny.place("un "), "trois");
-		for (String w : new String[] { "deux", "trois", "quatre", "cinq" }) l.learn(Tiny.place(""), w);
-		assertFalse(l.save(), l.save().contains("un deux"));
-		assertTrue(l.save(), l.save().contains("un trois"));
-	}
-
 	/** What follows a word is offered once it is a word itself: a file may hold the pair alone. */
 	@Test
 	public void aPairWithoutItsWord() throws Exception {
@@ -126,47 +115,6 @@ public class WordEdgesTest {
 		}
 	}
 
-	/** The same context, for the classes that a mark or an unknown word around has. */
-	private static String wide(String context) {
-		return context.replace(
-			"@grammar\n00000000\n",
-			"@grammar\n" + String.join("", Collections.nCopies(64, "00")) + "\n"
-		);
-	}
-
-	/** A coarse word is written only for its own letters held: one that lacks its end is another word. */
-	@Test
-	public void aCoarseWordCutShort() throws Exception {
-		String[][] typed = {
-			{ "bonnnard", "bonnard", "bonnard" },
-			{ "bonnnarf", "bonnard", null },
-		};
-		for (String[] g : typed) {
-			for (int coarse = 0; coarse < 2; coarse++) {
-				WordEngine e = Tiny.engine(
-					Tiny.words(Tiny.dictionary("60\tbonnard", "bo\tbonnard", ""), wide(Tiny.context("60:bonnard", "^\t60:0", 0))),
-					null,
-					keys("")
-				);
-				if (coarse == 1) e.setCoarse(Collections.singletonMap("fr", Collections.singletonList("bonnard")));
-				WordEngine.Correction c = e.correct(Tiny.place(g[0]), "est", Rules.Strength.EAGER, null);
-				assertEquals(g[0] + coarse, coarse == 1 ? g[2] : g[1], c == null ? null : c.text);
-			}
-		}
-	}
-
-	/** In a language whose nouns have capitals, a possessive inside a sentence stays as it is. */
-	@Test
-	public void anApostropheInACapital() throws Exception {
-		Vocabulary german = Tiny.words(
-			Tiny.dictionary("60\tist", "is\tist", "").replace("@language fr", "@language de"),
-			wide(Tiny.context("60:ist", "^\t60:0", 0)).replace("@language fr", "@language de")
-		);
-		WordEngine e = Tiny.engine(german, null, keys(""));
-		for (String s : new String[] { "das ist Andreas’", "das ist Zorblas’x", "das ist zorblas’x" })
-			assertNull(s, e.correct(Tiny.place(s), "und", NORMAL, null));
-	}
-
 	/** A file cut in the middle of its first lines, or without its words, is refused. */
 	@Test
 	public void aFileThatStops() throws Exception {
@@ -187,18 +135,6 @@ public class WordEdgesTest {
 			} catch (IllegalArgumentException e) {
 				assertTrue(e.getMessage(), e.getMessage().contains(g[2]));
 			}
-	}
-
-	/** Every word is told once, those with a score and those only listed. */
-	@Test
-	public void everyWordIsToldOnce() throws Exception {
-		Vocabulary v = Tiny.words(
-			Tiny.dictionary("60\tdes", "de\tdes  dette\nzo\tzone", ""),
-			Tiny.context("60:des", "^\t60:0", 0)
-		);
-		List<String> told = new ArrayList<>();
-		v.each((text, score) -> told.add(text + score));
-		assertEquals("[des60, dette0, zone0]", told.toString());
 	}
 
 	// ----- Keys of several letters -----

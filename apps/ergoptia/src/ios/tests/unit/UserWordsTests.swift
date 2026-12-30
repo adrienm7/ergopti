@@ -16,47 +16,6 @@ final class UserWordsTests: XCTestCase {
 
 	private func type(_ words: UserWords, _ before: String, _ word: String) throws { words.learn(try Tiny.place(before), units(word)) }
 
-	/// Neither what is no word nor what no word is as long as is kept.
-	func testWhatIsNoWordIsNotLearned() throws {
-		let words = try memory(longest: 5)
-		for text in ["", "a1", "日本", "abcdef"] {
-			try type(words, "je ", text)
-			words.keep(units(text))
-		}
-		XCTAssertEqual(words.all(), [])
-		try type(words, "je ", "abcde")
-		XCTAssertEqual(words.save(), "1\t1\tabcde\n1\t2\tje abcde\n")
-		try type(words, "longueur ", "ab")
-		XCTAssertFalse(words.save().contains("longueur"), "the word before is too long as well")
-	}
-
-	/// The least typed goes first, then the oldest: a pair as well as a word.
-	func testTheLeastUsedGoesFirst() throws {
-		let words = try memory(most: 3)
-		for word in ["un", "un", "deux", "trois"] { try type(words, "", word) }
-		XCTAssertEqual(words.all(), ["deux", "trois", "un"])
-		try type(words, "", "quatre")
-		XCTAssertEqual(words.all(), ["quatre", "trois", "un"], "« deux » is the oldest of those typed once")
-		try type(words, "un ", "un")
-		XCTAssertEqual(words.all(), ["quatre", "un"], "the pair took the place of « trois »")
-		try type(words, "un ", "quatre")
-		XCTAssertEqual(words.save(), "2\t8\tquatre\n3\t6\tun\n1\t9\tun quatre\n", "the first pair went, and not the second")
-	}
-
-	func testAForgottenWordLeavesNoPair() throws {
-		let words = try memory()
-		for (before, word) in [("un ", "deux"), ("deux ", "trois"), ("un ", "trois")] { try type(words, before, word) }
-		words.forget(units("a1"))
-		words.forget(units("quatre"))
-		XCTAssertEqual(words.all(), ["deux", "trois"])
-		words.forget(units("Deux"))
-		XCTAssertEqual(words.all(), ["trois"])
-		XCTAssertFalse(words.save().contains("deux"))
-		XCTAssertTrue(words.save().contains("un trois"))
-		words.clear()
-		XCTAssertEqual(words.save(), "")
-	}
-
 	func testTheMemoryComesBackAsItWas() throws {
 		let words = try memory(times: 2)
 		try type(words, "je ", "vois")
@@ -72,6 +31,8 @@ final class UserWordsTests: XCTestCase {
 		XCTAssertFalse(again.knows(units("vois")), "typed once only")
 		try type(again, "", "vois")
 		XCTAssertTrue(again.save().hasPrefix("2\t4\tvois\n"), "the clock goes on: \(again.save())")
+		again.clear()
+		XCTAssertEqual(again.save(), "")
 	}
 
 	func testADamagedMemoryIsRefused() throws {

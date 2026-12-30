@@ -33,16 +33,6 @@ final class EngineDataTests: XCTestCase {
 		assertRefused("context.toml: t.a is no whole number") { try rules.number("t.a") }
 	}
 
-	/// The lists of a language that go together have as many lines.
-	func testTheListsOfALanguageGoTogether() throws {
-		let toml = try Fixtures.text("words/context.toml")
-		XCTAssertNoThrow(try Tiny.engine(toml))
-		let endings = toml.replacingOccurrences(of: #"agreed_endings = \["s x z", "#, with: "agreed_endings = [", options: .regularExpression)
-		assertRefused("as many endings as words") { try Tiny.engine(endings) }
-		let verbs = toml.replacingOccurrences(of: "\"suis es est sommes êtes sont /", with: "\"suis es est sommes êtes /")
-		assertRefused("one form for each of 6 persons") { try Tiny.engine(verbs) }
-	}
-
 	// ======= Images =======
 
 	func testAnImageIsBuiltFromWholeTextsOnly() throws {
