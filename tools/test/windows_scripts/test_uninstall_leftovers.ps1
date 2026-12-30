@@ -76,51 +76,51 @@ Test-Case 'a startup folder that is not there is nothing to clean' {
 .SYNOPSIS
 Erases data folders of the case; gives those that remain, by their path under its folder.
 #>
-function Clear-Data([string[]]$Folders, [string[]]$Names = @('Ergoptia', 'Ergopti')) {
+function Clear-Data([string[]]$Folders, [string[]]$Names = @('Current', 'Former')) {
 	$Left = Remove-ErgoptiDataFolders $Folders $Names
 	return ,@($Left | ForEach-Object { $_.Replace($World.Folder + '/', '') })
 }
 
 Test-Case 'the folders of the application go with all they hold' {
 	New-Application
-	Write-Fixture "$($World.Folder)/a/Ergoptia/one/two/file" 'x'; Write-Fixture "$($World.Folder)/b/ergopti/.hidden" 'x'
-	[void][System.IO.Directory]::CreateDirectory("$($World.Folder)/a/Ergoptia/empty")
-	Assert-Equal (Clear-Data @("$($World.Folder)/a/Ergoptia", '', "$($World.Folder)/b/ergopti", "$($World.Folder)/absent/Ergoptia")) @()
-	Assert-Equal @([System.IO.Directory]::GetDirectories($World.Folder, 'Erg*', 'AllDirectories')).Count 0 'the folders'
+	Write-Fixture "$($World.Folder)/a/Current/one/two/file" 'x'; Write-Fixture "$($World.Folder)/b/former/.hidden" 'x'
+	[void][System.IO.Directory]::CreateDirectory("$($World.Folder)/a/Current/empty")
+	Assert-Equal (Clear-Data @("$($World.Folder)/a/Current", '', "$($World.Folder)/b/former", "$($World.Folder)/absent/Current")) @()
+	Assert-Equal @([System.IO.Directory]::GetDirectories("$($World.Folder)/a") + [System.IO.Directory]::GetDirectories("$($World.Folder)/b")).Count 0 'the folders'
 	Assert-Equal ([System.IO.Directory]::Exists("$($World.Folder)/a")) $true 'the folder above stays'
 }
 
 Test-Case 'a link inside is removed, never followed' {
 	New-Application
 	Write-Fixture "$($World.Folder)/mine/kept" 'x'
-	Write-Fixture "$($World.Folder)/Ergoptia/file" 'x'
-	[void][System.IO.Directory]::CreateSymbolicLink("$($World.Folder)/Ergoptia/folder", "$($World.Folder)/mine")
-	[void][System.IO.File]::CreateSymbolicLink("$($World.Folder)/Ergoptia/link", "$($World.Folder)/mine/kept")
-	Assert-Equal (Clear-Data @("$($World.Folder)/Ergoptia")) @()
+	Write-Fixture "$($World.Folder)/Current/file" 'x'
+	[void][System.IO.Directory]::CreateSymbolicLink("$($World.Folder)/Current/folder", "$($World.Folder)/mine")
+	[void][System.IO.File]::CreateSymbolicLink("$($World.Folder)/Current/link", "$($World.Folder)/mine/kept")
+	Assert-Equal (Clear-Data @("$($World.Folder)/Current")) @()
 	Assert-Equal (Get-Files $World.Folder) @('app/App.exe', 'mine/kept') 'what the links led to'
 }
 
 Test-Case 'a folder that is not plainly the application''s is left and named' {
 	New-Application
-	Write-Fixture "$($World.Folder)/Documents/kept" 'x'; Write-Fixture "$($World.Folder)/Ergoptia" 'a file'
+	Write-Fixture "$($World.Folder)/Documents/kept" 'x'; Write-Fixture "$($World.Folder)/Current" 'a file'
 	Write-Fixture "$($World.Folder)/real/kept" 'x'
-	[void][System.IO.Directory]::CreateSymbolicLink("$($World.Folder)/Ergopti", "$($World.Folder)/real")
-	Assert-Equal (Clear-Data @("$($World.Folder)/Documents", "$($World.Folder)/Ergoptia", "$($World.Folder)/Ergopti", "absent-$PID/Ergoptia", "$($World.Folder)/x/../Ergoptia", "$($World.Folder)/Ergopti\")) @(
-		'Documents', 'Ergoptia', 'Ergopti', "absent-$PID/Ergoptia", 'x/../Ergoptia', 'Ergopti\')
+	[void][System.IO.Directory]::CreateSymbolicLink("$($World.Folder)/Former", "$($World.Folder)/real")
+	Assert-Equal (Clear-Data @("$($World.Folder)/Documents", "$($World.Folder)/Current", "$($World.Folder)/Former", "absent-$PID/Current", "$($World.Folder)/x/../Current", "$($World.Folder)/Former\")) @(
+		'Documents', 'Current', 'Former', "absent-$PID/Current", 'x/../Current', 'Former\')
 	Assert-Equal (Clear-Data @("$($World.Folder)/Documents") @('', $null)) @('Documents') 'an empty name names nothing'
 	Assert-Equal (Clear-Data @("a$([char]0)b")) @("a$([char]0)b") 'a path Windows would refuse'
-	Assert-Equal (Get-Files $World.Folder) @('Documents/kept', 'Ergopti/kept', 'Ergoptia', 'app/App.exe', 'real/kept') 'the files, one of them through its link too'
+	Assert-Equal (Get-Files $World.Folder) @('Current', 'Documents/kept', 'Former/kept', 'app/App.exe', 'real/kept') 'the files, one of them through its link too'
 }
 
 Test-Case 'a folder that could not be emptied is said to remain' {
 	New-Application
-	Write-Fixture "$($World.Folder)/a/Ergoptia/file" 'x'; Write-Fixture "$($World.Folder)/b/Ergopti/file" 'x'
+	Write-Fixture "$($World.Folder)/a/Current/file" 'x'; Write-Fixture "$($World.Folder)/b/Former/file" 'x'
 	$Real = ${function:Remove-ErgoptiTreeWithoutLinks}
 	$Said = [System.IO.StringWriter]::new(); $Before = [Console]::Error; [Console]::SetError($Said)
 	${function:Remove-ErgoptiTreeWithoutLinks} = { param([string]$Folder) if ($Folder -match '/a/') { throw 'held' }; & $Real $Folder }
-	try { $Left = Clear-Data @("$($World.Folder)/a/Ergoptia", "$($World.Folder)/b/Ergopti") }
+	try { $Left = Clear-Data @("$($World.Folder)/a/Current", "$($World.Folder)/b/Former") }
 	finally { ${function:Remove-ErgoptiTreeWithoutLinks} = $Real; [Console]::SetError($Before) }
-	Assert-Equal @($Left, $Said.ToString().Trim()) @(@('a/Ergoptia'), 'Data folder not erased: held') 'the next one is still erased'
+	Assert-Equal @($Left, $Said.ToString().Trim()) @(@('a/Current'), 'Data folder not erased: held') 'the next one is still erased'
 }
 
 Complete-Test

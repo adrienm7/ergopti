@@ -23,7 +23,7 @@ Test-Case 'a scenario is typed, captured, encoded and listed' {
 	$Frames = "$($World.Temporary)/ergopti-capture-one"
 	Assert-Equal $World.Capture @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "$Recorder/Capture.ps1", '-OutDir', $Frames, '-StopFile', "$Frames.stop", '-Region', '1,2,1280,720')
 	$Real = [System.IO.Path]::GetDirectoryName($World.Clips)
-	Assert-Equal $World.Encoded @($Frames, "$($World.Repo)/apps/video/node_modules/@remotion/cli/remotion-cli.js", 'ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'frames.ffconcat', '-r', '30', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$Real/one.mp4")
+	Assert-Equal $World.Encoded @($Frames, "$(Get-RepoPath 'video')/node_modules/@remotion/cli/remotion-cli.js", 'ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', 'frames.ffconcat', '-r', '30', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', "$Real/one.mp4")
 	Assert-Equal $Run.clips @{ system = 'Windows 11'; aspect = 1.7778; clips = @(& $Clip 'one' $One.caption) }
 	Assert-Equal @($Run.text.EndsWith("}`n"), $Run.text.Contains("`r"), $Run.text[0], $Run.text.Contains($One.caption)) @($true, $false, [char]'{', $true)
 	Assert-Equal $World.Formatted "$($World.Repo)/node_modules/prettier/bin/prettier.cjs --write --log-level warn $($World.Clips)"

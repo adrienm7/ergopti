@@ -36,7 +36,7 @@ Test-Case 'a version is prepared, published, found and removed by six runs' {
 	New-Disk
 	$Run = Invoke-Files 'inspect'
 	Assert-Equal @($Run.code, $Run.lines[0].ok, $Run.lines[0].phase) @(0, $true, 'missing')
-	Assert-Equal (Get-WindowsTree "$Local\Ergoptia") @('settings.toml') 'looking makes nothing'
+	Assert-Equal (Get-WindowsTree "$Local\$AppName") @('settings.toml') 'looking makes nothing'
 	$Run = Invoke-Files 'prepare'
 	Assert-Equal @($Run.code, $Run.lines.Count, $Run.lines[0].phase, $Run.lines[1].phase, $Run.lines[1].ok) @(0, 2, 'creation-owned', 'prepared', $true)
 	$Receipt = $Run.lines[1]

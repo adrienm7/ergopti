@@ -41,9 +41,8 @@ $World.Temporary = "$($World.Root)/tmp"
 [void][System.IO.Directory]::CreateDirectory($World.Temporary)
 $env:TMPDIR = $World.Temporary
 $env:LOCALAPPDATA = "$($World.Root)/local"
-$World.Products = (Get-Content (Microsoft.PowerShell.Management\Join-Path $World.Repo 'manifest/products.json') -Raw | ConvertFrom-Json).products.app.current
-$World.Written = 'apps/video/catalog'
-$AppName = $World.Products.file_stem
+$World.Written = Get-RepoRel 'video' 'catalog'
+. (Join-Path $PSScriptRoot 'product.ps1')
 
 # What the scripts read of the repository is read there; what they write goes to a copy.
 function Join-Path([string]$Path, [string]$ChildPath) {

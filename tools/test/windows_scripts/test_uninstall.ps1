@@ -50,10 +50,10 @@ Test-Case 'once it said yes and ended, the application is recycled, or keeps its
 
 Test-Case 'an application that ends without saying yes keeps everything, silently' {
 	New-Application
-	Write-Fixture "$($World.Folder)/Ergoptia/kept" 'x'
+	Write-Fixture "$($World.Folder)/Current/kept" 'x'
 	[Desk]::Driver = ''
-	$Run = Invoke-Uninstall @{ EraseData = $true; DataFolders = "$($World.Folder)/Ergoptia"; AppFolderNames = 'Ergoptia' }
-	Assert-Equal @($Run.code, $Run.said, $Run.files) @(0, '', @('Ergoptia/kept', 'app/App.exe'))
+	$Run = Invoke-Uninstall @{ EraseData = $true; DataFolders = "$($World.Folder)/Current"; AppFolderNames = 'Current' }
+	Assert-Equal @($Run.code, $Run.said, $Run.files) @(0, '', @('Current/kept', 'app/App.exe'))
 	Assert-Equal @(@([Machine]::Boxes), [Desk]::Open) @(@(), 0)
 }
 

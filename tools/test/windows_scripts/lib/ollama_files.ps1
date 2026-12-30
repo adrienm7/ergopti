@@ -8,8 +8,9 @@
 # windows_disk.ps1.
 # ==============================================================================
 
+. (Microsoft.PowerShell.Management\Join-Path $PSScriptRoot 'product.ps1')
 $Local = 'C:\Profiles\me\AppData\Local'
-$ManagedFolder = "$Local\Ergoptia\ollama"
+$ManagedFolder = "$Local\$AppName\ollama"
 $Sid = 'S-1-5-21-7'
 $Private = "O:${Sid}D:P(A;OICI;FA;;;SY)(A;OICI;FA;;;${Sid})"
 $Ticket = '0123456789abcdef0123456789abcdef'
@@ -51,8 +52,8 @@ function New-Disk {
 	foreach ($Entry in [System.IO.Directory]::GetFileSystemEntries($World.Folder)) {
 		if ([System.IO.File]::Exists($Entry)) { [System.IO.File]::Delete($Entry) } else { [System.IO.Directory]::Delete($Entry, $true) }
 	}
-	Write-WindowsFile "$Local\Ergoptia\settings.toml" ''
-	[Drive]::SetList("$Local\Ergoptia", "O:${Sid}D:(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;${Sid})")
+	Write-WindowsFile "$Local\$AppName\settings.toml" ''
+	[Drive]::SetList("$Local\$AppName", "O:${Sid}D:(A;OICIID;FA;;;SY)(A;OICIID;FA;;;BA)(A;OICIID;FA;;;${Sid})")
 	New-Release
 }
 

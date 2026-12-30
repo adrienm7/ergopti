@@ -10,6 +10,7 @@
 # ==============================================================================
 
 . (Join-Path $PSScriptRoot 'events.ps1')
+. (Join-Path $PSScriptRoot 'product.ps1')
 
 Add-Doubles @'
 using System;
@@ -51,7 +52,7 @@ function Start-Process([string]$FilePath, [switch]$PassThru) {
 	$Started.Ended = [System.Threading.EventWaitHandle]::new($false, 'ManualReset')
 	[Desk]::Ended[$Started.Number] = $Started.Ended
 	[Program]::All.Add($Started)
-	if ($env:ERGOPTI_UPDATER_BOOT_READY -cnotmatch '^Local\\Ergoptia\.Updater\.BootReady\.[0-9a-f]{32}$') { throw "A program cannot say it is ready to « $env:ERGOPTI_UPDATER_BOOT_READY »." }
+	if ($env:ERGOPTI_UPDATER_BOOT_READY -cnotmatch "^Local\\$AppName\.Updater\.BootReady\.[0-9a-f]{32}`$") { throw "A program cannot say it is ready to « $env:ERGOPTI_UPDATER_BOOT_READY »." }
 	if ($Started.Doing -match 'refused') { throw 'The program was blocked.' }
 	if ($Started.Doing -match 'ends') { $Started.End() }
 	if ($Started.Doing -match 'ready') { [void][Desk]::Named[$env:ERGOPTI_UPDATER_BOOT_READY].Set() }

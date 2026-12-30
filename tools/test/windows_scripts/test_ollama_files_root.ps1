@@ -20,7 +20,7 @@ Test-Case 'a first use makes the folder private, signed, and holds the way to it
 	$Text = [System.IO.File]::ReadAllText([Drive]::At("$ManagedFolder\root-owner.json"))
 	Assert-Equal $Text ('{"kind":"ollama-managed-root","owner_sid":"' + $Sid + '","identity":"' + $Root.identity + "`"}`n") 'the signature'
 	Assert-Equal @([Drive]::Calls | Where-Object { $_ -match '^(?:hold folder|make)' }) @("hold folder $Local", 'hold folder C:\Profiles\me\AppData', 'hold folder C:\Profiles\me', 'hold folder C:\Profiles', 'hold folder C:\',
-		"hold folder $Local\Ergoptia", "make protected $ManagedFolder", "hold folder $ManagedFolder", "make protected $ManagedFolder\versions", "hold folder $ManagedFolder\versions") 'every folder above is held, the nearest first'
+		"hold folder $Local\$AppName", "make protected $ManagedFolder", "hold folder $ManagedFolder", "make protected $ManagedFolder\versions", "hold folder $ManagedFolder\versions") 'every folder above is held, the nearest first'
 	Assert-Equal @([Drive]::Calls | Where-Object { $_ -match 'root-owner' }) @("open CreateNew Write None $ManagedFolder\root-owner.json", "write $ManagedFolder\root-owner.json", "keep $ManagedFolder\root-owner.json", "read $ManagedFolder\root-owner.json") 'the signature is on the disk before it is read'
 	Assert-Equal @([Drive]::Held).Count 8 'what is held'
 	Close-OllamaManagedRoot $Root
@@ -32,13 +32,13 @@ Test-Case 'a first use makes the folder private, signed, and holds the way to it
 
 Test-Case 'a folder of the application that is missing is made on a first use only' {
 	New-Disk
-	[System.IO.Directory]::Delete([Drive]::At("$Local\Ergoptia"), $true)
+	[System.IO.Directory]::Delete([Drive]::At("$Local\$AppName"), $true)
 	Assert-Closed { Use-Root { } $false } 'Cleanup and publication cannot create the managed root parent.'
 	# The new folder has the list Windows gives it, which the test must write.
 	$Real = ${function:Assert-OllamaTrustedParent}
 	${function:Assert-OllamaTrustedParent} = { param([string]$Path) [Drive]::SetList($Path, "O:${Sid}D:(A;;FA;;;$Sid)"); & $Real $Path }
 	try { Use-Root { } } finally { ${function:Assert-OllamaTrustedParent} = $Real }
-	Assert-Equal (Get-WindowsTree $Local) @('Ergoptia', 'Ergoptia/ollama', 'Ergoptia/ollama/root-owner.json', 'Ergoptia/ollama/versions')
+	Assert-Equal (Get-WindowsTree $Local) @($AppName, "$AppName/ollama", "$AppName/ollama/root-owner.json", "$AppName/ollama/versions")
 }
 
 Test-Case 'a cleanup never makes what it was to clean' {
@@ -54,7 +54,7 @@ Test-Case 'a cleanup never makes what it was to clean' {
 Test-Case 'the folder is one of this user, right under theirs' {
 	New-Disk
 	$Words = 'The managed root must be one folder inside a direct child of the current user LocalApplicationData.'
-	foreach ($Path in "$Local\ollama", "$Local\Ergoptia\a\ollama", 'C:\Profiles\you\AppData\Local\Ergoptia\ollama', 'C:\ollama') { Assert-Closed { Open-OllamaManagedRoot $Path } $Words }
+	foreach ($Path in "$Local\ollama", "$Local\$AppName\a\ollama", "C:\Profiles\you\AppData\Local\$AppName\ollama", 'C:\ollama') { Assert-Closed { Open-OllamaManagedRoot $Path } $Words }
 	Assert-Refused { Open-OllamaManagedRoot 'ollama' } 'Managed paths must be absolute local Windows paths.'
 	[Host]::Platform = 'Unix'
 	try { Assert-Refused { Open-OllamaManagedRoot $ManagedFolder } 'Managed Ollama files require native Windows.' } finally { [Host]::Platform = 'Win32NT' }
@@ -82,7 +82,7 @@ Test-Case 'a folder another account may change is refused' {
 
 Test-Case 'the folder above may be read by others, never written' {
 	New-Disk
-	$Parent = "$Local\Ergoptia"
+	$Parent = "$Local\$AppName"
 	$Refused = 'The managed root parent lets another principal write, delete or re-permission it.'
 	foreach ($Who in 'S-1-5-21-8', 'S-1-1-0') {
 		# Each single right that lets somebody replace the folder: write, append, attributes, children, delete, permissions, owner.

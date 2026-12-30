@@ -21,8 +21,8 @@ Test-Case 'a file that comes whole is written whole' {
 	Assert-Equal $Run.captures 0 'the capture folder is gone'
 	Assert-Equal @($Run.state.Receipt.Count, $Run.state.CleanupDebt.Count, $Run.state.StagedExecutableOwned) @(0, 0, $true) 'the state'
 	$Asked = $World.Parameters
-	Assert-Equal @($Asked.started_tick, $Asked.deadline_ms, $Asked.max_response_bytes, $Asked.connect_timeout_ms, $Asked.body, $Asked.user_agent) @(
-		[int64]900, 60000, [int64]100, 3000, '', 'ErgoptiPlus-Updater/1.0') 'the limits given to the engine'
+	Assert-Equal @($Asked.started_tick, $Asked.deadline_ms, $Asked.max_response_bytes, $Asked.connect_timeout_ms, $Asked.body, ($Asked.user_agent -cmatch '^\w+-Updater/1\.0$')) @(
+		[int64]900, 60000, [int64]100, 3000, '', $true) 'the limits given to the engine'
 	$Limits = (Get-Content $Defaults -Raw | ConvertFrom-Json).archive_transfer.transport
 	Assert-Equal @($Asked.max_header_bytes, $Asked.revocation_best_effort) @($Limits.max_header_bytes, $Limits.revocation_best_effort) 'the limits of the shared file'
 	Assert-Equal ($Asked.response_path -cmatch '/out/curl\.[0-9a-f]{32}/artifact\.bin$' -and $Asked.header_path -cmatch '/out/curl\.[0-9a-f]{32}/headers\.bin$') $true 'the capture files'
