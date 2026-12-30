@@ -19,6 +19,7 @@
 				"{tools.maintainer}/rename-product.cjs",
 				"{tools}/mutation/python-lane.cjs",
 				"{tools}/mutation/go-lane.cjs",
+				"{tools}/mutation/confirm.cjs",
 				"{tools}/mutation/lua-lane.cjs",
 				"{tools}/mutation/modules/svelte-site/glob.mjs",
 				"{tools}/mutation/node-lane.cjs",

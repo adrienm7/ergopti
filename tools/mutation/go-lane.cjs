@@ -27,6 +27,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
+const { Confirmations, outcomeOf } = require('./confirm.cjs');
 const { run } = require('./lua-lane.cjs');
 const { removeTree, withTemporary } = require('./sandbox.cjs');
 
@@ -145,6 +146,9 @@ class GoLane {
 		this.base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-go-mutation-'));
 		Object.assign(this, { root, accepts: tests, tests: new Map(), packages: new Map() });
 		// A run that is interrupted ends without closing its lanes.
+		// Read by run.cjs: a kept kill of an earlier tool was not.
+		this.confirms = true;
+		this.confirmations = new Confirmations();
 		this.end = () => removeTree(this.base);
 		process.once('exit', this.end);
 	}
@@ -251,7 +255,7 @@ class GoLane {
 		);
 	}
 
-	/** Runs the tests reaching a mutant until one notices it twice. */
+	/** Runs the tests reaching a mutant until some notice it: red twice with it, green without. */
 	async judgeMutant(worker, mutant, tests) {
 		const env = { ERGOPTI_MUTATION_ACTIVE: String(mutant.id) };
 		for (const { name, ids } of this.chunks(tests)) {
@@ -259,13 +263,13 @@ class GoLane {
 			const used = mutant.form === 'switch' ? binary : this.build(worker, mutant, module, name);
 			const usual = ids.reduce((sum, id) => sum + this.tests.get(id).ms, 0);
 			const timeoutMs = Math.max(MIN_TIMEOUT_MS, usual * TIMEOUT_FACTOR);
-			for (let failures = 0; ; ) {
-				const result = await this.launch(name, used, ids, env, timeoutMs);
-				if (result.timedOut) return { state: 'timeout', tests: ids };
-				if (result.status === 0) break;
-				failures += 1;
-				if (failures === 2) return { state: 'killed', tests: ids };
-			}
+			const attack = async () => outcomeOf(await this.launch(name, used, ids, env, timeoutMs));
+			if ((await attack()) === 'survived') continue;
+			// The woven binary without an active mutant is the unchanged code.
+			const passes = async () =>
+				outcomeOf(await this.launch(name, binary, ids, {}, timeoutMs)) === 'survived';
+			const state = await this.confirmations.confirm(ids.join(', '), attack, passes);
+			if (state) return { state, tests: ids };
 		}
 		return { state: 'survived', tests };
 	}

@@ -297,16 +297,21 @@ test('a test may be red once without any mutant, never twice', { skip }, async (
 	});
 	await play(async ({ open, ran, replan, folder }) => {
 		replan(({ tests }) => (tests.TestFast.red = [1, 2, 3]));
-		const left = () =>
-			fs
-				.readdirSync(path.dirname(folder))
-				.filter((name) => name.startsWith('ergopti-go-mutation-'));
-		const before = left();
-		await assert.rejects(open(), {
-			message: `red without any mutant: ${FAST}\nred at 2\n`
-		});
+		// A folder of its own: another lane may open beside this one in the shared folder.
+		const before = process.env.TMPDIR;
+		const own = path.join(folder, 'own');
+		fs.mkdirSync(own);
+		process.env.TMPDIR = own;
+		try {
+			await assert.rejects(open(), {
+				message: `red without any mutant: ${FAST}\nred at 2\n`
+			});
+		} finally {
+			if (before === undefined) delete process.env.TMPDIR;
+			else process.env.TMPDIR = before;
+		}
 		assert.equal(ran().length, 2);
-		assert.deepEqual(left(), before, 'nothing is left of a lane that did not open');
+		assert.deepEqual(fs.readdirSync(own), [], 'nothing is left of a lane that did not open');
 	});
 });
 
@@ -385,7 +390,7 @@ test('half a second of tests runs together, each package apart, then the rest', 
 	})
 );
 
-test('a mutant is killed by a test that fails twice, and by no other', { skip }, () =>
+test('a mutant is killed by a test that fails twice with it and passes without', { skip }, () =>
 	play(async ({ open, mutants, ran, replan }) => {
 		const lane = await open();
 		const judged = async (red, tests = [FAST, SLOW]) => {
@@ -397,9 +402,16 @@ test('a mutant is killed by a test that fails twice, and by no other', { skip },
 		for (const id of [FAST, SLOW, DEEP]) lane.tests.get(id).ms = 1;
 		const [killed, runs] = await judged([1, 2]);
 		assert.deepEqual(killed, { state: 'killed', tests: [FAST, SLOW] });
-		assert.equal(runs.length, 2);
-		assert.deepEqual(runs[0].args[0], '-test.run=^(?:TestFast|TestSlow)$');
-		assert.deepEqual([runs[0].active, runs[0].binary], ['1', 'woven-0']);
+		const same = { binary: 'woven-0', tests: '-test.run=^(?:TestFast|TestSlow)$' };
+		assert.deepEqual(
+			runs.map(({ active, binary, args }) => ({ active, binary, tests: args[0] })),
+			[
+				{ active: '1', ...same },
+				{ active: '1', ...same },
+				{ active: undefined, ...same }
+			]
+		);
+		assert.equal((await judged([1, 2]))[1].length, 2, 'the unchanged code is asked once');
 		const [once, again] = await judged([1]);
 		assert.deepEqual([once.state, again.length], ['survived', 2]);
 		assert.deepEqual(once.tests, [FAST, SLOW]);
@@ -408,6 +420,22 @@ test('a mutant is killed by a test that fails twice, and by no other', { skip },
 			[alive.state, played.map(({ binary }) => binary)],
 			['survived', ['woven-0', 'woven-1']]
 		);
+	})
+);
+
+test('tests red without any mutant too kill none', { skip }, () =>
+	play(async ({ open, mutants, replan }) => {
+		const lane = await open();
+		replan((plan) => (plan.tests.TestFast.red = [1, 2, 3, 4, 5]));
+		const [log, said] = [console.log, []];
+		console.log = (text) => said.push(text);
+		try {
+			const { state } = await lane.judgeMutant(0, mutants[0], [FAST]);
+			assert.equal(state, 'survived');
+		} finally {
+			console.log = log;
+		}
+		assert.deepEqual(said, [`  not believed, ${FAST}: fails without any mutant too`]);
 	})
 );
 
@@ -429,7 +457,10 @@ test('a test has ten times its usual time under a mutant, ten seconds at least',
 		};
 		assert.deepEqual(await times(1, 2), [10000]);
 		assert.deepEqual(await times(1100, 2000), [11000, 20000]);
-		answers.push({ status: 0, output: '' }, { timedOut: true, status: null });
+		const over = { timedOut: true, status: null };
+		answers.push({ status: 0, output: '' }, over);
+		assert.equal((await lane.judgeMutant(0, mutants[0], [FAST, SLOW])).state, 'survived');
+		answers.push({ status: 0, output: '' }, over, over);
 		const late = await lane.judgeMutant(0, mutants[0], [FAST, SLOW]);
 		assert.deepEqual(late, { state: 'timeout', tests: [SLOW] });
 		asked.length = 0;
