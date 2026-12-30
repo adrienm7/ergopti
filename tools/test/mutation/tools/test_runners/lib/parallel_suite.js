@@ -21,6 +21,10 @@ const RUNNER = repoPaths.abs('tools.test', 'ahk-parallel.cjs');
 const TESTS = repoPaths.abs('ergoptia.windows', 'tests');
 const LIMIT_MS = 60000;
 
+/** A test file that shares the session, and one that needs it alone. */
+export const SHARED_FILE = 'unit/shared.ahk';
+export const ALONE_FILE = 'unit/alone.ahk';
+
 /** What the stand-in does: the plan, then each listed test in the plan's order. */
 const STAND_IN = `#!${process.execPath}
 const fs = require('node:fs');
@@ -75,6 +79,9 @@ export function parallelSuite(t, suite) {
 		`Object.defineProperty(process, 'platform', { value: 'win32' });
 const lock = require(${JSON.stringify(path.join(path.dirname(RUNNER), 'ahk-machine-lock.cjs'))});
 const { acquireMachineLock } = lock;
+// Which tests need the session is judged elsewhere, on the real fixtures.
+require(${JSON.stringify(path.join(path.dirname(RUNNER), 'ahk-session-resources.cjs'))}).exclusiveTests = (rows) =>
+	new Set(rows.filter(({ file }) => file === ${JSON.stringify(ALONE_FILE)}).map(({ name }) => name));
 lock.acquireMachineLock = async (holder) => {
 	require('node:fs').writeFileSync(${JSON.stringify(at('holder.json'))}, JSON.stringify(holder));
 	return acquireMachineLock;
@@ -105,7 +112,3 @@ lock.acquireMachineLock = async (holder) => {
 				: []
 	};
 }
-
-/** A test file of the real suite that shares the session, and one that needs it alone. */
-export const SHARED_FILE = 'test_framework.ahk';
-export const ALONE_FILE = 'unit/platform/input/test_clipboard_restore_debt_cas.ahk';
