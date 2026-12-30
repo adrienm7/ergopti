@@ -771,7 +771,7 @@ _KLMig_DurableStageBoundaryIsMandatory() {
 
     Publish := _DriverFuncBody("_KL_Mig_ContinueFinish")
     SizePos := InStr(Publish, "_KL_Mig_StageSize(")
-    MovePos := InStr(Publish, "FSMove(")
+    MovePos := InStr(Publish, "FSAtomicMoveReplace(")
     Assert(SizePos > 0 && MovePos > SizePos,
         "the closed stage size must match every counted write before it can replace data.sql")
 }

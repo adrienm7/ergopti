@@ -154,7 +154,7 @@ Told("stream", () => FSOpenWrite("C:\o\a") is FakeFile), Told("stream refused", 
 
 ; The gate is asked before anything changes.
 FSWriteGate.Fn := (Path) => FakeWindows.Say(" gate'" . Path . "'")
-for Name, Work in Map("move", Move, "move create", () => FSAtomicMoveCreate("C:\a", "C:\b"), "file move", () => FSMove("C:\a", "C:\b", true), "stream", () => FSOpenWrite("C:\o\a") is FakeFile,
+for Name, Work in Map("move", Move, "move create", () => FSAtomicMoveCreate("C:\a", "C:\b"), "file move", () => FSMove("C:\a", "C:\b"), "stream", () => FSOpenWrite("C:\o\a") is FakeFile,
 		"copy", () => FSCopyReplaceAtomic("C:\a", "C:\r", "..\b"), "delete", () => FSDeleteStrict("C:\o"), "nothing to delete", () => FSDelete("C:\o"))
 	Told("gate of " . Name, Work, , , , "exists", Name == "nothing to delete" ? "" : "A")
 FSWriteGate.Fn := 0

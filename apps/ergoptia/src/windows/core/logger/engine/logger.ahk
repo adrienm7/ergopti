@@ -1400,7 +1400,7 @@ _LoggerPrepareBoundedAppend(Path, Blob, MaxBytes, FlushFn, TruncateFn) {
 		if CurrentBytes > MaxBytes
 			FileDelete(Path)
 		else if FileExist(Path)
-			FileMove(Path, ArchivePath, true)
+			FileMove(Path, ArchivePath, false)
 	}
 	return true
 }

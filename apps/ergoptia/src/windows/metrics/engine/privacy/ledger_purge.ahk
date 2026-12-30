@@ -406,14 +406,16 @@ _KL_LedgerPurge_Rewrite(Path, Asked, Own) {
 		Receipt := Map("volume", Snapshot["volume"], "index_high", Snapshot["index_high"], "index_low", Snapshot["index_low"],
 			"end", Writer.Length)
 		Writer.Close(), Writer := "", Reader.Close()
-		if !FSMove(Stage, Path, true)
-			throw Error("the history file is held by another program")
+		if !FSAtomicMoveReplace(Stage, Path, &Code)
+			throw Error("the history file is held by another program (Win32 " . Code . ")")
 		Keystats.data_sql_receipt := Receipt
 	} catch as Err {
 		if IsObject(Writer)
 			Writer.Close()
 		Reader.Close()
-		FSDelete(Stage)
+		; The next try writes it again; without the history it would be all that is left
+		if FSExists(Path)
+			FSDelete(Stage)
 		throw Err
 	}
 }
