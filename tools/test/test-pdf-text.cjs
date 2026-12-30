@@ -97,9 +97,9 @@ function googleDocsPage(lines) {
 	// 1/ Browser prints and a page as Google Docs exports it.
 	const skia = await read(fs.readFileSync(path.join(DOCUMENTS, 'archives', 'Layout_Optim7.pdf')));
 	for (const line of [
-		'Layout Optim7',
+		'Notes sur Optim7',
 		'Exposants en AltGr E, Indices en AltGr I, Tréma en AltGr T.',
-		'pour rien au monde je ne voudrais du M et du V dans ces positions. Si je'
+		'Le confort dépend du clavier : une touche facile sur un clavier à touches alignées peut'
 	])
 		assert.ok(skia.split('\n').includes(line), `Skia: the line « ${line} »`);
 	const cairo = await read(
