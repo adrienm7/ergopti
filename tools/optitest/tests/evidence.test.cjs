@@ -55,15 +55,15 @@ test('a record holds the files and the units in order, under the commit, history
 	const text = fs.readFileSync(file, 'utf8');
 	assert.ok(text.endsWith('}\n'));
 	assert.deepEqual(JSON.parse(text), {
-		schema_version: 1,
-		key: { commit: head, integration: base, host: 'host' },
+		schema_version: 2,
+		key: { commit: head, host: 'host' },
 		recorded_at: NOW,
 		units: {
 			js: [
-				{ files: ['a.txt', 'b.txt'], units: ['one', 'three', 'two'] },
-				{ files: ['a.txt'], units: ['four'] }
+				{ start: base, files: ['a.txt', 'b.txt'], units: ['one', 'three', 'two'] },
+				{ start: base, files: ['a.txt'], units: ['four'] }
 			],
-			hs: [{ files: ['a.txt', 'b.txt'], units: ['x.lua'] }]
+			hs: [{ start: base, files: ['a.txt', 'b.txt'], units: ['x.lua'] }]
 		}
 	});
 });
@@ -77,6 +77,24 @@ test('a pass holds for the files it saw, its gate and its host', (t) => {
 	assert.deepEqual(passed({ files: ['a.txt', 'c.txt'] }), []);
 	assert.deepEqual(passed({ host: 'other' }), []);
 	assert.deepEqual(passed({}, 'hs'), []);
+});
+
+test('the same commit pushed to a second branch runs nothing again but what reads the range', (t) => {
+	const { repo, head, passed, open } = verified(t);
+	const isBound = (gate, unit) => {
+		assert.equal(gate, 'windows');
+		return unit === 'ratchet';
+	};
+	open({ files: ['a.txt'] }).record('windows', ['one.ahk', 'ratchet', 'two.ahk']);
+	// The second branch starts elsewhere, so its range holds more files.
+	const second = { files: ['a.txt', 'b.txt', 'other.txt'], range: `${head}..HEAD`, isBound };
+	assert.deepEqual(passed(second, 'windows'), ['one.ahk', 'two.ahk']);
+	repo.git('update-ref', 'refs/remotes/origin/dev', head);
+	const moved = { files: ['a.txt'], isBound };
+	assert.deepEqual(passed(moved, 'windows'), ['one.ahk', 'two.ahk'], 'dev moved meanwhile');
+	open(moved).record('windows', ['ratchet']);
+	assert.deepEqual(passed(moved, 'windows').sort(), ['one.ahk', 'ratchet', 'two.ahk']);
+	assert.deepEqual(passed({ ...moved, host: 'other' }, 'windows'), []);
 });
 
 test('a pass holds less than a day, and never comes from the future', (t) => {
@@ -128,7 +146,7 @@ test('a damaged, foreign or older record proves nothing, and the next one replac
 	open().record('js', ['one']);
 	const file = path.join(store, `${head}.json`);
 	const text = fs.readFileSync(file, 'utf8');
-	for (const damaged of ['', 'null', '{}', text.slice(0, -9), text.replace('":1,', '":2,')]) {
+	for (const damaged of ['', 'null', '{}', text.slice(0, -9), text.replace('":2,', '":1,')]) {
 		fs.writeFileSync(file, damaged);
 		assert.deepEqual(passed(), [], damaged.slice(0, 40));
 	}
@@ -140,7 +158,7 @@ test('a damaged, foreign or older record proves nothing, and the next one replac
 });
 
 test('the earlier commits of this host are handed over, the newest first', (t) => {
-	const { repo, head, open } = verified(t);
+	const { repo, base, head, open } = verified(t);
 	open().record('js', ['one']);
 	const at = (files, now, options = {}) => {
 		const commit = repo.commit(files);
@@ -169,8 +187,8 @@ test('the earlier commits of this host are handed over, the newest first', (t) =
 	const files = ['a.txt', 'b.txt'];
 	assert.deepEqual(seen, [
 		[
-			{ commit: newer, units: { js: [{ files, units: [newer.slice(0, 7)] }] } },
-			{ commit: head, units: { js: [{ files, units: ['one'] }] } }
+			{ commit: newer, units: { js: [{ start: base, files, units: [newer.slice(0, 7)] }] } },
+			{ commit: head, units: { js: [{ start: base, files, units: ['one'] }] } }
 		]
 	]);
 	assert.ok(!JSON.stringify(seen).includes(old));

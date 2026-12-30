@@ -29,9 +29,11 @@ const MAX_EARLIER = 5;
  * @param {(commit: string) => string[]|null} options.changedSince Files that differ
  *   from a commit, or null when this checkout does not have it.
  * @param {(commit: string, files: string[]) => (gate: string, unit: string) => boolean} options.reached
+ * @param {(gate: string, unit: string) => boolean} [options.isBound] Whether a unit looks at
+ *   the changed files alone; every one does unless told otherwise.
  * @returns {(gate: string, units: string[]) => Map<string, string>} Unit to commit.
  */
-function createCarrier({ earlier, files, changedSince, reached }) {
+function createCarrier({ earlier, files, changedSince, reached, isBound = () => true }) {
 	const candidates = earlier.slice(0, MAX_EARLIER).map(({ commit, units }) => {
 		let judged = null;
 		const judge = () => {
@@ -50,11 +52,12 @@ function createCarrier({ earlier, files, changedSince, reached }) {
 				const kept = open.filter((unit) => entry.units.includes(unit));
 				if (kept.length === 0) continue;
 				const { changed, isReached } = judge();
-				// Some checks look at the changed files only: every file asked about
-				// was in that run, or has changed since and selects what reads it.
+				// For a unit bound to the changed files, every file asked about was in
+				// that run, or has changed since and selects what reads it.
 				const seen = new Set([...entry.files, ...(changed ?? [])]);
-				if (!files.every((file) => seen.has(file))) continue;
-				for (const unit of kept) if (!isReached(gate, unit)) found.set(unit, commit);
+				const isSeen = files.every((file) => seen.has(file));
+				for (const unit of kept)
+					if ((isSeen || !isBound(gate, unit)) && !isReached(gate, unit)) found.set(unit, commit);
 			}
 		}
 		return found;

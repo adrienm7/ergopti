@@ -75,6 +75,9 @@ function runPlanner(t, args, change = {}) {
 		if (command !== 'npm') throw new Error(`unexpected program ${command}`);
 		const [, script, , ...extra] = given;
 		started.push({ script, given, extra, options });
+		// The planner keeps the journal of a red for its reader; this test has none.
+		const journal = options.env?.RUNNER_TEMP;
+		if (journal) t.after(() => fs.rmSync(journal, { recursive: true, force: true }));
 		return { status: 0, signal: null, ...npm(script, extra, options) };
 	};
 	const planner = loadPlanner({

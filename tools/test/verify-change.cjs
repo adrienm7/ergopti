@@ -1571,6 +1571,13 @@ function runJsChecks(script, extra = []) {
 	return { ...runNpm(script, extra, { RUNNER_TEMP: journal }), journal };
 }
 
+/** Deletes a journal once read, unless it holds the output of a red the log points at. */
+function dropGreenJournal({ journal }) {
+	if (!journal) return;
+	const { red, complete } = Verdict.checksFromJournals(journal);
+	if (complete && red.length === 0) fs.rmSync(journal, { recursive: true });
+}
+
 function runGate(gate, info = {}) {
 	const spec = GATE_COMMANDS[gate];
 	// Fail loudly instead of reporting a pass for a gate nobody wired up.
@@ -1875,15 +1882,17 @@ function main(args) {
 						runGateIn
 					});
 		// --fresh runs again what already passed here; a full audit always does.
-		const evidence =
-			all || args.includes('--fresh')
-				? null
-				: Evidence.openEvidence({
-						root: REPO_ROOT,
-						range,
-						files,
-						carrierOf: (earlier) => createCarrier({ earlier, files, ...carriedSelection() })
-					});
+		const isKept = !all && !args.includes('--fresh');
+		const since = isKept ? carriedSelection() : null;
+		const evidence = isKept
+			? Evidence.openEvidence({
+					root: REPO_ROOT,
+					range,
+					files,
+					isBound: since.isBound,
+					carrierOf: (earlier) => createCarrier({ earlier, files, ...since })
+				})
+			: null;
 		const run = (selected) =>
 			runGates(selected, changeGates, diagnose, openBaseline(), evidence, vouched);
 		const outcome = runStaticFirst(gates, {
@@ -1901,6 +1910,7 @@ const carriedSelection = () =>
 		checks: loadFeatureContext().inventory.checks,
 		sourcesOf: checkSources,
 		ownerOf: (gate) => GATE_COMMANDS[gate]?.coveredBy,
+		readFile: readTracked,
 		changedFiles,
 		diffTextReader,
 		selectGates,
@@ -2058,6 +2068,7 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 				outputs = new Map([...outputs, ...outputsOf(again.journal, REPO_ROOT)]);
 				// A re-run that stopped before a check says nothing for it.
 				const { passed } = Verdict.checksFromJournals(again.journal);
+				dropGreenJournal(again);
 				return ids.filter((id) => !passed.includes(id));
 			},
 			baseline: (ids) => {
@@ -2223,7 +2234,9 @@ function runGates(selected, changeGates, diagnose, baseline, evidence, vouched) 
 		header(gate, info);
 		const started = Date.now();
 		const res = runGate(gate, info);
-		if (!record(gate, judge(gate, info, res), started)) return interrupted();
+		const isRunning = record(gate, judge(gate, info, res), started);
+		dropGreenJournal(res);
+		if (!isRunning) return interrupted();
 	}
 	if (background.size === 0) return finish();
 	return (async () => {

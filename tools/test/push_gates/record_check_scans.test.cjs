@@ -23,6 +23,8 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 
 const COMMAND = path.join(__dirname, '..', 'record-check-scans.cjs');
 const DOUBLE = path.join(__dirname, 'helpers', 'recorder_double.cjs');
+// Asks for the module alone, not for its command.
+const LOADED = Symbol('loaded');
 const TESTS = repoPaths.rel('tools.test');
 const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 
@@ -73,7 +75,9 @@ function record(t, scenario, ...args) {
 	};
 	fs.writeFileSync(file, JSON.stringify(whole));
 	fs.writeFileSync(whole.log, '');
-	const done = spawnSync(process.execPath, ['--require', DOUBLE, COMMAND, ...args], {
+	const program =
+		args[0] === LOADED ? ['-e', `require(${JSON.stringify(COMMAND)})`] : [COMMAND, ...args];
+	const done = spawnSync(process.execPath, ['--require', DOUBLE, ...program], {
 		encoding: 'utf8',
 		env: { ...process.env, PUSH_GATES_SCENARIO: file, TMPDIR: own, TEMP: own }
 	});
@@ -260,4 +264,13 @@ test('a host without strace is told so, and nothing is written', (t) => {
 	assert.equal(status, 1);
 	assert.match(errors, /strace is needed to observe the checks on Linux\.[^]*cause[^]*ENOENT/);
 	assert.equal(written, null);
+});
+
+test('loading the recorder records nothing', (t) => {
+	const { status, said, written, started } = record(
+		t,
+		{ checks: [check('one')], runs: { one: { strace: {} } } },
+		LOADED
+	);
+	assert.deepEqual([status, said, written, started], [0, '', null, []]);
 });

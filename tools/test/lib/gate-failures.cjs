@@ -142,7 +142,7 @@ const READERS = Object.freeze({
 function failuresOf(gate, text) {
 	const read = Object.hasOwn(READERS, gate) ? READERS[gate] : null;
 	if (!read || !text) return { names: [], hidden: UNREADABLE };
-	const { names, hidden } = read(stripVTControlCharacters(text).replace(/\r\n/g, '\n'));
+	const { names, hidden } = read(stripVTControlCharacters(text));
 	// The same name twice is two failures: the base may have only one of them.
 	const seen = new Map();
 	const numbered = names.map((name) => {

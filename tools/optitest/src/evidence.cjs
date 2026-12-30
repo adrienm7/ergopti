@@ -10,11 +10,12 @@
  * FEATURES & RATIONALE:
  * 1. A unit is the smallest thing a group reports on its own: a check, a test file, or
  *    a whole group that has no parts. Only one that ran and passed is recorded.
- * 2. The key of a pass is the commit, the commit the integration ref names (some checks
- *    read the history between them) and the host. It is read and written only while
+ * 2. The key of a pass is the commit and the host. It is read and written only while
  *    that commit is checked out with a clean tree.
- * 3. A pass holds for a change whose files were all in the verified one: some checks
- *    look at the changed files alone.
+ * 3. The content of a commit is all most units look at: their pass holds whatever the
+ *    range, so the same commit pushed to a second branch runs none of them again. A
+ *    unit bound to its range (it looks at the changed files alone, or at the history
+ *    from the integration ref) holds for no more files and the same start alone.
  * 4. The host is its platform, runtime, user and every PATH folder with its
  *    modification time: installing or removing a tool starts afresh. The folders Git
  *    and npm add around a hook or a script are no part of it.
@@ -34,7 +35,7 @@ const { isolatedGitEnvironment } = require('./git_environment.cjs');
 const { NAME } = require('./identity.cjs');
 
 const STORE_NAME = `${NAME}-evidence`;
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 const MAX_AGE_MS = 24 * 60 * 60 * 1000;
 // Commits kept per repository; the least recently written go first.
 const MAX_RECORDS = 50;
@@ -167,6 +168,8 @@ function writeRecord(file, record) {
  *   checks read the history between it and the commit.
  * @param {() => number} [options.now] Clock seam.
  * @param {string} [options.host] Host seam.
+ * @param {(gate: string, unit: string) => boolean} [options.isBound] Whether a unit looks at
+ *   the range (rationale 3); every one does unless told otherwise.
  * @param {(earlier: object[]) => (gate: string, units: string[]) => Map<string, string>}
  *   [options.carrierOf] What of the earlier commits still holds (createCarrier).
  * @returns {{passed: (gate: string) => Set<string>,
@@ -180,6 +183,7 @@ function openEvidence({
 	integration,
 	now = Date.now,
 	host = hostFingerprint(),
+	isBound = () => true,
 	carrierOf = () => () => new Map()
 }) {
 	const head = range?.split(/\.{2,3}/)[1];
@@ -190,9 +194,9 @@ function openEvidence({
 	if (!isClean()) return null;
 	const key = {
 		commit: git(root, ['rev-parse', 'HEAD']),
-		integration: git(root, ['for-each-ref', '--format=%(objectname)', integration]),
 		host
 	};
+	const start = git(root, ['for-each-ref', '--format=%(objectname)', integration]);
 	const file = path.join(storeFolder(root), `${key.commit}.json`);
 	const asked = [...files].sort();
 	let carrier = null;
@@ -202,14 +206,14 @@ function openEvidence({
 			carrier ??= carrierOf(earlierRecords(root, key.commit, host, now()));
 			return carrier(gate, units);
 		},
-		/** The units of a gate that passed on this commit for a change holding every file asked. */
+		/** The units of a gate that passed on this commit, as far as rationale 3 lets them hold. */
 		passed(gate) {
 			const { units } = readRecord(file, key, now());
 			const units_ = new Set();
 			for (const entry of units[gate] || []) {
 				const scope = new Set(entry.files);
-				if (asked.every((name) => scope.has(name)))
-					for (const unit of entry.units) units_.add(unit);
+				const isSameRange = entry.start === start && asked.every((name) => scope.has(name));
+				for (const unit of entry.units) if (isSameRange || !isBound(gate, unit)) units_.add(unit);
 			}
 			return units_;
 		},
@@ -218,9 +222,11 @@ function openEvidence({
 			if (units.length === 0 || !isClean()) return;
 			const record = readRecord(file, key, now());
 			const entries = record.units[gate] || [];
-			const same = entries.find((entry) => JSON.stringify(entry.files) === JSON.stringify(asked));
+			const same = entries.find(
+				(entry) => entry.start === start && JSON.stringify(entry.files) === JSON.stringify(asked)
+			);
 			if (same) same.units = [...new Set([...same.units, ...units])].sort();
-			else entries.push({ files: asked, units: [...new Set(units)].sort() });
+			else entries.push({ start, files: asked, units: [...new Set(units)].sort() });
 			record.units[gate] = entries;
 			writeRecord(file, record);
 		}

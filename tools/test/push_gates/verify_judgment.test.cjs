@@ -87,6 +87,21 @@ test('a red whose prerequisite is absent, or that passes alone, is no red of the
 	assert.ok(alone.said.includes('  js: passed when re-run alone: a'));
 });
 
+test('the journal of a green run goes once read, the output of a red stays', (t) => {
+	const kept = ({ started }) =>
+		started.map(({ options }) => fs.existsSync(options.env.RUNNER_TEMP));
+	assert.deepEqual(kept(js(t, [{ status: 0, a: 'PASS', b: 'PASS' }])), [false]);
+	assert.deepEqual(
+		kept(
+			js(t, [
+				{ a: 'FAIL', b: 'PASS' },
+				{ status: 0, a: 'PASS' }
+			])
+		),
+		[true, false]
+	);
+});
+
 /** The capture of a red check, beside its journal. */
 function captured(folder, id, text) {
 	const own = path.join(folder, 'failures', id);
