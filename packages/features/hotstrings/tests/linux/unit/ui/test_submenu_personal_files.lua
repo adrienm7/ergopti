@@ -125,6 +125,20 @@ helpers.describe("personal file controls (linux)", function()
 		end)
 	end
 
+	helpers.it("never takes the opposite switch when the catalogue lacks one, and says so", function()
+		for writer, opposite in pairs({ enable_group = "disable_group", disable_group = "enable_group" }) do
+			World.run(function(world)
+				file(world)
+				world.gates[SOURCE.id] = writer == "disable_group"
+				world.config[writer] = nil
+			end, function(world)
+				helpers.assert_eq(at(rows_of(world), ENABLED).fn(), false)
+				helpers.assert_eq(#Owners.calls(world, opposite), 0)
+				helpers.assert_contains(table.concat(World.logged(world, "error"), "\n"), "the catalogue lacks its method.")
+			end)
+		end
+	end)
+
 	helpers.it("writes the tooltip switch", function()
 		World.run(file, function(world)
 			helpers.assert_eq(at(rows_of(world), TOOLTIP).fn(), true)

@@ -51,6 +51,7 @@ return {
 	"tests.unit.dictionary.test_dictionary_menu_rows_mutation",
 	"tests.unit.dictionary.test_dictionary_settings_mutation",
 	"tests.unit.dictionary.test_dictionary_start_mutation",
+	"tests.unit.dictionary.test_dictionary_words_transaction",
 	"tests.unit.dictionary.test_dictionary_words_in_context",
 	"tests.unit.onboarding.test_answers_mutation",
 	"tests.unit.onboarding.test_bridge_defaults_mutation",
