@@ -173,8 +173,10 @@ function Confirm-LuaHost {
 
 Confirm-LuaHost 'ergopti_lua_export' $Fingerprint
 Confirm-LuaHost 'words_host' $WordFingerprint
-# The words host just built answers what a driver asks and the shared word cases, in its sandbox, as recorded.
-Invoke-LuaExportBuildCommand 'npm' @('run', '--silent', 'test:word-engine-host')
+# The words host just built answers what a driver asks and the shared word cases, in its sandbox, as recorded. It is
+# asked alone: the job that builds the application installs no npm package.
+Invoke-LuaExportBuildCommand 'node' @((Join-Path $RepoRoot 'tools/test/test-word-engine-host.cjs'),
+	'--host', (Join-Path $BuildRoot 'words_host.exe'), '--host-alone')
 if ($Publish) {
 	$Vendor = Join-Path $RepoRoot 'apps\ergoptia\src\windows\vendor'
 	foreach ($Name in @('ergopti_lua_export', 'words_host')) {

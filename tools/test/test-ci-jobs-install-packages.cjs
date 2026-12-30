@@ -6,6 +6,11 @@
  * runner needed none; a shared helper then started to read a TOML file through
  * smol-toml, the job stopped at once on GitHub and the whole Windows lane, which
  * waits for it, was skipped. Everywhere else node_modules hides such a miss.
+ *
+ * What a job starts is followed to the end: through the shared actions, the shell
+ * and PowerShell scripts of the repository, and the npm scripts. The build of the
+ * Windows application stopped on the same package two levels down, in a check that
+ * a build script of a shared action started with `npm run`.
  */
 'use strict';
 
@@ -20,7 +25,12 @@ const WORKFLOWS = rel('github.workflows');
 // Only a require at the start of a line runs when the module loads: one inside a
 // function belongs to a path the job may never take.
 const LOADED = /^(?:const |let |var |\}|require\()?[^\t\n]*?\brequire\(\s*['"]([^'"]+)['"]\s*\)/gm;
-const STARTED = /\bnode\s+(?:--[\w-]+(?:=\S+)?\s+)*(?:\.\/)?(tools\/[\w./-]+\.cjs)\b/g;
+// Straight in a command, or as PowerShell and shell scripts name it from the root they found.
+const STARTED = /\bnode['"]?\s[^|;&]*?\b(tools[\\/][\w.\\/-]+\.cjs)\b/g;
+const ACTION = /^\s*(?:- )?uses:\s*['"]?\.\/(\.github\/actions\/[\w.-]+)\/?['"]?\s*$/;
+const SCRIPT = /\b(tools[\\/][\w.\\/-]+\.(?:ps1|sh))\b/g;
+const NPM_SCRIPT =
+	/\bnpm['"]?\s+(?:@\()?['"]?run(?:['"]?,?\s+['"]?--?[\w-]+)*['"]?,?\s+['"]?([\w:.-]+)/g;
 
 const manifest = JSON.parse(fs.readFileSync(path.join(pipeline.ROOT, 'package.json'), 'utf8'));
 // The declared packages, so that Lua or fixture text quoted in a script is not
@@ -62,6 +72,34 @@ function packagesOf(file) {
 }
 
 /**
+ * The commands of a text in the order they run, with those of every action, script and npm script it starts.
+ * @param {string} text A job, an action, a script or a command.
+ * @param {string[]} [within] The files and npm scripts that led here, so that none is read inside itself.
+ * @returns {string[]} The lines.
+ */
+function commandsOf(text, within = []) {
+	const inside = (name, read) =>
+		within.includes(name) ? [] : commandsOf(read(), [...within, name]);
+	const fileText = (file) => () => fs.readFileSync(path.join(pipeline.ROOT, file), 'utf8');
+	return text.split('\n').flatMap((line) => {
+		if (line.trimStart().startsWith('#')) return [];
+		const action = ACTION.exec(line);
+		if (action) return inside(action[1], fileText(`${action[1]}/action.yml`));
+		const scripts = [...line.matchAll(SCRIPT)]
+			.map(([, script]) => script.replaceAll('\\', '/'))
+			.filter((script) => fs.existsSync(path.join(pipeline.ROOT, script)));
+		const named = [...line.matchAll(NPM_SCRIPT)]
+			.map(([, name]) => name)
+			.filter((name) => manifest.scripts[name]);
+		return [
+			line,
+			...scripts.flatMap((script) => inside(script, fileText(script))),
+			...named.flatMap((name) => inside(`npm run ${name}`, () => manifest.scripts[name]))
+		];
+	});
+}
+
+/**
  * The scripts of one job that need a package before any `npm ci` ran.
  * @param {string} body The job's text.
  * @returns {string[]} One sentence per script.
@@ -69,12 +107,11 @@ function packagesOf(file) {
 function missingInstallations(body) {
 	const problems = [];
 	let installed = false;
-	for (const line of body.split('\n')) {
-		if (line.trimStart().startsWith('#')) continue;
+	for (const line of commandsOf(body)) {
 		if (/\bnpm ci\b/.test(line)) installed = true;
 		if (installed) continue;
 		for (const [, script] of line.matchAll(STARTED)) {
-			const file = path.join(pipeline.ROOT, script);
+			const file = path.join(pipeline.ROOT, script.replaceAll('\\', '/'));
 			if (!fs.existsSync(file)) continue;
 			for (const [name, owner] of packagesOf(file))
 				problems.push(`${script} loads ${name} (from ${owner})`);
@@ -91,7 +128,7 @@ for (const name of fs.readdirSync(path.join(pipeline.ROOT, WORKFLOWS))) {
 	const source = fs.readFileSync(path.join(pipeline.ROOT, workflow), 'utf8');
 	for (const job of pipeline.jobsOfText(source, workflow)) {
 		const body = Array.isArray(job.body) ? job.body.join('\n') : String(job.body);
-		scripts += [...body.matchAll(STARTED)].length;
+		scripts += [...commandsOf(body).join('\n').matchAll(STARTED)].length;
 		for (const problem of missingInstallations(body))
 			problems.push(`${workflow}, job ${job.id}: ${problem} without an npm ci before it`);
 	}
@@ -102,5 +139,16 @@ assert.deepEqual(problems, [], problems.join('\n'));
 const load = `      - run: node ${rel('tools.test')}/run-ahk-wine-suite.cjs --load-check`;
 assert.match(missingInstallations(load).join('\n'), /smol-toml/, 'the original miss is seen');
 assert.deepEqual(missingInstallations(`      - run: npm ci\n${load}`), []);
+const powershell = `Invoke 'node' @((Join-Path $Root '${rel('tools.test')}/run-ahk-wine-suite.cjs'), '--load-check')`;
+assert.match(
+	missingInstallations(powershell).join('\n'),
+	/smol-toml/,
+	'a PowerShell start is seen'
+);
+assert.match(
+	missingInstallations(`Invoke 'npm' @('run', '--silent', 'test:config-schema')`).join('\n'),
+	/ loads /,
+	'an npm script started by PowerShell is followed'
+);
 
 console.log(`[OK] CI jobs install the packages their scripts load: ${scripts} starts checked.`);
