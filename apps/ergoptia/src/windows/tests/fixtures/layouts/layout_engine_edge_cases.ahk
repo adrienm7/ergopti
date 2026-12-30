@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Layout Engine Edge Cases
 ; DESCRIPTION:
-; The loaded table in full, the selection probe when its context moves under it,
-; and the arguments the wrappers pass on.
+; The loaded table in full, the number-row keys, the selection probe when its
+; context moves under it, and the arguments the wrappers pass on.
 ; ==============================================================================
 
 
@@ -51,6 +51,45 @@ _LE_edge_digit_keys() {
 		Sleep(10)
 	Eq(Expected, Join(_Digits), "each static digit variant sends its own digit")
 }
+
+; Presses real keys, bare then under Shift, and gives what each one did.
+_LE_RowPress(Codes, Setup) {
+	global _Digits, _RowMode, _RowOwned, _RowEdges, _RowKana
+	_Digits := [], _RowMode := Setup.mode
+	_RowOwned := Setup.HasOwnProp("owned"), _RowEdges := Setup.HasOwnProp("edges"), _RowKana := Setup.HasOwnProp("kana")
+	SendLevel(3)
+	for Code in Codes
+		SendInput("{" . Code . "}{LShift down}{" . Code . "}{LShift up}")
+	Started := A_TickCount
+	while _Digits.Length < Codes.Length * 2 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
+		Sleep(10)
+	return Join(_Digits)
+}
+
+_LE_edge_symbols_first() {
+	Codes := ["sc002", "sc003", "sc004", "sc005", "sc006", "sc007", "sc008", "sc009", "sc00a", "sc00b"]
+	Expected := ""
+	for Code in Codes
+		Expected .= (A_Index > 1 ? "|" : "") . "symbol " . StrUpper(SubStr(Code, 3)) . "|symbol " . StrUpper(SubStr(Code, 3)) . "+"
+	Eq(Expected, _LE_RowPress(Codes, {mode: "symbols"}), "each digit key sends its own symbols-first level")
+	for Setup in [{mode: "symbols", owned: 1}, {mode: "symbols", kana: 1}, {mode: "native"}]
+		Eq("layout SC002|layout +SC002", _LE_RowPress(["sc002"], Setup), "the layout keeps its own level, case " . A_Index)
+}
+
+_LE_edge_row_edges() {
+	Codes := ["sc029", "sc00c", "sc00d"]
+	Expected := "edge 029|edge 029+|edge 00C|edge 00C+|edge 00D|edge 00D+"
+	for Mode in ["symbols", "digits"]
+		Eq(Expected, _LE_RowPress(Codes, {mode: Mode, edges: 1}), "the edge keys swap their levels: " . Mode)
+	for Setup in [{mode: "digits"}, {mode: "digits", edges: 1, kana: 1}, {mode: "native", edges: 1}]
+		Eq("layout SC00C|layout +SC00C", _LE_RowPress(["sc00c"], Setup), "the layout keeps its own level, case " . A_Index)
+}
+
+; What the layout would type itself, caught here so that no key reaches the host.
+sc002::
++sc002::
+sc00c::
++sc00c:: _Digits.Push("layout " . A_ThisHotkey)
 
 _LE_edge_plain_remap() {
 	global _Asked := []

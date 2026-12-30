@@ -29,6 +29,8 @@ _LEE_Source(Variant := "") {
 for _LEE_Row in [
 	["load", "", "loading registers exactly the variants of the tables"],
 	["digit_keys", "", "each static digit variant sends its own digit"],
+	["symbols_first", "", "each symbols-first key sends its own level, or leaves it to the layout"],
+	["row_edges", "", "each reordered edge key sends its own level, or leaves it to the layout"],
 	["plain_remap", "", "a plain key asks for no accented letter"],
 	["criterion_default", "", "a roll criterion asked without a name passes none on"],
 	["replies", "", "a reply without text or pattern publishes nothing"],
