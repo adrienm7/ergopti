@@ -1360,7 +1360,11 @@ local function render(source, scan, before, after)
 				placed[record.section][record.key] = true
 				if now ~= before.sections[record.section][record.key] then
 					local indent = lines[record.first].text:match("^(%s*)") or ""
-					replaced[record.first] = indent .. record.key .. " = " .. value_text(now)
+					-- A comment beside a changed setting explains the value that leaves. The one
+					-- beside the version names the key: the stamp keeps it.
+					local comment = record.section == M.META_SECTION and record.key == M.VERSION_KEY
+						and RecordScanner.trailing_comment(lines, record.first, record.last) or ""
+					replaced[record.first] = indent .. record.key .. " = " .. value_text(now) .. comment
 					for index = record.first + 1, record.last do dropped[index] = true end
 				end
 			end
