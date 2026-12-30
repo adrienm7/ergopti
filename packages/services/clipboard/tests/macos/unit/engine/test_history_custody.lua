@@ -48,6 +48,20 @@ local function restart(world)
 	return Owner
 end
 
+--- The text of one source of the launcher.
+local function launcher(name)
+	local sources = helpers.driver_root() .. "launcher/Sources/"
+	for target in lfs.dir(sources) do
+		local file = io.open(sources .. target .. "/" .. name, "rb")
+		if file then
+			local text = file:read("a")
+			file:close()
+			return text
+		end
+	end
+	error("no source of the launcher is named " .. name)
+end
+
 --- The file of the only picture.
 local function sealed_path(world)
 	for path in pairs(World.files_under(world.home)) do
@@ -205,5 +219,33 @@ helpers.describe("a clipboard history that cannot be read or kept on macOS", fun
 				helpers.assert_true(not covered(root), root .. " would carry the history away")
 			end
 		end)
+	end)
+end)
+
+helpers.describe("clipboard history on macOS: the uninstall that erases everything", function()
+	helpers.it("goes with the application when the uninstall erases everything", function()
+		with_history(function(world, Owner)
+			local folder, held = Owner.folder(), false
+			local erased = require("menu.ui.transactions.uninstall").data_locations({
+				get_config_dir = function() return world.home .. "/config" end,
+				get_logs_dir = function() return world.home .. "/logs" end,
+				cache_dir = function() return world.home .. "/cache" end,
+			}, world.home).folders
+			for _, root in ipairs(erased) do held = held or folder:sub(1, #root + 1) == root .. "/" end
+			helpers.assert_true(held, "its files are in a folder that is erased")
+		end)
+	end)
+
+	helpers.it("erases the entry of its key", function()
+		with_history(function(world, Owner)
+			helpers.assert_not_nil(world.keys[Owner.KEY_ENTRY], "control: the key is in the Keychain")
+		end)
+		-- The launcher keeps every entry under one service, by account; the uninstall
+		-- names the service alone, so no account is left.
+		local kept = launcher("KeychainTokenWorker.swift"):match("func query%(account: String%).-\n\t}")
+		helpers.assert_contains(kept, "kSecAttrService: kKeychainTokenService")
+		local deleted = launcher("UninstallWorker.swift"):match("SecItemDelete%(%[(.-)%]")
+		helpers.assert_contains(deleted, "kSecAttrService: kKeychainTokenService")
+		helpers.assert_nil(deleted:find("kSecAttrAccount", 1, true), "an account would leave the others behind")
 	end)
 end)

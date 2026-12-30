@@ -118,6 +118,13 @@ _ClipboardHistory_Write(Path, Value) {
 ; ============================
 
 /**
+ * The folder of the history: in the application's own folder of this computer,
+ * which « erase everything » at the uninstall removes whole, the key included.
+ * @returns {String}
+ */
+ClipboardHistory_Folder() => AppFoldersRoot() . Identifiers.ClipboardHistory.STORE
+
+/**
  * Opens the history. A second start is a defect of the caller.
  * @param {Object} Ports ClipboardHistoryService's, the real store by default.
  */
@@ -130,7 +137,7 @@ ClipboardHistory_Start(Ports := 0) {
 	Runtime.RulesJson := FSReadStrict(_SharedDir . "\clipboard\clipboard.json")
 	Chosen := ClipboardHistory_ReadSettings(_ClipboardHistory_Setting)
 	Runtime.Clean := Chosen["clean"]
-	Service := ClipboardHistoryService(IsObject(Ports) ? Ports : ClipboardStore(AppFoldersRoot() . Identifiers.ClipboardHistory.STORE),
+	Service := ClipboardHistoryService(IsObject(Ports) ? Ports : ClipboardStore(ClipboardHistory_Folder()),
 		JsonParse(Runtime.RulesJson), Chosen["enabled"], Chosen["settings"])
 	Service.ChangedFn := ClipboardHistory_MenuStale
 	Runtime.Service := Service, Runtime.Watcher := ClipboardWatcher(Service)
