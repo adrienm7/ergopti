@@ -16,3 +16,10 @@ extension sigaction {
 	}
 }
 extension timeval { init(tv_sec: Int, tv_usec: Int32) { self.init(tv_sec: tv_sec, tv_usec: Int(tv_usec)) } }
+
+/// The launcher's module gives these two names as well (module/NativeFieldNames.swift). Swift 6.1
+/// misses them in some batches of the test target, by the number of its files: it needs its own.
+extension stat {
+	var st_mtimespec: timespec { get { st_mtim } set { st_mtim = newValue } }
+	var st_ctimespec: timespec { get { st_ctim } set { st_ctim = newValue } }
+}
