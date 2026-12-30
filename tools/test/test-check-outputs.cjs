@@ -120,7 +120,7 @@ function redRun(id, text, receipt = {}) {
 	fs.mkdirSync(folder, { recursive: true });
 	fs.writeFileSync(
 		path.join(directory, 'run', 'timings.ndjson'),
-		`${JSON.stringify({ type: 'result', check_id: id, status: 'FAIL' })}\n`
+		`${JSON.stringify({ type: 'result', check_id: id, status: 'FAIL' })}\n${JSON.stringify({ type: 'complete' })}\n`
 	);
 	fs.writeFileSync(path.join(folder, 'stdout.txt'), text);
 	fs.writeFileSync(path.join(folder, 'stderr.txt'), '');

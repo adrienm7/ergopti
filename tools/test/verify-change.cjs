@@ -2110,9 +2110,10 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 	if (res.wine)
 		verdict = WineGate.judge(gate, GATE_COMMANDS[gate].wine, res.wine, REPO_ROOT, baseline.wine);
 	else if (JS_GATES.has(gate) && res.journal) {
-		const red = Verdict.redChecksFromJournals(res.journal);
-		// A red run that names no red check failed outside any check: it blocks.
-		if (red.length === 0) return res;
+		const { red, complete } = Verdict.checksFromJournals(res.journal);
+		// A red run that names no red check failed outside any check, and one cut short
+		// left checks it never started: excusing the reds it names would hide those.
+		if (red.length === 0 || !complete) return res;
 		const { inventory } = loadFeatureContext();
 		const { changedFiles = () => [] } = baseline;
 		let outputs = outputsOf(res.journal, REPO_ROOT);

@@ -80,3 +80,10 @@ test('a re-run that died before the check excuses nothing', (t) => {
 	assert.equal(second.judged.preExisting, undefined, 'the check after it never started');
 	assert.equal(second.judged.status, 1);
 });
+
+test('a run that died after its first red leaves checks unrun: it blocks', (t) => {
+	const cut = judge(t, [failed(ID)], { status: 0, rows: [passed(ID), END] });
+	assert.equal(cut.judged.preExisting, undefined);
+	assert.equal(cut.judged.status, 1);
+	assert.deepEqual(cut.asked, [], 'nothing it says is compared');
+});
