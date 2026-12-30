@@ -9,7 +9,8 @@
  * 1. inside every folder that has a module.json, only the template's folders
  *    and files exist, src/ and tests/ hold only the platform folders, each
  *    tests/<platform>/ only unit/, integration/ and e2e/, and no folder is
- *    named core (the shared folder is always common); beside the template's
+ *    named core (the shared folder is always common), except in the application
+ *    that holds the drivers (section 9.13); beside the template's
  *    files, a module root may hold its tool configuration (tsconfig.json and
  *    <tool>.config.<js|cjs|mjs|ts>, the mutation config of section 9.9
  *    included), and an independent project its own package-lock.json;
@@ -96,6 +97,12 @@ const TEST_LEVELS = Object.freeze(['unit', 'integration', 'e2e']);
 /** The name the shared folder must never take (maintainer correction, 2026-12-18). */
 const FORBIDDEN_SHARED_NAME = 'core';
 
+/**
+ * The one module that has a folder of that name: the application's logger, files, processes
+ * and start, which section 9.13 keeps in it. It is not the shared folder, which stays common.
+ */
+const CORE_HOLDER = repoPaths.rel('ergoptia.shared').split('/').slice(0, -2).join('/');
+
 /** The folders the repository root holds once the restructure is done, besides the path roots. */
 const ROOT_FOLDERS = Object.freeze([APPS_DIR, 'manifest']);
 
@@ -180,6 +187,7 @@ function checkModule(files, module, problems, independent) {
 	for (const side of checkFolder(files, `${dir}/tests`, SIDE_DIRS, [], problems))
 		if (SIDE_DIRS.includes(side))
 			checkFolder(files, `${dir}/tests/${side}`, TEST_LEVELS, [], problems);
+	if (dir === CORE_HOLDER) return;
 	const seen = new Set();
 	for (const f of files) {
 		const parts = f.slice(dir.length + 1).split('/');
@@ -325,6 +333,7 @@ module.exports = Object.freeze({
 	ROOT_FILES,
 	CATALOG_DIRS,
 	CATALOG_FILES,
+	CORE_HOLDER,
 	SIDE_DIRS,
 	TEST_LEVELS,
 	childrenOf,

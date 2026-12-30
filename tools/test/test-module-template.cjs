@@ -85,6 +85,8 @@ function selfTest() {
 		assert.deepEqual(impureCalls(file, good), [], `${file}: accepted: ${good}`);
 	}
 
+	pagesTest();
+
 	const module = {
 		dir: 'm',
 		platforms: {
@@ -152,6 +154,20 @@ function selfTest() {
 		'a public file keeps its URL, and nothing else is forgiven'
 	);
 	programsTest(module, { sound, read, engine });
+}
+
+/** Proves that a window of the application may call the browser, and nothing else. */
+function pagesTest() {
+	const { impureCalls } = template;
+	const [pages, elsewhere] = ['ui/x/page.js', 'menu/x/page.js'].map((at) =>
+		repoPaths.rel('ergoptia.shared', at)
+	);
+	const [call] = impureCalls(elsewhere, "document.title = 'x';");
+	assert.equal(call, 'browser page call', 'common code outside the windows');
+	assert.deepEqual(impureCalls(pages, "document.title = 'x';"), [], 'a window is a page');
+	assert.deepEqual(impureCalls(pages, "require('node:fs'); document.title = 'x';"), [
+		'Node system module'
+	]);
 }
 
 /**

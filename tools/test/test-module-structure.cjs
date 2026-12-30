@@ -178,6 +178,12 @@ refuses(
 	[`${FEATURE}/src/macos/core/x.lua`],
 	/zz\/src\/macos\/core\/: a shared folder is named common/
 );
+// The application that holds the drivers keeps its core folders; another application does not.
+const app = (dir) => [[`${dir}/src/macos/core/x.lua`], [{ dir, kind: 'app' }]];
+assert.equal(repoPaths.rel('ergoptia.shared'), `${structure.CORE_HOLDER}/src/common`);
+assert.deepEqual(check(...app(structure.CORE_HOLDER)), []);
+const [labCore, labModule] = app(repoPaths.rel('lab'));
+refuses(labCore, /src\/macos\/core\/: a shared folder is named common/, labModule);
 
 // Repository layout and the legacy list.
 refuses(['scratch/x.txt'], /scratch\/: unknown folder at the repository root/);

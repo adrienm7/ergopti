@@ -11,7 +11,8 @@
  *
  * RULES:
  * 1. purity: the common code makes no OS or browser call. The platform side hands
- *    in its file reader, clock and page, so one common file runs everywhere.
+ *    in its file reader, clock and page, so one common file runs everywhere. A
+ *    window of the application is a page, so it may call the browser only.
  *    A script module.json lists under `programs` is a process of its own, which
  *    has no caller to hand it anything: rules 1 and 3 leave it out.
  * 2. parity: a platform that module.json excuses with a reason has no folder
@@ -27,6 +28,7 @@
 
 'use strict';
 
+const repoPaths = require('../repo-paths.cjs');
 const { PLATFORMS } = require('./modules.cjs');
 
 /** The name of a folder that holds generated files. */
@@ -38,6 +40,14 @@ const COMMON = 'common';
 const WEB = 'web';
 /** A source file: what an entry file can lead to, unlike a data table. */
 const CODE_FILE = /\.(ahk|c|cjs|js|lua|mjs|py|sh|swift|ts|tsx|ps1)$/;
+
+/**
+ * The application's windows. Each is a page the three systems load, so its scripts may call the
+ * browser, unlike other common code; a call to Node or to the system is still refused there.
+ */
+const PAGES = `${repoPaths.rel('ergoptia.shared')}/ui/`;
+/** The call a page may make. */
+const PAGE_CALL = 'browser page call';
 
 /** What declares the Swift targets of a module. */
 const SWIFT_PACKAGE = 'Package.swift';
@@ -75,7 +85,7 @@ const IMPURE = Object.freeze([
 			},
 			{ kind: 'process state', pattern: /(?<![\w.])process\.\w+/ },
 			{
-				kind: 'browser page call',
+				kind: PAGE_CALL,
 				pattern: /(?<![\w.])(document\.|localStorage\b|navigator\.|fetch\()/
 			}
 		]
@@ -95,6 +105,13 @@ const IMPURE = Object.freeze([
 ]);
 
 /**
+ * Whether a common source belongs to a window of the application.
+ * @param {string} file Its repository-relative path.
+ * @returns {boolean}
+ */
+const isPage = (file) => file.startsWith(PAGES);
+
+/**
  * The impure calls of one common source, comments left out.
  * @param {string} file Its path, which gives the language.
  * @param {string} text Its text.
@@ -106,7 +123,9 @@ function impureCalls(file, text) {
 	const code = text.replace(language.comment, (_, quoted) =>
 		typeof quoted === 'string' ? quoted : ''
 	);
-	return language.calls.filter(({ pattern }) => pattern.test(code)).map(({ kind }) => kind);
+	return language.calls
+		.filter(({ kind, pattern }) => pattern.test(code) && !(kind === PAGE_CALL && isPage(file)))
+		.map(({ kind }) => kind);
 }
 
 /**
