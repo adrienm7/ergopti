@@ -147,12 +147,6 @@
 				"sites": ["_LAY_NumberRowRuntime"]
 			}
 		},
-		"send_input_api": {
-			"core/ui/adapters/terminal_output_sendinput.ahk": {
-				"reason": "The explicit terminal output primitive types an authenticated prediction through the Win32 SendInput call and checks how many packets it inserted, which Send does not report; every other batch send is Send in the Input mode (TextSender_SendBatch).",
-				"sites": ["_LLM_TerminalOutputPacketNative"]
-			}
-		},
 		"powershell_mentions": {
 			"ai/engine/ollama/install_files_port.ahk": {
 				"reason": "The managed Ollama install runs its bundled file worker under the system PowerShell.",

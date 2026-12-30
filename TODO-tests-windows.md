@@ -762,6 +762,15 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       with an AutoHotkey 2.0.26 access violation (0xc0000005, offset 0xdbbd) while registering the Shift layer, not
       reproduced on 6 further reloads; through a day of reloads, a crash report under `crash_reports\` with that
       offset is sent with the log.
+- [ ] <!-- field-point: start_under_typing --> **A key struck while the driver starts (maintainer decision, 2026-12-29:
+      measure here before any code changes):** AutoHotkey 2.0.26 can die on a key that comes before the first statement
+      (`apps/ergoptia/docs/memory/windows-ahk.md`, `project-ahk-key-before-the-first-statement`). Seen under Wine only.
+      (1) Event Viewer › Windows Logs › Application: count the « Application Error » events of Ergoptia or AutoHotkey, with
+      their exception code and fault offset; `0xc000041d` or `0xc0000005` at offset `0x5f01e` is this fault. (2) In a
+      session where nobody types, reload the driver 1,000 times while a script sends F24 every 15 ms. For each start
+      write whether a driver still runs 10 s later, not its exit code alone. (3) The same 1,000 reloads without the
+      keys. Report the dead starts of both, with the exit codes. No dead start with the keys: leave it for V3.
+      Some: the ~740 hotkeys are created from the script.
 - [ ] <!-- field-point: release_quiet_pc --> **[RELEASE] Before publishing, on a quiet PC with no resident driver:**
       the whole AHK suite, `npm run test:ahk-tray-rows-read-as-text`, every live check including
       `quit-over-a-log-flush`, the JS, macOS and Linux suites, and a Windows field report with a driver.

@@ -432,10 +432,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
       these hotkeys from the script (sure, but it changes every tap-hold file); report it to AutoHotkey and pin the
       repaired version; or let the previous driver start a dead successor again (prepared reload only; the first boot,
       hit on 2026-12-29, stays exposed). Meanwhile: nothing, and the measure on the PC is in TODO-local.md.
-- [ ] **112. Terminal output on Windows: connect it or remove it.** Nothing in the driver calls
-      `terminal_output_custody.ahk`, `terminal_output_preview.ahk` or `terminal_output_sendinput.ahk`; only their
-      tests do. The one SendInput call kept on 2026-12-24 was kept because it types an accepted prediction in a
-      terminal, which it does not do. Kept meanwhile, with their tests.
 - [ ] **113. An apostrophe after a pause and a Backspace stays straight,** on the three systems: type `l`, pause, `a`,
       Backspace, then `'`. The text from before the pause is forgotten. Kept meanwhile.
 - [ ] **114. Owned macOS runtime build:** `remap_runtime_build.py --export-owned` and `--source-controls` always

@@ -46,7 +46,7 @@ _RSH_GroupRules() {
 	AssertEqual("llm-servers", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\ai\servers\test_local_server_join.ahk"))
 	AssertEqual("llm-servers", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\ai\servers\test_local_server_scope_cohort.ahk"))
 	AssertEqual("llm-servers", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\ai\servers\test_ollama_runtime_owner.ahk"))
-	AssertEqual("llm-terminal", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\ai\nav_event_owner\test_terminal_route_metadata.ahk"))
+	AssertEqual("llm", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\ai\test_terminal_route_metadata.ahk"))
 	AssertEqual("llm", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\ai\prediction\test_live_mode.ahk"))
 	AssertEqual("config-transition", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\settings\engine\transition\test_windows_port.ahk"))
 	AssertEqual("config-scope-global", _TestModuleOf("C:\repo\apps\ergoptia\src\windows\tests\unit\settings\engine\scope\test_global_config_scope.ahk"))
@@ -241,8 +241,8 @@ _RSH_DefaultPlanOwner() {
 	Expected := "core`t" . File . "`tfirst`ncore`t" . File . "`tsecond`n"
 	AssertEqual(Expected, _TestBuildPlan(Rows), "the default plan preserves canonical unit classification and order")
 	AssertEqual(Expected, _TestBuildPlan(Rows, 0), "only the declared Integer zero chooses the same canonical owner")
-	; Fifteen unit shards since the layout matrix took its own (7fee3f4bf1).
-	AssertEqual(15, TEST_MODULE_GROUPS.Length, "the E2E owner must not create an empty unit shard")
+	; Fourteen unit shards: the terminal navigation tests joined the rest of the LLM ones.
+	AssertEqual(14, TEST_MODULE_GROUPS.Length, "the E2E owner must not create an empty unit shard")
 	for Unowned in ["unit\new_area\test_x.ahk", "e2e\run_e2e.ahk"] {
 		AssertThrows(_TestModuleOf.Bind("C:\repo\apps\ergoptia\src\windows\tests\" . Unowned))
 		AssertThrows(_TestBuildPlan.Bind([{file: "C:\repo\apps\ergoptia\src\windows\tests\" . Unowned, name: "unknown"}]))
