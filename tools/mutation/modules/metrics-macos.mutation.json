@@ -2942,7 +2942,7 @@
 			"source": "guarded(candidate, function() publish_clock(candidate) end)",
 			"original": "guarded(candidate, function() publish_clock(candidate) end)",
 			"replacement": "do end",
-			"reason": "The end of the task or the return of its start publishes the clock: a completion that comes after the end finds the failure already published."
+			"reason": "Publishing needs both the end of the clock task and the accepted return of its start, and whichever comes last publishes the clock itself unless a stop was asked: a completion before that is too early to publish, one after it finds the clock refused or the session stopping, and a refused start publishes nothing at all."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
@@ -3100,7 +3100,7 @@
 			"source": "guarded(candidate, function() start_clock(candidate) end)",
 			"original": "guarded(candidate, function() start_clock(candidate) end)",
 			"replacement": "do end",
-			"reason": "The end of the task or the return of its start goes on to the clock: a completion that comes after the end finds the failure already published."
+			"reason": "Starting the clock needs both the end of the identity task and the accepted return of its start, and whichever comes last starts it itself unless a stop was asked: a completion before that is too early to start it, one after it finds the identity refused or the session stopping, and a refused start starts no clock at all."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
@@ -8211,25 +8211,18 @@
 			"reason": "The searched word holds no magic character of a Lua pattern."
 		},
 		{
-			"file": "{metrics}/src/macos/engine/journal/id_restarts.lua",
-			"source": "if not batch.is_kept and (self.generation > 1 or is_awaited) then",
-			"original": ">",
-			"replacement": ">=",
-			"reason": "In the first generation nothing came before: the row is looked for among none and stays, as without looking."
-		},
-		{
 			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
 			"source": "guarded(candidate, function() publish_clock(candidate) end)",
 			"original": "publish_clock(candidate)",
 			"replacement": "do end",
-			"reason": "The end of the clock task or the return of its start always publishes the clock too, and publishing waits for both: a completion before them publishes nothing yet, and one after them finds the failure already published."
+			"reason": "Publishing needs both the end of the clock task and the accepted return of its start, and whichever comes last publishes the clock itself unless a stop was asked: a completion before that is too early to publish, one after it finds the clock refused or the session stopping, and a refused start publishes nothing at all."
 		},
 		{
 			"file": "{metrics}/src/macos/engine/capture/physical_capture.lua",
 			"source": "guarded(candidate, function() start_clock(candidate) end)",
 			"original": "start_clock(candidate)",
 			"replacement": "do end",
-			"reason": "The end of the identity task or the return of its start always goes on to the clock too, and the clock waits for both: a completion before them starts nothing yet, and one after them finds the failure already published."
+			"reason": "Starting the clock needs both the end of the identity task and the accepted return of its start, and whichever comes last starts it itself unless a stop was asked: a completion before that is too early to start it, one after it finds the identity refused or the session stopping, and a refused start starts no clock at all."
 		}
 	]
 }

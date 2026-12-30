@@ -53,6 +53,13 @@ helpers.describe("a restarted history with a damaged row", function()
 		helpers.assert_eq({ { world.repair.counts() }, world.highest }, { { 2, 1 }, 3 }, "one repeated row, no second restart")
 	end)
 
+	helpers.it("leaves an old row it need not compare as it is, though one of its columns is named twice", function()
+		local damaged = typed(1, 1, "a"):gsub("ts, app", "ts, ts x, app", 1):gsub("('2026[^']*'), ", "%1, %1, ", 1)
+		local world = Memory.run(ledger(batch(damaged), batch(typed(1, 11, "b"))))
+		helpers.assert_eq({ world.status, world.reason }, { "done" })
+		helpers.assert_true(world.published:find(damaged, 1, true) ~= nil, "the old row keeps every byte")
+	end)
+
 	helpers.it("says that a row could not be read when an old one names a column wrongly", function()
 		local damaged = typed(1, 1, "a"):gsub("app, ", "ap p, ", 1)
 		local world = Memory.run(ledger(batch(damaged), batch(typed(1, 11, "b"))))
