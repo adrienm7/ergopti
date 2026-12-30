@@ -553,7 +553,8 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
 - [ ] **Compiled-module cache on macOS,** to drop if a Mac measures less than 100 ms on its « Boot stage requires »
       lines. It also needs an authenticated cache, since Lua does not verify bytecode and any program of the user can
       write the folder.
-- [ ] **Stickers with any background** need a model of tens of megabytes; look again if Android offers one.
+- [ ] **Stickers with any background** cost too much on Android today, and nothing in size on iOS 17:
+      [study](packages/features/touch-keyboard/docs/stickers.md). Look again if Android offers the cut itself.
 
 ## Maintainer decisions pending
 
