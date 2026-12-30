@@ -191,15 +191,21 @@ text all that the drawing marks.
 
 		table {
 			border-collapse: collapse;
+			font-size: var(--text-small);
 			inline-size: 100%;
 			margin-block-start: 1rem;
-			overflow-wrap: anywhere;
+			overflow-wrap: break-word;
 		}
 
 		:is(th, td) {
 			border-block-end: var(--hairline) solid var(--line);
-			padding: 0.5rem 0.75rem 0.5rem 0;
+			padding: 0.5rem 0;
 			text-align: start;
+		}
+
+		:is(th, td) + td,
+		th + th {
+			padding-inline-start: 0.5rem;
 		}
 
 		tbody th {

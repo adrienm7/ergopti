@@ -67,6 +67,7 @@
 	@layer page {
 		.guide {
 			margin-block-start: var(--gap-large);
+			max-inline-size: 38rem;
 		}
 
 		.signs {
