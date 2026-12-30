@@ -217,13 +217,19 @@ class ShellLane {
 				timedOut = true;
 				stop();
 			}, timeoutMs);
+			// A run that is interrupted must not leave a mutant looping on the machine.
+			process.once('exit', stop);
+			const settle = () => {
+				clearTimeout(timer);
+				process.off('exit', stop);
+			};
 			// Nothing started: the time limit must not fire on a process that never was.
 			child.on('error', (error) => {
-				clearTimeout(timer);
+				settle();
 				reject(error);
 			});
 			child.on('exit', (status) => {
-				clearTimeout(timer);
+				settle();
 				stop();
 				resolve({ status, timedOut, ms: Date.now() - started });
 			});
