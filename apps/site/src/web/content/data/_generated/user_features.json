@@ -9242,12 +9242,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "impossible",
-					"reason": {
-						"en": "A phone lets no keyboard act on its other applications.",
-						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-physical-shortcuts",
 					"note": null
 				},
 				"ios": {
@@ -9670,6 +9667,92 @@
 			}
 		},
 		{
+			"id": "phone-workflows",
+			"module": "packages/features/touch-keyboard",
+			"category": "control",
+			"importance": 2,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "workflows",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "workflows",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "workflows",
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "impossible",
+					"reason": {
+						"en": "A phone lets no keyboard act on its other applications.",
+						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Several steps in one gesture",
+					"summary": "Write, wait, copy, open an application, repeat: the steps follow one another from a gesture, a key or a shortcut.",
+					"details": "The steps are chosen from short lists, with conditions if needed. A button of the bar stops everything, and none runs in a password field.",
+					"example": "One slide on a key writes a greeting, the copied name and a signature.",
+					"keywords": [
+						"automation",
+						"macro",
+						"steps",
+						"workflow"
+					]
+				},
+				"fr": {
+					"name": "Plusieurs étapes en un seul geste",
+					"summary": "Écrire, attendre, copier, ouvrir une application, répéter : les étapes s’enchaînent par un geste ou une touche.",
+					"details": "Les étapes se choisissent dans des listes courtes, avec des conditions si besoin. Un bouton de la barre arrête tout, et rien ne se lance dans un mot de passe.",
+					"example": "Un glissé sur une touche écrit un bonjour, le nom copié et une signature.",
+					"keywords": [
+						"automatisation",
+						"macro",
+						"étapes",
+						"workflow"
+					]
+				}
+			}
+		},
+		{
 			"id": "workflows",
 			"module": "packages/features/workflows",
 			"category": "control",
@@ -9700,12 +9783,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "impossible",
-					"reason": {
-						"en": "A phone lets no keyboard act on its other applications.",
-						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-workflows",
 					"note": null
 				},
 				"ios": {
@@ -9867,12 +9947,9 @@
 					"note": null
 				},
 				"android": {
-					"state": "impossible",
-					"reason": {
-						"en": "A phone lets no keyboard act on its other applications.",
-						"fr": "Un téléphone ne laisse aucun clavier agir sur ses autres applications."
-					},
-					"see": null,
+					"state": "other",
+					"reason": null,
+					"see": "phone-physical-shortcuts",
 					"note": null
 				},
 				"ios": {
@@ -12279,16 +12356,6 @@
 					"systems": [
 						"android"
 					]
-				},
-				{
-					"id": "shortcuts",
-					"name": {
-						"en": "Shortcuts to an action",
-						"fr": "Activer"
-					},
-					"systems": [
-						"android"
-					]
 				}
 			],
 			"repeated": {
@@ -12300,7 +12367,7 @@
 				"en": {
 					"name": "A real keyboard too",
 					"summary": "A Bluetooth or USB keyboard types with the same layout.",
-					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Ctrl or Alt with a key can run an action you choose: open an application, write a text, run a workflow. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
+					"details": "Only the bar of suggestions stays on the screen, and a number chooses each one. Each keyboard keeps its own layout. Some layouts can also be given to Android itself, for the games and terminals where no phone keyboard writes.",
 					"keywords": [
 						"bluetooth",
 						"usb",
@@ -12310,7 +12377,7 @@
 				"fr": {
 					"name": "Un vrai clavier aussi",
 					"summary": "Un clavier Bluetooth ou USB écrit avec la même disposition.",
-					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Ctrl ou Alt avec une touche peut lancer une action au choix : ouvrir une application, écrire un texte, lancer un workflow. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
+					"details": "Seule la barre des suggestions reste à l’écran, et un numéro choisit chacune. Chaque clavier garde sa propre disposition. Certaines dispositions se donnent aussi à Android lui-même, pour les jeux et les terminaux où aucun clavier de téléphone n’écrit.",
 					"keywords": [
 						"bluetooth",
 						"usb",
@@ -13624,6 +13691,123 @@
 					"keywords": [
 						"home row",
 						"modificateurs",
+						"bluetooth"
+					]
+				}
+			}
+		},
+		{
+			"id": "phone-physical-shortcuts",
+			"module": "packages/features/touch-keyboard",
+			"category": "hands",
+			"importance": 3,
+			"since": {
+				"android": "0.50.0"
+			},
+			"page": null,
+			"picture": null,
+			"clip": null,
+			"states": {
+				"windows": {
+					"state": "other",
+					"reason": null,
+					"see": "shortcut-sequences",
+					"note": null
+				},
+				"macos": {
+					"state": "other",
+					"reason": null,
+					"see": "shortcut-sequences",
+					"note": null
+				},
+				"linux": {
+					"state": "other",
+					"reason": null,
+					"see": "shortcut-sequences",
+					"note": null
+				},
+				"android": {
+					"state": "done",
+					"reason": null,
+					"see": null,
+					"note": null
+				},
+				"ios": {
+					"state": "impossible",
+					"reason": {
+						"en": "iOS never gives the keys of a computer keyboard to an added keyboard.",
+						"fr": "iOS ne transmet jamais les touches d’un clavier d’ordinateur à un clavier ajouté."
+					},
+					"see": null,
+					"note": null
+				}
+			},
+			"on": {
+				"windows": null,
+				"macos": null,
+				"linux": null,
+				"android": null,
+				"ios": null
+			},
+			"settings": [
+				{
+					"id": "shortcuts",
+					"name": {
+						"en": "Shortcuts to an action",
+						"fr": "Activer"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "sequencesTap",
+					"name": {
+						"en": "Between two quick presses, at most",
+						"fr": "Entre deux appuis rapides, au plus"
+					},
+					"systems": [
+						"android"
+					]
+				},
+				{
+					"id": "sequencesNext",
+					"name": {
+						"en": "Wait for the next key",
+						"fr": "Attendre la touche suivante"
+					},
+					"systems": [
+						"android"
+					]
+				}
+			],
+			"repeated": {
+				"windows": 0,
+				"macos": 0,
+				"linux": 0
+			},
+			"text": {
+				"en": {
+					"name": "Shortcuts of your own, on a phone too",
+					"summary": "On a real keyboard, Ctrl or Alt with a key, a quick double press or keys one after the other run an action.",
+					"details": "It opens an application, writes a text, runs a workflow. Two modifiers pressed and released together count too. While the next key is awaited, the bar shows the keys that can follow. Nothing is set at first.",
+					"example": "Ctrl + K, then S: everything is selected.",
+					"keywords": [
+						"shortcuts",
+						"sequence",
+						"double tap",
+						"bluetooth"
+					]
+				},
+				"fr": {
+					"name": "Des raccourcis personnels, sur téléphone aussi",
+					"summary": "Sur un vrai clavier, Ctrl ou Alt et une touche, un double appui ou une suite de touches lancent une action.",
+					"details": "L’action ouvre une application, écrit un texte, lance un workflow. Deux modificateurs appuyés puis relâchés ensemble comptent aussi. Pendant l’attente, la barre montre les touches qui peuvent suivre. Rien n’est réglé au départ.",
+					"example": "Ctrl + K, puis S : tout est sélectionné.",
+					"keywords": [
+						"raccourcis",
+						"séquence",
+						"double appui",
 						"bluetooth"
 					]
 				}
@@ -16303,11 +16487,13 @@
 						"unbroken-spaces",
 						"coarse-words",
 						"words-of-a-country",
+						"phone-workflows",
 						"typing-statistics",
 						"private-statistics",
 						"speed-display",
 						"unfolded-screen",
 						"phone-home-row",
+						"phone-physical-shortcuts",
 						"phone-two-role-keys",
 						"spoken-keys",
 						"phone-settings-search"

@@ -27,7 +27,7 @@ they share.
 | [**One key, two jobs**](docs/features.md#tap-hold-keys)<br>A key does one thing when tapped, and another when held.                                               | Yes             | Yes             | Yes             | In another form | No              |
 | [**Move and arrange windows**](docs/features.md#window-actions)<br>A key or a gesture puts a window to one side, in a corner or on the other screen.              | Yes             | Yes             | Yes             | Not possible    | Not possible    |
 | [**Touchpad gestures**](docs/features.md#touchpad-gestures)<br>A tap or a swipe with two to five fingers runs the action of your choice.                          | Yes             | Yes             | Yes             | In another form | In another form |
-| [**Shortcuts of your own**](docs/features.md#keyboard-shortcuts)<br>Any action of the app can be given to a shortcut.                                             | Yes             | Yes             | Yes             | Not possible    | Not possible    |
+| [**Shortcuts of your own**](docs/features.md#keyboard-shortcuts)<br>Any action of the app can be given to a shortcut.                                             | Yes             | Yes             | Yes             | In another form | Not possible    |
 | [**AI that finishes the sentence**](docs/features.md#ai-suggestions)<br>After a short pause, a model on the computer suggests the next words.                     | Yes             | Yes             | Yes             | Not yet         | Not yet         |
 | [**Typing statistics**](docs/features.md#typing-statistics)<br>The speed and the mistakes are measured, on the device only.                                       | Yes             | Yes             | Yes             | Yes             | Yes             |
 | [**Any layout, without installing it**](docs/features.md#layout-emulation)<br>Ergopti, BÉPO, Colemak or another layout types at once, over the one of the system. | Yes             | Yes             | Yes             | In another form | In another form |
@@ -36,7 +36,7 @@ they share.
 | [**Themes and colors**](docs/features.md#keyboard-themes)<br>Ready themes, light or dark, change every color at once.                                             | No              | No              | No              | Yes             | Yes             |
 | [**The app in 21 languages**](docs/features.md#interface-languages)<br>Menus, windows and messages speak the language of the system, or another one.              | Yes             | Yes             | Yes             | Not yet         | Not yet         |
 
-[All 132 features](docs/features.md), system by system.
+[All 134 features](docs/features.md), system by system.
 
 <!-- features:end -->
 

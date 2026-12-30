@@ -112,10 +112,7 @@ final class Needs {
 		if (id.equals(WRAP)) return "Encadrer : " + given + "…" + Shared.WrapSymbols.PAIRS_RIGHT[pair(given)];
 		if (id.equals(APP)) return "Ouvrir " + app(c, given);
 		if (id.equals(LINK)) return "Ouvrir " + given;
-		if (id.equals(WORKFLOW)) {
-			Workflows.Workflow w = Workflows.get(Store.prefs(c), given);
-			return w == null ? "Workflow supprimé" : "Workflow : " + w.name;
-		}
+		if (id.equals(WORKFLOW)) return Workflows.name(c, given);
 		return "« " + given + " »";
 	}
 }

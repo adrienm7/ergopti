@@ -478,11 +478,11 @@ android = { status = "have", evidence = "android/Actions.java#parens" }
 ios = { status = "cannot", reason = "A keyboard extension cannot select text to wrap a line." }
 
 [rules."shortcuts.sequences"]
-android = { status = "could", reason = "Two modifiers together and Ctrl or Alt with a key run an action; a double tap or keys struck one after the other are not told apart yet." }
+android = { status = "have", evidence = "android/Strikes.java#KEY = \"sequence_\"" }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."shortcuts.sequence_settings"]
-android = { status = "could", reason = "Two modifiers together and Ctrl or Alt with a key run an action; a double tap or keys struck one after the other are not told apart yet." }
+android = { status = "partial", evidence = "android/Strikes.java#\"sequencesTap\"", reason = "Double taps, keys struck one after the other and their delays are there, and the next keys are always shown; there is no leader key." }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."mod_combos"]
@@ -964,7 +964,7 @@ android = { status = "could", reason = "The selection or the field could be kept
 ios = { status = "could", reason = "The text before the caret could be kept as a dated note in the app group." }
 
 [rules."sg_actions.run_workflow"]
-android = { status = "partial", evidence = "android/WorkflowRun.java#WorkflowRun", reason = "A workflow of the phone types a text, waits, opens an application or a link and runs an action; the conditions, the repeats and the variables of the computers are not there." }
+android = { status = "partial", evidence = "android/Workflows.java#RUN = \"run_workflow\"", reason = "Keys, text, waits, the clipboard, an application, a link, conditions, repeats and variables run; no step reads the screen, clicks, uses the menu of the computers or runs a command." }
 ios = { status = "could", reason = "A workflow made of the keyboard's own actions could run from a key." }
 
 [rules."sg_actions.run_apple_shortcut"]

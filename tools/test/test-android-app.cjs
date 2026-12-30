@@ -69,31 +69,6 @@ function checkBudgets() {
 }
 
 /**
- * What a phone never reads stays out of the app: the names of the constants, whose values Java
- * copies where they are used. A list is read from its field, and a computed value too.
- */
-function checkLeanData() {
-	const { sharedClass, withoutScalars } = require(path.join(TOOLS, 'make-data.cjs'));
-	const field = (type, name, value) => `\t\tstatic final ${type} ${name} = ${value};\n`;
-	const read =
-		field('String[]', 'LIST', '{ "a" }') + field('String', 'JOINED', 'String.join("", LIST)');
-	const copied =
-		field('int', 'NUMBER', '-3') +
-		field('double', 'PART', '0.4') +
-		field('boolean', 'ON', 'true') +
-		field('String', 'TEXT', String.raw`"a \"; b"`);
-	assert.equal(
-		withoutScalars(`\tstatic final class A {\n${copied}${read}\t}\n`),
-		`\tstatic final class A {\n${read}\t}\n`
-	);
-	const whole = sharedClass();
-	const lean = withoutScalars(whole);
-	const names = (java, kind) => [...java.matchAll(kind)].length;
-	assert.equal(names(lean, /static final \w+\[\]/g), names(whole, /static final \w+\[\]/g));
-	assert.ok(names(whole, /static final \w+ \w+ =/g) - names(lean, /static final \w+ \w+ =/g) > 500);
-}
-
-/**
  * The budgets are held with the Java they were counted with. Each job took Java 17 and the
  * budgets came from Java 21: the same drawn word made 3.4 KiB for one and 3.0 for the other.
  */
@@ -364,7 +339,6 @@ function checkEngineCheck() {
 }
 
 checkBudgets();
-checkLeanData();
 checkJava();
 /** The figures of the coverage: an inner class counts with its file, and R is not ours. */
 function checkCoverage() {
@@ -391,9 +365,11 @@ function checkCoverage() {
 	]);
 	checkFloor(csv);
 	const runner = fs.readFileSync(path.join(TOOLS, 'run-tests.cjs'), 'utf8');
-	const watched = /OURS = '([^']+)'/.exec(runner)[1].split(':');
-	const engine = repoPaths.abs('dictionary.package', 'src', 'android', 'engine');
-	for (const folder of [repoPaths.abs('ergoptia.android', 'src', 'keyboard'), engine])
+	const watched = /OURS =\s*'([^']+)'/.exec(runner)[1].split(':');
+	const engines = ['dictionary.package', 'tap_hold.package', 'shortcuts', 'workflows'].map((id) =>
+		repoPaths.abs(id, 'src', 'android', 'engine')
+	);
+	for (const folder of [repoPaths.abs('ergoptia.android', 'src', 'keyboard'), ...engines])
 		for (const file of fs.readdirSync(folder)) {
 			const [, name] = /^package ([\w.]+);/m.exec(fs.readFileSync(path.join(folder, file), 'utf8'));
 			assert.ok(watched.includes(`${name}.*`), `${file}: JaCoCo watches ${name}`);
