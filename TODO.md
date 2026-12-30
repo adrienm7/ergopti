@@ -531,6 +531,10 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **Seen by the lot of the tools:** no gate runs the `*_test.py` files of `tools/`: decide which one does.
         `format.cjs --staged` hides the formatter error. The key-combination probe runs in no workflow, and `CONTROL` of
         `test_windows_key_combination_source_roster.py` matches no file.
+  - [ ] **Two texts the TOML record scanner (macOS, Linux) and the decoder still read apart**
+        ([page](docs/plans/mutation-lots/settings.md)): after `[["a"]]` a record of `[a.b]` is called rewritable though the
+        decoder holds it inside the array; after `x = a[` the later keys go under the wrong section. Check Windows too.
+        Once repaired, judge `migrate.lua` again: two of its tests use these texts.
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
         alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
         mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
