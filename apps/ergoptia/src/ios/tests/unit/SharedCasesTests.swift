@@ -44,4 +44,27 @@ final class SharedCasesTests: XCTestCase {
 			XCTAssertEqual(field.before + field.after, expected, "\(item.typed) over \(item.from)")
 		}
 	}
+
+	private struct Raised: Decodable {
+		struct Case: Decodable {
+			let before: String
+			let up: Bool
+			let words: Bool?
+		}
+
+		let cases: [Case]
+	}
+
+	/// Shift opens where Android opens it, and the words offered there agree.
+	func testShiftOpensAtTheStartOfASentence() throws {
+		let all = try JSONDecoder().decode(Raised.self, from: cases("capital_vectors")).cases
+		XCTAssertGreaterThan(all.count, 30)
+		let words = try Fixtures.words(offered: ["fr", "en"])
+		for item in all {
+			var capitals = words.capitals
+			let isStart = KeyboardModel.startsSentence(item.before)
+			XCTAssertEqual(capitals.opens(item.before, isStart: isStart), item.up, "Shift after « \(item.before) »")
+			XCTAssertEqual(words.takesCapital(item.before), item.words ?? item.up, "a word after « \(item.before) »")
+		}
+	}
 }

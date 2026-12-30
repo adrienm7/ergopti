@@ -6846,6 +6846,7 @@
 				"accents[]": ["string"],
 				"hyphened": ["list"],
 				"hyphened[]": ["string"],
+				"openings": ["string"],
 				"titles": ["list"],
 				"titles[]": ["string"],
 				"units": ["list"],

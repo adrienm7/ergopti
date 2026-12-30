@@ -103,8 +103,6 @@ in the shared settings: its rows go in a last commit.
 
 - [ ] **An application's own « Send » button** does not tell the keyboard, so only the Enter key corrects the last
       word.
-- [ ] **Words offered with the right capital:** none after « : », « ; », « … » and an abbreviation; check it with
-      cases (`Capitals`, shared with iOS).
 - [ ] **A long press on a word unknown to all learns it;** it can only be forgotten today.
 - [ ] **Dictation in one long session** (`EXTRA_SEGMENTED_SESSION`, Android 13) where the engine beeps at each pause.
 - [ ] **Physical keyboard:** double taps and keys struck one after the other, as on the computers.

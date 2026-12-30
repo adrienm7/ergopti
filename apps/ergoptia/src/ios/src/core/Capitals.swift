@@ -8,12 +8,19 @@ public struct Capitals: Sendable {
 	private let shortened: [String]
 	/// Those of them that stand before a name, which has its capital although no sentence starts.
 	private let titles: Set<String>
+	/// The signs that open a sentence with no space before its first letter, brackets aside.
+	private let openings: Set<Character>
+	/// The signs that change nothing to the sentence before them.
+	private let crossed: Set<Character>
 	/// Where the user wrote a small letter although the keyboard had raised it, or nil.
 	private var refused: String?
 	/// Where the keyboard last raised the next letter, or nil.
 	private var raised: String?
 
-	public init(shortened: [String], titles: [String]) { (self.shortened, self.titles) = (shortened, Set(titles)) }
+	public init(shortened: [String], titles: [String], openings: String) {
+		(self.shortened, self.titles, self.openings) = (shortened, Set(titles), Set(openings))
+		crossed = self.openings.union("»”’›\"'()[]{}")
+	}
 
 	/// Another field: what was refused there says nothing here.
 	mutating func forget() { (refused, raised) = (nil, nil) }
@@ -37,7 +44,7 @@ public struct Capitals: Sendable {
 
 	/// Whether the dot before is not the end of a sentence: « etc. », « p. ex. », or dots that leave it open.
 	func isMidway(_ line: String) -> Bool {
-		let text = Capitals.trimmed(line)
+		let text = Capitals.trimmed(line, crossed)
 		if text.hasSuffix("…") || text.hasSuffix("...") { return true }
 		guard text.hasSuffix(".") else { return false }
 		let body = Casing.lower(String(text.dropLast()))
@@ -50,19 +57,22 @@ public struct Capitals: Sendable {
 		return body.dropLast(word.count).unicodeScalars.last.map { !$0.isLetterOrDigit } ?? true
 	}
 
-	/// Whether a quote has just been opened at the start of a sentence.
+	/// Whether a sign has just opened a sentence; the French quote does after « : » too.
 	private func isQuoted(_ line: String) -> Bool {
 		let text = Capitals.trimmed(line)
-		guard text.hasSuffix("«") else { return false }
+		guard let sign = text.last, openings.contains(sign) else { return false }
 		let rest = String(text.dropLast())
 		let left = Capitals.trimmed(rest)
 		guard let last = left.last else { return true }
-		return left.count < rest.count && ".!?:".contains(last) && !isMidway(left)
+		return left.count < rest.count && (sign == "«" ? ".!?:" : ".!?").contains(last) && !isMidway(left)
 	}
 
-	private static func trimmed(_ text: String) -> String {
+	/// A text without the spaces and these signs at its end.
+	private static func trimmed(_ text: String, _ signs: Set<Character> = []) -> String {
 		var scalars = text.unicodeScalars
-		while let last = scalars.last, last.isWhitespace || last.isNoBreak { scalars.removeLast() }
+		while let last = scalars.last, last.isWhitespace || last.isNoBreak || signs.contains(Character(last)) {
+			scalars.removeLast()
+		}
 		return String(scalars)
 	}
 }

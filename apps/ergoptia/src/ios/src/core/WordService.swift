@@ -29,6 +29,8 @@ public final class WordService {
 		public var coarse: [String: String] = [:]
 		/// What a dot shortens before a name, which has its capital although no sentence starts.
 		public var titles: [String] = []
+		/// The signs that open a sentence with no space before its first letter.
+		public var openings = ""
 
 		public init() {}
 
@@ -43,12 +45,14 @@ public final class WordService {
 			if settings.flag("wordsMild") {
 				for language in languages { coarse[language] = try text("words/never_\(language).txt") }
 			}
-			titles = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8)).titles
+			let typing = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8))
+			(titles, openings) = (typing.titles, typing.openings)
 		}
 
 		/// What typing.json holds that this keyboard reads.
 		private struct Typing: Decodable {
 			let titles: [String]
+			let openings: String
 		}
 	}
 
@@ -133,7 +137,8 @@ public final class WordService {
 		regions = try offered.sorted().compactMap { try Region($0, country: manners.countries[$0] ?? "", rules) }
 		writesFrench = offered.contains("fr")
 		spacing = !writesFrench ? .none : manners.countries["fr"] == Region.canada ? .canadian : .french
-		capitals = Capitals(shortened: signs.shortened.map { String(decoding: $0, as: UTF16.self) }, titles: manners.titles)
+		capitals = Capitals(
+			shortened: signs.shortened.map { String(decoding: $0, as: UTF16.self) }, titles: manners.titles, openings: manners.openings)
 	}
 
 	/// What the user's typing taught, to keep for the next time.
@@ -185,6 +190,9 @@ public final class WordService {
 	public func language(_ before: String) -> String? { count > 1 ? engine.language(of: context(before)) : nil }
 
 	public func startsSentence(_ before: String) -> Bool { context(before).startsSentence }
+
+	/// Whether a word offered after this text takes a capital.
+	func takesCapital(_ before: String) -> Bool { context(before).takesCapital }
 
 	// ======= Languages =======
 

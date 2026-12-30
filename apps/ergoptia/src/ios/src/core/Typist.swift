@@ -239,7 +239,7 @@ public final class Typist {
 		self.hotstrings = hotstrings
 		self.spaces = spaces
 		self.words = words
-		capitals = words?.capitals ?? Capitals(shortened: [], titles: [])
+		capitals = words?.capitals ?? Capitals(shortened: [], titles: [], openings: "")
 		self.target = target
 	}
 
