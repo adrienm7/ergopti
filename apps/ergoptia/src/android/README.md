@@ -50,7 +50,7 @@ has none.
 - `Shortcuts`: the actions of Ctrl or Alt with a key of a physical keyboard, and of two modifiers struck together; what no
   action takes reaches the application.
 - `Needs`: the actions with something given, a pair of signs, an application, a link, a workflow; `ActionPick` asks for it.
-  `Workflows` holds those of the user, written as the computers write theirs, and `WorkflowRun` runs one until the keys leave.
+  `Workflows` holds those of the user, written as the computers write theirs, and runs one with the engine of the workflows package until the keys leave.
 - `Keylayout` reads a macOS layout as the computers do, through the rows and the states of `MacLayout`.
 - `Modifiers`: the row of a terminal, whose keys reach the application as key events; Ctrl and Alt wait for one key.
 - `Aims`: where this user touches each key and how far its area moves; its file `touches` holds a count and two means

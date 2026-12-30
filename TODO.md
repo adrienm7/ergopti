@@ -112,15 +112,7 @@ in the shared settings: its rows go in a last commit.
       cases (`Capitals`, shared with iOS).
 - [ ] **A long press on a word unknown to all learns it;** it can only be forgotten today.
 - [ ] **Dictation in one long session** (`EXTRA_SEGMENTED_SESSION`, Android 13) where the engine beeps at each pause.
-- [ ] **Physical keyboard:** double taps and keys struck one after the other, as on the computers.
-- [ ] **Workflows of the phone:** the conditions, the repeats and the variables of the computers.
-- [ ] **Drawn words:** « c’est » in one move; a letter or a word drawn for Backspace.
 - [ ] **First opening after an install:** the window, 51 of 123 ms.
-- [ ] **Stickers with any background:** `Sticker.java` removes a plain background only, which the maintainer keeps for
-      now (2026-12-29). Add a stronger way, by preference our own and without ML Kit: study a small model downloaded on
-      demand, like the words of the languages (never in the APK), or a method without a model, and measure its quality,
-      weight and time on a phone. Otherwise offer ML Kit (subject segmentation) as an option, off by default: closed
-      code, needs the Google Play services, which download its model. Android has no API of its own for it.
 - [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
@@ -134,6 +126,9 @@ in the shared settings: its rows go in a last commit.
 Theme 5. The list of the settings not written yet is `[skipped.later]` in `apps/ergoptia/src/ios/data/settings.toml`;
 it only shrinks.
 
+- [ ] **Workflows:** none runs on iOS yet; `phone.json` of the workflows says what Android does.
+- [ ] **Drawn words:** what is elided and its word in one move (« c’est »), and a drawn word taken back whatever the
+      time, as on Android: `drawn.json`, and `elided` in `glide_vectors.json`.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.
@@ -464,6 +459,8 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
 - [ ] **Compiled-module cache on macOS,** to drop if a Mac measures less than 100 ms on its « Boot stage requires »
       lines. It also needs an authenticated cache, since Lua does not verify bytecode and any program of the user can
       write the folder.
+- [ ] **Stickers with any background** cost too much on Android today, and nothing in size on iOS 17:
+      [study](packages/features/touch-keyboard/docs/stickers.md). Look again if Android offers the cut itself.
 
 ## Maintainer decisions pending
 

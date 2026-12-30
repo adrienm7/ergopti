@@ -1,10 +1,13 @@
 package keyboard;
 
+import ergopti.dictionary.Letters;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.TreeSet;
 
 /**
  * Which word a finger drew over the keys, on any layout. Each key of a word must lie near the trace, in order, and the trace
@@ -37,10 +40,13 @@ final class Glide {
 
 		final String word;
 		final float cost;
+		/** How many letters what is elided takes, its apostrophe included: 2 in « c'est », else 0. */
+		final int elided;
 
-		Found(String word, float cost) {
+		Found(String word, float cost, int elided) {
 			this.word = word;
 			this.cost = cost;
+			this.elided = elided;
 		}
 	}
 
@@ -51,6 +57,8 @@ final class Glide {
 		private final int[] children;
 		/** The score of the word that ends there, 0 for none, and the best one from there on. */
 		private final byte[] scores, best;
+		/** What may be elided before these words, each with its apostrophe, or null. */
+		private Tree heads;
 
 		/** @param words In the order of String, in small letters, each once. */
 		Tree(String[] words, byte[] scored) {
@@ -89,6 +97,18 @@ final class Glide {
 			}
 		}
 
+		/** @param elisions What loses its vowel before a word of this tree: « c », « qu ». */
+		Tree after(Collection<String> elisions) {
+			String[] all = new TreeSet<String>(elisions).toArray(new String[0]);
+			for (int i = 0; i < all.length; i++) all[i] += Letters.APOSTROPHE;
+			Arrays.sort(all);
+			byte[] promise = new byte[all.length];
+			// What follows may be the best word there is.
+			Arrays.fill(promise, best[0]);
+			heads = all.length == 0 || best[0] == 0 ? null : new Tree(all, promise);
+			return this;
+		}
+
 		private static int shared(String a, String b) {
 			int i = 0;
 			while (i < a.length() && i < b.length() && a.charAt(i) == b.charAt(i)) i++;
@@ -103,6 +123,11 @@ final class Glide {
 	private final List<Found> found = new ArrayList<Found>();
 	private float step, total, limit;
 	private Tree tree;
+	/** While what is elided is walked, the words that may follow it; how many letters it took, and what it costs. */
+	private Tree words;
+	private int elided;
+	private String after;
+	private float extra;
 	private Keys keys;
 	private int most;
 
@@ -114,17 +139,25 @@ final class Glide {
 		limit = NEVER;
 		cut(x, y, n);
 		for (Tree t : trees) {
-			tree = t;
-			for (int c = t.children[0]; c < t.children[1]; c++) {
-				char l = t.letters[c];
-				begin(c, l, keys.of(l));
-				char plain = plain(l);
-				if (plain != l) begin(c, l, keys.of(plain));
-			}
+			begin(t);
+			if (t.heads == null) continue;
+			words = t;
+			begin(t.heads);
+			words = null;
 		}
 		sort();
 		while (found.size() > most) found.remove(found.size() - 1);
 		return new ArrayList<Found>(found);
+	}
+
+	private void begin(Tree t) {
+		tree = t;
+		for (int c = t.children[0]; c < t.children[1]; c++) {
+			char l = t.letters[c];
+			begin(c, l, keys.of(l));
+			char plain = plain(l);
+			if (plain != l) begin(c, l, keys.of(plain));
+		}
 	}
 
 	private void begin(int node, char letter, float[] key) {
@@ -140,15 +173,50 @@ final class Glide {
 	private void walk(int node, float[] key, int deep, float length) {
 		float[] d = costs[deep - 1];
 		int score = tree.scores[node];
+		if (score > 0 && words != null) {
+			elide(key, deep, length);
+			return;
+		}
 		if (score > 0 && deep > 1) {
-			float c = d[POINTS - 1] + near(POINTS - 1, key, END) + EXCESS * Math.abs(total - length) - SCORE * score;
+			float c = d[POINTS - 1] + near(POINTS - 1, key, END) + EXCESS * Math.abs(total - length) - SCORE * score + extra;
 			if (c < limit) keep(new String(path, 0, deep), c);
 		}
+		next(node, key, deep, length);
+	}
+
+	/** What is elided ends there: a word follows, from its first letter. */
+	private void elide(float[] key, int deep, float length) {
+		Tree heads = tree,
+			words = this.words;
+		tree = words;
+		this.words = null;
+		elided = deep;
+		after = after(new String(path, 0, deep - 1));
+		extra = SCORE * Shared.Drawn.ELISION;
+		next(0, key, deep, length);
+		extra = 0;
+		elided = 0;
+		this.words = words;
+		tree = heads;
+	}
+
+	/** The first letters a word may have after this elision. */
+	private static String after(String elided) {
+		for (int i = 0; i < Shared.Drawn.ONLY_ELISION.length; i++) if (
+			Shared.Drawn.ONLY_ELISION[i].equals(elided)
+		) return Shared.Drawn.ONLY_AFTER[i];
+		return Shared.Drawn.AFTER_ELISION;
+	}
+
+	/** The letters that may follow. */
+	private void next(int node, float[] key, int deep, float length) {
 		if (deep == LONGEST) return;
+		float[] d = costs[deep - 1];
 		float least = NEVER;
 		for (float v : d) if (v < least) least = v;
 		for (int c = tree.children[node]; c < tree.children[node + 1]; c++) {
-			if (least - SCORE * tree.best[c] > limit) continue;
+			if (least - SCORE * tree.best[c] + extra > limit) continue;
+			if (deep == elided && after.indexOf(plain(tree.letters[c])) < 0) continue;
 			char l = tree.letters[c],
 				plain = plain(l);
 			path[deep] = l;
@@ -180,7 +248,7 @@ final class Glide {
 		}
 		float low = NEVER,
 			sum = 0,
-			most = limit + SCORE * tree.best[node];
+			most = limit + SCORE * tree.best[node] - extra;
 		boolean any = false;
 		for (int i = 0; i < POINTS; i++) {
 			float x = px[i] - from[0],
@@ -208,7 +276,7 @@ final class Glide {
 			found.remove(i);
 			break;
 		}
-		found.add(new Found(word, cost));
+		found.add(new Found(word, cost, elided));
 		limit = Math.min(limit, cost + BEAM);
 		if (found.size() < 4 * most) return;
 		sort();

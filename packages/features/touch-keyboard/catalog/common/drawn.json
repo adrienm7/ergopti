@@ -1,0 +1,6 @@
+{
+	"_comment": "The phone keyboards read this file: what a word drawn over the keys may be beside the words of the dictionaries. An elision (the lists of context.toml, in the dictionary package) stands before a word that begins with one of the letters of afterElision, and both are one move: « c'est ». only names those that a language keeps before fewer letters: « c’ » stands before « est », « était », « en ». elision is what that costs, in points of the score of a word: the likely elisions score about 70 where a certainty scores 90. So a word without an apostrophe wins when the trace is the same and the words before do not decide.",
+	"afterElision": "aeiouyh",
+	"only": [{ "elision": "c", "after": "e" }],
+	"elision": 20
+}

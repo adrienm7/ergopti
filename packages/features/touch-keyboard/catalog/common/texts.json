@@ -204,7 +204,9 @@
 			"Ctrl et Alt ensemble",
 			"Alt et Majuscule ensemble",
 			"Les deux Majuscules ensemble",
-			"Les deux Ctrl ensemble"
+			"Les deux Ctrl ensemble",
+			"Ctrl gauche et Majuscule gauche ensemble",
+			"Ctrl gauche et Majuscule droite ensemble"
 		],
 		"keys": [
 			"Espace",
