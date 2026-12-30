@@ -12,7 +12,7 @@
 ; before it show another language (expander/sentence_language.ahk). Single entries
 ; the user turned off (hotstrings.disabled_entries) are not registered.
 ; The Windows twin of common/hotstrings/engine/language_conflicts.lua: both
-; replay common/tests/corpus/hotstrings/language_conflicts_vectors.json.
+; replay common/tests/corpus/hotstrings/language_conflicts.cases.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Match time for the languages: a tagged Spec carries ConflictMask (one bit

@@ -14,14 +14,14 @@ final class AutomaticSpaceTests: XCTestCase {
 
 	/// The cases, each with what it does not say itself.
 	private func cases() throws -> [[String: Any]] {
-		let corpus = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("automatic_space_vectors.json")) as? [String: Any])
+		let corpus = try XCTUnwrap(JSONSerialization.jsonObject(with: Fixtures.sharedCases("automatic_space.cases.json")) as? [String: Any])
 		let defaults = try XCTUnwrap(corpus["defaults"] as? [String: Any])
 		return try XCTUnwrap(corpus["vectors"] as? [[String: Any]]).map { defaults.merging($0) { $1 } }
 	}
 
 	/// A keyboard that knows one hotstring, and takes no word for a mistake.
 	private func typist(_ hotstring: (trigger: String, output: String)?, isFrench: Bool = true) throws -> Typist {
-		let hotstrings = Hotstrings()
+		let hotstrings = try Fixtures.hotstrings([])
 		if let hotstring {
 			hotstrings.add(
 				hotstring.trigger + Hotstrings.magic, hotstring.output, [.wordStart, .immediate], priority: Hotstrings.ownPriority)

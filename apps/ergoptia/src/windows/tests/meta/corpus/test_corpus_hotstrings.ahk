@@ -4,7 +4,7 @@
 ; MODULE: Hotstring Corpus Consumer (AHK)
 ; DESCRIPTION:
 ; Loads the shared cross-driver corpus from
-; common/tests/corpus/hotstrings/vectors.json and validates each vector
+; common/tests/corpus/hotstrings/matcher.cases.json and validates each vector
 ; against the AHK hotstring engine  --  ensuring matching, backspace-count
 ; arithmetic, and case-sensitivity invariants are consistent with the corpus.
 ;
@@ -37,7 +37,7 @@ _CorpusHS_Root() {
 	; Resolve the corpus path relative to the main script's directory (tests/).
 	; A_ScriptDir is always the dir of run_all.ahk, i.e. windows/tests/.
 	; Two levels up from tests/ reaches ergopti_plus/ where common/ lives.
-	return A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\vectors.json"
+	return A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\matcher.cases.json"
 }
 
 ; THROWS when the corpus is missing or malformed. It used to return "", and
@@ -91,6 +91,12 @@ _CorpusHS_EveryVectorHasRequiredFields() {
 }
 Test("hotstring corpus  --  every vector has required fields: id, trigger, expected", _CorpusHS_EveryVectorHasRequiredFields)
 
+; The trigger as it was typed: a shifted sign is two characters, so its capital
+; form can be longer than the trigger, and the vector names it.
+_CorpusHS_TypedTrigger(Vec) {
+	return Vec.Get("typed_trigger", Vec["trigger"])
+}
+
 _CorpusHS_BackspaceCountFormula() {
 	Corpus := _CorpusHS_Parse()
 	for Vec in Corpus["vectors"] {
@@ -101,7 +107,7 @@ _CorpusHS_BackspaceCountFormula() {
 		if not Expected.Has("backspace_count") {
 			continue
 		}
-		TrigLen    := _TextCodepointLength(Vec["trigger"])
+		TrigLen    := _TextCodepointLength(_CorpusHS_TypedTrigger(Vec))
 		Consumed   := Vec.Has("terminator_consumed") and Vec["terminator_consumed"] = true
 		ExpectedBC := TrigLen + (Consumed ? 1 : 0)
 		AssertEqual(ExpectedBC, Expected["backspace_count"],
@@ -129,7 +135,7 @@ _CorpusHS_TriggerLengthMatchesBuffer() {
 			continue
 		}
 		Buf     := Vec.Has("buffer") ? Vec["buffer"] : Vec["trigger"]
-		Trigger := Vec["trigger"]
+		Trigger := _CorpusHS_TypedTrigger(Vec)
 		TLen    := StrLen(Trigger)
 		BufTail := SubStr(Buf, -TLen)
 		; Compare the way the vector says the trigger is matched. A
@@ -234,7 +240,7 @@ _CorpusHS_ArithmeticIsIndependentOfSuspendState() {
 			continue
 		if !Expected.Has("backspace_count")
 			continue
-		Want := _TextCodepointLength(Vec["trigger"])
+		Want := _TextCodepointLength(_CorpusHS_TypedTrigger(Vec))
 		if (Vec.Has("terminator_consumed") and Vec["terminator_consumed"] = true)
 			Want += 1
 		AssertEqual(Want, Expected["backspace_count"],
@@ -279,7 +285,7 @@ _CorpusHS_Utf8BackspaceCountUsesCodepoints() {
 		if not Expected.Has("backspace_count") {
 			continue
 		}
-		Trigger    := Vec["trigger"]
+		Trigger    := _CorpusHS_TypedTrigger(Vec)
 		Consumed   := Vec.Has("terminator_consumed") and Vec["terminator_consumed"] = true
 		TrigLen    := _TextCodepointLength(Trigger)
 		if (TrigLen != StrLen(Trigger))
@@ -540,11 +546,12 @@ _CorpusHS_ReplayEveryVector() {
 			; is the lower / Title / UPPER variant that matched, not the spelling in
 			; the corpus. "!=" is AutoHotkey's case-insensitive comparison and "!=="
 			; the case-sensitive one, which is exactly the distinction wanted here.
-			TriggerOk := IsStrict ? (Match.Trigger == Vec["trigger"]) : (Match.Trigger = Vec["trigger"])
+			Typed := _CorpusHS_TypedTrigger(Vec)
+			TriggerOk := IsStrict ? (Match.Trigger == Typed) : (Match.Trigger = Typed)
 			if not TriggerOk {
 				Failures += 1
 				FileAppend("  FAIL '" . Id . "': trigger mismatch '"
-					. Match.Trigger . "' vs '" . Vec["trigger"] . "'`n", "*")
+					. Match.Trigger . "' vs '" . Typed . "'`n", "*")
 				continue
 			}
 			; 3. Verify the replacement TEXT the driver would emit — conformance

@@ -157,7 +157,7 @@ return function(helpers)
 	helpers.describe("hotstrings scope overrides: recommended delays", function()
 		helpers.it("replays independent delay recommendations shared with the AHK owner", function()
 			local fixture = assert(require("core.text.engine.json").decode(assert(read(shared ..
-				"/tests/corpus/hotstrings/scope_override_delay_vectors.json"))))
+				"/tests/corpus/hotstrings/scope_override_delay.cases.json"))))
 			for _, vector in ipairs(fixture.vectors) do
 				local changes, recommendations = Planner.plan({ mode = vector.mode,
 					features = fixture.features,
@@ -181,7 +181,7 @@ return function(helpers)
 
 		helpers.it("replays the declared section delays shared with the AHK owner", function()
 			local fixture = assert(require("core.text.engine.json").decode(assert(read(shared ..
-				"/tests/corpus/hotstrings/section_default_delay_vectors.json"))))
+				"/tests/corpus/hotstrings/section_default_delay.cases.json"))))
 			helpers.assert_true(#fixture.vectors >= 10, "the corpus must hold its vectors")
 			for _, vector in ipairs(fixture.vectors) do
 				helpers.assert_eq(Languages.section_default_delay(fixture.features, vector.group, vector.section),

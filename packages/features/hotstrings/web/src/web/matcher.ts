@@ -14,10 +14,12 @@
  *    listed. A trigger fires at once even while a longer one that covers it can
  *    still be typed; that one is matched on the letters as typed, kept while
  *    `before` reads what the last answer left, and takes the shorter one's text back
- *    (maintainer decision 2026-12-24, collision_priority_vectors.json).
+ *    (maintainer decision 2026-12-24, collision_priority.cases.json).
  * 3. Case: strict compares exactly; the default conforms the output to a lower,
  *    Title or UPPER typed trigger and fires nothing on another casing; the
  *    literal mode (`conformCase: false`) folds and keeps the output verbatim.
+ *    A sign of a Title or UPPER trigger is accepted as it is and as the French
+ *    Shift level types it, a no-break space and another sign (SHIFTED_SIGNS).
  * 4. Word start: the character before the trigger must not be a word character
  *    (ASCII letter, digit, `_`, `@`, or any non-ASCII character, the magic key
  *    included); the start of `before` is a word start.
@@ -30,6 +32,16 @@
  * number of hotstrings.
  */
 
+import {
+	NBSP,
+	NNBSP,
+	codePoints,
+	conform,
+	foldCase,
+	foldPoint,
+	lowerCase,
+	shiftedForms
+} from './casing.ts';
 import type { Expansion, Hotstring } from './types.js';
 
 /** The terminators Ergopti enables out of the box (Terminators.spec.js). */
@@ -37,9 +49,6 @@ export const DEFAULT_TERMINATORS = ' \t\n\r★,;.!?:';
 
 /** Ergopti's magic key, the one terminator it consumes out of the box. */
 export const DEFAULT_MAGIC_KEY = '★';
-
-const NBSP = ' ';
-const NNBSP = ' ';
 
 /** Matcher settings. */
 export interface MatcherOptions {
@@ -55,6 +64,8 @@ type CaseMode = 'exact' | 'fold' | 'conform';
 
 interface Entry {
 	hotstring: Hotstring;
+	/** The output to conform in `mode`, already conformed for a shifted form. */
+	output: string;
 	seq: number;
 	mode: CaseMode;
 	/** The trigger compared in `mode`: as written, folded, or lower-cased. */
@@ -113,11 +124,6 @@ function newNode(): TrieNode {
 	return { children: new Map(), immediate: [], ending: [] };
 }
 
-/** Splits a string into code points. */
-function codePoints(text: string): string[] {
-	return Array.from(text);
-}
-
 /** The start index of the code point that ends at `end`. */
 function previousStart(text: string, end: number): number {
 	const low = text.charCodeAt(end - 1);
@@ -126,28 +132,6 @@ function previousStart(text: string, end: number): number {
 		if (high >= 0xd800 && high <= 0xdbff) return end - 2;
 	}
 	return end - 1;
-}
-
-/** Lower-cases one code point, keeping it when lower-casing changes its length. */
-function lowerPoint(cp: string): string {
-	const lower = cp.toLowerCase();
-	return lower.length === cp.length ? lower : cp;
-}
-
-/** Lower-cases a string code point by code point (Ergopti's trig_lower). */
-export function lowerCase(text: string): string {
-	return codePoints(text).map(lowerPoint).join('');
-}
-
-/** Folds one code point: lower case, final sigma read as sigma (trig_fold). */
-function foldPoint(cp: string): string {
-	const lower = lowerPoint(cp);
-	return lower === 'ς' ? 'σ' : lower;
-}
-
-/** Folds a string for case-insensitive comparison. */
-export function foldCase(text: string): string {
-	return codePoints(text).map(foldPoint).join('');
 }
 
 /**
@@ -165,52 +149,6 @@ export function isWordChar(cp: string): boolean {
 	if (cp.charCodeAt(0) > 127) return true;
 	// Stryker disable next-line Regex: this receives one code point, and both unanchored variants accept exactly the same single characters; a lone surrogate already returned above.
 	return cp === '@' || /^[A-Za-z0-9_]$/.test(cp);
-}
-
-const PLACEHOLDER = /\{\{|\}\}|\{[^{}]*\}/g;
-
-/**
- * Upper-cases one code point, keeping it when upper-casing changes its length:
- * ß stays ß, as in the desktop engines, never SS.
- */
-function upperPoint(cp: string): string {
-	const upper = cp.toUpperCase();
-	return upper.length === cp.length ? upper : cp;
-}
-
-/** Upper-cases a string code point by code point. */
-function upperCase(text: string): string {
-	return codePoints(text).map(upperPoint).join('');
-}
-
-/** Upper-cases an output outside its placeholders (repl_upper). */
-function upperOutput(output: string): string {
-	let result = '';
-	let last = 0;
-	for (const match of output.matchAll(PLACEHOLDER)) {
-		result += upperCase(output.slice(last, match.index)) + match[0];
-		last = match.index + match[0].length;
-	}
-	return result + upperCase(output.slice(last));
-}
-
-/** Upper-cases an output's first code point (repl_title). */
-function titleOutput(output: string): string {
-	const first = codePoints(output)[0] ?? '';
-	return upperPoint(first) + output.slice(first.length);
-}
-
-/**
- * The output for a typed casing of a lower-cased trigger (conform_replacement).
- * @returns The conformed output, or null when the casing is neither lower, Title nor UPPER.
- */
-function conform(output: string, typed: string, lower: string): string | null {
-	if (typed === lower) return output;
-	const points = codePoints(lower);
-	const title = upperPoint(points[0]!) + points.slice(1).join('');
-	if (typed === title) return titleOutput(output);
-	if (typed === upperCase(lower)) return upperOutput(output);
-	return null;
 }
 
 /** Throws on a shape the matcher cannot run. */
@@ -268,10 +206,25 @@ export class HotstringMatcher {
 		const compared = mode === 'exact' ? hotstring.trigger : lowerCase(hotstring.trigger);
 		const folded = foldCase(hotstring.trigger);
 		const priority = hotstring.priority ?? 0;
-		const entry: Entry = { hotstring, seq, mode, compared, folded, priority };
+		const { output } = hotstring;
+		this.place({ hotstring, output, seq, mode, compared, folded, priority });
+		if (mode !== 'conform') return;
+		for (const [form, conformed] of shiftedForms(output, compared))
+			this.place({
+				hotstring,
+				output: conformed,
+				seq,
+				mode: 'exact',
+				compared: form,
+				folded: foldCase(form),
+				priority
+			});
+	}
+
+	private place(entry: Entry): void {
 		this.entries.push(entry);
 		let node = this.root;
-		const points = codePoints(folded);
+		const points = codePoints(entry.folded);
 		for (let i = points.length - 1; i >= 0; i -= 1) {
 			const point = points[i]!;
 			let child = node.children.get(point);
@@ -281,7 +234,7 @@ export class HotstringMatcher {
 			}
 			node = child;
 		}
-		(hotstring.expand === 'immediate' ? node.immediate : node.ending).push(entry);
+		(entry.hotstring.expand === 'immediate' ? node.immediate : node.ending).push(entry);
 	}
 
 	private sortNode(node: TrieNode): void {
@@ -332,12 +285,12 @@ export class HotstringMatcher {
 		let output: string | null = null;
 		const { hotstring } = entry;
 		if (entry.mode === 'exact') {
-			if (typed === entry.compared) output = hotstring.output;
+			if (typed === entry.compared) output = entry.output;
 		} else if (entry.mode === 'fold') {
 			// The trie walk compared the folded trigger already.
-			output = hotstring.output;
+			output = entry.output;
 		} else {
-			output = conform(hotstring.output, typed, entry.compared);
+			output = conform(entry.output, typed, entry.compared);
 		}
 		if (hotstring.wordStart && prev !== null && isWordChar(prev)) return null;
 		return output;

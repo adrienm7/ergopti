@@ -119,7 +119,7 @@ navigateur à la place des fichiers TOML et Lua et des scripts classiques que li
 
 ## Tests
 
-<!-- translates: bbe775c06ce0 -->
+<!-- translates: 1e63befccc0c -->
 
 ```sh
 npm test --workspace @ergopti/keyboard-web
@@ -130,7 +130,7 @@ node tools/test/test-keyboard-web-generated.cjs
 `tests/web/unit/` vérifie les sessions (CapsWord, nombre de répétitions de la couche, règle de
 répétition) avec le paquet seul, sous Node, sur n’importe quel système. Les deux contrôles de
 `tools/test/` rejouent les corpus communs : `caps_word/auto_off_vectors.json`,
-`hotstrings/repeat_key_vectors.json`, `hotstrings/magic_key_vectors.json` et les vecteurs du
+`hotstrings/repeat_key.cases.json`, `hotstrings/magic_key.cases.json` et les vecteurs du
 fichier recommandé dans `keymap_layers/vectors.json`. Ils vérifient aussi que chaque fichier
 généré correspond à son générateur et à ses sources.
 

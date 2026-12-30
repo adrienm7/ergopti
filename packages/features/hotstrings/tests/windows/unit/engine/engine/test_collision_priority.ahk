@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring masks and collision priority (hotstring-collision-priority)
 ; DESCRIPTION:
-; Replays the shared collision_priority_vectors.json corpus through the real
+; Replays the shared collision_priority.cases.json corpus through the real
 ; engine and dispatcher with a virtual screen: an identity rule masks every lower
 ; rule, typed or in a cascade, the longer trigger wins, and it takes back what a
 ; shorter one wrote. The tooltip's answer is asked before each key and must agree.
@@ -120,7 +120,7 @@ _HCP_Replay(Rules, Text, MaxArrows, StartUnknown := false) {
 }
 
 _HCP_Corpus() {
-	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\collision_priority_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\collision_priority.cases.json"
 	if !FileExist(Path)
 		throw Error("shared corpus not found at '" . Path . "'")
 	return JsonParse(FileRead(Path, "UTF-8"))
@@ -138,7 +138,7 @@ _HCP_Corpus() {
 
 _HCP_VectorsBody() {
 	Vectors := _HCP_Corpus()["vectors"]
-	AssertTrue(Vectors.Length >= 10, "collision_priority_vectors.json must hold its vectors")
+	AssertTrue(Vectors.Length >= 10, "collision_priority.cases.json must hold its vectors")
 	Failures := ""
 	for Vector in Vectors {
 		StartUnknown := Vector.Has("start_unknown") and Vector["start_unknown"]

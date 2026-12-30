@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Insertion Policy (Windows)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/insertion_policy_vectors.json through
+; Replays common/tests/corpus/hotstrings/insertion_policy.cases.json through
 ; the Windows policy (the vectors of the Windows applications: this driver holds
 ; no other system's names), then plays the plans through the deferred output
 ; owner: a multi-line expansion in a chat application is one paste and never an
@@ -38,7 +38,7 @@ _TIP_Join(Items) {
 
 _TIP_Vectors() {
 	global _SharedDir
-	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\insertion_policy_vectors.json", "UTF-8"))
+	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\insertion_policy.cases.json", "UTF-8"))
 	AssertEqual(_TIP_VECTOR_COUNT, Corpus["vectors"].Length, "the corpus holds another number of vectors")
 	Replayed := 0
 	for Vector in Corpus["vectors"] {

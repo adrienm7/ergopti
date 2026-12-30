@@ -7,8 +7,8 @@
  * Replays the drivers' shared corpora through @ergopti/keyboard-web, so the
  * browser answers what the Lua and AutoHotkey suites assert:
  *   caps_word/auto_off_vectors.json      every section, in full;
- *   hotstrings/repeat_key_vectors.json   every vector;
- *   hotstrings/magic_key_vectors.json    every layout_default vector;
+ *   hotstrings/repeat_key.cases.json   every vector;
+ *   hotstrings/magic_key.cases.json    every layout_default vector;
  *   keymap_layers/vectors.json           the recommended-file vectors, through
  *                                        the package's navigation layer.
  * It also holds the CapsWord delay check to the canonical value_check.js.
@@ -42,8 +42,8 @@ const corpus = (...segments) =>
 	JSON.parse(fs.readFileSync(shared('tests', 'corpus', ...segments), 'utf8'));
 
 const capsWord = corpus('caps_word', 'auto_off_vectors.json');
-const repeat = corpus('hotstrings', 'repeat_key_vectors.json');
-const magic = corpus('hotstrings', 'magic_key_vectors.json');
+const repeat = corpus('hotstrings', 'repeat_key.cases.json');
+const magic = corpus('hotstrings', 'magic_key.cases.json');
 const layers = corpus('keymap_layers', 'vectors.json');
 
 const load = () => import(pathToFileURL(ENTRY).href);

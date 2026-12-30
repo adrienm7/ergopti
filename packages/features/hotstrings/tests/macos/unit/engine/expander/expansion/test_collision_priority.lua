@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring masks and collision priority (macOS)
 --- DESCRIPTION:
---- Replays the shared collision_priority_vectors.json corpus through the real
+--- Replays the shared collision_priority.cases.json corpus through the real
 --- registry and expander (try_expand, which runs the typed-character arbitration
 --- the event tap runs, Expander.expand_typed; expand_magic for the magic key), with a virtual screen fed by the
 --- replacement transaction. The tap owns the completing event, so a key that
@@ -19,11 +19,11 @@ local State = helpers.load_with_stubs("hotstrings.engine.expander.state")
 --- Reads the shared corpus.
 --- @return table corpus
 local function load_corpus()
-	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/collision_priority_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/collision_priority.cases.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()
-	return assert(require("core.text.engine.json").decode(raw), "collision_priority_vectors.json must be valid JSON")
+	return assert(require("core.text.engine.json").decode(raw), "collision_priority.cases.json must be valid JSON")
 end
 
 --- Builds a live registry and expander with the OS-facing collaborators stubbed.
@@ -153,9 +153,9 @@ end
 
 local CORPUS = load_corpus()
 
-helpers.describe("macOS expander: the shared collision_priority_vectors.json corpus", function()
+helpers.describe("macOS expander: the shared collision_priority.cases.json corpus", function()
 	helpers.it("the corpus holds vectors (hotstring-collision-priority)", function()
-		helpers.assert_true(#CORPUS.vectors >= 10, "collision_priority_vectors.json must hold its vectors")
+		helpers.assert_true(#CORPUS.vectors >= 10, "collision_priority.cases.json must hold its vectors")
 	end)
 
 	for _, vector in ipairs(CORPUS.vectors) do

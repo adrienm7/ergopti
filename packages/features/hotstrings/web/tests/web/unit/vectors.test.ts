@@ -72,10 +72,10 @@ function typeKeys(matcher: HotstringMatcher, keys: string[], line = '') {
 	return { line, last };
 }
 
-// apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json, "vectors":
+// apps/ergoptia/src/common/tests/corpus/hotstrings/matcher.cases.json, "vectors":
 // single-trigger matching. A unit replay matches as the trigger's last
 // character is typed; the terminator only matters when it is consumed.
-describe('vectors.json single-trigger contract', () => {
+describe('matcher.cases.json single-trigger contract', () => {
 	interface Vector extends Mapping {
 		id: string;
 		buffer: string;
@@ -84,7 +84,7 @@ describe('vectors.json single-trigger contract', () => {
 		driver_specific?: string;
 		expected: { matched: boolean; replacement?: string; backspace_count?: number };
 	}
-	const vectors = corpus('vectors.json').vectors as Vector[];
+	const vectors = corpus('matcher.cases.json').vectors as Vector[];
 
 	it('holds the corpus', () => {
 		expect(vectors.length).toBeGreaterThan(40);
@@ -118,16 +118,16 @@ describe('vectors.json single-trigger contract', () => {
 	}
 });
 
-// apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json,
+// apps/ergoptia/src/common/tests/corpus/hotstrings/matcher.cases.json,
 // "collision_vectors": length > priority > first registered.
-describe('vectors.json collision contract', () => {
+describe('matcher.cases.json collision contract', () => {
 	interface Collision {
 		id: string;
 		mappings: Mapping[];
 		buffer: string;
 		expected: { matched: boolean; winner?: string };
 	}
-	for (const v of corpus('vectors.json').collision_vectors as Collision[]) {
+	for (const v of corpus('matcher.cases.json').collision_vectors as Collision[]) {
 		it(v.id, () => {
 			const matcher = new HotstringMatcher(v.mappings.map((m) => fromMapping(m)));
 			const points = Array.from(v.buffer);
@@ -138,16 +138,16 @@ describe('vectors.json collision contract', () => {
 	}
 });
 
-// apps/ergoptia/src/common/tests/corpus/hotstrings/end_character_vectors.json:
+// apps/ergoptia/src/common/tests/corpus/hotstrings/end_character.cases.json:
 // a bare or typographic (NBSP / NNBSP) colon or semicolon ends a trigger.
-describe('end_character_vectors.json', () => {
+describe('end_character.cases.json', () => {
 	interface EndVector {
 		id: string;
 		mappings: Mapping[];
 		typed: string[];
 		expected: { fires: boolean; replacement?: string; backspace_count?: number };
 	}
-	for (const v of corpus('end_character_vectors.json').vectors as EndVector[]) {
+	for (const v of corpus('end_character.cases.json').vectors as EndVector[]) {
 		it(v.id, () => {
 			const matcher = new HotstringMatcher(v.mappings.map((m) => fromMapping(m)));
 			const before = v.typed.slice(0, -1).join('');
@@ -164,9 +164,9 @@ describe('end_character_vectors.json', () => {
 	}
 });
 
-// apps/ergoptia/src/common/tests/corpus/hotstrings/backspace_restore_vectors.json:
+// apps/ergoptia/src/common/tests/corpus/hotstrings/backspace_restore.cases.json:
 // what a Backspace after an expansion leaves on screen, then the keys after it.
-describe('backspace_restore_vectors.json', () => {
+describe('backspace_restore.cases.json', () => {
 	interface RestoreVector {
 		id: string;
 		trigger: string;
@@ -183,7 +183,7 @@ describe('backspace_restore_vectors.json', () => {
 		then?: string[];
 		screen_then?: string;
 	}
-	for (const v of corpus('backspace_restore_vectors.json').vectors as RestoreVector[]) {
+	for (const v of corpus('backspace_restore.cases.json').vectors as RestoreVector[]) {
 		it(v.id, () => {
 			const hotstring: Hotstring = {
 				trigger: lowerCase(v.trigger),
@@ -231,9 +231,9 @@ describe('backspace_restore_vectors.json', () => {
 	}
 });
 
-// packages/features/hotstrings/tests/common/unit/collision_priority_vectors.json:
+// packages/features/hotstrings/tests/common/unit/collision_priority.cases.json:
 // masks and priorities, up to the same screen as the three drivers.
-describe('collision_priority_vectors.json contract', () => {
+describe('collision_priority.cases.json contract', () => {
 	interface Rule {
 		trigger: string;
 		replacement: string;
@@ -258,7 +258,7 @@ describe('collision_priority_vectors.json contract', () => {
 	]);
 	const absent = (v: Session) =>
 		v.start_unknown === true || ABSENT.has(v.id) || v.rules.some((rule) => rule.action);
-	for (const v of corpus('collision_priority_vectors.json').vectors as unknown as Session[]) {
+	for (const v of corpus('collision_priority.cases.json').vectors as unknown as Session[]) {
 		const run = absent(v) ? it.skip : it;
 		run(v.id, () => {
 			const matcher = new HotstringMatcher(

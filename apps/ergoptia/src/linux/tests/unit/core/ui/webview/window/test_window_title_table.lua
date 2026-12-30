@@ -50,6 +50,22 @@ local function with_upvalue(fn, name, value, case)
 end
 
 helpers.describe("generated window titles", function()
+	-- The captions captured before the shared policy existed, which Windows and macOS
+	-- replay; the dialog the table names is a macOS one, so Linux owes its policy.
+	helpers.it("composes the captured caption policy (window-title-captions)", function()
+		local handle = assert(io.open(require("core.fs.engine.paths").shared(
+			"tests/corpus/native_presentations/original_captions.json"), "rb"))
+		local corpus = Json.decode(handle:read("*a"))
+		handle:close()
+		local policy = corpus.window_title_policy
+		helpers.assert_eq(Titles.compose(""), policy.prefix)
+		helpers.assert_eq(Titles.compose("Label"), policy.prefix .. policy.separator .. "Label")
+		for id, port in pairs(corpus.ports) do
+			helpers.assert_true(Titles.native_presentation(id, port.kind, port.platform) ~= nil, id .. " is declared")
+			helpers.assert_nil(Titles.native_presentation(id, port.kind, "linux"), id .. " is no Linux dialog")
+		end
+	end)
+
 	helpers.it("composes the manifest's caption", function()
 		local policy = manifest().window_title
 		helpers.assert_eq(Titles.compose("Page"), policy.prefix .. policy.separator .. "Page")

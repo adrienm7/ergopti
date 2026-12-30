@@ -1685,7 +1685,7 @@
 		"packages/features/hotstrings/src/windows/engine/template/sources.ahk": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/catalogue_regression_vectors.json": {
+		"packages/features/hotstrings/tests/common/unit/catalogue_regression.cases.json": {
 			"slash": 2
 		},
 		"packages/features/hotstrings/tests/common/unit/common_autocorrection_entries.json": {
@@ -1694,10 +1694,10 @@
 		"packages/features/hotstrings/tests/common/unit/distance_reduction_entries.json": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/magic_key_vectors.json": {
+		"packages/features/hotstrings/tests/common/unit/magic_key.cases.json": {
 			"slash": 1
 		},
-		"packages/features/hotstrings/tests/common/unit/template_vectors.json": {
+		"packages/features/hotstrings/tests/common/unit/template.cases.json": {
 			"slash": 2
 		},
 		"packages/features/hotstrings/tests/linux/unit/engine/catalogue/test_linux_loader_delegates_toml_codec.lua": {

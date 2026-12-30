@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring collision report (macOS)
 --- DESCRIPTION:
---- Replays the shared collision_report_vectors.json corpus through the shared
+--- Replays the shared collision_report.cases.json corpus through the shared
 --- collision module, then builds a live registry and checks the line the boot
 --- logs after its final sort (Registry.collision_report). The same corpus runs on
 --- Linux (test_collision_report.lua) and Windows (test_collision_report.ahk).

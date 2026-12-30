@@ -5558,7 +5558,7 @@ file	line	state	operator	original	replacement
 {tools.maintainer}/windows-live-checks-use.cjs	31	uncovered	string	'tests'	''
 {tools.maintainer}/windows-live-checks-use.cjs	32	uncovered	string	'corpus'	''
 {tools.maintainer}/windows-live-checks-use.cjs	33	uncovered	string	'hotstrings'	''
-{tools.maintainer}/windows-live-checks-use.cjs	34	uncovered	string	'typography_vectors.json'	''
+{tools.maintainer}/windows-live-checks-use.cjs	34	uncovered	string	'typography.cases.json'	''
 {tools.maintainer}/windows-live-checks-use.cjs	38	uncovered	string	'the maintainer’s example'	''
 {tools.maintainer}/windows-live-checks-use.cjs	39	uncovered	string	'quotes inside quotes'	''
 {tools.maintainer}/windows-live-checks-use.cjs	40	uncovered	string	'signs glued to the word'	''

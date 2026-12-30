@@ -7,7 +7,7 @@
  * The JavaScript twin of common/hotstrings/engine/template/results.lua: admits an
  * entry whose `alternatives` hold more outputs, draws one of them, and writes the
  * one-line preview of an operation list. The editor validates and previews with
- * it; the shared corpus template_results_vectors.json holds the three engines equal.
+ * it; the shared corpus template_results.cases.json holds the three engines equal.
  *
  * FEATURES & RATIONALE:
  * 1. Same closed refusals as the Lua module, whose header explains the rules.

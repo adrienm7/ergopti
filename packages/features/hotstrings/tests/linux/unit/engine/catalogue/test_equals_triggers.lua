@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Shipped Triggers That Hold An Equals Sign (Linux)
 --- DESCRIPTION:
---- Types equals_trigger_vectors.json on the shipped catalogue, through the real
+--- Types equals_trigger.cases.json on the shipped catalogue, through the real
 --- loader and the shared engine: « <=>★ » gives « ⇔ », and each operator roll its
 --- operator, after a space or not.
 --- ==============================================================================
@@ -34,7 +34,7 @@ end
 
 helpers.describe("shipped triggers that hold an equals sign (equals-triggers)", function()
 	helpers.it("types each one as its section says", function()
-		local handle = assert(io.open(Paths.shared("tests/corpus/hotstrings/equals_trigger_vectors.json"), "r"))
+		local handle = assert(io.open(Paths.shared("tests/corpus/hotstrings/equals_trigger.cases.json"), "r"))
 		local vectors = Json.decode(handle:read("*a")).vectors
 		handle:close()
 		helpers.assert_true(#vectors > 0)

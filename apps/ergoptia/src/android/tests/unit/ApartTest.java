@@ -58,7 +58,7 @@ public class ApartTest extends Bench {
 	public void everyCase() throws Exception {
 		JSONObject file = new JSONObject(
 			new String(
-				Files.readAllBytes(Paths.get(System.getProperty("ergopti.typing"), "automatic_space_vectors.json")),
+				Files.readAllBytes(Paths.get(System.getProperty("ergopti.typing"), "automatic_space.cases.json")),
 				"UTF-8"
 			)
 		);

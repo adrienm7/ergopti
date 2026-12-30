@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring Collision Report Contract
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/collision_report_vectors.json through the
+--- Replays common/tests/corpus/hotstrings/collision_report.cases.json through the
 --- shared collision module on macOS and Linux: the line of the log, and what each
 --- overridden and masked entry says. Windows replays it in test_collision_report.ahk.
 --- ==============================================================================
@@ -14,11 +14,11 @@ local MIN_VECTORS = 10
 return function(helpers)
 	local Collisions = require("hotstrings.engine.matcher.collisions")
 	local file = assert(io.open(
-		require("core.fs.engine.paths").shared("tests/corpus/hotstrings/collision_report_vectors.json"), "rb"))
+		require("core.fs.engine.paths").shared("tests/corpus/hotstrings/collision_report.cases.json"), "rb"))
 	local corpus = assert(require("core.text.engine.json").decode(file:read("*a")))
 	file:close()
 
-	helpers.describe("shared collision_report_vectors.json corpus", function()
+	helpers.describe("shared collision_report.cases.json corpus", function()
 		helpers.it("the corpus holds vectors (hotstring-collision-report)", function()
 			helpers.assert_true(#corpus.vectors >= MIN_VECTORS, "got " .. #corpus.vectors)
 		end)

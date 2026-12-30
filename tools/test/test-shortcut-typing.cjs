@@ -8,7 +8,7 @@
  * hotstrings gives the clean text back (vectors, a seeded property test and a
  * slice of a built-in corpus), that only the enabled sections and the personal
  * hotstrings are used, the magic key's layout rule against
- * magic_key_vectors.json, and that the generated catalogue is current.
+ * magic_key.cases.json, and that the generated catalogue is current.
  */
 
 'use strict';
@@ -25,10 +25,10 @@ const MODULE = path.join(SHARED, 'ui/layout_analysis/shortcut_typing/shortcut_ty
 const FORWARD = path.join(SHARED, 'ui/layout_analysis/shortcut_typing/forward_typing.js');
 const CATALOGUE = path.join(SHARED, 'ui/layout_analysis/_generated/hotstring_catalogue.js');
 const VECTORS = path.join(SHARED, 'tests/corpus/layout_analysis/shortcut_typing_vectors.json');
-const MAGIC_VECTORS = path.join(SHARED, 'tests/corpus/hotstrings/magic_key_vectors.json');
+const MAGIC_VECTORS = path.join(SHARED, 'tests/corpus/hotstrings/magic_key.cases.json');
 const COLLISION_VECTORS = path.join(
 	SHARED,
-	'tests/corpus/hotstrings/collision_priority_vectors.json'
+	'tests/corpus/hotstrings/collision_priority.cases.json'
 );
 const CORPORA = repoPaths.abs('analyzer', 'catalog', 'common', 'corpora.json');
 const {
@@ -181,7 +181,7 @@ check(`${SLICE_CORPUS} slice round trip, every section`, () => {
 });
 
 // 6/ The magic key's character on a layout, as the drivers choose it.
-check('layoutMagicChar replays magic_key_vectors.json', () => {
+check('layoutMagicChar replays magic_key.cases.json', () => {
 	const vectors = JSON.parse(fs.readFileSync(MAGIC_VECTORS, 'utf8'));
 	assert.strictEqual(C.magic_key.fallback, vectors.fallback);
 	for (const v of vectors.layout_default)

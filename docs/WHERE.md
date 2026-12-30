@@ -195,7 +195,7 @@ The shared hotstring engine the macOS and Linux drivers run (matching, cascades,
 - Change how a driver types an expansion: [`packages/features/hotstrings/src`](../packages/features/hotstrings/src)
 - Change how a typed trigger is matched: [`packages/features/hotstrings/src/common/matcher/init.lua`](../packages/features/hotstrings/src/common/matcher/init.lua)
 - Change a hotstring template placeholder: [`packages/features/hotstrings/src/common/template`](../packages/features/hotstrings/src/common/template)
-- Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/vectors.json`](../packages/features/hotstrings/tests/common/unit/vectors.json)
+- Add a case every hotstring engine must replay: [`packages/features/hotstrings/tests/common/unit/matcher.cases.json`](../packages/features/hotstrings/tests/common/unit/matcher.cases.json)
 - Change how the browser maps the shipped catalog onto hotstrings-web: [`packages/features/hotstrings/src/web/catalogue.js`](../packages/features/hotstrings/src/web/catalogue.js)
 - See which families and sections the browser projection holds: [`packages/features/hotstrings/_generated/web/catalogue/index.json`](../packages/features/hotstrings/_generated/web/catalogue/index.json)
 

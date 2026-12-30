@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Injection Plan Vectors (Windows)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/injection_plan_vectors.json through
+; Replays common/tests/corpus/hotstrings/injection_plan.cases.json through
 ; HSE_PlanBuild, as macOS and Linux do through hotstring_engine.injection_plan,
 ; then ties HSE_DispatchMatch to the plan: a dispatch whose erase, text or
 ; terminator the plan did not decide would pass the vectors and still diverge.
@@ -16,7 +16,7 @@ global _THIP_VECTOR_COUNT := 18
 
 _THIP_Corpus() {
 	global _SharedDir
-	return JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\injection_plan_vectors.json", "UTF-8"))
+	return JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\injection_plan.cases.json", "UTF-8"))
 }
 
 ; The plan spells "none" as "", where the corpus spells it null.

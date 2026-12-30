@@ -2,7 +2,7 @@
 
 /**
  * The browser port of the drivers' output grammar replays the drivers' own
- * corpus, output_token_vectors.json, with the vocabulary the projection ships,
+ * corpus, output_token.cases.json, with the vocabulary the projection ships,
  * and hands @ergopti/hotstrings-web text whose braces stay literal.
  */
 
@@ -12,7 +12,7 @@ import { parseOutput, toMatcherOutput } from '../../../src/web/index.js';
 import { importHotstringsWeb, readCatalogueFile, readCorpus } from './repo.js';
 
 const VOCABULARY = readCatalogueFile('index.json').outputVocabulary;
-const CORPUS = readCorpus('output_token_vectors.json');
+const CORPUS = readCorpus('output_token.cases.json');
 
 test('the corpus has vectors', () => {
 	assert.ok(Array.isArray(CORPUS.vectors) && CORPUS.vectors.length > 0);

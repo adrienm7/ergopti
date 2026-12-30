@@ -151,8 +151,13 @@ enum Store {
 		try JSONDecoder().decode([SettingsCatalog.Family].self, from: data("families.json"))
 	}
 
+	/// An engine that knows no hotstring yet.
+	static func noHotstrings() throws -> Hotstrings {
+		Hotstrings(limits: try Hotstrings.Limits(json: data("hotstring_limits.json")))
+	}
+
 	static func hotstrings(_ settings: Settings) throws -> Hotstrings {
-		let hotstrings = Hotstrings()
+		let hotstrings = try noHotstrings()
 		for own in settings.hotstrings {
 			let isImmediate = own.trigger.hasSuffix(Hotstrings.magic)
 			hotstrings.add(

@@ -207,7 +207,7 @@ _HCH_Backspace() {
 	_HCH_Run(_HCH_BackspaceImpl)
 }
 
-; One typed sequence of common/tests/corpus/hotstrings/sequence_vectors.json, which the
+; One typed sequence of common/tests/corpus/hotstrings/sequence.cases.json, which the
 ; e2e runners of macOS and Linux replay on their own engines.
 _HCH_VectorImpl(Vector) {
 	global _HCH_Screen, _HCH_Bursts
@@ -224,8 +224,8 @@ _HCH_VectorImpl(Vector) {
 
 _HCH_Vectors() {
 	global _SharedDir
-	Vectors := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\sequence_vectors.json", "UTF-8"))["vectors"]
-	AssertTrue(Vectors.Length > 0, "sequence_vectors.json has no vectors")
+	Vectors := JsonParse(FileRead(_SharedDir . "\tests\corpus\hotstrings\sequence.cases.json", "UTF-8"))["vectors"]
+	AssertTrue(Vectors.Length > 0, "sequence.cases.json has no vectors")
 	for Vector in Vectors
 		_HCH_Run(_HCH_VectorImpl.Bind(Vector))
 }

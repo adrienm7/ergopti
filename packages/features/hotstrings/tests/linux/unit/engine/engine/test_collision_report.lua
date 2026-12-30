@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Hotstring collision report — Unit Tests (shared module, Linux)
 --- DESCRIPTION:
---- Replays the shared collision_report_vectors.json corpus through the shared
+--- Replays the shared collision_report.cases.json corpus through the shared
 --- collision module the catalogue loader logs once per load, then checks the
 --- loader's adapter over the matcher's mapping tables. The same corpus runs on
 --- macOS (test_collision_report.lua) and Windows (test_collision_report.ahk).

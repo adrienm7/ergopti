@@ -1247,7 +1247,7 @@
 			"id": "address_bar_inline_completion",
 			"title": "Address bar inline completion: the whole trigger is erased",
 			"checks": [],
-			"not_testable": "A person types in a real browser address bar that selects its completion; the count is unit-tested through inline_completion_erase_vectors.json (test_inline_completion_erase)."
+			"not_testable": "A person types in a real browser address bar that selects its completion; the count is unit-tested through inline_completion_erase.cases.json (test_inline_completion_erase)."
 		},
 		{
 			"id": "keep_awake_start_notice",

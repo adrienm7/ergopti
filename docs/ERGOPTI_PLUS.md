@@ -339,7 +339,7 @@ plus haute, ou à priorité égale par un déclencheur strictement plus long
 end-char `final_result` de priorité strictement plus haute, quelle que soit sa longueur
 (`_HSE_FinalEndOutranks`, `final_end_outranks`). Une règle identité (`prochaine` >
 `prochaine`) est un **masque** : elle gagne sans édition et bloque toute règle plus basse,
-tapée ou en cascade. Vecteurs : `packages/features/hotstrings/tests/common/unit/collision_priority_vectors.json`.
+tapée ou en cascade. Vecteurs : `packages/features/hotstrings/tests/common/unit/collision_priority.cases.json`.
 
 **Le seul composant du moteur qui n'a jamais dérivé** est le catalogue de terminateurs :
 une source (`common/core/text/data/domain/Terminators.spec.js`), un générateur qui émet **les deux
@@ -889,7 +889,7 @@ chacun :
    ici n'atteint pas macOS, malgré ce que dit sa propre docstring.
 
 **Étendre le corpus est obligatoire** (règle du projet : tout bug corrigé part avec son test
-de régression). Ajoutez le vecteur dans `packages/features/hotstrings/tests/common/unit/vectors.json`
+de régression). Ajoutez le vecteur dans `packages/features/hotstrings/tests/common/unit/matcher.cases.json`
 (`vectors` pour un comportement simple, `collision_vectors` pour un départage) et **fixez
 `is_word` explicitement** : les consommateurs ne s'accordent pas sur le défaut (le
 consommateur AHK suppose `true`, le Linux et le moteur partagé supposent `false`).

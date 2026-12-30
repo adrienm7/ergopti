@@ -653,7 +653,7 @@ async function main() {
 			require('../lib/repo-paths.cjs').rel('tools.lib', 'ios-app.cjs'),
 			'tools/lib/drivers/script-source.cjs',
 			'tools/lint/format.cjs',
-			'apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json',
+			'apps/ergoptia/src/common/tests/corpus/hotstrings/matcher.cases.json',
 			'tools/test/run-js-suite.cjs',
 			'tools/test/test-npm-aliases-match-the-suite.cjs',
 			NATIVE

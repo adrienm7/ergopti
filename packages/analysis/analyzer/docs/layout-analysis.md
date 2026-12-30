@@ -1378,8 +1378,8 @@ all is refused with a stable code (`format_unknown`, `format_invalid`,
 | `fromKla(json)`                              | Keyboard Layout Analyzer JSON (KLA, KLAnext and forks) | `standard` (ANSI), `european` (ISO), `ergodox` and KLAnext's `matrix` boards, key indexes from their QWERTY key sets; a key sits at its `id` (KLAnext's order); no dead keys exist in the format.                                                                                    |
 | `fromKalamineToml(doc)`                      | Kalamine TOML (parsed)                                 | ISO, ANSI and ERGO drawings; `full`, or `base` (with the 1dk column) and `altgr`; `[spacebar]`; a blank level takes the case Kalamine gives it.                                                                                                                                      |
 | `fromKalamineJson(json)`                     | Kalamine / x-keyboard JSON                             | `keymap` and `deadkeys`.                                                                                                                                                                                                                                                             |
-| `fromXkb(text, variant?)`                    | XKB symbols                                            | four levels; `dead_*` keysyms; `include` lines and levels beyond four are reported.                                                                                                                                                                                                  |
-| `fromKlc(text, scancodes)`                   | Windows KLC                                            | SHIFTSTATE columns 0, 1, 6, 7; `DEADKEY` tables; ligatures reported.                                                                                                                                                                                                                 |
+| `fromXkb(text, variant?)`                    | XKB symbols                                            | base, Shift, AltGr and Shift+AltGr, in the order the key type gives them (Ergopti's own seven-level type included); `dead_*` keysyms composed as X11 does; `include` lines are reported.                                                                                             |
+| `fromKlc(text, scancodes)`                   | Windows KLC                                            | SHIFTSTATE columns 0, 1, 6, 7; `DEADKEY` tables; a `%%` cell types its `LIGATURE` row; a row without its cell is reported.                                                                                                                                                           |
 | `fromKeylayout(text, id, convention, tools)` | macOS .keylayout                                       | through the layout composer's reader; its refusals become `format_invalid`.                                                                                                                                                                                                          |
 | `fromDof(json)`                              | Oxeylyzer DOF (libdof)                                 | `ansi`, `iso`, `ortho`, `colstag` boards and a custom board of the ANSI or ISO shape, from the anchor; `main`, `shift` (or libdof's generated one), `altgr`, `shift_altgr`; other layers, magic keys and combos reported.                                                            |
 | `fromGenkey(text)`                           | genkey layout                                          | name, three key rows (first character of each word, lower case), three finger rows; a file without an extension or a `.txt`.                                                                                                                                                         |
@@ -1493,7 +1493,14 @@ ErgoDox), on bépo's, Ergopti's and KbdEdit's own .keylayout files and, for
 DOF, genkey and cmini, on each of those layouts. A KLC `DEADKEY` result ending
 in `@` chains to another dead key. An XKB key's levels are its first keysym
 list, after a `type[Group1] = …` assignment or as `symbols[Group1] = [ … ]`;
-a keysym named letter then accent (`scircumflex`) composes. The
+a keysym named letter then accent (`scircumflex`) composes.
+`tools/test/analyzer-formats/layout_formats.read_xkb.test.cjs` holds the XKB
+reader to the .keylayout each shared conversion vector and each published
+Ergopti XKB file was written from, and its standard dead keys to libX11's
+Compose table (`tools/test/fixtures/layout-formats/libx11/`). An XKB file writes
+a stand-in keysym for a cell of several characters and for a dead key of its
+own; its Compose file, which the reader is not given, says what they type, so
+those are reported. The
 « Comparer » page adds an imported layout to the comparison and shows that
 report.
 
@@ -2057,7 +2064,7 @@ pasted or opened text keeps the page's size limits.
 **The magic key on each layout.** The stream writes ★. Each layout types it
 with the character its drivers give the magic key (`layoutMagicChar`, the
 `magic_key.json` rule: ù on an AZERTY base, ; on a QWERTY one, ★ elsewhere,
-replayed against `magic_key_vectors.json`), so the tables are renamed per
+replayed against `magic_key.cases.json`), so the tables are renamed per
 character (`withMagicChar`) before that layout is analyzed. A layout that
 cannot type that character is named in the report with its count
 (`trigger_not_typeable`): the engine leaves those presses out of its measures

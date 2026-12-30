@@ -558,7 +558,7 @@ end
 --- Counts the characters the retained focused field holds selected, through
 --- the selection's offsets only: the resident worker never reads text. Asked
 --- only when a replacement fires in a browser, whose address bar selects its
---- inline completion after the caret (inline_completion_erase_vectors.json).
+--- inline completion after the caret (inline_completion_erase.cases.json).
 --- @param handles table|nil Worker-owned native references.
 --- @return integer|nil length
 function M._native_watch_selection_length(handles) return ask_count(handles, "selection_length") end

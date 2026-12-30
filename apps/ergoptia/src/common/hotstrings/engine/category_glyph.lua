@@ -25,7 +25,7 @@
 --- layout. A refused value falls to the next rung and is returned in `rejected`
 --- so the driver logs it; it is never shown.
 --- Mirrored by windows/hotstrings/engine/catalogue/category_glyph.ahk, both
---- pinned to common/tests/corpus/hotstrings/category_glyph_vectors.json.
+--- pinned to common/tests/corpus/hotstrings/category_glyph.cases.json.
 --- ==============================================================================
 
 local M = {}

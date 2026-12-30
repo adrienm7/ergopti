@@ -31,7 +31,7 @@ const VECTORS = repoPaths.abs(
 	'tests',
 	'corpus',
 	'hotstrings',
-	'typography_vectors.json'
+	'typography.cases.json'
 );
 // The vectors a person would notice first; the engines replay the others.
 const TYPED = [

@@ -199,7 +199,7 @@ languages' opening quotes, so d’oeuf becomes d’œuf. The set gains ‘ ’ �
 in the four copies of decision-guillemet-and-no-break-space-open-a-word. These
 characters end no trigger. No shipped rule may damage a word that holds an
 apostrophe (« aujourd’hui », « quelqu’un », "don’t", "it’s"): `intact_words` in
-`catalogue_regression_vectors.json` types each one with both apostrophes against
+`catalogue_regression.cases.json` types each one with both apostrophes against
 every catalogue file and all of them together. The maintainer added » and › the
 same day: they open a quotation in Danish and in some German books, and a word
 glued to a closing French » is rare. Action: before
@@ -1237,7 +1237,7 @@ Answers of the maintainer's QCM of 2026-11-25:
   after them. The hotstring editor shows it as an accessible box under the
   action picker, the source file stores `erase_trigger = false` only when it
   is off, and the three drivers honor it from the shared vectors
-  (`packages/features/hotstrings/tests/common/unit/action_entry_vectors.json`).
+  (`packages/features/hotstrings/tests/common/unit/action_entry.cases.json`).
 
 The step model, validator and interpreter contract are one shared definition
 (`packages/features/workflows/catalog/common/`) replayed by every driver from
@@ -1839,7 +1839,7 @@ the reference), Linux `LiveWpm.retract` (`common/metrics/engine/wpm/live_wpm.lua
 from `record_hotstring` and `record_synthetic_output`, Windows `WPMRing_Retract`
 (`metrics/ui/wpm/produced_text.ahk`) through `WPMWidget_Retract` from
 `KL_LogHotstring` and the AI commit.
-Windows and Linux replay
+The three OS replay
 `packages/services/metrics/tests/common/unit/live_wpm_produced_text_vectors.json`. The
 dashboards' saved-keystrokes figures are unchanged: they measure savings, not
 speed.
@@ -2096,7 +2096,7 @@ Decided by the maintainer on 2026-11-21, from
   (`run_trigger_checks`) and its cascade (`pick_cascade_step`) filter the
   candidates on their group only and ask the delay of the winner
   (`delay_gate` of `try_auto_expand` / `try_terminator_expand`). Pinned by
-  `packages/features/hotstrings/tests/common/unit/expired_winner_vectors.json` on the three OS.
+  `packages/features/hotstrings/tests/common/unit/expired_winner.cases.json` on the three OS.
 - HCD-2, a bare `:` or `;` ends a trigger on the three OS; the no-break space
   the Ergopti layout types before them is still looked past and replaced. Why:
   the user is responsible for the hotstrings they create. Windows
@@ -2107,7 +2107,7 @@ Decided by the maintainer on 2026-11-21, from
   digit or a colon, and the only ones a URL scheme or a drive letter reaches
   (`r`, `ssh`, `vscode`) only re-case it, which a case-insensitive URL scheme
   or drive letter tolerates; a new such rule fails the gate until reviewed.
-  Pinned by `packages/features/hotstrings/tests/common/unit/end_character_vectors.json`.
+  Pinned by `packages/features/hotstrings/tests/common/unit/end_character.cases.json`.
 - HCD-4, the personal `@` tags and combos wait the dynamic category's
   expansion delay on the three OS, as Linux did since `e64e7faa6`: Windows
   gives the registered tags and the fire-time combo `_DynamicHotstringDelay()`,
@@ -2312,7 +2312,7 @@ Decided by the maintainer on 2026-11-21 for Windows, macOS and Linux
   `packages/features/hotstrings/catalog/common/magic_key.json` (`layout_families`, probed on the
   base level of named keys), read by `packages/features/hotstrings/src/common/magic_key_rules.lua`
   and `packages/features/hotstrings/src/windows/data/magic_key.ahk`, replaying
-  `packages/features/hotstrings/tests/common/unit/magic_key_vectors.json`. Linux accepts any
+  `packages/features/hotstrings/tests/common/unit/magic_key.cases.json`. Linux accepts any
   one character, as Windows and macOS do.
 - Hotstring data (catalogues, extensions, personal files) always writes the
   real ★; each driver replaces it by the configured character at runtime.
@@ -2357,7 +2357,7 @@ Completed by the maintainer on 2026-11-22 (QCM), on the three OS:
 Decided by the maintainer on 2026-11-19: undoing an expansion keeps the
 measured per-host Backspace count (`HSE_BackspaceSegments` with the family of
 the focused control: Win32 Edit, RichEdit, Chromium; vectors in
-`packages/features/hotstrings/tests/common/unit/backspace_step_vectors.json`, see
+`packages/features/hotstrings/tests/common/unit/backspace_step.cases.json`, see
 `project-backspace-steps-per-host` in `text-input-and-config.md`), not the
 perceived-character (grapheme) count `dev` had: one Backspace erases a
 different span in each host, so a grapheme count leaves accents or emoji parts
@@ -4371,7 +4371,7 @@ user's own hotstrings, • any other category. Each category declares `glyph`
 and `glyph_name_key` in its `[_meta]`; `defaults.toml [glyphs]` holds the
 personal and shared defaults, resolved by
 `packages/features/hotstrings/src/common/category_glyph.lua` (AHK port `category_glyph.ahk`,
-both pinned by `category_glyph_vectors.json`) on the tint's rungs. The same
+both pinned by `category_glyph.cases.json`) on the tint's rungs. The same
 day the maintainer asked for the glyph on the left and visibly apart from the
 output (« les glyphes doivent être plutôt à gauche [...] avec une bordure »):
 it is the row's first cell, in a 1 px framed badge before the output, the
@@ -4753,7 +4753,7 @@ is never rewritten; an imperative with its pronoun is one written-out trigger
 rule (« Lois », laws, opens sentences); « RAG » is ★ only. Proper names are
 case-conformed and non-final, so « Dubai » that opens a sentence gives
 « Dubaï » and the cascade may continue from it, except a name some other rule
-could fire on. `catalogue_regression_vectors.json` pins the corrected misfires.
+could fire on. `catalogue_regression.cases.json` pins the corrected misfires.
 
 ## Typed with the Ergopti+ shortcuts: settled scope (2026-12-09)
 
@@ -5235,7 +5235,7 @@ The maintainer asked for an option that types a space after the magic key ★ ex
 less on a computer, where it is offered too. So `hotstrings.magic_key_space_enabled` starts off on Windows, macOS and Linux
 (`recommended` is off as well, so no preset turns it on) and the phone keyboard's own setting starts on.
 
-Action: keep one rule for every system in `automatic_space_vectors.json`; do not turn it on for computers.
+Action: keep one rule for every system in `automatic_space.cases.json`; do not turn it on for computers.
 
 ## Hide begins the phone bar, the layout name ends it (2026-12-29)
 

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Caret Steps Vectors Contract
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/caret_steps_vectors.json through a
+--- Replays common/tests/corpus/hotstrings/caret_steps.cases.json through a
 --- driver's user-perceived character count: the Linux injector's caret_steps
 --- and the macOS composed-text walk. The AutoHotkey port replays the same file,
 --- so the three hotstring Undos erase an expansion by the same characters.
@@ -13,7 +13,7 @@ local M = {}
 
 --- Registers the contract cases.
 --- @param helpers table The driver's test helpers.
---- @param corpus_path string Absolute path of caret_steps_vectors.json.
+--- @param corpus_path string Absolute path of caret_steps.cases.json.
 --- @param count function The driver's character count, text -> steps.
 --- @param driver string The driver's name, for the case title.
 function M.register(helpers, corpus_path, count, driver)

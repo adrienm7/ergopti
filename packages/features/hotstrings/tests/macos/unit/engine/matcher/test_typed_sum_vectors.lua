@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Typed Sum Vectors (macOS)
 --- DESCRIPTION:
---- Replays every case of the shared corpus (typed_sum_vectors.json) through the
+--- Replays every case of the shared corpus (typed_sum.cases.json) through the
 --- shared rule the macOS keymap calls (hotstrings/engine/matcher/typed_sum.lua): the
 --- result and what a computer types after « = ». The AutoHotkey port, the Linux
 --- daemon and the phone keyboards replay the same file.
@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 local Rule = require("hotstrings.engine.matcher.typed_sum")
 
-local handle = assert(io.open(helpers.shared("tests/corpus/hotstrings/typed_sum_vectors.json"), "rb"))
+local handle = assert(io.open(helpers.shared("tests/corpus/hotstrings/typed_sum.cases.json"), "rb"))
 local corpus = json.decode(handle:read("*a"))
 handle:close()
 

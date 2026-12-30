@@ -361,7 +361,7 @@ helpers.describe("Linux Main: the restored trigger expands again (backspace-rest
 end)
 
 require("tests.lua.hotstrings.backspace_restore_contract").register(helpers,
-	require("core.fs.engine.paths").shared("tests/corpus/hotstrings/backspace_restore_vectors.json"), "Linux",
+	require("core.fs.engine.paths").shared("tests/corpus/hotstrings/backspace_restore.cases.json"), "Linux",
 	function(vector)
 		local seen = {}
 		after_backspace(vector, function(field)

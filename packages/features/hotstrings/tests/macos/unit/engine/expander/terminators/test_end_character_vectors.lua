@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: End-Character Corpus (hcd-2-bare-colon)
 --- DESCRIPTION:
---- Replays common/tests/corpus/hotstrings/end_character_vectors.json through
+--- Replays common/tests/corpus/hotstrings/end_character.cases.json through
 --- the macOS registry and expander: the end-character path asks
 --- try_terminator_expand, which owns the French spacing strip, and the auto
 --- path try_auto_expand. A bare ":" or ";" ends a trigger on the three OS
@@ -27,7 +27,7 @@ local FRENCH_SPACE_ERASED = {
 --- Reads the shared vectors.
 --- @return table
 local function read_vectors()
-	local fh = assert(io.open(helpers.shared("tests/corpus/hotstrings/end_character_vectors.json"), "r"))
+	local fh = assert(io.open(helpers.shared("tests/corpus/hotstrings/end_character.cases.json"), "r"))
 	local raw = fh:read("*a")
 	fh:close()
 	local ok, corpus = pcall(require("hs").json.decode, raw)

@@ -8,7 +8,7 @@
 --- keeps the untouched prefix, the arrow bound and the same-spec guard end the
 --- chain, a refused `admit` ends it without marking the spec, a final_result link
 --- ends it, and the carried end character survives every step. Both drivers
---- replay it; their registry questions are covered by cascade_vectors.json.
+--- replay it; their registry questions are covered by cascade.cases.json.
 --- ==============================================================================
 
 local M = {}

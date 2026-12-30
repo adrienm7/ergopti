@@ -1,7 +1,7 @@
 --- common/tests/lua/hotstrings/override_parser_contract.lua
 
 --- The shared override parser answers the same tree on every driver for the
---- vectors of common/tests/corpus/hotstrings/override_parse_vectors.json.
+--- vectors of common/tests/corpus/hotstrings/override_parse.cases.json.
 return function(helpers)
 	local Json = require("core.text.engine.json")
 	local Overrides = require("hotstrings.engine.overrides")
@@ -9,7 +9,7 @@ return function(helpers)
 	local source = debug.getinfo(1, "S").source:gsub("^@", "")
 	local shared = NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(assert(NativePath.dirname(source)))))))
 	assert(shared, "the shared tree must enclose this contract")
-	local handle = assert(io.open(shared .. "/tests/corpus/hotstrings/override_parse_vectors.json", "rb"))
+	local handle = assert(io.open(shared .. "/tests/corpus/hotstrings/override_parse.cases.json", "rb"))
 	local document = assert(Json.decode(handle:read("*a")))
 	handle:close()
 	assert(#document.vectors > 0, "the vector corpus must not be empty")

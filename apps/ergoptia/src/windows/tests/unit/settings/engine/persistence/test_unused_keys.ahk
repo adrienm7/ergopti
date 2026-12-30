@@ -192,17 +192,23 @@ Test("config unused keys: a missing config has nothing to clean "
 
 _CUK_LanguageCategoryGatesHaveAnOwner() {
 	Target := ManifestBuildFeaturesMap()
-	Count := 0
-	for _, Pack in HotstringsLanguageCategories() {
-		for _, Category in Pack["categories"] {
-			Owner := ""
-			AssertEqual("", TomlConfigUnknownKind(Target, "category_enabled", Category["v2"], &Owner),
-				"FeatureState reads the language gate " . Category["v2"])
-			AssertEqual("FeatureState", Owner, "the generic feature loader must leave this value to its actual reader")
-			Count += 1
-		}
+	; Every gate the boot seeds is one the driver saves. A French family the menu lists
+	; among its own groups was not a language pack: the cleanup offered to delete it.
+	Seeded := Map()
+	HotstringsSeedLanguageCategoryGates(Seeded)
+	Saved := Map()
+	for Category in Seeded {
+		Key := _CategoryEnabledKey(Category), Owner := ""
+		AssertEqual("", TomlConfigUnknownKind(Target, "category_enabled", Key, &Owner),
+			"FeatureState reads the gate " . Key)
+		AssertEqual("FeatureState", Owner, "the generic feature loader must leave this value to its actual reader")
+		Saved[Key] := true
 	}
-	AssertTrue(Count > 0, "the shipped language packs must exercise at least one category gate")
+	for Pack in HotstringsLanguageCategories() {
+		for Category in Pack["categories"]
+			AssertTrue(Saved.Has(Category["v2"]), "the boot seeds the language gate " . Category["v2"])
+	}
+	AssertTrue(Saved.Has("french_distancesreduction"), "the French family outside the language packs is seeded")
 	AssertEqual("leaf", TomlConfigUnknownKind(Target, "category_enabled", "french_autocorection"),
 		"a language-looking typo must remain an unknown key")
 }
