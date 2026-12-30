@@ -84,6 +84,30 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(model.board.width, whole)
 	}
 
+	/// A field that asks for no help, for code or a name of user, keeps what the keys write: Android leaves it alone too.
+	func testAFieldThatAsksForNoHelpIsLeftAlone() throws {
+		let words = try Fixtures.words(drawn: ["fr"])
+		let model = try Fixtures.model(field, words) { $0["caps"] = .flag(false) }
+		func write(_ text: String) { for c in text { model.typist.type(String(c)) } }
+		model.start(.text)
+		write("la maisno ")
+		XCTAssertEqual(field.before, "la maison ")
+		XCTAssertTrue(model.canDraw)
+		field.before = ""
+		var manners = FieldManners()
+		manners.isCode = true
+		model.start(.text, manners)
+		XCTAssertFalse(model.canDraw)
+		write("la maisno")
+		XCTAssertFalse(model.typist.tips().contains { $0.kind == .correction })
+		write("  zorblax zorblax zorblax ")
+		XCTAssertEqual(field.before, "la maisno  zorblax zorblax zorblax ")
+		XCTAssertFalse(words.words.contains("zorblax"), "nothing is learned there")
+		field.before = ""
+		write("bjr★")
+		XCTAssertEqual(field.before, "bonjour", "a hotstring is asked for, and no space follows it")
+	}
+
 	/// Near an edge the likely letter wins; at its center a key is always its own.
 	func testTheAimFollowsTheLikelyLetterNearAnEdgeOnly() throws {
 		let model = try model { $0["reach"] = .number(60) }

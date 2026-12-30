@@ -116,7 +116,7 @@ public final class Typist {
 		public var guesses = true
 		/// Whether the field takes sentences: neither an address, nor a code.
 		public var takesWords = true
-		/// Whether the field takes text that may be corrected: one of code asks to be left alone.
+		/// Whether the field takes text that may be corrected, learned or drawn: one of code asks to be left alone.
 		public var isProse = true
 		/// Whether the field is for a search: what is looked for has no period of its own.
 		public var isSearch = false
@@ -630,7 +630,7 @@ public final class Typist {
 
 	/// Learns the word that ends a text, but for a name: those stay with the contacts.
 	private func learn(_ text: String) {
-		guard options.learns, let words else { return }
+		guard options.learns, options.isProse, let words else { return }
 		let word = words.word(text)
 		if isName(word) { return }
 		// The words before are learned with it: a name among them would be written down too.
@@ -941,7 +941,7 @@ public final class Typist {
 
 	/// What the word around the cursor could be instead, or nil when the cursor stands after its end.
 	private func around(_ line: String) -> [Tip]? {
-		guard let words, let target else { return nil }
+		guard options.isProse, let words, let target else { return nil }
 		let head = words.word(line)
 		let text = target.after
 		let after = String(String.UnicodeScalarView(text.unicodeScalars.prefix(while: \.isLetter)))
@@ -1007,7 +1007,7 @@ public final class Typist {
 	private static let joined = Set(",;:!?.…)]»%".unicodeScalars)
 
 	/// Whether a finger that slides over the keys may draw a word here.
-	public var canDraw: Bool { options.takesWords && deadKey == nil && words?.draws == true }
+	public var canDraw: Bool { options.isProse && options.takesWords && deadKey == nil && words?.draws == true }
 
 	/// A word was drawn over the keys: it is written after a space, and Backspace takes it back whole.
 	/// - Parameters:
