@@ -391,6 +391,29 @@ final class KeyboardUITests: XCTestCase {
 		XCTAssertEqual(width.value as? String, whole)
 	}
 
+	/// Opens, types and opens the pages as a user does, for the figures the keyboard writes in its log (run-simulator.mjs).
+	func testTypesForTheMeasures() {
+		for ground in ["", "image"] {
+			launch("\"back\": \"\(ground)\"")
+			for _ in 0..<4 {
+				_ = open("try")
+				press("KeyT", "KeyE", "space", "KeyC", "KeyT", "space", "KeyE", "KeyC", "space", "back")
+				app.buttons["bar-hide"].tap()
+				XCTAssertTrue(key("back").waitForNonExistence(timeout: KeyboardUITests.patience), "the keyboard closes")
+			}
+			_ = open("try")
+			for page in ["emoji", "clips"] {
+				openPage(page)
+				XCTAssertTrue(app.collectionViews[page == "emoji" ? "emojis" : page].waitForExistence(timeout: KeyboardUITests.patience))
+				// The keyboard says what a page holds two seconds after it opened.
+				sleep(3)
+				openPage("page")
+			}
+			app.buttons["bar-hide"].tap()
+			XCTAssertTrue(key("back").waitForNonExistence(timeout: KeyboardUITests.patience), "the keyboard closes")
+		}
+	}
+
 	/// What the search finds opens its page on the row found.
 	func testFindsASetting() {
 		let search = app.searchFields.firstMatch

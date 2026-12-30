@@ -18,19 +18,25 @@
  *    not a canceled job.
  * 5. The build goes on after an error and names every one: a hosted Mac may take
  *    an hour to come, too long to learn of one fault at a time.
+ * 6. The figures come from a release build: a debug one is many times slower. It
+ *    says them in its log (MEASURED), which no build that is given away does.
  *
  * USAGE: node run-simulator.mjs [device type]...
  * ==============================================================================
  */
 
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import repoPaths from '#paths';
 
+const { figuresOf, tableOf } = createRequire(import.meta.url)(
+	repoPaths.abs('tools.lib', 'ios-figures.cjs')
+);
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 const BUILD = path.join(OUT, 'build');
 const RESULTS = path.join(OUT, 'results');
@@ -47,6 +53,10 @@ const MINUTE = 60_000;
 const LIMITS = { command: 8 * MINUTE, boot: 15 * MINUTE, build: 10 * MINUTE, tests: 22 * MINUTE };
 /** When the screen is pictured after the app asked for the keyboard, in seconds. */
 const OPENING = [15, 45, 90];
+/** The simulator that gives the figures, how often its keyboard is opened with no process yet, and for how long. */
+const MEASURED = { type: DEVICES[0], openings: 3, seconds: 12 };
+/** The test that types for the figures: it has nothing to add to a debug build. */
+const TYPING = 'KeyboardUITests/KeyboardUITests/testTypesForTheMeasures';
 /** The identifier of the app, as make-project.mjs gave it to the project. */
 const APP_ID = fs.readFileSync(path.join(OUT, 'app-id.txt'), 'utf8').trim();
 
@@ -232,22 +242,79 @@ const project = [
 	...['-project', path.join(OUT, 'Keyboard.xcodeproj'), '-scheme', 'App'],
 	...['-derivedDataPath', BUILD, '-skipPackagePluginValidation']
 ];
-await xcodebuild(
-	'build',
-	[
-		'build-for-testing',
-		...project,
-		...['-destination', 'generic/platform=iOS Simulator'],
-		// Xcode then builds the other files and targets, and the compiler checks the other files of its batch.
-		'-IDEBuildingContinueBuildingAfterErrors=YES',
-		'OTHER_SWIFT_FLAGS=$(inherited) -continue-building-after-errors', // system-api: a build setting of Xcode
-		'CODE_SIGN_IDENTITY=-',
-		'ONLY_ACTIVE_ARCH=YES',
-		`ARCHS=${process.arch === 'arm64' ? 'arm64' : 'x86_64'}`
-	],
-	LIMITS.build
-);
-const app = path.join(BUILD, 'Build', 'Products', 'Debug-iphonesimulator', 'App.app');
+/** Builds the app and its tests, in one configuration. */
+const build = (name, configuration, conditions) =>
+	xcodebuild(
+		name,
+		[
+			'build-for-testing',
+			...project,
+			...['-configuration', configuration, ...conditions],
+			...['-destination', 'generic/platform=iOS Simulator'],
+			// Xcode then builds the other files and targets, and the compiler checks the other files of its batch.
+			'-IDEBuildingContinueBuildingAfterErrors=YES',
+			'OTHER_SWIFT_FLAGS=$(inherited) -continue-building-after-errors', // system-api: a build setting of Xcode
+			'CODE_SIGN_IDENTITY=-',
+			'ONLY_ACTIVE_ARCH=YES',
+			`ARCHS=${process.arch === 'arm64' ? 'arm64' : 'x86_64'}`
+		],
+		LIMITS.build
+	);
+const built = (configuration) =>
+	path.join(BUILD, 'Build', 'Products', `${configuration}-iphonesimulator`, 'App.app');
+
+/**
+ * Opens and types with a release build, and keeps the figures its keyboard says. The first opening needs the process of
+ * the keyboard gone, which only its end does: the app is ended first, so that iOS sees no keyboard that crashed.
+ * @param {string} device A simulator that is on.
+ */
+async function measureRelease(device) {
+	await build('build-release', 'Release', [
+		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) MEASURED' // system-api: a build setting of Xcode
+	]);
+	simctl('install', device, built('Release'));
+	const since = Math.floor(Date.now() / 1000);
+	for (const ground of ['', 'image'])
+		for (let i = 0; i < MEASURED.openings; i += 1) {
+			endKeyboard(device);
+			const settings = { values: { back: ground }, families: {} };
+			simctl('launch', device, APP_ID, '-tries', '-settings', JSON.stringify(settings));
+			await wait(MEASURED.seconds * 1000);
+		}
+	await xcodebuild(
+		'figures-typing',
+		[
+			'test-without-building',
+			...project,
+			...['-configuration', 'Release', '-destination', `id=${device}`, `-only-testing:${TYPING}`]
+		],
+		LIMITS.tests
+	);
+	const log = simctl(
+		...['spawn', device, 'log', 'show', '--style', 'compact', '--start', `@${since}`],
+		...['--predicate', `subsystem == "${APP_ID}.keyboard"`]
+	);
+	fs.writeFileSync(path.join(RESULTS, 'figures-keyboard.log'), log);
+	const figures = figuresOf(log);
+	fs.writeFileSync(path.join(RESULTS, 'figures.json'), `${JSON.stringify(figures, null, '\t')}\n`);
+	const table = tableOf(figures);
+	console.log(table);
+	if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, table);
+}
+
+/** Ends the app, then the process of the keyboard, which iOS keeps after it. Neither may be there. */
+function endKeyboard(device) {
+	for (const [program, ...args] of [
+		['xcrun', 'simctl', 'terminate', device, APP_ID],
+		['pkill', '-f', 'Keyboard.appex/Keyboard']
+	]) {
+		const ended = spawnSync(program, args, { encoding: 'utf8', timeout: MINUTE });
+		if (ended.error) throw ended.error;
+	}
+}
+
+await build('build', 'Debug', []);
+const app = built('Debug');
 let failed = 0;
 for (const type of types) {
 	const name = type.split(' ')[0].toLowerCase();
@@ -263,7 +330,7 @@ for (const type of types) {
 			[
 				'test-without-building',
 				...project,
-				...['-destination', `id=${device}`, '-resultBundlePath', result]
+				...['-destination', `id=${device}`, '-resultBundlePath', result, `-skip-testing:${TYPING}`]
 			],
 			LIMITS.tests
 		);
@@ -278,6 +345,11 @@ for (const type of types) {
 				console.error(`${engines} closed keyboards are still in memory`);
 			}
 			diagnose(name, device);
+			if (type === MEASURED.type)
+				await measureRelease(device).catch((error) => {
+					failed += 1;
+					console.error(`no figures: ${error.message}`);
+				});
 		}
 		if (fs.existsSync(result)) pictures(result);
 		if (device) simctl('delete', device);

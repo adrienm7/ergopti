@@ -52,6 +52,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	}
 
 	private let remains = Remains()
+	private let opening = Opening()
 	private lazy var target = Target { [unowned self] in textDocumentProxy }
 	private var model: KeyboardModel!
 	private var words: WordService!
@@ -81,6 +82,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	override func viewDidLoad() {
 		super.viewDidLoad()
+		Pace.onceDrawn { [weak self] in
+			guard let self else { return }
+			opening.log(over: model.settings.text("back").isEmpty ? "color" : "picture")
+		}
 		load()
 		remains.clear = { [weak view] in
 			for part in view?.subviews ?? [] { part.removeFromSuperview() }

@@ -4,9 +4,9 @@ import Darwin
 
 /// What the keyboard holds in memory, counted as iOS does when it ends a keyboard that holds too much.
 enum Memory {
-	/// Says it in the log of a debug build, which the simulator job keeps.
+	/// Says it in the log that the simulator job keeps, as Pace does.
 	static func log(_ moment: String) {
-		#if DEBUG
+		#if DEBUG || MEASURED
 			var info = task_vm_info_data_t()
 			var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
 			let result = withUnsafeMutablePointer(to: &info) { pointer in
