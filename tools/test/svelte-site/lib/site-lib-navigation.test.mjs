@@ -89,7 +89,7 @@ function tables(navigation) {
 /** The header, the footer and the addresses outside the site. */
 function menus(navigation) {
 	const { ROUTES } = navigation;
-	assert.deepEqual([...navigation.HEADER], ['app', 'layout', 'lab', 'learn', 'compare', 'search']);
+	assert.deepEqual([...navigation.HEADER], ['app', 'layout', 'lab', 'learn', 'compare']);
 	assert.deepEqual(
 		[...navigation.FOOTER],
 		[

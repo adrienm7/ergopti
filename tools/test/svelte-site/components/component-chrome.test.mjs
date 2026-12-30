@@ -77,6 +77,18 @@ async function header() {
 	assert.equal(brand.attributes.href, '/');
 	assert.equal(brand.attributes['aria-label'], t('site.home'));
 	assert.equal(brand.text, t('site.name'));
+	const search = byAttribute(out, 'a', 'class', 'search-button');
+	assert.equal(search.attributes.href, '/search');
+	assert.equal(only(search.inner, 'svg').attributes['aria-label'], t('nav.search'));
+	assert.equal(search.attributes['aria-current'], undefined);
+	assert.deepEqual(
+		elements(search.inner, 'kbd').map((keys) => [keys.attributes['data-for'], keys.text]),
+		[
+			['windows', 'Ctrl K'],
+			['linux', 'Ctrl K'],
+			['macos', '⌘ K']
+		]
+	);
 	assert.equal(only(out, 'img').attributes.src, '/img/logo/logo_simple.svg');
 	assert.equal(only(out, 'img').attributes.alt, '');
 	headerButtons(out, t);
@@ -126,6 +138,7 @@ async function headerCurrent() {
 	assert.deepEqual(await current('/(site)/[[lang=language]]'), []);
 	assert.deepEqual(await current('/(site)/[[lang=language]]/lab'), ['/lab']);
 	assert.deepEqual(await current('/(site)/[[lang=language]]/learn/glossary'), ['/learn']);
+	assert.deepEqual(await current('/(site)/[[lang=language]]/search'), ['/search']);
 }
 
 /** The settings the script applies: each list and box under the name its owner keeps. */

@@ -497,7 +497,7 @@ function navigationFindings(pages, locale) {
 }
 
 /**
- * What a scan cannot see: the keyboard reaches the skip link first, the settings dialog has no violation of its own, and
+ * What a scan cannot see: the keyboard reaches the skip link first, the settings and search dialogs have no violation of their own, and
  * a setting reaches the Studio frame, survives a reload and resets.
  */
 async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, axeSource, walked) {
@@ -538,6 +538,8 @@ async function exerciseKeyboardAndSettings(context, origin, basePath, inflight, 
 			noteRendered(walked, '/', page.mainFrame(), page, origin, basePath)
 		);
 		await openCleanDialog(page, axeSource, '.settings-button', '.settings');
+		await page.keyboard.press('Escape');
+		await openCleanDialog(page, axeSource, '.search-button', '.search-dialog');
 	} finally {
 		await page.close();
 	}

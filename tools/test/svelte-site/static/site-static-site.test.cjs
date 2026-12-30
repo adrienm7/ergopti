@@ -151,6 +151,25 @@ function languageList() {
 	return { languages, summary, inside };
 }
 
+/** The header's search and the dialog it opens. */
+function searchControls() {
+	const field = new Element('input', { focused: 0 });
+	field.focus = () => field.focused++;
+	const said = new Element('p');
+	const close = new Element('button');
+	const finder = new Element('dialog', { open: false, opened: 0 })
+		.on('input', field)
+		.on('[role=status]', said)
+		.on('search', new Element('search', { dataset: { failed: 'no search' } }))
+		.on('.search-close', close);
+	finder.showModal = () => {
+		finder.open = true;
+		finder.opened++;
+	};
+	finder.close = () => (finder.open = false);
+	return { link: new Element('a'), finder, field, said, close };
+}
+
 /** A page with site.js run on it. */
 function page({
 	kept = null,
@@ -164,13 +183,16 @@ function page({
 	idle = true,
 	saves = true,
 	settings = {},
-	load = true
+	load = true,
+	searching = false,
+	missing = false
 } = {}) {
 	const root = new Element('html', { getAttributeNames: () => attributes });
 	if (motion !== undefined) root.dataset.a11yMotion = motion;
 	const { radios, themes } = themeChoice();
 	const { elements, form, status, dialog, button } = settingsControls(former);
 	const { languages, summary, inside } = languageList();
+	const search = searchControls();
 	const window = {};
 	const { head, scripts, saved, applied } = settingsOwner(window, { settings, saves, load });
 	const document = new Element('document', {
@@ -182,6 +204,8 @@ function page({
 		.on('.themes', themes)
 		.on('.settings', dialog)
 		.on('.settings-button', button)
+		.on('.search-button', search.link)
+		.on('.search-dialog', ...(searching ? [] : [search.finder]))
 		.on('.language', languages);
 	const { stored, localStorage, keep } = themeStorage(kept, refuse);
 	const replaced = [];
@@ -201,11 +225,15 @@ function page({
 			queries.push(query);
 			return { matches: still };
 		},
-		__import: async (url) => imports.push(url)
+		__import: async (url) => {
+			imports.push(url);
+			if (missing) throw new Error('blocked');
+		}
 	});
 	const selected = () => radios.filter((radio) => radio.checked).map((radio) => radio.value);
 	return {
 		root,
+		search,
 		document,
 		languages,
 		summary,
@@ -455,7 +483,83 @@ async function saysAFailedReturn() {
 	assert.equal(back.status.textContent, 'missing');
 }
 
+/** An event that notes whether its own effect was kept from the browser. */
+const event = (values) => {
+	const made = { ...values, defaultPrevented: false };
+	made.preventDefault = () => (made.defaultPrevented = true);
+	return made;
+};
+
+/** The search opens from its button and its keys, and closes in every way. */
+async function opensTheSearch() {
+	const made = page({ still: true });
+	const { link, finder, field, close } = made.search;
+	assert.equal(link.attributes['aria-haspopup'], 'dialog');
+	assert.equal(link.attributes['aria-keyshortcuts'], 'Control+K Meta+K');
+	assert.deepEqual(made.imports, [], 'nothing is loaded before it opens');
+	const click = event({});
+	await link.emit('click', click);
+	assert.deepEqual([click.defaultPrevented, finder.opened, field.focused], [true, 1, 1]);
+	assert.deepEqual(made.imports, ['./search.js']);
+	await close.emit('click');
+	assert.equal(finder.open, false);
+	for (const held of ['ctrlKey', 'metaKey', 'shiftKey']) {
+		const elsewhere = event({ [held]: true });
+		await link.emit('click', elsewhere);
+		assert.deepEqual([elsewhere.defaultPrevented, finder.open], [false, false], held);
+	}
+
+	const NONE = { ctrlKey: false, metaKey: false, altKey: false, shiftKey: false };
+	const press = async (values) => {
+		const pressed = event({ ...NONE, ...values });
+		await made.document.emit('keydown', pressed);
+		return [pressed.defaultPrevented, finder.open];
+	};
+	for (const values of [{ ctrlKey: true }, { metaKey: true }]) {
+		assert.deepEqual(await press({ key: 'K', ...values }), [true, true]);
+		assert.deepEqual(await press({ key: 'k', ...values }), [true, true], 'once open, it stays');
+		const typed = event({ key: 'a' });
+		await finder.emit('keydown', typed);
+		assert.deepEqual([typed.defaultPrevented, finder.open], [false, true]);
+		const escape = event({ key: 'Escape' });
+		await finder.emit('keydown', escape);
+		assert.deepEqual([escape.defaultPrevented, finder.open], [true, false]);
+	}
+	for (const values of [
+		{ key: 'k' },
+		{ key: 'j', ctrlKey: true },
+		{ key: 'k', ctrlKey: true, metaKey: true },
+		{ key: 'k', ctrlKey: true, altKey: true },
+		{ key: 'k', ctrlKey: true, shiftKey: true }
+	])
+		assert.deepEqual(await press(values), [false, false], JSON.stringify(values));
+	made.dialog.open = true;
+	assert.deepEqual(
+		await press({ key: 'k', ctrlKey: true }),
+		[false, false],
+		'one dialog at a time'
+	);
+	made.dialog.open = false;
+	const taken = { ...event({ ...NONE, key: 'k', ctrlKey: true }), defaultPrevented: true };
+	await made.document.emit('keydown', taken);
+	assert.equal(finder.open, false, 'a tool of the page keeps its key');
+}
+
+/** The search page has no dialog; a script that does not come is said. */
+async function saysAMissingSearch() {
+	const itself = page({ searching: true });
+	assert.equal(itself.search.link.attributes['aria-haspopup'], undefined);
+	assert.equal(itself.search.link.listeners.length, 0);
+	const lost = page({ still: true, missing: true });
+	await lost.search.link.emit('click', event({}));
+	await settle();
+	assert.equal(lost.search.said.textContent, 'no search');
+	assert.equal(lost.script.errors[0][1].message, 'blocked');
+}
+
 check(async () => {
+	await opensTheSearch();
+	await saysAMissingSearch();
 	await keepsARefusedChoice();
 	await closesTheLanguageList();
 	await saysAFailedReturn();

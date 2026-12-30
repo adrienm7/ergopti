@@ -5,7 +5,7 @@
  * MODULE: Site Preferences
  * DESCRIPTION:
  * The one script every new page has: it keeps the theme chosen in the footer,
- * runs the reading settings of the header, and sends the anchors of the former
+ * runs the reading settings and the search of the header, and sends the anchors of the former
  * one-page site to the page that holds them. The pages are complete without it.
  *
  * FEATURES & RATIONALE:
@@ -14,7 +14,9 @@
  * 2. The reading settings have one owner, a11y_prefs.js, which the tools and
  *    the app's windows use too. It is loaded when the visitor has settings or
  *    opens them.
- * 3. A browser that refuses storage still gets the look on this page, and the
+ * 3. The search opens over the page, and its own script loads at that moment.
+ *    Its button stays a link to the search page, for a browser without a script.
+ * 4. A browser that refuses storage still gets the look on this page, and the
  *    settings say so.
  * ==============================================================================
  */
@@ -150,9 +152,59 @@ languages.addEventListener('keydown', ({ key }) => {
 	languages.querySelector('summary').focus();
 });
 
+// =========================
+// =========================
+// ======= 4/ Search =======
+// =========================
+// =========================
+
+const searchLink = document.querySelector('.search-button');
+// The search page has none: it is the search.
+const searchDialog = document.querySelector('.search-dialog');
+
+/** Open the search over the page; its script comes the first time. */
+async function openSearch() {
+	if (searchDialog.open) return;
+	searchDialog.showModal();
+	searchDialog.querySelector('input').focus();
+	try {
+		await import('./search.js');
+	} catch (error) {
+		console.error('[search] Its script did not load:', error);
+		searchDialog.querySelector('[role=status]').textContent =
+			searchDialog.querySelector('search').dataset.failed;
+	}
+}
+
+if (searchDialog) {
+	searchLink.setAttribute('aria-haspopup', 'dialog');
+	searchLink.setAttribute('aria-keyshortcuts', 'Control+K Meta+K');
+	searchLink.addEventListener('click', (event) => {
+		// With a key held, a link opens elsewhere: that is the visitor's choice.
+		if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+		event.preventDefault();
+		openSearch();
+	});
+	searchDialog.querySelector('.search-close').addEventListener('click', () => searchDialog.close());
+	searchDialog.addEventListener('keydown', (event) => {
+		// In a search field, some browsers empty the field first and close at the next press.
+		if (event.key !== 'Escape') return;
+		event.preventDefault();
+		searchDialog.close();
+	});
+	document.addEventListener('keydown', (event) => {
+		const { ctrlKey, metaKey, altKey, shiftKey, key } = event;
+		if (ctrlKey === metaKey || altKey || shiftKey || key.toLowerCase() !== 'k') return;
+		// Another dialog is open, or a tool of the page has taken the key.
+		if (event.defaultPrevented || dialog.open) return;
+		event.preventDefault();
+		openSearch();
+	});
+}
+
 // ==============================
 // ==============================
-// ======= 4/ Page opened =======
+// ======= 5/ Page opened =======
 // ==============================
 // ==============================
 

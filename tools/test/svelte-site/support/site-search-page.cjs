@@ -26,7 +26,7 @@ async function openSearch(hits, made = () => {}) {
 	const list = new Element('ol');
 	const more = new Element('button', { hidden: true });
 	const dataset = { index: 'p.js', none: 'none', one: 'one', other: '# found', failed: 'failed' };
-	const root = new Element('search', { dataset })
+	const root = new Element('search', { dataset, closest: () => null })
 		.on('form', form)
 		.on('input', input)
 		.on('input[name=in]', scope)

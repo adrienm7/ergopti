@@ -618,6 +618,25 @@
 		}
 	}
 
+	/* The header keeps one line: the word of the menu leaves its bars alone on a phone, the name
+	   of the site its logo on the narrowest one. Without a size, both are still read aloud. */
+	@media (max-width: 29.99rem) {
+		.menu-button {
+			font-size: 0;
+			gap: 0;
+			justify-content: center;
+			min-inline-size: var(--target);
+		}
+	}
+
+	@media (max-width: 22.49rem) {
+		.brand {
+			font-size: 0;
+			gap: 0;
+			min-inline-size: var(--target);
+		}
+	}
+
 	.more:hover {
 		text-decoration: underline;
 	}

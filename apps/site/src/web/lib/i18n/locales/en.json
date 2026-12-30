@@ -1658,6 +1658,7 @@
 		"heading": "Search",
 		"label": "What are you looking for?",
 		"submit": "Search",
+		"close": "Close",
 		"more": "Show more results",
 		"none": "No page found. Try another word.",
 		"one": "1 page found.",

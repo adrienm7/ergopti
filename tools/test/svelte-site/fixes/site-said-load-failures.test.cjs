@@ -63,6 +63,8 @@ function sitePage(attributes = []) {
 		.on('.themes', themes)
 		.on('.settings', dialog)
 		.on('.settings-button', new Element('button'))
+		.on('.search-button', new Element('a'))
+		.on('.search-dialog')
 		.on('.language', new Element('details'));
 	const script = run('site.js', {
 		window: {},

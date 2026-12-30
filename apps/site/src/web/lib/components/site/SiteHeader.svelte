@@ -4,7 +4,7 @@
 The header. On a narrow screen its menu is a popover the browser opens, closes
 and announces without a script, and the three bars of its button turn into a
 cross while it is open; where popovers are unknown the menu is simply
-shown.
+shown. The search is a link to its page, which js/site.js turns into a dialog.
 -->
 
 <script>
@@ -17,6 +17,8 @@ shown.
 	import { HEADER, ROUTES, isAt, isUnder } from '#lib/navigation.js';
 
 	const { t, link } = pageTranslator();
+	/** The keys that open the search, as each computer writes them. */
+	const SEARCH_KEYS = { windows: 'Ctrl K', linux: 'Ctrl K', macos: '⌘ K' };
 	const isCurrent = (route) => isAt(page.route.id, route) || isUnder(page.route.id, route);
 </script>
 
@@ -43,6 +45,22 @@ shown.
 				<circle cx="12" cy="6.75" r="1.5" fill="currentColor" />
 			</svg>
 		</button>
+		<a
+			class="search-button"
+			{...link(ROUTES.search)}
+			aria-current={isCurrent(ROUTES.search) ? 'page' : undefined}
+			title={t('nav.search')}
+		>
+			<svg viewBox="0 0 24 24" width="24" height="24" role="img" aria-label={t('nav.search')}>
+				<g fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+					<circle cx="10.5" cy="10.5" r="7" />
+					<path d="m15.75 15.75 5.5 5.5" />
+				</g>
+			</svg>
+			{#each Object.entries(SEARCH_KEYS) as [system, keys] (system)}
+				<kbd data-for={system} aria-hidden="true">{keys}</kbd>
+			{/each}
+		</a>
 		<button class="menu-button" type="button" popovertarget="site-menu">
 			<svg class="bars" aria-hidden="true"></svg>
 			{t('site.menu')}

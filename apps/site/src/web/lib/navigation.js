@@ -142,7 +142,7 @@ export function isUnder(id, route) {
 }
 
 /** The header's pages, in order: the app first, which is what most visitors come for. */
-export const HEADER = Object.freeze(['app', 'layout', 'lab', 'learn', 'compare', 'search']);
+export const HEADER = Object.freeze(['app', 'layout', 'lab', 'learn', 'compare']);
 
 /** The footer's pages, in order. */
 export const FOOTER = Object.freeze([
@@ -154,6 +154,7 @@ export const FOOTER = Object.freeze([
 	'playground',
 	'download',
 	...HEADER.slice(3),
+	'search',
 	'developers',
 	'docs',
 	'changelog'

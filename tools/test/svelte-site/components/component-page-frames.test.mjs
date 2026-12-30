@@ -79,7 +79,7 @@ async function lab() {
 }
 
 const FRAME = 'routes/(site)/+layout.svelte';
-const FRAME_STUBS = ['SiteHeader', 'ReadingSettings', 'SiteFooter'];
+const FRAME_STUBS = ['SiteHeader', 'ReadingSettings', 'SearchDialog', 'SiteFooter'];
 const frame = (data, page = {}) =>
 	on(
 		FRAME,
@@ -102,6 +102,7 @@ async function siteFrame() {
 	assert.equal(elements(out, 'p').filter((p) => classes(p).includes('copy')).length, 0);
 	assert.equal(given(out, 'SiteHeader').length, 1);
 	assert.equal(given(out, 'ReadingSettings').length, 1);
+	assert.equal(given(out, 'SearchDialog').length, 1);
 	assert.deepEqual(given(out, 'SiteFooter'), [{ counted: false }]);
 	const main = byAttribute(out, 'main', 'id', 'content');
 	assert.equal(main.attributes.tabindex, '-1');
