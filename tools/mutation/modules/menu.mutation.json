@@ -25,17 +25,27 @@
 	"equivalents": [
 		{
 			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
-			"source": "local _glib_wait = { native = nil, context = nil, fds = nil, capacity = 0, count = 0,",
-			"original": "0",
-			"replacement": "1",
-			"reason": "count is written by the wait query before anything reads it."
+			"source": "if not ok_cdef and not tostring(cdef_err):find(\"redefin\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The indicator bindings declared twice: the word looked for holds no pattern character, so a plain and a pattern search answer alike."
 		},
 		{
 			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
 			"source": "if not ok_cdef and not tostring(cdef_err):find(\"redefin\", 1, true) then",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The searched text has no pattern character, so a plain and a pattern search answer alike."
+			"occurrence": 2,
+			"reason": "The row images bindings declared twice: the word looked for holds no pattern character, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "if not ok_cdef and not tostring(cdef_err):find(\"redefin\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The GLib wait bindings declared twice: the word looked for holds no pattern character, so a plain and a pattern search answer alike."
 		},
 		{
 			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
@@ -56,7 +66,16 @@
 			"source": "for index = 1, 2 do",
 			"original": "2",
 			"replacement": "3",
-			"reason": "fill_ids holds two entries at most; a third slot is nil and skipped."
+			"occurrence": 1,
+			"reason": "Blocking the signals of a row: it has two at most, and the third place is nil and skipped."
+		},
+		{
+			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
+			"source": "for index = 1, 2 do",
+			"original": "2",
+			"replacement": "3",
+			"occurrence": 2,
+			"reason": "Unblocking the signals of a row: it has two at most, and the third place is nil and skipped."
 		},
 		{
 			"file": "{ergoptia.linux}/tray/adapters/appindicator.lua",
@@ -84,7 +103,8 @@
 			"source": "_backend = nil",
 			"original": "_backend = nil",
 			"replacement": "do end",
-			"reason": "The backend is already nil on this path: it is only set after the step that failed."
+			"occurrence": 1,
+			"reason": "An icon that cannot start: the backend is written only once an icon lives, and destroy clears it, so it is already nil here."
 		},
 		{
 			"file": "{ergoptia.linux}/tray/adapters/menu.lua",
@@ -123,38 +143,27 @@
 		},
 		{
 			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
-			"source": "if not header_facade_current() or type(root) ~= \"table\" or getmetatable(root) ~= nil then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The facade and the root metatable are read again by current() before any header row is returned."
-		},
-		{
-			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
 			"source": "if not header or type(header_current) ~= \"function\" or not header_current() then return {} end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "current() ran as the last step of the header build, so the receipt cannot have gone stale yet."
+			"occurrence": 1,
+			"reason": "A header always comes with its own check, or neither does: the two first tests are true together."
 		},
 		{
 			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
 			"source": "if not separator_facade_current() then return {} end",
 			"original": "not separator_facade_current()",
 			"replacement": "false",
-			"reason": "The facade is read again right after get_array, before anything is published."
+			"occurrence": 2,
+			"reason": "The check between the header and the reading of the declared rows: the header has just been admitted, and only the table of the section builders is written in between."
 		},
 		{
 			"file": "{ergoptia.linux}/menu/ui/builder/builder.lua",
 			"source": "if not separator_facade_current() then return {} end",
 			"original": "{}",
 			"replacement": "nil",
-			"reason": "The facade is read again right after get_array, before anything is published."
-		},
-		{
-			"file": "{ergoptia.linux}/menu/ui/builder/dialogs.lua",
-			"source": "local printed = tostring(output or \"\"):gsub(\"[\\r\\n]+$\", \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "A missing output only differs from a button whose label is the word mutated; none is."
+			"occurrence": 2,
+			"reason": "The answer of a menu module withdrawn between the header and the reading of the declared rows: only the table of the section builders is written in between, so it is never given."
 		},
 		{
 			"file": "{ergoptia.linux}/menu/ui/builder/quit.lua",
@@ -252,7 +261,16 @@
 			"source": "if type(template) ~= \"string\" or not template:find(\"{1}\", 1, true) or not template:find(\"{2}\", 1, true) then",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The searched text has no pattern character, so a plain and a pattern search answer alike."
+			"occurrence": 1,
+			"reason": "The first slot: {1} holds no pattern character, so a plain and a pattern search answer alike."
+		},
+		{
+			"file": "{ergoptia.linux}/menu/ui/builder/shortcut_hint.lua",
+			"source": "if type(template) ~= \"string\" or not template:find(\"{1}\", 1, true) or not template:find(\"{2}\", 1, true) then",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The second slot: {2} holds no pattern character, so a plain and a pattern search answer alike."
 		},
 		{
 			"file": "{ergoptia.linux}/menu/ui/command.lua",
@@ -315,7 +333,16 @@
 			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #snapshot.rows then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "An extra key also fails the slot count, and a missing row fails the identity loop."
+			"occurrence": 2,
+			"reason": "A fractional index of 1 or more, or a whole one below 1, is then counted as a slot: the count, or the identity of the captured rows, refuses the frame just after."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/frames/magic_frame.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > #snapshot.rows then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "An index below 1 or past the captured rows is then counted as a slot: the count, or the identity of the captured rows, refuses the frame just after."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/frames/magic_frame.lua",
@@ -323,13 +350,6 @@
 			"original": "slots ~= #snapshot.rows",
 			"replacement": "false",
 			"reason": "The index check above and the identity loop below refuse the same frames."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
-			"source": "or rawget(root, \"personal_info_editor_frame\") ~= source or rawget(source, 1) == nil then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "current() runs these checks again before anything is returned."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
@@ -354,13 +374,6 @@
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
-			"source": "or rawget(platforms, 1) ~= \"hs\" or rawget(platforms, 2) ~= \"linux\" then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "current() runs these checks again before anything is returned."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/frames/personal_info_source.lua",
 			"source": "for index in next, platforms do if index ~= 1 and index ~= 2 then return nil end end",
 			"original": "index ~= 1 and index ~= 2",
 			"replacement": "false",
@@ -371,7 +384,8 @@
 			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 then return nil end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "An index the second test would refuse also breaks the count or the row loop."
+			"occurrence": 2,
+			"reason": "A fractional index of 1 or more, or a whole one below 1, is then counted: the highest index differs from the count, or a place below it is empty, and the list is refused all the same."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
@@ -406,7 +420,16 @@
 			"source": "or fn ~= nil and type(fn) ~= \"function\" or action ~= nil and type(action) ~= \"function\"",
 			"original": "or",
 			"replacement": "and",
-			"reason": "A wrong fn or action is refused by the alias comparison or the later action test."
+			"occurrence": 1,
+			"reason": "A label or a function of a wrong type then goes on: the label is asked for its type again before it is kept, and the function becomes the action, whose type is asked below."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
+			"source": "or fn ~= nil and type(fn) ~= \"function\" or action ~= nil and type(action) ~= \"function\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "A function or an action of a wrong type then goes on: two that differ are refused as aliases, and the one kept is asked for its type below."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/row_dialect.lua",
@@ -462,7 +485,16 @@
 			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > 3",
 			"original": "or",
 			"replacement": "and",
-			"reason": "A slot this test lets through leaves a gap the density loop refuses."
+			"occurrence": 2,
+			"reason": "A fractional index of 1 or more, or a whole one below 1, is then projected: it leaves one of the first places empty, which the loop below refuses."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 or index > 3",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "An index below 1 or above 3 is then projected: it leaves one of the first places empty, which the loop below refuses."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
@@ -470,20 +502,6 @@
 			"original": "3",
 			"replacement": "4",
 			"reason": "A slot this test lets through leaves a gap the density loop refuses."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
-			"source": "if type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current() then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "The preparation runs protected and checks the same owners again."
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
-			"source": "if type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current() then return nil end",
-			"original": "type(Lookup) ~= \"function\" or type(Prepare) ~= \"function\" or not owners_current()",
-			"replacement": "false",
-			"reason": "The preparation runs protected and checks the same owners again."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/native_presentation_core.lua",
@@ -511,14 +529,64 @@
 			"source": "local count, maximum = 0, 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "an empty value list is refused by count == 0 whatever the starting maximum, and keys are at least 1"
+			"occurrence": 2,
+			"reason": "The values of a caption: the highest place then starts at 1, which every accepted place reaches, and an empty list is refused by its count of zero."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local count, maximum = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 4,
+			"reason": "The readers of a caption: the highest place then starts at 1, which every accepted place reaches, and an empty list is refused by its count of zero."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local count, maximum = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 10,
+			"reason": "The entries of a menu holding a command: the highest place then starts at 1, which every accepted place reaches, and an empty list is refused by its count of zero."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local count, maximum = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 12,
+			"reason": "The entries of an inert menu: the highest place then starts at 1, which every accepted place reaches, and an empty list is refused by its count of zero."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "local count, maximum = 0, 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 14,
+			"reason": "The caption readers of a template row: the highest place then starts at 1, which every accepted place reaches, and an empty list is refused by its count of zero."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
 			"source": "if type(key) ~= \"number\" or key < 1 or key % 1 ~= 0 or type(value) ~= \"string\" then return nil end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "both callers pass only positive integer keys with string values, so this check never rejects anything"
+			"occurrence": 1,
+			"reason": "The kind and the lower bound of a caption place: every caller hands a list it has just built, places from 1 without a hole and texts already asked for, so this check refuses nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(key) ~= \"number\" or key < 1 or key % 1 ~= 0 or type(value) ~= \"string\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The lower bound and the wholeness of a caption place: every caller hands a list it has just built, places from 1 without a hole and texts already asked for, so this check refuses nothing."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(key) ~= \"number\" or key < 1 or key % 1 ~= 0 or type(value) ~= \"string\" then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 3,
+			"reason": "The wholeness of a caption place and the kind of its value: every caller hands a list it has just built, places from 1 without a hole and texts already asked for, so this check refuses nothing."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -526,20 +594,6 @@
 			"original": "type(key) ~= \"number\" or key < 1 or key % 1 ~= 0 or type(value) ~= \"string\"",
 			"replacement": "false",
 			"reason": "both callers pass only positive integer keys with string values, so this check never rejects anything"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if count == 0 or count ~= maximum then return nil end",
-			"original": "count == 0 or count ~= maximum",
-			"replacement": "false",
-			"reason": "every caller passes a non-empty dense list (checked before or a literal pair), so it never rejects"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if count == 0 or count ~= maximum then return nil end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "every caller passes a non-empty dense list (checked before or a literal pair), so it never rejects"
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -574,7 +628,16 @@
 			"source": "or utf8_length(policy.format) == nil or caption_values(policy.format, { \"\", \"\" }) == nil then return nil end",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "the two probe values are only used to see whether the format consumes two strings; any string does"
+			"occurrence": 1,
+			"reason": "The first of the two trial values: the trial only asks whether the format takes two texts, whatever they say."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "or utf8_length(policy.format) == nil or caption_values(policy.format, { \"\", \"\" }) == nil then return nil end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The second of the two trial values: the trial only asks whether the format takes two texts, whatever they say."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -672,21 +735,40 @@
 			"source": "if count ~= maximum then return nil end",
 			"original": "count ~= maximum",
 			"replacement": "false",
-			"reason": "fewer keys than the highest index always leave a hole in 1..count, refused by the row check"
+			"occurrence": 1,
+			"reason": "Native child rows with a hole: one of the places from 1 to the count is then empty, and the loop below refuses a place without a row."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
 			"source": "active[rows] = true",
 			"original": "active[rows] = true",
 			"replacement": "do end",
-			"reason": "a cyclic tree still ends at the depth bound with the same refusal, only later"
+			"occurrence": 1,
+			"reason": "Native child rows that hold themselves: without the mark the walk goes down to its depth bound, which gives the same refusal."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "active[rows] = true",
+			"original": "active[rows] = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Finished native rows that hold themselves: without the mark the walk goes down to its depth bound, which gives the same refusal."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
 			"source": "active[rows] = true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "a cyclic tree still ends at the depth bound with the same refusal, only later"
+			"occurrence": 1,
+			"reason": "Native child rows that hold themselves: without the mark the walk goes down to its depth bound, which gives the same refusal."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "active[rows] = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "Finished native rows that hold themselves: without the mark the walk goes down to its depth bound, which gives the same refusal."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -781,38 +863,11 @@
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "or (item.row_id ~= nil and (type(item.row_id) ~= \"string\" or item.row_id == \"\"))",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "a non-string or empty row id can match no valid inert row, so the later count refuses it"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "or (item.row_id ~= nil and (type(item.row_id) ~= \"string\" or item.row_id == \"\"))",
-			"original": "or",
-			"replacement": "and",
-			"reason": "a non-string or empty row id can match no valid inert row, so the later count refuses it"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
 			"source": "local seen, count, maximum = {}, 0, 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "an empty platform list is refused by count == 0 whatever the starting maximum"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if type(row_id) ~= \"string\" or row_id == \"\" or matches ~= 1 then",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "the include already validated the row id and found exactly one match, so only a sentinel id differs"
-		},
-		{
-			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if type(row_id) ~= \"string\" or row_id == \"\" or matches ~= 1 then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "the include already validated the row id and found exactly one match, so only a sentinel id differs"
+			"occurrence": 2,
+			"reason": "The platforms of an inert row: the highest place then starts at 1, which every accepted place reaches, and an empty list is refused by its count of zero."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -833,14 +888,16 @@
 			"source": "valid = false",
 			"original": "false",
 			"replacement": "true",
-			"reason": "no child was counted on this branch, so the match count refuses the include anyway"
+			"occurrence": 2,
+			"reason": "An include whose row name is empty or no text: no row was counted for it, and the line that ends the check asks for exactly one, and for a text."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
 			"source": "valid = false",
 			"original": "valid = false",
 			"replacement": "do end",
-			"reason": "no child was counted on this branch, so the match count refuses the include anyway"
+			"occurrence": 2,
+			"reason": "An include whose row name is empty or no text: no row was counted for it, and the line that ends the check asks for exactly one, and for a text."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -910,7 +967,72 @@
 			"source": "item_count = item_count + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "the item counter is only compared with zero, so counting by two changes nothing"
+			"occurrence": 1,
+			"reason": "A grayed stand-in counted twice: the count is only asked whether it is above zero, before a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "item_count = item_count + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The switch of a category counted twice: the count is only asked whether it is above zero, before a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "item_count = item_count + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "A feature row counted twice: the count is only asked whether it is above zero, before a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "item_count = item_count + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "A section header counted twice: the count is only asked whether it is above zero, before a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "item_count = item_count + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "A group with a reason counted twice: the count is only asked whether it is above zero, before a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "item_count = item_count + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "A group counted twice: the count is only asked whether it is above zero, before a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "item_count = item_count + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 7,
+			"reason": "A row of a list counted twice: the count is only asked whether it is above zero, before a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "item_count = item_count + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 8,
+			"reason": "A command or a checkbox counted twice: the count is only asked whether it is above zero, before a separator."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "item_count = item_count + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 9,
+			"reason": "A choice counted twice: the count is only asked whether it is above zero, before a separator."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -945,7 +1067,8 @@
 			"source": "if not source then return nil end",
 			"original": "not source",
 			"replacement": "false",
-			"reason": "a missing snapshot is refused again by the not source test before anything is handed over"
+			"occurrence": 2,
+			"reason": "A top level that cannot be captured: the captured source is asked for again just below, before the receiver is built, and nothing is handed over in between."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -973,7 +1096,8 @@
 			"source": "if type(row_id) ~= \"string\" or row_id == \"\" or matches ~= 1",
 			"original": "or",
 			"replacement": "and",
-			"reason": "the identity was validated at the top of the function; only an id equal to the mutation sentinel differs"
+			"occurrence": 1,
+			"reason": "The name of the parent, empty or no text: the function refused both on its first line."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -1057,14 +1181,16 @@
 			"source": "for index = 1, #out + 1 do",
 			"original": "1",
 			"replacement": "2",
-			"reason": "one more iteration past the end reads nil with no open run, so it records nothing"
+			"occurrence": 2,
+			"reason": "The scan for the longest run then goes one place further past the end: nothing is there and no run is open, so nothing is recorded."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
 			"source": "if chunks < 2 then chunks = 2 end",
 			"original": "2",
 			"replacement": "3",
-			"reason": "raising the threshold only rewrites two chunks to two"
+			"occurrence": 1,
+			"reason": "Fewer than three chunks are then made two: two already are."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
@@ -1162,7 +1288,24 @@
 			"source": "local activation_in_progress = true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "While the scheduler call runs, the timer is also uncommitted or not yet the owned handle, so the callback returns."
+			"occurrence": 1,
+			"reason": "A window reopened from inside the scheduler: the callback also asks for a committed timer, which is only said once the scheduler has returned."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "local activation_in_progress = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The reload poller fired from inside the scheduler: the callback also asks for a committed poller; the earlier one was canceled, which clears that flag, and the new one sets it after the scheduler has returned."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/engine/ui_restore.lua",
+			"source": "local activation_in_progress = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The queued reload fired from inside the scheduler: the callback also asks for a committed dispatch; a committed one makes this function return above, and the new one is committed after the scheduler has returned."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/keep_awake_library.lua",
@@ -1330,7 +1473,16 @@
 			"source": "if root == nil then return {} end",
 			"original": "{}",
 			"replacement": "nil",
-			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+			"occurrence": 1,
+			"reason": "The configuration entry without its source: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if root == nil then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "The debug entry without its source: the one reader of the entry functions takes an empty list when they answer nil."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
@@ -1379,7 +1531,16 @@
 			"source": "if not row then return {} end",
 			"original": "{}",
 			"replacement": "nil",
-			"reason": "every site is a top-level builder whose caller reads builders[id]() or {}, so nil means no row"
+			"occurrence": 1,
+			"reason": "The reload entry without its row: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not row then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "The quit entry without its row: the one reader of the entry functions takes an empty list when they answer nil."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
@@ -1408,6 +1569,78 @@
 			"original": "type(ctx.script_control.toggle) == \"function\"",
 			"replacement": "true",
 			"reason": "pcall swallows the call of a missing toggle, which has the same effect as not calling it"
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "The Hotstrings entry without its module: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 4,
+			"reason": "The Hotstrings entry whose submenu is empty: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 6,
+			"reason": "The AI entry without its handler: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 7,
+			"reason": "The AI entry whose handler raised: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 8,
+			"reason": "The AI agent entry without its handler: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 9,
+			"reason": "The AI agent entry whose handler raised: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 10,
+			"reason": "The About entry without its module: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "return {}",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 11,
+			"reason": "The About entry whose module raised: the one reader of the entry functions takes an empty list when they answer nil."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/builder.lua",
+			"source": "if not receive then return {} end",
+			"original": "{}",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "The keyboard layout entry without its parent receiver: the one reader of the entry functions takes an empty list when they answer nil."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/builder/canvas_badge.lua",
@@ -1596,7 +1829,16 @@
 			"source": "_keystats_start_generation = _keystats_start_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "the generation is only compared for equality, so any step that yields a new value behaves alike"
+			"occurrence": 1,
+			"reason": "A new sync then moves the start by two: it still only grows, and a deferred start only asks whether it is still its own."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/state.lua",
+			"source": "_keystats_start_generation = _keystats_start_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A start that could not be scheduled then moves the number by two: it still only grows, and a deferred start only asks whether it is still its own."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
@@ -1631,14 +1873,32 @@
 			"source": "_lifecycle_generation = _lifecycle_generation + 1",
 			"original": "+",
 			"replacement": "-",
-			"reason": "the generation is only compared for equality and a stopped watcher ignores every callback"
+			"occurrence": 1,
+			"reason": "Each change then moves the number down by one: it still differs from the one of every earlier timer, and stop, the only other step, also ends the lifecycle each callback asks for first."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "_lifecycle_generation = _lifecycle_generation + 1",
+			"original": "+",
+			"replacement": "-",
+			"occurrence": 2,
+			"reason": "Stop then takes the number back: it has ended the lifecycle two lines above for good, which each callback asks for before the number."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
 			"source": "_lifecycle_generation = _lifecycle_generation + 1",
 			"original": "1",
 			"replacement": "2",
-			"reason": "the generation is only compared for equality, so any step that yields a new value behaves alike"
+			"occurrence": 1,
+			"reason": "Each change then moves the number by two: it still only grows, and a callback only asks whether it is still its own."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "_lifecycle_generation = _lifecycle_generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Stop then moves the number by two: it still only grows, and it has ended the lifecycle each callback asks for first."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
@@ -1687,7 +1947,16 @@
 			"source": "local icon_key = tostring(variant) .. \"|\" .. tostring(paused) .. \"|\" .. tostring(tooltip)",
 			"original": "\"|\"",
 			"replacement": "\"\"",
-			"reason": "the variant is v1 or v2 and paused is true or false, so the joined key stays unambiguous"
+			"occurrence": 1,
+			"reason": "The mark between the version of the logo and the pause: the version is v1 or v2 and the pause is true or false, so no two pairs read alike without it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/init.lua",
+			"source": "local icon_key = tostring(variant) .. \"|\" .. tostring(paused) .. \"|\" .. tostring(tooltip)",
+			"original": "\"|\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "The mark between the pause and the tooltip: after the version comes true or false, neither of which starts the other, so no two keys read alike without it."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/init.lua",
@@ -1817,17 +2086,43 @@
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if type(item.row_id) ~= \"string\" or item.row_id == \"\" then",
-			"original": "type(item.row_id) ~= \"string\" or item.row_id == \"\"",
-			"replacement": "false",
-			"reason": "the include's last clause re-checks the row id is a non-empty string, so this early branch cannot change the refusal"
+			"source": "if type(format) ~= \"string\" or type(values) ~= \"table\" or getmetatable(values) ~= nil then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The four callers in this file hand over a table they have just built, without a metatable, so both sides of this operator are false."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
-			"source": "if type(item.row_id) ~= \"string\" or item.row_id == \"\" then",
+			"source": "if not current or current_source ~= source or #current ~= #policy or current_target ~= target then return false end",
 			"original": "or",
 			"replacement": "and",
-			"reason": "the include's last clause re-checks the row id is a non-empty string, so this early branch cannot change the refusal"
+			"occurrence": 3,
+			"reason": "The target is the last row and the only one marked so: another length or another target puts a different row at some place of the policy, which the loop below refuses with the same answer."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "and item.caption_getter ~= \"\" and type(item.id) == \"string\" and item.id ~= \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The empty id of an inert label: the check above has already refused it; only an id equal to the mutation sentinel differs."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "and item.caption_getter ~= \"\" and type(item.id) == \"string\" and item.id ~= \"\"))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "The empty id of a section header: the check above has already refused it; only an id equal to the mutation sentinel differs."
+		},
+		{
+			"file": "{ergoptia.shared}/menu/engine/renderer.lua",
+			"source": "if type(index) ~= \"number\" or index % 1 ~= 0 or index < 1 then return nil end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "A list with an index out of place whose count still equals its highest index lacks a row at some place, and the loop below refuses that absent row with the same answer."
 		},
 		{
 			"file": "{ergoptia.shared}/menu/engine/item_ref.lua",
@@ -1883,7 +2178,16 @@
 			"source": "if source_status == \"error\" or backup_status == \"error\" then return nil end",
 			"original": "\"error\"",
 			"replacement": "\"\"",
-			"reason": "An observation in error matches no postcondition, which all require the status ok or absent."
+			"occurrence": 1,
+			"reason": "A source that cannot be read is then observed: each postcondition asks it to be read or absent, and refuses this one."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if source_status == \"error\" or backup_status == \"error\" then return nil end",
+			"original": "\"error\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "A safety copy that cannot be read is then observed: each postcondition asks it to be read or absent, and refuses this one."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
@@ -1914,6 +2218,54 @@
 			"reason": "Conflict and original return above and moved either returns or becomes linked, so only linked arrives."
 		},
 		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if entry.locks_released == true then return true end",
+			"original": "entry.locks_released == true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "Released locks were also forgotten, and an entry without locks is answered the same two lines below."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if entry.locks_released == true then return true end",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The mark is absent or true, never false: released locks then fall to the entry without locks below, answered the same."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "if entry.existed ~= true then",
+			"original": "entry.existed ~= true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "classify_capability_state answers only original or conflict for an absent capture, and both have returned above."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 12,
+			"reason": "classify_capability_state answers only original or conflict for an absent capture, so the refusal of an unexpected pathname is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 15,
+			"reason": "Conflict and original return above and moved either returns or becomes linked, so the refusal of an unknown phase is never reached."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua",
+			"source": "entry.moved = false",
+			"original": "entry.moved = false",
+			"replacement": "do end",
+			"occurrence": 3,
+			"reason": "The state is original here, for which the mark was set to false six lines above."
+		},
+		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
 			"source": "local external_writer_generation = 0",
 			"original": "0",
@@ -1923,16 +2275,18 @@
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
 			"source": "if transaction.settled or active_transaction ~= transaction then return false end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction."
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "A refusal of a transaction already settled comes only from a reload given up, then reported refused: that caller has marked the outcome false, and the request answers from that mark."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
 			"source": "if transaction.settled or active_transaction ~= transaction then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "Settling sets settled and clears the owner together and terminals arrive once, so no caller holds a settled or inactive transaction."
+			"occurrence": 2,
+			"reason": "The answer of Karabiner to a reset that is no longer the active one: deliver_terminal hands this value to its two callers, and both drop it."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
@@ -2100,28 +2454,64 @@
 			"source": "if active_transaction ~= snapshot_owner then return false end",
 			"original": "active_transaction ~= snapshot_owner",
 			"replacement": "false",
-			"reason": "While the preflight owner holds the slot every other request and writer is refused, so it cannot be replaced."
+			"occurrence": 1,
+			"reason": "After the question about a pending reload or quit: while this owner holds the place every other request and every outside writer is refused, so the place is still its own."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if active_transaction ~= snapshot_owner then return false end",
+			"original": "active_transaction ~= snapshot_owner",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "After the plan was built: while this owner holds the place every other request and every outside writer is refused, so the place is still its own."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
 			"source": "if active_transaction ~= snapshot_owner then return false end",
 			"original": "false",
 			"replacement": "true",
-			"reason": "While the preflight owner holds the slot every other request and writer is refused, so it cannot be replaced."
+			"occurrence": 1,
+			"reason": "After the question about a pending reload or quit: while this owner holds the place every other request and every outside writer is refused, so this answer is never given."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "if active_transaction ~= snapshot_owner then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "After the plan was built: while this owner holds the place every other request and every outside writer is refused, so this answer is never given."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
 			"source": "snapshot_owner.settled = true",
 			"original": "snapshot_owner.settled = true",
 			"replacement": "do end",
-			"reason": "The preflight owner is dropped on the next line and never read again."
+			"occurrence": 1,
+			"reason": "The mark on the owner given up for an unproven pause: the next line drops the owner, and nothing else ever held it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "snapshot_owner.settled = true",
+			"original": "snapshot_owner.settled = true",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "The mark on the owner given up for a plan that could not be built: the next line drops the owner, and nothing else ever held it."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
 			"source": "snapshot_owner.settled = true",
 			"original": "true",
 			"replacement": "false",
-			"reason": "The preflight owner is dropped on the next line and never read again."
+			"occurrence": 1,
+			"reason": "The mark on the owner given up for an unproven pause: the next line drops the owner, and nothing else ever held it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "snapshot_owner.settled = true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The mark on the owner given up for a plan that could not be built: the next line drops the owner, and nothing else ever held it."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
@@ -2157,6 +2547,38 @@
 			"original": "external_writer == token",
 			"replacement": "true",
 			"reason": "Other writers are refused while this token is held, so it is still the external writer."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": ") ~= true then return false end",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "The step that keeps a reset capability applies a function answering true, so it never ends the loop here."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 8,
+			"reason": "The answer after a terminal callback raised: both calls of deliver_terminal drop it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 8,
+			"reason": "The answer after the reload was handed off goes back through the terminal callback, whose result both calls of deliver_terminal drop."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/global_actions_transaction.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 11,
+			"reason": "The answer of a refused Karabiner inverse goes back through the terminal callback, whose result both calls of deliver_terminal drop."
 		},
 		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
@@ -2229,6 +2651,38 @@
 			"reason": "The shipped engine has both functions; a missing one raises inside the pcall and refuses alike."
 		},
 		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if not current_path() or saved.source.status ~= \"absent\" or type(receipt) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The receipt is only kept once it is a table and only for an absent source, so both sides of this operator are false."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "if not guard(saved) then return false end",
+			"original": "not guard(saved)",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The guard after the native inverse was released: an owed native inverse means the parameters are already back, so the same guard only reads again before the next step."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "guarded, loaded = guard(saved)",
+			"original": "guarded, loaded = guard(saved)",
+			"replacement": "do end",
+			"occurrence": 4,
+			"reason": "The reading after the inverse publication was released: the same guard only reads again two lines below. The release in between is of a removal, and a compensation never holds a publication and a removal together."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/transactions/program_parameter_transaction.lua",
+			"source": "or type(decoded.gestures) ~= \"table\" or type(decoded.gestures.action_parameters) ~= \"table\"",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "The gestures section and its parameters in the file read back: when one of them is no table, reading the parameter on the next line raises or gives another value, so the edit is refused and undone at the same stage."
+		},
+		{
 			"file": "{ergoptia.macos}/menu/ui/transactions/uninstall.lua",
 			"source": "if owner == transaction then fail(\"native worker exited with status \" .. tostring(code)) end",
 			"original": "owner == transaction",
@@ -2255,6 +2709,30 @@
 			"original": "not _lifecycle_active",
 			"replacement": "false",
 			"reason": "fire_reload has one caller, the debounce callback, which has just tested the same flag."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 3,
+			"reason": "The answer after a timer that could not be armed: every call of arm_reload is a statement and drops it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "return true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 3,
+			"reason": "The answer after the timer was armed: every call of arm_reload is a statement and drops it."
+		},
+		{
+			"file": "{ergoptia.macos}/menu/ui/builder/watchers.lua",
+			"source": "_lifecycle_generation = _lifecycle_generation + 1",
+			"original": "_lifecycle_generation = _lifecycle_generation + 1",
+			"replacement": "do end",
+			"occurrence": 2,
+			"reason": "Stop then keeps the number: it has ended the lifecycle two lines above for good, which each callback asks for before the number."
 		}
 	]
 }

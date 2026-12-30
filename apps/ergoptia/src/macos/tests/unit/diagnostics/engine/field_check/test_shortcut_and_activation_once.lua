@@ -66,6 +66,41 @@ helpers.describe("Apple Shortcuts check: late and repeated answers", function()
 	end)
 end)
 
+--- The steps a check records when recording the value `at` lets a late answer in.
+local function overlapped(action, at, late)
+	local steps, finished = {}, 0
+	local report = { step = function(id, _, value)
+		steps[#steps + 1] = id .. "=" .. tostring(value)
+		if value == at then late() end
+	end }
+	Shortcuts.apple_shortcuts({ apple_shortcut_action = function() return action end }, report,
+		function() finished = finished + 1 end)
+	return steps, finished
+end
+
+helpers.describe("Apple Shortcuts check: an answer during the report of a refusal", function()
+	helpers.it("ignores a result that arrives while the run is reported as not started", function()
+		local answer
+		local steps, finished = overlapped({
+			list = function(callback) callback(ROWS); return true end,
+			run = function(_, _, _, done) answer = done; return false end,
+		}, "not_started", function() answer(true, "ran") end)
+		helpers.assert_eq(steps, { "shortcuts_listed=1", "field_test_shortcut=present", "field_test_run=not_started" })
+		helpers.assert_eq(finished, 1)
+	end)
+
+	helpers.it("runs no shortcut for a listing that arrives while it is reported as refused", function()
+		local answer
+		local runs = 0
+		local steps, finished = overlapped({
+			list = function(callback) answer = callback; return false, "busy" end,
+			run = function() runs = runs + 1; return true end,
+		}, "busy", function() answer(ROWS) end)
+		helpers.assert_eq(steps, { "shortcuts_listed=busy", "field_test_shortcut=no_listing" })
+		helpers.assert_eq({ runs, finished }, { 0, 1 })
+	end)
+end)
+
 --- A selected owned runtime; `changes` replaces its answers.
 local function port(changes)
 	local answers = {

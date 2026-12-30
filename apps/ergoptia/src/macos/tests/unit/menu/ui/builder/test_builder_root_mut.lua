@@ -170,6 +170,20 @@ helpers.describe("menu builder: a withdrawn declaration stops the build where it
 			end)
 		end
 	end)
+end)
+
+helpers.describe("menu builder: a declaration withdrawn before or after its rows", function()
+	helpers.it("reads no declaration once an owner loaded for the rows replaced the renderer", function()
+		local OWNER = "menu.ui.builder.accessibility_rows"
+		helpers.with_stub_scope({ OWNER }, function()
+			with_builder(function(f)
+				f.root.top_level = { { id = "reload" } }
+				package.loaded[OWNER] = setmetatable({}, { __index = function() withdraw(f, "get_array") end })
+				helpers.assert_eq(f.generate(), {})
+				helpers.assert_eq(f.take(), {})
+			end)
+		end)
+	end)
 
 	helpers.it("times nothing when the last row's build withdrew the declaration", function()
 		for _, kind in ipairs({ "declaration", "get_array" }) do

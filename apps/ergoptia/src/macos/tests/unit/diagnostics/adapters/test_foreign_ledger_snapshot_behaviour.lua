@@ -355,4 +355,16 @@ helpers.describe("foreign ledger snapshot: paced start", function()
 			end)
 		end
 	end)
+
+	helpers.it("names the same cause each time a changed ledger is asked for again", function()
+		local ledger = "x\nCOMMIT;\n"
+		require("tests.support.diagnostics.foreign_ledger_reader").with(ledger, function(adapter, world)
+			world.changed_bytes = ("y"):rep(#ledger)
+			local reader = adapter.open("/ledger", #ledger, 0)
+			for _ = 1, 2 do
+				local status, cause = adapter.advance(reader)
+				helpers.assert_eq({ status, cause }, { "failed", "framing" })
+			end
+		end)
+	end)
 end)

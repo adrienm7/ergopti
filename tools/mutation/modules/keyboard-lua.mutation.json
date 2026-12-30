@@ -149,14 +149,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/common/engine/chord/init.lua",
-			"source": "if #key == 1 then return key:upper() end",
-			"original": "#key == 1",
-			"replacement": "false",
-			"occurrence": 2,
-			"reason": "display_key then takes the general spelling of a one-character key, its first letter upper-cased and nothing after: the same text."
-		},
-		{
-			"file": "{keyboard.package}/src/common/engine/chord/init.lua",
 			"source": "local separator_at = str:find(SEPARATOR, token_start, true)",
 			"original": "true",
 			"replacement": "false",
@@ -168,22 +160,6 @@
 			"original": "#tokens == 0",
 			"replacement": "false",
 			"reason": "The loop above either appends a token or returns, so the list is never empty."
-		},
-		{
-			"file": "{keyboard.package}/src/common/engine/chord/init.lua",
-			"source": "return nil, \"a chord must name a key\"",
-			"original": "nil, \"a chord must name a key\"",
-			"replacement": "nil",
-			"occurrence": 2,
-			"reason": "Unreachable in M.parse: the loop above adds a token or returns, so the list is never empty here."
-		},
-		{
-			"file": "{keyboard.package}/src/common/engine/chord/init.lua",
-			"source": "return nil, \"a chord must name a key\"",
-			"original": "\"a chord must name a key\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "Unreachable in M.parse: the loop above adds a token or returns, so the list is never empty here."
 		},
 		{
 			"file": "{keyboard.package}/src/common/engine/chord/init.lua",
@@ -215,22 +191,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/common/engine/wrap_pair.lua",
-			"source": "if lead ~= \"\" or trail ~= \"\" then",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "A delimiter without any space then enters the block too, where each variant is the bare glyph, already listed and skipped by add(); one with a space before it enters it as before."
-		},
-		{
-			"file": "{keyboard.package}/src/common/engine/wrap_pair.lua",
-			"source": "if lead ~= \"\" or trail ~= \"\" then",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 2,
-			"reason": "A delimiter without any space then enters the block too, where each variant is the bare glyph, already listed and skipped by add(); one with a space after it enters it as before."
-		},
-		{
-			"file": "{keyboard.package}/src/common/engine/wrap_pair.lua",
 			"source": "local at = wanted:find(M.SEPARATOR, 1, true)",
 			"original": "true",
 			"replacement": "false",
@@ -242,38 +202,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "The separator is a literal in a Lua pattern, so a plain and a pattern search find the same position."
-		},
-		{
-			"file": "{keyboard.package}/src/common/engine/wrap_symbol_input.lua",
-			"source": "local count, previous, regional_open, after_joiner = 0, nil, false, false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 1,
-			"reason": "regional_open is read only once a character precedes, and the first character sets it."
-		},
-		{
-			"file": "{keyboard.package}/src/common/engine/wrap_symbol_input.lua",
-			"source": "local count, previous, regional_open, after_joiner = 0, nil, false, false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 2,
-			"reason": "after_joiner is read only once a character precedes, and the first character sets it."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
-			"source": "local self = setmetatable({ ports = ports, unsupported_reported = false, generation = 0, activity_generation = 0 }, Owner)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 1,
-			"reason": "The run generation is only compared for equality with an earlier value of itself, so its first value never decides."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
-			"source": "local self = setmetatable({ ports = ports, unsupported_reported = false, generation = 0, activity_generation = 0 }, Owner)",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 2,
-			"reason": "The activity generation is only compared for equality with an earlier value of itself, so its first value never decides."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
@@ -326,22 +254,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
-			"source": "or self.retry_destination ~= destination or self.retry_source ~= source then return false end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 2,
-			"reason": "The destination and the source of a retry are only replaced together, by run() and stop(), which also raise the run generation the first term compares."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
-			"source": "or self.retry_destination ~= destination or self.retry_source ~= source then return false end",
-			"original": "or",
-			"replacement": "and",
-			"occurrence": 4,
-			"reason": "After the second proof too, the destination and the source are only replaced together, by run() and stop(), which also raise the run generation the first term compares."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
 			"source": "if not called then error(sent, 0) end",
 			"original": "not called",
 			"replacement": "false",
@@ -374,30 +286,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The counter is only compared for equality, so any start and any step give distinct values."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
-			"source": "generation = generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 1,
-			"reason": "end_selection_window raises a generation only compared for equality; it never goes down, so a step of two still gives a value no earlier reader holds."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
-			"source": "generation = generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 2,
-			"reason": "on_pointer_down raises a generation only compared for equality; it never goes down, so a step of two still gives a value no earlier reader holds."
-		},
-		{
-			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
-			"source": "generation = generation + 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 3,
-			"reason": "on_key raises a generation only compared for equality; it never goes down, so a step of two still gives a value no earlier reader holds."
 		},
 		{
 			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
@@ -482,6 +370,118 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "ok_ctx is read only when the folders were found, and it is assigned then."
+		},
+		{
+			"file": "{keyboard.package}/src/common/engine/chord/init.lua",
+			"source": "if #key == 1 then return key:upper() end",
+			"original": "#key == 1",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "display_key: the general spelling, the first letter in upper case and nothing after it, is the same text for a key of one character."
+		},
+		{
+			"file": "{keyboard.package}/src/common/engine/chord/init.lua",
+			"source": "return nil, \"a chord must name a key\"",
+			"original": "nil, \"a chord must name a key\"",
+			"replacement": "nil",
+			"occurrence": 2,
+			"reason": "parse: the loop above adds a token or returns, so the list is never empty here."
+		},
+		{
+			"file": "{keyboard.package}/src/common/engine/chord/init.lua",
+			"source": "return nil, \"a chord must name a key\"",
+			"original": "\"a chord must name a key\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "parse: the loop above adds a token or returns, so the list is never empty here."
+		},
+		{
+			"file": "{keyboard.package}/src/common/engine/wrap_pair.lua",
+			"source": "if lead ~= \"\" or trail ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The space before the delimiter: without any, each variant is the bare symbol, already listed and skipped."
+		},
+		{
+			"file": "{keyboard.package}/src/common/engine/wrap_pair.lua",
+			"source": "if lead ~= \"\" or trail ~= \"\" then",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The space after the delimiter: without any, each variant is the bare symbol, already listed and skipped."
+		},
+		{
+			"file": "{keyboard.package}/src/common/engine/wrap_symbol_input.lua",
+			"source": "local count, previous, regional_open, after_joiner = 0, nil, false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 1,
+			"reason": "The open flag pair is only read after a previous character, and the first character sets it."
+		},
+		{
+			"file": "{keyboard.package}/src/common/engine/wrap_symbol_input.lua",
+			"source": "local count, previous, regional_open, after_joiner = 0, nil, false, false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 2,
+			"reason": "The joiner flag is only read after a previous character, and the first character sets it."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
+			"source": "local self = setmetatable({ ports = ports, unsupported_reported = false, generation = 0, activity_generation = 0 }, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The copy generation starts at another number: it is only compared with a copy of itself read later."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
+			"source": "local self = setmetatable({ ports = ports, unsupported_reported = false, generation = 0, activity_generation = 0 }, Owner)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The activity count starts at another number: it is only compared with a copy of itself read later."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
+			"source": "or self.retry_destination ~= destination or self.retry_source ~= source then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 2,
+			"reason": "After the focus proof: a new copy and a stop change the retained destination or source only after stop has moved the copy generation, which this condition has just asked about with nothing running in between."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/engine/tap_copy.lua",
+			"source": "or self.retry_destination ~= destination or self.retry_source ~= source then return false end",
+			"original": "or",
+			"replacement": "and",
+			"occurrence": 4,
+			"reason": "After the second source proof: a new copy and a stop change the retained destination or source only after stop has moved the copy generation, which this condition has just asked about with nothing running in between."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The end of the window then moves the owner by two: it still only grows, and an event only asks whether the owner is still its own."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A pointer press then moves the owner by two: it still only grows, and an event only asks whether the owner is still its own."
+		},
+		{
+			"file": "{keyboard.package}/src/linux/shortcuts/wrap_on_type.lua",
+			"source": "generation = generation + 1",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "A key then moves the owner by two: it still only grows, and an event only asks whether the owner is still its own."
 		}
 	]
 }

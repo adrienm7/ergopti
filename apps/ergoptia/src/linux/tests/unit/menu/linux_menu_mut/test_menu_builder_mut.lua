@@ -322,6 +322,20 @@ end)
 
 
 helpers.describe("tray root: the header", function()
+	helpers.it("refuses a renderer replaced during the header reads, even put back since (menu-mut)", function()
+		local world = new_world()
+		local owner, arrays = world.facade.template_rows, 0
+		world.on = { array = function(w)
+			arrays = arrays + 1
+			if arrays == 2 then w.facade.template_rows = function() return {} end end
+		end }
+		local ctx = setmetatable({}, { __index = function(_, key)
+			if key == "_version" then world.facade.template_rows = owner end
+		end })
+		helpers.assert_eq(#build(world, ctx), 0)
+		helpers.assert_eq(arrays, 2, "the header is given up at the read that changed it")
+	end)
+
 	helpers.it("refuses a projected header that is not exactly its row (menu-mut)", function()
 		local bad = {
 			raises = function() error("no caption") end,

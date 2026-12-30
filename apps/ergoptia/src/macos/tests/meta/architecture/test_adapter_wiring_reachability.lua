@@ -15,12 +15,11 @@
 ---    non-test, non-healthcheck production Lua file for a
 ---    require("adapters.<name>") call site. This is the same signal a human
 ---    auditor used to produce the F-HIGH-10 finding.
---- 2. Contract check: every ADAPTER_SPECS entry in diagnostics/ui/healthcheck/core.lua must
----    carry an explicit `wired` boolean field so the healthcheck report can never
----    silently imply full reachability again (no field == old misleading behaviour).
---- 3. Agreement check: the spec's `wired` flag must match the grep-derived ground
----    truth. A stale flag (someone wires up an adapter but forgets to flip it, or
----    vice-versa) fails this test instead of silently drifting from reality.
+--- 2. Presence check: every adapter has an ADAPTER_SPECS entry in
+---    diagnostics/ui/healthcheck/core.lua, so the report names it.
+--- 3. Reachability check: a production call site must require each of them. The
+---    specs once held a `wired` flag, always true and read by nothing but this
+---    test; the search is the proof, so the flag is gone.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
@@ -137,60 +136,29 @@ helpers.describe("meta: adapter wiring reachability (F-HIGH-10)", function()
 		helpers.assert_true(type(core_src) == "string", "cannot read the module " .. HEALTHCHECK_CORE)
 	end)
 
-	--- Extracts { id = "adapters.<name>", wired = true|false } tuples straight
-	--- from the ADAPTER_SPECS literal table in core.lua's source text. Each spec
-	--- entry's fields always appear in the fixed order id -> contract -> wired,
-	--- so matching "id ... wired" directly (rather than trying to brace-balance
-	--- the nested contract = { ... } sub-table with a naive non-greedy "{(.-)}",
-	--- which stops at the FIRST closing brace — the contract list's, not the
-	--- entry's) correctly pairs each id with its own wired flag.
-	local specs = {}
-	for id, wired_str in core_src:gmatch('id%s*=%s*"(updater%.adapters%.[%w_]+)".-wired%s*=%s*(%a+)') do
-		specs[#specs + 1] = { id = id, wired = (wired_str == "true") }
+	-- The id of every updater adapter the ADAPTER_SPECS literal names.
+	local listed, found = {}, 0
+	for name in core_src:gmatch('id%s*=%s*"updater%.adapters%.([%w_]+)"') do
+		listed[name], found = true, found + 1
 	end
 
 	helpers.it("ADAPTER_SPECS extraction found entries", function()
-		helpers.assert_true(#specs > 0, "failed to parse any ADAPTER_SPECS entry from core.lua source")
+		helpers.assert_true(found > 0, "failed to parse any ADAPTER_SPECS entry from core.lua source")
 	end)
-
-	helpers.it("every adapter is reachable from a production feature", function()
-		for _, spec in ipairs(specs) do
-			helpers.assert_true(spec.wired,
-				string.format("%s must be wired; do not reintroduce dormant adapter ports", spec.id))
-		end
-	end)
-
-	-- Build a lookup of adapter name -> spec entry for the "every adapter has a
-	-- spec" and "every spec has an explicit wired field" checks below.
-	local spec_by_name = {}
-	for _, spec in ipairs(specs) do
-		local name = spec.id:match("^updater%.adapters%.(.+)$")
-		spec_by_name[name] = spec
-	end
 
 	for _, adapter_path in ipairs(adapter_files) do
 		local adapter_name = adapter_path:match("([^/]+)%.lua$")
 
-		helpers.it(string.format("updater.adapters.%s is present in ADAPTER_SPECS with an explicit wired flag", adapter_name), function()
-			local spec = spec_by_name[adapter_name]
-			helpers.assert_true(spec ~= nil,
-				string.format(
-					"updater.adapters.%s has no ADAPTER_SPECS entry — the healthcheck cannot report its wiring status " ..
-					"(every adapter must be either wired to a real feature or explicitly marked wired = false)",
+		helpers.it(string.format("updater.adapters.%s is present in ADAPTER_SPECS", adapter_name), function()
+			helpers.assert_true(listed[adapter_name] == true,
+				string.format("updater.adapters.%s has no ADAPTER_SPECS entry — the healthcheck cannot report it",
 					adapter_name))
 		end)
 
-		helpers.it(string.format("updater.adapters.%s wiring status matches production reality", adapter_name), function()
-			local spec = spec_by_name[adapter_name]
-			if not spec then return end -- already reported as a failure above
-
-			local actually_wired = has_production_call_site(all_lua_files, adapter_name, adapter_path)
-
-			helpers.assert_eq(spec.wired, actually_wired,
-				string.format(
-					"updater.adapters.%s: ADAPTER_SPECS says wired=%s but grep of production call sites says %s — " ..
-					"either wire the adapter into a real feature or flip the flag so the healthcheck stays honest",
-					adapter_name, tostring(spec.wired), tostring(actually_wired)))
+		helpers.it(string.format("updater.adapters.%s is reachable from a production feature", adapter_name), function()
+			helpers.assert_true(has_production_call_site(all_lua_files, adapter_name, adapter_path),
+				string.format("no production file requires updater.adapters.%s — wire it into a feature or remove it; "
+					.. "do not reintroduce dormant adapter ports", adapter_name))
 		end)
 	end
 end)

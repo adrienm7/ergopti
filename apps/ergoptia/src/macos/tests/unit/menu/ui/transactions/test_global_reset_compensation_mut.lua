@@ -332,4 +332,56 @@ helpers.describe("factory reset retained inverse debt", function()
 	end)
 end)
 
+
+helpers.describe("factory reset overtaken by another", function()
+	helpers.it("deploys nothing for the remap answer of a reset that is no longer the active one", function()
+		local world = Reset.build({ defer_reset = true, script = {
+			["remap-reset"] = { value = false }, ["restore-state:true"] = { value = false },
+		} })
+		helpers.assert_eq(world.owner.reset_defaults(), false)
+		world.clear()
+		local overtaken
+		-- The debt of the first reset settles inside the second request, and its
+		-- closing line is where a third request gets in.
+		setmetatable(world.logs, { __newindex = function(logs, index, line)
+			rawset(logs, index, line)
+			if line == ROLLED_BACK and not overtaken then
+				world.owner.reset_defaults()
+				overtaken = world.terminals.reset
+			end
+		end })
+		world.owner.reset_defaults()
+		setmetatable(world.logs, nil)
+		helpers.assert_type(overtaken, "function")
+		helpers.assert_true(world.terminals.reset ~= overtaken, "a later reset waits for its own answer")
+		world.clear()
+		overtaken(true, "ready")
+		helpers.assert_eq(world.journal, {}, "no file moves and no reload")
+	end)
+
+	helpers.it("refuses nothing again when the restore answer of an overtaken reset cannot be read", function()
+		local world = Reset.build({ script = {
+			["remap-reset"] = { value = false }, ["remap-restore:old"] = { value = false },
+		} })
+		helpers.assert_eq(world.owner.reset_defaults(), false)
+		world.clear()
+		local overtaken
+		setmetatable(world.logs, { __newindex = function(logs, index, line)
+			rawset(logs, index, line)
+			if line == ROLLED_BACK and not overtaken then
+				world.defer_restore = true
+				world.script["remap-reset"] = { value = false }
+				world.owner.reset_defaults()
+				overtaken = world.terminals.restore
+			end
+		end })
+		world.owner.reset_defaults()
+		setmetatable(world.logs, nil)
+		helpers.assert_type(overtaken, "function")
+		world.clear()
+		overtaken(false, setmetatable({}, { __tostring = function() error("unreadable", 0) end }))
+		helpers.assert_eq({ world.logs, world.journal }, { {}, {} })
+	end)
+end)
+
 return true

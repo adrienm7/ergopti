@@ -129,8 +129,10 @@ helpers.describe("menu dialogs: messages and questions", function()
 			helpers.assert_eq(Dialogs.ask_choice("T", "Q", "Ok", "More", "Stop"), "cancel")
 			world.exec = { false, nil, "msg", "nonzero", 1 }
 			helpers.assert_eq(Dialogs.ask_choice("T", "Q", "Ok", "More", "Stop"), "cancel")
-			world.exec = { false, nil, "msg", "nonzero", 1 }
-			helpers.assert_eq(Dialogs.ask_choice("T", "Q", "Ok", "~", "Stop"), "cancel", "no output is no label")
+			for _, label in ipairs({ "~", "nil", "mutated" }) do
+				world.exec = { false, nil, "msg", "nonzero", 1 }
+				helpers.assert_eq(Dialogs.ask_choice("T", "Q", "Ok", label, "Stop"), "cancel", "no output is no label")
+			end
 			helpers.assert_eq(#lines, 0)
 			world.exec = { false, "More", "no display", "nonzero", 69 }
 			helpers.assert_eq(Dialogs.ask_choice("T", "Q", "Ok", "More", "Stop"), nil)

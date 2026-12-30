@@ -28,7 +28,7 @@ end
 
 helpers.describe("healthcheck (linux): recent issues source", function()
 	helpers.it("reads today's errors file when it exists (errors-file-issues)", function()
-		local path = TMP .. "/ergopti_hc_errors_" .. tostring(os.time()) .. ".log"
+		local path = os.tmpname()
 		local fh = assert(io.open(path, "wb"))
 		fh:write("2026-09-23 10:00:00:001 [WARNING] [Layout] first from the file\n"
 			.. "2026-09-23 10:00:01:002 [ERROR] [Probe] second from the file\n")
@@ -83,8 +83,8 @@ end)
 
 --- Exercises the existing recent-source refusal contract after a real open.
 local function with_tail_receipt(fault, callback)
-	local sequence = tostring(os.time()) .. "_" .. fault
-	local path = (os.getenv("TMPDIR") or os.getenv("TEMP") or "/tmp") .. "/ergopti_tail_receipt_" .. sequence .. ".log"
+	-- A name of its own: a name made of the time is shared by two runs of the same second
+	local path = os.tmpname()
 	local text = fault == "empty" and "" or "2026-09-23 10:00:01:002 [ERROR] [Probe] synthetic retained error\n"
 	local file = assert(io.open(path, "wb"))
 	assert(file:write(text)); assert(file:close())
