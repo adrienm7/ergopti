@@ -2780,6 +2780,29 @@
 			"reason": "both texts turn the protection on"
 		},
 		{
+			"file": "{ergoptia.windows}/metrics/ui/menu/vault.ahk",
+			"source": "static ports := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "The ports are only asked whether they are a Map: neither text is, and the real dialogs are used."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/menu/vault.ahk",
+			"source": "if Notice == \"\"",
+			"original": "Notice == \"\"",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "In KL_VaultMenu_NoticeRows. Without a notice each row of the template waits for a notice of another name, so the template gives no row either: the same empty list."
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/menu/vault.ahk",
+			"source": "if Notice == \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "In KL_VaultMenu_NoticeRows. No notice has this name, so the check never stops, and without a notice the template gives no row either: the same empty list."
+		},
+		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/config.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
