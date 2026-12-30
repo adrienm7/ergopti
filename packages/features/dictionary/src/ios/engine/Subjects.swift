@@ -13,8 +13,6 @@ struct Subjects {
 	/// What noun_subjects calls a noun whose article tells no gender, alone and in the plural.
 	private static let genderless = Units("@".utf16)
 	private static let genderlessPlural = Units("@s".utf16)
-	/// The most words one of these names holds.
-	private static let longest = 4
 	static let plurals = ["s", "x"].map { Units($0.utf16) }
 
 	/// What a language says of its nouns.
@@ -85,9 +83,12 @@ struct Subjects {
 
 	private let languages: [String: Language]
 	private let letters: Letters
+	/// The most words the name of a subject holds.
+	private let longest: Int
 
 	init(_ rules: Rules, _ vocabularies: [Vocabulary], _ letters: Letters) throws {
 		self.letters = letters
+		longest = try rules.number("correction.subject_words")
 		languages = try vocabularies.reduce(into: [:]) {
 			$0[$1.language] = try Language(rules, "languages.\($1.language).")
 		}
@@ -132,7 +133,7 @@ struct Subjects {
 		let negations = languages[vocabulary.language]!.negations
 		var names = [context.back(at)]
 		var i = at + 1
-		while names.count < Subjects.longest {
+		while names.count < longest {
 			let word = context.back(i)
 			if word.isEmpty { break }
 			if !negations.contains(word) {

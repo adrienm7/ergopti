@@ -2560,6 +2560,8 @@
 				"correction.min_score_far_before": ["number"],
 				"correction.min_stem": ["number"],
 				"correction.min_word_length": ["number"],
+				"correction.subject_reach": ["number"],
+				"correction.subject_words": ["number"],
 				"detection": ["table"],
 				"detection.max_cost": ["number"],
 				"detection.unknown": ["number"],

@@ -48,11 +48,7 @@ end
 --- @param render_ctx table The renderer's context, filled in place.
 --- @param ctx table Menu context.
 local function fill(render_ctx, ctx)
-	for _, field in ipairs({ "feature_rows", "commands", "state_getters" }) do
-		local own = {}
-		for key, value in pairs(ctx[field] or {}) do own[key] = value end
-		render_ctx[field] = own
-	end
+	SharedRows.own_parts(render_ctx, ctx)
 	SharedRows.build(render_ctx, {
 		t = i18n.get,
 		paths = DictionaryLayer.SETTING,

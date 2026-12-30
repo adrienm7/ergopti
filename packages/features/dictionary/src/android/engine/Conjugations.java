@@ -135,12 +135,15 @@ final class Conjugations {
 	private final Homophones homophones;
 	/** The letters a stem keeps at least. */
 	private final int stem;
+	/** How many words back a subject is looked for. */
+	private final int reach;
 
 	Conjugations(Rules rules, Collection<Vocabulary> vocabularies, Letters letters, Subjects nouns, Homophones homophones) {
 		this.letters = letters;
 		this.nouns = nouns;
 		this.homophones = homophones;
 		stem = rules.number("correction.min_stem");
+		reach = rules.number("correction.subject_reach");
 		for (Vocabulary vocabulary : vocabularies) {
 			String prefix = "languages." + vocabulary.language + ".conjugation_";
 			if (rules.texts(prefix + "persons").length > 0) languages.put(vocabulary.language, new Language(rules, prefix));
@@ -275,14 +278,11 @@ final class Conjugations {
 		return false;
 	}
 
-	/** How many words back a subject is looked for. */
-	private static final int REACH = 3;
-
 	/** How many words before the typed one its subject is, or -1. */
 	private int subjectAt(Language language, Vocabulary vocabulary, Context context) {
 		// « les gars en joue » holds no verb, « les gars se joue » does.
 		boolean isNounNear = true;
-		for (int at = 0; at < REACH; at++) {
+		for (int at = 0; at < reach; at++) {
 			String word = context.back(at);
 			if (language.personOf(word) >= 0 && isSubject(language, vocabulary, word, context.back(at + 1))) return at;
 			if (language.between.contains(word)) {

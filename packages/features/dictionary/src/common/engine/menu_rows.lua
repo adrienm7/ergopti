@@ -47,6 +47,16 @@ function M.toggled(list, value)
 	return out
 end
 
+--- Copies into the group's own context the parts `build` adds rows to, so that no other menu sees them.
+--- @param own table The context of the group, filled in place.
+--- @param menu table The context of the whole menu.
+function M.own_parts(own, menu)
+	for _, part in ipairs({ "feature_rows", "commands", "state_getters" }) do
+		own[part] = {}
+		for key, value in pairs(menu[part] or {}) do own[part][key] = value end
+	end
+end
+
 --- The switches of the group, each a `feature` row of the manifest.
 M.SWITCHES = { "correct_send", "grammar", "completion", "learn", "learn_next", "words_mild" }
 --- Its choices, each a `choice` row whose command is the row's id, with the setting it writes and the
