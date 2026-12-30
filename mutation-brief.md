@@ -77,3 +77,21 @@ mutants are left to judge, with the broad equivalents its configuration still ho
   mutant per entry, with its `occurrence` and its own reason. `broad-equivalents.cjs` must list nothing of yours.
 - What you report is « new mutants: killed, equivalent, invalid » and « broad entries: judged », not a new score of the whole
   lot: the rest keeps the verdicts its page gives.
+
+## 6. A lot shared between two sessions (from 30 December, 09:40)
+
+The maintainer wants the 30 containers at work, so a session that still has much to do gives files to a new one.
+
+- **The new session starts from the branch of the session it helps**, not from `dev`: `git switch -C <your branch> origin/mutation/<parent lot>-fin`.
+  Then merge the commit `4de056270d` of `origin/mutation/tools-maintainer-mutation-fin` (last repairs of the measuring tool) and
+  nothing else: no `dev`, no `integration-*`. The folders keep their former names (`_shared`); the orchestrator follows the rename.
+- **Each file has one owner.** Yours are the sources your prompt lists and their entries in the configuration. A test file
+  both of you need: write a new file beside it, never edit a file the other session may change. New helpers go in new files.
+- Do not edit the lot page: write `docs/plans/mutation-lots/<your lot>.md`, a short page of your own.
+- Both sessions edit the same configuration file, each its own entries: keep their order, add yours next to the entries of
+  the same source, never reformat the file. The orchestrator joins them.
+- Before your first measure, copy no verdict: your cache starts empty, so begin with the files that have the most open mutants.
+- Push at the first milestone and at least every two hours. The first push takes about an hour of checks: start it while you
+  read the survivors, never beside a measure.
+- Use your four cores: `--workers=4`, several files one after the other in one background command, and read the survivors of
+  the first file while the next is measured.
