@@ -8244,6 +8244,7 @@
 	"menu.hotstrings.dictionary.languages_system": "이 컴퓨터의 언어: {1}",
 	"menu.hotstrings.dictionary.languages_none": "없음",
 	"menu.hotstrings.dictionary.words_coming": "단어 다운로드 중: {1}",
+	"menu.hotstrings.dictionary.words_failed": "단어를 다운로드하지 못했습니다. 나중에 다시 시도합니다: {1}",
 	"menu.hotstrings.dictionary.words_missing": "이 버전에 단어가 없음: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "사전을 사용하지 않는 앱",
 	"menu.hotstrings.dictionary.app_disable": "{1}에서 끄기",

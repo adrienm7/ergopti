@@ -8244,6 +8244,7 @@
 	"menu.hotstrings.dictionary.languages_system": "Idiomas de este ordenador: {1}",
 	"menu.hotstrings.dictionary.languages_none": "ninguno",
 	"menu.hotstrings.dictionary.words_coming": "Palabras en camino: {1}",
+	"menu.hotstrings.dictionary.words_failed": "Palabras no descargadas, nuevo intento más tarde: {1}",
 	"menu.hotstrings.dictionary.words_missing": "Sin palabras en esta versión: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Aplicaciones sin diccionario",
 	"menu.hotstrings.dictionary.app_disable": "Desactivar en {1}",

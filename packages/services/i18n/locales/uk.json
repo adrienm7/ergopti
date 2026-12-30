@@ -8244,6 +8244,7 @@
 	"menu.hotstrings.dictionary.languages_system": "Мови цього комп’ютера: {1}",
 	"menu.hotstrings.dictionary.languages_none": "немає",
 	"menu.hotstrings.dictionary.words_coming": "Слова завантажуються: {1}",
+	"menu.hotstrings.dictionary.words_failed": "Не вдалося завантажити слова, нова спроба пізніше: {1}",
 	"menu.hotstrings.dictionary.words_missing": "У цій версії немає слів: {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Застосунки без словника",
 	"menu.hotstrings.dictionary.app_disable": "Вимкнути в {1}",

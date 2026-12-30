@@ -8244,6 +8244,7 @@
 	"menu.hotstrings.dictionary.languages_system": "此电脑的语言：{1}",
 	"menu.hotstrings.dictionary.languages_none": "无",
 	"menu.hotstrings.dictionary.words_coming": "正在下载单词：{1}",
+	"menu.hotstrings.dictionary.words_failed": "单词下载失败，稍后重试：{1}",
 	"menu.hotstrings.dictionary.words_missing": "此版本没有以下语言的单词：{1}",
 	"menu.hotstrings.dictionary.disabled_apps": "不使用词典的应用",
 	"menu.hotstrings.dictionary.app_disable": "在 {1} 中关闭",

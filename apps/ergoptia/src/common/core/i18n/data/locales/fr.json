@@ -8244,6 +8244,7 @@
 	"menu.hotstrings.dictionary.languages_system": "Langues de l’ordinateur : {1}",
 	"menu.hotstrings.dictionary.languages_none": "aucune",
 	"menu.hotstrings.dictionary.words_coming": "Mots en cours de téléchargement : {1}",
+	"menu.hotstrings.dictionary.words_failed": "Téléchargement des mots impossible, nouvel essai plus tard : {1}",
 	"menu.hotstrings.dictionary.words_missing": "Pas de mots dans cette version : {1}",
 	"menu.hotstrings.dictionary.disabled_apps": "Applications sans dictionnaire",
 	"menu.hotstrings.dictionary.app_disable": "Désactiver dans {1}",
