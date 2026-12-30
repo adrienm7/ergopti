@@ -1463,7 +1463,7 @@
 				"title": "{@app} for iOS: the keyboard and how to install it",
 				"description": "The {@app} keyboard for iOS: where the first version stands, how to install it outside the App Store with a free tool, and what to renew every week.",
 				"heading": "{@app} for iOS.",
-				"lead": "A touch keyboard for iOS 16 and later. It is a very first version, not yet tried on a real device.",
+				"lead": "A touch keyboard for iOS 16 and later. It is a very first version, not yet tried on a real device. Its file will come with version 2.0.",
 				"steps": [
 					"Install SideStore on your device. This free tool needs a computer, once, and a free Apple account.",
 					"Download the IPA file once it is published, and open it with SideStore. Keep the extensions if it offers to remove them: the keyboard is one of them.",
@@ -2493,7 +2493,7 @@
 				},
 				"iphone": {
 					"question": "Is there a version for iOS?",
-					"answer": "A first version is written, but no file is published yet. The download page for iOS explains how to install it as soon as there is one."
+					"answer": "A first version is written, but no file is published yet: it will come with version 2.0. The download page for iOS already explains how to install it."
 				},
 				"price": {
 					"question": "What does it cost?",
