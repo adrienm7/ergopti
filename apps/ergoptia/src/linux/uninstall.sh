@@ -394,6 +394,11 @@ report_exit() {
 	exit "$status"
 }
 trap report_exit EXIT
+# Without these, a stopped script reaches the trap above with the status of its
+# last command, often 0: the removal looked done and the user's data was erased.
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 if ! resolve_selected_config_root; then
 	uninstall_invalid_source "$CONFIG_ROOT"
