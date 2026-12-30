@@ -29,6 +29,12 @@ local function once(done)
 	end
 end
 
+--- Why the client admitted no transfer: what it raised, or the receipt of its refused operation.
+local function refusal(called, started, operation)
+	local read, result = pcall(function() return called and operation:settled_result() end)
+	return tostring(read and type(result) == "table" and result.error or started)
+end
+
 --- Downloads a file through the managed HTTP client and tells done(ok, why) once its transfer is settled.
 local function fetch(timeout_ms)
 	local HttpClient = require("core.network.adapters.http_client")
@@ -37,7 +43,7 @@ local function fetch(timeout_ms)
 		local called, started, operation = pcall(HttpClient.download, url, {}, path,
 			{ timeout_ms = timeout_ms, max_download_bytes = bytes, owner = OWNER, https_only = true }, function() end)
 		if not called or started ~= true or type(operation) ~= "table" then
-			done(false, "the download was not admitted: " .. tostring(called and started or started))
+			done(false, "the download was not admitted: " .. refusal(called, started, operation))
 			return
 		end
 		-- The boolean alone does not prove the transfer released its file: its settled receipt does.

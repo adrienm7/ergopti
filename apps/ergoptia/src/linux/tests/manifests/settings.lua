@@ -55,6 +55,7 @@ return {
 	"tests.unit.dictionary.test_dictionary_start_mutation",
 	"tests.unit.dictionary.test_dictionary_word_owner",
 	"tests.unit.dictionary.test_dictionary_words_in_context",
+	"tests.unit.dictionary.test_dictionary_word_downloads",
 	"tests.unit.dictionary.test_word_waiting",
 	"tests.unit.onboarding.test_answers_mutation",
 	"tests.unit.onboarding.test_bridge_defaults_mutation",
