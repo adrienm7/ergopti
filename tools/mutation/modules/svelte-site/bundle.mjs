@@ -27,7 +27,7 @@ import {
 	splitQuery
 } from './paths.mjs';
 import { cacheFile, compileFile, sha, writeCache } from './compile.mjs';
-import { envModule, specialFile, stubModule } from './stubs.mjs';
+import { envModule, specialFile, stubModule, stubName } from './stubs.mjs';
 
 const ENTRY = path.join(SITE, 'mutation_entry.js');
 const WRAPPER = path.join(SITE, 'mutation_wrapper.svelte');
@@ -37,7 +37,7 @@ const TEXT = /\.(?:js|css|json|svg)$/;
 const hashOf = (file) => (fs.existsSync(file) ? sha(fs.readFileSync(file)) : null);
 
 /** The files the globs of a module match now. */
-const globbed = (file, source) => compileFile(file, '', { client: true, source })?.files ?? [];
+const globbed = (file) => compileFile(file)?.files ?? [];
 
 /** The entry: the in-page runtime first, then the page's modules in order. */
 function entrySource({ component, modules }) {
@@ -49,16 +49,16 @@ function entrySource({ component, modules }) {
 	const table = modules.map((name, index) => `${JSON.stringify(name)}: module${index}`);
 	lines.push(`__site.component = ${component ? 'Component' : 'null'};`);
 	lines.push(`__site.modules = { ${table.join(', ')} };`);
-	return lines.join('\n');
+	return lines.join('');
 }
 
 /** The plugin that answers for what Vite alone would not know, as hooks.mjs does for Node. */
-function sitePlugin({ virtual, stubs, env, globs }) {
+function sitePlugin({ virtual, stubs, env, globs, inputs }) {
 	const stubAddress = (key) => {
 		const { code, svelte } = stubModule(stubs.get(key), null);
-		const name = `stub_${key.replace(/[^\w]+/g, '_')}.${svelte ? 'svelte' : 'js'}`;
-		virtual.set(path.join(SITE, name), code);
-		return path.join(SITE, name);
+		const file = path.join(SITE, stubName(key, svelte));
+		virtual.set(file, code);
+		return file;
 	};
 	return {
 		name: 'svelte-site-mutation',
@@ -67,14 +67,14 @@ function sitePlugin({ virtual, stubs, env, globs }) {
 			const [name, query] = splitQuery(specifier);
 			if (virtual.has(name)) return specifier;
 			if (specifier === KIT_ROUTING) return KIT_ROUTING_FILE;
-			const parent = importer ? splitQuery(importer)[0] : '';
+			const [parent] = splitQuery(String(importer));
 			if (!inSite(parent)) return null;
 			if (stubs.has(specifier)) return stubAddress(specifier);
 			const beside = /^\.\.?\//.test(name) && path.resolve(path.dirname(parent), name) + query;
 			if (beside && stubs.has(beside)) return stubAddress(beside);
 			const variables = envModule(name, env);
 			if (variables !== undefined) {
-				const file = path.join(SITE, `${name.replace(/[^\w]+/g, '_')}.js`);
+				const file = path.join(SITE, `${name}.js`);
 				virtual.set(file, variables);
 				return file;
 			}
@@ -86,12 +86,15 @@ function sitePlugin({ virtual, stubs, env, globs }) {
 		load(id) {
 			const [file, query] = splitQuery(id);
 			if (!path.isAbsolute(file)) return null;
-			const own = virtual.has(file) || query || !/\.(?:json|css|ts)$/.test(file);
-			if (!own || (file.includes('/node_modules/') && /\.[cm]?js$/.test(file))) return null;
+			const own = query || !/\.(?:json|css|ts)$/.test(file);
+			if (!own) return null;
 			const compiled = compileFile(file, query, { client: true, source: virtual.get(file) });
 			if (!compiled) return null;
 			if (compiled.files.length) globs[file] = compiled.files;
 			return { code: compiled.code, moduleType: 'js' };
+		},
+		buildEnd() {
+			for (const id of this.getModuleIds()) inputs.add(splitQuery(id)[0]);
 		}
 	};
 }
@@ -108,29 +111,15 @@ async function build({ component, modules, stubs, env }) {
 	const { output } = await viteBuild({
 		configFile: false,
 		root: ROOT,
-		base: '/@bundle/',
-		publicDir: false,
+		// Each file is asked for beside the one that names it.
+		base: '',
 		logLevel: 'error',
-		plugins: [
-			sitePlugin({ virtual, stubs, env, globs }),
-			{
-				name: 'svelte-site-mutation-inputs',
-				buildEnd() {
-					for (const id of this.getModuleIds()) {
-						const [file] = splitQuery(id);
-						if (path.isAbsolute(file) && !virtual.has(file)) inputs.add(file);
-					}
-				}
-			}
-		],
+		plugins: [sitePlugin({ virtual, stubs, env, globs, inputs })],
 		build: {
 			write: false,
 			minify: false,
 			target: 'esnext',
-			modulePreload: false,
 			cssCodeSplit: false,
-			reportCompressedSize: false,
-			chunkSizeWarningLimit: Infinity,
 			rolldownOptions: {
 				input: { entry: ENTRY },
 				output: {
@@ -149,6 +138,7 @@ async function build({ component, modules, stubs, env }) {
 		})
 	);
 	const relative = (file) => path.relative(ROOT, file);
+	// The modules made here are on no disk.
 	const kept = [...inputs].filter(
 		(file) => !file.includes('/node_modules/') && fs.existsSync(file)
 	);
@@ -194,7 +184,7 @@ export async function bundle(request) {
 		[...stubs].map(([name, stub]) => [path.relative(ROOT, name), stubModule(stub, null)])
 	]);
 	const cached = cacheFile('bundle', key);
-	let kept = fs.existsSync(cached) ? JSON.parse(fs.readFileSync(cached, 'utf8')) : undefined;
+	let kept = fs.existsSync(cached) ? JSON.parse(fs.readFileSync(cached)) : undefined;
 	if (!kept || !isCurrent(kept)) {
 		kept = await build(request);
 		writeCache(cached, JSON.stringify(kept));

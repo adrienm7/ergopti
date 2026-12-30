@@ -39,6 +39,9 @@
  *       [--check-equivalents] (judge the listed equivalents too)
  *       [--rejudge-unnamed] (AutoHotkey lane: judge again the kept kills that name
  *       no test and were not replayed by a batch; the other kept verdicts stay)
+ *       [--rejudge-doubtful=<file>] (the other lanes: judge again the kept kills no
+ *       second run confirmed that came from a time limit or from a test the file names,
+ *       one repository path or check name a line; the other kept verdicts stay)
  *       [--check-ceiling=<seconds>] (node lane: leave out the longer checks)
  * Exit: 0 at 100 %, 1 below, 2 usage or host error.
  * ==============================================================================
@@ -51,6 +54,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { blindWarning } = require('./blind-sources.cjs');
 const { openCache } = require('./cache.cjs');
 const { readConfig } = require('./config.cjs');
 const {
@@ -64,7 +68,7 @@ const {
 const { LISTERS, openLane } = require('./lanes.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { treeFiles, openSandboxes, twins } = require('./sandbox.cjs');
-const { cappedByFile, DEAD, pending } = require('./verdicts.cjs');
+const { cappedByFile, DEAD, OTHER_SYSTEM, pending } = require('./verdicts.cjs');
 
 const CACHE_DIR = path.join(REPO_ROOT, '.mutation-cache');
 const LOAD_BATCH = 400;
@@ -91,7 +95,8 @@ function parseArguments(argv) {
 	for (const argument of argv) {
 		const [name, value] = argument.split(/=(.*)/s);
 		if (!argument.startsWith('--') && !options.config) options.config = argument;
-		else if (['--file', '--report'].includes(name) && value) options[name.slice(2)] = value;
+		else if (['--file', '--report', '--rejudge-doubtful'].includes(name) && value)
+			options[name.slice(2)] = value;
 		else if (
 			['--sample', '--workers', '--budget', '--mutant-budget', '--check-ceiling'].includes(name) &&
 			/^[1-9]\d*$/.test(value)
@@ -106,6 +111,9 @@ function parseArguments(argv) {
 	if (!options.config) throw new Error('name a <name>.mutation.json file');
 	return options;
 }
+
+/** The names a file lists, one a line. */
+const namesIn = (file) => new Set(fs.readFileSync(file, 'utf8').split(/\r?\n/).filter(Boolean));
 
 /** Runs a job per item over the workers. */
 function pool(workers) {
@@ -205,8 +213,8 @@ async function settle(name, lane, todo, { cache, deadline }) {
 
 /** Judges every mutant in one lane, skipping those an earlier lane killed. */
 async function runLane(name, lane, mutants, context) {
-	const { cache, roots, each, deadline, quick, rejudge } = context;
-	const open = pending(name, lane, mutants, cache, rejudge);
+	const { cache, roots, each, deadline, quick, rejudge, unsteady } = context;
+	const open = pending(name, lane, mutants, cache, rejudge, unsteady);
 	const todo = await settle(name, lane, open, context);
 	for (let index = 0; index < todo.length; index += LOAD_BATCH) {
 		const batch = todo.slice(index, index + LOAD_BATCH);
@@ -226,7 +234,7 @@ async function runLane(name, lane, mutants, context) {
 			// The other tests can still kill what a quick look let live.
 			if (state !== UNJUDGED && (!quick || state !== 'survived')) {
 				const judges = killers || tests.map((file) => [file, lane.hashOf(file)]);
-				cache.judged(id, state, judges, killer);
+				cache.judged(id, state, judges, killer, lane.confirms && DEAD.includes(state));
 			}
 			done += 1;
 		}
@@ -277,7 +285,12 @@ function printKills(mutants) {
 }
 
 /** Says what the verdicts leave open: those of earlier runs, equivalents not judged again, checks not run. */
-function printDoubts(alive, unchecked, kept) {
+function printDoubts(alive, unchecked, kept, alleged) {
+	if (alleged > 0)
+		console.log(
+			`${alleged} kept kill(s) come from one failure no second run confirmed: --rejudge-doubtful=<file> ` +
+				'judges again those of a time limit and of the tests the file names'
+		);
 	if (kept > 0)
 		console.log(
 			`${kept} verdicts were kept from earlier runs: their source and the tests that gave them are the same, other code these run through may not be`
@@ -291,6 +304,16 @@ function printDoubts(alive, unchecked, kept) {
 		console.log(`${partly.length} survivors were judged without these checks:`);
 		for (const check of new Set(partly.flatMap(({ unrun }) => unrun))) console.log(`  ${check}`);
 	}
+}
+
+/** Names the files built for another system, which only a run there judges. */
+function printElsewhere(mutants) {
+	const files = mutants.filter(({ state }) => state === OTHER_SYSTEM).map(({ file }) => file);
+	if (files.length > 0)
+		console.log(
+			`${files.length} mutant(s) are in files built for another system, to judge there: ` +
+				[...new Set(files)].join(', ')
+		);
 }
 
 /** The mutants of a broad entry, as an entry would name each. */
@@ -366,8 +389,10 @@ function report({ mutants, total, stale, broad }, options) {
 			`${JSON.stringify(states)}${left ? `; ${left} left out` : ''}`
 	);
 	const kept = mutants.filter((mutant) => mutant.kept).length;
-	printDoubts(alive, unchecked, kept);
+	const alleged = mutants.filter((mutant) => mutant.alleged).length;
+	printDoubts(alive, unchecked, kept, alleged);
 	cappedByFile(unjudged).forEach((line) => console.log(line));
+	printElsewhere(mutants);
 	if (options.report) {
 		const named = ({ text, tests, ...mutant }) => ({
 			...Object.fromEntries(REPORTED.map((key) => [key, mutant[key]])),
@@ -412,10 +437,13 @@ function laneOptions(name, { config, files, mutants, options, sandboxes, cache, 
 async function main() {
 	const options = parseArguments(process.argv.slice(2));
 	const config = readConfig(options.config);
+	const list = options['rejudge-doubtful'];
+	const unsteady = list ? namesIn(list) : null;
 	const files = treeFiles();
 	const { mutants, total, broad } = collect(config, files, options);
 	console.log(`${total} mutants listed, ${mutants.length} to judge`);
 	if (options.list) return 0;
+	blindWarning({ targets: config.targets, mutants, files }).forEach((line) => console.log(line));
 	// The Go lane compiles through an overlay: it needs no copy of the tree.
 	const copied = config.targets.some(({ lane }) => lane !== 'go');
 	const sandboxes = openSandboxes(copied ? options.workers : 0, files);
@@ -432,6 +460,7 @@ async function main() {
 		roots: sandboxes.roots,
 		quick: options.quick,
 		rejudge: options['rejudge-unnamed'],
+		unsteady,
 		deadline: options.budget ? Date.now() + options.budget * 1000 : null
 	};
 	try {
@@ -453,7 +482,11 @@ async function main() {
 	const judged = broad.map(judgeBroadEntry);
 	// A file named by the run is judged whole: what is said of its entries holds.
 	const chosen = ({ file }) => !options.file || path.posix.matchesGlob(file, options.file);
-	const stale = acceptEquivalents(mutants, config.equivalents, [...ALIVE, UNJUDGED]).filter(chosen);
+	const stale = acceptEquivalents(mutants, config.equivalents, [
+		...ALIVE,
+		UNJUDGED,
+		OTHER_SYSTEM
+	]).filter(chosen);
 	return report({ mutants, total, stale: partial ? [] : stale, broad: judged }, options);
 }
 

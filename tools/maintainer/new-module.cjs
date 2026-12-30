@@ -39,7 +39,7 @@ const KEEP = '.gitkeep';
  * @returns {{dir: string, name: string, kind: string}} The module folder, name and kind.
  */
 function resolveTarget(target) {
-	const parts = String(target || '').split('/');
+	const parts = String(target).split('/');
 	const packages = repoPaths.rel('packages');
 	let dir;
 	if (parts.length === 2 && parts[0] === 'app') dir = `${modules.APPS_DIR}/${parts[1]}`;
@@ -70,15 +70,14 @@ function plan(target, description) {
 	const { dir, name, kind } = resolveTarget(target);
 	const packageName = `${modules.NPM_SCOPE}/${name}`;
 	const isCatalog = kind === 'catalog';
-	const entry = isCatalog ? 'catalog/common/index.json' : modules.DEFAULT_ENTRY;
-	const rootEntry = isCatalog ? 'common/index.json' : entry;
+	const entry = isCatalog ? 'common/index.json' : modules.DEFAULT_ENTRY;
 	const test = `npm test --workspace ${packageName}`;
 	const manifest = {
 		schema: 1,
 		name,
 		kind,
 		description: description.trim(),
-		entry: isCatalog ? rootEntry : entry,
+		entry,
 		test,
 		platforms: Object.fromEntries(modules.DECLARED_PLATFORMS.map((p) => [p, true]))
 	};
@@ -92,7 +91,7 @@ function plan(target, description) {
 				description: description.trim(),
 				license: 'MIT',
 				type: 'commonjs',
-				main: rootEntry,
+				main: entry,
 				scripts: { test: 'node --test --test-reporter=spec' }
 			},
 			null,
@@ -101,12 +100,12 @@ function plan(target, description) {
 		[`${dir}/README.md`]: readme.renderReadme(`${dir}/README.md`, {
 			package: packageName,
 			description: description.trim(),
-			entry: rootEntry,
+			entry,
 			test
 		}),
 		[`${dir}/CHANGELOG.md`]: `<!-- ${dir}/CHANGELOG.md -->\n\n# ${packageName}\n\n## Unreleased\n\n- Created.\n`
 	};
-	if (isCatalog) files[`${dir}/${rootEntry}`] = '{}\n';
+	if (isCatalog) files[`${dir}/${entry}`] = '{}\n';
 	else {
 		files[`${dir}/${entry}`] = [
 			`// ${dir}/${entry}`,
@@ -142,7 +141,7 @@ function write(root, planned) {
 	for (const [rel, text] of Object.entries(planned.files)) {
 		const file = path.join(root, rel);
 		fs.mkdirSync(path.dirname(file), { recursive: true });
-		fs.writeFileSync(file, text, 'utf8');
+		fs.writeFileSync(file, text);
 	}
 }
 
