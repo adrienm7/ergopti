@@ -139,3 +139,17 @@ _KWL_KeyDuringRetry(Name, System) {
 for _KWL_Name in ["session_close", "idle_close"]
 	Test("Watcher limits: a key that writes the kept " . _KWL_Name . " first leaves nothing to the look (watcher-limits)",
 		JournalHome_Run.Bind(_KWL_Run.Bind(_KWL_KeyDuringRetry.Bind(_KWL_Name))))
+
+; A retained interval of one millisecond is the shortest a default could be mistaken for.
+_KWL_CloseWithoutDuration(System) {
+	KLWatch.is_session_active := true, KLWatch.session_started_at := 1000, KLWatch.session_generation := 1
+	Owner := Map("session_end", 1)
+	KLWatch.session_close := Owner, KLWatch.session_close_draining := true
+	Authority := KLSessionCloseAuthority(Owner)
+	Owner.DefineProp("CloseAuthority", {Value: Authority})
+	AssertTrue(_KL_SessionCloseAuthorityReceipt(Authority, "session_end", 1), "the duration it retained")
+	AssertFalse(_KL_SessionCloseAuthorityReceipt(Authority, "session_end"), "a close that gives no duration")
+	Owner.DeleteProp("CloseAuthority")
+}
+Test("Watcher limits: a close that gives no duration is refused (watcher-limits)",
+	JournalHome_Run.Bind(_KWL_Run.Bind(_KWL_CloseWithoutDuration)))
