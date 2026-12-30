@@ -443,6 +443,13 @@
 			"reason": "set_paused only gets here with no current operation, and the next one copies the generation as it then is."
 		},
 		{
+			"file": "{packages}/features/actions/src/linux/adapters/window_switch.lua",
+			"source": "if status ~= 0 then finish(operation, false); return end",
+			"original": "finish(operation, false)",
+			"replacement": "do end",
+			"reason": "With a failed status the folder is removed before the stage completes, and the worker then runs at once the callback run() left it, which ends the same operation with the same false."
+		},
+		{
 			"file": "{packages}/features/actions/src/linux/adapters/window_switch_worker.lua",
 			"source": "local fd = Native.fs_open(path, flags + Constants.O_NONBLOCK, 0)",
 			"original": "0",

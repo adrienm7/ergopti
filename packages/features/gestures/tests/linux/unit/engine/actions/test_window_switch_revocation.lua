@@ -185,6 +185,22 @@ helpers.describe("Window switch: debt and unexpected answers", function()
 		end)
 	end)
 
+	helpers.it("ends a switch whose windows cannot be read even when one removal is refused", function()
+		Rig.with(nil, function(rig)
+			local removals = 0
+			rig.outputs.snapshot = "no window list"
+			rig.fs.hooks.fs_unlink = function(call, path)
+				removals = removals + 1
+				if removals == 1 then return nil end
+				return call(path)
+			end
+			focusing(rig)
+			helpers.assert_eq(rig.results, { false })
+			helpers.assert_eq(rig.owner.has_pending(), false, "the next switch is not held back")
+			helpers.assert_true(rig.cleared())
+		end)
+	end)
+
 	helpers.it("ends a switch whose focus program cannot be prepared after a refused removal", function()
 		Rig.with(nil, function(rig)
 			local prepared, removals = 0, 0
