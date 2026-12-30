@@ -569,6 +569,23 @@ _ReqEx_Steps(Worker) {
 }
 Test("managed request: a child ended at its deadline leaves the steps it noted", () => _ReqEx_In(_ReqEx_Steps))
 
+; The steps are read before their file goes: a folder that cannot go yet is tried again without them.
+_ReqEx_StepsKept(Worker) {
+	global _HTTP_CURL_CLEANUP_DEBTS
+	Request := _ReqEx_New(Worker)
+	Request.Send()
+	FileAppend("started 10:00:00.120`n", Worker.Folder . "progress.txt", "UTF-8-RAW")
+	FileAppend("x", Worker.Folder . "held.txt")
+	AssertTrue(Request.Abort())
+	AssertEqual("", FileExist(Worker.Folder . "progress.txt"))
+	AssertEqual(1, _HTTP_CURL_CLEANUP_DEBTS.Count, "the folder is owed")
+	FileDelete(Worker.Folder . "held.txt")
+	_HTTP_CurlRetryDeferredCleanup()
+	AssertEqual("", DirExist(Worker.Folder), "it goes at the next try")
+	AssertEqual("started 10:00:00.120", Request.ManagedSteps, "and the steps stay known")
+}
+Test("managed request: a cleanup tried again keeps the steps already read", () => _ReqEx_In(_ReqEx_StepsKept))
+
 _ReqEx_RefusedAborts(Worker) {
 	global _HTTP_CURL_ABORT_DEBTS, _HTTP_CURL_ABORT_TIMER
 	Request := _ReqEx_New(Worker)
