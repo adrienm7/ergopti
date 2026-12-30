@@ -41,6 +41,9 @@ static const char *g_case;
 	fprintf(stderr, "FAIL %s:%d %s (%s, errno %d)\n", g_case, __LINE__, #condition, g_said, errno); \
 	exit(1); } } while (0)
 
+/* A refusal says why itself: an older errno does not count. */
+#define REFUSED(call, reason) do { errno = 0; CHECK((call) == -1); CHECK(errno == (reason)); } while (0)
+
 /* What a failure prints beside the line: the fault under way. */
 static char g_said[160] = "no fault";
 
@@ -69,6 +72,12 @@ typedef struct Fault {
 } Fault;
 
 static Fault g_fault;
+/* A later failure of the same kind of call, with an error of its own. */
+static int g_second_at;
+static int g_second_error;
+/* What runs in the middle of a call, as another thread would. */
+static void (*g_visitor)(void);
+static Call g_visited;
 static bool g_armed;
 static bool g_late;
 static int g_calls[CALL_COUNT];
@@ -81,6 +90,17 @@ static bool door(Call call)
 	if (!g_armed) return false;
 	++g_calls[call];
 	if (g_late) ++g_after_late[call];
+	if (g_visitor != NULL && call == g_visited) {
+		void (*visitor)(void) = g_visitor;
+		g_visitor = NULL;
+		int before = errno;
+		visitor();
+		errno = before;
+	}
+	if (g_second_at != 0 && g_fault.call == call && g_calls[call] == g_second_at) {
+		g_fault.error = g_second_error;
+		return true;
+	}
 	if (g_fault.call != call || g_calls[call] != g_fault.at) return false;
 	if (g_fault.effect == TAKES_TOO_LONG) {
 		g_late = true;
@@ -128,13 +148,24 @@ static void falsify(struct stat *info)
 	if (faulty && g_fault.effect == ACTS_THEN_FAILS) { errno = g_fault.error; return -1; } \
 	return answer; } while (0)
 
+/* Every folder is opened as one, never through a link, and no program started later gets it. */
+static void opened(const char *path, int flags)
+{
+	if (!g_armed) return;
+	CHECK((flags & O_CLOEXEC) != 0 && (flags & O_DIRECTORY) != 0);
+	/* The kernel's own list of descriptors is a link by nature. */
+	CHECK((flags & O_NOFOLLOW) != 0 || strcmp(path, "/proc/self/fd") == 0);
+	CHECK((flags & O_ACCMODE) == ((flags & O_TMPFILE) == O_TMPFILE ? O_RDWR : O_RDONLY));
+}
+
 int __real_open(const char *path, int flags, ...);
 int __wrap_open(const char *path, int flags, ...)
 {
 	va_list rest;
 	va_start(rest, flags);
-	mode_t mode = (flags & (O_CREAT | O_TMPFILE)) ? va_arg(rest, mode_t) : 0;
+	mode_t mode = ((flags & O_CREAT) || (flags & O_TMPFILE) == O_TMPFILE) ? va_arg(rest, mode_t) : 0;
 	va_end(rest);
+	opened(path, flags);
 	THROUGH(CALL_OPEN, __real_open(path, flags, mode));
 }
 
@@ -143,8 +174,9 @@ int __wrap_openat(int folder, const char *path, int flags, ...)
 {
 	va_list rest;
 	va_start(rest, flags);
-	mode_t mode = (flags & (O_CREAT | O_TMPFILE)) ? va_arg(rest, mode_t) : 0;
+	mode_t mode = ((flags & O_CREAT) || (flags & O_TMPFILE) == O_TMPFILE) ? va_arg(rest, mode_t) : 0;
 	va_end(rest);
+	opened(path, flags);
 	THROUGH(CALL_OPENAT, __real_openat(folder, path, flags, mode));
 }
 
@@ -345,8 +377,9 @@ typedef struct World {
 static int step(World *world, Step which)
 {
 	double deadline = soon();
-	if (g_fault.call != CALL_NONE) arm(g_fault);
+	arm(g_fault);
 	int answer = -2;
+	errno = 0;
 	switch (which) {
 	case CREATE:
 		answer = ergopti_archive_publication_create_directory(world->ground, deadline, &world->owner);
@@ -481,9 +514,9 @@ static const Expected CALLS[] = {
 static void refuses_nothing_more(World *world)
 {
 	int given = 7;
-	CHECK(ergopti_archive_publication_allocate_output(world->owner, soon(), &given) == -1);
-	CHECK(errno == EINVAL && given == -1);
-	CHECK(ergopti_archive_publication_commit(world->owner) == -1 && errno == EINVAL);
+	REFUSED(ergopti_archive_publication_allocate_output(world->owner, soon(), &given), EINVAL);
+	CHECK(given == -1);
+	REFUSED(ergopti_archive_publication_commit(world->owner), EINVAL);
 }
 
 /* A port keeping a debt is never freed: it stays here, where no leak is reported. */
@@ -504,7 +537,7 @@ static void abandon(World *world)
 	CHECK(ergopti_archive_publication_cleanup(world->owner) == -1);
 	CHECK(ergopti_archive_publication_cleanup(world->owner) == -1);
 	CHECK(ergopti_archive_publication_descriptors_closed(world->owner) == 0);
-	CHECK(ergopti_archive_publication_dispose_unpublished(world->owner) == -1 && errno == EBUSY);
+	REFUSED(ergopti_archive_publication_dispose_unpublished(world->owner), EBUSY);
 	CHECK(!g_closed_twice);
 }
 
@@ -569,7 +602,7 @@ static void every_slow_call(void)
 			World world;
 			reach(&world, row->step);
 			g_fault = (Fault){row->call, at, TAKES_TOO_LONG, 0, 0};
-			CHECK(step(&world, row->step) == -1 && errno == ETIMEDOUT);
+			REFUSED(step(&world, row->step), ETIMEDOUT);
 			CHECK(g_after_late[CALL_MKDIRAT] == 0 && g_after_late[CALL_LINKAT] == 0);
 			CHECK(g_after_late[CALL_GETRANDOM] == 0 && g_after_late[CALL_FDOPENDIR] == 0);
 			if (row->step == CAPTURE) CHECK(g_after_late[CALL_OPENAT] == 0);
@@ -646,17 +679,16 @@ static void a_whole_publication(void)
 	CHECK(entries(world.ground) == 1);
 	char path[ERGOPTI_ARCHIVE_PUBLICATION_DISPLAY_BYTES];
 	memset(path, 'x', sizeof(path));
-	CHECK(ergopti_archive_publication_copy_display_path(world.owner, path, sizeof(path)) == -1);
-	CHECK(errno == EINVAL && path[0] == '\0');
+	REFUSED(ergopti_archive_publication_copy_display_path(world.owner, path, sizeof(path)), EINVAL);
+	CHECK(path[0] == '\0');
 	CHECK(ergopti_archive_publication_named_remaining(world.owner) == 0);
 	CHECK(step(&world, STAGE) == 0);
 	CHECK(ergopti_archive_publication_named_remaining(world.owner) == 1);
-	CHECK(ergopti_archive_publication_copy_display_path(world.owner, path, sizeof(path)) == -1);
-	CHECK(errno == EINVAL);
-	CHECK(ergopti_archive_publication_allocate_reader(world.owner, soon(), &world.reader) == -1);
-	CHECK(errno == EINVAL && world.reader == -1);
+	REFUSED(ergopti_archive_publication_copy_display_path(world.owner, path, sizeof(path)), EINVAL);
+	REFUSED(ergopti_archive_publication_allocate_reader(world.owner, soon(), &world.reader), EINVAL);
+	CHECK(world.reader == -1);
 	CHECK(ergopti_archive_publication_commit(world.owner) == 0);
-	CHECK(ergopti_archive_publication_commit(world.owner) == -1 && errno == EINVAL);
+	REFUSED(ergopti_archive_publication_commit(world.owner), EINVAL);
 	CHECK(ergopti_archive_publication_copy_display_path(world.owner, path, sizeof(path)) == 0);
 	size_t start = strlen(world.ground);
 	CHECK(strncmp(path, world.ground, start) == 0);
@@ -669,8 +701,8 @@ static void a_whole_publication(void)
 	CHECK(exact != NULL);
 	CHECK(ergopti_archive_publication_copy_display_path(world.owner, exact, needed) == 0);
 	CHECK(strcmp(exact, path) == 0);
-	CHECK(ergopti_archive_publication_copy_display_path(world.owner, exact, needed - 1) == -1);
-	CHECK(errno == ERANGE && exact[0] == '\0');
+	REFUSED(ergopti_archive_publication_copy_display_path(world.owner, exact, needed - 1), ERANGE);
+	CHECK(exact[0] == '\0');
 	free(exact);
 	CHECK(lstat(path, &published) == 0 && published.st_ino == output.st_ino && published.st_nlink == 1);
 	path[start + 51] = '\0';
@@ -685,11 +717,11 @@ static void a_whole_publication(void)
 	CHECK(pread(world.reader, text, LENGTH, 0) == LENGTH && strcmp(text, CONTENT) == 0);
 	CHECK(close(first) == 0);
 	/* Its descriptors cannot go while the name stands. */
-	CHECK(ergopti_archive_publication_dispose_unpublished(world.owner) == -1 && errno == EBUSY);
-	CHECK(ergopti_archive_publication_retire(world.owner) == -1 && errno == EBUSY);
+	REFUSED(ergopti_archive_publication_dispose_unpublished(world.owner), EBUSY);
+	REFUSED(ergopti_archive_publication_retire(world.owner), EBUSY);
 	CHECK(ergopti_archive_publication_descriptors_closed(world.owner) == 0);
 	CHECK(entries(world.ground) == 1);
-	CHECK(ergopti_archive_publication_allocate_reader(world.owner, soon(), &first) == -1 && errno == EINVAL);
+	REFUSED(ergopti_archive_publication_allocate_reader(world.owner, soon(), &first), EINVAL);
 	finish(&world);
 }
 
@@ -724,7 +756,7 @@ static void the_folder_name_is_random(void)
 	World world;
 	reach(&world, CREATE);
 	g_fault = (Fault){CALL_GETRANDOM, 1, LIES, 0, 0};
-	CHECK(step(&world, CREATE) == -1 && errno == EIO);
+	REFUSED(step(&world, CREATE), EIO);
 	CHECK(entries(world.ground) == 0);
 	finish(&world);
 }
@@ -734,7 +766,7 @@ static void a_folder_of_somebody_else(void)
 	World world;
 	reach(&world, CAPTURE);
 	CHECK(chmod(world.ground, 0750) == 0);
-	CHECK(step(&world, CAPTURE) == -1 && errno == EPERM);
+	REFUSED(step(&world, CAPTURE), EPERM);
 	finish(&world);
 	/* A parent others may read still gets a private child. */
 	reach(&world, CREATE);
@@ -764,11 +796,11 @@ static void a_name_already_taken(void)
 	CHECK(closedir(scan) == 0);
 	int other = open(path, O_CREAT | O_EXCL | O_WRONLY, 0600);
 	CHECK(other >= 0 && write(other, "mine", 4) == 4 && close(other) == 0);
-	CHECK(step(&world, STAGE) == -1 && errno == EEXIST);
+	REFUSED(step(&world, STAGE), EEXIST);
 	CHECK(ergopti_archive_publication_named_remaining(world.owner) == 2);
 	int disposition = 7;
-	CHECK(ergopti_archive_publication_cleanup_with_disposition(world.owner, &disposition) == -1);
-	CHECK(errno == ESTALE && disposition == 1);
+	REFUSED(ergopti_archive_publication_cleanup_with_disposition(world.owner, &disposition), ESTALE);
+	CHECK(disposition == 1);
 	struct stat kept;
 	CHECK(stat(path, &kept) == 0 && kept.st_size == 4);
 	CHECK(unlink(path) == 0);
@@ -789,9 +821,9 @@ static void an_unexpected_file(void)
 		CHECK(closedir(scan) == 0);
 		CHECK(close(open(path, O_CREAT | O_EXCL | O_WRONLY, 0600)) == 0);
 		int disposition = 7;
-		CHECK(ergopti_archive_publication_cleanup_with_disposition(world.owner, &disposition) == -1);
-		CHECK(errno == ENOTEMPTY && disposition == 1);
-		CHECK(ergopti_archive_publication_cleanup(world.owner) == -1 && errno == ENOTEMPTY);
+		REFUSED(ergopti_archive_publication_cleanup_with_disposition(world.owner, &disposition), ENOTEMPTY);
+	CHECK(disposition == 1);
+		REFUSED(ergopti_archive_publication_cleanup(world.owner), ENOTEMPTY);
 		CHECK(ergopti_archive_publication_named_remaining(world.owner) == published);
 		CHECK(access(path, F_OK) == 0);
 		CHECK(unlink(path) == 0);
@@ -833,10 +865,10 @@ static void refused_paths(void)
 		snprintf(g_said, sizeof(g_said), "path %zu", index);
 		Publication *owner = NULL;
 		errno = 0;
-		CHECK(ergopti_archive_publication_capture_directory(paths[index], soon(), &owner) == -1);
-		CHECK(errno == EINVAL && owner == NULL);
-		CHECK(ergopti_archive_publication_create_directory(paths[index], soon(), &owner) == -1);
-		CHECK(errno == EINVAL && owner == NULL);
+		REFUSED(ergopti_archive_publication_capture_directory(paths[index], soon(), &owner), EINVAL);
+	CHECK(owner == NULL);
+		REFUSED(ergopti_archive_publication_create_directory(paths[index], soon(), &owner), EINVAL);
+	CHECK(owner == NULL);
 	}
 	/* One byte shorter each is a path like another: it is looked for. */
 	longest[PATH_MAX - 1] = '\0';
@@ -845,16 +877,17 @@ static void refused_paths(void)
 	for (size_t index = 0; index < sizeof(absent) / sizeof(absent[0]); ++index) {
 		snprintf(g_said, sizeof(g_said), "absent path %zu", index);
 		Publication *owner = NULL;
-		CHECK(ergopti_archive_publication_capture_directory(absent[index], soon(), &owner) == -1);
-		CHECK(errno == ENOENT && owner != NULL);
+		REFUSED(ergopti_archive_publication_capture_directory(absent[index], soon(), &owner), ENOENT);
+	CHECK(owner != NULL);
 		CHECK(ergopti_archive_publication_cleanup(owner) == 0);
 		CHECK(ergopti_archive_publication_dispose_unpublished(owner) == 0);
 	}
-	CHECK(ergopti_archive_publication_capture_directory("/tmp", soon(), NULL) == -1 && errno == EINVAL);
-	CHECK(ergopti_archive_publication_create_directory("/tmp", soon(), NULL) == -1 && errno == EINVAL);
-	CHECK(ergopti_archive_publication_reserve(0, NULL) == -1 && errno == EINVAL);
+	REFUSED(ergopti_archive_publication_capture_directory("/tmp", soon(), NULL), EINVAL);
+	REFUSED(ergopti_archive_publication_create_directory("/tmp", soon(), NULL), EINVAL);
+	REFUSED(ergopti_archive_publication_reserve(0, NULL), EINVAL);
 	Publication *owner = NULL;
-	CHECK(ergopti_archive_publication_reserve(-1, &owner) == -1 && errno == EINVAL && owner == NULL);
+	REFUSED(ergopti_archive_publication_reserve(-1, &owner), EINVAL);
+	CHECK(owner == NULL);
 }
 
 static void refused_deadlines(void)
@@ -899,7 +932,7 @@ static void the_clock(void)
 	}
 	g_time_set = false;
 	arm((Fault){CALL_CLOCK, 1, FAILS, EPERM, 0});
-	CHECK(ergopti_archive_publication_clock_ms() == -1 && errno == EPERM);
+	REFUSED(ergopti_archive_publication_clock_ms(), EPERM);
 	disarm();
 	CHECK(ergopti_archive_publication_abi_version() == 1);
 }
@@ -927,7 +960,7 @@ static void refused_archives(void)
 	}
 	World world;
 	reach(&world, STAGE);
-	CHECK(ergopti_archive_publication_stage(world.owner, -1, LENGTH, NAME, soon()) == -1 && errno == EINVAL);
+	REFUSED(ergopti_archive_publication_stage(world.owner, -1, LENGTH, NAME, soon()), EINVAL);
 	name[NAME_MAX] = '\0';
 	CHECK(ergopti_archive_publication_stage(world.owner, world.output, LENGTH, name, soon()) == 0);
 	finish(&world);
@@ -940,13 +973,13 @@ static void refused_archives(void)
 	reach(&world, STAGE);
 	int other = open(world.ground, O_TMPFILE | O_RDWR | O_CLOEXEC, 0600);
 	CHECK(other >= 0 && write(other, CONTENT, LENGTH) == LENGTH);
-	CHECK(ergopti_archive_publication_stage(world.owner, other, LENGTH, NAME, soon()) == -1 && errno == ESTALE);
+	REFUSED(ergopti_archive_publication_stage(world.owner, other, LENGTH, NAME, soon()), ESTALE);
 	CHECK(close(other) == 0);
 	finish(&world);
 	/* The namespace the link goes through must be the kernel's. */
 	reach(&world, STAGE);
 	g_fault = (Fault){CALL_FSTATFS, 1, LIES, 0, 0};
-	CHECK(step(&world, STAGE) == -1 && errno == EPERM);
+	REFUSED(step(&world, STAGE), EPERM);
 	finish(&world);
 }
 
@@ -977,43 +1010,49 @@ static void a_given_folder(void)
 static void refused_orders(void)
 {
 	int given = 7;
-	CHECK(ergopti_archive_publication_allocate_output(NULL, soon(), &given) == -1 && errno == EINVAL && given == -1);
+	REFUSED(ergopti_archive_publication_allocate_output(NULL, soon(), &given), EINVAL);
+	CHECK(given == -1);
 	given = 7;
-	CHECK(ergopti_archive_publication_allocate_reader(NULL, soon(), &given) == -1 && errno == EINVAL && given == -1);
-	CHECK(ergopti_archive_publication_stage(NULL, 0, LENGTH, NAME, soon()) == -1 && errno == EINVAL);
-	CHECK(ergopti_archive_publication_commit(NULL) == -1 && errno == EINVAL);
-	CHECK(ergopti_archive_publication_cleanup(NULL) == -1 && errno == EBUSY);
-	CHECK(ergopti_archive_publication_retire(NULL) == -1 && errno == EINVAL);
-	CHECK(ergopti_archive_publication_dispose_unpublished(NULL) == -1 && errno == EBUSY);
+	REFUSED(ergopti_archive_publication_allocate_reader(NULL, soon(), &given), EINVAL);
+	CHECK(given == -1);
+	REFUSED(ergopti_archive_publication_stage(NULL, 0, LENGTH, NAME, soon()), EINVAL);
+	REFUSED(ergopti_archive_publication_commit(NULL), EINVAL);
+	REFUSED(ergopti_archive_publication_cleanup(NULL), EBUSY);
+	REFUSED(ergopti_archive_publication_retire(NULL), EINVAL);
+	REFUSED(ergopti_archive_publication_dispose_unpublished(NULL), EBUSY);
 	CHECK(ergopti_archive_publication_descriptors_closed(NULL) == 0);
 	CHECK(ergopti_archive_publication_named_remaining(NULL) == 0);
 	char text[4] = "abc";
-	CHECK(ergopti_archive_publication_copy_display_path(NULL, text, sizeof(text)) == -1 && errno == EINVAL && !text[0]);
+	REFUSED(ergopti_archive_publication_copy_display_path(NULL, text, sizeof(text)), EINVAL);
+	CHECK(!text[0]);
 	World world;
 	reach(&world, ALLOCATE);
-	CHECK(ergopti_archive_publication_copy_display_path(world.owner, NULL, 9) == -1 && errno == EINVAL);
+	REFUSED(ergopti_archive_publication_copy_display_path(world.owner, NULL, 9), EINVAL);
 	text[0] = 'a';
-	CHECK(ergopti_archive_publication_copy_display_path(world.owner, text, 0) == -1 && errno == EINVAL && text[0] == 'a');
-	CHECK(ergopti_archive_publication_allocate_output(world.owner, soon(), NULL) == -1 && errno == EINVAL);
-	CHECK(ergopti_archive_publication_allocate_reader(world.owner, soon(), NULL) == -1 && errno == EINVAL);
-	CHECK(ergopti_archive_publication_cleanup_with_disposition(world.owner, NULL) == -1 && errno == EINVAL);
-	CHECK(ergopti_archive_publication_commit(world.owner) == -1 && errno == EINVAL);
+	REFUSED(ergopti_archive_publication_copy_display_path(world.owner, text, 0), EINVAL);
+	CHECK(text[0] == 'a');
+	REFUSED(ergopti_archive_publication_allocate_output(world.owner, soon(), NULL), EINVAL);
+	REFUSED(ergopti_archive_publication_allocate_reader(world.owner, soon(), NULL), EINVAL);
+	REFUSED(ergopti_archive_publication_cleanup_with_disposition(world.owner, NULL), EINVAL);
+	REFUSED(ergopti_archive_publication_commit(world.owner), EINVAL);
 	CHECK(ergopti_archive_publication_descriptors_closed(world.owner) == 0);
-	CHECK(ergopti_archive_publication_dispose_unpublished(world.owner) == -1 && errno == EBUSY);
+	REFUSED(ergopti_archive_publication_dispose_unpublished(world.owner), EBUSY);
 	/* One output per folder, even when the first one is still empty. */
 	CHECK(step(&world, ALLOCATE) == 0);
 	given = 7;
-	CHECK(ergopti_archive_publication_allocate_output(world.owner, soon(), &given) == -1 && errno == EINVAL && given == -1);
+	REFUSED(ergopti_archive_publication_allocate_output(world.owner, soon(), &given), EINVAL);
+	CHECK(given == -1);
 	finish(&world);
 	/* An empty file is no archive, whatever its length is said to be. */
 	reach(&world, ALLOCATE);
 	CHECK(step(&world, ALLOCATE) == 0);
-	CHECK(step(&world, STAGE) == -1 && errno == EPERM);
+	REFUSED(step(&world, STAGE), EPERM);
 	finish(&world);
 	/* An archive that changed since it was published is not read. */
 	reach(&world, READER);
 	CHECK(pwrite(world.output, "!", 1, LENGTH) == 1);
-	CHECK(step(&world, READER) == -1 && errno == ESTALE && world.reader == -1);
+	REFUSED(step(&world, READER), ESTALE);
+	CHECK(world.reader == -1);
 	CHECK(ftruncate(world.output, LENGTH) == 0);
 	CHECK(step(&world, READER) == 0);
 	finish(&world);
@@ -1058,10 +1097,212 @@ static void a_path_that_grows_too_long(void)
 	CHECK(parent >= 0 && renameat(parent, last, parent, longer) == 0);
 	strcpy(last, longer);
 	owner = NULL;
-	CHECK(ergopti_archive_publication_create_directory(path, soon(), &owner) == -1 && errno == ENAMETOOLONG);
+	REFUSED(ergopti_archive_publication_create_directory(path, soon(), &owner), ENAMETOOLONG);
 	CHECK(ergopti_archive_publication_cleanup(owner) == 0);
 	CHECK(ergopti_archive_publication_dispose_unpublished(owner) == 0);
 	CHECK(close(parent) == 0 && close(folder) == 0);
+}
+
+/* ================================================ */
+/* ======= 7/ Owners, numbers and two faults ======= */
+/* ================================================ */
+
+/* A program started without its standard streams gets the numbers 0 to 2 for its files. */
+static void the_lowest_descriptors(void)
+{
+	for (Step which = CREATE; which < STEP_COUNT; ++which)
+		for (int lowest = 0; lowest < 2; ++lowest) {
+			World world;
+			reach(&world, which);
+			int kept = fcntl(lowest, F_DUPFD_CLOEXEC, 100);
+			CHECK(kept >= 0 && close(lowest) == 0);
+			int answer = step(&world, which);
+			int error = errno;
+			int before = world.before;
+			/* What the step opened may stand at that number until the port ends. */
+			if (which != CLEANUP && answer == 0) {
+				close_given(&world);
+				answer = ergopti_archive_publication_cleanup(world.owner);
+				error = errno;
+				CHECK(ergopti_archive_publication_descriptors_closed(world.owner) == 1);
+			}
+			bool freed = fcntl(lowest, F_GETFD) == -1;
+			CHECK(dup2(kept, lowest) == lowest && close(kept) == 0);
+			errno = error;
+			CHECK(answer == 0);
+			CHECK(freed);
+			world.before = before;
+			finish(&world);
+		}
+}
+
+/* The whole life with one number free from the start: each folder in turn may hold it. */
+static void a_life_from_the_lowest_descriptor(void)
+{
+	for (int lowest = 0; lowest < 2; ++lowest) {
+		World world;
+		reach(&world, CREATE);
+		int kept = fcntl(lowest, F_DUPFD_CLOEXEC, 100);
+		CHECK(kept >= 0 && close(lowest) == 0);
+		double deadline = soon();
+		int answers[5];
+		answers[0] = ergopti_archive_publication_create_directory(world.ground, deadline, &world.owner);
+		bool held = fcntl(lowest, F_GETFD) != -1;
+		answers[1] = ergopti_archive_publication_allocate_output(world.owner, deadline, &world.output);
+		answers[2] = write(world.output, CONTENT, LENGTH) == LENGTH ? 0 : -1;
+		answers[3] = ergopti_archive_publication_stage(world.owner, world.output, LENGTH, NAME, deadline);
+		int open_before = ergopti_archive_publication_descriptors_closed(world.owner);
+		close_given(&world);
+		answers[4] = ergopti_archive_publication_cleanup(world.owner);
+		bool freed = fcntl(lowest, F_GETFD) == -1;
+		CHECK(dup2(kept, lowest) == lowest && close(kept) == 0);
+		for (int index = 0; index < 5; ++index) CHECK(answers[index] == 0);
+		CHECK(held && open_before == 0 && freed);
+		finish(&world);
+	}
+}
+
+static World *g_world;
+/* Nobody ends, reads or fills a publication while a step is in the middle of it. */
+static void a_visit(void)
+{
+	bool armed = g_armed;
+	g_armed = false;
+	Publication *owner = g_world->owner;
+	CHECK(owner != NULL);
+	int given = 7;
+	REFUSED(ergopti_archive_publication_retire(owner), EBUSY);
+	REFUSED(ergopti_archive_publication_cleanup(owner), EBUSY);
+	REFUSED(ergopti_archive_publication_dispose_unpublished(owner), EBUSY);
+	REFUSED(ergopti_archive_publication_allocate_output(owner, soon(), &given), EINVAL);
+	REFUSED(ergopti_archive_publication_allocate_reader(owner, soon(), &given), EINVAL);
+	REFUSED(ergopti_archive_publication_stage(owner, 0, LENGTH, NAME, soon()), EINVAL);
+	REFUSED(ergopti_archive_publication_commit(owner), EINVAL);
+	CHECK(ergopti_archive_publication_descriptors_closed(owner) == 0);
+	g_armed = armed;
+}
+
+static void a_visit_during_a_step(void)
+{
+	static const struct { Step step; Call call; } visits[] = {
+		{CREATE, CALL_OPEN}, {CREATE, CALL_GETRANDOM}, {CAPTURE, CALL_OPEN}, {RESERVE, CALL_FSTAT},
+		{ALLOCATE, CALL_FSTAT}, {ALLOCATE, CALL_FCNTL}, {STAGE, CALL_FSTAT}, {STAGE, CALL_LINKAT},
+		{READER, CALL_FSTAT}, {READER, CALL_FCNTL}, {CLEANUP, CALL_FSTAT}, {CLEANUP, CALL_UNLINKAT}
+	};
+	for (size_t index = 0; index < sizeof(visits) / sizeof(visits[0]); ++index) {
+		World world;
+		reach(&world, visits[index].step);
+		g_world = &world;
+		g_visited = visits[index].call;
+		g_visitor = a_visit;
+		CHECK(step(&world, visits[index].step) == 0);
+		CHECK(g_visitor == NULL);
+		finish(&world);
+	}
+}
+
+/* Two closings fail while the port ends: the first one is told, and it stays a debt. */
+static void two_failing_closings(void)
+{
+	/* At the end stand the archive, the kernel's list, the folder and its parent. */
+	for (int first = 1; first <= 4; ++first)
+		for (int second = first + 1; second <= 4; ++second) {
+			World world;
+			reach(&world, CLEANUP);
+			g_fault = (Fault){CALL_CLOSE, first, FAILS, EIO, 0};
+			g_second_at = second;
+			g_second_error = ENOSPC;
+			CHECK(step(&world, CLEANUP) == -1);
+			g_second_at = 0;
+			CHECK(errno == EIO);
+			REFUSED(ergopti_archive_publication_retire(world.owner), EIO);
+			CHECK(ergopti_archive_publication_descriptors_closed(world.owner) == 0);
+			abandon(&world);
+		}
+}
+
+/* Ends a port left in the middle of a step: every descriptor goes, each error once. */
+static void retire_unfinished(void)
+{
+	static const struct { Step step; Fault fault; int closings; } rows[] = {
+		/* The next folder of the path was open already. */
+		{CAPTURE, {CALL_CLOSE, 1, FAILS, EIO, 0}, 1},
+		/* The unnamed file has no owner yet. */
+		{ALLOCATE, {CALL_FSTAT, 2, FAILS, EIO, 0}, 1},
+		{ALLOCATE, {CALL_FCNTL, 1, FAILS, EIO, 0}, 1},
+		/* The count of the folder never began. */
+		{CLEANUP, {CALL_FDOPENDIR, 1, FAILS, EIO, 0}, 2}
+	};
+	for (size_t index = 0; index < sizeof(rows) / sizeof(rows[0]); ++index)
+		for (int failing = 0; failing <= rows[index].closings; ++failing) {
+			World world;
+			reach(&world, rows[index].step);
+			g_fault = rows[index].fault;
+			CHECK(step(&world, rows[index].step) == -1);
+			close_given(&world);
+			arm((Fault){CALL_CLOSE, failing ? failing : INT_MAX, FAILS, ENOSPC, 0});
+			errno = 0;
+			int answer = ergopti_archive_publication_retire(world.owner);
+			int error = errno;
+			disarm();
+			CHECK(g_calls[CALL_CLOSE] == rows[index].closings);
+			CHECK(answer == -1);
+			/* A closing that already failed, a folder still named, or the new failure. */
+			CHECK(error == (failing ? ENOSPC : rows[index].step == CAPTURE ? EIO : EBUSY));
+			CHECK(!g_closed_twice);
+			keep(world.owner);
+		}
+}
+
+/* The port says a removal may be tried again only while it still holds the very same files. */
+static void a_conflict_told_only_when_sure(void)
+{
+	static const Look looks[] = {
+		/* After the count: the folder, its parent, its name, then what the port holds. */
+		{READER, CALL_FSTAT, 3, "idtgu", 0}, {READER, CALL_FSTAT, 4, "id", 0},
+		{READER, CALL_FSTATAT, 1, "idtgu", 0}, {READER, CALL_FSTAT, 5, "idtgus", 0},
+		{STAGE, CALL_FSTAT, 5, "idtgu", 0}
+	};
+	for (size_t index = 0; index < sizeof(looks) / sizeof(looks[0]); ++index)
+		for (const char *fact = looks[index].refused;; ++fact) {
+			const Look *look = &looks[index];
+			World world;
+			reach(&world, look->step);
+			char path[PATH_MAX + 64] = "";
+			DIR *scan = opendir(world.ground);
+			CHECK(scan != NULL);
+			for (struct dirent *entry; (entry = readdir(scan)) != NULL;)
+				if (entry->d_name[1] == 'e') CHECK(snprintf(path, sizeof(path), "%s/%s/other", world.ground, entry->d_name) > 0);
+			CHECK(closedir(scan) == 0);
+			CHECK(close(open(path, O_CREAT | O_EXCL | O_WRONLY, 0600)) == 0);
+			/* The end of the letters stands for a look that fails. */
+			arm((Fault){look->call, look->at, *fact ? LIES : FAILS, EIO, *fact});
+			int disposition = 7;
+			errno = 0;
+			int answer = ergopti_archive_publication_cleanup_with_disposition(world.owner, &disposition);
+			int error = errno;
+			disarm();
+			CHECK(g_calls[look->call] >= look->at);
+			CHECK(answer == -1 && error == ENOTEMPTY);
+			CHECK(disposition == 0);
+			CHECK(unlink(path) == 0);
+			g_fault = (Fault){0};
+			finish(&world);
+			if (!*fact) break;
+		}
+}
+
+/* A false look at the folder being counted keeps the count's own descriptor. */
+static void a_count_of_another_folder(void)
+{
+	for (int at = 2; at <= 4; at += 2)
+		for (const char *fact = "idtgu"; *fact; ++fact) {
+			World world;
+			reach(&world, CLEANUP);
+			g_fault = (Fault){CALL_FSTAT, at, LIES, 0, *fact};
+			CHECK(step(&world, CLEANUP) == -1 && errno == ESTALE);
+			abandon(&world);
+		}
 }
 
 int main(int argc, char **argv)
@@ -1083,7 +1324,14 @@ int main(int argc, char **argv)
 		{"refused archives", refused_archives},
 		{"a given folder", a_given_folder},
 		{"refused orders", refused_orders},
-		{"a path that grows too long", a_path_that_grows_too_long}
+		{"a path that grows too long", a_path_that_grows_too_long},
+		{"the lowest descriptors", the_lowest_descriptors},
+		{"a life from the lowest descriptor", a_life_from_the_lowest_descriptor},
+		{"a visit during a step", a_visit_during_a_step},
+		{"two failing closings", two_failing_closings},
+		{"retire unfinished", retire_unfinished},
+		{"a conflict told only when sure", a_conflict_told_only_when_sure},
+		{"a count of another folder", a_count_of_another_folder}
 	};
 	if (argc != 3 || realpath(argv[1], g_root) == NULL) return 2;
 	for (size_t index = 0; index < sizeof(tests) / sizeof(tests[0]); ++index)
