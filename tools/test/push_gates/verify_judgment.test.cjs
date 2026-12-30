@@ -502,3 +502,62 @@ test('the time of a background suite is its own, not the wait for it', async (t)
 	const [, seconds] = /linux: -?(\d+)\.\d s \(pass\)/.exec(run.said.join('\n'));
 	assert.ok(Number(seconds) < 60);
 });
+
+/** The gates of a verdict file, or null without one. */
+function recorded(t, run) {
+	const folder = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'push-gates-verdict-'));
+	t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
+	const file = path.join(folder, 'verdict.json');
+	const { outcome } = run(`--verdict-out=${file}`);
+	assert.equal(outcome, 0);
+	return JSON.parse(fs.readFileSync(file, 'utf8')).gates;
+}
+
+test('a verdict vouches for the gates that passed, not for one excused or left to the CI', (t) => {
+	// The base may be fixed, or the tool installed, before the same patches are pushed again.
+	const change = { changed: ['x.js'], checks: CHECKS.slice(0, 1) };
+	const excused = recorded(t, (out) =>
+		runPlanner(t, [out], {
+			...change,
+			baseline: { js: () => ({ a: ['no output'] }) },
+			doubles: {
+				'./lib/check-outputs.cjs': {
+					outputsOf: () => new Map(),
+					compareOutputs: (ids) => ({ known: ids, report: [] })
+				}
+			},
+			npm: (script, extra, options) => {
+				if (script !== 'test:js') return { status: 0 };
+				writeJournal(options.env.RUNNER_TEMP, { a: 'FAIL' });
+				return { status: 1 };
+			}
+		})
+	);
+	assert.deepEqual(excused, ['format']);
+	const deferred = recorded(t, (out) =>
+		runPlanner(t, [out], { changed: ['x.js', `${APP}/linux/platform/a.sh`], checks: change.checks })
+	);
+	assert.deepEqual(deferred, ['format', 'js'], 'no test covers the Linux file here');
+	const both = recorded(t, (out) =>
+		runPlanner(t, [out, '--range=a..b'], {
+			...change,
+			...noting(),
+			baseline: { js: () => ({ a: ['no output'] }) },
+			doubles: {
+				...noting().doubles,
+				'./lib/check-outputs.cjs': {
+					outputsOf: () => new Map(),
+					compareOutputs: (ids) => ({ known: ids, report: [] })
+				}
+			},
+			npm: ((runs) => (script, extra, options) => {
+				if (script !== 'test:js') return { status: 0 };
+				// The checks that only read the tree pass; the same gate is then red.
+				const status = (runs += 1) === 1 ? 'PASS' : 'FAIL';
+				writeJournal(options.env.RUNNER_TEMP, { a: status });
+				return { status: runs === 1 ? 0 : 1 };
+			})(0)
+		})
+	);
+	assert.deepEqual(both, ['format']);
+});

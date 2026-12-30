@@ -1732,14 +1732,16 @@ function main(args) {
 	const diagnose = args.includes('--diagnose');
 	const range = (args.find((a) => a.startsWith('--range=')) || '').replace('--range=', '') || null;
 	// The pre-push hook reruns only part of a reused verdict (push-verdict.cjs)
-	// and records the gates a passing run executed.
+	// and records the gates that passed. One excused by the base or left to the CI is
+	// not among them: the base may be fixed before the same patches are pushed again.
 	const onlyArg = args.find((a) => a.startsWith('--only-gates='));
 	const verdictOut = (args.find((a) => a.startsWith('--verdict-out=')) || '').slice(
 		'--verdict-out='.length
 	);
-	const passed = (code, ran) => {
+	const vouched = new Set();
+	const passed = (code) => {
 		if (code === 0 && verdictOut)
-			fs.writeFileSync(verdictOut, JSON.stringify({ gates: [...ran].sort() }) + '\n', 'utf8');
+			fs.writeFileSync(verdictOut, JSON.stringify({ gates: [...vouched].sort() }) + '\n', 'utf8');
 		return code;
 	};
 	if (diagnose && !all) {
@@ -1769,7 +1771,7 @@ function main(args) {
 	const files = changedFiles(range);
 	if (!all && files.length === 0) {
 		console.log('verify-change: nothing changed — nothing to verify.');
-		return passed(0, []);
+		return passed(0);
 	}
 
 	if (files.length > 0) {
@@ -1809,7 +1811,7 @@ function main(args) {
 
 	if (gates.size === 0) {
 		console.log('verify-change: no gate matches these files. Run with --all if in doubt.');
-		return passed(0, []);
+		return passed(0);
 	}
 
 	console.log('\n  Gates required by this change:');
@@ -1864,15 +1866,14 @@ function main(args) {
 						files,
 						carrierOf: (earlier) => createCarrier({ earlier, files, ...carriedSelection() })
 					});
-		const run = (selected) => runGates(selected, changeGates, diagnose, openBaseline(), evidence);
+		const run = (selected) =>
+			runGates(selected, changeGates, diagnose, openBaseline(), evidence, vouched);
 		const outcome = runStaticFirst(gates, {
 			isKept: evidence !== null,
 			always: Features.alwaysCheckIds(loadFeatureContext().inventory),
 			run
 		});
-		return outcome instanceof Promise
-			? outcome.then((code) => passed(code, gates.keys()))
-			: passed(outcome, gates.keys());
+		return outcome instanceof Promise ? outcome.then(passed) : passed(outcome);
 	}, release);
 }
 
@@ -2083,12 +2084,14 @@ function printBackgroundLog(gate, log, res) {
  * @param {Map<string, object>} selected Gates to run.
  * @param {Map<string, object>} changeGates Gates the change itself selected.
  * @param {boolean} diagnose Whether to classify full-audit reds.
- * @param {object|null} [baseline] baselineContext() of a scoped run: a red gate
+ * @param {object|null} baseline baselineContext() of a scoped run: a red gate
  *   then blocks only on reds the change introduced (judgeRed).
- * @param {object|null} [evidence] What already passed on this exact commit.
+ * @param {object|null} evidence What already passed on this exact commit.
+ * @param {Set<string>} vouched Holds, once the run ends, the gates that passed: a gate
+ *   whose static part passed first leaves it when the rest does not.
  * @returns {number|Promise<number>} Process exit status.
  */
-function runGates(selected, changeGates, diagnose, baseline = null, evidence = null) {
+function runGates(selected, changeGates, diagnose, baseline, evidence, vouched) {
 	const { left: gates, reused } = Evidence.splitByEvidence(
 		selected,
 		evidence,
@@ -2184,6 +2187,9 @@ function runGates(selected, changeGates, diagnose, baseline = null, evidence = n
 	};
 	const finish = () => {
 		release();
+		for (const { gate, kind } of classifications)
+			if (kind === 'pass') vouched.add(gate);
+			else vouched.delete(gate);
 		return reportGates(classifications, failed, diagnosticBlockers, diagnose);
 	};
 	const interrupted = () => {
