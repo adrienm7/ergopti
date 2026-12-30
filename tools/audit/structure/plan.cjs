@@ -990,12 +990,12 @@ const sharedStandIns = remember((text) =>
 function standInTables(text) {
 	const tables = new Set();
 	for (const m of text.matchAll(
-		/(?:\bfunction\s+[\w.:]*\brequire\s*\(\s*([A-Za-z_]\w*)\s*\)|\brequire\s*=\s*function\s*\(\s*([A-Za-z_]\w*)\s*\))([^\n]*\n){0,6}/g
-	)) {
-		const param = m[1] || m[2];
-		for (const t of m[0].matchAll(new RegExp(`\\b([A-Za-z_]\\w*)\\[\\s*${param}\\s*\\]`, 'g')))
+		/(?:\bfunction\s+[\w.:]*\brequire\s*\(\s*([A-Za-z_]\w*)\s*\)|\brequire\s*=\s*function\s*\(\s*([A-Za-z_]\w*)\s*\))(?=((?:[^\n]*\n){0,6}))/g
+	))
+		for (const t of m[3].matchAll(
+			new RegExp(`\\b([A-Za-z_]\\w*)\\[\\s*${m[1] || m[2]}\\s*\\]`, 'g')
+		))
 			if (t[1] !== 'package') tables.add(t[1]);
-	}
 	return [...tables];
 }
 
@@ -1139,7 +1139,7 @@ function isModuleLoadSite(text, index) {
 const requireWrappers = remember((text) => {
 	const names = [];
 	for (const m of text.matchAll(
-		/\blocal\s+function\s+([A-Za-z_]\w*)\s*\(\s*([A-Za-z_]\w*)\s*\)((?:[^\n]*\n){0,4})/g
+		/\blocal\s+function\s+([A-Za-z_]\w*)\s*\(\s*([A-Za-z_]\w*)\s*\)(?=((?:[^\n]*\n){0,4}))/g
 	))
 		if (
 			new RegExp(`\\b(?:pcall\\s*\\(\\s*require\\s*,|require\\s*\\()\\s*${m[2]}\\s*\\)`).test(m[3])

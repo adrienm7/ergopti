@@ -190,7 +190,8 @@ loads('a function that only hands its parameter to require loads it', true, [
 	'local function load(name)\n\tlocal ok, m = pcall(require, name)\nend\nload( "word")',
 	'local function load( name ) return require( name ) end\nx = 1\nload("word")',
 	'local function load(name)\n\ta()\n\tb()\n\treturn require(name)\nend\nload("word")',
-	'local function one(n)\n\treturn require(n)\nend\nlocal function two(n)\n\treturn require(n)\nend\none("word") two("x")'
+	'local function one(n)\n\treturn require(n)\nend\nlocal function two(n)\n\treturn require(n)\nend\none("word") two("x")',
+	'local function one(n)\n\treturn require(n)\nend\nlocal function two(n)\n\treturn require(n)\nend\ntwo("word")'
 ]);
 
 loads('another function does not', false, [
@@ -339,6 +340,12 @@ table(test, open, [
 		LUA,
 		'require = function(n)\n\treturn stubs[ n ]\nend\nlocal s = { stubs.word, 1 }',
 		'lua-module-field: stubs.word => stubs["nn.word"] (~/linux/word.lua)'
+	],
+	[
+		'the second of two stand-ins',
+		LUA,
+		'a.require = function(n)\n\treturn one[n]\nend\nb.require = function(k)\n\treturn two[k]\nend\ntwo.word = 1',
+		'lua-module-field: two.word => two["nn.word"] (~/linux/word.lua)'
 	],
 	[
 		'a retired module there is left',
