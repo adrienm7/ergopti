@@ -65,6 +65,8 @@ function laneOver(files, red) {
 		const output = named.map((name) => `>>> Loading ${name}\n`).join('');
 		return { status: killer ? 1 : 0, output };
 	};
+	// The files are green on the unchanged source.
+	lane.without = async () => true;
 	return lane;
 }
 
