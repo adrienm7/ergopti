@@ -1489,6 +1489,7 @@
 		"{docs.audits}/**",
 		"{docs}/design/structure-plan/**",
 		"{ergoptia.docs}/adr/**",
+		"{tools.test}/fixtures/linux-published-updaters/**",
 		"{tools.test}/fixtures/macos-published-swap/**",
 		"{tools.test}/fixtures/windows-upgrade-prior.json"
 	],

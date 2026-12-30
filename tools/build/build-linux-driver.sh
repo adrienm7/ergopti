@@ -230,6 +230,8 @@ REQUIRED_FILES=(
 	"linux/bin/libergopti_archive_publication.so"
 	"linux/bin/ergopti-proxy-relay"
 	"linux/ergopti_hotstrings.lua"
+	# Every installed version from 1.2.0 refuses an update without it.
+	"linux/updater/engine/version.lua"
 	"linux/apps/encryptor.lua"
 	"linux/apps/cloner.lua"
 	"_shared/apps/data/encryptor/format.json"

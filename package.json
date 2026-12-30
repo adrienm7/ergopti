@@ -1197,6 +1197,7 @@
 		"test:linux-bundle-archive-publication": "node ./tools/test/test-linux-bundle-archive-publication.cjs",
 		"test:linux-public-names": "node ./tools/test/test-linux-public-names.cjs",
 		"test:linux-legacy-update-probes": "node ./tools/test/test-linux-legacy-update-probes.cjs",
+		"test:linux-published-updaters": "node ./tools/test/test-linux-published-updaters.cjs",
 		"test:macos-published-update-probes": "node ./tools/test/test-macos-published-update-probes.cjs",
 		"test:macos-update-identity": "node ./tools/test/test-macos-update-identity.cjs",
 		"test:macos-update-proof": "node ./tools/test/test-macos-update-proof.cjs",

@@ -53073,7 +53073,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1470,
+			"js_checks": 1471,
 			"windows_ahk_files": 3959,
 			"macos_lua_files": 5626,
 			"linux_lua_files": 3389,
