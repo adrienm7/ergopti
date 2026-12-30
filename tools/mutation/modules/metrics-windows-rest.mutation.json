@@ -3733,6 +3733,540 @@
 			"reason": "both texts turn the protection on"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "loop files, base, \"D\"",
+			"original": "\"D\"",
+			"replacement": "\"\"",
+			"reason": "a search whose path ends with a backslash finds nothing, so the loop has no turn with either mode"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "return A_LoopFileFullPath . \"\\\"",
+			"original": "A_LoopFileFullPath . \"\\\"",
+			"replacement": "\"\"",
+			"reason": "a search whose path ends with a backslash finds nothing, so this line is never reached"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "return A_LoopFileFullPath . \"\\\"",
+			"original": "\"\\\"",
+			"replacement": "\"\"",
+			"reason": "a search whose path ends with a backslash finds nothing, so this line is never reached"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "16",
+			"replacement": "17",
+			"reason": "the system writes the 16 bytes of an id, and only those are read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "Guid := Buffer(16, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the system writes the 16 bytes of an id, and only those are read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if Result != 0",
+			"original": "Result != 0",
+			"replacement": "(false)",
+			"reason": "a DllCall that returns an HRESULT throws by itself on a failure, and this function has one success code, 0"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "throw OSError(Result, \"CoCreateGuid failed\")",
+			"original": "\"CoCreateGuid failed\"",
+			"replacement": "\"\"",
+			"reason": "never thrown: the DllCall above raises its own error first"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "TextBuffer := Buffer(78, 0)",
+			"original": "78",
+			"replacement": "79",
+			"reason": "the system writes the 38 characters of an id and their end, which the first 78 bytes hold, and nothing else is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "TextBuffer := Buffer(78, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the system writes the 38 characters of an id and their end, which the first 78 bytes hold, and nothing else is read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "\"Ptr\", TextBuffer.Ptr, \"Int\", 39, \"Int\") <= 0",
+			"original": "39",
+			"replacement": "40",
+			"reason": "the text of a class id has 38 characters and its end, whatever room is announced; the buffer holds no 40th that it could write"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "\"Ptr\", TextBuffer.Ptr, \"Int\", 39, \"Int\") <= 0",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "the function answers 39 here: it only answers 0 for a buffer that is too small, and this one never is"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "\"Ptr\", TextBuffer.Ptr, \"Int\", 39, \"Int\") <= 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the function answers 39, or 0 for a buffer that is too small, which this one never is"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "throw Error(\"StringFromGUID2 failed\")",
+			"original": "\"StringFromGUID2 failed\"",
+			"replacement": "\"\"",
+			"reason": "never thrown: the buffer is always large enough"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "KLPF_DeletePrivateStage(Path, DeleteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is used, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "KLPF_RetryPrivateStageCleanup(ExpectedToken := 0, *) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is used, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "Loop Files Directory . \"\\ergopti_metrics_range_*.stage.*.json\", \"F\" {",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "files are the default of a file loop"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "loop files Path . \".*\", \"F\" {",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "files are the default of a file loop"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "Loop Files Directory . \"\\ergopti_metrics_prefetch_*.stage.*\", \"F\" {",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "files are the default of a file loop"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "Loop Files Directory . \"\\ergopti_*.stage.*.json*\", \"F\" {",
+			"original": "\"F\"",
+			"replacement": "\"\"",
+			"reason": "files are the default of a file loop"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "|| KLHook.prev_app == \"\" || KLHook.app_entered_at == 0",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "each of the two is also refused a few lines below, by the check of the whole receipt, which holds both values as they were here"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if !Source.Get(\"ok\", false) || !KLPF_ForegroundProjectionCurrent(Receipt)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every description of a ledger says whether it is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "terminal := IsSet(on_terminal) ? on_terminal : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "only an object is used, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if KLPFWorker.jobs.Has(job_key) {",
+			"original": "KLPFWorker.jobs.Has(job_key)",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "canceling a job that is not there does nothing and says it is done, and the next line looks again"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if KLPFWorker.jobs.Has(job_key) {",
+			"original": "KLPFWorker.jobs.Has(job_key)",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "canceling a job that is not there does nothing and says it is done, and the next line looks again"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if HasProcessOwner",
+			"original": "HasProcessOwner",
+			"replacement": "(true)",
+			"reason": "without a process there is nothing to call, the try swallows it, and the job already counts as stopped"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "KLPF_CompleteJob(job_key, generation, status, stage := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "both fail the same comparison: a stage is an absolute path, so none is named by either text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if (status = \"ok\" || status = \"incomplete\") && IsObject(job.Get(\"foreground\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only an object is used, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "? \"a cancellation arrived during publication\" : \"the driver was paused\"",
+			"original": "\"the driver was paused\"",
+			"replacement": "\"\"",
+			"reason": "an empty reason is replaced by this very text a few lines below"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "|| (job[\"kind\"] = \"prefetch\" && status = \"incomplete\")) && (delivery_stage != \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "without a file the deletion that follows does nothing, and a stage is an absolute path, never this text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "status := A_IsSuspended ? \"canceled\" : ((exit_code != 0) || !FSExists(stage) ? \"failed\" : \"ok\")",
+			"original": "\"canceled\"",
+			"replacement": "\"\"",
+			"reason": "a paused driver turns every state but the demand of a full read into a cancel, for this same reason; nothing is called in between that could end the pause"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "captured := Trim(stdout . ((stdout != \"\" && stderr != \"\") ? \" \" : \"\") . stderr,",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "the space it adds is at one end of the text, where Trim removes it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "return StrLen(captured) > MAX_CHARS",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the last 400 characters of a text of 400 are that text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "KLPF_WorkerFailureDiagnostic(phase, failure := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number is an object, a text or an error"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "KLPF_WorkerReportFailure(phase, failure := 0, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "neither number is an object, a text or an error, nor can one be called"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "KLPF_WorkerReportFailure(phase, failure := 0, WriteFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "neither number is an object, a text or an error, nor can one be called"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "KLPF_WorkerFail(stage, phase, failure := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "neither number is an object, a text or an error"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "phase := \"projection\"",
+			"original": "phase := \"projection\"",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "nothing until the next assignment of the phase can throw: a refusal ends the process by itself"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "phase := \"projection\"",
+			"original": "\"projection\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "nothing until the next assignment of the phase can throw: a refusal ends the process by itself"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "throw ValueError(\"Detached foreground snapshot is invalid.\")",
+			"original": "\"Detached foreground snapshot is invalid.\"",
+			"replacement": "\"\"",
+			"reason": "the worker tells the type and the line of an error, never its text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "phase := \"projection\"",
+			"original": "phase := \"projection\"",
+			"replacement": "",
+			"occurrence": 3,
+			"reason": "the phase already is this one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "phase := \"projection\"",
+			"original": "phase := \"projection\"",
+			"replacement": "",
+			"occurrence": 4,
+			"reason": "the phase already is this one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "Refused := []",
+			"original": "Refused := []",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "the finally clause writes it before anything reads it, and an error there leaves for the catch"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "phase := \"projection\"",
+			"original": "phase := \"projection\"",
+			"replacement": "",
+			"occurrence": 5,
+			"reason": "the phase already is this one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "try RequestJson := RequestFile.Read(KLPFWorker.MAX_SEED_HEADER_CHARS + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "one character past the limit already refuses the request, and so do two"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "throw Error(\"Metrics history request exceeds the size limit.\")",
+			"original": "\"Metrics history request exceeds the size limit.\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "the worker tells the type and the line of an error, never its text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if (Outcome is String) && Outcome = \"incomplete\"",
+			"original": "&&",
+			"replacement": "||",
+			"reason": "what is not a text is true here, which no text equals, and the one text left is this one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "seed := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is used, and neither number is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "blob[\"__klpf_range_incomplete\"] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the switch is only looked for, its value is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "try Prefix := SeedFile.Read(KLPFWorker.MAX_SEED_HEADER_CHARS + 1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a header whose end is past the limit is refused, whether that end was read or not"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "static MOVEFILE_WRITE_THROUGH    := 0x8",
+			"original": "0x8",
+			"replacement": "9",
+			"reason": "the bit it adds is the one of the other flag, already there"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "static RETRY_DELAY_MS            := 50",
+			"original": "50",
+			"replacement": "51",
+			"reason": "one millisecond more before a second try"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "static WriteSeq := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "any number gives a name of its own"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "WriteSeq += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "any step gives each write a name of its own"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "static MOVEFILE_WRITE_THROUGH := 0x8",
+			"original": "0x8",
+			"replacement": "9",
+			"reason": "the bit it adds is the one of the other flag, already there"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "apps_set[app_name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the switch is only looked for, its value is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "KLPF_BuildTyping(db, mode := \"full\", CompleteSnapshot := false, SnapshotDay := \"\", EncodeManifest := false) {",
+			"original": "\"full\"",
+			"replacement": "\"\"",
+			"reason": "the mode is only compared with « live » and « manifest »"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if first_date = \"\" || StrCompare(date_str, first_date) < 0",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the days of a manifest are its keys, so no two are equal: a comparison never gives 0, and a whole number below 1 is below 0"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if first_date = \"\" || StrCompare(date_str, first_date) < 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the days of a manifest are its keys, so no two are equal: a comparison never gives 0, and a whole number below 1 is below 0"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if (first_date = \"\" || StrCompare(date_str, first_date) < 0)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the days of a manifest are its keys, so no two are equal: a comparison never gives 0, and a whole number below 1 is below 0"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if (first_date = \"\" || StrCompare(date_str, first_date) < 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the days of a manifest are its keys, so no two are equal: a comparison never gives 0, and a whole number below 1 is below 0"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "loop 87 {",
+			"original": "87",
+			"replacement": "88",
+			"reason": "the 88th key is one of those the page draws itself, which the first lines of the loop pass over"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "|| (sc >= 59 && sc <= 68) || sc = 87 || sc = 88)",
+			"original": "88",
+			"replacement": "89",
+			"reason": "the loop ends before this number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if !raw",
+			"original": "!raw",
+			"replacement": "(false)",
+			"reason": "0 has no character either: the check of the character passes over it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if (cp <= 0)",
+			"original": "(cp <= 0)",
+			"replacement": "(false)",
+			"reason": "the character 0 is an empty text for the next check"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if (cp <= 0)",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "the character 0 is an empty text for the next check"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if (ch = \"\")",
+			"original": "(ch = \"\")",
+			"replacement": "(false)",
+			"reason": "a number above 0 always gives a character, and one of its own, not this text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if (ch = \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a number above 0 always gives a character, and one of its own, not this text"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "? KLPF_BuildTyping(db, \"full\", true, FormatTime(A_Now, \"yyyy-MM-dd\"), true)",
+			"original": "\"full\"",
+			"replacement": "\"\"",
+			"reason": "the mode is only compared with « live » and « manifest »"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if KLPFWorker.jobs.Get(JobKey, 0) == Job",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a job is a Map, which equals neither number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "&& ((stage = \"\") || (stage != owned_stage) || !FSExists(owned_stage))",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an answer without its file fails the next comparison: a stage is an absolute path"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if !A_IsCompiled",
+			"original": "!A_IsCompiled",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "the tests run from the sources, where this built-in, which no script can change, is already false; the compiled driver is to be tried on a real machine"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if !A_IsCompiled",
+			"original": "!A_IsCompiled",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "the tests run from the sources, where this built-in, which no script can change, is already false; the compiled driver is to be tried on a real machine"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "if !A_IsCompiled",
+			"original": "!A_IsCompiled",
+			"replacement": "(true)",
+			"occurrence": 3,
+			"reason": "the tests run from the sources, where this built-in, which no script can change, is already false; the compiled driver is to be tried on a real machine"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch.ahk",
+			"source": "KLPF_SystemKeycodeLayout(MapFn := 0) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a number is no object either, so the function of Windows takes its place"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/keystats.ahk",
 			"source": "local _c := Critical(\"On\")",
 			"original": "\"On\"",
@@ -4843,6 +5377,34 @@
 			"original": "2",
 			"replacement": "3",
 			"reason": "below six hours, sixty minutes or sixty seconds can never reach the hour that decides"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/walker/walker_core.ahk",
+			"source": "if !RegExMatch(Text, \"[\\x00-\\x02]\")",
+			"original": "\"[\\x00-\\x02]\"",
+			"replacement": "\"\"",
+			"reason": "an empty pattern matches every text, and a text without a reserved character is rebuilt into itself, only slower"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/walker/walker_core.ahk",
+			"source": "Encoded := \"\"",
+			"original": "Encoded := \"\"",
+			"replacement": "",
+			"reason": "AutoHotkey appends to a variable that has no value as to an empty text, and the matched text has at least one unit"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/walker/walker_core.ahk",
+			"source": "if !InStr(char, \"[\")",
+			"original": "!InStr(char, \"[\")",
+			"replacement": "(false)",
+			"reason": "every marker and every older spelling begins with « [ », so a character without one goes through the two lookups and the replacement unchanged"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/walker/walker_core.ahk",
+			"source": "if !RegExMatch(Text, \"[\\x00-\\x02]\")",
+			"original": "!RegExMatch(Text, \"[\\x00-\\x02]\")",
+			"replacement": "(false)",
+			"reason": "a text without a reserved character is rebuilt unit by unit into itself, only slower"
 		},
 		{
 			"file": "{metrics}/src/windows/engine/keystats.ahk",
@@ -6483,6 +7045,118 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 1,
 			"reason": "neither is the path of a journal, so no journal was offered back yet"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "Version := Seed.Get(\"version\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field fails the check of its type or its value with either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "Store := Seed.Get(\"store\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field fails the check of its type or its value with either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "Ledgers := Seed.Get(\"ledgers\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field fails the check of its type or its value with either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "|| !(Ledgers is Map) || !_KLPF_HistorySeedDayValid(Seed.Get(\"day\", 0))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field fails the check of its type or its value with either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "ProjectionFormat := Seed.Get(\"projection_format\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field fails the check of its type or its value with either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "if !(Seed.Get(\"walker_timings\", 0) == KL_JsonEncode(KLW_TimingValues()))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field fails the check of its type or its value with either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "Offset := Receipt.Get(\"offset\", -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a missing offset is below 0 with either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "Snapshot := Receipt.Get(\"snapshot\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field fails the check of its type or its value with either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "Value := Snapshot.Get(Field, -1)",
+			"original": "1",
+			"replacement": "2",
+			"reason": "a missing field is below 0 with either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "Snapshot := KLRCache.ledger_snapshots.Get(LedgerPath, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field fails the check of its type or its value with either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "After := Current[\"ledgers\"].Get(LedgerPath, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a missing field fails the check of its type or its value with either number"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "if !Tail.Get(\"ok\", false) || Tail.Get(\"end_offset\", -1) != After[\"offset\"]",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every answer of the ledger reader says whether it read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "if !Tail.Get(\"ok\", false) || Tail.Get(\"end_offset\", -1) != After[\"offset\"]",
+			"original": "-",
+			"replacement": "",
+			"reason": "every answer of the ledger reader says where it ended"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "if !Tail.Get(\"ok\", false) || Tail.Get(\"end_offset\", -1) != After[\"offset\"]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "every answer of the ledger reader says where it ended"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "|| !KLR_LedgerSnapshotIsSame(Tail.Get(\"snapshot\", 0), After[\"snapshot\"])",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an answer without a description was refused by the check of « ok » before it"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/journal/prefetch_seed.ahk",
+			"source": "DateAdd(StrReplace(Day, \"-\"), 0, \"Days\")",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the result is not read, and the day after any valid day is a date too, the one after 9999-12-31 included"
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
