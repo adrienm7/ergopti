@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
-		"files": 2250,
-		"total": 10387,
-		"app": 9822,
+		"files": 2241,
+		"total": 10356,
+		"app": 9791,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -1047,9 +1047,6 @@
 		},
 		"apps/ergoptia/src/macos/ai/ui/menu/init.lua": {
 			"app": 2
-		},
-		"apps/ergoptia/src/macos/ai/ui/menu/models/manager.lua": {
-			"app": 1
 		},
 		"apps/ergoptia/src/macos/apps/ui/menu/apps.lua": {
 			"app": 1
@@ -2200,7 +2197,7 @@
 			"app": 2
 		},
 		"apps/ergoptia/src/windows/tests/fixtures/diagnostic_collection_controls.ps1": {
-			"app": 6
+			"app": 1
 		},
 		"apps/ergoptia/src/windows/tests/fixtures/editor_early_show_owner_body.ahk": {
 			"app": 1
@@ -2849,9 +2846,6 @@
 			"app": 1,
 			"reverse_dns": 1
 		},
-		"packages/features/apps/src/macos/App Cloner.app/Contents/MacOS/AppCloner": {
-			"app": 2
-		},
 		"packages/features/apps/src/macos/App Cloner.app/Contents/Resources/reserve_bundle.sh": {
 			"reverse_dns": 1
 		},
@@ -2986,18 +2980,6 @@
 		},
 		"packages/features/hotstrings/tests/windows/unit/test_user_hotstrings_native.ahk": {
 			"app": 1
-		},
-		"packages/features/hotstrings/web/src/web/matcher.ts": {
-			"app": 1
-		},
-		"packages/features/hotstrings/web/src/web/types.ts": {
-			"app": 1
-		},
-		"packages/features/hotstrings/web/src/web/undo.ts": {
-			"app": 1
-		},
-		"packages/features/hotstrings/web/tests/web/unit/vectors.test.ts": {
-			"app": 5
 		},
 		"packages/features/keyboard/src/linux/engine/layers/nav_layer_save.lua": {
 			"lab": 1
@@ -3914,7 +3896,7 @@
 			"app": 87
 		},
 		"tools/audit/structure/plan.cjs": {
-			"app": 17
+			"app": 14
 		},
 		"tools/audit/workflow.cjs": {
 			"app": 2
@@ -3927,9 +3909,6 @@
 		},
 		"tools/bench/linux-hot-path.lua": {
 			"app": 4
-		},
-		"tools/bench/linux-input-dispatch.lua": {
-			"app": 1
 		},
 		"tools/bench/linux-metrics-reader.lua": {
 			"app": 2
@@ -3991,9 +3970,6 @@
 		},
 		"tools/build/build_static_bundle.py": {
 			"app": 2
-		},
-		"tools/build/build_windows_keyboard_layout.ps1": {
-			"app": 6
 		},
 		"tools/build/build_windows_lua_export.ps1": {
 			"app": 4
@@ -4385,7 +4361,7 @@
 			"app": 8
 		},
 		"tools/dev/field-report/collect-windows-field-report.ps1": {
-			"app": 7
+			"app": 5
 		},
 		"tools/dev/field-report/field-guided.py": {
 			"app": 1
@@ -4546,7 +4522,7 @@
 			"app": 1
 		},
 		"tools/diagnostics/macos_layout_manager_pool_observer_test.lua": {
-			"app": 2
+			"app": 1
 		},
 		"tools/diagnostics/macos_listener_path_identity_test.py": {
 			"app": 1
@@ -4598,7 +4574,7 @@
 			"app": 1
 		},
 		"tools/diagnostics/macos_permission_dialog_pool_observer_test.lua": {
-			"app": 2
+			"app": 1
 		},
 		"tools/diagnostics/macos_qualified_outgoing_worker.py": {
 			"app": 1
@@ -4780,9 +4756,6 @@
 			"app": 1
 		},
 		"tools/lib/product/shell-identifiers.cjs": {
-			"app": 1
-		},
-		"tools/lib/repo-paths.cjs": {
 			"app": 1
 		},
 		"tools/lint/audit-gui-titles.cjs": {

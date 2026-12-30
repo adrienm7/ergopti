@@ -43,6 +43,9 @@ const ROOT = path.resolve(__dirname, '..', '..', '..');
 const OUT_DIR = 'docs/design/structure-plan';
 const PREFIX = `${Census.BASE}/`;
 
+/** The files of one folder of the application whose rest matches. */
+const belowApp = (folder, rest) => new RegExp(`^${escapeRegExp(PREFIX + folder)}${rest.source}`);
+
 // History is not rewritten: dated audit records name the paths of their day.
 // The plan, its appendices, its own tools and tests describe today's tree on
 // purpose (their tables and fixtures name old paths); rules.cjs is rewritten,
@@ -54,9 +57,9 @@ const NEVER_REWRITTEN = [
 	/^tools\/audit\/structure\/(?!rules\.cjs$)/,
 	/^tools\/test\/test-structure-[\w-]+\.cjs$/,
 	// Third-party code, pinned by its vendor digests; its paths are its own.
-	/^apps\/ergoptia\/src\/common\/ui\/vendor\/[^/]+\.js$/,
-	/^apps\/ergoptia\/src\/windows\/vendor\/(?:ComVar|Promise|UIA|WebView2)\.ahk$/,
-	/^apps\/ergoptia\/src\/macos\/vendor\/hs_asm\//
+	belowApp('common/ui/vendor/', /[^/]+\.js$/),
+	belowApp('windows/vendor/', /(?:ComVar|Promise|UIA|WebView2)\.ahk$/),
+	belowApp('macos/vendor/hs_asm/', /./)
 ];
 
 /** True for a file no structure step rewrites. */

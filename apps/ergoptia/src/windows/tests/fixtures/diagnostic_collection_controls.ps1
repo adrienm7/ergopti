@@ -1,11 +1,11 @@
 # tests/fixtures/diagnostic_collection_controls.ps1
 #Requires -Version 5.1
-param([Parameter(Mandatory=$true)][string]$Checkout, [Parameter(Mandatory=$true)][string]$Runtime)
+param([Parameter(Mandatory=$true)][string]$Checkout, [Parameter(Mandatory=$true)][string]$Driver, [Parameter(Mandatory=$true)][string]$Shared, [Parameter(Mandatory=$true)][string]$Runtime)
 $ErrorActionPreference='Stop'
 $taskRoot=(Join-Path ([IO.Path]::GetTempPath()) 'ergopti-collector-controls-')+[Guid]::NewGuid().ToString('N')
 [IO.Directory]::CreateDirectory($taskRoot)|Out-Null
-$taskWorker=Join-Path $Checkout 'apps/ergoptia/src/windows/vendor/ergopti_diagnostics.ps1'
-$taskContract=Join-Path $Checkout 'apps/ergoptia/src/common/diagnostics/data/collection.json'
+$taskWorker=Join-Path $Driver 'vendor/ergopti_diagnostics.ps1'
+$taskContract=Join-Path $Shared 'diagnostics/data/collection.json'
 $taskPowerShell=Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe'
 $taskProofs=New-Object Collections.Generic.List[object]
 $taskSentinel='sk-'+('A'*32)
@@ -90,10 +90,10 @@ if ($Name -ceq 'progress.json' -and !(Test-Path -LiteralPath (Join-Path $taskRoo
   [IO.File]::WriteAllText($taskRunWorker,$taskSource,[Text.UTF8Encoding]::new($false))
  }
  $taskComponents=@(
-  @{id='driver';path=(Join-Path $Checkout 'apps/ergoptia/src/windows/Ergoptia.ahk')},
+  @{id='driver';path=(Join-Path $Driver 'Ergoptia.ahk')},
   @{id='runtime';path=$Runtime},
-  @{id='native_owner';path=(Join-Path $Checkout 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.dll')},
-  @{id='native_manifest';path=(Join-Path $Checkout 'apps/ergoptia/src/windows/vendor/ergopti_nav_owner.manifest.json')},
+  @{id='native_owner';path=(Join-Path $Driver 'vendor/ergopti_nav_owner.dll')},
+  @{id='native_manifest';path=(Join-Path $Driver 'vendor/ergopti_nav_owner.manifest.json')},
   @{id='collector';path=$taskRunWorker},@{id='contract';path=$taskRunContract})
  $taskRequest=@{schema_version=1;redaction_verified=$true;compiled=0;evidence_origin='worker_control';version='local';source_sha=$taskSourceSha;architecture='x64';runtime=$taskRuntimeVersion;contract_path=$taskRunContract;components=$taskComponents}
  if($taskCase -eq 'missing-component'){$taskRequest.components[0].path=Join-Path $taskDirectory 'missing.ahk'}

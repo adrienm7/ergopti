@@ -626,6 +626,10 @@ if (process.argv.includes('--native-collection')) {
 			fixture,
 			'-Checkout',
 			REPO_ROOT,
+			'-Driver',
+			appPath('windows'),
+			'-Shared',
+			SHARED,
 			'-Runtime',
 			runtime
 		],

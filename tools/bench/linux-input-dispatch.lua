@@ -15,7 +15,7 @@
 -- HOME and the XDG directories are redirected to a scratch folder, so the run
 -- never touches the user's configuration, logs or metrics store.
 package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
-assert(io.open("ergopti_hotstrings.lua", "rb"), "run from apps/ergoptia/src/linux")
+assert(io.open("ergopti_hotstrings.lua", "rb"), "run from the root of the Linux driver")
 local KEYS = tonumber(arg[1]) or 300
 local FOCUS = arg[2] or "admitted"
 assert(FOCUS == "admitted" or FOCUS == "unjoined", "focus scenario must be admitted or unjoined")
