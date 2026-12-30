@@ -1185,6 +1185,7 @@ IsModuleTest(Name) {
 		Names["unit/keyboard/engine/keys/test_key_tab.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_key_tap_dance.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_key_win.ahk"] := true
+		Names["unit/keyboard/engine/keys/test_static_hotkeys_behaviour.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_tap_keys.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_tap_keys_edges.ahk"] := true
 		Names["unit/keyboard/engine/keys/test_tap_keys_kana_native.ahk"] := true
@@ -3232,6 +3233,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_tab.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_tap_dance.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_key_win.ahk
+#Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_static_hotkeys_behaviour.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_tap_keys.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_tap_keys_edges.ahk
 #Include ../../../../../../packages/features/keyboard/tests/windows/unit/engine/keys/test_tap_keys_kana_native.ahk

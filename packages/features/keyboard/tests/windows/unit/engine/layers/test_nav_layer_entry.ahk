@@ -13,6 +13,7 @@
 _NLE_Entry() => KeyFileExpect("NavLayer_BuildTable/nav_layer.ahk", [
 	["what loading it asks for", "", "loaded", "limit:1234 bindings(shared,config)"],
 	["Left Alt under the layer it opened", "on=thumb,layer", "SC038", "lift(LAlt)"],
+	["Left Alt that cannot be let go", "on=thumb,layer;deny=lift", "SC038", "lift(LAlt)"],
 	["Left Alt before the layer", "on=thumb", "SC038", "native"],
 	["Left Alt under a layer another key opened", "on=layer", "SC038", "native"]
 ], "key_world_nav_layer.ahk")
