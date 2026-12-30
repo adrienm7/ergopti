@@ -128,7 +128,7 @@ function parseChangedPaths(output, status) {
 		if (record.length <= 3 || !/^[ MADRCU?!T]{2} /.test(record))
 			throw new Error('Git status record is missing its status or path');
 		files.push(record.slice(3));
-		if (/[RC]/.test(record.slice(0, 2))) {
+		if (/^.?[RC]/.test(record)) {
 			const original = records[++index];
 			if (!original) throw new Error('Git rename/copy record is missing its original path');
 			files.push(original);
@@ -158,26 +158,21 @@ function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	// A startup/ harness runs as a child process of a reachable test, never as an
 	// include (it must see the state before the runner's own includes): a code
 	// line of that test naming startup\<file> registers it, a comment does not.
-	let launchLines = null;
-	const launched = (relative) => {
-		if (!launchLines)
-			launchLines = closure.flatMap((file) =>
-				fs
-					.readFileSync(file, 'utf8')
-					.split('\n')
-					.filter((line) => !/^\s*;/.test(line))
-					.map((line) => line.replace(/\\/g, '/').toLowerCase())
-			);
-		const needle = relative.toLowerCase();
-		return launchLines.some((line) => line.includes(needle));
-	};
+	const launched = (relative) =>
+		closure.some((file) =>
+			fs
+				.readFileSync(file, 'utf8')
+				.split('\n')
+				.filter((line) => !/^\s*;/.test(line))
+				.some((line) => line.replaceAll('\\', '/').toLowerCase().includes(relative.toLowerCase()))
+		);
 	const problems = [];
 	for (const f of files) {
 		const m = runnerPath(f).match(
 			/^apps\/ergoptia\/src\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i
 		);
 		if (!m) continue;
-		const absolute = path.resolve(repoRoot, f).replace(/\\/g, '/');
+		const absolute = path.resolve(repoRoot, f).split(path.sep).join('/');
 		if (!fs.existsSync(absolute)) continue;
 		if (!reachable.has(absolute.toLowerCase()) && !(/^startup\//i.test(m[1]) && launched(m[1]))) {
 			problems.push(
@@ -203,14 +198,16 @@ const AHK_TEXT = /"(?:`[^]|[^"`])*"?|'(?:`[^]|[^'`])*'?|;[^\n]*|\/\*[^]*?(?:\*\/
  */
 function hasAhkFunctionDefinition(source, name) {
 	const code = source.replace(AHK_TEXT, (text) =>
-		text.replace(/[^\n]/g, /^["']/.test(text) ? '"' : ' ')
+		text.replace(/[^\n]/g, /^["']/.test(text) ? '"' : '')
 	);
 	return [...code.matchAll(new RegExp(`^[ \\t]*${name}[ \\t]*\\(`, 'gm'))].some((candidate) => {
+		const rest = code.slice(candidate.index + candidate[0].length);
 		let depth = 1;
-		let index = candidate.index + candidate[0].length;
-		for (; depth > 0 && index < code.length; index += 1)
-			depth += { '(': 1, ')': -1 }[code[index]] ?? 0;
-		return depth === 0 && /^\s*\{/.test(code.slice(index));
+		for (const { 0: parenthesis, index } of rest.matchAll(/[()]/g)) {
+			depth += parenthesis === '(' ? 1 : -1;
+			if (depth === 0) return /^\)\s*\{/.test(rest.slice(index));
+		}
+		return false;
 	});
 }
 
@@ -231,18 +228,19 @@ function checkScannedSymbolsExist(files) {
 	if (testFiles.length === 0) return [];
 
 	const driverRoot = path.join(REPO_ROOT, repoRel('ergoptia', 'src'), 'windows');
-	let driverSource = '';
+	const sources = [];
 	const walk = (dir) => {
 		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
 			const p = path.join(dir, entry.name);
-			const posix = p.replace(/\\/g, '/');
+			const posix = p.split(path.sep).join('/');
 			if (posix.includes('/tests/') || posix.includes('/vendor/') || posix.includes('/_generated/'))
 				continue;
 			if (entry.isDirectory()) walk(p);
-			else if (entry.name.endsWith('.ahk')) driverSource += '\n' + fs.readFileSync(p, 'utf8');
+			else if (entry.name.endsWith('.ahk')) sources.push(fs.readFileSync(p, 'utf8'));
 		}
 	};
 	walk(driverRoot);
+	const driverSource = sources.join('\n');
 
 	const problems = [];
 	for (const f of testFiles) {
@@ -291,8 +289,7 @@ function isCrossDriverContract(f) {
 		f.startsWith(repoExpand('{ergoptia.shared}/core/text/data/domain/')) ||
 		f.startsWith(repoExpand('{ergoptia.shared}/settings/data/config_schema/')) ||
 		f.startsWith(SHARED_TESTS) ||
-		f.startsWith(repoExpand('{ergoptia.shared}/layouts/data/')) ||
-		f === repoExpand('{ergoptia.shared}/layouts/data/keycodes/physical_keys.json')
+		f.startsWith(repoExpand('{ergoptia.shared}/layouts/data/'))
 	);
 }
 

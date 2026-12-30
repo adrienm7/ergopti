@@ -158,15 +158,18 @@ test('a range with a commit outside the scopes, or an edit a mount loses, is ref
 test('a test that never runs, or reads a function that is not there, stops the run', (t) => {
 	const file = `${APP}/windows/tests/unit/test_a.ahk`;
 	const { outcome, errors, started } = runPlanner(t, [], {
-		changed: [file],
+		changed: [file, `${APP}/windows/tests/unit/test_gone.ahk`],
 		files: {
-			[file]: '_DriverFuncBody("Gone") _DriverFuncBody( "Here" ) _DriverFuncBody("InTest")',
+			[file]:
+				'_DriverFuncBody("Deep") _DriverFuncBody("First") _DriverFuncBody("Gone") _DriverFuncBody( "Here" ) _DriverFuncBody("InTest")',
 			[`${APP}/windows/a.ahk`]: 'Here() {\n}',
+			[`${APP}/windows/b.ahk`]: 'First() {\n}',
+			[`${APP}/linux/b.ahk`]: 'Gone() {\n}',
 			[`${APP}/windows/a.txt`]: 'Gone() {\n}',
 			[`${APP}/windows/tests/b.ahk`]: 'InTest() {\n}',
 			[`${APP}/windows/vendor/b.ahk`]: 'Gone() {\n}',
 			[`${APP}/windows/_generated/b.ahk`]: 'Gone() {\n}',
-			[`${APP}/windows/deep/er/c.ahk`]: 'Other() {\n}'
+			[`${APP}/windows/deep/er/c.ahk`]: 'Deep() {\n}'
 		}
 	});
 	assert.equal(outcome, 1);
@@ -439,12 +442,12 @@ test('the command exits with the status of its run', (t) => {
 	fs.writeFileSync(
 		double,
 		`require(${lib}).requireCiEquivalentHost = () => {};
-		require(${git}).gitPaths = () => { if (process.env.PUSH_GATES_BROKEN) throw new Error('broken'); return []; };`
+		require(${git}).gitPaths = () => { if (process.env.GIT_DIR) throw new Error('of a hook'); if (process.env.PUSH_GATES_BROKEN) throw new Error('broken'); return []; };`
 	);
 	const run = (args, environment = {}) =>
 		spawnSync(process.execPath, ['--require', double, COMMAND, ...args], {
 			encoding: 'utf8',
-			env: { ...process.env, ...environment }
+			env: { ...process.env, GIT_DIR: 'the repository of a hook', ...environment }
 		});
 	const pass = run([]);
 	assert.equal(pass.status, 0, pass.stderr);

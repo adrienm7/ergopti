@@ -50,6 +50,7 @@ function planted(files, installed) {
 		},
 		readdirSync(folder, options) {
 			assert.deepEqual(options, { withFileTypes: true });
+			if (below(own(folder)).length === 0) throw new Error(`no ${own(folder)}`);
 			const rest = below(own(folder)).map((name) => name.slice(own(folder).length + 1));
 			return [...new Set(rest.map((name) => name.split('/')[0]))].map((name) => ({
 				name,
