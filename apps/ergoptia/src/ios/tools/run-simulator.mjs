@@ -26,6 +26,8 @@
  *    the app, makes its simulator and needs nothing of the others.
  * 9. Each opening our keyboard was not shown for is told with how far it went
  *    (ios-openings.cjs), and what the system said then is kept.
+ * 10. On Apple silicon the debug build notes which lines of the screens the tests run,
+ *    which nothing else can: Linux has no UIKit. An Intel Mac would open even later.
  *
  * USAGE: node run-simulator.mjs [part]...    every part of an Apple Mac without one
  * ==============================================================================
@@ -39,6 +41,7 @@ import path from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import repoPaths from '#paths';
+import { keepLines, pictures } from './keep-results.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
@@ -68,6 +71,9 @@ const LIMITS = {
 const CALM = { longest: 6 * MINUTE, every: 10_000 };
 /** What is kept of the system's log around an opening that was lost, in milliseconds: all of it takes minutes to read. */
 const AROUND = { before: 2_000, after: 12_000 * MAC.slower };
+/** What makes Xcode note the lines that run, and the keyboard keep its own (RunLines.swift). */
+const NOTED = MAC.slower === 1 ? ['-enableCodeCoverage', 'YES'] : [];
+const KEEPS = 'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) COVERED'; // system-api: a build setting of Xcode
 /** What Xcode says when its test runner gave up before the first test. */
 const NOT_BEGUN = 'failed to initialize for UI testing'; // system-api: a message of Xcode
 /** When the screen is pictured after the app asked for the keyboard, in seconds. */
@@ -307,22 +313,6 @@ function measure(moment) {
 	}
 }
 
-/** Takes the pictures of one result out, each under the name its test gave it. */
-function pictures(result) {
-	const folder = `${result}-pictures`;
-	execFileSync('xcrun', [
-		...['xcresulttool', 'export', 'attachments'],
-		...['--path', result, '--output-path', folder]
-	]);
-	const manifest = JSON.parse(fs.readFileSync(path.join(folder, 'manifest.json'), 'utf8'));
-	for (const { exportedFileName, suggestedHumanReadableName } of manifest.flatMap(
-		(test) => test.attachments
-	)) {
-		const name = /^(?:iphone|ipad)-[a-z-]+/.exec(suggestedHumanReadableName)?.[0];
-		if (name) fs.copyFileSync(path.join(folder, exportedFileName), path.join(SHOTS, `${name}.png`));
-	}
-}
-
 const parts = (process.argv.length > 2 ? process.argv.slice(2) : PARTS.apple).map(readPart);
 for (const folder of [RESULTS, SHOTS]) {
 	fs.rmSync(folder, { recursive: true, force: true });
@@ -403,7 +393,7 @@ async function measureRelease(device) {
 	// Kept before the fault is told: a keyboard that did not come leaves nothing else.
 	const typed = keyboardLog('figures-typed', device, typing);
 	diagnose('figures', device, typing);
-	if (fs.existsSync(result)) pictures(result);
+	if (fs.existsSync(result)) pictures(result, SHOTS);
 	const figures = figuresOf(opened, fault ? null : typed, MAC.name);
 	fs.writeFileSync(path.join(RESULTS, 'figures.json'), `${JSON.stringify(figures, null, '\t')}\n`);
 	const table = tableOf(figures);
@@ -468,7 +458,7 @@ async function runPart(part, app) {
 			await runTests(
 				name,
 				[
-					...['test-without-building', ...project, '-destination', `id=${device}`],
+					...['test-without-building', ...project, '-destination', `id=${device}`, ...NOTED],
 					...tests.map(only)
 				],
 				result
@@ -477,7 +467,8 @@ async function runPart(part, app) {
 		} finally {
 			const engines = measure(`${name}-tested`);
 			diagnose(name, device, since);
-			if (fs.existsSync(result)) pictures(result);
+			if (NOTED.length > 0) keepLines({ name, device, app, build: BUILD, results: RESULTS });
+			if (fs.existsSync(result)) pictures(result, SHOTS);
 			if (engines > 1) {
 				process.exitCode = 1;
 				console.error(`${name}: ${engines} closed keyboards are still in memory`);
@@ -486,7 +477,8 @@ async function runPart(part, app) {
 	});
 }
 
-if (parts.some(({ device }) => device)) await build('build', 'Debug', []);
+if (parts.some(({ device }) => device))
+	await build('build', 'Debug', NOTED.length > 0 ? [...NOTED, KEEPS] : []);
 for (const part of parts) {
 	try {
 		if (part.device) await runPart(part, built('Debug'));

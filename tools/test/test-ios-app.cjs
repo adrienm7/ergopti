@@ -43,7 +43,7 @@ const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');
 const { list, pack, program } = require('./lib/ipa-fixture.cjs');
-const { checkOpenings, checkParts } = require('./lib/ios-simulator-checks.cjs');
+const { checkLines, checkOpenings, checkParts } = require('./lib/ios-simulator-checks.cjs');
 
 const app = (...parts) => repoPaths.rel('ergoptia.ios', ...parts);
 const dictionary = (...parts) => repoPaths.rel('dictionary.package', ...parts);
@@ -421,6 +421,7 @@ function checkMeasured() {
 
 checkFigures();
 checkMeasured();
+checkLines();
 checkOpenings();
 checkParts();
 checkScope();

@@ -277,10 +277,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		Memory.log("shown")
 		DispatchQueue.main.asyncAfter(deadline: .now() + 2) { Memory.log("two seconds later") }
 		Store.log.notice("shown on \(self.view.bounds.width) points, \(self.height.constant) high")
+		RunLines.keep()
 	}
 
 	override func viewWillDisappear(_ animated: Bool) {
 		super.viewWillDisappear(animated)
+		defer { RunLines.keep() }
 		Pace.log()
 		speech.stop()
 		motion.stopAccelerometerUpdates()

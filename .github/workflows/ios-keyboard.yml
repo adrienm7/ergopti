@@ -96,9 +96,37 @@ jobs:
           path: |
             apps/*/src/ios/out/shots/
             apps/*/src/ios/out/results/*.log
+            apps/*/src/ios/out/results/*.lcov
             apps/*/src/ios/out/results/figures.json
           if-no-files-found: warn
           retention-days: 7
+
+  screens:
+    name: Add up the lines the simulators ran
+    needs: simulator
+    # An Intel Mac measures none: it would open the keyboard even later.
+    if: always() && needs.simulator.result != 'skipped' && inputs.machine != 'intel'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Take the measure of each part
+        uses: actions/download-artifact@v4
+        with:
+          pattern: ios-keyboard-apple-*
+          path: measured
+          merge-multiple: true
+
+      - name: List the lines no test ran
+        run: |
+          shopt -s globstar
+          node tools/coverage/phones/screens.cjs measured/**/*.lcov | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
 
   ipa:
     name: Build the package to sign oneself

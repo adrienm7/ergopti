@@ -19,6 +19,7 @@ const fs = require('node:fs');
 const YAML = require('yaml');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { lostOf, openingsOf, verdictOf } = require('../../lib/ios-openings.cjs');
+const { added, tableOf } = require('../../coverage/phones/screens.cjs');
 const { PARTS, readPart, shareOf, testsOf } = require('../../lib/ios-parts.cjs');
 
 /** Each opening is told with how far it went: the first ones as run 52765549495 wrote them. */
@@ -102,4 +103,35 @@ function checkParts() {
 		assert.throws(() => readPart(name), /^Error: no part « /, name);
 }
 
-module.exports = Object.freeze({ checkOpenings, checkParts });
+/** A line one part ran is run, whatever the others did; the core and other folders are not counted here. */
+function checkLines() {
+	const source = (file, ...lines) =>
+		[
+			`SF:/Users/any/work/apps/ios/src/${file}`,
+			...lines.map((x) => `DA:${x}`),
+			'end_of_record'
+		].join('\n');
+	const files = added([
+		[
+			source('keyboard/Bar.swift', '3,0', '4,0', '7,0', '9,1'),
+			source('core/Typist.swift', '1,0')
+		].join('\n'),
+		[
+			source('keyboard/Bar.swift', '3,0', '4,0', '7,2', '9,0'),
+			source('app/Home.swift', '1,5')
+		].join('\n')
+	]);
+	assert.deepEqual(tableOf(files).split('\n').slice(2, -1), [
+		'| **All** | 2 | 5 | 60 % | |',
+		'| keyboard/Bar.swift | 2 | 4 | 50 % | 3-4 |',
+		'| app/Home.swift | 0 | 1 | 100 % |  |'
+	]);
+	assert.throws(() => added([source('core/Typist.swift', '1,0')]), /no screen/);
+	const read = (file) =>
+		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'src', 'keyboard', file), 'utf8');
+	assert.equal(read('KeyboardViewController.swift').match(/RunLines\.keep\(\)/g).length, 2);
+	const kept = read('RunLines.swift').replace(/^\t+#if COVERED\n[^]*?^\t+#endif$/gm, '');
+	assert.doesNotMatch(kept, /profile_|setFile/, 'only the measured build writes a file');
+}
+
+module.exports = Object.freeze({ checkLines, checkOpenings, checkParts });
