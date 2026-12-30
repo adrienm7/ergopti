@@ -21,13 +21,14 @@ function New-ErgoptiWinHttpAttemptEngine($Parameters, $Answer) {
 		return $World.Left
 	}
 	$Made | Add-Member ScriptMethod GetNativeRemainingBudget { return $World.Left }
-	$Made | Add-Member ScriptMethod ObserveCapability { $World.Told.Add('capability'); return @{ sspi = $World.Sspi } }
+	$Made | Add-Member ScriptMethod ObserveCapability { if ($World.NoStack) { throw 'no stack' }; $World.Told.Add('capability'); return @{ sspi = $World.Sspi } }
 	$Made | Add-Member ScriptMethod ChildQuiesced { return $World.Quiet }
 	$Made | Add-Member ScriptMethod TestFailover { param($Metrics, $Route) return [bool]$Metrics.failover }
 	$Made | Add-Member ScriptMethod GetFailureReceipt { param($Metrics, $Destination) return @{ backend = 'winhttp'; stage = 'said of ' + $Destination.AbsolutePath } }
 	$Made | Add-Member ScriptMethod InvokeRoute { param($Destination, $Route, $Method, $SendBody, $SendHeaders)
 		$Range = @($this.Parameters.headers | ForEach-Object { $_.name + ':' + $_.value }) -join ','
 		$World.Told.Add(("$Method $($Destination.AbsoluteUri) $($Route.Kind) $($Route.Endpoint) body:$SendBody headers:$SendHeaders $Range").TrimEnd())
+		if ($World.Breaks) { throw 'the stack broke' }
 		if ($World.Steps.Count -eq 0) { throw 'The case planned no such request.' }
 		$Step = $World.Steps[0]
 		$World.Steps.RemoveAt(0)
@@ -71,7 +72,7 @@ function Invoke-Download([scriptblock[]]$Steps, [hashtable]$Change = @{}, [hasht
 	$World.Steps = [Collections.Generic.List[scriptblock]]::new($Steps)
 	$World.Told = [Collections.Generic.List[string]]::new()
 	$World.Asked = [Collections.Generic.List[string]]::new()
-	$World.Left = 50000; $World.Budgets = 0; $World.ExpiresAt = -1; $World.Sspi = $true; $World.Quiet = $true
+	$World.Left = 50000; $World.Budgets = 0; $World.ExpiresAt = -1; $World.Sspi = $true; $World.Quiet = $true; $World.NoStack = $false; $World.Breaks = $false
 	foreach ($Key in $Change.Keys) { $World[$Key] = $Change[$Key] }
 	$Given = @{ Destination = [Uri]'https://release.example/a'; NewExe = "$($World.Folder)/out/new.exe"; TimeoutMs = 3000; DeadlineMs = 60000; StartedTick = 900
 		AuthenticatedSize = 100; PolicyPath = $Policy; DefaultsPath = $Defaults; ReadEnvironment = { param($Name) $World.Environment.$Name }
