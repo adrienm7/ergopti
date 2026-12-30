@@ -599,13 +599,6 @@
 		"apps/ergoptia/src/linux/layouts/adapters/xkb_installation/xkb_files_installer_legacy.py": {
 			"app": 2
 		},
-		"apps/ergoptia/src/linux/layouts/ui/layout_manager/bridge.lua": {
-			"app": 1,
-			"lab": 3
-		},
-		"apps/ergoptia/src/linux/layouts/ui/menu/layouts.lua": {
-			"lab": 1
-		},
 		"apps/ergoptia/src/linux/menu/ui/ergopti_studio.lua": {
 			"lab": 5
 		},
@@ -1409,16 +1402,6 @@
 			"app": 3,
 			"reverse_dns": 1
 		},
-		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
-			"app": 1,
-			"lab": 6
-		},
-		"apps/ergoptia/src/macos/layouts/ui/menu/keyboard_layout.lua": {
-			"app": 3
-		},
-		"apps/ergoptia/src/macos/layouts/ui/menu/quit_layout.lua": {
-			"app": 1
-		},
 		"apps/ergoptia/src/macos/menu/ui/builder/builder.lua": {
 			"lab": 1
 		},
@@ -2056,26 +2039,6 @@
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/probes.ahk": {
 			"app": 1
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/editor_window.ahk": {
-			"app": 2,
-			"lab": 16
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/init.ahk": {
-			"app": 7,
-			"lab": 1
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/kbd_register.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/kbd_register_core.ahk": {
-			"app": 1
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/source_store.ahk": {
-			"lab": 18
-		},
-		"apps/ergoptia/src/windows/layouts/ui/menu/layout.ahk": {
-			"app": 5
 		},
 		"apps/ergoptia/src/windows/menu/engine/dispatcher.ahk": {
 			"app": 1
@@ -3316,6 +3279,13 @@
 		"packages/layout/layouts/src/linux/engine/registry/system_install.lua": {
 			"app": 4
 		},
+		"packages/layout/layouts/src/linux/ui/layout_manager/bridge.lua": {
+			"app": 1,
+			"lab": 3
+		},
+		"packages/layout/layouts/src/linux/ui/menu/layouts.lua": {
+			"lab": 1
+		},
 		"packages/layout/layouts/src/macos/adapters/installed_physical_source.lua": {
 			"app": 3
 		},
@@ -3325,6 +3295,16 @@
 		"packages/layout/layouts/src/macos/engine/registry/registry.lua": {
 			"app": 3,
 			"lab": 5
+		},
+		"packages/layout/layouts/src/macos/ui/layout_manager/init.lua": {
+			"app": 1,
+			"lab": 6
+		},
+		"packages/layout/layouts/src/macos/ui/menu/keyboard_layout.lua": {
+			"app": 3
+		},
+		"packages/layout/layouts/src/macos/ui/menu/quit_layout.lua": {
+			"app": 1
 		},
 		"packages/layout/layouts/src/windows/engine/accented_shortcuts.ahk": {
 			"app": 1
@@ -3347,6 +3327,26 @@
 		},
 		"packages/layout/layouts/src/windows/engine/registry/shift_caps.ahk": {
 			"app": 1
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/editor_window.ahk": {
+			"app": 2,
+			"lab": 16
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/init.ahk": {
+			"app": 7,
+			"lab": 1
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/kbd_register.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/kbd_register_core.ahk": {
+			"app": 1
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/source_store.ahk": {
+			"lab": 18
+		},
+		"packages/layout/layouts/src/windows/ui/menu/layout.ahk": {
+			"app": 5
 		},
 		"packages/layout/layouts/tests/linux/unit/adapters/test_input_source_switch.lua": {
 			"reverse_dns": 1

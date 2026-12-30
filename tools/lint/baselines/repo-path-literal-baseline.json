@@ -806,9 +806,6 @@
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift": {
 			"slash": 1
 		},
-		"apps/ergoptia/src/macos/layouts/ui/layout_manager/init.lua": {
-			"slash": 1
-		},
 		"apps/ergoptia/src/macos/menu/ui/builder/builder.lua": {
 			"slash": 1
 		},
@@ -1048,18 +1045,6 @@
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/field_check/network_check.ahk": {
 			"slash": 1
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/editor_window.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/init.ahk": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/windows/layouts/ui/layout_manager/kbd_register_core.ahk": {
-			"slash": 2
 		},
 		"apps/ergoptia/src/windows/menu/engine/manifest.ahk": {
 			"slash": 2
@@ -1979,6 +1964,9 @@
 		"packages/layout/layouts/src/macos/engine/registry/rows_build.lua": {
 			"slash": 1
 		},
+		"packages/layout/layouts/src/macos/ui/layout_manager/init.lua": {
+			"slash": 1
+		},
 		"packages/layout/layouts/src/windows/engine/keylayout/catalogue.ahk": {
 			"slash": 1
 		},
@@ -1993,6 +1981,18 @@
 		},
 		"packages/layout/layouts/src/windows/engine/system_layout_install.ahk": {
 			"slash": 1
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/composer.ahk": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/editor_window.ahk": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/init.ahk": {
+			"slash": 2
+		},
+		"packages/layout/layouts/src/windows/ui/layout_manager/kbd_register_core.ahk": {
+			"slash": 2
 		},
 		"packages/layout/layouts/tests/macos/unit/engine/composer/test_keylayout_rows.lua": {
 			"slash": 1

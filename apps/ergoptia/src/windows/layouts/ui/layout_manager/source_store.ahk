@@ -34,7 +34,7 @@
 ;    source under its own name the next time it opens (SourceStore_Saved) and
 ;    emulates the chosen one through the composer (SourceStore_SavedPayload,
 ;    checked there again). A source saved without it has its stale compiled
-;    file removed and is listed greyed, never left out.
+;    file removed and is listed grayed, never left out.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
