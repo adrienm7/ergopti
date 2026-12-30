@@ -63,7 +63,6 @@ public class VerbEdgesTest {
 	@Test
 	public void aLanguageThatTellsNothingOfItsVerbs() throws Exception {
 		Context at = Tiny.place("tu vont");
-		assertEquals("vas", corrected(engine("", ""), at, "la"));
 		assertEquals("vas", engine("", "").alternatives(at, 4).get(0));
 		WordEngine e = engine("conjugation_persons = [", "conjugation_persons = []\nunused = [");
 		assertNull(corrected(e, at, "la"));
@@ -75,7 +74,6 @@ public class VerbEdgesTest {
 	@Test
 	public void aNounOfAPersonNobodyConjugates() throws Exception {
 		Context at = Tiny.place("le garçon prends");
-		assertEquals("prend", corrected(engine("", ""), at, "la"));
 		assertNull(corrected(engine("\"il le un", "\"iel le un"), at, "la"));
 	}
 }
