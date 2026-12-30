@@ -992,6 +992,48 @@
 			"replacement": "true",
 			"occurrence": 2,
 			"reason": "without a reload, reload_committed starts true and ok_reload stays false: not reloaded either; with one, pcall overwrites both"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "local locale = \"en\"",
+			"original": "\"en\"",
+			"replacement": "\"\"",
+			"reason": "the language module always answers a non-empty language code, which replaces this one; without that module the English title is read right after"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"original": "type(current) == \"string\" and current ~= \"\"",
+			"replacement": "true",
+			"reason": "the language module always answers a non-empty language code: the test it replaces is always true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"original": "and",
+			"replacement": "or",
+			"reason": "the language module always answers a non-empty language code: both halves are always true"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "if type(current) == \"string\" and current ~= \"\" then locale = current end",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the language module always answers a non-empty language code, and never this word: the comparison is true either way"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "if not owned() then return false end",
+			"original": "not owned()",
+			"replacement": "false",
+			"reason": "the caller has just checked the ownership, before the first color and at the end of each: nothing runs between that check and this one"
+		},
+		{
+			"file": "{ergoptia.linux}/hotstrings/ui/hotstrings_config_window/bridge.lua",
+			"source": "if not owned() then return false end",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the caller has just checked the ownership, before the first color and at the end of each: this answer is never given"
 		}
 	]
 }
