@@ -20,6 +20,7 @@ import worlds from '../lib/structure-plan-world.cjs';
 const { planWorld, table } = worlds;
 // A page of the application, one folder above its trees.
 const PAGE = `${path.posix.dirname(paths.TREES_REL)}/x.md`;
+const SRC = path.posix.basename(paths.TREES_REL);
 
 const MOVES = {
 	'linux/oo/a.lua': 'linux/nn/deep/a.lua',
@@ -61,87 +62,87 @@ const MOVES = {
 	'windows/tests/run.ahk': 'windows/tests/run.ahk'
 };
 const open = () =>
-	planWorld(MOVES, { files: { 'docs/x.md': '', 'rr/x.lua': '', '~/rr/x.lua': '' } });
+	planWorld(MOVES, { files: { '{docs}/x.md': '', 'rr/x.lua': '', '~/rr/x.lua': '' } });
 
 table(test, open, [
 	[
 		'a path from the repository root',
-		'docs/x.md',
+		'{docs}/x.md',
 		'see ~/linux/oo/a.lua.',
 		'path: ~/linux/oo/a.lua => ~/linux/nn/deep/a.lua (repo; ~/linux/oo/a.lua)'
 	],
 	[
 		'the same behind a slash that joins the root',
-		'docs/x.md',
+		'{docs}/x.md',
 		'root .. "/~/linux/oo/a.lua"',
 		'path: /~/linux/oo/a.lua => ~/linux/nn/deep/a.lua (repo; ~/linux/oo/a.lua)'
 	],
 	[
 		'a path from its tree',
-		'docs/x.md',
+		'{docs}/x.md',
 		'(linux/oo/a.lua)',
 		'path: linux/oo/a.lua => ~/linux/nn/deep/a.lua (tree; ~/linux/oo/a.lua)'
 	],
 	[
 		'the same behind a slash',
-		'docs/x.md',
+		'{docs}/x.md',
 		'${TREES}/linux/oo/a.lua',
 		'path: /linux/oo/a.lua => ~/linux/nn/deep/a.lua (tree; ~/linux/oo/a.lua)'
 	],
 	[
 		'a path with the separators of Windows',
-		'docs/x.md',
+		'{docs}/x.md',
 		'linux\\oo\\a.lua',
 		'path: linux\\oo\\a.lua => ~/linux/nn/deep/a.lua (tree; ~/linux/oo/a.lua)'
 	],
 	[
 		'the same escaped in a string',
-		'docs/x.ps1',
+		'{docs}/x.ps1',
 		'"linux\\\\oo\\\\a.lua"',
 		'path: linux\\\\oo\\\\a.lua => ~/linux/nn/deep/a.lua (tree; ~/linux/oo/a.lua)'
 	],
-	['a comment marker starts no path', 'docs/x.md', '//linux/oo/a.lua'],
+	['a comment marker starts no path', '{docs}/x.md', '//linux/oo/a.lua'],
 	[
 		'an empty authority does',
-		'docs/x.md',
+		'{docs}/x.md',
 		'file:///linux/oo/a.lua',
 		'path: ///linux/oo/a.lua => ~/linux/nn/deep/a.lua (embedded; keeping ///; ~/linux/oo/a.lua)'
 	],
 	[
 		'a bundle that embeds a tree keeps what precedes it',
-		'docs/x.md',
+		'{docs}/x.md',
 		'App/Resources/linux/oo/a.lua',
 		'path: App/Resources/linux/oo/a.lua => ~/linux/nn/deep/a.lua (embedded; keeping App/Resources/; ~/linux/oo/a.lua)'
 	],
 	[
 		'a retired file is named as such',
-		'docs/x.md',
+		'{docs}/x.md',
 		'linux/gg/a.lua',
 		'path: linux/gg/a.lua => (retired) (tree; ~/linux/gg/a.lua; now ~/)'
 	],
-	['a file that stays needs nothing', 'docs/x.md', '~/linux/kk/still.lua'],
-	['a file nobody has needs nothing', 'docs/x.md', '~/linux/kk/none.lua'],
+	['a file that stays needs nothing', '{docs}/x.md', '~/linux/kk/still.lua'],
+	['a file nobody has needs nothing', '{docs}/x.md', '~/linux/kk/none.lua'],
 	[
 		'a path relative to a file outside the trees',
-		'tools/zz/t.cjs',
+		'{tools}/zz/t.cjs',
 		"'../../~/linux/oo/a.lua'",
 		'path: ../../~/linux/oo/a.lua => ~/linux/nn/deep/a.lua (file; ~/linux/oo/a.lua)'
 	],
 	[
 		'one from the folder of the file',
 		PAGE,
-		"'./src/linux/oo/a.lua'",
-		'path: ./src/linux/oo/a.lua => ~/linux/nn/deep/a.lua (file; ~/linux/oo/a.lua)'
+		`'./${SRC}/linux/oo/a.lua'`,
+		`path: ./${SRC}/linux/oo/a.lua => ~/linux/nn/deep/a.lua (file; ~/linux/oo/a.lua)`
 	],
 	[
 		'a bare path is relative to no folder but a tree',
 		PAGE,
-		"'src/linux/oo/a.lua'",
-		'path: src/linux/oo/a.lua => ~/linux/nn/deep/a.lua (embedded; keeping src/; ~/linux/oo/a.lua)'
+		`'${SRC}/linux/oo/a.lua'`,
+		`path: ${SRC}/linux/oo/a.lua => ~/linux/nn/deep/a.lua (embedded; keeping ${SRC}/; ~/linux/oo/a.lua)`
 	],
 	[
 		'the same path twice is one rewrite',
-		'docs/x.md',
+		'{docs}/x.md',
 		'linux/oo/a.lua linux/oo/a.lua',
 		'path: linux/oo/a.lua => ~/linux/nn/deep/a.lua (tree; ~/linux/oo/a.lua)'
 	]
@@ -150,31 +151,31 @@ table(test, open, [
 table(test, open, [
 	[
 		'a file never committed follows its folder',
-		'docs/x.md',
+		'{docs}/x.md',
 		'~/linux/oo/made.lua',
 		'path: ~/linux/oo/made.lua => ~/linux/nn/deep/made.lua (repo; ~/linux/oo)'
 	],
 	[
 		'from its tree too',
-		'docs/x.md',
+		'{docs}/x.md',
 		'linux/oo/made.lua',
 		'path: linux/oo/made.lua => ~/linux/nn/deep/made.lua (tree; ~/linux/oo)'
 	],
 	[
 		'inside a bundle too',
-		'docs/x.md',
+		'{docs}/x.md',
 		'App/linux/oo/made.lua',
 		'path: App/linux/oo/made.lua => ~/linux/nn/deep/made.lua (embedded; keeping App/; ~/linux/oo)'
 	],
 	[
 		'as an argument of a shared resolver too',
-		'docs/x.cjs',
+		'{docs}/x.cjs',
 		"shared('mm/made.json')",
 		'path: mm/made.json => ~/_shared/zz/data/made.json (shared; ~/_shared/mm)'
 	],
-	['not when the folder scatters', 'docs/x.md', '~/linux/ss/made.lua'],
-	['not when the folder stays', 'docs/x.md', '~/linux/kk/made.lua'],
-	['not when no such folder exists', 'docs/x.md', '~/linux/none/made.lua'],
+	['not when the folder scatters', '{docs}/x.md', '~/linux/ss/made.lua'],
+	['not when the folder stays', '{docs}/x.md', '~/linux/kk/made.lua'],
+	['not when no such folder exists', '{docs}/x.md', '~/linux/none/made.lua'],
 	['a bare shared name does not', '~/linux/kk/still.lua', '"mm/made.json"'],
 	[
 		'nor a driver folder a shared resolver is given',
@@ -184,7 +185,7 @@ table(test, open, [
 	['not from a bare name, which may be anything', '~/linux/kk/still.lua', '"oo/made.lua"'],
 	[
 		'not out of the old shared root, which has its own rule',
-		'docs/x.md',
+		'{docs}/x.md',
 		'~/_shared/lua/made.lua',
 		'shared-root: _shared/lua => _shared (~/_shared/lua)'
 	]
@@ -336,60 +337,60 @@ table(test, open, [
 table(test, open, [
 	[
 		'a tool of one driver names its files bare',
-		'tools/zz/linux-x.cjs',
+		'{tools}/zz/linux-x.cjs',
 		"'oo/a.lua'",
 		'path: oo/a.lua => ~/linux/nn/deep/a.lua (driver; ~/linux/oo/a.lua)'
 	],
-	['a bare name without a folder is not one', 'tools/zz/linux-x.cjs', "'top.lua'"],
+	['a bare name without a folder is not one', '{tools}/zz/linux-x.cjs', "'top.lua'"],
 	[
 		'the driver is read before a file of that name elsewhere',
-		'tools/zz/linux-x.cjs',
+		'{tools}/zz/linux-x.cjs',
 		"'rr/x.lua'",
 		'path: rr/x.lua => ~/linux/vv/x.lua (driver; ~/linux/rr/x.lua)'
 	],
 	[
 		'a climb to the shared tree names it',
-		'tools/zz/windows-x.cjs',
+		'{tools}/zz/windows-x.cjs',
 		"'../../_shared/mm/z.ahk'",
 		'path: ../../_shared/mm/z.ahk => ~/_shared/zz/data/z.ahk (embedded; keeping ../../; ~/_shared/mm/z.ahk)'
 	],
-	['a tool of no driver names none', 'tools/zz/x.cjs', "'oo/a.lua'"],
+	['a tool of no driver names none', '{tools}/zz/x.cjs', "'oo/a.lua'"],
 	[
 		'a Windows tool names a suite file from the suite',
-		'tools/zz/windows-x.cjs',
+		'{tools}/zz/windows-x.cjs',
 		"'unit/u.ahk'",
 		'path: unit/u.ahk => ~/windows/tests/unit/qq/u.ahk (tests-relative; keeping ~/windows/tests; ~/windows/tests/unit/u.ahk)'
 	],
 	[
 		'and a driver file by a climb out of it',
-		'tools/zz/windows-x.cjs',
+		'{tools}/zz/windows-x.cjs',
 		"'../oo/s.ahk'",
 		'path: ../oo/s.ahk => ~/windows/nn/s.ahk (tests-relative; keeping ~/windows/tests; ~/windows/oo/s.ahk)'
 	],
 	[
 		'a climb out of the driver names the tree it lands in',
-		'tools/zz/windows-x.cjs',
+		'{tools}/zz/windows-x.cjs',
 		"'../../linux/oo/s.ahk'",
 		'path: ../../linux/oo/s.ahk => ~/linux/nn/deep/s.ahk (embedded; keeping ../../; ~/linux/oo)'
 	],
-	['another driver has no such suite', 'tools/zz/linux-x.cjs', "'unit/u.ahk'"],
+	['another driver has no such suite', '{tools}/zz/linux-x.cjs', "'unit/u.ahk'"],
 	[
 		'a fake root named for the shared tree',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"'/owned-shared/mm/x.json'",
 		'path: /owned-shared/mm/x.json => ~/_shared/zz/data/x.json (shared-alias; keeping /owned-shared/; ~/_shared/mm/x.json)'
 	],
 	[
 		'or under a folder of its own',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"'/fake/shared/mm/x.json'",
 		'path: /fake/shared/mm/x.json => ~/_shared/zz/data/x.json (shared-alias; keeping /fake/shared/; ~/_shared/mm/x.json)'
 	],
 	[
 		'the shared tree itself is read first',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"'/a-shared/_shared/mm/x.json'",
 		'path: /a-shared/_shared/mm/x.json => ~/_shared/zz/data/x.json (embedded; keeping /a-shared/; ~/_shared/mm/x.json)'
 	],
-	['not when the name only ends alike', 'tools/zz/x.cjs', "'/fake/unshared/mm/x.json'"]
+	['not when the name only ends alike', '{tools}/zz/x.cjs', "'/fake/unshared/mm/x.json'"]
 ]);

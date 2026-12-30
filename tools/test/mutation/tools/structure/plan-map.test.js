@@ -37,7 +37,7 @@ function homes(moves, folders, tables) {
 }
 
 test('the map reads the files of the index when none is given', () => {
-	const files = { [at('linux/main.lua')]: '', 'tools/x.cjs': '' };
+	const files = { [at('linux/main.lua')]: '', '{tools}/x.cjs': '' };
 	const plan = openPlan(files, { mapPath: (file) => file.replace('main', 'entry') });
 	const { files: listed, map } = plan.moveMap();
 	assert.ok(listed.includes('linux/main.lua'));

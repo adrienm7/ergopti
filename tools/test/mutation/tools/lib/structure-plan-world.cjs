@@ -32,6 +32,12 @@ const CENSUS = load.resolve('../../../../audit/structure/census.cjs');
 /** The repository path of a tree-relative one. */
 const at = (treePath) => `${TREES_REL}/${treePath}`;
 
+// In a table, the folder of the four trees is written « ~/ », the other folders by
+// their anchor of the paths manifest: « {tools}/x.cjs ».
+const TREES = at('');
+const long = (text) =>
+	text.replaceAll('~/', TREES).replace(/\{(tools|docs)\}/g, (_, id) => rel(id));
+
 // What the plan reads to tell a module name from a setting or a text.
 const KEYS_GENERATOR = rel('tools.codegen', 'settings', 'codegen-config-keys.cjs');
 const KEYS = at('linux/_generated/config_keys.lua');
@@ -106,7 +112,8 @@ fs.statSync = (file, options) => {
  */
 function openPlan(files, tables = {}) {
 	for (const [name, rule] of Object.entries(RULES)) Rules[name] = tables[name] || rule;
-	current = { ...VOCABULARY, ...files };
+	const named = Object.entries(files).map(([file, text]) => [long(file), text]);
+	current = { ...VOCABULARY, ...Object.fromEntries(named) };
 	for (const name of EDIT_TABLES) Edits[name] = tables[name] || [];
 	for (const name of RULE_TABLES) Rules[name] = tables[name] || [];
 	delete load.cache[PLAN];
@@ -161,21 +168,19 @@ function runPlan(files, args, tables) {
 	return seen;
 }
 
-// In a table, the folder of the four trees is written « ~/ ».
-const TREES = at('');
-const long = (text) => text.replaceAll('~/', TREES);
 const short = (text) => text.replaceAll(TREES, '~/');
 
 /** One rewrite as a line: « kind: old => new (how it was read; what it names) ». */
 function line({ kind, old, new: fresh, resolution }) {
-	const { form, lead, keep, oldRepo, newRepo, drivers, ...flags } = resolution || {};
+	const { form, lead, keep, oldRepo, newRepo, loadOnly, listed } = resolution || {};
 	const facts = [
 		form,
 		lead && `after ${lead}`,
 		keep && `keeping ${keep}`,
 		oldRepo,
 		newRepo && newRepo !== fresh && `now ${newRepo}`,
-		...Object.keys(flags).filter((name) => flags[name])
+		loadOnly && 'read as a load',
+		listed && 'in a listed table'
 	];
 	return short(`${kind}: ${old} => ${fresh} (${facts.filter(Boolean).join('; ')})`);
 }
@@ -191,9 +196,7 @@ function line({ kind, old, new: fresh, resolution }) {
 function planWorld(moves, { tables, files = {} } = {}) {
 	const map = new Map(Object.entries(moves));
 	const planned = Object.fromEntries([...map.keys()].map((file) => [at(file), '']));
-	const others = Object.entries(files).map(([file, text]) => [long(file), text]);
-	const index = { ...planned, ...Object.fromEntries(others) };
-	const plan = openPlan(index, tables);
+	const plan = openPlan({ ...planned, ...files }, tables);
 	const context = plan.referenceContext(map);
 	const rewrites = (file, text) => plan.scanFile(long(file), long(text), context).map(line);
 	return { plan, map, context, rewrites };
@@ -214,4 +217,4 @@ function table(test, open, cases) {
 		});
 }
 
-module.exports = { at, openPlan, planWorld, runPlan, table };
+module.exports = { at, long, openPlan, planWorld, runPlan, table };

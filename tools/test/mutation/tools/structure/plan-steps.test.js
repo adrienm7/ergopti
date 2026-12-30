@@ -17,7 +17,7 @@ import worlds from '../lib/structure-plan-world.cjs';
 
 const { TREES_REL } = paths;
 const { at, openPlan } = worlds;
-const MOVE_MAP = 'docs/design/structure-plan/move-map.tsv';
+const MOVE_MAP = '{docs}/design/structure-plan/move-map.tsv';
 const FRESH = { byOld: new Map(), stepped: false };
 
 const asMap = (moves) => new Map(Object.entries(moves));

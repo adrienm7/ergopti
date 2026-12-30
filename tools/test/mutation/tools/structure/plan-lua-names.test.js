@@ -79,22 +79,22 @@ table(test, open, [
 	['whichever it is', SHARED, 'x = "oo.b"', 'lua-module: oo.b => nn.b (~/linux/oo/b.lua)'],
 	[
 		'a tool’s Lua file loads the shared ones whatever it names',
-		'tools/zz/z.lua',
+		'{tools}/zz/z.lua',
 		'x = "text.x"',
 		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua)'
 	],
 	[
 		'a tool’s Lua file loads those of the driver it names',
-		'tools/zz/macos.lua',
+		'{tools}/zz/macos.lua',
 		'x = "oo.a"',
 		'lua-module: oo.a => mm.a (~/macos/oo/a.lua)'
 	],
-	['and none of a driver it does not', 'tools/zz/z.lua', 'x = "only.x"'],
+	['and none of a driver it does not', '{tools}/zz/z.lua', 'x = "only.x"'],
 	[
 		'a folder module by its name',
 		LUA,
 		'x = require("oo")',
-		'lua-module: oo => nn (~/linux/oo/init.lua; loadOnly)'
+		'lua-module: oo => nn (~/linux/oo/init.lua; read as a load)'
 	],
 	['or by its file', LUA, 'x = "oo.init"', 'lua-module: oo.init => nn.init (~/linux/oo/init.lua)'],
 	[
@@ -114,7 +114,7 @@ table(test, open, [
 		'except where it is loaded',
 		LUA,
 		'x = require("llm.profile")',
-		'lua-module: llm.profile => ai.profile (~/linux/llm/profile.lua; loadOnly)'
+		'lua-module: llm.profile => ai.profile (~/linux/llm/profile.lua; read as a load)'
 	],
 	['one word is no module', LUA, 'x = "word"'],
 	['a name longer than a module is another', LUA, 'x = "oo.a.b"']

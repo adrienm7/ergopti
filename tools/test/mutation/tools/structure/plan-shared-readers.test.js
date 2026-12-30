@@ -43,7 +43,7 @@ function readings(title, file, expected, texts) {
 }
 
 const LUA = '~/linux/still.lua';
-const JS = 'tools/zz/x.cjs';
+const JS = '{tools}/zz/x.cjs';
 
 readings('a Lua driver file reads the shared tree', LUA, true, [
 	'Paths.shared("mm/x.json")',
@@ -150,7 +150,7 @@ table(test, open, [
 		'a folder joined to a second piece is not the whole',
 		JS,
 		"shared('mm', name)",
-		"join: shared('mm' => shared('aa', 'data' (~/_shared/mm; now ~/_shared/aa/data; kind; rendered)"
+		"join: shared('mm' => shared('aa', 'data' (~/_shared/mm; now ~/_shared/aa/data)"
 	],
 	[
 		'the root itself is the root switch’s',

@@ -16,7 +16,7 @@ import test from 'node:test';
 
 import worlds from '../lib/structure-plan-world.cjs';
 
-const { at, openPlan, planWorld, table } = worlds;
+const { at, long, openPlan, planWorld, table } = worlds;
 
 const MOVES = {
 	// Leaves whole.
@@ -76,9 +76,9 @@ const MOVES = {
 const open = () => planWorld(MOVES);
 
 test('the plan knows every file of the index and every folder above one', () => {
-	const plan = openPlan({ 'docs/deep/é.md': '' });
-	const known = [...plan.EXISTING].filter((name) => name.startsWith('docs'));
-	assert.deepEqual(known, ['docs/deep/é.md', 'docs', 'docs/deep']);
+	const plan = openPlan({ '{docs}/deep/é.md': '' });
+	const known = [...plan.EXISTING].filter((name) => name.startsWith(long('{docs}')));
+	assert.deepEqual(known, ['{docs}/deep/é.md', '{docs}', '{docs}/deep'].map(long));
 });
 
 test('each folder is known by where its files go', () => {
@@ -120,40 +120,40 @@ test('each folder is known by where its files go', () => {
 table(test, open, [
 	[
 		'a folder that leaves whole takes its new name',
-		'docs/x.md',
+		'{docs}/x.md',
 		'in ~/linux/oo, or',
 		'dir: ~/linux/oo => ~/linux/nn/deep (repo; ~/linux/oo)'
 	],
-	['a dot after it may start an ending, so it is left', 'docs/x.md', 'in ~/linux/oo.'],
+	['a dot after it may start an ending, so it is left', '{docs}/x.md', 'in ~/linux/oo.'],
 	[
 		'a closing slash is not part of it',
-		'docs/x.md',
+		'{docs}/x.md',
 		'in linux/oo/',
 		'dir: linux/oo => ~/linux/nn/deep (tree; ~/linux/oo)'
 	],
 	[
 		'so does a folder inside it',
-		'docs/x.md',
+		'{docs}/x.md',
 		'in linux/oo/sub, or',
 		'dir: linux/oo/sub => ~/linux/nn/deep/sub (tree; ~/linux/oo/sub)'
 	],
-	['a folder that stays needs nothing', 'docs/x.md', 'in linux/still, or'],
-	['the folder part of a longer path is not named alone', 'docs/x.md', 'linux/oo/none/x.txt'],
-	['a name with an ending is a file', 'docs/x.md', 'linux/oo.lua'],
-	['a number is no folder', 'docs/x.md', '1/2'],
+	['a folder that stays needs nothing', '{docs}/x.md', 'in linux/still, or'],
+	['the folder part of a longer path is not named alone', '{docs}/x.md', 'linux/oo/none/x.txt'],
+	['a name with an ending is a file', '{docs}/x.md', 'linux/oo.lua'],
+	['a number is no folder', '{docs}/x.md', '1/2'],
 	[
 		'with the separators of Windows',
-		'docs/x.md',
+		'{docs}/x.md',
 		'linux\\oo\\',
 		'dir: linux\\oo => ~/linux/nn/deep (tree; ~/linux/oo)'
 	],
 	[
 		'the folder a file loses to nothing follows the others',
-		'docs/x.md',
+		'{docs}/x.md',
 		'linux/gg/',
 		'dir: linux/gg => ~/linux/ff (tree; ~/linux/gg)'
 	],
-	['a folder that only retires files keeps its name', 'docs/x.md', 'linux/all/']
+	['a folder that only retires files keeps its name', '{docs}/x.md', 'linux/all/']
 ]);
 
 table(test, open, [
@@ -228,13 +228,13 @@ table(test, open, [
 		'a = r .. "/mm/x.json"\nb = linux_root .. "/mm"',
 		'path: /mm/x.json => ~/_shared/aa/data/x.json (shared; ~/_shared/mm/x.json)'
 	],
-	['the old shared root is left to its own rule', 'tools/zz/x.py', 'x = SHARED / "/lua"']
+	['the old shared root is left to its own rule', '{tools}/zz/x.py', 'x = SHARED / "/lua"']
 ]);
 
 table(test, open, [
 	[
 		'a sentence names the nearest folder that holds them all',
-		'docs/x.md',
+		'{docs}/x.md',
 		'in linux/hh/pp, or',
 		'dir: linux/hh/pp => ~/linux/zz (tree; ~/linux/hh/pp)'
 	],
@@ -246,13 +246,13 @@ table(test, open, [
 	],
 	[
 		'a sentence gets no name when that is the whole driver',
-		'docs/x.md',
+		'{docs}/x.md',
 		'in linux/ss, or',
 		'dir-split-prose: linux/ss => (split) (tree; ~/linux/ss)'
 	],
 	[
 		'nor when it is the folder of all the trees',
-		'docs/x.md',
+		'{docs}/x.md',
 		'in linux/xx, or',
 		'dir-split-prose: linux/xx => (split) (tree; ~/linux/xx)'
 	],
@@ -264,55 +264,55 @@ table(test, open, [
 	],
 	[
 		'a comment line of JavaScript',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		'x();\n// in linux/hh/pp, or',
 		'dir: linux/hh/pp => ~/linux/zz (tree; ~/linux/hh/pp)'
 	],
 	[
 		'the first line of a block',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		'/* in linux/hh/pp, or',
 		'dir: linux/hh/pp => ~/linux/zz (tree; ~/linux/hh/pp)'
 	],
 	[
 		'the next lines of one',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		'/*\n* in linux/hh/pp, or',
 		'dir: linux/hh/pp => ~/linux/zz (tree; ~/linux/hh/pp)'
 	],
 	[
 		'a comment line of a workflow',
-		'docs/x.yml',
+		'{docs}/x.yml',
 		'a: 1\n  # in linux/hh/pp, or',
 		'dir: linux/hh/pp => ~/linux/zz (tree; ~/linux/hh/pp)'
 	],
 	[
 		'a comment ends with its line',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"x(); // y\nf('linux/hh/pp')",
 		'dir-successor: linux/hh/pp => ~/linux/zz (tree; ~/linux/hh/pp)'
 	],
 	[
 		'a language whose comments are not known is code',
-		'docs/x.toml',
+		'{docs}/x.toml',
 		'# in linux/hh/pp, or',
 		'dir-successor: linux/hh/pp => ~/linux/zz (tree; ~/linux/hh/pp)'
 	],
 	[
 		'a shared folder follows to the shared root',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"f('_shared/qq')",
 		'dir-successor: _shared/qq => ~/_shared (tree; ~/_shared/qq)'
 	],
 	[
 		'but its name alone would then say nothing',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"shared('/qq')",
 		'dir-split: /qq => (split) (shared; ~/_shared/qq)'
 	],
 	[
 		'the name of one that has a nearer home follows',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"shared('/pp')",
 		'dir-successor: /pp => ~/_shared/aa (shared; ~/_shared/pp)'
 	],
@@ -346,31 +346,31 @@ table(test, open, [
 table(test, open, [
 	[
 		'a list gets one line per new home',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"const L = [\n\t'linux/ss',\n\t'linux/still'\n];",
 		"scope-split: \t'linux/ss', => \t'linux/tt',\n\t'linux/uu', (tree; ~/linux/ss; now (split))"
 	],
 	[
 		'the last line needs no comma',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"const L = [\n\t'linux/still',\n\t'linux/ss'\n];",
 		"scope-split: \t'linux/ss' => \t'linux/tt',\n\t'linux/uu' (tree; ~/linux/ss; now (split))"
 	],
 	[
 		'a home that receives only data is no home of code',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"const L = [\n\t'linux/dd'\n];",
 		"scope-split: \t'linux/dd' => \t'linux/tt',\n\t'linux/uu' (tree; ~/linux/dd; now (split))"
 	],
 	[
 		'unless all of them do',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"const L = [\n\t'linux/jj'\n];",
 		"scope-split: \t'linux/jj' => \t'linux/tt',\n\t'linux/uu' (tree; ~/linux/jj; now (split))"
 	],
 	[
 		'the folder itself is the first while it keeps a file',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"const L = [\n\t'linux/kk'\n];",
 		"scope-split: \t'linux/kk' => \t'linux/kk',\n\t'linux/cc',\n\t'linux/tt' (tree; ~/linux/kk; now (split))"
 	],
@@ -382,25 +382,25 @@ table(test, open, [
 	],
 	[
 		'a nested file that stays holds the folder open',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"const L = [\n\t'linux/vv'\n];",
 		"scope-split: \t'linux/vv' => \t'linux/vv',\n\t'linux/tt' (tree; ~/linux/vv; now (split))"
 	],
 	[
 		'one home of code is one line',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"const L = [\n\t'linux/ee'\n];",
 		"scope-split: \t'linux/ee' => \t'linux/tt' (tree; ~/linux/ee; now (split))"
 	],
 	[
 		'a list may stand at the margin',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"[\n'linux/ss',\n]",
 		"scope-split: 'linux/ss', => 'linux/tt',\n'linux/uu', (tree; ~/linux/ss; now (split))"
 	],
 	[
 		'a list may be all the file holds',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"[\n\t'linux/ss',",
 		"scope-split: \t'linux/ss', => \t'linux/tt',\n\t'linux/uu', (tree; ~/linux/ss; now (split))"
 	],
@@ -412,31 +412,31 @@ table(test, open, [
 	],
 	[
 		'a property is no element',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"const L = [\n\t{},\n\tdir: 'linux/ss',\n];",
 		'dir-split: linux/ss => (split) (tree; ~/linux/ss)'
 	],
 	[
 		'nor is a quoted one',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"const L = [\n\t{},\n\t'dir': 'linux/ss',\n];",
 		'dir-split: linux/ss => (split) (tree; ~/linux/ss)'
 	],
 	[
 		'nor a value on its own line outside a list',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"f(\n\t'linux/ss',\n);",
 		'dir-split: linux/ss => (split) (tree; ~/linux/ss)'
 	],
 	[
 		'nor the last value of one that closes elsewhere',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"const L = [\n\t'linux/ss'\n\t.x\n];",
 		'dir-split: linux/ss => (split) (tree; ~/linux/ss)'
 	],
 	[
 		'a line that names it twice is refused',
-		'tools/zz/x.cjs',
+		'{tools}/zz/x.cjs',
 		"const L = [\n\t['linux/ss', 'linux/ss'],\n];",
 		'dir-split: linux/ss => (split) (tree; ~/linux/ss)'
 	]
