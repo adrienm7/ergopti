@@ -34,9 +34,10 @@ Case_HiddenWhilePainted() {
 	Same(0, InStr(Text, "Hide"), "nobody hid it: it stays")
 }
 
-; Asked before anything is painted, there is nothing to take back.
+; Asked before anything is painted, there is nothing to take back. Metrics switched off
+; keep the user's choice: the widget is still wanted then, and must not flash.
 Case_HiddenBeforePainting() {
-	for By in [WPMWidget_Hide, () => Suspend(true)] {
+	for By in [WPMWidget_Hide, WPMWidget_StandDown, () => Suspend(true)] {
 		try Text := Interrupted("should", By)
 		finally Suspend(false)
 		Same(0, InStr(Text, "pill.Show"), Text)

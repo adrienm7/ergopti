@@ -1,0 +1,247 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "windows",
+			"mutate": [
+				"{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+				"{ergoptia.windows}/metrics/ui/wpm/tray_readout.ahk"
+			],
+			"tests": [
+				"{metrics}/tests/windows/unit/**/*.ahk",
+				"{ai.package}/tests/windows/unit/api/test_token_crypto_receiving.ahk",
+				"{ergoptia.windows}/tests/unit/core/fs/sqlite/test_query_failure.ahk",
+				"{ergoptia.windows}/tests/unit/core/lifecycle/engine/reload/test_worker_identity.ahk",
+				"{ergoptia.windows}/tests/unit/core/process/shell_runner/test_worker_spawn_args_are_strings.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/webview/test_{profile_ownership,range_*,reading_preferences,script_outcomes,warm_hosts}.ahk",
+				"{ergoptia.windows}/tests/unit/core/ui/windows/test_{app_picker_generation,bounded_focus_snapshot}.ahk",
+				"{ergoptia.windows}/tests/unit/diagnostics/ui/healthcheck/test_owner_snapshots.ahk",
+				"{hotstrings}/tests/windows/unit/engine/catalogue/test_count_units.ahk",
+				"{hotstrings}/tests/windows/unit/engine/engine/test_fire_log_{callable_replacement,privacy,suspend_boundary}.ahk",
+				"{keyboard.package}/tests/windows/unit/engine/keys/test_timings_config.ahk",
+				"{ergoptia.windows}/tests/unit/menu/test_{category_off_rule,command_deferral,live_apply}.ahk",
+				"{ergoptia.windows}/tests/unit/onboarding/test_metrics_path.ahk",
+				"{ergoptia.windows}/tests/unit/platform/input/dispatch/test_{hotpath_*,phase_stats}.ahk",
+				"{ergoptia.windows}/tests/unit/platform/input/test_keyboard_hook_guard.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/migration/test_{keystats_migration_read_refusal,native_write,open_refusal}.ahk",
+				"{ergoptia.windows}/tests/unit/settings/engine/persistence/test_{shortcuts_types,snapshot_obsolete_parent,typed_producers}.ahk",
+				"{packages}/features/shortcuts/tests/windows/unit/engine/test_keepawake_session_parity.ahk"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if (EventTick < earliest)",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the same value is stored again"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if (EventTick > latest)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "the same value is stored again"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "Candidate := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "read only when a builder threw: the current surface and its labels are already false then, and neither 0 nor 1 has a Destroy, whose error the try drops"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "StampCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "RingCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "RingCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "RingCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "RingCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "StampCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/tray_readout.ahk",
+			"source": "Failures := Status = NOTIFY_ICON_WORKER_OK ? NotifyIcon_WorkerStats().failures : 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the failures of a worker that did not start: the status refuses the start a few lines below, before they are read"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/tray_readout.ahk",
+			"source": "WPMTrayReadout._last_key := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 5,
+			"reason": "the frame of a refused update: a frame is a number, a fill and an alpha between bars, which neither text is, so it is painted again either way"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if A_IsSuspended",
+			"original": "A_IsSuspended",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "the second look, in one step with the change below, refuses a pause as well; only the neutral category is read in between"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if !_WPMWidget_Collecting()",
+			"original": "!_WPMWidget_Collecting()",
+			"replacement": "(false)",
+			"occurrence": 1,
+			"reason": "the second look, in one step with the change below, refuses it as well; only the neutral category is read in between"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "WPMWidget_CategoryBgColor(CategoryName, FallbackHex, SectionHint := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "a caller that names no section gets the category's own color or the fallback, the same either way: no category starts « mutated », so its base category is empty, which is refused before a second file is read or another line is logged"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if (SectionHint != \"\") {",
+			"original": "(SectionHint != \"\")",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "no category starts an empty section: the base category is empty then, which the next line refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if (SectionHint != \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "no category starts an empty section nor « mutated »: the base category is empty then, which the next line refuses"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if WPMWidget._gui",
+			"original": "WPMWidget._gui",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "without a pill, its labels are already false: the discard writes the same values again and has no window to destroy"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if WPMWidget._graph_gui",
+			"original": "WPMWidget._graph_gui",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "without a graph, the discard writes the same false again and has no window to destroy"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if Candidate",
+			"original": "Candidate",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "0 and false have no Destroy, and the try drops that error"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if gui_ref",
+			"original": "gui_ref",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "false has no Hide, and the try drops that error"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if gui_ref",
+			"original": "gui_ref",
+			"replacement": "(true)",
+			"occurrence": 2,
+			"reason": "_WPMWidget_HideSurface only asks Hide of it, which false has not, and the try drops that error"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
+			"source": "if gui_ref",
+			"original": "gui_ref",
+			"replacement": "(true)",
+			"occurrence": 4,
+			"reason": "_WPMWidget_HideSurface only asks Hide of it, which false has not, and the try drops that error"
+		}
+	]
+}
