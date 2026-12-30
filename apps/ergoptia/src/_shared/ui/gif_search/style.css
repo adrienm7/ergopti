@@ -86,10 +86,10 @@ main {
 }
 
 /* The words and their button on one line, under what the field is for. */
-#searching {
+.search {
 	grid-template-columns: minmax(0, 1fr) auto;
 }
-#words-label {
+.search label {
 	grid-column: 1 / -1;
 }
 
