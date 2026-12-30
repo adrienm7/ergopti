@@ -202,6 +202,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [x] **Answers of the maintainer, 30 December about 18:45 (multiple choice):** PDFs of Ec0vid and Paul Guerin: a link to their own page, files out; quoted forum and Discord messages: our own words, no names; layout editor on « Tous les OS »: common character with a mark « différent sur Windows »; Turborepo not adopted; our selection tool becomes a reusable package, prepared now, on dev after the folder moves, never delaying 2.0.
 - [ ] **Reusable check runner**: branch `check_runner`, session turborepo-trial; design page first, name to be asked to the maintainer.
 - [ ] **Site, over 78171e805c**: three commits (PDF links, quotes, preview mark), session site.
+- [ ] **The check runner also serves the maintainer's other projects** (asked 30 December about 18:55): a first other repository of theirs (private: name and details stay out of this public repository) gets it on a branch of its own; its merge waits for their yes.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
