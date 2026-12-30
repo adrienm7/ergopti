@@ -101,17 +101,19 @@ script, the page says so and leads to the lists.
 		/* The script writes these: they are in no template. */
 		ol :global(li) {
 			border-block-start: var(--hairline) solid var(--line);
-			padding-block: 1.125rem;
+			padding-block: 0.5rem 1.125rem;
 		}
 
 		ol :global(a) {
+			align-items: center;
+			display: inline-flex;
 			font-size: 1.1875rem;
 			font-weight: 600;
+			min-block-size: var(--target);
 		}
 
 		ol :global(p) {
 			color: var(--muted);
-			margin-block-start: 0.25rem;
 		}
 
 		ol :global(mark) {
