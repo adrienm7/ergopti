@@ -25,6 +25,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { readIncludes } = require('./ahk-includes.cjs');
 const { isDefinition, isMember, isTest, killStates } = require('./ahk-kill-state.cjs');
+const { opensLine } = require('./ahk-syntax.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 const RUNNER = 'run_all.ahk';
@@ -46,6 +47,7 @@ function readNames(source) {
 	const calls = new Set();
 	const effects = new Set();
 	tokens.forEach((token, index) => {
+		// A key named Class is followed by a sign, which every other file writes too.
 		if (token.type !== 'name') return;
 		const name = token.text.toLowerCase();
 		const next = tokens[index + 1]?.text;
@@ -54,9 +56,7 @@ function readNames(source) {
 			if (next === '(') calls.add(name);
 		}
 		const previous = tokens[index - 1];
-		const starts = /^\uFEFF?$/.test(
-			source.slice(source.lastIndexOf('\n', token.start) + 1, token.start)
-		);
+		const starts = opensLine(source, token.start);
 		const named = previous?.line === token.line && /^(?:class|global)$/i.test(previous.text);
 		if (named) defines.add(name);
 		else if (starts && next === ':=') effects.add(name);
@@ -139,7 +139,7 @@ function openRunner(tests, extra = []) {
 			if (wanted.has(file)) return;
 			wanted.add(file);
 			const { uses, defines, includes } = files.get(file);
-			includes.filter((other) => isTest(other) && files.has(other)).forEach(visit);
+			includes.filter(isTest).forEach(visit);
 			for (const name of uses)
 				if (!production.has(name) && !defines.has(name) && owner.has(name)) visit(owner.get(name));
 		};
@@ -149,7 +149,7 @@ function openRunner(tests, extra = []) {
 	const write = (selected) => {
 		const wanted = closure(selected);
 		const handOver = (file, seen) => {
-			if (seen.has(file) || !files.has(file)) return [];
+			if (seen.has(file)) return [];
 			seen.add(file);
 			if (!isTest(file) || wanted.has(file)) return [file];
 			return files.get(file).includes.flatMap((other) => handOver(other, seen));
@@ -161,7 +161,7 @@ function openRunner(tests, extra = []) {
 				const kept = files.get(file).includes.flatMap((test) => handOver(test, seen));
 				return `${lines(kept)}\n${NAMES_MODULE_TESTS}`;
 			}
-			return file && isTest(file) ? lines(handOver(file, new Set())) : null;
+			return isTest(file) ? lines(handOver(file, new Set())) : null;
 		};
 		// From the last one up, so that the earlier offsets still hold.
 		const text = readIncludes(source, RUNNER, tests).reduceRight((made, { start, end, file }) => {

@@ -61,7 +61,7 @@ if (MUTATION_COVERAGE) {
 	Module.registerHooks({
 		load(url, context, next) {
 			const loaded = next(url, context);
-			if (loaded.format === 'module' && loaded.source)
+			if (loaded.format === 'module')
 				loaded.source = Buffer.from(loaded.source).toString('utf8').replace(COVER, NOTE);
 			return loaded;
 		}

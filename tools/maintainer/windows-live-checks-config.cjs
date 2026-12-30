@@ -36,8 +36,7 @@ function flattenToml(value, prefix = '', out = {}) {
  * @returns {Object<string, string>}
  */
 function configSnapshot(session) {
-	const text = session.configText();
-	return text ? flattenToml(parseToml(text)) : {};
+	return flattenToml(parseToml(session.configText()));
 }
 
 /**
