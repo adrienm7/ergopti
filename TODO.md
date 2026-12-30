@@ -112,8 +112,6 @@ in the shared settings: its rows go in a last commit.
       code, needs the Google Play services, which download its model. Android has no API of its own for it.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
-- [ ] **Parity table** (`phone_parity.toml`): rows of `phone_features` with their evidence for clipboard, GIF,
-      sums, dictation, reading aloud, the space before « ? ! : ; » by language, correction by language, country spelling, a letter erased twice, « Masquer les gros mots ».
 - [ ] **Reviews of Reddit, XDA and Android Authority** are missing from `keyboard-reviews.md`: these sites could not
       be read from the cloud.
 

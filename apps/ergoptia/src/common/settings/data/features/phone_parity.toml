@@ -261,8 +261,12 @@ ios = { status = "have", evidence = "ios/core/WordService.swift#WordService" }
 android = { status = "have", evidence = "android/PerApp.java#aids" }
 ios = { status = "cannot", reason = "iOS does not tell a keyboard which application it types in." }
 
+[rules."hotstrings.typography.spaces"]
+android = { status = "have", evidence = 'android/Extras.java#FRENCH = "frenchSpace"' }
+ios = { status = "have", evidence = "ios/core/WordService.swift#func spacing(of before: String)" }
+
 [rules."hotstrings.typography"]
-android = { status = "could", reason = "The typography rules of the computer (apostrophe, guillemets, no-break spaces, ellipsis, dashes) are not applied while typing." }
+android = { status = "could", reason = "The typography rules of the computer (apostrophe, guillemets, ellipsis, dashes) are not applied while typing." }
 ios = { status = "could", reason = "The typography rules of the computer are not applied while typing." }
 
 # ----- AI prediction -----
@@ -941,7 +945,7 @@ ios = { status = "could", reason = "The app could show the releases of the keybo
 
 [rules."sg_actions.speak_selection"]
 android = { status = "have", evidence = "android/Lecture.java#Reads a text aloud" }
-ios = { status = "could", reason = "AVSpeechSynthesizer could read the text before the caret aloud." }
+ios = { status = "have", evidence = "ios/keyboard/Speech.swift#Reads a text aloud" }
 
 [rules."sg_actions.search_web"]
 android = { status = "have", evidence = 'android/Actions.java#"search"' }
@@ -1340,3 +1344,86 @@ ios = { status = "partial", evidence = "ios/core/big/Scan.swift#class Scan", rea
 windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
 macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
 linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."clipboard.history"]
+title = "History of the copies, with what is pinned and what is found in them"
+android = { status = "have", evidence = "android/Clips.java#Clips" }
+ios = { status = "have", evidence = "ios/core/Clips.swift#Clips" }
+windows = { status = "could", reason = "The history is planned on the computers with the same limits; today they only empty the clipboard." }
+macos = { status = "could", reason = "The history is planned on the computers with the same limits; today they only empty the clipboard." }
+linux = { status = "could", reason = "The history is planned on the computers with the same limits; today they only empty the clipboard." }
+
+[phone_features."gifs.search"]
+title = "GIF search, asked for by the user"
+android = { status = "have", evidence = "android/Gifs.java#Gifs" }
+ios = { status = "could", reason = "A search needs full access and the network; nothing of it is written." }
+windows = { status = "could", reason = "The window of the emojis could search GIFs too, only if asked, as that uses the network." }
+macos = { status = "could", reason = "The window of the emojis could search GIFs too, only if asked, as that uses the network." }
+linux = { status = "could", reason = "The window of the emojis could search GIFs too, only if asked, as that uses the network." }
+
+[phone_features."sums.typed"]
+title = "Result of a sum after ="
+computer_path = "hotstrings.typed_sums_enabled"
+android = { status = "have", evidence = 'android/Sum.java#ON = "sums"' }
+ios = { status = "have", evidence = 'ios/core/KeyboardModel.swift#settings.flag("sums")' }
+windows = { status = "have", evidence = "windows/hotstrings/engine/expander/typed_sum.ahk#Types the result of a sum" }
+macos = { status = "have", evidence = "macos/hotstrings/engine/matcher/typed_sums.lua#Types the result of a sum" }
+linux = { status = "have", evidence = "linux/hotstrings/engine/expander/typed_sum.lua#result of a sum" }
+
+[phone_features."dictation"]
+title = "Dictation"
+android = { status = "have", evidence = "android/Dictee.java#SpeechRecognizer" }
+ios = { status = "cannot", reason = "A keyboard may not record; iOS has its own dictation." }
+windows = { status = "could", reason = "The computers have the dictation of their system; none of ours is written." }
+macos = { status = "could", reason = "The computers have the dictation of their system; none of ours is written." }
+linux = { status = "could", reason = "The computers have the dictation of their system; none of ours is written." }
+
+[phone_features."speech.selection"]
+title = "Text read aloud, on the device"
+computer_path = "sg_actions.speak_selection"
+android = { status = "have", evidence = "android/Lecture.java#Reads a text aloud" }
+ios = { status = "have", evidence = "ios/keyboard/Speech.swift#Reads a text aloud" }
+windows = { status = "have", evidence = "windows/gestures/engine/speech_actions.ahk#speak_selection: reading" }
+macos = { status = "have", evidence = "macos/gestures/engine/speech_actions.lua#function M.speak_selection(parent)" }
+linux = { status = "have", evidence = "linux/gestures/engine/desktop_state_actions.lua#speak_selection = function(deps)" }
+
+[phone_features."typography.spaces_by_language"]
+title = "No-break space before ? ! : ; where the text is in French"
+computer_path = "hotstrings.typography.spaces"
+android = { status = "have", evidence = "android/Predictor.java#String apartIn(String before)" }
+ios = { status = "have", evidence = "ios/core/WordService.swift#func spacing(of before: String)" }
+windows = { status = "have", evidence = 'windows/hotstrings/engine/dynamic/typography/typography.ahk#_Typography_Edit("spaces"' }
+macos = { status = "have", evidence = 'computers/hotstrings/engine/dynamic/typography/rules.lua#edit_of("spaces"' }
+linux = { status = "have", evidence = 'computers/hotstrings/engine/dynamic/typography/rules.lua#edit_of("spaces"' }
+
+[phone_features."correction.by_language"]
+title = "Correction turned on or off for each language"
+android = { status = "have", evidence = "android/Predictor.java#wordsFix_" }
+ios = { status = "have", evidence = "ios/core/WordService.swift#wordsFix_" }
+windows = { status = "could", reason = "The computers choose the languages of the dictionary, not which of them correct." }
+macos = { status = "could", reason = "The computers choose the languages of the dictionary, not which of them correct." }
+linux = { status = "could", reason = "The computers choose the languages of the dictionary, not which of them correct." }
+
+[phone_features."words.country"]
+title = "Spelling of one country, for example British or American"
+android = { status = "have", evidence = "android/Region.java#Region" }
+ios = { status = "have", evidence = "ios/core/Region.swift#struct Region" }
+windows = { status = "could", reason = "The lists of the countries are shared; the dictionary of the computers does not read them yet." }
+macos = { status = "could", reason = "The lists of the countries are shared; the dictionary of the computers does not read them yet." }
+linux = { status = "could", reason = "The lists of the countries are shared; the dictionary of the computers does not read them yet." }
+
+[phone_features."correction.erased_twice"]
+title = "A letter erased and typed again twice is meant, and is not corrected"
+android = { status = "have", evidence = "android/Clavier.java#erasures >= INSISTS" }
+ios = { status = "have", evidence = "ios/core/Typist.swift#erased.times >= Typist.insists" }
+windows = { status = "could", reason = "The keyboard could count the letters erased at one place, as Android's does." }
+macos = { status = "could", reason = "The keyboard could count the letters erased at one place, as Android's does." }
+linux = { status = "could", reason = "The keyboard could count the letters erased at one place, as Android's does." }
+
+[phone_features."words.mild"]
+title = "Coarse words neither offered nor written by a correction"
+android = { status = "have", evidence = 'android/Predictor.java#MILD = "wordsMild"' }
+ios = { status = "have", evidence = "ios/core/WordService.swift#wordsMild" }
+windows = { status = "could", reason = "The engine in Lua can hold them back; no setting of the computers asks it yet." }
+macos = { status = "could", reason = "The engine in Lua can hold them back; no setting of the computers asks it yet." }
+linux = { status = "could", reason = "The engine in Lua can hold them back; no setting of the computers asks it yet." }
