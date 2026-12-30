@@ -172,9 +172,6 @@ _MI_StageApps(Args*) => Called("_MI_StageApps", Args*)
 MenuDispatcher_PruneMenu(Args*) => Called("MenuDispatcher_PruneMenu", Args*)
 I18nBuildLanguageMenu(Args*) => Called("I18nBuildLanguageMenu", Args*)
 MenuStartupLifecycleDispatch(Args*) => Called("MenuStartupLifecycleDispatch", Args*)
-WIThreadInMenuMode() => Child.answers.Get("open", false)
-TimerArmOneShotMs(Fn, Delay) => Called("later", Fn.Name, Delay)
-TimingsGet(Section, Key) => Section . "." . Key
 MenuDeferred_Rearm(Args*) => Called("MenuDeferred_Rearm", Args*)
 Ui_MsgBox(Args*) => Called("Ui_MsgBox", Args*)
 IsCategoryGated(Args*) => Called("IsCategoryGated", Args*)
@@ -296,7 +293,7 @@ Settle() {
 	Built := Map(), Tray.staged := 0, TopLevel := [], Rows := Map(), Parents := Map(), SubMenus := Map()
 	UPDATER_LATEST_RELEASE := 0, _DriverReady := false, _DriverInputInitPending := false, MetricsShortcuts := {enabled: true}
 	_LLM_Menu_Loaded := true, _LLM_Menu_InTray := true, _LLM_Menu_Handle := 0, _LLM_Menu := Map("enabled", false)
-	_LangMenuRef := "old language menu", _LangMenuBuildPending := true, _I18nLocale := "fr", _MI_LayoutDeferred := 0, _MI_HotstringsDeferred := 0
+	_LangMenuRef := "old language menu", _LangMenuBuildPending := true, _I18nLocale := "fr", _MI_LayoutDeferred := 0
 	_TrayTitleCache := "old", _FmtCountCache := "old", _I18nSortedLocalesCache := "old"
 	; No translation is loaded: each text is its own key.
 	_I18nCacheLoaded := true, _I18nCacheEnLoaded := true, _I18nCacheFrLoaded := true, _I18nMissWarned := unset
@@ -437,20 +434,6 @@ Case_Hotstrings() {
 		. "`nhotstring_personal_only_apps: _HS_PersonalOnlyAppRows`nhotstring_typed_languages: _HS_TypedLanguageRows"
 		. "`nhotstring_typography_language: TypographyMenuRows`nmagic_key_config: _HS_MagicKeyRows"
 		. "`npreview_bubbles: _HS_PreviewBubbleRows`nword_expanders: _HS_WordExpanderRows", Reaches(Menus.lists), "each list has its rows")
-}
-
-Case_HotstringsAgain() {
-	_MI_HotstringsStale()
-	Expect("", Calls(), "before the tray nothing is built again")
-	_MI_StageHotstrings()
-	Child.calls := []
-	Child.answers["open"] := true
-	_MI_HotstringsStale()
-	Expect("later _MI_HotstringsStale ui.menu_badge_close_poll_ms", Calls(), "an open menu keeps its rows until it closes")
-	Child.calls := []
-	Child.answers["open"] := false
-	_MI_HotstringsStale()
-	Expect("MenuDeferred_Rearm Menu Closure hotstrings_menu", Calls(), "a closed one is built again at its next open")
 }
 
 Case_HotstringGroups() {
@@ -773,7 +756,7 @@ Case_LanguageMenuWithdrawn() {
 Child_Main() {
 	Report := ""
 	for Body in [Case_Root, Case_RootRow, Case_RootFails, Case_RefusedParents, Case_ChangedParent,
-		Case_ParentTick, Case_Layout, Case_LayoutBeforeTheTray, Case_Hotstrings, Case_HotstringsAgain, Case_HotstringGroups,
+		Case_ParentTick, Case_Layout, Case_LayoutBeforeTheTray, Case_Hotstrings, Case_HotstringGroups,
 		Case_Ai, Case_LentAiMenu, Case_Agent, Case_KeyboardCore, Case_WindowRows, Case_LifecycleRows,
 		Case_Configuration, Case_About, Case_UpdateRows, Case_LocalUpdateRows, Case_UpdateChoices,
 		Case_Debug, Case_PersonalParts, Case_LanguageMenu, Case_LanguageMenuRefused,

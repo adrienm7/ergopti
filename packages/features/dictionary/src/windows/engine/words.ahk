@@ -521,7 +521,7 @@ WordsOwner_ForDriver(DataDir, DataFiles) {
 		FetchFn: WordFiles_Fetch,
 		LaterFn: WordFiles_Later,
 		LocalesFn: NativeSystemLanguages,
-		ChangedFn: _MI_HotstringsStale
+		ChangedFn: () => MenuDeferred_Stale("hotstrings_menu")
 	})
 }
 

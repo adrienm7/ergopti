@@ -26,6 +26,8 @@ global MENU_POPULATION_BATCH_ROWS := 16
 ; and reach the tray through the updater's bare initMenu, and a child whose owner
 ; went with that build would show its placeholder for ever.
 global _MenuDeferredChildren := Map()
+; The latest submenu published for each list id and its builder (MenuDeferred_Stale).
+global _MenuDeferredLatest := Map()
 ; The probe of the deferred build in progress, or 0. A cold CI boot spent about
 ; 200 million more thread cycles on one deferred build than a warm one, on
 ; whichever list it fell (run 44931338249), and no local boot reproduced it: the
@@ -51,12 +53,13 @@ class MenuPopulationReentryError extends Error {
  * @returns {Menu} The published child.
  */
 MenuDeferred_Create(BuildFn, ListId) {
-	global _MenuDeferredChildren
+	global _MenuDeferredChildren, _MenuDeferredLatest
 	if !HasMethod(BuildFn, "Call")
 		throw TypeError("A deferred submenu requires a builder")
 	Child := Menu()
 	_MenuDeferred_AddPlaceholder(Child)
 	_MenuDeferredChildren[Child.Handle] := { MenuObj: Child, BuildFn: BuildFn, ListId: ListId, Busy: false }
+	_MenuDeferredLatest[ListId] := { MenuObj: Child, BuildFn: BuildFn }
 	return Child
 }
 
@@ -82,6 +85,27 @@ MenuDeferred_Rearm(MenuObj, BuildFn, ListId) {
 	_MenuDeferred_AddPlaceholder(MenuObj)
 	_MenuDeferredChildren[MenuObj.Handle] := { MenuObj: MenuObj, BuildFn: BuildFn, ListId: ListId, Busy: false }
 	return true
+}
+
+/**
+ * Says that what one submenu shows has changed: it is built again at its next
+ * open. A rebuild of the whole tray for the rows of one submenu cost a quarter
+ * of a second of each start. An open menu keeps its rows until it closes.
+ * @param {String} ListId The list id it was published under.
+ * @param {Func} IsOpenFn Whether this script shows a menu now.
+ * @param {Func} LaterFn LaterFn(Fn, DelayMs) calls once, later.
+ * @returns {Boolean} True when the submenu will build again at its next open.
+ */
+MenuDeferred_Stale(ListId, IsOpenFn := WIThreadInMenuMode, LaterFn := TimerArmOneShotMs) {
+	global _MenuDeferredLatest
+	if !_MenuDeferredLatest.Has(ListId)
+		return false
+	if IsOpenFn.Call() {
+		LaterFn.Call(() => MenuDeferred_Stale(ListId, IsOpenFn, LaterFn), TimingsGet("ui", "menu_badge_close_poll_ms"))
+		return false
+	}
+	Latest := _MenuDeferredLatest[ListId]
+	return MenuDeferred_Rearm(Latest.MenuObj, Latest.BuildFn, ListId)
 }
 
 /**

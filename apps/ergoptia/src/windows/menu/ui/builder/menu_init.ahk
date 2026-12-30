@@ -365,7 +365,6 @@ _MI_StageKeyboardMap() {
 ; personal tree, extensions). The switch is the manifest's hotstrings_toggle
 ; row: the Hotstrings master gate, which leaves every category as it is.
 _MI_StageHotstrings() {
-	global _MI_HotstringsDeferred
 	Receiver := MenuRenderer_GroupReceiver("top_level", "hotstrings")
 	if !Receiver
 		throw Error("The declared hotstrings feature parent was refused before native construction.")
@@ -469,32 +468,13 @@ _MI_StageHotstrings() {
 		"hotstrings_typography", (*) => MenuRenderer_Build("hotstrings_typography_group", "Hotstrings", _HotDynHandlers, "", _HotListProviders),
 	)
 	BootProfile_Mark("MENU/initMenu: pre-hotstrings render")
-	HotstringsBuild := (Target) => MenuRenderer_Build("hotstrings_menu", "Hotstrings", _HotDynHandlers, _HotGroupBuilders, _HotListProviders, _HotCommands, _HotGetters, Target)
-	HotstringsMenu := MenuDeferOrBuild(HotstringsBuild, "hotstrings_menu")
-	_MI_HotstringsDeferred := Map("menu", HotstringsMenu, "build", HotstringsBuild)
+	HotstringsMenu := MenuDeferOrBuild((Target) => MenuRenderer_Build("hotstrings_menu", "Hotstrings", _HotDynHandlers, _HotGroupBuilders, _HotListProviders, _HotCommands, _HotGetters, Target), "hotstrings_menu")
 	BootProfile_Mark("MENU/initMenu: hotstrings menu rendered")
 
 	HotstringsTotal := _HS_ComputeGrandTotal()
 	_MI_StageDeclaredFeature(Receiver, HotstringsMenu, Map("hotstrings_enabled", () => HotstringsAllEnabled,
 		"hotstrings_parent_total", () => HotstringsTotal, "hotstrings_parent_count_present", () => true), true)
 	BootProfile_Mark("MENU/initMenu: hotstrings grandtotal+added")
-}
-
-; The Hotstrings submenu of the live tray and its builder, for _MI_HotstringsStale.
-global _MI_HotstringsDeferred := 0
-
-; Builds the live Hotstrings submenu again at its next open: the dictionary tells
-; it which languages wait for their words, at every start and at every download.
-; A rebuild of the whole tray for that one row cost a quarter of a second of the
-; start. An open menu is left as it is until it closes.
-_MI_HotstringsStale() {
-	global _MI_HotstringsDeferred
-	if !(_MI_HotstringsDeferred is Map)
-		return
-	if WIThreadInMenuMode()
-		TimerArmOneShotMs(_MI_HotstringsStale, TimingsGet("ui", "menu_badge_close_poll_ms"))
-	else
-		MenuDeferred_Rearm(_MI_HotstringsDeferred["menu"], _MI_HotstringsDeferred["build"], "hotstrings_menu")
 }
 
 
