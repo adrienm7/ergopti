@@ -38,6 +38,8 @@ _LMIN_Resolve() {
 			AssertEqual(Row[2], LLM_ResolveOllamaTag(Row[1]), "tag of <" . Row[1] . ">")
 		_LMCT_WithSink(Lines, () => (LLM_ResolveOllamaTag("Qwen 4B"), LLM_IsModelInstalled("nothing")))
 		AssertEqual(0, Lines.Length, "a known name, or a menu row, warns of nothing")
+		_LMCT_WithSink(Lines, () => LLM_ResolveOllamaTag(""))
+		AssertEqual(0, Lines.Length, "no model chosen is no unknown model")
 		_LMCT_WithSink(Lines, () => LLM_ResolveOllamaTag("nothing"))
 		AssertEqual(1, Lines.Length, "a request for an unknown model says so")
 		AssertContains(Lines[1], "Unknown model 'nothing'")
@@ -56,6 +58,8 @@ _LMIN_Installed() {
 		AssertEqual(false, LLM_IsModelInstalled(""))
 	}
 	_LMCT_WithCatalogue(_LMIN_Catalogue(), () => AssertEqual(false, LLM_IsModelInstalled("Qwen 4B")))
+	_LMCT_WithCatalogue(_LMIN_Catalogue(), () => AssertEqual(false, LLM_IsModelInstalled(""),
+		"a nameless row of the list installs no model"), ["other", ""])
 }
 Test("installed models: a model is installed when its tag is listed", _LMIN_Installed)
 
@@ -86,6 +90,7 @@ _LMIN_Pick() {
 		["Bare", ["z", "qwen3:4b", "alpha:1b"], "Alpha", "else the first installed one of the catalogue"],
 		["Bare", ["z", "y"], "z", "else the first installed tag"],
 		["Bare", [], "", "else none"],
+		["mutated", ["z", "mutated"], "mutated", "a default the catalogue lacks counts when installed"],
 		["", ["qwen3:4b"], "Qwen 4B", "an empty default is no choice"],
 	]
 		_LMIN_WithDefault(Row[1], _LMCT_WithCatalogue.Bind(_LMIN_Catalogue(), Picks.Bind(Row[3], Row[4]), Row[2]))

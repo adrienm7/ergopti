@@ -184,5 +184,17 @@ Case_GraphAlone() {
 	Same("graph alone, graph alone, graph := alone, rebuild", Calls())
 }
 
+; Someone shows the widget again while the graph's change hides it.
+Case_GraphOvertaken() {
+	Child.answers["hide"] := (*) => (WPMWidget._visibility_revision += 1, WPMWidget._visibility_revision - 1)
+	Earlier := {window: Surface("earlier"), hwnd: 0, closing: false}
+	_METWpmRetiredSurfaces.pending := [Earlier]
+	WPMWidget._gui := Pill := Surface("pill")
+	Same(true, _ToggleWpmWidgetGraph())
+	Same("hide, rebuild", Calls(), "the newer showing owns every surface, and what waited to go still waits")
+	Same(true, WPMWidget._gui == Pill)
+	Same(1, _METWpmRetiredSurfaces.pending.Length)
+}
+
 Child_RunCases(Reset, Case_BrokenSteps, Case_RefusedSwitch, Case_PickerReceipt, Case_Claimed, Case_HandleGivenAway, Case_GraphRecords,
-	Case_GraphAlone)
+	Case_GraphAlone, Case_GraphOvertaken)

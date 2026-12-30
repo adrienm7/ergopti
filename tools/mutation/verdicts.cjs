@@ -53,6 +53,17 @@ function doubtful({ state, tests, confirmed }, unsteady) {
 	return state === 'timeout' || tests.some(([test]) => unsteady.has(test.split('#')[0]));
 }
 
+/** What names the verdict of a mutant in the cache of its configuration. */
+const identify = (name, { file, hash, start, end, replacement }) =>
+	`${name}:${file}:${hash}:${start}:${end}:${replacement}`;
+
+/** Whether a lane keeps no kill a second run did not confirm. */
+const confirms = (lane) => Boolean(lane.confirmations || lane.proveKill);
+
+/** Whether a kept kill was believed before its lane confirmed each: a lane that proves them always replayed a time limit. */
+const isAlleged = (lane, { state, confirmed }) =>
+	confirms(lane) && !confirmed && (lane.confirmations ? DEAD : ['killed']).includes(state);
+
 /**
  * Reuses the verdicts still valid and returns the mutants left to run.
  * @param {boolean} [rejudgeUnnamed] Whether a kept kill never confirmed is run
@@ -63,7 +74,7 @@ function doubtful({ state, tests, confirmed }, unsteady) {
 function pending(name, lane, mutants, cache, rejudgeUnnamed = false, unsteady = null) {
 	const todo = [];
 	const unnamed = rejudgeUnnamed && lane.namesKillers;
-	const unproven = unsteady && lane.confirms;
+	const unproven = unsteady && lane.confirmations;
 	/** Whether the run was asked to judge a kept verdict again. */
 	const asked = (known, killStateOf) =>
 		(unnamed && unconfirmed(known, killStateOf)) || (unproven && doubtful(known, unsteady));
@@ -71,7 +82,7 @@ function pending(name, lane, mutants, cache, rejudgeUnnamed = false, unsteady = 
 		const settled = mutant.settled || DEAD.includes(mutant.state);
 		if (!mutant.lanes.includes(name) || settled) continue;
 		const tests = lane.select(mutant.paths, mutant);
-		const id = `${name}:${mutant.file}:${mutant.hash}:${mutant.start}:${mutant.end}:${mutant.replacement}`;
+		const id = identify(name, mutant);
 		const known = cache.get(id);
 		const killStateOf = lane.killStateOf ? (file) => lane.killStateOf(file) : () => undefined;
 		const again = known && asked(known, killStateOf);
@@ -81,7 +92,7 @@ function pending(name, lane, mutants, cache, rejudgeUnnamed = false, unsteady = 
 				tests,
 				kept: true,
 				killer: known.killer,
-				alleged: Boolean(lane.confirms) && DEAD.includes(known.state) && !known.confirmed
+				alleged: isAlleged(lane, known)
 			});
 		else if (tests.length > 0) todo.push({ mutant, tests, id });
 		else mutant.state = mutant.state || 'uncovered';
@@ -110,4 +121,4 @@ function cappedByFile(mutants) {
 	];
 }
 
-module.exports = { cappedByFile, DEAD, holds, OTHER_SYSTEM, pending };
+module.exports = { cappedByFile, confirms, DEAD, holds, identify, OTHER_SYSTEM, pending };

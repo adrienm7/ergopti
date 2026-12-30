@@ -179,6 +179,10 @@ _LNQR_PeekArgumentsCase() {
 	AssertEqual(0, State.Calls.Length, "no invalid request reaches the native queue")
 	AssertEqual(0, LLM_NavEventOwner_PeekTerminalRoute(1, 0, Port), "the first token and index are valid")
 	AssertEqual(1, State.Calls.Length)
+	Lent := []
+	LLM_NavEventOwner_PeekTerminalRoute(1, 0, Map("peek_terminal_route", (Token, Index, Receipt) => (Lent.Push(Receipt), 4)))
+	Loop 184
+		AssertEqual(0, NumGet(Lent[1], A_Index - 1, "UChar"), "the queue is lent a blank receipt, byte " . A_Index)
 }
 Test("terminal route peek: a positive token and a zero-based index", _LNQR_PeekArgumentsCase)
 

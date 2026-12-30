@@ -197,6 +197,38 @@ function M.split_assignment(line)
 	return nil
 end
 
+--- What the first line of a value leaves open. Only a value that opens with a
+--- bracket or a brace has brackets to close: in a bare one, as `a[`, they are
+--- characters of its text, which ends with the line.
+--- @param value string Trimmed value spelling, comment included or not.
+--- @return number depth Nesting depth left open.
+--- @return string|nil multiline_quote Triple-quote delimiter left open.
+--- @return number|nil comment_offset Index of the comment in the value.
+function M.open_value(value)
+	local depth, multiline_quote, comment_offset = M.advance(value, 0, nil)
+	-- Most values leave nothing open: a catalogue holds thousands of entries.
+	if depth > 0 and multiline_quote == nil and not value:find("^[%[{]") then depth = 0 end
+	return depth, multiline_quote, comment_offset
+end
+
+--- Splits the first line of an assignment and says what its value leaves open.
+--- @param line string One trimmed physical line.
+--- @return string|nil key Trimmed key spelling, nil when the line has no equals sign.
+--- @return string|nil value Trimmed value spelling.
+--- @return number depth Nesting depth left open.
+--- @return string|nil multiline_quote Triple-quote delimiter left open.
+--- @return number|nil comment_offset Index in the line of the comment after the value.
+function M.open_assignment(line)
+	local key, value = M.split_assignment(line)
+	if not key then return nil, nil, 0 end
+	local depth, multiline_quote, comment_offset = M.open_value(value)
+	-- An equals sign in a comment assigns nothing, so nothing stays open.
+	if (depth > 0 or multiline_quote ~= nil) and not M.split_assignment(M.without_comment(line)) then
+		depth, multiline_quote = 0, nil
+	end
+	return key, value, depth, multiline_quote, comment_offset and #line - #value + comment_offset
+end
+
 --- The text of a one-line value without its trailing comment.
 --- @param text string One complete value, as a record holds it.
 --- @return string value
@@ -237,6 +269,15 @@ local function parse_header(trimmed)
 	return header
 end
 
+--- The path of an array of tables, read as the decoder reads it: quoted segments
+--- decoded, whatever grammar the headers of the scan are named with.
+--- @param trimmed string The trimmed header line, starting with "[[".
+--- @return table|nil segments
+local function array_path(trimmed)
+	local name = M.without_comment(trimmed):match("^%[%[(.-)%]%]$")
+	return name and KeyPath.parse(trim(name))
+end
+
 --- Whether prefix is a leading run of segments.
 --- @param segments table
 --- @param prefix table
@@ -271,6 +312,10 @@ scan_source = function(source, quoted)
 	local options = quoted and { quoted_headers = true } or nil
 	local lines = split_lines(source)
 	local headers, records = {}, {}
+	-- Anything under an array of tables attaches to its latest element; the
+	-- text alone cannot name that element, so none of it is addressable. The
+	-- array owns it however its name is spelled, quoted segments included.
+	local array_prefixes = {}
 	local current = nil
 	local open = nil
 	local depth, multiline_quote = 0, nil
@@ -288,8 +333,12 @@ scan_source = function(source, quoted)
 				current.section = current.segments and (options and options.quoted_headers
 					and KeyPath.render(current.segments) or table.concat(current.segments, ".")) or nil
 				headers[#headers + 1] = current
+				if current.array then array_prefixes[#array_prefixes + 1] = array_path(trimmed) end
 			elseif trimmed ~= "" and trimmed:sub(1, 1) ~= "#" then
-				local key_text, value_text = M.split_assignment(trimmed)
+				-- Without an equals sign there is no value to leave open: the decoder
+				-- passes over such a line, and it must not refuse every later change.
+				local key_text, value_text
+				key_text, value_text, depth, multiline_quote = M.open_assignment(trimmed)
 				open = {
 					first = index,
 					last = index,
@@ -299,9 +348,6 @@ scan_source = function(source, quoted)
 					value_parts = { value_text or "" },
 				}
 				records[#records + 1] = open
-				-- Without an equals sign there is no value to leave open: the decoder
-				-- passes over such a line, and it must not refuse every later change.
-				if key_text then depth, multiline_quote = M.advance(raw, 0, nil) end
 			end
 		end
 	end
@@ -309,12 +355,6 @@ scan_source = function(source, quoted)
 		return nil, "unterminated TOML assignment"
 	end
 
-	-- Anything under an array of tables attaches to its latest element; the
-	-- text alone cannot name that element, so none of it is addressable.
-	local array_prefixes = {}
-	for _, header in ipairs(headers) do
-		if header.array and header.segments then array_prefixes[#array_prefixes + 1] = header.segments end
-	end
 	for _, record in ipairs(records) do
 		local header = record.header
 		local table_owned = header ~= nil and header.segments ~= nil and not header.array

@@ -165,7 +165,8 @@ _LXO_SuppressionReasons() {
 			Seen := _LXO_Suppression(World, Row[1], Row[2])
 			AssertTrue(Seen.Suppressed == Row[3], "suppression case " . Index)
 			AssertEqual(Row[4], Seen.Probes, "focus probes of case " . Index)
-			AssertEqual(Row[5] == "" ? 0 : 1, World.Lines.Length, "log lines of case " . Index)
+			; Another part of the driver may write meanwhile: only the engine's lines count.
+			AssertEqual(Row[5] == "" ? 0 : 1, World.Logged("] [LLM] "), "log lines of case " . Index)
 			if (Row[5] != "")
 				AssertEqual(1, World.Logged(Row[5]), "the reason of case " . Index)
 		}

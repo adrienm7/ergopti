@@ -134,7 +134,9 @@ _RRE_SharedBudget() {
 	_LRB_Run(_Exchanges)
 	_Body(Fx) {
 		global _LLM_Remote_Async
-		AssertEqual(20000, _LLM_Remote_Async[_LRL_PostBody(Fx, _LRL_Resolved())]["timeout_ms"], "a body without a budget")
+		Entry := _LLM_Remote_Async[_LRL_PostBody(Fx, _LRL_Resolved())]
+		AssertEqual(20000, Entry["timeout_ms"], "a body without a budget")
+		AssertEqual("", Entry["kind"], "nor a kind a cancel could spare")
 	}
 	_Exchanges(Fx) {
 		Nothing := (*) => 0
@@ -142,8 +144,10 @@ _RRE_SharedBudget() {
 		LLM_RemoteBackboardChat_Async(_LRB_Resolved("another key"), "s", "t", Nothing, Nothing)
 		LLM_RemoteDecisions_Async(_LRL_Resolved("decisions"), "S", Map("q", Map("type", "choice", "instructions", "I")), Nothing, Nothing)
 		AssertEqual(3, Fx.Posts.Length)
-		for Post in Fx.Posts
+		for Post in Fx.Posts {
 			AssertEqual(0, Post.TimeoutMs, "post " . A_Index . " leaves the budget to the transport")
+			AssertEqual("", Post.Kind, "post " . A_Index . " has no kind a cancel could spare")
+		}
 	}
 }
 Test("remote edge: a request that names no budget has the shared one", _RRE_SharedBudget)
