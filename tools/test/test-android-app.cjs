@@ -15,6 +15,8 @@
  *    could fail.
  * 3. JaCoCo watched the keyboard's package alone: every line of the word engine
  *    counted as untested, whatever ran it.
+ * 4. A run cut by a full disk left a record JaCoCo then added to: every later report stopped
+ *    on it, until someone deleted the file by hand.
  * ==============================================================================
  */
 
@@ -36,7 +38,7 @@ const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const TOOLS = repoPaths.abs('ergoptia.android', 'tools');
 const { LOCK } = require(path.join(TOOLS, 'libraries.cjs'));
-const { byClass, ending, fallen, measured, raised, readQueue } = require(
+const { byClass, dropRecords, ending, fallen, measured, raised, readQueue } = require(
 	path.join(TOOLS, 'run-tests.cjs')
 );
 const Lint = require(path.join(TOOLS, 'lint-app.cjs'));
@@ -403,7 +405,26 @@ function checkQueue() {
 	}
 }
 
+/** A run reads its own records alone, and deletes nothing else. */
+function checkRecords() {
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-android-records-'));
+	try {
+		const kept = ['coverage.csv', 'coverage-notes.exec', 'raw.apk'];
+		const records = ['coverage-engine.exec', 'coverage-suites-1.exec', 'coverage-suites-12.exec'];
+		for (const name of [...kept, ...records]) fs.writeFileSync(path.join(folder, name), 'cut');
+		dropRecords(folder);
+		assert.deepEqual(fs.readdirSync(folder).sort(), kept.sort());
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+	const runner = fs.readFileSync(path.join(TOOLS, 'run-tests.cjs'), 'utf8');
+	const body = runner.slice(runner.indexOf('async function runSuites('));
+	const dropped = body.indexOf('dropRecords(OUT)');
+	assert.ok(dropped > 0 && dropped < body.indexOf('beside('), 'dropped before a suite writes one');
+}
+
 checkCoverage();
+checkRecords();
 checkQueue();
 checkScope();
 checkPlan();

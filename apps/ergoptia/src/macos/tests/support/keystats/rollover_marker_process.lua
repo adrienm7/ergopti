@@ -334,5 +334,6 @@ return function()
 		result.cleanup, result.errors, result.warnings = cleanup, errors, warnings
 		assert(io.stdout:write(Json.encode(result) .. "\n")); assert(io.stdout:flush())
 	end)
-
+	-- An explicit exit is when a mutation run writes what this process covered
+	os.exit(true, true)
 end

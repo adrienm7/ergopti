@@ -42,19 +42,20 @@ function M.tool(checkout, relative)
 	return checkout .. "/" .. RepoPaths.ids.tools .. "/" .. relative
 end
 
--- The driver's engine puts « <driver>/../<shared> » in front of package.path, so
--- a harness first required after it knows itself by that path.
-local function without_parent_steps(path)
-	local folded, count = path, 1
-	while count > 0 do folded, count = folded:gsub("/[^/]+/%.%./", "/", 1) end
-	return folded
+-- The path of this file without « /../ » nor a doubled slash: a test that ran before
+-- can have left a search path that reaches the shared tree through its driver.
+local function own_path()
+	local path = debug.getinfo(1, "S").source:gsub("^@", ""):gsub("/+", "/")
+	local climbs
+	repeat path, climbs = path:gsub("/[^/]+/%.%./", "/", 1) until climbs == 0
+	return path
 end
 
 local PATH_TABLE = "manifest/_generated/paths.lua"
 
 -- The checkout this harness runs from.
 local function own_checkout()
-	local own = without_parent_steps((debug.getinfo(1, "S").source:gsub("^@", "")))
+	local own = own_path()
 	local shared = "/" .. RepoPaths.ids["ergoptia.shared"] .. "/"
 	return own:sub(1, assert(own:find(shared, 1, true), "the harness lives in the shared tree"))
 end

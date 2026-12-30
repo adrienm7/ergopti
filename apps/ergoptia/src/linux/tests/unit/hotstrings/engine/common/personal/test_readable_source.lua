@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 local Reader = require("core.text.engine.toml_codec.reader")
-local Readable = require("hotstrings.engine.catalogue.readable_source")
+local Readable = require("hotstrings.engine.catalogue.readable_lines")
 
 local ENTRIES = 1000
 

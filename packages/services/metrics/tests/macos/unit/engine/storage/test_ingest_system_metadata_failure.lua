@@ -65,7 +65,7 @@ local function child()
  print(json.encode({kind='done',first_ok=first_ok,first_result=first_result,first_offset=first_offset,first_id=first_id,
   first_rows=first_rows,retry_ok=retry_ok,stored=stored,suggestions=suggestions,replayed=replayed,final_offset=final_offset,final_id=final_id}))
 end
-if arg and arg[0] and arg[0]:match('test_ingest_system_metadata_failure%.lua$') then child(); return end
+if arg and arg[0] and arg[0]:match('test_ingest_system_metadata_failure%.lua$') then child(); os.exit(true, true) end
 local helpers = require('tests.helpers')
 local quote = require('core.text.engine.utils_core').shell_quote
 local source = assert(debug.getinfo(1, 'S').source):gsub('^@', '')

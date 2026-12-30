@@ -73,7 +73,7 @@ function childReporter(name) {
 		`class ${name} {`,
 		'\tstatic Seen := Map()',
 		'\tstatic Reach(Id) {',
-		`\t\tif this.Seen.Has(Id) || ${TOLD}.Log == ""`,
+		'\t\tif this.Seen.Has(Id)',
 		'\t\t\treturn',
 		'\t\tthis.Seen[Id] := true',
 		`\t\tMutationLog := ${TOLD}.Log . "${CHILD_LOG}" . A_ScriptHwnd, MutationLast := A_LastError`,

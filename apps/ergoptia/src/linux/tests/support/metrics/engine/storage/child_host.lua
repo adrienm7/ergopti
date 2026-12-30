@@ -43,9 +43,16 @@ local function alive(pid)
 	return state ~= "Z" and state ~= "X"
 end
 
---- Whether the process is gone altogether: a zombie has not been waited for.
+--- Whether a child of this process was waited for. One that was not, alive or a zombie,
+--- is still this process's child; the system gives the number of one that was to the next
+--- program anybody starts, so that the number exists tells nothing.
 local function reaped(pid)
-	return require("luv").fs_stat("/proc/" .. pid) == nil
+	local file = io.open("/proc/" .. pid .. "/stat", "r")
+	if not file then return true end
+	-- The process may end between the opening and the reading.
+	local parent = (file:read("*a") or ""):match("^.*%)%s+%a%s+(%d+)")
+	file:close()
+	return tonumber(parent) ~= require("luv").os_getpid()
 end
 
 local function descriptors()

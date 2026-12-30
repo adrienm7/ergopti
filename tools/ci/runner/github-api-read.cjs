@@ -61,7 +61,8 @@ async function retryServerErrors(read, delays = SERVER_RETRY_DELAYS_MS) {
 
 /**
  * Fetches one GitHub API route, repeating it only after a server error or a
- * dropped connection (fetch rejects without a status).
+ * dropped connection (fetch rejects without a status, or the answer stops
+ * before its end).
  * @param {string} route API route, appended to GITHUB_API_URL.
  * @param {object} [ports] Seams for the tests.
  * @param {typeof fetch} [ports.fetch] The fetch to call.
@@ -87,8 +88,15 @@ async function fetchGitHubApi(route, ports = {}) {
 		} catch (error) {
 			detail = 'connection failed: ' + error.message;
 		}
-		if (response && response.ok) return response.json();
-		if (response && response.status < 500)
+		// The body comes after the status: a connection cut in between is transient too.
+		if (response && response.ok) {
+			try {
+				return await response.json();
+			} catch (error) {
+				detail = 'answer cut short: ' + error.message;
+			}
+		}
+		if (response && !detail && response.status < 500)
 			throw new Error('GitHub API ' + route + ' answered ' + response.status);
 		detail = detail || 'answered ' + response.status;
 		if (attempt >= delays.length) throw new Error('GitHub API ' + route + ' ' + detail);

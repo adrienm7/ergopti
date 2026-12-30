@@ -695,7 +695,7 @@ _LAGNN_Run(Position) {
 			while !FileExist(Root . "\ready") && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS
 				Sleep(10)
 			AssertTrue(FileExist(Root . "\ready") != "", "SETUP: the actual tool script must run and report readiness")
-			Identity := StrSplit(FSReadUtf8Exact(Root . "\ready"), "|")
+			Identity := StrSplit(TestAwaitChildReceiptUtf8(Root . "\ready", () => false), "|")
 			AssertEqual(2, Identity.Length, "SETUP: complete native tool identity receipt")
 			AssertEqual(State.Pid, Integer(Identity[1]), "SETUP: returned PID and actual child PID agree")
 			Times := Buffer(32, 0)
@@ -830,7 +830,7 @@ _LAGICS_Run(DoSecond) {
 		AssertTrue(InStr(TargetDir, Root . "\ergopti_agent_") == 1, "SETUP: actual owner used the private proof root")
 		Joined := false
 		AssertTrue(_LAGICS_Wait(Root . "\ready"), "SETUP: reader reaches its pre-open barrier")
-		AssertEqual(State["pid"], Integer(FSReadUtf8Exact(Root . "\ready")), "SETUP: ready belongs to the owned reader")
+		AssertEqual(State["pid"], Integer(TestAwaitChildReceiptUtf8(Root . "\ready", () => false)), "SETUP: ready belongs to the owned reader")
 		Expected := FSReadUtf8Exact(State["target"])
 		AssertTrue(Expected is String && InStr(Expected, "BEGIN:VCALENDAR"), "SETUP: exact real ICS exists before second action")
 		if DoSecond {
@@ -841,7 +841,7 @@ _LAGICS_Run(DoSecond) {
 		ExistsBeforeRelease := FileExist(State["target"]) != ""
 		AssertTrue(FSWriteCreateDurable(Root . "\release", "release"), "SETUP: release only the owned reader")
 		AssertTrue(_LAGICS_Wait(Root . "\result"), "SETUP: reader publishes its exact file result")
-		Outcome := FSReadUtf8Exact(Root . "\result")
+		Outcome := TestAwaitChildReceiptUtf8(Root . "\result", () => false)
 		Start := A_TickCount
 		while !State["done"] && TickElapsed(Start) < TEST_NATIVE_SETTLE_TIMEOUT_MS {
 			_SR_TreePoll()

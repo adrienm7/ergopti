@@ -9,6 +9,8 @@
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
+
+#Include %A_ScriptDir%/support/core/timers_due.ahk
 #Include api_entries_support.ahk
 
 
@@ -254,7 +256,15 @@ _APIENT_ProgressWindow() {
 		global _LLM_Menu_ApiTestProgress, LLM_API_TEST_TIMEOUT_MS
 		AssertEqual(120000, LLM_API_TEST_TIMEOUT_MS, "a cold model gets two minutes")
 		Owner := LLM_AuxBegin("api_test:e"), Before := A_TickCount
-		AssertEqual(true, _LLM_Menu_ApiTestProgressShow("e", "Entry", Owner))
+		Texts := []
+		; The pulse writes the seconds: the first words are read before it runs.
+		AssertEqual(true, TestTimersHeld(ShowFirst))
+		ShowFirst() {
+			Shown := _LLM_Menu_ApiTestProgressShow("e", "Entry", Owner)
+			for Control in Windows[1].Controls
+				Texts.Push(Control.Text)
+			return Shown
+		}
 		State := _LLM_Menu_ApiTestProgress
 		AssertEqual("e", State["entry"])
 		AssertEqual("Entry", State["name"])
@@ -277,7 +287,7 @@ _APIENT_ProgressWindow() {
 		for Index, Row in Expected {
 			AssertEqual(Row[1], Window.Controls[Index].Kind)
 			AssertEqual(Row[2], Window.Controls[Index].Options)
-			AssertEqual(Row[3], Window.Controls[Index].Text)
+			AssertEqual(Row[3], Texts[Index])
 		}
 		AssertTrue(State["label"] == Window.Controls[1] && State["bar"] == Window.Controls[2])
 

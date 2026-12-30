@@ -92,15 +92,16 @@ function load(relative, { stubs = {}, process: proc, isMain = false, globals = {
 }
 
 /**
- * Waits until a condition holds, a few milliseconds at a time.
+ * Waits until a condition holds, a turn of the event loop at a time. The turns are
+ * counted, not the time: what is awaited runs in this process, so a machine too busy
+ * to run it does not run these turns either.
  * @param {() => boolean} ready
- * @param {number} [limit] Longest wait in ms.
+ * @param {number} [turns] Most turns waited.
  * @returns {Promise<void>}
  */
-async function until(ready, limit = 1000) {
-	const end = Date.now() + limit;
-	while (!ready()) {
-		if (Date.now() > end) throw new Error('The awaited condition never held.');
+async function until(ready, turns = 500) {
+	for (let turn = 0; !ready(); turn++) {
+		if (turn >= turns) throw new Error('The awaited condition never held.');
 		await new Promise((resolve) => setTimeout(resolve, 2));
 	}
 }

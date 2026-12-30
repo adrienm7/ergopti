@@ -636,7 +636,7 @@
 		},
 		{
 			"id": "managed-worker-steps",
-			"ordinal": 1341,
+			"ordinal": 1342,
 			"name": "a Windows network worker notes each step with its time, and nothing of the request",
 			"cmd": "node",
 			"args": ["tools/test/test-managed-worker-steps.cjs"],
