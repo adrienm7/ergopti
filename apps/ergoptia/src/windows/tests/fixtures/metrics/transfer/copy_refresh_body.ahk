@@ -75,6 +75,7 @@ Case_OwnFile() {
 	Folder := Ready()
 	Put(Ledger("own"), "purged"), Put(Ledger("earlier"), "newer")
 	Same(true, KL_Backup_Purged("own"))
+	Same("1 0", KLBackup.purges . " " . KLBackup.refreshed_at, "one purge, to try at once")
 	Same("", Refreshed(Folder))
 	Same("old purged", Copied("earlier") . " " . Copied("own"))
 	Same("info Keystats The statistics copy no longer holds what the purge deleted.", Logs())
@@ -86,6 +87,24 @@ Case_NoLedger() {
 	KL_Backup_Purged("own")
 	Same(NOTICE, Refreshed(Folder))
 	Same(STALE . "metrics/vault.key: this computer has no ledger.", Logs())
+}
+
+; The folder is changed while the ledger is listed.
+Case_OtherFolder() {
+	Folder := Ready()
+	KL_Backup_Purged("own")
+	Child.answers["enter"] := () => KL_Backup_SetFolder(HOME . "\other")
+	Same("", Refreshed(Folder))
+	Same("0 own", KLBackup.refreshed_at . " " . KLBackup.state["purge_due"], "the new folder is owed the refresh at once")
+}
+
+; A copy adds files unless it is told to replace only.
+Case_Steps() {
+	Folder := Ready(), Copied := []
+	DirCreate(HOME . "\new"), Put(HOME . "\source", "text")
+	Same("", _KL_Backup_Copy(HOME . "\new", () => [[HOME . "\source", "x/file", -1]], Copied))
+	Same("text 1", Read(HOME . "\new\x\file") . " " . Copied.Length)
+	Same(-1, _KL_Backup_AllFiles(Folder, HOME . "\own")[1][3], "the whole key")
 }
 
 ; A drive that is away can leave an empty folder at its place.
@@ -153,5 +172,5 @@ Case_CutImports() {
 	Same("remove .day.importing", Calls(), "another computer may still be importing")
 }
 
-Child_RunCases(Start, Case_Untouched, Case_NothingDue, Case_OwnFile, Case_NoLedger, Case_EmptyFolder, Case_ToldAgain, Case_Remembered,
-	Case_Busy, Case_Refusals, Case_CutImports)
+Child_RunCases(Start, Case_Untouched, Case_NothingDue, Case_OwnFile, Case_NoLedger, Case_OtherFolder, Case_Steps, Case_EmptyFolder,
+	Case_ToldAgain, Case_Remembered, Case_Busy, Case_Refusals, Case_CutImports)

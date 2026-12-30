@@ -15,6 +15,6 @@
 Test("Transfer edges: a file is left by its owner to the very tick (transfer-edges)",
 	ChildCases_Run.Bind("transfer/adapters_body.ahk", 5))
 Test("Transfer edges: what a purge owes to the copy is said once and remembered (transfer-edges)",
-	ChildCases_Run.Bind("transfer/copy_refresh_body.ahk", 10))
+	ChildCases_Run.Bind("transfer/copy_refresh_body.ahk", 12))
 Test("Transfer edges: with the metrics off the copy opens what it needs (transfer-edges)",
 	ChildCases_Run.Bind("transfer/copy_off_body.ahk", 4))
