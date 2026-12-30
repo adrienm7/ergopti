@@ -1,0 +1,205 @@
+{
+	"_comment": "The places of the core and the word engine of iOS that no test runs, each with its reason (ledger.cjs, beside the measure of the phones). A reason names its place by the text of the line; one that names nothing any more is refused.",
+	"reasons": {
+		"caller": {
+			"kind": "unreachable",
+			"why": "It stops the program at once when the code that calls it is wrong, an unknown name or a count of nothing: no text, setting or file of the user gets there, and a test that did would end the whole run."
+		},
+		"comma": {
+			"kind": "unreachable",
+			"why": "Every locale of Apple and of Linux gives a decimal separator; the type only allows for none."
+		},
+		"nothing": {
+			"kind": "unreachable",
+			"why": "The word comes from the dictionary, or was read letter by letter just before: it always has a form in lower case. The type only allows for none."
+		},
+		"unlit": {
+			"kind": "unreachable",
+			"why": "A key that keeps this look is never noted as struck, so nothing asks how it moves; the compiler wants every look named."
+		},
+		"words": {
+			"kind": "unreachable",
+			"why": "The words of the keys are looked for only through the search of these same words, which is missing when they are."
+		}
+	},
+	"files": {
+		"KeyboardModel.swift": [
+			{
+				"at": "guard let columns = boards[id] else { preconditionFailure(\"no board \\(id)\") }",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "guard let kind = KeyboardModel.kind(action) else { preconditionFailure(\"no action \\(action)\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"Settings.swift": [
+			{
+				"at": "guard let row = rows[id], let usual = row.default else { preconditionFailure(\"no setting \\(id)\") }",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "guard let row = rows[id], row.accepts(newValue) else { preconditionFailure(\"setting \\(id): \\(newValue)\") }",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "precondition(!names.isEmpty, \"no setting \\(id)\")",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "guard case .flag(let flag) = self[id] else { preconditionFailure(\"\\(id) is no switch\") }",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "guard case .number(let number) = self[id] else { preconditionFailure(\"\\(id) is no number\") }",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "guard case .text(let text) = self[id] else { preconditionFailure(\"\\(id) is no text\") }",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "guard let choice = Choice(rawValue: text(id)) else { preconditionFailure(\"\\(id): unknown choice \\(text(id))\") }",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "guard case .number(let number) = rows[id]?.default else { preconditionFailure(\"\\(id) is no number\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"Typist.swift": [
+			{
+				"at": "public var decimalSeparator = Locale.current.decimalSeparator ?? \".\"",
+				"missed": 1,
+				"why": "comma"
+			},
+			{
+				"at": "case .pad, .signals: preconditionFailure(\"\\(tip.kind) is no text\")",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"Stray.swift": [
+			{
+				"at": "precondition(at >= 0, \"a touch before the word: \\(at)\")",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"UserWords.swift": [
+			{
+				"at": "precondition(times >= 1, \"a word is typed at least once\")",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "precondition(times >= 1, \"a known word was typed\")",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"WordEngine.swift": [
+			{
+				"at": "precondition(count >= 1, \"suggestions wanted: \\(count)\")",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "precondition(count >= 1, \"alternatives wanted: \\(count)\")",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "precondition(beyond == nil || next != nil, \"a second word after no next one\")",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "precondition(touches.map { $0.count == typed.count } ?? true, \"one touch for each letter\")",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "precondition(touches.map { $0.count == token.count } ?? true, \"one touch for each character\")",
+				"missed": 1,
+				"why": "caller"
+			},
+			{
+				"at": "return letters.toLower(typed).map { WordEngine.isRepeating($0, lower) } ?? false",
+				"missed": 1,
+				"why": "nothing"
+			},
+			{
+				"at": "letters.toLower(typed).map { typed in languages.contains { homophones.mixed($0, typed).contains(other) } } ?? false",
+				"missed": 1,
+				"why": "nothing"
+			}
+		],
+		"Clips.swift": [
+			{
+				"at": "guard let from = ids.firstIndex(of: id), ids.indices.contains(place) else { preconditionFailure(\"no pinned copy to move there\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"Cues.swift": [
+			{
+				"at": "guard let place = Language.all.firstIndex(where: { $0.0 == code }) else { preconditionFailure(\"no language \\(code)\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"KeyMotion.swift": [
+			{
+				"at": "case .none: return nil",
+				"missed": 1,
+				"why": "unlit"
+			}
+		],
+		"Palette.swift": [
+			{
+				"at": "guard let theme = Theme(rawValue: theme) else { preconditionFailure(\"no theme \\(theme)\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"BigBoard.swift": [
+			{
+				"at": "guard let number = Int(code.dropFirst().prefix { $0.isASCII && $0.isNumber }) else { preconditionFailure(\"no key \\(code)\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"BigKeys.swift": [
+			{
+				"at": "func found(_ before: String, count: Int) -> [KeySearch.Found] { words?.meant(before, count: count) ?? [] }",
+				"missed": 1,
+				"why": "words"
+			}
+		],
+		"Chords.swift": [
+			{
+				"at": "guard let number = finger.wholeNumberValue, names.indices.contains(number - 1) else { preconditionFailure(\"no finger \\(finger)\") }",
+				"missed": 1,
+				"why": "caller"
+			}
+		],
+		"KeySearch.swift": [
+			{
+				"at": "precondition(!group.isEmpty, \"a key without a letter\")",
+				"missed": 1,
+				"why": "caller"
+			}
+		]
+	}
+}

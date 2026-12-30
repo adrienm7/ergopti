@@ -45,9 +45,16 @@ const INPUTS = Object.freeze(
 		'{tools.build}/site-library-ranking.cjs',
 		// What the phone must read of a drawn letter comes from them.
 		'{tools.codegen}/touch-keyboard/braille-cases.cjs',
+		'{tools.codegen}/touch-keyboard/braille-mixed.cjs',
 		'{tools.codegen}/touch-keyboard/braille-words.cjs',
 		'{tools.codegen}/touch-keyboard/pen-net.cjs',
 		'{tools.codegen}/touch-keyboard/pen-shapes.cjs',
+		// What no test runs, and the questions of the word engines that count as tests.
+		'{tools}/coverage/phones/',
+		'{tools.test}/lib/word-cases.cjs',
+		'{tools.test}/lib/word-lines.cjs',
+		'{tools.test}/lib/word-questions.cjs',
+		'{tools.test}/lib/word-replay-lua.cjs',
 		'{tools.lib}/android-app.cjs',
 		'{tools.lib}/paths.cjs',
 		'{tools.lib}/app-logo.cjs',
@@ -76,7 +83,9 @@ const INPUTS = Object.freeze(
 		'{packages}/features/dictionary/catalog/languages/',
 		'{packages}/features/dictionary/src/android/engine/',
 		'{packages}/features/dictionary/_generated/android/engine/',
-		'{packages}/features/dictionary/tests/android/unit/ReplayLearnedCases.java',
+		'{packages}/features/dictionary/tests/android/unit/',
+		// It says where the files of a language are.
+		'{packages}/features/dictionary/tests/android/integration/Measure.java',
 		'{packages}/features/dictionary/tests/common/unit/learned_vectors.json',
 		'{packages}/features/hotstrings/_generated/web/catalogue/',
 		'{packages}/features/hotstrings/src/web/',

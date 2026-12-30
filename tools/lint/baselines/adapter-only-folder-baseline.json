@@ -238,8 +238,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/Memes.java": {
-			"number_constant": 1,
-			"text": 1
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/src/keyboard/MemesPage.java": {
 			"number_constant": 2,
@@ -499,7 +498,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/android/tools/run-tests.cjs": {
-			"number_constant": 3
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/android/tools/store-pictures.cjs": {
 			"number_constant": 2,

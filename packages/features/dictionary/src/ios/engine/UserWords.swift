@@ -105,6 +105,7 @@ public final class UserWords {
 	/// Whether the user took back the correction of this very spelling.
 	public func isKept(_ lower: Units) -> Bool { words[lower]?.kept ?? false }
 
+	/// Asked when too many are kept: there is one to drop.
 	private func dropLeastUsed() {
 		var least: (before: Units?, word: Units, use: Use)?
 		func weigh(_ before: Units?, _ word: Units, _ use: Use) {
@@ -113,8 +114,7 @@ public final class UserWords {
 		}
 		for (word, use) in words { weigh(nil, word, use) }
 		for (before, after) in pairs { for (word, use) in after { weigh(before, word, use) } }
-		guard let least else { return }
-		if let before = least.before { dropPair(before, least.word) } else { dropWord(least.word) }
+		if let before = least!.before { dropPair(before, least!.word) } else { dropWord(least!.word) }
 	}
 
 	private func dropWord(_ word: Units) {
@@ -122,10 +122,11 @@ public final class UserWords {
 		byFold.remove(at: position(letters.fold(word), word))
 	}
 
+	/// - Parameter word: One that was seen after the other.
 	private func dropPair(_ before: Units, _ word: Units) {
-		guard pairs[before]?.removeValue(forKey: word) != nil else { return }
+		pairs[before]![word] = nil
 		pairCount -= 1
-		if pairs[before]?.isEmpty == true { pairs.removeValue(forKey: before) }
+		if pairs[before]!.isEmpty { pairs.removeValue(forKey: before) }
 	}
 
 	/// Forgets a word and every pair it is in.

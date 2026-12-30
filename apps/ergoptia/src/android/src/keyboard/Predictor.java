@@ -297,7 +297,7 @@ final class Predictor {
 	}
 
 	private ergopti.dictionary.Context fresh(String before) {
-		return ergopti.dictionary.Context.of(apart(before), elisions.toArray(new String[0]), shortened, letters);
+		return ergopti.dictionary.Context.of(before, elisions.toArray(new String[0]), shortened, letters);
 	}
 
 	/** What a dot shortens without ending the sentence, in lower case and without its last dot; none until it is read. */
@@ -365,10 +365,7 @@ final class Predictor {
 	}
 
 	private static String word(String before, ergopti.dictionary.Context at) {
-		int n = at.typed.length(),
-			i = before.length();
-		while (n > 0) n -= apart(before.substring(--i, i + 1)).length();
-		return before.substring(i);
+		return before.substring(before.length() - at.typed.length());
 	}
 
 	/** Whether the next word starts a sentence, so that its capital is not its own. */
@@ -389,7 +386,7 @@ final class Predictor {
 
 	/** Whether a language has this word, whatever the user types. */
 	boolean lists(String word) {
-		String l = engine == null ? null : letters.toLower(apart(word));
+		String l = engine == null ? null : letters.toLower(word);
 		return l != null && engine.isListed(l);
 	}
 
@@ -535,7 +532,7 @@ final class Predictor {
 	 */
 	String correctBefore(String before, String typed, String next, String beyond) {
 		boolean sign = END.equals(next) || CUT.equals(next);
-		String lower = sign ? next : letters.toLower(apart(next));
+		String lower = sign ? next : letters.toLower(next);
 		if (ligated(typed) || lower == null || (!sign && !engine.knows(lower))) return null;
 		agreeing();
 		String text = before.substring(0, before.length() - word(before).length()) + typed,
@@ -545,7 +542,7 @@ final class Predictor {
 		WordEngine.Correction k = engine.correct(
 			at,
 			lower,
-			beyond == null ? null : letters.toLower(apart(beyond)),
+			beyond == null ? null : letters.toLower(beyond),
 			strength(),
 			fell.places,
 			fell.strays
@@ -562,11 +559,11 @@ final class Predictor {
 	 * @param next As correct() is told it, or the word after these.
 	 */
 	String unsigned(String before, String typed, String next) {
-		String lower = next == null || next.equals(END) || next.equals(CUT) ? next : letters.toLower(apart(next));
+		String lower = next == null || next.equals(END) || next.equals(CUT) ? next : letters.toLower(next);
 		if (engine == null || ligated(typed)) return null;
 		Fell fell = fell(typed);
 		if (fell.places == null && earlier.containsKey(typed)) fell = earlier.get(typed);
-		WordEngine.Correction k = engine.mend(apart(before) + typed, lower, strength(), fell.places);
+		WordEngine.Correction k = engine.mend(before + typed, lower, strength(), fell.places);
 		return k == null ? null : mark(k.text, before + typed);
 	}
 
@@ -606,7 +603,7 @@ final class Predictor {
 		// The capital of a line that begins came by itself.
 		String lower = letters.shape(left) == ergopti.dictionary.Letters.Shape.UPPER ? right : letters.toLower(right);
 		if (lower == null) return null;
-		WordEngine.Correction k = engine.mend(apart(before) + left + BREAK + lower, next, strength(), all);
+		WordEngine.Correction k = engine.mend(before + left + BREAK + lower, next, strength(), all);
 		return k == null ? null : mark(k.text, before + left);
 	}
 
@@ -636,11 +633,6 @@ final class Predictor {
 		if (!french || knows(word)) return null;
 		String sorted = word.replaceAll("([œŒ])(\\p{L})([uiUI])", "$1$3$2");
 		return !sorted.equals(word) && knows(sorted) ? sorted : null;
-	}
-
-	/** As the dictionaries write it: « coeur ». */
-	private static String apart(String text) {
-		return text.replace("œ", "oe").replace("Œ", "Oe");
 	}
 
 	/** A word as it is written: « cœur » in French, and with the apostrophe the user types. */

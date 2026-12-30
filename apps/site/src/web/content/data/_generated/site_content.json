@@ -53139,7 +53139,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1482,
+			"js_checks": 1483,
 			"windows_ahk_files": 3922,
 			"macos_lua_files": 5696,
 			"linux_lua_files": 3432,

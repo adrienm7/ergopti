@@ -4941,6 +4941,38 @@
 			"before": "Done. u",
 			"next": "are",
 			"answer": ["edit", "You"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "ce que vous manger",
+			"next": "la",
+			"answer": ["grammar", "mangez"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "que vous aller",
+			"next": "le",
+			"answer": ["grammar", "allez"]
+		},
+		{
+			"languages": ["fr"],
+			"keyboard": "azerty",
+			"strength": "normal",
+			"before": "je us",
+			"next": "la",
+			"answer": []
+		},
+		{
+			"languages": ["it"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "quando lei comincio",
+			"next": "presto",
+			"answer": ["grammar", "comincia"]
 		}
 	],
 	"join": [

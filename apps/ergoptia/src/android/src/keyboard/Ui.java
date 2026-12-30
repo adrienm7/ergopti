@@ -29,19 +29,13 @@ final class Ui {
 	static final class Picture extends View {
 
 		private final String icon;
-		private int color;
-		private final int size;
+		private final int color, size;
 
 		Picture(Context c, String icon, int color, int size) {
 			super(c);
 			this.icon = icon;
 			this.color = color;
 			this.size = size;
-		}
-
-		void tint(int color) {
-			this.color = color;
-			invalidate();
 		}
 
 		@Override
@@ -201,11 +195,9 @@ final class Ui {
 		l.addView(text(name, 16, ink, false));
 		if (!help.isEmpty()) l.addView(text(help, 13.5f, dim, false));
 		r.addView(l, new LinearLayout.LayoutParams(0, -2, 1));
-		if (control != null) {
-			LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
-			p.leftMargin = px(12);
-			r.addView(control, p);
-		}
+		LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-2, -2);
+		p.leftMargin = px(12);
+		r.addView(control, p);
 		put(r);
 		if (lines != null) lines.line(name, help, android.text.TextUtils.join(" ", words), r);
 		return r;

@@ -37,12 +37,11 @@ const { promisify } = require('node:util');
 const builder = require('../build/build-word-context.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { figures, mistakeFigures, signFigures } = require('./lib/word-figures.cjs');
-const { drawnLines } = require('./lib/word-questions.cjs');
 const { replayLines } = require('./lib/word-cases.cjs');
-const { regressionLines, replayLua } = require('./lib/word-replay-lua.cjs');
+const { CATALOG, languageNames, wordLines } = require('./lib/word-lines.cjs');
+const { replayLua } = require('./lib/word-replay-lua.cjs');
 
 const PACKAGE = repoPaths.abs('dictionary.package');
-const CATALOG = path.join(PACKAGE, 'catalog');
 const LANGUAGES = path.join(CATALOG, 'languages');
 const TESTS = path.join(PACKAGE, 'tests', 'android');
 const QUALITY = path.join(TESTS, 'integration', 'context_quality.json');
@@ -55,8 +54,6 @@ const sources = JSON.parse(read(LANGUAGES, 'context_sources.json')).languages;
 const vectors = JSON.parse(read(TESTS, 'unit', 'context.cases.json'));
 const learned = JSON.parse(read(PACKAGE, 'tests', 'common', 'unit', 'learned_vectors.json'));
 const floors = JSON.parse(read(QUALITY));
-const readHeld = (held) => read(expand(held.path));
-const readCoarse = (source) => read(expand(source.never_suggested));
 const expand = (template) => path.join(repoPaths.REPO_ROOT, repoPaths.expand(template));
 
 /**
@@ -211,10 +208,8 @@ function replaySwift(lines, names, answers) {
 		SWIFT_BUILD
 	];
 	run('swift', build);
-	const program = path.join(
-		run('swift', [...build, '--show-bin-path']).trim(),
-		'ReplayContextCases'
-	);
+	// The name of the product in Package.swift, which the measure of the iPhone builds too.
+	const program = path.join(run('swift', [...build, '--show-bin-path']).trim(), 'word-replay');
 	const input = `${lines.map(({ line }) => line).join('\n')}\n`;
 	const swift = run(program, [CATALOG, ...names], input).split('\n');
 	lines.forEach(({ where }, i) => assert.equal(swift[i], answers[i], `Swift: ${where}`));
@@ -321,14 +316,8 @@ async function main() {
 		const jvm = ['-Dfile.encoding=UTF-8', '-Dstdout.encoding=UTF-8', '-cp', classes];
 
 		const recorded = replayLines(vectors);
-		const lines = [
-			...recorded,
-			...drawnLines({ sources, keyboards: vectors.keyboards, readHeld, readCoarse }),
-			...regressionLines()
-		];
-		const names = sources.map(
-			(s) => `${s.language}=${path.basename(path.dirname(s.context.path))}`
-		);
+		const lines = wordLines();
+		const names = languageNames();
 		const answers = run(
 			'java',
 			[...jvm, 'ergopti.dictionary.ReplayContextCases', CATALOG, ...names],

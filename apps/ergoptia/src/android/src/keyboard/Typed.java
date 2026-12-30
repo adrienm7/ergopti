@@ -79,8 +79,13 @@ final class Typed {
 
 	/** What the password field holds now. */
 	void saw(String now) {
+		// Too long, it is not kept at all: its beginning would be offered as the whole.
+		if (now.length() > LONGEST) {
+			text = "";
+			return;
+		}
 		// Some applications tell dots and not letters.
-		if (now.length() > LONGEST || (now.replace("•", "").replace("*", "").isEmpty() && !now.isEmpty())) return;
+		if (now.replace("•", "").replace("*", "").isEmpty() && !now.isEmpty()) return;
 		// Emptied at once, the field was sent; letter after letter, it was erased.
 		if (now.isEmpty() && text.length() > 1) return;
 		text = now;

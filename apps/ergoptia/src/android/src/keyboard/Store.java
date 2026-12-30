@@ -236,7 +236,8 @@ final class Store {
 	static boolean has(Context c, String id) {
 		if (id.startsWith("own-")) return new java.io.File(imported(c), id + ".json").isFile();
 		try {
-			return Packs.layout(c, id) != null;
+			Packs.layout(c, id);
+			return true;
 		} catch (IOException e) {
 			return false;
 		}

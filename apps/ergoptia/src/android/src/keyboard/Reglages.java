@@ -27,10 +27,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -40,7 +38,7 @@ import org.json.JSONException;
 /** The page of the app: a menu whose every line opens its own page; both stand side by side on a wide screen. */
 public final class Reglages
 	extends Activity
-	implements SharedPreferences.OnSharedPreferenceChangeListener, KeyboardView.Host, SharedPages.Slots
+	implements SharedPreferences.OnSharedPreferenceChangeListener, KeyboardView.Paged, SharedPages.Slots
 {
 
 	static final int MENU = -1,
@@ -2387,22 +2385,13 @@ public final class Reglages
 		String m = getContentResolver().getType(u);
 		if (m == null) m = "image/*";
 		File part = new File(getFilesDir(), "fond.part");
-		InputStream in = open(u);
-		OutputStream out = new FileOutputStream(part);
-		byte[] b = new byte[65536];
-		int n;
-		long all = 0;
 		try {
-			while ((n = in.read(b)) > 0) {
-				all += n;
-				if (all > GROUND_MAX) throw new IOException("fichier de plus de 60 Mo");
-				out.write(b, 0, n);
-			}
+			ClipPictures.copy(open(u), part, GROUND_MAX);
+			if (!part.renameTo(Fond.file(this))) throw new IOException("copie impossible");
 		} finally {
-			in.close();
-			out.close();
+			// Refused halfway, a film would stay on the phone for nothing.
+			part.delete();
 		}
-		if (!part.renameTo(Fond.file(this))) throw new IOException("copie impossible");
 		SharedPreferences.Editor e = prefs
 			.edit()
 			.putString("back", m.startsWith(VIDEO + "/") ? "video" : m.equals("image/gif") ? "gif" : "image")
@@ -2508,56 +2497,4 @@ public final class Reglages
 		if (Feel.concerns(key)) picture.feel.tried(Feel.Touch.LETTER);
 		redraw();
 	}
-
-	// A picture types nothing.
-	@Override
-	public void touched(String v, float x, float y) {}
-
-	@Override
-	public void value(String v) {}
-
-	@Override
-	public void enter() {}
-
-	@Override
-	public void back() {}
-
-	@Override
-	public void move(int by) {}
-
-	@Override
-	public void tab() {}
-
-	@Override
-	public void nextKeyboard() {}
-
-	@Override
-	public void hide() {}
-
-	@Override
-	public void word() {}
-
-	@Override
-	public void emojis() {}
-
-	@Override
-	public void settings() {}
-
-	@Override
-	public void tool(int i) {}
-
-	@Override
-	public void voice() {}
-
-	@Override
-	public void speak() {}
-
-	@Override
-	public void clips() {}
-
-	@Override
-	public void paste(String text) {}
-
-	@Override
-	public void act(String action) {}
 }

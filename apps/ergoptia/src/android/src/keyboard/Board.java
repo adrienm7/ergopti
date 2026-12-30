@@ -83,12 +83,23 @@ final class Board {
 		return deep > 0 ? deep : rows;
 	}
 
-	/** Puts the row of digits under all the others, so that the letters come up to the thumbs. */
+	/**
+	 * Puts the row of digits under all the others, so that the letters come up to the thumbs. Where some columns stand lower
+	 * than others, the digits keep their steps there, and the keyboard is that much higher.
+	 */
 	void sinkDigits() {
 		boolean digits = false;
-		for (Key k : keys) digits |= first(k) && (k.code.equals("Digit5") || k.code.equals("5"));
+		float up = height(),
+			low = 0;
+		for (Key k : keys)
+			if (first(k)) {
+				digits |= "Digit5".equals(k.code) || "5".equals(k.code);
+				low = Math.max(low, k.y + k.h);
+			} else up = Math.min(up, k.y);
 		if (!digits) return;
-		for (Key k : keys) k.y += first(k) ? height() - 1 : -1;
+		float under = height() - up;
+		for (Key k : keys) k.y += first(k) ? under : -up;
+		deep = under + low;
 	}
 
 	private static boolean first(Key k) {

@@ -1836,7 +1836,7 @@
 		},
 		{
 			"id": "hotstrings-web-package",
-			"ordinal": 1482,
+			"ordinal": 1483,
 			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-web-package.cjs"],

@@ -1,7 +1,6 @@
 package keyboard;
 
 import android.content.ClipData;
-import android.content.ClipDescription;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Bitmap;
@@ -467,9 +466,10 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		} catch (SecurityException e) {
 			return;
 		}
-		if (d == null || d.getItemCount() == 0) return;
-		ClipDescription s = d.getDescription();
-		boolean marked = s != null && s.getExtras() != null && s.getExtras().getBoolean(SENSITIVE);
+		// Android gives what a copy is with every copy, and one thing at least in it.
+		if (d == null) return;
+		android.os.PersistableBundle said = d.getDescription().getExtras();
+		boolean marked = said != null && said.getBoolean(SENSITIVE);
 		String t = texts(d);
 		if (!t.isEmpty()) add(t, marked);
 		else if (days(c) >= 0 && takes(marked)) {
