@@ -80,6 +80,26 @@
 			"answer": "ok\trouges et\t8\tedit\trouge et"
 		},
 		{
+			"ask": "correct\tnormal\tles voitures son rouge.",
+			"answer": "ok\tsont rouges.\t10\tedit\tson rouge."
+		},
+		{
+			"ask": "correct\tnormal\tles voitures son rouge\t!",
+			"answer": "ok\tsont rouges\t9\tedit\tson rouge"
+		},
+		{
+			"ask": "correct\tnormal\tles voitures son rouge\t.",
+			"answer": "none"
+		},
+		{
+			"ask": "correct\tnormal\tles voitures sont rouge.",
+			"answer": "ok\trouges.\t6\tedit\trouge."
+		},
+		{
+			"ask": "correct\tnormal\tla voiture vont vite.",
+			"answer": "ok\tva vite.\t10\tgrammar\tvont vite."
+		},
+		{
 			"ask": "correct\tnormal\telle est parti hier",
 			"answer": "ok\tpartie hier\t10\tedit\tparti hier"
 		},

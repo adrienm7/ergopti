@@ -192,9 +192,9 @@ the next word is known:
   « una buena » and « entrevistada » is no mistake elsewhere. No language lists any yet.
 - What the rules find right is left alone, however seldom it is written: « il faut que je
   voie », « les photos que j’ai prises ».
-- The phones judge the last word again when an earlier one changed: « les voiture son
-  rouge. » is « les voitures sont rouges. ». The computers do not know which sign ended the
-  last word, so they put that one right once another word follows.
+- The last word is judged again when an earlier one changed: « les voiture son rouge. » is
+  « les voitures sont rouges. ». The computers wait for the space or the line after a dot,
+  which may go on with a site or a file.
 - The word at the cursor offers its accents, then its other forms (`other_endings`, the
   conjugation), then the words a mistake away.
 - The mistakes the sentences hold themselves (`written_wrong.txt`) are not counted as right words.

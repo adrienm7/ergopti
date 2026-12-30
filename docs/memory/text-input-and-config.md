@@ -769,8 +769,8 @@ another word wins over it (« s’il vois plaît »). The phones judge ended wor
 again, then the last one once more when an earlier one changed (« les voiture
 son rouge. »); the computers' service asks the word before the last one again
 at each end of word and takes a `grammar` answer or one between words that
-sound alike (`is_alike`): it is not told which sign ended the last word, so the
-last word of a sentence is judged on the phones alone. After « / » a line gives
+sound alike (`is_alike`), then the last one once more as the phones do. A dot
+or a colon waits there for the space or the line after it. After « / » a line gives
 the second mood (« fasses »), which `conjugation_second_after` calls for;
 `noun_subjects` reads « la voiture » as « elle »; `bound_by` names up to four
 words, `^` for the start of a sentence. What only the rules find right stays
