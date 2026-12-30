@@ -23,10 +23,17 @@ class firstLinesPiece {
 _firstLines_Start() {
 	P := firstLinesPiece
 	return ["counts before anything", "debug=0 info=0 warn=0 error=0 dropped=0 suppressed=0 collapsed=0 then {collapsed=0,debug=0,dropped=0,error=0,info=0,suppressed=0,warn=0} |",
+		"state before anything", "{append_debts=0,append_owners=0,append_repairs=0,error_lines=0,flush_active=0,force_flush_pending=0,last_append_failure=none,main_lines=0,phase=start} |",
 		"lines before anything", "[] |",
 		"an error before the start", "[" . P.At . "[ERROR] [a] mutated] wait [" . P.At . "[ERROR] [a] mutated] [" . P.At . "[ERROR] [a] mutated] last none error=1 | heard [ERROR] [a] mutated erred(" . P.At . "[ERROR] [a] mutated) dialog(a,mutated,mutated,2026-01-02 10:00:01:000)",
 		"counts after an error", "debug=0 info=0 warn=0 error=1 dropped=0 suppressed=0 collapsed=0 |",
-		"repeats closed before the start", " wait [" . P.At . "[ERROR] [a] mutated] [" . P.At . "[ERROR] [a] mutated] last none error=1 |"]
+		"repeats closed before the start", " wait [" . P.At . "[ERROR] [a] mutated] [" . P.At . "[ERROR] [a] mutated] last none error=1 |",
+		"the first start", P.Idle . " error=1 dropped=2 | folder(L:\logs\) make(L:\logs\) known(c.toml,known) served(c.toml) get(script.log_level,INFO) timer(_LoggerFlush,500) on exit _LoggerOnExitFlush " . P.Prepared . "L:\logs\all_2026-01-02.log" . SubStr(P.Shared, 1, -1) . P.At . "[ERROR] [a] ~mutated¦~¦===== 2026-01-02 10:00:01:000 -- FORMER session opened =====¦,0) close(L:\logs\all_2026-01-02.log) " . P.Prepared . "L:\logs\err_2026-01-02.log" . SubStr(P.Shared, 1, -1) . P.At . "[ERROR] [a] ~mutated¦,0) close(L:\logs\err_2026-01-02.log)",
+		"more lines than may wait", "5000 from n3 dropped 2 |",
+		"more lines than are kept", "200 from n6 to n205" . P.Idle . " |",
+		"more texts than are watched for repeats", "64" . P.Idle . " |",
+		"a flush without a repeat to close", P.Idle . " |",
+		"a flush with a repeat it may close", " wait [" . P.At . "[INFO] [t] a] [] last none info=1 | asked the time"]
 }
 
 ; Names and ages taken for one another.
