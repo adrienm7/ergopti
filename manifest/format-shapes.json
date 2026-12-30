@@ -2422,12 +2422,8 @@
 			"version": 1,
 			"shape": {
 				"_comment": ["string"],
-				"conjugation": ["table"],
-				"conjugation.reach": ["number"],
 				"score": ["table"],
-				"score.whole": ["number"],
-				"subject": ["table"],
-				"subject.longest": ["number"]
+				"score.whole": ["number"]
 			}
 		},
 		"dictionary-context-rules": {

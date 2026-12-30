@@ -56,15 +56,8 @@ function count(rel, text) {
 	return Object.fromEntries(Object.entries(counts).filter(([, n]) => n > 0));
 }
 
-function selfTest() {
-	const java = `${FIXTURE}/src/android/engine/A.java`;
-	assert.equal(systemOf(java), 'android');
-	assert.equal(
-		systemOf(`${FIXTURE}/src/common/a.lua`),
-		null,
-		'a shared folder is not a system folder'
-	);
-	// A package's file and the copy the generator writes from it are one file: the source counts.
+/** A package's file and the copy the generator writes from it are one file: the source counts. */
+function selfTestCopies() {
 	const copied = mountFiles().filter(({ source }) => systemOf(source));
 	assert.ok(copied.length > 0, 'a system folder of a package is mounted into the app');
 	for (const { mount } of copied)
@@ -76,6 +69,17 @@ function selfTest() {
 		'linux',
 		'a file of the app that no mount writes still counts, even beside a copy'
 	);
+}
+
+function selfTest() {
+	const java = `${FIXTURE}/src/android/engine/A.java`;
+	assert.equal(systemOf(java), 'android');
+	assert.equal(
+		systemOf(`${FIXTURE}/src/common/a.lua`),
+		null,
+		'a shared folder is not a system folder'
+	);
+	selfTestCopies();
 	assert.equal(systemOf(`${FIXTURE}/tests/android/A.java`), null, 'tests are not production code');
 	assert.equal(
 		systemOf(`${FIXTURE}/src/macos/launcher/Tests/ATests.swift`),
