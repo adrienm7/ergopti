@@ -12,7 +12,7 @@
 'use strict';
 
 const { KINDS } = require('./ledger.cjs');
-const { areaOf } = require('./scope.cjs');
+const { apartReason, areaOf } = require('./scope.cjs');
 
 const PERCENT = 100;
 const COLUMN = 26;
@@ -45,14 +45,22 @@ function printUnseen({ missing, red, cut, unseen }) {
 		if (names.length > 0) console.log(`${names.length} checks ${words}: ${names.join(', ')}`);
 }
 
-/** Prints one line for each area, then the whole. */
+/** Prints one line for each area, the whole, then what is counted apart from it. */
 function printAreas(measured) {
-	const areas = Map.groupBy(measured.files, ({ file }) => areaOf(file));
-	const width = Math.max(...[...areas.keys()].map((name) => name.length)) + 6;
+	const counted = measured.files.filter(({ file }) => apartReason(file) === undefined);
+	const apart = Map.groupBy(
+		measured.files.filter((entry) => !counted.includes(entry)),
+		({ file }) => apartReason(file)
+	);
+	const areas = Map.groupBy(counted, ({ file }) => areaOf(file));
+	const rows = [
+		...[...areas].sort(([a], [b]) => a.localeCompare(b)),
+		['all', counted],
+		...[...apart].map(([reason, files]) => [`apart, ${reason}`, files])
+	].map(([name, files]) => [`${name} (${files.length})`, files]);
+	const width = Math.max(...rows.map(([name]) => name.length)) + 1;
 	console.log(''.padEnd(width) + KINDS.map((kind) => kind.padStart(COLUMN)).join(''));
-	for (const [area, files] of [...areas].sort(([a], [b]) => a.localeCompare(b)))
-		console.log(`${area} (${files.length})`.padEnd(width) + sumOf(files));
-	console.log(`all (${measured.files.length})`.padEnd(width) + sumOf(measured.files));
+	for (const [name, files] of rows) console.log(name.padEnd(width) + sumOf(files));
 	printUnseen(measured);
 }
 

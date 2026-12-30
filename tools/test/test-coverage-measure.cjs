@@ -24,11 +24,11 @@ const os = require('node:os');
 const path = require('node:path');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { compare } = require('../lib/quality/literal-ratchet.cjs');
-const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const { countsOf, judge } = require('./coverage/floor.cjs');
 const { openLedger } = require('./coverage/ledger.cjs');
 const { PythonRecorder, pythonUnits } = require('./coverage/python-recorder.cjs');
-const { share } = require('./coverage/report.cjs');
+const { printAreas, share } = require('./coverage/report.cjs');
 const { ScriptReader } = require('./coverage/script-reports.cjs');
 const { readSource } = require('./coverage/sources.cjs');
 
@@ -265,6 +265,33 @@ function testLedger() {
 	assert.equal(compare(countsOf(left()), floor.files).falls.length, 0);
 }
 
+/** A prototype is measured and shown, and adds nothing to the total. */
+function testApart() {
+	const print = console.log;
+	const place = { line: 1 };
+	const entry = (file, left) => ({
+		file,
+		all: { lines: 4, functions: 1, branches: 2 },
+		left: { lines: left, functions: [], branches: [] }
+	});
+	const said = [];
+	console.log = (line) => said.push(line.replace(/\s+/g, ' '));
+	try {
+		const files = [
+			entry(`${rel('tools')}/build/one.cjs`, [place]),
+			entry(`${rel('tools')}/prototypes/core/two.cjs`, [place, place, place, place])
+		];
+		printAreas({ files, missing: [], red: [], cut: [], unseen: [] });
+	} finally {
+		console.log = print;
+	}
+	assert.deepEqual(said.slice(1), [
+		'tools/build (1) 3/4 75.00 % 1/1 100.00 % 2/2 100.00 %',
+		'all (1) 3/4 75.00 % 1/1 100.00 % 2/2 100.00 %',
+		'apart, kept for after 2.0 (TODO.md) (1) 0/4 0.00 % 1/1 100.00 % 2/2 100.00 %'
+	]);
+}
+
 testRequired();
 testEvaluated();
 testSameOpening();
@@ -275,6 +302,7 @@ testTightUmask();
 testCutReport();
 testPython();
 testLedger();
+testApart();
 // A share is never rounded up to the goal.
 assert.equal(share(99999, 100000), '99999/100000 99.99 %');
 assert.equal(share(5, 5), '5/5 100.00 %');

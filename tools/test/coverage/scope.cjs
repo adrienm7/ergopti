@@ -12,6 +12,8 @@
  *    rule below names it with its reason, so a new file enters at once.
  * 2. A copy a mount makes counts at its package, where it is written: a check
  *    that runs either one covers it.
+ * 3. Some sources are measured but added to no total: they have a line of their
+ *    own with the reason, so the figure says neither more nor less than it knows.
  * ==============================================================================
  */
 
@@ -45,6 +47,9 @@ const LEFT_OUT = [
 	['**/*.min.js', 'written elsewhere and kept word for word']
 ];
 
+/** Files measured and shown apart, with the reason. */
+const KEPT_APART = [['{tools}/prototypes/**', 'kept for after 2.0 (TODO.md)']];
+
 /** The copies the mounts make. */
 function mountRules() {
 	return paths.manifest.mounts.flatMap(({ to, from }) => {
@@ -72,6 +77,16 @@ function areaOf(file) {
 }
 
 /**
+ * Says why a file is added to no total.
+ * @param {string} file The repository-relative path.
+ * @returns {string|undefined} The written reason, or nothing for a file that counts.
+ */
+function apartReason(file) {
+	const rule = KEPT_APART.find(([glob]) => globToRegExp(paths.expand(glob)).test(file));
+	return rule?.[1];
+}
+
+/**
  * Lists the measured sources.
  * @param {string} root The checkout.
  * @returns {{scripts: string[], python: string[]}} Repository-relative paths.
@@ -89,4 +104,4 @@ function measuredFiles(root) {
 	return { scripts: ofKind(SCRIPT), python: ofKind(PYTHON) };
 }
 
-module.exports = { areaOf, LEFT_OUT, measuredFiles };
+module.exports = { apartReason, areaOf, LEFT_OUT, measuredFiles };

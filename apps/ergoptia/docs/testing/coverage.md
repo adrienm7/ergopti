@@ -22,7 +22,8 @@ has the same text. After writing a test, `--only` with that test is enough.
 
 Every tracked `.js`, `.cjs`, `.mjs`, `.ts`, `.svelte` and `.py` file, except those
 `tools/test/coverage/scope.cjs` leaves out with a reason. A file a mount copies counts
-in its package.
+in its package. The files it keeps apart with a reason are measured too, and shown
+under the total instead of in it.
 
 - A **line** counts when a statement begins on it.
 - A **function** counts when its body was entered.
