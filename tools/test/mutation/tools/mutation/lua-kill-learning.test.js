@@ -74,6 +74,7 @@ const judge = (lane, names, line = 1) => lane.judge(0, names, undefined, { file:
 const firstAfterAKill = (tests) => {
 	let first;
 	return withLane(tests, async ({ lane, names, ran }) => {
+		lane.without = async () => true;
 		assert.equal((await judge(lane, names)).state, 'killed');
 		ran();
 		await judge(lane, names);
@@ -98,6 +99,7 @@ function noting(count, redOf) {
 	for (const [index, name] of names.entries()) lane.coverage.set(name, { ms: index + 1, sets: {} });
 	const runs = [];
 	let line = 0;
+	lane.without = async () => true;
 	lane.launch = async (_worker, chunk) => {
 		runs.push(chunk);
 		const red = chunk.indexOf(unit(redOf[line]));
@@ -141,6 +143,8 @@ function launches(times, answer) {
 	for (const [index, name] of names.entries())
 		lane.coverage.set(name, { ms: times[index], sets: {} });
 	const launched = [];
+	// The tests are green on the unchanged source.
+	lane.without = async () => true;
 	lane.launch = async (_worker, chunk, extra, timeoutMs) => {
 		launched.push({ chunk, extra, timeoutMs });
 		return answer;
