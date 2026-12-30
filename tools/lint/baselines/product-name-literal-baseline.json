@@ -2,8 +2,8 @@
 	"_comment": "Literal product names left outside manifest/products.json, per file and kind. Counts may only go down; after migrating a file run node tools/test/test-product-name-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains the kinds.",
 	"totals": {
 		"files": 2275,
-		"total": 10676,
-		"app": 10111,
+		"total": 10673,
+		"app": 10108,
 		"reverse_dns": 222,
 		"lab": 343
 	},
@@ -2790,7 +2790,7 @@
 			"app": 3
 		},
 		"packages/analysis/analyzer/catalog/common/layout_library.json": {
-			"app": 10
+			"app": 9
 		},
 		"packages/analysis/analyzer/catalog/common/sources.json": {
 			"lab": 1
@@ -4053,7 +4053,7 @@
 			"app": 3
 		},
 		"tools/build/build_windows_script_assemblies.ps1": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/bundle-macos-luasocket.sh": {
 			"app": 1
@@ -4135,7 +4135,7 @@
 			"app": 5
 		},
 		"tools/build/import-kalamine-layouts.cjs": {
-			"app": 2
+			"app": 1
 		},
 		"tools/build/karabiner_manifest.py": {
 			"app": 1
