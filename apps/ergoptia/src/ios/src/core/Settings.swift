@@ -266,6 +266,13 @@ public struct Settings: Sendable {
 		self.saved = saved
 	}
 
+	/// The settings a file keeps, those of the catalog when there is none or when it is damaged and was put aside.
+	public init(_ catalog: SettingsCatalog, file: URL, tell: (_ damaged: String, _ aside: String?) -> Void) throws {
+		// Read first: a fault of the catalog is no damage of the file.
+		let usual = try Settings(catalog)
+		self = OwnFile.read(file, tell: tell) { try Settings(catalog, json: $0) } ?? usual
+	}
+
 	public func encoded() throws -> Data { try JSONEncoder().encode(saved) }
 
 	/// A setting by its name in the catalog; a name the catalog lacks is a mistake of the code.

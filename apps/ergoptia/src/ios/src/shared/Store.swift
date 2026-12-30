@@ -103,12 +103,12 @@ enum Store {
 	static func catalog() throws -> SettingsCatalog { try SettingsCatalog(json: data("settings.json")) }
 
 	static func settings(_ catalog: SettingsCatalog) throws -> Settings {
-		try Settings(catalog, json: optional(settingsFile))
+		try Settings(catalog, file: settingsFile, tell: tell)
 	}
 
 	/// The settings as they were before all of them were last replaced at once.
-	static func previous(_ catalog: SettingsCatalog) throws -> Settings? {
-		try optional(previousFile).map { try Settings(catalog, json: $0) }
+	static func previous(_ catalog: SettingsCatalog) -> Settings? {
+		OwnFile.read(previousFile, tell: tell) { try Settings(catalog, json: $0) }
 	}
 
 	static func save(previous: Settings) throws { try previous.encoded().write(to: previousFile, options: .atomic) }
@@ -143,10 +143,16 @@ enum Store {
 	/// - Parameter settings: Those that hold the keys the user changed in it.
 	static func layout(_ id: String, _ settings: Settings) throws -> Layout { try layout(id).changed(settings.ownKeys(id)) }
 
-	/// A layout as its file has it.
+	/// A layout as its file has it; the usual one in place of an imported one whose file is gone or damaged.
 	static func layout(_ id: String) throws -> Layout {
-		let json = isOwn(id) ? try Data(contentsOf: ownLayouts.appendingPathComponent("\(id).json")) : try data("layouts/\(id).json")
-		return try Layout(id: id, json: json)
+		if isOwn(id) {
+			if let own = OwnFile.read(ownLayouts.appendingPathComponent("\(id).json"), tell: tell, understand: { try Layout(id: id, json: $0) }) {
+				return own
+			}
+			log.error("the imported layout cannot be read, the usual one stands in for it")
+			return try layout(Settings.usualLayout)
+		}
+		return try Layout(id: id, json: data("layouts/\(id).json"))
 	}
 
 	static func remove(layout id: String) throws {
@@ -172,8 +178,10 @@ enum Store {
 		let library = try JSONDecoder().decode([[String]].self, from: data("index.json")).map {
 			LayoutItem(id: $0[0], name: $0[1], language: $0[2], source: $0[3])
 		}
-		return try library + importedLayouts().sorted { $0.key < $1.key }.map { id, file in
-			LayoutItem(id: id, name: try Layout(id: id, json: file).name, language: "fr", source: "Importée")
+		return try library + importedLayouts().keys.sorted().compactMap { id in
+			OwnFile.read(ownLayouts.appendingPathComponent("\(id).json"), tell: tell) {
+				LayoutItem(id: id, name: try Layout(id: id, json: $0).name, language: "fr", source: "Importée")
+			}
 		}
 	}
 
@@ -225,7 +233,7 @@ enum Store {
 		if try !isForgotten(learnedFile, since: settings.forgotten) {
 			OwnFile.read(learnedFile, tell: tell) { try words.remember(String(decoding: $0, as: UTF8.self)) }
 		}
-		words.fulfil(try wishes(settings, since: learnedFile).filter { !Addresses.isAddress($0.key) })
+		words.fulfil(wishes(settings, since: learnedFile).filter { !Addresses.isAddress($0.key) })
 		return words
 	}
 
@@ -239,8 +247,8 @@ enum Store {
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }
 
 	/// What the user asked in the app of the words and of the addresses, one by one.
-	static func wishes() throws -> [String: Wish] {
-		try optional(wishesFile).map { try JSONDecoder().decode([String: Wish].self, from: $0) } ?? [:]
+	static func wishes() -> [String: Wish] {
+		own(wishesFile, [String: Wish].self) ?? [:]
 	}
 
 	static func save(_ wishes: [String: Wish]) throws { try JSONEncoder().encode(wishes).write(to: wishesFile, options: .atomic) }
@@ -249,8 +257,8 @@ enum Store {
 	static var wishesDate: Date? { date(wishesFile) }
 
 	/// Those asked since the keyboard wrote a file, which it has not done yet.
-	private static func wishes(_ settings: Settings, since file: URL) throws -> [String: Wish] {
-		try Wish.left(wishes(), since: date(file), forgotten: file == learnedFile ? settings.forgotten : settings.forgottenAddresses)
+	private static func wishes(_ settings: Settings, since file: URL) -> [String: Wish] {
+		Wish.left(wishes(), since: date(file), forgotten: file == learnedFile ? settings.forgotten : settings.forgottenAddresses)
 	}
 
 	/// Which words the user may add.
@@ -261,7 +269,7 @@ enum Store {
 		let kept = isForgotten ? nil : own(addressesFile, [String].self)
 		var addresses = try Addresses(kept ?? [], rules: Addresses.Rules(json: data("mail.json")))
 		// An address can only be forgotten one by one: it is learned by typing it.
-		for address in try wishes(settings, since: addressesFile).keys where Addresses.isAddress(address) { addresses.forget(address) }
+		for address in wishes(settings, since: addressesFile).keys where Addresses.isAddress(address) { addresses.forget(address) }
 		return addresses
 	}
 
@@ -309,9 +317,9 @@ enum Store {
 	}
 
 	/// What the keyboard gave the app last, and when; nil when it never could.
-	static func sharedStatistics() throws -> (statistics: Statistics, date: Date)? {
-		guard let data = try optional(sharedStatisticsFile), let written = date(sharedStatisticsFile) else { return nil }
-		return (try JSONDecoder().decode(Statistics.self, from: data), written)
+	static func sharedStatistics() -> (statistics: Statistics, date: Date)? {
+		guard let written = date(sharedStatisticsFile) else { return nil }
+		return own(sharedStatisticsFile, Statistics.self).map { ($0, written) }
 	}
 
 	static func forgetSharedStatistics() throws {

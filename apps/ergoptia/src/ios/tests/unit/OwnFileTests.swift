@@ -56,6 +56,28 @@ final class OwnFileTests: XCTestCase {
 		XCTAssertEqual(told, ["learned.tsv > stays"])
 	}
 
+	/// The settings of the user are kept aside, and the keyboard opens with those of the catalog.
+	func testDamagedSettingsOpenTheKeyboard() throws {
+		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
+		let file = folder.appendingPathComponent("settings.json")
+		func read() throws -> Settings { try Settings(catalog, file: file) { told.append("\($0) > \($1 ?? "stays")") } }
+		let usual = try read()
+		XCTAssertEqual(try names(), [])
+		var chosen = usual
+		chosen.layout = "bepo"
+		let good = try chosen.encoded()
+		try good.write(to: file)
+		XCTAssertEqual(try read().layout, "bepo")
+		XCTAssertEqual(told, [])
+		for damaged in [Data(), good.dropLast(), Data("[]".utf8), Data([0xFF, 0x00])] {
+			try damaged.write(to: file)
+			XCTAssertEqual(try read().layout, usual.layout)
+			XCTAssertEqual(try read().encoded(), try usual.encoded(), "the next opening too")
+		}
+		XCTAssertEqual(told, ["", ".1", ".2", ".3"].map { "settings.json > settings.json.corrupt\($0)" })
+		XCTAssertEqual(try Data(contentsOf: folder.appendingPathComponent("settings.json.corrupt.1")), good.dropLast())
+	}
+
 	/// Half of the words would be written over all of them at the next closing.
 	func testADamagedTextIsRefusedWhole() throws {
 		let good = "4\t1\tzorblax\nparted\tbon jour\nbanned\tlyon\nday\t12\tzorblax\n"

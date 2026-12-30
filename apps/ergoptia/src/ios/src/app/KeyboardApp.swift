@@ -60,15 +60,15 @@ final class AppModel: ObservableObject {
 			known = try Store.known()
 			learnedRules = try Store.learnedRules()
 			// Those the keyboard has done are of no more use.
-			wishes = Wish.left(try Store.wishes(), since: known?.date, forgotten: nil)
-			(counted, statisticsRules) = (try Store.sharedStatistics(), try Store.statisticsRules())
+			wishes = Wish.left(Store.wishes(), since: known?.date, forgotten: nil)
+			(counted, statisticsRules) = (Store.sharedStatistics(), try Store.statisticsRules())
 			var settings = try Store.settings(catalog)
 			#if DEBUG
 				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
 				try Store.save(settings)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
-			previous = try Store.previous(catalog)
+			previous = Store.previous(catalog)
 			self.settings = settings
 			let isWide = UIScreen.main.bounds.width >= KeyboardModel.wide
 			mode = isWide ? settings.flag("split") ? .split : .whole : .narrow
