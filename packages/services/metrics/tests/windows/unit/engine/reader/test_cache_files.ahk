@@ -108,7 +108,7 @@ _KCF_LedgerValid(Home) {
 	Check(1, "", _KCF_Row(Path, Shorter))
 	Shorter["tail"] := KLR_LedgerSnapshot(Path)["tail"]
 	Check(0, "KLR cache rejected: ledger rewritten " . Named, _KCF_Row(Path, Shorter))
-	Check(0, "KLR cache rejected: ledger rewritten " . Named, _KCF_Row(Path, Shorter, "tail"))
+	Check(0, "KLR cache rejected: ledger rewritten " . Named, _KCF_Row(Path, Map("tail", ReaderHome_Shorter(Path, 9)["tail"])))
 	Row := _KCF_Row(Path)
 	Guard := FSOpenExclusiveGuard(Path)
 	try {

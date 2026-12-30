@@ -161,6 +161,7 @@ _KRC_Stale(Home) {
 	DirCreate(Home.Root . "cache")
 	Ledger := "UPDATE klr_rebuild_ledger SET "
 	for Sample in [["UPDATE klr_rebuild_meta SET value='6' WHERE key='checkpoint_format';", "different checkpoint_format"],
+		["UPDATE klr_rebuild_meta SET value='' WHERE key='checkpoint_format';", "different checkpoint_format"],
 		["UPDATE klr_rebuild_meta SET value='1' WHERE key='cache_format';", "different cache_format"],
 		["DELETE FROM klr_rebuild_meta WHERE key='walker_timings';", "different walker_timings"],
 		["DELETE FROM klr_rebuild_ledger;", "different ledger set"], [Ledger . "path='other';", "different ledger set"],

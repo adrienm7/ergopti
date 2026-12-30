@@ -193,7 +193,7 @@ _KLR_CacheLedgerStillValid(Row, logPath) {
 		KLR_PrefetchDebug(logPath, "KLR cache rejected: ledger changed without growth " . Path)
 		return false
 	}
-	if Current["size"] > SnapshotSize && !KLR_LedgerContinues(Path, Row) {
+	if Current["size"] >= SnapshotSize && !KLR_LedgerContinues(Path, Row) {
 		KLR_PrefetchDebug(logPath, "KLR cache rejected: ledger rewritten " . Path)
 		return false
 	}

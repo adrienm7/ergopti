@@ -88,7 +88,11 @@ _LRIP_Seed(Root) {
 	Seed := KLPF_CaptureHistorySeed(Root, Today)
 	_KLRDC_AppendLedger(_LRIP_Batch(4, "d", Today))
 	KLR_BuildDatabase(Root)
-	AssertTrue(KLPF_HistorySeedAllowsDelta(Seed, KLPF_CaptureHistorySeed(Root, Today)), "an append of today")
+	Current := KLPF_CaptureHistorySeed(Root, Today), Read := Seed["ledgers"][_KLRDC_LedgerPath()]["snapshot"]
+	AssertTrue(KLPF_HistorySeedAllowsDelta(Seed, Current), "an append of today")
+	Tail := Read.Delete("tail")
+	AssertFalse(KLPF_HistorySeedAllowsDelta(Seed, Current), "what cannot be compared proves nothing")
+	Read["tail"] := Tail
 	_LRIP_Rewrite(_KLRDC_Header() . _LRIP_Batch(1, "x") . _LRIP_Batch(2, "y") . _LRIP_Batch(3, "c", Today)
 		. _LRIP_Batch(4, "d", Today) . _LRIP_Batch(5, "e", Today))
 	KLR_ResetCache()
@@ -98,3 +102,70 @@ _LRIP_Seed(Root) {
 }
 Test("Ledger rewritten in place: the past days of an open page are sent again (ledger-in-place)",
 	_KLRDC_CheckTeardown.Bind(_LRIP_Run.Bind(_LRIP_Seed)))
+
+; The snapshots of what was read, where the ledger is locked just before it is compared.
+class _LRIP_Locking extends Map {
+	Taken := 0, Asked := 0
+
+	__Item[Key] {
+		get {
+			this.Asked += 1
+			; The first one is the comparison of the sizes
+			if this.Asked = 2
+				this.Taken := FSOpenExclusiveGuard(Key)
+			return super[Key]
+		}
+		set => super[Key] := Value
+	}
+}
+
+; What the reader plans after Act changed the ledger, and what it logs.
+_LRIP_Plan(Root, Act) {
+	Lines := []
+	LoggerSetTestSink((Line) => Lines.Push(Line))
+	try Act.Call(), Plan := KLR_PrepareIncremental(Root, Root . "probe.log")
+	finally LoggerClearTestSink()
+	Text := ""
+	for Line in Lines
+		Text .= Line . "`n"
+	return {Plan: _WKB_Text(Plan), Said: Text}
+}
+
+_LRIP_Told(Root) {
+	Result := _LRIP_Plan(Root, () => _LRIP_Rewrite(_LRIP_Renumbered()))
+	AssertEqual("{changed:1 ok:0 rebuild:1 tails:{}}", Result.Plan)
+	AssertContains(Result.Said, "[WARNING] [KLReader] Metrics ledger was rewritten in place and grew; rebuilding from source.")
+}
+Test("Ledger rewritten in place: the rebuild says why (ledger-in-place)", _KLRDC_CheckTeardown.Bind(_LRIP_Run.Bind(_LRIP_Told)))
+
+; Locked in between, the ledger proves nothing: the last good image stays and no long
+; rebuild begins.
+_LRIP_Locked(Root) {
+	Ledger := _KLRDC_LedgerPath()
+	Watched := KLRCache.ledger_snapshots := _LRIP_Locking(Ledger, KLRCache.ledger_snapshots[Ledger])
+	try Result := _LRIP_Plan(Root, () => _KLRDC_AppendLedger(_LRIP_Batch(3, "c")))
+	finally {
+		if Watched.Taken
+			FSCloseExclusiveGuard(Watched.Taken)
+	}
+	AssertTrue(Watched.Taken != 0, "the ledger must be locked before the comparison")
+	AssertEqual("{changed:1 ok:0 rebuild:0 tails:{}}", Result.Plan)
+	AssertContains(Result.Said, "[ERROR] [KLReader] Incremental ledger comparison failed: Metrics ledger could not be compared with what was read: ")
+	AssertEqual("a1 b1 c1", _LRIP_Letters(KLR_BuildDatabase(Root)), "the next refresh reads it on")
+}
+Test("Ledger rewritten in place: a locked ledger is read later (ledger-in-place)",
+	_KLRDC_CheckTeardown.Bind(_LRIP_Run.Bind(_LRIP_Locked)))
+
+_LRIP_Bytes(Root) {
+	Ledger := _KLRDC_LedgerPath()
+	_KLRDC_WriteLedger("")
+	Empty := KLR_LedgerSnapshot(Ledger)
+	_KLRDC_AppendLedger("0123456789")
+	AssertTrue(KLR_LedgerContinues(Ledger, Empty), "any text continues an empty ledger")
+	AssertFalse(KLR_LedgerContinues(Ledger, Map("size", 11, "tail", "")), "what is no longer there is not continued")
+	File := FileOpen(Ledger, "r")
+	try AssertEqual("", _KLR_LedgerTail(File, 11))
+	finally File.Close()
+}
+Test("Ledger rewritten in place: only bytes that are there are compared (ledger-in-place)",
+	_KLRDC_CheckTeardown.Bind(_LRIP_Run.Bind(_LRIP_Bytes)))

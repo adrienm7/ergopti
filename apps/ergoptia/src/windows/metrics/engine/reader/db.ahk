@@ -1158,7 +1158,7 @@ KLR_LedgerContinues(path, Consumed) {
 				throw KLRLedgerSnapshotError("Metrics ledger could not be compared with what was read: " . err.Message)
 		try Tail := _KLR_LedgerTail(fh, Consumed["size"])
 		finally fh.Close()
-		return Tail != "" && Tail == Consumed.Get("tail", "")
+		return Tail != "" && Tail == Consumed["tail"]
 }
 
 KLR_LedgerFileIsSame(left, right) {
