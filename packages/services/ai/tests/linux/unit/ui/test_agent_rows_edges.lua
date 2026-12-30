@@ -9,6 +9,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local i18n = require("core.i18n.engine.i18n")
 local with_world = require("tests.support.ai.ui.agent_rows_world").with
 
 helpers.describe("agent rows: nothing to do", function()
@@ -104,6 +105,29 @@ helpers.describe("agent rows: a stored application that names nothing", function
 			w.apps = { "" }
 			helpers.assert_eq(logged(function() w.build() end), {})
 			helpers.assert_true(w.excluded ~= nil and #w.excluded.menu > 1)
+		end)
+	end)
+end)
+
+helpers.describe("agent rows: a choice that is not saved", function()
+	helpers.it("tells the user once per click, and nothing once saved", function()
+		with_world(function(w)
+			w.build()
+			local clicks = {
+				{ "an application kept excluded", w.excluded.menu[1].fn },
+				{ "an application not excluded", w.excluded.menu[3].fn },
+				{ "a system switched off", w.system1.menu[1].fn },
+				{ "a backend", w.system2.menu[2].fn },
+			}
+			for _, accepted in ipairs({ false, true }) do
+				w.accept = accepted
+				for _, click in ipairs(clicks) do
+					w.notices = {}
+					click[2]()
+					helpers.assert_eq(w.notices, not accepted
+						and { { message = i18n.get("dialog.personal_info.save_failed_title"), level = "error" } } or {}, click[1])
+				end
+			end
 		end)
 	end)
 end)

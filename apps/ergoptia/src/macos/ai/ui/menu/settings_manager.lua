@@ -455,7 +455,13 @@ function M.new(deps)
 			debt.released_demotions = released
 		end
 		debt.persist = true
-		if not publish_setting(debt, "LLM setting preference save") then
+		local saved = require("settings.engine.save_notice").attempt(function()
+			return publish_setting(debt, "LLM setting preference save")
+		end, function(text)
+			local sent, detail = Notifications.notify(text, nil, "error")
+			if not sent then error(tostring(detail)) end
+		end)
+		if not saved then
 			return reject_transition("preference save")
 		end
 
