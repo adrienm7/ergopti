@@ -56,6 +56,7 @@ local Extensions = require("hotstrings.engine.extensions")
 local FileHead = require("core.fs.engine.file_head")
 local TemplateEntry = require("hotstrings.engine.template.entry")
 local LanguageConflicts = require("hotstrings.engine.language_conflicts")
+local DeclaredOrder = require("hotstrings.engine.catalogue.declared_order")
 
 --- An entry's `conflicts` tag with its unknown codes logged and dropped (the CI
 --- gate refuses them in the bundled catalogue, so one here is a hand edit).
@@ -127,13 +128,6 @@ end
 local function category_of(path)
 	local stem = path:match("([^/]+)%.toml$")
 	return stem or "unknown"
-end
-
---- Counts the entries of a non-array table.
---- @param t table
---- @return integer
-local function count_categories(t)
-	return TableUtil.count(t)
 end
 
 --- A set of section names from an optional source list.
@@ -462,8 +456,9 @@ function M.load_catalogue(paths, options, prepared_sources, inverse_receipt)
 		end
 	end
 
+	mappings = DeclaredOrder.apply(mappings, categories, paths)
 	Logger.success(LOG, "Loaded %d mapping(s) across %d categor(ies).",
-		#mappings, count_categories(categories))
+		#mappings, TableUtil.count(categories))
 	local receipt
 	if deferred and aggregate_committed then
 		receipt = {}; _source_receipts[receipt] = prepared_snapshots
