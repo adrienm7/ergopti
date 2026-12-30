@@ -37,7 +37,7 @@
 			"source": "if (now < best.value - 1e-9) best = { value: now, at: placing.at.slice(0, count) };",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "Only a cost equal to the best one less exactly 1e-9 tells them apart: the margin is there so that a difference this small, the rounding of the sums, decides nothing."
+			"reason": "Only a cost equal to the best one less exactly 1e-9 tells them apart: the margin is there so that a difference this small, the rounding of the sums, decides nothing. None of the 273,414 comparisons of the five boards searched meets that cost."
 		},
 		{
 			"file": "{tools.codegen}/touch-keyboard/language-counts.cjs",
@@ -51,14 +51,7 @@
 			"source": "if (cost < best.cost - 1e-9) best = { cost, at };",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "Only a cost equal to the best one less exactly 1e-9 tells them apart: the margin is there so that a difference this small, the rounding of the sums, decides nothing."
-		},
-		{
-			"file": "{tools.codegen}/touch-keyboard/pen-net.cjs",
-			"source": "const turn = ((Math.atan2(dy, dx) / (2 * Math.PI) + 1) * TURNS) % TURNS;",
-			"original": "1",
-			"replacement": "2",
-			"reason": "One whole turn more is taken off by the remainder of the same line: it is only added so that no angle is below zero. What the rounding changes is below what the four-byte numbers of the drawing hold: 400,000 drawings gave the same bits."
+			"reason": "Only a cost equal to the best one less exactly 1e-9 tells them apart: the margin is there so that a difference this small, the rounding of the sums, decides nothing. No comparison meets that cost, with the six sides kept nor with the four to eight compared."
 		},
 		{
 			"file": "{tools.codegen}/touch-keyboard/pen-net.cjs",

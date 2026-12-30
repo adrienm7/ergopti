@@ -90,6 +90,17 @@ test('a line between two directions is shared between both', () => {
 	near(found[2], (0.25 * 1) / y, 'the farther one', 1e-4);
 });
 
+test('the numbers of a drawing keep their last bit: the weights were learned from them', () => {
+	const features = featuresOf([
+		[
+			503, 2, 419, 130, 335, 267, 251, 395, 167, 521, 87, 656, 226, 655, 374, 654, 519, 652, 657,
+			652, 800, 650
+		],
+		[589, 409, 586, 520, 589, 632, 583, 749, 589, 857, 580, 970]
+	]);
+	assert.equal(features[231], 0.03106791339814663);
+});
+
 test('a line on an edge lies on the cells of that edge', () => {
 	// A box drawn as its left and right sides, then as its top and bottom.
 	matches(
