@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/workflows/screen.lua
+--- common/shortcuts/engine/workflows/screen.lua
 
 --- ==============================================================================
 --- MODULE: Workflow Screen Steps

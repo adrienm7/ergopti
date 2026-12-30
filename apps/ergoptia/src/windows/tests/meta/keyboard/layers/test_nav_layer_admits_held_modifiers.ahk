@@ -69,7 +69,7 @@ _NLHM_EveryLayerHotkeyFiresUnderAHeldModifier() {
 	Assert(Src != "", "the tap-hold sources must be readable")
 	; Scan both the remaining static special cases and the dynamic labels the
 	; recommended file actually registers. The source alone now has only two.
-	SharedDir := A_ScriptDir . "\..\..\_shared"
+	SharedDir := A_ScriptDir . "\..\..\common"
 	Ctx := KeymapLayers_LoadContext(SharedDir)
 	Result := KeymapLayers_Load("windows", Ctx, FileRead(SharedDir . "\layouts\data\layers.recommended.toml", "UTF-8"))
 	Assert(Result["ok"], "the recommended navigation layer must resolve")

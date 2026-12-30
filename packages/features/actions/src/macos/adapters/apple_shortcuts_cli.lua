@@ -19,7 +19,7 @@
 --- 3. Cancellation stops the command-line tool. Shortcuts runs a shortcut in
 ---    its own service, which may finish the actions already handed to it: the
 ---    owner's automation receipt here is the tool's exit, and the README says
----    so (security notes of _shared/shortcuts/data/actions).
+---    so (security notes of common/shortcuts/data/actions).
 --- 4. Payload-free native logging: shortcut names, identifiers and the text a
 ---    run receives or returns never reach the log.
 --- ==============================================================================

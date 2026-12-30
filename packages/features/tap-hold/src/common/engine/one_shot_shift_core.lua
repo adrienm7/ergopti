@@ -1,4 +1,4 @@
---- _shared/tap_hold/engine/one_shot_shift_core.lua
+--- common/tap_hold/engine/one_shot_shift_core.lua
 
 --- ==============================================================================
 --- MODULE: One-shot Shift Policy (shared)

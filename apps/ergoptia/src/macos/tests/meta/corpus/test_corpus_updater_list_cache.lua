@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Updater List Copy Corpus Consumer (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/updater/list_cache_vectors.json through the
+--- Replays common/tests/corpus/updater/list_cache_vectors.json through the
 --- shared updater.list_cache module that auto_check.lua uses to decide whether
 --- the stored release-list copy may be sent as a conditional request again.
 --- The Linux suite replays the same vectors.

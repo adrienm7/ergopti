@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: API Token Exchange Corpus (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/api_token_exchange_vectors.json through
---- _shared/ai/engine/api/token_exchange.lua: the auth blocks a provider may
+--- Replays common/tests/corpus/llm/api_token_exchange_vectors.json through
+--- common/ai/engine/api/token_exchange.lua: the auth blocks a provider may
 --- declare, the exchange form of a stored key (IBM API key, Google
 --- authorized_user credentials, a Google service-account key's signed
 --- assertion), the answer read and the refresh decision.

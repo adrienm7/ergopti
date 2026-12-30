@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Answering What Is on the Screen (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/llm/vision_vectors.json, which the shared Lua
+; Replays common/tests/corpus/llm/vision_vectors.json, which the shared Lua
 ; module (macOS, Linux) replays too, through ai/engine/prediction/vision.ahk, comparing
 ; every request body as decoded JSON. Then drives llm_screen_region and
 ; llm_screen_full through the real code path with only the outer boundaries

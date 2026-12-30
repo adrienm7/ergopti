@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Runs one export step through the path the macOS and Linux app windows use:
 --- the shared manager bridge's lua_export action, answered by the shared
---- export step (_shared/layouts/engine/composer/export_step.lua) with the
+--- export step (common/layouts/engine/composer/export_step.lua) with the
 --- layout defaults' bounds, under whatever Lua runs this file (Lua 5.4 like
 --- Hammerspoon, or LuaJIT like the Linux daemon). The step's input is read
 --- from stdin as JSON text and its result written to stdout as the bridge

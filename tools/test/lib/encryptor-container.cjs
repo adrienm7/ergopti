@@ -5,7 +5,7 @@
  * MODULE: Encryptor Container Reference
  * DESCRIPTION:
  * An implementation of the Encryptor container
- * (_shared/apps/data/encryptor/format.json) on Node's own crypto, none of the
+ * (common/apps/data/encryptor/format.json) on Node's own crypto, none of the
  * drivers': the oracle the shared vectors and the conversion tests check the
  * three drivers against.
  *

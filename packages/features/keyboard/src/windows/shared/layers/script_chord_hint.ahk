@@ -1,14 +1,14 @@
-﻿; _shared/keyboard/engine/layers/script_chord_hint.ahk
+﻿; common/keyboard/engine/layers/script_chord_hint.ahk
 
 ; ==============================================================================
 ; MODULE: Script Chord Tray Hint (shared rule)
 ; DESCRIPTION:
-; The AutoHotkey twin of hint_slot in _shared/keyboard/engine/layers/script_chords.lua:
+; The AutoHotkey twin of hint_slot in common/keyboard/engine/layers/script_chords.lua:
 ; the slot whose chord the tray shows beside « Suspendre », « Recharger » and
 ; « Quitter » is the first slot, in catalogue order (the Shortcuts submenu's
 ; order), that holds the row's action while its chord runs. Two slots holding
 ; the same action show the first; none shows no hint. Both replay
-; _shared/tests/corpus/shortcuts/script_chord_hint_vectors.json. Pure: the
+; common/tests/corpus/shortcuts/script_chord_hint_vectors.json. Pure: the
 ; caller hands the slots and the live chords over.
 ; ==============================================================================
 

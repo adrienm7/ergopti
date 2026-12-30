@@ -229,7 +229,7 @@ end)
 
 helpers.describe("ordered child template native list and conditional include contract", function()
 	local function with_frame(body)
-		local path = helpers.driver_root():gsub("/$", "") .. "/../_shared/tests/corpus/menus/profile_frame_template_api.json"
+		local path = helpers.driver_root():gsub("/$", "") .. "/../common/tests/corpus/menus/profile_frame_template_api.json"
 		local Menu = assert(require("menu.engine.renderer").new({
 			platform = "hs",
 			manifest_path = function() return path end,
@@ -410,7 +410,7 @@ end)
 
 helpers.describe("explicit inert presentation omission preserves actual native data", function()
 	local function with_presentation(body)
-		local path = helpers.driver_root():gsub("/$", "") .. "/../_shared/tests/corpus/menus/profile_frame_presentation_omission.json"
+		local path = helpers.driver_root():gsub("/$", "") .. "/../common/tests/corpus/menus/profile_frame_presentation_omission.json"
 		local state = { calls = 0, getters = 0, errors = {}, phases = {} }
 		local logger = helpers.make_logger_stub()
 		logger.error = function(_, fmt, ...) state.errors[#state.errors + 1] = string.format(fmt, ...) end
@@ -521,7 +521,7 @@ end)
 
 helpers.describe("inert presentation platform membership cannot invoke implicit getters", function()
 	helpers.it("omits a metatable-forged platform array before renderer iteration, retaining physical native data", function()
-		local path = helpers.driver_root():gsub("/$", "") .. "/../_shared/tests/corpus/menus/profile_frame_presentation_omission.json"
+		local path = helpers.driver_root():gsub("/$", "") .. "/../common/tests/corpus/menus/profile_frame_presentation_omission.json"
 		local callbacks, errors = 0, {}
 		local logger = helpers.make_logger_stub()
 		logger.error = function(_, fmt, ...) errors[#errors + 1] = string.format(fmt, ...) end
@@ -547,7 +547,7 @@ end)
 helpers.describe("selected inert include inspects only physical identities before whole-target proof", function()
 	for _, mode in ipairs({ "scalar sibling", "inherited sibling identity", "inherited target membership" }) do
 		helpers.it("omits " .. mode .. " without implicit work, retaining the native data after a valid exact selector", function()
-			local path = helpers.driver_root():gsub("/$", "") .. "/../_shared/tests/corpus/menus/profile_frame_presentation_omission.json"
+			local path = helpers.driver_root():gsub("/$", "") .. "/../common/tests/corpus/menus/profile_frame_presentation_omission.json"
 			local callbacks, errors = 0, {}
 			local logger = helpers.make_logger_stub()
 			logger.error = function(_, fmt, ...) errors[#errors + 1] = string.format(fmt, ...) end
@@ -583,7 +583,7 @@ end)
 
 helpers.describe("invalid inert selector refuses before identity comparison", function()
 	helpers.it("does not invoke equality callbacks for a non-string selector", function()
-		local path = helpers.driver_root():gsub("/$", "") .. "/../_shared/tests/corpus/menus/profile_frame_presentation_omission.json"
+		local path = helpers.driver_root():gsub("/$", "") .. "/../common/tests/corpus/menus/profile_frame_presentation_omission.json"
 		local callbacks, providers, errors = 0, 0, {}
 		local logger = helpers.make_logger_stub()
 		logger.error = function(_, fmt, ...) errors[#errors + 1] = string.format(fmt, ...) end

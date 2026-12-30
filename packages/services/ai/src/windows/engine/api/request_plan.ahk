@@ -3,13 +3,13 @@
 ; ==============================================================================
 ; MODULE: LLM Request Plan — Debounce, Rate Floor and Batching
 ; DESCRIPTION:
-; The AutoHotkey twin of _shared/ai/engine/request_plan/debounce.lua and
+; The AutoHotkey twin of common/ai/engine/request_plan/debounce.lua and
 ; batching.lua: the pure decisions of the prediction orchestration. The engine
 ; feeds it events and the clock, and owns the native timers and the backend calls.
 ;
 ; FEATURES & RATIONALE:
 ; 1. No IO and no clock: a transcript of events replays identically on every
-;    driver (_shared/tests/corpus/llm/request_plan_debounce_vectors.json and
+;    driver (common/tests/corpus/llm/request_plan_debounce_vectors.json and
 ;    request_plan_batching_vectors.json).
 ; 2. One token per armed timer: a timer that fired after a newer arm or a cancel
 ;    answers stale and is dropped, so a superseded keystroke never sends.
@@ -51,7 +51,7 @@ class LLMRequestPlan {
 		"live_expiry", "Live hotstring-expiry", "override", "Override")
 	; The why of the skip a keystroke inside a word answers.
 	static SKIP_MID_WORD := "mid-word"
-	; The characters that end a word, as _shared/ai/engine/request_plan/debounce.lua
+	; The characters that end a word, as common/ai/engine/request_plan/debounce.lua
 	; lists them: whitespace, punctuation, closing brackets, the closing guillemet,
 	; the ellipsis and the two no-break spaces.
 	static BOUNDARY_CHARS := " `t`n`r.,;:!?)]}" . Chr(0x00BB) . Chr(0x2026) . Chr(0x00A0) . Chr(0x202F)

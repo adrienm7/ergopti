@@ -7,7 +7,7 @@
 --- keeps a record of the installed layouts and takes a layout's bytes from the
 --- copy shipped with the app when that copy is the file the index describes
 --- (layout-catalogue). These tests replay the shared vectors every driver
---- replays (_shared/tests/corpus/layouts/catalogue_vectors.json), then pin the
+--- replays (common/tests/corpus/layouts/catalogue_vectors.json), then pin the
 --- refresh's conditional request, the installed record's refusal of damaged
 --- data (an entry it cannot use is left out alone), and the offline
 --- installation of a shipped layout.

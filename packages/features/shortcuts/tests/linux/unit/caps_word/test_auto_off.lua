@@ -640,7 +640,7 @@ end
 --- Reads the shared vectors the policy contract replays on every driver.
 --- @return table corpus
 local function corpus()
-	local path = helpers.driver_root() .. "/../_shared/tests/corpus/caps_word/auto_off_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/caps_word/auto_off_vectors.json"
 	local file = assert(io.open(path, "rb"), "the shared CapsWord corpus is readable")
 	local text = file:read("*a")
 	file:close()

@@ -10,7 +10,7 @@
 ; setDetail, addLog, update, done) from AHK.
 ;
 ; FEATURES & RATIONALE:
-; 1. Shared HTML/CSS/JS: loads _shared/ui/download_window/index.html so both
+; 1. Shared HTML/CSS/JS: loads common/ui/download_window/index.html so both
 ;    platforms converge on a single UI source of truth.
 ; 2. WebView2-based: uses the vendored WebView2.ahk wrapper; gracefully
 ;    aborts if WebView2 Runtime is absent (should never happen on Win 10+).
@@ -408,7 +408,7 @@ OllamaWV_HtmlUrl() {
 }
 
 /**
- * Returns the file:// URL for the apps/ergoptia/src/_shared/core/i18n/data/locales/ directory (trailing slash).
+ * Returns the file:// URL for the apps/ergoptia/src/common/core/i18n/data/locales/ directory (trailing slash).
  * Injected as window.__i18n_base so i18n.js fetches the correct locale file.
  * @returns {string}
  */

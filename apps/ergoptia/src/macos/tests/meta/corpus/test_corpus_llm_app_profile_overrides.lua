@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Per-Application Profile Overrides Corpus Consumer (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/app_profile_overrides_vectors.json through
+--- Replays common/tests/corpus/llm/app_profile_overrides_vectors.json through
 --- the shared llm.app_profile_overrides module the macOS prediction engine uses
 --- to choose a profile for the focused application. The Linux suite replays the
 --- same vectors.

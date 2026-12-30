@@ -1,4 +1,4 @@
-﻿; _shared/hotstrings/data/catalogue/scope_overrides.ahk
+﻿; common/hotstrings/data/catalogue/scope_overrides.ahk
 
 ; ==============================================================================
 ; MODULE: Shared Hotstring Scope Delay Recommendations
@@ -59,7 +59,7 @@ HotstringsScopeDelayRecommendations(Mode, Features, Groups, Inherited) {
  * The delay one built-in section declares: its manifest row's default
  * time_activation_seconds (the maintainer's decision of 3 November 2026).
  * Twin of hotstrings.languages.section_default_delay; both replay
- * _shared/tests/corpus/hotstrings/section_default_delay_vectors.json.
+ * common/tests/corpus/hotstrings/section_default_delay_vectors.json.
  * @param {Array} Features The generated shared manifest's feature rows.
  * @param {String} Group Hotstring group (file stem or language group id).
  * @param {String} Section Section name; empty asks for the category, which declares none.

@@ -1,4 +1,4 @@
---- _shared/updater/engine/install_budget.lua
+--- common/updater/engine/install_budget.lua
 
 --- One local installation deadline, captured before its first native reader.
 --- Accepted execution keeps this bound through listing/extraction/cleanup.

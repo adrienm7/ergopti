@@ -15,7 +15,7 @@ local DEVICE = Store.DEVICE
 local TAG = "metrics.engine.journal.sqlite_writer"
 local DAY = "2026-10-15"
 local TS = DAY .. " 10:00:00.000"
-local SHARED = helpers.driver_root() .. "/../_shared"
+local SHARED = helpers.driver_root() .. "/../common"
 
 local function shortcut()
 	return { { ts = TS, date = DAY, app = "a", key = "k" } }

@@ -19,7 +19,7 @@ local LanguageSettings = require("hotstrings.engine.catalogue.language_settings"
 local Manifest = require("menu.engine.manifest_reader")
 
 local function load_vectors()
-	local path = helpers.driver_root() .. "/../_shared/tests/corpus/hotstrings/language_conflicts_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/language_conflicts_vectors.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()

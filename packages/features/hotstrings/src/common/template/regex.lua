@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/regex.lua
+--- common/hotstrings/engine/template/regex.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Portable Regex

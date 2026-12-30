@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Personal @-Tag Case (hcd-5-tag-case)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/personal_info/tag_case_vectors.json through the
+--- Replays common/tests/corpus/personal_info/tag_case_vectors.json through the
 --- macOS resolver (`_resolve_combo_for_test`), which every @-tag expansion goes
 --- through. A personal tag follows the typed case, one field per letter
 --- (maintainer decision HCD-5, 2026-11-21); macOS used to fold the case, so

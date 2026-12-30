@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Override Parser Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/override_parse_vectors.json through
+; Replays common/tests/corpus/hotstrings/override_parse_vectors.json through
 ; the production _ParseOverrides, from the exact bytes of a file on disk.
 ;
 ; FEATURES & RATIONALE:
@@ -28,7 +28,7 @@
 ; ======================================
 
 _COP_Corpus() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\hotstrings\override_parse_vectors.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\override_parse_vectors.json", "UTF-8"))
 	return Corpus
 }
 

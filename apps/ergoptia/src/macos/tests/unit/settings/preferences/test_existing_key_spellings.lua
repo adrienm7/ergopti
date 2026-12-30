@@ -116,8 +116,8 @@ local function migrated_old_build_file()
 	return plan.candidate
 end
 
---- Reads a file below _shared/.
---- @param relative string Path below _shared/.
+--- Reads a file below common/.
+--- @param relative string Path below common/.
 --- @return string content
 local function shared_file(relative)
 	local handle = assert(io.open(helpers.shared(relative), "rb"))

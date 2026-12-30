@@ -75,7 +75,7 @@ end
 helpers.describe("hotstrings parameter complete shared frames", function()
 	helpers.it("retains Mac delay, preview and catalogue order with real category values", function()
 		with_frame(function(f)
-			-- The macOS rows of _shared/tests/corpus/menus/hotstrings_parameter_frames.json.
+			-- The macOS rows of common/tests/corpus/menus/hotstrings_parameter_frames.json.
 			local corpus = require("core.fs.adapters.json_codec").decode(require("tests.support.source_file").read(
 				helpers.shared("tests/corpus/menus/hotstrings_parameter_frames.json")))
 			local menu = assert(f.build())

@@ -36,7 +36,7 @@ function currentSchemaVersion() {
 		fs.readFileSync(
 			path.join(
 				__dirname,
-				'../../apps/ergoptia/src/_shared/settings/data/config_schema/migrations.toml'
+				'../../apps/ergoptia/src/common/settings/data/config_schema/migrations.toml'
 			),
 			'utf8'
 		)
@@ -210,12 +210,12 @@ const COLD_SOURCE_PATHS = [
 	'macos/ai/adapters/native_bootstrap_pty.lua',
 	'macos/ai/adapters/python_interpreter.lua',
 	'macos/core/network/adapters/native_http.py',
-	'_shared/core/network/adapters/python_network_proxy_policy.py',
-	'_shared/core/lifecycle/engine/core/native_pty_receipt.lua',
-	'_shared/core/network/data/proxy_policy.json',
-	'_shared/core/network/data/download_retry.json',
-	'_shared/ai/data/managed_python_release.json',
-	'_shared/core/text/data/identifiers.sh',
+	'common/core/network/adapters/python_network_proxy_policy.py',
+	'common/core/lifecycle/engine/core/native_pty_receipt.lua',
+	'common/core/network/data/proxy_policy.json',
+	'common/core/network/data/download_retry.json',
+	'common/ai/data/managed_python_release.json',
+	'common/core/text/data/identifiers.sh',
 	'macos/uv.lock',
 	'macos/pyproject.toml'
 ];

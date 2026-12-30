@@ -5,7 +5,7 @@
  * MODULE: FileSystem Port Spec Wiring Gate
  * DESCRIPTION:
  * The three drivers' file-system owners must check themselves against the shared
- * lease and atomic write spec (_shared/core/fs/engine/ports.lua) when they load,
+ * lease and atomic write spec (common/core/fs/engine/ports.lua) when they load,
  * as the last statement of their file, and the spec's method lists must be the
  * ones the corpus names. A driver that drops the call would again learn of a
  * missing method inside a publication.
@@ -97,7 +97,7 @@ assert(
 const { parseSpec, render, TARGET } = require('../codegen/app/codegen-file-system-ports.cjs');
 const spec = parseSpec(
 	fs.readFileSync(
-		path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared', 'core', 'fs', 'engine', 'ports.lua'),
+		path.join(ROOT, 'apps', 'ergoptia', 'src', 'common', 'core', 'fs', 'engine', 'ports.lua'),
 		'utf8'
 	)
 );
@@ -108,7 +108,7 @@ const corpus = JSON.parse(
 			'apps',
 			'ergoptia',
 			'src',
-			'_shared',
+			'common',
 			'tests',
 			'corpus',
 			'file_system',

@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/homophones.lua
+--- common/dictionary/engine/words/homophones.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Words That Sound The Same (Shared)

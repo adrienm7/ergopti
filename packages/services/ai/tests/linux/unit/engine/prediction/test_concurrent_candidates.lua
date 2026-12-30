@@ -4,7 +4,7 @@
 --- MODULE: Concurrent Ollama Candidates (Linux)
 --- DESCRIPTION:
 --- The candidates of one prediction reach Ollama at once
---- (_shared/ai/data/inference.json candidates): the real engine and the real
+--- (common/ai/data/inference.json candidates): the real engine and the real
 --- Ollama transport run, only the HTTP client is scripted. Each candidate has
 --- its own HTTP owner and its own ladder temperature, streams into its own row,
 --- and every cancellation terminates all of them, so the server stops decoding

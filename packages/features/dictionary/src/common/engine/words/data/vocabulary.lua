@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/data/vocabulary.lua
+--- common/dictionary/engine/words/data/vocabulary.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, One Language (Shared)

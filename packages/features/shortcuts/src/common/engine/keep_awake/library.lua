@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/keep_awake/library.lua
+--- common/shortcuts/engine/keep_awake/library.lua
 
 --- ==============================================================================
 --- MODULE: Anti-Sleep Library — Shared Lua Implementation
@@ -26,9 +26,9 @@ local Rows = require("shortcuts.engine.keep_awake.menu")
 
 --- Reads one shared JSON data file through a driver's ports.
 --- @param read function (path) -> string|nil
---- @param shared function (relative) -> absolute path under _shared/
+--- @param shared function (relative) -> absolute path under common/
 --- @param decode function (string) -> table|nil
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table decoded
 function M.read_shared_json(read, shared, decode, relative)
 	local raw = read(shared(relative))

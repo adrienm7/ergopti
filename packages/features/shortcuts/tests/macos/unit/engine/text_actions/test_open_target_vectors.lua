@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: copy_selected_path opens what the selection names (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/shortcuts/open_target_vectors.json, which the
---- Linux and Windows suites replay too, through _shared/shortcuts/engine with
+--- Replays common/tests/corpus/shortcuts/open_target_vectors.json, which the
+--- Linux and Windows suites replay too, through common/shortcuts/engine with
 --- the corpus's POSIX environment, then drives copy_or_open_path's
 --- selection handler with recording URL, open(1), file and notice ports.
 ---

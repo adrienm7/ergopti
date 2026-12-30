@@ -1,5 +1,5 @@
 ﻿; _generated/second_launch.ahk
-; AUTO-GENERATED from _shared/core/i18n/data/locales/*.json (second_launch.* keys).
+; AUTO-GENERATED from common/core/i18n/data/locales/*.json (second_launch.* keys).
 ; DO NOT EDIT BY HAND — run `npm run codegen:second-launch` to refresh.
 #Requires AutoHotkey v2.0
 

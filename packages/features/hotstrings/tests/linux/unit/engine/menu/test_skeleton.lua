@@ -18,7 +18,7 @@
 --- screen of whether they were on.
 ---
 --- The editor is worse, because nothing declared it missing at all:
---- `_shared/ui/hotstring_editor/` shipped with the driver, its bridge was
+--- `common/ui/hotstring_editor/` shipped with the driver, its bridge was
 --- complete and had its own passing tests, and no code path anywhere called
 --- `webview.show("hotstring_editor")`. A Linux user could not create, edit or
 --- delete a single personal hotstring. Tests of a bridge nobody opens are the

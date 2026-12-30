@@ -1,4 +1,4 @@
---- _shared/tap_hold/engine/key_combinations.lua
+--- common/tap_hold/engine/key_combinations.lua
 
 --- Shared ordered-pair admission and timing policy. Native effects remain owned
 --- by the host tap-hold engine; no IO, timers, input injection or configuration.

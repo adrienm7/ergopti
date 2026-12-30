@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: User Value Check Vector Tests
 ; DESCRIPTION:
-; Replays the shared _shared/settings/data/value_schema/value_check_vectors.json
+; Replays the shared common/settings/data/value_schema/value_check_vectors.json
 ; through the AHK port (core/lifecycle/engine/value_check.ahk). The JavaScript check and the
 ; Lua port replay the same file, so Windows accepts and refuses the same
 ; stored values and typed text as macOS, Linux and the web pages. A vector
@@ -20,7 +20,7 @@ _ValueCheckTest_RecordRefusal(Key, Result) {
 ValueCheckSetRefusalPresenter(_ValueCheckTest_RecordRefusal)
 
 _ValueCheckTest_Corpus() {
-	Path := A_ScriptDir . "\..\..\_shared\settings\data\value_schema\value_check_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\settings\data\value_schema\value_check_vectors.json"
 	AssertTrue(FileExist(Path) != "", "value check vectors must exist at: " . Path)
 	return JsonParse(FileRead(Path, "UTF-8"))
 }

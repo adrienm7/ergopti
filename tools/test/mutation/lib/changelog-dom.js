@@ -18,7 +18,7 @@ import paths from '../../../lib/paths.cjs';
 import { makeDocument, markup } from './changelog-element.js';
 import { STRINGS } from './changelog-strings.js';
 
-const PAGE = paths.appPath('_shared', 'ui', 'changelog');
+const PAGE = paths.appPath('common', 'ui', 'changelog');
 const HTML = fs.readFileSync(path.join(PAGE, 'index.html'), 'utf8');
 
 // The display preferences and the locale loader are left out: the tests seed the

@@ -4,7 +4,7 @@
 ; MODULE: Onboarding / WebView2 Host
 ; DESCRIPTION:
 ; Renders the first-run wizard with an embedded WebView2 control that loads the
-; cross-driver frontend at _shared/ui/onboarding/ — the SAME HTML/JS/CSS the
+; cross-driver frontend at common/ui/onboarding/ — the SAME HTML/JS/CSS the
 ; macOS and Linux drivers use. It is the only renderer: without WebView2 the
 ; wizard cannot be shown, and the entry points say so instead of asking fewer
 ; questions in a second, native wizard.
@@ -27,7 +27,7 @@
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\availability.ahk
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\reading_preferences.ahk
 
-; The wizard's id in _shared/ui/apps.manifest.json, which sizes it.
+; The wizard's id in common/ui/apps.manifest.json, which sizes it.
 global ONBOARDING_APP_ID := "onboarding"
 
 ; Virtual host names mapped to local folders so the wizard loads from a stable
@@ -81,7 +81,7 @@ global _OnbWeb_SessionEpoch := 0
 ; =========================================
 ; ==============================================================
 
-; The wizard's size from _shared/ui/apps.manifest.json, as every driver reads
+; The wizard's size from common/ui/apps.manifest.json, as every driver reads
 ; it, bounded by the primary monitor's work area so the footer buttons stay on
 ; screen: the page scrolls its content instead.
 ; @returns {Object} { w, h, min_w, min_h } in DPI-independent pixels.
@@ -846,7 +846,7 @@ _OnbWeb_SeedScript(Locale) {
 	return "window._i18n_locale=" . JsonStringLiteral(Locale) . ";" . ReadingPrefs_SeedScript()
 }
 
-; Returns the virtual-host URL for _shared/ui/onboarding/index.html. Served from
+; Returns the virtual-host URL for common/ui/onboarding/index.html. Served from
 ; a mapped origin (not file://) so the chrome.webview JS->AHK channel works.
 ; A per-launch cache-buster forces a fresh index.html each open (WebView2 caches
 ; virtual-host resources); index.html in turn references script.js/style.css with

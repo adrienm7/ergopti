@@ -14,7 +14,7 @@ const { fillCatalogue } = require('../../lib/product/products.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const uiRoot = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared/ui');
+const uiRoot = path.resolve(__dirname, '../../../apps/ergoptia/src/common/ui');
 const { computedProperty, themeProperties } = require('./theme-tokens.cjs');
 const { scriptElements } = require('../lib/html-scan.cjs');
 const { HANG_BOUND_MS } = require('../lib/hang-bound.cjs');
@@ -39,7 +39,7 @@ const catalogueText = once((file) => JSON.stringify(fillCatalogue(JSON.parse(rea
  * appearance: theme.css's, then the page's own style.css first :root block,
  * as the browser resolves them (the page's charts read their series hues
  * from its stylesheet and fail fast without them).
- * @param {string} app The page's folder under _shared/ui.
+ * @param {string} app The page's folder under common/ui.
  * @returns {Map<string, string>} Each property name and its declared value.
  */
 function readRootProperties(app) {

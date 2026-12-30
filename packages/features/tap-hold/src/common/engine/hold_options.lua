@@ -1,10 +1,10 @@
---- _shared/tap_hold/engine/hold_options.lua
+--- common/tap_hold/engine/hold_options.lua
 
 --- ==============================================================================
 --- MODULE: Tap-Hold Hold Options (shared)
 --- DESCRIPTION:
 --- Builds the ordered list of choices a hold picker offers, from the catalogue
---- in `_shared/tap_hold/data/defaults.toml`: the "none" sentinel, every non-empty
+--- in `common/tap_hold/data/defaults.toml`: the "none" sentinel, every non-empty
 --- combination of the declared modifiers, then one entry per declared layer.
 ---
 --- WHY THIS IS SHARED:

@@ -16,7 +16,7 @@ const vm = require('node:vm');
 function frenchText(root) {
 	const catalogue = JSON.parse(
 		fs.readFileSync(
-			path.join(root, 'apps/ergoptia/src/_shared/core/i18n/data/locales/fr.json'),
+			path.join(root, 'apps/ergoptia/src/common/core/i18n/data/locales/fr.json'),
 			'utf8'
 		)
 	);
@@ -38,10 +38,7 @@ function createTypingConsumer(root, manifest) {
 	// into this explicitly modeled Linux host/DOM adapter.
 	const state = vm.createContext({ window: {}, KEYCODE_DATA: [] });
 	vm.runInContext(
-		fs.readFileSync(
-			path.join(root, 'apps/ergoptia/src/_shared/ui/metrics_typing/state.js'),
-			'utf8'
-		),
+		fs.readFileSync(path.join(root, 'apps/ergoptia/src/common/ui/metrics_typing/state.js'), 'utf8'),
 		state,
 		{ filename: 'state.js' }
 	);
@@ -76,7 +73,7 @@ function createTypingConsumer(root, manifest) {
 	// The page loads the shared manifest codec before the typing data owner.
 	vm.runInContext(
 		fs.readFileSync(
-			path.join(root, 'apps/ergoptia/src/_shared/ui/metrics_manifest_keys.js'),
+			path.join(root, 'apps/ergoptia/src/common/ui/metrics_manifest_keys.js'),
 			'utf8'
 		),
 		context,
@@ -84,7 +81,7 @@ function createTypingConsumer(root, manifest) {
 	);
 	// The complete data owner brings its real helper closure, never policy stubs.
 	vm.runInContext(
-		fs.readFileSync(path.join(root, 'apps/ergoptia/src/_shared/ui/metrics_typing/data.js'), 'utf8'),
+		fs.readFileSync(path.join(root, 'apps/ergoptia/src/common/ui/metrics_typing/data.js'), 'utf8'),
 		context,
 		{ filename: 'data.js' }
 	);

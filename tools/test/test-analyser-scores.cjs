@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: Analyser Scores Gate
  * DESCRIPTION:
- * _shared/ui/layout_analysis/analyser_scores.js gives a layout's score as
+ * common/ui/layout_analysis/analyser_scores.js gives a layout's score as
  * each major public analyser computes it. This gate holds every scorer to the
  * reference vectors of
- * _shared/tests/corpus/layout_analysis/analyser_vectors.json: values printed
+ * common/tests/corpus/layout_analysis/analyser_vectors.json: values printed
  * by the analyser's own code on the same input, published by its author, or
  * computed by hand from the formula of packages/analysis/analyzer/docs/analyser-scores.md.
  *

@@ -19,10 +19,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { APP_FOLDER, APP_SERVE_ROOT, installFakeHost } = require('./app-window-host.cjs');
 
-const UI = `/${APP_FOLDER}/_shared/ui/`;
+const UI = `/${APP_FOLDER}/common/ui/`;
 const MANIFEST = JSON.parse(
 	fs.readFileSync(
-		path.join(APP_SERVE_ROOT, APP_FOLDER, '_shared', 'ui', 'apps.manifest.json'),
+		path.join(APP_SERVE_ROOT, APP_FOLDER, 'common', 'ui', 'apps.manifest.json'),
 		'utf8'
 	)
 );

@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/actions/assignable.lua
+--- common/shortcuts/engine/actions/assignable.lua
 
 --- ==============================================================================
 --- MODULE: Assignable Actions

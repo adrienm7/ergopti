@@ -8,7 +8,7 @@
 #Requires AutoHotkey v2.0
 
 _MMS_ManifestKeyVectors() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\manifest_key_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\keystats\manifest_key_vectors.json"
 	Vectors := JsonParse(FileRead(Path, "UTF-8"))
 	for Vector in Vectors {
 		AssertEqual(Vector["key"], KLR_ManifestAppKey(Vector["label"]))
