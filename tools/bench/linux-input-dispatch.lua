@@ -1,8 +1,8 @@
 -- tools/bench/linux-input-dispatch.lua
 -- Report-only latency probe of one physical keystroke on the Linux driver.
 -- Run from the driver root under Linux LuaJIT:
---   cd apps/ergoptia/src/linux
---   luajit ../../../tools/bench/linux-input-dispatch.lua [keys] [admitted|unjoined]
+--   cd {ergoptia.linux}
+--   luajit <the path of this file> [keys] [admitted|unjoined]
 -- The REAL main() boots with every shipped hotstring category on and tap-holds
 -- off, then each key (MSC_SCAN, EV_KEY, SYN_REPORT, down then up) goes through
 -- the REAL keyboard hook reader and dispatch into the daemon's own callbacks.

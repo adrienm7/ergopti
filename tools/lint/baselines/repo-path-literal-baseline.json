@@ -2,11 +2,11 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2071,
-		"total": 8602,
-		"slash": 6908,
+		"total": 8592,
+		"slash": 6907,
 		"rooted": 368,
-		"hop": 854,
-		"piecewise": 437,
+		"hop": 846,
+		"piecewise": 436,
 		"backslash": 35
 	},
 	"files": {
@@ -2428,8 +2428,7 @@
 			"slash": 1
 		},
 		"tools/bench/linux-input-dispatch.lua": {
-			"hop": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/bench/linux-metrics-reader.lua": {
 			"rooted": 2
@@ -3302,7 +3301,6 @@
 		},
 		"tools/dev/scrub-release-notes.py": {
 			"hop": 1,
-			"piecewise": 1,
 			"slash": 2
 		},
 		"tools/dev/site/gen-demo-metrics.cjs": {
@@ -4659,7 +4657,6 @@
 			"hop": 1
 		},
 		"tools/test/test-changelog-markdown.cjs": {
-			"hop": 1,
 			"slash": 1
 		},
 		"tools/test/test-changelog-network-resilience.cjs": {
@@ -6012,7 +6009,6 @@
 			"slash": 2
 		},
 		"tools/test/test-metrics-filter-cache.cjs": {
-			"hop": 6,
 			"slash": 1
 		},
 		"tools/test/test-metrics-freshness-banner.cjs": {

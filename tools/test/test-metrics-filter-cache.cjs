@@ -16,10 +16,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const v8 = require('node:v8');
 const vm = require('node:vm');
+const repoPaths = require('#paths');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 const { SHARD_HEAP_MB, createShardedTests } = require('./support/sharded-tests.cjs');
 const { installThemeTokens } = require('./support/theme-tokens.cjs');
-const root = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
+const root = repoPaths.abs('ergoptia.shared', 'ui');
+const WINDOWS = repoPaths.abs('ergoptia.windows');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const { test, assertQueued, run } = createShardedTests(__filename);
 /** A day of the calendar as its tooltip writes it: « 31/12/2025 » is « mercredi 31 décembre 2025 ». */
@@ -3534,10 +3536,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assertQueued(768, 'all native app-filter modes and every locale transition must execute');
 
 const nativeWordProjection = JSON.parse(
-	fs.readFileSync(
-		path.resolve(root, '../../windows/tests/fixtures/metrics/metrics_word_projection.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(WINDOWS, 'tests/fixtures/metrics/metrics_word_projection.json'), 'utf8')
 );
 assert.equal(nativeWordProjection.cases.length, 10);
 for (const host of ['windows', 'macos', 'linux']) {
@@ -3618,7 +3617,7 @@ assertQueued(
 
 const nativeAccuracyProjection = JSON.parse(
 	fs.readFileSync(
-		path.resolve(root, '../../windows/tests/fixtures/metrics/metrics_accuracy_projection.json'),
+		path.join(WINDOWS, 'tests/fixtures/metrics/metrics_accuracy_projection.json'),
 		'utf8'
 	)
 );
@@ -3873,7 +3872,7 @@ assertQueued(1077, 'all native-empty-map badge, scope and refresh controls must 
 
 const nativeUnicodeProjection = JSON.parse(
 	fs.readFileSync(
-		path.resolve(root, '../../windows/tests/fixtures/metrics/metrics_unicode_projection.json'),
+		path.join(WINDOWS, 'tests/fixtures/metrics/metrics_unicode_projection.json'),
 		'utf8'
 	)
 );
@@ -3935,10 +3934,7 @@ for (const host of ['windows', 'macos', 'linux']) {
 assertQueued(1137, 'all native Unicode, case mode, host and history/live controls must execute');
 
 const nativeCaseProjection = JSON.parse(
-	fs.readFileSync(
-		path.resolve(root, '../../windows/tests/fixtures/metrics/metrics_case_projection.json'),
-		'utf8'
-	)
+	fs.readFileSync(path.join(WINDOWS, 'tests/fixtures/metrics/metrics_case_projection.json'), 'utf8')
 );
 assert.deepEqual(
 	nativeCaseProjection.cases.map((vector) => vector.id),
@@ -4037,7 +4033,7 @@ assertQueued(
 
 const nativeAppPairsProjection = JSON.parse(
 	fs.readFileSync(
-		path.resolve(root, '../../windows/tests/fixtures/metrics/metrics_app_pairs_projection.json'),
+		path.join(WINDOWS, 'tests/fixtures/metrics/metrics_app_pairs_projection.json'),
 		'utf8'
 	)
 );
