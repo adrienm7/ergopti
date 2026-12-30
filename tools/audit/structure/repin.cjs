@@ -163,7 +163,7 @@ function candidateFiles(root) {
 	return git(root, ['ls-files', '-co', '--exclude-standard', '-z'])
 		.toString('utf8')
 		.split('\0')
-		.filter((f) => f !== '' && !Plan.neverRewritten(f));
+		.filter((f) => f && !Plan.neverRewritten(f));
 }
 
 /**
@@ -184,18 +184,16 @@ function repin({
 } = {}) {
 	const edits = new Map();
 	const contents = new Map();
-	const read = (f) => {
-		if (!contents.has(f)) {
-			const abs = path.join(root, f);
-			const file = fs.lstatSync(abs, { throwIfNoEntry: false })?.isFile();
-			const bytes = file ? fs.readFileSync(abs) : null;
-			contents.set(
-				f,
-				bytes && !bytes.subarray(0, 8192).includes(0) ? bytes.toString('utf8') : null
-			);
-		}
-		return contents.get(f);
+	/** A file's text, or null for what holds no pin: a link, a binary or a removed file. */
+	const load = (f) => {
+		const abs = path.join(root, f);
+		const file = fs.lstatSync(abs, { throwIfNoEntry: false })?.isFile();
+		const bytes = file ? fs.readFileSync(abs) : null;
+		const text = bytes && !bytes.subarray(0, 8192).includes(0) ? bytes.toString('utf8') : null;
+		contents.set(f, text);
+		return text;
 	};
+	const read = (f) => contents.get(f) ?? load(f);
 	const files = candidateFiles(root);
 	const requalified = new Set(requalify.map((e) => e.file));
 	requalifications.length = 0;

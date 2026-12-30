@@ -86,7 +86,8 @@ test('a new file is read too, a link, a deleted file and a binary file are not',
 		a: 'one\n',
 		'gone.txt': `${old}\n`,
 		'binary.bin': text(8191),
-		'late.txt': text(8192)
+		'late.txt': text(8192),
+		'early.bin': `\0${old}\n`
 	});
 	repo.write('a', 'two\n');
 	repo.write('new.txt', `${old}\n`);
@@ -308,4 +309,38 @@ test('a file an earlier step moved is found through the committed move map', (t)
 			() => deriveAll({ root: repo.root, entries: [{ ...entry, source, file: 'x/src' }] }),
 			new RegExp(`derived pin names a missing file ${source}$`)
 		);
+});
+
+test('a file moved as it was changes no pin and asks for no requalification', (t) => {
+	const repo = plant(t, { a: 'a\n', frame: `${sha256('a\n')}\n` });
+	repo.move('a', 'x/a');
+	const requalifications = [];
+	const history = {};
+	const moves = new Map([['a', 'x/a']]);
+	const requalify = [{ file: 'frame' }];
+	const edits = repin({
+		root: repo.root,
+		moves,
+		derived: [],
+		requalify,
+		requalifications,
+		history
+	});
+	assert.deepEqual([edits, requalifications, history], [[], [], {}]);
+});
+
+test('without the values recorded before the step, no derived pin is touched', (t) => {
+	const repo = plant(t, { src: 'a\n', holder: `${upper('a\n')}\n` });
+	repo.write('src', 'c\n');
+	assert.deepEqual(repin({ root: repo.root, derived: [entry], requalify: [] }), []);
+	assert.equal(repo.read('holder'), `${upper('a\n')}\n`);
+});
+
+test('a pin of a file that holds a derived pin follows it too', (t) => {
+	const holder = `${upper('a\n')}\n`;
+	const repo = plant(t, { src: 'a\n', holder, pin: `${sha256(holder)}\n` });
+	const derivedBefore = deriveAll({ root: repo.root, entries: [entry] });
+	repo.write('src', 'c\n');
+	repin({ root: repo.root, derived: [entry], derivedBefore });
+	assert.equal(repo.read('pin'), `${sha256(`${upper('c\n')}\n`)}\n`);
 });
