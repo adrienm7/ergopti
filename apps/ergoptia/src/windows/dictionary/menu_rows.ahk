@@ -10,7 +10,7 @@
 ; the application a hotstring or a correction last fired in.
 ;
 ; FEATURES & RATIONALE:
-; 1. Pure data: the menu renderer materialises the rows, the writes go through
+; 1. Pure data: the menu renderer materializes the rows, the writes go through
 ;    the layer's single write path (DictionaryLayer_WriteList).
 ; 2. Every action is bound through a helper: a fat arrow made inside a loop
 ;    would share the loop variable.
