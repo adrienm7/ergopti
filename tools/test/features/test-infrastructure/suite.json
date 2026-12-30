@@ -2331,6 +2331,16 @@
 			"repro": "npm run test:lua-coverage",
 			"platforms": ["linux"],
 			"requires": ["lua", "luajit", "cc"]
+		},
+		{
+			"id": "c-tests",
+			"ordinal": 1472,
+			"name": "the C test programs no other gate runs pass, under the address and undefined behavior sanitizers",
+			"cmd": "node",
+			"args": ["tools/test/run_c_tests.cjs"],
+			"repro": "npm run test:c",
+			"platforms": ["linux"],
+			"requires": ["cc"]
 		}
 	]
 }
