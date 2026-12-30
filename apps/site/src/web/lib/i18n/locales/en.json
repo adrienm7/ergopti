@@ -486,13 +486,14 @@
 			"title": "To read or to print.",
 			"lead": "Two guides by others, then our notes from when the layout was being designed.",
 			"facts": "PDF, {size}, in {language}",
+			"elsewhere": "On its author’s page, in {language}",
 			"languages": {
 				"en": "English",
 				"fr": "French"
 			},
 			"items": {
 				"layouts_guide": {
-					"title": "Keyboard layouts doc, second edition",
+					"title": "Keyboard layouts doc, third edition",
 					"text": "The community’s guide by Ec0vid: how a layout is judged, what each measure means, and dozens of layouts side by side."
 				},
 				"best_layout": {

@@ -63,23 +63,33 @@
 	lead={t('learn.documents.lead')}
 >
 	<ul class="stories">
-		{#each data.documents as { id, path, language, megabytes } (id)}
+		{#each data.documents as { id, url, path, language, megabytes } (id)}
 			<li>
 				<h3>
-					<a class="title-link" href={asset(path)} hreflang={language} type="application/pdf"
-						>{t(`learn.documents.items.${id}.title`)}</a
+					<a
+						class="title-link"
+						href={url ?? asset(path)}
+						hreflang={language}
+						rel={url && 'external'}
+						type={url ? undefined : 'application/pdf'}>{t(`learn.documents.items.${id}.title`)}</a
 					>
 				</h3>
 				<p>{t(`learn.documents.items.${id}.text`)}</p>
 				<p class="file">
-					{t('learn.documents.facts', {
-						size: number(megabytes, {
-							style: 'unit',
-							unit: 'megabyte',
-							maximumFractionDigits: 1
-						}),
-						language: t(`learn.documents.languages.${language}`)
-					})}
+					{#if url}
+						{t('learn.documents.elsewhere', {
+							language: t(`learn.documents.languages.${language}`)
+						})}
+					{:else}
+						{t('learn.documents.facts', {
+							size: number(megabytes, {
+								style: 'unit',
+								unit: 'megabyte',
+								maximumFractionDigits: 1
+							}),
+							language: t(`learn.documents.languages.${language}`)
+						})}
+					{/if}
 				</p>
 			</li>
 		{/each}

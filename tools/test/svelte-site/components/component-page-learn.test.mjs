@@ -48,7 +48,7 @@ async function learn() {
 		{ id: 'input', pages: ['i', 'j'] }
 	];
 	const documents = [
-		{ id: 'best_layout', path: 'documents/a.pdf', language: 'en', megabytes: 3.93 },
+		{ id: 'best_layout', url: 'https://example.org/a', language: 'en' },
 		{ id: 'optim7_notes', path: 'documents/b.pdf', language: 'fr', megabytes: 0.3 }
 	];
 	const data = { subjects, layouts: 5, terms: 80, documents };
@@ -98,19 +98,23 @@ async function learn() {
 		[
 			[`/fr${ROUTES.layouts}`, t('learn.layouts.all', { count: 5 })],
 			[`/fr${ROUTES.glossary}`, t('learn.all_terms', { count: 80 })],
-			...documents.map(({ id, path }) => [`/${path}`, t(`learn.documents.items.${id}.title`)])
+			['https://example.org/a', t('learn.documents.items.best_layout.title')],
+			['/documents/b.pdf', t('learn.documents.items.optim7_notes.title')]
 		]
 	);
-	const facts = texts(out, 'p').filter((text) => text.startsWith('PDF'));
+	const facts = texts(out, 'p').slice(-3);
 	assert.deepEqual(
-		facts.map((text) => text.replaceAll(/\s/g, ' ')),
-		['PDF, 3,9 Mo, en anglais', 'PDF, 0,3 Mo, en français']
+		[facts[0], facts[2]].map((text) => text.replaceAll(/\s+/g, ' ').trim()),
+		['Sur la page de son auteur, en anglais', 'PDF, 0,3 Mo, en français']
 	);
 	assert.deepEqual(
 		elements(out, 'a')
 			.slice(2)
-			.map((a) => a.attributes.hreflang),
-		['en', 'fr']
+			.map(({ attributes: { hreflang, rel, type } }) => [hreflang, rel, type]),
+		[
+			['en', 'external', undefined],
+			['fr', undefined, 'application/pdf']
+		]
 	);
 }
 
