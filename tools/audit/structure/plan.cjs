@@ -53,6 +53,7 @@ const NEVER_REWRITTEN = [
 	/^CHANGELOG/,
 	/^tools\/audit\/structure\//,
 	/^tools\/test\/test-structure-[\w-]+\.cjs$/,
+	/^tools\/test\/mutation\/tools\/(?:structure\/|lib\/structure-)/,
 	// Third-party code, pinned by its vendor digests; its paths are its own.
 	/^apps\/ergoptia\/src\/_shared\/ui\/vendor\/[^/]+\.js$/,
 	/^apps\/ergoptia\/src\/windows\/vendor\/(?:ComVar|Promise|UIA|WebView2)\.ahk$/,
