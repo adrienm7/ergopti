@@ -48,7 +48,7 @@ and `diagnostics`, `menu`, `keyboard-linux`, `linux-install`, the shared files o
 [menu-windows-engine](menu-windows-engine.md), and all of the Windows core with [core-windows-ui](core-windows-ui.md) (10 of its
 384 equivalents by reason alone) and [core-windows-net-logger](core-windows-net-logger.md) (`core-windows.mutation.json` is gone:
 each part has its own; the pages [core-windows](core-windows.md) and [core-windows-b](core-windows-b.md) are kept for their notes),
-[metrics-windows-view](metrics-windows-view.md), [metrics-windows-rest](metrics-windows-rest.md), seven files of the Windows updater ([updater-windows-b](updater-windows-b.md)),
+[metrics-windows-view](metrics-windows-view.md), [metrics-windows-rest](metrics-windows-rest.md), [metrics-windows-system](metrics-windows-system.md), seven files of the Windows updater ([updater-windows-b](updater-windows-b.md)),
 `tools-lint`, `tools-ci`, `tools-codegen`, `tools-lib-*`, `python-*`, the structure tools
 ([tools-structure](tools-structure.md), [tools-structure-plan](tools-structure-plan.md)) and the generators of the touch keyboard ([boards](codegen-touch-boards.md),
 [pen and thumb](codegen-touch-pen.md)). A full run of `tools-ci` needs `--check-ceiling=120`. Code written after a lot

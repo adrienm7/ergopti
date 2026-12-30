@@ -472,6 +472,12 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **`test_klr_ledger_listing_failure.ahk`**: open the handle before the rights are taken away, so that the fixture can put
         them back under Wine, then drop its three entries of `ahk-wine-ledger.json`.
   - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
+  - [ ] **`test_dispatcher_delivery_behaviour.ahk` failed once** in a full Wine suite (« the retry runs only the exact click
+        it was armed for ») and passes alone: find why.
+  - [ ] **`tools/test/lib/wine-host.cjs`:** `removeDeadSessions` stops on a folder a cut run left closed for writing
+        (EACCES), and every later run fails until it is removed by hand.
+  - [ ] **`network.ahk` and `network_transitions.lua`** say that Windows looks a name up; nothing reads
+        `KLNetConst.NCSI_HOST`: correct the comments and remove the constant if so.
   - [ ] **Structure tools:** read the tree names from the manifest (`restructure-final.md` 5.1b, point 2); point 1 is done
         for the 2026-11 migration.
   - [ ] **Structure plan** (`tools/audit/structure/plan.cjs`): before the next real move, make it report the cases it says

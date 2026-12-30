@@ -1079,6 +1079,12 @@
 			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
 		},
 		{
+			"id": "mutation_metrics_sessions",
+			"title": "Statistics over a lock, a sleep and a pause",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
 			"id": "mutation_request_in_pause",
 			"title": "A request allowed during a pause",
 			"checks": [],

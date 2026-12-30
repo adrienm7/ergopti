@@ -856,6 +856,10 @@ Account and tester actions (maintainer, from the PC):
       (the second waits, then shows it).
 - [ ] <!-- field-point: mutation_metrics_rest --> **Statistics, the checks of the lot page:** the 15 checks of the
       [page](docs/plans/mutation-lots/metrics-windows-rest.md).
+- [ ] <!-- field-point: mutation_metrics_sessions --> **Statistics over a lock, a sleep and a pause:** lock then unlock,
+      sleep then wake, and read the times in the statistics; type at the very moment an idle session closes: no error in
+      the log; pause Ergopti while the session is locked, unlock, resume: no locked time is counted
+      ([page](docs/plans/mutation-lots/metrics-windows-system.md)).
 - [ ] <!-- field-point: mutation_request_in_pause --> **A request allowed during a pause:** start a download the pause
       allows (`SetAllowWhileSuspended`), pause: it goes to its end.
 - [ ] <!-- field-point: mutation_root_temp_file --> **A temporary file at the root of a drive:**
