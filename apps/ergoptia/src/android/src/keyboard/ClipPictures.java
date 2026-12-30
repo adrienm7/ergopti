@@ -126,7 +126,7 @@ final class ClipPictures {
 	/** Keeps the pictures of a copy, if they are any; the line of each is made now, where the user is. */
 	void copied(ClipData d, final boolean sensitive, final Done then) {
 		if (!on(c) || work.isShutdown()) return;
-		boolean said = d.getDescription() != null && d.getDescription().hasMimeType("image/*");
+		boolean said = d.getDescription().hasMimeType("image/*");
 		final List<Clips.Clip> known = new ArrayList<Clips.Clip>();
 		for (Clips.Clip k : clips.all) if (is(k) && k.sensitive == sensitive) known.add(k);
 		for (int i = 0; i < d.getItemCount(); i++) {

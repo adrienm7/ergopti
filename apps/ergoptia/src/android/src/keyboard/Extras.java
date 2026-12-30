@@ -69,11 +69,7 @@ final class Extras {
 		if (key.equals(" ")) return n > 0 && before.charAt(n - 1) == '«' ? NO_BREAK : 0;
 		if (!apart.contains(key)) return 0;
 		if (n < 2 || before.charAt(n - 1) != ' ' || Character.isWhitespace(before.charAt(n - 2))) return 0;
-		return key.equals(":") || key.equals("»")
-			? NO_BREAK
-			: key.equals("?") || key.equals("!") || key.equals(";")
-				? NARROW
-				: 0;
+		return key.equals(":") || key.equals("»") ? NO_BREAK : NARROW;
 	}
 
 	// ----- Pace -----
