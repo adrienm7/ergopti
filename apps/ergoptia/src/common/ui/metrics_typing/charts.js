@@ -725,7 +725,8 @@ function _render_hourly_precision_chart(pts, color, date_str, cutoff) {
 				},
 				y: {
 					beginAtZero: false,
-					min: 50,
+					// Only suggested: a fixed start leaves the hours below it out of the drawing.
+					suggestedMin: 50,
 					max: 100,
 					ticks: { callback: (v) => v + '%' },
 					grid: { color: 'rgba(128, 128, 128, 0.1)' }
@@ -920,7 +921,8 @@ function _render_minute5_precision_chart(pts, color, hourWindow) {
 				},
 				y: {
 					beginAtZero: false,
-					min: 50,
+					// Only suggested: a fixed start leaves the hours below it out of the drawing.
+					suggestedMin: 50,
 					max: 100,
 					ticks: { callback: (v) => v + '%' },
 					grid: { color: 'rgba(128, 128, 128, 0.1)' }
@@ -1017,9 +1019,8 @@ function _render_hour_weekday_heatmap() {
 			if (!matches_typing_app_selection(app_name) || !app || !app.hourly) return;
 			Object.entries(app.hourly).forEach(([h_str, hd]) => {
 				const h = parseInt(h_str, 10);
-				if (isNaN(h)) return;
-				const c = hd.c || 0;
-				matrix[dow][h] += c;
+				if (matrix[dow][h] === undefined) return;
+				matrix[dow][h] += hd.c || 0;
 			});
 		});
 	};
