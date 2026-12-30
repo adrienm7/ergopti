@@ -22,6 +22,8 @@
  *    it judges.
  * 4. Only tests/unit counts: a meta test reads the source text, so it would
  *    kill a mutant without ever running the code.
+ * 5. The file a run stopped in kills only once confirmed, run alone
+ *    (confirm.cjs). Otherwise the files after it judge.
  * ==============================================================================
  */
 
@@ -34,8 +36,11 @@ const path = require('node:path');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const { runnerPath } = require('../lib/drivers/driver-tests.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
+const { Confirmations, outcomeOf } = require('./confirm.cjs');
 const { KillOrder } = require('./kill-order.cjs');
+const { applyMutant } = require('./mutants.cjs');
 const { stopTree } = require('./process-tree.cjs');
+const { withTemporary } = require('./sandbox.cjs');
 const { tokenize } = require('./tokens.cjs');
 
 const DRIVERS = {
@@ -46,6 +51,9 @@ const DRIVERS = {
 const RUN_FILES = [1, 2, 4, 8];
 const LATER_RUN_FILES = 10;
 const COVERAGE_TIMEOUT_MS = 600000;
+// Counted up when what a measure notes changes: 2, the files of a child behind a link;
+// 3, a run with temporary files of its own, where another set of tests may be green.
+const COVERAGE_FORMAT = 3;
 const MIN_TIMEOUT_MS = 15000;
 const TIMEOUT_FACTOR = 12;
 // Endless allocation in several workers at once must not exhaust a 16 GB machine.
@@ -81,12 +89,17 @@ function outputTail() {
 	};
 }
 
-/** Runs one command in its own process group and ends all it started on timeout. */
+/**
+ * Runs one command in its own process group and ends all it started on timeout.
+ * @param {{timeoutMs: number, memoryKb?: number}} options Those of spawn too; memoryKb
+ *   bounds the addresses each process may reserve.
+ */
 function run(command, args, options) {
 	return new Promise((resolve, reject) => {
+		const { memoryKb = MEMORY_KB } = options;
 		const child = spawn(
 			bashExecutable(),
-			['-c', `ulimit -v ${MEMORY_KB}; exec "$@"`, 'limited', command, ...args],
+			['-c', `ulimit -v ${memoryKb}; exec "$@"`, 'limited', command, ...args],
 			{ ...options, detached: true, stdio: ['ignore', 'pipe', 'pipe'] }
 		);
 		const output = outputTail();
@@ -222,6 +235,9 @@ class LuaLane {
 		this.coverage = new Map();
 		this.tokens = new Map();
 		this.order = new KillOrder();
+		// Read by run.cjs: a kept kill of an earlier tool was not.
+		this.confirms = true;
+		this.confirmations = new Confirmations();
 	}
 
 	/** The digest of some files; one that is gone differs from any content. */
@@ -249,11 +265,13 @@ class LuaLane {
 		const list = path.join(this.base, `list-${this.driver}-${worker}`);
 		const names = testFiles.map((file) => runnerPath(file).slice(this.root.length + 1));
 		fs.writeFileSync(list, `${names.join('\n')}\n`);
-		return run(this.interpreter, ['tests/run.lua', `--files=${list}`], {
-			cwd: path.join(this.roots[worker], this.root),
-			env: { ...process.env, ...extra },
-			timeoutMs
-		});
+		return withTemporary(this.base, (temporary) =>
+			run(this.interpreter, ['tests/run.lua', `--files=${list}`], {
+				cwd: path.join(this.roots[worker], this.root),
+				env: { ...process.env, ...temporary, ...extra },
+				timeoutMs
+			})
+		);
 	}
 
 	/**
@@ -265,10 +283,14 @@ class LuaLane {
 		const out = path.join(this.base, `coverage-${worker}`);
 		fs.rmSync(out, { force: true });
 		const started = Date.now();
+		// A test that asks for a real path would otherwise name files of no sandbox.
+		const sandbox = fs.realpathSync(this.roots[worker]);
 		const { status } = await this.launch(
 			worker,
 			[file],
 			{
+				ERGOPTI_MUTATION_SANDBOX: sandbox,
+				ERGOPTI_MUTATION_HOME: path.join(sandbox, this.root),
 				ERGOPTI_MUTATION_COVERAGE: out,
 				ERGOPTI_MUTATION_COVERAGE_WHOLE: whole ? '1' : '0',
 				LUA_INIT: `@${path.join(__dirname, 'coverage.lua')}`
@@ -277,12 +299,12 @@ class LuaLane {
 		);
 		if (status !== 0) return null;
 		const ms = Date.now() - started;
-		return { ms, ...readCoverage(out, this.roots[worker], this.root) };
+		return { ms, ...readCoverage(out, sandbox, this.root) };
 	}
 
 	/** Measures the lines one test file executes, unless an earlier run did. */
 	async measure(file, worker) {
-		const key = `coverage:${this.driver}:${file}`;
+		const key = `coverage:${COVERAGE_FORMAT}:${this.driver}:${file}`;
 		let entry = this.cache.get(key);
 		if (!entry || entry.state !== this.stateOf([file, ...entry.used])) {
 			const run = (await this.cover(file, worker, false)) || (await this.cover(file, worker, true));
@@ -353,23 +375,58 @@ class LuaLane {
 		return loadable(this.interpreter, this.base, texts);
 	}
 
+	/** Runs some files as a mutant's run does: to the first red, for so many times their usual. */
+	async outcome(worker, chunk) {
+		const usual = chunk.reduce((sum, file) => sum + this.coverage.get(file).ms, 0);
+		const timeoutMs = Math.max(MIN_TIMEOUT_MS, usual * TIMEOUT_FACTOR);
+		const hook = { LUA_INIT: `@${path.join(__dirname, 'failfast.lua')}` };
+		const result = await this.launch(worker, chunk, hook, timeoutMs);
+		return { state: outcomeOf(result), output: result.output };
+	}
+
+	/** Runs something on the unchanged source, then puts the mutant back. */
+	async without(worker, { paths, source, ...mutant }, work) {
+		const write = (text) => {
+			for (const file of paths) fs.writeFileSync(path.join(this.roots[worker], file), text);
+		};
+		write(source);
+		try {
+			return await work();
+		} finally {
+			write(applyMutant(source, mutant));
+		}
+	}
+
+	/** Whether these files alone, red once, kill the mutant; its state, or null. */
+	confirm(worker, suspects, mutant) {
+		const state = async () => (await this.outcome(worker, suspects)).state;
+		return this.confirmations.confirm(suspects.join(', '), state, () =>
+			this.without(worker, mutant, async () => (await state()) === 'survived')
+		);
+	}
+
 	/**
 	 * Runs a mutant already written to the worker's sandbox. It survives only
-	 * when every file passed, whatever their order.
+	 * when no file killed it, whatever their order.
 	 */
-	async judge(worker, testFiles, _expected, { file: source, line }) {
+	async judge(worker, testFiles, _expected, mutant) {
+		const { file: source, line } = mutant;
 		const describe = (file) => ({ file, ms: this.coverage.get(file).ms });
-		for (const chunk of runsOf(this.order.sort(source, testFiles, describe, line))) {
-			const usual = chunk.reduce((sum, file) => sum + this.coverage.get(file).ms, 0);
-			const timeoutMs = Math.max(MIN_TIMEOUT_MS, usual * TIMEOUT_FACTOR);
-			const hook = { LUA_INIT: `@${path.join(__dirname, 'failfast.lua')}` };
-			const result = await this.launch(worker, chunk, hook, timeoutMs);
-			if (result.timedOut) return { state: 'timeout', tests: chunk };
-			if (result.status !== 0) {
-				const killer = stoppedIn(result.output, chunk);
+		const runs = runsOf(this.order.sort(source, testFiles, describe, line));
+		while (runs.length > 0) {
+			const chunk = runs.shift();
+			const { state, output } = await this.outcome(worker, chunk);
+			if (state === 'survived') continue;
+			const killer = stoppedIn(output, chunk);
+			const suspects = killer ? [killer] : chunk;
+			const confirmed = await this.confirm(worker, suspects, mutant);
+			if (confirmed) {
 				if (killer) this.order.record(source, killer, line);
-				return { state: 'killed', tests: chunk };
+				return { state: confirmed, tests: suspects };
 			}
+			// The run ended there: what follows has not judged yet.
+			const rest = killer ? chunk.slice(chunk.indexOf(killer) + 1) : [];
+			if (rest.length > 0) runs.unshift(rest);
 		}
 		return { state: 'survived', tests: testFiles };
 	}
