@@ -1724,13 +1724,6 @@
 			"reason": "Neither substitute ends with the engine bundle's path."
 		},
 		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/field_probe_ports.lua",
-			"source": "{ \"^hammerspoon\", \"hammerspoon\" }, { \"^ollama\", \"ollama\" },",
-			"original": "\"hammerspoon\"",
-			"replacement": "\"\"",
-			"reason": "The engine executable is declared as Hammerspoon, so the first entry already names those reports."
-		},
-		{
 			"file": "{ergoptia.macos}/diagnostics/engine/reports/crash_reporter.lua",
 			"source": "return \"unknown\"",
 			"original": "\"unknown\"",
@@ -2002,14 +1995,6 @@
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
-			"source": "local settled = task == nil",
-			"original": "==",
-			"replacement": "~=",
-			"occurrence": 1,
-			"reason": "An opener that never got its child then stays on the list of those to clean up: the next opening cancels it again, which finds no child and no timer, and nothing is reported."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/ui/healthcheck/report.lua",
 			"source": "stem, extension = stem or name, extension or \"\"",
 			"original": "stem, extension = stem or name, extension or \"\"",
 			"replacement": "do end",
@@ -2245,6 +2230,13 @@
 			"reason": "At the bound the loop below copies the same entries."
 		},
 		{
+			"file": "{ergoptia.shared}/diagnostics/engine/healthcheck/snapshot.lua",
+			"source": "if #issues <= max_lines then",
+			"original": "<=",
+			"replacement": "<",
+			"reason": "At exactly the bound the trim below copies every entry from the first to the last: the same list, from one only this function holds."
+		},
+		{
 			"file": "{ergoptia.macos}/diagnostics/adapters/runtime_owner_ports.lua",
 			"source": "local directory = NativePath.directory_prefix(debug.getinfo(1, \"S\").source:sub(2)) or \"./\"",
 			"original": "1",
@@ -2394,14 +2386,6 @@
 			"replacement": "do end",
 			"occurrence": 1,
 			"reason": "The step past the second dash of a comment, left out: that dash is then read inside the comment, where only a line end does anything."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/foreign_ledger_snapshot.lua",
-			"source": "stage = \"framing\"",
-			"original": "stage = \"framing\"",
-			"replacement": "do end",
-			"occurrence": 1,
-			"reason": "The stage written before a scan: the scan reads a text already proven and cannot fail, and every later step that can writes its own stage first."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/field_check/field_report_progress.lua",
@@ -2638,13 +2622,6 @@
 			"replacement": "do end",
 			"occurrence": 2,
 			"reason": "A timer that was handed back set the flag from its own refused answer, and without one no committed pump existed when the start began: the flag is already false."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/hid_diagnostic_mailbox.lua",
-			"source": "or _pump_handle ~= candidate then",
-			"original": "or",
-			"replacement": "and",
-			"reason": "A pump of another start fails both the generation and the handle test, and the current one fails neither, so or and and agree on every state the module can reach"
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/ui/error_dialog.lua",
@@ -2909,13 +2886,6 @@
 			"reason": "stop_notify is handed to the session only with on_settled, which port.stop stores in stop_target first."
 		},
 		{
-			"file": "{ergoptia.macos}/diagnostics/adapters/runtime_owner_ports.lua",
-			"source": "return os.getenv(require(\"core.text.engine.identifiers\").field_report.environment) ~= nil",
-			"original": "os.getenv(require(\"core.text.engine.identifiers\").field_report.environment) ~= nil",
-			"replacement": "nil",
-			"reason": "The reporter that retries by reload is built only by approval(), which the observer calls only when this same field-run test answered false, so both readings agree there."
-		},
-		{
 			"file": "{ergoptia.macos}/diagnostics/engine/field_check/apple_shortcuts.lua",
 			"source": "if finished then return end",
 			"original": "finished",
@@ -2935,13 +2905,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Every path reaches finish_once once: listed and run_finished already stop a second answer, so finished never decides alone."
-		},
-		{
-			"file": "{ergoptia.macos}/diagnostics/engine/field_check/apple_shortcuts.lua",
-			"source": "if run_finished or finished then return end",
-			"original": "or",
-			"replacement": "and",
-			"reason": "finished is set in this branch only after run_finished, so inside the run callback both are true or both false."
 		},
 		{
 			"file": "{ergoptia.macos}/diagnostics/engine/field_run/guided.lua",
