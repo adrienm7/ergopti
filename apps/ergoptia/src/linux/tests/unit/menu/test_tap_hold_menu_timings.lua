@@ -1,4 +1,4 @@
---- tests/unit/menu/tap_holds/test_tap_hold_menu_timings.lua
+--- tests/unit/menu/test_tap_hold_menu_timings.lua
 
 --- ==============================================================================
 --- MODULE: Timings And Windows Of The Linux Tap-Holds Menu
