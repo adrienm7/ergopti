@@ -8058,13 +8058,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
-			"source": "LLM_OllamaGenerate_Async(model, system_prompt, full_text, temperature, on_success, on_fail, stop_sequences := \"\", max_tokens := \"\", is_batch := false, tail_text := \"\", payload := \"\", CurrentFn := 0, Concurrent := false) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only an object or a Map is one: 0 and 1 are neither"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
 			"source": "LLM_OllamaGenerate_Streaming(model, system_prompt, full_text, temperature, on_partial, on_success, on_fail, stop_sequences := \"\", max_tokens := \"\", is_batch := false, tail_text := \"\", Port := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -8252,22 +8245,6 @@
 			"source": "_LLM_InvokeCallback(on_fail, \"on_fail\")",
 			"original": "\"on_fail\"",
 			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "the slot holds the callback wrapped at admission by the origin check, which catches its failure and logs it under its own name, so this name is never written after a curl failure"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
-			"source": "_LLM_InvokeCallback(on_fail, \"on_fail\")",
-			"original": "\"on_fail\"",
-			"replacement": "\"\"",
-			"occurrence": 3,
-			"reason": "at the timeout too, the slot holds the callback wrapped at admission: the inner call catches the failure and logs it under its own name first"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
-			"source": "_LLM_InvokeCallback(on_fail, \"on_fail\")",
-			"original": "\"on_fail\"",
-			"replacement": "\"\"",
 			"occurrence": 5,
 			"reason": "the callback was wrapped a few lines above by the origin check, which names its failure itself: a refused curl version reports nothing under this name"
 		},
@@ -8302,54 +8279,6 @@
 			"replacement": "\"\"",
 			"occurrence": 9,
 			"reason": "after a failed launch the wrapped callback is called, and its origin check and inner call both catch what they raise, so no failure gets here"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
-			"source": "_LLM_InvokeCallback(on_fail, \"on_fail\")",
-			"original": "\"on_fail\"",
-			"replacement": "\"\"",
-			"occurrence": 10,
-			"reason": "the only caller of this poll passes the callback it wrapped in the origin check, so a failure at the timeout is caught and named inside it"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
-			"source": "_LLM_InvokeCallback(on_fail, \"on_fail\")",
-			"original": "\"on_fail\"",
-			"replacement": "\"\"",
-			"occurrence": 11,
-			"reason": "a failed read ends with the callback the launch wrapped: its failure is logged by the inner call and nothing is left to name here"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
-			"source": "_LLM_InvokeCallback(on_fail, \"on_fail\")",
-			"original": "\"on_fail\"",
-			"replacement": "\"\"",
-			"occurrence": 12,
-			"reason": "the last flush receives the wrapped callback from the poll: a canceled stream that fails to tell it is named inside the wrapper"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
-			"source": "_LLM_InvokeCallback(on_fail, \"on_fail\")",
-			"original": "\"on_fail\"",
-			"replacement": "\"\"",
-			"occurrence": 13,
-			"reason": "an empty or broken answer calls the callback wrapped at launch, whose own guarded call writes the name, not this one"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
-			"source": "_LLM_InvokeCallback(on_fail, \"on_fail\")",
-			"original": "\"on_fail\"",
-			"replacement": "\"\"",
-			"occurrence": 14,
-			"reason": "a stream canceled while its success is noted calls the same wrapped callback, which lets no failure out"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
-			"source": "_LLM_InvokeCallback(on_fail, \"on_fail\")",
-			"original": "\"on_fail\"",
-			"replacement": "\"\"",
-			"occurrence": 15,
-			"reason": "every stream retired here was launched with the wrapped callback, or passes it right after wrapping it, so its failure is caught below"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api_ollama/ollama_streaming.ahk",
