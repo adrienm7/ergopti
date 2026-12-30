@@ -122,10 +122,9 @@ helpers.describe("agent rows: a choice that is not saved", function()
 			for _, accepted in ipairs({ false, true }) do
 				w.accept = accepted
 				for _, click in ipairs(clicks) do
-					w.notices = {}
+					w.errors = {}
 					click[2]()
-					helpers.assert_eq(w.notices, not accepted
-						and { { message = i18n.get("dialog.personal_info.save_failed_title"), level = "error" } } or {}, click[1])
+					helpers.assert_eq(w.errors, not accepted and { i18n.get("dialog.bulk_toggle.save_failed") } or {}, click[1])
 				end
 			end
 		end)

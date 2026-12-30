@@ -395,7 +395,16 @@ local function _build_llm(ctx)
 		--- Stores the list, or tells the user that nothing was saved.
 		local function set_exclusions(list)
 			if not ready() then return false end
-			return require("ai.ui.menu.saving").attempt(function() return TriggerSettings.set_disabled_apps(list) end)
+			-- The writer names a setting spelled twice itself; an older receipt says nothing of this click.
+			local Writer = require("core.text.engine.toml_codec.writer")
+			Writer.take_case_twin_notice()
+			if TriggerSettings.set_disabled_apps(list) then return true end
+			local named = Writer.take_case_twin_notice() ~= nil
+			local okay, notifier = pcall(require, "platform.system.notifier")
+			if not named and okay and type(notifier.send) == "function" then
+				pcall(notifier.send, i18n_safe("dialog.personal_info.save_failed_title"), { level = "error" })
+			end
+			return false
 		end
 		rows[#rows + 1] = {
 			label = AppRows.caption(#TriggerSettings.disabled_apps(),
@@ -604,7 +613,10 @@ local function _build_llm(ctx)
 		--- in force, and one row per mapping that clears it. The same rows as Windows.
 		local function app_override_rows()
 			local AppOverrides = require("ai.engine.policy.app_profile_overrides")
-			local Saving = require("ai.ui.menu.saving")
+			local function saved(done)
+				if done ~= true then SaveFailure.present(i18n_safe, show_error) end
+				return done == true
+			end
 			local mapped = AppOverrides.rows(ProfileSettings.app_overrides())
 			local last = type(llm.get_agent_last_app) == "function" and llm.get_agent_last_app() or nil
 			local clear_rows = {}
@@ -615,7 +627,7 @@ local function _build_llm(ctx)
 					label = app .. "  →  " .. (profile and ProfileSettings.menu_label(profile, count) or profile_id),
 					action = function()
 						if not create_ready() then return false end
-						if not Saving.attempt(function() return ProfileSettings.clear_app_override(app) end) then return false end
+						if not saved(ProfileSettings.clear_app_override(app)) then return false end
 						refresh()
 						return true
 					end,
@@ -624,7 +636,7 @@ local function _build_llm(ctx)
 			return ManifestMenu.template_rows("llm_profile_app_override_frame", {
 				[COMMAND.LLM_PROFILE_OVERRIDE_ACTIVE_APP] = function()
 					if not create_ready() or AppOverrides.normalize_app(last) == nil then return false end
-					if not Saving.attempt(function() return ProfileSettings.set_app_override(last, effective) end) then return false end
+					if not saved(ProfileSettings.set_app_override(last, effective)) then return false end
 					refresh()
 					return true
 				end,

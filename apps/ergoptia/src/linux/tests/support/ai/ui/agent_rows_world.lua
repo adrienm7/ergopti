@@ -9,8 +9,7 @@
 
 local M = {}
 
-local SWAPPED = { "ai.engine.settings.agent_settings", "ai.ui.menu.agent_rows", "platform.focus.window_info",
-	"platform.system.notifier" }
+local SWAPPED = { "ai.engine.settings.agent_settings", "ai.ui.menu.agent_rows", "platform.focus.window_info" }
 
 --- Builds a fake settings owner and runs a body against a private rows module.
 function M.with(body)
@@ -18,7 +17,7 @@ function M.with(body)
 	for _, name in ipairs(SWAPPED) do previous[name] = package.loaded[name] end
 	local preload = package.preload["platform.focus.window_info"]
 	local w = { spec = { system1 = "cloud|m1", system2 = "" }, apps = { "editor" }, mode = "action",
-		sets = {}, stored_apps = {}, redraws = 0, windows = {}, prompts = {}, errors = {}, modes = {}, notices = {},
+		sets = {}, stored_apps = {}, redraws = 0, windows = {}, prompts = {}, errors = {}, modes = {},
 		accept = true, opened = true, last = "term", resolved = {} }
 	w.settings = {
 		get_spec = function(system) return w.spec[system] end,
@@ -42,10 +41,6 @@ function M.with(body)
 	}
 	package.loaded["ai.engine.settings.agent_settings"] = w.settings
 	package.loaded["platform.focus.window_info"] = { getAll = function() return w.windows end }
-	package.loaded["platform.system.notifier"] = { send = function(message, options)
-		w.notices[#w.notices + 1] = { message = message, level = options.level }
-		return true
-	end }
 	package.loaded["ai.ui.menu.agent_rows"] = nil
 	w.module = require("ai.ui.menu.agent_rows")
 	w.llm = {

@@ -27,7 +27,7 @@ local Logger = require("core.logger.engine.shim")
 local AgentSettings = require("ai.engine.settings.agent_settings")
 local AppIdentity = require("ai.engine.policy.app_identity")
 local COMMAND = require("settings.engine.keys").COMMAND
-local Saving = require("ai.ui.menu.saving")
+local SaveFailure = require("settings.engine.publication.save_failure")
 
 local LOG = "ai.ui.menu.agent_rows"
 
@@ -78,7 +78,10 @@ local function system_rows(system, dialogs, changed)
 	if parsed and not current_choice then current_label = parsed.backend end
 
 	local function store(value)
-		if not Saving.attempt(function() return AgentSettings.set_spec(system, value) end) then return false end
+		if AgentSettings.set_spec(system, value) ~= true then
+			SaveFailure.present(tr, dialogs.error)
+			return false
+		end
 		changed()
 		return true
 	end
@@ -180,7 +183,8 @@ local function disabled_app_rows(llm, dialogs, changed)
 		if key then excluded[key] = true end
 	end
 	local function store(list)
-		if Saving.attempt(function() return AgentSettings.set_disabled_apps(list) end) then changed() end
+		if AgentSettings.set_disabled_apps(list) then changed()
+		else SaveFailure.present(tr, dialogs.error) end
 	end
 	-- Read again at click time: the list may have changed since the menu was built.
 	local function add(app)
