@@ -1323,7 +1323,7 @@
 		},
 		{
 			"file": "{metrics}/src/windows/engine/journal/llm_journal.ahk",
-			"source": "&& Expected.Get(\"disabled_apps_ptr\", 0) = ObjPtr(MetricsFilters.disabled_apps)",
+			"source": "&& Expected.Get(\"disabled_apps\", 0) == MetricsFilters.disabled_apps",
 			"original": "0",
 			"replacement": "1",
 			"reason": "neither is the address of an object"
