@@ -18,13 +18,16 @@
  *    A suite that runs no test is a failure.
  *
  * USAGE:  node run-python-tests.cjs [build|diagnostics|rest|all] [part of a path]
+ *         node run-python-tests.cjs --packages    the pins of what they import, for pip
  * ==============================================================================
  */
 
 'use strict';
 
 const { spawn } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
+const { parse } = require('smol-toml');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { globToRegExp } = require('../lib/quality/literal-ratchet.cjs');
@@ -94,8 +97,13 @@ const LEFT_OUT = [
 	['{tools}/diagnostics/test_number_row_native_causal.py', 'is given the files it receives'],
 	['{tools}/diagnostics/test_number_row_source_composition.py', 'is given an approved source']
 ];
-/** Packages of others that CI does not install: a file needing one is said not to run. */
-const PACKAGES = /^ModuleNotFoundError: No module named '(lxml|PIL|requests)'$/m;
+/** The packages of others the tests import: the module, then its name on PyPI and in uv.lock. */
+const PACKAGES = { lxml: 'lxml', PIL: 'pillow', requests: 'requests' };
+/** A computer without one is told which files did not run; CI installs them all, so there it fails. */
+const LACKS = new RegExp(
+	`^ModuleNotFoundError: No module named '(${Object.keys(PACKAGES).join('|')})'$`,
+	'm'
+);
 const SECONDS = 1;
 const LIMIT_MS = 300_000;
 const NO_TEST_RAN = 5;
@@ -131,7 +139,7 @@ async function runFile(file) {
 	const none = suite.code === NO_TEST_RAN || /^Ran 0 tests/m.test(suite.said);
 	const { code, said } = none ? await python([file]) : suite;
 	if (code === 0) return {};
-	const [, lacks] = PACKAGES.exec(said) || [];
+	const [, lacks] = LACKS.exec(said) || [];
 	if (lacks) return { lacks: `${file} (${lacks})` };
 	const wrong = `${file} (${code})\n${said.trimEnd().split('\n').slice(-TAIL_LINES).join('\n')}`;
 	return { wrong };
@@ -152,8 +160,19 @@ function chosenFiles(group) {
 	return files.filter((file) => GROUPS[group](file) && !out.has(file));
 }
 
+/** What pip installs before the tests: each package at the version uv.lock pins. */
+function pins() {
+	const { package: locked } = parse(fs.readFileSync(path.join(paths.REPO_ROOT, 'uv.lock'), 'utf8'));
+	return Object.values(PACKAGES).map((name) => {
+		const found = locked.find((one) => one.name === name);
+		if (!found) throw new Error(`uv.lock pins no ${name}: add it to pyproject.toml, then uv lock`);
+		return `${name}==${found.version}`;
+	});
+}
+
 /** Runs the command. */
 async function main() {
+	if (process.argv[2] === '--packages') return console.log(pins().join(' '));
 	const [group = 'all', part = '', ...more] = process.argv.slice(2);
 	if (!Object.hasOwn(GROUPS, group) || more.length > 0)
 		throw new Error(
@@ -170,7 +189,7 @@ async function main() {
 	if (lacking.length > 0) console.log(`\nNOT RUN, a package is missing: ${lacking.join(', ')}`);
 	const passed = files.length - failed.length - lacking.length;
 	console.log(`\n${passed} of ${files.length} Python test files pass (${group}).`);
-	if (failed.length > 0) process.exitCode = 1;
+	if (failed.length > 0 || (process.env.CI && lacking.length > 0)) process.exitCode = 1;
 }
 
 main().catch((error) => {

@@ -110,7 +110,9 @@ of the `test:js` feature lots; the release waits for all of them.
 
 **Python tests**: `node tools/test/run-python-tests.cjs [build|diagnostics|rest]`
 runs every tracked one that needs only this repository, and names the others with
-their reason. The `test:js` suite starts the three groups on Linux.
+their reason. The `test:js` suite starts the three groups on Linux. Three packages
+of others are needed (`--packages` prints their pins, from `uv.lock`): without them
+a computer names the files that did not run, and CI fails.
 
 **Coverage**: `npm run coverage` measures which JavaScript, TypeScript, Svelte and
 Python lines, functions and branches the checks execute
