@@ -60,7 +60,7 @@ _MEE_RuntimeReceipt(Rig) {
 	_Body(Timers) {
 		AssertEqual(false, Rig.Flow._RuntimeRetired(Target))
 		AssertEqual(1, Timers.Length)
-		AssertTrue(Timers[1][2] < 0, "the receipt is retired once, on a later turn")
+		AssertEqual(-1, Timers[1][2], "the receipt is retired once, on the next turn")
 		Timers[1][1].Call()
 		AssertEqual("inspect retire_runtime", Rig.Actions())
 		Rig.Finish(Map("ok", true))

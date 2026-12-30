@@ -58,6 +58,10 @@ _LRV_DecodeObject() {
 	AssertTrue(Decoded is Map && Decoded["a"] == 1, "an object")
 	for Text in ["", "[1]", "3", '"a"', '{"a":', "prose", Map("a", 1), 5]
 		AssertEqual("", _LLMRemote_DecodeObject(Text), "row " . A_Index . " is no JSON object")
+	Before := JsonDecodeTally()["document_passes"]
+	for Nothing in ["", Map("a", 1), 5]
+		_LLMRemote_DecodeObject(Nothing)
+	AssertEqual(Before, JsonDecodeTally()["document_passes"], "an answer without text costs no decode")
 }
 Test("Remote values: only a JSON object is decoded", _LRV_DecodeObject)
 
@@ -358,6 +362,9 @@ _LRV_UsageBodies() {
 		AssertEqual(4.0, Usage["est_cost_usd"], "and priced")
 		for Text in ["", "{", "[1]"]
 			AssertEqual(0, _LLMRemoteExtractUsage("openai", Text, "m")["total_tokens"], "body " . A_Index . " counts nothing")
+		Before := JsonDecodeTally()["document_passes"]
+		_LLMRemoteExtractUsage("openai", "", "m")
+		AssertEqual(Before, JsonDecodeTally()["document_passes"], "an empty body costs no decode")
 	}
 }
 Test("Remote values: a body's usage, and none from an unreadable body", _LRV_UsageBodies)

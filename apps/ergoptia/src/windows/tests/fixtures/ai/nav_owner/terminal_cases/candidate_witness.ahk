@@ -141,7 +141,8 @@ _LNQC_DigitCase() {
 		"another mode", (P) => P.Cell["mode"] := "symbols", "no factory", (P) => P.Cell["factory"] := 0,
 		"no rows", (P) => P.Cell["rows"] := [], "a missing row", (P) => P.Cell["rows"].Delete(2),
 		"another digit", (P) => P.Cell["rows"][2]["digit"] := "9",
-		"no binding", (P) => P.Recipes[21].Delete("binding")))
+		"no binding", (P) => P.Recipes[21].Delete("binding"),
+		"no key", (P) => (_LNQC_DropCode(P, 21), P.Cell["rows"][1] := P.Cell["rows"][2])))
 	Partial := "The pending direct-digit source family is incomplete."
 	_LNQC_AssertRefused(Partial, Map("nine digits", (P) => _LNQC_Drop(P, 30)))
 	Natural := _LLM_NavEventOwnerTerminalRouteBuild(Map("active", 0, "caps", 0), 1)
@@ -149,6 +150,12 @@ _LNQC_DigitCase() {
 	_LNQF_AssertRefused(Partial, () => Capture(_LNQB_DigitCell()), "no digit of a digit row")
 	for Cell in [_LNQB_DigitCell("mode", "symbols"), _LNQB_DigitCell("factory", 0)]
 		AssertEqual(1, Capture(Cell).Call(), "a row without direct digits needs none")
+}
+
+_LNQC_DropCode(Parts, Position) {
+	Route := Parts.Routes[Position]
+	for Target in [Route, Parts.Recipes[Route["recipe_id"]]["route"]]
+		Target.Delete("code")
 }
 
 _LNQC_Drop(Parts, Position) {
@@ -171,7 +178,8 @@ _LNQC_CanonicalCase() {
 	Changes := Map("no source", (P) => P.Canonical := 0, "no activity", (P) => P.Canonical.Delete("active"), "an inactive source", (P) => P.Canonical["active"] := 0,
 		"text", (P) => P.Canonical["active"] := "1", "no model", (P) => P.Canonical["model"] := 0,
 		"another model", (P) => P.Canonical["model"] := Map(), "another layout", (P) => P.Canonical["layout_name"] := "other",
-		"another case", (P) => P.Canonical["layout_name"] := StrUpper(P.Canonical["layout_name"]))
+		"another case", (P) => P.Canonical["layout_name"] := StrUpper(P.Canonical["layout_name"]),
+		"no layout name", _LNQC_UnnameLayout)
 	for Row in [["layout_id", 5], ["scan", 16], ["scan", "sc010"], ["scan", "SC10"], ["scan", "SC0100"], ["scan", "XC010"],
 			["index", "0"], ["keycode", "0"], ["model", 0]]
 		Changes["recipe " . Row[1] . " <" . Row[2] . ">"] := _LNQC_SetRecipe.Bind(Row[1], Row[2])
@@ -191,6 +199,14 @@ _LNQC_CanonicalCase() {
 		for Value in [1, "0"]
 			Neutral[Name . " <" . Type(Value) . ">"] := _LNQC_SetLayoutRoute.Bind(Name, Value)
 	_LNQC_AssertRefused("The pending canonical recipe changed its neutral descriptor.", Neutral)
+}
+
+; A source without a name, while every layout recipe names the layout 1.
+_LNQC_UnnameLayout(Parts) {
+	Parts.Canonical.Delete("layout_name")
+	for , Admission in Parts.Recipes
+		if Admission["recipe"] is Map
+			Admission["recipe"]["layout_id"] := "1"
 }
 
 _LNQC_SetRecipe(Name, Value, Parts) {
@@ -218,9 +234,22 @@ _LNQC_SetRow(Name, Value, Parts) {
 	Parts.Canonical["read"] := Answer.Bind(0)
 }
 
+; A route without its key, whose row alone is the one of the first key.
+_LNQC_UnkeyRoute(Parts) {
+	Reader := Parts.Canonical["read"]
+	Answer(Unbound, Args*) {
+		Row := Reader.Call(Args*).Clone()
+		if Row["scan"] == "SC010" && Row["index"] == 0
+			Row["scan"] := "SC001"
+		return Row
+	}
+	_LNQC_DropCode(Parts, 17)
+	Parts.Canonical["read"] := Answer.Bind(0)
+}
+
 _LNQC_RowCase() {
 	Differs := "The pending recipe differs from its exact canonical graph row."
-	Changes := Map("no row", (P) => P.Canonical["read"] := _LNQB_Answer.Bind(0))
+	Changes := Map("no row", (P) => P.Canonical["read"] := _LNQB_Answer.Bind(0), "a route without its key", _LNQC_UnkeyRoute)
 	for Row in [["before_id", 1], ["after_id", 1], ["kind", 3], ["output", 5], ["index", 9], ["keycode", 9], ["scan", "SC01F"]]
 		Changes["row " . Row[1]] := _LNQC_SetRow.Bind(Row*)
 	for Row in [["index", 1], ["keycode", 1], ["scan", "SC011"]]

@@ -161,6 +161,13 @@ _LVCP_CaptureNotSaved() {
 		["", t("llm.vision.capture_failed"), "WARNING", ": the capture failed: ."],
 	]
 		_LVCP_Run(Body.Bind(Row))
+	_LVCP_Run(Unexplained)
+	Unexplained(Calls, Lines, Fx) {
+		Capture := _LVCP_Started(Fx, "half a picture")
+		Capture.OnDone.Call(false)
+		_LVCP_AssertGone(Capture, Fx, "without a reason")
+		AssertEqual(1, _LPP_LinesWith(Lines, "WARNING", ": the capture failed: ."), "the log invents no reason")
+	}
 	Body(Row, Calls, Lines, Fx) {
 		Capture := _LVCP_Started(Fx, "half a picture")
 		Capture.OnDone.Call(false, Row[1])

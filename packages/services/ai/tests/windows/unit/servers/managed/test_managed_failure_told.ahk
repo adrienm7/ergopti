@@ -63,6 +63,13 @@ _MFT_ListenerDoesNotHoldTheRuntime() {
 }
 Test("managed failure: a busy listener does not keep the runtime (managed-failure-untold)", _MFT_ListenerDoesNotHoldTheRuntime)
 
+_MFT_WithoutModel(Rig) {
+	Rig.Flow._Fail("fixture", "ollama.pull_error.disk_full")
+	AssertEqual(1, Rig.Failures.Length)
+	AssertEqual(StrReplace(t("ollama.pull_error.disk_full"), "%s", ""), Rig.Failures[1])
+}
+Test("managed failure: a failure that knows no model names none", _NBF_With.Bind(_MFT_WithoutModel))
+
 ; A failure that cannot be logged must not keep the flow either.
 _MFT_LogRefused() {
 	Rig := _NBF_Rig()

@@ -61,6 +61,25 @@ _NBC_ReceiptAdoption(Rig) {
 }
 Test("managed custody: only an observed and exact receipt is adopted", _NBF_With.Bind(_NBC_ReceiptAdoption))
 
+_NBC_SilentHelper(Rig) {
+	Unwritten := _NBC_Terminal("")
+	Unwritten.Delete("stdout")
+	Expected := Refusal(_NBC_Terminal(""))
+	AssertTrue(Expected != "", "a helper that wrote nothing is logged")
+	AssertEqual(Expected, Refusal(Unwritten), "an ending without its output reads the same")
+	Refusal(Terminal) {
+		global _LOGGER_DEDUP_KEY, _LOGGER_DEDUP_COUNT
+		_LOGGER_DEDUP_KEY := "", _LOGGER_DEDUP_COUNT := 0
+		Rig.Lines.Length := 0
+		AssertEqual(false, Rig.Flow._Physical("inspect", Map(), Terminal))
+		for Line in Rig.Lines
+			if At := InStr(Line, "Managed file_receipt failed:", true)
+				return SubStr(Line, At)
+		return ""
+	}
+}
+Test("managed custody: a helper that wrote nothing is refused as such", _NBF_With.Bind(_NBC_SilentHelper))
+
 _NBC_Debt(Ticket) {
 	return '{"ok":true,"phase":"prepared","ticket":"' . Ticket . '","creation_wal_identity":"id-' . Ticket . '","creation_wal_sha256":"sha-' . Ticket . '"}'
 }
@@ -304,8 +323,8 @@ _NBC_CancelPublication() {
 }
 Test("managed custody: canceling withdraws the ready state of its own runtime", _NBC_CancelPublication)
 
-_NBC_HeldSourceLog(Rig) {
-	Rig.Launch()
+; Lets a settings save hold config.toml while the returned state says so.
+_NBC_HoldSource(Rig) {
 	Held := OSError(32)
 	State := {Held: true}
 	Source := Map("path", "C:\config.toml", "bytes", Buffer(1, 65))
@@ -317,6 +336,12 @@ _NBC_HeldSourceLog(Rig) {
 	Menu := Map("backend", "ollama", "model", "m", "enabled", false)
 	Rig.Port["read_source"] := Read, Rig.Port["menu_intent"] := (*) => Menu, Rig.Port["aux_generation"] := (*) => 5
 	Rig.Flow.Source := Source, Rig.Flow.MenuIntent := Menu.Clone(), Rig.Flow.AuxGeneration := 5
+	return State
+}
+
+_NBC_HeldSourceLog(Rig) {
+	Rig.Launch()
+	State := _NBC_HoldSource(Rig)
 	Rig.Now := 2000
 	AssertEqual(true, Rig.Flow._Tick())
 	Rig.Now := 2100
@@ -338,6 +363,18 @@ _NBC_HeldSourceLog(Rig) {
 	AssertEqual(0, Rig.Flow.SourceBusySince)
 }
 Test("managed custody: a save holding the settings is announced, timed and closed", _NBF_With.Bind(_NBC_HeldSourceLog))
+
+_NBC_HeldAtClockStart(Rig) {
+	Rig.Now := 1
+	Rig.Launch()
+	State := _NBC_HoldSource(Rig)
+	Rig.Flow._Tick()
+	State.Held := false
+	Rig.Now := 251
+	Rig.Flow._Tick()
+	AssertEqual(1, Rig.Logged("config.toml is readable again after 250 ms.", "SUCCESS"))
+}
+Test("managed custody: a save is timed from the first instant of the clock", _NBF_With.Bind(_NBC_HeldAtClockStart))
 
 _NBC_HeldUntilDeadline(Rig) {
 	Rig.Launch()

@@ -122,6 +122,18 @@ _LOVB_Modifiers() {
 }
 Test("LLM options: modifiers are spelled in one canonical order", _LOVB_Modifiers)
 
+; The settings are read at boot, possibly before the chord grammar.
+_LOVB_ModifiersBeforeGrammar() {
+	global CHORD_SEPARATOR
+	Saved := CHORD_SEPARATOR
+	try {
+		CHORD_SEPARATOR := unset
+		for Empty in ["", "  "]
+			AssertEqual("", LLM_Option_NormalizeModifierString(Empty), "row " . A_Index)
+	} finally CHORD_SEPARATOR := Saved
+}
+Test("LLM options: no modifier is a choice even before the chord grammar loads", _LOVB_ModifiersBeforeGrammar)
+
 
 
 

@@ -212,6 +212,10 @@ _LNQW_ObjectsCase() {
 	AssertTrue(_LNQW_ObjectsAfter((*) => 0, false), "untouched objects are current while building")
 	AssertTrue(_LNQW_ObjectsAfter((F) => F["recipes"][17] := F["recipes"][17].Clone()),
 		"an equal cell still names the same objects")
+	Frame := _LNQW_Frame()
+	Frame["recipes"][17]["recipe"].Delete("model")
+	_LLM_NavEventOwnerTerminalRegistrationRetain(Frame)
+	AssertTrue(_LLM_NavEventOwnerTerminalRegistrationObjectsCurrent(Frame, true), "an untouched recipe without a model is current")
 	for Name, Change in _LNQW_ObjectChanges() {
 		AssertFalse(_LNQW_ObjectsAfter(Change), Name)
 		AssertFalse(_LNQW_ObjectsAfter(Change, false), Name . " while building")

@@ -83,6 +83,7 @@ _LRPC_Temperatures() {
 		_LRPC_AssertHeat(0.7, LLM_ApiCommon_CandidateTemp(0.1, 3, true), "a warmer third candidate")
 		_LRPC_AssertHeat(0.1, LLM_ApiCommon_CandidateTemp(0.1, 3, false), "or the user's own value")
 		AssertTrue(LLM_ApiCommon_CandidateTemp(1, 3, false) is Float, "as a decimal")
+		AssertEqual("0.0", String(LLM_ApiCommon_CandidateTemp(-0.0, 1, false)), "a zero is sent without a sign")
 		for Raise in [2, -1, "1", "", Map()]
 			AssertEqual("auto_raise must be a boolean", _LNQF_Refusal(LLM_ApiCommon_CandidateTemp.Bind(0.1, 1, Raise)),
 				"case " . A_Index)

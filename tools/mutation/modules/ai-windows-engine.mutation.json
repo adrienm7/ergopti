@@ -2467,6 +2467,13 @@
 			"reason": "the system gives zero or an address inside the loaded library, never the number one"
 		},
 		{
+			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
+			"source": "|| Identity.Get(\"model\", 0) != Expected[\"model\"]",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a model cell is made only with the Map of its layout, and no Map equals a number: a cell that lost its model is refused either way"
+		},
+		{
 			"file": "{ai.package}/src/windows/adapters/ollama_identity.ahk",
 			"source": "\"Int\", false, \"UInt\", 2, \"UInt\", 3, \"UInt\", 0, \"UInt\") != 0 || Size < 4 || Size > Table.Size",
 			"original": "4",
@@ -3160,6 +3167,20 @@
 			"reason": "a server absent from the new sweep gives a number, and the comparison only asks whether the new verdict is a Map"
 		},
 		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "Key := Identity[\"group\"][1] . \"`n\" . Verdict[\"base_url\"]",
+			"original": "\"`n\"",
+			"replacement": "\"\"",
+			"reason": "the address after the number starts with its scheme, so two rows only share a key when both number and address are the same"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_discovery.ahk",
+			"source": "Key := Identity[\"group\"][1] . \"`n\" . Verdict[\"base_url\"]",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the parser keeps a group only when two rows share an address, and each member holds the whole list, so the second names the same group"
+		},
+		{
 			"file": "{ai.package}/src/windows/data/local_server_fingerprint.ahk",
 			"source": "Equals := Raw.Get(\"equals\", 0)",
 			"original": "0",
@@ -3351,6 +3372,20 @@
 			"replacement": "\"mutated\"",
 			"occurrence": 2,
 			"reason": "the panel always gives the active entry its identifier; one without it is compared with a named entry, which neither text names"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_menu.ahk",
+			"source": "Row[\"checked\"] := _LocalServerMenuActive(Options, Id) && Active.Get(\"model\", \"\") == Model",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the caller always gives the model in use, so the default is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/data/local_server_menu.ahk",
+			"source": "return Active.Get(\"provider\", \"\") == Id",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the caller always gives the entry number, so this second way of naming the server in use is never taken"
 		},
 		{
 			"file": "{ai.package}/src/windows/data/local_server_ports.ahk",
@@ -4074,6 +4109,13 @@
 			"reason": "the instruction dialog is replaced only by something that can be called: neither number can, so the native dialog opens"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/agent/action.ahk",
+			"source": "Payload[\"user\"], _LLM_Engine[\"temperature\"] + 0.0, Payload[\"max_tokens\"], Resolved[\"Extras\"],",
+			"original": "+",
+			"replacement": "-",
+			"reason": "each configured temperature goes through the option normalizer, which stores a negative zero as 0.00, so adding or taking away nothing gives the same number"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/agent/agent.ahk",
 			"source": "\"tools\", _LLM_Agent_ToolsText(Ctx.Get(\"tools\", \"\")))",
 			"original": "\"\"",
@@ -4498,6 +4540,13 @@
 			"reason": "the listing of the tools folder only asks whether « ahk » is in the table, never what is stored beside it"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/agent/connectors.ahk",
+			"source": "if (Sorted != \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "an empty list splits into no name, so this check only spares an empty loop"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/api/common.ahk",
 			"source": "Reason := Failure.Get(\"reason\", \"\")",
 			"original": "\"\"",
@@ -4597,6 +4646,13 @@
 			"replacement": "+",
 			"occurrence": 2,
 			"reason": "the section is closed here, so the two more characters are its brace and the comma or line end after it, which add nothing to a number or a text"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/api/common.ahk",
+			"source": "base := base_temp + 0.0",
+			"original": "+",
+			"replacement": "-",
+			"reason": "the sign of a zero base is lost when the step is added, since the step of the shared file is above zero and no caller passes another"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/api/option_validation.ahk",
@@ -6933,6 +6989,13 @@
 			"reason": "a block without a refresh margin gets a negative one, and any negative margin is refused with the same message"
 		},
 		{
+			"file": "{ai.package}/src/windows/engine/api/token_exchange.ahk",
+			"source": "if Auth.Has(\"assertion\") && (Fields is Map) && Fields.Get(\"type\", \"\") == Auth[\"assertion\"][\"key_type\"]",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "the authentication block comes from the catalogue, whose only key type is the service account, so a key without a type matches neither text"
+		},
+		{
 			"file": "{ai.package}/src/windows/engine/api_ollama/curl_tree_owner.ahk",
 			"source": "} else if !(ProcessOwner.Get(\"terminal\", 0) is Map)",
 			"original": "0",
@@ -8755,13 +8818,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
-			"source": "else Successor := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "only a Map is a successor: 0 and 1 are neither"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
 			"source": "if !(Batch is Map) || Batch.Get(\"source\", 0) != Job[\"source\"]",
 			"original": "0",
 			"replacement": "1",
@@ -9457,17 +9513,52 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
-			"source": "else Successor := 0",
-			"original": "Successor := 0",
-			"replacement": "",
-			"reason": "a waiting job that is not promoted owns no place in the queue, and a tick of a job without its place returns before it does anything"
-		},
-		{
-			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
 			"source": "if this.Models.Records.Get(Id, 0) == NativeRecord && !this._CancelExact(NativeRecord)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "the default stands for a request already let go; it is compared with a captured request, always a Map, which equals neither number"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "&& Entry.Get(\"Provider\", \"\") == Server.Get(\"provider\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "a configured view is built in one place, which always writes one of the two OpenAI providers there, so an entry without a provider never meets an equal one"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "&& Entry.Get(\"Provider\", \"\") == Server.Get(\"provider\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every configured view names its provider, so the default for a view without one is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if !(Entries is Map) || Entries.Get(\"source\", 0) != Source",
+			"original": "0",
+			"replacement": "1",
+			"reason": "the only caller has checked that the source is an object, and no object equals a number: a batch that names no source is refused either way"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "if !(Projection is Map) || Projection.Get(\"source\", 0) != Source",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a projection that names no source is refused either way: the source it is compared with is an object, checked by the only caller"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "return Entry.Get(\"Id\", \"\") == Server.Get(\"entry_id\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a configured view always takes its entry number from an entry that has one, so the default is never read"
+		},
+		{
+			"file": "{ai.package}/src/windows/engine/local_servers/local_servers.ahk",
+			"source": "else Successor := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "only a Map is a successor: 0 and 1 are neither"
 		},
 		{
 			"file": "{ai.package}/src/windows/engine/local_servers/models.ahk",

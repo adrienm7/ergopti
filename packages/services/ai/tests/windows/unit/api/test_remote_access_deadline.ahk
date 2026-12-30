@@ -58,6 +58,19 @@ _LRAW_DeadlineBoundary() {
 }
 Test("remote access deadline: an early tick waits the rest, a due one ends the wait", _LRAW_DeadlineBoundary)
 
+_LRAW_DeadlineShortestRest() {
+	_LRAW_WithRegistry(_Body)
+	_Body(Registry) {
+		global _LRAW_ID
+		Heard := _LRAW_Heard()
+		Reservation := _LRAW_Waiting(Registry, 0, 400, [])
+		Periods := _LRAW_LastMillisecond(() => _LLMRemote_AccessDeadline(_LRAW_ID, Reservation, Heard.OnFail))
+		AssertEqual("-1", _LMCT_Joined(Periods), "armed again once, for the time left")
+		AssertEqual(0, Heard.Fails.Length, "the wait goes on")
+	}
+}
+Test("remote access deadline: an early tick with one millisecond left waits no longer", _LRAW_DeadlineShortestRest)
+
 _LRAW_DeadlineWithoutWait() {
 	_LRAW_WithRegistry(_Body)
 	_Body(Registry) {

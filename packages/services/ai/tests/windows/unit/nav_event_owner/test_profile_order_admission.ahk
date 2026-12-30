@@ -245,6 +245,8 @@ _LPOA_CandidateCase(State) {
 	AssertEqual(true, LLM_NavEventOwner_ProfileCandidateIsAdmissible(["z"]),
 		"no pending receipt leaves every deletion admissible")
 	AssertEqual(2, Asked.Length, "each retained order is asked for its receipts")
+	AssertEqual(true, LLM_NavEventOwner_ProfileCandidateIsAdmissible(["c"], , 5),
+		"a fenced token without a mask requires no more than its live receipts")
 	Masks[6] := 2
 	AssertEqual(false, LLM_NavEventOwner_ProfileCandidateIsAdmissible(["a", "b"]),
 		"a retired order still protects its pending profile")
@@ -270,6 +272,10 @@ _LPOA_CandidateCase(State) {
 	Other := Map("profile_pending_mask", (Token) => Token == 6 ? 1 : 0)
 	AssertEqual(false, LLM_NavEventOwner_ProfileCandidateIsAdmissible(["a"], Other),
 		"an explicit port is the one that is asked")
+	_LLM_NavEventOwnerProfileOwners := Map(1, _LPOA_Entry(["a"]))
+	Masks := Map(1, 1)
+	AssertEqual(false, LLM_NavEventOwner_ProfileCandidateIsAdmissible(["z"], State.Port, , 0),
+		"a mask without its token replaces no live one, not even the first owner's")
 }
 
 Test("LLM nav event owner: a profile deletion waits for every retained order",

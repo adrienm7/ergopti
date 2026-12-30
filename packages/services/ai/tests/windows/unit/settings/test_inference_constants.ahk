@@ -162,6 +162,7 @@ _LCMN_Values() {
 	for Row in [
 		['"x":12', "x=Integer:12", "a number"],
 		['"x":-1.5,"y":0.25', "x=Float:-1.5 y=Float:0.25", "decimals and signs"],
+		['"x":-0.0', "x=Float:0.0", "a zero has no sign"],
 		['"x": true, "y": false,"z" : 3', "x=Integer:1 y=Integer:0 z=Integer:3", "booleans"],
 		['"x":"true","y":"12"', "x=String:true y=String:12", "a quoted value stays a text"],
 		['"s":"_v","t":""', "s=String:_v t=String:", "a text may start with an underscore or be empty"],

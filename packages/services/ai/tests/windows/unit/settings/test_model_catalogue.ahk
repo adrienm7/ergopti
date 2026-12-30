@@ -173,7 +173,10 @@ _LMCT_Memory() {
 		AssertEqual(6, LLM_GetModelRam("m"))
 		AssertEqual(0, LLM_GetModelRam("n"))
 		AssertEqual(0, LLM_GetModelRam("unknown"))
+		AssertEqual("0", String(LLM_GetModelRam("unknown")), "an unknown need is a plain zero")
 	}
+	_LMCT_WithCatalogue(_LMCT_Json('{"name":"m","hardware_requirements":{"ollama":{"ram_gb":-4}}}'),
+		() => AssertEqual(0, LLM_GetModelRam("m"), "a negative figure is no need"))
 }
 Test("model catalogue: the memory a model needs", _LMCT_Memory)
 

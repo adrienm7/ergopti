@@ -187,6 +187,9 @@ _LNQB_RecipeCase() {
 		Source["capture"] := _LNQB_Answer.Bind(Value)
 		_LNQB_AssertBuild("KLE registration changed its model during capture.", Source, "recipe " . A_Index)
 	}
+	; A layout may be named by a number, which a recipe without a layout does not name.
+	Source["layout_name"] := "1", Source["capture"] := _LNQB_Answer.Bind(_LNQF_Without(Recipe, "layout_id"))
+	_LNQB_AssertBuild("KLE registration changed its model during capture.", Source, "a recipe without the layout named 1")
 }
 
 Test("terminal route build: a captured recipe names the source layout and key", () => _LNQF_WithState(_LNQB_RecipeCase))
