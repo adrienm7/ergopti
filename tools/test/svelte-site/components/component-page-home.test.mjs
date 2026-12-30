@@ -75,6 +75,7 @@ async function hero() {
 	const { out, head, t } = await home('fr');
 	assert.equal(elements(head, 'meta')[0].attributes['data-home'], '');
 	assert.equal(only(out, 'h1').text, t('home.hero.title'));
+	assert.equal(only(only(out, 'h1').inner, 'em').text, t('home.hero.magic'));
 	assert.ok(texts(out, 'p').includes(t('home.hero.lead')));
 	assert.ok(t('home.hero.lead').startsWith(t('products.app')), 'the app opens the page');
 	assert.deepEqual(given(out, 'MainDownload'), [DATA.main]);
@@ -172,8 +173,8 @@ function sketches(cards, t) {
 	const spans = elements(trainer, 'span');
 	const done = spans.find((span) => classes(span).includes('done'));
 	const next = spans.find((span) => classes(span).includes('next'));
-	assert.equal(done.text, title.slice(0, 9).trim());
-	assert.equal(next.text, title.slice(9, 10).trim());
+	assert.equal(done.text, title.slice(0, 10).trim());
+	assert.equal(next.text, title.slice(10, 11).trim());
 	assert.equal(spans[0].text, title);
 }
 

@@ -28,13 +28,32 @@
 	const pictures = (...scenes) => scenes.map((scene) => data.pictures[scene]);
 	/** The trainer's sketch: a sentence, typed as far as this letter. */
 	const SENTENCE = t('home.hero.title');
-	const TYPED = 9;
+	const TYPED = 10;
+	/** The title around its word that leans under the stars, as on the shared picture. */
+	const MAGIC = t('home.hero.magic');
+	const [BEFORE, AFTER] = SENTENCE.split(MAGIC);
+	/** A star of four points around its middle, and each one's place and size. */
+	const STAR = 'M0-12l2.7 9.3L12 0 2.7 2.7 0 12l-2.7-9.3L-12 0l9.3-2.7z';
+	const STARS = [
+		[40, 22, 1.2],
+		[13, 27, 0.6],
+		[21, 9, 0.45]
+	];
 </script>
 
 <svelte:head>{@html data.head}</svelte:head>
 
 <div class="hero wrap">
-	<h1>{t('home.hero.title')}</h1>
+	<h1>
+		{BEFORE}<em
+			>{MAGIC}<svg viewBox="0 0 60 40" aria-hidden="true"
+				>{#each STARS as [x, y, size] (x)}<path
+						d={STAR}
+						transform="translate({x} {y}) scale({size})"
+					/>{/each}</svg
+			></em
+		>{AFTER}
+	</h1>
 	<p class="lead">{t('home.hero.lead')}</p>
 	<div class="actions">
 		<MainDownload {...data.main} />
@@ -196,6 +215,30 @@
 
 <style>
 	@layer page {
+		/* The page's one sentence, larger than any other title of the site. */
+		h1 {
+			font-size: clamp(3.25rem, 1.2rem + 8.2vw, 8rem);
+			font-weight: 800;
+			margin-block-end: 0.3em;
+		}
+
+		/* The word that leans, in the accent, under its stars. */
+		em {
+			color: var(--accent);
+			position: relative;
+			white-space: nowrap;
+		}
+
+		em svg {
+			block-size: auto;
+			fill: currentcolor;
+			/* Above the period, inside the line: they never meet the line above. */
+			inline-size: 0.5em;
+			inset-block-start: 0.12em;
+			inset-inline-end: -0.52em;
+			position: absolute;
+		}
+
 		/* The computer, then the phone: side by side once both fit. */
 		.shows {
 			align-items: center;

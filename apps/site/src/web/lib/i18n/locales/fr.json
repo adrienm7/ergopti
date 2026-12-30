@@ -152,11 +152,11 @@
 			"dyslexic": "OpenDyslexic"
 		},
 		"text": {
-			"label": "Taille du texte",
 			"100": "100 %",
 			"125": "125 %",
 			"150": "150 %",
-			"200": "200 %"
+			"200": "200 %",
+			"label": "Taille du texte"
 		},
 		"spacing": "Espacer les lettres, les mots et les lignes",
 		"measure": "Lignes plus courtes",
@@ -206,7 +206,8 @@
 		"title": "{@app} : gagner du temps au clavier, sur ordinateur et Android",
 		"description": "{@app} complète les mots, corrige les fautes et lance des actions en quelques touches. Application gratuite, sur ordinateur et Android, avec tous les claviers.",
 		"hero": {
-			"title": "Moins de touches. Plus de temps.",
+			"title": "Écrire comme par magie.",
+			"magic": "magie",
 			"lead": "{@app} est une application gratuite. Elle écrit des phrases entières à partir de quelques lettres, corrige les fautes et lance des actions depuis le clavier. Sur ordinateur et sur Android, avec n’importe quelle disposition.",
 			"app": "Voir ce qu’elle fait"
 		},

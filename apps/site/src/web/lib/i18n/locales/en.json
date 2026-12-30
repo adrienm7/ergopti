@@ -152,11 +152,11 @@
 			"dyslexic": "OpenDyslexic"
 		},
 		"text": {
-			"label": "Text size",
 			"100": "100%",
 			"125": "125%",
 			"150": "150%",
-			"200": "200%"
+			"200": "200%",
+			"label": "Text size"
 		},
 		"spacing": "Space out letters, words and lines",
 		"measure": "Shorter lines",
@@ -206,7 +206,8 @@
 		"title": "{@app}: save time at the keyboard, on computer and Android",
 		"description": "{@app} completes words, fixes typos and starts actions in a few keys. A free app for computers and Android, with any keyboard layout.",
 		"hero": {
-			"title": "Fewer keys. More time.",
+			"title": "Type like magic.",
+			"magic": "magic",
 			"lead": "{@app} is a free app. It writes whole sentences from a few letters, fixes your typos and starts actions from the keyboard. On computers and on Android, with the layout you already use.",
 			"app": "See what it does"
 		},
