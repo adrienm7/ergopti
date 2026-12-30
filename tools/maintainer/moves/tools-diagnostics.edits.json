@@ -420,16 +420,6 @@
 		"new": "\t\tconst sender = read('macos/apple-events/native_appleevent_probe_sender.c');\n\t\tconst helper = read('macos/update/macos_brew_archive_acceptance.py');\n\t\tconst controls = read('macos/apple-events/native_appleevent_registration_test.m');\n\t\tconst pair = read('macos/apple-events/native_appleevent_probe_pair.m');"
 	},
 	{
-		"file": "tools/test/verify-change.cjs",
-		"old": "\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_tooltip_canvas')) ||\n\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_webview_binding')) ||\n\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_action_picker_pool')) ||\n\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_layout_manager_pool')) ||\n\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_permission_dialog_pool')) ||\n\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_metrics_apps_page')) ||",
-		"new": "\t\t\t[\n\t\t\t\t'macos_tooltip_canvas',\n\t\t\t\t'macos_webview_binding',\n\t\t\t\t'macos_action_picker_pool',\n\t\t\t\t'macos_layout_manager_pool',\n\t\t\t\t'macos_permission_dialog_pool',\n\t\t\t\t'macos_metrics_apps_page',\n\t\t\t\t'macos_webview_raw_delete'\n\t\t\t].some(\n\t\t\t\t(name) =>\n\t\t\t\t\tf.startsWith(repoExpand(`{tools}/diagnostics/macos/windows/${name}`)) ||\n\t\t\t\t\tf.startsWith(repoExpand(`{tools}/diagnostics/macos/windows/tests/${name}`))\n\t\t\t) ||"
-	},
-	{
-		"file": "tools/test/verify-change.cjs",
-		"old": "\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_webview_raw_delete')) ||\n",
-		"new": ""
-	},
-	{
 		"file": ".github/workflows/ci-macos.yml",
 		"old": "          PYTHONPATH=tools/diagnostics python3 - \"$ERGOPTI_OLLAMA_BUILD_ROOT/security-observation\" <<'PY'",
 		"new": "          PYTHONPATH=tools/diagnostics/macos/launch python3 - \"$ERGOPTI_OLLAMA_BUILD_ROOT/security-observation\" <<'PY'"
@@ -448,5 +438,50 @@
 		"file": "tools/diagnostics/hs274/native/hs274-stream-inventory-test.cpp",
 		"old": "#include \"fixtures/hs274-inventory-sample.hpp\"",
 		"new": "#include \"../../fixtures/hs274-inventory-sample.hpp\""
+	},
+	{
+		"file": "apps/ergoptia/src/macos/tests/support/diagnostics/metrics_apps_page_world.lua",
+		"old": "local SCRIPT = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos_metrics_apps_page.lua\"",
+		"new": "local SCRIPT = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos/windows/macos_metrics_apps_page.lua\""
+	},
+	{
+		"file": "apps/ergoptia/src/macos/tests/support/diagnostics/tooltip_canvas_world.lua",
+		"old": "local SCRIPT = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos_tooltip_canvas.lua\"",
+		"new": "local SCRIPT = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos/windows/macos_tooltip_canvas.lua\""
+	},
+	{
+		"file": "apps/ergoptia/src/macos/tests/support/diagnostics/webview_binding_world.lua",
+		"old": "local SCRIPT = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos_webview_binding.lua\"",
+		"new": "local SCRIPT = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos/windows/macos_webview_binding.lua\""
+	},
+	{
+		"file": "apps/ergoptia/src/macos/tests/unit/diagnostics/ui/test_action_picker_pool_observer_refusals.lua",
+		"old": "local Observer = assert(dofile(repo .. \"/\" .. ids.tools .. \"/diagnostics/macos_action_picker_pool_observer.lua\"))",
+		"new": "local Observer = assert(dofile(repo .. \"/\" .. ids.tools .. \"/diagnostics/macos/windows/macos_action_picker_pool_observer.lua\"))"
+	},
+	{
+		"file": "apps/ergoptia/src/macos/tests/unit/diagnostics/ui/test_webview_raw_delete_probe.lua",
+		"old": "local SCRIPT = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos_webview_raw_delete.lua\"",
+		"new": "local SCRIPT = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos/windows/macos_webview_raw_delete.lua\""
+	},
+	{
+		"file": "tools/test/test-desktop-ci-evidence.cjs",
+		"old": "\t\t/--native-helper-only|brew install|gh release|TCC\\.db|tccutil|continue-on-error|sudo rm|rm -rf.*(?:uv|python)/\n\t);\n\tassert.match(receive, /python3 tools\\/diagnostics\\/macos_cold_bootstrap.py/);\n\tassert.match(receive, /--app \"\\$PWD\\/build\\/macos\\/Ergoptia.app\"/);",
+		"new": "\t\t/--native-helper-only|brew install|gh release|TCC\\.db|tccutil|continue-on-error|sudo rm|rm -rf.*(?:uv|python)/\n\t);\n\tassert.match(receive, /python3 tools\\/diagnostics\\/macos\\/launch\\/macos_cold_bootstrap.py/);\n\tassert.match(receive, /--app \"\\$PWD\\/build\\/macos\\/Ergoptia.app\"/);"
+	},
+	{
+		"file": "tools/test/test-desktop-ci-evidence.cjs",
+		"old": "\t\tMac.condition('launch', LOT_COLD + \"!cancelled() && steps.lot-cold-app.outcome == 'success'\")\n\t);\n\tassert.match(receive, /python3 tools\\/diagnostics\\/macos_cold_bootstrap.py/);\n\tassert.match(receive, /--app \"\\$PWD\\/build\\/macos\\/Ergoptia.app\"/);",
+		"new": "\t\tMac.condition('launch', LOT_COLD + \"!cancelled() && steps.lot-cold-app.outcome == 'success'\")\n\t);\n\tassert.match(receive, /python3 tools\\/diagnostics\\/macos\\/launch\\/macos_cold_bootstrap.py/);\n\tassert.match(receive, /--app \"\\$PWD\\/build\\/macos\\/Ergoptia.app\"/);"
+	},
+	{
+		"file": "tools/test/verify-change.cjs",
+		"old": "\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_tooltip_canvas')) ||\n\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_webview_binding')) ||\n\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_action_picker_pool')) ||\n\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_layout_manager_pool')) ||\n\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_permission_dialog_pool')) ||\n\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_metrics_apps_page')) ||",
+		"new": "\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos/windows/')) ||"
+	},
+	{
+		"file": "tools/test/verify-change.cjs",
+		"old": "\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_webview_raw_delete')) ||\n",
+		"new": ""
 	}
 ]

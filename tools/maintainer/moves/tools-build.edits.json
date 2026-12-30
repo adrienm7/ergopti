@@ -285,64 +285,14 @@
 		"new": "                str(BUILD / \"remap-runtime\"),"
 	},
 	{
-		"file": "tools/test/fixtures/archive-contract-filesystem.cjs",
-		"old": "\t\t\t\t'../lib/paths.cjs',\n\t\t\t\t'../lib/host/owned-descriptor-read.cjs'",
-		"new": "\t\t\t\t'../../../lib/paths.cjs',\n\t\t\t\t'../../../lib/host/owned-descriptor-read.cjs'"
-	},
-	{
-		"file": "tools/test/fixtures/archive-contract-filesystem.cjs",
-		"old": "\t\t\t\t'../lib/paths.cjs',\n\t\t\t\t'../lib/product/identifiers.cjs',\n\t\t\t\t'../lib/host/owned-descriptor-read.cjs',\n\t\t\t\t'./release-minimum-system.cjs'",
-		"new": "\t\t\t\t'../../../lib/paths.cjs',\n\t\t\t\t'../../../lib/product/identifiers.cjs',\n\t\t\t\t'../../../lib/host/owned-descriptor-read.cjs',\n\t\t\t\t'../../release/release-minimum-system.cjs'"
-	},
-	{
 		"file": "tools/test/test-karabiner-package-manifest.cjs",
 		"old": "\t['-m', 'unittest', 'discover', '-s', 'tools/build', '-p', 'karabiner_*_test.py'],",
 		"new": "\t['-m', 'unittest', 'discover', '-s', 'tools/build/macos', '-p', 'karabiner_*_test.py'],"
 	},
 	{
-		"file": "tools/test/test-layout-extension-payload.cjs",
-		"old": "\tconst call = script.indexOf('if ! python3 \"${SCRIPT_DIR}/check_layout_extension_payload.py\"');",
-		"new": "\tconst call = script.indexOf(\n\t\t'if ! python3 \"${SCRIPT_DIR}/../release/check_layout_extension_payload.py\"'\n\t);"
-	},
-	{
-		"file": "tools/test/test-layout-extension-payload.cjs",
-		"old": "\tconst builder = (name) => fs.readFileSync(path.join(path.dirname(CHECKER), name), 'utf8');",
-		"new": "\tconst builder = (name) => fs.readFileSync(path.join(ROOT, 'tools', 'build', name), 'utf8');"
-	},
-	{
-		"file": "tools/test/test-layout-extension-payload.cjs",
-		"old": "\tfor (const name of ['build_macos_app.sh', 'build-linux-driver.sh']) {",
-		"new": "\tfor (const name of ['macos/build_macos_app.sh', 'linux/build-linux-driver.sh']) {"
-	},
-	{
-		"file": "tools/test/test-layout-extension-payload.cjs",
-		"old": "\tconst { exclude } = JSON.parse(builder('windows_bundle_manifest.json'));",
-		"new": "\tconst { exclude } = JSON.parse(builder('windows/windows_bundle_manifest.json'));"
-	},
-	{
 		"file": "tools/test/test-linux-appimage-portability.cjs",
 		"old": "assert.match(builder, /\\nnode \"\\$SCRIPT_DIR\\/check-elf-glibc-ceiling\\.cjs\" \"\\$APPDIR\"\\n/);",
 		"new": "assert.match(builder, /\\nnode \"\\$SCRIPT_DIR\\/\\.\\.\\/check-elf-glibc-ceiling\\.cjs\" \"\\$APPDIR\"\\n/);"
-	},
-	{
-		"file": "tools/test/test-linux-bundle-archive-publication.cjs",
-		"old": "\tconst scripts = path.join(scratch, 'scripts');",
-		"new": "\tconst scripts = path.join(scratch, 'tools/linux');"
-	},
-	{
-		"file": "tools/test/test-linux-bundle-archive-publication.cjs",
-		"old": "\tfs.mkdirSync(scripts);",
-		"new": "\tconst release = path.join(scratch, 'tools/release');\n\tfs.mkdirSync(scripts, { recursive: true });\n\tfs.mkdirSync(release);"
-	},
-	{
-		"file": "tools/test/test-linux-bundle-archive-publication.cjs",
-		"old": "\tfs.writeFileSync(path.join(scripts, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');",
-		"new": "\tfs.writeFileSync(path.join(release, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');"
-	},
-	{
-		"file": "tools/test/test-linux-ci-evidence.cjs",
-		"old": "\tfs.mkdirSync(path.join(runnerFixture, 'tools/build'), { recursive: true });",
-		"new": "\tfs.mkdirSync(path.join(runnerFixture, 'tools/build/linux'), { recursive: true });"
 	},
 	{
 		"file": "tools/test/test-linux-dev-script.cjs",
@@ -353,21 +303,6 @@
 		"file": "tools/test/test-linux-elf-needed-closure.cjs",
 		"old": "assert.match(builder, /\\nnode \"\\$SCRIPT_DIR\\/check-elf-needed-closure\\.cjs\" \"\\$APPDIR\"\\n/);",
 		"new": "assert.match(builder, /\\nnode \"\\$SCRIPT_DIR\\/\\.\\.\\/check-elf-needed-closure\\.cjs\" \"\\$APPDIR\"\\n/);"
-	},
-	{
-		"file": "tools/test/test-linux-legacy-update-probes.cjs",
-		"old": "\tconst scripts = path.join(scratch, 'scripts');",
-		"new": "\tconst scripts = path.join(scratch, 'tools/linux');"
-	},
-	{
-		"file": "tools/test/test-linux-legacy-update-probes.cjs",
-		"old": "\tfs.mkdirSync(scripts);",
-		"new": "\tconst release = path.join(scratch, 'tools/release');\n\tfs.mkdirSync(scripts, { recursive: true });\n\tfs.mkdirSync(release);"
-	},
-	{
-		"file": "tools/test/test-linux-legacy-update-probes.cjs",
-		"old": "\tfs.writeFileSync(path.join(scripts, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');",
-		"new": "\tfs.writeFileSync(path.join(release, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');"
 	},
 	{
 		"file": "tools/test/test-linux-nix-native.cjs",
@@ -390,44 +325,9 @@
 		"new": "\t\t\t'python3 \"$SCRIPT_DIR/../network-runtime/stage-linux-network-runtime.py\"',"
 	},
 	{
-		"file": "tools/test/test-linux-tracked-copy.cjs",
-		"old": "\t\t\tconst sentinel = path.join(checkout, 'keep');\n\t\t\tfs.mkdirSync(path.dirname(builder), { recursive: true });\n\t\t\tfs.writeFileSync(builder, subject);",
-		"new": "\t\t\tconst sentinel = path.join(checkout, 'keep');\n\t\t\tfs.mkdirSync(path.dirname(builder), { recursive: true });\n\t\t\tfor (const folder of ['linux/appimage', 'release'])\n\t\t\t\tfs.mkdirSync(path.join(checkout, 'tools/build', folder), { recursive: true });\n\t\t\tfs.writeFileSync(builder, subject);"
-	},
-	{
-		"file": "tools/test/test-linux-tracked-copy.cjs",
-		"old": "\t\t\t\t'build-linux-deb.sh',\n\t\t\t\t'build-linux-rpm.sh',\n\t\t\t\t'build-linux-appimage.sh',\n\t\t\t\t'build-linux-flatpak.sh',\n\t\t\t\t'build-linux-bundle-archive.sh',\n\t\t\t\t'build-linux-native-output.sh',\n\t\t\t\t'build-proxy-relay.sh',\n\t\t\t\t'write_build_stamp.sh'",
-		"new": "\t\t\t\t'linux/build-linux-deb.sh',\n\t\t\t\t'linux/build-linux-rpm.sh',\n\t\t\t\t'linux/appimage/build-linux-appimage.sh',\n\t\t\t\t'linux/build-linux-flatpak.sh',\n\t\t\t\t'linux/build-linux-bundle-archive.sh',\n\t\t\t\t'linux/build-linux-native-output.sh',\n\t\t\t\t'release/build-proxy-relay.sh',\n\t\t\t\t'release/write_build_stamp.sh'"
-	},
-	{
-		"file": "tools/test/test-linux-tracked-copy.cjs",
-		"old": "\t\t\t\tconst probe = path.join(checkout, 'tools/build', `probe-${filename}`);",
-		"new": "\t\t\t\tconst probe = path.join(\n\t\t\t\t\tcheckout,\n\t\t\t\t\t'tools/build',\n\t\t\t\t\tpath.dirname(filename),\n\t\t\t\t\t`probe-${path.basename(filename)}`\n\t\t\t\t);"
-	},
-	{
-		"file": "tools/test/test-linux-tracked-copy.cjs",
-		"old": "\t\t['-x', '-s', '--', bashPath(scratch), bashPath(path.join(ROOT, 'tools/build'))],",
-		"new": "\t\t['-x', '-s', '--', bashPath(scratch), bashPath(path.join(ROOT, 'tools/build/linux'))],"
-	},
-	{
 		"file": "tools/test/test-macos-build-scripts-bash32.cjs",
 		"old": "\tconst named = [...entry.matchAll(/tools\\/build\\/[A-Za-z0-9_.-]+\\.sh/g)].map((m) => m[0]);",
 		"new": "\tconst named = [...entry.matchAll(/tools\\/build\\/[A-Za-z0-9_./-]+\\.sh/g)].map((m) => m[0]);"
-	},
-	{
-		"file": "tools/test/test-macos-dev-app-script.cjs",
-		"old": "\tfs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });",
-		"new": "\tfs.mkdirSync(path.join(clone, 'tools/build/macos'), { recursive: true });"
-	},
-	{
-		"file": "tools/test/test-macos-dev-app-script.cjs",
-		"old": "app=\"$(cd \"$(dirname \"$0\")/../..\" && pwd)/build/macos/Ergoptia.app\"",
-		"new": "app=\"$(cd \"$(dirname \"$0\")/../../..\" && pwd)/build/macos/Ergoptia.app\""
-	},
-	{
-		"file": "tools/test/test-macos-dev-app-script.cjs",
-		"old": "printf '%s' \"$(cd \"$(dirname \"$0\")/../..\" && pwd)\" > \"$app/Contents/Info.plist\"\\n`",
-		"new": "printf '%s' \"$(cd \"$(dirname \"$0\")/../../..\" && pwd)\" > \"$app/Contents/Info.plist\"\\n`"
 	},
 	{
 		"file": "tools/test/test-macos-engine-folder-native-copies.cjs",
@@ -475,6 +375,371 @@
 		"new": "const PACKAGERS = ['deb', 'rpm', 'appimage/appimage', 'flatpak'].map(\n\t(kind) => `tools/build/linux/${kind.replace(/[^/]+$/, 'build-linux-$&.sh')}`"
 	},
 	{
+		"file": "tools/test/test-release-packaging-workflow.cjs",
+		"old": "\t\t\tconst filename = path.join(root, `${repoPaths.rel('tools.build')}`, name);",
+		"new": "\t\t\tconst filename = path.join(root, `${repoPaths.rel('tools.build')}`, 'macos', 'release', name);"
+	},
+	{
+		"file": "tools/build/generators/build-dictionaries.cjs",
+		"old": "\t\t`# Generated by ${source.rules ? '' : 'tools/build/'}build-dictionaries.cjs; do not edit.`,",
+		"new": "\t\t`# Generated by ${source.rules ? '' : 'tools/build/generators/'}build-dictionaries.cjs; do not edit.`,"
+	},
+	{
+		"file": "tools/maintainer/rename-shared-to-common.keep.json",
+		"old": "\t\t\t\"file\": \"{tools.build}/build-linux-*.sh\",",
+		"new": "\t\t\t\"file\": \"{tools.build}/linux/**/build-linux-*.sh\","
+	},
+	{
+		"file": "tools/test/lib/mutation-android-tools-assets.cjs",
+		"old": "\tplant(`${BUILD_ID}/site-library-ranking.cjs`, RANKING);",
+		"new": "\tplant(`${BUILD_ID}/site/site-library-ranking.cjs`, RANKING);"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-all.test.js",
+		"old": "function launcher(dirname = FAKE_BUILD) {",
+		"new": "function launcher(dirname = `${FAKE_BUILD}/generators`) {"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-all.test.js",
+		"old": "\t\t\t['--require', `${FAKE_BUILD}/generated-writes.cjs`, `${FAKE_TOOLS}/codegen/one.cjs`],",
+		"new": "\t\t\t[\n\t\t\t\t'--require',\n\t\t\t\t`${FAKE_BUILD}/generators/generated-writes.cjs`,\n\t\t\t\t`${FAKE_TOOLS}/codegen/one.cjs`\n\t\t\t],"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-all.test.js",
+		"old": "\tconst preload = `--require \"${FAKE_BUILD}/generated-writes.cjs\"`;",
+		"new": "\tconst preload = `--require \"${FAKE_BUILD}/generators/generated-writes.cjs\"`;"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-all.test.js",
+		"old": "\tconst { generatorEnvironment } = launcher(`C:${FAKE_BUILD.replaceAll('/', '\\\\')}`);",
+		"new": "\tconst { generatorEnvironment } = launcher(`C:${FAKE_BUILD.replaceAll('/', '\\\\')}\\\\generators`);"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/gen-all.test.js",
+		"old": "\t\t`--require \"C:${FAKE_BUILD}/generated-writes.cjs\"`",
+		"new": "\t\t`--require \"C:${FAKE_BUILD}/generators/generated-writes.cjs\"`"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/generators.test.js",
+		"old": "\treturn loadScript(file, { modules }).module.exports[name];",
+		"new": "\treturn loadScript(`generators/${file}`, { modules }).module.exports[name];"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/generators.test.js",
+		"old": "\t\t'tools@/build/build-module-mounts.cjs',\n\t\t'tools@/build/build-generated-mounts.cjs',",
+		"new": "\t\t'tools@/build/mounts/build-module-mounts.cjs',\n\t\t'tools@/build/mounts/build-generated-mounts.cjs',"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/linux-release-harness.cjs",
+		"old": "\twrapper(module.exports, required, module, file, BUILD, proc, capture);",
+		"new": "\twrapper(module.exports, required, module, file, path.dirname(file), proc, capture);"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/load-build-tool.cjs",
+		"old": "\t\trun(module.exports, required, module, file, BUILD_DIR, fakeProcess, fakeConsole);",
+		"new": "\t\trun(module.exports, required, module, file, path.dirname(file), fakeProcess, fakeConsole);"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/load-module.js",
+		"old": "\t\t\tBUILD_DIR,",
+		"new": "\t\t\tpath.dirname(file),"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/load-script.js",
+		"old": "export function loadScript(name, { modules, names = [], globals = {}, dirname = FAKE_BUILD }) {",
+		"new": "export function loadScript(\n\tname,\n\t{ modules, names = [], globals = {}, dirname = path.posix.dirname(`${FAKE_BUILD}/${name}`) }\n) {"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/load-script.js",
+		"old": "\t\t__metaUrl: `file://${dirname}/${name}`,",
+		"new": "\t\t__metaUrl: `file://${dirname}/${path.posix.basename(name)}`,"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/load-source.cjs",
+		"old": "\t\tBUILD_DIR,",
+		"new": "\t\tpath.dirname(file),"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/lib/tool-loader.cjs",
+		"old": "\t\tBUILD_DIR,",
+		"new": "\t\tpath.dirname(filename),"
+	},
+	{
+		"file": "tools/test/mutation/tools/build/render-arch-pkgbuild.test.js",
+		"old": "\t\t['copy', path.join(BUILD, `${SLUG}.install`), path.join('/out', `${SLUG}.install`)]",
+		"new": "\t\t['copy', path.join(BUILD, `linux/${SLUG}.install`), path.join('/out', `${SLUG}.install`)]"
+	},
+	{
+		"file": "tools/test/mutation/tools/dev/analyser-keycraft.test.js",
+		"old": "\t\trequires: {\n\t\t\t'../../build/import-keycraft-layouts.cjs': {",
+		"new": "\t\trequires: {\n\t\t\t'../../build/imports/import-keycraft-layouts.cjs': {"
+	},
+	{
+		"file": "tools/test/mutation/tools/dev/analyser-keycraft.test.js",
+		"old": "\tconst requires = {\n\t\t'../../build/import-keycraft-layouts.cjs': {",
+		"new": "\tconst requires = {\n\t\t'../../build/imports/import-keycraft-layouts.cjs': {"
+	},
+	{
+		"file": "tools/test/mutation/tools/dev/analyser-keycraft.test.js",
+		"old": "\t\tconst requires = {\n\t\t\t'../../build/import-keycraft-layouts.cjs': {",
+		"new": "\t\tconst requires = {\n\t\t\t'../../build/imports/import-keycraft-layouts.cjs': {"
+	},
+	{
+		"file": "tools/test/mutation/tools/dev/coordinator-cases.test.js",
+		"old": "\t\t\t\t'../build/generators.cjs': {",
+		"new": "\t\t\t\t'../build/generators/generators.cjs': {"
+	},
+	{
+		"file": "tools/test/mutation/tools/dev/coordinator-cases.test.js",
+		"old": "\t\t\t\t'../build/run-generator.cjs': { runGenerator: (script) => ran.push(script) },",
+		"new": "\t\t\t\t'../build/generators/run-generator.cjs': { runGenerator: (script) => ran.push(script) },"
+	},
+	{
+		"file": "tools/test/mutation/tools/dev/small-scripts.test.js",
+		"old": "\t\t\t\t'../build/generators.cjs': { GENERATORS: generators, allOutputs: () => outputs },\n\t\t\t\t'../build/run-generator.cjs': {",
+		"new": "\t\t\t\t'../build/generators/generators.cjs': { GENERATORS: generators, allOutputs: () => outputs },\n\t\t\t\t'../build/generators/run-generator.cjs': {"
+	},
+	{
+		"file": "tools/test/mutation/tools/lib/mount-world.js",
+		"old": "\t\t\t\t'../../build/build-module-mounts.cjs': {",
+		"new": "\t\t\t\t'../../build/mounts/build-module-mounts.cjs': {"
+	},
+	{
+		"file": "tools/test/mutation/tools/maintainer-moves/move-folder-run.test.js",
+		"old": "\t\t\"fs.writeFileSync('gen/out.txt',require('../lib/repo-paths.cjs').rel('app')+'\\\\n');\",",
+		"new": "\t\t\"fs.writeFileSync('gen/out.txt',require('../../lib/repo-paths.cjs').rel('app')+'\\\\n');\","
+	},
+	{
+		"file": "tools/test/test-ci-pipeline-wiring.cjs",
+		"old": "\t\t/\\btools\\/build\\/build[\\w-]*\\.(?:sh|ps1)\\b/,",
+		"new": "\t\t/\\btools\\/build\\/(?:[\\w-]+\\/)*build[\\w-]*\\.(?:sh|ps1)\\b/,"
+	},
+	{
+		"file": "tools/test/test-release-changelog.cjs",
+		"old": "\tcwd: repoPaths.abs('tools.build'),",
+		"new": "\tcwd: repoPaths.abs('tools.build', 'release'),"
+	},
+	{
+		"file": "tools/test/tools-codegen/helpers/analysis-data-corpora-fixture.cjs",
+		"old": "\t\t\t'../../build/build-site-static.cjs': { publicUrl: (file) => `public:${file}` }",
+		"new": "\t\t\t'../../build/site/build-site-static.cjs': { publicUrl: (file) => `public:${file}` }"
+	},
+	{
+		"file": "tools/test/tools-codegen/helpers/feature-inventory-fixture.cjs",
+		"old": "\t\t\"module.exports = { loadFeatureModel: () => require('../../model.json') };\\n\"",
+		"new": "\t\t\"module.exports = { loadFeatureModel: () => require('../../../model.json') };\\n\""
+	},
+	{
+		"file": "tools/build/windows/build_windows_lua_export.ps1",
+		"old": "$RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent",
+		"new": "$RepoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent"
+	},
+	{
+		"file": "tools/build/windows/build_windows_network_pac.ps1",
+		"old": "$RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent",
+		"new": "$RepoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent"
+	},
+	{
+		"file": "tools/build/windows/build_windows_proxy_relay.ps1",
+		"old": "$RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent",
+		"new": "$RepoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent"
+	},
+	{
+		"file": "tools/build/windows/build_windows_screen_vision.ps1",
+		"old": "$RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent",
+		"new": "$RepoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent"
+	},
+	{
+		"file": "tools/build/windows/build_windows_script_assemblies.ps1",
+		"old": "$RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent",
+		"new": "$RepoRoot = Split-Path (Split-Path (Split-Path $PSScriptRoot -Parent) -Parent) -Parent"
+	},
+	{
+		"file": "tools/test/test-linux-managed-http-ci-registration.cjs",
+		"old": "\t'73528753dc1c7f1c8a176a3c391f763b772ec999ed6d3adeb9a14f97e42883fe'",
+		"new": "\t'85f9ab1aabefec5d1556ebf7a2d4ceff4e78d455046a8df5440007fae62d6630'"
+	},
+	{
+		"file": "tools/build/generators/gen-process-prediction-corpus.lua",
+		"old": "\t-- src is <root>/tools/build/gen-process-prediction-corpus.lua, or the bare",
+		"new": "\t-- src is <root>/tools/build/generators/gen-process-prediction-corpus.lua, or the bare"
+	},
+	{
+		"file": "tools/lib/menu/menu-native-startup-binding.cjs",
+		"old": "\t\t!one(`import sharedPaths from '../${'lib/paths.cjs'}';`) ||\n\t\t!one(`import startupProjection from '../${'lib/menu/codegen-startup-tray.cjs'}';`) ||",
+		"new": "\t\t!one(`import sharedPaths from '../../${'lib/paths.cjs'}';`) ||\n\t\t!one(`import startupProjection from '../../${'lib/menu/codegen-startup-tray.cjs'}';`) ||"
+	},
+	{
+		"file": "tools/test/test-desktop-ci-evidence.cjs",
+		"old": "\tassert.match(build, /bash tools\\/build\\/build_macos_app.sh/);",
+		"new": "\tassert.match(build, /bash tools\\/build\\/macos\\/build_macos_app.sh/);"
+	},
+	{
+		"file": "tools/test/test-desktop-ci-evidence.cjs",
+		"old": "\tassert.match(build, /bash tools\\/build\\/build_macos_app.sh 2>&1 \\| tee /);",
+		"new": "\tassert.match(build, /bash tools\\/build\\/macos\\/build_macos_app.sh 2>&1 \\| tee /);"
+	},
+	{
+		"file": "tools/audit/structure/edits.cjs",
+		"old": "\t\t\tconst root = path.resolve(path.dirname(builderPath), '..', '..');",
+		"new": "\t\t\tconst root = repoPaths.findRepoRoot(path.dirname(builderPath));"
+	},
+	{
+		"file": "tools/maintainer/move-folder.cjs",
+		"old": "\t\tconst gen = spawnSync(\n\t\t\tprocess.execPath,\n\t\t\t[repoPaths.abs('tools.build', 'generators/gen-all.cjs')],\n\t\t\t{\n\t\t\t\tcwd: ROOT,\n\t\t\t\tstdio: 'inherit'\n\t\t\t}\n\t\t);",
+		"new": "\t\tconst all = repoPaths.abs('tools.build', 'generators/gen-all.cjs');\n\t\tconst gen = spawnSync(process.execPath, [all], { cwd: ROOT, stdio: 'inherit' });"
+	},
+	{
+		"file": "tools/test/fixtures/archive-contract-filesystem.cjs",
+		"old": "\t\t\t[\n\t\t\t\t'node:path',\n\t\t\t\t'node:crypto',\n\t\t\t\t'../lib/paths.cjs',\n\t\t\t\t'../lib/host/owned-descriptor-read.cjs'\n\t\t\t].includes(name)",
+		"new": "\t\t\t['node:path', 'node:crypto', 'paths.cjs', 'owned-descriptor-read.cjs'].includes(\n\t\t\t\tpath.basename(name)\n\t\t\t)"
+	},
+	{
+		"file": "tools/test/fixtures/archive-contract-filesystem.cjs",
+		"old": "\t\t\t\t'../lib/paths.cjs',\n\t\t\t\t'../lib/product/identifiers.cjs',\n\t\t\t\t'../lib/host/owned-descriptor-read.cjs',\n\t\t\t\t'./release-minimum-system.cjs'\n\t\t\t].includes(name)",
+		"new": "\t\t\t\t'paths.cjs',\n\t\t\t\t'identifiers.cjs',\n\t\t\t\t'owned-descriptor-read.cjs',\n\t\t\t\t'release-minimum-system.cjs'\n\t\t\t].includes(path.basename(name))"
+	},
+	{
+		"file": "tools/test/test-bash-resolution.cjs",
+		"old": "\t[\n\t\t'node ./tools/lib/host/git-bash.cjs tools/build/linux/build-linux-driver.sh --skip-smoke',\n\t\tfalse\n\t],",
+		"new": "\t['node ./tools/lib/host/git-bash.cjs tools/build/linux/build-linux-driver.sh', false],"
+	},
+	{
+		"file": "tools/test/test-layout-extension-payload.cjs",
+		"old": "const CHECKER = path.join(ROOT, 'tools', 'build', 'release/check_layout_extension_payload.py');",
+		"new": "const BUILD = path.join(ROOT, 'tools', 'build');\nconst CHECKER = path.join(BUILD, 'release/check_layout_extension_payload.py');"
+	},
+	{
+		"file": "tools/test/test-layout-extension-payload.cjs",
+		"old": "\tconst script = fs.readFileSync(\n\t\tpath.join(ROOT, 'tools', 'build', 'macos/build_macos_app.sh'),\n\t\t'utf8'\n\t);",
+		"new": "\tconst script = fs.readFileSync(path.join(BUILD, 'macos/build_macos_app.sh'), 'utf8');"
+	},
+	{
+		"file": "tools/test/test-layout-extension-payload.cjs",
+		"old": "\tconst script = fs.readFileSync(\n\t\tpath.join(ROOT, 'tools', 'build', 'linux/build-linux-driver.sh'),\n\t\t'utf8'",
+		"new": "\tconst script = fs.readFileSync(path.join(BUILD, 'linux/build-linux-driver.sh'), 'utf8');\n\tconst call = script.indexOf(\n\t\t'if ! python3 \"${SCRIPT_DIR}/../release/check_layout_extension_payload.py\"'"
+	},
+	{
+		"file": "tools/test/test-layout-extension-payload.cjs",
+		"old": "\tconst call = script.indexOf('if ! python3 \"${SCRIPT_DIR}/check_layout_extension_payload.py\"');\n",
+		"new": ""
+	},
+	{
+		"file": "tools/test/test-layout-extension-payload.cjs",
+		"old": "\tconst builder = (name) => fs.readFileSync(path.join(path.dirname(CHECKER), name), 'utf8');",
+		"new": "\tconst builder = (name) => fs.readFileSync(path.join(BUILD, name), 'utf8');"
+	},
+	{
+		"file": "tools/test/test-layout-extension-payload.cjs",
+		"old": "\tfor (const name of ['build_macos_app.sh', 'build-linux-driver.sh']) {",
+		"new": "\tfor (const name of ['macos/build_macos_app.sh', 'linux/build-linux-driver.sh']) {"
+	},
+	{
+		"file": "tools/test/test-layout-extension-payload.cjs",
+		"old": "\tconst { exclude } = JSON.parse(builder('windows_bundle_manifest.json'));",
+		"new": "\tconst { exclude } = JSON.parse(builder('windows/windows_bundle_manifest.json'));"
+	},
+	{
+		"file": "tools/test/test-linux-bundle-archive-publication.cjs",
+		"old": "\tconst scripts = path.join(scratch, 'scripts');",
+		"new": "\tconst scripts = path.join(scratch, 'builders/linux');"
+	},
+	{
+		"file": "tools/test/test-linux-bundle-archive-publication.cjs",
+		"old": "\tfs.mkdirSync(scripts);",
+		"new": "\tconst release = path.join(scratch, 'builders/release');\n\tfs.mkdirSync(scripts, { recursive: true });\n\tfs.mkdirSync(release);"
+	},
+	{
+		"file": "tools/test/test-linux-bundle-archive-publication.cjs",
+		"old": "\tfs.writeFileSync(path.join(scripts, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');",
+		"new": "\tfs.writeFileSync(path.join(release, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');"
+	},
+	{
+		"file": "tools/test/test-linux-ci-evidence.cjs",
+		"old": "\tfs.mkdirSync(path.join(runnerFixture, 'tools/build'), { recursive: true });",
+		"new": "\tfs.mkdirSync(path.join(runnerFixture, 'tools/build/linux'), { recursive: true });"
+	},
+	{
+		"file": "tools/test/test-linux-ci-evidence.cjs",
+		"old": "assert.match(firstInstallFixture, /^mkdir -p \"\\$\\{E2E_HOME\\}\\/ergopti\\/tools\\/build\"$/m);",
+		"new": "assert.match(firstInstallFixture, /^mkdir -p \"\\$\\{E2E_HOME\\}\\/ergopti\\/tools\\/build\\/linux\"$/m);"
+	},
+	{
+		"file": "tools/test/test-linux-ci-evidence.cjs",
+		"old": "\t/^cp \"\\$\\{SRC\\}\\/tools\\/build\\/linux\\/build-linux-native-output\\.sh\" \"\\$\\{E2E_HOME\\}\\/ergopti\\/tools\\/build\\/\"$/m",
+		"new": "\t/^cp \"\\$\\{SRC\\}\\/tools\\/build\\/linux\\/build-linux-native-output\\.sh\" \"\\$\\{E2E_HOME\\}\\/ergopti\\/tools\\/build\\/linux\\/\"$/m"
+	},
+	{
+		"file": "tools/test/test-linux-legacy-update-probes.cjs",
+		"old": "\tconst scripts = path.join(scratch, 'scripts');",
+		"new": "\tconst scripts = path.join(scratch, 'builders/linux');"
+	},
+	{
+		"file": "tools/test/test-linux-legacy-update-probes.cjs",
+		"old": "\tfs.mkdirSync(scripts);",
+		"new": "\tconst release = path.join(scratch, 'builders/release');\n\tfs.mkdirSync(scripts, { recursive: true });\n\tfs.mkdirSync(release);"
+	},
+	{
+		"file": "tools/test/test-linux-legacy-update-probes.cjs",
+		"old": "\tfs.writeFileSync(path.join(scripts, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');",
+		"new": "\tfs.writeFileSync(path.join(release, 'write_build_stamp.sh'), '#!/bin/bash\\nexit 0\\n');"
+	},
+	{
+		"file": "tools/test/test-linux-tracked-copy.cjs",
+		"old": "\t\t\tconst sentinel = path.join(checkout, 'keep');\n\t\t\tfs.mkdirSync(path.dirname(builder), { recursive: true });\n\t\t\tfs.writeFileSync(builder, subject);",
+		"new": "\t\t\tconst sentinel = path.join(checkout, 'keep');\n\t\t\tfs.mkdirSync(path.dirname(builder), { recursive: true });\n\t\t\tfor (const folder of ['linux/appimage', 'release'])\n\t\t\t\tfs.mkdirSync(path.join(path.dirname(builder), '..', folder), { recursive: true });\n\t\t\tfs.writeFileSync(builder, subject);"
+	},
+	{
+		"file": "tools/test/test-linux-tracked-copy.cjs",
+		"old": "\t\t\t\t'build-linux-deb.sh',\n\t\t\t\t'build-linux-rpm.sh',\n\t\t\t\t'build-linux-appimage.sh',\n\t\t\t\t'build-linux-flatpak.sh',\n\t\t\t\t'build-linux-bundle-archive.sh',\n\t\t\t\t'build-linux-native-output.sh',\n\t\t\t\t'build-proxy-relay.sh',\n\t\t\t\t'write_build_stamp.sh'",
+		"new": "\t\t\t\t'linux/build-linux-deb.sh',\n\t\t\t\t'linux/build-linux-rpm.sh',\n\t\t\t\t'linux/appimage/build-linux-appimage.sh',\n\t\t\t\t'linux/build-linux-flatpak.sh',\n\t\t\t\t'linux/build-linux-bundle-archive.sh',\n\t\t\t\t'linux/build-linux-native-output.sh',\n\t\t\t\t'release/build-proxy-relay.sh',\n\t\t\t\t'release/write_build_stamp.sh'"
+	},
+	{
+		"file": "tools/test/test-linux-tracked-copy.cjs",
+		"old": "\t\t\t\tconst probe = path.join(checkout, 'tools/build', `probe-${filename}`);",
+		"new": "\t\t\t\tconst probe = path.join(\n\t\t\t\t\tcheckout,\n\t\t\t\t\t'tools/build',\n\t\t\t\t\tpath.dirname(filename),\n\t\t\t\t\t`probe-${path.basename(filename)}`\n\t\t\t\t);"
+	},
+	{
+		"file": "tools/test/test-linux-tracked-copy.cjs",
+		"old": "\t\t['-x', '-s', '--', bashPath(scratch), bashPath(path.join(ROOT, 'tools/build'))],",
+		"new": "\t\t['-x', '-s', '--', bashPath(scratch), bashPath(path.join(ROOT, 'tools/build/linux'))],"
+	},
+	{
+		"file": "tools/test/test-macos-bundle-payload.cjs",
+		"old": "\t/^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\\n {8}if: \\$\\{\\{ steps\\.stage-admission\\.outcome == 'success' && env\\.MACOS_STAGE_ROLE == 'launcher-native' \\}\\}\\n {8}run: python3 -m unittest discover -s tools\\/build -p 'karabiner_manifest_test\\.py'$/m.test(",
+		"new": "\t/^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\\n {8}if: \\$\\{\\{ steps\\.stage-admission\\.outcome == 'success' && env\\.MACOS_STAGE_ROLE == 'launcher-native' \\}\\}\\n {8}run: python3 -m unittest discover -s tools\\/build\\/macos -p 'karabiner_manifest_test\\.py'$/m.test("
+	},
+	{
+		"file": "tools/test/test-macos-dev-app-script.cjs",
+		"old": "\tfs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });",
+		"new": "\tfs.mkdirSync(path.join(clone, 'tools/build/macos'), { recursive: true });"
+	},
+	{
+		"file": "tools/test/test-macos-dev-app-script.cjs",
+		"old": "app=\"$(cd \"$(dirname \"$0\")/../..\" && pwd)/build/macos/Ergoptia.app\"",
+		"new": "clone=\"$(cd \"$(dirname \"$0\")\" && pwd | sed \"s:/tools/build/macos$::\")\"\napp=\"$clone/build/macos/Ergoptia.app\""
+	},
+	{
+		"file": "tools/test/test-macos-dev-app-script.cjs",
+		"old": "printf '%s' \"$(cd \"$(dirname \"$0\")/../..\" && pwd)\" > \"$app/Contents/Info.plist\"\\n`",
+		"new": "printf '%s' \"$clone\" > \"$app/Contents/Info.plist\"\\n`"
+	},
+	{
+		"file": "tools/test/test-menu-category-coverage.cjs",
+		"old": "\t\t\t\"import startupProjection from '../lib/menu/codegen-startup-tray.cjs';\",\n\t\t\t\"// import startupProjection from '../lib/menu/codegen-startup-tray.cjs';\"",
+		"new": "\t\t\t\"menu/codegen-startup-tray.cjs';\",\n\t\t\t\"menu/another-startup-tray.cjs';\""
+	},
+	{
+		"file": "tools/test/test-menu-native-owner-routes.cjs",
+		"old": "\t\t\t/^(?:import .*from '(?:smol-toml|fs|\\.\\.\\/lib\\/(?:paths|menu\\/codegen-startup-tray)\\.cjs)'|const (?:MANIFEST_PATH|MENU_SOURCE_PATH|OUT_PATH) =.*|build\\(\\)|\\t(?:projectChoices|validate(?:GreyedRows|ChildTemplates|ProviderStatus)|writeFileSync|console\\.log)\\(.*);$/gm",
+		"new": "\t\t\t/^(?:import .*from '(?:smol-toml|fs|(?:\\.\\.\\/)+lib\\/(?:paths|menu\\/codegen-startup-tray)\\.cjs)'|const (?:MANIFEST_PATH|MENU_SOURCE_PATH|OUT_PATH) =.*|build\\(\\)|\\t(?:projectChoices|validate(?:GreyedRows|ChildTemplates|ProviderStatus)|writeFileSync|console\\.log)\\(.*);$/gm"
+	},
+	{
+		"file": "tools/test/test-menu-parity.cjs",
+		"old": "\t\t\t\"import startupProjection from '../lib/menu/codegen-startup-tray.cjs';\",\n\t\t\t\"// import startupProjection from '../lib/menu/codegen-startup-tray.cjs';\"",
+		"new": "\t\t\t\"menu/codegen-startup-tray.cjs';\",\n\t\t\t\"menu/another-startup-tray.cjs';\""
+	},
+	{
 		"file": "tools/test/test-packaging-paths-exist.cjs",
 		"old": "const MANAGED_BUILDER = 'build_macos_app.sh';",
 		"new": "const MANAGED_BUILDER = 'macos/build_macos_app.sh';"
@@ -487,7 +752,7 @@
 	{
 		"file": "tools/test/test-packaging-paths-exist.cjs",
 		"old": "\t\t\tif (NOT_STATIC.test(rel)) continue;",
-		"new": "\t\t\tif (NOT_STATIC.test(rel)) continue;\n\t\t\t// The folders of tools/build carry the names of the trees: a build tool is no source.\n\t\t\tif (line.slice(0, m.index + m[0].length - rel.length).endsWith('tools/build/')) continue;"
+		"new": "\t\t\tif (NOT_STATIC.test(rel)) continue;\n\t\t\t// The folders of the build tools carry the names of the trees: a tool is no source.\n\t\t\tif (/\\btools[/]build[/]$/.test(line.slice(0, m.index + m[0].length - rel.length))) continue;"
 	},
 	{
 		"file": "tools/test/test-packaging-paths-exist.cjs",
@@ -503,10 +768,5 @@
 		"file": "tools/test/test-packaging-paths-exist.cjs",
 		"old": "\t\t\tif (\n\t\t\t\tname === path.basename(DRIVER) &&\n\t\t\t\trel === RELAY_OUTPUT &&",
 		"new": "\t\t\tif (\n\t\t\t\tDRIVER.endsWith(`/${name}`) &&\n\t\t\t\trel === RELAY_OUTPUT &&"
-	},
-	{
-		"file": "tools/test/test-release-packaging-workflow.cjs",
-		"old": "\t\t\tconst filename = path.join(root, `${repoPaths.rel('tools.build')}`, name);",
-		"new": "\t\t\tconst filename = path.join(root, `${repoPaths.rel('tools.build')}`, 'macos', 'release', name);"
 	}
 ]
