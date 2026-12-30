@@ -44,6 +44,7 @@ local SEPARATOR = "\n"
 local FIELDS = { "id", "at", "text", "pinned", "name", "group", "rank", "sensitive", "app", "label", "picture" }
 local BLANK = { text = "", pinned = false, name = "", group = "", rank = 0, sensitive = false, app = "", label = "" }
 
+local MILLISECONDS = 1000
 local PORTS = { "now", "after", "cancel", "random_bytes", "digest", "read", "write", "delete", "pictures", "keys",
 	"cipher" }
 
@@ -59,6 +60,14 @@ Service.__index = Service
 -- ======= 1/ Opening =======
 -- ==========================
 -- ==========================
+
+--- The time the port `now` answers, from the clock of a computer.
+--- @param seconds number Since 1970, with a fraction or not.
+--- @param microseconds integer|nil What comes after whole seconds.
+--- @return integer milliseconds
+function M.milliseconds(seconds, microseconds)
+	return math.floor(seconds * MILLISECONDS) + math.floor((microseconds or 0) / MILLISECONDS)
+end
 
 --- Opens the service; nothing is read before `start`.
 --- @param opts table { rules = decoded clipboard.json, settings = what the user
@@ -252,7 +261,7 @@ function Service:wait()
 	self.waiting = nil
 	local ends = self.history:next_end()
 	if not ends then return end
-	local seconds = math.min(math.max((ends - self.ports.now()) / 1000, SLICE_PAUSE_SEC), LONGEST_WAIT_SEC)
+	local seconds = math.min(math.max((ends - self.ports.now()) / MILLISECONDS, SLICE_PAUSE_SEC), LONGEST_WAIT_SEC)
 	self.waiting = self.ports.after(seconds, function()
 		self.waiting = nil
 		self:tidy()

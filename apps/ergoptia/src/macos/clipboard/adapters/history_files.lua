@@ -31,6 +31,7 @@ local FileSystem = require("core.fs.adapters.file_system")
 local Logger = require("core.logger.engine.logger")
 local ShellRunner = require("core.process.adapters.shell_runner")
 local TextUtils = require("core.text.engine.utils_core")
+local WholeFile = require("core.fs.engine.whole_file")
 
 local LOG = "clipboard.history"
 
@@ -38,7 +39,6 @@ local BASH = "/bin/bash"
 local PICTURE_NAME = "^(%d+)%.sealed$"
 local PICTURE_SUFFIX, PART_SUFFIX = ".sealed", ".part"
 local MODES = { folder = "rwx------" }
-local ENOENT = 2
 local SIGNATURE_BYTES = require("metrics.engine.privacy.vault_data").envelope.mac_bytes
 -- What openssl writes before the first block: "Salted__" and the salt.
 local SALT_BYTES, BLOCK_BYTES = 16, 16
@@ -60,7 +60,7 @@ local OPENED = "^(.*)\n<([%d ]+)>\n$"
 --- @return boolean gone
 local function remove(path)
 	local removed, _, code = os.remove(path)
-	return removed == true or code == ENOENT
+	return removed == true or WholeFile.is_absent(code)
 end
 
 --- The whole of a file, or nil.

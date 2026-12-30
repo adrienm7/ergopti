@@ -42,7 +42,6 @@ local Watch = require("clipboard.adapters.selection_watch")
 
 local LOG = "clipboard.history"
 local PLATFORM = "linux"
-local MILLISECONDS = 1000
 local LOCK_TIMEOUT_MS = Timings.ms("adapters", "clipboard_history_lock_timeout_ms")
 -- The user's session on the seat, then what logind says of its lock.
 local LOCK_COMMAND = '@{loginctl} show-session "$(@{loginctl} show-user USER -p Display --value)" -p LockedHint --value'
@@ -206,8 +205,7 @@ local function new_service(rules, files, keys)
 		rules = rules, settings = settings, enabled = enabled,
 		on_change = function() if _observer then _observer() end end,
 		now = function()
-			local seconds, microseconds = Native.gettimeofday()
-			return seconds * MILLISECONDS + math.floor(microseconds / MILLISECONDS)
+			return Service.milliseconds(Native.gettimeofday())
 		end,
 		after = TimerScheduler.after, cancel = TimerScheduler.cancel,
 		random_bytes = Cipher.random_bytes, digest = OwnUse.digest,

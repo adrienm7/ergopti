@@ -50,7 +50,6 @@ M.KEY_ENTRY = Identifiers.clipboard_history.store
 
 local SESSION_ENDS = { "screensDidLock", "systemWillSleep", "sessionDidResignActive" }
 local SESSION_RETURNS = { "screensDidUnlock", "systemDidWake", "sessionDidBecomeActive" }
-local MILLISECONDS = 1000
 local USAGE_PAUSE_SEC = Timings.sec("adapters", "clipboard_history_usage_ms")
 
 --- The menu-state key of each setting (settings/engine/preferences/preferences.lua).
@@ -202,7 +201,7 @@ local function new_service()
 	return Service.new({
 		rules = _rules, settings = settings, enabled = enabled,
 		on_change = changed,
-		now = function() return math.floor(TimerScheduler.now() * MILLISECONDS) end,
+		now = function() return Service.milliseconds(TimerScheduler.now()) end,
 		after = function(seconds, fn) return (TimerScheduler.after(seconds, fn)) end,
 		cancel = TimerScheduler.cancel,
 		random_bytes = function(count) return (Random.bytes(count)) end,

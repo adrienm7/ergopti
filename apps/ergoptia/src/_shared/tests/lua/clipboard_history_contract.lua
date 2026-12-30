@@ -132,6 +132,11 @@ end
 --- What the shared vectors say.
 local function register_cases(helpers)
 	helpers.describe("clipboard history: the shared cases", function()
+		helpers.it("counts the time in milliseconds, from a clock with a fraction or two whole numbers", function()
+			helpers.assert_eq(Service.milliseconds(1700000000.25), 1700000000250)
+			helpers.assert_eq(Service.milliseconds(1700000000, 999999), 1700000000999)
+		end)
+
 		helpers.it("starts from the settings the vectors start from", function()
 			local usual = History.usual_settings(rules)
 			for name, value in pairs(vectors.settings) do helpers.assert_eq(usual[name], value, name) end
