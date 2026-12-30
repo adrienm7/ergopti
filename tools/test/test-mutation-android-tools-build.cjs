@@ -62,7 +62,7 @@ const expected = ({ key, pass, apk, zip, platform = PLATFORM }) =>
 		],
 		[
 			'dalvik-exchange',
-			['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes'],
+			['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/light'],
 			inApp
 		],
 		['aapt', ['add', 'raw.apk', 'classes.dex'], OUT],
@@ -289,5 +289,51 @@ assert.deepEqual(
 	],
 	'requiring the module builds nothing; run() works in the app unless told otherwise'
 );
+
+// ----- The lighter class files -----
+
+const { lightened, lighten } = require(toolSource('class-files.cjs'));
+const u2 = (n) => Buffer.from([n >> 8, n & 255]);
+const u4 = (n) => Buffer.concat([u2(n >>> 16), u2(n & 65535)]);
+const text = (value) => Buffer.concat([Buffer.from([1]), u2(value.length), Buffer.from(value)]);
+/** Constants 1 to 4 are names, 5 and 6 one long, 7 a class. */
+const constants = [
+	...['InnerClasses', 'Code', 'EnclosingMethod', 'SourceFile'].map(text),
+	Buffer.from([5, 0, 0, 0, 0, 0, 0, 0, 9]),
+	Buffer.from([7, 0, 2])
+];
+const attribute = (name, bytes) => Buffer.concat([u2(name), u4(bytes.length), Buffer.from(bytes)]);
+const counted = (all) => Buffer.concat([u2(all.length), ...all]);
+/** One class with an interface, a field without attribute and a method with one, then its own attributes. */
+const classFile = (attributes) =>
+	Buffer.concat([
+		...[Buffer.from('cafebabe00000034', 'hex'), u2(8), ...constants],
+		...[u2(33), u2(7), u2(7), counted([u2(7)])],
+		counted([Buffer.concat([u2(0), u2(2), u2(2), u2(0)])]),
+		counted([Buffer.concat([u2(0), u2(2), u2(2), counted([attribute(2, [1, 2, 3])])])]),
+		counted(attributes)
+	]);
+const nested = [attribute(1, [0, 0]), attribute(4, [0, 2]), attribute(3, [0, 7, 0, 0])];
+const whole = classFile(nested);
+const light = classFile([nested[1]]);
+assert.deepEqual(lightened(whole), light, 'only what nests a class goes');
+assert.deepEqual(lightened(light), light, 'a class without them stays as it is');
+assert.throws(
+	() => lightened(Buffer.concat([whole, u2(0)])),
+	/does not end where it says/,
+	'a file longer than its own lengths is refused'
+);
+const strange = Buffer.from(whole);
+strange[10] = 99;
+assert.throws(() => lightened(strange), /unknown kind 99/);
+const [from, to] = [at('light-from'), at('light-to')];
+fs.mkdirSync(path.join(from, 'a'), { recursive: true });
+fs.writeFileSync(path.join(from, 'a', 'B.class'), whole);
+fs.writeFileSync(path.join(from, 'a', 'notes.txt'), '');
+fs.mkdirSync(to, { recursive: true });
+fs.writeFileSync(path.join(to, 'Old.class'), light);
+lighten(from, to);
+assert.deepEqual(fs.readdirSync(to, { recursive: true }).sort(), ['a', path.join('a', 'B.class')]);
+assert.deepEqual(fs.readFileSync(path.join(to, 'a', 'B.class')), light);
 
 console.log('android tools build commands: ok');

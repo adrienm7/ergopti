@@ -33,6 +33,7 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { manifest, name: productName } = require('#products');
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
+const { lighten } = require('./class-files.cjs');
 const libraries = require('./libraries.cjs');
 const { sharedClass } = require('./make-data.cjs');
 const systemLayouts = require('./make-system-layouts.cjs');
@@ -239,8 +240,9 @@ function main() {
 		...sources
 	]);
 	refuseLambdas(path.join(OUT, 'classes'));
+	lighten(path.join(OUT, 'classes'), path.join(OUT, 'light'));
 	run('dalvik-exchange', [
-		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/classes']
+		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/light']
 	]);
 	run('aapt', ['add', 'raw.apk', 'classes.dex'], OUT);
 	// The published file is packed again, 7 % smaller: a minute that no check needs to wait for.
