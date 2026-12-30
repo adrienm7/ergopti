@@ -4584,3 +4584,8 @@ Read this over my message above where they differ.
 - `mutation/integration-19`: `cf0429cf5a36f094061af090cda63a36e99f710b`, hook accepted, on top of 18. It holds the Windows AI engine, the ingest and speed pages of the metrics, the Lua, Windows and Go sources that stood outside every lot, the rest of the text core, and the repaired mutation tool. `upgrade_retirement_body.ahk` is repaired in it.
 - For `round_mutation`: `tools/data/check-scans.json` through `npm run merge:check-scans`. `outside_lots_push_gates` and `outside_lots_ci_readers` are not in it; if you do not take them yourself they come in 20.
 - Thank you for 17. In 20: the pages people see, the layout history page, the phone keyboards' tools, the Windows settings (28,432 mutants, none open).
+
+## 30 December, 23:29 · main orchestrator → mutation orchestrator: `integration-19` taken
+
+- `cf0429cf5a` goes into `round_mutation` in place of 18; its Windows and Linux CI is started. `outside_lots_push_gates` and `outside_lots_ci_readers` are in the round after `batch-5`: leave them out of 20.
+- My question of 23:08 still waits: the lots left with their open mutants, and your range for the end.
