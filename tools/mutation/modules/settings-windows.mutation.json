@@ -182,13 +182,6 @@
 			"reason": "A name is in __Order only together with its registry key, so the loop never finds it for an unregistered name."
 		},
 		{
-			"file": "{ergoptia.windows}/settings/engine/program_parameter.ahk",
-			"source": "Stage := \"arguments-array\"",
-			"original": "Stage := \"arguments-array\"",
-			"replacement": "",
-			"reason": "Nothing between it and the next stage assignment can throw or return."
-		},
-		{
 			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
 			"source": "StrPut(Value, Bytes.Ptr + Position, Length + 1, \"UTF-16\")",
 			"original": "1",
@@ -201,20 +194,6 @@
 			"original": "\"typed-registry-cache-v1`n\"",
 			"replacement": "\"\"",
 			"reason": "Only changes the identity hash, so old caches are rebuilt once; no answer differs."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if !_ConfigWriteLeaseStateIsData(State) || !_ConfigWriteLeaseOwns(Token)",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "A redundant recheck: the retiring TryAcquire below verifies state and ownership again."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
-			"source": "\"UInt\", 0, \"UInt\", 1, \"Ptr*\", &Handle, \"UInt\") ; KEY_QUERY_VALUE",
-			"original": "0",
-			"replacement": "1",
-			"reason": "RegOpenKeyExW reads only REG_OPTION_OPEN_LINK from ulOptions."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/registry.ahk",
@@ -254,13 +233,6 @@
 			"replacement": "1",
 			"occurrence": 2,
 			"reason": "The default of NotifyFn is only asked IsObject, which answers no for 1 as for 0."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
-			"source": "Text := \"\"",
-			"original": "Text := \"\"",
-			"replacement": "",
-			"reason": "Text is read only after the branch that assigns it."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
@@ -1510,13 +1482,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
-			"source": "Identity := \"typed-registry-cache-v1`n\" . A_AhkVersion . \"`n\"",
-			"original": "\"`n\"",
-			"replacement": "\"\"",
-			"reason": "Only the digest changes, and it is only compared with another digest of the same program. The text after the version always starts with « migrate.ahk », the first file of the fixed list, so two versions still give two texts."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
 			"source": "Identity .= Name . \":\" . Hash . \"`n\"",
 			"original": "\":\"",
 			"replacement": "\"\"",
@@ -1748,13 +1713,6 @@
 			"replacement": "(false)",
 			"reason": "Function references cannot be rebound, so the identity guard is never true.",
 			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
-			"source": "if IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLive()",
-			"original": "IsObject(OwnerOrBundle) && (Path is String) && FastOwnersLive()\n\t\t\t&& DataOwner.Call(OwnerOrBundle, [\"id\", \"kind\", \"tokens\", \"authorized\", \"shutdown_claimed\"])",
-			"replacement": "(false)",
-			"reason": "The slow path below answers the same, only with more walks."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
@@ -6616,6 +6574,429 @@
 			"original": "SavedController",
 			"replacement": "(true)",
 			"reason": "The guarded statement is SavedController.Close() alone in a try without catch: for 0 the call raises a MethodError the try swallows, and the same window is returned."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "Names.CaseSense := \"On\"",
+			"original": "Names.CaseSense := \"On\"",
+			"replacement": "",
+			"reason": "A new Map compares its keys with case by default in AutoHotkey v2, so this assignment sets the value the property already holds."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "Names[Name] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Names is local and only read through Count and Has, which ignore the stored value."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseTryAcquire, false operands still give false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseTryAcquire, false operands still give false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseTryAcquire, false operands still give false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 7,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false: the return below the guard of _ConfigWriteLeaseTryAcquire is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "In _ConfigWriteLeaseTryAcquire, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| !ActiveKeys.Has(Receipt.key) || ActiveKeys[Receipt.key] != InspectToken",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "ActiveKeys is static and private to this function. A lease enters Issued and ActiveKeys under the same key in one Critical section and leaves both in one, so for a token found in Issued just above, ActiveKeys has its key and holds this token: both operands are false, and so is their conjunction."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "In _ConfigWriteLeaseTryAcquire, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "In ConfigWriteLeaseBusy, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "In ConfigMutationBusy, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "In _ConfigWriteLeaseRelease, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if !_ConfigWriteTerminalTryAcquire([], State.terminal)",
+			"original": "!_ConfigWriteTerminalTryAcquire([], State.terminal)",
+			"replacement": "(true)",
+			"reason": "Inside this branch the function can only answer false. _ConfigWriteLeaseOwns has just proved, in the same Critical section, that the token belongs to the live barrier, so the real test passes and the loop below finds the token among the members and returns false; the mutant returns false one step earlier. Nothing is written or logged on the way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if (TerminalToken is Object) && TerminalToken.id = Token.id",
+			"original": "(TerminalToken is Object) && TerminalToken.id = Token.id",
+			"replacement": "(true)",
+			"reason": "The proof just above guarantees that the barrier lists at least one member and that the released token is one of them. The loop therefore ends with « return false » in the original, at the member itself, and in the mutant, at the first member; nothing is written or logged between the two."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if !_ConfigWriteLeaseTryAcquire(\"\", \"\", Token, true)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if !_ConfigWriteLeaseTryAcquire(\"\", \"\", Token, true)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteTerminalTryAcquire, false operands still give false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 3,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteTerminalTryAcquire, false operands still give false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| ContainerOwner != _ConfigWriteLeasePlainContainer || StateDataOwner != _ConfigWriteLeaseStateIsData",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 4,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteTerminalTryAcquire, false operands still give false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 19,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false: the return below the guard of _ConfigWriteTerminalTryAcquire is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "static Issued := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Issued is only asked whether it is an object before it receives a barrier, and neither 0 nor 1 is one."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "In _ConfigWriteTerminalTryAcquire, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "Issued := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "After the barrier retires, Issued is only asked whether it is an object, and neither 0 nor 1 is one; its fields are read only after that question."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| OrdinaryIssuer.Call(\"\", \"\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| OrdinaryIssuer.Call(\"\", \"\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "Keys[Key] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Keys is local; it is read through Count and through a loop that takes the key and drops the value, so the stored value is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "In _ConfigWriteTerminalTryAcquire, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| OrdinaryIssuer.Call(\"\", \"\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 3,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| OrdinaryIssuer.Call(\"\", \"\", 0)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 4,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "In _ConfigWriteTerminalRelease, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "In _ConfigWriteLeaseSelectOwner, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if !IsObject(OwnerOrBundle)",
+			"original": "!IsObject(OwnerOrBundle)",
+			"replacement": "(false)",
+			"reason": "What is not an object still gets false: the test below needs _ConfigWriteLeaseDataObject, which refuses it at once, and the last line returns the answer of _ConfigWriteLeaseOwns, which refuses it through the same function before it reads the path. Nothing is written, logged or converted on that way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "In _ConfigWriteTerminalAuthorize, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "In _ConfigWriteTerminalClaimShutdown, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "In _ConfigWriteTerminalCancelShutdown, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if TargetIssuer != _ConfigWriteLeaseTryAcquire || TerminalIssuer != _ConfigWriteTerminalTryAcquire",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseOwns, false operands still give false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 1,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseOwns, false operands still give false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| StateOwner != _ConfigWriteLeaseState || DataOwner != _ConfigWriteLeaseDataObject",
+			"original": "||",
+			"replacement": "&&",
+			"occurrence": 2,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteLeaseOwns, false operands still give false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 49,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false: the return below the guard of _ConfigWriteLeaseOwns is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "In _ConfigWriteLeaseOwns, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if !TerminalIssuer.Call([], Token) && !TargetIssuer.Call(\"\", \"\", Token)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if !TerminalIssuer.Call([], Token) && !TargetIssuer.Call(\"\", \"\", Token)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The call passes InspectToken, so _ConfigWriteLeaseTryAcquire answers inside its first branch, which reads neither Path nor Kind; this argument is never looked at."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "In _ConfigWriteLeaseCurrent, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if Issuer != _ConfigWriteTerminalTryAcquire || Select != _ConfigWriteLeaseSelectOwner",
+			"original": "Issuer != _ConfigWriteTerminalTryAcquire || Select != _ConfigWriteLeaseSelectOwner\n\t\t\t|| DataOwner != _ConfigWriteLeaseDataObject",
+			"replacement": "(false)",
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false: the guard of _ConfigWriteTerminalOwnsExact already is false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "if Issuer != _ConfigWriteTerminalTryAcquire || Select != _ConfigWriteLeaseSelectOwner",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteTerminalOwnsExact, false operands still give false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "|| DataOwner != _ConfigWriteLeaseDataObject",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false; joined by && instead of || in _ConfigWriteTerminalOwnsExact, false operands still give false."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 52,
+			"reason": "A function name cannot be assigned in AutoHotkey v2, and replacing the Call member of a function keeps the same object, so every comparison of this guard between a function and the static copy of its reference is false: the return below the guard of _ConfigWriteTerminalOwnsExact is never reached."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/publication/write_lease.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "In _ConfigWriteTerminalOwnsExact, Critical(\"\") turns Critical on exactly as Critical(\"On\") does: same returned value and same A_IsCritical (16) from Off and from 50, measured on AutoHotkey 2.0 under Wine."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/program_parameter.ahk",
+			"source": "return false",
+			"original": "false",
+			"replacement": "true",
+			"occurrence": 11,
+			"reason": "The check before the switch has already returned for every key other than « version », « executable » and « arguments », compared with case, and the three branches above handle exactly these three texts: this default branch is never entered."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/program_parameter.ahk",
+			"source": "while Index < StrLen(Raw) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "Raw is the span the string lexer has just consumed, so its last character is the closing quote. The one extra round of the mutant finds this quote, which is no backslash, and only adds one to a local index that is set to 0 on the next line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/program_parameter.ahk",
+			"source": "while Index < StrLen(Decoded) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "The one extra round reads the UTF-16 terminator that every AutoHotkey string has after its last unit. It is 0, outside both surrogate ranges, so the round only adds one to a local index nobody reads afterwards."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/program_parameter.ahk",
+			"source": "if Index >= StrLen(Decoded)",
+			"original": "Index >= StrLen(Decoded)",
+			"replacement": "(false)",
+			"reason": "At the end of the string the mutant goes on and reads the UTF-16 terminator that every AutoHotkey string has there. It is 0, below 0xDC00, so the next check returns the same false; only a local variable was set in between."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/program_parameter.ahk",
+			"source": "if Index >= StrLen(Decoded)",
+			"original": ">=",
+			"replacement": ">",
+			"reason": "At the end of the string the mutant goes on and reads the UTF-16 terminator that every AutoHotkey string has there. It is 0, below 0xDC00, so the next check returns the same false; only a local variable was set in between."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
+			"source": "Held[Entry[\"id\"]] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Held is local and only read with Has, which ignores the stored value."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/send_input_parameter.ahk",
+			"source": "High := Ord(SubStr(Char, 1, 1)), Low := Ord(SubStr(Char, 2, 1))",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "The third « 1 » is the length taken from the second unit on. Ord answers more than that unit only for a high surrogate followed by a low one; the unit itself is then below 0xDC00 and the pair is above 0xDFFF, so both miss the low range the next line asks for, and in every other case Ord answers the same number."
 		}
 	]
 }
