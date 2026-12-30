@@ -193,7 +193,7 @@ _ReqRef_Paused(Worker) {
 		AssertEqual(1, Asked, "and asks nobody")
 		HTTPPost("http://h/`n", 0, "", (Result) => Results.Push(Result))
 		AssertEqual(0, Results.Length, "a paused driver answers no refused post")
-		AssertFalse(_HTTP_ManagedWait({ Aborted: false, WaitForResponse: (*) => true, _Remaining: (*) => 5 }), "nor takes an answer")
+		AssertFalse(_HTTP_ManagedWait({ Aborted: false, AllowWhileSuspended: false, WaitForResponse: (*) => true, _Remaining: (*) => 5 }), "nor takes an answer")
 	} finally
 		Suspend(false)
 	Edge := { Aborted: false, WaitForResponse: (*) => true, _Remaining: (*) => 1 }
@@ -232,7 +232,7 @@ _ReqRef_BootWindow(Worker) {
 		AssertFalse(Late.ManagedPauseRevoked, "and no pause is its cause")
 		HTTPPost("http://h/`n", 0, "", (Result) => Results.Push(Result))
 		AssertEqual(1, Results.Length, "a refused post is answered")
-		AssertTrue(_HTTP_ManagedWait({ Aborted: false, WaitForResponse: (*) => true, _Remaining: (*) => 5 }), "an answer is taken")
+		AssertTrue(_HTTP_ManagedWait({ Aborted: false, AllowWhileSuspended: false, WaitForResponse: (*) => true, _Remaining: (*) => 5 }), "an answer is taken")
 	}
 	_ReqRef_InBootWindow(During)
 	AssertEqual(2, Worker.Spawns)

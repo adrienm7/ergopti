@@ -52,6 +52,8 @@ helpers.describe("record editor: which record", function()
 			"[t]\ng = \"\"\"\nf = 1\n\"\"\"\nf = 2\n", "9", "[t]\ng = \"\"\"\nf = 1\n\"\"\"\nf = 9\n" },
 		{ "replaces a whole multiline string", "[t]\nf = \"\"\"\n[u]\nx\n\"\"\"\ng = 1\n", "9",
 			"[t]\nf = 9\ng = 1\n" },
+		{ "reads the table after a line that assigns nothing", "junk {\n[t]\njunk # g = [\nf = 1\n", "9",
+			"junk {\n[t]\njunk # g = [\nf = 9\n" },
 		{ "does not extend a field over the next multiline value", "[t]\nf = 1\ng = [\n2,\n]\n", "9",
 			"[t]\nf = 9\ng = [\n2,\n]\n" },
 	})

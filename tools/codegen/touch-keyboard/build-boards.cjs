@@ -176,9 +176,7 @@ function written(places) {
 
 /** The two letters of each key of the Ergopti board: the more frequent one is touched, the other is on its own side. */
 function pairsOf(rows, all) {
-	const frequency = {};
-	for (const [text, share] of all) frequency[text[2]] = (frequency[text[2]] ?? 0) + share;
-	const often = (character) => frequency[character] ?? 0;
+	const often = (character) => frequencyOf(all, character);
 	return new Map(
 		rows.flat().map(([left, right], i) => {
 			const first = often(left) >= often(right);
@@ -202,7 +200,7 @@ function placesOf(keys, slots) {
 	for (const character of CHARACTERS)
 		if (!places.has(character))
 			places.set(character, {
-				...(places.get(character.normalize('NFD')[0]) ?? places.get(',') ?? slots[0]),
+				...(places.get(character.normalize('NFD')[0]) ?? places.get(',')),
 				extra: HOLD
 			});
 	return places;
@@ -275,7 +273,7 @@ function build(id) {
  * and those a thumb would write wrong because its slide or its touch was read as another one.
  */
 function slidesOf(keys, all) {
-	const often = (character) => (character ? frequencyOf(all, character) : 0);
+	const often = (character) => frequencyOf(all, character);
 	const whole = 1 - often(SPACE);
 	let slid = 0;
 	let missed = 0;
@@ -299,21 +297,21 @@ function scanned(id, board) {
 			share: share ?? frequencyOf(all, SPACE)
 		}))
 	].sort((a, b) => b.share - a.share);
+	// Row by row: the sort keeps the higher cell first on a diagonal.
 	const cells = Array.from({ length: columns * rows }, (_, i) => ({
 		x: i % columns,
 		y: Math.floor(i / columns)
-	})).sort((a, b) => a.x + a.y - b.x - b.y || a.y - b.y);
+	})).sort((a, b) => a.x + a.y - b.x - b.y);
 	let sign = 0;
+	// Past the last sign a letter has none: JSON leaves the absent one out. The keys of a row are in order already.
 	const keys = uses
 		.map(({ tap, does }, i) => ({
 			...cells[i],
 			w: 1,
 			h: 1,
-			...(does
-				? { does }
-				: { tap, slides: {}, numbers: sign < numbers.length ? { tap: numbers[sign++] } : {} })
+			...(does ? { does } : { tap, slides: {}, numbers: { tap: numbers[sign++] } })
 		}))
-		.sort((a, b) => a.y - b.y || a.x - b.x);
+		.sort((a, b) => a.y - b.y);
 	return {
 		...fileOf(id, { ...board, design: { ...board.design, keys: [] } }, new Map(), []),
 		keys
@@ -333,11 +331,12 @@ function fileOf(id, { name, hint, languages, design }, keys, all) {
 		rows,
 		row,
 		most,
-		...(split === undefined ? {} : { split }),
-		...(guess ? { guess } : {}),
-		...(way ? { way } : {}),
+		// JSON leaves out those the design has not.
+		split,
+		guess,
+		way,
 		keys: design.keys.map((key, i) => {
-			const { numbers, slides: _, ...place } = key;
+			const { numbers, ...place } = key;
 			if (key.does || key.signal) return place;
 			if (key.tap) return key;
 			const { tap, ...slides } = keys.get(i) ?? {};

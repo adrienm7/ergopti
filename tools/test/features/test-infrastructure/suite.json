@@ -2340,7 +2340,7 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1474,
+			"ordinal": 1475,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
@@ -2348,7 +2348,7 @@
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1475,
+			"ordinal": 1477,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2358,7 +2358,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1476,
+			"ordinal": 1479,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2369,7 +2369,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1477,
+			"ordinal": 1480,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2380,13 +2380,29 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1478,
+			"ordinal": 1481,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],
 			"repro": "npm run test:lua-coverage",
 			"platforms": ["linux"],
 			"requires": ["lua", "luajit", "cc"]
+		},
+		{
+			"id": "lib-locale-set",
+			"ordinal": 1482,
+			"name": "tools/lib shipped locales: each code once, and any other list stops the tool",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-locale-set.cjs"],
+			"repro": "npm run test:lib-locale-set"
+		},
+		{
+			"id": "american-english-command",
+			"ordinal": 1483,
+			"name": "the American English command reads the files of each mode, rewrites them on demand and refuses a wrong use",
+			"cmd": "node",
+			"args": ["tools/test/test-american-english-command.cjs"],
+			"repro": "npm run test:american-english-command"
 		}
 	]
 }

@@ -172,9 +172,11 @@ try {
 	]) {
 		const invalid = command(answers, wrong);
 		assert.equal(invalid.status, 1, JSON.stringify(wrong));
-		assert.match(
+		// Each value is shown as it was received, an unset one as empty.
+		const { RUN_ID: id = '', GITHUB_REPOSITORY: repository = '' } = wrong;
+		assert.equal(
 			invalid.stderr,
-			/^::error::RUN_ID '.*' or GITHUB_REPOSITORY '.*' is not valid\.\n$/
+			`::error::RUN_ID '${id}' or GITHUB_REPOSITORY '${repository}' is not valid.\n`
 		);
 		assert.deepEqual(invalid.calls, []);
 	}
