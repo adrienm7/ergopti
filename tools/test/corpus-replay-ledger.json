@@ -54,6 +54,16 @@
 				"network/mlx_truststore_activation_vectors.json": ["windows", "macos", "linux"]
 			}
 		},
+		"language_files": {
+			"why": "Only the phones download these files today: a JS check holds the reference to the cases, and each phone keyboard replays them once it reads the catalog. A computer still takes the words from its own release.",
+			"tables": {
+				"packages/features/touch-keyboard/tests/common/unit/language_files.cases.json": [
+					"windows",
+					"macos",
+					"linux"
+				]
+			}
+		},
 		"phone_keyboards": {
 			"why": "Only the phone keyboards have this rule today: a JS check holds each table, the Android suite replays the emoji and glide ones (VectorsTest.java, a language this gate does not read) and the clipboard one with keyboard-clips; the computers get it from the shared core after 2.0.",
 			"tables": {

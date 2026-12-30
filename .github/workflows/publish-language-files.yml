@@ -1,0 +1,112 @@
+# .github/workflows/publish-language-files.yml
+
+# Publishes what changed in the files the phone keyboards download: words,
+# hotstrings, names of emojis, layouts. Each publication is a release of its own,
+# which never changes once it is there, then one signed catalog that names every
+# file, on a branch of its own: the one address the phones ask. It is a prerelease
+# that is never "latest", so the update check keeps reading the releases of the app.
+# How it fits together: docs/language-files.md of the touch keyboard.
+#
+# Only the repository owner can run it. PAT_ERGOPTI creates the tag, which the
+# repository's tag rule refuses to the default token. The catalog moves last, once
+# its files answer: a run that stops before leaves the phones as they are, and the
+# next one takes another number.
+
+name: Publish language files
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-language-files
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Make, sign, check and publish the files
+    if: github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: '.node-version'
+
+      - name: Make the files that changed
+        id: make
+        run: |
+          set -euo pipefail
+          npm ci --ignore-scripts
+          branch=language-files
+          file=language-files.txt
+          head="$(bash tools/ci/runner/retry-network.sh git ls-remote origin "refs/heads/$branch")"
+          if [ -n "$head" ]; then
+              bash tools/ci/runner/retry-network.sh git fetch origin "refs/heads/$branch"
+              git worktree add --detach "$RUNNER_TEMP/branch" FETCH_HEAD
+              last="$RUNNER_TEMP/branch/$file"
+          else
+              git worktree add --detach "$RUNNER_TEMP/branch" "$GITHUB_SHA"
+              git -C "$RUNNER_TEMP/branch" checkout --orphan "$branch"
+              git -C "$RUNNER_TEMP/branch" rm -rf --quiet .
+              last=none
+          fi
+          refs="$(bash tools/ci/runner/retry-network.sh git ls-remote --tags --refs origin 'refs/tags/language-files-*')"
+          mapfile -t tags < <(sed -n 's#^.*refs/tags/##p' <<< "$refs")
+          release="$(node tools/build/build-language-files.cjs make "$RUNNER_TEMP/files" "$last" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "${tags[@]}")"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          if [ "$release" = unchanged ]; then echo '::notice::No file changed: nothing to publish.'; fi
+
+      - name: Sign their catalog
+        if: steps.make.outputs.release != 'unchanged'
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: node tools/build/build-language-files.cjs sign "$RUNNER_TEMP/files"
+
+      - name: Create their release
+        if: steps.make.outputs.release != 'unchanged'
+        env:
+          GH_TOKEN: ${{ secrets.PAT_ERGOPTI }}
+          RELEASE: ${{ steps.make.outputs.release }}
+        run: |
+          set -euo pipefail
+          [ -n "$GH_TOKEN" ] || { echo '::error::PAT_ERGOPTI is not set: the tag cannot be created.'; exit 1; }
+          node tools/build/build-language-files.cjs check "$RUNNER_TEMP/files"
+          notes='The files that changed among those the phone keyboards download by themselves. The words are under CC BY-SA 4.0: NOTICE.txt names their authors.'
+          gh release create "$RELEASE" "$RUNNER_TEMP"/files/*.gz packages/features/dictionary/catalog/common/dictionaries/NOTICE.txt \
+              packages/features/touch-keyboard/catalog/common/emoji/license.txt --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+              --title "Language files of the phone keyboards, ${RELEASE##*-}" --prerelease --latest=false --notes "$notes"
+
+      - name: Read them back, then move the catalog
+        if: steps.make.outputs.release != 'unchanged'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ steps.make.outputs.release }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/read"
+          bash tools/ci/runner/retry-network.sh gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" \
+              --pattern '*.gz' --dir "$RUNNER_TEMP/read" --clobber
+          cp "$RUNNER_TEMP/files/language-files.txt" "$RUNNER_TEMP/read/"
+          node tools/build/build-language-files.cjs check "$RUNNER_TEMP/read"
+          cp "$RUNNER_TEMP/files/language-files.txt" "$RUNNER_TEMP/branch/"
+          git -C "$RUNNER_TEMP/branch" config user.name 'github-actions[bot]'
+          git -C "$RUNNER_TEMP/branch" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$RUNNER_TEMP/branch" add -- language-files.txt
+          git -C "$RUNNER_TEMP/branch" commit -m "chore(release): list the files of $RELEASE"
+          git -C "$RUNNER_TEMP/branch" push origin HEAD:refs/heads/language-files
+          address="$(node tools/build/build-language-files.cjs address)"
+          # The edge of the network may still give the former one for a few minutes.
+          for _ in $(seq 40); do
+              if curl --fail --silent --show-error --location "$address" -o "$RUNNER_TEMP/seen.txt" &&
+                  cmp --silent "$RUNNER_TEMP/files/language-files.txt" "$RUNNER_TEMP/seen.txt"; then
+                  echo "Published and read back: $address"
+                  exit 0
+              fi
+              sleep 15
+          done
+          echo "::error::$address does not give the new catalog after ten minutes."
+          exit 1

@@ -33,8 +33,18 @@ const { spawnSync } = require('node:child_process');
 const repoPaths = require('../../lib/repo-paths.cjs');
 
 const TRUNK = 'dev';
-/** Branches that serve for ever: the two trunks, what GitHub Pages and Sparkle read, and the sessions' notebook. */
-const LASTING = Object.freeze(['main', TRUNK, 'gh-pages', 'sparkle-appcasts', 'coordination']);
+/**
+ * Branches that serve for ever: the two trunks, what GitHub Pages, Sparkle and the phone keyboards read, and the
+ * sessions' notebook.
+ */
+const LASTING = Object.freeze([
+	'main',
+	TRUNK,
+	'gh-pages',
+	'sparkle-appcasts',
+	'language-files',
+	'coordination'
+]);
 const QUIET_MS = 24 * 60 * 60 * 1000;
 const PAGE_SIZE = 100;
 const MAX_OUTPUT = 512 * 1024 * 1024;

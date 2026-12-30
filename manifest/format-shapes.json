@@ -5978,6 +5978,32 @@
 				"families[].on": ["boolean"]
 			}
 		},
+		"touch-keyboard-language-files": {
+			"version": 1,
+			"shape": {
+				"_comment": ["string"],
+				"catalog": ["table"],
+				"catalog.address": ["string"],
+				"catalog.branch": ["string"],
+				"catalog.file": ["string"],
+				"catalog.format": ["number"],
+				"catalog.most_bytes": ["number"],
+				"catalog.record_header": ["string"],
+				"kinds": ["table"],
+				"kinds.*": ["table"],
+				"kinds.*.by_language": ["boolean"],
+				"kinds.*.format": ["number"],
+				"kinds.*.most_unpacked": ["number"],
+				"kinds.*.parts": ["list"],
+				"kinds.*.parts[]": ["string"],
+				"look": ["table"],
+				"look.every_seconds": ["number"],
+				"look.quiet_seconds": ["number"],
+				"look.retry_seconds": ["list"],
+				"look.retry_seconds[]": ["number"],
+				"release": ["string"]
+			}
+		},
 		"touch-keyboard-look": {
 			"version": 1,
 			"shape": {

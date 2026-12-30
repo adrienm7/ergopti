@@ -704,6 +704,11 @@
 			"version": 1
 		},
 		{
+			"id": "touch-keyboard-language-files",
+			"files": ["{packages}/features/touch-keyboard/catalog/common/language_files.json"],
+			"version": 1
+		},
+		{
 			"id": "touch-keyboard-look",
 			"files": ["{packages}/features/touch-keyboard/catalog/common/look.json"],
 			"version": 1

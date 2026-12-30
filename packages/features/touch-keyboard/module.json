@@ -38,6 +38,10 @@
 			"path": "catalog/common/hotstrings.json"
 		},
 		{
+			"task": "Change what the phones download by themselves, or how often they look for it",
+			"path": "catalog/common/language_files.json"
+		},
+		{
 			"task": "Name what ends with a dot without ending a sentence",
 			"path": "catalog/common/typing.json"
 		},

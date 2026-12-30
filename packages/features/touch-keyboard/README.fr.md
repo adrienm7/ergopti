@@ -30,7 +30,7 @@ seules les applications les lisent.
 
 ## Données
 
-<!-- translates: 47485bb78523 -->
+<!-- translates: ade3e1c642b4 -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -57,6 +57,8 @@ seules les applications les lisent.
 - `practice.json` : les mots de l’entraînement sur ces claviers.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.
+- `language_files.json` : les fichiers des langues, que les téléphones téléchargent d’eux-mêmes, et tous les combien ils
+  en cherchent de plus récents ([comment](docs/language-files.md)).
 - `typing.json` : les titres qu’un nom suit après leur point, les unités qu’une espace insécable lie à leur nombre,
   et les mots qu’un trait d’union joint.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur

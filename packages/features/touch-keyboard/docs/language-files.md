@@ -1,0 +1,169 @@
+<!-- packages/features/touch-keyboard/docs/language-files.md -->
+
+# The files of the languages
+
+The phone keyboards carry the engine and the usual layouts. The rest comes by
+itself once the languages are chosen, and stays fresh without a new application:
+words, hotstrings of a language, names of the emojis, all the layouts, and
+later the models that write.
+
+**State:** the format, the generator, the publication and the shared cases exist.
+Nothing is published yet, and neither application reads it yet: Android still asks
+the release of its own version, and iOS still carries French and English.
+
+## Why the files do not follow the application
+
+The application used to hold the size and the SHA-256 of each file of words. That
+is safe, but a new word reached nobody before a new application, which many never
+install. Now a signed list says what the files are. A new word needs a publication
+and no application; a new **format** still needs one, and says so.
+
+## The catalog
+
+One text file at one address (`node tools/build/build-language-files.cjs address`):
+
+1. A first line: the signature, ECDSA P-256, `r||s` in base64.
+2. The rest: JSON. Its `format`, its `sequence` (a number that only grows), the
+   moment it was `published`, and its `files`.
+
+Each file has a `kind`, a `language` (`all` when it serves them all), a `format`,
+the `date` of its content, the `release` that holds it, its `file`, its size as it
+comes and once unpacked (`bytes`, `unpacked`), its `sha256`, and the digest of its
+`content`, which only the generator reads.
+
+- **One file and not two.** A signature beside the list could come from another
+  publication than the list, and a phone would refuse a sound one.
+- **The key is that of the updates of the computers** (`asset_signing.json`), whose
+  secret the repository already has. The first line of the signed record is
+  another (`ergopti-language-files-v1`), so neither signature can pass for the other.
+- **The address of a file is made by the application** from its release and its
+  name. The catalog cannot send a phone to another site.
+- **What is not known is stepped over.** A kind to come (`model`) or a format to come
+  never stops the words of an application already installed. Two formats of the same
+  words may stand side by side: each application takes its own.
+
+What a phone answers, in this order: `oversized`, `unsigned`, `malformed`,
+`unknown_format`, `older`, `same`, `newer`. Only the last changes anything.
+
+A signature has no end date. Somebody who blocks the network of a phone can keep it on
+old words, never give it wrong ones; an end date would instead turn the words off
+wherever nothing was published for a year.
+
+## Where they are
+
+Releases of this repository never change once published. So each publication is a
+release of its own, `language-files-<sequence>`, that holds only what changed; and the
+catalog lies on the branch `language-files`, as the feeds of Sparkle do on theirs.
+A file is named by its content, so a name never has two contents.
+
+`publish-language-files.yml` does all of it, started by the owner alone. It compares
+with the catalog last published, signs, creates the release, reads its files back, and
+moves the catalog last. A run cut before that leaves the phones as they are; the next one
+takes another number. When nothing changed it publishes nothing.
+
+## The kinds
+
+A file is packed with gzip. Once unpacked, its first line gives the length of each of
+its parts, then the parts follow. Their order is in
+[`language_files.json`](../catalog/common/language_files.json).
+
+| Kind          | One for each language | Parts                                                  | Packed        |
+| ------------- | --------------------- | ------------------------------------------------------ | ------------- |
+| `words`       | yes, seven            | the list, the words in context, those never offered    | 1.2 to 1.9 MB |
+| `hotstrings`  | French and English    | each line after its family                             | 16 to 21 KB   |
+| `emoji-names` | no                    | the names and words of the search                      | 178 KB        |
+| `layouts`     | no                    | every layout, then the list and the scores of the page | 194 KB        |
+
+The words and their context are one file on purpose: they are made together and must
+match. Two files could be brought up to date by halves, on a network that drops.
+
+## What a phone does
+
+The rules are in `tools/lib/language-file-keeper.cjs`. No phone runs that file: it is
+the reference of [the shared cases](../tests/common/unit/language_files.cases.json),
+which each keyboard replays in its own language.
+
+- **When.** Once a week, and only once nobody typed for a minute. After a failure: one
+  hour, six hours, then each day. A button looks at once.
+- **On which network.** What a language misses comes at once. What only replaces older
+  words waits for a network that is not paid by what goes through it. The data saver
+  stops both. The button passes all of it.
+- **In which order.** The words first, then the hotstrings, the names, the layouts. One
+  transfer at a time, the look included, so two updates asked at once are one.
+- **How a file is taken.** It is written under another name, counted, its digest checked,
+  then renamed; the older one leaves after that. Whatever goes wrong (cut, altered, too
+  long, no room, refused), the older words still serve.
+- **What is never touched.** Only a file whose name is one of these is ever deleted:
+  never the words, the addresses or the settings of the user.
+- **What is sent.** Two plain requests, for the catalog and for a file. No
+  identifier, no version, no list of languages. GitHub sees the IP address and the
+  file asked for, so the language.
+
+## First start
+
+The usual layouts, the hotstrings of no language and the engine are in the application:
+it types from the first second, without a network. The setup asks for the layout and
+the languages, and that is all: the files start to come, with how far they are. Without
+a network it says that the words come as soon as there is one, and nothing waits for them.
+
+## Two applications: light and offline
+
+One build option, `PHONE_DATA`, gives two results of the same code, on both systems:
+
+| `PHONE_DATA`      | Inside                                                    | For whom                                         |
+| ----------------- | --------------------------------------------------------- | ------------------------------------------------ |
+| `light` (default) | the engine and the usual layouts; the rest is downloaded  | nearly everyone, and the stores                  |
+| `offline`         | the same, with every language file of the current catalog | a phone without a network, or one that blocks it |
+
+- **Names.** On a release, `Ergoptia-android.apk` and `Ergoptia-android-offline.apk`, `Ergoptia-ios.ipa` and
+  `Ergoptia-ios-offline.ipa` (the `asset_stem` of `manifest/products.json`): the site finds a file by its end. The identifier, the
+  signature and the version are the same, so one installs over the other and keeps the
+  settings and the learned words.
+- **What is inside** is a folder filled by `build-language-files.cjs carry`: the
+  published catalog, still signed, and its files, each checked. `PHONE_LANGUAGES` gives a list
+  for a smaller one (« fr,en »). It is what is published and not what the build would make, so
+  nothing has to be published twice, and an offline build stops until a first publication exists.
+- **One way in.** A carried file is copied, counted and checked like one from the network, into the
+  same place. So the light application installed afterwards still has the words of the languages
+  chosen.
+- **Where it is on iOS.** In the keyboard and not in the application, which can read it there. The
+  keyboard so has its words even where no shared folder exists, as with some free accounts.
+- **Never backwards.** The carried catalog counts only when its sequence is higher than the one the
+  phone knows. When the phone knows newer words but does not have them yet, those of the
+  application serve until they come.
+- **A model is never inside**, the offline one included: only the kinds of
+  `language_files.json` are carried, and a test holds it.
+
+## iOS
+
+The keyboard has no network without full access, and asking for it only for that would be a
+bad trade. The application downloads, prepares the words, and puts them in the
+folder both share. The keyboard only reads.
+
+- **The application is never opened again.** It asks iOS to wake it about once a week
+  (`BGAppRefreshTask`). iOS decides alone, and rarely wakes an application nobody opens; it
+  never does once the user closed it by hand, turned background refresh off, or in Low
+  Power Mode. So the words can grow old there. They keep working, and
+  the settings say of which day they are. Opening the application is enough.
+- **There is no shared folder**, as with some ways of signing an application outside of
+  the store. The keyboard then cannot see what the application brought. With full access it may
+  download by itself into its own folder; without it, it types with the layouts it
+  carries and offers no words, and the application says why. The offline application has its words
+  in the keyboard itself, so it needs neither: it is the one to take there. Whether the memory
+  iOS leaves to a keyboard is enough to prepare the words there is to be measured; if not, the offline one
+  carries them prepared, as today.
+
+## Models
+
+A model will be one more kind of the catalog, always a download of its own, which the user asks for. What it needs of the phone will be
+fields of its entry, which the applications of today step over. It never comes with
+its language nor inside an application. None exists here: AI on the phones comes after 2.0.
+
+## Changing something
+
+| To                            | Do                                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Bring new words to the phones | Change the dictionaries, then the owner runs the workflow « Publish language files »                                     |
+| Change what a file holds      | Raise the `format` of its kind and teach both keyboards; the former format stays listed for the applications before them |
+| Change a rule of the phones   | `language-file-keeper.cjs`, then its case in `tools/build/make-language-file-cases.cjs`, then both keyboards             |
+| Check it                      | `npm run test:language-files`                                                                                            |

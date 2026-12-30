@@ -28,6 +28,7 @@
 		"catalog/common",
 		"!catalog/common/boards",
 		"!catalog/common/settings/en.json",
+		"!catalog/common/language_files.json",
 		"!catalog/common/{braille,chords,dictation,loops,morse,pen,practice}.json",
 		"types",
 		"README.md",

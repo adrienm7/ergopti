@@ -1,0 +1,43 @@
+{
+	"_comment": "The files of the languages of the phone keyboards, which live apart from the applications (language-files.md of this package). catalog: its format, the header of the record its signature covers (the key is that of the updates, asset_signing.json), its file, the branch that holds it, its address and the most it may weigh. release: what the name of every release of files begins with. kinds, in the order they come: the format each is written in, whether it is one file for each language, the most it may weigh once unpacked and what its parts are; these kinds are also all that an offline application carries, so a model never belongs here. look: how often a phone looks for a newer catalog, how long it waits after one, two, then more failures in a row, and how long nobody must have typed.",
+	"catalog": {
+		"format": 1,
+		"record_header": "ergopti-language-files-v1",
+		"file": "language-files.txt",
+		"branch": "language-files",
+		"address": "https://raw.githubusercontent.com/{owner}/{repo}/{branch}/{file}",
+		"most_bytes": 262144
+	},
+	"release": "language-files-",
+	"kinds": {
+		"words": {
+			"format": 1,
+			"by_language": true,
+			"most_unpacked": 16777216,
+			"parts": ["list", "context", "refused"]
+		},
+		"hotstrings": {
+			"format": 1,
+			"by_language": true,
+			"most_unpacked": 4194304,
+			"parts": ["families"]
+		},
+		"emoji-names": {
+			"format": 1,
+			"by_language": false,
+			"most_unpacked": 4194304,
+			"parts": ["names"]
+		},
+		"layouts": {
+			"format": 1,
+			"by_language": false,
+			"most_unpacked": 8388608,
+			"parts": ["packs", "index", "scores"]
+		}
+	},
+	"look": {
+		"every_seconds": 604800,
+		"retry_seconds": [3600, 21600, 86400],
+		"quiet_seconds": 60
+	}
+}

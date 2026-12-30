@@ -79,6 +79,8 @@ applications read them.
 - `practice.json`: the words of the training on these boards.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
+- `language_files.json`: the files of the languages, which the phones download by themselves, and how often they look
+  for newer ones ([how](docs/language-files.md)).
 - `typing.json`: the titles that a name follows after their dot, the units a no-break space ties to their
   number, and the words that a hyphen joins.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
