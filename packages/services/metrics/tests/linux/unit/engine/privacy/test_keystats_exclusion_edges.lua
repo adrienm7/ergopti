@@ -69,6 +69,23 @@ helpers.describe("keystats straddles an exclusion", function()
 		helpers.assert_eq(#w.raw("roi"), 0)
 	end)
 
+	World.it("drops the word begun before a window nothing identifies", function(w)
+		for _ = 1, 5 do
+			w.kl.record_roi_text("secret", CONTEXT, unknown)
+			w.kl.record_roi_text("x", { app_id = APP, native_identity = 0, title = "notes" }, unknown)
+			w.kl.record_roi_text(" ", CONTEXT, unknown)
+		end
+		w.kl.flush()
+		helpers.assert_eq(#w.raw("roi"), 0)
+	end)
+
+	World.it("names no last application once the one in front has no name", function(w)
+		w.kl.observe_hold_focus(APP)
+		helpers.assert_eq(w.kl.last_app(), APP)
+		w.kl.observe_hold_focus("")
+		helpers.assert_nil(w.kl.last_app())
+	end)
+
 	World.it("counts no click of an application named with nothing", function(w)
 		w.kl.record_clipboard_chord("", "copy", w.advance(10))
 		w.kl.record_clipboard_chord("", "paste", w.advance(10))
@@ -228,6 +245,18 @@ helpers.describe("keystats pointer travel and gestures it keeps", function()
 			w.kl.record_pointer("frame", 0, 0, MOUSE, w.now * 1000)
 		end
 		helpers.assert_eq(mouse_rows(w), { { APP, 0, 0, 1 } })
+	end)
+
+	World.it("leaves a movement begun in one application out of the next one's frame", function(w)
+		local x = 0
+		w.kl.bind_pointer_position(function() return x, 0 end, function() return w.now end)
+		focus(w, APP)
+		w.kl.record_pointer("motion", 0, 1, MOUSE)
+		focus(w, OTHER)
+		x = 50
+		w.advance(100)
+		w.kl.record_pointer("frame", 0, 0, MOUSE, w.now * 1000)
+		helpers.assert_eq(mouse_rows(w), {})
 	end)
 
 	World.it("keeps a typing session alive with the pointer", function(w)
