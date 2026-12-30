@@ -348,8 +348,11 @@ end)
 
 helpers.describe("dictionary languages and context rows (linux)", function()
 	helpers.it("hands the languages rows the dictionaries and the application in front", function()
-		World.run(function(world) world.dictionary.disabled_apps, world.words_waiting = { "x" }, {} end, function(world)
+		World.run(function(world)
+			world.dictionary.disabled_apps, world.words_waiting, world.system_locales = { "x" }, {}, { "fr_FR.UTF-8" }
+		end, function(world)
 			local given = ports(world, "dictionary_languages")
+			helpers.assert_true(rawequal(given.locales, world.system_locales), "the languages of this computer")
 			helpers.assert_eq(given.available, { "fr" })
 			local asked = Owners.calls(world, "available_languages")[1]
 			helpers.assert_eq(asked[1], require("core.fs.engine.paths").shared("dictionary/data"))

@@ -49,6 +49,7 @@ local function translator(world)
 	end
 	function i18n.section(key) return "§" .. i18n.get(key) end
 	function i18n.get_locale() return world.locale end
+	function i18n.system_locales() return world.system_locales end
 	return i18n
 end
 
