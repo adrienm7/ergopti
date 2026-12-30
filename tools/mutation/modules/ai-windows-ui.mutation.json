@@ -2208,20 +2208,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
-			"source": "global _LLM_Menu_NavSlotPlans := Map(1, [], 2, [])",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The first slot is then missing until a plan is prepared for it, and _LLM_Menu_PrepareNavHotkeys gives a missing slot the same empty plan before it reads it; the extra key is never asked."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
-			"source": "global _LLM_Menu_NavSlotPlans := Map(1, [], 2, [])",
-			"original": "2",
-			"replacement": "3",
-			"reason": "The second slot is then missing until a plan is prepared for it, and _LLM_Menu_PrepareNavHotkeys gives a missing slot the same empty plan before it reads it; the extra key is never asked."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
 			"source": "|| Entry.Get(\"spec\", \"\") !== ExpectedSpec",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -2261,13 +2247,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "Only SeenPhysical.Has is asked: what is stored beside an identity is never read."
-		},
-		{
-			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
-			"source": "global _LLM_Menu_NavLastRefusal := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The last refusal is only asked « is Map », which 1 fails as 0 does, and it is reset to 0 before each binding that reads it."
 		},
 		{
 			"file": "{ergoptia.windows}/ai/ui/menu/tab_accept.ahk",
