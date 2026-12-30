@@ -250,16 +250,16 @@ end
 --- @param usual integer How often a word without a count was typed.
 --- @return Shared
 function M.read(limits, letters, text, usual)
-	local file = { refusal = "", refused = 0, held = Learned.create() } --- @type Shared
+	local shared = { refusal = "", refused = 0, held = Learned.create() } --- @type Shared
 	local lines = Host.split(Host.plain_text(text), "\n")
 	local version = version_of(Host.item(lines, 1))
 	if version < 0 or version > VERSION then
-		file.refusal = "newer"
-		return file
+		shared.refusal = "newer"
+		return shared
 	end
-	file.refused = read_lines(file.held, limits, letters, lines, usual)
-	if file.held.word_count == 0 and #Host.values(file.held.never) == 0 then file.refusal = "empty" end
-	return file
+	shared.refused = read_lines(shared.held, limits, letters, lines, usual)
+	if shared.held.word_count == 0 and #Host.values(shared.held.never) == 0 then shared.refusal = "empty" end
+	return shared
 end
 
 

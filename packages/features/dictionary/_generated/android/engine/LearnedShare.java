@@ -231,18 +231,18 @@ public final class LearnedShare {
 	 * @param usual How often a word without a count was typed.
 	 */
 	public static Shared read(LearnedCore.Limits limits, Letters letters, String text, int usual) {
-		Shared file = new Shared("", 0, LearnedCore.create());
+		Shared shared = new Shared("", 0, LearnedCore.create());
 		List<String> lines = LearnedHost.split(LearnedHost.plainText(text), "\n");
 		int version = versionOf(LearnedHost.item(lines, 1));
 		if (version < 0 || version > VERSION) {
-			file.refusal = "newer";
-			return file;
+			shared.refusal = "newer";
+			return shared;
 		}
-		file.refused = readLines(file.held, limits, letters, lines, usual);
-		if (file.held.wordCount == 0 && LearnedHost.values(file.held.never).size() == 0) {
-			file.refusal = "empty";
+		shared.refused = readLines(shared.held, limits, letters, lines, usual);
+		if (shared.held.wordCount == 0 && LearnedHost.values(shared.held.never).size() == 0) {
+			shared.refusal = "empty";
 		}
-		return file;
+		return shared;
 	}
 
 	/**

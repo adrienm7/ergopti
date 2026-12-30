@@ -241,18 +241,18 @@ _LearnedShare_ReadLines(File, Limits, Letters, Lines, Usual) {
  * @returns {Object}
  */
 LearnedShare_Read(Limits, Letters, Text, Usual) {
-	File := { Refusal: "", Refused: 0, Held: Learned_Create() }
+	Shared := { Refusal: "", Refused: 0, Held: Learned_Create() }
 	Lines := _LearnedHost_Split(_LearnedHost_PlainText(Text), "`n")
 	Version := _LearnedShare_VersionOf(_LearnedHost_Item(Lines, 1))
 	if Version < 0 || Version > LEARNEDSHARE_VERSION {
-		File.Refusal := "newer"
-		return File
+		Shared.Refusal := "newer"
+		return Shared
 	}
-	File.Refused := _LearnedShare_ReadLines(File.Held, Limits, Letters, Lines, Usual)
-	if File.Held.WordCount == 0 && _LearnedHost_Values(File.Held.Never).Length == 0 {
-		File.Refusal := "empty"
+	Shared.Refused := _LearnedShare_ReadLines(Shared.Held, Limits, Letters, Lines, Usual)
+	if Shared.Held.WordCount == 0 && _LearnedHost_Values(Shared.Held.Never).Length == 0 {
+		Shared.Refusal := "empty"
 	}
-	return File
+	return Shared
 }
 
 /**
