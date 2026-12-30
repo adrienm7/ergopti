@@ -61,9 +61,10 @@ end
 --- @param kind string "info", "warning" or "error"
 --- @param title string
 --- @param text string Plain text.
-function M.message(kind, title, text)
+--- @param on_closed function|nil Called once it is closed, or could not open.
+function M.message(kind, title, text, on_closed)
 	assert(kind == "info" or kind == "warning" or kind == "error", "unknown message kind")
-	open(title, { "--" .. kind, "--no-markup", "--text=" .. text }, function() end)
+	open(title, { "--" .. kind, "--no-markup", "--text=" .. text }, on_closed or function() end)
 end
 
 --- Asks a question whose text no argument may hold.

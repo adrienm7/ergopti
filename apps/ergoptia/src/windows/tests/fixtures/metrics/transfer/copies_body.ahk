@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Daily Copy Child
 ; DESCRIPTION:
-; The copy of the statistics in a folder the person chose: when it is due, what it
-; holds, why it is refused, and the file steps it shares with the transfer.
+; The encrypted copy in a folder the person chose: when it is due, what it holds, why it
+; is refused, and the file steps it shares with a backup.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -31,14 +31,16 @@ Case_Remember() {
 	Same(HOME . "\local\metrics_backup.json", _KL_Backup_StatePath())
 	Same(" 0", Remembered())
 	Same(true, KL_Backup_SetFolder("chosen"))
-	Same('{"copied_at":0,"folder":"chosen"}`n', Read(_KL_Backup_StatePath()))
-	Same(true, _KL_Backup_Remember("chosen", 5))
+	Name := _KL_Backup_State()["name"]
+	Same(1, RegExMatch(Name, "\Aergoptia-windows-[0-9a-f]{8}\.backup\z"), Name)
+	Same('{"copied_at":0,"folder":"chosen","name":"' . Name . '"}`n', Read(_KL_Backup_StatePath()))
+	Same(true, _KL_Backup_Record(Map("copied_at", 5)))
 	KLBackup.state := ""
 	Same("chosen 5", Remembered())
 	Put(_KL_Backup_StatePath(), "{}")
 	Same("chosen 5", Remembered(), "the file is read once")
-	for Row in [["{}", " 0"], ["[]", " 0"], ['{"folder":5,"copied_at":7}', " 0"], ['{"folder":"a"}', "a 0"], ['{"folder":"a","copied_at":"7"}', "a 0"],
-		['{"folder":"a","copied_at":7.9}', "a 7"], ['{"copied_at":7}', " 7"]] {
+	for Row in [["{}", " 0"], ["[]", " 0"], ['{"name":"n","folder":5}', " 0"], ['{"name":"n","folder":"a"}', "a 0"],
+		['{"name":"n","folder":"a","copied_at":"7"}', "a 0"], ['{"name":"n","folder":"a","copied_at":7.9}', "a 7"], ['{"folder":"a","copied_at":7}', " 7"]] {
 		KLBackup.state := "", Put(_KL_Backup_StatePath(), Row[1])
 		Same(Row[2], Remembered(), "file " . A_Index)
 	}
@@ -81,56 +83,55 @@ Case_Sealed() {
 ; =======================
 ; =======================
 
-; A computer with one device, one hotstring file, an open vault and a chosen folder.
+; A computer with one device, an open vault and a chosen folder: {code, folder}.
 Ready() {
 	Folder := Computer("own")
 	Device(Folder, "a", "-- a`n")
-	Put(HOME . "\own\hotstrings\mine.toml", "mine"), Put(HOME . "\own\hotstrings\notes.txt", "notes")
-	KL_Vault_Create()
+	Code := KL_Vault_Create()
 	DirCreate(HOME . "\copy")
 	KL_Backup_SetFolder(HOME . "\copy")
 	Logs(), Calls()
-	return Folder
+	return {code: Code, folder: Folder}
 }
 
-; "ok reason copied" of one copy.
-Copied(Folder, Config := HOME . "\own") {
-	R := KL_Backup_Now(Folder, Config), Text := ""
-	for Name in R["copied"]
-		Text .= " " . Name
-	Same(4, R.Count)
-	return R["ok"] . " " . R["reason"] . Text
+; "ok reason" of one copy.
+Copied(Folder) {
+	R := KL_Backup_Now(Folder)
+	Same(3, R.Count)
+	return R["ok"] . " " . R["reason"]
 }
 
 Case_Copy() {
-	Folder := Ready()
+	Own := Ready(), Name := _KL_Backup_State()["name"], Path := HOME . "\copy\" . Name, Reason := ""
 	Child.answers["enter"] := (*) => Child.answers["running"] := KLBackup.running
-	for Config in [HOME . "\own", HOME . "\own\", HOME . "\own/"] {
-		Same("1  metrics/vault.key metrics/by_device/a/data.sql hotstrings/mine.toml", Copied(Folder, Config))
-		Same("hotstrings\mine.toml metrics\vault.key metrics\by_device\a\data.sql", Below(HOME . "\copy"))
+	loop 2 {
+		Same("1 ", Copied(Own.folder))
+		Same(Name, Below(HOME . "\copy"), "one file, replaced each time")
 	}
-	Same(Read(KL_VAULT_FilePath) . " -- a`n mine", Read(HOME . "\copy\metrics\vault.key") . " " . Read(HOME . "\copy\metrics\by_device\a\data.sql") . " "
-		. Read(HOME . "\copy\hotstrings\mine.toml"))
 	Same(1, Child.answers["running"], "no second copy starts meanwhile")
+	Opened := Backup_Open(Path, Own.code, &Reason)
+	Same("1 windows 10 ", Opened["note"]["computers"] . " " . Opened["note"]["system"] . " " . Opened["note"]["words_bytes"] . " " . Reason)
+	Same("", Backup_Open(Path, "a password", &Reason))
+	Same("wrong-secret", Reason, "the recovery code alone opens it")
 	Same(true, Abs(_KL_Backup_State()["copied_at"] - _KL_Backup_Now()) < 5)
-	Same("0 " . HOME . "\copy", KLBackup.running . " " . _KL_Backup_State()["folder"] . Logs())
+	Same("0 " . HOME . "\copy", KLBackup.running . " " . KL_Backup_Folder())
 	KL_Backup_SetFolder(HOME . "\copy\")
-	Same("1  ", SubStr(Copied(Folder), 1, 3))
-	Same(3, StrSplit(Below(HOME . "\copy"), " ").Length)
-	Same('{"ok":true,"folder":"a","copied":["b"],"reason":""}', KL_Backup_ResultJson(Map("ok", true, "folder", "a", "copied", ["b"], "reason", "")))
-	Same('{"ok":false,"folder":"","copied":[],"reason":"c"}', KL_Backup_ResultJson(Map("ok", false, "folder", "", "copied", [], "reason", "c")))
+	Same("1 " . Name, Copied(Own.folder) . Below(HOME . "\copy"))
+	Same('{"ok":true,"folder":"a","reason":""}', KL_Backup_ResultJson(Map("ok", true, "folder", "a", "reason", "")))
+	Same('{"ok":false,"folder":"","reason":"c"}', KL_Backup_ResultJson(Map("ok", false, "folder", "", "reason", "c")))
 }
 
 Case_CopyRefused() {
 	RefusesCopy(Folder, Reason) {
+		Logs()
 		Same("0 " . Reason, Copied(Folder))
-		Same("warn Keystats Statistics copy refused: " . Reason . ".", Logs())
+		Same("warn Keystats Daily copy refused: " . Reason . ".", RegExReplace(Logs(), "^error [^,]+, "))
 	}
 	RefusesCopy("any", "no-backup-folder")
 	Folder := Computer("own")
 	KL_Backup_SetFolder(HOME . "\missing")
 	RefusesCopy(Folder, "vault-locked")
-	KL_Vault_Create(), Logs()
+	KL_Vault_Create()
 	Child.answers["marker"] := ""
 	RefusesCopy(Folder, "copy-failed:ledger-not-sealed")
 	Child.answers.Delete("marker")
@@ -139,47 +140,45 @@ Case_CopyRefused() {
 	Same(1, KLBackup.running)
 	KLBackup.running := false
 	RefusesCopy(Folder, "copy-failed:folder")
-	KL_Backup_SetFolder(HOME . "\own")
-	RefusesCopy(Folder, "copy-failed:same-folder")
-	Same("0 0", KLBackup.running . " " . _KL_Backup_State()["copied_at"])
+	DirCreate(HOME . "\missing")
+	Child.answers["words ready"] := false
+	RefusesCopy(Folder, "copy-failed:words-not-ready")
+	Same("0 0 ", KLBackup.running . " " . _KL_Backup_State()["copied_at"] . " " . Below(HOME . "\missing"))
 }
 
 Case_CopyStopped() {
-	Folder := Ready()
-	Put(HOME . "\copy\metrics\by_device\a\data.sql", "older")
-	Held := FileOpen(HOME . "\copy\metrics\by_device\a\data.sql", "r-wd")
-	; Whether the two files are one is asked first
-	try Same("0 copy-failed:metrics/by_device/a/data.sql metrics/vault.key", Copied(Folder))
+	Own := Ready(), Path := HOME . "\copy\" . _KL_Backup_State()["name"]
+	Put(Path, "older")
+	Held := FileOpen(Path, "r-wd")
+	try Same("0 copy-failed:failed", Copied(Own.folder))
 	finally Held.Close()
-	Lines := Logs()
-	Same("error Keystats Statistics copy failed on metrics/by_device/a/data.sql: ", SubStr(Lines, 1, 71))
-	Same(", warn Keystats Statistics copy refused: copy-failed:metrics/by_device/a/data.sql.", SubStr(Lines, -82))
-	Same(0, InStr(Lines, ".., warn"))
-	Same("older 0", Read(HOME . "\copy\metrics\by_device\a\data.sql") . " " . KLBackup.running)
-	Same("metrics\vault.key metrics\by_device\a\data.sql", Below(HOME . "\copy"), "no unfinished file stays")
-	DirDelete(HOME . "\local", true)
-	Same("0 copy-failed:state metrics/vault.key metrics/by_device/a/data.sql hotstrings/mine.toml", Copied(Folder))
+	Same(", warn Keystats Daily copy refused: copy-failed:failed.", SubStr(Logs(), -55))
+	Same("older 0", Read(Path) . " " . KLBackup.running)
+	Same(_KL_Backup_State()["name"], Below(HOME . "\copy"), "no unfinished file stays")
+	_KL_Backup_Record(Map("copied_at", 0))
+	Child.answers["leave"] := (*) => DirExist(HOME . "\copy.state") ? 0 : (DirCreate(HOME . "\copy.state"), FileDelete(_KL_Backup_StatePath()), DirCreate(_KL_Backup_StatePath()))
+	Same("0 copy-failed:state", Copied(Own.folder), "a date that is not on disk is no copy of the day")
 }
 
 Case_Daily() {
 	Daily(Folder) {
 		Logs()
-		KL_Backup_Daily(Folder, HOME . "\own")
-		return Logs() . Below(HOME . "\copy")
+		KL_Backup_Daily(Folder)
+		return RegExReplace(Logs(), "^success .*") . Below(HOME . "\copy")
 	}
 	Same("", Daily("any"))
 	Same(0, KLBackup.tried_at)
-	Folder := Ready()
+	Folder := Ready().folder, Name := _KL_Backup_State()["name"]
 	KLBackup.running := true
 	Same("", Daily(Folder))
 	KLBackup.running := false
-	Same("hotstrings\mine.toml metrics\vault.key metrics\by_device\a\data.sql", Daily(Folder))
+	Same(Name, Daily(Folder))
 	Same(true, Abs(KLBackup.tried_at - _KL_Backup_Now()) < 5)
 	DirDelete(HOME . "\copy", true)
 	Same("", Daily(Folder), "today's copy is made")
 	Now := _KL_Backup_Now()
 	for Row in [[Now - 3000, 0], [Now - 3700, 1], [Now + 1000, 1], [0, 1], [-1, 0]] {
-		_KL_Backup_Remember(HOME . "\copy", 0), KLBackup.tried_at := Row[1] < 0 ? _KL_Backup_Now() : Row[1]
+		KL_Backup_SetFolder(HOME . "\copy"), KLBackup.tried_at := Row[1] < 0 ? _KL_Backup_Now() : Row[1]
 		Same(Row[2] ? "warn" : "", SubStr(Daily(Folder), 1, 4), "an attempt that failed is made again after an hour " . A_Index)
 	}
 }
@@ -224,7 +223,6 @@ Case_Append() {
 
 Case_Files() {
 	Put(HOME . "\a", "a"), Put(HOME . "\b", "a")
-	Same("1 0", KL_TransferFiles_Same(HOME . "\a", HOME . "\a") . " " . KL_TransferFiles_Same(HOME . "\a", HOME . "\b"))
 	KL_TransferFiles_Publish(HOME . "\a", HOME . "\b")
 	Same("no file a", Read(HOME . "\a") . " " . Read(HOME . "\b"))
 	Failure := 0

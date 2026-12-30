@@ -1,10 +1,10 @@
 ﻿; tests/fixtures/metrics/transfer/transfer_body.ahk
 
 ; ==============================================================================
-; MODULE: Statistics Transfer Child
+; MODULE: Backup File Child
 ; DESCRIPTION:
-; A person's statistics go from one computer to another in one sealed file: what is
-; in it, what comes back, and what a damaged or refused step leaves.
+; A person's settings, words and statistics go from one computer to another in one sealed
+; file: what is in it, what comes back, and what a damaged or refused step leaves.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -15,11 +15,11 @@
 
 
 
-; =========================
-; =========================
-; ======= 1/ Export =======
-; =========================
-; =========================
+; =======================
+; =======================
+; ======= 1/ Save =======
+; =======================
+; =======================
 
 ; The old computer, with two devices and an open vault: {code, folder}.
 Old() {
@@ -30,50 +30,51 @@ Old() {
 	return {code: Code, folder: Folder}
 }
 
-Case_Export() {
-	From := Old(), Path := HOME . "\out.stats", Reason := "stale"
+global SECRET := "a long password"
+
+Saved(Folder, Path, Password := SECRET) {
+	Result := Backup_Save(Folder, Map("path", Path, "password", Password, "statistics", true), BackupDriver(), &Reason)
+	return (Result is Map ? Result["computers"] : "") . " " . Reason
+}
+
+Case_Save() {
+	From := Old(), Path := HOME . "\out.backup", Reason := "stale"
 	Put(Path, "older file")
-	Same(2, KL_Transfer_Export(From.folder, Path, &Reason))
-	Same("", Reason)
-	Same("enter, leave, run tar.exe|-czf files.tar.gz -C files by_device Hide", Calls())
-	Same("success Keystats Statistics of 2 computer(s) exported.", Logs())
+	Same("2 ", Saved(From.folder, Path))
+	Same("settings of " . HOME . "\config\, enter, leave, run tar.exe|-czf files.tar.gz -C files words.txt by_device settings Hide",
+		StrReplace(StrReplace(Calls(), "by_device settings words.txt", "words.txt by_device settings"), "settings by_device words.txt", "words.txt by_device settings"))
+	Same("success Backup Backup written: ", SubStr(Logs(), 1, 31))
 	Same("", Below(HOME . "\local"), "the work folder is gone")
 	Same("no file", Read(Path . ".part"))
 	Text := FileRead(Path, "CP28591")
-	Same(KL_TRANSFER_HEADER . "`n" . KL_Vault_TransferText() . "payload:", SubStr(Text, 1, StrLen(KL_TRANSFER_HEADER . "`n" . KL_Vault_TransferText() . "payload:")))
-	Opened := KL_Transfer_Open(Path, From.code, &Reason)
-	Same("6 " . Path . " 1 ", Opened.Count . " " . Opened["path"] . " " . (Opened["start"] == InStr(Text, "`n`n") + 1) . " " . Reason)
-	Same(FileGetSize(Path) - Opened["start"], Opened["bytes"])
+	Same(BACKUP_FAMILY . BACKUP_VERSION . "`npassword:", SubStr(Text, 1, StrLen(BACKUP_FAMILY . BACKUP_VERSION . "`npassword:")))
+	Same(true, InStr(Text, "`n" . KL_Vault_TransferText()) > 0)
+	Opened := Backup_Open(Path, SECRET, &Reason), Note := Opened["note"]
+	Same(FileGetSize(Path) - Opened["start"] . " 2 2.0.0", Note["bytes"] . " " . Note["computers"] . " " . Note["app_version"])
 	Same("Salted__", SubStr(Text, Opened["start"] + 1, 8))
 }
 
-Case_ExportRefused() {
-	Folder := Computer("old"), Path := HOME . "\out.stats", Reason := ""
-	RefusesExport(Expected, Line) {
-		Same("", KL_Transfer_Export(Folder, Path, &Reason))
-		Same(Expected . " error Keystats Statistics transfer refused (" . Expected . "): " . Line . ".", Reason . " " . Logs())
+Case_SaveRefused() {
+	Folder := Computer("old"), Path := HOME . "\out.backup"
+	RefusesSave(Expected, Line) {
+		Same(" " . Expected, Saved(Folder, Path))
+		Same("error Keystats Backup refused (" . Expected . "): " . Line . ".", Logs())
 		Same("no file ", Read(Path) . " " . Below(HOME . "\local"))
 	}
-	RefusesExport("locked", "locked")
+	RefusesSave("vault-locked", "vault-locked")
 	KL_Vault_Create(), Logs()
-	RefusesExport("nothing-to-transfer", "nothing-to-transfer")
 	Device(Folder, "own", "-- own`n")
 	Child.answers["tar"] := 3
-	RefusesExport("failed", "tar.exe exited with code 3")
+	RefusesSave("failed", "tar.exe exited with code 3")
 	Child.answers.Delete("tar")
-	Child.answers["after tar"] := () => _KL_Vault_Lock("needs-recovery")
-	RefusesExport("locked", "locked")
-	Child.answers.Delete("after tar")
-	KL_Vault_Load(), Logs()
 	Child.answers["enter"] := 0
-	RefusesExport("failed", "the journal is busy")
+	RefusesSave("failed", "the journal is busy")
 	Child.answers.Delete("enter")
 	Put(Path, "older file")
 	Held := FileOpen(Path, "r-wd")
-	try Same("", KL_Transfer_Export(Folder, Path, &Reason))
+	try Same(" failed", Saved(Folder, Path))
 	finally Held.Close()
-	Same("failed", Reason)
-	Same("error Keystats Statistics transfer refused (failed): ", SubStr(Logs(), 1, 53))
+	Same("error Keystats Backup refused (failed): ", SubStr(Logs(), 1, 40))
 	Same("older file no file", Read(Path) . " " . Read(Path . ".part"), "the file that was there stays, the unfinished one does not")
 }
 
@@ -106,24 +107,30 @@ Repeat(Letter, Count) {
 
 
 
-; =========================
-; =========================
-; ======= 2/ Import =======
-; =========================
-; =========================
+; ==========================
+; ==========================
+; ======= 2/ Restore =======
+; ==========================
+; ==========================
 
-Case_Import() {
-	From := Old(), Path := HOME . "\out.stats", Reason := ""
+; "added kept words reason" of a restore, or the reason.
+Restored(Folder, Opened) {
+	Result := Backup_Restore(Folder, Opened, BackupDriver(), &Reason)
+	return Result is Map ? Result["computers"]["added"] . " " . Result["computers"]["kept"] . " "
+		. (IsObject(Result["words"]) ? Result["words"].Added : "none") . " " . Reason : Reason
+}
+
+Case_Restore() {
+	From := Old(), Path := HOME . "\out.backup", Reason := ""
 	Row := KL_Vault_SealText("typed")
-	KL_Transfer_Export(From.folder, Path)
+	Saved(From.folder, Path)
 	Folder := Computer("new")
 	Device(Folder, "second", "-- mine`n")
 	Put(Folder . "\.own.importing\left", "from a stop")
-	Opened := KL_Transfer_Open(Path, From.code, &Reason)
-	Result := KL_Transfer_Import(Folder, Opened, &Reason)
-	Same("2 1 1 ", Result.Count . " " . Result["added"] . " " . Result["kept"] . " " . Reason)
-	Same("run tar.exe|-xzf files.tar.gz -C files Hide", Calls())
-	Same("success Keystats Statistics imported: 1 computer(s) added, 1 already there.", Logs())
+	Opened := Backup_Open(Path, SECRET, &Reason)
+	Same("1 1 7 ", Restored(Folder, Opened))
+	Same("run tar.exe|-xzf files.tar.gz -C files Hide, words ergoptique, settings to " . HOME . "\config\ a = 1", Calls(), "the settings come last")
+	Same("success Keystats Statistics imported: 1 computer(s) added, 1 already there., success Backup Backup restored: 1 computer(s) added.", Logs())
 	Same("-- own`n -- mine`n", Read(Folder . "\by_device\own\data.sql") . " " . Read(Folder . "\by_device\second\data.sql"))
 	Same('{"device_id":"own","host_signature":"transferred:host"}`n', Read(Folder . "\by_device\own\device.json"))
 	Same("vault.key by_device\own\data.sql by_device\own\device.json by_device\second\data.sql by_device\second\device.json", Below(Folder),
@@ -131,92 +138,65 @@ Case_Import() {
 	Same("", Below(HOME . "\local"))
 	Same("unlocked", KL_VAULT_State)
 	Same("typed", _KL_Vault_OpenText(KL_VAULT_FolderKey, Row, &Reason))
-	Result := KL_Transfer_Import(Folder, Opened, &Reason)
-	Same("0 2", Result["added"] . " " . Result["kept"])
+	Same("0 2 7 ", Restored(Folder, Opened))
+	Child.answers["words refusal"] := "newer"
+	Same("newer", Restored(Folder, Opened))
+	Child.answers.Delete("words refusal"), Child.answers["settings"] := false
+	Same("settings-failed", Restored(Folder, Opened))
 }
 
-; What an import of these files answers, and what it leaves.
-Imported(Files) {
+; What a restore of these files answers, and what it leaves.
+Holding(Files) {
 	Reset()
-	From := Old(), Path := HOME . "\out.stats", Reason := ""
-	KL_Transfer_Export(From.folder, Path)
-	Folder := Computer("new"), Opened := KL_Transfer_Open(Path, From.code)
+	From := Old(), Path := HOME . "\out.backup"
+	Saved(From.folder, Path)
+	Folder := Computer("new"), Opened := Backup_Open(Path, SECRET), Note := Opened["note"]
 	; The same payload, holding other files
 	Put(HOME . "\payload.json", KL_JsonEncode(Files))
-	_KL_Transfer_Encrypt(HOME . "\payload.json", HOME . "\payload", Opened["password"])
-	Opened["path"] := HOME . "\payload", Opened["start"] := 0, Opened["bytes"] := FileGetSize(HOME . "\payload")
-	Opened["sha256"] := KL_Vault_Hex(CryptoSha256File(HOME . "\payload", 0, KL_TRANSFER_SLICE_BYTES))
+	_KL_Transfer_Encrypt(HOME . "\payload.json", HOME . "\payload", Note["password"])
+	Opened["path"] := HOME . "\payload", Opened["start"] := 0, Note["bytes"] := FileGetSize(HOME . "\payload")
+	Note["sha256"] := KL_Vault_Hex(CryptoSha256File(HOME . "\payload", 0, KL_TRANSFER_SLICE_BYTES))
 	Logs()
-	Result := KL_Transfer_Import(Folder, Opened, &Reason)
-	return (Result is Map ? Result["added"] : "") . " " . Reason . " " . Below(Folder)
+	Answer := Restored(Folder, Opened)
+	return (Answer == "1 0 none " ? "1 " : " " . Answer) . " " . Below(Folder)
 }
 
-Case_ImportOther() {
+Case_RestoreOther() {
 	Json := '{"host_signature":5}'
-	Same("1  vault.key by_device\a\data.sql by_device\a\device.json", Imported(Map("by_device\a\data.sql", "x", "by_device\a\device.json", Json,
+	Same("1  vault.key by_device\a\data.sql by_device\a\device.json", Holding(Map("by_device\a\data.sql", "x", "by_device\a\device.json", Json,
 		"by_device\b\data.sql", "x", "by_device\c\device.json", Json)), "a folder without both files is left out")
 	Same('{"host_signature":"transferred:"}`n', Read(HOME . "\new\metrics\by_device\a\device.json"))
-	Same(" nothing-to-transfer ", Imported(Map("by_device\b\data.sql", "x")))
-	Same(" damaged ", Imported(Map("by_device\-x\data.sql", "x", "by_device\-x\device.json", Json)))
-	Same(" damaged ", Imported(Map("by_device\a\data.sql", "x", "by_device\a\device.json", "[]")))
-	Same(" failed ", Imported(Map("by_device\a\data.sql", "x", "by_device\a\device.json", "{")))
+	Same(" nothing-to-transfer ", Holding(Map("by_device\b\data.sql", "x")))
+	Same(" damaged ", Holding(Map("by_device\-x\data.sql", "x", "by_device\-x\device.json", Json)))
+	Same(" damaged ", Holding(Map("by_device\a\data.sql", "x", "by_device\a\device.json", "[]")))
+	Same(" failed ", Holding(Map("by_device\a\data.sql", "x", "by_device\a\device.json", "{")))
 	Same("1  vault.key by_device\a\data.sql by_device\a\device.json",
-		Imported(Map("by_device\a\data.sql", "x", "by_device\a\device.json", '{"host_signature":"transferred:host"}')))
-	Same('{"host_signature":"transferred:host"}`n', Read(HOME . "\new\metrics\by_device\a\device.json"), "a second transfer adds no second mark")
+		Holding(Map("by_device\a\data.sql", "x", "by_device\a\device.json", '{"host_signature":"transferred:host"}')))
+	Same('{"host_signature":"transferred:host"}`n', Read(HOME . "\new\metrics\by_device\a\device.json"), "a second restore adds no second mark")
 }
 
-Case_ImportRefused() {
-	From := Old(), Path := HOME . "\out.stats", Reason := ""
-	KL_Transfer_Export(From.folder, Path)
-	Folder := Computer("new"), Opened := KL_Transfer_Open(Path, From.code)
-	for Name, Wrong in Map("bytes", Opened["bytes"] + 1, "sha256", StrReplace(Opened["sha256"], SubStr(Opened["sha256"], 1, 1), "g")) {
-		Right := Opened[Name], Opened[Name] := Wrong
-		Same("", KL_Transfer_Import(Folder, Opened, &Reason))
-		Same("damaged ", Reason . " " . Below(Folder))
-		Opened[Name] := Right
+Case_RestoreRefused() {
+	From := Old(), Path := HOME . "\out.backup"
+	Saved(From.folder, Path)
+	Folder := Computer("new"), Opened := Backup_Open(Path, SECRET), Note := Opened["note"]
+	for Name, Wrong in Map("bytes", Note["bytes"] + 1, "sha256", StrReplace(Note["sha256"], SubStr(Note["sha256"], 1, 1), "g")) {
+		Right := Note[Name], Note[Name] := Wrong
+		Same("damaged ", Restored(Folder, Opened) . " " . Below(Folder))
+		Note[Name] := Right
 	}
 	_KL_Vault_Lock("needs-recovery")
-	Same("", KL_Transfer_Import(Folder, Opened, &Reason))
-	Same("locked ", Reason . " " . Below(Folder), "no file comes in before its key")
+	Same("locked ", Restored(Folder, Opened) . " " . Below(Folder), "no file comes in before its key")
 }
 
 
 
 
 
-; =======================
-; =======================
-; ======= 3/ File =======
-; =======================
-; =======================
-
-Case_Open() {
-	From := Old(), Path := HOME . "\out.stats", Reason := ""
-	KL_Transfer_Export(From.folder, Path)
-	Whole := FileRead(Path, "CP28591"), Close := InStr(Whole, "`n`n"), Head := SubStr(Whole, 1, Close)
-	Open(Text, Code := From.code) {
-		Put(HOME . "\file", Text)
-		Answer := KL_Transfer_Open(HOME . "\file", Code, &Reason)
-		return (Answer is Map ? "open" : Answer) . " " . Reason
-	}
-	Same("open ", Open(Head . "`n"))
-	Same(" not-a-transfer", Open("x" . Head . "`n"))
-	Same(" not-a-transfer", Open(""))
-	Same(" not-a-transfer", Open(KL_TRANSFER_HEADER))
-	Same(" damaged", Open(KL_TRANSFER_HEADER . "`n"))
-	Same(" damaged", Open(Head))
-	Same(" damaged", Open(StrReplace(Head, "payload:") . "`n"))
-	Same(" wrong-code", Open(Head . "`n", KL_Vault_RecoveryCode(Buffer(20, 1))))
-	Same(" malformed", Open(Head . "`n", "typed"))
-	Note := (Text) => RegExReplace(Head, "payload:[^\n]+", "payload:" . KL_Vault_SealText(Text)) . "`n"
-	Hash := Repeat("a", 64)
-	Same("open ", Open(Note(Hash . ":" . Hash . ":" . Repeat("1", 15))))
-	for Bad in ["x", Hash . ":" . Hash . ":", Hash . ":" . Hash . ":1`n", Hash . ":" . Hash . ":" . Repeat("1", 16), Hash . "a:" . Hash . ":1",
-		Hash . ":a" . Hash . ":1", "g" . SubStr(Hash, 2) . ":" . Hash . ":1"]
-		Same(" damaged", Open(Note(Bad)), "note " . A_Index)
-	Same("", KL_Transfer_Open(HOME . "\missing", From.code, &Reason))
-	Same("unreadable", Reason)
-}
+; ==========================
+; ==========================
+; ======= 3/ Payload =======
+; ==========================
+; ==========================
 
 Case_Payload() {
 	global KL_TRANSFER_SLICE_BYTES
@@ -253,4 +233,4 @@ Case_Payload() {
 	Same("32 16", Derived[1].Size . " " . Derived[2].Size)
 }
 
-Child_RunCases(Reset, Case_Export, Case_ExportRefused, Case_Devices, Case_Import, Case_ImportOther, Case_ImportRefused, Case_Open, Case_Payload)
+Child_RunCases(Reset, Case_Save, Case_SaveRefused, Case_Devices, Case_Restore, Case_RestoreOther, Case_RestoreRefused, Case_Payload)

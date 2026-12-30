@@ -1,13 +1,12 @@
 ﻿; metrics/engine/transfer/transfer.ahk
 
 ; ==============================================================================
-; MODULE: Statistics Transfer (Windows)
+; MODULE: Archive Steps (Windows)
 ; DESCRIPTION:
 ; The Windows mirror of common/metrics/engine/transfer/transfer_file.lua and
-; transfer_job.lua: the ledgers of every device of the metrics folder become one
-; compressed, encrypted file, and come back on another computer. The format and
-; its reasons are written in transfer_file.lua; the AHK suite opens the vector
-; `transfer` of common/tests/corpus/keystats/vault_vectors.json.
+; transfer_steps.lua: what the backup file (settings/engine/backup/backup_job.ahk)
+; does to the ledgers of every device of the metrics folder, which become one
+; compressed, encrypted payload and come back on another computer.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The payload is encrypted here through CNG, slice by slice, exactly as
@@ -128,6 +127,14 @@ KL_Transfer_Devices(MetricsDir) {
 	} finally _KL_JournalLeave(Scope)
 }
 
+; The bytes of every computer's ledger.
+KL_Transfer_Size(MetricsDir) {
+	Total := 0
+	for Device in KL_Transfer_Devices(MetricsDir)
+		Total += Device["bytes"]
+	return Total
+}
+
 ; Runs Body(Work) over a new folder of this account and always removes it.
 ; @returns What Body returned, or "" with a reason when it threw.
 _KL_Transfer_WithWork(Body, &Reason) {
@@ -138,7 +145,7 @@ _KL_Transfer_WithWork(Body, &Reason) {
 		return Body(Work)
 	} catch as Err {
 		Reason := HasProp(Err, "Reason") ? Err.Reason : "failed"
-		LoggerError("Keystats", "Statistics transfer refused ({1}): {2}.", Reason, RTrim(Err.Message, "."))
+		LoggerError("Keystats", "Backup refused ({1}): {2}.", Reason, RTrim(Err.Message, "."))
 		return ""
 	} finally {
 		KL_TransferFiles_RemoveFolder(Work)
@@ -187,13 +194,11 @@ _KL_Transfer_Refuse(Reason) {
 
 
 
-; ================================
-; ================================
-; ======= 3/ Shared Steps ========
-; ================================
-; ================================
-
-; The steps the backup file (settings/engine/backup/backup_job.ahk) has in common with this one.
+; ========================
+; ========================
+; ======= 3/ Steps =======
+; ========================
+; ========================
 
 ; Copies the ledgers of every computer into the folder to archive.
 ; @returns {Integer} The number of computers.
@@ -286,83 +291,6 @@ KL_Transfer_Install(MetricsDir, Work, Transfer) {
 	}
 	LoggerSuccess("Keystats", "Statistics imported: {1} computer(s) added, {2} already there.", Added, Ids.Length - Added)
 	return Map("added", Added, "kept", Ids.Length - Added)
-}
-
-
-
-
-
-; =============================
-; =============================
-; ======= 4/ Public API =======
-; =============================
-; =============================
-
-; Writes every device's statistics into one file.
-; @param Path {String} Destination, replaced when it exists.
-; @returns {Integer|String} The number of computers in it, or "" with a reason.
-KL_Transfer_Export(MetricsDir, Path, &Reason := "") {
-	return _KL_Transfer_WithWork(_KL_Transfer_ExportIn.Bind(MetricsDir, Path), &Reason)
-}
-
-_KL_Transfer_ExportIn(MetricsDir, Path, Work) {
-	VaultText := KL_Vault_TransferText(&Reason)
-	if VaultText == ""
-		_KL_Transfer_Refuse(Reason)
-	Count := KL_Transfer_CopyDevices(MetricsDir, Work)
-	if !Count
-		_KL_Transfer_Refuse("nothing-to-transfer")
-	Packed := KL_Transfer_Pack(Work)
-	Envelope := KL_Vault_SealText(Packed["password"] . ":" . Packed["sha256"] . ":" . Packed["bytes"], &Reason)
-	if Envelope == ""
-		_KL_Transfer_Refuse(Reason)
-	KL_Transfer_Publish(Work, Path, KL_TRANSFER_HEADER . "`n" . VaultText . "payload:" . Envelope . "`n`n")
-	LoggerSuccess("Keystats", "Statistics of {1} computer(s) exported.", Count)
-	return Count
-}
-
-; Opens a transfer file with its recovery code. Nothing is written yet.
-; @returns {Map|String} For KL_Transfer_Import, or "" with a reason:
-;   "not-a-transfer", "damaged", "malformed" or "check-mismatch" (the code), "wrong-code", …
-KL_Transfer_Open(Path, Code, &Reason := "") {
-	Reason := "unreadable"
-	; A file that is missing or held by another program throws
-	try Head := FSReadRange(Path, 0, Min(FileGetSize(Path), TimingsGet("limits", "transfer_header_bytes")), true)
-	catch OSError
-		return ""
-	if !Head["ok"]
-		return ""
-	; Latin-1: a character is a byte, whatever the payload holds
-	Text := StrGet(Head["buffer"], Head["buffer"].Size, "CP28591")
-	Reason := "not-a-transfer"
-	if SubStr(Text, 1, StrLen(KL_TRANSFER_HEADER) + 1) != KL_TRANSFER_HEADER . "`n"
-		return ""
-	; Never "malformed": that is a mistyped code, and the code is not read yet
-	Reason := "damaged"
-	Close := InStr(Text, "`n`n")
-	if !Close || !RegExMatch(SubStr(Text, 1, Close), "s)\A[^`n]+`n(.+`n)payload:([^`n]+)`n\z", &Parts)
-		return ""
-	Opened := KL_Vault_OpenTransfer(Parts[1], Code, &Reason)
-	if !(Opened is Map)
-		return ""
-	if !RegExMatch(KL_Vault_OpenTransferText(Opened, Parts[2]), "\A([0-9a-f]{64}):([0-9a-f]{64}):(\d{1,15})\z", &Note) {
-		Reason := "damaged"
-		return ""
-	}
-	Reason := ""
-	return Map("path", Path, "start", Close + 1, "transfer", Opened, "password", Note[1], "sha256", Note[2],
-		"bytes", Integer(Note[3]))
-}
-
-; Brings the statistics of an opened transfer into this computer's folder.
-; @returns {Map|String} added and kept computers, or "" with a reason.
-KL_Transfer_Import(MetricsDir, Opened, &Reason := "") {
-	return _KL_Transfer_WithWork(_KL_Transfer_ImportIn.Bind(MetricsDir, Opened), &Reason)
-}
-
-_KL_Transfer_ImportIn(MetricsDir, Opened, Work) {
-	KL_Transfer_Unpack(Work, Opened["path"], Opened["start"], Opened)
-	return KL_Transfer_Install(MetricsDir, Work, Opened["transfer"])
 }
 
 ; Drops the claim of an imported device.json on the computer it came from: after

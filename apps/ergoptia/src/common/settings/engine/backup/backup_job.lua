@@ -58,7 +58,7 @@ local PERL_DERIVE_SCRIPT = [[
 --- Derives the key of a password.
 --- @param on_done function (raw key) or (nil, reason).
 local function derive(ports, work, password, salt, iterations, on_done)
-	if not ports.write(work .. "/secret", File.password_secret(password, ports.cipher.digest) .. "\n") then
+	if not ports.write(work .. "/secret", File.password_secret(password, ports.cipher().digest) .. "\n") then
 		return on_done(nil, "write-failed")
 	end
 	local args = { work, string.format("%d", iterations), salt }
@@ -77,12 +77,12 @@ end
 --- @param on_done function (line|false) of the header, or (nil, reason).
 local function wrap_password(ports, work, password, key, on_done)
 	if not password then return on_done(false) end
-	local salt = Wrap.random_bytes(ports.cipher, File.SALT_BYTES)
+	local salt = Wrap.random_bytes(ports.cipher(), File.PASSWORD_SALT_BYTES)
 	if not salt then return on_done(nil, "random-failed") end
 	local salt_hex, iterations = Codec.to_hex(salt), File.PASSWORD_ITERATIONS
 	derive(ports, work, password, salt_hex, iterations, function(password_key, reason)
 		if not password_key then return on_done(nil, reason) end
-		local envelope, seal_reason = Wrap.seal_text(ports.cipher, password_key, Codec.to_hex(key))
+		local envelope, seal_reason = Wrap.seal_text(ports.cipher(), password_key, Codec.to_hex(key))
 		if not envelope then return on_done(nil, seal_reason) end
 		on_done({ salt = salt_hex, iterations = iterations, envelope = envelope })
 	end)
@@ -110,15 +110,16 @@ end
 --- password otherwise.
 --- @param on_done function (key) or (nil, reason).
 local function open_key(ports, work, parts, secret, on_done)
-	if parts.vault and Codec.parse_recovery_code(secret, ports.cipher.digest) then
-		local transfer = ports.keyring().open_transfer(parts.vault.text, secret)
+	local keyring = ports.keyring()
+	if parts.vault and keyring and Codec.parse_recovery_code(secret, ports.cipher().digest) then
+		local transfer = keyring.open_transfer(parts.vault.text, secret)
 		local key = transfer and unwrapped(transfer.open_text(parts.vault.envelope))
 		if key then return on_done(key) end
 	end
 	if not parts.password then return on_done(nil, "wrong-secret") end
 	derive(ports, work, secret, parts.password.salt, parts.password.iterations, function(password_key, reason)
 		if not password_key then return on_done(nil, reason) end
-		local key = unwrapped(Wrap.open_text(ports.cipher, password_key, parts.password.envelope))
+		local key = unwrapped(Wrap.open_text(ports.cipher(), password_key, parts.password.envelope))
 		if not key then return on_done(nil, "wrong-secret") end
 		on_done(key)
 	end)
@@ -158,7 +159,7 @@ end
 
 --- Seals the note of a packed payload, then puts the file in place.
 local function seal(ports, work, request, key, header, note, finish)
-	local envelope, reason = Wrap.seal_text(ports.cipher, key, ports.json.encode(note))
+	local envelope, reason = Wrap.seal_text(ports.cipher(), key, ports.json.encode(note))
 	if not envelope then return finish(nil, reason) end
 	header.note = envelope
 	Steps.publish(ports, work, request.path, File.build_header(header), function(published, publish_reason)
@@ -168,7 +169,7 @@ local function seal(ports, work, request, key, header, note, finish)
 end
 
 local function save(ports, request, work, finish)
-	local key, password = Wrap.random_bytes(ports.cipher, Codec.KEY_BYTES), Wrap.random_bytes(ports.cipher, Codec.KEY_BYTES)
+	local key, password = Wrap.random_bytes(ports.cipher(), Codec.KEY_BYTES), Wrap.random_bytes(ports.cipher(), Codec.KEY_BYTES)
 	if not key or not password then return finish(nil, "random-failed") end
 	local vault, vault_reason = wrap_vault(ports, key)
 	if vault == nil then return finish(nil, vault_reason) end
@@ -184,7 +185,7 @@ local function save(ports, request, work, finish)
 			if not sha256 then return finish(nil, bytes) end
 			seal(ports, work, request, key, { password = line or nil, vault = vault or nil }, {
 				password = Codec.to_hex(password), sha256 = sha256, bytes = bytes, system = ports.system,
-				made_at = ports.now(), app_version = ports.app_version, computers = computers, words_bytes = words_bytes,
+				made_at = ports.now(), app_version = ports.app_version(), computers = computers, words_bytes = words_bytes,
 				folder_key = vault and vault.folder_key or nil,
 			}, finish)
 		end)
@@ -208,7 +209,7 @@ local function open(ports, path, secret, work, finish)
 	if not parts then return finish(nil, reason) end
 	open_key(ports, work, parts, secret, function(key, key_reason)
 		if not key then return finish(nil, key_reason) end
-		local text = Wrap.open_text(ports.cipher, key, parts.note)
+		local text = Wrap.open_text(ports.cipher(), key, parts.note)
 		local called, note = pcall(ports.json.decode, text or "")
 		if not text or not called or not File.is_note(note) then return finish(nil, "damaged") end
 		finish({ path = path, size = parts.size, note = note, vault_text = parts.vault and parts.vault.text })
@@ -261,10 +262,18 @@ end
 -- =======================
 
 --- Builds one driver's backup jobs.
---- @param ports table The ports of transfer_job.lua (its `log` included), and {
----   cipher = { digest, random, aes_encrypt, aes_decrypt }: the ports of vault_keyring.lua,
+--- @param ports table {
+---   keyring = function() -> the open vault_keyring instance or nil,
+---   tool = function(name) -> string: a program of TOOLS as a shell word,
+---   run = function(script, args, on_done(ok, stdout)): a /bin/sh child, its arguments apart,
+---   work_folder = function() -> string|nil: a new folder no one else can read,
+---   remove_work = function(path), write = function(path, text) -> boolean: a private file,
+---   read = function(path, count) -> string|nil: its first bytes,
+---   metrics_dir = function() -> string, json = { decode, encode }, log = function(message),
+---   devices = function() -> { { id, folder, bytes } }, listed: false when the disk refused to list some,
+---   cipher = function() -> { digest, random, aes_encrypt, aes_decrypt }: the ports of vault_keyring.lua,
 ---   old_openssl = boolean: whether this system may have an openssl without PBKDF2,
----   system = string, app_version = string, now = function() -> string: UTC, ISO 8601,
+---   system = string, app_version = function() -> string, now = function() -> string: UTC, ISO 8601,
 ---   make_folder = function(path) -> boolean,
 ---   save_settings = function(folder) -> boolean, reason: copies them into a new folder,
 ---   restore_settings = function(folder, system) -> boolean, reason: from the system that made them,
@@ -273,11 +282,12 @@ end
 --- @return table jobs { save, open, restore }
 function M.new(ports)
 	for _, name in ipairs({ "keyring", "tool", "run", "work_folder", "remove_work", "write", "read", "metrics_dir",
-		"devices", "log", "now", "make_folder", "save_settings", "restore_settings", "words_ready", "words", "bring_words" }) do
+		"devices", "log", "now", "make_folder", "save_settings", "restore_settings", "words_ready", "words",
+		"bring_words", "cipher", "app_version" }) do
 		assert(type(ports[name]) == "function", "a backup job needs the port " .. name)
 	end
-	assert(type(ports.cipher) == "table" and type(ports.json) == "table", "a backup job needs a cipher and a JSON codec")
-	assert(type(ports.system) == "string" and type(ports.app_version) == "string", "a backup says where it comes from")
+	assert(type(ports.json) == "table", "a backup job needs a JSON codec")
+	assert(type(ports.system) == "string", "a backup says where it comes from")
 	return {
 		--- @param request table { path, password = string|nil, statistics = boolean }. Without a
 		---   password the file opens with the recovery code alone.

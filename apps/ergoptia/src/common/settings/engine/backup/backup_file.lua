@@ -37,6 +37,9 @@ local Data = require("settings.engine.backup.backup_data")
 --- Extension of a backup file.
 M.EXTENSION = Data.file.extension
 
+--- Fewest characters of a chosen password.
+M.SHORTEST_PASSWORD = Data.password.shortest
+
 --- Longest header a reader accepts.
 M.MAX_HEADER_BYTES = Data.file.max_header_bytes
 
@@ -44,7 +47,7 @@ M.MAX_HEADER_BYTES = Data.file.max_header_bytes
 M.PASSWORD_ITERATIONS = Data.password.iterations
 
 --- Bytes of a password's salt: what every openssl takes.
-M.SALT_BYTES = Data.password.salt_bytes
+M.PASSWORD_SALT_BYTES = Data.password.salt_bytes
 
 local HEADER = Data.file.family .. Data.file.version
 
@@ -84,7 +87,7 @@ end
 local function parse_password(value)
 	local salt, iterations, envelope = value:match("^(%x+):(%d+):(.+)$")
 	iterations = tonumber(iterations)
-	if not salt or #salt ~= M.SALT_BYTES * 2 or iterations < 1 or iterations > Data.password.max_iterations then return nil end
+	if not salt or #salt ~= M.PASSWORD_SALT_BYTES * 2 or iterations < 1 or iterations > Data.password.max_iterations then return nil end
 	return { salt = salt, iterations = iterations, envelope = envelope }
 end
 

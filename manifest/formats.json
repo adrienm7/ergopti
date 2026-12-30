@@ -588,7 +588,10 @@
 		{
 			"id": "metrics-vault",
 			"files": ["{metrics}/catalog/common/vault.json"],
-			"version": 1
+			"version": 2,
+			"migrations": {
+				"2": "The header, the extension and the password length of the statistics transfer file are gone from transfer: no release ever wrote such a file, and the backup file (format backup-file) carries the statistics. What seals the values on disk did not change, so a reader ignores those fields of a file of version 1."
+			}
 		},
 		{
 			"id": "metrics-wpm-widget-constants",

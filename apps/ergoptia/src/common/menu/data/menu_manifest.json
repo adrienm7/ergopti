@@ -1355,6 +1355,34 @@
 		},
 		{
 			"type": "section_header",
+			"i18n": "menu.configuration.header_backup"
+		},
+		{
+			"type": "command",
+			"id": "backup_save",
+			"i18n": "menu.configuration.backup_save"
+		},
+		{
+			"type": "command",
+			"id": "backup_restore",
+			"i18n": "menu.configuration.backup_restore"
+		},
+		{
+			"type": "check",
+			"id": "backup_copy",
+			"i18n": "menu.configuration.backup_copy",
+			"checked_when": [
+				"daily_copy_enabled"
+			],
+			"disabled_when": [
+				"keystats_enabled"
+			]
+		},
+		{
+			"type": "---"
+		},
+		{
+			"type": "section_header",
 			"i18n": "menu.configuration.header_network"
 		},
 		{
@@ -3380,30 +3408,6 @@
 			"type": "command",
 			"id": "vault_show_code",
 			"i18n": "menu.metrics.vault_show_code",
-			"disabled_when": [
-				"keystats_enabled"
-			]
-		},
-		{
-			"type": "command",
-			"id": "vault_transfer",
-			"i18n": "menu.metrics.vault_transfer",
-			"disabled_when": [
-				"keystats_enabled"
-			]
-		},
-		{
-			"type": "command",
-			"id": "vault_import",
-			"i18n": "menu.metrics.vault_import",
-			"disabled_when": [
-				"keystats_enabled"
-			]
-		},
-		{
-			"type": "command",
-			"id": "metrics_backup",
-			"i18n": "menu.metrics.backup_to",
 			"disabled_when": [
 				"keystats_enabled"
 			]

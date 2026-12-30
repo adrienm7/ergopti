@@ -1053,7 +1053,7 @@ KL_MidnightCheck() {
         KL_DayRollover()
     }
     KL_VaultKeeper_Tick()
-    KL_Backup_Daily(KL_MetricsDirFor(_ConfigDir), _ConfigDir)
+    KL_Backup_Daily(KL_MetricsDirFor(_ConfigDir))
 }
 
 

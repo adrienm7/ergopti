@@ -36,7 +36,11 @@ const AHK_NAMES = {
 	BACKUP_PASSWORD_SHORTEST: 'password.shortest',
 	BACKUP_SETTINGS_FOLDER: 'archive.settings',
 	BACKUP_WORDS_NAME: 'archive.words',
-	BACKUP_MAX_WORDS_BYTES: 'archive.max_words_bytes'
+	BACKUP_MAX_WORDS_BYTES: 'archive.max_words_bytes',
+	BACKUP_REASONS_SAID: 'reasons.said',
+	BACKUP_SYSTEM_WINDOWS: 'systems.windows',
+	BACKUP_SYSTEM_MACOS: 'systems.macos',
+	BACKUP_SYSTEM_LINUX: 'systems.linux'
 };
 
 const constants = flatConstants(SOURCE, AHK_NAMES);

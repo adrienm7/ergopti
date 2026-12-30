@@ -2075,7 +2075,13 @@
 				"password.iterations": ["number"],
 				"password.max_iterations": ["number"],
 				"password.salt_bytes": ["number"],
-				"password.shortest": ["number"]
+				"password.shortest": ["number"],
+				"reasons": ["table"],
+				"reasons.said": ["string"],
+				"systems": ["table"],
+				"systems.linux": ["string"],
+				"systems.macos": ["string"],
+				"systems.windows": ["string"]
 			}
 		},
 		"clipboard-history": {
@@ -4307,12 +4313,13 @@
 			}
 		},
 		"metrics-vault": {
-			"version": 1,
+			"version": 2,
 			"shape": {
 				"_description": ["string"],
 				"backup": ["table"],
 				"backup.copy_failed": ["string"],
 				"backup.interval_seconds": ["number"],
+				"backup.name_bytes": ["number"],
 				"backup.no_folder": ["string"],
 				"backup.not_sealed": ["string"],
 				"backup.purge_retry_seconds": ["number"],
@@ -4358,9 +4365,6 @@
 				"recovery.max_iterations": ["number"],
 				"recovery.salt_bytes": ["number"],
 				"transfer": ["table"],
-				"transfer.extension": ["string"],
-				"transfer.header": ["string"],
-				"transfer.password_hex_length": ["number"],
 				"transfer.salt_mark": ["string"],
 				"transfer.slice_bytes": ["number"],
 				"transfer.unreadable_folder": ["string"]

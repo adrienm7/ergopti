@@ -196,7 +196,7 @@ helpers.describe("hotstring editor statistics copy delivery", function()
 			end }
 			helpers.assert_eq(w.send("metrics.backup_now"), nil)
 			w.manager.eval_js = nil
-			done({ ok = true, copied = {} })
+			done({ ok = true })
 			helpers.assert_true(w.logged("error bridge.hsEditor The statistics copy's result could not reach the hotstring editor."))
 		end)
 	end)

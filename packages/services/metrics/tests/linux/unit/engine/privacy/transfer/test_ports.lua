@@ -1,9 +1,9 @@
 --- tests/unit/metrics/engine/privacy/transfer/test_ports.lua
 
 --- ==============================================================================
---- MODULE: Statistics Transfer Ports Tests (Linux)
+--- MODULE: Vault And Backup Ports Tests (Linux)
 --- DESCRIPTION:
---- Answers for what the shared transfer gets from this driver: its work folder,
+--- Answers for what the shared backup gets from this driver: its work folder,
 --- the programs and children that copy, the private files, the folder listing
 --- and what the metrics engine says.
 --- ==============================================================================
@@ -20,7 +20,7 @@ local function ports_of(body)
 	end)
 end
 
-helpers.describe("statistics transfer: the work folder", function()
+helpers.describe("vault and backup host: the work folder", function()
 	helpers.it("is a new private folder of the cache, named after this process", function()
 		ports_of(function(ports, world)
 			local path = ports.work_folder()
@@ -37,6 +37,15 @@ helpers.describe("statistics transfer: the work folder", function()
 			helpers.assert_eq(#world.calls, 0)
 			world.no_random, world.answers.exec = false, false
 			helpers.assert_eq(ports.work_folder(), nil)
+		end)
+	end)
+
+	helpers.it("holds folders no one else can read", function()
+		ports_of(function(ports, world)
+			helpers.assert_eq(ports.make_folder("/cache/transfer-1-2-ab/files"), true)
+			helpers.assert_eq(World.last(world, "exec"), { "/bin-of/mkdir -m 700 </cache/transfer-1-2-ab/files>" })
+			world.answers.exec = false
+			helpers.assert_eq(ports.make_folder("/cache/transfer-1-2-ab/files"), false)
 		end)
 	end)
 
@@ -58,7 +67,7 @@ helpers.describe("statistics transfer: the work folder", function()
 	end)
 end)
 
-helpers.describe("statistics transfer: the steps that copy", function()
+helpers.describe("vault and backup host: the steps that copy", function()
 	helpers.it("run the script in a child with its arguments, off the event loop", function()
 		ports_of(function(ports, world, lines)
 			local answers = {}
@@ -94,7 +103,7 @@ helpers.describe("statistics transfer: the steps that copy", function()
 	end)
 end)
 
-helpers.describe("statistics transfer: files and folders", function()
+helpers.describe("vault and backup host: files and folders", function()
 	helpers.it("writes private files and answers only a whole write as done", function()
 		ports_of(function(ports, world)
 			helpers.assert_eq(ports.write("/x", "text"), true)
@@ -112,16 +121,26 @@ helpers.describe("statistics transfer: files and folders", function()
 	helpers.it("names this computer's folders and lists what one holds", function()
 		ports_of(function(ports, world)
 			helpers.assert_eq(ports.metrics_dir(), "/config/metrics")
-			helpers.assert_eq(ports.config_dir(), "/config")
 			world.listing["/f"] = { { name = "a" }, { name = "b" } }
 			helpers.assert_eq(ports.list("/f"), { "a", "b" })
-			helpers.assert_eq(ports.list("/unreadable"), {})
+			helpers.assert_eq({ ports.list("/unreadable") }, { {}, false })
 			helpers.assert_eq(ports.size("/f/a"), 12)
 		end)
 	end)
 end)
 
-helpers.describe("statistics transfer: the engine and the vault", function()
+helpers.describe("vault and backup host: the engine and the vault", function()
+	helpers.it("copies the settings as the updater does, and says who wrote the file", function()
+		ports_of(function(ports, world)
+			local refused, why = pcall(ports.copy_out, "/work")
+			helpers.assert_eq(refused, false)
+			helpers.assert_true(why:find("configuration backup is unavailable", 1, true) ~= nil, why)
+			world.settings = { copy_out = function(folder) return "out " .. folder end, bring_in = function(folder) return "in " .. folder end }
+			helpers.assert_eq({ ports.copy_out("/work"), ports.bring_in("/work") }, { "out /work", "in /work" })
+			helpers.assert_eq({ ports.app_version(), ports.cipher(), ports.system }, { "3.2.1", { "cipher" }, "linux" })
+		end)
+	end)
+
 	helpers.it("answers what the attached engine and the vault say", function()
 		ports_of(function(ports, world, lines, Host)
 			local answered, why = pcall(ports.wanted)

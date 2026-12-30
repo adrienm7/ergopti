@@ -4,8 +4,8 @@
 ; MODULE: Vault Keeper Tests (Windows)
 ; DESCRIPTION:
 ; When the keeper creates, retries, reminds or stays quiet: a person hears once of
-; a reason and once a start of a code to note, and only a code that was written
-; down on this device ends the reminder.
+; a reason and once for each vault of a code to note, and only a code that was written
+; down on this device ends the row of the menu.
 ; ==============================================================================
 
 #Include %A_ScriptDir%/support/metrics/vault_home.ahk
@@ -108,12 +108,12 @@ _KLVK_CreateRefused(Home) {
 	AssertFalse(KL_VaultKeeper_Create(&Reason))
 	AssertEqual("store-corrupt", Reason)
 	AssertEqual(1, _KLVK_Refusals(Home))
-	AssertEqual("0 0 0", Seen.Opened . " " . Seen.Reminded . " " . KLVaultKeeper.reminded, "nothing is sealed and nobody is told of a code")
+	AssertEqual("0 0", Seen.Opened . " " . Seen.Reminded, "nothing is sealed and nobody is told of a code")
 	FileDelete(KL_VAULT_DeviceKeyPath)
 	AssertTrue(KL_VaultKeeper_Create(&Reason))
-	AssertEqual("1 1 1", Seen.Opened . " " . Seen.Reminded . " " . KLVaultKeeper.reminded)
+	AssertEqual("1 1", Seen.Opened . " " . Seen.Reminded)
 	KL_VaultKeeper_Tick()
-	AssertEqual(1, Seen.Reminded, "the reminder of the creation is the one of this start")
+	AssertEqual(1, Seen.Reminded, "the reminder of the creation is the only one")
 }
 Test("Vault keeper: a refused creation tells nobody of a code (vault-keeper-create)", VaultHome_Run.Bind(_KLVK_CreateRefused))
 
@@ -229,7 +229,7 @@ _KLVK_Note(Home) {
 	AssertTrue(KL_VaultKeeper_IsNoted())
 	AssertEqual(KL_VAULT_FolderId, VaultHome_Text(Path), "the mark names the vault, never its code")
 	KL_VaultKeeper_Tick()
-	AssertEqual("0 1", Seen.Reminded . " " . KLVaultKeeper.reminded, "a noted code is not asked for")
+	AssertEqual(0, Seen.Reminded, "a noted code is not asked for")
 	; After a restart the mark is read from the disk
 	KLVaultKeeper.noted := 0
 	VaultHome_Put(Path, " " . KL_VAULT_FolderId . "`r`n")
@@ -246,12 +246,25 @@ _KLVK_Note(Home) {
 Test("Vault keeper: only a mark on this device ends the reminder (vault-keeper-note)", VaultHome_Run.Bind(_KLVK_Note))
 
 _KLVK_RemindOnce(Home) {
+	global KL_VAULT_NotedPath
 	Seen := _KLVK_Watch()
 	OpenVault_Attach()
+	Path := KL_VAULT_NotedPath, KL_VAULT_NotedPath := Home.Root . "\missing\noted"
 	KL_VaultKeeper_Tick()
 	KL_VaultKeeper_Tick()
-	AssertEqual("1 1", Seen.Reminded . " " . KLVaultKeeper.reminded, "once a start")
-	AssertEqual("0 0", Seen.Opened . " " . KLVaultKeeper.next_attempt, "an open vault is not tried again")
+	AssertEqual("1 0", Seen.Reminded . " " . Seen.Opened, "a mark that cannot be written repeats nothing before the next start")
+	KL_VAULT_NotedPath := Path, KLVaultKeeper.noted := 0
+	KL_VaultKeeper_Tick()
+	AssertEqual("2 told:" . KL_VAULT_FolderId, Seen.Reminded . " " . VaultHome_Text(Path))
+	KLVaultKeeper.noted := 0
+	KL_VaultKeeper_Tick()
+	AssertEqual(2, Seen.Reminded, "a restart does not nag")
+	AssertFalse(KL_VaultKeeper_IsNoted(), "told is not noted: the menu goes on saying it")
+	AssertEqual(0, KLVaultKeeper.next_attempt, "an open vault is not tried again")
+	Key := Buffer(KL_VAULT_KEY_BYTES, 0xAB)
+	_KL_Vault_Unlock(Key, _KL_Vault_NewFile(KL_Vault_KeyId(Key)))
+	KL_VaultKeeper_Tick()
+	AssertEqual(3, Seen.Reminded, "another vault has another code")
 }
-Test("Vault keeper: a code that was not noted is asked for once a start (vault-keeper-note)",
+Test("Vault keeper: a person is told once for each vault of a code to note (vault-keeper-note)",
 	VaultHome_Run.Bind(_KLVK_RemindOnce))

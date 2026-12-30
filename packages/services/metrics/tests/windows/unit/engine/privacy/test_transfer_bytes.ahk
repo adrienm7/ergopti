@@ -115,16 +115,6 @@ _KLTB_Publish(Home) {
 Test("Transfer files: a finished file replaces the former, an unfinished one goes away (transfer-files-publish)",
 	VaultHome_Run.Bind(_KLTB_Publish))
 
-_KLTB_Same(Home) {
-	A := Home.Root . "\a", B := Home.Root . "\b"
-	VaultHome_Put(A, "same text"), VaultHome_Put(B, "same text")
-	AssertTrue(KL_TransferFiles_Same(A, A))
-	AssertTrue(KL_TransferFiles_Same(A, Home.Root . "\config\..\A"), "two spellings of one path")
-	AssertFalse(KL_TransferFiles_Same(A, B), "equal bytes are not one file")
-	_KLTB_AssertFree(A), _KLTB_AssertFree(B)
-}
-Test("Transfer files: one file is known under two paths (transfer-files-same)", VaultHome_Run.Bind(_KLTB_Same))
-
 _KLTB_Names(Home) {
 	Folder := Home.Root . "\names"
 	AssertEqual(0, KL_TransferFiles_Names(Folder, "F").Length, "a folder that is not there holds nothing")

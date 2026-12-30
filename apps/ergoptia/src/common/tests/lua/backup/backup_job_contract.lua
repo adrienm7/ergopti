@@ -31,7 +31,9 @@ local function computer(root)
 	local machine = Computer.new(env, root)
 	machine.words, machine.ready, machine.order = WORDS, true, {}
 	local ports, tool, devices = machine.ports, machine.ports.tool, machine.ports.devices
-	ports.cipher, ports.system, ports.app_version, ports.old_openssl = machine.cipher, "linux", "2.0.0", false
+	ports.system, ports.old_openssl = "linux", false
+	ports.cipher = function() return machine.cipher end
+	ports.app_version = function() return "2.0.0" end
 	function ports.now() return "2026-12-30T17:00:00Z" end
 	function ports.tool(name) return name == "openssl" and machine.openssl or tool(name) end
 	function ports.devices() return devices(), machine.listed end
@@ -228,6 +230,17 @@ local function refusal_cases()
 		refused("short-password")
 		request.password, request.path = PASSWORD, root .. "/no/such/folder/file"
 		refused("publish-failed")
+	end)
+
+	it("puts nothing in a folder that has the file's name, nor behind a link to one", function(root)
+		local machine = computer(root)
+		assert(capture("mkdir " .. quote(root .. "/taken") .. " && ln -s " .. quote(root .. "/taken") .. " " .. quote(root .. "/link")))
+		for _, name in ipairs({ "taken", "link" }) do
+			local _, reason = outcome(machine.jobs.save, { path = root .. "/" .. name, password = PASSWORD })
+			helpers.assert_eq(reason, "publish-failed", name)
+			helpers.assert_eq((select(2, capture("ls -A " .. quote(root .. "/taken")))), "", name)
+			helpers.assert_nil((select(2, capture("ls -A " .. quote(root)))):find(".part", 1, true), name)
+		end
 	end)
 
 	it("waits for the learned words before anything comes back", function(root)

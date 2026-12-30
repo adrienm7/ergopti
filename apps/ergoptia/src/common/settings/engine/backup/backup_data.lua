@@ -21,4 +21,12 @@ return {
 		words = "words.txt",
 		max_words_bytes = 67108864,
 	},
+	reasons = {
+		said = "short-password mismatch wrong-secret damaged not-a-backup newer words-not-ready",
+	},
+	systems = {
+		windows = "Windows",
+		macos = "macOS",
+		linux = "Linux",
+	},
 }

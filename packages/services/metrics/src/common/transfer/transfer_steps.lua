@@ -3,10 +3,9 @@
 --- ==============================================================================
 --- MODULE: Sealed Archive Steps (Shared)
 --- DESCRIPTION:
---- The steps the statistics transfer (transfer_job.lua) and the backup file
---- (settings/engine/backup/backup_job.lua) share on macOS and Linux: a folder becomes one
---- compressed and encrypted payload, comes back whole or not at all, and the
---- statistics of other computers join this one's.
+--- The long steps of the backup file (settings/engine/backup/backup_job.lua) on macOS
+--- and Linux: a folder becomes one compressed and encrypted payload, comes back whole or
+--- not at all, and the statistics of other computers join this one's.
 ---
 --- FEATURES & RATIONALE:
 --- 1. The long work runs in child processes, one short shell script at a time:
@@ -59,7 +58,7 @@ set -u
 [ ! -d "$2" ] && @mv@ -f "$2.part" "$2" || { @rm@ -f "$2.part"; exit 1; }
 ]]
 
---- Arguments: work folder, transfer file, position of the payload's first byte.
+--- Arguments: work folder, backup file, position of the payload's first byte.
 local SPLIT_SCRIPT = [[
 set -u
 payload=$1/payload
@@ -135,7 +134,7 @@ function M.with_work(ports, on_done, body)
 		if finished then return end
 		finished = true
 		ports.remove_work(work)
-		if result == nil then ports.log("Statistics transfer refused: " .. tostring(reason) .. ".") end
+		if result == nil then ports.log("Backup refused: " .. tostring(reason) .. ".") end
 		on_done(result, reason)
 	end
 	body(work, finish)
@@ -205,7 +204,7 @@ end
 
 --- Drops the claim of an imported device.json on this computer.
 local function detach(ports, path)
-	local text = ports.read(path, File.MAX_HEADER_BYTES)
+	local text = ports.read(path, File.MAX_DEVICE_BYTES)
 	local called, device = pcall(ports.json.decode, text or "")
 	if not called or type(device) ~= "table" then return false end
 	local host = type(device.host_signature) == "string" and device.host_signature or ""

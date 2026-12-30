@@ -77,20 +77,6 @@ KL_TransferFiles_Discard(Path) {
 		LoggerDebug("Keystats", "No unfinished file to remove: {1}.", RTrim(Err.Message, "."))
 }
 
-; Whether two paths lead to one file.
-KL_TransferFiles_Same(PathA, PathB) {
-	Identities := []
-	for Path in [PathA, PathB] {
-		Handle := FileOpen(Path, "r")
-		try Snapshot := FSHandleSnapshot(Handle.Handle)
-		finally Handle.Close()
-		if !Snapshot["ok"]
-			throw Error("the identity of '" . Path . "' cannot be read")
-		Identities.Push(Snapshot["volume"] . ":" . Snapshot["index_high"] . ":" . Snapshot["index_low"])
-	}
-	return Identities[1] == Identities[2]
-}
-
 ; Runs the system's tar in a folder.
 ; @param Arguments {String} Fixed text and relative names of this module only.
 KL_TransferFiles_Tar(Folder, Arguments) {

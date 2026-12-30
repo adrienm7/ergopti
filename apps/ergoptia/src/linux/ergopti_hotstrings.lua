@@ -917,8 +917,11 @@ end
 --- that the successor claims (core/lifecycle/engine/driver_control.lua). The successor also
 --- inherits the live pause (core/lifecycle/engine/reload/restart_pause.lua): main() installs its
 --- script controller before any Reload trigger can fire.
+privacy_owners.restart = function(reason) return restart_daemon(reason, privacy_owners.script_actions.is_paused()) end
+-- A restored backup replaces the settings every module read when it started
+require("metrics.engine.transfer.host").set_restart(privacy_owners.restart)
 local perform_reload, reload_in_flight, abandon_reload = require("core.lifecycle.engine.reload.restart").new({ gestures = gestures,
-	restart = function(reason) return restart_daemon(reason, privacy_owners.script_actions.is_paused()) end,
+	restart = privacy_owners.restart,
 	cancel = function() return require("core.lifecycle.engine.reload.daemon_restart").cancel() end,
 	announce = announce_reload })
 privacy_owners.reload_in_flight = reload_in_flight
@@ -3707,7 +3710,7 @@ local function main()
 			restart_after_update = function() return restart_on_installed_release(script_actions.is_paused()) end,
 			-- The setup wizard writes config.toml, which every module reads when
 			-- it starts: the daemon restarts on it, as the other drivers reload.
-			restart = function(reason) return restart_daemon(reason, script_actions.is_paused()) end,
+			restart = privacy_owners.restart,
 			notify_restart_required = function()
 				if notifier and ok_i18n and i18n_mod then
 					notifier.send(i18n_mod.get("onboarding.done.restart_required"), {

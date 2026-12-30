@@ -32,9 +32,7 @@ local function with_stale_copy(sealing, body)
 			rows = { World.row(World.BEFORE, PURGED), World.row(World.LATER, KEPT) } }, { "copy" } } })
 		world.run({ device = "b", steps = { { "purge" } } })
 		function world.cache() return world.temporary .. "/cache-a/" .. world.ids.a .. "/db.sqlite" end
-		function world.copied()
-			return World.read(world.temporary .. "/cloud/metrics/by_device/" .. world.ids.a .. "/data.sql")
-		end
+		function world.copied() return World.copied(world, world.ids.a) end
 		helpers.assert_true(world.copied():find(PURGED, 1, true) ~= nil, "the copy holds the text before the purge")
 		body(world)
 	end)

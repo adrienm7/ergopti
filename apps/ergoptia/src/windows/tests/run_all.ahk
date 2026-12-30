@@ -1224,6 +1224,7 @@ global _AhkSubDir := ""
 #Include ../metrics/engine/transfer/transfer.ahk
 #Include ../settings/engine/backup/backup_file.ahk
 #Include ../settings/engine/backup/backup_job.ahk
+#Include ../settings/engine/backup/backup_commands.ahk
 #Include ../metrics/engine/transfer/backup.ahk
 #Include ../metrics/engine/journal/sql.ahk
 ; keystats_hotstring_log.ahk holds KL_LogHotstring — the one persisted row that

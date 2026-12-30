@@ -12474,13 +12474,13 @@
 						"name": "new",
 						"kind": "function",
 						"signature": "new(ports)",
-						"description": "Builds one driver's backup jobs.\n  cipher = { digest, random, aes_encrypt, aes_decrypt }: the ports of vault_keyring.lua,\n  old_openssl = boolean: whether this system may have an openssl without PBKDF2,\n  system = string, app_version = string, now = function() -> string: UTC, ISO 8601,\n  make_folder = function(path) -> boolean,\n  save_settings = function(folder) -> boolean, reason: copies them into a new folder,\n  restore_settings = function(folder, system) -> boolean, reason: from the system that made them,\n  words_ready = function() -> boolean, words = function() -> string|nil, reason: \"\" when none,\n  bring_words = function(text) -> table|nil, reason }",
+						"description": "Builds one driver's backup jobs.\n  keyring = function() -> the open vault_keyring instance or nil,\n  tool = function(name) -> string: a program of TOOLS as a shell word,\n  run = function(script, args, on_done(ok, stdout)): a /bin/sh child, its arguments apart,\n  work_folder = function() -> string|nil: a new folder no one else can read,\n  remove_work = function(path), write = function(path, text) -> boolean: a private file,\n  read = function(path, count) -> string|nil: its first bytes,\n  metrics_dir = function() -> string, json = { decode, encode }, log = function(message),\n  devices = function() -> { { id, folder, bytes } }, listed: false when the disk refused to list some,\n  cipher = function() -> { digest, random, aes_encrypt, aes_decrypt }: the ports of vault_keyring.lua,\n  old_openssl = boolean: whether this system may have an openssl without PBKDF2,\n  system = string, app_version = function() -> string, now = function() -> string: UTC, ISO 8601,\n  make_folder = function(path) -> boolean,\n  save_settings = function(folder) -> boolean, reason: copies them into a new folder,\n  restore_settings = function(folder, system) -> boolean, reason: from the system that made them,\n  words_ready = function() -> boolean, words = function() -> string|nil, reason: \"\" when none,\n  bring_words = function(text) -> table|nil, reason }",
 						"params": [
 							{
 								"name": "ports",
 								"type": "table",
 								"optional": false,
-								"description": "The ports of transfer_job.lua (its `log` included), and {"
+								"description": "{"
 							}
 						],
 						"returns": {
@@ -53918,9 +53918,9 @@
 		],
 		"tests": {
 			"js_checks": 1475,
-			"windows_ahk_files": 3901,
-			"macos_lua_files": 5651,
-			"linux_lua_files": 3409,
+			"windows_ahk_files": 3900,
+			"macos_lua_files": 5650,
+			"linux_lua_files": 3408,
 			"shared_lua_files": 4
 		}
 	},

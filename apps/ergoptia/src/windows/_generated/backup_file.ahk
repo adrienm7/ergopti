@@ -15,3 +15,7 @@ global BACKUP_PASSWORD_SHORTEST := 8
 global BACKUP_SETTINGS_FOLDER := "settings"
 global BACKUP_WORDS_NAME := "words.txt"
 global BACKUP_MAX_WORDS_BYTES := 67108864
+global BACKUP_REASONS_SAID := "short-password mismatch wrong-secret damaged not-a-backup newer words-not-ready"
+global BACKUP_SYSTEM_WINDOWS := "Windows"
+global BACKUP_SYSTEM_MACOS := "macOS"
+global BACKUP_SYSTEM_LINUX := "Linux"

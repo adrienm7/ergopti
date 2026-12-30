@@ -21,3 +21,4 @@ require("tests.lua.backup.backup_job_contract").register(helpers, {
 	decode_base64 = require("core.network.engine.openssl_cipher").decode_base64,
 })
 require("tests.lua.backup.backup_file_contract").register(helpers, vectors)
+require("tests.lua.backup.backup_commands_contract").register(helpers)

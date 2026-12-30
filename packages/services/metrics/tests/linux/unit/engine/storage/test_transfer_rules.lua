@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Statistics Transfer Rules (Linux)
 --- DESCRIPTION:
---- Replays the shared refusals of the statistics transfer, of the daily copy and
---- of the vault commands around them, with this driver's own AES.
+--- Replays the shared rules of the daily copy, of the vault commands and of the
+--- service that joins them, with this driver's own AES.
 --- The macOS suite runs the same cases.
 --- ==============================================================================
 

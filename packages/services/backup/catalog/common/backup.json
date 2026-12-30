@@ -1,5 +1,5 @@
 {
-	"_description": "The constants of the backup file (backup_file.lua), for the three computers. They are a format already on disk: a change needs a new version. A password chosen by a person is guessable, so its key costs far more rounds than the one of the random recovery code. Change this file, then run npm run gen.",
+	"_description": "The constants of the backup file (backup_file.lua), for the three computers. They are a format already on disk: a change needs a new version. A password chosen by a person is guessable, so its key costs far more rounds than the one of the random recovery code. `reasons.said` lists the refusals with a sentence of their own, dialog.backup.<reason>. Change this file, then run npm run gen.",
 	"file": {
 		"family": "ergopti-backup-v",
 		"version": 1,
@@ -17,5 +17,13 @@
 		"settings": "settings",
 		"words": "words.txt",
 		"max_words_bytes": 67108864
+	},
+	"reasons": {
+		"said": "short-password mismatch wrong-secret damaged not-a-backup newer words-not-ready"
+	},
+	"systems": {
+		"windows": "Windows",
+		"macos": "macOS",
+		"linux": "Linux"
 	}
 }
