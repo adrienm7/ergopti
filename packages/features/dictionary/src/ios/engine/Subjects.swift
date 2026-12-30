@@ -5,7 +5,7 @@
 /// of a language in context.toml; a language without them has pronouns alone.
 struct Subjects {
 	/// Joins the words that tell something together: « elle_est ».
-	private static let joined = Units("_".utf16)[0]
+	static let joined = Units("_".utf16)[0]
 	/// After an article that tells something only before a consonant.
 	private static let consonant = Units("+".utf16)[0]
 	/// The most words one of these names holds.

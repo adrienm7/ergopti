@@ -4065,6 +4065,22 @@
 			"languages": ["es"],
 			"keyboard": "qwerty",
 			"strength": "normal",
+			"before": "nadie más que tú puede",
+			"next": "hacerlo",
+			"answer": []
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
+			"before": "creo que tú puede",
+			"next": "hacerlo",
+			"answer": ["grammar", "puedes"]
+		},
+		{
+			"languages": ["es"],
+			"keyboard": "qwerty",
+			"strength": "normal",
 			"before": "tú y yo somos",
 			"next": "amigos",
 			"answer": []

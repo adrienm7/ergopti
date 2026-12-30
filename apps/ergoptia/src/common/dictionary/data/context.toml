@@ -533,8 +533,9 @@ agreed_forms = ["r res", "l les", "d des", "ón ones", "z ces", "y yes", "o a", 
 # Conjugation, as for French. « usted » takes the person of « él ».
 conjugation_persons = ["yo", "tú", "él ella usted", "nosotros nosotras", "ellos ellas ustedes"]
 conjugation_openers = []
-# « con ella », « tú y él son »: none of these is the subject.
-conjugation_not_after = ["a", "ante", "bajo", "con", "contra", "de", "desde", "en", "entre", "hacia", "hasta", "para", "por", "según", "sin", "sobre", "tras", "y", "e", "o", "u", "ni", "excepto", "salvo", "menos", "es", "era", "fue", "soy", "eres", "son", "sea", "fui", "fuiste", "hecho", "dicho"]
+# « con ella », « tú y él son », « nadie más que tú puede »: none of these is the subject. Two words before it
+# are joined by « _ ».
+conjugation_not_after = ["a", "ante", "bajo", "con", "contra", "de", "desde", "en", "entre", "hacia", "hasta", "para", "por", "según", "sin", "sobre", "tras", "y", "e", "o", "u", "ni", "excepto", "salvo", "menos", "es", "era", "fue", "soy", "eres", "son", "sea", "fui", "fuiste", "hecho", "dicho", "más_que", "menos_que"]
 conjugation_between = ["no", "me", "te", "se", "nos", "os", "lo", "la", "los", "las", "ya", "también", "tampoco", "siempre", "nunca", "aún", "todavía"]
 conjugation_elided = []
 conjugation_vowels = []

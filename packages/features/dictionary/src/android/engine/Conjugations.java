@@ -284,7 +284,7 @@ final class Conjugations {
 		boolean isNounNear = true;
 		for (int at = 0; at < REACH; at++) {
 			String word = context.back(at);
-			if (language.personOf(word) >= 0 && isSubject(language, vocabulary, word, context.back(at + 1))) return at;
+			if (language.personOf(word) >= 0 && isSubject(language, vocabulary, word, context.back(at + 1), context.back(at + 2))) return at;
 			if (language.between.contains(word)) {
 				isNounNear &= nouns.isBetween(vocabulary, word);
 				continue;
@@ -393,10 +393,16 @@ final class Conjugations {
 		return false;
 	}
 
-	/** Whether a word is the subject of what follows it, after this word (START at the start, « » when unknown). */
-	private boolean isSubject(Language language, Vocabulary vocabulary, String word, String before) {
+	/**
+	 * Whether a word is the subject of what follows it, after these two words (START at the start, « » when unknown):
+	 * « tú » is not in « más que tú puede ».
+	 */
+	private boolean isSubject(Language language, Vocabulary vocabulary, String word, String before, String further) {
 		if (language.openers.contains(word)) return before.equals(Context.START) || language.opensAfter.contains(before);
-		return before.isEmpty() || (!language.notAfter.contains(before) && !isVerb(language, vocabulary, before));
+		return before.isEmpty()
+			|| (!language.notAfter.contains(before)
+				&& !language.notAfter.contains(further + Subjects.JOINED + before)
+				&& !isVerb(language, vocabulary, before));
 	}
 
 	/** Whether a word is a form of a verb the lines know: « vas » in « vas-tu », « parles » in « parles-tu ». */

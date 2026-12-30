@@ -275,7 +275,11 @@ other after them: repaired 22.5 → 26.0 % on the 204 of the sentences kept here
 right words unchanged but one in 76,719, « Le parola di », a mistake of the text. « la » lets « o e a » end its noun
 (« la mano », « la notte »), so most of these stay as they were typed.
 
-Known to be wrong: Spanish « nadie más que tú puede » becomes « puedes », German « von dem verstehe » becomes « verstehen ».
+Known to be wrong: German « von dem verstehe » becomes « verstehen ».
+
+Spanish « más que » and « menos que » come before no subject (« nadie más que tú puede » stays): measured on
+2026-12-30, the person of a verb is repaired as before, 75.4 % of 126 here and 73.5 % of 456 aside, and one right word
+fewer is changed in the 46,143 kept aside (1.00 → 0.98 in 1,000).
 
 ## German
 
