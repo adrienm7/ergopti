@@ -160,25 +160,14 @@ public final class WordService {
 	public func place(_ keys: [KeyNeighbours.Key]) { engine.neighbours = KeyNeighbours(keys) }
 
 	private func context(_ before: String) -> Context {
-		Context(before: WordService.apart(before), signs: signs, letters: letters)
+		Context(before: before, signs: signs, letters: letters)
 	}
 
 	private static func units(_ text: some StringProtocol) -> Units { Units(text.utf16) }
 
-	/// As the dictionaries write it: « coeur ».
-	private static func apart(_ text: String) -> String {
-		text.replacing("œ", with: "oe").replacing("Œ", with: "Oe")
-	}
-
 	/// The word being typed at the end of a text, without « l’ » or « qu’ ».
 	public func word(_ before: String) -> String {
-		var left = context(before).typed.count
-		var word = before.unicodeScalars.suffix(0)
-		while left > 0 {
-			word = before.unicodeScalars.suffix(word.count + 1)
-			left -= word.first == "œ" || word.first == "Œ" ? 2 : 1
-		}
-		return String(word)
+		String(before.unicodeScalars.suffix(context(before).typed.count))
 	}
 
 	/// The language of the sentence that ends a text, for who writes several; nil when nothing tells it.
@@ -269,7 +258,7 @@ public final class WordService {
 		case .end: return Context.start
 		case .cut: return Context.break
 		case .word(let word):
-			guard let lower = letters.toLower(WordService.units(WordService.apart(word))), engine.knows(lower) else { return nil }
+			guard let lower = letters.toLower(WordService.units(word)), engine.knows(lower) else { return nil }
 			return lower
 		}
 	}
@@ -285,20 +274,19 @@ public final class WordService {
 			let made = engine.correct(context, next: next, strength, touches: fell.touches, strays: fell.strays)
 		else { return nil }
 		// A word left before its end is not a longer way to write a shorter one; the comma given back is no letter of it.
-		if made.text.utf16.count - (made.text.hasSuffix(",") ? 1 : 0) < context.typed.count {
-			let start = letters.toLower(context.typed).map(letters.fold) ?? []
-			let isBegun = engine.suggest(context, strength).contains {
-				(letters.toLower(WordService.units($0.text)).map(letters.fold) ?? []).starts(with: start)
-			}
-			if isBegun { return nil }
-		}
+		if made.text.utf16.count - (made.text.hasSuffix(",") ? 1 : 0) < context.typed.count,
+			let start = letters.toLower(context.typed).map(letters.fold),
+			engine.suggest(context, strength).contains(where: {
+				letters.toLower(WordService.units($0.text)).map(letters.fold)?.starts(with: start) == true
+			})
+		{ return nil }
 		let text = written(made.text, before)
 		return isAllowed(text) ? text : nil
 	}
 
 	/// A text with other letters at its end.
 	private static func ending(_ text: String, _ typed: Units, with meant: Units) -> String {
-		meant == typed ? text : String(decoding: Array(apart(text).utf16.dropLast(typed.count)) + meant, as: UTF16.self)
+		meant == typed ? text : String(decoding: Array(text.utf16.dropLast(typed.count)) + meant, as: UTF16.self)
 	}
 
 	/// What the word that ends a text should have been, now that the word after it is known; or nil.
@@ -325,7 +313,7 @@ public final class WordService {
 		guard !WordService.isJoined(typed), let next = told(next) else { return nil }
 		let letters = WordService.units(typed)
 		let touches = fingers.fell(letters).touches ?? fingers.fellBefore(letters).touches
-		return engine.mend(WordService.apart(before) + typed, next: next, strength, touches: touches)
+		return engine.mend(before + typed, next: next, strength, touches: touches)
 			.map { written($0.text, before + typed) }
 	}
 
@@ -360,7 +348,7 @@ public final class WordService {
 
 	/// Whether a language, or the user, has this word.
 	func knows(_ word: String) -> Bool {
-		letters.toLower(WordService.units(WordService.apart(word))).map(engine.knows) ?? false
+		letters.toLower(WordService.units(word)).map(engine.knows) ?? false
 	}
 
 	/// Whether two words differ by their accents alone.
