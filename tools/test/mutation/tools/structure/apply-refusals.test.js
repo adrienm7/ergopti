@@ -82,7 +82,7 @@ test('the check of the whole sequence says each step, then that it can run', (t)
 		run.stdout,
 		[
 			'step\tfeature\tmoves\trenames\trewrites\treview\trefused',
-			'S01\t_shared\t2\t0\t0\t0\t0',
+			'S01\tcommon\t2\t0\t0\t0\t0',
 			'S02\tcore\t1\t0\t0\t0\t0',
 			'S03\tcore/logger\t4\t0\t7\t0\t0',
 			'S04\tmodules\t1\t0\t0\t0\t0',

@@ -24,7 +24,7 @@ const lines = (run) => run.stdout.split('\n').filter(Boolean);
 
 test('the steps are listed with their size, with or without the option', (t) => {
 	const repo = plantDrivers(t);
-	const list = ['S01\t_shared\t2 move(s)', 'S02\tcore\t1 move(s)', 'S03\tcore/logger\t4 move(s)'];
+	const list = ['S01\tcommon\t2 move(s)', 'S02\tcore\t1 move(s)', 'S03\tcore/logger\t4 move(s)'];
 	assert.deepEqual(lines(repo.apply([])), list);
 	assert.deepEqual(lines(repo.apply(['--list'])), list);
 	assert.deepEqual(lines(repo.apply(['core/logger', '--list'])), list);
@@ -101,7 +101,7 @@ test('a step moves its files with what names them, and stages exactly that', (t)
 	assert.ok(!repo.has(at('windows/infra')) && repo.has(at('linux/infra/crypto.lua')));
 	repo.commit('step');
 	assert.deepEqual(lines(repo.apply(['--list'])), [
-		'S01\t_shared\t2 move(s)',
+		'S01\tcommon\t2 move(s)',
 		'S02\tcore\t1 move(s)'
 	]);
 });
