@@ -37,7 +37,7 @@ const TESTS = {
 };
 
 /** A lane over a script tracked twice, and what it printed. */
-async function withLane(tests, body) {
+async function withLane(tests, body, mutated = ['a/greet.ps1']) {
 	const files = { 'a/greet.ps1': SCRIPT, 'b/greet.ps1': SCRIPT, ...tests };
 	const made = repository(files);
 	const root = copyTree(made.source, path.join(made.base, 'w0'));
@@ -50,7 +50,7 @@ async function withLane(tests, body) {
 			files: Object.keys(files),
 			roots: [root],
 			tests: (file) => file.startsWith('tests/'),
-			mutated: ['a/greet.ps1'],
+			mutated,
 			each: async (items, job) => {
 				for (const item of items) await job(item, 0);
 			}
@@ -95,6 +95,20 @@ test('only the tests that reach a statement judge it, the quickest first', { ski
 		assert.equal(fs.existsSync(path.join(base, 'w0-reached')), false);
 	})
 );
+
+test('a test that reads one script still judges the others', { skip }, () => {
+	const other = `'other' | Out-Null\n`;
+	const reads = `. (Join-Path $PSScriptRoot '../a/greet.ps1')\nif ((Get-Greeting 'you') -cne 'hello') { exit 1 }\nif ((Get-Item (Join-Path $PSScriptRoot '../c/other.ps1')).Length -ne ${other.length}) { exit 1 }\n`;
+	return withLane(
+		{ 'c/other.ps1': other, 'tests/test_reads.ps1': reads },
+		({ lane, said }) => {
+			assert.deepEqual(said, []);
+			assert.deepEqual(lane.select(PATHS, mutantOf('-ceq', '-cne')), ['tests/test_reads.ps1']);
+			assert.deepEqual(lane.select(['c/other.ps1'], { statement: 0 }), []);
+		},
+		['a/greet.ps1', 'c/other.ps1']
+	);
+});
 
 test('a mutant is killed twice before it counts, in each copy, and then gone', { skip }, () =>
 	withLane({ 'tests/test_slow.ps1': TESTS['tests/test_slow.ps1'] }, async ({ lane, root }) => {
