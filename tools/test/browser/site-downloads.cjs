@@ -39,7 +39,13 @@ const VISITORS = Object.freeze([
 	['Android 15; Mobile; rv:140.0', ANDROID_LABEL, /download\/android$/],
 	['X11; Linux x86_64', ANDROID_LABEL, /download\/android$/, TABLET],
 	// Firefox on an Android tablet asks for the desktop site by itself, and says nothing of Android.
-	[LINUX, ANDROID_LABEL, /download\/android$/, {}, { hasTouch: true, isMobile: true }],
+	[
+		LINUX,
+		ANDROID_LABEL,
+		/download\/android$/,
+		{ maxTouchPoints: 5 },
+		{ hasTouch: true, isMobile: true }
+	],
 	[LINUX, ANDROID_LABEL, /download\/android$/, { platform: 'Linux aarch64', maxTouchPoints: 5 }],
 	[
 		LINUX,
