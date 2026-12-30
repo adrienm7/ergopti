@@ -32,6 +32,7 @@ const { parseArgs } = require('node:util');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
 const { readText, scannedFiles } = require('../lib/quality/literal-ratchet.cjs');
+const { EXPANDED } = require('../lib/path-literals/data.cjs');
 const { BY_EXTENSION } = require('../lib/path-literals/languages.cjs');
 const { rewrite } = require('../lib/path-literals/rewrite.cjs');
 const { EXEMPT_GLOBS, exemptFiles, find, findEvery } = require('../lib/path-literals/scope.cjs');
@@ -99,7 +100,13 @@ function main() {
 			apply: { type: 'boolean', default: false }
 		}
 	});
-	const repository = { find: findEvery, ids: repoPaths.ids, specifierOf };
+	const expanded = new Set(EXPANDED.map(repoPaths.expand));
+	const repository = {
+		find: findEvery,
+		ids: repoPaths.ids,
+		isExpanded: (rel) => expanded.has(rel),
+		specifierOf
+	};
 	const languages = {};
 	const reasons = {};
 	const kept = [];

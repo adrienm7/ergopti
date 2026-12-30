@@ -24,16 +24,19 @@
 const path = require('node:path');
 const javascript = require('./javascript.cjs');
 const { isWritten } = require('./hits.cjs');
+const { planData } = require('./data.cjs');
 const python = require('./python.cjs');
 const workflow = require('./workflow.cjs');
 const { BY_EXTENSION, STRING_READERS } = require('./languages.cjs');
 const { regionsOf } = require('./lexer.cjs');
+const { withLoader } = require('./loader.cjs');
 
 /**
  * What the rewriter knows of the repository.
  * @typedef {object} Repository
  * @property {(rel: string, text: string) => object[]} find The path literals of a text.
  * @property {Record<string, string>} ids Each path id and its folder.
+ * @property {(rel: string) => boolean} isExpanded Whether the reader of a data file expands ids.
  * @property {(rel: string) => string} specifierOf How a JavaScript file imports the paths
  *   module, or an empty text.
  */
@@ -42,25 +45,13 @@ const { regionsOf } = require('./lexer.cjs');
 const DIRECTIVE =
 	/shellcheck\s+(?:source|disable)|sourceMappingURL|@import|@source|\bimport\(|<reference|eslint-|#Include/;
 
-const HISTORY = /(?:#|\/\/|--|;)\s*move-folder: history(-begin|-end)?\s*$/;
-
-/** The offsets of the lines the folder mover leaves as written. */
-function historySpans(text) {
-	const spans = [];
-	let offset = 0;
-	let open = -1;
-	for (const line of text.split('\n')) {
-		const mark = HISTORY.exec(line);
-		const end = offset + line.length + 1;
-		if (mark?.[1] === '-begin') open = offset;
-		else if (mark?.[1] === '-end') {
-			spans.push([open, end]);
-			open = -1;
-		} else if (mark && open < 0) spans.push([offset, end]);
-		offset = end;
-	}
-	return spans;
-}
+/** The file shellcheck would follow: once the line below reads a variable, it cannot. */
+const SHELLCHECK_SOURCE = /^\s*# shellcheck source=\S+/;
+const unfollowed = (text, hit, directive) => {
+	const line = text.lastIndexOf('\n', hit.index) + 1;
+	const value = directive.indexOf('=') + 1;
+	return { start: line + value, end: line + directive.length, text: '/dev/null' };
+};
 
 /** The ids and their folders, the deepest first. */
 const placesOf = (ids) => Object.entries(ids).sort((a, b) => b[1].length - a[1].length);
@@ -89,14 +80,21 @@ const actionOf = (ids) => `${ids.github}/actions/${workflow.ACTION_NAME}`;
 /** Whether a name ends at a place; the period that closes a sentence is not part of it. */
 const endsAt = (text, index) => !/^(?:[\w-]|\.\w)/.test(text.slice(index, index + 2));
 
-/** Names the deepest id a slash path stands on: the finder stops at a folder a file follows. */
+/** The text a folder has at a place, in the spelling of the hit, or null. */
+function spelledAt(hit, text, folder) {
+	if (isWritten(hit)) return text.startsWith(folder, hit.index) ? folder : null;
+	if (hit.kind !== 'backslash') return null;
+	const joint = hit.match.includes('\\\\') ? '\\\\' : '\\';
+	const spelled = folder.split('/').join(joint);
+	return text.startsWith(spelled, hit.index) ? spelled : null;
+}
+
+/** Names the deepest id a path stands on: the finder stops at a folder a file follows. */
 function named(hit, text, places) {
-	const deepest =
-		isWritten(hit) &&
-		places.find(
-			([, folder]) => text.startsWith(folder, hit.index) && endsAt(text, hit.index + folder.length)
-		);
-	if (deepest) return { ...hit, id: deepest[0], match: deepest[1] };
+	for (const [id, folder] of places) {
+		const match = spelledAt(hit, text, folder);
+		if (match && endsAt(text, hit.index + match.length)) return { ...hit, id, match };
+	}
 	return { ...hit, id: places.find(([, folder]) => folder === folderOf(hit))?.[0] };
 }
 
@@ -129,7 +127,9 @@ function planComments(rel, text, hits, regions) {
 		const region = regions.find((r) => r.start <= hit.index && hit.index < r.end);
 		const lineEnd = `${text}\n`.indexOf('\n', hit.index);
 		const line = text.slice(text.lastIndexOf('\n', hit.index) + 1, lineEnd);
-		if (DIRECTIVE.test(line)) left.push({ hit, reason: 'a comment a program reads' });
+		const checked = SHELLCHECK_SOURCE.exec(line);
+		if (checked) edits.push(unfollowed(text, hit, checked[0]));
+		else if (DIRECTIVE.test(line)) left.push({ hit, reason: 'a comment a program reads' });
 		else if (!hit.id)
 			left.push({
 				hit,
@@ -147,6 +147,8 @@ function planComments(rel, text, hits, regions) {
 	return { edits, left, done: edits.length };
 }
 
+const UNLOADED = 'the file does not load its path reader before this line';
+
 /** Plans the strings of the languages read by regions. */
 function planStrings(rel, text, hits, regions, language) {
 	const edits = [];
@@ -161,13 +163,37 @@ function planStrings(rel, text, hits, regions, language) {
 			: !reader
 				? `no path reader for a ${language} text`
 				: !reader.ready(text, hit.index, rel)
-					? 'the file does not load its path reader before this line'
+					? UNLOADED
 					: null;
 		const edit = reason ? null : reader.edit(hit, region, text);
 		if (edit) edits.push(edit);
 		else left.push({ hit, reason: reason ?? 'a string that cannot hold the reader' });
 	}
 	return { edits, left, done: edits.length };
+}
+
+/** How each language with rules of its own plans its code; the others go by their strings. */
+const CODE_PLANS = {
+	javascript: ({ rel, text }, code, { ids, specifierOf }) =>
+		javascript.planCode({ rel, text, specifier: specifierOf(rel) }, code, templater(ids)),
+	python: ({ rel, text, regions }, code, { ids }) =>
+		python.planCode({ rel, text, toolsRoot: ids.tools }, code, regions),
+	yaml: ({ text }, code, { ids }) => workflow.planCode({ text, action: actionOf(ids) }, code)
+};
+
+/** Plans the comments and the code of a source. */
+function planSource({ rel, text, language, isExpanded }, hits, repository) {
+	const regions = regionsFor(text, language);
+	const isComment = (hit) =>
+		regions.some((r) => r.type === 'comment' && r.start <= hit.index && hit.index < r.end);
+	const code = hits.filter((hit) => !isComment(hit));
+	const plans = [planComments(rel, text, hits.filter(isComment), regions)];
+	if (!code.length) return plans;
+	const planCode = CODE_PLANS[language];
+	if (planCode) plans.push(planCode({ rel, text, regions }, code, repository));
+	else if (isExpanded) plans.push(planData({ text, isExpanded }, code));
+	else plans.push(planStrings(rel, text, code, regions, language));
+	return plans;
 }
 
 /**
@@ -178,46 +204,34 @@ function planStrings(rel, text, hits, regions, language) {
  * @returns {{text: string, done: number, left: {hit: object, reason: string}[]}}
  */
 function rewrite(rel, text, repository) {
-	const { find, ids, specifierOf } = repository;
-	const places = placesOf(ids);
-	const history = historySpans(text);
-	const left = [];
-	const hits = [];
-	for (const hit of find(rel, text)) {
-		if (history.some(([start, end]) => start <= hit.index && hit.index < end))
-			left.push({ hit, reason: 'marked as history' });
-		else hits.push(named(hit, text, places));
-	}
 	const language = BY_EXTENSION[path.posix.extname(rel)] ?? BY_EXTENSION[path.posix.basename(rel)];
+	const first = rewriteAs(rel, text, language, repository);
+	if (!first.left.some(({ reason }) => reason === UNLOADED)) return first;
+	const loaded = withLoader({ rel, text, language }, repository.ids);
+	return loaded === text ? first : rewriteAs(rel, loaded, language, repository);
+}
+
+/** Rewrites one file in its language, with the readers it loads. */
+function rewriteAs(rel, text, language, repository) {
+	const { ids } = repository;
+	// A one-segment root before a backslash is found by two patterns: one place, one edit.
+	const find = (each) =>
+		repository.find(rel, each).filter((hit, i, all) => hit.index !== all[i + 1]?.index);
+	const places = placesOf(ids);
+	const left = [];
+	const hits = find(text).map((hit) => named(hit, text, places));
 	if (!hits.length) return { text, done: 0, left };
-	if (!language) {
-		for (const hit of hits)
-			left.push({ hit, reason: 'data: its reader must expand the ids first' });
-		return { text, done: 0, left };
-	}
-	const regions = regionsFor(text, language);
-	const inComment = (hit) =>
-		regions.some((r) => r.type === 'comment' && r.start <= hit.index && hit.index < r.end);
-	const comments = hits.filter(inComment);
-	const code = hits.filter((hit) => !comments.includes(hit));
-	const plans = [planComments(rel, text, comments, regions)];
-	if (code.length)
-		plans.push(
-			language === 'javascript'
-				? javascript.planCode({ rel, text, specifier: specifierOf(rel) }, code, templater(ids))
-				: language === 'python'
-					? python.planCode({ rel, text, toolsRoot: ids.tools }, code, regions)
-					: language === 'yaml'
-						? workflow.planCode({ text, action: actionOf(ids) }, code)
-						: planStrings(rel, text, code, regions, language)
-		);
+	const isExpanded = repository.isExpanded(rel);
+	const plans = language
+		? planSource({ rel, text, language, isExpanded }, hits, repository)
+		: [planData({ text, isExpanded }, hits)];
 	const out = apply(
 		text,
 		plans.flatMap((plan) => plan.edits)
 	);
 	const done = plans.reduce((sum, plan) => sum + plan.done, 0);
 	for (const plan of plans) left.push(...plan.left);
-	const remaining = find(rel, out).length;
+	const remaining = find(out).length;
 	if (remaining > left.length)
 		throw new Error(`${rel}: ${remaining} literals remain where ${left.length} were left`);
 	if (language === 'javascript') javascript.parse(out);

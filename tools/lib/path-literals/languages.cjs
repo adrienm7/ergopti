@@ -9,9 +9,9 @@
  * up to the reader.
  *
  * FEATURES & RATIONALE:
- * 1. A file must already load its reader before the literal: how a script finds
- *    its repository is a decision of that script, so a file without it is left
- *    with that reason, never given a guess.
+ * 1. A file must load its reader before the literal. loader.cjs adds the load to
+ *    a shell or PowerShell tool; how any other script finds its repository is a
+ *    decision of that script, so it is left with that reason, never a guess.
  * 2. Java, Go, C and the style sheets have no string to rewrite today: their
  *    comments are rewritten and a string would be reported.
  * ==============================================================================

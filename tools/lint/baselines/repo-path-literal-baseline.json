@@ -1,12 +1,12 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2150,
-		"total": 9448,
-		"slash": 8052,
+		"files": 2118,
+		"total": 8987,
+		"slash": 7592,
 		"hop": 908,
 		"piecewise": 449,
-		"backslash": 39
+		"backslash": 38
 	},
 	"files": {
 		".gitattributes": {
@@ -207,9 +207,6 @@
 		"apps/ergoptia/src/_shared/tests/corpus/layout_analysis/analyser_vectors.json": {
 			"slash": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json": {
-			"slash": 2
-		},
 		"apps/ergoptia/src/_shared/tests/corpus/layout_analysis/metric_vectors.json": {
 			"slash": 2
 		},
@@ -265,21 +262,6 @@
 			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/tests/corpus/logger/parity_vectors.json": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/_shared/tests/corpus/menus/macos_native_root_order.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/tests/corpus/menus/shortcut_presentation_frames.json": {
-			"slash": 6
-		},
-		"apps/ergoptia/src/_shared/tests/corpus/menus/startup_bootstrap_captions.json": {
-			"slash": 21
-		},
-		"apps/ergoptia/src/_shared/tests/corpus/menus/windows_agent_fixed_captions_original.json": {
-			"slash": 2
-		},
-		"apps/ergoptia/src/_shared/tests/corpus/native_presentations/original_captions.json": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/_shared/tests/corpus/personal_info/mask_vectors.json": {
@@ -555,21 +537,6 @@
 			"slash": 2
 		},
 		"apps/ergoptia/src/linux/tests/hardware/desktop/lib/session.sh": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/receipts/linux_dev_mode.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/receipts/take_note.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/receipts/wayland_desktop_changes.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/receipts/wayland_focus_lswt.txt": {
-			"slash": 1
-		},
-		"apps/ergoptia/src/linux/tests/hardware/desktop/receipts/wpm_ordering.txt": {
 			"slash": 1
 		},
 		"apps/ergoptia/src/linux/tests/hardware/desktop/run_linux_dev_mode.sh": {
@@ -871,12 +838,6 @@
 		},
 		"apps/ergoptia/src/macos/tests/e2e/boot/world.lua": {
 			"slash": 2
-		},
-		"apps/ergoptia/src/macos/tests/fixtures/hf_window_title_original_presentation.json": {
-			"slash": 21
-		},
-		"apps/ergoptia/src/macos/tests/fixtures/layouts/keyboard_slot_selection_original_presentation.json": {
-			"slash": 3
 		},
 		"apps/ergoptia/src/macos/tests/meta/architecture/test_log_paths_single_resolver.lua": {
 			"slash": 1
@@ -1418,14 +1379,8 @@
 		"packages/analysis/analyzer/catalog/common/corpora.json": {
 			"slash": 2
 		},
-		"packages/analysis/analyzer/catalog/common/keycraft_reference.json": {
-			"slash": 1
-		},
 		"packages/analysis/analyzer/catalog/common/layout_credits.json": {
-			"slash": 5
-		},
-		"packages/analysis/analyzer/catalog/common/layout_library.json": {
-			"slash": 89
+			"slash": 2
 		},
 		"packages/analysis/analyzer/catalog/common/score_weights.json": {
 			"slash": 4
@@ -1913,9 +1868,6 @@
 		"packages/layout/layouts/catalog/common/ergopti/sources/ergopti.toml": {
 			"slash": 3
 		},
-		"packages/layout/layouts/catalog/common/index.json": {
-			"slash": 1
-		},
 		"packages/layout/layouts/src/common/data/defaults.json": {
 			"slash": 6
 		},
@@ -2032,9 +1984,6 @@
 		},
 		"packages/services/ai/catalog/common/inference.json": {
 			"slash": 1
-		},
-		"packages/services/ai/catalog/common/local_servers.json": {
-			"slash": 15
 		},
 		"packages/services/ai/catalog/common/managed_ollama_runtime.json": {
 			"slash": 28
@@ -2571,7 +2520,7 @@
 			"slash": 17
 		},
 		"tools/build/build-layouts-index.cjs": {
-			"slash": 4
+			"slash": 3
 		},
 		"tools/build/build-linux-appimage.sh": {
 			"hop": 1,
@@ -2641,7 +2590,6 @@
 			"slash": 2
 		},
 		"tools/build/build_windows_script_assemblies.ps1": {
-			"backslash": 1,
 			"slash": 3
 		},
 		"tools/build/check-appimage-update.cjs": {
@@ -2745,10 +2693,10 @@
 		},
 		"tools/build/import-kalamine-layouts.cjs": {
 			"hop": 1,
-			"slash": 8
+			"slash": 6
 		},
 		"tools/build/import-keycraft-layouts.cjs": {
-			"slash": 5
+			"slash": 4
 		},
 		"tools/build/import-kla-layouts.cjs": {
 			"slash": 4
@@ -3417,30 +3365,6 @@
 		"tools/diagnostics/apple_shortcuts_probe/test_probe.py": {
 			"slash": 1
 		},
-		"tools/diagnostics/fixtures/number-row-current-network/historical-http2-source-approvals.json.raw": {
-			"slash": 2
-		},
-		"tools/diagnostics/fixtures/number-row-current-network/http-source-approvals.json.raw": {
-			"slash": 4
-		},
-		"tools/diagnostics/fixtures/number-row-current-test/build-inputs.json.raw": {
-			"slash": 145
-		},
-		"tools/diagnostics/fixtures/number-row-current-test/source-input-review.json.raw": {
-			"slash": 12
-		},
-		"tools/diagnostics/fixtures/number-row-current-test/test-source-approval.json.raw": {
-			"slash": 1
-		},
-		"tools/diagnostics/fixtures/number-row-current-test/test-source-review.json.raw": {
-			"slash": 2
-		},
-		"tools/diagnostics/fixtures/number-row-native-causal/g5-source-approvals.json.raw": {
-			"slash": 2
-		},
-		"tools/diagnostics/fixtures/number-row-native-causal/projection-manifest.original-c15.json.raw": {
-			"slash": 102
-		},
 		"tools/diagnostics/generate_number_row_source_composition.py": {
 			"slash": 6
 		},
@@ -4050,18 +3974,6 @@
 		"tools/test/fixtures/linux-nix-installed-runtime.lua": {
 			"slash": 1
 		},
-		"tools/test/fixtures/linux-pre-move-ownership/v1.0.10-dev.175/ownership.sh.frozen": {
-			"slash": 1
-		},
-		"tools/test/fixtures/linux-pre-move-ownership/v1.0.10-dev.175/ownership_schema.sh.frozen": {
-			"slash": 1
-		},
-		"tools/test/fixtures/linux-pre-move-ownership/v1.0.9/ownership.sh.frozen": {
-			"slash": 1
-		},
-		"tools/test/fixtures/linux-pre-move-ownership/v1.0.9/ownership_schema.sh.frozen": {
-			"slash": 1
-		},
 		"tools/test/fixtures/macos-cold-bootstrap-receipt.cjs": {
 			"slash": 4
 		},
@@ -4128,9 +4040,6 @@
 		},
 		"tools/test/install-ci-kana-layout.ps1": {
 			"hop": 1
-		},
-		"tools/test/launcher-sleep-literal-baseline.json": {
-			"slash": 1
 		},
 		"tools/test/lib/ahk-local-same-as-global.cjs": {
 			"slash": 3
@@ -4228,9 +4137,6 @@
 		},
 		"tools/test/lib/windows-real-ollama.cjs": {
 			"slash": 2
-		},
-		"tools/test/limit-literal-baseline.json": {
-			"slash": 1
 		},
 		"tools/test/linux-ci-evidence.cjs": {
 			"slash": 1
@@ -4876,8 +4782,7 @@
 			"slash": 1
 		},
 		"tools/test/test-compiled-save-upgrade.cjs": {
-			"hop": 1,
-			"slash": 2
+			"hop": 1
 		},
 		"tools/test/test-config-cleanup-page.cjs": {
 			"hop": 1
@@ -5047,7 +4952,7 @@
 		"tools/test/test-fast-timer-inventory.cjs": {
 			"hop": 1,
 			"piecewise": 3,
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/test-feature-family-rule.cjs": {
 			"slash": 1
@@ -5427,7 +5332,7 @@
 		},
 		"tools/test/test-launcher-sleep-registry.cjs": {
 			"hop": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/test/test-layer-actions-vocabulary.cjs": {
 			"hop": 1,
@@ -5443,7 +5348,7 @@
 			"slash": 1
 		},
 		"tools/test/test-layout-analysis-engine.cjs": {
-			"slash": 8
+			"slash": 6
 		},
 		"tools/test/test-layout-analysis-views.cjs": {
 			"slash": 1
@@ -6830,7 +6735,7 @@
 		"tools/test/test-timings-registry-liveness.cjs": {
 			"hop": 1,
 			"piecewise": 1,
-			"slash": 4
+			"slash": 3
 		},
 		"tools/test/test-token-prompt-focus.cjs": {
 			"hop": 2
@@ -7184,9 +7089,6 @@
 		},
 		"tools/test/test_windows_key_combination_source_roster.py": {
 			"slash": 21
-		},
-		"tools/test/timer-literal-baseline.json": {
-			"slash": 1
 		},
 		"tools/test/validate-ahk-e2e-manifest.cjs": {
 			"hop": 1

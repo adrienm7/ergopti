@@ -16,6 +16,7 @@ const path = require('node:path');
 const repoPaths = require('../repo-paths.cjs');
 const { allOutputs } = require('../../build/generators.cjs');
 const { makeFinder, manifestValues } = require('./hits.cjs');
+const { withoutHistory } = require('./history.cjs');
 
 const { manifest, ids, rel } = repoPaths;
 const BASELINE_REL = rel('tools.lint', 'baselines/repo-path-literal-baseline.json');
@@ -50,13 +51,15 @@ const EXEMPT_GLOBS = Object.freeze([
 /** What no rule reads: the baseline itself and every generated file. */
 const exemptFiles = () => [BASELINE_REL, ...allOutputs()];
 
-const finder = (options) =>
-	makeFinder(
+const finder = (options) => {
+	const find = makeFinder(
 		manifestValues(manifest, ids),
 		Object.keys(manifest.roots).map((id) => ids[id]),
 		manifest.independent_projects,
 		options
 	);
+	return (rel, text) => find(rel, withoutHistory(rel, text));
+};
 
 /** Finds the literal repository paths of one file, as the ratchet counts them. */
 const find = finder();
