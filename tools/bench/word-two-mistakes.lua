@@ -1,4 +1,4 @@
---- tools/bench/word-two-mistakes.lua
+-- tools/bench/word-two-mistakes.lua
 
 --- ==============================================================================
 --- MODULE: Two Mistakes In A Word, Timed Replay

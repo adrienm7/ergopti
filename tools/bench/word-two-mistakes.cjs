@@ -220,4 +220,4 @@ function main() {
 
 if (require.main === module) main();
 
-module.exports = { figuresOf, PACED, questions, round, treeOf, TIMED_REPLAY };
+module.exports = { figuresOf, PACED, questions, round, treeOf };
