@@ -620,11 +620,6 @@
 				"KLR cache cadence: invalid timestamp and publication (klr-cache-save-cadence)": "rename-by-handle",
 				"KLR cache cadence: refused timestamp and publication (klr-cache-save-cadence)": "rename-by-handle"
 			},
-			"test_klr_ledger_listing_failure.ahk": {
-				"KLR listing: cache refusal preserves the disk image (klr-ledger-listing-failure)": "access-control",
-				"KLR listing: cold reader refuses native access denial (klr-ledger-listing-failure)": "access-control",
-				"KLR listing: warm reader refuses native access denial (klr-ledger-listing-failure)": "access-control"
-			},
 			"test_klr_ledger_read_refusal.ahk": {
 				"KLR reader: native byte-lock refusal cannot become EOF cold=0 (klr-ledger-read-refusal)": "file-locks",
 				"KLR reader: native byte-lock refusal cannot become EOF cold=1 (klr-ledger-read-refusal)": "file-locks"
