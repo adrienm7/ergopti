@@ -141,6 +141,7 @@ file	line	state	operator	original	replacement
 {ergoptia.shared}/dictionary/engine/words/data/inflate.lua	50	survived	number	14	15
 {ergoptia.shared}/dictionary/engine/words/data/inflate.lua	50	survived	number	1	2
 {ergoptia.shared}/dictionary/engine/words/data/inflate.lua	50	survived	number	15	16
+{ergoptia.shared}/dictionary/engine/words/data/inflate.lua	52	survived	statement	error("inflate: " .. why, 0)	do end
 {ergoptia.shared}/dictionary/engine/words/data/inflate.lua	52	survived	string	"inflate: "	""
 {ergoptia.shared}/dictionary/engine/words/data/inflate.lua	52	survived	number	0	1
 {ergoptia.shared}/dictionary/engine/words/data/inflate.lua	62	survived	comparison	<	<=

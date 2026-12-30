@@ -17,22 +17,26 @@ rest: `linux/settings/**`, `{linux,macos,_shared}/{onboarding,apps,dictionary}/*
 and `packages/services/i18n/src/**`. A package file and its mounted driver copy are
 one mutant, judged once.
 
-## State on 29 December
+## State on 30 December: finished
 
-- 43628 mutants, every one run on the current sources in 60 runs.
-- Outside `_shared/dictionary/engine/words`, no mutant is left open: each one is
-  killed by a test or listed as equivalent with a reason of its own. The survivors
-  and uncovered mutants of those 60 runs were replayed by hand on the two systems
-  against the tests added for them.
-- Each equivalent entry names one mutant; none covers several places
-  (`broad-equivalents.cjs` prints nothing). A second reader tried to refute every
-  entry added or split.
-- **Under way:** one more run of all 60 parts with `--check-equivalents`, on the
-  final tests and configuration. Until it is written here, the 100 % outside
-  `words` rests on the hand replays above for the parts whose tests changed after
-  their run: `file_inverse`, `scope/owner`, `legacy_folder_migration_core`,
-  `unused_keys`, `scalar_value_rules`, `menu/paths`, `script_config_authority`,
-  `migrate`, the dictionary and `i18n`.
+The latest run of each part, with `--check-equivalents`, over the list of the repaired
+tool (`mutation/tools-maintainer-mutation-fin`, the statements it used to leave out
+included). The parts were judged one after the other up to `7492b8d349`; no source
+changed after its part was judged:
+
+| Part                           | Mutants | Killed | Timeout | Equivalent | Do not load | Survive | Reached by no Lua test |
+| ------------------------------ | ------- | ------ | ------- | ---------- | ----------- | ------- | ---------------------- |
+| Everything but the word engine | 37265   | 36657  | 42      | 560        | 6           | 0       | 0                      |
+| The word engine (next section) | 6476    | 168    | 0       | 0          | 0           | 543     | 5765                   |
+| Whole lot, 157 files           | 43741   | 36825  | 42      | 560        | 6           | 543     | 5765                   |
+
+- Outside `_shared/dictionary/engine/words` the score is 100 %: each mutant is killed
+  by a test or listed as equivalent with a reason of its own. `packed.lua`, the one
+  file of `words` that stays in Lua, is in the first row.
+- Each of the 560 equivalent entries names one mutant (`broad-equivalents.cjs` prints
+  nothing), a second reader tried to refute every entry added or split, and no test
+  of the two suites kills one.
+- The generated data tables and the Encryptor are not in these figures.
 
 ## The word engine
 
@@ -43,8 +47,8 @@ are measured and left:
 
 | Files                                          | Mutants | Killed | Survive | Reached by no Lua test |
 | ---------------------------------------------- | ------- | ------ | ------- | ---------------------- |
-| `words/data/inflate.lua`                       | 710     | 168    | 542     | 0                      |
-| the 22 other files of `words` but `packed.lua` | 5762    | 0      | 0       | 5762                   |
+| `words/data/inflate.lua`                       | 711     | 168    | 543     | 0                      |
+| the 22 other files of `words` but `packed.lua` | 5765    | 0      | 0       | 5765                   |
 
 The figures do not say the engine is untested: `test-word-context.cjs` and
 `test-word-engine-host.cjs` replay the phones' cases through it on Lua 5.4 and
@@ -67,6 +71,14 @@ of `inflate.lua`; every mutant of the other files is open.
 - A Windows AHK run can leave `.ergopti_native_retirement_child_*.ahk` in
   `apps/ergoptia/src/windows/tests`; `check-scans` then fails. Delete them.
 - The verdict cache is not pushed.
+- **The workers of the tool share one `/tmp`.** A test that names its scratch file from
+  the clock, or with a fixed name, loses it to the same test in another worker; the
+  failure counts as a kill, and a survivor stays hidden. Two were found this way.
+  Every part whose tests could collide was judged again with a `TMPDIR` for each
+  worker, set by a preload outside the repository; the tool should do it itself in `launch()` of `tools/mutation/lua-lane.cjs`. The tests of
+  this lot now ask `tests.lua.core.scratch_path` for their names.
+- A sort compares an element with itself: `<` turned into `<=` in a comparator is
+  never equivalent on the ground that two keys never match.
 
 ## Product work left
 
