@@ -20,7 +20,7 @@ import test from 'node:test';
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import sandboxes from '../../../../mutation/sandbox.cjs';
 
-const { openFolders, openSandboxes, removeTree, treeFiles, twins } = sandboxes;
+const { openFolders, openSandboxes, removeTree, treeFiles, twins, withTemporary } = sandboxes;
 const ROOT = repoPaths.REPO_ROOT;
 const posix = process.platform === 'win32' && 'POSIX modes and links';
 const TOOLS = repoPaths.rel('tools');
@@ -125,6 +125,26 @@ test('a copy that cannot be removed is told, not thrown', { skip: posix }, () =>
 		assert.match(said[0], /^The sandboxes stay in .*: \S+/);
 		assert.ok(said[0].includes(kept));
 	});
+});
+
+test('temporary files that cannot be removed are told, and the run keeps its answer', async () => {
+	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-sandbox-'));
+	const [remove, warn, said] = [fs.rmSync, console.warn, []];
+	try {
+		console.warn = (text) => said.push(text);
+		const answer = await withTemporary(base, async ({ TMPDIR }) => {
+			// A child of the run may still write there while it is removed.
+			fs.rmSync = () => {
+				throw Object.assign(new Error('not empty'), { code: 'ENOTEMPTY' });
+			};
+			return TMPDIR;
+		});
+		assert.equal(path.dirname(answer), base);
+		assert.deepEqual(said, [`The temporary files of a run stay in ${answer}: not empty`]);
+	} finally {
+		[fs.rmSync, console.warn] = [remove, warn];
+		fs.rmSync(base, { recursive: true, force: true });
+	}
 });
 
 test('closed folders get their owner back, other bits and files untouched', { skip: posix }, () => {

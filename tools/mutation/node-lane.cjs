@@ -65,8 +65,7 @@ class NodeLane {
 		this.unrun = new Map();
 		this.passed = new Map();
 		this.kills = new Map();
-		// Read by run.cjs: a kept kill of an earlier tool was not.
-		this.confirms = true;
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
 		this.confirmations = new Confirmations();
 	}
 

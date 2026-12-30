@@ -86,6 +86,15 @@ test('a check that fails once and then passes kills nothing', { skip }, () =>
 	})
 );
 
+test('a failure is confirmed in a clean copy', { skip }, () => {
+	const spoiled = `[ -e left ] && exit 0\n${RUNS.trim()} || { : >left; exit 1; }\n`;
+	return withLane({ 'checks/test-left.sh': spoiled }, async ({ lane, root }) => {
+		const checks = ['checks/test-left.sh'];
+		const { state } = await judge(lane, root, 'exit 1\n', checks);
+		assert.equal(state, 'killed', 'what the first run left did not hide the mutant');
+	});
+});
+
 test('the time a check may take grows with its own, never below the floor', { skip }, () =>
 	withLane(
 		{ 'checks/test-run.sh': `sleep 1\n${RUNS}` },

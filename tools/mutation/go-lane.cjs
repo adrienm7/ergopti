@@ -163,8 +163,7 @@ class GoLane {
 	constructor({ tests, root = REPO_ROOT }) {
 		this.base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-go-mutation-'));
 		Object.assign(this, { root, accepts: tests, tests: new Map(), packages: new Map() });
-		// Read by run.cjs: a kept kill of an earlier tool was not.
-		this.confirms = true;
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
 		this.confirmations = new Confirmations();
 		this.end = () => {
 			this.wine?.close();

@@ -235,8 +235,7 @@ class LuaLane {
 		this.coverage = new Map();
 		this.tokens = new Map();
 		this.order = new KillOrder();
-		// Read by run.cjs: a kept kill of an earlier tool was not.
-		this.confirms = true;
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
 		this.confirmations = new Confirmations();
 	}
 

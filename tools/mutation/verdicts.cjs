@@ -63,7 +63,7 @@ function doubtful({ state, tests, confirmed }, unsteady) {
 function pending(name, lane, mutants, cache, rejudgeUnnamed = false, unsteady = null) {
 	const todo = [];
 	const unnamed = rejudgeUnnamed && lane.namesKillers;
-	const unproven = unsteady && lane.confirms;
+	const unproven = unsteady && lane.confirmations;
 	/** Whether the run was asked to judge a kept verdict again. */
 	const asked = (known, killStateOf) =>
 		(unnamed && unconfirmed(known, killStateOf)) || (unproven && doubtful(known, unsteady));
@@ -81,7 +81,7 @@ function pending(name, lane, mutants, cache, rejudgeUnnamed = false, unsteady = 
 				tests,
 				kept: true,
 				killer: known.killer,
-				alleged: Boolean(lane.confirms) && DEAD.includes(known.state) && !known.confirmed
+				alleged: Boolean(lane.confirmations) && DEAD.includes(known.state) && !known.confirmed
 			});
 		else if (tests.length > 0) todo.push({ mutant, tests, id });
 		else mutant.state = mutant.state || 'uncovered';
