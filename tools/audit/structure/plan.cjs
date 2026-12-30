@@ -426,17 +426,7 @@ function luaModuleName(treeRel, target = false) {
 
 /** Every tracked text file of the repository, outside the never-rewritten set. */
 function textFiles() {
-	return Census.trackedFiles(ROOT).length
-		? require('node:child_process')
-				.execFileSync('git', ['ls-files', '-z'], {
-					cwd: ROOT,
-					encoding: 'utf8',
-					maxBuffer: 64 * 1024 * 1024
-				})
-				.split('\0')
-				.filter(Boolean)
-				.filter((f) => !BINARY.test(f) && !neverRewritten(f))
-		: [];
+	return TRACKED.filter((f) => !BINARY.test(f) && !neverRewritten(f));
 }
 
 /** The category a referencing file falls in, which decides its gate. */
@@ -464,10 +454,10 @@ function resolvePathToken(
 	file,
 	inTree,
 	byRepoPath,
-	sharedArgument = false,
-	folders = null,
-	toolDriver = null,
-	entryScript = false
+	sharedArgument,
+	folders,
+	toolDriver,
+	entryScript
 ) {
 	// //go:build or a // comment: a comment marker, never a path the plan
 	// moves (file:///A.app/… is a path, after its empty authority).
@@ -478,11 +468,11 @@ function resolvePathToken(
 	// Paths.shared("modules/hotstrings"): the argument is relative to _shared,
 	// whatever the driver's own tree holds under the same name.
 	// The root itself (SHARED .. "/lua") is the root switch's.
-	if (sharedArgument && !token.startsWith(PREFIX) && token.replace(/^\//, '') !== 'lua')
+	if (sharedArgument && !token.startsWith(PREFIX) && !/^\/?lua$/.test(token))
 		candidates.push({
 			form: 'shared',
 			lead: '',
-			abs: path.posix.normalize(`${PREFIX}_shared/${token.replace(/^\//, '')}`)
+			abs: path.posix.normalize(`${PREFIX}_shared/${token}`)
 		});
 	if (token.startsWith(PREFIX)) candidates.push({ form: 'repo', lead: '', abs: token });
 	// repository .. "/apps/ergoptia/…": the leading slash joins the root.
@@ -516,7 +506,7 @@ function resolvePathToken(
 				abs: path.posix.normalize(`${PREFIX}${inTree}/${rest}`)
 			});
 		// Paths.shared("modules/llm/x.json") and its peers resolve against _shared/.
-		if (inTree !== '_shared' && !lead && !fileRelative)
+		if (!lead && !fileRelative)
 			candidates.push({
 				form: 'shared',
 				lead,
@@ -537,16 +527,16 @@ function resolvePathToken(
 		// A shared file naming a driver's own file by its place under the driver
 		// root (folder .. "/adapters/file_system.lua"): read against each driver
 		// that holds it; it follows only where they all move it alike.
-		if (inTree === '_shared' && !lead && !fileRelative && rest.replace(/^\//, '').includes('/')) {
+		if (inTree === '_shared' && !lead && !fileRelative && /[^/]\//.test(rest)) {
 			const drivers = Census.DRIVERS.filter((d) =>
 				EXISTING.has(path.posix.normalize(`${PREFIX}${d}/${rest}`))
 			);
-			if (drivers.length)
+			for (const d of drivers)
 				candidates.push({
 					form: 'driver',
 					lead,
 					drivers,
-					abs: path.posix.normalize(`${PREFIX}${drivers[0]}/${rest}`)
+					abs: path.posix.normalize(`${PREFIX}${d}/${rest}`)
 				});
 		}
 	}
@@ -579,7 +569,7 @@ function resolvePathToken(
 	// a partial repository path that embeds a tree keeps what precedes it.
 	for (const t of Census.TREES) {
 		const at = token.indexOf(`/${t}/`);
-		if (at >= 0)
+		if (at !== -1)
 			candidates.push({
 				form: 'embedded',
 				lead: '',
@@ -602,7 +592,7 @@ function resolvePathToken(
 	// driver's own folder) would read as _shared/modules/hotstrings whenever
 	// only the shared one moves.
 	const existing = candidates.find((c) => EXISTING.has(c.abs));
-	if (!existing && folders && token.includes('/')) {
+	if (!existing && folders) {
 		// A file the index does not hold (generated, never committed) in a
 		// folder that moves whole follows its folder. Explicit forms only: a
 		// bare relative name may be anything.
@@ -630,11 +620,10 @@ function resolvePathToken(
 		const places = new Set(
 			existing.drivers.map((d) => {
 				const old = `${PREFIX}${d}/${rest}`;
-				const target = byRepoPath.has(old) ? byRepoPath.get(old) : old;
-				return target ? path.posix.relative(`${PREFIX}${d}`, target) : null;
+				return path.posix.relative(`${PREFIX}${d}`, byRepoPath.get(old) || old);
 			})
 		);
-		if (places.size !== 1 || places.has(null)) return null;
+		if (places.size !== 1) return null;
 	}
 	return {
 		form: existing.form,
@@ -645,23 +634,22 @@ function resolvePathToken(
 	};
 }
 
-// Every tracked file and folder of the repository, as the index has them.
-const EXISTING = (() => {
-	const out = new Set();
-	for (const f of require('node:child_process')
-		.execFileSync('git', ['ls-files', '-z'], {
-			cwd: ROOT,
-			encoding: 'utf8',
-			maxBuffer: 64 * 1024 * 1024
-		})
-		.split('\0')
-		.filter(Boolean)) {
-		out.add(f);
-		const parts = f.split('/');
-		for (let i = 1; i < parts.length; i++) out.add(parts.slice(0, i).join('/'));
-	}
-	return out;
-})();
+/** The folders that hold a path, outermost first, from the one `depth` names deep. */
+function foldersAbove(file, depth) {
+	const parts = file.split('/');
+	const folders = [];
+	for (let i = depth; i < parts.length; i++) folders.push(parts.slice(0, i).join('/'));
+	return folders;
+}
+
+// Every tracked file of the repository, as the index has them.
+const TRACKED = require('node:child_process')
+	.execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', maxBuffer: Infinity })
+	.split('\0')
+	.filter(Boolean);
+
+// The same files, and every folder that holds one.
+const EXISTING = new Set(TRACKED.flatMap((file) => [file, ...foldersAbove(file, 1)]));
 
 const SPLIT = '(split)';
 
@@ -675,11 +663,9 @@ const SPLIT = '(split)';
 function directoryMap(map) {
 	const seen = new Map();
 	for (const [old, target] of map) {
-		const parts = old.split('/');
-		for (let i = 2; i < parts.length; i++) {
-			const dir = parts.slice(0, i).join('/');
+		for (const dir of foldersAbove(old, 2)) {
 			// Folders only: a file renamed in place does not scatter its folder.
-			const relDir = parts.slice(i, -1).join('/');
+			const relDir = path.posix.dirname(old).slice(dir.length + 1);
 			const tdir = target === null ? null : path.posix.dirname(target);
 			let next;
 			if (tdir === null) next = null;
@@ -697,7 +683,7 @@ function directoryMap(map) {
 	for (const [dir, targets] of seen) {
 		const live = [...targets].filter((t) => t !== null);
 		if (live.length === 0) continue;
-		const value = live.length === 1 && live[0] !== SPLIT ? live[0] : SPLIT;
+		const value = live.length === 1 ? live[0] : SPLIT;
 		if (value !== dir) out.set(PREFIX + dir, value === SPLIT ? SPLIT : PREFIX + value);
 	}
 	return out;
@@ -708,24 +694,25 @@ function directoryMap(map) {
  * files (windows/modules/llm → windows/ai), when it is deeper than the tree
  * root: what a sentence naming the old folder should name instead.
  */
-function splitSuccessors(map, byRepoDir) {
+function splitSuccessors(map) {
 	const out = new Map();
 	const common = (a, b) => {
-		const x = a.split('/');
-		const y = b.split('/');
-		let i = 0;
-		while (i < x.length && i < y.length && x[i] === y[i]) i++;
-		return x.slice(0, i).join('/');
+		const other = b.split('/');
+		const parts = a.split('/');
+		return parts
+			.slice(
+				0,
+				[...parts, null].findIndex((part, i) => part !== other[i])
+			)
+			.join('/');
 	};
 	const acc = new Map();
 	for (const [old, target] of map) {
 		if (!target) continue;
-		const parts = old.split('/');
-		for (let i = 2; i < parts.length; i++) {
-			const dir = PREFIX + parts.slice(0, i).join('/');
-			if (byRepoDir.get(dir) !== SPLIT) continue;
-			const t = PREFIX + path.posix.dirname(target);
-			acc.set(dir, acc.has(dir) ? common(acc.get(dir), t) : t);
+		const home = PREFIX + path.posix.dirname(target);
+		for (const folder of foldersAbove(old, 2)) {
+			const dir = PREFIX + folder;
+			acc.set(dir, acc.has(dir) ? common(acc.get(dir), home) : home);
 		}
 	}
 	// The tree root itself is a valid successor for code (a list of layer roots
@@ -737,7 +724,7 @@ function splitSuccessors(map, byRepoDir) {
 /** True when the match at `index` is documentation or a comment, not code. */
 function isProse(file, text, code, index) {
 	if (/\.(md|txt)$/i.test(file)) return true;
-	if (code !== null) return code[index] === ' ' && text[index] !== ' ';
+	if (code !== null) return code[index] === ' ';
 	if (!/\.(c?js|mjs|py|sh|ya?ml|ps1|swift|go|c|h)$/.test(file)) return false;
 	const lineStart = text.lastIndexOf('\n', index) + 1;
 	const before = text.slice(lineStart, index);
@@ -1444,11 +1431,10 @@ function driverPieceJoin(j, byRepoPath) {
 	const places = new Set(
 		holders.map((d) => {
 			const old = `${PREFIX}${d}/${rest}`;
-			const target = byRepoPath.has(old) ? byRepoPath.get(old) : old;
-			return target ? path.posix.relative(`${PREFIX}${d}`, target) : null;
+			return path.posix.relative(`${PREFIX}${d}`, byRepoPath.get(old) || old);
 		})
 	);
-	if (places.size !== 1 || places.has(null)) return null;
+	if (places.size !== 1) return null;
 	const rel = [...places][0];
 	if (rel === rest) return null;
 	return {
@@ -1605,7 +1591,7 @@ function referenceContext(map) {
 		if (name) targetNames.add(`${t.split('/')[0]}|${name}`);
 	}
 	const byRepoDir = directoryMap(map);
-	const successors = splitSuccessors(map, byRepoDir);
+	const successors = splitSuccessors(map);
 	const rootSwitch = switchesSharedRoot(map);
 	const treeGains = folderGains(map);
 	// Each token starts where its run of path characters starts: a match from
@@ -2099,16 +2085,7 @@ function scanFile(file, text, ctx) {
 		if (!hit) continue;
 		// parent .. "/python" in live code: one folder name read against the
 		// file's tree or _shared by guess alone is no reference to either.
-		if (
-			!explicit &&
-			!['repo', 'tree', 'embedded', 'shared-alias'].includes(hit.form) &&
-			raw
-				.replace(/\\/g, '/')
-				.replace(/^\/|\/$/g, '')
-				.split('/').length === 1 &&
-			!isProse(file, text, code, m.index)
-		)
-			continue;
+		if (!explicit && /^[\\/]?[^\\/]+$/.test(raw) && !isProse(file, text, code, m.index)) continue;
 		if (hit.newRepo !== SPLIT) {
 			add('dir', raw, hit.newRepo, hit);
 			continue;
@@ -2128,10 +2105,7 @@ function scanFile(file, text, ctx) {
 		const rootOnly =
 			successor &&
 			Census.TREES.some((t) => successor === `${PREFIX}${t}`) &&
-			raw
-				.replace(/\\/g, '/')
-				.replace(/^\/+|\/+$/g, '')
-				.split('/').length === 1;
+			/^[\\/]*[^\\/]+$/.test(raw);
 		// A scattered folder whose nearest new home is a driver root, or a
 		// folder above it inside a tree (tests/unit for tests/unit/infra): in live
 		// code that folder would widen a scan or a test shard to all its
@@ -2158,7 +2132,7 @@ function scanFile(file, text, ctx) {
 		else if (prose) add('dir-split-prose', raw, '(split)', hit);
 		else if (successor && !rootOnly)
 			add('dir-successor', raw, successor, { ...hit, newRepo: successor });
-		else add(prose ? 'dir-split-prose' : 'dir-split', raw, '(split)', hit);
+		else add('dir-split', raw, '(split)', hit);
 	}
 	const jsEnv = /\.(c?js|mjs)$/.test(file) ? jsConstants(text, file) : new Map();
 	// MAC + 'tests/support/x.swift', with const MAC = 'apps/ergoptia/src/macos/':
@@ -3261,14 +3235,13 @@ function scanFile(file, text, ctx) {
  */
 function splitHomes(folderRepo, map) {
 	const rel = folderRepo.slice(PREFIX.length);
-	const homes = [];
-	for (const [old, target] of map) {
-		if (!old.startsWith(`${rel}/`) || !target) continue;
-		const home = target === old ? rel : path.posix.dirname(target);
-		if (!homes.includes(home)) homes.push(home);
-	}
-	homes.sort((a, b) => (a === rel ? -1 : b === rel ? 1 : a < b ? -1 : a > b ? 1 : 0));
-	return homes.filter((h) => !homes.some((o) => o !== h && h.startsWith(`${o}/`)));
+	const homes = new Set();
+	for (const [old, target] of map)
+		if (old.startsWith(`${rel}/`) && target)
+			homes.add(target === old ? rel : path.posix.dirname(target));
+	const inside = (home) => [...homes].some((other) => home.startsWith(`${other}/`));
+	const ordered = [rel, ...[...homes].filter((home) => home !== rel).sort()];
+	return ordered.filter((home) => homes.has(home) && !inside(home));
 }
 
 /**
@@ -3280,7 +3253,7 @@ function splitScopeLine(text, index, raw, folderRepo, map) {
 	const line = lineAt(text, index);
 	const rel = folderRepo.slice(PREFIX.length);
 	if (line.split(raw).length !== 2 || !raw.replace(/\\/g, '/').endsWith(rel)) return null;
-	const start = text.lastIndexOf('\n', index - 1) + 1;
+	const start = text.lastIndexOf('\n', index) + 1;
 	const before = text.slice(0, start).trimEnd();
 	const after = text.slice(start + line.length).trimStart();
 	// A bare value, never a property: "globs": [...] or name: 'x' is a key.
@@ -3292,16 +3265,12 @@ function splitScopeLine(text, index, raw, folderRepo, map) {
 	// (keyboard/data from platform/remap/data) holds nothing such a list scans,
 	// and a scanner that refuses an empty folder would stop on it.
 	const code = (f) => /\.(lua|ahk|c?js|mjs|py|sh|ps1|swift|[ch]|go)$/.test(f);
-	const homesWithCode = new Set();
-	for (const [old, target] of map)
-		if (old.startsWith(`${rel}/`) && target && code(target))
-			homesWithCode.add(target === old ? rel : path.posix.dirname(target));
+	const coded = [...map.entries()]
+		.filter(([old, target]) => old.startsWith(`${rel}/`) && target && code(target))
+		.map(([, target]) => target);
 	const all = splitHomes(folderRepo, map);
-	const sourced = all.filter((h) =>
-		[...homesWithCode].some((c) => c === h || c.startsWith(`${h}/`))
-	);
+	const sourced = all.filter((h) => coded.some((target) => target.startsWith(`${h}/`)));
 	const homes = sourced.length > 0 ? sourced : all;
-	if (homes.length === 0) return null;
 	const stem = raw.slice(0, raw.length - rel.length);
 	const lines = homes.map((h, i) => {
 		const respelled = line.replace(raw, stem + h);
@@ -3313,9 +3282,7 @@ function splitScopeLine(text, index, raw, folderRepo, map) {
 
 /** The whole line of `text` that holds offset `index`. */
 function lineAt(text, index) {
-	const start = text.lastIndexOf('\n', index - 1) + 1;
-	const end = text.indexOf('\n', index);
-	return text.slice(start, end < 0 ? text.length : end);
+	return text.slice(text.lastIndexOf('\n', index) + 1).split('\n')[0];
 }
 
 /** The new place of a repository folder: itself, its target, or a split folder's successor. */
@@ -3613,9 +3580,8 @@ function attributeSteps(plan, refs) {
 	const lastUnder = new Map();
 	for (const { id, moves } of plan)
 		for (const [old] of moves) {
-			const parts = (PREFIX + old).split('/');
-			for (let i = TREE_DEPTH; i <= parts.length; i++)
-				lastUnder.set(parts.slice(0, i).join('/'), id);
+			const file = PREFIX + old;
+			for (const named of [...foldersAbove(file, TREE_DEPTH), file]) lastUnder.set(named, id);
 		}
 	for (const r of refs) r.step = lastUnder.get(r.resolution?.oldRepo) ?? 'unknown';
 	return refs;
