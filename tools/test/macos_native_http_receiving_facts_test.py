@@ -2387,7 +2387,7 @@ class NativeCommandGuardTests(unittest.TestCase):
         previous_trace = sys.gettrace()
         try:
             sys.settrace(trace)
-            with self.assertRaisesRegex(WIRE.FixtureFailure, "^Native fixture cancelled$"):
+            with self.assertRaisesRegex(WIRE.FixtureFailure, "^Native fixture canceled$"):
                 self.fixture._command(["EXPLICIT-REGISTRATION-SIGNAL"])
         finally:
             sys.settrace(previous_trace)

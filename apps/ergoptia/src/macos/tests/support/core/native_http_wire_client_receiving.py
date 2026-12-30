@@ -436,7 +436,7 @@ def prepare_native_clock_evidence(build):
         build.passive_command_receiver = sink.command
     except BaseException as refused:
         if not isinstance(refused, Exception) or (
-            type(refused) is wire.FixtureFailure and refused.args == ("Native fixture cancelled",)
+            type(refused) is wire.FixtureFailure and refused.args == ("Native fixture canceled",)
         ):
             raise
         # Original receiving proceeds. Missing evidence never means qualification.
@@ -449,7 +449,7 @@ def export_native_clock_evidence(build, builder, raw, fact):
             sink.export(build, builder, raw, fact)
     except BaseException as refused:
         if not isinstance(refused, Exception) or (
-            type(refused) is wire.FixtureFailure and refused.args == ("Native fixture cancelled",)
+            type(refused) is wire.FixtureFailure and refused.args == ("Native fixture canceled",)
         ):
             raise
 
@@ -523,7 +523,7 @@ def receive_native_clock(build, builder):
         print("# native_http_clock_proof " + encoded, file=sys.stderr, flush=True)
     except BaseException as refused:
         if not isinstance(refused, Exception) or (
-            type(refused) is wire.FixtureFailure and refused.args == ("Native fixture cancelled",)
+            type(refused) is wire.FixtureFailure and refused.args == ("Native fixture canceled",)
         ):
             raise
     return fact

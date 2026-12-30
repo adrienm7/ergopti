@@ -379,7 +379,7 @@ class WireFixture:
                     not isinstance(observation_failure, Exception)
                     or (
                         type(observation_failure) is FixtureFailure
-                        and observation_failure.args == ("Native fixture cancelled",)
+                        and observation_failure.args == ("Native fixture canceled",)
                     )
                 ):
                     failure = observation_failure
@@ -998,7 +998,7 @@ def main():
     fixture = None
 
     def interrupted(*_):
-        raise FixtureFailure("Native fixture cancelled")
+        raise FixtureFailure("Native fixture canceled")
 
     for signum in (signal.SIGINT, signal.SIGTERM):
         signal.signal(signum, interrupted)

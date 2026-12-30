@@ -171,7 +171,7 @@ class PassiveCommandControls(unittest.TestCase):
                 def cancelled(_):
                     handlers[signum](signum, None)
 
-                with self.assertRaisesRegex(WIRE.FixtureFailure, "^Native fixture cancelled$"):
+                with self.assertRaisesRegex(WIRE.FixtureFailure, "^Native fixture canceled$"):
                     self.command(cancelled)
                 self.assertEqual(self.ports.children[-1].settle_calls, 1)
                 self.assertEqual(self.fixture.command_group_debt, [])
@@ -313,7 +313,7 @@ class PassiveExportControls(unittest.TestCase):
         for error in (
             KeyboardInterrupt(),
             SystemExit(2),
-            CLIENT.wire.FixtureFailure("Native fixture cancelled"),
+            CLIENT.wire.FixtureFailure("Native fixture canceled"),
         ):
             with mock.patch.object(self.sink, "export", side_effect=error):
                 with self.assertRaises(type(error)):
