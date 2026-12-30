@@ -70,7 +70,7 @@ Source: `engine/tap_dance.ahk`. Imitate `test_tap_dance.ahk` (its clock and send
 
 Sources: `engine/home_row.ahk`, `engine/home_row_settings.ahk`. New files; the machine is pure, give it a recording host.
 
-- A unit replay of `_shared/tests/corpus/home_row/vectors.json` and `settings.json`.
+- A unit replay of `common/tests/corpus/home_row/vectors.json` and `settings.json`.
 - One-shot on the layer: armed by an unused tap, wraps the next key, canceled by the same modifier, forgotten by Escape.
 - A release the lock screen took ends the key and its modifier (`Reconcile`).
 - A modifier pressed alone and short types its letter; past the lone tap window it types nothing.

@@ -3,11 +3,11 @@
 --- ==============================================================================
 --- MODULE: Features Manifest Reader (Hammerspoon)
 --- DESCRIPTION:
---- Binds the shared manifest reader (_shared/menu/engine/manifest_reader_core.lua) to this
+--- Binds the shared manifest reader (common/menu/engine/manifest_reader_core.lua) to this
 --- driver: its logger, the generated manifest next to it, and the resolution of
 --- the one default that depends on this machine, the model backend. This is the
 --- macOS counterpart of the AHK `infra/manifest_reader.ahk`: both read the
---- manifest at `_shared/settings/data/features/manifest.toml`, so the cross-driver
+--- manifest at `common/settings/data/features/manifest.toml`, so the cross-driver
 --- feature defaults are a genuine single source.
 ---
 --- FEATURES & RATIONALE:

@@ -4,7 +4,7 @@
 --- MODULE: Config Migration (macOS)
 --- DESCRIPTION:
 --- Runs the shared config migration contract with the macOS driver id: the
---- cross-driver corpus replayed through _shared/settings/engine/migration/migrate.lua, byte
+--- cross-driver corpus replayed through common/settings/engine/migration/migrate.lua, byte
 --- preservation of every record no step touches, and the boot run's backup,
 --- publication and read-only refusal of a newer file. It also pins where the
 --- root boot runs the migration: before the first-run wizard can create the

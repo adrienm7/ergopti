@@ -44,14 +44,14 @@ IFS= read -r -d '' SCRIPT_DIR < <(CDPATH= cd -Pe -- "$SCRIPT_PARENT" && printf '
 # This script runs from TWO layouts, and assuming one of them was a bug:
 #
 #   CHECKOUT  apps/ergoptia/src/linux/install.sh — the script sits INSIDE the
-#             driver, and _shared is its parent's child.
+#             driver, and common is its parent's child.
 #   TARBALL   <unpacked>/install.sh — build-linux-driver.sh copies it to the
-#             bundle ROOT, beside linux/ and _shared/.
+#             bundle ROOT, beside linux/ and common/.
 #
 # It only ever computed the checkout's shape, so on the release tarball — the
 # download the notes send every distribution the .deb and .rpm do not cover —
 # SRC_SHARED pointed one level above the unpack directory and the install died
-# with "cp: cannot stat '.../_shared/.'". Probing is what tells them apart;
+# with "cp: cannot stat '.../common/.'". Probing is what tells them apart;
 # counting levels cannot.
 # The shared tree's name differs between the two (core/fs/engine/common_folder.sh).
 if [ -f "${SCRIPT_DIR}/linux/core/fs/engine/common_folder.sh" ]; then
@@ -75,8 +75,8 @@ fi
 # shellcheck source=install/messages.sh
 source "${SRC_DRIVER}/install/messages.sh"
 
-# The external hosts are declared once, in _shared/core/text/data/identifiers.json. Both
-# layouts carry the generated shell copy in the _shared tree beside the driver.
+# The external hosts are declared once, in common/core/text/data/identifiers.json. Both
+# layouts carry the generated shell copy in the common tree beside the driver.
 . "${DRIVERS_ROOT}/${SRC_COMMON_NAME}/core/text/data/identifiers.sh"
 
 # A release tarball carries the private runtime prefix every package runs
@@ -1296,7 +1296,7 @@ migrate_canonical_packs \
 
 # Copy driver Lua sources. SRC_DRIVER, not SCRIPT_DIR: from the release tarball
 # this script sits BESIDE the driver rather than inside it, so SCRIPT_DIR would
-# nest linux/, _shared/ and bin/ inside LIB_DIR/linux/.
+# nest linux/, common/ and bin/ inside LIB_DIR/linux/.
 # Exclude the canonical generated backend from the source copy. Checkout-local
 # fixture .so bytes can never be staged even briefly; only the freshly compiled
 # output (or release-bundle artifact) below supplies this exact destination.

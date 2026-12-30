@@ -21,7 +21,7 @@ local helpers = require("tests.helpers")
 local leaks   = require("tests.lua.menu.off_platform")
 
 local PLATFORM      = "hs"
-local MANIFEST_PATH = "../_shared/menu/data/menu_manifest.json"
+local MANIFEST_PATH = "../common/menu/data/menu_manifest.json"
 
 
 helpers.describe("menu: no off-platform explanation is rendered on macOS", function()

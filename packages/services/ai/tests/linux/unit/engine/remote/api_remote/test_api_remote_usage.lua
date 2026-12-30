@@ -11,7 +11,7 @@
 
 local helpers = require("tests.helpers")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 package.path = SHARED .. "?.lua;" .. SHARED .. "?/init.lua;" .. package.path
 
 local Json = require("core.text.engine.json")

@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Tone Ladder Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/tone_vectors.json through the shared tone
---- ladder (_shared/ai/engine/prediction/tone.lua), which the macOS tone actions run and the
+--- Replays common/tests/corpus/llm/tone_vectors.json through the shared tone
+--- ladder (common/ai/engine/prediction/tone.lua), which the macOS tone actions run and the
 --- AutoHotkey port replays too: the next register, which text a step rewrites,
 --- and how the model's answer is read.
 ---

@@ -12,7 +12,7 @@
 local helpers = require("tests.helpers")
 local check = require("tests.lua.menu.row_text")
 
-local SHARED_ROOT = "../_shared"
+local SHARED_ROOT = "../common"
 -- The whole tray holds many more; fewer means a builder gave up.
 local MIN_ROWS = 100
 

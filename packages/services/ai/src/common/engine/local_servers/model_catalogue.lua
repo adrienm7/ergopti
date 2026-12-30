@@ -1,4 +1,4 @@
---- _shared/ai/engine/local_servers/model_catalogue.lua
+--- common/ai/engine/local_servers/model_catalogue.lua
 
 --- ==============================================================================
 --- MODULE: Model Catalogue Projection

@@ -12,8 +12,8 @@
 ---    the group's _meta.color + any user override. "llm" and the canon's
 ---    [neutral_sources] take the canon's own colours.
 --- 3. Nothing restated: every colour, the neutral sources and the label come
----    from _shared/metrics/data/wpm_widget/constants.toml through the shared model
----    (_shared/metrics/engine/wpm_widget_model.lua), which the Linux driver runs too.
+---    from common/metrics/data/wpm_widget/constants.toml through the shared model
+---    (common/metrics/engine/wpm_widget_model.lua), which the Linux driver runs too.
 --- ==============================================================================
 
 local M = {}

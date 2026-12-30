@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: Insertion Policy
 ; DESCRIPTION:
-; The Windows reader of _shared/hotstrings/engine/matcher/insertion_policy.lua:
+; The Windows reader of common/hotstrings/engine/matcher/insertion_policy.lua:
 ; how an expansion's text reaches the application in front (typed, typed one key
 ; at a time, or pasted once), per application and per text. Same inputs, same
-; outputs, pinned by _shared/tests/corpus/hotstrings/insertion_policy_vectors.json.
+; outputs, pinned by common/tests/corpus/hotstrings/insertion_policy_vectors.json.
 ; The output itself stays in insertion_output.ahk and TextSender.
 ;
 ; FEATURES & RATIONALE:

@@ -8,7 +8,7 @@
 --- and vpn_connected / vpn_disconnected with the same `adapter` sentinel.
 ---
 --- FEATURES & RATIONALE:
---- 1. Same kinds, reducer and sampler as macOS: _shared/metrics/engine/
+--- 1. Same kinds, reducer and sampler as macOS: common/metrics/engine/
 ---    network_transitions.lua ports the Windows KL_Net_ReduceBinarySample; this
 ---    module only supplies the Linux probes.
 --- 2. Reachability resolves the Windows NCSI host asynchronously through libuv:

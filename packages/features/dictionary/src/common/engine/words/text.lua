@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/text.lua
+--- common/dictionary/engine/words/text.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Texts And Numbers (Shared)

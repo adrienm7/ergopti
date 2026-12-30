@@ -7,7 +7,7 @@
 ---
 --- ROOT CAUSE ENCODED:
 --- The loader derived a mapping's category from its PARENT DIRECTORY. The five
---- shared packs live flat beside each other in _shared/hotstrings/data/catalogue/, and
+--- shared packs live flat beside each other in common/hotstrings/data/catalogue/, and
 --- install.sh copies them flat into ~/.config/<app folder>/hotstrings/ — so every
 --- entry in magickey.toml, autocorrection.toml, rolls.toml, sfbsreduction.toml
 --- and distancesreduction.toml reported the same group, literally named after
@@ -205,7 +205,7 @@ end)
 helpers.describe("personal-file descriptors: independent cross-driver corpus", function()
 	helpers.it("preserves exact relative components without borrowing mutable arrays", function()
 		local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
-		local handle = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/hotstrings/personal_file_descriptors.json", "r"))
+		local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/hotstrings/personal_file_descriptors.json", "r"))
 		local content = assert(handle:read("*a")); assert(handle:close())
 		local corpus = assert(require("core.text.engine.json").decode(content))
 		helpers.assert_eq(#corpus.vectors, 13, "the independent corpus must not become vacuous")

@@ -109,7 +109,7 @@ function strings(locale) {
 }
 
 // The address the page is served from, as its scripts read their own.
-const PAGE_URL = 'https://ergopti.test/studio/_shared/ui/layout_analysis/';
+const PAGE_URL = 'https://ergopti.test/studio/common/ui/layout_analysis/';
 
 /** Runs a script of the page in the global scope, under its own path. */
 function run(file) {

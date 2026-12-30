@@ -1,4 +1,4 @@
-// _shared/ui/metrics_freshness.js
+// common/ui/metrics_freshness.js
 
 // ==============================================================================
 // MODULE: Metrics freshness banner

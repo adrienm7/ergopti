@@ -61,7 +61,7 @@ const PUBLIC_ROOT = join(VIDEO_ROOT, 'public');
 
 /** Published path under public/ → mirrored folder. */
 const PUBLIC_MIRRORS = {
-	'ergopti_plus/_shared': SHARED_ROOT,
+	'ergopti_plus/common': SHARED_ROOT,
 	demo: repoFolder('site_demo'),
 	img: repoFolder('site_img'),
 	// The picture a link to the site shows.
@@ -280,7 +280,7 @@ function keyName(id) {
 }
 const tapHolds = Object.entries(tapHoldDefaults.keys).map(([id, key]) => ({
 	id,
-	// The Windows column of _shared/layouts/data/keycodes/key_names.json names these ids.
+	// The Windows column of common/layouts/data/keycodes/key_names.json names these ids.
 	key: t(`key_name.${id}`),
 	tap: t(`sg_actions.${key.tap_action}`),
 	hold: key.hold_layer

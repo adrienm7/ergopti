@@ -48,7 +48,7 @@ What Ergoptia has: a shared catalogue with per-entry word-start, case and
 end-character rules, case conformance, Backspace undo of an expansion
 (`hotstrings.backspace_restore_*`), output templates (`{clipboard}`, dates,
 keys), personal-information tags, per-app disabling (`disabled_apps` in
-`_shared/_generated/config_template.toml`), the magic and repeat keys and a
+`common/_generated/config_template.toml`), the magic and repeat keys and a
 dictionary completion layer.
 
 | Gap                                                                                      | Who has it                                                                                                                                                                                                             | Value                                                                                                 | Effort                                           | Windows                                                                                                                                     | macOS                                                               | Linux                                                                                |

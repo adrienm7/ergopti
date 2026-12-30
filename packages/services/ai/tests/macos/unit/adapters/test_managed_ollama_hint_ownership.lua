@@ -49,11 +49,11 @@ helpers.describe("metadata snapshot admission", function()
 			for index = 1, 8 do files[index] = world.files[index] end
 			helpers.assert_eq(files, {
 				DIR .. "/.ergopti-managed-runtime.json", DIR .. "/ollama",
-				DRIVER .. "/../_shared/ai/data/managed_ollama_runtime.json",
-				DRIVER .. "/../_shared/ai/data/managed_ollama_release.json",
-				DRIVER .. "/../_shared/ai/data/managed_ollama_bootstrap.json",
+				DRIVER .. "/../common/ai/data/managed_ollama_runtime.json",
+				DRIVER .. "/../common/ai/data/managed_ollama_release.json",
+				DRIVER .. "/../common/ai/data/managed_ollama_bootstrap.json",
 				DRIVER .. "/ai/engine/network-retry.sh", DRIVER .. "/ai/engine/ollama/managed_ollama_hint.py",
-				DRIVER .. "/../_shared/core/network/data/bootstrap_retry.json",
+				DRIVER .. "/../common/core/network/data/bootstrap_retry.json",
 			})
 		end)
 	end)

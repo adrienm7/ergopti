@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_history_coordinator.lua
+--- common/metrics/engine/capture/physical_history_coordinator.lua
 
 --- Binds actual writer subscriptions to one retained history and accepted context.
 local M = {}

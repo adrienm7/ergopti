@@ -4,13 +4,13 @@
 ; MODULE: Shortcut Sequence Editor Window
 ; DESCRIPTION:
 ; The editor of the double taps and sequences on Windows: the shared page
-; (_shared/ui/shortcut_sequences_editor) in a WebView2 window. Each message
+; (common/ui/shortcut_sequences_editor) in a WebView2 window. Each message
 ; changes one thing of config.toml [shortcuts.sequences], [shortcuts.sequence_groups]
 ; or [shortcuts.sequence_settings]; the running shortcuts then read the file
 ; again and the page gets the state that results. Port of the session macOS and
-; Linux share (_shared/shortcuts/engine/sequences/editor.lua, whose header holds
+; Linux share (common/shortcuts/engine/sequences/editor.lua, whose header holds
 ; the rules); both answer the shared conversations of
-; _shared/tests/corpus/shortcuts/sequence_editor_vectors.json.
+; common/tests/corpus/shortcuts/sequence_editor_vectors.json.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\availability.ahk

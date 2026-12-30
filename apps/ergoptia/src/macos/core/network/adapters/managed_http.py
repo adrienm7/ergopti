@@ -23,7 +23,7 @@ _ROOT = Path(__file__).absolute().parents[3]
 Native = _load("ergopti_native_http", Path(__file__).with_name("native_http.py"))
 Policy = _load(
     "ergopti_proxy_policy",
-    _ROOT.parent / "_shared/core/network/adapters/python_network_proxy_policy.py",
+    _ROOT.parent / "common/core/network/adapters/python_network_proxy_policy.py",
 )
 
 

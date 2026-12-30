@@ -107,7 +107,7 @@ try {
 			].join('\n'),
 			'-',
 			DRIVER,
-			appPath('_shared'),
+			appPath('common'),
 			path.dirname(DRIVER)
 		],
 		{ encoding: 'utf8', input: '' }

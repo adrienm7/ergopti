@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Proxy Policy Single-Source Ratchet
  * DESCRIPTION:
- * _shared/core/network/data/proxy_policy.json is the one declaration of the
+ * common/core/network/data/proxy_policy.json is the one declaration of the
  * proxy environment precedence. Lua, Python and PowerShell read it at
  * runtime; Go and Swift get generated copies (codegen-managed-bootstrap.cjs,
  * drift-checked). This gate finds every remaining hand-typed copy of the
@@ -26,7 +26,7 @@ const { execFileSync } = require('node:child_process');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
-const POLICY = 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json';
+const POLICY = 'apps/ergoptia/src/common/core/network/data/proxy_policy.json';
 
 // Each remaining copy, how many times the file spells it, and why it is not
 // generated yet. Remove an entry when its copy is replaced by the JSON.

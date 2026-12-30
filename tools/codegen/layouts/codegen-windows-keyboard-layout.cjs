@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Writes the sources of the Ergopti Windows keyboard layout DLL (C tables,
  * header, resources, module definition) from the registry layout that
- * _shared/layouts/data/windows_system_layout.json names, so the Windows
+ * common/layouts/data/windows_system_layout.json names, so the Windows
  * system layout and the macOS and Linux ones come from one .keylayout. With
  * --klc <dir> it also writes the MSKLC source of the same layout there (UTF-16LE,
  * CRLF, as MSKLC reads it): a build output, never tracked.

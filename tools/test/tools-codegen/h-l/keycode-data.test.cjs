@@ -46,7 +46,7 @@ function generate(t, azerty = { keys: KEYS }, mediaKeys = media()) {
 }
 
 const EXPECTED = [
-	'// _shared/ui/metrics_typing/_generated/keycode_data.js',
+	'// common/ui/metrics_typing/_generated/keycode_data.js',
 	'',
 	'// ==========================================',
 	'// AUTO-GENERATED — do not edit manually',

@@ -1,4 +1,4 @@
---- _shared/layouts/engine/emulation/recents.lua
+--- common/layouts/engine/emulation/recents.lua
 
 --- ==============================================================================
 --- MODULE: Recently Emulated Layouts (Shared)
@@ -8,10 +8,10 @@
 --- draws from them above « Others… » (maintainer decision of 2026-11-25).
 --- macOS and Linux run this module; Windows runs its twin in
 --- layouts/engine/keylayout/emulation_recents.ahk, and both replay
---- _shared/tests/corpus/layouts/emulation_recents_vectors.json.
+--- common/tests/corpus/layouts/emulation_recents_vectors.json.
 ---
 --- FEATURES & RATIONALE:
---- 1. One length: emulation.recent_count of _shared/layouts/data/defaults.json,
+--- 1. One length: emulation.recent_count of common/layouts/data/defaults.json,
 ---    generated into emulation_defaults.lua, never a literal in a driver.
 --- 2. « None » is never recorded: it is always the first row of the menu, so a
 ---    recent slot spent on it would hide a layout.

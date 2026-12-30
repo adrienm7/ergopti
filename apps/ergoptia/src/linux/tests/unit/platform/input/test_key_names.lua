@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local KeyNames = require("platform.input.keycodes.key_names")
 local check = require("tests.lua.menu.row_text")
 
-local SHARED_ROOT = "../_shared"
+local SHARED_ROOT = "../common"
 
 --- A translate function over one real catalogue; a miss returns the key, as
 --- the drivers' accessors do.

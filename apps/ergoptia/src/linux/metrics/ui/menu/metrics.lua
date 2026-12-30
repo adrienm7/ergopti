@@ -321,7 +321,7 @@ local function _manifest_metrics_rows(ctx, k)
 	end
 
 	-- This driver's ports; the command ids they answer are wired once, in
-	-- _shared/metrics/engine/view/menu_commands.lua. `command` rows since
+	-- common/metrics/engine/view/menu_commands.lua. `command` rows since
 	-- 2026-08-07: the label and the graying are the manifest's, so this driver
 	-- supplies only the window each one opens; the `check` rows' label and tick
 	-- are the manifest's too, so this supplies only the toggle.

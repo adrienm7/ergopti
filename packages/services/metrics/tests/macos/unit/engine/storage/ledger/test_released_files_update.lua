@@ -4,7 +4,7 @@
 --- MODULE: Update Of Released Metrics Files (macOS)
 --- DESCRIPTION:
 --- Seals copies of the ledger that the released 1.2.0 wrote
---- (_shared/tests/corpus/keystats/released_files) with the real cipher, the real
+--- (common/tests/corpus/keystats/released_files) with the real cipher, the real
 --- log manager and real files: never encrypted, encrypted from the start, and
 --- half of each. The process is stopped after every step, with and without a
 --- saved resume point. Then the journal rows it had not read yet are read.
@@ -15,7 +15,7 @@ local Fixture = require("tests.support.keystats.ledger_append_fixture")
 local Sha256 = require("core.crypto.engine.sha256")
 local Released = require("tests.lua.metrics.released_files")
 
-local SHARED = helpers.driver_root() .. "/../_shared"
+local SHARED = helpers.driver_root() .. "/../common"
 local DEVICE = "00000000-0000-4000-8000-00000000000b"
 local FORMER_MARKER = "'ergopti-enc-v1:"
 local MOST_STOPS = 200

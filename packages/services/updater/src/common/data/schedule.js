@@ -1,4 +1,4 @@
-// _shared/updater/data/schedule.js
+// common/updater/data/schedule.js
 
 /**
  * ==============================================================================
@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Decides when an automatic update check is due from the wall clock, the
  * persisted check record and the timing of defaults.json. The shared Lua port
- * (_shared/updater/engine/schedule.lua, macOS and Linux) and the AHK port
+ * (common/updater/engine/schedule.lua, macOS and Linux) and the AHK port
  * (windows/updater/engine/schedule.ahk) replay schedule_vectors.json with it.
  *
  * FEATURES & RATIONALE:

@@ -1,5 +1,5 @@
 ﻿; _generated/sent_secret_limits.ahk
-; AUTO-GENERATED from _shared/diagnostics/data/redaction.json (sent_secrets, secret_placeholder).
+; AUTO-GENERATED from common/diagnostics/data/redaction.json (sent_secrets, secret_placeholder).
 ; DO NOT EDIT BY HAND — run `npm run codegen:sent-secret-limits` to refresh.
 #Requires AutoHotkey v2.0
 

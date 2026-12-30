@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: One .keylayout Reader
  * DESCRIPTION:
- * `_shared/layouts/engine/composer/keylayout.lua` reads a macOS .keylayout into the canonical
+ * `common/layouts/engine/composer/keylayout.lua` reads a macOS .keylayout into the canonical
  * parsed form that the XKB converter, the macOS and Linux managers and the
  * composer check consume (PAR-76 R23). This gate refuses a second reader in the
  * code the Lua drivers load and in the repository's JavaScript tooling, so a
@@ -31,11 +31,11 @@ const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CANONICAL = 'apps/ergoptia/src/_shared/layouts/engine/composer/keylayout.lua';
+const CANONICAL = 'apps/ergoptia/src/common/layouts/engine/composer/keylayout.lua';
 const ROOTS = [
 	'apps/ergoptia/src/macos',
 	'apps/ergoptia/src/linux',
-	'apps/ergoptia/src/_shared',
+	'apps/ergoptia/src/common',
 	'tools',
 	repoPaths.rel('keyviz')
 ];
@@ -46,7 +46,7 @@ const ELEMENT = /(["'`])<?(?:keyMapSet|keyMapSelect|modifierMap|keyMap)[ >]?\1/;
 const ADMITTED = new Map([
 	[
 		repoPaths.rel('lab.ui', 'layout_composer/composer_model.js'),
-		'the web composer runs in a web view and cannot load Lua; it replays the shared vectors in _shared/tests/corpus/keylayout'
+		'the web composer runs in a web view and cannot load Lua; it replays the shared vectors in common/tests/corpus/keylayout'
 	],
 	[
 		`${repoPaths.rel('keyviz')}/src/common/keylayout.js`,
@@ -100,8 +100,8 @@ assert.deepStrictEqual(
 
 // The Lua callers go through the canonical reader.
 for (const [file, needle] of [
-	['apps/ergoptia/src/_shared/layouts/engine/composer/composer.lua', 'Keylayout.parse('],
-	['apps/ergoptia/src/_shared/layouts/engine/composer/xkb_converter.lua', 'keylayout']
+	['apps/ergoptia/src/common/layouts/engine/composer/composer.lua', 'Keylayout.parse('],
+	['apps/ergoptia/src/common/layouts/engine/composer/xkb_converter.lua', 'keylayout']
 ]) {
 	assert(
 		fs.readFileSync(path.join(ROOT, file), 'utf8').includes(needle),
@@ -109,7 +109,7 @@ for (const [file, needle] of [
 	);
 }
 const composer = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/_shared/layouts/engine/composer/composer.lua'),
+	path.join(ROOT, 'apps/ergoptia/src/common/layouts/engine/composer/composer.lua'),
 	'utf8'
 );
 assert(
@@ -122,7 +122,7 @@ for (const vector of [
 	'xkb_conversion_vectors.json'
 ]) {
 	assert(
-		fs.existsSync(path.join(ROOT, 'apps/ergoptia/src/_shared/tests/corpus/keylayout', vector)),
+		fs.existsSync(path.join(ROOT, 'apps/ergoptia/src/common/tests/corpus/keylayout', vector)),
 		vector
 	);
 }

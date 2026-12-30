@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Chord Native-Mapping Single Source
  * DESCRIPTION:
- * The shared catalogue _shared/shortcuts/data/actions/modifier_chords.json already says
+ * The shared catalogue common/shortcuts/data/actions/modifier_chords.json already says
  * what each OS calls each modifier and each key: `ahk_prefix` for the Windows
  * modifiers, `hammerspoon` for the macOS ones, `windows_key` / `macos_key` for
  * the keys AutoHotkey and Hammerspoon spell their own way. Three drivers read
@@ -46,7 +46,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..', '..');
 const CATALOGUE = path.join(
 	ROOT,
-	'apps/ergoptia/src/_shared/shortcuts/data/actions/modifier_chords.json'
+	'apps/ergoptia/src/common/shortcuts/data/actions/modifier_chords.json'
 );
 const AHK_ADAPTER = path.join(
 	ROOT,
@@ -55,9 +55,9 @@ const AHK_ADAPTER = path.join(
 const AHK_SLOTS = path.join(ROOT, 'apps/ergoptia/src/windows/_generated/slot_roles.ahk');
 const SLOT_ROLES = path.join(
 	ROOT,
-	'apps/ergoptia/src/_shared/shortcuts/data/actions/slot_roles.json'
+	'apps/ergoptia/src/common/shortcuts/data/actions/slot_roles.json'
 );
-const LUA_CHORD = path.join(ROOT, 'apps/ergoptia/src/_shared/keyboard/engine/chord/init.lua');
+const LUA_CHORD = path.join(ROOT, 'apps/ergoptia/src/common/keyboard/engine/chord/init.lua');
 const HS_SLOTS = path.join(ROOT, 'apps/ergoptia/src/macos/shortcuts/engine/keyboard_shortcuts.lua');
 
 // The catalogue's Windows vocabulary calls the Windows key "win"; the shared

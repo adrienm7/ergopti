@@ -4,7 +4,7 @@
 ; MODULE: Word at the Caret Tests (Windows)
 ; DESCRIPTION:
 ; Replays the corpus the macOS and Linux suites replay
-; (_shared/tests/corpus/hotstrings/caret_word_vectors.json), reads the probe
+; (common/tests/corpus/hotstrings/caret_word_vectors.json), reads the probe
 ; worker's payload over a scripted text range, and finds the field VS Code writes
 ; beside a copied line in a real clipboard format.
 ; ==============================================================================

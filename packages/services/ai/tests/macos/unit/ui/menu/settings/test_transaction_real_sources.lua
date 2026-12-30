@@ -521,13 +521,13 @@ helpers.describe("LLM navigation: shared native child declarations", function()
 
 	helpers.it("(llm-nav-shared) preserves all twenty-one actual captions and native ranges", function()
 		local Json = require("core.text.engine.json")
-		local root = helpers.driver_root() .. "../_shared/"
+		local root = helpers.driver_root() .. "../common/"
 		local file = assert(io.open(root .. "core/i18n/data/locale_order.json", "r"))
 		local locales = assert(Json.decode(file:read("*a"))).order; file:close()
 		helpers.assert_eq(#locales, 21)
-		local manifest_file = assert(io.open(helpers.driver_root() .. "../_shared/menu/data/menu_manifest.json", "r"))
+		local manifest_file = assert(io.open(helpers.driver_root() .. "../common/menu/data/menu_manifest.json", "r"))
 		local definitions = assert(Json.decode(manifest_file:read("*a"))).llm_navigation_rows; manifest_file:close()
-		local corpus_file = assert(io.open(helpers.driver_root() .. "../_shared/tests/corpus/menus/llm_navigation_rows.json", "r"))
+		local corpus_file = assert(io.open(helpers.driver_root() .. "../common/tests/corpus/menus/llm_navigation_rows.json", "r"))
 		local expected = assert(Json.decode(corpus_file:read("*a"))).rows; corpus_file:close()
 		helpers.assert_eq(#definitions, 2, "both actual declared modifier providers must be present")
 		helpers.assert_eq(#expected, 2, "the independent navigation corpus must be nonempty and complete")

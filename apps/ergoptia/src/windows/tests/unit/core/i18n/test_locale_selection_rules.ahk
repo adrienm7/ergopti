@@ -91,7 +91,7 @@ _I18nSe_Choose(Probe, Folder) {
 		ConfigurationFile := Folder . "config.toml"
 		; The boot admits the absent file before any change, as the entry script does,
 		; and needs the real shared schema for it.
-		_SharedDir := _AppDir . "\_shared"
+		_SharedDir := _AppDir . "\common"
 		ConfigMigrateBoot(ConfigurationFile)
 		AssertEqual(150, _I18nReloadDebounceMs)
 		_I18nCacheLoaded := true, _I18nFallbacksWarmed := true

@@ -7,7 +7,7 @@
 --- command line the user typed, run hidden or in a new Terminal window, and a
 --- file or folder opened with its default application.
 --- gestures/engine/actions.lua registers both and decodes their parameter
---- through _shared/shortcuts/engine/actions/user_action_parameter.lua.
+--- through common/shortcuts/engine/actions/user_action_parameter.lua.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Never blocks the runloop that feeds the keyboard tap: every process is an

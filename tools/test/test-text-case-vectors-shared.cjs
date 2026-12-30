@@ -5,7 +5,7 @@
  * MODULE: Shared Text-Case Corpus Gate
  * DESCRIPTION:
  * Checks the corpus of the selection case actions,
- * _shared/tests/corpus/text_case/vectors.json, and that each driver suite
+ * common/tests/corpus/text_case/vectors.json, and that each driver suite
  * replays it.
  *
  * WHY:
@@ -31,7 +31,7 @@ const repoPaths = require('#paths');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CORPUS = appPath('_shared', 'tests', 'corpus', 'text_case', 'vectors.json');
+const CORPUS = appPath('common', 'tests', 'corpus', 'text_case', 'vectors.json');
 const DRIVERS = ['hs', 'linux', 'ahk'];
 const FIELDS = ['upper', 'lower', 'title', 'toggle_upper', 'toggle_title', 'next'];
 // The fields the phone keyboards replay: they have no title or toggle action.
@@ -180,7 +180,7 @@ const CONSUMERS = [
 	},
 	{
 		file: 'linux/tests/unit/shortcuts/text_actions/test_text_case_vectors.lua',
-		path: '_shared/tests/corpus/text_case/vectors.json'
+		path: 'common/tests/corpus/text_case/vectors.json'
 	},
 	{
 		file: 'windows/tests/unit/shortcuts/engine/test_text_case_vectors.ahk',

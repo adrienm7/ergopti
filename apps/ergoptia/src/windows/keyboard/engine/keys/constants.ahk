@@ -22,7 +22,7 @@
 ; ============================
 
 ; The tap-hold timing constants below are sourced from the shared cross-driver
-; registry (_shared/core/timing/data/constants.toml [tap_hold]) by TapHoldsLoadTimings(),
+; registry (common/core/timing/data/constants.toml [tap_hold]) by TapHoldsLoadTimings(),
 ; called once at boot from core/lifecycle/engine/boot.ahk. They start at the sentinel 0 only as a
 ; declaration placeholder. IMPORTANT: AHK v2 executes a file's top-level
 ; `global X := ...` assignments at its #Include POSITION in the auto-execute flow,
@@ -61,7 +61,7 @@ global TAPHOLD_DEFAULT_ACTIVATION_SECONDS := 0
 ; How long (ms) a key whose hold is a modifier, pressed alone, still types its
 ; tap (tap_holds.lone_modifier_tap_max_ms; 0 = the strict tap-hold). The
 ; manifest default until the configuration sets it (TapHoldSetLoneTapMaxMs);
-; "" means not set yet. Same rule as _shared/tap_hold/engine/lone_tap.lua on
+; "" means not set yet. Same rule as common/tap_hold/engine/lone_tap.lua on
 ; macOS and Linux.
 global TAP_HOLD_LONE_TAP_MAX_MS := ""
 
@@ -128,7 +128,7 @@ TapHoldLoneTapReadConfig(Cache) {
 ; Refuses a one-shot timeout that is neither 0 (no time limit, decision of
 ; 2026-11-13) nor a positive whole number of milliseconds within its shared
 ; value schema declaration (tap_holds.sticky_timeout_ms, the leaf macOS reads).
-; The one rule on Windows, as _shared/tap_hold/engine/one_shot_timeout.lua.
+; The one rule on Windows, as common/tap_hold/engine/one_shot_timeout.lua.
 ; @param Ms {Number} Milliseconds.
 ; @returns {Integer}
 TapHoldValidOneShotTimeoutMs(Ms) {
@@ -1954,7 +1954,7 @@ _TapHoldFireAction(KeyId) {
 ; before Ctrl+C is sent, read again by a one-shot timer (never a Sleep on the
 ; hook thread), Ctrl+C is sent once more when it did not move, and the user is
 ; warned when it still did not. The states and outcomes are those of
-; _shared/tap_hold/engine/copy_check.lua, which the macOS and Linux drivers run.
+; common/tap_hold/engine/copy_check.lua, which the macOS and Linux drivers run.
 
 ; How many times a copy is sent again when the clipboard did not move.
 global TAP_COPY_RETRIES := 1
@@ -2268,7 +2268,7 @@ TapHoldUserLCtrlHeld(KeyIsDownFn := 0, RealPressFn := 0) {
 
 ; What LAlt's Backspace tap deletes under the keys held now (lalt.ahk 4.4 to 4.6); true when it typed
 ; it, false for the plain Backspace. The shared vectors of
-; _shared/tests/corpus/tap_hold/thumb_backspace_vectors.json pin it, with the
+; common/tests/corpus/tap_hold/thumb_backspace_vectors.json pin it, with the
 ; Linux engine and the macOS Karabiner rules (THD-4 of 2026-11-21).
 ; @param IsDownFn {Func} Physical key state, KS_IsDown by default (test seam).
 ; @param UserLCtrlFn {Func} The user's own LCtrl, TapHoldUserLCtrlHeld by default.

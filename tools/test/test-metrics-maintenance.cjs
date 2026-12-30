@@ -30,10 +30,10 @@ const vm = require('node:vm');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DB_DIR = appPath('_shared', 'metrics', 'data', 'db');
+const DB_DIR = appPath('common', 'metrics', 'data', 'db');
 const VECTORS = JSON.parse(
 	fs.readFileSync(
-		appPath('_shared', 'tests', 'corpus', 'keystats', 'metrics_maintenance_vectors.json'),
+		appPath('common', 'tests', 'corpus', 'keystats', 'metrics_maintenance_vectors.json'),
 		'utf8'
 	)
 );
@@ -241,7 +241,7 @@ function page() {
 		context.resets += 1;
 	};
 	vm.createContext(context);
-	vm.runInContext(read('_shared/ui/metrics_typing/maintenance.js'), context);
+	vm.runInContext(read('common/ui/metrics_typing/maintenance.js'), context);
 	return { context, element, posted, timers };
 }
 

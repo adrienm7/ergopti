@@ -144,7 +144,7 @@ local function load_llm_init_with_deferred_probes(ollama_status, ollama_body, ml
 	end
 
 	-- Load the real modules.llm.init — load_shared_defaults() runs now, reading
-	-- _shared/ai/data/defaults.json via lib.paths stub (requires lib.paths to be set
+	-- common/ai/data/defaults.json via lib.paths stub (requires lib.paths to be set
 	-- before this line)
 	local LLM = require("ai.engine")
 

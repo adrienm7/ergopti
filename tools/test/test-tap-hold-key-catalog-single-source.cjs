@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The keys a tap-hold can be set on, their order in the tray, the hand each
  * belongs to and the label each carries are declared once, in
- * `[tap_hold.catalog]` of `_shared/tap_hold/data/defaults.toml`, and every driver
+ * `[tap_hold.catalog]` of `common/tap_hold/data/defaults.toml`, and every driver
  * reads them there.
  *
  * ROOT CAUSE ENCODED:
@@ -43,8 +43,8 @@ const KeyNames = require('../lib/layouts/key-names.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DEFAULTS = appPath('_shared', 'tap_hold', 'data', 'defaults.toml');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const DEFAULTS = appPath('common', 'tap_hold', 'data', 'defaults.toml');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 const MAC_KEYS = appPath('macos', 'keyboard', 'data', 'tap_hold_keys.json');
 const LINUX_ENGINE = appPath('linux', 'tap_hold', 'engine', 'engine.lua');
 const WINDOWS_KEYS = appPath('windows', 'keyboard', 'engine', 'keys');
@@ -96,7 +96,7 @@ try {
 	const catalog = parsed.tap_hold && parsed.tap_hold.catalog;
 	entries = catalog && Array.isArray(catalog.keys) ? catalog.keys : [];
 } catch (e) {
-	errors.push(`_shared/tap_hold/data/defaults.toml does not parse: ${e.message}`);
+	errors.push(`common/tap_hold/data/defaults.toml does not parse: ${e.message}`);
 }
 
 if (entries.length < MIN_ENTRIES) {
@@ -130,7 +130,7 @@ for (const [index, entry] of entries.entries()) {
 	}
 	// The name is the shared key name table's, under each OS's usual name.
 	if (KeyNames.canonical(entry.id) !== entry.id) {
-		errors.push(`${where} "${entry.id}" is no key of _shared/layouts/data/keycodes/key_names.json`);
+		errors.push(`${where} "${entry.id}" is no key of common/layouts/data/keycodes/key_names.json`);
 	}
 	let platforms = 0;
 	for (const platform of PLATFORMS) {
@@ -357,7 +357,7 @@ if (
 // composed through the same tap-hold catalogue. The separately checked
 // simultaneous branch must retain the original source/input/publication owners.
 const manifest = TOML.parse(
-	read(appPath('_shared/settings/data/features/manifest.toml')).replace(
+	read(appPath('common/settings/data/features/manifest.toml')).replace(
 		/^\[\[features\.([^\]]+)\]\]$/gm,
 		(_header, section) => `[[feature_records]]\nsection_path = \"${section}\"`
 	)
@@ -555,7 +555,7 @@ const linuxCombinationScope = stripLineComments(
 	'.lua'
 );
 const linuxCombinationPolicy = stripLineComments(
-	read(appPath('_shared/tap_hold/engine/key_combinations.lua')),
+	read(appPath('common/tap_hold/engine/key_combinations.lua')),
 	'.lua'
 );
 /** Checks the declared Linux mode only with its original pending-input consumer. */

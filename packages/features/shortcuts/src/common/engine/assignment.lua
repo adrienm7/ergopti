@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/assignment.lua
+--- common/shortcuts/engine/assignment.lua
 
 --- Keeps explicit ordinary keyboard assignments distinct from neutral absence.
 --- Scope clear/restoration and fresh templates retain their sparse semantics.

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Word Downloads (Linux)
 --- DESCRIPTION:
---- The effects _shared/dictionary/engine/word_files.lua asks for on this computer: the managed HTTP
+--- The effects common/dictionary/engine/word_files.lua asks for on this computer: the managed HTTP
 --- client (the desktop's proxy policy applies, HTTPS only), the file digest
 --- child and the no-replace move, in the private data folder; the file is
 --- unpacked in Lua. A build that no release published downloads nothing.

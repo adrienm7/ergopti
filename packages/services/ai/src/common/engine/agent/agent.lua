@@ -1,4 +1,4 @@
---- _shared/ai/engine/agent/agent.lua
+--- common/ai/engine/agent/agent.lua
 
 --- ==============================================================================
 --- MODULE: AI Agent — Shared Lua Implementation
@@ -10,7 +10,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Nothing a model writes is executed as is: every action is validated
----    field by field against _shared/ai/data/agent.json, dates must be
+---    field by field against common/ai/data/agent.json, dates must be
 ---    real local times, addresses real addresses, and a shortcut must name one
 ---    of the user's own tools.
 --- 2. The file formats the connectors hand to the system (an iCalendar event
@@ -20,7 +20,7 @@
 ---    Jev (TypeSafe's System One model) through its choice question.
 ---
 --- The AutoHotkey port is windows/ai/engine/agent/agent.ahk. Both are pinned by
---- _shared/tests/corpus/llm/agent_vectors.json.
+--- common/tests/corpus/llm/agent_vectors.json.
 --- ==============================================================================
 
 local M = {}

@@ -1,11 +1,11 @@
--- _shared/metrics/data/db/queries.sql
+-- common/metrics/data/db/queries.sql
 --
 -- ============================================================================
 -- ERGOPTI METRICS — NAMED KEYSTATS QUERIES
 --
 -- Single source of truth for the keystats SQL that more than one driver runs.
 -- tools/codegen/metrics/codegen-keystats-queries.cjs compiles this file into
--- `_shared/metrics/engine/queries.lua` (macOS and Linux) and
+-- `common/metrics/engine/queries.lua` (macOS and Linux) and
 -- `windows/_generated/keystats_queries.ahk` (Windows); a driver renders a query
 -- by name and never retypes its text.
 --

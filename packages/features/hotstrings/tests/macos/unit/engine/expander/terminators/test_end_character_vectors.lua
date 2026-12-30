@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: End-Character Corpus (hcd-2-bare-colon)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/hotstrings/end_character_vectors.json through
+--- Replays common/tests/corpus/hotstrings/end_character_vectors.json through
 --- the macOS registry and expander: the end-character path asks
 --- try_terminator_expand, which owns the French spacing strip, and the auto
 --- path try_auto_expand. A bare ":" or ";" ends a trigger on the three OS

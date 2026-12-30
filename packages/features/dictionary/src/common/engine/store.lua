@@ -1,9 +1,9 @@
---- _shared/dictionary/engine/store.lua
+--- common/dictionary/engine/store.lua
 
 --- ==============================================================================
 --- MODULE: Dictionary Store (Shared)
 --- DESCRIPTION:
---- Loads one language's dictionary file (_shared/dictionary/data/dictionaries/
+--- Loads one language's dictionary file (common/dictionary/data/dictionaries/
 --- <language>.txt, written by tools/build/build-dictionaries.cjs) and the
 --- Ergopti key neighbour table.
 ---

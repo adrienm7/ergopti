@@ -48,7 +48,7 @@ const { appPath } = require('../lib/paths.cjs');
 const { expectedTapHold } = require('./lib/onboarding-tap-holds.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
-const SHARED = appPath('_shared');
+const SHARED = appPath('common');
 const source = fs.readFileSync(path.join(SHARED, 'ui/onboarding/script.js'), 'utf8');
 const catalogueScript = fs.readFileSync(
 	path.join(SHARED, 'ui/_generated/onboarding_catalogue.js'),
@@ -2654,7 +2654,7 @@ function pick(page, id, value) {
 		assert.ok(!written.includes(path), path + ' stays as configured');
 })();
 
-// macOS and Linux emulate a layout as Windows does (_shared/layouts/engine/emulation/settings.lua):
+// macOS and Linux emulate a layout as Windows does (common/layouts/engine/emulation/settings.lua):
 // the three emulation controls apply there and draw no reason. A wrong platform list in
 // the manifest would grey them again.
 (function macosAndLinuxOfferTheEmulationControls() {

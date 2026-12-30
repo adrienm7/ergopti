@@ -12,7 +12,7 @@ const path = require('node:path');
 const { brandSource, fillCatalogue } = require('../lib/product/products.cjs');
 const ROOT = path.resolve(__dirname, '../..');
 const BRAND = new RegExp(`^\\s*${brandSource()}(?![A-Za-z])`);
-const MANIFEST = 'apps/ergoptia/src/_shared/ui/apps.manifest.json';
+const MANIFEST = 'apps/ergoptia/src/common/ui/apps.manifest.json';
 
 /**
  * The product names of the shared title policy (apps.manifest.json
@@ -423,7 +423,7 @@ function auditSource(source, lua, locales, relative = '', names = []) {
 }
 
 function main(root = ROOT) {
-	const localeDir = path.join(root, 'apps/ergoptia/src/_shared/core/i18n/data/locales');
+	const localeDir = path.join(root, 'apps/ergoptia/src/common/core/i18n/data/locales');
 	const locales = Object.fromEntries(
 		fs
 			.readdirSync(localeDir)

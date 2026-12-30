@@ -4,14 +4,14 @@
 ; MODULE: Hotstring Output Templates
 ; DESCRIPTION:
 ; The AutoHotkey port of the shared template engine
-; (_shared/hotstrings/engine/template/init.lua and registry.lua). It indexes the
-; one registry, _shared/hotstrings/data/template_variables.json, compiles an
+; (common/hotstrings/engine/template/init.lua and registry.lua). It indexes the
+; one registry, common/hotstrings/data/template_variables.json, compiles an
 ; entry's `output` when it loads, lists the provider calls a compiled template
 ; needs, and renders it to an operation list for an injected env.
 ;
 ; FEATURES & RATIONALE:
 ; 1. One grammar and one registry for macOS, Linux, Windows and the editor: the
-;    unit suite replays _shared/tests/corpus/hotstrings/template_vectors.json,
+;    unit suite replays common/tests/corpus/hotstrings/template_vectors.json,
 ;    which the Lua engine and the JavaScript port replay too.
 ; 2. The registry is read at run time, never copied: every limit, key name,
 ;    modifier, token and refusal comes from template_variables.json.

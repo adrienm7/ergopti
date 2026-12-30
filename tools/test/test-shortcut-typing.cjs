@@ -2,8 +2,8 @@
 
 /**
  * The « typed with the Ergopti+ shortcuts » transform
- * (_shared/ui/layout_analysis/shortcut_typing/shortcut_typing.js): replays the shared vectors
- * (_shared/tests/corpus/layout_analysis/shortcut_typing_vectors.json) on the
+ * (common/ui/layout_analysis/shortcut_typing/shortcut_typing.js): replays the shared vectors
+ * (common/tests/corpus/layout_analysis/shortcut_typing_vectors.json) on the
  * generated catalogue, checks that expanding the stream through the same
  * hotstrings gives the clean text back (vectors, a seeded property test and a
  * slice of a built-in corpus), that only the enabled sections and the personal
@@ -20,7 +20,7 @@ const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '../..');
 const repoPaths = require('../lib/repo-paths.cjs');
-const SHARED = path.join(ROOT, 'apps/ergoptia/src/_shared');
+const SHARED = path.join(ROOT, 'apps/ergoptia/src/common');
 const MODULE = path.join(SHARED, 'ui/layout_analysis/shortcut_typing/shortcut_typing.js');
 const FORWARD = path.join(SHARED, 'ui/layout_analysis/shortcut_typing/forward_typing.js');
 const CATALOGUE = path.join(SHARED, 'ui/layout_analysis/_generated/hotstring_catalogue.js');

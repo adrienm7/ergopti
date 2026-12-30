@@ -6,7 +6,7 @@
 --- Converts one .keylayout with the shared Lua converter and writes the XKB and
 --- XCompose files, so test-keylayout-canonical-parity.cjs can compare them with
 --- the Python converter's. Usage:
----   lua keylayout-xkb-convert.lua <_shared dir> <data dir> <file.keylayout>
+---   lua keylayout-xkb-convert.lua <common dir> <data dir> <file.keylayout>
 ---       <mac_keycodes.json> <convention> <layout id> <display name> <out dir>
 ---       [<index.json> <registry id>]
 --- With ERGOPTI_ROWS="<order>,<edges>" (order native|digits|symbols, edges true|false)

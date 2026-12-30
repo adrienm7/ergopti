@@ -31,7 +31,7 @@ M.ENVIRONMENT = DevSourceRoot.ENVIRONMENT
 --- The driver folder inside a clone.
 M.DRIVER_SUBPATH = "/apps/ergoptia/src/linux"
 --- The shared Lua tree inside a clone, reloaded like the driver's own sources.
-M.SHARED_LUA_SUBPATH = "/apps/ergoptia/src/_shared"
+M.SHARED_LUA_SUBPATH = "/apps/ergoptia/src/common"
 --- The developer launcher inside a clone, relayed by a Reload.
 M.LAUNCHER_SUBPATH = "/tools/dev/run-app/run-linux-dev.sh"
 

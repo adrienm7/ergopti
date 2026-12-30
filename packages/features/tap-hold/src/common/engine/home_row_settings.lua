@@ -1,10 +1,10 @@
---- _shared/tap_hold/engine/home_row_settings.lua
+--- common/tap_hold/engine/home_row_settings.lua
 
 --- ==============================================================================
 --- MODULE: Home Row Modifiers Settings (shared)
 --- DESCRIPTION:
 --- Reads the `[home_row]` table of tap_hold.toml over the shared board and
---- defaults (_shared/tap_hold/data/home_row.toml) and returns what the machine
+--- defaults (common/tap_hold/data/home_row.toml) and returns what the machine
 --- (home_row.lua) runs on, in physical codes. windows/tap_hold/engine/
 --- home_row_settings.ahk ports it.
 ---
@@ -21,7 +21,7 @@ local M = {}
 --- The top-level table of tap_hold.toml.
 M.SECTION = "home_row"
 
---- The shared board and defaults, relative to _shared.
+--- The shared board and defaults, relative to common.
 M.DATA_PATH = "tap_hold/data/home_row.toml"
 
 local HANDS = { left = "left", right = "right" }
@@ -102,7 +102,7 @@ end
 -- ===========================
 
 --- What each home row key holds under a preset.
---- @param board table The decoded home_row.toml of _shared.
+--- @param board table The decoded home_row.toml of common.
 --- @param preset string A name of its [presets].
 --- @return table keys { [code] = modifier }
 function M.preset_keys(board, preset)
@@ -144,7 +144,7 @@ end
 
 --- Reads the home row settings of a decoded tap_hold.toml.
 --- @param document table|nil Decoded file.
---- @param board table The decoded _shared home_row.toml.
+--- @param board table The decoded common home_row.toml.
 --- @param system string "windows", "linux" or "macos", for the order it starts with.
 --- @param is_table function is_table(value) -> boolean, false for an array.
 --- @param report function report(path, detail) for a value left out.
@@ -196,7 +196,7 @@ end
 
 --- What home_row.new takes, its keys named by the host.
 --- @param settings table M.read's.
---- @param board table The decoded _shared home_row.toml.
+--- @param board table The decoded common home_row.toml.
 --- @param native function native(code) -> any, the host's name of a physical
 ---   code, nil for a key this system's keyboards do not have.
 --- @param lone_tap_ms number The shared lone tap time (lone_tap.lua).

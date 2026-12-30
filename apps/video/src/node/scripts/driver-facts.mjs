@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Driver Facts
  * DESCRIPTION:
- * Parses the REAL driver data files under apps/ergoptia/src/_shared/ and gives the
+ * Parses the REAL driver data files under apps/ergoptia/src/common/ and gives the
  * film the summaries its scenes show. Nothing is hand-maintained: add a model or a
  * hotstring to the driver and the next render counts it.
  *
@@ -153,7 +153,7 @@ function loadLocales() {
 		return { code, name, flag: entry?.flag ?? '' };
 	});
 
-	// Single source of truth for row order: _shared/core/i18n/data/locale_order.json,
+	// Single source of truth for row order: common/core/i18n/data/locale_order.json,
 	// read the same way by the Linux driver and pinned by the macOS/Windows
 	// tables. Codes absent from it (shouldn't happen — a parity test enforces
 	// coverage) fall to the end alphabetically, so a new locale still appears.
@@ -245,7 +245,7 @@ function loadActionGroups() {
  * geometry the drivers themselves use (apps.manifest.json — read by the
  * macOS, Windows and Linux hosts). These are the same HTML/JS bundles the
  * drivers open in native windows — and since they live under static/, the
- * site serves them as-is at /ergopti_plus/_shared/ui/<id>/.
+ * site serves them as-is at /ergopti_plus/common/ui/<id>/.
  * @returns {Array<{id: string, width: number, height: number}>}
  */
 function loadWebviews() {

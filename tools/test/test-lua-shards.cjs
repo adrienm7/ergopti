@@ -40,7 +40,7 @@ const { expectedSeconds } = require('./lib/unit-durations.cjs');
 const { APP_ROOT } = require('./lib/change-features.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 
-const SHARED = path.join(REPO_ROOT, APP_ROOT, '_shared').replaceAll('\\', '/');
+const SHARED = path.join(REPO_ROOT, APP_ROOT, 'common').replaceAll('\\', '/');
 
 // ==================================================
 // ==================================================

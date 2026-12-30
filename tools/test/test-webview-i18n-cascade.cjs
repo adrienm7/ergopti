@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Webview i18n Fallback-Cascade Guard
  * DESCRIPTION:
- * Executes the real _shared/ui/i18n.js against a minimal DOM stub and asserts
+ * Executes the real common/ui/i18n.js against a minimal DOM stub and asserts
  * that a locale which fails to load, or which resolves only part of the page,
  * degrades to English (then French) rather than to a blank window.
  *
@@ -391,7 +391,7 @@ function check(label, cond, detail) {
 		check(
 			'chain-locale-exists',
 			fs.existsSync(path.join(LOCALES, `${code}.json`)),
-			`the fallback chain names "${code}" but ${code}.json is not in _shared/core/i18n/data/locales/`
+			`the fallback chain names "${code}" but ${code}.json is not in common/core/i18n/data/locales/`
 		);
 	}
 

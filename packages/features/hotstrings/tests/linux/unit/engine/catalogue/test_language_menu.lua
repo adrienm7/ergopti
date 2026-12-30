@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Language Menu Rows
 --- DESCRIPTION:
 --- The « Je tape aussi en » and « Ne plus jamais corriger » rows this driver
---- draws (_shared/hotstrings/engine/language_menu.lua), held to the shared
+--- draws (common/hotstrings/engine/language_menu.lua), held to the shared
 --- contract; Windows holds its own rows to the same cases.
 --- ==============================================================================
 

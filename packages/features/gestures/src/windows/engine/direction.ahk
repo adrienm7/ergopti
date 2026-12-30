@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Gesture Direction (AutoHotkey port)
 ; DESCRIPTION:
-; Port of _shared/gestures/engine/direction.lua, the classifier the macOS
+; Port of common/gestures/engine/direction.lua, the classifier the macOS
 ; geometry and the Linux decoder share: a swipe displacement becomes the axis
 ; it travelled on, the direction name a slot carries, and its signed travel
 ; along that direction. The Windows incremental tracker
@@ -18,7 +18,7 @@
 ; 2. Manhattan travel (|dx| + |dy|) for both minimums, as on macOS and Linux.
 ; 3. Screen convention: y grows downward, so a positive dy is "down"; a
 ;    diagonal names its horizontal part first (right_down).
-; 4. Pinned by _shared/tests/corpus/gestures/direction_vectors.json, which
+; 4. Pinned by common/tests/corpus/gestures/direction_vectors.json, which
 ;    tests/unit/gestures/engine/test_incremental_rule.ahk replays.
 ;    The sector angle and the diagonal factor are the shared timings
 ;    registry's [gestures] swipe_axis_max_degrees and

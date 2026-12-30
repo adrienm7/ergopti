@@ -4,7 +4,7 @@
 --- MODULE: Local Driver Control (macOS)
 --- DESCRIPTION:
 --- A tool run by the same user asks this Hammerspoon driver to reload. The
---- policy is the shared _shared/diagnostics/engine/control_driver_control.lua; this module owns
+--- policy is the shared common/diagnostics/engine/control_driver_control.lua; this module owns
 --- the session in ~/Library/Application Support, the request it consumes and
 --- the result it reports.
 ---

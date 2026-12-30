@@ -6,8 +6,8 @@
 ; The [layout] shortcut_layout choice: an emulated layout keeps its own Ctrl,
 ; Alt and Win chords ("own") or sends those of QWERTY or AZERTY on the three
 ; letter rows, whatever its keys type. macOS and Linux have the same in
-; _shared/layouts/engine/emulation/shortcut_layout.lua, over the same data
-; (_shared/layouts/data/shortcut_layouts.json).
+; common/layouts/engine/emulation/shortcut_layout.lua, over the same data
+; (common/layouts/data/shortcut_layouts.json).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Only chords change: no typing layer reads this module.

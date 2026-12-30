@@ -4,7 +4,7 @@
  * ==============================================================================
  * TEST: The Versions Page Greys a Release This Computer Cannot Run
  * DESCRIPTION:
- * Runs the shared Versions page (_shared/ui/changelog/) on a recording DOM as a
+ * Runs the shared Versions page (common/ui/changelog/) on a recording DOM as a
  * Mac on macOS 11, over an API list and over the public feed: a release that
  * states a newer system is greyed with what it needs and posts nothing, and the
  * newest one this Mac can run still installs. Every release used to carry the

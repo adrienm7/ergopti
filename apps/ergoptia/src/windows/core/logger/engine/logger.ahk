@@ -4,7 +4,7 @@
 ; MODULE: Logger
 ; DESCRIPTION:
 ; Lightweight central logger for ErgoptiPlus, matching the 8-variant taxonomy
-; in _shared/core/logger/data/SPEC.md (debug / trace / done / info / start / success /
+; in common/core/logger/data/SPEC.md (debug / trace / done / info / start / success /
 ; warn / error). Writes structured lines to the daily log in the logs folder
 ; (LoggerLogsDir: LogsDirPath, or %LOCALAPPDATA%\<app folder>\logs\) and keeps
 ; a small in-memory ring buffer that the tray menu can dump for live debugging
@@ -72,7 +72,7 @@ global LOGGER_MIN_LEVEL := LOGGER_DEFAULT_LEVEL
 
 ; The level the Debug menu's « Detailed log » switch stores when ticked
 ; (maintainer, 2026-11-24); unticked stores LOGGER_DEFAULT_LEVEL. The macOS and
-; Linux twin is DETAILED_LEVEL of _shared/core/logger/engine/level_setting.lua.
+; Linux twin is DETAILED_LEVEL of common/core/logger/engine/level_setting.lua.
 global LOGGER_DETAILED_LEVEL := "DEBUG"
 
 ; Cached severity threshold (integer) and per-level fast-path flags, refreshed
@@ -202,7 +202,7 @@ global _LOGGER_TEST_SINK := 0
 ; inlined because the macOS driver holds the same duration in SECONDS, and two
 ; bare literals in two units, each with a comment claiming to match the other,
 ; are indistinguishable from two literals that have drifted apart.
-; Single source: _shared/core/timing/data/constants.toml [logger] dedup_window_ms.
+; Single source: common/core/timing/data/constants.toml [logger] dedup_window_ms.
 global LOGGER_DEDUP_WINDOW_MS := 5000
 
 ; Deduplication state (module-level so tests can reset it via _ResetLogger).
@@ -217,7 +217,7 @@ global _LastErrTime := 0
 ; How long a repeat streak stays open, and how many streaks are tracked at once
 ; (spec section 4.2). The shared Lua core holds the same values, the window in
 ; seconds; test-logger-scalars-single-source.cjs pins both to the registry.
-; Single source: _shared/core/timing/data/constants.toml [logger]
+; Single source: common/core/timing/data/constants.toml [logger]
 ; repeat_window_ms and repeat_streak_capacity.
 global LOGGER_REPEAT_WINDOW_MS := 600000
 global LOGGER_REPEAT_CAPACITY := 64
@@ -527,8 +527,8 @@ LoggerLoadTimings() {
 ; Resolves a stored script.log_level value to the level the logger applies: its
 ; own name, matched without case, or LOGGER_DEFAULT_LEVEL (the manifest default,
 ; pinned by test-logger-scalars-single-source.cjs). The macOS and Linux twin is
-; _shared/core/logger/engine/level_setting.lua; the level_setting cases of
-; _shared/tests/corpus/logger/parity_vectors.json hold the three to one answer.
+; common/core/logger/engine/level_setting.lua; the level_setting cases of
+; common/tests/corpus/logger/parity_vectors.json hold the three to one answer.
 ; @param Value {Any} The stored value; a non-string is never a level.
 ; @returns {Map} "level" (an exact LOGGER_SEVERITY key) and "refused" (true when
 ;   Value is no level name and the default was used).
@@ -2075,7 +2075,7 @@ _LoggerEmitRepeatSummary(Streak, Stamp) {
 
 ; Whether a dated archive is past retention: its date is older than Now minus
 ; MaxAgeDays, compared as calendar days whatever the time of day. The rule of
-; the dated_retention cases of _shared/tests/corpus/logger/parity_vectors.json.
+; the dated_retention cases of common/tests/corpus/logger/parity_vectors.json.
 ; @param FileDate {String} YYYYMMDD from the file name.
 ; @param Now {String} YYYYMMDDHH24MISS.
 ; @param MaxAgeDays {Integer} Retention window in whole days.

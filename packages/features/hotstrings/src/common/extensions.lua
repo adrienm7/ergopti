@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/extensions.lua
+--- common/hotstrings/engine/extensions.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Extension Packs (shared)

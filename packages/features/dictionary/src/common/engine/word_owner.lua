@@ -1,10 +1,10 @@
---- _shared/dictionary/engine/word_owner.lua
+--- common/dictionary/engine/word_owner.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Owned By A Lua Driver (Shared)
 --- DESCRIPTION:
 --- What macOS and Linux hold of the word engine the computers share with the
---- phones (_shared/dictionary/engine/words/service.lua): it keeps the words of the
+--- phones (common/dictionary/engine/words/service.lua): it keeps the words of the
 --- languages written on this computer (word_files.lua), loads them a slice
 --- per loop turn so typing never waits, holds the words the user's typing
 --- taught, and answers the dictionary layer in the terms of the text before
@@ -60,7 +60,7 @@ function M.refresh_keys()
 	Logger.info(LOG, "Keys of the layout %s weighed.", tostring(_keyboard))
 end
 
---- @param ports table { shared_dir = "<_shared>/dictionary/data", learned_path, read(path) -> text|nil,
+--- @param ports table { shared_dir = "<common>/dictionary/data", learned_path, read(path) -> text|nil,
 ---   write(path, text) -> boolean, decode_json(text) -> table, defer(fn), now_ms() -> a monotonic clock,
 ---   files(arrived) -> word_files object,
 ---   keyboard() -> the id of the layout in use, nil when it is not known }

@@ -5,7 +5,7 @@
  * MODULE: Ergopti Layout Source Loader
  * DESCRIPTION:
  * Binds @ergopti/format to this repository: reads the browser model's scripts
- * (_shared/ui/layout_composer), the page's vendored TOML codec and the physical
+ * (common/ui/layout_composer), the page's vendored TOML codec and the physical
  * key tables from their owners, and hands them to the package, which builds the
  * source API. The CLI and tests use the same contract a shared editor can load.
  * ==============================================================================

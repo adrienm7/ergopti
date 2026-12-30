@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Logger Parity Corpus Consumer (AHK)
 ; DESCRIPTION:
-; Replays the sections of _shared/tests/corpus/logger/parity_vectors.json that
+; Replays the sections of common/tests/corpus/logger/parity_vectors.json that
 ; name this driver: the stored log level, a failed format, and the retention of
 ; dated files. The macOS and Linux suites replay the same file, so
 ; a rule cannot change on one driver without the corpus saying so.
@@ -78,7 +78,7 @@ _LogParity_EmitBody(Template, Argument) {
 ; ======================================
 
 _LogParity_RunAll() {
-	CorpusPath := A_ScriptDir . "\..\..\_shared\tests\corpus\logger\parity_vectors.json"
+	CorpusPath := A_ScriptDir . "\..\..\common\tests\corpus\logger\parity_vectors.json"
 
 	_LogParity_FileExists() {
 		AssertTrue(FileExist(CorpusPath) != "", "logger parity corpus must exist at: " . CorpusPath)

@@ -16,8 +16,8 @@
 ---
 --- WHY A BOUNDED TABLE AND NOT ALL OF X11:
 --- The combos are not arbitrary user input. They come from
---- `_shared/shortcuts/data/actions/actions.toml` through the generated table, and from
---- the modifier chords of `_shared/shortcuts/data/actions/modifier_chords.json` (Ctrl+A,
+--- `common/shortcuts/data/actions/actions.toml` through the generated table, and from
+--- the modifier chords of `common/shortcuts/data/actions/modifier_chords.json` (Ctrl+A,
 --- Super+1, Alt+.), which name the letters, the digits, Space, Return, the
 --- period and the comma, and from the media keys the volume, brightness and
 --- track actions fall back to. Mapping those is bounded and checkable; mapping "all of
