@@ -3,6 +3,16 @@
 # Native-only bootstrap ports shared by dependency installers. The caller's
 # signed native PTY guardian owns the original deadline and every subprocess.
 
+# What network-retry.sh says goes through these: without them a refused network
+# or download ended the installer with « command not found » and no reason.
+log_info() {
+	printf '[NATIVE-BOOTSTRAP] %s\n' "$1" >&2
+}
+
+log_error() {
+	printf '[NATIVE-BOOTSTRAP] ERROR: %s\n' "$1" >&2
+}
+
 # Names the step the bootstrap entered, on stderr and in BOOTSTRAP_STAGE, so a
 # caller's failure report says which child stopped (a signal leaves no text).
 native_bootstrap_stage() {
