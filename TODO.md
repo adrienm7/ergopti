@@ -367,6 +367,8 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **The core and the AI, on a real Mac**: undo a settings change right after an undo that had nothing to restore; purge
         a word with and without `data.sql.append-journal.json` beside the ledger; open a window whose page loads slowly; with
         the AI off, press a chord bound to an AI action, which the application must receive.
+  - [ ] **The AI menu of macOS, a line nothing reaches**: `restore_preference` in `ai/ui/menu/trigger_orchestrator.lua` falls
+        back on a function no caller uses. Remove it, with its equivalent in `ai-macos-menu.mutation.json`.
   - [ ] **The AI, on real machines**: on each system, an API key the provider refuses must not show in the log or the message.
         On Linux, start a screen reading, ask for a prediction meanwhile, let the reading fail, accept the prediction: its
         text must be typed. On a Mac, two web searches in a row by gesture.
@@ -385,22 +387,59 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         prompt chosen for one application and the agent's list of excluded applications say nothing when they are
         not saved; Windows was not checked for a reply of a provider that comes twice (repaired on Linux in
         `a02a2915c1`; a test holds that macOS hands each reply over once).
+  - [ ] **A damaged personal hotstring file, on real machines** (written on the three systems): the notice that names the
+        lines left out, at the start and at a reload, for the personal file and an additional one; the macOS editor on a
+        damaged file; on macOS, a programmable output with two pastes, then the clipboard. On the Windows PC, an additional file
+        with a section `[[Équipe d'été]]` must load.
+  - [ ] **The keyboard on Linux, on a real machine**: unplug and replug a keyboard, and lose events, with « Touches de jeu »
+        on and Caps Lock held as a layout modifier; unplug a keyboard while a home row modifier is held on it; open a dialog
+        while a taken key is held; use the mouse of the navigation layer after a refused keymap change; hold a game key (J
+        as E) with a tap-hold key that must not act while that other key is down.
+  - [ ] **The keyboard hooks, seen by the lot `platform-lua`, not repaired**: on
+        Linux, a callback that calls `release_remapped()` on a digit's release ends the capture, `atspi_focus_watch` reads on
+        after `stop()`, an engine that removes itself inside `process` makes the hook raise, and Caps Lock locked by CapsWord
+        stays locked when its capture is retired; on macOS, a failing logger interrupts `fail_queued_batch`.
+  - [ ] **Left by `core-windows-fs-text`** (its measure is finished; its 748 equivalents rest on the tests of `core/text` and
+        `core/fs` alone, so one run with every test is left): on Windows, index the hotstrings that follow a NUL in a damaged
+        file; drop the kept snapshot of `config.toml` under every spelling of its path; refuse clearly a multi-line TOML text
+        that ends with a backslash and spaces. On the Windows PC, `_TOML_ReapStaleTemps("name.toml", 0)` must leave an
+        abandoned `\name.toml.4294967295-1.tmp` at the root of the drive.
+  - [ ] **The layout editor, seen and not repaired** ([page](docs/plans/mutation-lots/web-layout-editor.md)): decide what the
+        preview types for a key set for one system alone under « Every OS »; suggest a modifier the drivers can see instead
+        of ScrollLock; name the Win/Cmd key on the website (it says « MetaLeft »); keep « Magic key » chosen after « Create
+        the table », and the text typed and not applied over a redraw.
+  - [ ] **The layout editor, in a real browser with a screen reader**: the focus stays after Undo, Redo, « Save this
+        version », « Restore » and the up and down arrows under the board; a repeat and a magic key are said by their name.
+  - [ ] **The menu, on the Windows PC**: the touchpad row on a precision touchpad (a click configures it, a refusal shows its
+        dialog); a complete published tray: every row opens, the languages complete after the start, a toggle made during a
+        pause shows at once.
+  - [ ] **Rewrite `apps/ergoptia/src/windows/menu/ui/README.md`**: it names files that are gone and says the menu is rebuilt
+        at every click.
+  - [ ] **The statistics, on a real Mac**: the 17 steps of [metrics-macos](docs/plans/mutation-lots/metrics-macos.md), « To
+        try on a real Mac » (steps 12 to 17 try the repair of a history file and the purge question).
+  - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in
+        a protected callback and cannot fail; the game subcategories are not translated.
+  - [ ] **The statistics reader, on a real Windows**: an empty volume mounted as the `by_device` folder (empty store, no error);
+        a network folder lost while its ledgers are listed (refused, the last good dashboard stays); two dashboards opened at
+        once over a store larger than 32 MiB without a saved image (the second waits, then shows it).
+  - [ ] **`test_klr_ledger_listing_failure.ahk`**: open the handle before the rights are taken away, so that the fixture can put
+        them back under Wine, then drop its three entries of `ahk-wine-ledger.json`.
+  - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
         alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
         mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
         lists them, branch `mutation/tools-equivalents-check`). Configuration, entries/mutants named:
-        platform-lua 418/1,392, ai-windows-engine 276/904, core-windows 167/707, ai-windows-ui 112/572,
-        diagnostics 105/379, hotstrings-linux 84/315, hotstrings-linux-daemon 32/294, settings-windows 48/251,
-        settings 60/218, hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows
-        14/147, menu 49/130, metrics-windows 49/127, metrics-common 45/125, tools-codegen 49/113,
-        python-drivers 9/85, python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58,
-        tap-hold 13/36, keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28,
-        keyboard-linux 9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8, go 2/4,
-        tools-lib-m-z-menu 1/2.
-- [ ] **Decided on 29 December, done with the campaign:** an update asked during a pause is accepted everywhere; the
-      purge question says what a purge leaves (exported files, copies in a former folder); the macOS statistics files
-      whose row numbers restarted are repaired; a damaged personal hotstring file loads its readable lines and names
-      the others, on the three systems; a lock or a sleep releases a home row modifier; macOS starts without remapping
+        ai-windows-engine 276/904, core-windows 167/707, ai-windows-ui 112/572, diagnostics 105/379,
+        hotstrings-linux 84/315, hotstrings-linux-daemon 32/294, settings-windows 48/251, settings 60/218,
+        hotstrings-common 65/177, hotstrings-linux-ui 48/166, layouts 53/160, menu-windows 14/147, menu
+        49/130, metrics-windows 49/127, metrics-common 45/125, tools-codegen 49/113, python-drivers 9/85,
+        python-ai 19/80, tools-ci 36/79, linux-install 17/72, layouts-windows 22/58, tap-hold 13/36,
+        keyboard-lua 15/34, tools-lint 16/32, tools-build-python-b 15/30, tools-lib-a-l 13/28, keyboard-linux
+        9/22, diagnostics-windows 5/17, keyviz 7/16, tools-lib-m-z 4/8, go 2/4, tools-lib-m-z-menu 1/2. A `<`
+        turned into `<=` in a `table.sort` comparator is not equivalent because two keys never match: the sort
+        compares an element with itself.
+- [ ] **Decided on 29 December, done with the campaign:** an update asked during a pause is accepted everywhere;
+      a lock or a sleep releases a home row modifier; macOS starts without remapping
       when the keyboard engine does not load.
 - [ ] **Coverage at 100 %,** with the same orchestrator.
 

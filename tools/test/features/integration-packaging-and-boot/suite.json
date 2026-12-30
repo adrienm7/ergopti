@@ -545,7 +545,7 @@
 		},
 		{
 			"id": "js-bundle-texts",
-			"ordinal": 1473,
+			"ordinal": 1474,
 			"name": "each package leaves out only the texts none of its files names",
 			"cmd": "node",
 			"args": ["tools/test/test-bundle-texts.cjs"],

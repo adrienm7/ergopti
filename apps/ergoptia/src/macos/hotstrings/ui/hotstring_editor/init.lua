@@ -19,6 +19,7 @@ local WebviewResult = require("core.ui.adapters.webview_result")
 local hs            = hs
 local toml_reader   = require("core.text.engine.toml.reader")
 local toml_writer   = require("core.text.engine.toml.writer")
+local ReadableLines = require("hotstrings.engine.catalogue.readable_lines")
 local ReadableSource = require("hotstrings.engine.catalogue.readable_source")
 local ui_builder    = require("core.ui.ui.builder")
 local Logger        = require("core.logger.engine.logger")
@@ -88,6 +89,8 @@ local _pending_mode    = "menu"
 local _pending_intent  = nil
 local _file_ready      = false
 local _source_snapshot = nil
+-- The bytes the page was opened on, kept when they refuse every save.
+local _opened_content = nil
 -- Personal source-default priority, read from common/hotstrings/data/catalogue/priority.json by
 -- the caller (init.lua) and forwarded to the UI as the priority field's
 -- placeholder — never hardcoded here.
@@ -196,15 +199,14 @@ end
 --- Ensures the configuration file exists without replacing an unreadable source.
 --- @return boolean ready True only after a readable file or exact missing-file creation.
 local function ensure_file()
+	_opened_content = nil
 	if type(_toml_path) ~= "string" or _toml_path == "" then return false end
 
 	local read_ok, content, read_status = pcall(FileSystem.read_with_status, _toml_path)
-	if not read_ok then
-		_source_snapshot = nil
-		return false
-	end
+	-- A read that raised is told like one that answers an error.
+	if not read_ok then read_status = "error" end
 	if read_status == "ok" and type(content) == "string" then
-		_source_snapshot = { status = "ok", content = content }
+		_source_snapshot, _opened_content = { status = "ok", content = content }, content
 		return true
 	end
 	if read_status ~= "absent" then
@@ -229,7 +231,7 @@ local function ensure_file()
 		Logger.error(LOG, "Personal hotstrings baseline could not be read back exactly.")
 		return false
 	end
-	_source_snapshot = { status = "ok", content = committed_content }
+	_source_snapshot, _opened_content = { status = "ok", content = committed_content }, committed_content
 	return true
 end
 
@@ -278,7 +280,8 @@ local function load_js_data(open_mode)
 
 	if _file_ready and type(_toml_path) == "string" then
 		local ok, parsed, parse_status = pcall(toml_reader.parse, _toml_path)
-		if ok and type(parsed) == "table" and parse_status == true then
+		-- A line the reader skipped alone is not in the page: a save would erase it.
+		if ok and type(parsed) == "table" and parse_status == true and parsed.refused_lines == nil then
 			local verify_ok, current, current_status = pcall(
 				FileSystem.read_with_status,
 				_toml_path
@@ -295,7 +298,7 @@ local function load_js_data(open_mode)
 				Logger.error(LOG, "Personal hotstrings changed while the editor snapshot was loading.")
 			end
 		else
-			raw, _file_ready = ReadableSource.parse(FileSystem.read_with_status(_toml_path)) or raw, false
+			raw, _file_ready = ReadableLines.parse(FileSystem.read_with_status(_toml_path)) or raw, false
 			_source_snapshot = nil
 			Logger.error(LOG, "Personal hotstrings parse failed; editor remains read-only "
 				.. "(failure content withheld).")
@@ -498,7 +501,8 @@ local function handle_message(msg, owner)
 		if type(_toml_path) ~= "string" or _toml_path == "" then return end
 		if not _file_ready then
 			Logger.error(LOG, "Personal hotstrings save refused because the source is not readable.")
-			pcall(notifications.notify, i18n.get("editor.hotstrings.save_error"), i18n.get("editor.hotstrings.err_write"), "error")
+			pcall(notifications.notify, i18n.get("editor.hotstrings.save_error"),
+				ReadableSource.save_refusal(_opened_content, i18n.get), "error")
 			return
 		end
 		
@@ -518,7 +522,7 @@ local function handle_message(msg, owner)
 		if not owner_is_current(owner) then return end
 		
 		if ok_write and written == true and type(committed_content) == "string" then
-			_source_snapshot = { status = "ok", content = committed_content }
+			_source_snapshot, _opened_content = { status = "ok", content = committed_content }, committed_content
 			owner.save_refused = false
 			local reload_ok, reloaded, reload_cause = xpcall(function()
 				if type(_keymap) ~= "table" or type(_keymap.reload_toml) ~= "function" then
@@ -552,7 +556,8 @@ local function handle_message(msg, owner)
 			end
 		else
 			Logger.error(LOG, "Personal hotstring publication was refused: %s.", tostring(ok_write and write_err or written))
-			pcall(notifications.notify, i18n.get("editor.hotstrings.save_error"), nil, "error")
+			pcall(notifications.notify, i18n.get("editor.hotstrings.save_error"),
+				ReadableSource.save_refusal(_opened_content, i18n.get), "error")
 		end
 		return
 	end
@@ -839,12 +844,6 @@ function M.init(toml_path, keymap_mod, update_menu_fn, default_priority, choice_
 	if type(default_priority) == "number" then _default_priority = default_priority end
 	_choice_sources = choice_sources
 	_file_ready = ensure_file()
-end
-
---- Checks if the editor window is currently open.
---- @return boolean True if open, false otherwise.
-function M.is_open() 
-	return _webview ~= nil and owner_is_current(_owner)
 end
 
 --- Checks if the editor's trigger field currently has the focus.

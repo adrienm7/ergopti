@@ -3081,9 +3081,13 @@
 				"additional_scan_max_depth": ["number"],
 				"backup_infix": ["string"],
 				"component_separator": ["string"],
+				"damaged_lines_log": ["string"],
+				"damaged_lines_told_max": ["number"],
 				"extension": ["string"],
 				"label_separator": ["string"],
 				"namespace": ["string"],
+				"readable_texts_kept": ["number"],
+				"value_pattern": ["string"],
 				"version": ["number"]
 			}
 		},

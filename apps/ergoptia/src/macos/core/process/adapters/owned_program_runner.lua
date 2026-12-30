@@ -103,8 +103,10 @@ function M.spawn(transport, executable, arguments, terminal, admitted, source)
 		return raw.close_input() == true
 	end
 	local function fail()
-		if not invalid then Logger.error(LOG, "Private native supervisor protocol refused.") end
+		-- Refused first: whatever the log line runs must not find a finished program.
+		local repeated = invalid
 		invalid = true
+		if not repeated then Logger.error(LOG, "Private native supervisor protocol refused.") end
 		cancel()
 	end
 	local function line(value)

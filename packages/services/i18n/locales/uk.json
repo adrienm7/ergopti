@@ -5719,7 +5719,7 @@
 	"ui_typing.maintenance_purge": "Очистити",
 	"ui_typing.maintenance_purge_title": "Видалити всі метрики на кожному пристрої, що синхронізує цю теку метрик",
 	"ui_typing.maintenance_confirm_export": "Скопіювати всі метрики в теку «Завантаження»?",
-	"ui_typing.maintenance_confirm_purge": "Видалити всі метрики на кожному пристрої? Цю дію не можна скасувати.",
+	"ui_typing.maintenance_confirm_purge": "Видалити всі метрики на кожному пристрої? Уже експортовані файли та копії, що залишилися в колишній теці резервної копії, не видаляються. Цю дію не можна скасувати.",
 	"ui_typing.maintenance_confirm": "Підтвердити",
 	"ui_typing.maintenance_cancel": "Скасувати",
 	"ui_typing.maintenance_pending": "Спочатку зберігаються останні метрики…",

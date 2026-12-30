@@ -2326,6 +2326,13 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "No reader can tell this boot value apart before an opening assigns it again."
+		},
+		{
+			"file": "{ergoptia.windows}/shortcuts/ui/action_picker_webview.ahk",
+			"source": "Provider := HasProvider ? ProgramProviderMessage(Msg) : false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The Provider handed over when the message names none: _ActPickWeb_Confirm reads it only behind HasProvider, which is false on this path."
 		}
 	]
 }

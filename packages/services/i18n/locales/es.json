@@ -5719,7 +5719,7 @@
 	"ui_typing.maintenance_purge": "Purgar",
 	"ui_typing.maintenance_purge_title": "Borrar todas las métricas en cada dispositivo que sincroniza esta carpeta de métricas",
 	"ui_typing.maintenance_confirm_export": "¿Copiar todas las métricas en tu carpeta Descargas?",
-	"ui_typing.maintenance_confirm_purge": "¿Borrar todas las métricas en cada dispositivo? No se puede deshacer.",
+	"ui_typing.maintenance_confirm_purge": "¿Borrar todas las métricas en cada dispositivo? Los archivos ya exportados y las copias que queden en una carpeta anterior de la copia de seguridad no se borran. No se puede deshacer.",
 	"ui_typing.maintenance_confirm": "Confirmar",
 	"ui_typing.maintenance_cancel": "Cancelar",
 	"ui_typing.maintenance_pending": "Guardando primero las últimas métricas…",

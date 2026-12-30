@@ -101,6 +101,55 @@
 			"source": "Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
 			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
@@ -108,6 +157,151 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/expander/uia_selection_worker.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
 			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
@@ -171,6 +365,7 @@
 			"source": "\"TrailingText\", ReplayTrailing ? Owner.Get(\"TrailingText\", \"\") : \"\",",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
+			"occurrence": 1,
 			"reason": "The text is replayed only for a committed output, and that owner always carries it."
 		},
 		{
@@ -178,6 +373,7 @@
 			"source": "? HSE_LongerPlan(LongerWin, \"\", EndChar, HSE_TypoNbspStripped, \"\") : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
+			"occurrence": 3,
 			"reason": "Letters and plans of a longer hotstring are read by IsObject: a text is none."
 		},
 		{
@@ -192,6 +388,15 @@
 			"source": "BufferCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "BufferCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
 			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
@@ -262,14 +467,64 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
 			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "PreviousCritical := Critical(\"On\")",
-			"replacement": "",
-			"reason": "The caller already holds the turn: A_IsCritical read inside is the same."
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
@@ -287,16 +542,18 @@
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
-			"source": "TypoNbspStripped := false, FrozenResolvedBase := unset, NowTick := unset) {",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Every caller of the gate says whether the space was taken."
+			"source": "_AtCrit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
 			"source": "_AtCrit := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 2,
 			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
@@ -304,6 +561,15 @@
 			"source": "_BufferCrit := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "_BufferCrit := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
 			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
@@ -312,13 +578,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "A default sender, timer or port is only asked by HasMethod: 1 is no more a function than 0, tried by every caller that gives none."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
-			"source": "_HSE_CommitTerminalRawOwner(Owner, TrailingText := \"\") {",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "No caller leaves the text out when it is read: a refused output passes none and reads none."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
@@ -416,7 +675,16 @@
 			"source": "if !LLM_NavEventOwner_BeginTerminalCapture(Owner[\"Id\"], Owner.Get(\"Port\", 0)) {",
 			"original": "0",
 			"replacement": "1",
-			"reason": "Read by HasMethod, or handed to such a reader: 1 is no more a function than 0."
+			"occurrence": 1,
+			"reason": "Port is only read with « is Map » (LLM_NavEventOwner_EnsureStarted and _LLM_NavEventOwnerPortFn of nav_event_owner.ahk): 1 is no Map, like 0, so the global port is used either way."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "if !LLM_NavEventOwner_BeginTerminalCapture(Owner[\"Id\"], Owner.Get(\"Port\", 0)) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Port is only read with « is Map » (LLM_NavEventOwner_EnsureStarted and _LLM_NavEventOwnerPortFn of nav_event_owner.ahk): 1 is no Map, like 0, so the global port is used either way."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
@@ -444,6 +712,7 @@
 			"source": "if Owner[\"Pending\"]",
 			"original": "Owner[\"Pending\"]",
 			"replacement": "(true)",
+			"occurrence": 2,
 			"reason": "A finished owner answers its second completion with nothing done: it was run twice."
 		},
 		{
@@ -476,16 +745,66 @@
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
-			"source": "HSE_RegistryGeneration += 1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "The number is only compared for equality with an earlier one."
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
 			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
@@ -538,13 +857,6 @@
 			"reason": "Without a magic key the text ends with nothing and loses nothing."
 		},
 		{
-			"file": "{hotstrings}/src/windows/engine/matcher/engine_main.ahk",
-			"source": "return \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "Read only when it is an object, which neither text is."
-		},
-		{
 			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
 			"source": "Critical(\"On\")",
 			"original": "\"On\"",
@@ -556,6 +868,231 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 4,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 5,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 6,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 7,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 8,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 9,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 10,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 11,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 12,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 13,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 14,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 15,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 16,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 17,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 18,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 19,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 20,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 21,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 22,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 23,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 24,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 25,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 26,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 27,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 28,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/inputhook.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 29,
 			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
@@ -665,13 +1202,6 @@
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
-			"source": "BestMatch := \"\"",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"reason": "The first value is read by IsObject before any entry is found; the one that is returned is asked in test_engine_edges."
-		},
-		{
-			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
 			"source": "Index.HasOneUnitTrigger := false",
 			"original": "false",
 			"replacement": "true",
@@ -731,6 +1261,15 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "PreviousCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
 			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
@@ -738,6 +1277,23 @@
 			"source": "SendCritical := Critical(\"On\")",
 			"original": "\"On\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "SendCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
+			"source": "SendCritical := Critical(\"On\")",
+			"original": "\"On\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
 			"reason": "Critical(\"\") is Critical(\"On\"): A_IsCritical reads 16 after both, tried in a test script."
 		},
 		{
@@ -745,6 +1301,7 @@
 			"source": "_OUTPUT_HOST_CACHE := 0",
 			"original": "0",
 			"replacement": "1",
+			"occurrence": 4,
 			"reason": "The cache is read with « is Map »: 1 is none."
 		},
 		{
@@ -752,6 +1309,7 @@
 			"source": "_SelectionCaptureJob := false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 2,
 			"reason": "The job is read by IsObject, or compared with an object: true is no job."
 		},
 		{
@@ -773,6 +1331,7 @@
 			"source": "if Job[\"expected_change\"]",
 			"original": "Job[\"expected_change\"]",
 			"replacement": "(true)",
+			"occurrence": 2,
 			"reason": "Without a change under way its number is 0, which no change has: the canceling finds nothing."
 		},
 		{
@@ -794,14 +1353,16 @@
 			"source": "return 0",
 			"original": "0",
 			"replacement": "\"\"",
-			"reason": "The three callers ask « is Map » of the target: neither value is one."
+			"occurrence": 1,
+			"reason": "Each of the six callers (send.ahk three times, gestures actions.ahk twice, layout.ahk) asks « is Map » of the target, directly or through _SendInstantTargetCurrent or SendInstant: \"\" is no Map, like 0."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/send.ahk",
 			"source": "return 0",
 			"original": "0",
 			"replacement": "1",
-			"reason": "The three callers ask « is Map » of the target: neither value is one."
+			"occurrence": 1,
+			"reason": "Each of the six callers (send.ahk three times, gestures actions.ahk twice, layout.ahk) asks « is Map » of the target, directly or through _SendInstantTargetCurrent or SendInstant: 1 is no Map, like 0."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
@@ -962,6 +1523,7 @@
 			"source": "Pending := false",
 			"original": "false",
 			"replacement": "true",
+			"occurrence": 1,
 			"reason": "The start of a text already is the start of a sentence."
 		},
 		{
@@ -976,6 +1538,7 @@
 			"source": "Out .= SubStr(Html, Index, First - Index) . _HsTplMarkOf(Registry, SubStr(Html, First, Last - First + 1))",
 			"original": "-",
 			"replacement": "+",
+			"occurrence": 2,
 			"reason": "The mark of a tag is read from its first letters: a longer piece says the same."
 		},
 		{
@@ -990,7 +1553,8 @@
 			"source": "return \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "Read only when it is an object, which neither text is."
+			"occurrence": 8,
+			"reason": "This return comes with the reason bad_base64, and the renderer (renderer.ahk, HsTplRefusal) throws whenever the reason is not empty, before the returned text is read."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/template/functions/line_tools.ahk",
@@ -1011,6 +1575,15 @@
 			"source": "return Sort(HsTplJoinWith(Lines, \"`n\"), \"D`n Z\", _HsTplCompareLines.Bind(Keys, Descending ? -1 : 1)) . Ending",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Sort reads only the sign."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/line_tools.ahk",
+			"source": "return Sort(HsTplJoinWith(Lines, \"`n\"), \"D`n Z\", _HsTplCompareLines.Bind(Keys, Descending ? -1 : 1)) . Ending",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
 			"reason": "Sort reads only the sign."
 		},
 		{
@@ -1053,6 +1626,23 @@
 			"source": "Mode := \"fail\"",
 			"original": "\"fail\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
+			"reason": "Any mode that is neither run nor continue is a failure."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "Mode := \"fail\"",
+			"original": "\"fail\"",
+			"replacement": "\"\"",
+			"occurrence": 2,
+			"reason": "Any mode that is neither run nor continue is a failure."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/regex.ahk",
+			"source": "Mode := \"fail\"",
+			"original": "\"fail\"",
+			"replacement": "\"\"",
+			"occurrence": 3,
 			"reason": "Any mode that is neither run nor continue is a failure."
 		},
 		{
@@ -1102,6 +1692,23 @@
 			"source": "\"locale\", 1, \"lang\", 1, \"battery\", 1)",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "\"locale\", 1, \"lang\", 1, \"battery\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "\"locale\", 1, \"lang\", 1, \"battery\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
 			"reason": "A set: only its names are asked for with Has."
 		},
 		{
@@ -1158,6 +1765,55 @@
 			"source": "static Acting := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"paste\", 1, \"open\", 1, \"workflow\", 1, \"notify\", 1,",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Acting := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"paste\", 1, \"open\", 1, \"workflow\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Acting := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"paste\", 1, \"open\", 1, \"workflow\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Acting := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"paste\", 1, \"open\", 1, \"workflow\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Acting := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"paste\", 1, \"open\", 1, \"workflow\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Acting := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"paste\", 1, \"open\", 1, \"workflow\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Acting := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"paste\", 1, \"open\", 1, \"workflow\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 7,
 			"reason": "A set: only its names are asked for with Has."
 		},
 		{
@@ -1165,6 +1821,31 @@
 			"source": "static Kept := Map(\"permission_missing\", 1, \"no_browser_url\", 1, \"secure_field\", 1, \"cancelled\", 1)",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Kept := Map(\"permission_missing\", 1, \"no_browser_url\", 1, \"secure_field\", 1, \"cancelled\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Kept := Map(\"permission_missing\", 1, \"no_browser_url\", 1, \"secure_field\", 1, \"cancelled\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Kept := Map(\"permission_missing\", 1, \"no_browser_url\", 1, \"secure_field\", 1, \"cancelled\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
 			"reason": "A set: only its names are asked for with Has."
 		},
 		{
@@ -1172,6 +1853,55 @@
 			"source": "static Names := Map(\"clipboard\", 1, \"selection\", 1, \"url\", 1, \"title\", 1, \"app\", 1, \"user\", 1, \"host\", 1,",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Names := Map(\"clipboard\", 1, \"selection\", 1, \"url\", 1, \"title\", 1, \"app\", 1, \"user\", 1, \"host\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Names := Map(\"clipboard\", 1, \"selection\", 1, \"url\", 1, \"title\", 1, \"app\", 1, \"user\", 1, \"host\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Names := Map(\"clipboard\", 1, \"selection\", 1, \"url\", 1, \"title\", 1, \"app\", 1, \"user\", 1, \"host\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Names := Map(\"clipboard\", 1, \"selection\", 1, \"url\", 1, \"title\", 1, \"app\", 1, \"user\", 1, \"host\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Names := Map(\"clipboard\", 1, \"selection\", 1, \"url\", 1, \"title\", 1, \"app\", 1, \"user\", 1, \"host\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/renderer.ahk",
+			"source": "static Names := Map(\"clipboard\", 1, \"selection\", 1, \"url\", 1, \"title\", 1, \"app\", 1, \"user\", 1, \"host\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 7,
 			"reason": "A set: only its names are asked for with Has."
 		},
 		{
@@ -1186,6 +1916,15 @@
 			"source": "return \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "Read only when it is an object, which neither text is."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/results.ahk",
+			"source": "return \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
 			"reason": "Read only when it is an object, which neither text is."
 		},
 		{
@@ -1221,6 +1960,7 @@
 			"source": "Answer.Call(Map(\"reason\", \"unavailable\"))",
 			"original": "\"reason\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
 			"reason": "An answer without a known reason reads as unavailable."
 		},
 		{
@@ -1228,6 +1968,7 @@
 			"source": "Answer.Call(Map(\"reason\", \"unavailable\"))",
 			"original": "\"unavailable\"",
 			"replacement": "\"\"",
+			"occurrence": 1,
 			"reason": "An answer without a known reason reads as unavailable."
 		},
 		{
@@ -1235,6 +1976,15 @@
 			"source": "Reason := (Result is Map) ? Result.Get(\"reason\", \"\") : \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
+			"occurrence": 1,
+			"reason": "A reason that is not known reads as unavailable, the empty one too."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "Reason := (Result is Map) ? Result.Get(\"reason\", \"\") : \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
 			"reason": "A reason that is not known reads as unavailable, the empty one too."
 		},
 		{
@@ -1256,6 +2006,39 @@
 			"source": "\"beep\", 1, \"open\", 1, \"workflow\", 1, \"ask\", 1, \"click\", 1)",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "\"beep\", 1, \"open\", 1, \"workflow\", 1, \"ask\", 1, \"click\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "\"beep\", 1, \"open\", 1, \"workflow\", 1, \"ask\", 1, \"click\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "\"beep\", 1, \"open\", 1, \"workflow\", 1, \"ask\", 1, \"click\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "\"beep\", 1, \"open\", 1, \"workflow\", 1, \"ask\", 1, \"click\", 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
 			"reason": "A set: only its names are asked for with Has."
 		},
 		{
@@ -1277,6 +2060,7 @@
 			"source": "State := { Os: Os, Locals: Map(), Cursor: false, Pending: \"\", Secret: false, Draw: \"\" }",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
+			"occurrence": 2,
 			"reason": "Read only when it is an object, which neither text is."
 		},
 		{
@@ -1333,6 +2117,7 @@
 			"source": "return { offsets: Offsets, tokens: \"\", style: \"\" }",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
+			"occurrence": 1,
 			"reason": "Read only when it is an object, which neither text is."
 		},
 		{
@@ -1347,13 +2132,63 @@
 			"source": "return { t: \"var\", name: Name, pos: Position, filters: [], n: \"\", field: \"\", path: \"\", date: \"\", min: \"\",",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "No reader of this kind of tag looks at that field."
+			"occurrence": 4,
+			"reason": "The date field is read only through IsObject(DateArgument) by the date and time variables (renderer.ahk, _HsTplClock): neither text is an object, so the default format applies either way."
 		},
 		{
 			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
 			"source": "static Actions := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"wait\", 1, \"sleep\", 1, \"paste\", 1, \"notify\", 1,",
 			"original": "1",
 			"replacement": "2",
+			"occurrence": 1,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "static Actions := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"wait\", 1, \"sleep\", 1, \"paste\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "static Actions := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"wait\", 1, \"sleep\", 1, \"paste\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 3,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "static Actions := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"wait\", 1, \"sleep\", 1, \"paste\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 4,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "static Actions := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"wait\", 1, \"sleep\", 1, \"paste\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 5,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "static Actions := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"wait\", 1, \"sleep\", 1, \"paste\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 6,
+			"reason": "A set: only its names are asked for with Has."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "static Actions := Map(\"key\", 1, \"enter\", 1, \"tab\", 1, \"wait\", 1, \"sleep\", 1, \"paste\", 1, \"notify\", 1,",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 7,
 			"reason": "A set: only its names are asked for with Has."
 		},
 		{
@@ -1361,7 +2196,186 @@
 			"source": "Previous := 0",
 			"original": "0",
 			"replacement": "1",
+			"occurrence": 1,
 			"reason": "Compared only with the halves of a pair, from D800 on."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/util.ahk",
+			"source": "Previous := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "Compared only with the halves of a pair, from D800 on."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/magic_key_rules.ahk",
+			"source": "static Rules := 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The static is only read through IsObject(), and neither 0 nor 1 is an object, so the rules load at first use either way."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/magic_key_rules.ahk",
+			"source": "MagicKeyShownText(Text, Char, Key := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Every caller passes Key itself (the three calls of the i18n locale.ahk, in the driver and in its package): the default is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "if !Owner[\"OutputOwnershipReleased\"] {",
+			"original": "!Owner[\"OutputOwnershipReleased\"]",
+			"replacement": "(true)",
+			"reason": "The flag turns true only right after the completion claim or together with CompletionClaimed := true, and _HSE_CompleteNotepadOwner returns early once that is set: the release block runs once, with the flag false."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "InsertionSteps := (IsNotepadApp || IsTerminalApp) ? 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "InsertionSteps is only read as « is Array », under IsInsertion which needs an Array: neither 0 nor 1 is one."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "MagicChars := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "MagicChars is only a memo key, and the same constant prefix is on both sides of the comparison."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "if Ord(Char) > 127",
+			"original": "Ord(Char) > 127",
+			"replacement": "(true)",
+			"occurrence": 1,
+			"reason": "The memo key gains ASCII characters, which never change Boundaries (only characters past 127 are removed): the only effect is an identical recompute."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "if Ord(Char) > 127",
+			"original": ">",
+			"replacement": ">=",
+			"occurrence": 1,
+			"reason": "It only adds Chr(127) to the memo key, which never changes Boundaries."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "if Known.Catalogue == HSE_Terminators && Known.Words == HSE_WORD_TERMINATORS",
+			"original": "Known.Catalogue == HSE_Terminators && Known.Words == HSE_WORD_TERMINATORS\n\t\t\t\t\t\t&& Known.Quotes == HOTSTRINGS_QUOTE_WORD_BOUNDARIES && Known.MagicChars == MagicChars",
+			"replacement": "(false)",
+			"reason": "The memo is never hit and the set is always rebuilt, a pure function of the same inputs published whole."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/match.ahk",
+			"source": "Boundaries := StrReplace(Boundaries, Char, \"\", true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Only characters past 127 reach this StrReplace, and CaseSense « Off » folds A to Z only, so true and false act the same on them."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/registry.ahk",
+			"source": "return Depth <= PersonalFileScanMaxDepth() && Attributes != 0xffffffff",
+			"original": "0xffffffff",
+			"replacement": "4294967296",
+			"reason": "INVALID_FILE_ATTRIBUTES (0xffffffff) has the reparse bit 0x400, so !(Attributes & 0x400) refuses it anyway."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+			"source": "if !(Admission is Object)",
+			"original": "!(Admission is Object)",
+			"replacement": "(false)",
+			"reason": "For any value that is no Object, HasProp(Admission, \"Owner\") in the next loop is false, and the function returns false the same way."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+			"source": "&& (RecordEditMode != \"add\" || Entry.Enabled)",
+			"original": "\"add\"",
+			"replacement": "\"\"",
+			"reason": "In « add » mode the plan always writes States[fresh key] := true just before, so the admitted entry is Enabled and the « || Entry.Enabled » term decides nothing."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+			"source": "loop OccupiedKeys.Count + 1 {",
+			"original": "1",
+			"replacement": "2",
+			"reason": "N taken keys cannot cover the N+1 distinct candidates Preferred, Preferred_1 … Preferred_N, so the loop returns within N+1 rounds and the extra round never runs."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+			"source": "throw Error(\"The finite fresh terminator key proof was violated.\")",
+			"original": "\"The finite fresh terminator key proof was violated.\"",
+			"replacement": "\"\"",
+			"reason": "The throw cannot be reached: N taken keys cannot cover the N+1 distinct candidates the loop tries."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/terminator_records.ahk",
+			"source": "Section := PhysicalRecordRow.Section == \"\" ? [] : TOML_ParseKeyPath(PhysicalRecordRow.Section, true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "PhysicalRecordRow.Section is NativeSection, which document.ahk already parsed strictly; strict only adds refusals none of which applies to text the strict parse admitted."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "if (Mod(StrLen(Parts[1]), 4) == 1 || (Parts[2] != \"\" && Mod(StrLen(Compact), 4) != 0))",
+			"original": "(Mod(StrLen(Parts[1]), 4) == 1 || (Parts[2] != \"\" && Mod(StrLen(Compact), 4) != 0))",
+			"replacement": "(false)",
+			"reason": "Everything this line refuses is refused later with the same bad_base64 reason: padded input whose length is no multiple of 4 fails the Padded !== Compact check, and a data length of 4k+1 ends in « === », which the round trip refuses."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "if (Mod(StrLen(Parts[1]), 4) == 1 || (Parts[2] != \"\" && Mod(StrLen(Compact), 4) != 0))",
+			"original": "||",
+			"replacement": "&&",
+			"reason": "Everything this line refuses is refused later with the same bad_base64 reason (Padded !== Compact and the round trip)."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "if (Padded == \"\") {",
+			"original": "(Padded == \"\")",
+			"replacement": "(false)",
+			"reason": "\"\" goes through CryptoBase64Decode, which returns Buffer(0): StrGet gives \"\", it encodes back to \"\", and the answer is \"\" with no reason, as before."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "if (Padded == \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "Padded always has a length that is a multiple of 4, so it is never « mutated »; an empty input takes the path above."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/functions/encodings.ahk",
+			"source": "if !(Bytes is Buffer)",
+			"original": "!(Bytes is Buffer)",
+			"replacement": "(false)",
+			"reason": "CryptoBase64Decode returns a Buffer on every path, so the guard is never true."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/sources.ahk",
+			"source": "if !IsSet(Features)",
+			"original": "!IsSet(Features)",
+			"replacement": "(false)",
+			"reason": "The next line reads Features inside « try … catch return false », which catches the UnsetError: the answer is false either way."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/matcher/dispatch.ahk",
+			"source": "if TrailingText == \"\" && Owner.Get(\"MagicKeySpace\", false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Every shipped owner reaching this line carries the MagicKeySpace key (the terminal, inline and insertion owner Map always sets it; raw and undo owners leave earlier), so the default is never read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "State.Stack.Push({ kind: \"repeat\", node: Node, list: Node.body, pos: Position, in_else: false })",
+			"original": "false",
+			"replacement": "true",
+			"reason": "in_else of a « repeat » block: {else} is refused on the kind of the block, before in_else is read."
+		},
+		{
+			"file": "{hotstrings}/src/windows/engine/template/tag_parser.ahk",
+			"source": "State.Stack := [{ kind: \"root\", list: Root, in_else: false }]",
+			"original": "false",
+			"replacement": "true",
+			"reason": "in_else of the text itself: {else} is refused on its kind, « root », before in_else is read."
 		}
 	]
 }
