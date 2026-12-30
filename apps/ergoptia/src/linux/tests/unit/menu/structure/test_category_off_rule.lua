@@ -55,14 +55,18 @@ local function build_tray(on)
 		return actual(key, category_name, handlers, groups, ctx, providers)
 	end
 	local mb = helpers.load_module("menu.ui.builder.builder")
+	-- The AI rows read the engine, not the getter: both answer the same.
+	local engine = require("ai.engine.prediction.engine")
+	local is_enabled = engine.is_enabled
+	engine.is_enabled = function() return on end
 	local ok, items = pcall(mb.build, {
-		llm = require("ai.engine.prediction.engine"),
+		llm = engine,
 		config = fake_config(),
 		_version = "0.0.0-dev.12",
 		on_toggle_pause = function() end,
 		on_quit = function() end,
 	})
-	ManifestMenu.build = actual
+	ManifestMenu.build, engine.is_enabled = actual, is_enabled
 	if not ok then error(items, 0) end
 	return items
 end

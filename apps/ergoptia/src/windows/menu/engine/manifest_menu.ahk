@@ -426,14 +426,18 @@ _MR_EnableRowReadsOff(Item, ManifestKey, StateGetters) {
 
 ; What the category-off rule does to the rows one manifest entry draws: "live"
 ; stays clickable, "unreasoned" may already be grey for another cause and still
-; owes the reason, "plain" owes it unless already grey, as a caption or a row
-; naming its own reason is. The shared Lua renderer classifies identically.
+; owes the reason, "driver_grayed" is gray because the category is off
+; (`disabled_when_off`) and owes it, "plain" owes it unless already gray, as a
+; caption or a row naming its own reason is. The shared Lua renderer classifies
+; identically.
 _MR_OffRuleRole(Item) {
 	if Item.Has("submenu_off_reason_key") || _MR_Get(Item, "readable_when_off", false)
 		|| _MR_Get(Item, "independent_of_category", false)
 		return "live"
 	if Item.Has("disabled_when") && !Item.Has("disabled_reason_key") && _MR_IsForAhk(Item)
 		return "unreasoned"
+	if _MR_Get(Item, "disabled_when_off", false)
+		return "driver_grayed"
 	return "plain"
 }
 
@@ -453,6 +457,9 @@ _MR_OffRuleSettle(OffRule, Result, ManifestKey, StateGetters) {
 		loop Count - OffRule["settled"] {
 			OffRule["roles"][OffRule["settled"] + A_Index] := Role
 			OffRule["fixes"][OffRule["settled"] + A_Index] := Fixes
+			; The rows a driver draws below its setting are captions of it.
+			if Role == "driver_grayed" && TrayMenuHandleItemText(Result.Handle, OffRule["settled"] + A_Index - 1) != ""
+				Role := "plain"
 		}
 	}
 	OffRule["settled"] := Count
@@ -593,7 +600,7 @@ _MR_ApplyCategoryOff(Result, OffRule) {
 		State := TrayMenuHandleItemState(Handle, Position - 1)
 		if State == 0xFFFFFFFF
 			throw OSError(A_LastError, -1, "GetMenuState failed")
-		if !(State & 1) || Role == "unreasoned"	; MF_GRAYED
+		if !(State & 1) || Role == "unreasoned" || Role == "driver_grayed"	; MF_GRAYED
 			Result.Rename(Position . "&", Caption . Suffix)
 		Result.Disable(Position . "&")
 	}

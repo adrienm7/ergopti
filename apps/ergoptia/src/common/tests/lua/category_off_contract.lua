@@ -150,6 +150,18 @@ function M.assert_category(helpers, i18n, manifest_rows, parent, off)
 			end
 		end
 	end
+	if off then
+		-- A row its driver grayed because the category is off says why too.
+		for _, row in ipairs(manifest_rows) do
+			local prefix = row.disabled_when_off == true and i18n.get(row.i18n):match("^[^{%%]*") or ""
+			for _, drawn in ipairs(prefix ~= "" and parent.menu or {}) do
+				if tostring(drawn.title):sub(1, #prefix) == prefix then
+					local _, count = tostring(drawn.title):gsub(head:gsub("%p", "%%%0"), "")
+					helpers.assert_eq(count, 1, name .. ": says once why it is grayed: " .. drawn.title)
+				end
+			end
+		end
+	end
 	helpers.assert_eq(live, shown, name .. ": the enable row and the reader rows are drawn live")
 	if not off then helpers.assert_true(others > 0, name .. ": the rows are back with the category on") end
 end

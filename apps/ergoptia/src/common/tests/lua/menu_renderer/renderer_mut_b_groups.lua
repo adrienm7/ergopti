@@ -277,7 +277,8 @@ local function category(entries, on, options)
 	for _, entry in ipairs(entries) do all[#all + 1] = entry end
 	local commands = setmetatable(options.commands or {}, { __index = function() return options.commands == nil and noop or nil end })
 	return build(all, { texts = TEXTS, commands = commands, getters = { on = answers(on), never = answers(false) },
-		lists = { files = answers({ { label = "F1", action = noop }, { label = "F2", action = noop } }) }, root = options.root })
+		lists = { files = answers({ { label = "F1", action = noop }, { label = "F2", action = noop } }),
+			own = answers(options.own) }, root = options.root })
 end
 
 local ENTRIES = {
@@ -307,6 +308,19 @@ local function cases_a_finished_submenu_as_a()
 			{ title = "Master", fn = noop, checked = false }, greyed("Plain"), { title = "Read", fn = noop }, SEPARATOR,
 			greyed("F1"), greyed("F2"), greyed("Grey"), { title = "[Head]", disabled = true }, { title = "Free", fn = noop },
 		})
+	end)
+
+	h.it("gives the reason to a row its driver already grayed for it", function()
+		local entry = { type = "list", id = "own", disabled_when_off = true }
+		local function drawn(first)
+			return category({ entry }, false, { own = { first, { label = "Caption", disabled = true } } })
+		end
+		h.assert_eq(drawn({ label = "Own", disabled = true })[2],
+			{ title = "Own — Category off", disabled = true, tooltip = "Category off: enable it" })
+		h.assert_eq(drawn({ label = "Own", disabled = true, disabled_reason_key = "why" })[2],
+			{ title = "Own — Own", disabled = true, tooltip = "Own: reason" }, "a row that names its own cause keeps it")
+		h.assert_eq(drawn({ label = "Own", disabled = true })[3], { title = "Caption", disabled = true },
+			"a caption below the setting owes nothing")
 	end)
 
 	h.it("follows only a switch that was drawn and declares the rule", function()

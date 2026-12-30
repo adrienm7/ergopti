@@ -1050,7 +1050,6 @@ local function _build_llm(ctx)
 		return {
 			label = string.format(i18n_safe("menu.llm.num_predictions_label"), tostring(current)),
 			items = choices,
-			disabled = not enabled or nil,
 		}
 	end
 
