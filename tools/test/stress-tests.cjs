@@ -34,6 +34,7 @@ const { REPO_ROOT } = require('../lib/repo-paths.cjs');
 const { APP_ROOT, isRunnableTest } = require('./lib/change-features.cjs');
 const { checksFromJournals } = require('./lib/change-verdict.cjs');
 const { hostJobs } = require('./lib/job-slots.cjs');
+const { loadInventory, selectChecks, selectFeature } = require('./lib/js-feature-inventory.cjs');
 const { runLuaShards } = require('./lib/lua-shards.cjs');
 const { allFiles } = require('./run-ahk-wine-suite.cjs');
 const { availableConditions, openConditions } = require('./lib/stress-conditions.cjs');
@@ -181,6 +182,15 @@ async function windowsRound(options, plan, host, folder) {
 	};
 }
 
+/** The ids of the checks a JS round runs here. */
+function plannedChecks(options) {
+	const inventory = loadInventory(REPO_ROOT);
+	const checks = options.files
+		? selectChecks(inventory, readList(options.files))
+		: selectFeature(inventory, null);
+	return checks.map(({ id }) => id);
+}
+
 /** One round of the JS checks. */
 async function jsRound(options, plan, host, folder) {
 	const journal = path.join(folder, `js-${plan.round}`);
@@ -195,7 +205,12 @@ async function jsRound(options, plan, host, folder) {
 	// A round whose journal went elsewhere once counted as 0 files, 0 red.
 	if (red.length + passed.length === 0)
 		throw new Error(`round ${plan.round} left no journal: nothing says which checks ran`);
-	return { files: [...red, ...passed], red: new Map(red.map((id) => [id, ''])) };
+	// A runner that dies between two checks leaves the others out of its journal.
+	const ran = new Set([...red, ...passed]);
+	const missing = plannedChecks(options).filter((id) => !ran.has(id));
+	if (missing.length > 0)
+		throw new Error(`round ${plan.round} did not run whole: ${missing.join(', ')} never ran`);
+	return { files: [...ran], red: new Map(red.map((id) => [id, ''])) };
 }
 
 const ROUND = { linux: luaRound, macos: luaRound, windows: windowsRound, js: jsRound };
