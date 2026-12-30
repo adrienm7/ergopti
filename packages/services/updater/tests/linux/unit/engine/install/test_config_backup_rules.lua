@@ -26,6 +26,17 @@ helpers.describe("configuration backup rules", function()
 		helpers.assert_eq(Core.SCHEMA_VERSION, 1)
 	end)
 
+	helpers.it("(backup-rules) leaves out the files of this computer that sit among the settings", function()
+		local Json = require("core.text.engine.json")
+		local handle = assert(io.open(helpers.driver_root() .. "/../common/updater/data/defaults.json", "rb"))
+		local rules = assert(Core.rules(Json.decode(handle:read("*a"))))
+		handle:close()
+		-- The keys of the AI providers, and the store of what this computer alone chose
+		for _, path in ipairs({ require("ai.engine.settings.api_entries").path(), require("core.fs.adapters.storage").path() }) do
+			helpers.assert_true(rules.device_files[path:match("[^/]+$")] == true, path)
+		end
+	end)
+
 	helpers.it("(backup-rules) names the files another computer cannot read", function()
 		local rules = assert(Core.rules(World.defaults(function(b) b.device_files = { "keys.json" } end)))
 		helpers.assert_eq(rules.device_files, { ["keys.json"] = true })

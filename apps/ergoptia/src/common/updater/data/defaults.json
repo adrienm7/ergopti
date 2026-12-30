@@ -95,7 +95,7 @@
 		},
 		"include_extensions": [".toml", ".json", ".keylayout", ".ahk", ".lua"],
 		"exclude_dirs": ["backups", "metrics"],
-		"device_files": ["api_entries.json"]
+		"device_files": ["api_entries.json", "api_keys.json", "storage.json"]
 	},
 	"release_sources": {
 		"api_releases_url": "https://api.github.com/repos/{owner}/{repo}/releases?per_page=20",

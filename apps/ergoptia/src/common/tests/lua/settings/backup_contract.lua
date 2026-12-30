@@ -336,16 +336,18 @@ function M.register(helpers, env)
 		helpers.it("takes to another computer what it can use, and nothing else (config-travel)", function()
 			local owner, fs = fixture()
 			fs.add_file("/cfg/layouts/user_mine.keylayout", "<keyboard/>")
-			fs.add_file("/cfg/api_entries.json", "a key of this computer")
+			-- The keys of the AI providers (Windows, Linux) and what this computer alone chose (Linux)
+			local own = { "api_entries.json", "api_keys.json", "storage.json" }
+			for _, name in ipairs(own) do fs.add_file("/cfg/" .. name, "of this computer") end
 			fs.add_file("/cfg/metrics/by_device/x/device.json", "{}")
 			local config = fs.files["/cfg/config.toml"]
 			assert(owner.copy_out("/work/settings"))
 			helpers.assert_eq(fs.files["/work/settings/config.toml"], config)
 			helpers.assert_eq(fs.files["/work/settings/layouts/user_mine.keylayout"], "<keyboard/>")
-			helpers.assert_nil(fs.files["/work/settings/api_entries.json"])
+			for _, name in ipairs(own) do helpers.assert_nil(fs.files["/work/settings/" .. name], name) end
 			helpers.assert_nil(fs.files["/work/settings/metrics/by_device/x/device.json"])
 			-- A file made elsewhere brings neither its keys nor its own backups
-			fs.add_file("/work/settings/api_entries.json", "a key of another computer")
+			for _, name in ipairs(own) do fs.add_file("/work/settings/" .. name, "of another computer") end
 			fs.add_file("/work/settings/backups/old/backup.json", "{}")
 			fs.files["/cfg/config.toml"] = "what is here"
 			fs.add_file("/cfg/only_here.toml", "stays")
@@ -354,7 +356,7 @@ function M.register(helpers, env)
 			helpers.assert_true(ok)
 			helpers.assert_eq(fs.files["/cfg/config.toml"], config)
 			helpers.assert_eq(fs.files["/cfg/only_here.toml"], "stays")
-			helpers.assert_eq(fs.files["/cfg/api_entries.json"], "a key of this computer")
+			for _, name in ipairs(own) do helpers.assert_eq(fs.files["/cfg/" .. name], "of this computer", name) end
 			helpers.assert_nil(fs.files["/cfg/backups/old/backup.json"])
 			helpers.assert_eq(pre.kind, "pre_restore")
 			helpers.assert_eq(fs.files[pre.path .. "/config/config.toml"], "what is here", "what is replaced is kept")

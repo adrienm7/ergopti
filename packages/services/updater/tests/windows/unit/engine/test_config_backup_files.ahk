@@ -127,13 +127,19 @@ _UpdBkf_Travel(Folder, Rules) {
 	Read(Path) => FileExist(Path) ? FileRead(Path, "UTF-8") : ""
 	_UpdBkf_Write(Folder . "\config.toml", "a")
 	_UpdBkf_Write(Folder . "\layouts\mine.keylayout", "b")
-	_UpdBkf_Write(Folder . "\api_entries.json", "a key of this computer")
+	; The keys of the AI providers (Windows, Linux) and what this computer alone chose (Linux)
+	Own := ["api_entries.json", "api_keys.json", "storage.json"]
+	for Name in Own
+		_UpdBkf_Write(Folder . "\" . Name, "of this computer")
 	_UpdBkf_Write(Folder . "\metrics\by_device\x\device.json", "{}")
 	AssertEqual(2, ConfigBackup_CopyOut(Folder, Work, Rules))
 	AssertEqual("a", Read(Work . "\config.toml"))
 	AssertEqual("b", Read(Work . "\layouts\mine.keylayout"))
 	; A file made elsewhere brings neither its keys nor its own backups
-	_UpdBkf_Write(Work . "\api_entries.json", "a key of another computer")
+	for Name in Own {
+		AssertFalse(FileExist(Work . "\" . Name), Name)
+		_UpdBkf_Write(Work . "\" . Name, "of another computer")
+	}
 	_UpdBkf_Write(Work . "\backups\old\backup.json", "{}")
 	_UpdBkf_Write(Folder . "\config.toml", "what is here")
 	_UpdBkf_Write(Folder . "\only_here.toml", "stays")
@@ -141,7 +147,8 @@ _UpdBkf_Travel(Folder, Rules) {
 	AssertTrue(Result["ok"], Result["reason"])
 	AssertEqual("a", Read(Folder . "\config.toml"))
 	AssertEqual("stays", Read(Folder . "\only_here.toml"))
-	AssertEqual("a key of this computer", Read(Folder . "\api_entries.json"))
+	for Name in Own
+		AssertEqual("of this computer", Read(Folder . "\" . Name), Name)
 	AssertEqual("", Read(Folder . "\backups\old\backup.json"))
 	AssertEqual("what is here", Read(Result["pre"]["path"] . "\config\config.toml"), "what is replaced is kept")
 	AssertEqual("missing", ConfigBackup_BringIn(Folder, Root . "\nowhere", Rules, _UpdBkf_Clock(1))["reason"])
