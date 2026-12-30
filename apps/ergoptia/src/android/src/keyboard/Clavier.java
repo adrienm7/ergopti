@@ -3940,10 +3940,19 @@ public class Clavier
 			}
 			android.util.Log.i("Clavier", "closed: no field waits for the keys once the screen has turned");
 			requestHideSelf(0);
-			// Android 16 believes the keyboard already hidden, and does nothing: its window has to leave by itself.
-			hideWindow();
+			leaves();
 		}
 	};
+
+	/**
+	 * Takes the window off the screen without Android. Android 16 may keep the page left behind as the one that decides of
+	 * the keyboard: the home screen then answers that all is hidden, and hideWindow() only tells Android, which draws the
+	 * keys on. The window itself has to go, as Android does it once a closing is over; the next opening shows it again.
+	 */
+	private void leaves() {
+		hideWindow();
+		getWindow().hide();
+	}
 
 	@Override
 	public void onUpdateCursorAnchorInfo(android.view.inputmethod.CursorAnchorInfo i) {
