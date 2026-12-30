@@ -15,7 +15,7 @@
 
 <svelte:head><script type="module" src={asset('js/downloads.js')}></script></svelte:head>
 
-<p class="actions" data-release={RELEASE_API} data-locale={locale}>
+<p class="actions stacked" data-release={RELEASE_API} data-locale={locale}>
 	<AppFile {...file} />
 </p>
 <ol class="column">

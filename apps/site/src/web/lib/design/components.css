@@ -485,6 +485,11 @@
 		justify-content: center;
 	}
 
+	/* One under the other: a file still looked for leaves the first in the middle. */
+	.actions.stacked {
+		flex-direction: column;
+	}
+
 	.button {
 		align-items: center;
 		background: var(--action);

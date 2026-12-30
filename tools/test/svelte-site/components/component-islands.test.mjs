@@ -332,7 +332,7 @@ async function fileSteps() {
 		steps: ['Open it', 'Run it']
 	});
 	assert.deepEqual(scripts(page.head), ['/js/downloads.js']);
-	const actions = byAttribute(page.html, 'p', 'class', 'actions');
+	const actions = byAttribute(page.html, 'p', 'class', 'actions stacked');
 	assert.equal(actions.attributes['data-release'], page.navigation.RELEASE_API);
 	assert.equal(actions.attributes['data-locale'], page.locale);
 	const link = only(page.html, 'a');
