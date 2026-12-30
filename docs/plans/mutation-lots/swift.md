@@ -19,10 +19,10 @@ Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `cb70607535be67ec6584c9c52405193836d0f38c`; the commit after
+The version to try is `c71af68acd9c70e6778612c3dbc954812ad581d4`; the commit after
 it changes this page only.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift cb70607535be67ec6584c9c52405193836d0f38c && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift c71af68acd9c70e6778612c3dbc954812ad581d4 && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -156,13 +156,12 @@ confirms them or not.
 `/private/tmp`: its own link resolution leads back to the `/var` alias it refuses. No
 build puts one there, so nothing was changed.
 
-To try on a real Mac: `RemapLeaseGuardian` ignores SIGTERM before its listener is
-registered, which another thread does. A stop asked in between is lost and the
-guardian stays. On Linux a stop asked at once is lost 193 times of 200 on a loaded
-machine; on a Mac it is only read in the code. A repair and its test wait for the
-maintainer's word and are not in this branch. `ManagedPTYWorker`,
-`ManagedOllamaAPIWorker` and `InstalledPhysicalSourceBridge` listen in the same order;
-no loss was seen or looked for there.
+To prove on a real Mac: `RemapLeaseGuardian` ignored SIGTERM before its listener was
+registered, which another thread does. A stop asked in between was lost and the
+guardian stayed. A test starts the real guardian twenty times and stops it at once: red
+24 times of 24 on a loaded Linux machine, none of 60 since the repair (`c71af68acd`, agreed by the maintainer on 30 December). On a Mac the loss was
+only read in the code. `ManagedPTYWorker`, `ManagedOllamaAPIWorker` and
+`InstalledPhysicalSourceBridge` listen in the former order and are unchanged.
 
 To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
 before the first guard seems to be reported as a refusal; a request of about
@@ -337,7 +336,8 @@ when the split was made; the guardian has 149 left.
   ones. `test-macos-owned-runtime-code-hash-rule.cjs` refuses a shipped line that
   gives one another answer.
 - Repeated looks before an administrator prompt are never merged to raise a score.
-- No more shipped change before the Mac result.
+- No more shipped change before the Mac result, but the guardian's lost stop
+  (`c71af68acd`), which the maintainer agreed to.
 - Code compiled for tests only is out of the score, with its reason.
 
 ## Repairs in the branch, each with a test seen red
