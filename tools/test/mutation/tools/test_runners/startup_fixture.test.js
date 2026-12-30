@@ -90,6 +90,9 @@ test('the driver is copied without its tests, the trees beside it are linked', (
 	made.close();
 	assert.ok(linked.every((file) => !fs.existsSync(file)));
 	assert.ok(fs.existsSync(path.join(driver, '../common/data.toml')), 'what was linked is kept');
+	const again = createStartupCodeFixture(container, driver);
+	assert.ok(linked.every(isLink), 'the same container may be filled again');
+	again.close();
 });
 
 test('a driver that boots twice has its own shared tree, never removed as a link', (t) => {

@@ -128,7 +128,7 @@
 			"source": "const sorted = [...names].sort((left, right) => (left.name < right.name ? -1 : 1));",
 			"original": "<",
 			"replacement": "<=",
-			"reason": "A valid export table names each function once (its names are sorted and searched by halves), and a missing name is added once, so two never compare equal; a table that repeats a name is no DLL Windows could search."
+			"reason": "A linker writes each exported name once, and a missing name is added once, so two never compare equal; the code does not check a table that repeats one."
 		},
 		{
 			"file": "{tools.test}/lib/pe-export-forwards.cjs",
@@ -503,13 +503,6 @@
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "Without an encoding Node gives the bytes, and JSON.parse() reads bytes as UTF-8: the same value."
-		},
-		{
-			"file": "{tools.test}/lib/ahk-startup-fixture.cjs",
-			"source": "fs.mkdirSync(path.dirname(manifest), { recursive: true });",
-			"original": "true",
-			"replacement": "false",
-			"reason": "cpSync() just above made the container and its first folders, and nothing makes the manifest folder before this line: it is absent and its parent is there."
 		},
 		{
 			"file": "{tools.test}/lib/nearest-ahk-tests.cjs",
