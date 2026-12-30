@@ -298,6 +298,8 @@ Theme 6. Paths are those of before the rename.
       declares a frame. The mutation lot is done, so nothing holds it back; `menu-windows-engine.survivors.tsv` goes with it.
 - [ ] **A menu row whose identifier cannot be found** (two rows of one caption): `RegisterMenuItem` says it falls back to
       AutoHotkey's own delivery, but its wrapper then refuses every click. Remove `RegisterMenuItemInsert` too: nothing calls it.
+- [ ] **Two more tests go red under load:** « scalar dispatch: one-shot disabled-magic-astral »
+      (`test_suppressive_capture_settlement.ahk`, seen by two lots) and « Native clipboard open: null-to-own ».
 - [ ] **`test_dispatcher_delivery_behaviour.ahk` is unstable under load:** « the retry runs only the exact click it was armed
       for » went red once in a full run and passes alone. Find its race.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).
@@ -506,6 +508,9 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         install another version from the Versions window, change a setting, restore: the former settings return and the
         replaced ones are in a `pre-restore` backup. Again with `config.toml` held open by another program: the restore says it
         failed and names the folder of the replaced settings.
+  - [ ] **The shared Windows interface, on a real Windows** ([page](docs/plans/mutation-lots/core-windows-ui.md)): the text
+        conversion Wine accepts and Windows refuses (`native_text`), the page background before Windows build 19041, and
+        `test_notice_banner_window.ahk` and `test_choice_question.ahk` on a screen at 125 %.
   - [ ] **The Windows menu, on a real Windows** ([page](docs/plans/mutation-lots/menu-windows-engine.md)): grayed rows, their
         reasons and the ticks in both themes; submenus that fill while the menu is open.
   - [ ] **The Go helpers, on a real Windows and a real Mac**: run `tools/mutation/modules/go.mutation.json` there; 246
@@ -610,7 +615,8 @@ Each names the default kept meanwhile; an answer moves into the item or into
 - [ ] **112. Terminal output on Windows: connect it or remove it.** Nothing in the driver calls
       `terminal_output_custody.ahk`, `terminal_output_preview.ahk` or `terminal_output_sendinput.ahk`; only their
       tests do. The one SendInput call kept on 2026-12-24 was kept because it types an accepted prediction in a
-      terminal, which it does not do. Kept meanwhile, with their tests.
+      terminal, which it does not do. Kept meanwhile, with their tests. `TerminalOutputPacketConsumer`
+      also keeps itself alive: it stores `_EmitPackets.Bind(this)` in itself.
 - [ ] **113. An apostrophe after a pause and a Backspace stays straight,** on the three systems: type `l`, pause, `a`,
       Backspace, then `'`. The text from before the pause is forgotten. Kept meanwhile.
 - [ ] **114. Owned macOS runtime build:** `remap_runtime_build.py --export-owned` and `--source-controls` always
