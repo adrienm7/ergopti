@@ -32,7 +32,6 @@ const { removeTree } = require('./sandbox.cjs');
 
 const LISTER = path.join(__dirname, 'go');
 const MODULE_FILE = 'go.mod';
-const OUTPUT_BYTES = 512 * 1024 * 1024;
 const TEST_TIMEOUT_MS = 120000;
 const MIN_TIMEOUT_MS = 10000;
 const TIMEOUT_FACTOR = 10;
@@ -56,7 +55,8 @@ const answers = new Map();
 function go(args, options) {
 	const result = spawnSync('go', args, {
 		encoding: 'utf8',
-		maxBuffer: OUTPUT_BYTES,
+		// The list of a large module is longer than what Node keeps by itself.
+		maxBuffer: Infinity,
 		...options,
 		env: { ...process.env, ...options.env }
 	});
@@ -130,13 +130,13 @@ function declaringFiles(folder) {
 
 /** The digest of what a module's tests run besides themselves. */
 function sourcesDigest(folder) {
-	const contents = createHash('sha256');
+	const contents = [];
 	for (const name of fs.readdirSync(folder, { recursive: true }).sort()) {
 		const file = path.join(folder, name);
 		if (!name.endsWith('_test.go') && fs.statSync(file).isFile())
-			contents.update(name).update(fs.readFileSync(file));
+			contents.push(name, digest(fs.readFileSync(file)));
 	}
-	return contents.digest('hex');
+	return digest(contents.join());
 }
 
 /** The tests of one Go module, in compiled binaries. */
