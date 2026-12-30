@@ -140,7 +140,7 @@ families:core menu/engine/startup_commands.ahk 1
 families:core layouts/engine/keylayout/emulation.ahk 1
 families:core layouts/engine/keylayout/registry.ahk 1
 families:core layouts/engine/layout.ahk 20
-families:core layouts/engine/registry/altgr.ahk 5
+families:core layouts/engine/registry/altgr.ahk 4
 families:core layouts/engine/registry/emulation_hotkeys.ahk 2
 families:core layouts/engine/registry/shift_caps.ahk 17
 families:core metrics/engine/keystats.ahk 3

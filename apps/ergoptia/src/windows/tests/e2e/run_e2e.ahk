@@ -188,7 +188,7 @@ if !(E2E_SCENARIOS is Array) or E2E_SCENARIOS.Length == 0
     throw Error("The shared hotstring corpus contains no E2E vectors.")
 ; What a typed sequence leaves on screen, over several mappings.
 global E2E_SEQUENCES := JsonParse(FileRead(A_ScriptDir
-    . "\..\..\..\_shared\tests\corpus\hotstrings\sequence_vectors.json", "UTF-8"))["vectors"]
+    . "\..\..\..\common\tests\corpus\hotstrings\sequence_vectors.json", "UTF-8"))["vectors"]
 if !(E2E_SEQUENCES is Array) or E2E_SEQUENCES.Length == 0
     throw Error("The shared hotstring sequences contain no E2E vectors.")
 

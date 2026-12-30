@@ -96,7 +96,7 @@ function M.new(llm, deps)
 		remove_files = function(_, done)
 			local folder = runtime()
 			if type(folder) ~= "string" or folder == "" then return done(false) end
-			local operation = retention.remove({ folder }, process(), timeout_ms, "Ergoptia's Ollama", done)
+			local operation = retention.remove({ folder }, process(), timeout_ms, "Managed Ollama", done)
 			if operation == nil then
 				Logger.error(LOG, "The removal of the app's Ollama could not start.")
 				return done(false)

@@ -93,7 +93,6 @@
 					"ScriptAltGrKanaChordRunsSlot",
 					"ScriptAltGrPausedChordRunsSlot",
 					"AltGrShiftDispatch",
-					"AltGrShiftDispatch #2",
 					"IsCtrlAltNotAltGr"
 				]
 			},

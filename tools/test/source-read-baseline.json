@@ -1,6 +1,6 @@
 {
-	"source_reads": 3511,
-	"source_read_files": 968,
-	"suspended_meta_files": 64,
-	"suspended_meta_files_in_code": 53
+	"source_reads": 3168,
+	"source_read_files": 906,
+	"suspended_meta_files": 54,
+	"suspended_meta_files_in_code": 44
 }
