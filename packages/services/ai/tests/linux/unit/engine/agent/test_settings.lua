@@ -698,8 +698,9 @@ helpers.describe("AI agent shared system Off row (agent-system-off)", function()
 			local ok, err = pcall(function()
 				package.loaded["settings.engine.paths"] = { config = function() return path end }
 				local preferences = require("ai.engine.preferences")
-				local changes = 0
-				local menu = require("ai.ui.menu.agent_rows").build({ on_menu_changed = function() changes = changes + 1 end }, {})
+				local changes, refusals = 0, 0
+				local menu = require("ai.ui.menu.agent_rows").build({ on_menu_changed = function() changes = changes + 1 end },
+					{ error = function() refusals = refusals + 1 end })
 				local off = menu.submenu[3].menu[1]
 				local owner = { pending = function() return false end }
 				helpers.assert_eq(preferences.acquire(owner), true)
@@ -727,7 +728,9 @@ helpers.describe("AI agent shared system Off row (agent-system-off)", function()
 				helpers.assert_eq(sandbox.read_bytes(path), foreign, "the real canonical writer refuses the changed source")
 				helpers.assert_eq(changes, 0)
 				helpers.assert_eq(require("ai.engine.settings.agent_settings").get_spec("system1"), "cerebras")
+				helpers.assert_eq(refusals, 2, "each refused save is told once")
 				helpers.assert_eq(off.fn(), true)
+				helpers.assert_eq(refusals, 2, "an accepted save tells nothing")
 				local document = require("core.text.engine.toml_codec").decode(sandbox.read_bytes(path))
 				helpers.assert_nil(document.llm.agent_system1)
 				helpers.assert_eq(document.future.keep, "external")
@@ -882,10 +885,13 @@ helpers.describe("Agent model physical-source ownership (agent-system-model)", f
 			local ok, err = pcall(function()
 				package.loaded["settings.engine.paths"] = { config = function() return path end }
 				local preferences = require("ai.engine.preferences")
-				local changes = 0
+				local changes, refusals = 0, 0
 				local menu = require("ai.ui.menu.agent_rows").build({
 					on_menu_changed = function() changes = changes + 1 end,
-				}, { prompt = function(_, _, _, _, _, on_answer) on_answer("changed-model"); return true end })
+				}, {
+					prompt = function(_, _, _, _, _, on_answer) on_answer("changed-model"); return true end,
+					error = function() refusals = refusals + 1 end,
+				})
 				local children = menu.submenu[3].menu
 				local retained = children[#children]
 				local owner = { pending = function() return false end }
@@ -909,7 +915,9 @@ helpers.describe("Agent model physical-source ownership (agent-system-model)", f
 				helpers.assert_eq(sandbox.read_bytes(path), foreign)
 				helpers.assert_eq(changes, 0)
 				helpers.assert_eq(require("ai.engine.settings.agent_settings").get_spec("system1"), "cerebras|hand/50%")
+				helpers.assert_eq(refusals, 2, "each refused save is told once")
 				retained.fn()
+				helpers.assert_eq(refusals, 2, "an accepted save tells nothing")
 				helpers.assert_eq(sandbox.read_bytes(path), expected, "the hand image retains the external future field")
 				helpers.assert_eq(changes, 1)
 				helpers.assert_eq(require("ai.engine.settings.agent_settings").get_spec("system1"), "cerebras|changed-model")
