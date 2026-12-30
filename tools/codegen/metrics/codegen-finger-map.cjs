@@ -40,7 +40,7 @@ function ahk(keys) {
 		.join(',\n');
 	return (
 		`\uFEFF; windows/_generated/finger_map.ahk\n\n; ${NOTICE}\n` +
-		`; Source: _shared/layouts/data/keycodes/azerty.json, by scan code (physical_keys.json).\n\n` +
+		`; Source: common/layouts/data/keycodes/azerty.json, by scan code (physical_keys.json).\n\n` +
 		`; The finger of each character key. A modifier, Space or Return has none: it\n` +
 		`; ends a streak. A function, so the table exists however early an include runs.\n` +
 		`FingerByScanCode() {\n\tstatic Fingers := Map(\n${rows}\n\t)\n\treturn Fingers\n}\n`

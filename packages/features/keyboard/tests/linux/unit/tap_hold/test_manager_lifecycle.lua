@@ -303,7 +303,7 @@ os.remove(user_path)
 		os.remove(user_path)
 	end)
 
-	-- The engine gets the one-shot results of _shared/tap_hold/data/one_shot_shift.json
+	-- The engine gets the one-shot results of common/tap_hold/data/one_shot_shift.json
 	-- and the magic key's, and what it cannot type goes to the injector
 	-- (one-shot-results-shared).
 	helpers.it("gives the one-shot Shift the shared results and the magic key's (one-shot-results-shared)", function()

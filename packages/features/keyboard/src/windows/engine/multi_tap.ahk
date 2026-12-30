@@ -6,8 +6,8 @@
 ; Counts how many times the same key, chord or lone modifier was tapped in a
 ; row, each tap within a window of the previous one: the one detector behind
 ; the double-tap shortcuts and the tap dance. Port of
-; _shared/keyboard/engine/multi_tap.lua; the corpus
-; _shared/tests/corpus/keyboard/multi_tap_vectors.json replays both.
+; common/keyboard/engine/multi_tap.lua; the corpus
+; common/tests/corpus/keyboard/multi_tap_vectors.json replays both.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Pure and tick-free: every time is passed in, so a replay of a timed

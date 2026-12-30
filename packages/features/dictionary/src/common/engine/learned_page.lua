@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Learned Words, Their Window
 --- DESCRIPTION:
---- Opens the page of the learned words (_shared/ui/learned_words) on macOS and Linux,
+--- Opens the page of the learned words (common/ui/learned_words) on macOS and Linux,
 --- and writes the file of an export. Each system gives its window, its file dialog and
 --- the switches of its dictionary layer.
 --- ==============================================================================

@@ -4,15 +4,15 @@
 ; MODULE: Hotstring Palette Window
 ; DESCRIPTION:
 ; The quick search over the user's hotstrings on Windows: the shared page
-; (_shared/ui/hotstring_palette) in a WebView2 window. The page lists the live
+; (common/ui/hotstring_palette) in a WebView2 window. The page lists the live
 ; hotstrings; a chosen one is typed into the window the user came from, once
 ; the palette closed and that window is active again. New and Edit open the
 ; personal editor on the hotstring; « pause 15 » pauses for that long. The
 ; macOS and Linux hosts answer the same messages through
-; _shared/hotstrings/engine/catalogue/palette_session.lua, whose limits and
+; common/hotstrings/engine/catalogue/palette_session.lua, whose limits and
 ; « Share » line this port keeps (pinned by the palette limits
 ; single-source test and the shared
-; vectors _shared/tests/corpus/hotstring_palette/share_vectors.json).
+; vectors common/tests/corpus/hotstring_palette/share_vectors.json).
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\availability.ahk

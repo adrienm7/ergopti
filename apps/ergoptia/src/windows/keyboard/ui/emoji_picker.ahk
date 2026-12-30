@@ -3,13 +3,13 @@
 ; ==============================================================================
 ; MODULE: Emoji Picker Window
 ; DESCRIPTION:
-; The emoji picker on Windows: the shared page (_shared/ui/emoji_picker) in a
+; The emoji picker on Windows: the shared page (common/ui/emoji_picker) in a
 ; WebView2 window. The emoji picked is typed into the window the user came
 ; from, once the picker closed and that window is active again. The macOS and
 ; Linux hosts answer the same messages through
-; _shared/keyboard/engine/emoji_picker_session.lua; this port keeps the same
+; common/keyboard/engine/emoji_picker_session.lua; this port keeps the same
 ; state file and the same admissions, held to it by the vectors
-; _shared/tests/corpus/emoji_picker/session_vectors.json.
+; common/tests/corpus/emoji_picker/session_vectors.json.
 ; ==============================================================================
 
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\availability.ahk

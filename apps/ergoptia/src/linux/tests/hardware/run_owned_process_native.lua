@@ -3,7 +3,7 @@
 local self_path = debug.getinfo(1, "S").source:gsub("^@", "")
 local driver_root = assert(self_path:match("^(.*)/tests/hardware/[^/]+$"),
 	"launch with an absolute script path")
-local shared_root = driver_root .. "/../_shared"
+local shared_root = driver_root .. "/../common"
 package.path = driver_root .. "/?.lua;" .. shared_root .. "/?.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")

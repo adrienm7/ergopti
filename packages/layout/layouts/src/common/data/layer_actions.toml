@@ -1,10 +1,10 @@
-# _shared/layouts/data/layer_actions.toml
+# common/layouts/data/layer_actions.toml
 #
 # The vocabulary a layer binding may use, and what each word does on each OS.
 #
 # A layer file (layers.recommended.toml here, the user's layers.toml in the
 # config folder) binds a physical key, named by its W3C KeyboardEvent.code in
-# _shared/layouts/data/keycodes/physical_keys.json, to one value of this grammar:
+# common/layouts/data/keycodes/physical_keys.json, to one value of this grammar:
 #
 #   <action id>          a named action declared under [actions.*] below
 #   repeat_count:<N>     sets how many times the next repeatable action runs
@@ -37,7 +37,7 @@
 # ([source_kinds]) that an OS cannot take as a layer key.
 #
 # `group` files the action under one of [editor].groups, the headings the
-# layer editor (_shared/ui/layer_editor) lists the vocabulary under, in order.
+# layer editor (common/ui/layer_editor) lists the vocabulary under, in order.
 #
 # A key of a drawn keyboard shows an action's sign over the short words of
 # layer_short.<action id>. `sign` replaces the sign its label starts with, where
@@ -45,13 +45,13 @@
 #
 # `repeatable = true` means the repeat count set by repeat_count:<N> applies:
 # the LAST chord of the resolution is sent N times. `catalogue = true` means the
-# id is the same action as [sg_actions.<id>] in _shared/shortcuts/data/actions/
+# id is the same action as [sg_actions.<id>] in common/shortcuts/data/actions/
 # actions.toml; tools/test/test-layer-actions-vocabulary.cjs pins every such
 # resolution to the keystroke the catalogue emits for that OS. An OS listed in
 # `catalogue_divergence` deliberately resolves differently, and the comment on
 # that action says why.
 #
-# Loaders: _shared/layouts/engine/layers/layers.lua (macOS, Linux) and
+# Loaders: common/layouts/engine/layers/layers.lua (macOS, Linux) and
 # windows/keyboard/engine/layers/loader.ahk (Windows).
 
 

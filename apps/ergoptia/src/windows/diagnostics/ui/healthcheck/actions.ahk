@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Healthcheck / Page Actions
 ; DESCRIPTION:
-; AHK port of _shared/diagnostics/engine/healthcheck/actions.lua: validates what the
+; AHK port of common/diagnostics/engine/healthcheck/actions.lua: validates what the
 ; diagnostics page asks the host to do before the host does it. The page is a
 ; web page, so a message is untrusted input; the host never opens a path, a URL
 ; or a file name it did not produce or allow itself.
@@ -18,7 +18,7 @@
 ;    characters, so it cannot leave the diagnostics folder.
 ; 4. A report prefills only the fields of the bug form, except its
 ;    report_field: the host fills that one with the report text itself.
-; 5. Both ports replay _shared/tests/corpus/healthcheck/action_vectors.json.
+; 5. Both ports replay common/tests/corpus/healthcheck/action_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

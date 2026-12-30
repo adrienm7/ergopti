@@ -799,7 +799,7 @@ const pullRoot = path.resolve(__dirname, '../..');
 const pullProgram = `
 local root = ${JSON.stringify(pullRoot)}
 local driver = root .. "/apps/ergoptia/src/macos"
-local shared = root .. "/apps/ergoptia/src/_shared"
+local shared = root .. "/apps/ergoptia/src/common"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. driver .. "/tests/stubs/?.lua;" .. package.path
 _G.hs = require("hs")
 assert(loadfile(${JSON.stringify(testPath('macos/tests/unit/ai/ui/menu/ollama/test_managed_ollama_pull_activation.lua'))}))()

@@ -5,9 +5,9 @@
 ; DESCRIPTION:
 ; One switch, for a name, a foreign sentence or a line of code: while it is on,
 ; nothing changes what was typed unless the magic key asks for it. The Windows
-; twin of _shared/hotstrings/engine/matcher/quiet_typing.lua, which says what
+; twin of common/hotstrings/engine/matcher/quiet_typing.lua, which says what
 ; stays out and why; both replay
-; _shared/tests/corpus/hotstrings/quiet_typing_vectors.json.
+; common/tests/corpus/hotstrings/quiet_typing_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. In memory only: each start begins with the switch off, as on the phones.

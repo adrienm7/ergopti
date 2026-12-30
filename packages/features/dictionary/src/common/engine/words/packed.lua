@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/packed.lua
+--- common/dictionary/engine/words/packed.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, The Files A Computer Downloads (Shared)
@@ -7,7 +7,7 @@
 --- same file the phone downloads (published-words.cjs of the tools): the length
 --- of its dictionary on a first line, the dictionary, then its words in
 --- context. A driver downloads the packed file a release lists in
---- _shared/dictionary/data/word_downloads.json, checks its size and SHA-256,
+--- common/dictionary/data/word_downloads.json, checks its size and SHA-256,
 --- unpacks it into a file named after its digest, and gives that text here.
 --- A file of an earlier version stays usable until the new one is in place.
 --- ==============================================================================

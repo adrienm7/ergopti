@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Learned Words In AutoHotkey
 ; DESCRIPTION:
-; Replays every story of _shared/tests/corpus/dictionary/learned_vectors.json
+; Replays every story of common/tests/corpus/dictionary/learned_vectors.json
 ; against the AutoHotkey generated from learned.lua, as
-; _shared/tests/lua/dictionary/learned_contract.lua does for the Lua macOS and
+; common/tests/lua/dictionary/learned_contract.lua does for the Lua macOS and
 ; Linux run, so that the three drivers learn, offer and forget the same words.
 ; ==============================================================================
 
@@ -54,8 +54,8 @@ _LearnedTest_Ask(Memory, Step, Limits, Letters, Document) {
 }
 
 TestLearned_Stories() {
-	Document := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\dictionary\learned_vectors.json", "UTF-8"))
-	Letters := Dictionary_LoadCharset(A_ScriptDir . "\..\..\_shared\dictionary\data\charset.txt")
+	Document := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\dictionary\learned_vectors.json", "UTF-8"))
+	Letters := Dictionary_LoadCharset(A_ScriptDir . "\..\..\common\dictionary\data\charset.txt")
 	Most := Document["limits"]
 	Limits := { Times: Most["times"], Shortest: Most["shortest"], Longest: Most["longest"], MostWords: Most["most_words"],
 		MostPairs: Most["most_pairs"], MostAddresses: Most["most_addresses"] }

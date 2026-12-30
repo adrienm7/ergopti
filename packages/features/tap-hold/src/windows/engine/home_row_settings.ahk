@@ -4,9 +4,9 @@
 ; MODULE: Home Row Modifiers — The Settings
 ; DESCRIPTION:
 ; Reads the [home_row] tables of tap_hold.toml over the shared board and defaults
-; (_shared/tap_hold/data/home_row.toml): the port of _shared/tap_hold/engine/
+; (common/tap_hold/data/home_row.toml): the port of common/tap_hold/engine/
 ; home_row_settings.lua, whose header holds the rules. Both replay
-; _shared/tests/corpus/home_row/settings.json.
+; common/tests/corpus/home_row/settings.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. A value that cannot be read is reported and its default applies, so a mistake

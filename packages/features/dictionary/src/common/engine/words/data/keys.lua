@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/data/keys.lua
+--- common/dictionary/engine/words/data/keys.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Keys Nearby (Shared)

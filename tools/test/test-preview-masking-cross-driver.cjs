@@ -35,7 +35,7 @@ const path = require('path');
 const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const CORPUS_REL = 'hotstrings/data/personal_info/preview_vectors.toml';
 const CORPUS = path.join(SHARED, CORPUS_REL.split('/').join(path.sep));
 
@@ -76,13 +76,13 @@ const notes = [];
 // Every check below is relative to this file. If it were missing or empty the
 // whole gate would report a tidy green over nothing at all.
 if (!fs.existsSync(CORPUS)) {
-	errors.push(`the shared corpus is missing: _shared/${CORPUS_REL}`);
+	errors.push(`the shared corpus is missing: common/${CORPUS_REL}`);
 } else {
 	const body = fs.readFileSync(CORPUS, 'utf8');
 	const vectorCount = (body.match(/^\[\[vectors\]\]/gm) || []).length;
 	if (vectorCount < 15) {
 		errors.push(
-			`_shared/${CORPUS_REL} declares ${vectorCount} vector(s) — it carried 16 when this ` +
+			`common/${CORPUS_REL} declares ${vectorCount} vector(s) — it carried 16 when this ` +
 				'guard was written, and a shrinking corpus is coverage being removed rather than a driver being fixed.'
 		);
 	}
@@ -90,7 +90,7 @@ if (!fs.existsSync(CORPUS)) {
 	// A wrong port is most likely to over-mask, which only the public fields catch.
 	const bulletRows = (body.match(/preview = "[^"]*•/g) || []).length;
 	if (bulletRows < 6) {
-		errors.push(`_shared/${CORPUS_REL} has ${bulletRows} masked vector(s) — expected at least 6.`);
+		errors.push(`common/${CORPUS_REL} has ${bulletRows} masked vector(s) — expected at least 6.`);
 	}
 	notes.push(`corpus: ${vectorCount} vector(s), ${bulletRows} of them masked`);
 }
@@ -168,7 +168,7 @@ notes.push(`separator: U+21E5 present in ${SEPARATOR_PRODUCERS.length} producer(
 for (const label of unwired) {
 	if (!NOT_YET_WIRED.includes(label)) {
 		errors.push(
-			`${label} no longer renders the preview bubble from _shared/${CORPUS_REL}. ` +
+			`${label} no longer renders the preview bubble from common/${CORPUS_REL}. ` +
 				'It did when this guard was written, so this is a regression: the three ' +
 				'drivers can now show a user different things for the same value.'
 		);
@@ -177,7 +177,7 @@ for (const label of unwired) {
 for (const label of NOT_YET_WIRED) {
 	if (wired.includes(label)) {
 		errors.push(
-			`${label} now consumes _shared/${CORPUS_REL} — remove it from NOT_YET_WIRED. ` +
+			`${label} now consumes common/${CORPUS_REL} — remove it from NOT_YET_WIRED. ` +
 				'A baseline that outlives the gap it recorded starts excusing the next one.'
 		);
 	}

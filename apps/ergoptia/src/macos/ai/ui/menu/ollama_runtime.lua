@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- The rows of llm_ollama_runtime_rows (OLL-11 of the 2026-11-20 managed Ollama
 --- campaign) and the macOS owners behind the shared uninstall sequence
---- (_shared/ai/engine/ollama/runtime_uninstall.lua). Install runs the
+--- (common/ai/engine/ollama/runtime_uninstall.lua). Install runs the
 --- selection's consent and download (runtime_install_offer.select_ollama);
 --- start and repair run the dependency check, which starts the daemon and
 --- installs again a runtime whose signature check fails; delete removes the

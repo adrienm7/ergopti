@@ -39,8 +39,8 @@ const ROOT = path.resolve(__dirname, '../..');
 const NATIVE = 'tools/test/run-linux-http-stream-receipts.cjs';
 const CONTRACT = 'tools/test/test-linux-http-stream-registration.cjs';
 const SOURCES = [
-	'apps/ergoptia/src/_shared/core/network/engine/proxy_policy_core.lua',
-	'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json',
+	'apps/ergoptia/src/common/core/network/engine/proxy_policy_core.lua',
+	'apps/ergoptia/src/common/core/network/data/proxy_policy.json',
 	'apps/ergoptia/src/linux/core/network/adapters/curl_http_client.lua',
 	'apps/ergoptia/src/linux/core/network/adapters/system_proxy.lua',
 	'apps/ergoptia/src/linux/core/network/engine/curl_identity.lua',
@@ -219,7 +219,7 @@ function main() {
 	}
 	assert.equal(invocation[2].cwd, path.join(ROOT, 'apps/ergoptia/src/linux'));
 	assert.equal(invocation[2].stdio, 'inherit');
-	assert(invocation[2].env.LUA_PATH.includes('../_shared/?.lua'));
+	assert(invocation[2].env.LUA_PATH.includes('../common/?.lua'));
 	if (process.env.ERGOPTI_NATIVE_LUA_CPATH)
 		assert.equal(
 			invocation[2].env.LUA_CPATH,
@@ -238,7 +238,7 @@ function main() {
 			'tools/test/lib/host-toolchain.cjs',
 			'tools/test/validate-ahk-suite-manifest.cjs',
 			'tools/test/validate-ahk-e2e-manifest.cjs',
-			'apps/ergoptia/src/_shared/tests/corpus/hotstrings/vectors.json',
+			'apps/ergoptia/src/common/tests/corpus/hotstrings/vectors.json',
 			'tools/test/test-ahk-test-coverage.cjs',
 			repoPaths.rel('tools.lib', 'android-app.cjs'),
 			repoPaths.rel('tools.lib', 'ios-app.cjs'),

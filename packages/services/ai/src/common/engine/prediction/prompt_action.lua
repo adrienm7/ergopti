@@ -1,4 +1,4 @@
---- _shared/ai/engine/prediction/prompt_action.lua
+--- common/ai/engine/prediction/prompt_action.lua
 
 --- ==============================================================================
 --- MODULE: Prompt Action Parameter — Shared Lua Implementation
@@ -18,7 +18,7 @@
 ---
 --- The AutoHotkey port is windows/ai/engine/prediction/prompt_action.ahk; the action
 --- picker page parses the same syntax. All are pinned by
---- _shared/tests/corpus/action_parameters/llm_prompt_vectors.json.
+--- common/tests/corpus/action_parameters/llm_prompt_vectors.json.
 --- ==============================================================================
 
 local M = {}

@@ -131,7 +131,7 @@ The first command traces the checks the lot's configuration lists (about two min
 | `hotstring_import/core.js`                               |       2 |      2 | 100 % |        0 |            0 |     11 |
 | `remap_import/core.js`                                   |       2 |      2 | 100 % |        0 |            0 |     11 |
 
-Paths are below `apps/ergoptia/src/_shared/ui/` unless they start with another folder.
+Paths are below `apps/ergoptia/src/common/ui/` unless they start with another folder.
 
 ### Tasks for up to six agents
 

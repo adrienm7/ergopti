@@ -1,4 +1,4 @@
---- _shared/ai/engine/prediction/vision.lua
+--- common/ai/engine/prediction/vision.lua
 
 --- ==============================================================================
 --- MODULE: Screen Reading — Shared Lua Implementation
@@ -9,7 +9,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The binding names the vision backend: "local" (the local Ollama server)
----    or a provider of _shared/ai/data/api_providers.json, optionally
+---    or a provider of common/ai/data/api_providers.json, optionally
 ---    followed by |model. Without a model the default of vision.json applies;
 ---    a backend without one needs the model in the binding, never a guess.
 --- 2. Each API dialect carries an image differently; build_request() writes
@@ -21,7 +21,7 @@
 ---    every driver.
 ---
 --- The AutoHotkey port is windows/ai/engine/prediction/vision.ahk. Both are pinned by
---- _shared/tests/corpus/llm/vision_vectors.json.
+--- common/tests/corpus/llm/vision_vectors.json.
 --- ==============================================================================
 
 local M = {}

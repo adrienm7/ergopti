@@ -18,8 +18,8 @@ const {
 	actualLuaFallback
 } = require('./support/typing-publication-fixture.cjs');
 const root = path.resolve(__dirname, '../../apps/ergoptia/src');
-const source = fs.readFileSync(path.join(root, '_shared/ui/metrics_typing/data.js'), 'utf8');
-const stateSource = fs.readFileSync(path.join(root, '_shared/ui/metrics_typing/state.js'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'common/ui/metrics_typing/data.js'), 'utf8');
+const stateSource = fs.readFileSync(path.join(root, 'common/ui/metrics_typing/state.js'), 'utf8');
 const watchdog = stateSource.match(/const RANGE_REQUEST_WATCHDOG_MS = ([\d_]+);/);
 assert.ok(watchdog, 'actual shared state must define the range watchdog');
 const watchdogMs = Number(watchdog[1].replaceAll('_', ''));
@@ -68,10 +68,10 @@ function fixture() {
 	context.window = context;
 	// The page's own owners of key names and heatmap layout naming, in its load order.
 	for (const file of [
-		'_shared/ui/_generated/key_names.js',
-		'_shared/ui/key_names.js',
-		'_shared/ui/metrics_manifest_keys.js',
-		'_shared/ui/metrics_typing/heatmap_win.js'
+		'common/ui/_generated/key_names.js',
+		'common/ui/key_names.js',
+		'common/ui/metrics_manifest_keys.js',
+		'common/ui/metrics_typing/heatmap_win.js'
 	])
 		vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), context);
 	vm.runInContext(source, context);
@@ -261,7 +261,7 @@ test('actual Lua cold-empty payload accepts native empty-map arrays', () => {
 		return elements.get(id);
 	};
 	vm.runInContext(
-		fs.readFileSync(path.join(root, '_shared/ui/metrics_typing/filters.js'), 'utf8'),
+		fs.readFileSync(path.join(root, 'common/ui/metrics_typing/filters.js'), 'utf8'),
 		f.context
 	);
 	f.context.get_local_date_string = () => '2026-09-01';

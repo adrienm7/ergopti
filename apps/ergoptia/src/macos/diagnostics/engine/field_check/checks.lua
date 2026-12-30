@@ -909,7 +909,7 @@ end
 --- The composed layout: installs the shipped check composition through the
 --- composer's real path, verifies it, asks the system whether it is enabled and
 --- removes it again (a user's own composition is only read). The steps are the
---- shared ones (_shared/layouts/engine/composer/check_core.lua).
+--- shared ones (common/layouts/engine/composer/check_core.lua).
 function M.composer(ports, report, finish)
 	local env = ports.composer_env()
 	if not env then

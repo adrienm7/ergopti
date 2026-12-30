@@ -1,4 +1,4 @@
--- _shared/schema/schema.sql
+-- common/schema/schema.sql
 --
 -- ============================================================================
 -- ERGOPTI METRICS — CANONICAL SQLITE SCHEMA
@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS devices (
 -- UTC and `utc_offset_min` the local UTC offset, in minutes, in force when it
 -- was recorded; `date` is the local day. Hour-of-day, night wakes and a day
 -- read from `ts` use ts + utc_offset_min, the local time the user lived
--- (_shared/metrics/engine/local_time.lua). A row recorded before the column
+-- (common/metrics/engine/local_time.lua). A row recorded before the column
 -- existed has NULL: its Linux `ts` held UTC and is read with the reading
 -- device's current offset, a macOS or Windows `ts` held local time. Each
 -- driver adds the column to an older store on open (the last column of the

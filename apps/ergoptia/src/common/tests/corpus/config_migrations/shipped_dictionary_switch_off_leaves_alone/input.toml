@@ -1,0 +1,8 @@
+# common/tests/corpus/config_migrations/shipped_dictionary_switch_off_leaves_alone/input.toml
+
+[_meta]
+schema_version = 32
+
+[hotstrings.dictionary]
+autocorrect = false
+disabled_apps = ["gimp"]

@@ -358,7 +358,7 @@ local DEFAULT_GLYPH_NAME_KEY = nil
 local GLYPH_MAX_CODEPOINTS = nil
 local CATEGORY_DEFAULT_GLYPHS = {}
 
---- Loads _shared/hotstrings/data/catalogue/defaults.toml, or raises.
+--- Loads common/hotstrings/data/catalogue/defaults.toml, or raises.
 ---
 --- Fail-fast, deliberately and in agreement with the other two drivers: a
 --- missing file is a broken install, and a driver that silently substituted its
@@ -780,7 +780,7 @@ end
 
 --- The effective delay, colour and preview setting for a category or section.
 ---
---- The cascade lives in _shared/hotstrings/engine/delay_resolver.lua and is shared
+--- The cascade lives in common/hotstrings/engine/delay_resolver.lua and is shared
 --- with macOS. What differs between the drivers is where the override file lives
 --- and how a TOML is parsed; what must not differ is the order of the rungs.
 --- @param category string
@@ -1715,7 +1715,7 @@ local function load_all_internal(personal_owner, cold_boot, inverse_sources)
 			#filtered, _count_groups(filtered), _parse_errors)
 	end
 	-- One line per load names the triggers the loaded sources resolve against
-	-- each other, the winner and why (_shared/hotstrings/engine/matcher/collisions.lua).
+	-- each other, the winner and why (common/hotstrings/engine/matcher/collisions.lua).
 	local collisions = Collisions.format(Collisions.detect(Collisions.records_from_mappings(filtered)))
 	if collisions then Logger.info(LOG, "%s", collisions) end
 	local unavailable = {}
@@ -2746,7 +2746,7 @@ end
 -- =========================================
 -- =========================================
 
---- The live hotstrings as the palette lists them (_shared/hotstrings/engine/
+--- The live hotstrings as the palette lists them (common/hotstrings/engine/
 --- palette/catalogue.lua): only the enabled ones, each with what it types.
 --- @return table Array of { trigger, output, group, section, is_private, personal, kind, record }.
 function M.palette_mappings()

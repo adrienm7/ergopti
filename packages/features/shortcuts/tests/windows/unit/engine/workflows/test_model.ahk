@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: User Workflow Model and Interpreter (Windows port)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/workflows/validation_vectors.json and
+; Replays common/tests/corpus/workflows/validation_vectors.json and
 ; interpreter_vectors.json, which the canonical JS check and the macOS and
-; Linux suites replay (_shared/tests/lua/workflows/), through the AutoHotkey
+; Linux suites replay (common/tests/lua/workflows/), through the AutoHotkey
 ; port shortcuts/engine/workflows/model.ahk: the first refusal of a file with
 ; its reason and JSON Pointer. Also pins the placeholder expansion, the shell
 ; digest and the lossless decode the model reads files with. The interpreter

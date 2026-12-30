@@ -69,7 +69,7 @@
 		{
 			"id": "js-0142",
 			"ordinal": 154,
-			"name": "Linux LLM defaults single source (temp/port/context/keep_alive from _shared canonicals)",
+			"name": "Linux LLM defaults single source (temp/port/context/keep_alive from common canonicals)",
 			"cmd": "node",
 			"args": ["tools/test/test-linux-llm-defaults-single-source.cjs"],
 			"repro": "node tools/test/test-linux-llm-defaults-single-source.cjs"

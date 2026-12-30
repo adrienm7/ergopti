@@ -5,7 +5,7 @@
  * MODULE: Driver Config Surface — Declared in the Manifest
  * DESCRIPTION:
  * Every config.toml section/key a driver reads or writes must be declared in
- * _shared/settings/data/features/manifest.toml FOR THAT PLATFORM. The manifest is the
+ * common/settings/data/features/manifest.toml FOR THAT PLATFORM. The manifest is the
  * single source of truth for what a config file contains; a key the driver
  * persists but the manifest has never heard of is a setting with no default, no
  * type, no schema entry and no menu row — invisible to every gate that exists.
@@ -56,7 +56,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const MANIFEST = appPath('_shared', 'settings', 'data', 'features', 'manifest.toml');
+const MANIFEST = appPath('common', 'settings', 'data', 'features', 'manifest.toml');
 
 // Known debt — config surfaces a driver touches that the manifest does not
 // declare for it, each with the reason it is still there. The ledger may only
@@ -526,7 +526,7 @@ assert.equal(
  * @returns {boolean} Whether exact path and snapshot arguments reach the writer.
  */
 function hasSecondaryRecoveryTransport(sourceRoot) {
-	const helperPath = path.join(sourceRoot, '_shared/hotstrings/engine/publication_recovery.lua');
+	const helperPath = path.join(sourceRoot, 'common/hotstrings/engine/publication_recovery.lua');
 	if (!fs.existsSync(helperPath)) return false;
 	const helper = fs.readFileSync(helperPath, 'utf8');
 	const constructor = /^function M\.new\(options\)\r?\n[\s\S]*?^end\b/m.exec(helper);
@@ -678,7 +678,7 @@ try {
 		false,
 		'an absent recovery helper grants no transport'
 	);
-	const helperPath = '_shared/hotstrings/engine/publication_recovery.lua';
+	const helperPath = 'common/hotstrings/engine/publication_recovery.lua';
 	const target = path.join(recoveryFixture, helperPath);
 	fs.mkdirSync(path.dirname(target), { recursive: true });
 	const helperSource = fs.readFileSync(appPath(helperPath), 'utf8');
@@ -789,7 +789,7 @@ const scopes = normalizeScopes(parseToml(fs.readFileSync(MANIFEST, 'utf8')).scop
 const dynamic = Object.values(scopes).flatMap((scope) => scope.dynamic_defaults || []);
 assert.ok(dynamic.length > 0, 'the scope registry must declare dynamic defaults');
 const actions = parseToml(
-	fs.readFileSync(appPath('_shared/shortcuts/data/actions/actions.toml'), 'utf8')
+	fs.readFileSync(appPath('common/shortcuts/data/actions/actions.toml'), 'utf8')
 ).sg_actions;
 const parameterStorageOwner = fs.readFileSync(appPath('linux/gestures/engine/manager.lua'), 'utf8');
 const parameterWriterPath = 'settings/engine/preferences/program_binding_transaction.lua';

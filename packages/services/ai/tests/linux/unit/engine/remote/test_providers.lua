@@ -29,10 +29,10 @@ local TYPESAFE = { provider = "typesafe", token = "ts-key", model = "" }
 local QUESTIONS = { intent = { type = "choice", instructions = "Which?", criteria = { none = "Nothing" } } }
 
 --- Reads a shared JSON file.
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table
 local function read_shared(relative)
-	local fh = assert(io.open(helpers.driver_root() .. "/../_shared/" .. relative, "r"))
+	local fh = assert(io.open(helpers.driver_root() .. "/../common/" .. relative, "r"))
 	local raw = fh:read("*a")
 	fh:close()
 	return assert(Json.decode(raw))

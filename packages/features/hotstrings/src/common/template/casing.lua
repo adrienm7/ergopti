@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/casing.lua
+--- common/hotstrings/engine/template/casing.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Letter Case

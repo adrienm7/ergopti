@@ -1,4 +1,4 @@
-// _shared/ui/emoji_picker/emoji_catalogue.js
+// common/ui/emoji_picker/emoji_catalogue.js
 
 /**
  * ==============================================================================

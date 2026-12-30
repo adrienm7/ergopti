@@ -4,7 +4,7 @@
 ; MODULE: Shortcut Sequence Editor (Windows)
 ; DESCRIPTION:
 ; Replays the shared conversations of the editor
-; (_shared/tests/corpus/shortcuts/sequence_editor_vectors.json) through the
+; (common/tests/corpus/shortcuts/sequence_editor_vectors.json) through the
 ; AutoHotkey session, over an in-memory configuration the session's own rows
 ; change, then the parts Windows adds: the JSON the page reads and the window
 ; that gives the keys back however it is closed.

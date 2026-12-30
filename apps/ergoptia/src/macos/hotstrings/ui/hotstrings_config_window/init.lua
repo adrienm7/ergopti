@@ -91,7 +91,7 @@ local _config = {
 }
 
 -- Window geometry is resolved at open time from the shared manifest
--- (ui_builder.get_app_geometry → _shared/ui/apps.manifest.json, SSoT). No local
+-- (ui_builder.get_app_geometry → common/ui/apps.manifest.json, SSoT). No local
 -- width/height constant: hardcoding here is what caused the cross-driver drift.
 
 --- Returns the shared global default expansion delay in milliseconds, read from
@@ -109,7 +109,7 @@ local function global_default_delay_ms()
 end
 
 -- The frontend (index.html / script.js / style.css) lives in the cross-driver
--- _shared/ui/ tree so the Windows WebView2 host renders the identical UI; both
+-- common/ui/ tree so the Windows WebView2 host renders the identical UI; both
 -- drivers resolve it through Paths.shared. This init.lua stays macOS-specific.
 local ASSETS_DIR = (Paths.shared("ui/hotstrings_config_window") or "") .. "/"
 
@@ -156,7 +156,7 @@ local function common_categories()
 end
 
 -- Color palette offered in the "couleur" dropdown. The palette is generated from
--- _shared/core/ui/data/native_theme.toml, the one list the Linux window reads too.
+-- common/core/ui/data/native_theme.toml, the one list the Linux window reads too.
 local NativeTheme = require("core.ui.engine.native_theme_data")
 local COLOR_PRESETS = {}
 local PRESET_HEX = {}
@@ -308,7 +308,7 @@ end
 
 --- Source-default collision priority (personal 50 / package 30 / common 10) for a
 --- UI group, read from the keymap engine so the window never hardcodes a fourth
---- copy of the tiers (the single source is _shared/hotstrings/data/catalogue/priority.json, held
+--- copy of the tiers (the single source is common/hotstrings/data/catalogue/priority.json, held
 --- equal across drivers by tools/test/test-priority-parity.cjs). The keymap module
 --- is required lazily — it is loaded long before this window opens, but a headless
 --- harness may lack it, in which case the source default is simply omitted.

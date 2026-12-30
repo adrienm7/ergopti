@@ -1,5 +1,5 @@
 {
-	"_comment": "What the emoji picker's host admits from its page and from its state file (_shared/ui/emoji_picker). keyboard/engine/emoji_picker_session.lua and the Windows keyboard/ui/emoji_picker.ahk replay each table.",
+	"_comment": "What the emoji picker's host admits from its page and from its state file (common/ui/emoji_picker). keyboard/engine/emoji_picker_session.lua and the Windows keyboard/ui/emoji_picker.ahk replay each table.",
 	"emojis": [
 		{ "id": "one-character", "text": "😀", "admitted": true },
 		{ "id": "with-a-tone", "text": "👋🏽", "admitted": true },

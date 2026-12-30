@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Shared Inference Policy (Linux)
 --- DESCRIPTION:
---- Reads _shared/ai/data/inference.json, the file the macOS and Windows
+--- Reads common/ai/data/inference.json, the file the macOS and Windows
 --- backends read, for the rules the Linux engine applies to every sequential
 --- multi-prediction: the temperature of each variant when several predictions
 --- are asked for one after another, and the retry policy that bounds how many
@@ -54,7 +54,7 @@ local function number(section, key)
 end
 
 --- Temperature of one variant of a sequential multi-prediction, through the
---- shared algorithm (_shared/ai/engine/policy/temperature.lua) the macOS backends use.
+--- shared algorithm (common/ai/engine/policy/temperature.lua) the macOS backends use.
 --- The first keeps the user's setting; each next one is warmer, from a raised
 --- floor, so variants differ without drifting into nonsense.
 --- @param base number The user's temperature.

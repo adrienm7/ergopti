@@ -115,7 +115,7 @@ function M.ids()
 end
 
 --- The « Install for all users » capability the layout manager declares
---- (_shared/layouts/engine/manager_bridge.lua capability_covers).
+--- (common/layouts/engine/manager_bridge.lua capability_covers).
 --- @param install_kind string|nil The installation kind (updater/engine/installer.lua resolve).
 --- @return table { scope, ids?, reason }
 function M.capability(install_kind)

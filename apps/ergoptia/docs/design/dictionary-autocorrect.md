@@ -190,7 +190,7 @@ macOS and Linux run `packages/features/dictionary/src/common/engine/` (charset, 
 Windows runs the AutoHotkey port `packages/features/dictionary/src/windows/engine/dictionary.ahk`
 over the same data files. `packages/features/dictionary/tests/common/unit/dictionary_vectors.json`
 holds the decisions against the shipped dictionaries, read by
-`_shared/tests/lua/hotstrings/dictionary_contract.lua` (both Lua runners) and
+`common/tests/lua/hotstrings/dictionary_contract.lua` (both Lua runners) and
 the AutoHotkey test, so the three drivers correct and complete identically.
 
 ## The word engine shared with the phones

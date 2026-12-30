@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: GIF Search Window (macOS)
 --- DESCRIPTION:
---- Presents the shared page of the GIF search (_shared/ui/gif_search) and gives its
+--- Presents the shared page of the GIF search (common/ui/gif_search) and gives its
 --- session (keyboard/engine/gifs/session.lua) what macOS has: the Keychain for the keys,
 --- its network client, the pasteboard and the default browser.
 --- ==============================================================================

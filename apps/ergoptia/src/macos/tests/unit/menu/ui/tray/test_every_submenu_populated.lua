@@ -179,7 +179,7 @@ local function walk(rows, visit, path, depth)
 end
 
 local RowText = require("tests.lua.menu.row_text")
-local SHARED_ROOT = helpers.driver_root() .. "/../_shared"
+local SHARED_ROOT = helpers.driver_root() .. "/../common"
 -- The whole tray holds many more; fewer means a builder gave up.
 local MIN_TRAY_ROWS = 100
 

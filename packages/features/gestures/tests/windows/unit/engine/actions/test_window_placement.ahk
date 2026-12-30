@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Window Placement (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/window_zones/vectors.json, which the macOS and
+; Replays common/tests/corpus/window_zones/vectors.json, which the macOS and
 ; Linux suites replay too, through gestures/engine/window_placement.ahk; runs
 ; each action on a recording SystemControl double; then places a real window of
 ; this process through the native adapter.

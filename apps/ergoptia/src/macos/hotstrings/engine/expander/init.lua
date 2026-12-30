@@ -102,7 +102,7 @@ M.DELAY_KEY_TO_CATEGORY = {
 --- Canonical defaults exposed to menu modules (single source of truth).
 --- Menu modules MUST read from here instead of re-declaring their own values.
 --- The hotstring/preview values are sourced from the shared features manifest
---- (`_shared/settings/data/features/manifest.toml` -> `_generated/features_manifest.lua`) via
+--- (`common/settings/data/features/manifest.toml` -> `_generated/features_manifest.lua`) via
 --- `lib.manifest_reader`, so they stay in lock-step with the AHK driver (which
 --- builds its whole `Features` map from the same manifest). `default_for` fails
 --- fast if a path is missing, so a renamed feature never silently becomes nil.
@@ -1084,7 +1084,7 @@ M.reroute_toml          = preview_fenced_registry_mutation(Registry.reroute_toml
 M.unregister_group      = preview_fenced_registry_mutation(Registry.unregister_group)
 M.replace_personal_source = preview_fenced_registry_mutation(Registry.replace_personal_source)
 -- Exposed so the hotstring editor can show the personal source default (the
--- single source kept in sync with _shared/hotstrings/data/catalogue/priority.json) instead of
+-- single source kept in sync with common/hotstrings/data/catalogue/priority.json) instead of
 -- hardcoding it in the UI.
 M.source_priority       = Registry.source_priority
 M.personal_file_scope_binding = Registry.personal_file_scope_binding

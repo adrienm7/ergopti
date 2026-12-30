@@ -1,11 +1,11 @@
---- _shared/dictionary/engine/menu_rows.lua
+--- common/dictionary/engine/menu_rows.lua
 
 --- ==============================================================================
 --- MODULE: Dictionary Menu Rows (Shared)
 --- DESCRIPTION:
 --- The switches and the choices of the dictionary group, and the row data macOS and
 --- Linux draw for the `hotstring_dictionary_languages` list row of
---- _shared/menu/data/menu.toml: « Langues du dictionnaire » with a
+--- common/menu/data/menu.toml: « Langues du dictionnaire » with a
 --- checkbox per shipped dictionary, then « Désactiver dans <application> » for
 --- the window in front, and between them the languages that wait for their words.
 --- Windows builds the same rows in
@@ -68,7 +68,7 @@ M.WIRING = {
 	{ id = COMMAND.DICTIONARY_WORDS_BOLD, setting = "words_bold", path = ConfigKeys.KEY.HOTSTRINGS_DICTIONARY_WORDS_BOLD },
 }
 
---- Gives the group's rows their data (ctx of _shared/menu/engine/renderer.lua): the manifest decides that each row
+--- Gives the group's rows their data (ctx of common/menu/engine/renderer.lua): the manifest decides that each row
 --- exists and where it hangs, this only says what it shows and what it does.
 --- @param ctx table { feature_rows, commands, state_getters }, filled in place.
 --- @param opts table { t, paths = switch name -> path, value = function(name) -> the value in force,

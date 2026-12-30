@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: OCR Capture to Clipboard (AutoHotkey port)
 ; DESCRIPTION:
-; Port of _shared/shortcuts/engine/ocr_capture.lua: the « Capture → texte »
+; Port of common/shortcuts/engine/ocr_capture.lua: the « Capture → texte »
 ; action (sg_actions.ocr_screenshot, Ctrl+O). The region selection, the OCR
 ; engine and the clipboard are ports; this module owns the order of the
 ; steps, the text assembly and every outcome, as on macOS and Linux.
@@ -15,7 +15,7 @@
 ;    cancels quietly; the recognised text is never logged, only its size.
 ; 3. The capture file is removed whatever the outcome.
 ;
-; Pinned by _shared/tests/corpus/keep_awake/ocr_capture_vectors.json, which
+; Pinned by common/tests/corpus/keep_awake/ocr_capture_vectors.json, which
 ; tests/unit/shortcuts/engine/test_ocr_capture.ahk replays.
 ; ==============================================================================
 

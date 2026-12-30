@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/learned_owner.lua
+--- common/dictionary/engine/learned_owner.lua
 
 --- ==============================================================================
 --- MODULE: Learned Words, Owned By A Lua Driver (Shared)
@@ -7,7 +7,7 @@
 --- dictionary layer teaches it each word left as typed, asks it for the end of a
 --- word and leaves the user's own words alone; its page lists, adds and forgets them.
 --- Windows has its twin in dictionary/engine/learned_words.ahk; the three replay
---- _shared/tests/corpus/dictionary/learned_typing_vectors.json.
+--- common/tests/corpus/dictionary/learned_typing_vectors.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Nothing is learned before the words kept are read: a word typed meanwhile would

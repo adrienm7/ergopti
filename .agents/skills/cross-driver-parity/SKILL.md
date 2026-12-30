@@ -9,7 +9,7 @@ description: Preserve behavior and single sources across the Windows, macOS, Lin
 
 ```
 apps/ergoptia/
-├── _shared/      canonical data + logic shared by every driver
+├── common/      canonical data + logic shared by every driver
 │   ├── core/  data/  lua/  modules/  tap_hold/  tests/  ui/
 ├── windows/      AHK v2 driver
 ├── macos/        Hammerspoon / Lua driver
@@ -17,7 +17,7 @@ apps/ergoptia/
 └── extensions/
 ```
 
-`_shared/` is the source of truth. Each layer resolves the shared root in exactly
+`common/` is the source of truth. Each layer resolves the shared root in exactly
 one place — but per `project-shared-tree-layout` in
 `docs/memory/shared-architecture.md`, several sites
 bypass that SSOT, so **only the test suites catch a rename**. Never assume a move
@@ -37,7 +37,7 @@ follow the same rule.
 When you change a value, default or behavior that more than one driver
 implements, you must either:
 
-1. **Move it into `_shared/`** and have every driver read it from there, or
+1. **Move it into `common/`** and have every driver read it from there, or
 2. **Add a single-source test** that pins the copies together so drift fails CI.
 
 Never leave two hand-maintained copies with no test between them. That is how

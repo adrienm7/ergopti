@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Port Contract Vector Traceability
  * DESCRIPTION:
- * Every `contractTestVectors()` scenario in _shared/core/ports/*.spec.js should
+ * Every `contractTestVectors()` scenario in common/core/ports/*.spec.js should
  * be traceable, by id, to the macOS mirror that replays it. This ratchets the
  * proportion that is, and refuses to let it fall.
  *
@@ -44,7 +44,7 @@ const path = require('path');
 const { loadCjsModule } = require('../lib/host/load-cjs-module.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const PORTS = path.join(ROOT, 'apps/ergoptia/src/_shared/core/ports');
+const PORTS = path.join(ROOT, 'apps/ergoptia/src/common/core/ports');
 // The Lua mirror is split by port family into test_adapter_contract_vectors_*.lua.
 const MIRROR_DIR = path.join(ROOT, 'apps/ergoptia/src/macos/tests/unit/core/lifecycle/adapters');
 const MIRROR_FILES = fs.existsSync(MIRROR_DIR)

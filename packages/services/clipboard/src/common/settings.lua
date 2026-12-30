@@ -1,4 +1,4 @@
---- _shared/clipboard/engine/settings.lua
+--- common/clipboard/engine/settings.lua
 
 --- ==============================================================================
 --- MODULE: Clipboard History Settings (Shared)

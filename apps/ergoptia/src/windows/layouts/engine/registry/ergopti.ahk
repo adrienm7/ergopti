@@ -81,7 +81,7 @@ global ERGOPTI_NO_BREAK_SPACES := [Chr(0xA0), Chr(0x202F)]
 
 ; Overlay: outputs that wrap the selection (WrapTextIfSelected) on each level,
 ; spelled like the shared wrap catalogue
-; (_shared/keyboard/data/wrap_symbols/wrap_symbols.json), which gives the pair of an
+; (common/keyboard/data/wrap_symbols/wrap_symbols.json), which gives the pair of an
 ; asymmetric symbol and whose spelling the wrap-symbol settings are keyed by.
 ; A symbol the catalogue lacks wraps with itself on both sides.
 global ERGOPTI_WRAP_CHARACTERS := Map(
@@ -425,7 +425,7 @@ ErgoptiLayout_BuildSpec(ErgoptiModel, PlusModel, KeyCodes, WrapPairs, KeyDeviati
 
 /**
  * Pairs of the shared wrap catalogue.
- * @param {string} Path - _shared/keyboard/data/wrap_symbols/wrap_symbols.json.
+ * @param {string} Path - common/keyboard/data/wrap_symbols/wrap_symbols.json.
  * @returns {Array} Map("left", ..., "right", ...) per pair.
  * @throws {Error} When the catalogue is missing or malformed.
  */

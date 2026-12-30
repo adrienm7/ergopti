@@ -4,7 +4,7 @@
 --- BRIDGE HANDLER: Hotstring Palette
 --- DESCRIPTION:
 --- The quick search over the user's hotstrings on Linux: binds the shared
---- palette session (_shared/hotstrings/engine/catalogue/palette_session.lua) to the
+--- palette session (common/hotstrings/engine/catalogue/palette_session.lua) to the
 --- WebKit manager's exact page epoch (core/ui/ui/session_window.lua). The page lists the live hotstrings; a
 --- chosen one is typed into the window the user came from, once the palette
 --- closed and gave the focus back. New and Edit open the personal editor on

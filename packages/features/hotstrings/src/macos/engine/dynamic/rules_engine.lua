@@ -6,7 +6,7 @@
 --- Hammerspoon-specific shim that wires the shared pure-Lua dynamic hotstrings
 --- rules engine into the HS keymap module. Handles hs.eventtap injection and
 --- hs.timer scheduling — the matching logic itself lives in the shared module at
---- _shared/hotstrings/engine/dynamic/core.lua.
+--- common/hotstrings/engine/dynamic/core.lua.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Thin shim: all suffix-matching and rule-registration logic is delegated to

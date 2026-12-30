@@ -185,7 +185,7 @@ local function scenario(opts, body)
 		world.engine = engine
 		world.handlers = engine.action_handlers()
 		world.config = Json.decode(assert(io.open(helpers.driver_root()
-			.. "/../_shared/ai/data/vision.json", "r")):read("*a"))
+			.. "/../common/ai/data/vision.json", "r")):read("*a"))
 
 		--- The remote server answers request `index` with an OpenAI-shaped `text`.
 		function world.respond(index, text)

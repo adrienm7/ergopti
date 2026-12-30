@@ -56,7 +56,7 @@ function frontend() {
 	installHostCapabilities(context);
 	for (const file of ['data.js', 'filters.js']) {
 		vm.runInContext(
-			fs.readFileSync(path.join(root, '_shared/ui/metrics_typing', file), 'utf8'),
+			fs.readFileSync(path.join(root, 'common/ui/metrics_typing', file), 'utf8'),
 			context
 		);
 	}
@@ -75,7 +75,7 @@ function controller(request, outcomes = [], admission = 'accepted') {
 		cwd: path.join(root, 'macos'),
 		encoding: 'utf8',
 		input: `
-package.path=package.path..';../_shared/?.lua;../_shared/?/init.lua;./?.lua;./?/init.lua'
+package.path=package.path..';../common/?.lua;../common/?/init.lua;./?.lua;./?/init.lua'
 local json=require('core.text.engine.json')
 local poll
 -- Paced projection slices are queued on 10 ms timers and run after the callbacks

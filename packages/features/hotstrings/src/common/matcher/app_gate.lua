@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/app_gate.lua
+--- common/hotstrings/engine/matcher/app_gate.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Application Gate
@@ -15,7 +15,7 @@ local SentenceLanguage = require("hotstrings.engine.matcher.sentence_language")
 
 local M = {}
 
--- « Je tape aussi en » (_shared/hotstrings/engine/language_conflicts.lua): the
+-- « Je tape aussi en » (common/hotstrings/engine/language_conflicts.lua): the
 -- set of languages in force for the application in front, nil while none is
 -- typed. Module state, set by the one engine owner (the Linux daemon follows the
 -- focus); macOS decides through its own would_fire and never sets it.

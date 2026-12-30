@@ -11,7 +11,7 @@
 ; FEATURES & RATIONALE:
 ; 1. Cross-driver shared canon — the override file format is identical for both
 ;    drivers; any change from either menu takes effect on the other at reload.
-; 2. Boot-time defaults loaded from _shared/hotstrings/data/catalogue/defaults.toml so
+; 2. Boot-time defaults loaded from common/hotstrings/data/catalogue/defaults.toml so
 ;    the AHK and macOS fallback values can never drift behind a re-typed literal.
 ; 3. Stable on-disk serialisation via _SaveOverrides: alphabetical category and
 ;    section order, HOTSTRINGS_DELAY_DECIMALS decimal places for delay values.
@@ -36,7 +36,7 @@
 ; Load the cross-driver hotstring resolution defaults — the global default
 ; expansion delay, the global default tooltip color, and the per-category
 ; "personal" baseline color — from the shared canon
-; (_shared/hotstrings/data/catalogue/defaults.toml), the SINGLE source shared verbatim with the
+; (common/hotstrings/data/catalogue/defaults.toml), the SINGLE source shared verbatim with the
 ; Hammerspoon driver. Must run once at boot BEFORE the tray menu is built (it
 ; reads GLOBAL_DEFAULT_DELAY) and before any HotstringsResolve.
 ;
@@ -44,7 +44,7 @@
 ; fatal dialog and the script exits (fail fast, rule 5.3); in the headless test
 ; runner run_all.ahk's OnError handler turns it into a "not ok 0" line instead
 ; of hanging on a modal. There is no compile-time fallback (rules 5.2 / 5.4).
-; @param SharedDir Optional _shared/ root; defaults to the global ``_SharedDir``.
+; @param SharedDir Optional common/ root; defaults to the global ``_SharedDir``.
 HotstringsConfigLoadSharedDefaults(SharedDir := "") {
 		global _SharedDir, GLOBAL_DEFAULT_DELAY, GLOBAL_DEFAULT_COLOR, DYN_HOTSTRINGS_DEFAULT_DELAY
 		global HOTSTRINGS_CATEGORY_DEFAULT_COLORS
@@ -54,7 +54,7 @@ HotstringsConfigLoadSharedDefaults(SharedDir := "") {
 		Path := Dir . "\hotstrings\data\catalogue\defaults.toml"
 		c    := ParseTomlFile(Path)
 		if !c.Count {
-				throw Error("_shared/hotstrings/data/catalogue/defaults.toml introuvable ou vide : " . Path)
+				throw Error("common/hotstrings/data/catalogue/defaults.toml introuvable ou vide : " . Path)
 		}
 
 		GLOBAL_DEFAULT_DELAY := Float(ManifestDefaultFor(ConfigKey.HOTSTRINGS_EXPANSION_DELAY))
@@ -74,7 +74,7 @@ HotstringsConfigLoadSharedDefaults(SharedDir := "") {
 
 ; Source the llm_prediction baseline tint from the canonical AI loading hex
 ; (UI_AI_LOADING_HEX, loaded by UiStyle_LoadSharedConst() from
-; _shared/core/ui/data/tooltip/constants.toml [accent_colors] ai_loading_hex) so the AI tint
+; common/core/ui/data/tooltip/constants.toml [accent_colors] ai_loading_hex) so the AI tint
 ; lives in ONE place instead of a re-typed literal. Must run AFTER
 ; UiStyle_LoadSharedConst() — UI_AI_LOADING_HEX is "" until then — and before the
 ; tray menu build / any resolve. A missing value THROWS (fail fast, no fallback).
@@ -92,7 +92,7 @@ HotstringsConfigLoadLlmPredictionColor() {
 _HSDefaultsRequire(c, Section, Key, Path) {
 		Val := IniCacheGet(c, Section, Key)
 		if (Val == "_") {
-				throw Error(Format("_shared/hotstrings/data/catalogue/defaults.toml — clé manquante : [{1}] {2} ({3})", Section, Key, Path))
+				throw Error(Format("common/hotstrings/data/catalogue/defaults.toml — clé manquante : [{1}] {2} ({3})", Section, Key, Path))
 		}
 		return Val
 }
@@ -103,7 +103,7 @@ _HSDefaultsRequireHex(c, Section, Key, Path) {
 		Val := _HSDefaultsRequire(c, Section, Key, Path)
 		Hex := (SubStr(Val, 1, 1) == "#") ? SubStr(Val, 2) : Val
 		if (StrLen(Hex) != 6) {
-				throw Error(Format("_shared/hotstrings/data/catalogue/defaults.toml — couleur hex invalide : [{1}] {2} = {3}", Section, Key, Val))
+				throw Error(Format("common/hotstrings/data/catalogue/defaults.toml — couleur hex invalide : [{1}] {2} = {3}", Section, Key, Val))
 		}
 		return "#" . Hex
 }
@@ -112,7 +112,7 @@ _HSDefaultsRequireHex(c, Section, Key, Path) {
 _HSDefaultsRequireGlyph(c, Key, Path) {
 		Val := _HSDefaultsRequire(c, "glyphs", Key, Path)
 		if !HotstringCategoryGlyphIsGlyph(Val)
-				throw Error(Format("_shared/hotstrings/data/catalogue/defaults.toml — invalid glyph: [glyphs] {1} = {2}", Key, Val))
+				throw Error(Format("common/hotstrings/data/catalogue/defaults.toml — invalid glyph: [glyphs] {1} = {2}", Key, Val))
 		return Val
 }
 
@@ -120,7 +120,7 @@ _HSDefaultsRequireGlyph(c, Key, Path) {
 _HSDefaultsRequireGlyphNameKey(c, Key, Path) {
 		Val := _HSDefaultsRequire(c, "glyphs", Key, Path)
 		if !HotstringCategoryGlyphIsNameKey(Val)
-				throw Error(Format("_shared/hotstrings/data/catalogue/defaults.toml — invalid glyph name key: [glyphs] {1} = {2}", Key, Val))
+				throw Error(Format("common/hotstrings/data/catalogue/defaults.toml — invalid glyph name key: [glyphs] {1} = {2}", Key, Val))
 		return Val
 }
 
@@ -355,7 +355,7 @@ _HotstringsNewOverrideSection() {
 ; Parse the override TOML file. Returns an empty Map when the file is missing.
 ; A file that is not valid TOML (a duplicate key or table, an unclosed header, a
 ; key with no value) raises, as the shared reader does on the other drivers
-; (_shared/tests/corpus/hotstrings/override_parse_vectors.json): the caller
+; (common/tests/corpus/hotstrings/override_parse_vectors.json): the caller
 ; decides how a whole unreadable file is reported.
 ; Recognises the following header forms:
 ;   [category]                       — standard category (e.g. [magickey])

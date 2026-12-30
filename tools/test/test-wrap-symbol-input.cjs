@@ -8,7 +8,7 @@
  * JavaScript for Automation script in macos/core/ui/engine/dialog_util.lua
  * (SYMBOL_PROMPT_JS), outside the dialog: its character count replays the
  * shared caret-step corpus, and its acceptance agrees with the rule the Lua
- * drivers apply (_shared/keyboard/engine/wrap_symbol_input.lua), with the
+ * drivers apply (common/keyboard/engine/wrap_symbol_input.lua), with the
  * ranges that module hands it.
  *
  * WHY:

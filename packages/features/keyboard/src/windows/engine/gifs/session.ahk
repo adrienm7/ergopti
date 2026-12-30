@@ -3,10 +3,10 @@
 ; ==============================================================================
 ; MODULE: GIF Search Session (Windows)
 ; DESCRIPTION:
-; The page contract of the search of GIFs and memes (_shared/ui/gif_search): the search
+; The page contract of the search of GIFs and memes (common/ui/gif_search): the search
 ; turned on or off, the site chosen, the user's own key of a site, a search, and a
-; picture taken to the clipboard. The twin of _shared/keyboard/engine/gifs/session.lua,
-; over the same vectors (_shared/tests/corpus/keyboard/gif_session_vectors.json).
+; picture taken to the clipboard. The twin of common/keyboard/engine/gifs/session.lua,
+; over the same vectors (common/tests/corpus/keyboard/gif_session_vectors.json).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Off until the user turns it on: nothing goes on the network before.

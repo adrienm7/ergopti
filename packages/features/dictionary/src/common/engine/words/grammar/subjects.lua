@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/grammar/subjects.lua
+--- common/dictionary/engine/words/grammar/subjects.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, A Noun As A Subject (Shared)

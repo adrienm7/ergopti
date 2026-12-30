@@ -48,7 +48,7 @@ var LAYOUT_SHORTCUT_TYPING = (function () {
 	// ====================================
 	// ====================================
 
-	// The magic key as hotstring data writes it (_shared/hotstrings/data/magic_key.json).
+	// The magic key as hotstring data writes it (common/hotstrings/data/magic_key.json).
 	const MARKER = '★';
 	// One bit per flag of a catalogue entry, the codegen's compact form.
 	const FLAGS = Object.freeze({ word: 1, auto: 2, caseSensitive: 4, strict: 8, final: 16 });

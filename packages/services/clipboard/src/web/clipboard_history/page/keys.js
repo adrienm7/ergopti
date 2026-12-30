@@ -1,4 +1,4 @@
-// _shared/ui/clipboard_history/page/keys.js
+// common/ui/clipboard_history/page/keys.js
 
 /**
  * ==============================================================================

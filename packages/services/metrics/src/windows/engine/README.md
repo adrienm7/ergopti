@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Windows port of the Hammerspoon keystats. Intercepts every keystroke via the AHK keyboard hook, persists events to an append-only `data.sql` file and a hot-path `today.log` JSONL file. Mirrors the on-disk schema from `_shared/data/KEYSTATS_SPEC.md` byte-for-byte so a Mac and a PC sharing a cloud folder accumulate data naturally.
+Windows port of the Hammerspoon keystats. Intercepts every keystroke via the AHK keyboard hook, persists events to an append-only `data.sql` file and a hot-path `today.log` JSONL file. Mirrors the on-disk schema from `common/data/KEYSTATS_SPEC.md` byte-for-byte so a Mac and a PC sharing a cloud folder accumulate data naturally.
 
 Rich aggregation (n-grams, bursts, ergonomic streaks) is ported: the walker (`keystats_walker*.ahk`), the n-gram reader (`reader/ngrams.ahk`) and the ergonomic collector (`ergonomics.ahk`) fill the same tables as the macOS walker.
 
-## Ports used (`_shared/core/ports/`)
+## Ports used (`common/core/ports/`)
 
 | Port             | Usage                                                             |
 | ---------------- | ----------------------------------------------------------------- |
@@ -15,9 +15,9 @@ Rich aggregation (n-grams, bursts, ergonomic streaks) is ported: the walker (`ke
 | `WindowInfo`     | Active app and window title for app-switch / window-switch events |
 | `TimerScheduler` | Ingest tick, idle detection, and flush scheduling                 |
 
-## Domain module (`_shared/core/text/data/domain/`)
+## Domain module (`common/core/text/data/domain/`)
 
-No direct domain spec. Implements the schema defined in `_shared/data/KEYSTATS_SPEC.md`. Per-device isolation uses a UUID derived from the Windows `MachineGuid` registry key.
+No direct domain spec. Implements the schema defined in `common/data/KEYSTATS_SPEC.md`. Per-device isolation uses a UUID derived from the Windows `MachineGuid` registry key.
 
 ## Public API
 

@@ -1,4 +1,4 @@
---- _shared/gestures/engine/contact_join.lua
+--- common/gestures/engine/contact_join.lua
 
 --- ==============================================================================
 --- MODULE: Third Contact Admission — Shared Lua Implementation

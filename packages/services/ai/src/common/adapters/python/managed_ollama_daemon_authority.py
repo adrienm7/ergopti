@@ -1,4 +1,4 @@
-# _shared/ai/adapters/python/managed_ollama_daemon_authority.py
+# common/ai/adapters/python/managed_ollama_daemon_authority.py
 """Bind a daemon's original alias and native image identity to its private session."""
 
 import importlib.util

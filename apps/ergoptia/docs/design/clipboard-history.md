@@ -21,10 +21,10 @@ The item asked for the shared Rust core. Rust is the V3, so until then the rules
 live in two places that run at two moments, both reading
 `packages/services/clipboard/catalog/common/clipboard.json`:
 
-| Rules                                                                                                                   | When they run                  | Where                                                                                       |
-| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------- |
-| **Reading**: kinds, parts, clean links, search, applications, order, joins                                              | the window is open             | once, in the JavaScript of the shared page (`_shared/ui/clipboard_history/rules`)           |
-| **Keeping**: what is recorded, a copy made again, the limits, the end of each copy, pins, removal, undo, the space used | all day, while no page is open | shared Lua (`_shared/clipboard/engine`) for macOS and Linux; an AutoHotkey port for Windows |
+| Rules                                                                                                                   | When they run                  | Where                                                                                      |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------ |
+| **Reading**: kinds, parts, clean links, search, applications, order, joins                                              | the window is open             | once, in the JavaScript of the shared page (`common/ui/clipboard_history/rules`)           |
+| **Keeping**: what is recorded, a copy made again, the limits, the end of each copy, pins, removal, undo, the space used | all day, while no page is open | shared Lua (`common/clipboard/engine`) for macOS and Linux; an AutoHotkey port for Windows |
 
 The keeping rules are the only ones written twice: AutoHotkey runs neither Lua nor
 the page while the window is closed. They need one recognition, the kind « code »,

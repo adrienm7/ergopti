@@ -1,9 +1,9 @@
---- _shared/clipboard/engine/page_session.lua
+--- common/clipboard/engine/page_session.lua
 
 --- ==============================================================================
 --- MODULE: Clipboard History Session (Shared)
 --- DESCRIPTION:
---- The page contract of the clipboard history (_shared/ui/clipboard_history)
+--- The page contract of the clipboard history (common/ui/clipboard_history)
 --- for the macOS and Linux hosts; the Windows host answers the same messages
 --- (clipboard/ui/clipboard_history.ahk). The page chooses and shows; the service
 --- owns the copies, and the host inserts, copies and closes.

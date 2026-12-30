@@ -1669,7 +1669,7 @@ end
 --- correction typed, then the held-back end character replayed; one Backspace right after
 --- brings both back (M.undo_on_backspace), as for any literal hotstring.
 --- @param correction table { word, output, erase, section } The layer's answer; its
----   section ([ledger] of _shared/dictionary/data/constants.toml) is the keystats variant.
+---   section ([ledger] of common/dictionary/data/constants.toml) is the keystats variant.
 --- @param chars string The end character typed, not on screen yet.
 --- @param char_len number Its code points.
 --- @param flags table|nil The modifiers held with it, for Return: Shift+Return stays Shift+Return.

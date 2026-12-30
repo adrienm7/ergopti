@@ -3,7 +3,7 @@
 
 Test_DownloadWindowNeverFallsBackToFrenchCancel() {
 	SplitPath(A_ScriptDir, , &WindowsDir)
-	Src := FileRead(WindowsDir . "\..\_shared\ui\download_window\script.js")
+	Src := FileRead(WindowsDir . "\..\common\ui\download_window\script.js")
 	Assert(!InStr(Src, "Annuler"),
 		"download_window must not contain a hard-coded French cancel fallback")
 	Assert(InStr(Src, "const cancelLabel = _t('download_window.btn_cancel')") > 0,

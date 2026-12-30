@@ -4,9 +4,9 @@
 --- MODULE: Dictionary Menu Rows (macOS)
 --- DESCRIPTION:
 --- The data of the hotstrings menu's « Dictionnaire » group
---- (_shared/menu/data/menu.toml hotstrings_dictionary_group): its switches, its
+--- (common/menu/data/menu.toml hotstrings_dictionary_group): its switches, its
 --- choices, and the list row hotstring_dictionary_languages, which
---- _shared/dictionary/engine/menu_rows.lua builds. A change is saved, then published to the layer through the keymap
+--- common/dictionary/engine/menu_rows.lua builds. A change is saved, then published to the layer through the keymap
 --- (dictionary/engine/dictionary_layer.lua), which loads or releases at once.
 --- ==============================================================================
 

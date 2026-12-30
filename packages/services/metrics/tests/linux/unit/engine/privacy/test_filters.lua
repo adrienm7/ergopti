@@ -9,7 +9,7 @@
 ---
 --- THE ROOT CAUSE ENCODED:
 --- The three drivers are supposed to read one privacy posture from
---- _shared/settings/data/features/manifest.toml. Linux could not: [sections.metrics]
+--- common/settings/data/features/manifest.toml. Linux could not: [sections.metrics]
 --- listed only ["ahk", "hs"], and the codegen emitted features_manifest.lua for
 --- Windows and macOS only. The driver had nowhere to read the flags FROM, so it
 --- had none of them. This suite fails if either half regresses — the manifest
@@ -492,7 +492,7 @@ helpers.describe("keystats privacy — the daemon supplies the signals", functio
 	it("uses the shared keyword list rather than a driver-local copy", function()
 		local code = unit_code("local function new_live_tracker(")
 		helpers.assert_contains(code, 'require("metrics.engine.view.private_window")',
-			"the markers are a cross-driver privacy guarantee and live in _shared")
+			"the markers are a cross-driver privacy guarantee and live in common")
 		helpers.assert_true(code:find("Incognito", 1, true) == nil,
 			"the keyword list must not be duplicated into this driver")
 	end)

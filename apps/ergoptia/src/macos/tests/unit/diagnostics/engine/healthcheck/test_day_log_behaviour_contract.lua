@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Diagnostics day log host Contract (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/diagnostics/healthcheck_day_log_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/diagnostics/healthcheck_day_log_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

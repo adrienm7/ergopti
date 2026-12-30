@@ -1,6 +1,6 @@
 """The layout the per-layer composer compiles converts to XKB.
 
-The shared composer corpus (_shared/tests/corpus/layouts/composer) is a
+The shared composer corpus (common/tests/corpus/layouts/composer) is a
 composition of QWERTY, AZERTY, Ergopti and Ergo-L layers compiled by the
 composer model into one .keylayout. The Linux converter reads it like a
 registry layout: the seven XKB levels follow the composer's modifierMap, the

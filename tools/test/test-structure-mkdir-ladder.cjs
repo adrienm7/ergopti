@@ -20,20 +20,20 @@ const Apply = require('../audit/structure/apply-step.cjs');
 
 function run() {
 	const before = [
-		'for _, dir in ipairs({ driver, driver .. "/infra", driver .. "/_shared" }) do',
+		'for _, dir in ipairs({ driver, driver .. "/infra", driver .. "/common" }) do',
 		'\tassert(uv.fs_mkdir(dir, 448))',
 		'end',
 		'write(driver .. "/infra/paths.lua", source)',
-		'local real = read(root .. "/../_shared/x/y.json")',
+		'local real = read(root .. "/../common/x/y.json")',
 		''
 	].join('\n');
 	const after = before
 		.replace('"/infra/paths.lua"', '"/core/fs/engine/paths.lua"')
-		.replace('"/../_shared/x/y.json"', '"/../_shared/z/data/y.json"');
+		.replace('"/../common/x/y.json"', '"/../common/z/data/y.json"');
 	const out = Apply.repairCoupled(before, after);
 	assert.ok(
 		out.includes(
-			'{ driver, driver .. "/infra", driver .. "/_shared", driver .. "/core", driver .. "/core/fs", driver .. "/core/fs/engine" }'
+			'{ driver, driver .. "/infra", driver .. "/common", driver .. "/core", driver .. "/core/fs", driver .. "/core/fs/engine" }'
 		),
 		out
 	);

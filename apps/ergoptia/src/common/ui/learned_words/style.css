@@ -1,0 +1,155 @@
+/* common/ui/learned_words/style.css */
+
+/* ===========================================================================
+ * MODULE: Learned Words Styles
+ * DESCRIPTION:
+ * The words the computer learned: what is told, the word to add, the search and
+ * the list. Every color derives from the scale of theme_scale.css, so the page
+ * follows the system's look; every size is in rem, so it follows the user's text
+ * size. No @layer: the oldest supported WebViews would drop every rule inside one.
+ * =========================================================================== */
+
+/* Tokens */
+
+:root {
+	color-scheme: light dark;
+	--lw-space: 0.75rem;
+	--lw-line: 0.0625rem solid var(--scale-card-edge);
+	/* A control's edge is told from its panel at 3:1 (WCAG 1.4.11). */
+	--lw-control: 0.0625rem solid var(--scale-muted);
+	/* 2.75 rem: every control is a target of its own (WCAG 2.5.5). */
+	--lw-target: 2.75rem;
+}
+
+/* Base */
+
+body {
+	background: var(--scale-page);
+	color: var(--scale-text);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+	line-height: 1.5;
+	margin: 0;
+	padding: 1rem 1.25rem;
+}
+h1 {
+	font-size: 1.5rem;
+	line-height: 1.25;
+	margin: 0;
+}
+h2 {
+	font-size: 1rem;
+	margin: 0;
+}
+p {
+	margin: 0;
+	max-width: 72ch;
+}
+button,
+input {
+	background: var(--scale-raised);
+	border: var(--lw-control);
+	border-radius: 0.5rem;
+	box-sizing: border-box;
+	color: var(--scale-text);
+	font: inherit;
+	max-width: 100%;
+	min-height: var(--lw-target);
+	padding: 0.25rem 0.75rem;
+}
+
+/* Layout */
+
+header,
+main,
+main > section {
+	display: grid;
+	gap: var(--lw-space);
+	grid-template-columns: minmax(0, 1fr);
+}
+main {
+	margin-block: 1rem;
+}
+main > section,
+main > form {
+	background: var(--scale-card);
+	border: var(--lw-line);
+	border-radius: 0.75rem;
+	padding: 1rem;
+}
+.bar {
+	align-items: end;
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--lw-space);
+}
+.field {
+	display: grid;
+	flex: 1 1 14rem;
+	gap: 0.25rem;
+	max-width: none;
+}
+
+/* Components */
+
+.note {
+	color: var(--scale-muted);
+}
+.state,
+.status {
+	font-weight: 600;
+}
+.status:empty {
+	position: absolute;
+}
+.words {
+	border-collapse: collapse;
+	overflow-wrap: break-word;
+	width: 100%;
+}
+.words tr {
+	border-bottom: var(--lw-line);
+}
+.words th,
+.words td {
+	font-weight: inherit;
+	padding: 0.25rem 0.5rem 0.25rem 0;
+	text-align: start;
+}
+.words thead {
+	color: var(--scale-muted);
+}
+.words td:last-child {
+	text-align: end;
+}
+.primary {
+	background: var(--scale-accent-fill);
+	border-color: var(--scale-accent-fill);
+	color: var(--scale-on-accent-fill);
+}
+
+/* Too narrow for three columns: the button goes under the word. */
+@media (max-width: 34rem) {
+	.words tr {
+		display: grid;
+		gap: 0 0.75rem;
+		grid-template-columns: minmax(0, 1fr) auto;
+		padding-block: 0.25rem;
+	}
+	.words td:last-child {
+		grid-column: 1 / -1;
+		text-align: start;
+	}
+	.words td:empty {
+		display: none;
+	}
+}
+
+/* States, last so that they win */
+
+[hidden] {
+	display: none;
+}
+:focus-visible {
+	outline: 0.1875rem solid var(--scale-text);
+	outline-offset: 0.125rem;
+}

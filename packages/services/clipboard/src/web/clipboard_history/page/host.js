@@ -1,4 +1,4 @@
-// _shared/ui/clipboard_history/page/host.js
+// common/ui/clipboard_history/page/host.js
 
 /**
  * ==============================================================================

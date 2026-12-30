@@ -1,5 +1,5 @@
 {
-	"description": "What the words service answers to a driver, through the requests of host.lua (_shared/dictionary/engine/words/host.lua): replayed by Lua 5.4 and LuaJIT as macOS and Linux run it, and by the Windows word engine host in its sandbox. Each ask is one request line, its fields parted by tabs and their own tabs, line breaks and backslashes written \\t, \\n and \\\\; the keys of open are an AZERTY drawn in key widths; the data names are those of the catalog. A step is asked after every step before it.",
+	"description": "What the words service answers to a driver, through the requests of host.lua (common/dictionary/engine/words/host.lua): replayed by Lua 5.4 and LuaJIT as macOS and Linux run it, and by the Windows word engine host in its sandbox. Each ask is one request line, its fields parted by tabs and their own tabs, line breaks and backslashes written \\t, \\n and \\\\; the keys of open are an AZERTY drawn in key widths; the data names are those of the catalog. A step is asked after every step before it.",
 	"format": "word-host-vectors",
 	"version": 1,
 	"steps": [

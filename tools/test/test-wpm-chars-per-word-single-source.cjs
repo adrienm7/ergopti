@@ -5,7 +5,7 @@
  * MODULE: WPM Chars-Per-Word Single Source
  * DESCRIPTION:
  * The words-per-minute divisor is defined once, in
- * `_shared/metrics/engine/metrics.lua` as `DEFAULT_CHARS_PER_WORD`. No Lua driver
+ * `common/metrics/engine/metrics.lua` as `DEFAULT_CHARS_PER_WORD`. No Lua driver
  * may divide by a literal instead, AutoHotkey holds the same value once
  * (`KL_Wpm`), and the JavaScript metrics views may not add
  * a copy beyond the five they already have.
@@ -42,7 +42,7 @@ const { appPath, TREES_REL } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const CANON = appPath('_shared', 'metrics', 'engine', 'metrics.lua');
+const CANON = appPath('common', 'metrics', 'engine', 'metrics.lua');
 
 // The metrics WebView's own copies, frozen on 2026-08-01 as a count of 5 and
 // named on 2026-11-22: each file's copies in source order. The ledger only
@@ -50,11 +50,11 @@ const CANON = appPath('_shared', 'metrics', 'engine', 'metrics.lua');
 const JS_COPY_REASON =
 	'the WebView cannot require the Lua module and no generated JS constant exists yet';
 const JS_COPY_LEDGER = {
-	'_shared/ui/metrics_typing/charts.js #1': `daily WPM chart point: ${JS_COPY_REASON}`,
-	'_shared/ui/metrics_typing/data.js #1': `daily WPM of the time series: ${JS_COPY_REASON}`,
-	'_shared/ui/metrics_typing/data.js #2': `manifest WPM from CPM: ${JS_COPY_REASON}`,
-	'_shared/ui/metrics_typing/data.js #3': `output WPM from CPM: ${JS_COPY_REASON}`,
-	'_shared/ui/metrics_typing/table.js #1': `per-row WPM of the table: ${JS_COPY_REASON}`
+	'common/ui/metrics_typing/charts.js #1': `daily WPM chart point: ${JS_COPY_REASON}`,
+	'common/ui/metrics_typing/data.js #1': `daily WPM of the time series: ${JS_COPY_REASON}`,
+	'common/ui/metrics_typing/data.js #2': `manifest WPM from CPM: ${JS_COPY_REASON}`,
+	'common/ui/metrics_typing/data.js #3': `output WPM from CPM: ${JS_COPY_REASON}`,
+	'common/ui/metrics_typing/table.js #1': `per-row WPM of the table: ${JS_COPY_REASON}`
 };
 
 // A WPM computation dividing by a bare number rather than by the constant.
@@ -76,7 +76,7 @@ const canonSrc = fs.readFileSync(CANON, 'utf8');
 const decl = canonSrc.match(/^M\.DEFAULT_CHARS_PER_WORD\s*=\s*(\d+)/m);
 if (!decl) {
 	errors.push(
-		'_shared/metrics/engine/metrics.lua no longer declares M.DEFAULT_CHARS_PER_WORD — the single ' +
+		'common/metrics/engine/metrics.lua no longer declares M.DEFAULT_CHARS_PER_WORD — the single ' +
 			'source is gone and every driver is now free to pick its own divisor'
 	);
 }
@@ -125,7 +125,7 @@ for (const abs of ahkSources)
 		});
 
 // ── Lua: no literal divisor anywhere, on any driver ─────────────────────────
-const LUA_ROOTS = ['macos', 'linux', '_shared'];
+const LUA_ROOTS = ['macos', 'linux', 'common'];
 let luaScanned = 0;
 const luaScannedFiles = new Set();
 for (const rel of LUA_ROOTS) {
@@ -178,7 +178,7 @@ const jsSites = [];
 // requirement found 4 of the 5 and would have let the fifth be joined by more.
 const NAMING_CONTEXT = 2;
 
-for (const abs of sources('_shared/ui/metrics_typing', '.js')) {
+for (const abs of sources('common/ui/metrics_typing', '.js')) {
 	const lines = fs.readFileSync(abs, 'utf8').split(/\r?\n/);
 	let ordinal = 0;
 	lines.forEach((line, i) => {

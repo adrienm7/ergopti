@@ -15,7 +15,7 @@
 #Include ..\stand_ins\stories.ahk
 
 ; Where the driver lies in a clone, and what it shares there, as this file tells it.
-global Windows := RegExReplace(A_LineFile, "i)^.*(\\apps\\[^\\]+\\src\\windows)\\.*$", "$1"), Common := StrReplace(Windows, "\windows", "\_shared")
+global Windows := RegExReplace(A_LineFile, "i)^.*(\\apps\\[^\\]+\\src\\windows)\\.*$", "$1"), Common := StrReplace(Windows, "\windows", "\common")
 global Home := A_Args[2], _SharedDir := Home . "\shared", Clock := 1000
 Updater_IsLocalSource() => Story.Ask("local", 1)
 TimingsGet(Section, Key) => Map("dev_source_bulk_threshold", 2, "dev_source_bulk_settle_ms", 500, "dev_source_git_hold_report_ms", 700)[Key]

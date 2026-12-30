@@ -65,7 +65,7 @@ helpers.describe("API panel runtime identity transaction", function()
 		package.loaded["core.ui.engine.notifications"] = {}
 		local command_renderer = assert(require("menu.engine.renderer").new({
 			platform = "hs",
-			manifest_path = function() return helpers.driver_root() .. "../_shared/menu/data/menu_manifest.json" end,
+			manifest_path = function() return helpers.driver_root() .. "../common/menu/data/menu_manifest.json" end,
 			json_decode = require("core.fs.adapters.json_codec").decode,
 			i18n = {
 			get = package.loaded["core.i18n.engine.i18n"].get,
@@ -173,7 +173,7 @@ helpers.describe("API panel runtime identity transaction", function()
 		package.loaded["core.ui.engine.notifications"] = {}
 		local command_renderer = assert(require("menu.engine.renderer").new({
 			platform = "hs",
-			manifest_path = function() return helpers.driver_root() .. "../_shared/menu/data/menu_manifest.json" end,
+			manifest_path = function() return helpers.driver_root() .. "../common/menu/data/menu_manifest.json" end,
 			json_decode = require("core.fs.adapters.json_codec").decode,
 			i18n = { get = package.loaded["core.i18n.engine.i18n"].get,
 				section = package.loaded["core.i18n.engine.i18n"].get },

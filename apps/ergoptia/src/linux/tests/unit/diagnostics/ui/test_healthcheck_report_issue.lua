@@ -26,10 +26,10 @@ local NAME = "ergopti-diagnostics-linux-2026-09-24T10_00_00Z.md"
 local REPORT = "# Ergoptia diagnostics\n\nconfig_dir: /home/jdoe/.config/" .. FOLDER .. " (jdoe)\n"
 
 --- Reads a shared JSON document.
---- @param rel string Path under _shared/.
+--- @param rel string Path under common/.
 --- @return table
 local function shared_json(rel)
-	local fh = assert(io.open(helpers.driver_root() .. "/../_shared/" .. rel, "rb"))
+	local fh = assert(io.open(helpers.driver_root() .. "/../common/" .. rel, "rb"))
 	local data = Json.decode(fh:read("*a"))
 	fh:close()
 	return data

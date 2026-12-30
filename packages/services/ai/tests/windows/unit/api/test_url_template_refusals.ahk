@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: API URL Template Refusals
 ; DESCRIPTION:
-; The refusals of _shared/ai/data/api_url_template.ahk the shared corpus does
+; The refusals of common/ai/data/api_url_template.ahk the shared corpus does
 ; not reach: each reason an optional_address block is unusable, the arguments
 ; Expand rejects, and the shortest values and placeholders.
 ;

@@ -4,7 +4,7 @@
 ; MODULE: Healthcheck Snapshot Corpus Consumer (Windows / AHK)
 ; DESCRIPTION:
 ; Loads the cross-driver snapshot corpus
-; (_shared/tests/corpus/healthcheck/snapshot_vectors.json) and replays its
+; (common/tests/corpus/healthcheck/snapshot_vectors.json) and replays its
 ; check_fields vectors through HealthCheck_CheckFields, the AHK copy of
 ; healthcheck.snapshot.check_fields: which fields a snapshot carries that the
 ; schema does not declare for its driver, and which declared synchronous fields

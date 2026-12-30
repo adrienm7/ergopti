@@ -1,10 +1,10 @@
---- _shared/hotstrings/engine/template/registry.lua
+--- common/hotstrings/engine/template/registry.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Registry Index
 --- DESCRIPTION:
 --- Indexes the one data file that defines the template language,
---- `_shared/hotstrings/data/template_variables.json`: its variables, filters,
+--- `common/hotstrings/data/template_variables.json`: its variables, filters,
 --- limits, key names, refusal vocabulary and per-OS availability. The parser, the
 --- renderer, the editor picker, the documentation and the AutoHotkey port all
 --- read that file, so a new variable is declared once.

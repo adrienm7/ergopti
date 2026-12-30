@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Keystats Erased and Synthetic N-gram Corpus Consumer (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/keystats/correction_erased_vectors.json through
+--- Replays common/tests/corpus/keystats/correction_erased_vectors.json through
 --- the macOS aggregator (walk_typing): erased n-grams and the source of
 --- synthetic corrections. The AHK replayer is written on the PC.
 --- ==============================================================================

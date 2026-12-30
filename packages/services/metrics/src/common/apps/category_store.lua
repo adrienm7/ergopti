@@ -1,4 +1,4 @@
---- _shared/metrics/engine/apps/category_store.lua
+--- common/metrics/engine/apps/category_store.lua
 
 --- ==============================================================================
 --- MODULE: App Category Store (Shared)

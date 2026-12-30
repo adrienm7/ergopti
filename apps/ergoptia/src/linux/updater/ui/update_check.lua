@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- BRIDGE HANDLER: Update Check Window (Linux)
 --- DESCRIPTION:
---- Opens the shared update-check window (_shared/ui/update_check) for the
+--- Opens the shared update-check window (common/ui/update_check) for the
 --- About menu's "Check for updates" row and serves its actions. The check used
 --- to answer with nothing but log lines, or a notification the user could not
 --- act on.
@@ -11,7 +11,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. The phases and actions are the shared session's
----    (_shared/updater/engine/check_session.lua), identical on macOS: "checking",
+---    (common/updater/engine/check_session.lua), identical on macOS: "checking",
 ---    then the answer of updater/engine/manager.lua's check, with every other
 ---    channel whose latest release is newer than the installed build.
 --- 2. Update downloads and installs the offered release through the updater,
@@ -41,7 +41,7 @@ local SystemCommands = require("core.process.engine.system_commands")
 
 local LOG = "bridge.update_check"
 
--- The window's app id (the _shared/ui directory)
+-- The window's app id (the common/ui directory)
 local APP = "update_check"
 
 -- The open window's session and the menu context it was opened with

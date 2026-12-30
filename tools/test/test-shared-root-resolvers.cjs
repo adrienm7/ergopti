@@ -5,7 +5,7 @@
  * MODULE: Shared-Root Resolver Execution Guard
  * DESCRIPTION:
  * Runs the real `core/fs/engine/paths.lua` resolver of every driver, asks it for every
- * `_shared` path the codebase actually requests, and stats the answer. A target
+ * `common` path the codebase actually requests, and stats the answer. A target
  * that does not exist on disk fails, and so does a resolver that returns nil.
  *
  * WHY EXECUTION AND NOT INSPECTION:
@@ -51,11 +51,11 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const SHARED = appPath('_shared');
+const SHARED = appPath('common');
 
 // Floors. A guard that inspects nothing passes for free, so each phase declares
 // the minimum it must have seen for its silence to mean anything.
-const MIN_TARGETS = 40; // Distinct _shared paths requested repo-wide (56 today).
+const MIN_TARGETS = 40; // Distinct common paths requested repo-wide (56 today).
 const MIN_DRIVERS = 2; // Linux and macOS both own a resolver.
 const MIN_HOME_CASES = 3; // HOME set, HOME absent, HOME + TMPDIR absent.
 
@@ -114,7 +114,7 @@ function collectTargets(luaFiles, driversRoot) {
 		const rel = path.relative(driversRoot, abs).split(path.sep).join('/');
 		// The shared tree holds no resolver calls of its own; skipping it keeps the
 		// target list to what the drivers ask for.
-		if (rel.startsWith('_shared/')) continue;
+		if (rel.startsWith('common/')) continue;
 		const lines = fs.readFileSync(abs, 'utf8').split(/\r?\n/);
 		lines.forEach((line, i) => {
 			if (/^\s*--/.test(line)) return; // Prose cites paths it does not request
@@ -206,7 +206,7 @@ if (luaFiles.length < 200) {
 
 if (targets.size < MIN_TARGETS) {
 	errors.push(
-		`collected only ${targets.size} distinct _shared target(s) (floor ${MIN_TARGETS}) — the call-site ` +
+		`collected only ${targets.size} distinct common target(s) (floor ${MIN_TARGETS}) — the call-site ` +
 			'scan is broken, and this guard would then resolve almost nothing while still passing'
 	);
 }
@@ -226,8 +226,8 @@ local driver_root, targets_file, use_hs_stub = ...
 package.path = driver_root .. "/?.lua;"
 	.. driver_root .. "/?/init.lua;"
 	.. driver_root .. "/tests/stubs/?.lua;"
-	.. driver_root .. "/../_shared/?.lua;"
-	.. driver_root .. "/../_shared/?/init.lua;"
+	.. driver_root .. "/../common/?.lua;"
+	.. driver_root .. "/../common/?/init.lua;"
 	.. package.path
 
 -- The macOS resolver walks up from hs.configdir and probes the real filesystem
@@ -393,8 +393,8 @@ if (!LUA) {
 const HOME_PROBE_LUA = `
 local driver_root = ...
 package.path = driver_root .. "/?.lua;" .. driver_root .. "/?/init.lua;"
-	.. driver_root .. "/../_shared/?.lua;"
-	.. driver_root .. "/../_shared/?/init.lua;" .. package.path
+	.. driver_root .. "/../common/?.lua;"
+	.. driver_root .. "/../common/?/init.lua;" .. package.path
 
 local ok, CP = pcall(require, "settings.engine.paths")
 if not ok then
@@ -531,6 +531,6 @@ if (errors.length > 0) {
 }
 
 console.log(
-	`\x1b[32m[OK] ${driversExecuted} resolver(s) executed: all ${targetList.length} requested _shared ` +
+	`\x1b[32m[OK] ${driversExecuted} resolver(s) executed: all ${targetList.length} requested common ` +
 		`path(s) resolve to files that exist; config_paths honest under ${homeCasesRun} HOME scenario(s).\x1b[0m`
 );
