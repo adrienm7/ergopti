@@ -4,7 +4,7 @@
 ; MODULE: Updater Release Parser Corpus Consumer (Windows / AHK)
 ; DESCRIPTION:
 ; Loads the cross-driver GitHub release JSON parser corpus from
-; _shared/tests/corpus/updater/release_parser_vectors.json and replays each
+; common/tests/corpus/updater/release_parser_vectors.json and replays each
 ; vector through the AHK updater parser functions (Updater_ParseTagName,
 ; Updater_ParseBody, _Updater_ParsePrerelease, _Updater_SplitReleasesArray),
 ; then asserts the output matches the expected golden values.

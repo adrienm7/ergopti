@@ -129,7 +129,7 @@ test('each bundle is a classic script defining KEYVIZ with its entry exports', (
 		[DRAWING, 'keyviz_drawing.js', 'drawing.js']
 	]) {
 		const text = box.read(file);
-		assert.ok(text.startsWith(`// _shared/ui/_generated/${name}\n\n// ====`), text.slice(0, 80));
+		assert.ok(text.startsWith(`// common/ui/_generated/${name}\n\n// ====`), text.slice(0, 80));
 		assert.ok(text.includes(`// Source: ${PKG}/src/web/${source} (@ergopti/keyviz)\n`));
 		assert.ok(text.includes('// Run: npm run gen\n'));
 		assert.ok(text.includes('defining KEYVIZ, for the pages\n'));
@@ -141,7 +141,7 @@ test('the drawing stylesheet keeps only the rules the drawing can write', (t) =>
 	t.after(() => box.remove());
 	assert.equal(box.run(SCRIPT).status, 0);
 	const css = box.read(STYLE);
-	assert.ok(css.startsWith('/* _shared/ui/_generated/keyviz_drawing.css */\n\n/* ====='), css);
+	assert.ok(css.startsWith('/* common/ui/_generated/keyviz_drawing.css */\n\n/* ====='), css);
 	assert.ok(css.includes(`/* Source: ${PKG}/src/web/keyviz.css (@ergopti/keyviz) */\n`), css);
 	assert.ok(!css.includes('package comment'));
 	const rules = css.slice(css.lastIndexOf('===== */') + 8);

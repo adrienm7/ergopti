@@ -3,9 +3,9 @@
 --- ==============================================================================
 --- MODULE: Healthcheck Core
 --- DESCRIPTION:
---- The version 2 diagnostics snapshot (_shared/diagnostics/data/schema.json)
+--- The version 2 diagnostics snapshot (common/diagnostics/data/schema.json)
 --- and the window that shows it. The window loads the shared page
---- (_shared/ui/healthcheck/); the page renders the snapshot, keeps the preview
+--- (common/ui/healthcheck/); the page renders the snapshot, keeps the preview
 --- of what is shared and asks for every action by message.
 ---
 --- FEATURES & RATIONALE:
@@ -1102,7 +1102,7 @@ local function open_window(opts)
 		return false
 	end
 
-	-- Geometry comes from _shared/ui/apps.manifest.json, as on every driver
+	-- Geometry comes from common/ui/apps.manifest.json, as on every driver
 	local geo = ui_builder.get_app_geometry("healthcheck")
 	if not geo then
 		Logger.error(LOG, "No geometry for 'healthcheck' in apps.manifest.json — cannot open the window.")

@@ -7,7 +7,7 @@
 --- region the user draws, captured by the region cascade into a private
 --- temporary folder, read by tesseract, and the text left on the clipboard
 --- with a notification. The steps and outcomes are the shared flow's
---- (_shared/shortcuts/engine/ocr_capture.lua). The anti-sleep library's
+--- (common/shortcuts/engine/ocr_capture.lua). The anti-sleep library's
 --- « Ajouter un bouton… » draws its region through select_region too.
 ---
 --- FEATURES & RATIONALE:

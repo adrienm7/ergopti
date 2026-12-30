@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/studio_corpus_text.lua
+--- common/layouts/engine/composer/studio_corpus_text.lua
 
 --- ==============================================================================
 --- MODULE: Ergopti Studio Built-in Corpus Texts
@@ -17,7 +17,7 @@
 --- FEATURES & RATIONALE:
 --- 1. A strict request: the path can only name a .txt or .tsv file under
 ---    corpus/, the SHA-256 is 64 hex digits and the size a whole number within
----    the defaults' bound (_shared/layouts/data/defaults.json studio).
+---    the defaults' bound (common/layouts/data/defaults.json studio).
 --- 2. One cache file per text, named by its SHA-256 (<cache>/<folder>/<sha256>
 ---    .<ext>): a text the site changes is a new file, never a stale one. Without
 ---    refresh a cached file of the right size is read as it is; the page asks
@@ -53,7 +53,7 @@ local _waiting = {}
 -- ===========================
 
 --- Validates the corpus text fields of the studio table of the layout defaults.
---- @param layout_defaults table Decoded _shared/layouts/data/defaults.json.
+--- @param layout_defaults table Decoded common/layouts/data/defaults.json.
 --- @return table|nil settings { folder, cache_folder, max_bytes, failure }
 --- @return string|nil error
 function M.settings(layout_defaults)

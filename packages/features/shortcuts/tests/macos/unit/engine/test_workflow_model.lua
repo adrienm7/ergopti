@@ -4,7 +4,7 @@
 --- MODULE: macOS User Workflow Model
 --- DESCRIPTION:
 --- Replays the shared workflow model contract
---- (_shared/tests/lua/workflows/workflow_model_contract.lua) and the
+--- (common/tests/lua/workflows/workflow_model_contract.lua) and the
 --- interpreter, runner, owner, editor host and screen step contracts on the
 --- Hammerspoon runtime.
 --- ==============================================================================

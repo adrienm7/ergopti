@@ -17,7 +17,7 @@
  *
  * ROOT CAUSE ENCODED:
  * Earlier the AHK driver used infra/string_utils.ahk while macOS used
- * core/text/engine/utils.lua (backed by _shared/core/text/engine/utils_core.lua). The flat
+ * core/text/engine/utils.lua (backed by common/core/text/engine/utils_core.lua). The flat
  * ui/action_picker.ahk had no Windows-side folder structure unlike the macOS
  * shortcuts/ui/action_picker/init.lua. Both divergences made cross-driver navigation
  * harder. This guard fails the JS suite whenever a regression reintroduces

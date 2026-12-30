@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; Which hotstrings run in the window in front: hotstrings.disabled_apps silences
 ; all of them, hotstrings.personal_only_apps all but the user's own. The Windows
-; twin of _shared/hotstrings/engine/catalogue/app_scope.lua; both replay
-; _shared/tests/corpus/hotstrings/app_scope_vectors.json.
+; twin of common/hotstrings/engine/catalogue/app_scope.lua; both replay
+; common/tests/corpus/hotstrings/app_scope_vectors.json.
 ;
 ; FEATURES & RATIONALE:
 ; 1. The foreground hook publishes the scope (GameChatMode,

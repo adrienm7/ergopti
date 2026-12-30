@@ -10,7 +10,7 @@
 # checkout install loses those hotstrings.
 
 # The registry folder below a driver root: the "folder" of the registry settings
-# in _shared/layouts/data/defaults.json, which
+# in common/layouts/data/defaults.json, which
 # tools/test/test-linux-install-layout-registry.cjs keeps equal to this value.
 LAYOUT_REGISTRY_FOLDER="packages/layout/layouts/catalog/common"
 LAYOUT_REGISTRY_INDEX="index.json"
@@ -22,7 +22,7 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/messages.sh"
 # when the driver source already carries it. Fails when neither layout has one:
 # an installation without the registry would silently drop the Ergopti hotstrings.
 # @param $1 Driver source directory (the tarball's linux/ or the checkout's driver).
-# @param $2 Folder holding the driver and _shared/ sources.
+# @param $2 Folder holding the driver and common/ sources.
 layout_registry_source() {
 	local driver_source="$1"
 	local drivers_root="$2"

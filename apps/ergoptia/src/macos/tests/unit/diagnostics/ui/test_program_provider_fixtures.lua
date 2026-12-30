@@ -64,9 +64,9 @@ for _, script in ipairs({ { "fixture", CASES }, { "fixture_shim", SHIM_CASES } }
 			helpers.assert_nil(world.files["/own/facts.json.partial"])
 			local source = "/frozen/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"]:match("^(.*/)")
 			helpers.assert_eq(world.env.package.path, source .. "macos/?.lua;" .. source .. "macos/?/init.lua;"
-				.. source .. "_shared/?.lua;" .. source .. "_shared/?/init.lua;kept")
+				.. source .. "common/?.lua;" .. source .. "common/?/init.lua;kept")
 			helpers.assert_eq(world.env.package.loaded["core.fs.engine.paths"].shared("a.json"),
-				source .. "_shared/a.json")
+				source .. "common/a.json")
 			helpers.assert_eq(world.env.package.loaded["settings.engine.paths"].get_config_dir(), "/own/config")
 		end)
 	end)

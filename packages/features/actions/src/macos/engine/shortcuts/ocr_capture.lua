@@ -7,7 +7,7 @@
 --- user selects a region with screencapture, the launcher's vision worker
 --- reads it with Vision, and the text goes to the clipboard with a
 --- notification. The steps and outcomes are the shared flow's
---- (_shared/shortcuts/engine/ocr_capture.lua).
+--- (common/shortcuts/engine/ocr_capture.lua).
 ---
 --- FEATURES & RATIONALE:
 --- 1. Screen Recording is checked first through screen_capture_flow, the one

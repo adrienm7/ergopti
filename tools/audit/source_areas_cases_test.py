@@ -35,7 +35,7 @@ PATHS_SPEC = importlib.util.spec_from_file_location(
 )
 paths = importlib.util.module_from_spec(PATHS_SPEC)
 PATHS_SPEC.loader.exec_module(paths)
-BASE = paths.SHARED_REL.removesuffix("_shared")
+BASE = paths.SHARED_REL.removesuffix("common")
 # A nested Git call must not inherit the repository of a hook that runs the tests.
 ENVIRONMENT = {name: value for name, value in os.environ.items() if not name.startswith("GIT_")}
 
@@ -68,7 +68,7 @@ FILES = {
     "linux/engine/generated/l.toml": "data\n",
     "linux/engine/m.Generated.json": "data\n",
     "linux/engine/vendor": None,
-    "_shared/data/é.json": "{}\n",
+    "common/data/é.json": "{}\n",
 }
 EXECUTABLE = ("windows/launch", "linux/python/pkg/run", "macos/bin/data")
 
@@ -165,7 +165,7 @@ class Census(Repository):
                 ("linux", "python/pkg"): ["linux/python/pkg/run"],
                 ("macos", "lua/core"): ["macos/lua/core/init.lua"],
                 ("macos", "native/helper"): ["macos/native/helper/main.swift"],
-                ("shared", "data"): ["_shared/data/é.json"],
+                ("shared", "data"): ["common/data/é.json"],
                 ("windows", "launch"): ["windows/launch"],
                 ("windows", "modules/menu"): ["windows/modules/menu/menu.ahk"],
                 ("windows", "ui/tray.AHK"): ["windows/ui/tray.AHK"],
@@ -181,7 +181,7 @@ class Census(Repository):
             ("linux/engine/_generated/k.lua", "100644", "code", False, True),
             ("linux/engine/generated/l.toml", "100644", "declaration", False, True),
             ("linux/engine/m.Generated.json", "100644", "declaration", False, True),
-            ("_shared/data/é.json", "100644", "declaration", False, False),
+            ("common/data/é.json", "100644", "declaration", False, False),
         ):
             with self.subTest(name=name):
                 self.assertEqual(
@@ -223,7 +223,7 @@ class Census(Repository):
                     "proof. Vendor/generated flags indicate paths only; git_blob uses this "
                     "repository's Git object format."
                 ),
-                "roots": [BASE + name for name in ("windows", "macos", "linux", "_shared")],
+                "roots": [BASE + name for name in ("windows", "macos", "linux", "common")],
                 "code_suffixes": sorted(
                     ".ahk .applescript .c .cpp .cs .css .go .h .hpp .html .js .lua .m .mm .ps1 "
                     ".py .sh .sql .swift".split()

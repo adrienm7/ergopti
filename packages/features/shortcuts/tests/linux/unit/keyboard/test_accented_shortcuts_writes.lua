@@ -273,7 +273,7 @@ end)
 helpers.describe("linux accented shortcuts: the emulated layout's letters", function()
 	helpers.it("accented-writes: gives every accented key the shared file's letter", function()
 		with_module("", nil, function(Accented)
-			local path = helpers.driver_root() .. "/../_shared/layouts/data/ergopti_shortcut_letters.json"
+			local path = helpers.driver_root() .. "/../common/layouts/data/ergopti_shortcut_letters.json"
 			local expected = Json.decode(Sandbox.read_bytes(path)).letters
 			local letters = Accented.layout_letters()
 			for _, id in ipairs(Accented.IDS) do

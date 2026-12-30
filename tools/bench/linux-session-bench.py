@@ -401,7 +401,7 @@ def registry_ms(section, key):
     and of the hot-path slow threshold."""
     import tomllib
 
-    path = ROOT / "apps/ergoptia/src/_shared/core/timing/data/constants.toml"
+    path = ROOT / "apps/ergoptia/src/common/core/timing/data/constants.toml"
     return tomllib.loads(path.read_text())[section][key]
 
 

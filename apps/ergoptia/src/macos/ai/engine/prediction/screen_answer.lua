@@ -30,7 +30,7 @@
 ---    whose late results are dropped by generation.
 ---
 --- The pure logic (binding parameter, request bodies, answer reading) is shared:
---- _shared/ai/engine/prediction/vision.lua, configured by _shared/ai/data/vision.json.
+--- common/ai/engine/prediction/vision.lua, configured by common/ai/data/vision.json.
 --- ==============================================================================
 
 local M = {}
@@ -82,14 +82,14 @@ local function require_field(config, key, kind)
 	end
 end
 
---- Returns the decoded _shared/ai/data/vision.json, read once. A missing or
+--- Returns the decoded common/ai/data/vision.json, read once. A missing or
 --- malformed file is a broken install and raises.
 --- @return table config
 function M.config()
 	if _config then return _config end
 	local path = Paths.shared_llm_path("vision.json")
 	local raw = path and FileSystem.read(path) or nil
-	if type(raw) ~= "string" then error("screen_answer: _shared/ai/data/vision.json is unreadable") end
+	if type(raw) ~= "string" then error("screen_answer: common/ai/data/vision.json is unreadable") end
 	local config, decode_error = JsonCodec.decode(raw)
 	if type(config) ~= "table" then
 		error("screen_answer: vision.json is not valid JSON: " .. tostring(decode_error))

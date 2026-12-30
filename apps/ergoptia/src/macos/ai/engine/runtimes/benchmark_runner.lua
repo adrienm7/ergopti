@@ -4,9 +4,9 @@
 --- MODULE: AI Runtime Benchmark Runner (macOS)
 --- DESCRIPTION:
 --- Runs the in-app benchmark: every (runtime, model) pair of
---- _shared/ai/data/benchmark.json that this Mac can run is admitted (RAM,
+--- common/ai/data/benchmark.json that this Mac can run is admitted (RAM,
 --- disk), started through runtimes/control, measured by the shared core
---- (_shared/ai/engine/benchmark_core.lua) and stopped before the next one; the
+--- (common/ai/engine/benchmark_core.lua) and stopped before the next one; the
 --- report goes to <logs folder>/ai-benchmark/<local time>/ as report.md and
 --- report.json.
 ---

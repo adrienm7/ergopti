@@ -6,7 +6,7 @@
 local root = assert(arg[1], "repository root required")
 local samples = tonumber(arg[2]) or 7
 local driver = root .. "/apps/ergoptia/src/linux"
-local shared = root .. "/apps/ergoptia/src/_shared"
+local shared = root .. "/apps/ergoptia/src/common"
 package.path = table.concat({
 	driver .. "/?.lua", driver .. "/?/init.lua", shared .. "/?.lua", shared .. "/?/init.lua",
 	driver .. "/tests/?.lua", driver .. "/tests/?/init.lua", package.path,
@@ -144,10 +144,10 @@ do
 		handle:close()
 		return content
 	end
-	local registry = slurp(root .. "/apps/ergoptia/src/_shared/settings/data/config_schema/migrations.toml")
+	local registry = slurp(root .. "/apps/ergoptia/src/common/settings/data/config_schema/migrations.toml")
 	local packs = {}
 	-- A checkout may hold a quote in its path: unescaped, find would list nothing.
-	local catalogue = (root .. "/apps/ergoptia/src/_shared/hotstrings/data/catalogue"):gsub("'", "'\\''")
+	local catalogue = (root .. "/apps/ergoptia/src/common/hotstrings/data/catalogue"):gsub("'", "'\\''")
 	for path in io.popen("find '" .. catalogue .. "' -name '*.toml'"):lines() do
 		packs[#packs + 1] = slurp(path)
 	end

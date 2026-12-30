@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: File-manager selection parsers replay the shared vectors (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/file_selection/vectors.json, which the Linux
---- suite replays too, against _shared/core/fs/engine: the Finder selection
+--- Replays common/tests/corpus/file_selection/vectors.json, which the Linux
+--- suite replays too, against common/core/fs/engine: the Finder selection
 --- as `osascript -ss` prints it, and a text/uri-list selection.
 ---
 --- ROOT CAUSE ENCODED:

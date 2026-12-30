@@ -46,7 +46,7 @@ _MAD_Source(Root, OwnerReceipt) {
 	Source := "#Requires AutoHotkey v2.0`n#SingleInstance Off`n#NoTrayIcon`n#Warn All, StdOut`n#Warn VarUnset, Off`n"
 		. 'OnError(_MAD_InitializationError)' . "`n"
 		. 'global _MAD_DriverDir := ' . _MAD_Quote(_DriverDir) . "`n"
-		. 'global _MAD_SourceShared := ' . _MAD_Quote(_DriverDir . "\..\_shared") . "`n"
+		. 'global _MAD_SourceShared := ' . _MAD_Quote(_DriverDir . "\..\common") . "`n"
 		. 'global _MAD_ExpectedRoot := ' . _MAD_Quote(Root) . "`n"
 		. 'global _MAD_Flag := KLPF_WorkerFlagIndex()' . "`n"
 		. 'global _MAD_Root := _MAD_Flag ? A_Args[_MAD_Flag + 2] : A_Args[1]' . "`n"

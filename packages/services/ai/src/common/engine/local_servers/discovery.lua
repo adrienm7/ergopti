@@ -1,4 +1,4 @@
---- _shared/ai/engine/local_servers/discovery.lua
+--- common/ai/engine/local_servers/discovery.lua
 
 --- ==============================================================================
 --- MODULE: Local Server Discovery Controller

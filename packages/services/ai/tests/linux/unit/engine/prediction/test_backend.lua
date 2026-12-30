@@ -636,7 +636,7 @@ helpers.describe("prediction dispatch admission is explicit", function()
 		for _, starts_successor in ipairs({ false, true }) do
 			helpers.it("retains " .. (starts_successor and "successor" or "completed variants") .. " through a warning sink after " .. completed .. " variants (dispatch-refusal-logger)", function()
 				local previous_logger = package.loaded["core.logger.engine.shim"]
-				local logger = dofile(helpers.driver_root() .. "/../_shared/core/logger/engine/init.lua")
+				local logger = dofile(helpers.driver_root() .. "/../common/core/logger/engine/init.lua")
 				package.loaded["core.logger.engine.shim"] = logger
 				local engine, calls, scheduler, restore = load("api", ENTRY, { ["llm.display.streaming"] = true }, nil, true)
 				local ok, err = pcall(function()

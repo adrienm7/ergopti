@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/xkb_converter.lua
+--- common/layouts/engine/composer/xkb_converter.lua
 
 --- ==============================================================================
 --- MODULE: Keylayout to XKB Converter (Shared)

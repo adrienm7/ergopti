@@ -177,10 +177,10 @@ check(
 	plistInteger('ThrottleInterval') === 10,
 	'the guardian restart throttle must remain exactly 10 seconds'
 );
-// The label has one source, _shared/core/text/data/identifiers.json, generated into Swift.
+// The label has one source, common/core/text/data/identifiers.json, generated into Swift.
 const IDENTIFIERS = JSON.parse(
 	fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/data/identifiers.json'),
+		path.join(ROOT, 'apps/ergoptia/src/common/core/text/data/identifiers.json'),
 		'utf8'
 	)
 );

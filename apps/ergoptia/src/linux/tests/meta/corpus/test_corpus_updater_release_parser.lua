@@ -4,7 +4,7 @@
 --- MODULE: Updater Release Parser Corpus Consumer (Linux)
 --- DESCRIPTION:
 --- Loads the cross-driver GitHub release JSON parser corpus from
---- _shared/tests/corpus/updater/release_parser_vectors.json and replays each
+--- common/tests/corpus/updater/release_parser_vectors.json and replays each
 --- vector through the shared updater.release_parser module, then asserts the
 --- output matches the expected golden values.
 ---
@@ -20,7 +20,7 @@
 local helpers = require("tests.helpers")
 
 local corpus_path = helpers.driver_root()
-	.. "/../_shared/tests/corpus/updater/release_parser_vectors.json"
+	.. "/../common/tests/corpus/updater/release_parser_vectors.json"
 
 
 

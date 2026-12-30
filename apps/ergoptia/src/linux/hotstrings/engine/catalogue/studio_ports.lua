@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Studio Hotstrings Ports (Linux)
 --- DESCRIPTION:
---- Wires the shared Studio hotstrings read (_shared/hotstrings/engine/
+--- Wires the shared Studio hotstrings read (common/hotstrings/engine/
 --- studio_hotstrings.lua) to the daemon's own state: the catalogue manager's
 --- effective section gates and the personal files it loaded (config.lua), the
 --- shared TOML reader it loads them with, the end characters and the cascade

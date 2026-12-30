@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: llm_prompt_prediction parameter (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/action_parameters/llm_prompt_vectors.json, which
+--- Replays common/tests/corpus/action_parameters/llm_prompt_vectors.json, which
 --- the macOS and Windows suites and the picker page replay too, through the
 --- gesture validator, and pins what the binding editors receive for the kind:
 --- the native prompt listing the prompts, its refusal, and the picker page's
@@ -20,7 +20,7 @@ local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 local PreferencesFixture = require("tests.support.ai.preferences_fixture")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/action_parameters/llm_prompt_vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/action_parameters/llm_prompt_vectors.json"
 local ACTION = "llm_prompt_prediction"
 
 --- @return table The decoded corpus.

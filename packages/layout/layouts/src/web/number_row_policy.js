@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Which ordering of the number row (native, digits first, symbols first) can
  * apply to a layout, and whether its three edge keys can join it. The browser
- * twin of the pure part of _shared/layouts/engine/layout/number_row_policy.lua
+ * twin of the pure part of common/layouts/engine/layout/number_row_policy.lua
  * (mode, availability, effective, edges_availability); the menu rows and the
  * driver readiness checks of that file have no browser counterpart.
  *

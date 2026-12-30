@@ -2,7 +2,7 @@
 
 --- ==============================================================================
 --- CORPUS CONSUMER: TOML Scalar Coercion
---- Reads _shared/tests/corpus/toml/coercion_vectors.json and replays each
+--- Reads common/tests/corpus/toml/coercion_vectors.json and replays each
 --- vector through config_overrides.coerce(), asserting the output matches
 --- the expected Lua value.
 --- ==============================================================================

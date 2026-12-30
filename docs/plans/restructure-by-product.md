@@ -40,7 +40,7 @@ repository paths, and are untouched: they survive a move of the product root.
 
 `manifest/paths.json`, beside `manifest/products.json` (the product-names
 source of the rename plan's phase 0a). Both move out of
-`apps/ergoptia/src/_shared/core/text/data/`, where phase 0a placed the
+`apps/ergoptia/src/common/core/text/data/`, where phase 0a placed the
 names source, because a source of paths cannot live inside a path it defines.
 `manifest/paths.json` is the only literal repository path the ratchet allows
 (the bootstrap); every resolver finds the repository root by walking up from
@@ -61,7 +61,7 @@ broke at each structure step (S36, S37).
 		"docs": "docs"
 	},
 	"anchors": {
-		"ergoptia.shared": "{ergoptia}/_shared",
+		"ergoptia.shared": "{ergoptia}/common",
 		"ergoptia.windows": "{ergoptia}/windows",
 		"ergoptia.macos": "{ergoptia}/macos",
 		"ergoptia.linux": "{ergoptia}/linux",
@@ -70,7 +70,7 @@ broke at each structure step (S36, S37).
 		"corpus": "{shared}/corpus",
 		"lab.ui": "{lab}/ui"
 	},
-	"public": [{ "url": "ergopti_plus/_shared/ui/", "from": "lab.ui", "exclude": ["**/tests/**"] }],
+	"public": [{ "url": "ergopti_plus/common/ui/", "from": "lab.ui", "exclude": ["**/tests/**"] }],
 	"remote_contracts": {
 		"layouts.registry": { "frozen": ["src/shared/layouts/registry"], "until": "D8" }
 	},
@@ -189,7 +189,7 @@ Published clients read three repository paths over
 `raw.githubusercontent.com` on a branch:
 
 - `src/shared/layouts/registry/` (`index.json`, each `<id>.keylayout`), from
-  `_shared/layouts/data/defaults.json` `registry.folder`, on every OS;
+  `common/layouts/data/defaults.json` `registry.folder`, on every OS;
 - the parent of the `corpus` folder (built-in corpus texts for the Lab
   window of the app; until 2026-12-16 `static/` as `corpus_text_folder`,
   moved without a mirror by the maintainer's decision, so older apps lose
@@ -265,7 +265,7 @@ in every complete run and on any change to `manifest/` or the mover.
 | ------------------------------------------------------------------------------------ | ----- | ----------------------------------------------------------------------------------------------------------- |
 | `apps/site/src/web/routes`, `apps/site/src/web/lib`, `apps/site/src/web/app.html`    | 186   | SvelteKit site (`/ergopti/*`, `/ergopti-plus/*`, `/studio`, legacy redirects)                               |
 | `apps/ergoptia/src/{windows,macos,linux}`                                            | 8,780 | Ergoptia drivers (6,592 of them tests)                                                                      |
-| `apps/ergoptia/src/_shared`                                                          | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
+| `apps/ergoptia/src/common`                                                           | 2,196 | Shared app code and data (1,055 tests); includes the Lab UI (`ui/layout_*`, about 125 files)                |
 | `apps/ergoptia/old`, `docs`, `extensions`                                            | 103   | Old Kalamine layout files, app ADRs, extensions                                                             |
 | `static/ergopti`                                                                     | 186   | Ergopti layout per OS (kbe/exe, keylayout bundles, XKB) and Python utilities                                |
 | `static/layouts`                                                                     | 192   | Layout catalogue (`registry/`, remote contract), KLA files, visualizations, `sources/ergopti.toml`, `0_old` |
@@ -290,7 +290,7 @@ src/
   site/                 SvelteKit: routes/, lib/, app.html, static/ (CNAME, favicon, img, media, documents, demo)
   ergopti/              the layout: sources/ (ergopti.toml), windows/, macos/, linux/ (generators, installers, bundles),
                         kla/, visualisation/, benchmarks/, archive/ (layouts/0_old, kalamine old), utilities/
-  ergoptia/             the app: windows/, macos/, linux/, _shared/ (minus the Lab UI), extensions/, docs/adr/
+  ergoptia/             the app: windows/, macos/, linux/, common/ (minus the Lab UI), extensions/, docs/adr/
                         tests stay beside each driver (windows/tests, …) as today
   lab/                  Ergopti Lab: ui/ (layout_editor, layout_analysis, layout_optimizer, layout_try,
                         layout_composer, layer_editor), its pure JS engine and analysis data
@@ -307,7 +307,7 @@ Notes:
   AutoHotkey `layout_manager/editor_window.ahk`) stay in Ergoptia; the pages
   and their engine move to `src/lab`, and Ergoptia's packaging copies
   `lab.ui` through the manifest, as the site does.
-- `_shared` keeps its name in this campaign (13,500 live mentions spell it);
+- `common` keeps its name in this campaign (13,500 live mentions spell it);
   renaming it to `shared` later is one mover command once phase 1 is done.
 - Folder names are product names, not role names: rename plan D5
   recommended role names (`static/app/`) so a rename would not move folders;
@@ -338,7 +338,7 @@ follows and deletes (see the worktree junction memory).
 Consequences:
 
 - The public URLs are a contract of the map, not of the folders: the first
-  version reproduces today's URLs exactly (`/ergopti_plus/_shared/ui/…`,
+  version reproduces today's URLs exactly (`/ergopti_plus/common/ui/…`,
   `/layouts/…`, `/ergopti/windows/*.exe`), and the proof of that commit is an
   identical file list in `build/` minus the excluded tests. URL renames
   (`/ergoptia/…`) then follow the rename plan's D4 with aliases in the map.
@@ -383,7 +383,7 @@ with the site build file list compared with the previous one:
 | M2    | Site-only assets (`img`, `media`, `documents`, `demo`, `CNAME`, `favicon.ico`) to `src/site/static/`; generated `.site-static/` | Deploy CNAME check                                                       |
 | M3    | `src/shared/layouts/registry`, `corpus` to `src/shared/`; remote mirrors                                                        | Installed clients (mirror), source-run registry detection                |
 | M4    | `static/ergopti`, layout parts of `static/layouts`, `static/benchmarks`, `apps/ergoptia/old` to `src/ergopti/`                  | `linux-layout.yml` filters, the XKB and keylayout generators             |
-| M5    | Lab UI and its engine from `_shared/ui/layout_*` to `src/lab/`                                                                  | Cross-imports with app UI helpers (`a11y_prefs.js`, i18n), packaging     |
+| M5    | Lab UI and its engine from `common/ui/layout_*` to `src/lab/`                                                                   | Cross-imports with app UI helpers (`a11y_prefs.js`, i18n), packaging     |
 | M6    | `apps/ergoptia` to `src/ergoptia/`                                                                                              | Updater seals and source pins (reseal in the same commit), signing paths |
 | M7    | Remove the empty `static/`; the ratchet's legacy roots become `former`                                                          | None                                                                     |
 
@@ -420,10 +420,10 @@ working.
   them off the site. Repository gates stay in `tools/test`. Alternative: a
   top-level `tests/<product>/`, which doubles every move.
 - **R5. Where does the paths manifest live?** Recommended: `manifest/` at the
-  root, with `products.json` moved there from `_shared/core/text/data/`
+  root, with `products.json` moved there from `common/core/text/data/`
   (amends rename plan 0a), because a path source cannot sit inside a path it
   defines.
-- **R6. Keep `_shared` as a name?** Recommended: yes for this campaign; a
+- **R6. Keep `common` as a name?** Recommended: yes for this campaign; a
   later one-command move to `shared` once phase 1 is done.
 - **R7. `packages/features/hotstrings/web` and `video/`?** Recommended: unchanged
   roots (independent npm projects with their own lockfiles), listed in the
@@ -457,7 +457,7 @@ R1 to R8 follow the recommendations: `src/site`; one folder per product plus
 `src/shared`, OS folders inside each product; committed generated files in
 `_generated/` beside their consumer; tests beside each product, repo-wide
 checks in `tools/test`; the paths manifest in a root `manifest/` folder;
-`_shared` keeps its name; `packages/` and `video/` stay; after the D8 window,
+`common` keeps its name; `packages/` and `video/` stay; after the D8 window,
 installed apps download the registry and install scripts from ergopti.fr.
 
 ## 9. Target architecture: apps and packages (maintainer, 2026-12-17)
@@ -502,7 +502,7 @@ packages/
     actions/            the OS actions the app triggers (brightness,
                         volume, media, scrolling, windows): catalog/,
                         code in src/<os>/ (today
-                        _shared/shortcuts/data/actions)
+                        common/shortcuts/data/actions)
   services/
     metrics/
     ai/                 local Ollama and MLX models: catalogue, install on
@@ -650,14 +650,14 @@ movable by the rename drill:
    editor and try-a-layout pages in `apps/lab`, and the layout editor's
    model, composer and layer editor, with their eight codegen outputs, in
    `packages/layout/editor`. The app and the site still load both from
-   `_shared/ui/{layout_editor,layout_composer,layer_editor,layout_try}/`.
+   `common/ui/{layout_editor,layout_composer,layer_editor,layout_try}/`.
    The app windows that host the editor (the layout manager and the layout
    editor window) and the metrics dashboards stay in the app tree for the
    app batch.
    The app itself moved on 2026-12-20 from `static/ergopti_plus` to
    `apps/ergoptia` (branch `restructure-app`), in two parts decided then:
    - Part 1, done: the folder move with its inner layout unchanged
-     (`_shared`, `windows`, `macos`, `linux`, `docs`, `extensions`, `old`),
+     (`common`, `windows`, `macos`, `linux`, `docs`, `extensions`, `old`),
      one commit of renames by `move-folder.cjs --rewrite-literals`, then
      separate path fixes. The drivers no longer spell the folder name:
      Windows derives `_AppDir` from the manifest in a compiled run and from
@@ -667,8 +667,8 @@ movable by the rename drill:
      (`/ergopti_plus/…`) through a public map entry. The manifest's `legacy`
      list keeps `ergoptia`, and the structure gate accepts a legacy app
      under `apps/` without a `module.json` until it has one.
-   - Part 2, next: the inner split. First the driver trees and `_shared`
-     move together into `src/` (below: why `_shared` keeps its
+   - Part 2, next: the inner split. First the driver trees and `common`
+     move together into `src/` (below: why `common` keeps its
      name for now). Then each driver's tests go to `tests/<os>/` and the
      menus and defaults to `catalog/`, with a `module.json` and a
      `package.json`, after which `ergoptia` leaves `legacy`.
@@ -721,7 +721,7 @@ allows since b9713f2c.
 Batch 2, `metrics`, moved to `packages/services/metrics/` (07a1e783,
 2026-12-20) behind module mounts (section 9.12): the shared Lua engine, its
 SQL and data and the five dashboard helper scripts, with mounts at
-`_shared/metrics/` and `_shared/ui/metrics_*.js`. Three commits before it
+`common/metrics/` and `common/ui/metrics_*.js`. Three commits before it
 made the engine pure (each driver hands its file reader, path resolver and
 time zone in; `test-metrics-shared-purity`). The planned rename of the
 shared Lua modules to a package-specific name was dropped: the mount keeps
@@ -733,7 +733,7 @@ the metrics vault had landed, and so did the shared test tables of `metrics`,
 `ai` and `updater` (`tests/common/unit/`). Left for later steps: the metrics
 dashboards (they load the shared UI's theme, i18n and host bridge by relative
 path, so they move with the Lab), the shared metrics Lua tests and the
-`keystats` corpus under `_shared/tests/`, and the core and settings helpers the
+`keystats` corpus under `common/tests/`, and the core and settings helpers the
 engine requires (listed in its README).
 
 Each driver's own unit tests followed on 2026-12-25, for the nine modules whose
@@ -745,8 +745,8 @@ another script starts by path stays in the driver: the PowerShell and Python
 helpers, and the AutoHotkey tests a fixture includes.
 
 Part 2 of the app, decided on 2026-12-22 after a rehearsal: `move-folder.cjs`
-moves `_shared`, `windows`, `macos`, `linux` and `extensions` together into
-`apps/ergoptia/src/`, and `_shared` keeps its name there. They stay beside each
+moves `common`, `windows`, `macos`, `linux` and `extensions` together into
+`apps/ergoptia/src/`, and `common` keeps its name there. They stay beside each
 other, so every relative path between them stays valid, in a checkout and in a
 package. This is the one exception to the `src/common` of the template (9.9).
 Renaming only the checkout's folder was rehearsed first and dropped: the same
@@ -755,9 +755,9 @@ Python, shell, Go and AutoHotkey would have to accept both names for ever.
 The rename to `common` is one later change, the last one before 2.0
 (maintainer, 2026-12-23; it was planned after the next release until then):
 the repository, the Windows and the macOS packages say `common`, while the
-Linux package keeps writing that one folder as `_shared`. The Linux updaters
+Linux package keeps writing that one folder as `common`. The Linux updaters
 already installed accept a package only when its top level is exactly `linux`,
-`_shared`, `bin` and `install.sh`, so another name would block every one of
+`common`, `bin` and `install.sh`, so another name would block every one of
 them. The exception ends when updates from 1.x are no longer supported.
 
 Drill readiness of the runtime modules (2026-12-19). The shared
@@ -766,7 +766,7 @@ like `lab.ui`, no literal left in the tools, tests and codegen beyond the
 ones each commit lists (workflows, frozen data, hash-pinned or fixture-run
 sources). None is in `movable`: the drivers still reach them relative to the
 app's shared folder (Lua `require` by module name, AHK `#Include
-../_shared/...`, page URL hops), so the complete run's Windows and macOS drill
+../common/...`, page URL hops), so the complete run's Windows and macOS drill
 gates would fail on a move. The drivers must resolve module roots through the
 module-mount mechanism before these ids join `movable`.
 
@@ -944,7 +944,7 @@ has the same shape, so they share one mechanism.
 
 **Why a copy.** The consumers reach the Lab pages in four ways, and each one
 needs the files at the app-tree path. On Windows the WebView2 host maps
-`_shared` to a virtual host, so the page's relative `../layout_analysis/…`
+`common` to a virtual host, so the page's relative `../layout_analysis/…`
 URLs resolve only inside that folder. The macOS and Linux hosts inline every
 `<script src>` and stylesheet by reading the file at its relative path. The
 installers and the release ship the app tree as it is, and the site
@@ -962,7 +962,7 @@ writes exact bytes and modes, removes any other file from a mount folder,
 and refuses two sources naming one file, a missing source or a source inside
 a mount. A `from` that is one file is copied to `to` itself and owns only
 that file, so a single script can join a folder other code still holds
-(`_shared/ui/i18n.js`). Files Git ignores are neither copied nor removed, so
+(`common/ui/i18n.js`). Files Git ignores are neither copied nor removed, so
 a runtime cache beside a mounted file stays and a package's bytecode never
 reaches the app tree. The generator runs first in the registry, so every
 generator that still reads a mounted path reads the package's current bytes;

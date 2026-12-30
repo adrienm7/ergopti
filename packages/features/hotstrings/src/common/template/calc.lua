@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/calc.lua
+--- common/hotstrings/engine/template/calc.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Template Calculator

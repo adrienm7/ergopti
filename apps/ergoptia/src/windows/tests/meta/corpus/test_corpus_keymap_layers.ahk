@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Layer-File Corpus Consumer (AHK)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/keymap_layers/vectors.json through the AHK
+; Replays common/tests/corpus/keymap_layers/vectors.json through the AHK
 ; loader (keyboard/engine/layers/loader.ahk), which reads the shipped registry
 ; and vocabulary at run time exactly as the driver will. The JS gate and the
 ; macOS and Linux suites replay the same vectors through their own loaders, so
@@ -34,8 +34,8 @@ global KL_CORPUS_MIN_VECTORS := 25
 ; ==================================
 ; ==================================
 
-; Two levels up from tests/ (windows/tests/ -> windows/ -> ergopti_plus/) where _shared/ lives.
-_KLCorpus_SharedDir() => A_ScriptDir . "\..\..\_shared"
+; Two levels up from tests/ (windows/tests/ -> windows/ -> ergopti_plus/) where common/ lives.
+_KLCorpus_SharedDir() => A_ScriptDir . "\..\..\common"
 
 ; THROWS when the corpus is missing or malformed: a cross-driver contract that
 ; can be deleted without the suite noticing is not a contract.
@@ -232,7 +232,7 @@ _KLCorpus_BrokenShippedDataThrows() {
 			WithoutMeta[Name] := Section
 	}
 	AssertThrows(() => KeymapLayers_NewContext(Registry, WithoutMeta), "a vocabulary without [_meta] must throw")
-	AssertThrows(() => KeymapLayers_LoadContext(A_Temp . "\no_such_shared_dir"), "a missing _shared folder must throw")
+	AssertThrows(() => KeymapLayers_LoadContext(A_Temp . "\no_such_shared_dir"), "a missing common folder must throw")
 	Ctx := KeymapLayers_NewContext(Registry, Sections)
 	AssertThrows(() => KeymapLayers_Load("beos", Ctx), "an OS the vocabulary does not know must throw")
 }

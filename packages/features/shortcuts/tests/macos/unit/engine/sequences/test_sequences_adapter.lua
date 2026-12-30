@@ -19,7 +19,7 @@ local saved_hs = {}
 
 --- The English catalogue, the one the texts are checked in.
 local EN = require("core.text.engine.json").decode(assert(io.open(
-	helpers.driver_root() .. "/../_shared/core/i18n/data/locales/en.json", "rb")):read("*a"))
+	helpers.driver_root() .. "/../common/core/i18n/data/locales/en.json", "rb")):read("*a"))
 
 local function restore()
 	local Sequences = package.loaded["shortcuts.engine.sequences"]

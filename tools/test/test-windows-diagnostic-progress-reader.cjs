@@ -27,7 +27,7 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
 const ScriptAssembly = require('./lib/script-assembly.cjs');
 const { appPath } = require('../lib/paths.cjs');
 const WORKER = appPath('windows', 'vendor', 'ergopti_diagnostics.ps1');
-const CONTRACT = appPath('_shared', 'diagnostics', 'data', 'collection.json');
+const CONTRACT = appPath('common', 'diagnostics', 'data', 'collection.json');
 const WORKER_EXIT_BOUND_MS = 60000;
 const BRIEF_HOLD_MS = 300;
 

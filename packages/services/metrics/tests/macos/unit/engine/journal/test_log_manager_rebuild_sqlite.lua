@@ -124,7 +124,7 @@ end
 local function child()
  local temporary = assert(arg[2])
  local driver = assert(arg[1])
- local shared_dir = driver .. '/../_shared'
+ local shared_dir = driver .. '/../common'
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared_dir .. '/?.lua;' .. shared_dir
   .. '/?/init.lua;' .. package.path
  require('tests.lua.core_lifecycle.driver_tests').install(driver)

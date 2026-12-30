@@ -1,4 +1,4 @@
---- _shared/layouts/engine/emulation/game_chat_vision.lua
+--- common/layouts/engine/emulation/game_chat_vision.lua
 
 --- ==============================================================================
 --- MODULE: Game Chat Vision (Shared)
@@ -9,7 +9,7 @@
 --- trigger (a look comes too late for the first keystrokes); a look only
 --- corrects. macOS and Linux run this module; Windows runs its twin in
 --- layouts/engine/keylayout/game_chat_vision.ahk, and both replay
---- _shared/tests/corpus/layouts/game_chat_vision_vectors.json.
+--- common/tests/corpus/layouts/game_chat_vision_vectors.json.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One reference per game (layout.game_chat_vision): a PNG of its open chat

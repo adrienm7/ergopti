@@ -337,7 +337,7 @@ local function with_fixture(options, callback)
 	}
 	local display_renderer = assert(require("menu.engine.renderer").new({
 		platform = "hs",
-		manifest_path = function() return helpers.driver_root() .. "../_shared/menu/data/menu_manifest.json" end,
+		manifest_path = function() return helpers.driver_root() .. "../common/menu/data/menu_manifest.json" end,
 		json_decode = function(raw)
 			local root = assert(require("core.text.engine.json").decode(raw))
 			if options.parent_id then
@@ -822,7 +822,7 @@ local SIBLING_FAILURES = {
 }
 
 local function info_bar_corpus()
-	local file = assert(io.open(helpers.driver_root() .. "../_shared/tests/corpus/menus/info_bar_control.json", "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "../common/tests/corpus/menus/info_bar_control.json", "rb"))
 	local raw = file:read("*a")
 	file:close()
 	-- Lossless: the « unknown pause » vector's null must stay a value, as Windows'
@@ -838,7 +838,7 @@ local function token_streaming_corpus()
 end
 
 local function privacy_corpus()
-	local file = assert(io.open(helpers.driver_root() .. "../_shared/tests/corpus/menus/privacy_trigger_controls.json", "rb"))
+	local file = assert(io.open(helpers.driver_root() .. "../common/tests/corpus/menus/privacy_trigger_controls.json", "rb"))
 	local bytes = file:read("*a")
 	file:close()
 	return assert(require("core.text.engine.json").decode(bytes))

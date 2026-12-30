@@ -17,7 +17,7 @@ NATIVE_CPATH = None
 PROBE = """
 local driver = arg[4]
 package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;'
-  .. driver .. '/../_shared/?.lua;' .. driver .. '/../_shared/?/init.lua;' .. package.path
+  .. driver .. '/../common/?.lua;' .. driver .. '/../common/?/init.lua;' .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require('tests.support.core.system_commands_init')
 require('core.lifecycle.engine.compat.utf8').install()

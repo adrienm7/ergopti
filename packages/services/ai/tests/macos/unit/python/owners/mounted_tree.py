@@ -29,7 +29,7 @@ STAT_FIELDS = (
 def shared_tree():
     """The adapter names its shared policies by the mounted driver layout."""
     actual = importlib.util.spec_from_file_location
-    mounted = SOURCE_ROOT.resolve().parent / "_shared/ai/adapters/python"
+    mounted = SOURCE_ROOT.resolve().parent / "common/ai/adapters/python"
 
     def locate(name, location, *arguments, **options):
         location = Path(location)

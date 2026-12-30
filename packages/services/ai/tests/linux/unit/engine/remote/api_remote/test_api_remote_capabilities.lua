@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 
 -- The refusal store of these tests
 local REFUSED_FILE = os.tmpname()

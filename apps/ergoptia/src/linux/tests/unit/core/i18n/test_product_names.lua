@@ -14,7 +14,7 @@ local helpers = require("tests.helpers")
 local Names = require("core.text.engine.identifiers").product_names
 local ProductNames = require("core.i18n.engine.product_names")
 
-helpers.describe("_shared/core/i18n/engine/product_names.lua", function()
+helpers.describe("common/core/i18n/engine/product_names.lua", function()
 	helpers.it("fills every product placeholder and keeps the runtime slots (product-names-2026-12-17)", function()
 		helpers.assert_eq(ProductNames.fill("{@app} — {1} {@layout}"), Names.app .. " — {1} " .. Names.layout)
 		helpers.assert_eq(ProductNames.fill("d’{@app} {name}"), "d’" .. Names.app .. " {name}")

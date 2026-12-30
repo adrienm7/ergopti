@@ -4,11 +4,11 @@
  * ==============================================================================
  * MODULE: Feature Requirements Derivation
  * DESCRIPTION:
- * Reads what every feature of _shared/settings/data/features/manifest.toml declares
+ * Reads what every feature of common/settings/data/features/manifest.toml declares
  * it needs per OS (`requires = { macos = [...], linux = [...], windows = [...] }`)
  * and derives, from the drivers' real inputs, what each feature actually
  * reaches. The closed vocabulary and the per-OS detection rules live in
- * _shared/settings/data/features/requirements.toml; the macOS Karabiner mapping lives
+ * common/settings/data/features/requirements.toml; the macOS Karabiner mapping lives
  * in macos/keyboard/engine/runtime/generator.lua, beside the state fields it maps.
  *
  * FEATURES & RATIONALE:
@@ -37,8 +37,8 @@ const repoPaths = require('../repo-paths.cjs');
 const { parse: parseToml } = require('smol-toml');
 const { appPath } = require('../paths.cjs');
 
-const MANIFEST_PATH = appPath('_shared/settings/data/features/manifest.toml');
-const VOCABULARY_PATH = appPath('_shared/settings/data/features/requirements.toml');
+const MANIFEST_PATH = appPath('common/settings/data/features/manifest.toml');
+const VOCABULARY_PATH = appPath('common/settings/data/features/requirements.toml');
 const GENERATOR_PATH = appPath('macos/keyboard/engine/runtime/generator.lua');
 const TABLE_PATH = repoPaths.abs('ergoptia.docs', 'design/feature-requirements.md');
 
@@ -720,7 +720,7 @@ function renderTable(sources) {
 		'',
 		'# Feature requirements per OS',
 		'',
-		'What each feature of `_shared/settings/data/features/manifest.toml` needs outside',
+		'What each feature of `common/settings/data/features/manifest.toml` needs outside',
 		'the driver itself, per OS. The declarations are the `requires` field of each',
 		'feature; `tools/test/test-feature-requirements.cjs` derives the same table from',
 		'the drivers (the macOS Karabiner generator state fields and remap facade',
