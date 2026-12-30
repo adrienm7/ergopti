@@ -116,7 +116,6 @@ in the shared settings: its rows go in a last commit.
       demand, like the words of the languages (never in the APK), or a method without a model, and measure its quality,
       weight and time on a phone. Otherwise offer ML Kit (subject segmentation) as an option, off by default: closed
       code, needs the Google Play services, which download its model. Android has no API of its own for it.
-- [ ] **Room in the npm package `touch-keyboard`:** it is at its size budget, with two catalog files kept out.
 - [ ] **Last, once every keyboard branch is on `dev`:** raise `tests/coverage.json` and tighten `tests/budgets.json`
       (`npm run test:android -- --raise`).
 - [ ] **Parity table** (`phone_parity.toml`): rows of `phone_features` with their evidence for clipboard, GIF,

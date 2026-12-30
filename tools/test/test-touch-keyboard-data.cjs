@@ -42,6 +42,12 @@ function emojiProblems(list, words) {
 	if (emojis.length !== found.length)
 		problems.push(`${emojis.length} emojis, ${found.length} lines of words`);
 	if (new Set(emojis.map(([emoji]) => emoji)).size !== emojis.length) problems.push('a twin');
+	for (const line of found) {
+		const others = line.slice(line.indexOf('|') + 1).split(' ');
+		// In order, they compress better, and the npm package has no room to lose.
+		if (others.join() !== [...new Set(others)].sort().join())
+			problems.push(`out of order: ${line}`);
+	}
 	emojis.forEach(([emoji, name], i) => {
 		// The French name comes first on both sides, so it ties the two lines together.
 		const plain = (name ?? '')

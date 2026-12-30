@@ -268,7 +268,8 @@ try {
 				found.flatMap((f) => f.default.flatMap(words)).filter((w) => !named.has(w))
 			);
 			lines.push([emoji, found[0].tts[0], ...(tones.length ? [tones.join(' ')] : [])].join('\t'));
-			search.push(`${[...names].join(';')}|${[...more].join(' ')}`);
+			// In order, the words of two emojis look alike to a compressor: the file is lighter to download.
+			search.push(`${[...names].join(';')}|${[...more].sort().join(' ')}`);
 		}
 	}
 	fs.writeFileSync(path.join(DATA, 'list.txt'), `${lines.join('\n')}\n`);
