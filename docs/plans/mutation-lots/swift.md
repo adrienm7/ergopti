@@ -325,9 +325,11 @@ when the split was made; the guardian has 149 left, the worker 338.
 
 ## What is left, in three kinds
 
-- **Equivalents: 92, all in `RemapLeaseGuardian.swift`.** A second reader tried to
-  refute each of 114 drafts and shook more than twenty; those left the list, some are
-  tested now. Many survivors of the other files are one of several looks in a row at
+- **Equivalents: 218**, 92 in `RemapLeaseGuardian.swift` and 126 in
+  `RemapLeaseWorker.swift`. A second reader tried to refute each draft. Of the 114 of
+  the guardian more than twenty were shaken and left the list; of the 129 of the worker
+  three were refuted and left it, ten got a corrected reason. One refusal showed a
+  difference that is tested now: the error a caller reads after a socket was refused. Many survivors of the other files are one of several looks in a row at
   the same proof (file still the same, launcher still the same, lock taken): one is
   equivalent only while the other look stands, and its entry must name that look.
 - **Only a Mac can run them**, not equivalents: Apple Events and the Shortcuts
