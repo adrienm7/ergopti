@@ -113,7 +113,8 @@ function M.new(options)
 			local called, receipt = pcall(held[index].release, owner)
 			if not called or receipt ~= true then return false end
 		end
-		held, checkpoint, reconcile_pending = {}, nil, false
+		-- The file is anyone's again: a later edit must not wait for the bytes of this one.
+		held, checkpoint, reconcile_pending, inverse_source = {}, nil, false, nil
 		return true
 	end
 	local function assignment_snapshot()

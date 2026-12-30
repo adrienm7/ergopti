@@ -82,15 +82,6 @@ of `inflate.lua`; every mutant of the other files is open.
 
 ## Product work left
 
-- `picker.lua` of the apps package: the `app_picker.no_app_excluded` row can never
-  show, because the "add another app" row is always inserted first.
-- `program_binding_transaction` has a latent weakness that no current caller
-  reaches.
-- The TOML decoder and `record_scanner.lua` disagree on a broken line: after
-  `junk {`, the scanner no longer sees the next `[header]`, the decoder skips the
-  line.
-- Dead code left in place: `macos/onboarding/ui/init.lua` lines 1322 to 1331 and
-  the second assignment of `factory_reset_journal.lua` lines 229 to 232.
 - Linux `word_downloads.lua`: when the end of a download cannot be followed, nobody
   is told, and no other language downloads before the next start.
 - A folder of words emptied but not removable keeps its former name in

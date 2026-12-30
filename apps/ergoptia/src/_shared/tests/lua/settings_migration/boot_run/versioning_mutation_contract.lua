@@ -88,10 +88,10 @@ local function versioning_cases(helpers)
 	end)
 end
 
---- A broken line a hand edit left: the reader skips it, and the line scanner
---- takes its brace for a value that goes on and hides the next section.
+--- A broken line a hand edit left: every reader skips that line alone, whatever
+--- brace it holds, so the sections after it keep their own values.
 local function broken_line_cases(helpers)
-	helpers.it("versions a file whose broken line hides a section, and keeps its text", function()
+	helpers.it("versions a file with a broken line before a section, and keeps its text", function()
 		local source = "[a]\njunk {\n[b]\n}\nc.d = 1\n"
 		local box = sandbox(new_path(), source)
 		box.options.registry = registry_of({ { op = "set_if_absent", section = "z", key = "k", value = 1 } })
@@ -101,12 +101,10 @@ local function broken_line_cases(helpers)
 		helpers.assert_true(box.files[box.path]:find(source, 1, true) ~= nil, box.files[box.path])
 	end)
 
-	helpers.it("refuses a version stamp whose value a broken line took to another section", function()
-		local source = "[_meta]\njunk {\n[b]\n}\nschema_version = 1\n"
-		local box = sandbox(new_path(), source)
-		Fixture.assert_refused(helpers, box, Engine.boot(box.options), "invalid",
-			"[_meta] schema_version is not a positive integer", { from = false })
-		helpers.assert_eq(box.files[box.path], source)
+	helpers.it("takes no version stamp from the section after a broken line", function()
+		local box = sandbox(new_path(), "[_meta]\njunk {\n[b]\n}\nschema_version = 7\n")
+		helpers.assert_eq(Engine.boot(box.options).status, "migrated")
+		helpers.assert_eq(box.files[box.path], "[_meta]\njunk {\nschema_version = 2\n[b]\n}\nschema_version = 7\n")
 	end)
 end
 

@@ -97,6 +97,17 @@ local function register_refusals(helpers)
 	end)
 end
 
+--- Registers the refusal of a value only the line scanner finds open.
+--- @param helpers table Existing registered test helper.
+local function register_open_value(helpers)
+	helpers.it("refuses a list whose text the line scanner never sees closed", function()
+		local open = HEADER .. "x = {\n"
+		Builders.misread(open, HEADER, function()
+			Builders.refuses(helpers)("unterminated TOML assignment", "an open value", Records.capture, open)
+		end)
+	end)
+end
+
 --- Registers the bounds of array-of-tables records.
 --- @param helpers table Existing registered test helper.
 local function register_tables(helpers)
@@ -189,6 +200,7 @@ end
 function M.register(helpers)
 	helpers.describe("saved model record list capture", function()
 		register_refusals(helpers)
+		register_open_value(helpers)
 		register_tables(helpers)
 		register_arrays(helpers)
 	end)

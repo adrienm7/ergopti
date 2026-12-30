@@ -32,7 +32,6 @@
 	"app_category.weather": "Vejr",
 	"app_picker.add_another_app": "+ Tilføj endnu en applikation…",
 	"app_picker.exclude_current": "Udeluk {app} (aktuel)",
-	"app_picker.no_app_excluded": "Ingen apps at ekskludere",
 	"app_picker.search_placeholder": "Søg efter en app…",
 	"apps.cloner.btn_back": "Tilbage",
 	"apps.cloner.btn_browse": "Gennemse…",

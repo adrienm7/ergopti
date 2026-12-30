@@ -596,10 +596,7 @@ function M.build_menu(current_apps, on_change, placeholder_text)
 	-- survived and the rows were never the renderer's. The renderer carries
 	-- `image` since 2026-08-07, so there is nothing left that only a hand-built
 	-- tree could do here.
-	if #menu == 0 then
-		table.insert(menu, { label = i18n.get("app_picker.no_app_excluded"), disabled = true })
-	end
-	return type(menu) == "table" and menu or {}
+	return menu
 end
 
 return M

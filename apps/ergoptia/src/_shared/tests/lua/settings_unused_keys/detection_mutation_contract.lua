@@ -9,7 +9,7 @@
 --- files are replayed by unused_keys_contract.lua.
 --- ==============================================================================
 
-local helpers, Engine, Outdated, Codec, Scanner, Writer
+local helpers, Engine, Catalogue, Outdated, Codec, Scanner, Writer
 
 local PATH = "/virtual/unused_keys_mutation/config.toml"
 local SILENT = { warn = function() end }
@@ -311,6 +311,8 @@ local function dialog_text_cases()
 			["/x.d/config"] = "/x.d/config.backup-S", ["/x/a.b.toml"] = "/x/a.b.backup-S.toml", ["/x/.toml"] = "/x/.toml.backup-S",
 			["/x/"] = "/x/.backup-S" }) do
 			helpers.assert_eq(Engine.backup_path(path, "S"), backup)
+			-- The copy of a file of the hotstrings folder must not be loaded beside it.
+			helpers.assert_eq(Catalogue.is_category_file(Engine.backup_path(path, "20260922-041500")), false, path)
 		end
 		helpers.assert_eq(Engine.STAMP_FORMAT, "%Y%m%d-%H%M%S")
 	end)
@@ -319,6 +321,7 @@ end
 return function(shared_helpers)
 	helpers = shared_helpers
 	Engine = require("settings.engine.migration.unused_keys")
+	Catalogue = require("hotstrings.engine.catalogue.files")
 	Outdated = require("settings.engine.migration.outdated")
 	Codec = require("core.text.engine.toml_codec")
 	Scanner = require("core.text.engine.toml_codec.record_scanner")

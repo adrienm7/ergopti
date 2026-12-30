@@ -165,6 +165,8 @@ Test("config migrate run: an unverified backup or a failed publication changes n
 _CMU_BackupNames() {
 	AssertEqual("C:\u\config.pre-v5-x.toml", ConfigMigrateBackupPath("C:\u\config.toml", 5, "x"))
 	AssertEqual("C:\u\config.pre-v5-x", ConfigMigrateBackupPath("C:\u\config", 5, "x"))
+	AssertEqual("C:\u\.toml.pre-v5-x", ConfigMigrateBackupPath("C:\u\.toml", 5, "x"), "as macOS and Linux name it")
+	AssertEqual("C:\u\.pre-v5-x", ConfigMigrateBackupPath("C:\u\", 5, "x"))
 }
 Test("config migrate run: the backup sits beside the file it saves (config-migrate-run-backup-name)", _CMU_BackupNames)
 

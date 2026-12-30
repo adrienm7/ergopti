@@ -612,6 +612,8 @@ local function parse_lines(lines)
 				if value then
 					value_depth, value_quote, comment = RecordScanner.advance(value, 0, nil)
 					fragment, comment = line, comment and #line - #value + comment
+					-- An equals sign in a comment assigns nothing: the whole line, read again, opens nothing.
+					if value_depth > 0 or value_quote ~= nil then value_depth, value_quote = RecordScanner.advance(line, 0, nil) end
 				end
 			end
 			if #value_lines > 0 or value_depth > 0 or value_quote ~= nil then
