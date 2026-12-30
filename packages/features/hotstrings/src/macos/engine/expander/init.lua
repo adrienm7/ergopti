@@ -1570,7 +1570,7 @@ local function mapping_fires(m)
 	return allowed
 end
 
-local LastWord = require("hotstrings.engine.expander.last_word").new({ state = CoreState, registry = Registry,
+local LastWord = require("dictionary.engine.last_word").new({ state = CoreState, registry = Registry,
 	expander = Expander, bridge = LLMBridge, layer = DictionaryLayer })
 
 --- The typed path's delay gate, asked of a mapping once it won: an expired

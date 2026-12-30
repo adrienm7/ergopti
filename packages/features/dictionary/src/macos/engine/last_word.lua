@@ -1,4 +1,4 @@
---- hotstrings/engine/expander/last_word.lua
+--- dictionary/engine/last_word.lua
 
 --- ==============================================================================
 --- MODULE: Dictionary Correction At An End Of Word (macOS)

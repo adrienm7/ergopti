@@ -1,4 +1,4 @@
---- tests/unit/hotstrings/engine/expander/test_last_word.lua
+--- tests/unit/dictionary/test_last_word.lua
 
 --- ==============================================================================
 --- MODULE: Dictionary Correction At An End Of Word (macOS) Tests
@@ -8,7 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local LastWord = require("hotstrings.engine.expander.last_word")
+local LastWord = require("dictionary.engine.last_word")
 
 --- The keymap's owners, whose calls are recorded.
 local function keymap_over(changes)
