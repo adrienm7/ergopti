@@ -49,7 +49,7 @@ function M.env(overrides)
 		-- The installer runs on the app's own Python, downloaded on consent: a run
 		-- without it (a headless field run nobody answers) skips the check.
 		prerequisite_code = Registry.FAILURE_PYTHON,
-		prerequisite_name = "The app's Python",
+		prerequisite_name = "Ergoptia's Python",
 	}
 
 	require("layouts.engine.composer.check_core").registry_reads(env, Registry, deps, settings.id, read,

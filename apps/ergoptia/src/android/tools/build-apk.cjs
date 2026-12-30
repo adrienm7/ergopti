@@ -56,7 +56,7 @@ const TEST_APK = 'test.apk';
 const { shown: STAGE } = stageOf('android');
 const VERSION_NAME = STAGE ? `${VERSION.name}-${STAGE}` : VERSION.name;
 
-const LOGO = repoPaths.abs('site_img', 'logo', 'logo_simple_square.svg');
+const { LOGO } = require(repoPaths.abs('tools.lib', 'app-logo.cjs'));
 const ANDROID_XML = 'xmlns:android="http://schemas.android.com/apk/res/android"';
 /** An adaptive icon is 108 dp wide and shows at least the 66 dp in the middle; the star fills those, the segments all. */
 const ICON = { size: 108, star: 0.118, segments: 0.4 };

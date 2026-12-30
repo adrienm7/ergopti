@@ -13,7 +13,7 @@ local helpers = require("tests.helpers")
 local PrivateCopy = require("tests.support.ai.private_copy")
 
 local MODULE = "ai.engine.ollama.runtime_uninstall_ports"
-local LABEL = "The app's Ollama"
+local LABEL = "Ergoptia's Ollama"
 
 local pack = PrivateCopy.pack
 

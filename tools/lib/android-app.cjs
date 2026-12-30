@@ -63,6 +63,7 @@ const INPUTS = Object.freeze(
 		'{tools.codegen}/touch-keyboard/pen-shapes.cjs',
 		'{tools.lib}/android-app.cjs',
 		'{tools.lib}/paths.cjs',
+		'{tools.lib}/app-logo.cjs',
 		'{tools.lib}/platform-stages.cjs',
 		'{tools.lib}/product/products.cjs',
 		// The words of each language it publishes, the same bytes the computers download.

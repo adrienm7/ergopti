@@ -242,7 +242,7 @@ function brokenPackages({ APP_ID, KEYBOARD_ID }, { files, code, info }) {
 		[{ [`${IPA_APP}/Info.plist`]: info(APP_ID, 'App') }, /no icon$/],
 		[{ [`${IPA_APP}/Assets.car`]: null }, /no icon$/],
 		[{ [WORDS]: null }, /fr\.words: missing$/],
-		[{ [WORDS]: { data: Buffer.from('old') } }, /not as the build wrote it$/],
+		[{ [WORDS]: { data: Buffer.from('old') } }, /: changed$/],
 		...leftovers.map((name) => [{ [`${IPA_APP}/${name}`]: { data } }, /has no place here$/])
 	];
 }
