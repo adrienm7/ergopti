@@ -40,6 +40,7 @@ return {
 	"tests.unit.hotstrings.engine.injector.test_selected_output_admission",
 	"tests.unit.hotstrings.engine.injector.test_selected_output_preparation",
 	"tests.unit.hotstrings.engine.injector.test_selected_output_wait",
+	"tests.unit.hotstrings.engine.injector.test_paste_owner_lost",
 	"tests.unit.hotstrings.engine.injector.test_selected_output_delivery",
 	"tests.unit.hotstrings.engine.expander.test_game_chat_capture_flow",
 	"tests.unit.hotstrings.engine.expander.test_game_chat_look_lifecycle",
