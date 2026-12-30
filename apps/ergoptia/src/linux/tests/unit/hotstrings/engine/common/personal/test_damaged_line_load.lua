@@ -78,20 +78,8 @@ local function triggers(catalogue)
 	return table.concat(out, ",")
 end
 
-helpers.describe("personal file at load: a damaged line (personal-damaged-line-load)", function()
-	for _, case in ipairs(DAMAGED) do
-		helpers.it("costs only itself: " .. case.name, function()
-			local content = source(case.line)
-			load("personal_hotstrings.toml", content, function(catalogue, path, logged)
-				helpers.assert_eq(catalogue.committed, true, "the startup catalogue is published")
-				helpers.assert_eq(triggers(catalogue), "zzfirst,zzlast")
-				helpers.assert_true(logged:find("Line(s) 5 ", 1, true) ~= nil, "the line number is told: " .. logged)
-				helpers.assert_true(logged:find("secretword", 1, true) == nil, "the text is withheld")
-				helpers.assert_eq(read(path), content, "the file keeps its bytes")
-			end)
-		end)
-	end
-
+--- What the reader keeps and refuses of a text, on its own.
+local function reader_cases()
 	helpers.it("keeps the trigger of a skipped line free for a later one", function()
 		local Reader = require("core.text.engine.toml_codec.reader")
 		for _, junk in ipairs({ "'it''s'", "'it' x" }) do
@@ -126,6 +114,22 @@ helpers.describe("personal file at load: a damaged line (personal-damaged-line-l
 			end
 		end
 	end)
+end
+
+--- What the loader and the Studio make of a whole file.
+local function file_cases()
+	for _, case in ipairs(DAMAGED) do
+		helpers.it("costs only itself: " .. case.name, function()
+			local content = source(case.line)
+			load("personal_hotstrings.toml", content, function(catalogue, path, logged)
+				helpers.assert_eq(catalogue.committed, true, "the startup catalogue is published")
+				helpers.assert_eq(triggers(catalogue), "zzfirst,zzlast")
+				helpers.assert_true(logged:find("Line(s) 5 ", 1, true) ~= nil, "the line number is told: " .. logged)
+				helpers.assert_true(logged:find("secretword", 1, true) == nil, "the text is withheld")
+				helpers.assert_eq(read(path), content, "the file keeps its bytes")
+			end)
+		end)
+	end
 
 	helpers.it("shows the Studio the other hotstrings, and writes nothing", function()
 		local content = source(DAMAGED[2].line)
@@ -158,4 +162,9 @@ helpers.describe("personal file at load: a damaged line (personal-damaged-line-l
 		Paths.shared = shared
 		if not ok then error(problem, 0) end
 	end)
+end
+
+helpers.describe("personal file at load: a damaged line (personal-damaged-line-load)", function()
+	reader_cases()
+	file_cases()
 end)
