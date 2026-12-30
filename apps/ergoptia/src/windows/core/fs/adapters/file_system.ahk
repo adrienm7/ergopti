@@ -1083,14 +1083,17 @@ FSAtomicMoveCreate(Source, Destination) {
 		return 0
 }
 
-; Atomically replaces Destination with Source when both are on the same volume.
+; Moves a file. A replacement is one native rename on one volume: FileMove deletes
+; Destination first, and a reader that holds it open then loses both contents.
 ; Kept in the adapter so domain modules never call FileMove directly.
 FSMove(Source, Destination, Overwrite := false) {
+        if Overwrite
+                return FSAtomicMoveReplace(Source, Destination)
         if !FSPathIsAdmissible(Source) or !FSPathIsAdmissible(Destination)
                 return false
         FSAdmitWrite(Destination)
         try {
-                FileMove(Source, Destination, Overwrite)
+                FileMove(Source, Destination, false)
                 return true
         } catch {
                 return false

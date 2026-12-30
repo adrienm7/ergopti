@@ -68,6 +68,19 @@ _FileMov_Create(Folder) {
 }
 Test("file moves: a creation or a plain move never replaces a file", () => CoreScratchFolder(_FileMov_Create))
 
+; A dashboard may be reading the file a move replaces. FileMove deletes it first: its
+; name goes with the last reader, and a refused move then leaves neither content.
+_FileMov_ReplaceRead(Folder) {
+	A := Folder . "\a", B := Folder . "\b"
+	CoreWriteHex(A, "61"), CoreWriteHex(B, "62")
+	Reader := FileOpen(B, "r")
+	try Moved := FSMove(A, B, true)
+	finally Reader.Close()
+	AssertEqual(Moved ? "61" : "62", CoreFileHex(B), "the new content, or the old one: never none")
+	AssertEqual(Moved ? "" : "A", FileExist(A), "a refused move keeps its source")
+}
+Test("file moves: a file being read is replaced or kept, never lost (file-move-read)", () => CoreScratchFolder(_FileMov_ReplaceRead))
+
 _FileMov_Copy(Folder) {
 	A := Folder . "\a", B := Folder . "\b"
 	CoreWriteHex(A, "00ff0a")
