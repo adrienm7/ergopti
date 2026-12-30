@@ -84,6 +84,16 @@ local function cases_following_the_moves()
 		})
 	end)
 
+	helpers.it("names an emptied folder that would not go no more, and one that still holds something", function()
+		local gone = { key = "gone", old = { "/h/words" }, new = "/n/words", source = "/h/words" }
+		local function kept(...)
+			return Migration.settle_rewrites({ gone }, { moved = {}, backed_up = {}, kept = { ... } })
+		end
+		local emptied = { from = "/h/words", to = "/h/words", reason = "remove_failed" }
+		helpers.assert_eq(kept(emptied), { gone }, "its words are in the new folder")
+		helpers.assert_eq(kept(emptied, { from = "/h/words/x", to = "/n/words/x", reason = "rename_failed" }), {})
+	end)
+
 	helpers.it("moves the restorable folders back after every refusal", function()
 		local back = { { from = "/h/new", to = "/h/old" }, { from = "/bak/two", to = "/h/two" } }
 		local cases = {

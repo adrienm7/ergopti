@@ -554,6 +554,8 @@ function M.settle_rewrites(rules, report)
 	for _, rule in ipairs(rules) do
 		local kind, entry = nil, nil
 		if rule.source then kind, entry = outcome_of(report, rule.source) end
+		-- An emptied folder that would not go holds nothing: it is named no more.
+		if kind == "kept" and entry.reason == "remove_failed" then kind = nil end
 		if kind == "moved" or kind == "backed_up" then
 			-- A folder chosen below the old one is where its ancestor went, the
 			-- backup included; the old folder itself becomes the new default.
