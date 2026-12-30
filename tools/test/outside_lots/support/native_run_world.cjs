@@ -57,7 +57,7 @@ async function inWorld(runner, answer, act) {
 	Object.assign(real, {
 		ownPhase: async (phase) => {
 			world.started.push(phase);
-			const result = { status: 0, signal: null, stdout: '', stderr: '' };
+			const result = { status: 0, signal: null, error: null, stdout: '', stderr: '' };
 			return { ...result, ...((await answer(phase, world)) ?? {}) };
 		},
 		requestActiveCancellation: () => (world.stopped += 1),
@@ -72,7 +72,7 @@ async function inWorld(runner, answer, act) {
 		world.work = () =>
 			path.join(
 				temporary,
-				fs.readdirSync(temporary).find((name) => name.startsWith('ergopti-updater'))
+				fs.readdirSync(temporary).find((name) => name.startsWith('ergopti-'))
 			);
 		await act(world);
 	} finally {
@@ -86,4 +86,20 @@ async function inWorld(runner, answer, act) {
 	}
 }
 
-module.exports = { ELF, ROOT, copyInputs, inWorld, program, sha256 };
+/**
+ * Answers for absolute places of the system with files of the case, whatever the
+ * computer has there. Returns the way back.
+ * @param {(place: string) => string} moved
+ */
+function movedPlaces(moved) {
+	const names = ['lstatSync', 'realpathSync', 'openSync', 'accessSync', 'readFileSync'];
+	const real = Object.fromEntries(names.map((name) => [name, fs[name]]));
+	for (const name of names)
+		fs[name] = Object.assign(
+			(place, ...rest) => real[name](typeof place === 'string' ? moved(place) : place, ...rest),
+			real[name]
+		);
+	return () => Object.assign(fs, real);
+}
+
+module.exports = { ELF, ROOT, copyInputs, inWorld, movedPlaces, program, sha256 };

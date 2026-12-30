@@ -458,13 +458,13 @@ linux('a program that fails stops the run, and is named', async () => {
 			'prerequisites',
 			'head',
 			{ status: 1 },
-			'child 01 (git) ended status=1 signal=null error=undefined; transcript kept in 01.stderr'
+			'child 01 (git) ended status=1 signal=null error=null; transcript kept in 01.stderr'
 		],
 		[
 			'prerequisites',
 			'clone',
 			{ signal: 'SIGKILL', status: null },
-			'child 02 (git) ended status=null signal=SIGKILL error=undefined; transcript kept in 02.stderr'
+			'child 02 (git) ended status=null signal=SIGKILL error=null; transcript kept in 02.stderr'
 		],
 		[
 			'working-tree-snapshot',
