@@ -87,6 +87,9 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Words of the statistics in the completion:** waits for the `mutation/metrics-*` lots on dev, then port the last commits of `keyboard-metrics-words` (6822bf97ee) to words/user_words.lua, with a request to the Windows host. One session then.
 - [ ] **Emulators 52656674010**: 26 and 34 green; 36 one red « The closed keyboard never came » (side, gestures; 8 of 8 in the comparison); « page made anew » 8/8 on 36, 7/8 on 34; 35 died. Second pass 52660488035: if a red comes back, reopen android-speed-systems.
 - [x] **site-comparisons** final adc0913cb9, archived; the site session joins it. Try on a real phone: /fr/compare/apps, « En partie ».
+- [ ] **FIRST QUESTION OF THE MORNING, it blocks `batch-5`:** the hook refuses round 2 (4c19980138): the restructuring brings three new gates (`test:adapter-only-folders` 123 new entries, `test:cross-language-duplicates` 83, `test:phone-setting-ids` 14) first counted on a tree without the phone work. A: allow once a new count of the first two on the joined tree, in its own commit with the list, and a TODO item to move them (advised). B: move all to the shared modules first (hours). batch-5 works on B meanwhile, sends what remains at 07:30.
+- [x] iOS file 0.1.0 (1.58) on ios-sideload 5017e2e21b sent to the maintainer at 03:32 (repairs the settings search).
+- [ ] **restructure-land**, Linux run 52654864911: two more reds repaired in ~/work/rl2 (stamp under the package name `_shared`; manual Ollama run counted the install window), to push after 7392606912.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
