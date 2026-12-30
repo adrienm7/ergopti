@@ -34,6 +34,8 @@
 	"LauncherEnvironmentTests/testRefusedLogFolderIsNamedAndNotRetried": "reaches KBGetLayoutType(_:)",
 	"LauncherEnvironmentTests/testRuntimeFatalReportIsNotPresentedAsABootFailure": "reaches KBGetLayoutType(_:)",
 	"ManagedBootstrapDownloadTests/testActualNativeBootstrapTLSFullURLPACAndArtifactPublication": "another answer of this system: threw error \"refused\"",
+	"ManagedEndlessServerTests/testATransferThatNeverEndsIsLeftAtItsTime": "Foundation for Linux ignores timeoutIntervalForResource",
+	"ManagedHTTPAnswerEdgeTests/testARefusedHandshakeIsExplainedForTheFieldReport": "Foundation for Linux reports no certificate code for a refused handshake",
 	"ManagedHTTPRoleEdgeTests/testAWaitAndABudgetOfOneSecondOrLessAreServed": "Linux's Foundation cuts a timeout under one second to zero and refuses one request in four at once",
 	"ManagedHTTPWPADWireTests/testDHCPMetadataOwnsRealPACURLRoutesAndRefusesInvalidDiscoveryBeforeNetwork": "another answer of this system: threw error \"refused\"",
 	"ManagedHTTPWireTests/testRealNativeTLSFullURLPACOrderedFallbackAndOwnedClosure": "another answer of this system: threw error \"refused\"",
