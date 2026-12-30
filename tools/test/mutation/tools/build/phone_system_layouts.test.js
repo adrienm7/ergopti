@@ -129,6 +129,8 @@ test('a dead key is the mark most of its letters get', () => {
 	);
 	assert.equal(base({ a: 'à', e: 'è', o: 'ó', u: 'ú' }), 'base: none', 'half is not most');
 	assert.equal(base({ a: 'ab', e: 'é' }), `base: '${acute}'`, 'two letters are no accent');
+	// A letter of the Todhri script takes two units, and its mark still ends it.
+	assert.equal(base({ '\u{105d2}': '\u{105c9}' }), "base: '\\u0307'");
 	// Neither the accent of another letter nor one of two accents is what this key adds.
 	for (const letter of ['α', 'é', 'ấ']) assert.equal(base({ a: letter }), 'base: none', letter);
 });

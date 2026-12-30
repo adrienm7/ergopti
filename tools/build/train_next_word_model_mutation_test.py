@@ -253,6 +253,10 @@ class Read(unittest.TestCase):
         self.assertEqual(TRAINER.numbered(lines, places, True), ids)
         self.assertEqual(TRAINER.numbered(["w1", "w2"], places, False), [[1], [2]])
 
+    def test_a_sentence_drawn_at_its_very_weight_is_left_out(self):
+        first = random.Random(1).random()
+        self.assertEqual(TRAINER.numbered([f"{first!r}\tle"], {"le": 3}, True), [])
+
 
 class State:
     """What the recurrent layer remembers, and whether it was cut from what came before."""
