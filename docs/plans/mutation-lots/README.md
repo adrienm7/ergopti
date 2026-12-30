@@ -28,9 +28,8 @@ Finished, their page kept for its notes and its equivalents:
 [gestures-windows](gestures-windows.md), [hotstrings-linux](hotstrings-linux.md), [hotstrings-macos](hotstrings-macos.md), [hotstrings-windows](hotstrings-windows.md),
 [keyboard-macos-engine](keyboard-macos-engine.md),
 [tools-build-python-a](tools-build-python-a.md),
-[updater-lua](updater-lua.md),
-[tools-diagnostics-rest](tools-diagnostics-rest.md) (two AutoHotkey helpers have no
-verdict), [web-hotstring-editor](web-hotstring-editor.md),
+[settings](settings.md) (its word engine left to the Rust core), [updater-lua](updater-lua.md),
+[tools-diagnostics-rest](tools-diagnostics-rest.md), [web-hotstring-editor](web-hotstring-editor.md),
 [web-imports-palette](web-imports-palette.md), [web-metrics](web-metrics.md) and
 [menu-windows-ui](menu-windows-ui.md), [metrics-macos](metrics-macos.md), [metrics-windows-reader](metrics-windows-reader.md), [web-layout-editor](web-layout-editor.md),
 [web-packages](web-packages.md). Finished and without a page: `platform-lua`, `gestures-linux`,
@@ -39,30 +38,30 @@ verdict), [web-hotstring-editor](web-hotstring-editor.md),
 The measuring tool missed some statements until 30 December; the mutants they add are in
 `statement-hole.new-mutants.tsv`. Measured since then, nothing left: `core-shared`, `core-macos`, `core-linux`,
 `core-text-a`, `core-text-b`, `linux-process`, the eight `ai-*` configurations of Lua, `hotstrings-windows` (with its part `-b`), `shortcuts-windows`,
-`process-windows`, `core-windows-fs-text`, `hotstrings-linux` (its windows and its daemon entry included),
+`process-windows`, `core-windows-fs-text`, [core-windows-lifecycle](core-windows-lifecycle.md), `hotstrings-linux` (its windows and its daemon entry included),
 `hotstrings-common`, `hotstrings-macos`, `shared-dictionary`, `gestures-windows`, `keyboard-windows`, and the
-Lua layouts, keyboard, gestures and `keyviz` ([last-layouts-keyboard](last-layouts-keyboard.md)).
+Lua layouts, keyboard, gestures and `keyviz` ([last-layouts-keyboard](last-layouts-keyboard.md)), and the Lua actions,
+shortcuts, platform, updater and tools ([last-actions-shortcuts-lua](last-actions-shortcuts-lua.md)).
 
 ## Lots to finish
 
 Most of their mutants are killed; the page lists what is left.
 
-| Lot                                           | Tests           | What is left                                                                                                                                                                 | Start from     |
-| --------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
-| [core-windows-b](core-windows-b.md)           | windows         | tests written and equivalents read again; the official run and 32 entries remain                                                                                             | `dev`          |
-| [core-windows](core-windows.md)               | windows         | 3,482 mutants without a verdict, 882 to confirm                                                                                                                              | `dev`          |
-| [menu-windows](menu-windows.md)               | windows         | 718 open in `manifest_menu.ahk`; `menu/engine` and `tray` to measure again (`menu/ui` is done)                                                                               | `dev`          |
-| [tap-hold](tap-hold.md)                       | linux and macos | 1,992 lines in the list, most in `engine.lua` and `manager.lua` of Linux                                                                                                     | `dev`          |
-| [ai-windows-engine](ai-windows-engine.md)     | windows         | 582 open at most, 1,971 without a verdict                                                                                                                                    | `dev`          |
-| [ai-windows-ui](ai-windows-ui.md)             | windows         | about 800 open, 15 files to run again                                                                                                                                        | `dev`          |
-| [settings-windows](settings-windows.md)       | windows         | 323 open, 22 files never judged by the repaired tool                                                                                                                         | `dev`          |
-| [settings](settings.md)                       | linux and macos | see the page                                                                                                                                                                 | `dev`          |
-| [diagnostics-windows](diagnostics-windows.md) | windows         | 85.2 % on one mutant in sixteen; the rest to measure                                                                                                                         | `dev`          |
-| [layouts-windows](layouts-windows.md)         | windows         | 4,315 not run, 594 not judged, 45 open                                                                                                                                       | `dev`          |
-| [updater-windows](updater-windows.md)         | windows         | about 190 open, `shell_runner.ahk` to finish                                                                                                                                 | `dev`          |
-| [metrics-linux](metrics-linux.md)             | linux and macos | 1,142 open                                                                                                                                                                   | `dev`          |
-| [metrics-windows](metrics-windows.md)         | windows         | see the page; its reader is done                                                                                                                                             | `dev`          |
-| [swift](swift.md)                             | swift           | `mutation/swift-fin`; 7,967 open at most, shared by three sessions of the main orchestrator. **Its code goes to `dev` only after the test on a real Mac the page describes** | **its branch** |
+| Lot                                           | Tests           | What is left                                                                                                                                                                                                                                                           | Start from     |
+| --------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| [core-windows-b](core-windows-b.md)           | windows         | tests written and equivalents read again; the official run and 32 entries remain                                                                                                                                                                                       | `dev`          |
+| [core-windows](core-windows.md)               | windows         | `core/ui`, `core/net` and `core/logger`; its other parts are finished                                                                                                                                                                                                  | `dev`          |
+| [menu-windows](menu-windows.md)               | windows         | 718 open in `manifest_menu.ahk`; `menu/engine` and `tray` to measure again (`menu/ui` is done)                                                                                                                                                                         | `dev`          |
+| [tap-hold](tap-hold.md)                       | linux and macos | 1,992 lines in the list, most in `engine.lua` and `manager.lua` of Linux                                                                                                                                                                                               | `dev`          |
+| [ai-windows-engine](ai-windows-engine.md)     | windows         | 582 open at most, 1,971 without a verdict                                                                                                                                                                                                                              | `dev`          |
+| [ai-windows-ui](ai-windows-ui.md)             | windows         | about 800 open, 15 files to run again                                                                                                                                                                                                                                  | `dev`          |
+| [settings-windows](settings-windows.md)       | windows         | 323 open, 22 files never judged by the repaired tool                                                                                                                                                                                                                   | `dev`          |
+| [diagnostics-windows](diagnostics-windows.md) | windows         | 85.2 % on one mutant in sixteen; the rest to measure                                                                                                                                                                                                                   | `dev`          |
+| [layouts-windows](layouts-windows.md)         | windows         | 4,315 not run, 594 not judged, 45 open                                                                                                                                                                                                                                 | `dev`          |
+| [updater-windows](updater-windows.md)         | windows         | about 190 open, `shell_runner.ahk` to finish                                                                                                                                                                                                                           | `dev`          |
+| [metrics-linux](metrics-linux.md)             | linux and macos | 1,142 open                                                                                                                                                                                                                                                             | `dev`          |
+| [metrics-windows](metrics-windows.md)         | windows         | see the page; its reader is done                                                                                                                                                                                                                                       | `dev`          |
+| [swift](swift.md)                             | swift           | `mutation/swift-fin`; measured again since 30 December (a kill was counted without checking that the run passes on unchanged code), shared by three sessions of the main orchestrator. **Its code goes to `dev` only after the test on a real Mac the page describes** | **its branch** |
 
 « `dev` »: the work done so far is already there; create `mutation/<lot>-end` from the
 latest `origin/dev`. « **its branch** »: `origin/mutation/<lot>` holds work `dev` does
