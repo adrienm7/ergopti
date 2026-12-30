@@ -69,6 +69,14 @@ test('only a two-row key that states a lower part is moved to it', () => {
 	assert.deepEqual(geometry.KeyA.ansi, { row: 2, col: 1.5, width: 1 });
 });
 
+test('two keyboards of one board are measured on it once', () => {
+	const model = keyboardsModel();
+	model.keyboards.other = structuredClone(model.keyboards.jis);
+	const geometry = (keyboards) =>
+		codegen({ [PHYSICAL]: registry() }, forms()).buildGeometry(keyboards);
+	assert.deepEqual(geometry(model), geometry(keyboardsModel()));
+});
+
 test('a keyboard naming an unknown board, or a key no board draws, is refused', () => {
 	const unknown = keyboardsModel();
 	unknown.keyboards.jis.geometry = 'abnt';
@@ -148,6 +156,14 @@ test('a board the engine could not measure is refused', () => {
 test('keyboard formats are accepted when every block and default exists', () => {
 	const api = codegen({ [PHYSICAL]: registry() });
 	assert.doesNotThrow(() => api.checkKeyboardFormats(formatModel()));
+});
+
+test('a model without blocks may still have its full-size format', () => {
+	const model = { ...formatModel(), keyboard_formats: [{ id: 'full', hides: [] }] };
+	delete model.keyboard_blocks;
+	model.default_keyboard_format = 'full';
+	const api = codegen({ [PHYSICAL]: registry() });
+	assert.doesNotThrow(() => api.checkKeyboardFormats(model));
 });
 
 test('each broken keyboard format is named', () => {
