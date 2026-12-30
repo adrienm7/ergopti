@@ -1096,6 +1096,7 @@ _LogBootProgress("loading gestures modules")
 #Include unit/core/text/toml/test_array_element_types.ahk
 #Include unit/core/text/toml/test_inline_tables.ahk
 #Include unit/core/text/toml/read_write_rules/test_integer_range.ahk
+#Include unit/core/text/toml/read_write_rules/test_broken_lines.ahk
 #Include unit/core/text/toml/test_document_quoted_runs.ahk
 #Include unit/core/text/toml/test_document_simple_members.ahk
 #Include unit/core/text/toml/test_section_filter.ahk
@@ -2451,6 +2452,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/process/shell_runner/test_capture_lock.ahk
 #Include unit/core/process/shell_runner/test_creator_debt.ahk
 #Include unit/core/process/shell_runner/test_completion_pause.ahk
+#Include unit/core/process/shell_runner/test_task_while_suspended.ahk
+#Include unit/core/process/shell_runner/test_terminal_claim.ahk
 #Include unit/core/process/shell_runner/test_deferred_completion.ahk
 #Include unit/core/process/shell_runner/test_tree_deferred_completion.ahk
 #Include unit/core/process/shell_runner/test_command_requests.ahk
@@ -2717,6 +2720,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/network/refusals/test_proxy_override_steps.ahk
 #Include unit/core/network/refusals/test_request_and_lookup_reentry.ahk
 #Include unit/core/network/refusals/test_request_and_proxy_edges.ahk
+#Include unit/core/network/refusals/test_request_during_pause.ahk
 #Include unit/core/network/refusals/test_request_and_proxy_refusals.ahk
 #Include unit/core/network/refusals/test_request_over_failing_windows.ahk
 #Include unit/core/network/refusals/test_send_never_started.ahk

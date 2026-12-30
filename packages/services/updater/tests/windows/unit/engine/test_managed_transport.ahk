@@ -846,7 +846,7 @@ _UpdaterNative_ActualDeadlineAndCancellation(Contract, Fixture := unset) {
 				"actual owned TLS body handler must be live before retirement")
 			AssertEqual(Run.StartedTick, _UpdaterDownloadStartedTick, "parent retains exact original worker clock")
 			if Kind == "cancel" {
-				AssertTrue(_Updater_CancelSelfUpdateTransaction("Owned native acceptance cancellation.", false, false, Epoch),
+				AssertTrue(_Updater_CancelSelfUpdateTransaction("Owned native acceptance cancellation.", false, Epoch),
 					"actual parent cancellation must consume the exact live transaction")
 			} else {
 				while !TickExpired64(Run.StartedTick, Budget) {
@@ -869,7 +869,7 @@ _UpdaterNative_ActualDeadlineAndCancellation(Contract, Fixture := unset) {
 			AssertEqual(1, Phases.Length, "one actual failed terminal, no installing/restarting phase")
 			AssertEqual("failed", Phases[1])
 			AssertEqual(0, _UpdaterManagedFailureOwner, "canceled or expired input cannot create retry consent")
-			AssertEqual(false, _Updater_CancelSelfUpdateTransaction("Duplicate native cancellation.", false, false),
+			AssertEqual(false, _Updater_CancelSelfUpdateTransaction("Duplicate native cancellation.", false),
 				"idempotent cancellation cannot publish another terminal")
 			AssertEqual(1, Phases.Length)
 		}

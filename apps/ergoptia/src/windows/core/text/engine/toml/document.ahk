@@ -536,6 +536,14 @@ _TOML_ParseDocumentRecords(Source, &Records, &Physical, KeepWideIntegers) {
 				Declared, Dotted, Arrays, Sealed, Records, Physical)
 			continue
 		}
+		; A line that assigns nothing is one opaque record, whatever bracket or quote it
+		; holds: the flat reader skips it alone, and both must see the same headers.
+		Line := Trim(SubStr(Source, Position, LineStop - Position), " `t`r")
+		if Line != "" && !InStr("[#", SubStr(Line, 1, 1)) && !_TOML_AssignmentDelimiter(Line) {
+			Position := LineEnd ? LineEnd + 1 : LineStop
+			Physical.Push({ Kind: "opaque", Section: NativeSection, Text: SubStr(Exact, Start, Position - Start) })
+			continue
+		}
 		Record := _TOML_DocumentToken(Source, &Position, Chr(10))
 		RawRecord := SubStr(Exact, Start, Position - Start)
 		if Record == "" {

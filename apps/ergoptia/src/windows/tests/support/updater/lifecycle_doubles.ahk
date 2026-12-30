@@ -24,6 +24,8 @@ _SuspendMarkerPath() {
 	return SuspendHandoffMarkerPath(_PathsFile, SUSPEND_MARKER_FILENAME)
 }
 
+_SuspendHandoffCarryPausedChords() => true
+
 _SuspendHandoffPrepareMarker(Path) => SuspendHandoffPrepare(Path, FSWriteDurable, FSRead, FSAtomicMoveReplace, FSDeleteStrict)
 
 _SuspendHandoffCommitMarker(Path) => SuspendHandoffCommit(Path, FSRead, FSAtomicMoveReplace)

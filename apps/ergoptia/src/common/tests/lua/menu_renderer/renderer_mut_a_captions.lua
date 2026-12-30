@@ -225,6 +225,18 @@ local function cases_ordered_values()
 	end)
 end
 
+local function cases_withdrawn_key()
+	h.it("reads no value for a text key withdrawn while the row was drawn", function()
+		local declared, asked = with(item, { type = "group", disabled_when = { "ready" } }), 0
+		local readers = { a = function() asked = asked + 1; return "1" end, b = answers("2"),
+			ready = function() declared.i18n = ""; return true end }
+		local rows, lines = template(declared, readers, { texts = { k = "%s of %s", [""] = "%s of %s" } })
+		h.assert_nil(rows)
+		h.assert_eq({ declared.i18n, asked }, { "", 0 })
+		h.assert_eq(lines, {})
+	end)
+end
+
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	h = helpers
@@ -232,6 +244,7 @@ function M.register(helpers)
 	h.describe("renderer captions: numbered", cases_numbered)
 	h.describe("renderer captions: native", cases_native)
 	h.describe("renderer captions: ordered values", cases_ordered_values)
+	h.describe("renderer captions: a withdrawn key", cases_withdrawn_key)
 	require("tests.lua.menu_renderer.renderer_mut_a_caption_values").register(helpers)
 end
 

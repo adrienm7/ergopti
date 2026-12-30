@@ -171,6 +171,22 @@ helpers.describe("field report run refusals", function()
 		end)
 	end)
 
+	helpers.it("brings no window forward while the first one still opens", function()
+		with_window(function(Window, world, services)
+			services.session = function() return session_of(world, {}) end
+			world.front_answer = true
+			local again
+			services.window = function()
+				again = Window.run_field_report(services)
+				return true
+			end
+			helpers.assert_eq(Window.run_field_report(services), true)
+			helpers.assert_eq(again, false)
+			helpers.assert_eq(world.fronts, 0)
+			helpers.assert_eq(world.notes, { { "[menu.debug.field_report]", "[field_check.busy]", "warn" } })
+		end)
+	end)
+
 	helpers.it("stops a run whose window does not answer true", function()
 		with_window(function(Window, world, services)
 			services.session = function() return session_of(world, {}) end

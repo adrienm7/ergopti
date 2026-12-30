@@ -71,16 +71,12 @@ global _ReleaseInstallFailureEpoch := 0
 ; @returns {Boolean} True when the backup is made and the update path started.
 ReleaseInstall_Start(Tag, Channel, Deps) {
 	global _ReleaseInstallTag, RELEASE_INSTALL_REASONS
-	global _ReleaseInstallCurrent, _ReleaseInstallTerminal, _ReleaseInstallOperation
 	if !(Tag is String) || Tag == "" {
 		try LoggerError("ReleaseInstall", "Refused an install request without a release tag.")
 		return false
 	}
-	if (_ReleaseInstallTag != "" || Deps["busy"].Call()) {
-		try LoggerWarn("ReleaseInstall", "Refused to install {1}: another install or update is running.", Tag)
-		_ReleaseInstall_Report(Deps, Map("tag", Tag, "phase", "failed", "reason_key", RELEASE_INSTALL_REASONS["busy"]))
-		return false
-	}
+	if (_ReleaseInstallTag != "" || Deps["busy"].Call())
+		return _ReleaseInstall_RefuseBusy(Deps, Tag)
 	Blocked := Deps["blocked"].Call()
 	if (Blocked != "") {
 		; The page greys its buttons for this reason; a request anyway is a stale page.
@@ -107,13 +103,9 @@ ReleaseInstall_Start(Tag, Channel, Deps) {
 		return false
 	}
 	Release := Found["release"]
-	_ReleaseInstallTerminal := 0
-	_ReleaseInstallOperation += 1
-	Current := Map("id", _ReleaseInstallOperation, "tag", Tag, "channel", Channel, "deps", Deps,
-		"native_owner", Deps.Has("failure_owner") ? Deps["failure_owner"].Call() : 0,
-		"release", {RawJson: Release.RawJson, Tag: Release.Tag})
-	_ReleaseInstallCurrent := Current
-	_ReleaseInstallTag := Tag
+	Current := _ReleaseInstall_Claim(Tag, Channel, Release, Deps)
+	if !IsObject(Current)
+		return _ReleaseInstall_RefuseBusy(Deps, Tag)
 	try LoggerStart("ReleaseInstall", "Installing {1} from the Versions window (channel {2})…", Tag, Channel)
 	_ReleaseInstall_Report(Deps, Map("tag", Tag, "phase", "backing_up"))
 	try Backup := Deps["backup"].Call(Release)
@@ -143,6 +135,33 @@ ReleaseInstall_Start(Tag, Channel, Deps) {
 		return true
 	; Tells nothing when the update path already reported why through the observer.
 	return _ReleaseInstall_Fail(Deps, Tag, "download", BackupPath, Current)
+}
+
+; Makes an install the one in force. Looking the release up can let another click
+; run: the install that click started keeps its place and its page messages.
+; @returns {Map|String} The install, or nothing when another one is in force.
+_ReleaseInstall_Claim(Tag, Channel, Release, Deps) {
+	global _ReleaseInstallTag, _ReleaseInstallCurrent, _ReleaseInstallTerminal, _ReleaseInstallOperation
+	NativeOwner := Deps.Has("failure_owner") ? Deps["failure_owner"].Call() : 0
+	PreviousCritical := Critical("On")
+	try {
+		if _ReleaseInstallTag == "" {
+			_ReleaseInstallTerminal := 0
+			_ReleaseInstallOperation += 1
+			_ReleaseInstallCurrent := Map("id", _ReleaseInstallOperation, "tag", Tag, "channel", Channel, "deps", Deps,
+				"native_owner", NativeOwner, "release", {RawJson: Release.RawJson, Tag: Release.Tag})
+			_ReleaseInstallTag := Tag
+			return _ReleaseInstallCurrent
+		}
+	} finally Critical(PreviousCritical)
+}
+
+; Tells the page and the log that another install or update runs; answers false.
+_ReleaseInstall_RefuseBusy(Deps, Tag) {
+	global RELEASE_INSTALL_REASONS
+	try LoggerWarn("ReleaseInstall", "Refused to install {1}: another install or update is running.", Tag)
+	_ReleaseInstall_Report(Deps, Map("tag", Tag, "phase", "failed", "reason_key", RELEASE_INSTALL_REASONS["busy"]))
+	return false
 }
 
 ; Whether an install from the Versions window runs.

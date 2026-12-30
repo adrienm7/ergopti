@@ -75,24 +75,24 @@ helpers.describe("field run start behaviour", function()
 	end)
 end)
 
-helpers.describe("field run native port edges", function()
-	--- Starts a session on the daemon's ports, with libuv calls replaced.
-	local function with_ports(replaced, body)
-		local module = Logged.load()
-		temporary(function(root)
-			local uv = setmetatable({}, { __index = require("luv") })
-			local session
-			Doubles.with({ luv = uv }, nil, function()
-				session = assert(module.start({ pid = 1, spec = World.shipped(), folder = root .. "/run" }))
-			end)
-			for name, value in pairs(replaced) do uv[name] = value end
-			local ok, err = pcall(body, session.ports, root)
-			for name in pairs(replaced) do uv[name] = nil end
-			session:stop()
-			if not ok then error(err, 0) end
+--- Starts a session on the daemon's ports, with libuv calls replaced.
+local function with_ports(replaced, body)
+	local module = Logged.load()
+	temporary(function(root)
+		local uv = setmetatable({}, { __index = require("luv") })
+		local session
+		Doubles.with({ luv = uv }, nil, function()
+			session = assert(module.start({ pid = 1, spec = World.shipped(), folder = root .. "/run" }))
 		end)
-	end
+		for name, value in pairs(replaced) do uv[name] = value end
+		local ok, err = pcall(body, session.ports, root)
+		for name in pairs(replaced) do uv[name] = nil end
+		session:stop()
+		if not ok then error(err, 0) end
+	end)
+end
 
+helpers.describe("field run native port edges", function()
 	helpers.it("arms a one-shot timer with no delay for a past deadline", function()
 		local armed
 		with_ports({ new_timer = function()
@@ -145,5 +145,46 @@ helpers.describe("field run native port edges", function()
 				helpers.assert_eq(ports.config_bytes(), "a = 1")
 			end)
 		end)
+	end)
+end)
+
+helpers.describe("field run native port handles", function()
+	helpers.it("closes the folder watch it could not start, and the one it is told to", function()
+		local calls = {}
+		local function called(name) return function() calls[#calls + 1] = name end end
+		local answer = { nil, "ENOSPC" }
+		with_ports({ new_fs_event = function()
+			return { start = function() return answer[1], answer[2] end, stop = called("stop"), close = called("close") }
+		end }, function(ports, root)
+			local watcher, why = ports.watch(root, function() end)
+			helpers.assert_eq({ watcher, why, calls }, { nil, "ENOSPC", { "close" } })
+			answer, calls = { true }, {}
+			watcher = ports.watch(root, function() end)
+			helpers.assert_eq(calls, {})
+			helpers.assert_eq(watcher.close(), true)
+			helpers.assert_eq(calls, { "stop", "close" })
+		end)
+	end)
+
+	helpers.it("stops and closes a timer it cancels, once", function()
+		with_ports({}, function(ports)
+			local calls, closing = {}, false
+			local timer = { is_closing = function() return closing end,
+				stop = function() calls[#calls + 1] = "stop" end,
+				close = function() calls[#calls + 1] = "close"; closing = true end }
+			ports.cancel(timer)
+			ports.cancel(timer)
+			helpers.assert_eq(calls, { "stop", "close" })
+		end)
+	end)
+
+	helpers.it("reads the time of the call, not of the loop's last turn", function()
+		local loop_time, real_time = 100, 100
+		with_ports({ update_time = function() loop_time = real_time end, now = function() return loop_time end },
+			function(ports)
+				helpers.assert_eq(ports.now_ms(), 100)
+				real_time = 450
+				helpers.assert_eq(ports.now_ms(), 450)
+			end)
 	end)
 end)

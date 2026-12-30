@@ -351,6 +351,21 @@ local function cases_a_finished_submenu_as_a()
 	end)
 end
 
+--- Builds one group whose value list its own state getters empty while they are looked up.
+local function cases_emptied_values()
+	h.it("draws no group whose ordered values were emptied while they were read", function()
+		local names = { "v" }
+		local renderer = Fixture.bind({ menu = { { type = "group", id = "x", i18n = "Plain", caption_getters = names } } })
+		local getters = setmetatable({}, { __index = function()
+			names[1] = nil
+			return Fixture.answers("val")
+		end })
+		local rows = renderer.build("menu", "Category", nil,
+			{ x = function() return { menu = { { title = "Child" } } } end }, { state_getters = getters })
+		h.assert_eq(rows, {})
+	end)
+end
+
 --- @param helpers table The driver's test helpers.
 function M.register(helpers)
 	h = helpers
@@ -359,6 +374,7 @@ function M.register(helpers)
 	h.describe("renderer build: driver rows", cases_driver_rows_2)
 	h.describe("renderer build: plain groups", cases_plain_groups)
 	h.describe("renderer build: a finished submenu as a whole", cases_a_finished_submenu_as_a)
+	h.describe("renderer build: emptied values", cases_emptied_values)
 end
 
 return M

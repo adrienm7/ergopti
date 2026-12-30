@@ -26,14 +26,24 @@
 			"source": "upstreamText := flags.String(\"upstream\", \"\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The usage text is discarded with the parser's output, and no text without a scheme is an upstream."
+			"occurrence": 1,
+			"reason": "The upstream when the option is missing: neither the empty text nor this one is an http address, and both are refused under the same name."
+		},
+		{
+			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",
+			"source": "upstreamText := flags.String(\"upstream\", \"\", \"\")",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"occurrence": 2,
+			"reason": "The usage text of the upstream option, which goes to the parser's discarded output."
 		},
 		{
 			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",
 			"source": "authority := flags.String(\"authority\", \"\", \"\")",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
-			"reason": "The usage text is discarded with the parser's output."
+			"occurrence": 2,
+			"reason": "The usage text of the authority option, which goes to the parser's discarded output."
 		},
 		{
 			"file": "{ergoptia.shared}/core/network/native/go/native_http/cmd/ergopti-proxy-relay/main.go",

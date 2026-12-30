@@ -14,6 +14,8 @@ class _UMJ_CompletedJob {
 		this.State := State
 	}
 
+	allowWhileSuspended() => true
+
 	terminate() {
 		this.State["terminates"].Push(ObjPtr(this))
 		return this.State["retire"]

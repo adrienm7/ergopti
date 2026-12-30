@@ -45,6 +45,7 @@ local function describe_ring_issues()
 			local lines = { "[WARNING] 1", "[INFO] no", 7, "[ERROR] 2", "[WARNING] 3", "WARNING no" }
 			helpers.assert_eq(Snapshot.extract_recent_issues(lines, 3), { "[WARNING] 1", "[ERROR] 2", "[WARNING] 3" })
 			helpers.assert_eq(Snapshot.extract_recent_issues(lines, 2), { "[ERROR] 2", "[WARNING] 3" })
+			helpers.assert_eq(#Snapshot.extract_recent_issues(lines, 3.5), 3, "a bound no list can reach exactly still keeps all")
 			helpers.assert_eq(Snapshot.extract_recent_issues("x", 2), {})
 			local many = {}
 			for index = 1, 101 do many[index] = "[ERROR] " .. index end
@@ -77,6 +78,7 @@ local function describe_errors_tail()
 			local chunk = STAMP .. "[ERROR] 1\n" .. STAMP .. "[ERROR] 2\n" .. STAMP .. "[ERROR] 3\n"
 			helpers.assert_eq(parse(chunk, true, 1), { STAMP .. "[ERROR] 3" })
 			helpers.assert_eq(parse(chunk, true, 3), { STAMP .. "[ERROR] 1", STAMP .. "[ERROR] 2", STAMP .. "[ERROR] 3" })
+			helpers.assert_eq(#parse(chunk, true, 3.5), 3, "a bound no list can reach exactly still keeps all")
 			fails(function() Snapshot.parse_errors_tail(nil, true, 1) end, "chunk must be a string")
 			for _, max in ipairs({ 0, "1" }) do
 				fails(function() Snapshot.parse_errors_tail("", true, max) end, "max_entries must be a positive number")

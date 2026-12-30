@@ -51,6 +51,26 @@ function M.register(helpers)
 			helpers.assert_eq(pcall(Shared.receiver, { platform = "hs", name = "", i18n = owner, locale = owner, core = owner }), false)
 		end)
 
+		helpers.it("asks nothing of a policy or a preparation that is not a function", function()
+			local Policy = require("core.ui.engine.window_titles")
+			local lookup, prepare = Policy.native_presentation, Shared.prepare
+			local asked = 0
+			local function answer() asked = asked + 1; return { title = "T", current = function() return true end } end
+			local ok, failure = pcall(function()
+				Policy.native_presentation, Shared.prepare = nil, answer
+				with_receiver("hs", function(receiver)
+					helpers.assert_nil(receiver.prepare("profile_shortcut_dialog", "dialog"), "no policy lookup")
+				end)
+				Policy.native_presentation, Shared.prepare = lookup, setmetatable({}, { __call = answer })
+				with_receiver("hs", function(receiver)
+					helpers.assert_nil(receiver.prepare("profile_shortcut_dialog", "dialog"), "a callable table")
+				end)
+			end)
+			Policy.native_presentation, Shared.prepare = lookup, prepare
+			if not ok then error(failure, 0) end
+			helpers.assert_eq(asked, 0)
+		end)
+
 		helpers.it("receives only its own platform's declarations", function()
 			with_receiver("hs", function(receiver)
 				local receipt = receiver.prepare("profile_shortcut_dialog", "dialog")

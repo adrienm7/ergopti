@@ -13,6 +13,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local ScratchPath = require("tests.lua.core.scratch_path")
 local AppDirs = require("core.fs.engine.app_dirs")
 
 local DEVICE_ID = "00000000-0000-4000-8000-0000000000b0"
@@ -167,7 +168,7 @@ local function replay_started(seen)
 end
 
 helpers.describe("keystats cache location: a reboot keeps the cache (L64)", function()
-	local root = helpers.driver_root() .. "tests/scratch_test_dir/cache_survives_reboot"
+	local root = ScratchPath.new("cache_survives_reboot")
 
 	helpers.it("with TMPDIR emptied by a reboot, the cache and its offset stay and nothing replays", function()
 		local seen = start(root, function(paths)

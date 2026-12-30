@@ -223,15 +223,17 @@ function failedWrites() {
 		fs.readdirSync(path.dirname(at.desktop)).filter((name) => /desktop\./.test(name));
 	// The loop that rewrites an entry runs with errexit off: each write must
 	// report its own failure, or a truncated entry is published.
-	for (const [written, pattern] of [
-		['a line it keeps', '*"# mine"*'],
+	const anotherGroup = '# mine\n[Desktop Action A]\nName=a\n';
+	for (const [written, pattern, rest] of [
+		['a line it keeps', '*"# mine"*', anotherGroup],
 		// The one write of three parts: the command line in its place.
-		['the command line', '"%s%s%s "*'],
-		['the choice at the end of the group', '*Hidden=*']
+		['the command line', '"%s%s%s "*', anotherGroup],
+		['the choice at the end of the group', '*Hidden=*', anotherGroup],
+		['the choice at the end of the entry', '*Hidden=*', '# mine\n']
 	])
 		check(`a failed write of ${written} keeps the previous entry`, () => {
 			const at = installation();
-			plant(at.desktop, managed(at.launcher, '# mine\n[Desktop Action A]\nName=a\n'));
+			plant(at.desktop, managed(at.launcher, rest));
 			const before = at.entry();
 			const run = at.run('disable', {
 				'BASH_FUNC_printf%%': `() { case "$*" in ${pattern}) return 1 ;; esac; builtin printf "$@"; }`

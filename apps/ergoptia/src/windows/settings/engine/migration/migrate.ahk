@@ -1127,8 +1127,11 @@ ConfigMigratePlan(Source, Registry, Driver, Context := 0) {
 
 ; ``config.toml`` + 3 + "20260924-101500" -> ``config.pre-v3-20260924-101500.toml``
 ; in the same directory: the bytes as they were before version 3.
+; A name that is all extension is kept whole, as in ConfigUnusedKeysBackupPath.
 ConfigMigrateBackupPath(FilePath, Version, Stamp) {
-	SplitPath(FilePath, , &Dir, &Ext, &NameNoExt)
+	SplitPath(FilePath, &Name, &Dir, &Ext, &NameNoExt)
+	if NameNoExt == ""
+		NameNoExt := Name, Ext := ""
 	return Dir . "\" . NameNoExt . ".pre-v" . Version . "-" . Stamp . (Ext != "" ? "." . Ext : "")
 }
 

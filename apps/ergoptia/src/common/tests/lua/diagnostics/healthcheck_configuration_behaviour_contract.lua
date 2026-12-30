@@ -73,6 +73,14 @@ local function row_selection_cases()
 		helpers.assert_eq(rows, { { setting = "m.one", type = "number", value = "2" } })
 	end)
 
+	helpers.it("reports a list where the default is a table of names, an empty one included", function()
+		local features = { feature("m", { one = { deep = true } }) }
+		for size, list in pairs({ [0] = {}, [2] = { "a", "b" } }) do
+			helpers.assert_eq(Configuration.rows(features, { m = { one = list } }, "linux", 10),
+				{ { setting = "m.one", type = "list", value = tostring(size) } })
+		end
+	end)
+
 	helpers.it("keeps only this driver's platform token, sorted by setting and cut at the limit", function()
 		local features = {
 			{ path = "z", default = 0, platforms = { "linux" } },

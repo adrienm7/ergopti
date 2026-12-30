@@ -2,9 +2,9 @@
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
 		"files": 2409,
-		"total": 29346,
+		"total": 29330,
 		"number_constant": 2966,
-		"text": 23583,
+		"text": 23567,
 		"word_list": 1131,
 		"regex": 1666
 	},
@@ -6082,7 +6082,7 @@
 		"apps/ergoptia/src/windows/updater/engine/core.ahk": {
 			"number_constant": 9,
 			"regex": 29,
-			"text": 134,
+			"text": 128,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/updater/engine/minimum_system.ahk": {
@@ -6100,7 +6100,7 @@
 		"apps/ergoptia/src/windows/updater/engine/self_update.ahk": {
 			"number_constant": 27,
 			"regex": 7,
-			"text": 121,
+			"text": 119,
 			"word_list": 4
 		},
 		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
@@ -8793,7 +8793,7 @@
 		"packages/services/updater/src/windows/engine/core.ahk": {
 			"number_constant": 9,
 			"regex": 29,
-			"text": 134,
+			"text": 128,
 			"word_list": 1
 		},
 		"packages/services/updater/src/windows/engine/minimum_system.ahk": {
@@ -8811,7 +8811,7 @@
 		"packages/services/updater/src/windows/engine/self_update.ahk": {
 			"number_constant": 27,
 			"regex": 7,
-			"text": 121,
+			"text": 119,
 			"word_list": 4
 		}
 	}

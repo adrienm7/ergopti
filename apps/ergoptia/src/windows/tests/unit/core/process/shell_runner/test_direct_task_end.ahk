@@ -130,6 +130,7 @@ _SRG_Test("a folder that cannot be removed is tried again", _SRG_Folder)
 _SRG_OnlyTheTree(World) {
 	Task := _SRG_Started(World)
 	Claim := _SR_LegacyClaimTerminate(Task.State)
+	AssertEqual("1 0", Claim["CallbackToken"]["Detached"] . " " . Claim["CallbackToken"]["Callback"], "an ended task has no reader from the moment it is taken")
 	Asked := []
 	World.ObeysEnd := false
 	AssertEqual(false, _SR_LegacyTerminateClaim(Claim, false, (Id) => (Asked.Push(Id), 1), (Handle) => Asked.Push(Handle)))
@@ -333,6 +334,10 @@ _SRG_Claims(World) {
 	AssertEqual("", World.Asked)
 	AssertEqual(true, _SR_LegacyTerminateClaim(Claim, true))
 	AssertEqual(false, _SR_CompletionBegin(Claim), "an ended task has no result to give")
+	Unread := Map("TeardownRequested", false, "ProcessExited", true, "Native", 0, "CapturePending", true)
+	AssertEqual(false, _SR_LegacyReleaseProcess(Unread), "a task whose output is still to remove is not let go")
+	Unread["CapturePending"] := false
+	AssertEqual(true, _SR_LegacyReleaseProcess(Unread))
 	Stranger := Map("TeardownRequested", false, "ProcessExited", false, "Native", World.Native(false), "ReleaseBusy", false)
 	AssertEqual(1, InStr(_PLCH_Refusal(() => _SR_LegacyReleaseProcess(Stranger)), "Error: Legacy native release owner is missing."))
 	Task := _SRG_Started(World)
