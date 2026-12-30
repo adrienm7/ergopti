@@ -34,6 +34,7 @@ const PORTABLE = rel('tools.test', 'support/nav_event_owner_portable');
 const ARCHIVE = rel('updater.package', 'src/linux/native');
 const CASES = rel('tools.test', 'support');
 const LAUNCHER_TESTS = rel('ergoptia.macos', 'launcher/Tests/CPOSIXCompatibilityTests');
+const WINDOWS_TESTS = rel('ergoptia.windows', 'tests/unit/platform/native');
 const LAUNCHER = rel('ergoptia.macos', 'launcher/Sources/CPOSIXCompatibility');
 const DARWIN = rel('tools.test', 'support/darwin_portable');
 const ABSENT = rel('tools.test', 'support/windows_absent.h');
@@ -82,6 +83,19 @@ const launcher = (name, sources, doors = []) => ({
 	defines: MACOS.defines,
 	forced: MACOS.forced,
 	doors
+});
+
+const LINE_HOOK = rel('tools', 'coverage/lua');
+/** The Lua coverage hook, for one interpreter. */
+const lineHook = (name, defines) => ({
+	name,
+	host: 'native',
+	test: `${LINE_HOOK}/line_hook_test.c`,
+	sources: [],
+	includes: [CASES],
+	defines: ['_GNU_SOURCE', ...defines],
+	doors: ['realloc', 'calloc', 'strdup', '_exit', 'getcwd'],
+	args: () => ['{scratch}']
 });
 
 /** @type {Program[]} */
@@ -200,6 +214,8 @@ const PROGRAMS = [
 		libraries: ['lua5.4', 'm'],
 		args: (root) => [path.join(root, rel('ergoptia.shared')), '{scratch}']
 	},
+	lineHook('line-hook-lua', ['HOOK_LUA54']),
+	lineHook('line-hook-luajit', []),
 	launcher(
 		'owned-program',
 		['OwnedProgramCompatibility'],
@@ -306,12 +322,66 @@ const PROGRAMS = [
 		),
 		args: () => ['{scratch}']
 	},
-	launcher('report-socket', ['OwnedVHDReportSocketIdentity'], ['fstat', 'getsockopt'])
+	launcher('report-socket', ['OwnedVHDReportSocketIdentity'], ['fstat', 'getsockopt']),
+	{
+		name: 'replay-route-edges',
+		host: 'native',
+		test: `${WINDOWS_TESTS}/replay_route_edges_test.c`,
+		sources: navigation('replay_route_core.c'),
+		includes: [CASES, NAVIGATION],
+		defines: TESTING
+	},
+	{
+		name: 'terminal-output-edges',
+		host: 'native',
+		test: `${WINDOWS_TESTS}/terminal_output_edges_test.c`,
+		sources: navigation('replay_route_core.c', 'terminal_output_plan.c'),
+		includes: [CASES, NAVIGATION],
+		defines: TESTING
+	},
+	{
+		name: 'hook-trace-edges',
+		host: 'native',
+		test: `${WINDOWS_TESTS}/hook_trace_edges_test.c`,
+		sources: navigation('hook_trace.c'),
+		includes: [CASES, NAVIGATION]
+	},
+	{
+		name: 'key-press-ledger',
+		host: 'native',
+		test: `${WINDOWS_TESTS}/key_press_ledger_test.c`,
+		sources: [],
+		includes: [CASES, NAVIGATION]
+	},
+	{
+		name: 'tray-icon-edges-windows',
+		host: 'wine',
+		test: `${WINDOWS_TESTS}/tray_icon_edges_test.c`,
+		sources: [],
+		includes: [CASES, NAVIGATION],
+		libraries: ['user32', 'shell32']
+	},
+	{
+		name: 'wlan-probe-edges-windows',
+		host: 'wine',
+		test: `${WINDOWS_TESTS}/wlan_probe_edges_test.c`,
+		sources: [],
+		includes: [CASES, NAVIGATION]
+	},
+	{
+		name: 'editor-replace-edges-windows',
+		host: 'wine',
+		test: `${WINDOWS_TESTS}/editor_replace_edges_test.c`,
+		sources: [],
+		includes: [CASES, NAVIGATION],
+		libraries: ['user32']
+	}
 ];
 
 const WINDOWS = { target: MINGW };
 /** How the release compiles each source; a header is read through a source including it. */
 const SHIPPED = {
+	[`${LINE_HOOK}/line_hook.c`]: { defines: ['HOOK_LUA54'] },
 	[`${ARCHIVE}/archive_publication.c`]: {},
 	...Object.fromEntries(
 		navigation(
