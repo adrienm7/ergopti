@@ -817,8 +817,10 @@ KL_Vault_SealText(Text, &Reason := "") {
 
 ; Opens the vault part of a transfer with its recovery code. Nothing changes on
 ; this device until KL_Vault_Adopt.
+; @param Key {Buffer|String} The folder key instead of the code, when the file was
+;   opened another way (a backup's password).
 ; @return {Map|String} file and key, or "" with a reason.
-KL_Vault_OpenTransfer(Text, Code, &Reason := "") {
+KL_Vault_OpenTransfer(Text, Code, &Reason := "", Key := "") {
 	VaultFile := KL_Vault_ParseFile(Text, &Reason)
 	if !(VaultFile is Map) {
 		; "malformed" is kept for a mistyped code
@@ -826,7 +828,12 @@ KL_Vault_OpenTransfer(Text, Code, &Reason := "") {
 			Reason := "damaged"
 		return ""
 	}
-	Key := _KL_Vault_Recover(VaultFile, Code, &Reason)
+	if Key is Buffer {
+		if KL_Vault_KeyId(Key) != VaultFile["folder_id"] {
+			Reason := "damaged"
+			return ""
+		}
+	} else Key := _KL_Vault_Recover(VaultFile, Code, &Reason)
 	return (Key is Buffer) ? Map("file", VaultFile, "key", Key) : ""
 }
 

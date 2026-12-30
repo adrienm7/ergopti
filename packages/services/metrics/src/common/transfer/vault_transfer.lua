@@ -11,6 +11,7 @@
 
 local M = {}
 
+local Codec = require("metrics.engine.privacy.vault_codec")
 local Custody = require("metrics.engine.privacy.vault_custody")
 local File = require("metrics.engine.privacy.vault_file")
 local Wrap = require("metrics.engine.privacy.vault_wrap")
@@ -47,17 +48,22 @@ end
 --- @param ports table The ports of vault_keyring.lua.
 --- @param vault table The keyring's own state { state, folder_key, folder_id } and unlock(key, file).
 --- @param text string As export() wrote it.
---- @param code string As typed by the user.
+--- @param code string|nil As typed by the user.
+--- @param key string|nil The raw folder key instead of the code, when the file was
+---   opened another way (a backup's password).
 --- @return table|nil transfer {
 ---   open_text = function(envelope) -> string|nil, reason: what seal_text() sealed there,
 ---   adopt = function() -> boolean|nil, reason: makes the transferred rows readable here }
 --- @return string|nil reason
-function M.open(ports, vault, text, code)
+function M.open(ports, vault, text, code, key)
 	local file, reason = File.parse(text)
 	-- The vault text travels in the transfer file: unreadable, it is that file that is damaged
 	if not file then return nil, reason == "malformed" and "damaged" or reason end
-	local key, recover_reason = Wrap.recover(ports, file, code)
-	if not key then return nil, recover_reason end
+	if key and Codec.key_id(key, ports.digest) ~= file.folder_id then return nil, "damaged" end
+	if not key then
+		key, reason = Wrap.recover(ports, file, code)
+		if not key then return nil, reason end
+	end
 	local transfer = {}
 
 	function transfer.open_text(envelope) return Wrap.open_text(ports, key, envelope) end

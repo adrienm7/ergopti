@@ -297,7 +297,7 @@ function M.new(ports)
 		renew_recovery = unlocked(function() return renew_recovery(ports, vault) end),
 		--- Vault part of a transfer to another computer, and its reading there.
 		transfer_vault = unlocked(function() return Transfer.export(ports, vault.folder_id) end),
-		open_transfer = function(text, code) return Transfer.open(ports, vault, text, code) end,
+		open_transfer = function(text, code, key) return Transfer.open(ports, vault, text, code, key) end,
 		--- Seals one short text under the folder key.
 		seal_text = unlocked(function(text) return Wrap.seal_text(ports, vault.folder_key, text) end),
 		--- A fresh random IV for one value; nil when the random source failed.

@@ -187,9 +187,114 @@ _KL_Transfer_Refuse(Reason) {
 
 
 
+; ================================
+; ================================
+; ======= 3/ Shared Steps ========
+; ================================
+; ================================
+
+; The steps the backup file (backup/engine/backup_job.ahk) has in common with this one.
+
+; Copies the ledgers of every computer into the folder to archive.
+; @returns {Integer} The number of computers.
+KL_Transfer_CopyDevices(MetricsDir, Work) {
+	Devices := KL_Transfer_Devices(MetricsDir)
+	for Device in Devices {
+		Folder := Work . "\files\by_device\" . Device["id"]
+		DirCreate(Folder)
+		KL_TransferFiles_Copy(Device["folder"] . "\device.json", Folder . "\device.json")
+		KL_TransferFiles_Copy(Device["folder"] . "\data.sql", Folder . "\data.sql", Device["bytes"])
+	}
+	return Devices.Length
+}
+
+; Archives, compresses and encrypts Work\files into Work\payload.
+; @returns {Map} password, sha256 and bytes of the payload.
+KL_Transfer_Pack(Work) {
+	Names := ""
+	for Name in KL_TransferFiles_Names(Work . "\files", "FD")
+		Names .= " " . Name
+	KL_TransferFiles_Tar(Work, "-czf files.tar.gz -C files" . Names)
+	DirDelete(Work . "\files", true)
+	Password := KL_Vault_Hex(CryptoRandomBytes(32))
+	_KL_Transfer_Encrypt(Work . "\files.tar.gz", Work . "\payload", Password)
+	return Map("password", Password, "sha256",
+		KL_Vault_Hex(CryptoSha256File(Work . "\payload", 0, KL_TRANSFER_SLICE_BYTES)), "bytes", FileGetSize(Work . "\payload"))
+}
+
+; Puts a header and the packed payload in place as one file.
+KL_Transfer_Publish(Work, Path, Header) {
+	Stage := Path . ".part"
+	try {
+		Target := KL_TransferFiles_Create(Stage)
+		try {
+			Target.RawWrite(_KL_Vault_Utf8(Header))
+			KL_TransferFiles_Append(Work . "\payload", Target)
+		} finally Target.Close()
+		KL_TransferFiles_Publish(Stage, Path)
+	} catch as Err {
+		KL_TransferFiles_Discard(Stage)
+		throw Err
+	}
+}
+
+; Proves a file's payload whole, then decrypts it into Work\files.
+; @param Start {Integer} Bytes before the payload.
+; @param Note {Map} password, sha256 and bytes of the payload.
+KL_Transfer_Unpack(Work, Path, Start, Note) {
+	if FileGetSize(Path) - Start != Note["bytes"]
+		|| KL_Vault_Hex(CryptoSha256File(Path, Start, KL_TRANSFER_SLICE_BYTES)) != Note["sha256"]
+		_KL_Transfer_Refuse("damaged")
+	_KL_Transfer_Decrypt(Path, Start, Work . "\files.tar.gz", Note["password"])
+	DirCreate(Work . "\files")
+	KL_TransferFiles_Tar(Work, "-xzf files.tar.gz -C files")
+}
+
+; Moves the unpacked device folders into this computer's.
+; @param Transfer {Map} The opened vault part: its key makes their rows readable here.
+; @returns {Map} added and kept computers.
+KL_Transfer_Install(MetricsDir, Work, Transfer) {
+	Ids := []
+	for Id in KL_TransferFiles_Names(Work . "\files\by_device", "D") {
+		Folder := Work . "\files\by_device\" . Id
+		if KL_TransferFiles_Names(Folder, "F", "data.sql").Length != 1
+			|| KL_TransferFiles_Names(Folder, "F", "device.json").Length != 1
+			continue
+		if !KL_Transfer_IsDeviceFolder(Id)
+			_KL_Transfer_Refuse("damaged")
+		_KL_Transfer_Detach(Folder . "\device.json")
+		Ids.Push(Id)
+	}
+	if !Ids.Length
+		_KL_Transfer_Refuse("nothing-to-transfer")
+	; The key first: a stop after this point leaves nothing unreadable
+	if !KL_Vault_Adopt(Transfer, &Reason)
+		_KL_Transfer_Refuse(Reason)
+	Added := 0
+	DirCreate(MetricsDir . "\by_device")
+	for Id in Ids {
+		if FileExist(MetricsDir . "\by_device\" . Id)
+			continue
+		Stage := MetricsDir . "\." . Id . ".importing"
+		if DirExist(Stage)
+			DirDelete(Stage, true)
+		DirCreate(Stage)
+		for Name in ["device.json", "data.sql"]
+			KL_TransferFiles_Copy(Work . "\files\by_device\" . Id . "\" . Name, Stage . "\" . Name)
+		DirMove(Stage, MetricsDir . "\by_device\" . Id, "R")
+		Added += 1
+	}
+	LoggerSuccess("Keystats", "Statistics imported: {1} computer(s) added, {2} already there.", Added, Ids.Length - Added)
+	return Map("added", Added, "kept", Ids.Length - Added)
+}
+
+
+
+
+
 ; =============================
 ; =============================
-; ======= 3/ Public API =======
+; ======= 4/ Public API =======
 ; =============================
 ; =============================
 
@@ -204,38 +309,16 @@ _KL_Transfer_ExportIn(MetricsDir, Path, Work) {
 	VaultText := KL_Vault_TransferText(&Reason)
 	if VaultText == ""
 		_KL_Transfer_Refuse(Reason)
-	Devices := KL_Transfer_Devices(MetricsDir)
-	if !Devices.Length
+	Count := KL_Transfer_CopyDevices(MetricsDir, Work)
+	if !Count
 		_KL_Transfer_Refuse("nothing-to-transfer")
-	for Device in Devices {
-		Folder := Work . "\files\by_device\" . Device["id"]
-		DirCreate(Folder)
-		KL_TransferFiles_Copy(Device["folder"] . "\device.json", Folder . "\device.json")
-		KL_TransferFiles_Copy(Device["folder"] . "\data.sql", Folder . "\data.sql", Device["bytes"])
-	}
-	KL_TransferFiles_Tar(Work, "-czf files.tar.gz -C files by_device")
-	DirDelete(Work . "\files", true)
-	Password := KL_Vault_Hex(CryptoRandomBytes(32))
-	_KL_Transfer_Encrypt(Work . "\files.tar.gz", Work . "\payload", Password)
-	Note := Password . ":" . KL_Vault_Hex(CryptoSha256File(Work . "\payload", 0, KL_TRANSFER_SLICE_BYTES)) . ":"
-		. FileGetSize(Work . "\payload")
-	Envelope := KL_Vault_SealText(Note, &Reason)
+	Packed := KL_Transfer_Pack(Work)
+	Envelope := KL_Vault_SealText(Packed["password"] . ":" . Packed["sha256"] . ":" . Packed["bytes"], &Reason)
 	if Envelope == ""
 		_KL_Transfer_Refuse(Reason)
-	Stage := Path . ".part"
-	try {
-		Target := KL_TransferFiles_Create(Stage)
-		try {
-			Target.RawWrite(_KL_Vault_Utf8(KL_TRANSFER_HEADER . "`n" . VaultText . "payload:" . Envelope . "`n`n"))
-			KL_TransferFiles_Append(Work . "\payload", Target)
-		} finally Target.Close()
-		KL_TransferFiles_Publish(Stage, Path)
-	} catch as Err {
-		KL_TransferFiles_Discard(Stage)
-		throw Err
-	}
-	LoggerSuccess("Keystats", "Statistics of {1} computer(s) exported.", Devices.Length)
-	return Devices.Length
+	KL_Transfer_Publish(Work, Path, KL_TRANSFER_HEADER . "`n" . VaultText . "payload:" . Envelope . "`n`n")
+	LoggerSuccess("Keystats", "Statistics of {1} computer(s) exported.", Count)
+	return Count
 }
 
 ; Opens a transfer file with its recovery code. Nothing is written yet.
@@ -278,45 +361,8 @@ KL_Transfer_Import(MetricsDir, Opened, &Reason := "") {
 }
 
 _KL_Transfer_ImportIn(MetricsDir, Opened, Work) {
-	Path := Opened["path"], Start := Opened["start"]
-	if FileGetSize(Path) - Start != Opened["bytes"]
-		|| KL_Vault_Hex(CryptoSha256File(Path, Start, KL_TRANSFER_SLICE_BYTES)) != Opened["sha256"]
-		_KL_Transfer_Refuse("damaged")
-	_KL_Transfer_Decrypt(Path, Start, Work . "\files.tar.gz", Opened["password"])
-	DirCreate(Work . "\files")
-	KL_TransferFiles_Tar(Work, "-xzf files.tar.gz -C files")
-	Ids := []
-	for Id in KL_TransferFiles_Names(Work . "\files\by_device", "D") {
-		Folder := Work . "\files\by_device\" . Id
-		if KL_TransferFiles_Names(Folder, "F", "data.sql").Length != 1
-			|| KL_TransferFiles_Names(Folder, "F", "device.json").Length != 1
-			continue
-		if !KL_Transfer_IsDeviceFolder(Id)
-			_KL_Transfer_Refuse("damaged")
-		_KL_Transfer_Detach(Folder . "\device.json")
-		Ids.Push(Id)
-	}
-	if !Ids.Length
-		_KL_Transfer_Refuse("nothing-to-transfer")
-	; The key first: a stop after this point leaves nothing unreadable
-	if !KL_Vault_Adopt(Opened["transfer"], &Reason)
-		_KL_Transfer_Refuse(Reason)
-	Added := 0
-	DirCreate(MetricsDir . "\by_device")
-	for Id in Ids {
-		if FileExist(MetricsDir . "\by_device\" . Id)
-			continue
-		Stage := MetricsDir . "\." . Id . ".importing"
-		if DirExist(Stage)
-			DirDelete(Stage, true)
-		DirCreate(Stage)
-		for Name in ["device.json", "data.sql"]
-			KL_TransferFiles_Copy(Work . "\files\by_device\" . Id . "\" . Name, Stage . "\" . Name)
-		DirMove(Stage, MetricsDir . "\by_device\" . Id, "R")
-		Added += 1
-	}
-	LoggerSuccess("Keystats", "Statistics imported: {1} computer(s) added, {2} already there.", Added, Ids.Length - Added)
-	return Map("added", Added, "kept", Ids.Length - Added)
+	KL_Transfer_Unpack(Work, Opened["path"], Opened["start"], Opened)
+	return KL_Transfer_Install(MetricsDir, Work, Opened["transfer"])
 }
 
 ; Drops the claim of an imported device.json on the computer it came from: after
