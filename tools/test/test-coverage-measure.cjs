@@ -80,7 +80,10 @@ plant(
 	"export function typed(value: number): string {\n\treturn value ? 'a' : 'b';\n}\n"
 );
 plant('Shown.svelte', SHOWN);
-const SOURCES = ['source.cjs', 'other.cjs', 'typed.ts', 'Shown.svelte'];
+// A short page of the site, in a folder whose name an address writes otherwise.
+const PAGE = '[one]/page.js';
+plant(PAGE, 'export const csr = false;\nexport function load() {\n\treturn 1;\n}\n');
+const SOURCES = ['source.cjs', 'other.cjs', 'typed.ts', 'Shown.svelte', PAGE];
 
 /** What one program executes of the planted sources: each unit by its line. */
 function executed(program, file = 'program.cjs', options = []) {
@@ -137,6 +140,25 @@ box.module.exports.choose(1);`);
 function testSameOpening() {
 	const { files } = executed("const fs = require('node:fs');\nfs.constants;\n");
 	assert.deepEqual(files, []);
+}
+
+/** A loader that adds a line to a short module: its address tells which source it is. */
+function testShortAndPrefixed() {
+	const { files, named } = executed(
+		`import { registerHooks } from 'node:module';
+registerHooks({
+	load(url, context, next) {
+		const loaded = next(url, { ...context, format: url.includes('page.js') ? 'module' : context.format });
+		if (!url.includes('page.js')) return loaded;
+		return { ...loaded, source: 'const before = 1;\\n' + loaded.source };
+	}
+});
+const { load } = await import(new URL('./%5Bone%5D/page.js?instance=1', import.meta.url).href);
+load();`,
+		'loader.mjs'
+	);
+	assert.deepEqual(files, [PAGE]);
+	assert.deepEqual(named(PAGE), { lines: [1, 3], functions: [2], branches: [] });
 }
 
 /** TypeScript, and a child process the program starts. */
@@ -295,6 +317,7 @@ function testApart() {
 testRequired();
 testEvaluated();
 testSameOpening();
+testShortAndPrefixed();
 testTypesAndChildren();
 testStartedByTheRunner();
 testComponent();

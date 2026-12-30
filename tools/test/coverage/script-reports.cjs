@@ -92,13 +92,15 @@ class ScriptReader {
 	placesIn(sha, textOf, address) {
 		const whole = this.byText.get(sha);
 		if (whole) return whole.map((source) => ({ source, at: 0, start: 0, end: source.text.length }));
-		if (this.places.has(sha)) return this.places.get(sha);
+		const named = this.compiled.named(address);
+		const key = `${sha} ${named?.file}`;
+		if (this.places.has(key)) return this.places.get(key);
 		const text = textOf();
 		const found =
 			this.typescript(text, address) ||
 			this.compiled.placesIn(sha, text, address) ||
-			this.assembled(text);
-		this.places.set(sha, found);
+			this.assembled(text, named);
+		this.places.set(key, found);
 		return found;
 	}
 
@@ -114,11 +116,12 @@ class ScriptReader {
 	/**
 	 * The pieces of sources a text holds word for word. A source counts only when a
 	 * piece no other source has is there: a script that opens with the same imports
-	 * is not the source.
+	 * is not the source. The source the address names counts by any piece: a loader
+	 * that adds a line leaves too little of a short file to know it otherwise.
 	 */
-	assembled(text) {
+	assembled(text, named) {
 		const found = [];
-		const told = new Set();
+		const told = new Set([named]);
 		let at = 0;
 		for (const line of text.split('\n')) {
 			const key = line.trim().replace(/^export (?:default )?/, '');

@@ -129,11 +129,13 @@ class CompiledTexts {
 		return [{ source, placed: finder(swapped.map(([at, from]) => [from, at])) }];
 	}
 
-	/** The source an address or a relative path ends with. */
+	/** The source an address or a relative path ends with, the deepest when several do. */
 	named(address) {
-		const name = address.replace(/[?#].*$/, '');
+		const bare = address.replace(/[?#].*$/, '');
+		const name = bare.startsWith('file:') ? decodeURIComponent(bare) : bare;
 		const found = this.byName.get(name.split('/').at(-1)) || [];
-		return found.find(({ file }) => name.endsWith(`/${file}`));
+		const own = found.filter(({ file }) => name.endsWith(`/${file}`));
+		return own.sort((one, other) => other.file.length - one.file.length)[0];
 	}
 
 	/** The places of the sources in a bundle. */
