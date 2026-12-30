@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/windows/tests/unit/platform/native/key_press_ledger_test.c
- *
+// apps/ergoptia/src/windows/tests/unit/platform/native/key_press_ledger_test.c
+/*
  * MODULE: Key Press Ledger Tests
  * DESCRIPTION:
  * The ledger tells tap-hold which key is really down, though its press was

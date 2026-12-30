@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/windows/tests/unit/platform/native/hook_trace_edges_test.c
- *
+// apps/ergoptia/src/windows/tests/unit/platform/native/hook_trace_edges_test.c
+/*
  * MODULE: Edges of the Hook Trace
  * DESCRIPTION:
  * The trace is the evidence a diagnosis reads: a lost observation it does not

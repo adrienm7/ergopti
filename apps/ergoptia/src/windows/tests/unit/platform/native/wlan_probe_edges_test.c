@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/windows/tests/unit/platform/native/wlan_probe_edges_test.c
- *
+// apps/ergoptia/src/windows/tests/unit/platform/native/wlan_probe_edges_test.c
+/*
  * MODULE: Edges of the Wi-Fi Probe
  * DESCRIPTION:
  * The name of the network chooses settings: an unreadable card must never pass

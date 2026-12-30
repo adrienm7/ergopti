@@ -26,7 +26,7 @@
 const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
-const { shippedArguments } = require('../test/lib/c_programs.cjs');
+const { shippedArguments } = require('../test/lib/c_compilation.cjs');
 
 const SWAPS = {
 	'<': ['<=', '>='],

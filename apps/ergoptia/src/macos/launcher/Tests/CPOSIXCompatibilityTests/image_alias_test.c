@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/image_alias_test.c
- *
+// apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/image_alias_test.c
+/*
  * MODULE: Program Image Alias Tests
  * DESCRIPTION:
  * Before the launcher replaces a running program, it gives the program's file

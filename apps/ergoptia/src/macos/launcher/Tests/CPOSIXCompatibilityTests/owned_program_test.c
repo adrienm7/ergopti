@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/owned_program_test.c
- *
+// apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/owned_program_test.c
+/*
  * MODULE: Owned Program Tests
  * DESCRIPTION:
  * The launcher starts a program suspended in a group of its own, lets it run,

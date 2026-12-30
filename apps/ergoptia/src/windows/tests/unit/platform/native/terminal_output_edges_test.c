@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/windows/tests/unit/platform/native/terminal_output_edges_test.c
- *
+// apps/ergoptia/src/windows/tests/unit/platform/native/terminal_output_edges_test.c
+/*
  * MODULE: Edges of the Terminal Output Plan
  * DESCRIPTION:
  * A plan turns one captured key and the text composed for it into the packets

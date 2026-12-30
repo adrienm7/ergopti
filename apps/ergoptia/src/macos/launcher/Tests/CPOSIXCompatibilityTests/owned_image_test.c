@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/owned_image_test.c
- *
+// apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/owned_image_test.c
+/*
  * MODULE: Owned Image Tests
  * DESCRIPTION:
  * The launcher starts its model server suspended, and before letting it run it

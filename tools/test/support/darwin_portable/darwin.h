@@ -1,5 +1,5 @@
-/* tools/test/support/darwin_portable/darwin.h
- *
+// tools/test/support/darwin_portable/darwin.h
+/*
  * MODULE: Darwin Headers for the Portable C Tests
  * DESCRIPTION:
  * The declarations of macOS the launcher's C sources read and a Linux host has

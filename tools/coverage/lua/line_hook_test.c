@@ -1,5 +1,5 @@
-/* tools/coverage/lua/line_hook_test.c
- *
+// tools/coverage/lua/line_hook_test.c
+/*
  * MODULE: Lua Line Hook Tests
  * DESCRIPTION:
  * A line the hook forgets is reported as never run. The interpreter answers from
@@ -127,20 +127,20 @@ static void begin(void)
 static void what_a_process_writes(void)
 {
 	begin();
-	ran("@src/a.lua", 3);
-	ran("@src/a.lua", 3);
-	ran("@src/a.lua", 1);
-	ran("@src/b.lua", 9);
-	ran("@src/a.lua", 7);
-	ran("@src/a.lua", 8);
-	called("@src/a.lua", 0);
-	called("@src/a.lua", 5);
-	called("@src/c.lua", 2);
+	ran("@lib/a.lua", 3);
+	ran("@lib/a.lua", 3);
+	ran("@lib/a.lua", 1);
+	ran("@lib/b.lua", 9);
+	ran("@lib/a.lua", 7);
+	ran("@lib/a.lua", 8);
+	called("@lib/a.lua", 0);
+	called("@lib/a.lua", 5);
+	called("@lib/c.lua", 2);
 	/* A text run by load has no file to be told of. */
 	ran("return 1", 1);
 	called("=stdin", 1);
 	/* The interpreter says -1 where it knows no line. */
-	ran("@src/b.lua", -1);
+	ran("@lib/b.lua", -1);
 	publish();
 	const char *text = published();
 	char first[8192];
@@ -148,9 +148,9 @@ static void what_a_process_writes(void)
 	snprintf(first, sizeof(first), INTERPRETER "\t%s\n", here);
 	free(here);
 	CHECK(strncmp(text, first, strlen(first)) == 0);
-	CHECK(strcmp(row_of(text, "src/a.lua"), "1,3,7,8\t0,5") == 0);
-	CHECK(strcmp(row_of(text, "src/b.lua"), "9\t") == 0);
-	CHECK(strcmp(row_of(text, "src/c.lua"), "\t2") == 0);
+	CHECK(strcmp(row_of(text, "lib/a.lua"), "1,3,7,8\t0,5") == 0);
+	CHECK(strcmp(row_of(text, "lib/b.lua"), "9\t") == 0);
+	CHECK(strcmp(row_of(text, "lib/c.lua"), "\t2") == 0);
 	int rows = 0;
 	for (const char *at = text; *at; ++at) rows += *at == '\n';
 	CHECK(rows == 4);

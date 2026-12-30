@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/exit_monitor_test.c
- *
+// apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/exit_monitor_test.c
+/*
  * MODULE: Process Exit Monitor Tests
  * DESCRIPTION:
  * The launcher learns that a program it owns has ended from one kernel event

@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/report_socket_test.c
- *
+// apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/report_socket_test.c
+/*
  * MODULE: Report Channel Identity Tests
  * DESCRIPTION:
  * The virtual keyboard's daemon reports to the application over a socket. Both

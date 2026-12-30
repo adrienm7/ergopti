@@ -1,5 +1,5 @@
-/* tools/test/support/c_cases.h
- *
+// tools/test/support/c_cases.h
+/*
  * MODULE: Cases of a C Test Program
  * DESCRIPTION:
  * What a C test program needs around its cases: a check that ends the program and

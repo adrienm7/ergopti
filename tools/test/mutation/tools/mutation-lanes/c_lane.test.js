@@ -68,13 +68,13 @@ int main(int argc, char **argv) {
 }
 `;
 const FILES = {
-	'src/a.c': SOURCE,
-	'src/other.c': 'int other(void) { return 3; }\n',
-	'tests/a_test.c': TESTS
+	'code/a.c': SOURCE,
+	'code/other.c': 'int other(void) { return 3; }\n',
+	'checks/a_test.c': TESTS
 };
 
 /** A lane over the planted sources; the body receives a mutant's judge. */
-async function withLane(body, { files = {}, program = {}, mutated = ['src/a.c'] } = {}) {
+async function withLane(body, { files = {}, program = {}, mutated = ['code/a.c'] } = {}) {
 	const planted = { ...FILES, ...files };
 	const made = repository(planted);
 	const root = copyTree(made.source, path.join(made.base, 'w0'));
@@ -83,8 +83,8 @@ async function withLane(body, { files = {}, program = {}, mutated = ['src/a.c'] 
 		{
 			name: 'sample',
 			host: 'native',
-			test: 'tests/a_test.c',
-			sources: ['src/a.c'],
+			test: 'checks/a_test.c',
+			sources: ['code/a.c'],
 			defines: [`FLAG="${flag}"`],
 			...program
 		}
@@ -94,7 +94,7 @@ async function withLane(body, { files = {}, program = {}, mutated = ['src/a.c'] 
 			tree: made.source,
 			files: Object.keys(planted),
 			roots: [root],
-			tests: (file) => file.startsWith('tests/'),
+			tests: (file) => file.startsWith('checks/'),
 			mutated,
 			programs,
 			minTimeoutMs: 2000,
@@ -103,9 +103,9 @@ async function withLane(body, { files = {}, program = {}, mutated = ['src/a.c'] 
 			}
 		});
 		try {
-			const source = planted['src/a.c'];
-			const mutants = listCMutants(source, 'src/a.c', made.source, () => ({
-				unit: 'src/a.c',
+			const source = planted['code/a.c'];
+			const mutants = listCMutants(source, 'code/a.c', made.source, () => ({
+				unit: 'code/a.c',
 				args: []
 			}));
 			const find = (line, original, replacement) => {
@@ -113,16 +113,16 @@ async function withLane(body, { files = {}, program = {}, mutated = ['src/a.c'] 
 					(m) => m.line === line && m.original === original && m.replacement === replacement
 				);
 				assert.ok(found, `${line}: ${original} => ${replacement}`);
-				return { ...found, file: 'src/a.c' };
+				return { ...found, file: 'code/a.c' };
 			};
 			const judge = async (mutant) => {
-				const file = path.join(root, 'src/a.c');
+				const file = path.join(root, 'code/a.c');
 				fs.writeFileSync(
 					file,
 					source.slice(0, mutant.start) + mutant.replacement + source.slice(mutant.end)
 				);
 				try {
-					return await lane.judge(0, lane.select(['src/a.c'], mutant), null, mutant);
+					return await lane.judge(0, lane.select(['code/a.c'], mutant), null, mutant);
 				} finally {
 					fs.writeFileSync(file, source);
 				}
@@ -140,13 +140,13 @@ const names = (ids) => ids.map((id) => id.split('#').at(-1)).sort();
 
 test("the cases reaching a line judge it; a constant is everybody's", { skip }, () =>
 	withLane(({ lane, find }) => {
-		const reached = (mutant) => names(lane.select(['src/a.c'], mutant));
+		const reached = (mutant) => names(lane.select(['code/a.c'], mutant));
 		assert.deepEqual(reached(find(2, '>', '>=')), ['over']);
 		assert.deepEqual(reached(find(7, '%', '*')), ['flaky', 'item']);
 		assert.deepEqual(reached(find(9, '1', '2')), []);
 		assert.deepEqual(reached(find(1, '3', '4')), ['flaky', 'item', 'over', 'spin']);
-		assert.match(lane.hashOf('tests/a_test.c#sample#over'), /^[0-9a-f]{16}$/);
-		assert.equal(lane.hashOf('tests/a_test.c#sample#gone'), undefined);
+		assert.match(lane.hashOf('checks/a_test.c#sample#over'), /^[0-9a-f]{16}$/);
+		assert.equal(lane.hashOf('checks/a_test.c#sample#gone'), undefined);
 	})
 );
 
@@ -154,8 +154,8 @@ test('a red case kills, a read past an end too, an endless loop runs out of time
 	withLane(async ({ find, judge }) => {
 		const killed = (name) => ({
 			state: 'killed',
-			tests: [`tests/a_test.c#sample#${name}`],
-			killer: { file: 'tests/a_test.c', test: name }
+			tests: [`checks/a_test.c#sample#${name}`],
+			killer: { file: 'checks/a_test.c', test: name }
 		});
 		assert.deepEqual(await judge(find(2, '>', '>=')), killed('over'));
 		// items[2 * 2] is outside: only the sanitizer can tell, whatever stands there.
@@ -185,18 +185,18 @@ test('what the compiler refuses is invalid', { skip }, () =>
 
 test('a program of other sources is not run; without any the lane stops', { skip }, async () => {
 	await assert.rejects(
-		withLane(() => {}, { mutated: ['src/other.c'] }),
+		withLane(() => {}, { mutated: ['code/other.c'] }),
 		/no program of the c lane compiles/
 	);
 });
 
 test('a case red without any mutant stops the lane', { skip }, async () => {
-	const files = { 'tests/a_test.c': TESTS.replace('over(4)', 'over(2)') };
+	const files = { 'checks/a_test.c': TESTS.replace('over(4)', 'over(2)') };
 	await assert.rejects(
 		withLane(() => {}, { files }),
 		/red without any mutant: .*#over/
 	);
-	const broken = { 'src/a.c': 'int over(int count) {' };
+	const broken = { 'code/a.c': 'int over(int count) {' };
 	await assert.rejects(
 		withLane(() => {}, { files: broken }),
 		/sample does not compile/

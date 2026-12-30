@@ -1,5 +1,5 @@
-/* packages/services/updater/tests/linux/unit/native/archive_publication_test.c
- *
+// packages/services/updater/tests/linux/unit/native/archive_publication_test.c
+/*
  * MODULE: Published Update Archive Tests
  * DESCRIPTION:
  * The downloaded update goes through this port before it replaces the

@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/windows/tests/unit/platform/native/tray_icon_edges_test.c
- *
+// apps/ergoptia/src/windows/tests/unit/platform/native/tray_icon_edges_test.c
+/*
  * MODULE: Edges of the Notification Icon Worker
  * DESCRIPTION:
  * The worker owns the icons handed to it and is the only one to talk to

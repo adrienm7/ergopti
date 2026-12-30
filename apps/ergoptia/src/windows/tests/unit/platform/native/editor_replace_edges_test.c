@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/windows/tests/unit/platform/native/editor_replace_edges_test.c
- *
+// apps/ergoptia/src/windows/tests/unit/platform/native/editor_replace_edges_test.c
+/*
  * MODULE: Edges of the Editor Replacement
  * DESCRIPTION:
  * The replacement writes in the user's document. The matrix beside the source

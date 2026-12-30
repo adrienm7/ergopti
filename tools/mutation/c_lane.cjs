@@ -29,7 +29,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
-const { argumentsOf, casesOf, compilation, PROGRAMS } = require('../test/lib/c_programs.cjs');
+const { argumentsOf, casesOf, compilation } = require('../test/lib/c_compilation.cjs');
+const { PROGRAMS } = require('../test/lib/c_programs.cjs');
 const { openSession, wineServer } = require('../test/lib/wine-host.cjs');
 const { temporaryFolder } = require('./sandbox.cjs');
 const { guarded, requireGuard } = require('./shell-lane.cjs');
@@ -37,6 +38,7 @@ const { guarded, requireGuard } = require('./shell-lane.cjs');
 const BASELINE_MS = 60000;
 const MIN_TIMEOUT_MS = 10000;
 const TIMEOUT_FACTOR = 10;
+const MOST_OUTPUT = 4000;
 // Endless allocation in several workers at once must not exhaust the machine.
 const SANITIZERS = {
 	ASAN_OPTIONS: 'hard_rss_limit_mb=1024:allocator_may_return_null=1:abort_on_error=0',
@@ -71,39 +73,21 @@ function compile(command, args, cwd) {
 	});
 }
 
-/** Runs one program to its end or its time limit; what it started ends with it. */
+/** Runs one program to its end or its time limit; the namespaces of a stopped one end with it. */
 function run(command, args, { cwd, env, timeoutMs }) {
+	const started = Date.now();
+	const limits = { timeout: timeoutMs, killSignal: 'SIGKILL' };
+	const child = spawn(command, args, { cwd, env, ...limits, stdio: ['ignore', 'pipe', 'pipe'] });
+	let output = '';
+	const keep = (text) => (output = (output + text).slice(-MOST_OUTPUT));
+	child.stdout.on('data', keep);
+	child.stderr.on('data', keep);
 	return new Promise((resolve, reject) => {
-		const started = Date.now();
-		const child = spawn(command, args, {
-			cwd,
-			env,
-			detached: true,
-			stdio: ['ignore', 'pipe', 'pipe']
-		});
-		let output = '';
-		for (const stream of [child.stdout, child.stderr])
-			stream.on('data', (text) => (output = (output + text).slice(-4000)));
-		let timedOut = false;
-		const stop = () => {
-			try {
-				process.kill(-child.pid, 'SIGKILL');
-			} catch (error) {
-				if (error.code !== 'ESRCH') throw error;
-			}
-		};
-		const timer = setTimeout(() => {
-			timedOut = true;
-			stop();
-		}, timeoutMs);
-		child.on('error', (error) => {
-			clearTimeout(timer);
-			reject(error);
-		});
+		child.on('error', reject);
+		// Not « close »: Wine's server keeps the pipes of the program that started it.
 		child.on('exit', (status) => {
-			clearTimeout(timer);
-			stop();
-			resolve({ status, timedOut, output, ms: Date.now() - started });
+			const ms = Date.now() - started;
+			resolve({ status, timedOut: status === null && ms >= timeoutMs, output, ms });
 		});
 	});
 }

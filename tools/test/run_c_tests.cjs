@@ -14,7 +14,7 @@
  * 2. A program another gate runs, or that needs what a gate may not ask for (a
  *    download, a package), is only run when it is named.
  *
- * USAGE: node tools/test/run_c_tests.cjs [<program>...]
+ * USAGE: npm run test:c -- [<program>...]
  * ==============================================================================
  */
 
@@ -25,7 +25,8 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
-const { argumentsOf, casesOf, compilation, PROGRAMS } = require('./lib/c_programs.cjs');
+const { argumentsOf, casesOf, compilation } = require('./lib/c_compilation.cjs');
+const { PROGRAMS } = require('./lib/c_programs.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 
 /** Runs a command and fails with what it said. */

@@ -1,5 +1,5 @@
-/* apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/listener_event_test.c
- *
+// apps/ergoptia/src/macos/launcher/Tests/CPOSIXCompatibilityTests/listener_event_test.c
+/*
  * MODULE: Listener Event Channel Tests
  * DESCRIPTION:
  * The program the launcher starts tells it, through a private socket, that its

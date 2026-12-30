@@ -1,2 +1,3 @@
-/* tools/test/support/darwin_portable/sys/event.h: see darwin.h. */
+// tools/test/support/darwin_portable/sys/event.h
+/* See darwin.h. */
 #include "../darwin.h"
