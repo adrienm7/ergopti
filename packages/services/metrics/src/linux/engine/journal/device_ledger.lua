@@ -100,6 +100,13 @@ function M.resolve(hostname, metrics_dir)
 				.. require("metrics.engine.journal.sqlite_command").escape_literal(id) .. "';")
 			return rows ~= nil and rows[1] ~= nil and rows[1] ~= "0"
 		end,
+		-- The first one: rows are never moved from one device to another
+		recorded_id = function(signature)
+			local rows = _store.query_rows("SELECT device_id FROM devices WHERE os='linux' AND host_signature='"
+				.. require("metrics.engine.journal.sqlite_command").escape_literal(signature)
+				.. "' ORDER BY created_at, device_id LIMIT 1;")
+			return rows and rows[1]
+		end,
 		random_bytes = function(count)
 			local handle = io.open("/dev/urandom", "rb")
 			if not handle then return nil end
