@@ -71,12 +71,15 @@ _FRR_ResumesInTheSuccessor() {
 		Assert(!FileExist(Dir . "\" . Spec["files"]["done"]), "the run is suspended, not closed")
 
 		Second := _FRR_Session(Spec, Steps, Folder, 222, Runners, () => false, () => 1234)
+		Since := A_TickCount
 		Second.Start()
 		Assert(_FRR_WaitFor(Dir . "\" . Spec["files"]["done"]), "the successor resumes the run to its end")
 		Reload := JsonParse(FSReadUtf8Exact(Dir . "\02_driver_reload.json"))
 		AssertEqual("pass", Reload["verdict"], "a measured reload passes")
 		AssertEqual("reload", Reload["kind"])
-		AssertEqual(1234, Reload["elapsed_ms"], "the step names the reload's duration")
+		; The step ends a moment after it resumes: the clock may tick in between.
+		AssertTrue(Reload["elapsed_ms"] >= 1234 && Reload["elapsed_ms"] <= 1234 + TickElapsed(Since),
+			"the step names the reload's duration: " . Reload["elapsed_ms"])
 		AssertEqual("reloaded", Reload["codes"][1])
 		AssertEqual("pass", JsonParse(FSReadUtf8Exact(Dir . "\03_last.json"))["verdict"], "the next step runs")
 		DoneText := FSReadUtf8Exact(Dir . "\" . Spec["files"]["done"])
