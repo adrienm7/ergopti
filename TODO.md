@@ -518,6 +518,9 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
       a lock or a sleep releases a home row modifier; macOS starts without remapping
       when the keyboard engine does not load.
 - [ ] **Coverage at 100 %,** with the same orchestrator.
+  - [ ] **The Windows tray, seen and not repaired** ([page](docs/plans/mutation-lots/menu-windows-tray-clipboard.md)):
+        `TrayMenuStyle_Init` lets an unreadable high-contrast state stop the start of the application, while
+        `TrayMenuStyle_ApplyTheme` logs it and keeps the look. The start must do the same.
   - [ ] **Then mutation again:** a file outside every lot or changed for the coverage gets its verdict
         (`run.cjs --file=<glob>`), and a listed equivalent on a line no test ran is judged again with the new test.
   - [ ] **The phones, before 2.0: what outlives the move to Rust only** (maintainer, 30 December). Write a missing case of

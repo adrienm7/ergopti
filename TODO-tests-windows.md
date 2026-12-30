@@ -534,7 +534,8 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: metrics_export_purge --> Metrics export and purge (`KL_RunMetricsMaintenance`): only source contracts check that path.
 - [ ] <!-- field-point: wpm_tray_readout --> WPM notification-area readout: tick Metrics > « WPM in menu bar », type: a second icon shows the number (source
       color after a hotstring, neutral otherwise), hides when typing stops and on pause; restart Explorer: it comes
-      back; quit: it leaves; at 125 % and 200 % the number stays legible.
+      back; quit: it leaves, and so does the icon of Ergopti; at 100, 125, 150 and 200 %, on a light and on a dark
+      taskbar, the number stays sharp and centered.
 - [ ] <!-- field-point: wpm_widget_position --> WPM widget: drag it, restart, and check it comes back where it was (the old split position keys are no longer
       read, so it starts once at its default).
 - [ ] <!-- field-point: typing_widget_bursts --> Typing-speed widget bursts (TWD-2, 2026-11-16): with the widget on, type a sentence in Notepad: it shows; an
