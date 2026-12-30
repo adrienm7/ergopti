@@ -29,6 +29,9 @@ const converted = (body) => {
 	return text.slice(HEAD.length);
 };
 
+/** A text as a pattern of itself. */
+const exactly = (text) => new RegExp(text.replace(/[\\^$.*+?()[\]{}|]/g, String.raw`\$&`));
+
 test('a join of the root is an absolute read, and the loads it was the last to use go', () => {
 	assert.equal(
 		converted(`${PATH}${READER}${ROOT}f(path.join(ROOT, 'kit/test/x.cjs'));\n`),
@@ -55,7 +58,7 @@ test('the parts after the folder follow it, and a resolve keeps those that may r
 	);
 	assert.match(
 		converted(`${PATH}${READER}${ROOT}f(path.resolve(ROOT, 'kit/test/x', name));\n`),
-		/f\(path\.resolve\(ROOT, P\.expand\('\{tools\.test\}\/x'\), name\)\);/
+		exactly("f(path.resolve(ROOT, P.expand('{tools.test}/x'), name));")
 	);
 });
 
@@ -74,7 +77,7 @@ test('a root a function may replace, or another folder, is no root', () => {
 	])
 		assert.match(
 			converted(PATH + READER + body),
-			/path\.join\(ROOT, P\.expand\('\{tools\.test\}\/x'\)\)/,
+			exactly("path.join(ROOT, P.expand('{tools.test}/x'))"),
 			body
 		);
 });
@@ -82,7 +85,9 @@ test('a root a function may replace, or another folder, is no root', () => {
 test('a source that only joined the root loads the absolute read alone', () => {
 	assert.match(
 		converted(`${PATH}${ROOT}f(path.join(ROOT, 'kit/test/x'));\n`),
-		/^const \{ abs: repoAbs \} = require\('[^']+'\);\nf\(repoAbs\('tools\.test', 'x'\)\);\n$/
+		new RegExp(
+			String.raw`^const \{ abs: repoAbs \} = require\('[^']+'\);\n${exactly("f(repoAbs('tools.test', 'x'));").source}\n$`
+		)
 	);
 });
 
@@ -90,7 +95,9 @@ test('the root is taken with the other members of the reader', () => {
 	const uses = "f(ROOT, path.join(ROOT, 'kit/test/x'));\n";
 	assert.match(
 		converted(`${PATH}${ROOT}${uses}`),
-		/^const \{ REPO_ROOT: ROOT, abs: repoAbs \} = require\('[^']+'\);\nf\(ROOT, repoAbs\('tools\.test', 'x'\)\);\n$/
+		new RegExp(
+			String.raw`^const \{ REPO_ROOT: ROOT, abs: repoAbs \} = require\('[^']+'\);\n${exactly("f(ROOT, repoAbs('tools.test', 'x'));").source}\n$`
+		)
 	);
 	assert.match(
 		converted(`${PATH}/** Documented. */\n${ROOT}${uses}`),

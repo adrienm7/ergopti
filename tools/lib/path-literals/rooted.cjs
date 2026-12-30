@@ -33,24 +33,24 @@ function useCount(nodes, name) {
 	return count;
 }
 
+/** Whether a name stands where its parent binds it, by the kind of the parent. */
+const BINDS = {
+	VariableDeclarator: (parent, node) => parent.id === node,
+	AssignmentPattern: (parent, node) => parent.left === node,
+	AssignmentExpression: (parent, node) => parent.left === node,
+	ObjectProperty: (parent, node, above) => parent.value === node && above.type === 'ObjectPattern'
+};
+const isParameter = (parent, node) => /Function/.test(parent.type) && parent.params.includes(node);
+const ALWAYS_BINDS = /^(?:Import\w*Specifier|ArrayPattern|RestElement|CatchClause)$/;
+
 /** How often a tree binds a name: declarations, parameters and patterns. */
 function bindingCount(nodes, name) {
-	let count = 0;
-	for (const { node, parents } of nodes) {
-		if (node.type !== 'Identifier' || node.name !== name) continue;
+	return nodes.filter(({ node, parents }) => {
+		if (node.type !== 'Identifier' || node.name !== name) return false;
 		const parent = parents.at(-1);
-		const isBound =
-			(parent.type === 'VariableDeclarator' && parent.id === node) ||
-			(/Function/.test(parent.type) && parent.params.includes(node)) ||
-			/^(?:Import\w*Specifier|ArrayPattern|RestElement|CatchClause)$/.test(parent.type) ||
-			(parent.type === 'AssignmentPattern' && parent.left === node) ||
-			(parent.type === 'ObjectProperty' &&
-				parent.value === node &&
-				parents.at(-2).type === 'ObjectPattern') ||
-			(parent.type === 'AssignmentExpression' && parent.left === node);
-		if (isBound) count++;
-	}
-	return count;
+		if (ALWAYS_BINDS.test(parent.type) || isParameter(parent, node)) return true;
+		return BINDS[parent.type]?.(parent, node, parents.at(-2)) ?? false;
+	}).length;
 }
 
 /** How a source loads the reader. */
@@ -138,6 +138,22 @@ function joinEdits(nodes, text, roots, abs) {
 	);
 }
 
+/** The one declaration or import of a top statement that has no other, or undefined. */
+function soleBinding({ node, parents }) {
+	if (parents.at(-1)?.type !== 'Program' || node.type.startsWith('Export')) return undefined;
+	const bindings = node.declarations ?? node.specifiers ?? [];
+	return bindings.length === 1 ? bindings[0] : undefined;
+}
+
+/** The edit that takes the members nothing uses any more out of a load of the reader. */
+function memberEdits({ id, init }, isLeft, text) {
+	if (id.type !== 'ObjectPattern' || !READER.test(text.slice(init.start, init.end))) return [];
+	const kept = id.properties.filter(({ value }) => !isLeft(value.name));
+	if (!kept.length || kept.length === id.properties.length) return [];
+	const members = kept.map(({ start, end }) => text.slice(start, end)).join(', ');
+	return [{ start: id.start, end: id.end, text: `{ ${members} }` }];
+}
+
 /**
  * The edits that remove what the shortened joins were the last to use: the root, the path
  * module, the expansion. A name is loaded, so one use left is its own declaration.
@@ -145,23 +161,14 @@ function joinEdits(nodes, text, roots, abs) {
 function unusedEdits(before, after, names, text) {
 	const isLeft = (name) => useCount(before, name) !== 1 && useCount(after, name) === 1;
 	const edits = [];
-	for (const { node, parents } of after) {
-		if (parents.at(-1)?.type !== 'Program') continue;
-		const [only, ...others] = node.declarations ?? node.specifiers ?? [];
-		if (!only || others.length || node.type.startsWith('Export')) continue;
+	for (const each of after) {
+		const only = soleBinding(each);
+		if (!only) continue;
 		const bound = only.id ?? only.local;
-		const lineEnd = text.indexOf('\n', node.end) + 1;
-		if (bound.type === 'Identifier') {
-			if (names.includes(bound.name) && isLeft(bound.name))
-				edits.push({ start: startOf(node, text), end: lineEnd, text: '' });
-			continue;
-		}
-		if (bound.type !== 'ObjectPattern' || !READER.test(text.slice(only.init.start, only.init.end)))
-			continue;
-		const kept = bound.properties.filter(({ value }) => !isLeft(value.name));
-		if (kept.length && kept.length < bound.properties.length) {
-			const members = kept.map(({ start, end }) => text.slice(start, end)).join(', ');
-			edits.push({ start: bound.start, end: bound.end, text: `{ ${members} }` });
+		if (bound.type !== 'Identifier') edits.push(...memberEdits(only, isLeft, text));
+		else if (names.includes(bound.name) && isLeft(bound.name)) {
+			const lineEnd = text.indexOf('\n', each.node.end) + 1;
+			edits.push({ start: startOf(each.node, text), end: lineEnd, text: '' });
 		}
 	}
 	return edits;
