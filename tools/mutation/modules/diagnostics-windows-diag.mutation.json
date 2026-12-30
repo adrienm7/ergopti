@@ -4795,14 +4795,6 @@
 			"original": "100",
 			"replacement": "101",
 			"reason": "a rank past the last value is brought back to it"
-		},
-		{
-			"file": "{ergoptia.windows}/diagnostics/engine/field_run/input_probe.ahk",
-			"source": "if !_IP_TargetOwnerCurrent(Owner) || Owner.Gui != Target[\"gui\"] || Owner.Edit != Target[\"edit\"]",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "the same comparison is made again after the focus was read, and refuses the same window"
 		}
 	]
 }
