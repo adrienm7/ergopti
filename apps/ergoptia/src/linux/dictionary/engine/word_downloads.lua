@@ -19,9 +19,6 @@ local WordFiles = require("dictionary.engine.word_files")
 local LOG = "dictionary.word_downloads"
 local OWNER = "dictionary.word_files"
 
---- The kind of a failure that no computer without a network can avoid (managed_network.json).
-local OFFLINE = "offline"
-
 --- Calls done once, whichever of its callers comes first.
 local function once(done)
 	local called = false
@@ -45,8 +42,7 @@ local function fetch(timeout_ms)
 	local contract = NetworkFailure.canonical_loader(function(rel) return require("core.fs.engine.paths").shared(rel) end,
 		FileSystem.read)
 	local function is_offline(receipt)
-		local report = NetworkFailure.report(contract, receipt, Logger, LOG, "word files")
-		return report ~= nil and report.kind == OFFLINE
+		return NetworkFailure.is_offline(contract, receipt, Logger, LOG, "word files")
 	end
 	return function(url, path, bytes, done)
 		done = once(done)
