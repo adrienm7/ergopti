@@ -12,6 +12,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const { test } = require('node:test');
 const { LANGUAGES, listEmoji, searchEmoji } = require('../../../src/node/index.js');
 
@@ -44,4 +45,23 @@ test('every word must match, and nothing matches nothing', () => {
 	assert.deepEqual(searchEmoji('drapeau xqztk'), []);
 	assert.deepEqual(searchEmoji('  '), []);
 	assert.equal(searchEmoji('a', 3).length, 3);
+});
+
+test('a list and its words of different lengths are refused, never matched one off', (t) => {
+	const module = require.resolve('../../../src/node/index.js');
+	const kept = require.cache[module];
+	t.after(() => (require.cache[module] = kept));
+	const read = fs.readFileSync;
+	const reopened = (last) => {
+		delete require.cache[module];
+		t.mock.method(fs, 'readFileSync', (file, ...rest) => {
+			const text = read(file, ...rest);
+			return String(file).endsWith('words.txt') ? last(text) : text;
+		});
+		return require(module);
+	};
+	const short = reopened((text) => text.trimEnd().split('\n').slice(0, -1).join('\n'));
+	assert.throws(() => short.listEmoji(), /differ in number/);
+	const long = reopened((text) => `${text.trimEnd()}\nextra\n`);
+	assert.throws(() => long.searchEmoji('extra'), /differ in number/);
 });

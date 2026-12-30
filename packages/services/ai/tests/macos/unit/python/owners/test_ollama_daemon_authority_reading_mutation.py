@@ -235,7 +235,9 @@ class Reading(Fixture):
             return reading(*arguments)
 
         def named(*arguments, **options):
-            events.append("stat")
+            # Before Python 3.13, the paths of the standard library call it as well.
+            if options.get("follow_symlinks") is False:
+                events.append("stat")
             return naming(*arguments, **options)
 
         with (

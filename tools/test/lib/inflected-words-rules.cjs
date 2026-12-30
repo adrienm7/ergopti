@@ -45,6 +45,46 @@ const RULES = {
 	one_spelling: { pairs: [['ß', 'ss']], ratio: 3 }
 };
 
+/** Checks the choice between two spellings where the usual one is not the first. */
+function checkSpellings() {
+	const german = inflectedWords(
+		{ sentences: '', subtitles: 'muss 90\nmuß 1\nmesse 5\n', words: 'muss\nmuß\nmesse' },
+		{ min_sentences: 1, one_spelling: RULES.one_spelling },
+		normalize
+	);
+	assert.deepEqual([...german.keys()], ['muss', 'messe'], 'the spelling people write stays');
+
+	const adjectives = inflectedWords(
+		{ sentences: 'Das ist russischer Tee.', subtitles: 'tee 1\n', words: 'russischer\nTee' },
+		{ min_sentences: 9, adjectives: RULES.adjectives },
+		normalize
+	);
+	assert.deepEqual(
+		[...adjectives.keys()],
+		['russischer', 'tee', 'russische'],
+		'one ending a text has gives the others'
+	);
+
+	const accents = { unlisted: 2, listed: 3, common: 100 };
+	const spanish = inflectedWords(
+		{
+			forms: [
+				'comentar\tcomento\tV;IND;PRS;1;SG',
+				'comentar\tcomento\tN',
+				'comentar\tcomentó\tV;IND;PST;3;SG'
+			].join('\n'),
+			sentences: 'Él comentó.\nElla comentó.\nComentó más.\nSé.\nSè. Sè.\nCampaña, campaña.',
+			subtitles: 'comento 5\ncomentó 5\nse 50\nsé 9\nsè 1\ncampana 2\ncampaña 9\n',
+			words: 'se\nsé\nsè\ncampana\ncampaña'
+		},
+		{ min_sentences: 9, bare_ratio: accents },
+		normalize
+	);
+	assert.ok(spanish.has('comento'), 'what a person says of themselves stays');
+	assert.ok(!spanish.has('se'), 'the accented spelling the sentences use most judges');
+	assert.ok(spanish.has('campana'), '« ñ » is a letter of its own');
+}
+
 const texts = { forms: FORMS, sentences: SENTENCES, subtitles: SUBTITLES };
 /** Checks every rule. */
 function checkInflectedWords() {
@@ -98,6 +138,7 @@ function checkInflectedWords() {
 	assert.ok(italian.has('barca') && !italian.has('zattera'), 'or only when a text has it');
 	assert.ok(italian.has('ciao'), 'a word of the subtitles alone is known');
 
+	checkSpellings();
 	const plain = inflectedWords(texts, { min_sentences: 1 }, normalize);
 	assert.ok(
 		plain.has('gross') && plain.has('lobest') && plain.has('tippfeler'),

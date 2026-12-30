@@ -619,6 +619,13 @@ const STEP_CONDITIONS = [
 		owner.condition
 	]),
 	...MACOS_NATIVE_STEP_CONDITIONS,
+	// The only two lots whose checks start run-python-tests.cjs.
+	[
+		COMMON_BOX,
+		'shared-validation',
+		'Install the packages the Python tests import',
+		`steps.common-lot.outputs.suite == 'js' && contains(fromJSON('["release-ci", "test-infrastructure"]'), steps.common-lot.outputs.feature)`
+	],
 	[COMMON_BOX, 'shared-validation', TIMINGS_STEP.name, TIMINGS_STEP.condition],
 	[
 		WINDOWS_BOX,

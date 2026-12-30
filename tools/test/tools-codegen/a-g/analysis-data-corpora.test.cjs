@@ -218,6 +218,13 @@ test('counts without line breaks carry no break or scorer table', () => {
 	assert.equal(Object.hasOwn(tables, 'analysers'), false);
 });
 
+test('a text the engine finds no word in declares no words', () => {
+	const engine = { ...fakeEngine(false), wordsFromText: () => null };
+	const { tables } = codegen({ files: FILES }).countCorpus(engine, fakeScores(), corpus());
+	assert.equal(Object.hasOwn(tables, 'words'), false);
+	assert.equal(tables.chars.c, 3);
+});
+
 test('a word list and a count table are counted by their own readers', () => {
 	const api = codegen({
 		files: { ...FILES, [abs('fr/t.json')]: JSON.stringify(countTable()) }

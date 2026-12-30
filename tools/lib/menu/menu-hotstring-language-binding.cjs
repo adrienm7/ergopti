@@ -268,7 +268,7 @@ function bindings(source, extension, name) {
 		if (tokens[i + 1]?.value === (extension === '.ahk' ? ':=' : '=')) found.push(i);
 		else if (extension === '.lua' && ['local', ','].includes(tokens[i - 1]?.value)) {
 			let start = i - 1;
-			while (start > 0 && (tokens[start].value === ',' || tokens[start].kind === 'identifier')) {
+			while (start >= 0 && (tokens[start].value === ',' || tokens[start].kind === 'identifier')) {
 				if (tokens[start].value === 'local') {
 					found.push(i);
 					break;

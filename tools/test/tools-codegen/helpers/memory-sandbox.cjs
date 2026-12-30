@@ -108,7 +108,7 @@ class ExitSignal extends Error {
  * @param {string[]} [options.argv] Command line arguments.
  * @param {boolean} [options.main] Run it as the entry point.
  * @returns {{exports: object, internals: object, writes: Map<string, string>,
- *   logs: string[], errors: string[], exit: (number|null)}}
+ *   logs: string[], errors: string[], exit: (number|null), process: object}}
  */
 function load(name, options = {}) {
 	const filename = path.join(CODEGEN, name);
@@ -148,9 +148,10 @@ function load(name, options = {}) {
 	const run = vm.compileFunction(
 		source,
 		['exports', 'require', 'module', '__filename', '__dirname', 'process', 'console'],
-		{ filename }
+		// A script may import a package that only comes as an ES module.
+		{ filename, importModuleDynamically: vm.constants.USE_MAIN_CONTEXT_DEFAULT_LOADER }
 	);
-	const result = { writes, logs, errors, exit: null, internals: {} };
+	const result = { writes, logs, errors, exit: null, internals: {}, process: fakeProcess };
 	try {
 		result.internals = run(
 			module_.exports,
@@ -169,4 +170,17 @@ function load(name, options = {}) {
 	return result;
 }
 
-module.exports = { ROOT, load };
+/**
+ * Waits for what a command writes or says after its first await.
+ * @param {() => boolean} done Whether it has happened.
+ * @throws {Error} When it never does.
+ */
+async function until(done) {
+	const deadline = Date.now() + 60_000;
+	while (!done()) {
+		if (Date.now() > deadline) throw new Error('the command never finished');
+		await new Promise((resolve) => setImmediate(resolve));
+	}
+}
+
+module.exports = { ROOT, load, until };

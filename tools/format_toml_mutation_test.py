@@ -133,10 +133,14 @@ class Headers(unittest.TestCase):
 
 
 class Structure(unittest.TestCase):
+    def test_a_line_that_is_no_entry_is_refused_by_its_number(self):
+        with self.assertRaisesRegex(ValueError, "^line 3 is no key and value: empty =$"):
+            owner.parse_toml_structure("[s]\nk = 1\n empty = \n")
+
     def test_parsing_keeps_root_sections_arrays_and_repeats(self):
         content = BOM + (
             "\n\n# c = 1\n  top = 'a = b'  \n"
-            "[s]\n k = 1 \n# x = 2\nnoise\nempty =\n"
+            "[s]\n k = 1 \n# x = 2\nnoise\n"
             "[[arr]]\nn = 1\n"
             "[s]\nj = 2\n"
             "[[arr]]\nn = 2\n"

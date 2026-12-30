@@ -84,6 +84,18 @@ for (const [before, after, reason] of [
 assert.deepEqual(breakingChanges(declare(DRAW, { './x.css': './x.css' }), declare(DRAW)), [
 	'the entry ./x.css is gone'
 ]);
+// A typed entry that is gone is told once, and one that lost its types loses every name.
+assert.deepEqual(
+	breakingChanges(declare(DRAW, { './more': { types: './index.d.ts' } }), declare(DRAW)),
+	['the entry ./more is gone']
+);
+assert.deepEqual(
+	breakingChanges(declare(DRAW), { ...declare(DRAW), exports: { '.': './index.js' } }),
+	['. draw is gone']
+);
+const absent = declare(DRAW);
+fs.rmSync(path.join(absent.folder, 'index.d.ts'));
+assert.throws(() => breakingChanges(absent, declare(DRAW)), /index\.d\.ts declares no module/);
 
 for (const [text, places] of [
 	[DRAW, []],

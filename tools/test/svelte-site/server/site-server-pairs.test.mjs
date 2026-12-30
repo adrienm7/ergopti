@@ -290,10 +290,12 @@ test('a fact without a value, a layout without a license and a second file', asy
 	given.content.layouts.unshift({ id: 'another', name: 'Another' });
 	delete given.content.layouts[1].licence;
 	given.catalogue.layouts.ours.facts.homepage = null;
+	delete given.content.layouts[1].about;
 	const { pairPage } = await loadPairs(given);
 	const [ours] = pairPage('en', 'ours-vs-other').layouts;
 	assert.equal(ours.name, NAME);
 	assert.equal(ours.homepage, null);
+	assert.equal(ours.about, null);
 	assert.equal(ours.author, '');
 });
 
