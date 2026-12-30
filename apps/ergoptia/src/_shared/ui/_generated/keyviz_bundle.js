@@ -3379,6 +3379,10 @@ var KEYVIZ = (function(exports) {
 		layer: "all",
 		deadKey: null
 	});
+	const BASE_LAYER_STATE = Object.freeze({
+		layer: "base",
+		deadKey: null
+	});
 	const COMBINING = Object.freeze([
 		"caps",
 		"shift",
@@ -3392,7 +3396,6 @@ var KEYVIZ = (function(exports) {
 		return layer.split("_").filter((part) => COMBINING.includes(part));
 	}
 	function layerOf(modifiers) {
-		if (modifiers.length === 0) return "all";
 		return MODIFIERS.filter((modifier) => modifiers.includes(modifier)).join("_");
 	}
 	function layerStateAvailable(model, state, overlays = {}) {
@@ -3401,12 +3404,18 @@ var KEYVIZ = (function(exports) {
 		if (state.layer === "layer" || Object.prototype.hasOwnProperty.call(overlays, state.layer)) return state.deadKey === null && Object.prototype.hasOwnProperty.call(overlays, state.layer);
 		return Object.prototype.hasOwnProperty.call(model.combinations, state.layer);
 	}
+	function escaped(state, released) {
+		if (state.deadKey === null && state.layer === "all") return state;
+		return state.deadKey === null && state.layer === "base" ? INITIAL_LAYER_STATE : released;
+	}
 	function nextLayerState(model, state, action, overlays = {}) {
+		const fromBase = state.layer === "base" || state.view === "base";
+		const released = fromBase ? BASE_LAYER_STATE : INITIAL_LAYER_STATE;
 		let next;
 		if (action.select) next = action.select;
-		else if (action.escape) next = state.deadKey !== null || state.layer !== "all" ? INITIAL_LAYER_STATE : state;
-		else if (action.deadKey !== void 0) next = state.deadKey === action.deadKey ? INITIAL_LAYER_STATE : {
-			layer: "all",
+		else if (action.escape) next = escaped(state, released);
+		else if (action.deadKey !== void 0) next = state.deadKey === action.deadKey ? released : {
+			...released,
 			deadKey: action.deadKey
 		};
 		else if (action.modifier !== void 0) {
@@ -3421,18 +3430,14 @@ var KEYVIZ = (function(exports) {
 				modifiers = on ? [...kept, modifier] : kept;
 			}
 			const deadKey = modifier === "shift" ? state.deadKey : null;
-			if (!(state.layer === "base" || state.view === "base")) next = {
-				layer: layerOf(modifiers),
-				deadKey
-			};
-			else if (modifiers.length === 0) next = {
-				layer: "base",
+			if (modifiers.length === 0) next = {
+				...released,
 				deadKey
 			};
 			else next = {
 				layer: layerOf(modifiers),
 				deadKey,
-				view: "base"
+				...fromBase ? { view: "base" } : {}
 			};
 		} else throw new Error("keyviz: unknown layer action");
 		return layerStateAvailable(model, next, overlays) ? next : state;
@@ -3518,6 +3523,21 @@ var KEYVIZ = (function(exports) {
 			}
 		});
 		return choices;
+	}
+	// packages/layout/keyviz/src/common/openers.js
+	function openers(model, deadKey, slots) {
+		const starting = Object.entries(deadKey === null ? {} : model.keys).flatMap(([code, cells]) => {
+			const layers = Object.keys(cells).filter((layer) => cells[layer].state === deadKey);
+			return layers.length === 0 ? [] : [{
+				code,
+				cells,
+				layers
+			}];
+		});
+		const shown = slots.map(({ layer }) => layer);
+		const seen = starting.filter(({ layers }) => layers.some((layer) => shown.includes(layer)));
+		if (seen.length > 0) return new Map(seen.map(({ code, cells }) => [code, cells]));
+		return new Map(starting.map(({ code, cells, layers }) => [code, { [shown[0]]: cells[layers[0]] }]));
 	}
 	// packages/layout/keyviz/src/common/view_model.js
 	const SLOTS = Object.freeze([
@@ -3649,6 +3669,7 @@ var KEYVIZ = (function(exports) {
 		for (const group of ["remap", "keys"]) for (const id of Object.keys(options[group] ?? {})) if (!ids.has(id)) throw new Error(`keyviz: ${group} names key « ${id} », not in ${geometry.id}`);
 		for (const [id, custom] of Object.entries(options.keys ?? {})) checkCustomKey(id, custom);
 		const slots = slotLayers(model, options);
+		const starts = openers(model, deadKey, slots);
 		const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
 		const name = options.name ?? model.name;
 		const hasCommand = geometry.keys.some((key) => key.legend === "command");
@@ -3682,10 +3703,9 @@ var KEYVIZ = (function(exports) {
 				badge: custom.badge ?? null,
 				tooltip: custom.tooltip ?? null
 			};
-			const normal = source !== void 0 ? model.keys[source] : void 0;
-			const opensActive = deadKey !== null && normal && Object.values(normal).some((cell) => cell.state === deadKey);
-			const row = source !== void 0 ? opensActive ? normal : cells[source] : void 0;
-			if (opensActive) view.classes.push("keyviz-dead-open");
+			const opener = starts.get(source);
+			const row = opener ?? cells[source];
+			if (opener) view.classes.push("keyviz-dead-open");
 			const overlay = options.overlay?.keys?.[source];
 			if (options.overlay && overlay) {
 				view.legends.push({
@@ -3956,11 +3976,11 @@ var KEYVIZ = (function(exports) {
 	});
 	const CLASSIC_DRAWING = Object.freeze({ radius: .064 });
 	const CLASSIC_LINE_SHIFT = .04;
-	const DEAD_HATCH = Object.freeze({
-		step: .1,
-		width: .03,
+	const DEAD_STRIPES = Object.freeze({
+		step: .3,
 		fade: .06
 	});
+	const STRIPE_WIDTH = DEAD_STRIPES.step / 2 / Math.SQRT2;
 	const DEAD_SPLIT = Object.freeze({
 		classic: .484,
 		contrast: .5
@@ -4145,9 +4165,9 @@ var KEYVIZ = (function(exports) {
 		if (upper && lower) return "whole";
 		return upper ? "upper" : lower ? "lower" : null;
 	}
-	function hatchLines(width, height, step) {
+	function stripeLines(width, height, step) {
 		const parts = [];
-		for (let start = -height; start < width; start += step) parts.push(`M ${n(start)} ${n(height)} L ${n(start + height)} 0`);
+		for (let start = -height; start < width + step; start += step) parts.push(`M ${n(start)} ${n(height)} L ${n(start + height)} 0`);
 		return parts.join(" ");
 	}
 	function unmarked(text) {
@@ -4271,16 +4291,15 @@ var KEYVIZ = (function(exports) {
 		let mark = "";
 		if (hatched) {
 			const clip = escapeXml(`${drawing.id}-dead-${key.id}`);
-			const lines = `<path class="keyviz-dead-hatch" stroke-width="${n(DEAD_HATCH.width * unit)}" d="${hatchLines(width, height, DEAD_HATCH.step * unit)}"/>`;
-			const live = (maskUrl) => classic ? `<rect class="keyviz-dead-live" width="${n(width)}" height="${n(height)}"${maskUrl}/>` : "";
+			const lines = `<path class="keyviz-dead-hatch" stroke-width="${n(STRIPE_WIDTH * unit)}" d="${stripeLines(width, height, DEAD_STRIPES.step * unit)}"/>`;
 			mark = `<clipPath id="${clip}">${outline("keyviz-dead-clip", scaled(0, 0))}</clipPath>`;
 			if (hatched === "whole") mark += `<g clip-path="url(#${clip})">${lines}</g>`;
 			else {
 				const split = DEAD_SPLIT[drawing.look] * height;
-				const fade = DEAD_HATCH.fade * unit;
+				const fade = DEAD_STRIPES.fade * unit;
 				const band = (id, from) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(split - fade)}" x2="0" y2="${n(split + fade)}"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${from === "#ffffff" ? "#000000" : "#ffffff"}"/></linearGradient><mask id="${id}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${n(width)}" height="${n(height)}"><rect width="${n(width)}" height="${n(height)}" fill="url(#${id})"/></mask>`;
 				const upper = hatched === "upper";
-				mark += band(`${clip}-hatch`, upper ? "#ffffff" : "#000000") + (classic ? band(`${clip}-live`, upper ? "#000000" : "#ffffff") : "") + `<g clip-path="url(#${clip})">${live(` mask="url(#${clip}-live-mask)"`)}<g mask="url(#${clip}-hatch-mask)">${lines}</g></g>`;
+				mark += band(`${clip}-hatch`, upper ? "#ffffff" : "#000000") + `<g clip-path="url(#${clip})"><g mask="url(#${clip}-hatch-mask)">${lines}</g></g>`;
 			}
 		}
 		const surfaceX = inset.side * unit;
@@ -4469,7 +4488,7 @@ var KEYVIZ = (function(exports) {
 			});
 			parts.push(`<div class="keyviz-legend-item"><span class="keyviz-legend-cap">${cells.join("")}</span><span>${escapeXml(labels.legendSlots)}</span></div>`);
 		}
-		if (view.keys.some((key) => key.deadState)) parts.push(`<div class="keyviz-legend-item">${swatch(["keyviz-dead", "keyviz-dead-hatched"], "<path class=\"keyviz-dead-hatch\" d=\"M 1 13 L 13 1 M 1 23 L 23 1 M 11 23 L 23 11\"/>")}<span>${escapeXml(labels.legendDead)}</span></div>`);
+		if (view.keys.some((key) => key.deadState)) parts.push(`<div class="keyviz-legend-item">${swatch(["keyviz-dead", "keyviz-dead-hatched"], "<path class=\"keyviz-dead-hatch\" stroke-width=\"3.5\" d=\"M 3 11 L 11 3 M 3 21 L 21 3 M 13 21 L 21 13\"/>")}<span>${escapeXml(labels.legendDead)}</span></div>`);
 		if (view.keys.some((key) => key.classes.includes("keyviz-blank"))) parts.push(`<div class="keyviz-legend-item">${swatch(["keyviz-blank"])}<span>${escapeXml(labels.legendEmpty)}</span></div>`);
 		const marks = new Set();
 		for (const key of view.keys) for (const entry of key.legends) if (entry.kind === "text" && Array.from(entry.text).length > 1) {
@@ -4796,6 +4815,7 @@ var KEYVIZ = (function(exports) {
 		const width = ({ kind, text }) => kind === "caption" ? captionWidth(text) : null;
 		const currentLook = () => checkLook(state.look ?? LOOKS[0]);
 		const overlays = () => state.overlays ?? {};
+		const still = () => state.layerKeys === false && !state.onKey && !state.onMove;
 		function drawOptions() {
 			const { layer, deadKey } = state.layerState;
 			const look = currentLook();
@@ -4803,6 +4823,10 @@ var KEYVIZ = (function(exports) {
 			const options = {
 				...state.options,
 				keys
+			};
+			if (still()) options.labels = {
+				...options.labels,
+				instructions: ""
 			};
 			if (controlled() || layer === "all" && deadKey === null) return {
 				...options,
@@ -4851,18 +4875,21 @@ var KEYVIZ = (function(exports) {
 			root.dataset.look = look;
 			if (typeof state.onMove === "function") root.dataset.movable = "true";
 			else delete root.dataset.movable;
+			const keyRole = still() ? "img" : "button";
 			drawKeys(renderSvgParts(view, {
 				focusId,
 				id,
 				look,
 				ink,
 				width,
-				actionLegend
+				actionLegend,
+				keyRole
 			}));
 			renderToolbar();
 			deadText.textContent = deadPanelText(view);
 			deadClose.textContent = view.labels.deadPanelClose;
 			deadPanel.hidden = view.deadKey === null;
+			deadClose.hidden = still();
 			const unfolded = legend.querySelector(".keyviz-key-legend")?.open ?? legendOpen();
 			legend.innerHTML = state.legend === false ? "" : renderKeyLegend(view, {
 				colors: state.colorLegend ?? null,
@@ -4931,7 +4958,7 @@ var KEYVIZ = (function(exports) {
 		}
 		function activate(keyId) {
 			const key = view.keys.find((candidate) => candidate.id === keyId);
-			if (!key || key.figure) return;
+			if (!key || key.figure || still()) return;
 			focusId = keyId;
 			let action = null;
 			if (state.layerKeys !== false) {
@@ -5037,7 +5064,7 @@ var KEYVIZ = (function(exports) {
 				const wasShown = shownKeyId !== null;
 				hideMagnifier();
 				focusId = keyId;
-				if (apply(nextLayerState(state.model, state.layerState, { escape: true }, overlays()), true) || wasShown) event.preventDefault();
+				if (!still() && apply(nextLayerState(state.model, state.layerState, { escape: true }, overlays()), true) || wasShown) event.preventDefault();
 			}
 		}
 		function onPointerOver(event) {

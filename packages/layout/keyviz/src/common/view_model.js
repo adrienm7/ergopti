@@ -16,7 +16,7 @@
  * 2. Dead keys: with `deadKey` set to a state, every key shows what it gives
  *    after that dead key, from the layout's own rules; dead keys are marked
  *    and say so in their name, and the key that starts the shown one has a
- *    class of its own (keyviz-dead-open).
+ *    class of its own (keyviz-dead-open), on a layer the view shows if any does.
  * 3. Customization without characters: `remap` makes a key show another
  *    physical key's outputs (or one layer of it), `keys` sets functional
  *    legends, tap-hold pairs, classes or hides a key, and `overlay` replaces
@@ -27,6 +27,7 @@
 
 import { LOOKS, checkLook, legendEntry } from './legends.js';
 import { MODIFIER_LEGENDS, layerModifiers } from './layers.js';
+import { openers } from './openers.js';
 import { deadKeyText, visibleText, wholeWords } from './text.js';
 import { geometryBounds, validateGeometry } from './geometry.js';
 
@@ -198,6 +199,7 @@ export function buildViewModel(model, geometry, options = {}) {
 	for (const [id, custom] of Object.entries(options.keys ?? {})) checkCustomKey(id, custom);
 
 	const slots = slotLayers(model, options);
+	const starts = openers(model, deadKey, slots);
 	const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
 	const name = options.name ?? model.name;
 	const hasCommand = geometry.keys.some((key) => key.legend === 'command');
@@ -240,11 +242,9 @@ export function buildViewModel(model, geometry, options = {}) {
 			tooltip: custom.tooltip ?? null
 		};
 		// The dead key being shown keeps its own legends, so a second press closes it.
-		const normal = source !== undefined ? model.keys[source] : undefined;
-		const opensActive =
-			deadKey !== null && normal && Object.values(normal).some((cell) => cell.state === deadKey);
-		const row = source !== undefined ? (opensActive ? normal : cells[source]) : undefined;
-		if (opensActive) view.classes.push('keyviz-dead-open');
+		const opener = starts.get(source);
+		const row = opener ?? cells[source];
+		if (opener) view.classes.push('keyviz-dead-open');
 		const overlay = options.overlay?.keys?.[source];
 		if (options.overlay && overlay) {
 			view.legends.push({

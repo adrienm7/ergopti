@@ -36,10 +36,7 @@
 <div class="hero wrap">
 	<h1>{t('home.hero.title')}</h1>
 	<p class="lead">{t('home.hero.lead')}</p>
-	<div
-		class="actions"
-		data-geometry-intended="two-looks: the page's one download is larger than its tools"
-	>
+	<div class="actions">
 		<MainDownload {...data.main} />
 		<a class="more" {...link(ROUTES.app)}>{t('home.hero.app')}</a>
 	</div>
@@ -131,6 +128,7 @@
 >
 	<Board
 		svg={data.svg}
+		pressed={data.pressed}
 		label={t('home.layout.board')}
 		caption={t('home.layout.caption', { version: data.version })}
 	/>

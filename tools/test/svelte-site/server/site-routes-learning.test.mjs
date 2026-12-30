@@ -48,7 +48,7 @@ test('a layout’s page adds its measures to the contents only when it has some'
 				})
 			},
 			'#lib/server/layouts.server.js': {
-				layoutBoard: (page) => `board of ${page.slug}`,
+				layoutBoard: (page, language) => `board of ${page.slug} in ${language}`,
 				layoutMeasures: () => tables
 			}
 		});
@@ -57,7 +57,7 @@ test('a layout’s page adds its measures to the contents only when it has some'
 			page: { contents, lang: 'fr', folder: 'layouts', slug: 's' },
 			head: 'head',
 			tables,
-			board: 'board of s'
+			board: 'board of s in fr'
 		});
 	}
 });

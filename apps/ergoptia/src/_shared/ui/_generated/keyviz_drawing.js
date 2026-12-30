@@ -514,6 +514,10 @@ var KEYVIZ = (function(exports) {
 		layer: "all",
 		deadKey: null
 	});
+	Object.freeze({
+		layer: "base",
+		deadKey: null
+	});
 	const COMBINING = Object.freeze([
 		"caps",
 		"shift",
@@ -524,6 +528,21 @@ var KEYVIZ = (function(exports) {
 		if (VIEWS.includes(layer)) return [];
 		if (layer === "command" || layer === "layer") return [layer];
 		return layer.split("_").filter((part) => COMBINING.includes(part));
+	}
+	// packages/layout/keyviz/src/common/openers.js
+	function openers(model, deadKey, slots) {
+		const starting = Object.entries(deadKey === null ? {} : model.keys).flatMap(([code, cells]) => {
+			const layers = Object.keys(cells).filter((layer) => cells[layer].state === deadKey);
+			return layers.length === 0 ? [] : [{
+				code,
+				cells,
+				layers
+			}];
+		});
+		const shown = slots.map(({ layer }) => layer);
+		const seen = starting.filter(({ layers }) => layers.some((layer) => shown.includes(layer)));
+		if (seen.length > 0) return new Map(seen.map(({ code, cells }) => [code, cells]));
+		return new Map(starting.map(({ code, cells, layers }) => [code, { [shown[0]]: cells[layers[0]] }]));
 	}
 	// packages/layout/keyviz/src/common/text.js
 	const DOTTED_CIRCLE = "◌";
@@ -707,6 +726,7 @@ var KEYVIZ = (function(exports) {
 		for (const group of ["remap", "keys"]) for (const id of Object.keys(options[group] ?? {})) if (!ids.has(id)) throw new Error(`keyviz: ${group} names key « ${id} », not in ${geometry.id}`);
 		for (const [id, custom] of Object.entries(options.keys ?? {})) checkCustomKey(id, custom);
 		const slots = slotLayers(model, options);
+		const starts = openers(model, deadKey, slots);
 		const cells = deadKey === null ? model.keys : model.deadKeys[deadKey].keys;
 		const name = options.name ?? model.name;
 		const hasCommand = geometry.keys.some((key) => key.legend === "command");
@@ -740,10 +760,9 @@ var KEYVIZ = (function(exports) {
 				badge: custom.badge ?? null,
 				tooltip: custom.tooltip ?? null
 			};
-			const normal = source !== void 0 ? model.keys[source] : void 0;
-			const opensActive = deadKey !== null && normal && Object.values(normal).some((cell) => cell.state === deadKey);
-			const row = source !== void 0 ? opensActive ? normal : cells[source] : void 0;
-			if (opensActive) view.classes.push("keyviz-dead-open");
+			const opener = starts.get(source);
+			const row = opener ?? cells[source];
+			if (opener) view.classes.push("keyviz-dead-open");
 			const overlay = options.overlay?.keys?.[source];
 			if (options.overlay && overlay) {
 				view.legends.push({
@@ -1014,11 +1033,11 @@ var KEYVIZ = (function(exports) {
 	});
 	const CLASSIC_DRAWING = Object.freeze({ radius: .064 });
 	const CLASSIC_LINE_SHIFT = .04;
-	const DEAD_HATCH = Object.freeze({
-		step: .1,
-		width: .03,
+	const DEAD_STRIPES = Object.freeze({
+		step: .3,
 		fade: .06
 	});
+	const STRIPE_WIDTH = DEAD_STRIPES.step / 2 / Math.SQRT2;
 	const DEAD_SPLIT = Object.freeze({
 		classic: .484,
 		contrast: .5
@@ -1203,9 +1222,9 @@ var KEYVIZ = (function(exports) {
 		if (upper && lower) return "whole";
 		return upper ? "upper" : lower ? "lower" : null;
 	}
-	function hatchLines(width, height, step) {
+	function stripeLines(width, height, step) {
 		const parts = [];
-		for (let start = -height; start < width; start += step) parts.push(`M ${n(start)} ${n(height)} L ${n(start + height)} 0`);
+		for (let start = -height; start < width + step; start += step) parts.push(`M ${n(start)} ${n(height)} L ${n(start + height)} 0`);
 		return parts.join(" ");
 	}
 	function unmarked(text) {
@@ -1329,16 +1348,15 @@ var KEYVIZ = (function(exports) {
 		let mark = "";
 		if (hatched) {
 			const clip = escapeXml(`${drawing.id}-dead-${key.id}`);
-			const lines = `<path class="keyviz-dead-hatch" stroke-width="${n(DEAD_HATCH.width * unit)}" d="${hatchLines(width, height, DEAD_HATCH.step * unit)}"/>`;
-			const live = (maskUrl) => classic ? `<rect class="keyviz-dead-live" width="${n(width)}" height="${n(height)}"${maskUrl}/>` : "";
+			const lines = `<path class="keyviz-dead-hatch" stroke-width="${n(STRIPE_WIDTH * unit)}" d="${stripeLines(width, height, DEAD_STRIPES.step * unit)}"/>`;
 			mark = `<clipPath id="${clip}">${outline("keyviz-dead-clip", scaled(0, 0))}</clipPath>`;
 			if (hatched === "whole") mark += `<g clip-path="url(#${clip})">${lines}</g>`;
 			else {
 				const split = DEAD_SPLIT[drawing.look] * height;
-				const fade = DEAD_HATCH.fade * unit;
+				const fade = DEAD_STRIPES.fade * unit;
 				const band = (id, from) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${n(split - fade)}" x2="0" y2="${n(split + fade)}"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${from === "#ffffff" ? "#000000" : "#ffffff"}"/></linearGradient><mask id="${id}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="${n(width)}" height="${n(height)}"><rect width="${n(width)}" height="${n(height)}" fill="url(#${id})"/></mask>`;
 				const upper = hatched === "upper";
-				mark += band(`${clip}-hatch`, upper ? "#ffffff" : "#000000") + (classic ? band(`${clip}-live`, upper ? "#000000" : "#ffffff") : "") + `<g clip-path="url(#${clip})">${live(` mask="url(#${clip}-live-mask)"`)}<g mask="url(#${clip}-hatch-mask)">${lines}</g></g>`;
+				mark += band(`${clip}-hatch`, upper ? "#ffffff" : "#000000") + `<g clip-path="url(#${clip})"><g mask="url(#${clip}-hatch-mask)">${lines}</g></g>`;
 			}
 		}
 		const surfaceX = inset.side * unit;

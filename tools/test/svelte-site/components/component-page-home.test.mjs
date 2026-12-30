@@ -43,6 +43,7 @@ const DATA = {
 	head: '<meta data-home content="x">',
 	main: { windows: '/w.exe', stage: ' (beta)' },
 	svg: '<svg data-home-board></svg>',
+	pressed: { source: '/ergopti/layers', words: {}, buttons: [] },
 	version: '9.1',
 	threshold: 190,
 	computer: ['text-expansion', 'touchpad-gestures'].map(feature),
@@ -127,6 +128,7 @@ async function shown() {
 	assert.deepEqual(given(out, 'Board'), [
 		{
 			svg: DATA.svg,
+			pressed: DATA.pressed,
 			label: t('home.layout.board'),
 			caption: t('home.layout.caption', { version: '9.1' })
 		}

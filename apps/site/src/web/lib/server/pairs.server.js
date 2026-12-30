@@ -31,6 +31,7 @@ import {
 import { fillProducts, productNames, withFrenchSpaces } from '../i18n/core.js';
 import { translator } from '../i18n/index.js';
 import { DEFAULT_LANGUAGE } from '../i18n/languages.js';
+import { SITE_GEOMETRY } from '../keyboard/siteGeometry.js';
 import { ROUTES } from '../navigation.js';
 import { content, fingerShares } from './data.server.js';
 import { appText } from './driver-files.server.js';
@@ -47,6 +48,7 @@ import {
 	stillBoard,
 	wayToType
 } from './layout-keys.server.js';
+import { pressedBoard } from './pressed-boards.server.js';
 
 /** The words of every pair, by address and language. */
 const WORDS = import.meta.glob('../../content/compare/*/*.json', {
@@ -114,7 +116,8 @@ const inLanguage = (value, language) =>
 
 /** Any measured layout as keyviz reads it: the registry's file, or the keys of the measures. */
 function modelOf(id) {
-	if (content.layouts.some((layout) => layout.id === id)) return registryLayout(id);
+	const file = content.layouts.find((layout) => layout.id === id);
+	if (file) return registryLayout(id, file.keycode_convention);
 	const found = metrics.layouts.find((layout) => layout.id === id);
 	if (!found) throw new Error(`layout comparison: ${id} is not measured`);
 	return modelOfKeys(found.name, found.keys);
@@ -289,10 +292,15 @@ function factRows(pair, layouts, words, language) {
 	});
 }
 
-/** The keys of a layout as a drawing, those of the shared letters marked. */
-function drawingOf({ slug, model }, shared) {
-	const marks = Object.fromEntries(shared.map((code) => [code, { classes: [SAME_KEY] }]));
-	return stillBoard(model, { single: 'base', keys: marks }, `board-${slug}`);
+/** The keys of a layout as a drawing, those of the shared letters marked, to press when its file is here. */
+function drawingOf({ slug, model, metrics: id }, shared, language) {
+	const keys = Object.fromEntries(shared.map((code) => [code, { classes: [SAME_KEY] }]));
+	const name = `board-${slug}`;
+	return (
+		pressedBoard(id, SITE_GEOMETRY, language, { name, keys }) ?? {
+			svg: stillBoard(model, { single: 'base', keys }, name)
+		}
+	);
 }
 
 /**
@@ -343,9 +351,10 @@ export function pairPage(lang, address) {
 			homepage: layout.facts.homepage ?? null,
 			about: layout.facts.about ?? null,
 			ours: layout.catalogue === null,
-			svg: drawingOf(
+			...drawingOf(
 				layout,
-				shared.map((letter) => first.get(letter))
+				shared.map((letter) => first.get(letter)),
+				language
 			)
 		})),
 		texts: TEXT_GROUPS.map((id) => ({

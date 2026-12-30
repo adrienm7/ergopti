@@ -32,11 +32,13 @@ const geometry = getGeometry(SITE_GEOMETRY);
 /**
  * A layout of the registry, as keyviz reads it.
  * @param {string} id The layout's folder in the registry.
+ * @param {string} [convention] What its file means by the keys left of 1 and right of the left
+ *   Shift, as the registry declares it.
  * @returns {object} The keyviz model.
  */
-export function registryLayout(id) {
+export function registryLayout(id, convention = 'iso') {
 	const file = repoPaths.abs('layouts.registry', id, `${id}.keylayout`);
-	return parseKeylayout(readFileSync(file, 'utf8'), { convention: 'iso' });
+	return parseKeylayout(readFileSync(file, 'utf8'), { convention });
 }
 
 /**

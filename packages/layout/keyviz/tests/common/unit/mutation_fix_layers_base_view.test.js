@@ -45,13 +45,26 @@ test('modifiers started elsewhere return to every slot', () => {
 	assert.deepEqual(click(INITIAL_LAYER_STATE, 'shift', 'shift'), INITIAL_LAYER_STATE);
 });
 
-test('Escape, a picked state and a dead key forget the base view', () => {
+test('a picked state forgets the base view', () => {
 	const shift = click(BASE, 'shift');
 	assert.equal(layerStateId(shift), 'shift', 'the id is that of the layer alone');
-	assert.deepEqual(nextLayerState(AZERTY, shift, { escape: true }), INITIAL_LAYER_STATE);
 	const picked = nextLayerState(AZERTY, shift, { select: parseLayerStateId('shift') });
 	assert.deepEqual(click(picked, 'shift'), INITIAL_LAYER_STATE);
+});
+
+test('Escape releases what was pressed on the base view, then leaves it', () => {
+	const escape = (state) => nextLayerState(AZERTY, state, { escape: true });
+	assert.deepEqual(escape(click(BASE, 'shift')), BASE);
+	assert.deepEqual(escape(BASE), INITIAL_LAYER_STATE);
+	assert.deepEqual(escape(click(INITIAL_LAYER_STATE, 'shift')), INITIAL_LAYER_STATE);
+});
+
+test('a dead key pressed on the base view shows what it gives alone, and closes back to it', () => {
 	const [deadKey] = Object.keys(AZERTY.deadKeys);
-	const dead = nextLayerState(AZERTY, shift, { deadKey });
-	assert.deepEqual(dead, { layer: 'all', deadKey });
+	const press = (state) => nextLayerState(AZERTY, state, { deadKey });
+	assert.deepEqual(press(BASE), { layer: 'base', deadKey });
+	assert.deepEqual(press(click(BASE, 'shift')), { layer: 'base', deadKey });
+	assert.deepEqual(press(press(BASE)), BASE);
+	assert.deepEqual(press(INITIAL_LAYER_STATE), { layer: 'all', deadKey });
+	assert.deepEqual(press(press(INITIAL_LAYER_STATE)), INITIAL_LAYER_STATE);
 });

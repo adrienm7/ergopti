@@ -20,6 +20,8 @@
 	--keyviz-text-secondary: var(--la-heat-fill-ink, var(--theme-chart-heat-ink));
 	--keyviz-text-option: var(--la-heat-fill-ink, var(--theme-chart-heat-ink));
 	--keyviz-dead: var(--la-heat-fill-ink, var(--theme-chart-heat-ink));
-	/* A light hatch: a dark one under the dark ink takes it below 7:1. */
-	--keyviz-dead-hatch: var(--la-heat-1, var(--theme-chart-heat-1));
+	/* A dead key's stripes turn towards the scale's start, the end furthest from the
+	   ink: the other way they would take it below 7:1. */
+	--keyviz-stripe: var(--la-heat-1, var(--theme-chart-heat-1));
+	--keyviz-stripe-strength: 0.3;
 }

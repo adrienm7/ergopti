@@ -72,7 +72,7 @@ const FRAME_SCRIPTS = Object.freeze(['inline', 'site.js']);
 const COUNTER_SCRIPTS = Object.freeze(['statistics.js']);
 /** The pages of the header that have a script of their own. */
 const PAGE_SCRIPTS = Object.freeze({
-	'/': ['find.js', 'taphold.js'],
+	'/': ['find.js', 'taphold.js', 'board.js'],
 	'/search': ['search.js'],
 	[ROUTE.layout]: ['board.js'],
 	[ROUTE.lab]: ['lab.js'],

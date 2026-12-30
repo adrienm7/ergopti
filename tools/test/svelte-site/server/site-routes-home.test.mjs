@@ -58,14 +58,15 @@ test('the home page shows the app on both kinds of device, our layout and three 
 		'../../../content/data/catalog/shown_features.json': shown,
 		'#lib/server/features.server.js': features,
 		'#lib/server/data.server.js': {
-			board: calls('board'),
 			content,
 			hotstring: (trigger) => `typed ${trigger}`,
+			layerBoard: calls('layerBoard'),
 			layoutVersion: '9',
 			ranking: calls('ranking'),
 			requiredValue: (key) => `value of ${key}`
 		},
 		'#lib/server/phone-pictures.server.js': { phonePictures: calls('pictures') },
+		'#lib/server/board-layers.server.js': { pressedKeys: calls('pressedKeys') },
 		'#lib/server/downloads.server.js': downloads,
 		'#lib/server/hotstring-catalogue.server.js': families,
 		'#lib/server/learn.server.js': { card: calls('card') },
@@ -83,7 +84,8 @@ test('the home page shows the app on both kinds of device, our layout and three 
 				imageAlt: 'alt',
 				imageSize: image
 			},
-			svg: ['board', { single: 'base' }],
+			svg: ['layerBoard', 'base'],
+			pressed: ['pressedKeys', lang],
 			version: '9',
 			main: ['main', lang],
 			expansions: [1, 2].map((at) => `typed ${lang}:app.expansion.shown:${at}`),

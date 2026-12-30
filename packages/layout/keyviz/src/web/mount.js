@@ -151,8 +151,9 @@ function inkMeter(root) {
  * @param {object} [config.options] - buildViewModel options.
  * @param {Function} [config.onKey] - Called with {key, view} for every activated key.
  * @param {boolean} [config.layerKeys] - Whether activating a dead key or a modifier
- *   changes the shown layer (true by default); false for a board whose keys the page
- *   selects (an editor, a board of toggles), its onKey alone acting.
+ *   changes the shown layer (true by default). False for a board whose keys the page
+ *   selects (an editor, a board of toggles), its onKey alone acting, and for a board that
+ *   explains one layer: without onKey or onMove its keys do nothing, and are no buttons.
  * @param {Function} [config.onMove] - With it the reader may drag a key onto another:
  *   called with {from, to, copy} (key ids; copy when Ctrl or Alt is held at the drop).
  * @param {string} [config.focusKey] - The key the board's tab stop starts on (and moves
@@ -266,6 +267,8 @@ export function mountKeyviz(container, config) {
 	const width = ({ kind, text }) => (kind === 'caption' ? captionWidth(text) : null);
 	const currentLook = () => checkLook(state.look ?? LOOKS[0]);
 	const overlays = () => state.overlays ?? {};
+	// A board of one layer, whose keys nothing answers: no key may say it can be pressed.
+	const still = () => state.layerKeys === false && !state.onKey && !state.onMove;
 
 	/** The options the board is drawn with. */
 	function drawOptions() {
@@ -275,6 +278,8 @@ export function mountKeyviz(container, config) {
 		const own = state.onKey || state.onMove;
 		const keys = own ? state.options.keys : withFigures(state.geometry, state.options.keys);
 		const options = { ...state.options, keys };
+		// The instructions say which keys to press.
+		if (still()) options.labels = { ...options.labels, instructions: '' };
 		// A board left on every slot keeps the options its page gave it.
 		if (controlled() || (layer === 'all' && deadKey === null))
 			return { ...options, look, layerState: state.layerState };
@@ -330,11 +335,13 @@ export function mountKeyviz(container, config) {
 		// A page may let the reader move keys only while it edits (update({onMove})).
 		if (typeof state.onMove === 'function') root.dataset.movable = 'true';
 		else delete root.dataset.movable;
-		drawKeys(renderSvgParts(view, { focusId, id, look, ink, width, actionLegend }));
+		const keyRole = still() ? 'img' : 'button';
+		drawKeys(renderSvgParts(view, { focusId, id, look, ink, width, actionLegend, keyRole }));
 		renderToolbar();
 		deadText.textContent = deadPanelText(view);
 		deadClose.textContent = view.labels.deadPanelClose;
 		deadPanel.hidden = view.deadKey === null;
+		deadClose.hidden = still();
 		// The browser tells an unfolding a moment later: a view chosen meanwhile would
 		// fold the legend again, so the one on the page is asked first.
 		const unfolded = legend.querySelector('.keyviz-key-legend')?.open ?? legendOpen();
@@ -440,7 +447,7 @@ export function mountKeyviz(container, config) {
 
 	function activate(keyId) {
 		const key = view.keys.find((candidate) => candidate.id === keyId);
-		if (!key || key.figure) return;
+		if (!key || key.figure || still()) return;
 		focusId = keyId;
 		let action = null;
 		// A board whose keys the page selects (layerKeys: false) leaves its layers alone.
@@ -569,10 +576,9 @@ export function mountKeyviz(container, config) {
 			const wasShown = shownKeyId !== null;
 			hideMagnifier();
 			focusId = keyId;
-			const changed = apply(
-				nextLayerState(state.model, state.layerState, { escape: true }, overlays()),
-				true
-			);
+			const changed =
+				!still() &&
+				apply(nextLayerState(state.model, state.layerState, { escape: true }, overlays()), true);
 			if (changed || wasShown) event.preventDefault();
 		}
 	}

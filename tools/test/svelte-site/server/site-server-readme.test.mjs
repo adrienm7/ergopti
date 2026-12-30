@@ -128,13 +128,20 @@ test('a layout’s page sits under the list of layouts', async () => {
 
 test('the chosen drawing of a layer has a name of its own', async () => {
 	const asked = [];
-	const { drawing } = await loadServerModule('board-layers.server.js', {
+	const { drawing, drawingIds } = await loadServerModule('board-layers.server.js', {
 		'./data.server.js': {
 			boardLayers: () => [],
+			deadKeyNames: () => ({}),
+			drawnLayers: () => ['base', 'dead-grave-base'],
+			layoutModel: () => ({}),
 			layerBoard: (...args) => (asked.push(args), 'svg')
 		},
-		'./board-use.server.js': { useBoards: () => new Map(), useGroups: () => [] }
+		'./board-use.server.js': {
+			useBoards: () => new Map([['frequency', () => 'heat']]),
+			useGroups: () => []
+		}
 	});
+	assert.deepEqual(drawingIds(), ['base', 'dead-grave-base', 'frequency']);
 	assert.equal(drawing('shift'), 'svg');
 	assert.deepEqual(asked, [['shift', 'chosen-shift']]);
 });

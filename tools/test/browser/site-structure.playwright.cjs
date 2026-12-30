@@ -25,6 +25,7 @@ const smoke = require('./site-artifact-smoke.playwright.cjs');
 const { exerciseKeyboardBoard } = require('./site-keyboard-board.cjs');
 const newPages = require('./site-new-pages.cjs');
 const { exerciseBoardLayers } = require('./site-board-layers.cjs');
+const { exercisePressedButtons, exercisePressedKeys } = require('./site-pressed-keys.cjs');
 const { exerciseSiteDownloads } = require('./site-downloads.cjs');
 const { exerciseComparisonTables } = require('./site-comparison-tables.cjs');
 const { exerciseEntryFinder } = require('./site-entry-finder.cjs');
@@ -265,6 +266,7 @@ async function exercisePhone(page, origin, basePath) {
 	try {
 		await newPages.exercisePhone(page, origin, basePath, PHONE_VIEWPORT);
 		await exerciseBoardLayers(page, origin, basePath, 'base');
+		await exercisePressedButtons(page, origin, basePath);
 	} finally {
 		await page.setViewportSize(DESKTOP_VIEWPORT);
 	}
@@ -281,6 +283,7 @@ async function exerciseSiteStructure(page, origin, basePath) {
 	await exerciseEntryFinder(page, origin, basePath);
 	await exerciseComparisonTables(page, origin, basePath);
 	await exerciseBoardLayers(page, origin, basePath, 'all');
+	await exercisePressedKeys(page, origin, basePath);
 	await exerciseLiveParts(page, origin, basePath);
 	await exerciseSiteDownloads(page, origin, basePath, APP_ROUTE);
 	await exerciseLanguages(page, origin, basePath);

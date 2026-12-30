@@ -105,13 +105,6 @@ test('classic keys are translucent, 100 % saturated, 70 % light, with a lighter 
 		'hsla(0, 0%, 80%, 70%)',
 		'black and wholly dead keys keep a grey edge'
 	);
-	// A dead half is hatched in the key's face over the clear board, the other half keeps that face:
-	// tints no lighter than the faces measured at 7:1 under white type.
-	const face = rule(`${LOOK} .keyviz-key`)['--keyviz-classic-dead-face'];
-	assert.match(face, /var\(--keyviz-classic-face-lightness\),\s*35%\s*\)$/);
-	assert.equal(rule(`${LOOK} .keyviz-dead-hatch`).stroke, 'var(--keyviz-classic-dead-face)');
-	assert.equal(rule(`${LOOK} .keyviz-dead-live`).fill, 'var(--keyviz-classic-dead-face)');
-	assert.equal(rule(`${LOOK} .keyviz-dead-hatched .keyviz-cap`).fill, 'transparent');
 	assert.equal(rule(`${LOOK} .keyviz-drop`).fill, 'rgba(0, 0, 0, 0.3)');
 });
 

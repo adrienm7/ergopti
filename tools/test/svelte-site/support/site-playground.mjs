@@ -85,6 +85,7 @@ export function applyOps(state, ops) {
 export const fromKeyboardEvent = (event) => ({ code: event.code, shift: event.shiftKey });`;
 
 const KEYVIZ = `
+export const layerStateOptions = (state) => ({ single: state.layer, layerState: state });
 export const getGeometry = (id) => ({ geometry: id });
 export function buildViewModel(model, geometry, options) {
 	window.__log.push(['viewModel', model.id, geometry.geometry, options]);
