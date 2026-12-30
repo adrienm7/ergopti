@@ -373,6 +373,7 @@ function main() {
 		// Each step is recomputed on the tree its predecessors left.
 		if (!stepKeys().includes(key)) {
 			receipts.push({ key, skipped: 'no moves left' });
+			save();
 			continue;
 		}
 		console.log(`[phase2] ${key} …`);

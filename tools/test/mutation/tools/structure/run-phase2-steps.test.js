@@ -156,3 +156,28 @@ test('a range may start or stop in the middle, and an unknown step is refused', 
 		['one']
 	);
 });
+
+test('a step an earlier one emptied is skipped', (t) => {
+	const repo = plantRunner(t, {
+		apply: [{ out: 'S01\n' }],
+		// The first step also takes the file of the second.
+		repin: [{}, { out: PINS_HOLD }]
+	});
+	repo.write('one/old', '1\n');
+	const apply = 'tools/audit/structure/apply-step.cjs';
+	repo.write(
+		apply,
+		repo
+			.read(apply)
+			.replace(
+				"key + '/new']);",
+				"key + '/new']);\n\t\tif (key === 'one') execFileSync('git', ['rm', '-q', 'two/old']);"
+			)
+	);
+	repo.commit('greedy step');
+	const run = repo.start(['--to', 'two']);
+	assert.equal(run.status, 0, run.stderr);
+	assert.deepEqual(repo.receipts().at(-1), { key: 'two', skipped: 'no moves left' });
+	assert.match(run.stdout, /2 step\(s\) done/);
+	assert.doesNotMatch(run.stdout, /two …/);
+});
