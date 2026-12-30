@@ -17,8 +17,6 @@ WindowTitle(Label := "") {
 		return Prefix
 	if ProductNames.Has(Label)
 		return Label
-	if Prefix == ""
-		return Label
 	return Prefix . Separator . Label
 }
 

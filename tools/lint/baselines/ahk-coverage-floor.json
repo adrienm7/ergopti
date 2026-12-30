@@ -1,7 +1,7 @@
 {
 	"measured": {
-		"lines": 157158,
-		"run": 154371
+		"lines": 157156,
+		"run": 154370
 	},
 	"files": {
 		"_shared/ai/data/local_server_auth.ahk": 1,
@@ -15,7 +15,6 @@
 		"_shared/shortcuts/data/actions/brightness.ahk": 1,
 		"_shared/shortcuts/data/actions/program_providers.ahk": 55,
 		"entry script": 10,
-		"windows/_generated/window_titles.ahk": 1,
 		"windows/ai/adapters/nav_event_owner.ahk": 7,
 		"windows/ai/engine/api/parser.ahk": 7,
 		"windows/ai/engine/api/remote.ahk": 4,
