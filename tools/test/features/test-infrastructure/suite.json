@@ -2321,6 +2321,38 @@
 			"cmd": "node",
 			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
 			"repro": "npm run test:ci-voiceover-setup"
+		},
+		{
+			"id": "coverage-measure",
+			"ordinal": 1470,
+			"name": "the coverage measure counts what ran, no more and no less",
+			"cmd": "node",
+			"args": ["tools/test/test-coverage-measure.cjs"],
+			"repro": "npm run test:coverage-measure",
+			"platforms": ["linux"],
+			"requires": ["python"]
+		},
+		{
+			"id": "python-rest",
+			"ordinal": 1472,
+			"name": "every Python test of the packages, the applications and the tools passes",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tests.cjs", "rest"],
+			"repro": "node tools/test/run-python-tests.cjs rest",
+			"platforms": ["linux"],
+			"requires": ["python"],
+			"exclusive": true
+		},
+		{
+			"id": "python-diagnostics",
+			"ordinal": 1473,
+			"name": "every Python test of the diagnostics passes",
+			"cmd": "node",
+			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
+			"repro": "node tools/test/run-python-tests.cjs diagnostics",
+			"platforms": ["linux"],
+			"requires": ["python"],
+			"exclusive": true
 		}
 	]
 }
