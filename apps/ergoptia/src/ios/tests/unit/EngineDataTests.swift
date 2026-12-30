@@ -39,7 +39,7 @@ final class EngineDataTests: XCTestCase {
 		XCTAssertNoThrow(try Tiny.engine(toml))
 		let endings = toml.replacingOccurrences(of: #"agreed_endings = \["s x z", "#, with: "agreed_endings = [", options: .regularExpression)
 		assertRefused("as many endings as words") { try Tiny.engine(endings) }
-		let verbs = toml.replacingOccurrences(of: "suis es est sommes êtes sont\"", with: "suis es est sommes êtes\"")
+		let verbs = toml.replacingOccurrences(of: "\"suis es est sommes êtes sont /", with: "\"suis es est sommes êtes /")
 		assertRefused("one form for each of 6 persons") { try Tiny.engine(verbs) }
 	}
 

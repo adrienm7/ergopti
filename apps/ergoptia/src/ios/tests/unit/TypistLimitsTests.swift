@@ -50,7 +50,7 @@ final class TypistLimitsTests: XCTestCase {
 		XCTAssertNil(left, "the keyboard does not keep the field of an application")
 		typist.back()
 		type("bjr★", typist)
-		XCTAssertEqual(typist.backWord(), "")
+		typist.backWord()
 		XCTAssertFalse(typist.recase(isHeld: true))
 		XCTAssertFalse(typist.isStarReady)
 		XCTAssertFalse(typist.tips().contains { $0.kind == .correction })
@@ -134,20 +134,22 @@ final class TypistLimitsTests: XCTestCase {
 	func testAtTheStartOfALineTheLineIsRemoved() throws {
 		let typist = try typist(words: nil)
 		field.before = "un\n"
-		XCTAssertEqual(typist.backWord(), "\n")
+		typist.backWord()
 		XCTAssertEqual(field.before, "un")
 		field.before = "un ;:! "
-		XCTAssertEqual(typist.backWord(), ";:! ", "signs go together, without the word before")
+		typist.backWord()
+		XCTAssertEqual(field.before, "un ", "signs go together, without the word before")
 		field.before = ""
-		XCTAssertEqual(typist.backWord(), "")
+		typist.backWord()
+		XCTAssertEqual(field.before, "")
 	}
 
-	/// An accent that is a sign of its own goes and comes back with its letter.
+	/// An accent that is a sign of its own goes with its letter.
 	func testAWordWithAnAccentApartIsRemovedWhole() throws {
 		let typist = try typist(words: nil)
 		for word in ["cafe\u{301}", "re\u{301}sume\u{301} ", "❤️"] {
 			field.before = "un " + word
-			XCTAssertEqual(typist.backWord().unicodeScalars.map(\.value), word.unicodeScalars.map(\.value))
+			typist.backWord()
 			XCTAssertEqual(field.before, "un ")
 		}
 	}

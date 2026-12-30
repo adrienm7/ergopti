@@ -47,7 +47,7 @@ final class EngineLimitsTests: XCTestCase {
 	func testAWordNeverOfferedIsNoCorrection() throws {
 		let engine = try french()
 		XCTAssertEqual(engine.correct(try Tiny.place("Ma regle"), .normal)?.text, "règle")
-		engine.coarse = [units("règle")]
+		engine.setCoarse(["fr": [units("règle")]])
 		XCTAssertNil(engine.correct(try Tiny.place("Ma regle"), .normal))
 		XCTAssertEqual(engine.correct(try Tiny.place("Ma maisno"), .normal)?.text, "maison", "the others are")
 		XCTAssertEqual(engine.correct(try Tiny.place("Je mange desbananes"), .normal)?.text, "des bananes", "two words as well")

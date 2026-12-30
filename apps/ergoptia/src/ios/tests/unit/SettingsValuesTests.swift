@@ -88,16 +88,14 @@ final class SettingsValuesTests: XCTestCase {
 		XCTAssertEqual(settings.hotstrings, [])
 		XCTAssertNil(settings.forgottenAddresses)
 		XCTAssertNil(settings.forgottenCopies)
-		XCTAssertEqual(settings.unlearned, [:])
+		XCTAssertNil(settings.forgottenStatistics)
 		let (first, second) = (Date(timeIntervalSince1970: 1000), Date(timeIntervalSince1970: 2000))
 		(settings.forgottenAddresses, settings.forgottenCopies) = (first, second)
-		settings.unlearned = ["zorblax": first]
+		settings.forgottenStatistics = first
 		settings.reset()
 		let read = try again(settings)
 		XCTAssertEqual(read.forgottenAddresses, first)
 		XCTAssertEqual(read.forgottenCopies, second)
-		XCTAssertEqual(read.unlearned, ["zorblax": first])
-		settings.unlearned = [:]
-		XCTAssertEqual(try again(settings).unlearned, [:])
+		XCTAssertEqual(read.forgottenStatistics, first)
 	}
 }
