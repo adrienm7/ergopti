@@ -42,13 +42,40 @@ function M.tool(checkout, relative)
 	return checkout .. "/" .. RepoPaths.ids.tools .. "/" .. relative
 end
 
+-- The driver's engine puts « <driver>/../<shared> » in front of package.path, so
+-- a harness first required after it knows itself by that path.
+local function without_parent_steps(path)
+	local folded, count = path, 1
+	while count > 0 do folded, count = folded:gsub("/[^/]+/%.%./", "/", 1) end
+	return folded
+end
+
+local PATH_TABLE = "manifest/_generated/paths.lua"
+
+-- The checkout this harness runs from.
+local function own_checkout()
+	local own = without_parent_steps((debug.getinfo(1, "S").source:gsub("^@", "")))
+	local shared = "/" .. RepoPaths.ids["ergoptia.shared"] .. "/"
+	return own:sub(1, assert(own:find(shared, 1, true), "the harness lives in the shared tree"))
+end
+
+local function path_table()
+	local handle = assert(io.open(own_checkout() .. PATH_TABLE, "rb"))
+	local text = handle:read("*a")
+	handle:close()
+	return text
+end
+
 --- Writes files below a new folder, whose name holds a quote and a space.
+--- The table of path ids is one of them: a script reads it before anything else.
 --- @param files table<string, string> Relative path to content.
 --- @return table tree `root` and `remove()`.
 function M.tree(files)
 	local root = scratch_path() .. " it's"
 	assert(os.execute("mkdir -p " .. quote(root)))
-	for relative, content in pairs(files) do
+	local planted = { [PATH_TABLE] = path_table() }
+	for relative, content in pairs(files) do planted[relative] = content end
+	for relative, content in pairs(planted) do
 		local path = root .. "/" .. relative
 		assert(os.execute("mkdir -p " .. quote(path:match("^(.*)/"))))
 		local handle = assert(io.open(path, "wb"))
@@ -58,20 +85,9 @@ function M.tree(files)
 	return { root = root, remove = function() os.execute("rm -rf -- " .. quote(root)) end }
 end
 
--- The driver's engine puts « <driver>/../<shared> » in front of package.path, so
--- a harness first required after it knows itself by that path.
-local function without_parent_steps(path)
-	local folded, count = path, 1
-	while count > 0 do folded, count = folded:gsub("/[^/]+/%.%./", "/", 1) end
-	return folded
-end
-
 -- The line hook of the mutation tool, for a run that records coverage.
 local function coverage_hook()
-	local own = without_parent_steps((debug.getinfo(1, "S").source:gsub("^@", "")))
-	local shared = "/" .. RepoPaths.ids["ergoptia.shared"] .. "/"
-	local at = assert(own:find(shared, 1, true), "the harness lives in the shared tree")
-	local hook = own:sub(1, at) .. RepoPaths.ids.tools .. "/mutation/coverage.lua"
+	local hook = own_checkout() .. RepoPaths.ids.tools .. "/mutation/coverage.lua"
 	return "if os.getenv('ERGOPTI_MUTATION_COVERAGE') and not debug.gethook() then dofile("
 		.. string.format("%q", hook) .. ") end"
 end

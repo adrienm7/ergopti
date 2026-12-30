@@ -9,7 +9,6 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local PathTable = require("tests.support.diagnostics.path_table")
 local Spawned = require("tests.lua.platform.spawned_script")
 local RepoPaths = require("core.text.engine.repo_paths")
 
@@ -125,7 +124,6 @@ end
 
 local function bench(broken, config, refuse)
 	local tree = Spawned.tree({
-		[PathTable.RELATIVE] = PathTable.source(),
 		[DRIVER .. "metrics/engine/journal/sqlite_writer/init.lua"] = WRITER,
 		[SHARED .. "metrics/engine/reader/sqlite_reader/init.lua"] = READER,
 	})

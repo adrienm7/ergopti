@@ -96,7 +96,6 @@ local function median(values)
 	return values[math.ceil(#values / 2)]
 end
 
-local driver = root .. "/apps/ergoptia/src/linux"
 -- The child runs from the driver folder, so this script needs its absolute path.
 local script = arg[0]
 if script:sub(1, 1) ~= "/" then
@@ -104,6 +103,7 @@ if script:sub(1, 1) ~= "/" then
 	assert(ffi.C.getcwd(buffer, 4096) ~= nil, "getcwd refused")
 	script = ffi.string(buffer) .. "/" .. script
 end
+local driver = root .. "/" .. dofile(root .. "/manifest/_generated/paths.lua").ids["ergoptia.linux"]
 local home = os.tmpname()
 os.remove(home)
 local created = os.execute("mkdir -p " .. quote(home))

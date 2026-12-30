@@ -6,19 +6,10 @@
 local helpers = require("tests.helpers")
 
 local M = {}
-M.RELATIVE = "manifest/_generated/paths.lua"
+local RELATIVE = "manifest/_generated/paths.lua"
 
 local REAL = require("core.text.engine.repo_root").above(helpers.driver_root(), "ergoptia.macos")
-	.. "/" .. M.RELATIVE
-
---- The text of the real table.
---- @return string
-function M.source()
-	local handle = assert(io.open(REAL, "r"))
-	local text = handle:read("*a")
-	handle:close()
-	return text
-end
+	.. "/" .. RELATIVE
 
 --- A dofile that knows the table of a pretended checkout.
 --- @param root string Root of that checkout.
@@ -26,7 +17,7 @@ end
 --- @return function
 function M.dofile(root, otherwise)
 	return function(path)
-		if path == root .. "/" .. M.RELATIVE then return dofile(REAL) end
+		if path == root .. "/" .. RELATIVE then return dofile(REAL) end
 		return (otherwise or dofile)(path)
 	end
 end
