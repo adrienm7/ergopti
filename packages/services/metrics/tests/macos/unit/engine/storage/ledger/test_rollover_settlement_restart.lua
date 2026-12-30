@@ -2,9 +2,8 @@
 
 --- Verifies settlement across a durable rollover process restart.
 if arg and arg[0] and arg[0]:match("test_rollover_settlement_restart%.lua$") then
- local driver = assert(arg[3]) .. "/apps/ergoptia/src/macos"
- package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. package.path
- require("tests.support.keystats.rollover_marker_process")(); return
+ local macos = dofile(arg[3] .. "/manifest/_generated/paths.lua").ids["ergoptia.macos"]
+ dofile(arg[3] .. "/" .. macos .. "/tests/support/keystats/rollover_marker_process.lua")(); return
 end
 local helpers = require("tests.helpers")
 local quote = require("core.text.engine.utils_core").shell_quote
@@ -16,7 +15,7 @@ helpers.describe("rollover settlement survives process restart", function()
 import os,subprocess,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-controller=root/'apps/ergoptia/src/macos/tests/support/keystats/rollover_marker_campaign.py'
+controller=root/']] .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. [[/tests/support/keystats/rollover_marker_campaign.py'
 os.environ['ERGOPTI_ROLLOVER_EXTENSION']=sys.argv[4]
 with tempfile.TemporaryDirectory(prefix='ergopti-settlement-restart-') as tmp:
  subprocess.run([sys.executable,str(controller),'--root',str(root),'--lua',sys.argv[2],
