@@ -22,6 +22,20 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const { scannedFiles, readText } = require('../../lib/quality/literal-ratchet.cjs');
 const { makeCounter } = require('../../test/test-repo-path-literals.cjs');
 const { allOutputs } = require('../../build/generators.cjs');
+const { withoutHistory } = require('../../lib/path-literals/history.cjs');
+
+/**
+ * The texts that can tie a root to its place. A path kept as a fact is emptied: it stays
+ * true once its folder has moved.
+ * @param {string[]} files Repository-relative paths.
+ * @returns {[string, string][]} Each readable file with its text.
+ */
+function referencesOf(files) {
+	return files
+		.map((file) => [file, readText(file)])
+		.filter(([, text]) => text !== null)
+		.map(([file, text]) => [file, withoutHistory(file, text)]);
+}
 
 /**
  * The movable roots nothing outside the literal holders spells any more: no
@@ -41,7 +55,7 @@ function readyRoots() {
 		],
 		exemptFiles: allOutputs()
 	});
-	const texts = files.map((f) => [f, readText(f)]).filter(([, t]) => t !== null);
+	const texts = referencesOf(files);
 	const rootValues = Object.keys(manifest.roots).map((id) => ids[id]);
 	const ready = [];
 	const blocked = {};
@@ -119,4 +133,4 @@ function drillTarget(id, suffix) {
 		: `zz_drill_${suffix}/${path.posix.basename(root)}`;
 }
 
-module.exports = { readyRoots, fixedRoots, drillTarget };
+module.exports = { referencesOf, readyRoots, fixedRoots, drillTarget };
