@@ -14,10 +14,10 @@ administrator rights. Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `f8fcc6c9beb070b6ce3b6e060353e2f19be25955`; the commit after
+The version to try is `d46fa9ee4c85d6396bd4cdf11aa237335c6bc8bd`; the commit after
 it changes this page only.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift f8fcc6c9beb070b6ce3b6e060353e2f19be25955 && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift d46fa9ee4c85d6396bd4cdf11aa237335c6bc8bd && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
