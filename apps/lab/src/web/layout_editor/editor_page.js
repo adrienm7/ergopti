@@ -6028,8 +6028,15 @@ var LayoutEditorPage = (function () {
 		// placed again when it changes, on the next frame, never inside the
 		// observer: it writes layout, which raised « ResizeObserver loop
 		// completed with undelivered notifications ».
-		if (typeof ResizeObserver === 'function')
-			new ResizeObserver(placeScoreChipNextFrame).observe(root);
+		if (typeof ResizeObserver === 'function') {
+			let lastWidth = -1;
+			new ResizeObserver((entries) => {
+				const width = Math.round(entries[0].contentRect.width);
+				if (width === lastWidth) return;
+				lastWidth = width;
+				placeScoreChipNextFrame();
+			}).observe(root);
+		}
 
 		// One persistent element for a host's side panel (the analysis of the Studio):
 		// re-inserted by every render, so what the host appends there survives.
