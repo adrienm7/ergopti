@@ -8,7 +8,7 @@ import unittest
 from unittest import mock
 
 from pull_support import PULL, Time, temporary_directory
-from tools.lib._generated.repo_paths import rel  # noqa: E402
+from tools.lib._generated.repo_paths import rel, repo_root  # noqa: E402
 
 
 # ==============================
@@ -16,6 +16,14 @@ from tools.lib._generated.repo_paths import rel  # noqa: E402
 # ==============================
 
 ASSET = {"source_commit": "a" * 40, "binary_sha256": "b" * 64, "sha256": "c" * 64}
+
+
+def fingerprinted(name):
+    """The runtime contract's own spelling of a source, which its catalogue repeats."""
+    contract = json.loads(
+        (repo_root() / rel("ai", "data/managed_ollama_runtime.json")).read_text("utf-8")
+    )
+    return next(path for path in contract["source_fingerprint_paths"] if path.endswith("/" + name))
 
 
 class Owner:
@@ -43,7 +51,7 @@ class SelectionFixture(unittest.TestCase):
         self.verify_error = None
         self.contract = {"binary_path": "ollama"}
         self.catalogue = json.dumps(
-            {"repository_source_sha256": {rel("ai", "data", "managed_ollama_bootstrap.json"): "p"}}
+            {"repository_source_sha256": {fingerprinted("managed_ollama_bootstrap.json"): "p"}}
         ).encode()
         self.patch(PULL, "time", self.clock)
         self.patch(PULL.RUNTIME, "owned_directory", lambda: self.target)

@@ -24,6 +24,12 @@ SOURCE = Path(os.environ.get("ERGOPTI_SOURCE_ROOT", ROOT))
 DEPENDENCY = Path(os.environ.get("ERGOPTI_SERVE_DEPENDENCY", ROOT))
 
 
+def fingerprinted(name):
+    """The runtime contract's own spelling of a source, which its catalogue repeats."""
+    contract = json.loads((ROOT / rel("ai", "data/managed_ollama_runtime.json")).read_text("utf-8"))
+    return next(path for path in contract["source_fingerprint_paths"] if path.endswith("/" + name))
+
+
 def load(name, path):
     specification = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(specification)
@@ -147,7 +153,7 @@ class ProductionServeControls(unittest.TestCase):
         catalogue = json.dumps(
             {
                 "repository_source_sha256": {
-                    rel("ai", "data/managed_ollama_bootstrap.json"): hashlib.sha256(
+                    fingerprinted("managed_ollama_bootstrap.json"): hashlib.sha256(
                         (payload / "common/ai/data/managed_ollama_bootstrap.json").read_bytes()
                     ).hexdigest()
                 }

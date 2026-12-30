@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 115,
-		"total": 249,
-		"slash": 117,
+		"files": 113,
+		"total": 247,
+		"slash": 115,
 		"rooted": 13,
 		"hop": 89,
 		"piecewise": 28,
@@ -105,12 +105,6 @@
 		},
 		"packages/services/ai/src/macos/engine/ollama/deps_checker.lua": {
 			"rooted": 2
-		},
-		"packages/services/ai/src/macos/engine/ollama/managed_ollama_pull.py": {
-			"slash": 1
-		},
-		"packages/services/ai/src/macos/engine/ollama/managed_ollama_serve.py": {
-			"slash": 1
 		},
 		"packages/services/ai/tests/common/unit/api_model_listing_vectors.json": {
 			"slash": 1
