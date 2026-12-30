@@ -54,6 +54,20 @@ local INSTANTS = {
 local function calendar_cases()
 	local LocalTime = require("metrics.engine.local_time")
 
+	helpers.it("(metrics-time) tells a day and an hour that exist from a text that is no time", function()
+		for _, ts in ipairs({ "2026-12-26 10:00:00", "2026-12-26 23:59:59.999", "2026-12-26T00:00:00", "2028-02-29 10:00:00",
+			"2026-01-01 00:00:00", "2026-12-31 00:00:00 torn" }) do
+			helpers.assert_eq(LocalTime.is_time(ts), true, ts)
+		end
+		for _, ts in ipairs({ "", "z", "now", "2026-12-26", "2026-00-10 10:00:00", "2026-13-01 10:00:00", "2026-12-00 10:00:00",
+			"2026-12-32 10:00:00", "2027-02-29 10:00:00", "2026-04-31 10:00:00", "2026-12-26 24:00:00", "2026-12-26 10:60:00",
+			"2026-12-26 10:00:60", " 2026-12-26 10:00:00" }) do
+			helpers.assert_eq(LocalTime.is_time(ts), false, ts)
+		end
+		for _, value in ipairs({ 7, true, {} }) do helpers.assert_eq(LocalTime.is_time(value), false, type(value)) end
+		helpers.assert_eq(LocalTime.is_time(nil), false)
+	end)
+
 	helpers.it("(metrics-time) writes each instant of the calendar's edges", function()
 		for _, case in ipairs(INSTANTS) do
 			helpers.assert_eq(LocalTime.utc_ts(case[1]), case[2], tostring(case[1]))
@@ -161,8 +175,8 @@ local function ledger_cases()
 		local triggers = Column.purge_triggers()
 		helpers.assert_eq(#statements, 2 + #triggers)
 		helpers.assert_eq(statements[1], "ALTER TABLE events_typing ADD COLUMN utc_offset_min " .. Column.DEFINITION .. ";")
-		helpers.assert_eq(statements[3], "DROP TRIGGER IF EXISTS metrics_purge_apply;")
-		helpers.assert_eq(triggers[2], "metrics_purge_guard_typing")
+		helpers.assert_eq(statements[3], "DROP TRIGGER IF EXISTS metrics_purge_timed_apply;")
+		helpers.assert_eq(triggers[2], "metrics_purge_timed_guard_typing")
 		helpers.assert_eq(#triggers, 1 + #Column.TABLES)
 		fails("the tables without the offset column are a list", function() Column.statements() end)
 		fails("not a raw metrics table: events_other", function() Column.statements({ "events_other" }) end)

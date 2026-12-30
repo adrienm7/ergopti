@@ -170,6 +170,15 @@ function M.valid_offset(offset)
 	return type(offset) == "number" and offset % 1 == 0 and math.abs(offset) <= M.MAX_OFFSET_MIN
 end
 
+--- Whether a text is a timestamp of a day and an hour that exist. One that is not
+--- still compares as a text, and may sort after every date.
+--- @param ts any
+--- @return boolean
+function M.is_time(ts)
+	local fields = split(ts)
+	return fields ~= nil and format(utc_epoch(fields), "") == ts:sub(1, 10) .. " " .. ts:sub(12, 19)
+end
+
 --- The offset of a UTC timestamp's instant on this device: what a writer
 --- stores beside a row whose `ts` is already UTC (Linux).
 --- @param ts string UTC "YYYY-MM-DD HH:MM:SS[.fff]".

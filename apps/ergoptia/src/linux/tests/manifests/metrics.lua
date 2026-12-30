@@ -60,6 +60,7 @@ return {
 	"tests.unit.metrics.engine.privacy.test_left_files_refusals",
 	"tests.unit.metrics.engine.privacy.test_left_files_reports",
 	"tests.unit.metrics.engine.privacy.test_metrics_off_writes_nothing",
+	"tests.unit.metrics.engine.privacy.test_purge_damaged_row",
 	"tests.unit.metrics.engine.privacy.test_purge_imported",
 	"tests.unit.metrics.engine.privacy.test_purge_remains",
 	"tests.unit.metrics.engine.privacy.test_purge_rewrite_rule",
