@@ -79,6 +79,33 @@ helpers.describe("HS-012 real MLX warmup HTTP ownership", function()
 		end)
 	end
 
+	--- Runs an action inside the next arming of a timer.
+	local function while_arming(action)
+		local scheduler = require("core.events.timer_scheduler")
+		local after = scheduler.after
+		scheduler.after = function(...)
+			scheduler.after = after
+			action()
+			return after(...)
+		end
+		return function() scheduler.after = after end
+	end
+
+	helpers.it("sends no POST for a warmup paused while its timeout was armed", function()
+		with_real_mlx_stack(function(env)
+			local original_is_discovered = env.discovery.is_discovered
+			env.discovery.is_discovered = function() return true end
+			local restore = while_arming(function() env.api.pause_warmup() end)
+			helpers.assert_eq(env.api.warmup("fixture-model", nil), false)
+			restore()
+			helpers.assert_eq(#requests_matching(env.state, "/v1/completions"), 0, "nothing leaves during a pause")
+			env.api.resume_warmup()
+			env.api.warmup("fixture-model", nil)
+			helpers.assert_eq(#requests_matching(env.state, "/v1/completions"), 1, "the next warmup is not held back")
+			env.discovery.is_discovered = original_is_discovered
+		end)
+	end)
+
 	helpers.it("joins discovery through the public warmup pause owner", function()
 		with_real_mlx_stack(function(env)
 			helpers.assert_true(env.api.warmup("fixture-model", nil))

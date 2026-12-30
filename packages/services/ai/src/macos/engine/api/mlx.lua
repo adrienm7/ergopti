@@ -1426,6 +1426,12 @@ function M.warmup(model_name, profile)
 		return false
 	end
 	_warmup_timeout = _wt_handle
+	if my_warmup_gen ~= _warmup_gen then
+		-- Arming can run an older timer's observer, which paused or reset the warmup.
+		Logger.debug(LOG, "Warmup POST given up — paused or reset while its timeout was armed.")
+		cancel_warmup_timer("timeout")
+		return false
+	end
 	_warmup_in_flight = true
 	local post_dispatch_state = "pending"
 	local pending_response = nil
