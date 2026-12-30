@@ -6,8 +6,8 @@
  * DESCRIPTION:
  * The words-per-minute divisor is defined once, as `[keystats] wpm_chars_per_word`
  * of constants.toml. `common/metrics/engine/metrics.lua` reads it for the Lua
- * drivers, which may not divide by a literal instead, AutoHotkey reads it once
- * (`KL_Wpm`), and the JavaScript metrics views may not add a copy beyond the five
+ * drivers, which may not divide by a literal instead, AutoHotkey asks the value
+ * generated from it once (`KL_Wpm`), and the JavaScript metrics views may not add a copy beyond the five
  * they already have.
  *
  * ROOT CAUSE ENCODED:
@@ -104,14 +104,13 @@ function sources(rel, ext) {
 	return out;
 }
 
-// ── AutoHotkey: one formula, which reads the shared value, and no literal divisor ─────
-const AHK_FORMULA =
-	/^KL_Wpm\(Chars, DurationMs, CharsPerWord := TimingsGet\("keystats", "wpm_chars_per_word"\)\)/m;
+// ── AutoHotkey: one formula, which asks the generated value, and no literal divisor ─────
+const AHK_FORMULA = /^KL_Wpm\(Chars, DurationMs, CharsPerWord := WpmCharsPerWord\(\)\)/m;
 const ahkSources = sources('windows', '.ahk');
 const formulas = ahkSources.filter((abs) => AHK_FORMULA.test(fs.readFileSync(abs, 'utf8')));
 if (formulas.length !== 1)
 	errors.push(
-		`windows: ${formulas.length} files define KL_Wpm over the shared wpm_chars_per_word; one must`
+		`windows: ${formulas.length} files define KL_Wpm over the generated WpmCharsPerWord(); one must`
 	);
 for (const abs of ahkSources)
 	fs.readFileSync(abs, 'utf8')

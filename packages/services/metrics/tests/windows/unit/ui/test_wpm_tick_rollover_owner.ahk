@@ -89,12 +89,11 @@ _WPMR_Timings() {
 		WindowMs := TimingsGet("keystats", "wpm_window_ms")
 		MinimumMs := TimingsGet("keystats", "wpm_min_duration_ms")
 		IdleResetMs := TimingsGet("keystats", "wpm_idle_reset_ms")
-		CharsPerWord := TimingsGet("keystats", "wpm_chars_per_word")
 		AssertTrue(WindowMs is Integer && MinimumMs is Integer && WindowMs > MinimumMs && MinimumMs > 0)
 		AssertTrue(IdleResetMs is Integer && IdleResetMs > 0 && IdleResetMs < WindowMs)
 		Digest := CryptoSha256Bytes(Raw)
 		AssertEqual(Digest, CryptoSha256Bytes(FSReadBytesStrict(Path)), "The actual shared timing source must remain unchanged")
-		return {Window: WindowMs, Minimum: MinimumMs, IdleReset: IdleResetMs, CharsPerWord: CharsPerWord, Digest: Digest}
+		return {Window: WindowMs, Minimum: MinimumMs, IdleReset: IdleResetMs, Digest: Digest}
 	} finally {
 		_TimingsCache := Saved.Timings, _ParseTomlCache := Saved.Parse
 		_TomlReadFailures := Saved.Failures, _TomlUnreadableFiles := Saved.Unreadable
@@ -138,7 +137,7 @@ _WPMR_Case(Mode) {
 			. " fixture=" . CryptoSha256Bytes(FSReadBytesStrict(_DriverDir . "\tests\fixtures\metrics\wpm_tick_rollover_body.ahk")))
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath,
 			["/ErrorStdOut=UTF-8", Script, Mode, Directory, String(Timings.Window), String(Timings.Minimum),
-			String(Timings.IdleReset), String(Timings.CharsPerWord)], _WPMR_Complete.Bind(State))
+			String(Timings.IdleReset)], _WPMR_Complete.Bind(State))
 		AssertTrue(Handle.start(), "The real private WPM child must start")
 		Started := A_TickCount
 		while State.Calls == 0 && TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {

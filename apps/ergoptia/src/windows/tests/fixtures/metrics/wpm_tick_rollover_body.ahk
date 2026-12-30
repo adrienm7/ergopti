@@ -9,12 +9,6 @@ _WPMR_Require(Condition, Message) {
 		throw Error(Message)
 }
 
-; The speed asks the registry for the characters of a word; the parent read them there.
-TimingsGet(Section, Key) {
-	_WPMR_Require(Section == "keystats" && Key == "wpm_chars_per_word", "The speed reads one shared value.")
-	return Integer(A_Args[6])
-}
-
 _WPMR_Now() {
 	global _WPMR
 	_WPMR_Require(_WPMR.Now is Integer && _WPMR.Now >= 0,
@@ -36,7 +30,7 @@ _WPMR_Push(Tick, Ai := false, Ac := false) {
 
 _WPMR_Main() {
 	global _WPMR
-	if A_Args.Length != 6
+	if A_Args.Length != 5
 		ExitApp(2)
 	_WPMR := {Mode: A_Args[1], Now: 0, Reads: 0}
 	Primary := 0, PreviousSuspend := A_IsSuspended, PreviousCritical := A_IsCritical

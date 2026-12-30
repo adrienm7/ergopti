@@ -6,6 +6,8 @@
 ; the one words-per-minute formula of the driver.
 ; ==============================================================================
 
+#Include %A_LineFile%\..\..\..\_generated\wpm_canon.ahk
+
 class KeystatsConst {
     static INGEST_TICK_MS           := 5000     ; Background ingest tick.
     static INGEST_BATCH_LINES       := 5000     ; Max lines per ingest cycle.
@@ -50,7 +52,7 @@ class KeystatsConst {
  * @param {Number} CharsPerWord Characters of one word.
  * @returns {Number} Unrounded; 0 without a character or without time.
  */
-KL_Wpm(Chars, DurationMs, CharsPerWord := TimingsGet("keystats", "wpm_chars_per_word")) {
+KL_Wpm(Chars, DurationMs, CharsPerWord := WpmCharsPerWord()) {
 	if (Chars <= 0 || DurationMs <= 0)
 		return 0
 	return (Chars / CharsPerWord) / (DurationMs / 60000)

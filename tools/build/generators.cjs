@@ -36,6 +36,7 @@ const { FEATURE_GENERATORS } = require('./feature-generators.cjs');
 const { WEB_GENERATORS } = require('./web-generators.cjs');
 const { HOTSTRING_GENERATORS } = require('./hotstring-generators.cjs');
 const { SHORTCUT_GENERATORS } = require('./shortcut-generators.cjs');
+const { METRICS_GENERATORS } = require('./metrics-generators.cjs');
 
 /**
  * What makes one mount pass regenerate before a commit: the manifest, the generator and the
@@ -262,38 +263,13 @@ const GENERATORS = [
 			'{site}/content/data/_generated/film-captions.json'
 		]
 	},
-	{
-		script: 'codegen/metrics/codegen-finger-map.cjs',
-		outputs: ['{ergoptia.windows}/_generated/finger_map.ahk']
-	},
-	{
-		script: 'codegen/metrics/codegen-ledger-rows.cjs',
-		outputs: [
-			'{metrics}/_generated/journal/row_format_data.lua',
-			'{ergoptia.windows}/_generated/ledger_rows.ahk'
-		]
-	},
+	...METRICS_GENERATORS,
 	{
 		script: 'codegen/hotstrings/codegen-hotstring-families.cjs',
 		outputs: [
 			'{metrics}/_generated/privacy/hotstring_family_data.lua',
 			'{metrics}/_generated/web/metrics_hotstring_families.js',
 			'{ergoptia.windows}/_generated/hotstring_families.ahk'
-		]
-	},
-	{
-		script: 'codegen/metrics/codegen-metrics-vault.cjs',
-		outputs: [
-			'{metrics}/_generated/privacy/vault_data.lua',
-			'{ergoptia.windows}/_generated/metrics_vault.ahk'
-		]
-	},
-	{
-		script: 'codegen/metrics/codegen-keystats-tokens.cjs',
-		outputs: [
-			'{metrics}/_generated/privacy/tokens_data.lua',
-			'{ergoptia.windows}/_generated/keystats_tokens.ahk',
-			'{ergoptia.shared}/ui/metrics_typing/_generated/keystats_tokens.js'
 		]
 	},
 	{

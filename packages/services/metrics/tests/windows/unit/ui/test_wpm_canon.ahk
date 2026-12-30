@@ -177,7 +177,7 @@ Test("WPM canon: a tick between the two idle clocks never hides the widget (wpm-
 _WPMC_SpeedReplaysTheSharedVectors() {
 	global _SharedDir
 	Corpus := JsonParse(FileRead(_SharedDir . "\tests\corpus\keystats\wpm_vectors.json", "UTF-8"))
-	AssertEqual(Corpus["chars_per_word"], TimingsGet("keystats", "wpm_chars_per_word"), "a word is the corpus's")
+	AssertEqual(Corpus["chars_per_word"], WpmCharsPerWord(), "a word is the corpus's")
 	AssertTrue(Corpus["vectors"].Length > 0, "the corpus holds vectors")
 	for Vector in Corpus["vectors"] {
 		Speed := Vector.Has("chars_per_word")
