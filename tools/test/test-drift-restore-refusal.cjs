@@ -20,6 +20,7 @@ for (const mode of [
 	'drift',
 	'single-drift',
 	'settled-drift',
+	'in-order-drift',
 	'write',
 	'unlink',
 	'read',
@@ -69,6 +70,7 @@ for (const mode of [
 		__dirname,
 		console: { log: (line) => diagnostics.push(line), error: (line) => diagnostics.push(line) },
 		process: {
+			argv: mode === 'in-order-drift' ? ['--in-order'] : [],
 			exit(code) {
 				exitCode = code;
 				throw exitSignal;
@@ -89,6 +91,7 @@ for (const mode of [
 			if (name === '../build/settle-generators.cjs')
 				return {
 					settleGenerators() {
+						assert.notEqual(mode, 'in-order-drift', 'asked for the declared order');
 						if (mode !== 'settled-drift') return false;
 						generate();
 						return true;

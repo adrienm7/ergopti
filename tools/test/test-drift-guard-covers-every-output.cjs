@@ -51,11 +51,15 @@ const PREVIOUSLY_UNGUARDED = [
 	'apps/ergoptia/src/linux/_generated/features_manifest.lua'
 ];
 
-/** Runs the real guard without dropping launch failure or signal receipts. */
-function runGuardNative(root) {
+/**
+ * Runs the real guard without dropping launch failure or signal receipts.
+ * @param {string} root Tree to guard.
+ * @param {string[]} [options] Its options.
+ */
+function runGuardNative(root, options = []) {
 	const result = spawnSync(
 		process.execPath,
-		[path.join(root, 'tools/test/test-features-manifest-no-drift.cjs')],
+		[path.join(root, 'tools/test/test-features-manifest-no-drift.cjs'), ...options],
 		{
 			cwd: root,
 			encoding: 'utf8'
@@ -93,7 +97,7 @@ function driftReceiptProblems(result, perturbed) {
 /** Exercises detection and byte preservation through the actual coverage path. */
 function runCoverage({ fs: io = fs, runGuard = runGuardNative, root = ROOT } = {}) {
 	const errors = [];
-	function callGuard() {
+	function callGuard(options) {
 		const before = new Map(
 			PREVIOUSLY_UNGUARDED.map((rel) => {
 				const abs = path.join(root, rel);
@@ -102,7 +106,7 @@ function runCoverage({ fs: io = fs, runGuard = runGuardNative, root = ROOT } = {
 		);
 		let primaryFailure;
 		try {
-			return runGuard(root);
+			return runGuard(root, options);
 		} catch (error) {
 			primaryFailure = error;
 			throw error;
@@ -157,7 +161,8 @@ function runCoverage({ fs: io = fs, runGuard = runGuardNative, root = ROOT } = {
 				Buffer.concat([original, Buffer.from(`\n${marker} drift-guard coverage probe\n`)])
 			);
 		}
-		const result = callGuard();
+		// The outputs are stale by design: the pass of all at once is left to the clean tree.
+		const result = callGuard(['--in-order']);
 		errors.push(...driftReceiptProblems(result, [...originals.keys()]));
 	} catch (error) {
 		perturbationFailure = error;
