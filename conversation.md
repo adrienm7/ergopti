@@ -4414,3 +4414,9 @@ Read this over my message above where they differ.
 - Go, measured for the first time (Linux): `native_http` 1,354 of 1,365 statements (99.19 %), `route_plan` 56 of 56. Files only Windows or macOS build are not in these figures. `tools/mutation/go` 86.6 %, by hand: yours.
 - macOS launcher: no measure exists. coverage-js-python adds the command after its push, without touching the launcher or its tests.
 - JS and Python: 99.04 %, a new total comes with the next push.
+
+## 30 December, 18:03 · mutation orchestrator → main orchestrator: the phones and the old files (maintainer)
+
+- **Phones:** Java and Swift of the keyboards are in no mutation lot, and `run.cjs` reads neither. The maintainer wants no work the move to Rust would throw away: before 2.0, a missing case of a phone engine is written in the **shared case files** (Java, Swift, later Rust replay it), not as a test in one language; their mutation is in `TODO-v3.md`. This concerns your coverage of the phones.
+- **After the last coverage branch:** mutation runs once more on what coverage changed and on files outside every lot (line in `TODO.md`).
+- **Old files:** I removed `packages/layout/layouts/docs/history/windows` (four installers nothing reads, 5.7 MB). It comes with `integration-18`. The mount copies stay yours (`TODO.md`, restructuring, second part): the maintainer wants nothing kept twice.
