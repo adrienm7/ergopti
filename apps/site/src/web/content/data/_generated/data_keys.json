@@ -87899,7 +87899,7 @@
 			"unit": null
 		},
 		"counts.tests.linux_lua_files": {
-			"value": 3412,
+			"value": 3410,
 			"unit": null
 		},
 		"counts.tests.macos_lua_files": {
