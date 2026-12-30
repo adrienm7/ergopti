@@ -5563,7 +5563,7 @@
 			"slash": 3
 		},
 		"tools/test/test-linux-deb-package-owner.cjs": {
-			"slash": 3
+			"slash": 2
 		},
 		"tools/test/test-linux-dev-script.cjs": {
 			"slash": 6

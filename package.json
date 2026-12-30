@@ -52,6 +52,7 @@
 		"test:windows-group7-send-bindings": "node ./tools/test/test-windows-group7-send-bindings.cjs",
 		"test:package-size-budgets": "node ./tools/test/test-package-size-budgets.cjs",
 		"test:corpus-table-pack": "node ./tools/test/test-corpus-table-pack.cjs",
+		"test:corpus-tree-pack": "node ./tools/test/test-corpus-tree-pack.cjs",
 		"test:linux-bundle-payload": "node ./tools/test/test-linux-bundle-payload.cjs",
 		"test:linux-managed-phase-late-term": "node ./tools/test/test-linux-managed-phase-late-term.cjs",
 		"predev": "node ./tools/dev/site/write-branch.js && node ./tools/build/build-site-static.cjs && node ./tools/codegen/site/codegen-site-history.cjs --allow-incomplete",

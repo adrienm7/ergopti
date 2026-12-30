@@ -25,7 +25,9 @@ childProcess.spawnSync = (...args) => {
 	spawned.push(args);
 	return spawnAnswer(...args);
 };
-const { resolveArchives, createArchives } = require(source('macos-release-archives.cjs'));
+const { EXTREME_XZ, resolveArchives, createArchives } = require(
+	source('macos-release-archives.cjs')
+);
 
 const defaults = (names = ['App.app.tar.xz', 'App.app.zip']) => ({
 	release_assets: { x: names[0], z: names[1] },
@@ -63,7 +65,7 @@ function setup(t, hook = () => undefined) {
 }
 
 const isExtract = (args) => args[0] === '-x' || args[0] === '-xJpf';
-const isCreate = (args) => args[0] === '-c' || args[0] === '-cJf';
+const isCreate = (args) => args[0] === '-c' || args[0] === '-cf';
 
 // ===== Bindings =====
 
@@ -157,7 +159,7 @@ test('both archives are built, verified and linked with exact native arguments',
 		['/usr/bin/codesign', ['-d', '-r-', app], out],
 		[
 			'/usr/bin/tar',
-			['-cJf', txz, '--options', 'xz:compression-level=9', '-C', work, '--', 'App.app'],
+			['-cf', txz, '--use-compress-program', EXTREME_XZ, '-C', work, '--', 'App.app'],
 			out
 		],
 		['/usr/bin/tar', ['-xJpf', txz, '-C', path.join(owned, 'verify-tar.xz')], out],
@@ -345,7 +347,7 @@ test('an empty or non-regular native output is refused', (t) => {
 		}
 	]) {
 		const context = setup(t, (tool, args, when) => {
-			if (when === 'after' && args[0] === '-cJf') spoil(args[1]);
+			if (when === 'after' && args[0] === '-cf') spoil(args[1]);
 		});
 		refuses(context.build, message);
 		assert.equal(context.calls.filter(([, args]) => isExtract(args)).length, 0);
