@@ -149,8 +149,8 @@
 	"unpublished": {
 		"ios": {
 			"name": "iOS",
-			"en": "The iOS keyboard is a very first version and is not in the App Store: a release can carry its file, which the person who installs it signs with their own Apple account.",
-			"fr": "Le clavier pour iOS est une toute première version, absente de l’App Store : une version publiée peut contenir son fichier, que la personne qui l’installe signe avec son propre compte Apple."
+			"en": "The iOS keyboard is a very first version and is not in the App Store. A release can carry its file, which the person who installs it signs with their own Apple account.",
+			"fr": "Le clavier pour iOS est une toute première version, absente de l’App Store. Une version publiée peut contenir son fichier, que la personne qui l’installe signe avec son propre compte Apple."
 		}
 	},
 	"facts": [
