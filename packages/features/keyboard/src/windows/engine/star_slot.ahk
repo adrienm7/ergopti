@@ -4,7 +4,7 @@
 ; MODULE: The ★ Key's Win Slot and the Physical Win Broker
 ; DESCRIPTION:
 ; Windows probes acknowledged plain physical evidence for the shared ★ key
-; slot (_shared/shortcuts/data/star_slot.ahk): Win+★ (meta_star) on the key
+; slot (common/shortcuts/data/star_slot.ahk): Win+★ (meta_star) on the key
 ; that types the real ★ at its base level, whose default opens the hotstrings
 ; editor (maintainer's decision of 2026-11-21). The native broker acquires one
 ; Win chord per physical key and preserves existing remap, ordinary assignment

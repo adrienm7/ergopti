@@ -500,12 +500,12 @@ def main():
         assert os.uname().machine in ("x86_64", "amd64"), (
             "frozen official amd64 expectations required"
         )
-        catalogue = repository / "apps/ergoptia/src/_shared/ai/data/models.json"
+        catalogue = repository / "apps/ergoptia/src/common/ai/data/models.json"
         assert canonical_model(json.loads(catalogue.read_text())), (
             "canonical model identity required"
         )
         pins = json.loads(
-            (repository / "apps/ergoptia/src/_shared/ai/data/ollama_release.json").read_text()
+            (repository / "apps/ergoptia/src/common/ai/data/ollama_release.json").read_text()
         )
         asset = pins["assets"]["linux-amd64"]
         # unpacked_bytes is the repository's own measure of the archive
@@ -551,11 +551,11 @@ def main():
             ERGOPTI_MODEL_RECEIPT_DIR=str(root),
         )
         subjects = set((repository / "apps/ergoptia/src/linux").rglob("*.lua"))
-        subjects.update((repository / "apps/ergoptia/src/_shared").rglob("*.lua"))
-        subjects.update((repository / "apps/ergoptia/src/_shared").rglob("*.json"))
-        subjects.update((repository / "apps/ergoptia/src/_shared").rglob("*.toml"))
+        subjects.update((repository / "apps/ergoptia/src/common").rglob("*.lua"))
+        subjects.update((repository / "apps/ergoptia/src/common").rglob("*.json"))
+        subjects.update((repository / "apps/ergoptia/src/common").rglob("*.toml"))
         subjects.update(
-            (repository / "apps/ergoptia/src/_shared/core/i18n/data/locales").glob("*.json")
+            (repository / "apps/ergoptia/src/common/core/i18n/data/locales").glob("*.json")
         )
         subjects.update(
             [

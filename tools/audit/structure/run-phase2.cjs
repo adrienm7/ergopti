@@ -29,7 +29,7 @@
  *   ERGOPTI_STRUCTURE_PHASE=2 node tools/audit/structure/run-phase2.cjs
  *     [--from <step>] [--to <step>] [--gate "<command>"]... [--receipt <file>]
  *     [--no-commit]
- *   <step> is a step key (_shared, core/logger, gestures, …) as --list prints.
+ *   <step> is a step key (common, core/logger, gestures, …) as --list prints.
  * ==============================================================================
  */
 

@@ -4,14 +4,14 @@
 --- MODULE: Script-Management Chords (Linux)
 --- DESCRIPTION:
 --- AltGr with Enter, Backspace, Delete or Escape, the four chords every driver
---- shares (_shared/shortcuts/data/actions/script_chords.json), each running the action
+--- shares (common/shortcuts/data/actions/script_chords.json), each running the action
 --- of its slot of [shortcuts.script_control]: by default pause, reload, open
 --- the personal shortcuts and quit. The submenu's switch (chords_enabled) turns
 --- them all off and keeps every slot's action.
 ---
 --- FEATURES & RATIONALE:
 --- 1. A chord belongs to the daemon only while its slot runs an action
----    (_shared/keyboard/engine/layers/script_chords.lua): an unassigned slot, every slot while the
+---    (common/keyboard/engine/layers/script_chords.lua): an unassigned slot, every slot while the
 ---    switch is off, and while paused every action outside script management
 ---    reach the application untouched, as on Windows and macOS. An AI action
 ---    while the AI is off is one more such case (shortcuts/engine/ai_actions).

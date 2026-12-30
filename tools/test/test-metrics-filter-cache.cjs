@@ -19,7 +19,7 @@ const vm = require('node:vm');
 const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 const { SHARD_HEAP_MB, createShardedTests } = require('./support/sharded-tests.cjs');
 const { installThemeTokens } = require('./support/theme-tokens.cjs');
-const root = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
+const root = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
 const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const { test, assertQueued, run } = createShardedTests(__filename);
 /** A day of the calendar as its tooltip writes it: « 31/12/2025 » is « mercredi 31 décembre 2025 ». */

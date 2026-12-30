@@ -32,8 +32,8 @@ const FOLDERS = {
 	'macos/pp/a.lua': 'macos/mm/a.lua',
 	'macos/rr/b.lua': 'macos/rr/b.lua',
 	'macos/tt/b.lua': 'macos/tt/b.lua',
-	'_shared/pp/a.lua': '_shared/zz/a.lua',
-	'_shared/rr/a.lua': '_shared/rr/a.lua'
+	'common/pp/a.lua': 'common/zz/a.lua',
+	'common/rr/a.lua': 'common/rr/a.lua'
 };
 table(test, () => planWorld(FOLDERS), [
 	[
@@ -67,7 +67,7 @@ table(test, () => planWorld(FOLDERS), [
 	['not when none is left', '~/linux/rr/c.lua', 'L = { "rr", "tt" }'],
 	[
 		'a shared file’s list is read for every driver',
-		'~/_shared/rr/a.lua',
+		'~/common/rr/a.lua',
 		'L = { "pp", "rr" }',
 		'tree-list: { "pp", "rr" } => { "pp", "rr", "qq", "mm" } (~/linux)'
 	],
@@ -113,7 +113,7 @@ table(test, () => planWorld(FOLDERS), [
 	],
 	[
 		'one line per folder it enters',
-		'~/_shared/rr/a.lua',
+		'~/common/rr/a.lua',
 		'L = {\n\tROOT .. "pp",\n\tROOT .. "rr",\n}',
 		'tree-list: \tROOT .. "pp",\n\tROOT .. "rr", => \tROOT .. "pp",\n\tROOT .. "rr",\n\tROOT .. "qq",\n\tROOT .. "mm", (~/linux)'
 	],

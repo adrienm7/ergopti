@@ -44,7 +44,7 @@ const KEYS = at('linux/_generated/config_keys.lua');
 const VOCABULARY = {
 	[KEYS_GENERATOR]: `const LUA_OUTPUT = '${KEYS}';\n`,
 	[KEYS]: 'return { A = "llm.profile" }\n',
-	[at('_shared/i18n/locales/en.json')]: '{ "failure.title": "x" }\n'
+	[at('common/i18n/locales/en.json')]: '{ "failure.title": "x" }\n'
 };
 
 // The migration's own tables name files of the real tree: a test gives its own.

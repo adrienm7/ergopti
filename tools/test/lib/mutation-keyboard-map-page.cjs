@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keyboard Map Page Harness
  * DESCRIPTION:
- * Runs « My keyboard » (_shared/ui/keyboard_map/) outside a browser: its real
+ * Runs « My keyboard » (common/ui/keyboard_map/) outside a browser: its real
  * index.html, the real modules and keyviz geometry in one vm context, a
  * recording host and storage, and a drawing double in place of keyviz's board,
  * which draws one group per key at its place.
@@ -66,7 +66,7 @@ const STRINGS = {
 	'layout_editor.board.hold': 'Ho\u00adld'
 };
 
-/** @param {string} name A file of _shared/ui. @returns {string} Its path. */
+/** @param {string} name A file of common/ui. @returns {string} Its path. */
 const uiPath = (name) => shared('ui', ...name.split('/'));
 
 /** A context with the globals given, the named page scripts evaluated in it. */

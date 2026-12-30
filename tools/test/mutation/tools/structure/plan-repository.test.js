@@ -74,7 +74,7 @@ test('records, third-party code and the plan’s own files are kept as written',
 		'CHANGELOG.md',
 		'{tools}/audit/structure/x.cjs',
 		`${rel('tools.test')}/test-structure-x.cjs`,
-		'~/_shared/ui/vendor/x.js',
+		'~/common/ui/vendor/x.js',
 		'~/windows/vendor/ComVar.ahk',
 		'~/windows/vendor/Promise.ahk',
 		'~/windows/vendor/UIA.ahk',
@@ -86,7 +86,7 @@ test('records, third-party code and the plan’s own files are kept as written',
 		'{docs}/design/structure-planning.md',
 		'{docs}/design/structure-plan/2026-11/rules.json',
 		'x/CHANGELOG.md',
-		'~/_shared/ui/vendor/deep/x.js',
+		'~/common/ui/vendor/deep/x.js',
 		'~/windows/vendor/Own.ahk',
 		'~/macos/vendor/x.c'
 	].map(long);
@@ -229,20 +229,20 @@ test('the keys of the settings come from the file their generator writes', () =>
 
 test('the keys of the texts come from the English locale, wherever it is', () => {
 	const read = (files) =>
-		planWorld(MOVES, { files: { '~/_shared/i18n/locales/en.json': undefined, ...files } }).rewrites(
+		planWorld(MOVES, { files: { '~/common/i18n/locales/en.json': undefined, ...files } }).rewrites(
 			'{tools}/linux/x.cjs',
 			's.includes("oo.a")'
 		);
-	assert.equal(read({ '~/_shared/locales/en.json': '{ "oo.b": "x" }' }).length, 1);
-	assert.deepEqual(read({ '~/_shared/locales/en.json': '{ "oo.a": "x" }' }), []);
-	assert.deepEqual(read({ '~/_shared/a/b/locales/en.json': '{ "oo.a": "x" }' }), []);
+	assert.equal(read({ '~/common/locales/en.json': '{ "oo.b": "x" }' }).length, 1);
+	assert.deepEqual(read({ '~/common/locales/en.json': '{ "oo.a": "x" }' }), []);
+	assert.deepEqual(read({ '~/common/a/b/locales/en.json': '{ "oo.a": "x" }' }), []);
 	for (const file of [
 		'~/linux/locales/en.json',
-		'~/_shared/locales/fr.json',
-		'~/_shared/my_locales/en.json'
+		'~/common/locales/fr.json',
+		'~/common/my_locales/en.json'
 	])
 		assert.throws(() => read({ [file]: '{}' }), {
-			message: 'locales/en.json not found under _shared: the plan needs the key list'
+			message: 'locales/en.json not found under common: the plan needs the key list'
 		});
 });
 
@@ -254,25 +254,25 @@ test('a retired module, a folder and an entry point each have their place in the
 		'linux/still/s.lua': 'linux/still/s.lua',
 		'linux/still/t.txt': 'linux/still/t.txt',
 		'linux/oo/t.txt': 'linux/nn/t.txt',
-		'_shared/lua/a/x.lua': '_shared/b/x.lua',
-		'_shared/lua/ii/init.lua': '_shared/jj/init.lua'
+		'common/lua/a/x.lua': 'common/b/x.lua',
+		'common/lua/ii/init.lua': 'common/jj/init.lua'
 	});
 	assert.deepEqual(Object.fromEntries(context.byLuaName), {
-		'_shared|ii': ['_shared/lua/ii/init.lua', '_shared/jj/init.lua', 'jj'],
-		'_shared|ii.init': ['_shared/lua/ii/init.lua', '_shared/jj/init.lua', 'jj.init'],
+		'common|ii': ['common/lua/ii/init.lua', 'common/jj/init.lua', 'jj'],
+		'common|ii.init': ['common/lua/ii/init.lua', 'common/jj/init.lua', 'jj.init'],
 		'linux|oo': ['linux/oo/init.lua', 'linux/nn/init.lua', 'nn'],
 		'linux|oo.init': ['linux/oo/init.lua', 'linux/nn/init.lua', 'nn.init'],
 		'linux|pp': ['linux/pp/init.lua', 'linux/pp.lua', 'pp'],
 		'linux|pp.init': ['linux/pp/init.lua', 'linux/pp.lua', 'pp'],
 		'linux|gone': ['linux/gone/init.lua', null, null],
-		'_shared|a.x': ['_shared/lua/a/x.lua', '_shared/b/x.lua', 'b.x']
+		'common|a.x': ['common/lua/a/x.lua', 'common/b/x.lua', 'b.x']
 	});
 	assert.deepEqual(
 		[...context.presentNames].sort(),
 		[
-			'_shared|a.x',
-			'_shared|ii',
-			'_shared|ii.init',
+			'common|a.x',
+			'common|ii',
+			'common|ii.init',
 			'linux|gone',
 			'linux|gone.init',
 			'linux|oo',
@@ -283,8 +283,8 @@ test('a retired module, a folder and an entry point each have their place in the
 		].sort()
 	);
 	assert.deepEqual([...context.targetNames].sort(), [
-		'_shared|b.x',
-		'_shared|jj',
+		'common|b.x',
+		'common|jj',
 		'linux|nn',
 		'linux|pp',
 		'linux|still.s'
@@ -292,10 +292,10 @@ test('a retired module, a folder and an entry point each have their place in the
 	assert.deepEqual(Object.fromEntries(context.byRepoPath), {
 		[at('linux/oo/init.lua')]: at('linux/nn/init.lua'),
 		[at('linux/oo/t.txt')]: at('linux/nn/t.txt'),
-		[at('_shared/lua/ii/init.lua')]: at('_shared/jj/init.lua'),
+		[at('common/lua/ii/init.lua')]: at('common/jj/init.lua'),
 		[at('linux/pp/init.lua')]: at('linux/pp.lua'),
 		[at('linux/gone/init.lua')]: at(''),
-		[at('_shared/lua/a/x.lua')]: at('_shared/b/x.lua')
+		[at('common/lua/a/x.lua')]: at('common/b/x.lua')
 	});
 });
 
@@ -309,7 +309,7 @@ test('the steps, the gates and the kinds other tools read keep their names', () 
 		[...plan.REVIEWED_KINDS],
 		['dir-kept', 'dir-successor', 'dir-split-prose', 'join-successor', 'scope-split']
 	);
-	assert.equal(plan.SHARED_LUA_ROOT, '_shared/lua/');
+	assert.equal(plan.SHARED_LUA_ROOT, 'common/lua/');
 	assert.deepEqual(
 		'github.com/adrienm7/ergopti/x github\\.com\\/adrienm7\\/ergopti\\/y other'.match(
 			plan.GO_MODULE_PATH

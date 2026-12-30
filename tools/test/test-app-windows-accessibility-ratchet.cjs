@@ -8,7 +8,7 @@
  * (tools/test/browser/app-windows-accessibility.playwright.cjs) runs in CI in
  * Chromium; this check runs everywhere, without a browser, and proves what a
  * passing scan cannot: the ratchet refuses a new or higher count, the
- * committed baseline is well formed, every window page under _shared/ui/ is
+ * committed baseline is well formed, every window page under common/ui/ is
  * audited unless a stated reason exempts it, and each fixture posts to the
  * bridge its page really uses, so the fake host answers the right messages.
  * The HTML_CodeSniffer baseline only names audited windows, states, both
@@ -33,10 +33,10 @@ const readingGate = require('./browser/app-windows-reading.playwright.cjs');
 const cognitive = require('./lib/cognitive-checks.cjs');
 const reading = require('./browser/site-reading.cjs');
 
-const UI = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
+const UI = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(UI, 'apps.manifest.json'), 'utf8'));
 
-// Pages under _shared/ui/ that are not app windows of their own, or are
+// Pages under common/ui/ that are not app windows of their own, or are
 // audited by another gate, each with the reason.
 const NOT_AUDITED_HERE = Object.freeze({
 	// The Studio pages the site frames: site-accessibility.playwright.cjs scans

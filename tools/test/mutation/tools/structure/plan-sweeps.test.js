@@ -46,9 +46,9 @@ const MODULES = {
 	'linux/rr/b.lua': null,
 	// The same prefix in two trees.
 	'linux/both/a.lua': 'linux/x1/a.lua',
-	'_shared/lua/both/b.lua': '_shared/x2/b.lua',
+	'common/lua/both/b.lua': 'common/x2/b.lua',
 	'linux/pair/a.lua': 'linux/new/pair/a.lua',
-	'_shared/lua/pair/b.lua': '_shared/new/pair/b.lua',
+	'common/lua/pair/b.lua': 'common/new/pair/b.lua',
 	'linux/tr/a.lua': 'linux/s1/tr_a.lua',
 	'linux/tr/b.lua': 'linux/s2/tr_b.lua',
 	'linux/tr/c.lua': 'linux/s3/tr_c.lua',
@@ -63,8 +63,8 @@ const MODULES = {
 	'linux/lone/lone_x.lua': 'linux/uq/qq/x.lua',
 	'linux/top/a.lua': 'linux/uz/zz/init.lua',
 	'linux/top/b.lua': 'linux/uz/zz/b.lua',
-	'_shared/lua/off/o.lua': null,
-	'_shared/lua/stay/s.lua': '_shared/lua_free/s.lua',
+	'common/lua/off/o.lua': null,
+	'common/lua/stay/s.lua': 'common/lua_free/s.lua',
 	'linux/name.lua': 'linux/ab/name.lua',
 	'linux/name_two.lua': 'linux/ab/name_two.lua'
 };
@@ -229,7 +229,7 @@ table(test, () => planWorld(MODULES, { tables: PREFIXES }), [
 		'one that builds a shared name',
 		LUA,
 		'require("both." .. name)',
-		'lua-prefix: both. => x2. (~/_shared/lua/both/b.lua)'
+		'lua-prefix: both. => x2. (~/common/lua/both/b.lua)'
 	],
 	[
 		'one listed for another file is not listed',
@@ -351,7 +351,7 @@ table(
 			'a file of made-up paths keeps them, and its module names follow',
 			LUA,
 			'a = "linux/oo/a.lua"\nrequire("oo.a")\nx = SHARED .. "/lua"',
-			'shared-root: _shared/lua => _shared (~/_shared/lua)',
+			'shared-root: common/lua => common (~/common/lua)',
 			'lua-module: oo.a => nn.oo.a (~/linux/oo/a.lua)'
 		],
 		[
@@ -403,7 +403,7 @@ table(test, () => planWorld(MODULES), [
 		'a shell list of the modules a line of Lua loads',
 		'{tools}/zz/x.sh',
 		`MODS=( "both.b" "off.o" "none.x" "pair.b" )\n${LOOP}`,
-		'lua-module-list: MODS=( "both.b" "off.o" "none.x" "pair.b" ) => MODS=( "x2.b" "off.o" "none.x" "new.pair.b" ) (~/_shared)'
+		'lua-module-list: MODS=( "both.b" "off.o" "none.x" "pair.b" ) => MODS=( "x2.b" "off.o" "none.x" "new.pair.b" ) (~/common)'
 	],
 	['one that holds no moving module', '{tools}/zz/x.sh', `MODS=("off.o" "none.x")\n${LOOP}`],
 	['one no loop reads', '{tools}/zz/x.sh', `OTHERS=("both.b")\n${LOOP}`],
@@ -423,15 +423,11 @@ table(test, () => planWorld(MODULES), [
 test('the switch of the shared root is the step that leaves nothing in it', () => {
 	const { switchesSharedRoot } = openPlan({});
 	const switches = (moves) => switchesSharedRoot(new Map(Object.entries(moves)));
-	const LEAVES = { '_shared/lua/a.lua': '_shared/x/a.lua' };
+	const LEAVES = { 'common/lua/a.lua': 'common/x/a.lua' };
 	assert.equal(switches(LEAVES), true);
-	assert.equal(switches({ '_shared/lua/a.lua': null }), true, 'retired too');
-	assert.equal(
-		switches({ ...LEAVES, '_shared/lua/b.lua': '_shared/lua/b.lua' }),
-		false,
-		'one stays'
-	);
-	assert.equal(switches({ ...LEAVES, 'linux/b.lua': '_shared/lua/b.lua' }), false, 'one arrives');
-	assert.equal(switches({ '_shared/luajit/a.lua': '_shared/x/a.lua' }), false, 'another folder');
+	assert.equal(switches({ 'common/lua/a.lua': null }), true, 'retired too');
+	assert.equal(switches({ ...LEAVES, 'common/lua/b.lua': 'common/lua/b.lua' }), false, 'one stays');
+	assert.equal(switches({ ...LEAVES, 'linux/b.lua': 'common/lua/b.lua' }), false, 'one arrives');
+	assert.equal(switches({ 'common/luajit/a.lua': 'common/x/a.lua' }), false, 'another folder');
 	assert.equal(switches({}), false, 'it is empty already');
 });

@@ -22,8 +22,8 @@ const { appPath } = require('../lib/paths.cjs');
 const ROOT = path.join(__dirname, '..', '..');
 const read = (relative) => fs.readFileSync(appPath(relative), 'utf8');
 
-const shared = JSON.parse(read('_shared/metrics/data/keystats_tokens.json'));
-const vectors = JSON.parse(read('_shared/tests/corpus/keystats/token_encoding_vectors.json'));
+const shared = JSON.parse(read('common/metrics/data/keystats_tokens.json'));
+const vectors = JSON.parse(read('common/tests/corpus/keystats/token_encoding_vectors.json'));
 const known = new Set(shared.markers);
 
 assert.strictEqual(vectors.version, shared.version, 'the corpus follows the shared version');
@@ -37,8 +37,8 @@ assert.strictEqual(codegen.status, 0, `generated tables are stale: ${codegen.std
 
 const context = {};
 vm.createContext(context);
-vm.runInContext(read('_shared/ui/metrics_typing/_generated/keystats_tokens.js'), context);
-vm.runInContext(read('_shared/ui/metrics_typing/key_tokens.js'), context);
+vm.runInContext(read('common/ui/metrics_typing/_generated/keystats_tokens.js'), context);
+vm.runInContext(read('common/ui/metrics_typing/key_tokens.js'), context);
 
 for (const { key, tokens } of vectors.keys) {
 	assert.deepStrictEqual(Array.from(context.key_tokens(key)), tokens, `reads ${key}`);

@@ -18,18 +18,18 @@ import worlds from '../lib/structure-plan-world.cjs';
 const { openPlan, planWorld } = worlds;
 
 const FORMS = [
-	['_shared/lua/test', '_shared/tests'],
-	['x\\_shared\\lua\\test\\y', 'x\\_shared\\tests\\y'],
-	['_shared/lua', '_shared'],
-	['"x/_shared\\lua"', '"x/_shared"'],
-	['_shared/lua/testing', '_shared/testing'],
+	['common/lua/test', 'common/tests'],
+	['x\\common\\lua\\test\\y', 'x\\common\\tests\\y'],
+	['common/lua', 'common'],
+	['"x/common\\lua"', '"x/common"'],
+	['common/lua/testing', 'common/testing'],
 	['shared_root .. "/lua"', 'shared_root'],
 	["Paths.shared_root() .. 'lua'", 'Paths.shared_root()'],
 	['a.b.SHARED .. "/lua"', 'a.b.SHARED'],
 	['shared .. "/lua/?.lua;"', 'shared .. "/?.lua;"'],
 	["SHARED..'lua/?.lua;'", "SHARED..'?.lua;'"],
-	['"_shared" .. sep .. "lua"', '"_shared"'],
-	["'_shared' .. SEP .. 'lua' .. SEP", "'_shared' .. SEP"],
+	['"common" .. sep .. "lua"', '"common"'],
+	["'common' .. SEP .. 'lua' .. SEP", "'common' .. SEP"],
 	['`${shared}/lua/?.lua;`', '`${shared}/?.lua;`'],
 	['`${ paths.sharedDir }/lua`', '`${ paths.sharedDir }`'],
 	['LUA_PATH="$shared/lua/?.lua;"', 'LUA_PATH="$shared/?.lua;"'],
@@ -50,13 +50,13 @@ const FORMS = [
 ];
 const OTHERS = [
 	'my_shared/lua',
-	'_shared/luajit',
-	'_shared/lua.txt',
+	'common/luajit',
+	'common/lua.txt',
 	'_shared_lua',
 	'root .. "/lua"',
 	'shared .. "/luajit"',
 	'driver .. "/lua/x.lua"',
-	'"_shared" .. "lua"',
+	'"common" .. "lua"',
 	'`${driver}/lua/x`',
 	'`${shared}/luajit`',
 	'$driver/lua/',
@@ -88,14 +88,14 @@ test('the step that empties the root lists each file that names it, and no other
 		planWorld(moves)
 			.rewrites('{docs}/x.txt', text)
 			.filter((row) => row.startsWith('shared-root'));
-	const empties = { '_shared/lua/a.lua': '_shared/x/a.lua' };
+	const empties = { 'common/lua/a.lua': 'common/x/a.lua' };
 	for (const [old] of FORMS)
 		assert.deepEqual(
 			marked(empties, old),
-			['shared-root: _shared/lua => _shared (~/_shared/lua)'],
+			['shared-root: common/lua => common (~/common/lua)'],
 			old
 		);
 	for (const text of OTHERS) assert.deepEqual(marked(empties, text), [], text);
-	const later = { ...empties, '_shared/lua/b.lua': '_shared/lua/b.lua' };
-	assert.deepEqual(marked(later, '_shared/lua'), []);
+	const later = { ...empties, 'common/lua/b.lua': 'common/lua/b.lua' };
+	assert.deepEqual(marked(later, 'common/lua'), []);
 });

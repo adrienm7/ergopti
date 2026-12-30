@@ -5,7 +5,7 @@
  * MODULE: Keyboard Forms
  * DESCRIPTION:
  * Every keyboard form a key can be drawn on: the ANSI and ISO boards of the
- * physical-key registry (_shared/layouts/data/keycodes/physical_keys.json) and
+ * physical-key registry (common/layouts/data/keycodes/physical_keys.json) and
  * the JIS and ABNT boards keyboard_forms.json draws from one of them. The one
  * reader of keyboard_forms.json for the generators (the layout editor's key
  * data, the layout analysis data), so a page gets each key's geometry on every

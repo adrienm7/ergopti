@@ -203,7 +203,7 @@ helpers.describe("hotstrings config: sections are opt-in", function()
 	-- there, or a Yes is saved and reported while every section stays off.
 	helpers.it("(hs-opt-in-linux) the wizard's config.toml answers are the choices in force", function()
 		local Answers = require("onboarding.engine.answers")
-		local handle = assert(io.open(helpers.driver_root() .. "/../_shared/" .. Answers.CATALOGUE_PATH, "r"))
+		local handle = assert(io.open(helpers.driver_root() .. "/../common/" .. Answers.CATALOGUE_PATH, "r"))
 		local index = Answers.load(handle:read("*a"), "linux")
 		handle:close()
 		local operations = {

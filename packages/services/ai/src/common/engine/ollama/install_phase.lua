@@ -1,4 +1,4 @@
---- _shared/ai/engine/ollama/install_phase.lua
+--- common/ai/engine/ollama/install_phase.lua
 
 --- Archive installation consumes the runtime controller's single master budget.
 --- This facade adds no timer, process policy or guessed cancellation receipt.

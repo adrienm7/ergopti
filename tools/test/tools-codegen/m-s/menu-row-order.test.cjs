@@ -73,7 +73,7 @@ test('both drivers receive each rule in its declared order, without descriptions
 			second: ['alpha']
 		});
 		const lua = box.read(LUA);
-		assert.ok(lua.startsWith('--- _shared/menu/engine/_generated/row_order_data.lua\n\n'));
+		assert.ok(lua.startsWith('--- common/menu/engine/_generated/row_order_data.lua\n\n'));
 		const ahk = box.read(AHK);
 		assert.ok(ahk.startsWith('﻿; _generated/menu_row_order.ahk\n\n'));
 		assert.ok(ahk.includes('\n#Requires AutoHotkey v2.0\n\n'));

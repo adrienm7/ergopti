@@ -110,7 +110,7 @@ class Success(Base):
             {
                 "home": str(home),
                 "driver": str(driver),
-                "shared": str(driver.parent / "_shared"),
+                "shared": str(driver.parent / "common"),
                 "venv": str(support / "mlx-venv"),
                 "uv_root": str(support / "mlx-uv"),
                 "helper": str(helper),
@@ -250,7 +250,7 @@ class Admission(Base):
                 path.write_bytes(data)
 
     def test_the_build_stamp_names_the_ci_commit_exactly_once(self):
-        stamp = self.world.app / "Contents/Resources" / cold.PREFIX / "_shared/build_stamp.txt"
+        stamp = self.world.app / "Contents/Resources" / cold.PREFIX / "common/build_stamp.txt"
         for text in ("commit=other\n", f"commit={SHA}\ncommit={SHA}\n"):
             with self.subTest(text=text):
                 stamp.write_text(text, encoding="utf-8")

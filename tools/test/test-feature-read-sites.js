@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Static check that every literal feature-flag read site in the AHK driver
  * resolves against the Features map that the driver builds at runtime from the
- * single source of truth (_shared/settings/data/features/manifest.toml). It exists to kill the
+ * single source of truth (common/settings/data/features/manifest.toml). It exists to kill the
  * class of bug behind the layout.ahk UnsetItemError crash: a feature read at a
  * path the manifest does not back (e.g. a section-prefix mismatch, or a feature
  * removed from the manifest but still read), which AHK surfaces only at runtime
@@ -324,7 +324,7 @@ for (const f of failures) {
 	);
 }
 console.log(
-	`\n  Fix: add the feature to _shared/settings/data/features/manifest.toml and run "npm run codegen",`
+	`\n  Fix: add the feature to common/settings/data/features/manifest.toml and run "npm run codegen",`
 );
 console.log(
 	`       or correct the read path. (This is the layout.ahk UnsetItemError crash class.)`

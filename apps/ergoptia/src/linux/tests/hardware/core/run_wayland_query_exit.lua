@@ -8,7 +8,7 @@
 
 local root, selected = assert(arg[1]), assert(arg[2])
 package.path = root .. "/?.lua;" .. root .. "/?/init.lua;"
-	.. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+	.. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;" .. package.path
 require("core.lifecycle.engine.compat.utf8").install()
 local uv = require("luv")
 -- This process owns the trusted command resolver (no test helpers here). The

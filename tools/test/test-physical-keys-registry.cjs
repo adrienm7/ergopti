@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Physical-Key Registry Completeness and Parity
  * DESCRIPTION:
- * `_shared/layouts/data/keycodes/physical_keys.json` names every key, mouse button and
+ * `common/layouts/data/keycodes/physical_keys.json` names every key, mouse button and
  * wheel direction a layer can bind by its W3C KeyboardEvent.code, and records
  * the identifier each driver uses for that physical position: the AutoHotkey
  * scan code, the Linux evdev code, the macOS virtual keycode, the
@@ -28,7 +28,7 @@
  *    width on both form factors.
  * 4. Parity with every existing hand copy, each an independent oracle written
  *    before the registry: evdev.json, linux/platform/input/evdev_codes.lua,
- *    _shared/platform/input/keycodes/core.lua, azerty.json, heatmap_win.js SC_TO_KC, the
+ *    common/platform/input/keycodes/core.lua, azerty.json, heatmap_win.js SC_TO_KC, the
  *    Karabiner legacy_layer_keys.json and the native tap-hold input keys. Each scan is
  *    floored so a parser that stops matching cannot pass over nothing.
  * 5. HID usages (hid_usages.json, beside the registry and read only by the macOS
@@ -52,9 +52,9 @@ const path = require('path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const REGISTRY = appPath('_shared', 'layouts', 'data', 'keycodes', 'physical_keys.json');
-const HID_USAGES = appPath('_shared', 'layouts', 'data', 'keycodes', 'hid_usages.json');
-const KEYBOARD_FORMS = appPath('_shared', 'layouts', 'data', 'keycodes', 'keyboard_forms.json');
+const REGISTRY = appPath('common', 'layouts', 'data', 'keycodes', 'physical_keys.json');
+const HID_USAGES = appPath('common', 'layouts', 'data', 'keycodes', 'hid_usages.json');
+const KEYBOARD_FORMS = appPath('common', 'layouts', 'data', 'keycodes', 'keyboard_forms.json');
 
 // The keys only JIS and ABNT keyboards have (W3C UI Events code values §3.1).
 const JIS_ABNT_KEYS = ['IntlYen', 'IntlRo', 'NonConvert', 'Convert', 'KanaMode', 'NumpadComma'];
@@ -385,7 +385,7 @@ const find = (pred) => codes.filter((c) => pred(keys[c]));
 
 // --- 4.1 evdev.json: evdev code -> US character.
 {
-	const evdev = JSON.parse(read('_shared/layouts/data/keycodes/evdev.json'));
+	const evdev = JSON.parse(read('common/layouts/data/keycodes/evdev.json'));
 	let n = 0;
 	for (const [num, ch] of Object.entries(evdev.layouts.qwerty.unshifted)) {
 		const hit = find((k) => k.kind === 'key' && k.evdev === Number(num));
@@ -433,7 +433,7 @@ const find = (pred) => codes.filter((c) => pred(keys[c]));
 		PASTE: { code: 'Paste', evdev: 135 }
 	};
 	const unregisteredHid = JSON.parse(
-		read('_shared/layouts/data/keycodes/hid_usages.json')
+		read('common/layouts/data/keycodes/hid_usages.json')
 	).unregistered;
 
 	/** Compares every parsed named constant without exempting kernel-only locks. */
@@ -516,9 +516,9 @@ const find = (pred) => codes.filter((c) => pred(keys[c]));
 	if (n < 35) fail(`evdev_codes.lua: only ${n} codes compared (floor 35)`);
 }
 
-// --- 4.3 _shared/platform/input/keycodes/core.lua: macOS keycodes named in code.
+// --- 4.3 common/platform/input/keycodes/core.lua: macOS keycodes named in code.
 {
-	const src = read('_shared/platform/input/keycodes/core.lua');
+	const src = read('common/platform/input/keycodes/core.lua');
 	const NAMED = {
 		BACKSPACE: 'Backspace',
 		RETURN: 'Enter',
@@ -545,7 +545,7 @@ const find = (pred) => codes.filter((c) => pred(keys[c]));
 
 // --- 4.4 azerty.json: the heatmap's Apple ISO keycodes.
 {
-	const azerty = JSON.parse(read('_shared/layouts/data/keycodes/azerty.json'));
+	const azerty = JSON.parse(read('common/layouts/data/keycodes/azerty.json'));
 	const NAMED = {
 		return: 'Enter',
 		space: 'Space',
@@ -588,7 +588,7 @@ const find = (pred) => codes.filter((c) => pred(keys[c]));
 
 // --- 4.5 heatmap_win.js SC_TO_KC: PC scan code -> macOS ISO keycode.
 {
-	const src = read('_shared/ui/metrics_typing/heatmap_win.js');
+	const src = read('common/ui/metrics_typing/heatmap_win.js');
 	const block = (src.match(/const SC_TO_KC = \{([\s\S]*?)\n\};/) || [])[1] || '';
 	// Entries the heatmap maps elsewhere on purpose: modifier slots reuse the
 	// macOS geometry (Ctrl -> fn slot, Alt -> Cmd slot, AltGr -> right Cmd slot),
@@ -905,7 +905,7 @@ for (const [code, entry] of Object.entries(unregistered)) {
 			);
 	}
 	const fKeys = {};
-	for (const m of read('_shared/platform/input/keycodes/core.lua').matchAll(
+	for (const m of read('common/platform/input/keycodes/core.lua').matchAll(
 		/^M\.F(\d+)_\w+\s*=\s*(\d+)/gm
 	))
 		fKeys['F' + m[1]] = Number(m[2]);
@@ -938,9 +938,9 @@ for (const [code, entry] of Object.entries(unregistered)) {
 // --- 5.6 fn/globe has no registry position, so the macOS keycode it resolves to
 // is the shared keycodes constant, which must be the heatmap's fn keycode.
 {
-	const src = read('_shared/platform/input/keycodes/core.lua');
+	const src = read('common/platform/input/keycodes/core.lua');
 	const fnConst = /^M\.FUNCTION\s*=\s*(\d+)/m.exec(src);
-	const azerty = JSON.parse(read('_shared/layouts/data/keycodes/azerty.json'));
+	const azerty = JSON.parse(read('common/layouts/data/keycodes/azerty.json'));
 	const fnHeatmap = azerty.keys.find((entry) => entry.qwerty === 'fn');
 	if (!fnConst) fail('keycodes/init.lua: M.FUNCTION (the fn/globe keycode) is missing');
 	else if (!fnHeatmap || fnHeatmap.kc !== Number(fnConst[1]))

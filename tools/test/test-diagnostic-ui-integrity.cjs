@@ -33,7 +33,7 @@ const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
-const SHARED = appPath('_shared');
+const SHARED = appPath('common');
 
 let totalPass = 0;
 let totalFail = 0;
@@ -99,9 +99,9 @@ console.log('\n=== Diagnostic UI Integrity Validation ===');
 // ==============================
 // ==============================
 
-const html = read('_shared/ui/healthcheck/index.html');
-const script = read('_shared/ui/healthcheck/script.js');
-const style = read('_shared/ui/healthcheck/style.css');
+const html = read('common/ui/healthcheck/index.html');
+const script = read('common/ui/healthcheck/script.js');
+const style = read('common/ui/healthcheck/style.css');
 const scripts = scriptElements(html).map(({ attributes, body }) => {
 	const src = /^\s+src="([^"]+)"$/.exec(attributes);
 	if (!src || body !== '')
@@ -149,9 +149,9 @@ report(
 );
 // The Lua hosts send the init message the shared snapshot module composes.
 report(
-	'_shared/diagnostics/engine/healthcheck/snapshot.lua: the Lua init message states it runs no guided collection',
+	'common/diagnostics/engine/healthcheck/snapshot.lua: the Lua init message states it runs no guided collection',
 	/capabilities = \{ diagnostic_collection = false \}/.test(
-		read('_shared/diagnostics/engine/healthcheck/snapshot.lua')
+		read('common/diagnostics/engine/healthcheck/snapshot.lua')
 	),
 	'the shared init message must send capabilities.diagnostic_collection = false'
 );
@@ -168,7 +168,7 @@ for (const host of [
 // The scale's sheet holds the one dark block; the page reads it and spells no
 // colour of its own, which would stay light on a dark system.
 const followsTheScale =
-	/@media \(prefers-color-scheme: dark\)/.test(read('_shared/ui/_generated/theme_scale.css')) &&
+	/@media \(prefers-color-scheme: dark\)/.test(read('common/ui/_generated/theme_scale.css')) &&
 	html.includes('href="../_generated/theme_scale.css"') &&
 	!/<html[^>]*data-theme/.test(html) &&
 	/--background:\s*var\(--(?:theme|scale)-/.test(style) &&
@@ -436,7 +436,7 @@ report(
 	);
 }
 
-const collectionContract = JSON.parse(read('_shared/diagnostics/data/collection.json'));
+const collectionContract = JSON.parse(read('common/diagnostics/data/collection.json'));
 for (const id of [
 	'hotstrings',
 	'ai',

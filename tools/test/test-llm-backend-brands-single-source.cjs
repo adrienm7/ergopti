@@ -5,7 +5,7 @@
  * MODULE: AI Backend Brand Single-Source Guard
  * DESCRIPTION:
  * The brand and emoji of every AI backend live in
- * _shared/ai/data/backends.json. The tray's model button on Windows, macOS
+ * common/ai/data/backends.json. The tray's model button on Windows, macOS
  * and Linux reads "<emoji> <model>" from it, and the model selector page draws
  * the same emoji, injected by the drivers.
  *
@@ -28,7 +28,7 @@ const { appPath } = require('../lib/paths.cjs');
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
 const brands = JSON.parse(
-	fs.readFileSync(appPath('_shared', 'ai', 'data', 'backends.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'ai', 'data', 'backends.json'), 'utf8')
 );
 
 // Log-label sites of the prediction engines: they name the backend in a log
@@ -75,7 +75,7 @@ const literals = ids.map((id) => `${brands.backends[id].brand} ${brands.backends
 const offenders = [];
 for (const file of collect(SP, [])) {
 	const rel = path.relative(SP, file).split(path.sep).join('/');
-	if (rel.startsWith('_shared/ui/vendor')) continue;
+	if (rel.startsWith('common/ui/vendor')) continue;
 	const source = fs.readFileSync(file, 'utf8');
 	for (const literal of literals) {
 		if (!source.includes(literal)) continue;
@@ -109,7 +109,7 @@ for (const [rel, needle] of Object.entries(READERS)) {
 
 // The three button builders put the emoji first, then one space, then the model:
 // the two Lua drivers through the shared caption, Windows in its own port.
-const shared = fs.readFileSync(appPath('_shared/ai/engine/selector_caption.lua'), 'utf8');
+const shared = fs.readFileSync(appPath('common/ai/engine/selector_caption.lua'), 'utf8');
 assert.match(shared, /return emoji \.\. " " \.\. model_text/, 'shared Lua button: emoji first');
 const mac = fs.readFileSync(appPath(READERS_KEY('macos')), 'utf8');
 assert.match(
@@ -131,7 +131,7 @@ assert.match(
 );
 
 // The page draws what the driver injects; it types no emoji of its own.
-const page = fs.readFileSync(appPath('_shared/ui/model_browser/script.js'), 'utf8');
+const page = fs.readFileSync(appPath('common/ui/model_browser/script.js'), 'utf8');
 for (const id of ids) {
 	assert.ok(!page.includes(brands.backends[id].emoji), `the page hardcodes the ${id} emoji`);
 }

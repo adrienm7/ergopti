@@ -17,7 +17,7 @@
 --- 2. Native evidence only: the worker classifies the NSURLSession and CFNetwork
 ---    error codes itself (managedHTTPFailure). A reason this table does not name
 ---    proves nothing and gives an empty receipt, which the shared contract
----    (_shared/core/network/engine/failure.lua) classifies as unknown. No text
+---    (common/core/network/engine/failure.lua) classifies as unknown. No text
 ---    is ever read for a cause.
 --- 3. Fail fast: a stream that is not exactly one optional head, its body and
 ---    one terminal frame is refused whole; a truncated pipe never becomes a
@@ -44,7 +44,7 @@ M.MAXIMUM_PAYLOAD = 65536
 -- ManagedHTTPRequest.parse admits at most this many request headers
 M.MAXIMUM_HEADERS = 128
 
--- The managed-network receipt (_shared/core/network/data/managed_network.json
+-- The managed-network receipt (common/core/network/data/managed_network.json
 -- fields) each closed reason proves: the worker's terminal reasons, and the
 -- file reasons its bootstrap download adds (ManagedBootstrapDownload.swift).
 -- offline, certificate and proxy name their cause; connect (the host or its

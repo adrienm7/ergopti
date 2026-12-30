@@ -51,7 +51,7 @@ test('the end keeps the folders above it, and only while the file stays below th
 	assert.deepEqual(tails('"/mm/x%.lua$"', 'linux/mm/x.lua', 'linux/aa/z.lua'), [
 		'/mm/x%.lua$ => /aa/z%.lua$'
 	]);
-	assert.deepEqual(tails('"/mm/x%.lua$"', 'linux/mm/x.lua', '_shared/aa/x.lua'), [
+	assert.deepEqual(tails('"/mm/x%.lua$"', 'linux/mm/x.lua', 'common/aa/x.lua'), [
 		'/mm/x%.lua$ => /aa/x%.lua$'
 	]);
 	assert.deepEqual(tails('"/mm/[^/]+$"', 'linux/mm/x.lua', 'linux/x.lua'), [
@@ -234,7 +234,7 @@ table(test, () => planWorld(MOVES), [
 	['not a path that climbs from no folder', '~/linux/up/v.lua', 'x = "still/s.lua"']
 ]);
 
-const REQUIREMENTS = '~/_shared/mm/features/requirements.toml';
+const REQUIREMENTS = '~/common/mm/features/requirements.toml';
 const OWNERS = {
 	'linux/aa/one.lua': 'linux/bb/one.lua',
 	'linux/aa/two.lua': 'linux/bb/two.lua',
@@ -256,14 +256,14 @@ const OWNERS = {
 	'linux/pre/kept_a.lua.txt': 'linux/new/kept_a.lua.txt',
 	'linux/fold/a.lua': 'linux/fold/a.lua',
 	'linux/folder.lua': 'linux/new/folder.lua',
-	'linux/away/a.lua': '_shared/zz/a.lua',
-	'linux/leave/fix_a.lua': '_shared/zz/fix_a.lua',
+	'linux/away/a.lua': 'common/zz/a.lua',
+	'linux/leave/fix_a.lua': 'common/zz/fix_a.lua',
 	'linux/alike/x.lua': 'linux/al/x.lua',
 	'macos/alike/x.lua': 'macos/al/x.lua',
-	'_shared/aa/deep/z.json': '_shared/zz/deep/z.json',
-	'_shared/aa/x.json': '_shared/zz/x.json',
-	'_shared/lua/text/x.lua': '_shared/core/text/x.lua',
-	'_shared/lua/kept/y.lua': '_shared/kept/y.lua',
+	'common/aa/deep/z.json': 'common/zz/deep/z.json',
+	'common/aa/x.json': 'common/zz/x.json',
+	'common/lua/text/x.lua': 'common/core/text/x.lua',
+	'common/lua/kept/y.lua': 'common/kept/y.lua',
 	'linux/gone/g.lua': null
 };
 const sections = () =>
@@ -373,9 +373,9 @@ table(test, sections, [
 		'another line of the section is read as any text',
 		REQUIREMENTS,
 		toml('linux', 'a = "aa/x.json"'),
-		'path: aa/x.json => ~/_shared/zz/x.json (root; ~/_shared/aa/x.json)'
+		'path: aa/x.json => ~/common/zz/x.json (root; ~/common/aa/x.json)'
 	],
-	['another file has no such section', '~/_shared/mm/other.toml', toml('linux', '"aa/" = 1')]
+	['another file has no such section', '~/common/mm/other.toml', toml('linux', '"aa/" = 1')]
 ]);
 
 table(test, () => planWorld(OWNERS), [
@@ -389,7 +389,7 @@ table(test, () => planWorld(OWNERS), [
 		'or the shared tree',
 		REQUIREMENTS,
 		toml('linux', '"a" = "text\\.x"'),
-		'path-regex: text\\.x => core\\.text\\.x (~/_shared/lua/text/x.lua)'
+		'path-regex: text\\.x => core\\.text\\.x (~/common/lua/text/x.lua)'
 	],
 	[
 		'one two drivers’ sections name is refused',
@@ -410,5 +410,5 @@ table(test, () => planWorld(OWNERS), [
 		REQUIREMENTS,
 		toml('linux', '"a" = ["no\\.one", "gone\\.g"]')
 	],
-	['another file looks for nothing', '~/_shared/mm/other.toml', toml('linux', '"a" = "aa\\.one"')]
+	['another file looks for nothing', '~/common/mm/other.toml', toml('linux', '"a" = "aa\\.one"')]
 ]);

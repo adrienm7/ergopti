@@ -268,10 +268,10 @@ global _DefaultLogsDir := _LogsDir
 #Include ../hotstrings/engine/catalogue/cache.ahk
 #Include ../core/text/engine/toml/config_loader.ahk
 #Include ../settings/engine/migration/migrate.ahk
-#Include ../../_shared/settings/data/outdated.ahk
+#Include ../../common/settings/data/outdated.ahk
 #Include ../tap_hold/engine/loader.ahk
 #Include ../tap_hold/engine/writer.ahk
-; The layer-file loader reads _shared/layouts/data and the physical-key registry at run
+; The layer-file loader reads common/layouts/data and the physical-key registry at run
 ; time; meta/corpus/test_corpus_keymap_layers.ahk replays the cross-driver corpus through it.
 #Include ../keyboard/engine/layers/loader.ahk
 #Include ../keyboard/engine/layers/nav_layer_save.ahk
@@ -328,7 +328,7 @@ global _DefaultLogsDir := _LogsDir
 #Include ../settings/engine/io.ahk
 #Include ../settings/engine/volume.ahk
 #Include ../settings/engine/scope/scope.ahk
-#Include ../../_shared/hotstrings/data/catalogue/scope_overrides.ahk
+#Include ../../common/hotstrings/data/catalogue/scope_overrides.ahk
 #Include ../hotstrings/engine/catalogue/scope.ahk
 #Include ../settings/engine/scope/global_scope.ahk
 #Include ../hotstrings/ui/personal_toml_editor.ahk
@@ -355,10 +355,10 @@ global _DefaultLogsDir := _LogsDir
 #Include ../layouts/engine/registry/ergopti.ahk
 #Include ../layouts/engine/accented_shortcuts.ahk
 #Include ../layouts/engine/shortcut_layout.ahk
-#Include ../../_shared/settings/data/features/number_row_policy.ahk
-#Include ../../_shared/settings/data/features/layout_rows_policy.ahk
-#Include ../../_shared/settings/data/features/caps_word_auto_off_policy.ahk
-#Include ../../_shared/settings/data/features/pause_switch_policy.ahk
+#Include ../../common/settings/data/features/number_row_policy.ahk
+#Include ../../common/settings/data/features/layout_rows_policy.ahk
+#Include ../../common/settings/data/features/caps_word_auto_off_policy.ahk
+#Include ../../common/settings/data/features/pause_switch_policy.ahk
 #Include ../layouts/engine/registry/shift_caps.ahk
 #Include ../layouts/engine/registry/emulation_hotkeys.ahk
 #Include ../layouts/engine/emulation/number_row_send.ahk
@@ -398,7 +398,7 @@ UI_TEXT_HEX := Format("{1:02X}{1:02X}{1:02X}", Round(255 * Float(IniCacheGet(
 #Include ../shortcuts/engine/program_actions.ahk
 #Include ../shortcuts/engine/user_actions.ahk
 #Include ../keyboard/engine/layers/sticky_modifiers.ahk
-#Include ../../_shared/core/network/data/failure.ahk
+#Include ../../common/core/network/data/failure.ahk
 #Include ../core/network/adapters/failure_host.ahk
 #Include ../updater/ui/download_window/session.ahk
 #Include ../updater/ui/download_window/init.ahk
@@ -483,7 +483,7 @@ InstallHotstringHooks()
 #Include ../tray/adapters/menu_font.ahk
 #Include ../core/ui/ui/spotlight/ownership.ahk
 #Include ../core/process/adapters/shell_runner.ahk
-#Include ../../_shared/shortcuts/data/actions/brightness.ahk
+#Include ../../common/shortcuts/data/actions/brightness.ahk
 #Include ../shortcuts/adapters/screen_brightness.ahk
 #Include ../diagnostics/adapters/crash_report_worker.ahk
 #Include ../diagnostics/engine/reports/crash_reporter.ahk
@@ -816,14 +816,14 @@ _LogBootProgress("loading LLM modules")
 _LLM_Deps_State := "ready"
 #Include ../ai/engine/api/ollama.ahk
 #Include ../ai/engine/api/remote_formats.ahk
-#Include ..\..\_shared\ai\data\local_server_auth.ahk
-#Include ..\..\_shared\ai\data\api_url_template.ahk
-#Include ..\..\_shared\ai\data\model_capabilities.ahk
-#Include ..\..\_shared\ai\data\thinking_off.ahk
-#Include ..\..\_shared\ai\data\local_server_fingerprint.ahk
-#Include ..\..\_shared\ai\data\local_server_discovery.ahk
-#Include ..\..\_shared\ai\data\local_server_ports.ahk
-#Include ../../_shared/ai/data/local_server_menu.ahk
+#Include ..\..\common\ai\data\local_server_auth.ahk
+#Include ..\..\common\ai\data\api_url_template.ahk
+#Include ..\..\common\ai\data\model_capabilities.ahk
+#Include ..\..\common\ai\data\thinking_off.ahk
+#Include ..\..\common\ai\data\local_server_fingerprint.ahk
+#Include ..\..\common\ai\data\local_server_discovery.ahk
+#Include ..\..\common\ai\data\local_server_ports.ahk
+#Include ../../common/ai/data/local_server_menu.ahk
 #Include ../ai/engine/api/remote.ahk
 #Include ../ai/engine/local_servers/models.ahk
 #Include ../ai/engine/local_servers/port_scan.ahk
@@ -1005,7 +1005,7 @@ _LogBootProgress("loading gestures modules")
 #Include ../gestures/engine/config.ahk
 ; Genuine gestures factory/registry and generated rows are already loaded.
 ; These source-image cases do not invoke actions or native output.
-#Include ../../_shared/tap_hold/engine/buffered_data_snapshot_owner.ahk
+#Include ../../common/tap_hold/engine/buffered_data_snapshot_owner.ahk
 #Include unit/core/lifecycle/engine/test_buffered_data_snapshot_owner.ahk
 ; Load the definitions-only onboarding worker owner so its elevated-launch
 ; reservation can be exercised without constructing the wizard UI.
@@ -1723,11 +1723,11 @@ _LogBootProgress("keystats modules + tests included")
 ; shared cross-driver vectors.
 #Include ../_generated/prompt_builder.ahk
 #Include meta/corpus/test_corpus_prompt_builder.ahk
-; Chord notation corpus -- runs the shared _shared/keyboard/engine/chord/vectors.json against
+; Chord notation corpus -- runs the shared common/keyboard/engine/chord/vectors.json against
 ; the AutoHotkey twin, plus the native-translation half that is supposed to differ.
 #Include ../keyboard/engine/layers/chord.ahk
 #Include ../platform/input/hotkey_registrar.ahk
-#Include ../../_shared/shortcuts/data/star_slot.ahk
+#Include ../../common/shortcuts/data/star_slot.ahk
 #Include ../keyboard/engine/star_slot.ahk
 #Include meta/keyboard/key_combinations/test_chord_notation.ahk
 #Include unit/platform/input/hotkey_registrar/test_hotkey_registrar_transactions.ahk

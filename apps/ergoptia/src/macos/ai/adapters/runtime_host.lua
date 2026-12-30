@@ -139,8 +139,8 @@ function M.mode(path)
 	return ok and mode or nil
 end
 
---- Resolves a path inside the _shared/ tree (core/fs/engine/paths.lua).
---- @param relative string Path below _shared/.
+--- Resolves a path inside the common/ tree (core/fs/engine/paths.lua).
+--- @param relative string Path below common/.
 --- @return string|nil path
 function M.shared_path(relative)
 	return require("core.fs.engine.paths").shared(relative)

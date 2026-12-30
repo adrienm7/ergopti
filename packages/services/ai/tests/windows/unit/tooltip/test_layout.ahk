@@ -318,7 +318,7 @@ _TLL_AnchorFromCorpus(Vec) {
 ; The full cascade the corpus describes, not a re-clamp of its answer: every
 ; shared vector's anchor, canvas and frame must land on the golden position.
 _TLL_CorpusPositionsReplay() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\tooltip\layout_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\tooltip\layout_vectors.json"
 	Data := JsonParse(FileRead(Path, "UTF-8"))
 	Opts := _TLL_Opts()
 	Checked := 0

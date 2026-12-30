@@ -32,14 +32,14 @@ const MOVES = {
 	'linux/both/x.lua': 'linux/own/x.lua',
 	'macos/oo/a.lua': 'macos/mm/a.lua',
 	'macos/only/x.lua': 'macos/mm/x.lua',
-	'_shared/lua/text/x.lua': '_shared/core/text/x.lua',
-	'_shared/lua/both/x.lua': '_shared/core/both/x.lua',
-	'_shared/lua/json.lua': '_shared/core/json.lua',
-	'_shared/lua/still/p.lua': '_shared/still/p.lua'
+	'common/lua/text/x.lua': 'common/core/text/x.lua',
+	'common/lua/both/x.lua': 'common/core/both/x.lua',
+	'common/lua/json.lua': 'common/core/json.lua',
+	'common/lua/still/p.lua': 'common/still/p.lua'
 };
 const open = () => planWorld(MOVES);
 const LUA = '~/linux/still/s.lua';
-const SHARED = '~/_shared/zz/z.lua';
+const SHARED = '~/common/zz/z.lua';
 
 table(test, open, [
 	[
@@ -55,7 +55,7 @@ table(test, open, [
 		'a shared module',
 		LUA,
 		'x = "text.x"',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua)'
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua)'
 	],
 	[
 		'the driver answers before the shared tree',
@@ -68,7 +68,7 @@ table(test, open, [
 		'a shared file loads the shared module first',
 		SHARED,
 		'x = "both.x"',
-		'lua-module: both.x => core.both.x (~/_shared/lua/both/x.lua)'
+		'lua-module: both.x => core.both.x (~/common/lua/both/x.lua)'
 	],
 	[
 		'then the one of either driver',
@@ -81,7 +81,7 @@ table(test, open, [
 		'a tool’s Lua file loads the shared ones whatever it names',
 		'{tools}/zz/z.lua',
 		'x = "text.x"',
-		'lua-module: text.x => core.text.x (~/_shared/lua/text/x.lua)'
+		'lua-module: text.x => core.text.x (~/common/lua/text/x.lua)'
 	],
 	[
 		'a tool’s Lua file loads those of the driver it names',
@@ -272,7 +272,7 @@ table(test, open, [
 		'of a shared module too',
 		LUA,
 		's:find("^text%.x$")',
-		'lua-module-escaped: text%.x => core%.text%.x (~/_shared/lua/text/x.lua)'
+		'lua-module-escaped: text%.x => core%.text%.x (~/common/lua/text/x.lua)'
 	],
 	['a retired one is left', LUA, 's:find("oo%.gone")'],
 	['a longer one is another', LUA, 's:find("oo%.a%.b")'],
@@ -306,7 +306,7 @@ table(test, open, [
 		'in the preloads too',
 		LUA,
 		'package.preload.json = f',
-		'lua-module-field: package.preload.json => package.preload["core.json"] (~/_shared/lua/json.lua)'
+		'lua-module-field: package.preload.json => package.preload["core.json"] (~/common/lua/json.lua)'
 	],
 	['a retired one is left too', LUA, 'package.loaded.dropped = nil'],
 	['a field of anything else is a field', LUA, 'package.other.word = nil'],
@@ -315,7 +315,7 @@ table(test, open, [
 		LUA,
 		'x = "oo.a,text.x"',
 		'lua-module-inline: oo.a => nn.a (~/linux/oo/a.lua)',
-		'lua-module-inline: text.x => core.text.x (~/_shared/lua/text/x.lua)'
+		'lua-module-inline: text.x => core.text.x (~/common/lua/text/x.lua)'
 	],
 	['but a setting there is a setting', LUA, 'x = "see llm.profile"'],
 	['a retired one there is left as well', LUA, 'x = "see oo.gone"'],

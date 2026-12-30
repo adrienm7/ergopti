@@ -55,10 +55,10 @@ local BASE_PREFERENCES = {
 -- ==========================
 -- ==========================
 
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table decoded
 local function read_shared_json(relative)
-	local fh = assert(io.open(helpers.driver_root() .. "/../_shared/" .. relative, "r"), "cannot open " .. relative)
+	local fh = assert(io.open(helpers.driver_root() .. "/../common/" .. relative, "r"), "cannot open " .. relative)
 	local raw = fh:read("*a")
 	fh:close()
 	return assert(Json.decode(raw), relative .. " is not valid JSON")

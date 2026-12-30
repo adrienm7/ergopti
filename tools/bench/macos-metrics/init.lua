@@ -12,7 +12,7 @@ local function run()
 	assert(type(config.repo_root) == "string" and type(config.output_dir) == "string")
 	assert(hs.fs.attributes(config.output_dir, "mode") == "directory", "output directory missing")
 	local driver = config.repo_root .. "/apps/ergoptia/src/macos"
-	local shared = config.repo_root .. "/apps/ergoptia/src/_shared"
+	local shared = config.repo_root .. "/apps/ergoptia/src/common"
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
 		.. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 	-- Isolate infrastructure only; SQLite, schema owner and projections stay real.

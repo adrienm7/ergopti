@@ -25,7 +25,7 @@ const asMap = (moves) => new Map(Object.entries(moves));
 test('a file belongs to the step of the module it lands in', () => {
 	const { stepKeyOf } = openPlan({});
 	for (const [old, target, key] of [
-		['_shared/zz/x.lua', 'linux/metrics/x.lua', '_shared'],
+		['common/zz/x.lua', 'linux/metrics/x.lua', 'common'],
 		['linux/zz/x.lua', 'linux/metrics/engine/x.lua', 'metrics'],
 		['linux/zz/x.lua', null, 'zz'],
 		['linux/zz/x.lua', 'linux/entry.lua', 'entry'],
@@ -39,8 +39,8 @@ test('a file belongs to the step of the module it lands in', () => {
 		['linux/zz/x.lua', 'linux/tests/support/x.lua', 'tests/support'],
 		['linux/zz/x.lua', 'linux/tests/hardware/x.lua', 'tests/hardware'],
 		['linux/zz/x.lua', 'linux/zz/tests/fixtures/x.json', 'zz'],
-		['linux/zz/x.lua', '_shared/tests/lua/x.lua', 'tests/shared_lua'],
-		['linux/zz/x.lua', 'linux/_shared/tests/lua/x.lua', '_shared'],
+		['linux/zz/x.lua', 'common/tests/lua/x.lua', 'tests/shared_lua'],
+		['linux/zz/x.lua', 'linux/common/tests/lua/x.lua', 'common'],
 		['linux/zz/x.lua', 'linux/tests/unit', 'root']
 	])
 		assert.equal(stepKeyOf(old, target), key, `${old} -> ${target}`);
@@ -61,13 +61,13 @@ test('the plumbing moves first, the tests last, and one layer goes by name', () 
 	];
 	const map = asMap({
 		...Object.fromEntries(order.map((key, i) => [`linux/old/${i}.lua`, `linux/${key}/x/${i}.lua`])),
-		'_shared/zz/x.lua': '_shared/yy/x.lua',
+		'common/zz/x.lua': 'common/yy/x.lua',
 		'linux/stays.lua': 'linux/stays.lua'
 	});
 	assert.deepEqual(
 		steps(map, FRESH).map(({ id, key }) => `${id} ${key}`),
 		[
-			'S01 _shared',
+			'S01 common',
 			'S02 core/aa',
 			'S03 core/bb',
 			'S04 platform/yy',

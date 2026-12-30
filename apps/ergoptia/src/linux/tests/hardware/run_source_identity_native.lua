@@ -7,7 +7,7 @@
 --- ==============================================================================
 
 local driver = assert(arg[1])
-local shared = driver .. "/../_shared"
+local shared = driver .. "/../common"
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 -- This process owns the trusted command resolver (no test helpers here).
 require("tests.support.core.system_commands_init")

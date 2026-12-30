@@ -34,7 +34,7 @@ local Answers = require("onboarding.engine.answers")
 --- The wizard catalogue's Linux Hotstrings page.
 --- @return table index, table page
 local function wizard_page()
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/" .. Answers.CATALOGUE_PATH, "r"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/" .. Answers.CATALOGUE_PATH, "r"))
 	local index = Answers.load(handle:read("*a"), "linux")
 	handle:close()
 	for _, page in ipairs(index.pages) do

@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Ctrl+Shift+R in one of the application's own windows opens « Signaler un bug »,
 ; the Debug menu's row. The macOS and Linux twin is
-; _shared/diagnostics/engine/report_shortcut.lua.
+; common/diagnostics/engine/report_shortcut.lua.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Only our own windows. The same chord reloads a page without its cache in

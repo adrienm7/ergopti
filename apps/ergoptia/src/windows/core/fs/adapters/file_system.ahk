@@ -7,7 +7,7 @@
 ; MODULE: FileSystem Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the FileSystem port contract defined in
-; apps/ergoptia/src/_shared/core/ports/FileSystem.spec.js. Wraps AHK v2's
+; apps/ergoptia/src/common/core/ports/FileSystem.spec.js. Wraps AHK v2's
 ; FileRead, FileOpen, FileExist, and FileDelete built-ins behind the five
 ; canonical functions (FSRead, FSWrite, FSAppend, FSExists, FSDelete) so
 ; domain modules perform file I/O without coupling to AHK-specific APIs.
@@ -1938,7 +1938,7 @@ FSUtf8Bytes(Content) {
 ; ==================================================
 ; ==================================================
 
-; The methods of _shared/core/fs/engine/ports.lua. AutoHotkey has no multiple
+; The methods of common/core/fs/engine/ports.lua. AutoHotkey has no multiple
 ; return, so a result is a Map: read_with_status gives content, status and
 ; detail, a publication gives committed and detail.
 global FS_STATUS_OK := "ok"

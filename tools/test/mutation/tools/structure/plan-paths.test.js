@@ -50,12 +50,12 @@ const MOVES = {
 	'linux/ww/v.txt': 'linux/uu/v.txt',
 	'linux/ww/w.txt': 'linux/vv/w.txt',
 	'linux/rr/x.lua': 'linux/vv/x.lua',
-	'_shared/mm/z.ahk': '_shared/zz/data/z.ahk',
-	'_shared/mm/x.json': '_shared/zz/data/x.json',
-	'_shared/mm/both.json': '_shared/zz/data/both.json',
-	'_shared/lua/tt/p.lua': '_shared/zz/engine/p.lua',
-	'_shared/lua/root.lua': '_shared/zz/engine/root.lua',
-	'_shared/kk/page.js': '_shared/kk/page.js',
+	'common/mm/z.ahk': 'common/zz/data/z.ahk',
+	'common/mm/x.json': 'common/zz/data/x.json',
+	'common/mm/both.json': 'common/zz/data/both.json',
+	'common/lua/tt/p.lua': 'common/zz/engine/p.lua',
+	'common/lua/root.lua': 'common/zz/engine/root.lua',
+	'common/kk/page.js': 'common/kk/page.js',
 	'windows/oo/s.ahk': 'windows/nn/s.ahk',
 	'windows/oo/t.ahk': 'windows/pp/t.ahk',
 	'windows/tests/unit/u.ahk': 'windows/tests/unit/qq/u.ahk',
@@ -171,7 +171,7 @@ table(test, open, [
 		'as an argument of a shared resolver too',
 		'{docs}/x.cjs',
 		"shared('mm/made.json')",
-		'path: mm/made.json => ~/_shared/zz/data/made.json (shared; ~/_shared/mm)'
+		'path: mm/made.json => ~/common/zz/data/made.json (shared; ~/common/mm)'
 	],
 	['not when the folder scatters', '{docs}/x.md', '~/linux/ss/made.lua'],
 	['not when the folder stays', '{docs}/x.md', '~/linux/kk/made.lua'],
@@ -186,8 +186,8 @@ table(test, open, [
 	[
 		'not out of the old shared root, which has its own rule',
 		'{docs}/x.md',
-		'~/_shared/lua/made.lua',
-		'shared-root: _shared/lua => _shared (~/_shared/lua)'
+		'~/common/lua/made.lua',
+		'shared-root: common/lua => common (~/common/lua)'
 	]
 ]);
 
@@ -215,20 +215,20 @@ table(test, open, [
 		'a shared file by its place under the shared root',
 		'~/linux/kk/still.lua',
 		'"mm/x.json"',
-		'path: mm/x.json => ~/_shared/zz/data/x.json (shared; ~/_shared/mm/x.json)'
+		'path: mm/x.json => ~/common/zz/data/x.json (shared; ~/common/mm/x.json)'
 	],
 	['the own file of the driver comes first', '~/linux/kk/still.lua', '"mm/both.json"'],
 	[
 		'unless a shared resolver takes it',
 		'~/linux/kk/still.lua',
 		'Paths.shared("mm/both.json")',
-		'path: mm/both.json => ~/_shared/zz/data/both.json (shared; ~/_shared/mm/both.json)'
+		'path: mm/both.json => ~/common/zz/data/both.json (shared; ~/common/mm/both.json)'
 	],
 	[
 		'with a slash in front too',
 		'~/linux/kk/still.lua',
 		'Paths.shared("/mm/both.json")',
-		'path: /mm/both.json => ~/_shared/zz/data/both.json (shared; ~/_shared/mm/both.json)'
+		'path: /mm/both.json => ~/common/zz/data/both.json (shared; ~/common/mm/both.json)'
 	],
 	[
 		'a full path stays one, even there',
@@ -240,50 +240,50 @@ table(test, open, [
 		'a shared Lua file from the old Lua root',
 		'~/linux/kk/still.lua',
 		'LUA .. "/tt/p.lua"',
-		'path: /tt/p.lua => ~/_shared/zz/engine/p.lua (shared; ~/_shared/lua/tt/p.lua)'
+		'path: /tt/p.lua => ~/common/zz/engine/p.lua (shared; ~/common/lua/tt/p.lua)'
 	],
 	['no other kind of file is read from there', '~/linux/kk/still.lua', 'LUA .. "/tt/p.json"'],
 	['nor a path that climbs in the middle', '~/linux/kk/still.lua', 'LUA .. "/tt/../tt/p.lua"'],
 	[
 		'a shared file reads no second shared root',
-		'~/_shared/kk/page.js',
+		'~/common/kk/page.js',
 		"'mm/x.json'",
-		'path: mm/x.json => ~/_shared/zz/data/x.json (root; ~/_shared/mm/x.json)'
+		'path: mm/x.json => ~/common/zz/data/x.json (root; ~/common/mm/x.json)'
 	]
 ]);
 
 table(test, open, [
 	[
 		'a shared file names a driver file where all drivers move it alike',
-		'~/_shared/kk/page.js',
+		'~/common/kk/page.js',
 		"'/ww/d.lua'",
 		'path: /ww/d.lua => ~/macos/vv/d.lua (driver; ~/macos/ww/d.lua)'
 	],
 	[
 		'whatever the length of their names',
-		'~/_shared/kk/page.js',
+		'~/common/kk/page.js',
 		"'/ww/w.txt'",
 		'path: /ww/w.txt => ~/windows/vv/w.txt (driver; ~/windows/ww/w.txt)'
 	],
-	['nor their order', '~/_shared/kk/page.js', "'/ww/v.txt'"],
-	['not where the next one keeps it', '~/_shared/kk/page.js', "'/ww/g.lua'"],
-	['not where two send it apart', '~/_shared/kk/page.js', "'/ww/h.lua'"],
-	['not where one of them keeps it', '~/_shared/kk/page.js', "'/ww/e.lua'"],
+	['nor their order', '~/common/kk/page.js', "'/ww/v.txt'"],
+	['not where the next one keeps it', '~/common/kk/page.js', "'/ww/g.lua'"],
+	['not where two send it apart', '~/common/kk/page.js', "'/ww/h.lua'"],
+	['not where one of them keeps it', '~/common/kk/page.js', "'/ww/e.lua'"],
 	[
 		'a retired one is named as such',
-		'~/_shared/kk/page.js',
+		'~/common/kk/page.js',
 		"'/ww/f.lua'",
 		'path: /ww/f.lua => (retired) (driver; ~/linux/ww/f.lua; now ~/)'
 	],
-	['a file every driver keeps needs nothing', '~/_shared/kk/page.js', "'/ww/still.lua'"],
+	['a file every driver keeps needs nothing', '~/common/kk/page.js', "'/ww/still.lua'"],
 	[
 		'one only one driver has follows it',
-		'~/_shared/kk/page.js',
+		'~/common/kk/page.js',
 		"'/oo/a.lua'",
 		'path: /oo/a.lua => ~/linux/nn/deep/a.lua (driver; ~/linux/oo/a.lua)'
 	],
-	['a bare name is no driver file', '~/_shared/kk/page.js', "'/top.lua'"],
-	['nor is a path from the own folder', '~/_shared/kk/page.js', "'./ww/d.lua'"],
+	['a bare name is no driver file', '~/common/kk/page.js', "'/top.lua'"],
+	['nor is a path from the own folder', '~/common/kk/page.js', "'./ww/d.lua'"],
 	['a driver file does not name the file of another', '~/macos/ww/still.lua', '"oo/a.lua"'],
 	[
 		'a file of that name outside the trees is another',
@@ -291,7 +291,7 @@ table(test, open, [
 		'ROOT .. "/rr/x.lua"',
 		'path: /rr/x.lua => ~/linux/vv/x.lua (root; ~/linux/rr/x.lua)'
 	],
-	['a climb is none either', '~/_shared/kk/page.js', "'../ww/d.lua'"]
+	['a climb is none either', '~/common/kk/page.js', "'../ww/d.lua'"]
 ]);
 
 table(test, open, [
@@ -351,8 +351,8 @@ table(test, open, [
 	[
 		'a climb to the shared tree names it',
 		'{tools}/zz/windows-x.cjs',
-		"'../../_shared/mm/z.ahk'",
-		'path: ../../_shared/mm/z.ahk => ~/_shared/zz/data/z.ahk (embedded; keeping ../../; ~/_shared/mm/z.ahk)'
+		"'../../common/mm/z.ahk'",
+		'path: ../../common/mm/z.ahk => ~/common/zz/data/z.ahk (embedded; keeping ../../; ~/common/mm/z.ahk)'
 	],
 	['a tool of no driver names none', '{tools}/zz/x.cjs', "'oo/a.lua'"],
 	[
@@ -378,19 +378,19 @@ table(test, open, [
 		'a fake root named for the shared tree',
 		'{tools}/zz/x.cjs',
 		"'/owned-shared/mm/x.json'",
-		'path: /owned-shared/mm/x.json => ~/_shared/zz/data/x.json (shared-alias; keeping /owned-shared/; ~/_shared/mm/x.json)'
+		'path: /owned-shared/mm/x.json => ~/common/zz/data/x.json (shared-alias; keeping /owned-shared/; ~/common/mm/x.json)'
 	],
 	[
 		'or under a folder of its own',
 		'{tools}/zz/x.cjs',
 		"'/fake/shared/mm/x.json'",
-		'path: /fake/shared/mm/x.json => ~/_shared/zz/data/x.json (shared-alias; keeping /fake/shared/; ~/_shared/mm/x.json)'
+		'path: /fake/shared/mm/x.json => ~/common/zz/data/x.json (shared-alias; keeping /fake/shared/; ~/common/mm/x.json)'
 	],
 	[
 		'the shared tree itself is read first',
 		'{tools}/zz/x.cjs',
-		"'/a-shared/_shared/mm/x.json'",
-		'path: /a-shared/_shared/mm/x.json => ~/_shared/zz/data/x.json (embedded; keeping /a-shared/; ~/_shared/mm/x.json)'
+		"'/a-shared/common/mm/x.json'",
+		'path: /a-shared/common/mm/x.json => ~/common/zz/data/x.json (embedded; keeping /a-shared/; ~/common/mm/x.json)'
 	],
 	['not when the name only ends alike', '{tools}/zz/x.cjs', "'/fake/unshared/mm/x.json'"]
 ]);

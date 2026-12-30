@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_release.lua
+--- common/metrics/engine/capture/physical_release.lua
 
 --- Pure duration validation and hold accounting for approved physical releases.
 --- Capture identity, matching, privacy and event attribution belong to the caller.

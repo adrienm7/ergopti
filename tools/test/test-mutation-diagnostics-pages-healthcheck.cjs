@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Diagnostics Page Redraws
  * DESCRIPTION:
- * Pins what the diagnostics page (_shared/ui/healthcheck/script.js) draws again
+ * Pins what the diagnostics page (common/ui/healthcheck/script.js) draws again
  * when something changes after the first snapshot: a probe's answer, the labels
  * of another language, a snapshot that drops the day log, and the day log size
  * at the edge of a rounding step. The page runs over the shared mutation

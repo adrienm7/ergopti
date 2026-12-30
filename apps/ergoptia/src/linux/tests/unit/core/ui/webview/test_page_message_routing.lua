@@ -358,7 +358,7 @@ helpers.describe("scripts pushed as pages open and choices change (Linux)", func
 			helpers.assert_true(ok, tostring(reached))
 			helpers.assert_nil(reached)
 			helpers.assert_eq(type(failure), "string", "the reason is given")
-			helpers.assert_true(asked[1]:find("/_shared/ui/fonts/atkinson-hyperlegible/", 1, true) ~= nil, tostring(asked[1]))
+			helpers.assert_true(asked[1]:find("/common/ui/fonts/atkinson-hyperlegible/", 1, true) ~= nil, tostring(asked[1]))
 			helpers.assert_eq(#Double.logged(native, "error"), 1)
 			helpers.assert_eq(#scripts(native), 0)
 		end)

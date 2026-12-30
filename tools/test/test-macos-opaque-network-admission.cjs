@@ -404,11 +404,11 @@ function receivingNetworkSource(fixturePolicy) {
 		'utf8'
 	);
 	return [
-		// The shared origin inventory is read by its suffix: the copied driver root has no _shared sibling.
+		// The shared origin inventory is read by its suffix: the copied driver root has no common sibling.
 		// This exact existence port also keeps Git Bash paths independent of
 		// the host Lua file-name convention. No NetworkEnv method is replaced.
 		`package.loaded["core.fs.adapters.file_system"] = { exists = function(p) return p == ${luaString(shellPath(managedReceiver))} end,
-			read_with_status = function(p) if p:match("/core/network/data/route_origins%.json$") then return ${luaString(fs.readFileSync(path.join(root, 'apps/ergoptia/src/_shared/core/network/data/route_origins.json'), 'utf8'))}, "ok" end return nil, "missing" end }`,
+			read_with_status = function(p) if p:match("/core/network/data/route_origins%.json$") then return ${luaString(fs.readFileSync(path.join(root, 'apps/ergoptia/src/common/core/network/data/route_origins.json'), 'utf8'))}, "ok" end return nil, "missing" end }`,
 		`local Network = assert(load(${luaString(networkSource)}, ${luaString('@' + shellPath(managedRoot) + '/ai/engine/api/network_env.lua')}))()`,
 		`Network.policy_path = function() return ${luaString(shellPath(fixturePolicy))} end`,
 		`local receiver = { path = ${luaString(shellPath(managedReceiver))}, source = ${luaString(fs.readFileSync(managedReceiver, 'utf8'))} }`
@@ -416,7 +416,7 @@ function receivingNetworkSource(fixturePolicy) {
 }
 function emittedOwners(fixturePolicy, python, binary) {
 	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/_shared').replace(/\\/g, '/');
+	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
 	const source = [
 		`package.path = ${luaString(`${macos}/?.lua;${macos}/?/init.lua;${shared}/?.lua;${shared}/?/init.lua;`)} .. package.path`,
 		'package.loaded["core.fs.adapters.storage"] = { get = function(_, default) return default end }', // no proxy override stored
@@ -436,7 +436,7 @@ function emittedOwners(fixturePolicy, python, binary) {
 }
 function receiveOwners(fixturePolicy, bytes, code, mode, owner) {
 	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/_shared').replace(/\\/g, '/');
+	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
 	const source = [
 		`package.path = ${luaString(`${macos}/?.lua;${macos}/?/init.lua;${shared}/?.lua;${shared}/?/init.lua;`)} .. package.path`,
 		'package.loaded["core.fs.adapters.storage"] = { get = function(_, default) return default end }', // no proxy override stored
@@ -457,7 +457,7 @@ function receiveOwners(fixturePolicy, bytes, code, mode, owner) {
 }
 function receivePhase(chunks, code) {
 	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/_shared').replace(/\\/g, '/');
+	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
 	const source = [
 		`package.path = ${luaString(`${macos}/?.lua;${macos}/?/init.lua;${shared}/?.lua;${shared}/?/init.lua;`)} .. package.path`,
 		'package.loaded["core.fs.adapters.storage"] = { get = function(_, default) return default end }', // no proxy override stored
@@ -505,7 +505,7 @@ assertLuaLiteralEncoding(lua);
 const bash = bashExecutable();
 function emittedBootstrapPrelude(fixturePolicy, ownerRoot, interpreter) {
 	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/_shared').replace(/\\/g, '/');
+	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
 	const owner = shellPath(ownerRoot);
 	const networkSource = fs.readFileSync(path.join(macos, 'ai/engine/api/network_env.lua'), 'utf8');
 	const receiver = path.join(ownerRoot, 'core/network/adapters/native_http.py');
@@ -532,7 +532,7 @@ function emittedBootstrapPrelude(fixturePolicy, ownerRoot, interpreter) {
 }
 function emittedPrelude(fixturePolicy) {
 	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/_shared').replace(/\\/g, '/');
+	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
 	const source = [
 		`package.path = ${luaString(`${macos}/?.lua;${macos}/?/init.lua;${shared}/?.lua;${shared}/?/init.lua;`)} .. package.path`,
 		'package.loaded["core.fs.adapters.storage"] = { get = function(_, default) return default end }', // no proxy override stored
@@ -553,7 +553,7 @@ function emittedPrelude(fixturePolicy) {
 }
 function emittedManagedPrelude(fixturePolicy) {
 	const macos = path.join(root, 'apps/ergoptia/src/macos').replace(/\\/g, '/');
-	const shared = path.join(root, 'apps/ergoptia/src/_shared').replace(/\\/g, '/');
+	const shared = path.join(root, 'apps/ergoptia/src/common').replace(/\\/g, '/');
 	const source = [
 		`package.path = ${luaString(`${macos}/?.lua;${macos}/?/init.lua;${shared}/?.lua;${shared}/?/init.lua;`)} .. package.path`,
 		'package.loaded["core.fs.adapters.storage"] = { get = function(_, default) return default end }', // no proxy override stored
@@ -584,10 +584,10 @@ fs.copyFileSync(
 	managedReceiver
 );
 // A shipped bundle carries the proxy override declaration every prelude reads.
-fs.mkdirSync(path.join(managedRoot, '../_shared/core/network/data'), { recursive: true });
+fs.mkdirSync(path.join(managedRoot, '../common/core/network/data'), { recursive: true });
 fs.copyFileSync(
-	path.join(root, 'apps/ergoptia/src/_shared/core/network/data/proxy_override.json'),
-	path.join(managedRoot, '../_shared/core/network/data/proxy_override.json')
+	path.join(root, 'apps/ergoptia/src/common/core/network/data/proxy_override.json'),
+	path.join(managedRoot, '../common/core/network/data/proxy_override.json')
 );
 const managedCalls = path.join(temporary, 'managed-receiver-calls');
 const managedEnvironment = path.join(temporary, 'managed-receiver-environment');
@@ -1203,14 +1203,14 @@ apply_system_network opaque; received=$?; if [ "$received" -eq 0 ]; then printf 
 	fs.mkdirSync(path.join(bootstrapRoot, 'core/network/adapters'), { recursive: true });
 	fs.mkdirSync(path.join(bootstrapRoot, 'ai/engine'), { recursive: true });
 	// A shipped bundle carries the shared proxy policy the guard's precedence is built from.
-	const bundledPolicy = path.join(bootstrapRoot, '../_shared/core/network/data');
+	const bundledPolicy = path.join(bootstrapRoot, '../common/core/network/data');
 	fs.mkdirSync(bundledPolicy, { recursive: true });
 	fs.copyFileSync(
-		path.join(root, 'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json'),
+		path.join(root, 'apps/ergoptia/src/common/core/network/data/proxy_policy.json'),
 		path.join(bundledPolicy, 'proxy_policy.json')
 	);
 	fs.copyFileSync(
-		path.join(root, 'apps/ergoptia/src/_shared/core/network/data/proxy_override.json'),
+		path.join(root, 'apps/ergoptia/src/common/core/network/data/proxy_override.json'),
 		path.join(bundledPolicy, 'proxy_override.json')
 	);
 	fs.copyFileSync(

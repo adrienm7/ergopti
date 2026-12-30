@@ -1,4 +1,4 @@
-﻿; _shared/hotstrings/data/catalogue/user_code.ahk
+﻿; common/hotstrings/data/catalogue/user_code.ahk
 
 ; ==============================================================================
 ; MODULE: Programmable Dynamic Hotstring Ownership (Windows Port)

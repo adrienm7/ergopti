@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Updater / Update Channel Registry
 ; DESCRIPTION:
-; Interprets the shared update-channel registry (_shared/updater/data/channels.json,
+; Interprets the shared update-channel registry (common/updater/data/channels.json,
 ; generated as UpdateChannelRegistryData() in _generated/update_channels.ahk):
 ; which channel a release tag belongs to, how a persisted value maps to a
 ; channel, which releases a channel's Versions view lists, whether an update
@@ -12,10 +12,10 @@
 ; channels published a newer release than the installed build.
 ;
 ; FEATURES & RATIONALE:
-; 1. Port of the canonical JavaScript matcher (_shared/ui/update_channels.js).
+; 1. Port of the canonical JavaScript matcher (common/ui/update_channels.js).
 ;    The tag rule is structured data interpreted here, never a regular
 ;    expression copied from another dialect. tests/unit/updater/engine/test_channel_registry.ahk
-;    replays the shared _shared/updater/data/channel_vectors.json.
+;    replays the shared common/updater/data/channel_vectors.json.
 ; 2. Identity is exact: channel ids, aliases and prerelease labels compare with
 ;    the case-sensitive == and !== operators and Map keys.
 ; 3. Fail fast: malformed generated data throws on first use instead of
@@ -228,8 +228,8 @@ UpdateChannels_PickLatest(Tags, Id) {
 ; Returns the position (1-based) of a channel's latest release that carries
 ; this platform's files, or 0: UpdateChannels_PickLatest's rule restricted to
 ; the releases Carries(Index) accepts. Port of pick_latest_with in
-; _shared/updater/engine/channels.lua; both replay
-; _shared/tests/corpus/updater/platform_pick_vectors.json. A release published
+; common/updater/engine/channels.lua; both replay
+; common/tests/corpus/updater/platform_pick_vectors.json. A release published
 ; by hand for one OS only is skipped. Carries is asked newest first and only
 ; until one answers true, so the caller may read a release's assets lazily.
 ; When every release carries the files the pick is exactly PickLatest's.

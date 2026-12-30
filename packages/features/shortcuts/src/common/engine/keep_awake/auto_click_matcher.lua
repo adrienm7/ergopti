@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/keep_awake/auto_click_matcher.lua
+--- common/shortcuts/engine/keep_awake/auto_click_matcher.lua
 
 --- ==============================================================================
 --- MODULE: Auto-Click Template Matcher — Shared Lua Implementation
@@ -33,7 +33,7 @@
 --- 5. Lua 5.1 syntax: LuaJIT (Linux) has no integer division operator, so
 ---    every rounding is math.floor of an exact quotient.
 ---
---- Pinned by _shared/tests/corpus/keep_awake/auto_click_match_vectors.json.
+--- Pinned by common/tests/corpus/keep_awake/auto_click_match_vectors.json.
 --- ==============================================================================
 
 local M = {}

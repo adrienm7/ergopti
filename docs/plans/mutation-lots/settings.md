@@ -12,8 +12,8 @@ node tools/mutation/run.cjs tools/mutation/modules/settings.mutation.json \
   --file='<glob>' --workers=4 --check-equivalents --report=<report.json>
 ```
 
-One run per file for `_shared/settings` and `macos/settings`, one per folder for the
-rest: `linux/settings/**`, `{linux,macos,_shared}/{onboarding,apps,dictionary}/**`
+One run per file for `common/settings` and `macos/settings`, one per folder for the
+rest: `linux/settings/**`, `{linux,macos,common}/{onboarding,apps,dictionary}/**`
 and `packages/services/i18n/src/**`. A package file and its mounted driver copy are
 one mutant, judged once.
 
@@ -46,7 +46,7 @@ had taken away the only document that reached two guards. Two new tests reach th
 through the disagreements listed under "Product work left", and kill the five on both
 lanes; these five were judged by hand, against the boot tests, after the measure.
 
-- Outside `_shared/dictionary/engine/words` the score is 100 %: each mutant is killed
+- Outside `common/dictionary/engine/words` the score is 100 %: each mutant is killed
   by a test or listed as equivalent with a reason of its own. `packed.lua`, the one
   file of `words` that stays in Lua, is in the first row.
 - Each of the 542 equivalent entries names one mutant (`broad-equivalents.cjs` prints
@@ -56,7 +56,7 @@ lanes; these five were judged by hand, against the boot tests, after the measure
 
 ## The word engine
 
-`_shared/dictionary/engine/words` came with the phones' word engine and had never
+`common/dictionary/engine/words` came with the phones' word engine and had never
 been measured. Under the decision of 27 December (`TODO.md`, Shared Rust core), an
 engine that moves to the Rust core stops chasing its last survivors, so these files
 are measured and left:

@@ -5,14 +5,14 @@
 		{
 			"code": "fr",
 			"asset": "Ergoptia-android-words-fr.gz",
-			"bytes": 1664733,
-			"sha256": "ab5f20313b9b9216e926ee4e15a2594aa09915b001a8ef83d600137203897bb2"
+			"bytes": 1664729,
+			"sha256": "0cf70aaaa39173ebe55b85cfc03f7b6264ee45bd51e5ab2116265c369bbdfc0d"
 		},
 		{
 			"code": "en",
 			"asset": "Ergoptia-android-words-en.gz",
-			"bytes": 1152973,
-			"sha256": "543ac400a3c5aa0fcc211a87a58bf527324b98a47ee39c1d63692baca767ca28"
+			"bytes": 1152969,
+			"sha256": "0d4e91d39a824abf018ca03d59467dc694c0a35bc442f24b914843da0e30bbbf"
 		},
 		{
 			"code": "de",

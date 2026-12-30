@@ -1,4 +1,4 @@
-# `_shared/hotstrings/data/personal_info/fields.toml` — Which Personal Values Are Secrets
+# `common/hotstrings/data/personal_info/fields.toml` — Which Personal Values Are Secrets
 
 ## Purpose
 
@@ -79,14 +79,14 @@ head 2 + tail 4 would show six of them.
 ## How a driver consumes it
 
 Through its own fail-fast reader, in the same shape as
-`_shared/core/timing/data/constants.toml`: resolve the shared path, parse, and
+`common/core/timing/data/constants.toml`: resolve the shared path, parse, and
 **error** if the file is missing. No driver keeps a fallback copy — a fallback
 is the second source this file exists to remove.
 
-The masking itself is `_shared/hotstrings/engine/personal_info/mask.lua` for the two Lua
+The masking itself is `common/hotstrings/engine/personal_info/mask.lua` for the two Lua
 drivers. Windows needs a hand-written AutoHotkey twin, and the shared README
 obliges any such twin to be pinned by a corpus: that corpus is
-`_shared/tests/corpus/personal_info/mask_vectors.json`, replayed unmodified by
+`common/tests/corpus/personal_info/mask_vectors.json`, replayed unmodified by
 every driver's suite.
 
 ---
@@ -143,4 +143,4 @@ trigger (`06★`) but none of the typing completions (`0600`, `6000`, `06 00`,
 2026-12-06). A number the user entered keeps every completion. The shared
 `completes_phone` and Windows `_DynHS_CompletesPhone` compare the stored value
 with this file and replay `placeholder_phone_vectors` of
-`_shared/tests/corpus/dynamic_hotstrings/prefix_vectors.json`.
+`common/tests/corpus/dynamic_hotstrings/prefix_vectors.json`.

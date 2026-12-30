@@ -1,4 +1,4 @@
---- _shared/tap_hold/engine/copy_check.lua
+--- common/tap_hold/engine/copy_check.lua
 
 --- ==============================================================================
 --- MODULE: Copy Check (shared)

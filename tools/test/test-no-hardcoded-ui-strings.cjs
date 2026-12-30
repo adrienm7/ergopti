@@ -201,7 +201,7 @@ const INVARIANT_TERMS = /\b(?:SFBs?|SHB|SHU|LSB|SFS|SKS|N?NBSP|km|Hotstrings)\b/
 // The scripts whose markup strings are read for element text too. Elsewhere
 // such strings also build code samples and property lists, so a page joins
 // this list once its markup text is clean.
-const MARKUP_TEXT_DIRECTORIES = ['_shared/ui/metrics_typing/', '_shared/ui/metrics_apps/'];
+const MARKUP_TEXT_DIRECTORIES = ['common/ui/metrics_typing/', 'common/ui/metrics_apps/'];
 
 const SHELL_SCRIPTS = [
 	'linux/install.sh',
@@ -793,7 +793,7 @@ function collectFindings(driversRoot = DRIVERS) {
 		for (const file of walk(path.join(driversRoot, platform), ['.lua']))
 			add(file, scanLua(fs.readFileSync(file, 'utf8')));
 	const scripts = [
-		...walk(path.join(driversRoot, '_shared', 'ui'), ['.js']),
+		...walk(path.join(driversRoot, 'common', 'ui'), ['.js']),
 		...walk(path.join(driversRoot, 'macos', 'updater', 'ui'), ['.js'])
 	];
 	for (const file of scripts) {
@@ -802,7 +802,7 @@ function collectFindings(driversRoot = DRIVERS) {
 		add(file, scanJs(fs.readFileSync(file, 'utf8'), markupText));
 	}
 	const pages = [
-		...walk(path.join(driversRoot, '_shared', 'ui'), ['.html']),
+		...walk(path.join(driversRoot, 'common', 'ui'), ['.html']),
 		...walk(path.join(driversRoot, 'macos', 'updater', 'ui'), ['.html'])
 	];
 	for (const file of pages) add(file, scanHtml(fs.readFileSync(file, 'utf8')));

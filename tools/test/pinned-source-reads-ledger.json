@@ -33,7 +33,7 @@
 			"meta/core/lifecycle/engine/test_boot_deferred_tasks.ahk \"\\Ergoptia.ahk\"",
 			"meta/core/lifecycle/engine/test_boot_error_fatal_before_ready.ahk \"\\Ergoptia.ahk\"",
 			"meta/core/lifecycle/engine/test_boot_error_fatal_before_ready.ahk \"\\Ergoptia.ahk\" #2",
-			"meta/core/lifecycle/engine/test_hotif_globals_boot_safe.ahk \"#Include ../_shared/settings/data/features/layout_rows_policy.ahk\"",
+			"meta/core/lifecycle/engine/test_hotif_globals_boot_safe.ahk \"#Include ../common/settings/data/features/layout_rows_policy.ahk\"",
 			"meta/core/lifecycle/engine/test_hotif_globals_boot_safe.ahk \"#Include core/text/engine/json.ahk\"",
 			"meta/core/lifecycle/engine/test_hotif_globals_boot_safe.ahk \"\\Ergoptia.ahk\"",
 			"meta/core/lifecycle/engine/test_onexit_terminal_order.ahk \"Ergoptia.ahk\"",

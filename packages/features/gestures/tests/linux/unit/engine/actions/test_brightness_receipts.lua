@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Screen Brightness Readbacks
 --- DESCRIPTION:
---- What _shared/shortcuts/engine/brightness_actions.lua accepts as proof that the
+--- What common/shortcuts/engine/brightness_actions.lua accepts as proof that the
 --- screen changed: a complete receipt of at most sixteen displays, each moved
 --- from a whole percentage to the step the user asked for.
 --- ==============================================================================

@@ -1,5 +1,5 @@
 {
-	"_comment": "What a driver's live state reads as in « My keyboard » (_shared/ui/keyboard_map/model.js). `state` is the settings in force as a driver's engines hold them, `rows` the snapshot every driver builds from them (a row's `ref`, which opens its editor, is the driver's own and is left out), `conflicts` what the model finds. The macOS and Linux suites replay `state` through _shared/keyboard/engine/keyboard_map.lua and the Windows one through keyboard/engine/keyboard_map.ahk; the page's own test replays `rows` through the model.",
+	"_comment": "What a driver's live state reads as in « My keyboard » (common/ui/keyboard_map/model.js). `state` is the settings in force as a driver's engines hold them, `rows` the snapshot every driver builds from them (a row's `ref`, which opens its editor, is the driver's own and is left out), `conflicts` what the model finds. The macOS and Linux suites replay `state` through common/keyboard/engine/keyboard_map.lua and the Windows one through keyboard/engine/keyboard_map.ahk; the page's own test replays `rows` through the model.",
 	"labels": {
 		"backspace": "⌫ Backspace",
 		"caps_word": "CapsWord",

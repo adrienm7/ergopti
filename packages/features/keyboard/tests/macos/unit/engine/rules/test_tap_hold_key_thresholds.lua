@@ -10,7 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
-local path = helpers.driver_root() .. "/../_shared/tap_hold/data/defaults.toml"
+local path = helpers.driver_root() .. "/../common/tap_hold/data/defaults.toml"
 
 --- The shipped defaults, decoded afresh.
 local function shipped()

@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/sequences/listing.lua
+--- common/shortcuts/engine/sequences/listing.lua
 
 --- ==============================================================================
 --- MODULE: Shortcut Sequence Listing
@@ -6,7 +6,7 @@
 --- Lists the double taps, sequences and releases of a driver for a window that
 --- draws them: what each is pressed with, what it runs, whether it runs now and
 --- why not. Windows lists the same fields (listing.ahk); the corpus
---- _shared/tests/corpus/shortcuts/sequence_listing_vectors.json replays the three.
+--- common/tests/corpus/shortcuts/sequence_listing_vectors.json replays the three.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Computed on demand from the options the running engine was built with:

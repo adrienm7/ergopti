@@ -21,12 +21,12 @@ const { openPlan, planWorld, table } = worlds;
 const MOVES = {
 	'linux/mm/x.json': 'linux/mm/x.json',
 	'linux/still.lua': 'linux/still.lua',
-	'_shared/mm/x.json': '_shared/aa/data/x.json',
-	'_shared/mm/y.json': '_shared/aa/data/y.json',
-	'_shared/pp/a.json': '_shared/bb/a.json',
-	'_shared/pp/b.json': '_shared/cc/b.json',
-	'_shared/kept/k.json': '_shared/kept/k.json',
-	'_shared/lua/tt/p.lua': '_shared/aa/engine/p.lua'
+	'common/mm/x.json': 'common/aa/data/x.json',
+	'common/mm/y.json': 'common/aa/data/y.json',
+	'common/pp/a.json': 'common/bb/a.json',
+	'common/pp/b.json': 'common/cc/b.json',
+	'common/kept/k.json': 'common/kept/k.json',
+	'common/lua/tt/p.lua': 'common/aa/engine/p.lua'
 };
 const open = () => planWorld(MOVES);
 
@@ -120,13 +120,13 @@ table(test, open, [
 		'a folder prefix completed later follows its folder',
 		LUA,
 		'Paths.shared("mm/" .. name)',
-		'shared-prefix: shared("mm/ => shared("aa/data/ (shared; ~/_shared/mm; now ~/_shared/aa/data)'
+		'shared-prefix: shared("mm/ => shared("aa/data/ (shared; ~/common/mm; now ~/common/aa/data)'
 	],
 	[
 		'in a template too',
 		JS,
 		'shared(`mm/${name}.json`)',
-		'shared-prefix: shared(`mm/ => shared(`aa/data/ (shared; ~/_shared/mm; now ~/_shared/aa/data)'
+		'shared-prefix: shared(`mm/ => shared(`aa/data/ (shared; ~/common/mm; now ~/common/aa/data)'
 	],
 	['a prefix whose folder scatters is left as written', LUA, 'Paths.shared("pp/" .. name)'],
 	['a prefix whose folder stays needs nothing', LUA, 'Paths.shared("kept/" .. name)'],
@@ -136,13 +136,13 @@ table(test, open, [
 		'a whole folder follows',
 		LUA,
 		'Paths.shared("mm")',
-		'shared-prefix: shared("mm" => shared("aa/data" (shared; ~/_shared/mm; now ~/_shared/aa/data)'
+		'shared-prefix: shared("mm" => shared("aa/data" (shared; ~/common/mm; now ~/common/aa/data)'
 	],
 	[
 		'a whole folder that scatters is refused',
 		LUA,
 		'Paths.shared("pp")',
-		'dir-split: shared("pp" => (split) (shared; ~/_shared/pp)'
+		'dir-split: shared("pp" => (split) (shared; ~/common/pp)'
 	],
 	['but not in a comment', LUA, '-- Paths.shared("pp")'],
 	['a whole folder that stays needs nothing', LUA, 'Paths.shared("kept")'],
@@ -150,23 +150,23 @@ table(test, open, [
 		'a folder joined to a second piece is not the whole',
 		JS,
 		"shared('mm', name)",
-		"join: shared('mm' => shared('aa', 'data' (~/_shared/mm; now ~/_shared/aa/data)"
+		"join: shared('mm' => shared('aa', 'data' (~/common/mm; now ~/common/aa/data)"
 	],
 	[
 		'the root itself is the root switch’s',
 		LUA,
 		'Paths.shared("lua")',
-		'shared-root: _shared/lua => _shared (~/_shared/lua)'
+		'shared-root: common/lua => common (~/common/lua)'
 	]
 ]);
 
 test('when no file leaves the old shared root, its name is a folder like any other', () => {
 	const world = planWorld({
-		'_shared/lua/tt/p.lua': '_shared/lua/tt/p.lua',
-		'_shared/mm/x.json': '_shared/aa/x.json'
+		'common/lua/tt/p.lua': 'common/lua/tt/p.lua',
+		'common/mm/x.json': 'common/aa/x.json'
 	});
 	assert.deepEqual(world.rewrites(LUA, 'Paths.shared("lua")'), [
-		'shared-prefix: shared("lua" => shared("" (shared; ~/_shared/lua; now ~/_shared)'
+		'shared-prefix: shared("lua" => shared("" (shared; ~/common/lua; now ~/common)'
 	]);
 });
 

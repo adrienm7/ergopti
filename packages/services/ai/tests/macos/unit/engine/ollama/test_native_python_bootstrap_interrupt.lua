@@ -96,13 +96,13 @@ local function run(mode, extra)
 	local llm = helpers.driver_root() .. "ai/engine/"
 	local _, prepared = command("rm -rf " .. quote(root) .. " && mkdir -p " .. quote(root .. "/home")
 		.. " " .. quote(root .. "/tmp") .. " " .. quote(root .. "/macos/ai/engine")
-		.. " " .. quote(root .. "/_shared/" .. IDENTIFIERS:match("^(.*)/[^/]+$"))
+		.. " " .. quote(root .. "/common/" .. IDENTIFIERS:match("^(.*)/[^/]+$"))
 		.. " && cp " .. quote(llm .. "native_python_bootstrap.sh") .. " " .. quote(llm .. "uv-release.sh")
 		.. " " .. quote(llm .. "network-retry.sh")
 		.. " " .. quote(llm .. "managed-python-release.sh") .. " " .. quote(root .. "/macos/ai/engine/")
 		-- The release pins name their host through the shared identifiers, three
 		-- folders above ai/engine as in the bundle.
-		.. " && cp " .. quote(helpers.shared(IDENTIFIERS)) .. " " .. quote(root .. "/_shared/" .. IDENTIFIERS))
+		.. " && cp " .. quote(helpers.shared(IDENTIFIERS)) .. " " .. quote(root .. "/common/" .. IDENTIFIERS))
 	helpers.assert_eq(prepared, 0, "fixture copies the real bootstrap sources")
 	write(root .. "/run.sh", CALLER)
 	write(root .. "/driver.sh", DRIVER)

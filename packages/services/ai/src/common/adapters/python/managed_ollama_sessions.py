@@ -1,4 +1,4 @@
-# _shared/ai/adapters/python/managed_ollama_sessions.py
+# common/ai/adapters/python/managed_ollama_sessions.py
 """Read bounded private daemon leases before injected listener authentication."""
 
 import importlib.util

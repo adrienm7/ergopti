@@ -88,7 +88,7 @@ helpers.describe("first-use startup", function()
 		local created = os.execute("mkfifo " .. quote(path))
 		assert(created == true or created == 0)
 		local root = helpers.driver_root()
-		local script = "package.path=" .. string.format("%q", root .. "/?.lua;" .. root .. "/../_shared/?.lua;")
+		local script = "package.path=" .. string.format("%q", root .. "/?.lua;" .. root .. "/../common/?.lua;")
 			.. "..package.path; local absent = require('onboarding.ui.startup').config_absent("
 			.. string.format("%q", path) .. "); assert(absent == nil)"
 		local interpreter = assert(require("luv").exepath())

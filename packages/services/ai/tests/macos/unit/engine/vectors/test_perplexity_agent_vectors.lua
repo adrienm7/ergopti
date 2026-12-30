@@ -4,7 +4,7 @@
 --- MODULE: Perplexity Agent API Corpus (macOS)
 --- DESCRIPTION:
 --- Replays the agent_body and agent_answer sections of
---- _shared/tests/corpus/llm/remote_formats_vectors.json through the shared
+--- common/tests/corpus/llm/remote_formats_vectors.json through the shared
 --- request writer and classifier, the sections Linux and Windows replay too.
 ---
 --- ROOT CAUSE ENCODED:
@@ -20,7 +20,7 @@ local Classifier = require("ai.engine.policy.remote_response_classifier")
 
 --- @return table corpus The decoded corpus.
 local function corpus()
-	local fh = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/llm/remote_formats_vectors.json", "r"))
+	local fh = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/llm/remote_formats_vectors.json", "r"))
 	local raw = fh:read("*a")
 	fh:close()
 	return assert(json.decode(raw))

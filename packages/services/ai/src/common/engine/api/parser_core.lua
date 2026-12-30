@@ -1,4 +1,4 @@
---- _shared/ai/engine/api/parser_core.lua
+--- common/ai/engine/api/parser_core.lua
 
 --- ==============================================================================
 --- MODULE: LLM Output Parser — Shared Lua Implementation
@@ -9,7 +9,7 @@
 --- the canonical cross-driver implementation of the diff-coloring contract:
 --- shared between the Hammerspoon driver and any future Lua-based driver (Linux);
 --- the AutoHotkey port is windows/ai/engine/api/parser.ahk, and both are pinned to
---- the _shared/tests/corpus/llm/process_prediction_vectors.json golden corpus.
+--- the common/tests/corpus/llm/process_prediction_vectors.json golden corpus.
 ---
 --- This module is platform-neutral and reads its fixed shared resource policy
 --- once. It contains zero Hammerspoon API references. The only

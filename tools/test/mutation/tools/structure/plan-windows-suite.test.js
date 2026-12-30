@@ -215,8 +215,8 @@ table(test, open, [
 	[
 		'with a climb to the shared tree',
 		AHK,
-		'"\\.\\./_shared/mm/x\\.json"',
-		'path-regex: \\.\\./_shared/mm/x\\.json => \\.\\./_shared/aa/data/x\\.json (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)'
+		'"\\.\\./common/mm/x\\.json"',
+		'path-regex: \\.\\./common/mm/x\\.json => \\.\\./common/aa/data/x\\.json (~/common/mm/x.json; now ~/common/aa/data/x.json)'
 	],
 	[
 		'with a climb out of the suite',
@@ -226,12 +226,8 @@ table(test, open, [
 	],
 	['with a climb that names nothing', AHK, '"\\.\\./none/a\\.ahk"'],
 	['to a file that leaves the driver', AHK, '"\\.\\./oo/away\\.ahk"'],
-	['to a retired shared file', AHK, '"\\.\\./_shared/gone/g\\.ahk"'],
-	['in a text of the driver as well', '~/windows/still.txt', '"\\.\\./_shared/mm/x\\.json"'],
-	[
-		'to a file that stays, or retires',
-		AHK,
-		'"\\.\\./_shared/kept/k\\.json" "\\.\\./oo/gone\\.ahk"'
-	],
-	['in a shared file', '~/_shared/x.ahk', '"\\.\\./_shared/mm/x\\.json"']
+	['to a retired shared file', AHK, '"\\.\\./common/gone/g\\.ahk"'],
+	['in a text of the driver as well', '~/windows/still.txt', '"\\.\\./common/mm/x\\.json"'],
+	['to a file that stays, or retires', AHK, '"\\.\\./common/kept/k\\.json" "\\.\\./oo/gone\\.ahk"'],
+	['in a shared file', '~/common/x.ahk', '"\\.\\./common/mm/x\\.json"']
 ]);

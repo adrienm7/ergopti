@@ -5,7 +5,7 @@
  * MODULE: Structure Plan Step Applier (Rule B, phase 2)
  * DESCRIPTION:
  * Applies one step of docs/design/structure-plan.md mechanically: `git mv`
- * of every file the step moves on the three drivers, _shared and the tests,
+ * of every file the step moves on the three drivers, common and the tests,
  * then the rewrite of every reference to those files (Lua require names,
  * AutoHotkey #Include lines, and repository paths in tools, workflows,
  * manifests and docs), then the re-relativisation of the relative #Include
@@ -132,11 +132,11 @@ function newPathToken(row, movedRepo) {
 	let out;
 	if (r.form === 'repo') out = r.newRepo;
 	else if (r.form === 'embedded') out = r.keep + r.newRepo.slice(PREFIX.length);
-	else if (r.form === 'shared-alias') out = r.keep + r.newRepo.slice(`${PREFIX}_shared/`.length);
+	else if (r.form === 'shared-alias') out = r.keep + r.newRepo.slice(`${PREFIX}common/`.length);
 	else if (r.form === 'tree') out = r.newRepo.slice(PREFIX.length);
-	// Paths.shared("../macos/adapters/x.sh") climbs out of _shared: the new
-	// spelling is the target relative to _shared, never a sliced prefix.
-	else if (r.form === 'shared') out = path.posix.relative(`${PREFIX}_shared`, r.newRepo);
+	// Paths.shared("../macos/adapters/x.sh") climbs out of common: the new
+	// spelling is the target relative to common, never a sliced prefix.
+	else if (r.form === 'shared') out = path.posix.relative(`${PREFIX}common`, r.newRepo);
 	// A shared file's driver-relative path: the target under its own driver.
 	else if (r.form === 'driver')
 		out = path.posix.relative(
@@ -147,11 +147,11 @@ function newPathToken(row, movedRepo) {
 	else if (r.form === 'tests-relative') out = path.posix.relative(r.keep, r.newRepo);
 	else if (r.form === 'root') {
 		// Relative to the root of the referencing file's tree, which may not be
-		// the target's: driver_root .. "/../_shared/data/x" keeps its "../_shared".
+		// the target's: driver_root .. "/../common/data/x" keeps its "../common".
 		const refTree = row.file.slice(PREFIX.length).split('/')[0];
 		out = r.lead + path.posix.relative(`${PREFIX}${refTree}`, r.newRepo);
 		// A token that climbs out of the tree and back in keeps that climb:
-		// driver_root() .. "/../_shared/modules/x" written in a _shared file still
+		// driver_root() .. "/../common/modules/x" written in a common file still
 		// starts from a driver root at run time.
 		const [climb] =
 			row.old
@@ -217,8 +217,8 @@ function rewriteText(text, rows, movedRepo, file) {
 	rows.sort((a, b) => b.old.length - a.old.length);
 	let rootSwitch = false;
 	// Every replacement is final: a rewritten span becomes a placeholder until
-	// the end, so a shorter row (the folder _shared/core) never rewrites inside
-	// what a longer one wrote (…/_shared/core/network/data/x.json).
+	// the end, so a shorter row (the folder common/core) never rewrites inside
+	// what a longer one wrote (…/common/core/network/data/x.json).
 	const slots = [];
 	const hold = (value) => {
 		slots.push(value);
@@ -409,7 +409,7 @@ function repairAhkDirCreate(before, after) {
 		}, after);
 }
 
-// x:sub(1, 12) == "_shared/lua/": a length written beside the literal it measures.
+// x:sub(1, 12) == "common/lua/": a length written beside the literal it measures.
 const SUB_PREFIX =
 	/(:sub\(\s*1\s*,\s*|\bstring\.sub\(\s*[\w.]+\s*,\s*1\s*,\s*)(\d+)(\s*\)\s*[=~]=\s*)(["'])([^"'\n]*)\4/g;
 // for _, dir in ipairs({ base, base .. "/a", base .. "/a/b" }) do … mkdir(dir
@@ -727,12 +727,12 @@ function main() {
 	);
 	for (const c of created)
 		console.log(
-			`  collision: ${c.name} would be answered by ${c.file} and by _shared/lua — retire or rename the shim in this step`
+			`  collision: ${c.name} would be answered by ${c.file} and by common/lua — retire or rename the shim in this step`
 		);
 	if (!apply) {
 		for (const [o, t] of movedRepo) console.log(`  git mv ${o} ${t}`);
 		for (const r of retiredRepo)
-			console.log(`  git rm ${r}  (absence declared in _shared/core/features.json)`);
+			console.log(`  git rm ${r}  (absence declared in common/core/features.json)`);
 		for (const [file, rows] of edits) {
 			for (const row of rows) {
 				const next =

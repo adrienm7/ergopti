@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Renderer Row Entries (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/lua/menu_renderer/renderer_mut_row_entries.lua under this driver's Lua:
+--- Replays common/tests/lua/menu_renderer/renderer_mut_row_entries.lua under this driver's Lua:
 --- the entry and the name of a row the renderer rebuilds.
 --- ==============================================================================
 

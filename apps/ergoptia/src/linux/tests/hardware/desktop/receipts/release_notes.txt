@@ -5,7 +5,7 @@ GTK 3.24.41, WebKit2GTK 4.1 2.52.6, LuaJIT 2.1.
 Path: ui/update_check/bridge.lua open() over modules/updater/manager.lua check_for_updates
 (real classification and cached offer; only _fetch_releases/_fetch_feed read a local list,
 installed build 0.0.0-dev.140 on channel dev, offer v0.0.0-dev.150) -> updater.check_session
--> _shared/ui/update_check page and release_notes/pane.js in real WebKit; xdg-open is a
+-> common/ui/update_check page and release_notes/pane.js in real WebKit; xdg-open is a
 recorder first on PATH.
 
 x11-openbox and gnome-wayland, 7 check(s), 0 failure(s) each:

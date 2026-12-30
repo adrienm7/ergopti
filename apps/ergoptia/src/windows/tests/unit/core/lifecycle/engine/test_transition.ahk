@@ -371,7 +371,7 @@ _LT_PauseForgetsTypedWord() {
 	try {
 		AssertTrue(FSWriteCreateDurable(Script, Chr(0xFEFF) . Source))
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath,
-			["/ErrorStdOut=UTF-8", Script, _DriverDir . "\..\_shared"], _LCPC_Done.Bind(State))
+			["/ErrorStdOut=UTF-8", Script, _DriverDir . "\..\common"], _LCPC_Done.Bind(State))
 		AssertTrue(Handle.start())
 		Started := A_TickCount
 		while !State.Calls && TickElapsed64(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS {

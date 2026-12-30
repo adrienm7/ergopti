@@ -4,7 +4,7 @@
 --- MODULE: Script Control
 --- DESCRIPTION:
 --- Manages the script-management chords every driver shares
---- (_shared/shortcuts/data/actions/script_chords.json), AltGr (the right Option key)
+--- (common/shortcuts/data/actions/script_chords.json), AltGr (the right Option key)
 --- with Return, Backspace, Delete (fn+Delete on a Mac keyboard without the key)
 --- or Escape, each on its slot of [shortcuts.script_control]:
 ---   Return    → toggle pause / resume all modules.
@@ -21,7 +21,7 @@
 --- 2. Safe Pause: Uses pause_processing() rather than stop() on the keymap so
 ---    the script-control eventtap itself stays reachable while paused.
 --- 3. A chord belongs to the driver only while its slot runs an action
----    (_shared/keyboard/engine/layers/script_chords.lua): an unassigned slot, every slot while the
+---    (common/keyboard/engine/layers/script_chords.lua): an unassigned slot, every slot while the
 ---    submenu's switch is off, and while paused every action outside script
 ---    management leave the key combination to the system. Karabiner emits a
 ---    slot's sentinel only then (keyboard/engine/layers/script_chord_rules.lua): this
@@ -2113,7 +2113,7 @@ sync_karabiner_chords = function()
 end
 
 --- Configures the action a chord slot runs.
---- @param slot_id string A slot of _shared/shortcuts/data/actions/script_chords.json.
+--- @param slot_id string A slot of common/shortcuts/data/actions/script_chords.json.
 --- @param action string An action id, or "none" to leave the chord to the system.
 --- @return boolean committed
 function M.set_shortcut_action(slot_id, action)

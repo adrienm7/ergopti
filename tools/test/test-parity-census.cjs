@@ -44,7 +44,7 @@ const NO_DRIFT = { changed_members: 0, new_members: 0, lines: 0, behavioural_lin
 
 /** Area, members, code members, lines, status, `campaign:members`, drift. */
 const AREAS = [
-	['_shared/ui', 1, 0, 1, 'stable', '11-12:1', NO_DRIFT],
+	['common/ui', 1, 0, 1, 'stable', '11-12:1', NO_DRIFT],
 	['linux/dot.ted', 1, 1, 2, 'stable', '11-05:1', NO_DRIFT],
 	[
 		'linux/modules',
@@ -134,7 +134,7 @@ async function document(repo) {
 	assert.deepEqual(
 		read.units.map((unit) => `${unit.key} ${unit.members}`),
 		[
-			'_shared/ui/prompt_editor 1',
+			'common/ui/prompt_editor 1',
 			'linux/dot.ted 1',
 			'linux/modules 2',
 			'linux/never 2',

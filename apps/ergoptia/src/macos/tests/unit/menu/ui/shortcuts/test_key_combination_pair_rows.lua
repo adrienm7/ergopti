@@ -6,7 +6,7 @@
 --- Maintainer decisions of 2026-11-21. KCD-8: every OS lays out the pair rows
 --- the Windows way, one submenu per key held first, each pair's slots in the
 --- order tap, hold, chord, and the chord in the pair's summary, replayed from
---- _shared/tests/corpus/tap_hold/key_combination_pair_rows.json. KCD-5: under
+--- common/tests/corpus/tap_hold/key_combination_pair_rows.json. KCD-5: under
 --- symmetry the macOS menu lists every ordered pair, tap and hold included, as
 --- Windows and Linux do; only the chord row is shared between the two orders.
 ---

@@ -35,8 +35,8 @@ const HEADERS = Object.freeze(
 const RUNTIME = Object.freeze([
 	MAC + 'core/network/adapters/native_http.py',
 	MAC + 'core/network/adapters/managed_http.py',
-	'apps/ergoptia/src/_shared/core/network/adapters/python_network_proxy_policy.py',
-	'apps/ergoptia/src/_shared/core/network/data/proxy_policy.json'
+	'apps/ergoptia/src/common/core/network/adapters/python_network_proxy_policy.py',
+	'apps/ergoptia/src/common/core/network/data/proxy_policy.json'
 ]);
 const OWNERS = Object.freeze([
 	MAC + 'tests/support/core/native_http_fixture_builder.py',
@@ -312,7 +312,7 @@ function sourceReceipt(repository, epoch) {
 			MAC + 'tests/support',
 			'tools/diagnostics',
 			MAC + 'core/network/adapters',
-			'apps/ergoptia/src/_shared'
+			'apps/ergoptia/src/common'
 		],
 		{ maxBuffer: 64 * 1024 * 1024, cwd: repository, stdio: 'pipe' }
 	)

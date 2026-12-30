@@ -28,7 +28,7 @@ const TREES_PIECES = paths.TREES_REL.split('/')
 const ROOT = "const ROOT = path.resolve(__dirname, '..', '..');\n";
 const TREES = `${ROOT}const SP = path.join(ROOT, ${TREES_PIECES});\n`;
 const LINUX = `${TREES}const LINUX = path.join(SP, 'linux');\n`;
-const SHARED = `${TREES}const DATA = path.join(SP, '_shared');\n`;
+const SHARED = `${TREES}const DATA = path.join(SP, 'common');\n`;
 
 const OO = `${LINUX}const OO = path.join(LINUX, 'oo');\n`;
 
@@ -51,26 +51,26 @@ table(test, open, [
 		'the pieces of a shared resolver',
 		JS,
 		"shared('mm', 'x.json')",
-		"join: shared('mm', 'x.json' => shared('aa', 'data', 'x.json' (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)"
+		"join: shared('mm', 'x.json' => shared('aa', 'data', 'x.json' (~/common/mm/x.json; now ~/common/aa/data/x.json)"
 	],
 	[
 		'one piece and a name to join',
 		JS,
 		"shared('mm', name)",
-		"join: shared('mm' => shared('aa', 'data' (~/_shared/mm; now ~/_shared/aa/data)"
+		"join: shared('mm' => shared('aa', 'data' (~/common/mm; now ~/common/aa/data)"
 	],
 	[
 		'one piece and a flag is one argument',
 		JS,
 		"shared_json('mm', true)",
-		"join: shared_json('mm' => shared_json('aa/data' (~/_shared/mm; now ~/_shared/aa/data)"
+		"join: shared_json('mm' => shared_json('aa/data' (~/common/mm; now ~/common/aa/data)"
 	],
 	[
 		'one piece with a separator is one argument',
 		JS,
 		"shared_json('mm/deep', name)",
-		'dir: mm/deep => ~/_shared/aa/data/deep (shared; ~/_shared/mm/deep)',
-		"join: shared_json('mm/deep' => shared_json('aa/data/deep' (~/_shared/mm/deep; now ~/_shared/aa/data/deep)"
+		'dir: mm/deep => ~/common/aa/data/deep (shared; ~/common/mm/deep)',
+		"join: shared_json('mm/deep' => shared_json('aa/data/deep' (~/common/mm/deep; now ~/common/aa/data/deep)"
 	],
 	['one piece of another call is a word', JS, "other('mm', name)"],
 	[
@@ -84,13 +84,13 @@ table(test, open, [
 		'the shared tree is read before a folder beside the trees',
 		JS,
 		"shared('rr', 'x.json')",
-		"join: shared('rr', 'x.json' => shared('aa', 'rr', 'x.json' (~/_shared/rr/x.json; now ~/_shared/aa/rr/x.json)"
+		"join: shared('rr', 'x.json' => shared('aa', 'rr', 'x.json' (~/common/rr/x.json; now ~/common/aa/rr/x.json)"
 	],
 	[
 		'a shared file that leaves the tree is refused',
 		JS,
 		"shared('out', 'a.json')",
-		"join-split: shared('out', 'a.json' => shared((split) (~/_shared/out/a.json)"
+		"join-split: shared('out', 'a.json' => shared((split) (~/common/out/a.json)"
 	],
 	['one never committed there is left', JS, "shared('out', 'made.json')"],
 	['pieces that stay need nothing', JS, "f('linux', 'still', 's.lua')"],
@@ -110,7 +110,7 @@ table(test, open, [
 		'an expression that names the shared tree',
 		JS,
 		"f(paths.shared(), 'mm', 'x.json')",
-		"join: f(paths.shared(), 'mm', 'x.json' => f(paths.shared(), 'aa', 'data', 'x.json' (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)"
+		"join: f(paths.shared(), 'mm', 'x.json' => f(paths.shared(), 'aa', 'data', 'x.json' (~/common/mm/x.json; now ~/common/aa/data/x.json)"
 	],
 	[
 		'a file never committed follows its folder there too',
@@ -140,7 +140,7 @@ table(test, open, [
 		'even beside the old shared root',
 		JS,
 		"f('linux', 'xx', SHARED + '/lua')",
-		'shared-root: _shared/lua => _shared (~/_shared/lua)',
+		'shared-root: common/lua => common (~/common/lua)',
 		"join-split: f('linux', 'xx' => f((split) (~/linux/xx)"
 	],
 	[
@@ -154,7 +154,7 @@ table(test, open, [
 		'the old shared root is the switch’s to rewrite',
 		JS,
 		"shared('lua', name)",
-		'shared-root: _shared/lua => _shared (~/_shared/lua)'
+		'shared-root: common/lua => common (~/common/lua)'
 	]
 ]);
 
@@ -231,22 +231,22 @@ table(test, open, [
 	[
 		'the folder of a template',
 		JS,
-		`${TREES}path.join(SP, \`_shared/mm/\${code}.json\`)`,
-		'dir: _shared/mm => ~/_shared/aa/data (tree; ~/_shared/mm)',
-		'join: path.join(SP, `_shared/mm/${ => path.join(SP, `_shared/aa/data/${ (~/_shared/mm; now ~/_shared/aa/data)'
+		`${TREES}path.join(SP, \`common/mm/\${code}.json\`)`,
+		'dir: common/mm => ~/common/aa/data (tree; ~/common/mm)',
+		'join: path.join(SP, `common/mm/${ => path.join(SP, `common/aa/data/${ (~/common/mm; now ~/common/aa/data)'
 	],
 	[
 		'of a bare resolve too',
 		JS,
-		`${TREES}resolve(SP, \`../src/_shared/mm/\${code}.json\`)`,
-		'dir: ../src/_shared/mm => ~/_shared/aa/data (embedded; keeping ../src/; ~/_shared/mm)',
-		'join: resolve(SP, `../src/_shared/mm/${ => resolve(SP, `_shared/aa/data/${ (~/_shared/mm; now ~/_shared/aa/data)'
+		`${TREES}resolve(SP, \`../src/common/mm/\${code}.json\`)`,
+		'dir: ../src/common/mm => ~/common/aa/data (embedded; keeping ../src/; ~/common/mm)',
+		'join: resolve(SP, `../src/common/mm/${ => resolve(SP, `common/aa/data/${ (~/common/mm; now ~/common/aa/data)'
 	],
 	[
 		'on an unknown name',
 		JS,
-		'path.join(Y, `_shared/mm/${code}.json`)',
-		'dir: _shared/mm => ~/_shared/aa/data (tree; ~/_shared/mm)'
+		'path.join(Y, `common/mm/${code}.json`)',
+		'dir: common/mm => ~/common/aa/data (tree; ~/common/mm)'
 	],
 	[
 		'even with the whole path',
@@ -260,13 +260,13 @@ table(test, open, [
 		`${OO}path.join(OO, \`sub/\${code}.lua\`)`,
 		"join: path.join(LINUX, 'oo' => path.join(LINUX, 'nn/deep' (~/linux/oo; now ~/linux/nn/deep)"
 	],
-	['one that keeps its name', JS, `${TREES}path.join(SP, \`_shared/kept/\${code}.json\`)`],
+	['one that keeps its name', JS, `${TREES}path.join(SP, \`common/kept/\${code}.json\`)`],
 	['one that is refused', JS, `${LINUX}path.join(LINUX, \`xx/\${code}.lua\`)`],
 	[
 		'a folder added to a name',
 		JS,
 		`${SHARED}path.join(DATA, 'mm/' + code)`,
-		"join: path.join(DATA, 'mm/' + => path.join(DATA, 'aa/data/' + (~/_shared/mm; now ~/_shared/aa/data)"
+		"join: path.join(DATA, 'mm/' + => path.join(DATA, 'aa/data/' + (~/common/mm; now ~/common/aa/data)"
 	],
 	['added to a name on an unknown base', JS, "path.join(Y, 'mm/' + code)"],
 	[
@@ -305,20 +305,20 @@ table(test, open, [
 		'on the shared root',
 		LUA,
 		'local dir = Paths.shared_root() .. "/mm"\nx = dir .. "/x.json"',
-		'dir: /mm => ~/_shared/aa/data (shared; ~/_shared/mm)',
-		'lua-concat: dir .. "/x.json" => dir .. "/x.json" (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)'
+		'dir: /mm => ~/common/aa/data (shared; ~/common/mm)',
+		'lua-concat: dir .. "/x.json" => dir .. "/x.json" (~/common/mm/x.json; now ~/common/aa/data/x.json)'
 	],
 	[
 		'a folder piece keeps its last slash',
 		LUA,
 		'local r = shared_root() .. "/"\nx = r .. "mm/" .. code',
-		'lua-concat: r .. "mm/" => r .. "aa/data/" (~/_shared/mm; now ~/_shared/aa/data)'
+		'lua-concat: r .. "mm/" => r .. "aa/data/" (~/common/mm; now ~/common/aa/data)'
 	],
 	[
 		'a piece that stays in a folder that moves',
 		LUA,
 		'local d = shared_root() .. "/mm"\nx = d .. "x.json"',
-		'dir: /mm => ~/_shared/aa/data (shared; ~/_shared/mm)'
+		'dir: /mm => ~/common/aa/data (shared; ~/common/mm)'
 	],
 	['a slash alone names the constant', LUA, `${BASE}x = root .. "/"`],
 	[
@@ -338,9 +338,9 @@ table(test, open, [
 	[
 		'through the text of several pieces',
 		LUA,
-		'local dir = driver_root() .. "/../" .. "_shared"\nx = dir .. "/mm/x.json"',
-		'path: /mm/x.json => ~/_shared/aa/data/x.json (shared; ~/_shared/mm/x.json)',
-		'lua-concat: dir .. "/mm/x.json" => dir .. "/aa/data/x.json" (~/_shared/mm/x.json; now ~/_shared/aa/data/x.json)'
+		'local dir = driver_root() .. "/../" .. "common"\nx = dir .. "/mm/x.json"',
+		'path: /mm/x.json => ~/common/aa/data/x.json (shared; ~/common/mm/x.json)',
+		'lua-concat: dir .. "/mm/x.json" => dir .. "/aa/data/x.json" (~/common/mm/x.json; now ~/common/aa/data/x.json)'
 	],
 	[
 		'the root alone is read by its paths',
@@ -398,9 +398,9 @@ table(test, open, [
 	],
 	[
 		'a shared file has no driver root',
-		'~/_shared/z.lua',
+		'~/common/z.lua',
 		`${BASE}x = root .. "mm/x.json"`,
-		'path: mm/x.json => ~/_shared/aa/data/x.json (file; ~/_shared/mm/x.json)'
+		'path: mm/x.json => ~/common/aa/data/x.json (file; ~/common/mm/x.json)'
 	],
 	['a refused piece is left', LUA, `${BASE}x = root .. "xx"`],
 	[

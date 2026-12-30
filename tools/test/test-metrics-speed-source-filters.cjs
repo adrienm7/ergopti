@@ -7,10 +7,7 @@ const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
 
-const sourcePath = path.join(
-	__dirname,
-	'../../apps/ergoptia/src/_shared/ui/metrics_typing/data.js'
-);
+const sourcePath = path.join(__dirname, '../../apps/ergoptia/src/common/ui/metrics_typing/data.js');
 const source = fs.readFileSync(sourcePath, 'utf8');
 
 function expect(pattern, message) {

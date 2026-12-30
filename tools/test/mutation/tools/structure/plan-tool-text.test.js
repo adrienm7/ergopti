@@ -56,7 +56,7 @@ table(test, open, [
 		'a Lua file checks no source this way',
 		LUA,
 		"src.includes('text/x.lua')",
-		'path: text/x.lua => ~/_shared/core/text/x.lua (shared; ~/_shared/lua/text/x.lua)'
+		'path: text/x.lua => ~/common/core/text/x.lua (shared; ~/common/lua/text/x.lua)'
 	],
 	['nor does a page', '{docs}/x.md', "src.includes('oo/a.lua')"]
 ]);
@@ -100,7 +100,7 @@ table(test, open, [
 	['a file that leaves its base', JS, '/x far\\/f\\.lua/'],
 	['a retired file', JS, '/x gone\\/g\\.lua/'],
 	['a longer name', JS, '/x oo\\/a\\.luac/'],
-	['a file outside the tools', '~/_shared/z.js', '/x oo\\/a\\.lua$/'],
+	['a file outside the tools', '~/common/z.js', '/x oo\\/a\\.lua$/'],
 	[
 		'a path from the repository root',
 		JS,
@@ -129,15 +129,15 @@ table(test, open, [
 		'a path of the shared tree',
 		JS,
 		'/"mm\\/x\\.json"/',
-		'path-regex: mm\\/x\\.json => aa\\/x\\.json (~/_shared/mm/x.json; now ~/_shared/aa/x.json)'
+		'path-regex: mm\\/x\\.json => aa\\/x\\.json (~/common/mm/x.json; now ~/common/aa/x.json)'
 	],
 	[
 		'a folder of the shared tree',
 		JS,
 		'/"deep\\/dd"/',
-		'path-regex: deep\\/dd => aa\\/dd (shared; ~/_shared/deep/dd; now ~/_shared/aa/dd)'
+		'path-regex: deep\\/dd => aa\\/dd (shared; ~/common/deep/dd; now ~/common/aa/dd)'
 	],
-	['not in a page, which has another root', '~/_shared/z.js', '/"deep\\/dd"/'],
+	['not in a page, which has another root', '~/common/z.js', '/"deep\\/dd"/'],
 	['not a static folder, which is of the site', JS, '/"static\\/dd"/'],
 	['a scattered folder is left', JS, '/x linux\\/sc/'],
 	['a page has no such expression', '{docs}/x.md', '/linux\\/oo\\/a\\.lua/'],
@@ -145,18 +145,18 @@ table(test, open, [
 	[
 		'from the shared tree by its name',
 		JS,
-		'/_shared\\/mm\\/ids\\.(py|sh)/',
-		'path-regex: _shared\\/mm\\/ids => _shared\\/aa\\/ids (~/_shared/mm/ids; now ~/_shared/aa/ids)'
+		'/common\\/mm\\/ids\\.(py|sh)/',
+		'path-regex: common\\/mm\\/ids => common\\/aa\\/ids (~/common/mm/ids; now ~/common/aa/ids)'
 	],
 	[
 		'from the repository root',
 		JS,
-		`/${at('_shared/mm/ids').replaceAll('/', '\\/')}\\.(py|sh)/`,
-		`path-regex: ${TREES}_shared\\/mm\\/ids => ${TREES}_shared\\/aa\\/ids (~/_shared/mm/ids; now ~/_shared/aa/ids)`
+		`/${at('common/mm/ids').replaceAll('/', '\\/')}\\.(py|sh)/`,
+		`path-regex: ${TREES}common\\/mm\\/ids => ${TREES}common\\/aa\\/ids (~/common/mm/ids; now ~/common/aa/ids)`
 	],
-	['several endings that part', JS, '/_shared\\/mm\\/apart\\.(py|sh)/'],
-	['one of them nobody has', JS, '/_shared\\/mm\\/ids\\.(py|js)/'],
-	['in a page', '{docs}/x.md', '/_shared\\/mm\\/ids\\.(py|sh)/']
+	['several endings that part', JS, '/common\\/mm\\/apart\\.(py|sh)/'],
+	['one of them nobody has', JS, '/common\\/mm\\/ids\\.(py|js)/'],
+	['in a page', '{docs}/x.md', '/common\\/mm\\/ids\\.(py|sh)/']
 ]);
 
 table(test, open, [
@@ -164,7 +164,7 @@ table(test, open, [
 		'an AutoHotkey path in a regular expression',
 		JS,
 		'/\\\\mm\\\\x\\.json"/',
-		'path-regex: \\\\mm\\\\x\\.json => \\\\aa\\\\x\\.json (~/_shared/mm/x.json; now ~/_shared/aa/x.json)'
+		'path-regex: \\\\mm\\\\x\\.json => \\\\aa\\\\x\\.json (~/common/mm/x.json; now ~/common/aa/x.json)'
 	],
 	[
 		'the driver’s own',
@@ -175,8 +175,8 @@ table(test, open, [
 	[
 		'from the root named first',
 		JS,
-		'/_shared\\\\mm\\\\x\\.json/',
-		'path-regex: _shared\\\\mm\\\\x\\.json => _shared\\\\aa\\\\x\\.json (~/_shared/mm/x.json; now ~/_shared/aa/x.json)'
+		'/common\\\\mm\\\\x\\.json/',
+		'path-regex: common\\\\mm\\\\x\\.json => common\\\\aa\\\\x\\.json (~/common/mm/x.json; now ~/common/aa/x.json)'
 	],
 	[
 		'from the driver named first',
@@ -194,7 +194,7 @@ table(test, open, [
 	['after a climb it is relative to another file', JS, '/%A_LineFile%\\\\\\.\\.\\\\oo\\\\a\\.ahk/'],
 	['a file nobody has', JS, '/\\\\none\\\\a\\.ahk/'],
 	['a longer path', JS, '/\\\\oo\\\\a\\.ahk\\\\x/'],
-	['outside the tools', '~/_shared/z.js', '/\\\\mm\\\\x\\.json"/']
+	['outside the tools', '~/common/z.js', '/\\\\mm\\\\x\\.json"/']
 ]);
 
 table(test, open, [
@@ -202,14 +202,14 @@ table(test, open, [
 		'a bare path only the shared tree has',
 		JS,
 		"x = { 'mm/x.json': 1 }",
-		"source-check: 'mm/x.json' => 'aa/x.json' (~/_shared/mm/x.json; now ~/_shared/aa/x.json)"
+		"source-check: 'mm/x.json' => 'aa/x.json' (~/common/mm/x.json; now ~/common/aa/x.json)"
 	],
 	[
 		'in a shell exclusion',
 		'{tools}/zz/x.sh',
 		'copy --exclude mm/x.json --exclude=mm/ids.py --exclude mm/x.json/y',
-		'source-check: --exclude mm/x.json => --exclude aa/x.json (~/_shared/mm/x.json; now ~/_shared/aa/x.json)',
-		'source-check: --exclude=mm/ids.py => --exclude=aa/ids.py (~/_shared/mm/ids.py; now ~/_shared/aa/ids.py)'
+		'source-check: --exclude mm/x.json => --exclude aa/x.json (~/common/mm/x.json; now ~/common/aa/x.json)',
+		'source-check: --exclude=mm/ids.py => --exclude=aa/ids.py (~/common/mm/ids.py; now ~/common/aa/ids.py)'
 	],
 	['only a shell script excludes', JS, 'copy --exclude mm/x.json'],
 	['a driver has it too', JS, "x = 'mm/own.json'"],
@@ -221,8 +221,8 @@ table(test, open, [
 	[
 		'a path from its tree is a path',
 		JS,
-		"x = '_shared/mm/x.json'",
-		'path: _shared/mm/x.json => ~/_shared/aa/x.json (tree; ~/_shared/mm/x.json)'
+		"x = 'common/mm/x.json'",
+		'path: common/mm/x.json => ~/common/aa/x.json (tree; ~/common/mm/x.json)'
 	]
 ]);
 

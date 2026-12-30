@@ -59,14 +59,14 @@ const MOVES = {
 	...numbered('linux/tests/meta/lone', 1),
 	...numbered('linux/vendor/lib', 1),
 	...numbered('extensions/pack', 2),
-	'_shared/lua/mirror/x.lua': '_shared/mirror/x.lua',
-	'_shared/lua/mirror/y.lua': '_shared/mirror/y.lua',
-	'_shared/i18n/locales/fr.json': '_shared/i18n/locales/fr.json',
-	'_shared/i18n/x.json': '_shared/i18n/x.json',
-	'_shared/zz/x.json': '_shared/zz/x.json',
-	'_shared/zz/y.json': '_shared/zz/y.json',
-	'_shared/tests/lua/x.lua': '_shared/tests/lua/x.lua',
-	'_shared/tests/lua/y.lua': '_shared/tests/lua/y.lua'
+	'common/lua/mirror/x.lua': 'common/mirror/x.lua',
+	'common/lua/mirror/y.lua': 'common/mirror/y.lua',
+	'common/i18n/locales/fr.json': 'common/i18n/locales/fr.json',
+	'common/i18n/x.json': 'common/i18n/x.json',
+	'common/zz/x.json': 'common/zz/x.json',
+	'common/zz/y.json': 'common/zz/y.json',
+	'common/tests/lua/x.lua': 'common/tests/lua/x.lua',
+	'common/tests/lua/y.lua': 'common/tests/lua/y.lua'
 };
 const TEXTS = {
 	'{github.workflows}/ci.yml': 'run: linux/old/m.lua',
@@ -118,8 +118,8 @@ test('the whole map says for each file where it goes, and in which step', () => 
 		.map((row) => row.replaceAll(at(''), '~/'));
 	assert.deepEqual(moving, [
 		'old\tnew\tstep',
-		'~/_shared/lua/mirror/x.lua\t~/_shared/mirror/x.lua\tS01',
-		'~/_shared/lua/mirror/y.lua\t~/_shared/mirror/y.lua\tS01',
+		'~/common/lua/mirror/x.lua\t~/common/mirror/x.lua\tS01',
+		'~/common/lua/mirror/y.lua\t~/common/mirror/y.lua\tS01',
 		'~/linux/a/b/c/d/f0.lua\t~/linux/a/d/f0.lua\tS03',
 		'~/linux/a/b/c/d/f1.lua\t~/linux/a/d/f1.lua\tS03',
 		'~/linux/a/b/c/f0.lua\t~/linux/a/f0.lua\tS03',
@@ -212,7 +212,7 @@ test('the first page describes the trees of today', () => {
 		'',
 		'## Folders outside the bounds (code)',
 		'',
-		'- singleton (1) `_shared/lua`',
+		'- singleton (1) `common/lua`',
 		'- singleton (1) `linux/a`',
 		'- singleton (1) `linux/a/b`',
 		'- singleton (1) `linux/old`',
@@ -223,7 +223,7 @@ test('the first page describes the trees of today', () => {
 		'',
 		'## Folders outside the bounds (tests)',
 		'',
-		'- singleton (1) `_shared/tests`',
+		'- singleton (1) `common/tests`',
 		'- singleton (1) `linux/tests/meta`',
 		'- singleton (1) `linux/tests/meta/lone`',
 		'- oversized (41) `linux/tests/unit`',
@@ -244,7 +244,7 @@ test('the first page describes the trees of today', () => {
 		'- `kk` on linux — code exists on these drivers only; the counterpart gains the folder with its first file',
 		'- `menu` on linux — code exists on these drivers only; the counterpart gains the folder with its first file',
 		'- `metrics` on linux — code exists on these drivers only; the counterpart gains the folder with its first file',
-		'- `mirror` on linux — the Lua drivers share it from `_shared/lua/mirror/`',
+		'- `mirror` on linux — the Lua drivers share it from `common/lua/mirror/`',
 		'- `old` on linux — code exists on these drivers only; the counterpart gains the folder with its first file',
 		'- `onboarding` on macos — code exists on these drivers only; the counterpart gains the folder with its first file',
 		'- `onboarding/ui` on macos — declared OS-specific',
@@ -290,7 +290,7 @@ test('the second one the trees after the moves', () => {
 		'',
 		'## Residual folders outside the bounds (tests)',
 		'',
-		'- singleton (1) `_shared/tests`',
+		'- singleton (1) `common/tests`',
 		'- singleton (1) `linux/tests/meta`',
 		'- singleton (1) `linux/tests/meta/lone`',
 		'- oversized (41) `linux/tests/unit`',
@@ -309,7 +309,7 @@ test('the second one the trees after the moves', () => {
 		'- `menu` on linux — code exists on these drivers only; the counterpart gains the folder with its first file',
 		'- `metrics` on linux — code exists on these drivers only; the counterpart gains the folder with its first file',
 		'- `metrics/engine` on linux — code exists on these drivers only; the counterpart gains the folder with its first file',
-		'- `mirror` on linux — the Lua drivers share it from `_shared/lua/mirror/`',
+		'- `mirror` on linux — the Lua drivers share it from `common/lua/mirror/`',
 		'- `onboarding` on macos — code exists on these drivers only; the counterpart gains the folder with its first file',
 		'- `onboarding/ui` on macos — declared OS-specific',
 		'- `pair` on macos + linux — code exists on these drivers only; the counterpart gains the folder with its first file'
@@ -319,8 +319,8 @@ test('the second one the trees after the moves', () => {
 test('the map of the moves leaves out what stays', () => {
 	assert.deepEqual(page('move-map.tsv'), [
 		'old\tnew\tstep',
-		'~/_shared/lua/mirror/x.lua\t~/_shared/mirror/x.lua\tS01',
-		'~/_shared/lua/mirror/y.lua\t~/_shared/mirror/y.lua\tS01',
+		'~/common/lua/mirror/x.lua\t~/common/mirror/x.lua\tS01',
+		'~/common/lua/mirror/y.lua\t~/common/mirror/y.lua\tS01',
 		'~/linux/a/b/c/d/f0.lua\t~/linux/a/d/f0.lua\tS03',
 		'~/linux/a/b/c/d/f1.lua\t~/linux/a/d/f1.lua\tS03',
 		'~/linux/a/b/c/f0.lua\t~/linux/a/f0.lua\tS03',
@@ -410,7 +410,7 @@ test('the steps come with their counts and their gates', () => {
 		'',
 		'| step | feature | moves | renames | rewrites | review | rewrite categories | gates beyond the base set |',
 		'| --- | --- | --: | --: | --: | --: | --- | --- |',
-		'| S01 | `_shared` | 2 | 0 | 1 | 0 | lua-require 1 | G-linux, G-macos |',
+		'| S01 | `common` | 2 | 0 | 1 | 0 | lua-require 1 | G-linux, G-macos |',
 		'| S02 | `menu` | 3 | 2 | 6 | 1 | tooling 3, lua-require 1, ahk-include 1, ci-workflow 1 | G-ahk-encoding, G-ci, G-js, G-linux, G-macos, G-windows |',
 		'| S03 | `a` | 4 | 0 | 0 | 0 | — | — |',
 		'| S04 | `keyboard` | 4 | 0 | 0 | 0 | — | — |',
@@ -428,8 +428,8 @@ test('the steps come with their counts and their gates', () => {
 test('a plan that moves nothing says so', () => {
 	const files = {
 		[at('linux/a/x.lua')]: '',
-		[at('_shared/i18n/locales/fr.json')]: '',
-		[at('_shared/i18n/x.json')]: '',
+		[at('common/i18n/locales/fr.json')]: '',
+		[at('common/i18n/x.json')]: '',
 		[at('linux/a/y.lua')]: '',
 		[long('{docs}/design/structure-plan/move-map.tsv')]: ''
 	};

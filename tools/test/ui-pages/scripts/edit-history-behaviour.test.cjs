@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Studio Edit History Behaviour
  * DESCRIPTION:
- * Exact behaviour of _shared/ui/edit_history.js: the stack, the tracked page,
+ * Exact behavior of common/ui/edit_history.js: the stack, the tracked page,
  * the key chords, the buttons and the shortcut listener, run in a VM with a
  * recording DOM.
  *

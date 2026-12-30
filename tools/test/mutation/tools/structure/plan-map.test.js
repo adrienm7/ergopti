@@ -95,36 +95,36 @@ test('a module whose name the code builds while it runs keeps its file name', ()
 });
 
 test('a shared module gives way to the driver module of the same name', () => {
-	const folders = ['linux', '_shared', 'linux/zz', '_shared/zz', 'linux/zz/kk', '_shared/zz/kk'];
+	const folders = ['linux', 'common', 'linux/zz', 'common/zz', 'linux/zz/kk', 'common/zz/kk'];
 	const stays = (...files) => Object.fromEntries(files.map((file) => [file, file]));
 	assert.deepEqual(
 		homes(
 			{
-				...stays('linux/zz/ww.lua', '_shared/zz/ww.lua', '_shared/zz/vv.lua'),
-				'_shared/lua/g.lua': null
+				...stays('linux/zz/ww.lua', 'common/zz/ww.lua', 'common/zz/vv.lua'),
+				'common/lua/g.lua': null
 			},
 			folders
 		),
 		{
 			'linux/zz/ww.lua': 'linux/zz/ww.lua',
-			'_shared/zz/ww.lua': '_shared/zz/ww_core.lua',
-			'_shared/zz/vv.lua': '_shared/zz/vv.lua',
-			'_shared/lua/g.lua': null
+			'common/zz/ww.lua': 'common/zz/ww_core.lua',
+			'common/zz/vv.lua': 'common/zz/vv.lua',
+			'common/lua/g.lua': null
 		}
 	);
-	assert.deepEqual(homes(stays('linux/zz/kk/init.lua', '_shared/zz/kk/init.lua'), folders), {
+	assert.deepEqual(homes(stays('linux/zz/kk/init.lua', 'common/zz/kk/init.lua'), folders), {
 		'linux/zz/kk/init.lua': 'linux/zz/kk/init.lua',
-		'_shared/zz/kk/init.lua': '_shared/zz/kk/core.lua'
+		'common/zz/kk/init.lua': 'common/zz/kk/core.lua'
 	});
 });
 
 test('a collision the suffix does not end is refused, by name', () => {
 	const files = [
 		'linux/zz/ww.lua',
-		'_shared/zz/ww.lua',
+		'common/zz/ww.lua',
 		'linux/zz/ww_core.lua',
 		'linux/zz/uu.lua',
-		'_shared/zz/uu.lua',
+		'common/zz/uu.lua',
 		'linux/zz/uu_core.lua'
 	];
 	assert.throws(() => planned(Object.fromEntries(files.map((file) => [file, file]))), {
@@ -135,21 +135,21 @@ test('a collision the suffix does not end is refused, by name', () => {
 test('one collision or one file left behind is enough to refuse', () => {
 	const same = (...files) => Object.fromEntries(files.map((file) => [file, file]));
 	assert.throws(
-		() => planned(same('linux/zz/ww.lua', '_shared/zz/ww.lua', 'linux/zz/ww_core.lua')),
+		() => planned(same('linux/zz/ww.lua', 'common/zz/ww.lua', 'linux/zz/ww_core.lua')),
 		{
 			message: 'unresolved Lua module collisions: zz.ww_core'
 		}
 	);
-	assert.throws(() => planned(same('_shared/lua/vendor/x.txt', '_shared/y.txt')), {
+	assert.throws(() => planned(same('common/lua/vendor/x.txt', 'common/y.txt')), {
 		message: /^1 file/
 	});
 });
 
 test('no file may stay under the old shared Lua root', () => {
-	const moves = { ...open('_shared', '_shared/lua', '_shared/lua/zz') };
+	const moves = { ...open('common', 'common/lua', 'common/lua/zz') };
 	assert.throws(() => planned(moves), {
 		message:
-			'4 file(s) stay under _shared/lua/, e.g. _shared/lua/more_1.txt: give them a home in rules.cjs'
+			'4 file(s) stay under common/lua/, e.g. common/lua/more_1.txt: give them a home in rules.cjs'
 	});
 });
 
@@ -171,13 +171,13 @@ test('the name a Lua file answers to depends on its root', () => {
 		['linux/x.lua.txt', null],
 		['', null],
 		[null, null],
-		['_shared/lua/text/x.lua', 'text.x'],
-		['_shared/lua/tests/x.lua', 'tests.x'],
-		['_shared/text/x.lua', null, 'text.x'],
-		['_shared/tests/lua/x.lua', null, 'tests.lua.x'],
-		['_shared/tests/other/x.lua', null, null],
-		['_shared/text/tests/x.lua', null, 'text.tests.x'],
-		['_shared/text/tests/lua/x.lua', null, 'text.tests.lua.x']
+		['common/lua/text/x.lua', 'text.x'],
+		['common/lua/tests/x.lua', 'tests.x'],
+		['common/text/x.lua', null, 'text.x'],
+		['common/tests/lua/x.lua', null, 'tests.lua.x'],
+		['common/tests/other/x.lua', null, null],
+		['common/text/tests/x.lua', null, 'text.tests.x'],
+		['common/text/tests/lua/x.lua', null, 'text.tests.lua.x']
 	])
 		assert.deepEqual([luaModuleName(file), luaModuleName(file, true)], [today, target], file);
 });
@@ -190,18 +190,18 @@ test('a collision is a name a driver and the shared root both answer', () => {
 		'windows/zz/x.lua',
 		'linux/zz/alone.lua',
 		'linux/zz/x.txt',
-		'_shared/zz/x.lua',
-		'_shared/zz/x.json',
-		'_shared/tests/lua/y.lua',
+		'common/zz/x.lua',
+		'common/zz/x.json',
+		'common/tests/lua/y.lua',
 		'linux/tests/lua/y.lua',
-		'_shared/lua/zz/old.lua',
+		'common/lua/zz/old.lua',
 		'linux/zz/old.lua',
-		'_shared/lua/test/t.lua',
+		'common/lua/test/t.lua',
 		'linux/test/t.lua',
-		'_shared/test/init.lua',
+		'common/test/init.lua',
 		'linux/test.lua',
 		'macos/tests/init.lua',
-		'_shared/lua/tests.lua'
+		'common/lua/tests.lua'
 	];
 	assert.deepEqual(luaCollisions(files), [
 		{ driver: 'linux', name: 'zz.old', file: 'linux/zz/old.lua' },

@@ -64,10 +64,10 @@ table([
 		['windows/aa/x.ahk', 'macos/bb/y.lua'],
 		['windows/aa_x.ahk', 'macos/bb_y.lua']
 	],
-	['the shared tree folds', ['_shared/aa/x.lua'], ['_shared/aa_x.lua']],
+	['the shared tree folds', ['common/aa/x.lua'], ['common/aa_x.lua']],
 	['a folder outside the four trees is left alone', ['extensions/aa/x.lua']],
-	['shared data keeps the folders codegen reads', ['_shared/aa/data/x.json', '_shared/aa/y.lua']],
-	['shared data at the root keeps its folders', ['_shared/data/aa/x.json', '_shared/data/y.json']],
+	['shared data keeps the folders codegen reads', ['common/aa/data/x.json', 'common/aa/y.lua']],
+	['shared data at the root keeps its folders', ['common/data/aa/x.json', 'common/data/y.json']],
 	['the data of a driver folds like its code', ...one('linux/aa/data/x.json', 'linux/aa/x.json')],
 	['third-party code keeps its layout', ...one('linux/aa/vendor/x.lua', 'linux/aa/vendor/x.lua')],
 	['a retired file is no entry', [null, 'linux/aa/bb/x.lua'], [null, 'linux/aa/bb_x.lua'], FEATURE]
@@ -101,7 +101,7 @@ table([
 	],
 	[
 		'the shared mirror counts as a counterpart',
-		['linux/aa/x.lua', '_shared/aa/x.lua', '_shared/aa/y.lua']
+		['linux/aa/x.lua', 'common/aa/x.lua', 'common/aa/y.lua']
 	],
 	[
 		'a test folder follows no counterpart',
@@ -271,9 +271,9 @@ table([
 	],
 	[
 		'a shared test folder folds at any depth',
-		['_shared/tests/aa/test_x.lua'],
-		['_shared/tests/test_x.lua'],
-		{ full: ['_shared/tests'] }
+		['common/tests/aa/test_x.lua'],
+		['common/tests/test_x.lua'],
+		{ full: ['common/tests'] }
 	],
 	[
 		'a test folder inside a feature gives its file unchanged',

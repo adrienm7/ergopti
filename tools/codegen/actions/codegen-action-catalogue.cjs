@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Action Catalogue Codegen
  * DESCRIPTION:
- * Turns the shared action registry, _shared/shortcuts/data/actions/actions.toml, into
+ * Turns the shared action registry, common/shortcuts/data/actions/actions.toml, into
  * one generated catalogue per driver: the ordered picker items (headings with
  * their level and i18n key, actions, the modifier-chord block), the metadata of
  * every action the driver claims (label key, parameter kind, confirmation,
@@ -13,9 +13,9 @@
  *
  * WHY ONE FILE FOR THE TWO LUA DRIVERS:
  * The macOS and Linux catalogues shared four lines in five. They load one
- * generated file, _shared/shortcuts/engine/actions/catalogue_data.lua, whose every item and
+ * generated file, common/shortcuts/engine/actions/catalogue_data.lua, whose every item and
  * action names the Lua drivers that keep it (with the heading pruning already
- * decided per driver here); _shared/shortcuts/engine/actions/catalogue.lua filters it at
+ * decided per driver here); common/shortcuts/engine/actions/catalogue.lua filters it at
  * load. Each driver's _generated/action_catalogue.lua is then only that call
  * and what that driver alone declares. Windows keeps its own AHK data file.
  *
@@ -60,8 +60,8 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const { renderRefused } = require('../../lib/features/refused-actions.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
-const ENGLISH_LOCALE = appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json');
+const CATALOGUE = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
+const ENGLISH_LOCALE = appPath('common', 'core', 'i18n', 'data', 'locales', 'en.json');
 
 /** The generated table of what every action offers on each system. */
 const AVAILABILITY_OUTPUT = repoPaths.rel('actions.catalog', '_generated', 'availability.md');
@@ -457,7 +457,7 @@ function buildModel(data, platform) {
 
 /**
  * The PC spelling of each macOS remap action id that names a PC action under
- * another id, for the shared tap_hold.toml (_shared/tap_hold/data/SCHEMA.md): the
+ * another id, for the shared tap_hold.toml (common/tap_hold/data/SCHEMA.md): the
  * file holds the id Windows and Linux bind, macOS translates. Sources are the
  * one-to-one equivalents (`equivalent_hs` of a PC row, `equivalent_ahk` and
  * `equivalent_linux` of a macOS row) and [karabiner_aliases]. A spelling must
@@ -580,8 +580,8 @@ function buildSharedLuaModel(data) {
  */
 function renderSharedLua(shared, refresh) {
 	const out = [];
-	out.push('--- _shared/shortcuts/engine/actions/catalogue_data.lua');
-	out.push('--- AUTO-GENERATED from _shared/shortcuts/data/actions/actions.toml.');
+	out.push('--- common/shortcuts/engine/actions/catalogue_data.lua');
+	out.push('--- AUTO-GENERATED from common/shortcuts/data/actions/actions.toml.');
 	out.push(`--- DO NOT EDIT BY HAND — run \`${refresh}\` to refresh.`);
 	out.push('');
 	out.push('--- ==============================================================================');
@@ -634,7 +634,7 @@ function renderLua(model, refresh) {
 	const label = model.platform === 'hs' ? 'macOS' : 'Linux';
 	const out = [];
 	out.push('--- _generated/action_catalogue.lua');
-	out.push('--- AUTO-GENERATED from _shared/shortcuts/data/actions/actions.toml.');
+	out.push('--- AUTO-GENERATED from common/shortcuts/data/actions/actions.toml.');
 	out.push(`--- DO NOT EDIT BY HAND — run \`${refresh}\` to refresh.`);
 	out.push('');
 	out.push('--- ==============================================================================');
@@ -642,7 +642,7 @@ function renderLua(model, refresh) {
 	out.push('--- DESCRIPTION:');
 	out.push(`--- Every action the ${label} driver offers: the catalogue the two Lua drivers`);
 	out.push(
-		'--- share (_shared/shortcuts/engine/actions/catalogue_data.lua) filtered to this platform'
+		'--- share (common/shortcuts/engine/actions/catalogue_data.lua) filtered to this platform'
 	);
 	out.push('--- when it loads, plus what only this driver declares. The driver loads this');
 	out.push('--- table instead of parsing the shared TOML at runtime.');
@@ -686,7 +686,7 @@ function renderLua(model, refresh) {
 function renderAhk(model, refresh) {
 	const out = [];
 	out.push('﻿; _generated/action_catalogue.ahk');
-	out.push('; AUTO-GENERATED from _shared/shortcuts/data/actions/actions.toml.');
+	out.push('; AUTO-GENERATED from common/shortcuts/data/actions/actions.toml.');
 	out.push(`; DO NOT EDIT BY HAND — run \`${refresh}\` to refresh.`);
 	out.push('#Requires AutoHotkey v2.0');
 	out.push('');
@@ -774,7 +774,7 @@ function renderAvailability(data, english) {
 		const text = localeText(english, `sg_actions.${id}`) ?? localeText(english, `ax_actions.${id}`);
 		if (text === undefined) return id;
 		// A sticky label is a template its modifiers fill from the key name
-		// table (_shared/shortcuts/engine/actions/sticky_label.lua); the table names them as
+		// table (common/shortcuts/engine/actions/sticky_label.lua); the table names them as
 		// macOS does.
 		const sticky = KeyNames.stickyModifiers(id);
 		if (sticky === null) return text;
