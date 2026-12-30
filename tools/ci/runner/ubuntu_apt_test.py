@@ -302,8 +302,8 @@ class UbuntuArchiveControls(unittest.TestCase):
         self.assertEqual(
             timeouts,
             [
-                owner.APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS,
-                owner.APT_DOWNLOAD_ATTEMPT_TIMEOUT_SECONDS,
+                owner.APT_DOWNLOAD_ATTEMPT_TIMEOUTS_SECONDS[0],
+                owner.APT_DOWNLOAD_ATTEMPT_TIMEOUTS_SECONDS[0],
                 owner.APT_COMMAND_TIMEOUT_SECONDS,
             ],
         )
@@ -417,7 +417,7 @@ class UbuntuArchiveControls(unittest.TestCase):
         self.assertEqual(archives_seen, [[], ["first.deb"]])
         self.assertEqual(waits, [owner.APT_DOWNLOAD_BACKOFF_SECONDS[0]])
         self.assertIn(
-            "APT download attempt 1 of 3 exceeded 600 s; retrying in 15 s", stderr.getvalue()
+            "APT download attempt 1 of 3 exceeded 120 s; retrying in 15 s", stderr.getvalue()
         )
 
     def test_a_download_failing_every_attempt_never_installs_and_keeps_its_status(self):
