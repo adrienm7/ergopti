@@ -25,7 +25,7 @@ import tempfile
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import expand, rel  # noqa: E402  (the generated path projection)
 
 CONTRACT = rel("ai", "data/managed_ollama_runtime.json")
 OFFICIAL_RELEASE = rel("ai", "data/ollama_release.json")
@@ -218,9 +218,9 @@ def read_contract(repository: Path, inputs: Inputs):
         ):
             raise ValueError("The source fingerprint policy was refused")
         for value in values:
-            relative(value)
+            relative(expand(value))
     if (
-        PRODUCER not in contract["source_fingerprint_paths"]
+        PRODUCER not in map(expand, contract["source_fingerprint_paths"])
         or not set(contract["request_hook_paths"]) <= set(contract["upstream_preimages"])
         or contract["allowed_signing_modes"] != ["ad-hoc", "configured-certificate"]
     ):
@@ -440,7 +440,7 @@ def source_outputs(repository: Path, source: Path, contract, inputs: Inputs, go:
             raise ValueError("An upstream source preimage differs")
     inputs.admit(source_file(source, "LICENSE"))
     fingerprint = {
-        name: inputs.admit(source_file(repository, name))
+        name: inputs.admit(source_file(repository, expand(name)))
         for name in contract["source_fingerprint_paths"]
     }
     go = go.resolve(strict=True)

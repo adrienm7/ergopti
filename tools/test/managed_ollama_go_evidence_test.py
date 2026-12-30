@@ -18,6 +18,9 @@ import unittest.mock
 from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import expand  # noqa: E402  (the generated path projection)
+
 SPEC = importlib.util.spec_from_file_location(
     "managed_go_producer", ROOT / "tools/build/build-macos-managed-ollama.py"
 )
@@ -220,7 +223,7 @@ class NativeGoEvidenceTests(unittest.TestCase):
         declared = []
         for relative in CONTRACT["source_fingerprint_paths"]:
             if relative.endswith("_test.go"):
-                source = (ROOT / relative).read_text(encoding="utf-8")
+                source = (ROOT / expand(relative)).read_text(encoding="utf-8")
                 declared.extend(name for name in TOP_LEVEL_TEST.findall(source))
         self.assertIn("TestAlignRangeKeepsTheBodyOfTheAskedRange", declared)
         top_level = [name for name in POLICY["required_passes"] if "/" not in name]

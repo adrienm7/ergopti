@@ -29,7 +29,7 @@ import time
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(1, str(ROOT))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import expand, rel  # noqa: E402  (the generated path projection)
 from tools.lib.host.git_bash import bash_executable  # noqa: E402
 
 RUNTIME_CONTRACT = rel("ai", "data/managed_ollama_runtime.json")
@@ -242,7 +242,7 @@ def apply_hooks(source: Path, repository: Path) -> dict[str, str]:
     package.mkdir(parents=True, exist_ok=False)
     bridge = repository / "apps/ergoptia/src/_shared/core/network/native/go/native_http"
     for relative in contract["source_fingerprint_paths"]:
-        origin = repository / relative
+        origin = repository / expand(relative)
         if origin.suffix == ".go":
             if origin.parent != bridge:
                 raise ValueError("The canonical native Go source inventory escaped its owner")
@@ -663,7 +663,7 @@ def build(options) -> Path:
     contract = runtime_contract(repository)
     contract_sha256 = sha256(repository / RUNTIME_CONTRACT)
     repository_sources = {
-        path: sha256(repository / path) for path in contract["source_fingerprint_paths"]
+        path: sha256(repository / expand(path)) for path in contract["source_fingerprint_paths"]
     }
     official = options.official_archive.resolve(strict=True)
     release = json.loads(
@@ -780,7 +780,8 @@ def build(options) -> Path:
                         else:
                             bundle.addfile(info)
         if sha256(repository / RUNTIME_CONTRACT) != contract_sha256 or any(
-            sha256(repository / path) != digest for path, digest in repository_sources.items()
+            sha256(repository / expand(path)) != digest
+            for path, digest in repository_sources.items()
         ):
             raise ValueError("The admitted repository source changed during the native build")
         provenance = dict(

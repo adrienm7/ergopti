@@ -141,7 +141,7 @@ function fingerprint(root, contract) {
 	return Object.fromEntries(
 		contract.source_fingerprint_paths.map((relative) => [
 			relative,
-			sha256(regular(path.join(root, relative)))
+			sha256(regular(path.join(root, repoPaths.expandData(relative))))
 		])
 	);
 }

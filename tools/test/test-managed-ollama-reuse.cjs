@@ -30,7 +30,7 @@ const CONTRACT = JSON.parse(CONTRACT_BYTES.toString('utf8'));
 const SOURCES = Object.fromEntries(
 	CONTRACT.source_fingerprint_paths.map((file) => [
 		file,
-		sha256(fs.readFileSync(path.join(ROOT, file)))
+		sha256(fs.readFileSync(path.join(ROOT, repoPaths.expandData(file))))
 	])
 );
 const SHA = 'c'.repeat(40);
@@ -145,7 +145,7 @@ withScratch((scratch) => {
 		repoPaths.rel('ai', 'data/managed_ollama_runtime.json'),
 		repoPaths.rel('ai', 'data/ollama_release.json'),
 		`${repoPaths.rel('github')}/actions/build-managed-ollama/action.yml`,
-		...CONTRACT.source_fingerprint_paths
+		...repoPaths.expandData(CONTRACT.source_fingerprint_paths)
 	];
 	for (const file of inputs) {
 		fs.mkdirSync(path.dirname(path.join(scratch, file)), { recursive: true });

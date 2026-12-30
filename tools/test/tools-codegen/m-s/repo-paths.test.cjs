@@ -110,7 +110,8 @@ test('the Python module exposes ids, products, rel and the marker walk', (t) => 
 		'except FileNotFoundError:',
 		'    missing = True',
 		'print(json.dumps([r.MANIFEST_REL, r.IDS, r.PRODUCTS, r.rel("app"),',
-		'    r.rel("ergoptia.windows", "a", "b"), str(r.repo_root()), missing]))'
+		'    r.rel("ergoptia.windows", "a", "b"), str(r.repo_root()), missing,',
+		'    [r.expand(x) for x in ("{ergoptia.windows}/a", "{app}", "a/{app}", "{app}x")]]))'
 	].join('\n');
 	const out = execFileSync('python3', ['-B', '-c', probe, path.dirname(box.abs(OUT.python))], {
 		encoding: 'utf8'
@@ -122,7 +123,8 @@ test('the Python module exposes ids, products, rel and the marker walk', (t) => 
 		'app',
 		'app/win/a/b',
 		box.root,
-		true
+		true,
+		['app/win/a', 'app', 'a/{app}', '{app}x']
 	]);
 });
 

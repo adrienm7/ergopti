@@ -13,7 +13,7 @@ import zipfile
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import expand, rel  # noqa: E402  (the generated path projection)
 
 # The app bundle name and the release host are declared once, in this checkout.
 IDENTIFIERS = json.loads(
@@ -95,7 +95,7 @@ def verify(options):
         or set(catalogue["assets"]) != {"macos-arm64", "macos-amd64"}
         or catalogue["repository_source_sha256"]
         != {
-            name: inputs.admit(OWNER.source_file(repository, name))
+            name: inputs.admit(OWNER.source_file(repository, expand(name)))
             for name in contract["source_fingerprint_paths"]
         }
     ):

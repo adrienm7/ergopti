@@ -10,6 +10,7 @@ up from a start folder to the one holding the paths manifest.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 MANIFEST_REL = "manifest/paths.json"
@@ -155,3 +156,15 @@ def rel(path_id: str, *parts: str) -> str:
             Repository-relative path.
     """
     return "/".join((IDS[path_id], *parts))
+
+
+def expand(text: str) -> str:
+    """Returns a path written from an id, as data files hold it, as a real one.
+
+    Args:
+            text: e.g. "{ergoptia.windows}/tests"; a text with no id stays.
+
+    Returns:
+            Repository-relative path.
+    """
+    return re.sub(r"^\{([a-z][\w.]*)\}(?=/|$)", lambda found: IDS[found[1]], text)

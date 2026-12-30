@@ -36,6 +36,9 @@ sys.path.insert(0, str(ROOT / "tools/diagnostics"))
 from macos_app_dirs import SUPPORT_RELATIVE  # noqa: E402
 
 sys.path.pop(0)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import expand  # noqa: E402  (the generated path projection)
+
 STAGER = ROOT / "tools/dev/run-app/stage-macos-dev-ollama-catalogue.py"
 SHARED = "apps/ergoptia/src/_shared"
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"
@@ -159,7 +162,7 @@ class FixturePorts:
             "runtime_contract_sha256": sha256((root / CONTRACT).read_bytes()),
             "repository_commit": "a" * 40,
             "repository_source_sha256": {
-                name: sha256((root / name).read_bytes())
+                name: sha256((root / expand(name)).read_bytes())
                 for name in contract["source_fingerprint_paths"]
             },
             "publication": {
@@ -182,7 +185,7 @@ class DevManagedOllamaTests(unittest.TestCase):
         self.addCleanup(owned.cleanup)
         self.root = Path(owned.name).resolve()
         self.contract = json.loads((ROOT / CONTRACT).read_text(encoding="utf-8"))
-        for relative in (*INPUTS, *self.contract["source_fingerprint_paths"]):
+        for relative in (*INPUTS, *map(expand, self.contract["source_fingerprint_paths"])):
             target = self.root / relative
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, target)
@@ -310,7 +313,7 @@ class DevManagedOllamaTests(unittest.TestCase):
 
     def test_a_changed_fingerprinted_source_rebuilds_and_a_failed_build_leaves_no_catalogue(self):
         self.assertEqual(self.stage()[0], 0)
-        changed = self.root / self.contract["source_fingerprint_paths"][1]
+        changed = self.root / expand(self.contract["source_fingerprint_paths"][1])
         changed.write_bytes(changed.read_bytes() + b"\n// edited\n")
         self.ports.produce_failure = True
         with self.assertRaises(subprocess.CalledProcessError):
@@ -334,7 +337,7 @@ class DevManagedOllamaTests(unittest.TestCase):
 
     def rebuild(self):
         """Edit a pinned source and restage: the ad hoc rebuild has a new archive."""
-        changed = self.root / self.contract["source_fingerprint_paths"][1]
+        changed = self.root / expand(self.contract["source_fingerprint_paths"][1])
         changed.write_bytes(changed.read_bytes() + b"\n// edited\n")
         self.ports.binary = BINARY + b"rebuilt\n"
         self.assertEqual(self.stage()[0], 0)

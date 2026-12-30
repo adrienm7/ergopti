@@ -50,6 +50,9 @@ import tarfile
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
+from repo_paths import expand  # noqa: E402  (the generated path projection)
+
 SHARED = "apps/ergoptia/src/_shared"
 CONTRACT = SHARED + "/ai/data/managed_ollama_runtime.json"
 OFFICIAL_RELEASE = SHARED + "/ai/data/ollama_release.json"
@@ -95,7 +98,7 @@ def load_policy(root):
 
 
 def fingerprint(root, contract):
-    return {name: sha256_file(root / name) for name in contract["source_fingerprint_paths"]}
+    return {name: sha256_file(root / expand(name)) for name in contract["source_fingerprint_paths"]}
 
 
 def regular_file(path):

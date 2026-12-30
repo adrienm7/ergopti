@@ -17,6 +17,7 @@ import io
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tarfile
 import tempfile
 from types import SimpleNamespace
@@ -25,6 +26,9 @@ from unittest import mock
 import shlex
 
 REPOSITORY = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import expand  # noqa: E402  (the generated path projection)
+
 SPEC = importlib.util.spec_from_file_location(
     "catalogue", REPOSITORY / "tools/build/stage-macos-managed-ollama-catalogue.py"
 )
@@ -91,7 +95,7 @@ class PortableCatalogue(unittest.TestCase):
         }
         self.official_records, _ = CATALOGUE.archive_snapshot(self.official)
         self.fingerprint = {
-            name: sha_bytes((REPOSITORY / name).read_bytes())
+            name: sha_bytes((REPOSITORY / expand(name)).read_bytes())
             for name in self.contract["source_fingerprint_paths"]
         }
         self.hooks = {

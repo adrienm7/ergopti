@@ -112,7 +112,7 @@ check('Linux loads the declaration and applies it to the owned serve child', () 
 });
 
 check('macOS builds the declaration into the managed server it starts', () => {
-	const contract = JSON.parse(read(repoPaths.rel('ai', 'data/managed_ollama_runtime.json')));
+	const contract = repoPaths.readData(repoPaths.abs('ai', 'data/managed_ollama_runtime.json'));
 	assert.ok(contract.source_fingerprint_paths.includes(DECLARATION));
 	assert.ok(
 		contract.source_fingerprint_paths.includes(

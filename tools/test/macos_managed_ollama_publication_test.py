@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tarfile
 import tempfile
 from types import SimpleNamespace
@@ -18,6 +19,8 @@ import zipfile
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import expand  # noqa: E402  (the generated path projection)
 
 
 def module(name, path):
@@ -210,7 +213,7 @@ class PublicationAdmission(unittest.TestCase):
                 ["git", "-C", str(self.repository), "rev-parse", "HEAD"], text=True
             ).strip(),
             "repository_source_sha256": {
-                name: hashlib.sha256((self.repository / name).read_bytes()).hexdigest()
+                name: hashlib.sha256((self.repository / expand(name)).read_bytes()).hexdigest()
                 for name in self.contract["source_fingerprint_paths"]
             },
             "publication": {
@@ -266,7 +269,7 @@ class PublicationAdmission(unittest.TestCase):
     def _assert_independent_publication_fixture_fingerprint_admission(self):
         # The reviewed handwritten fixture is the oracle; the live producer
         # contract is the input checked against it, never a generated inventory.
-        added = "apps/ergoptia/src/_shared/core/network/native/go/native_http/failure_stage_test.go"
+        added = "{ergoptia.shared}/core/network/native/go/native_http/failure_stage_test.go"
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             repository, assets = root / "repository", root / "assets"
@@ -280,9 +283,9 @@ class PublicationAdmission(unittest.TestCase):
                     PUBLICATION.OWNER.DEFAULTS,
                 )
             ):
-                destination = repository / relative
+                destination = repository / expand(relative)
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                destination.write_bytes((self.repository / relative).read_bytes())
+                destination.write_bytes((self.repository / expand(relative)).read_bytes())
             subprocess.run(["git", "init", "--quiet", str(repository)], check=True)
             subprocess.run(
                 [
@@ -306,7 +309,7 @@ class PublicationAdmission(unittest.TestCase):
             self.assertEqual(set(catalogue["repository_source_sha256"]), set(FIXTURE.SOURCE_FILES))
             self.assertEqual(
                 catalogue["repository_source_sha256"][added],
-                hashlib.sha256((repository / added).read_bytes()).hexdigest(),
+                hashlib.sha256((repository / expand(added)).read_bytes()).hexdigest(),
             )
             receipts = repository / "managed-publication-fixture-receipts"
             self.assertEqual(len(tuple(receipts.iterdir())), 2)
@@ -334,7 +337,7 @@ class PublicationAdmission(unittest.TestCase):
                 FIXTURE.fixture(repository, refused_assets, self.options.tag, self.options.channel)
             self.assertEqual(tuple(refused_assets.iterdir()), ())
             path.write_bytes(original)
-            (repository / added).unlink()
+            (repository / expand(added)).unlink()
             with self.assertRaises(FileNotFoundError):
                 FIXTURE.fixture(repository, refused_assets, self.options.tag, self.options.channel)
             self.assertEqual(tuple(refused_assets.iterdir()), ())

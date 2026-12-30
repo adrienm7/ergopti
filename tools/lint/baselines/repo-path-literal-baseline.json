@@ -1,9 +1,9 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2119,
-		"total": 9369,
-		"slash": 7533,
+		"files": 2117,
+		"total": 9314,
+		"slash": 7478,
 		"rooted": 441,
 		"hop": 908,
 		"piecewise": 449,
@@ -1998,9 +1998,6 @@
 		},
 		"packages/services/ai/catalog/common/inference.json": {
 			"slash": 1
-		},
-		"packages/services/ai/catalog/common/managed_ollama_runtime.json": {
-			"slash": 28
 		},
 		"packages/services/ai/catalog/common/ollama_install_errors.json": {
 			"slash": 2
@@ -4043,9 +4040,6 @@
 		"tools/test/fixtures/macos-stage-source.cjs": {
 			"slash": 1
 		},
-		"tools/test/fixtures/managed_native_publication.py": {
-			"slash": 26
-		},
 		"tools/test/fixtures/managed_ollama_foreground_ports.lua": {
 			"rooted": 6
 		},
@@ -4243,7 +4237,7 @@
 		},
 		"tools/test/macos_managed_ollama_publication_test.py": {
 			"hop": 1,
-			"slash": 5
+			"slash": 4
 		},
 		"tools/test/macos_managed_ollama_pull_caller_test.py": {
 			"hop": 1,

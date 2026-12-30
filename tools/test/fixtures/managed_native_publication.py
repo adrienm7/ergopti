@@ -15,38 +15,38 @@ import zipfile
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import expand, rel  # noqa: E402  (the generated path projection)
 
 SOURCE_COMMIT = "2476d5ead197abe04629651028f83d48dc75d2b2"
 SOURCE_FILES = (
-    "tools/build/build-macos-managed-ollama.py",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/transport.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/range_response.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/range_response_test.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/worker_darwin.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/worker_other.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/admission.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/address_policy.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/serve_environment.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/network_bootstrap.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/network_bootstrap_posix.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/network_bootstrap_unsupported.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/transport_test.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/admission_test.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/address_policy_test.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/serve_environment_test.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/network_bootstrap_test.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/network_bootstrap_darwin_test.go",
-    rel("ai", "data/managed_ollama_bootstrap.json"),
-    rel("ai", "data/managed_ollama_environment.json"),
-    "apps/ergoptia/src/_shared/core/network/data/proxy_policy.json",
-    "tools/diagnostics/macos_owned_process.py",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/listener_event_posix.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/listener_event_darwin.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/listener_event_linux.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/listener_event_unsupported.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/listener_event_test.go",
-    "apps/ergoptia/src/_shared/core/network/native/go/native_http/failure_stage_test.go",
+    "{tools.build}/build-macos-managed-ollama.py",
+    "{ergoptia.shared}/core/network/native/go/native_http/transport.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/range_response.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/range_response_test.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/worker_darwin.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/worker_other.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/admission.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/address_policy.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/serve_environment.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap_posix.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap_unsupported.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/transport_test.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/admission_test.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/address_policy_test.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/serve_environment_test.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap_test.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/network_bootstrap_darwin_test.go",
+    "{ai}/data/managed_ollama_bootstrap.json",
+    "{ai}/data/managed_ollama_environment.json",
+    "{ergoptia.shared}/core/network/data/proxy_policy.json",
+    "{tools}/diagnostics/macos_owned_process.py",
+    "{ergoptia.shared}/core/network/native/go/native_http/listener_event_posix.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/listener_event_darwin.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/listener_event_linux.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/listener_event_unsupported.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/listener_event_test.go",
+    "{ergoptia.shared}/core/network/native/go/native_http/failure_stage_test.go",
 )
 VERSION = "0.40.6"
 CAPABILITY = "ERGOPTI_OLLAMA_NATIVE_HTTP_V1"
@@ -120,7 +120,7 @@ def fixture(repository, assets, tag, channel):
         "runtime_contract_sha256": sha256(contract_bytes),
         "repository_commit": commit,
         "repository_source_sha256": {
-            name: sha256((repository / name).read_bytes()) for name in SOURCE_FILES
+            name: sha256((repository / expand(name)).read_bytes()) for name in SOURCE_FILES
         },
         "publication": {
             "mode": "planned-release",

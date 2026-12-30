@@ -25,7 +25,7 @@ const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex'
 const SOURCES = Object.fromEntries(
 	CONTRACT.source_fingerprint_paths.map((relative) => [
 		relative,
-		sha256(fs.readFileSync(path.join(ROOT, relative)))
+		sha256(fs.readFileSync(path.join(ROOT, repoPaths.expandData(relative))))
 	])
 );
 

@@ -209,7 +209,7 @@ check('both checked transfer seams keep the address policy through WrapChecked',
 });
 
 check('every native Go source joins the producer inventory', () => {
-	const inventory = new Set(runtime.source_fingerprint_paths);
+	const inventory = new Set(repoPaths.expandData(runtime.source_fingerprint_paths));
 	const sources = fs
 		.readdirSync(path.join(ROOT, BRIDGE))
 		.filter((name) => name.endsWith('.go'))
