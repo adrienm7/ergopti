@@ -569,6 +569,12 @@ _ReqEx_Steps(Worker) {
 }
 Test("managed request: a child ended at its deadline leaves the steps it noted", () => _ReqEx_In(_ReqEx_Steps))
 
+_ReqEx_StepsUnread() {
+	AssertEqual("", _HTTP_CurlReadSteps(A_Temp . "\no_steps_" . A_TickCount . ".txt"), "a child that noted nothing")
+	AssertEqual("", _HTTP_CurlReadSteps(A_WinDir), "steps that cannot be read")
+}
+Test("managed request: steps missing or unreadable are no steps", _ReqEx_StepsUnread)
+
 ; The steps are read before their file goes: a folder that cannot go yet is tried again without them.
 _ReqEx_StepsKept(Worker) {
 	global _HTTP_CURL_CLEANUP_DEBTS
