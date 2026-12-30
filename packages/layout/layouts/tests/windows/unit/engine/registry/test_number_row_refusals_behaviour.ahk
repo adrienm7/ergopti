@@ -159,6 +159,10 @@ _NRR_ContainedOn(Hkl) {
 	CategoryEnabled := Map("Layout", false)
 	AssertEqual("native", NumberRowEffectiveMode(Hkl, false), "and while it is off")
 	CategoryEnabled := Map("Layout", true)
+	RecordingFieldSet("number row test", true)
+	try AssertEqual("native", NumberRowEffectiveMode(Hkl, false), "a field that records a key gets the row Windows types")
+	finally RecordingFieldSet("number row test", false)
+	AssertEqual("symbols", NumberRowEffectiveMode(Hkl, false), "and the choice applies again once it is left")
 	; A state that cannot be read: the row's cache is not a table.
 	_NumberRowAvailabilityCache := 0
 	Lines := _LSR_Logged("could not be read; the row stays native", () => AssertEqual("native", NumberRowEffectiveMode(Hkl, false)))

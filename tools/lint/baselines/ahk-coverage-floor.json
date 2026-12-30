@@ -1,7 +1,7 @@
 {
 	"measured": {
 		"lines": 157144,
-		"run": 154488
+		"run": 154489
 	},
 	"files": {
 		"_shared/ai/data/local_server_auth.ahk": 1,
@@ -96,7 +96,6 @@
 		"windows/layouts/adapters/keyboard_layout_install.ahk": 3,
 		"windows/layouts/engine/digit_row_bindings.ahk": 4,
 		"windows/layouts/engine/keylayout/emulation.ahk": 2,
-		"windows/layouts/engine/registry/shift_caps.ahk": 1,
 		"windows/layouts/ui/layout_manager/kbd_register.ahk": 1,
 		"windows/menu/engine/dispatcher.ahk": 13,
 		"windows/menu/engine/helpers.ahk": 2,
