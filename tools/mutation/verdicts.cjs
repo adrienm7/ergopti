@@ -41,11 +41,24 @@ function unconfirmed({ state, tests, killer }, killStateOf) {
 }
 
 /**
+ * Whether a kept kill no second run confirmed is in doubt: a time limit gave it, or a
+ * test named as one that also fails on unchanged code.
+ * @param {Set<string>} unsteady Those tests, by file or by check name.
+ */
+function doubtful({ state, tests, confirmed }, unsteady) {
+	if (!DEAD.includes(state) || confirmed) return false;
+	// A Go test is named by its file, then its own name.
+	return state === 'timeout' || tests.some(([test]) => unsteady.has(test.split('#')[0]));
+}
+
+/**
  * Reuses the verdicts still valid and returns the mutants left to run.
  * @param {boolean} [rejudgeUnnamed] Whether a kept kill never confirmed is run
  *   again, in a lane whose kills name their test.
+ * @param {Set<string>} [unsteady] The tests whose kept kills are run again, with those of
+ *   a time limit, in a lane that confirms its kills.
  */
-function pending(name, lane, mutants, cache, rejudgeUnnamed = false) {
+function pending(name, lane, mutants, cache, rejudgeUnnamed = false, unsteady = null) {
 	const todo = [];
 	for (const mutant of mutants) {
 		const settled = mutant.settled || DEAD.includes(mutant.state);
@@ -54,9 +67,18 @@ function pending(name, lane, mutants, cache, rejudgeUnnamed = false) {
 		const id = `${name}:${mutant.file}:${mutant.hash}:${mutant.start}:${mutant.end}:${mutant.replacement}`;
 		const known = cache.get(id);
 		const killStateOf = lane.killStateOf ? (file) => lane.killStateOf(file) : () => undefined;
-		const doubted = rejudgeUnnamed && lane.namesKillers && known && unconfirmed(known, killStateOf);
+		const doubted =
+			known &&
+			((rejudgeUnnamed && lane.namesKillers && unconfirmed(known, killStateOf)) ||
+				(unsteady && lane.confirms && doubtful(known, unsteady)));
 		if (!doubted && holds(known, tests, (file) => lane.hashOf(file), killStateOf))
-			Object.assign(mutant, { state: known.state, tests, kept: true, killer: known.killer });
+			Object.assign(mutant, {
+				state: known.state,
+				tests,
+				kept: true,
+				killer: known.killer,
+				alleged: Boolean(lane.confirms) && DEAD.includes(known.state) && !known.confirmed
+			});
 		else if (tests.length > 0) todo.push({ mutant, tests, id });
 		else mutant.state = mutant.state || 'uncovered';
 	}
