@@ -747,9 +747,11 @@ _HSCS_RefusedFileCountsNothing() {
 	Row := 0
 	try {
 		Path := Fixture.root . "\broken.toml"
-		Assert(FSWriteDurable(Path, '[[alpha]]`n"abcd" = "first"`n"efgh" = "second"`n[[beta`n'))
+		; Two sections one owner would answer for: a damaged line alone no longer
+		; refuses the file.
+		Assert(FSWriteDurable(Path, '[[Alpha]]`n"abcd" = "first"`n[[alpha]]`n"efgh" = "second"`n'))
 		PersonalFileControls.Refresh()
-		AssertFalse(PersonalFileControls.ForPath(Path), "the malformed source is refused by the adoption")
+		AssertFalse(PersonalFileControls.ForPath(Path), "the ambiguous source is refused by the adoption")
 		TF := {path: Path, sections: [], stem: "broken", count: 2}
 		Row := _HS_TomlFileRow(TF)
 		Assert(Row is Map, "the refused file still has its inventory row")
