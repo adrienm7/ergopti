@@ -380,8 +380,17 @@ public final class WordService {
 				text = text.replacing(apart, with: joined)
 			}
 		}
-		for region in regions where isWritten(region.language, word, before) { text = region.write(text, letters) }
+		for region in regions {
+			text = WordService.pieces(text).map { isWritten(region.language, $0, before) ? region.write($0, letters) : $0 }.joined()
+		}
 		return before.contains("'") && !before.contains("’") ? text.replacing("’", with: "'") : text
+	}
+
+	/// The words of a text, and the spaces and commas beside them: « the center » lost its space, « color, » its comma.
+	private static func pieces(_ text: String) -> [String] {
+		text.reduce(into: [""]) { pieces, sign in
+			if sign == " " || sign == "," { pieces += [String(sign), ""] } else { pieces[pieces.count - 1].append(sign) }
+		}
 	}
 
 	// ======= Learning =======
