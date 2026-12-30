@@ -20,9 +20,12 @@ const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
 const { mountOutputs } = require('../build/build-module-mounts.cjs');
 const { mirrorOutputs } = require('../build/build-remote-mirrors.cjs');
+const products = require('../lib/product/products.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const {
+	classify,
 	compileRules,
+	occurrences,
 	readRules,
 	scan,
 	summarize
@@ -71,4 +74,17 @@ assert.deepEqual(
 	copied.filter((file) => read.has(file)),
 	[]
 );
+
+// What the sentence is about decides, and the words around the name say it.
+const LAYOUT = products.name('layout', 'display');
+const { rules } = compileRules(raw);
+const about = (sentence) => {
+	const rule = classify(rules, occurrences('any/note.md', sentence)[0]);
+	return rule.deferred ? 'kept' : rule.class;
+};
+assert.equal(about(`Quit ${LAYOUT} and open it again.`), 'app');
+assert.equal(about(`The home row of ${LAYOUT} is its vowels.`), 'layout');
+assert.equal(about(`a game that has the installed ${LAYOUT} layout`), 'layout');
+assert.equal(about(`The GitHub owner and repository of ${LAYOUT} live in one file.`), 'repo');
+assert.equal(about(`"^${LAYOUT.toLowerCase()}_[a-z0-9_]+_$"`), 'kept');
 console.log(`product-name inventory: OK (${total} occurrences classified)`);

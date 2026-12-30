@@ -271,6 +271,26 @@
 			"why": "The answer to a request to remove a layout that the application did not install."
 		},
 		{
+			"id": "layout.read_by_hand",
+			"class": "layout",
+			"segment": "^Ergopti(?:Plus)?$",
+			"near": "keys' codes through ⟦Ergopti⟧|home row of ⟦Ergopti⟧|first visit opens ⟦Ergopti⟧|Board of ⟦Ergopti⟧|page types with ⟦Ergopti⟧|rebuilds the library\\. The ⟦Ergopti⟧|installed ⟦Ergopti⟧ layout|the ⟦Ergopti⟧ « % »|⟦Ergopti⟧ needs no library|⟦Ergopti⟧ keeps its own order|\\| ⟦Ergopti⟧(?:, 390 dp)? +\\||⟦Ergopti⟧Plus overrides",
+			"why": "Sentences about the layout that the phrases of the application would take."
+		},
+		{
+			"id": "layout.plus_plus",
+			"class": "layout",
+			"segment": "^Ergopti_plus_plus",
+			"why": "A variant of the layout in the file names of the generator."
+		},
+		{
+			"id": "repo.read_by_hand",
+			"class": "repo",
+			"segment": "^Ergopti$",
+			"near": "name: ⟦Ergopti⟧ website|website / Site d'⟦Ergopti⟧|owner and repository of ⟦Ergopti⟧|whose name is an ⟦Ergopti⟧ one",
+			"why": "The site and the repository in sentences that the phrases of the application would take."
+		},
+		{
 			"id": "repo.release_heading",
 			"class": "repo",
 			"segment": "^Ergopti$",
@@ -579,7 +599,7 @@
 			"id": "keep.temporary_files",
 			"class": "app",
 			"defer": "Each start removes what an earlier run left in the temporary folder by this prefix, and some of these files hold typed text: under another name the last files of the previous version would stay there for ever.",
-			"segment": "^(?:ergopti_(?:\\w*_wv|page|edge|sweep|profile_test|native_profile|apps_dom|metrics_sender|action_picker_native|http|llm|ollama|remote|metrics|webview2|wv|agent|vision|sr_capture|screenshot|feed_asset|touchpad|user_command|user_hotstrings|workflow_shell|gesture_config|media|registry|config_dir|studio_ngrams|mlx_lsof)(?:_|$)|ergopti-(?:ocr|import|agent|clipboard|screen|dialog|window|log-export|permissions|pwa|appcloner|release-install|native-python|native-runtime|pyobjc|uv|field-fifo|listener|mlx-input|python-input|network-check|clone|region)(?:[-.]|$))",
+			"segment": "^(?:ergopti_(?:\\w*_wv|page|pcs|X|edge|sweep|profile_test|native_profile|apps_dom|metrics_sender|action_picker_native|http|llm|ollama|remote|metrics|webview2|wv|agent|vision|sr_capture|screenshot|feed_asset|touchpad|user_command|user_hotstrings|workflow_shell|gesture_config|media|registry|config_dir|studio_ngrams|mlx_lsof)(?:_|$)|ergopti-(?:ocr|import|agent|clipboard|screen|dialog|window|log-export|permissions|pwa|appcloner|release-install|native-python|native-runtime|pyobjc|uv|field-fifo|listener|mlx-input|python-input|network-check|clone|region)(?:[-.]|$))",
 			"why": "The prefixes of the swept temporary files."
 		},
 		{
