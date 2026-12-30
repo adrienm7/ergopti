@@ -255,6 +255,40 @@ async function checkLanguages() {
 	}
 }
 
+/** Every style of the pages keeps to the tokens, and each kind of departure is refused. */
+function checkStyles() {
+	const styled = STYLED.flatMap((folder) => filesOf(folder, ['.css', '.svelte']));
+	assert.ok(styled.length >= 10, 'the new pages are where this check reads them');
+	for (const file of styled)
+		assert.deepEqual(styleProblems(styleOf(file)), [], path.relative(SITE, file));
+	for (const broken of [
+		'@layer page { a { margin: 4px } }',
+		'@layer page { a { margin: 0 !important } }',
+		'@layer page { a { color: #fff; } }',
+		'@layer page { a { color: rgb(2 28 78); } }',
+		'@layer page { a { background: linear-gradient(hsl(207 100% 20%), var(--bg)) } }',
+		'@layer page { a { color: white } }',
+		'@layer page { #top { margin: 0 } }',
+		'a { margin: 0 }'
+	])
+		assert.equal(styleProblems(broken).length, 1, `refused: ${broken}`);
+	return styled.length;
+}
+
+/** The code the page for developers shows draws a keyboard. */
+async function checkSample() {
+	const keyviz = await import('@ergopti/keyviz');
+	const sample = fs.readFileSync(path.join(SITE, 'content', 'samples', 'draw-layout.txt'), 'utf8');
+	const [, names, body] = /^import \{([^}]+)\} from '@ergopti\/keyviz';\n([\s\S]+)$/.exec(sample);
+	const layout = fs.readFileSync(
+		repoPaths.abs('layouts.registry', 'ergopti', 'ergopti.keylayout'),
+		'utf8'
+	);
+	const imported = names.split(',').map((name) => name.trim());
+	const run = new Function('file', ...imported, `${body}\nreturn svg;`);
+	assert.match(run(layout, ...imported.map((name) => keyviz[name])), /^<svg[\s\S]+<\/svg>$/);
+}
+
 async function main() {
 	const { palette, contrast } = await import(pathToFileURL(path.join(DESIGN, 'palette.js')).href);
 	const tokens = JSON.parse(fs.readFileSync(path.join(DESIGN, 'tokens.json'), 'utf8'));
@@ -284,21 +318,7 @@ async function main() {
 		'the colour stylesheet is stale: run npm run gen'
 	);
 
-	const styled = STYLED.flatMap((folder) => filesOf(folder, ['.css', '.svelte']));
-	assert.ok(styled.length >= 10, 'the new pages are where this check reads them');
-	for (const file of styled)
-		assert.deepEqual(styleProblems(styleOf(file)), [], path.relative(SITE, file));
-	for (const broken of [
-		'@layer page { a { margin: 4px } }',
-		'@layer page { a { margin: 0 !important } }',
-		'@layer page { a { color: #fff; } }',
-		'@layer page { a { color: rgb(2 28 78); } }',
-		'@layer page { a { background: linear-gradient(hsl(207 100% 20%), var(--bg)) } }',
-		'@layer page { a { color: white } }',
-		'@layer page { #top { margin: 0 } }',
-		'a { margin: 0 }'
-	])
-		assert.equal(styleProblems(broken).length, 1, `refused: ${broken}`);
+	const styled = checkStyles();
 
 	const group = SITE_PAGES;
 	assert.match(
@@ -325,18 +345,9 @@ async function main() {
 			`${path.relative(SITE, file)} types a release status`
 		);
 
-	const keyviz = await import('@ergopti/keyviz');
-	const sample = fs.readFileSync(path.join(SITE, 'content', 'samples', 'draw-layout.txt'), 'utf8');
-	const [, names, body] = /^import \{([^}]+)\} from '@ergopti\/keyviz';\n([\s\S]+)$/.exec(sample);
-	const layout = fs.readFileSync(
-		repoPaths.abs('layouts.registry', 'ergopti', 'ergopti.keylayout'),
-		'utf8'
-	);
-	const imported = names.split(',').map((name) => name.trim());
-	const run = new Function('file', ...imported, `${body}\nreturn svg;`);
-	assert.match(run(layout, ...imported.map((name) => keyviz[name])), /^<svg[\s\S]+<\/svg>$/);
+	await checkSample();
 
-	console.log(`test-site-design: OK (${styled.length} styled files, ${360 / HUE_STEP} hues)`);
+	console.log(`test-site-design: OK (${styled} styled files, ${360 / HUE_STEP} hues)`);
 }
 
 main().catch((error) => {
