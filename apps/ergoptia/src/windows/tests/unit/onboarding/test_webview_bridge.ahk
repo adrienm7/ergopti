@@ -228,10 +228,15 @@ _OBW_ReadyView(Epoch) {
 	Run := []
 	_OnbWeb_WebView := { ExecuteScriptAsync: (this, Js) => (Run.Push(Js), { then: (*) => 0 }) }
 	_OnbWeb_Queue := ['a();', 'b();']
-	_OnbWeb_FlushQueue(Epoch)
-	_OnbWeb_Eval('c();', Epoch)
-	AssertEqual(0, Run.Length, 'scripts run off the calling stack')
-	AssertEqual(0, _OnbWeb_Queue.Length)
+	; A slow machine may let the timers run between two lines: hold them, so a
+	; script counted here could only have run on this stack.
+	PreviousCritical := Critical('On')
+	try {
+		_OnbWeb_FlushQueue(Epoch)
+		_OnbWeb_Eval('c();', Epoch)
+		AssertEqual(0, Run.Length, 'scripts run off the calling stack')
+		AssertEqual(0, _OnbWeb_Queue.Length)
+	} finally Critical(PreviousCritical)
 	_OBW_Await(() => Run.Length >= 3)
 	AssertEqual(3, Run.Length, 'every script reaches the web view once')
 	for Js in ['a();', 'b();', 'c();'] {
