@@ -58,9 +58,9 @@ helpers.describe("keyboard hook restart", function()
 
 	helpers.it("goes no further than the step refused", function()
 		for _, case in ipairs({
-			{ { reopen = false }, "the uinput output channel could not be reopened", { "reopen" } },
-			{ { start = false }, "start refused", { "reopen", "start" } },
-			{ { dead = true }, "start refused", { "reopen", "start" } },
+			{ { reopen = false }, "output_not_reopened", { "reopen" } },
+			{ { start = false }, "start_refused", { "reopen", "start" } },
+			{ { dead = true }, "start_refused", { "reopen", "start" } },
 		}) do
 			local s = session(case[1])
 			helpers.assert_eq({ s.restart() }, { false, case[2] })
@@ -70,10 +70,10 @@ helpers.describe("keyboard hook restart", function()
 	end)
 
 	helpers.it("stops the hook whose capture was not published, refused or raised", function()
-		for _, case in ipairs({ { false, "capture publication refused" }, { raises, "capture publication raised: boom" } }) do
+		for _, case in ipairs({ { false, "capture_not_published" }, { raises, "capture_raised: boom" } }) do
 			local s = session({ publish = case[1] })
 			helpers.assert_eq({ s.restart() }, { false, case[2] })
-			helpers.assert_eq({ s.running, s.stopped }, { false, "capture publication refused after a restart" })
+			helpers.assert_eq({ s.running, s.stopped }, { false, "capture_not_published" })
 			helpers.assert_eq(s.events, { "reopen", "start", "publish" })
 		end
 	end)
