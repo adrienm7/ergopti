@@ -706,9 +706,8 @@ function M.open_emoji_picker(parent)
 	if not admitted then return false end
 	Logger.start(LOG, "Opening emoji picker…")
 	local ok, result_or_error, current = invoke_mouse_native_boundary(scope, function()
-		if not HotkeyRegistrar.lend(CHARACTER_VIEWER_MODS, CHARACTER_VIEWER_KEY) then
-			error("its chord is still held by a hotkey", 0)
-		end
+		-- A refused loan says why in the log itself.
+		if not HotkeyRegistrar.lend(CHARACTER_VIEWER_MODS, CHARACTER_VIEWER_KEY) then return false end
 		return SyntheticInput.emit_key_stroke(CHARACTER_VIEWER_MODS, CHARACTER_VIEWER_KEY, 0)
 	end)
 	if ok and result_or_error == true and current then

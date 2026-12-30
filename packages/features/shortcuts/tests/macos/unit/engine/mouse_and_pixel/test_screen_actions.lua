@@ -177,7 +177,7 @@ helpers.describe("emoji picker", function()
 			fx.lend_result = false
 			helpers.assert_eq(fx.subject.open_emoji_picker(), false)
 			helpers.assert_eq(#fx.strokes, 1)
-			helpers.assert_true(fx.logged("error", "open_emoji_picker: failed", "held by a hotkey"))
+			helpers.assert_true(fx.logged("error", "open_emoji_picker: failed"))
 		end)
 	end)
 
