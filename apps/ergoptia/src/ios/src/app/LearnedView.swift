@@ -251,10 +251,8 @@ extension AppModel {
 
 	/// Adds the words of a file to those known, and says what it changed.
 	func bring(_ data: Data) {
-		do {
-			let change = learned.change(try learnedRules.file(data), learnedRules, least: settings.number("learnTimes"))
-			if change.states.isEmpty { problem = change.said } else { wish(change.states, change.said) }
-		} catch { problem = error.said }
+		let (states, said) = learned.bring(data, learnedRules, least: settings.number("learnTimes"))
+		if states.isEmpty { problem = said } else { wish(states, said) }
 	}
 
 	/// A file of another application, which is lent for the time of its reading.

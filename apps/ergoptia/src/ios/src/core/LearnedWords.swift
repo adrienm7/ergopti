@@ -123,6 +123,16 @@ public struct LearnedList: Sendable {
 	}
 }
 
+extension LearnedList {
+	/// What to ask of the keyboard once a file is read, nothing when it is left alone, and what to say of it.
+	public func bring(_ data: Data, _ rules: LearnedRules, least: Int) -> (states: [String: Wish.State], said: String) {
+		do throws(LearnedFile.Refusal) {
+			let change = change(try rules.file(data), rules, least: least)
+			return (change.states, change.said)
+		} catch { return ([:], error.said) }
+	}
+}
+
 /// Which words the user may add by hand, and how a file gives them.
 public struct LearnedRules: Sendable {
 	/// Shorter, a word is typed faster than it is chosen.

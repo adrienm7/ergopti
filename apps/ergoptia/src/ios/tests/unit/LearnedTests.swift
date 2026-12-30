@@ -116,13 +116,12 @@ final class LearnedTests: XCTestCase {
 	}
 
 	func testAFileThatIsNotOneChangesNothing() throws {
-		let rules = try rules()
+		let (rules, here) = (try rules(), LearnedList(words: [], banned: [], wishes: [:]))
 		func why(_ data: Data) -> String? {
-			do {
-				_ = try rules.file(data)
-				return nil
-			} catch { return error.said }
+			let (states, said) = here.bring(data, rules, least: 2)
+			return states.isEmpty ? said : nil
 		}
+		XCTAssertNil(why(Data("zorblax\n".utf8)))
 		XCTAssertEqual(why(Data("# learned words, version 2\nzorblax\n".utf8)), Texts.Learned.importNewer)
 		XCTAssertEqual(why(Data("12\nслово\n".utf8)), Texts.Learned.importEmpty)
 		XCTAssertEqual(why(Data([0xFF, 0xFE, 0x41])), Texts.Learned.importNotText)
