@@ -911,7 +911,7 @@ Réglages : Touches de jeu · Touches de jeu par application · Touches qui ouvr
 | Fonction | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [Déplacer et ranger les fenêtres](#window-actions) | Oui | Oui | Oui | Impossible | Impossible |
-| [Gestes du pavé tactile](#touchpad-gestures) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
+| [Gestes du pavé tactile](#touchpad-gestures) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Des raccourcis personnels](#keyboard-shortcuts) | Oui | Oui | Oui | Impossible | Impossible |
 | [Déplacer, sélectionner et changer du texte](#text-actions) | Oui | Oui | Oui | Impossible | Impossible |
 | [Captures, et texte lu à l’écran](#screenshots) | Oui | Oui | Oui | Impossible | Impossible |

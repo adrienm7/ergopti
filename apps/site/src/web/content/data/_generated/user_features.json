@@ -9151,9 +9151,9 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "other",
 					"reason": null,
-					"see": null,
+					"see": "phone-gestures",
 					"note": null
 				}
 			},

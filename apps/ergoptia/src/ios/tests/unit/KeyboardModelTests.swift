@@ -355,6 +355,16 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(model.press(try key(model, .wordLeft), time: 0), .move(-5))
 		XCTAssertEqual(model.press(try key(model, .wordRight), time: 0), .move(6))
 	}
+	/// The word after the cursor goes with the space before it, by a key or by a gesture; at the end of the text nothing does.
+	func testDeletesTheNextWord() throws {
+		let model = try model()
+		field.after = " trois quatre"
+		XCTAssertEqual(model.press(Key(kind: .deleteWord), time: 0), .deleteWordForward)
+		XCTAssertEqual(model.act("deleteword", time: 0), .deleteWordForward)
+		XCTAssertEqual(model.nextWord, 6)
+		field.after = ""
+		XCTAssertEqual(model.nextWord, 0)
+	}
 
 	/// The margins of the keys between the hands are a length on the screen, and give way before the keys get too small.
 	func testTheKeysBetweenTheHandsHaveMargins() throws {

@@ -911,7 +911,7 @@ Settings: Game keys · Game keys per application · Keys that open a game’s ch
 | Feature | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [Move and arrange windows](#window-actions) | Yes | Yes | Yes | Not possible | Not possible |
-| [Touchpad gestures](#touchpad-gestures) | Yes | Yes | Yes | In another form | Not yet |
+| [Touchpad gestures](#touchpad-gestures) | Yes | Yes | Yes | In another form | In another form |
 | [Shortcuts of your own](#keyboard-shortcuts) | Yes | Yes | Yes | Not possible | Not possible |
 | [Move, select and change text](#text-actions) | Yes | Yes | Yes | Not possible | Not possible |
 | [Screenshots, and text read from the screen](#screenshots) | Yes | Yes | Yes | Not possible | Not possible |
