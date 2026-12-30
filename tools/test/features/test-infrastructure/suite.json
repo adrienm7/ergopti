@@ -2372,6 +2372,14 @@
 			"args": ["--test", "tools/test/push_gates/*.test.cjs"],
 			"repro": "npm run test:push-gates",
 			"requires": ["symlink"]
+		},
+		{
+			"id": "ci-readers",
+			"ordinal": 1477,
+			"name": "the readers of the CI graph and of the test reports refuse what they cannot read whole",
+			"cmd": "node",
+			"args": ["--test", "tools/test/ci_readers/*.test.cjs"],
+			"repro": "npm run test:ci-readers"
 		}
 	]
 }
