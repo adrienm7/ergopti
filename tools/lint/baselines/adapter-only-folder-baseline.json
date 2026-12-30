@@ -1,12 +1,12 @@
 {
 	"_comment": "Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	"totals": {
-		"files": 2409,
-		"total": 29346,
-		"number_constant": 2966,
-		"text": 23583,
-		"word_list": 1131,
-		"regex": 1666
+		"files": 2215,
+		"total": 21888,
+		"number_constant": 2959,
+		"text": 16209,
+		"word_list": 1058,
+		"regex": 1662
 	},
 	"files": {
 		"apps/ergoptia/src/android/src/keyboard/Actions.java": {
@@ -599,7 +599,7 @@
 			"text": 4
 		},
 		"apps/ergoptia/src/ios/src/app/LayoutsView.swift": {
-			"text": 8
+			"text": 5
 		},
 		"apps/ergoptia/src/ios/src/app/LearnedView.swift": {
 			"text": 4
@@ -612,18 +612,17 @@
 			"text": 2
 		},
 		"apps/ergoptia/src/ios/src/app/RowView.swift": {
-			"text": 8
+			"text": 7
 		},
 		"apps/ergoptia/src/ios/src/app/SettingsPageView.swift": {
 			"number_constant": 1,
-			"text": 3
+			"text": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Addresses.swift": {
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Backup.swift": {
 			"number_constant": 1,
-			"text": 1,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/ios/src/core/Battery.swift": {
@@ -658,19 +657,17 @@
 			"number_constant": 2
 		},
 		"apps/ergoptia/src/ios/src/core/KeyboardModel.swift": {
-			"number_constant": 9,
-			"text": 3
+			"number_constant": 9
 		},
 		"apps/ergoptia/src/ios/src/core/Keylayout.swift": {
-			"number_constant": 3,
-			"text": 1
+			"number_constant": 3
 		},
 		"apps/ergoptia/src/ios/src/core/Layout.swift": {
 			"number_constant": 2,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/ios/src/core/LayoutList.swift": {
-			"text": 11
+			"text": 10
 		},
 		"apps/ergoptia/src/ios/src/core/Names.swift": {
 			"number_constant": 1
@@ -679,8 +676,7 @@
 			"number_constant": 19
 		},
 		"apps/ergoptia/src/ios/src/core/Settings.swift": {
-			"number_constant": 1,
-			"text": 7
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/core/Sizes.swift": {
 			"number_constant": 1,
@@ -693,8 +689,7 @@
 			"number_constant": 2
 		},
 		"apps/ergoptia/src/ios/src/core/Typist.swift": {
-			"number_constant": 7,
-			"text": 1
+			"number_constant": 7
 		},
 		"apps/ergoptia/src/ios/src/core/Voice.swift": {
 			"number_constant": 1
@@ -704,49 +699,46 @@
 		},
 		"apps/ergoptia/src/ios/src/keyboard/ClipPage.swift": {
 			"number_constant": 4,
-			"text": 18
+			"text": 15
 		},
 		"apps/ergoptia/src/ios/src/keyboard/EmojiFont.swift": {
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/keyboard/EmojiPage.swift": {
 			"number_constant": 3,
-			"text": 6,
+			"text": 5,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/ios/src/keyboard/HandStrip.swift": {
 			"number_constant": 2,
-			"text": 4
+			"text": 3
 		},
 		"apps/ergoptia/src/ios/src/keyboard/KeyboardViewController.swift": {
 			"text": 8
 		},
 		"apps/ergoptia/src/ios/src/keyboard/LayoutPage.swift": {
 			"number_constant": 2,
-			"text": 7
+			"text": 2
 		},
 		"apps/ergoptia/src/ios/src/keyboard/OfferView.swift": {
-			"number_constant": 8,
-			"text": 2
+			"number_constant": 8
 		},
 		"apps/ergoptia/src/ios/src/keyboard/PageView.swift": {
 			"number_constant": 4,
-			"text": 3
+			"text": 1
 		},
 		"apps/ergoptia/src/ios/src/keyboard/TipsBar.swift": {
 			"number_constant": 6,
-			"text": 4
+			"text": 2
 		},
 		"apps/ergoptia/src/ios/src/shared/Feedback.swift": {
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/ios/src/shared/GroundView.swift": {
-			"number_constant": 2,
-			"text": 1
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/ios/src/shared/KeyboardView.swift": {
-			"number_constant": 29,
-			"text": 5
+			"number_constant": 29
 		},
 		"apps/ergoptia/src/ios/src/shared/Look.swift": {
 			"text": 13
@@ -754,9 +746,6 @@
 		"apps/ergoptia/src/ios/src/shared/Pace.swift": {
 			"number_constant": 1,
 			"text": 1
-		},
-		"apps/ergoptia/src/ios/src/shared/Store.swift": {
-			"text": 2
 		},
 		"apps/ergoptia/src/ios/tools/make-resources.mjs": {
 			"text": 1,
@@ -2241,7 +2230,7 @@
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/file_system.lua": {
 			"number_constant": 3,
-			"text": 149
+			"text": 148
 		},
 		"apps/ergoptia/src/macos/core/fs/adapters/json_codec.lua": {
 			"text": 4
@@ -2826,7 +2815,7 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/runtime/config.lua": {
-			"text": 26
+			"text": 25
 		},
 		"apps/ergoptia/src/macos/keyboard/engine/runtime/generator.lua": {
 			"number_constant": 2,
@@ -2880,7 +2869,7 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/CatalogUpdateUserDriver.swift": {
-			"text": 3
+			"text": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/CopyHandover.swift": {
 			"text": 2
@@ -2889,7 +2878,7 @@
 			"text": 3
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/EmbeddedFatalReport.swift": {
-			"text": 7
+			"text": 6
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/EmbeddedProcessExitMonitor.swift": {
 			"text": 1
@@ -2909,7 +2898,7 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LoggerDatagramWorker.swift": {
 			"number_constant": 5,
-			"text": 3,
+			"text": 2,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LuaSourceSelection.swift": {
@@ -2924,7 +2913,7 @@
 			"word_list": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift": {
-			"text": 10,
+			"text": 8,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedImageAlias.swift": {
@@ -2943,7 +2932,7 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedPTYWorker.swift": {
 			"number_constant": 2,
-			"text": 4,
+			"text": 3,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ManagedProxyRouteWorker.swift": {
@@ -2951,18 +2940,16 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/MenuFontRegistration.swift": {
 			"number_constant": 1,
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedAutomationQueryWorker.swift": {
 			"number_constant": 1,
-			"text": 8,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedListenerEventFixture.swift": {
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedProgramWorker.swift": {
-			"text": 3,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeBootstrapStageOwner.swift": {
@@ -2996,7 +2983,7 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallMainOperation.swift": {
 			"number_constant": 3,
-			"text": 36
+			"text": 35
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedRuntimeInstallOwner.swift": {
 			"text": 1
@@ -3015,7 +3002,6 @@
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedSuspendedImageGuardian.swift": {
-			"text": 8,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportMainOperation.swift": {
@@ -3038,10 +3024,10 @@
 			"text": 3
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseGuardian.swift": {
-			"text": 50
+			"text": 49
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/RemapLeaseWorker.swift": {
-			"text": 50
+			"text": 40
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/ScreenVisionCaptureKit.swift": {
 			"number_constant": 1
@@ -3051,7 +3037,7 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UninstallWorker.swift": {
 			"number_constant": 1,
-			"text": 21
+			"text": 17
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdateConsentPolicy.swift": {
 			"text": 3
@@ -3060,7 +3046,6 @@
 			"number_constant": 3
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UpdatePromptTexts.swift": {
-			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/UserOwnedLocationRelocation.swift": {
@@ -3068,281 +3053,7 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift": {
 			"number_constant": 1,
-			"text": 44
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/AppClonerWizardLocaleTests.swift": {
-			"number_constant": 2,
-			"regex": 2,
-			"text": 62
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ApplicationPickerPanelTests.swift": {
-			"text": 34,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ArchiveAcceptanceEvidence.swift": {
-			"text": 7,
-			"word_list": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/BundleValidationTests.swift": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/CatalogUpdateUserDriverTests.swift": {
-			"regex": 1,
-			"text": 54
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/CopyHandoverTests.swift": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/EmbeddedEngineRenameTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/EmbeddedFatalReportTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/FieldRunRootTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/FormerIdentityMigrationTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/GuardianUnregistrationTests.swift": {
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/HomebrewArchiveAcceptanceTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/InputMonitoringAccessWorkerTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/InputSourceSelectionWorkerTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/InputSourceUpgradeWorkerTests.swift": {
-			"text": 4,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardCharacterMappingTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceProbeTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceSelectionFixture.swift": {
-			"number_constant": 1,
-			"text": 14,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceTestDiagnostics.swift": {
-			"text": 7
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeyboardSourceTestTransport.swift": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/KeychainTokenWorkerTests.swift": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherEnvironmentTests.swift": {
-			"text": 36
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherInstanceOwnershipTests.swift": {
-			"text": 17
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LauncherLogTests.swift": {
-			"text": 27
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramNumericTests.swift": {
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerDatagramWorkerTests.swift": {
-			"text": 23
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoggerRetentionParityTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LoginStartupWorkerTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/LuaSourceSelectionTests.swift": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedBootstrapDownloadTests.swift": {
-			"text": 19,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedDirectFallbackTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWPADWireTests.swift": {
-			"text": 3,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWireTests.swift": {
-			"text": 7
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedHTTPWorkerTests.swift": {
-			"text": 22,
-			"word_list": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedLookupStageTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedNetworkBootstrapTests.swift": {
-			"text": 7,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedOllamaAPIWorkerTests.swift": {
-			"text": 18,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedPACSourceTests.swift": {
-			"text": 7,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedPTYWorkerTests.swift": {
-			"text": 28,
-			"word_list": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ManagedProxyRouteWorkerTests.swift": {
-			"text": 7,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/MenuFontRegistrationTests.swift": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerBundleOwnershipTests.swift": {
-			"text": 42,
-			"word_list": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerDockUpdateTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerLogIOTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerReadOnlyBundleTests.swift": {
-			"text": 31
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeAppClonerWorkerCompletionTests.swift": {
-			"text": 10
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeFixtureChildEnvironmentTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeInputSourceSelectionTests.swift": {
-			"text": 21
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeReleaseSwapFilesystemTests.swift": {
-			"text": 22,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NativeStartupLocaleTests.swift": {
-			"regex": 1,
-			"text": 13
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/NumberRowSourceProbeTests.swift": {
-			"text": 24,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedAutomationQueryWorkerTests.swift": {
-			"text": 18,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedLogDirectoryTests.swift": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedProgramForwardingTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedProgramWorkerTests.swift": {
-			"text": 8,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeCoreProvisionOwnerTests.swift": {
-			"text": 1,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeInstallDescriptorBudgetTests.swift": {
-			"text": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeInstallHelperHashesTests.swift": {
-			"text": 4
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeInstallSourceTrailTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeInstalledPeerOwnerTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeLauncherIdentityRefusalTests.swift": {
-			"text": 6
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimePublisherRoleIdentifierTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeServiceRepairTests.swift": {
-			"text": 19
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedRuntimeVirtualHIDProvisionOwnerTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedSuspendedImageTests.swift": {
-			"text": 26,
-			"word_list": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedVirtualHIDDaemonReportMainOperationTests.swift": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/OwnedVirtualHIDDaemonReportTests.swift": {
-			"text": 2
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/POSIXCompatibilityTests.swift": {
-			"text": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/PermissionAssistantNativeTests.swift": {
-			"text": 1,
-			"word_list": 11
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ReleaseArchiveStagingTests.swift": {
-			"text": 45
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ReleaseRenameWorkerTests.swift": {
-			"number_constant": 1,
-			"text": 19,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/RemapLeaseWorkerTests.swift": {
-			"text": 321,
-			"word_list": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/ScreenVisionMatcherTests.swift": {
-			"text": 8
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift": {
-			"text": 111,
-			"word_list": 7
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UninstallWorkerTests.swift": {
-			"text": 20,
-			"word_list": 5
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdateConsentPolicyTests.swift": {
-			"text": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdatePromptAccessibilityTests.swift": {
-			"number_constant": 3,
-			"text": 25
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UpdaterCommandRouterTests.swift": {
-			"text": 2,
-			"word_list": 1
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/UserOwnedLocationRelocationTests.swift": {
-			"text": 13
-		},
-		"apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests.swift": {
-			"text": 16
+			"text": 40
 		},
 		"apps/ergoptia/src/macos/layouts/adapters/installed_physical_source.lua": {
 			"text": 14
@@ -3915,21 +3626,21 @@
 		"apps/ergoptia/src/windows/Ergoptia.ahk": {
 			"number_constant": 3,
 			"regex": 1,
-			"text": 100
+			"text": 57
 		},
 		"apps/ergoptia/src/windows/ai/adapters/automation.ahk": {
-			"text": 3
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/ai/adapters/nav_event_owner.ahk": {
 			"number_constant": 4,
 			"regex": 6,
-			"text": 97,
+			"text": 89,
 			"word_list": 7
 		},
 		"apps/ergoptia/src/windows/ai/engine/agent/action.ahk": {
 			"number_constant": 3,
 			"regex": 2,
-			"text": 60,
+			"text": 7,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/ai/engine/agent/agent.ahk": {
@@ -3939,11 +3650,11 @@
 		},
 		"apps/ergoptia/src/windows/ai/engine/agent/connectors.ahk": {
 			"number_constant": 6,
-			"text": 5
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/api/common.ahk": {
 			"regex": 9,
-			"text": 16,
+			"text": 10,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/api/option_validation.ahk": {
@@ -3953,7 +3664,7 @@
 		},
 		"apps/ergoptia/src/windows/ai/engine/api/parser.ahk": {
 			"regex": 54,
-			"text": 9
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/api/parser_overlap.ahk": {
 			"regex": 5
@@ -3961,7 +3672,7 @@
 		"apps/ergoptia/src/windows/ai/engine/api/remote.ahk": {
 			"number_constant": 10,
 			"regex": 19,
-			"text": 73,
+			"text": 18,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/api/remote_formats.ahk": {
@@ -3977,60 +3688,54 @@
 			"text": 22,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/windows/ai/engine/api/token_crypto.ahk": {
-			"text": 3
-		},
 		"apps/ergoptia/src/windows/ai/engine/api/token_exchange.ahk": {
 			"number_constant": 4,
 			"regex": 5,
-			"text": 36
+			"text": 28
 		},
 		"apps/ergoptia/src/windows/ai/engine/api_ollama/init.ahk": {
 			"number_constant": 6,
-			"text": 7,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/api_ollama/ollama_http.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 21
+			"text": 13
 		},
 		"apps/ergoptia/src/windows/ai/engine/api_ollama/ollama_payload.ahk": {
-			"regex": 1,
-			"text": 2
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/api_ollama/ollama_streaming.ahk": {
 			"regex": 4,
-			"text": 34
+			"text": 14
 		},
 		"apps/ergoptia/src/windows/ai/engine/api_ollama/ollama_warmup.ahk": {
-			"text": 14
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/ai/engine/bridge.ahk": {
 			"number_constant": 1,
-			"text": 58,
+			"text": 34,
 			"word_list": 4
 		},
 		"apps/ergoptia/src/windows/ai/engine/defaults.ahk": {
 			"regex": 6,
-			"text": 4,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/local_servers/local_servers.ahk": {
 			"regex": 3,
-			"text": 5,
+			"text": 2,
 			"word_list": 4
 		},
 		"apps/ergoptia/src/windows/ai/engine/local_servers/models.ahk": {
-			"regex": 1,
-			"text": 1
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/local_servers/port_scan.ahk": {
-			"text": 12
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/ai/engine/ollama/deps_checker.ahk": {
-			"number_constant": 1,
-			"text": 10
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/ollama/install_errors.ahk": {
 			"regex": 3
@@ -4040,25 +3745,24 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/ollama/local_model_offer.ahk": {
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/ollama/managed_bootstrap.ahk": {
 			"number_constant": 4,
 			"regex": 7,
-			"text": 36,
+			"text": 10,
 			"word_list": 5
 		},
 		"apps/ergoptia/src/windows/ai/engine/ollama/runtime_owner.ahk": {
 			"regex": 12,
-			"text": 1,
 			"word_list": 8
 		},
 		"apps/ergoptia/src/windows/ai/engine/ollama/runtime_uninstall.ahk": {
-			"text": 15,
+			"text": 2,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/ollama/webview.ahk": {
-			"text": 8
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/ai/engine/prediction/engine.ahk": {
 			"text": 1
@@ -4066,10 +3770,10 @@
 		"apps/ergoptia/src/windows/ai/engine/prediction/exec.ahk": {
 			"number_constant": 1,
 			"regex": 6,
-			"text": 44
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/ai/engine/prediction/live.ahk": {
-			"text": 5
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/ai/engine/prediction/ports.ahk": {
 			"word_list": 1
@@ -4080,8 +3784,7 @@
 			"text": 7
 		},
 		"apps/ergoptia/src/windows/ai/engine/prediction/request_latency.ahk": {
-			"regex": 4,
-			"text": 1
+			"regex": 4
 		},
 		"apps/ergoptia/src/windows/ai/engine/prediction/rewrite.ahk": {
 			"number_constant": 3
@@ -4090,15 +3793,9 @@
 			"number_constant": 3,
 			"regex": 3
 		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/tone_action.ahk": {
-			"text": 18
-		},
 		"apps/ergoptia/src/windows/ai/engine/prediction/translate.ahk": {
 			"regex": 2,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/ai/engine/prediction/translate_action.ahk": {
-			"text": 14
 		},
 		"apps/ergoptia/src/windows/ai/engine/prediction/vision.ahk": {
 			"number_constant": 1,
@@ -4107,48 +3804,43 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/engine/prediction/vision_action.ahk": {
-			"text": 33
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/ai/engine/settings/models.ahk": {
 			"number_constant": 1,
-			"regex": 6,
-			"text": 2
+			"regex": 6
 		},
 		"apps/ergoptia/src/windows/ai/engine/settings/profiles.ahk": {
 			"regex": 4,
-			"text": 2,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/graph.ahk": {
 			"text": 1
 		},
-		"apps/ergoptia/src/windows/ai/graph_off.ahk": {
-			"text": 2
-		},
 		"apps/ergoptia/src/windows/ai/off_variant.ahk": {
 			"number_constant": 3,
-			"text": 12
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/_index.ahk": {
 			"number_constant": 4
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/actions.ahk": {
-			"text": 34
+			"text": 16
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/agent.ahk": {
-			"text": 4
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/api_entries.ahk": {
 			"number_constant": 1,
 			"regex": 5,
-			"text": 79,
+			"text": 46,
 			"word_list": 7
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/aux_ownership.ahk": {
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/backend_lifecycle.ahk": {
-			"text": 8
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/build_coordinator.ahk": {
 			"text": 1
@@ -4158,34 +3850,34 @@
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/hotkey_identity.ahk": {
 			"regex": 6,
-			"text": 4
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/init.ahk": {
 			"number_constant": 2,
-			"text": 22
+			"text": 10
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/menu_main.ahk": {
-			"text": 18
+			"text": 5
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/models/models.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/panels/local_server_panel.ahk": {
 			"regex": 1,
-			"text": 5
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/persist.ahk": {
-			"text": 9
+			"text": 8
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/profiles.ahk": {
 			"regex": 1,
-			"text": 22
+			"text": 21
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/settings.ahk": {
 			"number_constant": 2,
-			"text": 17,
+			"text": 7,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/tab_accept.ahk": {
@@ -4194,25 +3886,24 @@
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/ai/ui/menu/transactions.ahk": {
-			"text": 67
+			"text": 59
 		},
 		"apps/ergoptia/src/windows/ai/ui/model_browser/init.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 20,
+			"text": 4,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/ai/ui/prompt_editor/init.ahk": {
 			"number_constant": 3,
-			"text": 15
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/apps/adapters/bundled_apps_native.ahk": {
 			"number_constant": 2,
 			"regex": 2
 		},
 		"apps/ergoptia/src/windows/apps/adapters/launcher.ahk": {
-			"regex": 4,
-			"text": 4
+			"regex": 4
 		},
 		"apps/ergoptia/src/windows/apps/bundled_apps.ahk": {
 			"regex": 4,
@@ -4233,93 +3924,88 @@
 			"regex": 1
 		},
 		"apps/ergoptia/src/windows/apps/ui/menu/apps.ahk": {
-			"text": 5,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/clipboard/adapters/clipboard.ahk": {
 			"number_constant": 4,
 			"regex": 1,
-			"text": 17
+			"text": 10
 		},
 		"apps/ergoptia/src/windows/clipboard/adapters/editor_replace.ahk": {
 			"number_constant": 1,
-			"text": 9,
+			"text": 5,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/crypto/crypto.ahk": {
 			"number_constant": 3,
-			"regex": 1,
-			"text": 3
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/core/events/timer_scheduler.ahk": {
 			"number_constant": 1,
-			"text": 13
+			"text": 5
 		},
 		"apps/ergoptia/src/windows/core/fs/adapters/file_system.ahk": {
 			"number_constant": 27,
 			"regex": 4,
-			"text": 20,
+			"text": 19,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/fs/adapters/sqlite_copy_on_write.ahk": {
 			"number_constant": 12,
-			"text": 3
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/core/fs/adapters/storage.ahk": {
-			"text": 9
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/core/fs/engine/sqlite3.ahk": {
 			"number_constant": 11,
 			"regex": 3,
-			"text": 9
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/core/i18n/engine/i18n.ahk": {
-			"text": 14
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/core/i18n/engine/locale.ahk": {
 			"regex": 2,
-			"text": 10
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/boot.ahk": {
-			"number_constant": 2,
-			"text": 8
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk": {
 			"regex": 2,
-			"text": 10
+			"text": 7
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/bundle_receipt.ahk": {
 			"number_constant": 1,
-			"text": 6
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/dev_source.ahk": {
 			"number_constant": 1,
 			"regex": 4,
-			"text": 13,
+			"text": 4,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/driver_control.ahk": {
 			"regex": 2,
-			"text": 19,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/legacy_exe_rename.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 26
+			"text": 7
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/lifecycle.ahk": {
 			"number_constant": 9,
-			"text": 181,
+			"text": 60,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/reload/deferral.ahk": {
-			"number_constant": 2,
-			"text": 2
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/reload/handover.ahk": {
 			"regex": 1,
-			"text": 11
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/reload/prepared_files.ahk": {
 			"text": 3
@@ -4338,7 +4024,7 @@
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/reload/terminal_handoff.ahk": {
 			"number_constant": 2,
-			"text": 43,
+			"text": 20,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/shutdown/key_release.ahk": {
@@ -4349,23 +4035,22 @@
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/shutdown/quit_confirmation.ahk": {
-			"text": 4
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/shutdown/uninstall.ahk": {
 			"regex": 1,
-			"text": 10
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/transition.ahk": {
-			"text": 3,
+			"text": 1,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/core/lifecycle/engine/value_check.ahk": {
-			"regex": 3,
-			"text": 1
+			"regex": 3
 		},
 		"apps/ergoptia/src/windows/core/logger/engine/boot_profiler.ahk": {
 			"number_constant": 2,
-			"text": 8
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/core/logger/engine/logger.ahk": {
 			"number_constant": 10,
@@ -4374,8 +4059,7 @@
 			"word_list": 4
 		},
 		"apps/ergoptia/src/windows/core/logger/engine/perf_budget.ahk": {
-			"regex": 1,
-			"text": 1
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/core/logger/engine/tick_count.ahk": {
 			"number_constant": 1
@@ -4385,13 +4069,13 @@
 		},
 		"apps/ergoptia/src/windows/core/network/adapters/failure_host.ahk": {
 			"regex": 1,
-			"text": 3,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/network/adapters/http_client.ahk": {
 			"number_constant": 4,
 			"regex": 26,
-			"text": 28,
+			"text": 10,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/network/adapters/info.ahk": {
@@ -4399,28 +4083,26 @@
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/network/adapters/proxy_override.ahk": {
-			"regex": 8,
-			"text": 2
+			"regex": 8
 		},
 		"apps/ergoptia/src/windows/core/network/adapters/wifi_probe.ahk": {
 			"number_constant": 5
 		},
 		"apps/ergoptia/src/windows/core/network/engine/external_url_policy.ahk": {
-			"regex": 1,
-			"text": 2
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/core/network/proxy_override.ahk": {
-			"text": 11
+			"text": 6
 		},
 		"apps/ergoptia/src/windows/core/process/adapters/lifecycle.ahk": {
 			"number_constant": 11,
-			"text": 5,
+			"text": 2,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/process/adapters/shell_runner.ahk": {
 			"number_constant": 32,
 			"regex": 6,
-			"text": 70
+			"text": 67
 		},
 		"apps/ergoptia/src/windows/core/process/adapters/system_programs.ahk": {
 			"regex": 1
@@ -4440,11 +4122,11 @@
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/config_loader.ahk": {
 			"regex": 4,
-			"text": 31
+			"text": 25
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/config_snapshot.ahk": {
 			"number_constant": 2,
-			"text": 2,
+			"text": 1,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/document.ahk": {
@@ -4454,16 +4136,15 @@
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/helpers.ahk": {
 			"regex": 11,
-			"text": 22,
+			"text": 4,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/inline_tables.ahk": {
-			"regex": 10,
-			"text": 1
+			"regex": 10
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/loader.ahk": {
 			"regex": 20,
-			"text": 17,
+			"text": 5,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/text/engine/toml/refusals.ahk": {
@@ -4476,19 +4157,14 @@
 		"apps/ergoptia/src/windows/core/text/engine/utils.ahk": {
 			"regex": 1
 		},
-		"apps/ergoptia/src/windows/core/timing/engine/config.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/core/timing/engine/reload_timing.ahk": {
-			"regex": 2,
-			"text": 6
+			"regex": 2
 		},
 		"apps/ergoptia/src/windows/core/ui/adapters/notice_banner.ahk": {
 			"text": 2
 		},
 		"apps/ergoptia/src/windows/core/ui/adapters/page_background.ahk": {
-			"number_constant": 2,
-			"text": 5
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/windows/core/ui/adapters/terminal_output_custody.ahk": {
 			"text": 1,
@@ -4498,12 +4174,10 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/windows/core/ui/adapters/tooltip_renderer.ahk": {
-			"number_constant": 4,
-			"text": 1
+			"number_constant": 4
 		},
 		"apps/ergoptia/src/windows/core/ui/adapters/webview_profiles.ahk": {
-			"regex": 3,
-			"text": 4
+			"regex": 3
 		},
 		"apps/ergoptia/src/windows/core/ui/engine/font_scale.ahk": {
 			"regex": 1
@@ -4515,31 +4189,26 @@
 		"apps/ergoptia/src/windows/core/ui/engine/style.ahk": {
 			"number_constant": 29,
 			"regex": 1,
-			"text": 7,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/ui/engine/webview/availability.ahk": {
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/core/ui/engine/webview/browser_warmup.ahk": {
-			"text": 9
-		},
-		"apps/ergoptia/src/windows/core/ui/engine/webview/reading_preferences.ahk": {
-			"text": 9
-		},
-		"apps/ergoptia/src/windows/core/ui/engine/webview/script.ahk": {
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/core/ui/engine/webview/utils.ahk": {
-			"number_constant": 3,
-			"text": 14
-		},
-		"apps/ergoptia/src/windows/core/ui/engine/window_utils.ahk": {
-			"number_constant": 2,
 			"text": 3
 		},
+		"apps/ergoptia/src/windows/core/ui/engine/webview/reading_preferences.ahk": {
+			"text": 1
+		},
+		"apps/ergoptia/src/windows/core/ui/engine/webview/script.ahk": {
+			"text": 1
+		},
+		"apps/ergoptia/src/windows/core/ui/engine/webview/utils.ahk": {
+			"number_constant": 3
+		},
+		"apps/ergoptia/src/windows/core/ui/engine/window_utils.ahk": {
+			"number_constant": 2
+		},
 		"apps/ergoptia/src/windows/core/ui/ui/editors.ahk": {
-			"text": 28
+			"text": 15
 		},
 		"apps/ergoptia/src/windows/core/ui/ui/spotlight/init.ahk": {
 			"number_constant": 9,
@@ -4549,30 +4218,26 @@
 			"text": 10
 		},
 		"apps/ergoptia/src/windows/core/ui/ui/tooltip/caret_follow.ahk": {
-			"number_constant": 1,
-			"text": 1
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/core/ui/ui/tooltip/core.ahk": {
 			"number_constant": 5,
-			"text": 7
+			"text": 5
 		},
 		"apps/ergoptia/src/windows/core/ui/ui/tooltip/helpers.ahk": {
 			"number_constant": 3,
 			"regex": 2,
-			"text": 12,
+			"text": 9,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/core/ui/ui/tooltip/llm.ahk": {
 			"number_constant": 1,
 			"regex": 4,
-			"text": 13
+			"text": 7
 		},
 		"apps/ergoptia/src/windows/core/ui/ui/tooltip/position_receipt.ahk": {
 			"number_constant": 1,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/core/ui/ui/tooltip/position_refinement.ahk": {
-			"text": 3
 		},
 		"apps/ergoptia/src/windows/diagnostics/adapters/crash_report_worker.ahk": {
 			"number_constant": 6,
@@ -4580,12 +4245,11 @@
 		},
 		"apps/ergoptia/src/windows/diagnostics/engine/field_run/field_run.ahk": {
 			"regex": 8,
-			"text": 33,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/windows/diagnostics/engine/field_run/input_probe.ahk": {
 			"number_constant": 6,
-			"text": 18,
+			"text": 5,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/diagnostics/engine/field_run/startup_smoke.ahk": {
@@ -4597,13 +4261,13 @@
 		"apps/ergoptia/src/windows/diagnostics/engine/reports/crash_reporter.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 11,
+			"text": 1,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/diagnostics/engine/reports/error_net.ahk": {
 			"number_constant": 2,
 			"regex": 2,
-			"text": 12,
+			"text": 6,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/diagnostics/engine/reports/issue_link.ahk": {
@@ -4621,36 +4285,32 @@
 		"apps/ergoptia/src/windows/diagnostics/engine/reports/snapshot.ahk": {
 			"number_constant": 4,
 			"regex": 10,
-			"text": 9,
+			"text": 3,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/error_dialog.ahk": {
-			"number_constant": 4,
-			"text": 2
+			"number_constant": 4
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/field_check/field_report.ahk": {
-			"text": 34,
+			"text": 2,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/field_check/network_check.ahk": {
 			"number_constant": 4,
-			"text": 5,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/actions.ahk": {
 			"regex": 1
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/collection.ahk": {
-			"regex": 1,
-			"text": 12
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/configuration.ahk": {
-			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/core.ahk": {
 			"number_constant": 4,
-			"text": 28
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/day_log.ahk": {
 			"regex": 2,
@@ -4659,34 +4319,25 @@
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/helpers.ahk": {
 			"number_constant": 1,
 			"regex": 6,
-			"text": 9,
+			"text": 8,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/probes.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 13
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/diagnostics/ui/healthcheck/report.ahk": {
 			"regex": 13,
-			"text": 27,
+			"text": 8,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/diagnostics/ui/log_export.ahk": {
-			"text": 11
-		},
-		"apps/ergoptia/src/windows/diagnostics/ui/log_openers.ahk": {
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/diagnostics/ui/report_shortcut.ahk": {
-			"text": 2
 		},
 		"apps/ergoptia/src/windows/dictionary/engine/dictionary.ahk": {
 			"regex": 4,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/dictionary/engine/layer.ahk": {
-			"text": 14
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/dictionary/engine/learned.ahk": {
 			"number_constant": 2
@@ -4702,95 +4353,77 @@
 			"regex": 1
 		},
 		"apps/ergoptia/src/windows/gestures/adapters/raw_touchpad.ahk": {
-			"text": 18
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/gestures/adapters/screenshots.ahk": {
 			"number_constant": 10,
-			"text": 49,
+			"text": 18,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/gestures/adapters/touchpad_registry.ahk": {
 			"regex": 2,
-			"text": 25
-		},
-		"apps/ergoptia/src/windows/gestures/adapters/virtual_desktops.ahk": {
-			"text": 5
+			"text": 7
 		},
 		"apps/ergoptia/src/windows/gestures/adapters/window_cycle.ahk": {
-			"text": 13
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/gestures/engine/actions.ahk": {
 			"number_constant": 6,
-			"text": 34,
+			"text": 2,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/gestures/engine/click.ahk": {
-			"text": 26
 		},
 		"apps/ergoptia/src/windows/gestures/engine/config.ahk": {
 			"regex": 5,
-			"text": 76
+			"text": 24
 		},
 		"apps/ergoptia/src/windows/gestures/engine/constants.ahk": {
 			"word_list": 2
 		},
-		"apps/ergoptia/src/windows/gestures/engine/incremental_tracker.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/gestures/engine/init.ahk": {
 			"number_constant": 1,
-			"text": 9,
+			"text": 1,
 			"word_list": 2
 		},
-		"apps/ergoptia/src/windows/gestures/engine/power_actions.ahk": {
-			"text": 8
-		},
 		"apps/ergoptia/src/windows/gestures/engine/radio_actions.ahk": {
-			"number_constant": 1,
-			"text": 3
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/gestures/engine/speech_actions.ahk": {
-			"number_constant": 4,
-			"text": 5
+			"number_constant": 4
 		},
 		"apps/ergoptia/src/windows/gestures/engine/system_actions.ahk": {
 			"number_constant": 9,
 			"regex": 2,
-			"text": 88
+			"text": 8
 		},
 		"apps/ergoptia/src/windows/gestures/engine/terminal_chords.ahk": {
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/gestures/engine/window_placement.ahk": {
-			"text": 11
-		},
-		"apps/ergoptia/src/windows/gestures/ui/conflicts.ahk": {
-			"text": 7
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/gestures/ui/menu/gestures.ahk": {
 			"regex": 1,
-			"text": 5
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/adapters/registry_notify.ahk": {
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/autocorrection.ahk": {
-			"text": 4
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/cache.ahk": {
-			"regex": 19,
-			"text": 4
+			"regex": 19
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/catalogue.ahk": {
 			"regex": 1,
-			"text": 32
+			"text": 19
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/category_glyph.ahk": {
 			"regex": 1,
 			"text": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/common_autocorrection_migration.ahk": {
-			"text": 5
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/distances.ahk": {
 			"text": 6,
@@ -4798,41 +4431,35 @@
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/extension_packs.ahk": {
 			"regex": 3,
-			"text": 7
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/helpers.ahk": {
 			"regex": 1,
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/io.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 44
+			"text": 26
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/language_conflicts.ahk": {
-			"regex": 5,
-			"text": 1
+			"regex": 5
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal.ahk": {
 			"text": 1
 		},
-		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal_file_controls.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal_info_mask.ahk": {
 			"number_constant": 1,
-			"text": 8,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal_info_preview.ahk": {
 			"number_constant": 1,
-			"text": 1,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal_toml_io.ahk": {
 			"number_constant": 4,
 			"regex": 6,
-			"text": 90,
+			"text": 70,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/personal_toml_preservation.ahk": {
@@ -4840,54 +4467,48 @@
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/scope.ahk": {
-			"text": 5
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/catalogue/text_expansion.ahk": {
-			"text": 5
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/dynamic/hotstrings.ahk": {
 			"regex": 3,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/dynamic/typography/layer.ahk": {
-			"text": 6
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/dynamic/typography/typography.ahk": {
 			"number_constant": 2,
 			"regex": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/dynamic/user_code.ahk": {
-			"text": 12,
+			"text": 4,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/expander/caret_word.ahk": {
 			"regex": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/expander/insertion_output.ahk": {
-			"text": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/expander/insertion_policy.ahk": {
 			"regex": 6,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/expander/magic_key_space.ahk": {
-			"text": 3,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/expander/opportunity.ahk": {
 			"regex": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/expander/reminder.ahk": {
-			"number_constant": 1,
-			"text": 5
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/expander/sentence_language.ahk": {
 			"regex": 2
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/expander/typed_sum.ahk": {
 			"number_constant": 1,
-			"regex": 2,
-			"text": 1
+			"regex": 2
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/expander/typed_word.ahk": {
 			"regex": 1
@@ -4895,14 +4516,10 @@
 		"apps/ergoptia/src/windows/hotstrings/engine/expander/uia_selection_worker.ahk": {
 			"number_constant": 6,
 			"regex": 3,
-			"text": 21
+			"text": 8
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/import_detection.ahk": {
-			"regex": 1,
-			"text": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/magic_key_rules.ahk": {
-			"text": 1
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/matcher/action_entry.ahk": {
 			"word_list": 1
@@ -4911,18 +4528,14 @@
 			"regex": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/matcher/buffer_effects.ahk": {
-			"regex": 5,
-			"text": 6
+			"regex": 5
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/matcher/builder.ahk": {
 			"regex": 1
 		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/cascade.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/hotstrings/engine/matcher/dispatch.ahk": {
 			"number_constant": 2,
-			"text": 32,
+			"text": 3,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/matcher/engine.ahk": {
@@ -4931,27 +4544,23 @@
 		"apps/ergoptia/src/windows/hotstrings/engine/matcher/engine_main.ahk": {
 			"number_constant": 6,
 			"regex": 1,
-			"text": 11
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/matcher/inline_completion.ahk": {
-			"text": 3
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/matcher/inputhook.ahk": {
 			"number_constant": 2,
-			"text": 22,
+			"text": 2,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/matcher/registry.ahk": {
-			"regex": 2,
-			"text": 2
+			"regex": 2
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/matcher/send.ahk": {
 			"number_constant": 1,
-			"text": 30,
+			"text": 13,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/matcher/terminator_records.ahk": {
-			"text": 17,
+			"text": 7,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/template/api.ahk": {
@@ -4963,21 +4572,14 @@
 			"regex": 4
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/template/counters.ahk": {
-			"number_constant": 1,
-			"text": 6
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/template/datetime.ahk": {
 			"number_constant": 1
 		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/draws.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/hotstrings/engine/template/executor.ahk": {
-			"text": 10,
+			"text": 6,
 			"word_list": 2
-		},
-		"apps/ergoptia/src/windows/hotstrings/engine/template/expansion.ahk": {
-			"text": 8
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/template/filters.ahk": {
 			"regex": 3
@@ -5007,8 +4609,7 @@
 			"regex": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/template/sources.ahk": {
-			"regex": 1,
-			"text": 2
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/engine/template/tag_parser.ahk": {
 			"number_constant": 1,
@@ -5022,15 +4623,13 @@
 			"regex": 3
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/hotstring_choice.ahk": {
-			"regex": 1,
-			"text": 1
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/hotstring_editor_shortcut.ahk": {
 			"regex": 1,
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/hotstring_palette.ahk": {
-			"text": 6,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/hcw_helpers.ahk": {
@@ -5038,19 +4637,18 @@
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/hcw_mutations.ahk": {
 			"regex": 3,
-			"text": 10
+			"text": 9
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/hotstrings_config_window/webview.ahk": {
-			"number_constant": 3,
-			"text": 3
+			"number_constant": 3
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/menu/hotstrings.ahk": {
 			"regex": 2,
-			"text": 17
+			"text": 9
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_info_editor/init.ahk": {
 			"number_constant": 1,
-			"text": 6,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor.ahk": {
@@ -5059,7 +4657,7 @@
 		"apps/ergoptia/src/windows/hotstrings/ui/personal_toml_editor_webview.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 20
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/capsword_state.ahk": {
 			"text": 1
@@ -5068,38 +4666,26 @@
 			"number_constant": 1,
 			"regex": 1
 		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/altgr.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/keyboard/engine/keys/altgr_family.ahk": {
 			"number_constant": 3,
-			"text": 9
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/keys/combinations.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 25,
+			"text": 6,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/keys/constants.ahk": {
 			"number_constant": 9,
 			"regex": 1,
-			"text": 71,
+			"text": 10,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/keys/copilot/copilot_chord.ahk": {
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/lalt.ahk": {
 			"text": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/lshift_lctrl.ahk": {
-			"text": 6
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/keys/tab.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/keyboard/engine/keys/win.ahk": {
 			"text": 1
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/layers/chord.ahk": {
@@ -5113,52 +4699,39 @@
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/layers/nav_layer_helpers.ahk": {
-			"number_constant": 1,
-			"text": 1
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/layers/nav_layer_save.ahk": {
-			"text": 17,
+			"text": 10,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/layers/nav_layer_table.ahk": {
-			"text": 8,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/layers/sticky_modifiers.ahk": {
 			"regex": 1,
 			"word_list": 2
 		},
-		"apps/ergoptia/src/windows/keyboard/engine/one_shot_shift.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/keyboard/engine/slot_roles.ahk": {
 			"text": 3
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/star_slot.ahk": {
-			"regex": 4,
-			"text": 6
+			"regex": 4
 		},
 		"apps/ergoptia/src/windows/keyboard/engine/suppressive_inputhook_ownership.ahk": {
 			"text": 2
 		},
-		"apps/ergoptia/src/windows/keyboard/engine/tap_keys.ahk": {
-			"text": 4
-		},
 		"apps/ergoptia/src/windows/keyboard/engine/wrap_symbols_config.ahk": {
 			"regex": 1,
-			"text": 60
+			"text": 7
 		},
 		"apps/ergoptia/src/windows/keyboard/ui/keyboard_map_window.ahk": {
 			"regex": 1,
-			"text": 1,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/windows/layouts/adapters/keyboard_layout_install.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/layouts/adapters/keyboard_layout_switch.ahk": {
-			"number_constant": 5,
-			"text": 6
+			"number_constant": 5
 		},
 		"apps/ergoptia/src/windows/layouts/engine/accented_shortcuts.ahk": {
 			"regex": 3,
@@ -5168,50 +4741,29 @@
 		"apps/ergoptia/src/windows/layouts/engine/digit_row_bindings.ahk": {
 			"text": 1
 		},
-		"apps/ergoptia/src/windows/layouts/engine/emulation/number_row_send.ahk": {
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/layouts/engine/emulation/pause_layout_switch.ahk": {
-			"text": 4
-		},
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/catalogue.ahk": {
 			"number_constant": 1,
-			"text": 36,
+			"text": 26,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/catalogue_refresh.ahk": {
 			"number_constant": 1,
-			"text": 14
+			"text": 6
 		},
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/emulation.ahk": {
 			"regex": 6,
-			"text": 15,
 			"word_list": 5
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/emulation_recents.ahk": {
-			"text": 1
 		},
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/extension.ahk": {
 			"regex": 6,
 			"text": 8
 		},
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/game_chat.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/game_chat_mode.ahk": {
-			"text": 10
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/game_chat_vision.ahk": {
 			"regex": 2,
-			"text": 1,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/game_chat_vision_loop.ahk": {
-			"text": 9
-		},
-		"apps/ergoptia/src/windows/layouts/engine/keylayout/game_keys.ahk": {
-			"text": 8
 		},
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/parser.ahk": {
 			"number_constant": 1,
@@ -5222,10 +4774,10 @@
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/registry.ahk": {
 			"number_constant": 2,
 			"regex": 1,
-			"text": 6
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/registry_download.ahk": {
-			"text": 3,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/layouts/engine/keylayout/source_emulation.ahk": {
@@ -5238,98 +4790,86 @@
 		"apps/ergoptia/src/windows/layouts/engine/layout.ahk": {
 			"number_constant": 2,
 			"regex": 1,
-			"text": 6,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/layouts/engine/registry/altgr.ahk": {
 			"regex": 1,
-			"text": 6,
+			"text": 3,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/layouts/engine/registry/emulation_hotkeys.ahk": {
-			"text": 8
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/layouts/engine/registry/ergopti.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 3,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/layouts/engine/registry/poll_helper.ahk": {
 			"number_constant": 2,
-			"text": 8
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/layouts/engine/registry/shift_caps.ahk": {
 			"regex": 1,
-			"text": 21,
+			"text": 3,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/layouts/engine/registry/watch.ahk": {
 			"number_constant": 3,
-			"text": 8
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/layouts/engine/shortcut_layout.ahk": {
-			"text": 6
-		},
-		"apps/ergoptia/src/windows/layouts/ui/emulation_picker.ahk": {
-			"text": 2
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer.ahk": {
 			"number_constant": 2,
 			"regex": 5,
-			"text": 88
+			"text": 49
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/composer_check.ahk": {
 			"number_constant": 1,
-			"regex": 2,
-			"text": 12
+			"regex": 2
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/editor_window.ahk": {
 			"regex": 9,
-			"text": 58
+			"text": 22
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/init.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 48
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/kbd_register_core.ahk": {
 			"regex": 5,
-			"text": 15,
+			"text": 14,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/layouts/ui/layout_manager/source_store.ahk": {
 			"regex": 17,
-			"text": 77,
+			"text": 44,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/layouts/ui/menu/layout.ahk": {
 			"regex": 2,
-			"text": 9,
+			"text": 1,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/layouts/ui/typing_trainer_window.ahk": {
-			"text": 1
 		},
 		"apps/ergoptia/src/windows/menu/engine/dispatcher.ahk": {
 			"number_constant": 3,
 			"regex": 1,
-			"text": 21
+			"text": 6
 		},
 		"apps/ergoptia/src/windows/menu/engine/helpers.ahk": {
 			"regex": 4
 		},
 		"apps/ergoptia/src/windows/menu/engine/item_ref.ahk": {
-			"regex": 5,
-			"text": 4
-		},
-		"apps/ergoptia/src/windows/menu/engine/manifest.ahk": {
-			"text": 14
+			"regex": 5
 		},
 		"apps/ergoptia/src/windows/menu/engine/manifest_menu.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 67,
+			"text": 5,
 			"word_list": 8
 		},
 		"apps/ergoptia/src/windows/menu/engine/manifest_reader.ahk": {
@@ -5337,34 +4877,30 @@
 		},
 		"apps/ergoptia/src/windows/menu/engine/population.ahk": {
 			"number_constant": 4,
-			"text": 17,
+			"text": 8,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/menu/engine/reload_replay.ahk": {
-			"text": 19
 		},
 		"apps/ergoptia/src/windows/menu/engine/row_entries.ahk": {
 			"regex": 1
 		},
 		"apps/ergoptia/src/windows/menu/engine/startup_commands.ahk": {
-			"number_constant": 1,
-			"text": 11
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/menu/ui/builder/actions.ahk": {
-			"text": 27
+			"text": 26
 		},
 		"apps/ergoptia/src/windows/menu/ui/builder/engine.ahk": {
-			"text": 18,
+			"text": 7,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/menu/ui/builder/language_rows.ahk": {
 			"regex": 1
 		},
 		"apps/ergoptia/src/windows/menu/ui/builder/menu_init.ahk": {
-			"text": 14
+			"text": 10
 		},
 		"apps/ergoptia/src/windows/menu/ui/builder/rebuild.ahk": {
-			"text": 9
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/menu/ui/builder/submenus.ahk": {
 			"text": 8
@@ -5376,31 +4912,21 @@
 		"apps/ergoptia/src/windows/metrics/adapters/left_files.ahk": {
 			"number_constant": 1
 		},
-		"apps/ergoptia/src/windows/metrics/adapters/transfer_files.ahk": {
-			"text": 2
-		},
 		"apps/ergoptia/src/windows/metrics/engine/apps/categories.ahk": {
 			"number_constant": 3,
-			"text": 15,
+			"text": 4,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/metrics/engine/apps/category_edits.ahk": {
-			"text": 3
 		},
 		"apps/ergoptia/src/windows/metrics/engine/apps/category_store.ahk": {
 			"regex": 1
 		},
-		"apps/ergoptia/src/windows/metrics/engine/apps/editor.ahk": {
-			"text": 6
-		},
 		"apps/ergoptia/src/windows/metrics/engine/capture/av_state.ahk": {
 			"number_constant": 5,
-			"text": 7,
+			"text": 2,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/capture/clipboard.ahk": {
-			"number_constant": 5,
-			"text": 4
+			"number_constant": 5
 		},
 		"apps/ergoptia/src/windows/metrics/engine/capture/device.ahk": {
 			"regex": 2
@@ -5408,16 +4934,14 @@
 		"apps/ergoptia/src/windows/metrics/engine/capture/hook.ahk": {
 			"number_constant": 4,
 			"regex": 1,
-			"text": 13,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/capture/mouse.ahk": {
-			"number_constant": 6,
-			"text": 1
+			"number_constant": 6
 		},
 		"apps/ergoptia/src/windows/metrics/engine/capture/password.ahk": {
-			"number_constant": 1,
-			"text": 9
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/capture/sensors.ahk": {
 			"number_constant": 3
@@ -5425,34 +4949,28 @@
 		"apps/ergoptia/src/windows/metrics/engine/constants.ahk": {
 			"number_constant": 9
 		},
-		"apps/ergoptia/src/windows/metrics/engine/context_owner.ahk": {
-			"text": 4
-		},
 		"apps/ergoptia/src/windows/metrics/engine/ergonomics.ahk": {
 			"number_constant": 9
 		},
 		"apps/ergoptia/src/windows/metrics/engine/filters.ahk": {
 			"number_constant": 4,
-			"text": 22,
+			"text": 7,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/event_id.ahk": {
 			"regex": 3
 		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/hotstring_log.ahk": {
-			"text": 2
-		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/hotstring_units.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 20,
+			"text": 19,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/ingest.ahk": {
-			"text": 8
+			"text": 5
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/journal.ahk": {
-			"text": 3,
+			"text": 2,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/ledger_version.ahk": {
@@ -5460,12 +4978,12 @@
 			"text": 2
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/maintenance.ahk": {
-			"text": 9
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/prefetch.ahk": {
 			"number_constant": 14,
 			"regex": 5,
-			"text": 78
+			"text": 55
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/prefetch_seed.ahk": {
 			"regex": 1,
@@ -5473,27 +4991,23 @@
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/purge_receipts.ahk": {
 			"regex": 1,
-			"text": 4
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/rollover.ahk": {
 			"regex": 1,
-			"text": 3,
 			"word_list": 3
-		},
-		"apps/ergoptia/src/windows/metrics/engine/journal/set_aside.ahk": {
-			"text": 2
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/sql.ahk": {
 			"text": 1,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/metrics/engine/journal/sql_append.ahk": {
-			"text": 3
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/metrics/engine/keystats.ahk": {
 			"number_constant": 2,
 			"regex": 1,
-			"text": 36
+			"text": 17
 		},
 		"apps/ergoptia/src/windows/metrics/engine/local_time.ahk": {
 			"regex": 1,
@@ -5501,7 +5015,7 @@
 		},
 		"apps/ergoptia/src/windows/metrics/engine/perf/hotpath_profiler.ahk": {
 			"number_constant": 3,
-			"text": 16
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/perf/phase_stats.ahk": {
 			"text": 2
@@ -5509,17 +5023,16 @@
 		"apps/ergoptia/src/windows/metrics/engine/privacy/ledger_purge.ahk": {
 			"number_constant": 1,
 			"regex": 5,
-			"text": 5
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/privacy/text_cipher.ahk": {
 			"number_constant": 3,
-			"regex": 1,
-			"text": 6
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/privacy/text_migration.ahk": {
 			"number_constant": 6,
 			"regex": 3,
-			"text": 29,
+			"text": 19,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/privacy/text_migration_sql.ahk": {
@@ -5527,32 +5040,25 @@
 		},
 		"apps/ergoptia/src/windows/metrics/engine/privacy/trigger_roi.ahk": {
 			"number_constant": 8,
-			"text": 3
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/metrics/engine/privacy/vault.ahk": {
-			"regex": 11,
-			"text": 13
-		},
-		"apps/ergoptia/src/windows/metrics/engine/privacy/vault_keeper.ahk": {
-			"text": 2
+			"regex": 11
 		},
 		"apps/ergoptia/src/windows/metrics/engine/reader/cache.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 64
+			"text": 53
 		},
 		"apps/ergoptia/src/windows/metrics/engine/reader/db.ahk": {
 			"number_constant": 5,
 			"regex": 6,
-			"text": 267,
+			"text": 214,
 			"word_list": 3
-		},
-		"apps/ergoptia/src/windows/metrics/engine/reader/frames.ahk": {
-			"text": 2
 		},
 		"apps/ergoptia/src/windows/metrics/engine/reader/manifest.ahk": {
 			"regex": 3,
-			"text": 37,
+			"text": 33,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/reader/manifest_json.ahk": {
@@ -5571,22 +5077,19 @@
 		"apps/ergoptia/src/windows/metrics/engine/reader/rebuild.ahk": {
 			"number_constant": 3,
 			"regex": 1,
-			"text": 57,
+			"text": 45,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/system/event_owner.ahk": {
 			"number_constant": 1
 		},
-		"apps/ergoptia/src/windows/metrics/engine/system/events.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/metrics/engine/system/network.ahk": {
 			"number_constant": 6,
-			"text": 6,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/engine/system/shutdown.ahk": {
-			"text": 4
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/metrics/engine/system/watchers.ahk": {
 			"number_constant": 14,
@@ -5595,21 +5098,15 @@
 		"apps/ergoptia/src/windows/metrics/engine/system/window_topology.ahk": {
 			"number_constant": 7
 		},
-		"apps/ergoptia/src/windows/metrics/engine/transfer/backup.ahk": {
-			"text": 5
-		},
 		"apps/ergoptia/src/windows/metrics/engine/transfer/transfer.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 8
-		},
-		"apps/ergoptia/src/windows/metrics/engine/view/ui.ahk": {
-			"text": 10
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/metrics/engine/view/webview.ahk": {
 			"number_constant": 9,
 			"regex": 4,
-			"text": 71
+			"text": 16
 		},
 		"apps/ergoptia/src/windows/metrics/engine/walker/events.ahk": {
 			"regex": 2,
@@ -5623,117 +5120,96 @@
 			"regex": 2
 		},
 		"apps/ergoptia/src/windows/metrics/ui/menu/actions.ahk": {
-			"text": 8
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/metrics/ui/menu/vault.ahk": {
-			"text": 3,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/metrics/ui/wpm/category_color.ahk": {
-			"regex": 1,
-			"text": 3
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/metrics/ui/wpm/config.ahk": {
-			"text": 8
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/metrics/ui/wpm/display.ahk": {
 			"number_constant": 43,
 			"regex": 2,
-			"text": 15
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/metrics/ui/wpm/edit.ahk": {
-			"text": 5
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/metrics/ui/wpm/gdiplus_ownership.ahk": {
 			"text": 1
 		},
 		"apps/ergoptia/src/windows/metrics/ui/wpm/tray_readout.ahk": {
 			"number_constant": 1,
-			"text": 17
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/metrics/ui/wpm/widget.ahk": {
 			"regex": 1,
-			"text": 26
-		},
-		"apps/ergoptia/src/windows/onboarding/engine/first_boot.ahk": {
-			"text": 3
-		},
-		"apps/ergoptia/src/windows/onboarding/engine/import_request.ahk": {
-			"text": 5
+			"text": 22
 		},
 		"apps/ergoptia/src/windows/onboarding/engine/start_at_login.ahk": {
 			"regex": 9,
-			"text": 5
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/onboarding/ui/answers.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 18
+			"text": 13
 		},
 		"apps/ergoptia/src/windows/onboarding/ui/finish.ahk": {
-			"text": 8
-		},
-		"apps/ergoptia/src/windows/onboarding/ui/gesture_registration.ahk": {
-			"text": 6
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/onboarding/ui/webview.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 24
+			"text": 7
 		},
 		"apps/ergoptia/src/windows/platform/focus/secure_field_detector.ahk": {
 			"number_constant": 12,
 			"regex": 1,
-			"text": 11
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/platform/focus/window_info.ahk": {
 			"number_constant": 8,
-			"text": 5,
+			"text": 4,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/platform/focus/window_manager.ahk": {
-			"text": 4
 		},
 		"apps/ergoptia/src/windows/platform/input/hook_dispatcher.ahk": {
 			"number_constant": 2,
-			"text": 25
+			"text": 8
 		},
 		"apps/ergoptia/src/windows/platform/input/hotkey_registrar.ahk": {
 			"number_constant": 1,
 			"regex": 7,
-			"text": 22,
+			"text": 15,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/windows/platform/input/key_names.ahk": {
 			"regex": 5
 		},
 		"apps/ergoptia/src/windows/platform/input/key_state.ahk": {
-			"number_constant": 9,
-			"text": 11
-		},
-		"apps/ergoptia/src/windows/platform/input/keyboard_hook.ahk": {
-			"text": 4
+			"number_constant": 9
 		},
 		"apps/ergoptia/src/windows/platform/input/keyboard_hook_guard.ahk": {
 			"number_constant": 1,
-			"text": 24,
+			"text": 18,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/platform/input/probe_native.ahk": {
 			"number_constant": 1
 		},
-		"apps/ergoptia/src/windows/platform/input/recording_field.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/platform/input/text_sender.ahk": {
 			"number_constant": 4,
 			"regex": 1,
-			"text": 48,
+			"text": 27,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/platform/system/accessibility.ahk": {
-			"number_constant": 14,
-			"text": 3
+			"number_constant": 14
 		},
 		"apps/ergoptia/src/windows/platform/system/app_identity.ahk": {
 			"regex": 2
@@ -5747,14 +5223,10 @@
 			"number_constant": 5
 		},
 		"apps/ergoptia/src/windows/platform/system/notifier.ahk": {
-			"number_constant": 1,
-			"text": 9
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/platform/system/raw_input.ahk": {
 			"number_constant": 13
-		},
-		"apps/ergoptia/src/windows/platform/system/raw_input_hub.ahk": {
-			"text": 2
 		},
 		"apps/ergoptia/src/windows/platform/system/screen_capture.ahk": {
 			"number_constant": 5
@@ -5763,30 +5235,28 @@
 			"number_constant": 3
 		},
 		"apps/ergoptia/src/windows/platform/system/session_end_watch.ahk": {
-			"number_constant": 2,
-			"text": 1
+			"number_constant": 2
 		},
 		"apps/ergoptia/src/windows/platform/system/vision/region_select.ahk": {
 			"text": 2
 		},
 		"apps/ergoptia/src/windows/platform/system/vision/screen_vision.ahk": {
-			"regex": 3,
-			"text": 17
+			"regex": 3
 		},
 		"apps/ergoptia/src/windows/settings/engine/io.ahk": {
 			"number_constant": 10,
 			"regex": 4,
-			"text": 109,
+			"text": 42,
 			"word_list": 6
 		},
 		"apps/ergoptia/src/windows/settings/engine/migration/legacy_folder_migration.ahk": {
 			"regex": 6,
-			"text": 22,
+			"text": 13,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/settings/engine/migration/migrate.ahk": {
 			"regex": 9,
-			"text": 66,
+			"text": 57,
 			"word_list": 5
 		},
 		"apps/ergoptia/src/windows/settings/engine/migration/migrate_records.ahk": {
@@ -5809,15 +5279,14 @@
 		},
 		"apps/ergoptia/src/windows/settings/engine/migration/unused_keys.ahk": {
 			"number_constant": 1,
-			"text": 7
+			"text": 3
 		},
 		"apps/ergoptia/src/windows/settings/engine/preferences/feature_io.ahk": {
-			"text": 2,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/settings/engine/preferences/feature_state.ahk": {
 			"regex": 1,
-			"text": 4,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/windows/settings/engine/preferences/personal_features.ahk": {
@@ -5829,14 +5298,13 @@
 		"apps/ergoptia/src/windows/settings/engine/publication/registry_cache.ahk": {
 			"number_constant": 2,
 			"regex": 2,
-			"text": 8
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/settings/engine/publication/write_lease.ahk": {
 			"word_list": 5
 		},
 		"apps/ergoptia/src/windows/settings/engine/registry.ahk": {
-			"regex": 2,
-			"text": 14
+			"regex": 2
 		},
 		"apps/ergoptia/src/windows/settings/engine/scope/scope.ahk": {
 			"text": 8
@@ -5845,31 +5313,21 @@
 			"regex": 4
 		},
 		"apps/ergoptia/src/windows/settings/engine/shortcuts.ahk": {
-			"text": 5
+			"text": 4
 		},
 		"apps/ergoptia/src/windows/settings/engine/volume.ahk": {
 			"number_constant": 1,
 			"regex": 3,
-			"text": 3
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/settings/ui/cleanup.ahk": {
-			"text": 3,
+			"text": 1,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/settings/ui/paths_editor/init.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 7,
 			"word_list": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/adapters/mouse_control.ahk": {
-			"text": 1
-		},
-		"apps/ergoptia/src/windows/shortcuts/adapters/screen_brightness.ahk": {
-			"text": 7
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/auto_click.ahk": {
-			"text": 8
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/auto_click_policy.ahk": {
 			"word_list": 1
@@ -5879,16 +5337,15 @@
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/capsword_auto_off.ahk": {
 			"regex": 1,
-			"text": 14,
+			"text": 4,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/capsword_touch.ahk": {
-			"number_constant": 3,
-			"text": 1
+			"number_constant": 3
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/keep_awake_library_window.ahk": {
 			"regex": 1,
-			"text": 12
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/keep_awake_presets.ahk": {
 			"regex": 2
@@ -5896,24 +5353,19 @@
 		"apps/ergoptia/src/windows/shortcuts/engine/ocr_capture.ahk": {
 			"word_list": 1
 		},
-		"apps/ergoptia/src/windows/shortcuts/engine/ocr_capture_action.ahk": {
-			"text": 2
-		},
 		"apps/ergoptia/src/windows/shortcuts/engine/open_target.ahk": {
 			"regex": 32,
 			"word_list": 4
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/physical_delivery.ahk": {
 			"regex": 5,
-			"text": 12,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/physical_slots.ahk": {
 			"regex": 2
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/program_actions.ahk": {
-			"regex": 2,
-			"text": 2
+			"regex": 2
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/sequences/engine.ahk": {
 			"regex": 1,
@@ -5924,40 +5376,32 @@
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/sequences/runtime.ahk": {
 			"regex": 2,
-			"text": 7,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/take_note.ahk": {
 			"number_constant": 2,
-			"text": 4
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/text_target.ahk": {
 			"regex": 1
 		},
-		"apps/ergoptia/src/windows/shortcuts/engine/timed_pause.ahk": {
-			"text": 4
-		},
 		"apps/ergoptia/src/windows/shortcuts/engine/user_actions.ahk": {
 			"number_constant": 4,
 			"regex": 8,
-			"text": 24
-		},
-		"apps/ergoptia/src/windows/shortcuts/engine/utils.ahk": {
 			"text": 1
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/win.ahk": {
 			"regex": 1,
-			"text": 26,
+			"text": 9,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/workflows/editor_host.ahk": {
-			"text": 16,
+			"text": 1,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/workflows/effects.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 19,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/workflows/model.ahk": {
@@ -5967,27 +5411,22 @@
 		"apps/ergoptia/src/windows/shortcuts/engine/workflows/runner.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 8,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/shortcuts/engine/workflows/screen.ahk": {
 			"text": 1,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/windows/shortcuts/ui/action_picker/init.ahk": {
-			"text": 2
-		},
 		"apps/ergoptia/src/windows/shortcuts/ui/action_picker_webview.ahk": {
-			"number_constant": 3,
-			"text": 12
+			"number_constant": 3
 		},
 		"apps/ergoptia/src/windows/shortcuts/ui/menu/shortcuts.ahk": {
 			"regex": 1,
-			"text": 10
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/shortcuts/ui/sequences_editor.ahk": {
 			"regex": 1,
-			"text": 3,
+			"text": 1,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/tap_hold/engine/home_row.ahk": {
@@ -5996,7 +5435,6 @@
 		},
 		"apps/ergoptia/src/windows/tap_hold/engine/home_row_input.ahk": {
 			"regex": 2,
-			"text": 3,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/tap_hold/engine/home_row_settings.ahk": {
@@ -6005,84 +5443,69 @@
 		"apps/ergoptia/src/windows/tap_hold/engine/loader.ahk": {
 			"number_constant": 1,
 			"regex": 3,
-			"text": 45,
+			"text": 12,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/tap_hold/engine/migration.ahk": {
-			"text": 17,
+			"text": 11,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/tap_hold/engine/roll.ahk": {
 			"number_constant": 3,
-			"regex": 2,
-			"text": 1
+			"regex": 2
 		},
 		"apps/ergoptia/src/windows/tap_hold/engine/tap_dance.ahk": {
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/tap_hold/engine/writer.ahk": {
 			"regex": 3,
-			"text": 66,
+			"text": 32,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/tap_hold/ui/home_row_window.ahk": {
-			"text": 2,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/tap_hold/ui/menu_taphold.ahk": {
-			"text": 37
+			"text": 11
 		},
 		"apps/ergoptia/src/windows/tray/adapters/menu.ahk": {
-			"number_constant": 1,
-			"text": 4
+			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/tray/adapters/menu_font.ahk": {
-			"number_constant": 9,
-			"text": 7
+			"number_constant": 9
 		},
 		"apps/ergoptia/src/windows/tray/adapters/menu_style.ahk": {
 			"number_constant": 13,
-			"regex": 1,
-			"text": 9
+			"regex": 1
 		},
 		"apps/ergoptia/src/windows/tray/adapters/notify_icon.ahk": {
 			"number_constant": 3,
 			"regex": 1,
 			"word_list": 1
 		},
-		"apps/ergoptia/src/windows/tray/adapters/startup_click.ahk": {
-			"text": 6
-		},
-		"apps/ergoptia/src/windows/tray/adapters/startup_commands.ahk": {
-			"text": 1
-		},
 		"apps/ergoptia/src/windows/tray/bootstrap.ahk": {
 			"regex": 2
-		},
-		"apps/ergoptia/src/windows/tray/state_tip.ahk": {
-			"text": 4
 		},
 		"apps/ergoptia/src/windows/updater/engine/asset_signature.ahk": {
 			"number_constant": 3,
 			"regex": 5,
-			"text": 28,
+			"text": 12,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/updater/engine/changelog.ahk": {
-			"text": 23
+			"text": 2
 		},
 		"apps/ergoptia/src/windows/updater/engine/channels.ahk": {
 			"regex": 4
 		},
 		"apps/ergoptia/src/windows/updater/engine/config_backup.ahk": {
 			"number_constant": 1,
-			"regex": 7,
-			"text": 9
+			"regex": 7
 		},
 		"apps/ergoptia/src/windows/updater/engine/core.ahk": {
 			"number_constant": 9,
 			"regex": 29,
-			"text": 134,
+			"text": 41,
 			"word_list": 1
 		},
 		"apps/ergoptia/src/windows/updater/engine/minimum_system.ahk": {
@@ -6090,7 +5513,6 @@
 			"text": 1
 		},
 		"apps/ergoptia/src/windows/updater/engine/release_install.ahk": {
-			"text": 18,
 			"word_list": 2
 		},
 		"apps/ergoptia/src/windows/updater/engine/schedule.ahk": {
@@ -6100,24 +5522,24 @@
 		"apps/ergoptia/src/windows/updater/engine/self_update.ahk": {
 			"number_constant": 27,
 			"regex": 7,
-			"text": 121,
+			"text": 34,
 			"word_list": 4
 		},
 		"apps/ergoptia/src/windows/updater/ui/changelog/init.ahk": {
 			"number_constant": 3,
 			"regex": 3,
-			"text": 40
+			"text": 14
 		},
 		"apps/ergoptia/src/windows/updater/ui/download_window/init.ahk": {
 			"regex": 1,
-			"text": 5
+			"text": 1
 		},
 		"apps/ergoptia/src/windows/updater/ui/download_window/session.ahk": {
 			"number_constant": 1
 		},
 		"apps/ergoptia/src/windows/updater/ui/update_check.ahk": {
 			"number_constant": 1,
-			"text": 19,
+			"text": 4,
 			"word_list": 2
 		},
 		"packages/features/actions/src/linux/adapters/window_switch.lua": {
@@ -6236,63 +5658,48 @@
 		"packages/features/actions/src/macos/engine/window_actions.lua": {
 			"text": 4
 		},
-		"packages/features/actions/src/windows/adapters/mouse_control.ahk": {
-			"text": 1
-		},
-		"packages/features/actions/src/windows/adapters/screen_brightness.ahk": {
-			"text": 7
-		},
 		"packages/features/actions/src/windows/engine/actions.ahk": {
 			"number_constant": 6,
-			"text": 34,
+			"text": 2,
 			"word_list": 1
 		},
 		"packages/features/actions/src/windows/engine/ocr_capture.ahk": {
 			"word_list": 1
 		},
-		"packages/features/actions/src/windows/engine/ocr_capture_action.ahk": {
-			"text": 2
-		},
 		"packages/features/actions/src/windows/engine/open_target.ahk": {
 			"regex": 32,
 			"word_list": 4
 		},
-		"packages/features/actions/src/windows/engine/power_actions.ahk": {
-			"text": 8
-		},
 		"packages/features/actions/src/windows/engine/program_actions.ahk": {
-			"regex": 2,
-			"text": 2
+			"regex": 2
 		},
 		"packages/features/actions/src/windows/engine/radio_actions.ahk": {
-			"number_constant": 1,
-			"text": 3
+			"number_constant": 1
 		},
 		"packages/features/actions/src/windows/engine/speech_actions.ahk": {
-			"number_constant": 4,
-			"text": 5
+			"number_constant": 4
 		},
 		"packages/features/actions/src/windows/engine/system_actions.ahk": {
 			"number_constant": 9,
 			"regex": 2,
-			"text": 88
+			"text": 8
 		},
 		"packages/features/actions/src/windows/engine/take_note.ahk": {
 			"number_constant": 2,
-			"text": 4
+			"text": 2
 		},
 		"packages/features/actions/src/windows/engine/user_actions.ahk": {
 			"number_constant": 4,
 			"regex": 8,
-			"text": 24
+			"text": 1
 		},
 		"packages/features/actions/src/windows/engine/win.ahk": {
 			"regex": 1,
-			"text": 26,
+			"text": 9,
 			"word_list": 1
 		},
 		"packages/features/actions/src/windows/engine/window_placement.ahk": {
-			"text": 11
+			"text": 2
 		},
 		"packages/features/apps/src/linux/adapters/desktop_opener.lua": {
 			"text": 5
@@ -6324,8 +5731,7 @@
 			"regex": 2
 		},
 		"packages/features/apps/src/windows/adapters/launcher.ahk": {
-			"regex": 4,
-			"text": 4
+			"regex": 4
 		},
 		"packages/features/apps/src/windows/bundled_apps.ahk": {
 			"regex": 4,
@@ -6382,12 +5788,10 @@
 			"number_constant": 3
 		},
 		"packages/features/dictionary/src/ios/engine/Stray.swift": {
-			"number_constant": 1,
-			"text": 1
+			"number_constant": 1
 		},
 		"packages/features/dictionary/src/ios/engine/UserWords.swift": {
-			"number_constant": 2,
-			"text": 3
+			"number_constant": 2
 		},
 		"packages/features/dictionary/src/ios/engine/Vocabulary.swift": {
 			"number_constant": 11
@@ -6396,14 +5800,10 @@
 			"number_constant": 5
 		},
 		"packages/features/dictionary/src/ios/engine/WordEngine.swift": {
-			"number_constant": 9,
-			"text": 5
+			"number_constant": 9
 		},
 		"packages/features/dictionary/src/ios/engine/WordTree.swift": {
 			"number_constant": 1
-		},
-		"packages/features/dictionary/src/ios/image/main.swift": {
-			"text": 1
 		},
 		"packages/features/dictionary/src/linux/engine/dictionary_layer.lua": {
 			"text": 2
@@ -6420,7 +5820,7 @@
 			"word_list": 1
 		},
 		"packages/features/dictionary/src/windows/engine/layer.ahk": {
-			"text": 14
+			"text": 1
 		},
 		"packages/features/dictionary/src/windows/engine/learned_host.ahk": {
 			"number_constant": 1,
@@ -6485,39 +5885,30 @@
 			"text": 8
 		},
 		"packages/features/gestures/src/windows/adapters/raw_touchpad.ahk": {
-			"text": 18
+			"text": 2
 		},
 		"packages/features/gestures/src/windows/adapters/screenshots.ahk": {
 			"number_constant": 10,
-			"text": 49,
+			"text": 18,
 			"word_list": 2
 		},
 		"packages/features/gestures/src/windows/adapters/touchpad_registry.ahk": {
 			"regex": 2,
-			"text": 25
-		},
-		"packages/features/gestures/src/windows/adapters/virtual_desktops.ahk": {
-			"text": 5
+			"text": 7
 		},
 		"packages/features/gestures/src/windows/adapters/window_cycle.ahk": {
-			"text": 13
-		},
-		"packages/features/gestures/src/windows/engine/click.ahk": {
-			"text": 26
+			"text": 4
 		},
 		"packages/features/gestures/src/windows/engine/config.ahk": {
 			"regex": 5,
-			"text": 76
+			"text": 24
 		},
 		"packages/features/gestures/src/windows/engine/constants.ahk": {
 			"word_list": 2
 		},
-		"packages/features/gestures/src/windows/engine/incremental_tracker.ahk": {
-			"text": 1
-		},
 		"packages/features/gestures/src/windows/engine/init.ahk": {
 			"number_constant": 1,
-			"text": 9,
+			"text": 1,
 			"word_list": 2
 		},
 		"packages/features/gestures/src/windows/engine/terminal_chords.ahk": {
@@ -6678,22 +6069,21 @@
 			"word_list": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/autocorrection.ahk": {
-			"text": 4
+			"text": 3
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/cache.ahk": {
-			"regex": 19,
-			"text": 4
+			"regex": 19
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/catalogue.ahk": {
 			"regex": 1,
-			"text": 32
+			"text": 19
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/category_glyph.ahk": {
 			"regex": 1,
 			"text": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/common_autocorrection_migration.ahk": {
-			"text": 5
+			"text": 4
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/distances.ahk": {
 			"text": 6,
@@ -6701,41 +6091,35 @@
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/extension_packs.ahk": {
 			"regex": 3,
-			"text": 7
+			"text": 3
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/helpers.ahk": {
 			"regex": 1,
-			"text": 2
+			"text": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/io.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 44
+			"text": 26
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/language_conflicts.ahk": {
-			"regex": 5,
-			"text": 1
+			"regex": 5
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/personal.ahk": {
 			"text": 1
 		},
-		"packages/features/hotstrings/src/windows/engine/catalogue/personal_file_controls.ahk": {
-			"text": 1
-		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/personal_info_mask.ahk": {
 			"number_constant": 1,
-			"text": 8,
 			"word_list": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/personal_info_preview.ahk": {
 			"number_constant": 1,
-			"text": 1,
 			"word_list": 2
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/personal_toml_io.ahk": {
 			"number_constant": 4,
 			"regex": 6,
-			"text": 90,
+			"text": 70,
 			"word_list": 2
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/personal_toml_preservation.ahk": {
@@ -6743,54 +6127,48 @@
 			"word_list": 2
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/scope.ahk": {
-			"text": 5
+			"text": 4
 		},
 		"packages/features/hotstrings/src/windows/engine/catalogue/text_expansion.ahk": {
-			"text": 5
+			"text": 3
 		},
 		"packages/features/hotstrings/src/windows/engine/dynamic/hotstrings.ahk": {
 			"regex": 3,
 			"word_list": 2
 		},
 		"packages/features/hotstrings/src/windows/engine/dynamic/typography/layer.ahk": {
-			"text": 6
+			"text": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/dynamic/typography/typography.ahk": {
 			"number_constant": 2,
 			"regex": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/dynamic/user_code.ahk": {
-			"text": 12,
+			"text": 4,
 			"word_list": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/expander/caret_word.ahk": {
 			"regex": 2
-		},
-		"packages/features/hotstrings/src/windows/engine/expander/insertion_output.ahk": {
-			"text": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/expander/insertion_policy.ahk": {
 			"regex": 6,
 			"word_list": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/expander/magic_key_space.ahk": {
-			"text": 3,
 			"word_list": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/expander/opportunity.ahk": {
 			"regex": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/expander/reminder.ahk": {
-			"number_constant": 1,
-			"text": 5
+			"number_constant": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/expander/sentence_language.ahk": {
 			"regex": 2
 		},
 		"packages/features/hotstrings/src/windows/engine/expander/typed_sum.ahk": {
 			"number_constant": 1,
-			"regex": 2,
-			"text": 1
+			"regex": 2
 		},
 		"packages/features/hotstrings/src/windows/engine/expander/typed_word.ahk": {
 			"regex": 1
@@ -6798,14 +6176,10 @@
 		"packages/features/hotstrings/src/windows/engine/expander/uia_selection_worker.ahk": {
 			"number_constant": 6,
 			"regex": 3,
-			"text": 21
+			"text": 8
 		},
 		"packages/features/hotstrings/src/windows/engine/import_detection.ahk": {
-			"regex": 1,
-			"text": 2
-		},
-		"packages/features/hotstrings/src/windows/engine/magic_key_rules.ahk": {
-			"text": 1
+			"regex": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/matcher/action_entry.ahk": {
 			"word_list": 1
@@ -6814,18 +6188,14 @@
 			"regex": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/matcher/buffer_effects.ahk": {
-			"regex": 5,
-			"text": 6
+			"regex": 5
 		},
 		"packages/features/hotstrings/src/windows/engine/matcher/builder.ahk": {
 			"regex": 1
 		},
-		"packages/features/hotstrings/src/windows/engine/matcher/cascade.ahk": {
-			"text": 1
-		},
 		"packages/features/hotstrings/src/windows/engine/matcher/dispatch.ahk": {
 			"number_constant": 2,
-			"text": 32,
+			"text": 3,
 			"word_list": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/matcher/engine.ahk": {
@@ -6834,27 +6204,23 @@
 		"packages/features/hotstrings/src/windows/engine/matcher/engine_main.ahk": {
 			"number_constant": 6,
 			"regex": 1,
-			"text": 11
-		},
-		"packages/features/hotstrings/src/windows/engine/matcher/inline_completion.ahk": {
-			"text": 3
+			"text": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/matcher/inputhook.ahk": {
 			"number_constant": 2,
-			"text": 22,
+			"text": 2,
 			"word_list": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/matcher/registry.ahk": {
-			"regex": 2,
-			"text": 2
+			"regex": 2
 		},
 		"packages/features/hotstrings/src/windows/engine/matcher/send.ahk": {
 			"number_constant": 1,
-			"text": 30,
+			"text": 13,
 			"word_list": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/matcher/terminator_records.ahk": {
-			"text": 17,
+			"text": 7,
 			"word_list": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/template/api.ahk": {
@@ -6866,21 +6232,14 @@
 			"regex": 4
 		},
 		"packages/features/hotstrings/src/windows/engine/template/counters.ahk": {
-			"number_constant": 1,
-			"text": 6
+			"number_constant": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/template/datetime.ahk": {
 			"number_constant": 1
 		},
-		"packages/features/hotstrings/src/windows/engine/template/draws.ahk": {
-			"text": 1
-		},
 		"packages/features/hotstrings/src/windows/engine/template/executor.ahk": {
-			"text": 10,
+			"text": 6,
 			"word_list": 2
-		},
-		"packages/features/hotstrings/src/windows/engine/template/expansion.ahk": {
-			"text": 8
 		},
 		"packages/features/hotstrings/src/windows/engine/template/filters.ahk": {
 			"regex": 3
@@ -6910,8 +6269,7 @@
 			"regex": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/template/sources.ahk": {
-			"regex": 1,
-			"text": 2
+			"regex": 1
 		},
 		"packages/features/hotstrings/src/windows/engine/template/tag_parser.ahk": {
 			"number_constant": 1,
@@ -7065,7 +6423,7 @@
 			"text": 1
 		},
 		"packages/features/keyboard/src/macos/engine/runtime/config.lua": {
-			"text": 26
+			"text": 25
 		},
 		"packages/features/keyboard/src/macos/engine/runtime/generator.lua": {
 			"number_constant": 2,
@@ -7111,38 +6469,26 @@
 			"number_constant": 1,
 			"regex": 1
 		},
-		"packages/features/keyboard/src/windows/engine/keys/altgr.ahk": {
-			"text": 1
-		},
 		"packages/features/keyboard/src/windows/engine/keys/altgr_family.ahk": {
 			"number_constant": 3,
-			"text": 9
+			"text": 3
 		},
 		"packages/features/keyboard/src/windows/engine/keys/combinations.ahk": {
 			"number_constant": 2,
 			"regex": 3,
-			"text": 25,
+			"text": 6,
 			"word_list": 1
 		},
 		"packages/features/keyboard/src/windows/engine/keys/constants.ahk": {
 			"number_constant": 9,
 			"regex": 1,
-			"text": 71,
+			"text": 10,
 			"word_list": 1
 		},
 		"packages/features/keyboard/src/windows/engine/keys/copilot/copilot_chord.ahk": {
-			"text": 3
-		},
-		"packages/features/keyboard/src/windows/engine/keys/lalt.ahk": {
 			"text": 1
-		},
-		"packages/features/keyboard/src/windows/engine/keys/lshift_lctrl.ahk": {
-			"text": 6
 		},
 		"packages/features/keyboard/src/windows/engine/keys/tab.ahk": {
-			"text": 1
-		},
-		"packages/features/keyboard/src/windows/engine/keys/win.ahk": {
 			"text": 1
 		},
 		"packages/features/keyboard/src/windows/engine/layers/chord.ahk": {
@@ -7156,49 +6502,40 @@
 			"word_list": 2
 		},
 		"packages/features/keyboard/src/windows/engine/layers/nav_layer_helpers.ahk": {
-			"number_constant": 1,
-			"text": 1
+			"number_constant": 1
 		},
 		"packages/features/keyboard/src/windows/engine/layers/nav_layer_save.ahk": {
-			"text": 17,
+			"text": 10,
 			"word_list": 1
 		},
 		"packages/features/keyboard/src/windows/engine/layers/nav_layer_table.ahk": {
-			"text": 8,
+			"text": 1,
 			"word_list": 1
 		},
 		"packages/features/keyboard/src/windows/engine/layers/sticky_modifiers.ahk": {
 			"regex": 1,
 			"word_list": 2
 		},
-		"packages/features/keyboard/src/windows/engine/one_shot_shift.ahk": {
-			"text": 1
-		},
 		"packages/features/keyboard/src/windows/engine/slot_roles.ahk": {
 			"text": 3
 		},
 		"packages/features/keyboard/src/windows/engine/star_slot.ahk": {
-			"regex": 4,
-			"text": 6
+			"regex": 4
 		},
 		"packages/features/keyboard/src/windows/engine/suppressive_inputhook_ownership.ahk": {
 			"text": 2
 		},
-		"packages/features/keyboard/src/windows/engine/tap_keys.ahk": {
-			"text": 4
-		},
 		"packages/features/keyboard/src/windows/engine/wrap_symbols_config.ahk": {
 			"regex": 1,
-			"text": 60
+			"text": 7
 		},
 		"packages/features/keyboard/src/windows/shortcuts/capsword_auto_off.ahk": {
 			"regex": 1,
-			"text": 14,
+			"text": 4,
 			"word_list": 1
 		},
 		"packages/features/keyboard/src/windows/shortcuts/capsword_touch.ahk": {
-			"number_constant": 3,
-			"text": 1
+			"number_constant": 3
 		},
 		"packages/features/shortcuts/src/linux/engine/accented_shortcuts.lua": {
 			"word_list": 1
@@ -7262,9 +6599,6 @@
 		"packages/features/shortcuts/src/macos/engine/tap_keys.lua": {
 			"text": 2
 		},
-		"packages/features/shortcuts/src/windows/engine/auto_click.ahk": {
-			"text": 8
-		},
 		"packages/features/shortcuts/src/windows/engine/auto_click_policy.ahk": {
 			"word_list": 1
 		},
@@ -7273,14 +6607,13 @@
 		},
 		"packages/features/shortcuts/src/windows/engine/keep_awake_library_window.ahk": {
 			"regex": 1,
-			"text": 12
+			"text": 1
 		},
 		"packages/features/shortcuts/src/windows/engine/keep_awake_presets.ahk": {
 			"regex": 2
 		},
 		"packages/features/shortcuts/src/windows/engine/physical_delivery.ahk": {
 			"regex": 5,
-			"text": 12,
 			"word_list": 2
 		},
 		"packages/features/shortcuts/src/windows/engine/physical_slots.ahk": {
@@ -7295,17 +6628,10 @@
 		},
 		"packages/features/shortcuts/src/windows/engine/sequences/runtime.ahk": {
 			"regex": 2,
-			"text": 7,
 			"word_list": 2
 		},
 		"packages/features/shortcuts/src/windows/engine/text_target.ahk": {
 			"regex": 1
-		},
-		"packages/features/shortcuts/src/windows/engine/timed_pause.ahk": {
-			"text": 4
-		},
-		"packages/features/shortcuts/src/windows/engine/utils.ahk": {
-			"text": 1
 		},
 		"packages/features/shortcuts/src/windows/shared/star_slot.ahk": {
 			"word_list": 1
@@ -7374,7 +6700,6 @@
 		},
 		"packages/features/tap-hold/src/windows/engine/home_row_input.ahk": {
 			"regex": 2,
-			"text": 3,
 			"word_list": 2
 		},
 		"packages/features/tap-hold/src/windows/engine/home_row_settings.ahk": {
@@ -7383,37 +6708,35 @@
 		"packages/features/tap-hold/src/windows/engine/loader.ahk": {
 			"number_constant": 1,
 			"regex": 3,
-			"text": 45,
+			"text": 12,
 			"word_list": 1
 		},
 		"packages/features/tap-hold/src/windows/engine/migration.ahk": {
-			"text": 17,
+			"text": 11,
 			"word_list": 1
 		},
 		"packages/features/tap-hold/src/windows/engine/roll.ahk": {
 			"number_constant": 3,
-			"regex": 2,
-			"text": 1
+			"regex": 2
 		},
 		"packages/features/tap-hold/src/windows/engine/tap_dance.ahk": {
 			"word_list": 1
 		},
 		"packages/features/tap-hold/src/windows/engine/writer.ahk": {
 			"regex": 3,
-			"text": 66,
+			"text": 32,
 			"word_list": 1
 		},
 		"packages/features/tap-hold/src/windows/shared/buffered_data_snapshot_owner.ahk": {
 			"word_list": 2
 		},
 		"packages/features/workflows/src/windows/engine/editor_host.ahk": {
-			"text": 16,
+			"text": 1,
 			"word_list": 1
 		},
 		"packages/features/workflows/src/windows/engine/effects.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 19,
 			"word_list": 2
 		},
 		"packages/features/workflows/src/windows/engine/model.ahk": {
@@ -7423,7 +6746,6 @@
 		"packages/features/workflows/src/windows/engine/runner.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 8,
 			"word_list": 1
 		},
 		"packages/features/workflows/src/windows/engine/screen.ahk": {
@@ -7536,12 +6858,8 @@
 			"number_constant": 1,
 			"text": 11
 		},
-		"packages/layout/layouts/src/windows/adapters/keyboard_layout_install.ahk": {
-			"text": 1
-		},
 		"packages/layout/layouts/src/windows/adapters/keyboard_layout_switch.ahk": {
-			"number_constant": 5,
-			"text": 6
+			"number_constant": 5
 		},
 		"packages/layout/layouts/src/windows/engine/accented_shortcuts.ahk": {
 			"regex": 3,
@@ -7551,50 +6869,29 @@
 		"packages/layout/layouts/src/windows/engine/digit_row_bindings.ahk": {
 			"text": 1
 		},
-		"packages/layout/layouts/src/windows/engine/emulation/number_row_send.ahk": {
-			"text": 4
-		},
-		"packages/layout/layouts/src/windows/engine/emulation/pause_layout_switch.ahk": {
-			"text": 4
-		},
 		"packages/layout/layouts/src/windows/engine/keylayout/catalogue.ahk": {
 			"number_constant": 1,
-			"text": 36,
+			"text": 26,
 			"word_list": 1
 		},
 		"packages/layout/layouts/src/windows/engine/keylayout/catalogue_refresh.ahk": {
 			"number_constant": 1,
-			"text": 14
+			"text": 6
 		},
 		"packages/layout/layouts/src/windows/engine/keylayout/emulation.ahk": {
 			"regex": 6,
-			"text": 15,
 			"word_list": 5
-		},
-		"packages/layout/layouts/src/windows/engine/keylayout/emulation_recents.ahk": {
-			"text": 1
 		},
 		"packages/layout/layouts/src/windows/engine/keylayout/extension.ahk": {
 			"regex": 6,
 			"text": 8
 		},
 		"packages/layout/layouts/src/windows/engine/keylayout/game_chat.ahk": {
-			"regex": 1,
-			"text": 1
-		},
-		"packages/layout/layouts/src/windows/engine/keylayout/game_chat_mode.ahk": {
-			"text": 10
+			"regex": 1
 		},
 		"packages/layout/layouts/src/windows/engine/keylayout/game_chat_vision.ahk": {
 			"regex": 2,
-			"text": 1,
 			"word_list": 1
-		},
-		"packages/layout/layouts/src/windows/engine/keylayout/game_chat_vision_loop.ahk": {
-			"text": 9
-		},
-		"packages/layout/layouts/src/windows/engine/keylayout/game_keys.ahk": {
-			"text": 8
 		},
 		"packages/layout/layouts/src/windows/engine/keylayout/parser.ahk": {
 			"number_constant": 1,
@@ -7605,10 +6902,10 @@
 		"packages/layout/layouts/src/windows/engine/keylayout/registry.ahk": {
 			"number_constant": 2,
 			"regex": 1,
-			"text": 6
+			"text": 4
 		},
 		"packages/layout/layouts/src/windows/engine/keylayout/registry_download.ahk": {
-			"text": 3,
+			"text": 1,
 			"word_list": 1
 		},
 		"packages/layout/layouts/src/windows/engine/keylayout/source_emulation.ahk": {
@@ -7621,38 +6918,37 @@
 		"packages/layout/layouts/src/windows/engine/layout.ahk": {
 			"number_constant": 2,
 			"regex": 1,
-			"text": 6,
+			"text": 1,
 			"word_list": 1
 		},
 		"packages/layout/layouts/src/windows/engine/registry/altgr.ahk": {
 			"regex": 1,
-			"text": 6,
+			"text": 3,
 			"word_list": 1
 		},
 		"packages/layout/layouts/src/windows/engine/registry/emulation_hotkeys.ahk": {
-			"text": 8
+			"text": 1
 		},
 		"packages/layout/layouts/src/windows/engine/registry/ergopti.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 3,
 			"word_list": 1
 		},
 		"packages/layout/layouts/src/windows/engine/registry/poll_helper.ahk": {
 			"number_constant": 2,
-			"text": 8
+			"text": 3
 		},
 		"packages/layout/layouts/src/windows/engine/registry/shift_caps.ahk": {
 			"regex": 1,
-			"text": 21,
+			"text": 3,
 			"word_list": 1
 		},
 		"packages/layout/layouts/src/windows/engine/registry/watch.ahk": {
 			"number_constant": 3,
-			"text": 8
+			"text": 2
 		},
 		"packages/layout/layouts/src/windows/engine/shortcut_layout.ahk": {
-			"text": 6
+			"text": 1
 		},
 		"packages/services/ai/src/linux/engine/agent/connectors.lua": {
 			"number_constant": 4,
@@ -7935,12 +7231,12 @@
 			"text": 1
 		},
 		"packages/services/ai/src/windows/adapters/automation.ahk": {
-			"text": 3
+			"text": 1
 		},
 		"packages/services/ai/src/windows/adapters/nav_event_owner.ahk": {
 			"number_constant": 4,
 			"regex": 6,
-			"text": 97,
+			"text": 89,
 			"word_list": 7
 		},
 		"packages/services/ai/src/windows/data/api_url_template.ahk": {
@@ -7985,7 +7281,7 @@
 		"packages/services/ai/src/windows/engine/agent/action.ahk": {
 			"number_constant": 3,
 			"regex": 2,
-			"text": 60,
+			"text": 7,
 			"word_list": 2
 		},
 		"packages/services/ai/src/windows/engine/agent/agent.ahk": {
@@ -7995,11 +7291,11 @@
 		},
 		"packages/services/ai/src/windows/engine/agent/connectors.ahk": {
 			"number_constant": 6,
-			"text": 5
+			"text": 1
 		},
 		"packages/services/ai/src/windows/engine/api/common.ahk": {
 			"regex": 9,
-			"text": 16,
+			"text": 10,
 			"word_list": 1
 		},
 		"packages/services/ai/src/windows/engine/api/option_validation.ahk": {
@@ -8009,7 +7305,7 @@
 		},
 		"packages/services/ai/src/windows/engine/api/parser.ahk": {
 			"regex": 54,
-			"text": 9
+			"text": 1
 		},
 		"packages/services/ai/src/windows/engine/api/parser_overlap.ahk": {
 			"regex": 5
@@ -8017,7 +7313,7 @@
 		"packages/services/ai/src/windows/engine/api/remote.ahk": {
 			"number_constant": 10,
 			"regex": 19,
-			"text": 73,
+			"text": 18,
 			"word_list": 1
 		},
 		"packages/services/ai/src/windows/engine/api/remote_formats.ahk": {
@@ -8033,60 +7329,54 @@
 			"text": 22,
 			"word_list": 1
 		},
-		"packages/services/ai/src/windows/engine/api/token_crypto.ahk": {
-			"text": 3
-		},
 		"packages/services/ai/src/windows/engine/api/token_exchange.ahk": {
 			"number_constant": 4,
 			"regex": 5,
-			"text": 36
+			"text": 28
 		},
 		"packages/services/ai/src/windows/engine/api_ollama/init.ahk": {
 			"number_constant": 6,
-			"text": 7,
+			"text": 1,
 			"word_list": 1
 		},
 		"packages/services/ai/src/windows/engine/api_ollama/ollama_http.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 21
+			"text": 13
 		},
 		"packages/services/ai/src/windows/engine/api_ollama/ollama_payload.ahk": {
-			"regex": 1,
-			"text": 2
+			"regex": 1
 		},
 		"packages/services/ai/src/windows/engine/api_ollama/ollama_streaming.ahk": {
 			"regex": 4,
-			"text": 34
+			"text": 14
 		},
 		"packages/services/ai/src/windows/engine/api_ollama/ollama_warmup.ahk": {
-			"text": 14
+			"text": 2
 		},
 		"packages/services/ai/src/windows/engine/bridge.ahk": {
 			"number_constant": 1,
-			"text": 58,
+			"text": 34,
 			"word_list": 4
 		},
 		"packages/services/ai/src/windows/engine/defaults.ahk": {
 			"regex": 6,
-			"text": 4,
+			"text": 1,
 			"word_list": 1
 		},
 		"packages/services/ai/src/windows/engine/local_servers/local_servers.ahk": {
 			"regex": 3,
-			"text": 5,
+			"text": 2,
 			"word_list": 4
 		},
 		"packages/services/ai/src/windows/engine/local_servers/models.ahk": {
-			"regex": 1,
-			"text": 1
+			"regex": 1
 		},
 		"packages/services/ai/src/windows/engine/local_servers/port_scan.ahk": {
-			"text": 12
+			"text": 4
 		},
 		"packages/services/ai/src/windows/engine/ollama/deps_checker.ahk": {
-			"number_constant": 1,
-			"text": 10
+			"number_constant": 1
 		},
 		"packages/services/ai/src/windows/engine/ollama/install_errors.ahk": {
 			"regex": 3
@@ -8096,25 +7386,24 @@
 			"word_list": 1
 		},
 		"packages/services/ai/src/windows/engine/ollama/local_model_offer.ahk": {
-			"text": 2
+			"text": 1
 		},
 		"packages/services/ai/src/windows/engine/ollama/managed_bootstrap.ahk": {
 			"number_constant": 4,
 			"regex": 7,
-			"text": 36,
+			"text": 10,
 			"word_list": 5
 		},
 		"packages/services/ai/src/windows/engine/ollama/runtime_owner.ahk": {
 			"regex": 12,
-			"text": 1,
 			"word_list": 8
 		},
 		"packages/services/ai/src/windows/engine/ollama/runtime_uninstall.ahk": {
-			"text": 15,
+			"text": 2,
 			"word_list": 1
 		},
 		"packages/services/ai/src/windows/engine/ollama/webview.ahk": {
-			"text": 8
+			"text": 3
 		},
 		"packages/services/ai/src/windows/engine/prediction/engine.ahk": {
 			"text": 1
@@ -8122,10 +7411,10 @@
 		"packages/services/ai/src/windows/engine/prediction/exec.ahk": {
 			"number_constant": 1,
 			"regex": 6,
-			"text": 44
+			"text": 4
 		},
 		"packages/services/ai/src/windows/engine/prediction/live.ahk": {
-			"text": 5
+			"text": 3
 		},
 		"packages/services/ai/src/windows/engine/prediction/ports.ahk": {
 			"word_list": 1
@@ -8136,8 +7425,7 @@
 			"text": 7
 		},
 		"packages/services/ai/src/windows/engine/prediction/request_latency.ahk": {
-			"regex": 4,
-			"text": 1
+			"regex": 4
 		},
 		"packages/services/ai/src/windows/engine/prediction/rewrite.ahk": {
 			"number_constant": 3
@@ -8146,15 +7434,9 @@
 			"number_constant": 3,
 			"regex": 3
 		},
-		"packages/services/ai/src/windows/engine/prediction/tone_action.ahk": {
-			"text": 18
-		},
 		"packages/services/ai/src/windows/engine/prediction/translate.ahk": {
 			"regex": 2,
 			"word_list": 1
-		},
-		"packages/services/ai/src/windows/engine/prediction/translate_action.ahk": {
-			"text": 14
 		},
 		"packages/services/ai/src/windows/engine/prediction/vision.ahk": {
 			"number_constant": 1,
@@ -8163,27 +7445,22 @@
 			"word_list": 1
 		},
 		"packages/services/ai/src/windows/engine/prediction/vision_action.ahk": {
-			"text": 33
+			"text": 4
 		},
 		"packages/services/ai/src/windows/engine/settings/models.ahk": {
 			"number_constant": 1,
-			"regex": 6,
-			"text": 2
+			"regex": 6
 		},
 		"packages/services/ai/src/windows/engine/settings/profiles.ahk": {
 			"regex": 4,
-			"text": 2,
 			"word_list": 1
 		},
 		"packages/services/ai/src/windows/graph.ahk": {
 			"text": 1
 		},
-		"packages/services/ai/src/windows/graph_off.ahk": {
-			"text": 2
-		},
 		"packages/services/ai/src/windows/off_variant.ahk": {
 			"number_constant": 3,
-			"text": 12
+			"text": 3
 		},
 		"packages/services/clipboard/src/linux/adapters/clipboard.lua": {
 			"number_constant": 7,
@@ -8218,11 +7495,11 @@
 		"packages/services/clipboard/src/windows/adapters/clipboard.ahk": {
 			"number_constant": 4,
 			"regex": 1,
-			"text": 17
+			"text": 10
 		},
 		"packages/services/clipboard/src/windows/adapters/editor_replace.ahk": {
 			"number_constant": 1,
-			"text": 9,
+			"text": 5,
 			"word_list": 1
 		},
 		"packages/services/i18n/src/linux/i18n.lua": {
@@ -8235,11 +7512,11 @@
 			"word_list": 1
 		},
 		"packages/services/i18n/src/windows/i18n.ahk": {
-			"text": 14
+			"text": 1
 		},
 		"packages/services/i18n/src/windows/locale.ahk": {
 			"regex": 2,
-			"text": 10
+			"text": 1
 		},
 		"packages/services/metrics/src/linux/adapters/wpm_surface.lua": {
 			"number_constant": 3
@@ -8461,31 +7738,21 @@
 		"packages/services/metrics/src/windows/adapters/left_files.ahk": {
 			"number_constant": 1
 		},
-		"packages/services/metrics/src/windows/adapters/transfer_files.ahk": {
-			"text": 2
-		},
 		"packages/services/metrics/src/windows/engine/apps/categories.ahk": {
 			"number_constant": 3,
-			"text": 15,
+			"text": 4,
 			"word_list": 1
-		},
-		"packages/services/metrics/src/windows/engine/apps/category_edits.ahk": {
-			"text": 3
 		},
 		"packages/services/metrics/src/windows/engine/apps/category_store.ahk": {
 			"regex": 1
 		},
-		"packages/services/metrics/src/windows/engine/apps/editor.ahk": {
-			"text": 6
-		},
 		"packages/services/metrics/src/windows/engine/capture/av_state.ahk": {
 			"number_constant": 5,
-			"text": 7,
+			"text": 2,
 			"word_list": 1
 		},
 		"packages/services/metrics/src/windows/engine/capture/clipboard.ahk": {
-			"number_constant": 5,
-			"text": 4
+			"number_constant": 5
 		},
 		"packages/services/metrics/src/windows/engine/capture/device.ahk": {
 			"regex": 2
@@ -8493,16 +7760,14 @@
 		"packages/services/metrics/src/windows/engine/capture/hook.ahk": {
 			"number_constant": 4,
 			"regex": 1,
-			"text": 13,
+			"text": 1,
 			"word_list": 1
 		},
 		"packages/services/metrics/src/windows/engine/capture/mouse.ahk": {
-			"number_constant": 6,
-			"text": 1
+			"number_constant": 6
 		},
 		"packages/services/metrics/src/windows/engine/capture/password.ahk": {
-			"number_constant": 1,
-			"text": 9
+			"number_constant": 1
 		},
 		"packages/services/metrics/src/windows/engine/capture/sensors.ahk": {
 			"number_constant": 3
@@ -8510,34 +7775,28 @@
 		"packages/services/metrics/src/windows/engine/constants.ahk": {
 			"number_constant": 9
 		},
-		"packages/services/metrics/src/windows/engine/context_owner.ahk": {
-			"text": 4
-		},
 		"packages/services/metrics/src/windows/engine/ergonomics.ahk": {
 			"number_constant": 9
 		},
 		"packages/services/metrics/src/windows/engine/filters.ahk": {
 			"number_constant": 4,
-			"text": 22,
+			"text": 7,
 			"word_list": 1
 		},
 		"packages/services/metrics/src/windows/engine/journal/event_id.ahk": {
 			"regex": 3
 		},
-		"packages/services/metrics/src/windows/engine/journal/hotstring_log.ahk": {
-			"text": 2
-		},
 		"packages/services/metrics/src/windows/engine/journal/hotstring_units.ahk": {
 			"number_constant": 1,
 			"regex": 1,
-			"text": 20,
+			"text": 19,
 			"word_list": 1
 		},
 		"packages/services/metrics/src/windows/engine/journal/ingest.ahk": {
-			"text": 8
+			"text": 5
 		},
 		"packages/services/metrics/src/windows/engine/journal/journal.ahk": {
-			"text": 3,
+			"text": 2,
 			"word_list": 1
 		},
 		"packages/services/metrics/src/windows/engine/journal/ledger_version.ahk": {
@@ -8545,12 +7804,12 @@
 			"text": 2
 		},
 		"packages/services/metrics/src/windows/engine/journal/maintenance.ahk": {
-			"text": 9
+			"text": 1
 		},
 		"packages/services/metrics/src/windows/engine/journal/prefetch.ahk": {
 			"number_constant": 14,
 			"regex": 5,
-			"text": 78
+			"text": 55
 		},
 		"packages/services/metrics/src/windows/engine/journal/prefetch_seed.ahk": {
 			"regex": 1,
@@ -8558,27 +7817,23 @@
 		},
 		"packages/services/metrics/src/windows/engine/journal/purge_receipts.ahk": {
 			"regex": 1,
-			"text": 4
+			"text": 2
 		},
 		"packages/services/metrics/src/windows/engine/journal/rollover.ahk": {
 			"regex": 1,
-			"text": 3,
 			"word_list": 3
-		},
-		"packages/services/metrics/src/windows/engine/journal/set_aside.ahk": {
-			"text": 2
 		},
 		"packages/services/metrics/src/windows/engine/journal/sql.ahk": {
 			"text": 1,
 			"word_list": 2
 		},
 		"packages/services/metrics/src/windows/engine/journal/sql_append.ahk": {
-			"text": 3
+			"text": 2
 		},
 		"packages/services/metrics/src/windows/engine/keystats.ahk": {
 			"number_constant": 2,
 			"regex": 1,
-			"text": 36
+			"text": 17
 		},
 		"packages/services/metrics/src/windows/engine/local_time.ahk": {
 			"regex": 1,
@@ -8586,7 +7841,7 @@
 		},
 		"packages/services/metrics/src/windows/engine/perf/hotpath_profiler.ahk": {
 			"number_constant": 3,
-			"text": 16
+			"text": 1
 		},
 		"packages/services/metrics/src/windows/engine/perf/phase_stats.ahk": {
 			"text": 2
@@ -8594,17 +7849,16 @@
 		"packages/services/metrics/src/windows/engine/privacy/ledger_purge.ahk": {
 			"number_constant": 1,
 			"regex": 5,
-			"text": 5
+			"text": 1
 		},
 		"packages/services/metrics/src/windows/engine/privacy/text_cipher.ahk": {
 			"number_constant": 3,
-			"regex": 1,
-			"text": 6
+			"regex": 1
 		},
 		"packages/services/metrics/src/windows/engine/privacy/text_migration.ahk": {
 			"number_constant": 6,
 			"regex": 3,
-			"text": 29,
+			"text": 19,
 			"word_list": 1
 		},
 		"packages/services/metrics/src/windows/engine/privacy/text_migration_sql.ahk": {
@@ -8612,32 +7866,25 @@
 		},
 		"packages/services/metrics/src/windows/engine/privacy/trigger_roi.ahk": {
 			"number_constant": 8,
-			"text": 3
+			"text": 2
 		},
 		"packages/services/metrics/src/windows/engine/privacy/vault.ahk": {
-			"regex": 11,
-			"text": 13
-		},
-		"packages/services/metrics/src/windows/engine/privacy/vault_keeper.ahk": {
-			"text": 2
+			"regex": 11
 		},
 		"packages/services/metrics/src/windows/engine/reader/cache.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 64
+			"text": 53
 		},
 		"packages/services/metrics/src/windows/engine/reader/db.ahk": {
 			"number_constant": 5,
 			"regex": 6,
-			"text": 267,
+			"text": 214,
 			"word_list": 3
-		},
-		"packages/services/metrics/src/windows/engine/reader/frames.ahk": {
-			"text": 2
 		},
 		"packages/services/metrics/src/windows/engine/reader/manifest.ahk": {
 			"regex": 3,
-			"text": 37,
+			"text": 33,
 			"word_list": 1
 		},
 		"packages/services/metrics/src/windows/engine/reader/manifest_json.ahk": {
@@ -8656,22 +7903,19 @@
 		"packages/services/metrics/src/windows/engine/reader/rebuild.ahk": {
 			"number_constant": 3,
 			"regex": 1,
-			"text": 57,
+			"text": 45,
 			"word_list": 1
 		},
 		"packages/services/metrics/src/windows/engine/system/event_owner.ahk": {
 			"number_constant": 1
 		},
-		"packages/services/metrics/src/windows/engine/system/events.ahk": {
-			"text": 1
-		},
 		"packages/services/metrics/src/windows/engine/system/network.ahk": {
 			"number_constant": 6,
-			"text": 6,
+			"text": 1,
 			"word_list": 1
 		},
 		"packages/services/metrics/src/windows/engine/system/shutdown.ahk": {
-			"text": 4
+			"text": 3
 		},
 		"packages/services/metrics/src/windows/engine/system/watchers.ahk": {
 			"number_constant": 14,
@@ -8680,21 +7924,15 @@
 		"packages/services/metrics/src/windows/engine/system/window_topology.ahk": {
 			"number_constant": 7
 		},
-		"packages/services/metrics/src/windows/engine/transfer/backup.ahk": {
-			"text": 5
-		},
 		"packages/services/metrics/src/windows/engine/transfer/transfer.ahk": {
 			"number_constant": 1,
 			"regex": 2,
-			"text": 8
-		},
-		"packages/services/metrics/src/windows/engine/view/ui.ahk": {
-			"text": 10
+			"text": 2
 		},
 		"packages/services/metrics/src/windows/engine/view/webview.ahk": {
 			"number_constant": 9,
 			"regex": 4,
-			"text": 71
+			"text": 16
 		},
 		"packages/services/metrics/src/windows/engine/walker/events.ahk": {
 			"regex": 2,
@@ -8776,24 +8014,23 @@
 		"packages/services/updater/src/windows/engine/asset_signature.ahk": {
 			"number_constant": 3,
 			"regex": 5,
-			"text": 28,
+			"text": 12,
 			"word_list": 1
 		},
 		"packages/services/updater/src/windows/engine/changelog.ahk": {
-			"text": 23
+			"text": 2
 		},
 		"packages/services/updater/src/windows/engine/channels.ahk": {
 			"regex": 4
 		},
 		"packages/services/updater/src/windows/engine/config_backup.ahk": {
 			"number_constant": 1,
-			"regex": 7,
-			"text": 9
+			"regex": 7
 		},
 		"packages/services/updater/src/windows/engine/core.ahk": {
 			"number_constant": 9,
 			"regex": 29,
-			"text": 134,
+			"text": 41,
 			"word_list": 1
 		},
 		"packages/services/updater/src/windows/engine/minimum_system.ahk": {
@@ -8801,7 +8038,6 @@
 			"text": 1
 		},
 		"packages/services/updater/src/windows/engine/release_install.ahk": {
-			"text": 18,
 			"word_list": 2
 		},
 		"packages/services/updater/src/windows/engine/schedule.ahk": {
@@ -8811,7 +8047,7 @@
 		"packages/services/updater/src/windows/engine/self_update.ahk": {
 			"number_constant": 27,
 			"regex": 7,
-			"text": 121,
+			"text": 34,
 			"word_list": 4
 		}
 	}
