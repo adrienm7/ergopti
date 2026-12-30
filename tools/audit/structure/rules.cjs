@@ -360,20 +360,20 @@ function mapShared(rest) {
 		if (segment === 'domain') return place('core/text', 'data', ['domain', ...tail]);
 		return rest; // core/ports and core/features.json keep their place
 	}
-	if (root === 'keymap') return place('layouts', 'data', [segment]);
+	if (root === 'keymap') return place('layouts', 'data', parts.slice(1));
 	if (root === 'tap_hold') return place('tap_hold', 'data', parts.slice(1));
 	if (root === 'ahk')
 		return segment === 'tap_hold'
 			? place('tap_hold', 'engine', tail)
-			: place('settings', 'engine', [segment]);
-	if (root === 'assets') return place('tray', 'data', [segment]);
+			: place('settings', 'engine', parts.slice(1));
+	if (root === 'assets') return place('tray', 'data', parts.slice(1));
 	if (root === 'python')
 		return place(/^network_proxy/.test(segment) ? 'core/network' : 'ai', 'adapters', [
 			'python',
-			segment
+			...parts.slice(1)
 		]);
 	if (root === 'go') return place('core/network', 'native', ['go', ...parts.slice(1)]);
-	if (root === 'native') return place('core/network', 'native', parts.slice(2));
+	if (root === 'native') return place('core/network', 'native', isFile ? [segment] : tail);
 	// _shared/ui/ is the webview document root: hosts build _shared/ui/<page>
 	// at runtime, pages import ../dom_utils.js, and the WebViews are allowed
 	// to read that one tree. It keeps its place (decided by the coordinator on

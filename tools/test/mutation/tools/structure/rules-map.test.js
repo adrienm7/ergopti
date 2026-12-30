@@ -319,3 +319,12 @@ stays('the shared pages and what no table knows keep their place', [
 	'_shared/core/zzz.json',
 	'_shared/zzz/x'
 ]);
+
+moves('a shared file in a folder of its own keeps that folder and its name', {
+	'_shared/keymap/a/b.json': '_shared/layouts/data/a/b.json',
+	'_shared/assets/a/icon.png': '_shared/tray/data/a/icon.png',
+	'_shared/ahk/a/b.ahk': '_shared/settings/engine/a/b.ahk',
+	'_shared/python/a/b.py': '_shared/ai/adapters/python/a/b.py',
+	'_shared/python/network_proxy/b.py': '_shared/core/network/adapters/python/network_proxy/b.py',
+	'_shared/native/x.c': '_shared/core/network/native/x.c'
+});
