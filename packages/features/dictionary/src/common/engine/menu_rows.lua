@@ -19,6 +19,20 @@ local LabelValue = require("core.i18n.engine.label_value")
 
 local M = {}
 
+-- What a menu's context gives its renderer, that this group completes with its own.
+local RENDERED = { "feature_rows", "commands", "state_getters" }
+
+--- Gives a renderer's context tables of its own, so that what the group adds is never seen by the rest of the menu.
+--- @param render_ctx table The group's context, filled in place.
+--- @param ctx table The context of the whole menu.
+function M.own_tables(render_ctx, ctx)
+	for _, field in ipairs(RENDERED) do
+		local own = {}
+		for key, value in pairs(ctx[field] or {}) do own[key] = value end
+		render_ctx[field] = own
+	end
+end
+
 --- Replaces the « {1} » slot of a translated label; a function replacement, so a
 --- « % » in an application name is never read as a pattern.
 local function fill(template, value)

@@ -62,6 +62,13 @@ local _offer = nil
 -- ===================================
 -- ===================================
 
+-- What each port the layer cannot do without is.
+local PORT_KINDS = {
+	typed_language_lists = "function", translate = "function", capture_text_owner = "function",
+	blocks_text = "function", inject = "function", caret_steps = "function", decode_toml = "function",
+	record_completion = "function", dictionary = "table", settings = "table", engine = "table", words = "table",
+}
+
 --- Initializes the layer. apply_settings() has the words follow the
 --- languages written when something needs them.
 --- @param ports table {
@@ -79,12 +86,8 @@ local _offer = nil
 function M.init(ports)
 	if _ports ~= nil then error("the dictionary layer is already initialized", 2) end
 	if type(ports) ~= "table" then error("the dictionary layer needs its ports", 2) end
-	for _, name in ipairs({ "typed_language_lists", "translate",
-		"capture_text_owner", "blocks_text", "inject", "caret_steps", "decode_toml", "record_completion" }) do
-		if type(ports[name]) ~= "function" then error("the dictionary layer needs the " .. name .. " port", 2) end
-	end
-	for _, name in ipairs({ "dictionary", "settings", "engine", "words" }) do
-		if type(ports[name]) ~= "table" then error("the dictionary layer needs the " .. name .. " port", 2) end
+	for name, kind in pairs(PORT_KINDS) do
+		if type(ports[name]) ~= kind then error("the dictionary layer needs the " .. name .. " port", 2) end
 	end
 	if type(ports.data_dir) ~= "string" or ports.data_dir == "" then error("the dictionary layer needs its data_dir", 2) end
 	if type(ports.dry_run) ~= "boolean" then error("the dictionary layer needs the dry_run flag", 2) end

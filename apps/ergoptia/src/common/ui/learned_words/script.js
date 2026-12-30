@@ -63,6 +63,12 @@
 	const WORD_TAKEN = Object.freeze(['added', 'banned']);
 	const LIMITS = Object.freeze({ short: 'shortest', long: 'longest' });
 
+	/** What the button of a row asks of its word. */
+	const ROW_BUTTONS = Object.freeze({
+		forget: 'learned_words.forget',
+		allow: 'learned_words.allow'
+	});
+
 	const post = makeHostBridge('learned_words_bridge');
 	const $ = (id) => document.getElementById(id);
 	let state = null;
@@ -100,7 +106,7 @@
 		const last = document.createElement('td');
 		const button = document.createElement('button');
 		button.type = 'button';
-		button.textContent = t(TEXT + action, { word });
+		button.textContent = t(ROW_BUTTONS[action], { word });
 		button.addEventListener('click', () => send(action, word));
 		last.append(button);
 		line.append(...cells, last);

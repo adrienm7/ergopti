@@ -49,7 +49,7 @@ npm reçoit `src/node/index.js` et les listes de mots, sans les moteurs :
 
 ## Données
 
-<!-- translates: 6de0547b4b98 -->
+<!-- translates: 4a21a881229c -->
 
 - `catalog/common/constants.toml` : les seuils de la construction, la force des corrections sur les ordinateurs et la
   façon de les compter.

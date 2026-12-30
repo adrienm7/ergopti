@@ -30,6 +30,7 @@
 const assert = require('node:assert/strict');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
+const { allOutputs } = require('../build/generators.cjs');
 const { LIST_MIN, findings, systemOf } = require('../lib/quality/system-folder-code.cjs');
 
 /** A package folder for the planted cases, from the manifest. */
@@ -138,7 +139,8 @@ runCli({
 	comment:
 		"Data and rules left in system folders (windows, macos, linux, android and ios below a src folder), per file and kind. Counts may only go down: move a list, constant, text or regex to its module's catalogue or the shared core, then npm run test:adapter-only-folders -- --shrink. A value of the system's own API says so on its line: system-api: <reason>.",
 	exemptGlobs: [],
-	exemptFiles: [BASELINE_REL],
+	// What a generator writes is typed once, in its source.
+	exemptFiles: [BASELINE_REL, ...allOutputs()],
 	count,
 	selfTest,
 	riseHint:

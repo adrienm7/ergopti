@@ -9,7 +9,7 @@ struct Subjects {
 	/// After an article that tells something only before a consonant.
 	private static let consonant = Units("+".utf16)[0]
 	/// Before what is an ending in noun_genders: « -tion ».
-	private static let ending: UInt16 = 0x2D
+	private static let ending = Units("-".utf16)[0]
 	/// What noun_subjects calls a noun whose article tells no gender, alone and in the plural.
 	private static let genderless = Units("@".utf16)
 	private static let genderlessPlural = Units("@s".utf16)
