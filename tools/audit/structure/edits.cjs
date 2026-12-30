@@ -961,9 +961,12 @@ const DERIVED_PINS = [
 			const crypto = require('node:crypto');
 			const root = path.resolve(path.dirname(builderPath), '..', '..');
 			const own = path.relative(root, builderPath).split(path.sep).join('/');
-			const dir = builder.match(/^\$sourceDir = Join-Path \$repoRoot "([^"]+)"$/m);
+			// The folder is spelled out, or read from the paths manifest by its id.
+			const dir = builder.match(
+				/^\$sourceDir = Join-Path \$repoRoot (?:"([^"]+)"|\(Get-RepoRel -Id '([^']+)' -Child '([^']+)'\))$/m
+			);
 			if (!dir) return null;
-			const sourceDir = dir[1].split('\\').join('/');
+			const sourceDir = dir[1] ? dir[1].split('\\').join('/') : repoPaths.rel(dir[2], dir[3]);
 			// Recursive, as the builder's Get-ChildItem -Recurse: a component folder
 			// (tray_icon/) is a build input like the rest.
 			const files = fs

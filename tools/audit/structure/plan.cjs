@@ -904,7 +904,8 @@ function configKeys() {
 		path.join(ROOT, 'tools/codegen/settings/codegen-config-keys.cjs'),
 		'utf8'
 	);
-	const output = (generator.match(/\bLUA_OUTPUT\s*=\s*'([^']+)'/) || [])[1];
+	const named = (generator.match(/\bLUA_OUTPUT\s*=\s*(?:[\w.]+\()?'([^']+)'/) || [])[1];
+	const output = named && require('#paths').expand(named);
 	if (!output || !fs.existsSync(path.join(ROOT, output)))
 		throw new Error(
 			`codegen-config-keys.cjs names no Lua output the index holds (${output}): the plan needs the key list`
