@@ -50,6 +50,7 @@ test('a card without its place leaves the others alone', () => {
 	context.getAggregatedData = () => (asked += 1);
 	context.drawCard('none', () => assert.fail('nothing to draw in'));
 	context.emptyCard('none', 'any');
+	context.write_map = () => assert.fail('no map to write');
 	for (const card of [
 		'renderHourWeekdayHeatmap',
 		'renderActivityCalendar',
@@ -100,9 +101,11 @@ test('the maps count characters until another choice, the year shown from its en
 	context.draw_week_hours = (_, words) => words(5);
 	context.renderActivityCalendar();
 	assert.equal(map.drawing, `5 ${U}col_chars`);
+	const pressed = () => /aria-pressed="true"[^>]*>([^<]*)</.exec(map.words.actions)?.[1];
+	assert.equal(pressed(), `${U}btn_mode_chars`);
 	assert.ok(shown[0] === elements.get('activity_calendar_container'));
 	context.renderHourWeekdayHeatmap({ rich: { hour_weekday: {} } });
-	assert.equal(map.drawing, `5 ${U}col_chars`);
+	assert.deepEqual([map.drawing, pressed()], [`5 ${U}col_chars`, `${U}btn_mode_chars`]);
 });
 
 test('a type leads by all its hours, each hour tinted by its share', () => {
@@ -126,8 +129,13 @@ test('a type leads by all its hours, each hour tinted by its share', () => {
 
 test('the longest session is the scale, the least one counts', () => {
 	const { context, html } = open('session_boxplot_container');
-	const sessions = (...all) => ({ apps: { Mail: { time_ms: 1, session_durations: all } } });
-	context.renderSessionBoxplots(sessions(1, 2 * MINUTE, 3 * MINUTE, 10 * MINUTE));
+	const app = (time_ms, ...all) => ({ time_ms, session_durations: all });
+	context.renderSessionBoxplots({
+		apps: {
+			Mail: app(2, 1, 2 * MINUTE, 3 * MINUTE, 10 * MINUTE),
+			Web: app(1, MINUTE, MINUTE, MINUTE, MINUTE)
+		}
+	});
 	const markup = html('session_boxplot_container');
 	assert.ok(markup.endsWith('<p class="chart-caption">0 to 10 min</p>'));
 	assert.ok(markup.includes('<li>Mail — 4 / '), 'its values are a list too');

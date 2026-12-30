@@ -1,0 +1,321 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{ergoptia.shared}/ui/hotstring_import/readers/{files,html}.js",
+				"{ergoptia.shared}/ui/hotstring_import/plan/names.js",
+				"{ergoptia.shared}/ui/hotstring_import/wizard/page.js",
+				"{ergoptia.shared}/ui/remap_import/core/settings.js",
+				"{ergoptia.shared}/ui/hotstring_palette/{search.js,search/history.js,search/text.js,page/choice.js,page/view.js}",
+				"{ergoptia.shared}/ui/home_row/model.js",
+				"{ergoptia.shared}/ui/keyboard_map/{model,view,board}.js",
+				"{ergoptia.shared}/ui/metrics_apps/{answers,charts}.js",
+				"{ergoptia.shared}/ui/metrics_typing/charts.js",
+				"{ergoptia.shared}/ui/metrics_typing/answers/answers.js",
+				"{lab}/src/common/layout_try/typing.js",
+				"{packages}/features/dictionary/src/node/index.js",
+				"{packages}/features/hotstrings/src/node/{catalog,installed_catalog}.js",
+				"{packages}/features/tap-hold/src/web/{index,keys}.js",
+				"{packages}/features/keyboard-web/src/web/index.js",
+				"{packages}/analysis/corpus/src/node/index.js",
+				"{packages}/services/i18n/src/node/index.js",
+				"{packages}/services/ai/src/common/index.js",
+				"{packages}/core/ergopti-core/src/web/index.mjs",
+				"{packages}/layout/generator/src/{node,windows}/index.js",
+				"{packages}/layout/layout-optimot/src/common/index.js"
+			],
+			"tests": [
+				"{tools.test}/test-*{import,palette,remap,home-row,keyboard-map,keyboards-use,studio-try,metrics,wpm}*.cjs",
+				"{tools.test}/ui-pages/{pages,fixes}/{metrics,hotstring_palette,import_}*.test.cjs",
+				"{tools.test}/web-layout-editor-mutation/*{home?row,keyboard?map,layout?try}*.cjs",
+				"{packages}/features/{dictionary,hotstrings,tap-hold,keyboard-web}/tests/**",
+				"{packages}/{analysis/corpus,services/i18n,services/ai,core/ergopti-core}/tests/**",
+				"{packages}/layout/{generator,layout-optimot}/tests/**"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{packages}/features/dictionary/src/node/index.js",
+			"source": "const readJson = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding reads bytes, which JSON.parse decodes as the same UTF-8 text"
+		},
+		{
+			"file": "{packages}/features/dictionary/src/node/index.js",
+			"source": "for (const key of last.length > 1 ? [last.join(' '), last[1]] : last)",
+			"original": "last.length > 1",
+			"replacement": "true",
+			"reason": "with nothing before, last holds the start of a sentence alone: its join is that sign, and last[1] is undefined, a key no context file has"
+		},
+		{
+			"file": "{packages}/features/dictionary/src/node/index.js",
+			"source": "for (const key of last.length > 1 ? [last.join(' '), last[1]] : last)",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "only the start of a sentence has a length of 1: its join is that sign, and last[1] is undefined, a key no context file has"
+		},
+		{
+			"file": "{packages}/features/hotstrings/src/node/catalog.js",
+			"source": "const NO_KEYS = Object.freeze({ maxRepeat: 1, keys: [] });",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the count is compared before a name is looked up, and no name is known here: either way the group is no key"
+		},
+		{
+			"file": "{packages}/features/hotstrings/src/node/installed_catalog.js",
+			"source": "fs.readFileSync(path.join(FOLDER, 'section_licenses.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding reads bytes, which JSON.parse decodes as the same UTF-8 text"
+		},
+		{
+			"file": "{packages}/analysis/corpus/src/node/index.js",
+			"source": "const { files } = JSON.parse(fs.readFileSync(REGISTER_PATH, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding reads bytes, which JSON.parse decodes as the same UTF-8 text"
+		},
+		{
+			"file": "{packages}/services/i18n/src/node/index.js",
+			"source": "return JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding reads bytes, which JSON.parse decodes as the same UTF-8 text"
+		},
+		{
+			"file": "{packages}/layout/generator/src/node/index.js",
+			"source": "const physicalKeys = JSON.parse(fs.readFileSync(REGISTRY, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "an empty encoding reads bytes, which JSON.parse decodes as the same UTF-8 text"
+		},
+		{
+			"file": "{packages}/core/ergopti-core/src/web/index.mjs",
+			"source": "const CAPACITY = 64; // system-api: the core's C interface writes at most this many bytes (lib.rs)",
+			"original": "64",
+			"replacement": "65",
+			"reason": "the core never writes over 24 signs and a minus (LONGEST in lib.rs): one more byte of room is never used"
+		},
+		{
+			"file": "{packages}/core/ergopti-core/src/web/index.mjs",
+			"source": "if (length < 0) throw new Error(`the shared core refused the call: ${length}`);",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "the core never answers 0: a result is a number written out, of one digit at least (sum_of in lib.rs)"
+		},
+		{
+			"file": "{packages}/core/ergopti-core/src/web/index.mjs",
+			"source": "if (length < 0) throw new Error(`the shared core refused the call: ${length}`);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "a length under 1 is a refusal or 0, which the core never answers: a result has one digit at least (sum_of in lib.rs)"
+		},
+		{
+			"file": "{lab}/src/common/layout_try/typing.js",
+			"source": "const rule = own(table, key) ? table[key] : undefined;",
+			"original": "own(table, key)",
+			"replacement": "true",
+			"reason": "what a table inherits is a function or an object without « dead »: neither is a rule, so it reads as no rule, as undefined does"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/keyboard_map/model.js",
+			"source": "const label = Object.prototype.hasOwnProperty.call(labels, row.action)",
+			"original": "Object.prototype.hasOwnProperty.call(labels, row.action)",
+			"replacement": "true",
+			"reason": "nothing an object inherits is a text, so the label is refused by the next line, as null is"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/keyboard_map/view.js",
+			"source": "count.set(id, (count.get(id) || 0) + 1);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every count is one more: they only serve to sort, and their order is the same"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/keyboard_map/view.js",
+			"source": "count.set(id, (count.get(id) || 0) + 1);",
+			"original": "1",
+			"replacement": "2",
+			"reason": "every count is doubled: they only serve to sort, and their order is the same"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/hotstring_palette/search/text.js",
+			"source": "for (var index = 0; index < lower.length; index += 1) {",
+			"original": "<",
+			"replacement": "<=",
+			"reason": "one more turn reads the character after the last, which is empty and no ligature: it adds nothing"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/hotstring_palette/page/view.js",
+			"source": "var row = id ? el(id) : null;",
+			"original": "id",
+			"replacement": "true",
+			"reason": "pointAt() gets null for no result, and no element of the page has the id « null »: the row is null all the same"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "parseInt(document.getElementById('pause_threshold')?.value ?? '5000', 10) || 5000;",
+			"original": "'5000'",
+			"replacement": "''",
+			"reason": "day_precision(): an empty text reads as no number, which the end of the line turns into 5000"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "const accuracy = Math.max(0, Math.min(100, ((total - errors) / total) * 100));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "an accuracy under 20 is answered as null, so a floor of 1 is never seen"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "const accuracy = Math.max(0, Math.min(100, ((total - errors) / total) * 100));",
+			"original": "100",
+			"replacement": "101",
+			"occurrence": 1,
+			"reason": "the errors of a day are a count, never negative: the accuracy is 100 at most without this ceiling"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "parseInt(document.getElementById('pause_threshold')?.value ?? '5000', 10) || 5000",
+			"original": "'5000'",
+			"replacement": "''",
+			"occurrence": 1,
+			"reason": "the hourly charts: an empty text reads as no number, which the end of the line turns into 5000"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "parseInt(document.getElementById('pause_threshold')?.value ?? '5000', 10) || 5000",
+			"original": "'5000'",
+			"replacement": "''",
+			"occurrence": 2,
+			"reason": "the charts of five minutes: an empty text reads as no number, which the end of the line turns into 5000"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "prec_pts.push({ x: date_obj, y: Math.max(0, Math.min(100, acc)) });",
+			"original": "100",
+			"replacement": "101",
+			"occurrence": 1,
+			"reason": "the hourly charts: the errors of an hour are a count, never negative, so its accuracy is 100 at most without this ceiling"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "prec_pts.push({ x: date_obj, y: Math.max(0, Math.min(100, acc)) });",
+			"original": "100",
+			"replacement": "101",
+			"occurrence": 2,
+			"reason": "the charts of five minutes: the errors of a slot are a count, never negative, so its accuracy is 100 at most without this ceiling"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/charts.js",
+			"source": "if (app_state.today_live_data) {",
+			"original": "app_state.today_live_data",
+			"replacement": "true",
+			"reason": "without live data the day adds the applications of nothing (« app_data_map || {} »), so the week is the same"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/answers/answers.js",
+			"source": "new Date(hour * 3600000)",
+			"original": "3600000",
+			"replacement": "3600001",
+			"reason": "at most 23 milliseconds later, the same hour is written"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/answers/answers.js",
+			"source": "title: answer_text('rhythm', { hour: name(best.hour), next: name((best.hour + 1) % 24) }),",
+			"original": "24",
+			"replacement": "25",
+			"reason": "only 23 + 1 differs: hour 24 is midnight of the next day, written as hour 0 is"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/answers/answers.js",
+			"source": "day.chars > 0 ? (day[`${source}_chars`] / day.chars) * 100 : null",
+			"original": "day.chars > 0",
+			"replacement": "true",
+			"reason": "a share of no character is no finite number, and answer_days() leaves those out as it does null"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_typing/answers/answers.js",
+			"source": "day.chars > 0 ? (day[`${source}_chars`] / day.chars) * 100 : null",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a share of 0 character is no finite number, and answer_days() leaves those out as it does null"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/answers.js",
+			"source": "next: hourName((best.hour + 1) % 24)",
+			"original": "24",
+			"replacement": "25",
+			"reason": "only 23 + 1 differs: hour 24 is midnight of the next day, written as hour 0 is"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "if (value > 0) values[parts.place(name)] += value;",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "a value of 0 adds nothing to the part it falls in"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "totals[app] = (totals[app] || 0) + ms;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every total is one millisecond more: gatherParts() only ranks them, and their order is the same"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "if (lead) leaders[lead[0]] = (leaders[lead[0]] || 0) + lead[1];",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "every total is one more: they only rank the types, and their order is the same"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "if (column === 0) marks += map_label(0, y + HIGH - 6, label);",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the label of a row is written once either way, at the same place: only its turn among the marks, which do not overlap, changes"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "cell('app-name-cell', '').innerHTML =",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the same statement replaces the whole content of the cell"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "const type = cell('app-cat-cell', '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "the next line replaces the whole content of the cell"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "pairs.forEach((pair) => totals.set(pair[end], (totals.get(pair[end]) || 0) + pair.count));",
+			"original": "0",
+			"replacement": "1",
+			"reason": "every total is one more: they only rank the applications of a side, and their order is the same"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "writeRows('compare-rows', [], 1, 'ui_apps.empty_comparator');",
+			"original": "1",
+			"replacement": "2",
+			"reason": "the number of text columns of a table without a row"
+		},
+		{
+			"file": "{ergoptia.shared}/ui/metrics_apps/charts.js",
+			"source": "'ui_apps.empty_comparator'",
+			"original": "'ui_apps.empty_comparator'",
+			"replacement": "''",
+			"reason": "the sentence of an empty table, given with the six lines of COMPARED: it is never read"
+		}
+	]
+}
