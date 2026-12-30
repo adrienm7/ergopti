@@ -1271,8 +1271,6 @@ ParseTomlGroupConfig(CategoryName, FilePath := "") {
 							continue
 					}
 					Line := Trim(TOML_StripInlineComment(Line), " `t")
-					if (Line == "")
-							continue
 					if (SubStr(Line, 1, 2) == "[[") {
 							; Settings may follow the hotstrings, as the personal editor writes them.
 							; A bundled file has none there, and its thousands of lines are not read.
@@ -1383,8 +1381,6 @@ ReadTomlSectionsOrder(CategoryName, FilePath := "") {
 						continue
 				}
 				Line := Trim(TOML_StripInlineComment(Line), " `t")
-				if (Line == "")
-						continue
 				if (Line == "[_meta]") {
 						InMeta := true
 						continue

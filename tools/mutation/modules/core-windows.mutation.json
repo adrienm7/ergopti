@@ -1149,27 +1149,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
-			"original": "OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle\n\t\t\t\t\t|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
-			"replacement": "(false)",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
-			"original": "OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle\n\t\t\t|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
-			"replacement": "(false)",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "if Size",
 			"original": "Size",
 			"replacement": "(true)",
@@ -1203,22 +1182,6 @@
 			"replacement": "true",
 			"reason": "In FSRead: FileOpen of AutoHotkey v2 answers a file object or raises, so the refusal above this line is never taken.",
 			"occurrence": 2
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "In FSConfigReadUtf8Exact: it follows the comparison of each static with the function it was set to, which a script cannot replace, so it is never taken.",
-			"occurrence": 70
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "In FSConfigReadUtf8Exact: it follows the comparison of each static with the function it was set to, which a script cannot replace, so it is never taken.",
-			"occurrence": 73
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -1288,13 +1251,6 @@
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "|| DeleteWith != _FSDeleteWith || Exists != FSStrictExists",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
 			"original": "||",
 			"replacement": "&&",
 			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
@@ -3084,13 +3040,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "if DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot",
-			"original": "DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot\n\t\t\t|| CompareOwner != _ConfigTomlSnapshotEqual",
-			"replacement": "(false)",
-			"reason": "The name of a function cannot be assigned: both sides are always the same object."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
 			"source": "if IsObject(Value) {",
 			"original": "IsObject(Value)",
 			"replacement": "(true)",
@@ -3111,13 +3060,6 @@
 			"reason": "No namespace has an empty name."
 		},
 		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "|| CompareOwner != _ConfigTomlSnapshotEqual",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The name of a function cannot be assigned: both sides are always the same object."
-		},
-		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "Descendants := false",
 			"original": "Descendants := false",
@@ -3130,13 +3072,6 @@
 			"original": "false",
 			"replacement": "true",
 			"reason": "A table that no written member covers is refused before this point, so the value is always read after being set."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "HeaderSource .= \"`n\"",
-			"original": "\"`n\"",
-			"replacement": "\"\"",
-			"reason": "Only the last record of a file may lack its line break, and nothing is added after it; an empty line changes no answer."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
@@ -3287,13 +3222,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "else if !(Segment == Segments[Index])",
-			"original": "!(Segment == Segments[Index])",
-			"replacement": "(false)",
-			"reason": "The two paths were found equal over that length a few lines above."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "global _TOML_DocumentSlowSteps := 0",
 			"original": "0",
 			"replacement": "1",
@@ -3347,13 +3275,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "A record of the user stands there before any new section, and adding an empty text adds nothing."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if HeaderSource != \"\" && !TOML_EndsWithLineBreak(HeaderSource)",
-			"original": "!=",
-			"replacement": "=",
-			"reason": "Only the last record of a file may lack its line break, and nothing is added after it; an empty line changes no answer."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
@@ -3448,13 +3369,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "Of the « return false » of the file, the one after « Segment == Segments[Index] » cannot run: a path under a member starts with all its segments, which the lines above have just compared. The others, spelled the same, are killed."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "throw ValueError(\"The canonical TOML candidate changed a foreign table array\")",
 			"original": "\"The canonical TOML candidate changed a foreign table array\"",
 			"replacement": "\"\"",
@@ -3543,13 +3457,6 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical turns on with an empty argument as it does with \"On\"."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "if !Sections.Has(Section)",
-			"original": "!Sections.Has(Section)",
-			"replacement": "(false)",
-			"reason": "The header of the section made it already."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",

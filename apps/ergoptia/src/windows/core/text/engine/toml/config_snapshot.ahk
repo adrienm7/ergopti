@@ -361,9 +361,6 @@ ConfigTomlReadSnapshot(Path) {
 		if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 			throw Error("The native configuration snapshot callable was replaced")
 	Key := _ConfigWriteLeaseKey(Path)
-	if DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot
-			|| CompareOwner != _ConfigTomlSnapshotEqual
-		throw Error("The native configuration snapshot producer was replaced")
 	if Generations.Has(Key) {
 		Generation := Generations[Key], Previous := Generation.snapshot
 		; Native publication retains one private admitted generation even if the

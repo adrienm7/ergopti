@@ -1039,36 +1039,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
-			"original": "OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle\n\t\t\t\t\t|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
-			"replacement": "(false)",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
-			"original": "OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle\n\t\t\t|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
-			"replacement": "(false)",
-			"reason": "The name of a function is a constant and the static beside it never changes: both sides of every comparison here are the same object, so each of them is false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "Before the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "if OriginalRead != FSReadUtf8Exact || HandleRead != _FSReadUtf8ExactHandle",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "After the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
 			"source": "if Size",
 			"original": "Size",
 			"replacement": "(true)",
@@ -1094,22 +1064,6 @@
 			"original": "0",
 			"replacement": "1",
 			"reason": "The limit is only read when the reading is bounded, which false says it is not."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "In FSConfigReadUtf8Exact: it follows the comparison of each static with the function it was set to, which a script cannot replace, so it is never taken.",
-			"occurrence": 70
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"reason": "In FSConfigReadUtf8Exact: it follows the comparison of each static with the function it was set to, which a script cannot replace, so it is never taken.",
-			"occurrence": 73
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -1217,54 +1171,6 @@
 			"replacement": "&&",
 			"occurrence": 4,
 			"reason": "DeleteWith with Exists, after the admission: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "HandleRead with Enter, before the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 2,
-			"reason": "Enter with Bind, before the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 3,
-			"reason": "Bind with Leave, before the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 4,
-			"reason": "HandleRead with Enter, after the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 5,
-			"reason": "Enter with Bind, after the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
-			"source": "|| Enter != FileReadActivityEnter || Bind != FileReadActivityBind || Leave != FileReadActivityLeave",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 6,
-			"reason": "Bind with Leave, after the opening: a function name is a constant and its static copy never changes, so both comparisons joined here are always false."
 		},
 		{
 			"file": "{ergoptia.windows}/core/fs/adapters/file_system.ahk",
@@ -2565,20 +2471,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "Failed := true",
-			"original": "Failed := true",
-			"replacement": "",
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "Failed := true",
-			"original": "true",
-			"replacement": "false",
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
 			"source": "Keys.CaseSense := \"On\"",
 			"original": "Keys.CaseSense := \"On\"",
 			"replacement": "",
@@ -2604,38 +2496,6 @@
 			"original": "\"On\"",
 			"replacement": "\"\"",
 			"reason": "Critical turns on with an empty argument as it does with \"On\"."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "RejectedOverrides += 1",
-			"original": "+=",
-			"replacement": "-=",
-			"occurrence": 2,
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "RejectedOverrides += 1",
-			"original": "+=",
-			"replacement": "-=",
-			"occurrence": 3,
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "RejectedOverrides += 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 2,
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "RejectedOverrides += 1",
-			"original": "1",
-			"replacement": "2",
-			"occurrence": 3,
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
@@ -2703,20 +2563,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "if (Node.Has(Key) and (Node[Key] is Map) != (Value is Map)) {",
-			"original": "(Node.Has(Key) and (Node[Key] is Map) != (Value is Map))",
-			"replacement": "(false)",
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "if Failed {",
-			"original": "Failed",
-			"replacement": "(false)",
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
 			"source": "if Rest == \"\"",
 			"original": "Rest == \"\"",
 			"replacement": "(false)",
@@ -2743,56 +2589,6 @@
 			"original": "true",
 			"replacement": "false",
 			"reason": "An underscore has no capital, so the search finds the same two of them with or without case."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "return true",
-			"original": "true",
-			"replacement": "false",
-			"occurrence": 7,
-			"reason": "The values an enumeration lists are texts and numbers, and both answered above."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "try LoggerError(\"TomlConfigLoader\",",
-			"original": "LoggerError(\"TomlConfigLoader\",\n\t\t\t\t\t\"v2 override skipped — '[{1}]' resolved to a scalar, not an object — check the manifest shape.\", CurrentSection)",
-			"replacement": "",
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "try LoggerError(\"TomlConfigLoader\",",
-			"original": "LoggerError(\"TomlConfigLoader\",\n\t\t\t\t\"v2 override skipped — dynamic section '[{1}]' crosses a manifest node that is not a table.\", CurrentSection)",
-			"replacement": "",
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "try LoggerWarn(\"TomlConfigLoader\",",
-			"original": "LoggerWarn(\"TomlConfigLoader\",\n\t\t\t\t\t\t\"v2 override skipped - [{1}].{2} would change Map/scalar shape; keeping the manifest-seeded node.\", CurrentSection, Key)",
-			"replacement": "",
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "} else if (IsDynamicPersonalNamespace and Type(Node) == \"Map\") {",
-			"original": "(IsDynamicPersonalNamespace and Type(Node) == \"Map\")",
-			"replacement": "(true)",
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "} else if (IsDynamicPersonalNamespace and Type(Node) == \"Map\") {",
-			"original": "and",
-			"replacement": "or",
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_loader.ahk",
-			"source": "} else if IsObject(Node) {",
-			"original": "IsObject(Node)",
-			"replacement": "(true)",
-			"reason": "TomlConfigShapeReason walked the same tables just before and left the row out at any place that is no table, so this case never comes."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
@@ -2966,20 +2762,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "if DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot",
-			"original": "DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot\n\t\t\t|| CompareOwner != _ConfigTomlSnapshotEqual",
-			"replacement": "(false)",
-			"reason": "The name of a function cannot be assigned: both sides are always the same object."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "if DecodeOwner != ConfigTomlDecodeSnapshot || JournalOwner != ConfigMigrateBoot",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "A function name is a constant and its static copy never changes: every comparison is false."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
 			"source": "if IsObject(Value) {",
 			"original": "IsObject(Value)",
 			"replacement": "(true)",
@@ -3014,20 +2796,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "No namespace has an empty name."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "throw Error(\"The native configuration snapshot producer was replaced\")",
-			"original": "\"The native configuration snapshot producer was replaced\"",
-			"replacement": "\"\"",
-			"reason": "A function name is a constant and its static copy never changes: this error is never raised."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/config_snapshot.ahk",
-			"source": "|| CompareOwner != _ConfigTomlSnapshotEqual",
-			"original": "||",
-			"replacement": "&&",
-			"reason": "The name of a function cannot be assigned: both sides are always the same object."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
@@ -3142,13 +2910,6 @@
 			"original": "HeaderAdmission.CaseSense := \"On\"",
 			"replacement": "",
 			"reason": "A Map is case sensitive from its creation: this line only says so."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "HeaderSource .= \"`n\"",
-			"original": "\"`n\"",
-			"replacement": "\"\"",
-			"reason": "Only the last record of a file may lack its line break, and nothing is added after it; an empty line changes no answer."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
@@ -3375,14 +3136,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "SpanStart := Position",
-			"original": "SpanStart := Position",
-			"replacement": "",
-			"occurrence": 1,
-			"reason": "The start of the token: the quote before this text already set it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "StrReplace(SubStr(Source, 1, Start - 1), \"`n\", \"\", , &LinesBefore)",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -3557,13 +3310,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "else if !(Segment == Segments[Index])",
-			"original": "!(Segment == Segments[Index])",
-			"replacement": "(false)",
-			"reason": "The two paths were found equal over that length a few lines above."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "global _TOML_DocumentSlowSteps := 0",
 			"original": "0",
 			"replacement": "1",
@@ -3657,14 +3403,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if !SpanStart",
-			"original": "!SpanStart",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "The start of the token: the quote before this text already set it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "if !_TOML_ConfigPathDropped(Parts, Dropped)",
 			"original": "!_TOML_ConfigPathDropped(Parts, Dropped)",
 			"replacement": "(true)",
@@ -3709,13 +3447,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if HeaderSource != \"\" && !TOML_EndsWithLineBreak(HeaderSource)",
-			"original": "HeaderSource != \"\" && !TOML_EndsWithLineBreak(HeaderSource)",
-			"replacement": "(false)",
-			"reason": "Only the last line of a file can lack its line break and nothing is added after it but a header on a new line; an empty line more changes no table."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
 			"source": "if OtherIndex == ArrayCandidateIndex",
 			"original": "OtherIndex == ArrayCandidateIndex",
 			"replacement": "(false)",
@@ -3741,22 +3472,6 @@
 			"original": "Pending.Count",
 			"replacement": "(false)",
 			"reason": "This last check refuses only what the code above would have written wrongly: no text and no edit reaches it."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if PhysicalRecord.Kind == \"opaque\"",
-			"original": "\"opaque\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "The same records were looked at when the function began, and one that is not classified ended it there."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "if PhysicalRecord.Kind == \"opaque\"",
-			"original": "PhysicalRecord.Kind == \"opaque\"",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "The same records were looked at when the function began, and one that is not classified ended it there."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
@@ -4028,15 +3743,7 @@
 			"source": "return false",
 			"original": "false",
 			"replacement": "true",
-			"occurrence": 20,
-			"reason": "_TOML_ConfigInlineCanInsert, after « Segment == Segments[Index] »: the lines above admitted this member because the path starts with all its segments, so the comparison never fails."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "return false",
-			"original": "false",
-			"replacement": "true",
-			"occurrence": 23,
+			"occurrence": 22,
 			"reason": "The caller only asks whether the answer is a Map; and each root comes from a header of this very text, so it is found."
 		},
 		{
@@ -4073,14 +3780,6 @@
 			"original": "\"An inline source has an empty member\"",
 			"replacement": "\"\"",
 			"reason": "The strict reader of the whole text admitted this inline table first, so it never fails here."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "throw ValueError(\"Cannot retain an unclassified configuration source record\")",
-			"original": "\"Cannot retain an unclassified configuration source record\"",
-			"replacement": "\"\"",
-			"occurrence": 2,
-			"reason": "The same records were looked at when the function began, and one that is not classified ended it there."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
@@ -4458,14 +4157,6 @@
 			"original": "!InStr(Line, \"#\")",
 			"replacement": "(false)",
 			"reason": "A shortcut: without a « # » the walk below finds no comment and gives the same trimmed line."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
-			"source": "if !Sections.Has(Section)",
-			"original": "!Sections.Has(Section)",
-			"replacement": "(false)",
-			"occurrence": 2,
-			"reason": "The end of a list: a list only opens below a header, which made the section."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/helpers.ahk",
@@ -5160,38 +4851,6 @@
 			"original": "or",
 			"replacement": "and",
 			"occurrence": 3,
-			"reason": "Such a line is then read on: an empty one and a comment match no header, no entry and no setting, so nothing changes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "if (Line == \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 1,
-			"reason": "Such a line is then read on: an empty one and a comment match no header, no entry and no setting, so nothing changes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "if (Line == \"\")",
-			"original": "\"\"",
-			"replacement": "\"mutated\"",
-			"occurrence": 2,
-			"reason": "Such a line is then read on: an empty one and a comment match no header, no entry and no setting, so nothing changes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "if (Line == \"\")",
-			"original": "(Line == \"\")",
-			"replacement": "(false)",
-			"occurrence": 1,
-			"reason": "Such a line is then read on: an empty one and a comment match no header, no entry and no setting, so nothing changes."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/loader.ahk",
-			"source": "if (Line == \"\")",
-			"original": "(Line == \"\")",
-			"replacement": "(false)",
-			"occurrence": 2,
 			"reason": "Such a line is then read on: an empty one and a comment match no header, no entry and no setting, so nothing changes."
 		},
 		{

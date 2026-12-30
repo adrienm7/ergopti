@@ -326,8 +326,6 @@ TrayMenuFrameNative(Operation, Target := false, Handle := 0) {
 	static NameGetter := Object.Prototype.GetOwnPropDesc.Call(Func.Prototype, "Name").Get
 	static BuiltInGetter := Object.Prototype.GetOwnPropDesc.Call(Func.Prototype, "IsBuiltIn").Get
 	HeldLive() {
-		if NativeDll != DllCall
-			return false
 		for Callable in [NativeDll, HandleGetter, DeleteMethod, NameGetter, BuiltInGetter] {
 			if !(Callable is Func) || ObjGetBase(Callable) != Func.Prototype
 				return false

@@ -99,8 +99,6 @@ ConfigTransitionProductionPort(InspectPort := unset, Request := "owns") {
 ; Resolves the optional injected port without accepting arbitrary falsey values.
 _ConfigTransitionRuntimePort(Port) {
 	static PortOwner := ConfigTransitionProductionPort
-	if PortOwner != ConfigTransitionProductionPort
-		throw Error("The original native transition port owner was withdrawn")
 	if (Port is Integer) && Port == 0
 		return PortOwner.Call()
 	if PortOwner.Call(Port, "known") && !PortOwner.Call(Port)
@@ -813,10 +811,6 @@ _ConfigTransitionGuardedProductionPort(PathsFile, Bundle, TargetSpecs, Recovery 
 	for Owner in [PortOwner, ReplaceOwner, CreateOwner, DeleteOwner, NoopOwner]
 		if Object.Prototype.HasOwnProp.Call(Owner, "Call")
 			throw Error("The original configuration native producer was modified")
-	if PortOwner != ConfigTransitionProductionPort || ReplaceOwner != FSConfigAtomicMoveReplace
-			|| CreateOwner != FSConfigAtomicMoveCreate || DeleteOwner != FSConfigDeleteStrict
-			|| NoopOwner != FSNativeAcknowledge
-		throw Error("The original configuration native producer was withdrawn")
 	Native := PortOwner.Call()
 	Guards := Map()
 	Guards.CaseSense := "On"

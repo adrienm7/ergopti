@@ -319,8 +319,6 @@ _ParseTomlFileImpl(Path, UseCache, StoreCache, ProvidedContent := unset,
 						PendingDepth := _TOML_ArrayScanFragment(" " . Line, PendingDepth,
 								&PendingQuote, &PendingEscaped)
 						if (PendingDepth <= 0) {
-								if !Sections.Has(Section)
-										Sections[Section] := Map()
 								if SectionKept {
 										Sections[Section][PendingKey] := TOML_CoerceValue(Trim(PendingVal),
 												PreserveBooleanLiterals)

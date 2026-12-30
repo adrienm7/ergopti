@@ -693,7 +693,6 @@ TomlConfigValueMatchesManifest(CurrentSection, Key, Value, &ExpectedType,
 						return LiteralKind == "boolean"
 					return LiteralKind == "number"
 				}
-				return true
 			}
 			return false
 	}
@@ -884,31 +883,19 @@ ApplyConfigToml(Features, FilePath, &RejectedOverrides := 0,
 		; per-user namespace that structurally
 		; cannot appear in the static manifest (see
 		; TomlSectionIsDynamicPersonalNamespace): missing segments are
-		; auto-vivified as empty Maps instead of being rejected.
-		IsDynamicPersonalNamespace := TomlSectionIsDynamicPersonalNamespace(CurrentSection)
+		; auto-vivified as empty Maps instead of being rejected. Any other missing
+		; segment, and a section that is a setting, stopped at the shape rule above.
 		Parts := _TomlConfigOwnerParts(CurrentSection)
 		Node := Features
-		Failed := false
 		for _, Part in Parts {
 			if (Type(Node) == "Map" and Node.Has(Part)) {
 				Node := Node[Part]
 			} else if (IsObject(Node) and Node.HasOwnProp(Part)) {
 				Node := Node.%Part%
-			} else if (IsDynamicPersonalNamespace and Type(Node) == "Map") {
+			} else {
 				Node[Part] := Map()
 				Node := Node[Part]
-			} else {
-				Failed := true
-				break
 			}
-		}
-		if Failed {
-			; Only a dynamic personal path can get here: the classifier above
-			; already rejected every other missing segment. It crossed a manifest
-			; node that is not a table, so there is nowhere to vivify it.
-			try LoggerError("TomlConfigLoader",
-				"v2 override skipped — dynamic section '[{1}]' crosses a manifest node that is not a table.", CurrentSection)
-			continue
 		}
 
 		if ExpectedType == "feature" && Value is Map && Node is Map && Node.Has(Key)
@@ -928,25 +915,10 @@ ApplyConfigToml(Features, FilePath, &RejectedOverrides := 0,
 		; Assign the leaf key on the resolved node. Nested Map vs object
 		; properties are both accepted to match the legacy Features shape.
 		try {
-			if (Type(Node) == "Map") {
-				; Refuse to flatten a seeded Map node (e.g. {enabled:...}) into a scalar via a
-				; colliding flat-form [section] key (or vice versa) — that clobbers the shape and
-				; crashes a later [...]["enabled"] access (toml-loader-shape-mismatch).
-				if (Node.Has(Key) and (Node[Key] is Map) != (Value is Map)) {
-					RejectedOverrides += 1
-					try LoggerWarn("TomlConfigLoader",
-						"v2 override skipped - [{1}].{2} would change Map/scalar shape; keeping the manifest-seeded node.", CurrentSection, Key)
-					continue
-				}
+			if (Type(Node) == "Map")
 				Node[Key] := Value
-			} else if IsObject(Node) {
+			else
 				Node.%Key% := Value
-			} else {
-				try LoggerError("TomlConfigLoader",
-					"v2 override skipped — '[{1}]' resolved to a scalar, not an object — check the manifest shape.", CurrentSection)
-				RejectedOverrides += 1
-				continue
-			}
 		Applied++
 		if ExpectedType == "boolean" && TOML_LiteralKind(RawValue) == "number" {
 			MigratedOverrides += 1

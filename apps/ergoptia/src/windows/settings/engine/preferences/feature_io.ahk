@@ -114,8 +114,6 @@ _FeatureLocateParts(Node, Parts, Prop) {
 
 	; Plain feature: terminal bool leaf. Section = path minus leaf, key = leaf,
 	; node = the parent Map that holds it.
-	if (Type(Parent) != "Map")
-		return false
 	Section := _FeatureJoin(Parts, 1, Parts.Length - 1)
 	return Map("section", Section, "key", LastKey, "v2_node", Parent, "is_alpha", false)
 }
@@ -295,8 +293,6 @@ ReadFeatureStateV2(V2Path) {
 	if (Loc == false)
 		return State
 	Node := Loc["v2_node"]
-	if (Type(Node) != "Map")
-		return State
 	if Loc["is_alpha"] {
 		for _, P in ["enabled", "letter", "link", "search_engine", "search_engine_url_query"
 			, "dated_notes", "destination_folder"] {

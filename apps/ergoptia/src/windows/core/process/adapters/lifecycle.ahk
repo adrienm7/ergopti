@@ -110,18 +110,14 @@ _PLC_SetPollTimer(Enable) {
 ; Non-callable values are rejected with a WARNING (never silently dropped).
 ; @param Callback {Func} A callable object to append to PLC_FocusCallbacks.
 PLC_OnFocusChange(Callback) {
-	try {
-		; Guard: accept any callable (Func, Closure, BoundFunc, or any object
-		; exposing Call). Type(Callback)="Func" was too narrow - it rejected
-		; closures and bound methods (the idiomatic way to register instance
-		; handlers), silently dropping them. HasMethod covers every callable.
-		if HasMethod(Callback, "Call")
-			PLC_FocusCallbacks.Push(Callback)
-		else
-			LoggerWarn("ProcessLifecycle", "onFocusChange rejected a non-callable callback (type {1}).", Type(Callback))
-	} catch {
-		return
-	}
+	; Guard: accept any callable (Func, Closure, BoundFunc, or any object
+	; exposing Call). Type(Callback)="Func" was too narrow - it rejected
+	; closures and bound methods (the idiomatic way to register instance
+	; handlers), silently dropping them. HasMethod covers every callable.
+	if HasMethod(Callback, "Call")
+		PLC_FocusCallbacks.Push(Callback)
+	else
+		LoggerWarn("ProcessLifecycle", "onFocusChange rejected a non-callable callback (type {1}).", Type(Callback))
 }
 
 ; Registers a callback for application-launch events. While any launch or quit
@@ -129,28 +125,20 @@ PLC_OnFocusChange(Callback) {
 ; and calls Callback(AppId) when an executable name appears.
 ; @param Callback {Func} A callable object to append to PLC_LaunchCallbacks.
 PLC_OnAppLaunch(Callback) {
-	try {
-		if HasMethod(Callback, "Call")
-			PLC_LaunchCallbacks.Push(Callback)
-		else
-			LoggerWarn("ProcessLifecycle", "onAppLaunch rejected a non-callable callback (type {1}).", Type(Callback))
-	} catch {
-		return
-	}
+	if HasMethod(Callback, "Call")
+		PLC_LaunchCallbacks.Push(Callback)
+	else
+		LoggerWarn("ProcessLifecycle", "onAppLaunch rejected a non-callable callback (type {1}).", Type(Callback))
 }
 
 ; Registers a callback for application-quit events, called with the executable
 ; name once its last process has exited (same snapshot diff as launches).
 ; @param Callback {Func} A callable object to append to PLC_QuitCallbacks.
 PLC_OnAppQuit(Callback) {
-	try {
-		if HasMethod(Callback, "Call")
-			PLC_QuitCallbacks.Push(Callback)
-		else
-			LoggerWarn("ProcessLifecycle", "onAppQuit rejected a non-callable callback (type {1}).", Type(Callback))
-	} catch {
-		return
-	}
+	if HasMethod(Callback, "Call")
+		PLC_QuitCallbacks.Push(Callback)
+	else
+		LoggerWarn("ProcessLifecycle", "onAppQuit rejected a non-callable callback (type {1}).", Type(Callback))
 }
 
 ; Returns a Map describing the current foreground application.

@@ -822,13 +822,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
-			"source": "if NativeDll != DllCall",
-			"original": "NativeDll != DllCall",
-			"replacement": "(false)",
-			"reason": "DllCall names the one built-in function, which a script cannot rebind, and NativeDll holds that very object: the two never differ."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu.ahk",
 			"source": "if NativeClass != Menu || !(Target is NativeClass) || ObjGetBase(Target) != NativeClass.Prototype",
 			"original": "||",
 			"replacement": "&&",
