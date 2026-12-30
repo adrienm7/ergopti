@@ -10,6 +10,11 @@ PersonalFileDefaultDelay() => 0
 PersonalFileScanMaxDepth() => 16
 /** A file damaged throughout is told by its first line numbers only. */
 PersonalFileDamagedLinesTold() => 20
+PersonalFileDamagedLinesLog() => "Line(s) {1} of a hotstring file cannot be read and are left out`; the others load."
+/** The newest texts whose readable part is kept: a load reads each section apart. */
+PersonalFileReadableTextsKept() => 4
+/** How a value TOML knows begins, a bare one in full. */
+PersonalFileValuePattern() => "^(?:[\x22\x27]|[+-]?\d[\w.:+-]*(?: \d\d:\d\d[\d.:Zz+-]*)?\s*(?:#.*)?$|[+-]?(?:inf|nan)\b)"
 
 /**
  * Recognizes the copies configuration writers leave beside their source

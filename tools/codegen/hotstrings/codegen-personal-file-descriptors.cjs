@@ -31,6 +31,12 @@ function validate(policy) {
 		policy.additional_scan_max_depth < 1 ||
 		!Number.isSafeInteger(policy.damaged_lines_told_max) ||
 		policy.damaged_lines_told_max < 1 ||
+		typeof policy.damaged_lines_log !== 'string' ||
+		!/^[^%\x00-\x1f]*\{1\}[^%\x00-\x1f]*$/.test(policy.damaged_lines_log) ||
+		!Number.isSafeInteger(policy.readable_texts_kept) ||
+		policy.readable_texts_kept < 1 ||
+		typeof policy.value_pattern !== 'string' ||
+		!/^\^[^\x00-\x1f]+$/.test(policy.value_pattern) ||
 		!/^\.[a-z]+-$/.test(policy.backup_infix) ||
 		typeof policy.label_separator !== 'string' ||
 		/[\x00-\x1f\x7f]/.test(policy.label_separator) ||
@@ -39,7 +45,7 @@ function validate(policy) {
 		throw new TypeError('Invalid personal-file descriptor policy.');
 	if (
 		Object.keys(policy).sort().join(',') !==
-		'additional_default_delay_seconds,additional_default_enabled,additional_priority_tier,additional_scan_max_depth,backup_infix,component_separator,damaged_lines_told_max,extension,label_separator,namespace,version'
+		'additional_default_delay_seconds,additional_default_enabled,additional_priority_tier,additional_scan_max_depth,backup_infix,component_separator,damaged_lines_log,damaged_lines_told_max,extension,label_separator,namespace,readable_texts_kept,value_pattern,version'
 	)
 		throw new TypeError('Unknown personal-file descriptor policy field.');
 	return policy;
@@ -68,6 +74,7 @@ M.additional_default_delay_seconds = @DEFAULT_DELAY@
 M.additional_scan_max_depth = @SCAN_DEPTH@
 -- A file damaged throughout is told by its first line numbers only.
 M.damaged_lines_told_max = @TOLD_LINES@
+M.damaged_lines_log = @TOLD_LOG@
 
 --- Recognize the copies that configuration writers leave beside their source
 --- (<stem>.backup-<stamp>.toml). Every driver writes them into the scanned
@@ -200,6 +207,11 @@ PersonalFileDefaultDelay() => @DEFAULT_DELAY@
 PersonalFileScanMaxDepth() => @SCAN_DEPTH@
 /** A file damaged throughout is told by its first line numbers only. */
 PersonalFileDamagedLinesTold() => @TOLD_LINES@
+PersonalFileDamagedLinesLog() => @TOLD_LOG@
+/** The newest texts whose readable part is kept: a load reads each section apart. */
+PersonalFileReadableTextsKept() => @TEXTS_KEPT@
+/** How a value TOML knows begins, a bare one in full. */
+PersonalFileValuePattern() => @VALUE_PATTERN@
 
 /**
  * Recognizes the copies configuration writers leave beside their source
@@ -347,18 +359,22 @@ PersonalFileDescriptorCopy(Descriptor) {
 		LABEL_SEPARATOR: policy.label_separator,
 		EXTENSION: policy.extension,
 		BACKUP_INFIX: policy.backup_infix,
-		PRIORITY_TIER: policy.additional_priority_tier
+		PRIORITY_TIER: policy.additional_priority_tier,
+		TOLD_LOG: policy.damaged_lines_log,
+		VALUE_PATTERN: policy.value_pattern
 	})) {
-		lua = lua.replaceAll('@' + token + '@', JSON.stringify(value));
+		// The placeholder of a log line is « %s » in Lua and « {1} » in AutoHotkey.
+		lua = lua.replaceAll('@' + token + '@', () => JSON.stringify(value.replace('{1}', '%s')));
 		const ahkValue =
 			'"' + value.replaceAll('`', '``').replaceAll('"', '`"').replaceAll(';', '`;') + '"';
-		ahk = ahk.replaceAll('@' + token + '@', ahkValue);
+		ahk = ahk.replaceAll('@' + token + '@', () => ahkValue);
 	}
 	for (const [token, value] of Object.entries({
 		DEFAULT_ENABLED: policy.additional_default_enabled,
 		DEFAULT_DELAY: policy.additional_default_delay_seconds,
 		SCAN_DEPTH: policy.additional_scan_max_depth,
-		TOLD_LINES: policy.damaged_lines_told_max
+		TOLD_LINES: policy.damaged_lines_told_max,
+		TEXTS_KEPT: policy.readable_texts_kept
 	})) {
 		lua = lua.replaceAll('@' + token + '@', String(value));
 		ahk = ahk.replaceAll('@' + token + '@', value === true ? 'true' : String(value));

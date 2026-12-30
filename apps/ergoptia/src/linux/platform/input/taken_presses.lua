@@ -25,8 +25,7 @@ local LOG = "platform.input.taken_presses"
 local RECEIPT_FIELDS = { consume = true, repeat_callback = true, release_callback = true,
 	hold_code = true, after_hold = true }
 
--- KEY_MAX of the kernel's input-event-codes.h.
-local LAST_KEY_CODE = 0x2ff
+local LAST_KEY_CODE = 0x2ff -- system-api: KEY_MAX of the kernel's input-event-codes.h
 
 local function is_key_code(code)
 	return type(code) == "number" and code == math.floor(code) and code >= 1 and code <= LAST_KEY_CODE
@@ -101,8 +100,8 @@ local function lifted_presses(sources, state, pressed_keys)
 			answer = { keys = keys }
 			answers[down.source] = answer
 			if keys == nil then
-				Logger.warn(LOG, "Suppressed-key state unavailable on recovered source %s — "
-					.. "retaining consumed presses until release (%s).", down.source, tostring(reason))
+				Logger.warn(LOG, "Keys of the recovered source %s unknown: its taken presses last until release (%s).",
+					down.source, tostring(reason))
 			end
 		end
 		return answer.keys ~= nil and answer.keys[down.code] ~= true

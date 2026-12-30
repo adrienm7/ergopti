@@ -85,7 +85,7 @@ helpers.describe("personal file at load: a damaged line (personal-damaged-line-l
 			load("personal_hotstrings.toml", content, function(catalogue, path, logged)
 				helpers.assert_eq(catalogue.committed, true, "the startup catalogue is published")
 				helpers.assert_eq(triggers(catalogue), "zzfirst,zzlast")
-				helpers.assert_true(logged:find("line(s) 5 ", 1, true) ~= nil, "the line number is told: " .. logged)
+				helpers.assert_true(logged:find("Line(s) 5 ", 1, true) ~= nil, "the line number is told: " .. logged)
 				helpers.assert_true(logged:find("secretword", 1, true) == nil, "the text is withheld")
 				helpers.assert_eq(read(path), content, "the file keeps its bytes")
 			end)
