@@ -5246,6 +5246,16 @@ not change. The edge of the keys under the hide button is lent to them on the le
 
 Action: keep both ends reserved first so the buttons between them give way on a narrow bar; never move them back.
 
+## Four answers for 2.0: hotkeys, learned words, copies, iOS (2026-12-29)
+
+- **The Windows hotkeys are created by the script,** not written under `#HotIf`: a key struck before the first statement
+  left the driver without any. Tests must go red without it.
+- **The computers learn the words typed, by default,** as the phone does.
+- **The history of copies on the computers is part of 2.0.** The engine stays one shared module until the Rust core.
+- **Dates, CapsWord, typography while typing and personal information on iOS come after 2.0,** from the Rust core.
+
+Action: do not write these iOS rules in Swift, and do not ship learned words or the history switched off.
+
 ## 2.0 keeps native code; 3.0 moves the engines to one Rust core (2026-12-27)
 
 2.0 ships every feature decided with each system's own language (AutoHotkey, Hammerspoon Lua, LuaJIT, Java, Swift) and

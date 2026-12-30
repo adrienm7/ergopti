@@ -34,7 +34,8 @@ Do not start these again. Each leaves the list once it is on `dev`.
   - [ ] the drivers' tests beside their modules (7,547 files left in the application's folders);
   - [ ] no repository path written in code: every path from `manifest/paths.json`, one reader per language (Swift,
         Java, Go and the workflows have none), the `repo-path-literals` count from 9,443 to 0, then a hard gate.
-- [ ] **`ahk-reload-prepared` fails now and then** until item 111 is decided. The other tests that did are repaired
+- [ ] **`ahk-reload-prepared` fails now and then** until the hotkeys are created from the script
+      (« Small repairs », Windows). The other tests that did are repaired
       (`unstable-tests-causes`).
 - [ ] **Mutation and coverage:** see « Mutation and coverage » below.
 - [ ] **Clean up GitHub at the end:** archive each session whose work is on `dev`; only `main`, `dev`, `gh-pages`,
@@ -148,7 +149,7 @@ it only shrinks.
 - [ ] **[CI] One run of `ios-keyboard.yml`,** then look at every picture: the last one, 52186479339, failed. Opening,
       key to letter and memory in a release build, with a picture behind the keys too.
 
-Dates, CapsWord and typography while typing on iOS wait for the decision « Rules iOS lacks » below.
+Dates, CapsWord and typography while typing on iOS come after 2.0, with the Rust core.
 
 ## Site and user documentation
 
@@ -183,7 +184,7 @@ Theme 7. macOS and Linux use the new engine; Windows still uses `dictionary.ahk`
       correction at Space applied only if nothing was typed since, completion, learning, Backspace keeps. ShellRunner
       gives a running child no stdin and ignores OnChunk.
 - [ ] **Menus of the three:** the rows of the phone with their ids and defaults: correct (auto, offer, off),
-      `wordsBold`, `learn`, `learnTimes` (2), `learnNext`, « Corriger le dernier mot avant l’envoi »,
+      `wordsBold`, `learn` (on), `learnTimes` (2), `learnNext`, « Corriger le dernier mot avant l’envoi »,
       « Masquer les gros mots » (off), and the switch of the grammar.
 - [ ] **Enter, Tab or the shortcut that sends corrects the last word,** and the Backspace that follows gives it back.
       A letter erased twice at the same place is trusted as typed; a site, a file or the start of an address keeps its
@@ -203,6 +204,11 @@ Theme 6.
 
 ### Windows
 
+- [ ] **A key struck while the driver starts can leave it without hotkeys.** AutoHotkey 2.0.26 arms the 750 hotkeys
+      written under `#HotIf` before the first statement; a key then makes it read a null pointer
+      ([facts](apps/ergoptia/docs/memory/windows-ahk.md#project-ahk-key-before-the-first-statement)). Decided on
+      2026-12-29: the script creates these hotkeys once it is ready, with tests that go red without it. Also proves
+      `ahk-reload-prepared`.
 - [ ] **Remove `MenuRenderer_AppendFrameData`,** its private helpers, its tests and the `DeclaredFrames` path: no menu
       declares a frame. After the mutation lot `menu-windows`.
 - [ ] **Memory of the statistics worker:** it maps the whole reader image (734 MB of working set on a 1.13 GB image).
@@ -234,8 +240,7 @@ reports under [docs/audits/platform-parity/](docs/audits/platform-parity/) recor
 
 ## Clipboard history on the computers
 
-Theme 9. When, and with which code, is the decision « History of copies on the computers » below; the content was
-decided on 2026-12-27.
+Theme 9, in 2.0 (decided on 2026-12-29); the content was decided on 2026-12-27.
 
 - [ ] **History of copies:** on by default, pictures kept, every limit of `clipboard.json` adjustable with the space
       used shown, pins, search, the parts of a copy offered alone, links without trackers, several copies pasted
@@ -410,22 +415,10 @@ Each names the default kept meanwhile; an answer moves into the item or into
       meanwhile.
 - [ ] **110. A Tap-Holds delay with a fraction of a millisecond** (`time_activation_seconds = 0.3005`): rounded to 301
       ms on the three systems, the file left as written. The other option is to refuse it on the three.
-- [ ] **111. A key struck while the driver starts can leave it without hotkeys.** AutoHotkey 2.0.26 arms the 750
-      hotkeys written under `#HotIf` before the first statement; a key then makes it read a null pointer. About one
-      reload in 400 under Wine, not measured on a real Windows
-      ([facts](apps/ergoptia/docs/memory/windows-ahk.md#project-ahk-key-before-the-first-statement)). Cures: register
-      these hotkeys from the script (sure, but it changes every tap-hold file); report it to AutoHotkey and pin the
-      repaired version; or let the previous driver start a dead successor again (prepared reload only; the first boot,
-      hit on 2026-12-29, stays exposed). Meanwhile: nothing, and the measure on the PC is in TODO-local.md.
 - [ ] **113. An apostrophe after a pause and a Backspace stays straight,** on the three systems: type `l`, pause, `a`,
       Backspace, then `'`. The text from before the pause is forgotten. Kept meanwhile.
 - [ ] **114. Owned macOS runtime build:** `remap_runtime_build.py --export-owned` and `--source-controls` always
       refuse, their files never having been tracked. Add the files or remove the modes.
-- [ ] **115. Do the computers learn words by default?** The rows of the menus wait for it; the phone does.
-- [ ] **116. History of copies on the computers:** before 2.0 with rules written again for each system, or after with
-      the Rust core.
-- [ ] **117. Rules iOS lacks** (dates, CapsWord, typography while typing, personal information): from the Rust core
-      after 2.0, or in Swift before.
 - [ ] **118. Phone extras:** typing statistics, prediction by a model on the phone, tap-hold and the rest of Ergoptia:
       before or after 2.0.
 - [ ] **120. Choices made by an agent and never confirmed:** the workflow entries of 2026-11-25 marked « to review »
