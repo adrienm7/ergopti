@@ -214,7 +214,7 @@ test('the shell selection exports the download of the native architecture', () =
 	const script = codegen.render(data, identifiers)[codegen.SHELL_OUTPUT];
 	withTree({}, (root) => {
 		put(root, 'a/b/c/release.sh', script);
-		put(root, '_shared/core/text/data/identifiers.sh', `ERGOPTI_HOST_GITHUB='${HOST}'\n`);
+		put(root, 'common/core/text/data/identifiers.sh', `ERGOPTI_HOST_GITHUB='${HOST}'\n`);
 		const probe = (arch) =>
 			spawnSync(
 				bashExecutable(),
@@ -245,7 +245,7 @@ test('the shell selection exports the download of the native architecture', () =
 			]);
 		}
 		assert.equal(probe('ppc64').status, 78, 'an unsupported architecture is refused');
-		fs.rmSync(path.join(root, '_shared'), { recursive: true });
+		fs.rmSync(path.join(root, 'common'), { recursive: true });
 		assert.equal(probe('arm64').status, 78, 'missing identifiers are refused');
 	});
 });

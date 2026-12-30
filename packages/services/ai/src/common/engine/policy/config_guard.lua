@@ -1,4 +1,4 @@
---- _shared/ai/engine/policy/config_guard.lua
+--- common/ai/engine/policy/config_guard.lua
 
 --- ==============================================================================
 --- MODULE: AI Menu Configuration Guard

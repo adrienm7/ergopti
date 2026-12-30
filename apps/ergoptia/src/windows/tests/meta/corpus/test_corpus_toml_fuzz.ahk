@@ -4,7 +4,7 @@
 ; MODULE: TOML Fuzz Corpus Consumer (AHK)
 ; DESCRIPTION:
 ; Replays every entry of the shared cross-driver fuzz corpus
-; (_shared/tests/corpus/toml/fuzz_corpus.json) through both Windows TOML
+; (common/tests/corpus/toml/fuzz_corpus.json) through both Windows TOML
 ; readers and compares each result with an expectation written here by hand.
 ;
 ; WHY SEMANTIC ORACLES:
@@ -359,7 +359,7 @@ _TomlFuzz_CheckVector(VecId, Input, Oracle, Readers := "") {
 ; ===============================
 
 _TomlFuzz_CorpusPath() {
-	return A_ScriptDir . "\..\..\_shared\tests\corpus\toml\fuzz_corpus.json"
+	return A_ScriptDir . "\..\..\common\tests\corpus\toml\fuzz_corpus.json"
 }
 
 _TomlFuzz_RunAll() {

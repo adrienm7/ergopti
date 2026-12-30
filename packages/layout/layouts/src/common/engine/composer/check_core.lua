@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/check_core.lua
+--- common/layouts/engine/composer/check_core.lua
 
 --- ==============================================================================
 --- MODULE: Layout Composer Check (Shared)

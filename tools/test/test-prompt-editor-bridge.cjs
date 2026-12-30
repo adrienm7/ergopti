@@ -5,7 +5,7 @@
  * MODULE: Prompt Editor Shared-Frontend Bridge Contract Guard
  * DESCRIPTION:
  * Guards the port of the LLM prompt-profile editor to a shared WebView2 /
- * WKWebView frontend at _shared/ui/prompt_editor/. The single frontend must
+ * WKWebView frontend at common/ui/prompt_editor/. The single frontend must
  * drive BOTH drivers, so several contracts have to hold or the Windows editor
  * silently breaks:
  *
@@ -144,7 +144,7 @@ check(
 check(
 	'index.html loads ../i18n.js (shared loader, correct depth)',
 	/src=["']\.\.\/i18n\.js["']/.test(index) && !/\.\.\/\.\.\//.test(index),
-	'After the move to _shared/ui/<name>/, i18n.js sits at ../i18n.js.'
+	'After the move to common/ui/<name>/, i18n.js sits at ../i18n.js.'
 );
 check(
 	'index.html loads host_bridge.js (../host_bridge.js)',

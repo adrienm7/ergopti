@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Shared Literal and Logic Inventory (Rule A)
  * DESCRIPTION:
- * Lists what the three drivers declare by hand that belongs in _shared: named
+ * Lists what the three drivers declare by hand that belongs in common: named
  * constants (durations, sizes and limits, colours, file names, enum and key
  * names), bare timer delays, and Lua functions or data tables that macOS and
  * Linux both carry. Each item gets a kind, a proposed shared home and name,
@@ -64,27 +64,27 @@ const NAME_KINDS = [
 
 const HOMES = {
 	duration: {
-		home: '_shared/core/timing/data/constants.toml',
+		home: 'common/core/timing/data/constants.toml',
 		mechanism: 'shared data file every driver reads at boot (Timings.ms/sec, TimingsGet)'
 	},
 	limit: {
-		home: '_shared/core/timing/data/constants.toml [limits] or _shared/<domain>/constants.toml',
+		home: 'common/core/timing/data/constants.toml [limits] or common/<domain>/constants.toml',
 		mechanism: 'shared data file every driver reads at boot'
 	},
 	color: {
-		home: '_shared/core/ui/data/native_theme.toml (native) or _shared/ui/theme_tokens.js (web)',
+		home: 'common/core/ui/data/native_theme.toml (native) or common/ui/theme_tokens.js (web)',
 		mechanism: 'shared data file; AHK and Lua read native_theme.toml'
 	},
 	path_name: {
-		home: '_shared/core/text/data/identifiers.json',
+		home: 'common/core/text/data/identifiers.json',
 		mechanism: 'generated constant (tools/codegen/app/codegen-identifiers.cjs)'
 	},
 	enum_name: {
-		home: '_shared/<domain>/*.json, projected by a generator',
+		home: 'common/<domain>/*.json, projected by a generator',
 		mechanism: 'generated constant table that raises on an unknown name (config_keys pattern)'
 	},
 	timer_literal: {
-		home: '_shared/core/timing/data/constants.toml',
+		home: 'common/core/timing/data/constants.toml',
 		mechanism: 'shared data file; the call reads a named registry key'
 	},
 	lua_function: {
@@ -319,7 +319,7 @@ function inventory(root = ROOT) {
 	}
 	logic.sort((a, b) => b.similarity - a.similarity || (b.macos.lines || 0) - (a.macos.lines || 0));
 	for (const l of logic) {
-		const home = `_shared/${domainOf(l.linux.file)}/engine/`;
+		const home = `common/${domainOf(l.linux.file)}/engine/`;
 		items.push({
 			tree: 'macos+linux',
 			file: `${l.macos.file}:${l.macos.line} = ${l.linux.file}`,
@@ -438,7 +438,7 @@ function main(argv = process.argv.slice(2), { root = ROOT } = {}) {
 	for (const l of inv.logic.slice(0, 150)) {
 		const label = l.kind === 'lua_table' ? `table \`${l.macos.name}\`` : `\`${l.macos.name}\``;
 		lines.push(
-			`| ${l.similarity.toFixed(2)} | ${label} \`${l.macos.file}:${l.macos.line}\` | \`${l.linux.file}:${l.linux.line}\` | \`_shared/${domainOf(l.linux.file)}/engine/\` |`
+			`| ${l.similarity.toFixed(2)} | ${label} \`${l.macos.file}:${l.macos.line}\` | \`${l.linux.file}:${l.linux.line}\` | \`common/${domainOf(l.linux.file)}/engine/\` |`
 		);
 	}
 	if (inv.logic.length > 150)

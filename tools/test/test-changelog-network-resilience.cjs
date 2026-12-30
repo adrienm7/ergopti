@@ -24,18 +24,18 @@ const { installHostCapabilities } = require('./support/host-capabilities.cjs');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED_UI = appPath('_shared', 'ui');
+const SHARED_UI = appPath('common', 'ui');
 const CHANGELOG = path.join(SHARED_UI, 'changelog');
 const DEFAULTS = JSON.parse(
-	fs.readFileSync(appPath('_shared', 'updater', 'data', 'defaults.json'), 'utf8')
+	fs.readFileSync(appPath('common', 'updater', 'data', 'defaults.json'), 'utf8')
 );
 const FEED = fs.readFileSync(
-	appPath('_shared', 'tests', 'corpus', 'updater', 'releases_feed.atom'),
+	appPath('common', 'tests', 'corpus', 'updater', 'releases_feed.atom'),
 	'utf8'
 );
 const EN = fillCatalogue(
 	JSON.parse(
-		fs.readFileSync(appPath('_shared', 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
+		fs.readFileSync(appPath('common', 'core', 'i18n', 'data', 'locales', 'en.json'), 'utf8')
 	)
 );
 const RELEASES_PAGE = 'https://github.com/adrienm7/ergopti/releases';
@@ -285,7 +285,7 @@ function checkSharedBudgets() {
 	// A URL template is built from the generated host constants: resolve them
 	// against identifiers.json, so the pin still compares the whole URL.
 	const hosts = JSON.parse(
-		fs.readFileSync(appPath('_shared', 'core', 'text', 'data', 'identifiers.json'), 'utf8')
+		fs.readFileSync(appPath('common', 'core', 'text', 'data', 'identifiers.json'), 'utf8')
 	).hosts;
 	const ahkUrlTemplate = (source, name) => {
 		const match = new RegExp(

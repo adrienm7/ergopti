@@ -27,7 +27,7 @@ const LUA = `${repoPath('{ergoptia.shared}')}/settings/engine/value_schema_data.
 const BROWSER = `${repoPath('{lab.ui}')}/value_check.js`;
 
 const CHECK_SOURCE = [
-	'// _shared/settings/data/value_schema/value_check.js',
+	'// common/settings/data/value_schema/value_check.js',
 	"'use strict';",
 	'',
 	'/** Doubles. */',
@@ -176,8 +176,8 @@ print(z.default, z.default_from, z.max_from, M.settings["a.first"].allow_empty)
 
 test('the browser script runs as a classic script and freezes the check API', (t) => {
 	const script = generator(t, SCHEMA).renderBrowser();
-	assert.equal(script.split('\n')[0], '// _shared/ui/value_check.js');
-	assert.ok(!script.includes('// _shared/settings/data/value_schema/value_check.js\n'));
+	assert.equal(script.split('\n')[0], '// common/ui/value_check.js');
+	assert.ok(!script.includes('// common/settings/data/value_schema/value_check.js\n'));
 	assert.equal(script.match(/'use strict';/g).length, 1);
 	const window = {};
 	vm.runInNewContext(script, { window });

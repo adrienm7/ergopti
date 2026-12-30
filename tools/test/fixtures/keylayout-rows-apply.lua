@@ -7,7 +7,7 @@
 --- (layouts/keylayout_rows.lua) the macOS driver installs layouts with, so
 --- test-keylayout-row-options.cjs can convert the result and compare it with the
 --- Linux converter's own application of the options. Usage:
----   lua keylayout-rows-apply.lua <_shared dir> <file.keylayout> <mac_keycodes.json>
+---   lua keylayout-rows-apply.lua <common dir> <file.keylayout> <mac_keycodes.json>
 ---       <convention> <order> <edges> <out.keylayout> <report.json> [<new name>]
 --- Also prints the keyboard id of each name read from stdin, one per line, when
 --- ERGOPTI_KEYBOARD_IDS is "1": stdin carries the exact UTF-8 bytes, which a

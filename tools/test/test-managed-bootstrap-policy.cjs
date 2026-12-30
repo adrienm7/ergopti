@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { render } = require('../codegen/network/codegen-managed-bootstrap.cjs');
 const root = path.resolve(__dirname, '../..');
-const shared = path.join(root, 'apps/ergoptia/src/_shared');
+const shared = path.join(root, 'apps/ergoptia/src/common');
 const bootstrap = fs.readFileSync(path.join(shared, 'ai/data/managed_ollama_bootstrap.json'));
 const proxy = fs.readFileSync(path.join(shared, 'core/network/data/proxy_policy.json'));
 const serveEnvironment = fs.readFileSync(
@@ -300,7 +300,7 @@ for (const [area, field, value] of [
 }
 
 // Go default setup discovers a real module and every compile-time embed input.
-const goRoot = path.join(root, 'apps/ergoptia/src/_shared/core/network/native/go/native_http');
+const goRoot = path.join(root, 'apps/ergoptia/src/common/core/network/native/go/native_http');
 const goSource = ['network_bootstrap.go', 'serve_environment.go']
 	.map((name) => fs.readFileSync(path.join(goRoot, name), 'utf8'))
 	.join('\n');

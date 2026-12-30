@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: PDF Text Reader Gate
  * DESCRIPTION:
- * _shared/ui/layout_analysis/pdf_text.js reads a PDF's text in the page so the
+ * common/ui/layout_analysis/pdf_text.js reads a PDF's text in the page so the
  * Comparer can analyse a layout on it. This gate holds it to the real PDFs
  * the repository already ships: two browser prints and a Google Docs export.
  *

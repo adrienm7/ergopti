@@ -13,7 +13,7 @@
  * FEATURES & RATIONALE:
  * 1. Every upward path a step's script names must exist from the step's own
  *    working directory (the step's, else the job's, else the workflow's).
- * 2. A search pattern (`../_shared/?.lua`) and a path that follows a variable
+ * 2. A search pattern (`../common/?.lua`) and a path that follows a variable
  *    are left out: their start is not known here.
  * 3. A scan that finds no path at all fails, so it cannot pass on nothing.
  * ==============================================================================

@@ -16,7 +16,7 @@ import sys
 import time
 
 DRIVER = Path(__file__).absolute().parents[3]
-SHARED = DRIVER.parent / "_shared"
+SHARED = DRIVER.parent / "common"
 # Open since bc09e4584c made this owner the only Ollama macOS starts: the guard
 # refused every launch, so no field run could qualify the native port. Setting
 # it back to False refuses each launch with the logged reason "unavailable".
@@ -291,7 +291,7 @@ class ServeOwner:
         contract_bytes, catalogue_bytes, host, self.contract, self.asset = RUNTIME.inputs()
         catalogue = RUNTIME.POLICY.metadata_bytes(catalogue_bytes)
         expected_policy = catalogue["repository_source_sha256"].get(
-            "apps/ergoptia/src/_shared/ai/data/managed_ollama_bootstrap.json"
+            "apps/ergoptia/src/common/ai/data/managed_ollama_bootstrap.json"
         )
         if expected_policy is None:
             raise ServeRefusal("source")

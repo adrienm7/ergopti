@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Runs the llm_tone_more_formal / llm_tone_more_familiar actions and their
 --- _cycle variants: the selection is rewritten one register up or down the tone
---- ladder (_shared/ai/engine/prediction/tone.lua) and replaced at once, and the rewrite stays
+--- ladder (common/ai/engine/prediction/tone.lua) and replaced at once, and the rewrite stays
 --- selected so the next step applies to it.
 ---
 --- FEATURES & RATIONALE:

@@ -857,7 +857,7 @@ HealthCheck_ReportBug(Overrides := 0) {
 ; The field report's evidence line, the only text of it a bug form carries:
 ; keys, step ids, verdict enums and counts, never a path or a sentence. The
 ; grammar of the shared Lua runner's EVIDENCE_LINE
-; (_shared/diagnostics/engine/healthcheck/report.lua), which macOS and Linux check.
+; (common/diagnostics/engine/healthcheck/report.lua), which macOS and Linux check.
 global HC_FIELD_REPORT_LINE := "^check=field_report verdict=\w+ request=[\w.:-]+[\w=\s-]*$"
 
 ; Opens the bug form for a finished field report

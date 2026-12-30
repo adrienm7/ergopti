@@ -259,89 +259,89 @@ stays('a file already in its feature folder is never moved twice', [
 	'windows/platform/desktop_focus/x.ahk',
 	'windows/tests/unit/platform/native/test_x.ahk',
 	'windows/tests/fixtures/platform/native/x.json',
-	'_shared/tap_hold/engine/x.ahk',
+	'common/tap_hold/engine/x.ahk',
 	'windows/core/logger/x.ahk',
 	'windows/platform/input/x.ahk',
 	'windows/ai/x.ahk',
 	'macos/apps/bundled/Foo.app/x',
 	'windows/tests/unit/ai/test_x.ahk',
 	'windows/tests/hardware/metrics/x.ahk',
-	'_shared/core/ports/x.json',
-	'_shared/core/features.json',
-	'_shared/tests/corpus/x',
-	'_shared/tests/fixtures/x',
-	'_shared/tests/conformance/x',
-	'_shared/tests/lua/metrics/x.lua',
-	'_shared/tests/lua/x.lua'
+	'common/core/ports/x.json',
+	'common/core/features.json',
+	'common/tests/corpus/x',
+	'common/tests/fixtures/x',
+	'common/tests/conformance/x',
+	'common/tests/lua/metrics/x.lua',
+	'common/tests/lua/x.lua'
 ]);
 
 moves('the shared Lua sources join the engine of their feature', {
-	'_shared/lua/test_updater/x.lua': '_shared/updater/engine/test_updater/x.lua',
-	'_shared/lua/keymap/rows.lua': '_shared/layouts/engine/rows.lua',
-	'_shared/lua/dynamic_hotstrings/date.lua': '_shared/hotstrings/engine/dynamic/date.lua',
-	'_shared/lua/hotstring_engine/trie.lua': '_shared/hotstrings/engine/matcher/trie.lua',
-	'_shared/lua/hotstring_engine.lua': '_shared/hotstrings/engine/matcher/hotstring_engine.lua',
-	'_shared/lua/dynamic_hotstrings.lua': '_shared/hotstrings/engine/dynamic/dynamic_hotstrings.lua',
-	'_shared/lua/llm/api_x.lua': '_shared/ai/engine/api/api_x.lua',
-	'_shared/lua/healthcheck/x.lua': '_shared/diagnostics/engine/healthcheck/x.lua',
-	'_shared/lua/json.lua': '_shared/core/text/engine/json.lua',
-	'_shared/lua/personal_toml/x.lua': '_shared/settings/engine/personal_toml/x.lua',
-	'_shared/lua/test_wpm/x.lua': '_shared/metrics/engine/test_wpm/x.lua'
+	'common/lua/test_updater/x.lua': 'common/updater/engine/test_updater/x.lua',
+	'common/lua/keymap/rows.lua': 'common/layouts/engine/rows.lua',
+	'common/lua/dynamic_hotstrings/date.lua': 'common/hotstrings/engine/dynamic/date.lua',
+	'common/lua/hotstring_engine/trie.lua': 'common/hotstrings/engine/matcher/trie.lua',
+	'common/lua/hotstring_engine.lua': 'common/hotstrings/engine/matcher/hotstring_engine.lua',
+	'common/lua/dynamic_hotstrings.lua': 'common/hotstrings/engine/dynamic/dynamic_hotstrings.lua',
+	'common/lua/llm/api_x.lua': 'common/ai/engine/api/api_x.lua',
+	'common/lua/healthcheck/x.lua': 'common/diagnostics/engine/healthcheck/x.lua',
+	'common/lua/json.lua': 'common/core/text/engine/json.lua',
+	'common/lua/personal_toml/x.lua': 'common/settings/engine/personal_toml/x.lua',
+	'common/lua/test_wpm/x.lua': 'common/metrics/engine/test_wpm/x.lua'
 });
 
 moves('the shared Lua contracts join the shared test tree, by feature', {
-	'_shared/lua/test/keystats_contract.lua': '_shared/tests/lua/metrics/keystats_contract.lua',
-	'_shared/lua/test/logger_x.lua': '_shared/tests/lua/core/logger_x.lua',
-	'_shared/lua/test/timings_x.lua': '_shared/tests/lua/core_timing/timings_x.lua',
-	'_shared/lua/test/zzz.lua': '_shared/tests/lua/zzz.lua',
-	'_shared/lua/test/deep/keystats.lua': '_shared/tests/lua/deep/keystats.lua'
+	'common/lua/test/keystats_contract.lua': 'common/tests/lua/metrics/keystats_contract.lua',
+	'common/lua/test/logger_x.lua': 'common/tests/lua/core/logger_x.lua',
+	'common/lua/test/timings_x.lua': 'common/tests/lua/core_timing/timings_x.lua',
+	'common/lua/test/zzz.lua': 'common/tests/lua/zzz.lua',
+	'common/lua/test/deep/keystats.lua': 'common/tests/lua/deep/keystats.lua'
 });
 
 moves('the shared data joins the data folder of its feature', {
-	'_shared/modules/hotstrings/a/b.toml': '_shared/hotstrings/data/catalogue/a/b.toml',
-	'_shared/modules/hotstrings.json': '_shared/hotstrings/data/hotstrings.json',
-	'_shared/modules/llm/x.json': '_shared/ai/data/x.json',
-	'_shared/modules/actions/x.toml': '_shared/shortcuts/data/actions/x.toml',
-	'_shared/modules/personal_info/x.toml': '_shared/hotstrings/data/personal_info/x.toml',
-	'_shared/data/hotstrings/x.toml': '_shared/hotstrings/data/autocorrection/x.toml',
-	'_shared/data/llm/x.json': '_shared/ai/data/llm/x.json',
-	'_shared/data/timings.json': '_shared/core/timing/data/timings.json',
-	'_shared/data/locales/en.json': '_shared/core/i18n/data/locales/en.json',
-	'_shared/core/config_schema/m/x.toml': '_shared/settings/data/config_schema/m/x.toml',
-	'_shared/core/domain/x.toml': '_shared/core/text/data/domain/x.toml',
-	'_shared/keymap/x.json': '_shared/layouts/data/x.json',
-	'_shared/tap_hold/x.json': '_shared/tap_hold/data/x.json',
-	'_shared/assets/icon.png': '_shared/tray/data/icon.png'
+	'common/modules/hotstrings/a/b.toml': 'common/hotstrings/data/catalogue/a/b.toml',
+	'common/modules/hotstrings.json': 'common/hotstrings/data/hotstrings.json',
+	'common/modules/llm/x.json': 'common/ai/data/x.json',
+	'common/modules/actions/x.toml': 'common/shortcuts/data/actions/x.toml',
+	'common/modules/personal_info/x.toml': 'common/hotstrings/data/personal_info/x.toml',
+	'common/data/hotstrings/x.toml': 'common/hotstrings/data/autocorrection/x.toml',
+	'common/data/llm/x.json': 'common/ai/data/llm/x.json',
+	'common/data/timings.json': 'common/core/timing/data/timings.json',
+	'common/data/locales/en.json': 'common/core/i18n/data/locales/en.json',
+	'common/core/config_schema/m/x.toml': 'common/settings/data/config_schema/m/x.toml',
+	'common/core/domain/x.toml': 'common/core/text/data/domain/x.toml',
+	'common/keymap/x.json': 'common/layouts/data/x.json',
+	'common/tap_hold/x.json': 'common/tap_hold/data/x.json',
+	'common/assets/icon.png': 'common/tray/data/icon.png'
 });
 
 moves('the shared sources of other languages join the feature they serve', {
-	'_shared/ahk/tap_hold/x.ahk': '_shared/tap_hold/engine/x.ahk',
-	'_shared/ahk/zzz.ahk': '_shared/settings/engine/zzz.ahk',
-	'_shared/python/network_proxy.py': '_shared/core/network/adapters/python/network_proxy.py',
-	'_shared/python/my_network_proxy.py': '_shared/ai/adapters/python/my_network_proxy.py',
-	'_shared/go/native_http/go.mod': '_shared/core/network/native/go/native_http/go.mod',
-	'_shared/native/http/x.c': '_shared/core/network/native/x.c'
+	'common/ahk/tap_hold/x.ahk': 'common/tap_hold/engine/x.ahk',
+	'common/ahk/zzz.ahk': 'common/settings/engine/zzz.ahk',
+	'common/python/network_proxy.py': 'common/core/network/adapters/python/network_proxy.py',
+	'common/python/my_network_proxy.py': 'common/ai/adapters/python/my_network_proxy.py',
+	'common/go/native_http/go.mod': 'common/core/network/native/go/native_http/go.mod',
+	'common/native/http/x.c': 'common/core/network/native/x.c'
 });
 
 stays('the shared pages and what no table knows keep their place', [
-	'_shared/data/test_timings/x.json',
-	'_shared/ui/changelog/x.js',
-	'_shared/lua/test_support/x.lua',
-	'_shared/lua/tests/x.lua',
-	'_shared/lua/keymap.lua',
-	'_shared/lua/zzz.lua',
-	'_shared/lua/zzz/x.lua',
-	'_shared/modules/zzz/x.json',
-	'_shared/data/zzz.json',
-	'_shared/core/zzz.json',
-	'_shared/zzz/x'
+	'common/data/test_timings/x.json',
+	'common/ui/changelog/x.js',
+	'common/lua/test_support/x.lua',
+	'common/lua/tests/x.lua',
+	'common/lua/keymap.lua',
+	'common/lua/zzz.lua',
+	'common/lua/zzz/x.lua',
+	'common/modules/zzz/x.json',
+	'common/data/zzz.json',
+	'common/core/zzz.json',
+	'common/zzz/x'
 ]);
 
 moves('a shared file in a folder of its own keeps that folder and its name', {
-	'_shared/keymap/a/b.json': '_shared/layouts/data/a/b.json',
-	'_shared/assets/a/icon.png': '_shared/tray/data/a/icon.png',
-	'_shared/ahk/a/b.ahk': '_shared/settings/engine/a/b.ahk',
-	'_shared/python/a/b.py': '_shared/ai/adapters/python/a/b.py',
-	'_shared/python/network_proxy/b.py': '_shared/core/network/adapters/python/network_proxy/b.py',
-	'_shared/native/x.c': '_shared/core/network/native/x.c'
+	'common/keymap/a/b.json': 'common/layouts/data/a/b.json',
+	'common/assets/a/icon.png': 'common/tray/data/a/icon.png',
+	'common/ahk/a/b.ahk': 'common/settings/engine/a/b.ahk',
+	'common/python/a/b.py': 'common/ai/adapters/python/a/b.py',
+	'common/python/network_proxy/b.py': 'common/core/network/adapters/python/network_proxy/b.py',
+	'common/native/x.c': 'common/core/network/native/x.c'
 });

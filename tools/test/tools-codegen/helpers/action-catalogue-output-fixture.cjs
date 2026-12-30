@@ -102,8 +102,8 @@ const CHORDS = {
 const BAR = '='.repeat(78);
 
 const SHARED_HEADER = [
-	'--- _shared/shortcuts/engine/actions/catalogue_data.lua',
-	'--- AUTO-GENERATED from _shared/shortcuts/data/actions/actions.toml.',
+	'--- common/shortcuts/engine/actions/catalogue_data.lua',
+	'--- AUTO-GENERATED from common/shortcuts/data/actions/actions.toml.',
 	'--- DO NOT EDIT BY HAND — run `npm run codegen:action-catalogue` to refresh.',
 	'',
 	`--- ${BAR}`,
@@ -122,14 +122,14 @@ const SHARED_HEADER = [
 const driverHeader = (label) =>
 	[
 		'--- _generated/action_catalogue.lua',
-		'--- AUTO-GENERATED from _shared/shortcuts/data/actions/actions.toml.',
+		'--- AUTO-GENERATED from common/shortcuts/data/actions/actions.toml.',
 		'--- DO NOT EDIT BY HAND — run `npm run codegen:action-catalogue` to refresh.',
 		'',
 		`--- ${BAR}`,
 		`--- MODULE: Action Catalogue (${label})`,
 		'--- DESCRIPTION:',
 		`--- Every action the ${label} driver offers: the catalogue the two Lua drivers`,
-		'--- share (_shared/shortcuts/engine/actions/catalogue_data.lua) filtered to this platform',
+		'--- share (common/shortcuts/engine/actions/catalogue_data.lua) filtered to this platform',
 		'--- when it loads, plus what only this driver declares. The driver loads this',
 		'--- table instead of parsing the shared TOML at runtime.',
 		`--- ${BAR}`,
@@ -139,7 +139,7 @@ const driverHeader = (label) =>
 
 const AHK_HEADER = [
 	'\uFEFF; _generated/action_catalogue.ahk',
-	'; AUTO-GENERATED from _shared/shortcuts/data/actions/actions.toml.',
+	'; AUTO-GENERATED from common/shortcuts/data/actions/actions.toml.',
 	'; DO NOT EDIT BY HAND — run `npm run codegen:action-catalogue` to refresh.',
 	'#Requires AutoHotkey v2.0',
 	'',

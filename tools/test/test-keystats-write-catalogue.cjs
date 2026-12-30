@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Keystats Write-Catalogue Equivalence Test
  * DESCRIPTION:
- * Proves the typed-slot and keyed statements of `_shared/metrics/data/db/queries.sql`
+ * Proves the typed-slot and keyed statements of `common/metrics/data/db/queries.sql`
  * against the SQL the macOS and Linux drivers used to build by hand. Each
  * migrated family is executed twice on a fresh database made from the canonical
  * schema, once through the legacy statements (kept below as reference text) and
@@ -34,7 +34,7 @@ const path = require('node:path');
 const Codegen = require('../codegen/metrics/codegen-keystats-queries.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 const VECTORS = path.join(SHARED, 'tests', 'corpus', 'keystats', 'write_query_vectors.json');
 
 const silenced = process.emitWarning;

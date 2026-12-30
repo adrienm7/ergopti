@@ -8,7 +8,7 @@
 --- 0 = never), `shortcuts.caps_word.terminators` (word delimiters of the
 --- hotstring catalogue), `[shortcuts.caps_word.keys]` (one switch per kind of
 --- key) and `[shortcuts.caps_word.pointer]` (one per pointer kind). The rule itself is the shared policy
---- (_shared/keyboard/engine/caps_word_auto_off.lua); this module reads and writes the
+--- (common/keyboard/engine/caps_word_auto_off.lua); this module reads and writes the
 --- settings and names the pointer kind of a native evdev event.
 ---
 --- FEATURES & RATIONALE:

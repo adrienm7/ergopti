@@ -1,10 +1,10 @@
---- _shared/shortcuts/engine/sequences/editor.lua
+--- common/shortcuts/engine/sequences/editor.lua
 
 --- ==============================================================================
 --- MODULE: Shortcut Sequence Editor Session
 --- DESCRIPTION:
 --- The page contract of the double-tap and sequence editor
---- (_shared/ui/shortcut_sequences_editor) on macOS and Linux; the Windows host
+--- (common/ui/shortcut_sequences_editor) on macOS and Linux; the Windows host
 --- ports it (windows/shortcuts/ui/sequences_editor.ahk). A message changes one
 --- thing: the session turns it into rows of config.toml, the host writes them
 --- and has the running shortcuts read them again, and the page gets the state
@@ -31,7 +31,7 @@ local ValueCheck = require("settings.engine.value_check")
 
 local M = {}
 
--- The page's identity, read by every host: its folder under _shared/ui/ and
+-- The page's identity, read by every host: its folder under common/ui/ and
 -- apps.manifest.json key, and the bridge it posts to (host_bridge.js).
 M.APP_ID = "shortcut_sequences_editor"
 M.BRIDGE_NAME = "shortcut_sequences_bridge"

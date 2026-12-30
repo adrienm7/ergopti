@@ -61,7 +61,7 @@ global KL_MIG_INSERT_PREFIX := "INSERT OR IGNORE INTO "
 #Include ../../../_generated/metrics_vault.ahk
 
 ; The columns that hold a text in each table, as the shared Lua plan lists them
-; (_shared/metrics/engine/privacy/text_migration_core.lua). The aggregates are
+; (common/metrics/engine/privacy/text_migration_core.lua). The aggregates are
 ; deliberately absent - the dashboard computes over them, and a sealed value in one
 ; would break every query while protecting nothing.
 global KL_MIG_TABLES := Map(

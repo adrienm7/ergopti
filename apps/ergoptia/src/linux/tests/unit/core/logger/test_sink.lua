@@ -4,7 +4,7 @@
 --- MODULE: Logger Sink Regression Test (Linux driver)
 --- DESCRIPTION:
 --- Regression guard for the blocker where the Linux daemon wrote NO log anywhere.
---- `require("core.logger.engine.shim")` resolves to the shared core (because _shared is on
+--- `require("core.logger.engine.shim")` resolves to the shared core (because common is on
 --- package.path), the core only emits through a sink injected via
 --- `M.set_sink()`, and nothing ever called it. Every Logger.* call — including
 --- `Logger.error("No keyboard device found")` and

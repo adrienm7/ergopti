@@ -6,7 +6,7 @@ The competitor review (52 trainers, scores, ideas to take and a backlog) is
 [competitor-review.md](../competitor-review.md).
 
 Screenshots of Ergopti Lab's « S'entraîner » page
-(`_shared/ui/layout_train/index.html?lang=fr`), taken in Chromium at device
+(`common/ui/layout_train/index.html?lang=fr`), taken in Chromium at device
 scale 2 from a loopback server of the static tree, the corpus folder served
 at `corpus/` as the site publishes it.
 

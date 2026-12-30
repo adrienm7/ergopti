@@ -788,7 +788,7 @@ class PayloadDependencyControls(unittest.TestCase):
                 payload / "macos/ai/engine/ollama/managed_ollama_runtime.py",
             )
             registry = tomllib.loads(
-                (ROOT / "apps/ergoptia/src/_shared/core/timing/data/constants.toml").read_text(
+                (ROOT / "apps/ergoptia/src/common/core/timing/data/constants.toml").read_text(
                     encoding="utf-8"
                 )
             )
@@ -811,9 +811,9 @@ class PayloadDependencyControls(unittest.TestCase):
                 side_effect=lambda destination, _: destination.write_bytes(catalogue.read_bytes())
             )
             payload = subject.payload(root / "OwnedPayload.app")
-            relative = "apps/ergoptia/src/_shared/core/network/data/http/redirect_policy.json"
+            relative = "apps/ergoptia/src/common/core/network/data/http/redirect_policy.json"
             original = ROOT / relative
-            copied = payload / "_shared/core/network/data/http/redirect_policy.json"
+            copied = payload / "common/core/network/data/http/redirect_policy.json"
             self.assertEqual(copied.read_bytes(), original.read_bytes())
             self.assertEqual(
                 subject.source_hashes[relative], hashlib.sha256(original.read_bytes()).hexdigest()
@@ -1026,7 +1026,7 @@ class ReceivingCatalogueControls(unittest.TestCase):
                 "catalogue": hashlib.sha256(input_path.read_bytes()).hexdigest()
             }
             payload = subject.payload(root / "OwnedPayload.app")
-            private_path = payload / "_shared/ai/data/managed_ollama_release.json"
+            private_path = payload / "common/ai/data/managed_ollama_release.json"
             private_bytes = private_path.read_bytes()
             private = json.loads(private_bytes)
             self.assertEqual(input_path.read_bytes(), original_bytes)
@@ -1053,7 +1053,7 @@ class ReceivingCatalogueControls(unittest.TestCase):
                 "planned_receiving_runtime",
                 payload / "macos/ai/engine/ollama/managed_ollama_runtime.py",
             )
-            contract_bytes = (payload / "_shared/ai/data/managed_ollama_runtime.json").read_bytes()
+            contract_bytes = (payload / "common/ai/data/managed_ollama_runtime.json").read_bytes()
 
             class OwnedBoundary(Exception):
                 pass
@@ -1155,7 +1155,7 @@ class ReceivingCatalogueControls(unittest.TestCase):
                 self.assertFalse(
                     (
                         root
-                        / "OwnedPayload.app/Contents/Resources/apps/ergoptia/src/_shared/ai/data/managed_ollama_release.json"
+                        / "OwnedPayload.app/Contents/Resources/apps/ergoptia/src/common/ai/data/managed_ollama_release.json"
                     ).exists()
                 )
 
@@ -1328,7 +1328,7 @@ class NativeInferenceAccountingControls(unittest.TestCase):
         address = ipaddress.ip_address(RECEIVING.REGISTRY_ADDRESS)
         vectors = (
             ROOT
-            / "apps/ergoptia/src/_shared/core/network/native/go/native_http/address_policy_test.go"
+            / "apps/ergoptia/src/common/core/network/native/go/native_http/address_policy_test.go"
         ).read_text(encoding="utf-8")
         self.assertIn(f'"{address}":', vectors)
         self.assertRegex(vectors, rf'"{re.escape(str(address))}":\s+true,')

@@ -4,7 +4,7 @@
 --- MODULE: Karabiner Defaults
 --- DESCRIPTION:
 --- Single source of truth for all user-configurable karabiner defaults, loaded
---- from the cross-driver shared file _shared/tap_hold/data/defaults.toml (sections
+--- from the cross-driver shared file common/tap_hold/data/defaults.toml (sections
 --- [hs_timeouts], [hs_tap_hold], [hs_combos]) at require-time.
 ---
 --- The values previously lived inline in this file as a Lua table; they now live
@@ -40,7 +40,7 @@ local READER_ARTIFACT_KEYS = { description = true, entries = true }
 -- =====================================
 -- =====================================
 
---- Resolves _shared/tap_hold/data/defaults.toml.
+--- Resolves common/tap_hold/data/defaults.toml.
 ---
 --- Asks infra.paths first — the resolver that exists precisely so the shared
 --- root lives in one place and survives the symlinked and packaged layouts,
@@ -67,14 +67,14 @@ local function shared_defaults_path()
 	end
 
 	-- Fallback: walk up from this file.
-	-- macos/keyboard/engine/runtime/defaults.lua → … → ergopti_plus → /_shared.
+	-- macos/keyboard/engine/runtime/defaults.lua → … → ergopti_plus → /common.
 	local src = debug.getinfo(1, "S").source:gsub("^@", "")
 	local dir = NativePath.dirname(src) or src             -- → macos/tap_hold/engine
 	dir = NativePath.dirname(dir) or dir                    -- → macos/platform
 	dir = NativePath.dirname(dir) or dir                    -- → macos
 	dir = NativePath.dirname(dir) or dir
 	local ergopti_plus = NativePath.dirname(dir) or dir     -- → ergopti_plus
-	return ergopti_plus .. "/_shared/tap_hold/data/defaults.toml"
+	return ergopti_plus .. "/common/tap_hold/data/defaults.toml"
 end
 
 --- Returns the parsed sections table, erroring if the file is unreadable.
@@ -83,7 +83,7 @@ local function load_sections()
 	local path = shared_defaults_path()
 	local parsed = TomlReader.parse(path)
 	if type(parsed) ~= "table" or type(parsed.sections) ~= "table" then
-		error("[karabiner/defaults] _shared/tap_hold/data/defaults.toml not readable: " .. tostring(path))
+		error("[karabiner/defaults] common/tap_hold/data/defaults.toml not readable: " .. tostring(path))
 	end
 	return parsed.sections
 end
@@ -133,7 +133,7 @@ D.tap_min_duration_ms        = require("core.timing.engine.timings").ms("tap_hol
 D.simultaneous_threshold_ms  = timeouts.simultaneous_threshold_ms  -- Combo activation window
 D.combo_symmetric            = timeouts.combo_symmetric            -- A+B == B+A for the chord slot
 
--- ----- Tap dances (_shared/tap_hold/data/shared_file.toml [tap_dance]) -----
+-- ----- Tap dances (common/tap_hold/data/shared_file.toml [tap_dance]) -----
 -- The fields of every count, and the two key lists under the macOS key ids.
 do
 	local KeyCatalog = require("tap_hold.engine.key_catalog")

@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/suffix_index.lua
+--- common/hotstrings/engine/matcher/suffix_index.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Suffix Index

@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Windows Route Plan Vector Replay
  * DESCRIPTION:
- * Replays _shared/tests/corpus/network/route_plan_vectors.json through the
+ * Replays common/tests/corpus/network/route_plan_vectors.json through the
  * Windows PowerShell twin (windows/vendor/ergopti_route_plan.ps1), which the
  * Lua, Go and shell twins already answer, then checks the owned Ollama
  * daemon's proxy environment over stub lookups and the relay tunnel probe
@@ -25,9 +25,9 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const MODULE = path.join(ROOT, 'apps/ergoptia/src/windows/vendor/ergopti_route_plan.ps1');
 const VECTORS = path.join(
 	ROOT,
-	'apps/ergoptia/src/_shared/tests/corpus/network/route_plan_vectors.json'
+	'apps/ergoptia/src/common/tests/corpus/network/route_plan_vectors.json'
 );
-const ORIGINS = path.join(ROOT, 'apps/ergoptia/src/_shared/core/network/data/route_origins.json');
+const ORIGINS = path.join(ROOT, 'apps/ergoptia/src/common/core/network/data/route_origins.json');
 const FAKE_NETWORK = path.join(__dirname, 'fake-network.cjs');
 
 const runtime =
@@ -253,11 +253,11 @@ $Answers | ConvertTo-Json -Compress
 // Lua policy answer.
 const RELAY_CONTRACT = path.join(
 	ROOT,
-	'apps/ergoptia/src/_shared/core/network/data/proxy_auth_relay.json'
+	'apps/ergoptia/src/common/core/network/data/proxy_auth_relay.json'
 );
 const RELAY_VECTORS = path.join(
 	ROOT,
-	'apps/ergoptia/src/_shared/tests/corpus/network/proxy_auth_relay_probe_vectors.json'
+	'apps/ergoptia/src/common/tests/corpus/network/proxy_auth_relay_probe_vectors.json'
 );
 const RELAY_POLICY = `
 $ErrorActionPreference = 'Stop'

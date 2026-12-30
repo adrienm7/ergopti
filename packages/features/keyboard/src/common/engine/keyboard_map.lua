@@ -1,9 +1,9 @@
---- _shared/keyboard/engine/keyboard_map.lua
+--- common/keyboard/engine/keyboard_map.lua
 
 --- ==============================================================================
 --- MODULE: Keyboard Map Snapshot (Shared)
 --- DESCRIPTION:
---- Builds the snapshot « My keyboard » draws (_shared/ui/keyboard_map/model.js
+--- Builds the snapshot « My keyboard » draws (common/ui/keyboard_map/model.js
 --- describes its rows) for the macOS and Linux drivers; the Windows twin is
 --- keyboard/engine/keyboard_map.ahk. A driver hands over what its engines hold
 --- in memory, one call per setting; nothing here reads a file, so the window
@@ -26,7 +26,7 @@ local SlotRoles = require("shortcuts.engine.slot_roles")
 local TableUtil = require("core.text.engine.table_util")
 
 M.SCHEMA = 1
--- The page's identity, read by every host: its folder under _shared/ui/ and
+-- The page's identity, read by every host: its folder under common/ui/ and
 -- apps.manifest.json key, and the bridge it posts to (host_bridge.js).
 -- config-key-literal-ok: the page directory, named like its row
 M.APP_ID = "keyboard_map"

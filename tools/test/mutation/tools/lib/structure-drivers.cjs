@@ -25,8 +25,8 @@ const KEYS = at('linux/_generated/config_keys.lua');
 const FILES = {
 	[rel('tools.codegen', 'settings', 'codegen-config-keys.cjs')]: `const LUA_OUTPUT = '${KEYS}';\n`,
 	[KEYS]: 'return { A = "llm.profile" }\n',
-	[at('_shared/core/i18n/data/locales/en.json')]: '{ "menu.title": "x" }\n',
-	[at('_shared/core/i18n/data/locales/fr.json')]: '{ "menu.title": "x" }\n',
+	[at('common/core/i18n/data/locales/en.json')]: '{ "menu.title": "x" }\n',
+	[at('common/core/i18n/data/locales/fr.json')]: '{ "menu.title": "x" }\n',
 	[rel('docs', 'design', 'structure-plan', 'move-map.tsv')]: 'old\tnew\tstep\n',
 	[at('linux/infra/logger.lua')]: 'return {}\n',
 	[at('linux/infra/log_sink.lua')]: 'local L = require("infra.logger")\n',

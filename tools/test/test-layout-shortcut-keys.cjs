@@ -5,7 +5,7 @@
  * MODULE: Native Shortcut-Key Exports Golden Test
  * DESCRIPTION:
  * Pins how the native exports carry a layout source's
- * `keys.<physical>.shortcut_key` (_shared/tests/corpus/layouts/source/shortcut_keys.toml):
+ * `keys.<physical>.shortcut_key` (common/tests/corpus/layouts/source/shortcut_keys.toml):
  * the macOS .keylayout writes the named key's row on every Command and
  * Control keyMap, the Linux XKB symbols on the Control/Alt/Super level, and
  * the Windows KLC and DLL tables give the key the named key's virtual key.

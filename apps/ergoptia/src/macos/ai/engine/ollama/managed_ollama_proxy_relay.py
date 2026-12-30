@@ -25,7 +25,7 @@ from pathlib import Path
 import subprocess
 import sys
 
-SHARED = Path(__file__).absolute().parents[4] / "_shared"
+SHARED = Path(__file__).absolute().parents[4] / "common"
 
 
 def _load(name, path):

@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/physical_availability.lua
+--- common/shortcuts/engine/physical_availability.lua
 
 --- ==============================================================================
 --- MODULE: Physical Shortcut Admission

@@ -4,7 +4,7 @@
 --- MODULE: Hotstring Language Filter (macOS)
 --- DESCRIPTION:
 --- The macOS owner of « Je tape aussi en » and « Ne plus jamais corriger ce
---- mot » (_shared/hotstrings/engine/language_conflicts.lua holds the rules).
+--- mot » (common/hotstrings/engine/language_conflicts.lua holds the rules).
 --- It keeps the published settings, the bundle identifier in front (kept by an
 --- application watcher, never read from NSWorkspace on a keystroke) and the set
 --- of blocked languages for it, which M.blocks reads on every candidate through
@@ -14,7 +14,7 @@
 --- the shared rule of game_chat.lua app_listed); a game in game mode is gated
 --- earlier, by the keymap tap (hotstrings/engine/expander/game_chat_mode.lua).
 --- In hotstrings.personal_only_apps only the user's own hotstrings fire
---- (_shared/hotstrings/engine/catalogue/app_scope.lua). Mappings ask M.silences; the sources
+--- (common/hotstrings/engine/catalogue/app_scope.lua). Mappings ask M.silences; the sources
 --- that are no mapping (dates, @-tags, repeat key, typography) ask M.runs.
 ---
 --- FEATURES & RATIONALE:

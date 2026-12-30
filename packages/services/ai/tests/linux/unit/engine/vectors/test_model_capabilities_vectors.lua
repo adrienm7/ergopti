@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: Model Capabilities Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/model_capabilities_vectors.json through the
---- shared module (_shared/ai/engine/local_servers/model_capabilities.lua) and the thinking-off
+--- Replays common/tests/corpus/llm/model_capabilities_vectors.json through the
+--- shared module (common/ai/engine/local_servers/model_capabilities.lua) and the thinking-off
 --- resolver under the Linux runtime (LuaJIT in CI), as the macOS suite and the
 --- AutoHotkey port do:
 --- recorded OpenRouter, Anthropic and Gemini listings, the controls they say
@@ -18,7 +18,7 @@
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 
 local ThinkingOff = require("ai.engine.policy.thinking_off")
 local Caps = require("ai.engine.local_servers.model_capabilities")

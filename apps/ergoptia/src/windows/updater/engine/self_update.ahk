@@ -104,7 +104,7 @@ _Updater_FindAsset(Json, AssetName, Tag) {
 ; a restart mid-interval does not check at boot, a machine that was off past its
 ; due time catches up once the boot delay has passed, and failures retry on the
 ; shared backoff. The decision is the shared port (updater/engine/schedule.ahk,
-; replayed against _shared/updater/data/schedule_vectors.json).
+; replayed against common/updater/data/schedule_vectors.json).
 
 ; Test seams: the Storage port (a Map with "read" and "write" callables) and the
 ; wall clock (a callable returning epoch seconds). 0 means the production ones.

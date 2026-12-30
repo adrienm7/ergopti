@@ -54,9 +54,9 @@ test('a local change in a file of the step is named and refused, any other is no
 });
 
 test('a module that would answer the name of a shared one is refused', (t) => {
-	const repo = plantDrivers(t, { [at('_shared/core/logger/logger.lua')]: 'return 1\n' });
+	const repo = plantDrivers(t, { [at('common/core/logger/logger.lua')]: 'return 1\n' });
 	const said =
-		/\n {2}collision: core\.logger\.logger would be answered by linux\/core\/logger\/logger\.lua and by _shared\/lua — retire or rename the shim in this step\n/;
+		/\n {2}collision: core\.logger\.logger would be answered by linux\/core\/logger\/logger\.lua and by common\/lua — retire or rename the shim in this step\n/;
 	assert.match(repo.apply(['core/logger']).stdout, said);
 	refused(repo, ['core/logger', '--apply'], /resolve the Lua module collisions above first/);
 	assert.doesNotMatch(repo.apply(['core']).stdout, /collision/, 'another step creates none');
@@ -193,17 +193,17 @@ test('a shared module that takes the name a driver still holds is refused too', 
 		[at(`linux/${text}/other.lua`)]: 'return 1\n',
 		[at('linux/core/text/ui/a.lua')]: 'return 1\n',
 		[at('linux/core/text/ui/b.lua')]: 'return 1\n',
-		[at('_shared/core/text/data/a.json')]: '{}\n',
-		[at('_shared/core/text/data/b.json')]: '{}\n',
-		[at('_shared/lua/text_json.lua')]: 'return 1\n',
-		[at('_shared/lua/json.lua')]: 'return 1\n'
+		[at('common/core/text/data/a.json')]: '{}\n',
+		[at('common/core/text/data/b.json')]: '{}\n',
+		[at('common/lua/text_json.lua')]: 'return 1\n',
+		[at('common/lua/json.lua')]: 'return 1\n'
 	});
 	const said = /collision: core\.text\.engine\.text_json would be answered by linux\/core/;
-	assert.match(repo.apply(['_shared']).stdout, said);
-	refused(repo, ['_shared', '--apply'], /resolve the Lua module collisions above first/);
+	assert.match(repo.apply(['common']).stdout, said);
+	refused(repo, ['common', '--apply'], /resolve the Lua module collisions above first/);
 	// The collision stands between two other files: this step makes none.
-	repo.move(at('_shared/lua/text_json.lua'), at(`_shared/${text}/text_json.lua`));
-	repo.move(at('_shared/lua/json.lua'), at(`_shared/${text}/json.lua`));
+	repo.move(at('common/lua/text_json.lua'), at(`common/${text}/text_json.lua`));
+	repo.move(at('common/lua/json.lua'), at(`common/${text}/json.lua`));
 	repo.commit('shared first');
 	assert.doesNotMatch(repo.apply(['core/logger']).stdout, /collision/);
 });

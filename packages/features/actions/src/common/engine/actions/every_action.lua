@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/actions/every_action.lua
+--- common/shortcuts/engine/actions/every_action.lua
 
 --- ==============================================================================
 --- MODULE: Every Action Of The Picker

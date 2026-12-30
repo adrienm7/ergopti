@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: App Category Store Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/metrics/app_category_store_vectors.json: the "decode"
+; Replays common/tests/corpus/metrics/app_category_store_vectors.json: the "decode"
 ; half through the production _KL_AppCat_DecodeStore, the "edits" half through the
 ; pure edit functions (_KL_AppCat_SetRecord, which KL_AppCat_CommitEdit calls,
 ; _KL_AppCat_RenameCategory and _KL_AppCat_ImportMissing).
@@ -18,7 +18,7 @@
 #Requires AutoHotkey v2.0
 
 _KACS_Corpus() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\metrics\app_category_store_vectors.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\metrics\app_category_store_vectors.json", "UTF-8"))
 	return Corpus
 }
 

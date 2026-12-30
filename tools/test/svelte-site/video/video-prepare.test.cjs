@@ -31,7 +31,7 @@ function checkMirrors(full) {
 		['/repo/img/logo.svg', `${PUBLIC}/img/logo.svg`],
 		['/repo/tools/social-preview/picture/p.png', `${PUBLIC}/picture/p.png`],
 		[`${VIDEO}/catalog/common/real/clips.json`, `${PUBLIC}/real/clips.json`],
-		[`${HS}/magic.toml`, `${PUBLIC}/${PUBLISHED_FOLDER}/_shared/hs/magic.toml`]
+		[`${HS}/magic.toml`, `${PUBLIC}/${PUBLISHED_FOLDER}/common/hs/magic.toml`]
 	])
 		assert.ok(
 			links.some(([from, to]) => from === link[0] && to === link[1]),

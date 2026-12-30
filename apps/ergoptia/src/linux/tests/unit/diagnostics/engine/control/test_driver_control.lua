@@ -17,7 +17,7 @@ local Json = require("core.text.engine.json")
 local Policy = require("diagnostics.engine.control_driver_control")
 local DriverControl = require("core.lifecycle.engine.driver_control")
 
-local shared = helpers.driver_root() .. "/../_shared"
+local shared = helpers.driver_root() .. "/../common"
 require("tests.lua.core_lifecycle.driver_control_contract").run(helpers, shared)
 
 local function read(path)

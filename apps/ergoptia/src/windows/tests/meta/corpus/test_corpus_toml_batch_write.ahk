@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: TOML Batch Writer Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/toml/batch_write_vectors.json through the Windows
+; Replays common/tests/corpus/toml/batch_write_vectors.json through the Windows
 ; prepare step, TOML_BuildConfigDocumentCandidate (source bytes and rows give the
 ; candidate bytes or a refusal), and decodes the candidate with TOML_ParseDocument
 ; for the decoded checks.
@@ -33,7 +33,7 @@
 global _CTBW_VECTOR_COUNT := 161
 
 _CTBW_CorpusText() {
-	static Text := FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\toml\batch_write_vectors.json", "UTF-8")
+	static Text := FileRead(A_ScriptDir . "\..\..\common\tests\corpus\toml\batch_write_vectors.json", "UTF-8")
 	return Text
 }
 

@@ -19,7 +19,7 @@
 ---    failed or abandoned restart removes it at once, so a later ordinary start
 ---    never reports a reload.
 --- 3. The same log line as macOS ("Reload completed in N ms ...") and the
----    shared overrun warning (_shared/core/logger/engine/perf_budget.lua), so
+---    shared overrun warning (common/core/logger/engine/perf_budget.lua), so
 ---    tools/dev/field-report/field-log-analyse.py reads both drivers with one pattern.
 --- 4. Diagnostics only: a stamp that cannot be written or read is logged as an
 ---    error and never blocks the reload or the boot.

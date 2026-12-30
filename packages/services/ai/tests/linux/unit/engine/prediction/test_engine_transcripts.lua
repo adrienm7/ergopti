@@ -13,7 +13,7 @@ local Transcript = require("tests.lua.ai.engine_transcript")
 local World = require("tests.support.ai.engine_transcript_world")
 
 Transcript.run(helpers,
-	helpers.driver_root() .. "/../_shared/tests/corpus/llm/request_plan_engine_transcripts.json",
+	helpers.driver_root() .. "/../common/tests/corpus/llm/request_plan_engine_transcripts.json",
 	World.with_world)
 
 local CONFIG = { debounce_ms = 400, count = 1, profile = "basic", watch_timers_ms = { 400 } }

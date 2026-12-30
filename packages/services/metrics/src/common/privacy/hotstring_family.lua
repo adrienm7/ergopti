@@ -1,4 +1,4 @@
---- _shared/metrics/engine/privacy/hotstring_family.lua
+--- common/metrics/engine/privacy/hotstring_family.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Family
@@ -15,7 +15,7 @@
 --- 3. The drivers spell one group with or without underscores and in any case;
 ---    both spellings are one family.
 --- Windows runs its twin, windows/metrics/engine/privacy/hotstring_family.ahk; both
---- replay _shared/tests/corpus/metrics/hotstring_usage_vectors.json.
+--- replay common/tests/corpus/metrics/hotstring_usage_vectors.json.
 --- ==============================================================================
 
 local Data = require("metrics.engine.privacy.hotstring_family_data")

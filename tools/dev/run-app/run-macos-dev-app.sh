@@ -15,7 +15,7 @@
 #   bash tools/dev/run-app/run-macos-dev-app.sh --open-only open the developer app built before
 #
 # Rebuild after a change to the Swift launcher, a native helper or LuaSocket;
-# a Lua or _shared edit needs no rebuild.
+# a Lua or common edit needs no rebuild.
 # ==============================================================================
 
 set -euo pipefail
@@ -24,8 +24,8 @@ set -euo pipefail
 # directory name. Capture a sentinel and remove only that final byte afterward.
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && printf '%s.' "$PWD")"
 REPO_ROOT="${REPO_ROOT%.}"
-# shellcheck source=../../../apps/ergoptia/src/_shared/core/text/data/identifiers.sh
-. "$REPO_ROOT/apps/ergoptia/src/_shared/core/text/data/identifiers.sh"
+# shellcheck source=../../../apps/ergoptia/src/common/core/text/data/identifiers.sh
+. "$REPO_ROOT/apps/ergoptia/src/common/core/text/data/identifiers.sh"
 APP_PATH="$REPO_ROOT/build/macos/$ERGOPTI_APP_BUNDLE"
 
 fail() { printf '[macos-dev-app] ERROR: %s\n' "$*" >&2; exit 1; }
@@ -125,7 +125,7 @@ open "$APP_PATH"
 log "Opened $APP_PATH; its Lua runs from $DRIVER_ROOT."
 log "A saved .lua edit reloads the driver; the menu's Reload does it on demand."
 # The launcher log's folder and name come from their shared declaration.
-field_paths="$(python3 "$REPO_ROOT/tools/dev/field-report/field-report-paths.py" "$REPO_ROOT/apps/ergoptia/src/_shared")" \
+field_paths="$(python3 "$REPO_ROOT/tools/dev/field-report/field-report-paths.py" "$REPO_ROOT/apps/ergoptia/src/common")" \
 	|| fail "Cannot resolve the driver folders from app_dirs.toml."
 eval "$field_paths"
 log "Launcher trail: $LOG_DEFAULT_DIR/$LOG_LAUNCHER (look for 'developer source mode')."

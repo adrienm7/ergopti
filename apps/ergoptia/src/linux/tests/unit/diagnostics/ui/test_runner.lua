@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Diagnostics Runner Tests (Linux)
 --- DESCRIPTION:
---- Pins the shared diagnostics action engine (_shared/diagnostics/engine/healthcheck/report.lua)
+--- Pins the shared diagnostics action engine (common/diagnostics/engine/healthcheck/report.lua)
 --- the macOS and Linux report modules build: a runner refuses missing ports, an
 --- unknown action completes as a failure instead of vanishing, a URL action
 --- opens through the effect kind its port names and a cancelled request never

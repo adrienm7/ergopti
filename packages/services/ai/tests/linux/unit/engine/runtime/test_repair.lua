@@ -144,7 +144,7 @@ test('start consent required before any resource',function() local w=world();loc
 test('start missing binary does not install',function() local w=world({installed=false});local r=w:start();eq(w:last('install'),nil);eq(r.result.ok,false);eq(r:is_settled(),true) end)
 test('binary download requires explicit consent',function() local w=world({installed=false});w:start('download',false);eq(w:last('install'),nil) end)
 -- OLL-05: the installer's reason and native detail reach the result, where
--- _shared/ai/engine/ollama/install_errors.lua names the failure's class.
+-- common/ai/engine/ollama/install_errors.lua names the failure's class.
 test('a failed install hands its reason and detail to the result (ollama-install-errors)',function()
 	local w=world({installed=false});local r=w:start('download')
 	w:last('install'):answer({ok=false,error='archive_download_failed',detail='curl: (6) Could not resolve host: github.com'})

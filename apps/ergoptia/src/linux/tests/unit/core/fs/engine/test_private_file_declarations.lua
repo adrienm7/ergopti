@@ -15,7 +15,7 @@ local uv = require("luv")
 
 local CHILD = [[
 local root, database, target = arg[1], arg[2], arg[3]
-package.path = root .. "/?.lua;" .. root .. "/../_shared/?.lua;" .. package.path
+package.path = root .. "/?.lua;" .. root .. "/../common/?.lua;" .. package.path
 package.preload.luv = function() error("no luv in this process") end
 require("core.fs.engine.private_sqlite_file").admit(database)
 assert(require("core.fs.engine.private_file").create(target, "secret"))

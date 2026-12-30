@@ -5,7 +5,7 @@
  * MODULE: Shared TOML Codec Purity Guard
  * DESCRIPTION:
  * Regression guard for audit SS-2. The shared TOML codec
- * (_shared/core/text/engine/toml_codec/*) is the single implementation meant to load on EVERY
+ * (common/core/text/engine/toml_codec/*) is the single implementation meant to load on EVERY
  * Lua runtime — the macOS Hammerspoon driver, the Linux daemon, LuaJIT test
  * runners, and the Node/Lua build scripts. A hard `require("core.logger.engine.logger")` /
  * `require("core.i18n.engine.i18n")` (macOS-driver-only packages) in reader.lua / writer.lua
@@ -26,7 +26,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CODEC_DIR = path.join(ROOT, 'apps/ergoptia/src/_shared/core/text/engine/toml_codec');
+const CODEC_DIR = path.join(ROOT, 'apps/ergoptia/src/common/core/text/engine/toml_codec');
 const FILES = ['reader.lua', 'writer.lua', 'codec.lua', 'init.lua'];
 
 // A HARD require is the call form `require("infra.foo")` / `require('hs')`.

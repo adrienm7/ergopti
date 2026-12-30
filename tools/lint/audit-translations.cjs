@@ -180,7 +180,7 @@ const SCANNED = [
 	{ app: 'windows', extensions: ['.ahk'], extended: false },
 	{ app: 'macos', extensions: ['.lua'], extended: false },
 	{ app: 'linux', extensions: ['.lua'], extended: true },
-	{ app: '_shared', extensions: ['.lua', '.js', '.html'], extended: true }
+	{ app: 'common', extensions: ['.lua', '.js', '.html'], extended: true }
 ];
 
 /**

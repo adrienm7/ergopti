@@ -84,12 +84,12 @@ test('a path read as shared is left to the driver whose folder stands before it'
 		'path',
 		'a/x.lua',
 		'',
-		{ resolution: { form: 'shared', lead: '', newRepo: at('_shared/b/x.lua') } }
+		{ resolution: { form: 'shared', lead: '', newRepo: at('common/b/x.lua') } }
 	];
 	const own = 'DRIVER_DIR .. "a/x.lua"';
 	assert.equal(rewrite(`${own}; SHARED .. "a/x.lua"`, [row]), `${own}; SHARED .. "b/x.lua"`);
 	const plain = ['path', 'a/x.lua', '', { resolution: { ...row[3].resolution, form: 'root' } }];
-	assert.equal(rewrite(own, [plain]), 'DRIVER_DIR .. "../_shared/b/x.lua"');
+	assert.equal(rewrite(own, [plain]), 'DRIVER_DIR .. "../common/b/x.lua"');
 	assert.equal(rewrite('a/x.lua', [tree('a/x.lua', 'linux/b.lua')]), 'linux/b.lua');
 });
 
@@ -213,14 +213,11 @@ test('a Go module path and a published region keep what they name', () => {
 
 test('the shared root switches after every path, on what they left', () => {
 	const rows = [
-		['shared-root', '_shared/lua', '_shared'],
-		tree('_shared/lua/a.lua', '_shared/b/a.lua')
+		['shared-root', 'common/lua', 'common'],
+		tree('common/lua/a.lua', 'common/b/a.lua')
 	];
-	assert.equal(
-		rewrite('_shared/lua/a.lua _shared/lua/?.lua', rows),
-		'_shared/b/a.lua _shared/?.lua'
-	);
-	assert.equal(rewrite('_shared/lua/?.lua', rows.slice(1)), '_shared/lua/?.lua');
+	assert.equal(rewrite('common/lua/a.lua common/lua/?.lua', rows), 'common/b/a.lua common/?.lua');
+	assert.equal(rewrite('common/lua/?.lua', rows.slice(1)), 'common/lua/?.lua');
 });
 
 test('more than ten references of one file all come back in their place', () => {

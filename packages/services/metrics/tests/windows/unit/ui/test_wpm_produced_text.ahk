@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Live WPM Counts The Produced Text (AHK)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/metrics/live_wpm_produced_text_vectors.json:
+; Replays common/tests/corpus/metrics/live_wpm_produced_text_vectors.json:
 ; after a hotstring or an AI rewrite the live speed counts the text produced,
 ; the erased characters taken back first (maintainer decision MET-17,
 ; 21 November 2026, macOS's rule). Before, the ring kept the typed trigger and
@@ -30,7 +30,7 @@ _WPMPT_Speed(Ring, Now) {
 }
 
 _WPMPT_ReplayVectors() {
-	Path := A_ScriptDir . "\..\..\_shared\tests\corpus\metrics\live_wpm_produced_text_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\metrics\live_wpm_produced_text_vectors.json"
 	Data := JsonParse(FileRead(Path, "UTF-8"))
 	Cap := 64
 	Replayed := 0

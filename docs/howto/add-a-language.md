@@ -9,7 +9,7 @@ Finnish, `fi`.
 1. Add the code to the `order` array of
    `packages/services/i18n/catalog/common/locale_order.json`, the one list of
    locales. Add it at the same place to the `enum_values` of the typography
-   language in `apps/ergoptia/src/_shared/settings/data/features/manifest.toml`,
+   language in `apps/ergoptia/src/common/settings/data/features/manifest.toml`,
    which offers every interface language in that order.
 2. Give it its native name and flag emoji in
    `packages/services/i18n/catalog/common/locale_names.json`. A right-to-left

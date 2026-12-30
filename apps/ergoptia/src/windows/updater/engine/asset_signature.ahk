@@ -4,11 +4,11 @@
 ; MODULE: Update Asset Signature Verification (Windows)
 ; DESCRIPTION:
 ; Verifies the detached signature of the Windows update asset against the key in
-; _shared/updater/data/asset_signing.json with the Windows CNG provider
+; common/updater/data/asset_signing.json with the Windows CNG provider
 ; (ECDSA P-256, SHA-256). The signed record binds the asset name, its size and
 ; its SHA-256, so verification needs the digest the updater already holds, not
 ; the archive. tools/build/update-asset-signature.cjs signs; the shared vectors
-; (_shared/tests/corpus/updater/asset_signature_vectors.json) are replayed by
+; (common/tests/corpus/updater/asset_signature_vectors.json) are replayed by
 ; every verifier.
 ;
 ; FEATURES & RATIONALE:

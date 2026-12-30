@@ -4,7 +4,7 @@
 --- MODULE: Field Report Window Progress (macOS)
 --- DESCRIPTION:
 --- The run behind the field report progress window
---- (_shared/ui/field_report/, hosted by field_report_window.lua): its progress
+--- (common/ui/field_report/, hosted by field_report_window.lua): its progress
 --- as the in-app field run observer reports it, the page messages it becomes
 --- (init, step, done, action), and the five actions the page asks for
 --- (cancel, close, open_folder, copy, issue), as the Linux host does
