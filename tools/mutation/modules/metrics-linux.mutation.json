@@ -663,48 +663,6 @@
 		},
 		{
 			"file": "{metrics}/src/linux/engine/journal/sqlite_child.lua",
-			"source": "if _child == child and child.pid <= 0 then _child = nil end",
-			"original": "_child == child and child.pid <= 0",
-			"replacement": "true",
-			"reason": "The child given is always the live one, which this function forgets before it returns anyway, and only system calls that cannot see it run in between."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_child.lua",
-			"source": "if _child == child and child.pid <= 0 then _child = nil end",
-			"original": "and",
-			"replacement": "or",
-			"reason": "The child given is always the live one, which this function forgets before it returns anyway, and only system calls that cannot see it run in between."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_child.lua",
-			"source": "if _child == child and child.pid <= 0 then _child = nil end",
-			"original": "<=",
-			"replacement": "<",
-			"reason": "The number is -1 for a child already waited for and a real process number otherwise, never 0."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_child.lua",
-			"source": "if _child == child and child.pid <= 0 then _child = nil end",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Process 1 is the first process of the system and never a child the daemon started, so no child has that number."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_child.lua",
-			"source": "if child.pid <= 0 then return nil end",
-			"original": "<=",
-			"replacement": "<",
-			"reason": "The number is -1 for a child already waited for and a real process number otherwise, never 0."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_child.lua",
-			"source": "if child.pid <= 0 then return nil end",
-			"original": "0",
-			"replacement": "1",
-			"reason": "Process 1 is the first process of the system and never a child the daemon started, so no child has that number."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_child.lua",
 			"source": "if _child == child then _child = nil end",
 			"original": "_child == child",
 			"replacement": "true",
@@ -870,13 +828,6 @@
 			"replacement": "1",
 			"occurrence": 4,
 			"reason": "The kernel overwrites this field at the wait on the next line, and this loop never reads it."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/journal/sqlite_child.lua",
-			"source": "_child.pid = -1",
-			"original": "1",
-			"replacement": "2",
-			"reason": "Any number below 1 says that the child was already waited for, and the child is forgotten on the next line."
 		},
 		{
 			"file": "{metrics}/src/linux/engine/journal/sqlite_child.lua",
