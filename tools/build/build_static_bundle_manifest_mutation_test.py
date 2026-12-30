@@ -200,6 +200,8 @@ class Imports(TempCase):
         shutil.copytree(identifiers, shared, ignore=shutil.ignore_patterns("__pycache__"))
         script = (
             "import importlib.util, sys\n"
+            # A script finds the modules beside it.
+            "sys.path.insert(0, sys.argv[2])\n"
             "spec = importlib.util.spec_from_file_location('tool', sys.argv[1])\n"
             "module = importlib.util.module_from_spec(spec)\n"
             "sys.modules['tool'] = module\n"
@@ -214,7 +216,7 @@ class Imports(TempCase):
         )
         environment = {k: v for k, v in os.environ.items() if not k.startswith("PYTHON")}
         done = subprocess.run(
-            [sys.executable, "-c", script, str(copy)],
+            [sys.executable, "-c", script, str(copy), str(copy.parent)],
             capture_output=True,
             text=True,
             env=environment,
