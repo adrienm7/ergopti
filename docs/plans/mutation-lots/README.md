@@ -39,7 +39,8 @@ verdict), [web-hotstring-editor](web-hotstring-editor.md),
 
 The measuring tool missed some statements until 30 December; the mutants they add are in
 `statement-hole.new-mutants.tsv`. Measured since then, nothing left: `core-shared`, `core-macos`, `core-linux`,
-`core-text-a`, `core-text-b`, `linux-process` and the eight `ai-*` configurations of Lua.
+`core-text-a`, `core-text-b`, `linux-process`, the eight `ai-*` configurations of Lua, `hotstrings-windows` (with its part `-b`), `shortcuts-windows`,
+`process-windows` and `core-windows-fs-text`.
 
 ## Lots to finish
 
