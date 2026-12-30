@@ -17,35 +17,27 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const path = require('node:path');
 
 const { loadPaletteSearch } = require('./lib/hotstring-palette-search.cjs');
 const { loadCjsModule } = require('../lib/host/load-cjs-module.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const TOML = loadCjsModule(repoPaths.abs('ergoptia.shared', 'ui', 'vendor', 'smol-toml.js'));
-const ROOTS = {
-	_shared: repoPaths.abs('ergoptia.shared'),
-	windows: repoPaths.abs('ergoptia.windows')
-};
-/** Reads a source by its driver-tree path (_shared/… or windows/…). */
-const read = (relative) => {
-	const [tree, ...rest] = relative.split('/');
-	return fs.readFileSync(path.join(ROOTS[tree], ...rest), 'utf8');
-};
+/** Reads a source below the folder of a path id. */
+const read = (id, relative) => fs.readFileSync(repoPaths.abs(id, relative), 'utf8');
 
 const Search = loadPaletteSearch();
-const { ui } = TOML.parse(read('_shared/core/timing/data/constants.toml'));
+const { ui } = TOML.parse(read('ergoptia.shared', 'core/timing/data/constants.toml'));
 const page = { history: Search.HISTORY_LIMIT, pause: Search.PAUSE_MAX_MINUTES };
 
 /** The one number an assignment pattern finds in a source, or a failure naming it. */
-function value(relative, pattern) {
-	const match = read(relative).match(pattern);
+function value([id, relative], pattern) {
+	const match = read(id, relative).match(pattern);
 	assert.ok(match, `${relative} declares ${pattern}`);
 	return match[1];
 }
 
-const catalogue = '_shared/hotstrings/engine/catalogue/palette_catalogue.lua';
-const ahkPalette = 'windows/hotstrings/ui/hotstring_palette.ahk';
+const catalogue = ['ergoptia.shared', 'hotstrings/engine/catalogue/palette_catalogue.lua'];
+const ahkPalette = ['ergoptia.windows', 'hotstrings/ui/hotstring_palette.ahk'];
 
 assert.equal(
 	page.history,

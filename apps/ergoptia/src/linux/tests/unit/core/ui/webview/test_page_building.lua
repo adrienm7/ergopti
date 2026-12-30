@@ -11,6 +11,7 @@
 
 local helpers = require("tests.helpers")
 local luv = require("luv")
+local CommonFolder = require("core.fs.engine.common_folder")
 
 local HOST = "core.ui.ui.webkit_host"
 local LOGGER = "core.logger.engine.shim"
@@ -194,14 +195,20 @@ helpers.describe("the folders a page comes from (Linux)", function()
 			local ok, failure = pcall(function()
 				helpers.assert_eq(host.resolve_ui_root(nil), "")
 				helpers.assert_eq(host.resolve_locales_dir(nil), "")
-				helpers.assert_eq(asked, {
-					"./../_shared/ui/host_bridge.js", "./../../_shared/ui/host_bridge.js",
-					"./../_shared/core/i18n/data/locales/fr.json", "./../../_shared/core/i18n/data/locales/fr.json",
-				})
+				-- Each file is looked for under each name the tree has, one level up, then two.
+				local names, places = { CommonFolder.CHECKOUT }, {}
+				if CommonFolder.PACKAGE ~= CommonFolder.CHECKOUT then names[2] = CommonFolder.PACKAGE end
+				for _, file in ipairs({ "/ui/host_bridge.js", "/core/i18n/data/locales/fr.json" }) do
+					for _, above in ipairs({ "./../", "./../../" }) do
+						for _, name in ipairs(names) do places[#places + 1] = above .. name .. file end
+					end
+				end
+				helpers.assert_eq(asked, places)
+				local tries = #places / 2
 				local streams = {
 					{ function() error("unreadable") end, "", 0 },
-					{ function() return { close = function() closed = closed + 1; error("lost") end } end, "", 2 },
-					{ function() return { close = function() closed = closed + 1; return "maybe" end } end, "", 2 },
+					{ function() return { close = function() closed = closed + 1; error("lost") end } end, "", tries },
+					{ function() return { close = function() closed = closed + 1; return "maybe" end } end, "", tries },
 					{ function() return { close = function() closed = closed + 1; return true end } end, "./../_shared/ui", 1 },
 				}
 				for index, stream in ipairs(streams) do

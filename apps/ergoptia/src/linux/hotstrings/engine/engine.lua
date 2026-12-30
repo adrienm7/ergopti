@@ -33,7 +33,21 @@ local _this_file = debug.getinfo(1, "S").source:gsub("^@", "")
 -- A backslash is a Linux filename byte, and the shared path owner is not yet
 -- reachable: split at slashes alone.
 local _linux_root = _this_file:match("^(.*/)hotstrings/engine/")
-local _shared_lua = _linux_root and (_linux_root .. "../_shared") or nil
+-- The sibling tree under its checkout name, else under its package name when
+-- only that one exists (core/fs/engine/common_folder.lua: the driver tree that
+-- holds this file is on package.path already, the shared tree not yet).
+local _shared_lua = nil
+if _linux_root then
+	local CommonFolder = require("core.fs.engine.common_folder")
+	local function holds_tree(tree)
+		local probe = io.open(tree .. "/core/lifecycle/engine/entry_guard.lua", "rb")
+		if probe then probe:close() end
+		return probe ~= nil
+	end
+	local checkout = _linux_root .. "../" .. CommonFolder.CHECKOUT
+	local packaged = _linux_root .. "../" .. CommonFolder.PACKAGE
+	_shared_lua = (holds_tree(checkout) or not holds_tree(packaged)) and checkout or packaged
+end
 
 if _shared_lua then
 	-- Prepend to package.path only when the entry is not already present.

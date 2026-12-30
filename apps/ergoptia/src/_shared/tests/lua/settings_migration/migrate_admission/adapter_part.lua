@@ -23,6 +23,18 @@ local function register_issued_methods(fx)
 		end
 	end)
 
+	helpers.it("sits beside the shared tree whatever that folder is named", function()
+		local inside = Engine._native_adapter_in_layout
+		for _, name in ipairs({ "checkout_name", "package_name" }) do
+			local own = "@/r/" .. name .. "/settings/engine/migration/migrate.lua"
+			helpers.assert_eq(inside("@/r/linux/core/fs/adapters/file_system.lua", own, "linux"), true, name)
+			helpers.assert_eq(inside("@/r/core/fs/adapters/file_system.lua", own, "linux"), true, name)
+			helpers.assert_eq(inside("@/q/core/fs/adapters/file_system.lua", own, "linux"), false, name)
+		end
+		helpers.assert_eq(inside("@/r/core/fs/adapters/file_system.lua", "@/r/tree/settings/other.lua", "linux"), false)
+		helpers.assert_eq(inside("@/r/core/fs/adapters/file_system.lua", nil, "linux"), false)
+	end)
+
 	helpers.it("is admitted with every method it issues, the removers being optional", function()
 		local owner, slots = native_owner()
 		with_field(package.loaded, ADAPTER, owner, function()

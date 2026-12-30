@@ -80,7 +80,12 @@
 				"keystats/wpm_vectors.json": ["windows"],
 				"llm/ollama_pull_error_vectors.json": ["macos"],
 				"metrics/live_wpm_produced_text_vectors.json": ["macos"],
-				"tap_hold/key_pairs/owner_vectors.json": ["windows"]
+				"tap_hold/key_pairs/owner_vectors.json": ["windows"],
+				"packages/core/ergopti-core/tests/common/unit/sum_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				]
 			}
 		},
 		"to_decide": {

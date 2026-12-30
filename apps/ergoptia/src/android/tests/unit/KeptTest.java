@@ -395,7 +395,12 @@ public class KeptTest extends Bench {
 	@Test
 	public void screenReader() throws Exception {
 		start(1170);
-		Store.prefs(k).edit().putBoolean("caps", false).putBoolean("words_fr", false).commit();
+		Store.prefs(k)
+			.edit()
+			.putBoolean("caps", false)
+			.putBoolean("words_fr", false)
+			.putBoolean("words_en", false)
+			.commit();
 		settle();
 		k.onStartInputView(k.i, false);
 		v.shift = 0;
