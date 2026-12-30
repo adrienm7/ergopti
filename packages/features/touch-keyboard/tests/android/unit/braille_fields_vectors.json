@@ -1,0 +1,44 @@
+{
+	"_comment": "Contracted braille from one field to the next, for every phone keyboard. code: the braille code. cells: the dots pressed together. fields: the fields that follow one another, each with what the cells write there. A text takes words; a password, a field that asks for no correction and an address take each cell as its letter.",
+	"cases": [
+		{
+			"code": "fr_contracted",
+			"cells": "12",
+			"fields": [
+				["text", "bien"],
+				["plain", "b"],
+				["text", "bien"],
+				["address", "b"],
+				["password", "b"]
+			]
+		},
+		{
+			"code": "fr_contracted",
+			"cells": "12",
+			"fields": [
+				["password", "b"],
+				["text", "bien"]
+			]
+		},
+		{
+			"code": "fr_contracted",
+			"cells": "12",
+			"fields": [
+				["plain", "b"],
+				["text", "bien"],
+				["password", "b"],
+				["text", "bien"]
+			]
+		},
+		{
+			"code": "en_contracted",
+			"cells": "12",
+			"fields": [
+				["text", "but"],
+				["password", "b"],
+				["plain", "b"],
+				["text", "but"]
+			]
+		}
+	]
+}

@@ -199,7 +199,8 @@ public final class BigKeys: WayHost, WayLine, Guess.Host {
 
 	// ======= The line of a way that reads whole words =======
 
-	var takesWords: Bool { typist.options.takesWords }
+	/// A field that asks for no correction, as one of a code or of a name, takes each cell as its letter.
+	var takesWords: Bool { typist.options.takesWords && typist.options.isProse }
 	var shift: LayerState { layer() }
 	var isReady: Bool { words != nil }
 	func likely(_ word: String) -> Int { words?.likely(word) ?? 0 }

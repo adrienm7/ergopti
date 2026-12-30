@@ -16,7 +16,19 @@ public class BrailleFieldsTest extends BigBench {
 
 	private static final int TEXT = InputType.TYPE_CLASS_TEXT,
 		PASSWORD = TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD,
-		CODE = TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS;
+		CODE = TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+		ADDRESS = TEXT | InputType.TYPE_TEXT_VARIATION_URI;
+	/** The fields as braille_fields_vectors.json names them. */
+	private static final Map<String, Integer> FIELDS = Map.of(
+		"text",
+		TEXT,
+		"password",
+		PASSWORD,
+		"plain",
+		CODE,
+		"address",
+		ADDRESS
+	);
 
 	private void cell(String dots) throws Exception {
 		List<float[]> down = new ArrayList<float[]>();
@@ -70,6 +82,36 @@ public class BrailleFieldsTest extends BigBench {
 		assertEquals("b", written(PASSWORD));
 		assertEquals("bien", written(TEXT));
 		assertEquals("b", written(CODE));
+	}
+
+	/** From field to field as on the other phone. */
+	@Test
+	public void eachFieldTakesWhatItAsksFor() throws Exception {
+		java.nio.file.Path file = java.nio.file.Paths.get(
+			System.getProperty("ergopti.touch"),
+			"braille_fields_vectors.json"
+		);
+		org.json.JSONArray all = new JSONObject(new String(java.nio.file.Files.readAllBytes(file), "UTF-8")).getJSONArray(
+			"cases"
+		);
+		assertTrue(all.length() > 3);
+		for (int i = 0; i < all.length(); i++) {
+			JSONObject x = all.getJSONObject(i);
+			Store.prefs(RuntimeEnvironment.getApplication())
+				.edit()
+				.putString(BrailleCode.CHOICE, x.getString("code"))
+				.commit();
+			board("board-braille", NARROW);
+			ready();
+			org.json.JSONArray fields = x.getJSONArray("fields");
+			for (int j = 0; j < fields.length(); j++) {
+				String name = fields.getJSONArray(j).getString(0);
+				field(FIELDS.get(name));
+				v.shift = 0;
+				cell(x.getString("cells"));
+				assertEquals(x + " " + j, fields.getJSONArray(j).getString(1), k.f.e.toString());
+			}
+		}
 	}
 
 	/** A cell that adds nothing yet leaves the text as it is, and so does a word whose dots are not all down. */

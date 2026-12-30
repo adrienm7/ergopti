@@ -288,6 +288,32 @@ final class BrailleTests: XCTestCase {
 		XCTAssertEqual(field.before, "bi")
 	}
 
+	private struct Followed: Decodable {
+		struct Case: Decodable {
+			let code, cells: String
+			let fields: [[String]]
+		}
+
+		let cases: [Case]
+	}
+
+	/// One keyboard goes from field to field: what the one before took changes nothing in the next (braille_fields_vectors.json).
+	func testEachFieldTakesWhatItAsksFor() throws {
+		let all = try JSONDecoder().decode(Followed.self, from: Data(contentsOf: Fixtures.out.appendingPathComponent("cases/braille_fields_vectors.json")))
+		XCTAssertGreaterThan(all.cases.count, 3)
+		for item in all.cases {
+			try open(item.code)
+			for (place, pair) in item.fields.enumerated() {
+				var manners = FieldManners()
+				manners.isCode = ["plain", "password"].contains(pair[0])
+				field.before = ""
+				model.start(pair[0] == "address" ? .address : .text, manners)
+				try cells(item.cells)
+				XCTAssertEqual(field.before, pair[1], "\(item.code), \(pair[0]) at \(place)")
+			}
+		}
+	}
+
 	/// A cell is one key; the letters it wrote besides are the work of the keyboard.
 	func testACellCountsForOneKey() throws {
 		try open("fr_contracted")
