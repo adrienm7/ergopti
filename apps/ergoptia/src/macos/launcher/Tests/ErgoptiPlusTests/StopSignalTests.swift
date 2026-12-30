@@ -62,6 +62,28 @@ final class StopSignalTests: XCTestCase {
 			try LauncherRoleProcess([ManagedOllamaAPIWorker.probeFlag, String(limit)], changes: ["HOME": "/private/home"])
 		}
 	}
+
+	/// The stop reaches the guardian of the installer, which the bridge starts after it began to follow the signals.
+	func testAnInstallerBridgeNeverLosesAStop() throws {
+		let limit = 10_000
+		let folder = FileManager.default.temporaryDirectory.appendingPathComponent("stop " + UUID().uuidString).resolvingSymlinksInPath()
+		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
+		defer { XCTAssertNoThrow(try FileManager.default.removeItem(at: folder)) }
+		let receipt = folder.appendingPathComponent("receipt").path, program = folder.appendingPathComponent("guardian").path
+		try "#!/bin/sh\nread -r request <&3; read -r clock <&3; read -r order <&3; echo 'RETIRED 143 143 1 5 9' >&3\n"
+			.write(toFile: program, atomically: true, encoding: .utf8)
+		XCTAssertEqual(chmod(program, 0o755), 0)
+		let request: [String: Any] = ["version": 1, "source_path": "/engine/ensure-mlx-deps.sh", "source_sha256": String(repeating: "0", count: 64),
+			"environment": [["PROJECT_ROOT", "/a"]], "timeout_ms": limit, "receipt_path": receipt, "nonce": "a-nonce"]
+		let line = String(decoding: try JSONSerialization.data(withJSONObject: request), as: UTF8.self) + "\n"
+		try assertNoStopIsLost(limit: limit, status: 130) {
+			unlink(receipt)
+			XCTAssertTrue(FileManager.default.createFile(atPath: receipt, contents: Data(), attributes: [.posixPermissions: 0o600]))
+			let bridge = try LauncherRoleProcess(["--managed-pty-worker", String(limit)], named: program)
+			bridge.say(line)
+			return bridge
+		}
+	}
 }
 
 #if ERGOPTI_GUARDIAN_TEST_SUPPORT
