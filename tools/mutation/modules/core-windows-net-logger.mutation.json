@@ -202,6 +202,14 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
+			"source": "OldFn := BoundHandle[\"Fn\"]",
+			"original": "OldFn := BoundHandle[\"Fn\"]",
+			"replacement": "",
+			"occurrence": 1,
+			"reason": "Nothing reads the variable and every handle has that key; releasing the wrapper earlier has no effect, as the handle and the user's callback are held on their own."
+		},
+		{
+			"file": "{ergoptia.windows}/core/events/timer_scheduler.ahk",
 			"source": "OldRequeuedFn := BoundHandle.Get(\"RequeuedFn\", 0)",
 			"original": "\"RequeuedFn\"",
 			"replacement": "\"\"",
@@ -554,6 +562,13 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "The French catalogue is the last one asked: its empty text and the final answer are both \"\"."
+		},
+		{
+			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
+			"source": "ParseStatus := { Complete: false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "_I18nParseTSV writes Complete itself before it returns, and when it throws the value is not read."
 		},
 		{
 			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",

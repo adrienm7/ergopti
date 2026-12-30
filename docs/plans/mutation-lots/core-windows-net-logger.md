@@ -34,21 +34,27 @@ One file at a time, reports outside the checkout:
 
 ## Measured
 
-| File                  | Mutants | Killed | Survivors | Left                                                                                                                                                    |
-| --------------------- | ------- | ------ | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `crypto.ahk`          | 993     | 968    | 1         | the survivor is now named as equivalent, confirmed by a second reader                                                                                   |
-| `timer_scheduler.ahk` | 602     | 570    | 1         | the survivor is named as equivalent, confirmed by a second reader; line 530 (`"cancel"`) has no verdict, two tests were red in turn: to be judged again |
-| `boot_clock.ahk`      | 328     | 315    | 0         | nothing                                                                                                                                                 |
-| `i18n.ahk`            | 205     | 196    | 0         | nothing                                                                                                                                                 |
+First pass over the list of the repaired lister, the listed equivalents not run again: one check of
+all of them comes last. A mutant that runs out of time counts as killed. `crypto.ahk` alone still has
+its score over the former list.
 
-## Under way on 29 December
+| File                  | Mutants | Killed | Equivalent | Left                                                   |
+| --------------------- | ------- | ------ | ---------- | ------------------------------------------------------ |
+| `crypto.ahk`          | 993     | 968    | 25         | to be run over the new list                            |
+| `timer_scheduler.ahk` | 606     | 574    | 30         | two mutants do not run                                 |
+| `boot_clock.ahk`      | 329     | 316    | 13         | nothing                                                |
+| `i18n.ahk`            | 206     | 197    | 9          | nothing                                                |
+| `locale.ahk`          | 427     | 407    | 19         | line 257: its new test is red on it by hand, to be run |
+| `product_names.ahk`   | 17      | 14     | 3          | nothing                                                |
+
+## Under way on 30 December
 
 Not proven yet, nothing here counts as done:
 
-- One at a time: `locale.ahk`, `product_names.ahk`, then the files of `timing`, `network` and the
+- One at a time: the files of `timing`, `network` and the
   small ones of `logger`.
 - Last, cut with `--shard`: `logger.ahk` and `http_client.ahk`, the two largest, with the mutants of
-  the new request option.
+  the new request option; then `crypto.ahk` over the new list.
 
 ## To try on a real machine
 
