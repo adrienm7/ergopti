@@ -188,8 +188,6 @@ Theme 3.
 Theme 4. The rules are data by language in `packages/features/dictionary/catalog`; figures in
 [word-context.md](packages/features/dictionary/docs/word-context.md). The floors of `context_quality.json` only rise.
 
-- [ ] **Two rules still missing in the ports:** `setCoarse` in Lua, `languageOf` in Lua and Swift. Then run
-      `test:word-context` again.
 - [ ] **Grammar, after `grammar-default`:** the subjunctive, « nous » and « vous », the gender of a participle, slips
       of the person in the mistake generator, and what the two neighbors do not show (« j’ai manger », « vous aver »),
       measured on text kept aside.
@@ -202,9 +200,8 @@ Theme 4. The rules are data by language in `packages/features/dictionary/catalog
 - [ ] **Train the next-word model for the seven languages** (`tools/build/train-next-word.py`, about 80 minutes a
       language on 4 free cores) and commit `next_word.bin` and `next_word.json` beside each `context.txt`. Only French
       was studied: first 23.7 % against 22.1 %, in three 37.3 % against 35.6 %. Its reader waits for the shared core.
-- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** about 4 to 4.7 ms warm today, 0.75 ms in LuaJIT.
-- [ ] **Say in `dictionary-autocorrect.md`** that the Lua port is the engine of the computers for 2.0, and that the
-      Rust core replaces Lua, Java and Swift later by passing the same shared cases.
+- [ ] **Two mistakes in one word under 2 ms at p99 in Lua 5.4:** about 1.8 to 2.1 ms; confirm on a real Mac. LuaJIT is at
+      about 4 ms on the same benchmark.
 
 By choice of the maintainer, coarse words stay out of the counts of `context.txt`: offered while typed and corrected,
 never predicted.

@@ -7,6 +7,7 @@
 - A verb agrees with its subject once the next word is known, in French and English, on the phones and the computers
   alike: « tu a fait » is « tu as fait », « ils est » is « ils sont », « he want to » is « he wants to ». A setting
   turns it off.
+- On the computers, a word with two mistakes is looked for about five times faster, with the same answers.
 - In English, « u » written alone is « you » and « i » is « I », with a capital where a sentence starts; a French text
   never changes.
 - Words written on keys of several letters are ordered with the kinds of words before them: one word in a hundred more
