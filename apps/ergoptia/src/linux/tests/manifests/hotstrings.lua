@@ -140,6 +140,7 @@ return {
 	"tests.unit.hotstrings.engine.catalogue.loader.test_loader_same_file",
 	"tests.unit.hotstrings.engine.engine.test_word_reset_refusals",
 	"tests.unit.hotstrings.engine.engine.test_word_reset_engine_calls",
+	"tests.unit.hotstrings.engine.engine.test_word_reset_focus_change",
 	"tests.unit.hotstrings.engine.expander.test_output_keys",
 	"tests.unit.hotstrings.engine.expander.test_programmable_runtime",
 	"tests.unit.hotstrings.engine.expander.test_commit_owners",
