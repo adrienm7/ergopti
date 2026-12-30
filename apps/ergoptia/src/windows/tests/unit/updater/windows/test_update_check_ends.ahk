@@ -125,12 +125,12 @@ _UUE_ActionOutcomes(State, Browser) {
 	Release := _UUC_Offer(Request)
 	Calls := []
 	Effects := Map("open_url", (Url) => (Calls.Push("url:" . Url), true), "install", (Offered) => (Calls.Push(Offered.Tag), true),
-		"close", () => Calls.Push("close"), "refuse_paused", () => Calls.Push("refuse"))
+		"close", () => Calls.Push("close"))
 	AssertTrue(UpdateCheck_Perform("open_url", , Effects)["ok"])
 	Outcome := UpdateCheck_Perform("update", , Effects)
 	AssertTrue(Outcome["ok"] && Outcome["closed"])
-	_UpdateCheck_HandleMessage(_UC_WindowEpoch, '{"action":"update"}', , Effects)
-	AssertEqual("url: " . Release.Tag . " close " . Release.Tag . " close", _UUC_Joined(Calls), "a click made while running installs, then closes")
+	_UpdateCheck_HandleMessage(_UC_WindowEpoch, '{"action":"update"}', Effects)
+	AssertEqual("url: " . Release.Tag . " close " . Release.Tag . " close", _UUC_Joined(Calls), "a click installs, then closes")
 	AssertTrue(IsSet(_UC_Gui))
 	Outcome := UpdateCheck_Perform("close")
 	AssertTrue(Outcome["ok"] && Outcome["closed"], "closing is an action done")

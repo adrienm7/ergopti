@@ -43,12 +43,6 @@ global UC_HOST_ACCESS_ALLOW := 1
 global UC_PAGE_ACTIONS := Map("close", "", "update", "available", "whats_new", "available",
 	"open_url", "available", "switch_channel", "", "report", "error", "open_log", "error")
 
-; The actions that install, refused while the driver is paused: the
-; self-update transaction stops at a pause. Every other action runs while
-; paused, as on macOS and Linux (UPD-2: a pause stops typing, not what the user
-; asks for)
-global UC_INSTALL_ACTIONS := Map("update", true)
-
 ; The phases an answer may carry, as the page knows them
 global UC_ANSWER_STATES := Map("up_to_date", true, "available", true, "no_release", true, "error", true,
 	"offline", true, "unavailable", true)
@@ -340,15 +334,13 @@ _UpdateCheck_StateJson(State) {
 ; @param Name {String} One of UC_PAGE_ACTIONS.
 ; @param Channel {String} The channel of a switch line.
 ; @param Effects {Map|Integer} Replacements of the effects (tests only): install,
-;   changelog, open_url, set_channel, report, open_log, close, refuse_paused.
-; @param BornSuspended {Boolean} Whether the driver was paused when the click
-;   arrived: an install is then refused visibly (UPD-2 runs the others).
+;   changelog, open_url, set_channel, report, open_log, close.
 ; @param ActionOwner {Object} Optional exact answer captured at dispatch; direct
 ;   synchronous callers capture the current answer at entry.
 ; @param Url {String} The clicked link of an open_url action.
 ; @returns {Map} { ok, missing, closed }
-UpdateCheck_Perform(Name, Channel := "", Effects := 0, BornSuspended := false, ActionOwner := unset, Url := "") {
-	global UC_PAGE_ACTIONS, UC_INSTALL_ACTIONS
+UpdateCheck_Perform(Name, Channel := "", Effects := 0, ActionOwner := unset, Url := "") {
+	global UC_PAGE_ACTIONS
 	Outcome := Map("ok", false, "missing", false, "closed", false)
 	Owner := IsSet(ActionOwner) ? ActionOwner : _UpdateCheck_CaptureActionOwner()
 	if !UC_PAGE_ACTIONS.Has(Name) || !_UpdateCheck_ActionCurrent(Owner)
@@ -360,10 +352,6 @@ UpdateCheck_Perform(Name, Channel := "", Effects := 0, BornSuspended := false, A
 		return Outcome
 	}
 	Effect(Key, Default) => (Effects is Map && Effects.Has(Key)) ? Effects[Key] : Default
-	if (BornSuspended && UC_INSTALL_ACTIONS.Get(Name, false)) {
-		Effect("refuse_paused", _Updater_RefuseInstallWhileSuspended).Call()
-		return Outcome
-	}
 
 	switch Name {
 		case "close":
@@ -741,26 +729,23 @@ _UpdateCheck_OnWebMessage(Epoch, Handler, Args) {
 	global _UC_WindowEpoch
 	if (Epoch != _UC_WindowEpoch)
 		return
-	; The callback bypasses native Suspend: whether the driver was paused is read
-	; before the COM read can pump messages. The page still loads and closes
-	; while paused; its updater actions are refused (UpdateCheck_Perform)
-	BornSuspended := A_IsSuspended
+	; The callback bypasses native Suspend: a pause stops the typing, not what the
+	; user asks for in this window (UPD-2).
 	Owner := _UpdateCheck_CaptureActionOwner()
 	try Raw := Args.TryGetWebMessageAsString()
 	catch as Err {
 		LoggerWarn("UpdateCheck", "An update-check message could not be read: {1}.", Err.Message)
 		return
 	}
-	SetTimer(_UpdateCheck_HandleMessage.Bind(Epoch, Raw, BornSuspended, 0, Owner), -1)
+	SetTimer(_UpdateCheck_HandleMessage.Bind(Epoch, Raw, 0, Owner), -1)
 }
 
 ; Handles one message of the page, on its own stack.
 ; @param Epoch {Integer}
 ; @param Raw {String}
-; @param BornSuspended {Boolean} Whether the driver was paused when it arrived.
 ; @param Effects {Map|Integer} Replacements of the effects (tests only).
 ; @param ActionOwner {Object} Optional exact answer retained before the COM read.
-_UpdateCheck_HandleMessage(Epoch, Raw, BornSuspended := false, Effects := 0, ActionOwner := unset) {
+_UpdateCheck_HandleMessage(Epoch, Raw, Effects := 0, ActionOwner := unset) {
 	global _UC_WindowEpoch, _UC_State, UC_PAGE_ACTIONS
 	Owner := IsSet(ActionOwner) ? ActionOwner : _UpdateCheck_CaptureActionOwner()
 	if (Epoch != _UC_WindowEpoch) || !_UpdateCheck_ActionCurrent(Owner)
@@ -779,19 +764,18 @@ _UpdateCheck_HandleMessage(Epoch, Raw, BornSuspended := false, Effects := 0, Act
 		LoggerWarn("UpdateCheck", "Refused an update-check message that is not one of its actions.")
 		return
 	}
-	_UpdateCheck_Act(Message["action"], Channel, BornSuspended, Effects, Owner, Url)
+	_UpdateCheck_Act(Message["action"], Channel, Effects, Owner, Url)
 }
 
 ; Performs one action and answers it in the page.
 ; @param Name {String}
 ; @param Channel {String}
-; @param BornSuspended {Boolean} Whether the driver was paused at the click.
 ; @param Effects {Map|Integer} Replacements of the effects (tests only).
 ; @param Owner {Object} The exact answer retained by the event source.
 ; @param Url {String} The clicked link of an open_url action.
-_UpdateCheck_Act(Name, Channel, BornSuspended, Effects, Owner, Url) {
+_UpdateCheck_Act(Name, Channel, Effects, Owner, Url) {
 	LoggerInfo("UpdateCheck", "Update-check window action: {1}.", Name)
-	try Outcome := UpdateCheck_Perform(Name, Channel, Effects, BornSuspended, Owner, Url)
+	try Outcome := UpdateCheck_Perform(Name, Channel, Effects, Owner, Url)
 	catch as Err {
 		LoggerError("UpdateCheck", "The update-check action '{1}' failed: {2}", Name, Err.Message)
 		Outcome := Map("ok", false, "missing", false, "closed", false)

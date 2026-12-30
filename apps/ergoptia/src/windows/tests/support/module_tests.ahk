@@ -2016,6 +2016,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_managed_transport.ahk"] := true
 		Names["unit/updater/engine/test_managed_transport_diagnostics.ahk"] := true
 		Names["unit/updater/engine/test_manual_check.ahk"] := true
+		Names["unit/updater/engine/test_manual_check_across_pause.ahk"] := true
 		Names["unit/updater/engine/test_menu_redraw_between_tests.ahk"] := true
 		Names["unit/updater/engine/test_minimum_system.ahk"] := true
 		Names["unit/updater/engine/test_network_document_url.ahk"] := true
@@ -2041,6 +2042,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_release_offer.ahk"] := true
 		Names["unit/updater/engine/test_request_identity.ahk"] := true
 		Names["unit/updater/engine/test_request_pause.ahk"] := true
+		Names["unit/updater/engine/test_requests_across_pause.ahk"] := true
 		Names["unit/updater/engine/test_result_dialog_states.ahk"] := true
 		Names["unit/updater/engine/test_schedule_publication.ahk"] := true
 		Names["unit/updater/engine/test_schedule_refusals.ahk"] := true
@@ -2066,6 +2068,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_swap_worker_owner.ahk"] := true
 		Names["unit/updater/engine/test_transport_ownership.ahk"] := true
 		Names["unit/updater/engine/test_tray_root.ahk"] := true
+		Names["unit/updater/engine/test_update_across_pause.ahk"] := true
 		Names["unit/updater/engine/test_update_at_start.ahk"] := true
 		Names["unit/updater/engine/test_update_check_geometry_startup.ahk"] := true
 		Names["unit/updater/engine/test_update_prompt.ahk"] := true
@@ -4082,6 +4085,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_transport.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_transport_diagnostics.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_manual_check.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_manual_check_across_pause.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_menu_redraw_between_tests.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_minimum_system.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_network_document_url.ahk
@@ -4107,6 +4111,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_release_offer.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_request_identity.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_request_pause.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_requests_across_pause.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_result_dialog_states.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_schedule_publication.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_schedule_refusals.ahk
@@ -4132,6 +4137,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_swap_worker_owner.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_transport_ownership.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_tray_root.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_across_pause.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_at_start.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_check_geometry_startup.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_update_prompt.ahk

@@ -36,8 +36,7 @@ _UpdaterTest_SaveRequestState() {
 	global _UpdaterAsyncActionLeases, _UpdaterAsyncActionLeaseCounter
 	global _UpdaterChannelReloadTransition
 	global _UpdaterChannelEpoch, UPDATER_CHANNEL
-	global _UpdaterPauseGeneration, _UpdaterPendingManualPauseNoticeCount
-	global _UpdaterPendingManualPauseNoticeIds
+	global _UpdaterPauseGeneration
 	global _UpdaterBackgroundGeneration
 	global _UpdaterMenuRebuildPending, _UpdaterPendingReleaseNotification
 	return {
@@ -72,8 +71,6 @@ _UpdaterTest_SaveRequestState() {
 		RequestCounter: _UpdaterRequestCounter,
 		Generation: _UpdaterPauseGeneration,
 		BackgroundGeneration: _UpdaterBackgroundGeneration,
-		PendingNoticeCount: _UpdaterPendingManualPauseNoticeCount,
-		PendingNoticeIds: _UpdaterPendingManualPauseNoticeIds,
 		MenuRebuildPending: _UpdaterMenuRebuildPending,
 		PendingReleaseNotification: _UpdaterPendingReleaseNotification
 	}
@@ -86,8 +83,7 @@ _UpdaterTest_ResetRequestState() {
 	global _UpdaterAsyncActionLeases, _UpdaterAsyncActionLeaseCounter
 	global _UpdaterChannelReloadTransition
 	global _UpdaterChannelEpoch, UPDATER_CHANNEL
-	global _UpdaterPauseGeneration, _UpdaterPendingManualPauseNoticeCount
-	global _UpdaterPendingManualPauseNoticeIds
+	global _UpdaterPauseGeneration
 	global _UpdaterBackgroundGeneration
 	global _UpdaterMenuRebuildPending, _UpdaterPendingReleaseNotification
 	_UpdaterAsyncRequests := Map()
@@ -103,8 +99,6 @@ _UpdaterTest_ResetRequestState() {
 	_UpdaterRequestCounter := 0
 	_UpdaterPauseGeneration := 1
 	_UpdaterBackgroundGeneration := 1
-	_UpdaterPendingManualPauseNoticeCount := 0
-	_UpdaterPendingManualPauseNoticeIds := Map()
 	_UpdaterMenuRebuildPending := false
 	_UpdaterPendingReleaseNotification := 0
 }
@@ -148,8 +142,7 @@ _UpdaterTest_RestoreRequestState(Saved) {
 	global _UpdaterAsyncActionLeases, _UpdaterAsyncActionLeaseCounter
 	global _UpdaterChannelReloadTransition
 	global _UpdaterChannelEpoch, UPDATER_CHANNEL
-	global _UpdaterPauseGeneration, _UpdaterPendingManualPauseNoticeCount
-	global _UpdaterPendingManualPauseNoticeIds
+	global _UpdaterPauseGeneration
 	global _UpdaterBackgroundGeneration
 	global _UpdaterMenuRebuildPending, _UpdaterPendingReleaseNotification
 	; A redraw asked for by the test must not run during the next one.
@@ -186,8 +179,6 @@ _UpdaterTest_RestoreRequestState(Saved) {
 	_UpdaterRequestCounter := Saved.RequestCounter
 	_UpdaterPauseGeneration := Saved.Generation
 	_UpdaterBackgroundGeneration := Saved.BackgroundGeneration
-	_UpdaterPendingManualPauseNoticeCount := Saved.PendingNoticeCount
-	_UpdaterPendingManualPauseNoticeIds := Saved.PendingNoticeIds
 	_UpdaterMenuRebuildPending := Saved.MenuRebuildPending
 	_UpdaterPendingReleaseNotification := Saved.PendingReleaseNotification
 }
@@ -224,16 +215,15 @@ _UpdaterTest_MalformedProvenanceFailsClosed() {
 	Malformed := [
 		0,
 		{},
-		{ RequestId: 0, PauseTerminalState: { Claimed: false }, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, Channel: "main", ChannelEpoch: 1 },
-		{ RequestId: 1, PauseTerminalState: 0, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, Channel: "main", ChannelEpoch: 1 },
-		{ RequestId: 1, PauseTerminalState: { Claimed: false }, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: "0", Generation: 1, BackgroundGeneration: 1, Channel: "main", ChannelEpoch: 1 },
-		{ RequestId: 1, PauseTerminalState: { Claimed: false }, Origin: {}, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, Channel: "main", ChannelEpoch: 1 },
-		{ RequestId: 1, PauseTerminalState: { Claimed: false }, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: -1, BackgroundGeneration: 1, Channel: "main", ChannelEpoch: 1 },
-		{ RequestId: 1, PauseTerminalState: { Claimed: false }, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: -1, Channel: "main", ChannelEpoch: 1 },
-		{ RequestId: 1, PauseTerminalState: { Claimed: false }, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, ChannelEpoch: 1 },
-		{ RequestId: 1, PauseTerminalState: { Claimed: false }, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, Channel: "beta", ChannelEpoch: 1 },
-		{ RequestId: 1, PauseTerminalState: { Claimed: false }, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, Channel: "main" },
-		{ RequestId: 1, PauseTerminalState: { Claimed: false }, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, Channel: "main", ChannelEpoch: 0 }
+		{ RequestId: 0, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, Channel: "main", ChannelEpoch: 1 },
+		{ RequestId: 1, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: "0", Generation: 1, BackgroundGeneration: 1, Channel: "main", ChannelEpoch: 1 },
+		{ RequestId: 1, Origin: {}, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, Channel: "main", ChannelEpoch: 1 },
+		{ RequestId: 1, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: -1, BackgroundGeneration: 1, Channel: "main", ChannelEpoch: 1 },
+		{ RequestId: 1, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: -1, Channel: "main", ChannelEpoch: 1 },
+		{ RequestId: 1, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, ChannelEpoch: 1 },
+		{ RequestId: 1, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, Channel: "beta", ChannelEpoch: 1 },
+		{ RequestId: 1, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, Channel: "main" },
+		{ RequestId: 1, Origin: UPDATER_REQUEST_ORIGIN_MANUAL, BornSuspended: false, Generation: 1, BackgroundGeneration: 1, Channel: "main", ChannelEpoch: 0 }
 	]
 	for _, Request in Malformed {
 		AssertEqual(false, _Updater_RequestContextValid(Request),
@@ -271,7 +261,6 @@ Test("Updater UPD-2: a manual check asked while paused runs and answers",
 
 _UpdaterTest_BackgroundBornRunningDropsAtPause() {
 	global UPDATER_REQUEST_ORIGIN_BACKGROUND, UPDATER_CANCEL_REASON_SUSPEND
-	global _UpdaterPendingManualPauseNoticeCount
 	Saved := _UpdaterTest_SaveRequestState()
 	try {
 		_UpdaterTest_ResetRequestState()
@@ -290,8 +279,6 @@ _UpdaterTest_BackgroundBornRunningDropsAtPause() {
 			"suspend cancellation must terminally release background ownership exactly once")
 		AssertEqual(0, State.PublishCount,
 			"background request born running must not publish after pause")
-		AssertEqual(0, _UpdaterPendingManualPauseNoticeCount,
-			"background cancellation must remain silent rather than queue manual feedback")
 	} finally {
 		_UpdaterTest_RestoreRequestState(Saved)
 	}
@@ -301,7 +288,6 @@ Test("Updater AHK-14: background-born-running request drops after pause",
 
 _UpdaterTest_ManualBornRunningSurvivesPause() {
 	global UPDATER_REQUEST_ORIGIN_MANUAL, UPDATER_CANCEL_REASON_SUSPEND
-	global _UpdaterPendingManualPauseNoticeCount
 	Saved := _UpdaterTest_SaveRequestState()
 	try {
 		_UpdaterTest_ResetRequestState()
@@ -318,7 +304,6 @@ _UpdaterTest_ManualBornRunningSurvivesPause() {
 		_Updater_PollAsync(Id)
 		AssertEqual(1, State.TerminalCount, "the manual check completes once")
 		AssertEqual(1, State.PublishCount, "and answers during the pause")
-		AssertEqual(0, _UpdaterPendingManualPauseNoticeCount, "no paused-request notice is queued")
 	} finally {
 		_UpdaterTest_RestoreRequestState(Saved)
 	}
@@ -368,113 +353,24 @@ _UpdaterTest_ActivationPropagatesInstallStartResult() {
 Test("Updater AHK-14: cached activation reports the real staging-start result",
 	_UpdaterTest_ActivationPropagatesInstallStartResult)
 
-; UPD-2 leaves installs to a follow-up: the self-update transaction still stops
-; at a pause, so an install asked while paused is refused visibly before it starts.
-_UpdaterTest_InstallRefusedWhilePaused() {
+; The install asked from the menu row or the check's window during a pause starts.
+_UpdaterTest_InstallAskedWhilePaused() {
 	global UPDATER_REQUEST_ORIGIN_MANUAL
 	Saved := _UpdaterTest_SaveRequestState()
 	try {
 		_UpdaterTest_ResetRequestState()
-		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false)
-		State := { InstallCount: 0, NoticeCount: 0 }
-		Install := (*) => (State.InstallCount += 1, true)
-		Notify := (Message, Options) => (State.NoticeCount += 1)
+		Installed := []
 		Suspend(1)
-		try AssertEqual(false, UpdaterDoubles_With([[Updater_DownloadAndInstall, Install], [NotifierSend, Notify]],
-			() => _Updater_ActivateCachedRelease({ Tag: "v9.9.9" }, Request)), "an install asked while paused is refused")
+		try AssertEqual(true, UpdaterDoubles_With([[Updater_DownloadAndInstall, (Release, *) => (Installed.Push(Release.Tag), true)]],
+			() => _Updater_ActivateCachedRelease({ Tag: "v9.9.9" }, _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL))))
 		finally Suspend(0)
-		AssertEqual(0, State.InstallCount, "nothing is staged")
-		AssertEqual(1, State.NoticeCount, "the refusal is told once")
-		AssertEqual(false, Updater_DownloadAndInstall({ RawJson: "{}", Tag: "v9.9.9" }, Request, true, 0, Notify),
-			"the direct install refuses too")
-		AssertEqual(2, State.NoticeCount, "and says so")
+		AssertEqual(1, Installed.Length, "a pause stops the typing, not the update the user asks for")
 	} finally {
 		_UpdaterTest_RestoreRequestState(Saved)
 	}
 }
-Test("Updater UPD-2: an install asked while paused is refused visibly before it starts",
-	_UpdaterTest_InstallRefusedWhilePaused)
-
-_UpdaterTest_RecordResumeNotice(State, Message, Options) {
-	State.Count += 1
-	State.Message := Message
-	State.Options := Options
-}
-
-; An install keeps the pause notice of AHK-14 (UPD-2 leaves installs pause-sensitive).
-_UpdaterTest_ManualPauseTerminalDeduplicatesByRequest() {
-	global UPDATER_REQUEST_ORIGIN_MANUAL, _UpdaterPauseGeneration
-	global _UpdaterPendingManualPauseNoticeCount, _UpdaterPendingManualPauseNoticeIds
-	Saved := _UpdaterTest_SaveRequestState()
-	try {
-		_UpdaterTest_ResetRequestState()
-		Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false)
-		_UpdaterPauseGeneration += 1
-
-		AssertEqual(false, _Updater_RequestMayPublish(Request, true, 0, true),
-			"the first paused delivery must reject publication")
-		AssertEqual(false, _Updater_RequestMayPublish(Request, true, 0, true),
-			"a duplicate delivery of the same immutable request must also reject publication")
-		AssertEqual(1, _UpdaterPendingManualPauseNoticeCount,
-			"duplicate callbacks carrying one request identity must retain one terminal, not two")
-		AssertEqual(1, _UpdaterPendingManualPauseNoticeIds.Count,
-			"the atomic pending-id registry must own exactly one request identity")
-
-		Notice := { Count: 0, Message: "", Options: 0 }
-		NotifyFn := (Message, Options) => _UpdaterTest_RecordResumeNotice(Notice, Message, Options)
-		AssertEqual(true, Updater_OnSuspendResume(NotifyFn, false),
-			"resume must surface the sole retained terminal")
-		AssertEqual(false, _Updater_RequestMayPublish(Request, false, 0, true),
-			"a duplicate callback delivered after resume must remain terminally rejected")
-		AssertEqual(0, _UpdaterPendingManualPauseNoticeCount,
-			"a drained request-scoped claim must prevent a late duplicate from requeueing")
-		AssertEqual(false, Updater_OnSuspendResume(NotifyFn, false),
-			"a second resume must not replay the drained request identity")
-		AssertEqual(1, Notice.Count,
-			"one immutable request may produce at most one visible pause terminal")
-		AssertEqual(0, _UpdaterPendingManualPauseNoticeCount,
-			"draining must clean the bounded pending-id registry and its public count")
-		AssertEqual(0, _UpdaterPendingManualPauseNoticeIds.Count,
-			"draining must release every deduplication identity")
-	} finally {
-		_UpdaterTest_RestoreRequestState(Saved)
-	}
-}
-Test("Updater AHK-14: duplicate install callbacks retain one resume terminal per request",
-	_UpdaterTest_ManualPauseTerminalDeduplicatesByRequest)
-
-; UPD-2: a manual request answers whatever the pause, while the install policy
-; keeps the pause contract of AHK-14 for the self-update transaction.
-_UpdaterTest_InstallPolicyKeepsPauseContract() {
-	global UPDATER_REQUEST_ORIGIN_MANUAL, UPDATER_REQUEST_ORIGIN_BACKGROUND, _UpdaterPauseGeneration
-	global UPDATER_REQUEST_POLICY_ALLOW, UPDATER_REQUEST_POLICY_DROP, UPDATER_REQUEST_POLICY_NOTIFY
-	Saved := _UpdaterTest_SaveRequestState()
-	try {
-		_UpdaterTest_ResetRequestState()
-		Running := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false)
-		Paused := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, true)
-		Background := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_BACKGROUND, false)
-		AssertEqual(UPDATER_REQUEST_POLICY_ALLOW, _Updater_InstallRequestPolicy(Running, false),
-			"a running manual request may install")
-		AssertEqual(UPDATER_REQUEST_POLICY_NOTIFY, _Updater_InstallRequestPolicy(Running, true),
-			"a pause stops its install with one notice")
-		AssertEqual(UPDATER_REQUEST_POLICY_ALLOW, _Updater_RequestPolicy(Running, true),
-			"while the same request still answers a check")
-		AssertEqual(UPDATER_REQUEST_POLICY_DROP, _Updater_InstallRequestPolicy(Paused, false),
-			"a request born paused never installs")
-		AssertEqual(UPDATER_REQUEST_POLICY_ALLOW, _Updater_RequestPolicy(Paused, false),
-			"but it answers its check")
-		_UpdaterPauseGeneration += 1
-		AssertEqual(UPDATER_REQUEST_POLICY_NOTIFY, _Updater_InstallRequestPolicy(Running, false),
-			"a pause and resume since its birth stops its install")
-		AssertEqual(UPDATER_REQUEST_POLICY_DROP, _Updater_InstallRequestPolicy(Background, false),
-			"a background request keeps its own drop")
-	} finally {
-		_UpdaterTest_RestoreRequestState(Saved)
-	}
-}
-Test("Updater UPD-2: installs keep the pause contract while checks answer (upd-2-manual-check-while-paused)",
-	_UpdaterTest_InstallPolicyKeepsPauseContract)
+Test("Updater UPD-2: an install asked while paused starts (update-asked-while-paused)",
+	_UpdaterTest_InstallAskedWhilePaused)
 
 _UpdaterTest_ThrowBridgeRead() {
 	throw Error("bridge gone")
@@ -495,7 +391,6 @@ _UpdaterTest_RequestProvenancePolicy() {
 		AssertTrue(_Updater_RequestContextValid(First), "a fresh request is valid")
 		AssertEqual(First.RequestId + 1, Second.RequestId, "each request has its own identity")
 		AssertEqual("main", First.Channel, "the request captures the channel")
-		AssertFalse(First.PauseTerminalState.Claimed, "no terminal is claimed at birth")
 		AssertThrows(() => _Updater_NewRequestContext("elsewhere"), "an unknown origin is refused")
 		AssertEqual(UPDATER_REQUEST_POLICY_ALLOW, _Updater_RequestPolicy(Second, false),
 			"background work born and kept running publishes")

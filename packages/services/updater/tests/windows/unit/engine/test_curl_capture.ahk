@@ -216,7 +216,7 @@ _CurlCaptureNativeCancellation(Contract) {
 			AssertEqual(0, FileGetSize(Run.SwapPath), "partial transfer cannot populate the preallocated swap input")
 			AssertEqual(Run.StartedTick, _UpdaterDownloadStartedTick, "all hops and parent retirement retain the original native clock")
 			if Kind == "cancel"
-				AssertTrue(_Updater_CancelSelfUpdateTransaction("Native curl capture cancellation.", false, false, Epoch))
+				AssertTrue(_Updater_CancelSelfUpdateTransaction("Native curl capture cancellation.", false, Epoch))
 			else {
 				while !TickExpired64(Run.StartedTick, Budget) {
 					_SR_TreePoll()

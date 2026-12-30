@@ -107,7 +107,7 @@ _UpdAddr_Opening() {
 	Open := (Url) => Opened.Push(Url)
 	Result := ""
 	Log(Resolve, RunFn := Open, Request := unset) => UpdaterLog_Of(
-		() => Result := _Updater_OpenManualUrl(Resolve, Request?, false, 0, RunFn))
+		() => Result := _Updater_OpenManualUrl(Resolve, Request?, false, RunFn))
 	AssertEqual("", Log(() => Page))
 	AssertTrue(Result)
 	AssertEqual(Page, Opened[1])

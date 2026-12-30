@@ -22,21 +22,14 @@ _TDEN_Redraws(Fn) {
 _TDEN_Cancelled() {
 	UpdaterInstall_With(Check)
 	Check(Install) {
-		global _UpdaterDownloadProgressPresenter, _UpdaterManagedFailureOwner, _UpdaterPendingManualPauseNoticeCount
+		global _UpdaterDownloadProgressPresenter, _UpdaterManagedFailureOwner
 		_TDCO_Started(Install)
 		AssertEqual(1, _TDEN_Redraws(() => AssertEqual(true, _UpdaterDownloadProgressPresenter.OnCancel.Call())),
 			"the tray row offers the update again")
 		_TDCO_Free("a Cancel from the window")
-		Worker := _TDCO_Started(Install)
-		AssertEqual(1, _TDEN_Redraws(() => AssertEqual(true, _Updater_QuiesceSelfUpdateForSuspend())), "so it does during a pause")
-		AssertTrue(Worker.Ended > 0, "a pause ends the download")
-		AssertEqual(1, _UpdaterPendingManualPauseNoticeCount, "and says so when it is over")
-		_TDCO_Free("a pause")
-		_UpdaterPendingManualPauseNoticeCount := 0
 		_TDCO_Started(Install)
 		_UpdaterManagedFailureOwner := Failed := Map("retired", false)
 		AssertEqual(1, _TDEN_Redraws(() => AssertEqual(true, _Updater_CancelSelfUpdateTransaction("test"))))
-		AssertEqual(0, _UpdaterPendingManualPauseNoticeCount, "no pause, no notice of one")
 		AssertEqual(0, _UpdaterManagedFailureOwner, "a canceled update offers no retry")
 		AssertTrue(Failed["retired"])
 	}
