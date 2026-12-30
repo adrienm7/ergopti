@@ -112,27 +112,29 @@ helpers.describe("ledger rules: the recorded position", function()
 	end)
 end)
 
-helpers.describe("ledger rules: whose folder this is", function()
-	local function resolve(overrides, entries, files)
-		local options = { metrics_dir = "/m", host_signature = "machine", hostname = "box",
-			legacy_registered = function() return false end, recorded_id = function() return nil end, random_bytes = function(n) return string.rep("\1", n) end,
-			now_ts = "NOW",
-			list = function(path)
-				assert(path == "/m/by_device", path)
-				if entries == false then return nil, "denied" end
-				return entries or {}
-			end,
-			read = function(path)
-				local file = (files or {})[path]
-				if not file then return nil, "absent" end
-				return file[1], file[2] or "ok"
-			end }
-		for key, value in pairs(overrides) do options[key] = value end
-		return Ledger.resolve_identity(options)
-	end
-	local function folder(name) return { { name = name, kind = "directory" } } end
-	local function json(name) return "/m/by_device/" .. name .. "/device.json" end
+local function resolve(overrides, entries, files)
+	local options = { metrics_dir = "/m", host_signature = "machine", hostname = "box",
+		legacy_registered = function() return false end, recorded_id = function() return nil end, random_bytes = function(n) return string.rep("\1", n) end,
+		now_ts = "NOW",
+		list = function(path)
+			assert(path == "/m/by_device", path)
+			if entries == false then return nil, "denied" end
+			return entries or {}
+		end,
+		read = function(path)
+			local file = (files or {})[path]
+			if not file then return nil, "absent" end
+			return file[1], file[2] or "ok"
+		end }
+	for key, value in pairs(overrides) do options[key] = value end
+	return Ledger.resolve_identity(options)
+end
 
+local function folder(name) return { { name = name, kind = "directory" } } end
+
+local function json(name) return "/m/by_device/" .. name .. "/device.json" end
+
+helpers.describe("ledger rules: whose folder this is", function()
 	helpers.it("gives a new computer a complete identity", function()
 		local identity, created = resolve({})
 		helpers.assert_eq(created, true)
@@ -185,7 +187,9 @@ helpers.describe("ledger rules: whose folder this is", function()
 		local unsafe = resolve({ hostname = "a b", legacy_registered = function() return true end })
 		helpers.assert_eq(unsafe.device_id, "01010101-0101-4101-8101-010101010101")
 	end)
+end)
 
+helpers.describe("ledger rules: a device registered before its folder was whole", function()
 	helpers.it("ledger-identity-half-made: a start that ended before device.json keeps the store's id", function()
 		-- The folder was made and its device.json was not: another id split the history
 		local known = { legacy_registered = function(id) return id == "linux-box" end }

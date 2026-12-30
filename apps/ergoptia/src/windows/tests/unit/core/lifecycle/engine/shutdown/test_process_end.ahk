@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; An accepted exit takes its icon away, then ends its own process with the exit code.
 ; That a driver whose objects never let go still ends is proven with a real driver by
-; tools/test/test-ahk-reload-while-typing.cjs.
+; test-ahk-reload-while-typing.cjs.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

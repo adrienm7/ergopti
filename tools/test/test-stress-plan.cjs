@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
-const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
 const {
 	groupFiles,
 	judgeRounds,
@@ -68,7 +68,7 @@ assert.throws(
 
 // The workflow must ask for every part: a missing one would leave its files untried.
 const workflow = YAML.parse(
-	fs.readFileSync(path.join(REPO_ROOT, '.github/workflows/unstable-tests.yml'), 'utf8')
+	fs.readFileSync(path.join(REPO_ROOT, rel('github.workflows', 'unstable-tests.yml')), 'utf8')
 );
 const asked = workflow.jobs.stress.strategy.matrix.include
 	.filter(({ suite }) => suite === 'windows')

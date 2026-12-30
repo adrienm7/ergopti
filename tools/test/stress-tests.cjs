@@ -49,6 +49,18 @@ const GROUP_LIMIT_SECONDS = 900;
 // A whole Windows suite under Wine and under load; the round names what it left out.
 const WINDOWS_BUDGET_S = 7200;
 
+/** Reads --part=<k>/<n>. */
+function parsePart(value) {
+	const [index, count] = (/^[1-9]\d*\/[1-9]\d*$/.exec(value)?.[0] ?? '').split('/').map(Number);
+	if (!count || index > count) throw new Error(`there is no part ${value}`);
+	return { index, count };
+}
+
+/** Refuses a part where every file would run all the same. */
+function requireWindowsPart({ part, suite }) {
+	if (part && suite !== 'windows') throw new Error('--part is for the Windows suite');
+}
+
 /** Parses the command line. */
 function parseArguments(argv) {
 	const options = { ...DEFAULTS, seed: null, suite: null, files: null, report: null, part: null };
@@ -59,17 +71,13 @@ function parseArguments(argv) {
 		else if (['rounds', 'seed', 'per-round'].includes(key) && /^[1-9]\d*$/.test(value || ''))
 			options[key] = Number(value);
 		else if (['files', 'report'].includes(key) && value) options[key] = path.resolve(value);
-		else if (key === 'part' && /^[1-9]\d*\/[1-9]\d*$/.test(value || '')) {
-			const [index, count] = value.split('/').map(Number);
-			if (index > count) throw new Error(`there is no part ${value}`);
-			options.part = { index, count };
-		} else if (key === 'conditions' && value)
+		else if (key === 'part') options.part = parsePart(value);
+		else if (key === 'conditions' && value)
 			options.conditions = value === 'none' ? [] : value.split(',');
 		else throw new Error(`unknown or incomplete option ${argument}`);
 	}
 	if (!options.suite) throw new Error(`--suite is one of ${SUITES.join(', ')}`);
-	if (options.part && options.suite !== 'windows')
-		throw new Error('--part is for the Windows suite');
+	requireWindowsPart(options);
 	// The seed is printed, so a run nobody seeded can still be replayed.
 	if (options.seed === null) options.seed = 1 + (Date.now() % 2147483646);
 	return options;
