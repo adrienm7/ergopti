@@ -142,6 +142,22 @@ test('a source that does not parse has no list, and is told apart', { skip }, ()
 	assert.deepEqual(parses([]), []);
 });
 
+test('a woven script notes what it runs though a test took the short names', { skip }, () => {
+	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-woven-'));
+	try {
+		const script = path.join(base, 's.ps1');
+		fs.writeFileSync(script, weave('[IO.Directory]::Name\n', `${base}/0-`));
+		const types =
+			'namespace IO { public class Directory { public static string Name = "double"; } } public class AppDomain { }';
+		const command = `Add-Type -TypeDefinition '${types}'; & '${script}'`;
+		const run = spawnSync('pwsh', ['-NoProfile', '-Command', command], { encoding: 'utf8' });
+		assert.equal(run.stdout.trim(), 'double', run.stderr);
+		assert.equal(fs.existsSync(path.join(base, '0-0')), true);
+	} finally {
+		fs.rmSync(base, { recursive: true, force: true });
+	}
+});
+
 test('a woven script says the same and notes each statement it ran', { skip }, () => {
 	const base = fs.mkdtempSync(path.join(os.tmpdir(), "ergopti-woven-'"));
 	try {

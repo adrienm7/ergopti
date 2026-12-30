@@ -54,6 +54,7 @@ const parses = (texts) => (texts.length === 0 ? [] : ask(JSON.stringify(texts), 
 /**
  * A source that makes the folder « <prefix><rank> » when a statement first runs.
  * A folder is made whole or not at all, however many processes do it at once.
+ * Its types are named in full: a test may give the short name of one to a double.
  * @param {string} source File text.
  * @param {string} prefix Path the folders start with.
  * @returns {string} The same program, on the same lines.
@@ -65,8 +66,8 @@ function weave(source, prefix) {
 	statements.forEach((at, rank) => {
 		const name = `'${prefix.replaceAll("'", "''")}${rank}'`;
 		text +=
-			`${source.slice(from, at)}if(![AppDomain]::CurrentDomain.GetData(${name}))` +
-			`{[AppDomain]::CurrentDomain.SetData(${name},1);[void][IO.Directory]::CreateDirectory(${name})};`;
+			`${source.slice(from, at)}if(![System.AppDomain]::CurrentDomain.GetData(${name}))` +
+			`{[System.AppDomain]::CurrentDomain.SetData(${name},1);[void][System.IO.Directory]::CreateDirectory(${name})};`;
 		from = at;
 	});
 	return text + source.slice(from);
