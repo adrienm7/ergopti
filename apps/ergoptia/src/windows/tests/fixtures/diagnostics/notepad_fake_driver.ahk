@@ -121,7 +121,8 @@ Complete(Owner, Deleted, Inserted, *) {
 	global _TEXT_NATIVE_OWNER, _LLM_Bridge_Buffer, PollAnswer, Ring
 	Port := _TextSenderNativeTestPort
 	PollAnswer := [0, Fault == "phase" ? 3 : 4, 0]
-	Port["poll"](Owner.Token)
+	if Fault != "unpolled"
+		Port["poll"](Owner.Token)
 	Port["decide"](Owner.Token, 1)
 	Port["close"](Owner.Token)
 	if Fault == "double-close"

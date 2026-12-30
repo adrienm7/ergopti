@@ -14,12 +14,12 @@ class FakeEditor {
 	static Doc := "", First := 0, Last := 0, Sent := [], Hwnd := 0, Gui := 0
 	; Scripted lies, each consumed in order: advertised lengths, copy counts, selections.
 	static Lengths := [], Copies := [], Selections := []
-	static IgnoreSelect := false, RefuseFocus := false
+	static IgnoreSelect := false, RefuseFocus := false, Silent := false
 
 	static Reset(Doc := "") {
 		this.Doc := Doc, this.First := 0, this.Last := 0, this.Sent := []
 		this.Lengths := [], this.Copies := [], this.Selections := []
-		this.IgnoreSelect := false, this.RefuseFocus := false
+		this.IgnoreSelect := false, this.RefuseFocus := false, this.Silent := false
 	}
 
 	static Open(Title) {
@@ -52,7 +52,8 @@ class FakeEditor {
 FakeEditorProc(Hwnd, Message, WParam, LParam) {
 	Message &= 0xFFFFFFFF
 	if Message == 0xE || Message == 0xD || Message == 0xB0 || Message == 0xB1 || Message == 0xC2
-		FakeEditor.Sent.Push(Message . " " . (Message == 0xB1 || Message == 0xC2 ? WParam . (Message == 0xB1 ? " " . LParam : "") : ""))
+		FakeEditor.Sent.Push(Message . " " . (Message == 0xB1 || Message == 0xC2 ? WParam . (Message == 0xB1 ? " " . LParam : "") : "")
+			. (Message == 0xE ? WParam . " " . LParam : ""))
 	switch Message {
 		case 0xE:
 			return FakeEditor.Lengths.Length ? FakeEditor.Lengths.RemoveAt(1) : StrLen(FakeEditor.Doc)
@@ -62,6 +63,8 @@ FakeEditorProc(Hwnd, Message, WParam, LParam) {
 			NumPut("UShort", 0, LParam, Count * 2)
 			return FakeEditor.Copies.Length ? FakeEditor.Copies.RemoveAt(1) : Count
 		case 0xB0:
+			if FakeEditor.Silent
+				return 0
 			Answer := FakeEditor.Selections.Length ? FakeEditor.Selections.RemoveAt(1) : [FakeEditor.First, FakeEditor.Last]
 			NumPut("UInt", Answer[1], WParam), NumPut("UInt", Answer[2], LParam)
 			return 0

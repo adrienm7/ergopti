@@ -335,4 +335,5 @@ MainReport(*) {
 	Say("state: " . (IsObject(HarnessState) ? Shown(HarnessState) : "none"))
 	Say("document: " . FakeEditor.Doc)
 	Say("log: " . Drain())
+	Say("process-handles: " . OwnProcessHandles())
 }
