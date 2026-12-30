@@ -19,8 +19,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import repoPaths from '../../../../lib/repo-paths.cjs';
 
-const TOOLS_TEST = path.resolve(import.meta.dirname, '../../..');
+const TESTS = repoPaths.rel('tools.test');
+const DIAGNOSTICS = repoPaths.rel('tools', 'diagnostics');
 const RUNNER = 'run-hs274-diagnostics-tests.cjs';
 const RECEIPT = 'HS274_FAILURE_RECEIPT ';
 const LIMIT_MS = 60000;
@@ -30,11 +32,11 @@ function aggregate(t, summary) {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-hs274-empty-'));
 	t.after(() => fs.rmSync(root, { recursive: true, force: true }));
 	const at = (...parts) => path.join(root, ...parts);
-	fs.mkdirSync(at('tools/diagnostics'), { recursive: true });
-	fs.mkdirSync(at('tools/test'));
-	fs.copyFileSync(path.join(TOOLS_TEST, RUNNER), at('tools/test', RUNNER));
+	fs.mkdirSync(at(DIAGNOSTICS), { recursive: true });
+	fs.mkdirSync(at(TESTS));
+	fs.copyFileSync(repoPaths.abs('tools.test', RUNNER), at(TESTS, RUNNER));
 	for (const name of ['a', 'helper_environment', 'shutdown'])
-		fs.writeFileSync(at('tools/diagnostics', `hs274_${name}_test.py`), '');
+		fs.writeFileSync(at(DIAGNOSTICS, `hs274_${name}_test.py`), '');
 	const executable = (name, body) =>
 		fs.writeFileSync(at(name), `#!${process.execPath}\n${body}`, { mode: 0o755 });
 	executable('python', `process.stderr.write(${JSON.stringify(summary)});`);
@@ -42,7 +44,7 @@ function aggregate(t, summary) {
 		'compiler',
 		"require('node:fs').writeFileSync(process.argv.at(-1), '#!/bin/sh\\nexit 0\\n', { mode: 0o755 });"
 	);
-	const { status, stdout, stderr } = spawnSync(process.execPath, [at('tools/test', RUNNER)], {
+	const { status, stdout, stderr } = spawnSync(process.execPath, [at(TESTS, RUNNER)], {
 		encoding: 'utf8',
 		timeout: LIMIT_MS,
 		env: { ...process.env, PYTHON: at('python'), CXX: at('compiler') }

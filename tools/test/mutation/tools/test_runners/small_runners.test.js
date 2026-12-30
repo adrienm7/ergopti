@@ -232,6 +232,9 @@ for (const [script, platform, starts] of [
 
 test('the Swift launcher is linted, built as released, then tested', () => {
 	const launcher = repoPaths.abs('ergoptia.macos', 'launcher');
+	const PLIST = fs.readdirSync(launcher).find((name) => name.endsWith('.remap-guardian.plist'));
+	const manifest = fs.readFileSync(path.join(launcher, 'Package.swift'), 'utf8');
+	const APP = /\.executable\(\s*name: "(\w+)"/.exec(manifest)[1];
 	const { code, calls, log } = called(
 		'run-macos-swift-launcher.cjs',
 		{ status: 0 },
@@ -241,8 +244,8 @@ test('the Swift launcher is linted, built as released, then tested', () => {
 	assert.deepEqual(
 		calls.map(([program, args]) => [program, ...args]),
 		[
-			['plutil', '-lint', path.join(launcher, 'fr.ergopti.ergoptia.remap-guardian.plist')],
-			['swift', 'build', '-c', 'release', '--product', 'ErgoptiPlus', '--package-path', launcher],
+			['plutil', '-lint', path.join(launcher, PLIST)],
+			['swift', 'build', '-c', 'release', '--product', APP, '--package-path', launcher],
 			['swift', 'test', '--package-path', launcher]
 		]
 	);

@@ -15,11 +15,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const RUNNER = path.resolve(import.meta.dirname, '../../../../ahk-parallel.cjs');
-const TESTS = path.resolve(
-	import.meta.dirname,
-	'../../../../../../apps/ergoptia/src/windows/tests'
-);
+import repoPaths from '../../../../../lib/repo-paths.cjs';
+
+const RUNNER = repoPaths.abs('tools.test', 'ahk-parallel.cjs');
+const TESTS = repoPaths.abs('ergoptia.windows', 'tests');
 const LIMIT_MS = 60000;
 
 /** What the stand-in does: the plan, then each listed test in the plan's order. */

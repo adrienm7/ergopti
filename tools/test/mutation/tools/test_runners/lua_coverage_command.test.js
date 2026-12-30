@@ -420,8 +420,8 @@ test('a kept file names its places and gives them back', (t) => {
 		`${JSON.stringify({ files: { '{ergoptia.linux}/a.lua': { lines: 2 }, '{ergoptia.macos}/b.lua': { lines: 1 }, '{packages}/z.lua': { lines: 3 } } }, null, '\t')}\n`
 	);
 	assert.deepEqual(names.readByFile(kept), files);
-	assert.throws(() => names.writeByFile(kept, { 'tools/a.lua': {} }), {
-		message: 'tools/a.lua is in no folder that holds shipped Lua code'
+	assert.throws(() => names.writeByFile(kept, { 'elsewhere/a.lua': {} }), {
+		message: 'elsewhere/a.lua is in no folder that holds shipped Lua code'
 	});
 	assert.throws(() => names.writeByFile(kept, { [`${MACOS}x/a.lua`]: {} }), /is in no folder/);
 });

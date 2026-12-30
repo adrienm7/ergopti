@@ -274,6 +274,6 @@ test('a built assembly is copied, one that is not built is asked for', (t) => {
 		fakes: { child_process: {}, fs: { ...fs, existsSync: () => false } }
 	}).exports;
 	assert.throws(() => absent.copyAssemblies([name], '/to'), {
-		message: `${built} is not built: run tools/build/build_windows_script_assemblies.ps1`
+		message: `${built} is not built: run ${tool('build', 'build_windows_script_assemblies.ps1')}`
 	});
 });

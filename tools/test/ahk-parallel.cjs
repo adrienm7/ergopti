@@ -558,7 +558,6 @@ if (require.main === module) {
 module.exports = {
 	parseTap,
 	foldResults,
-	settleProcess,
 	takeChunk,
 	guidedChunkSeconds,
 	splitPhases,
