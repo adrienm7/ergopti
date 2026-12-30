@@ -229,3 +229,25 @@ test('more than ten references of one file all come back in their place', () => 
 	assert.equal(rewrite(names.join(' '), rows), names.map((name) => `<${name}>`).join(' '));
 	assert.equal(rewrite('nothing of it', rows), 'nothing of it');
 });
+
+test('a token is replaced wherever it stands, not only the first time', () => {
+	for (const [kind, old, fresh] of [
+		['lua-module-field', 'package.loaded.json', 'package.loaded["c"]'],
+		['lua-module-escaped', 'a%.b', 'c%.d'],
+		['path-regex', 'a\\/b', 'c\\/d'],
+		['lua-module', 'a.b', 'c.d'],
+		['lua-prefix', 'a.', 'c.']
+	]) {
+		const spelled = (token) =>
+			kind === 'lua-module' || kind === 'lua-prefix' ? `"${token}"` : token;
+		const text = (token) => `${spelled(token)} , ${spelled(token)}`;
+		assert.equal(rewrite(text(old), [[kind, old, fresh]]), text(fresh), kind);
+	}
+});
+
+test('what a rewritten path leaves inconsistent is repaired, a file it leaves alone is not', () => {
+	const check = (n, text) => `p:sub(1, ${n}) == "${text}"`;
+	assert.equal(rewrite(check(3, 'ab/'), [['join', 'ab/', 'abcd/']]), check(5, 'abcd/'));
+	const ladder = 'for _, d in ipairs({ r, r .. "/a/b" }) do mkdir(d) end';
+	assert.equal(rewrite(ladder, [['join', 'gone', 'new']]), ladder);
+});

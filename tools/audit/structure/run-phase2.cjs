@@ -178,7 +178,7 @@ function settleCodegen(key, receipt, io = {}) {
 	const raw = io.codegen || (() => run('npm', ['run', '--silent', 'codegen'], { full: true }));
 	const hostAborted = io.hostAborted || receipt.baseCodegenAborted;
 	const codegen = () => {
-		const { output = '', ...result } = raw();
+		const { output, ...result } = raw();
 		const aborted = abortedPipelineStep(output);
 		if (result.status !== 0 && hostAborted && aborted === hostAborted)
 			return { ...result, status: 0, hostAborted: aborted };
@@ -308,7 +308,7 @@ function runStep(key, opts) {
 		.filter((l) => l.startsWith('[RISE] '))
 		.map((l) => l.slice('[RISE] '.length));
 	const after = unstagedPaths();
-	if (after.changed.length > 0) stagePaths(after.changed);
+	stagePaths(after.changed);
 	for (const [label, cmd, args] of [
 		['format check', process.execPath, ['tools/lint/format.cjs', '--check']],
 		[
@@ -329,9 +329,7 @@ function runStep(key, opts) {
 			receipt
 		);
 	if (opts.commit) {
-		const records = fs.existsSync(requalifyFile)
-			? JSON.parse(fs.readFileSync(requalifyFile, 'utf8'))
-			: [];
+		const records = fs.existsSync(requalifyFile) ? JSON.parse(fs.readFileSync(requalifyFile)) : [];
 		receipt.requalified = records;
 		const section = Repin.requalificationSection(records);
 		const raised = receipt.boundsRaised.length
@@ -339,10 +337,8 @@ function runStep(key, opts) {
 				'fill the new feature folders):\n' +
 				receipt.boundsRaised.map((r) => `- ${r}`).join('\n')
 			: '';
-		const message =
-			`refactor(structure): move ${key} into its feature folder\n\n${receipt.summary}` +
-			(raised ? `\n\n${raised}` : '') +
-			(section ? `\n\n${section}` : '');
+		const title = `refactor(structure): move ${key} into its feature folder`;
+		const message = [title, receipt.summary, raised, section].filter(Boolean).join('\n\n');
 		action('commit', 'git', ['commit', '-q', '-m', message]);
 		receipt.commit = git('rev-parse', 'HEAD').trim();
 	}
@@ -362,7 +358,7 @@ function main() {
 		);
 	const keys = stepKeys();
 	const first = opts.from ? keys.indexOf(opts.from) : 0;
-	const last = opts.to ? keys.indexOf(opts.to) : keys.length - 1;
+	const last = opts.to ? keys.indexOf(opts.to) : Infinity;
 	if (first < 0 || last < 0)
 		throw new Error(`unknown step: ${opts.from || opts.to}; run apply-step.cjs --list`);
 	const receipts = [];
@@ -395,6 +391,7 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
+	run,
 	abortedPipelineStep,
 	inSeconds,
 	needsShell,

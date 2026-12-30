@@ -99,6 +99,9 @@ test('the separator of the token is kept, in a Windows string or an escaped one'
 	assert.equal(spell({ ...tree, old: 'x' }), 'windows/b/c/x.ahk');
 	const shared = { form: 'root', old: '\\..\\_shared\\a\\x.json', target: '_shared/b/x.json' };
 	assert.equal(spell(shared), '\\..\\_shared\\b\\x.json');
+	const back = { form: 'root', target: 'macos/b/x.lua' };
+	assert.equal(spell({ ...back, old: '..\\macos\\a\\x.lua' }), '..\\macos\\b\\x.lua');
+	assert.equal(spell({ ...back, old: '..\\\\macos\\\\x.lua' }), '..\\\\macos\\\\b\\\\x.lua');
 });
 
 test('a folder that becomes the root of its base keeps nothing of its name', () => {

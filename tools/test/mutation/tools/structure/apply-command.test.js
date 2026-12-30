@@ -198,13 +198,20 @@ test('an answer Git cannot give stops the step instead of passing for « not ign
 
 test('the emptied folders are looked for below the drivers alone', (t) => {
 	const repo = plantDrivers(t);
-	for (const folder of ['linux/a/b', 'linux/c'])
+	for (const folder of ['linux/a/b', 'linux/a/d', 'linux/c', 'macos/a'])
 		fs.mkdirSync(repo.at(at(folder)), { recursive: true });
 	fs.mkdirSync(repo.at('outside/empty'), { recursive: true });
 	repo.call('pruneEmptyFolders', [
-		[at('linux/a/b/x.lua'), at('linux/gone/y.lua'), 'outside/empty/x']
+		[
+			at('linux/a/b/x.lua'),
+			at('linux/a/d/z.lua'),
+			at('linux/gone/y.lua'),
+			at('macos/a/x.lua'),
+			'outside/empty/x'
+		]
 	]);
 	assert.ok(!repo.has(at('linux/a')) && repo.has(at('linux/c')) && repo.has('outside/empty'));
+	assert.ok(!repo.has(at('macos/a')) && repo.has(at('macos')), 'a driver keeps its root');
 });
 
 test('a guard that quotes a rewritten reader quotes its new text', (t) => {
@@ -233,4 +240,59 @@ test('a guard that quotes a rewritten reader quotes its new text', (t) => {
 	]);
 	assert.equal(repo.git('diff', '--name-only'), '', 'the guard is staged too');
 	assert.match(repo.git('status', '--porcelain'), new RegExp(`^M  ${guard}$`, 'm'));
+});
+
+test('every form of an include still names its file after the script moved', (t) => {
+	const forms = {
+		'../vendor/lib.ahk ; why': '../../vendor/lib.ahk ; why',
+		'..\\vendor\\lib.ahk': '..\\..\\vendor\\lib.ahk',
+		'*i ../vendor/lib.ahk': '*i ../../vendor/lib.ahk',
+		// A neighbor that stays behind, however it is named.
+		'crypto.ahk': '../../infra/crypto.ahk',
+		'.\\crypto.ahk': '..\\..\\infra\\crypto.ahk',
+		'*i crypto.ahk': '*i ../../infra/crypto.ahk',
+		'../infra/crypto.ahk': '../../infra/crypto.ahk',
+		'*i ../build/made.ahk': '*i ../../build/made.ahk',
+		// A neighbor that moves along, after the script that names it.
+		'logger.ahk': 'logger.ahk'
+	};
+	const lines = (list) => `${list.map((form) => `#Include ${form}`).join('\n')}\n`;
+	const repo = plantDrivers(t, {
+		[at('windows/infra/crypto.ahk')]: 'c := 1\n',
+		[at('windows/infra/log_sink.ahk')]: lines(Object.keys(forms)),
+		[at('linux/infra/log_sink.lua')]: '#Include *i ../build/made.ahk\n'
+	});
+	const run = repo.apply(['core/logger', '--apply']);
+	assert.equal(run.status, 0, run.stderr);
+	assert.equal(repo.read(at('windows/core/logger/log_sink.ahk')), lines(Object.values(forms)));
+	const other = repo.read(at('linux/core/logger/log_sink.lua'));
+	assert.equal(other, '#Include *i ../build/made.ahk\n', 'only AutoHotkey includes that way');
+});
+
+test('a test the maintainer is changing is neither rewritten nor staged with the step', (t) => {
+	const other = rel('tools.test', 'test-other.cjs');
+	const repo = plantDrivers(t, { [other]: 'const needles = 1;\n' });
+	repo.write(other, 'const needles = 2;\n');
+	assert.equal(repo.apply(['core/logger', '--apply']).status, 0);
+	assert.match(repo.git('status', '--porcelain'), new RegExp(`^ M ${other}$`, 'm'));
+});
+
+test('a dry run spells a folder from the base it was written with, and says what is retired', (t) => {
+	const module = 'linux/modules/metrics';
+	const repo = plantDrivers(t, {
+		[at(`${module}/store.lua`)]: 'return 1\n',
+		[at(`${module}/other.lua`)]: 'return 1\n',
+		[at('linux/modules/llm/raw_x.lua')]: 'return 1\n',
+		[at('linux/modules/llm/raw_z.lua')]: 'return 1\n',
+		[at('linux/modules/llm/a.lua')]: 'return 1\n',
+		[at('linux/modules/llm/b.lua')]: 'return 1\n',
+		[at('linux/modules/old/README.md')]: 'old\n',
+		[NOTES]: `In ${module} and linux/modules/llm, not ${at('linux/modules/old/README.md')}.\n`
+	});
+	const rows = (step) => lines(repo.apply([step])).filter((line) => line.includes(' -> '));
+	assert.deepEqual(rows('metrics'), [`  ${NOTES}: ${module} -> linux/metrics`]);
+	assert.deepEqual(rows('ai'), [`  ${NOTES}: linux/modules/llm -> linux/ai`]);
+	assert.deepEqual(rows('modules'), [
+		`  ${NOTES}: ${at('linux/modules/old/README.md')} -> (retired)`
+	]);
 });

@@ -29,6 +29,11 @@ test('the length beside a prefix follows it when it was its length', () => {
 		repairCoupled(other, other.replace('ab/', 'a/')),
 		"string.sub(path.x , 1 , 2 ) ~= 'a/'"
 	);
+	const both = (a, b) => `${check(a.length, a)} ${check(b.length, b)}`;
+	assert.equal(
+		repairCoupled(both('a/', 'b/'), `${check(2, 'aa/')} ${check(2, 'bbb/')}`),
+		both('aa/', 'bbb/')
+	);
 	const two = (a, b) => `${check(3, a)} ${check(9, b)}`;
 	assert.equal(
 		repairCoupled(two('ab/', 'cd/'), two('abc/', 'cde/')),
@@ -114,6 +119,27 @@ test('a Windows fixture creates the folder a respelled file lands in', () => {
 	);
 });
 
+test('the new folder is created beside the nearest one, wherever that stands', () => {
+	const line = (folder) => `DirCreate(Base . "\\${folder}")`;
+	const write = (file) => `Run(Base . "\\${file}")`;
+	const fixed = (lines, from, to) => {
+		const text = (files) => [...lines.map(line), ...files.map(write), ''].join('\n');
+		return repairCoupled(text(from), text(to))
+			.split('\n')
+			.slice(0, -1 - to.length);
+	};
+	assert.deepEqual(fixed(['old'], ['old\\x.ahk'], ['new\\x.ahk']), ['old', 'new'].map(line));
+	assert.deepEqual(
+		fixed(['old', 'old\\deep', 'z'], ['old\\deep\\x.ahk'], ['new\\x.ahk']),
+		['old', 'old\\deep', 'new', 'z'].map(line)
+	);
+	// Written in the other order than created.
+	assert.deepEqual(
+		fixed(['a', 'b'], ['b\\x.ahk', 'a\\y.ahk'], ['d\\x.ahk', 'c\\y.ahk']),
+		['a', 'c', 'b', 'd'].map(line)
+	);
+});
+
 test('a Windows fixture that needs no folder, or shows none, stays as written', () => {
 	const kept = (was, is) => assert.equal(repairCoupled(was, is), is);
 	kept(
@@ -185,6 +211,36 @@ test('a scan gains no folder it already reads', () => {
 	);
 });
 
+/** Applies one row to a text and returns it. */
+const applied = (text, kind, old, next) =>
+	rewriteText(text, [{ kind, file: 'x', old, new: next }], new Map(), 'x');
+
+test('only a line the split added is ever dropped', () => {
+	// The list read a folder and one below it before the step: that is its business.
+	const old = "'a',\n'a/x',";
+	const list = (body) => `r = [\n${body}\n]`;
+	assert.equal(applied(list(old), 'scope-split', old, `${old}\n'z',`), list(`${old}\n'z',`));
+	assert.equal(
+		applied(list("  'a',\n'b',"), 'scope-split', "'a',", "'a',\n'b/c',"),
+		list("  'a',\n'b',")
+	);
+	const edit = applied(list("'a',\n'b',"), 'folder-edit', "'a',", "'b/c',");
+	assert.equal(edit, list("'b/c',\n'b',"), 'an edit is applied as its author wrote it');
+	const noted = applied(list("'a',\n'b',"), 'scope-split', "'a',", "// both\n'c',");
+	assert.equal(noted, list("// both\n'c',\n'b',"));
+});
+
+test('a list is bounded by its own brackets, or by the ends of the text', () => {
+	const row = ['scope-split', "'a',", "'b/c',"];
+	const kept = (text) => assert.equal(applied(text, ...row), text.replace("'a',", "'b/c',"));
+	kept("call(\n'b',\n)\nr = [\n'a',\n]\ncall(\n'b',\n)");
+	kept("r = [\n[\n'b',\n],\n'a',\n[\n'b',\n],\n]");
+	assert.equal(applied("'a',\n'b',", ...row), "'b',");
+	assert.equal(applied("'b',\n'a',", ...row), "'b',");
+	assert.equal(applied("'b',\n'y',\n'a',\n'z',", ...row), "'b',\n'y',\n'z',");
+	assert.equal(applied("'a',\n'y',\n'b',", ...row), "'y',\n'b',");
+});
+
 test('another list of the same file does not count', () => {
 	const text = "x = [\n'b',\n]\ny = [\n'a',\n]\nz = [\n'b',\n]";
 	const rows = [{ kind: 'scope-split', file: 'x', old: "'a',", new: "'b/c'," }];
@@ -194,11 +250,21 @@ test('another list of the same file does not count', () => {
 test('the paths given to Git go in batches a Windows command line can hold', () => {
 	assert.deepEqual(pathBatches([]), []);
 	assert.deepEqual(pathBatches(['aa', 'bb', 'cc'], 6), [['aa', 'bb'], ['cc']]);
+	assert.deepEqual(pathBatches(['aa', 'bb', 'cc', 'dd'], 6), [
+		['aa', 'bb'],
+		['cc', 'dd']
+	]);
 	assert.deepEqual(pathBatches(['aa', 'bb', 'cc'], 5), [['aa'], ['bb'], ['cc']]);
 	assert.deepEqual(pathBatches(['toolong', 'b'], 3), [['toolong'], ['b']]);
 	const path = 'x'.repeat(99);
 	assert.deepEqual(
 		pathBatches(Array(161).fill(path)).map(({ length }) => length),
 		[160, 1]
+	);
+	// One character past the limit starts another batch.
+	const full = [...Array(159).fill(path), `${path}x`];
+	assert.deepEqual(
+		pathBatches(full).map(({ length }) => length),
+		[159, 1]
 	);
 });

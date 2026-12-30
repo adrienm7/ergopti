@@ -84,7 +84,7 @@ const REPIN = (source) =>
 		`'use strict';\nif (require.main === module) return void ${standIn('repin')}`
 	);
 // npm itself starts slowly: this one goes straight to the script it is asked for.
-const NPM = '#!/bin/sh\nshift 2\nexec node stand-in.cjs "$@"\n';
+const NPM = '#!/bin/sh\nexec node stand-in.cjs "$3" "$1" "$2"\n';
 
 const PINS_HOLD = '[repin] 0 file(s) re-pinned.\n';
 const APPLIED = 'warming up\nS01 one: 1 move(s)\nS99 later\n';
