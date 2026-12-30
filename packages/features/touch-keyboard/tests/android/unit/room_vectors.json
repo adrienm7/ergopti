@@ -15,6 +15,7 @@
 		{ "natural": [600, 76, 600], "whole": [1], "room": 160, "gap": 4, "widths": [80, 76] },
 		{ "natural": [600, 200], "whole": [1], "room": 190, "gap": 4, "widths": [190] },
 		{ "natural": [76, 600], "whole": [0], "room": 190, "gap": 4, "widths": [76, 110] },
+		{ "natural": [120, 90], "whole": [0, 1], "room": 190, "gap": 4, "widths": [120] },
 		{ "natural": [400], "room": 240, "gap": 6, "widths": [240] },
 		{ "natural": [], "room": 240, "gap": 6, "widths": [] }
 	],

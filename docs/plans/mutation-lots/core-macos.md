@@ -17,6 +17,22 @@ Closed on `mutation/core-shared-fin`, which took this lot over from
   entry or added on this branch were read by a second reader told to refute them.
 - No survivor is left, so there is no survivor list.
 
+## Last pass (30 December)
+
+Until 29 December the tool did not list the statements that share a line in Lua. Only those
+new mutants were judged here ([statement-hole.md](statement-hole.md)); every other verdict of
+this page is kept. « Killed before » includes the few that ran out of time. No configuration below holds a broad equivalent.
+
+| Configuration | New | Killed before | Killed by a new test | Equivalent |
+| ------------- | --- | ------------- | -------------------- | ---------- |
+| `core-macos`  | 117 | 115           | 1                    | 1          |
+
+The new test holds that a locale file is closed once it was found. The equivalent is in
+`owned_program_runner.lua`: its second reader first refuted it, by a log handler that asks for a
+stop, which showed a wrong order (repaired in `a1402aabc9`: a refused protocol was logged
+before it was marked refused, so that handler found a finished program). No shipped handler
+does that. After the repair the whole file was judged again.
+
 ## Pitfall
 
 One of the two complete runs reported a kill for the equivalent of `toml_cache.lua` that no

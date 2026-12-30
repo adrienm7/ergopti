@@ -79,26 +79,28 @@ struct Sum {
 
 	private mutating func terms() -> Decimal? {
 		guard var value = factors(of: nil) else { return nil }
-		while true {
-			let isPlus = take(["+"])
-			guard isPlus || take(Sum.minuses) else { return value }
+		var isPlus = take(["+"])
+		while isPlus || take(Sum.minuses) {
 			hasWorked = true
 			guard let next = factors(of: value) else { return nil }
 			value = isPlus ? value + next : value - next
+			isPlus = take(["+"])
 		}
+		return value
 	}
 
 	/// - Parameter whole: What a percent alone is taken from: « 80 + 10 % » is 88.
 	private mutating func factors(of whole: Decimal?) -> Decimal? {
 		guard var value = one() else { return nil }
 		var isAlone = true
-		while true {
-			let isTimes = take(Sum.times)
-			guard isTimes || take(Sum.divides) else { return percent(value, of: isAlone ? whole : nil) }
+		var isTimes = take(Sum.times)
+		while isTimes || take(Sum.divides) {
 			(hasWorked, isAlone) = (true, false)
 			guard let next = one().map({ percent($0, of: nil) }), isTimes || next != 0 else { return nil }
 			value = isTimes ? value * next : value / next
+			isTimes = take(Sum.times)
 		}
+		return percent(value, of: isAlone ? whole : nil)
 	}
 
 	private mutating func percent(_ value: Decimal, of whole: Decimal?) -> Decimal {

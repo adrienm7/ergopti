@@ -286,7 +286,7 @@ public final class WordEngine {
 
 	/** Whether what was typed is this word with a letter held too long: nobody else's word, the user wrote it. */
 	private static boolean isRepeating(String typed, String word) {
-		if (typed == null || typed.length() <= word.length()) return false;
+		if (typed.length() <= word.length()) return false;
 		int at = 0;
 		for (int i = 0; i < typed.length(); i++) {
 			if (at < word.length() && typed.charAt(i) == word.charAt(at)) at++;
@@ -737,17 +737,10 @@ public final class WordEngine {
 		collectEdits(plain, BASE_LETTERS, null, new Edit() {
 			@Override
 			public void found(char[] word, int length, int cost) {
-				if (length == 0 || isPlain(word, length)) return;
 				for (int i = 0; i < length; i++) prefix[i] = (byte) word[i];
 				int best = likeliest(vocabulary, prefix, length);
 				if (best >= 0) found.keep(best, cost);
 				named.keep(prefix, length, cost, found);
-			}
-
-			private boolean isPlain(char[] word, int length) {
-				if (length != plain.length()) return false;
-				for (int i = 0; i < length; i++) if (word[i] != plain.charAt(i)) return false;
-				return true;
 			}
 		});
 	}
@@ -1199,7 +1192,7 @@ public final class WordEngine {
 		if (accented != null && (known || rest)) return new Correction(letters.write(accented, shape), Kind.ACCENT);
 		if (user.isKept(typed)) return null;
 		if (rest) {
-			boolean isDoubtful = known && next != null && shape == Letters.Shape.LOWER && !names.contains(typed) && (isListed || !user.knows(typed));
+			boolean isDoubtful = isListed && next != null && shape == Letters.Shape.LOWER && !names.contains(typed);
 			return isDoubtful ? outOfPlace(places, context, typed, next, beyond != null, touches, strength) : null;
 		}
 
@@ -1217,7 +1210,7 @@ public final class WordEngine {
 				|| (contest.kind == Kind.SPLIT && contest.word.indexOf(Letters.APOSTROPHE) >= 0));
 			boolean close = contest.second != NEVER && contest.score - contest.second < margin;
 			if (!isFound || (close && !isSure)) {
-				if (accented != null && !isBrief) return new Correction(letters.write(accented, shape), Kind.ACCENT);
+				if (accented != null) return new Correction(letters.write(accented, shape), Kind.ACCENT);
 				return isFound || once == null ? null : new Correction(letters.write(once, shape), Kind.EDIT);
 			}
 		}
@@ -1975,7 +1968,7 @@ public final class WordEngine {
 		String tail = vocabulary.word(second);
 		boolean spaced = !between.isEmpty();
 		// « desue » is not « des UE »: initials are typed with their capitals.
-		if (letters.shape(vocabulary.shown(second)) == Letters.Shape.UPPER && tail.length() > 1) return;
+		if (letters.shape(vocabulary.shown(second)) == Letters.Shape.UPPER) return;
 		String group = glued ? "languages." + vocabulary.language + ".glued" : "correction";
 		if (spaced && gain == 0 && Math.min(vocabulary.alone(first), vocabulary.alone(second)) < rules.number(group + ".min_part_score")) return;
 		Place start = place.followedBy(tail);

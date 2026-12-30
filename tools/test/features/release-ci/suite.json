@@ -562,7 +562,7 @@
 		},
 		{
 			"id": "ios-app",
-			"ordinal": 1425,
+			"ordinal": 1426,
 			"name": "the iOS keyboard is tested for its own changes, for the shared data it reads and after a red",
 			"cmd": "node",
 			"args": ["tools/test/test-ios-app.cjs"],
@@ -570,7 +570,7 @@
 		},
 		{
 			"id": "android-systems",
-			"ordinal": 1427,
+			"ordinal": 1428,
 			"name": "a key under the bar of a recent Android is a red, the oldest and the newest Android are tried, and the App Bundle stays off the release page",
 			"cmd": "node",
 			"args": ["tools/test/test-android-systems.cjs"],
@@ -578,7 +578,7 @@
 		},
 		{
 			"id": "android-store",
-			"ordinal": 1429,
+			"ordinal": 1430,
 			"name": "the texts of the Android store page fit Google Play, and every permission of the app is explained",
 			"cmd": "node",
 			"args": ["tools/test/test-android-store.cjs"],
@@ -586,7 +586,7 @@
 		},
 		{
 			"id": "android-tools-assets",
-			"ordinal": 1431,
+			"ordinal": 1432,
 			"name": "the assets of the phone keyboard hold every layout, hotstring, language and style, and nothing is written outside out/",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-assets.cjs"],
@@ -594,7 +594,7 @@
 		},
 		{
 			"id": "android-tools-build",
-			"ordinal": 1433,
+			"ordinal": 1434,
 			"name": "the APK is built by exact commands, and a missing tool, key or release ends the build by its name",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-build.cjs"],
@@ -602,7 +602,7 @@
 		},
 		{
 			"id": "android-tools-hotstrings",
-			"ordinal": 1435,
+			"ordinal": 1436,
 			"name": "each hotstring family of the phone keyboard holds its own entries, and every engine case stands alone",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-hotstrings.cjs"],
@@ -610,7 +610,7 @@
 		},
 		{
 			"id": "android-tools-resources",
-			"ordinal": 1437,
+			"ordinal": 1438,
 			"name": "the manifest and the launcher icon of the phone keyboard come from the product names and the logo, or the build stops",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-resources.cjs"],
@@ -618,7 +618,7 @@
 		},
 		{
 			"id": "rename-folder",
-			"ordinal": 1438,
+			"ordinal": 1439,
 			"name": "the folder rename keeps identifiers and installed package trees on a planted checkout, and every pending move still plans on the live tree",
 			"cmd": "node",
 			"args": ["tools/test/test-rename-folder.cjs"],
@@ -626,7 +626,7 @@
 		},
 		{
 			"id": "module-roots",
-			"ordinal": 1440,
+			"ordinal": 1441,
 			"name": "every mounted Lua module resolves through the module roots table to the very package file its copy came from",
 			"cmd": "node",
 			"args": ["tools/test/test-module-roots.cjs"],

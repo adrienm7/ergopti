@@ -41,7 +41,7 @@ helpers.describe("hotstrings config: unreadable shared defaults", function()
 end)
 
 --- Starts the configuration over a migration that answers `verdict`.
-local function with_migration(verdict, body)
+local function with_migration(verdict, body, delay_transaction)
 	helpers.with_fresh_modules({ NAME, MIGRATION, "core.fs.adapters.file_system",
 		"core.logger.engine.logger" }, function()
 		local errors = {}
@@ -53,7 +53,8 @@ local function with_migration(verdict, body)
 			run = type(verdict) == "function" and verdict or function() return verdict end }
 		local config = require(NAME)
 		local initialized = config.init({ override_path = "/nowhere/overrides.toml",
-			toml_resolver = function() return nil end })
+			toml_resolver = function() return nil end,
+			delay_transaction = delay_transaction and function(...) return delay_transaction(config, ...) end })
 		body(config, initialized, errors)
 	end)
 end
@@ -81,6 +82,22 @@ helpers.describe("hotstrings config: what a migration verdict admits", function(
 			eq(initialized, false)
 			eq(errors[1], "Override source returned an invalid read status: current.")
 			eq(config.scope_snapshot(), nil)
+		end)
+	end)
+
+	helpers.it("keeps common activation closed when the delay owner refuses the start", function()
+		-- The owner reloads the source while it is asked, then refuses it all the same.
+		local asked = 0
+		with_migration({ status = "current", content = "", common_admitted = true }, function(config, initialized)
+			eq(initialized, false)
+			eq(asked, 2)
+			eq(config.common_autocorrection_admitted(), false)
+			eq(config.set_override("rolls", nil, "color", "#111111"), false, "and nothing is written")
+		end, function(config, _, publish)
+			asked = asked + 1
+			if asked == 2 then return publish() end
+			eq(config.reload(), true)
+			return false
 		end)
 	end)
 

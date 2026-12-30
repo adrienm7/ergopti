@@ -193,9 +193,10 @@ final class TypistTests: XCTestCase {
 		let words = try Fixtures.words()
 		for _ in 0..<3 { words.learn("je vois zorblax") }
 		let learned = words.learned
-		func written(_ text: String, _ taker: Typist.Options.Taker) throws -> Typist {
+		func written(_ text: String, _ taker: Typist.Options.Taker, isQuiet: Bool = false) throws -> Typist {
 			let typist = try self.typist(learned: learned)
 			typist.options.taker = taker
+			typist.options.isQuiet = isQuiet
 			field.before = ""
 			type(text, typist)
 			return typist
@@ -210,6 +211,10 @@ final class TypistTests: XCTestCase {
 		XCTAssertEqual(field.before, "zorblax vert ", "a whole word is left alone")
 		_ = try written("bjr★", .star)
 		XCTAssertEqual(field.before, "bonjour ", "a hotstring comes first")
+		_ = try written("zor ", .space, isQuiet: true)
+		XCTAssertEqual(field.before, "zor ", "nothing changes by itself in an address")
+		_ = try written("zor★", .star, isQuiet: true)
+		XCTAssertEqual(field.before, "zorblax", "the star is asked for")
 	}
 
 	/// The bar shows which key would write the learned word, with what it adds to the letters typed.
@@ -217,6 +222,7 @@ final class TypistTests: XCTestCase {
 		let words = try Fixtures.words()
 		for _ in 0..<3 { words.learn("je vois zorblax") }
 		for _ in 0..<3 { words.learn("je vois étagerbo") }
+		for _ in 0..<3 { words.learn("je vois bjrolax") }
 		let learned = words.learned
 		func offers(_ text: String, _ taker: Typist.Options.Taker) throws -> (typist: Typist, tips: [Tip]) {
 			let typist = try self.typist(learned: learned)
@@ -238,7 +244,11 @@ final class TypistTests: XCTestCase {
 		XCTAssertTrue(tapped.contains { $0.label == "Zorblax" && $0.writer == nil && $0.parts.left.isEmpty })
 		let bare = try XCTUnwrap(offers("etager", .star).tips.first)
 		XCTAssertEqual([bare.parts.typed, bare.parts.left], ["étager", "bo"], "the accents come with the word")
-		XCTAssertEqual(try offers("bjr", .star).tips.first?.kind, .hotstring(left: Hotstrings.magic), "a hotstring comes first")
+		let short = try offers("bjr", .star).tips
+		XCTAssertEqual(short.first?.kind, .hotstring(left: Hotstrings.magic), "a hotstring comes first")
+		XCTAssertEqual(short.first?.writer, .star)
+		XCTAssertEqual(short.filter { $0.writer == .star }.count, 1, "the learned word that begins alike waits for a tap")
+		XCTAssertEqual(Tip(label: "problème", kind: .correction, removed: "probleme").writer, .space)
 		XCTAssertFalse(try offers("vert", .space).tips.contains { $0.writer == .space }, "Space leaves a whole word alone")
 	}
 

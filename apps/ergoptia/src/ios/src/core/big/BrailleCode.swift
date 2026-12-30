@@ -115,7 +115,7 @@ public struct BrailleCode: Sendable {
 	///   - file: Gives a file of the codes by its name.
 	init(_ id: String, file: (String) throws -> Data) throws {
 		let decoder = JSONDecoder()
-		let base = try decoder.decode(Base.self, from: file(id.split(separator: BrailleCode.more).first.map(String.init) ?? id))
+		let base = try decoder.decode(Base.self, from: file(String(id.prefix { $0 != BrailleCode.more })))
 		let more = id.contains(BrailleCode.more) ? try decoder.decode(More.self, from: file(id)) : nil
 		letters = try BrailleCode.single(base.letters)
 		digits = try BrailleCode.single(base.digits)
@@ -146,11 +146,11 @@ public struct BrailleCode: Sendable {
 	fileprivate static func cells(_ dots: String) throws -> [Cell] { try dots.split(separator: " ").map { try cell(String($0)) } }
 
 	private static func single(_ signs: [Sign]) throws -> [Cell: String] {
-		Dictionary(try signs.map { (try cell($0.dots), $0.text) }, uniquingKeysWith: { $1 })
+		Dictionary(uniqueKeysWithValues: try signs.map { (try cell($0.dots), $0.text) })
 	}
 
 	fileprivate static func several(_ signs: [Sign]) throws -> [[Cell]: String] {
-		Dictionary(try signs.map { (try cells($0.dots), $0.text) }, uniquingKeysWith: { $1 })
+		Dictionary(uniqueKeysWithValues: try signs.map { (try cells($0.dots), $0.text) })
 	}
 
 	/// « 1 2 5 ».

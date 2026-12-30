@@ -100,7 +100,7 @@ public final class KeyboardModel {
 	private var needsGlobe = false
 	private var shiftPressed: Double?
 	/// The big keys of the layout, or nil for the usual ones.
-	private var bigKeys: BigKeys?
+	private(set) var bigKeys: BigKeys?
 	/// The same while they are on the screen.
 	public var big: BigKeys? { page == .signs || page == .numbers ? nil : bigKeys }
 	/// Where each thumb goes on them.
@@ -135,7 +135,7 @@ public final class KeyboardModel {
 		bigKeys = typist.layout.big.map { board in
 			BigKeys(
 				board, settings, typist: typist, target: target, pause: pause, screen: screen, rows: { [weak self] in self?.scanned ?? [] },
-				layer: { [weak self] in self?.shift ?? .off }, used: { [weak self] in self?.used() },
+				layer: { [unowned self] in shift }, used: { [weak self] in self?.used() },
 				write: { [weak self] in self?.write(made: $0) })
 		}
 	}
@@ -403,12 +403,10 @@ public final class KeyboardModel {
 	public func signs(over key: Key) -> [String] {
 		guard let now = value(key) else { return [] }
 		let signs: [String]
-		if key.kind == .text {
-			signs = FieldKeys.choices(now)
-		} else if key.kind == .character, let code = key.code {
+		if key.kind == .character, let code = key.code {
 			signs = Held.signs(typist.layout, code: code, now: now, own: settings.held(typist.layout.id)[code], accents: settings.letterAccents)
 		} else {
-			return []
+			signs = FieldKeys.choices(now)
 		}
 		return settings.flag("heldByUse") ? heldUses.sorted(signs) : signs
 	}
@@ -912,6 +910,6 @@ public final class KeyboardModel {
 			return KeyboardModel.rare + (likely[Casing.lower(value)] ?? 0)
 		}
 		func score(_ key: Key) -> Float { log(chance(key)) - fromCenter(key) / (2 * spread * spread) }
-		return board.keys.filter { $0.kind == .character }.max { score($0) < score($1) } ?? near
+		return board.keys.filter { $0.kind == .character }.max { score($0) < score($1) }
 	}
 }

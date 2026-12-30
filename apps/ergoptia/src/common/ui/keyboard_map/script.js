@@ -102,7 +102,7 @@
 		const levels = Object.keys(LEVEL_NAMES).filter((level) => map.levels[level]);
 		const layers = [...reader.layers, ...levels];
 		const sets = reader.modifierSets();
-		if (!layers.includes(state.layer)) state.layer = layers.length ? layers[0] : null;
+		if (!layers.includes(state.layer)) state.layer = layers[0];
 		if (!sets.includes(state.modifiers)) state.modifiers = sets.length ? sets[0] : null;
 		const box = $('narrow');
 		box.hidden = !['layers', 'shortcuts'].includes(state.view);
@@ -153,7 +153,8 @@
 	function note(reader, say) {
 		if (state.view !== 'layers') return t(`keyboard_map.note.${state.view}`);
 		if (LEVEL_NAMES[state.layer]) return t('keyboard_map.note.level');
-		const key = reader.holders(state.layer).map(say.keyName).join(', ');
+		// With no layer, a held key that opens none must not be named for it.
+		const key = state.layer ? reader.holders(state.layer).map(say.keyName).join(', ') : '';
 		return key ? t('keyboard_map.note.layer', { key }) : t('keyboard_map.note.layer_unheld');
 	}
 

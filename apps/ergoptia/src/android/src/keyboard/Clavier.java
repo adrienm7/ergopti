@@ -241,12 +241,13 @@ public class Clavier
 	private void load() {
 		SharedPreferences p = Store.prefs(this);
 		String id = physical.layout(PerApp.get(p, app, PerApp.LAYOUT, p.getString("layout", Store.LAYOUT)));
-		if (dirty || layout == null || !id.equals(layout.id)) {
+		// An application that goes without hotstrings may give way to one that says nothing of them.
+		boolean off = PerApp.off(p, app, PerApp.HOT);
+		if (dirty || off != hotless || layout == null || !id.equals(layout.id)) {
 			layout = Store.layout(this, id);
 			spare = null;
 			if (way != null) way.clear();
 			way = null;
-			boolean off = PerApp.off(p, app, PerApp.HOT);
 			if (dirty || off != hotless) hotstrings = off ? Store.none() : Store.reading(this);
 			hotless = off;
 			lessons = null;
@@ -470,10 +471,7 @@ public class Clavier
 
 	/** Removes the strip that was made before we could say so; whether there was one. */
 	private boolean strip() {
-		View s =
-			Build.VERSION.SDK_INT < 30
-				? null
-				: getWindow().getWindow().getDecorView().findViewById(android.R.id.navigationBarBackground);
+		View s = getWindow().getWindow().getDecorView().findViewById(android.R.id.navigationBarBackground);
 		if (s == null || s.getVisibility() == View.GONE) return false;
 		s.setVisibility(View.GONE);
 		return true;
@@ -843,6 +841,11 @@ public class Clavier
 					v == InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD)) ||
 			(c == InputType.TYPE_CLASS_NUMBER && v == InputType.TYPE_NUMBER_VARIATION_PASSWORD);
 		secret = locked || password;
+		// Made for a field with words, its reader would write some in a password.
+		if (way != null && worded != (plain && !secret)) {
+			way.clear();
+			way = null;
+		}
 		typed.enter(app, password && !locked && learns);
 		counting();
 		if (view != null) view.dead = null;
@@ -852,7 +855,7 @@ public class Clavier
 		if (dictee.on() && (!restarting || secret)) {
 			dictee.stop();
 			notice = "";
-			if (view != null) view.listening = false;
+			view.listening = false;
 		}
 		if (!restarting || secret) history.clear();
 	}
@@ -984,7 +987,6 @@ public class Clavier
 
 	/** Tells the bar the speed of the moment, when the user wants it there. */
 	private void speed() {
-		if (view == null) return;
 		hand.removeCallbacks(slowed);
 		int now = gauged ? stats.speed(now()) : KeyboardView.NO_SPEED;
 		view.speed(now);
@@ -1014,7 +1016,7 @@ public class Clavier
 		if (autofills != null) autofills.clear();
 		remember();
 		if (learnedWords.isDone()) learned().save();
-		if (view != null) view.aims.save();
+		view.aims.save();
 		hand.removeCallbacks(slowed);
 		stats.save();
 		clips.tidy();
@@ -1023,9 +1025,9 @@ public class Clavier
 		lecture.hush();
 		view.listening = false;
 		notice = "";
-		if (view != null) view.stop();
+		view.stop();
 		if (way != null) way.clear();
-		if (fond != null) fond.live(false);
+		fond.live(false);
 	}
 
 	@Override
@@ -1334,11 +1336,11 @@ public class Clavier
 		return quiet() || (e.remove < w.length() && Token.named(w));
 	}
 
-	/** Types one character through the hotstrings. True when it has been written. */
-	private boolean type(String ch) {
+	/** Types one character through the hotstrings. */
+	private void type(String ch) {
 		lesson = null;
 		capitals.typed(ch, before());
-		if (reopened(ch) || tied(ch)) return true;
+		if (reopened(ch) || tied(ch)) return;
 		// A letter after a drawn word begins the next one: « is » then « a » was « isa ».
 		if (
 			last != null && last == tracedAs && spaces && !chosen && Character.isLetter(ch.codePointAt(0)) && joins(before())
@@ -1348,7 +1350,7 @@ public class Clavier
 				// The one that is there: it is now a space like another.
 				spaced = null;
 				last = null;
-				return true;
+				return;
 			}
 			if (Apart.takes(ch, spaced, words.apartIn(spaced))) {
 				put(1, "");
@@ -1361,34 +1363,33 @@ public class Clavier
 			// « hello » and « :) »: the colon was the eyes, and its space comes back.
 			if (face) {
 				put(1, " " + sign + ch);
-				return true;
+				return;
 			}
 		}
-		if (typing != null || (numbers && !ch.equals("\n"))) {
+		if (typing != null || numbers) {
 			put(0, ch);
-			return true;
+			return;
 		}
 		if (chosen) {
 			// What is typed replaces the selection: the text before it is not being written, and stays.
 			last = null;
 			put(0, ch);
-			return true;
+			return;
 		}
 		if (!secret && mails && !ch.equals(Hotstrings.MAGIC)) {
 			String w = current();
-			if (mailAlone && ch.equals(" ")) return true; // An address has none.
+			if (mailAlone && ch.equals(" ")) return; // An address has none.
 			if (ch.equals("@") && !w.isEmpty()) {
 				put(w.length(), Mails.small(w) + ch);
 				last = null;
-				return true;
+				return;
 			}
 			if (mailField || w.indexOf('@') > 0) {
 				last = null;
 				token = w;
-				if (ch.equals(" ") || ch.equals("\n")) remember();
-				if (ch.equals("\n")) return false;
+				if (ch.equals(" ") || ch.equals(LINE)) remember();
 				put(0, ch);
-				return true;
+				return;
 			}
 		}
 		if (!secret) {
@@ -1397,10 +1398,10 @@ public class Clavier
 			String spelled = spelling(b, ch, e);
 			// The word was given back: its hotstring would write it again.
 			if (spelled != null && refused.contains(e.trigger)) e = null;
-			if (e == null && accept(b, ch)) return true;
+			if (e == null && accept(b, ch)) return;
 			if (e == null) teach(b, ch);
 			boolean guessed = guessing() && guess.live();
-			if ((e == null || spelled != null) && !guessed && !ch.equals(LINE) && correct(b, ch)) return true;
+			if ((e == null || spelled != null) && !guessed && !ch.equals(LINE) && correct(b, ch)) return;
 			if (e == null) count(b, ch);
 			else written = e.insert.trim();
 			if (e != null) {
@@ -1408,7 +1409,7 @@ public class Clavier
 				else put(e.remove, e.insert);
 				last = e;
 				lastAt = SystemClock.uptimeMillis();
-				return true;
+				return;
 			}
 			last = null;
 			int n = b.length();
@@ -1428,19 +1429,17 @@ public class Clavier
 				last.insert = ". ";
 				last.restore = "  ";
 				lastAt = SystemClock.uptimeMillis();
-				return true;
+				return;
 			}
 			if (ch.equals(Hotstrings.MAGIC) && !b.isEmpty()) {
 				int c = b.codePointBefore(b.length());
 				if (Character.isLetterOrDigit(c)) {
 					put(0, new String(Character.toChars(c)));
-					return true;
+					return;
 				}
 			}
 		}
-		if (ch.equals("\n")) return false;
 		put(0, ch);
-		return true;
 	}
 
 	@Override
@@ -1457,13 +1456,17 @@ public class Clavier
 
 	/** What makes letters of the signals of this board; null until one gives some. */
 	private Way way;
+	/** Whether that one was made with the words of the dictionary. */
+	private boolean worded;
 
 	private Way way() {
-		if (way == null) way = Way.of(
+		if (way != null) return way;
+		worded = plain && !secret;
+		way = Way.of(
 			layout.big.way,
 			this,
 			view.likely,
-			plain && !secret ? line() : null,
+			worded ? line() : null,
 			new Way.Host() {
 				public void wrote(String text) {
 					Way w = way;
@@ -1667,7 +1670,9 @@ public class Clavier
 		if (w == null) return false;
 		changing();
 		words.lift();
-		if (!w.around(getCurrentInputConnection())) return false;
+		InputConnection c = getCurrentInputConnection();
+		// The application may close its field while its text is still selected.
+		if (c == null || !w.around(c)) return false;
 		done();
 		return true;
 	}
@@ -2795,11 +2800,6 @@ public class Clavier
 		return how.equals(CORRECTS[0]) && !words.fixes(before()) ? CORRECTS[1] : how;
 	}
 
-	/** What the end of the word will write instead of `w`, or null. */
-	private String correction(String before, String w, String next) {
-		return w.isEmpty() || !corrects().equals(CORRECTS[0]) ? null : mended(before, next);
-	}
-
 	/** A word of the end of the text: what stands there, what the keys typed, and what it becomes. */
 	private static final class Part {
 
@@ -2898,7 +2898,7 @@ public class Clavier
 			m.again = 1;
 			return again(m, before, next);
 		}
-		String good = correction(before, w, next),
+		String good = w.isEmpty() ? null : mended(before, next),
 			spelled = w.isEmpty() ? null : spelling(before, " ", hot().match(before, " ")),
 			typed = stood;
 		if (spelled != null) {
@@ -3021,9 +3021,9 @@ public class Clavier
 			to = m.to();
 		boolean told = false;
 		for (Part p : m.parts) told |= p != last && p.changes();
-		if (!told || last.changes() || !last.typed.equals(last.stood)) return;
+		if (!told || last.changes()) return;
 		String text = before.substring(0, before.length() - from.length()) + to,
-			good = correction(text, doubtful(text), next);
+			good = doubtful(text).isEmpty() ? null : mended(text, next);
 		if (good == null) return;
 		m.parts.removeLast();
 		m.parts.add(new Part(last.lead, last.stood, last.typed, good));
@@ -3525,7 +3525,7 @@ public class Clavier
 
 	@Override
 	public void voice() {
-		if (secret && !dictee.on()) {
+		if (secret) {
 			said("La dictée est coupée dans les mots de passe");
 			return;
 		}
@@ -4114,7 +4114,7 @@ public class Clavier
 
 	/** Enter: the page that is written in, or the end of a word before the application gets the key. */
 	boolean entered() {
-		if (typing == null && !selected.making()) {
+		if (typing == null) {
 			// A message is corrected too, and the key still has to send it.
 			boolean line = lines(getCurrentInputEditorInfo());
 			notes();

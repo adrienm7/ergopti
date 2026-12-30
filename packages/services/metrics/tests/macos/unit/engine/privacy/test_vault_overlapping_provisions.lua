@@ -40,6 +40,7 @@ helpers.describe("two overlapping requests for the device key", function()
 			drain()
 			helpers.assert_eq(answers, { { "first", true }, { "second", true } })
 			helpers.assert_eq({ mac.keychain.questions, mac.keychain.offers }, { 1, 1 })
+			helpers.assert_nil(table.concat(mac.lines, "\n"):find("What follows the device key failed", 1, true))
 			Vault._reset_for_test()
 			local state
 			Vault.open("/metrics", { attach_vault = function() end }, function(settled) state = settled end)
@@ -88,13 +89,15 @@ helpers.describe("a device key the Keychain has stored", function()
 				local answers = {}
 				local function ask() Vault.provision(function(ok) answers[#answers + 1] = ok end, true) end
 				mac.open()
-				Vault.reload(function() end, true)
+				local told = 0
+				Vault.reload(function() told = told + 1 end, true)
 				ask()
 				-- The older question stays first in the queue, unanswered
 				while #queue > 1 do table.remove(queue, 2)() end
 				helpers.assert_eq(answers, { true }, late)
 				mac.keychain.refusal = late
 				drain()
+				helpers.assert_eq(told, 1, "the older question is answered too")
 				mac.keychain.refusal = nil
 				ask()
 				drain()

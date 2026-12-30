@@ -214,10 +214,10 @@ final class Conjugations {
 		return language != null && language.between.contains(word);
 	}
 
-	/** Whether the typed word is the form of a verb its subject asks for: « que je voie ». */
+	/** Whether the typed word is the form of a verb its subject asks for; {@link #isSettled} is asked first. */
 	boolean agrees(Vocabulary vocabulary, Context context, String typed, String next) {
 		Agreement judged = judge(vocabulary, context, typed, next);
-		return judged == RIGHT || judged == SETTLED;
+		return judged == RIGHT;
 	}
 
 	/** Whether only the second mood explains the typed word, and it is right there: « il faut que je voie » is no « vois ». */
@@ -232,7 +232,7 @@ final class Conjugations {
 		Language language = languages.get(vocabulary.language);
 		if (language == null || language.kept.contains(typed) || language.between.contains(typed)) return null;
 		// « a-t-il », « as-tu »: the subject comes after its verb.
-		if (next != null && language.inverted.contains(next)) return null;
+		if (language.inverted.contains(next)) return null;
 		int at = subjectAt(language, vocabulary, context);
 		if (at < 0) return null;
 		if (at > 0 && language.keptApart.contains(typed)) return null;
@@ -262,7 +262,7 @@ final class Conjugations {
 		if (!isElidedRight(language, context.second, agreeing)) return null;
 		boolean isNoun = language.personOf(context.back(at)) < 0;
 		boolean opens = context.back(at + 1).equals(Context.START) || language.opensAfter.contains(context.back(at + 1));
-		boolean isSure = mood == SECOND || (at == 0 && opens && !isNoun && !isHeard && found.isWritten);
+		boolean isSure = mood == SECOND || (at == 0 && opens && !isHeard && found.isWritten);
 		String reason = mood == SECOND ? CALLED : isNoun ? NOUN : isSure || isHeard ? OPENED : CONJUGATED;
 		return new Agreement(agreeing, reason, isSure);
 	}

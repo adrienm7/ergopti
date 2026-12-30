@@ -77,11 +77,9 @@ final class Pen extends Way {
 
 		private static float[] through(float[] in, float[] bias, float[] weights) {
 			float[] r = bias.clone();
-			for (int i = 0; i < in.length; i++) if (in[i] > 0 || (in[i] < 0 && i >= CELLS)) for (
-				int o = 0, w = i * r.length;
-				o < r.length;
-				o++, w++
-			) r[o] += in[i] * weights[w];
+			for (int i = 0; i < in.length; i++) if (in[i] != 0) for (int o = 0, w = i * r.length; o < r.length; o++, w++) r[
+				o
+			] += in[i] * weights[w];
 			return r;
 		}
 

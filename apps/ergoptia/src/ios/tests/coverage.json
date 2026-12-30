@@ -1,0 +1,4 @@
+{
+	"_comment": "How many lines and branches of each file no test runs and no reason explains. Only goes down: npm run test:ios -- --raise.",
+	"files": {}
+}

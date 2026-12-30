@@ -14,8 +14,8 @@ public enum LayoutFile {
 	/// A layout in the format of the library.
 	private struct Written: Encodable {
 		let name: String
-		let language = ""
-		let source = "Importée"
+		let language: String
+		let source: String
 		var rows: [String: [String?]] = [:]
 		var dead: [String: [String: String]] = [:]
 	}
@@ -153,7 +153,7 @@ public enum LayoutFile {
 			let modifiers = root.all("modifierMap").last { $0.attributes["id"] == layout.attributes["modifiers"] }
 			guard let modifiers else { throw KeyboardDataError("modificateurs absents du fichier") }
 			let maps = try (0..<4).map { try Keylayout.map(modifiers, shift: $0 & 1 != 0, option: $0 & 2 != 0) }
-			var written = Written(name: root["name"] ?? "Sans nom")
+			var written = Written(name: root["name"] ?? "Sans nom", language: "", source: "Importée")
 			for (number, code) in Keylayout.codes {
 				let values = try maps.map { try value(key(layout.attributes["mapSet"] ?? "", $0, number)) }
 				if values.contains(where: { $0 != nil }) { written.rows[code] = values }

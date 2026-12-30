@@ -153,7 +153,8 @@ public struct LayoutList {
 	///   - recent: The ids of the layouts used, the last one first.
 	///   - language: That of the phone, whose layouts come before the others.
 	public init(_ items: [LayoutItem], scores: LayoutScores, recent: [String], language: String?) {
-		let places = Dictionary(uniqueKeysWithValues: recent.enumerated().map { ($0.element, $0.offset) })
+		// A settings file may name one twice.
+		let places = Dictionary(recent.enumerated().map { ($0.element, $0.offset) }, uniquingKeysWith: min)
 		func rank(_ item: LayoutItem) -> Int { places[item.id] ?? recent.count + (item.language == language ? 0 : 1) }
 		all = items.sorted {
 			let (a, b) = (rank($0), rank($1))

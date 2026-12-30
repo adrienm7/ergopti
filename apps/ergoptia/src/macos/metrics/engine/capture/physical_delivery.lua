@@ -183,7 +183,8 @@ function M.new(dependencies)
 	---@param frame table Decoded opened frame.
 	function receiver.open(frame)
 		assert(state == "new", "Physical receiver cannot reopen")
-		state = "failed"
+		-- A word of its own: a frame refused during the admission must be noticed
+		state = "opening"
 		assert(type(frame) == "table" and frame.kind == "opened"
 			and type(frame.incarnation) == "string" and frame.incarnation ~= ""
 			and type(frame.coverage) == "string", "Invalid physical opening envelope")
@@ -193,7 +194,7 @@ function M.new(dependencies)
 		local owner = { incarnation = frame.incarnation, lease = frame.lease, coverage = frame.coverage }
 		local capture = ports.admit(frame)
 		assert(type(capture) == "string" and capture ~= "", "Physical coverage was not admitted")
-		assert(state == "failed", "Physical admission was revoked")
+		assert(state == "opening", "Physical admission was revoked")
 		owner.capture = capture
 		ownership = owner
 		state = "baselining"

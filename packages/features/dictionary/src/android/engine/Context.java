@@ -49,7 +49,7 @@ public final class Context {
 	 * A word before the typed one, 0 for the previous one: START or BREAK where the stretch of words begins, « » beyond it.
 	 */
 	String back(int at) {
-		if (earlier.isEmpty()) return at == 0 ? second : at == 1 ? first : at == 2 ? third : "";
+		if (earlier.isEmpty()) return at == 0 ? second : at == 1 ? first : "";
 		int place = earlier.size() - 1 - at;
 		return place >= cut ? earlier.get(place) : place == cut - 1 ? opening : "";
 	}

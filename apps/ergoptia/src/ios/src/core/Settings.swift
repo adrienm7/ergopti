@@ -111,9 +111,9 @@ public struct SettingsCatalog: Decodable, Sendable {
 		func accepts(_ value: Value) -> Bool {
 			switch (type, value) {
 			case (.switch, .flag), (.text, .text), (.row, .text): return true
-			case (.choice, _): return values?.contains(value) ?? false || alsoValues?.contains(value) ?? false
+			case (.choice, _): return values!.contains(value) || alsoValues?.contains(value) ?? false
 			case (.color, .text(let text)): return text.isEmpty || Tone(hex: String(text.dropFirst())).map { $0.hex == text } ?? false
-			case (.slider, .number(let number)): return number >= (min ?? number) && number <= (max ?? number)
+			case (.slider, .number(let number)): return number >= min! && number <= max!
 			default: return false
 			}
 		}
@@ -415,7 +415,9 @@ public struct Settings: Sendable {
 	public mutating func change(_ code: String, of layout: String, to values: [String?]?) {
 		var keys = ownKeys(layout)
 		keys[code] = values
-		saved.ownKeys = (saved.ownKeys ?? [:]).filter { $0.key != layout }.merging(keys.isEmpty ? [:] : [layout: keys]) { $1 }
+		var all = saved.ownKeys ?? [:]
+		all[layout] = keys.isEmpty ? nil : keys
+		saved.ownKeys = all
 	}
 
 	/// Forgets every key changed in a layout.
@@ -428,7 +430,9 @@ public struct Settings: Sendable {
 	public mutating func hold(_ code: String, of layout: String, _ signs: String?) {
 		var keys = held(layout)
 		keys[code] = signs.map { Held.parted($0).joined(separator: " ") }
-		saved.held = (saved.held ?? [:]).filter { $0.key != layout }.merging(keys.isEmpty ? [:] : [layout: keys]) { $1 }
+		var all = saved.held ?? [:]
+		all[layout] = keys.isEmpty ? nil : keys
+		saved.held = all
 	}
 
 	/// Gives back to the keys of a layout the first signs of their long press.

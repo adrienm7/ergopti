@@ -452,7 +452,7 @@ public final class Typist {
 			var edit = hotstrings.match(line, key).flatMap { isInside($0, key) ? nil : $0 }
 			let spelled = edit.flatMap { spelling(line, key, $0) }
 			// The word was given back: its hotstring would write it again.
-			if spelled != nil, refused.contains(words?.word(line) ?? "") { edit = nil }
+			if spelled != nil, let words, refused.contains(words.word(line)) { edit = nil }
 			if edit == nil, take(line, with: key) { return }
 			if edit == nil || spelled != nil, correct(line, key) { return }
 			if let edit {
@@ -665,7 +665,7 @@ public final class Typist {
 		guard last != nil else { return }
 		if hasOwnSpace { erase() }
 		// The application may have sent the text since: a mere erasing is no undo.
-		if last.map(stands) ?? false { erase() }
+		if let last, stands(last) { erase() }
 	}
 
 	/// Writes again the replacement just taken back.
@@ -758,7 +758,7 @@ public final class Typist {
 	/// - Parameter next: What the sign that ends it tells.
 	private func mend(_ line: String, _ next: WordService.Following) -> Mend? {
 		guard correction(line) == .auto, let words else { return nil }
-		if let missed = missed(line, before: 0, next) { return again(Mend(parts: [missed]), line, next) }
+		if let missed = missed(line, before: 0, next, words) { return again(Mend(parts: [missed]), line, next) }
 		let stood = words.word(line)
 		if stood.isEmpty { return nil }
 		if let whole = joined(line, next) { return again(Mend(parts: [whole], again: 1), line, next) }
@@ -794,9 +794,10 @@ public final class Typist {
 
 	/// What stands since the last space, when a finger missed one of its letters for the sign or the digit beside it: « ;e
 	/// suis » is « Je suis »; or nil.
-	/// - Parameter count: How many words that had ended stand after that sign.
-	private func missed(_ line: String, before count: Int, _ next: WordService.Following) -> Part? {
-		guard let words else { return nil }
+	/// - Parameters:
+	///   - count: How many words that had ended stand after that sign.
+	///   - words: Those that judge it.
+	private func missed(_ line: String, before count: Int, _ next: WordService.Following, _ words: WordService) -> Part? {
 		let scalars = line.unicodeScalars
 		let from = scalars.lastIndex { $0.isWhitespace && !$0.isNoBreak }.map(scalars.index(after:)) ?? scalars.startIndex
 		let stood = String(scalars[from...])
@@ -857,7 +858,7 @@ public final class Typist {
 				following = .word(after.lead.isEmpty ? after.good : after.lead)
 			}
 			guard words.word(left).isSame(as: word.good) else { break }
-			var better = missed(left, before: i + 1, following)
+			var better = missed(left, before: i + 1, following, words)
 			if better == nil {
 				guard doubtful(left) != nil, !refused.contains(word.typed) else { break }
 				let isAsTyped = word.good.isSame(as: word.typed)
@@ -1112,7 +1113,7 @@ public final class Typist {
 
 	/// What else the word just drawn could be, first in the bar until the text goes on.
 	private func otherDrawn(_ line: String) -> [Tip] {
-		guard let (word, others) = drawn, line.hasSuffix(word), target?.after.allSatisfy(\.isWhitespace) ?? true else { return [] }
+		guard let (word, others) = drawn, line.hasSuffix(word), target?.after.allSatisfy(\.isWhitespace) == true else { return [] }
 		return others.prefix(Typist.alternatives * options.tips).map { Tip(label: $0, kind: .drawn, removed: word) }
 	}
 

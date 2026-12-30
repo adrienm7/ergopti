@@ -126,7 +126,7 @@ final class ClipPictures {
 	/** Keeps the pictures of a copy, if they are any; the line of each is made now, where the user is. */
 	void copied(ClipData d, final boolean sensitive, final Done then) {
 		if (!on(c) || work.isShutdown()) return;
-		boolean said = d.getDescription() != null && d.getDescription().hasMimeType("image/*");
+		boolean said = d.getDescription().hasMimeType("image/*");
 		final List<Clips.Clip> known = new ArrayList<Clips.Clip>();
 		for (Clips.Clip k : clips.all) if (is(k) && k.sensitive == sensitive) known.add(k);
 		for (int i = 0; i < d.getItemCount(); i++) {
@@ -215,7 +215,7 @@ final class ClipPictures {
 			tiny = new File(Clips.pictures(c), NAME + at + PART + PART);
 		try {
 			if (!sure && !picture(u)) return;
-			copy(Captures.open(c.getContentResolver(), u), part, heaviest(), "too heavy");
+			copy(Captures.open(c.getContentResolver(), u), part, heaviest());
 			String end = end(part);
 			Bitmap b = end == null ? null : small(part, SIDE);
 			if (b == null) throw new IOException("no picture");
@@ -238,8 +238,8 @@ final class ClipPictures {
 		return f.getName().endsWith(PART) && System.currentTimeMillis() - f.lastModified() < COMING_MS;
 	}
 
-	/** Copies a stream to a file, up to a weight; too heavy, it says so with these words. */
-	static void copy(InputStream in, File to, long heaviest, String refusal) throws IOException {
+	/** Copies a stream to a file, up to a weight; too heavy, it is refused. */
+	static void copy(InputStream in, File to, long heaviest) throws IOException {
 		try {
 			to.getParentFile().mkdirs();
 			OutputStream out = new FileOutputStream(to);
@@ -248,7 +248,7 @@ final class ClipPictures {
 				int n;
 				long all = 0;
 				while ((n = in.read(b)) > 0) {
-					if ((all += n) > heaviest) throw new IOException(refusal);
+					if ((all += n) > heaviest) throw new IOException("fichier de plus de " + (heaviest >> 20) + " Mo");
 					out.write(b, 0, n);
 				}
 			} finally {

@@ -366,6 +366,58 @@ public class WordsTest extends Bench {
 		shot(fr, "taken_" + (key.equals(" ") ? "space" : "star"));
 	}
 
+	private String said(Tip t) {
+		return org.robolectric.util.ReflectionHelpers.callStaticMethod(
+			KeyboardView.class,
+			"spoken",
+			org.robolectric.util.ReflectionHelpers.ClassParameter.from(Tip.class, t)
+		);
+	}
+
+	/** A learned word that is the correction too is offered once, and a tap or its key writes it. */
+	@Test
+	public void theWordOfAKeyIsOfferedOnce() throws Exception {
+		start(1170);
+		ready();
+		k.learned().add("bonjour", 20);
+		for (String how : new String[] { "star", "space" }) {
+			String key = how.equals("star") ? Hotstrings.MAGIC : " ";
+			Store.prefs(k).edit().putString(Learned.TAKE, how).commit();
+			ShadowLooper.idleMainLooper();
+			after("un bonjou");
+			offers(key, "bonjour", 6);
+			Assert.assertEquals(
+				how.equals("star") ? "Suggestion : bonjour, touche ★" : "Suggestion, avec Espace : bonjour",
+				said(first())
+			);
+			Assert.assertFalse("the correction is not said again", v.tips.stream().anyMatch(t -> t.sure));
+			first().run();
+			Assert.assertEquals("un bonjour", k.f.e.toString().trim());
+		}
+		Assert.assertEquals("un ", after("un "));
+		Assert.assertTrue("nothing is typed", first() == null || first().taker == null);
+		// Another learned word than the correction: both are offered.
+		k.learned().add("bonjouxel", 40);
+		after("un bonjou");
+		offers(" ", "bonjouxel", 6);
+		Assert.assertTrue(bar(), v.tips.stream().anyMatch(t -> t.label.equals("bonjour")));
+		// Left alone, the text changes only for the star, which is asked for.
+		v.quiet = true;
+		after("un bonjou");
+		Assert.assertTrue(bar(), v.tips.stream().noneMatch(Tip::bySpace));
+		Assert.assertEquals("un bonjou ", after("un bonjou "));
+		Store.prefs(k).edit().putString(Learned.TAKE, "star").commit();
+		ShadowLooper.idleMainLooper();
+		after("un bonjou");
+		offers(Hotstrings.MAGIC, "bonjouxel", 6);
+		v.quiet = false;
+		// A hotstring of that key comes before the learned word.
+		k.learned().add("bjrolax", 40);
+		after("bjr");
+		Assert.assertTrue(bar(), first().starred() && first().taker == null);
+		Assert.assertTrue(bar(), v.tips.stream().noneMatch(t -> t.taker != null));
+	}
+
 	/** What an offer shows of the letters typed, as the other phone shows it (offer_vectors.json). */
 	@Test
 	public void anOfferShowsWhatItsKeyAdds() throws Exception {
