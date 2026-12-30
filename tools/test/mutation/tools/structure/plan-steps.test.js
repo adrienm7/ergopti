@@ -212,7 +212,7 @@ test('a reference waits for the last step that empties the folder it names', () 
 		['linux/other', 'unknown']
 	])
 		assert.equal(step({ oldRepo: at(old) }), id, old);
-	assert.equal(step({ oldRepo: TREES_REL }), 'S03', 'the folder of the trees');
+	assert.equal(step({ oldRepo: TREES_REL }), 'unknown', 'the folder of the trees');
 	assert.equal(step(null), 'unknown');
 	assert.equal(step({ oldRepo: null }), 'unknown');
 	const later = [

@@ -42,6 +42,8 @@ const SUB_NAMES = new Set(Rules.SUBS);
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const OUT_DIR = 'docs/design/structure-plan';
 const PREFIX = `${Census.BASE}/`;
+// How many folders a tree's own path names (<base>/linux).
+const TREE_DEPTH = PREFIX.split('/').length;
 
 // History is not rewritten: dated audit records name the paths of their day.
 // The plan, its appendices, its own tools and tests describe today's tree on
@@ -728,7 +730,7 @@ function splitSuccessors(map, byRepoDir) {
 	}
 	// The tree root itself is a valid successor for code (a list of layer roots
 	// becomes the driver root); prose only takes a folder below it.
-	for (const [dir, c] of acc) if (c.split('/').length >= 3) out.set(dir, c);
+	for (const [dir, c] of acc) if (c.split('/').length >= TREE_DEPTH) out.set(dir, c);
 	return out;
 }
 
@@ -2119,7 +2121,7 @@ function scanFile(file, text, ctx) {
 		// to windows/tests/meta/core/crypto) keeps its name: nothing to respell,
 		// and a respelling would lose the escapes of a regular expression.
 		if (successor === hit.oldRepo) continue;
-		const deep = successor && successor.split('/').length > 3;
+		const deep = successor && successor.split('/').length > TREE_DEPTH;
 		// A lone scattered folder whose nearest new folder is a tree root
 		// itself names no folder at all in live code (tmp .. "/modules" became
 		// tmp .. ""): a refusal, not an empty name.
@@ -3612,7 +3614,8 @@ function attributeSteps(plan, refs) {
 	for (const { id, moves } of plan)
 		for (const [old] of moves) {
 			const parts = (PREFIX + old).split('/');
-			for (let i = 3; i <= parts.length; i++) lastUnder.set(parts.slice(0, i).join('/'), id);
+			for (let i = TREE_DEPTH; i <= parts.length; i++)
+				lastUnder.set(parts.slice(0, i).join('/'), id);
 		}
 	for (const r of refs) r.step = lastUnder.get(r.resolution?.oldRepo) ?? 'unknown';
 	return refs;

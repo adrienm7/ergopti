@@ -12,6 +12,7 @@
 
 'use strict';
 
+const assert = require('node:assert/strict');
 const childProcess = require('node:child_process');
 const fs = require('node:fs');
 const { createRequire } = require('node:module');
@@ -70,7 +71,9 @@ childProcess.execFileSync = (command, args, options) => {
 	if (command !== 'git' || args[0] !== 'ls-files') return real.execFileSync(command, args, options);
 	const folder = args.includes('--') ? `${args.at(-1)}/` : '';
 	const listed = Object.keys(current).filter((file) => file.startsWith(folder));
-	return listed.map((file) => `${file}\0`).join('');
+	assert.ok(args.includes('-z'), 'Git quotes a name with an accent unless -z is given');
+	const output = Buffer.from(listed.map((file) => `${file}\0`).join(''));
+	return options.encoding ? output.toString(options.encoding) : output;
 };
 /** The planted text, or the error of a file the disk no longer has. */
 function present(file, text) {
@@ -110,23 +113,57 @@ function openPlan(files, tables = {}) {
 	return load(PLAN);
 }
 
+// In a table, the folder of the four trees is written « ~/ ».
+const TREES = at('');
+const long = (text) => text.replaceAll('~/', TREES);
+const short = (text) => text.replaceAll(TREES, '~/');
+
+/** One rewrite as a line: « kind: old => new (how it was read; what it names) ». */
+function line({ kind, old, new: fresh, resolution }) {
+	const { form, lead, keep, oldRepo, newRepo, drivers, ...flags } = resolution || {};
+	const facts = [
+		form,
+		lead && `after ${lead}`,
+		keep && `keeping ${keep}`,
+		oldRepo,
+		newRepo && newRepo !== fresh && `now ${newRepo}`,
+		...Object.keys(flags).filter((name) => flags[name])
+	];
+	return short(`${kind}: ${old} => ${fresh} (${facts.filter(Boolean).join('; ')})`);
+}
+
 /**
  * A world of one move map, and the rewrites the plan makes there.
  * @param {Record<string, string|null>} moves Tree-relative old path to target;
  *   a file that stays is given its own path, a retired one null.
  * @param {{tables?: object, files?: Record<string, string>}} [more] Tables of the
  *   migration, and files of the repository outside the map.
- * @returns {{plan: object, map: Map, scan: Function, rewrites: Function}}
+ * @returns {{plan: object, map: Map, context: object, rewrites: Function}}
  */
 function planWorld(moves, { tables, files = {} } = {}) {
 	const map = new Map(Object.entries(moves));
-	const own = Object.fromEntries([...map.keys()].map((file) => [at(file), '']));
-	const plan = openPlan({ ...own, ...files }, tables);
+	const planned = Object.fromEntries([...map.keys()].map((file) => [at(file), '']));
+	const others = Object.entries(files).map(([file, text]) => [long(file), text]);
+	const index = { ...planned, ...Object.fromEntries(others) };
+	const plan = openPlan(index, tables);
 	const context = plan.referenceContext(map);
-	const scan = (file, text) => plan.scanFile(file, text, context);
-	/** Each rewrite of a text: its kind, what it replaces and by what. */
-	const rewrites = (file, text) => scan(file, text).map((row) => [row.kind, row.old, row.new]);
-	return { plan, map, context, scan, rewrites };
+	const rewrites = (file, text) => plan.scanFile(long(file), long(text), context).map(line);
+	return { plan, map, context, rewrites };
 }
 
-module.exports = { at, openPlan, planWorld };
+/**
+ * One test per case: a line of a file, and the rewrites it must give.
+ * @param {Function} test The test function of the runner.
+ * @param {Function} open Opens the world the cases share.
+ * @param {string[][]} cases A title, a file, its text, then each rewrite.
+ */
+function table(test, open, cases) {
+	let world;
+	for (const [title, file, text, ...expected] of cases)
+		test(title, () => {
+			world ||= open();
+			assert.deepEqual(world.rewrites(file, text), expected);
+		});
+}
+
+module.exports = { at, openPlan, planWorld, table };
