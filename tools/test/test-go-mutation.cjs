@@ -12,16 +12,22 @@
  *    give: a wrong switch would report a survivor as killed, or hide it.
  * 2. The fixture has one tested and one untested half, so a lane that kills or
  *    spares everything fails here.
+ * 3. The lister's own Go tests run first: they name the construct it misreads,
+ *    where the lane would only show a wrong list.
  * ==============================================================================
  */
 
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { abs } = require('../lib/repo-paths.cjs');
 const { listGoMutants, openGoLane } = require('../mutation/go-lane.cjs');
+
+const LISTER = abs('tools', 'mutation/go');
 
 const SOURCE = `package sample
 
@@ -152,7 +158,20 @@ async function sameVerdictAlone(lane, states) {
 	}
 }
 
+/** Runs the tests the lister keeps beside its sources. */
+function testLister() {
+	const result = spawnSync('go', ['test', '-count=1', '.'], { cwd: LISTER, encoding: 'utf8' });
+	if (result.error) throw result.error;
+	assert.equal(
+		result.status,
+		0,
+		`the lister's own tests failed:\n${result.stdout}${result.stderr}`
+	);
+	assert.match(result.stdout, /^ok\s/m, 'the lister has no test left');
+}
+
 async function main() {
+	testLister();
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-go-lane-'));
 	let lane = null;
 	try {

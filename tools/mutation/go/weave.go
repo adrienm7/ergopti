@@ -23,6 +23,9 @@ const (
 	switchFile  = "ergopti_mutation_switch.go"
 )
 
+// switchImports are the packages of switchSource: a module without a test may use none of them.
+var switchImports = []string{"os", "strconv", "sync"}
+
 // switchSource answers the woven code: which mutant is on, and, in a coverage
 // run, which sites ran. A child process appends to the same file.
 const switchSource = `package %s
