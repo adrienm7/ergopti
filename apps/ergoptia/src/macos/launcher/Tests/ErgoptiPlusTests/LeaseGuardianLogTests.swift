@@ -120,7 +120,7 @@ final class LeaseGuardianLogTests: XCTestCase {
 	private var childLog: String { home + "/" + kMacOSLogsHomeRelativePath + "/" + kLauncherLogFileName }
 
 	/// The real guardian, in a private home it also writes its log in.
-	private func withGuardianProcess(_ body: (LauncherRoleProcess) throws -> Void) throws {
+	private func withGuardianProcess(before: () -> Void = {}, _ body: (LauncherRoleProcess) throws -> Void) throws {
 		let folder = FileManager.default.temporaryDirectory.appendingPathComponent("ergopti-guardian-lifetime-" + UUID().uuidString)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
 		XCTAssertEqual(chmod(folder.path, 0o700), 0)
@@ -132,10 +132,19 @@ final class LeaseGuardianLogTests: XCTestCase {
 		for path in [paths.records, paths.acknowledgements] {
 			try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
 		}
+		before()
 		try body(try LauncherRoleProcess([kKarabinerLeaseGuardianLifetimeTestFlag, home], changes: ["HOME": home, "CFFIXED_USER_HOME": home]))
 	}
 	private func wrote(_ words: String) {
 		LeaseGuardianFixture.until("wrote: " + words) { self.lines(words, in: self.childLog) > 0 }
+	}
+	/// A guardian ignores SIGTERM first, and another thread of it listens a moment later. Linux tells which; a Mac
+	/// does not, so there the request goes out at once.
+	private func listensToTermination(_ process: pid_t) -> Bool {
+		guard let status = FileManager.default.contents(atPath: "/proc/\(process)/status") else { return true }
+		let ignored = String(decoding: status, as: UTF8.self).split(separator: "\n").first { $0.hasPrefix("SigIgn:") }
+		let mask = ignored.flatMap { $0.split(separator: "\t").last }.flatMap { UInt64($0, radix: 16) }
+		return mask.map { $0 & (1 << UInt64(SIGTERM - 1)) == 0 } ?? false
 	}
 	private func private_(_ path: String) throws {
 		try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
@@ -178,6 +187,7 @@ final class LeaseGuardianLogTests: XCTestCase {
 		LeaseGuardianFixture.until("its answer is gone") {
 			!FileManager.default.fileExists(atPath: self.paths.acknowledgementPath(token: self.token))
 		}
+		LeaseGuardianFixture.until("it listens to SIGTERM") { self.listensToTermination(child.process) }
 		XCTAssertEqual(kill(child.process, SIGTERM), 0)
 		XCTAssertEqual(child.exit(), LeaseWorkerExit.success.rawValue)
 		wrote("SIGTERM received; fencing every published exact token")
@@ -198,6 +208,18 @@ final class LeaseGuardianLogTests: XCTestCase {
 				changes: ["HOME": home, "CFFIXED_USER_HOME": home])
 			XCTAssertEqual(third.exit(), LeaseWorkerExit.guardianUnavailable.rawValue)
 			wrote("secure directory preparation failed")
+		}
+	}
+
+	/// The number tells a file the user must repair from a limit of the machine.
+	func testAGuardianThatCannotOpenItsFilesNamesTheErrorOfTheSystem() throws {
+		for file in ["guardian.lock", "activation.lock"] {
+			try withGuardianProcess(before: {
+				XCTAssertEqual(symlink("/dev/null", self.paths.root + "/" + file), 0)
+			}, { child in
+				XCTAssertEqual(child.exit(), LeaseWorkerExit.guardianUnavailable.rawValue, file)
+				wrote("exclusive singleton acquisition failed (errno=\(ELOOP))")
+			})
 		}
 	}
 
@@ -230,8 +252,8 @@ final class LeaseGuardianLogTests: XCTestCase {
 			XCTAssertEqual(chmod(paths.records, 0o300), 0)
 			try Data().write(to: URL(fileURLWithPath: paths.records + "/note"))
 			XCTAssertEqual(child.exit(), LeaseWorkerExit.success.rawValue)
-			wrote("records directory scan failed")
 			wrote("records directory scan failed; fencing every published exact token")
+			XCTAssertEqual(lines("records directory scan failed", in: childLog), 2, "the failure itself, then what it leads to")
 		}
 	}
 

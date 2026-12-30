@@ -20,22 +20,6 @@ final class LeaseGuardianMissingInputTests: XCTestCase {
 	override func setUpWithError() throws { fixture = try LeaseGuardianFixture() }
 	override func tearDownWithError() throws { try fixture.removeOnceIdle() }
 
-	/// Leaves the number 0 free during `body`, then puts the standard input back.
-	private func withoutInput<Result>(_ body: () throws -> Result) rethrows -> Result {
-		let saved = fcntl(STDIN_FILENO, F_DUPFD_CLOEXEC, 100)
-		XCTAssertGreaterThanOrEqual(saved, 100)
-		Darwin.close(STDIN_FILENO)
-		defer {
-			_ = dup2(saved, STDIN_FILENO)
-			Darwin.close(saved)
-		}
-		return try body()
-	}
-	private var inputIsFree: Bool { fcntl(STDIN_FILENO, F_GETFD) == -1 }
-	private func inputIs(_ path: String) -> Bool {
-		var named = stat(), open = stat()
-		return lstat(path, &named) == 0 && fstat(STDIN_FILENO, &open) == 0 && named.st_ino == open.st_ino && named.st_dev == open.st_dev
-	}
 	private func guardian() -> RemapLeaseGuardianRuntime {
 		RemapLeaseGuardianRuntime(paths: fixture.paths, executor: fences, cliPath: "/absent/shared", ownedCLIPath: "/absent/owned",
 			terminateProcess: { _ in }, generation: fixture.generation)

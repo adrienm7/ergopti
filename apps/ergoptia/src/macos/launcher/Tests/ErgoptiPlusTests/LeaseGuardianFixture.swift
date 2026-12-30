@@ -160,3 +160,42 @@ final class LeaseGuardianFixture {
 		XCTAssertTrue(reached(), name, line: line)
 	}
 }
+
+/// On Linux the system opens one file per clock at the first timer that uses it, and keeps it: late, it would take
+/// the number a test has just freed. Reading this once opens them all.
+private let timerFilesAreOpen: Bool = {
+	let soon = LauncherTimings.testFastPoll.microseconds, fired = DispatchGroup()
+	let timers = [false, true].map { wall -> DispatchSourceTimer in
+		let timer = DispatchSource.makeTimerSource()
+		fired.enter()
+		timer.setEventHandler { fired.leave() }
+		if wall { timer.schedule(wallDeadline: .now() + .microseconds(Int(soon))) } else { timer.schedule(deadline: .now() + .microseconds(Int(soon))) }
+		timer.resume()
+		return timer
+	}
+	defer { timers.forEach { $0.cancel() } }
+	return fired.wait(timeout: .now() + 10) == .success
+}()
+
+extension XCTestCase {
+	/// Leaves the number 0 free during `body`, then puts the standard input back.
+	func withoutInput<Result>(_ body: () throws -> Result) rethrows -> Result {
+		XCTAssertTrue(timerFilesAreOpen)
+		let saved = fcntl(STDIN_FILENO, F_DUPFD_CLOEXEC, 100)
+		XCTAssertGreaterThanOrEqual(saved, 100)
+		Darwin.close(STDIN_FILENO)
+		defer {
+			_ = dup2(saved, STDIN_FILENO)
+			Darwin.close(saved)
+		}
+		return try body()
+	}
+	var inputIsFree: Bool { fcntl(STDIN_FILENO, F_GETFD) == -1 }
+	func inputIs(_ path: String) -> Bool {
+		var named = stat(), open = stat()
+		return lstat(path, &named) == 0 && fstat(STDIN_FILENO, &open) == 0 && named.st_ino == open.st_ino && named.st_dev == open.st_dev
+	}
+	/// Takes the number 0 with a harmless file, inside `withoutInput`, until the test frees it.
+	func holdInput() { XCTAssertEqual(Darwin.open("/dev/null", O_RDONLY | O_CLOEXEC), STDIN_FILENO) }
+	func freeInput() { Darwin.close(STDIN_FILENO) }
+}
