@@ -5,11 +5,11 @@
 /// of a language in context.toml; a language without them has pronouns alone.
 struct Subjects {
 	/// Joins the words that tell something together: « elle_est ».
-	private static let joined: UInt16 = 0x5F
+	private static let joined = Units("_".utf16)[0]
 	/// After an article that tells something only before a consonant.
-	private static let consonant: UInt16 = 0x2B
+	private static let consonant = Units("+".utf16)[0]
 	/// Before what is an ending in noun_genders: « -tion ».
-	private static let ending: UInt16 = 0x2D
+	private static let ending = Units("-".utf16)[0]
 	/// What noun_subjects calls a noun whose article tells no gender, alone and in the plural.
 	private static let genderless = Units("@".utf16)
 	private static let genderlessPlural = Units("@s".utf16)

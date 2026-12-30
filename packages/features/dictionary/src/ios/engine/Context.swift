@@ -10,7 +10,7 @@ public struct Context: Sendable {
 	private static let sentenceEnds = Set(".!?…:;\n".utf16)
 	private static let breaks = Set(",()«»\"“”–—".utf16)
 	private static let dot: UInt16 = 0x2E
-	private static let ellipsis: UInt16 = 0x2026
+	private static let ellipsis = Units("…".utf16)[0]
 	private static let straightApostrophe: UInt16 = 0x27
 
 	/// The word before the first one, in lower case; empty when unknown.
