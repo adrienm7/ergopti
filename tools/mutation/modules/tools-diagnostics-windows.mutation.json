@@ -11,6 +11,7 @@
 				"{ergoptia.windows}/tests/unit/diagnostics/tools/test_ahk_line_sampler.ahk",
 				"{ergoptia.windows}/tests/unit/diagnostics/tools/test_ahk_line_sampler_limits.ahk",
 				"{ergoptia.windows}/tests/unit/diagnostics/tools/test_notepad_callers.ahk",
+				"{ergoptia.windows}/tests/unit/diagnostics/tools/test_notepad_callers_edges.ahk",
 				"{ergoptia.windows}/tests/unit/diagnostics/tools/test_notepad_callers_receiving.ahk"
 			]
 		}
@@ -57,6 +58,170 @@
 			"original": "ExitApp(0)",
 			"replacement": "",
 			"reason": "The last line of a script without a window, a hotkey or a timer: it ends there by itself, with the same exit code 0."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "if DllCall(\"WaitForSingleObject\", \"Ptr\", Handle, \"UInt\", 0, \"UInt\") != 258",
+			"original": "0",
+			"replacement": "1",
+			"reason": "A live process is still live one millisecond later, and one that ended is seen at once: the answer is the same."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "WindowPid := 0, ControlPid := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "The value is only a start: the system writes the process of the window over it, and when that one is gone IsChild refuses in the same condition."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "WindowPid := 0, ControlPid := 0",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "The value is only a start: the system writes the process of the control over it, and when that one is gone IsChild refuses in the same condition."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "First := Buffer(4, 0), Last := Buffer(4, 0)",
+			"original": "4",
+			"replacement": "5",
+			"occurrence": 1,
+			"reason": "A buffer larger than what is written in it reads the same: the message writes four bytes and four are read."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "First := Buffer(4, 0), Last := Buffer(4, 0)",
+			"original": "4",
+			"replacement": "5",
+			"occurrence": 2,
+			"reason": "A buffer larger than what is written in it reads the same: the message writes four bytes and four are read."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Storage := Buffer(StrPut(Text, \"UTF-16\") * 2, 0)",
+			"original": "\"UTF-16\"",
+			"replacement": "\"\"",
+			"reason": "Counted in the encoding of the system the text takes at least a byte for each unit and its end, and the count is doubled: the buffer stays large enough for the UTF-16 text."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Storage := Buffer(StrPut(Text, \"UTF-16\") * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer larger than what is written in it reads the same: the text and its end are copied, and the message stops at that end."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Storage := Buffer(StrPut(Text, \"UTF-16\") * 2, 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The bytes the buffer starts with are never read: StrPut writes the text and its end over them."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Storage := Buffer(4097 * 2, 0)",
+			"original": "4097",
+			"replacement": "4098",
+			"reason": "A buffer larger than what is written in it reads the same: the text read is at most 4,095 characters."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Storage := Buffer(4097 * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer larger than what is written in it reads the same: the text read is at most 4,095 characters."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Storage := Buffer(Capacity * 2, 0)",
+			"original": "2",
+			"replacement": "3",
+			"reason": "A buffer larger than what is written in it reads the same: the count was checked against the room the message was given."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "ControlFocus(Control, \"ahk_id \" . Window)",
+			"original": "\"ahk_id \"",
+			"replacement": "\"\"",
+			"reason": "The control is given by its handle, and then the window is not looked for."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "if A_TickCount - Deadline > 6000 {",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "One millisecond, below the grain of the clock: no answer or line depends on it."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "if A_TickCount - Deadline > 6000 {",
+			"original": "6000",
+			"replacement": "6001",
+			"reason": "One millisecond, below the grain of the clock: no answer or line depends on it."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Sleep(1000)",
+			"original": "1000",
+			"replacement": "1001",
+			"occurrence": 1,
+			"reason": "The loop never ends and says nothing: how long each of its turns lasts cannot be seen."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Sleep(10)",
+			"original": "10",
+			"replacement": "11",
+			"reason": "One millisecond, below the grain of the clock: no answer or line depends on it."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Birth := Buffer(8), Death := Buffer(8), Kernel := Buffer(8), UserTime := Buffer(8)",
+			"original": "8",
+			"replacement": "9",
+			"occurrence": 1,
+			"reason": "A buffer larger than what is written in it reads the same: the system writes eight bytes."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Birth := Buffer(8), Death := Buffer(8), Kernel := Buffer(8), UserTime := Buffer(8)",
+			"original": "8",
+			"replacement": "9",
+			"occurrence": 2,
+			"reason": "A buffer larger than what is written in it reads the same: the system writes eight bytes."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Birth := Buffer(8), Death := Buffer(8), Kernel := Buffer(8), UserTime := Buffer(8)",
+			"original": "8",
+			"replacement": "9",
+			"occurrence": 3,
+			"reason": "A buffer larger than what is written in it reads the same: the system writes eight bytes."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Birth := Buffer(8), Death := Buffer(8), Kernel := Buffer(8), UserTime := Buffer(8)",
+			"original": "8",
+			"replacement": "9",
+			"occurrence": 4,
+			"reason": "A buffer larger than what is written in it reads the same: the system writes eight bytes."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "throw OSError(A_LastError, \"GetProcessTimes actual caller target\")",
+			"original": "\"GetProcessTimes actual caller target\"",
+			"replacement": "\"\"",
+			"reason": "Never reached: the right the process was opened with is the one its times are asked with."
+		},
+		{
+			"file": "{tools}/diagnostics/notepad-callers.ahk",
+			"source": "Sleep(1000)",
+			"original": "1000",
+			"replacement": "1001",
+			"occurrence": 2,
+			"reason": "The loop never ends and says nothing: how long each of its turns lasts cannot be seen."
 		}
 	]
 }

@@ -323,6 +323,7 @@ HarnessMain(Variant) {
 		case "document": FakeEditor.Doc := "something else"
 		case "library": Values[7] := A_Args[3] . ".absent"
 		case "exports": Values[7] := A_WinDir . "\System32\kernel32.dll"
+		case "title-moved": OnMessage(0xD, MovedTitle)
 		default: Fault := Variant
 	}
 	A_Args.Length := 0
@@ -335,5 +336,7 @@ MainReport(*) {
 	Say("state: " . (IsObject(HarnessState) ? Shown(HarnessState) : "none"))
 	Say("document: " . FakeEditor.Doc)
 	Say("log: " . Drain())
-	Say("process-handles: " . OwnProcessHandles())
+	Say("process-handles: " . OwnProcessHandles().Length)
+	if IsObject(HarnessState)
+		Say("scheduled: " . (IsObject(HarnessState.Scheduled) ? "a step" : HarnessState.Scheduled))
 }

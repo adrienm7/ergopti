@@ -28,6 +28,10 @@ EdgeMessages(T) {
 	Outcome("snapshot-empty", () => Described(CoordinateSnapshot(H, P, W, C)))
 	FakeEditor.Silent := true
 	Outcome("selection-silent", () => Pair(ProbeSelection(H, P, W, C)))
+	FakeEditor.Reset("abc"), FakeEditor.Silent := true
+	Outcome("read-silent", () => ProbeRead(H, P, W, C))
+	Outcome("snapshot-silent", () => Described(CoordinateSnapshot(H, P, W, C)))
+	Say("silent-messages: " . Sent())
 	FakeEditor.Silent := false
 }
 
@@ -76,14 +80,44 @@ EdgeCallers(T) {
 		Fault := "unpolled", State.Phase := 4, _TEXT_NATIVE_OWNER := 0
 		FakeEditor.Reset("stale"), Drain()
 		Outcome(Name . "-unpolled", Caller)
+		Say(Name . "-phase: " . State.Phase)
 	}
 }
 
-; How many handles of this very process are open; the harness holds one of them.
+; The handles of this very process that are open; the harness holds the first.
 OwnProcessHandles() {
 	static HIGHEST := 8192, STEP := 4
-	Self := DllCall("GetCurrentProcessId"), Count := 0
+	Self := DllCall("GetCurrentProcessId"), Open := []
 	loop HIGHEST // STEP
-		Count += DllCall("GetProcessId", "Ptr", A_Index * STEP, "UInt") == Self
-	return Count
+		if DllCall("GetProcessId", "Ptr", A_Index * STEP, "UInt") == Self
+			Open.Push(A_Index * STEP)
+	return Open
+}
+
+; What each of them allows, and whether a program started here would inherit it.
+HandleRights() {
+	static INHERITED := 2
+	Text := ""
+	for Handle in OwnProcessHandles() {
+		Basic := Buffer(56, 0)
+		if DllCall("ntdll\NtQueryObject", "Ptr", Handle, "Int", 0, "Ptr", Basic, "UInt", Basic.Size, "Ptr", 0, "UInt")
+			throw Error("The rights of a handle cannot be read.")
+		Text .= Format("{:x}", NumGet(Basic, 4, "UInt")) . (NumGet(Basic, 0, "UInt") & INHERITED ? " inherited" : "") . "|"
+	}
+	return Text
+}
+
+; Closes the handle the diagnostic opened, under it.
+CloseWatchedHandle() {
+	Open := OwnProcessHandles()
+	if Open.Length > 1
+		DllCall("CloseHandle", "Ptr", Open[Open.Length])
+}
+
+; The document is switched for the time of one look at the title, the second.
+MovedTitle(Room, Text, Message, Window) {
+	static Looks := 0
+	if Window != FakeEditor.Gui.Hwnd || ++Looks != 2
+		return
+	return StrPut("another.txt - Notepad", Text, Room, "UTF-16") // 2 - 1
 }

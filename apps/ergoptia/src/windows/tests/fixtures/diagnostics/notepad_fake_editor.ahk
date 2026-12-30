@@ -53,12 +53,14 @@ FakeEditorProc(Hwnd, Message, WParam, LParam) {
 	Message &= 0xFFFFFFFF
 	if Message == 0xE || Message == 0xD || Message == 0xB0 || Message == 0xB1 || Message == 0xC2
 		FakeEditor.Sent.Push(Message . " " . (Message == 0xB1 || Message == 0xC2 ? WParam . (Message == 0xB1 ? " " . LParam : "") : "")
-			. (Message == 0xE ? WParam . " " . LParam : ""))
+			. (Message == 0xE ? WParam . " " . LParam : Message == 0xD ? WParam : ""))
 	switch Message {
 		case 0xE:
 			return FakeEditor.Lengths.Length ? FakeEditor.Lengths.RemoveAt(1) : StrLen(FakeEditor.Doc)
 		case 0xD:
 			Count := Min(StrLen(FakeEditor.Doc), WParam - 1)
+			if FakeEditor.Silent
+				return Count
 			DllCall("RtlMoveMemory", "Ptr", LParam, "Ptr", StrPtr(FakeEditor.Doc), "UPtr", Count * 2)
 			NumPut("UShort", 0, LParam, Count * 2)
 			return FakeEditor.Copies.Length ? FakeEditor.Copies.RemoveAt(1) : Count
