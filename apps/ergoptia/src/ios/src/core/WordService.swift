@@ -29,6 +29,8 @@ public final class WordService {
 		public var coarse: [String: String] = [:]
 		/// What a dot shortens before a name, which has its capital although no sentence starts.
 		public var titles: [String] = []
+		/// What a no-break space ties to its number, when the user wants it.
+		public var units: [String] = []
 
 		public init() {}
 
@@ -43,12 +45,13 @@ public final class WordService {
 			if settings.flag("wordsMild") {
 				for language in languages { coarse[language] = try text("words/never_\(language).txt") }
 			}
-			titles = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8)).titles
+			let typing = try JSONDecoder().decode(Typing.self, from: Data(text("typing.json").utf8))
+			(titles, units) = (typing.titles, typing.units)
 		}
 
 		/// What typing.json holds that this keyboard reads.
 		private struct Typing: Decodable {
-			let titles: [String]
+			let titles, units: [String]
 		}
 	}
 
@@ -62,6 +65,8 @@ public final class WordService {
 	private static let dayMark = "day\t"
 
 	private let engine: WordEngine
+	/// What a no-break space ties to its number.
+	let units: [String]
 	/// The day each learned word was typed last.
 	private var days: [String: Int] = [:]
 	/// The words by the keys of several letters. It takes nothing until a key asks it.
@@ -120,6 +125,7 @@ public final class WordService {
 			Set(text.split(separator: "\n").filter { !$0.hasPrefix("#") }.map(WordService.units))
 		})
 		count = offered.count
+		units = manners.units
 		unfixed = manners.unfixed.intersection(offered)
 		regions = try offered.sorted().compactMap { try Region($0, country: manners.countries[$0] ?? "", rules) }
 		writesFrench = offered.contains("fr")

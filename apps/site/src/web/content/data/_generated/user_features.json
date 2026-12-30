@@ -7315,7 +7315,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -7336,7 +7336,8 @@
 						"fr": "Espace insécable avant ? ! : ;"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -7346,7 +7347,8 @@
 						"fr": "Espace insécable avant une unité"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],

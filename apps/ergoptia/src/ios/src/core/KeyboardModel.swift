@@ -144,6 +144,7 @@ public final class KeyboardModel {
 		typist.options.tips = settings.number("tips")
 		typist.options.hasSpaceAfterTip = settings.flag("tipSpace")
 		typist.options.hasSpaceAfterStar = settings.flag("starSpace")
+		(typist.options.tiesSigns, typist.options.tiesUnits) = (settings.flag("frenchSpace"), settings.flag("unitSpace"))
 		typist.options.wraps = settings.flag("wrap") ? typist.wraps.groups.filter { settings.flag("wrap_\($0)") } : []
 		typist.options.correctsBeforeEnter = settings.flag("correctSend")
 		typist.options.pointsOnDoubleSpace = settings.flag("point")

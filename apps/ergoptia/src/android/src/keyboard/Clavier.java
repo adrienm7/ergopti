@@ -1293,20 +1293,31 @@ public class Clavier
 		return true;
 	}
 
+	/**
+	 * Writes the no-break space of the unit that this key ends, where the user asked for it.
+	 *
+	 * @param written What the key writes after it: nothing when it sends the text.
+	 */
+	private boolean united(String ch, String written) {
+		if (!ties() || !Store.prefs(this).getBoolean(Extras.UNITS, false)) return false;
+		String u = Extras.unit(before(), ch);
+		if (u == null) return false;
+		int typed = u.length() - ch.length();
+		put(typed, u.substring(0, typed) + written);
+		last = null;
+		return true;
+	}
+
+	/** Whether a space of the user may become one at which no line breaks. */
+	private boolean ties() {
+		return spaces && !secret && !numbers && !chosen && typing == null && !quiet();
+	}
+
 	/** Writes the no-break space of a unit or of a French sign, where the user asked for it. True when the key is written too. */
 	private boolean tied(String ch) {
-		if (!spaces || secret || numbers || chosen || typing != null || quiet()) return false;
+		if (united(ch, ch)) return true;
 		SharedPreferences p = Store.prefs(this);
-		if (p.getBoolean(Extras.UNITS, false)) {
-			String b = before(),
-				u = Extras.unit(b, ch);
-			if (u != null) {
-				put(u.length() - ch.length(), u);
-				last = null;
-				return true;
-			}
-		}
-		String apart = p.getBoolean(Extras.FRENCH, false) ? words.apartIn(before()) : "";
+		String apart = ties() && p.getBoolean(Extras.FRENCH, false) ? words.apartIn(before()) : "";
 		if (apart.isEmpty()) return false;
 		char tie = Extras.tie(before(), ch, apart);
 		if (tie == 0) return false;
@@ -1740,7 +1751,8 @@ public class Clavier
 			no = a == null || (a.imeOptions & EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0;
 		String line = before();
 		notes();
-		boolean fixed = ends(lines(a));
+		boolean lines = lines(a),
+			fixed = united(LINE, lines ? LINE : "") || ends(lines);
 		InputConnection c = getCurrentInputConnection();
 		if (c != null && act != 0) c.performEditorAction(act);
 		else if (multi) {
@@ -1752,7 +1764,7 @@ public class Clavier
 		// Most of these fields send or search, and what was sent must not come back.
 		if (!multi || !no) history.clear();
 		done();
-		if (at != null && c != null && lines(a)) broken = Break.of(line, c.getTextBeforeCursor(BEFORE, 0), at);
+		if (at != null && c != null && lines) broken = Break.of(line, c.getTextBeforeCursor(BEFORE, 0), at);
 	}
 
 	/** Where the finger fell that pressed Enter near the edge of its key; or null. */

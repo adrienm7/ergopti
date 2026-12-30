@@ -587,6 +587,183 @@
 			],
 			"typed": "λογος",
 			"screen": "λόγος‸"
+		},
+		{
+			"name": "the space before a sign of French never breaks a line, narrow but before a colon",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "oui ! non ? bon ; tiens : la",
+			"screen": "oui ! non ? bon ; tiens : la‸"
+		},
+		{
+			"name": "the space inside the quotes of French never breaks a line",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "un « mot » la",
+			"screen": "un « mot » la‸"
+		},
+		{
+			"name": "a sign typed against its word gets no space",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "oui! ",
+			"screen": "oui! ‸"
+		},
+		{
+			"name": "two spaces before a sign stay",
+			"settings": {
+				"frenchSpace": true,
+				"point": false
+			},
+			"typed": "oui  ?",
+			"screen": "oui  ?‸"
+		},
+		{
+			"name": "a sign alone keeps the space typed",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": " ?",
+			"screen": " ?‸"
+		},
+		{
+			"name": "a sign after a no-break space still corrects the word before it",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "la maisno ?",
+			"screen": "la maison ?‸"
+		},
+		{
+			"name": "no sign is parted where the setting is off",
+			"settings": {},
+			"typed": "oui ? 5 km ",
+			"screen": "oui ? 5 km ‸"
+		},
+		{
+			"name": "the signs of Canada are parted before a colon and quotes only",
+			"settings": {
+				"frenchSpace": true,
+				"wordsFrench": "ca"
+			},
+			"typed": "oui ? non : la",
+			"screen": "oui ? non : la‸"
+		},
+		{
+			"name": "the space of a hotstring becomes the no-break one of the sign",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "bjr★? oui",
+			"screen": "bonjour ? oui‸"
+		},
+		{
+			"name": "a space typed after a sign that took the space of a hotstring is the user's own",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "bjr★? ",
+			"screen": "bonjour ? ‸",
+			"steps": [[")", "bonjour ? )‸"]]
+		},
+		{
+			"name": "a unit of letters is tied once its word ends",
+			"settings": {
+				"unitSpace": true
+			},
+			"typed": "5 km ",
+			"screen": "5 km ‸"
+		},
+		{
+			"name": "a unit that is a sign is tied at once",
+			"settings": {
+				"unitSpace": true
+			},
+			"typed": "20 %",
+			"screen": "20 %‸"
+		},
+		{
+			"name": "letters that go on are no unit",
+			"settings": {
+				"unitSpace": true
+			},
+			"typed": "5 maisons ",
+			"screen": "5 maisons ‸"
+		},
+		{
+			"name": "a slash goes on with the unit, which may be a longer one",
+			"settings": {
+				"unitSpace": true
+			},
+			"typed": "5 km/h 5 m/s ",
+			"screen": "5 km/h 5 m/s ‸"
+		},
+		{
+			"name": "a unit without a number is a word",
+			"settings": {
+				"unitSpace": true,
+				"correct": "off"
+			},
+			"typed": "un km ",
+			"screen": "un km ‸"
+		},
+		{
+			"name": "a unit begins no text",
+			"settings": {
+				"unitSpace": true
+			},
+			"typed": " % ",
+			"screen": " % ‸"
+		},
+		{
+			"name": "Enter ends a unit",
+			"settings": {
+				"unitSpace": true
+			},
+			"typed": "5 km",
+			"screen": "5 km‸",
+			"steps": [["enter", "5 km\n‸"]]
+		},
+		{
+			"name": "a unit then a sign of French",
+			"settings": {
+				"frenchSpace": true,
+				"unitSpace": true
+			},
+			"typed": "5 km ?",
+			"screen": "5 km ?‸"
+		},
+		{
+			"name": "Backspace after a tied sign takes the sign only",
+			"settings": {
+				"frenchSpace": true
+			},
+			"typed": "oui ?",
+			"screen": "oui ?‸",
+			"steps": [["backspace", "oui ‸"]]
+		},
+		{
+			"name": "no space is tied in a field of code",
+			"field": "code",
+			"settings": {
+				"frenchSpace": true,
+				"unitSpace": true
+			},
+			"typed": "oui ? 5 % ",
+			"screen": "oui ? 5 % ‸"
+		},
+		{
+			"name": "a space is tied in a search too",
+			"field": "search",
+			"settings": {
+				"frenchSpace": true,
+				"unitSpace": true
+			},
+			"typed": "oui ? 5 % ",
+			"screen": "oui ? 5 % ‸"
 		}
 	]
 }

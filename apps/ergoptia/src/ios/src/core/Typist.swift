@@ -93,6 +93,9 @@ public final class Typist {
 		public var hasSpaceAfterTip = true
 		/// Whether a space follows a hotstring that the star wrote.
 		public var hasSpaceAfterStar = true
+		/// Whether the space typed before a sign of French, or before a unit, becomes one at which no line breaks.
+		public var tiesSigns = false
+		public var tiesUnits = false
 		/// Whether a space may be written by itself in this field.
 		public var takesSpaces = true
 		/// The groups of signs that go around a selected text instead of replacing it.
@@ -379,7 +382,7 @@ public final class Typist {
 	private func type(one key: String) {
 		let sign = key.unicodeScalars.first!
 		capitals.typed(sign, after: line)
-		if goesOn(with: sign) || makesFace(with: sign) { return }
+		if goesOn(with: sign) || makesFace(with: sign) || ties(sign) { return }
 		if keepsOwnSpace(before: key) {
 			last = nil
 			return
@@ -414,6 +417,27 @@ public final class Typist {
 		} else {
 			put(0, key)
 		}
+	}
+
+	/// Writes the no-break space of a unit or of a sign of French, where the user asked for it.
+	/// - Returns: Whether the key is written too.
+	private func ties(_ key: Unicode.Scalar) -> Bool {
+		guard options.takesSpaces, !options.isQuiet, target?.selected == nil, let words else { return false }
+		let line = line
+		if options.tiesUnits, let unit = NoBreak.unit(line, key, among: words.units) {
+			put(unit.utf16.count - String(key).utf16.count, unit)
+			(last, hasOwnSpace) = (nil, false)
+			return true
+		}
+		guard options.tiesSigns, let space = NoBreak.tie(line, key, words.spacing(of: line)) else { return false }
+		hasOwnSpace = false
+		if key == " " {
+			put(0, space)
+			return true
+		}
+		// The sign is typed as usual after its new space: it still tells what the words before should have been.
+		put(1, space)
+		return false
 	}
 
 	/// Whether two spaces are a period here: neither in a code, nor in what is looked for.

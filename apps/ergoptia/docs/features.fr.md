@@ -618,7 +618,7 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 | [Un bouton qui laisse le texte tranquille](#leave-my-text) | Non | Non | Non | Oui | Oui |
 | [Un correcteur pour les autres applications](#android-spell-checker) | Non | Non | Non | Oui | Impossible |
 | [Plusieurs langues](#typed-languages) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
-| [Des espaces insécables](#unbroken-spaces) | Non | Non | Non | Oui | Pas encore |
+| [Des espaces insécables](#unbroken-spaces) | Non | Non | Non | Oui | Oui |
 | [Les mots collés ou coupés](#glued-words) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [La fin de la phrase](#sentence-end) | Non | Non | Non | Oui | Oui |
 | [Les mots d’avant](#earlier-words) | Non | Non | Non | Oui | Oui |

@@ -23,11 +23,14 @@ final class TypingRulesTests: XCTestCase {
 	}
 
 	private func model(_ one: [String: Any]) throws -> KeyboardModel {
-		let words = try Fixtures.words()
 		let changes = try XCTUnwrap(one["settings"] as? [String: Any])
+		func change(_ settings: inout Settings) {
+			for (id, value) in changes { settings[id] = (value as? String).map { .text($0) } ?? .flag(value as? Bool == true) }
+		}
+		let words = try Fixtures.words(change)
 		let model: KeyboardModel = try Fixtures.model(field, words, hotstrings: hotstrings(XCTUnwrap(one["mappings"] as? [[String: Any]]))) {
 			$0["caps"] = .flag(false)
-			for (id, value) in changes { $0[id] = (value as? String).map { .text($0) } ?? .flag(value as? Bool == true) }
+			change(&$0)
 		}
 		var manners = FieldManners()
 		switch try XCTUnwrap(one["field"] as? String) {
