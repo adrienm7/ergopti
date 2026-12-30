@@ -1624,6 +1624,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/privacy_edges/test_collection_default.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_filter_edges.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_journal_edges.ahk"] := true
+		Names["unit/metrics/engine/privacy_edges/test_journal_steps.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_ledger_check_edges.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_ledger_pauses.ahk"] := true
 		Names["unit/metrics/engine/privacy_edges/test_odd_bytes.ahk"] := true
@@ -3675,6 +3676,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_collection_default.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_filter_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_journal_edges.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_journal_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_ledger_check_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_ledger_pauses.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/privacy_edges/test_odd_bytes.ahk
