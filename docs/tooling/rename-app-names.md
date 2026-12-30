@@ -21,8 +21,10 @@ One step is one commit. `tools/maintainer/renames/app-names.sh` takes them all,
 the launcher's excepted, each with its generators, its formatters and its
 commit. It starts from a clean checkout and can be run again. After it:
 
-1. `npm run record:check-scans`, for the files whose place or text a check
-   reads (about an hour), in a commit of its own;
+1. `npm run record:check-scans`, in a commit of its own when it changes
+   something. Each step already carries the record over
+   (`renames/carry-check-record.cjs`): a check whose script only took the new
+   names reads the same files. What is left to observe was stale before;
 2. `tools/dev/install-cloud-host.sh` before the Windows suite under Wine: the
    caches of the test hosts change folder;
 3. the gates of `verify-change`.

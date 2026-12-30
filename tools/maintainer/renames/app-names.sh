@@ -14,7 +14,9 @@
 #    again after it hold the renames of that step and nothing else.
 # 2. Each step is tried a second time and must find nothing: a name that comes
 #    back was generated from a source the rules read otherwise.
-# 3. The step that needs a Mac (the launcher's module) is never taken here.
+# 3. The record of what the checks read follows the names, so that only the checks
+#    it did not know before are observed again.
+# 4. The step that needs a Mac (the launcher's module) is never taken here.
 #
 # USAGE: bash app-names.sh [<step>...]
 #        Then run record:check-scans and the gates of verify-change.
@@ -29,6 +31,7 @@ NAMES_GATE="$(rel tools.test test-product-name-literals.cjs)"
 NAMES_COUNTS="$(rel tools.lint baselines/product-name-literal-baseline.json)"
 FORMATTER="$(rel tools.lint format.cjs)"
 INVENTORY="$(rel tools audit/product-name-occurrences.cjs)"
+CARRY="$(rel tools.maintainer renames/carry-check-record.cjs)"
 LOGS="$(mktemp -d)"
 STEPS=("$@")
 if [ ${#STEPS[@]} -eq 0 ]; then STEPS=(text images identifiers environment); fi
@@ -69,6 +72,8 @@ for step in "${STEPS[@]}"; do
 	phase "$step-again" nothing_left "$step"
 	phase "$step-inventory" node "$INVENTORY" --write
 	phase "$step-count" count_again
+	git add -u
+	phase "$step-record" node "$CARRY"
 	git add -u
 	phase "$step-commit" git commit -m "$(node "$CODEMOD" "--step=$step" --subject)"
 done

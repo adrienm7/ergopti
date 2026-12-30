@@ -27,6 +27,7 @@ const { spawnSync } = require('node:child_process');
 const products = require('../lib/product/products.cjs');
 const { rel } = require('../lib/repo-paths.cjs');
 const Codemod = require('../maintainer/rename-app-names.cjs');
+const { carry } = require('../maintainer/renames/carry-check-record.cjs');
 const { isolatedGitEnv } = require('./lib/isolated-git-env.cjs');
 
 const L = products.manifest.products.layout.current;
@@ -292,6 +293,43 @@ function banners() {
 	});
 }
 
+/** The record of what the checks read follows the names, and stays stale where it was. */
+function record() {
+	const [old, now] = [`media/${L.slug}`, `media/${A.slug}`];
+	const moves = new Map([
+		[`${old}/in/a.gif`, `${now}/in/a.gif`],
+		[`img/${L.slug}.png`, `img/${A.slug}.png`]
+	]);
+	const hashes = new Map([
+		['true', { before: '1', after: '2' }],
+		['same', { before: '3', after: '3' }],
+		['stale', { before: '5', after: '6' }]
+	]);
+	const scans = [`${old}/in/*.gif`, `img/${L.slug}.png`, `other/${L.slug}.png`, '**/a.json'];
+	const checks = {
+		true: { source: '1', scans },
+		same: { source: '3', scans: [`${old}/*.gif`] },
+		stale: { source: '4', scans: [] },
+		failed: { source: null, scans: ['b.md'] }
+	};
+	const known = [`${old}/in/*.gif`, 'media/*.gif'];
+	const result = carry({ description: 'd', known, checks }, hashes, moves);
+	assert.deepEqual(result.carried, ['true'], 'only an entry that was true takes the new hash');
+	assert.deepEqual(result.record, {
+		description: 'd',
+		known: ['media/*.gif', `${now}/in/*.gif`],
+		checks: {
+			true: {
+				source: '2',
+				scans: ['**/a.json', `img/${A.slug}.png`, `${now}/in/*.gif`, `other/${L.slug}.png`]
+			},
+			same: { source: '3', scans: [`${now}/*.gif`] },
+			stale: { source: '4', scans: [] },
+			failed: { source: null, scans: ['b.md'] }
+		}
+	});
+}
+
 /** A command line that asks for nothing known is refused. */
 function refusals() {
 	planted({}, (root) => {
@@ -309,6 +347,7 @@ for (const scenario of [
 	splitStrings,
 	pins,
 	banners,
+	record,
 	refusals
 ])
 	scenario();
