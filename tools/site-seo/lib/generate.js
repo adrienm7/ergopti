@@ -48,7 +48,7 @@ export async function generate(
 		fs.writeFileSync(full, content);
 		written.push(relative);
 	};
-	let site = readSite(config, root, { base });
+	const site = readSite(config, root, { base });
 	if (csp) {
 		// Every page is checked before any is written, so a refused page never
 		// leaves the build half protected. The app web views below an excluded
@@ -74,7 +74,6 @@ export async function generate(
 	};
 	await Promise.all(Array.from({ length: os.availableParallelism() }, draw));
 	if (cards.length) log(`site-seo: ${cards.length} share images rendered`);
-	if (csp || cards.length) site = readSite(config, root, { base });
 	write('sitemap.xml', buildSitemap(site.pages));
 	write('sitemap-images.xml', buildImageSitemap(config, site.pages));
 	write('robots.txt', buildRobots(config));

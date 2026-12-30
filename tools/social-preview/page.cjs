@@ -139,7 +139,7 @@ async function pageHtml() {
 	const cards = content.CARDS.map((entry) => card(entry, label)).join('');
 	const logo = `<img class="logo" src="${dataUrl('image/svg+xml', LOGO)}" alt="">`;
 	return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${escape(content.BRAND)}</title><style>${variables()}
-${fs.readFileSync(STYLE, 'utf8')}</style></head><body><main class="preview"><div class="stage">${boardMarkup(label)}</div><div class="veil"></div><div class="stage"><div class="text">${logo}${title()}<div class="cards">${cards}</div></div>${sparkles()}${footer()}</div></main></body></html>`;
+${fs.readFileSync(STYLE)}</style></head><body><main class="preview"><div class="stage">${boardMarkup(label)}</div><div class="veil"></div><div class="stage"><div class="text">${logo}${title()}<div class="cards">${cards}</div></div>${sparkles()}${footer()}</div></main></body></html>`;
 }
 
 /** The version of a page, written in its picture. */
