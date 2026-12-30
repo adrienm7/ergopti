@@ -6436,7 +6436,7 @@
 			}
 		},
 		"touch-keyboard-tuning": {
-			"version": 2,
+			"version": 3,
 			"shape": {
 				"_comment": ["string"],
 				"backup": ["table"],
@@ -6569,9 +6569,6 @@
 				"keyboard.trace": ["number"],
 				"keyboard.wide": ["number"],
 				"keyboard.wordJump": ["number"],
-				"learned": ["table"],
-				"learned.most": ["number"],
-				"learned.shortest": ["number"],
 				"links": ["table"],
 				"links.schemes": ["list"],
 				"links.schemes[]": ["string"],
@@ -6718,7 +6715,7 @@
 			}
 		},
 		"touch-keyboard-texts": {
-			"version": 1,
+			"version": 2,
 			"shape": {
 				"_comment": ["string"],
 				"actions": ["table"],
@@ -6869,7 +6866,6 @@
 				"words.hint": ["string"],
 				"words.intro": ["string"],
 				"words.later": ["string"],
-				"words.left": ["string"],
 				"words.longPress": ["string"],
 				"words.needsAccess": ["string"],
 				"words.none": ["string"],
@@ -6878,10 +6874,8 @@
 				"words.nothingFound": ["string"],
 				"words.nothingYet": ["string"],
 				"words.off": ["string"],
-				"words.oneLeft": ["string"],
 				"words.read": ["string"],
 				"words.readHint": ["string"],
-				"words.readNone": ["string"],
 				"words.search": ["string"],
 				"words.severalWords": ["string"],
 				"words.tooLong": ["string"],

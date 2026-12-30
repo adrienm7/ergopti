@@ -63,11 +63,6 @@ public enum Tuning {
 		public static let keyword: Int = 4
 	}
 
-	public enum Learned {
-		public static let shortest: Int = 3
-		public static let most: Int = 3000
-	}
-
 	public enum Eraser {
 		public static let step: Int = 22
 		public static let slowMs: Int = 75
@@ -359,5 +354,16 @@ public enum Tuning {
 
 	public enum Braille {
 		public static let joined: Int = 2
+	}
+
+	public enum Learned {
+		public static let shortest: Int = 3
+		public static let longest: Int = 40
+		public static let mostWords: Int = 3000
+		public static let mostPairs: Int = 6000
+		public static let usualTimes: Int = 5
+		public static let importMostBytes: Int = 1048576
+		public static let exportFile: String = "learned-words.txt"
+		public static let mostTimes: Int = 999999
 	}
 }

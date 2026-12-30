@@ -106,28 +106,45 @@ public struct LearnedList: Sendable {
 		return words.first { $0.word == word }.map { .known(times: $0.times, isKept: $0.isKept) } ?? .forgotten
 	}
 
-	/// The words as a file holds them, one on each line with its count.
-	public var file: String { words.map { "\($0.word)\t\($0.times)\n" }.joined() }
+	/// The words as a file holds them, those never offered at the end.
+	public var file: String { LearnedFile.text(times: times, never: away) }
+
+	private var away: Set<String> { Set(banned.map(LearnedFile.key)) }
+
+	private var times: [String: Int] { Dictionary(uniqueKeysWithValues: words.map { ($0.word, $0.times) }) }
+
+	/// What the words of a file change here: they are added to those known, and what is already said here wins.
+	/// - Parameter least: How many times a word is typed before it is offered.
+	public func change(_ file: LearnedFile, _ rules: LearnedRules, least: Int) -> LearnedFile.Change {
+		file.change(
+			.init(
+				times: times, never: away, room: max(0, rules.mostKept - words.count),
+				neverRoom: max(0, rules.limits.mostNever - banned.count), least: least))
+	}
 }
 
 /// Which words the user may add by hand, and how a file gives them.
 public struct LearnedRules: Sendable {
 	/// Shorter, a word is typed faster than it is chosen.
 	private static let shortest = Tuning.Learned.shortest
-	/// The most words one file adds.
-	private static let most = Tuning.Learned.most
-	private static let mostTimes = 999_999
 	private static let inside: Set<Character> = ["'", "’", "-"]
 
 	private let longest: Int
 	private let letters: Letters
+	/// The most words the keyboard keeps.
+	var mostKept: Int
+	/// What a file may hold, the same on every system.
+	var limits = LearnedFile.Limits(
+		bytes: Tuning.Learned.importMostBytes, shortest: Tuning.Learned.shortest, longest: Tuning.Learned.longest,
+		mostTimes: Tuning.Learned.mostTimes, usualTimes: Tuning.Learned.usualTimes, mostNever: Tuning.Learned.mostWords)
 
 	/// - Parameters:
 	///   - charset: The content of charset.txt.
 	///   - rules: The content of context.toml.
 	public init(charset: String, rules: String) throws {
 		letters = try Letters(charset)
-		longest = try Rules(rules).number("learning.max_word_length")
+		let rules = try Rules(rules)
+		(longest, mostKept) = (try rules.number("learning.max_word_length"), try rules.number("learning.max_entries"))
 	}
 
 	/// Why a text can be no learned word, or nil when it can.
@@ -141,20 +158,38 @@ public struct LearnedRules: Sendable {
 		return letters.toLower(Units(word.utf16)) == nil ? Texts.Words.unknownSign : nil
 	}
 
-	/// The words of a file, one on each line, followed or not by its count, and how many lines were left.
-	/// - Parameter added: The count of a word whose line gives none.
-	public func read(_ text: String, added: Int) -> (words: [String: Int], left: Int) {
-		var (words, left): ([String: Int], Int) = ([:], 0)
-		for line in text.split(whereSeparator: \.isNewline) {
-			let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map { $0.trimmingCharacters(in: .whitespaces) }
-			guard let word = fields.first?.lowercased(), !word.isEmpty else { continue }
-			if words.count == LearnedRules.most || refusal(word) != nil {
-				left += 1
-				continue
-			}
-			let times = fields.count > 1 ? Int(fields[1]).flatMap { (1...LearnedRules.mostTimes).contains($0) ? $0 : nil } : nil
-			words[word] = max(words[word] ?? 0, times ?? added)
+	/// The words of a file as the keyboard keeps them.
+	/// - Throws: Why the whole file is left alone.
+	public func file(_ data: Data) throws(LearnedFile.Refusal) -> LearnedFile {
+		try LearnedFile(data, limits).kept { word in
+			let lower = LearnedFile.key(word)
+			return refusal(lower) == nil ? lower : nil
 		}
-		return (words, left)
+	}
+}
+
+extension LearnedFile.Change {
+	/// What to say of it, a line for each figure that is not zero.
+	public var said: String {
+		[
+			(added, Texts.Learned.importedAdded), (raised, Texts.Learned.importedRaised), (never.count, Texts.Learned.importedNever),
+			(known, Texts.Learned.importedKnown), (full, Texts.Learned.importedFull), (refused, Texts.Learned.importedRefused)
+		].filter { $0.0 > 0 }.map { $1.with("count", $0) }.joined(separator: "\n")
+	}
+
+	/// What it asks of the keyboard.
+	public var states: [String: Wish.State] {
+		times.mapValues { .known(times: $0, isKept: true) }.merging(never.map { ($0, .banned) }) { $1 }
+	}
+}
+
+extension LearnedFile.Refusal {
+	public var said: String {
+		switch self {
+		case .tooBig: return Texts.Learned.importTooBig
+		case .notText: return Texts.Learned.importNotText
+		case .newer: return Texts.Learned.importNewer
+		case .empty: return Texts.Learned.importEmpty
+		}
 	}
 }

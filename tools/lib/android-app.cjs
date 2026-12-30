@@ -74,6 +74,8 @@ const INPUTS = Object.freeze(
 		'{clipboard.package}/catalog/common/',
 		'{packages}/features/dictionary/catalog/common/',
 		'{packages}/features/dictionary/catalog/languages/',
+		// The most times a line of a file of words may count.
+		'{packages}/features/dictionary/src/common/engine/learned_share.lua',
 		'{packages}/features/dictionary/src/android/engine/',
 		'{packages}/features/dictionary/_generated/android/engine/',
 		'{packages}/features/dictionary/tests/android/unit/ReplayLearnedCases.java',

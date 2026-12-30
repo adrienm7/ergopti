@@ -111,7 +111,8 @@ public final class WordService {
 		user.setMinTimes(learnedAfter)
 		let lines = learned.split(separator: "\n")
 		parted = Set(lines.filter { $0.hasPrefix(WordService.partedMark) }.map { String($0.dropFirst(WordService.partedMark.count)) })
-		banned = Set(lines.filter { $0.hasPrefix(WordService.bannedMark) }.map { String($0.dropFirst(WordService.bannedMark.count)) })
+		banned = Set(
+			lines.filter { $0.hasPrefix(WordService.bannedMark) }.map { LearnedFile.key(String($0.dropFirst(WordService.bannedMark.count))) })
 		for line in lines where line.hasPrefix(WordService.dayMark) {
 			let fields = line.split(separator: "\t")
 			guard fields.count == 3, let day = Int(fields[1]) else { throw KeyboardDataError("learned words: malformed day") }
@@ -151,10 +152,10 @@ public final class WordService {
 	/// Never offers a word again, and forgets that it was learned. It may still be typed.
 	public func ban(_ word: String) {
 		forget(word)
-		banned.insert(word.lowercased())
+		banned.insert(LearnedFile.key(word))
 	}
 
-	private func isAllowed(_ word: String) -> Bool { banned.isEmpty || !banned.contains(word.lowercased()) }
+	private func isAllowed(_ word: String) -> Bool { banned.isEmpty || !banned.contains(LearnedFile.key(word)) }
 
 	/// The first words that may be offered, among more than asked: a word sent away leaves its place to the next one.
 	private func allowed(_ words: [String], _ max: Int) -> [String] { Array(words.lazy.filter(isAllowed).prefix(max)) }
@@ -401,7 +402,7 @@ public final class WordService {
 
 	/// The user took back the correction of a word.
 	public func keep(_ word: String) {
-		banned.remove(word.lowercased())
+		banned.remove(LearnedFile.key(word))
 		user.keep(WordService.units(word))
 	}
 
@@ -421,7 +422,7 @@ public final class WordService {
 	/// Does what the user asked in the app, in the order it was asked.
 	public func fulfil(_ wishes: [String: Wish]) {
 		for (word, wish) in wishes.sorted(by: { ($0.value.date, $0.key) < ($1.value.date, $1.key) }) {
-			banned.remove(word)
+			banned.remove(LearnedFile.key(word))
 			switch wish.state {
 			case .known(let times, let isKept):
 				user.restore(WordService.units(word), times: times, isKept: isKept)

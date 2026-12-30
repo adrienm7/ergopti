@@ -114,7 +114,54 @@ const touch = (...file) =>
 const WRAPS = repoPaths.abs('ergoptia.shared', 'keyboard/data/wrap_symbols/wrap_symbols.json');
 /** How long the keyboard waits where the computers wait too. */
 const TIMING = repoPaths.abs('ergoptia.shared', 'core/timing/data/constants.toml');
+const DICTIONARY = repoPaths.abs('dictionary.package', 'catalog', 'common', 'constants.toml');
+/** The rules of the file of words, which own the most times a line may count. */
+const FILE_RULES = repoPaths.abs(
+	'dictionary.package',
+	'src',
+	'common',
+	'engine',
+	'learned_share.lua'
+);
+const FRENCH = repoPaths.abs('i18n.package', 'locales', 'fr.json');
 const CLIPBOARD = repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json');
+/** What the phones read of the numbers of the learned words, which every system shares. */
+const LEARNED = [
+	'shortest',
+	'longest',
+	'most_words',
+	'most_pairs',
+	'usual_times',
+	'import_most_bytes',
+	'export_file'
+];
+/** What a file of learned words changed, or why nothing did. */
+const IMPORT_TEXTS = [
+	'imported_added',
+	'imported_raised',
+	'imported_never',
+	'imported_known',
+	'imported_full',
+	'imported_refused',
+	'import_failed',
+	'import_too_big',
+	'import_not_text',
+	'import_newer',
+	'import_empty'
+];
+const camel = (id) => id.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+/** The value of a shared table, which must hold it. */
+function given(table, id) {
+	if (table?.[id] === undefined) throw new Error(`the learned words need ${id}`);
+	return table[id];
+}
+
+/** The most times a line of a file of words may count. */
+function mostTimes() {
+	const found = /^local MOST_TIMES = (\d+)$/m.exec(fs.readFileSync(FILE_RULES, 'utf8'));
+	if (!found) throw new Error(`${FILE_RULES}: no MOST_TIMES`);
+	return Number(found[1]);
+}
 
 /** The pairs of the computers in their order, each with the short name of its group, and which groups wrap at first. */
 function wrapSymbols() {
@@ -177,11 +224,27 @@ const TIMINGS = Object.freeze({
 /** What both phones are tuned by, with what the computers own: the word a speed counts, the signs a hotstring shifts. */
 function tuning() {
 	const { hotstrings, keystats } = parse(fs.readFileSync(TIMING, 'utf8'));
+	const { learned } = parse(fs.readFileSync(DICTIONARY, 'utf8'));
 	const data = readJson(touch('tuning.json'));
 	return {
 		...data,
+		learned: {
+			...Object.fromEntries(LEARNED.map((id) => [camel(id), given(learned, id)])),
+			mostTimes: mostTimes()
+		},
 		hotstrings: { ...data.hotstrings, maxShiftedSigns: hotstrings.shifted_signs_per_trigger },
 		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word }
+	};
+}
+
+/** The texts of the phones, with those that the page of the learned words shows on every system. */
+function texts() {
+	const french = readJson(FRENCH);
+	return {
+		...readJson(touch('texts.json')),
+		learned: Object.fromEntries(
+			IMPORT_TEXTS.map((id) => [camel(id), given(french, `learned_words.${id}`)])
+		)
 	};
 }
 
@@ -276,9 +339,9 @@ function sharedClass() {
 			WrapSymbols: wrapSymbols(),
 			Defaults: defaultsTable(settingsPages().declared),
 			Tuning: tuning(),
-			Texts: readJson(touch('texts.json'))
+			Texts: texts()
 		}
 	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass, statistics, tuning });
+module.exports = Object.freeze({ settingsPages, sharedClass, statistics, texts, tuning });

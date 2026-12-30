@@ -52,10 +52,6 @@
 		"shortest": 3,
 		"keyword": 4
 	},
-	"learned": {
-		"shortest": 3,
-		"most": 3000
-	},
 	"eraser": {
 		"step": 22,
 		"slowMs": 75,

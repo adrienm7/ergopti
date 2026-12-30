@@ -134,9 +134,6 @@ public enum Texts {
 		public static let export: String = "Exporter les mots"
 		public static let read: String = "Ajouter les mots d’un fichier"
 		public static let readHint: String = "Un mot par ligne, suivi du nombre de fois où il a été écrit. Les mots déjà connus restent."
-		public static let readNone: String = "Aucun mot à ajouter dans ce fichier"
-		public static let oneLeft: String = ", 1 ligne laissée"
-		public static let left: String = ", {count} lignes laissées"
 		public static let daysAgo: String = ", il y a {days} jours"
 		public static let written: String = "Écrit {times} fois{when}"
 		public static let notYet: String = ". Pas encore proposé"
@@ -219,5 +216,19 @@ public enum Texts {
 
 	public enum Settings {
 		public static let more: String = "Plus de réglages ({count})"
+	}
+
+	public enum Learned {
+		public static let importedAdded: String = "Mots ajoutés : {count}"
+		public static let importedRaised: String = "Mots tapés plus souvent : {count}"
+		public static let importedNever: String = "Mots à ne jamais proposer : {count}"
+		public static let importedKnown: String = "Mots déjà présents : {count}"
+		public static let importedFull: String = "Mots sans place : {count}"
+		public static let importedRefused: String = "Lignes qui ne sont pas des mots : {count}"
+		public static let importFailed: String = "Le fichier n’a pas pu être lu."
+		public static let importTooBig: String = "Ce fichier est trop gros : rien n’est importé."
+		public static let importNotText: String = "Ce fichier n’est pas du texte simple : rien n’est importé."
+		public static let importNewer: String = "Ce fichier vient d’une version plus récente du programme : rien n’est importé."
+		public static let importEmpty: String = "Aucun mot n’a été trouvé dans ce fichier."
 	}
 }
