@@ -249,13 +249,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "Kind := Route.Get(\"kind\", 0)",
-			"original": "0",
-			"replacement": "1",
-			"reason": "the default only stands for an absent value, which the type check or comparison beside it refuses either way"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
 			"source": "LLM_NavEventOwner_BeginTerminalCapture(Token, Port := 0) {",
 			"original": "0",
 			"replacement": "1",
