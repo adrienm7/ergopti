@@ -359,6 +359,27 @@ _LFCE_DroppedValueKeepsTheOldStore() {
 Test("legacy store edges: a value that did not arrive keeps the old store (legacy-store-dropped)",
 	_LFCE_DroppedValueKeepsTheOldStore)
 
+; A driver that no longer owns its configuration moves nothing, the store included.
+_LFCE_RefusedStore() {
+	_LFC_WithStore(Body)
+	Body(Parent) {
+		Old := Parent . "\" . LegacyFolderFormerNames()[1] . "\Storage", Asked := ""
+		RegWrite("mine", "REG_SZ", Old, "setting")
+		Refuse(Path) {
+			Asked .= Path
+			throw Error("not the owner")
+		}
+		Report := _LFCE_StoreReport()
+		FSWriteGate.Fn := Refuse
+		try AssertThrows(() => LegacyFolderMigrateRegistry(Report), "the refusal reaches the caller")
+		finally FSWriteGate.Fn := 0
+		AssertEqual(Old, Asked, "the store is asked for before it is touched")
+		AssertEqual("mine", RegRead(Old, "setting"))
+		AssertFalse(Reg_KeyExists(Parent . "\" . AppDirsFolderName() . "\Storage"), "nothing was copied")
+	}
+}
+Test("legacy store edges: a refused write leaves the old store alone (legacy-store-refused)", _LFCE_RefusedStore)
+
 _LFCE_StoreIsTheOneTheDriverReads() {
 	AssertEqual(STORAGE_REG_BASE, LEGACY_FOLDER_REGISTRY_PARENT . "\" . AppDirsFolderName() . "\Storage")
 }
