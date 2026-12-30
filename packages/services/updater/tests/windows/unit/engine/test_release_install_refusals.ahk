@@ -232,6 +232,8 @@ _UpdIns_Replaced(Install) {
 	_ReleaseInstallOperation -= 1
 	AssertTrue(Install.Observer.Call("installing"))
 	AssertTrue(_ReleaseInstall_OnPhase(Install.Ports, "v1", "", "installing"), "the install in force when none is named")
+	_ReleaseInstallOperation := 1, _ReleaseInstallCurrent := Map("tag", "v1")
+	AssertEqual(false, _ReleaseInstall_OnPhase(Install.Ports, "v1", "", "installing"), "an install without a number is nobody's")
 	_ReleaseInstallCurrent := 0
 	AssertEqual(false, _ReleaseInstall_OnPhase(Install.Ports, "v1", "", "installing"), "no install, no phase")
 	AssertEqual("v1 installing C:\backup, v1 installing", Install.TakeTold())
