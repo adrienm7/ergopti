@@ -52,7 +52,7 @@ _EDST_Open(Stop := 0, Changes := Map()) {
 	Steps := [], Looks := { Count: 0, Held: "" }
 	Content := _EDST_Part(Steps, "content", Map("Hwnd", 7))
 	Window := _EDST_Part(Steps, "window", Map("Add", (*) => Content))
-	View := _EDST_Part(Steps, "view", Map("Settings", _EDST_Part(Steps, "settings"), "WebMessageReceived", (*) => {}))
+	View := _EDST_Part(Steps, "view", Map("Settings", _EDST_Part(Steps, "settings"), "WebMessageReceived", Changes.Get("listen", (*) => {})))
 	Controller := _EDST_Part(Steps, "controller", Map("CoreWebView2", View))
 	Step(Name, Answer, Self, Args*) {
 		Steps.Push(Name)
@@ -106,7 +106,7 @@ _EDST_IsRelease(Step) {
 ; ============================
 
 _EDST_Order() {
-	global ED_WIDTH, ED_HEIGHT, ED_VHOST, _SharedDir, _VendorDir, _I18nLocale, _ED_Session, _ED_Gui
+	global ED_WIDTH, ED_HEIGHT, ED_VHOST, _SharedDir, _VendorDir, _I18nLocale, _ED_Session, _ED_Gui, _ED_WindowEpoch, _ED_OpeningHost
 	Made := _EDST_Open()
 	AssertEqual(true, !!Made.Opened)
 	Size := "w" . ED_WIDTH . " h" . ED_HEIGHT
@@ -125,6 +125,8 @@ _EDST_Order() {
 	for Step in Expected
 		AssertEqual(Step, InStr(Made.Steps[A_Index], "view.Navigate(") ? "view.Navigate" : Made.Steps[A_Index], "step " . A_Index)
 	AssertEqual(Expected.Length, Made.Steps.Length)
+	AssertEqual(_ED_WindowEpoch, _ED_Session["epoch"], "the errors that follow are sent to this window")
+	AssertEqual(0, _ED_OpeningHost, "the opening is over")
 	AssertTrue(_ED_Session["record"] == Made.Record && _ED_Gui == Made.Window, "the window is the current one")
 	AssertEqual("12 26 30 ", Made.Held, "what publishes or lets go of the window is not interrupted")
 	Logged := _EDX_Logged()
@@ -164,6 +166,7 @@ _EDST_Closed() {
 		AssertEqual("", Rest, "nothing follows look " . Look)
 		Done := _CWL_Join(Kept)
 		AssertEqual(InStr(Done, "|new window|") > 0, Released.Has("window.Destroy()"), "the window goes at look " . Look)
+		AssertEqual(InStr(Done, "|new window|") > 0, Released.Has("window.Hide()"), "it is hidden first at look " . Look)
 		AssertEqual(InStr(Done, "|create 7|") > 0, Released.Has("controller.Close()"), "the browser goes at look " . Look)
 		AssertEqual(0, _ED_RetiredHosts.Length + (IsObject(_ED_OpeningHost) ? 1 : 0), "nothing is retained at look " . Look)
 		AssertTrue(_ED_ResetDone && _ED_Session == 0, "the next error may open")
