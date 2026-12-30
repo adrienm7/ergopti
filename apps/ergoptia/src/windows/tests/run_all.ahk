@@ -614,6 +614,9 @@ InstallSendNoOps()
 #Include unit/settings/ui/paths_editor/test_paths_editor_retention.ahk
 #Include unit/settings/ui/paths_editor/test_paths_editor_opening.ahk
 #Include unit/settings/ui/paths_editor/test_paths_editor_outcomes.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_interrupted.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_settlement.ahk
+#Include unit/settings/ui/paths_editor/test_paths_editor_requests.ahk
 #Include unit/settings/engine/scope/test_scope_state_patches.ahk
 #Include unit/settings/engine/scope/test_scope_commit_live.ahk
 #Include unit/settings/engine/scope/test_scope_receipts.ahk
@@ -624,6 +627,7 @@ InstallSendNoOps()
 #Include unit/settings/ui/test_cleanup_session.ahk
 #Include unit/settings/ui/test_cleanup_confirmation.ahk
 #Include unit/settings/ui/test_cleanup_window_open.ahk
+#Include unit/settings/ui/test_cleanup_first_use.ahk
 #Include unit/diagnostics/ui/healthcheck/test_healthcheck_core.ahk
 #Include unit/diagnostics/ui/healthcheck/test_configuration.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection.ahk
