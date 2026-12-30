@@ -13,10 +13,12 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 const { test } = require('node:test');
+const { linux } = require('../../support/native_run_world.cjs');
 const { HANG_BOUND_MS } = require('../../../lib/hang-bound.cjs');
-const { DRIVER, LUA_PATH, lane } = require('../../support/started_lanes.cjs');
+const { DRIVER, LUA_PATH, inFolder, lane, tool } = require('../../support/started_lanes.cjs');
 
 const HARDWARE = path.join(DRIVER, 'tests/hardware');
 
@@ -250,3 +252,60 @@ test('without both Lua and their event loop nothing else is started', () => {
 	assert.deepEqual([status, more], [1, []]);
 	assert.match(line, /^\[FAIL\] Native Linux runtime prerequisites: /);
 });
+
+test('each part says its own line, and has its own owner, or gives no credit', () => {
+	const name = 'run-linux-runtime-native.cjs';
+	const without = (match, line) =>
+		lane(
+			name,
+			(phase) => {
+				const answer = runtime(phase);
+				if (!phase.args.some((word) => word.endsWith(match))) return answer;
+				return { ...answer, stdout: answer.stdout.replace(`${line}\n`, '') };
+			},
+			{ environment: {} }
+		).status;
+	const install = 'run_ollama_install_files_native.py';
+	for (const [part, line] of [
+		...PROBES,
+		[install, 'Install native filesystem receipts: 11 passed, 0 failed.'],
+		[install, REAPED]
+	])
+		assert.equal(without(part, line), 1, `${part}: ${line}`);
+	assert.equal(without(install, 'nothing'), 0);
+	const { said, started } = lane(name, runtime, { environment: {} });
+	const parts = started.filter(({ command }) => command === 'python3');
+	assert.deepEqual(
+		said.slice(0, -1),
+		parts.map((phase) => runtime(phase).stdout)
+	);
+	const absent = Object.assign(new Error('absent'), { code: 'ENOENT' });
+	const other = lane(
+		name,
+		(phase) => (phase.command === 'luajit' ? { error: absent } : runtime(phase)),
+		{ environment: {} }
+	);
+	assert.deepEqual(
+		[other.status, other.failed],
+		[1, ['[FAIL] Native Linux runtime prerequisites: Both Linux LuaJIT and Lua 5.4 are required.']]
+	);
+});
+
+linux('each lane is a command that fails where its programs are not', () =>
+	inFolder((folder) => {
+		const env = { ...process.env, PATH: '/nowhere', TMPDIR: folder };
+		for (const [name, words] of [
+			['run-linux-runtime-native.cjs', /Native Linux runtime prerequisites/],
+			['run-linux-http-stream-receipts.cjs', /Native Linux HTTP receipts could not run/],
+			['run-linux-network-runtime.cjs', /completed execution receipt refused/],
+			['run-linux-portable-network-native.cjs', /lacks completed owned receipts/]
+		]) {
+			const { status, stderr } = spawnSync(process.execPath, [tool(name)], {
+				encoding: 'utf8',
+				env
+			});
+			assert.notEqual(status, 0, name);
+			assert.match(stderr, words, name);
+		}
+	})
+);

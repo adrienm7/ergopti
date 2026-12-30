@@ -19,7 +19,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { ROOT, sha256, linux, repo } = require('../../support/native_run_world.cjs');
+const { ROOT, linux, pipe, repo, sha256 } = require('../../support/native_run_world.cjs');
 
 const RUNNER = require.resolve('../../../run-linux-fd-sha256-native.cjs');
 const HARDWARE = repo('{ergoptia.linux}/tests/hardware');
@@ -390,4 +390,35 @@ delete process.env.PYTHON;`;
 		[told(PASSED), told(`${PASSED}\n`), told(PASSED.trimEnd())],
 		[true, false, false]
 	);
+});
+
+linux('what the lane keeps is private below any folder, and a pipe is no source', () => {
+	const shared = () => `require('node:fs').chmodSync(process.env.TMPDIR, 0o2700);`;
+	const act = ({ at, made }) => {
+		assert.equal(made.length, 5);
+		for (const name of made)
+			assert.equal(fs.statSync(at(`work/${name}`)).mode & 0o7777, 0o700, name);
+	};
+	assert.equal(command([], 'pass', { preload: shared, act })[0], 0);
+	const file = path.join(ROOT, repo('{ergoptia.linux}/tests/runner_root.lua'));
+	const piped = () => `const fs = require('node:fs');
+const { lstatSync } = fs;
+fs.lstatSync = (name, ...rest) => {
+	const fact = lstatSync(name, ...rest);
+	if (name === ${JSON.stringify(file)}) fact.isFile = () => false;
+	return fact;
+};`;
+	const told = (world) =>
+		assert.deepEqual(controlsOf(world), [{ refused: 'Error: Native source file refused.' }]);
+	assert.deepEqual(command([], 'pass', { preload: piped, act: told }), [1, '', STOPPED]);
+	const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-digest-pipe-'));
+	try {
+		assert.deepEqual(command(['--evidence', pipe(path.join(folder, 'pipe'))]), [
+			1,
+			'',
+			'[FAIL] Native retained FD SHA-256: evidence receipt refused.\n'
+		]);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
 });

@@ -100,6 +100,13 @@ test('each line of the build is needed for the library to be admitted', () => {
 		}
 });
 
+test('a required file is one whole word of the list', () => {
+	for (const output of [OUTPUT, RELAY_OUTPUT]) {
+		refuses(changed(DRIVER, `"${output}"`, `"${output}`), output);
+		refuses(changed(DRIVER, `"${output}"`, `${output}"`), output);
+	}
+});
+
 test('the library is copied, built and checked in that order', () => {
 	const driver = sources[DRIVER];
 	const line = (text) => driver.split('\n').find((one) => one.includes(text));

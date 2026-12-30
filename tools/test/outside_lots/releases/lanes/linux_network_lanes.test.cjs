@@ -15,12 +15,11 @@
 const assert = require('node:assert/strict');
 const childProcess = require('node:child_process');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
 const { ROOT, linux, repo, sha256 } = require('../../support/native_run_world.cjs');
 const { HANG_BOUND_MS } = require('../../../lib/hang-bound.cjs');
-const { DRIVER, LUA_PATH, lane, tool } = require('../../support/started_lanes.cjs');
+const { DRIVER, LUA_PATH, inFolder, lane, tool } = require('../../support/started_lanes.cjs');
 
 /** A case with these variables of the environment, given back after it. */
 function withEnvironment(values, act) {
@@ -33,16 +32,6 @@ function withEnvironment(values, act) {
 	} finally {
 		for (const name of Object.keys(process.env)) if (!(name in before)) delete process.env[name];
 		Object.assign(process.env, before);
-	}
-}
-
-/** A case with a temporary folder, removed after it. */
-function inFolder(act) {
-	const folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ergopti-lanes-'));
-	try {
-		return act(folder);
-	} finally {
-		fs.rmSync(folder, { recursive: true, force: true });
 	}
 }
 
@@ -127,6 +116,7 @@ test('the HTTP streams are proved by two programs, both started', () => {
 	assert.equal(plain.started[0].options.env.LUA_CPATH, '/mine');
 	for (const [answers, status, failed] of [
 		[[{ status: 3 }, { status: 0 }], 3, []],
+		[[{ status: 0 }, { status: 1 }], 1, []],
 		[[{ status: 0 }, { status: 4 }], 4, []],
 		[[{ status: 3 }, { status: 4 }], 3, []],
 		[[{ status: null }, { status: 0 }], 1, []],

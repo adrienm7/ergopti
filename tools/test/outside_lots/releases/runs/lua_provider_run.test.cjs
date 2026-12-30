@@ -167,13 +167,20 @@ linux('a green build lends the modules of the pinned source, once tested', async
 	});
 });
 
-linux('the time is looked at around each program', async () => {
-	await prepare({}, ({ started, asked }) => {
-		const before = started.map((phase) => phase.asked);
-		assert.ok(before[0] >= 4);
-		before.slice(1).forEach((count, index) => assert.ok(count - before[index] >= 4, String(index)));
-		assert.ok(asked - before.at(-1) >= 4);
-	});
+linux('the time is looked at around each program, and around each long reading', async () => {
+	const { started, asked } = await prepare();
+	const before = started.map((phase) => phase.asked);
+	const looks = before.map((count, index) => (before[index + 1] ?? asked) - count);
+	const [read, meson, compiled, tested, entries] = [
+		'ls-files',
+		'meson',
+		'compile',
+		'feature',
+		'entries'
+	].map((step) => looks[started.findIndex((phase) => stepOf(phase) === step)]);
+	// Two before a program and two after it, two more around what is read in between.
+	assert.deepEqual([read, meson, tested, entries], [8, 8, 6, 8]);
+	assert.deepEqual([looks[0], compiled, looks.at(-1)], [4, 4, 4]);
 });
 
 linux('a library that returns unions is told, and tested so', async () => {

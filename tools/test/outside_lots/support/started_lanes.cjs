@@ -11,7 +11,10 @@
 
 'use strict';
 
+const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
+
 const { ROOT, repo } = require('./native_run_world.cjs');
 
 const DRIVER = path.join(ROOT, repo('{ergoptia.linux}'));
@@ -37,4 +40,20 @@ function lane(name, answer, options = {}) {
 	return { status, ...world };
 }
 
-module.exports = { DRIVER, LUA_PATH, lane, tool };
+/** A case with a temporary folder, removed after it. */
+function inFolder(act) {
+	const folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ergopti-lanes-'));
+	try {
+		return act(folder);
+	} finally {
+		fs.rmSync(folder, { recursive: true, force: true });
+	}
+}
+
+module.exports = {
+	inFolder,
+	DRIVER,
+	LUA_PATH,
+	lane,
+	tool
+};

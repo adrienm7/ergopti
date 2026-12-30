@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { test } = require('node:test');
-const { ROOT, program, sha256, linux, repo } = require('../../support/native_run_world.cjs');
+const { ROOT, linux, pipe, program, repo, sha256 } = require('../../support/native_run_world.cjs');
 
 const TOOL = require.resolve('../../../linux-managed-http-evidence.cjs');
 const Evidence = require(TOOL);
@@ -438,6 +438,11 @@ linux('a tool and a library are read whole up to their bound', () => {
 		const text = JSON.stringify({ ...receipt, pins_sha256: 'x' });
 		const legacy = receipt.tools.legacy.sha256;
 		assert.throws(() => Evidence.readToolEnvironment(text, root, 'x', legacy), REFUSED);
+	});
+	withTools((world) => {
+		fs.rmSync(world.pinsFile);
+		pipe(world.pinsFile);
+		assert.throws(world.admit, REFUSED, 'the pins are a pipe');
 	});
 	// A folder of somebody else is refused, whenever it is looked at.
 	withTools((world) => {

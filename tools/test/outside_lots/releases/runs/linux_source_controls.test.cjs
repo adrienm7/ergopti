@@ -20,12 +20,14 @@ const path = require('node:path');
 const { test } = require('node:test');
 const {
 	ROOT,
+	atTheEnd,
 	inWorld,
-	movedPlaces,
-	program,
-	sha256,
 	linux,
-	repo
+	movedPlaces,
+	pipe,
+	program,
+	repo,
+	sha256
 } = require('../../support/native_run_world.cjs');
 const host = require('../../../../lib/host/git-bash.cjs');
 const { elsewhere } = require('../../support/updater_run_cases.cjs');
@@ -349,3 +351,28 @@ linux('the command ends as its run does', () => {
 linux('a shell named from here is no absolute one', () =>
 	refuses({ prepare: (world) => void (world.bash = path.relative(process.cwd(), world.bash)) }, 0)
 );
+
+linux('a pipe is no source, and a run that is over before it starts makes nothing', async () => {
+	const place = path.join(ROOT, INPUTS[0]);
+	await refuses(
+		{
+			prepare: ({ temporary, moved }) => void (moved[place] = pipe(path.join(temporary, 'pipe')))
+		},
+		0
+	);
+	const made = ({ temporary }) =>
+		fs.readdirSync(temporary).filter((name) => name.startsWith('ergopti-archive-source'));
+	await atTheEnd((late) => {
+		const { bigint } = process.hrtime;
+		process.hrtime.bigint = () => {
+			late(90000000000n);
+			return bigint();
+		};
+		return refuses({ act: (world) => assert.deepEqual(made(world), []) }, 0);
+	});
+	const { status } = await control(
+		{ prepare: ({ temporary }) => fs.chmodSync(temporary, 0o2700) },
+		(world) => assert.equal(fs.statSync(world.work()).mode & 0o7777, 0o700)
+	);
+	assert.equal(status, 0);
+});
