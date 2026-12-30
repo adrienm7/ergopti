@@ -99,7 +99,7 @@ final class LanguageFilesTests: XCTestCase {
 
 	private let checks = TestChecks()
 
-	private func file() throws -> Data { try Data(contentsOf: Fixtures.touchKeyboard("tests/common/unit/language_files.cases.json")) }
+	private func file() throws -> Data { try Data(contentsOf: Fixtures.out.appendingPathComponent("cases/language_files.cases.json")) }
 
 	private func cases() throws -> Cases {
 		let decoder = JSONDecoder()

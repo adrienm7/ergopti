@@ -43,8 +43,11 @@ const TOUCH = path.join(
 	'catalog',
 	'common'
 );
-/** The cases every phone keyboard answers. */
-const CASES = repoPaths.abs('packages', 'features', 'touch-keyboard', 'tests', 'android', 'unit');
+/** The cases every phone keyboard answers, the last ones the tools that publish the files of the languages too. */
+const CASES = [
+	['android', 'unit'],
+	['common', 'unit']
+].map((place) => repoPaths.abs('packages', 'features', 'touch-keyboard', 'tests', ...place));
 /** The layouts whose file of macOS the tests read. */
 const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
 /** What learned words and addresses do, on every system. */
@@ -450,7 +453,7 @@ function settings() {
 	fs.writeFileSync(path.join(RESOURCES, 'clipboard.json'), JSON.stringify(clipboard));
 	// The tests hold the colors and the rows of keys of the code to these.
 	fs.writeFileSync(path.join(OUT, 'shared.json'), JSON.stringify(FILES));
-	fs.cpSync(CASES, path.join(OUT, 'cases'), { recursive: true });
+	for (const cases of CASES) fs.cpSync(cases, path.join(OUT, 'cases'), { recursive: true });
 	for (const id of KEYLAYOUTS)
 		fs.copyFileSync(
 			repoPaths.abs('layouts.registry', id, `${id}.keylayout`),

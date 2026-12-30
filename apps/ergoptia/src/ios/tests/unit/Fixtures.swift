@@ -21,12 +21,6 @@ enum Fixtures {
 	/// The cases every system replays (the Android suites and the shared core read them too).
 	static let corpus = out.deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("_shared/tests/corpus")
 
-	/// A file of the data both phones share.
-	static func touchKeyboard(_ path: String) -> URL {
-		(0..<5).reduce(out) { folder, _ in folder.deletingLastPathComponent() }
-			.appendingPathComponent("packages/features/touch-keyboard").appendingPathComponent(path)
-	}
-
 	static func text(_ path: String) throws -> String {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
 	}
