@@ -21,7 +21,7 @@ struct HomeView: View {
 			.pageFrame()
 			.searchable(text: $asked, prompt: Texts.Finder.search)
 			.navigationTitle(Bundle.appName)
-			#if DEBUG
+			#if DEBUG || MEASURED
 				// The simulator job opens the keyboard so, without the tests.
 				.onAppear { isTrying = ProcessInfo.processInfo.arguments.contains("-tries") }
 			#endif

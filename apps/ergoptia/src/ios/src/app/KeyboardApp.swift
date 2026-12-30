@@ -83,7 +83,7 @@ final class AppModel: ObservableObject {
 				settings.start(catalog, phone: Locale.preferredLanguages)
 				try Store.save(settings)
 			}
-			#if DEBUG
+			#if DEBUG || MEASURED
 				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
 				try Store.save(settings)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
@@ -106,7 +106,7 @@ final class AppModel: ObservableObject {
 		do { (scores, layouts) = (try Store.scores(), try Store.layouts()) } catch { problem = "Dispositions non lues : \(error.localizedDescription)" }
 	}
 
-	#if DEBUG
+	#if DEBUG || MEASURED
 		/// The settings a test asks for, « -settings » and what a file of settings holds; nil without it.
 		/// They replace those of before as an import does, so that what a test chose over the keys ends with it.
 		private static func asked(by arguments: [String], _ catalog: SettingsCatalog) throws -> Settings? {
