@@ -108,7 +108,10 @@
 			"name": "lua-sources",
 			"globs": ["**/*.lua", "apps/ergoptia/src/_shared/keyboard/engine/chord/vectors.json"],
 			"except": [
+				"**/_shared/dictionary/engine/charset.lua",
+				"**/_shared/dictionary/engine/learned_host.lua",
 				"**/_shared/dictionary/engine/words/**/*.lua",
+				"**/_shared/dictionary/engine/written.lua",
 				"**/_shared/core/lifecycle/engine/compat/utf8.lua",
 				"**/_shared/core/text/engine/json.lua",
 				"**/_shared/core/text/engine/number_policy.lua",

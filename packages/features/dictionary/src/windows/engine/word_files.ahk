@@ -185,9 +185,9 @@ class WordFiles {
 		} else {
 			; Without a network there is nothing to fix, and a failure already told is not told at each retry.
 			Told := this.Refused.Get(Offer.Code, "") == Why
-			Log := Told ? LoggerDebug : Offline ? LoggerInfo : LoggerError
+			Tell := Told ? LoggerDebug : Offline ? LoggerInfo : LoggerError
 			this.Refused[Offer.Code] := Why
-			Log("Dictionary", "The words of {1} were not downloaded: {2}.", Offer.Code, Why)
+			Tell("Dictionary", "The words of {1} were not downloaded: {2}.", Offer.Code, Why)
 			this._Retry()
 		}
 		this.Running := 0
