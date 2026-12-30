@@ -165,7 +165,7 @@ test('the site lot runs its harness on every source the site loads', async () =>
 	assert.deepEqual(await checked(name, { SITE_MUTATION_TESTS: undefined }), {
 		...COMMAND,
 		commandRunner: { command: runner },
-		mutate: [`${site}/**/*.js`, `${site}/**/*.svelte`, `!${site}/lib/icons/icomoon/demo-files/**`],
+		mutate: [`${site}/**/*.js`, `${site}/**/*.svelte`],
 		reporters: ['html', 'json', 'clear-text', 'progress'],
 		htmlReporter: { fileName: 'reports/mutation/svelte-site.html' },
 		jsonReporter: { fileName: 'reports/mutation/svelte-site.json' },
