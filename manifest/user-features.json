@@ -80,6 +80,11 @@
 			"en": "Not on Windows yet.",
 			"fr": "Pas encore sur Windows."
 		},
+		"windows_names_late": {
+			"state": "impossible",
+			"en": "Windows names the keyboard too late: once the key is delivered, what it does can no longer change.",
+			"fr": "Windows nomme le clavier trop tard : une fois la touche transmise, ce qu’elle fait ne peut plus changer."
+		},
 		"android_only": {
 			"state": "absent",
 			"en": "Only in the Android keyboard for now.",

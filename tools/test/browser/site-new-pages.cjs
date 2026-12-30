@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const repoPaths = require('../../lib/repo-paths.cjs');
+const { exerciseSearch } = require('./site-search.cjs');
 const products = require('../../lib/product/products.cjs');
 const drawings = require('./site-drawings.cjs');
 const smoke = require('./site-artifact-smoke.playwright.cjs');
@@ -29,16 +30,13 @@ const ROUTE = Object.freeze(
 // The new pages' header, by the names of the site's navigation.js, and
 // the sections of the two product pages, in order. Their words come from the catalogue.
 const NEW_HEADER = Object.freeze([
-	['layout', ROUTE.layout],
 	['app', ROUTE.app],
+	['layout', ROUTE.layout],
 	['lab', ROUTE.lab],
 	['learn', '/learn'],
-	['compare', '/compare'],
-	['search', '/search']
+	['compare', '/compare']
 ]);
 const HOME_CARDS = Object.freeze([
-	['layout', ROUTE.layout],
-	['app', ROUTE.app],
 	['lab', ROUTE.lab],
 	['trainer', `${ROUTE.lab}/${products.name('trainer', 'route')}`]
 ]);
@@ -64,8 +62,8 @@ const APP_PAGES = Object.freeze([
 	'/settings',
 	'/help'
 ]);
-// The new pages this check visits: the home page and those of the header.
-const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route)];
+// The new pages this check visits: the home page, those of the header and the search.
+const NEW_PAGES = ['/', ...NEW_HEADER.map(([, route]) => route), '/search'];
 // New pages checked for motion, and how long each is watched.
 const STILL_ROUTES = Object.freeze(['/', ROUTE.layout, ROUTE.app, '/learn']);
 /** The scripts of every new page: the kept look before the first paint, then the settings. */
@@ -74,7 +72,7 @@ const FRAME_SCRIPTS = Object.freeze(['inline', 'site.js']);
 const COUNTER_SCRIPTS = Object.freeze(['statistics.js']);
 /** The pages of the header that have a script of their own. */
 const PAGE_SCRIPTS = Object.freeze({
-	'/': ['find.js'],
+	'/': ['find.js', 'taphold.js', 'board.js'],
 	'/search': ['search.js'],
 	[ROUTE.layout]: ['board.js'],
 	[ROUTE.lab]: ['lab.js'],
@@ -192,7 +190,7 @@ async function homeCards(page, origin, basePath, t) {
 			name: t(`products.${id}`),
 			href: origin + basePath + route
 		})),
-		'Home presents the four tools in order'
+		'Home presents the two tools of the site in order'
 	);
 	return rows.map((row) => row.box);
 }
@@ -213,17 +211,14 @@ async function expectDrawnLayout(page) {
 		assert.ok(drawn.includes(text), `The board shows « ${text} » of the layout's file`);
 }
 
-/** Home: the title, the board drawn from the layout's file and the four tools. */
+/** Home: the title, the board drawn from the layout's file and the two tools of the site. */
 async function exerciseHome(page, origin, basePath) {
 	const t = await siteWords();
 	await expectNewPage(page, origin, basePath, t, '/', PAGE_SCRIPTS['/']);
 	assert.equal(await page.locator('h1').textContent(), t('home.hero.title'));
 	await expectDrawnLayout(page);
 	const boxes = await homeCards(page, origin, basePath, t);
-	assert.ok(
-		boxes[0].y === boxes[1].y && boxes[2].y === boxes[3].y && boxes[2].y > boxes[0].y,
-		'Desktop shows the four tools two by two'
-	);
+	assert.equal(boxes[0].y, boxes[1].y, 'Desktop shows the two tools side by side');
 }
 
 /** A name in the first column of a table is broken between words or after a hyphen only. */
@@ -278,19 +273,7 @@ async function exerciseNewPages(page, origin, basePath) {
 	const light = await ground();
 	await page.locator('.themes label', { hasText: t('site.footer.theme_dark') }).click();
 	assert.notEqual(await ground(), light, 'The dark choice repaints the page');
-	// The search answers from its index and keeps the query in the address.
-	await visit(page, origin, basePath, '/search');
-	await page.locator('#query').fill('kanata');
-	await page.locator('search ol a').first().waitFor({ state: 'visible' });
-	assert.match(await page.locator('search [role=status]').textContent(), /\d/);
-	assert.equal(new URL(page.url()).searchParams.get('q'), 'kanata');
-	const found = await page
-		.locator('search ol a')
-		.first()
-		.evaluate((link) => link.href);
-	assert.ok(found.startsWith(origin + basePath + '/'), 'A result stays in this site: ' + found);
-	const answer = await page.request.get(found);
-	assert.ok(answer.ok(), 'The first result opens: ' + found);
+	await exerciseSearch(page, origin, basePath, visit);
 }
 
 /** The playground loads its live part on demand, types through the drawn layout and lets the focus go. */

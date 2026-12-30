@@ -43,6 +43,8 @@
 	"board": {
 		"layer": "Afficher",
 		"failed": "Cette couche n’a pas pu être chargée. Il faut vérifier la connexion, puis la choisir à nouveau.",
+		"press_failed": "Cette couche n’a pas pu être chargée. Il faut vérifier la connexion, puis appuyer à nouveau sur la touche.",
+		"press": "Touches à presser",
 		"groups": {
 			"keys": "Touches",
 			"dead": "Touches mortes",
@@ -52,7 +54,7 @@
 		"layers": {
 			"base": {
 				"name": "La touche seule",
-				"caption": "Chaque touche seule, sans rien maintenir. Une touche hachurée est une touche morte : elle attend la lettre suivante."
+				"caption": "Chaque touche seule, sans rien maintenir. Une touche rayée est une touche morte : elle attend la lettre suivante."
 			},
 			"shift": {
 				"name": "Maj",
@@ -70,9 +72,25 @@
 				"name": "Verr. Maj",
 				"caption": "Ce que donne chaque touche quand le verrouillage des majuscules est actif."
 			},
+			"caps-shift": {
+				"name": "Verr. Maj + Maj",
+				"caption": "Ce que donne chaque touche quand le verrouillage des majuscules est actif et que Maj est maintenue."
+			},
+			"caps-option": {
+				"name": "Verr. Maj + AltGr",
+				"caption": "Ce que donne chaque touche quand le verrouillage des majuscules est actif et que AltGr (Option sur Mac) est maintenue."
+			},
+			"caps-shift-option": {
+				"name": "Verr. Maj + AltGr + Maj",
+				"caption": "Ce que donne chaque touche quand le verrouillage des majuscules est actif et que AltGr (Option sur Mac) et Maj sont maintenues."
+			},
+			"command": {
+				"name": "Ctrl ou ⌘",
+				"caption": "La lettre de chaque raccourci quand Ctrl (Commande sur Mac) est maintenue."
+			},
 			"all": {
 				"name": "Tout sur un dessin",
-				"caption": "En bas à gauche : la touche seule. En haut à gauche : Maj. En bas à droite : AltGr (Option sur Mac). En haut à droite : les deux. Une partie hachurée est une touche morte : elle attend la lettre suivante."
+				"caption": "En bas à gauche : la touche seule. En haut à gauche : Maj. En bas à droite : AltGr (Option sur Mac). En haut à droite : les deux. Une partie rayée est une touche morte : elle attend la lettre suivante."
 			},
 			"frequency": {
 				"name": "Les touches les plus utilisées",
@@ -80,6 +98,11 @@
 			}
 		},
 		"dead_caption": "Touche morte « {name} » : ce que donne chaque touche après elle, seule en bas et avec Maj en haut. Une touche entourée la déclenche. Une touche en pointillés ne donne rien.",
+		"dead_key": "Touche morte « {name} »",
+		"after": {
+			"base": "Touche morte « {name} » : ce que donne chaque touche après elle. La même touche revient en arrière. Une touche en pointillés ne donne rien.",
+			"shift": "Touche morte « {name} » : ce que donne chaque touche après elle, avec Maj maintenue. Une touche en pointillés ne donne rien."
+		},
 		"roll_caption": {
 			"pair": "{letters} : deux doigts voisins de la même main, dans un seul mouvement. C’est {share} des paires de lettres du français.",
 			"triple": "{letters} : trois doigts voisins de la même main, dans un seul mouvement. C’est {share} des suites de trois lettres du français."
@@ -156,7 +179,8 @@
 		"windows": "Windows",
 		"macos": "macOS",
 		"linux": "Linux",
-		"android": "Android"
+		"android": "Android",
+		"ios": "iOS"
 	},
 	"nav": {
 		"label": "Principal",
@@ -175,33 +199,22 @@
 		"download": "Télécharger",
 		"search": "Rechercher",
 		"playground": "Essai en ligne",
-		"docs": "Documentation"
+		"docs": "Documentation",
+		"phone": "Clavier de téléphone"
 	},
 	"home": {
-		"title": "{@layout} : disposition de clavier ergonomique pour le français",
-		"description": "{@layout} est une disposition de clavier gratuite pour le français, l’anglais et le code. {@app} y ajoute abréviations, touches tap-hold et prédictions par IA.",
+		"title": "{@app} : gagner du temps au clavier, sur ordinateur et Android",
+		"description": "{@app} complète les mots, corrige les fautes et lance des actions en quelques touches. Application gratuite, sur ordinateur et Android, avec tous les claviers.",
 		"hero": {
-			"title": "Les doigts au repos.",
-			"lead": "Une disposition de clavier gratuite pour le français, l’anglais et le code, et une application qui accélère toutes les dispositions.",
-			"layout": "Voir la disposition",
-			"board": "Les lettres d’{@layout} sur un clavier ISO",
-			"caption": "{@layout} {version}. Les lettres les plus fréquentes sont sous les doigts au repos."
+			"title": "Écrire comme par magie.",
+			"magic": "magie",
+			"lead": "{@app} est une application gratuite. Elle écrit des phrases entières à partir de quelques lettres, corrige les fautes et lance des actions depuis le clavier. Sur ordinateur et sur Android, avec n’importe quelle disposition.",
+			"app": "Voir ce qu’elle fait"
 		},
 		"tools": {
-			"title": {
-				"one": "Un outil. Un projet.",
-				"other": "{Words} outils. Un projet."
-			},
-			"lead": "Chacun fonctionne seul.",
-			"layout": {
-				"kind": "La disposition",
-				"text": "Lettres fréquentes sur la rangée de repos, accents français à portée, symboles de code rangés par famille.",
-				"link": "Découvrir {@layout}"
-			},
-			"app": {
-				"kind": "L’application",
-				"link": "Découvrir {@app}"
-			},
+			"kicker": "Sur ce site",
+			"title": "Essayer sans rien installer.",
+			"lead": "Deux outils gratuits, dans le navigateur.",
 			"lab": {
 				"kind": "L’atelier",
 				"link": "Ouvrir {@lab}"
@@ -209,18 +222,11 @@
 			"trainer": {
 				"kind": "L’entraînement",
 				"link": "S’entraîner avec {@trainer}"
-			},
-			"kicker": "Le projet"
+			}
 		},
 		"measure": {
-			"title": "Mesuré, pas promis.",
-			"lead": "Toutes les dispositions notées sur le même texte. QWERTY vaut 100, plus haut est mieux.",
 			"french": "Français",
-			"corpus": "Un million de phrases de Wikipédia",
-			"honest": "{other} fait mieux qu’{@layout} en français sur un point : {theirs} % des paires de lettres y sont tapées par un seul doigt, contre {ours} %. La note pèse {metrics} mesures, et nous avons choisi les poids.",
-			"link": "Comment nous notons une disposition",
-			"kicker": "La disposition",
-			"all": "Toutes les mesures, en français et en anglais"
+			"corpus": "Un million de phrases de Wikipédia"
 		},
 		"learn": {
 			"title": "Comprendre son clavier.",
@@ -230,7 +236,7 @@
 		},
 		"expansion": {
 			"kicker": "Abréviations",
-			"title": "Taper moins. Écrire autant.",
+			"title": "Chercher un mot, voir son abréviation.",
 			"lead": "Un aperçu de ce que contient {@app}.",
 			"link": "Les {count} entrées"
 		},
@@ -247,8 +253,8 @@
 			"title": "Ce qui n’existe pas.",
 			"items": {
 				"phone": {
-					"title": "Pas encore de version pour iOS",
-					"text": "{@app} fonctionne sur Windows, macOS, Linux et Android. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
+					"title": "Un clavier terminé pour iOS",
+					"text": "{@app} fonctionne sur Windows, macOS, Linux et Android. Le clavier pour iOS n’est qu’une toute première version, jamais encore essayée sur un vrai appareil."
 				},
 				"cloud": {
 					"title": "Ni compte, ni nuage",
@@ -263,6 +269,26 @@
 					"text": "Les développeurs utilisent les nôtres depuis le dépôt."
 				}
 			}
+		},
+		"computer": {
+			"kicker": "Sur ordinateur",
+			"title": "Du temps gagné, toute la journée.",
+			"lead": "Dans tous les programmes, sur Windows, macOS et Linux. Chaque fonction s’active ou se coupe à part.",
+			"link": "Toutes les fonctions"
+		},
+		"phone": {
+			"kicker": "Sur téléphone",
+			"title": "Le même confort, au bout des pouces.",
+			"lead": "Un clavier tactile pour Android{stage}. Les mots proposés, les abréviations et les textes copiés restent à portée."
+		},
+		"layout": {
+			"kicker": "La disposition",
+			"title": "Changer aussi la place des lettres.",
+			"lead": "{@app} fonctionne avec toutes les dispositions. {@layout} est la nôtre, gratuite et facultative : pour le français, l’anglais et le code.",
+			"board": "Les lettres d’{@layout} sur un clavier ISO",
+			"caption": "{@layout} {version}. Les lettres les plus fréquentes sont sous les doigts au repos.",
+			"link": "Découvrir {@layout}",
+			"compare": "Comparer les dispositions"
 		}
 	},
 	"app": {
@@ -339,7 +365,7 @@
 			"link": "Ce que l’application et ce site font des données"
 		},
 		"download": {
-			"title": "Windows, macOS, Linux, Android.",
+			"title": "Windows, macOS, Linux, Android, iOS.",
 			"lead": "Sur Windows et macOS, aucun droit d’administrateur n’est nécessaire.",
 			"windows": {
 				"detail": "Un seul programme, sans installateur.",
@@ -358,6 +384,7 @@
 				"action": "Choisir une distribution",
 				"note": "Pour les processeurs Intel et AMD, sur X11 et Wayland."
 			},
+			"offline": "Avec toutes les langues",
 			"android": {
 				"detail": "Un clavier tactile, dans un fichier APK.",
 				"action": "Télécharger pour Android{stage}",
@@ -371,7 +398,15 @@
 				"other": "{count} différences avec les autres systèmes"
 			},
 			"all": "Tous les fichiers et toutes les versions",
-			"kicker": "Télécharger"
+			"kicker": "Télécharger",
+			"ios": {
+				"detail": "Un clavier tactile, dans un fichier IPA.",
+				"action": "Télécharger pour iOS",
+				"missing": "Pas encore de fichier : il vient avec la version 2.0",
+				"unknown": "Voir les fichiers publiés",
+				"note": "Pour iOS 16 et suivants. L’application n’est pas sur l’App Store : elle s’installe avec un outil gratuit.",
+				"steps": "Étape par étape"
+			}
 		},
 		"subnav": {
 			"label": "{@app}"
@@ -406,7 +441,6 @@
 	"learn": {
 		"name": "Apprendre",
 		"contents": "Dans cet article",
-		"reviewed": "Vérifié dans ses sources le",
 		"reading": {
 			"one": "{count} minute de lecture",
 			"other": "{count} minutes de lecture"
@@ -421,32 +455,25 @@
 			"next": "trad. {count}",
 			"back": "Retour à la citation {count}"
 		},
-		"accessed": "lu le {date}",
 		"pending": "valeur à venir",
 		"table": "Tableau {count}",
 		"title": "Apprendre : dispositions de clavier, frappe et abréviations",
-		"description": "Des réponses simples sur les dispositions de clavier, l’ergonomie de la frappe et les abréviations, vérifiées dans leurs sources, avec un glossaire.",
+		"description": "Des réponses simples sur les dispositions de clavier, l’ergonomie de la frappe et les abréviations, classées par sujet, avec leurs sources et un glossaire.",
 		"heading": "Comprendre son clavier.",
-		"lead": "Des réponses simples sur les dispositions, la frappe et les abréviations. Chaque page cite ses sources et le jour où nous les avons vérifiées.",
-		"articles": "Pour commencer.",
-		"posts": "Mesuré, puis écrit.",
+		"lead": "Des réponses simples sur les dispositions, la frappe et les abréviations. Chaque page cite ses sources.",
+		"subjects": "Sujets",
 		"glossary": "Glossaire",
-		"blog": "Blog",
-		"all_posts": "Tous les billets",
 		"all_terms": {
 			"one": "{count} mot expliqué",
 			"other": "{count} mots expliqués"
 		},
 		"glossary_lead": "Chacun commence par une phrase simple.",
-		"blog_title": "Blog : les dispositions de clavier, mesurées et comparées",
-		"blog_description": "Des billets sur la recherche, les mesures et les choix derrière {@layout}, datés d’après l’historique du projet et vérifiés dans leurs sources.",
-		"blog_lead": "Comment nous mesurons les dispositions, ce que disent vraiment les études, et pourquoi {@layout} est ainsi.",
-		"published": "Publié le",
 		"aliases": "Autres noms : {names}",
 		"term_title": "{term} : définition",
 		"category": {
 			"metrics": "Mesures",
 			"input": "De la touche à l’ordinateur",
+			"ergopti": "{@layout}",
 			"layouts": "Dispositions",
 			"operating-systems": "Systèmes d’exploitation",
 			"hardware": "Claviers",
@@ -454,9 +481,33 @@
 			"ergonomics": "Confort",
 			"text-expansion": "Abréviations"
 		},
-		"start": {
-			"kicker": "Articles",
-			"lead": "Les questions que tout le monde pose d’abord."
+		"documents": {
+			"kicker": "Documents",
+			"title": "À lire ou à imprimer.",
+			"lead": "Deux guides écrits par d’autres, puis nos notes du temps où la disposition se dessinait.",
+			"facts": "PDF, {size}, en {language}",
+			"languages": {
+				"en": "anglais",
+				"fr": "français"
+			},
+			"items": {
+				"layouts_guide": {
+					"title": "Keyboard layouts doc, deuxième édition",
+					"text": "Le guide de la communauté, par Ec0vid : comment juger une disposition, ce que dit chaque mesure, et des dizaines de dispositions côte à côte."
+				},
+				"best_layout": {
+					"title": "The search for the world’s best keyboard layout",
+					"text": "Un article de Paul Guerin, 2020 : QWERTY, Dvorak, Colemak et Carpalx, comparés selon la place des lettres fréquentes."
+				},
+				"optim7_notes": {
+					"title": "Notes sur Optim7",
+					"text": "Nos notes de travail sur cette disposition française : typographie, touche « qu », touches mortes et symboles."
+				},
+				"advantage360_notes": {
+					"title": "Idées pour le Kinesis Advantage360",
+					"text": "Nos notes de travail sur un clavier en deux parties : touches des pouces, modificateurs sous les doigts et couches."
+				}
+			}
 		},
 		"glossary_title": "Chaque mot, expliqué.",
 		"figures": {
@@ -665,10 +716,16 @@
 			},
 			"board": {
 				"label": "{layout}, ses rangées de lettres de haut en bas : {rows}",
+				"pressed": "Disposition {layout}, sur un clavier européen.",
 				"iso": "Disposition {layout}, chaque touche frappée seule, sur un clavier européen.",
 				"ansi": "Disposition {layout}, chaque touche frappée seule, sur un clavier américain."
 			}
 		}
+	},
+	"moved": {
+		"title": "Page déplacée",
+		"text": "Cette page a déménagé :",
+		"link": "aller à sa nouvelle adresse"
 	},
 	"layout": {
 		"title": "{@layout} : la disposition pour le français, l’anglais et le code",
@@ -802,14 +859,11 @@
 			"description": "{@layout}, bépo, Optimot, Ergo-L, Colemak-DH, Dvorak, QWERTY et AZERTY mesurés par le même analyseur, sur les mêmes textes français et anglais.",
 			"heading": "Les dispositions, sur le même texte.",
 			"lead": "Chaque nombre est calculé depuis les fichiers des dispositions, par notre analyseur.",
-			"caption": "{corpus}, {language}",
 			"score": "Note (QWERTY = 100)",
 			"layout": "Disposition",
-			"best": "meilleure",
 			"method": "Texte : {title}, licence {licence}.",
 			"how": "Comment nous notons une disposition",
 			"facts": "Ce que chacune fait mieux.",
-			"first": "Première version en {year}",
 			"corpora": {
 				"fr_wikipedia_1m": "Wikipédia, 1 000 000 de phrases (comptages)",
 				"en_wikipedia_1m": "Wikipédia, 1 000 000 de phrases (comptages)"
@@ -884,7 +938,7 @@
 				"title": "Lequel pour quel usage.",
 				"lead": "Le premier est le nôtre. Les autres suivent l’ordre alphabétique."
 			},
-			"table_lead": "Un tiret signifie que nous n’avons pas trouvé la réponse, pas que la fonction manque.",
+			"table_lead": "Un tiret signifie que nous n’avons pas trouvé la réponse, pas que la fonction manque. Notre ligne vient de la liste de ce que fait notre outil sur chaque système.",
 			"each": {
 				"kicker": "Un par un",
 				"title": "Forces et faiblesses.",
@@ -924,7 +978,10 @@
 			"unknown": "Non trouvé",
 			"kicker": "Côte à côte",
 			"title": "Qui a quoi.",
-			"lead": "Un tiret signifie que nous n’avons pas trouvé la réponse sur les pages du projet, pas que la fonction manque."
+			"lead": "Un tiret signifie que nous n’avons pas trouvé la réponse sur les pages du projet, pas que la fonction manque. Notre ligne vient de la liste de ce que fait notre outil sur chaque système.",
+			"why": "{feature} : en partie, pourquoi ?",
+			"not_on": "Pas disponible sur {systems}.",
+			"not_on_yet": "Pas encore disponible sur {systems}."
 		},
 		"read_on": "Lu le {date}",
 		"undated": "sans numéro de version",
@@ -932,7 +989,6 @@
 		"better": "Ce qu’elle fait mieux",
 		"differ": "Nos différences",
 		"source": "Sources",
-		"website": "Site",
 		"features": {
 			"key_remapping": "Remappe les touches",
 			"layers": "Couches",
@@ -943,6 +999,10 @@
 			"text_expansion": "Abréviations",
 			"gui_configuration": "Fenêtre de réglages",
 			"keyboard_layout_install": "Installe des dispositions",
+			"autocorrection": "Corrige les fautes",
+			"typing_statistics": "Statistiques de frappe",
+			"clipboard_history": "Historique du presse-papiers",
+			"touchpad_gestures": "Gestes",
 			"ai_features": "IA",
 			"custom_layouts": "Dispositions personnelles",
 			"french_language": "Français",
@@ -973,7 +1033,8 @@
 			"fill_in_forms": "Formulaires",
 			"scripts": "Scripts",
 			"case_propagation": "Suit les majuscules",
-			"sync": "Synchronisation"
+			"sync": "Synchronisation",
+			"open_source": "Code ouvert"
 		},
 		"os": {
 			"windows": "Windows",
@@ -1167,7 +1228,6 @@
 		"package": {
 			"title": "{name} : référence",
 			"install": "Pas encore publié sur npm",
-			"where": "Où changer quoi",
 			"from_code": "Cette référence est tirée des commentaires du code, qui sont en anglais.",
 			"from_commits": "Ce journal est tiré des commits, qui sont en anglais.",
 			"reference": "Référence",
@@ -1283,9 +1343,10 @@
 			"arm": "Voir {@app} pour Linux",
 			"android": "Voir {@app} pour Android{stage}",
 			"phone": "Voir {@app} pour ordinateur",
-			"send": "M’envoyer le lien par e-mail"
+			"send": "M’envoyer le lien par e-mail",
+			"ios": "Voir {@app} pour iOS"
 		},
-		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, et sur Android. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant.",
+		"phone": "{@app} fonctionne sur les ordinateurs Windows, macOS et Linux, et sur Android. Pour iOS, une toute première version arrive à partir de la version 2.0.",
 		"systems": {
 			"others": "Les autres systèmes",
 			"layout": "Seulement la disposition {@layout}",
@@ -1395,6 +1456,31 @@
 					"remove": {
 						"title": "Le retirer",
 						"text": "Une fois un autre clavier choisi, l’application se désinstalle comme les autres."
+					}
+				}
+			},
+			"ios": {
+				"title": "{@app} pour iOS : le clavier et son installation",
+				"description": "Le clavier {@app} pour iOS : où en est la première version, comment l’installer sans l’App Store avec un outil gratuit, et ce qu’il faut refaire chaque semaine.",
+				"heading": "{@app} pour iOS.",
+				"lead": "Un clavier tactile pour iOS 16 et les versions suivantes. C’est une toute première version, jamais encore essayée sur un vrai appareil.",
+				"steps": [
+					"Installer SideStore sur l’appareil. Cet outil gratuit demande un ordinateur, une seule fois, et un compte Apple gratuit.",
+					"Télécharger le fichier IPA et l’ouvrir avec SideStore, qui le signe avec un compte Apple personnel. Garder les extensions s’il propose de les retirer : le clavier en est une.",
+					"Dans Réglages, Général, Clavier, Claviers, ajouter {@app}."
+				],
+				"after": {
+					"first": {
+						"title": "Le premier démarrage",
+						"text": "Les autres claviers restent en place. La touche en forme de globe passe de l’un à l’autre."
+					},
+					"update": {
+						"title": "Chaque semaine",
+						"text": "Avec un compte Apple gratuit, l’application fonctionne sept jours. SideStore la prolonge ensuite, sans ordinateur."
+					},
+					"remove": {
+						"title": "Le retirer",
+						"text": "L’application s’efface comme les autres, et le clavier part avec elle."
 					}
 				}
 			}
@@ -1531,6 +1617,18 @@
 				"missing_android": {
 					"question": "Le clavier n’apparaît pas",
 					"answer": "Le plus simple est de rouvrir {@app} et d’appuyer de nouveau sur ses deux boutons, dans l’ordre : activer le clavier ne suffit pas, il faut aussi le choisir."
+				},
+				"week_ios": {
+					"question": "L’application ne s’ouvre plus après une semaine",
+					"answer": "Apple limite à sept jours les applications installées avec un compte gratuit. Il suffit de la prolonger dans SideStore. AltStore et Sideloadly le font aussi, mais ils demandent un ordinateur à chaque fois."
+				},
+				"missing_ios": {
+					"question": "Le clavier n’est pas dans la liste",
+					"answer": "Ses extensions ont sans doute été retirées pendant l’installation. Il faut installer de nouveau le fichier, en les gardant."
+				},
+				"limit_ios": {
+					"question": "Apple refuse une application de plus",
+					"answer": "Un compte Apple gratuit permet trois applications de ce type par appareil, et SideStore en est une. Il faut en retirer une autre."
 				}
 			}
 		},
@@ -1592,6 +1690,7 @@
 		"heading": "Rechercher",
 		"label": "Mots à chercher",
 		"submit": "Rechercher",
+		"close": "Fermer",
 		"more": "Plus de résultats",
 		"none": "Aucune page trouvée. Un autre mot donnera peut-être un résultat.",
 		"one": "1 page trouvée.",
@@ -2127,6 +2226,10 @@
 		"heading": "La même disposition, sur le téléphone.",
 		"lead": "{@app} pour Android est un clavier tactile. Il écrit avec la disposition habituelle, développe les abréviations et corrige les fautes de frappe, sur le téléphone même.",
 		"pictures": {
+			"common": {
+				"alt": "Le clavier avec la disposition AZERTY. Sa barre montre une étoile et le mot « bonjour ».",
+				"caption": "Après « bjr », la touche ★ écrit « bonjour »."
+			},
 			"star": {
 				"alt": "Le clavier {@layout} sur un téléphone. Sa barre montre une étoile et le mot « bonjour ».",
 				"caption": "Après « bjr », la touche ★ écrit « bonjour »."
@@ -2391,7 +2494,7 @@
 				},
 				"iphone": {
 					"question": "Existe-t-il une version pour iOS ?",
-					"answer": "Pas encore. Le clavier pour iOS est en cours d’écriture : il n’y a rien à télécharger pour l’instant."
+					"answer": "Oui, une toute première version. Chaque version publiée contient son fichier à partir de la 2.0. La page de téléchargement pour iOS le propose dès qu’il est là, et explique comment l’installer."
 				},
 				"price": {
 					"question": "Combien coûte-t-il ?",

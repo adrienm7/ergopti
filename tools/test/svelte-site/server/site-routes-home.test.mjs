@@ -24,7 +24,13 @@ const features = {
 		ids.map((id) => ({ id, summary: `${id} on ${system} in ${lang}.` }))
 };
 /** The features each page shows, in place of the site's own choice. */
-const shown = { home: { app: ['a', 'b'], lab: ['c'] }, app: ['d'] };
+const shown = {
+	home: { computer: ['a'], phone: ['b'], tools: { lab: ['c', 'e'] } },
+	app: ['d']
+};
+const product = {
+	'#manifest/products.json': { default: { products: { app: { current: { slug: 'tool' } } } } }
+};
 const families = { hotstringFamilies: () => [{ count: 4 }, { count: 6 }] };
 const figures = { figures: 'figures' };
 const downloads = {
@@ -45,26 +51,32 @@ const software = (lang, path, name, description, systems = 'Windows, macOS, Linu
 	}
 });
 
-test('the home page shows our layout, its ranking and three articles', async () => {
+test('the home page shows the app on both kinds of device, our layout and three articles', async () => {
 	const { load } = await loadRoute(`${PAGES}/+page.server.js`, {
+		...product,
 		'../../../content/data/catalog/app_figures.json': figures,
 		'../../../content/data/catalog/shown_features.json': shown,
 		'#lib/server/features.server.js': features,
 		'#lib/server/data.server.js': {
-			betterOn: calls('betterOn'),
-			board: calls('board'),
 			content,
-			homeRow: () => 'row',
-			hotstring: calls('hotstring'),
+			hotstring: (trigger) => `typed ${trigger}`,
+			layerBoard: calls('layerBoard'),
 			layoutVersion: '9',
-			ranking: calls('ranking')
+			ranking: calls('ranking'),
+			requiredValue: (key) => `value of ${key}`
 		},
+		'#lib/server/phone-pictures.server.js': { phonePictures: calls('pictures') },
+		'#lib/server/board-layers.server.js': { pressedKeys: calls('pressedKeys') },
 		'#lib/server/downloads.server.js': downloads,
 		'#lib/server/hotstring-catalogue.server.js': families,
 		'#lib/server/learn.server.js': { card: calls('card') },
-		'#lib/js/shareImage.js': { shareImage: { path: '/i.png', alt: 'alt' } }
+		'#lib/js/shareImage.js': {
+			shareImages: {
+				en: { path: '/en.png', alt: 'en alt' },
+				fr: { path: '/fr.png', alt: 'fr alt' }
+			}
+		}
 	});
-	const image = { path: '/i.png', alt: 'alt' };
 	for (const [lang, written] of [
 		['fr', 'fr'],
 		[undefined, 'en']
@@ -72,21 +84,21 @@ test('the home page shows our layout, its ranking and three articles', async () 
 		assert.deepEqual(load({ params: { lang } }), {
 			head: {
 				...headOf(lang, '/', 'home'),
-				image: '/i.png',
-				imageAlt: 'alt',
-				imageSize: image
+				image: `/${written}.png`,
+				imageAlt: `${written} alt`,
+				imageSize: { path: `/${written}.png`, alt: `${written} alt` }
 			},
-			svg: ['board', { single: 'base' }],
+			svg: ['layerBoard', 'base'],
+			pressed: ['pressedKeys', lang],
 			version: '9',
 			main: ['main', lang],
-			homeRow: 'row',
-			tools: {
-				app: `a on windows in ${lang}. b on windows in ${lang}.`,
-				lab: `c on windows in ${lang}.`
-			},
-			expansion: ['hotstring', `${lang}:app.expansion.shown:1`],
+			expansions: [1, 2].map((at) => `typed ${lang}:app.expansion.shown:${at}`),
+			computer: [{ id: 'a', summary: `a on windows in ${lang}.` }],
+			phone: [{ id: 'b', summary: `b on android in ${lang}.` }],
+			pictures: ['pictures', ['common', 'accents', 'drawn']],
+			threshold: 'value of tap_hold.tool.default_activation_ms',
+			tools: { lab: `c on windows in ${lang}. e on windows in ${lang}.` },
 			french: ['ranking', FRENCH, RANKED, lang],
-			sfb: ['betterOn', FRENCH, 'sfb', RANKED],
 			entries: 10,
 			counts: { hotstrings: 1, settings: 2, languages: 3 },
 			figures: 'figures',
@@ -107,9 +119,7 @@ test('the app page counts what it does and names each system', async () => {
 		[importOf(`${PAGES}/${APP_ROUTE}/+page.server.js`, 'content/data/catalog/shown_features.json')]:
 			shown,
 		'#lib/server/features.server.js': features,
-		'#manifest/products.json': {
-			default: { products: { app: { current: { slug: 'tool' } } } }
-		},
+		...product,
 		'#lib/server/data.server.js': {
 			content,
 			hotstring: (trigger) => `typed ${trigger}`,

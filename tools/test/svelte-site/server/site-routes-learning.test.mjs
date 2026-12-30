@@ -26,7 +26,6 @@ const reading = {
 test('each reading address lists and loads its own folder', async () => {
 	for (const [folder, content] of [
 		['[slug]', 'articles'],
-		['blog/[slug]', 'posts'],
 		['glossary/[slug]', 'glossary']
 	]) {
 		const { load, entries } = await loadRoute(`${PAGES}/learn/${folder}/+page.server.js`, reading);
@@ -54,7 +53,7 @@ test('a layout’s page adds its measures to the contents only when it has some'
 				})
 			},
 			'#lib/server/layouts.server.js': {
-				layoutBoard: (page) => `board of ${page.slug}`,
+				layoutBoard: (page, language) => `board of ${page.slug} in ${language}`,
 				layoutMeasures: () => tables
 			}
 		});
@@ -63,7 +62,7 @@ test('a layout’s page adds its measures to the contents only when it has some'
 			page: { contents, lang, folder: 'layouts', slug: 's' },
 			head: 'head',
 			tables,
-			board: 'board of s'
+			board: 'board of s in fr'
 		});
 	}
 });
@@ -76,17 +75,20 @@ const CARDS = {
 };
 const learn = (cards = CARDS) => ({
 	'#lib/server/learn.server.js': {
-		card: (language, folder, slug) => ({ ...cards[slug], at: `${language}/${folder}/${slug}` }),
-		posts: (language) => [1, 2, 3, 4, 5, 6, 7].map((n) => `${language} post ${n}`),
 		slugs: (language, folder) => (folder === 'glossary' ? Object.keys(cards) : ['a', 'b']),
+		bySubject: (language, folder) => [
+			{ id: `${language} ${folder}`, pages: [cards.b, cards.c] },
+			{ id: 'last', pages: [cards.a] }
+		],
 		glossarySet: (language) => ({ name: `${language} name`, description: 'words' })
 	},
+	'#lib/server/documents.server.js': { learnDocuments: () => ['a document'] },
 	'#lib/server/reading.server.js': {
-		glossaryJsonld: (language, terms) => [language, terms.length]
+		glossaryJsonld: (language, terms) => [language, ...terms.map(({ title }) => title)]
 	}
 });
 
-test('the front of Learn counts its parts and shows six posts', async () => {
+test('the front of Learn lists every article by subject and counts its other parts', async () => {
 	const { load } = await loadRoute(`${PAGES}/learn/+page.server.js`, learn());
 	for (const [lang, written] of [
 		['fr', 'fr'],
@@ -94,33 +96,17 @@ test('the front of Learn counts its parts and shows six posts', async () => {
 	]) {
 		const page = load({ params: { lang } });
 		assert.deepEqual(page.head, headOf(written, '/learn', 'learn'));
-		assert.deepEqual(
-			page.articles.map(({ at }) => at),
-			[`${written}/articles/a`, `${written}/articles/b`]
-		);
-		assert.deepEqual(
-			page.posts,
-			[1, 2, 3, 4, 5, 6].map((n) => `${written} post ${n}`)
-		);
+		assert.deepEqual(page.subjects, [
+			{ id: `${written} articles`, pages: [CARDS.b, CARDS.c] },
+			{ id: 'last', pages: [CARDS.a] }
+		]);
 		assert.equal(page.layouts, 2);
 		assert.equal(page.terms, 3);
+		assert.deepEqual(page.documents, ['a document']);
 	}
 });
 
-test('the blog lists every post', async () => {
-	const { load } = await loadRoute(`${PAGES}/learn/blog/+page.server.js`, learn());
-	const page = load({ params: {} });
-	assert.deepEqual(page.head, {
-		language: 'en',
-		path: '/learn/blog',
-		title: 'en:learn.blog_title',
-		description: 'en:learn.blog_description'
-	});
-	assert.equal(page.posts.length, 7);
-	assert.equal(load({ params: { lang: 'fr' } }).posts[0], 'fr post 1');
-});
-
-test('the glossary groups its terms by category, by name', async () => {
+test('the glossary keeps its subjects, and defines its terms by name', async () => {
 	const { load } = await loadRoute(`${PAGES}/learn/glossary/+page.server.js`, learn());
 	const page = load({ params: { lang: 'fr' } });
 	assert.deepEqual(page.head, {
@@ -128,30 +114,13 @@ test('the glossary groups its terms by category, by name', async () => {
 		path: '/learn/glossary',
 		title: 'fr name',
 		description: 'words',
-		jsonld: [['fr', 3]]
+		jsonld: [['fr', 'Dd', 'Éa', 'Ez']]
 	});
-	assert.deepEqual(
-		page.groups.map(({ id, terms }) => [id, terms.map(({ title }) => title)]),
-		[
-			['layouts', ['Ez']],
-			['metrics', []],
-			['typing', []],
-			['ergonomics', []],
-			['text-expansion', []],
-			['input', ['Dd', 'Éa']],
-			['hardware', []],
-			['operating-systems', []]
-		]
-	);
+	assert.deepEqual(page.groups, [
+		{ id: 'fr glossary', pages: [CARDS.b, CARDS.c] },
+		{ id: 'last', pages: [CARDS.a] }
+	]);
 	assert.equal(load({ params: {} }).head.language, 'en');
-	const lost = await loadRoute(
-		`${PAGES}/learn/glossary/+page.server.js`,
-		learn({ x: { title: 'Lost', category: 'none' } })
-	);
-	assert.throws(
-		() => lost.load({ params: {} }),
-		new Error('glossary: Lost is in no listed category')
-	);
 });
 
 test('the layouts are listed by name, those made for French first', async () => {
@@ -236,7 +205,6 @@ test('a pair has its page in every language, described for search engines', asyn
 				path: '/compare/a-vs-b',
 				title: 'T',
 				description: 'D',
-				modified: 'day',
 				jsonld: [
 					{
 						trail: [
@@ -293,15 +261,15 @@ test('each Learn list asks its own folder of the content', async () => {
 	const doubles = {
 		'#lib/server/learn.server.js': {
 			card: (language, folder, slug) => (asked.push(folder), { ...CARDS[slug], slug }),
-			posts: () => [],
+			bySubject: (language, folder) => (asked.push(`subjects ${folder}`), []),
 			slugs: (language, folder) => (asked.push(`list ${folder}`), ['a']),
 			glossarySet: () => ({ name: 'n', description: 'd' })
 		},
 		'#lib/server/reading.server.js': { glossaryJsonld: () => [] }
 	};
 	for (const [route, expected] of [
-		['learn', ['list articles', 'articles', 'list layouts', 'list glossary']],
-		['learn/glossary', ['list glossary', 'glossary']],
+		['learn', ['subjects articles', 'list layouts', 'list glossary']],
+		['learn/glossary', ['subjects glossary']],
 		['learn/layouts', ['list layouts', 'layouts']]
 	]) {
 		const { load } = await loadRoute(`${PAGES}/${route}/+page.server.js`, doubles);

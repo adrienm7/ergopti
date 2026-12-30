@@ -41,7 +41,6 @@ const WRAPPERS = [
 	['lab/essayer', 'LabTool', {}, { tool: 'labTry', folder: 'layout_try' }],
 	['lab/optimiser', 'LabTool', {}, { tool: 'labOptimize', folder: 'layout_optimizer' }],
 	['learn/[slug]', 'Reading', PAGE, PAGE],
-	['learn/blog/[slug]', 'Reading', PAGE, PAGE],
 	['learn/glossary/[slug]', 'Reading', PAGE, PAGE],
 	['legal/[page]', 'Legal', { title: 'T', html: 'H' }, { title: 'T', html: 'H' }]
 ];
@@ -64,18 +63,25 @@ async function wrapper(site, [folder, name, data, props]) {
 async function formerAddresses() {
 	const redirect = { 'lib/components/LegacyRedirect.svelte': componentStub('LegacyRedirect') };
 	const page = await languagePage('en', '/', { stubs: redirect });
-	const { LEGACY_PAGES } = await page.site.import('lib/js/siteNavigation.js');
+	const { FORMER_BLOG_ROUTE, LEGACY_PAGES } = await page.site.import('lib/js/siteNavigation.js');
 	const routes = path.join(SITE, 'routes');
 	const found = fs
 		.globSync('**/+page.svelte', { cwd: routes })
 		.filter((file) => fs.readFileSync(path.join(routes, file), 'utf8').includes('LegacyRedirect'))
 		.map((file) => `/${path.dirname(file)}`)
 		.sort();
-	assert.deepEqual(found, Object.keys(LEGACY_PAGES).sort());
-	for (const from of found) {
+	assert.deepEqual(found, [...Object.keys(LEGACY_PAGES), FORMER_BLOG_ROUTE].sort());
+	for (const from of Object.keys(LEGACY_PAGES)) {
 		const html = (await page.site.render(`routes${from}/+page.svelte`, {})).html;
 		assert.deepEqual(given(html, 'LegacyRedirect'), [{ from }], from);
 	}
+	// One file serves the former blog: the address comes from its parameters.
+	const { site } = await languagePage('fr', '/fr/learn/blog/a', {
+		stubs: redirect,
+		page: { params: { lang: 'fr', slug: 'a' }, route: { id: FORMER_BLOG_ROUTE } }
+	});
+	const html = (await site.render(`routes${FORMER_BLOG_ROUTE}/+page.svelte`, {})).html;
+	assert.deepEqual(given(html, 'LegacyRedirect'), [{ from: '/fr/learn/blog/a' }]);
 }
 
 await run('one-component pages', async () => {

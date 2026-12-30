@@ -40,7 +40,6 @@ export const ROUTES = Object.freeze({
 	trainer: '/lab/ergotype',
 	learn: '/learn',
 	glossary: '/learn/glossary',
-	blog: '/learn/blog',
 	layouts: '/learn/layouts',
 	compare: '/compare',
 	compareApps: '/compare/apps',
@@ -55,6 +54,7 @@ export const ROUTES = Object.freeze({
 	downloadMacos: '/download/macos',
 	downloadLinux: '/download/linux',
 	downloadAndroid: '/download/android',
+	downloadIos: '/download/ios',
 	developers: '/developers',
 	docs: '/docs',
 	accessibility: '/accessibility',
@@ -63,9 +63,9 @@ export const ROUTES = Object.freeze({
 	licences: '/legal/licences',
 	search: '/search',
 	changelog: '/changelog',
-	compromises: '/learn/blog/ergopti-known-compromises-in-key-placement',
-	notFor: '/learn/blog/what-ergopti-is-not-built-for',
-	scoring: '/learn/blog/how-ergopti-scores-a-layout'
+	compromises: '/learn/ergopti-known-compromises-in-key-placement',
+	notFor: '/learn/what-ergopti-is-not-built-for',
+	scoring: '/learn/how-ergopti-scores-a-layout'
 });
 
 /** The tools of the Lab, in order; the optimizer is a tab of the analyzer itself. */
@@ -93,7 +93,8 @@ export const DOWNLOAD_PAGES = Object.freeze({
 	windows: ROUTES.downloadWindows,
 	macos: ROUTES.downloadMacos,
 	linux: ROUTES.downloadLinux,
-	android: ROUTES.downloadAndroid
+	android: ROUTES.downloadAndroid,
+	ios: ROUTES.downloadIos
 });
 
 /** The page of what the app does on each system, the iOS keyboard in preparation included. */
@@ -140,16 +141,20 @@ export function isUnder(id, route) {
 	return addressOf(id).startsWith(`${route}/`);
 }
 
-/** The header's pages, in order. */
-export const HEADER = Object.freeze(['layout', 'app', 'lab', 'learn', 'compare', 'search']);
+/** The header's pages, in order: the app first, which is what most visitors come for. */
+export const HEADER = Object.freeze(['app', 'layout', 'lab', 'learn', 'compare']);
 
 /** The footer's pages, in order. */
 export const FOOTER = Object.freeze([
-	...HEADER.slice(0, 3),
+	'app',
+	'phone',
+	'layout',
+	'lab',
 	'trainer',
 	'playground',
 	'download',
 	...HEADER.slice(3),
+	'search',
 	'developers',
 	'docs',
 	'changelog'

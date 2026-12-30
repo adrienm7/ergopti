@@ -184,17 +184,19 @@ function dropReplacedNavigations(page, inflight, shown) {
 
 /**
  * Loads an address in an open page and waits until its frames and requests
- * settle, the lazy frames included.
+ * settle, the lazy frames included. The requests are followed here: Playwright's
+ * « networkidle » sometimes never comes for a page with a frame (3 loads of the
+ * Lab in 450), though both are whole and nothing is in flight any more.
  * @param {object} page - The page.
  * @param {Set} inflight - Its context's requests in flight.
  * @param {string} address - The page's whole address.
  */
 async function loadSitePage(page, inflight, address) {
-	const open = () => page.goto(address, { waitUntil: 'networkidle' });
+	const open = () => page.goto(address, { waitUntil: 'load' });
 	const response = await open().catch((error) => {
 		// The press before may still be leaving for another page: that one arrives first.
 		if (!/interrupted by another navigation/.test(error.message)) throw error;
-		return page.waitForLoadState('networkidle').then(open);
+		return page.waitForLoadState('load').then(open);
 	});
 	assert.ok(response?.ok(), 'Address refused: ' + address);
 	dropReplacedNavigations(page, inflight, response.request());

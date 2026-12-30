@@ -5,6 +5,7 @@ locale: en
 title: What are ortholinear, column-staggered and split keyboards?
 summary: 'Most keyboards shift each row sideways, a habit left over from typewriter levers. Ortholinear boards line keys up in a grid, column-staggered boards follow finger lengths, and split boards separate the hands. Some designs improve wrist posture, but evidence that they prevent pain is limited.'
 description: Row stagger vs ortholinear vs columnar stagger, split and tented keyboards, thumb keys, QMK and ZMK, costs, learning, and what the studies say.
+category: hardware
 sources:
   - title: QWERTY
     url: https://en.wikipedia.org/wiki/QWERTY
@@ -148,8 +149,8 @@ keyboard with 3x6 column staggered keys and 3 thumb keys" on each half. That is 
 far fewer than the hundred or so of a full-size board.
 
 Some boards go further and curve the key wells into a bowl, such as the Kinesis
-Advantage or the Glove80. Our post on [the compromises of
-Ergopti](post:ergopti-known-compromises-in-key-placement) mentions these concave boards
+Advantage or the Glove80. Our article on [the compromises of
+Ergopti](article:ergopti-known-compromises-in-key-placement) mentions these concave boards
 when it discusses hard-to-reach keys.
 
 ## What is a split keyboard, and what is tenting?
@@ -174,8 +175,8 @@ On a standard keyboard, both thumbs share one space bar. Many split boards give 
 group of keys, a [thumb cluster](term:thumb-cluster). The thumbs are strong, so these keys often hold
 Space, Enter, Backspace, Shift or a layer key. On the Corne there are three per side.
 
-This changes how a layout works. Our post on
-[shortcuts](post:keeping-shortcuts-on-the-left) notes that on an ErgoDox-type board,
+This changes how a layout works. Our article on
+[shortcuts](article:keeping-shortcuts-on-the-left) notes that on an ErgoDox-type board,
 Shift, Caps Lock and Tab can move under the thumbs, which frees keys on the left side
 for shortcuts such as Copy, Paste and Cut. On a standard ISO board, those keys are
 already taken, so Ergopti reaches the same goal with [tap-hold](term:tap-hold) keys
@@ -262,7 +263,7 @@ the learning load. Many people change one thing first, then the other.
 
 A layout made for a standard board does not always fit a smaller one. Ergopti was
 designed for a full standard keyboard, with six columns on the left and seven on the
-right. Our post on [what Ergopti is not built for](post:what-ergopti-is-not-built-for)
+right. Our article on [what Ergopti is not built for](article:what-ergopti-is-not-built-for)
 says it is not suited to very compact keyboards that have only five or six columns per
 hand. On its seventh column there are only the dead keys ^ and ¨, which are also
 available on the Shift + AltGr layer. But Ergopti's analysis notes are blunt: on a board

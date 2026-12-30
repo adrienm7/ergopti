@@ -256,7 +256,7 @@ async function downloads() {
 	const page = await rendered('en', 'Downloads', { systems: SYSTEMS });
 	const { html, head, t, navigation } = page;
 	assert.deepEqual(scripts(head), ['/js/downloads.js']);
-	const list = byAttribute(html, 'ul', 'class', 'platforms pairs');
+	const list = byAttribute(html, 'ul', 'class', 'platforms');
 	assert.equal(list.attributes['data-release'], navigation.RELEASE_API);
 	assert.equal(list.attributes['data-locale'], page.locale);
 	const [windows, macos, linux, android] = elements(html, 'li').filter((li) =>
@@ -269,7 +269,11 @@ async function downloads() {
 	for (const name of ['data-releases', 'data-found', 'data-missing'])
 		assert.equal(file.attributes[name], undefined, name);
 	optionalFile(byAttribute(android.inner, 'a', 'class', 'button'), page, '/all', 'a.apk');
-	assert.deepEqual(hrefs(android.inner), ['/all', '/download/android']);
+	assert.deepEqual(hrefs(android.inner), ['/all', '/all', '/download/android']);
+	const second = byAttribute(android.inner, 'a', 'data-pending', '');
+	assert.equal(second.attributes['data-files'], 'a-offline.apk');
+	assert.equal(second.attributes['data-missing'], undefined);
+	assert.equal(second.text, t('app.download.offline'));
 	assert.deepEqual(hrefs(windows.inner), ['/w.exe', '/download/windows']);
 	assert.equal(elements(windows.inner, 'span').length, 0);
 	assert.equal(elements(windows.inner, 'details').length, 0);
@@ -290,7 +294,7 @@ async function downloads() {
  * A file not every release has: the button says where to look until the script has found it,
  * and carries what it then says, with the release stage.
  */
-function optionalFile(link, { t, navigation }, href, names) {
+function optionalFile(link, { t }, href, names, releases) {
 	const stage = ' (alpha)';
 	const found = t('app.download.android.action', { stage });
 	assert.ok(found.endsWith(stage));
@@ -298,13 +302,23 @@ function optionalFile(link, { t, navigation }, href, names) {
 		['href', 'data-files', 'data-releases', 'data-found', 'data-missing'].map(
 			(name) => link.attributes[name]
 		),
-		[href, names, navigation.NEWEST_RELEASES_API, found, t('app.download.android.missing')]
+		[href, names, releases, found, t('app.download.android.missing')]
 	);
 	assert.equal(link.text, t('app.download.android.unknown'));
 }
 
-/** The last link lists every file of the release. */
+/** Where a file may be, by the kind of site; the last link lists every file of the release. */
 async function downloadsAll() {
+	// A copy of the site, such as the development one, also looks in the prereleases.
+	const copy = await rendered(
+		'en',
+		'Downloads',
+		{ systems: SYSTEMS },
+		{ page: { params: {}, route: { id: '/' }, data: { original: 'https://site.test' } } }
+	);
+	const button = elements(copy.html, 'a').find((link) => link.attributes.href === '/all');
+	optionalFile(button, copy, '/all', 'a.apk', copy.navigation.NEWEST_RELEASES_API);
+
 	const page = await rendered('en', 'Downloads', { systems: [SYSTEMS[0]] });
 	const all = elements(page.html, 'a').at(-1);
 	assert.equal(all.attributes.href, page.navigation.LATEST_RELEASE);
@@ -318,7 +332,7 @@ async function fileSteps() {
 		steps: ['Open it', 'Run it']
 	});
 	assert.deepEqual(scripts(page.head), ['/js/downloads.js']);
-	const actions = byAttribute(page.html, 'p', 'class', 'actions');
+	const actions = byAttribute(page.html, 'p', 'class', 'actions stacked');
 	assert.equal(actions.attributes['data-release'], page.navigation.RELEASE_API);
 	assert.equal(actions.attributes['data-locale'], page.locale);
 	const link = only(page.html, 'a');
@@ -331,12 +345,12 @@ async function fileSteps() {
 		file: { id: 'android', href: '/r', files: ['a.apk'], optional: true, stage: 'alpha' },
 		steps: []
 	});
-	optionalFile(only(optional.html, 'a'), optional, '/r', 'a.apk');
+	optionalFile(elements(optional.html, 'a')[0], optional, '/r', 'a.apk');
 	const stable = await rendered('en', 'FileSteps', {
 		file: { id: 'android', href: '/r', files: ['a.apk', 'b.apk'], optional: true },
 		steps: []
 	});
-	const kept = only(stable.html, 'a');
+	const kept = elements(stable.html, 'a')[0];
 	assert.equal(kept.attributes['data-files'], 'a.apk b.apk');
 	assert.equal(
 		kept.attributes['data-found'],

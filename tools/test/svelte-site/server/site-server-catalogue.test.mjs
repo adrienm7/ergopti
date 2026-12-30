@@ -120,6 +120,26 @@ test('the products of a category, by name, the presentation module left out', ()
 	]);
 });
 
+test('the license read answers whether the code is open, and none read leaves it unknown', () => {
+	content.comparisons.push(
+		{ ...bare('1', 'Open', 'code'), licence: 'open-source' },
+		{ ...bare('2', 'Public', 'code'), licence: 'public-domain' },
+		{ ...bare('3', 'Closed', 'code'), licence: 'proprietary' },
+		bare('4', 'Silent', 'code')
+	);
+	const entries = catalogue.catalogueEntries('en', ['code'], ['open_source']);
+	content.comparisons.splice(-4);
+	assert.deepEqual(
+		entries.map(({ name, features }) => [name, features.open_source]),
+		[
+			['Closed', 'no'],
+			['Open', 'yes'],
+			['Public', 'yes'],
+			['Silent', null]
+		]
+	);
+});
+
 test('a summary, a better point or a difference alone makes a note', () => {
 	const entries = catalogue.catalogueEntries('en', ['alone']);
 	assert.deepEqual(

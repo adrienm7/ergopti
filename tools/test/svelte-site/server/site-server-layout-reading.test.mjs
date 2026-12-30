@@ -71,6 +71,7 @@ test('a layout is read from the registry, a usual one from the generated files',
 	const file = 'layouts.registry/abc/abc.keylayout';
 	assert.deepEqual(registryLayout('abc'), { text: `text of ${file}`, convention: 'iso' });
 	assert.deepEqual(read.at(-1), [file, 'utf8']);
+	assert.equal(registryLayout('abc', 'ansi').convention, 'ansi', 'as its registry declares it');
 	const usual = 'layouts.reference/azerty.ref';
 	assert.deepEqual(referenceLayout('azerty'), { text: `text of ${usual}`, convention: 'ansi' });
 	assert.deepEqual(read.at(-1), [usual, 'utf8']);

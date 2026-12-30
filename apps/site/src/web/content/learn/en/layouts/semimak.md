@@ -10,8 +10,8 @@ description: Where the Semimak layout comes from, what semilin asked a program t
 related_terms: [same-finger-skipgram, same-finger-bigram, layout-analyzer, redirect]
 related:
   [
-    post:same-finger-skipgrams-after-sfb,
-    post:finger-strength-weights,
+    article:same-finger-skipgrams-after-sfb,
+    article:finger-strength-weights,
     article:typing-metrics-explained
   ]
 sources:

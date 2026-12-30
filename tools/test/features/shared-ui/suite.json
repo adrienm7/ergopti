@@ -1113,7 +1113,7 @@
 		{
 			"id": "site-design",
 			"ordinal": 931,
-			"name": "the site's palette keeps AAA contrast round the hue circle in both themes, its generated colours are fresh, the new pages' styles hold no px, !important, typed colour, ID selector or unlayered rule, ship no script, type no release status, and the code sample on the home page runs",
+			"name": "the site's palette keeps AAA contrast round the hue circle in both themes, its generated colors are fresh, every style of the site holds no px, !important, typed color, ID selector or unlayered rule, the pages ship no script, type no release status, and the code sample on the home page runs",
 			"cmd": "node",
 			"args": ["tools/test/test-site-design.cjs"],
 			"repro": "npm run test:site-design"
@@ -1835,8 +1835,24 @@
 			"repro": "npm run test:site-reading-sources"
 		},
 		{
+			"id": "site-learn-one-collection",
+			"ordinal": 1476,
+			"name": "the texts of Learn are one collection, and no page of theirs shows a date",
+			"cmd": "node",
+			"args": ["tools/test/test-site-learn-one-collection.cjs"],
+			"repro": "npm run test:site-learn-one-collection"
+		},
+		{
+			"id": "site-unused-files",
+			"ordinal": 1478,
+			"name": "every file of the site's static folder and library is named by a source of a product, and each document kept without a page is listed",
+			"cmd": "node",
+			"args": ["tools/test/test-site-unused-files.cjs"],
+			"repro": "npm run test:site-unused-files"
+		},
+		{
 			"id": "hotstrings-web-package",
-			"ordinal": 1483,
+			"ordinal": 1487,
 			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
 			"cmd": "node",
 			"args": ["tools/test/test-hotstrings-web-package.cjs"],

@@ -33,7 +33,10 @@ function searchPage({ load = async () => {}, search }) {
 	const status = new Element('p');
 	const list = new Element('ol');
 	const dataset = { index: 'pagefind.js', none: 'none', one: 'one', other: '#', failed: 'failed' };
-	const root = new Element('search', { dataset })
+	const root = new Element('search', {
+		closest: () => null,
+		dataset
+	})
 		.on('form', form)
 		.on('input', input)
 		.on('input[name=in]', new Element('input', { name: 'in', value: 'docs', checked: false }))

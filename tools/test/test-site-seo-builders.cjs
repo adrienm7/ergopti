@@ -64,7 +64,7 @@ async function main() {
 	const template = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 	template.gate.excluded_public = ['{zz_app}'];
 	const filled = validateConfig(template, manifests);
-	assert.match(filled.summary, / with Name, /);
+	assert.match(filled.summary, /^Name is /);
 	assert.ok(filled.llms.sections.some((section) => section.prefixes.includes('/name')));
 	assert.ok(filled.gate.excluded_paths.includes('/served/'));
 	assert.throws(
@@ -141,7 +141,6 @@ async function main() {
 			headline: 'What is a same-finger bigram?',
 			description: 'An SFB is two letters typed in a row by the same finger.',
 			inLanguage: 'en',
-			dateModified: '2026-12-21',
 			sources: ['https://example.org/study']
 		})
 	);
@@ -153,14 +152,13 @@ async function main() {
 				path: '/a',
 				headline: 'x'.repeat(111),
 				description: 'd',
-				inLanguage: 'en',
-				dateModified: '2026-01-01'
+				inLanguage: 'en'
 			}),
 		/110 characters/
 	);
 	assert.ok(
 		jsonld
-			.validateJsonLd({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: 'H' })
+			.validateJsonLd({ '@context': 'https://schema.org', '@type': 'Article', headline: 'H' })
 			.some((p) => /missing author/.test(p))
 	);
 	const aliased = jsonld.definedTermSet(config, {

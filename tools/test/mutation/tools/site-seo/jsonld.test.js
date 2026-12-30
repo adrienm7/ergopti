@@ -324,8 +324,7 @@ test('article', () => {
 		path: '/p',
 		headline,
 		description: 'D',
-		inLanguage: 'en',
-		dateModified: '2026'
+		inLanguage: 'en'
 	};
 	const url = 'https://seo.test/p';
 	const node = {
@@ -336,7 +335,6 @@ test('article', () => {
 		url,
 		mainEntityOfPage: { '@id': `${url}#webpage` },
 		inLanguage: 'en',
-		dateModified: '2026',
 		author: AUTHOR,
 		publisher: ORG
 	};
@@ -347,7 +345,6 @@ test('article', () => {
 	const full = ld.article(C, {
 		...input,
 		type: 'TechArticle',
-		datePublished: '2025',
 		keywords,
 		sources,
 		image: '/i.png'
@@ -355,7 +352,6 @@ test('article', () => {
 	assert.deepEqual(full, {
 		...node,
 		'@type': 'TechArticle',
-		datePublished: '2025',
 		keywords: ['k'],
 		citation: ['https://s.test'],
 		image: 'https://seo.test/i.png'
@@ -369,8 +365,7 @@ test('article', () => {
 		path: 'article path',
 		headline: 'article headline',
 		description: 'article description',
-		inLanguage: 'article inLanguage',
-		dateModified: 'article dateModified'
+		inLanguage: 'article inLanguage'
 	});
 });
 

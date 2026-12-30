@@ -2040,20 +2040,6 @@
 			"reason": "In the letter tiebreak only the sign of -1 or 1 is read by sort; the mutants of the count indices are killed by the ranking test."
 		},
 		{
-			"file": "{tools.codegen}/site/codegen-site-history.cjs",
-			"source": ".sort((a, b) => (a.date < b.date ? -1 : 1))[0];",
-			"original": "1",
-			"replacement": "2",
-			"reason": "sort reads only the sign of the comparator, which -2 or 2 keeps."
-		},
-		{
-			"file": "{tools.codegen}/site/codegen-site-history.cjs",
-			"source": ".reduce((a, b) => (Date.parse(b) < Date.parse(a) ? b : a));",
-			"original": "<",
-			"replacement": "<=",
-			"reason": "Equal instants from Git in one time zone have the same strict ISO text, so keeping a or b gives the same date."
-		},
-		{
 			"file": "{tools.codegen}/site/codegen-site-layout-metrics.cjs",
 			"source": "if (typeof value !== 'number' || !Number.isFinite(value)) return value;",
 			"original": "||",

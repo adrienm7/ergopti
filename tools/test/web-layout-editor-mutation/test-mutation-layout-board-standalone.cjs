@@ -365,8 +365,12 @@ test('a layout the optimizer handed over opens, with its download when asked', (
 test('the framing page gets the height on load and at every resize', () => {
 	const { context, log } = mount({ framed: true });
 	const height = (value) => [{ type: 'ergopti-layout-editor:height', height: value }, '*'];
-	assert.deepEqual(log.posted, [height(640)]);
+	// Asked before the first drawing, the height would cost a whole layout.
+	assert.deepEqual(log.posted, []);
 	assert.equal(log.observed, context.document.body);
+	// A browser calls a new observer once by itself, after its first layout.
+	log.resize();
+	assert.deepEqual(log.posted, [height(640)]);
 	context.document.documentElement.scrollHeight = 900;
 	log.resize();
 	assert.deepEqual(log.posted, [height(640), height(900)]);

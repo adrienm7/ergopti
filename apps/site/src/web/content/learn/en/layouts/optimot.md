@@ -8,7 +8,7 @@ made_for: [fr, en]
 summary: 'Optimot is a keyboard layout for French and English by Patrick Jamet. It starts from Bépo and answers the criticisms made of it: fewer pairs typed by one finger, easier English, and many characters behind one accent key.'
 description: Where the Optimot layout comes from, how it changes Bépo, how it reaches about 2,500 characters, what it does well, and what it costs.
 related_terms: [optimot, bepo, dead-key, pinky-load]
-related: [article:how-to-type-french-on-a-keyboard, post:what-french-needs-from-a-layout]
+related: [article:how-to-type-french-on-a-keyboard, article:what-french-needs-from-a-layout]
 sources:
   - title: Optimot
     url: https://optimot.fr/

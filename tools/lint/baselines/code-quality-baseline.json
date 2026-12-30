@@ -9396,7 +9396,6 @@
 		},
 		"packages/layout/keyviz/src/common/render.js": {
 			"complex_function": 2,
-			"long_file": 2,
 			"long_function": 1
 		},
 		"packages/layout/keyviz/src/common/view_model.js": {
@@ -14009,7 +14008,7 @@
 			"duplicate_block": 2
 		},
 		"tools/test/test-app-colour-contrast.cjs": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"tools/test/test-app-metadata.cjs": {
 			"long_function": 1
@@ -14203,7 +14202,7 @@
 			"long_file": 8
 		},
 		"tools/test/test-heat-scale.cjs": {
-			"duplicate_block": 2
+			"duplicate_block": 1
 		},
 		"tools/test/test-homebrew-cask.cjs": {
 			"duplicate_block": 8,

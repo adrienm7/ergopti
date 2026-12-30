@@ -22,13 +22,17 @@ const visitor = await load('js/visitorSystem.js');
 const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/130.0';
 const UBUNTU = 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64) Firefox/130.0';
 
+/** What a page answers of its main pointer. */
+const screen = (pointer) => (query) => ({ matches: query === `(pointer: ${pointer})` });
+
 /** The root element after the head's script ran. */
-function boot({ agent = WINDOWS, stored = {}, refuse = false } = {}) {
+function boot({ agent = WINDOWS, stored = {}, refuse = false, touch = 0, pointer = 'fine' } = {}) {
 	const attributes = {};
 	const root = { dataset: {}, setAttribute: (name, value) => (attributes[name] = value) };
 	const sandbox = withMutant({
 		document: { documentElement: root },
-		navigator: { userAgent: agent },
+		navigator: { userAgent: agent, maxTouchPoints: touch },
+		window: { matchMedia: screen(pointer) },
 		localStorage: {
 			getItem(key) {
 				if (refuse) throw new Error('refused');
@@ -63,6 +67,12 @@ test('nothing kept: only the script mark, the system and the distribution', () =
 	});
 });
 
+test('a tablet that says it is on Linux is told by the finger, its main pointer', () => {
+	const agent = 'Mozilla/5.0 (X11; Linux x86_64)';
+	assert.equal(boot({ agent, touch: 5, pointer: 'coarse' }).data.system, 'android');
+	assert.equal(boot({ agent, touch: 10 }).data.system, 'linux');
+});
+
 test('a kept light or dark theme is put on the root, any other is not', () => {
 	for (const theme of ['light', 'dark'])
 		assert.deepEqual(boot({ stored: { 'ergopti.studio.theme': theme } }).data, { ...BARE, theme });
@@ -94,6 +104,7 @@ test('the answers and the storage key', () => {
 		'macos',
 		'linux',
 		'android',
+		'ios',
 		'arm',
 		'phone'
 	]);
@@ -106,8 +117,10 @@ test('phones: the hint, or any mobile word in the agent', () => {
 	assert.equal(system({ userAgent: WINDOWS, userAgentData: { mobile: true } }), 'phone');
 	assert.equal(system({ userAgent: WINDOWS, userAgentData: { mobile: false } }), 'windows');
 	assert.equal(system({ userAgent: 'Linux Android Mobile' }), 'android');
-	for (const word of ['iPhone', 'iPad', 'iPod', 'Mobile'])
-		assert.equal(system({ userAgent: `Linux ${word}` }), 'phone', word);
+	assert.equal(system({ userAgent: 'Linux Mobile' }), 'phone');
+	for (const word of ['iPhone', 'iPad', 'iPod'])
+		assert.equal(system({ userAgent: `Linux ${word}` }), 'ios', word);
+	assert.equal(system({ userAgent: 'x', userAgentData: { mobile: true, platform: 'iOS' } }), 'ios');
 });
 
 test('a Mac with a touch screen is an iPad', () => {
@@ -115,7 +128,7 @@ test('a Mac with a touch screen is an iPad', () => {
 	assert.equal(visitor.visitorSystem({ userAgent: agent }), 'macos');
 	assert.equal(visitor.visitorSystem({ userAgent: agent, maxTouchPoints: 0 }), 'macos');
 	assert.equal(visitor.visitorSystem({ userAgent: agent, maxTouchPoints: 1 }), 'macos');
-	assert.equal(visitor.visitorSystem({ userAgent: agent, maxTouchPoints: 2 }), 'phone');
+	assert.equal(visitor.visitorSystem({ userAgent: agent, maxTouchPoints: 2 }), 'ios');
 });
 
 test('systems without a version give no answer, even when they say Linux', () => {
@@ -125,13 +138,24 @@ test('systems without a version give no answer, even when they say Linux', () =>
 });
 
 test('Linux on an ARM processor, named by the agent or the platform, has no file', () => {
-	const system = visitor.visitorSystem;
+	const system = (browser) => visitor.visitorSystem(browser, screen('fine'));
 	assert.equal(system({ userAgent: 'X11; Linux x86_64' }), 'linux');
 	assert.equal(system({ userAgent: 'X11; Linux x86_64', platform: 'Linux x86_64' }), 'linux');
 	assert.equal(system({ userAgent: 'X11; Linux aarch64' }), 'arm');
 	assert.equal(system({ userAgent: 'X11; Linux ARMv7' }), 'arm');
 	assert.equal(system({ userAgent: 'X11; Linux', platform: 'Linux armv7l' }), 'arm');
 	assert.equal(system({ userAgent: 'X11; Linux', platform: 'aarch64' }), 'arm');
+});
+
+test('Android under the name of Linux: a finger first, or the name Chrome gives it', () => {
+	const agent = { userAgent: 'X11; Linux x86_64', platform: 'Linux armv81' };
+	const of = (touch, pointer, platform = agent.platform) =>
+		visitor.visitorSystem({ ...agent, platform, maxTouchPoints: touch }, screen(pointer));
+	assert.equal(of(2, 'fine'), 'android');
+	assert.equal(of(1, 'fine'), 'arm');
+	assert.equal(of(2, 'coarse', 'Linux aarch64'), 'android');
+	assert.equal(of(1, 'coarse', 'Linux x86_64'), 'linux');
+	assert.equal(of(2, 'fine', 'Linux x86_64'), 'linux');
 });
 
 test('a distribution is named only by a Linux browser that says it', () => {
@@ -143,3 +167,68 @@ test('a distribution is named only by a Linux browser that says it', () => {
 });
 
 await run('site-lib-early-preferences');
+
+test('each device is known, whatever version of a page it asks for', () => {
+	const linux = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/143.0.0.0 Safari/537.36';
+	const mac =
+		'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15';
+	const firefox = 'Mozilla/5.0 (X11; Linux x86_64; rv:145.0) Gecko/20100101 Firefox/145.0';
+	const finger = { maxTouchPoints: 5 };
+	const hints = (platform, mobile = false) => ({ userAgentData: { platform, mobile } });
+	const cases = [
+		[
+			'an Android tablet',
+			'android',
+			{ userAgent: 'Linux; Android 14; SM-X710', ...finger },
+			'coarse'
+		],
+		['… in computer mode', 'android', { userAgent: linux, ...finger }, 'coarse'],
+		[
+			'… in computer mode, with a mouse',
+			'android',
+			{ userAgent: linux, platform: 'Linux armv81', ...finger }
+		],
+		[
+			'… in computer mode in Firefox, with a keyboard',
+			'android',
+			{ userAgent: firefox, platform: 'Linux aarch64', ...finger }
+		],
+		[
+			'an ARM Linux laptop with a touch screen, in Firefox',
+			'arm',
+			{ userAgent: firefox.replace('x86_64', 'aarch64'), platform: 'Linux aarch64', ...finger }
+		],
+		[
+			'a Linux laptop with a touch screen, in Firefox',
+			'linux',
+			{ userAgent: firefox, platform: 'Linux x86_64', ...finger }
+		],
+		[
+			'an ARM Linux computer in Firefox, whose processor its text denies, without a touch screen',
+			'arm',
+			{ userAgent: firefox, platform: 'Linux aarch64', maxTouchPoints: 0 }
+		],
+		['… that its hints name', 'android', { userAgent: linux, ...hints('Android') }],
+		[
+			'a Linux laptop with a touch screen',
+			'linux',
+			{ userAgent: linux, platform: 'Linux x86_64', ...finger, ...hints('Linux') }
+		],
+		[
+			'a Linux computer',
+			'linux',
+			{ userAgent: linux, platform: 'Linux x86_64', maxTouchPoints: 0 }
+		],
+		['an iPad', 'ios', { userAgent: 'iPad; CPU OS 17_5 like Mac OS X', ...finger }, 'coarse'],
+		['… in computer mode', 'ios', { userAgent: mac, platform: 'MacIntel', ...finger }, 'coarse'],
+		['a Mac', 'macos', { userAgent: mac, platform: 'MacIntel', maxTouchPoints: 0 }],
+		[
+			'a Windows laptop with a touch screen',
+			'windows',
+			{ userAgent: WINDOWS, maxTouchPoints: 10 },
+			'coarse'
+		]
+	];
+	for (const [name, system, browser, pointer = 'fine'] of cases)
+		assert.equal(visitor.visitorSystem(browser, screen(pointer)), system, name);
+});

@@ -56,13 +56,24 @@ const content = {
 	comparison_ours: FAMILIES.map((module) => ({
 		module,
 		...judgement('Our'),
-		features: [{ key: 'dead-keys', support: 'partial' }]
+		systems: ['windows', 'linux'],
+		features: [
+			{
+				key: 'dead-keys',
+				support: 'partial',
+				missing: ['linux'],
+				planned: ['macos', 'ios'],
+				limit: 'Not all'
+			},
+			{ key: 'other-thing', support: 'no', missing: [], planned: [], limit: null },
+			{ key: 'ghost', support: 'no', missing: [], planned: [], limit: null }
+		]
 	})),
 	comparison_translations: {
 		fr: Object.fromEntries(
 			['Our', 'Zed', 'alpha']
 				.flatMap((word) => Object.values(judgement(word)).flat())
-				.concat('free', 'Paid')
+				.concat('free', 'Paid', 'Not all')
 				.map((text) => [text, `fr ${text}`])
 		)
 	}
@@ -73,13 +84,19 @@ const catalogue = await loadServerModule('catalogue.server.js', {
 		default: {
 			products: {
 				app: { current: { folder: APP, display: 'The App' } },
-				lab: { current: { display: 'The Lab' } }
+				lab: { current: { display: 'The Lab' } },
+				trainer: { current: { display: 'The Trainer' } }
 			}
 		}
 	},
-	'../i18n/index.js': { translator: (language) => ({ t: (key) => `${language}:${key}` }) },
+	'../i18n/index.js': {
+		translator: (language) => ({
+			t: (key, values) => `${language}:${key}${values ? ` ${values.systems}` : ''}`,
+			locale: language
+		})
+	},
 	'../i18n/languages.js': { DEFAULT_LANGUAGE: 'en' },
-	'../navigation.js': { ROUTES: { app: '/app', lab: '/lab' } },
+	'../navigation.js': { ROUTES: { app: '/app', lab: '/lab', trainer: '/trainer' } },
 	'./data.server.js': { content },
 	'./learn.server.js': { card: (...args) => args.join('/') }
 });
@@ -108,8 +125,16 @@ test('ours first, then the others by name, each with what it does', () => {
 		route: '/lab',
 		licence: 'open-source',
 		price: 'free',
-		systems: ['web', 'windows', 'macos', 'linux'].map((os) => `en:compare.os.${os}`),
-		features: { dead_keys: 'partial', other_thing: null }
+		systems: ['web', 'windows', 'linux'].map((os) => `en:compare.os.${os}`),
+		features: { dead_keys: 'partial', other_thing: 'no' },
+		details: {
+			dead_keys: [
+				'en:compare.table.not_on en:compare.os.linux',
+				'en:compare.table.not_on_yet en:compare.os.macos or en:compare.os.ios',
+				'Not all.'
+			],
+			other_thing: []
+		}
 	});
 	assert.equal(alpha.id, 'alpha');
 	assert.equal(alpha.licence, null);
@@ -139,8 +164,33 @@ test('each family compares with the product of ours that runs there', () => {
 		const inLab = ['analyzer', 'optimizer', 'editor'].includes(module);
 		assert.equal(ours.name, inLab ? 'The Lab' : 'The App', module);
 		assert.equal(ours.route, inLab ? '/lab' : '/app', module);
-		assert.equal(ours.systems.length, inLab ? 4 : 3, module);
+		assert.equal(ours.systems.length, inLab ? 3 : 2, module);
 	}
+});
+
+test('the trainer runs on the site too, and the app does not', () => {
+	content.comparison_ours.push({ ...content.comparison_ours[0], module: 'ergotype' });
+	const trainer = catalogue.ourEntry('en', 'ergotype', ['dead_keys']);
+	content.comparison_ours.pop();
+	assert.equal(trainer.name, 'The Trainer');
+	assert.equal(trainer.route, '/trainer');
+	assert.equal(trainer.systems[0], 'en:compare.os.web');
+	const app = catalogue.ourEntry('en', APP, ['dead_keys']);
+	assert.ok(!app.systems.includes('en:compare.os.web'));
+});
+
+test('a column of ours tied to nothing, or a module without our side, stops the build', () => {
+	assert.throws(
+		() => catalogue.ourEntry('en', 'analyzer', ['dead_keys', 'untied']),
+		new Error('comparisons: analyzer ties untied to nothing we do')
+	);
+	const sides = content.comparison_ours;
+	content.comparison_ours = [];
+	assert.throws(
+		() => catalogue.ourEntry('en', 'analyzer', []),
+		new Error('comparisons: analyzer says nothing of ours')
+	);
+	content.comparison_ours = sides;
 });
 
 test('each family says of ours what its own module says', () => {
@@ -172,6 +222,11 @@ test('another language translates our words and theirs', () => {
 	const [ours, other] = family([tool('zed', 'Zed', 'analyzer')], 'analyzer', 'fr');
 	assert.equal(ours.description, 'fr Our described');
 	assert.equal(ours.price, 'fr free');
+	assert.deepEqual(ours.details.dead_keys, [
+		'fr:compare.table.not_on fr:compare.os.linux',
+		'fr:compare.table.not_on_yet fr:compare.os.macos ou fr:compare.os.ios',
+		'fr Not all.'
+	]);
 	assert.equal(other.best, 'fr Zed best');
 	assert.equal(other.price, 'fr Paid');
 	assert.equal(other.systems[0], 'fr:compare.os.linux');

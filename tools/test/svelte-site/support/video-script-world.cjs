@@ -94,7 +94,7 @@ const bundled = [
 ];
 const CHECK = `${VIDEO}/src/node/scripts/check-flicker.mjs`;
 const CLEAN = ['rm', '/tmp/bundle', { recursive: true, force: true }];
-const gl = { gl: 'angle' };
+const gl = { gl: 'angle', darkMode: true };
 
 /** The manifest of a Remotion compositor package. */
 const pkg = (platform, suffix) => `@remotion/compositor-${platform}-x64${suffix}/package.json`;

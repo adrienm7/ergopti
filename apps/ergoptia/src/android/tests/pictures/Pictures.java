@@ -22,6 +22,8 @@ public class Pictures extends Bench {
 	static final String PHONE = "w390dp-h860dp",
 		LIGHT = "-notnight-xhdpi",
 		DARK = "-night-xhdpi";
+	/** The layout most French keyboards have. */
+	private static final String COMMON = "azerty";
 	private static final String UNFOLDED = "w700dp-h780dp";
 	/** The widths of both screens in pixels: twice their width in dp. */
 	private static final int NARROW = 780,
@@ -73,11 +75,19 @@ public class Pictures extends Bench {
 		write("★");
 		eq("bonjour ");
 
+		// What most people type with: the keyboard helps with any layout.
+		Store.choose(k, COMMON);
+		settle();
+		typed("bjr");
+		offers("bonjour");
+		draw("common", look);
 		typed("Ma regle");
 		offers("règle");
 		draw("accents", look);
 		write(" ");
 		eq("Ma règle ");
+		Store.choose(k, Store.LAYOUT);
+		settle();
 
 		typed("jesuis");
 		offers("je suis");
@@ -93,7 +103,7 @@ public class Pictures extends Bench {
 		draw("altgr", look);
 		tap(Board.ALT, null);
 
-		for (String id : new String[] { "azerty", "bepo" }) {
+		for (String id : new String[] { COMMON, "bepo" }) {
 			Store.choose(k, id);
 			settle();
 			draw(id, look);
@@ -134,7 +144,10 @@ public class Pictures extends Bench {
 			.putBoolean(KeyboardView.DIGITS_BELOW, false)
 			.commit();
 		k.onStartInputView(k.i, false);
+		Store.choose(k, COMMON);
 		drawn("merci", look);
+		Store.choose(k, Store.LAYOUT);
+		settle();
 		typed("12,5 × 4 =");
 		offers("50");
 		draw("sum", look);

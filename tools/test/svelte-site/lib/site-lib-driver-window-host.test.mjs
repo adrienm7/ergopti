@@ -17,7 +17,7 @@ import repoPaths from '../../../lib/repo-paths.cjs';
 
 const host = await load('js/driverWindowHost.js');
 /** Where the site publishes the application's sources. */
-const PUBLIC = repoPaths.manifest.public.find((entry) => entry.path === 'src').url;
+const [PUBLIC] = repoPaths.manifest.public.find((e) => /common.ui$/.test(e.url)).url.split('/');
 const I18N = `${PUBLIC}/common/core/i18n/data/locales`;
 const MODELS = `${PUBLIC}/common/ai/data/models.json`;
 const UI = `/root/${PUBLIC}/common/ui`;

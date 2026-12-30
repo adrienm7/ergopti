@@ -51,11 +51,14 @@ async function firstComparison() {
 	return { page, said, chars: window.LAYOUT_ANALYSIS_INFO.format(totalChars, 0) };
 }
 
+/** The status at each turn: one before the first slice, one after each, one before the last drawing. */
+function statuses(slices, count) {
+	const said = slices.map((done) => scoring(done, count));
+	return [say('status.loading'), ...said, said.at(-1)];
+}
+
 function checkFirst({ page, said, chars }) {
-	assert.deepEqual(
-		said,
-		[1, 2, 3, 4, 5, 6, 7].map((done) => scoring(done, 8))
-	);
+	assert.deepEqual(said, statuses([1, 2, 3, 4, 5, 6, 7], 8));
 	assert.equal(page.text('la-status'), say('status.ready', { count: 8, chars, ms: 800 }));
 	assert.deepEqual(h.busy(page), ['false', false]);
 	// A corpus of one text has no « + » layout, whatever is ticked.
@@ -127,18 +130,18 @@ async function checkBestSoFar(page, seen, chars) {
 	await page.choose('la-corpus', 'sample');
 	assert.deepEqual(
 		snapshots.map((s) => s.status),
-		Array.from({ length: 9 }, (unused, i) => scoring(i + 1, 10))
+		statuses([1, 2, 3, 4, 5, 6, 7, 8, 9], 10)
 	);
 	assert.deepEqual(
 		snapshots.map((s) => s.chart.length),
-		[0, 0, 0, 4, 4, 4, 4, 4, 9]
+		[0, 0, 0, 0, 4, 4, 4, 4, 4, 9, 9]
 	);
 	assert.deepEqual(
 		snapshots.map((s) => s.leaders > 0),
 		snapshots.map((s) => s.chart.length > 0)
 	);
 	assert.ok(snapshots.every((s) => s.busy[0] === 'true' && s.busy[1]));
-	checkPartialOrder(snapshots[3], seen);
+	checkPartialOrder(snapshots[4], seen);
 	// The extra views are told once, with the status of the last slice (nothing
 	// says « Loading » again).
 	assert.equal(seen.calls, 2);
@@ -174,7 +177,7 @@ async function checkHiddenOverview(page, drawn) {
 		return watched();
 	};
 	await page.choose('la-corpus', 'sample');
-	assert.equal(snapshots.length, 9);
+	assert.equal(snapshots.length, 11);
 	assert.equal(during, 0);
 	await page.openView('overview');
 }
@@ -187,7 +190,7 @@ async function checkFreeSlices(page) {
 	await page.settle();
 	assert.deepEqual(
 		snapshots.map((s) => s.status),
-		[4, 8].map((done) => scoring(done, 10))
+		statuses([4, 8], 10)
 	);
 }
 

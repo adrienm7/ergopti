@@ -6,6 +6,7 @@ translates: none
 title: Quel doigt pour quelle touche du clavier ?
 summary: Sur un clavier AZERTY, la main gauche se pose sur Q, S, D et F, la main droite sur J, K, L et M. Chaque doigt tape les touches de sa colonne, et les index en couvrent deux. Les pouces s’occupent de la barre d’espace. Le schéma et le tableau donnent le doigt de chaque touche.
 description: Le placement des doigts sur un clavier AZERTY, touche par touche, avec un schéma en couleur, un tableau et la façon de s’y habituer sans tout réapprendre.
+category: typing
 sources:
   - title: 'How We Type: Movement Strategies and Performance in Everyday Typing (Feit, Weir et Oulasvirta, CHI 2016)'
     url: https://userinterfaces.aalto.fi/how-we-type/

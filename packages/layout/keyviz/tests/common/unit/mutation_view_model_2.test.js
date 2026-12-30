@@ -92,7 +92,7 @@ test('a tap-hold pair draws and says hold then tap', () => {
 
 test('a functional legend stands on a key that types nothing', () => {
 	const geometry = board({ id: 'Tab', legend: 'tab' }, { id: A, legend: 'space' });
-	const view = buildViewModel(PLAIN, geometry, { look: 'classic' });
+	const view = buildViewModel(PLAIN, geometry);
 	const tab = shown(view, 'Tab');
 	assert.deepEqual(tab.legends, [
 		{ slot: 'single', kind: 'function', text: '↹', name: 'Tab', legend: 'tab' }
@@ -105,8 +105,8 @@ test('a functional legend stands on a key that types nothing', () => {
 		['shift', 'A']
 	]);
 	assert.ok(shown(view, A).classes.includes('keyviz-function'));
-	const own = one({ base: text('a') }, { keys: { [A]: { legend: 'meta' } }, look: 'classic' });
-	assert.deepEqual(legends(own), [['single', 'Win']]);
+	const own = one({ base: text('a') }, { keys: { [A]: { legend: 'meta' } } });
+	assert.deepEqual(legends(own), [['single', '⊞']]);
 	assert.ok(own.classes.includes('keyviz-function'));
 	assert.ok(!one({ base: text('a') }, {}).classes.includes('keyviz-function'));
 	for (const custom of [{ tap: 'enter' }, { hold: 'shift' }])

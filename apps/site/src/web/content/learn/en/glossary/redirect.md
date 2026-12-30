@@ -50,6 +50,6 @@ fingers keep one direction, the trigram is a
 [three-key roll](term:three-key-roll) instead.
 
 The kind that uses no index finger has a story of its own, told in [Redirects and bad
-redirects](post:redirects-and-bad-redirects-sturdy).
+redirects](article:redirects-and-bad-redirects-sturdy).
 
 ::demo{name="roll-visualiser"}

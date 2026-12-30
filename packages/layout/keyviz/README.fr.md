@@ -8,7 +8,7 @@ Dessine n’importe quelle disposition de clavier au format .keylayout de macOS 
 
 ## Rôle
 
-<!-- translates: 725dc4da6ea8 -->
+<!-- translates: dcc3721be7db -->
 
 C’est l’affichage de clavier que partagent le site, le Lab et les WebViews de l’application. Il ne prend en entrée
 qu’un `.keylayout` et n’importe rien du dépôt. La lecture et l’écriture du format source d’Ergopti reviennent aux
@@ -34,20 +34,14 @@ modules de dispositions, et les noms Unicode des caractères à la page qui l’
   le gardent enclenché, y compris en combinaison (Maj + AltGr). Échap revient en arrière. Les thèmes clair et sombre
   conservent un contraste de 7:1, les touches font au moins 44 pixels CSS de large, et un tableau présente les mêmes
   données.
-- **Deux apparences** (`LOOKS`). Celle par défaut, `contrast`, garantit un contraste de 7:1 à toutes les légendes, sur
-  des touches claires ou sombres. L’autre, `classic`, dessine les touches comme le premier site d’Ergopti. Les doigts y ont
-  des teintes translucides qui suivent un arc-en-ciel, avec un bord saturé sous chaque touche et de fins caractères
-  blancs. Le
-  caractère de la première couche est centré, à une taille de 0,4 touche, et surmonté de celui de Maj quand il est
-  différent. Les touches de fonction sont noires, et Win et Option sont écrits en toutes lettres. Ce texte blanc
-  atteint lui aussi un contraste de 7:1. Le dessus des touches aux teintes les plus claires (cyan, olive, vert, et le
-  bleu-vert par défaut) est assombri, juste assez pour y parvenir. La teinte et le bord ne changent pas.
+- **Une seule apparence**, en clair et en sombre : des touches plates posées sur la page, un bord neutre sous chacune
+  et une teinte par doigt et par main. Toutes les légendes ont un contraste de 7:1, et tous les bords de 3:1.
 - **Des touches lisibles :** le caractère d’une couche occupe la même place sur toutes les touches. La base est en bas à
   gauche, Maj en haut à gauche, AltGr en bas à droite et Maj + AltGr en haut à droite. Si deux couches donnent le même
-  caractère, il n’apparaît qu’une fois. Les touches vides sont réduites à leur contour, les touches mortes sont hachurées
-  à l’endroit de leur caractère mort, et les légendes restent droites sur les touches pivotées. Leur taille vient d’une
-  échelle typographique unique, en unités de touche, et diminue jusqu’à ce que le texte tienne. Sous le clavier, une
-  légende explique les places et les couleurs.
+  caractère, il n’apparaît qu’une fois. Les touches vides sont réduites à leur contour. Les touches mortes portent des
+  rayures larges et douces à l’endroit de leur caractère mort, de leur propre couleur, un peu plus foncée. Les légendes
+  restent droites sur les touches pivotées. Leur taille vient d’une échelle typographique unique, en unités de touche, et
+  diminue jusqu’à ce que le texte tienne. Sous le clavier, une légende explique les places et les couleurs.
 - **Une loupe :** survoler une touche ou lui donner le focus l’affiche en grand. Chaque caractère y est accompagné de sa
   couche, de son point de code et de son nom Unicode. Les noms viennent d’une fonction `characterName` que fournit la
   page, car le paquet ne contient aucune table de caractères.
@@ -56,7 +50,7 @@ modules de dispositions, et les noms Unicode des caractères à la page qui l’
 
 ## API publique
 
-<!-- translates: 06584b2a7138 -->
+<!-- translates: 7fd8524ca8b7 -->
 
 Le point d’entrée public est `src/web/index.js`, importé sous le nom `@ergopti/keyviz` ; la feuille de style est
 `@ergopti/keyviz/keyviz.css`. Rien d’autre ne doit être importé depuis l’extérieur du paquet. Ce point d’entrée réexporte
@@ -98,7 +92,6 @@ const keyboard = mountKeyviz(element, {
 	onLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),
 	controls: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },
 	exports: true,
-	look: 'classic', // or 'contrast', the default
 	colorLegend: 'fingers',
 	characterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))
 });
@@ -115,7 +108,8 @@ et ne sont jamais comprimés ; un trait d’union conditionnel indique où en co
 survol du pointeur ; une touche dessinée comme une figure n’en a pas. Un éditeur passe `onMove({from, to, copy})` pour que
 l’on puisse faire glisser une touche sur une autre. Son `focusKey` désigne la touche qui porte l’arrêt de tabulation du
 clavier. Avec `layerKeys: false`, c’est la page qui décide de l’effet de toutes les touches, y compris les touches mortes
-et les modificateurs :
+et les modificateurs. Sans `onKey` ni `onMove`, un tel clavier explique la seule couche de son `layerState` : il la
+garde, et aucune de ses touches n’est un bouton pour un lecteur d’écran :
 
 ```js
 const keyboard = mountKeyviz(element, {
@@ -151,7 +145,7 @@ const view = buildViewModel(model, getGeometry('ansi'), {
 	keys: { CapsLock: { tap: 'enter', hold: 'control' } },
 	labels: { layers: { shift: 'Maj' } } // your words; English by default
 });
-const svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look
+const svg = renderSvg(view);
 const shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons
 const table = renderTable(view);
 ```
@@ -163,10 +157,7 @@ canonique de plus bas niveau (schéma 1), commune aux autres lecteurs d’Ergopt
 
 La page règle l’apparence du clavier avec les propriétés personnalisées de `keyviz.css` (`--keyviz-key-bg`,
 `--keyviz-text`, `--keyviz-dead`…). L’attribut `data-theme="dark"` ou `"light"` se place sur la racine ou sur un ancêtre,
-de même que `data-colors="fingers"`, qui colore les touches par doigt. L’apparence classique lit ses propres propriétés.
-Les propriétés `--keyviz-classic-hue`, `-saturation`, `-lightness` et `-opacity` colorent le bord et le contour ; `-face-saturation` et
-`-face-lightness`, le dessus de la touche, sous le texte. Pour teinter une touche, une page fixe sa teinte et son dessus,
-comme le fait le site pour sa carte de chaleur des fréquences.
+de même que `data-colors="fingers"`, qui colore les touches par doigt.
 
 ## Données
 
@@ -196,7 +187,7 @@ Ergopti sont dessinés par keyviz.
 
 ## Comment ajouter…
 
-<!-- translates: b9bbe5713d84 -->
+<!-- translates: 86c34d1cb786 -->
 
 - Pour ajouter une géométrie : l’écrire avec les constructeurs de `build.js`, dans
   `src/common/geometries/staggered.js` (claviers à rangées décalées), `apple.js` ou `ergonomic.js` (claviers en deux
@@ -206,9 +197,7 @@ Ergopti sont dessinés par keyviz.
 - Pour ajouter une légende de fonction (le symbole et le nom d’une touche) : l’ajouter à `LEGENDS` dans
   `src/common/legends.js`.
 - Pour changer une couleur ou une taille du clavier : modifier les propriétés personnalisées de `src/web/keyviz.css`.
-  Pour l’apparence classique, les tailles de texte sont dans `CLASSIC_TYPE_SCALE` (`src/common/render.js`), et les
-  couleurs dans les règles `data-look='classic'` de `src/web/keyviz.css` (verrouillées par
-  `tests/web/unit/classic_style.test.js`).
+  Les teintes des doigts sont celles du site (verrouillées par `tools/test/test-heat-scale.cjs`).
 
 ## Crédits
 

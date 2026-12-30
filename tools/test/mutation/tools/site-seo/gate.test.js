@@ -207,6 +207,27 @@ test('JSON-LD: present, parsed, valid and its questions visible', async (t) => {
 	);
 });
 
+test('an article gives no date, to its reader or to who shares it', async (t) => {
+	const script = (node) =>
+		`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...node })}</script>`;
+	const dated =
+		'<meta property="article:published_time" content="2026"><meta property="article:x" content="x">';
+	const article = { '@type': 'Article', headline: 'h', author: 'a' };
+	const body = `<main><h1>H</h1><p>On <time datetime="2026-01-02">a day</time></p></main>${LINKS}`;
+	const found = (jsonld) => broken(t, { jsonld: script(jsonld) + dated, body });
+	const problems = ['<meta article:published_time>', '<time 2026-01-02>'].map((date) => [
+		'/a',
+		'article-date',
+		`${date} dates an article, and the site shows no such date`
+	]);
+	assert.deepEqual(await found(article), problems);
+	assert.deepEqual(
+		await found({ '@graph': [{ '@type': 'WebSite', name: 'n', url: 'u' }, article] }),
+		problems
+	);
+	assert.deepEqual(await found({ '@type': 'WebSite', name: 'n', url: 'u' }), []);
+});
+
 test('the heading outline', async (t) => {
 	const outline = async (headings) =>
 		(await broken(t, { body: headings + LINKS })).map(([, rule, message]) => [rule, message]);

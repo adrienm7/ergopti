@@ -48,8 +48,27 @@
 		"file-encryption"
 	],
 	"home": {
-		"app": ["text-expansion", "tap-hold-keys", "ai-suggestions"],
-		"lab": ["layout-lab"],
-		"trainer": ["typing-trainer"]
+		"computer": [
+			"text-expansion",
+			"offline-dictionary",
+			"tap-hold-keys",
+			"keyboard-shortcuts",
+			"touchpad-gestures",
+			"ai-suggestions",
+			"typing-statistics",
+			"workflows"
+		],
+		"phone": [
+			"phone-layouts",
+			"word-suggestions",
+			"phone-hotstrings",
+			"clipboard-history",
+			"swipe-typing",
+			"phone-sums"
+		],
+		"tools": {
+			"lab": ["layout-lab"],
+			"trainer": ["typing-trainer"]
+		}
 	}
 }

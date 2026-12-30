@@ -129,6 +129,8 @@ fix:
   - `<html lang>`.
 - **JSON-LD:** it must parse, have a valid `@context` and the required properties, and every
   FAQ question must be visible on the page.
+- **Dates:** a page whose data says it is an article shows no `<time>`, no `article:…_time`
+  and no date in that data: the texts of the site have none.
 - **Headings:** exactly one `<h1>`, and no skipped level.
 - **Images:** every `<img>` has an `alt` (empty when decorative) and either `width` and
   `height` or an `aspect-ratio` (this is what keeps CLS at 0).

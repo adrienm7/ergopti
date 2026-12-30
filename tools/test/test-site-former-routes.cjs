@@ -15,7 +15,9 @@
  *    site sent to the sub-page that holds it.
  * 2. No page, component or navigation entry links to a former app or Lab
  *    address: only the redirect map and the redirect pages spell them.
- * 3. The page for an unknown address, served at any depth, names its files
+ * 3. The former blog keeps every address it had, in every language: each leads to the
+ *    same text among the articles, from one route file, and nothing links there.
+ * 4. The page for an unknown address, served at any depth, names its files
  *    from the site's root.
  * ==============================================================================
  */
@@ -76,13 +78,20 @@ const FORMER = Object.freeze({
 });
 
 // A link to one of the renamed sections, in a string, an attribute or a URL.
-const OLD_LINK = /(?:['"`(=]|ergopti\.fr)\/(?:ergopti-plus|studio)(?![-\w])/;
+const OLD_LINK = /(?:['"`(=]|ergopti\.fr)\/(?:ergopti-plus|studio|(?:fr\/)?learn\/blog)(?![-\w])/;
+
+/** The texts the blog had on the day it joined the articles (maintainer, 2026-12-29). */
+const FORMER_POSTS = 34;
 
 const read = (file) => fs.readFileSync(file, 'utf8');
 const routeDir = (route) => path.join(ROUTES, ...route.split('/').filter(Boolean));
 
 /** The written pages of Learn, by the start of their address, and the folder of their files. */
-const WRITTEN = { '/learn/blog/': 'posts', '/learn/layouts/': 'layouts' };
+const WRITTEN = {
+	'/learn/layouts/': 'layouts',
+	'/learn/glossary/': 'glossary',
+	'/learn/': 'articles'
+};
 
 /** Whether a route (query dropped) is a real page of the site, not a redirect. */
 function isRealPage(address) {
@@ -177,6 +186,27 @@ async function checkForwardLeadsHead(nav) {
 	);
 }
 
+/** Every address of the former blog, whose texts are articles now. */
+function checkFormerBlog(nav, forward) {
+	const { FORMER_BLOG_ROUTE, FORMER_POSTS: slugs, blogAddress, formerPage } = nav;
+	assert.equal(new Set(slugs).size, FORMER_POSTS, 'no text of the blog loses its address');
+	const dir = routeDir(FORMER_BLOG_ROUTE);
+	assert.ok(read(path.join(dir, '+page.svelte')).includes('<LegacyRedirect from={blogAddress('));
+	const config = read(path.join(dir, '+page.js'));
+	assert.match(config, /^export const csr = false;$/m, 'the blog boots no client app');
+	assert.match(config, /^export const trailingSlash = 'always';$/m);
+	for (const lang of [undefined, 'fr'])
+		for (const slug of [undefined, ...slugs]) {
+			const from = blogAddress({ lang, slug });
+			const target = `${lang ? `/${lang}` : ''}/learn${slug ? `/${slug}` : ''}`;
+			assert.equal(formerPage(from).target, target);
+			assert.ok(isRealPage(target), `${from} lands on a real page (${target})`);
+			for (const base of ['', '/dev'])
+				assert.equal(forward(from, `https://x${base}${from}/?a=1#b`), `${base}${target}?a=1#b`);
+		}
+	assert.equal(formerPage('/learn/blog/what-are-home-row-mods'), undefined, 'never a post');
+}
+
 async function main() {
 	const nav = await import(
 		pathToFileURL(path.join(repoPaths.abs('site'), 'lib', 'js', 'siteNavigation.js')).href
@@ -212,7 +242,7 @@ async function main() {
 	}
 	assert.equal(
 		forward('/informations', 'https://x/dev/informations#changelog'),
-		'/dev/fr/learn/blog/what-changed-in-each-ergopti-version#changelog',
+		'/dev/fr/learn/what-changed-in-each-ergopti-version#changelog',
 		'the versions of the layout have their own page'
 	);
 	for (const from of ['/benchmarks', '/ergopti/benchmarks'])
@@ -262,13 +292,17 @@ async function main() {
 		);
 	assert.equal(forward(OLD_APP, `https://x${OLD_APP}#ep-demo`), '/ergoptia#ep-demo');
 
+	checkFormerBlog(nav, forward);
+
 	// The forward leads the head: after it in svelte:head, it waited for the
 	// template's parser-blocking script, and a slow download kept the visitor
 	// on the former address (the CI site test stayed on /studio/, 2026-12-16).
 	await checkForwardLeadsHead(nav);
 
 	// 2. Nothing links to a former address but the redirects themselves.
-	const legacyDirs = Object.keys(FORMER).map((route) => path.relative(REPO_ROOT, routeDir(route)));
+	const legacyDirs = [...Object.keys(FORMER), nav.FORMER_BLOG_ROUTE].map((route) =>
+		path.relative(REPO_ROOT, routeDir(route))
+	);
 	const files = execFileSync(
 		'git',
 		['ls-files', '-z', '--cached', '--others', '--exclude-standard', repoPaths.rel('site')],
@@ -285,7 +319,9 @@ async function main() {
 		let source = read(path.join(REPO_ROOT, file));
 		// The redirect map is the one place that names the former addresses.
 		if (file === 'apps/site/src/web/lib/js/siteNavigation.js')
-			source = source.replace(/export const LEGACY_PAGES = [\s\S]*?\n\}\);\n/, '');
+			source = source
+				.replace(/export const LEGACY_PAGES = [\s\S]*?\n\}\);\n/, '')
+				.replace(/^(?:export )?const (?:FORMER_APP|FORMER_BLOG_ROUTE|blogAddress) = .*$/gm, '');
 		source.split('\n').forEach((line, index) => {
 			if (OLD_LINK.test(line)) offenders.push(`${file}:${index + 1}: ${line.trim()}`);
 		});
@@ -293,7 +329,7 @@ async function main() {
 	assert.deepEqual(offenders, [], 'links to a former app or Lab address');
 
 	console.log(
-		`test-site-former-routes: OK (${Object.keys(FORMER).length} former addresses forward, ${files.length} site files link to none)`
+		`test-site-former-routes: OK (${Object.keys(FORMER).length + 2 * (FORMER_POSTS + 1)} former addresses forward, ${files.length} site files link to none)`
 	);
 }
 

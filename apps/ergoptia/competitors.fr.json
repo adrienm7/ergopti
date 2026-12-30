@@ -172,5 +172,9 @@
 	"On all keyboards at once, a letter can only hold a modifier.": "Pour tous les claviers à la fois, une lettre ne peut que devenir un modificateur.",
 	"On Windows, one keyboard cannot have settings of its own.": "Sur Windows, un clavier ne peut pas avoir ses propres réglages.",
 	"On macOS and Linux, any key of one chosen keyboard can do something else, letters included.": "Sur macOS et Linux, toutes les touches d’un clavier choisi peuvent changer, lettres comprises.",
-	"Letters of the home row can be Ctrl or Shift when held, with a rule for each hand.": "Une lettre de la rangée de repos maintenue peut devenir Ctrl ou Maj, avec une règle pour chaque main."
+	"Letters of the home row can be Ctrl or Shift when held, with a rule for each hand.": "Une lettre de la rangée de repos maintenue peut devenir Ctrl ou Maj, avec une règle pour chaque main.",
+	"The keys around the letters": "Les touches autour des lettres",
+	"One layer": "Une seule couche",
+	"Not with the letters": "Pas avec les lettres",
+	"For abbreviations and games": "Pour les abréviations et les jeux"
 }

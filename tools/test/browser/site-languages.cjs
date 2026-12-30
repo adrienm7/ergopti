@@ -59,6 +59,8 @@ function describe() {
 			.filter((link) => within(link) && !link.closest('.language'))
 			// A file to download is no page: it has no language to say.
 			.filter((link) => !link.hasAttribute('download'))
+			// A document says its own (site-server-documents.test.mjs).
+			.filter((link) => link.type !== 'application/pdf')
 			.map((link) => [link.pathname, link.hreflang])
 	};
 }

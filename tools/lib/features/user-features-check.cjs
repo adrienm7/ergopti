@@ -261,7 +261,7 @@ const textProblems = (entries, { lists }) =>
 function identityProblems(entries, registry) {
 	const categories = new Set(registry.categories.map(({ id }) => id));
 	const exists = (id, ...parts) => fs.existsSync(repoPaths.abs(id, ...parts));
-	const media = fs.readdirSync(repoPaths.abs('site_media'), { recursive: true });
+	const media = fs.readdirSync(repoPaths.abs('docs', 'media'));
 	const clips = new Set(media.map((file) => path.basename(file)));
 	const seen = new Map();
 	return entries.flatMap(({ feature, where }) => {

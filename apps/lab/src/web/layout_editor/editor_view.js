@@ -12,7 +12,8 @@
  * FEATURES & RATIONALE:
  * 1. The page redraws from the document alone, so what is chosen or typed and
  *    not applied lives here, one instance per mounted editor.
- * 2. The helpers are pure: the page passes what they read and how it names it.
+ * 2. The helpers that work something out are pure: the page passes what they
+ *    read and how it names it.
  * ==============================================================================
  */
 
@@ -139,6 +140,24 @@ const LayoutEditorView = (function () {
 	}
 
 	/**
+	 * Calls back when an element's width changes, to the pixel, its first one
+	 * included; a change of height alone says nothing. Never called by a browser
+	 * without ResizeObserver.
+	 * @param {Element} element - The element watched.
+	 * @param {function(): void} changed - Called inside the observer: it must not write layout.
+	 */
+	function onWidthChange(element, changed) {
+		if (typeof ResizeObserver !== 'function') return;
+		let last = -1;
+		new ResizeObserver((entries) => {
+			const width = Math.round(entries[0].contentRect.width);
+			if (width === last) return;
+			last = width;
+			changed();
+		}).observe(element);
+	}
+
+	/**
 	 * What one mounted editor keeps over its redraws.
 	 * @returns {{keyDraft: Function, fillSelects: Function, holdTyped: Function, giveTyped: Function}}
 	 */
@@ -211,5 +230,5 @@ const LayoutEditorView = (function () {
 		return { keyDraft, fillSelects, ...typedFields() };
 	}
 
-	return { create, keyName, levelOf, ruleInput, typedMapping };
+	return { create, keyName, levelOf, onWidthChange, ruleInput, typedMapping };
 })();

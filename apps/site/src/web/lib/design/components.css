@@ -32,6 +32,8 @@
 		clip-path: inset(50%);
 		inline-size: 0.0625rem;
 		overflow: hidden;
+		/* A legend has a padding of its own, which would show the box. */
+		padding: 0;
 		position: absolute;
 		white-space: nowrap;
 	}
@@ -78,6 +80,17 @@
 			inset-block-start: 0;
 			position: sticky;
 			z-index: 2;
+		}
+	}
+
+	/* What the header covers while it is stuck: what sticks under it reads this. */
+	:root {
+		--header-stuck: 0rem;
+	}
+
+	@media (min-height: 30rem) {
+		:root {
+			--header-stuck: 3.3125rem;
 		}
 	}
 
@@ -472,6 +485,11 @@
 		justify-content: center;
 	}
 
+	/* One under the other: a file still looked for leaves the first in the middle. */
+	.actions.stacked {
+		flex-direction: column;
+	}
+
 	.button {
 		align-items: center;
 		background: var(--action);
@@ -497,6 +515,8 @@
 		display: inline-flex;
 		font-weight: 600;
 		min-block-size: var(--target);
+		/* « iOS » alone is narrower than a finger. */
+		min-inline-size: var(--target);
 		/* Its text is a flex item: only this lets a word wider than the window break. */
 		overflow-wrap: anywhere;
 		text-decoration: none;
@@ -602,6 +622,25 @@
 			overflow: hidden;
 			position: absolute;
 			white-space: nowrap;
+		}
+	}
+
+	/* The header keeps one line: the word of the menu leaves its bars alone on a phone, the name
+	   of the site its logo on the narrowest one. Without a size, both are still read aloud. */
+	@media (max-width: 29.99rem) {
+		.menu-button {
+			font-size: 0;
+			gap: 0;
+			justify-content: center;
+			min-inline-size: var(--target);
+		}
+	}
+
+	@media (max-width: 22.49rem) {
+		.brand {
+			font-size: 0;
+			gap: 0;
+			min-inline-size: var(--target);
 		}
 	}
 
@@ -823,10 +862,6 @@
 		margin-block-start: var(--gap-large);
 	}
 
-	.platforms.pairs {
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
-	}
-
 	.platforms > li {
 		display: flex;
 		flex-direction: column;
@@ -851,6 +886,7 @@
 	:where([data-system='linux']) [data-for='linux'],
 	:where([data-system='arm']) [data-for='arm'],
 	:where([data-system='android']) [data-for='android'],
+	:where([data-system='ios']) [data-for='ios'],
 	:where([data-system='phone']) [data-for='phone'] {
 		display: inline-flex;
 	}
@@ -871,9 +907,15 @@
 		text-align: center;
 	}
 
+	/* A file looked for keeps its place, so that nothing moves when it is found. */
+	[data-pending] {
+		visibility: hidden;
+	}
+
 	.size {
 		font-size: var(--text-small);
 		font-weight: 400;
+		white-space: nowrap;
 	}
 
 	.platforms summary {
@@ -1074,6 +1116,16 @@
 		min-inline-size: 9rem;
 	}
 
+	/* Two systems a line. */
+	.matrix thead .systems {
+		min-inline-size: 10rem;
+	}
+
+	/* The last column: wide enough for its longest line not to stretch the others. */
+	.matrix thead .price {
+		min-inline-size: 24rem;
+	}
+
 	.matrix tbody th {
 		min-inline-size: 8rem;
 	}
@@ -1101,7 +1153,8 @@
 		white-space: pre-wrap;
 	}
 
-	.matrix thead th {
+	/* A title stands on its column. A name in the head keeps the line of its own row. */
+	.matrix thead [scope='col'] {
 		vertical-align: bottom;
 	}
 
@@ -1116,6 +1169,146 @@
 
 	.matrix abbr {
 		text-decoration: none;
+	}
+
+	/* ======= Our line, always in sight ======= */
+
+	/* A tinted cell keeps its words off both its sides: the gap of a column is shared. */
+	.stuck .matrix :is(th, td) {
+		padding-inline: 0.5rem;
+	}
+
+	.stuck .matrix th:where(:first-child) {
+		padding-inline-start: 1rem;
+	}
+
+	.matrix .ours > * {
+		background: var(--tint);
+		border-block-end: calc(2 * var(--hairline)) solid var(--accent);
+	}
+
+	.matrix .ours > th {
+		color: var(--accent);
+		font-weight: 700;
+	}
+
+	/* « Partly », which opens the note that says why. */
+	.ask {
+		background: none;
+		border: 0;
+		color: var(--accent);
+		cursor: pointer;
+		font: inherit;
+		min-block-size: var(--target);
+		min-inline-size: var(--target);
+		padding: 0;
+		text-align: start;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	@media screen {
+		@supports selector(:popover-open) {
+			.reasons {
+				--note: min(20rem, 100vw - 2 * var(--gutter));
+
+				background: var(--raised);
+				border: var(--hairline) solid var(--line);
+				border-radius: var(--radius-small);
+				box-shadow: 0 1rem 2.5rem color-mix(in srgb, var(--shade) 28%, transparent);
+				color: var(--ink);
+				inline-size: max-content;
+				max-inline-size: var(--note);
+				padding: 1rem 1.25rem;
+			}
+		}
+
+		/* Beside its button where the browser can, in the middle of the screen elsewhere. */
+		@supports (inset-block-start: anchor(end)) {
+			.reasons {
+				inset: anchor(end) auto auto
+					clamp(var(--gutter), anchor(start), 100vw - var(--gutter) - var(--note));
+				/* Under its button, but never past the edge of the screen, which may cut the button. */
+				margin: 0.25rem 0;
+				position-anchor: auto;
+				position-try-fallbacks: flip-block;
+			}
+		}
+	}
+
+	@media print {
+		.reasons {
+			border: 0;
+			display: block;
+			inset: auto;
+			margin: 0;
+			padding: 0;
+			position: static;
+		}
+	}
+
+	/*
+	 * The head of a table and our line stay above the others while they scroll, and the names
+	 * beside them. On a low screen, or zoomed to 400 %, they would hide too much: nothing is
+	 * stuck. Paper has no scroll.
+	 */
+	@media screen and (min-height: 40rem) {
+		.stuck {
+			--ground: var(--bg);
+
+			border: var(--hairline) solid var(--line);
+			border-radius: var(--radius-small);
+			/* Its layers stay among themselves, below the header of the page. */
+			isolation: isolate;
+			margin-block: 1.5rem;
+			max-block-size: calc(100vh - var(--header-stuck) - 2rem);
+			max-block-size: calc(100dvh - var(--header-stuck) - 2rem);
+			overflow-y: auto;
+		}
+
+		.alt .stuck {
+			--ground: var(--surface);
+		}
+
+		/* A collapsed border belongs to the table and would leave with it. */
+		.stuck .matrix {
+			border-collapse: separate;
+			border-spacing: 0;
+			margin-block: 0;
+		}
+
+		.stuck thead {
+			inset-block-start: 0;
+			position: sticky;
+			z-index: 2;
+		}
+
+		/* The notes stand open in the head there: it would hide too much. */
+		@supports not selector(:popover-open) {
+			.stuck thead {
+				position: static;
+			}
+		}
+
+		/* The target of a name is taller than its words: it gives the room above and below. */
+		.stuck .matrix :where([scope='row']) {
+			padding-block: 0.25rem;
+		}
+
+		.stuck :where(thead, tbody) th {
+			background: var(--ground);
+		}
+
+		.stuck :where(thead, tbody) th:first-child {
+			inset-inline-start: 0;
+			position: sticky;
+			z-index: 1;
+		}
+
+		/* A name that takes the focus comes out from under the head. */
+		.stuck tbody .title-link {
+			scroll-margin-block-start: calc(var(--header-stuck) + 10rem);
+		}
 	}
 
 	.notes {

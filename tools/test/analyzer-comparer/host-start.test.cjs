@@ -39,7 +39,8 @@ async function framing() {
 	const realParent = window.parent;
 	const sent = [];
 	try {
-		// Framed: the height is told, and again when the body changes size.
+		// Framed: the height is told once the page is laid out, the observer's first
+		// call, and again when the body changes size.
 		const page = await open({
 			autostart: true,
 			before(p) {
@@ -47,11 +48,12 @@ async function framing() {
 				p.document.documentElement.rect = { x: 0, y: 0, width: 800, height: 1234 };
 			}
 		});
-		assert.deepEqual(sent, [{ message: { type: HEIGHT, height: 1234 }, origin: '*' }]);
 		const watching = page.observers.filter(
 			({ kind, observer }) => kind === 'ResizeObserver' && observer.targets.has(page.document.body)
 		);
 		assert.equal(watching.length, 1);
+		watching[0].observer.callback([]);
+		assert.deepEqual(sent, [{ message: { type: HEIGHT, height: 1234 }, origin: '*' }]);
 		page.document.documentElement.rect.height = 99;
 		watching[0].observer.callback([]);
 		assert.deepEqual(sent[1], { message: { type: HEIGHT, height: 99 }, origin: '*' });

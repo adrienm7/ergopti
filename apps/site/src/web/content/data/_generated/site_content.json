@@ -10287,11 +10287,11 @@
 				"sections": [
 					{
 						"heading": "Purpose",
-						"markdown": "The keyboard display the site, the Lab and the app WebViews share: its only layout input is a `.keylayout`, and\nit imports nothing of the repository. It leaves reading and writing Ergopti's own source format to the layout\nmodules, and the Unicode character names to the page that mounts it.\n\n- **Input: a `.keylayout`.** Every character comes from the file. That covers each modifier layer its\n  modifierMap defines (base, Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, even one\n  reached from another dead key.\n- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, and 75 % boards. Apple's are the compact\n  Magic Keyboard, which a MacBook shares, and the one with keypad. The others are ErgoDox, Moonlander, TypeMatrix\n  2030, Planck (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). The row-staggered ones and the ErgoDox follow a\n  published layout their tests pin; `getGeometry(id, { functionRow: true })` adds the Esc and F row. Kinesis Advantage and the « ergo »\n  board of Ergo-L are there too. A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes,\n  hands and fingers; never a character.\n- **A customization step** between the layout and the drawing. Show some layers or one, or what a dead key\n  gives. Move a key's outputs to another position. Give keys functional legends or tap-hold pairs. Overlay\n  another layer's labels (a navigation layer).\n- **Accessible output:** every key is a button with a name that says each of its characters and layers. The\n  board is one tab stop, and the arrow keys move inside it. Enter or a click on a dead key shows its outputs. On\n  a modifier (Shift, AltGr, Caps Lock, Ctrl, a layer key) it latches it, combinations included (Shift + AltGr).\n  Escape goes back. Light and dark themes hold 7:1 contrast, keys are at least 44 CSS pixels wide, and a table\n  shows the same data.\n- **Two looks** (`LOOKS`). The default, `contrast`, holds every legend at 7:1 on light or dark keys. The other,\n  `classic`, draws keys as Ergopti's first site did: translucent finger hues along a rainbow, a saturated edge\n  under each key and light white type. The key's first layer is centered at 0.4 of a key, with a different Shift\n  output stacked over it. Function keys are black, and Win and Option are spelled out. Its white type reads at\n  7:1 too. The faces of the lighter hues (cyan, olive, green, the default teal) are darkened as little as\n  reaches it. They keep their hue and their edges.\n- **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,\n  AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys\n  are outlined, dead keys are hatched where their dead output sits, and rotated keys keep upright legends. Every\n  legend takes a size from one type scale in key units, shrunk until it fits. A legend under the board explains\n  the places and the colors.\n- **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and\n  its Unicode name. The names come from a `characterName` function the page gives: the package carries no\n  character table.\n- **Optional tools:** a layer selector, a geometry selector and SVG and PNG downloads of the board as drawn."
+						"markdown": "The keyboard display the site, the Lab and the app WebViews share: its only layout input is a `.keylayout`, and\nit imports nothing of the repository. It leaves reading and writing Ergopti's own source format to the layout\nmodules, and the Unicode character names to the page that mounts it.\n\n- **Input: a `.keylayout`.** Every character comes from the file. That covers each modifier layer its\n  modifierMap defines (base, Shift, Option/AltGr, Caps Lock…) and every dead key with all its outputs, even one\n  reached from another dead key.\n- **Geometries as data:** ISO, ANSI, ABNT, JIS, ISO and ANSI laptops, and 75 % boards. Apple's are the compact\n  Magic Keyboard, which a MacBook shares, and the one with keypad. The others are ErgoDox, Moonlander, TypeMatrix\n  2030, Planck (4×12), Preonic (5×12), Corne (3×6+3) and Lily58/Sofle (4×6+5). The row-staggered ones and the ErgoDox follow a\n  published layout their tests pin; `getGeometry(id, { functionRow: true })` adds the Esc and F row. Kinesis Advantage and the « ergo »\n  board of Ergo-L are there too. A geometry holds positions, sizes, shapes (the ISO Enter L), rotations, codes,\n  hands and fingers; never a character.\n- **A customization step** between the layout and the drawing. Show some layers or one, or what a dead key\n  gives. Move a key's outputs to another position. Give keys functional legends or tap-hold pairs. Overlay\n  another layer's labels (a navigation layer).\n- **Accessible output:** every key is a button with a name that says each of its characters and layers. The\n  board is one tab stop, and the arrow keys move inside it. Enter or a click on a dead key shows its outputs. On\n  a modifier (Shift, AltGr, Caps Lock, Ctrl, a layer key) it latches it, combinations included (Shift + AltGr).\n  Escape goes back. Light and dark themes hold 7:1 contrast, keys are at least 44 CSS pixels wide, and a table\n  shows the same data.\n- **One look**, in light and in dark: flat keys on the page itself, a neutral edge under each and a tint per finger\n  and per hand. Every legend holds 7:1 and every edge 3:1.\n- **Readable keys:** each layer's character keeps one place on every key. Base is bottom left, Shift top left,\n  AltGr bottom right and Shift + AltGr top right. Two layers typing the same character show it once. Empty keys\n  are outlined. Dead keys carry wide soft stripes where their dead output sits, in their own color a little\n  darker. Rotated keys keep upright legends. Every legend takes a size from one type scale in key units, shrunk\n  until it fits. A legend under the board explains the places and the colors.\n- **Magnifier:** hovering or focusing a key shows it large, each character with its layer, its code point and\n  its Unicode name. The names come from a `characterName` function the page gives: the package carries no\n  character table.\n- **Optional tools:** a layer selector, a geometry selector and SVG and PNG downloads of the board as drawn."
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The public entry is `src/web/index.js`, imported as `@ergopti/keyviz`; the stylesheet is\n`@ergopti/keyviz/keyviz.css`. Nothing else of the package may be imported from outside it. The entry re-exports\neverything of `src/common/index.js`, the DOM-free part: reading, geometries, view model, SVG and table\nrendering, the legend and magnifier panels. It adds the browser board (`mountKeyviz`, `nearestKey`, `rowEdge`)\nand its exports (`boardSvgText`, `boardPngBlob`, `fileStem`).\n\n```js\nimport { parseKeylayout, getGeometry, mountKeyviz } from '@ergopti/keyviz';\nimport '@ergopti/keyviz/keyviz.css';\n\nconst text = await (await fetch('/layouts/my_layout.keylayout')).text();\n// `iso` when the file numbers the key left of 1 as code 10, `ansi` (Apple's kVK names) otherwise.\nconst model = parseKeylayout(text, { convention: 'ansi' });\n\nconst keyboard = mountKeyviz(document.querySelector('#keyboard'), {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\toptions: { name: 'My layout' }\n});\n\n// Later: another layer alone, another board, or what the circumflex gives.\nkeyboard.update({ options: { single: 'option' } });\nkeyboard.update({ geometry: getGeometry('ergodox') });\nkeyboard.destroy();\n```\n\nThe layer a board shows is a small state, `{layer, deadKey}`. The `layer` is `all` (every slot), `base`, a\nmodifier combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay). The\n`deadKey` is an open dead key. A page with its own controls owns the state. It passes `layerState` and\n`onLayerState`, and redraws the board when the board asks for another state. The board and the controls then\nalways agree.\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tlook: 'classic', // or 'contrast', the default\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});\n```\n\nA page marks keys of its own through `options.keys`, by key id. The key `classes` adds classes, and `style`\nholds CSS custom properties, such as a heat color its stylesheet reads. The texts `name` and `description` say\nto assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A\n`badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says\nthem in words. An `action` says what a key runs, such as\n`{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start', corner: 'q' }`. It draws the sign over the words,\nand the character the key usually types in its corner. The words wrap at a readable size and are never squeezed; a\nsoft hyphen says where one breaks. The text `held` adds a filled band with what the key does while held.\nA `tooltip` is what a hovering pointer shows; a key drawn as a figure has none. An editor passes `onMove({from, to, copy})` to let\nthe reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting\n`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included:\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry,\n\tfocusKey: 'KeyE',\n\toptions: {\n\t\tkeys: { KeyE: { pressed: true, style: { '--heat': '40%' }, name: 'e, 12 %', badge: '1' } }\n\t},\n\tonKey: ({ key }) => select(key.id),\n\tonMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))\n});\n```\n\nA page that shows a board of its own and mounts nothing imports `@ergopti/keyviz/drawing`. It holds the view model,\nthe renderers and the moves between keys. It leaves out the shipped geometries, the `.keylayout` reader, the\ninteractive board and the legend of a key that runs an `action`. It weighs about a third, and draws the same.\n\nThe mounted board draws those legends itself. A page that renders strings passes the legend:\n`renderSvg(view, { actionLegend: renderActionLegend })`.\n\nWithout `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a\npage that wants the same rules).\n\nWithout the DOM (server-side rendering, static pages, tests), build the view model and render strings:\n\n```js\nimport { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);\n```\n\nThe model (`parseKeylayout`) maps W3C `KeyboardEvent.code` positions to the cell each layer types. A cell is\n`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`. The map\n`deadKeys[state].keys` gives the same cells after that dead key. The function `readKeylayout` returns the lower-level\ncanonical form (schema 1) shared with Ergopti's other readers.\n\nThe page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,\n`--keyviz-dead`…). Set `data-theme=\"dark\"` or `\"light\"` on the root or an ancestor, and `data-colors=\"fingers\"`\nto color keys by finger. The classic look reads its own properties. The set `--keyviz-classic-hue`,\n`-saturation`, `-lightness` and `-opacity` color the edge and border. The pair `-face-saturation` and\n`-face-lightness` color the face under the type. A page tints a key by setting its hue and face, as the site\ndoes for its frequency heat map."
+						"markdown": "The public entry is `src/web/index.js`, imported as `@ergopti/keyviz`; the stylesheet is\n`@ergopti/keyviz/keyviz.css`. Nothing else of the package may be imported from outside it. The entry re-exports\neverything of `src/common/index.js`, the DOM-free part: reading, geometries, view model, SVG and table\nrendering, the legend and magnifier panels. It adds the browser board (`mountKeyviz`, `nearestKey`, `rowEdge`)\nand its exports (`boardSvgText`, `boardPngBlob`, `fileStem`).\n\n```js\nimport { parseKeylayout, getGeometry, mountKeyviz } from '@ergopti/keyviz';\nimport '@ergopti/keyviz/keyviz.css';\n\nconst text = await (await fetch('/layouts/my_layout.keylayout')).text();\n// `iso` when the file numbers the key left of 1 as code 10, `ansi` (Apple's kVK names) otherwise.\nconst model = parseKeylayout(text, { convention: 'ansi' });\n\nconst keyboard = mountKeyviz(document.querySelector('#keyboard'), {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\toptions: { name: 'My layout' }\n});\n\n// Later: another layer alone, another board, or what the circumflex gives.\nkeyboard.update({ options: { single: 'option' } });\nkeyboard.update({ geometry: getGeometry('ergodox') });\nkeyboard.destroy();\n```\n\nThe layer a board shows is a small state, `{layer, deadKey}`. The `layer` is `all` (every slot), `base`, a\nmodifier combination (`shift`, `option`, `shift_option`, `caps`, `command`…) or `layer` (an overlay). The\n`deadKey` is an open dead key. A page with its own controls owns the state. It passes `layerState` and\n`onLayerState`, and redraws the board when the board asks for another state. The board and the controls then\nalways agree.\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});\n```\n\nA page marks keys of its own through `options.keys`, by key id. The key `classes` adds classes, and `style`\nholds CSS custom properties, such as a heat color its stylesheet reads. The texts `name` and `description` say\nto assistive technology what the key means on that page. A `pressed` state makes the key a toggle button. A\n`badge` puts up to three characters in its corner; they are hidden from assistive technology, so the page says\nthem in words. An `action` says what a key runs, such as\n`{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start', corner: 'q' }`. It draws the sign over the words,\nand the character the key usually types in its corner. The words wrap at a readable size and are never squeezed; a\nsoft hyphen says where one breaks. The text `held` adds a filled band with what the key does while held.\nA `tooltip` is what a hovering pointer shows; a key drawn as a figure has none. An editor passes `onMove({from, to, copy})` to let\nthe reader drag a key onto another. Its `focusKey` says which key holds the board's tab stop. Setting\n`layerKeys: false` makes every key the page's to choose, dead keys and modifiers included. Without `onKey` or\n`onMove`, such a board explains the one layer of its `layerState`. It keeps that layer, and none of its keys is a\nbutton to a screen reader:\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry,\n\tfocusKey: 'KeyE',\n\toptions: {\n\t\tkeys: { KeyE: { pressed: true, style: { '--heat': '40%' }, name: 'e, 12 %', badge: '1' } }\n\t},\n\tonKey: ({ key }) => select(key.id),\n\tonMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))\n});\n```\n\nA page that shows a board of its own and mounts nothing imports `@ergopti/keyviz/drawing`. It holds the view model,\nthe renderers and the moves between keys. It leaves out the shipped geometries, the `.keylayout` reader, the\ninteractive board and the legend of a key that runs an `action`. It weighs about a third, and draws the same.\n\nThe mounted board draws those legends itself. A page that renders strings passes the legend:\n`renderSvg(view, { actionLegend: renderActionLegend })`.\n\nWithout `onLayerState`, the board keeps the state itself (`nextLayerState` and `layerStateOptions` are exported for a\npage that wants the same rules).\n\nWithout the DOM (server-side rendering, static pages, tests), build the view model and render strings:\n\n```js\nimport { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view);\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);\n```\n\nThe model (`parseKeylayout`) maps W3C `KeyboardEvent.code` positions to the cell each layer types. A cell is\n`{kind: 'text', text}`, `{kind: 'control', text}` or `{kind: 'dead', state, terminator}`. The map\n`deadKeys[state].keys` gives the same cells after that dead key. The function `readKeylayout` returns the lower-level\ncanonical form (schema 1) shared with Ergopti's other readers.\n\nThe page styles the board through the custom properties of `keyviz.css` (`--keyviz-key-bg`, `--keyviz-text`,\n`--keyviz-dead`…). Set `data-theme=\"dark\"` or `\"light\"` on the root or an ancestor, and `data-colors=\"fingers\"`\nto color keys by finger."
 					},
 					{
 						"heading": "Data",
@@ -10303,7 +10303,7 @@
 					},
 					{
 						"heading": "How to add…",
-						"markdown": "- How to add a geometry: write it with the builders of `build.js`, in `src/common/geometries/staggered.js`\n  (row-staggered boards), `apple.js` or `ergonomic.js` (split and ortholinear boards). Add it to\n  `GEOMETRIES` in `src/common/geometries/index.js`. The test `tests/common/unit/geometry.test.js` checks its\n  schema. A row-staggered board also needs its widths, from a source you name, in\n  `tests/common/unit/reference_widths.js`: never write a width from memory.\n- How to add a functional legend (a key's symbol and name): add it to `LEGENDS` in `src/common/legends.js`.\n- How to change a color or a size of the board: change the custom properties of `src/web/keyviz.css`. The\n  classic look's type sizes are `CLASSIC_TYPE_SCALE` in `src/common/render.js`. Its colors are the\n  `data-look='classic'` rules of `src/web/keyviz.css` (pinned by `tests/web/unit/classic_style.test.js`)."
+						"markdown": "- How to add a geometry: write it with the builders of `build.js`, in `src/common/geometries/staggered.js`\n  (row-staggered boards), `apple.js` or `ergonomic.js` (split and ortholinear boards). Add it to\n  `GEOMETRIES` in `src/common/geometries/index.js`. The test `tests/common/unit/geometry.test.js` checks its\n  schema. A row-staggered board also needs its widths, from a source you name, in\n  `tests/common/unit/reference_widths.js`: never write a width from memory.\n- How to add a functional legend (a key's symbol and name): add it to `LEGENDS` in `src/common/legends.js`.\n- How to change a color or a size of the board: change the custom properties of `src/web/keyviz.css`. The\n  finger hues are the site's (pinned by `tools/test/test-heat-scale.cjs`)."
 					},
 					{
 						"heading": "Credits",
@@ -10342,7 +10342,7 @@
 					{
 						"section": "Public API",
 						"language": "js",
-						"code": "const keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tlook: 'classic', // or 'contrast', the default\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});"
+						"code": "const keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});"
 					},
 					{
 						"section": "Public API",
@@ -10352,7 +10352,7 @@
 					{
 						"section": "Public API",
 						"language": "js",
-						"code": "import { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);"
+						"code": "import { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view);\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);"
 					},
 					{
 						"section": "Tests",
@@ -10367,11 +10367,11 @@
 					"sections": [
 						{
 							"heading": "Rôle",
-							"markdown": "C’est l’affichage de clavier que partagent le site, le Lab et les WebViews de l’application. Il ne prend en entrée\nqu’un `.keylayout` et n’importe rien du dépôt. La lecture et l’écriture du format source d’Ergopti reviennent aux\nmodules de dispositions, et les noms Unicode des caractères à la page qui l’utilise.\n\n- **En entrée, un `.keylayout`.** Tous les caractères viennent du fichier : ceux de chaque couche de modificateurs que\n  définit son modifierMap (base, Maj, Option/AltGr, Verr. Maj…) et ceux de chaque touche morte, même quand on\n  l’atteint par une autre touche morte.\n- **Des géométries sous forme de données :** ISO, ANSI, ABNT, JIS, les ordinateurs portables ISO et ANSI et les claviers\n  75 %. Du côté d’Apple, le Magic Keyboard compact, dont les MacBook reprennent la géométrie, et celui à pavé numérique.\n  Les autres sont l’ErgoDox, le Moonlander, le TypeMatrix 2030, le Planck (4×12), le Preonic (5×12), le Corne (3×6+3) et\n  le Lily58/Sofle (4×6+5). Les claviers à rangées décalées et l’ErgoDox suivent un plan publié, que leurs tests\n  verrouillent ; `getGeometry(id, { functionRow: true })` ajoute la rangée d’Échap et des touches F. Le Kinesis Advantage\n  et le clavier « ergo » d’Ergo-L en font aussi partie. Une géométrie contient des positions, des tailles, des formes\n  (le L de la touche Entrée ISO), des rotations, des codes, des mains et des doigts, mais jamais de caractère.\n- **Une étape de personnalisation** entre la disposition et le dessin. Elle sert à montrer une seule couche ou plusieurs,\n  ou encore ce que donne une touche morte. Les caractères d’une touche peuvent être déplacés vers une autre position, et\n  des touches recevoir une légende de fonction ou une paire tap-hold. Les légendes d’une autre couche, comme une couche\n  de navigation, peuvent aussi être superposées.\n- **Un rendu accessible :** chaque touche est un bouton, dont le nom énonce tous les caractères avec leur couche. Le\n  clavier ne compte que pour un seul arrêt de tabulation, et les flèches servent à s’y déplacer. Entrée ou un clic sur une\n  touche morte montre ce qu’elle produit. Sur un modificateur (Maj, AltGr, Verr. Maj, Ctrl, une touche de couche), ils\n  le gardent enclenché, y compris en combinaison (Maj + AltGr). Échap revient en arrière. Les thèmes clair et sombre\n  conservent un contraste de 7:1, les touches font au moins 44 pixels CSS de large, et un tableau présente les mêmes\n  données.\n- **Deux apparences** (`LOOKS`). Celle par défaut, `contrast`, garantit un contraste de 7:1 à toutes les légendes, sur\n  des touches claires ou sombres. L’autre, `classic`, dessine les touches comme le premier site d’Ergopti. Les doigts y ont\n  des teintes translucides qui suivent un arc-en-ciel, avec un bord saturé sous chaque touche et de fins caractères\n  blancs. Le\n  caractère de la première couche est centré, à une taille de 0,4 touche, et surmonté de celui de Maj quand il est\n  différent. Les touches de fonction sont noires, et Win et Option sont écrits en toutes lettres. Ce texte blanc\n  atteint lui aussi un contraste de 7:1. Le dessus des touches aux teintes les plus claires (cyan, olive, vert, et le\n  bleu-vert par défaut) est assombri, juste assez pour y parvenir. La teinte et le bord ne changent pas.\n- **Des touches lisibles :** le caractère d’une couche occupe la même place sur toutes les touches. La base est en bas à\n  gauche, Maj en haut à gauche, AltGr en bas à droite et Maj + AltGr en haut à droite. Si deux couches donnent le même\n  caractère, il n’apparaît qu’une fois. Les touches vides sont réduites à leur contour, les touches mortes sont hachurées\n  à l’endroit de leur caractère mort, et les légendes restent droites sur les touches pivotées. Leur taille vient d’une\n  échelle typographique unique, en unités de touche, et diminue jusqu’à ce que le texte tienne. Sous le clavier, une\n  légende explique les places et les couleurs.\n- **Une loupe :** survoler une touche ou lui donner le focus l’affiche en grand. Chaque caractère y est accompagné de sa\n  couche, de son point de code et de son nom Unicode. Les noms viennent d’une fonction `characterName` que fournit la\n  page, car le paquet ne contient aucune table de caractères.\n- **Des outils facultatifs :** un sélecteur de couche, un sélecteur de géométrie et le téléchargement en SVG ou en PNG du\n  clavier tel qu’il est dessiné."
+							"markdown": "C’est l’affichage de clavier que partagent le site, le Lab et les WebViews de l’application. Il ne prend en entrée\nqu’un `.keylayout` et n’importe rien du dépôt. La lecture et l’écriture du format source d’Ergopti reviennent aux\nmodules de dispositions, et les noms Unicode des caractères à la page qui l’utilise.\n\n- **En entrée, un `.keylayout`.** Tous les caractères viennent du fichier : ceux de chaque couche de modificateurs que\n  définit son modifierMap (base, Maj, Option/AltGr, Verr. Maj…) et ceux de chaque touche morte, même quand on\n  l’atteint par une autre touche morte.\n- **Des géométries sous forme de données :** ISO, ANSI, ABNT, JIS, les ordinateurs portables ISO et ANSI et les claviers\n  75 %. Du côté d’Apple, le Magic Keyboard compact, dont les MacBook reprennent la géométrie, et celui à pavé numérique.\n  Les autres sont l’ErgoDox, le Moonlander, le TypeMatrix 2030, le Planck (4×12), le Preonic (5×12), le Corne (3×6+3) et\n  le Lily58/Sofle (4×6+5). Les claviers à rangées décalées et l’ErgoDox suivent un plan publié, que leurs tests\n  verrouillent ; `getGeometry(id, { functionRow: true })` ajoute la rangée d’Échap et des touches F. Le Kinesis Advantage\n  et le clavier « ergo » d’Ergo-L en font aussi partie. Une géométrie contient des positions, des tailles, des formes\n  (le L de la touche Entrée ISO), des rotations, des codes, des mains et des doigts, mais jamais de caractère.\n- **Une étape de personnalisation** entre la disposition et le dessin. Elle sert à montrer une seule couche ou plusieurs,\n  ou encore ce que donne une touche morte. Les caractères d’une touche peuvent être déplacés vers une autre position, et\n  des touches recevoir une légende de fonction ou une paire tap-hold. Les légendes d’une autre couche, comme une couche\n  de navigation, peuvent aussi être superposées.\n- **Un rendu accessible :** chaque touche est un bouton, dont le nom énonce tous les caractères avec leur couche. Le\n  clavier ne compte que pour un seul arrêt de tabulation, et les flèches servent à s’y déplacer. Entrée ou un clic sur une\n  touche morte montre ce qu’elle produit. Sur un modificateur (Maj, AltGr, Verr. Maj, Ctrl, une touche de couche), ils\n  le gardent enclenché, y compris en combinaison (Maj + AltGr). Échap revient en arrière. Les thèmes clair et sombre\n  conservent un contraste de 7:1, les touches font au moins 44 pixels CSS de large, et un tableau présente les mêmes\n  données.\n- **Une seule apparence**, en clair et en sombre : des touches plates posées sur la page, un bord neutre sous chacune\n  et une teinte par doigt et par main. Toutes les légendes ont un contraste de 7:1, et tous les bords de 3:1.\n- **Des touches lisibles :** le caractère d’une couche occupe la même place sur toutes les touches. La base est en bas à\n  gauche, Maj en haut à gauche, AltGr en bas à droite et Maj + AltGr en haut à droite. Si deux couches donnent le même\n  caractère, il n’apparaît qu’une fois. Les touches vides sont réduites à leur contour. Les touches mortes portent des\n  rayures larges et douces à l’endroit de leur caractère mort, de leur propre couleur, un peu plus foncée. Les légendes\n  restent droites sur les touches pivotées. Leur taille vient d’une échelle typographique unique, en unités de touche, et\n  diminue jusqu’à ce que le texte tienne. Sous le clavier, une légende explique les places et les couleurs.\n- **Une loupe :** survoler une touche ou lui donner le focus l’affiche en grand. Chaque caractère y est accompagné de sa\n  couche, de son point de code et de son nom Unicode. Les noms viennent d’une fonction `characterName` que fournit la\n  page, car le paquet ne contient aucune table de caractères.\n- **Des outils facultatifs :** un sélecteur de couche, un sélecteur de géométrie et le téléchargement en SVG ou en PNG du\n  clavier tel qu’il est dessiné."
 						},
 						{
 							"heading": "API publique",
-							"markdown": "Le point d’entrée public est `src/web/index.js`, importé sous le nom `@ergopti/keyviz` ; la feuille de style est\n`@ergopti/keyviz/keyviz.css`. Rien d’autre ne doit être importé depuis l’extérieur du paquet. Ce point d’entrée réexporte\ntout le contenu de `src/common/index.js`, la partie indépendante du DOM. Celle-ci comprend la lecture, les géométries, le\nmodèle de vue, le rendu en SVG et en tableau, la légende et la loupe. S’y ajoutent le clavier interactif du navigateur (`mountKeyviz`,\n`nearestKey`, `rowEdge`) et ses exports (`boardSvgText`, `boardPngBlob`, `fileStem`).\n\n```js\nimport { parseKeylayout, getGeometry, mountKeyviz } from '@ergopti/keyviz';\nimport '@ergopti/keyviz/keyviz.css';\n\nconst text = await (await fetch('/layouts/my_layout.keylayout')).text();\n// `iso` when the file numbers the key left of 1 as code 10, `ansi` (Apple's kVK names) otherwise.\nconst model = parseKeylayout(text, { convention: 'ansi' });\n\nconst keyboard = mountKeyviz(document.querySelector('#keyboard'), {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\toptions: { name: 'My layout' }\n});\n\n// Later: another layer alone, another board, or what the circumflex gives.\nkeyboard.update({ options: { single: 'option' } });\nkeyboard.update({ geometry: getGeometry('ergodox') });\nkeyboard.destroy();\n```\n\nCe que montre un clavier tient dans un petit état, `{layer, deadKey}`. Le champ `layer` vaut `all` (toutes les couches),\n`base`, une combinaison de modificateurs (`shift`, `option`, `shift_option`, `caps`, `command`…) ou `layer` (une couche\nsuperposée). Le champ `deadKey` est la touche morte ouverte. Une page qui a ses propres commandes gère elle-même cet état : elle\npasse `layerState` et `onLayerState`, et redessine le clavier quand celui-ci demande un autre état. Le clavier et les\ncommandes restent ainsi toujours d’accord.\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tlook: 'classic', // or 'contrast', the default\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});\n```\n\nUne page met en valeur certaines touches avec `options.keys`, par identifiant de touche. La clé `classes` ajoute des classes,\net `style` contient des propriétés CSS personnalisées, comme une couleur de carte de chaleur que lit sa feuille de style. Les\ntextes `name` et `description` disent aux technologies d’assistance ce que la touche représente sur cette page. Un état\n`pressed` fait de la touche un bouton à bascule. Un `badge` place jusqu’à trois caractères dans son coin ; comme il est\nmasqué aux technologies d’assistance, la page doit aussi le dire en mots. Une `action` indique ce que lance une touche, par\nexemple `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start', corner: 'q' }`. Le signe est alors dessiné\nau-dessus des mots, et le caractère habituel de la touche dans son coin. Les mots passent à la ligne à une taille lisible\net ne sont jamais comprimés ; un trait d’union conditionnel indique où en couper un. Le texte `held` ajoute une bande pleine, qui dit ce que fait la touche quand elle est maintenue. Un `tooltip` est ce qui s’affiche au\nsurvol du pointeur ; une touche dessinée comme une figure n’en a pas. Un éditeur passe `onMove({from, to, copy})` pour que\nl’on puisse faire glisser une touche sur une autre. Son `focusKey` désigne la touche qui porte l’arrêt de tabulation du\nclavier. Avec `layerKeys: false`, c’est la page qui décide de l’effet de toutes les touches, y compris les touches mortes\net les modificateurs :\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry,\n\tfocusKey: 'KeyE',\n\toptions: {\n\t\tkeys: { KeyE: { pressed: true, style: { '--heat': '40%' }, name: 'e, 12 %', badge: '1' } }\n\t},\n\tonKey: ({ key }) => select(key.id),\n\tonMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))\n});\n```\n\nUne page qui affiche un clavier à elle, sans rien monter, importe `@ergopti/keyviz/drawing`. Ce module contient le modèle\nde vue, les moteurs de rendu et les déplacements entre touches. Les géométries fournies, le lecteur de `.keylayout` et le clavier interactif n’y sont pas, ni la légende des touches qui lancent une `action`. Il pèse environ un tiers de l’ensemble, pour un dessin identique.\n\nLe clavier interactif dessine lui-même ces légendes. Une page qui produit des chaînes de caractères doit fournir la légende : `renderSvg(view, { actionLegend: renderActionLegend })`.\n\nSans `onLayerState`, le clavier garde l’état lui-même (`nextLayerState` et `layerStateOptions` sont exportées pour les\npages qui veulent suivre les mêmes règles).\n\nSans DOM (rendu côté serveur, pages statiques, tests), il suffit de construire le modèle de vue et d’en tirer des chaînes\nde caractères :\n\n```js\nimport { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view); // renderSvg(view, { look: 'classic' }) for the classic look\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);\n```\n\nLe modèle (`parseKeylayout`) associe à chaque position `KeyboardEvent.code` du W3C la cellule que donne chaque couche. Une\ncellule est de la forme `{kind: 'text', text}`, `{kind: 'control', text}` ou `{kind: 'dead', state, terminator}`. La table\n`deadKeys[state].keys` contient les mêmes cellules, après cette touche morte. La fonction `readKeylayout` renvoie la forme\ncanonique de plus bas niveau (schéma 1), commune aux autres lecteurs d’Ergopti.\n\nLa page règle l’apparence du clavier avec les propriétés personnalisées de `keyviz.css` (`--keyviz-key-bg`,\n`--keyviz-text`, `--keyviz-dead`…). L’attribut `data-theme=\"dark\"` ou `\"light\"` se place sur la racine ou sur un ancêtre,\nde même que `data-colors=\"fingers\"`, qui colore les touches par doigt. L’apparence classique lit ses propres propriétés.\nLes propriétés `--keyviz-classic-hue`, `-saturation`, `-lightness` et `-opacity` colorent le bord et le contour ; `-face-saturation` et\n`-face-lightness`, le dessus de la touche, sous le texte. Pour teinter une touche, une page fixe sa teinte et son dessus,\ncomme le fait le site pour sa carte de chaleur des fréquences."
+							"markdown": "Le point d’entrée public est `src/web/index.js`, importé sous le nom `@ergopti/keyviz` ; la feuille de style est\n`@ergopti/keyviz/keyviz.css`. Rien d’autre ne doit être importé depuis l’extérieur du paquet. Ce point d’entrée réexporte\ntout le contenu de `src/common/index.js`, la partie indépendante du DOM. Celle-ci comprend la lecture, les géométries, le\nmodèle de vue, le rendu en SVG et en tableau, la légende et la loupe. S’y ajoutent le clavier interactif du navigateur (`mountKeyviz`,\n`nearestKey`, `rowEdge`) et ses exports (`boardSvgText`, `boardPngBlob`, `fileStem`).\n\n```js\nimport { parseKeylayout, getGeometry, mountKeyviz } from '@ergopti/keyviz';\nimport '@ergopti/keyviz/keyviz.css';\n\nconst text = await (await fetch('/layouts/my_layout.keylayout')).text();\n// `iso` when the file numbers the key left of 1 as code 10, `ansi` (Apple's kVK names) otherwise.\nconst model = parseKeylayout(text, { convention: 'ansi' });\n\nconst keyboard = mountKeyviz(document.querySelector('#keyboard'), {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\toptions: { name: 'My layout' }\n});\n\n// Later: another layer alone, another board, or what the circumflex gives.\nkeyboard.update({ options: { single: 'option' } });\nkeyboard.update({ geometry: getGeometry('ergodox') });\nkeyboard.destroy();\n```\n\nCe que montre un clavier tient dans un petit état, `{layer, deadKey}`. Le champ `layer` vaut `all` (toutes les couches),\n`base`, une combinaison de modificateurs (`shift`, `option`, `shift_option`, `caps`, `command`…) ou `layer` (une couche\nsuperposée). Le champ `deadKey` est la touche morte ouverte. Une page qui a ses propres commandes gère elle-même cet état : elle\npasse `layerState` et `onLayerState`, et redessine le clavier quand celui-ci demande un autre état. Le clavier et les\ncommandes restent ainsi toujours d’accord.\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry: getGeometry('iso'),\n\tlayerState: { layer: 'all', deadKey: null },\n\tonLayerState: (next) => keyboard.update({ layerState: next, options: myOptionsFor(next) }),\n\tcontrols: { layers: true, geometries: ['iso', 'ergodox', 'typematrix_2030'] },\n\texports: true,\n\tcolorLegend: 'fingers',\n\tcharacterName: (char) => myUnicodeNames.nameOf(char.codePointAt(0))\n});\n```\n\nUne page met en valeur certaines touches avec `options.keys`, par identifiant de touche. La clé `classes` ajoute des classes,\net `style` contient des propriétés CSS personnalisées, comme une couleur de carte de chaleur que lit sa feuille de style. Les\ntextes `name` et `description` disent aux technologies d’assistance ce que la touche représente sur cette page. Un état\n`pressed` fait de la touche un bouton à bascule. Un `badge` place jusqu’à trois caractères dans son coin ; comme il est\nmasqué aux technologies d’assistance, la page doit aussi le dire en mots. Une `action` indique ce que lance une touche, par\nexemple `{ sign: '⇧⤒', words: 'Sel. start', name: 'Select to the start', corner: 'q' }`. Le signe est alors dessiné\nau-dessus des mots, et le caractère habituel de la touche dans son coin. Les mots passent à la ligne à une taille lisible\net ne sont jamais comprimés ; un trait d’union conditionnel indique où en couper un. Le texte `held` ajoute une bande pleine, qui dit ce que fait la touche quand elle est maintenue. Un `tooltip` est ce qui s’affiche au\nsurvol du pointeur ; une touche dessinée comme une figure n’en a pas. Un éditeur passe `onMove({from, to, copy})` pour que\nl’on puisse faire glisser une touche sur une autre. Son `focusKey` désigne la touche qui porte l’arrêt de tabulation du\nclavier. Avec `layerKeys: false`, c’est la page qui décide de l’effet de toutes les touches, y compris les touches mortes\net les modificateurs. Sans `onKey` ni `onMove`, un tel clavier explique la seule couche de son `layerState` : il la\ngarde, et aucune de ses touches n’est un bouton pour un lecteur d’écran :\n\n```js\nconst keyboard = mountKeyviz(element, {\n\tmodel,\n\tgeometry,\n\tfocusKey: 'KeyE',\n\toptions: {\n\t\tkeys: { KeyE: { pressed: true, style: { '--heat': '40%' }, name: 'e, 12 %', badge: '1' } }\n\t},\n\tonKey: ({ key }) => select(key.id),\n\tonMove: ({ from, to, copy }) => (copy ? copyKey(from, to) : swapKeys(from, to))\n});\n```\n\nUne page qui affiche un clavier à elle, sans rien monter, importe `@ergopti/keyviz/drawing`. Ce module contient le modèle\nde vue, les moteurs de rendu et les déplacements entre touches. Les géométries fournies, le lecteur de `.keylayout` et le clavier interactif n’y sont pas, ni la légende des touches qui lancent une `action`. Il pèse environ un tiers de l’ensemble, pour un dessin identique.\n\nLe clavier interactif dessine lui-même ces légendes. Une page qui produit des chaînes de caractères doit fournir la légende : `renderSvg(view, { actionLegend: renderActionLegend })`.\n\nSans `onLayerState`, le clavier garde l’état lui-même (`nextLayerState` et `layerStateOptions` sont exportées pour les\npages qui veulent suivre les mêmes règles).\n\nSans DOM (rendu côté serveur, pages statiques, tests), il suffit de construire le modèle de vue et d’en tirer des chaînes\nde caractères :\n\n```js\nimport { buildViewModel, renderSvg, renderTable } from '@ergopti/keyviz';\n\nconst view = buildViewModel(model, getGeometry('ansi'), {\n\tslots: ['base', 'shift', 'option', 'shift_option'],\n\tdeadKey: null,\n\tremap: { KeyB: 'KeyN' }, // the B position shows what the N key types\n\tkeys: { CapsLock: { tap: 'enter', hold: 'control' } },\n\tlabels: { layers: { shift: 'Maj' } } // your words; English by default\n});\nconst svg = renderSvg(view);\nconst shown = renderSvg(view, { keyRole: 'img' }); // a board that only shows: its keys are images, not buttons\nconst table = renderTable(view);\n```\n\nLe modèle (`parseKeylayout`) associe à chaque position `KeyboardEvent.code` du W3C la cellule que donne chaque couche. Une\ncellule est de la forme `{kind: 'text', text}`, `{kind: 'control', text}` ou `{kind: 'dead', state, terminator}`. La table\n`deadKeys[state].keys` contient les mêmes cellules, après cette touche morte. La fonction `readKeylayout` renvoie la forme\ncanonique de plus bas niveau (schéma 1), commune aux autres lecteurs d’Ergopti.\n\nLa page règle l’apparence du clavier avec les propriétés personnalisées de `keyviz.css` (`--keyviz-key-bg`,\n`--keyviz-text`, `--keyviz-dead`…). L’attribut `data-theme=\"dark\"` ou `\"light\"` se place sur la racine ou sur un ancêtre,\nde même que `data-colors=\"fingers\"`, qui colore les touches par doigt."
 						},
 						{
 							"heading": "Données",
@@ -10383,7 +10383,7 @@
 						},
 						{
 							"heading": "Comment ajouter…",
-							"markdown": "- Pour ajouter une géométrie : l’écrire avec les constructeurs de `build.js`, dans\n  `src/common/geometries/staggered.js` (claviers à rangées décalées), `apple.js` ou `ergonomic.js` (claviers en deux\n  parties et claviers orthogonaux). Il faut ensuite l’ajouter à `GEOMETRIES` dans `src/common/geometries/index.js`. Le test\n  `tests/common/unit/geometry.test.js` vérifie son schéma. Un clavier à rangées décalées a aussi besoin de ses largeurs,\n  tirées d’une source citée, dans `tests/common/unit/reference_widths.js` : ne jamais écrire une largeur de mémoire.\n- Pour ajouter une légende de fonction (le symbole et le nom d’une touche) : l’ajouter à `LEGENDS` dans\n  `src/common/legends.js`.\n- Pour changer une couleur ou une taille du clavier : modifier les propriétés personnalisées de `src/web/keyviz.css`.\n  Pour l’apparence classique, les tailles de texte sont dans `CLASSIC_TYPE_SCALE` (`src/common/render.js`), et les\n  couleurs dans les règles `data-look='classic'` de `src/web/keyviz.css` (verrouillées par\n  `tests/web/unit/classic_style.test.js`)."
+							"markdown": "- Pour ajouter une géométrie : l’écrire avec les constructeurs de `build.js`, dans\n  `src/common/geometries/staggered.js` (claviers à rangées décalées), `apple.js` ou `ergonomic.js` (claviers en deux\n  parties et claviers orthogonaux). Il faut ensuite l’ajouter à `GEOMETRIES` dans `src/common/geometries/index.js`. Le test\n  `tests/common/unit/geometry.test.js` vérifie son schéma. Un clavier à rangées décalées a aussi besoin de ses largeurs,\n  tirées d’une source citée, dans `tests/common/unit/reference_widths.js` : ne jamais écrire une largeur de mémoire.\n- Pour ajouter une légende de fonction (le symbole et le nom d’une touche) : l’ajouter à `LEGENDS` dans\n  `src/common/legends.js`.\n- Pour changer une couleur ou une taille du clavier : modifier les propriétés personnalisées de `src/web/keyviz.css`.\n  Les teintes des doigts sont celles du site (verrouillées par `tools/test/test-heat-scale.cjs`)."
 						},
 						{
 							"heading": "Crédits",
@@ -10405,7 +10405,7 @@
 					"version": "0.1.0",
 					"date": null,
 					"entries": [
-						"First version: the `.keylayout` reader, the keyboards, the SVG and table drawings, the interactive board with its two looks, and the SVG and PNG exports, with type declarations.",
+						"First version: the `.keylayout` reader, the keyboards, the SVG and table drawings, the interactive board, and the SVG and PNG exports, with type declarations.",
 						"`@ergopti/keyviz/drawing`: the drawing alone, for a page that shows a board of its own, at less than half the weight."
 					]
 				}
@@ -10530,7 +10530,7 @@
 								"name": "config.layerKeys",
 								"type": "boolean",
 								"optional": true,
-								"description": "Whether activating a dead key or a modifier changes the shown layer (true by default); false for a board whose keys the page selects (an editor, a board of toggles), its onKey alone acting."
+								"description": "Whether activating a dead key or a modifier changes the shown layer (true by default). False for a board whose keys the page selects (an editor, a board of toggles), its onKey alone acting, and for a board that explains one layer: without onKey or onMove its keys do nothing, and are no buttons."
 							},
 							{
 								"name": "config.onMove",
@@ -10585,12 +10585,6 @@
 								"type": "boolean",
 								"optional": true,
 								"description": "Whether the SVG and PNG download buttons show."
-							},
-							{
-								"name": "config.look",
-								"type": "string",
-								"optional": true,
-								"description": "How the keys look, one of LOOKS (`contrast` by default); the root carries it as data-look for keyviz.css."
 							},
 							{
 								"name": "config.magnifier",
@@ -11073,43 +11067,9 @@
 						"source": "packages/layout/keyviz/src/common/legends.js"
 					},
 					{
-						"name": "LOOKS",
-						"kind": "value",
-						"signature": "LOOKS",
-						"description": "The looks a board is drawn in: `contrast`, the default (7:1 legends on\nlight or dark keys), and `classic`, the translucent finger colours, light\ntype and black function keys of Ergopti's first site.",
-						"params": [],
-						"returns": null,
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/layout/keyviz/src/common/legends.js"
-					},
-					{
-						"name": "checkLook",
-						"kind": "function",
-						"signature": "checkLook(look)",
-						"description": "Throws unless a look is one of LOOKS.",
-						"params": [
-							{
-								"name": "look",
-								"type": "string",
-								"optional": false,
-								"description": "The look asked for."
-							}
-						],
-						"returns": {
-							"type": "string",
-							"description": "The same look."
-						},
-						"throws": [
-							"On an unknown look."
-						],
-						"deprecated": false,
-						"source": "packages/layout/keyviz/src/common/legends.js"
-					},
-					{
 						"name": "legend",
 						"kind": "function",
-						"signature": "legend(id, names = {}, look = LOOKS[0])",
+						"signature": "legend(id, names = {})",
 						"description": "The symbol and name of a legend.",
 						"params": [
 							{
@@ -11123,12 +11083,6 @@
 								"type": "Object<string,string>",
 								"optional": true,
 								"description": "Accessible names by id, overriding English."
-							},
-							{
-								"name": "look",
-								"type": "string",
-								"optional": true,
-								"description": "One of LOOKS; the classic look prints a legend's classic spelling."
 							}
 						],
 						"returns": {
@@ -11136,7 +11090,7 @@
 							"description": ""
 						},
 						"throws": [
-							"On an unknown id or look."
+							"On an unknown id."
 						],
 						"deprecated": false,
 						"source": "packages/layout/keyviz/src/common/legends.js"
@@ -11296,12 +11250,6 @@
 								"description": "Words, see DEFAULT_LABELS."
 							},
 							{
-								"name": "options.look",
-								"type": "string",
-								"optional": true,
-								"description": "One of LOOKS (`contrast` by default); the classic look prints the classic spelling of a few functional legends."
-							},
-							{
 								"name": "options.customize",
 								"type": "Function",
 								"optional": true,
@@ -11341,17 +11289,6 @@
 						"source": "packages/layout/keyviz/src/common/view_model.js"
 					},
 					{
-						"name": "CLASSIC_TYPE_SCALE",
-						"kind": "value",
-						"signature": "CLASSIC_TYPE_SCALE",
-						"description": "The classic look's type scale, in key units: Ergopti's first site set a\nkey's character at 0.4 of a key, its words (Ctrl, Win, Alt) at 0.3 and the\nspace bar's caption and AltGr at 0.28, a stacked pair at 0.28; layers\nother than base and Shift sit small in the corners.",
-						"params": [],
-						"returns": null,
-						"throws": [],
-						"deprecated": false,
-						"source": "packages/layout/keyviz/src/common/render.js"
-					},
-					{
 						"name": "DRAWING",
 						"kind": "value",
 						"signature": "DRAWING",
@@ -11376,8 +11313,8 @@
 					{
 						"name": "fitLegend",
 						"kind": "function",
-						"signature": "fitLegend(entry, room, unit, scale = TYPE_SCALE, width)",
-						"description": "The font size of a legend, shrunk until it fits the room it has, and the\nforced length when even the smallest size would overflow. The scale is\nTYPE_SCALE, or CLASSIC_TYPE_SCALE for the classic look; `width` measures it.",
+						"signature": "fitLegend(entry, room, unit, width)",
+						"description": "The font size of a legend, shrunk until it fits the room it has, and the\nforced length when even the smallest size would overflow. The scale is\nTYPE_SCALE; `width` measures the legend.",
 						"params": [
 							{
 								"name": "entry",
@@ -11396,12 +11333,6 @@
 								"type": "number",
 								"optional": false,
 								"description": "Pixels of one key unit."
-							},
-							{
-								"name": "scale",
-								"type": "object",
-								"optional": true,
-								"description": ""
 							},
 							{
 								"name": "width",
@@ -11432,9 +11363,9 @@
 							},
 							{
 								"name": "options",
-								"type": "{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, look?: string, keyRole?: string, ink?: Function, width?: Function, actionLegend?: Function}",
+								"type": "{unit?: number, gap?: number, radius?: number, margin?: number, focusId?: string, id?: string, keyRole?: string, width?: Function, actionLegend?: Function}",
 								"optional": true,
-								"description": "Drawing sizes, the focused key, the id prefix, the look (LOOKS, `contrast` by default), the role of the keys (`button` by default, `img` for a board that only shows), and, in a browser, `ink(text, weight)` → {centre, height}: a glyph's ink in em of the legend font, centre above the em box's middle, which places the classic look's stacked marks on their ink; `width(legend)`, a legend's width in em, null to estimate it; and `actionLegend`, renderActionLegend, for a view whose keys run actions."
+								"description": "Drawing sizes, the focused key, the id prefix, the role of the keys (`button` by default, `img` for a board that only shows), and, in a browser, `width(legend)`, a legend's width in em, null to estimate it; and `actionLegend`, renderActionLegend, for a view whose keys run actions."
 							}
 						],
 						"returns": {
@@ -11677,7 +11608,7 @@
 								"name": "state",
 								"type": "{layer: string, deadKey: string|null, view?: 'base'}",
 								"optional": false,
-								"description": "The current state; `view` is the view its modifiers were latched from."
+								"description": "The current state; `view` is the view its keys were pressed from."
 							},
 							{
 								"name": "action",
@@ -14026,7 +13957,7 @@
 					},
 					{
 						"heading": "Public API",
-						"markdown": "The entry is `src/web/index.html`, which loads the Lab's shared scripts, the\nengine's scripts, keyviz's generated classic bundle (`KEYVIZ`) and `page.js`,\nall classic scripts, since the macOS and Linux windows inline them. The Lab\ntree serves it from the mount of `manifest/paths.json`; edit the files here,\nnever the mount.\n\nThe keyboard is the site's: keyviz in its classic look (keyviz's contrast\nlook under the accessibility menu's high contrast), keycaps with the\nlayout's name on the space bar, the next key marked; an AltGr character\nshows its layer alone and a waiting dead key its outputs (the engine's\n`board.js` writes those options)."
+						"markdown": "The entry is `src/web/index.html`, which loads the Lab's shared scripts, the\nengine's scripts, keyviz's generated classic bundle (`KEYVIZ`) and `page.js`,\nall classic scripts, since the macOS and Linux windows inline them. The Lab\ntree serves it from the mount of `manifest/paths.json`; edit the files here,\nnever the mount.\n\nThe keyboard is the site's, drawn by keyviz: keycaps with the layout's\nname on the space bar, the next key marked; an AltGr character\nshows its layer alone and a waiting dead key its outputs (the engine's\n`board.js` writes those options)."
 					},
 					{
 						"heading": "Data",
@@ -14342,7 +14273,7 @@
 					},
 					{
 						"heading": "Commands",
-						"markdown": "Run from this folder after `npm install`:\n\n```bash\nnpm run studio\n```\n\nOpens Remotion Studio to preview and scrub every scene (`Promo` is the film,\n`Scenes/Scene-<id>` one scene each).\n\n```bash\nnpm run render\n```\n\nRenders the film to `out/<asset stem>-promo.draft.mp4`, checks it for flicker\n(below), and only then moves it to `out/<asset stem>-promo.mp4`; the asset stem\nis the application's, from `manifest/products.json`, as is every name the film\nshows. `node src/node/scripts/render.mjs --out <folder>` writes elsewhere.\n\n```bash\nnpm run poster\n```\n\nRenders the film's poster, one still of the opening scene, to\n`apps/site/src/web/static/media/film/poster.jpg`. The site shows it before the\nfilm plays and alone when a build has no release film; it is committed, so\nrerun this after changing the opening scene.\n\n```bash\nnpm run gifs\n```\n\nRenders every scene flagged `gif` in `catalog/common/timeline.json` to\n`apps/site/src/web/static/media/ergopti_plus/<id>.gif` for the README, at 800 px and 12 fps. A GIF\nover 3 MB, or a scene that flickers, fails the run instead of landing in git.\n`npm run gifs -- metrics` renders one.\n\n```bash\nnpm run stills\n```\n\nWrites a few frames of every scene to `out/stills/` for a quick visual review.\n\n```bash\nnpm run capture:screen\n```\n\nWindows only. Records the unedited \"real capture\" clips of the film on a\nmachine where the driver runs, then updates `catalog/common/real/`. See below."
+						"markdown": "Run from this folder after `npm install`:\n\n```bash\nnpm run studio\n```\n\nOpens Remotion Studio to preview and scrub every scene (`Promo` is the film,\n`Scenes/Scene-<id>` one scene each).\n\n```bash\nnpm run render\n```\n\nRenders the film to `out/<asset stem>-promo.draft.mp4`, checks it for flicker\n(below), and only then moves it to `out/<asset stem>-promo.mp4`; the asset stem\nis the application's, from `manifest/products.json`, as is every name the film\nshows. `node src/node/scripts/render.mjs --out <folder>` writes elsewhere.\n\n```bash\nnpm run poster\n```\n\nRenders the film's poster, one still of the opening scene, to\n`apps/site/src/web/static/media/film/poster.jpg`. The site shows it before the\nfilm plays and alone when a build has no release film; it is committed, so\nrerun this after changing the opening scene.\n\n```bash\nnpm run gifs\n```\n\nRenders every scene flagged `gif` in `catalog/common/timeline.json` to\n`docs/media/<id>.gif` for the gallery ([docs/gallery.md](../../docs/gallery.md)), at 800 px and 12 fps. A GIF\nover 3 MB, or a scene that flickers, fails the run instead of landing in git.\n`npm run gifs -- metrics` renders one.\n\n```bash\nnpm run stills\n```\n\nWrites a few frames of every scene to `out/stills/` for a quick visual review.\n\n```bash\nnpm run capture:screen\n```\n\nWindows only. Records the unedited \"real capture\" clips of the film on a\nmachine where the driver runs, then updates `catalog/common/real/`. See below."
 					},
 					{
 						"heading": "No flicker, ever",
@@ -14354,7 +14285,7 @@
 					},
 					{
 						"heading": "Storyboard",
-						"markdown": "The single plan for the promo film and the README feature GIFs. Scenes, copy\nand timing live here; the Remotion code under `src/` implements them with one\ncomponent per scene, so a scene can be reworded, retimed or swapped without\ntouching the others.\n\n### Intent\n\n- Audience: people who type all day (developers, writers, multilingual users)\n  and have never heard of the app.\n- Message: one free app that augments typing everywhere on the computer, on\n  Windows, macOS and Linux, from the same configuration files. Typing data\n  stays local; the AI runs locally or through an API the user chooses.\n- Language: English for every on-screen word. French appears only inside\n  demonstrated text when a French expansion is the honest example.\n- Proof: motion design explains the features; a section of real screen\n  captures on Windows 11 shows the same things happening on a real machine.\n\n### Deliverables\n\n| Composition     | Size      | FPS | Length | Output                                   |\n| --------------- | --------- | --- | ------ | ---------------------------------------- |\n| `Promo`         | 1920×1080 | 30  | ~2 min | `out/<asset stem>-promo.mp4`             |\n| `Gif-<feature>` | 1920×1080 | 30  | 6–12 s | `out/gif/<feature>.gif` (scaled to 800w) |\n\nEvery scene is designed once at 1920×1080. A feature GIF is the same scene\ncomponent rendered alone, scaled to 800 px wide at 12 fps with a generated\npalette. Each GIF must stay under 3 MB so the README stays light; the README\nshows them in a feature table, one GIF per row.\n\n### Visual language\n\n- Ground: the site's navy gradient (hsl 205 100% 5% → hsl 207 100% 32%).\n- Accents: brand blue `rgb(49,190,255)`, blue gradient `#3088ed → #02c9db`,\n  the name gradient `#0084ff → #4af0ff → #c1d6ff → #ff40fc → #ff2a2a`.\n- Feature colors come from the driver tooltips: magic ★ `#e53935`,\n  autocorrect `#43a047`, rolls `#1e88e5`, personal `#8e8e93`, AI `#ec407a`.\n- Type: Noto Sans for copy, a monospace for typed text.\n- Motion: one easing everywhere, `cubic-bezier(0.16, 1, 0.3, 1)`; springs for\n  entrances; nothing moves without a reason.\n- Every scene opens with a chapter label that mirrors the tray menu\n  (Hotstrings, AI, Tap-holds, Shortcuts, Gestures, Metrics), so the film reads\n  like a tour of the menu.\n- Real driver windows (hotstring editor, model browser, action picker,\n  dashboards) are captured from their own HTML with the site's demo data,\n  never redrawn.\n\n### Scenes (`Promo`, ~3 min 20)\n\nAfter the overview, the film follows the tray menu's order: Tap-Holds,\nShortcuts, Gestures, Hotstrings, Metrics, Artificial Intelligence.\n\n| #   | Len  | Scene / GIF id        | On screen                                                                                                                                                                                                      |\n| --- | ---- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| 1   | 5 s  | `hook`                | \"Type less. Write more.\" and the name.                                                                                                                                                                         |\n| 2   | 11 s | `three-os`            | \"Works on every system.\": a hotstring fires on Windows, then macOS, then Linux, one at a time, full frame.                                                                                                     |\n| 3   | 15 s | `menu`                | The tray menu exactly as `menu_manifest.json` lays it out for Windows, every row, walked from top to bottom with a liquid highlight; each submenu fans out with all its rows (placeholders for run-time rows). |\n| 4   | 13 s | `tap-holds`           | One key, two jobs (Space: tap = space, hold = an example layer), then any key every system has, with tap and hold chosen per key.                                                                              |\n| 5   | 9 s  | `nav-layer`           | The recommended navigation layer on a legend-free keyboard, group by group.                                                                                                                                    |\n| 6   | 6 s  | `shortcuts`           | The recommended Win + letter slots, each re-assignable.                                                                                                                                                        |\n| 7   | 33 s | `shortcut-*` (×6)     | Teleport the mouse (why: lost pointer, unknown screen edges), select the line, change case, color under the cursor, open anything selected (file, link or web search), wrap the selection with any symbol.     |\n| 8   | 6 s  | `gestures`            | Trackpad gestures.                                                                                                                                                                                             |\n| 9   | 13 s | `personal-hotstrings` | The real editor: \"+ Add a hotstring\", the real form, Save, then the hotstring fires.                                                                                                                           |\n| 10  | 12 s | `extreme-hotstrings`  | The best-of list, then \"pex★ tu peux écrire\" completed by an AI prediction (\"à la vitesse de l’éclair\"), with a keys / characters counter.                                                                     |\n| 11  | 15 s | `metrics`             | A tour of the real typing dashboard: savings, speed, most typed words, most used shortcuts, distance per finger.                                                                                               |\n| 12  | 9 s  | `screen-time`         | The real screen-time dashboard scrolled to the time per app, then the day's timeline.                                                                                                                          |\n| 13  | 42 s | `ai-*` (×4)           | Prediction with Tab; every app on every system; local models or an API; rewrite, translate, ask.                                                                                                               |\n| 14  | 6 s  | `private`             | Privacy promises.                                                                                                                                                                                              |\n| 15  | 25 s | `real`                | \"<app name> in real life.\": Notepad, tooltips at the caret, each AI prediction shown then inserted, the waits cut and marked.                                                                                  |\n| 16  | 5 s  | `outro`               | Name, systems, URL.                                                                                                                                                                                            |\n\nThe exact length comes from `catalog/common/timeline.json`.\n\nTap-holds and shortcuts never suggest a forced setup: every example is\nlabeled as one choice among many, and only keys every system has (Space,\nShift, CapsLock, Tab, Enter…) illustrate tap-holds.\n\n### Feature GIFs (README)\n\nOne GIF per scene flagged `gif` in `timeline.json`, shown in the README in the\nfilm's order.\n\n### Assets and their owners\n\n| Asset                  | Owner                                     | Refresh with             |\n| ---------------------- | ----------------------------------------- | ------------------------ |\n| Driver window captures | `apps/ergoptia/src/common/ui/*`           | `npm run capture:ui`     |\n| Dashboard demo data    | `tools/dev/site/gen-demo-metrics.cjs`     | regenerate, then capture |\n| Real screen recordings | the installed driver on a Windows machine | `npm run capture:screen` |\n| Logo                   | `apps/site/src/web/static/img/logo/`      | copied by `capture:ui`   |\n\nFeature counts shown on screen (2,994 hotstrings, 110 models, 173 actions,\n335 settings, 21 languages) are the figures the sales page measures at build\ntime; `src/node/scripts/prepare.mjs` reads them at every run."
+						"markdown": "The single plan for the promo film and the README feature GIFs. Scenes, copy\nand timing live here; the Remotion code under `src/` implements them with one\ncomponent per scene, so a scene can be reworded, retimed or swapped without\ntouching the others.\n\n### Intent\n\n- Audience: people who type all day (developers, writers, multilingual users)\n  and have never heard of the app.\n- Message: one free app that augments typing everywhere on the computer, on\n  Windows, macOS and Linux, from the same configuration files. Typing data\n  stays local; the AI runs locally or through an API the user chooses.\n- Language: English for every on-screen word. French appears only inside\n  demonstrated text when a French expansion is the honest example.\n- Proof: motion design explains the features; a section of real screen\n  captures on Windows 11 shows the same things happening on a real machine.\n\n### Deliverables\n\n| Composition     | Size      | FPS | Length | Output                                   |\n| --------------- | --------- | --- | ------ | ---------------------------------------- |\n| `Promo`         | 1920×1080 | 30  | ~2 min | `out/<asset stem>-promo.mp4`             |\n| `Gif-<feature>` | 1920×1080 | 30  | 6–12 s | `out/gif/<feature>.gif` (scaled to 800w) |\n\nEvery scene is designed once at 1920×1080. A feature GIF is the same scene\ncomponent rendered alone, scaled to 800 px wide at 12 fps with a generated\npalette. Each GIF must stay under 3 MB so the README stays light; the README\nshows them in a feature table, one GIF per row.\n\n### Visual language\n\n- Ground, inks, keys and blue: the site's design tokens in its dark theme\n  (`apps/site/src/web/lib/design/tokens.json`), read from their generated file.\n- Product names: the hues the site gives the fingers, left to right.\n- Feature colors come from the driver tooltips: magic ★ `#e53935`,\n  autocorrect `#43a047`, rolls `#1e88e5`, personal `#8e8e93`, AI `#ec407a`.\n- Type: Inter Tight, the site's, for copy, a monospace for typed text.\n- Motion: one easing everywhere, `cubic-bezier(0.16, 1, 0.3, 1)`; springs for\n  entrances; nothing moves without a reason.\n- Every scene opens with a chapter label that mirrors the tray menu\n  (Hotstrings, AI, Tap-holds, Shortcuts, Gestures, Metrics), so the film reads\n  like a tour of the menu.\n- Real driver windows (hotstring editor, model browser, action picker,\n  dashboards) are captured from their own HTML with the site's demo data,\n  never redrawn.\n\n### Scenes (`Promo`, ~3 min 20)\n\nAfter the overview, the film follows the tray menu's order: Tap-Holds,\nShortcuts, Gestures, Hotstrings, Metrics, Artificial Intelligence.\n\n| #   | Len  | Scene / GIF id        | On screen                                                                                                                                                                                                      |\n| --- | ---- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |\n| 1   | 5 s  | `hook`                | \"Type less. Write more.\" and the name.                                                                                                                                                                         |\n| 2   | 11 s | `three-os`            | \"Works on every system.\": a hotstring fires on Windows, then macOS, then Linux, one at a time, full frame.                                                                                                     |\n| 3   | 15 s | `menu`                | The tray menu exactly as `menu_manifest.json` lays it out for Windows, every row, walked from top to bottom with a liquid highlight; each submenu fans out with all its rows (placeholders for run-time rows). |\n| 4   | 13 s | `tap-holds`           | One key, two jobs (Space: tap = space, hold = an example layer), then any key every system has, with tap and hold chosen per key.                                                                              |\n| 5   | 9 s  | `nav-layer`           | The recommended navigation layer on a legend-free keyboard, group by group.                                                                                                                                    |\n| 6   | 6 s  | `shortcuts`           | The recommended Win + letter slots, each re-assignable.                                                                                                                                                        |\n| 7   | 33 s | `shortcut-*` (×6)     | Teleport the mouse (why: lost pointer, unknown screen edges), select the line, change case, color under the cursor, open anything selected (file, link or web search), wrap the selection with any symbol.     |\n| 8   | 6 s  | `gestures`            | Trackpad gestures.                                                                                                                                                                                             |\n| 9   | 13 s | `personal-hotstrings` | The real editor: \"+ Add a hotstring\", the real form, Save, then the hotstring fires.                                                                                                                           |\n| 10  | 12 s | `extreme-hotstrings`  | The best-of list, then \"pex★ tu peux écrire\" completed by an AI prediction (\"à la vitesse de l’éclair\"), with a keys / characters counter.                                                                     |\n| 11  | 15 s | `metrics`             | A tour of the real typing dashboard: savings, speed, most typed words, most used shortcuts, distance per finger.                                                                                               |\n| 12  | 9 s  | `screen-time`         | The real screen-time dashboard scrolled to the time per app, then the day's timeline.                                                                                                                          |\n| 13  | 42 s | `ai-*` (×4)           | Prediction with Tab; every app on every system; local models or an API; rewrite, translate, ask.                                                                                                               |\n| 14  | 6 s  | `private`             | Privacy promises.                                                                                                                                                                                              |\n| 15  | 25 s | `real`                | \"<app name> in real life.\": Notepad, tooltips at the caret, each AI prediction shown then inserted, the waits cut and marked.                                                                                  |\n| 16  | 5 s  | `outro`               | Name, systems, URL.                                                                                                                                                                                            |\n\nThe exact length comes from `catalog/common/timeline.json`.\n\nTap-holds and shortcuts never suggest a forced setup: every example is\nlabeled as one choice among many, and only keys every system has (Space,\nShift, CapsLock, Tab, Enter…) illustrate tap-holds.\n\n### Feature GIFs (README)\n\nOne GIF per scene flagged `gif` in `timeline.json`, shown in the README in the\nfilm's order.\n\n### Assets and their owners\n\n| Asset                  | Owner                                     | Refresh with             |\n| ---------------------- | ----------------------------------------- | ------------------------ |\n| Driver window captures | `apps/ergoptia/src/common/ui/*`           | `npm run capture:ui`     |\n| Dashboard demo data    | `tools/dev/site/gen-demo-metrics.cjs`     | regenerate, then capture |\n| Real screen recordings | the installed driver on a Windows machine | `npm run capture:screen` |\n| Logo                   | `apps/site/src/web/static/img/logo/`      | copied by `capture:ui`   |\n\nFeature counts shown on screen (2,994 hotstrings, 110 models, 173 actions,\n335 settings, 21 languages) are the figures the sales page measures at build\ntime; `src/node/scripts/prepare.mjs` reads them at every run."
 					}
 				],
 				"examples": [
@@ -40173,6 +40104,14 @@
 							"source": "https://www.alfredapp.com/help/features/snippets/",
 							"version": "Alfred 6",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "Clipboard history, part of the paid Powerpack.",
+							"source": "https://www.alfredapp.com/help/features/clipboard/",
+							"checked": "2026-12-29",
+							"version": "Alfred 6"
 						}
 					],
 					"they_do_better": [
@@ -40623,6 +40562,14 @@
 							"source": "https://www.trankynam.com/atext/",
 							"version": "aText 3.21 (macOS), 1.41 (Windows)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "partial",
+							"fact": "The Windows version keeps a clipboard history; no page says so of the Mac one.",
+							"source": "https://www.trankynam.com/atext/changelog.windows",
+							"checked": "2026-12-29",
+							"version": "aText 3.21 (macOS), 1.41 (Windows)"
 						}
 					],
 					"they_do_better": [
@@ -41690,6 +41637,14 @@
 							"source": "https://folivora.ai/",
 							"version": "BetterTouchTool 6.1247",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "A clipboard manager tracks what was copied.",
+							"source": "https://docs.folivora.ai/docs/actions/clipboard-manager/",
+							"checked": "2026-12-29",
+							"version": "BetterTouchTool 6.1247"
 						}
 					],
 					"they_do_better": [
@@ -42137,6 +42092,22 @@
 							"source": "https://circut.app/fr/details/#data",
 							"version": "Circut 1.0 (build 2000)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Ready-made packs of corrections, in English and in French, to switch on.",
+							"source": "https://circut.app/details/",
+							"checked": "2026-12-29",
+							"version": "Circut 1.0 (build 2000)"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "Counts its expansions, the keys and the time they saved, not the typing.",
+							"source": "https://circut.app/",
+							"checked": "2026-12-29",
+							"version": "Circut 1.0 (build 2000)"
 						}
 					],
 					"they_do_better": [
@@ -43634,6 +43605,22 @@
 							"source": "https://espanso.org/",
 							"version": "Espanso 2.4.1 (git tag)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "A package of its hub fixes English typos.",
+							"source": "https://hub.espanso.org/typofixer-en/",
+							"checked": "2026-12-29",
+							"version": "Espanso 2.4.1 (git tag)"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "Counts the triggers used most, when switched on, not the typing.",
+							"source": "https://espanso.org/docs/command%20lIne/stats/",
+							"checked": "2026-12-29",
+							"version": "Espanso 2.4.1 (git tag)"
 						}
 					],
 					"they_do_better": [
@@ -44439,6 +44426,22 @@
 							"source": "https://www.hammerspoon.org/",
 							"version": "Hammerspoon 2 (beta, JavaScript, macOS 27); Hammerspoon 1.4.27 (Lua)",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "partial",
+							"fact": "An official add-on keeps the texts copied, once loaded by a script.",
+							"source": "https://www.hammerspoon.org/Spoons/ClipboardTool.html",
+							"checked": "2026-12-29",
+							"version": "Hammerspoon 2 (beta, JavaScript, macOS 27); Hammerspoon 1.4.27 (Lua)"
+						},
+						{
+							"key": "touchpad-gestures",
+							"support": "partial",
+							"fact": "A script can read some gestures of the trackpad, such as the zoom.",
+							"source": "https://www.hammerspoon.org/docs/hs.eventtap.event.html",
+							"checked": "2026-12-29",
+							"version": "Hammerspoon 2 (beta, JavaScript, macOS 27); Hammerspoon 1.4.27 (Lua)"
 						}
 					],
 					"they_do_better": [
@@ -45565,6 +45568,22 @@
 							"source": "https://www.keyboardmaestro.com/main/",
 							"version": "Keyboard Maestro 11.1.1",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "The Clipboard History Switcher keeps what was copied.",
+							"source": "https://wiki.keyboardmaestro.com/manual/Clipboard_History_Switcher",
+							"checked": "2026-12-29",
+							"version": "Keyboard Maestro 11.1.1"
+						},
+						{
+							"key": "touchpad-gestures",
+							"support": "partial",
+							"fact": "A shape drawn with the mouse or the trackpad starts a macro; no swipe of several fingers.",
+							"source": "https://wiki.keyboardmaestro.com/manual/Features",
+							"checked": "2026-12-29",
+							"version": "Keyboard Maestro 11.1.1"
 						}
 					],
 					"they_do_better": [
@@ -47504,6 +47523,14 @@
 							"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
 							"version": "macOS 27",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "partial",
+							"fact": "Only the mistakes one enters oneself; the guide gives “teh” as an example.",
+							"source": "https://support.apple.com/guide/mac-help/replace-text-punctuation-documents-mac-mh35735/mac",
+							"checked": "2026-12-29",
+							"version": "macOS 27"
 						}
 					],
 					"they_do_better": [],
@@ -48793,6 +48820,30 @@
 							"source": "https://www.phraseexpress.com/",
 							"version": "PhraseExpress v18",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "A supplied collection of spelling corrections, which learns from the mistakes made.",
+							"source": "https://www.phraseexpress.com/features/spelling-correction/",
+							"checked": "2026-12-29",
+							"version": "PhraseExpress v18"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "Measures the typing speed only to work out the time the phrases save.",
+							"source": "https://www.phraseexpress.com/doc/features/time-savings/",
+							"checked": "2026-12-29",
+							"version": "PhraseExpress v18"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "A clipboard manager gives the history of what was copied.",
+							"source": "https://www.phraseexpress.com/features/clipboard-manager/",
+							"checked": "2026-12-29",
+							"version": "PhraseExpress v18"
 						}
 					],
 					"they_do_better": [
@@ -49763,6 +49814,22 @@
 							"source": "https://manual.raycast.com/snippets.md",
 							"version": "Raycast for Windows v2.18.1.0; Mac version not shown",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "partial",
+							"fact": "Its iOS keyboard corrects misspelled words; on a computer, a command corrects on demand.",
+							"source": "https://manual.raycast.com/ios/keyboard",
+							"checked": "2026-12-29",
+							"version": "Raycast for Windows v2.18.1.0; Mac version not shown"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "yes",
+							"fact": "Built-in clipboard history; three months without a subscription.",
+							"source": "https://manual.raycast.com/clipboard-history",
+							"checked": "2026-12-29",
+							"version": "Raycast for Windows v2.18.1.0; Mac version not shown"
 						}
 					],
 					"they_do_better": [
@@ -49816,6 +49883,14 @@
 							"source": "https://witt-software.com/rockettypist/",
 							"version": "Rocket Typist 3.0",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "partial",
+							"fact": "Its keyboard for iOS corrects; on a Mac, the settings only name optional corrections.",
+							"source": "https://witt-software.com/en/rockettypist/",
+							"checked": "2026-12-29",
+							"version": "Rocket Typist 3.0"
 						}
 					],
 					"they_do_better": [],
@@ -50066,6 +50141,22 @@
 							"source": "https://blaze.today/plans",
 							"version": "web, no version",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "A ready-made folder corrects 180 common English misspellings.",
+							"source": "https://blaze.today/gallery/tools/autocorrect/",
+							"checked": "2026-12-29",
+							"version": "web, no version"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "Counts the snippets used and the time saved, not the typing; not in the free plan.",
+							"source": "https://blaze.today/plans/",
+							"checked": "2026-12-29",
+							"version": "web, no version"
 						}
 					],
 					"they_do_better": [],
@@ -50280,6 +50371,30 @@
 							"source": "https://textexpander.com/",
 							"version": "current release, no version shown",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Ready-made groups of corrections in English, French and German, to subscribe to.",
+							"source": "https://textexpander.com/learn/using/preferences/using-textexpander-for-autocorrection",
+							"checked": "2026-12-29",
+							"version": "current release, no version shown"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "Counts the snippets used and the time saved, not the typing.",
+							"source": "https://textexpander.com/pricing",
+							"checked": "2026-12-29",
+							"version": "current release, no version shown"
+						},
+						{
+							"key": "clipboard-history",
+							"support": "no",
+							"fact": "Its own page says that it keeps no clipboard history.",
+							"source": "https://textexpander.com/vs/beeftext",
+							"checked": "2026-12-29",
+							"version": "current release, no version shown"
 						}
 					],
 					"they_do_better": [
@@ -50777,6 +50892,22 @@
 							"source": "https://www.ergonis.com/products/typinator/",
 							"version": "current release, no version shown",
 							"checked": "2026-12-21"
+						},
+						{
+							"key": "autocorrection",
+							"support": "yes",
+							"fact": "Supplied sets of corrections for common typos, in several languages.",
+							"source": "https://ergonis.com/en/typinator/features/",
+							"checked": "2026-12-29",
+							"version": "current release, no version shown"
+						},
+						{
+							"key": "typing-statistics",
+							"support": "partial",
+							"fact": "The Mac version counts its expansions, its corrections and the time saved, not the typing.",
+							"source": "https://ergonis.com/en/typinator/version-history/mac/",
+							"checked": "2026-12-29",
+							"version": "current release, no version shown"
 						}
 					],
 					"they_do_better": [
@@ -51856,6 +51987,143 @@
 	"comparison_ours": [
 		{
 			"module": "ergoptia",
+			"systems": [
+				"windows",
+				"macos",
+				"linux",
+				"android"
+			],
+			"features": [
+				{
+					"key": "key-remapping",
+					"support": "partial",
+					"missing": [],
+					"planned": [],
+					"limit": "The keys around the letters"
+				},
+				{
+					"key": "tap-hold",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "home-row-mods",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "opposite-hand",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "prior-idle",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "layers",
+					"support": "partial",
+					"missing": [],
+					"planned": [],
+					"limit": "One layer"
+				},
+				{
+					"key": "combos-chords",
+					"support": "partial",
+					"missing": [
+						"android"
+					],
+					"planned": [],
+					"limit": "Not with the letters"
+				},
+				{
+					"key": "per-application-rules",
+					"support": "partial",
+					"missing": [],
+					"planned": [],
+					"limit": "For abbreviations and games"
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "text-expansion",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "keyboard-layout-install",
+					"support": "partial",
+					"missing": [
+						"android"
+					],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "ai-features",
+					"support": "partial",
+					"missing": [],
+					"planned": [
+						"android"
+					],
+					"limit": null
+				},
+				{
+					"key": "open-source",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "typing-statistics",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "clipboard-history",
+					"support": "partial",
+					"missing": [
+						"windows",
+						"macos",
+						"linux"
+					],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "touchpad-gestures",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				}
+			],
 			"description": "Tap-holds and a navigation layer inside Ergoptia, our own app.",
 			"strengths": [
 				"Works with any keyboard, and is set from a menu.",
@@ -51870,48 +52138,160 @@
 				"One navigation layer, where other tools allow as many as needed.",
 				"A tap-hold cannot differ from one application to another."
 			],
-			"best_for": "Better use of the thumbs, of Caps Lock and of the home row, without writing a file.",
+			"best_for": "Better use of the thumbs, of Caps Lock and of the home row, without writing a file."
+		},
+		{
+			"module": "ergotype",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
 			"features": [
 				{
-					"key": "key-remapping",
-					"support": "partial"
+					"key": "custom-layouts",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				},
 				{
-					"key": "tap-hold",
-					"support": "yes"
+					"key": "french-language",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				},
 				{
-					"key": "home-row-mods",
-					"support": "yes"
+					"key": "adaptive-lessons",
+					"support": "no",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				},
 				{
-					"key": "opposite-hand",
-					"support": "yes"
+					"key": "ngram-drills",
+					"support": "partial",
+					"missing": [],
+					"planned": [],
+					"limit": "Pairs of letters"
 				},
 				{
-					"key": "prior-idle",
-					"support": "yes"
+					"key": "offline",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				},
 				{
-					"key": "layers",
-					"support": "partial"
+					"key": "statistics-history",
+					"support": "partial",
+					"missing": [],
+					"planned": [],
+					"limit": "The last exercise only"
 				},
 				{
-					"key": "combos-chords",
-					"support": "partial"
+					"key": "accounts-required",
+					"support": "no",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				},
 				{
-					"key": "per-application-rules",
-					"support": "no"
+					"key": "ads",
+					"support": "no",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				},
 				{
-					"key": "gui-configuration",
-					"support": "yes"
+					"key": "multiplayer",
+					"support": "no",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "open-source",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				}
 			]
 		},
 		{
 			"module": "analyzer",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "own-text",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "modifier-cost",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "layout-editing",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "single-score",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "share-link",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				}
+			],
 			"description": "Our own analyzer, on this site and inside Ergoptia.",
 			"strengths": [
 				"Follows a layout as it is really typed: Shift, AltGr and chained dead keys included.",
@@ -51923,48 +52303,59 @@
 				"It does not say where a figure stands among all layouts, as the Layouts Wiki does.",
 				"Its many panels and settings take time to learn."
 			],
-			"best_for": "Measuring a complete layout, in French or English, then installing it.",
-			"features": [
-				{
-					"key": "in-browser",
-					"support": "yes"
-				},
-				{
-					"key": "own-text",
-					"support": "yes"
-				},
-				{
-					"key": "dead-keys",
-					"support": "yes"
-				},
-				{
-					"key": "modifier-cost",
-					"support": "yes"
-				},
-				{
-					"key": "french-text",
-					"support": "yes"
-				},
-				{
-					"key": "layout-editing",
-					"support": "yes"
-				},
-				{
-					"key": "tunable-weights",
-					"support": "yes"
-				},
-				{
-					"key": "single-score",
-					"support": "yes"
-				},
-				{
-					"key": "share-link",
-					"support": "yes"
-				}
-			]
+			"best_for": "Measuring a complete layout, in French or English, then installing it."
 		},
 		{
 			"module": "optimizer",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
+				{
+					"key": "in-browser",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "tunable-weights",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "layers",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "french-text",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "pinned-keys",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "desktop-app",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				}
+			],
 			"description": "Our own optimizer, on this site and inside Ergoptia.",
 			"strengths": [
 				"Keeps chosen keys in place, and can limit how far the result is from a known layout.",
@@ -51975,36 +52366,167 @@
 				"Tries far fewer arrangements a second than the fastest tools, such as Oxeylyzer.",
 				"It looks for what our own score rewards, with weights we chose."
 			],
-			"best_for": "Improving an existing layout with a few changes.",
+			"best_for": "Improving an existing layout with a few changes."
+		},
+		{
+			"module": "apps",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
 			"features": [
 				{
-					"key": "in-browser",
-					"support": "yes"
+					"key": "app-instances",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				},
 				{
-					"key": "tunable-weights",
-					"support": "yes"
+					"key": "file-encryption",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				},
 				{
-					"key": "layers",
-					"support": "yes"
+					"key": "free",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				}
+			]
+		},
+		{
+			"module": "dictionary",
+			"systems": [
+				"windows",
+				"macos",
+				"linux",
+				"android"
+			],
+			"features": [
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				},
 				{
-					"key": "french-text",
-					"support": "yes"
+					"key": "word-completion",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				},
 				{
-					"key": "pinned-keys",
-					"support": "yes"
-				},
+					"key": "offline",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				}
+			]
+		},
+		{
+			"module": "gestures",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
 				{
-					"key": "desktop-app",
-					"support": "yes"
+					"key": "touchpad-gestures",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				}
 			]
 		},
 		{
 			"module": "hotstrings",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
+				{
+					"key": "free",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "cross-platform",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "autocorrection",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "palette",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "fill-in-forms",
+					"support": "no",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "dynamic-variables",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "scripts",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "case-propagation",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "per-application-rules",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "sync",
+					"support": "no",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				}
+			],
 			"description": "Text expansion inside Ergoptia, our own app.",
 			"strengths": [
 				"Ready-made corrections and abbreviations in French and English, each family with its own switch.",
@@ -52014,54 +52536,79 @@
 			"weaknesses": [
 				"No form can ask for a value while the text expands.",
 				"No sync service and no shared library for teams: the files have to be copied.",
-				"No version for iPhone or iPad."
+				"No published version for iOS."
 			],
-			"best_for": "French and English typing on several systems, corrections included.",
+			"best_for": "French and English typing on several systems, corrections included."
+		},
+		{
+			"module": "workflows",
+			"systems": [
+				"windows",
+				"macos",
+				"linux",
+				"android"
+			],
 			"features": [
 				{
-					"key": "free",
-					"support": "yes"
-				},
-				{
-					"key": "cross-platform",
-					"support": "yes"
-				},
-				{
-					"key": "autocorrection",
-					"support": "yes"
-				},
-				{
-					"key": "palette",
-					"support": "yes"
-				},
-				{
-					"key": "fill-in-forms",
-					"support": "no"
-				},
-				{
-					"key": "dynamic-variables",
-					"support": "yes"
-				},
-				{
-					"key": "scripts",
-					"support": "yes"
-				},
-				{
-					"key": "case-propagation",
-					"support": "yes"
-				},
-				{
-					"key": "per-application-rules",
-					"support": "yes"
-				},
-				{
-					"key": "sync",
-					"support": "no"
+					"key": "workflows",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				}
 			]
 		},
 		{
 			"module": "editor",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
+				{
+					"key": "windows-layout",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "macos-layout",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "linux-layout",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "dead-keys",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "gui-configuration",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				},
+				{
+					"key": "phone-layout",
+					"support": "no",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				}
+			],
 			"description": "The layout editor of Ergopti Lab, on this site and in our app.",
 			"strengths": [
 				"One layout is written for Windows, macOS and Linux.",
@@ -52073,31 +52620,39 @@
 				"No layout for phones.",
 				"What a system cannot hold is left out of its file, and the page lists it."
 			],
-			"best_for": "Improving a layout and measuring it at the same time.",
+			"best_for": "Improving a layout and measuring it at the same time."
+		},
+		{
+			"module": "ai",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
 			"features": [
 				{
-					"key": "windows-layout",
-					"support": "yes"
-				},
+					"key": "local-models",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
+				}
+			]
+		},
+		{
+			"module": "metrics",
+			"systems": [
+				"windows",
+				"macos",
+				"linux"
+			],
+			"features": [
 				{
-					"key": "macos-layout",
-					"support": "yes"
-				},
-				{
-					"key": "linux-layout",
-					"support": "yes"
-				},
-				{
-					"key": "dead-keys",
-					"support": "yes"
-				},
-				{
-					"key": "gui-configuration",
-					"support": "yes"
-				},
-				{
-					"key": "phone-layout",
-					"support": "no"
+					"key": "privacy-controls",
+					"support": "yes",
+					"missing": [],
+					"planned": [],
+					"limit": null
 				}
 			]
 		}
@@ -52183,10 +52738,10 @@
 			"A subscription: the free plan stops at 5 active texts.": "Un abonnement : la formule gratuite s’arrête à 5 textes actifs.",
 			"A tap-hold cannot differ from one application to another.": "Un tap-hold ne peut pas changer d’une application à l’autre.",
 			"A text can follow rules, such as if and then, with the Pro plan.": "Un texte peut suivre des règles, comme « si » et « alors », avec la formule Pro.",
-			"A text expander for Mac, iPhone and iPad.": "Un logiciel d’abréviations pour Mac, iPhone et iPad.",
+			"A text expander for Mac, iPhone and iPad.": "Un logiciel d’abréviations pour Mac et iOS.",
 			"A text expander for Mac, out of its private beta with version 1.0.": "Un logiciel d’abréviations pour Mac, sorti de sa bêta privée avec la version 1.0.",
 			"A text expander for the browser, with apps for Windows and Mac.": "Un logiciel d’abréviations pour le navigateur, avec des applications pour Windows et Mac.",
-			"A text library for people and companies, on Windows, Mac and iPhone.": "Une bibliothèque de textes pour particuliers et entreprises, sur Windows, Mac et iPhone.",
+			"A text library for people and companies, on Windows, Mac and iPhone.": "Une bibliothèque de textes pour particuliers et entreprises, sur Windows, Mac et iOS.",
 			"A tool that makes keyboards for the Keyman app.": "Un outil qui crée des claviers pour l’application Keyman.",
 			"A tool that turns one text file into a layout for each system.": "Un outil qui transforme un fichier texte en une disposition pour chaque système.",
 			"A typing exercise shows what another layout feels like, without installing it.": "Un exercice de frappe fait découvrir une autre disposition, sans rien installer.",
@@ -52442,6 +52997,7 @@
 			"Focused n-gram drills.": "Des exercices ciblés sur des suites de lettres.",
 			"Follows a layout as it is really typed: Shift, AltGr and chained dead keys included.": "Suit une disposition telle qu’on la tape vraiment : Maj, AltGr et touches mortes enchaînées compris.",
 			"Follows dead keys exactly, even when one leads to another.": "Suit exactement les touches mortes, même quand l’une mène à une autre.",
+			"For abbreviations and games": "Pour les abréviations et les jeux",
 			"Forms, and a question before the text expands when wanted.": "Des formulaires et, au choix, une question avant le remplacement.",
 			"Forms, scripts and per-app configurations for advanced snippets.": "Des formulaires, des scripts et des réglages par application pour les extraits avancés.",
 			"Forms, scripts and regular expressions.": "Formulaires, scripts et expressions régulières.",
@@ -52713,19 +53269,20 @@
 			"No overall score, and no web version.": "Pas de note globale, ni de version web.",
 			"No overall score, and the search grows very fast with the number of keys.": "Pas de note globale, et la recherche s’allonge très vite avec le nombre de touches.",
 			"No price stated; some server features have daily usage limits": "Aucun prix indiqué ; certaines fonctions qui passent par un serveur ont une limite par jour",
+			"No published version for iOS.": "Aucune version publiée pour iOS.",
 			"No relearning for QWERTY typists, built into every system.": "Rien à réapprendre depuis le QWERTY, et présent d’origine dans tous les systèmes.",
 			"No sync service and no shared library for teams: the files have to be copied.": "Ni synchronisation ni bibliothèque d’équipe : les fichiers se copient à la main.",
 			"No tap-hold and no layer.": "Ni tap-hold, ni couche.",
 			"No tap-hold comes with it: it has to be written.": "Aucun tap-hold n’est fourni : il faut l’écrire.",
 			"No text of one’s own.": "Pas de texte personnel.",
 			"No truncation in WhatsApp, Messages and Things (reported by users).": "Pas de texte coupé dans WhatsApp, Messages et Things (d’après des utilisateurs).",
-			"No version for iPhone or iPad.": "Aucune version pour iPhone ni pour iPad.",
 			"No window: everything is written in a text file.": "Pas de fenêtre : tout s’écrit dans un fichier texte.",
 			"Non-US layouts must be declared in keyboard_layout on Linux.": "Sur Linux, une disposition autre que l’américaine doit être déclarée dans keyboard_layout.",
 			"Not available in all applications, as Apple says.": "Absentes de certaines applications, comme l’indique Apple.",
 			"Not free after the 14-day trial.": "Payant après 14 jours d’essai.",
 			"Not free after the 21-day trial.": "Payant après 21 jours d’essai.",
 			"Not free after the trial.": "Payant après l’essai.",
+			"Not with the letters": "Pas avec les lettres",
 			"Nothing to install.": "Rien à installer.",
 			"Obsidian forum": "Forum d’Obsidian",
 			"Offers a leader key, tap dance and a one-shot tap toggle.": "Propose une touche leader, le tap dance et la bascule d’une touche rémanente.",
@@ -52750,6 +53307,7 @@
 			"One file gives layouts for Windows, macOS and Linux.": "Un seul fichier donne des dispositions pour Windows, macOS et Linux.",
 			"One key can hold two shortcuts, one tapped and one held.": "Une touche peut porter deux raccourcis : un appui bref, un appui long.",
 			"One language for Windows, macOS and Linux.": "Un seul langage pour Windows, macOS et Linux.",
+			"One layer": "Une seule couche",
 			"One layer, without dead keys.": "Une seule couche, sans touches mortes.",
 			"One layout is written for Windows, macOS and Linux.": "Une même disposition s’exporte pour Windows, macOS et Linux.",
 			"One navigation layer, where other tools allow as many as needed.": "Une seule couche de navigation, là où d’autres outils en acceptent autant que l’on veut.",
@@ -52779,6 +53337,7 @@
 			"Packages of abbreviations shared by its users on Espanso Hub.": "Des paquets d’abréviations partagés par ses utilisateurs sur Espanso Hub.",
 			"Paid by the year or once for good.": "Payé à l’année ou une fois pour toutes.",
 			"Paid once, without a subscription.": "Payé une seule fois, sans abonnement.",
+			"Pairs of letters": "Paires de lettres",
 			"Palette behavior": "Comportement de la palette",
 			"Part of a suite many Windows users already install.": "Fait partie d’un ensemble d’outils que beaucoup d’utilisateurs de Windows ont déjà.",
 			"Patorjk’s analyzer with an effort model in place of the plain distance.": "L’analyseur de Patorjk avec un modèle d’effort à la place de la simple distance.",
@@ -52864,7 +53423,7 @@
 			"Runs in the browser, with nothing to install.": "Fonctionne dans le navigateur, sans rien installer.",
 			"Runs leaderboards with server-side anti-cheat checks.": "Tient des classements, avec un contrôle contre la triche sur le serveur.",
 			"Runs on Mac only, for Mac layouts.": "Fonctionne sur Mac seulement, pour des dispositions Mac.",
-			"Runs on Mac, Windows, iPhone and Android.": "Fonctionne sur Mac, Windows, iPhone et Android.",
+			"Runs on Mac, Windows, iPhone and Android.": "Fonctionne sur Mac, Windows, iOS et Android.",
 			"Runs on the keyboard, so nothing is installed on the host; runtime keymap editing with ZMK Studio.": "Tourne dans le clavier : rien à installer sur l’ordinateur ; les touches se modifient à chaud avec ZMK Studio.",
 			"Runtime options such as EndChars and MouseReset": "Options réglables pendant l’exécution, comme EndChars et MouseReset",
 			"SFU tables and design goals": "Tableaux de SFU et objectifs de conception",
@@ -52954,6 +53513,8 @@
 			"The global reference.": "La référence mondiale.",
 			"The improved AZERTY of the French standard.": "L’AZERTY amélioré de la norme française.",
 			"The keys are drawn in the text file, so it can be read at a glance.": "Les touches sont dessinées dans le fichier texte, qui se lit donc d’un coup d’œil.",
+			"The keys around the letters": "Les touches autour des lettres",
+			"The last exercise only": "Le dernier exercice seulement",
 			"The layout editor of Ergopti Lab, on this site and in our app.": "Notre éditeur de dispositions, dans Ergopti Lab, sur ce site et dans notre application.",
 			"The leading open-source cross-platform text expander.": "La référence des logiciels d’abréviations libres sur les trois systèmes.",
 			"The lightweight Linux daemon many Linux users already run.": "Le service léger que beaucoup d’utilisateurs de Linux ont déjà.",
@@ -53026,7 +53587,7 @@
 			"Windows general availability": "Sortie de la version Windows pour tous",
 			"Windows only, and every text goes through the clipboard.": "Sur Windows uniquement, et chaque texte passe par le presse-papiers.",
 			"Windows only.": "Sur Windows uniquement.",
-			"Windows, iPhone and iPad need a yearly plan.": "Windows, iPhone et iPad demandent une formule annuelle.",
+			"Windows, iPhone and iPad need a yearly plan.": "Windows et iOS demandent une formule annuelle.",
 			"Word break or match": "Séparation des mots ou correspondance",
 			"Word lists in 14 languages, French included.": "Des listes de mots dans 14 langues, dont le français.",
 			"Workman author critique": "Critique par l’auteur de Workman",
@@ -53139,7 +53700,7 @@
 			"fr"
 		],
 		"tests": {
-			"js_checks": 1483,
+			"js_checks": 1487,
 			"windows_ahk_files": 3922,
 			"macos_lua_files": 5696,
 			"linux_lua_files": 3432,

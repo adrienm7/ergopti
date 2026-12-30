@@ -23,31 +23,39 @@ const path = require('node:path');
 
 const paths = require('#paths');
 const products = require('#products');
-const { BRAND, CARDS, FOOTER, TITLE } = require('./content.cjs');
+const { BRAND } = require('./content.cjs');
+const { DEFAULT_LANGUAGE, LANGUAGES, contentIn } = require('./languages.cjs');
 const { escape } = require('./markup.cjs');
 const { SIZE } = require('./page.cjs');
 const { publicUrl } = require(paths.abs('tools.build', 'build-site-static.cjs'));
 
 /**
- * The one picture: GitHub, the README and the site all show this file. GitHub
- * accepts one megabyte, and some messengers drop a picture of more than 600 kB.
+ * The one picture, once per language: GitHub, the README and the English site show the
+ * first file, the site's other languages their own. GitHub accepts one megabyte, and some
+ * messengers drop a picture of more than 600 kB.
  */
-const PICTURE = {
-	file: path.join(__dirname, 'picture/social-preview.png'),
-	size: SIZE,
-	maxBytes: 600_000
+const picture = (language) => {
+	const file = path.join(
+		__dirname,
+		`picture/social-preview${language === DEFAULT_LANGUAGE ? '' : `.${language}`}.png`
+	);
+	const source = path.relative(paths.REPO_ROOT, file).split(path.sep).join('/');
+	return { language, file, source, size: SIZE, maxBytes: 600_000 };
 };
-const SOURCE = path.relative(paths.REPO_ROOT, PICTURE.file).split(path.sep).join('/');
+const PICTURES = LANGUAGES.map(picture);
+const [PICTURE] = PICTURES;
+const SOURCE = PICTURE.source;
 
 const README = path.join(paths.REPO_ROOT, 'README.md');
 const SITE_IMAGE = paths.abs('site', 'lib', 'share-image.json');
 const BEGIN = '<!-- social-preview:begin (npm run render:social-preview) -->';
 const END = '<!-- social-preview:end -->';
 
-const title = () => `${BRAND}. ${TITLE.start}${TITLE.magic}${TITLE.end}`;
+const title = ({ start, magic, end }) => `${BRAND}. ${start}${magic}${end}`;
 
 /** What a reader who does not see the picture is told: every word, card by card. */
-function altText() {
+function altText(language) {
+	const { TITLE, CARDS, FOOTER } = contentIn(language);
 	const cards = CARDS.map(({ name, promise, groups }) => {
 		const lists = groups.map(
 			({ title: heading, features }) =>
@@ -56,12 +64,14 @@ function altText() {
 		return `${name}. ${promise}. ${lists.join(' ')}`;
 	});
 	const { promise, systems, address } = FOOTER;
-	return [title(), ...cards, `${promise}. ${systems.join(', ')}. ${address}`].join(' ');
+	return [title(TITLE), ...cards, `${promise}. ${systems.join(', ')}. ${address}`].join(' ');
 }
 
 /** The same in a few words, for the networks that cut a long text (X, at 420 characters). */
-const shortAltText = () =>
-	[title(), ...CARDS.map(({ name, promise }) => `${name}: ${promise}.`)].join(' ');
+function shortAltText(language) {
+	const { TITLE, CARDS } = contentIn(language);
+	return [title(TITLE), ...CARDS.map(({ name, promise }) => `${name}: ${promise}.`)].join(' ');
+}
 
 /**
  * The README with its picture up to date.
@@ -78,11 +88,20 @@ function withPicture(readme) {
 	return `${readme.slice(0, begin)}${BEGIN}\n\n${image}\n\n${readme.slice(end)}`;
 }
 
-/** The share image as the website's head tags name it. */
+/** The share image of each language as the website's head tags name it. */
 function siteImage() {
 	// The site names the application by its placeholder (manifest/products.json).
-	const alt = shortAltText().replaceAll(products.name('app', 'display'), '{@app}');
-	return `${JSON.stringify({ path: `/${publicUrl(SOURCE)}`, ...PICTURE.size, type: 'image/png', alt }, null, '\t')}\n`;
+	const app = products.name('app', 'display');
+	const images = PICTURES.map(({ language, source, size }) => [
+		language,
+		{
+			path: `/${publicUrl(source)}`,
+			...size,
+			type: 'image/png',
+			alt: shortAltText(language).replaceAll(app, '{@app}')
+		}
+	]);
+	return `${JSON.stringify(Object.fromEntries(images), null, '\t')}\n`;
 }
 
 /** The files that show or name the picture, each with the text it must hold. */
@@ -98,4 +117,4 @@ function writePages() {
 	for (const { file, text } of pages()) fs.writeFileSync(file, text);
 }
 
-module.exports = { PICTURE, SOURCE, altText, pages, withPicture, writePages };
+module.exports = { PICTURE, PICTURES, SOURCE, altText, pages, withPicture, writePages };

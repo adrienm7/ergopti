@@ -19,7 +19,8 @@ import products from '../../../../lib/product/products.cjs';
 import paths from '../../../../lib/repo-paths.cjs';
 import { SOURCES, fakeFiles, source } from './lib/fakes.js';
 
-const { PICTURE, SOURCE, altText, pages, withPicture, writePages } = source('published.cjs');
+const { PICTURE, PICTURES, SOURCE, altText, pages, withPicture, writePages } =
+	source('published.cjs');
 
 const LAYOUT = products.name('layout', 'display');
 const APP = products.name('app', 'display');
@@ -37,20 +38,41 @@ const ALT = [
 ].join(' ');
 // Spelled in two parts: the preview's own check refuses a second place naming it
 const NAME = `${'social'}-preview.png`;
+const FRENCH = `${'social'}-preview.fr.png`;
 const PICTURE_REL = paths.rel('tools', 'social-preview', 'picture', NAME);
 const image = `<img src="${PICTURE_REL}" alt="${ALT.replaceAll('&', '&amp;')}" width="100%" />`;
 
 test('the picture, its place and its limits', () => {
 	assert.equal(SOURCE, PICTURE_REL);
-	assert.deepEqual(PICTURE, {
-		file: path.join(SOURCES, 'picture', NAME),
-		size: { width: 1280, height: 640 },
-		maxBytes: 600000
-	});
+	const size = { width: 1280, height: 640 };
+	assert.deepEqual(PICTURES, [
+		{
+			language: 'en',
+			file: path.join(SOURCES, 'picture', NAME),
+			source: PICTURE_REL,
+			size,
+			maxBytes: 600000
+		},
+		{
+			language: 'fr',
+			file: path.join(SOURCES, 'picture', FRENCH),
+			source: paths.rel('tools', 'social-preview', 'picture', FRENCH),
+			size,
+			maxBytes: 600000
+		}
+	]);
+	assert.equal(PICTURE, PICTURES[0]);
 });
 
 test('the alternative text says every word', () => {
 	assert.equal(altText(), ALT);
+	const french = altText('fr');
+	assert.ok(
+		french.startsWith(
+			`${LAYOUT}. Écrire comme par magie. ${LAYOUT}. Pour le français & l’anglais. Confort: Mains alternées,`
+		)
+	);
+	assert.ok(french.endsWith('Gratuit, libre, sans télémétrie. Windows, macOS, Linux. ergopti.fr'));
 });
 
 test('the README block is replaced between its two markers', () => {
@@ -78,11 +100,20 @@ const expected = () => [
 		file: SITE_IMAGE,
 		text: `${JSON.stringify(
 			{
-				path: `/img/${NAME}`,
-				width: 1280,
-				height: 640,
-				type: 'image/png',
-				alt: `${LAYOUT}. Type like magic. ${LAYOUT}: French & English layout. {@app}: Type less, in any app, with any layout. Layout Lab: Build your own layout.`
+				en: {
+					path: `/img/${NAME}`,
+					width: 1280,
+					height: 640,
+					type: 'image/png',
+					alt: `${LAYOUT}. Type like magic. ${LAYOUT}: French & English layout. {@app}: Type less, in any app, with any layout. Layout Lab: Build your own layout.`
+				},
+				fr: {
+					path: `/img/${FRENCH}`,
+					width: 1280,
+					height: 640,
+					type: 'image/png',
+					alt: `${LAYOUT}. Écrire comme par magie. ${LAYOUT}: Pour le français & l’anglais. {@app}: Taper moins, partout, avec tout clavier. Layout Lab: Créer sa disposition.`
+				}
 			},
 			null,
 			'\t'

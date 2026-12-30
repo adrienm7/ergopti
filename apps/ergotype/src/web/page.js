@@ -9,7 +9,7 @@
  * The visitor picks a layout (Ergopti by default, any layout of the library,
  * a layout open in the Lab's editor, or a file imported in the formats the
  * Comparer reads), a drill and a language, and types the generated text; the
- * layout's keyboard, drawn by @ergopti/keyviz in the site's classic look,
+ * layout's keyboard, drawn by @ergopti/keyviz as on the site,
  * marks the next key and its modifiers and shows the layer it types on, and
  * the finger that types it is named. The site, the Lab and the app's window
  * open this one page.
@@ -97,10 +97,6 @@
 	const PASSAGE_LENGTH = 300;
 	// The board each library geometry is drawn on (the rows are keyed like ISO).
 	const BOARDS = Object.freeze({ '': 'iso', iso: 'iso', ansi: 'ansi' });
-	// The keyboard looks as on the site: keyviz's classic look (Ergopti's first
-	// site), or keyviz's contrast look under the accessibility menu's high
-	// contrast (maintainer, 2026-12-21).
-	const BOARD_LOOKS = Object.freeze({ default: 'classic', highContrast: 'contrast' });
 	const LIVE_STATS_MS = 500;
 	const STORAGE_KEY = 'ergopti.typing_trainer.v1';
 	// Where the keyboard goes; below the text by default (maintainer, 2026-12-20).
@@ -658,21 +654,6 @@
 
 		// ----- Layout -----
 
-		/** The site's look, unless the accessibility menu asked for high contrast. */
-		function boardLook() {
-			return document.documentElement.dataset.a11yContrast === 'high'
-				? BOARD_LOOKS.highContrast
-				: BOARD_LOOKS.default;
-		}
-
-		// The accessibility menu changes the root's data-a11y-contrast at once.
-		new MutationObserver(() => {
-			if (state.board) state.board.update({ look: boardLook() });
-		}).observe(document.documentElement, {
-			attributes: true,
-			attributeFilter: ['data-a11y-contrast']
-		});
-
 		function fingeringOf(layout) {
 			const fingering = DATA.model.fingerings[layout.fingering];
 			if (!fingering) throw new Error(`typing trainer: no fingering ${layout.fingering}`);
@@ -727,7 +708,6 @@
 			const config = {
 				model: BOARD.keyvizModel(layout),
 				geometry,
-				look: boardLook(),
 				options: { name: layout.name, labels: keyvizLabels(), ...boardDrawing() }
 			};
 			if (state.board) state.board.update(config);

@@ -2340,15 +2340,23 @@
 		},
 		{
 			"id": "chromium-executable",
-			"ordinal": 1476,
+			"ordinal": 1479,
 			"name": "a browser check starts the named, installed, shared or own Chromium of the host, in that order",
 			"cmd": "node",
 			"args": ["tools/test/test-chromium-executable.cjs"],
 			"repro": "npm run test:chromium-executable"
 		},
 		{
+			"id": "lib-own-side",
+			"ordinal": 1480,
+			"name": "our own answers in the comparisons are computed from what each product does",
+			"cmd": "node",
+			"args": ["tools/test/test-lib-own-side.cjs"],
+			"repro": "npm run test:lib-own-side"
+		},
+		{
 			"id": "js-phone-coverage",
-			"ordinal": 1477,
+			"ordinal": 1481,
 			"name": "Phone coverage gate (refuses a line of Android or iOS no test runs, and a reason that names nothing)",
 			"cmd": "node",
 			"args": ["tools/test/test-phone-coverage.cjs"],
@@ -2356,7 +2364,7 @@
 		},
 		{
 			"id": "coverage-measure",
-			"ordinal": 1478,
+			"ordinal": 1482,
 			"name": "the coverage measure counts what ran, no more and no less",
 			"cmd": "node",
 			"args": ["tools/test/test-coverage-measure.cjs"],
@@ -2366,7 +2374,7 @@
 		},
 		{
 			"id": "python-rest",
-			"ordinal": 1479,
+			"ordinal": 1483,
 			"name": "every Python test of the packages, the applications and the tools passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "rest"],
@@ -2377,7 +2385,7 @@
 		},
 		{
 			"id": "python-diagnostics",
-			"ordinal": 1480,
+			"ordinal": 1484,
 			"name": "every Python test of the diagnostics passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "diagnostics"],
@@ -2388,7 +2396,7 @@
 		},
 		{
 			"id": "js-lua-coverage",
-			"ordinal": 1481,
+			"ordinal": 1485,
 			"name": "Lua coverage tool (names what no test runs, its ledger only shrinks)",
 			"cmd": "node",
 			"args": ["--test", "tools/test/test-lua-coverage.cjs"],

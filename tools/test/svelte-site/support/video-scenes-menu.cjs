@@ -116,7 +116,7 @@ for (const frame of [
 		const style = row.props.style;
 		assert.deepEqual(
 			[style.fontWeight, style.color, style.opacity],
-			[hovered ? 700 : 500, hovered ? '#fff' : 'rgba(255,255,255,0.86)', enter],
+			[hovered ? 700 : 500, hovered ? 'var(--on-action)' : 'rgba(255,255,255,0.86)', enter],
 			`row ${rowId} at ${frame}`
 		);
 		assert.equal(style.transform, `translateX(${(1 - enter) * 30 + (hovered ? 8 : 0)}px)`);

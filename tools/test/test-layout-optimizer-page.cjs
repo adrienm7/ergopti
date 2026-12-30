@@ -85,6 +85,7 @@ const SCRIPTS = [
 	'optimizer_runner.js',
 	// « Small swaps », then the frame of tabs and answers the analyser shares.
 	'../layout_analysis/board/best_swaps.js',
+	'../page_turn.js',
 	'../dom_utils.js',
 	'../answer_drawing.js',
 	'../answer_charts.js',
@@ -334,12 +335,12 @@ for (const file of locales) {
 	}
 }
 
-// A function declared inside mount() takes the name of mount's own parameter
+// A function declared inside mountSteps() takes the name of its own parameter
 // for the whole body: the run's options() once hid mount's options, so the
 // site never got the page's height (reportHeight) and no host hook arrived.
 {
-	const signature = page.match(/function mount\(([^)]*)\)/);
-	check(Boolean(signature), 'the page defines mount(root, options)');
+	const signature = page.match(/function\* mountSteps\(([^)]*)\)/);
+	check(Boolean(signature), 'the page defines mountSteps(root, options)');
 	for (const name of signature ? signature[1].split(',').map((p) => p.trim()) : [])
 		check(
 			!new RegExp(`\\bfunction ${name}\\(`).test(page),

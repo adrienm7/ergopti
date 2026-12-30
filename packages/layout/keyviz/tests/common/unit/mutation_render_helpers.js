@@ -2,13 +2,13 @@
 
 /**
  * The drawing of one key at a time, read as elements: where its box, its
- * surface, its legends and its marks sit in both looks, what assistive
- * technology gets, and how the classic look stacks a pair on its ink.
+ * surface, its legends and its marks sit, and what assistive
+ * technology gets.
  *
  * Boards are drawn 100 pixels to the key unit, so a key 1 unit wide, less the
- * gap of 0.1, is 90 pixels wide. In the contrast look its top surface leaves a
+ * gap of 0.1, is 90 pixels wide. Its top surface leaves a
  * rim of 5.5 on the sides, 3.5 at the top and 10 at the bottom: 79 by 76.5
- * pixels from (5.5, 3.5). In the classic look, which is flat, it is the whole key.
+ * pixels from (5.5, 3.5).
  */
 
 import assert from 'node:assert/strict';
@@ -20,8 +20,6 @@ export const UNIT = 100;
 export const KEY = 90;
 
 export const CONTRAST = { unit: UNIT };
-
-export const CLASSIC = { unit: UNIT, look: 'classic' };
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"' };
 
@@ -105,7 +103,7 @@ export const text = (slot, value, extra = {}) => ({ slot, kind: 'text', text: va
 
 export const dead = (slot, value, extra = {}) => ({ slot, kind: 'dead', text: value, ...extra });
 
-/** A Shift output and the base output under it, stacked in the classic look. */
+/** A Shift output and the base output under it. */
 export const pair = (shift, base) => [text('base', base), text('shift', shift)];
 
 /** One key drawn: its group, its button, its legends and what follows them. */
@@ -163,12 +161,15 @@ export const hatchedPart = (legends, options) => {
 	return part?.replace('keyviz-dead-', '') ?? null;
 };
 
-/** Lines 10 pixels apart, from the lower left to the upper right, across a key. */
+/**
+ * Bands 30 pixels apart along the key's edge, from the lower left to the upper right.
+ * At 45 degrees that is 21.213 pixels across: 10.607 of band, 10.607 of the key's face.
+ */
 export const hatch = (width, height) => {
 	const lines = [];
-	for (let start = -height; start < width; start += 10)
+	for (let start = -height; start < width + 30; start += 30)
 		lines.push(`M ${start} ${height} L ${start + height} 0`);
-	return el('path', { class: 'keyviz-dead-hatch', 'stroke-width': 3, d: lines.join(' ') });
+	return el('path', { class: 'keyviz-dead-hatch', 'stroke-width': 10.607, d: lines.join(' ') });
 };
 
 /** A soft change from one shade to the other, 6 pixels each side of a height. */
@@ -196,53 +197,3 @@ export const band = (id, split, [from, to]) => [
 export const SHOWN = '#ffffff';
 
 export const HIDDEN = '#000000';
-
-// =================================
-// =================================
-// ======= 3/ Classic legends =======
-// =================================
-// =================================
-
-/** The classes a classic legend has besides its place and its kind. */
-export const classicLegends = (legends, options = CLASSIC) =>
-	draw({ legends }, options).legends.map(({ attrs, children }) => [
-		children.join(''),
-		attrs.class.replace('keyviz-legend ', '').replaceAll('keyviz-', '')
-	]);
-
-// ==================================
-// ==================================
-// ======= 4/ Pairs on their ink ======
-// ==================================
-// ==================================
-
-// The slots of a stacked pair on a key 90 pixels high, and what a pair keeps
-// between its inks and between an ink and the edge.
-export const TOP = 0.329 * KEY;
-
-export const BOTTOM = 0.639 * KEY;
-
-const GAP = 4;
-
-export const EDGE = 4;
-
-/** A pair drawn with the ink of its texts: {text: [centre, height]}, in em. */
-export function onInk(shift, base, inks, extra = {}, options = CLASSIC) {
-	const weights = [];
-	const ink = (value, weight) => {
-		weights.push(weight);
-		return { centre: inks[value][0], height: inks[value][1] };
-	};
-	const { legends } = draw({ legends: pair(shift, base), ...extra }, { ...options, ink });
-	assert.ok(weights.length > 0 && weights.every((weight) => weight === 500), 'medium type');
-	return Object.fromEntries(
-		legends.map(({ attrs }) => [
-			attrs.class.includes('stack-top') ? 'top' : 'bottom',
-			{
-				y: Number(attrs.y),
-				size: Number(attrs['font-size']),
-				mark: attrs.class.endsWith(' keyviz-stack-mark')
-			}
-		])
-	);
-}

@@ -3,57 +3,109 @@
 	"ergopti": [
 		{
 			"key": "key-remapping",
-			"support": "partial",
+			"user_features": ["tap-hold-keys"],
+			"limit": "The keys around the letters",
 			"fact": "On all keyboards at once, a fixed set of keys: Escape, Tab, Caps Lock, Space, Enter, Backspace, Delete and the modifiers. On one chosen keyboard, any key, on macOS and Linux.",
 			"source": "{ergoptia.shared}/tap_hold/data/SCHEMA.md"
 		},
 		{
 			"key": "tap-hold",
-			"support": "yes",
+			"user_features": ["tap-hold-keys"],
 			"fact": "Tap-hold keys, layers and shortcuts are built into the app on Windows, macOS and Linux.",
 			"source": "{ergoptia.shared}/tap_hold"
 		},
 		{
 			"key": "home-row-mods",
-			"support": "yes",
+			"user_features": ["home-row-modifiers"],
 			"fact": "Letters of the home row are modifiers while held, in four ready-made orders or one of your own, on Windows, macOS and Linux.",
 			"source": "{ergoptia.shared}/tap_hold/engine/home_row.lua"
 		},
 		{
 			"key": "opposite-hand",
-			"support": "yes",
+			"user_features": ["home-row-modifiers"],
 			"fact": "A held letter is a modifier only for the keys of the other hand; the hands follow the physical keys and can be changed.",
 			"source": "{ergoptia.shared}/tap_hold/engine/home_row.lua"
 		},
 		{
 			"key": "prior-idle",
-			"support": "yes",
+			"user_features": ["home-row-modifiers"],
 			"fact": "A letter struck just after another is always a letter, with no wait; the time can be changed.",
 			"source": "{ergoptia.shared}/tap_hold/engine/home_row.lua"
 		},
 		{
 			"key": "layers",
-			"support": "partial",
+			"user_features": ["navigation-layer"],
+			"limit": "One layer",
 			"fact": "One navigation layer.",
 			"source": "{docs}/guides/import/kanata.md"
 		},
 		{
 			"key": "combos-chords",
-			"support": "partial",
+			"user_features": ["key-combinations"],
+			"limit": "Not with the letters",
 			"fact": "Two modifier keys pressed together can have an action of their own; letters cannot.",
 			"source": "{ergoptia.shared}/tap_hold"
 		},
 		{
 			"key": "per-application-rules",
-			"support": "no",
-			"fact": "A tap-hold applies to every application.",
-			"source": "{i18n}/locales/en.json"
+			"user_features": ["hotstring-exceptions", "game-keys"],
+			"limit": "For abbreviations and games",
+			"fact": "Abbreviations can be limited to chosen applications and keys can differ in a game; a tap-hold applies to every application.",
+			"source": "{i18n}/data/locales/en.json"
 		},
 		{
 			"key": "gui-configuration",
-			"support": "yes",
+			"user_features": ["own-windows", "phone-settings-search"],
 			"fact": "Every tap-hold is set from the menu.",
 			"source": "{docs}/guides/import/kanata.md"
+		},
+		{
+			"key": "text-expansion",
+			"user_features": ["text-expansion"],
+			"fact": "A few letters and one key write a whole text, in any program.",
+			"source": "{hotstrings}/README.md"
+		},
+		{
+			"key": "keyboard-layout-install",
+			"user_features": ["layout-lab"],
+			"fact": "A layout made or chosen in the app installs on Windows, macOS and Linux.",
+			"source": "{editor}/README.md"
+		},
+		{
+			"key": "ai-features",
+			"user_features": ["ai-suggestions"],
+			"fact": "A model on the computer suggests the next words, once turned on.",
+			"source": "{packages}/services/ai/README.md"
+		},
+		{
+			"key": "open-source",
+			"project": ["free"],
+			"fact": "Free and open source under the MIT license.",
+			"source": "LICENSE"
+		},
+		{
+			"key": "autocorrection",
+			"user_features": ["french-corrections", "english-corrections", "phone-correction"],
+			"fact": "Common French and English mistakes are corrected on a computer, and by the keyboard of a phone.",
+			"source": "{packages}/features/hotstrings/user-features.json"
+		},
+		{
+			"key": "typing-statistics",
+			"user_features": ["typing-statistics"],
+			"fact": "Keys, words, speed and mistakes are counted on the computer and stay there.",
+			"source": "{packages}/services/metrics/user-features.json"
+		},
+		{
+			"key": "clipboard-history",
+			"user_features": ["clipboard-history"],
+			"fact": "The keyboard of a phone keeps what was copied; the apps for computers do not.",
+			"source": "{packages}/features/touch-keyboard/user-features.json"
+		},
+		{
+			"key": "touchpad-gestures",
+			"user_features": ["touchpad-gestures"],
+			"fact": "Gestures of the touchpad start actions, and gestures on the keyboard do on a phone.",
+			"source": "{packages}/features/gestures/user-features.json"
 		}
 	],
 	"ours": {
@@ -1481,6 +1533,20 @@
 					"support": "yes",
 					"fact": "Config format: Lua script (Hammerspoon 1) / JavaScript (Hammerspoon 2)",
 					"source": "https://www.hammerspoon.org/"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "partial",
+					"fact": "An official add-on keeps the texts copied, once loaded by a script.",
+					"source": "https://www.hammerspoon.org/Spoons/ClipboardTool.html",
+					"checked": "2026-12-29"
+				},
+				{
+					"key": "touchpad-gestures",
+					"support": "partial",
+					"fact": "A script can read some gestures of the trackpad, such as the zoom.",
+					"source": "https://www.hammerspoon.org/docs/hs.eventtap.event.html",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [
@@ -1641,6 +1707,13 @@
 					"support": "yes",
 					"fact": "Custom AI agents per app using OpenAI, Anthropic or a local model.",
 					"source": "https://folivora.ai/"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "A clipboard manager tracks what was copied.",
+					"source": "https://docs.folivora.ai/docs/actions/clipboard-manager/",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [
@@ -1704,6 +1777,20 @@
 					"support": "yes",
 					"fact": "Config format: GUI (macro editor)",
 					"source": "https://www.keyboardmaestro.com/main/"
+				},
+				{
+					"key": "clipboard-history",
+					"support": "yes",
+					"fact": "The Clipboard History Switcher keeps what was copied.",
+					"source": "https://wiki.keyboardmaestro.com/manual/Clipboard_History_Switcher",
+					"checked": "2026-12-29"
+				},
+				{
+					"key": "touchpad-gestures",
+					"support": "partial",
+					"fact": "A shape drawn with the mouse or the trackpad starts a macro; no swipe of several fingers.",
+					"source": "https://wiki.keyboardmaestro.com/manual/Features",
+					"checked": "2026-12-29"
 				}
 			],
 			"better": [

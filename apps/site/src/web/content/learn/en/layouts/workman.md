@@ -8,7 +8,8 @@ made_for: [en]
 summary: Workman is an English keyboard layout published by OJ Bucao in 2010. It ranks keys by how easily each finger reaches them, and keeps frequent letters out of the two center columns to avoid sideways stretches.
 description: Where the Workman layout comes from, how its author ranked the keys, what it does well, what it costs, and the figures published about it.
 related_terms: [workman, colemak, lateral-stretch-bigram, same-finger-bigram]
-related: [article:typing-ergonomics-and-rsi, post:sfb-versus-effort, post:finger-strength-weights]
+related:
+  [article:typing-ergonomics-and-rsi, article:sfb-versus-effort, article:finger-strength-weights]
 sources:
   - title: A different philosophy in designing keyboard layouts
     url: https://viralintrospection.wordpress.com/2010/09/06/a-different-philosophy-in-designing-keyboard-layouts/

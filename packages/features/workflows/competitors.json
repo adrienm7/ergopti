@@ -3,7 +3,7 @@
 	"ergopti": [
 		{
 			"key": "workflows",
-			"support": "yes",
+			"user_features": ["workflows"],
 			"fact": "A list of steps runs from a shortcut, a gesture, a held key or a hotstring, on Windows, macOS and Linux.",
 			"source": "{ergoptia.shared}/shortcuts/data/workflows/steps.json"
 		}

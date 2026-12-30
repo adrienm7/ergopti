@@ -10,7 +10,7 @@
  * held too.
  *
  * WHAT IS CHECKED, in every Svelte file under src/:
- * 1. Each <img> and <enhanced:img> has an alt attribute: a description, or
+ * 1. Each <img> has an alt attribute: a description, or
  *    alt="" for a decoration. An image hidden with aria-hidden="true" has
  *    alt="", so the two ways of hiding agree.
  * 2. Each inline <svg> is either hidden (aria-hidden="true": a decoration, or
@@ -60,7 +60,7 @@ function imageProblems(source, file) {
 		const where = `${file}:${element.line} <${element.name}>`;
 		// Elements inside a hidden svg or an aria-hidden ancestor are judged by that ancestor.
 		if (element.ancestors.includes('svg')) continue;
-		if (element.name === 'img' || element.name === 'enhanced:img') {
+		if (element.name === 'img') {
 			if (!markup.hasAttribute(element, 'alt'))
 				problems.push(`${where} has no alt: describe it, or alt="" for a decoration`);
 			else if (hidden(element) && markup.staticValue(element, 'alt') !== '')
@@ -95,7 +95,6 @@ function imageProblems(source, file) {
 function checkTheChecker() {
 	const of = (body) => imageProblems(body, 'sample.svelte');
 	assert.match(of('<img src="a.png">')[0], /no alt/);
-	assert.match(of('<enhanced:img src="./a.png" />')[0], /no alt/);
 	assert.match(of('<img src="a.png" alt="Logo" aria-hidden="true">')[0], /non-empty alt/);
 	assert.match(of('<svg viewBox="0 0 1 1"><path d="M0 0" /></svg>')[0], /neither/);
 	assert.match(of('<svg role="img"><path d="M0 0" /></svg>')[0], /neither/);

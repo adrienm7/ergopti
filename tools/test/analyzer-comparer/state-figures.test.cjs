@@ -295,6 +295,7 @@ async function barAndLink() {
 			Object.defineProperty(page.document.documentElement, 'scrollHeight', { value: 321 });
 		}
 	});
+	p.observers.find(({ observer }) => observer.targets.has(p.document.body)).observer.callback([]);
 	window.parent = window;
 	assert.match(posted[0].message.type, /-layout-analysis:height$/);
 	assert.deepEqual([posted[0].message.height, posted[0].origin], [321, '*']);

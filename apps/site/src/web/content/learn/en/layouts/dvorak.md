@@ -8,7 +8,7 @@ made_for: [en]
 summary: Dvorak is an English keyboard layout designed for typewriters by August Dvorak and William Dealey, and completed in 1932. All the vowels sit under the left hand so that the two hands take turns. Its speed advantage is still disputed.
 description: Where the Dvorak layout comes from, why its vowels sit under the left hand, what it does well, what it costs, and why its speed is still disputed.
 related_terms: [dvorak, qwerty, home-row, pinky-load]
-related: [post:dvorak-claims-and-the-fable-of-the-keys, post:rolls-or-alternation]
+related: [article:dvorak-claims-and-the-fable-of-the-keys, article:rolls-or-alternation]
 sources:
   - title: US2040248A, Typewriter keyboard
     url: https://patents.google.com/patent/US2040248

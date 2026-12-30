@@ -24,7 +24,7 @@ function element(tag, focused) {
 }
 
 /** The stand-in elements of the search page, and the list of the links given the focus. */
-function searchPage() {
+function searchPage(dialog) {
 	const form = new Element('form');
 	const input = new Element('input', { value: 'untouched' });
 	const scope = new Element('input', { name: 'in', value: 'docs', checked: false });
@@ -32,6 +32,7 @@ function searchPage() {
 	const list = new Element('ol');
 	const more = new Element('button', { hidden: true });
 	const root = new Element('search', {
+		closest: (selector) => (dialog && selector === 'dialog' ? {} : null),
 		dataset: {
 			index: '../pagefind/pagefind.js',
 			none: 'no #',
@@ -52,7 +53,7 @@ function searchPage() {
 		createElement: (tag) => element(tag, focused),
 		createDocumentFragment: () => new Element('fragment')
 	}).on('search[data-index]', root);
-	return { form, input, scope, status, list, more, focused, document };
+	return { form, input, scope, status, list, more, focused, document, root };
 }
 
 /** A parser of the stand-in excerpts, which notes the type it is asked for. */
@@ -69,8 +70,15 @@ const parserNoting = (parsed) =>
 	};
 
 /** The search page at `href`, with an index answering `search`. */
-function page({ href = 'https://s.test/dev/search/', search, failImports = 0 } = {}) {
-	const { form, input, scope, status, list, more, focused, document } = searchPage();
+function page({
+	href = 'https://s.test/dev/search/',
+	search,
+	failImports = 0,
+	dialog,
+	typed
+} = {}) {
+	const { form, input, scope, status, list, more, focused, document, root } = searchPage(dialog);
+	if (typed !== undefined) input.value = typed;
 	const parsed = [];
 	const timers = new Map();
 	let timer = 0;
@@ -112,6 +120,7 @@ function page({ href = 'https://s.test/dev/search/', search, failImports = 0 } =
 	const links = () =>
 		list.children.map((item) => [item.children[0].href, item.children[0].textContent]);
 	return {
+		root,
 		input,
 		scope,
 		filters,
@@ -417,7 +426,48 @@ async function leavesTheNewerSearchAlone() {
 	assert.equal(paged.list.children.length, 20);
 }
 
+/** In a dialog, the address stays the page's, and what was typed early is searched. */
+async function searchesOverAPage() {
+	const made = page({
+		dialog: true,
+		typed: 'early',
+		href: 'https://s.test/?q=other',
+		search: () => hits(1)
+	});
+	await settle();
+	assert.deepEqual(made.queries, ['early']);
+	assert.deepEqual(made.addresses, []);
+	const quiet = page({ dialog: true, typed: '', href: 'https://s.test/?q=other' });
+	await settle();
+	assert.deepEqual(quiet.queries, [], "the page's own query is not the search's");
+}
+
+/** The arrows go from the field to the results, and stop at both ends. */
+async function followsTheArrows() {
+	const made = page({ href: 'https://s.test/?q=x', search: () => hits(2) });
+	await settle();
+	const [first, last] = made.list.children.map((item) => item.children[0]);
+	made.list.on('a', first, last);
+	made.input.focus = () => made.focused.push('field');
+	const press = async (key, target) => {
+		let prevented = false;
+		made.focused.length = 0;
+		await made.root.emit('keydown', { key, target, preventDefault: () => (prevented = true) });
+		return [...made.focused, prevented];
+	};
+	assert.deepEqual(await press('ArrowDown', made.input), ['/p0', true]);
+	assert.deepEqual(await press('ArrowDown', first), ['/p1', true]);
+	assert.deepEqual(await press('ArrowUp', last), ['/p0', true]);
+	assert.deepEqual(await press('ArrowUp', first), ['field', true]);
+	assert.deepEqual(await press('ArrowDown', last), [false]);
+	assert.deepEqual(await press('ArrowUp', made.input), [false]);
+	assert.deepEqual(await press('a', first), [false]);
+	assert.deepEqual(await press('ArrowDown', made.scope), [false]);
+}
+
 check(async () => {
+	await searchesOverAPage();
+	await followsTheArrows();
 	await leavesTheNewerSearchAlone();
 	await searchesDocumentationAlone();
 	await asksAgainForNextResults();

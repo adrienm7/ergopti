@@ -17,5 +17,5 @@ export function load({ params }) {
 	const { t } = translator(params.lang ?? DEFAULT_LANGUAGE);
 	const measures = { id: 'measures', text: t('learn.layouts.measures.title') };
 	if (tables.length) page.contents = [...page.contents, measures];
-	return { page, head, tables, board: layoutBoard(page) };
+	return { page, head, tables, board: layoutBoard(page, params.lang) };
 }

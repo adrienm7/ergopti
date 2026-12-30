@@ -11,7 +11,10 @@
 
 'use strict';
 
+const { loadUserFeatures } = require('../../features/user-features.cjs');
+const { loadModules } = require('../../modules/modules.cjs');
 const competitors = require('./competitors.cjs');
+const { ownSide } = require('./own-side.cjs');
 
 /**
  * Projects every product for the website's model: the product's facts, then
@@ -27,18 +30,16 @@ function siteProducts(files) {
 }
 
 /**
- * Our own side of each family of products that describes it.
+ * Our own side of each module that compares: its answers, and what the page of a family says of
+ * ours where the module describes it.
  * @param {ReturnType<typeof competitors.validateCompetitors>} files The parsed files.
+ * @param {ReturnType<typeof loadUserFeatures>} model What our products do on each system.
+ * @param {ReturnType<typeof loadModules>} modules The module registry.
  * @returns {object[]} One row per module, sorted by folder.
  */
-function siteOurs(files) {
-	return files
-		.filter(({ file }) => file.ours)
-		.map(({ module, file }) => ({
-			module,
-			...file.ours,
-			features: file.ergopti.map(({ key, support }) => ({ key, support }))
-		}));
+function siteOurs(files, model = loadUserFeatures(), modules = loadModules()) {
+	const described = new Map(files.map(({ module, file }) => [module, file.ours]));
+	return ownSide(files, model, modules).map((side) => ({ ...side, ...described.get(side.module) }));
 }
 
 /**

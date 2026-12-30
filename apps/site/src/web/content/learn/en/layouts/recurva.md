@@ -10,9 +10,9 @@ description: Where the Recurva layout comes from, how GalileoBlues chose the let
 related_terms: [same-finger-bigram, same-finger-skipgram, hand-balance, roll]
 related:
   [
-    post:column-composition,
-    post:same-finger-skipgrams-after-sfb,
-    post:reading-a-layout-readme-critically
+    article:column-composition,
+    article:same-finger-skipgrams-after-sfb,
+    article:reading-a-layout-readme-critically
   ]
 sources:
   - title: Recurva

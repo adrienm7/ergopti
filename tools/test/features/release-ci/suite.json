@@ -634,7 +634,7 @@
 		},
 		{
 			"id": "android-tools-bundle",
-			"ordinal": 1473,
+			"ordinal": 1474,
 			"name": "the App Bundle is packed and signed by exact commands, keeps the numbers of its resources, and leaves no password behind",
 			"cmd": "node",
 			"args": ["tools/test/test-mutation-android-tools-bundle.cjs"],
@@ -642,7 +642,7 @@
 		},
 		{
 			"id": "python-builders",
-			"ordinal": 1482,
+			"ordinal": 1486,
 			"name": "every Python test of the builders passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "build"],

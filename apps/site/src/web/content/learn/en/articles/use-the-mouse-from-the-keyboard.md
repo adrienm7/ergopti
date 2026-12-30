@@ -5,6 +5,7 @@ locale: en
 title: How do you click, scroll and move the mouse from the keyboard?
 summary: 'Windows, macOS and GNOME all have a hidden setting called Mouse Keys: the number pad moves the pointer, and 5 clicks. It is slow, but it saves you when a mouse dies. For everyday use, a right click has its own shortcut on Windows, Shift + F10, and a remapping tool can put a click or a scroll on any key.'
 description: 'Move the pointer, click, right click and scroll with the keyboard alone on Windows, Mac and Linux: Mouse Keys, Shift + F10, and keys of your own.'
+category: input
 sources:
   - title: Use Mouse keys to move the mouse pointer
     url: https://support.microsoft.com/en-us/windows/use-mouse-keys-to-move-the-mouse-pointer-9e0c72c8-b882-7918-8e7b-391fd62adf33

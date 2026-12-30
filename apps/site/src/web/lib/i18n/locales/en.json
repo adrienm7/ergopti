@@ -43,6 +43,8 @@
 	"board": {
 		"layer": "Show",
 		"failed": "This layer did not load. Check the connection and choose it again.",
+		"press_failed": "This layer did not load. Check the connection and press the key again.",
+		"press": "Keys to press",
 		"groups": {
 			"keys": "Keys",
 			"dead": "Dead keys",
@@ -52,7 +54,7 @@
 		"layers": {
 			"base": {
 				"name": "The key alone",
-				"caption": "Each key alone, with no other key held. A hatched key is a dead key: it waits for the next letter."
+				"caption": "Each key alone, with no other key held. A striped key is a dead key: it waits for the next letter."
 			},
 			"shift": {
 				"name": "Shift",
@@ -70,9 +72,25 @@
 				"name": "Caps Lock",
 				"caption": "What each key gives while Caps Lock is on."
 			},
+			"caps-shift": {
+				"name": "Caps Lock + Shift",
+				"caption": "What each key gives while Caps Lock is on and Shift is held."
+			},
+			"caps-option": {
+				"name": "Caps Lock + AltGr",
+				"caption": "What each key gives while Caps Lock is on and AltGr (Option on a Mac) is held."
+			},
+			"caps-shift-option": {
+				"name": "Caps Lock + AltGr + Shift",
+				"caption": "What each key gives while Caps Lock is on, and AltGr (Option on a Mac) and Shift are held."
+			},
+			"command": {
+				"name": "Ctrl or ⌘",
+				"caption": "The letter of each shortcut while Ctrl (Command on a Mac) is held."
+			},
 			"all": {
 				"name": "All on one drawing",
-				"caption": "Bottom left: the key alone. Top left: Shift. Bottom right: AltGr (Option on a Mac). Top right: both. A hatched part is a dead key: it waits for the next letter."
+				"caption": "Bottom left: the key alone. Top left: Shift. Bottom right: AltGr (Option on a Mac). Top right: both. A striped part is a dead key: it waits for the next letter."
 			},
 			"frequency": {
 				"name": "The keys you use most",
@@ -80,6 +98,11 @@
 			}
 		},
 		"dead_caption": "Dead key “{name}”: what each key gives after it, alone at the bottom and with Shift at the top. An outlined key starts it. A dashed key gives nothing.",
+		"dead_key": "Dead key “{name}”",
+		"after": {
+			"base": "Dead key “{name}”: what each key gives after it. The same key goes back. A dashed key gives nothing.",
+			"shift": "Dead key “{name}”: what each key gives after it, with Shift held. A dashed key gives nothing."
+		},
 		"roll_caption": {
 			"pair": "{letters}: two neighboring fingers of one hand, in one movement. That is {share} of the letter pairs of French.",
 			"triple": "{letters}: three neighboring fingers of one hand, in one movement. That is {share} of the letter triples of French."
@@ -156,7 +179,8 @@
 		"windows": "Windows",
 		"macos": "macOS",
 		"linux": "Linux",
-		"android": "Android"
+		"android": "Android",
+		"ios": "iOS"
 	},
 	"nav": {
 		"label": "Main",
@@ -175,33 +199,22 @@
 		"download": "Download",
 		"search": "Search",
 		"playground": "Playground",
-		"docs": "Documentation"
+		"docs": "Documentation",
+		"phone": "Phone keyboard"
 	},
 	"home": {
-		"title": "{@layout}: ergonomic keyboard layout for French and English",
-		"description": "{@layout} is a free keyboard layout for French, English and code. {@app} installs it and adds text expansion, tap-hold keys and AI predictions to any layout.",
+		"title": "{@app}: save time at the keyboard, on computer and Android",
+		"description": "{@app} completes words, fixes typos and starts actions in a few keys. A free app for computers and Android, with any keyboard layout.",
 		"hero": {
-			"title": "Let your fingers rest.",
-			"lead": "A free keyboard layout for French, English and code, and an app that speeds up any layout.",
-			"layout": "See the layout",
-			"board": "The letters of {@layout} on an ISO keyboard",
-			"caption": "{@layout} {version}. The letters you type most sit under your resting fingers."
+			"title": "Type like magic.",
+			"magic": "magic",
+			"lead": "{@app} is a free app. It writes whole sentences from a few letters, fixes your typos and starts actions from the keyboard. On computers and on Android, with the layout you already use.",
+			"app": "See what it does"
 		},
 		"tools": {
-			"title": {
-				"one": "One tool. One project.",
-				"other": "{Words} tools. One project."
-			},
-			"lead": "Each one works alone.",
-			"layout": {
-				"kind": "The layout",
-				"text": "Frequent letters on the home row, French accents within reach, code symbols grouped by family.",
-				"link": "Explore {@layout}"
-			},
-			"app": {
-				"kind": "The app",
-				"link": "Discover {@app}"
-			},
+			"kicker": "On this site",
+			"title": "Try without installing anything.",
+			"lead": "Two free tools, in your browser.",
 			"lab": {
 				"kind": "The workshop",
 				"link": "Open the {@lab}"
@@ -209,18 +222,11 @@
 			"trainer": {
 				"kind": "The trainer",
 				"link": "Practice with {@trainer}"
-			},
-			"kicker": "The project"
+			}
 		},
 		"measure": {
-			"title": "Measured, not promised.",
-			"lead": "Every layout scored on the same text. QWERTY is 100, higher is better.",
 			"french": "French",
-			"corpus": "One million sentences of Wikipedia",
-			"honest": "{other} has fewer same-finger bigrams than {@layout} in French: {theirs}% of letter pairs against {ours}%. The score weighs {metrics} measures, and we chose the weights.",
-			"link": "How we score a layout",
-			"kicker": "The layout",
-			"all": "All measures, in French and English"
+			"corpus": "One million sentences of Wikipedia"
 		},
 		"learn": {
 			"title": "Understand your keyboard.",
@@ -230,7 +236,7 @@
 		},
 		"expansion": {
 			"kicker": "Text expansion",
-			"title": "Type less. Write the same.",
+			"title": "Look for a word, see its abbreviation.",
 			"lead": "See what comes with {@app}.",
 			"link": "All {count} entries"
 		},
@@ -247,8 +253,8 @@
 			"title": "What does not exist.",
 			"items": {
 				"phone": {
-					"title": "No iOS version yet",
-					"text": "{@app} runs on Windows, macOS, Linux and Android. The iOS keyboard is being written: there is nothing to download yet."
+					"title": "A finished keyboard for iOS",
+					"text": "{@app} runs on Windows, macOS, Linux and Android. The iOS keyboard is a very first version, not yet tried on a real device."
 				},
 				"cloud": {
 					"title": "No account, no cloud",
@@ -263,6 +269,26 @@
 					"text": "Developers use ours from the repository."
 				}
 			}
+		},
+		"computer": {
+			"kicker": "On a computer",
+			"title": "Time saved, all day long.",
+			"lead": "In every program, on Windows, macOS and Linux. Turn each feature on or off on its own.",
+			"link": "All the features"
+		},
+		"phone": {
+			"kicker": "On a phone",
+			"title": "The same comfort, for your thumbs.",
+			"lead": "A touch keyboard for Android{stage}. Suggested words, abbreviations and copied texts stay within reach."
+		},
+		"layout": {
+			"kicker": "The layout",
+			"title": "Move the letters too.",
+			"lead": "{@app} works with every layout. {@layout} is ours, free and optional: for French, English and code.",
+			"board": "The letters of {@layout} on an ISO keyboard",
+			"caption": "{@layout} {version}. The letters you type most sit under your resting fingers.",
+			"link": "Explore {@layout}",
+			"compare": "Compare the layouts"
 		}
 	},
 	"app": {
@@ -339,7 +365,7 @@
 			"link": "What the app and this site do with your data"
 		},
 		"download": {
-			"title": "Windows, macOS, Linux, Android.",
+			"title": "Windows, macOS, Linux, Android, iOS.",
 			"lead": "On Windows and macOS, no administrator rights are needed.",
 			"windows": {
 				"detail": "One program, no installer.",
@@ -358,6 +384,7 @@
 				"action": "Choose your distribution",
 				"note": "For Intel and AMD processors, on X11 and Wayland."
 			},
+			"offline": "With every language",
 			"android": {
 				"detail": "A touch keyboard, in an APK file.",
 				"action": "Download for Android{stage}",
@@ -371,7 +398,15 @@
 				"other": "{count} differences with the other systems"
 			},
 			"all": "All files and versions",
-			"kicker": "Download"
+			"kicker": "Download",
+			"ios": {
+				"detail": "A touch keyboard, in an IPA file.",
+				"action": "Download for iOS",
+				"missing": "No file yet: it comes with version 2.0",
+				"unknown": "See the published files",
+				"note": "For iOS 16 and later. It is not on the App Store: you install it with a free tool.",
+				"steps": "Step by step"
+			}
 		},
 		"subnav": {
 			"label": "{@app}"
@@ -406,7 +441,6 @@
 	"learn": {
 		"name": "Learn",
 		"contents": "In this article",
-		"reviewed": "Checked against its sources on",
 		"reading": {
 			"one": "{count} minute read",
 			"other": "{count} minutes read"
@@ -421,32 +455,25 @@
 			"next": "transl. {count}",
 			"back": "Back to quotation {count}"
 		},
-		"accessed": "read on {date}",
 		"pending": "value pending",
 		"table": "Table {count}",
 		"title": "Learn: keyboard layouts, typing and text expansion",
-		"description": "Plain answers about keyboard layouts, typing ergonomics and text expansion, each checked against its sources, with a glossary and measured posts.",
+		"description": "Plain answers about keyboard layouts, typing ergonomics and text expansion, sorted by subject and checked against their sources, with a glossary.",
 		"heading": "Understand your keyboard.",
-		"lead": "Plain answers about layouts, typing and text expansion. Every page names its sources and the day we last checked them.",
-		"articles": "Start here.",
-		"posts": "Measured, then written.",
+		"lead": "Plain answers about layouts, typing and text expansion. Every page names its sources.",
+		"subjects": "Subjects",
 		"glossary": "Glossary",
-		"blog": "Blog",
-		"all_posts": "All posts",
 		"all_terms": {
 			"one": "{count} term explained",
 			"other": "{count} terms explained"
 		},
 		"glossary_lead": "Each one starts with one plain sentence.",
-		"blog_title": "Blog: keyboard layouts, measured and compared",
-		"blog_description": "Posts on keyboard layout research, metrics and the choices behind {@layout}, dated from the project's own history and checked against their sources.",
-		"blog_lead": "How we measure layouts, what the studies really say, and why {@layout} is the way it is.",
-		"published": "Published",
 		"aliases": "Also called: {names}",
 		"term_title": "{term}: definition",
 		"category": {
 			"metrics": "Measures",
 			"input": "How typing reaches the computer",
+			"ergopti": "{@layout}",
 			"layouts": "Layouts",
 			"operating-systems": "Operating systems",
 			"hardware": "Keyboards",
@@ -454,9 +481,33 @@
 			"ergonomics": "Comfort",
 			"text-expansion": "Text expansion"
 		},
-		"start": {
-			"kicker": "Articles",
-			"lead": "The questions everyone asks first."
+		"documents": {
+			"kicker": "Documents",
+			"title": "To read or to print.",
+			"lead": "Two guides by others, then our notes from when the layout was being designed.",
+			"facts": "PDF, {size}, in {language}",
+			"languages": {
+				"en": "English",
+				"fr": "French"
+			},
+			"items": {
+				"layouts_guide": {
+					"title": "Keyboard layouts doc, second edition",
+					"text": "The community’s guide by Ec0vid: how a layout is judged, what each measure means, and dozens of layouts side by side."
+				},
+				"best_layout": {
+					"title": "The search for the world’s best keyboard layout",
+					"text": "An article by Paul Guerin, 2020: QWERTY, Dvorak, Colemak and Carpalx, compared by where the frequent letters are."
+				},
+				"optim7_notes": {
+					"title": "Notes on Optim7",
+					"text": "Our working notes about this French layout: typography, a “qu” key, dead keys and symbols."
+				},
+				"advantage360_notes": {
+					"title": "Ideas for the Kinesis Advantage360",
+					"text": "Our working notes about a split keyboard: thumb keys, home row mods and layers."
+				}
+			}
 		},
 		"glossary_title": "Every word, explained.",
 		"figures": {
@@ -665,10 +716,16 @@
 			},
 			"board": {
 				"label": "{layout}, its rows of letters from top to bottom: {rows}",
+				"pressed": "The {layout} layout, on a European keyboard.",
 				"iso": "The {layout} layout, each key pressed alone, on a European keyboard.",
 				"ansi": "The {layout} layout, each key pressed alone, on an American keyboard."
 			}
 		}
+	},
+	"moved": {
+		"title": "Page moved",
+		"text": "This page has moved:",
+		"link": "go to its new address"
 	},
 	"layout": {
 		"title": "{@layout}: the keyboard layout for French, English and code",
@@ -802,14 +859,11 @@
 			"description": "{@layout}, Bépo, Optimot, Ergo-L, Colemak-DH, Dvorak, QWERTY and AZERTY measured by the same analyzer on the same French and English text.",
 			"heading": "Layouts, on the same text.",
 			"lead": "Every number is computed from the layout files, by our own analyzer.",
-			"caption": "{corpus}, {language}",
 			"score": "Score (QWERTY = 100)",
 			"layout": "Layout",
-			"best": "best",
 			"method": "Text: {title}, license {licence}.",
 			"how": "How we score a layout",
 			"facts": "What each one does better.",
-			"first": "First released {year}",
 			"corpora": {
 				"fr_wikipedia_1m": "Wikipedia — 1,000,000 sentences (counts)",
 				"en_wikipedia_1m": "Wikipedia — 1,000,000 sentences (counts)"
@@ -884,7 +938,7 @@
 				"title": "Which one for which use.",
 				"lead": "The first is ours. The others are in alphabetical order."
 			},
-			"table_lead": "A dash means that we found no answer, not that the feature is missing.",
+			"table_lead": "A dash means that we found no answer, not that the feature is missing. Our own row comes from the list of what ours does on each system.",
 			"each": {
 				"kicker": "One by one",
 				"title": "Strengths and weaknesses.",
@@ -924,7 +978,10 @@
 			"unknown": "Not found",
 			"kicker": "Side by side",
 			"title": "Who has what.",
-			"lead": "A dash means that we found no answer on the project's own pages, not that the feature is missing."
+			"lead": "A dash means that we found no answer on the project's own pages, not that the feature is missing. Our own row comes from the list of what ours does on each system.",
+			"why": "{feature}: partly, why?",
+			"not_on": "Not on {systems}.",
+			"not_on_yet": "Not on {systems} yet."
 		},
 		"read_on": "Read on {date}",
 		"undated": "no version number",
@@ -932,7 +989,6 @@
 		"better": "What it does better",
 		"differ": "How we differ",
 		"source": "Sources",
-		"website": "Website",
 		"features": {
 			"key_remapping": "Remaps keys",
 			"layers": "Layers",
@@ -943,6 +999,10 @@
 			"text_expansion": "Text expansion",
 			"gui_configuration": "Settings window",
 			"keyboard_layout_install": "Installs layouts",
+			"autocorrection": "Fixes typos",
+			"typing_statistics": "Typing statistics",
+			"clipboard_history": "Clipboard history",
+			"touchpad_gestures": "Gestures",
 			"ai_features": "AI",
 			"custom_layouts": "Custom layouts",
 			"french_language": "French",
@@ -973,7 +1033,8 @@
 			"fill_in_forms": "Forms",
 			"scripts": "Scripts",
 			"case_propagation": "Follows capitals",
-			"sync": "Sync"
+			"sync": "Sync",
+			"open_source": "Open source"
 		},
 		"os": {
 			"windows": "Windows",
@@ -1167,7 +1228,6 @@
 		"package": {
 			"title": "{name}: reference",
 			"install": "Not published to npm yet",
-			"where": "Where to change what",
 			"from_code": "Written from the comments of the code.",
 			"from_commits": "Written from the commits.",
 			"reference": "Reference",
@@ -1283,9 +1343,10 @@
 			"arm": "See {@app} for Linux",
 			"android": "See {@app} for Android{stage}",
 			"phone": "See {@app} for computers",
-			"send": "Email myself the link"
+			"send": "Email myself the link",
+			"ios": "See {@app} for iOS"
 		},
-		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. The iOS keyboard is being written: there is nothing to download yet.",
+		"phone": "{@app} runs on Windows, macOS and Linux computers, and on Android. For iOS, a very first version comes from version 2.0 on.",
 		"systems": {
 			"others": "Other systems",
 			"layout": "Only the {@layout} layout",
@@ -1395,6 +1456,31 @@
 					"remove": {
 						"title": "Removing it",
 						"text": "Choose another keyboard, then uninstall it like any other app."
+					}
+				}
+			},
+			"ios": {
+				"title": "{@app} for iOS: the keyboard and how to install it",
+				"description": "The {@app} keyboard for iOS: where the first version stands, how to install it outside the App Store with a free tool, and what to renew every week.",
+				"heading": "{@app} for iOS.",
+				"lead": "A touch keyboard for iOS 16 and later. It is a very first version, not yet tried on a real device.",
+				"steps": [
+					"Install SideStore on your device. This free tool needs a computer, once, and a free Apple account.",
+					"Download the IPA file and open it with SideStore, which signs it with your own Apple account. Keep the extensions if it offers to remove them: the keyboard is one of them.",
+					"In Settings, General, Keyboard, Keyboards, add {@app}."
+				],
+				"after": {
+					"first": {
+						"title": "The first start",
+						"text": "Your other keyboards stay in place. The globe key moves from one to the next."
+					},
+					"update": {
+						"title": "Every week",
+						"text": "With a free Apple account, the app works for seven days. SideStore then renews it, without a computer."
+					},
+					"remove": {
+						"title": "Removing it",
+						"text": "Delete the app like any other, and the keyboard goes with it."
 					}
 				}
 			}
@@ -1531,6 +1617,18 @@
 				"missing_android": {
 					"question": "The keyboard does not appear",
 					"answer": "Open {@app} and press its two buttons again, in order: turning it on is not enough, you also have to choose it."
+				},
+				"week_ios": {
+					"question": "The app no longer opens after a week",
+					"answer": "Apple limits apps installed with a free account to seven days. Renew it in SideStore. AltStore and Sideloadly can do it too, but they need a computer each time."
+				},
+				"missing_ios": {
+					"question": "The keyboard is not in the list",
+					"answer": "Its extensions were probably removed during the install. Install the file again and keep them."
+				},
+				"limit_ios": {
+					"question": "Apple refuses one more app",
+					"answer": "A free Apple account allows three such apps on a device, and SideStore is one of them. Remove another one."
 				}
 			}
 		},
@@ -1592,6 +1690,7 @@
 		"heading": "Search",
 		"label": "What are you looking for?",
 		"submit": "Search",
+		"close": "Close",
 		"more": "Show more results",
 		"none": "No page found. Try another word.",
 		"one": "1 page found.",
@@ -2127,6 +2226,10 @@
 		"heading": "Your layout, on your phone.",
 		"lead": "{@app} for Android is a touch keyboard. It types with the layout you know, opens your abbreviations and corrects your slips, on the phone itself.",
 		"pictures": {
+			"common": {
+				"alt": "The keyboard with the AZERTY layout. Its bar shows a star and the word “bonjour”.",
+				"caption": "“bjr” is typed: the ★ key writes “bonjour”."
+			},
 			"star": {
 				"alt": "The {@layout} keyboard on a phone. Its bar shows a star and the word “bonjour”.",
 				"caption": "“bjr” is typed: the ★ key writes “bonjour”."
@@ -2391,7 +2494,7 @@
 				},
 				"iphone": {
 					"question": "Is there a version for iOS?",
-					"answer": "Not for now. The iOS keyboard is being written: there is nothing to download yet."
+					"answer": "Yes, a very first version. Every release holds its file from version 2.0 on. The download page for iOS offers it as soon as it is there, and explains how to install it."
 				},
 				"price": {
 					"question": "What does it cost?",

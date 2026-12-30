@@ -17,6 +17,7 @@ import { createRequire } from 'node:module';
 import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { repoPaths } from '../../../src/node/scripts/repo-paths.mjs';
+import { CHROMIUM_OPTIONS } from '../../../src/node/scripts/chromium-options.mjs';
 import { keyvizWebpack } from '../../../src/node/scripts/keyviz-webpack.mjs';
 import timeline from '../../../catalog/common/timeline.json' with { type: 'json' };
 
@@ -89,7 +90,7 @@ const queue = (only.length ? only : scenes).flatMap((id) =>
 const options = {
 	logLevel: 'error',
 	serveUrl,
-	chromiumOptions: { gl: 'angle' },
+	chromiumOptions: CHROMIUM_OPTIONS,
 	browserExecutable: process.env.CHROMIUM_EXECUTABLE ?? null,
 	timeoutInMilliseconds: TIMEOUT_MS
 };

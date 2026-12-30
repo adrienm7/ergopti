@@ -141,7 +141,7 @@
 			"reason": "The row of the two links under the lead."
 		},
 		{
-			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/ergoptia/+page.svelte",
+			"file": "apps/site/src/web/lib/components/site/Expansions.svelte",
 			"element": "span.arrow",
 			"count": 1,
 			"kind": "styling-hook",
@@ -209,13 +209,6 @@
 			"count": 1,
 			"kind": "layout",
 			"reason": "The row of links under a lead."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/learn/blog/+page.svelte",
-			"element": "div.shelf",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The centred column of the list of posts, the only content under the title."
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/learn/glossary/+page.svelte",

@@ -28,7 +28,8 @@ test('a damaged reading entry keeps the kept theme and distribution', () => {
 	const sandbox = withMutant({
 		document: { documentElement: root },
 		navigator: { userAgent: 'Mozilla/5.0 (X11; Ubuntu; Linux x86_64) Firefox/130.0' },
-		localStorage: { getItem: (key) => stored[key] ?? null }
+		localStorage: { getItem: (key) => stored[key] ?? null },
+		window: { matchMedia: () => ({ matches: false }) }
 	});
 	// The page runs the functions' own text; instrumented, that text calls
 	// Stryker's helpers, which live in the module and not in the page.

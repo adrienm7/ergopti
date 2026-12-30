@@ -51,6 +51,13 @@
 		},
 		{
 			"file": "apps/ergoptia/src/common/ui/layout_analysis/analysis_panel.js",
+			"element": "span.la-panel-heat-ramp",
+			"count": 1,
+			"kind": "decorative",
+			"reason": "The key colors' drawn ramp, aria-hidden, between its two ends written as text."
+		},
+		{
+			"file": "apps/ergoptia/src/common/ui/layout_analysis/analysis_panel.js",
 			"element": "span.la-panel-bar",
 			"count": 1,
 			"kind": "decorative",

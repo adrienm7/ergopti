@@ -10,8 +10,9 @@
  * 1. Both themes keep AAA contrast for every text, control and key colour while
  *    the hue goes round the circle, so one number re-themes the site safely.
  * 2. The generated stylesheet is the one the tokens give.
- * 3. The new pages' styles hold no px, no !important, no typed colour and no ID
- *    selector, and every rule sits in a cascade layer.
+ * 3. Every style of the site holds no px, no !important, no typed color (hexadecimal,
+ *    function or name: the design tokens are the only ones) and no ID selector, and
+ *    every rule sits in a cascade layer.
  * 4. The pages of the (site) group ship no client script, but the search page's one.
  * 5. No text types a system's release status: it comes from the generated data.
  * 6. The code sample shown on the home page runs and draws a keyboard.
@@ -37,14 +38,17 @@ const SITE = repoPaths.abs('site');
 const DESIGN = path.join(SITE, 'lib', 'design');
 /** The route group of the new pages. */
 const SITE_PAGES = path.join(SITE, 'routes', '(site)');
-const STYLED = [
-	DESIGN,
-	path.join(SITE, 'lib', 'components', 'site'),
-	path.join(SITE, 'routes', '(site)')
-];
+/** Every folder of the site that can hold a style. */
+const STYLED = ['lib', 'routes', 'content', 'static'].map((folder) => path.join(SITE, folder));
+/** A color written in a style instead of read from a design token; `black` only shapes a mask. */
+const TYPED_COLOUR =
+	/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(|(?<![\w-])(?:white|(?<!gradient\([^;]*)black|gr[ae]y|silver|navy|blue|cyan|teal|green|lime|olive|yellow|gold|orange|brown|red|maroon|pink|magenta|fuchsia|purple|violet|indigo)(?![\w-])(?=[^{}]*[;}])/i;
 const HUE_STEP = 5;
 const TEXT_AAA = 7;
 const CONTROL_MIN = 3;
+/** Under the first a dead key's stripes are not seen; over the second they cut its letter. */
+const STRIPE_SEEN = 1.08;
+const STRIPE_SOFT = 1.6;
 const GROUNDS = ['bg', 'surface', 'raised', 'tint'];
 
 /** Every file under a folder with one of the extensions, generated ones left out. */
@@ -79,6 +83,7 @@ function styleProblems(css) {
 	refuse(/\b\d*\.?\d+px\b/, 'a px length');
 	refuse(/!important/, '!important');
 	refuse(/#[0-9a-f]{3,8}\b(?=\s*[;,)])/i, 'a typed colour');
+	refuse(TYPED_COLOUR, 'a typed color');
 	refuse(/(?:^|[\s,}])#[a-z][\w-]*[^;{}]*\{/i, 'an ID selector');
 	// What is left at the top level once every layer block is cut out.
 	let depth = 0;
@@ -117,6 +122,31 @@ function contrastProblems(colours, contrast) {
 	return problems;
 }
 
+/**
+ * A dead key's stripes, over every finger's key: its own color a little darker, seen from
+ * the key without cutting its letter, whose contrast holds on both bands.
+ */
+function stripeProblems(colours, { strength, of }, contrast) {
+	const channels = (hex) => [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+	const problems = [];
+	for (const finger of Object.keys(colours).filter((name) => name.startsWith('finger-'))) {
+		const key = channels(colours[finger]);
+		const laid = channels(colours[of ?? finger.replace('finger', 'glow')]);
+		const band = `#${key
+			.map((part, at) => Math.round(part + (laid[at] - part) * strength))
+			.map((part) => part.toString(16).padStart(2, '0'))
+			.join('')}`;
+		const step = contrast(band, colours[finger]);
+		if (step < STRIPE_SEEN || step > STRIPE_SOFT)
+			problems.push(`a stripe of ${finger} is ${step.toFixed(2)}:1 from its key`);
+		if (contrast(band, colours.shade) >= contrast(colours[finger], colours.shade) && of)
+			problems.push(`a stripe of ${finger} is lighter than its key`);
+		const letter = contrast(colours.ink, band);
+		if (letter < TEXT_AAA) problems.push(`ink on a stripe of ${finger} is ${letter.toFixed(2)}:1`);
+	}
+	return problems;
+}
+
 /** The only scripts of the new pages: the frame's and those of the live parts. */
 function checkScripts() {
 	const components = path.join(SITE, 'lib', 'components', 'site');
@@ -130,6 +160,7 @@ function checkScripts() {
 	assert.deepEqual(
 		scripts,
 		[
+			'site/Board.svelte: <script type="module" src={asset(\'js/board.js\')}>',
 			'site/Dashboards.svelte: <script type="module" src={asset(\'js/dashboards.js\')}>',
 			'site/Downloads.svelte: <script type="module" src={asset(\'js/downloads.js\')}>',
 			'site/EntryFinder.svelte: <script type="module" src={asset(\'js/find.js\')}>',
@@ -146,7 +177,7 @@ function checkScripts() {
 			'playground/+page.svelte: <script type="module" src={asset(\'js/playground.js\')}>',
 			'search/+page.svelte: <script type="module" src={asset(\'js/search.js\')}>'
 		],
-		'the frame, the dashboards, the downloads, the abbreviations and their variables, the layered keyboard, the tap-hold keys, the keyboard package, the search page, the Lab and the playground have the only scripts'
+		'the frame, the keys to press, the dashboards, the downloads, the abbreviations and their variables, the layered keyboard, the tap-hold keys, the keyboard package, the search page, the Lab and the playground have the only scripts'
 	);
 }
 
@@ -224,26 +255,8 @@ async function checkLanguages() {
 	}
 }
 
-async function main() {
-	const { palette, contrast } = await import(pathToFileURL(path.join(DESIGN, 'palette.js')).href);
-	const tokens = JSON.parse(fs.readFileSync(path.join(DESIGN, 'tokens.json'), 'utf8'));
-
-	const apart = tokens.hues.neutral - tokens.hues.accent;
-	for (let accent = 0; accent < 360; accent += HUE_STEP)
-		for (const theme of ['light', 'dark']) {
-			const hues = { ...tokens.hues, accent, neutral: (accent + apart + 360) % 360 };
-			const problems = contrastProblems(palette(tokens, theme, hues), contrast);
-			assert.deepEqual(problems, [], `${theme} theme at hue ${accent}`);
-		}
-	const faded = { ...palette(tokens, 'light'), muted: '#8a8a8a' };
-	assert.ok(contrastProblems(faded, contrast).length > 0, 'a faint text is refused');
-
-	assert.equal(
-		fs.readFileSync(path.join(repoPaths.REPO_ROOT, tokensGenerator.OUTPUT), 'utf8'),
-		await tokensGenerator.build(),
-		'the colour stylesheet is stale: run npm run gen'
-	);
-
+/** Every style of the pages keeps to the tokens, and each kind of departure is refused. */
+function checkStyles() {
 	const styled = STYLED.flatMap((folder) => filesOf(folder, ['.css', '.svelte']));
 	assert.ok(styled.length >= 10, 'the new pages are where this check reads them');
 	for (const file of styled)
@@ -252,10 +265,60 @@ async function main() {
 		'@layer page { a { margin: 4px } }',
 		'@layer page { a { margin: 0 !important } }',
 		'@layer page { a { color: #fff; } }',
+		'@layer page { a { color: rgb(2 28 78); } }',
+		'@layer page { a { background: linear-gradient(hsl(207 100% 20%), var(--bg)) } }',
+		'@layer page { a { color: white } }',
 		'@layer page { #top { margin: 0 } }',
 		'a { margin: 0 }'
 	])
 		assert.equal(styleProblems(broken).length, 1, `refused: ${broken}`);
+	return styled.length;
+}
+
+/** The code the page for developers shows draws a keyboard. */
+async function checkSample() {
+	const keyviz = await import('@ergopti/keyviz');
+	const sample = fs.readFileSync(path.join(SITE, 'content', 'samples', 'draw-layout.txt'), 'utf8');
+	const [, names, body] = /^import \{([^}]+)\} from '@ergopti\/keyviz';\n([\s\S]+)$/.exec(sample);
+	const layout = fs.readFileSync(
+		repoPaths.abs('layouts.registry', 'ergopti', 'ergopti.keylayout'),
+		'utf8'
+	);
+	const imported = names.split(',').map((name) => name.trim());
+	const run = new Function('file', ...imported, `${body}\nreturn svg;`);
+	assert.match(run(layout, ...imported.map((name) => keyviz[name])), /^<svg[\s\S]+<\/svg>$/);
+}
+
+async function main() {
+	const { palette, contrast } = await import(pathToFileURL(path.join(DESIGN, 'palette.js')).href);
+	const tokens = JSON.parse(fs.readFileSync(path.join(DESIGN, 'tokens.json'), 'utf8'));
+
+	const apart = tokens.hues.neutral - tokens.hues.accent;
+	for (let accent = 0; accent < 360; accent += HUE_STEP)
+		for (const theme of ['light', 'dark']) {
+			const hues = { ...tokens.hues, accent, neutral: (accent + apart + 360) % 360 };
+			const colours = palette(tokens, theme, hues);
+			const problems = [
+				...contrastProblems(colours, contrast),
+				...stripeProblems(colours, tokens.stripe[theme], contrast)
+			];
+			assert.deepEqual(problems, [], `${theme} theme at hue ${accent}`);
+		}
+	const faded = { ...palette(tokens, 'light'), muted: '#8a8a8a' };
+	assert.ok(contrastProblems(faded, contrast).length > 0, 'a faint text is refused');
+	for (const stripe of [{ strength: 0.02 }, { strength: 0.9 }])
+		assert.ok(
+			stripeProblems(palette(tokens, 'light'), stripe, contrast).length > 0,
+			`a stripe of ${stripe.strength} is refused`
+		);
+
+	assert.equal(
+		fs.readFileSync(path.join(repoPaths.REPO_ROOT, tokensGenerator.OUTPUT), 'utf8'),
+		await tokensGenerator.build(),
+		'the colour stylesheet is stale: run npm run gen'
+	);
+
+	const styled = checkStyles();
 
 	const group = SITE_PAGES;
 	assert.match(
@@ -282,18 +345,9 @@ async function main() {
 			`${path.relative(SITE, file)} types a release status`
 		);
 
-	const keyviz = await import('@ergopti/keyviz');
-	const sample = fs.readFileSync(path.join(SITE, 'content', 'samples', 'draw-layout.txt'), 'utf8');
-	const [, names, body] = /^import \{([^}]+)\} from '@ergopti\/keyviz';\n([\s\S]+)$/.exec(sample);
-	const layout = fs.readFileSync(
-		repoPaths.abs('layouts.registry', 'ergopti', 'ergopti.keylayout'),
-		'utf8'
-	);
-	const imported = names.split(',').map((name) => name.trim());
-	const run = new Function('file', ...imported, `${body}\nreturn svg;`);
-	assert.match(run(layout, ...imported.map((name) => keyviz[name])), /^<svg[\s\S]+<\/svg>$/);
+	await checkSample();
 
-	console.log(`test-site-design: OK (${styled.length} styled files, ${360 / HUE_STEP} hues)`);
+	console.log(`test-site-design: OK (${styled} styled files, ${360 / HUE_STEP} hues)`);
 }
 
 main().catch((error) => {

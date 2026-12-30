@@ -136,7 +136,7 @@ test('the board stands in a scrolled box above its keys without a place and its 
 		[
 			'section class=le-board-wrap',
 			'  div class=le-board-scroll',
-			'    div class=le-board id=le-board',
+			'    div class=le-board subject-blue id=le-board',
 			'          p',
 			'          button type=button "Back to the layout"',
 			'  label class=le-check "Show the Esc and F1 to F12 row"',

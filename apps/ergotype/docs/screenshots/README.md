@@ -10,8 +10,8 @@ Screenshots of Ergopti Lab's « S'entraîner » page
 scale 2 from a loopback server of the static tree, the corpus folder served
 at `corpus/` as the site publishes it.
 
-The keyboard in these screenshots predates the site's classic look, which
-the page draws since 21 December 2026 (keyviz's classic look, keycaps).
+The keyboard in these screenshots predates the site's design, which the page
+draws since 30 December 2026.
 
 | File                               | What it shows                                                                                                        |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------- |

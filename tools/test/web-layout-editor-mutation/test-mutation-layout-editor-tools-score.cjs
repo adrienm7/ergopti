@@ -225,6 +225,8 @@ test('the toolbar height the chip hangs under follows renders and width changes'
 	});
 	const used = () => page.get('#layout-editor').style.getPropertyValue('--le-toolbar-height');
 	page.editor.render();
+	assert.equal(used(), '0px', 'a render never waits for a layout');
+	await page.advance(20);
 	assert.equal(used(), '57px');
 	const observer = page.env.observers.find(
 		(entry) => entry.kind === 'resize' && entry.targets.has(page.get('#layout-editor'))

@@ -16,6 +16,7 @@ import { mkdirSync, renameSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { products, repoPaths } from './repo-paths.mjs';
+import { CHROMIUM_OPTIONS } from './chromium-options.mjs';
 import { keyvizWebpack } from './keyviz-webpack.mjs';
 
 const { releaseAsset } = await import(
@@ -55,7 +56,7 @@ try {
 	const composition = await selectComposition({
 		serveUrl,
 		id: 'Promo',
-		chromiumOptions: { gl: 'angle' }
+		chromiumOptions: CHROMIUM_OPTIONS
 	});
 	await renderMedia({
 		serveUrl,
@@ -65,7 +66,7 @@ try {
 		// The CLI settings of remotion.config.ts, which the renderer API does not read.
 		imageFormat: 'jpeg',
 		jpegQuality: 92,
-		chromiumOptions: { gl: 'angle' },
+		chromiumOptions: CHROMIUM_OPTIONS,
 		timeoutInMilliseconds: 60000
 	});
 } finally {

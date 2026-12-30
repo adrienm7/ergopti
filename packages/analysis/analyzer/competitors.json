@@ -3,55 +3,55 @@
 	"ergopti": [
 		{
 			"key": "in-browser",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Runs in the browser, with nothing to install.",
 			"source": "{analyzer}/docs/layout-analysis.md"
 		},
 		{
 			"key": "own-text",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Measures a text the user provides.",
 			"source": "{analyzer}/docs/layout-analysis.md"
 		},
 		{
 			"key": "dead-keys",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Types a character through a dead key when the layout does.",
 			"source": "{analyzer}/docs/layout-analysis.md"
 		},
 		{
 			"key": "modifier-cost",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Counts Shift and AltGr as key presses.",
 			"source": "{analyzer}/docs/layout-analysis.md"
 		},
 		{
 			"key": "french-text",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Ships French text or French letter counts.",
 			"source": "{analyzer}/docs/layout-analysis.md"
 		},
 		{
 			"key": "layout-editing",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "The keys of a layout can be moved in it.",
 			"source": "{analyzer}/docs/layout-analysis.md"
 		},
 		{
 			"key": "tunable-weights",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "The weights of its score can be changed.",
 			"source": "{analyzer}/docs/layout-analysis.md"
 		},
 		{
 			"key": "single-score",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "Gives one number per layout.",
 			"source": "{analyzer}/docs/layout-analysis.md"
 		},
 		{
 			"key": "share-link",
-			"support": "yes",
+			"user_features": ["layout-lab"],
 			"fact": "A link carries the layout or the result.",
 			"source": "{analyzer}/docs/layout-analysis.md"
 		}

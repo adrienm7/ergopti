@@ -16,6 +16,8 @@
  *    nested timer by 4 ms, which adds seconds over hundreds of slices.
  * 3. The caller says whether the work is still wanted, before each slice: a
  *    newer request stops the old one at once.
+ * 4. A page that opens in steps is one generator with two ways to run it: at
+ *    once for a host that uses the page on the next line, in turns on the site.
  * ==============================================================================
  */
 
@@ -72,5 +74,54 @@ var ERGOPTI_PAGE_TURN = (function () {
 		return true;
 	}
 
-	return Object.freeze({ SLICE_MS, nextTask, inSlices });
+	/**
+	 * Runs every step in this task.
+	 * @template T
+	 * @param {Generator<void, T>} steps - The work, which yields between two steps.
+	 * @returns {T} What the work returns.
+	 */
+	function atOnce(steps) {
+		let step = steps.next();
+		while (!step.done) step = steps.next();
+		return step.value;
+	}
+
+	/**
+	 * Runs each step in a task of its own.
+	 * @template T
+	 * @param {Generator<void, T>} steps - The work, which yields between two steps.
+	 * @returns {Promise<T>} What the work returns.
+	 */
+	async function inTurns(steps) {
+		let step = steps.next();
+		while (!step.done) {
+			await nextTask();
+			step = steps.next();
+		}
+		return step.value;
+	}
+
+	/**
+	 * Holds an event that comes while a page still opens: heard once it is whole.
+	 * @param {function(): void} listener - What the event does to a whole page.
+	 * @returns {{hear: function(): void, release: function(): boolean}} hear: the
+	 *   listener to register; release: the page is whole, and whether an event waited.
+	 */
+	function held(listener) {
+		let whole = false;
+		let waits = false;
+		return {
+			hear() {
+				if (whole) listener();
+				else waits = true;
+			},
+			release() {
+				whole = true;
+				if (waits) listener();
+				return waits;
+			}
+		};
+	}
+
+	return Object.freeze({ SLICE_MS, nextTask, inSlices, atOnce, inTurns, held });
 })();

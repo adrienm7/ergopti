@@ -179,9 +179,7 @@ async function main() {
 		step('the production build', 'npm run build', [], {
 			ERGOPTI_SITE_TARGET: target,
 			BASE_PATH: basePath,
-			ERGOPTI_SITE_SOURCE_SHA: head,
-			// Nothing here reads a compressed copy, and they are most of the build's time.
-			ERGOPTI_SITE_PRECOMPRESS: 'off'
+			ERGOPTI_SITE_SOURCE_SHA: head
 		});
 		fs.cpSync(path.join(root, 'build'), site, { recursive: true });
 		step('the search engine rules', process.execPath, [

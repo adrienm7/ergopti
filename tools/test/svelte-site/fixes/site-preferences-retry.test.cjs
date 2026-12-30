@@ -50,6 +50,8 @@ check(async () => {
 		.on('.themes', themes)
 		.on('.settings', dialog)
 		.on('.settings-button', button)
+		.on('.search-button', new Element('a'))
+		.on('.search-dialog')
 		.on('.language', languages);
 	run('site.js', {
 		window,

@@ -6,6 +6,7 @@ translates: none
 title: Déplacer et ranger les fenêtres au clavier
 summary: Sous Windows, la touche Windows et une flèche rangent la fenêtre d’un côté. Avec Maj en plus, elle change d’écran. Sur Mac, Fn, Contrôle et une flèche font de même depuis macOS 15, sauf pour changer d’écran. Avec GNOME, c’est Super et une flèche. Garder une fenêtre devant les autres demande un outil.
 description: 'Les raccourcis clavier pour ranger une fenêtre sur une moitié d’écran, la déplacer sur un autre écran ou la garder au premier plan : Windows, Mac et Linux.'
+category: input
 sources:
   - title: Raccourcis clavier dans Windows
     url: https://support.microsoft.com/en-us/windows/keyboard-shortcuts-in-windows-dcc61a57-8ff0-cffe-9796-cb9706c75eec

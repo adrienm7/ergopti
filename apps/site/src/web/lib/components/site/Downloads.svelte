@@ -20,7 +20,7 @@ from the release itself, and sends macOS straight to its file.
 
 <svelte:head><script type="module" src={asset('js/downloads.js')}></script></svelte:head>
 
-<ul class="platforms pairs" data-release={RELEASE_API} data-locale={locale}>
+<ul class="platforms" data-release={RELEASE_API} data-locale={locale}>
 	{#each systems as { id, app, files, optional, status, gaps } (id)}
 		<li class="card">
 			<h3>

@@ -63,12 +63,12 @@ assert.deepEqual(
 );
 assert.match(
 	up.props.style.boxShadow,
-	/^0 10px 0 #121318, 0 18px 30px .* 0 0 0px .* 0%, transparent\)$/
+	/^0 10px 0 var\(--edge\), 0 18px 30px .* 0 0 0px .* 0%, transparent\)$/
 );
 assert.equal(up.props.style.color, 'rgba(255,255,255,0.86)');
 assert.equal(
 	up.props.style.border,
-	'2px solid color-mix(in srgb, var(--accent-blue) 0%, rgba(255,255,255,0.08))'
+	'2px solid color-mix(in srgb, var(--accent-blue) 0%, var(--edge))'
 );
 const down = key({
 	press: 1,
@@ -81,13 +81,10 @@ const down = key({
 });
 assert.match(
 	down.props.style.boxShadow,
-	/^0 3px 0 #121318, 0 8px 30px .* 0 0 24px color-mix\(in srgb, red 48%/
+	/^0 3px 0 var\(--edge\), 0 8px 30px .* 0 0 24px color-mix\(in srgb, red 48%/
 );
 assert.equal(down.props.style.transform, 'translateY(7px)');
-assert.equal(
-	down.props.style.border,
-	'2px solid color-mix(in srgb, red 60%, rgba(255,255,255,0.08))'
-);
+assert.equal(down.props.style.border, '2px solid color-mix(in srgb, red 60%, var(--edge))');
 assert.equal(down.props.style.color, '#fff');
 assert.equal(key({ lit: 0.5 }).props.style.color, 'rgba(255,255,255,0.86)');
 assert.deepEqual([down.props.style.width, down.props.style.top], [1, 4]);
@@ -244,8 +241,8 @@ const board = h.render(KeyvizBoard, 0, {
 assert.equal(board.props.dangerouslySetInnerHTML.__html, '<svg view video_iso>');
 assert.deepEqual([board.props.style.width, board.props.style.top], [9, 3]);
 const paint = (lit, accent) => ({
-	'--keyviz-key-bg': `color-mix(in srgb, ${accent} ${lit}%, #2b2e36)`,
-	'--keyviz-key-border': `color-mix(in srgb, ${accent} ${lit}%, rgba(255, 255, 255, 0.12))`
+	'--keyviz-key-bg': `color-mix(in srgb, ${accent} ${lit}%, var(--raised))`,
+	'--keyviz-key-border': `color-mix(in srgb, ${accent} ${lit}%, var(--edge))`
 });
 assert.deepEqual(built[0], [
 	{
@@ -273,9 +270,14 @@ h.render(KeyvizBoard, 0, {
 	geometry: 'g',
 	width: 1,
 	accent: 'red',
-	keys: { a: { lit: 1 } }
+	keys: { a: { lit: 1 }, b: { lit: 0.5 }, c: { lit: 1, pressed: true } }
 });
-assert.deepEqual(built[1][2].keys.a, { style: paint(100, 'red') });
+// Only a lit key at rest takes the dark ink: a pressed one keeps keyviz's own face.
+assert.deepEqual(built[1][2].keys, {
+	a: { style: { ...paint(100, 'red'), '--keyviz-text': 'var(--on-action)' } },
+	b: { style: paint(50, 'red') },
+	c: { pressed: true, style: paint(100, 'red') }
+});
 
 // ======= Sound =======
 const S = load('Sound');

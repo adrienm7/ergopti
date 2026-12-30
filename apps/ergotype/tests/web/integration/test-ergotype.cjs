@@ -447,12 +447,11 @@ const keyvizReady = import('@ergopti/keyviz').then((keyviz) => {
 	for (const state of Object.keys(model.deadKeys))
 		keyviz.buildViewModel(model, keyviz.getGeometry('iso'), { deadKey: state });
 	same(BOARD.marks(null, new Set()), {});
-	// The trainer's drawing reads as the site's: classic keycaps, the AltGr layer alone.
+	// The trainer's drawing reads as the site's: keycaps, the AltGr layer alone.
 	const iso = keyviz.getGeometry('iso');
 	const isoIds = new Set(iso.keys.map((key) => key.id));
 	const drawn = (stroke) =>
 		keyviz.buildViewModel(model, iso, {
-			look: 'classic',
 			...BOARD.drawing({ stroke, pending: null, name: 'Ergopti', ids: isoIds })
 		});
 	const keycaps = drawn({ code: 'KeyD', level: 'base' });

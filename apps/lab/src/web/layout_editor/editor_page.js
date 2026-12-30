@@ -3111,7 +3111,7 @@ var LayoutEditorPage = (function () {
 		// side slot), so keyviz updates its board in place and a focused key keeps
 		// the focus; its listeners are added once. boardDrawn holds the last
 		// drawing's configuration and each key's options before its heat colour.
-		const boardBox = el('div', { class: 'le-board', id: 'le-board' });
+		const boardBox = el('div', { class: 'le-board subject-blue', id: 'le-board' });
 		let boardDrawn = null;
 		/** The board key an event happened on, or null. */
 		const boardCode = (event) => {
@@ -3159,7 +3159,7 @@ var LayoutEditorPage = (function () {
 
 		/**
 		 * Draws the board as last built (board()) with the analysis panel's key
-		 * colours on the Studio's one heat scale, from blue (costs nothing) to red
+		 * shades on the board's heat scale, from faint (costs nothing) to deep
 		 * (the key that costs the most of this layout), and what each costs in its
 		 * name and tooltip, never by colour alone; the shortcut view shows no colours.
 		 */
@@ -4627,8 +4627,10 @@ var LayoutEditorPage = (function () {
 				? Promise.resolve().then(() => host.loadSources())
 				: Promise.resolve([]);
 			fillLoad = loaded.then(
-				(supplied) => {
+				async (supplied) => {
 					state.fillSources = LayoutSourceIO.fillSources(supplied);
+					// Reading them, then drawing them: the page gets a turn between the two.
+					await ERGOPTI_PAGE_TURN.nextTask();
 					render();
 				},
 				(error) => {
@@ -5930,7 +5932,7 @@ var LayoutEditorPage = (function () {
 			view.holdTyped(root);
 			root.replaceChildren(...parts.filter(Boolean));
 			view.giveTyped(root, [doc(), state.selected, state.layer, state.platform, state.deadKey]);
-			placeScoreChip();
+			placeScoreChipNextFrame();
 			root.dispatchEvent(new CustomEvent('layout-editor:rendered', { detail: { doc: doc() } }));
 			if (analysisPanel) analysisPanel.update(doc(), lineage());
 			scheduleAutosave();
@@ -6028,19 +6030,7 @@ var LayoutEditorPage = (function () {
 		// placed again when it changes, on the next frame, never inside the
 		// observer: it writes layout, which raised « ResizeObserver loop
 		// completed with undelivered notifications ».
-		if (typeof ResizeObserver === 'function') {
-			let lastWidth = -1;
-			let frame = 0;
-			new ResizeObserver((entries) => {
-				const width = Math.round(entries[0].contentRect.width);
-				cancelAnimationFrame(frame);
-				frame = requestAnimationFrame(() => {
-					if (width === lastWidth) return;
-					lastWidth = width;
-					placeScoreChip();
-				});
-			}).observe(root);
-		}
+		LayoutEditorView.onWidthChange(root, placeScoreChipNextFrame);
 
 		// One persistent element for a host's side panel (the analysis of the Studio):
 		// re-inserted by every render, so what the host appends there survives.
@@ -6075,6 +6065,7 @@ var LayoutEditorPage = (function () {
 		]);
 		// The last result shown, redrawn when the locale arrives.
 		let chipResult = null;
+		let chipFrame = 0;
 
 		/**
 		 * Draws the chip for one analysis result (analysis_panel.js onResult), or
@@ -6142,10 +6133,16 @@ var LayoutEditorPage = (function () {
 			if (chipLive.textContent !== spoken) chipLive.textContent = spoken;
 		}
 
-		/** Keeps the chip just under the sticky toolbar, whose height follows its wrapping. */
-		function placeScoreChip() {
-			const bar = root.querySelector('.le-toolbar');
-			if (bar) root.style.setProperty('--le-toolbar-height', `${bar.offsetHeight}px`);
+		/**
+		 * Keeps the chip just under the sticky toolbar, whose height follows its wrapping:
+		 * read on the next frame, which lays the page out anyway, never inside a render.
+		 */
+		function placeScoreChipNextFrame() {
+			cancelAnimationFrame(chipFrame);
+			chipFrame = requestAnimationFrame(() => {
+				const bar = root.querySelector('.le-toolbar');
+				if (bar) root.style.setProperty('--le-toolbar-height', `${bar.offsetHeight}px`);
+			});
 		}
 
 		// The live analysis (layout_analysis/analysis_panel.js), when the page loads it.
@@ -6264,7 +6261,8 @@ var LayoutEditorPage = (function () {
 				// untouched first document is replaced; without that source it stays. The
 				// locale's arrival renames that document without touching it (i18n:applied).
 				const opened = replacements;
-				return loadFillSources().then(() => {
+				return loadFillSources().then(async () => {
+					await ERGOPTI_PAGE_TURN.nextTask();
 					const entry = (state.fillSources || []).find((source) => source.id === host.startFrom);
 					const touched = replacements !== opened || state.dirty || state.history.canUndo();
 					if (!entry || touched) return;

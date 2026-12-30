@@ -6,6 +6,7 @@ translates: none
 title: Pourquoi la vitesse de frappe stagne-t-elle, et que faire ?
 summary: 'Taper tous les jours aide, jusqu’au moment où la vitesse suffit et où rien ne la pousse plus. D’après les études, les plus rapides ont des habitudes communes : peu d’erreurs, le même doigt pour chaque touche, et la touche suivante enfoncée avant de relâcher la précédente. Mieux vaut en travailler une à la fois.'
 description: La vitesse de frappe plafonne ? Ce que les études disent des paliers, les habitudes qui distinguent les plus rapides, et une façon simple de s’entraîner.
+category: typing
 sources:
   - title: A Deliberate Practice Account of Typing Proficiency in Everyday Typists (Keith et Ericsson, 2007)
     url: https://www.humanw.tu-darmstadt.de/media/orgpsy/keithericsson2007_preprint.pdf

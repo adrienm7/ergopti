@@ -6,6 +6,7 @@ translates: none
 title: 'Vim en AZERTY ou en bépo : quelle disposition choisir ?'
 summary: 'En AZERTY, les déplacements de Vim tombent bien : H, J, K et L sont côte à côte, comme en QWERTY. Ce sont les signes qui gênent. En bépo, c’est l’inverse, mais une ligne de réglage remet les quatre déplacements en place. Nous l’avons essayée. Vim n’est donc pas une raison de changer de disposition, ni d’y renoncer.'
 description: 'Vim avec un clavier AZERTY, bépo ou Ergopti : la place de H, J, K et L, les signes difficiles à atteindre, et un réglage langmap essayé pour le bépo.'
+category: layouts
 sources:
   - title: 'Aide de Vim : motion.txt'
     url: https://vimhelp.org/motion.txt.html
@@ -30,7 +31,7 @@ related:
   - article:best-keyboard-layout-for-programming
   - article:what-are-keyboard-layers
   - article:is-it-worth-changing-your-keyboard-layout
-  - post:symbol-layers-for-programmers
+  - article:symbol-layers-for-programmers
 keywords:
   - vim azerty
   - vim bépo

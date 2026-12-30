@@ -93,7 +93,7 @@ Without a script the field is not shown and the lists are complete.
 			/* « -> » is what one types, not an arrow. */
 			font-variant-ligatures: none;
 			font-weight: 600;
-			min-block-size: var(--target);
+			min-block-size: 3rem;
 			min-inline-size: var(--target);
 			/* In the largest text, a long word breaks instead of leaving the window. */
 			overflow-wrap: anywhere;

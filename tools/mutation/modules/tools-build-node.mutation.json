@@ -27,6 +27,8 @@
 				"{tools.build}/site-library-ranking.cjs",
 				"{tools.build}/build-site-islands.cjs",
 				"{tools.build}/site-layout-library.cjs",
+				"{tools.build}/site-page-bundles.cjs",
+				"{tools.build}/site-registry-index.cjs",
 				"{tools.build}/hotstring-generators.cjs",
 				"{tools.build}/run-generator.cjs",
 				"{tools.build}/shortcut-generators.cjs",

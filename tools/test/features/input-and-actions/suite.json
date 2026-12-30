@@ -1901,7 +1901,7 @@
 		},
 		{
 			"id": "word-two-mistakes-bench",
-			"ordinal": 1474,
+			"ordinal": 1475,
 			"name": "the speed measure of words with two mistakes draws the same words each run, answers as the replay of the tests, times only them and reports their median and 99th percentile",
 			"cmd": "node",
 			"args": ["tools/test/test-word-two-mistakes-bench.cjs"],

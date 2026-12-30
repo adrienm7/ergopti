@@ -137,8 +137,17 @@ learned from the touches, as Android shows them (`AimsPicture`): iOS has only th
 
 ## Site and user documentation
 
-Theme 3. Nothing is open here; what is being finished is on the branches `site-v2-rest`, `site-old-style` and
-`site-comparisons`.
+Theme 3.
+
+- [ ] **Film:** the scene of the menu shows the raw names `{@lab}` and `{@trainer}`.
+- [ ] **GitHub social preview:** still in the neon style; it is uploaded by hand
+      ([README](tools/social-preview/README.md)).
+- [ ] **Redraw the GIFs of the README and the phone pictures** in the site's look.
+- [ ] **Speed of the Lab:** requests and weight are within their limits. `/lab/comparer` and `/lab/optimiser` open in
+      several short tasks: 0 ms blocked in most runs, 34 ms at worst. `/lab` still blocks about 40 ms on a slow machine:
+      its `mount`, the reading of the first layout and the first measures are tasks just over 50 ms.
+- [ ] **`docs/ERGOPTI_PLUS.md` points to sections of this file that are gone** (« §0 », « the remaining blockers »):
+      point to what replaced them.
 
 ## Words
 

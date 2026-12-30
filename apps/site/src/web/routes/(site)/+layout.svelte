@@ -10,11 +10,14 @@
 	import { page } from '$app/state';
 	import SiteHeader from '#lib/components/site/SiteHeader.svelte';
 	import ReadingSettings from '#lib/components/site/ReadingSettings.svelte';
+	import SearchDialog from '#lib/components/site/SearchDialog.svelte';
 	import SiteFooter from '#lib/components/site/SiteFooter.svelte';
 	import { pageTranslator } from '#lib/i18n/page.js';
+	import { ROUTES, isAt } from '#lib/navigation.js';
 
 	let { children, data } = $props();
 	const { t } = pageTranslator();
+	const searching = $derived(isAt(page.route.id, ROUTES.search));
 </script>
 
 <svelte:head>
@@ -40,3 +43,6 @@
 	<SiteFooter counted={data.counter !== null} />
 {/if}
 <ReadingSettings />
+{#if !searching}
+	<SearchDialog />
+{/if}

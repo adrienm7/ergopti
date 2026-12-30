@@ -71,7 +71,14 @@ test('the module exports a frozen 16 ms slice', () => {
 	const { api } = load();
 	assert.equal(api.SLICE_MS, 16);
 	assert.equal(Object.isFrozen(api), true);
-	assert.deepEqual(Object.keys(api).sort(), ['SLICE_MS', 'inSlices', 'nextTask']);
+	assert.deepEqual(Object.keys(api).sort(), [
+		'SLICE_MS',
+		'atOnce',
+		'held',
+		'inSlices',
+		'inTurns',
+		'nextTask'
+	]);
 });
 
 test('the next task comes by a message, and the port is closed', async () => {
@@ -83,6 +90,45 @@ test('the next task comes by a message, and the port is closed', async () => {
 	assert.deepEqual(log, ['post null']);
 	await turn;
 	assert.deepEqual(log, ['post null', 'close']);
+});
+
+/** Work of three steps that notes each one. */
+function* threeSteps(log) {
+	log.push('one');
+	yield;
+	log.push('two');
+	yield;
+	log.push('three');
+	return 'whole';
+}
+
+test('steps run at once give their result with no turn', () => {
+	const { api, log } = load();
+	assert.equal(api.atOnce(threeSteps(log)), 'whole');
+	assert.deepEqual(log, ['one', 'two', 'three']);
+});
+
+test('steps run in turns give the page one between two of them', async () => {
+	const { api, log } = load();
+	const run = api.inTurns(threeSteps(log));
+	assert.deepEqual(log, ['one', 'post null']);
+	assert.equal(await run, 'whole');
+	assert.deepEqual(log, ['one', 'post null', 'close', 'two', 'post null', 'close', 'three']);
+});
+
+test('an event held while the page opens is heard once, when it is whole', () => {
+	const { api, log } = load();
+	const early = api.held(() => log.push('heard'));
+	early.hear();
+	early.hear();
+	assert.deepEqual(log, []);
+	assert.equal(early.release(), true);
+	assert.deepEqual(log, ['heard']);
+	early.hear();
+	assert.deepEqual(log, ['heard', 'heard']);
+	const late = api.held(() => log.push('late'));
+	assert.equal(late.release(), false);
+	assert.deepEqual(log, ['heard', 'heard']);
 });
 
 test('a slice ends when 16 ms have passed', async () => {

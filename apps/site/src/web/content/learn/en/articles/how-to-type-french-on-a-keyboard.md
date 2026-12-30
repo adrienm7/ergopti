@@ -5,6 +5,7 @@ locale: en
 title: How do you type French accents on a keyboard?
 summary: 'On a French AZERTY keyboard, é, è, à, ç and ù have their own keys, and a dead key adds ^ or ¨. Capitals like É and Ç, the letter œ and the « » quotes are hard or missing on the old layout. A dead key, AltGr, a Compose key or a layout designed for French fills the gaps.'
 description: 'How to type é, è, ç, œ and « » on Windows, macOS and Linux: dead keys, AltGr, Compose, the 2019 AFNOR AZERTY and layouts made for French.'
+category: typing
 sources:
   - title: Clavier informatique, dossier de presse (NF Z71-300 press kit, 2 April 2019)
     url: https://normalisation.afnor.org/wp-content/uploads/2019/04/dp_clavier-fr.pdf
@@ -300,7 +301,7 @@ A few words on each, in their authors' terms:
   dead key, which keeps every letter within one key of the home row but adds a press per accent.
 - **Optimot** is "une disposition optimisée pour le français et l'anglais", with comfort as its
   first goal and thousands of characters for writers and scientists.
-- **Ergopti** puts the French accented letters on direct keys. This has [a cost](post:what-ergopti-is-not-built-for): with so many keys to place, a layout cannot keep every key within one step of the home row.
+- **Ergopti** puts the French accented letters on direct keys. This has [a cost](article:what-ergopti-is-not-built-for): with so many keys to place, a layout cannot keep every key within one step of the home row.
 
 None of these is "the best". A layout that saves effort for French prose may suit code less well,
 and the reverse. To compare them on the same text, use

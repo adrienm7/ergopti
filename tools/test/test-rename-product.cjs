@@ -186,7 +186,7 @@ assert.equal(rewriter([], { oldapp: 'oldapp' })('oldapp'), 'oldapp');
 
 // ----- A translation follows its page, unless it already waited for a reading -----
 {
-	const at = (language) => `x/content/learn/${language}/posts/a.md`;
+	const at = (language) => `x/content/learn/${language}/articles/a.md`;
 	const english = (name) => `---\ntitle: ${name}\n---\n\n${name} works.\n`;
 	const print = (text) => printOf(splitFrontMatter(text));
 	const french = (mark) => `---\ntranslates: '${mark}'\ntitle: T\n---\n\nTout va.\n`;

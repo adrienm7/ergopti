@@ -10,9 +10,9 @@ description: Where the Ergo-L layout comes from, why it types every French accen
 related_terms: [ergo-l, dead-key, same-finger-bigram, compact-keyboard]
 related:
   [
-    post:dead-keys-1dfh-and-direct-accents,
+    article:dead-keys-1dfh-and-direct-accents,
     article:how-to-type-french-on-a-keyboard,
-    post:symbol-layers-for-programmers
+    article:symbol-layers-for-programmers
   ]
 sources:
   - title: Présentation

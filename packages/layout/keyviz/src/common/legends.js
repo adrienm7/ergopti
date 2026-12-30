@@ -14,8 +14,6 @@
  *    hand-typed characters in keyboard data has a single admitted place.
  * 2. Names are labels, overridable as a whole or one by one, so a French page
  *    or a localized WebView passes its own words.
- * 3. The classic look prints a few legends as words, as Ergopti's first site
- *    drew them (Win, Option, a padlock): a `classic` spelling beside the symbol.
  * ==============================================================================
  */
 
@@ -23,14 +21,14 @@
 export const LEGENDS = Object.freeze({
 	escape: Object.freeze({ symbol: 'Esc', name: 'Escape' }),
 	tab: Object.freeze({ symbol: '↹', name: 'Tab' }),
-	caps_lock: Object.freeze({ symbol: '⇪', classic: '🔒', name: 'Caps Lock' }),
+	caps_lock: Object.freeze({ symbol: '⇪', name: 'Caps Lock' }),
 	shift: Object.freeze({ symbol: '⇧', name: 'Shift' }),
 	control: Object.freeze({ symbol: 'Ctrl', name: 'Control' }),
 	alt: Object.freeze({ symbol: 'Alt', name: 'Alt' }),
 	alt_graph: Object.freeze({ symbol: 'AltGr', name: 'AltGr' }),
-	meta: Object.freeze({ symbol: '⊞', classic: 'Win', name: 'Windows' }),
+	meta: Object.freeze({ symbol: '⊞', name: 'Windows' }),
 	command: Object.freeze({ symbol: '⌘', name: 'Command' }),
-	option: Object.freeze({ symbol: '⌥', classic: 'Option', name: 'Option' }),
+	option: Object.freeze({ symbol: '⌥', name: 'Option' }),
 	fn: Object.freeze({ symbol: 'Fn', name: 'Function' }),
 	menu: Object.freeze({ symbol: '☰', name: 'Menu' }),
 	space: Object.freeze({ symbol: '␣', name: 'Space' }),
@@ -76,39 +74,17 @@ export const LEGENDS = Object.freeze({
 export const LEGEND_IDS = Object.freeze(Object.keys(LEGENDS));
 
 /**
- * The looks a board is drawn in: `contrast`, the default (7:1 legends on
- * light or dark keys), and `classic`, the translucent finger colours, light
- * type and black function keys of Ergopti's first site.
- */
-export const LOOKS = Object.freeze(['contrast', 'classic']);
-
-/**
- * Throws unless a look is one of LOOKS.
- * @param {string} look - The look asked for.
- * @returns {string} The same look.
- * @throws {Error} On an unknown look.
- */
-export function checkLook(look) {
-	if (!LOOKS.includes(look)) throw new Error(`keyviz: unknown look « ${look} »`);
-	return look;
-}
-
-/**
  * The symbol and name of a legend.
  * @param {string} id - A LEGENDS id.
  * @param {Object<string,string>} [names] - Accessible names by id, overriding English.
- * @param {string} [look] - One of LOOKS; the classic look prints a legend's classic spelling.
  * @returns {{symbol: string, name: string}}
- * @throws {Error} On an unknown id or look.
+ * @throws {Error} On an unknown id.
  */
-export function legend(id, names = {}, look = LOOKS[0]) {
+export function legend(id, names = {}) {
 	if (!Object.prototype.hasOwnProperty.call(LEGENDS, id))
 		throw new Error(`keyviz: unknown legend « ${id} »`);
-	const { symbol, classic, name } = LEGENDS[id];
-	return {
-		symbol: checkLook(look) === 'classic' && classic !== undefined ? classic : symbol,
-		name: names[id] ?? name
-	};
+	const { symbol, name } = LEGENDS[id];
+	return { symbol, name: names[id] ?? name };
 }
 
 /**
@@ -116,20 +92,19 @@ export function legend(id, names = {}, look = LOOKS[0]) {
  * and names one after another, which stands for no single modifier.
  * @param {string|string[]} id - A LEGENDS id, or the ids of a chord.
  * @param {{legends: Object<string,string>}} labels - The caller's words.
- * @param {string} look - One of LOOKS.
  * @returns {{text: string, name: string, legend: string|null}} What a key shows and says.
- * @throws {Error} On an unknown id or look, or an empty chord.
+ * @throws {Error} On an unknown id, or an empty chord.
  */
-export function legendEntry(id, labels, look) {
+export function legendEntry(id, labels) {
 	if (Array.isArray(id)) {
 		if (id.length === 0) throw new Error('keyviz: a chord names at least one legend');
-		const parts = id.map((part) => legend(part, labels.legends, look));
+		const parts = id.map((part) => legend(part, labels.legends));
 		return {
 			text: parts.map((part) => part.symbol).join(' '),
 			name: parts.map((part) => part.name).join(' + '),
 			legend: null
 		};
 	}
-	const { symbol, name } = legend(id, labels.legends, look);
+	const { symbol, name } = legend(id, labels.legends);
 	return { text: symbol, name, legend: id };
 }
