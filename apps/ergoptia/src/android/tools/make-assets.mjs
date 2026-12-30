@@ -417,7 +417,10 @@ rules();
 scores();
 pen();
 braille();
-fs.writeFileSync(path.join(ASSETS, 'settings.json'), JSON.stringify(makeData.settingsPages()));
+fs.writeFileSync(
+	path.join(ASSETS, 'settings.json'),
+	JSON.stringify(makeData.settingsPages().pages)
+);
 const emojis = (name) => feature('touch-keyboard', 'catalog', 'common', 'emoji', `${name}.txt`);
 for (const name of ['list', 'license'])
 	fs.copyFileSync(emojis(name), path.join(ASSETS, `emoji-${name}.txt`));

@@ -2,7 +2,7 @@ package keyboard;
 
 import android.content.*;
 import android.text.InputType;
-import android.view.KeyEvent;
+import android.view.*;
 import ergopti.dictionary.Vocabulary;
 import java.io.*;
 import java.nio.channels.FileChannel;
@@ -221,5 +221,45 @@ public class StoredTest extends Bench {
 		Assert.assertEquals("[" + Captures.PERMISSION + "]", Arrays.toString(Captures.asked()));
 		Store.prefs(RuntimeEnvironment.getApplication()).edit().putBoolean("captures", false).commit();
 		Assert.assertFalse(Captures.allowed(RuntimeEnvironment.getApplication()));
+	}
+
+	/** The switch of the screenshots says what is: wanted but refused by Android, it is off, and turning it on asks. */
+	@Test
+	public void capturesAsk() {
+		android.app.Application app = RuntimeEnvironment.getApplication();
+		org.robolectric.shadows.ShadowApplication rights = org.robolectric.Shadows.shadowOf(app);
+		for (Boolean stored : new Boolean[] { null, true, false }) {
+			rights.denyPermissions(Captures.PERMISSION);
+			android.content.SharedPreferences.Editor e = Store.prefs(app).edit().clear();
+			if (stored != null) e.putBoolean("captures", stored);
+			e.commit();
+			Reglages a = org.robolectric.Robolectric.buildActivity(Reglages.class).setup().get();
+			a.show(Reglages.CLIPS);
+			android.widget.Switch s = capture(a);
+			Assert.assertFalse("stored " + stored, s.isChecked());
+			s.toggle();
+			Assert.assertTrue(Store.prefs(app).getBoolean("captures", false));
+			ShadowActivity.PermissionsRequest request = org.robolectric.Shadows.shadowOf(a).getLastRequestedPermission();
+			String[] asked = request.requestedPermissions;
+			Assert.assertEquals("stored " + stored, Captures.PERMISSION, asked[0]);
+
+			a.onRequestPermissionsResult(request.requestCode, new String[0], new int[0]);
+			Assert.assertFalse("no answer", capture(a).isChecked());
+			rights.grantPermissions(Captures.PERMISSION);
+			a.onRequestPermissionsResult(request.requestCode, asked, new int[] { 0 });
+			Assert.assertTrue("allowed", capture(a).isChecked());
+			capture(a).toggle();
+			Assert.assertFalse("turned off", Store.prefs(app).getBoolean("captures", true));
+			Assert.assertFalse(capture(a).isChecked());
+		}
+	}
+
+	private static android.widget.Switch capture(Reglages a) {
+		java.util.ArrayList<View> found = new java.util.ArrayList<View>();
+		a.getWindow()
+			.getDecorView()
+			.findViewsWithText(found, "Proposer la dernière capture", View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION);
+		for (View v : found) if (v instanceof android.widget.Switch) return (android.widget.Switch) v;
+		throw new AssertionError("no switch");
 	}
 }

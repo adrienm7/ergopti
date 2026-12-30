@@ -30,8 +30,6 @@ final class KeyboardView extends View {
 		TIP_ROUND = "tipRound";
 	/** How a suggestion shows the key that writes it: a small key, a part of the suggestion, or its color alone. */
 	static final String TIP_KEY = "tipKey";
-	static final String[] TIP_KEYS = Shared.Choices.TIP_KEY_ID,
-		TIP_KEY_NAMES = Shared.Choices.TIP_KEY_NAME;
 	static final String[] TIP_PLACES = Shared.Choices.TIP_PLACE_ID,
 		TIP_PLACE_NAMES = Shared.Choices.TIP_PLACE_NAME;
 
@@ -89,10 +87,6 @@ final class KeyboardView extends View {
 
 	private String third = THIRDS[0];
 	static final int HOLD_MS = Shared.Defaults.HOLD;
-	/** How round the keys are, and the space between keys and between rows, in dp. */
-	static final int ROUND = Shared.Tuning.KEYBOARD_ROUND,
-		SPACE = 4,
-		LINES = 4;
 
 	interface Host {
 		void value(String v);
@@ -968,7 +962,7 @@ final class KeyboardView extends View {
 	/** Shows the digits for such a field, or the letters for null. */
 	void pad(Pad.Kind kind) {
 		boolean padded = padded();
-		pad = kind != null && prefs().getBoolean(Pad.ON, true) ? kind : null;
+		pad = kind != null && prefs().getBoolean(Pad.ON, Shared.Defaults.PAD) ? kind : null;
 		lettered = false;
 		order = pad == null ? null : Pad.order(prefs(), pad);
 		stale |= pad != null || padded;
@@ -1004,7 +998,7 @@ final class KeyboardView extends View {
 
 	/** After what ends a visit to the signs, the letters come back by themselves. */
 	private void letters() {
-		if (sym && prefs().getBoolean(LETTERS_BACK, true)) turn();
+		if (sym && prefs().getBoolean(LETTERS_BACK, Shared.Defaults.LETTERS_BACK)) turn();
 	}
 
 	/** Another field starts with its letters. */
@@ -1140,13 +1134,13 @@ final class KeyboardView extends View {
 		float margin = Math.max(0, mode.side(s) - s.getInt("space", Shared.Defaults.SPACE) / 2f) * dp;
 		side = margin;
 		float cut = mode == Mode.WHOLE ? 0 : s.getInt("gap" + e, mode.gap) / 100f,
-			size = s.getInt("width" + e, 100) / 100f;
-		int hand = s.getInt("hand" + e, 0);
+			size = s.getInt("width" + e, Shared.Defaults.WIDTH) / 100f;
+		int hand = s.getInt("hand" + e, Shared.Defaults.HAND);
 		boolean padded = padded();
 		if (padded) {
 			side = margin;
-			size = wide ? s.getInt(Pad.WIDTH, Pad.WIDTH_USUAL) / 100f : 1;
-			hand = java.util.Arrays.asList(Pad.PLACES).indexOf(s.getString(Pad.PLACE, Pad.PLACES[0]));
+			size = wide ? s.getInt(Pad.WIDTH, Shared.Defaults.PAD_WIDTH) / 100f : 1;
+			hand = java.util.Arrays.asList(Pad.PLACES).indexOf(s.getString(Pad.PLACE, Shared.Defaults.PAD_PLACE));
 		}
 		String center = sym || padded ? "" : mode.center(s);
 		String row = (s.getBoolean("even" + e, true) ? Bottom.EVEN : "") + mode.row(s);
@@ -1178,10 +1172,10 @@ final class KeyboardView extends View {
 			Center.draw(board, center, units);
 		}
 		if (!padded && big == null) {
-			board.free(s.getInt(BACK_GAP, 0) / 100f);
+			board.free(s.getInt(BACK_GAP, Shared.Defaults.BACK_GAP) / 100f);
 			Modifiers.row(board, s, mode);
-			if (!sym && s.getBoolean(FieldKeys.ON, true)) FieldKeys.fit(board, field);
-			if (s.getBoolean(DIGITS_BELOW, false)) board.sinkDigits();
+			if (!sym && s.getBoolean(FieldKeys.ON, Shared.Defaults.FIELD_KEYS)) FieldKeys.fit(board, field);
+			if (s.getBoolean(DIGITS_BELOW, Shared.Defaults.DIGITS_BELOW)) board.sinkDigits();
 		}
 		// Keys narrowed and pushed to one side are for one thumb, and those of a screen on its side are of other sizes.
 		aims.at(
@@ -1192,13 +1186,13 @@ final class KeyboardView extends View {
 		unit = used / board.width;
 		bar =
 			!barless && s.getBoolean("bar", Shared.Defaults.BAR) ? s.getInt("barHeight", Shared.Defaults.BAR_HEIGHT) * dp : 0;
-		below = s.getInt("below" + e, 4) * dp;
+		below = s.getInt("below" + e, Shared.Defaults.BELOW) * dp;
 		named = s.getBoolean("barName", Shared.Defaults.BAR_NAME);
 		geared = s.getBoolean("barGear", Shared.Defaults.BAR_GEAR);
 		look = s.getString("look", Shared.Defaults.LOOK);
 		style = s.getString("style", Dress.STYLES[0]);
-		keyShape = s.getString(KeyShape.SHAPE, KeyShape.SHAPES[0]);
-		motion.follow(s.getString(Motion.MOTION, Motion.MOTIONS[0]));
+		keyShape = s.getString(KeyShape.SHAPE, Shared.Defaults.KEY_SHAPE);
+		motion.follow(s.getString(Motion.MOTION, Shared.Defaults.KEY_MOTION));
 		wordSign = s.getString("wordSign", WORD_SIGNS[0]);
 		capitals = s.getBoolean("capitals", Shared.Defaults.CAPITALS);
 		bumps = s.getBoolean("bumps", Shared.Defaults.BUMPS);
@@ -1209,13 +1203,13 @@ final class KeyboardView extends View {
 		EmojiStyle.open(getContext());
 		float screen = getResources().getDisplayMetrics().heightPixels;
 		rowH = Math.min(
-			(padded ? s.getInt(Pad.HEIGHT, Pad.HEIGHT_USUAL) : s.getInt("height" + e, 54)) *
+			(padded ? s.getInt(Pad.HEIGHT, Shared.Defaults.PAD_HEIGHT) : s.getInt("height" + e, Shared.Defaults.HEIGHT)) *
 				(big == null ? 1 : big.row / HEIGHT) *
 				dp *
 				tall,
 			(Math.max(screen * .55f, 260 * dp) - bar) / board.height()
 		);
-		boolean under = bar > 0 && !alone && s.getBoolean(BAR_BELOW, false);
+		boolean under = bar > 0 && !alone && s.getBoolean(BAR_BELOW, Shared.Defaults.BAR_BELOW);
 		keysTop = under ? 3 * dp : bar;
 		barTop = under ? keysTop + board.height() * rowH : 0;
 		round = s.getInt("round", Shared.Defaults.ROUND) * dp;
@@ -1226,19 +1220,21 @@ final class KeyboardView extends View {
 		barFrom = (whole ? side - shiftX : side) + space;
 		barTo = whole ? w - barFrom : side + board.width * unit - space;
 		barKey = whole ? 44 * dp : unit - 2 * space;
-		scale = (padded ? s.getInt(Pad.TEXT, Pad.TEXT_USUAL) : s.getInt("text", Shared.Defaults.TEXT)) / 100f;
-		padShape = padded ? s.getString(Pad.SHAPE, Pad.SHAPES[0]) : "";
-		cornerShift = s.getBoolean(CORNER_SHIFT, true);
-		cornerAlt = s.getBoolean(CORNER_ALT, false);
-		cornerBoth = s.getBoolean(CORNER_BOTH, false);
+		scale = (padded ? s.getInt(Pad.TEXT, Shared.Defaults.PAD_TEXT) : s.getInt("text", Shared.Defaults.TEXT)) / 100f;
+		padShape = padded ? s.getString(Pad.SHAPE, Shared.Defaults.PAD_SHAPE) : "";
+		cornerShift = s.getBoolean(CORNER_SHIFT, Shared.Defaults.CORNER_SHIFT);
+		cornerAlt = s.getBoolean(CORNER_ALT, Shared.Defaults.CORNER_ALT);
+		cornerBoth = s.getBoolean(CORNER_BOTH, Shared.Defaults.CORNER_BOTH);
 		// Only a picture behind the keys is worth showing through them.
-		solid = s.getString("back", "").isEmpty() ? 255 : (s.getInt("solid", Shared.Defaults.SOLID) * 255) / 100;
+		solid = s.getString("back", Shared.Defaults.BACK).isEmpty()
+			? 255
+			: (s.getInt("solid", Shared.Defaults.SOLID) * 255) / 100;
 	}
 
 	/** The colors of the theme; they need no size, so what stands behind the keys can ask for them first. */
 	private void colors(SharedPreferences s) {
 		colors = appColor == 0 ? Palette.of(getContext()) : Palette.of(getContext(), Palette.theme(s), appColor);
-		plain = s.getString("back", "").isEmpty();
+		plain = s.getString("back", Shared.Defaults.BACK).isEmpty();
 		around = plain ? colors.contrastOnBack() : Palette.WHITE;
 	}
 
@@ -1636,7 +1632,7 @@ final class KeyboardView extends View {
 		String how = starStyle();
 		return (
 			(how.startsWith("shift") || how.equals("glow")) &&
-			(readied > 0 || prefs().getString(GLOW_WHEN, GLOW_WHENS[0]).equals("always"))
+			(readied > 0 || prefs().getString(GLOW_WHEN, Shared.Defaults.GLOW_WHEN).equals("always"))
 		);
 	}
 
@@ -1895,7 +1891,10 @@ final class KeyboardView extends View {
 
 	/** Whether the bar can hide the keyboard: always, but for who keeps the arrow of Android under the keys. */
 	private boolean hides() {
-		return prefs().getBoolean("tool" + HIDE_TOOL, true) && !prefs().getBoolean(Clavier.SIGNS_BELOW, false);
+		return (
+			prefs().getBoolean("tool" + HIDE_TOOL, true) &&
+			!prefs().getBoolean(Clavier.SIGNS_BELOW, Shared.Defaults.SIGNS_BELOW)
+		);
 	}
 
 	/** Whether a finger in the bar meant the key beside it rather than hiding the keyboard. */
@@ -1931,7 +1930,9 @@ final class KeyboardView extends View {
 	/** The margin inside a suggestion and between two: the space between two keys, unless the user chose another. */
 	private float tipGap(boolean between) {
 		SharedPreferences s = prefs();
-		if (!s.getBoolean(TIP_GAP_AS_KEYS, true)) return s.getInt(TIP_GAP, SPACE) * dp;
+		if (!s.getBoolean(TIP_GAP_AS_KEYS, Shared.Defaults.TIP_GAP_AS_KEYS)) return (
+			s.getInt(TIP_GAP, Shared.Defaults.TIP_GAP) * dp
+		);
 		return 2 * (between ? space : lines);
 	}
 
@@ -2023,7 +2024,7 @@ final class KeyboardView extends View {
 			(row
 				? parted(there, tools.size() + ends) >= (TOOL_LEAST - ICON) * dp
 				: all || restTo - restFrom - 2 * (button + 5 * dp) >= three);
-		if (fits && !changes && !padded() && !discreet && !still && prefs().getBoolean(QUIET, true)) {
+		if (fits && !changes && !padded() && !discreet && !still && prefs().getBoolean(QUIET, Shared.Defaults.QUIET)) {
 			end(quietBox, its, top, bottom, first);
 			if (quiet) {
 				p.setColor(colors.accent);
@@ -2041,7 +2042,7 @@ final class KeyboardView extends View {
 			end(worldBox, button, top, bottom, first);
 			icon(c, Icons.WORLD, worldBox, look.equals("bare") || look.equals("outline") ? around : colors.ink);
 		}
-		if (typing && (shownTools || !writing || prefs().getBoolean(MORE_STAYS, false))) {
+		if (typing && (shownTools || !writing || prefs().getBoolean(MORE_STAYS, Shared.Defaults.BAR_MORE))) {
 			end(moreBox, button, top, bottom, true);
 			icon(c, all ? Icons.LESS : Icons.NEXT, moreBox, colors.contrastOnBack());
 		}
@@ -2054,7 +2055,7 @@ final class KeyboardView extends View {
 			typing &&
 			!shownTools &&
 			!padded() &&
-			prefs().getBoolean(EMOJI_STAYS, true) &&
+			prefs().getBoolean(EMOJI_STAYS, Shared.Defaults.EMOJI_STAYS) &&
 			restTo - restFrom >= spared
 		) {
 			end(emojiBox, ICON * dp + 2 * across, top, bottom, false);
@@ -2068,10 +2069,12 @@ final class KeyboardView extends View {
 		float left = restFrom,
 			limit = restTo;
 		float x = left;
-		boolean center = tips.size() == 1 && prefs().getString(TIP_PLACE, TIP_PLACES[0]).equals(TIP_PLACES[0]);
-		float corner = prefs().getBoolean(TIP_AS_KEYS, true) ? this.round : prefs().getInt(TIP_ROUND, ROUND) * dp;
+		boolean center = tips.size() == 1 && prefs().getString(TIP_PLACE, Shared.Defaults.TIP_PLACE).equals(TIP_PLACES[0]);
+		float corner = prefs().getBoolean(TIP_AS_KEYS, Shared.Defaults.TIP_AS_KEYS)
+			? this.round
+			: prefs().getInt(TIP_ROUND, Shared.Defaults.TIP_ROUND) * dp;
 		Dress star = Dress.star(starStyle(), style, colors);
-		String keyed = prefs().getString(TIP_KEY, TIP_KEYS[0]);
+		String keyed = prefs().getString(TIP_KEY, Shared.Defaults.TIP_KEY);
 		boolean light = keyed.startsWith("light"),
 			part = keyed.endsWith("part"),
 			cap = keyed.endsWith("key");
@@ -2239,15 +2242,11 @@ final class KeyboardView extends View {
 		GLOW_TO = 0xffff3c50;
 	static final String GLOW_TURN = "glowTurn",
 		GLOW_FORCE = "glowForce";
-	static final int GLOW_TURN_USUAL = Shared.Tuning.KEYBOARD_GLOW_TURN_USUAL,
-		GLOW_FORCE_USUAL = 60;
 	/** A step each tenth of a second is smooth for so slow a change; it rests a minute after the last touch. */
 	private static final int GLOW_STEP_MS = Shared.Tuning.KEYBOARD_GLOW_STEP_MS,
 		GLOW_REST_MS = 60000;
 	/** When it glows: only while ★ would write a hotstring, blue and still the rest of the time; or always. */
 	static final String GLOW_WHEN = "glowWhen";
-	static final String[] GLOW_WHENS = Shared.Choices.GLOW_WHEN_ID,
-		GLOW_WHEN_NAMES = Shared.Choices.GLOW_WHEN_NAME;
 	private static final float GLOW_IN_MS = Shared.Tuning.KEYBOARD_GLOW_IN_MS;
 	/** How far its light goes, in dp: a wide one, then a bright one over it. */
 	private static final float[] GLOW_SPREADS = { 12, 5 };
@@ -2269,7 +2268,7 @@ final class KeyboardView extends View {
 	};
 
 	private String starStyle() {
-		return prefs().getString(Dress.STAR, Dress.STARS[0]);
+		return prefs().getString(Dress.STAR, Shared.Defaults.STAR_STYLE);
 	}
 
 	/** Where the glow is between its two colors, from 0 to 1 and back. */
@@ -2282,7 +2281,7 @@ final class KeyboardView extends View {
 		float x = r.centerX(),
 			y = r.centerY();
 		boolean moves = how.startsWith("shift"),
-			always = prefs().getString(GLOW_WHEN, GLOW_WHENS[0]).equals("always");
+			always = prefs().getString(GLOW_WHEN, Shared.Defaults.GLOW_WHEN).equals("always");
 		if ((moves || how.equals("glow")) && (always || readied > 0)) {
 			long now = SystemClock.uptimeMillis(),
 				since = always ? now : now - readied;
@@ -2291,9 +2290,9 @@ final class KeyboardView extends View {
 				live = moves && !still;
 			if (still) risen = 1;
 			int color = live
-				? Palette.mix(GLOW_FROM, GLOW_TO, turn(since, prefs().getInt(GLOW_TURN, GLOW_TURN_USUAL)))
+				? Palette.mix(GLOW_FROM, GLOW_TO, turn(since, prefs().getInt(GLOW_TURN, Shared.Defaults.GLOW_TURN)))
 				: GLOW_FROM;
-			float force = (prefs().getInt(GLOW_FORCE, GLOW_FORCE_USUAL) / 100f) * risen;
+			float force = (prefs().getInt(GLOW_FORCE, Shared.Defaults.GLOW_FORCE) / 100f) * risen;
 			ink = Palette.readable(Palette.mix(ink, Palette.mix(color, Palette.WHITE, .55f), risen), fill, Palette.SIGN);
 			for (float spread : GLOW_SPREADS) {
 				p.setShadowLayer(spread * dp * (.5f + force / 2), 0, 0, Palette.clear(color, Math.round(255 * force)));
@@ -2708,7 +2707,7 @@ final class KeyboardView extends View {
 	@Override
 	protected void onWindowVisibilityChanged(int seen) {
 		super.onWindowVisibilityChanged(seen);
-		walk.read(seen == VISIBLE && !still && prefs().getBoolean(Walk.ON, false));
+		walk.read(seen == VISIBLE && !still && prefs().getBoolean(Walk.ON, Shared.Defaults.WALK));
 	}
 
 	void buzz(int kind) {
@@ -2987,7 +2986,7 @@ final class KeyboardView extends View {
 		} else if (repeats(kind)) {
 			f.done = true;
 			beside(f);
-			f.erases = kind == Board.BACK && prefs().getBoolean(Eraser.SLIDE, true);
+			f.erases = kind == Board.BACK && prefs().getBoolean(Eraser.SLIDE, Shared.Defaults.BACK_SLIDE);
 			if (f.erases) host.lands();
 			again(kind);
 			again(
@@ -3082,10 +3081,9 @@ final class KeyboardView extends View {
 	private final List<Finger> line = new ArrayList<Finger>();
 	/** How far a finger goes for a slide, in percent of the smaller side of a big key: farther, a hurried touch slides less. */
 	static final String SLIDES = "bigSlide";
-	static final int SLIDES_USUAL = Shared.Tuning.KEYBOARD_SLIDES_USUAL;
 
 	private float slides() {
-		return (prefs().getInt(SLIDES, SLIDES_USUAL) / 100f) * Math.min(unit, rowH);
+		return (prefs().getInt(SLIDES, Shared.Defaults.BIG_SLIDE) / 100f) * Math.min(unit, rowH);
 	}
 
 	/** The keys pressed together are one signal, once the last finger lifts. */
@@ -3280,7 +3278,7 @@ final class KeyboardView extends View {
 
 	/** A finger slides on Space: the cursor follows it, letter by letter, then line by line. */
 	private void glide(Finger f, float x, float y) {
-		boolean far = prefs().getBoolean(GLIDE_FAR, true);
+		boolean far = prefs().getBoolean(GLIDE_FAR, Shared.Defaults.GLIDE_FAR);
 		int letters = f.moved || Math.abs(x - f.x) > FIRST_DP * dp ? (int) ((x - f.x) / (LETTER_DP * dp)) : 0,
 			lines = far && letters == 0 ? (int) ((y - f.y) / (LINE_DP * dp)) : 0;
 		if (letters == 0 && lines == 0) return;
@@ -3316,7 +3314,9 @@ final class KeyboardView extends View {
 	/** A finger slides from ?123: the signs show at once, and the one it lifts from is written. */
 	private void signs(Finger f, float x, float y) {
 		if (!f.signs) {
-			if (f.done || sym || padded() || fingers.size() > 1 || !prefs().getBoolean(SIGN_SLIDE, true)) return;
+			if (
+				f.done || sym || padded() || fingers.size() > 1 || !prefs().getBoolean(SIGN_SLIDE, Shared.Defaults.SIGN_SLIDE)
+			) return;
 			RectF r = new RectF();
 			box(f.key, r);
 			if (r.contains(x, y)) return;
@@ -3427,7 +3427,7 @@ final class KeyboardView extends View {
 
 	/** The radius of the circle where the finger rests. */
 	private float rest(RectF r) {
-		return (Math.min(r.width(), r.height()) / 2) * (prefs().getInt(Loop.REST, Loop.REST_USUAL) / 100f);
+		return (Math.min(r.width(), r.height()) / 2) * (prefs().getInt(Loop.REST, Shared.Defaults.LOOP_REST) / 100f);
 	}
 
 	private LoopFace face(RectF r) {

@@ -141,7 +141,7 @@ for (const id of androidOnly)
 const clipboard = JSON.parse(
 	fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')
 );
-const { kinds, days, usualDays } = clipboard;
+const { kinds } = clipboard;
 const recognized = (text) =>
 	Object.entries(kinds)
 		.filter(([, { pattern }]) => pattern)
@@ -156,10 +156,6 @@ for (const [text, kind] of Object.entries({
 	'le 25 décembre': undefined
 }))
 	assert.deepEqual(recognized(text), kind ? [kind] : [], text);
-assert.ok(
-	days.some(({ count }) => count === usualDays),
-	'the usual number of days is one of the choices'
-);
 /** Each part of a copy has a kind with a name, and each tracker is written as the code compares it. */
 for (const { kind } of clipboard.parts) assert.ok(kinds[kind]?.name, `no kind « ${kind} »`);
 const { everywhere, sites, redirects } = clipboard.trackers;
@@ -171,7 +167,7 @@ for (const { site } of [...sites, ...redirects])
 	assert.match(site, /^[a-z.]+\.(?:[a-z]+|\*)$/, site);
 
 /** The settings: every setting once, every default among its choices, every condition on a setting that exists. */
-const { pages } = JSON.parse(data('settings', 'pages.json'));
+const { pages, stored } = JSON.parse(data('settings', 'pages.json'));
 const choices = JSON.parse(data('settings', 'choices.json'));
 const rows = Object.values(pages).flatMap((sections) =>
 	sections.flatMap((section) => section.rows)
@@ -225,12 +221,23 @@ assert.ok(
 	),
 	'a page would open empty'
 );
+/** The rows only iOS has are declared in its own file. */
+const iosRows = [
+	...fs
+		.readFileSync(repoPaths.abs('ergoptia.ios', 'data', 'settings.toml'), 'utf8')
+		.matchAll(/\{ id = "(\w+)", type = "switch", default = (true|false)/g)
+].map(([, id, on]) => ({ id, default: on === 'true' }));
 for (const it of [...rows, ...Object.values(pages).flat()])
 	for (let { when } = it; when; when = when.and)
-		assert.ok(
-			settings.has(when.id) || when.default !== undefined,
-			`when: no setting « ${when.id} »`
-		);
+		if (!settings.has(when.id))
+			assert.equal(
+				when.default,
+				[...stored, ...iosRows].find(({ id }) => id === when.id)?.default ?? null,
+				`when: « ${when.id} » is no setting, or has another default`
+			);
+/** What is stored without a row: declared once, and never beside a row of the same name. */
+assert.equal(new Set(stored.map(({ id }) => id)).size, stored.length, 'stored: a name twice');
+for (const { id } of stored) assert.ok(!settings.has(id), `stored: « ${id} » has its own row`);
 const themes = lists.look.themes.map(({ id }) => id);
 for (const { when } of [...rows, ...Object.values(pages).flat()])
 	if (when?.id === 'theme') {
@@ -238,47 +245,22 @@ for (const { when } of [...rows, ...Object.values(pages).flat()])
 		for (const id of when.in ?? when.notIn) assert.ok(themes.includes(id), `when: no theme ${id}`);
 	}
 
-/**
- * The defaults the Android code reads a setting with, when it writes them as plain values.
- * @param {Record<string, string>} sources The Java sources, by class.
- * @returns {[string, boolean|number][]} Each key with its default.
- */
-function defaultsIn(sources) {
-	// Several classes name a key ON: each is the one of its class.
-	const names = new Map(
-		Object.entries(sources).flatMap(([type, source]) =>
-			[...source.matchAll(/\b([A-Z][A-Z_]*) = "([^"]+)"/g)].map(([, name, text]) => [
-				`${type}.${name}`,
-				text
-			])
-		)
-	);
-	const reads =
-		/\.get(?:Boolean|Int)\(\s*(?:"(\w+)"|(?:(\w+)\.)?([A-Z][A-Z_]*)),\s*(true|false|-?\d+)\s*\)/g;
-	return Object.entries(sources).flatMap(([type, source]) =>
-		[...source.matchAll(reads)].map(([, text, owner, name, value]) => [
-			text ?? names.get(`${owner ?? type}.${name}`),
-			JSON.parse(value)
-		])
-	);
-}
-assert.deepEqual(
-	defaultsIn({ A: 'ON = "a"; p.getBoolean(ON, true); p.getInt(B.ON, 3)', B: 'ON = "b";' }),
-	[
-		['a', true],
-		['b', 3]
-	]
+/** The times of a physical keyboard are those of the computers, until the user chooses; a one-shot lasts seconds here. */
+const tapHold = fs.readFileSync(
+	repoPaths.abs('tap_hold.package', '_generated', 'android', 'engine', 'TapHoldData.java'),
+	'utf8'
 );
-const JAVA = repoPaths.abs('ergoptia.android', 'src', 'keyboard');
-const read = defaultsIn(
-	Object.fromEntries(
-		fs
-			.readdirSync(JAVA)
-			.map((name) => [path.parse(name).name, fs.readFileSync(path.join(JAVA, name), 'utf8')])
-	)
-).filter(([key]) => settings.has(key));
-assert.ok(read.length > 20, 'the code reads its settings another way: this check sees none');
-for (const [key, value] of read)
-	assert.equal(value, settings.get(key).default, `the code reads « ${key} » with another default`);
+const SECOND_MS = 1000;
+for (const [id, name, unit] of [
+	['homeHold', 'HOME_HOLD_MS', 1],
+	['homeIdle', 'HOME_IDLE_MS', 1],
+	['rolesTime', 'ACTIVATION_MS', 1],
+	['rolesOnce', 'ONE_SHOT_TIMEOUT_MS', SECOND_MS]
+])
+	assert.equal(
+		settings.get(id).default * unit,
+		Number(new RegExp(`\\b${name} = (\\d+)`).exec(tapHold)?.[1]),
+		`${id} is not the ${name} of the computers`
+	);
 
 console.log('[OK] the data of the phone keyboards agrees with itself.');

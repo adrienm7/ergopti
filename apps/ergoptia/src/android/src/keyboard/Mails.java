@@ -79,7 +79,11 @@ final class Mails {
 
 	/** Remembers an address, the last one first. */
 	static void learn(SharedPreferences p, String address) {
-		if (!LearnedAddresses.isAddress(address) || !p.getBoolean(ON, true) || !p.getBoolean(LEARN, true)) return;
+		if (
+			!LearnedAddresses.isAddress(address) ||
+			!p.getBoolean(ON, Shared.Defaults.MAIL) ||
+			!p.getBoolean(LEARN, Shared.Defaults.MAIL_LEARN)
+		) return;
 		List<String> l = known(p);
 		if (!l.isEmpty() && l.get(0).equals(address)) return;
 		LearnedAddresses.learn(l, MOST, address);

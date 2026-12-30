@@ -23,7 +23,7 @@ public class ScanTest extends BigBench {
 	}
 
 	private static void steps(int n) {
-		for (int i = 0; i < n; i++) ShadowLooper.idleMainLooper(Scan.STEP_USUAL, TimeUnit.MILLISECONDS);
+		for (int i = 0; i < n; i++) ShadowLooper.idleMainLooper(Shared.Defaults.SCAN_STEP, TimeUnit.MILLISECONDS);
 	}
 
 	private void button() throws Exception {

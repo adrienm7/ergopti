@@ -126,7 +126,11 @@ final class Dictee implements RecognitionListener {
 			.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, e.equals(LOCAL))
 			.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, c.getPackageName());
 		// Before the microphone opens, which would hear it.
-		if (Store.prefs(c).getBoolean(CHIME, false)) Sounds.once("drop", Feel.Touch.SPACE, CHIME_VOLUME);
+		if (Store.prefs(c).getBoolean(CHIME, Shared.Defaults.DICTATION_SOUND)) Sounds.once(
+			"drop",
+			Feel.Touch.SPACE,
+			CHIME_VOLUME
+		);
 		r.startListening(asked);
 		host.said(e.equals(LOCAL) ? "Parle…" : AWAY);
 	}
@@ -135,7 +139,7 @@ final class Dictee implements RecognitionListener {
 
 	/** Listens again after a pause; whether it does. */
 	private boolean again() {
-		if (ends || !Store.prefs(c).getBoolean(GOES_ON, true)) return false;
+		if (ends || !Store.prefs(c).getBoolean(GOES_ON, Shared.Defaults.DICTATION_GOES_ON)) return false;
 		r.startListening(asked);
 		return true;
 	}

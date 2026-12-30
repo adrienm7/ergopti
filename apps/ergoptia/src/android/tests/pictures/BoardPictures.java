@@ -52,7 +52,7 @@ public class BoardPictures extends BigBench {
 		for (String signal : new String[] { ".", "-" }) tap(Board.CHAR, find(Way.value(signal)).code);
 		assertEquals("· –   a", v.tips.get(0).label);
 		draw("morse", look);
-		silence(Morse.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.MORSE_PAUSE + 1);
 		wrote("a");
 	}
 
@@ -94,7 +94,7 @@ public class BoardPictures extends BigBench {
 		open("board-pen");
 		for (String s : shape("m").split(";")) stroke(s);
 		draw("pen", look);
-		silence(Pen.PAUSE_USUAL + 1);
+		silence(Shared.Defaults.PEN_PAUSE + 1);
 		wrote("m");
 	}
 
@@ -115,7 +115,7 @@ public class BoardPictures extends BigBench {
 		settle();
 		Board.Key start = find("k");
 		press(start);
-		silence(Scan.STEP_USUAL);
+		silence(Shared.Defaults.SCAN_STEP);
 		Scan scan = (Scan) g("scan");
 		int lit = 0;
 		for (int i = 0; i < keys().size(); i++) if (scan.lights(i)) {

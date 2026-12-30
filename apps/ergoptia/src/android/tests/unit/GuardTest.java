@@ -575,7 +575,7 @@ public class GuardTest {
 		for (int i = 0; i < 40; i++) clips().add(new String(big) + i);
 		long sum = 0;
 		for (Clips.Clip k : clips().all) sum += k.text.length();
-		Assert.assertTrue(sum + " characters", sum <= Clips.HEAVIEST + 10);
+		Assert.assertTrue(sum + " characters", sum <= Shared.Defaults.CLIP_WEIGHT + 10);
 		Assert.assertTrue("the last one stays", clips().all.get(0).text.endsWith("39"));
 		Assert.assertTrue("so does the pinned one", clips().all.get(clips().all.size() - 1).pinned);
 		Assert.assertEquals(clips().all.size(), new Clips(t.k, t.k).all.size());

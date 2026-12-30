@@ -347,7 +347,9 @@ final class Physical implements Host, HomeRow.Host {
 	private int[] letter(String name) {
 		int state = state();
 		if (!commands(state) || Places.state(name) != 0) return null;
-		if (!Store.prefs(k).getString(Clavier.PHYSICAL_SHORTCUTS, "place").equals("layout")) return null;
+		if (
+			!Store.prefs(k).getString(Clavier.PHYSICAL_SHORTCUTS, Shared.Defaults.PHYSICAL_SHORTCUTS).equals("layout")
+		) return null;
 		Layout l = k.layout();
 		String v = l.at(Places.code(name, shape, l), 0);
 		return v == null || Layout.isDead(v) ? null : Modifiers.key(v);

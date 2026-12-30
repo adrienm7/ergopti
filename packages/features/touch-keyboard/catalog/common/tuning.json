@@ -53,7 +53,6 @@
 		"most": 3000
 	},
 	"eraser": {
-		"speedUsual": 100,
 		"step": 22,
 		"slowMs": 75,
 		"most": 2000,
@@ -111,13 +110,11 @@
 		"mostRecorded": 12,
 		"speedWidth": 40,
 		"shown": 3,
-		"glowTurnUsual": 8,
 		"glowStepMs": 100,
 		"glowInMs": 700,
 		"touched": 27,
 		"chosen": 1.2,
 		"lit": 3,
-		"slidesUsual": 28,
 		"letterDp": 11,
 		"mostLetters": 5,
 		"faint": 90,
@@ -160,7 +157,6 @@
 		"lit": 3
 	},
 	"pen": {
-		"pauseUsual": 600,
 		"grid": 6,
 		"long": 6,
 		"shown": 3,
@@ -170,13 +166,11 @@
 		"manyStrokes": 4
 	},
 	"morse": {
-		"pauseUsual": 900,
 		"most": 6,
 		"next": 3,
 		"beep": 60
 	},
 	"scan": {
-		"stepUsual": 1000,
 		"turns": 2,
 		"rest": 5
 	},
@@ -297,7 +291,6 @@
 		"languageFull": 0.55
 	},
 	"loops": {
-		"restUsual": 30,
 		"back": 0.85,
 		"step": 0.125,
 		"chosen": 0.36,

@@ -26,7 +26,7 @@ final class ClipLinks {
 
 	/** The text to paste for this copy, as the user chose. */
 	static String given(SharedPreferences p, String text) {
-		return p.getBoolean(ON, false) ? clean(text) : text;
+		return p.getBoolean(ON, Shared.Defaults.CLIP_CLEAN) ? clean(text) : text;
 	}
 
 	/** The text with every link in it cleaned; the same one when there is nothing to remove. */

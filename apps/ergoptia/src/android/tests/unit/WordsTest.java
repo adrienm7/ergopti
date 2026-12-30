@@ -42,7 +42,7 @@ public class WordsTest extends Bench {
 	public void tipKeys() throws Exception {
 		start(1170);
 		ready();
-		for (String s : KeyboardView.TIP_KEYS) {
+		for (String s : Shared.Choices.TIP_KEY_ID) {
 			Store.prefs(k).edit().putString(KeyboardView.TIP_KEY, s).commit();
 			after("ct");
 			lay();

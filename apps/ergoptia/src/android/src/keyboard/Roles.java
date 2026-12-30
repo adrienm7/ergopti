@@ -176,8 +176,8 @@ final class Roles {
 	/** Every key with a second role, ready for the engine; none while they are off. */
 	static Map<String, Binding> bindings(SharedPreferences p) {
 		Map<String, Binding> all = new HashMap<String, Binding>();
-		if (!p.getBoolean(ON, false)) return all;
-		int time = p.getInt(TIME, TapHoldData.ACTIVATION_MS);
+		if (!p.getBoolean(ON, Shared.Defaults.ROLES)) return all;
+		int time = p.getInt(TIME, Shared.Defaults.ROLES_TIME);
 		for (String id : KEYS) {
 			String tap = tap(p, id),
 				hold = hold(p, id);
@@ -213,7 +213,7 @@ final class Roles {
 	}
 
 	static int once(SharedPreferences p) {
-		return p.getInt(ONCE, TapHoldData.ONE_SHOT_TIMEOUT_MS / SECOND) * SECOND;
+		return p.getInt(ONCE, Shared.Defaults.ROLES_ONCE) * SECOND;
 	}
 
 	/** Whether a change of this setting makes the engine anew. */

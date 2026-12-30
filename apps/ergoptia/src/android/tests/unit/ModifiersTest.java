@@ -343,8 +343,8 @@ public class ModifiersTest {
 		List<RectF> l = row();
 		Assert.assertEquals(NAMES.length, l.size());
 		for (RectF r : l) Assert.assertEquals(l.get(0).width(), r.width(), 1);
-		Assert.assertEquals(KeyboardView.SPACE * d, l.get(0).left, 1);
-		Assert.assertEquals(KeyboardView.SPACE * d, t.v.getWidth() - l.get(7).right, 1);
+		Assert.assertEquals(Shared.Defaults.SPACE * d, l.get(0).left, 1);
+		Assert.assertEquals(Shared.Defaults.SPACE * d, t.v.getWidth() - l.get(7).right, 1);
 		t.tap(Board.CTRL, null);
 		t.shot(t.fr, "terminal_phone");
 		float before = l.get(0).height();

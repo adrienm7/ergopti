@@ -120,7 +120,7 @@ public class BarTest extends Bench {
 				set("theme", theme);
 				shot(fr, "words_" + screen[2] + "_" + theme);
 			}
-			margins("usual", KeyboardView.SPACE * dp, KeyboardView.LINES * dp);
+			margins("usual", Shared.Defaults.SPACE * dp, Shared.Defaults.LINES * dp);
 			int before = boxes("pills").size();
 			Store.prefs(k).edit().putInt("space", 8).putInt("lines", 6).commit();
 			settled();
@@ -182,7 +182,7 @@ public class BarTest extends Bench {
 			settled();
 			shot(fr, "x");
 			Assert.assertTrue("no button of the tools", box("moreBox").isEmpty());
-			Assert.assertEquals("the emojis, narrow", (23 + 2 * KeyboardView.SPACE) * dp, box("emojiBox").width(), 1);
+			Assert.assertEquals("the emojis, narrow", (23 + 2 * Shared.Defaults.SPACE) * dp, box("emojiBox").width(), 1);
 			Assert.assertEquals(
 				"words right after the button that hides",
 				(float) g("restFrom"),

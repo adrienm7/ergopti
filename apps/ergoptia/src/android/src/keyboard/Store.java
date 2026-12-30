@@ -60,7 +60,6 @@ final class Store {
 		return l;
 	}
 
-	static final String LAYOUT = "ergopti";
 	/** From this width in dp the screen counts as open. */
 	static final int WIDE = 580;
 	static final String[] SHAPES = Shared.Shapes.KEYBOARDS_ID;
@@ -230,7 +229,7 @@ final class Store {
 	}
 
 	static Layout layout(Context c) {
-		return layout(c, prefs(c).getString("layout", LAYOUT));
+		return layout(c, prefs(c).getString("layout", Shared.Defaults.LAYOUT));
 	}
 
 	/** Whether a layout chosen once is still there: a backup may have replaced those the user imported. */
@@ -274,9 +273,19 @@ final class Store {
 		}
 	}
 
+	/** The layouts used last, the newest first; those offered at first follow until enough are used. */
+	static List<String> recent(Context c) {
+		return Arrays.asList(prefs(c).getString("last", Shared.Defaults.LAST).split(","));
+	}
+
+	/** The same, or none before the user chose one. */
+	static List<String> used(Context c) {
+		return prefs(c).contains("last") ? recent(c) : new ArrayList<String>();
+	}
+
 	/** Every layout: the last ones used first, then French, then the others, by name. */
 	static List<Item> items(Context c) {
-		final List<String> last = Arrays.asList(prefs(c).getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(","));
+		final List<String> last = recent(c);
 		List<Item> r = new ArrayList<Item>();
 		try {
 			JSONArray a = new JSONArray(asset(c, "index.json"));
@@ -327,8 +336,7 @@ final class Store {
 	static void choose(Context c, String id) {
 		StringBuilder l = new StringBuilder(id);
 		int n = 1;
-		for (String s : prefs(c).getString("last", "ergopti,azerty,bepo,ergol,qwerty").split(","))
-			if (!s.equals(id) && n++ < 10) l.append(',').append(s);
+		for (String s : recent(c)) if (!s.equals(id) && n++ < 10) l.append(',').append(s);
 		prefs(c).edit().putString("layout", id).putString("last", l.toString()).apply();
 	}
 

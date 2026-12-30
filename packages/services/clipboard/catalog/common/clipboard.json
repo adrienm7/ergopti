@@ -1,5 +1,5 @@
 {
-	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What the history of copies keeps. A copy its application marks as sensitive, and one made in a password field, leaves after sensitiveMs and is only written encrypted; a pinned one never expires. The lists in minutes are the choices for these, for the codes and for the passwords typed: 0 keeps none, -1 as long as any other copy. A count of 0 days keeps everything, -1 nothing. Sizes are in characters, times in milliseconds. A code leaves after codeMs, and the oldest copies once there are more than most (one of counts, as the user chose), or more characters than heaviest. pictures are those copied in other applications, kept unless the user turns it off: weights are in bytes, and the oldest leave once there are too many or they weigh too much together. joins are what stands between several copies pasted together. parts are what a longer copy may hold and is offered alone, the first ones first; the group « it » of a pattern is the part when it has one. trackers are the parameters of a link that only tell who follows whom: everywhere, or on the sites named; a name that ends with « * » stands for all that begin so, and a site that ends with « .* » for each of its countries. paths are such texts inside an address, redirects the pages that only lead to the address they carry. Written by hand; what pays the author of a link stays, as that is their choice.",
+	"_comment": "The phone keyboards read this file: Android compiles it in, iOS reads it. What the history of copies keeps. A copy its application marks as sensitive, and one made in a password field, leaves after a time of its own and is only written encrypted; a pinned one never expires. The lists in minutes are the choices for these, for the codes and for the passwords typed: 0 keeps none, -1 as long as any other copy. A count of 0 days keeps everything, -1 nothing. Sizes are in characters, times in milliseconds. What each limit is until the user chooses is the default of its setting, in the pages.json of the touch keyboard, and nowhere else. pictures are those copied in other applications, kept unless the user turns it off; the oldest leave once there are too many or they weigh too much together. joins are what stands between several copies pasted together. parts are what a longer copy may hold and is offered alone, the first ones first; the group « it » of a pattern is the part when it has one. trackers are the parameters of a link that only tell who follows whom: everywhere, or on the sites named; a name that ends with « * » stands for all that begin so, and a site that ends with « .* » for each of its countries. paths are such texts inside an address, redirects the pages that only lead to the address they carry. Written by hand; what pays the author of a link stays, as that is their choice.",
 	"days": [
 		{
 			"count": -1,
@@ -26,11 +26,7 @@
 			"name": "Sans limite"
 		}
 	],
-	"usualDays": 30,
-	"longest": 100000,
 	"freshMs": 60000,
-	"codeMs": 3600000,
-	"sensitiveMs": 3600000,
 	"codeMinutes": [
 		{
 			"count": 1,
@@ -113,8 +109,6 @@
 			"name": "1 semaine"
 		}
 	],
-	"most": 1000,
-	"heaviest": 4000000,
 	"counts": [
 		{
 			"count": 200,
@@ -170,10 +164,6 @@
 		"jpegQuality": 85
 	},
 	"pictures": {
-		"usualCount": 50,
-		"usualDays": 7,
-		"heaviest": 16777216,
-		"heaviestTogether": 268435456,
 		"thumbnailSide": 512
 	},
 	"pictureCounts": [

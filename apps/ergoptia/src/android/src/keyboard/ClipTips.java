@@ -29,12 +29,12 @@ final class ClipTips {
 		}
 		Clips.Clip k = clips.freshest();
 		if (k.sensitive) {
-			if (p.getBoolean(SECRETS, true)) l.add(secret(p, clips, k, to));
+			if (p.getBoolean(SECRETS, Shared.Defaults.CLIP_SENSITIVE_TIPS)) l.add(secret(p, clips, k, to));
 			return;
 		}
 		String whole = ClipLinks.given(p, copied);
 		l.add(tip(clips, Clips.brief(whole), whole, Icons.CLIPS, to));
-		if (!p.getBoolean(ClipParts.ON, true)) return;
+		if (!p.getBoolean(ClipParts.ON, Shared.Defaults.CLIP_PARTS)) return;
 		int left = PARTS;
 		for (ClipParts.Part x : clips.parts(whole)) if (left-- > 0) l.add(tip(clips, x.text, x.text, x.kind.icon, to));
 	}
@@ -65,7 +65,9 @@ final class ClipTips {
 	/** The picture just copied, where it can be written; elsewhere the paste of the application does as well. */
 	private static void picture(List<Tip> l, SharedPreferences p, final Clips clips, final To to) {
 		final Clips.Clip k = clips.freshPicture();
-		if (k == null || !to.takes(k.mime) || (k.sensitive && !p.getBoolean(SECRETS, true))) return;
+		if (
+			k == null || !to.takes(k.mime) || (k.sensitive && !p.getBoolean(SECRETS, Shared.Defaults.CLIP_SENSITIVE_TIPS))
+		) return;
 		l.add(
 			new Tip("", "Insérer l’image", Clips.masked(p, k) ? null : clips.look()) {
 				public void run() {
@@ -86,7 +88,7 @@ final class ClipTips {
 
 	/** For a password field: the passwords typed in this application, then the sensitive copies still in their time; `digits` for one that takes no letter. */
 	static void secrets(List<Tip> l, SharedPreferences p, Clips clips, List<Clips.Clip> typed, boolean digits, To to) {
-		if (!p.getBoolean(SECRETS, true)) return;
+		if (!p.getBoolean(SECRETS, Shared.Defaults.CLIP_SENSITIVE_TIPS)) return;
 		List<String> said = new java.util.ArrayList<String>();
 		List<Clips.Clip> all = new java.util.ArrayList<Clips.Clip>(typed);
 		all.addAll(clips.secrets());
@@ -109,7 +111,7 @@ final class ClipTips {
 			return;
 		}
 		// A code marked as sensitive is offered for all its time, and not only just after its copy.
-		if (p.getBoolean(SECRETS, true)) for (Clips.Clip k : clips.secrets())
+		if (p.getBoolean(SECRETS, Shared.Defaults.CLIP_SENSITIVE_TIPS)) for (Clips.Clip k : clips.secrets())
 			if (k.text.trim().matches(DIGITS)) {
 				l.add(secret(p, clips, k, to));
 				return;

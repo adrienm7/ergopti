@@ -15,8 +15,6 @@ final class Morse extends Way {
 	static final String PAUSE = "morsePause",
 		DASH = "morseDash",
 		SOUND = "morseSound";
-	static final int PAUSE_USUAL = Shared.Tuning.MORSE_PAUSE_USUAL,
-		DASH_USUAL = 250;
 	private static final String DOT = ".",
 		LONG = "-";
 	/** The longest sign has six signals: more are no letter, whatever follows. */
@@ -43,7 +41,7 @@ final class Morse extends Way {
 	}
 
 	static String pressed(long ms, SharedPreferences p) {
-		return ms < p.getInt(DASH, DASH_USUAL) ? DOT : LONG;
+		return ms < p.getInt(DASH, Shared.Defaults.MORSE_DASH) ? DOT : LONG;
 	}
 
 	/** With the signs one reads: « · – ». */
@@ -59,13 +57,13 @@ final class Morse extends Way {
 	void takes(String signal) {
 		hand.removeCallbacks(silence);
 		waiting.append(signal);
-		if (prefs.getBoolean(SOUND, false)) beep(signal.equals(LONG) ? 3 * BEEP : BEEP);
+		if (prefs.getBoolean(SOUND, Shared.Defaults.MORSE_SOUND)) beep(signal.equals(LONG) ? 3 * BEEP : BEEP);
 		if (waiting.length() > MOST) {
 			clear();
 			host.refused();
 			return;
 		}
-		hand.postDelayed(silence, prefs.getInt(PAUSE, PAUSE_USUAL));
+		hand.postDelayed(silence, prefs.getInt(PAUSE, Shared.Defaults.MORSE_PAUSE));
 		host.waits();
 	}
 
@@ -79,7 +77,7 @@ final class Morse extends Way {
 		if (waiting.length() == 0) return false;
 		hand.removeCallbacks(silence);
 		waiting.setLength(waiting.length() - 1);
-		if (waiting.length() > 0) hand.postDelayed(silence, prefs.getInt(PAUSE, PAUSE_USUAL));
+		if (waiting.length() > 0) hand.postDelayed(silence, prefs.getInt(PAUSE, Shared.Defaults.MORSE_PAUSE));
 		host.waits();
 		return true;
 	}

@@ -54,13 +54,22 @@ const ANDROID_KEY =
 const IOS_OWN_ROW = /\{\s*id\s*=\s*"([^"]+)"[^}\n]*\bdefault\s*=/g;
 const LOCAL_STATE = /local-state:\s*\S/;
 
-/** Every id the shared pages declare, rows and slots. */
-function declaredIds() {
-	const { pages } = JSON.parse(fs.readFileSync(PAGES, 'utf8'));
+const SYSTEMS = ['android', 'ios'];
+
+/**
+ * The ids the shared pages declare for each phone, rows and what is stored without one. A row counts for both: the phone
+ * that lacks it says so. What is stored for one phone alone may be another thing on the other (« last »).
+ */
+function declaredIds({ pages, stored }) {
 	const rows = Object.values(pages).flatMap((sections) =>
 		sections.flatMap(({ rows: list }) => list)
 	);
-	return new Set(rows.map((row) => row.id).filter(Boolean));
+	return Object.fromEntries(
+		SYSTEMS.map((system) => {
+			const kept = stored.filter(({ platforms }) => !platforms || platforms.includes(system));
+			return [system, new Set([...rows, ...kept].map((row) => row.id).filter(Boolean))];
+		})
+	);
 }
 
 /** The keys one source stores, minus those its line says are local state. */
@@ -78,22 +87,26 @@ function keysIn(text, pattern) {
 function undeclared(declared, androidTexts, iosText) {
 	const android = new Set(androidTexts.flatMap((text) => keysIn(text, ANDROID_KEY)));
 	const ios = new Set(keysIn(iosText, IOS_OWN_ROW));
-	const missing = (ids) => [...ids].filter((id) => !declared.has(id)).sort();
-	return { android: missing(android), ios: missing(ios) };
+	const missing = (ids, system) => [...ids].filter((id) => !declared[system].has(id)).sort();
+	return { android: missing(android, 'android'), ios: missing(ios, 'ios') };
 }
 
 function selfTest() {
-	const declared = new Set(['caps']);
+	const declared = declaredIds({
+		pages: { typing: [{ rows: [{ id: 'caps' }] }] },
+		stored: [{ id: 'theme' }, { id: 'last', platforms: ['android'] }]
+	});
 	assert.deepEqual(
 		undeclared(
 			declared,
 			[
 				'p.getBoolean("caps", Shared.Defaults.CAPS); e.putInt("fresh", 3);',
-				'p.getInt("uses", 0); // local-state: how often the page opened'
+				'p.getInt("uses", 0); // local-state: how often the page opened',
+				'p.getString("last", "a"); p.getString("theme", "b");'
 			],
-			'rows = [ { id = "caps" }, { id = "own", type = "switch", default = true } ]'
+			'rows = [ { id = "caps" }, { id = "own", type = "switch", default = true },\n{ id = "last", default = "hide" } ]'
 		),
-		{ android: ['fresh'], ios: ['own'] }
+		{ android: ['fresh'], ios: ['last', 'own'] }
 	);
 }
 
@@ -102,7 +115,11 @@ function main(argv) {
 	const androidTexts = gitPaths(ROOT, ['ls-files', '-z', '--', `${ANDROID_SOURCES}/*.java`]).map(
 		(rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8')
 	);
-	const current = undeclared(declaredIds(), androidTexts, fs.readFileSync(IOS_SETTINGS, 'utf8'));
+	const current = undeclared(
+		declaredIds(JSON.parse(fs.readFileSync(PAGES, 'utf8'))),
+		androidTexts,
+		fs.readFileSync(IOS_SETTINGS, 'utf8')
+	);
 	const write = (ids) =>
 		fs.writeFileSync(
 			BASELINE,
@@ -122,7 +139,7 @@ function main(argv) {
 	}
 	const baseline = JSON.parse(fs.readFileSync(BASELINE, 'utf8'));
 	const problems = [];
-	for (const system of ['android', 'ios']) {
+	for (const system of SYSTEMS) {
 		for (const id of current[system])
 			if (!baseline[system].includes(id))
 				problems.push(

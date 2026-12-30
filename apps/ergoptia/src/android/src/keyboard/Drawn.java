@@ -86,7 +86,7 @@ final class Drawn {
 	}
 
 	static boolean on(SharedPreferences p) {
-		return p.getBoolean(ON, false);
+		return p.getBoolean(ON, Shared.Defaults.GLIDE_WORDS);
 	}
 
 	/** Reads the words, or lets them go; `changed` when the languages did. */

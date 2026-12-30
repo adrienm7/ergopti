@@ -63,7 +63,7 @@ final class WordsPage {
 		all = learned.all();
 		shown = SHOWN;
 		ui.note("Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur le téléphone.");
-		if (!ui.prefs.getBoolean(Learned.ON, true)) ui.note(Shared.Texts.WORDS_OFF);
+		if (!ui.prefs.getBoolean(Learned.ON, Shared.Defaults.LEARN)) ui.note(Shared.Texts.WORDS_OFF);
 		ui.card("Chercher");
 		EditText q = ui.field(Shared.Texts.WORDS_SEARCH, false);
 		quiet(q);
@@ -149,7 +149,7 @@ final class WordsPage {
 		// The words are not settings: the search of the settings leaves them alone.
 		Finder.Listener lines = ui.lines;
 		ui.lines = null;
-		int least = ui.prefs.getInt(Learned.TIMES, Learned.TWICE);
+		int least = ui.prefs.getInt(Learned.TIMES, Shared.Defaults.LEARN_TIMES);
 		for (int i = 0; i < Math.min(shown, l.size()); i++) word(l.get(i), least);
 		if (l.size() > shown) ui.button(
 			Shared.Texts.KEYBOARD_MORE_ROWS,

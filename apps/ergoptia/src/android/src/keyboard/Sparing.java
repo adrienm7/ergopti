@@ -26,7 +26,7 @@ final class Sparing {
 	}
 
 	boolean now() {
-		if (!Store.prefs(c).getBoolean(ON, false)) return false;
+		if (!Store.prefs(c).getBoolean(ON, Shared.Defaults.LOW_BATTERY)) return false;
 		long t = SystemClock.elapsedRealtime();
 		if (t - asked >= FRESH_MS) {
 			asked = t;

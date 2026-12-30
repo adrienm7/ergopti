@@ -101,11 +101,6 @@ ideas only, never code or data. What only a phone in the hand can tell is in
 Theme 2. Faults first; each starts with a test that fails. The theme also owns `phone_parity.toml`,
 in the shared settings: its rows go in a last commit.
 
-- [ ] **One default for each setting:** `Reglages` reads `captures` as on in one place and off in another, and `last`
-      has two defaults; declare both in `pages.json`. Then move every read that copies a default through a Java constant to `Shared.Defaults` (Clavier, HomeKeys, Physical, Reglages, Roles,
-      `CAPS_WORD`): `test-phone-setting-defaults.cjs` sees only literal keys.
-- [ ] **One source for the 30 days of the clipboard:** `clipDays` of `pages.json` and `usualDays` of `clipboard.json`
-      both say 30.
 - [ ] **An application's own « Send » button** does not tell the keyboard, so only the Enter key corrects the last
       word.
 - [ ] **Words offered with the right capital:** none after « : », « ; », « … » and an abbreviation; check it with

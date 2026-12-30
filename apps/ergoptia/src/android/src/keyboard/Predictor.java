@@ -150,7 +150,7 @@ final class Predictor {
 				Region own = Region.of(c, g[0], r);
 				if (own != null) written.add(own);
 				Collections.addAll(cut, r.elisions(g[0]));
-				if (Store.prefs(c).getBoolean(MILD, false)) coarse.put(g[0], coarse(g[0]));
+				if (Store.prefs(c).getBoolean(MILD, Shared.Defaults.WORDS_MILD)) coarse.put(g[0], coarse(g[0]));
 			} catch (IOException | RuntimeException e) {
 				// Written for another version of the engine: its own words are on their way.
 				Log.w("Clavier", "words of " + g[0], e);
@@ -351,7 +351,7 @@ final class Predictor {
 	}
 
 	private Rules.Strength strength() {
-		String s = Store.prefs(c).getString(BOLD, BOLDS[1]);
+		String s = Store.prefs(c).getString(BOLD, Shared.Defaults.WORDS_BOLD);
 		return s.equals(BOLDS[0])
 			? Rules.Strength.QUIET
 			: s.equals(BOLDS[2])
@@ -499,7 +499,7 @@ final class Predictor {
 
 	/** Whether the user lets the words be made to agree, as the settings say now. */
 	private void agreeing() {
-		engine.grammar(Store.prefs(c).getBoolean(GRAMMAR, true));
+		engine.grammar(Store.prefs(c).getBoolean(GRAMMAR, Shared.Defaults.GRAMMAR));
 	}
 
 	/** What a finished word should have been, or null; `next` is what the sign after it tells: OPEN, END or CUT. */
