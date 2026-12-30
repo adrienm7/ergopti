@@ -29,7 +29,8 @@
 
 	.reading :is(h1, h2, h3),
 	.opening h1,
-	.shelf :is(h2, h3) {
+	.shelf h2,
+	.stories :is(h2, h3) {
 		font-family: var(--serif);
 		font-weight: 400;
 		letter-spacing: -0.01em;
