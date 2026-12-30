@@ -35,38 +35,39 @@ One file at a time, reports outside the checkout:
 ## Measured
 
 First pass over the list of the repaired lister, the listed equivalents not run again: one check of
-all of them comes last. A mutant that runs out of time counts as killed. `crypto.ahk` alone still has
-its score over the former list.
+all of them comes last. A mutant that runs out of time counts as killed.
 
-| File                          | Mutants | Killed | Equivalent | Left                                                                                           |
-| ----------------------------- | ------- | ------ | ---------- | ---------------------------------------------------------------------------------------------- |
-| `crypto.ahk`                  | 993     | 968    | 25         | to be run over the new list                                                                    |
-| `timer_scheduler.ahk`         | 606     | 574    | 30         | two mutants do not run                                                                         |
-| `boot_clock.ahk`              | 329     | 316    | 13         | nothing                                                                                        |
-| `i18n.ahk`                    | 206     | 197    | 9          | nothing                                                                                        |
-| `locale.ahk`                  | 427     | 407    | 19         | line 257: its new test is red on it by hand, to be run                                         |
-| `product_names.ahk`           | 17      | 14     | 3          | nothing                                                                                        |
-| `config.ahk`                  | 40      | 39     | 1          | nothing                                                                                        |
-| `reload_timing.ahk`           | 66      | 66     | 0          | nothing                                                                                        |
-| `failure_host.ahk`            | 504     | 478    | 26         | nothing                                                                                        |
-| `info.ahk`                    | 351     | 335    | 16         | nothing                                                                                        |
-| `adapters/proxy_override.ahk` | 298     | 279    | 18         | line 179: its new test is red on it by hand, to be run                                         |
-| `wifi_probe.ahk`              | 101     | 100    | 1          | nothing                                                                                        |
-| `external_url_policy.ahk`     | 22      | 21     | 1          | nothing                                                                                        |
-| `network/proxy_override.ahk`  | 184     | 179    | 4          | line 184: its new test is red on it by hand, to be run                                         |
-| `perf_budget.ahk`             | 28      | 28     | 0          | nothing                                                                                        |
-| `tick_count.ahk`              | 93      | 93     | 0          | nothing                                                                                        |
-| `wall_clock.ahk`              | 162     | 141    | 21         | nothing                                                                                        |
-| `file_read_activity.ahk`      | 79      | 73     | 5          | one mutant does not run                                                                        |
-| `boot_profiler.ahk`           | 320     | 300    | 20         | nothing                                                                                        |
-| `logger.ahk`                  | 1841    | 1716   | 116        | lines 51, 125, 146, 148, 171, 223 and 1895: their new tests are red on them by hand, to be run |
+| File                          | Mutants | Killed | Equivalent | Left                                                                                                      |
+| ----------------------------- | ------- | ------ | ---------- | --------------------------------------------------------------------------------------------------------- |
+| `crypto.ahk`                  | 993     | 968    | 25         | nothing                                                                                                   |
+| `timer_scheduler.ahk`         | 606     | 574    | 30         | two mutants do not run                                                                                    |
+| `boot_clock.ahk`              | 329     | 316    | 13         | nothing                                                                                                   |
+| `i18n.ahk`                    | 206     | 197    | 9          | nothing                                                                                                   |
+| `locale.ahk`                  | 427     | 407    | 19         | line 257: its new test is red on it by hand, to be run                                                    |
+| `product_names.ahk`           | 17      | 14     | 3          | nothing                                                                                                   |
+| `config.ahk`                  | 40      | 39     | 1          | nothing                                                                                                   |
+| `reload_timing.ahk`           | 66      | 66     | 0          | nothing                                                                                                   |
+| `failure_host.ahk`            | 504     | 478    | 26         | nothing                                                                                                   |
+| `info.ahk`                    | 351     | 335    | 16         | nothing                                                                                                   |
+| `adapters/proxy_override.ahk` | 298     | 279    | 18         | line 179: its new test is red on it by hand, to be run                                                    |
+| `wifi_probe.ahk`              | 101     | 100    | 1          | nothing                                                                                                   |
+| `external_url_policy.ahk`     | 22      | 21     | 1          | nothing                                                                                                   |
+| `network/proxy_override.ahk`  | 184     | 179    | 4          | line 184: its new test is red on it by hand, to be run                                                    |
+| `perf_budget.ahk`             | 28      | 28     | 0          | nothing                                                                                                   |
+| `tick_count.ahk`              | 93      | 93     | 0          | nothing                                                                                                   |
+| `wall_clock.ahk`              | 162     | 141    | 21         | nothing                                                                                                   |
+| `file_read_activity.ahk`      | 79      | 73     | 5          | one mutant does not run                                                                                   |
+| `boot_profiler.ahk`           | 320     | 300    | 20         | nothing                                                                                                   |
+| `logger.ahk`                  | 1841    | 1716   | 116        | lines 51, 125, 146, 148, 171, 223 and 1895: their new tests are red on them by hand, to be run            |
+| `http_client.ahk`             | 2519    | 2400   | 112        | three mutants do not run; lines 302, 303, 305 and 697: their new tests are red on them by hand, to be run |
 
 ## Under way on 30 December
 
 Not proven yet, nothing here counts as done:
 
-- Cut with `--shard`: `http_client.ahk`, with the mutants of the new request option; then
-  `crypto.ahk` over the new list.
+- The run of the new tests over their mutants, file by file.
+- The check of every listed equivalent. For `http_client.ahk`, `logger.ahk` and `locale.ahk` it runs
+  first over the tests of their own folder only.
 
 ## Seen, not repaired
 

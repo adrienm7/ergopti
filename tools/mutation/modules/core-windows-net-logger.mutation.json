@@ -2668,6 +2668,13 @@
 			"reason": "The function called does not read this argument."
 		},
 		{
+			"file": "{ergoptia.windows}/core/network/adapters/http_client.ahk",
+			"source": "if !FileExist(Path)",
+			"original": "!FileExist(Path)",
+			"replacement": "(false)",
+			"reason": "Reading a file that is not there raises, and the catch gives the same empty text."
+		},
+		{
 			"file": "{ergoptia.windows}/core/network/engine/external_url_policy.ahk",
 			"source": "ExternalUrl_OpenHttp(Url, RunFn := 0) {",
 			"original": "0",
