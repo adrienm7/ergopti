@@ -97,8 +97,9 @@ fi
 cp "$3/icon_512x512@2x.png" "$SEEN/final.png" 2>/dev/null
 (cd "$3" && for file in *; do printf '%s %s\\n' "$file" "$(cat "$file" | head -c 20 | grep -a '^at ' || echo picture)"; done) > "$5"`;
 const PLIST_BUDDY = `
-import plistlib, sys
+import os, plistlib, sys
 flag, command, path = sys.argv[1:]
+if os.environ.get('BUDDY_REFUSES', 'nothing') in command: sys.exit('Parse Error')
 assert flag == '-c'
 with open(path, 'rb') as source: data = plistlib.load(source)
 verb, key, *rest = command.split(' ')
@@ -248,7 +249,7 @@ function prepare(host, { executable = 'Notes', icon = 'icon', pictures } = {}) {
 	);
 	host.double(
 		'codesign',
-		'[ "$1" = -dv ] && echo "Signature=adhoc" >&2\n[ -z "${SIGN_REFUSES:-}" ] || exit 3'
+		'[ "$1" = -dv ] && echo "Signature=adhoc" >&2\n[ "$1" = -dv ] || touch -t 200001010000 "$4"\n[ -z "${SIGN_REFUSES:-}" ] || exit 3'
 	);
 	host.double('killall');
 	host.double(
@@ -386,6 +387,7 @@ runScenarios('app cloner script', [
 			assert.equal(info.CFBundleName, 'My Notes');
 			assert.deepEqual(fs.readdirSync(mac.profiles).sort(), ['.dock-update.lock', 'My Notes']);
 			assert.deepEqual(mac.leftWork(), []);
+			assert.ok(Date.now() - fs.statSync(app).mtimeMs < 1e8, 'the Finder is told it changed');
 			assert.equal(fs.statSync(app).mode & 0o777, 0o700, 'the clone is private to its user');
 			// A red icon takes the hue of the chosen color and keeps its light.
 			const [red, green, blue] = mac.final();
@@ -754,6 +756,7 @@ runScenarios('app cloner script', [
 				{ ICONUTIL_REFUSES: '1', FINDER_REFUSES: '1', QUICKLOOK_REFUSES: '1' }
 			);
 			assert.notEqual(blind.status, 0, 'a clone without any icon is refused');
+			assert.match(fs.readFileSync(mac.log, 'utf8'), /^Tint failed — using base PNG$/m);
 			leavesNothing(host, mac);
 		}
 	],
@@ -774,6 +777,8 @@ runScenarios('app cloner script', [
 				const run = mac.clone({ mode: 'custom', picture });
 				assert.equal(run.status, 0, run.stdout + run.stderr);
 				assert.deepEqual(mac.final(), SHADES[shade], name);
+				assert.doesNotMatch(run.stdout, /No such file/);
+				assert.doesNotMatch(said(), /^Tint failed/m);
 				assert.equal(said().includes(`Custom icon source: ${picture}\n`), shade === 'chosen');
 				assert.equal(/^Custom icon conversion failed/m.test(said()), shade === 'source');
 				assert.match(said(), /^Icon mode: custom \(no processing\)$/m);
@@ -886,6 +891,20 @@ runScenarios('app cloner script', [
 				/^PWA Python launcher written → .*\/MacOS\/launcher \(no compilation needed\)$/m
 			);
 			assert.match(log, /^PWA WKWebView launcher ready — URL=https:\/\/site\.example\//m);
+		}
+	],
+	[
+		'a web clone without its camera reasons is refused, one without the network key is not',
+		(host) => {
+			const mac = prepare(host);
+			const web = { web: '1', open: 'https://site.example/' };
+			for (const key of ['NSCameraUsageDescription', 'NSMicrophoneUsageDescription']) {
+				// macOS ends an application that asks for a device without saying why.
+				assert.notEqual(mac.clone(web, { BUDDY_REFUSES: key }).status, 0, key);
+				leavesNothing(host, mac);
+			}
+			const run = mac.clone(web, { BUDDY_REFUSES: 'NSAppTransportSecurity' });
+			assert.equal(run.status, 0, run.stdout + run.stderr);
 		}
 	]
 ]);

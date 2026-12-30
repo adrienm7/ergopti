@@ -8,8 +8,9 @@
  * installer calls: one download by each of its three ways, and the retry loop.
  *
  * FEATURES & RATIONALE:
- * 1. Which route a Mac's settings lead to is proved by the admission, route
- *    contract and sign-in relay checks. This one starts where the route is known.
+ * 1. The admission, route contract and sign-in relay checks prove which route a
+ *    Mac's settings lead to. This one adds what a child then receives, and what
+ *    the user reads when no route is found.
  * 2. The commands are doubles that note their arguments: a limit that is lost
  *    leaves a user in front of a download that never ends.
  *
@@ -39,6 +40,22 @@ const ADDRESS = 'https://files.example/some/file.bin?part=1';
 const CONTENT = 'the pinned content';
 const DIGEST = crypto.createHash('sha256').update(CONTENT).digest('hex');
 const RELAY = { HTTPS_PROXY: 'http://relay.example:3128' };
+const SETTINGS = `<dictionary> {
+  ExceptionsList : <array> {
+    0 : *.local
+    1 : intranet.example
+  }
+  HTTPEnable : 1
+  HTTPPort : 3128
+  HTTPProxy : plain.example
+  HTTPSEnable : 1
+  HTTPSPort : 3129
+  HTTPSProxy : secure.example
+}
+`;
+const AUTOMATIC =
+	'<dictionary> {\n  ProxyAutoConfigEnable : 1\n  ProxyAutoConfigURLString : http://a.example/p\n}\n';
+const DISCOVERY = '<dictionary> {\n  ProxyAutoDiscoveryEnable : 1\n}\n';
 const LIMITS = ['--connect-timeout', '30'];
 const RETRIES = ['--retry', '5', '--retry-delay', '5', '--retry-max-time', '300'];
 
@@ -228,6 +245,7 @@ runScenarios('network policy', [
 				naming(other),
 				naming(link),
 				naming(closed),
+				naming(host.folder('folder/Contents/MacOS', path.basename(mac.launcher))),
 				{ ...mac.native, ERGOPTI_LAUNCHER_INODE: '1' },
 				{ ...mac.native, ERGOPTI_LAUNCHER_DEVICE: undefined, ERGOPTI_LAUNCHER_INODE: undefined },
 				{ ...mac.native, ERGOPTI_LAUNCHER_EXECUTABLE: `${mac.launcher}.gone` }
@@ -239,6 +257,8 @@ runScenarios('network policy', [
 					'ERROR The native download input owner is unavailable. No download was started.\n'
 				);
 			}
+			host.write('stat-refuses', '*');
+			assert.equal(mac.download('"" resilient', mac.native).status, 78, 'nor an unknown one');
 			assert.deepEqual(host.calls('launcher'), []);
 			assert.deepEqual(host.calls('curl'), []);
 		}
@@ -280,17 +300,31 @@ runScenarios('network policy', [
 		'a relay of the environment or of the settings is used in place of the launcher',
 		(host) => {
 			const mac = prepare(host);
-			for (const extra of [
-				{ ...mac.native, ...RELAY },
-				{ ...mac.native, ERGOPTI_PROXY_OVERRIDE: 'http://chosen.example:8080' },
-				{ ...mac.native, ERGOPTI_PROXY_OVERRIDE: 'direct' }
+			const chosen = 'http://chosen.example:8080';
+			for (const [extra, said] of [
+				[RELAY, ''],
+				[
+					{ ERGOPTI_PROXY_OVERRIDE: chosen },
+					'INFO Downloads use the relay the proxy override in the Ergopti settings names.\n'
+				],
+				[
+					{ ERGOPTI_PROXY_OVERRIDE: 'direct' },
+					'INFO Downloads go direct: the proxy override in the Ergopti settings says so.\n'
+				]
 			]) {
 				host.forget();
-				const run = mac.download('"" resilient', extra);
+				const run = mac.download('"" resilient', { ...mac.native, ...extra });
 				assert.equal(run.status, 0, run.stderr);
+				assert.equal(run.stderr, said);
 				assert.deepEqual(host.calls('launcher'), []);
 				assert.equal(host.calls('curl').length, 1);
 			}
+			const alone = mac.call('echo "${all_proxy:-none} ${ALL_PROXY:-none} $HTTP_PROXY"', {
+				ERGOPTI_PROXY_OVERRIDE: chosen,
+				all_proxy: 'http://a.example:1',
+				ALL_PROXY: 'http://b.example:1'
+			});
+			assert.equal(alone.stdout, `none none ${chosen}\n`, 'the choice replaces every relay');
 			host.forget();
 			const refused = mac.download('"" resilient', { ERGOPTI_PROXY_OVERRIDE: 'ftp://odd' });
 			assert.equal(refused.status, 78);
@@ -372,7 +406,269 @@ echo "\${HTTPS_PROXY:-none} \${https_proxy:-none}"`,
 				warned.stderr,
 				/^WARN The automatic network configuration could not be used \(native_wpad_discovery\)\. Trying a direct connection\.$/m
 			);
-			assert.equal(mac.call('retry_network true').stderr, '', 'nothing to say otherwise');
+			const quiet = mac.call('retry_network true\necho on');
+			assert.deepEqual([quiet.stdout, quiet.stderr], ['on\n', ''], 'nothing to say otherwise');
+		}
+	],
+	[
+		'the relays and exceptions of the system settings reach every child, once',
+		(host) => {
+			const mac = prepare(host);
+			host.write('proxy', SETTINGS);
+			const shown =
+				'echo "$HTTPS_PROXY $https_proxy ${HTTP_PROXY:-} ${http_proxy:-} $NO_PROXY $no_proxy"';
+			const local = '.local,intranet.example,localhost,127.0.0.1,::1';
+			for (const [mode, said] of [
+				['', 'INFO Downloads use the relay the system network settings name.\n'],
+				['opaque', '']
+			]) {
+				const run = mac.call(`apply_system_network ${mode}\n${shown}`);
+				assert.equal(run.status, 0, run.stderr);
+				assert.equal(
+					run.stdout,
+					`${'http://secure.example:3129 '.repeat(2)}${'http://plain.example:3128 '.repeat(2)}${local} ${local}\n`
+				);
+				assert.equal(run.stderr, said);
+			}
+			// What the user already chose for plain addresses and exceptions stays.
+			const kept = mac.call(`apply_system_network opaque\n${shown}`, {
+				HTTP_PROXY: 'http://mine.example:1',
+				NO_PROXY: 'mine.example'
+			});
+			const own = 'mine.example,localhost,127.0.0.1,::1';
+			assert.equal(
+				kept.stdout,
+				`${'http://secure.example:3129 '.repeat(2)}http://mine.example:1  ${own} ${own}\n`
+			);
+		}
+	],
+	[
+		'an activation that refuses says the setting, and a later one starts afresh',
+		(host) => {
+			const mac = prepare(host);
+			const facts = '"$OPAQUE_NETWORK_FAILURE_PROVENANCE,$OPAQUE_NETWORK_PROXY_RESOLUTION_STATUS"';
+			const admit = (extra, mode = 'opaque') =>
+				mac.call(
+					`OPAQUE_NETWORK_FAILURE_PROVENANCE=old OPAQUE_NETWORK_PROXY_RESOLUTION_STATUS=old
+apply_system_network ${mode} && echo admitted ${facts} || echo $? ${facts}`,
+					extra
+				);
+			assert.equal(admit({}).stdout, 'admitted ,\n');
+			const cannot = (setting) =>
+				`ERROR The system proxy configuration (${setting}) cannot be used by this client. No download was started.\n`;
+			for (const [settings, word, said] of [
+				[AUTOMATIC, 'verified', cannot('an automatic proxy configuration file (PAC)')],
+				[DISCOVERY, 'verified', cannot('automatic proxy discovery (WPAD)')],
+				[
+					'<dictionary> {\n  SOCKSEnable : 1\n  SOCKSProxy : socks.example\n}\n',
+					'verified',
+					cannot('a SOCKS proxy without an HTTPS proxy')
+				],
+				[
+					'not a dictionary\n',
+					'unavailable',
+					'ERROR The system network configuration could not be read. No download was started.\n'
+				]
+			]) {
+				host.write('proxy', settings);
+				const run = admit({});
+				assert.equal(run.stdout, `78 ${word},unavailable\n`);
+				assert.equal(run.stderr, said);
+			}
+			for (const mode of ['', 'opaque']) {
+				const run = admit({ ERGOPTI_PROXY_OVERRIDE: 'ftp://odd' }, mode);
+				assert.equal(run.stdout, '78 verified,unavailable\n');
+			}
+			const direct = admit({ ERGOPTI_PROXY_OVERRIDE: 'direct' }, '');
+			assert.match(direct.stdout, /^admitted /);
+			host.write('scutil-refuses', '');
+			const closed = mac.call(
+				`managed_bootstrap_download ${quote(ADDRESS)} ${quote(mac.output)} ${DIGEST} || echo "refused $?"`
+			);
+			assert.equal(closed.stdout, 'refused 78\n');
+			assert.deepEqual(host.calls('curl'), [], 'a refused network is not tried all the same');
+		}
+	],
+	[
+		'where the settings command does not exist, a download goes on and an admission refuses',
+		(host) => {
+			const mac = prepare(host);
+			fs.renameSync(path.join(host.bin, 'scutil'), mac.at('scutil-away'));
+			const run = mac.download('"" resilient', {});
+			assert.equal(run.status, 0, run.stderr);
+			const admission = mac.call('apply_system_network opaque');
+			assert.equal(admission.status, 78);
+			assert.equal(
+				admission.stderr,
+				'ERROR The system network configuration is unavailable. No download was started.\n'
+			);
+		}
+	],
+	[
+		'an automatic configuration is asked of the launcher, for each address of the download',
+		(host) => {
+			const mac = prepare(host);
+			const answer = (text, status = 0) =>
+				fs.writeFileSync(
+					mac.launcher,
+					`#!/bin/sh\nprintf 'launcher|%s|%s|%s\\n' "$@" >> ${quote(host.log)}\necho ${quote(text)}\nexit ${status}\n`
+				);
+			const ask = (extra) =>
+				mac.call(
+					`OPAQUE_NETWORK_ROUTE_LOOKUP_STAGE=native_old
+resolve_system_route_for_probe && echo "found \${HTTPS_PROXY:-none} \${NO_PROXY:-none}" || echo "none $OPAQUE_NETWORK_ROUTE_LOOKUP_STAGE"`,
+					{ ...mac.native, ...extra }
+				);
+			const urls = { OPAQUE_NETWORK_PAC_PROBE_URLS: 'https://a.example\nhttps://b.example' };
+			answer('ROUTE http://relay.example:3128');
+			const found = ask(urls);
+			assert.equal(found.stdout, 'found http://relay.example:3128 none\n');
+			assert.equal(
+				found.stderr,
+				'INFO Model downloads use the relay the automatic network settings name.\n'
+			);
+			assert.deepEqual(host.calls('launcher'), [
+				['--managed-proxy-route', 'https://a.example', '20'],
+				['--managed-proxy-route', 'https://b.example', '20']
+			]);
+			answer('ROUTE direct');
+			const direct = ask(urls);
+			assert.equal(direct.stdout, 'found none none\n');
+			assert.equal(
+				direct.stderr,
+				'INFO The automatic network settings send model downloads directly.\n'
+			);
+			for (const settings of [AUTOMATIC, DISCOVERY]) {
+				host.write('proxy', settings);
+				const run = mac.call('apply_system_network opaque', { ...mac.native, ...urls });
+				assert.equal(run.status, 0, run.stderr);
+			}
+			host.forget();
+			host.write('proxy', SETTINGS);
+			assert.equal(mac.call('apply_system_network opaque', { ...mac.native, ...urls }).status, 0);
+			assert.deepEqual(host.calls('launcher'), [], 'named relays need no question');
+			for (const extra of [{}, { OPAQUE_NETWORK_PAC_PROBE_URL: 'http://a.example' }]) {
+				const run = ask(extra);
+				assert.deepEqual([run.stdout, run.stderr], ['none \n', '']);
+			}
+			assert.deepEqual(host.calls('launcher'), []);
+			answer('nothing useful', 3);
+			const failed = ask(urls);
+			assert.equal(failed.stdout, 'none \n');
+			assert.equal(
+				failed.stderr,
+				'INFO The automatic network settings named no route (unknown step).\n'
+			);
+			answer('STAGE native_pac_download', 3);
+			assert.equal(ask(urls).stdout, 'none native_pac_download\n');
+			answer('ROUTE direct');
+			host.refusing('awk')('-F*');
+			assert.equal(ask(urls).stdout, 'none \n', 'a plan nothing computes is no plan');
+		}
+	],
+	[
+		'an address list that is missing answers no, in silence',
+		(host) => {
+			const mac = prepare(host);
+			const run = mac.call('route_origins_for_client uv /nowhere/list.json || echo "no $?"');
+			assert.deepEqual([run.stdout, run.stderr], ['no 1\n', '']);
+			assert.match(mac.call('route_origins_for_client uv').stdout, /^https:\/\//);
+		}
+	],
+	[
+		'the daemon starts under the sign-in relay only where one is installed and needed',
+		(host) => {
+			const mac = prepare(host);
+			const relay = path.join(path.dirname(mac.launcher), 'ergopti-proxy-relay');
+			const install = (answer) =>
+				host.write(
+					relay,
+					`#!/bin/sh
+line=relay; for word in "$@"; do line="$line|$word"; done; printf '%s\\n' "$line" >> ${quote(host.log)}
+[ "$1" != probe ] || { printf '%s' ${quote(answer)}; exit 0; }
+while [ "$1" != -- ]; do shift; done; shift; exec "$@"
+`,
+					0o755
+				);
+			const settings = {
+				...mac.native,
+				HTTPS_PROXY: 'http://relay.example:3128/',
+				ERGOPTI_PROXY_RELAY_DIAL_MS: '10',
+				ERGOPTI_PROXY_RELAY_HANDSHAKE_MS: '20',
+				ERGOPTI_PROXY_RELAY_IDLE_MS: '30',
+				OPAQUE_NETWORK_PAC_PROBE_URLS: 'https://one.example https://two.example'
+			};
+			const start = (extra) =>
+				mac.call(`run_with_proxy_sign_in_relay sh -c 'echo "started \${HTTPS_PROXY:-none}"'`, {
+					...settings,
+					...extra
+				});
+			install('{"schema":1,"status":"required","scheme":"ntlm"}');
+			const signed = start();
+			assert.equal(signed.stdout, 'started http://relay.example:3128/\n');
+			assert.equal(
+				signed.stderr,
+				'INFO The proxy demands a network sign-in: model downloads go through the local relay.\n'
+			);
+			const limits = ['--dial-timeout-ms', '10', '--handshake-timeout-ms', '20'];
+			const upstream = ['--upstream', 'http://relay.example:3128'];
+			assert.deepEqual(host.calls('relay'), [
+				['probe', ...upstream, '--authority', 'one.example:443', ...limits],
+				[
+					'run',
+					...upstream,
+					'--variable',
+					'HTTPS_PROXY',
+					'--variable',
+					'https_proxy',
+					...limits,
+					'--idle-timeout-ms',
+					'30',
+					'--',
+					'sh',
+					'-c',
+					'echo "started ${HTTPS_PROXY:-none}"'
+				]
+			]);
+			host.forget();
+			const odd = start({ OPAQUE_NETWORK_PAC_PROBE_URLS: 'https://bad_host' });
+			assert.equal(odd.stdout, 'started none\n');
+			assert.match(odd.stderr, /its inputs are incomplete \(relay_unavailable\)/);
+			// A refusal nobody can write down does not keep the daemon from starting.
+			const receipt = host.write('a-file', '');
+			const unwritten = start({
+				OPAQUE_NETWORK_PAC_PROBE_URLS: 'https://bad_host',
+				ERGOPTI_PROXY_RELAY_REFUSAL_FILE: path.join(receipt, 'refusal')
+			});
+			assert.equal(unwritten.stdout, 'started none\n');
+			assert.match(
+				unwritten.stderr,
+				/could not be recorded for the model pull \(relay_unavailable\)/
+			);
+			const absent = (extra) => {
+				const run = start(extra);
+				assert.equal(run.stdout, 'started http://relay.example:3128/\n', run.stderr);
+				assert.match(
+					run.stderr,
+					/^INFO The proxy sign-in relay is not installed: .*\(not_installed\)/
+				);
+			};
+			absent({ ERGOPTI_LAUNCHER_INODE: '1' });
+			fs.chmodSync(relay, 0o644);
+			absent();
+			fs.renameSync(relay, mac.at('relay-away'));
+			absent();
+			fs.chmodSync(mac.at('relay-away'), 0o755);
+			fs.symlinkSync(mac.at('relay-away'), relay);
+			absent();
+			fs.renameSync(relay, mac.at('link-away'));
+			fs.mkdirSync(relay);
+			absent();
+			assert.deepEqual(host.calls('relay'), []);
+			assert.equal(
+				mac.call('run_with_proxy_sign_in_relay || echo "no $?"', settings).stdout,
+				'no 2\n'
+			);
 		}
 	]
 ]);

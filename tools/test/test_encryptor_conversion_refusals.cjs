@@ -75,7 +75,22 @@ fi
 ! ${set('output-appears')} || printf theirs > "$(cat ${quote(flag('output-appears'))})"
 if ${set('waits')}; then : > ${quote(flag('is-waiting'))}; exec /bin/sleep 60; fi
 ! ${set('enc-fails')} || exit 1
+if [ -s ${quote(flag('no-key'))} ]; then cat ${quote(flag('no-key'))}; exit; fi
 ${set('no-key')} || printf 'salt=00\\nkey=${KEY}\\niv =${IV}\\n'`
+	);
+	// The two commands whose macOS version is stricter, or writes otherwise.
+	host.double(
+		'head',
+		'case "$2" in -*) echo "head: illegal byte count -- $2" >&2; exit 1 ;; esac\nexec /usr/bin/head "$@"'
+	);
+	host.double(
+		'wc',
+		`if ${set('sizes-allowed')}; then
+	left=$(cat ${quote(flag('sizes-allowed'))})
+	[ "$left" -gt 0 ] || exit 1
+	echo $((left - 1)) > ${quote(flag('sizes-allowed'))}
+fi
+printf '%8s\\n' "$(/usr/bin/wc "$@")"`
 	);
 	const work = host.folder('work');
 	const clear = host.write('work/note.txt', TEXT);
@@ -109,6 +124,25 @@ function refuses(mac, attempt, status, sentence) {
 }
 
 const said = (sentence) => `encryptor_convert.sh: ${sentence}`;
+
+/** Starts a conversion, signals it once a step of it waits, and tells how it ended. */
+async function stopped(host, mac, signal, words, extra = {}) {
+	fs.rmSync(mac.flag('is-waiting'), { force: true });
+	const child = spawn('/bin/sh', [HELPER, ...words, mac.password], {
+		detached: true,
+		env: { PATH: `${host.bin}:/usr/bin:/bin`, HOME: host.home, ...extra },
+		stdio: 'ignore'
+	});
+	const ended = new Promise((resolve) => {
+		child.on('exit', (code, by) => resolve(by || code));
+	});
+	const watch = setInterval(() => {
+		if (!fs.existsSync(mac.flag('is-waiting'))) return;
+		clearInterval(watch);
+		process.kill(-child.pid, signal);
+	}, 20);
+	return ended.finally(() => clearInterval(watch));
+}
 
 runScenarios('Encryptor refusal', [
 	[
@@ -195,6 +229,10 @@ runScenarios('Encryptor refusal', [
 			refuses(mac, mac.encrypt, 1, said('OpenSSL could not encrypt'));
 			fs.renameSync(mac.flag('enc-fails'), mac.flag('no-key'));
 			refuses(mac, mac.encrypt, 1, said('OpenSSL printed no key'));
+			for (const half of [`key=${KEY}\niv =12\n`, `key=12\niv =${IV}\n`]) {
+				host.write('no-key', half);
+				refuses(mac, mac.encrypt, 1, said('OpenSSL printed no key'));
+			}
 			fs.renameSync(mac.flag('no-key'), mac.flag('spare'));
 			assert.equal(mac.encrypt().status, 0);
 			host.write('enc-fails', '');
@@ -213,6 +251,10 @@ runScenarios('Encryptor refusal', [
 			host.write('digests-allowed', '4');
 			refuses(mac, mac.encrypt, 1, said('the container does not verify'));
 			host.write('digests-allowed', '6');
+			host.write('sizes-allowed', '1');
+			refuses(mac, mac.encrypt, 1, said('the container does not verify'));
+			host.write('digests-allowed', '6');
+			host.write('sizes-allowed', '2');
 			assert.equal(mac.encrypt().status, 0);
 		}
 	],
@@ -352,23 +394,21 @@ runScenarios('Encryptor refusal', [
 					['SIGHUP', 129],
 					['SIGINT', 130]
 				]) {
-					fs.rmSync(mac.flag('is-waiting'), { force: true });
-					const child = spawn('/bin/sh', [HELPER, mode, input, output, mac.password], {
-						detached: true,
-						env: { PATH: `${host.bin}:/usr/bin:/bin`, HOME: host.home },
-						stdio: 'ignore'
-					});
-					const ended = new Promise((resolve) => {
-						child.on('exit', (code, by) => resolve(by || code));
-					});
-					const watch = setInterval(() => {
-						if (!fs.existsSync(mac.flag('is-waiting'))) return;
-						clearInterval(watch);
-						process.kill(-child.pid, signal);
-					}, 20);
-					assert.equal(await ended, status);
+					assert.equal(await stopped(host, mac, signal, [mode, input, output]), status);
 					assert.deepEqual(fs.readdirSync(mac.work).sort(), ['note.enc', 'note.txt'], signal);
 				}
+		}
+	],
+	[
+		'stopped before it made anything, a conversion removes nothing the environment names',
+		async (host) => {
+			const mac = prepare(host);
+			const theirs = host.write('theirs', 'theirs');
+			host.double('mktemp', `: > ${quote(mac.flag('is-waiting'))}\nexec /bin/sleep 60`);
+			const words = ['encrypt', mac.clear, mac.sealed];
+			const named = { stage: theirs, envelope: theirs };
+			assert.equal(await stopped(host, mac, 'SIGTERM', words, named), 143);
+			assert.equal(fs.readFileSync(theirs, 'utf8'), 'theirs');
 		}
 	]
 ]);

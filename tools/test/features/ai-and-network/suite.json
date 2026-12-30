@@ -642,6 +642,56 @@
 			"args": ["tools/test/test-managed-worker-steps.cjs"],
 			"repro": "npm run test:managed-worker-steps",
 			"requires": ["pwsh"]
+		},
+		{
+			"id": "macos-mlx-installer",
+			"ordinal": 1475,
+			"name": "the MLX installer brings uv and Python, and keeps the former environment when a step fails",
+			"cmd": "node",
+			"args": ["tools/test/test_macos_mlx_installer.cjs"],
+			"repro": "npm run test:macos-mlx-installer",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "macos-mtplx-installer",
+			"ordinal": 1476,
+			"name": "the MTPLX installer replaces an environment only by one that imports",
+			"cmd": "node",
+			"args": ["tools/test/test_macos_mtplx_installer.cjs"],
+			"repro": "npm run test:macos-mtplx-installer",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "macos-native-python-bootstrap",
+			"ordinal": 1477,
+			"name": "the native Python installers start only pinned files, whatever route brought them",
+			"cmd": "node",
+			"args": ["tools/test/test_macos_native_python_bootstrap.cjs"],
+			"repro": "npm run test:macos-native-python-bootstrap",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "macos-network-policy-script",
+			"ordinal": 1478,
+			"name": "the macOS network policy bounds, checks and retries each download",
+			"cmd": "node",
+			"args": ["tools/test/test_macos_network_policy_script.cjs"],
+			"repro": "npm run test:macos-network-policy-script",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
+		},
+		{
+			"id": "macos-runtime-pins",
+			"ordinal": 1479,
+			"name": "the shipped pins of uv and Python are whole for both processors",
+			"cmd": "node",
+			"args": ["tools/test/test_macos_runtime_pins.cjs"],
+			"repro": "npm run test:macos-runtime-pins",
+			"requires": ["python3"],
+			"platforms": ["linux", "darwin"]
 		}
 	]
 }
