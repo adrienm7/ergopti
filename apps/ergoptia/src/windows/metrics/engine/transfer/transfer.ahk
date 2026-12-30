@@ -48,12 +48,11 @@ _KL_Transfer_Derive(PasswordHex, Salt) {
 _KL_Transfer_Encrypt(Source, Destination, PasswordHex) {
 	Salt := CryptoRandomBytes(8)
 	Derived := _KL_Transfer_Derive(PasswordHex, Salt)
-	Target := KL_TransferFiles_Create(Destination)
-	try {
-		Target.RawWrite(_KL_Vault_Utf8(KL_TRANSFER_SALT_MARK))
-		Target.RawWrite(Salt)
-		_KL_Transfer_Cipher(Source, 0, Target, Derived, true)
-	} finally Target.Close()
+	KL_TransferFiles_Write(Destination, Sealed)
+	Sealed(Target) {
+		return Target.RawWrite(_KL_Vault_Utf8(KL_TRANSFER_SALT_MARK)) + Target.RawWrite(Salt)
+			+ _KL_Transfer_Cipher(Source, 0, Target, Derived, true)
+	}
 }
 
 ; Decrypts an openssl payload that starts at Start into a file.
@@ -63,18 +62,18 @@ _KL_Transfer_Decrypt(Source, Start, Destination, PasswordHex) {
 		throw Error("the payload has no salt")
 	Salt := Buffer(8)
 	FSBufferMove(Salt.Ptr, Head["buffer"].Ptr + 8, 8)
-	Target := KL_TransferFiles_Create(Destination)
-	try _KL_Transfer_Cipher(Source, Start + 16, Target, _KL_Transfer_Derive(PasswordHex, Salt), false)
-	finally Target.Close()
+	Derived := _KL_Transfer_Derive(PasswordHex, Salt)
+	KL_TransferFiles_Write(Destination, (Target) => _KL_Transfer_Cipher(Source, Start + 16, Target, Derived, false))
 }
 
 ; Runs AES-256-CBC over a file from Start to its end. Each slice starts from the
 ; last ciphertext block of the one before; only the last one is padded.
+; @returns {Integer} The number of bytes written.
 _KL_Transfer_Cipher(Source, Start, Target, Derived, Encrypt) {
 	Handle := KL_TransferFiles_Open(Source)
 	try {
 		Handle.Pos := Start
-		Left := Handle.Length - Start, Iv := Derived[2], Slice := Buffer(KL_TRANSFER_SLICE_BYTES)
+		Left := Handle.Length - Start, Iv := Derived[2], Slice := Buffer(KL_TRANSFER_SLICE_BYTES), Total := 0
 		loop {
 			Count := Min(Left, KL_TRANSFER_SLICE_BYTES)
 			if Count && Handle.RawRead(Slice, Count) != Count
@@ -85,8 +84,9 @@ _KL_Transfer_Cipher(Source, Start, Target, Derived, Encrypt) {
 				throw Error("AES refused")
 			if Out.UsedSize && Target.RawWrite(Out, Out.UsedSize) != Out.UsedSize
 				throw OSError(A_LastError, -1, "short write")
+			Total += Out.UsedSize
 			if Left == 0
-				return
+				return Total
 			Iv := Buffer(16)
 			FSBufferMove(Iv.Ptr, (Encrypt ? Out.Ptr : Slice.Ptr) + Count - 16, 16)
 		}
@@ -231,11 +231,8 @@ KL_Transfer_Pack(Work) {
 KL_Transfer_Publish(Work, Path, Header) {
 	Stage := Path . ".part"
 	try {
-		Target := KL_TransferFiles_Create(Stage)
-		try {
-			Target.RawWrite(_KL_Vault_Utf8(Header))
-			KL_TransferFiles_Append(Work . "\payload", Target)
-		} finally Target.Close()
+		KL_TransferFiles_Write(Stage, (Target) =>
+			Target.RawWrite(_KL_Vault_Utf8(Header)) + KL_TransferFiles_Append(Work . "\payload", Target))
 		KL_TransferFiles_Publish(Stage, Path)
 	} catch as Err {
 		KL_TransferFiles_Discard(Stage)
@@ -283,10 +280,16 @@ KL_Transfer_Install(MetricsDir, Work, Transfer) {
 		Stage := MetricsDir . "\." . Id . ".importing"
 		if DirExist(Stage)
 			DirDelete(Stage, true)
-		DirCreate(Stage)
-		for Name in ["device.json", "data.sql"]
-			KL_TransferFiles_Copy(Work . "\files\by_device\" . Id . "\" . Name, Stage . "\" . Name)
-		DirMove(Stage, MetricsDir . "\by_device\" . Id, "R")
+		try {
+			DirCreate(Stage)
+			for Name in ["device.json", "data.sql"]
+				KL_TransferFiles_Copy(Work . "\files\by_device\" . Id . "\" . Name, Stage . "\" . Name)
+			DirMove(Stage, MetricsDir . "\by_device\" . Id, "R")
+		} catch as Err {
+			; A full disk needs its room back
+			KL_TransferFiles_RemoveFolder(Stage)
+			throw Err
+		}
 		Added += 1
 	}
 	LoggerSuccess("Keystats", "Statistics imported: {1} computer(s) added, {2} already there.", Added, Ids.Length - Added)

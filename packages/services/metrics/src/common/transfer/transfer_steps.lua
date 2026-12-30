@@ -90,9 +90,10 @@ for id in "$@"; do
 	# Beside by_device, never in it: a half-made folder there refuses the next start
 	stage=${target%/by_device}/.$id.importing
 	@rm@ -rf "$stage"
-	@mkdir@ "$stage" || exit 1
-	@cp@ "$work/files/by_device/$id/device.json" "$work/files/by_device/$id/data.sql" "$stage/" || exit 1
-	@mv@ "$stage" "$target/$id" || exit 1
+	# A full disk needs its room back
+	@mkdir@ "$stage" \
+		&& @cp@ "$work/files/by_device/$id/device.json" "$work/files/by_device/$id/data.sql" "$stage/" \
+		&& @mv@ "$stage" "$target/$id" || { @rm@ -rf "$stage"; exit 1; }
 	echo added
 done
 ]]

@@ -89,6 +89,25 @@ _BkJ_Refused(Root) {
 	AssertFalse(Backup_Restore(MetricsDir, Backup_Open(Path, Vector["password"]), Ports, &Reason) is Map)
 	AssertEqual("words-not-ready", Reason)
 }
+; A copy that stops in the middle, as on a full disk: here a program holds the file.
+_BkJ_CutInstall(Root) {
+	Vector := _BkJ_Vectors(), Path := Root . "\vector", Work := Root . "\work"
+	FSWriteBytesStrict(Path, CryptoBase64Decode(Vector["file_base64"]))
+	MetricsDir := _KLT_Computer(Root, "new"), Opened := Backup_Open(Path, Vector["password"])
+	Folder := Work . "\files\by_device\" . Vector["device"]
+	DirCreate(Folder)
+	FileAppend(Vector["data_sql"], Folder . "\data.sql", "UTF-8-RAW")
+	FileAppend('{"host_signature": "other"}', Folder . "\device.json", "UTF-8-RAW")
+	Transfer := KL_Vault_OpenTransfer(Opened["vault_text"], "", &Reason, KL_Vault_Unhex(Opened["note"]["folder_key"]))
+	Held := FileOpen(Folder . "\data.sql", "r-rwd")
+	AssertThrows(() => KL_Transfer_Install(MetricsDir, Work, Transfer))
+	Held.Close()
+	loop files MetricsDir . "\*", "D"
+		AssertEqual("by_device", A_LoopFileName, "the half-made folder gives its room back")
+	AssertEqual(1, KL_Transfer_Install(MetricsDir, Work, Transfer)["added"], "then it comes back whole")
+}
+Test("backup file: a restore that is cut leaves no half-made folder", (*) => _BkJ_With(_BkJ_CutInstall))
+
 _BkJ_Lengths() {
 	for Row in [["12345678", true], ["1234567", false], ["été été", false], ["étéétéét", true], ["😀😀😀😀", false], ["", false]]
 		AssertEqual(Row[2], BackupFile_IsLongEnough(Row[1]) ? true : false, Row[1])

@@ -21,6 +21,7 @@
 #Include ../../../../metrics/engine/transfer/transfer.ahk
 #Include ../../../../metrics/engine/transfer/backup.ahk
 #Include ../../../../_generated/identifiers.ahk
+#Include ../../../../_generated/registry_limits.ahk
 #Include ../../../../settings/engine/backup/backup_file.ahk
 #Include ../../../../settings/engine/backup/backup_job.ahk
 #Include ../../../../settings/engine/backup/backup_commands.ahk
@@ -38,6 +39,7 @@ AppFoldersRoot() => HOME . "\local\"
 KL_MetricsDirFor(Folder) => RTrim(Folder, "\") . "\metrics"
 KL_LedgerPurge_WithJournal(MetricsDir, Body) => Called("journal") ? Body.Call() : 0
 Updater_CurrentVersion() => "2.0.0"
+TimingsGet(Section, Key) => RegistryLimitsCount(Section, Key)
 LearnedWords_IsReady() => Child.answers.Get("words ready", true)
 LearnedWords_Text() => Child.answers.Get("words", "ergoptique")
 LearnedWords_Bring(Text) => (Called("words", Text), {Refusal: Child.answers.Get("words refusal", ""), Added: 7})

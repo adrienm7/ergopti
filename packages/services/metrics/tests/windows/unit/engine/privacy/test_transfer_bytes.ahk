@@ -85,6 +85,17 @@ _KLTB_Copy(Home) {
 Test("Transfer files: a copy holds the bytes that were counted, and no other (transfer-files-copy)",
 	VaultHome_Run.Bind(_KLTB_Copy))
 
+_KLTB_Write(Home) {
+	Path := Home.Root . "\written"
+	KL_TransferFiles_Write(Path, (Target) => Target.RawWrite(_KL_Vault_Utf8("<")) + Target.RawWrite(_KL_Vault_Utf8("012")))
+	AssertEqual("<012", VaultHome_Text(Path))
+	; What a full disk does: more bytes counted than the file holds
+	Lost := (Target) => Target.RawWrite(_KL_Vault_Utf8("012")) + 2
+	AssertTrue(VaultHome_Thrown(() => KL_TransferFiles_Write(Path, Lost)) is OSError)
+	_KLTB_AssertFree(Path, "a failed write can be removed")
+}
+Test("Transfer files: a file shorter than what was written is refused (full-disk-write)", VaultHome_Run.Bind(_KLTB_Write))
+
 
 
 

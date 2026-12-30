@@ -61,6 +61,15 @@ local function computer(root)
 	return machine
 end
 
+--- Makes one program of a computer stop on a full disk, after it did part of its work.
+local function fill_disk(machine, name)
+	local real, script = machine.ports.tool(name), machine.root .. "/full " .. name
+	write(script, "#!/bin/sh\n" .. real .. " \"$@\"\nexit 1\n")
+	assert(capture("chmod 700 " .. quote(script)))
+	local tool = machine.ports.tool
+	function machine.ports.tool(asked) return asked == name and quote(script) or tool(asked) end
+end
+
 --- What a job answers, called back at once by the test's runner.
 local answer = require("tests.lua.metrics.transfer.outcome")
 local function outcome(start, ...) return answer(helpers, start, ...) end
@@ -187,6 +196,41 @@ local function vector_cases()
 	end)
 end
 
+local function full_disk_cases()
+	-- Every program of the scripts exits with an error when a write is refused
+	it("keeps the earlier file when the disk fills during any step of a save", function(root)
+		for _, name in ipairs({ "mkdir", "cp", "head", "tar", "gzip", "openssl", "cat" }) do
+			local machine = computer(root .. "/" .. name)
+			assert(machine.keyring.create())
+			machine.add(DEVICE, LEDGER, "old")
+			local path = machine.root .. "/file"
+			write(path, "the earlier backup")
+			fill_disk(machine, name)
+			local result = outcome(machine.jobs.save, { path = path, statistics = true })
+			helpers.assert_nil(result, name)
+			helpers.assert_eq(read(path), "the earlier backup", name)
+			helpers.assert_nil(read(path .. ".part"), name)
+			helpers.assert_eq((select(2, capture("ls " .. quote(machine.root .. "/work")))), "", name)
+		end
+	end)
+
+	it("changes nothing when the disk fills during a restore, and restores once there is room", function(root)
+		local _, _, path = saved(root, { password = PASSWORD, statistics = true })
+		for _, name in ipairs({ "tail", "gzip", "tar", "cp" }) do
+			local new = computer(root .. "/" .. name)
+			local opened = assert(outcome(new.jobs.open, path, PASSWORD))
+			local tool = new.ports.tool
+			fill_disk(new, name)
+			helpers.assert_nil((outcome(new.jobs.restore, opened)), name)
+			helpers.assert_eq(#new.order, 0, name)
+			helpers.assert_eq((select(2, capture("ls -A " .. quote(new.root .. "/metrics")))), "by_device\n", name)
+			helpers.assert_eq((select(2, capture("ls -A " .. quote(new.root .. "/metrics/by_device")))), "", name)
+			new.ports.tool = tool
+			helpers.assert_eq(assert(outcome(new.jobs.restore, opened)).computers.added, 1, name)
+		end
+	end)
+end
+
 local function refusal_cases()
 	it("changes nothing from a file that is damaged, cut or not one", function(root)
 		local _, _, path = saved(root, { password = PASSWORD, statistics = true })
@@ -263,6 +307,7 @@ function M.register(test_helpers, test_env)
 	helpers.describe("the backup job", function()
 		round_trip_cases()
 		vector_cases()
+		full_disk_cases()
 		refusal_cases()
 	end)
 end
