@@ -198,7 +198,7 @@ public class Speller extends SpellCheckerService {
 		if (good != null && most > 0) offers.add(good);
 		// An application may want to know of the mistake alone.
 		if (most > 0) for (String s : l.words().others(before, most))
-			if (offers.size() < most && !offers.contains(s) && !s.equals(w) && l.learned().offers(s)) offers.add(s);
+			if (offers.size() < most && !offers.contains(s) && l.learned().offers(s)) offers.add(s);
 		int what = SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_TYPO;
 		if (good != null) what |= SuggestionsInfo.RESULT_ATTR_HAS_RECOMMENDED_SUGGESTIONS;
 		return new SuggestionsInfo(what, offers.toArray(new String[0]));

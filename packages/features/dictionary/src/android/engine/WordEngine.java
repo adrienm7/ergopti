@@ -1968,7 +1968,7 @@ public final class WordEngine {
 		String tail = vocabulary.word(second);
 		boolean spaced = !between.isEmpty();
 		// « desue » is not « des UE »: initials are typed with their capitals.
-		if (letters.shape(vocabulary.shown(second)) == Letters.Shape.UPPER && tail.length() > 1) return;
+		if (letters.shape(vocabulary.shown(second)) == Letters.Shape.UPPER) return;
 		String group = glued ? "languages." + vocabulary.language + ".glued" : "correction";
 		if (spaced && gain == 0 && Math.min(vocabulary.alone(first), vocabulary.alone(second)) < rules.number(group + ".min_part_score")) return;
 		Place start = place.followedBy(tail);

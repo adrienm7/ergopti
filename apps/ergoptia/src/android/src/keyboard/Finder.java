@@ -163,7 +163,6 @@ final class Finder {
 		String rest = w.substring(i + 1);
 		if (t.startsWith(rest, i) || t.startsWith(rest, i + 1) || t.startsWith(w.substring(i), i + 1)) return true;
 		return (
-			i + 1 < w.length() &&
 			i + 1 < t.length() &&
 			w.charAt(i) == t.charAt(i + 1) &&
 			w.charAt(i + 1) == t.charAt(i) &&
