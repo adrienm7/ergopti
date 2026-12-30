@@ -16,6 +16,9 @@ const Impact = require('../../ci/scope/change-impact.cjs');
 const { runParts } = require('../../ci/scope/part-plan.cjs');
 const { lotsOf } = require('../../ci/scope/common-lots.cjs');
 
+// The checkout does not change while a test plans its pushes.
+const portsOf = Impact.repositoryPortsReader();
+
 /**
  * What a dev push decides for the app, against two past runs: the older proved every part, the
  * newer one ended the app's job as told.
@@ -63,7 +66,7 @@ function pushAfter(job, conclusion, changed) {
 			repo: {
 				changedSince: () => changed,
 				// The real reads: a folder above the app, which every driver names, is none of it.
-				repositoryPorts: (files) => Impact.repositoryPorts(files),
+				repositoryPorts: (files) => portsOf(files),
 				unitScope: () => assert.fail('no desktop lane is scoped'),
 				commonChecks: () => new Set()
 			}

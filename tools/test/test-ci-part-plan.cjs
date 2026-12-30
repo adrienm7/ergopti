@@ -49,6 +49,8 @@ const tracked = execFileSync('git', ['ls-files', '-z'], {
 	.filter(Boolean);
 const PARTS = PartPlan.runParts(CommonLots.lotsOf(DEV));
 const sha = (letter) => letter.repeat(40);
+// Every plan below reads this one checkout, which nothing here changes.
+const portsOf = Impact.repositoryPortsReader();
 
 /**
  * Plans one dev push against past runs, newest first: each names its head and
@@ -93,7 +95,7 @@ function plan(runs, changes) {
 			},
 			repo: {
 				changedSince: (base) => changes[base[0]] ?? null,
-				repositoryPorts: (files) => Impact.repositoryPorts(files),
+				repositoryPorts: (files) => portsOf(files),
 				unitScope: (lane, record) =>
 					UnitScope.unitScope(lane, record, (files) => Verify.driverTestScope(files, null)),
 				commonChecks: (record) => Verify.changeCheckIds(record.files.map(({ file }) => file))
