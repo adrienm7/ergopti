@@ -254,11 +254,9 @@ func (l *lister) returned(n *ast.ReturnStmt) {
 }
 
 // plain tells a result that is already empty, or a boolean its own operator changes.
+// A nil needs no word here: it is its own empty value, which is no mutant.
 func (l *lister) plain(value ast.Expr) bool {
 	known := l.info.Types[value]
-	if known.IsNil() {
-		return true
-	}
 	if known.Value == nil {
 		return false
 	}
@@ -342,7 +340,7 @@ func (l *lister) binary(n *ast.BinaryExpr) {
 
 // logged spares the strings a logging call carries.
 func (l *lister) logged(n *ast.CallExpr) {
-	name := ""
+	var name string
 	switch called := n.Fun.(type) {
 	case *ast.Ident:
 		name = called.Name
@@ -361,7 +359,8 @@ func (l *lister) logged(n *ast.CallExpr) {
 }
 
 func (l *lister) literal(n *ast.BasicLit) {
-	replacement, operator := "", "number"
+	var replacement string
+	operator := "number"
 	switch n.Kind {
 	case token.STRING:
 		replacement, operator = `""`, "string"
@@ -369,10 +368,8 @@ func (l *lister) literal(n *ast.BasicLit) {
 			replacement = `"mutated"`
 		}
 	case token.CHAR:
-		character, _, _, err := strconv.UnquoteChar(n.Value[1:len(n.Value)-1], '\'')
-		if err != nil {
-			return
-		}
+		// The parser has accepted the literal: it is always one character.
+		character, _, _, _ := strconv.UnquoteChar(n.Value[1:len(n.Value)-1], '\'')
 		replacement = strconv.QuoteRune(character + 1)
 	case token.INT, token.FLOAT:
 		value := constant.MakeFromLiteral(n.Value, n.Kind, 0)
