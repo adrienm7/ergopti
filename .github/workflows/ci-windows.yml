@@ -1539,6 +1539,13 @@ jobs:
       # Then this application itself, accepted during a slowed start, as a hurried
       # user of the next release would.
       # Last, because it points GitHub's names at this machine while it runs.
+      - name: Keep a memory dump of an application that crashes while it updates
+        shell: pwsh
+        run: |
+          foreach ($program in 'Ergoptia.exe', 'ErgoptiPlus.exe') {
+            ./tools/ci/windows/driver-crash-dumps.ps1 -Keep $program
+          }
+
       - name: Update every published release to this application
         shell: bash
         timeout-minutes: 20
@@ -1549,6 +1556,11 @@ jobs:
           # The steps above started the application on this runner.
           python -B tools/diagnostics/windows_update_proof.py run --disposable \
               "$RUNNER_TEMP/package/apps/ergoptia/src/windows/Ergoptia.exe" "$RUNNER_TEMP/update-proof"
+
+      - name: Show where a failed update crashed
+        if: failure()
+        shell: pwsh
+        run: ./tools/ci/windows/driver-crash-dumps.ps1 -Show
 
   windows-ok:
     name: 'Verdict (All mandatory results)'

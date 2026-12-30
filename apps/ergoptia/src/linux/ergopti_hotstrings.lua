@@ -201,11 +201,11 @@ end
 do
 	local reserved, reserve_error = require("core.lifecycle.engine.shutdown.signal_handlers").reserve_webkit_gc_signal()
 	if not reserved then error(reserve_error, 0) end
+	require("core.lifecycle.engine.shutdown.signal_handlers").survive_closed_pipes()
 end
 
--- Before anything can start a process or keep a reference to io.popen,
--- os.execute or luv.spawn: host programs get the session's environment back,
--- not the private runtime's search paths (core/process/adapters/host_environment.lua).
+-- Before anything can start a process or keep io.popen, os.execute or luv.spawn: host
+-- programs get the session's environment back, not the private runtime's search paths.
 require("core.process.adapters.host_environment").install()
 
 --- Prints the CLI usage. Deliberately ENGLISH, not translated.

@@ -31,6 +31,9 @@ SetWorkingDir(A_ScriptDir)
 ; the vendored UIA.ahk shadows globals on purpose. Every other warning class
 ; stays on and fails the CI compiler-warning gate.
 #Warn LocalSameAsGlobal, Off
+; The driver's own ceiling. Past the default of 10, the letters typed while key callbacks
+; wait for one another were dropped, and a loaded machine then failed what the driver does.
+#MaxThreads 64
 ; Parse runner flags:
 ;   --dry-run        parse/load gate only — register every test, skip execution.
 ;   --interactive    explicitly allow tests that activate windows or inject keys.
@@ -429,6 +432,7 @@ InstallHotstringHooks()
 #Include ../platform/system/accessibility.ahk
 #Include ../core/ui/engine/font_scale.ahk
 #Include ../core/lifecycle/engine/shutdown/key_release.ahk
+#Include ../core/lifecycle/engine/shutdown/process_end.ahk
 #Include ../core/lifecycle/engine/shutdown/quit_admission.ahk
 #Include ../core/lifecycle/engine/shutdown/quit_confirmation.ahk
 #Include ../core/events/timer_scheduler.ahk
@@ -769,6 +773,7 @@ InstallSendNoOps()
 #Include unit/suite/test_runner_shard.ahk
 #Include unit/suite/test_child_receipt_read.ahk
 #Include unit/suite/test_cost_ratio.ahk
+#Include unit/suite/test_critical_double.ahk
 
 ; Metrics boolean preferences retain their existing transaction owner; ordinary
 ; chord syntax tests use the shared parser and registrar without binding hotkeys.
@@ -2444,6 +2449,8 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/lifecycle/engine/reload/test_terminal_handoff_bounds.ahk
 #Include unit/core/lifecycle/engine/reload/test_terminal_handoff_edges.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_key_release_answers.ahk
+#Include unit/core/lifecycle/engine/shutdown/test_process_end.ahk
+#Include unit/core/events/test_thread_ceiling.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_admission_boundaries.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_quit_confirmation_answers.ahk
 #Include unit/core/lifecycle/engine/shutdown/test_uninstall_ownership.ahk

@@ -32,7 +32,12 @@ const { exerciseLab } = require('./site-lab.cjs');
 const { exerciseLanguages } = require('./site-languages.cjs');
 const { exerciseLiveParts } = require('./site-live-parts.cjs');
 const { exerciseMotion } = require('./site-motion.cjs');
-const { cutByLeaving, recordFailures } = require('./site-page-failures.cjs');
+const {
+	cutByLeaving,
+	networkProcessFate,
+	networkProcesses,
+	recordFailures
+} = require('./site-page-failures.cjs');
 const { exercisePreferences } = require('./site-preferences.cjs');
 
 const { MENU, visit } = newPages;
@@ -187,6 +192,7 @@ async function holdUntilForwarded(page, formerPath) {
 async function openFormer(context, origin, basePath, { from, target }) {
 	const fresh = await context.newPage();
 	const hops = traceHops(fresh);
+	const serving = networkProcesses();
 	try {
 		await holdUntilForwarded(fresh, basePath + from.split(/[?#]/)[0]);
 		// The page is replaced while it opens, and WebKit once told that as an internal
@@ -208,7 +214,8 @@ async function openFormer(context, origin, basePath, { from, target }) {
 			if (landed !== target) await new Promise((resolve) => setTimeout(resolve, 100));
 		}
 		const where = `Former address ${from} in ${browserName(fresh)}, hops:\n`;
-		assert.equal(landed, target, where + hops.report() + opening);
+		const fate = landed === target ? '' : networkProcessFate(serving, networkProcesses());
+		assert.equal(landed, target, where + hops.report() + opening + fate);
 		await fresh.locator(MENU).waitFor({ state: 'attached' });
 		return '';
 	} finally {

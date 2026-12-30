@@ -16,7 +16,10 @@
  * 3. The third run makes each key slow to serve, as a loaded PC does: the successor's
  *    request then interrupts the hotkey of a press, which an exit accepted at once
  *    would end. One reload in three lost it (2026-12-24).
- * 4. Wine has no WebView2, so the crash that once left no driver is not covered here.
+ * 4. The fourth run gives the driver an object that never lets go. A driver had logged
+ *    its last line and then stayed for good while AutoHotkey freed the script's objects;
+ *    the successor asked the user whether to wait (real Windows, 2026-12-30).
+ * 5. Wine has no WebView2, so the crash that once left no driver is not covered here.
  * ==============================================================================
  */
 
@@ -59,6 +62,18 @@ function slowGates(windows) {
 }
 
 /**
+ * Gives a private copy of the driver an object whose release never ends.
+ * @param {string} windows
+ */
+function heldObject(windows) {
+	fs.appendFileSync(
+		path.join(windows, LIFECYCLE),
+		'\nclass NeverLetsGo {\n\t__Delete() {\n\t\tloop\n\t\t\tDllCall("Sleep", "UInt", 50)\n\t}\n}\n' +
+			'global _NeverLetsGo := NeverLetsGo()\n'
+	);
+}
+
+/**
  * Measures until a run can be judged: a window that takes the focus also takes presses,
  * so its count proves nothing. A run that can be judged is never measured again.
  * @param {object} options As runReloads takes them.
@@ -84,7 +99,8 @@ async function main() {
 		for (const [exit, alter, reloads = RELOADS] of [
 			['as shipped', undefined],
 			[`held back ${SLOW_GATES_MS} ms`, slowGates],
-			[`with keys served in ${SLOW_KEY_MS} ms`, slowKeys, SLOW_KEY_RELOADS]
+			[`with keys served in ${SLOW_KEY_MS} ms`, slowKeys, SLOW_KEY_RELOADS],
+			['with an object that never lets go', heldObject]
 		]) {
 			const { gaps, typed, served } = await measure(
 				{ reloads, every: EVERY_MS, prepared: false, wine: true },

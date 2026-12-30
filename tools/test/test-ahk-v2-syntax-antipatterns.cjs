@@ -63,7 +63,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { inventedBuiltIns, threadCeiling } = require('./lib/ahk-built-in-variables.cjs');
+const { inventedBuiltIns, ceilingErrors } = require('./lib/ahk-built-in-variables.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const WIN_DIR = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');
@@ -482,8 +482,7 @@ for (const file of files)
 
 // The driver nests more than AutoHotkey's ten default threads (com-reference-ceiling).
 const entry = files.find((file) => path.dirname(file) === WIN_DIR);
-if (threadCeiling(fs.readFileSync(entry, 'utf8')) <= threadCeiling(''))
-	errors.push(`${path.relative(ROOT, entry)}: the driver raises its ceiling with #MaxThreads`);
+errors.push(...ceilingErrors(entry, ['tests/run_all.ahk', 'tests/e2e/run_e2e.ahk']));
 
 if (errors.length > 0) {
 	console.error(

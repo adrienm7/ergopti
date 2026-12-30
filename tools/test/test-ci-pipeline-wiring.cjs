@@ -931,6 +931,8 @@ const STEP_CONDITIONS = [
 	[WINDOWS_BOX, 'test-ahk', 'Annotate AHK results', 'always()'],
 	[WINDOWS_BOX, 'test-ahk', 'Publish AHK execution manifest', 'always()'],
 	[WINDOWS_BOX, 'e2e-ahk', 'Retain E2E native streams', 'always()'],
+	// Only reads what the red step before it left.
+	[WINDOWS_BOX, 'launch-windows', 'Show where a failed update crashed', 'failure()'],
 	// The Windows Integration lots: each check runs once, in its own lot.
 	[
 		WINDOWS_BOX,
