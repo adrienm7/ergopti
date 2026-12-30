@@ -109,6 +109,8 @@
 		"needsAccess": "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet.",
 		"intro": "Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur l’appareil.",
 		"off": "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus.",
+		"damaged": "La liste était abîmée : elle est gardée à part, et le clavier apprend de nouveau. Tout oublier l’efface aussi.",
+		"damagedNow": "Mots appris abîmés : gardés à part, le clavier apprend de nouveau",
 		"later": "Le clavier fait ces changements quand il s’ouvre.",
 		"add": "Ajouter un mot",
 		"hint": "Un nom, un terme de métier…",
@@ -227,6 +229,7 @@
 		"wrongElement": "élément mal écrit : {text}"
 	},
 	"settings": {
+		"damaged": "Les réglages étaient abîmés : ils sont gardés à part, et chacun revient à sa valeur du début.",
 		"more": "Plus de réglages ({count})"
 	}
 }

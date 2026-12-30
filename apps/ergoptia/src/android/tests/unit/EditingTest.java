@@ -94,10 +94,20 @@ public class EditingTest extends Bench {
 		Assert.assertEquals("A", Words.recased("a"));
 		Assert.assertEquals("a", Words.recased("A"));
 		Assert.assertEquals("123", Words.recased("123"));
-		Assert.assertEquals(" «\u00a0oui\u00a0» ", Selected.quoted(" oui "));
-		Assert.assertEquals("oui", Selected.quoted("«\u202foui\u202f»"));
-		Assert.assertEquals("Ca, l'OEuvre d'Aout", Selected.bare("Ça, l'Œuvre d'Août"));
-		Assert.assertEquals("a b\nc", Selected.tidy("  a   b  \n  c "));
+	}
+
+	/** The cases both phones replay. */
+	@Test
+	public void everySelectionOfTheSharedCases() throws Exception {
+		org.json.JSONArray cases = ExtrasTest.shared("selection_vectors.json", "cases");
+		Assert.assertTrue(cases.length() > 12);
+		for (int i = 0; i < cases.length(); i++) {
+			org.json.JSONObject x = cases.getJSONObject(i);
+			String text = x.getString("text");
+			Assert.assertEquals(x.toString(), x.getString("quoted"), Selected.quoted(text));
+			Assert.assertEquals(x.toString(), x.getString("bare"), Selected.bare(text));
+			Assert.assertEquals(x.toString(), x.getString("tidy"), Selected.tidy(text));
+		}
 	}
 
 	@Test

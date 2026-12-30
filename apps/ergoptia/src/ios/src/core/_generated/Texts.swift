@@ -111,6 +111,8 @@ public enum Texts {
 		public static let needsAccess: String = "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet."
 		public static let intro: String = "Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur l’appareil."
 		public static let off: String = "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus."
+		public static let damaged: String = "La liste était abîmée : elle est gardée à part, et le clavier apprend de nouveau. Tout oublier l’efface aussi."
+		public static let damagedNow: String = "Mots appris abîmés : gardés à part, le clavier apprend de nouveau"
 		public static let later: String = "Le clavier fait ces changements quand il s’ouvre."
 		public static let add: String = "Ajouter un mot"
 		public static let hint: String = "Un nom, un terme de métier…"
@@ -214,6 +216,7 @@ public enum Texts {
 	}
 
 	public enum Settings {
+		public static let damaged: String = "Les réglages étaient abîmés : ils sont gardés à part, et chacun revient à sa valeur du début."
 		public static let more: String = "Plus de réglages ({count})"
 	}
 }

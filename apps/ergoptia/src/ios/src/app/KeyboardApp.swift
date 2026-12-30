@@ -59,23 +59,27 @@ final class AppModel: ObservableObject {
 			scores = try Store.scores()
 			families = try Store.families()
 			finder = AppModel.finder(catalog, families)
-			known = try Store.known()
+			known = Store.known()
+			let wasDamaged = Store.hasDamagedSettings
 			learnedRules = try Store.learnedRules()
 			// Those the keyboard has done are of no more use.
-			wishes = Wish.left(try Store.wishes(), since: known?.date, forgotten: nil)
-			(counted, statisticsRules) = (try Store.sharedStatistics(), try Store.statisticsRules())
+			wishes = Wish.left(Store.wishes(), since: known?.date, forgotten: nil)
+			(counted, statisticsRules) = (Store.sharedStatistics(), try Store.statisticsRules())
 			var settings = try Store.settings(catalog)
 			#if DEBUG || MEASURED
 				if let asked = try AppModel.asked(by: ProcessInfo.processInfo.arguments, catalog) { settings.replace(by: asked) }
 				try Store.save(settings)
 				if !settings.text("back").isEmpty { try AppModel.paintPicture() }
 			#endif
-			previous = try Store.previous(catalog)
+			previous = Store.previous(catalog)
 			self.settings = settings
 			let size = UIScreen.main.bounds.size
 			let screen = Screen(width: size.width, height: size.height)
 			self.screen = screen
 			mode = screen.mode(isSplit: settings.flag("split"))
+			if Store.hasDamagedSettings, !wasDamaged {
+				problem = Texts.Settings.damaged
+			}
 		} catch {
 			fatalError("the app cannot read its data: \(error)")
 		}

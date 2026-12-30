@@ -498,7 +498,7 @@ android = { status = "partial", evidence = "android/Physical.java#TapHoldData.LO
 
 [rules."gestures"]
 android = { status = "partial", evidence = "android/Gestes.java#gestures of several fingers", reason = "Gestures of two to four fingers on the keys run actions of the keyboard; the touchpad's directions and sensitivities are the computer's." }
-ios = { status = "could", reason = "Gestures of several fingers on the keys could run actions of the keyboard." }
+ios = { status = "partial", evidence = "ios/core/Gestures.swift#FingerGroup", reason = "Gestures of two and three fingers on the keys run actions of the keyboard; the touchpad's directions and sensitivities are the computer's." }
 
 [rules."gestures.sensitivities"]
 android = { status = "cannot", reason = "The sensitivity of a touchpad; the keys of a phone take a gesture from its length on the screen." }
@@ -531,7 +531,7 @@ ios = { status = "have", evidence = "ios/app/LayoutsView.swift#LayoutsView" }
 
 [rules."layout.emulated_layout_recents"]
 android = { status = "have", evidence = "android/Store.java#\"last\"" }
-ios = { status = "could", reason = "The layouts chosen recently could head the list." }
+ios = { status = "have", evidence = "ios/core/LayoutList.swift#recent" }
 
 [rules."layout.game_keys"]
 android = { status = "cannot", reason = "Games read a physical keyboard or the touch screen, not a text field the keyboard writes in." }
@@ -577,7 +577,7 @@ ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#left" }
 
 [rules."ax_actions.words"]
 android = { status = "have", evidence = "android/Board.java#WORD_LEFT" }
-ios = { status = "could", reason = "Moving the caret by words with a gesture on the space bar." }
+ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#case .wordLeft" }
 
 [rules."ax_actions.char_sel"]
 android = { status = "have", evidence = "android/Layers.java#selectleft" }
@@ -597,7 +597,7 @@ ios = { status = "cannot", reason = "A keyboard extension moves the caret but ca
 
 [rules."ax_actions.line_bounds"]
 android = { status = "have", evidence = "shared/gestures.json#\"start\"" }
-ios = { status = "could", reason = "The caret could jump to the start or end of the text before it." }
+ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "start"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."ax_actions.document"]
 android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_HOME" }
@@ -637,7 +637,7 @@ ios = { status = "have", evidence = "ios/core/Typist.swift#func undo" }
 
 [rules."sg_actions.redo"]
 android = { status = "have", evidence = "android/Board.java#REDO" }
-ios = { status = "could", reason = "The keyboard's own history could redo the step it undid." }
+ios = { status = "partial", evidence = "ios/core/KeyboardModel.swift#case .redo", reason = "It writes again the replacement or the correction taken back; iOS gives a keyboard no way to redo what the application undid." }
 
 [rules."sg_actions.select_all"]
 android = { status = "have", evidence = "android/Board.java#ALL" }
@@ -685,11 +685,11 @@ ios = { status = "cannot", reason = "A keyboard extension sends no key event to 
 
 [rules."sg_actions.word_prev"]
 android = { status = "have", evidence = "android/Board.java#WORD_LEFT" }
-ios = { status = "could", reason = "Moving the caret by words with a gesture on the space bar." }
+ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#case .wordLeft" }
 
 [rules."sg_actions.word_next"]
 android = { status = "have", evidence = "android/Board.java#WORD_RIGHT" }
-ios = { status = "could", reason = "Moving the caret by words with a gesture on the space bar." }
+ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#case .wordRight" }
 
 [rules."sg_actions.arrow_left"]
 android = { status = "have", evidence = "android/Board.java#LEFT" }
@@ -717,19 +717,19 @@ ios = { status = "cannot", reason = "A keyboard extension moves the caret only a
 
 [rules."sg_actions.line_start"]
 android = { status = "have", evidence = "shared/gestures.json#\"start\"" }
-ios = { status = "could", reason = "The caret could jump to the start of the line before it." }
+ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "start"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."sg_actions.line_end"]
 android = { status = "have", evidence = "shared/gestures.json#\"end\"" }
-ios = { status = "could", reason = "The caret could jump to the end of the line after it." }
+ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "end"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."sg_actions.home"]
 android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_HOME" }
-ios = { status = "could", reason = "The caret could jump to the start of the line before it." }
+ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "start"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."sg_actions.end"]
 android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_END" }
-ios = { status = "could", reason = "The caret could jump to the end of the line after it." }
+ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "end"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."sg_actions.para_prev"]
 android = { status = "have", evidence = "android/Actions.java#paraprev" }
@@ -797,11 +797,11 @@ ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#word" }
 
 [rules."sg_actions.ctrl_delete"]
 android = { status = "have", evidence = "android/Layers.java#deleteword" }
-ios = { status = "could", reason = "A key could delete the word after the caret." }
+ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#case .deleteWord" }
 
 [rules."sg_actions.opt_delete_fwd"]
 android = { status = "have", evidence = "android/Layers.java#deleteword" }
-ios = { status = "could", reason = "A key could delete the word after the caret." }
+ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#case .deleteWord" }
 
 [rules."sg_actions.cmd_backspace"]
 android = { status = "have", evidence = 'android/Actions.java#"deletestart"' }
@@ -941,7 +941,7 @@ ios = { status = "could", reason = "The app could show the releases of the keybo
 
 [rules."sg_actions.speak_selection"]
 android = { status = "have", evidence = "android/Lecture.java#Reads a text aloud" }
-ios = { status = "could", reason = "AVSpeechSynthesizer could read the text before the caret aloud." }
+ios = { status = "have", evidence = "ios/core/Voice.swift#selected" }
 
 [rules."sg_actions.search_web"]
 android = { status = "have", evidence = 'android/Actions.java#"search"' }
@@ -1174,11 +1174,11 @@ android = { status = "have", evidence = "android/Layers.java#selectdown" }
 
 [rules."layers.actions.word_prev"]
 android = { status = "have", evidence = "android/Board.java#WORD_LEFT" }
-ios = { status = "could", reason = "Moving the caret by words with a gesture on the space bar." }
+ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#case .wordLeft" }
 
 [rules."layers.actions.word_next"]
 android = { status = "have", evidence = "android/Board.java#WORD_RIGHT" }
-ios = { status = "could", reason = "Moving the caret by words with a gesture on the space bar." }
+ios = { status = "have", evidence = "ios/core/KeyboardModel.swift#case .wordRight" }
 
 [rules."layers.actions.sel_word_prev"]
 android = { status = "have", evidence = "shared/gestures.json#selectword" }
@@ -1188,11 +1188,11 @@ android = { status = "have", evidence = "shared/gestures.json#selectword" }
 
 [rules."layers.actions.line_start"]
 android = { status = "have", evidence = "shared/gestures.json#\"start\"" }
-ios = { status = "could", reason = "The caret could jump to the start of the line before it." }
+ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "start"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."layers.actions.line_end"]
 android = { status = "have", evidence = "shared/gestures.json#\"end\"" }
-ios = { status = "could", reason = "The caret could jump to the end of the line after it." }
+ios = { status = "partial", evidence = 'ios/core/KeyboardModel.swift#case "end"', reason = "iOS shows a keyboard only the text near the caret: on a long line the caret stops where that text does." }
 
 [rules."layers.actions.doc_start"]
 android = { status = "have", evidence = "android/Clavier.java#KEYCODE_MOVE_HOME" }

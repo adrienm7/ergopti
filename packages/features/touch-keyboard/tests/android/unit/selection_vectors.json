@@ -1,0 +1,107 @@
+{
+	"_comment": "What becomes of a selected text on every phone keyboard. quoted: between guillemets, or without them. bare: without its accents. tidy: one space between two words, none at the ends of a line.",
+	"cases": [
+		{
+			"text": "oui",
+			"quoted": "«\u00a0oui\u00a0»",
+			"bare": "oui",
+			"tidy": "oui"
+		},
+		{
+			"text": " oui ",
+			"quoted": " «\u00a0oui\u00a0» ",
+			"bare": " oui ",
+			"tidy": "oui"
+		},
+		{
+			"text": "«\u202foui\u202f»",
+			"quoted": "oui",
+			"bare": "«\u202foui\u202f»",
+			"tidy": "«\u202foui\u202f»"
+		},
+		{
+			"text": "«\u00a0oui\u00a0»",
+			"quoted": "oui",
+			"bare": "«\u00a0oui\u00a0»",
+			"tidy": "«\u00a0oui\u00a0»"
+		},
+		{
+			"text": "« oui »",
+			"quoted": "oui",
+			"bare": "« oui »",
+			"tidy": "« oui »"
+		},
+		{
+			"text": "«oui»",
+			"quoted": "oui",
+			"bare": "«oui»",
+			"tidy": "«oui»"
+		},
+		{
+			"text": "« oui",
+			"quoted": "«\u00a0« oui\u00a0»",
+			"bare": "« oui",
+			"tidy": "« oui"
+		},
+		{
+			"text": "Ça, l'Œuvre d'Août",
+			"quoted": "«\u00a0Ça, l'Œuvre d'Août\u00a0»",
+			"bare": "Ca, l'OEuvre d'Aout",
+			"tidy": "Ça, l'Œuvre d'Août"
+		},
+		{
+			"text": "ex æquo, ÆTHER, cœur",
+			"quoted": "«\u00a0ex æquo, ÆTHER, cœur\u00a0»",
+			"bare": "ex aequo, AETHER, coeur",
+			"tidy": "ex æquo, ÆTHER, cœur"
+		},
+		{
+			"text": "señor Straße",
+			"quoted": "«\u00a0señor Straße\u00a0»",
+			"bare": "senor Straße",
+			"tidy": "señor Straße"
+		},
+		{
+			"text": "  a   b  \n  c ",
+			"quoted": "  «\u00a0a   b  \n  c\u00a0» ",
+			"bare": "  a   b  \n  c ",
+			"tidy": "a b\nc"
+		},
+		{
+			"text": "un  été doux",
+			"quoted": "«\u00a0un  été doux\u00a0»",
+			"bare": "un  ete doux",
+			"tidy": "un été doux"
+		},
+		{
+			"text": "a\t\tb",
+			"quoted": "«\u00a0a\t\tb\u00a0»",
+			"bare": "a\t\tb",
+			"tidy": "a b"
+		},
+		{
+			"text": "un\n\ndeux",
+			"quoted": "«\u00a0un\n\ndeux\u00a0»",
+			"bare": "un\n\ndeux",
+			"tidy": "un\n\ndeux"
+		},
+		{
+			"text": "un \n",
+			"quoted": "«\u00a0un\u00a0» \n",
+			"bare": "un \n",
+			"tidy": "un\n"
+		},
+		{
+			"text": "é",
+			"quoted": "«\u00a0é\u00a0»",
+			"bare": "e",
+			"tidy": "é"
+		},
+		{
+			"text": "日本",
+			"quoted": "«\u00a0日本\u00a0»",
+			"bare": "日本",
+			"tidy": "日本"
+		}
+	]
+}

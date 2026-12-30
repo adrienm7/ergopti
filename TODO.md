@@ -137,12 +137,6 @@ in the shared settings: its rows go in a last commit.
 Theme 5. The list of the settings not written yet is `[skipped.later]` in `apps/ergoptia/src/ios/data/settings.toml`;
 it only shrinks.
 
-- [ ] **Fields:** hotstrings in the fields without help (`hotCode`).
-- [ ] **Touch:** learned finger places and the second set for one thumb (`aims`).
-- [ ] **Bar and selection:** acting on the selected text (`selected`), two words at once (`wordsWhole`), a prediction by
-      a model (`slot:ai`).
-- [ ] **Options off at first:** lists as the line before (`listCase`), no-break spaces for units and French signs
-      (`unitSpace`, `frenchSpace`), words spelled slowly left alone (`trustSlow`).
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**
 - [ ] **Evidence:** the iOS cells of `phone_parity.toml`, the states and covers of `user-features.json`
       (`npm run test:user-features` names each), and `ios-parity.md`, partly out of date.

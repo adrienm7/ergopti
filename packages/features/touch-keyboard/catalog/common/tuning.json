@@ -9,6 +9,10 @@
 		"pending": 64,
 		"most": 0.4
 	},
+	"aims": {
+		"most": 0.3,
+		"far": 1
+	},
 	"backup": {
 		"shown": 12
 	},

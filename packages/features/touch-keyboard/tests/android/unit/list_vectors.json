@@ -1,0 +1,25 @@
+{
+	"_comment": "The capital of a new item of a list, for every phone keyboard. before: the text up to the cursor. capital: whether the item starts with one, as the item before it does; null when this is no new item, or when nothing tells.",
+	"cases": [
+		{ "before": "- Pain\n- ", "capital": true },
+		{ "before": "- pain\n- ", "capital": false },
+		{ "before": "1. Pain\n2. ", "capital": true },
+		{ "before": "1. pain\n2. ", "capital": false },
+		{ "before": "9) Pain\n10) ", "capital": true },
+		{ "before": "• pain\n• ", "capital": false },
+		{ "before": "* Été\n* ", "capital": true },
+		{ "before": "  – pain\n  – ", "capital": false },
+		{ "before": "Courses\n- Lait\n- pain\n- ", "capital": false },
+		{ "before": "- ", "capital": null },
+		{ "before": "pain\n- ", "capital": null },
+		{ "before": "- pain\n• ", "capital": null },
+		{ "before": "- pain\n1. ", "capital": null },
+		{ "before": "1. pain\n- ", "capital": null },
+		{ "before": "- 3 pains\n- ", "capital": null },
+		{ "before": "- \n- ", "capital": null },
+		{ "before": "- pain\n- a", "capital": null },
+		{ "before": "- pain\n-", "capital": null },
+		{ "before": "- pain\n", "capital": null },
+		{ "before": "", "capital": null }
+	]
+}

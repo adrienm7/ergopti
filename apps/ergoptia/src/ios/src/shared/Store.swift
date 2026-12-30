@@ -61,6 +61,7 @@ enum Store {
 	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.
 	private static var knownFile: URL { shared.appendingPathComponent("known.json") }
 	private static var wishesFile: URL { shared.appendingPathComponent("wishes.json") }
+	private static var touchesFile: URL { ownFolder.appendingPathComponent("touches.json") }
 	private static let statisticsName = "statistics.json"
 	private static var statisticsFile: URL { ownFolder.appendingPathComponent(statisticsName) }
 	/// The same numbers for the app to show: the keyboard writes them there only with full access.
@@ -84,22 +85,40 @@ enum Store {
 
 	static func data(_ path: String) throws -> Data { try Data(contentsOf: resources.appendingPathComponent(path)) }
 
-	/// A file that may not exist yet.
-	static func optional(_ file: URL) throws -> Data? {
-		FileManager.default.fileExists(atPath: file.path) ? try Data(contentsOf: file) : nil
+	/// Whether this is the keyboard: without full access it only reads the files of the app.
+	private static let isKeyboard = Bundle.main.bundlePath.hasSuffix(".appex")
+
+	/// A file of the user, or nil without it. A damaged one is set aside, and never stops the keyboard nor the app.
+	@discardableResult
+	static func kept<Content>(_ file: URL, movesAside: Bool = true, _ parse: (Data) throws -> Content) -> Content? {
+		UserFile.read(file, movesAside: movesAside, failed: { error, place in
+			// The error may quote what the user typed: iOS hides it in the log of a phone.
+			let name = file.lastPathComponent
+			log.error("\(name, privacy: .public) cannot be read, now \(place?.lastPathComponent ?? "where it was", privacy: .public): \(error)")
+		}, parse)
 	}
+
+	private static func json<Content: Decodable>(_ file: URL, _ type: Content.Type, movesAside: Bool = true) -> Content? {
+		kept(file, movesAside: movesAside) { try JSONDecoder().decode(type, from: $0) }
+	}
+
+	/// Whether the words learned were damaged and set aside.
+	static var hasDamagedWords: Bool { !UserFile.aside(learnedFile).isEmpty }
+	/// Whether the app just found its settings damaged.
+	static var hasDamagedSettings: Bool { !UserFile.aside(settingsFile).isEmpty }
 
 	// ======= Settings =======
 
 	static func catalog() throws -> SettingsCatalog { try SettingsCatalog(json: data("settings.json")) }
 
 	static func settings(_ catalog: SettingsCatalog) throws -> Settings {
-		try Settings(catalog, json: optional(settingsFile))
+		// The keyboard leaves them to the app, which tells the user.
+		try kept(settingsFile, movesAside: !isKeyboard) { try Settings(catalog, json: $0) } ?? Settings(catalog)
 	}
 
 	/// The settings as they were before all of them were last replaced at once.
-	static func previous(_ catalog: SettingsCatalog) throws -> Settings? {
-		try optional(previousFile).map { try Settings(catalog, json: $0) }
+	static func previous(_ catalog: SettingsCatalog) -> Settings? {
+		kept(previousFile) { try Settings(catalog, json: $0) }
 	}
 
 	static func save(previous: Settings) throws { try previous.encoded().write(to: previousFile, options: .atomic) }
@@ -113,9 +132,7 @@ enum Store {
 	}
 
 	/// What the user chose over the keys.
-	static func choices() throws -> Settings.Choices {
-		try optional(choicesFile).map { try JSONDecoder().decode(Settings.Choices.self, from: $0) } ?? Settings.Choices()
-	}
+	static func choices() -> Settings.Choices { json(choicesFile, Settings.Choices.self) ?? Settings.Choices() }
 
 	static func save(_ choices: Settings.Choices) throws { try JSONEncoder().encode(choices).write(to: choicesFile, options: .atomic) }
 
@@ -136,6 +153,14 @@ enum Store {
 	/// - Parameter settings: Those that hold the keys the user changed in it.
 	static func layout(_ id: String, _ settings: Settings) throws -> Layout {
 		try layout(id).changed(settings.ownKeys(id)).braille(settings.text("brailleCode")) { try data("braille/\($0).json") }
+	}
+
+	/// The layout to type with: that of the settings, or the usual one when its file is damaged or gone.
+	static func typed(_ settings: Settings) throws -> Layout {
+		do { return try layout(settings.layout, settings) } catch {
+			log.error("the layout \(settings.layout, privacy: .public) cannot be read: \(error)")
+			return try layout(Settings.usualLayout)
+		}
 	}
 
 	/// A layout as its file has it.
@@ -167,8 +192,10 @@ enum Store {
 		let library = try JSONDecoder().decode([[String]].self, from: data("index.json")).map {
 			LayoutItem(id: $0[0], name: $0[1], language: $0[2], source: $0[3])
 		}
-		return try library + importedLayouts().sorted { $0.key < $1.key }.map { id, file in
-			LayoutItem(id: id, name: try Layout(id: id, json: file).name, language: "fr", source: "Importée")
+		return try library + importedLayouts().keys.sorted().compactMap { id in
+			let file = ownLayouts.appendingPathComponent("\(id).json")
+			let layout = kept(file, movesAside: !isKeyboard) { try Layout(id: id, json: $0) }
+			return layout.map { LayoutItem(id: id, name: $0.name, language: "fr", source: "Importée") }
 		}
 	}
 
@@ -206,6 +233,9 @@ enum Store {
 	/// The characters that decide of the space after a hotstring or a word of the bar.
 	static func spaces() throws -> AutomaticSpace { try AutomaticSpace(json: data("magic_key_space.json")) }
 
+	/// The rules of typing that both phones share.
+	static func rules() throws -> TypingRules { try TypingRules(json: data("typing.json")) }
+
 	static func words(_ settings: Settings) throws -> WordService {
 		let images = try languages.map { try WordFile(path: resources.appendingPathComponent("words/\($0).words").path) }
 		let offered = languages.filter { settings.flag("word_\($0)") }
@@ -215,28 +245,25 @@ enum Store {
 			trees: drawn.map { try WordFile(path: resources.appendingPathComponent("words/\($0).tree").path) },
 			offered: Set(offered), strength: settings.choice("wordsBold"), grammar: settings.flag("grammar"),
 			learnedAfter: settings.number("learnTimes"),
-			learned: learned(settings),
+			learned: "",
 			manners: WordService.Manners(settings, languages: languages, phone: Locale.preferredLanguages, text: text))
-		words.fulfil(try wishes(settings, since: learnedFile).filter { !Addresses.isAddress($0.key) })
+		// The words learned, but for those the user asked to forget since they were written.
+		forget(learnedFile, asked: settings.forgotten)
+		kept(learnedFile) { try words.remember(UserFile.text($0)) }
+		words.fulfil(wishes(settings, since: learnedFile).filter { !Addresses.isAddress($0.key) })
 		return words
 	}
 
-	/// The words learned, but for those the user asked to forget since they were written.
-	private static func learned(_ settings: Settings) throws -> String {
-		guard let data = try optional(learnedFile) else { return "" }
-		if let forgotten = settings.forgotten, let written = date(learnedFile), written <= forgotten {
-			try FileManager.default.removeItem(at: learnedFile)
-			return ""
-		}
-		return String(decoding: data, as: UTF8.self)
+	/// Forgets a file written before the user asked to, and its damaged versions.
+	static func forget(_ file: URL, asked: Date?) {
+		guard let asked else { return }
+		do { try UserFile.forget(file, writtenBy: asked) } catch { log.error("\(file.lastPathComponent, privacy: .public) is not forgotten: \(error)") }
 	}
 
 	static func save(learned: String) throws { try Data(learned.utf8).write(to: learnedFile, options: .atomic) }
 
 	/// What the user asked in the app of the words and of the addresses, one by one.
-	static func wishes() throws -> [String: Wish] {
-		try optional(wishesFile).map { try JSONDecoder().decode([String: Wish].self, from: $0) } ?? [:]
-	}
+	static func wishes() -> [String: Wish] { json(wishesFile, [String: Wish].self, movesAside: !isKeyboard) ?? [:] }
 
 	static func save(_ wishes: [String: Wish]) throws { try JSONEncoder().encode(wishes).write(to: wishesFile, options: .atomic) }
 
@@ -244,32 +271,41 @@ enum Store {
 	static var wishesDate: Date? { date(wishesFile) }
 
 	/// Those asked since the keyboard wrote a file, which it has not done yet.
-	private static func wishes(_ settings: Settings, since file: URL) throws -> [String: Wish] {
-		try Wish.left(wishes(), since: date(file), forgotten: file == learnedFile ? settings.forgotten : settings.forgottenAddresses)
+	private static func wishes(_ settings: Settings, since file: URL) -> [String: Wish] {
+		Wish.left(wishes(), since: date(file), forgotten: file == learnedFile ? settings.forgotten : settings.forgottenAddresses)
 	}
 
 	/// Which words the user may add.
 	static func learnedRules() throws -> LearnedRules { try LearnedRules(charset: text("words/charset.txt"), rules: text("words/context.toml")) }
 
 	static func addresses(_ settings: Settings) throws -> Addresses {
-		let isForgotten = settings.forgottenAddresses.map { date in self.date(addressesFile).map { $0 <= date } ?? false } ?? false
-		let kept = isForgotten ? nil : try optional(addressesFile).map { try JSONDecoder().decode([String].self, from: $0) }
-		var addresses = try Addresses(kept ?? [], rules: Addresses.Rules(json: data("mail.json")))
+		forget(addressesFile, asked: settings.forgottenAddresses)
+		var addresses = try Addresses(json(addressesFile, [String].self) ?? [], rules: Addresses.Rules(json: data("mail.json")))
 		// An address can only be forgotten one by one: it is learned by typing it.
-		for address in try wishes(settings, since: addressesFile).keys where Addresses.isAddress(address) { addresses.forget(address) }
+		for address in wishes(settings, since: addressesFile).keys where Addresses.isAddress(address) { addresses.forget(address) }
 		return addresses
 	}
 
 	static func save(_ addresses: Addresses) throws { try JSONEncoder().encode(addresses.all).write(to: addressesFile, options: .atomic) }
 
+	/// Where the fingers fall, unless the user asked to forget it since it was written.
+	static func touches(_ settings: Settings) -> Data? {
+		forget(touchesFile, asked: settings.forgottenTouches)
+		return kept(touchesFile, Aims.checked)
+	}
+
+	/// Keeps where the fingers fall on this device alone: no backup takes it.
+	static func save(touches: Data) throws {
+		try touches.write(to: touchesFile, options: .atomic)
+		var (file, values) = (touchesFile, URLResourceValues())
+		values.isExcludedFromBackup = true
+		try file.setResourceValues(values)
+	}
+
 	/// Where each thumb goes on the big keys, forgotten with the words learned.
-	static func thumbs(_ settings: Settings) throws -> Thumbs {
-		guard let data = try optional(thumbsFile) else { return Thumbs() }
-		if let forgotten = settings.forgotten, let written = date(thumbsFile), written <= forgotten {
-			try FileManager.default.removeItem(at: thumbsFile)
-			return Thumbs()
-		}
-		return try JSONDecoder().decode(Thumbs.self, from: data)
+	static func thumbs(_ settings: Settings) -> Thumbs {
+		forget(thumbsFile, asked: settings.forgotten)
+		return json(thumbsFile, Thumbs.self) ?? Thumbs()
 	}
 
 	static func save(_ thumbs: Thumbs) throws { try JSONEncoder().encode(thumbs).write(to: thumbsFile, options: .atomic) }
@@ -279,18 +315,17 @@ enum Store {
 		var words: [LearnedWord] = []
 		var banned: [String] = []
 		var addresses: [String] = []
+		/// Whether the words learned before were damaged and set aside; nil from an earlier version.
+		var isDamaged: Bool?
 	}
 
 	static func save(_ known: Known) throws { try JSONEncoder().encode(known).write(to: knownFile, options: .atomic) }
 
 	/// What the keyboard wrote last for the app, and when; nil when it never could, or when that was another version of it,
 	/// which the next closing of the keyboard replaces.
-	static func known() throws -> (known: Known, date: Date)? {
-		guard let data = try optional(knownFile), let written = date(knownFile) else { return nil }
-		do { return (try JSONDecoder().decode(Known.self, from: data), written) } catch let error as DecodingError {
-			log.error("what the keyboard knows is of another version: \(error)")
-			return nil
-		}
+	static func known() -> (known: Known, date: Date)? {
+		guard let written = date(knownFile) else { return nil }
+		return json(knownFile, Known.self, movesAside: false).map { ($0, written) }
 	}
 
 	// ======= Statistics =======
@@ -298,11 +333,9 @@ enum Store {
 	static func statisticsRules() throws -> StatisticsRules { try StatisticsRules(json: data("statistics.json")) }
 
 	/// What was typed each day, none of it when the user asked to erase it since it was written.
-	static func statistics(_ settings: Settings) throws -> Statistics {
-		if let forgotten = settings.forgottenStatistics, let written = date(statisticsFile), written <= forgotten {
-			try FileManager.default.removeItem(at: statisticsFile)
-		}
-		return try optional(statisticsFile).map { try JSONDecoder().decode(Statistics.self, from: $0) } ?? Statistics()
+	static func statistics(_ settings: Settings) -> Statistics {
+		forget(statisticsFile, asked: settings.forgottenStatistics)
+		return json(statisticsFile, Statistics.self) ?? Statistics()
 	}
 
 	static func save(_ statistics: Statistics, isShared: Bool) throws {
@@ -311,10 +344,10 @@ enum Store {
 		if isShared { try json.write(to: sharedStatisticsFile, options: .atomic) }
 	}
 
-	/// What the keyboard gave the app last, and when; nil when it never could.
-	static func sharedStatistics() throws -> (statistics: Statistics, date: Date)? {
-		guard let data = try optional(sharedStatisticsFile), let written = date(sharedStatisticsFile) else { return nil }
-		return (try JSONDecoder().decode(Statistics.self, from: data), written)
+	/// What the keyboard gave the app last, and when; nil when it never could. It is a copy: the keyboard writes it again.
+	static func sharedStatistics() -> (statistics: Statistics, date: Date)? {
+		guard let written = date(sharedStatisticsFile) else { return nil }
+		return json(sharedStatisticsFile, Statistics.self, movesAside: false).map { ($0, written) }
 	}
 
 	static func forgetSharedStatistics() throws {
@@ -334,23 +367,17 @@ enum Store {
 	static func emojiTexts() throws -> Emojis.Texts { try Emojis.Texts(json: data("emoji.json")) }
 
 	/// The skin tone last chosen for each emoji.
-	static func emojiTones() throws -> [String: String] {
-		try optional(emojiTonesFile).map { try JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
-	}
+	static func emojiTones() -> [String: String] { json(emojiTonesFile, [String: String].self) ?? [:] }
 
 	static func save(emojiTones: [String: String]) throws {
 		try JSONEncoder().encode(emojiTones).write(to: emojiTonesFile, options: .atomic)
 	}
 
-	static func heldUses() throws -> HeldUses {
-		try optional(heldUsesFile).map { try JSONDecoder().decode(HeldUses.self, from: $0) } ?? HeldUses()
-	}
+	static func heldUses() -> HeldUses { json(heldUsesFile, HeldUses.self) ?? HeldUses() }
 
 	static func save(_ uses: HeldUses) throws { try JSONEncoder().encode(uses).write(to: heldUsesFile, options: .atomic) }
 
-	static func emojiUses() throws -> [String: Double] {
-		try optional(emojiUsesFile).map { try JSONDecoder().decode([String: Double].self, from: $0) } ?? [:]
-	}
+	static func emojiUses() -> [String: Double] { json(emojiUsesFile, [String: Double].self) ?? [:] }
 
 	static func save(emojiUses: [String: Double]) throws {
 		try JSONEncoder().encode(emojiUses).write(to: emojiUsesFile, options: .atomic)

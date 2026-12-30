@@ -180,7 +180,7 @@ function over(rows, { slack, most }) {
 		const allowed = row.unit === 'B' ? limit * (1 + slack / PERCENT) : limit;
 		return row.median <= allowed
 			? []
-			: [`${name}: ${shown(row.median, row.unit)}, for ${shown(limit, row.unit)} at most`];
+			: [`${name}: ${shown(row.median, row.unit)}, for ${shown(allowed, row.unit)} at most`];
 	});
 }
 

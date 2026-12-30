@@ -87,7 +87,7 @@ applications read stays here: the boards of big keys, their codes, the dictation
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
 - `typing.json`: the titles that a name follows after their dot, the units a no-break space ties to their
-  number, and the words that a hyphen joins.
+  number and the words that a hyphen joins; also what begins an item of a list.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of
   each, and the lists one chooses from. What only code can draw has a `slot` there.
 - `settings/profiles.json`: the ready-made profiles, each a set of values for some of these settings.

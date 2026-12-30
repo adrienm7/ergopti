@@ -285,4 +285,15 @@ function sharedClass() {
 	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass, statistics, tuning });
+/** A field that holds one number, one text or a yes or no, written out. */
+const SCALAR = /^\t+static final \w+ \w+ = (?:"(?:[^"\\]|\\.)*"|-?[\d.]+[fL]?|true|false);\n/gm;
+
+/**
+ * The same class without the fields that nothing reads once compiled: Java copies the value of such a constant to each
+ * place that names it, and leaves no reference to the field (JLS 13.1).
+ * @param {string} java - What sharedClass gives.
+ * @returns {string}
+ */
+const withoutScalars = (java) => java.replace(SCALAR, '');
+
+module.exports = Object.freeze({ settingsPages, sharedClass, statistics, tuning, withoutScalars });

@@ -84,6 +84,179 @@ final class KeyboardModelTests: XCTestCase {
 		XCTAssertEqual(model.board.width, whole)
 	}
 
+	/// A field that asks for no help, for code or a name of user, keeps what the keys write: Android leaves it alone too.
+	func testAFieldThatAsksForNoHelpIsLeftAlone() throws {
+		let words = try Fixtures.words(drawn: ["fr"])
+		let model = try Fixtures.model(field, words) { $0["caps"] = .flag(false) }
+		func write(_ text: String) { for c in text { model.typist.type(String(c)) } }
+		model.start(.text)
+		write("la maisno ")
+		XCTAssertEqual(field.before, "la maison ")
+		XCTAssertTrue(model.canDraw)
+		field.before = ""
+		var manners = FieldManners()
+		manners.isCode = true
+		model.start(.text, manners)
+		XCTAssertFalse(model.canDraw)
+		write("la maisno")
+		XCTAssertFalse(model.typist.tips().contains { $0.kind == .correction })
+		write("  zorblax zorblax zorblax ")
+		XCTAssertEqual(field.before, "la maisno  zorblax zorblax zorblax ")
+		XCTAssertFalse(words.words.contains("zorblax"), "nothing is learned there")
+		field.before = ""
+		write("bjr★")
+		XCTAssertEqual(field.before, "bonjour", "a hotstring is asked for, and no space follows it")
+	}
+
+	/// The star is always meant; the others are left out of a field for code by who asks for it.
+	func testHotstringsLeaveCodeWhenAsked() throws {
+		for (isOn, written) in [(true, "état;"), (false, "etat;")] {
+			let model = try Fixtures.model(field, Fixtures.words(), families: Fixtures.usualFamilies()) { $0["hotCode"] = .flag(isOn) }
+			field.before = ""
+			var manners = FieldManners()
+			manners.isCode = true
+			model.start(.text, manners)
+			for c in "etat;" { model.typist.type(String(c)) }
+			XCTAssertEqual(field.before, written)
+			for c in " bjr★" { model.typist.type(String(c)) }
+			XCTAssertEqual(field.before, written + " bonjour")
+		}
+	}
+
+	/// Types a text key by key in an empty field, with French and English written.
+	private func typed(_ keys: String, _ change: (inout Settings) -> Void = { _ in }, isCode: Bool = false) throws -> String {
+		let model = try Fixtures.model(field, Fixtures.words(offered: ["fr", "en"]), change)
+		field.before = ""
+		var manners = FieldManners()
+		manners.isCode = isCode
+		model.start(.text, manners)
+		for c in keys { model.typist.type(String(c)) }
+		return field.before
+	}
+	/// « 5 km » stays on one line for who asks for it; a field for code is left alone.
+	func testAUnitStaysWithItsNumberWhenAsked() throws {
+		let on = { (settings: inout Settings) in settings["unitSpace"] = .flag(true) }
+		XCTAssertEqual(try typed("5 km "), "5 km ")
+		XCTAssertEqual(try typed("5 km ", on), "5\u{00A0}km ")
+		XCTAssertEqual(try typed("20 %", on), "20\u{00A0}%")
+		XCTAssertEqual(try typed("5 maisons ", on), "5 maisons ")
+		XCTAssertEqual(try typed("20 %", on, isCode: true), "20 %")
+	}
+	/// In French only, which the sentence tells where two languages are written.
+	func testAFrenchSignStaysWithItsWordWhenAsked() throws {
+		let on = { (settings: inout Settings) in settings["frenchSpace"] = .flag(true) }
+		XCTAssertEqual(try typed("oui !"), "oui !")
+		XCTAssertEqual(try typed("oui !", on), "oui\u{202F}!")
+		XCTAssertEqual(try typed("« oui »", on), "«\u{00A0}oui\u{00A0}»")
+		XCTAssertEqual(try typed("je crois qu’ils savent !", on), "je crois qu’ils savent\u{202F}!")
+		XCTAssertEqual(try typed("I think they know !", on), "I think they know !")
+		XCTAssertEqual(try typed("j’ai manger !", on), "j’ai mangé\u{202F}!", "the sign still ends its sentence")
+		XCTAssertEqual(try typed("oui !", on, isCode: true), "oui !")
+	}
+	/// Canada leaves « : » and « » » alone, and parts « ! » from nothing.
+	func testCanadaPartsFewerSigns() throws {
+		for (country, written, own) in [("ca", ["je crois !", "je crois\u{00A0}:"], "je crois!"), ("fr", ["je crois\u{202F}!", "je crois\u{00A0}:"], "je crois !")] {
+			let words = try Fixtures.words(offered: ["fr", "en"]) { $0["wordsFrench"] = .text(country) }
+			let model = try Fixtures.model(field, words) { $0["frenchSpace"] = .flag(true) }
+			for (sign, text) in zip(["!", ":"], written) {
+				field.before = "je crois "
+				model.start(.text)
+				model.typist.type(sign)
+				XCTAssertEqual(field.before, text)
+			}
+			let plain = try Fixtures.model(field, words)
+			field.before = "je "
+			plain.start(.text)
+			plain.typist.take(Tip(label: "crois", kind: .word, removed: ""))
+			plain.typist.type("!")
+			XCTAssertEqual(field.before, own)
+		}
+	}
+	/// The bar offers the word that two make, for who asks for it, and writes it in their place.
+	func testTwoWordsAreOfferedAsOneWhenAsked() throws {
+		let words = try Fixtures.words(offered: ["fr", "en"])
+		for (text, one) in [
+			("mon porte monnaie", "porte-monnaie"), ("Porte monnaie", "Porte-monnaie"), ("some thing", "something"), ("Some thing", "Something"),
+			("monnaie", nil), ("", nil), ("porte  monnaie", nil), ("a way", nil), ("l’porte monnaie", nil), ("il mange", nil),
+		] as [(String, String?)] {
+			XCTAssertEqual(words.whole(text, isHyphened: try Fixtures.rules().isHyphened)?.word, one, text)
+		}
+		for isOn in [true, false] {
+			let model = try model { $0["wordsWhole"] = .flag(isOn) }
+			model.start(.text)
+			field.before = "leur porte monnaie"
+			let tip = model.typist.tips().first { $0.label == "porte-monnaie" }
+			XCTAssertEqual(tip != nil, isOn)
+			if let tip { model.typist.take(tip) }
+			XCTAssertEqual(field.before, isOn ? "leur porte-monnaie " : "leur porte monnaie")
+		}
+	}
+	/// The bar changes the selected text, for who left it so; nothing is offered in a field that asks for no help.
+	func testTheBarChangesTheSelectedText() throws {
+		func labels(_ selected: String?, isOn: Bool = true, isCode: Bool = false) throws -> (KeyboardModel, [Tip]) {
+			let model = try self.model { $0["selected"] = .flag(isOn) }
+			field.before = "oui "
+			var manners = FieldManners()
+			manners.isCode = isCode
+			model.start(.text, manners)
+			field.selected = selected
+			return (model, model.typist.tips().filter { if case .changed = $0.kind { return true } else { return false } })
+		}
+		XCTAssertEqual(try labels("un  été doux").1.map(\.label), ["Abc", "« »", "Espaces", "é → e"])
+		XCTAssertEqual(try labels("Un Été").1.map(\.label), ["ABC", "« »", "é → e"])
+		XCTAssertEqual(try labels("«\u{00A0}OUI\u{00A0}»").1.map(\.label), ["abc", "Sans « »"])
+		XCTAssertEqual(try labels("123").1.map(\.label), ["« »"])
+		for text in [nil, "", " \n"] { XCTAssertEqual(try labels(text).1, []) }
+		XCTAssertEqual(try labels(String(repeating: "a", count: 5001)).1, [])
+		XCTAssertEqual(try labels("été", isOn: false).1, [])
+		XCTAssertEqual(try labels("été", isCode: true).1, [])
+		let (model, tips) = try labels("un  été doux")
+		model.take(try XCTUnwrap(tips.first { $0.label == "Espaces" }))
+		XCTAssertEqual(field.before, "oui un été doux")
+		XCTAssertTrue(model.typist.recase(isHeld: false), "Shift goes on with the text just written")
+		XCTAssertEqual(field.before, "oui Un Été Doux")
+	}
+	/// Nearly a second between two letters: the word is meant, for who asks for it.
+	func testAWordSpelledSlowlyIsMeant() throws {
+		for (isOn, apart, written) in [(true, 1.0, "maisno "), (false, 1.0, "maison "), (true, 0.2, "maison ")] {
+			let model = try model {
+				$0["trustSlow"] = .flag(isOn)
+				$0["caps"] = .flag(false)
+			}
+			field.before = ""
+			model.start(.text)
+			for (i, letter) in "maisno".enumerated() { _ = model.press(try key(model, String(letter)), time: Double(i) * apart) }
+			_ = model.press(try key(model, .space), time: 7)
+			XCTAssertEqual(field.before, written)
+			field.before = ""
+			model.start(.text)
+			for (i, letter) in "maisno,".enumerated() { _ = model.press(try key(model, String(letter)), time: Double(i) * apart) }
+			XCTAssertEqual(field.before, written.replacingOccurrences(of: " ", with: ","))
+		}
+	}
+	/// The item before decides for the next one; the switch off, no sentence starts after « - ».
+	func testANewItemOfAListFollowsTheOneBefore() throws {
+		struct Case: Decodable {
+			let before: String
+			let capital: Bool?
+		}
+		struct Cases: Decodable { let cases: [Case] }
+		let file = Fixtures.out.appendingPathComponent("cases/list_vectors.json")
+		let cases = try JSONDecoder().decode(Cases.self, from: Data(contentsOf: file)).cases
+		XCTAssertGreaterThan(cases.count, 15)
+		for isOn in [true, false] {
+			let model = try model { $0["listCase"] = .flag(isOn) }
+			model.start(.text)
+			for item in cases {
+				XCTAssertEqual(try Fixtures.rules().isItemCapital(item.before), item.capital, item.before)
+				field.before = item.before
+				model.capitalize()
+				let usual = model.typist.capitals.opens(model.typist.line, isStart: KeyboardModel.startsSentence(item.before))
+				XCTAssertEqual(model.shift.isOn, isOn ? item.capital ?? usual : usual, item.before)
+			}
+		}
+	}
+
 	/// Near an edge the likely letter wins; at its center a key is always its own.
 	func testTheAimFollowsTheLikelyLetterNearAnEdgeOnly() throws {
 		let model = try model { $0["reach"] = .number(60) }
@@ -181,6 +354,16 @@ final class KeyboardModelTests: XCTestCase {
 		field.after = " trois"
 		XCTAssertEqual(model.press(try key(model, .wordLeft), time: 0), .move(-5))
 		XCTAssertEqual(model.press(try key(model, .wordRight), time: 0), .move(6))
+	}
+	/// The word after the cursor goes with the space before it, by a key or by a gesture; at the end of the text nothing does.
+	func testDeletesTheNextWord() throws {
+		let model = try model()
+		field.after = " trois quatre"
+		XCTAssertEqual(model.press(Key(kind: .deleteWord), time: 0), .deleteWordForward)
+		XCTAssertEqual(model.act("deleteword", time: 0), .deleteWordForward)
+		XCTAssertEqual(model.nextWord, 6)
+		field.after = ""
+		XCTAssertEqual(model.nextWord, 0)
 	}
 
 	/// The margins of the keys between the hands are a length on the screen, and give way before the keys get too small.

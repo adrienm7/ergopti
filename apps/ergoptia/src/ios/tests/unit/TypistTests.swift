@@ -10,7 +10,7 @@ final class TypistTests: XCTestCase {
 	private func typist(_ layout: String = "ergopti", learned: String = "") throws -> Typist {
 		Typist(
 			layout: try Fixtures.layout(layout), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
-			spaces: try Fixtures.spaces(), words: try Fixtures.words(learned: learned), target: field)
+			spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: try Fixtures.words(learned: learned), target: field)
 	}
 
 	private func type(_ text: String, _ typist: Typist) { for c in text { typist.type(String(c)) } }

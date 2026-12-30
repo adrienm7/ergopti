@@ -104,19 +104,22 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		Memory.log("at start")
 		do {
 			var settings = try Store.settings(Store.catalog())
-			choices = try Store.choices()
+			choices = Store.choices()
 			settings.follow(choices)
 			(settingsDate, wishesDate) = (Store.settingsDate, Store.wishesDate)
+			let wasDamaged = Store.hasDamagedWords
 			words = try Store.words(settings)
+			if Store.hasDamagedWords, !wasDamaged { saying = Texts.Words.damagedNow }
 			let typist = Typist(
-				layout: try Store.layout(settings.layout, settings), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
-				words: words, wraps: try Store.wraps(), target: target)
+				layout: try Store.typed(settings), hotstrings: try Store.hotstrings(settings), spaces: try Store.spaces(),
+				rules: try Store.rules(), words: words, wraps: try Store.wraps(), target: target)
 			if settings.flag("mail") { typist.addresses = try Store.addresses(settings) }
 			if settings.flag("stats") {
-				typist.counter = TypingCounter(try Store.statistics(settings), rules: try Store.statisticsRules())
+				typist.counter = TypingCounter(Store.statistics(settings), rules: try Store.statisticsRules())
 			}
-			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence())
-			model.thumbs = try Store.thumbs(settings)
+			model = try KeyboardModel(
+				settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence(), touches: Store.touches(settings))
+			model.thumbs = Store.thumbs(settings)
 			model.screen = teller
 		} catch {
 			Store.log.fault("the data cannot be read: \(error, privacy: .public)")
@@ -127,7 +130,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			DispatchQueue.main.async { [weak self] in self?.offerEmojis() }
 		}
 		if model.settings.flag("nameContacts") { offerNames() }
-		do { model.heldUses = try Store.heldUses() } catch { Store.log.error("the signs used most are not read: \(error)") }
+		model.heldUses = Store.heldUses()
 		Memory.log("with its data")
 		build()
 		Store.log.notice("built in \(Int((ProcessInfo.processInfo.systemUptime - started) * 1000)) ms")
@@ -146,7 +149,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 
 	private func offerEmojis() {
 		let all = allEmojis()
-		let uses = (try? Store.emojiUses()) ?? [:]
+		let uses = Store.emojiUses()
 		model.typist.emojisNamed = { all.named($0, uses: uses, max: $1) }
 	}
 
@@ -293,6 +296,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		do {
 			// The user may have asked to forget them while this keyboard was open: they are read again without what goes.
 			let (now, before) = (try Store.settings(Store.catalog()), model.settings)
+			if let aims = model.aims, aims.hasLearned, now.forgottenTouches == before.forgottenTouches { try Store.save(touches: aims.encoded()) }
 			guard (now.forgotten, now.forgottenAddresses) == (before.forgotten, before.forgottenAddresses), Store.wishesDate == wishesDate
 			else { return }
 			try Store.save(learned: words.learned)
@@ -301,7 +305,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			if let addresses { try Store.save(addresses) }
 			if hasFullAccess {
 				let known = words.known
-				try Store.save(Store.Known(words: known.words, banned: known.banned, addresses: addresses?.all ?? []))
+				try Store.save(Store.Known(words: known.words, banned: known.banned, addresses: addresses?.all ?? [], isDamaged: Store.hasDamagedWords))
 			}
 		} catch { Store.log.error("what was learned is not kept: \(error)") }
 	}
@@ -361,6 +365,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		}
 		// The bar begins and ends where the keys do. A page, or the pad of numbers, takes the whole width.
 		let sizes = keys.look.sizes
+		let isLying = UIScreen.main.bounds.width > UIScreen.main.bounds.height
+		model.standing = "\(stand.side.rawValue)\(isLying ? "-flat" : "")"
 		model.setHand(isLeft: stand.side == .left || sizes.isLeft)
 		let ground = sizes.keys(in: panel.width, isPad: false)
 		model.setWidth(ground.width, centerMargin: sizes.apart)
@@ -770,11 +776,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 	private func emojiPage() -> PageView {
 		do {
 			let page = EmojiPage(
-				emojis: allEmojis(), texts: try Store.emojiTexts(), uses: try Store.emojiUses(), tones: try Store.emojiTones(), look: look)
+				emojis: allEmojis(), texts: try Store.emojiTexts(), uses: Store.emojiUses(), tones: Store.emojiTones(), look: look)
 			page.onEmoji = { [weak self] in self?.write($0, as: $1) }
 			page.onTone = { emoji, written in
 				do {
-					var tones = try Store.emojiTones()
+					var tones = Store.emojiTones()
 					tones[emoji.id] = written == emoji.id ? nil : written
 					try Store.save(emojiTones: tones)
 				} catch {
@@ -792,7 +798,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		textDocumentProxy.insertText(written)
 		if target.search == nil { model.typist.moved() }
 		do {
-			var uses = try Store.emojiUses()
+			var uses = Store.emojiUses()
 			Emojis.use(emoji.id, in: &uses, now: Date().timeIntervalSinceReferenceDate)
 			try Store.save(emojiUses: uses)
 		} catch {

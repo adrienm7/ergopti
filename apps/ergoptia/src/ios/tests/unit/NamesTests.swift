@@ -12,7 +12,7 @@ final class NamesTests: XCTestCase {
 	private func typist(_ words: WordService, _ names: [String]) throws -> Typist {
 		let typist = Typist(
 			layout: try Fixtures.layout("ergopti"), hotstrings: try Fixtures.hotstrings(Fixtures.usualFamilies()),
-			spaces: try Fixtures.spaces(), words: words, target: field)
+			spaces: try Fixtures.spaces(), rules: try Fixtures.rules(), words: words, target: field)
 		typist.names = Names(names)
 		return typist
 	}

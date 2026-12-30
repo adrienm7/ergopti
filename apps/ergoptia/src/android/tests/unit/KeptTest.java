@@ -57,6 +57,39 @@ public class KeptTest extends Bench {
 		}
 	}
 
+	/** A damaged file is set aside whole, one beside the other, until the user forgets it all; and no part of it is read. */
+	@Test
+	public void damagedFilesAreSetAside() throws Exception {
+		start(1170);
+		java.io.File words = Learned.file(k),
+			clips = Clips.file(k);
+		String half = "{\"words\":{\"Zorblax\":[9,1]},\"pairs\":{\"a\":3}}";
+		for (int i = 1; i < 3; i++) {
+			Store.write(words, half);
+			Learned again = new Learned(k);
+			Assert.assertFalse(again.known().contains("Zorblax"));
+			Assert.assertFalse(words.exists());
+			java.io.File aside = new java.io.File(words.getPath() + ".damaged" + (i == 1 ? "" : "-" + i));
+			Assert.assertEquals(half, Store.text(aside));
+		}
+		Assert.assertTrue(Damaged.any(words));
+		Learned.clear(k);
+		Assert.assertFalse(Damaged.any(words));
+		Store.write(clips, "[{");
+		Assert.assertEquals(0, new Clips(k, k).all.size());
+		java.io.File aside = new java.io.File(clips.getPath() + ".damaged");
+		Assert.assertEquals("[{", Store.text(aside));
+		new Clips(k, k).clear();
+		Assert.assertFalse("emptied with the others", aside.exists());
+		Store.write(aside, "[{");
+		Store.prefs(k).edit().putInt("clipDays", 7).commit();
+		new Clips(k, k).ready();
+		Assert.assertTrue("a week is not over", aside.exists());
+		Assert.assertTrue(aside.setLastModified(System.currentTimeMillis() - 8 * 86400000L));
+		new Clips(k, k).ready();
+		Assert.assertFalse("no longer than the copies", aside.exists());
+	}
+
 	/** Shown while its hotstrings are still being read, the keyboard waits for nothing; the bar has them once they are. */
 	@Test
 	public void shownBeforeItIsRead() throws Exception {

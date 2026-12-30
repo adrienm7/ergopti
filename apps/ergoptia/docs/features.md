@@ -30,7 +30,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | [Writing with one button](#one-button) | No | No | No | Yes | Yes |
 | [A number pad](#number-pad) | No | No | No | Yes | Yes |
 | [Help for touches that miss](#touch-aim) | No | No | No | Yes | Yes |
-| [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Not yet |
+| [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Yes |
 | [Slides on a key](#key-slides) | No | No | No | Yes | Yes |
 | [Backspace erases by words](#erase-by-words) | No | No | No | Yes | Yes |
 | [Gestures of two or three fingers](#phone-gestures) | In another form | In another form | In another form | Yes | Yes |
@@ -618,7 +618,7 @@ Pictures of the phone are found by the words given to them, on the same page as 
 | [A button that leaves the text alone](#leave-my-text) | No | No | No | Yes | Yes |
 | [A spell checker for the other apps](#android-spell-checker) | No | No | No | Yes | Not possible |
 | [Several languages](#typed-languages) | Yes | Yes | Yes | In another form | In another form |
-| [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Not yet |
+| [Spaces that never break a line](#unbroken-spaces) | No | No | No | Yes | Yes |
 | [Words glued or cut](#glued-words) | Not yet | In another form | In another form | Yes | Yes |
 | [The end of the sentence](#sentence-end) | No | No | No | Yes | Yes |
 | [The words before](#earlier-words) | No | No | No | Yes | Yes |
@@ -911,7 +911,7 @@ Settings: Game keys · Game keys per application · Keys that open a game’s ch
 | Feature | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [Move and arrange windows](#window-actions) | Yes | Yes | Yes | Not possible | Not possible |
-| [Touchpad gestures](#touchpad-gestures) | Yes | Yes | Yes | In another form | Not yet |
+| [Touchpad gestures](#touchpad-gestures) | Yes | Yes | Yes | In another form | In another form |
 | [Shortcuts of your own](#keyboard-shortcuts) | Yes | Yes | Yes | Not possible | Not possible |
 | [Move, select and change text](#text-actions) | Yes | Yes | Yes | Not possible | Not possible |
 | [Screenshots, and text read from the screen](#screenshots) | Yes | Yes | Yes | Not possible | Not possible |

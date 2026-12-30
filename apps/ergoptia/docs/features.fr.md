@@ -30,7 +30,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | [Écrire avec un seul bouton](#one-button) | Non | Non | Non | Oui | Oui |
 | [Un pavé numérique](#number-pad) | Non | Non | Non | Oui | Oui |
 | [Une aide pour les appuis à côté](#touch-aim) | Non | Non | Non | Oui | Oui |
-| [Des touches qui suivent les doigts](#learned-touches) | Non | Non | Non | Oui | Pas encore |
+| [Des touches qui suivent les doigts](#learned-touches) | Non | Non | Non | Oui | Oui |
 | [Glisser sur une touche](#key-slides) | Non | Non | Non | Oui | Oui |
 | [Effacer mot par mot](#erase-by-words) | Non | Non | Non | Oui | Oui |
 | [Des gestes à deux ou trois doigts](#phone-gestures) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |
@@ -618,7 +618,7 @@ Des images du téléphone se retrouvent par les mots choisis pour elles, dans la
 | [Un bouton qui laisse le texte tranquille](#leave-my-text) | Non | Non | Non | Oui | Oui |
 | [Un correcteur pour les autres applications](#android-spell-checker) | Non | Non | Non | Oui | Impossible |
 | [Plusieurs langues](#typed-languages) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
-| [Des espaces insécables](#unbroken-spaces) | Non | Non | Non | Oui | Pas encore |
+| [Des espaces insécables](#unbroken-spaces) | Non | Non | Non | Oui | Oui |
 | [Les mots collés ou coupés](#glued-words) | Pas encore | Sous une autre forme | Sous une autre forme | Oui | Oui |
 | [La fin de la phrase](#sentence-end) | Non | Non | Non | Oui | Oui |
 | [Les mots d’avant](#earlier-words) | Non | Non | Non | Oui | Oui |
@@ -911,7 +911,7 @@ Réglages : Touches de jeu · Touches de jeu par application · Touches qui ouvr
 | Fonction | Windows | macOS | Linux | Android | iOS |
 | --- | --- | --- | --- | --- | --- |
 | [Déplacer et ranger les fenêtres](#window-actions) | Oui | Oui | Oui | Impossible | Impossible |
-| [Gestes du pavé tactile](#touchpad-gestures) | Oui | Oui | Oui | Sous une autre forme | Pas encore |
+| [Gestes du pavé tactile](#touchpad-gestures) | Oui | Oui | Oui | Sous une autre forme | Sous une autre forme |
 | [Des raccourcis personnels](#keyboard-shortcuts) | Oui | Oui | Oui | Impossible | Impossible |
 | [Déplacer, sélectionner et changer du texte](#text-actions) | Oui | Oui | Oui | Impossible | Impossible |
 | [Captures, et texte lu à l’écran](#screenshots) | Oui | Oui | Oui | Impossible | Impossible |

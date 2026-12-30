@@ -85,6 +85,12 @@ public final class KeyboardModel {
 	public private(set) var altgr = LayerState.off
 	public private(set) var field = FieldKind.text
 	public private(set) var manners = FieldManners()
+	/// Where the fingers fall, for who lets the keys follow them.
+	public let aims: Aims?
+	/// The side the keyboard stands at and how the screen is held, for each of which the fingers have their habits.
+	public var standing = "" {
+		didSet { if standing != oldValue { nameAims() } }
+	}
 	/// What Enter says it does.
 	public var enter: EnterKey { settings.flag("enterSign") ? manners.enter : .line }
 	/// How Backspace held or slid from goes.
@@ -116,7 +122,11 @@ public final class KeyboardModel {
 	/// - Parameters:
 	///   - boards: The column keyboards of boards.json.
 	///   - pause: Ends a letter written with signals, and moves the light of the scanning.
-	public init(settings: Settings, typist: Typist, boards: [String: [Board.Column]], target: TextTarget, pause: Pause = NoPause()) {
+	///   - touches: What was learned of where the fingers fall.
+	public init(
+		settings: Settings, typist: Typist, boards: [String: [Board.Column]], target: TextTarget, pause: Pause = NoPause(), touches: Data? = nil
+	) throws {
+		aims = settings.flag("aims") ? try Aims(kept: touches) : nil
 		self.pause = pause
 		self.settings = settings
 		self.typist = typist
@@ -127,6 +137,7 @@ public final class KeyboardModel {
 		configure()
 		enlarge()
 		place()
+		nameAims()
 	}
 
 	/// Makes the big keys of the layout, when it has some.
@@ -149,6 +160,11 @@ public final class KeyboardModel {
 		typist.options.correctsBeforeEnter = settings.flag("correctSend")
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
+		typist.options.expandsCode = settings.flag("hotCode")
+		(typist.options.tiesUnits, typist.options.tiesSigns) = (settings.flag("unitSpace"), settings.flag("frenchSpace"))
+		typist.options.trustsSlow = settings.flag("trustSlow")
+		typist.options.changesSelection = settings.flag("selected")
+		typist.options.offersWhole = settings.flag("wordsWhole")
 		typist.options.erasesDrawn = settings.flag("glideBack")
 		typist.options.learns = settings.flag("learn")
 		typist.options.offersNext = settings.flag("learnNext")
@@ -231,12 +247,33 @@ public final class KeyboardModel {
 		return drawn(drawn(0).width * share / (1 - share))
 	}
 
+	/// The fingers have their habits for each layout, on each screen, for one hand or both.
+	private func nameAims() {
+		aims?.move(to: "\(typist.layout.id)/\(mode.rawValue)/\(standing)")
+		follow()
+	}
+
+	/// The words are judged from where the areas went: who follows the keys looks at them again.
+	private func follow() {
+		guard let aims, aims.turn != followed else { return }
+		followed = aims.turn
+		boardVersion += 1
+	}
+
+	private var followed = 0
+
+	/// How far the area of a key went to where the fingers fall.
+	private func aim(_ key: Key) -> (x: Float, y: Float) { aims?.shift(key) ?? (x: 0, y: 0) }
+
 	/// The screen became wide or narrow: a wide one may cut the keyboard in two.
 	public func setWide(_ isWide: Bool) {
 		let before = mode
 		self.isWide = isWide
 		isSplit = isWide && settings.flag("split")
-		if mode != before { place() }
+		if mode != before {
+			place()
+			nameAims()
+		}
 	}
 
 	/// The least width of a key before the margins of those between the hands give way, in points.
@@ -292,6 +329,8 @@ public final class KeyboardModel {
 		typist.options.takesWords = field == .text
 		typist.startField()
 		bigKeys?.clear()
+		if case .numbers = field { aims?.start(learns: false) } else { aims?.start(learns: true) }
+		follow()
 		(shift, altgr) = (.off, .off)
 		place()
 		capitalize()
@@ -334,8 +373,11 @@ public final class KeyboardModel {
 		defer { isShiftAsked = false }
 		guard shift != .locked, !altgr.isOn, typist.deadKey == nil else { return }
 		let isWanted = settings.flag("caps") && field == .text && manners.hasCapitals && !typist.options.isSearch && !isQuiet
-		let isStart = KeyboardModel.startsSentence(target?.before ?? "")
-		shift = isWanted && typist.capitals.opens(typist.line, isStart: isStart) ? .once : .off
+		let before = target?.before ?? ""
+		// The item before decides for the next one, when the user wants it so.
+		let item = settings.flag("listCase") ? typist.rules.isItemCapital(before) : nil
+		let opens = item ?? typist.capitals.opens(typist.line, isStart: KeyboardModel.startsSentence(before))
+		shift = isWanted && opens ? .once : .off
 	}
 
 	static func startsSentence(_ before: String) -> Bool {
@@ -450,8 +492,9 @@ public final class KeyboardModel {
 			// « ; » after its space, on the key of « , ».
 			let shifted = key.code.flatMap { typist.layout.value($0, .shift) }
 			let sign = shifted.flatMap { Layout.deadKey($0) == nil ? $0.unicodeScalars.last : nil }.flatMap { $0.isLetter ? nil : single(String($0)) }
+			let aim = aim(key)
 			return KeyNeighbours.Key(letter: letter, left: key.x, top: key.y * ratio, width: key.width, height: key.height * ratio)
-				.typing(sign.map { [$0] } ?? [])
+				.typing(sign.map { [$0] } ?? []).aimed(right: aim.x, below: aim.y * ratio)
 		}
 	}
 
@@ -548,14 +591,29 @@ public final class KeyboardModel {
 
 	private static let apostrophes = Set(["'", "’"])
 
-	/// The usual work of a key.
+	/// The usual work of a key, and what it tells of where the fingers fall.
 	private func work(_ key: Key, on level: Layout.Level? = nil, touch: (x: Float, y: Float)? = nil, time: Double) -> KeyAction? {
+		let action = write(key, on: level, touch: touch, time: time)
+		guard let aims else { return action }
+		if let word = typist.corrected {
+			let keys = board.keys.filter { $0.kind == .character }.reduce(into: [String: Key]()) { keys, key in
+				if let value = key.code.flatMap({ typist.layout.value($0, []) }), keys[value] == nil { keys[value] = key }
+			}
+			aims.mend(word.typed, into: word.good, keys: keys)
+		} else if key.kind != .back, target?.before.unicodeScalars.last?.isLetterOrDigit != true {
+			aims.settle()
+		}
+		return action
+	}
+
+	private func write(_ key: Key, on level: Layout.Level? = nil, touch: (x: Float, y: Float)? = nil, time: Double) -> KeyAction? {
 		switch key.kind {
 		case .character, .text:
 			guard let value = key.text ?? key.code.flatMap({ typist.layout.value($0, level ?? self.level) }) else { return nil }
 			// Only what the key writes alone or with Shift says where the finger aimed.
 			let isOwn = [[], .shift].contains(level ?? self.level)
-			typist.type(value, touch: isOwn ? touch.map(scaled) : nil)
+			if isOwn, let touch, typist.deadKey == nil { aims?.touch(key, value, x: touch.x, y: touch.y) }
+			typist.type(value, touch: isOwn ? touch.map(scaled) : nil, time: time)
 			if KeyboardModel.apostrophes.contains(value) { leaveSigns() }
 		case .space:
 			typist.type(typist.layout.value("Space", level ?? self.level) ?? " ")
@@ -563,7 +621,10 @@ public final class KeyboardModel {
 		case .star: typist.type(Hotstrings.magic)
 		case .tab: typist.type("\t")
 		case .enter: typist.enter()
-		case .back: typist.back(edge: edge(key, touch))
+		case .back:
+			let before = target?.before.count
+			typist.back(edge: edge(key, touch))
+			if !typist.hasUndone, target?.before.count == before.map({ $0 - 1 }) { aims?.erase() }
 		case .word: typist.backWord()
 		case .shift:
 			if shift == .off, typist.recase(isHeld: false) { return nil }
@@ -891,15 +952,25 @@ public final class KeyboardModel {
 	public func key(atX x: Float, y: Float, likely: [String: Float], ratio: Float = 1, time: Double = 0) -> Key? {
 		let isFreed = board.keys.contains { $0.freed > 0 && x < $0.x && x >= $0.x - $0.freed && y >= $0.y && y < $0.y + $0.height }
 		if isFreed { return nil }
+		/// How far from the area of a key: over 0 outside; inside, the less the nearer to its middle. Two areas that overlap share.
 		func outside(_ key: Key) -> Float {
-			let dx = max(0, max(key.x - x, x - key.x - key.width))
-			let dy = max(0, max(key.y - y, y - key.y - key.height)) * ratio
+			let aim = aim(key)
+			let (left, top) = (key.x + aim.x, key.y + aim.y)
+			let dx = max(0, max(left - x, x - left - key.width))
+			let dy = max(0, max(top - y, y - top - key.height)) * ratio
+			if dx > 0 || dy > 0 { return dx * dx + dy * dy }
+			let (inX, inY) = (2 * (x - left) / key.width - 1, 2 * (y - top) / key.height - 1)
+			return inX * inX + inY * inY - 2
+		}
+		func fromMiddle(_ key: Key, _ aim: (x: Float, y: Float)) -> Float {
+			let dx = x - key.x - key.width / 2 - aim.x
+			let dy = (y - key.y - key.height / 2 - aim.y) * ratio
 			return dx * dx + dy * dy
 		}
-		func fromCenter(_ key: Key) -> Float {
-			let dx = x - key.x - key.width / 2
-			let dy = (y - key.y - key.height / 2) * ratio
-			return dx * dx + dy * dy
+		func fromCenter(_ key: Key) -> Float { fromMiddle(key, aim(key)) }
+		// The drawn middle of a key stays its own, wherever the areas go.
+		if aims?.isReady == true, let drawn = board.keys.first(where: { fromMiddle($0, (0, 0)) < KeyboardModel.heart * KeyboardModel.heart }) {
+			return drawn
 		}
 		guard let near = board.keys.min(by: { outside($0) < outside($1) }),
 			outside(near) < KeyboardModel.farthest * KeyboardModel.farthest

@@ -335,7 +335,10 @@ final class ClipPage: PageView, UICollectionViewDataSource, UICollectionViewDele
 				self?.change { clips in for clip in clips.all where clip.picture != nil && !clip.isPinned { clips.remove(clip.id) } }
 			}
 		}
-		answer(Texts.Clips.clear, "clips-empty") { [weak self] in self?.change { $0.clear() } }
+		answer(Texts.Clips.clear, "clips-empty") { [weak self] in
+			ClipStore.forgetDamaged(Date())
+			self?.change { $0.clear() }
+		}
 		answer(Texts.Clips.clearNothing, "clips-empty-not") {}
 		column.backgroundColor = UIColor(look.palette.back)
 		fillBody(column)

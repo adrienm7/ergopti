@@ -36,6 +36,11 @@ final class ClipLimits {
 		return p.getInt(TYPED, NEVER);
 	}
 
+	/** What was written before this moment is kept no more; the beginning of time when copies stay for ever. */
+	long ago(long now) {
+		return days < 0 ? Long.MAX_VALUE : days == 0 ? Long.MIN_VALUE : now - days * DAY;
+	}
+
 	/** The moment this copy leaves; the end of time for one that stays. */
 	long end(Clips.Clip k) {
 		if (days < 0) return Long.MIN_VALUE;

@@ -229,6 +229,9 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		reading = WRITER.submit(
 			new Callable<List<Clip>>() {
 				public List<Clip> call() {
+					// A damaged list holds copied texts, and stays no longer than those.
+					long end = new ClipLimits(c).ago(System.currentTimeMillis());
+					Damaged.forget(file(c), end);
 					if (days(c) < 0) return new ArrayList<Clip>();
 					List<Clip> l = plain();
 					List<Clip> safe = new Vault(c, Vault.COPIES).read();
@@ -245,6 +248,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 					} catch (IOException e) {
 						// The message of a reader may quote the file.
 						Log.w("Clavier", "clipboard history unreadable: " + e.getClass().getSimpleName());
+						Damaged.aside(file(c));
 						return recovered();
 					}
 				}
@@ -405,6 +409,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 		if (days(c) < 0) {
 			written();
 			file(c).delete();
+			Damaged.forget(file(c));
 			new Vault(c, Vault.COPIES).write(new ArrayList<Clip>());
 			Forget.plan(c, Vault.COPIES, Long.MAX_VALUE);
 			sweep();
@@ -441,6 +446,7 @@ final class Clips implements ClipboardManager.OnPrimaryClipChangedListener, Clip
 	List<Clip> clear() {
 		List<Clip> l = new ArrayList<Clip>();
 		for (Clip k : all) if (!k.pinned) l.add(k);
+		Damaged.forget(file(c));
 		remove(l);
 		return l;
 	}

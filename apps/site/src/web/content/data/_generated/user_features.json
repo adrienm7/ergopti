@@ -1239,7 +1239,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -1260,7 +1260,8 @@
 						"fr": "Apprendre où se posent les doigts"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -2818,7 +2819,8 @@
 						"fr": "Hotstrings dans les champs sans aide"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -5430,7 +5432,8 @@
 						"fr": "Agir sur le texte sélectionné"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -5645,7 +5648,8 @@
 						"fr": "Listes : majuscule comme la ligne d’avant"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -6417,7 +6421,8 @@
 						"fr": "Laisser les mots épelés lentement"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -6438,7 +6443,8 @@
 						"fr": "Proposer deux mots en un seul"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -7316,7 +7322,7 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "done",
 					"reason": null,
 					"see": null,
 					"note": null
@@ -7337,7 +7343,8 @@
 						"fr": "Espace insécable avant ? ! : ;"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				},
 				{
@@ -7347,7 +7354,8 @@
 						"fr": "Espace insécable avant une unité"
 					},
 					"systems": [
-						"android"
+						"android",
+						"ios"
 					]
 				}
 			],
@@ -9144,9 +9152,9 @@
 					"note": null
 				},
 				"ios": {
-					"state": "planned",
+					"state": "other",
 					"reason": null,
-					"see": null,
+					"see": "phone-gestures",
 					"note": null
 				}
 			},
