@@ -79,6 +79,7 @@ const PRIVATE = ['/tmp/', '/var/tmp/', '/dev/shm/'];
 function commandOf(file) {
 	if (file.endsWith('.sh')) return [bashExecutable(), file];
 	if (file.endsWith('.py')) return [pythonExecutable(), file];
+	if (file.endsWith('.ps1')) return ['pwsh', '-NoProfile', '-NonInteractive', '-File', file];
 	return [process.execPath, file];
 }
 
@@ -176,15 +177,19 @@ class ShellLane {
 		return texts.map((input) => spawnSync(bashExecutable(), ['-n'], { input }).status === 0);
 	}
 
-	/** Runs one check in a worker's sandbox; its whole process group ends with it. */
-	run(worker, file, timeoutMs) {
+	/**
+	 * Runs one check in a worker's sandbox; its whole process group ends with it.
+	 * @param {string[]} [folders] What else must stay visible to it.
+	 */
+	run(worker, file, timeoutMs, folders = []) {
 		const sandbox = this.sandboxes[worker];
 		const [program, args] = guarded(commandOf(file), [
 			this.tree,
 			sandbox.root,
 			sandbox.home,
 			sandbox.temporary,
-			this.barred
+			this.barred,
+			...folders
 		]);
 		const env = sandbox.environment({
 			NODE_OPTIONS: '',
@@ -244,7 +249,8 @@ class ShellLane {
 				const again = () => {
 					this.sandboxes[worker].clean();
 					const text = applyMutant(mutant.source, mutant);
-					fs.writeFileSync(path.join(this.roots[worker], mutant.file), text);
+					for (const copy of mutant.paths ?? [mutant.file])
+						fs.writeFileSync(path.join(this.roots[worker], copy), text);
 					return attack(file);
 				};
 				const state = await this.confirmations.confirm(file, again, () => true);
@@ -292,4 +298,4 @@ async function openShellLane(options) {
 	return lane;
 }
 
-module.exports = { openShellLane };
+module.exports = { openShellLane, requireGuard, ShellLane };
