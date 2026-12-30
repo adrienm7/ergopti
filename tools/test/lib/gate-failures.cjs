@@ -32,10 +32,9 @@ const UNREADABLE = 'its output names no failure';
 const every = (text, pattern) => [...text.matchAll(pattern)].map((match) => match[1].trim());
 const sum = (numbers) => numbers.reduce((total, number) => total + Number(number), 0);
 
-/** The indented lines that follow a sentence, or the plain ones up to the call stack. */
+/** The indented lines that follow a sentence of the text, or the plain ones up to the call stack. */
 function listAfter(text, sentence) {
 	const start = text.lastIndexOf(sentence);
-	if (start < 0) return [];
 	const lines = text
 		.slice(start + sentence.length)
 		.split('\n')
@@ -143,7 +142,7 @@ const READERS = Object.freeze({
 function failuresOf(gate, text) {
 	const read = Object.hasOwn(READERS, gate) ? READERS[gate] : null;
 	if (!read || !text) return { names: [], hidden: UNREADABLE };
-	const { names, hidden } = read(stripVTControlCharacters(text).replace(/\r\n/g, '\n'));
+	const { names, hidden } = read(stripVTControlCharacters(text));
 	// The same name twice is two failures: the base may have only one of them.
 	const seen = new Map();
 	const numbered = names.map((name) => {
@@ -195,7 +194,7 @@ function hear(gate, run) {
 		return { ...result, said };
 	} finally {
 		fs.closeSync(out);
-		fs.rmSync(folder, { recursive: true, force: true });
+		fs.rmSync(folder, { recursive: true });
 	}
 }
 

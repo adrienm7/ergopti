@@ -1,0 +1,72 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{tools.test}/record-check-scans.cjs",
+				"{tools.test}/push-verdict.cjs",
+				"{tools.test}/lib/change-baseline.cjs",
+				"{tools.test}/lib/host-prerequisites.cjs",
+				"{tools.test}/lib/change-features.cjs",
+				"{tools.test}/lib/gate-failures.cjs",
+				"{tools.test}/lib/check-outputs.cjs",
+				"{tools.test}/lib/host-toolchain.cjs",
+				"{tools.test}/lib/file-naming.cjs",
+				"{tools.test}/lib/module-reads.cjs",
+				"{tools.test}/lib/read-guard.cjs",
+				"{tools.test}/lib/driver-test-readers.cjs",
+				"{tools.test}/lib/read-watch.cjs",
+				"{tools.test}/lib/static-gates.cjs",
+				"{tools.test}/lib/check-sources.cjs",
+				"{tools.test}/lib/host-capabilities.cjs",
+				"{tools.test}/lib/isolated-git-env.cjs",
+				"{tools.test}/lib/source-bound-gates.cjs",
+				"{tools.test}/lib/bound-measurements.cjs",
+				"{tools.test}/lib/gate-interruption.cjs",
+				"{tools.test}/lib/hang-bound.cjs"
+			],
+			"tests": [
+				"{tools.test}/push_gates/**/*.test.cjs",
+				"{tools.test}/test-change-verdict.cjs",
+				"{tools.test}/test-gate-failures.cjs",
+				"{tools.test}/test-check-outputs.cjs",
+				"{tools.test}/test-merge-check-scans.cjs",
+				"{tools.test}/test-verify-change-ahk-registration.cjs",
+				"{tools.test}/test-verify-change-ahk-launch.cjs",
+				"{tools.test}/test-verify-change-ahk-function-definitions.cjs",
+				"{tools.test}/test-host-toolchain.cjs"
+			]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{tools.test}/lib/driver-test-readers.cjs",
+			"source": "testsExtracting(file, changed = '') {",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The changed lines are searched for a function removed at the start of a line, « -Name( »: neither text holds one."
+		},
+		{
+			"file": "{tools.test}/lib/driver-test-readers.cjs",
+			"source": "const code = this.checkout.readTracked(test).replace(AHK_COMMENT_LINE, '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "What stands for a comment line is alone on its line, and only identifiers between quotes of one line are searched for."
+		},
+		{
+			"file": "{tools.test}/record-check-scans.cjs",
+			"source": "const call = text.replace(/^<\\.\\.\\. \\w+ resumed>/, () => unfinished.get(pid) ?? '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "What stands for the lost start of a call holds no flag and starts no program, and strace never repeats the name of a call after « resumed> »."
+		},
+		{
+			"file": "{tools.test}/record-check-scans.cjs",
+			"source": "programs.set(pid, program === 'git' && started[2].includes('\"grep\"') ? 'git grep' : program);",
+			"original": "'git grep'",
+			"replacement": "''",
+			"reason": "The name is only compared with the programs that copy or list files: neither text is one of them."
+		}
+	]
+}
