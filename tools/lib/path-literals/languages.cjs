@@ -82,6 +82,24 @@ const joined = (operator, read) => (hit, region, text) => {
 	};
 };
 
+/**
+ * The same for a Lua text in long brackets, which often holds a program of another language. Only
+ * where the text is a plain operand, and never before a line break: a bracket that opens on one
+ * drops it.
+ */
+function joinedLong(hit, region, text, read) {
+	const end = hit.index + hit.match.length;
+	const before = text.slice(0, region.start);
+	const isOperand =
+		/(?:[=(,{]|\.\.|\breturn)\s*$/.test(before) && !/^\s*[:[({]/.test(text.slice(region.end));
+	if (!isOperand || /[\r\n]/.test(text[end])) return null;
+	return {
+		start: hit.index,
+		end,
+		text: `${region.open.replaceAll('[', ']')} .. ${read(hit.id)} .. ${region.open}`
+	};
+}
+
 /** Writes the reader inside a string that takes expressions. */
 const inside = (read) => (hit, region) =>
 	region.type === 'code' || region.text === 'interpolated'
@@ -112,7 +130,9 @@ const STRING_READERS = Object.freeze({
 			const table = hasLuaTable(text, region.start)
 				? LUA_IDS
 				: 'require("core.text.engine.repo_paths").ids';
-			return joined(' .. ', (id) => `${table}["${id}"]`)(hit, region, text);
+			const read = (id) => `${table}["${id}"]`;
+			if (region.open.length > 1) return joinedLong(hit, region, text, read);
+			return joined(' .. ', read)(hit, region, text);
 		}
 	},
 	autohotkey: {

@@ -61,6 +61,22 @@ test('a Lua script gets the ids beside the manifest, where it knows its root', (
 	);
 });
 
+test('a Lua text in long brackets is split where it is a plain operand', () => {
+	const id = 'require("core.text.engine.repo_paths").ids["tools.test"]';
+	const lua = (text) => run('prog/app/mac/tests/a.lua', text);
+	assert.equal(
+		lua("local s = [=[\np/'kit/test/x']=]\n").text,
+		`local s = [=[\np/']=] .. ${id} .. [=[/x']=]\n`
+	);
+	for (const text of [
+		'f [[\na kit/test/x]]',
+		's = [[a kit/test\n]]',
+		's = ([[a kit/test/x]]):len()'
+	])
+		assert.equal(lua(text).left.length, text.startsWith('s = (') ? 0 : 1, text);
+	assert.equal(lua('s = [[a kit/test/x]]:len()').left.length, 1);
+});
+
 test('a shell or PowerShell tool gets the reader at the start of its work, once', () => {
 	const load =
 		'# shellcheck source=/dev/null\n. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"\n';
