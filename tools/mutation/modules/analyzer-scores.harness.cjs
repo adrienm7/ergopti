@@ -57,7 +57,6 @@ function runTest(file, env, timeout) {
 	const args = env[RECORD_TO] ? ['--require', __filename, file] : [file];
 	const { status, signal, stdout, stderr } = spawnSync(process.execPath, args, {
 		cwd: ROOT,
-		encoding: 'utf8',
 		env: { ...process.env, ...env },
 		timeout,
 		killSignal: 'SIGKILL'
@@ -79,7 +78,7 @@ function record() {
 		const reachedFile = path.join(COVERAGE, `reached-${index}`);
 		const run = runTest(path.join(TESTS, name), { [RECORD_TO]: reachedFile });
 		if (!run.passed) throw new Error(`${name} fails without a mutant\n${run.output}`);
-		const reached = JSON.parse(fs.readFileSync(reachedFile, 'utf8'));
+		const reached = JSON.parse(fs.readFileSync(reachedFile));
 		fs.rmSync(reachedFile);
 		return { name, ms: run.ms, reached };
 	});
@@ -111,7 +110,7 @@ function nearestKiller(mutant) {
 function isNoticed(mutant) {
 	const reachedBy = path.join(COVERAGE, `${mutant}.json`);
 	if (!fs.existsSync(reachedBy)) return false;
-	const tests = JSON.parse(fs.readFileSync(reachedBy, 'utf8'));
+	const tests = JSON.parse(fs.readFileSync(reachedBy));
 	const likely = nearestKiller(mutant);
 	tests.sort((a, b) => Number(b.name === likely) - Number(a.name === likely));
 	return tests.some((test) => {

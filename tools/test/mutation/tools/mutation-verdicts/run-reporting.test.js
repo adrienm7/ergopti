@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 
+import repoPaths from '../../../../lib/repo-paths.cjs';
 import { CONFIG, LUA, openStubShop } from './lib/shop-repository.js';
 
 const NUMBER = '1 -> 2';
@@ -48,6 +49,21 @@ test('batches tell their progress by the same rule', { skip }, () => {
 	assert.deepEqual(progress(run().said), ['  linux: 2 of 3 mutants settled in batches']);
 	shop.scenario({ tickMs: PROGRESS_MS + 1, settle });
 	assert.equal(progress(run().said).length, 3);
+});
+
+test('a source whose tests are left out is named before anything runs', { skip }, () => {
+	const unit = `${repoPaths.expand('{ergoptia.linux}')}/tests/unit/test_a.lua`;
+	fs.mkdirSync(path.dirname(path.join(shop.root, unit)), { recursive: true });
+	shop.write(unit, 'require("mount.a")\n');
+	const target = { lane: 'linux', mutate: ['mount/a.lua'] };
+	shop.scenario({}, [{ ...target, tests: ['none.lua'] }]);
+	const [, first, second] = run().said.split('\n');
+	assert.match(first, /^WARNING: 1 mutated sources are named by unit tests/);
+	assert.equal(second, `  linux: mount/a.lua (1, such as ${unit})`);
+	assert.doesNotMatch(shop.run(CONFIG, '--list').said, /WARNING/);
+	shop.scenario({}, [target]);
+	assert.doesNotMatch(run().said, /WARNING/);
+	fs.rmSync(path.join(shop.root, unit));
 });
 
 test('a survivor is written down with everything that names it', { skip }, () => {
@@ -89,6 +105,26 @@ test('the budget is not spent until its last millisecond is past', { skip }, () 
 	assert.match(said, /\{"killed":2,"not run":1\}; 1 left out$/m);
 	shop.scenario({ tickMs: 1001 });
 	assert.match(run('--budget=1').said, /\{"killed":1,"not run":2\}; 2 left out$/m);
+});
+
+test('a run without a doubt nor another system speaks of neither', { skip }, () => {
+	shop.scenario();
+	const { said } = run();
+	assert.doesNotMatch(said, /built for another system/);
+	assert.doesNotMatch(said, /no second run confirmed/);
+});
+
+test('the files of another system are named, and do not fail the run', { skip }, () => {
+	const elsewhere = { state: 'not judged on this system', capped: true };
+	shop.scenario({ verdicts: { '1 -> 2': elsewhere } });
+	const { said, status } = run();
+	assert.match(said, /^Mutation score 100\.00 % over 3 of 3 mutants/m);
+	assert.match(
+		said,
+		/^1 mutant\(s\) are in files built for another system, to judge there: a\.lua$/m
+	);
+	assert.doesNotMatch(said, /left out/);
+	assert.equal(status, 0, said);
 });
 
 test('a sample takes distinct mutants spread over the list', { skip }, () => {

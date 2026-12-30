@@ -156,8 +156,10 @@ test('a page the move cannot tie is named', (t) => {
 		['README.md', 'no title\n', `${PREPARED}/README.md`]
 	]) {
 		const repo = world(t, { more: { [`${PREPARED}/${file}`]: text } });
+		const before = repo.status();
 		const run = repo.run(SCRIPT, [PREPARED, '--apply']);
 		assert.equal(run.status, 1);
 		assert.ok(run.stderr.includes(named), run.stderr);
+		assert.deepEqual(repo.status(), before, 'and nothing moved');
 	}
 });

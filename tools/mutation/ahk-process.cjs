@@ -30,27 +30,26 @@ const POLL_MS = 40;
 const WINE_SERVICES =
 	/^(?:wineserver|services\.exe|winedevice\.exe|explorer\.exe|plugplay\.exe|svchost\.exe|rpcss\.exe|conhost\.exe|tabtip\.exe|start\.exe)/;
 
+/** A file the system keeps of a process, or null once it ended or when it is another user's. */
+function processFile(pid, name) {
+	try {
+		return String(fs.readFileSync(`/proc/${pid}/${name}`));
+	} catch {
+		return null;
+	}
+}
+
 /** Whether a program of a desktop outlived the run that started it. */
 function leftBehind(desktop) {
 	const prefix = `WINEPREFIX=${desktop.env.WINEPREFIX}\0`;
-	return fs.readdirSync('/proc').some((pid) => {
-		if (!/^\d+$/.test(pid)) return false;
-		try {
-			if (!`${fs.readFileSync(`/proc/${pid}/environ`, 'utf8')}\0`.includes(prefix)) return false;
-			const name = fs.readFileSync(`/proc/${pid}/comm`, 'utf8').trim();
-			const ended = /^State:\s+[ZX]/m.test(fs.readFileSync(`/proc/${pid}/status`, 'utf8'));
-			return !ended && !WINE_SERVICES.test(name);
-		} catch (error) {
-			// The process ended while it was read, or belongs to another user.
-			if (['ENOENT', 'ESRCH', 'EACCES'].includes(error.code)) return false;
-			throw error;
-		}
-	});
+	return fs
+		.readdirSync('/proc')
+		.some(
+			(pid) =>
+				processFile(pid, 'environ')?.includes(prefix) &&
+				!WINE_SERVICES.test(processFile(pid, 'comm'))
+		);
 }
-
-/** The ordinals of the failed tests of a TAP text. */
-const failures = (tap) =>
-	[...tap.matchAll(/^not ok (\d+) - /gm)].map(([, ordinal]) => Number(ordinal));
 
 /**
  * Runs one script to its end, or until it is told to stop.
@@ -85,10 +84,9 @@ async function runScript(session, desktop, runner, { dir, args = [], env, stop }
 	});
 	const end = await Promise.race([gone, told]).finally(() => clearInterval(timer));
 	const ms = Date.now() - started;
-	if (end !== 'exit') {
-		child.kill('SIGKILL');
-		await gone;
-	}
+	// Nothing to one that ended by itself.
+	child.kill('SIGKILL');
+	await gone;
 	if (leftBehind(desktop)) session.stop(desktop);
 	return { end, ms, output: fs.readFileSync(file, 'utf8') };
 }
@@ -116,35 +114,29 @@ async function runTests(session, desktop, runner, options) {
 		fs.writeFileSync(at('names.txt'), `${options.names.join('\n')}\n`);
 		args.push(`--list=${wine.windowsPath(at('names.txt'))}`);
 	}
-	const watched = (tap) => {
-		if (!options.watched) return false;
-		const plan = joinResults(read('plan.tsv'), '');
-		return failures(tap).some((ordinal) => options.watched.has(plan[ordinal - 1]?.test));
-	};
-	const deadline = Date.now() + options.limitMs;
-	let size = 0;
+	const { limitMs, watched = new Set() } = options;
+	const results = () => joinResults(read('plan.tsv'), read('results.tap'));
+	const failed = () => results().some(({ test, status }) => status === 'fail' && watched.has(test));
+	const deadline = Date.now() + limitMs;
 	const { end, ms, output } = await runScript(session, desktop, runner, {
 		dir,
 		args,
 		env: { ...options.env, ERGOPTI_AHK_RESULTS_FILE: wine.windowsPath(at('results.tap')) },
 		stop: () => {
-			const tap = read('results.tap');
-			const grown = tap.length !== size;
-			size = tap.length;
-			if (grown && watched(tap)) return 'failure';
+			if (failed()) return 'failure';
 			return Date.now() > deadline ? 'limit' : null;
 		}
 	});
 	const tap = read('results.tap');
 	const result = {
-		tests: joinResults(read('plan.tsv'), tap),
+		tests: results(),
 		ms,
 		end,
 		fatal: /^not ok 0 - FATAL/m.test(tap),
 		unreadable: tap === '' && / : ==> /.test(output),
 		output
 	};
-	fs.rmSync(dir, { recursive: true, force: true });
+	fs.rmSync(dir, { recursive: true });
 	return result;
 }
 

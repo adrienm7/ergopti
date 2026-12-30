@@ -124,6 +124,15 @@ test('a chain naming the repository root follows the depth of its file', () => {
 	const lifted = [{ from: 'old/app/d/f.js', to: 'f.js' }];
 	const up = fixRelative(`'${UP}/${UP}/${UP}'`, 'old/app/d/f.js', 'f.js', lifted, exists);
 	assert.equal(up, `'.'`);
+	const longWay = `'${UP}/${UP}/${UP}/web/${UP}'`;
+	assert.equal(fixRelative(longWay, 'old/app/d/f.js', 'f.js', lifted, exists), `'.'`);
+});
+
+test('a chain to the folder its file lands in is that folder', () => {
+	const landed = [{ from: 'old/app/f.js', to: 'web/f.js' }];
+	const fix = (text) => fixRelative(text, 'old/app/f.js', 'web/f.js', landed, exists);
+	assert.equal(fix(`'${UP}/${UP}/web'`), `'.'`);
+	assert.equal(fix(`'${UP}/${UP}/web/new.js'`), `'./new.js'`);
 });
 
 test('a chain the moves do not concern stays as written', () => {

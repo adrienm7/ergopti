@@ -24,14 +24,14 @@
 
 'use strict';
 
-const { createHash } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
+const { digest } = require('./digest.cjs');
+const { memo } = require('./memo.cjs');
 
 const TOOL = ['ahk-fitness.cjs', 'ahk-judge.cjs', 'ahk-weave.cjs'];
-const digest = (value) => createHash('sha256').update(value).digest('hex').slice(0, 16);
 const TOOL_STATE = digest(
-	TOOL.map((file) => fs.readFileSync(path.join(__dirname, file), 'utf8')).join('\n')
+	TOOL.map((file) => digest(fs.readFileSync(path.join(__dirname, file)))).join()
 );
 
 // The places of a test whose child script loads the source: nobody counts them.
@@ -55,26 +55,23 @@ class Fitness {
 	constructor(cache, hashes) {
 		this.cache = cache;
 		this.hashes = hashes;
-		this.sources = new Map();
-		this.states = new Map();
-		// The places of each test that already passed twice in a batch of a source.
-		this.fits = new Map();
+		this.faults = new Map();
+		this.stateOf = memo(digest);
 		this.suspects = new Set();
 		this.doubted = new Set();
 		this.sent = new Map();
 	}
 
-	key({ file, source }, test, kind = 'unfit') {
-		if (!this.states.has(file)) this.states.set(file, digest(source));
+	/** What names a test for one state of the tool, of a source and of the test itself. */
+	key({ file, source }, test) {
 		const name = `${test.file}:${this.hashes.get(test.file)}:${test.test}`;
-		return `${kind}:${TOOL_STATE}:${file}:${this.states.get(file)}:${name}`;
+		return `${TOOL_STATE}:${file}:${this.stateOf(source)}:${name}`;
 	}
 
 	/** What is known against a test for the source of a mutant, or undefined. */
 	unfit(mutant, test) {
 		const key = this.key(mutant, test);
-		if (!this.sources.has(key)) this.sources.set(key, this.cache.get(key));
-		return this.sources.get(key);
+		return this.faults.get(key) ?? this.cache.get(`unfit:${key}`);
 	}
 
 	/** Keeps the places of a test that can judge the mutants of a source together: all it ever evaluated. */
@@ -84,16 +81,12 @@ class Fitness {
 		const ranges = new Set([...(known?.split(',') || []), ...reached.split(',')]);
 		const every = ranges.has(ANY) ? ANY : [...ranges].join();
 		if (every === known) return;
-		const key = this.key(mutant, test, 'fit');
-		this.fits.set(key, every);
-		this.cache.set(key, every);
+		this.cache.set(`fit:${this.key(mutant, test)}`, every);
 	}
 
 	/** The places of such a test, or undefined when no batch tried it. */
 	reached(mutant, test) {
-		const key = this.key(mutant, test, 'fit');
-		if (!this.fits.has(key)) this.fits.set(key, this.cache.get(key));
-		return this.fits.get(key);
+		return this.cache.get(`fit:${this.key(mutant, test)}`);
 	}
 
 	/** Whether a test may kill a mutant of a place, as far as is known. */
@@ -145,8 +138,8 @@ class Fitness {
 
 	keep(mutant, test, fault) {
 		const key = this.key(mutant, test);
-		this.sources.set(key, fault);
-		if (fault.lasting) this.cache.set(key, fault);
+		this.faults.set(key, fault);
+		if (fault.lasting) this.cache.set(`unfit:${key}`, fault);
 	}
 
 	/** The « once » tests of a source whose places are not known yet, each once. */

@@ -61,28 +61,36 @@ function collectLinks(files) {
 }
 
 /**
- * Requests one URL.
+ * Requests one URL with one method.
+ * @param {string} url The URL.
+ * @param {string} method HEAD or GET.
+ * @param {number} timeoutMs The timeout.
+ * @returns {Promise<{failure: string | null, status?: number}>} The failure, null when the
+ *   link answers, and the status when a server gave one.
+ */
+async function ask(url, method, timeoutMs) {
+	try {
+		const { ok, status } = await fetch(url, {
+			method,
+			redirect: 'follow',
+			signal: AbortSignal.timeout(timeoutMs)
+		});
+		return { failure: ok ? null : `HTTP ${status}`, status };
+	} catch (error) {
+		return { failure: error.name === 'TimeoutError' ? 'timed out' : error.message };
+	}
+}
+
+/**
+ * Requests one URL, again as a GET when its server gives no use of HEAD.
  * @param {string} url The URL.
  * @param {number} timeoutMs The timeout.
  * @returns {Promise<string | null>} The failure, or null when the link answers.
  */
 async function probe(url, timeoutMs) {
-	for (const method of ['HEAD', 'GET']) {
-		try {
-			const response = await fetch(url, {
-				method,
-				redirect: 'follow',
-				signal: AbortSignal.timeout(timeoutMs)
-			});
-			if (response.ok) return null;
-			if (method === 'HEAD' && RETRY_AS_GET.has(response.status)) continue;
-			return `HTTP ${response.status}`;
-		} catch (error) {
-			if (method === 'HEAD') continue;
-			return error.name === 'TimeoutError' ? 'timed out' : error.message;
-		}
-	}
-	return 'no answer';
+	const head = await ask(url, 'HEAD', timeoutMs);
+	const again = head.status === undefined || RETRY_AS_GET.has(head.status);
+	return again ? (await ask(url, 'GET', timeoutMs)).failure : head.failure;
 }
 
 /**
@@ -96,19 +104,19 @@ async function main() {
 		throw new Error(`--timeout must be a positive number of seconds, got « ${flag} »`);
 	const links = collectLinks(competitors.loadCompetitors());
 	const queue = [...links.keys()];
-	const failures = [];
+	const failures = new Map();
 	await Promise.all(
 		Array.from({ length: CONCURRENCY }, async () => {
 			for (let url = queue.shift(); url !== undefined; url = queue.shift()) {
 				const failure = await probe(url, timeoutS * 1000);
-				if (failure) failures.push({ url, failure, where: [...links.get(url)] });
+				if (failure) failures.set(url, failure);
 			}
 		})
 	);
-	for (const { url, failure, where } of failures.sort((a, b) => (a.url < b.url ? -1 : 1)))
-		console.error(`${failure}  ${url}\n    cited by ${where.join(', ')}`);
-	console.log(`${links.size - failures.length} of ${links.size} competitor links answer`);
-	if (failures.length) process.exit(1);
+	for (const url of [...failures.keys()].sort())
+		console.error(`${failures.get(url)}  ${url}\n    cited by ${[...links.get(url)].join(', ')}`);
+	console.log(`${links.size - failures.size} of ${links.size} competitor links answer`);
+	if (failures.size) process.exit(1);
 }
 
 main().catch((error) => {

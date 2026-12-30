@@ -80,7 +80,8 @@ function parseArgs(argv) {
 		} else throw new Error(`Unknown argument ${argv[i]}.`);
 	}
 	if (!opts.map === !opts.range) throw new Error('Give either --map or --range.');
-	if (opts.range && !/^[^.]\S*\.\.[^.]\S*$/.test(opts.range))
+	const ends = opts.range?.split('..');
+	if (ends && (ends.length !== 2 || !ends.every((end) => /^[^.\s]\S*$/.test(end))))
 		throw new Error('--range is <base>..<tip>.');
 	return opts;
 }
@@ -103,8 +104,10 @@ function readRange(range, tracked) {
 		tip
 	]);
 	const renames = [];
-	for (let at = 0; at < fields.length; at += 3)
-		renames.push({ from: fields[at + 1], to: fields[at + 2] });
+	while (fields.length) {
+		const [, from, to] = fields.splice(0, 3);
+		renames.push({ from, to });
+	}
 	const known = new Set(gitPaths(ROOT, ['ls-tree', '-r', '--name-only', '-z', tip]));
 	const present = new Set(tracked);
 	// A file the branch deleted has no place to give.

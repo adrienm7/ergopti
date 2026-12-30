@@ -36,6 +36,7 @@ const parts = (tests, suite = 's') => ({
 	suite,
 	...keeper(),
 	reaching: () => [tests, []],
+	prove: async () => true,
 	each: async (list, work) => {
 		for (const item of list) await work(item, 0);
 	}

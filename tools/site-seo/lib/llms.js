@@ -26,6 +26,7 @@ import { absoluteUrl, localeOf } from './config.js';
 import { isHidden } from './html.js';
 import { resolveLink } from './site-pages.js';
 import { sitemapPages } from './sitemap.js';
+import { compareText } from './text.js';
 
 function sectionOf(config, page) {
 	const { locale, neutral } = localeOf(config, page.path);
@@ -59,8 +60,7 @@ export function buildLlmsTxt(config, pages) {
 	}
 	const titles = [...groups.keys()].sort((a, b) => {
 		const rank = (title) => (order.includes(title) ? order.indexOf(title) : order.length);
-		// Titles are Map keys, so two of them are never equal.
-		return rank(a) - rank(b) || (a < b ? -1 : 1);
+		return rank(a) - rank(b) || compareText(a, b);
 	});
 	const lines = [`# ${config.site_name}`, '', `> ${config.summary}`, ''];
 	if (home)
@@ -115,7 +115,7 @@ function inline(node, page, config) {
 		return inner.trim() ? `\`${inner.trim()}\`` : '';
 	if (node.tag === 'strong' || node.tag === 'b') return inner.trim() ? `**${inner.trim()}**` : '';
 	if (node.tag === 'br') return '\n';
-	if (node.tag === 'img') return node.attrs.alt ? node.attrs.alt : '';
+	if (node.tag === 'img') return node.attrs.alt ?? '';
 	return inner;
 }
 
@@ -277,7 +277,7 @@ export function buildLlmsFullTxt(config, pages, locale) {
 	if (parts.some((part) => part.includes(ROOT_LINK)))
 		parts.splice(3, 0, '', `A link that starts with / is on ${config.origin}.`);
 	const text = parts.join('\n');
-	const bytes = Buffer.byteLength(text, 'utf8');
+	const bytes = Buffer.byteLength(text);
 	if (bytes > config.llms.full_max_bytes)
 		throw new Error(
 			`site-seo ${llmsFullFile(locale)}: ${bytes} bytes is over llms.full_max_bytes (${config.llms.full_max_bytes})`

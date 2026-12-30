@@ -29,6 +29,7 @@ const path = require('node:path');
 const readline = require('node:readline');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { Confirmations, FAILED_ONCE } = require('./confirm.cjs');
 const { applyMutant } = require('./mutants.cjs');
 const { removeTree } = require('./sandbox.cjs');
 
@@ -121,6 +122,8 @@ class PythonLane {
 		this.servers = new Map();
 		this.controls = new Map();
 		this.readers = new Set();
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
+		this.confirmations = new Confirmations();
 		// Named after nothing: the code under test looks for its own name in paths.
 		this.temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'py-'));
 		this.end = () => this.dispose();
@@ -226,15 +229,23 @@ class PythonLane {
 		for (const file of paths) fs.writeFileSync(path.join(this.roots[worker], file), text);
 	}
 
+	/** The tests of the plans of one file. */
+	unitsOf(plans, file) {
+		return plans.filter((plan) => plan.file === file).flatMap(({ units }) => units);
+	}
+
+	/** The plan of one failed test, or of no test for a file that did not load. */
+	alone(plans, { file, unit }) {
+		const plan = plans.find((candidate) => candidate.file === file);
+		return { ...plan, units: this.unitsOf(plans, file).filter(([name]) => name === unit) };
+	}
+
 	/** Whether the test that killed a mutant passes when only a comment changes. */
 	async trusts(worker, { paths, source }, plans, { file, unit }) {
 		const key = JSON.stringify([paths[0], file, unit]);
 		if (!this.controls.has(key)) {
-			const plan = plans.find((candidate) => candidate.file === file);
-			const all = plans.flatMap((candidate) => (candidate.file === file ? candidate.units : []));
-			const units = all.filter(([name]) => name === unit);
 			this.write(worker, paths, source + CONTROL);
-			const request = { paths, files: [{ ...plan, units }] };
+			const request = { paths, files: [this.alone(plans, { file, unit })] };
 			const { state } = await this.server(worker, 'judge').request(request);
 			this.controls.set(key, state === 'survived');
 			if (state !== 'survived')
@@ -248,13 +259,32 @@ class PythonLane {
 	/** Runs a mutant already written to the worker's sandbox. */
 	async judge(worker, testFiles, _expected, mutant) {
 		const { paths, source } = mutant;
+		// The tests that failed once with this mutant and then passed with it.
+		const passed = new Set();
 		for (;;) {
-			const plans = this.reaching(paths, mutant);
+			const plans = this.reaching(paths, mutant)
+				.map((plan) => ({
+					...plan,
+					units: plan.units.filter(([name]) => !passed.has(JSON.stringify([plan.file, name])))
+				}))
+				.filter(({ units }) => units.length > 0);
 			const request = { paths, files: plans };
 			const verdict = await this.server(worker, 'judge').request(request);
 			if (!verdict.file) return { state: verdict.state, tests: testFiles };
+			const { file, unit } = verdict;
+			const alone = { paths, files: [this.alone(plans, verdict)] };
+			const again = await this.server(worker, 'judge').request(alone);
+			if (!again.file) {
+				this.confirmations.tell(`${file}: ${unit ?? 'the file'}`, FAILED_ONCE);
+				// A file that loads after all is asked for its tests again, once.
+				const key = JSON.stringify([file, unit]);
+				if (unit === null && passed.has(key))
+					for (const [name] of this.unitsOf(plans, file)) passed.add(JSON.stringify([file, name]));
+				passed.add(key);
+				continue;
+			}
 			if (await this.trusts(worker, mutant, plans, verdict))
-				return { state: verdict.state, tests: [verdict.file] };
+				return { state: again.state, tests: [file] };
 			this.leaveOut(paths[0], plans, verdict);
 			this.write(worker, paths, applyMutant(source, mutant));
 		}
@@ -262,7 +292,7 @@ class PythonLane {
 
 	/** Stops using a test for a source it reads; a file that does not load loses them all. */
 	leaveOut(source, plans, { file, unit }) {
-		for (const [name] of plans.flatMap((plan) => (plan.file === file ? plan.units : [])))
+		for (const [name] of this.unitsOf(plans, file))
 			if (unit === null || name === unit) this.readers.add(JSON.stringify([source, file, name]));
 	}
 

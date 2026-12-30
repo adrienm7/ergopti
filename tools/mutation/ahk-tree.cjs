@@ -53,7 +53,7 @@ class TreeGuard {
 			const target = path.join(this.roots[worker], file);
 			fs.mkdirSync(path.dirname(target), { recursive: true });
 			fs.writeFileSync(target, text);
-			if (this.marks[worker].has(file)) this.marks[worker].set(file, markOf(target));
+			this.marks[worker].set(file, markOf(target));
 		}
 	}
 

@@ -133,6 +133,7 @@ test('an applied rename carries texts, names, pins and prints, then stages', (t)
 	const written = repo.read('manifest/products.json');
 	assert.ok(written.includes('"former": ["fr.old"]'), 'formatted');
 	assert.match(written, /"reverse_dns": \{\n/, 'kept one field a line');
+	assert.match(written, /"(?:current|target)": \{\n/, 'a short one too');
 	assert.equal(
 		repo.read(BASELINE),
 		json({ files: { 'Newapp.md': { app: 1 }, 'kept.txt': { app: 1 } } })
