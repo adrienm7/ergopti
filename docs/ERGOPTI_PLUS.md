@@ -7,9 +7,9 @@
 >
 > **Honnêteté.** Ce document décrit le code **tel qu'il est** au 2026-07-30, pièges inclus.
 > Là où la procédure actuelle est douloureuse, les runbooks du §10 donnent **deux** réponses :
-> `Aujourd'hui` (ce qu'il faut réellement faire) et `Cible` (ce que ce sera après le lot
-> correspondant de [TODO.md](../TODO.md) §0). Si les deux diffèrent
-> beaucoup, c'est le sujet du plan, pas une fatalité.
+> `Aujourd'hui` (ce qu'il faut réellement faire) et `Cible` (la forme visée). Ce qui reste à
+> faire est dans [TODO.md](../TODO.md), et la cible du code partagé dans le
+> [plan du cœur commun](plans/shared-core.md).
 >
 > **Règles du projet** (obligatoires, non négociées ici) :
 > [AGENTS.md](../AGENTS.md).
@@ -69,7 +69,8 @@ et les corpus de vecteurs qui certifient qu'ils se comportent pareil.
 
 **Maturité, à savoir avant de lire le code** : Windows et macOS sont complets. Linux est
 partiel — 16 733 lignes de production contre ~80 000 pour chacun des deux autres, avec
-plusieurs sous-systèmes présents mais non câblés. Le §13 dit lesquels.
+plusieurs sous-systèmes présents mais non câblés. La
+[table de parité](../apps/ergoptia/docs/platform-parity-table.md) dit lesquels.
 
 ---
 
@@ -468,8 +469,6 @@ Mais **aucun runner de migration n'existe** sur aucun driver, et
 `migrations/0001_initial.sql` est un fichier de commentaires sans une seule instruction SQL.
 Le schéma utilise `CREATE TABLE IF NOT EXISTS` partout : les changements additifs
 s'appliquent seuls, les destructifs échouent silencieusement.
-
-⚠ Quatre problèmes de confidentialité vivants sont listés en §13.
 
 > **Comptage des touches physiques sur macOS (HS-274).** Le tap Quartz voit la sortie de
 > Karabiner : aujourd'hui, une touche remappée est comptée deux fois, sa sortie par le tap et
@@ -1107,38 +1106,17 @@ Ce sont ceux qui ont réellement mordu, avec leur symptôme. Liste complète dan
 
 ## 13. Les pièges transverses à connaître avant de toucher au code
 
-Douze défauts vivants, mesurés. Ils sont détaillés avec preuves dans le
-[registre des blocages](../TODO.md#04-the-remaining-blockers) ; ils sont
-répétés ici parce qu'ils changent la façon de lire le code.
+Les douze défauts mesurés le 2026-07-30 et listés ici ont été réparés depuis : les logs, le
+menu et la configuration de Linux, le chiffrement des statistiques de macOS, le contexte et
+les logs de l'IA de Windows, le chemin des extensions, et l'aide de test qui lisait un dossier
+absent sans le dire.
 
-**Linux, quatre blocages :**
+Ce qui les remplace :
 
-1. **Le daemon n'écrit aucun log, nulle part.** Le shim résout vers le cœur partagé, qui
-   n'écrit que dans un sink injecté, et aucun `set_sink` n'est appelé. Y compris les erreurs
-   fatales. Si vous déboguez Linux, ne cherchez pas de log : il n'y en a pas.
-2. **Le menu n'existe dans aucune installation packagée** : le tray est conditionné par
-   `--tray`, et aucune des 5 unités systemd ne le passe.
-3. **La config kanata générée est inchargeable** (quatre alias pendants). _Caduc depuis le
-   2026-09-24 : kanata a été remplacé par le moteur tap-hold du daemon._
-4. **Le keystats tourne toujours, en clair, sans détection de champ sécurisé et sans
-   possibilité de désactivation**, et le texte tapé transite par un fichier `/tmp` lisible
-   par tous à chaque flush.
-
-**macOS :** l'option « Chiffrement » du menu est un **no-op complet** dont le backend est
-dix stubs vides, et la documentation de sécurité dit à l'utilisateur de l'activer.
-
-**Windows :** `resolve_disabled_when` échoue **ouvert** (macOS échoue fermé, avec test) ;
-le LLM **journalise le texte tapé de l'utilisateur en INFO à chaque prédiction** ;
-`llm_context_length` n'a aucun effet sur le chemin automatique.
-
-**Les trois :** le chemin des packs d'extensions est faux depuis un reorg, avec échec
-silencieux partout — le sous-menu extensions ne s'affiche jamais et l'arbre est absent des
-bundles livrés.
-
-**Et pour les tests :** `_DriverDirConcat` retourne `""` sur répertoire absent, ce qui rend
-vides 220 assertions dès qu'un dossier est renommé, tandis que le cliquet certifie ces
-fichiers comme résistants aux déplacements. **C'est le premier chose à corriger avant tout
-renommage.**
+- les fautes connues et leurs preuves : [TODO.md](../TODO.md) ;
+- les pièges qui ont déjà mordu : [memory/README.md](memory/README.md), à lire pour le sujet
+  touché avant d'écrire du code ;
+- les écarts voulus entre les systèmes : §11.
 
 ---
 
@@ -1146,10 +1124,10 @@ renommage.**
 
 | Question                                                      | Document                                                                                                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| « Que faut-il changer, dans quel ordre, et pour quel gain ? » | [TODO.md](../TODO.md) — §0 porte le programme de simplification complet                                                                                                                                                                                                                                                                    |
+| « Que faut-il changer, dans quel ordre, et pour quel gain ? » | [TODO.md](../TODO.md) — les thèmes, leur taille et leur ordre                                                                                                                                                                                                                                                                              |
 | « Quelles sont les règles de style, de log, de nommage ? »    | [AGENTS.md](../AGENTS.md), les [skills des drivers](../.agents/skills/) et le [contrat du logger](../apps/ergoptia/src/common/core/logger/data/SPEC.md)                                                                                                                                                                                    |
 | « Ce piège a-t-il déjà mordu quelqu'un ? »                    | [memory/README.md](memory/README.md)                                                                                                                                                                                                                                                                                                       |
 | « Comment lancer quoi ? »                                     | [TESTING.md](TESTING.md)                                                                                                                                                                                                                                                                                                                   |
 | « Que veut dire ce terme ? »                                  | [glossary.md](glossary.md) (français) et [../apps/ergoptia/docs/glossary.md](../apps/ergoptia/docs/glossary.md) (anglais) — ⚠ **ce ne sont pas deux versions du même document** ; l'anglais annonce « neuf ports » puis en liste treize alors qu'il y en a 20, et nomme des répertoires `hammerspoon/` / `autohotkey/` qui n'existent pas |
-| « Pourquoi cette décision d'architecture ? »                  | [../apps/ergoptia/docs/adr/](../apps/ergoptia/docs/adr/) — ⚠ plusieurs ADR contiennent des chemins périmés, voir §14 du plan                                                                                                                                                                                                              |
+| « Pourquoi cette décision d'architecture ? »                  | [../apps/ergoptia/docs/adr/](../apps/ergoptia/docs/adr/) — ⚠ plusieurs ADR contiennent des chemins périmés                                                                                                                                                                                                                                |
 | « Comment faire une tâche récurrente (fix, commit, audit) ? » | `.agents/skills/` — index dans [../AGENTS.md](../AGENTS.md)                                                                                                                                                                                                                                                                                |
