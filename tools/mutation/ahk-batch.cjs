@@ -8,9 +8,11 @@
  * one it switches the mutant on and runs the tests that can see it.
  *
  * FEATURES & RATIONALE:
- * 1. A kill is believed only when the same test fails with the mutant, passes
+ * 1. A kill is alleged only when the same test fails with the mutant, passes
  *    at once without it and fails again with it: what an earlier mutant left in
- *    memory cannot make that pattern.
+ *    memory cannot make that pattern. What the runs without the mutant left there
+ *    can: a value they remember may be the one it is wrong to read. So the test then
+ *    has to fail with that mutant alone, in a fresh process (ahk-lane.cjs, « prove »).
  * 2. A test that stays red without the mutant shows damaged memory: the process
  *    ends there and the mutants left get another one.
  * 3. A mutant no test kills here keeps a doubt, since a value remembered from
@@ -63,6 +65,9 @@ const BATCH_TEST_MS = 2000;
 // The test time beyond which a mutant is judged alone at once. One that lives through a batch
 // is judged alone anyway, and a batch runs on one core: hours, for hundreds of slow mutants.
 const ALONE_MS = 15000;
+// The processes each worker ends before the kills they allege are proved: a run that is
+// stopped loses those of one such turn.
+const TURN = 4;
 
 /**
  * Judges some mutants in one process.
@@ -162,7 +167,7 @@ function limitAfter({ ready, trying, running }, tests) {
 
 /** Judges the mutants of a lane, many in each process. */
 class BatchJudge {
-	/** @param {object} parts session, roots, tree, suite, runner, reaching and each of the lane. */
+	/** @param {object} parts session, roots, tree, suite, runner, reaching, prove and each of the lane. */
 	constructor(parts) {
 		Object.assign(this, parts);
 		this.order = new KillOrder();
@@ -249,11 +254,23 @@ class BatchJudge {
 				this.budget || Infinity
 			);
 		});
-		await this.each(batches, async (batch, worker) => {
-			const left = [batch];
-			while (left.length > 0 && !(deadline && Date.now() > deadline))
-				left.unshift(...(await this.settleOnce(worker, left.shift(), choose, record)));
-		});
+		const isLate = () => deadline && Date.now() > deadline;
+		const turn = TURN * this.roots.length;
+		for (let from = 0; from < batches.length; from += turn) {
+			const alleged = [];
+			const note = (job, state, capped, killer) =>
+				state === 'killed' ? alleged.push({ job, killer }) : record(job, state, capped);
+			await this.each(batches.slice(from, from + turn), async (batch, worker) => {
+				const left = [batch];
+				while (left.length > 0 && !isLate())
+					left.unshift(...(await this.settleOnce(worker, left.shift(), choose, note)));
+			});
+			await this.each(alleged, async ({ job, killer }, worker) => {
+				if (isLate() || !(await this.prove(worker, job.mutant, killer.test))) return;
+				const { file, test } = killer.test;
+				record(job, 'killed', undefined, killer.judge, { file, test });
+			});
+		}
 	}
 
 	/** What a test costs a process of a source: its tries once, and its run for each mutant it can kill. */
@@ -346,8 +363,7 @@ class BatchJudge {
 			const judged = new Set(tests.get(job));
 			const met = (test) => judged.has(test) || !this.mayKill(job.mutant, test);
 			if (state === 'survived' && usable.every(met)) this.met.add(job.mutant);
-			const killer = this.killer(result, number);
-			record(job, state, result.capped.get(number), killer?.judge, killer?.named);
+			record(job, state, result.capped.get(number), this.killer(result, number));
 		}
 		// Each list is shorter, or meets other tests: the one this process ended on is left out or tried.
 		return [cloth.full, ...openMutants(cloth, result)]
@@ -396,14 +412,14 @@ class BatchJudge {
 		return inRow === STUCK;
 	}
 
-	/** The test that killed a mutant: what the verdict depends on, and what names it. */
+	/** The test that killed a mutant: what the verdict depends on, and the test itself. */
 	killer({ killers, tests }, number) {
 		if (!killers.has(number)) return undefined;
 		const { index, by } = killers.get(number);
-		const { file, test } = tests[index];
+		const { file } = tests[index];
 		// What the runner found left behind depends on the whole of it.
 		const judge = [file, by === 'test' ? this.killStates(file) : this.hashes.get(file)];
-		return { judge, named: { file, test } };
+		return { judge, test: tests[index] };
 	}
 
 	/** Runs a woven source once beside the test files it needs, and puts the source back. */

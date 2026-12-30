@@ -100,6 +100,12 @@ async function openLane(options) {
 		},
 		dispose: () => note({ call: 'dispose', name })
 	};
+	if (plan.proofs)
+		lane.proveKill = async (worker, mutant, killer) => {
+			note({ call: 'prove', worker, key: keyOf(mutant), killer });
+			tick();
+			return plan.proofs.includes(keyOf(mutant));
+		};
 	if (plan.baseline) lane.baseline = async (worker, tests) => ({ worker, tests });
 	if (plan.judgeMutant)
 		lane.judgeMutant = async (worker, mutant, tests) => {

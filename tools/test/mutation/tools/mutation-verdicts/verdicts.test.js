@@ -168,6 +168,10 @@ test('only a kept kill that no second run confirmed is alleged', () => {
 	assert.equal(alleged('killed', confirming, { confirmed: true }), false);
 	assert.equal(alleged('survived', confirming), false, 'nothing failed');
 	assert.equal(alleged('killed', lane(['t'])), false, 'a lane that confirms nothing');
+	const proving = { ...lane(['t']), proveKill() {} };
+	assert.equal(alleged('killed', proving), true);
+	assert.equal(alleged('killed', proving, { confirmed: true }), false);
+	assert.equal(alleged('timeout', proving), false, 'it always replayed those');
 });
 
 test('a mutant of another lane, settled or already dead is not run', () => {
