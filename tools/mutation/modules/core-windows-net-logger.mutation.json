@@ -544,20 +544,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
-			"source": "if InStr(k, \"\\\")",
-			"original": "InStr(k, \"\\\")",
-			"replacement": "(true)",
-			"reason": "The shortcut only saves time: unescaping a text without a backslash returns the text."
-		},
-		{
-			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
-			"source": "if InStr(v, \"\\\")",
-			"original": "InStr(v, \"\\\")",
-			"replacement": "(true)",
-			"reason": "The shortcut only saves time: unescaping a text without a backslash returns the text."
-		},
-		{
-			"file": "{ergoptia.windows}/core/i18n/engine/locale.ahk",
 			"source": "if _I18nCacheFrLoaded and _I18nCacheFr.Has(Key) and _I18nCacheFr[Key] != \"\"",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
@@ -3075,14 +3061,6 @@
 			"source": "PreviousCritical := Critical(\"On\")",
 			"original": "PreviousCritical := Critical(\"On\")",
 			"replacement": "",
-			"occurrence": 5,
-			"reason": "The section holds one statement, which no timer can split; the variable still holds the state taken at the start of the function, which the next line restores."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
-			"source": "PreviousCritical := Critical(\"On\")",
-			"original": "PreviousCritical := Critical(\"On\")",
-			"replacement": "",
 			"occurrence": 7,
 			"reason": "A thread that interrupts these lines flushes by itself and leaves no forced flush waiting; the variable still holds the state taken at the start of the function."
 		},
@@ -3100,14 +3078,6 @@
 			"original": "0",
 			"replacement": "1",
 			"occurrence": 2,
-			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
-		},
-		{
-			"file": "{ergoptia.windows}/core/logger/engine/logger.ahk",
-			"source": "FlushFn := 0, TruncateFn := 0, WriteFn := 0, SourceRecords := 0, MaxBytes := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"occurrence": 3,
 			"reason": "HasMethod refuses any number: 0 and 1 both mean that no function is given."
 		},
 		{
