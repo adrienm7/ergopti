@@ -33,7 +33,7 @@ Finished, their page kept for its notes and its equivalents:
 [tools-diagnostics-rest](tools-diagnostics-rest.md) (two AutoHotkey helpers have no
 verdict), [web-hotstring-editor](web-hotstring-editor.md),
 [web-imports-palette](web-imports-palette.md), [web-metrics](web-metrics.md) and
-[menu-windows-ui](menu-windows-ui.md), [web-layout-editor](web-layout-editor.md),
+[menu-windows-ui](menu-windows-ui.md), [metrics-windows-reader](metrics-windows-reader.md), [web-layout-editor](web-layout-editor.md),
 [web-packages](web-packages.md). Finished and without a page: `platform-lua`, `gestures-linux`,
 `shortcuts-lua`, `shortcuts-macos`, `tools-dev-bench`.
 
@@ -57,7 +57,7 @@ Most of their mutants are killed; the page lists what is left.
 | [hotstrings-linux](hotstrings-linux.md)       | linux           | the daemon entry; never judged: the windows and the daemon entry                               | `dev`          |
 | [metrics-linux](metrics-linux.md)             | linux and macos | 1,142 open                                                                                     | `dev`          |
 | [metrics-macos](metrics-macos.md)             | macos           | see the page                                                                                   | `dev`          |
-| [metrics-windows](metrics-windows.md)         | windows         | see the page                                                                                   | `dev`          |
+| [metrics-windows](metrics-windows.md)         | windows         | see the page; its reader is done                                                               | `dev`          |
 | [swift](swift.md)                             | swift           | 7,967 open. **Its code goes to `dev` only after the test on a real Mac the page describes**    | **its branch** |
 
 « `dev` »: the work done so far is already there; create `mutation/<lot>-end` from the
