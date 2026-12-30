@@ -18,26 +18,34 @@ progress: a change of a global constant is otherwise judged by the whole suite.
 
 ## State
 
-**100 %**: 5,487 mutants, 5,283 killed (15 by timeout), 1 that does not compile, no survivor. The
-command above has the listed equivalents judged too; it was run in slices with `--budget`, whose
-verdicts add up in `.mutation-cache`. **Under way**: 194 of the 203 equivalents are confirmed and none is refused; the last nine are being judged: `menu.ahk` (1, line 396 or 419), `menu_font.ahk` 57 and 271, `menu_style.ahk` 73, `clipboard.ahk` 57, 58 and 65, `editor_replace.ahk` 14 and 15.
+**100 %** over the list that has the statements the tool used to leave out
+([statement-hole](statement-hole.md)): 5,526 mutants, 5,317 killed (26 by timeout), 1 that does not
+compile, 188 equivalents confirmed, no survivor. The command above was run in slices with `--budget`,
+whose verdicts add up in `.mutation-cache`. Of the 39 new mutants, 37 are killed and 2 are
+equivalents.
+
+**Under way**: 20 mutants that take the whole suite, or time out in every test, are being judged
+again since the tool changed: `menu.ahk` 322, 329, 330, 377, 396 and 419, `menu_font.ahk` 57, 268,
+271 and 272, `menu_style.ahk` 73, `clipboard.ahk` 57, 58 and 65, `editor_replace.ahk` 14 and 15.
+Before that change, 4 of them were killed and the 16 others confirmed equivalent.
 
 | File                   | Score | Killed               | Equivalents confirmed | Left |
 | ---------------------- | ----- | -------------------- | --------------------- | ---- |
-| `menu.ahk`             | 100 % | 591                  | 20                    | 1    |
-| `menu_font.ahk`        | 100 % | 960                  | 38                    | 2    |
-| `menu_style.ahk`       | 100 % | 252 (3 by timeout)   | 5                     | 1    |
+| `menu.ahk`             | 100 % | 593                  | 12                    | 9    |
+| `menu_font.ahk`        | 100 % | 971                  | 40                    | 5    |
+| `menu_style.ahk`       | 100 % | 254 (1 by timeout)   | 5                     | 1    |
 | `notify_icon.ahk`      | 100 % | 508                  | 13                    | 0    |
-| `startup_click.ahk`    | 100 % | 210 (1 by timeout)   | 14                    | 0    |
+| `startup_click.ahk`    | 100 % | 212 (1 by timeout)   | 14                    | 0    |
 | `startup_commands.ahk` | 100 % | 144                  | 4                     | 0    |
 | `bootstrap.ahk`        | 100 % | 163                  | 15                    | 0    |
 | `state_tip.ahk`        | 100 % | 93                   | 7                     | 0    |
-| `clipboard.ahk`        | 100 % | 1959 (11 by timeout) | 68                    | 3    |
-| `editor_replace.ahk`   | 100 % | 403                  | 10                    | 2    |
+| `clipboard.ahk`        | 100 % | 1968 (24 by timeout) | 68                    | 3    |
+| `editor_replace.ahk`   | 100 % | 411                  | 10                    | 2    |
 
 A change of a value computed while the script loads is judged by the whole suite, which takes
 half an hour or more for each. To see the others first, add `--mutant-budget=120`: it leaves only
-those, « not judged ».
+those, « not judged ». A run with `--budget` says nothing of an entry a test now kills: end with a
+run without it.
 
 ## How the tests reach Windows
 
@@ -55,10 +63,11 @@ those, « not judged ».
 
 ## Equivalents
 
-Each of the 203 entries names one mutant with its own reason. Second readers, told to refute
+Each of the 204 entries names one mutant with its own reason. Second readers, told to refute
 them, read the first 198: 40 were removed, because a test killed them already or could tell them
 apart, and the missing tests were written. They then read the 46 entries added since: none was
-refuted, three were doubtful, and two of those were replaced by tests.
+refuted, three were doubtful, and two of those were replaced by tests. The two entries of the
+statement hole were read the same way: both hold, and their reasons were made exact.
 
 ## To try on a real Windows
 
