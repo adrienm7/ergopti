@@ -31,11 +31,12 @@ const ownGit = (cwd, env) => cwd === REPO_ROOT && env.GIT_DIR === undefined;
 /**
  * Plants a tree and loads the detector on it.
  * @param {{files: Record<string, string>, deleted?: string[], baseline?: object|null,
- *   changed?: string[]|null}} tree The new files Git does not know yet, those it lists and the disk
- *   lacks, the recorded counts, and what the branch changed, null without a known base.
+ *   changed?: string[]|null, moved?: string|null}} tree The new files Git does not know yet, those it lists and the disk
+ *   lacks, the recorded counts, and what the branch changed, null without a known
+ *   base, and the folder of tests that is no longer there.
  * @returns {{load: () => object, written: () => string|null, restore: () => void}}
  */
-function plant({ files, deleted = [], baseline = null, changed = null }) {
+function plant({ files, deleted = [], baseline = null, changed = null, moved = null }) {
 	const { existsSync, readFileSync, writeFileSync } = fs;
 	const kept = { existsSync, readFileSync, writeFileSync };
 	const { spawnSync } = childProcess;
@@ -71,7 +72,15 @@ function plant({ files, deleted = [], baseline = null, changed = null }) {
 	};
 	answer(LISTING, {
 		trackedUnder: (prefixes, { untracked = false } = {}) =>
-			(untracked ? [...Object.keys(files), ...deleted] : []).filter(inside(prefixes))
+			// Every folder of tests holds something: a file of no language is judged by none.
+			(untracked
+				? [
+						...Object.keys(files),
+						...deleted,
+						...prefixes.filter((prefix) => prefix !== moved).map((prefix) => `${prefix}/any.txt`)
+					]
+				: []
+			).filter(inside(prefixes))
 	});
 	answer(DIFF, {
 		gitPaths: (root, args, { env }) => {

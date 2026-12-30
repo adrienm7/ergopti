@@ -163,7 +163,8 @@ function findingsOf(source, language) {
 	const findings = [];
 	lines.forEach((line, index) => {
 		if (COMMENT[language].test(line)) return;
-		if (ALLOWED.test(line) || ALLOWED.test(lines[index - 1])) return;
+		const above = lines[index - 1];
+		if (ALLOWED.test(line) || (COMMENT[language].test(above) && ALLOWED.test(above))) return;
 		for (const [shape, rule] of Object.entries(SHAPES))
 			if (rule[language]?.(line, lines.slice(index + 1, index + 1 + RECEIPT_LINES)))
 				findings.push({ shape, line: index + 1, text: line.trim() });
@@ -182,15 +183,20 @@ function countsIn(file, shape) {
 	return !EVERY_TOOL_TEST.test(file) || (TOOL_TESTS.test(file) && !file.endsWith('.js'));
 }
 
+/** The tracked or new files of a folder; one that moved would only lower the counts. */
+function filesOf(folder) {
+	const files = trackedUnder([folder], { untracked: true });
+	if (files.length === 0) throw new Error(`no test in ${folder}`);
+	return files;
+}
+
 /** Every tracked or new test source, with its findings. */
 function scan() {
 	const trees = ['windows', 'macos', 'linux', 'common'].map((name) =>
 		path.relative(ROOT, appPath(name, 'tests')).split(path.sep).join('/')
 	);
-	const tooling = trackedUnder(['tools'], { untracked: true }).filter((file) =>
-		EVERY_TOOL_TEST.test(file)
-	);
-	const files = [...trackedUnder(trees, { untracked: true }), ...tooling]
+	const tooling = filesOf('tools').filter((file) => EVERY_TOOL_TEST.test(file));
+	const files = [...trees.flatMap(filesOf), ...tooling]
 		.filter((file) => LANGUAGE[path.extname(file)] && fs.existsSync(path.join(ROOT, file)))
 		// Its own patterns and samples are not tests that vary.
 		.filter((file) => !/(?:find|test-find)-unstable-tests\.cjs$/.test(file));
