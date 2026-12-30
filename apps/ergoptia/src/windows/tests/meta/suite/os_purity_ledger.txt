@@ -50,7 +50,7 @@ calls:core metrics/engine/journal/ingest.ahk 1
 calls:core metrics/engine/journal/journal.ahk 4
 calls:core metrics/engine/journal/io.ahk 2
 calls:core metrics/engine/capture/password.ahk 2
-calls:core metrics/engine/journal/prefetch.ahk 16
+calls:core metrics/engine/journal/prefetch.ahk 15
 calls:core metrics/engine/reader/cache.ahk 1
 calls:core metrics/engine/reader/db.ahk 3
 calls:core metrics/engine/reader/ledger_catalog.ahk 4
