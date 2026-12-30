@@ -1986,6 +1986,7 @@ IsModuleTest(Name) {
 		Names["unit/updater/engine/test_managed_transport.ahk"] := true
 		Names["unit/updater/engine/test_managed_transport_diagnostics.ahk"] := true
 		Names["unit/updater/engine/test_manual_check.ahk"] := true
+		Names["unit/updater/engine/test_manual_check_across_pause.ahk"] := true
 		Names["unit/updater/engine/test_menu_redraw_between_tests.ahk"] := true
 		Names["unit/updater/engine/test_minimum_system.ahk"] := true
 		Names["unit/updater/engine/test_network_document_url.ahk"] := true
@@ -4023,6 +4024,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_transport.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_managed_transport_diagnostics.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_manual_check.ahk
+#Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_manual_check_across_pause.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_menu_redraw_between_tests.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_minimum_system.ahk
 #Include ../../../../../../packages/services/updater/tests/windows/unit/engine/test_network_document_url.ahk
