@@ -63,6 +63,12 @@ the first group>` records what the checks read at the new places.
 
 ## A branch started before a group landed
 
-Rebase or merge as usual: Git follows the renames. Then run the same group again
-with `--apply`: it places the files the branch added at the old places, and
-rewrites what the branch still names by its old path.
+`follow.sh`, beside the lists, brings the branch over in one command, by replaying
+the landed groups on the branch itself:
+
+```sh
+bash follow.sh <commit of the first group> <commit of the last group> <group>...
+```
+
+A conflict stops it before the replay: resolve it, commit, run it again. Then merge
+the rest of `dev` as usual, and renew the scan records of the checks.
