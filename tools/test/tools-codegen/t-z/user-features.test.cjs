@@ -136,7 +136,12 @@ const { readFileSync } = fs;
 const kept = fs.openSync(${JSON.stringify(log)}, 'a');
 fs.readFileSync = (file, ...more) =>
 	file === ${JSON.stringify(at(README))} ? ${JSON.stringify(readme)} : readFileSync(file, ...more);
-fs.writeFileSync = (file, text) => fs.writeSync(kept, JSON.stringify([file, text]) + '\\n');
+// A text of the repository alone: what loads this process may keep a log of its own.
+const write = fs.writeFileSync;
+fs.writeFileSync = (file, text, ...more) =>
+	String(file).startsWith(${JSON.stringify(repoPaths.REPO_ROOT + path.sep)})
+		? fs.writeSync(kept, JSON.stringify([file, text]) + '\\n')
+		: write(file, text, ...more);
 `
 	);
 	try {

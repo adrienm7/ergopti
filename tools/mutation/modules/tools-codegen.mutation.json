@@ -367,13 +367,6 @@
 		},
 		{
 			"file": "{tools.codegen}/settings/codegen-config-migration-ops.cjs",
-			"source": "const ROOT = path.resolve(__dirname, '..', '..');",
-			"original": "'..'",
-			"replacement": "''",
-			"reason": "ROOT is declared and never read."
-		},
-		{
-			"file": "{tools.codegen}/settings/codegen-config-migration-ops.cjs",
 			"source": "let declaration = lines[index].slice(1).trim();",
 			"original": "1",
 			"replacement": "2",
@@ -571,13 +564,6 @@
 		{
 			"file": "{tools.codegen}/actions/codegen-game-keys.cjs",
 			"source": "fs.writeFileSync(shared('..', 'windows', '_generated', 'game_keys_names.ahk'), ahk, 'utf8');",
-			"original": "'utf8'",
-			"replacement": "''",
-			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
-		},
-		{
-			"file": "{tools.codegen}/actions/codegen-game-keys.cjs",
-			"source": "fs.writeFileSync(shared('layouts', 'engine', 'emulation', 'game_keys_data.lua'), lua, 'utf8');",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
@@ -1528,13 +1514,6 @@
 		},
 		{
 			"file": "{tools.codegen}/app/codegen-linux-shell-messages.cjs",
-			"source": "const ROOT = path.resolve(__dirname, '..', '..');",
-			"original": "'..'",
-			"replacement": "''",
-			"reason": "ROOT is declared and never read in this script."
-		},
-		{
-			"file": "{tools.codegen}/app/codegen-linux-shell-messages.cjs",
 			"source": "fs.readFileSync(appPath('_shared', 'core', 'i18n', 'data', 'locale_order.json'), 'utf8')",
 			"original": "'utf8'",
 			"replacement": "''",
@@ -2221,13 +2200,6 @@
 		},
 		{
 			"file": "{tools.codegen}/site/codegen-site-history.cjs",
-			"source": ".sort((a, b) => (a.date < b.date ? -1 : 1))[0];",
-			"original": "1",
-			"replacement": "2",
-			"reason": "sort reads only the sign of the comparator, which -2 or 2 keeps."
-		},
-		{
-			"file": "{tools.codegen}/site/codegen-site-history.cjs",
 			"source": ".reduce((a, b) => (Date.parse(b) < Date.parse(a) ? b : a));",
 			"original": "<",
 			"replacement": "<=",
@@ -2250,13 +2222,6 @@
 		{
 			"file": "{tools.codegen}/actions/codegen-slot-roles.cjs",
 			"source": "fs.writeFileSync(shared('..', 'windows', '_generated', 'slot_roles.ahk'), ahk, 'utf8');",
-			"original": "'utf8'",
-			"replacement": "''",
-			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
-		},
-		{
-			"file": "{tools.codegen}/actions/codegen-slot-roles.cjs",
-			"source": "fs.writeFileSync(shared('shortcuts', 'engine', 'slot_roles_data.lua'), lua, 'utf8');",
 			"original": "'utf8'",
 			"replacement": "''",
 			"reason": "An empty encoding is falsy, so writeFileSync falls back to its default, utf8."
@@ -3443,13 +3408,6 @@
 			"original": "'deb'",
 			"replacement": "''",
 			"reason": "deb is a private runtime format, so the digest list is already empty before this comparison is reached."
-		},
-		{
-			"file": "{tools.codegen}/network/codegen-linux-native-runtime.cjs",
-			"source": "const optionalSonames = OPTIONAL_KEYS.map((key) => `\\t\\t${key} = ${JSON.stringify(data.optional_libraries[key])},`).join('\\n');",
-			"original": "'\\n'",
-			"replacement": "''",
-			"reason": "OPTIONAL_KEYS holds one library, so joining its lines uses no separator."
 		},
 		{
 			"file": "{tools.codegen}/actions/codegen-slot-roles.cjs",
