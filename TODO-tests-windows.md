@@ -540,6 +540,11 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       read, so it starts once at its default); the pill and the graph each keep their own place. On a 200 % screen then a
       100 % one, the graph stays the same, sharp, its label whole and centered. Edit it in graph mode, enlarge it to the end,
       turn the graph off: the pill stands where the bottom-right corner of the graph was.
+- [ ] <!-- field-point: settings_edges --> **Settings at their edges:** (1) application on the root of a drive, « start at login » on, new session: it starts,
+      and its row stands in the startup applications of Windows. (2) `config.toml` held open by another program while a new
+      version starts: the settings are kept. (3) Close the window of the paths while it still opens: no error. (4) Clone an
+      application, then pick it in the list of applications beside a program run as administrator. (5) Finish the first-start
+      wizard with gestures on: the permission window comes, then the application restarts by itself.
 - [ ] <!-- field-point: metrics_vault_files --> **Files of the statistics vault:** transfer the statistics to a file that exists: Windows asks before
       it replaces it, and opens in Documents. Import a name that does not exist: it is refused. Keep a copy: a new folder
       can be made in the dialog.

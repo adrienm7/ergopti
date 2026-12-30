@@ -106,7 +106,7 @@ _TIOE_RefusedNoopIsNotSuccess() {
 	Outcome := _TIOE_Commit({ noop: true, admission: (*) => false })
 	AssertFalse(Outcome[1], "a change nobody acknowledged is not saved")
 	AssertEqual(1, _TIOC_Notices.Length)
-	AssertContains(Outcome[2], "refused the built-plan noop acknowledgement")
+	AssertContains(Outcome[2], "refused the built-plan noop acknowledgment")
 	FileDelete(Outcome[3])
 }
 Test("io reports: a refused noop is reported as a failed save", _TIOE_RefusedNoopIsNotSuccess)
