@@ -1956,92 +1956,17 @@ function closedNativeReads(unit, allowContext = false) {
 	return true;
 }
 
-/** The tray supports only its exact historical route or the adopted inert disabled row.
- * The current branch retains the same declared row and single native append before Quit;
- * its caption call retains the actual imported i18n helper, with no local replacement.
- */
-function nativeLinuxDisabledTopLevelBranch(unit, builder) {
-	if (!unit || !builder) return null;
-	const { lex, positions, rootPositions, body, one } = luaPublicationParser();
-	const prefix =
-		'local build = builders[id] if not build then Logger.error(LOG, "No builder for top-level row \'%s\' — the entry is missing.", tostring(id))';
-	const suffix = 'elseif id == "quit" then quit_row = build(ctx)';
-	const disabled =
-		'elseif row.disabled == true then rows[#rows + 1] = { label = i18n_safe(row.i18n), disabled = true, disabled_reason_key = row.reason_key }';
-	const historical = one(unit, prefix + ' ' + suffix);
-	const current = one(unit, prefix + ' ' + disabled + ' ' + suffix);
-	if (historical === current) return null;
-	// Every source-row use belongs to the actual declared loop and its retained fields.
-	// Extra aliases, lexical shadows and indexed/field writes cannot supply metadata.
-	const rowReads = [
-		'for _, row in ipairs(declared) do',
-		'if type(row) == "table" then',
-		'local id = row.id',
-		'elseif _row_is_for_linux(row) then',
-		...(current ? [disabled] : [])
-	];
-	const captured = new Set();
-	for (const statement of rowReads) {
-		const starts = positions(unit, statement);
-		if (starts.length !== 1) return null;
-		scriptTokens(statement, '.lua').forEach((token, n) => {
-			if (token.kind === 'identifier' && token.value === 'row') captured.add(starts[0] + n);
-		});
-	}
-	if (
-		unit.tokens.some(
-			(token, at) => token.kind === 'identifier' && token.value === 'row' && !captured.has(at)
-		) ||
-		positions(unit, 'id =').filter((at) => unit.tokens[at + 2]?.value !== '=').length !== 1
-	)
-		return null;
-	if (historical) return 0;
-	const caption = body(builder, 'function i18n_safe(key)');
-	const expected = lex(
-		'local ok, i18n = pcall(require, "core.i18n.engine.i18n") if ok and i18n and type(i18n.get) == "function" then local val = i18n.get(key) if val and val ~= key then return val end end return key'
-	);
-	const shape = (value) => value?.tokens.map((token) => [token.kind, token.value]);
-	if (
-		rootPositions(builder, 'function i18n_safe(key)').length !== 1 ||
-		positions(builder, 'local i18n_safe').length ||
-		positions(builder, 'i18n_safe =').length ||
-		unit.tokens.filter((token) => token.kind === 'identifier' && token.value === 'i18n_safe')
-			.length !== 1 ||
-		!isDeepStrictEqual(shape(caption), shape(expected))
-	)
-		return null;
-	return 1;
-}
-
-/** Admits the small executable tray/caller call grammar, including diagnostics, without wildcard calls. */
-function closedPublicationCalls(unit, role, builder) {
-	const disabled = role === 'tray' ? nativeLinuxDisabledTopLevelBranch(unit, builder) : 0;
-	if (disabled === null) return false;
-	const expected =
-		role === 'tray'
-			? {
-					type: 3,
-					_build_header: 1,
-					get_array: 1,
-					error: 4,
-					ipairs: 1,
-					_row_is_for_linux: 1,
-					tostring: 1,
-					build: 2,
-					render_rows: 1,
-					...(disabled === 1 ? { i18n_safe: 1 } : {})
-				}
-			: role === 'agentCaller'
-				? {
-						error: 1,
-						require: 1,
-						build: 1,
-						ask_async: 1,
-						plain_markup: 2,
-						show_error: 1
-					}
-				: null;
-	if (!unit || !expected) return false;
+/** Admits the small executable caller call grammar, including diagnostics, without wildcard calls. */
+function closedPublicationCalls(unit) {
+	const expected = {
+		error: 1,
+		require: 1,
+		build: 1,
+		ask_async: 1,
+		plain_markup: 2,
+		show_error: 1
+	};
+	if (!unit) return false;
 	const found = {};
 	for (let at = 0; at < unit.tokens.length; at++) {
 		const t = unit.tokens[at];
@@ -2054,9 +1979,6 @@ function closedPublicationCalls(unit, role, builder) {
 			continue;
 		found[t.value] = (found[t.value] || 0) + 1;
 		if (t.value === 'error' && unit.tokens[at - 2]?.value !== 'Logger') return false;
-		if (t.value === 'get_array' || t.value === 'render_rows') {
-			if (unit.tokens[at - 2]?.value !== 'ManifestMenu') return false;
-		}
 		// The agent's prompt is asynchronous (the daemon keeps reading the keyboard).
 		if (t.value === 'ask_async' && unit.tokens[at - 2]?.value !== 'TextPrompt') return false;
 	}
@@ -2064,7 +1986,6 @@ function closedPublicationCalls(unit, role, builder) {
 }
 
 /** Closed declared Linux root protocol, with the same native handlers and Quit-last policy.
- * This additive executable template retains the historical direct-source branch below.
  * All native control paths, receiver checks, array identity and render output are mandatory;
  * comments/formatting are inert. It does not supply runtime or physical-input authority.
  */
@@ -2203,19 +2124,14 @@ function declaredLinuxNativeTray(unit, builder) {
 /** Requires each executable outer branch/loop to be a declared publication/refusal route. */
 function closedNativeControl(unit, role, builder) {
 	if (!unit || !closedNativeReads(unit, role === 'tray')) return false;
-	if (role === 'tray' && declaredLinuxNativeTray(unit, builder)) return true;
+	if (role === 'tray') return declaredLinuxNativeTray(unit, builder);
 	const { rootPositions, positions } = luaPublicationParser();
 	for (const at of unit.closes.keys())
 		if (['do', 'while', 'repeat'].includes(unit.tokens[at]?.value)) return false;
 	const allowed = {
 		agent: ['if not parent then return nil end'],
 		llm: ['if not parent then return nil end', 'if not llm then'],
-		agentCaller: ['if not ManifestMenu then'],
-		tray: [
-			'if #declared == 0 then',
-			'if quit_row then',
-			'if not (ManifestMenu and type(ManifestMenu.render_rows) == "function") then'
-		]
+		agentCaller: ['if not ManifestMenu then']
 	}[role];
 	if (
 		!allowed ||
@@ -2241,49 +2157,13 @@ function closedNativeControl(unit, role, builder) {
 						'for key, value in pairs(ctx.state_getters or {}) do llm_ctx.state_getters[key] = value end',
 						'for _, row in ipairs(rendered) do items[#items + 1] = row end'
 					]
-				: role === 'tray'
-					? ['for _, row in ipairs(declared) do']
-					: [];
+				: [];
 	if (
 		fors.length !== expected.length ||
 		expected.some((statement) => rootPositions(unit, statement).length !== 1)
 	)
 		return false;
-	if (['tray', 'agentCaller'].includes(role) && !closedPublicationCalls(unit, role, builder))
-		return false;
-	if (role === 'tray') {
-		const disabled = nativeLinuxDisabledTopLevelBranch(unit, builder);
-		if (disabled === null) return false;
-		const conditions = [
-			'if type(row) == "table" then',
-			'if id == "---" then',
-			'if not build then',
-			'elseif _row_is_for_linux(row) then',
-			'elseif id == "quit" then',
-			...(disabled === 1 ? ['elseif row.disabled == true then'] : [])
-		];
-		if (
-			positions(unit, 'if').length !== 6 ||
-			positions(unit, 'elseif').length !== 2 + disabled ||
-			positions(unit, 'return').length !== 3 ||
-			conditions.some((text) => positions(unit, text).length !== 1) ||
-			positions(unit, 'rows [').length !== 5 + disabled ||
-			positions(unit, 'rows [ # rows + 1 ] =').length !== 6 + disabled ||
-			positions(unit, 'build ( ctx )').length !== 3 ||
-			positions(unit, 'ManifestMenu =').length
-		)
-			return false;
-		if (
-			positions(unit, 'local build =').length !== 1 ||
-			positions(unit, 'build =').length !== 1 ||
-			positions(unit, 'builders =').length !== 1 ||
-			positions(unit, 'declared =').filter((at) => unit.tokens[at + 2]?.value !== '=').length !==
-				1 ||
-			positions(unit, 'rows =').length !== 1
-		)
-			return false;
-	}
-	return true;
+	return role !== 'agentCaller' || closedPublicationCalls(unit);
 }
 
 function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
@@ -2447,21 +2327,15 @@ function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
 	const tray = body(builder, 'function M.build(ctx)');
 	if (!closedNativeDispatch(builder, tray)) return false;
 	const caller = body(builder, 'local function _build_' + kind + '(ctx)');
-	const declaredTray = declaredLinuxNativeTray(tray, builder);
 	if (
 		!tray ||
 		!caller ||
 		!closedNativeControl(tray, 'tray', builder) ||
 		!one(tray, '["' + kind + '"] = _build_' + kind + ',') ||
 		positions(builder, '_build_' + kind + ' =').length ||
-		!(
-			one(tray, 'local declared = ManifestMenu and ManifestMenu.get_array("top_level") or {}') ||
-			declaredTray
-		) ||
 		!one(tray, 'for _, row in ipairs(declared) do') ||
 		!one(tray, 'local build = builders[id]') ||
-		!one(tray, 'rows[#rows + 1] = build(ctx)') ||
-		!(one(tray, 'return ManifestMenu.render_rows(rows, "top_level")') || declaredTray)
+		!one(tray, 'rows[#rows + 1] = build(ctx)')
 	)
 		return false;
 	const terminal = (unit, statement) => {
@@ -2471,8 +2345,6 @@ function nativeLinuxAiParentPublication(sources, manifest, kind, platform) {
 			starts[0] + scriptTokens(statement, '.lua').length === unit.tokens.length
 		);
 	};
-	if (!terminal(tray, 'return ManifestMenu.render_rows(rows, "top_level")') && !declaredTray)
-		return false;
 	if (kind === 'agent') {
 		const producer = body(agent, 'function M.build(ctx, dialogs)');
 		if (!closedNativeReads(producer)) return false;

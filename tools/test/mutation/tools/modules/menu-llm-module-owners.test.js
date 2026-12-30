@@ -41,7 +41,6 @@ const owners = internals('menu-native-llm-parent-binding.cjs', [
 	'declaredLinuxUninstallCaptionOwner',
 	'fixedNativeParentBindingEvents',
 	'luaPublicationParser',
-	'nativeLinuxDisabledTopLevelBranch',
 	'nativeLinuxHeaderPublication',
 	'nativeTopLevelProjection'
 ]);
@@ -65,7 +64,6 @@ test('no check accepts a file that could not be read', () => {
 		'declaredLinuxUninstallCaptionOwner'
 	])
 		assert.equal(owners[name](null, [], 'tray'), false, name);
-	assert.equal(owners.nativeLinuxDisabledTopLevelBranch(null, null), null);
 	assert.equal(owners.nativeTopLevelProjection(null, lex), false);
 });
 
@@ -348,48 +346,9 @@ const earlierTray = (disabled) => `
 	end
 	return ManifestMenu.render_rows(rows, "top_level")`;
 
-test('the earlier loop of the tray is known with and without its grayed row', () => {
-	const branch = (source, root = MENU_ROOT) =>
-		owners.nativeLinuxDisabledTopLevelBranch(lex(source), lex(root));
-	assert.equal(branch(earlierTray('')), 0);
-	assert.equal(branch(earlierTray(DISABLED)), 1);
-	const answers = { accepted: 1, refusal: null };
-	refusesEach(
-		branch,
-		earlierTray(DISABLED),
-		[
-			['another grayed row', 'label = i18n_safe(row.i18n)', 'label = other(row.i18n)'],
-			['another list', 'ipairs(declared)', 'ipairs(other)'],
-			['a second name of the row', 'local id = row.id', 'local id = row.id local a = row'],
-			['the row gets another name', 'local id = row.id', 'local id = row.id id = "quit"'],
-			['a second caption', 'local quit_row = nil', 'local quit_row = i18n_safe("a")']
-		],
-		answers
-	);
-	const caption = 'function i18n_safe(key)';
-	for (const added of ['local i18n_safe', 'i18n_safe = other'])
-		assert.equal(
-			branch(earlierTray(DISABLED), MENU_ROOT.replace(caption, `${added}\n${caption}`)),
-			null,
-			added
-		);
-});
-
-test('the earlier loop of the tray calls only what it needs, and is not enough to draw it', () => {
-	const calls = (source) => owners.closedPublicationCalls(lex(source), 'tray', lex(MENU_ROOT));
-	for (const disabled of ['', DISABLED]) {
-		assert.equal(calls(earlierTray(disabled)), true);
-		assert.equal(controlled(earlierTray(disabled)), false);
-	}
-	refusesEach(calls, earlierTray(''), [
-		['another way to log', 'Logger.error(LOG, "No row.")', 'Other.error(LOG, "No row.")'],
-		['another list', 'ManifestMenu.get_array(', 'Other.get_array('],
-		['another renderer', 'ManifestMenu.render_rows(rows', 'Other.render_rows(rows'],
-		['one call more', 'local quit_row = nil', 'local quit_row = other()'],
-		['an unknown loop', 'local id = row.id', 'local a = row.id']
-	]);
-	assert.equal(owners.closedPublicationCalls(lex(TRAY), 'other', lex(MENU_ROOT)), false);
-	assert.equal(owners.closedPublicationCalls(null, 'agentCaller'), false);
+test('the tray as it was before the declared boundaries is refused', () => {
+	for (const disabled of ['', DISABLED]) assert.equal(controlled(earlierTray(disabled)), false);
+	assert.equal(owners.closedPublicationCalls(null), false);
 });
 
 test('the agent is built by one call, after the renderer was found', () => {
