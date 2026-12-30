@@ -50,7 +50,7 @@ const SPEED_CASES = repoPaths.abs(
 /** The hotstrings that trigger one another, which every system replays. */
 const CHAIN_CASES = repoPaths.abs(
 	'packages',
-	'features/hotstrings/tests/common/unit/cascade_vectors.json'
+	'features/hotstrings/tests/common/unit/cascade.cases.json'
 );
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');

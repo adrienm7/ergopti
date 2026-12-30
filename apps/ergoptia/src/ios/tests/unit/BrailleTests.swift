@@ -152,11 +152,12 @@ final class BrailleTests: XCTestCase {
 		}
 	}
 
-	/// What a code of the user's language may leave out, and what stops the build when a file is wrong.
+	/// What a code says when its language has none of it, and what stops the build when a file is wrong.
 	func testACodeSaysWhatItHas() throws {
-		let letters = #"{"letters":[{"text":"a","dots":"1"}],"digits":[],"pairs":[],"capital":"6","number":"3456","letter":"56"}"#
-		func code(words: String = "[]", groups: String = "[]", apostrophe: String = "{}") throws -> BrailleCode {
-			let more = #"{"opens":[],"words":\#(words),"closes":[],"groups":\#(groups),"endings":[],"prefixes":[],"apostrophe":\#(apostrophe)}"#
+		let letters = #"{"letters":[{"text":"a","dots":"1"}],"digits":[],"pairs":[],"opens":[],"capital":"6","number":"3456","letter":"56"}"#
+		func code(words: String = "[]", groups: String = "[]", after: String = "") throws -> BrailleCode {
+			let more = #"{"opens":[],"words":\#(words),"closes":[],"groups":\#(groups),"endings":[],"prefixes":[],"#
+				+ #""plural":"","emphasis":"","spelledNames":false,"apostrophe":{"elided":false,"after":[\#(after)],"short":[]}}"#
 			return try BrailleCode("xx_contracted") { Data(($0 == "xx" ? letters : more).utf8) }
 		}
 		XCTAssertEqual(try BrailleCode("xx") { _ in Data(letters.utf8) }.opens, [:])
@@ -167,7 +168,7 @@ final class BrailleTests: XCTestCase {
 		XCTAssertFalse(bare.spelledNames || bare.isElided)
 		XCTAssertTrue(bare.shorts.isEmpty && bare.owns.isEmpty)
 		XCTAssertThrowsError(try code(words: #"[{"text":"and","dots":"1 7"}]"#), "a cell has six dots")
-		XCTAssertThrowsError(try code(apostrophe: #"{"after":["s"]}"#), "nothing says where the apostrophe is")
+		XCTAssertThrowsError(try code(after: #""s""#), "nothing says where the apostrophe is")
 		XCTAssertThrowsError(try code(groups: #"[{"text":"an","dots":"1","left":"middle","right":"any"}]"#))
 		XCTAssertNil(BrailleCode.cell(of: ""), "no dot is no cell")
 	}
@@ -175,7 +176,7 @@ final class BrailleTests: XCTestCase {
 	/// The words of the phone may go before the board does.
 	func testWordsThatWentAwayTellNothing() throws {
 		let code = try Fixtures.braille("fr_contracted")
-		var known: Known? = Known([:], isReady: true)
+		var known: Known? = Known(isReady: true) { _ in 0 }
 		let words = try XCTUnwrap(BrailleWords(code, known: XCTUnwrap(known)))
 		known = nil
 		XCTAssertEqual(words.read([0b11]), "bien")
