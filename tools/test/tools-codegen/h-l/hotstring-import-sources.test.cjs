@@ -107,7 +107,7 @@ test('the catalogue script carries every row, with the app under its own name', 
 	assert.deepEqual(constant(box, SOURCES_JS, 'HOTSTRING_IMPORT_SOURCES'), expected);
 	assert.equal(
 		box.read(SOURCES_JS).split('\n')[0],
-		'// _shared/ui/_generated/hotstring_import_sources.js'
+		'// common/ui/_generated/hotstring_import_sources.js'
 	);
 });
 

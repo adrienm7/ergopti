@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Layout Editor Lua Runner
  * DESCRIPTION:
- * Runs the shared Lua export adapter (_shared/layouts/engine/composer/source_export.lua)
+ * Runs the shared Lua export adapter (common/layouts/engine/composer/source_export.lua)
  * in the page through the vendored fengari VM (vendor/fengari-web.js, Lua 5.3),
  * so the browser reads a .keylayout and converts it to XKB with the code the
  * repository tool runs under Lua 5.4 (tools/lib/layouts/layout_source_export.lua).

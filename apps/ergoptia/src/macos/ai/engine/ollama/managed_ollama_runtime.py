@@ -23,7 +23,7 @@ import functools
 from urllib.parse import urlsplit
 
 DRIVER = Path(__file__).resolve().parents[3]
-SHARED = DRIVER.parent / "_shared"
+SHARED = DRIVER.parent / "common"
 
 
 def load(name, path):
@@ -353,7 +353,7 @@ def copy_verified(source, destination, expected_sha256, expected_bytes, deadline
 def free_space_margin():
     """Return the registry's free-space margin, [limits] of the shared timings.
 
-    _shared/ai/data/ollama_install_errors.json states the rule: the pinned
+    common/ai/data/ollama_install_errors.json states the rule: the pinned
     archive, its unpacked runtime and this margin must be free before the
     download starts (OLL-04, OLL-14).
     """
@@ -411,7 +411,7 @@ def install_failure_evidence(error):
     """Name a failed install with closed words only, never a path or a URL.
 
     The driver reads the line after OLLAMA_INSTALL_FAILURE and classifies it
-    with _shared/ai/data/ollama_install_errors.json: `phase` is `download`
+    with common/ai/data/ollama_install_errors.json: `phase` is `download`
     while the archive transfers, `reason` the refusal's fixed word, `errno`
     the symbolic name of an operating-system error (ENOSPC, EACCES).
     """

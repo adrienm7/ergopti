@@ -57,7 +57,7 @@ _LER_Choices() {
 	for Count in ["0", "'3'", "1.5"]
 		_LER_Refuses("EmulationRecents_Count", "_LayoutRegistryReadJson(Path) => Map('emulation', Map('recent_count', " . Count . "))",
 			"EmulationRecents_Count()",
-			"_shared/layouts/data/defaults.json declares no whole emulation.recent_count of at least 1.")
+			"common/layouts/data/defaults.json declares no whole emulation.recent_count of at least 1.")
 }
 Test("layout engine refusals: a manifest or defaults file without usable choices is refused by name", _LER_Choices)
 

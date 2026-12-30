@@ -6,7 +6,7 @@
 ; Ends CapsWord on its own, as [shortcuts.caps_word] says: after a delay
 ; without a keystroke, on a checked word delimiter, on a checked kind of key,
 ; on a checked pointer kind and on a finger that lands. The decisions are the
-; shared policy's (_shared/settings/data/features/caps_word_auto_off_policy.ahk);
+; shared policy's (common/settings/data/features/caps_word_auto_off_policy.ahk);
 ; this module reads the settings, maps Windows events to the policy's
 ; questions, and owns every subscription and timer of one active CapsWord.
 ;

@@ -4,7 +4,7 @@
 ; MODULE: My Keyboard (Windows)
 ; DESCRIPTION:
 ; The snapshot of « My keyboard » (keyboard/engine/keyboard_map.ahk) turns each
-; case of _shared/tests/corpus/keyboard_map/snapshots.json into its rows, as the
+; case of common/tests/corpus/keyboard_map/snapshots.json into its rows, as the
 ; Lua builder does on macOS and Linux; its window
 ; (keyboard/ui/keyboard_map_window.ahk) shows what the engines hold in memory
 ; and accepts the page's three messages only.

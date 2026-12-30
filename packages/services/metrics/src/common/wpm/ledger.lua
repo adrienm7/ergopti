@@ -1,4 +1,4 @@
---- _shared/metrics/engine/wpm/ledger.lua
+--- common/metrics/engine/wpm/ledger.lua
 
 --- ==============================================================================
 --- MODULE: WPM Dictionary Ledger (Shared)
@@ -31,7 +31,7 @@ local _ledger = nil
 
 --- The dictionary's [ledger], or nil (logged) when it cannot be read.
 --- @param read function The driver's file reader: read(path) -> text|nil, err.
---- @param shared_path function The driver's resolver of a path under _shared.
+--- @param shared_path function The driver's resolver of a path under common.
 --- @return table|nil ledger { category, correction_section, completion_section }
 function M.get(read, shared_path)
 	if _ledger ~= nil then return _ledger end

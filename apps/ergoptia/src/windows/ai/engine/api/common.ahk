@@ -8,7 +8,7 @@
 ; ``modules/llm/api_common.lua`` — same surface (get_diversity_temperature,
 ; get_retry_policy, insert_prediction,
 ; new_dedup_stats), same algorithm, and the same numeric tunables (loaded
-; from ``apps/ergoptia/src/_shared/ai/data/inference.json``).
+; from ``apps/ergoptia/src/common/ai/data/inference.json``).
 ;
 ; FEATURES & RATIONALE:
 ; 1. Single source of truth for inference tunables: change a knob in
@@ -55,19 +55,19 @@ _LLM_Common_GetInference() {
 	; Canonical path next to defaults.json / models.json.
 	path := _SharedDir . "\ai\data\inference.json"
 	if !FileExist(path) {
-		LoggerError("LLMCommon", "_shared/ai/data/inference.json not found at '{1}' — LLM inference tunables cannot be loaded.", path)
-		throw Error("ergopti_plus: _shared/ai/data/inference.json is required but was not found")
+		LoggerError("LLMCommon", "common/ai/data/inference.json not found at '{1}' — LLM inference tunables cannot be loaded.", path)
+		throw Error("ergopti_plus: common/ai/data/inference.json is required but was not found")
 	}
 	raw := FSRead(path)
 	if (raw == false) {
-		LoggerError("LLMCommon", "_shared/ai/data/inference.json could not be read at '{1}'.", path)
-		throw Error("ergopti_plus: _shared/ai/data/inference.json could not be read")
+		LoggerError("LLMCommon", "common/ai/data/inference.json could not be read at '{1}'.", path)
+		throw Error("ergopti_plus: common/ai/data/inference.json could not be read")
 	}
 	_LLM_COMMON_INFERENCE_RAW := raw
 	parsed := _LLM_Common_ParseInferenceJson(raw)
 	if (parsed.Count == 0) {
-		LoggerError("LLMCommon", "_shared/ai/data/inference.json parsed to an empty table — malformed JSON.")
-		throw Error("ergopti_plus: _shared/ai/data/inference.json is present but parsed empty")
+		LoggerError("LLMCommon", "common/ai/data/inference.json parsed to an empty table — malformed JSON.")
+		throw Error("ergopti_plus: common/ai/data/inference.json is present but parsed empty")
 	}
 	_LLM_COMMON_INFERENCE := parsed
 	return _LLM_COMMON_INFERENCE
@@ -154,7 +154,7 @@ _LLM_Common_Cfg(section, key) {
 	cfg := _LLM_Common_GetInference()
 	if (cfg.Has(section) and cfg[section].Has(key))
 		return cfg[section][key]
-	LoggerError("LLMCommon", "_shared/ai/data/inference.json is missing tunable '{1}.{2}' — malformed or outdated JSON.", section, key)
+	LoggerError("LLMCommon", "common/ai/data/inference.json is missing tunable '{1}.{2}' — malformed or outdated JSON.", section, key)
 	throw Error("ergopti_plus: inference.json missing tunable " . section . "." . key)
 }
 
@@ -254,8 +254,8 @@ LLM_ApiCommon_GetRetryPolicy() {
 
 
 ; Statuses, local reasons and provider phrases of a refused credential. The
-; Lua twin is _shared/ai/engine/policy/failure_class.lua; both replay
-; _shared/tests/corpus/llm/auth_failure_vectors.json.
+; Lua twin is common/ai/engine/policy/failure_class.lua; both replay
+; common/tests/corpus/llm/auth_failure_vectors.json.
 global LLM_AUTH_STATUSES := [401, 403]
 global LLM_AUTH_REASONS := ["no_credential", "missing_credential", "invalid_credential"]
 global LLM_AUTH_PHRASES := [
@@ -370,10 +370,10 @@ LLM_ApiCommon_GetDiversityTemp(base_temp, variant_index, step := "") {
 
 /**
  * The temperature of candidate ``index`` of a prediction request, the shared
- * ladder of every driver (_shared/ai/engine/policy/temperature.lua candidate):
+ * ladder of every driver (common/ai/engine/policy/temperature.lua candidate):
  * from the user's temperature, warmer per candidate when auto_raise is on, the
  * user's value for every candidate when off. Pinned by
- * _shared/tests/corpus/llm/candidate_temperature_vectors.json.
+ * common/tests/corpus/llm/candidate_temperature_vectors.json.
  * @param {number} base_temp - The user's temperature.
  * @param {number} index - 1-based candidate index.
  * @param {Integer} auto_raise - llm.generation.auto_raise_temp.

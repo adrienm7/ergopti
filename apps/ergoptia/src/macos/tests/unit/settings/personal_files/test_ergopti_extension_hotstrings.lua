@@ -191,7 +191,7 @@ helpers.describe("Ergopti extension hotstrings: shipped with the app", function(
 	helpers.it("(ergopti-hotstrings-ext) keeps the repeat corrections row in the settings window", function()
 		Packs._reset()
 		Packs.discover(roots(true), real_io())
-		local magickey = app_dir() .. "/_shared/hotstrings/data/catalogue/magickey.toml"
+		local magickey = app_dir() .. "/common/hotstrings/data/catalogue/magickey.toml"
 		package.loaded["core.fs.adapters.file_system"] = require("tests.support.file_system_write_stub")
 		local function sections_of(with_resolver)
 			package.loaded["hotstrings.engine.catalogue.config"] = nil
@@ -250,7 +250,7 @@ end)
 --- The independent pre-move reference shared by all three native suites.
 --- @return table
 local function distance_reference()
-	local path = app_dir() .. "/_shared/tests/corpus/hotstrings/distance_reduction_entries.json"
+	local path = app_dir() .. "/common/tests/corpus/hotstrings/distance_reduction_entries.json"
 	local fh = assert(io.open(path, "r"))
 	local reference = Json.decode(fh:read("*a"))
 	fh:close()
@@ -284,7 +284,7 @@ helpers.describe("Ergopti extension distance reduction", function()
 			helpers.assert_eq(found.is_case_sensitive_strict == true, row.is_case_sensitive_strict == true,
 				row.trigger .. "/is_case_sensitive_strict")
 		end
-		helpers.assert_nil(real_io().read_file(app_dir() .. "/_shared/hotstrings/data/catalogue/distancesreduction.toml"))
+		helpers.assert_nil(real_io().read_file(app_dir() .. "/common/hotstrings/data/catalogue/distancesreduction.toml"))
 		local user = os.tmpname()
 		local fh = assert(io.open(user, "w"))
 		fh:write('[[mine]]\n"qa" = { output = "user" }\n')
@@ -409,7 +409,7 @@ helpers.describe("Ergopti suffix and native-feature relocation", function()
 			helpers.assert_true(Storage.set(require("hotstrings.engine.expander.section_keys").current("french_distancesreduction", "suffixes_a"), false))
 			helpers.assert_true(Registry.reload_toml("french_distancesreduction", path))
 			for _, mapping in ipairs(state.mappings) do helpers.assert_true(mapping.group ~= "french_distancesreduction") end
-			local common = app_dir() .. "/_shared/hotstrings/data/catalogue/magickey.toml"
+			local common = app_dir() .. "/common/hotstrings/data/catalogue/magickey.toml"
 			local _, sources = Packs.route("magickey", common)
 			helpers.assert_eq(#sources, 1, "no replacement source is bound any more")
 			helpers.assert_eq(sources[1].sections, { "repeat_corrections" })

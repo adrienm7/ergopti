@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * A password manager is a secure field as a whole on every driver (ADD-1,
  * decided by the maintainer on 2026-11-11), from one list:
- * _shared/data/secure_apps.json. macOS, Linux and Windows each kept their own
+ * common/data/secure_apps.json. macOS, Linux and Windows each kept their own
  * list and the three had drifted apart.
  *
  * WHAT THIS PINS:
@@ -14,7 +14,7 @@
  *      on every row, lowercase Linux fragments, Windows process image names
  *      (`*.exe`), no empty identity.
  *   2. Neither Lua driver declares a list of its own: the detectors and the
- *      Linux metrics read the shared file through _shared/apps/engine/secure_apps.lua,
+ *      Linux metrics read the shared file through common/apps/engine/secure_apps.lua,
  *      over its generated projection secure_apps_data.lua, which matches it.
  *   3. Windows keeps no typed list: its secure-field detector reads the
  *      `windows` names of the shared file at run time.
@@ -31,7 +31,7 @@ const ROOT = path.resolve(__dirname, '..', '..');
 const read = (rel) => fs.readFileSync(appPath(rel), 'utf8');
 
 const errors = [];
-const document = JSON.parse(read('_shared/data/secure_apps.json'));
+const document = JSON.parse(read('common/data/secure_apps.json'));
 
 // 1. The list itself.
 const ids = new Set();
@@ -92,7 +92,7 @@ for (const rel of LUA_SOURCES) {
 	if (!/secure_apps/.test(source)) errors.push(`${rel} does not read the shared secure-app list`);
 }
 
-const projected = read('_shared/apps/engine/secure_apps_data.lua');
+const projected = read('common/apps/engine/secure_apps_data.lua');
 for (const app of document.apps || [])
 	for (const platform of ['windows', 'macos', 'linux'])
 		for (const identity of app[platform] || [])
@@ -109,12 +109,12 @@ if (/global SFD_SECURE_APPS := Map\(/.test(ahk) || /"[^"]+\.exe",\s*true/.test(a
 	);
 if (!ahk.includes('\\data\\secure_apps.json'))
 	errors.push(
-		'windows/platform/focus/secure_field_detector.ahk does not read _shared/data/secure_apps.json'
+		'windows/platform/focus/secure_field_detector.ahk does not read common/data/secure_apps.json'
 	);
 
 if (errors.length) {
 	console.error(
-		'\x1b[31m[ERROR] secure applications drifted from _shared/data/secure_apps.json:\x1b[0m'
+		'\x1b[31m[ERROR] secure applications drifted from common/data/secure_apps.json:\x1b[0m'
 	);
 	for (const error of errors) console.error(`    - ${error}`);
 	process.exit(1);

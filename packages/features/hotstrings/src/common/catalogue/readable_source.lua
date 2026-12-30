@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/readable_source.lua
+--- common/hotstrings/engine/catalogue/readable_source.lua
 
 --- ==============================================================================
 --- MODULE: What Can Be Read of a Broken Hotstring File (Shared)

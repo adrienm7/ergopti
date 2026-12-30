@@ -18,11 +18,11 @@ const { spawnSync } = require('node:child_process');
 const { createClassList } = require('./support/class-list.cjs');
 
 const source = fs.readFileSync(
-	path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui/download_window/script.js'),
+	path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/download_window/script.js'),
 	'utf8'
 );
 const hostBridge = fs.readFileSync(
-	path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui/host_bridge.js'),
+	path.resolve(__dirname, '../../apps/ergoptia/src/common/ui/host_bridge.js'),
 	'utf8'
 );
 const elements = new Map();
@@ -116,7 +116,7 @@ const lua = spawnSync('lua', ['-'], {
 	cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
 	encoding: 'utf8',
 	input: `
-package.path = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;' .. package.path
+package.path = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;' .. package.path
 local helpers = require('tests.helpers')
 local bridge, native, navigation
 local created, calls = 0, 0

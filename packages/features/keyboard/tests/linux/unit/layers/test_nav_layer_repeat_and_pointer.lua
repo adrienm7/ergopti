@@ -124,7 +124,7 @@ helpers.describe("navigation layer compiler (layer-repeat-count-linux)", functio
 				'"MouseMiddle" = "escape"', "" }, "\n"))
 			file:close()
 			local NavLayer = helpers.load_module("keyboard.engine.layers.nav_layer")
-			local shared_root = helpers.driver_root() .. "/../_shared"
+			local shared_root = helpers.driver_root() .. "/../common"
 			local map, observation = NavLayer.load({ shared_root = shared_root, config_dir = dir })
 			helpers.assert_eq(map[KEY_3], { repeat_count = 3 })
 			helpers.assert_eq(map[KEY_K], { chords = { chord({}, ARROW_UP) }, counted = true })

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: TOML Inline Scalar Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/toml/inline_scalar_vectors.json through the Windows
+; Replays common/tests/corpus/toml/inline_scalar_vectors.json through the Windows
 ; prepare step, TOML_BuildConfigDocumentCandidate.
 ;
 ; FEATURES & RATIONALE:
@@ -23,7 +23,7 @@ global _CTIS_HINT_ONLY_COUNT := 12
 
 ; None is decided: which rule the drivers share is a maintainer call.
 _CTIS_CorpusText() {
-	static Text := FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\toml\inline_scalar_vectors.json", "UTF-8")
+	static Text := FileRead(A_ScriptDir . "\..\..\common\tests\corpus\toml\inline_scalar_vectors.json", "UTF-8")
 	return Text
 }
 

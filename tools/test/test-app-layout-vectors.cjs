@@ -5,7 +5,7 @@
  * MODULE: Phone Layout Corpus Gate
  * DESCRIPTION:
  * Checks the cases of the layouts the phone keyboards read,
- * _shared/tests/corpus/layouts/app_layout_vectors.json, and that the Android
+ * common/tests/corpus/layouts/app_layout_vectors.json, and that the Android
  * and iPhone suites replay them.
  *
  * WHY:

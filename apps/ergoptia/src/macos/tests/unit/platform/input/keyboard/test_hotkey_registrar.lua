@@ -4,7 +4,7 @@
 --- MODULE: Hotkey Registrar Adapter Tests (Hammerspoon)
 --- DESCRIPTION:
 --- Exercises platform/input/hotkey_registrar.lua against the HotkeyRegistrar port
---- contract (_shared/core/ports/HotkeyRegistrar.spec.js) using the recording
+--- contract (common/core/ports/HotkeyRegistrar.spec.js) using the recording
 --- hs.hotkey stub, so every assertion is about what actually reached the OS rather
 --- than about the adapter's own return value agreeing with itself.
 ---

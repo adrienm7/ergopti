@@ -35,7 +35,7 @@
  * AN EXPORT FIXTURE'S READER IS ITS IMPORTER:
  * The files under `<import corpus>/<format>/input/` are other tools' exports:
  * they cannot carry `field_semantics`, and the replay hands them whole to the
- * shipped reader (_shared/ui/*_import/adapters). For those files alone, that
+ * shipped reader (common/ui/*_import/adapters). For those files alone, that
  * reader counts as a consumer: a field it ignores is still reported.
  *
  * WHY "DOCUMENTED" IS A VALID ANSWER:
@@ -54,7 +54,7 @@ const { filesUnder } = require('../lib/drivers/driver-files.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SP = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const CORPUS_DIR = appPath('_shared', 'tests', 'corpus');
+const CORPUS_DIR = appPath('common', 'tests', 'corpus');
 
 // Structural keys that describe the corpus rather than a vector.
 const CORPUS_META = new Set(['$schema', 'description', 'version', 'field_semantics']);
@@ -86,10 +86,10 @@ const readerRoots = [
 	appPath('windows', 'tests'),
 	appPath('macos', 'tests'),
 	appPath('linux', 'tests'),
-	appPath('_shared', 'tests', 'lua'),
+	appPath('common', 'tests', 'lua'),
 	path.join(ROOT, 'tools')
 ];
-const importReaderRoots = IMPORT_CORPORA.map((name) => appPath('_shared', 'ui', name));
+const importReaderRoots = IMPORT_CORPORA.map((name) => appPath('common', 'ui', name));
 for (const base of [...readerRoots, ...importReaderRoots]) {
 	if (!fs.existsSync(base)) continue;
 	const files = importReaderRoots.includes(base) ? importReaderFiles : readerFiles;
@@ -123,7 +123,7 @@ if (readerFiles.length < MIN_READERS) {
 
 /** Whether a corpus file is another tool's export, replayed whole through its reader. */
 function isExportFixture(rel) {
-	return IMPORT_CORPORA.some((name) => rel.startsWith(`_shared/tests/corpus/${name}/`));
+	return IMPORT_CORPORA.some((name) => rel.startsWith(`common/tests/corpus/${name}/`));
 }
 
 /** True when any replay reads the named field outside a comment. */

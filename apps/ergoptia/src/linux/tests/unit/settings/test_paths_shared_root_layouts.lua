@@ -9,7 +9,7 @@
 --- that actually ship.
 ---
 --- THE DEFECT THIS PINS:
---- The resolver probed a single candidate, `<driver root>/../_shared`, the
+--- The resolver probed a single candidate, `<driver root>/../common`, the
 --- SIBLING. That is correct in the checkout (the driver's folder and the tree's)
 --- and correct in the release tarball, which unpacks `linux/` and `_shared/`
 --- side by side — so every developer, every CI run and the entire test suite

@@ -1,4 +1,4 @@
---- _shared/tap_hold/engine/keyboards_editor.lua
+--- common/tap_hold/engine/keyboards_editor.lua
 
 --- ==============================================================================
 --- MODULE: Keyboards Editor Session
@@ -26,7 +26,7 @@ local Json = require("core.text.engine.json")
 local Keyboards = require("tap_hold.engine.keyboards")
 local TableUtil = require("core.text.engine.table_util")
 
--- The page's identity, read by every host: its folder under _shared/ui/ and its
+-- The page's identity, read by every host: its folder under common/ui/ and its
 -- apps.manifest.json key, and the bridge it posts to (host_bridge.js).
 M.APP_ID = "keyboards_editor"
 M.BRIDGE_NAME = "keyboards_editor_bridge"

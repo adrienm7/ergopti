@@ -8,7 +8,7 @@
 --- driver does: the user keeps AZERTY, QWERTY or any other system layout, and
 --- each grabbed key press is replaced by what the emulated .keylayout types
 --- there. The decisions are the shared engine's
---- (_shared/layouts/engine/composer/keylayout_emulation.lua), so the three drivers type the
+--- (common/layouts/engine/composer/keylayout_emulation.lua), so the three drivers type the
 --- same text for the same physical keys.
 ---
 --- FEATURES & RATIONALE:

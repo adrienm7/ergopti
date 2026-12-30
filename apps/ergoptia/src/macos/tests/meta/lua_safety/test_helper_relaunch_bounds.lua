@@ -6,7 +6,7 @@
 --- Every place the macOS driver starts a helper again by itself, after the
 --- previous one exited or failed, is listed here with the bound that stops it.
 --- The two that had none go through the shared relaunch breaker
---- (_shared/core/process/engine/relaunch_breaker.lua); the others keep their
+--- (common/core/process/engine/relaunch_breaker.lua); the others keep their
 --- own named bound, pinned here so it cannot be dropped silently.
 ---
 --- ROOT CAUSE ENCODED:

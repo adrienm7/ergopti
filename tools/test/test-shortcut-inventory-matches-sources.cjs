@@ -29,7 +29,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVERS = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const SHARED = appPath('_shared');
+const SHARED = appPath('common');
 const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 
 const inventory = JSON.parse(read(ROOT, 'docs', 'audits', '2026-10-27-shortcut-inventory.json'));

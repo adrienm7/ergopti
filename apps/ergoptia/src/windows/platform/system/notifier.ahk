@@ -4,7 +4,7 @@
 ; MODULE: Notifier Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the Notifier port contract defined in
-; apps/ergoptia/src/_shared/core/ports/Notifier.spec.js. Wraps Windows TrayTip
+; apps/ergoptia/src/common/core/ports/Notifier.spec.js. Wraps Windows TrayTip
 ; behind the canonical NotifierSend function so domain modules can surface
 ; system notifications without calling TrayTip directly. It is the driver's only
 ; TrayTip call (pinned by test_notifier_single_owner.ahk): a direct call showed
@@ -136,7 +136,7 @@ _NotifierDeliver(Text, Level, What, SendFn) {
 }
 
 ; Announces that a menu feature was switched, with the contract of
-; _shared/menu/engine/feature_notice.lua: one log line first, enabled is "success" and
+; common/menu/engine/feature_notice.lua: one log line first, enabled is "success" and
 ; disabled "error", and a failing notifier is never fatal.
 ; @param Label {String} Display name of the feature.
 ; @param Enabled {Boolean} The new state; anything but a true value is disabled.
@@ -148,7 +148,7 @@ NotifyFeature(Label, Enabled, SendFn := 0) {
 }
 
 ; Tells the confirmed start at login change, with the contract of
-; _shared/menu/engine/feature_notice.lua start_at_login: one log line first,
+; common/menu/engine/feature_notice.lua start_at_login: one log line first,
 ; enabled is "success" and disabled "error". A Startup-folder shortcut makes
 ; Windows say nothing, so without it either click looked dead (field report
 ; 2026-12-19, seen first on macOS's disable).

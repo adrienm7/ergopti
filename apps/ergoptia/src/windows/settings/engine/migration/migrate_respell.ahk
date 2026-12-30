@@ -10,7 +10,7 @@
 ; segments was invisible to every op: the file was stamped current with the
 ; retired values still in place. Before the steps run, each such spelling
 ; related to a section a pending op names becomes plain headers. The Lua
-; counterpart is _shared/settings/engine/migration/respell.lua.
+; counterpart is common/settings/engine/migration/respell.lua.
 ;
 ; FEATURES & RATIONALE:
 ; 1. Whole subtrees. A respelled root is the shortest path the hand edit opens:

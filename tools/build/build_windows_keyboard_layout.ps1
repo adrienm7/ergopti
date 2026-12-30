@@ -6,7 +6,7 @@ DESCRIPTION:
 Compiles the Ergopti keyboard layout DLL from the generated sources
 (apps/ergoptia/src/windows/layouts/native, written by
 tools/codegen/layouts/codegen-windows-keyboard-layout.cjs) for every architecture
-_shared/layouts/data/windows_system_layout.json names, into
+common/layouts/data/windows_system_layout.json names, into
 apps/ergoptia/src/windows/vendor/keyboard_layout/<build>/, where the driver's
 installer and the release package take them. No MSKLC: kbd.h comes from the
 Windows SDK and MSVC compiles and links.
@@ -42,7 +42,7 @@ $ErrorActionPreference = "Stop"
 Import-Module (Join-Path $PSHOME 'Modules/Microsoft.PowerShell.Utility/Microsoft.PowerShell.Utility.psd1') -ErrorAction Stop
 
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
-$SpecPath = Join-Path $RepoRoot "apps\ergoptia\src\_shared\layouts\data\windows_system_layout.json"
+$SpecPath = Join-Path $RepoRoot "apps\ergoptia\src\common\layouts\data\windows_system_layout.json"
 $SourceDirectory = Join-Path $RepoRoot "apps\ergoptia\src\windows\layouts\native"
 if (-not $OutputDirectory) {
 	$OutputDirectory = Join-Path $RepoRoot "apps\ergoptia\src\windows\vendor\keyboard_layout"

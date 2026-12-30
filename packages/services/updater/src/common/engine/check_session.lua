@@ -1,9 +1,9 @@
---- _shared/updater/engine/check_session.lua
+--- common/updater/engine/check_session.lua
 
 --- ==============================================================================
 --- MODULE: Update Check Window Session (Shared Lua)
 --- DESCRIPTION:
---- Drives the shared update-check window (_shared/ui/update_check) for the
+--- Drives the shared update-check window (common/ui/update_check) for the
 --- macOS and Linux hosts: it starts a check of the subscribed channel, shows
 --- "checking" and then the answer, and serves the page's actions (install the
 --- offered release, open the release notes, switch to another channel that has

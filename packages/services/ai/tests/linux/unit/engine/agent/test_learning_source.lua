@@ -33,7 +33,7 @@ local function with_source(source, body)
 	Learning._reset_for_test({ path = path, scheduler = {
 		after = function() return { armed = true } end, cancel = function() return true end,
 	} })
-	local config = assert(Json.decode_lossless(assert(read(helpers.driver_root() .. "/../_shared/ai/data/agent.json"))))
+	local config = assert(Json.decode_lossless(assert(read(helpers.driver_root() .. "/../common/ai/data/agent.json"))))
 	local ok, detail = xpcall(function() body(Learning, path, config) end, debug.traceback)
 	Learning._reset_for_test()
 	package.loaded["ai.engine.agent.learning"] = previous

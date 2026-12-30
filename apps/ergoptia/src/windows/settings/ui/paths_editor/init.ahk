@@ -4,7 +4,7 @@
 ; MODULE: Paths Editor WebView2 Host
 ; DESCRIPTION:
 ; Renders the folders editor (configuration folder and logs folder) on Windows
-; via WebView2, loading the shared frontend at _shared/ui/paths_editor/ so every
+; via WebView2, loading the shared frontend at common/ui/paths_editor/ so every
 ; driver shows an identical UI. It is the only folders editor (FilePathsEditor):
 ; without WebView2 it refuses with the shared message (decision 2026-11-21).
 ;

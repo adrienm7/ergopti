@@ -10,7 +10,7 @@ local helpers, Sandbox, Toml, Json, Base64, with_idle_live_owner, with_config, p
 
 helpers.describe("ordered child template native list and conditional include contract", function()
 	local function with_frame(body)
-		local path = helpers.driver_root():gsub("/$", "") .. "/../_shared/tests/corpus/menus/profile_frame_template_api.json"
+		local path = helpers.driver_root():gsub("/$", "") .. "/../common/tests/corpus/menus/profile_frame_template_api.json"
 		local Menu = assert(require("menu.engine.renderer").new({
 			platform = "linux",
 			manifest_path = function() return path end,
@@ -193,7 +193,7 @@ end)
 
 helpers.describe("explicit inert presentation omission preserves actual native data", function()
 	local function with_presentation(body)
-		local path = helpers.driver_root():gsub("/$", "") .. "/../_shared/tests/corpus/menus/profile_frame_presentation_omission.json"
+		local path = helpers.driver_root():gsub("/$", "") .. "/../common/tests/corpus/menus/profile_frame_presentation_omission.json"
 		local state = { calls = 0, getters = 0, errors = {}, phases = {} }
 		local logger = helpers.make_logger_stub()
 		logger.error = function(_, fmt, ...) state.errors[#state.errors + 1] = string.format(fmt, ...) end
@@ -306,7 +306,7 @@ end)
 
 helpers.describe("inert presentation platform membership cannot invoke implicit getters", function()
 	helpers.it("omits a metatable-forged platform array before renderer iteration, retaining physical native data", function()
-		local path = helpers.driver_root():gsub("/$", "") .. "/../_shared/tests/corpus/menus/profile_frame_presentation_omission.json"
+		local path = helpers.driver_root():gsub("/$", "") .. "/../common/tests/corpus/menus/profile_frame_presentation_omission.json"
 		local callbacks, errors = 0, {}
 		local logger = helpers.make_logger_stub()
 		logger.error = function(_, fmt, ...) errors[#errors + 1] = string.format(fmt, ...) end
@@ -334,7 +334,7 @@ end)
 helpers.describe("selected inert include inspects only physical identities before whole-target proof", function()
 	for _, mode in ipairs({ "scalar sibling", "inherited sibling identity", "inherited target membership" }) do
 		helpers.it("omits " .. mode .. " without implicit work, retaining the native data after a valid exact selector", function()
-			local path = helpers.driver_root():gsub("/$", "") .. "/../_shared/tests/corpus/menus/profile_frame_presentation_omission.json"
+			local path = helpers.driver_root():gsub("/$", "") .. "/../common/tests/corpus/menus/profile_frame_presentation_omission.json"
 			local callbacks, errors = 0, {}
 			local logger = helpers.make_logger_stub()
 			logger.error = function(_, fmt, ...) errors[#errors + 1] = string.format(fmt, ...) end
@@ -372,7 +372,7 @@ end)
 
 helpers.describe("invalid inert selector refuses before identity comparison", function()
 	helpers.it("does not invoke equality callbacks for a non-string selector", function()
-		local path = helpers.driver_root():gsub("/$", "") .. "/../_shared/tests/corpus/menus/profile_frame_presentation_omission.json"
+		local path = helpers.driver_root():gsub("/$", "") .. "/../common/tests/corpus/menus/profile_frame_presentation_omission.json"
 		local callbacks, providers, errors = 0, 0, {}
 		local logger = helpers.make_logger_stub()
 		logger.error = function(_, fmt, ...) errors[#errors + 1] = string.format(fmt, ...) end
@@ -398,7 +398,7 @@ end)
 
 -- The complete shared frame reuses the actual canonical store and unchanged data/callback owners.
 helpers.describe("complete ordered profile frame: actual Linux native owner", function()
-	local function shared(relative) return helpers.driver_root():gsub("/linux$", "/_shared/") .. relative end
+	local function shared(relative) return helpers.driver_root():gsub("/linux$", "/common/") .. relative end
 	local function read(relative)
 		local handle = assert(io.open(shared(relative), "rb"))
 		local value = Json.decode(handle:read("*a")); handle:close(); return value

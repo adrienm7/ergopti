@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/dynamic/user_source.lua
+--- common/hotstrings/engine/dynamic/user_source.lua
 
 --- ==============================================================================
 --- MODULE: Programmable Hotstring Source Loader

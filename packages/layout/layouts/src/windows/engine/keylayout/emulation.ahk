@@ -136,7 +136,7 @@ global KLE_SourceRegistered := false
  * once: the number row from the key left of 1 to the two right of 0, the top
  * row from the key right of Tab, the home row from the key right of CapsLock
  * (with the ISO key left of Enter), the bottom row from the ISO key left of Z.
- * @param {String} SharedRoot The _shared folder; the driver's own when omitted.
+ * @param {String} SharedRoot The common folder; the driver's own when omitted.
  * @returns {Map} Row id -> Array of scan code names ("SC010"), left to right.
  */
 LayoutEmulationRows(SharedRoot := unset) {
@@ -363,7 +363,7 @@ _KLE_ComboKey(Shift, Caps, Option) {
 /**
  * AHK scan code -> macOS key code of every key of the shared table, read
  * through a layout's keycode convention.
- * @param {Map} KeycodeTable - Parsed _shared/layouts/data/mac_keycodes.json.
+ * @param {Map} KeycodeTable - Parsed common/layouts/data/mac_keycodes.json.
  * @param {string} Convention - Registry keycode_convention ("iso" | "ansi").
  * @returns {Map}
  * @throws {ValueError} On an unknown convention.
@@ -387,7 +387,7 @@ KeylayoutEmulation_KeyCodes(KeycodeTable, Convention) {
  * @param {string} Id - Registry id.
  * @param {string} Text - .keylayout content.
  * @param {string} Convention - Registry keycode_convention ("iso" | "ansi").
- * @param {Map} KeycodeTable - Parsed _shared/layouts/data/mac_keycodes.json.
+ * @param {Map} KeycodeTable - Parsed common/layouts/data/mac_keycodes.json.
  * @returns {Integer} Number of keys emulated.
  * @throws {ValueError} On a malformed layout or keycode table; the previous
  *   layout, if any, stays loaded.
@@ -409,7 +409,7 @@ KeylayoutEmulation_Load(Id, Text, Convention, KeycodeTable) {
  * @param {string} Id - Registry id.
  * @param {string} Text - .keylayout content.
  * @param {string} Convention - Registry keycode_convention ("iso" | "ansi").
- * @param {Map} KeycodeTable - Parsed _shared/layouts/data/mac_keycodes.json.
+ * @param {Map} KeycodeTable - Parsed common/layouts/data/mac_keycodes.json.
  * @returns {Integer} Number of keys the emulation would take.
  * @throws {Error} Where Load would refuse the layout.
  */
@@ -966,7 +966,7 @@ _KLE_PendingDeadKeyCriterion(*) {
  * Registers the emulation hotkeys of every key of the shared keycode table.
  * They stay inert until a layout is loaded. Must run before the Ergopti
  * layers register theirs (see the module header).
- * @param {Map} KeycodeTable - Parsed _shared/layouts/data/mac_keycodes.json.
+ * @param {Map} KeycodeTable - Parsed common/layouts/data/mac_keycodes.json.
  * @param {Func} HotkeyFn - The Hotkey built-in, or a stand-in taking Name, Callback, Options.
  * @param {Func} HotIfFn - The HotIf built-in, or a stand-in taking an optional Criterion.
  * @param {Func|Integer} ForegroundFn Foreground layout reader; native by default.
@@ -1442,7 +1442,7 @@ _KLE_LoadSelected(Id, ConfigDir, Deps, KeycodeTable, Composed) {
 			return false
 		}
 		; A layout chosen without an installed copy emulates the copy the app
-		; ships, as macOS and Linux do (_shared/layouts/engine/emulation/settings.lua
+		; ships, as macOS and Linux do (common/layouts/engine/emulation/settings.lua
 		; M.source; maintainer decision of 2026-12-12). A damaged installed copy
 		; is reported, never replaced by the shipped one.
 		try Installed := Deps.Get("is_installed", _KLE_IsInstalled).Call(Id, LocalDir)

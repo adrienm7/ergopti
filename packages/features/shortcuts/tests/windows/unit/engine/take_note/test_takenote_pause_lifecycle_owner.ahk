@@ -51,7 +51,7 @@ _TNLC_Case(Mode) {
   Script := Directory . "\subject.ahk"
   AssertTrue(FSWriteCreateDurable(Script, Chr(0xFEFF) . _TNLC_Source()))
   Handle := ShellRunner_SpawnTreeOwned(A_AhkPath,
-   ["/ErrorStdOut=UTF-8", Script, Mode, Directory, _DriverDir . "\..\_shared"], _LCPC_Done.Bind(State))
+   ["/ErrorStdOut=UTF-8", Script, Mode, Directory, _DriverDir . "\..\common"], _LCPC_Done.Bind(State))
   AssertTrue(Handle.start())
   Start := A_TickCount
   while !State.Calls && TickElapsed64(Start) < TEST_NATIVE_SETTLE_TIMEOUT_MS {

@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: My Keyboard Window (WebView2 host)
 ; DESCRIPTION:
-; « My keyboard » (_shared/ui/keyboard_map) in its own window, as on macOS and
+; « My keyboard » (common/ui/keyboard_map) in its own window, as on macOS and
 ; Linux: gives the page what the engines hold in memory, through
 ; keyboard/engine/keyboard_map.ahk, and opens a setting's own editor when the
 ; page asks. The tray root's row and the open_keyboard_map action open it.

@@ -7,7 +7,7 @@
 --- Credentials, HTTP refusal and cancelled or changed sources retain their owners.
 --- ==============================================================================
 
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 local native_cpath = os.getenv("ERGOPTI_NATIVE_LUA_CPATH")
 if native_cpath and native_cpath ~= "" then package.cpath = native_cpath end
 local available, uv = pcall(require, "luv")

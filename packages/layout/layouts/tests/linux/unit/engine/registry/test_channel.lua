@@ -13,7 +13,7 @@ local Json = require("core.text.engine.json")
 local Registry = require("layouts.engine.registry.registry_core")
 local Catalogue = require("layouts.engine.composer.catalogue")
 local Channels = require("updater.engine.channels")
-local root = helpers.driver_root() .. "/../_shared/"
+local root = helpers.driver_root() .. "/../common/"
 local fh = assert(io.open(root .. "updater/data/channels.json", "rb"))
 local channels = assert(Channels.load(Json.decode(fh:read("*a"))))
 fh:close()

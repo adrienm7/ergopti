@@ -1,11 +1,11 @@
---- _shared/hotstrings/engine/personal_info/mask.lua
+--- common/hotstrings/engine/personal_info/mask.lua
 
 --- ==============================================================================
 --- MODULE: Personal-Info Preview Masking (shared)
 --- DESCRIPTION:
 --- Turns a personal_info value into what the preview bubble may show. Pure: no
 --- OS calls, no file reads of its own, no state. The caller supplies the policy
---- it read from _shared/hotstrings/data/personal_info/fields.toml, so this module cannot
+--- it read from common/hotstrings/data/personal_info/fields.toml, so this module cannot
 --- disagree with that file — it has no copy of it.
 ---
 --- FEATURES & RATIONALE:

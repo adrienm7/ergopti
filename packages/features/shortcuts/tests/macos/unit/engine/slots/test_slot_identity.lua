@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Slot identity Test (macOS driver)
 --- DESCRIPTION:
---- Replays _shared/tests/lua/shortcuts/slot_identity_contract.lua on this driver.
+--- Replays common/tests/lua/shortcuts/slot_identity_contract.lua on this driver.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

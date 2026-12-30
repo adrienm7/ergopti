@@ -26,7 +26,7 @@ on:
       - 'packages/layout/generator/src/linux/xkb_generation/**'
       - 'apps/ergoptia/src/linux/layouts/adapters/xkb_installation/**'
       - 'packages/layout/layouts/catalog/common/**'
-      - 'apps/ergoptia/src/_shared/layouts/data/**'
+      - 'apps/ergoptia/src/common/layouts/data/**'
       - '.github/workflows/linux-layout.yml'
       # END GENERATED path filter: layout-installer
   pull_request:
@@ -36,7 +36,7 @@ on:
       - 'packages/layout/generator/src/linux/xkb_generation/**'
       - 'apps/ergoptia/src/linux/layouts/adapters/xkb_installation/**'
       - 'packages/layout/layouts/catalog/common/**'
-      - 'apps/ergoptia/src/_shared/layouts/data/**'
+      - 'apps/ergoptia/src/common/layouts/data/**'
       - '.github/workflows/linux-layout.yml'
       # END GENERATED path filter: layout-installer
   workflow_call:
@@ -74,8 +74,8 @@ jobs:
               *.ahk) continue ;;
               packages/analysis/corpus/catalog/languages/*/original/*|packages/analysis/corpus/catalog/common/code/*) continue ;;
               *.gitkeep) continue ;;
-              apps/ergoptia/src/_shared/tests/corpus/tap_hold_shared_file/windows_written.toml|packages/features/tap-hold/tests/common/unit/tap_hold_shared_file/windows_written.toml) continue ;;
-              apps/ergoptia/src/_shared/tests/corpus/keystats/released_files/windows/*) continue ;;
+              apps/ergoptia/src/common/tests/corpus/tap_hold_shared_file/windows_written.toml|packages/features/tap-hold/tests/common/unit/tap_hold_shared_file/windows_written.toml) continue ;;
+              apps/ergoptia/src/common/tests/corpus/keystats/released_files/windows/*) continue ;;
             esac
             if [ "$(head -c 3 "$f" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
               bad="$bad$f\n"

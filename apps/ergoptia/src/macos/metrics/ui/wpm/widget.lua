@@ -65,7 +65,7 @@ end
 --- Resolves the absolute path to a shared resource file (fail-fast).
 --- Priority: module-relative > upward search > ERROR
 --- Passes the first path that exists; logs ERROR and returns nil if none found.
---- @param rel string Relative path under apps/ergoptia/src/_shared/.
+--- @param rel string Relative path under apps/ergoptia/src/common/.
 --- @return string|nil Absolute path if found, nil if missing (ERROR logged).
 local function resolve_shared_constants_path(rel)
 	-- Resolved through the single shared-tree resolver (Paths.shared), which
@@ -92,7 +92,7 @@ end
 -- ================================
 -- ================================
 
--- Reads the shared canon (_shared/metrics/data/wpm_widget/constants.toml, checked
+-- Reads the shared canon (common/metrics/data/wpm_widget/constants.toml, checked
 -- key by key by the shared model) and the refresh, hold and idle timings.
 -- Fails SOFT per field: an unusable canon logs an ERROR and leaves every canon
 -- field nil rather than raising at module load, where the require-time pcall in

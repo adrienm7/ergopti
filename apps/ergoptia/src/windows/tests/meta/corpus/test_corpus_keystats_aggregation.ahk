@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; Validates the AHK keystats walker (KLW_WalkTypingEntry / KLW_WalkAppSwitch /
 ; KLW_WalkWindowSwitch / KLW_WalkSystemEvent) against the cross-driver contract
-; defined in _shared/tests/corpus/keystats/aggregation_vectors.json.
+; defined in common/tests/corpus/keystats/aggregation_vectors.json.
 ;
 ; Each vector is a batch of JSONL-style events replayed through the walker, then
 ; the resulting KLW.batch state is compared against the expected output.
@@ -28,7 +28,7 @@
 ; ===================================================
 
 _KlgAggCorpus_LoadCorpus() {
-	CorpusPath := A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\aggregation_vectors.json"
+	CorpusPath := A_ScriptDir . "\..\..\common\tests\corpus\keystats\aggregation_vectors.json"
 	if !FileExist(CorpusPath) {
 		return ""
 	}
@@ -591,12 +591,12 @@ Test("keystats walker: fallback buckets sample one instant (walker-timestamp-fal
 ; ===================================================
 ; ===================================================
 
-; Replays _shared/tests/corpus/keystats/correction_sequence_vectors.json, which
+; Replays common/tests/corpus/keystats/correction_sequence_vectors.json, which
 ; the macOS and Linux walkers replay too: every Backspace ends a bigram and a
 ; trigram and starts the sequences that follow it, so the three drivers keep
 ; one definition of the n-grams around a correction.
 _KlgAggCorpus_LoadCorrectionCorpus() {
-	CorpusPath := A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\correction_sequence_vectors.json"
+	CorpusPath := A_ScriptDir . "\..\..\common\tests\corpus\keystats\correction_sequence_vectors.json"
 	AssertTrue(FileExist(CorpusPath) != "", "the correction sequence corpus must exist at " . CorpusPath)
 	return JsonParse(FileRead(CorpusPath, "UTF-8"))
 }

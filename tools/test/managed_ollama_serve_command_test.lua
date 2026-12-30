@@ -2,9 +2,9 @@
 --- Exact production metadata-hint and command composition over injected ports.
 local root = assert(arg[1])
 local production = assert(arg[2])
-package.path = root .. "/apps/ergoptia/src/macos/?.lua;" .. root .. "/apps/ergoptia/src/_shared/?.lua;"
-	.. production .. "/apps/ergoptia/src/macos/?.lua;" .. production .. "/apps/ergoptia/src/_shared/?.lua;"
-	.. production .. "/apps/ergoptia/src/_shared/?/init.lua;" .. package.path
+package.path = root .. "/apps/ergoptia/src/macos/?.lua;" .. root .. "/apps/ergoptia/src/common/?.lua;"
+	.. production .. "/apps/ergoptia/src/macos/?.lua;" .. production .. "/apps/ergoptia/src/common/?.lua;"
+	.. production .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
 local APP = require("core.fs.engine.app_dirs").macos.folder_name
 local Json = require("core.text.engine.json")
@@ -44,9 +44,9 @@ local receipt_path = native:gsub("/ollama$", "/.ergopti-managed-runtime.json")
 local function seed()
 	files = {
 		[receipt_path] = Json.encode(receipt),
-		[driver .. "/../_shared/ai/data/managed_ollama_runtime.json"] = raw_contract,
-		[driver .. "/../_shared/ai/data/managed_ollama_release.json"] = raw_catalogue,
-		[driver .. "/../_shared/ai/data/managed_ollama_bootstrap.json"] = '{"maximum_metadata_bytes":1048576}',
+		[driver .. "/../common/ai/data/managed_ollama_runtime.json"] = raw_contract,
+		[driver .. "/../common/ai/data/managed_ollama_release.json"] = raw_catalogue,
+		[driver .. "/../common/ai/data/managed_ollama_bootstrap.json"] = '{"maximum_metadata_bytes":1048576}',
 		[driver .. "/ai/engine/network-retry.sh"] = "CURL_CONNECT_TIMEOUT_SEC=30\nCURL_STALL_SEC=60\nCURL_MAX_TIME_SEC=600\n",
 		[driver .. "/ai/engine/ollama/managed_ollama_serve.py"] = "bundled source owner; port fixture only",
 	}
@@ -81,10 +81,10 @@ package.loaded["ai.engine.api.network_env"] = {
 package.loaded["ai.engine.bootstrap.managed_native_python"] = { resolve = function() return python end }
 package.loaded["ai.adapters.python_interpreter"] = { resolve = function() return python end }
 -- The real app_dirs names the daily log. The real timing registry reads the
--- production _shared/ tree, which the hs.fs double cannot walk to, and logs its
+-- production common/ tree, which the hs.fs double cannot walk to, and logs its
 -- own load: bind it under a silent logger before the command module needs it.
 package.loaded["core.fs.engine.paths"] = { shared = function(relative)
-	return production .. "/apps/ergoptia/src/_shared/" .. relative
+	return production .. "/apps/ergoptia/src/common/" .. relative
 end }
 package.loaded["core.logger.engine.logger"] = setmetatable({}, { __index = function() return function() end end })
 require("core.timing.engine.timings")
@@ -92,7 +92,7 @@ package.loaded["ai.adapters.managed_ollama_hint"] = { get = function(directory)
 	local raw = files[receipt_path]
 	if not raw or #raw > 1048576 then return nil end
 	local ok, value = pcall(Json.decode, raw)
-	if not ok or not files[driver .. "/../_shared/ai/data/managed_ollama_release.json"]
+	if not ok or not files[driver .. "/../common/ai/data/managed_ollama_release.json"]
 		or not Hint.matches(contract, catalogue, value, "macos-arm64", cd, rd) then return nil end
 	local budgets = { admission = 30, idle = 60, retirement = 600 }
 	local raw_retry = files[driver .. "/ai/engine/network-retry.sh"]
@@ -156,7 +156,7 @@ case(function()
 	relay_contract = true
 end)
 case(function()
-	files[driver .. "/../_shared/ai/data/managed_ollama_release.json"] = nil
+	files[driver .. "/../common/ai/data/managed_ollama_release.json"] = nil
 	check(Binary.native_candidate(), nil)
 	local command, reason = Builder.build(native, "/private/logs/today.log", 11434)
 	check(command, nil); check(reason, "managed runtime selection is unavailable"); seed()

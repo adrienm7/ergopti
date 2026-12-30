@@ -122,7 +122,7 @@ local CANONICAL_HOTSTRINGS_MENU = {
 	-- walks ext_root for manifest.toml + hotstrings/*.toml and builder.lua renders
 	-- the section under this very header. The row was restricted out of a menu that
 	-- was already drawing it. Linux gained the same scan through
-	-- _shared/hotstrings/engine/extensions.lua; the manifest now says all three.
+	-- common/hotstrings/engine/extensions.lua; the manifest now says all three.
 	"list:hotstring_extensions",
 }
 

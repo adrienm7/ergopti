@@ -1,5 +1,5 @@
 ﻿; _generated/registry_limits.ahk
-; AUTO-GENERATED from _shared/core/timing/data/constants.toml.
+; AUTO-GENERATED from common/core/timing/data/constants.toml.
 ; DO NOT EDIT BY HAND — run `npm run codegen:registry-constants` to refresh.
 #Requires AutoHotkey v2.0
 

@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Karabiner Defaults — Shared-Path Resolution
 --- DESCRIPTION:
---- karabiner/defaults.lua reads _shared/tap_hold/data/defaults.toml at MODULE LOAD
+--- karabiner/defaults.lua reads common/tap_hold/data/defaults.toml at MODULE LOAD
 --- time, from the top level of its own body. It used to locate the file by a
 --- hand-rolled four-level parent walk from its own source path, while its
 --- sibling config.lua already asked infra.paths — the resolver that exists so
@@ -49,9 +49,9 @@ helpers.describe("karabiner/defaults: shared path resolution", function()
 		package.loaded["core.fs.engine.paths"] = {
 			shared = function(rel)
 				asked_for = rel
-				return "/probe/_shared/" .. tostring(rel)
+				return "/probe/common/" .. tostring(rel)
 			end,
-			shared_root = function() return "/probe/_shared" end,
+			shared_root = function() return "/probe/common" end,
 		}
 		local rollover_path, beside = nil, {}
 		local saved_catalog = package.loaded["tap_hold.engine.key_catalog"]
@@ -103,12 +103,12 @@ helpers.describe("karabiner/defaults: shared path resolution", function()
 		-- error text attached, which says more than "it crashed".
 		helpers.assert_eq(ok, true, "the resolved reader fixture must complete defaults initialization")
 		helpers.assert_eq(rollover_path, parsed_path, "both readers must use the same resolved defaults path")
-		helpers.assert_eq(beside, { "/probe/_shared/tap_hold/data/shared_file.toml", parsed_path },
+		helpers.assert_eq(beside, { "/probe/common/tap_hold/data/shared_file.toml", parsed_path },
 			"the tap-dance fields are read from the same resolved folder")
 		local ctx = ok and "" or (" — load raised: " .. tostring(err))
 		helpers.assert_eq("tap_hold/data/defaults.toml", asked_for,
 			"defaults.lua must ask core.fs.engine.paths for the shared-relative path, not walk up itself" .. ctx)
-		helpers.assert_eq("/probe/_shared/tap_hold/data/defaults.toml", parsed_path,
+		helpers.assert_eq("/probe/common/tap_hold/data/defaults.toml", parsed_path,
 			"the resolver's answer must be the path actually parsed — asking and then "
 				.. "ignoring it is the same bug with an extra call" .. ctx)
 	end)
@@ -140,8 +140,8 @@ helpers.describe("karabiner/defaults: shared path resolution", function()
 		package.loaded["keyboard.engine.runtime.defaults"] = nil
 
 		local ctx = ok and "" or (" — load raised: " .. tostring(err))
-		helpers.assert_true(parsed_path ~= nil and parsed_path:find("_shared/tap_hold/data/defaults.toml", 1, true) ~= nil,
-			"the walk-up fallback must still produce a _shared/tap_hold/data path, got: "
+		helpers.assert_true(parsed_path ~= nil and parsed_path:find("common/tap_hold/data/defaults.toml", 1, true) ~= nil,
+			"the walk-up fallback must still produce a common/tap_hold/data path, got: "
 				.. tostring(parsed_path) .. ctx)
 	end)
 

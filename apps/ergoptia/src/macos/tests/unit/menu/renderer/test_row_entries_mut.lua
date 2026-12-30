@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Menu Row Entries (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/lua/menu_renderer/row_entries_mut.lua under this driver's Lua:
+--- Replays common/tests/lua/menu_renderer/row_entries_mut.lua under this driver's Lua:
 --- the stable key of a row drawn once per entry.
 --- ==============================================================================
 

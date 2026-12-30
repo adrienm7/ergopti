@@ -12,7 +12,7 @@
  * back garbage instead of failing cleanly.
  *
  * ROOT CAUSE ENCODED:
- * The Lua codec (_shared/metrics/engine/privacy/text_crypto.lua) is the single source of
+ * The Lua codec (common/metrics/engine/privacy/text_crypto.lua) is the single source of
  * truth. The Windows driver re-implements the same constants in AutoHotkey
  * (keystats_text_cipher.ahk) because it uses CNG instead of openssl. Two copies
  * of a wire format is two places for it to drift; this gate pins the AHK copy to
@@ -42,7 +42,7 @@ function read(rel) {
 
 // ── The canonical values, parsed from the shared Lua codec ───────────────────
 
-const lua = read('_shared/metrics/engine/privacy/text_crypto.lua');
+const lua = read('common/metrics/engine/privacy/text_crypto.lua');
 
 /** Pulls `M.NAME = "value"` or `M.NAME = number` out of the Lua source. */
 function luaConst(src, name) {
@@ -149,7 +149,7 @@ for (const rel of [
 // shared Lua list is the source; the AutoHotkey mirror must seal the same fields
 // under the same flag, or one driver's journal keeps typed text in clear.
 
-const seal = read('_shared/metrics/engine/journal/seal.lua');
+const seal = read('common/metrics/engine/journal/seal.lua');
 const journal = read('windows/metrics/engine/journal/journal.ahk');
 if (seal && journal) {
 	// Which text fields each event type seals, as { type: 'field,field' }: both

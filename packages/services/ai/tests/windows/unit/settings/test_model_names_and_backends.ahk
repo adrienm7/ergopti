@@ -112,12 +112,12 @@ _LMNB_Brands() {
 Test("AI backends: each has its brand and emoji", _LMNB_Brands)
 
 _LMNB_BrokenBackends() {
-	Table := "_shared/ai/data/backends.json has no backends table.", Entry := "Backend 'x' has no brand or emoji in backends.json."
-	for Row in [["", "_shared/ai/data/backends.json is missing."], ["[]", Table], ["{}", Table], ['{"backends":[]}', Table],
+	Table := "common/ai/data/backends.json has no backends table.", Entry := "Backend 'x' has no brand or emoji in backends.json."
+	for Row in [["", "common/ai/data/backends.json is missing."], ["[]", Table], ["{}", Table], ['{"backends":[]}', Table],
 			['{"backends":{"x":5}}', Entry], ['{"backends":{"x":{"emoji":"E"}}}', Entry], ['{"backends":{"x":{"brand":"Ex"}}}', Entry],
 			['{"backends":{"x":{"brand":5,"emoji":"E"}}}', Entry], ['{"backends":{"x":{"brand":"Ex","emoji":5}}}', Entry]]
 		_LMNB_WithBackends(Row[1], Refused.Bind(Row[2]))
-	_LMNB_WithBackends("{}", () => _AAG_WithFn(FSRead, (Self, Path) => false, Refused.Bind("_shared/ai/data/backends.json could not be read.")))
+	_LMNB_WithBackends("{}", () => _AAG_WithFn(FSRead, (Self, Path) => false, Refused.Bind("common/ai/data/backends.json could not be read.")))
 	Refused(Reason) {
 		AssertEqual(Reason, _LNQF_Refusal(LLM_GetBackendBrands))
 	}

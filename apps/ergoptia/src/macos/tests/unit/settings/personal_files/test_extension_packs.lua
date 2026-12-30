@@ -55,20 +55,20 @@ end
 helpers.describe("Extension packs: discovery roots and scanning", function()
 	helpers.it("(layout-extension-macos) orders bundled, committed layout and user roots through their owners", function()
 		helpers.with_stub_scope({ "core.fs.engine.paths", "settings.engine.paths", "layouts.engine.registry.registry" }, function()
-			package.loaded["core.fs.engine.paths"] = { shared_root = function() return "/app/_shared" end }
+			package.loaded["core.fs.engine.paths"] = { shared_root = function() return "/app/common" end }
 			package.loaded["settings.engine.paths"] = { get_config_dir = function() return "/user/" end }
 			package.loaded["layouts.engine.registry.registry"] = {
 				extension_roots = function() return { "/installed/generation" } end,
 				shipped_extension_root = function() return { pack = "/app/layouts/registry/ergopti" } end,
 			}
-			helpers.assert_eq(Packs.roots(), { "/app/_shared/../extensions", "/installed/generation",
+			helpers.assert_eq(Packs.roots(), { "/app/common/../extensions", "/installed/generation",
 				{ pack = "/app/layouts/registry/ergopti" }, "/user/extensions" })
 		end)
 	end)
 
 	helpers.it("(layout-extension-macos) boots without installed layouts' packs when their record is unreadable", function()
 		helpers.with_stub_scope({ "core.fs.engine.paths", "settings.engine.paths", "layouts.engine.registry.registry" }, function()
-			package.loaded["core.fs.engine.paths"] = { shared_root = function() return "/app/_shared" end }
+			package.loaded["core.fs.engine.paths"] = { shared_root = function() return "/app/common" end }
 			package.loaded["settings.engine.paths"] = { get_config_dir = function() return "/user/" end }
 			package.loaded["layouts.engine.registry.registry"] = {
 				extension_roots = function() error("the installed-layouts record has schema version 99", 0) end,
@@ -76,7 +76,7 @@ helpers.describe("Extension packs: discovery roots and scanning", function()
 				shipped_extension_root = function() return nil end,
 			}
 			local errors, roots = capturing_errors(Packs.roots)
-			helpers.assert_eq(roots, { "/app/_shared/../extensions", "/user/extensions" },
+			helpers.assert_eq(roots, { "/app/common/../extensions", "/user/extensions" },
 				"a corrupt installed record costs its layouts' packs, never the bundled or user ones")
 			helpers.assert_eq(#errors, 1)
 			helpers.assert_true(errors[1]:find("schema version 99", 1, true) ~= nil, errors[1])

@@ -1,15 +1,15 @@
---- _shared/updater/engine/schedule.lua
+--- common/updater/engine/schedule.lua
 
 --- ==============================================================================
 --- MODULE: Automatic Update-Check Schedule (Shared Lua Port)
 --- DESCRIPTION:
 --- Decides when an automatic update check is due for the macOS and Linux
 --- drivers, from the wall clock, the persisted check record and the timing of
---- _shared/updater/data/defaults.json.
+--- common/updater/data/defaults.json.
 ---
 --- FEATURES & RATIONALE:
---- 1. Port of the canonical JavaScript (_shared/updater/data/schedule.js);
----    both replay _shared/updater/data/schedule_vectors.json with the AHK
+--- 1. Port of the canonical JavaScript (common/updater/data/schedule.js);
+---    both replay common/updater/data/schedule_vectors.json with the AHK
 ---    port, so the three drivers share one rule for catch-up after a power-off,
 ---    a clock moved back, failure backoff and jitter.
 --- 2. PURE Lua (LuaJIT and 5.4): no driver imports, no io, no clock, no timers.

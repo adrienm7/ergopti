@@ -7,7 +7,7 @@
  * The four physical rows a layout emulation types, each behind its own
  * [layout] switch (emulate_<row>): which keys each row holds, read from the
  * shared physical-key registry, and whether a row is emulated. The browser
- * twin of _shared/layouts/engine/layout/rows_policy.lua, which the drivers run.
+ * twin of common/layouts/engine/layout/rows_policy.lua, which the drivers run.
  *
  * FEATURES & RATIONALE:
  * 1. Same rule as the Lua owner: the alphanumeric keys with no
@@ -47,7 +47,7 @@ function isoPlace(key) {
 /**
  * The character keys of each emulated row, left to right.
  * @param {{keys: Record<string, object>}} registry - The decoded physical-key registry
- *   (_shared/layouts/data/keycodes/physical_keys.json, or its web projection).
+ *   (common/layouts/data/keycodes/physical_keys.json, or its web projection).
  * @returns {Record<string, string[]>} Row id -> KeyboardEvent codes.
  */
 export function rowKeys(registry) {

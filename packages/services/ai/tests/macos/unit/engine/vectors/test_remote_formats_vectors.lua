@@ -3,16 +3,16 @@
 --- ==============================================================================
 --- MODULE: Remote API Formats Corpus (shared Lua oracle)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/llm/remote_formats_vectors.json through the
+--- Replays common/tests/corpus/llm/remote_formats_vectors.json through the
 --- shared request and answer shapes of the "backboard" and "decisions" provider
---- formats (_shared/ai/engine/api/remote_formats.lua), which macOS and Linux use and
+--- formats (common/ai/engine/api/remote_formats.lua), which macOS and Linux use and
 --- the AutoHotkey port replays too.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
 local json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared/"
+local SHARED = helpers.driver_root() .. "/../common/"
 package.path = SHARED .. "?.lua;" .. SHARED .. "?/init.lua;" .. package.path
 
 local Formats = require("ai.engine.api.remote_formats")

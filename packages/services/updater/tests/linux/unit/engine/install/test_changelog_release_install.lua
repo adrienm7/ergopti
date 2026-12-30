@@ -56,7 +56,7 @@ local FEED = feed_xml({ "v0.0.0-dev.142", "v0.0.0-dev.141", "v0.0.0-dev.139" })
 
 --- The throwaway key and the signed record of the "archive" bundle the stubs serve.
 local function feed_vectors()
-	local handle = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/updater/feed_install_vectors.json", "rb"))
+	local handle = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/updater/feed_install_vectors.json", "rb"))
 	local raw = handle:read("*a")
 	handle:close()
 	return Json.decode(raw)
@@ -317,7 +317,7 @@ local function harness(opts)
 		-- at all for ""), enforcement as shipped: each case states its key, so
 		-- the maintainer's provisioned key changes no fixture verdict.
 		local policy = Json.decode(assert(io.open(helpers.driver_root()
-			.. "/../_shared/updater/data/asset_signing.json", "rb")):read("*a"))
+			.. "/../common/updater/data/asset_signing.json", "rb")):read("*a"))
 		policy.public_key_spki_base64 = opts.feed_key
 		manager._signature_gate = require("updater.engine.signature_gate").new({
 			verifier = require("updater.engine.asset_signature"),

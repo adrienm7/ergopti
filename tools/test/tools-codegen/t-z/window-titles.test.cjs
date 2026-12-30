@@ -343,7 +343,7 @@ test('a run writes the three composers, with a BOM on the AHK one only', (t) => 
 	const ahk = tree.read(generator.AHK_OUTPUT);
 	assert.ok(ahk.startsWith('\ufeff; _generated/window_titles.ahk'));
 	const lua = tree.read(generator.LUA_OUTPUT);
-	assert.ok(lua.startsWith('--- _shared/'));
+	assert.ok(lua.startsWith('--- common/'));
 	assert.ok(tree.read(generator.SWIFT_OUTPUT).startsWith('// Sources/'));
 	assert.deepEqual(
 		runLua(

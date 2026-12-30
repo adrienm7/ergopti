@@ -20,7 +20,7 @@ local OwnerContract = require("tests.lua.workflows.workflow_owner_contract")
 local WINDOW = "shortcuts.ui.menu.user_workflows"
 local FILE = "/cfg/workflows.json"
 
---- @param relative string A path under _shared/.
+--- @param relative string A path under common/.
 --- @return table
 local function shared_json(relative)
 	local handle = assert(io.open(helpers.shared(relative), "rb"))
