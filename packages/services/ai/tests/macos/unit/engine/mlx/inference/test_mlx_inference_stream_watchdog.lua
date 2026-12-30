@@ -154,6 +154,19 @@ helpers.describe("MLX stream idle expiry", function()
 	end)
 end)
 
+helpers.describe("MLX stream expiry whose exit could not be observed", function()
+	helpers.it("reports from the curl's own completion when its exit could not be observed", function()
+		World.inference(function(world)
+			local task = world.stream()
+			world.observe_outcomes = { "false" }
+			world.fire(world.timer(IDLE))
+			helpers.assert_eq({ task.terminations, world.failures }, { 1, 0 })
+			task.exit(15, "", "")
+			helpers.assert_eq({ world.failures, #world.successes }, { 1, 0 })
+		end)
+	end)
+end)
+
 helpers.describe("MLX stream expiry around its exit", function()
 	for _, outcome in ipairs({ "false", "throw" }) do
 		helpers.it("observes the exit again after an observation answering " .. outcome, function()
@@ -168,17 +181,6 @@ helpers.describe("MLX stream expiry around its exit", function()
 			end)
 		end)
 	end
-
-	helpers.it("reports from the curl's own completion when its exit could not be observed", function()
-		World.inference(function(world)
-			local task = world.stream()
-			world.observe_outcomes = { "false" }
-			world.fire(world.timer(IDLE))
-			helpers.assert_eq({ task.terminations, world.failures }, { 1, 0 })
-			task.exit(15, "", "")
-			helpers.assert_eq({ world.failures, #world.successes }, { 1, 0 })
-		end)
-	end)
 
 	helpers.it("stays silent for a superseded stream", function()
 		World.inference(function(world)
