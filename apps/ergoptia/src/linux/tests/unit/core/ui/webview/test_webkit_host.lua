@@ -1,6 +1,7 @@
 --- tests/unit/core/ui/webview/test_webkit_host.lua
 
 local helpers = require("tests.helpers")
+local CommonFolder = require("core.fs.engine.common_folder")
 local WH      = helpers.load_module("core.ui.ui.webkit_host")
 
 local EXPECTED_BRIDGES = {
@@ -179,7 +180,8 @@ helpers.describe("core.ui.ui.webkit_host", function()
 			reader.open_source = original
 			helpers.assert_true(ok)
 			helpers.assert_eq(result, "")
-			helpers.assert_eq(closes, 2)
+			local names = CommonFolder.PACKAGE == CommonFolder.CHECKOUT and 1 or 2
+			helpers.assert_eq(closes, 2 * names, "one probe one level up and one two levels up, for each name")
 		end)
 
     helpers.it("returns empty for nonexistent roots", function()

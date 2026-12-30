@@ -100,16 +100,17 @@ local canonical_decode = assert(rawget(TomlCodec, "decode_with_shapes"))
 ---
 --- A checkout keeps the driver beside the shared tree (<root>/linux/shortcuts/adapters,
 --- <root>/_shared); every package (.deb, .rpm, AppImage, Flatpak) ships the
---- shared tree inside the driver root (<root>/adapters, <root>/_shared).
---- Accepting only the first refused the native configuration ports in every
---- package: config.toml could not be read and the daemon died at startup.
+--- shared tree inside the driver root, where its folder may have another name: the
+--- name is read from where this module sits. Accepting one layout or one name
+--- refused config.toml in every package and the daemon died at startup.
 --- @param adapter_source string The adapter function's debug source.
 --- @param own_source string This module's debug source.
 --- @param folder string The driver folder in a checkout ("linux", "macos").
 --- @return boolean
 local function native_adapter_in_layout(adapter_source, own_source, folder)
+	local own_file = (SourceIdentity.normalize(own_source, source_directory) or ""):match("/([^/]+/settings/engine/migration/migrate%.lua)$")
 	for _, suffix in ipairs({ folder .. "/core/fs/adapters/file_system.lua", "core/fs/adapters/file_system.lua" }) do
-		local expected = source_sibling(adapter_source, suffix, "_shared/settings/engine/migration/migrate.lua", source_directory)
+		local expected = source_sibling(adapter_source, suffix, own_file, source_directory)
 		if source_same(own_source, expected, source_directory) then return true end
 	end
 	return false

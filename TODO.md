@@ -28,16 +28,13 @@ Do not start these again. Each leaves the list once it is on `dev`.
 - [ ] **The next push to `dev` (`batch-4`):** `ci-green-33` (order of a Linux statistics test),
       `keyboard-swap-bar-ends` (the ends of the phone bar swapped), `grammar-default` (grammar on by default in French
       and English), `mutation/integration-6`. (orchestrator)
-- [ ] **The restructuring, alone on `dev`** (branch `restructure-land`):
-  - [ ] parts 2 to 5 of `restructure-final`, whose blockers are in section 5 of
-        [restructure-final.md](docs/plans/restructure-final.md);
-  - [ ] **rename `_shared` to `common`** everywhere at once, the packages included. The Linux updaters already
-        installed look for `_shared/build_stamp.txt` in what they download: the 2.0.0 packages keep that one file at
-        its old place, and an update from each published version is proven on the real packages;
-  - [ ] `shared-core-study`: one source for defaults (`Shared.Defaults`), the skill `shared-first` and its gates, the
-        first Rust core;
-  - [ ] keep every restructuring script: one tool that moves or renames any folder, its keep rules as data, a test on
-        planted trees, a page in `tools/maintainer/` and a skill;
+- [ ] **The restructuring, second part** (the rename of `_shared` to `common`, the kept scripts and the shared-core study
+      landed first). What is left and why each move waited: section 6b of
+      [restructure-final.md](docs/plans/restructure-final.md).
+  - [ ] load the modules from their packages, put the packages in the bundles, then delete the mount copies one module at
+        a time, each proven on a real Windows and macOS build;
+  - [ ] the application's own `catalog/`, `module.json` and `package.json`;
+  - [ ] the drivers' tests beside their modules (about 8,900 files);
   - [ ] no repository path written in code: every path from `manifest/paths.json`, one reader per language (Swift,
         Java, Go and the workflows have none), the `repo-path-literals` count from 9,494 to 0, then a hard gate.
 - [ ] **Tests that fail now and then** (branch `unstable-tests-causes`), never loosened: nine Windows tests go red with
@@ -475,8 +472,9 @@ Plan: `docs/plans/shared-core.md` (branch `shared-core-study`), [hotstrings](doc
       with one small prototype each. Java and Swift stay as thin entries on the phones.
 - [ ] **Legacy Linux updater probes:** `tools/build/add-linux-legacy-update-probes.sh`, its call,
       `test-linux-legacy-update-probes.cjs` and the helpers of `tools/test/fixtures/linux-pre-move-ownership` let
-      v1.0.9 and older update themselves; the `common` folder of 2.0.0 needs a probe of the same kind for v1.0.10 to
-      v1.2.0. Remove both together once a release after 2.0.0 has been out for one full release cycle.
+      v1.0.9 and older update themselves. The Linux packages keep the folder name `_shared`, which the updaters of
+      v1.0.10 to v1.2.0 require; it becomes `common` there too, and the probes go, once a release after 2.0.0 has been
+      out for one full release cycle.
 - [ ] **Ergoptia rename, macOS:** retire the `ErgoptiPlus.app.*` aliases, switch the appcast to `Ergoptia.app.tar.xz`
       and drop `macos_former` once two stable releases after 1.2.0 are out and 2027-02-12 has passed; 2.0.0 keeps
       them.

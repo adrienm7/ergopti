@@ -211,7 +211,13 @@ assert.deepEqual(
 assert.equal(named(settings, 'clipSensitive').default, 60, 'a copied password stays for one hour');
 assert.equal(named(settings, 'clipPrivate').default, true, 'so does what a private window copies');
 assert.equal(named(settings, 'typedSecrets').default, 0, 'no typed password is kept at first');
-assert.match(source('Clips'), /getInt\("clipDays", MONTH\)/);
+assert.match(source('Clips'), /getInt\("clipDays", Shared\.Defaults\.CLIP_DAYS\)/);
+// The setting's default and the clipboard's usual days are two files today: they must agree.
+assert.equal(
+	named(settings, 'clipDays').default,
+	kept.usualDays,
+	'the setting keeps copies for the month the page says'
+);
 // Android 8.0 is API 26.
 assert.match(manifest, /android:minSdkVersion="26"/, 'the page says Android 8');
 

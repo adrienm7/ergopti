@@ -69,7 +69,9 @@ function discoverDrivers() {
 	return (
 		fs
 			.readdirSync(DRIVERS_ROOT, { withFileTypes: true })
+			// The shared tree is no driver, whatever its folder is named.
 			.filter((e) => e.isDirectory() && !e.name.startsWith('_'))
+			.filter((e) => path.join(DRIVERS_ROOT, e.name) !== shared())
 			// Joined to the folder just listed: appPath only knows the trees the
 			// path manifest names, so a new driver resolved beside the source tree.
 			.map((e) => ({ name: e.name, root: path.join(DRIVERS_ROOT, e.name) }))

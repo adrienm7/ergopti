@@ -1480,6 +1480,51 @@
 			"cmd": "node",
 			"args": ["tools/test/test-user-features-lists.cjs"],
 			"repro": "npm run test:user-features-lists"
+		},
+		{
+			"id": "phone-setting-defaults",
+			"ordinal": 1350,
+			"name": "every phone setting default lives once, in pages.json: Android reads Shared.Defaults and types no new copy",
+			"cmd": "node",
+			"args": ["tools/test/test-phone-setting-defaults.cjs"],
+			"repro": "npm run test:phone-setting-defaults",
+			"always": true
+		},
+		{
+			"id": "adapter-only-folders",
+			"ordinal": 1351,
+			"name": "a system's folder holds only its adapters: no new list, constant, text or regex there (ratchet)",
+			"cmd": "node",
+			"args": ["tools/test/test-adapter-only-folders.cjs"],
+			"repro": "npm run test:adapter-only-folders",
+			"always": true
+		},
+		{
+			"id": "cross-language-duplicates",
+			"ordinal": 1352,
+			"name": "no rule is written again in a second system's folder, whatever the language (ratchet)",
+			"cmd": "node",
+			"args": ["tools/test/test-cross-language-duplicates.cjs"],
+			"repro": "npm run test:cross-language-duplicates",
+			"always": true
+		},
+		{
+			"id": "phone-setting-ids",
+			"ordinal": 1353,
+			"name": "every setting a phone stores is declared in the shared pages, or marked local state (ratchet)",
+			"cmd": "node",
+			"args": ["tools/test/test-phone-setting-ids.cjs"],
+			"repro": "npm run test:phone-setting-ids",
+			"always": true
+		},
+		{
+			"id": "ergopti-core",
+			"ordinal": 1354,
+			"name": "the shared Rust core gives every result of its shared case files",
+			"cmd": "node",
+			"args": ["tools/test/test-ergopti-core.cjs"],
+			"repro": "npm run test:ergopti-core",
+			"requires": ["cargo"]
 		}
 	]
 }
