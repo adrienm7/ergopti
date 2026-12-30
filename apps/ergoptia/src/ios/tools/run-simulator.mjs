@@ -45,7 +45,7 @@ import { keepLines, pictures } from './keep-results.mjs';
 
 const lib = (file) => createRequire(import.meta.url)(repoPaths.abs('tools.lib', file));
 const { figuresOf, tableOf } = lib('ios-figures.cjs');
-const { lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
+const { earlyOf, lostOf, openingsOf, verdictOf } = lib('ios-openings.cjs');
 const { DEVICES, PARTS, readPart, shareOf, testsOf } = lib('ios-parts.cjs');
 const OUT = path.join(repoPaths.abs('ergoptia.ios'), 'out');
 const BUILD = path.join(OUT, 'build');
@@ -400,6 +400,8 @@ async function measureRelease(device) {
 	console.log(table);
 	summary(table);
 	if (fault) throw fault;
+	const early = earlyOf(opened);
+	if (early.length > 0) throw new Error(`read before the keys were drawn: ${early.join('; ')}`);
 }
 
 /** Keeps and gives what the app and its keyboard wrote in their log since a moment, in milliseconds. */

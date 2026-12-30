@@ -22,6 +22,16 @@ app, the files. What both phones or every system share is not written here
   the shared Rust core (`docs/plans/shared-core.md`), linked as a static
   library, and replays the shared case file; do not grow a Swift-only engine.
 
+## The keyboard is drawn first
+
+iOS shows its own keyboard, until the field is left, when ours takes about three
+seconds. Only what the first drawing shows is read before it, through
+`Carried.swift` in the core, and `OpeningTests` holds its time in a budget on
+Linux. The rest (hotstrings, emojis) goes in `readTheRest()` of
+`KeyboardViewController.swift`, and the release run on a simulator refuses it
+earlier. What does not change is kept for the next opening (`Kept`): iOS keeps
+the process. The log says how long each part took, « built in ».
+
 ## Every line and branch of the core is run by a test
 
 `npm run test:ios` measures `src/core/` and the word engine, and refuses a file

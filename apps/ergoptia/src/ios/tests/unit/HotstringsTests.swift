@@ -22,30 +22,6 @@ final class HotstringsTests: XCTestCase {
 		XCTAssertEqual(wrong.count, 0, wrong.prefix(8).joined(separator: "\n"))
 	}
 
-	/// They are read each time the keyboard opens, and iOS shows its own when ours is late: with patterns searched in every
-	/// field and a table read for every letter, they took three quarters of the time ours is ready in.
-	func testIsReadInLittleMoreThanItsText() throws {
-		let texts = try Fixtures.usualFamilies().map { try Fixtures.text("hotstrings/\($0).tsv") }
-		/// The shortest of a few times: another program may slow one down, and none makes it faster.
-		func shortest(_ act: () throws -> Void) rethrows -> Double {
-			try (0..<5).map { _ in
-				let started = ProcessInfo.processInfo.systemUptime
-				try act()
-				return ProcessInfo.processInfo.systemUptime - started
-			}.min()!
-		}
-		var letters = 0
-		let least = shortest {
-			for line in texts.flatMap({ $0.split(separator: "\n") }) {
-				for field in line.split(separator: "\t") { letters += String(field).unicodeScalars.count }
-			}
-		}
-		XCTAssertGreaterThan(letters, 0)
-		let taken = try shortest { try texts.forEach(Hotstrings().add(lines:)) }
-		print("hotstrings read in \(taken / least) times the time of their text")
-		XCTAssertLessThan(taken, least * 5)
-	}
-
 	/// The letters of ASCII change without the tables of Unicode, and as these say.
 	func testChangesPlainLettersAsUnicodeDoes() {
 		for value in UInt8(0)..<128 {

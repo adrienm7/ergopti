@@ -18,7 +18,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const YAML = require('yaml');
 const repoPaths = require('../../lib/repo-paths.cjs');
-const { lostOf, openingsOf, verdictOf } = require('../../lib/ios-openings.cjs');
+const { earlyOf, lostOf, openingsOf, verdictOf } = require('../../lib/ios-openings.cjs');
 const { added, tableOf } = require('../../coverage/phones/screens.cjs');
 const { PARTS, readPart, shareOf, testsOf } = require('../../lib/ios-parts.cjs');
 
@@ -58,6 +58,13 @@ function checkOpenings() {
 		`${at('43:00.000')}, shown after 0.3 s, it came`
 	]);
 	assert.equal(lostOf(openings).length, 4);
+	// The first one is as the run before wrote it: the emojis were read between the views and the drawing.
+	const emojis = '1908 emojis of 1923 read in 34 ms';
+	const hotstrings = 'read after the drawing in 9 ms: hotstrings 9';
+	const early = (...said) => earlyOf(said.map((text) => line('10:01.305', text)).join('\n'));
+	assert.deepEqual(early(start, 'built in 225 ms', emojis, ready, shown), [emojis]);
+	assert.deepEqual(early(start, hotstrings, ready), [hotstrings]);
+	assert.deepEqual(early(start, ready, shown, hotstrings, emojis, start, ready), []);
 	// Both programs write what is read above, and the package people receive writes nothing of the application.
 	const read = (...parts) =>
 		fs.readFileSync(repoPaths.abs('ergoptia.ios', 'src', ...parts), 'utf8');
