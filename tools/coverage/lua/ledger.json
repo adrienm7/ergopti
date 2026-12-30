@@ -10,7 +10,7 @@
 		},
 		"{ergoptia.linux}/ergopti_hotstrings.lua": {
 			"lines": 9,
-			"functions": 3
+			"functions": 0
 		},
 		"{ergoptia.linux}/hotstrings/ui/menu/hotstrings.lua": {
 			"lines": 2,
@@ -31,18 +31,6 @@
 		"{ergoptia.linux}/platform/input/keyboard_hook.lua": {
 			"lines": 4,
 			"functions": 1
-		},
-		"{ergoptia.linux}/tap_hold/ui/dance_rows.lua": {
-			"lines": 31,
-			"functions": 5
-		},
-		"{ergoptia.linux}/tap_hold/ui/home_row.lua": {
-			"lines": 0,
-			"functions": 1
-		},
-		"{ergoptia.linux}/tap_hold/ui/menu_tap_holds.lua": {
-			"lines": 1,
-			"functions": 0
 		},
 		"{ergoptia.macos}/ai/ui/menu/models/manager_mlx_download.lua": {
 			"lines": 12,
@@ -84,10 +72,6 @@
 			"lines": 0,
 			"functions": 1
 		},
-		"{ergoptia.macos}/init.lua": {
-			"lines": 1407,
-			"functions": 147
-		},
 		"{ergoptia.macos}/menu/ui/transactions/recoverable_file_moves.lua": {
 			"lines": 5,
 			"functions": 0
@@ -110,18 +94,6 @@
 		},
 		"{ergoptia.macos}/settings/engine/preferences/preferences.lua": {
 			"lines": 2,
-			"functions": 0
-		},
-		"{ergoptia.macos}/tap_hold/ui/menu_tap_holds.lua": {
-			"lines": 48,
-			"functions": 11
-		},
-		"{ergoptia.macos}/tap_hold/ui/menu_tap_keys.lua": {
-			"lines": 4,
-			"functions": 0
-		},
-		"{ergoptia.macos}/tap_hold/ui/tap_holds_status.lua": {
-			"lines": 3,
 			"functions": 0
 		},
 		"{ergoptia.shared}/core/network/engine/http_redirect.lua": {
@@ -168,14 +140,6 @@
 			"lines": 3,
 			"functions": 0
 		},
-		"{packages}/features/dictionary/src/common/engine/word_files.lua": {
-			"lines": 3,
-			"functions": 0
-		},
-		"{packages}/features/dictionary/src/common/engine/word_owner.lua": {
-			"lines": 76,
-			"functions": 16
-		},
 		"{packages}/features/dictionary/src/common/engine/words/context.lua": {
 			"lines": 1,
 			"functions": 1
@@ -204,25 +168,13 @@
 			"lines": 1,
 			"functions": 0
 		},
-		"{packages}/features/dictionary/src/common/engine/words/packed.lua": {
-			"lines": 12,
-			"functions": 1
-		},
 		"{packages}/features/dictionary/src/common/engine/words/suggest.lua": {
 			"lines": 11,
 			"functions": 1
 		},
 		"{packages}/features/dictionary/src/linux/engine/word_downloads.lua": {
-			"lines": 31,
-			"functions": 10
-		},
-		"{packages}/features/dictionary/src/macos/engine/dictionary_layer.lua": {
-			"lines": 5,
+			"lines": 0,
 			"functions": 1
-		},
-		"{packages}/features/dictionary/src/macos/engine/word_downloads.lua": {
-			"lines": 72,
-			"functions": 20
 		},
 		"{packages}/features/hotstrings/src/common/catalogue/common_autocorrection_migration.lua": {
 			"lines": 1,
@@ -294,7 +246,7 @@
 		},
 		"{packages}/features/keyboard/src/macos/engine/init.lua": {
 			"lines": 24,
-			"functions": 1
+			"functions": 0
 		},
 		"{packages}/features/keyboard/src/macos/engine/layers/script_chord_rules.lua": {
 			"lines": 1,
