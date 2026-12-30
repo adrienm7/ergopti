@@ -221,7 +221,7 @@ _TDS_WithBrowser(Body) {
 	UIA := {}
 	_HsTplBrowserProcesses()[Program] := true
 	Posted := []
-	UIASWState.handle := {}, UIASWState.worker_hwnd := 4242, UIASWState.pending := 0
+	UIASWState.handle := { terminateAsync: (*) => true }, UIASWState.worker_hwnd := 4242, UIASWState.pending := 0
 	UIASWState.post_fn := (Hwnd, Generation, Code) => (Posted.Push([Hwnd, Generation, Code]), true)
 	try _TDS_WithWindow("A web page", (Window) => Body.Call(Window, Posted))
 	finally {
@@ -232,6 +232,8 @@ _TDS_WithBrowser(Body) {
 		_HsTplBrowserProcesses().Delete(Program)
 		UIA := HadUia ? SavedUia : unset
 	}
+	; A worker the driver could not stop would forbid every later start in this process.
+	AssertEqual(0, UIASWState.cleanup_debt.Length, "the browser's worker is stopped for good")
 }
 
 _TDS_BrowserAddress() {
