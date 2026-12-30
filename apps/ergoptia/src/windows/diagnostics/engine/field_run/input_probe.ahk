@@ -780,7 +780,7 @@ InputProbe_RunSendComparison(Reps := 0) {
 		try LoggerStart(INPUT_PROBE_TAG, "Send comparison started ({1} repetition(s) per scenario).", Reps)
 		Target := _IP_OpenTarget()
 		if !Target {
-			Result["reason"] := "foreground"
+			Result["reason"] := A_IsSuspended ? "paused" : "foreground"
 			try LoggerWarn(INPUT_PROBE_TAG, "Send comparison aborted: the check window could not take the focus.")
 			return Result
 		}
