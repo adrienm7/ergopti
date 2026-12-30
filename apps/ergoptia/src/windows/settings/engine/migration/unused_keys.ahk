@@ -45,8 +45,10 @@ global CONFIG_UNUSED_KEYS_DISPLAY_LIMIT := 30
 _ConfigUnusedKeysRetiredSection(Section) {
 	if Section == ""
 		return false
-	Parts := TOML_ParseKeyPath(Section, true)
-	return Parts.Length > 0 && Parts[1] == "ahk"
+	; The flat reader also gives a line of a multiline string in brackets as a
+	; section: text that is no key path is not retired either.
+	Parts := TomlConfigSectionParts(Section)
+	return Parts is Array && Parts[1] == "ahk"
 }
 
 ; A privately emitted root preview owns only its exact native record and source.
@@ -164,7 +166,7 @@ ConfigUnusedKeysFind(FilePath, SchemaTree := unset) {
 		if !Retired && TomlConfigSectionSkipKind(SectionPath) != ""
 			continue
 		if Retired {
-			Actual := _TOML_DocumentLookup(Document, TOML_ParseKeyPath(SectionPath, true))
+			Actual := _TOML_DocumentLookup(Document, TomlConfigSectionParts(SectionPath))
 			if !Actual["found"] || !(Actual["value"] is Map)
 				return Map("status", "unsupported", "keys", [])
 			if Entries.Count == 0 {

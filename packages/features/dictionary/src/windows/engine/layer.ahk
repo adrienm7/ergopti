@@ -63,7 +63,7 @@ global DICTIONARY_HELD_END_KEYS := "`r`n`t"
 DictionaryLayer_Init(DataDir := "") {
 	global _DictionaryLayer, _SharedDir
 	if IsObject(_DictionaryLayer)
-		throw Error("The dictionary layer is already initialised.")
+		throw Error("The dictionary layer is already initialized.")
 	if DataDir == ""
 		DataDir := _SharedDir . "\dictionary\data"
 	Layer := {
@@ -78,7 +78,7 @@ DictionaryLayer_Init(DataDir := "") {
 		SurfaceFn: TooltipSurfaceTokenIsCurrent
 	}
 	_DictionaryLayer := Layer
-	LoggerInfo("Dictionary", "Dictionary layer initialised: {1} language(s) available ({2}).",
+	LoggerInfo("Dictionary", "Dictionary layer initialized: {1} language(s) available ({2}).",
 		Layer.Available.Length, _DictionaryLayer_Join(Layer.Available))
 }
 
@@ -226,7 +226,7 @@ _DictionaryLayer_NeededLanguages(Layer) {
 _DictionaryLayer_Require() {
 	global _DictionaryLayer
 	if !IsObject(_DictionaryLayer)
-		throw Error("The dictionary layer is not initialised.")
+		throw Error("The dictionary layer is not initialized.")
 	return _DictionaryLayer
 }
 
@@ -281,7 +281,6 @@ _DictionaryLayer_ForegroundApp() {
 ; and whether the buffer saw where it starts.
 _DictionaryLayer_TrailingWord(Buffer, &StartKnown) {
 	global HSE_StartIsWordBoundary
-	StartKnown := false
 	Boundaries := _HSE_WordBoundarySet()
 	Position := StrLen(Buffer)
 	while Position > 0 {
@@ -361,8 +360,7 @@ DictionaryLayer_CorrectionSpec(Char) {
 	Result := Dictionary_Correct(Layer.Engine, Word, Active, &Reason)
 	HotPath_LogIfSlow("Dictionary.Correct", Started, "letters=" . StrLen(Word))
 	if !IsObject(Result) {
-		if LoggerIsDebugEnabled()
-			LoggerDebug("Dictionary", "No correction for a {1}-letter word: {2}.", StrLen(Word), Reason)
+		LoggerDebug("Dictionary", "No correction for a {1}-letter word: {2}.", StrLen(Word), Reason)
 		return ""
 	}
 	LoggerDebug("Dictionary", "Correction ({1}, {2}) of a {3}-letter word.", Result.Kind, Result.Language, StrLen(Word))

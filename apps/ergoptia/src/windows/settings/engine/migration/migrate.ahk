@@ -973,12 +973,13 @@ _ConfigMigrateStampCandidate(Source, Version, Scan) {
 	Offset := 1
 	Depth := 0
 	Quote := ""
-	Escaped := false
 	loop parse, TOML_LoneReturnsAsLineFeeds(Text), "`n" {
 		Row := A_LoopField
 		Line := Trim(Row, " `t`r")
-		if Depth > 0 {
-			Depth := _TOML_ArrayScanFragment(TOML_StripInlineComment(Line), Depth, &Quote, &Escaped)
+		; The scan of the records tells what a value holds: a bracket in a comment
+		; or a quoted key opens nothing.
+		if Depth > 0 || Quote != "" {
+			_ConfigMigrateRecordAdvance(Row, &Depth, &Quote)
 		} else if SubStr(Line, 1, 1) == "[" {
 			Header := TOML_StripInlineComment(Line)
 			Section := Trim(RegExReplace(Header, "^\[+|\]+$", ""))
@@ -989,12 +990,8 @@ _ConfigMigrateStampCandidate(Source, Version, Scan) {
 				throw Error("The migration metadata stamp cannot be located.")
 			Start := Offset + ValueMatch.Pos(2) - 1
 			return Bom . SubStr(Text, 1, Start - 1) . Version . SubStr(Text, Start + ValueMatch.Len(2))
-		} else {
-			Eq := InStr(Line, "=")
-			Value := Eq ? TOML_StripInlineComment(Trim(SubStr(Line, Eq + 1))) : ""
-			if SubStr(Value, 1, 1) == "["
-				Depth := _TOML_ArrayScanFragment(Value, 0, &Quote, &Escaped)
-		}
+		} else
+			_ConfigMigrateRecordAdvance(Row, &Depth, &Quote)
 		Offset += StrLen(Row) + 1
 	}
 	Stamp := "schema_version = " . Version . Eol

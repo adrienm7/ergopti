@@ -135,8 +135,6 @@ _I18nParseTSV(Content, MagicKey, Status := unset) {
 	ExpectedCount := -1
 	Loop Parse Content, "`n", "`r" {
 		line := A_LoopField
-		if (line == "")
-			continue
 		p := InStr(line, "`t")
 		if (!p && InStr(line, _I18N_TSV_SENTINEL, true) == 1) {
 			RawCount := SubStr(line, StrLen(_I18N_TSV_SENTINEL) + 1)
@@ -346,7 +344,8 @@ I18nActiveCacheCanReuse() {
 	Hash := _I18nSourceHash(Identity.Path)
 	if StrLen(Hash) != 64 || Hash != Identity.Hash
 		return false
-	if Identity.MagicKey != MagicKey {
+	; By its exact case: « ★ (j) » and « ★ (J) » are two displays.
+	if Identity.MagicKey !== MagicKey {
 		for Key, Template in Identity.Templates
 			_I18nCache[Key] := MagicKeyShownText(Template, MagicKey, Key)
 		Identity.MagicKey := MagicKey

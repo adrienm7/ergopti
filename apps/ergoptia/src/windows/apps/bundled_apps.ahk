@@ -240,7 +240,7 @@ AppCloner_Run(Ports) {
 			Arguments := [Link["arguments"]]
 		Icon := Link["icon"]
 	}
-	if Program == "" || !RegExMatch(Program, "i)\.exe$") {
+	if !RegExMatch(Program, "i)\.exe$") {
 		Ports["message"].Call("error", AppText("apps.cloner.title_error"), AppText("apps.cloner.err_source_unreadable"))
 		return "failed"
 	}

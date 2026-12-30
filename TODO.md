@@ -496,6 +496,8 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         Once repaired, judge `migrate.lua` again: two of its tests use these texts.
   - [ ] **A kill of the AutoHotkey batch can be false:** the run without the mutant leaves a remembered value the mutant then
         finds (`wall_clock.ahk`, `CachedSecondKey := SecondKey`). Repair `ahk-batch.cjs`, judge those kills again.
+  - [ ] **Settings, macOS and Linux:** `migrate.lua` drops the comment beside `schema_version` when it stamps the version.
+  - [ ] **A test that goes red under load:** `test_encryptor_gaps.ahk`, « each failure says what happened »; find the cause.
   - [ ] **`logger.ahk`:** a repeat streak opened between the clock reading and the closing of the due streaks closes at once.
   - [ ] **Metrics, macOS and the shared `purge_schema.sql`:** a purge row whose `utc` is a text but no time is compared as it is,
         and a letter could erase everything (read in the code). Ignore such a row, as Windows does since c0792f900c.

@@ -126,10 +126,8 @@ _I18nDetectSystemLocale(LocaleProbe := 0) {
 ; is already available in Cache. Safe to call multiple times — subsequent calls
 ; are ignored if the locale has not changed.
 I18nInit(Cache, LocaleProbe := 0) {
-	global _I18nLocale, _I18nCacheLoaded, _I18nFlagExistsCache, _I18nConfiguredLocale, _I18nFallbacksWarmed
+	global _I18nLocale, _I18nCacheLoaded, _I18nFallbacksWarmed, _I18nFlagExistsCache, _I18nConfiguredLocale
 	_I18nConfiguredLocale := ""
-	; Which fallbacks a language needs changes with it. Those loaded already are kept.
-	_I18nFallbacksWarmed := false
 
 	if !IsSet(_I18nFlagExistsCache) || !(_I18nFlagExistsCache is Map)
 		_I18nFlagExistsCache := Map()
@@ -163,6 +161,9 @@ I18nInit(Cache, LocaleProbe := 0) {
 		; language rather than always French.
 		_I18nLocale := _I18nDetectSystemLocale(LocaleProbe)
 	}
+	; Which fallbacks a miss needs depends on the active locale: one settled for
+	; the default language, before the configuration was read, proves nothing here.
+	_I18nFallbacksWarmed := false
 	if I18nActiveCacheCanReuse() {
 		try LoggerInfo("i18n", "Active locale '{1}' cache retained after configuration initialization.", _I18nLocale)
 	} else {

@@ -606,13 +606,15 @@ LegacyFolderFormerNames() {
 ; AppData. Resolved from the APPDATA variable so a test's private profile
 ; never reaches the real Start Menu; a Start Menu redirected out of AppData is
 ; used only for the real profile.
+; @param Programs {String} Where Windows keeps the Start Menu.
+; @param AppData {String} Where Windows keeps the roaming AppData.
 ; @returns {String} The folder, or "" when it lies outside the profile.
-LegacyFolderProgramsDir() {
+LegacyFolderProgramsDir(Programs := A_Programs, AppData := A_AppData) {
 		Roaming := RTrim(AppFoldersBase("APPDATA"), "\")
-		Real := RTrim(A_AppData, "\")
-		if (SubStr(A_Programs, 1, StrLen(Real) + 1) = Real . "\")
-				return Roaming . SubStr(A_Programs, StrLen(Real) + 1)
-		return (Roaming = Real) ? A_Programs : ""
+		Real := RTrim(AppData, "\")
+		if (SubStr(Programs, 1, StrLen(Real) + 1) = Real . "\")
+				return Roaming . SubStr(Programs, StrLen(Real) + 1)
+		return (Roaming = Real) ? Programs : ""
 }
 
 ; Reads every field of one shortcut, as FileCreateShortcut writes them back.
@@ -875,10 +877,11 @@ LegacyFolderMigrationRun(PathsFile) {
 		; A transition an old build left beside its paths.toml is settled in
 		; place before anything moves: its journal names the old locator and
 		; folders, and once paths.toml left, boot recovery would only look beside
-		; the new one. Quarantine throws, as it does at boot.
+		; the new one. A build that died while it first wrote paths.toml left the
+		; journal alone. Quarantine throws, as it does at boot.
 		for Name in Names {
 				for OldPaths in [LocalAppData . "\" . Name . "\" . PathsName, RoamingBase . "\" . Name . "\" . PathsName] {
-						if (FileExist(OldPaths) != "")
+						if (FileExist(OldPaths) != "" || FileExist(ConfigTransitionWalPath(OldPaths)) != "")
 								ConfigTransitionRecoverAtBootOrThrow(OldPaths)
 				}
 		}
