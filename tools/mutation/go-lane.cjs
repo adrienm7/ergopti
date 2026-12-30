@@ -153,8 +153,7 @@ class GoLane {
 		this.base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-go-mutation-'));
 		Object.assign(this, { root, accepts: tests, tests: new Map(), packages: new Map() });
 		// A run that is interrupted ends without closing its lanes.
-		// Read by run.cjs: a kept kill of an earlier tool was not.
-		this.confirms = true;
+		// Read by run.cjs too: a kept kill of an earlier tool was not confirmed.
 		this.confirmations = new Confirmations();
 		// A folder that resists must not hide why the lane closes.
 		this.end = () => removeOrTell(this.base, 'The files of the Go lane');
