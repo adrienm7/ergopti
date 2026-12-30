@@ -124,6 +124,8 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [x] **product-names part 1** d7940437d9: rules repaired (0 unclassified), command `rename-app-names.cjs` by step, 12,228 places to rename; part 2 after `no-repo-paths`.
 - [ ] **Questions for the maintainer, names (advice first):** (1) the names gate counts « Ergoptia » but not « Ergopti »: count again in the renaming commits / count both names first / do not rename; (2) internal variables of tests and builds ERGOPTI_ to ERGOPTIA_: yes / no; (3) macOS launcher: later on a Mac / keep; (4) titles of releases: keep « Ergopti 1.2.3 » / « Ergoptia 1.2.3 »; (5) compiled Windows programs: new name at the next build / keep; (6) screenshots of the user: keep « ergopti_… » / « ergoptia_… ».
 - [ ] **`batch-5` rounds 2 and 3 in one push**, expected 07:55; **computers-joined** d27b4b5a68 in its hook, expected 07:35 (ratchet 142 to 78, by owner); **windows-repairs** cure on dev locally, push after its records; **coverage-windows** 98.21 %; **coverage-js-python** 95.80 % (not pushed).
+- [x] **american-english part 1** 8ae870cc25 (codemod, 9,127 British forms to 0 in rehearsal); part 2 last of all. Decided by me: comments and documents by area then one commit; names held by data files stay.
+- [x] **coverage-windows** c1624cd25a pushed (98.23 %, floor by file, scheduled job).
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
