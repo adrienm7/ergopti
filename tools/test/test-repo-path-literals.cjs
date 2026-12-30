@@ -88,6 +88,8 @@ function selfTest() {
 	assert.deepEqual(count(test('zz.cjs'), `// ${test('zz.cjs')}\n`), {});
 	assert.deepEqual(count(test('zz.cjs'), `// ${test('other.cjs')}\n`), { slash: 1 });
 	assert.deepEqual(count(test('zz.cjs'), `'use strict';\n// ${test('zz.cjs')}\n`), { slash: 1 });
+	// The header of a Lua file is a documentation comment.
+	assert.deepEqual(count(test('zz.lua'), `--- ${test('zz.lua')}\n`), {});
 	// A stylesheet's header is a block comment.
 	assert.deepEqual(count(test('zz.css'), `/* ${test('zz.css')} */\n`), {});
 	assert.deepEqual(count(test('zz.css'), `/* ${test('other.css')} */\n`), { slash: 1 });

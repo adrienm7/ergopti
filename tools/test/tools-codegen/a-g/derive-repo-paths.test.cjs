@@ -17,45 +17,13 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const repoPaths = require('#paths');
 
-const lib = (name) => require(repoPaths.abs('tools.lib', 'path-literals', name));
-const { makeFinder, manifestValues, tally } = lib('hits.cjs');
+const { GITHUB, IDS, lib, run } = require('../helpers/path-codemod-fixture.cjs');
 const { regionsOf } = lib('lexer.cjs');
-const { rewrite } = lib('rewrite.cjs');
-const { DECLARED, withoutHistory } = lib('history.cjs');
-const { exemptFiles, find: findHere } = lib('scope.cjs');
-const { globToRegExp, scannedFiles } = require('../../../lib/quality/literal-ratchet.cjs');
-const fs = require('node:fs');
-const path = require('node:path');
 const { languageOf, specifierOf } = require(
 	repoPaths.abs('tools.maintainer', 'derive-repo-paths.cjs')
 );
 
-const GITHUB = repoPaths.rel('github');
 const WORKFLOW = `${GITHUB}/workflows/a.yml`;
-const IDS = {
-	tools: 'kit',
-	'tools.test': 'kit/test',
-	'tools.lib': 'kit/lib',
-	app: 'prog/app',
-	'app.mac': 'prog/app/mac',
-	github: GITHUB
-};
-const FORMER = { app: ['old/app'] };
-const ROOTS = ['kit', 'prog/app', GITHUB];
-const find = makeFinder(manifestValues({ former: FORMER }, IDS), ROOTS, [], { rooted: true });
-const specifier = () => '#paths';
-const isExpanded = (rel) => rel.startsWith('kit/read/');
-
-/** Rewrites a text and checks what every rewrite owes. */
-function run(rel, text, specifierFor = specifier) {
-	const repository = { find, ids: IDS, isExpanded, specifierOf: specifierFor };
-	const first = rewrite(rel, text, repository);
-	const second = rewrite(rel, first.text, repository);
-	assert.equal(second.text, first.text, 'a second run changes nothing');
-	assert.equal(second.done, 0);
-	assert.equal(second.left.length, first.left.length);
-	return { ...first, reasons: first.left.map(({ reason }) => reason) };
-}
 
 /** The text after the import the codemod adds. */
 const body = (text) => text.split('\n').at(-1);
@@ -254,13 +222,6 @@ for (const [rel, before, after] of [
 		assert.equal(run(rel, before).text, after);
 	});
 
-test('a script without its reader, and a module path being built, are left', () => {
-	assert.match(run('kit/a.sh', 'cat kit/test/x').reasons[0], /does not load its path reader/);
-	assert.match(run('kit/a.ps1', "F 'kit/test/x'").reasons[0], /does not load its path reader/);
-	const early = 'package.path = r .. "/prog/app/?.lua;" .. package.path';
-	assert.match(run('prog/app/tests/a.lua', early).reasons[0], /does not load its path reader/);
-});
-
 test('a comment names the id, or this file, in every language', () => {
 	for (const [rel, open, close = ''] of [
 		['kit/b.cjs', '// '],
@@ -293,21 +254,6 @@ test('a comment a program reads, and data, are left', () => {
 		/a program reads/
 	);
 	assert.match(run('kit/a.json', '{ "a": "kit/test/x" }').reasons[0], /its reader must expand/);
-});
-
-test('data takes the ids once its reader expands them', () => {
-	const data = '{\n "a": "kit/test/x",\n "b": "run kit/test/x",\n "_why": "see kit/test/x"\n}';
-	const read = run('kit/read/a.json', data);
-	assert.equal(
-		read.text,
-		'{\n "a": "{tools.test}/x",\n "b": "run {tools.test}/x",\n "_why": "see {tools.test}/x"\n}'
-	);
-	assert.deepEqual(read.reasons, []);
-	const unread = run('kit/a.json', data);
-	assert.ok(unread.text.includes('"a": "kit/test/x"'));
-	assert.ok(unread.text.includes('"_why": "see {tools.test}/x"'));
-	assert.equal(run('kit/read/a.toml', 'a = "kit/test/x"').text, 'a = "{tools.test}/x"');
-	assert.match(run('kit/read/b.json', '{ "a": "old/app/x" }').reasons[0], /former path/);
 });
 
 // ==============================
@@ -373,16 +319,6 @@ test('a composite action reads the paths before its first use', () => {
 // ==============================
 // ==============================
 
-test('a rooted path is found where it is asked for, and not in an address', () => {
-	const unrooted = makeFinder(Object.values(IDS), ROOTS, []);
-	const text = '"$ROOT/kit/test/x" `${P_TOOLS}/kit/x` https://zz.org/prog/app/x';
-	assert.deepEqual(tally(unrooted('kit/a.sh', text)), {});
-	assert.deepEqual(tally(find('kit/a.sh', text)), { rooted: 1 });
-	assert.deepEqual(tally(findHere('a.sh', `f "$ROOT/${repoPaths.rel('tools.test')}/x"`)), {
-		rooted: 1
-	});
-});
-
 test('a Windows spelling names its deepest folder, at the end of the text too', () => {
 	const load = "Import-Module (Join-Path $PSScriptRoot 'RepoPaths.psm1')\n";
 	const { text } = run(
@@ -393,76 +329,6 @@ test('a Windows spelling names its deepest folder, at the end of the text too', 
 		text,
 		`${load}f (Get-RepoRel -Id 'tools.test' -Child 'y') (Get-RepoRel -Id 'app.mac') (Get-RepoRel -Id 'app.mac' -Child 'x')`
 	);
-});
-
-test('a shell or PowerShell tool gets the reader at the start of its work, once', () => {
-	const load =
-		'# shellcheck source=/dev/null\n. "$(dirname "${BASH_SOURCE[0]}")/../lib/_generated/paths.env"\n';
-	const shell = (rest) => `#!/usr/bin/env bash\nset -eu\n${rest}`;
-	const { text, left } = run(
-		'kit/run/a.sh',
-		shell('f "$R/kit/test/x"\n. "$R/kit/lib/_generated/paths.env"\ng\n')
-	);
-	assert.equal(text, shell(`${load}f "$R/\${P_TOOLS_TEST}/x"\ng\n`));
-	assert.deepEqual(left, []);
-	const power = "param($A)\n$ErrorActionPreference = 'Stop'\n";
-	assert.equal(
-		run('kit/a.ps1', `${power}f 'kit/test/x'\n`).text,
-		`${power}Import-Module (Join-Path $PSScriptRoot 'lib/RepoPaths.psm1')\nf (Get-RepoRel -Id 'tools.test' -Child 'x')\n`
-	);
-	for (const [rel, source] of [
-		['prog/app/a.sh', shell('f kit/test/x\n')],
-		['kit/a.sh', '#!/bin/sh\nset -eu\nf kit/test/x\n']
-	])
-		assert.match(run(rel, source).reasons[0], /does not load its path reader/);
-	const followed = '# shellcheck source=kit/test/x.sh\n';
-	assert.equal(run('kit/a.sh', followed).text, '# shellcheck source=/dev/null\n');
-});
-
-test('a reader of data expands the ids that start a text or a key, and nothing else', () => {
-	const tools = repoPaths.rel('tools');
-	const data = {
-		'{tools}/a': ['{tools}', '^a{2}$', 'see {tools}/b', 'a {word}', '{2}', 3, null, { b: true }]
-	};
-	assert.deepEqual(repoPaths.expandData(data), {
-		[`${tools}/a`]: [tools, '^a{2}$', `see ${tools}/b`, 'a {word}', '{2}', 3, null, { b: true }]
-	});
-	assert.throws(() => repoPaths.expandData(['{no.such.id}/a']), /unknown path id "no\.such\.id"/);
-});
-
-test('a path marked as history is no hit, by its line or by its block', () => {
-	const kept = [
-		"f('kit/test/x'); // move-folder: history",
-		'# move-folder: history-begin\nkit/test/x\n# move-folder: history-end'
-	];
-	for (const text of kept) assert.equal(withoutHistory('kit/a.cjs', text).trim(), '');
-	const [marked] = kept;
-	assert.equal(
-		withoutHistory('kit/a.cjs', `${marked}\nkit/y`),
-		`${' '.repeat(marked.length)}\nkit/y`
-	);
-	assert.equal(withoutHistory('kit/a.cjs', 'kit/x'), 'kit/x');
-});
-
-test('every declared history still hides a path, and only in its own field', () => {
-	const files = scannedFiles({ exemptGlobs: [], exemptFiles: exemptFiles() });
-	const bare = (rel, text) => findHere(`${rel}.undeclared`, text).length;
-	for (const { files: glob, field, why } of DECLARED) {
-		assert.ok(why.length > 20, glob);
-		const matching = files.filter((file) => globToRegExp(repoPaths.expand(glob)).test(file));
-		const texts = matching.map((file) => [
-			file,
-			fs.readFileSync(path.join(repoPaths.REPO_ROOT, file), 'utf8')
-		]);
-		assert.ok(
-			texts.some(([file, text]) => bare(file, text) > findHere(file, text).length),
-			`${glob} hides no path: remove its declaration`
-		);
-		if (!field) continue;
-		const [[file]] = texts;
-		const other = `"zz": "${repoPaths.rel('tools.test')}/x"`;
-		assert.equal(findHere(file, other).length, 1, `${glob} keeps the rule for its other fields`);
-	}
 });
 
 test('regions cover a text, and an expression keeps its own quotes', () => {

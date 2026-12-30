@@ -24,6 +24,7 @@ const OUT = {
 	python: 'kit/lib/_generated/repo_paths.py',
 	shell: 'kit/lib/_generated/paths.env',
 	lua: 'app/shared/core/text/engine/repo_paths.lua',
+	lua_root: 'manifest/_generated/paths.lua',
 	ahk: 'app/win/_generated/repo_paths.ahk',
 	docs: 'notes/tooling/repo-paths.md'
 };
@@ -167,7 +168,13 @@ test('the Lua table holds the manifest, the ids and the products', (t) => {
 		...rows(IDS),
 		...rows(NAMES)
 	]);
-	assert.match(box.read(OUT.lua), /^--- shared\/core\/text\/engine\/repo_paths\.lua\n/);
+	const shared = '--- shared/core/text/engine/repo_paths.lua\n';
+	assert.ok(box.read(OUT.lua).startsWith(shared));
+	assert.equal(
+		box.read(OUT.lua_root),
+		box.read(OUT.lua).replace(shared, '--- manifest/_generated/paths.lua\n'),
+		'a script that knows only the root reads the same tables'
+	);
 });
 
 test('the AutoHotkey class starts with a BOM and lists both maps', (t) => {

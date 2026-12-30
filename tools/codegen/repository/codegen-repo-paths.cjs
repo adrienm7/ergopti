@@ -39,6 +39,9 @@ const OUTPUTS = {
 	python: paths.rel('tools.lib', '_generated', 'repo_paths.py'),
 	shell: paths.rel('tools.lib', '_generated', 'paths.env'),
 	lua: path.posix.join(LUA_SHARED, ...LUA_IN_SHARED),
+	// Beside the manifest, for a script that knows only the root of a checkout:
+	// it cannot require the shared module before it has these paths.
+	lua_root: path.posix.join(path.posix.dirname(paths.MANIFEST_REL), '_generated', 'paths.lua'),
 	ahk: paths.rel('ergoptia.windows', '_generated', 'repo_paths.ahk'),
 	docs: paths.rel('docs.tooling', 'repo-paths.md')
 };
@@ -142,12 +145,12 @@ function renderShell(ids, names) {
 	return `${lines.join('\n')}\n`;
 }
 
-function renderLua(ids, names) {
+function renderLua(header, ids, names) {
 	const rows = (table) =>
 		Object.entries(table)
 			.map(([k, v]) => `\t\t[${quote(k)}] = ${quote(v)},`)
 			.join('\n');
-	return `--- ${path.posix.join(path.posix.basename(LUA_SHARED), ...LUA_IN_SHARED)}
+	return `--- ${header}
 --- AUTO-GENERATED from ${BANNER_SOURCE}.
 --- DO NOT EDIT BY HAND — ${REFRESH}
 
@@ -251,7 +254,9 @@ function main() {
 	const names = productFields();
 	writeIfChanged(OUTPUTS.python, renderPython(ids, names));
 	writeIfChanged(OUTPUTS.shell, renderShell(ids, names));
-	writeIfChanged(OUTPUTS.lua, renderLua(ids, names));
+	const inShared = path.posix.join(path.posix.basename(LUA_SHARED), ...LUA_IN_SHARED);
+	writeIfChanged(OUTPUTS.lua, renderLua(inShared, ids, names));
+	writeIfChanged(OUTPUTS.lua_root, renderLua(OUTPUTS.lua_root, ids, names));
 	writeIfChanged(OUTPUTS.ahk, renderAhk(ids, names));
 
 	const docsFile = path.join(paths.REPO_ROOT, OUTPUTS.docs);

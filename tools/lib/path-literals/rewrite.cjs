@@ -29,7 +29,7 @@ const python = require('./python.cjs');
 const workflow = require('./workflow.cjs');
 const { BY_EXTENSION, STRING_READERS } = require('./languages.cjs');
 const { regionsOf } = require('./lexer.cjs');
-const { withLoader } = require('./loader.cjs');
+const { withLoader, withLuaTable } = require('./loader.cjs');
 
 /**
  * What the rewriter knows of the repository.
@@ -162,7 +162,7 @@ function planStrings(rel, text, hits, regions, language) {
 				: 'a former path, kept on purpose or stale'
 			: !reader
 				? `no path reader for a ${language} text`
-				: !reader.ready(text, hit.index, rel)
+				: !reader.ready(text, hit.index, rel, region)
 					? UNLOADED
 					: null;
 		const edit = reason ? null : reader.edit(hit, region, text);
@@ -207,8 +207,21 @@ function rewrite(rel, text, repository) {
 	const language = BY_EXTENSION[path.posix.extname(rel)] ?? BY_EXTENSION[path.posix.basename(rel)];
 	const first = rewriteAs(rel, text, language, repository);
 	if (!first.left.some(({ reason }) => reason === UNLOADED)) return first;
-	const loaded = withLoader({ rel, text, language }, repository.ids);
+	const loaded =
+		language === 'lua'
+			? withLuaTable(text, luaStarts(rel, text, first.left, repository.ids))
+			: withLoader({ rel, text, language }, repository.ids);
 	return loaded === text ? first : rewriteAs(rel, loaded, language, repository);
+}
+
+/** Where the strings of a Lua test or tool that lack the reader start. */
+function luaStarts(rel, text, left, ids) {
+	if (!/(?:^|\/)tests\//.test(rel) && !rel.startsWith(`${ids.tools}/`)) return [];
+	const strings = regionsOf(text, 'lua').filter((r) => r.type === 'string' && r.open.length === 1);
+	return left
+		.filter(({ reason }) => reason === UNLOADED)
+		.flatMap(({ hit }) => strings.find((r) => r.start <= hit.index && hit.index < r.end) ?? [])
+		.map(({ start }) => start);
 }
 
 /** Rewrites one file in its language, with the readers it loads. */
@@ -231,7 +244,7 @@ function rewriteAs(rel, text, language, repository) {
 	);
 	const done = plans.reduce((sum, plan) => sum + plan.done, 0);
 	for (const plan of plans) left.push(...plan.left);
-	// What follows an id may start as a former root did ("src/x"): only current folders count.
+	// What follows an id may start as a former root did: only current folders count.
 	const current = (each) => each.filter((hit) => hit.id).length;
 	const remaining = current(find(out).map((hit) => named(hit, out, places)));
 	const expected = current(left.map(({ hit }) => hit));

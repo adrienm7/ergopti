@@ -44,7 +44,7 @@ const path = require('node:path');
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** A comment line that names the file itself, as the convention lint's header does. */
-const HEADER = /^\s*(?:#|\/\/|--|;|<!--|\/\*)\s*(\S+?)\s*(?:-->|\*\/)?\s*$/;
+const HEADER = /^\s*(?:#|\/\/|---?|;|<!--|\/\*)\s*(\S+?)\s*(?:-->|\*\/)?\s*$/;
 /** A step's local action or reusable workflow, which GitHub reads only as a literal. */
 const LOCAL_USES = /^\s*(?:-\s+)?uses:\s*['"]?\.\/\S+?['"]?\s*$/;
 /** What must stand on the first line, before the header: a shebang, or the version of the Swift tools. */

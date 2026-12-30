@@ -9,8 +9,8 @@
  * up to the reader.
  *
  * FEATURES & RATIONALE:
- * 1. A file must load its reader before the literal. loader.cjs adds the load to
- *    a shell or PowerShell tool; how any other script finds its repository is a
+ * 1. A file must load its reader before the literal. loader.cjs adds the load
+ *    where a file surely runs from a checkout; how any other script finds its repository is a
  *    decision of that script, so it is left with that reason, never a guess.
  * 2. Java, Go, C and the style sheets have no string to rewrite today: their
  *    comments are rewritten and a string would be reported.
@@ -19,6 +19,7 @@
 
 'use strict';
 
+const { LUA_IDS, hasLuaTable } = require('./loader.cjs');
 const { camelName, upperName } = require('./names.cjs');
 
 /** The language of each file extension. */
@@ -59,8 +60,8 @@ const above = (pattern) => (text, index) => {
 /**
  * One language's way to read a path inside a string.
  * @typedef {object} StringReader
- * @property {(text: string, index: number, rel: string) => boolean} ready Whether the reader is
- *   loaded there.
+ * @property {(text: string, index: number, rel: string, region: object) => boolean} ready
+ *   Whether the reader is loaded there.
  * @property {(hit: object, region: object, text: string) => {start: number, end: number,
  *   text: string}|null} edit The edit of one hit, or null when the string cannot give it up.
  */
@@ -99,14 +100,23 @@ function buildsModulePath(text, index) {
 	return !/(?<!\.\.|[=(,])[ \t]*\n(?!\s*\.\.)/.test(text.slice(start, index));
 }
 
+/** A test: it runs from a checkout, with the modules of its driver. */
+const IS_TEST = /(?:^|\/)tests\//;
+
 /** @type {Record<string, StringReader>} */
 const STRING_READERS = Object.freeze({
 	lua: {
-		ready: (text, index, rel) => /(?:^|\/)tests\//.test(rel) && !buildsModulePath(text, index),
-		edit: joined(' .. ', (id) => `require("core.text.engine.repo_paths").ids["${id}"]`)
+		ready: (text, index, rel, region) =>
+			hasLuaTable(text, region.start) || (IS_TEST.test(rel) && !buildsModulePath(text, index)),
+		edit: (hit, region, text) => {
+			const table = hasLuaTable(text, region.start)
+				? LUA_IDS
+				: 'require("core.text.engine.repo_paths").ids';
+			return joined(' .. ', (id) => `${table}["${id}"]`)(hit, region, text);
+		}
 	},
 	autohotkey: {
-		ready: (text, index, rel) => /(?:^|\/)tests\//.test(rel),
+		ready: (text, index, rel) => IS_TEST.test(rel),
 		edit: joined(' . ', (id) => `RepoPaths.Ids["${id}"]`)
 	},
 	shell: {
