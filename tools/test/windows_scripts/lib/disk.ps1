@@ -20,7 +20,11 @@ public static class Disk {
 	public static void Refuse(string call, string ending, int times, string message) {
 		refusals.Add(new Refusal { Call = call, Ending = ending, Left = times, Message = message });
 	}
-	public static void Clear() { refusals.Clear(); Calls.Clear(); }
+	/// What a file with this ending holds once it was moved there: another program got to it first.
+	public static Dictionary<string, string> Damaged = new Dictionary<string, string>();
+	/// What another program does once a file was moved to a path.
+	public static Action<string> Meanwhile;
+	public static void Clear() { refusals.Clear(); Calls.Clear(); Damaged.Clear(); Meanwhile = null; }
 	public static void Note(string call, string path, string more = "") {
 		Calls.Add((call + " " + System.IO.Path.GetFileName(path) + " " + more).Trim());
 		foreach (var refusal in refusals) {
@@ -40,11 +44,23 @@ namespace IO {
 		}
 		public static string ReadAllText(string path, System.Text.Encoding encoding) { return Real.ReadAllText(path, encoding); }
 		public static void Delete(string path) { Disk.Note("delete", path); Real.Delete(path); }
-		public static void Move(string from, string to) { Disk.Note("move", from, System.IO.Path.GetFileName(to)); Real.Move(from, to); }
+		public static void Move(string from, string to) { 
+			Disk.Note("move", from, System.IO.Path.GetFileName(to));
+			Real.Move(from, to);
+			foreach (var damage in Disk.Damaged) if (to.EndsWith(damage.Key)) Real.WriteAllText(to, damage.Value);
+			if (Disk.Meanwhile != null) Disk.Meanwhile(to);
+		}
 		public static void Copy(string from, string to, bool over) { Disk.Note("copy", from, over ? "over" : "new"); Real.Copy(from, to, over); }
 		public static void Replace(string from, string to, string backup, bool lenient) {
 			Disk.Note("replace", from, lenient ? "lenient" : "strict");
 			Real.Replace(from, to, backup, lenient);
+		}
+	}
+	public static class Directory {
+		/// As the .NET of Windows PowerShell, for which « *.exe » is every extension that starts so.
+		public static string[] GetFiles(string folder, string pattern) {
+			Disk.Note("list", folder);
+			return System.IO.Directory.GetFiles(folder, pattern.EndsWith(".exe") ? pattern + "*" : pattern);
 		}
 	}
 }

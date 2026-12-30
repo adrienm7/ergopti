@@ -21,6 +21,8 @@ public static class Desk {
 	public static Dictionary<string, Threading.EventWaitHandle> Named = new Dictionary<string, Threading.EventWaitHandle>();
 	public static Dictionary<long, System.Threading.EventWaitHandle> Ended = new Dictionary<long, System.Threading.EventWaitHandle>();
 	public static List<string> Owned = new List<string>(), Told = new List<string>();
+	/// The handles a worker replaced by that of a process, which it must close.
+	public static List<SafeWaitHandle> Replaced = new List<SafeWaitHandle>();
 	public static Func<string> Look = () => "";
 	public static string Seen;
 	/// What the driver does: « commit », « final » and « end » when it goes on, less one where it stops.
@@ -29,7 +31,7 @@ public static class Desk {
 	static Thread ending;
 	/// Waits for the driver, which a refused run leaves behind.
 	public static void Finish() { if (ending != null) ending.Join(); ending = null; }
-	public static void Clear() { Named.Clear(); Ended.Clear(); Owned.Clear(); Told.Clear(); Seen = null; Driver = "commit final end"; Open = 0; }
+	public static void Clear() { Named.Clear(); Ended.Clear(); Owned.Clear(); Told.Clear(); Replaced.Clear(); Seen = null; Driver = "commit final end"; Open = 0; }
 	/// A file names the type it finds when it is parsed: only a script parsed later gets the double by its name.
 	public static void Create(string name) { new Threading.EventWaitHandle(false, EventResetMode.AutoReset, name); }
 	public static void EndLater(long handle) {
@@ -51,7 +53,9 @@ namespace Threading {
 		string name;
 		bool closed;
 		public EventWaitHandle(bool initial, EventResetMode mode) : base(initial, mode) { Desk.Open++; }
-		public EventWaitHandle(bool initial, EventResetMode mode, string named) : base(initial, mode) { name = named; Desk.Named[named] = this; Desk.Open++; }
+		public EventWaitHandle(bool initial, EventResetMode mode, string named) : base(initial, mode) {
+			if (Desk.Driver.Contains("no-event") && named.Length > 10) throw new UnauthorizedAccessException("No more events.");
+			name = named; Desk.Named[named] = this; Desk.Open++; }
 		public static new EventWaitHandle OpenExisting(string named) {
 			if (!Desk.Named.ContainsKey(named)) throw new WaitHandleCannotBeOpenedException("No event is named " + named + ".");
 			return Desk.Named[named];
@@ -65,6 +69,7 @@ namespace Threading {
 				var owns = typeof(SafeWaitHandle).BaseType.BaseType.GetField("_ownsHandle", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
 				Desk.Owned.Add(number + (owns != null && (bool)owns.GetValue(value) ? " owned" : " borrowed"));
 				value.SetHandleAsInvalid();
+				Desk.Replaced.Add(base.SafeWaitHandle);
 				base.SafeWaitHandle = Desk.Ended[number].SafeWaitHandle;
 			}
 		}

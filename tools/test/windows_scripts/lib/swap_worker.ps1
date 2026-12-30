@@ -110,6 +110,7 @@ $World.Look = [Delegate]::CreateDelegate([Func[string]], ('Glance' -as [type]).G
 Runs the worker and gathers what it leaves: status, words, folder, log and programs.
 #>
 function Invoke-Swap([int]$BootReady = 2000) {
+	$Announced = $env:ERGOPTI_UPDATER_SWAP_TERMINAL
 	[Glance]::Folder = $World.Folder
 	$Log = Join-Path $World.Folder 'swap.log'
 	$Said = [System.IO.StringWriter]::new()
@@ -126,7 +127,8 @@ function Invoke-Swap([int]$BootReady = 2000) {
 	[Desk]::Finish()
 	Assert-Equal $Printed $null 'what the worker prints'
 	Assert-Equal $env:ERGOPTI_UPDATER_BOOT_READY 'kept' 'the name of the event after the run'
-	Assert-Equal $env:ERGOPTI_UPDATER_SWAP_TERMINAL $null 'the terminal receipt after the run'
+	Assert-Equal @([Desk]::Replaced | Where-Object { -not $_.IsClosed }) @() 'the replaced handles left open'
+	Assert-Equal $env:ERGOPTI_UPDATER_SWAP_TERMINAL $Announced 'the terminal receipt after the run'
 	Assert-Equal ([Desk]::Open) 0 'the events left open'
 	$Clean = { param($Text) $Text.Replace($World.Folder + '/', '').Trim() -creplace '[0-9a-f]{32}', '<token>' }
 	return @{

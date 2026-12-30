@@ -37,7 +37,7 @@ function Test-Case([string]$Name, [scriptblock]$Body) {
 	[void][System.IO.Directory]::CreateDirectory($World.Folder)
 	try { & $Body }
 	catch {
-		[Console]::Error.WriteLine("FAILED: ${Name}: $($_.Exception.Message)`n$($_.ScriptStackTrace)")
+		[System.Console]::Error.WriteLine("FAILED: ${Name}: $($_.Exception.Message)`n$($_.ScriptStackTrace)")
 		[System.IO.Directory]::Delete($World.Root, $true)
 		exit 1
 	}
@@ -50,7 +50,7 @@ Ends a test whose cases all passed.
 function Complete-Test {
 	[System.IO.Directory]::Delete($World.Root, $true)
 	if ($World.Case -eq '') { throw 'The test ran no case.' }
-	[Console]::Out.WriteLine('PASS')
+	[System.Console]::Out.WriteLine('PASS')
 	exit 0
 }
 
