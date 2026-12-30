@@ -359,6 +359,12 @@
 		{
 			"driver": "windows",
 			"modifiers": ["win"],
+			"key": "period",
+			"slot": "meta_period"
+		},
+		{
+			"driver": "windows",
+			"modifiers": ["win"],
 			"key": "star",
 			"slot": "meta_star"
 		},
@@ -490,6 +496,12 @@
 		},
 		{
 			"driver": "macos",
+			"modifiers": ["cmd", "ctrl"],
+			"key": "space",
+			"slot": "primary_secondary_space"
+		},
+		{
+			"driver": "macos",
 			"modifiers": ["ctrl"],
 			"key": "star",
 			"slot": "secondary_star"
@@ -517,6 +529,12 @@
 			"modifiers": ["super"],
 			"key": "space",
 			"slot": "meta_space"
+		},
+		{
+			"driver": "linux",
+			"modifiers": ["super"],
+			"key": "period",
+			"slot": "meta_period"
 		},
 		{
 			"driver": "linux",
