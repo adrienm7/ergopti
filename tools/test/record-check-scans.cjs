@@ -17,8 +17,9 @@
  *    entry before held, so another OS can record a check it edits.
  *
  * USAGE:
- *     npm run record:check-scans                 the new and edited checks, and those that
- *                                                may read a folder added since
+ *     npm run record:check-scans                 the new and edited checks, those that may read
+ *                                                a folder added since, and those whose
+ *                                                entry names a file that is gone
  *     npm run record:check-scans -- <id> [<id>]  these too, what the guard asks for
  *     npm run record:check-scans -- --all
  *     npm run record:check-scans -- --moved-since=<commit>
@@ -159,6 +160,19 @@ const knownPlaces = (tracked) =>
 function addedPlaces(tracked, before, moved) {
 	const fresh = new Set(knownPlaces(tracked.filter((file) => !moved.has(file))));
 	return [...fresh].filter((place) => !before.includes(place));
+}
+
+/**
+ * Whether an entry names a file that is there no more: a move left the entry on the
+ * old path, and the guard refused 26 checks of one push for it (2026-12-31).
+ * @param {string[]} scans What the entry holds.
+ * @param {Set<string>} known Every file of the repository.
+ * @returns {boolean}
+ */
+function namesGoneFile(scans, known) {
+	return scans.some(
+		(scan) => !Scans.isPattern(scan) && !Scans.isName(scan) && !known.has(repoPaths.expand(scan))
+	);
 }
 
 /** The files renamed since a commit, by their present path. */
@@ -350,7 +364,10 @@ async function main() {
 		const sources = checkSources(check);
 		const source = Scans.sourceHash(sources);
 		const entry = old[check.id];
-		const isCurrent = entry?.source === source && !mayReadAdded(sources, added, entry.scans);
+		const isCurrent =
+			entry?.source === source &&
+			!namesGoneFile(entry.scans, known) &&
+			!mayReadAdded(sources, added, entry.scans);
 		if (isCurrent && !again.has('--all') && !again.has(check.id)) entries.set(check.id, entry);
 		else waiting.push({ check, source });
 	}
@@ -394,6 +411,7 @@ module.exports = {
 	fromPlace,
 	knownPlaces,
 	mayReadAdded,
+	namesGoneFile,
 	readEntries,
 	recordText,
 	withNames
