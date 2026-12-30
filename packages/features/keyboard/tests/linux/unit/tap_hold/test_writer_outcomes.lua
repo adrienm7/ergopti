@@ -208,7 +208,7 @@ local function layer_cases()
 			os.remove(layers)
 			state.reload = false
 			helpers.assert_eq(writer.set_hold("tab", "layer", "nav"), false)
-			helpers.assert_true(read(layers) ~= nil, "a saved key keeps the layer it enters")
+			helpers.assert_nil(read(layers), "a key taken back out of the file takes its layer along")
 		end, layers_in)
 	end)
 
