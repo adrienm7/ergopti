@@ -1,10 +1,10 @@
 {
 	"_comment": "Per file departures from the structural rules of skill quality-bar ({tools.lib}/quality/code.cjs defines each kind, limits.cjs its threshold). Counts may only go down and a new file starts at zero; after a cleanup run node tools/test/test-code-quality-ratchet.cjs --shrink and commit this file with it.",
 	"totals": {
-		"files": 4064,
-		"total": 17437,
+		"files": 4062,
+		"total": 17432,
 		"complex_function": 2985,
-		"dead_export": 371,
+		"dead_export": 366,
 		"long_function": 4864,
 		"duplicate_block": 3289,
 		"long_file": 5621,
@@ -13427,9 +13427,6 @@
 		"tools/site-seo/lib/site-pages.js": {
 			"long_function": 1
 		},
-		"tools/test/ahk-machine-lock.cjs": {
-			"dead_export": 2
-		},
 		"tools/test/ahk-parallel.cjs": {
 			"complex_function": 2,
 			"long_file": 1,
@@ -13736,9 +13733,6 @@
 		"tools/test/lib/page-images.cjs": {
 			"complex_function": 1
 		},
-		"tools/test/lib/script-assembly.cjs": {
-			"dead_export": 1
-		},
 		"tools/test/lib/semantic-markup.cjs": {
 			"complex_function": 2,
 			"dead_export": 3,
@@ -13767,7 +13761,6 @@
 			"long_function": 1
 		},
 		"tools/test/lib/windows-real-ollama.cjs": {
-			"dead_export": 1,
 			"long_function": 1
 		},
 		"tools/test/linux-ci-evidence.cjs": {
@@ -13851,7 +13844,6 @@
 		},
 		"tools/test/run-linux-window-switch-receipts.cjs": {
 			"complex_function": 1,
-			"dead_export": 1,
 			"long_function": 2
 		},
 		"tools/test/run-linux-xkb-source.cjs": {
