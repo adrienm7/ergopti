@@ -24,6 +24,11 @@ node tools/mutation/run.cjs tools/mutation/modules/outside_lots_push_gates.mutat
 `helpers/planner.cjs` loads `verify-change.cjs` over a repository, an inventory and programs of the test's own;
 `helpers/gate_run.cjs` runs it whole and answers its exit status, its words and what it started.
 
+## Score
+
+100 % of the mutants of the 21 files, four of them equivalent. Each names one mutant with its own reason. A second reader
+refuted two others, now killed. No broad entry.
+
 ## Bugs found, each fixed in its own commit
 
 | File                | What was let through                                                                            |
@@ -41,4 +46,6 @@ node tools/mutation/run.cjs tools/mutation/modules/outside_lots_push_gates.mutat
 
 - The identity of a patch changed: the next push of every branch runs its gates once.
 - `verify_rules.test.cjs` holds that each file a native gate names exists, so a move cannot leave its gate behind.
-- `git log --remerge-diff` needs Git 2.35, and `git patch-id --verbatim` Git 2.39.
+- `git log --remerge-diff` needs Git 2.35, and `git patch-id --verbatim` Git 2.39. An older Git stops the planner, and the hook then refuses the push.
+- To try on a real Windows: `verify-change` twice on one commit (the second run reuses the first), then Ctrl+C during a run,
+  which must refuse the push and leave no process and no `node_modules` link behind.
