@@ -2275,14 +2275,6 @@
 		},
 		{
 			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
-			"source": "|| Object.Prototype.HasOwnProp.Call(Witness, \"Call\") || !Witness.Call()",
-			"original": "||",
-			"replacement": "&&",
-			"occurrence": 1,
-			"reason": "an exchanged candidate is still refused by the comparison made after the witness, two lines below"
-		},
-		{
-			"file": "{ai.package}/src/windows/adapters/nav_event_owner.ahk",
 			"source": "|| !SourceCurrent() || State.CandidateCell != Candidate",
 			"original": "||",
 			"replacement": "&&",
