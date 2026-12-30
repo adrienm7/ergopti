@@ -98,7 +98,9 @@ helpers.describe("keyboard hook: after a retired capture", function()
 			assert_eq({ s.hook.caps_word_lock_held(), lost }, { false, { "keyboard capture retired" } })
 		end)
 	end)
+end)
 
+helpers.describe("keyboard hook: what waited when the capture ended", function()
 	helpers.it("repeats a taken press as its new consumer asked", function()
 		local presses, repeats = 0, 0
 		Dispatch.session({ start = { onConsume = function(detail)

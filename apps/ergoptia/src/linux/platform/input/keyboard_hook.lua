@@ -488,10 +488,9 @@ end
 --- opens, then forgets the hold whatever the answer: the output goes with the capture.
 --- @param reason string Why the hook ends it: the session is told.
 function _locks.end_word_with_capture(reason)
-	local word = _locks.word
-	if not word then return end
+	if not _locks.word then return end
 	-- A keymap refresh may have started the capture state again, without the lock.
-	if word.owned and not XkbCapture.caps_locked() then pcall(_locks.capture_tap) end
+	if _locks.word.owned and not XkbCapture.caps_locked() then pcall(_locks.capture_tap) end
 	local called, ended = pcall(_locks.end_word, true, reason)
 	if not called or not ended then _locks.end_word(false, reason) end
 end
@@ -1833,8 +1832,7 @@ function _number_row.deliver(plan, ev, source)
 	if plan.suppressed then return false end
 	local record = plan.record
 	if plan.release and not record.owners.has(plan.key) then
-		-- A callback of this very release retired the row, which lifted the digit
-		-- (or still owes it, and ends the capture below): no release is left to swallow.
+		-- A callback of this very release retired the row, which lifted the digit or still owes it.
 		_number_row.suppressed[plan.key] = nil
 		if not _number_row.retired[record] then return true end
 	end
@@ -2590,9 +2588,8 @@ local function _dispatch_event(ev, source)
 			out,tap,binding,frame=rows,requested,selected,owned_frame
 			if _remapper == original_engine and _remapper.take_custody then custody = _remapper:take_custody() end
 		end
-		-- A callback of that hold, or of the engine's own answer, may have taken the
-		-- engine out: what it answered is nobody's, and the event is read again as
-		-- the hand's, or as the release of a press the engine had taken.
+		-- A callback of that hold, or of the engine's own answer, may have taken the engine
+		-- out: the event is read again as the hand's, or as the release of a press it had taken.
 		if not _armed_input and (_remapper ~= answering or _remapper_generation ~= answering_generation) then
 			return _dispatch_event(ev, source)
 		end
@@ -4015,7 +4012,6 @@ end
 local function _retire_source_transaction(tx, reason)
 	local settled = true
 	if tx.authority then
-		-- First, while the daemon's device can still carry the unlock.
 		if _capture_session == tx.session then _locks.end_word_with_capture("keyboard capture retired") end
 		for _, lease in ipairs(tx.cleanup) do
 			local called, acknowledged = pcall(_input_reader_ports.retire_source, lease)
