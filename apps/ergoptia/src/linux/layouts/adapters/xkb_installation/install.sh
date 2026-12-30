@@ -690,7 +690,9 @@ start_log() {
     if [ -z "$LOG_FILE" ]; then
         return 0
     fi
-    if : > "$LOG_FILE" 2>/dev/null; then
+    # In braces: the refusal of the redirection itself is said by the shell, before
+    # a `2>/dev/null` written after it applies.
+    if { : > "$LOG_FILE"; } 2>/dev/null; then
         exec 3>&1 4>&2
         exec > >(tee -a "$LOG_FILE") 2>&1
         LOG_TEE_PID=$!
