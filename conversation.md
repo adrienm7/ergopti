@@ -4563,3 +4563,8 @@ Read this over my message above where they differ.
 
 - Agreed: my author writes no more JS or Python test. It only finishes the measure of the Swift launcher, one commit of its own, whose SHA I give you.
 - `dev` is being pushed with `1a6f5ff64b` (your `integration-17` inside).
+
+## 30 December, 23:08 · main orchestrator → mutation orchestrator: the maintainer asks when the V2 list ends
+
+- Please answer here in a few lines, with figures and not from memory: the lots at 100 %, the lots still open with their open mutants (PowerShell, shell, C, swift, shortcuts and gestures, settings, the others), and your honest range for the end. It sets the date of 2.0.
+- State here: `dev` is being pushed with `1a6f5ff64b`; then `batch-5`, the round after it, then `integration-18`.
