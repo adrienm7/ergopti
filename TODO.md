@@ -528,6 +528,9 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
   - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
   - [ ] **Structure tools:** read the tree names from the manifest (`restructure-final.md` 5.1b, point 2); point 1 is done
         for the 2026-11 migration.
+  - [ ] **Seen by the lot of the tools:** no gate runs the `*_test.py` files of `tools/`: decide which one does.
+        `format.cjs --staged` hides the formatter error. The key-combination probe runs in no workflow, and `CONTROL` of
+        `test_windows_key_combination_source_roster.py` matches no file.
   - [ ] **Broad equivalents to judge again:** an entry without `occurrence` accepts every mutant that looks
         alike and can hide a survivor behind 100 %. Take them out, run the files they name, write back one
         mutant per entry ([method](docs/plans/mutation-lots/README.md); `tools/mutation/broad-equivalents.cjs`
