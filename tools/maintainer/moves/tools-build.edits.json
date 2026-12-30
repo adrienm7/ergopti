@@ -789,5 +789,10 @@
 		"file": "packages/services/updater/tests/linux/unit/engine/install/test_config_backup_files.lua",
 		"old": "Fixture.write(scripts .. \"/write_build_stamp.sh\"",
 		"new": "Fixture.write(tools .. \"/release/write_build_stamp.sh\""
+	},
+	{
+		"file": "tools/build/remap-runtime/product/tests/owned_runtime_product_build_commands_mutation_test.py",
+		"old": "            \"-I\",\n            self.in_repository(BUILD_REL),\n",
+		"new": "            \"-I\",\n            self.in_repository(BUILD_REL + \"/remap-runtime/publisher\"),\n"
 	}
 ]
