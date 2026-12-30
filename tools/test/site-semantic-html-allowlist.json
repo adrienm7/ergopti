@@ -86,13 +86,6 @@
 		},
 		{
 			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/+page.svelte",
-			"element": "div.shows",
-			"count": 1,
-			"kind": "layout",
-			"reason": "The abbreviations and the phone keyboard side by side: a list and a figure, which keep their own meaning."
-		},
-		{
-			"file": "apps/site/src/web/routes/(site)/[[lang=language]]/+page.svelte",
 			"element": "div.sketch",
 			"count": 1,
 			"kind": "decorative",

@@ -43,10 +43,10 @@
 		<MainDownload {...data.main} />
 		<a class="more" {...link(ROUTES.app)}>{t('home.hero.app')}</a>
 	</div>
-	<div class="shows">
-		<Expansions entries={data.expansions} />
-		<PhonePictures pictures={pictures('common')} />
-	</div>
+	<ul class="shows">
+		<li><Expansions entries={data.expansions} /></li>
+		<li><PhonePictures pictures={pictures('common')} /></li>
+	</ul>
 	<Pledge
 		text={t('pledge.home')}
 		code={REPOSITORY}
