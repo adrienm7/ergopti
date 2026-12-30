@@ -237,7 +237,7 @@ local EVDEV_TYPE_KEY = InputEvent.EV_KEY
 local EVDEV_TYPE_SYN = InputEvent.EV_SYN
 local SYN_REPORT = 0
 local SYN_DROPPED = 3
-local KEY_MAX = 0x2FF
+local KEY_MAX = InputEvent.KEY_MAX
 local LED_CAPSL = 1
 local _locks = { last_led = 2, codes = { [0] = EvdevCodes.KEY_NUMLOCK,
 	[LED_CAPSL] = EvdevCodes.KEY_CAPSLOCK, [2] = EvdevCodes.KEY_SCROLLLOCK }, keys = {} }

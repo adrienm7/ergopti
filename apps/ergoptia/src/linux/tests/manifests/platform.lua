@@ -66,6 +66,7 @@ return {
 	"tests.unit.platform.input.evdev_reader.test_reconciliation",
 	"tests.unit.platform.input.evdev_reader.test_source_owners",
 	"tests.unit.platform.input.evdev_reader.test_state_queries",
+	"tests.unit.platform.input.evdev_reader.test_held_when_grabbed",
 	"tests.unit.platform.input.evdev_reader.test_waits",
 	"tests.unit.platform.input.evdev_reader.test_retained_events",
 	"tests.unit.platform.input.keyboard_hook.dispatch.test_buffered_request",

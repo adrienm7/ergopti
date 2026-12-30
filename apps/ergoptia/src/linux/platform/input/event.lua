@@ -55,6 +55,9 @@ M.EV_KEY = 0x01
 M.EV_REL = 0x02
 M.EV_ABS = 0x03
 
+-- The highest key code of the kernel.
+M.KEY_MAX = 0x2ff -- system-api: input-event-codes.h
+
 -- The EV_ABS axes of a single-contact absolute pointer (a touchpad, a tablet)
 -- and the EV_KEY code of a finger landing on it.
 M.ABS_X     = 0x00
