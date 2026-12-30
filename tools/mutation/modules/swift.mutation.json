@@ -1775,6 +1775,20 @@
 			"reason": "retired() reads it only once revoked, and requestRetirement() sets both under the same lock."
 		},
 		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstalledPeerOwner.swift",
+			"source": "guard observation.error_code == 0, !observation.nonlive, observation.process_id > 0,",
+			"original": "observation.process_id > 0",
+			"replacement": "true",
+			"reason": "No process has a negative number, and process 0 is the kernel: it is no signed copy of this program, so the look, the signature and the program's path below all refuse it."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeInstalledPeerOwner.swift",
+			"source": "guard observation.error_code == 0, !observation.nonlive, observation.process_id > 0,",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "No process has a negative number, and process 0 is the kernel: it is no signed copy of this program, so the look, the signature and the program's path below all refuse it."
+		},
+		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimePublisherIdentity.swift",
 			"source": "return mapped.count > detailLimit ? String(mapped.prefix(detailLimit)) : mapped",
 			"original": "mapped.count > detailLimit",
@@ -1874,6 +1888,20 @@
 			"replacement": "",
 			"occurrence": 2,
 			"reason": "The owner holds nothing but the tree, whose own deinit closes the same descriptors once when the owner dies."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimePublisherIdentity.swift",
+			"source": "try afterObservation?()",
+			"original": "try afterObservation?()",
+			"replacement": "",
+			"reason": "Only fixtureObserveOriginalTree passes this closure and nothing calls that fixture: the launcher always passes nil here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimePublisherIdentity.swift",
+			"source": "static func information(_ code: SecStaticCode, role: Role) -> [String: Any]? { try? inspect(code, role: role).get() }",
+			"original": "try? inspect(code, role: role).get()",
+			"replacement": "nil",
+			"reason": "Nothing calls this function: every reader asks inspect(), leaf() or the system answers. It is noted on the lot page as dead code and its mutant goes away with it."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedRuntimeServiceLifecycleLock.swift",
@@ -2730,6 +2758,13 @@
 			"replacement": "true",
 			"occurrence": 2,
 			"reason": "Read again only if the close that follows fails. A descriptor whose close or look failed remembers it for good, so every later retire() answers no too; with the flag still set it stops at directory.current(), which is no once closed or lost, before any call that removes something."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedVirtualHIDDaemonReportMainOperation.swift",
+			"source": "guard let owned = queryOwner else { return false }",
+			"original": "false",
+			"replacement": "true",
+			"reason": "The lines just above return when queryOwner is nil, on the same thread and with nothing in between: this way out only unwraps the value and is never taken."
 		},
 		{
 			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedVirtualHIDDaemonReportObserver.swift",
@@ -3828,6 +3863,13 @@
 			"original": "stage.retired()",
 			"replacement": "true",
 			"reason": "stage.retire(after:) is asked first in the same condition. Each of its two ways to answer true has `closed` true, under the stage's lock; nothing sets it back, and retired() only returns it, without any other question. It is always true here."
+		},
+		{
+			"file": "{ergoptia.macos}/launcher/Sources/*/OwnedVirtualHIDDaemonReportWorker.swift",
+			"source": "lock.lock(); defer { lock.unlock() }; return status",
+			"original": "lock.unlock()",
+			"replacement": "",
+			"reason": "result() is the last use of this lock: it is asked once, after the semaphore that the work signals once finish() has returned, and run() returns with its answer. stop() is called only on the other way out, which never asks for the result, and the late listening thread knows the look only, not this object."
 		}
 	]
 }
