@@ -168,20 +168,6 @@
 			"reason": "_FeatureStateAdmitBootCache only asks « Sections.Has »: the value beside \"layout\" is never read."
 		},
 		{
-			"file": "{ergoptia.windows}/settings/engine/preferences/feature_state.ahk",
-			"source": "HSE_PreviewSwitches := Map()",
-			"original": "HSE_PreviewSwitches := Map()",
-			"replacement": "",
-			"reason": "preview_switches.ahk creates the Map and the loop overwrites every known key."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/preferences/personal_features.ahk",
-			"source": "Found := true",
-			"original": "Found := true",
-			"replacement": "",
-			"reason": "A name is in __Order only together with its registry key, so the loop never finds it for an unregistered name."
-		},
-		{
 			"file": "{ergoptia.windows}/settings/engine/publication/registry_cache.ahk",
 			"source": "StrPut(Value, Bytes.Ptr + Position, Length + 1, \"UTF-16\")",
 			"original": "1",
@@ -210,13 +196,6 @@
 			"replacement": "3",
 			"occurrence": 2,
 			"reason": "Only makes the grown name buffer larger: the capacity told to RegEnumValueW stays Capacity."
-		},
-		{
-			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
-			"source": "Snapshot := 0",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The only reader tests IsObject(Snapshot)."
 		},
 		{
 			"file": "{ergoptia.windows}/settings/engine/volume.ahk",
@@ -6997,6 +6976,170 @@
 			"replacement": "2",
 			"occurrence": 3,
 			"reason": "The third « 1 » is the length taken from the second unit on. Ord answers more than that unit only for a high surrogate followed by a low one; the unit itself is then below 0xDC00 and the pair is above 0xDFFF, so both miss the low range the next line asks for, and in every other case Ord answers the same number."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_state.ahk",
+			"source": "\"DynamicHotstrings\", true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is a set: the three functions that use it (IsCategoryGated here, two in the configuration writer) only ask it Has, so the value beside \"DynamicHotstrings\" is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_state.ahk",
+			"source": "\"Personal\",          true,",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is a set: the three functions that use it (IsCategoryGated here, two in the configuration writer) only ask it Has, so the value beside \"Personal\" is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_state.ahk",
+			"source": "Copied[Row.Section] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "Copied is a set local to this call: only Has is asked of it, to copy each section once, so the value stored beside a section is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_state.ahk",
+			"source": "Cache := _FeatureStateAdmitBootCache(Cache, Map(ConfigLeaf.CATEGORY_ENABLED, true))",
+			"original": "true",
+			"replacement": "false",
+			"reason": "_FeatureStateAdmitBootCache only asks « Sections.Has » of this Map: the value beside the section name is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "if (Parts.Length < 1)",
+			"original": "(Parts.Length < 1)",
+			"replacement": "(false)",
+			"reason": "StrSplit gives an empty array only for an empty path. _FeatureLocateParts then enters no iteration, its Parent is still false, which is no Map, and it returns the same false; it logs and changes nothing on the way."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "Parent := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "Parent is read in one place, Type(Parent) != \"Map\", and this first value reaches it only when the path has no segment. false and true are both of type Integer, so the function returns false either way; any segment assigns Parent before that line."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "LastKey := \"\"",
+			"original": "LastKey := \"\"",
+			"replacement": "",
+			"reason": "LastKey is read only in the last return, after the check that Parent is a Map. Parent becomes a Map only inside the loop, whose next line assigns LastKey, so the initial value is never read and is never missed."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "LastKey := \"\"",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "LastKey is read only in the last return, after the check that Parent is a Map. Parent becomes a Map only inside the loop, whose next line assigns LastKey, so this initial text never reaches the answer."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "if (Type(Node) != \"Map\")",
+			"original": "(Type(Node) != \"Map\")",
+			"replacement": "(false)",
+			"reason": "FeatureDesiredLocateV2 answers false or a Map built by _FeatureLocateParts, whose v2_node is a value it has just tested with Type() == \"Map\" (the feature, or the parent of a plain leaf). The line above already returned for false, so this condition is never true."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "return State",
+			"original": "State",
+			"replacement": "\"\"",
+			"occurrence": 3,
+			"reason": "This return stands behind a condition that is never true: the located v2_node was tested with Type() == \"Map\" by _FeatureLocateParts, and an unresolved path returned two lines above."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/feature_io.ahk",
+			"source": "if Node.Has(K)",
+			"original": "Node.Has(K)",
+			"replacement": "(true)",
+			"reason": "For a plain leaf the locator answers the last segment and the parent it has just found that segment in with Has, and nothing runs between that test and this one, so Node.Has(K) is always true here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/global_scope.ahk",
+			"source": "Seen[Identity] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is a set local to this call: only Has is asked of it, so the value stored beside a key is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/global_scope.ahk",
+			"source": "Seen := Map(StrLower(Normalized), true)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The Map is a set local to this call: only Has is asked of it, so the value stored beside a key is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/global_scope.ahk",
+			"source": "Seen[StrLower(Normalized)] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "The Map is a set local to this call: only Has is asked of it, so the value stored beside a key is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/global_scope.ahk",
+			"source": "this.admitted[StrLower(Normalized)] := true",
+			"original": "true",
+			"replacement": "false",
+			"reason": "The admitted Map is a set: the class asks it only Has (Build) and Count (the completeness check), no other file reads the property, and the value stored beside a path is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/global_scope.ahk",
+			"source": "Seen[StrLower(Normalized)] := true",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "The Map is a set local to this call: only Has and Count are asked of it, so the value stored beside a key is never read."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/personal_features.ahk",
+			"source": "RegisterPersonalFeature(Name, DefaultEnabled := false, Description := \"\") {",
+			"original": "false",
+			"replacement": "true",
+			"reason": "DefaultEnabled is a retained positional argument: the body never reads it, a new switch always takes ManifestDefaultFor, so its default value has no effect."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/personal_features.ahk",
+			"source": "if !Features[\"hotstrings\"][\"personal\"].Has(SecName)",
+			"original": "!Features[\"hotstrings\"][\"personal\"].Has(SecName)",
+			"replacement": "(true)",
+			"reason": "_ConfigSeedPersonalHotstring repeats this very test on the same tree and the same lower-case name and creates the section only when it is missing. Called for a present section it reads no manifest default, changes nothing and logs nothing, and its answer is ignored here."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/preferences/personal_features.ahk",
+			"source": "Order := _PersonalShortcutsRegistry.Get(\"__Order\", 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The default stands for a missing \"__Order\" and is only tested with « is Array »: 0 and 1 are both refused by the next line with the same TypeError."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/scope/scope.ahk",
+			"source": "Roots.Has(ConfigLeaf.TAP_HOLDS) ? RuntimeTapHold : 0)",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_ConfigPublishDesiredState only tests this argument with « is Map », false for 0 and for 1: the running tap-holds are left as they are in both cases."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
+			"source": "CS_Read(&Snapshot := 0, &SourcePath := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "CS_Read assigns Snapshot := 0 on its first line, before anything reads it. The default only fills a parameter the caller omitted, which no caller can see."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
+			"source": "CS_Read(&Snapshot := 0, &SourcePath := \"\") {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "CS_Read assigns SourcePath := path before anything reads it, and nothing before that line can return. The default only fills a parameter the caller omitted, which no caller can see."
+		},
+		{
+			"file": "{ergoptia.windows}/settings/engine/shortcuts.ahk",
+			"source": "if IsObject(Snapshot)",
+			"original": "IsObject(Snapshot)",
+			"replacement": "(true)",
+			"reason": "Snapshot is no object only when CS_Read caught a failed read, and it then returns a new empty Map. _CS_AdmitMetricsCache returns that same Map at its first line, because it holds no [metrics], before it touches Snapshot."
 		}
 	]
 }
