@@ -205,7 +205,7 @@
 			"source": "Closed := false",
 			"original": "Closed := false",
 			"replacement": "",
-			"occurrence": 3,
+			"occurrence": 4,
 			"reason": "FSConfigReadUtf8Exact: each branch of its finally gives the variable a value before anything reads it."
 		},
 		{
@@ -213,7 +213,7 @@
 			"source": "Closed := false",
 			"original": "Closed := false",
 			"replacement": "",
-			"occurrence": 4,
+			"occurrence": 5,
 			"reason": "FSConfigReadUtf8Exact: the close raised before its assignment, so the variable still holds the false of the start."
 		},
 		{
@@ -3394,13 +3394,6 @@
 			"original": "-",
 			"replacement": "+",
 			"reason": "Two characters more, the first two of the assignment: a name, or a blank before it, and what follows it, never a line break."
-		},
-		{
-			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
-			"source": "TOML_ParseDocument(Source, &Records := 0, &Physical := 0) {",
-			"original": "0",
-			"replacement": "1",
-			"reason": "The callee writes this variable before anything reads it."
 		},
 		{
 			"file": "{ergoptia.windows}/core/text/engine/toml/document.ahk",
