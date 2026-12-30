@@ -86,6 +86,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [x] **words-computers-menus** final ef2051a338, archived; given to computers-joined at 03:20. **To ask in the morning:** automatic correction on computers at the start (off, advised and as decided on 6 December; on; offered only); Enter on Windows waits at most 80 ms for the correction (advised, to feel on a real PC; 40; never).
 - [ ] **Words of the statistics in the completion:** waits for the `mutation/metrics-*` lots on dev, then port the last commits of `keyboard-metrics-words` (6822bf97ee) to words/user_words.lua, with a request to the Windows host. One session then.
 - [ ] **Emulators 52656674010**: 26 and 34 green; 36 one red « The closed keyboard never came » (side, gestures; 8 of 8 in the comparison); « page made anew » 8/8 on 36, 7/8 on 34; 35 died. Second pass 52660488035: if a red comes back, reopen android-speed-systems.
+- [x] **site-comparisons** final adc0913cb9, archived; the site session joins it. Try on a real phone: /fr/compare/apps, « En partie ».
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
