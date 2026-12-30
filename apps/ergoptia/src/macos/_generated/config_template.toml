@@ -723,6 +723,7 @@ script_altgr_escape = "script_quit"
 
 [shortcuts.keyboard]
 secondary_star = "open_hotstrings_editor"
+primary_secondary_space = "emoji_picker"
 
 
 

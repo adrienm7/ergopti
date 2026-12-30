@@ -65,7 +65,7 @@ local function load_subject()
 	}
 	package.loaded["core.fs.adapters.file_system"] = {
 		read = function()
-			return '{"keys":[{"id":"a","label":"A"},{"id":"b","label":"B"}]}'
+			return '{"keys":[{"id":"a","label":"A"},{"id":"b","label":"B"},{"id":"space","label":"Space"}]}'
 		end,
 	}
 	package.loaded["core.fs.engine.paths"] = {shared = function() return "catalogue.json" end}
@@ -79,7 +79,8 @@ local function load_subject()
 	package.loaded["core.fs.adapters.storage"] = nil
 	package.loaded["shortcuts.engine.keyboard_shortcuts"] = nil
 
-	require("tests.support.layouts.keyboard_config_fixture").install({ primary_a = "script_pause_toggle", primary_b = "script_pause_toggle" })
+	require("tests.support.layouts.keyboard_config_fixture").install({ primary_a = "script_pause_toggle", primary_b = "script_pause_toggle",
+		primary_secondary_space = "none" })
 	local subject = require("shortcuts.engine.keyboard_shortcuts")
 	controls.subject = subject
 	return subject, controls, counters

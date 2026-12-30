@@ -6,7 +6,7 @@ These are complete projections of the shared configuration and action catalogues
 
 Each unchecked row is a triage item, not a confirmed missing feature. To update this queue, edit the manifest and run `node tools/codegen/settings/codegen-feature-inventory.cjs`; the Linux parity gate checks for stale outputs.
 
-## windows — 115 paths not declared
+## windows — 116 paths not declared
 
 - [ ] `script.dock_icon_with_windows` (setting; declared: macos; reason: `platform_reason.dock_icon_is_macos`)
 - [ ] `hotstrings.enabled` (feature; declared: macos; reason: `platform_reason.hotstrings_master_is_macos_engine`)
@@ -36,6 +36,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `shortcuts.keyboard.secondary_period` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `shortcuts.keyboard.secondary_quote` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `shortcuts.keyboard.primary_g` (feature; declared: linux; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
+- [ ] `shortcuts.keyboard.primary_secondary_space` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `gestures.swipe_2_left` (feature; declared: macos, linux; reason: `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`)
 - [ ] `gestures.swipe_5_up` (feature; declared: macos, linux; reason: `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`)
 - [ ] `gestures.swipe_5_down` (feature; declared: macos, linux; reason: `platform_reason.windows_touchpad_slots_are_three_and_four_fingers`)
@@ -124,7 +125,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `tap_holds.enabled` (feature; declared: macos, linux; reason: `platform_reason.category_master_is_a_gate_on_windows`)
 - [ ] `shortcuts.keys.wrap_text_if_selected` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 
-## macos — 46 paths not declared
+## macos — 47 paths not declared
 
 - [ ] `script.alt_gr_is_kana_remap` (setting; declared: windows; reason: `platform_reason.alt_gr_is_kana_remap`)
 - [ ] `script.prepared_reload` (setting; declared: windows; reason: `platform_reason.prepared_reload_is_windows`)
@@ -162,6 +163,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `shortcuts.keyboard.meta_quote` (feature; declared: windows; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `shortcuts.keyboard.primary_g` (feature; declared: linux; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `shortcuts.keyboard.meta_space` (feature; declared: windows, linux; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
+- [ ] `shortcuts.keyboard.meta_period` (feature; declared: windows, linux; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `category_enabled.hotstrings` (feature; declared: windows; reason: `platform_reason.category_gates_are_windows`)
 - [ ] `category_enabled.layout` (feature; declared: windows; reason: `platform_reason.category_gates_are_windows`)
 - [ ] `category_enabled.shortcuts` (feature; declared: windows; reason: `platform_reason.category_gates_are_windows`)
@@ -173,7 +175,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `category_enabled.rolls` (feature; declared: windows; reason: `platform_reason.category_gates_are_windows`)
 - [ ] `category_enabled.magic_key` (feature; declared: windows; reason: `platform_reason.category_gates_are_windows`)
 
-## linux — 62 paths not declared
+## linux — 63 paths not declared
 
 - [ ] `script.dock_icon_with_windows` (setting; declared: macos; reason: `platform_reason.dock_icon_is_macos`)
 - [ ] `script.alt_gr_is_kana_remap` (setting; declared: windows; reason: `platform_reason.alt_gr_is_kana_remap`)
@@ -224,6 +226,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `shortcuts.keyboard.secondary_period` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `shortcuts.keyboard.secondary_quote` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `shortcuts.keyboard.primary_shift_v` (feature; declared: windows, macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
+- [ ] `shortcuts.keyboard.primary_secondary_space` (feature; declared: macos; reason: `platform_reason.shortcut_settings_are_stored_per_driver`)
 - [ ] `layout.virtual_keyboard` (setting; declared: macos; reason: `platform_reason.virtual_keyboard_is_karabiner`)
 - [ ] `category_enabled.hotstrings` (feature; declared: windows; reason: `platform_reason.category_gates_are_windows`)
 - [ ] `category_enabled.layout` (feature; declared: windows; reason: `platform_reason.category_gates_are_windows`)
@@ -496,6 +499,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `keyboard_group_add_ctrl_shift_control.keyboard_group_add_ctrl_shift` (hide): The chord families a driver binds belong to its platform: Windows groups its AltGr and CapsLock combinations and keeps a personal shortcuts file, macOS groups its Ctrl and Cmd shortcuts. Each driver lists only the family it binds.
 - [ ] `keyboard_group_add_cmd_control.keyboard_group_add_cmd` (hide): The chord families a driver binds belong to its platform: Windows groups its AltGr and CapsLock combinations and keeps a personal shortcuts file, macOS groups its Ctrl and Cmd shortcuts. Each driver lists only the family it binds.
 - [ ] `keyboard_group_add_cmd_shift_control.keyboard_group_add_cmd_shift` (hide): The chord families a driver binds belong to its platform: Windows groups its AltGr and CapsLock combinations and keeps a personal shortcuts file, macOS groups its Ctrl and Cmd shortcuts. Each driver lists only the family it binds.
+- [ ] `keyboard_group_add_cmd_ctrl_control.keyboard_group_add_cmd_ctrl` (hide): The chord families a driver binds belong to its platform: Windows groups its AltGr and CapsLock combinations and keeps a personal shortcuts file, macOS groups its Ctrl and Cmd shortcuts. Each driver lists only the family it binds.
 - [ ] `gesture_system_status_unknown.gesture_system_unknown_children` (hide): Each driver reads the touchpad through a different stack — Windows through its precision-touchpad API, macOS through its gesture events, Linux through evdev — so the slots each can offer, and the setup each needs, are its own.
 - [ ] `gesture_system_status_clear.gesture_system_clear_children` (hide): Each driver reads the touchpad through a different stack — Windows through its precision-touchpad API, macOS through its gesture events, Linux through evdev — so the slots each can offer, and the setup each needs, are its own.
 - [ ] `gesture_system_status_conflicts.gesture_system_conflict_children` (hide): Each driver reads the touchpad through a different stack — Windows through its precision-touchpad API, macOS through its gesture events, Linux through evdev — so the slots each can offer, and the setup each needs, are its own.
@@ -770,6 +774,7 @@ Each unchecked row is a triage item, not a confirmed missing feature. To update 
 - [ ] `keyboard_group_add_ctrl_shift_control.keyboard_group_add_ctrl_shift` (hide): The chord families a driver binds belong to its platform: Windows groups its AltGr and CapsLock combinations and keeps a personal shortcuts file, macOS groups its Ctrl and Cmd shortcuts. Each driver lists only the family it binds.
 - [ ] `keyboard_group_add_cmd_control.keyboard_group_add_cmd` (hide): The chord families a driver binds belong to its platform: Windows groups its AltGr and CapsLock combinations and keeps a personal shortcuts file, macOS groups its Ctrl and Cmd shortcuts. Each driver lists only the family it binds.
 - [ ] `keyboard_group_add_cmd_shift_control.keyboard_group_add_cmd_shift` (hide): The chord families a driver binds belong to its platform: Windows groups its AltGr and CapsLock combinations and keeps a personal shortcuts file, macOS groups its Ctrl and Cmd shortcuts. Each driver lists only the family it binds.
+- [ ] `keyboard_group_add_cmd_ctrl_control.keyboard_group_add_cmd_ctrl` (hide): The chord families a driver binds belong to its platform: Windows groups its AltGr and CapsLock combinations and keeps a personal shortcuts file, macOS groups its Ctrl and Cmd shortcuts. Each driver lists only the family it binds.
 - [ ] `gesture_system_status_clear.gesture_system_clear_children` (hide): Each driver reads the touchpad through a different stack — Windows through its precision-touchpad API, macOS through its gesture events, Linux through evdev — so the slots each can offer, and the setup each needs, are its own.
 - [ ] `gesture_system_status_conflicts.gesture_system_conflict_children` (hide): Each driver reads the touchpad through a different stack — Windows through its precision-touchpad API, macOS through its gesture events, Linux through evdev — so the slots each can offer, and the setup each needs, are its own.
 - [ ] `gesture_system_macos_children.gesture_system_cached_conflicts` (hide): Each driver reads the touchpad through a different stack — Windows through its precision-touchpad API, macOS through its gesture events, Linux through evdev — so the slots each can offer, and the setup each needs, are its own.

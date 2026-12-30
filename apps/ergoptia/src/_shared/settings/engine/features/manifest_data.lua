@@ -848,6 +848,12 @@ M.features = {
 		path = "shortcuts.keyboard.meta_space", id = "meta_space", section = "shortcuts.keyboard", default = "none", type = "action", description_key = "menu.shortcuts.keyboard.super_space", platforms = { "ahk", "linux" }, recommended = "none", family = "feature", reason_key = "platform_reason.shortcut_settings_are_stored_per_driver",
 	},
 	{
+		path = "shortcuts.keyboard.meta_period", id = "meta_period", section = "shortcuts.keyboard", default = "emoji_picker", type = "action", description_key = "shortcuts.label_ctrl_period", platforms = { "ahk", "linux" }, recommended = "emoji_picker", family = "feature", cleared = "none", reason_key = "platform_reason.shortcut_settings_are_stored_per_driver",
+	},
+	{
+		path = "shortcuts.keyboard.primary_secondary_space", id = "primary_secondary_space", section = "shortcuts.keyboard", default = "emoji_picker", type = "action", description_key = "shortcuts.label_ctrl_period", platforms = { "hs" }, recommended = "emoji_picker", family = "feature", cleared = "none", reason_key = "platform_reason.shortcut_settings_are_stored_per_driver",
+	},
+	{
 		path = "shortcuts.sequences.release-left_ctrl-left_shift", id = "release-left_ctrl-left_shift", section = "shortcuts.sequences", default = "hotstring_palette", type = "action", description_key = "menu.shortcuts.sequences.release_ctrl_shift", platforms = { "ahk", "hs", "linux" }, recommended = "hotstring_palette", family = "feature", cleared = "none",
 	},
 	{

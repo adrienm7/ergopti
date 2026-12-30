@@ -23556,6 +23556,66 @@
 						],
 						"windows": []
 					}
+				},
+				{
+					"path": "shortcuts.keyboard.meta_period",
+					"id": "meta_period",
+					"family": "feature",
+					"type": "action",
+					"default": "emoji_picker",
+					"recommended": "emoji_picker",
+					"active_by_default": true,
+					"label": "Open emoji picker",
+					"label_key": "shortcuts.label_ctrl_period",
+					"platforms": {
+						"windows": {
+							"available": true,
+							"reason": null
+						},
+						"macos": {
+							"available": false,
+							"reason": "This shortcut belongs to the system that binds it: each driver offers its actions on the chords its own system leaves free (Windows key combinations on Windows, Ctrl and Cmd on macOS, keyboard slots on Linux) and stores the choice under its own name."
+						},
+						"linux": {
+							"available": true,
+							"reason": null
+						}
+					},
+					"requires": {
+						"linux": [
+							"evdev",
+							"uinput"
+						],
+						"windows": []
+					}
+				},
+				{
+					"path": "shortcuts.keyboard.primary_secondary_space",
+					"id": "primary_secondary_space",
+					"family": "feature",
+					"type": "action",
+					"default": "emoji_picker",
+					"recommended": "emoji_picker",
+					"active_by_default": true,
+					"label": "Open emoji picker",
+					"label_key": "shortcuts.label_ctrl_period",
+					"platforms": {
+						"windows": {
+							"available": false,
+							"reason": "This shortcut belongs to the system that binds it: each driver offers its actions on the chords its own system leaves free (Windows key combinations on Windows, Ctrl and Cmd on macOS, keyboard slots on Linux) and stores the choice under its own name."
+						},
+						"macos": {
+							"available": true,
+							"reason": null
+						},
+						"linux": {
+							"available": false,
+							"reason": "This shortcut belongs to the system that binds it: each driver offers its actions on the chords its own system leaves free (Windows key combinations on Windows, Ctrl and Cmd on macOS, keyboard slots on Linux) and stores the choice under its own name."
+						}
+					},
+					"requires": {
+						"macos": []
+					}
 				}
 			]
 		},
@@ -53780,11 +53840,11 @@
 			"macos": 305,
 			"linux": 285
 		},
-		"settings": 430,
+		"settings": 432,
 		"settings_per_os": {
-			"windows": 317,
-			"macos": 393,
-			"linux": 373
+			"windows": 318,
+			"macos": 394,
+			"linux": 374
 		},
 		"settings_modules": 43,
 		"layouts": 7,
@@ -53817,9 +53877,9 @@
 		],
 		"tests": {
 			"js_checks": 1466,
-			"windows_ahk_files": 3921,
-			"macos_lua_files": 5490,
-			"linux_lua_files": 3382,
+			"windows_ahk_files": 3922,
+			"macos_lua_files": 5491,
+			"linux_lua_files": 3383,
 			"shared_lua_files": 4
 		}
 	},

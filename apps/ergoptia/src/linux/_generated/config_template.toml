@@ -751,6 +751,7 @@ script_altgr_escape = "script_quit"
 
 [shortcuts.keyboard]
 meta_star = "open_hotstrings_editor"
+meta_period = "emoji_picker"
 
 
 

@@ -41,6 +41,7 @@ local function fresh_mouse_owner()
 		"core.process.adapters.shell_runner",
 		"shortcuts.adapters.mouse_control",
 		"platform.input.synthetic_input",
+		"platform.input.hotkey_registrar",
 		"core.logger.engine.logger",
 		"core.ui.engine.notifications",
 		"core.i18n.engine.i18n",
@@ -372,6 +373,7 @@ local function fresh_mouse_owner()
 			return true
 		end,
 	}
+	package.loaded["platform.input.hotkey_registrar"] = { lend = function() return true end }
 	package.loaded["platform.input.synthetic_input"] = {
 		emit_key_stroke = function()
 			if type(fixture.boundary_hook) == "function" then

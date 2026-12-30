@@ -593,6 +593,7 @@ class MenuCommand {
 	static KEYBOARDS_EDITOR_OPEN := "keyboards_editor_open"
 	static KEYBOARD_CORE_STATUS := "keyboard_core_status"
 	static KEYBOARD_GROUP_ADD_CMD := "keyboard_group_add_cmd"
+	static KEYBOARD_GROUP_ADD_CMD_CTRL := "keyboard_group_add_cmd_ctrl"
 	static KEYBOARD_GROUP_ADD_CMD_SHIFT := "keyboard_group_add_cmd_shift"
 	static KEYBOARD_GROUP_ADD_CTRL := "keyboard_group_add_ctrl"
 	static KEYBOARD_GROUP_ADD_CTRL_SHIFT := "keyboard_group_add_ctrl_shift"

@@ -349,7 +349,7 @@ Settings: Number of suggestions · Fill the bar · Space after a suggestion · K
 
 ### Emojis with their search
 
-Every emoji is there, found by a word and ranked by use. The skin tone chosen is kept. On a computer, an action opens them in a window of their own. On a phone, the bar can also offer the emoji of the word being typed.
+Every emoji is there, found by a word and ranked by use. The skin tone chosen is kept. On a computer, the emoji shortcut of the system opens them in a window of their own, until its row is deleted. On a phone, the bar can also offer the emoji of the word being typed.
 
 For example: “chat” also offers 🐱.
 

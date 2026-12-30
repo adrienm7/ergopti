@@ -10,6 +10,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local UserSlots = require("tests.support.shortcuts.user_slots")
 local Json = require("core.text.engine.json")
 
 local M = {}
@@ -210,12 +211,8 @@ local function install_proofs(ctx, Preferences)
 	end
 end
 
---- Runs `scenario(subject, ctx)` over fresh real modules and restores them.
---- @param options table|nil { store, keys, catalogue_raw, edit_catalogue,
----   no_parameter_guard, physical_raw }
---- @param scenario function
-function M.run(options, scenario)
-	options = options or {}
+--- Builds the desk for one scenario.
+local function run(options, scenario)
 	local prior_hs = _G.hs
 	helpers.with_fresh_modules(MODULES, function()
 		local ctx = {
@@ -259,6 +256,16 @@ function M.run(options, scenario)
 		if not ok then error(err, 0) end
 	end)
 	_G.hs = prior_hs
+end
+
+--- Runs `scenario(subject, ctx)` over fresh real modules and restores them.
+--- @param options table|nil { store, keys, catalogue_raw, edit_catalogue,
+---   no_parameter_guard, physical_raw, shipped }: `shipped` keeps the emoji
+---   combination every install binds, which the other cases do without.
+--- @param scenario function
+function M.run(options, scenario)
+	options = options or {}
+	return (options.shipped and run or UserSlots.only(run))(options, scenario)
 end
 
 --- The registrar record of a chord, the last bound one.

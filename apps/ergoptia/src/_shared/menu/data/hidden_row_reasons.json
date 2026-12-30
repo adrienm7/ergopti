@@ -83,6 +83,7 @@
 	"keyboard_group_add_ctrl_shift_control": "platform_reason.chord_families_are_each_platforms",
 	"keyboard_group_add_cmd_control": "platform_reason.chord_families_are_each_platforms",
 	"keyboard_group_add_cmd_shift_control": "platform_reason.chord_families_are_each_platforms",
+	"keyboard_group_add_cmd_ctrl_control": "platform_reason.chord_families_are_each_platforms",
 	"gesture_system_status_unknown": "platform_reason.touchpad_stack_is_per_driver",
 	"gesture_system_status_clear": "platform_reason.touchpad_stack_is_per_driver",
 	"gesture_system_status_conflicts": "platform_reason.touchpad_stack_is_per_driver",

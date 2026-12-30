@@ -136,6 +136,7 @@ local function with_subject(initial_action, scenario)
 	_G.hs = prior_hs
 	if not ok then error(err, 0) end
 end
+with_subject = require("tests.support.shortcuts.user_slots").only(with_subject)
 
 
 

@@ -24,7 +24,7 @@ local SOURCE = '[shortcuts]\nenabled = true\n'
 --- The document a clear of SOURCE leaves.
 local CLEARED = {
 	shortcuts = { key_combination_taps = { future_then_pair = "keep" }, key_combination_holds = {},
-		keyboard = { meta_star = "none" },
+		keyboard = { meta_period = "none", meta_star = "none" },
 		script_control = { script_altgr_backspace = "none", script_altgr_delete = "none",
 			script_altgr_enter = "none", script_altgr_escape = "none" },
 		sequences = { ["release-left_ctrl-left_shift"] = "none" } },

@@ -1469,7 +1469,8 @@ platform = "all"
 [sg_actions.emoji_picker]
 # Ergopti's own emoji picker (_shared/ui/emoji_picker), the same on the three
 # systems, which types the emoji picked where the user was typing.
-# open_emoji_picker opens the system's.
+# open_emoji_picker opens the system's. The combination of the system opens this
+# one out of the box (settings/data/features/manifest.toml).
 platform = "all"
 
 [sg_actions.leave_text_alone]

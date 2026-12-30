@@ -349,7 +349,7 @@ Réglages : Nombre de suggestions · Remplir la barre · Espace après une sugge
 
 ### Des emojis avec leur recherche
 
-Tous les emojis sont là, trouvés par un mot et rangés selon l’usage. La couleur de peau choisie est gardée. Sur un ordinateur, une action les ouvre dans une fenêtre. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.
+Tous les emojis sont là, trouvés par un mot et rangés selon l’usage. La couleur de peau choisie est gardée. Sur un ordinateur, le raccourci d’emojis du système les ouvre dans une fenêtre, sauf si sa ligne est supprimée. Sur un téléphone, la barre peut aussi proposer l’emoji du mot en cours.
 
 Par exemple : « chat » propose aussi 🐱.
 

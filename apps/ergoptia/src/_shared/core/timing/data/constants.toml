@@ -2136,6 +2136,11 @@ clipboard_history_look_ms = 500
 # HS: clipboard/adapters/remote_copy.lua.
 clipboard_history_remote_timeout_ms = 15000
 
+# macOS: how long a hotkey leaves its chord to macOS when the driver types that
+# very chord, so that the panel of the system opens and not the user's action.
+# HS: platform/input/hotkey_loan.lua.
+hotkey_lend_ms = 500
+
 # macOS: the menu's line of usage is refreshed at most this often. The menu bar
 # redraws a whole submenu for one line, too much for each copy.
 # HS: clipboard/engine/history_owner.lua.

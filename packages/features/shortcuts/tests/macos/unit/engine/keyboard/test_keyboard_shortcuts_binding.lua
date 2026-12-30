@@ -165,4 +165,25 @@ helpers.describe("keyboard shortcuts: a refused slot", function()
 	end)
 end)
 
+helpers.describe("keyboard shortcut bindings: the emoji combination of macOS", function()
+	local CHORD = require("tests.support.shortcuts.user_slots").EMOJI_CHORD
+
+	helpers.it("opens the picker of Ergopti from a fresh install", function()
+		desk.run({ shipped = true }, function(subject, ctx)
+			helpers.assert_eq(subject.start(), true)
+			local bound = desk.bound(ctx, CHORD)
+			helpers.assert_true(bound ~= nil, "macOS never sees the chord")
+			bound.callback()
+			helpers.assert_eq(ctx.executed, { { "emoji_picker", "keyboard__primary_secondary_space" } })
+		end)
+	end)
+
+	helpers.it("goes back to macOS once its row is deleted", function()
+		desk.run({ shipped = true, store = { primary_secondary_space = "none" } }, function(subject, ctx)
+			helpers.assert_eq(subject.start(), true)
+			helpers.assert_eq(desk.bound(ctx, CHORD), nil)
+		end)
+	end)
+end)
+
 return true
