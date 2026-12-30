@@ -199,11 +199,12 @@ _MWT_FailingAt(K, Operation, Target, Handle := 0) {
 	return Result
 }
 
-; Fails each intrinsic check of one operation in turn.
-_MWT_EveryCheckRefuses(Operation, M) {
+; Fails each of the Checks intrinsic checks of one operation in turn.
+_MWT_EveryCheckRefuses(Operation, M, Checks) {
 	Answer := { Value: 0 }
 	Total := _MWT_WithIntrinsicChecks((N) => true, () => Answer.Value := TrayMenuFrameNative(Operation, M))
-	AssertTrue(Total > 1 && Answer.Value, "control: " . Operation . " succeeds and checks more than once")
+	AssertTrue(Answer.Value, "control: " . Operation . " succeeds")
+	AssertEqual(Checks, Total, Operation . " checks before each step that relies on the intrinsics")
 	loop Total {
 		Result := _MWT_FailingAt(A_Index, Operation, M)
 		AssertEqual(0, Result.Error, Operation . " answers, it does not raise")
@@ -214,8 +215,10 @@ _MWT_EveryCheckRefuses(Operation, M) {
 
 _MWT_AnyLostCheckRefuses() {
 	M := _MWT_Probe()
-	for Operation in ["current", "capture"]
-		_MWT_EveryCheckRefuses(Operation, M)
+	; Current: at entry, after the class, after the name. Capture: at entry, after the
+	; handle, before each of the two rows, after the rows and with the last count.
+	for Operation, Checks in Map("current", 3, "capture", 6)
+		_MWT_EveryCheckRefuses(Operation, M, Checks)
 }
 Test("tray menu adapter: capture and current refuse whenever an intrinsic check fails (menu-frame)",
 	_MWT_AnyLostCheckRefuses)
@@ -270,6 +273,17 @@ _MWT_ReshapedIntrinsicsAreNotCurrent() {
 		Original := Func.Prototype.GetOwnPropDesc(Name)
 		Func.Prototype.DefineProp(Name, { Get: Original.Get, Set: (*) => 0 })
 		try AssertFalse(TrayMenuFrameNative("current"), Name . " gained a setter")
+		finally {
+			Func.Prototype.DeleteProp(Name)
+			Func.Prototype.DefineProp(Name, Original)
+		}
+	}
+	Answers := Map("Name", "DllCall", "IsBuiltIn", true)
+	for Name, Same in Answers {
+		Original := Func.Prototype.GetOwnPropDesc(Name)
+		Func.Prototype.DeleteProp(Name)
+		Func.Prototype.DefineProp(Name, { Get: ((Value, *) => Value).Bind(Same) })
+		try AssertFalse(TrayMenuFrameNative("current"), Name . " answers the same through another getter")
 		finally {
 			Func.Prototype.DeleteProp(Name)
 			Func.Prototype.DefineProp(Name, Original)

@@ -678,6 +678,36 @@
 			"title": "Metrics vault with each key store, and without one",
 			"checks": [],
 			"not_testable": "A person runs a session with GNOME Keyring, one with KWallet and one without a store; the vault, its migration and a locked store are unit-tested over a scripted store."
+		},
+		{
+			"id": "mutation_home_row_lock",
+			"title": "Home row over a lock or a sleep",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_damaged_file",
+			"title": "Damaged personal hotstring file",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_refused_api_key",
+			"title": "An API key the provider refuses",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_keyboard_unplug",
+			"title": "Keyboards unplugged and lost events",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_read_only_settings",
+			"title": "Hotstrings with a read-only config.toml",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
 		}
 	]
 }

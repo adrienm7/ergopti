@@ -126,8 +126,10 @@ _I18nDetectSystemLocale(LocaleProbe := 0) {
 ; is already available in Cache. Safe to call multiple times — subsequent calls
 ; are ignored if the locale has not changed.
 I18nInit(Cache, LocaleProbe := 0) {
-	global _I18nLocale, _I18nCacheLoaded, _I18nFlagExistsCache, _I18nConfiguredLocale
+	global _I18nLocale, _I18nCacheLoaded, _I18nFlagExistsCache, _I18nConfiguredLocale, _I18nFallbacksWarmed
 	_I18nConfiguredLocale := ""
+	; Which fallbacks a language needs changes with it. Those loaded already are kept.
+	_I18nFallbacksWarmed := false
 
 	if !IsSet(_I18nFlagExistsCache) || !(_I18nFlagExistsCache is Map)
 		_I18nFlagExistsCache := Map()

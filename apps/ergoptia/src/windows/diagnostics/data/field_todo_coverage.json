@@ -1005,6 +1005,96 @@
 			"title": "Optimot downloaded, then typed",
 			"checks": [],
 			"not_testable": "A person installs the layout from the layout manager and types its dead keys and locked modes; the grayed row and the download are unit-tested."
+		},
+		{
+			"id": "mutation_home_row_lock",
+			"title": "Home row over a lock or a sleep",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_damaged_file",
+			"title": "Damaged personal hotstring file",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_refused_api_key",
+			"title": "An API key the provider refuses",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_start_pause",
+			"title": "Pause in the second after a start",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_uninstall_question",
+			"title": "Uninstall and take-over questions asked again",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_native_answers",
+			"title": "What Windows answers and Wine does not",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_diagnostic_tools",
+			"title": "Two diagnostic tools",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_restore_settings",
+			"title": "Settings put back with an older version",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_menu_look",
+			"title": "The Windows menu",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_go_helpers",
+			"title": "Go helpers built for Windows",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_metrics_reader",
+			"title": "Statistics over unusual folders",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_metrics_rest",
+			"title": "Statistics, the checks of the lot page",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_metrics_sessions",
+			"title": "Statistics over a lock, a sleep and a pause",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_request_in_pause",
+			"title": "A request allowed during a pause",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
+		},
+		{
+			"id": "mutation_root_temp_file",
+			"title": "A temporary file at the root of a drive",
+			"checks": [],
+			"not_testable": "Needs a person or a machine no field run sets up: seen by the mutation campaign, whose unit tests hold the code side."
 		}
 	]
 }

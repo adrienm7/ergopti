@@ -26,6 +26,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const repoPaths = require('../../lib/repo-paths.cjs');
 const { seeded } = require('../../lib/seeded-random.cjs');
+const { shuffle } = require('./annealing.cjs');
 const { Net, featuresOf, packed } = require('./pen-net.cjs');
 
 const OUT = repoPaths.abs('packages', 'features/touch-keyboard/catalog/common/pen.json');
@@ -94,12 +95,12 @@ class Adam {
 			const [slopes, means, squares] = [this.slopes[part], this.means[part], this.squares[part]];
 			// The biases, every second part, are free.
 			const decay = part % 2 ? 0 : DECAY;
-			for (let i = 0; i < w.length; i++) {
-				const slope = slopes[i] + decay * w[i];
+			w.forEach((weight, i) => {
+				const slope = slopes[i] + decay * weight;
 				means[i] = FIRST * means[i] + (1 - FIRST) * slope;
 				squares[i] = SECOND * squares[i] + (1 - SECOND) * slope * slope;
 				w[i] -= (pace * (means[i] / first)) / (Math.sqrt(squares[i] / second) + 1e-8);
-			}
+			});
 			slopes.fill(0);
 		});
 	}
@@ -107,9 +108,9 @@ class Adam {
 
 /** Adds the slopes of one letter. */
 function learn(net, slopes, { letter, target }, random, share) {
-	const middle = net.middle(letter);
-	const mask = middle.map((v) => (random() < KEPT && v > 0 ? 1 / KEPT : 0));
-	for (let i = 0; i < middle.length; i++) middle[i] *= mask[i];
+	const cells = net.middle(letter);
+	const mask = cells.map((v) => (random() < KEPT && v > 0 ? 1 / KEPT : 0));
+	const middle = cells.map((v, i) => v * mask[i]);
 	const scores = net.scores(middle);
 	const [from, to] = net.setOf(target);
 	const most = Math.max(...scores.subarray(from, to));
@@ -119,17 +120,17 @@ function learn(net, slopes, { letter, target }, random, share) {
 	for (let o = from; o < to; o++) {
 		const slope = (shares[o - from] / sum - (o === target ? 1 : 0)) * share;
 		slopes[3][o] += slope;
-		for (let i = 0, at = o; i < middle.length; i++, at += net.outputs) {
+		middle.forEach((v, i) => {
+			const at = i * net.outputs + o;
 			behind[i] += slope * net.weights[2][at];
-			slopes[2][at] += slope * middle[i];
-		}
+			slopes[2][at] += slope * v;
+		});
 	}
-	for (let i = 0; i < behind.length; i++) slopes[1][i] += behind[i] *= mask[i];
-	for (let i = 0; i < letter.length; i++) {
-		if (letter[i] === 0) continue;
-		for (let o = 0, at = i * net.hidden; o < net.hidden; o++, at++)
-			slopes[0][at] += letter[i] * behind[o];
-	}
+	behind.forEach((slope, i) => (slopes[1][i] += behind[i] = slope * mask[i]));
+	letter.forEach((v, i) => {
+		if (v === 0) return;
+		for (let o = 0, at = i * net.hidden; o < net.hidden; o++, at++) slopes[0][at] += v * behind[o];
+	});
 }
 
 function train(letters) {
@@ -144,12 +145,8 @@ function train(letters) {
 	const net = Net.random(LETTERS.length, DIGITS.length, HIDDEN, normal);
 	const adam = new Adam(net.weights);
 	for (let round = 0; round < ROUNDS; round++) {
-		for (let i = all.length - 1; i > 0; i--) {
-			const j = Math.floor(random() * (i + 1));
-			[all[i], all[j]] = [all[j], all[i]];
-		}
-		for (let i = 0; i < all.length; i += BATCH) {
-			const batch = all.slice(i, i + BATCH);
+		shuffle(all, random);
+		for (const batch of Map.groupBy(all, (_, i) => Math.floor(i / BATCH)).values()) {
 			for (const one of batch) learn(net, adam.slopes, one, random, 1 / batch.length);
 			adam.step((PACE / 2) * (1 + Math.cos((Math.PI * round) / ROUNDS)));
 		}
@@ -190,4 +187,6 @@ function main([file]) {
 	console.log(figures);
 }
 
-main(process.argv.slice(2));
+module.exports = { Adam, bend, judge, learn, main, read, train };
+
+if (require.main === module) main(process.argv.slice(2));

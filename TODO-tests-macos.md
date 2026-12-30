@@ -525,6 +525,35 @@ Hands needed:
       asks nothing, the totals are the same. Deny the Keychain once (delete the item's access in Keychain Access): the
       statistics go on, the menu says « not encrypted », no password question comes back by itself.
 
+### Seen by the mutation campaign (2026-12-30)
+
+- [ ] <!-- field-point: mutation_home_row_lock --> **Home row over a lock or a sleep:** hold a home row modifier, lock
+      the session or put the computer to sleep, let go, then type the password: no modifier stays held. With either
+      hand allowed, fast overlaps of one hand leave no modifier.
+- [ ] <!-- field-point: mutation_damaged_file --> **Damaged personal hotstring file:** break one line of the personal
+      file, then of an additional file: the notice names the line left out, at the start and at a reload, and the
+      other lines still expand. The editor opens a damaged file. A programmable output with two pastes gives the
+      clipboard back.
+- [ ] <!-- field-point: mutation_refused_api_key --> **An API key the provider refuses:** enter a false key: it shows
+      neither in the message nor in the log.
+- [ ] <!-- field-point: mutation_core_undo_purge --> **Undo, purge, slow page and AI chord:** undo a settings change
+      right after an undo that had nothing to restore; purge a word with and without `data.sql.append-journal.json`
+      beside the ledger; open a window whose page loads slowly; with the AI off, press a chord bound to an AI action:
+      the application receives it.
+- [ ] <!-- field-point: mutation_ai_searches_mlx --> **Two web searches and an MLX download:** two web searches in a
+      row by gesture. An MLX model download: « Retry » then « Cancel » as soon as the window opens (one process left,
+      then none); change the port several times in a row: the last one wins.
+- [ ] <!-- field-point: mutation_start_renamed --> **Start with the tap-hold defaults renamed:** rename the tap-hold
+      defaults, start the app: it starts and says so ([page](docs/plans/mutation-lots/entry-points.md)).
+- [ ] <!-- field-point: mutation_wrap_row --> **The wrap row of the shortcuts menu:** « Taper un symbole encadre la
+      sélection » reads as before, its tick follows a click and the notification names it.
+- [ ] <!-- field-point: mutation_go_helpers --> **Go helpers built for macOS:** run
+      `tools/mutation/modules/go.mutation.json` there: the mutants of `worker_darwin`, `gssapi_stub` and `run_other`
+      cannot be judged on Linux.
+- [ ] <!-- field-point: mutation_metrics --> **Statistics, the steps of the lot page:** the 17 steps « To try on a
+      real Mac » of the [page](docs/plans/mutation-lots/metrics-macos.md); steps 12 to 17 try the repair of a history
+      file and the purge question.
+
 ## Layout matrix plan (code work)
 
 Maintainer decision of 2026-12-14: every feature is tested under every class of OS layout. The classes and their macOS

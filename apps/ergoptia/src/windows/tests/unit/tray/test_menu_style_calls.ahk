@@ -118,7 +118,7 @@ _MSC_PopupIsAskedCornersAndBorder(Count, Key) {
 			All := _MSC_Recorded(DllCall, () => Result := TrayMenuStyle_StylePopup(Hwnd), Accept)
 			Calls := _MSC_Only(All, Dwm)
 			ClassRead := _MSC_Only(All, _MSC_Target("user32", "GetClassNameW"))[1]
-			AssertTrue(ClassRead[7] * 2 <= ClassRead[5].Size, "Windows is never let write past the class buffer")
+			AssertEqual(ClassRead[5].Size, ClassRead[7] * 2, "Windows is told the whole class buffer, and no more")
 			AssertTrue(Result, "both attributes are applied")
 			AssertEqual(Styled + 1, _TrayMenuStyle.Styled)
 			AssertEqual(0, _TrayMenuStyle.LastResult)
@@ -418,6 +418,23 @@ _MSC_InitFollowsTheDarkTheme(Count, Key) {
 	}
 }
 Test("menu style calls: initialization reads the apps' dark theme", (*) => _TMST_With(_MSC_InitFollowsTheDarkTheme))
+
+_MSC_AnUnreadThemeIsNotDark(Count, Key) {
+	RegWrite(0, "REG_DWORD", Key, "AppsUseLightTheme")
+	Refused := _MSC_Contrast(0, 0)
+	Before := DllCall("uxtheme\GetThemeAppProperties", "uint")
+	try _MWS_WithEntries("SetThemeAppProperties", "IsThemeActive", () => _MSC_Fresh(_Body))
+	finally DllCall("uxtheme\SetThemeAppProperties", "uint", Before)
+	_Body() {
+		Calls := _MSC_Only(_MSC_Recorded(DllCall, () => _MWT_Thrown(() => TrayMenuStyle_Init("10.0.19045")),
+			Refused.Answer), Refused.Target)
+		AssertEqual(1, Calls.Length, "control: the theme was asked for, and Windows refused")
+		AssertFalse(TrayMenuStyle_IsDark(), "a theme nobody could read is not called dark")
+		TrayMenuStyle_Shutdown()
+	}
+}
+Test("menu style calls: a theme that cannot be read at initialization is not dark",
+	(*) => _TMST_With(_MSC_AnUnreadThemeIsNotDark))
 
 _MSC_DarkRowsAskTheDarkClass() {
 	global _TrayMenuStyle, _TrayMenuFont

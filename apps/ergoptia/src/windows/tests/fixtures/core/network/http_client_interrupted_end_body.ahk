@@ -26,10 +26,11 @@ class EndOs {
 		Work.Call()
 	}
 }
-; Stands for the built-in function in the whole script, the adapters included.
+; Stands for the built-in function in the whole script, the adapters included. The
+; built-in reads an empty argument as "On".
 Critical(Setting := "On") {
 	Previous := EndOs.Uninterruptible
-	EndOs.Uninterruptible := Setting = "On" ? 16 : Setting = "Off" ? 0 : Setting
+	EndOs.Uninterruptible := (Setting = "On" || Setting = "") ? 16 : Setting = "Off" ? 0 : Setting
 	if Previous && !EndOs.Uninterruptible
 		EndOs.LetIn()
 	return Previous

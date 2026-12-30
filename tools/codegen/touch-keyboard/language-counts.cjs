@@ -55,8 +55,13 @@ function trigrams(languages, known) {
 		for (const [text, count] of kept)
 			shares.set(text, (shares.get(text) ?? 0) + (weight * count) / total);
 	}
-	return [...shares].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+	// The first sort is that of the characters; the second one keeps it between equal shares.
+	return [...shares].sort().sort((a, b) => b[1] - a[1]);
 }
+
+/** The heads of the parts of a dictionary: the words, then what follows them. */
+const WORDS = '\n@words\n';
+const PAIRS = '\n@pairs';
 
 /** What a score of the dictionary counts: ten times the logarithm of its share of a billion words. */
 const share = (score) => 10 ** (score / 10);
@@ -71,12 +76,8 @@ function words(language) {
 		repoPaths.abs('dictionary.package', 'catalog', 'languages', FOLDERS[language], 'context.txt'),
 		'utf8'
 	);
-	const lines = text.slice(
-		text.indexOf('\n@words\n') + '\n@words\n'.length,
-		text.indexOf('\n@pairs')
-	);
-	const all = lines
-		.trimEnd()
+	const all = text
+		.slice(text.indexOf(WORDS) + WORDS.length, text.indexOf(PAIRS))
 		.split('\n')
 		.flatMap((line) => {
 			const at = line.indexOf(':');

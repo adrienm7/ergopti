@@ -101,6 +101,13 @@ local function broken_line_cases(helpers)
 		helpers.assert_true(box.files[box.path]:find(source, 1, true) ~= nil, box.files[box.path])
 	end)
 
+	helpers.it("versions a file with a table inside an array of quoted name, and keeps its text", function()
+		local source = "[_meta]\nschema_version = 1\n[[\"list\"]]\n[list.item]\nx = 1\n"
+		local box = sandbox(new_path(), source)
+		helpers.assert_eq(run(box).status, "migrated")
+		helpers.assert_eq(box.files[box.path], (source:gsub("schema_version = 1", "schema_version = 2")))
+	end)
+
 	helpers.it("takes no version stamp from the section after a broken line", function()
 		local box = sandbox(new_path(), "[_meta]\njunk {\n[b]\n}\nschema_version = 7\n")
 		helpers.assert_eq(Engine.boot(box.options).status, "migrated")

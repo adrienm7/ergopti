@@ -42,6 +42,8 @@ const SUB_NAMES = new Set(Rules.SUBS);
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const OUT_DIR = 'docs/design/structure-plan';
 const PREFIX = `${Census.BASE}/`;
+// How many folders a tree's own path names (<base>/linux).
+const TREE_DEPTH = PREFIX.split('/').length;
 
 // History is not rewritten: dated audit records name the paths of their day.
 // The plan, its appendices, its own tools and tests describe today's tree on
@@ -94,8 +96,7 @@ function isCodeFolder(treeRelFolder) {
 	return (
 		!/^tests(\/|$)/.test(rel) &&
 		!/(^|\/)test(\/|$)/.test(rel) &&
-		Census.exemptionOf(treeRelFolder) === null &&
-		Census.exemptionOf(rel) === null
+		Census.exemptionOf(treeRelFolder) === null
 	);
 }
 
@@ -113,7 +114,9 @@ function isPlatformMarker(treeRel) {
 }
 
 function foldSingletons(map, existing) {
-	for (let pass = 0; pass < 8; pass++) {
+	// Every change shortens a path or retires a file, so the rounds end.
+	for (let changed = true; changed; ) {
+		changed = false;
 		const targets = [...map.values()].filter(Boolean);
 		const taken = new Set(targets);
 		const table = Census.folderTable(targets);
@@ -123,9 +126,9 @@ function foldSingletons(map, existing) {
 		for (const [folder, entries] of table) {
 			const [tree, ...rest] = folder.split('/');
 			const key = Census.counterpartKey(tree, rest.join('/'));
-			if (key) largest.set(key, Math.max(largest.get(key) || 0, entries.size));
+			// A folder of the table has one entry at least.
+			largest.set(key, Math.max(largest.get(key) ?? 1, entries.size));
 		}
-		let changed = false;
 		for (const [folder, entries] of table) {
 			if (entries.size !== 1 || folder.split('/').length < 2) continue;
 			// Only the driver trees and the common roots that mirror them fold:
@@ -134,8 +137,7 @@ function foldSingletons(map, existing) {
 			// Shared data keeps its folders: codegen and the drivers read them by
 			// path, and some by directory (db/migrations/).
 			if (/^common\/(.+\/)?data\//.test(`${folder}/`)) continue;
-			if (Census.exemptionOf(folder) || Census.exemptionOf(folder.split('/').slice(1).join('/')))
-				continue;
+			if (Census.exemptionOf(folder)) continue;
 			// Test runners discover suites by folder (module groups, stubs,
 			// startup smokes), so a test folder that is a singleton today is left
 			// to its suite; one the plan creates or empties down to one file folds.
@@ -160,7 +162,7 @@ function foldSingletons(map, existing) {
 			}
 			const [tree, ...rest] = folder.split('/');
 			const key = Census.counterpartKey(tree, rest.join('/'));
-			if (isCodeFolder(folder) && key && largest.get(key) >= Census.MIN_ENTRIES) continue;
+			if (isCodeFolder(folder) && largest.get(key) >= Census.MIN_ENTRIES) continue;
 			const child = `${folder}/${only}`;
 			if (table.has(child)) {
 				// A folder holding one folder, such as core/events/ holding only
@@ -177,11 +179,9 @@ function foldSingletons(map, existing) {
 			}
 			// A test fold stops at the feature (or core/<domain>) it covers: a test
 			// file never lands loose in tests/<kind>/ or tests/<kind>/core/.
-			if (!isCodeFolder(folder)) {
-				const p = folder.split('/');
-				const depth = ['core', 'platform'].includes(p[3]) ? 5 : 4;
-				if (p[0] !== 'common' && p[1] === 'tests' && p.length - 1 < depth) continue;
-			}
+			const p = folder.split('/');
+			const depth = ['core', 'platform'].includes(p[3]) ? 5 : 4;
+			if (p[0] !== 'common' && p[1] === 'tests' && p.length - 1 < depth) continue;
 			const parent = folder.split('/').slice(0, -1).join('/');
 			const dirName = folder.split('/').pop();
 			const ext = path.extname(only);
@@ -200,7 +200,6 @@ function foldSingletons(map, existing) {
 				}
 			}
 		}
-		if (!changed) return;
 	}
 }
 
@@ -228,8 +227,7 @@ function renamePrefixes(map) {
 	for (const t of proposals.values()) count.set(t, (count.get(t) || 0) + 1);
 	const original = new Set([...map.values()].filter(Boolean));
 	for (const [old, t] of proposals) {
-		if (t === map.get(old)) continue;
-		if (count.get(t) > 1 || original.has(t)) continue; // ambiguous: keep the name
+		if (count.get(t) > 1 || original.has(t)) continue; // unchanged or ambiguous: keep the name
 		map.set(old, t);
 	}
 }
@@ -428,17 +426,7 @@ function luaModuleName(treeRel, target = false) {
 
 /** Every tracked text file of the repository, outside the never-rewritten set. */
 function textFiles() {
-	return Census.trackedFiles(ROOT).length
-		? require('node:child_process')
-				.execFileSync('git', ['ls-files', '-z'], {
-					cwd: ROOT,
-					encoding: 'utf8',
-					maxBuffer: 64 * 1024 * 1024
-				})
-				.split('\0')
-				.filter(Boolean)
-				.filter((f) => !BINARY.test(f) && !neverRewritten(f))
-		: [];
+	return TRACKED.filter((f) => !BINARY.test(f) && !neverRewritten(f));
 }
 
 /** The category a referencing file falls in, which decides its gate. */
@@ -466,10 +454,10 @@ function resolvePathToken(
 	file,
 	inTree,
 	byRepoPath,
-	sharedArgument = false,
-	folders = null,
-	toolDriver = null,
-	entryScript = false
+	sharedArgument,
+	folders,
+	toolDriver,
+	entryScript
 ) {
 	// //go:build or a // comment: a comment marker, never a path the plan
 	// moves (file:///A.app/… is a path, after its empty authority).
@@ -480,11 +468,11 @@ function resolvePathToken(
 	// Paths.shared("modules/hotstrings"): the argument is relative to common,
 	// whatever the driver's own tree holds under the same name.
 	// The root itself (SHARED .. "/lua") is the root switch's.
-	if (sharedArgument && !token.startsWith(PREFIX) && token.replace(/^\//, '') !== 'lua')
+	if (sharedArgument && !token.startsWith(PREFIX) && !/^\/?lua$/.test(token))
 		candidates.push({
 			form: 'shared',
 			lead: '',
-			abs: path.posix.normalize(`${PREFIX}common/${token.replace(/^\//, '')}`)
+			abs: path.posix.normalize(`${PREFIX}common/${token}`)
 		});
 	if (token.startsWith(PREFIX)) candidates.push({ form: 'repo', lead: '', abs: token });
 	// repository .. "/apps/ergoptia/…": the leading slash joins the root.
@@ -518,7 +506,7 @@ function resolvePathToken(
 				abs: path.posix.normalize(`${PREFIX}${inTree}/${rest}`)
 			});
 		// Paths.shared("modules/llm/x.json") and its peers resolve against common/.
-		if (inTree !== 'common' && !lead && !fileRelative)
+		if (!lead && !fileRelative)
 			candidates.push({
 				form: 'shared',
 				lead,
@@ -539,16 +527,16 @@ function resolvePathToken(
 		// A shared file naming a driver's own file by its place under the driver
 		// root (folder .. "/adapters/file_system.lua"): read against each driver
 		// that holds it; it follows only where they all move it alike.
-		if (inTree === 'common' && !lead && !fileRelative && rest.replace(/^\//, '').includes('/')) {
+		if (inTree === 'common' && !lead && !fileRelative && /[^/]\//.test(rest)) {
 			const drivers = Census.DRIVERS.filter((d) =>
 				EXISTING.has(path.posix.normalize(`${PREFIX}${d}/${rest}`))
 			);
-			if (drivers.length)
+			for (const d of drivers)
 				candidates.push({
 					form: 'driver',
 					lead,
 					drivers,
-					abs: path.posix.normalize(`${PREFIX}${drivers[0]}/${rest}`)
+					abs: path.posix.normalize(`${PREFIX}${d}/${rest}`)
 				});
 		}
 	}
@@ -581,7 +569,7 @@ function resolvePathToken(
 	// a partial repository path that embeds a tree keeps what precedes it.
 	for (const t of Census.TREES) {
 		const at = token.indexOf(`/${t}/`);
-		if (at >= 0)
+		if (at !== -1)
 			candidates.push({
 				form: 'embedded',
 				lead: '',
@@ -604,7 +592,7 @@ function resolvePathToken(
 	// driver's own folder) would read as common/modules/hotstrings whenever
 	// only the shared one moves.
 	const existing = candidates.find((c) => EXISTING.has(c.abs));
-	if (!existing && folders && token.includes('/')) {
+	if (!existing && folders) {
 		// A file the index does not hold (generated, never committed) in a
 		// folder that moves whole follows its folder. Explicit forms only: a
 		// bare relative name may be anything.
@@ -632,11 +620,10 @@ function resolvePathToken(
 		const places = new Set(
 			existing.drivers.map((d) => {
 				const old = `${PREFIX}${d}/${rest}`;
-				const target = byRepoPath.has(old) ? byRepoPath.get(old) : old;
-				return target ? path.posix.relative(`${PREFIX}${d}`, target) : null;
+				return path.posix.relative(`${PREFIX}${d}`, byRepoPath.get(old) || old);
 			})
 		);
-		if (places.size !== 1 || places.has(null)) return null;
+		if (places.size !== 1) return null;
 	}
 	return {
 		form: existing.form,
@@ -647,23 +634,22 @@ function resolvePathToken(
 	};
 }
 
-// Every tracked file and folder of the repository, as the index has them.
-const EXISTING = (() => {
-	const out = new Set();
-	for (const f of require('node:child_process')
-		.execFileSync('git', ['ls-files', '-z'], {
-			cwd: ROOT,
-			encoding: 'utf8',
-			maxBuffer: 64 * 1024 * 1024
-		})
-		.split('\0')
-		.filter(Boolean)) {
-		out.add(f);
-		const parts = f.split('/');
-		for (let i = 1; i < parts.length; i++) out.add(parts.slice(0, i).join('/'));
-	}
-	return out;
-})();
+/** The folders that hold a path, outermost first, from the one `depth` names deep. */
+function foldersAbove(file, depth = 1) {
+	const parts = file.split('/');
+	const folders = [];
+	for (let i = depth; i < parts.length; i++) folders.push(parts.slice(0, i).join('/'));
+	return folders;
+}
+
+// Every tracked file of the repository, as the index has them.
+const TRACKED = require('node:child_process')
+	.execFileSync('git', ['ls-files', '-z'], { cwd: ROOT, encoding: 'utf8', maxBuffer: Infinity })
+	.split('\0')
+	.filter(Boolean);
+
+// The same files, and every folder that holds one.
+const EXISTING = new Set(TRACKED.flatMap((file) => [file, ...foldersAbove(file)]));
 
 const SPLIT = '(split)';
 
@@ -677,11 +663,9 @@ const SPLIT = '(split)';
 function directoryMap(map) {
 	const seen = new Map();
 	for (const [old, target] of map) {
-		const parts = old.split('/');
-		for (let i = 2; i < parts.length; i++) {
-			const dir = parts.slice(0, i).join('/');
+		for (const dir of foldersAbove(old, 2)) {
 			// Folders only: a file renamed in place does not scatter its folder.
-			const relDir = parts.slice(i, -1).join('/');
+			const relDir = path.posix.dirname(old).slice(dir.length + 1);
 			const tdir = target === null ? null : path.posix.dirname(target);
 			let next;
 			if (tdir === null) next = null;
@@ -699,7 +683,7 @@ function directoryMap(map) {
 	for (const [dir, targets] of seen) {
 		const live = [...targets].filter((t) => t !== null);
 		if (live.length === 0) continue;
-		const value = live.length === 1 && live[0] !== SPLIT ? live[0] : SPLIT;
+		const value = live.length === 1 ? live[0] : SPLIT;
 		if (value !== dir) out.set(PREFIX + dir, value === SPLIT ? SPLIT : PREFIX + value);
 	}
 	return out;
@@ -710,36 +694,37 @@ function directoryMap(map) {
  * files (windows/modules/llm → windows/ai), when it is deeper than the tree
  * root: what a sentence naming the old folder should name instead.
  */
-function splitSuccessors(map, byRepoDir) {
+function splitSuccessors(map) {
 	const out = new Map();
 	const common = (a, b) => {
-		const x = a.split('/');
-		const y = b.split('/');
-		let i = 0;
-		while (i < x.length && i < y.length && x[i] === y[i]) i++;
-		return x.slice(0, i).join('/');
+		const other = b.split('/');
+		const parts = a.split('/');
+		return parts
+			.slice(
+				0,
+				[...parts, null].findIndex((part, i) => part !== other[i])
+			)
+			.join('/');
 	};
 	const acc = new Map();
 	for (const [old, target] of map) {
 		if (!target) continue;
-		const parts = old.split('/');
-		for (let i = 2; i < parts.length; i++) {
-			const dir = PREFIX + parts.slice(0, i).join('/');
-			if (byRepoDir.get(dir) !== SPLIT) continue;
-			const t = PREFIX + path.posix.dirname(target);
-			acc.set(dir, acc.has(dir) ? common(acc.get(dir), t) : t);
+		const home = PREFIX + path.posix.dirname(target);
+		for (const folder of foldersAbove(old, 2)) {
+			const dir = PREFIX + folder;
+			acc.set(dir, acc.has(dir) ? common(acc.get(dir), home) : home);
 		}
 	}
 	// The tree root itself is a valid successor for code (a list of layer roots
 	// becomes the driver root); prose only takes a folder below it.
-	for (const [dir, c] of acc) if (c.split('/').length >= 3) out.set(dir, c);
+	for (const [dir, c] of acc) if (c.split('/').length >= TREE_DEPTH) out.set(dir, c);
 	return out;
 }
 
 /** True when the match at `index` is documentation or a comment, not code. */
 function isProse(file, text, code, index) {
 	if (/\.(md|txt)$/i.test(file)) return true;
-	if (code !== null) return code[index] === ' ' && text[index] !== ' ';
+	if (code !== null) return code[index] === ' ';
 	if (!/\.(c?js|mjs|py|sh|ya?ml|ps1|swift|go|c|h)$/.test(file)) return false;
 	const lineStart = text.lastIndexOf('\n', index) + 1;
 	const before = text.slice(lineStart, index);
@@ -752,9 +737,9 @@ function isProse(file, text, code, index) {
  * @returns {{form: string, lead: string, oldRepo: string, newRepo: string}|null}
  */
 function resolveOwnRelative(token, file, selfTarget) {
+	if (!selfTarget || !/^\.\.?[\\/]/.test(token)) return null;
 	const abs = path.posix.normalize(`${path.posix.dirname(file)}/${token.replace(/\\/g, '/')}`);
-	if (!EXISTING.has(abs) || !selfTarget) return null;
-	return { form: 'file', lead: '', oldRepo: abs, newRepo: abs };
+	return EXISTING.has(abs) ? { form: 'file', lead: '', oldRepo: abs, newRepo: abs } : null;
 }
 
 /** Escapes a path for a Lua pattern the way the sources write it. */
@@ -768,23 +753,26 @@ const luaPatternEscape = (p) => p.replace(/[.-]/g, (c) => `%${c}`);
  */
 function ownTails(text, selfOld, selfTarget) {
 	const out = [];
-	const tree = selfOld.split('/')[0];
+	const inTree = (treeRel) => treeRel.slice(treeRel.indexOf('/') + 1);
+	const [ownRel, newRel] = [inTree(selfOld), inTree(selfTarget)];
+	// The new spelling of an end of the file's own path; null when it is not one, or
+	// when the file leaves the folders above it.
+	const newTail = (tail) => {
+		if (!`/${ownRel}`.endsWith(`/${tail}`)) return null;
+		const anchor = ownRel.slice(0, ownRel.length - tail.length); // kept, with its trailing slash
+		return newRel.startsWith(anchor) ? newRel.slice(anchor.length) : null;
+	};
+	const plain = (pattern) => pattern.replace(/%([.-])/g, '$1');
 	for (const m of text.matchAll(
 		/\/((?:[\w]+(?:%[.-][\w]+)*\/)*)([\w]+(?:%[.-][\w]+)*%\.lua|\[\^\/\]\+)\$/g
 	)) {
-		const dirs = m[1].replace(/%([.-])/g, '$1');
-		const leaf = m[2] === '[^/]+' ? null : m[2].replace(/%([.-])/g, '$1');
-		const ownRel = selfOld.slice(tree.length + 1);
-		const tail = dirs + (leaf || path.posix.basename(selfOld));
-		if (!`/${ownRel}`.endsWith(`/${tail}`)) continue;
-		const anchor = ownRel.slice(0, ownRel.length - tail.length); // kept, with its trailing slash
-		const newRel = selfTarget.slice(tree.length + 1);
-		if (!newRel.startsWith(anchor)) continue;
-		const newTail = newRel.slice(anchor.length);
-		const spelled = leaf
-			? luaPatternEscape(newTail)
-			: `${luaPatternEscape(path.posix.dirname(newTail) === '.' ? '' : `${path.posix.dirname(newTail)}/`)}[^/]+`;
-		const next = `/${spelled}$`.replace('//', '/');
+		const any = m[2] === '[^/]+';
+		const tail = newTail(plain(m[1]) + (any ? path.posix.basename(selfOld) : plain(m[2])));
+		if (tail === null) continue;
+		const spelled = any
+			? luaPatternEscape(tail.slice(0, tail.lastIndexOf('/') + 1)) + m[2]
+			: luaPatternEscape(tail);
+		const next = `/${spelled}$`;
 		if (next !== m[0]) out.push({ old: m[0], new: next });
 	}
 	// The same tail spelled with a separator variable:
@@ -792,33 +780,33 @@ function ownTails(text, selfOld, selfTarget) {
 	for (const m of text.matchAll(
 		/(["'])\^\(\.\*\)\1((?:\s*\.\.\s*\w+\s*\.\.\s*(["'])[\w%.$-]+\3)+)/g
 	)) {
-		const sepVar = (m[2].match(/\.\.\s*(\w+)\s*\.\./) || [])[1];
-		const parts = [...m[2].matchAll(/(["'])([\w%.$-]+)\1/g)].map((x) => x[2]);
-		const lastRaw = parts[parts.length - 1];
-		if (!sepVar || (!lastRaw.endsWith('%.lua$') && !lastRaw.endsWith('%.lua'))) continue;
-		const dollar = lastRaw.endsWith('$');
-		const tail = parts
-			.map((p, i) => (i === parts.length - 1 && dollar ? p.slice(0, -1) : p))
-			.map((p) => p.replace(/%([.-])/g, '$1'))
-			.join('/');
-		const ownRel = selfOld.slice(tree.length + 1);
-		if (!`/${ownRel}`.endsWith(`/${tail}`)) continue;
-		const anchor = ownRel.slice(0, ownRel.length - tail.length);
-		const newRel = selfTarget.slice(tree.length + 1);
-		if (!newRel.startsWith(anchor)) continue;
-		const q = m[3];
-		const spelled = newRel
-			.slice(anchor.length)
+		const [, sepVar] = m[2].match(/\.\.\s*(\w+)\s*\.\./);
+		const joined = [...m[2].matchAll(/(["'])([\w%.$-]+)\1/g)].map((x) => x[2]).join('/');
+		const end = joined.endsWith('$') ? '$' : '';
+		const tail = newTail(plain(joined).replace(/\$$/, ''));
+		if (tail === null) continue;
+		const spelled = `${luaPatternEscape(tail)}${end}`
 			.split('/')
-			.map(
-				(p, i, all) =>
-					` .. ${sepVar} .. ${q}${luaPatternEscape(p)}${i === all.length - 1 && dollar ? '$' : ''}${q}`
-			)
+			.map((p) => ` .. ${sepVar} .. ${m[3]}${p}${m[3]}`)
 			.join('');
 		if (spelled !== m[2]) out.push({ old: m[0], new: `${m[1]}^(.*)${m[1]}${spelled}` });
 	}
 	return out;
 }
+
+/**
+ * How many folders above `target` stands the folder `climbs` above `old`; null when
+ * there is none, or when `target` is not below it.
+ */
+function recountedClimbs(old, target, climbs) {
+	const base = foldersAbove(old).at(-climbs);
+	const homes = foldersAbove(target);
+	return homes.includes(base) ? homes.length - homes.indexOf(base) : null;
+}
+
+/** The first line of a climb written one folder per line. */
+const LINE_CLIMB =
+	/^(\s*)local\s+(\w+)\s*=\s*NativePath\.dirname\((\w+)\)(?:\s+or\s+\3)?\s*(?:--.*)?$/;
 
 /**
  * The dirname() climbs a moving Lua file makes from its own source path to
@@ -831,37 +819,26 @@ function ownClimbs(text, selfOld, selfTarget) {
 	const vars = [
 		...text.matchAll(/\blocal\s+(\w+)\s*=[^\n]*\bdebug\.getinfo\(\s*1\s*,\s*["']S["']\s*\)/g)
 	].map((m) => m[1]);
-	// The anchor a climb of k folders reaches from the file today, and the
-	// number of climbs that reaches it from the new place (null: no stable anchor).
-	const climbsFor = (k) => {
-		const oldParts = selfOld.split('/');
-		if (k >= oldParts.length) return null;
-		const anchor = oldParts.slice(0, oldParts.length - k).join('/');
-		if (!selfTarget.startsWith(`${anchor}/`)) return null;
-		return selfTarget.split('/').length - anchor.split('/').length;
-	};
 	// One climb per line: local dir = NativePath.dirname(src) or src, then
 	// dir = NativePath.dirname(dir) or dir / dir = dir and NativePath.dirname(dir).
 	const lines = text.split('\n');
-	for (let i = 0; i < lines.length; i++) {
-		const head = lines[i].match(
-			/^(\s*)local\s+(\w+)\s*=\s*NativePath\.dirname\((\w+)\)(?:\s+or\s+\3)?\s*(?:--.*)?$/
-		);
+	for (const [i, line] of lines.entries()) {
+		const head = line.match(LINE_CLIMB);
 		if (!head || !vars.includes(head[3])) continue;
 		const x = head[2];
 		const step = new RegExp(
 			`^(\\s*)${x}\\s*=\\s*(?:${x}\\s+and\\s+NativePath\\.dirname\\(${x}\\)|NativePath\\.dirname\\(${x}\\)\\s+or\\s+${x})\\s*(?:--.*)?$`
 		);
 		let j = i + 1;
-		while (j < lines.length && step.test(lines[j])) j++;
+		while (step.test(lines[j])) j++;
 		const k = j - i;
-		const k2 = climbsFor(k);
-		if (k2 === null || k2 === k || k2 < 1) continue;
+		const k2 = recountedClimbs(selfOld, selfTarget, k);
+		if (k2 === null || k2 === k) continue;
 		const block = lines.slice(i, j);
 		const template = (
-			j - 1 > i ? lines[j - 1] : `${head[1]}${x} = ${x} and NativePath.dirname(${x})`
+			block.length > 1 ? block.at(-1) : `${head[1]}${x} = ${x} and NativePath.dirname(${x})`
 		).replace(/\s*--.*$/, '');
-		const next = k2 > k ? [...block, ...Array(k2 - k).fill(template)] : block.slice(0, k2);
+		const next = Array.from({ length: k2 }, (_, n) => block[n] ?? template);
 		out.push({ old: block.join('\n'), new: next.join('\n') });
 	}
 	for (const v of new Set(vars)) {
@@ -871,13 +848,9 @@ function ownClimbs(text, selfOld, selfTarget) {
 			const asserts = (m[1].match(/assert\(/g) || []).length;
 			const closers = k + asserts;
 			const after = text.slice(m.index + m[0].length, m.index + m[0].length + closers);
-			if (after !== ')'.repeat(closers)) continue;
-			const oldParts = selfOld.split('/');
-			if (k >= oldParts.length) continue;
-			const anchor = oldParts.slice(0, oldParts.length - k).join('/');
-			if (!selfTarget.startsWith(`${anchor}/`)) continue;
-			const k2 = selfTarget.split('/').length - anchor.split('/').length;
-			if (k2 === k) continue;
+			if (after !== ')'.repeat(closers) || LINE_CLIMB.test(lineAt(text, m.index))) continue;
+			const k2 = recountedClimbs(selfOld, selfTarget, k);
+			if (k2 === null || k2 === k) continue;
 			const wrap = asserts > 0;
 			let expr = `NativePath.dirname(${v})`;
 			for (let i = 1; i < k2; i++)
@@ -888,15 +861,46 @@ function ownClimbs(text, selfOld, selfTarget) {
 	return out;
 }
 
-let CONFIG_KEYS = null;
+/**
+ * Keeps the last answer of `read`: each token of a file asks the same question of
+ * the same text.
+ */
+function remember(read) {
+	// Equal to nothing, so the first question is always read.
+	let asked = NaN;
+	let answer;
+	return (question) => {
+		if (question !== asked) {
+			answer = read(question);
+			asked = question;
+		}
+		return answer;
+	};
+}
+
+/** True when an offset is in a span; no token starts on either end of one. */
+const within = (index, { from, to }) => Math.min(Math.max(index, from), to) === index;
+
+/** The offset of the bracket that closes the one at `at`; none when it stays open. */
+function closingBracket(text, at) {
+	const open = text[at];
+	const brackets = new RegExp(open === '[' ? /[[\]]/g : /[{}]/g);
+	brackets.lastIndex = at;
+	let depth = 0;
+	for (const { 0: bracket, index } of text.matchAll(brackets)) {
+		if (bracket === open) depth += 1;
+		else if (--depth === 0) return index;
+	}
+	return undefined;
+}
+
 /**
  * The configuration keys, from the generated config_keys.lua wherever the plan
  * has put it: a key such as "llm.app_profile_overrides" can spell a module
  * name, and a stored setting must keep its key.
  * @returns {Set<string>}
  */
-function configKeys() {
-	if (CONFIG_KEYS) return CONFIG_KEYS;
+const configKeys = remember(() => {
 	// The generator names its output (and the steps rewrite that name with the
 	// move): the key list is found wherever the plan has put it, renamed or not.
 	const generator = fs.readFileSync(
@@ -908,24 +912,19 @@ function configKeys() {
 		throw new Error(
 			`codegen-config-keys.cjs names no Lua output the index holds (${output}): the plan needs the key list`
 		);
-	CONFIG_KEYS = new Set();
-	for (const m of fs.readFileSync(path.join(ROOT, output), 'utf8').matchAll(/=\s*"([^"]+)"/g))
-		CONFIG_KEYS.add(m[1]);
-	return CONFIG_KEYS;
-}
+	const keys = fs.readFileSync(path.join(ROOT, output), 'utf8').matchAll(/=\s*"([^"]+)"/g);
+	return new Set([...keys].map((m) => m[1]));
+});
 
-let LOCALE_KEYS = null;
 /** The keys of the English locale, wherever the plan has put it. */
-function localeKeys() {
-	if (LOCALE_KEYS) return LOCALE_KEYS;
+const localeKeys = remember(() => {
 	const source = [...EXISTING].find((f) =>
 		new RegExp(`^${PREFIX}common/(.+/)?locales/en\\.json$`).test(f)
 	);
 	if (!source)
 		throw new Error('locales/en.json not found under common: the plan needs the key list');
-	LOCALE_KEYS = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, source), 'utf8'))));
-	return LOCALE_KEYS;
-}
+	return new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, source)))));
+});
 
 /** True when the token at `index` opens the argument of a Paths.shared call. */
 function isSharedArgument(text, index) {
@@ -947,42 +946,29 @@ function isSharedArgument(text, index) {
 	if (named && new RegExp(`\\b\\w*[sS]hared\\w*\\(\\s*${named[1]}\\s*[,)]`).test(text)) return true;
 	// const SOURCES = ['data/x.json', …] … SOURCES.map((s) => sharedRel(s)):
 	// the elements of a list the file hands to a shared helper.
-	if (sharedLists(text).some(([from, to]) => index > from && index < to)) return true;
+	if (sharedLists(text).some((list) => within(index, list))) return true;
 	// paths.shared = function(path) if path == "modules/hotstrings" …: the
 	// argument a stand-in of a shared resolver is compared with.
-	if (
-		sharedStandIns(text).some((sc) => index > sc.from && index < sc.to && sc.compare.test(before))
-	)
-		return true;
+	if (sharedStandIns(text).some((sc) => within(index, sc) && sc.compare.test(before))) return true;
 	// read('lua/test/format.lua', SHARED): the base comes after the path.
 	if (/^[^"'`\n]*["'`]\s*,\s*\w*SHARED\w*\s*\)/.test(text.slice(index, index + 200))) return true;
-	return (
-		/\b\w*[sS]hared(?!_llm)\w*\(\s*["'`]$/.test(before) &&
-		!/shared_llm_path\(\s*["'`]$/.test(before)
-	);
+	return /\b\w*[sS]hared(?!_llm)\w*\(\s*["'`]$/.test(before);
 }
 
-let standInText = null;
-let standIns = [];
 /**
  * The stand-ins a test assigns to a shared resolver (paths.shared =
  * function(path) … end), each with the lines its parameter is compared in.
  * @returns {Array<{from: number, to: number, compare: RegExp}>}
  */
-function sharedStandIns(text) {
-	if (text === standInText) return standIns;
-	standIns = [];
-	for (const m of text.matchAll(
-		/\b[\w.]*[sS]hared(?!_llm)\w*\s*=\s*function\s*\(\s*([A-Za-z_]\w*)/g
-	))
-		standIns.push({
+const sharedStandIns = remember((text) =>
+	[...text.matchAll(/\b[\w.]*[sS]hared(?!_llm)\w*\s*=\s*function\s*\(\s*([A-Za-z_]\w*)/g)].map(
+		(m) => ({
 			from: m.index,
 			to: m.index + 1500,
 			compare: new RegExp(`\\b${m[1]}\\s*[=~!]==?\\s*["'\`]$`)
-		});
-	standInText = text;
-	return standIns;
-}
+		})
+	)
+);
 
 /**
  * The tables a require stand-in answers from (function environment.require(name)
@@ -992,35 +978,25 @@ function sharedStandIns(text) {
 function standInTables(text) {
 	const tables = new Set();
 	for (const m of text.matchAll(
-		/(?:\bfunction\s+[\w.:]*\brequire\s*\(\s*([A-Za-z_]\w*)\s*\)|\brequire\s*=\s*function\s*\(\s*([A-Za-z_]\w*)\s*\))([^\n]*\n){0,6}/g
-	)) {
-		const param = m[1] || m[2];
-		for (const t of m[0].matchAll(new RegExp(`\\b([A-Za-z_]\\w*)\\[\\s*${param}\\s*\\]`, 'g')))
+		/(?:\bfunction\s+[\w.:]*\brequire\s*\(\s*([A-Za-z_]\w*)\s*\)|\brequire\s*=\s*function\s*\(\s*([A-Za-z_]\w*)\s*\))(?=((?:[^\n]*\n){0,6}))/g
+	))
+		for (const t of m[3].matchAll(
+			new RegExp(`\\b([A-Za-z_]\\w*)\\[\\s*${m[1] || m[2]}\\s*\\]`, 'g')
+		))
 			if (t[1] !== 'package') tables.add(t[1]);
-	}
 	return [...tables];
 }
 
-let tailIndex = null;
-let tailIndexSize = -1;
+// The files of the index by name; read again when it grows (a test adds fakes).
+const filesByName = remember(() => Map.groupBy(EXISTING, (p) => path.posix.basename(p)));
+
 /**
  * The repository files whose path ends with `/<tail>`.
  * @returns {string[]}
  */
 function filesEndingWith(tail) {
-	// Rebuilt when the index of existing paths changes (a test adds fakes).
-	if (tailIndex === null || tailIndexSize !== EXISTING.size) {
-		tailIndexSize = EXISTING.size;
-		tailIndex = new Map();
-		for (const p of EXISTING) {
-			const base = p.slice(p.lastIndexOf('/') + 1);
-			if (!/\.[A-Za-z0-9]+$/.test(base)) continue;
-			if (!tailIndex.has(base)) tailIndex.set(base, []);
-			tailIndex.get(base).push(p);
-		}
-	}
-	const name = tail.slice(tail.lastIndexOf('/') + 1);
-	return (tailIndex.get(name) || []).filter((p) => p.endsWith(`/${tail}`));
+	const named = filesByName(EXISTING.size).get(path.posix.basename(tail)) || [];
+	return named.filter((p) => p.endsWith(`/${tail}`));
 }
 
 /**
@@ -1048,17 +1024,14 @@ function foreignBaseBefore(text, index) {
 	return !!base && /driver|windows|macos|linux|\bwin\b|_WIN|WIN_/i.test(base[1] || base[2]);
 }
 
-let listText = null;
-let listRanges = [];
 /**
  * The array constants of a file whose elements it hands, one by one, to a
  * shared helper: `SOURCES.map((s) => sharedRel(s))`, `for (const [name,
  * file] of TABLES) … shared(file)`. Their literals are relative to common.
- * @returns {Array<[number, number]>} The offsets each array literal spans.
+ * @returns {{from: number, to: number}[]} The offsets each array literal spans.
  */
-function sharedLists(text) {
-	if (text === listText) return listRanges;
-	listRanges = [];
+const sharedLists = remember((text) => {
+	const lists = [];
 	for (const m of text.matchAll(/\bconst\s+([A-Z][A-Z0-9_]*)\s*=\s*\[/g)) {
 		const name = m[1];
 		const uses = [
@@ -1076,27 +1049,16 @@ function sharedLists(text) {
 			(u[1].match(/[A-Za-z_]\w*/g) || []).some((param) => handsToShared(u[2], param))
 		);
 		if (!handed) continue;
-		// The array runs to its matching bracket.
-		let depth = 0;
-		let end = -1;
-		for (let i = m.index + m[0].length - 1; i < text.length; i++) {
-			if (text[i] === '[') depth++;
-			else if (text[i] === ']' && --depth === 0) {
-				end = i;
-				break;
-			}
-		}
-		if (end > 0) listRanges.push([m.index + m[0].length - 1, end]);
+		const from = text.indexOf('[', m.index);
+		lists.push({ from, to: closingBracket(text, from) });
 	}
 	// for (const rel of ['modules/features/manifest.toml', …]) … resolve(sharedDir, rel)
-	for (const m of text.matchAll(/\bfor\s*\(\s*const\s+([A-Za-z_]\w*)\s+of\s+\[([^\]]*)\]\s*\)/g)) {
-		const body = text.slice(m.index + m[0].length, m.index + m[0].length + 400);
-		if (handsToShared(body, m[1]))
-			listRanges.push([m.index + m[0].indexOf('['), m.index + m[0].lastIndexOf(']')]);
-	}
-	listText = text;
-	return listRanges;
-}
+	for (const m of text.matchAll(
+		/\bfor\s*\(\s*const\s+([A-Za-z_]\w*)\s+of\s+\[[^\]]*\]\s*\)(?=([^]{0,400}))/g
+	))
+		if (handsToShared(m[2], m[1])) lists.push({ from: m.index, to: m.index + m[0].length });
+	return lists;
+});
 
 /** True when `code` hands `name` to a shared helper or joins it onto a shared base. */
 function handsToShared(code, name) {
@@ -1116,6 +1078,9 @@ const NODE_MODULES = new Set([
 		? fs.readdirSync(path.join(ROOT, 'node_modules'))
 		: [])
 ]);
+
+/** The pattern of a file that has none of what is looked for. */
+const NOTHING = /(?!)/;
 
 /** A one-line Lua string literal; group 2 is its content. */
 const LUA_SHORT_STRING = /(["'])((?:\\.|(?!\1)[^\\\n])*)\1/g;
@@ -1147,42 +1112,29 @@ const MODULE_LOAD_BEFORE =
 function isModuleLoadSite(text, index) {
 	const before = text.slice(Math.max(0, index - 80), index);
 	if (MODULE_LOAD_BEFORE.test(before)) return true;
-	const alias = loadedAliases(text);
-	if (alias !== null && alias.test(before)) return true;
+	if (loadedAliases(text).test(before)) return true;
 	if (keyedByModuleName(text, index, before)) return true;
-	const wrappers = requireWrappers(text);
-	if (wrappers !== null && wrappers.test(before)) return true;
+	if (requireWrappers(text).test(before)) return true;
 	return comparesModuleName(text, index, before);
 }
 
-let wrapperText = null;
-let wrapperPattern = null;
 /**
  * The local functions of a file that hand their only parameter to require
  * (local function collision_dependency(name) local loaded, owner =
  * pcall(require, name) … end): a call of one loads its argument.
- * @returns {RegExp|null} The code before a quoted argument of such a call.
+ * @returns {RegExp} The code before a quoted argument of such a call.
  */
-function requireWrappers(text) {
-	if (text !== wrapperText) {
-		const names = [];
-		for (const m of text.matchAll(
-			/\blocal\s+function\s+([A-Za-z_]\w*)\s*\(\s*([A-Za-z_]\w*)\s*\)([^\n]*\n){0,4}/g
-		)) {
-			const body = m[0].slice(m[0].indexOf(')') + 1);
-			const param = m[2];
-			if (
-				new RegExp(`\\b(?:pcall\\s*\\(\\s*require\\s*,|require\\s*\\()\\s*${param}\\s*\\)`).test(
-					body
-				)
-			)
-				names.push(m[1]);
-		}
-		wrapperPattern = names.length > 0 ? new RegExp(`\\b(?:${names.join('|')})\\s*\\(\\s*$`) : null;
-		wrapperText = text;
-	}
-	return wrapperPattern;
-}
+const requireWrappers = remember((text) => {
+	const names = [];
+	for (const m of text.matchAll(
+		/\blocal\s+function\s+([A-Za-z_]\w*)\s*\(\s*([A-Za-z_]\w*)\s*\)(?=((?:[^\n]*\n){0,4}))/g
+	))
+		if (
+			new RegExp(`\\b(?:pcall\\s*\\(\\s*require\\s*,|require\\s*\\()\\s*${m[2]}\\s*\\)`).test(m[3])
+		)
+			names.push(m[1]);
+	return names.length ? new RegExp(`\\b(?:${names.join('|')})\\s*\\(\\s*$`) : NOTHING;
+});
 
 /**
  * A key of a table keyed by module names, the require stand-ins of a test
@@ -1197,59 +1149,49 @@ function keyedByModuleName(text, index, before) {
 	return /\[\s*(["'])[a-z_]\w*(?:\.[a-z_]\w*)+\1\s*\]\s*=/.test(around);
 }
 
-let scopeText = null;
-let scopes = [];
 /**
  * A comparison with a variable that holds a module name: the parameter of a
  * require stand-in (require = function(name) … name == "number_policy") or
  * the key of a walk of package.loaded (for key in pairs(package.loaded) …
  * key ~= "logger"). Each holds within the next lines after it is bound.
  */
+const nameScopes = remember((text) => {
+	const scopes = [];
+	const add = (pattern, length) => {
+		for (const m of text.matchAll(pattern))
+			scopes.push({ name: m[1], from: m.index, to: m.index + length });
+	};
+	add(/\brequire\s*=\s*function\s*\(\s*(\w+)/g, 1500);
+	add(/\bfor\s+(\w+)[^\n]*?\bin\s+(?:next\s*,|i?pairs\s*\()\s*package\.loaded\b/g, 800);
+	return scopes;
+});
+
+/** True when the quoted text at `index` is compared with a variable of nameScopes. */
 function comparesModuleName(text, index, before) {
-	if (text !== scopeText) {
-		scopes = [];
-		for (const m of text.matchAll(/\brequire\s*=\s*function\s*\(\s*(\w+)/g))
-			scopes.push({ name: m[1], from: m.index, to: m.index + 1500 });
-		for (const m of text.matchAll(
-			/\bfor\s+(\w+)[^\n]*?\bin\s+(?:next\s*,|i?pairs\s*\()\s*package\.loaded\b/g
-		))
-			scopes.push({ name: m[1], from: m.index, to: m.index + 800 });
-		scopeText = text;
-	}
-	for (const sc of scopes) {
-		if (index < sc.from || index > sc.to) continue;
-		if (new RegExp(`\\b${sc.name}\\s*[=~]=\\s*$`).test(before)) return true;
-	}
-	return false;
+	return nameScopes(text).some(
+		(sc) => within(index, sc) && new RegExp(`\\b${sc.name}\\s*[=~]=\\s*$`).test(before)
+	);
 }
 
-let aliasText = null;
-let aliasPattern = null;
 /**
  * The names a file gives package.loaded (local Modules = package.loaded;
  * local cache, saved = package.loaded, {}): rawget(Modules, "x") and
  * cache["x"] are load sites like package.loaded["x"].
- * @returns {RegExp|null} The pattern of text just before such a key.
+ * @returns {RegExp} The pattern of text just before such a key.
  */
-function loadedAliases(text) {
-	if (text === aliasText) return aliasPattern;
-	const names = new Set();
+const loadedAliases = remember((text) => {
+	const names = [];
 	for (const m of text.matchAll(/\blocal\s+([\w\s,]+?)\s*=\s*([^\n]+)/g)) {
-		const vars = m[1].split(',').map((v) => v.trim());
 		const values = m[2].split(',').map((v) => v.trim());
-		vars.forEach((v, i) => {
-			if (/^package\.loaded\b/.test(values[i] || '') && /^\w+$/.test(v)) names.add(v);
+		m[1].split(',').forEach((v, i) => {
+			if (/^package\.loaded\b/.test(values[i])) names.push(v.trim());
 		});
 	}
-	aliasText = text;
-	aliasPattern =
-		names.size === 0
-			? null
-			: new RegExp(
-					`(?:\\brawget\\s*\\(\\s*(?:${[...names].join('|')})\\s*,|\\b(?:${[...names].join('|')})\\s*\\[)\\s*$`
-				);
-	return aliasPattern;
-}
+	const any = `(?:${names.join('|')})`;
+	return names.length
+		? new RegExp(`(?:\\brawget\\s*\\(\\s*${any}\\s*,|\\b${any}\\s*\\[)\\s*$`)
+		: NOTHING;
+});
 
 // ──────────────────────────────────────────────────────────────────────────────
 // The shared Lua root switch
@@ -1314,8 +1256,6 @@ function hasSharedRoot(text) {
 
 /** Applies the shared Lua root switch to one file's text. */
 function sharedRootRewrite(text) {
-	// Every form names the retired folder.
-	if (!text.includes('lua')) return text;
 	return SHARED_ROOT_REWRITES.reduce((out, [re, to]) => out.replace(re, to), text);
 }
 
@@ -1338,14 +1278,7 @@ function emptiesFolder(map, folder) {
  * the switch.
  * @param {Map<string, string|null>} map Tree-relative old path to target.
  */
-function switchesSharedRoot(map) {
-	let leaves = false;
-	for (const [o, t] of map) {
-		if (t && t.startsWith(SHARED_LUA_ROOT)) return false;
-		if (o.startsWith(SHARED_LUA_ROOT) && t !== o) leaves = true;
-	}
-	return leaves;
-}
+const switchesSharedRoot = (map) => emptiesFolder(map, 'common/lua');
 
 /**
  * Classifies one module a runtime edit expects.
@@ -1372,8 +1305,7 @@ function runtimeEditState(byLuaName, presentNames, tree, oldName, newName) {
 // an ordinary path token.
 const JOIN_CALL =
 	/\b([A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*)\(\s*((?:[A-Za-z_$][\w$.]*(?:\((?:\s*[A-Za-z_$][\w$]*\s*)?\))?\s*,\s*)*)/g;
-const JOIN_LITERAL = /(['"])([\w@.-]+(?:\/[\w@.-]+)*)\1/y;
-const JOIN_COMMA = /\s*,\s*/y;
+const JOIN_RUN = /(['"])[\w@.-]+(?:\/[\w@.-]+)*\1(?:\s*,\s*(['"])[\w@.-]+(?:\/[\w@.-]+)*\2)*/y;
 
 /**
  * The path-shaped literal runs of a JavaScript file.
@@ -1382,44 +1314,33 @@ const JOIN_COMMA = /\s*,\s*/y;
 function joinedPaths(text) {
 	const out = [];
 	for (const m of text.matchAll(JOIN_CALL)) {
-		let at = m.index + m[0].length;
-		const start = at;
-		const parts = [];
-		let quote = null;
-		let separator = null;
-		for (;;) {
-			JOIN_LITERAL.lastIndex = at;
-			const lit = JOIN_LITERAL.exec(text);
-			if (!lit) break;
-			quote = quote || lit[1];
-			parts.push(lit[2]);
-			at = JOIN_LITERAL.lastIndex;
-			JOIN_COMMA.lastIndex = at;
-			const comma = JOIN_COMMA.exec(text);
-			if (!comma) break;
-			JOIN_LITERAL.lastIndex = JOIN_COMMA.lastIndex;
-			if (!JOIN_LITERAL.test(text)) break;
-			separator = separator || comma[0];
-			at = JOIN_COMMA.lastIndex;
-		}
+		const start = m.index + m[0].length;
+		JOIN_RUN.lastIndex = start;
+		const run = JOIN_RUN.exec(text);
+		if (!run) continue;
+		const parts = [...run[0].matchAll(/(['"])(.*?)\1/g)].map((x) => x[2]);
+		const rest = text.slice(start + run[0].length);
 		// One literal joined onto a named base (path.join(DATA, 'x.json')) is a
 		// path too, when the base is a constant the file defines.
 		// shared('keymap', vector.file): a folder handed on with a name to join.
-		const more = /^\s*,\s*[^\s'"`)]/.test(text.slice(at));
-		const after = (text.slice(at).match(/^\s*,\s*([^\s,)]+)/) || [])[1] || null;
-		if (parts.length < 2 && !(parts.length === 1 && (m[2].trim() || more))) continue;
+		const more = /^\s*,\s*[^\s'"`)]/.test(rest);
+		if (parts.length < 2 && !m[2] && !more) continue;
 		out.push({
 			more,
-			after,
+			after: rest.match(/^\s*,\s*([^\s,)]+)/)?.[1] ?? '',
 			index: start,
 			// The call up to the joined pieces: the row matches at this site only.
-			prefix: text.slice(m.index, start),
-			text: text.slice(start, at),
+			prefix: m[0],
+			text: run[0],
 			parts,
-			quote,
+			quote: run[1],
 			callee: m[1],
 			before: m[2],
-			separator
+			named: m[2]
+				.split(',')
+				.map((name) => name.trim())
+				.filter(Boolean),
+			separator: run[0].match(/^(['"]).*?\1(\s*,\s*)/)?.[2]
 		});
 	}
 	return out;
@@ -1437,23 +1358,16 @@ function joinedPaths(text) {
  * @returns {{kind: string, rendered: string, oldRepo: string, newRepo: string}|null}
  */
 function driverPieceJoin(j, byRepoPath) {
-	const named = (j.before || '')
-		.split(',')
-		.map((a) => a.trim())
-		.filter(Boolean);
-	if (named.length < 2 || /^["'`]/.test(named[named.length - 1]) || j.parts.length < 2) return null;
+	if (j.named.length < 2 || j.parts.length < 2) return null;
 	const rest = path.posix.normalize(j.parts.join('/'));
-	if (!/\.[A-Za-z0-9]+$/.test(rest) || rest.startsWith('..')) return null;
 	const holders = Census.DRIVERS.filter((d) => EXISTING.has(`${PREFIX}${d}/${rest}`));
-	if (holders.length === 0) return null;
 	const places = new Set(
 		holders.map((d) => {
 			const old = `${PREFIX}${d}/${rest}`;
-			const target = byRepoPath.has(old) ? byRepoPath.get(old) : old;
-			return target ? path.posix.relative(`${PREFIX}${d}`, target) : null;
+			return path.posix.relative(`${PREFIX}${d}`, byRepoPath.get(old) || old);
 		})
 	);
-	if (places.size !== 1 || places.has(null)) return null;
+	if (places.size !== 1) return null;
 	const rel = [...places][0];
 	if (rel === rest) return null;
 	return {
@@ -1469,7 +1383,7 @@ function renderJoin(j, rel) {
 	// flag rather than a further piece, is one path argument.
 	const single =
 		j.parts.length === 1 &&
-		(j.parts[0].includes('/') || /^(?:true|false|nil|null|undefined|\d+)$/.test(j.after || ''));
+		(j.parts[0].includes('/') || /^(?:true|false|nil|null|undefined|\d+)$/.test(j.after));
 	const pieces = single ? [rel] : splitLike(j.parts, rel);
 	return pieces.map((p) => `${j.quote}${p}${j.quote}`).join(j.separator || ', ');
 }
@@ -1502,15 +1416,11 @@ function splitLike(parts, rel) {
  */
 function resolveJoinedPath(j, byRepoPath, byRepoDir, successors, env = new Map()) {
 	const joined = path.posix.normalize(j.parts.join('/'));
-	const named = (j.before || '')
-		.split(',')
-		.map((a) => a.trim())
-		.filter(Boolean);
-	const baseName = named[named.length - 1];
+	const baseName = j.named.at(-1);
 	if (baseName && env.has(baseName))
-		return resolveOnBase(j, env.get(baseName), joined, byRepoPath, byRepoDir, successors);
+		return joinOnBase(j, env.get(baseName), joined, byRepoPath, byRepoDir, successors);
 	// path.join(path.dirname(FIXTURE_DIR), '..', 'x'): the folder of a known base.
-	const ofDir = (baseName || '').match(/^path\.dirname\(\s*([A-Za-z_$][\w$]*)\s*\)$/);
+	const ofDir = baseName?.match(/^path\.dirname\(\s*([A-Za-z_$][\w$]*)\s*\)$/);
 	// Its pieces follow only a base that stays: nothing respells the base
 	// expression itself, so a moving one is a refusal.
 	if (ofDir && env.has(ofDir[1])) {
@@ -1519,7 +1429,7 @@ function resolveJoinedPath(j, byRepoPath, byRepoDir, successors, env = new Map()
 			return { kind: 'join-split', rendered: '(split)', oldRepo: dir, newRepo: null };
 	}
 	if (ofDir && env.has(ofDir[1]))
-		return resolveOnBase(
+		return joinOnBase(
 			j,
 			path.posix.dirname(env.get(ofDir[1])),
 			joined,
@@ -1529,34 +1439,30 @@ function resolveJoinedPath(j, byRepoPath, byRepoDir, successors, env = new Map()
 		);
 	// resolve(SHARED_ROOT, 'modules/llm'): a base the file imports, named for common.
 	if (baseName && /^\w*shared\w*$/i.test(baseName))
-		return resolveOnBase(j, `${PREFIX}common`, joined, byRepoPath, byRepoDir, successors);
+		return joinOnBase(j, `${PREFIX}common`, joined, byRepoPath, byRepoDir, successors);
 	if (j.parts.length < 2 && !(j.more && /shared/i.test(j.callee))) return null;
 	const bases = [];
 	if (joined.startsWith(PREFIX)) bases.push('');
-	if (Census.TREES.some((t) => joined === t || joined.startsWith(`${t}/`))) bases.push(PREFIX);
+	if (Census.TREES.some((t) => joined.startsWith(`${t}/`))) bases.push(PREFIX);
 	// shared('modules', 'llm', 'x.json') or path.join(SHARED, 'data', …): a
 	// helper or a base rooted at common.
-	if (/shared/i.test(j.callee) || /shared/i.test(j.before || '')) bases.push(`${PREFIX}common/`);
+	if (/shared/i.test(j.callee) || /shared/i.test(j.before)) bases.push(`${PREFIX}common/`);
 	for (const base of bases) {
 		const oldRepo = base + joined;
 		if (!EXISTING.has(oldRepo)) {
 			// A file the index does not hold (a fixture a test writes, a generated
 			// output) in a folder that moves whole follows its folder.
-			for (let d = path.posix.dirname(oldRepo); d.length > base.length; d = path.posix.dirname(d)) {
-				if (!EXISTING.has(d)) continue;
-				const to = byRepoDir.get(d);
-				if (!to || to === SPLIT) break;
-				const newRepo = to + oldRepo.slice(d.length);
-				if (!newRepo.startsWith(base)) break;
-				const rendered = renderJoin(j, newRepo.slice(base.length));
-				return { kind: 'join', rendered, oldRepo: d, newRepo };
-			}
-			continue;
+			const d = foldersAbove(oldRepo).findLast((folder) => EXISTING.has(folder));
+			const to = byRepoDir.get(d);
+			if (!to || to === SPLIT) continue;
+			const newRepo = to + oldRepo.slice(d.length);
+			if (!newRepo.startsWith(base)) continue;
+			const rendered = renderJoin(j, newRepo.slice(base.length));
+			return { kind: 'join', rendered, oldRepo: d, newRepo };
 		}
 		let newRepo = byRepoPath.get(oldRepo) || byRepoDir.get(oldRepo);
 		if (!newRepo) return null;
-		const widened = widenedJoin(oldRepo, byRepoPath, byRepoDir, successors);
-		if (widened !== undefined) return widened;
+		if (joinKeepsName(oldRepo, byRepoPath, successors)) return null;
 		let kind = 'join';
 		if (newRepo === SPLIT) {
 			newRepo = successors.get(oldRepo);
@@ -1583,7 +1489,7 @@ function referenceContext(map) {
 		byRepoPath.set(PREFIX + old, PREFIX + (target || ''));
 		const name = luaModuleName(old);
 		if (name) {
-			const root = old.startsWith('common/') ? 'common' : old.split('/')[0];
+			const root = old.split('/')[0];
 			byLuaName.set(`${root}|${name}`, [old, target, luaModuleName(target, true)]);
 			// require("modules.keymap.init") names an init.lua with its stem; the
 			// new name keeps the stem only where the target is an init.lua too.
@@ -1600,7 +1506,7 @@ function referenceContext(map) {
 	for (const old of map.keys()) {
 		const name = luaModuleName(old);
 		if (!name) continue;
-		const root = old.startsWith('common/') ? 'common' : old.split('/')[0];
+		const root = old.split('/')[0];
 		presentNames.add(`${root}|${name}`);
 		if (old.endsWith('/init.lua')) presentNames.add(`${root}|${name}.init`);
 	}
@@ -1610,7 +1516,7 @@ function referenceContext(map) {
 		if (name) targetNames.add(`${t.split('/')[0]}|${name}`);
 	}
 	const byRepoDir = directoryMap(map);
-	const successors = splitSuccessors(map, byRepoDir);
+	const successors = splitSuccessors(map);
 	const rootSwitch = switchesSharedRoot(map);
 	const treeGains = folderGains(map);
 	// Each token starts where its run of path characters starts: a match from
@@ -1653,25 +1559,21 @@ function folderGains(map) {
 	const gains = new Map();
 	for (const [old, target] of map) {
 		if (!target || old === target) continue;
-		const a = old.split('/');
-		const b = target.split('/');
-		let i = 0;
-		while (i < a.length - 1 && i < b.length - 1 && a[i] === b[i]) i++;
-		if (i === 0 || i >= a.length - 1 || i >= b.length - 1 || a[i] === b[i]) continue;
+		const a = path.posix.dirname(old).split('/');
+		const b = path.posix.dirname(target).split('/');
+		const i = a.findIndex((name, depth) => name !== b[depth]);
+		if (i < 1 || !b[i]) continue;
 		// A driver's own folders and its test suites': the shared tree's lists
 		// name languages and data kinds as often as folders.
 		if (!Census.DRIVERS.includes(a[0])) continue;
 		const parent = a.slice(0, i).join('/');
 		const key = `${parent}|${a[i]}|${b[i]}`;
-		if (!gains.has(key)) gains.set(key, { parent, from: a[i], to: b[i], siblings: new Set() });
+		gains.set(key, { parent, from: a[i], to: b[i], siblings: new Set() });
 	}
 	for (const gain of gains.values()) {
 		const depth = gain.parent.split('/').length;
-		for (const old of map.keys()) {
-			const parts = old.split('/');
-			if (parts.length > depth + 1 && parts.slice(0, depth).join('/') === gain.parent)
-				gain.siblings.add(parts[depth]);
-		}
+		for (const old of map.keys())
+			if (old.startsWith(`${gain.parent}/`)) gain.siblings.add(old.split('/')[depth]);
 	}
 	return [...gains.values()];
 }
@@ -1740,28 +1642,49 @@ function scanFile(file, text, ctx) {
 	// FRAMELESS = { linux: { 'adapters/x.lua': … } }: a block keyed by a
 	// driver holds that driver's paths, whatever else the tool names.
 	const keyedBlocks = [];
-	if (!inTree && /\.(c?js|mjs)$/.test(file))
+	if (/\.(c?js|mjs)$/.test(file))
 		for (const m of text.matchAll(/\b(macos|linux|windows)\s*:\s*([{[])/g)) {
-			const close = m[2] === '{' ? '}' : ']';
-			let depth = 0;
-			for (let i = m.index + m[0].length - 1; i < text.length; i++) {
-				if (text[i] === m[2]) depth++;
-				else if (text[i] === close && --depth === 0) {
-					keyedBlocks.push({ driver: m[1], from: m.index, to: i });
-					break;
-				}
-			}
+			const from = m.index + m[0].length - 1;
+			keyedBlocks.push({ driver: m[1], from, to: closingBracket(text, from) });
 		}
-	const toolDriverOf = (token, index = -1) => {
+	const toolDriverOf = (token, index) => {
 		if (inTree) return null;
-		const keyed = keyedBlocks.filter((b) => index > b.from && index < b.to);
+		const keyed = keyedBlocks.filter((b) => within(index, b));
 		if (keyed.length > 0) return keyed[keyed.length - 1].driver;
 		if (namesWindows && /\.(?:ahk|ps1)$/.test(token)) return 'windows';
-		if (namedDrivers.length === 1) return namedDrivers[0];
-		// A tool naming both Lua drivers: a bare path only one of them holds.
+		// A bare path only one of the Lua drivers the tool names holds.
 		const holders = namedDrivers.filter((d) => EXISTING.has(`${PREFIX}${d}/${token}`));
 		return holders.length === 1 ? holders[0] : null;
 	};
+	const moveOf = (old) => byRepoPath.get(old) || byRepoDir.get(old);
+	// The new place of a moved file or folder, spelled from `base`; null when it
+	// does not move, retires, scatters or leaves that base.
+	const newBelow = (base, old) => {
+		const target = moveOf(old);
+		return target?.startsWith(`${base}/`) ? target.slice(base.length + 1) : null;
+	};
+	const from = (old) => ({ oldRepo: old, newRepo: moveOf(old) });
+	// A file named by the end of its path, when one file of the repository ends so.
+	const byTail = (tail) => {
+		const [owner, ...others] = filesEndingWith(tail);
+		if (!owner || others.length > 0) return null;
+		const rel = newBelow(owner.slice(0, -tail.length - 1), owner);
+		return rel && { rel, from: from(owner) };
+	};
+	// A module by its name: the shared one, or the one all of `drivers` move alike.
+	const moduleOf = (name, drivers) => {
+		const own = drivers.map((d) => byLuaName.get(`${d}|${name}`)).filter(Boolean);
+		const agreed = new Set(own.map((h) => h[2])).size === 1 ? own[0] : null;
+		const hit = byLuaName.get(`common|${name}`) || agreed;
+		return hit?.[2] ? { name: hit[2], from: { oldRepo: PREFIX + hit[0] } } : null;
+	};
+	// The climbs from the file's new place to the folder `climbs` above it today;
+	// null when it is no longer below that folder.
+	const recount = (climbs) => {
+		const count = recountedClimbs(file, moveOf(file) || file, climbs + 1);
+		return count === null ? null : count - 1;
+	};
+	const isPython = file.endsWith('.py') || /^#![^\n]*\bpython/.test(text);
 	const category = categoryOf(file);
 	const seen = new Set();
 	const add = (kind, oldToken, newToken, resolution = null) => {
@@ -1788,11 +1711,7 @@ function scanFile(file, text, ctx) {
 	// it moves into too (folderGains).
 	// The plan's own vocabularies (a feature's roles, these patterns) are
 	// not scans of a driver.
-	if (
-		/\.(ahk|lua|c?js|mjs)$/.test(file) &&
-		!file.startsWith('tools/audit/structure/') &&
-		treeGains.length > 0
-	) {
+	if (/\.(ahk|lua|c?js|mjs)$/.test(file) && !file.startsWith('tools/audit/structure/')) {
 		// A file inside a driver lists that driver's folders: a Windows suite
 		// folder's siblings say nothing about a macOS config list.
 		const gainsFor = (names) =>
@@ -1813,7 +1732,7 @@ function scanFile(file, text, ctx) {
 			const names = items.map((x) => x[2]);
 			const to = [...new Set(gainsFor(names).map((g) => g.to))];
 			if (to.length === 0) continue;
-			const [, quote, , slash] = items[items.length - 1];
+			const [, quote, , slash] = items.at(-1);
 			const close = m[0].match(/\s*[\]}]$/)[0];
 			const added = to.map((t) => `, ${quote}${t}${slash}${quote}`).join('');
 			add('tree-list', m[0], `${m[0].slice(0, -close.length)}${added}${close}`, {
@@ -1838,19 +1757,15 @@ function scanFile(file, text, ctx) {
 				if (!next || next[2] !== first[2] || next[1] !== first[1]) break;
 				j++;
 			}
-			if (j - i >= 2) {
-				const names = lines.slice(i, j).map((l) => l.match(element)[4]);
-				const to = [...new Set(gainsFor(names).map((g) => g.to))];
-				if (to.length) {
-					const block = lines.slice(i, j).join('\n');
-					const [, indent, base, quote, , slash] = first;
-					const added = to
-						.map((t) => `\n${indent}${base} .. ${quote}${t}${slash}${quote},`)
-						.join('');
-					add('tree-list', block, `${block}${added}`, {
-						oldRepo: `${PREFIX}${treeGains[0].parent}`
-					});
-				}
+			const names = lines.slice(i, j).map((l) => l.match(element)[4]);
+			const to = [...new Set(gainsFor(names).map((g) => g.to))];
+			if (to.length) {
+				const block = lines.slice(i, j).join('\n');
+				const [, indent, base, quote, , slash] = first;
+				const added = to.map((t) => `\n${indent}${base} .. ${quote}${t}${slash}${quote},`);
+				add('tree-list', block, `${block}${added.join('')}`, {
+					oldRepo: `${PREFIX}${treeGains[0].parent}`
+				});
 			}
 			i = j;
 		}
@@ -1867,12 +1782,9 @@ function scanFile(file, text, ctx) {
 	}
 	// The file itself moves: what it spells relative to its own place must
 	// follow it even when the target stays.
-	const selfOld = inTree ? file.slice(PREFIX.length) : null;
-	const selfTarget = selfOld && moved.has(selfOld) ? moved.get(selfOld) : null;
-	const stays = (token, hit) =>
-		!hit && selfTarget && /^\.\.?[\\/]/.test(token)
-			? resolveOwnRelative(token, file, selfTarget)
-			: hit;
+	const selfOld = file.slice(PREFIX.length);
+	const selfTarget = moved.get(selfOld);
+	const stays = (token, hit) => hit || resolveOwnRelative(token, file, selfTarget);
 	const sharedFolders = new Set();
 	// Only a launched AutoHotkey script declares #SingleInstance.
 	const entryScript = /\.ahk$/.test(file) && /^#SingleInstance\b/m.test(text);
@@ -1918,18 +1830,9 @@ function scanFile(file, text, ctx) {
 		for (const m of text.matchAll(
 			/(\.(?:includes|indexOf|lastIndexOf|startsWith|endsWith)\(\s*)(["'`])([\w.-]+(?:\/[\w.-]+)+\.[A-Za-z0-9]+)\2/g
 		)) {
-			const tail = m[3];
-			if (Census.TREES.some((t) => tail.startsWith(`${t}/`)) || tail.startsWith(PREFIX)) continue;
-			const owners = filesEndingWith(tail);
-			if (owners.length !== 1 || !byRepoPath.has(owners[0])) continue;
-			const base = owners[0].slice(0, -tail.length - 1);
-			const target = byRepoPath.get(owners[0]);
-			if (!target || target === PREFIX || !target.startsWith(`${base}/`)) continue;
-			const rendered = target.slice(base.length + 1);
-			add('source-check', m[0], `${m[1]}${m[2]}${rendered}${m[2]}`, {
-				oldRepo: owners[0],
-				newRepo: target
-			});
+			const hit = byTail(m[3]);
+			if (!hit || Census.TREES.some((t) => m[3].startsWith(`${t}/`))) continue;
+			add('source-check', m[0], `${m[1]}${m[2]}${hit.rel}${m[2]}`, hit.from);
 		}
 	// p:match("/modules/network/route_origins%.json$"): a Lua pattern anchored
 	// on the tail of a path. A tail exactly one file ends with follows that
@@ -1938,18 +1841,10 @@ function scanFile(file, text, ctx) {
 		for (const m of text.matchAll(
 			/((?::|\bstring\.)(?:match|find)\(\s*(?:[\w.]+\s*,\s*)?)(["'])\/((?:\w+\/)+\w+)%\.(\w+)\$\2/g
 		)) {
-			const tail = `${m[3]}.${m[4]}`;
-			const owners = filesEndingWith(tail);
-			if (owners.length !== 1 || !byRepoPath.has(owners[0])) continue;
-			const base = owners[0].slice(0, -tail.length - 1);
-			const target = byRepoPath.get(owners[0]);
-			if (!target || target === PREFIX || !target.startsWith(`${base}/`)) continue;
-			const rendered = target.slice(base.length + 1).replace(/\./g, '%.');
-			if (!/^[\w/%.]+$/.test(rendered)) continue;
-			add('source-check', m[0], `${m[1]}${m[2]}/${rendered}$${m[2]}`, {
-				oldRepo: owners[0],
-				newRepo: target
-			});
+			const hit = byTail(`${m[3]}.${m[4]}`);
+			// A name with a sign of the pattern language is left to a reader.
+			if (!hit || !/^[\w/.]+$/.test(hit.rel)) continue;
+			add('source-check', m[0], `${m[1]}${m[2]}/${hit.rel.replace(/\./g, '%.')}$${m[2]}`, hit.from);
 		}
 	// /^#Include unit\/infra\/lifecycle\/test_x\.ahk$/m or
 	// /path\.join\(driver, 'infra\/openssl_digest\.lua'\)/ in a tool: a path
@@ -1960,18 +1855,8 @@ function scanFile(file, text, ctx) {
 		// The path ends where no word or escaped path character follows: \s*$
 		// after it is the expression's own syntax.
 		for (const m of text.matchAll(/(?<![\w\\/])((?:[\w-]+\\\/)+[\w-]+)\\\.(\w+)(?!\w|\\[./-])/g)) {
-			const tail = `${m[1].replace(/\\\//g, '/')}.${m[2]}`;
-			const owners = filesEndingWith(tail);
-			if (owners.length !== 1 || !byRepoPath.has(owners[0])) continue;
-			const base = owners[0].slice(0, owners[0].length - tail.length - 1);
-			const target = byRepoPath.get(owners[0]);
-			if (!base || !target || target === PREFIX || target === SPLIT) continue;
-			if (!target.startsWith(`${base}/`) || target === owners[0]) continue;
-			const rel = target.slice(base.length + 1);
-			add('path-regex', m[0], escapeRegExpLiteral(rel), {
-				oldRepo: owners[0],
-				newRepo: target
-			});
+			const hit = byTail(`${m[1].replace(/\\\//g, '/')}.${m[2]}`);
+			if (hit) add('path-regex', m[0], escapeRegExpLiteral(hit.rel), hit.from);
 		}
 	// "im)^#Include\s+infra/bundle\.ahk\s*$" in a Windows source: a regular
 	// expression over the entry's #Include, its dots escaped and its slashes
@@ -1980,15 +1865,13 @@ function scanFile(file, text, ctx) {
 	// tail exactly one driver file ends with follows that file from the
 	// driver root, escaped the same way.
 	if (file.endsWith('.ahk') && inTree === 'windows')
-		for (const m of text.matchAll(/(?<![\w\\/.])((?:[\w-]+\/)+[\w-]+)\\\.(ahk)(?![\w])/g)) {
-			const tail = `${m[1]}.${m[2]}`;
-			const owners = filesEndingWith(tail).filter((o) => o.startsWith(`${PREFIX}windows/`));
-			if (owners.length !== 1 || owners[0] !== `${PREFIX}windows/${tail}`) continue;
-			const target = byRepoPath.get(owners[0]);
-			if (!target || target === PREFIX || target === SPLIT || target === owners[0]) continue;
-			if (!target.startsWith(`${PREFIX}windows/`)) continue;
-			const rel = target.slice(`${PREFIX}windows/`.length);
-			add('path-regex', m[0], escapeRegExp(rel), { oldRepo: owners[0], newRepo: target });
+		for (const m of text.matchAll(/(?<![\w\\/.])((?:[\w-]+\/)+[\w-]+)\\\.ahk(?![\w])/g)) {
+			const old = `${PREFIX}windows/${m[1]}.ahk`;
+			const owners = filesEndingWith(`${m[1]}.ahk`).filter((o) =>
+				o.startsWith(`${PREFIX}windows/`)
+			);
+			const rel = owners.length === 1 && newBelow(`${PREFIX}windows`, old);
+			if (rel) add('path-regex', m[0], escapeRegExp(rel), from(old));
 		}
 	// SPEC_ONLY = { 'modules/tooltip/tint.js': … } in a tool: a bare path that
 	// names a file under common and nothing else follows that file.
@@ -2005,21 +1888,13 @@ function scanFile(file, text, ctx) {
 				].map((x) => Object.assign([x[0], x[1], x[3]], { unquoted: true, index: x.index }))
 			: [])
 	];
-	if (barePaths.length > 0)
-		for (const m of barePaths) {
-			const rel = m[2];
-			if (Census.TREES.some((t) => rel.startsWith(`${t}/`)) || rel.startsWith('static/')) continue;
-			const shared = `${PREFIX}common/${rel}`;
-			if (!EXISTING.has(shared) || EXISTING.has(rel)) continue;
-			if (Census.DRIVERS.some((d) => EXISTING.has(`${PREFIX}${d}/${rel}`))) continue;
-			const target = byRepoPath.get(shared);
-			if (!target || target === PREFIX || !target.startsWith(`${PREFIX}common/`)) continue;
-			const respelled = target.slice(`${PREFIX}common/`.length);
-			add('source-check', m[0], m.unquoted ? `${m[1]}${respelled}` : `${m[1]}${respelled}${m[1]}`, {
-				oldRepo: shared,
-				newRepo: target
-			});
-		}
+	for (const m of barePaths) {
+		const shared = `${PREFIX}common/${m[2]}`;
+		if (m[2].startsWith('static/') || EXISTING.has(m[2])) continue;
+		if (Census.DRIVERS.some((d) => EXISTING.has(`${PREFIX}${d}/${m[2]}`))) continue;
+		const rel = newBelow(`${PREFIX}common`, shared);
+		if (rel) add('source-check', m[0], `${m[1]}${rel}${m.unquoted ? '' : m[1]}`, from(shared));
+	}
 	// Paths.shared("data") with the file name joined on later: a whole shared
 	// folder. One the plan moves whole is respelled; one it scatters is a
 	// refusal, never a silent pass (the locale order was read from a folder
@@ -2055,7 +1930,7 @@ function scanFile(file, text, ctx) {
 		for (const m of text.matchAll(
 			/\b_DriverDirs?Concat\((\s*"[\w./-]+"(?:\s*(?:,\s*)?"[\w./-]+")*\s*(?:,\s*)?)\)/g
 		)) {
-			dirScans.push([m.index, m.index + m[0].length]);
+			dirScans.push({ from: m.index, to: m.index + m[0].length });
 			const folders = [...m[1].matchAll(/"([\w./-]+)"/g)].map((a) => a[1].replace(/\/+$/, ''));
 			const reads = [];
 			let changed = false;
@@ -2093,7 +1968,7 @@ function scanFile(file, text, ctx) {
 		const raw = m[0].replace(/[\\/]$/, '');
 		if (/\.[A-Za-z0-9]+$/.test(raw) || !/[A-Za-z]/.test(raw)) continue;
 		// A folder scan's arguments are the rule above's.
-		if (dirScans.some(([a, b]) => m.index >= a && m.index < b)) continue;
+		if (dirScans.some((scan) => within(m.index, scan))) continue;
 		// ${DRIVER_REL}/modules/llm: a base named for a driver keeps the folder
 		// the driver's own, whatever the file reads from common elsewhere.
 		const foreign = foreignBaseBefore(text, m.index);
@@ -2104,16 +1979,7 @@ function scanFile(file, text, ctx) {
 		if (!hit) continue;
 		// parent .. "/python" in live code: one folder name read against the
 		// file's tree or common by guess alone is no reference to either.
-		if (
-			!explicit &&
-			!['repo', 'tree', 'embedded', 'shared-alias'].includes(hit.form) &&
-			raw
-				.replace(/\\/g, '/')
-				.replace(/^\/|\/$/g, '')
-				.split('/').length === 1 &&
-			!isProse(file, text, code, m.index)
-		)
-			continue;
+		if (!explicit && /^[\\/]?[^\\/]+$/.test(raw) && !isProse(file, text, code, m.index)) continue;
 		if (hit.newRepo !== SPLIT) {
 			add('dir', raw, hit.newRepo, hit);
 			continue;
@@ -2126,17 +1992,14 @@ function scanFile(file, text, ctx) {
 		// to windows/tests/meta/core/crypto) keeps its name: nothing to respell,
 		// and a respelling would lose the escapes of a regular expression.
 		if (successor === hit.oldRepo) continue;
-		const deep = successor && successor.split('/').length > 3;
+		const deep = successor && successor.split('/').length > TREE_DEPTH;
 		// A lone scattered folder whose nearest new folder is a tree root
 		// itself names no folder at all in live code (tmp .. "/modules" became
 		// tmp .. ""): a refusal, not an empty name.
 		const rootOnly =
 			successor &&
 			Census.TREES.some((t) => successor === `${PREFIX}${t}`) &&
-			raw
-				.replace(/\\/g, '/')
-				.replace(/^\/+|\/+$/g, '')
-				.split('/').length === 1;
+			/^[\\/]*[^\\/]+$/.test(raw);
 		// A scattered folder whose nearest new home is a driver root, or a
 		// folder above it inside a tree (tests/unit for tests/unit/infra): in live
 		// code that folder would widen a scan or a test shard to all its
@@ -2163,7 +2026,7 @@ function scanFile(file, text, ctx) {
 		else if (prose) add('dir-split-prose', raw, '(split)', hit);
 		else if (successor && !rootOnly)
 			add('dir-successor', raw, successor, { ...hit, newRepo: successor });
-		else add(prose ? 'dir-split-prose' : 'dir-split', raw, '(split)', hit);
+		else add('dir-split', raw, '(split)', hit);
 	}
 	const jsEnv = /\.(c?js|mjs)$/.test(file) ? jsConstants(text, file) : new Map();
 	// MAC + 'tests/support/x.swift', with const MAC = 'apps/ergoptia/src/macos/':
@@ -2174,7 +2037,7 @@ function scanFile(file, text, ctx) {
 		if (!base || !base.startsWith(PREFIX)) continue;
 		const old = path.posix.normalize(`${base}/${m[3]}`);
 		const moved = byRepoPath.get(old) || byRepoDir.get(old);
-		if (!moved || moved === SPLIT || moved === old) continue;
+		if (!moved || moved === SPLIT) continue;
 		// The constant's own folder may move with the step (its literal follows
 		// it through the path rules): the piece is then spelled from there.
 		const baseMoved = byRepoDir.get(base);
@@ -2196,11 +2059,9 @@ function scanFile(file, text, ctx) {
 		/\b(?:path\.)?(?:join|resolve)\(\s*([A-Za-z_$][\w$]*)\s*,\s*`((?:\.\.\/)*[\w.-]+(?:\/[\w.-]+)*)\/\$\{/g
 	)) {
 		if (!jsEnv.has(m[1])) continue;
-		const j = { parts: [m[2]], quote: '`', separator: '', text: `\`${m[2]}` };
-		const hit = resolveOnBase(j, jsEnv.get(m[1]), m[2], byRepoPath, byRepoDir, successors);
-		if (!hit || hit.kind !== 'join') continue;
-		const piece = hit.rendered.slice(1, -1);
-		add('join', m[0], m[0].replace(`\`${m[2]}/`, `\`${piece}/`), hit);
+		const hit = resolveOnBase(jsEnv.get(m[1]), m[2], byRepoPath, byRepoDir, successors);
+		if (!hit || hit.kind !== 'join' || hit.rel === m[2]) continue;
+		add('join', m[0], m[0].replace(`\`${m[2]}/`, `\`${hit.rel}/`), hit);
 	}
 	// resolve(SHARED, 'data/locales/' + code + '.json'): a folder piece, kept
 	// with its trailing slash, concatenated onto a name and joined onto a base.
@@ -2208,11 +2069,9 @@ function scanFile(file, text, ctx) {
 		/\b(?:path\.)?(?:join|resolve)\(\s*([A-Za-z_$][\w$]*)\s*,\s*(['"])((?:\.\.\/)*[\w.-]+(?:\/[\w.-]+)*)\/\2\s*\+/g
 	)) {
 		if (!jsEnv.has(m[1])) continue;
-		const j = { parts: [m[3]], quote: m[2], separator: '', text: `${m[2]}${m[3]}` };
-		const hit = resolveOnBase(j, jsEnv.get(m[1]), m[3], byRepoPath, byRepoDir, successors);
-		if (!hit || hit.kind !== 'join') continue;
-		const piece = hit.rendered.slice(1, -1);
-		add('join', m[0], m[0].replace(`${m[2]}${m[3]}/`, `${m[2]}${piece}/`), hit);
+		const hit = resolveOnBase(jsEnv.get(m[1]), m[3], byRepoPath, byRepoDir, successors);
+		if (!hit || hit.kind !== 'join' || hit.rel === m[3]) continue;
+		add('join', m[0], m[0].replace(`${m[2]}${m[3]}/`, `${m[2]}${hit.rel}/`), hit);
 	}
 	// root .. "locale_order.json" onto a folder constant of a Lua file.
 	const luaEnv = luaConstants(text, file, inTree);
@@ -2221,17 +2080,12 @@ function scanFile(file, text, ctx) {
 		for (const m of text.matchAll(use)) {
 			const lead = m[2].startsWith('/') ? '/' : '';
 			// root .. "locales/" .. code: a folder piece keeps its trailing slash.
-			const trail = m[2].length > 1 && m[2].endsWith('/') ? '/' : '';
-			const j = {
-				parts: [m[2].replace(/^\//, '').replace(/\/$/, '')],
-				quote: m[1],
-				separator: '',
-				text: `${m[1]}${m[2]}${m[1]}`
-			};
-			const hit = resolveOnBase(j, base, j.parts[0], byRepoPath, byRepoDir, successors);
-			if (!hit || hit.kind !== 'join') continue;
-			const piece = hit.rendered.slice(1, -1);
-			add('lua-concat', m[0], m[0].replace(j.text, `${m[1]}${lead}${piece}${trail}${m[1]}`), hit);
+			const trail = m[2].endsWith('/') ? '/' : '';
+			const joined = m[2].replace(/\/$/, '');
+			const hit = resolveOnBase(base, joined, byRepoPath, byRepoDir, successors);
+			if (!hit || hit.kind !== 'join' || hit.rel === m[2]) continue;
+			const quoted = (text) => `${m[1]}${text}${m[1]}`;
+			add('lua-concat', m[0], m[0].replace(quoted(m[2]), quoted(lead + hit.rel + trail)), hit);
 		}
 	}
 	// $shared = Join-Path $PSScriptRoot '..\..\apps\ergoptia\common' and
@@ -2257,73 +2111,58 @@ function scanFile(file, text, ctx) {
 			bases.set(m[1].toLowerCase(), pieces(m[2]).join('/'));
 		for (const m of text.matchAll(/\[IO\.Path\]::Combine\(\$(\w+)((?:\s*,\s*'[\w.-]+')+)\s*\)/gi)) {
 			const base = bases.get(m[1].toLowerCase());
-			if (!base) continue;
 			const old = path.posix.normalize(`${base}/${pieces(m[2]).join('/')}`);
-			const moved = byRepoPath.get(old) || byRepoDir.get(old);
-			if (!moved || moved === SPLIT) continue;
-			if (!moved.startsWith(`${base}/`)) {
+			const rel = newBelow(base, old);
+			if (rel) {
+				const fresh = rel.split('/').map((x) => `'${x}'`);
+				add(
+					'lua-module-quoted',
+					m[0],
+					`[IO.Path]::Combine($${m[1]}, ${fresh.join(', ')})`,
+					from(old)
+				);
+			} else if (moveOf(old) && moveOf(old) !== SPLIT)
 				add('dir-split', m[0], '(split)', { oldRepo: old });
-				continue;
-			}
-			const fresh = moved
-				.slice(base.length + 1)
-				.split('/')
-				.map((x) => `'${x}'`)
-				.join(', ');
-			add('lua-module-quoted', m[0], `[IO.Path]::Combine($${m[1]}, ${fresh})`, {
-				oldRepo: old,
-				newRepo: moved
-			});
 		}
 		for (const m of text.matchAll(/Join-Path\s+\$(\w+)\s+'([\w.\\\/-]+)'/g)) {
 			const base = bases.get(m[1].toLowerCase());
-			if (!base) continue;
 			const old = path.posix.normalize(`${base}/${m[2].replace(/\\/g, '/')}`);
-			const moved = byRepoPath.get(old) || byRepoDir.get(old);
-			if (!moved || moved === SPLIT) continue;
-			if (!moved.startsWith(`${base}/`)) {
+			const rel = newBelow(base, old);
+			if (rel)
+				add(
+					'lua-module-quoted',
+					m[0],
+					m[0].replace(`'${m[2]}'`, `'${rel.replace(/\//g, '\\')}'`),
+					from(old)
+				);
+			else if (moveOf(old) && moveOf(old) !== SPLIT)
 				add('dir-split', m[0], '(split)', { oldRepo: old });
-				continue;
-			}
-			const rel = moved.slice(base.length + 1).replace(/\//g, '\\');
-			add('lua-module-quoted', m[0], m[0].replace(`'${m[2]}'`, `'${rel}'`), {
-				oldRepo: old,
-				newRepo: moved
-			});
 		}
 	}
 	// Path(__file__).parent.parent / "modules/network/x.json": a Python path
 	// anchored on the file's own place. When the file or its target moves,
 	// the climb and the literal are both respelled from the file's new place.
-	if (file.endsWith('.py') || /^#![^\n]*\bpython/.test(text))
+	if (isPython)
 		for (const m of text.matchAll(
 			/Path\(__file__\)((?:\.resolve\(\)|\.absolute\(\))*)(?:((?:\.parent)+)|\.parents\[(\d+)\])(\s*\/\s*)(["'])([\w.\/-]+)\5/g
 		)) {
 			// .parent is the file's folder: n of them climb n - 1 above it, as
 			// .parents[n - 1] does.
 			const climbs = m[2] ? m[2].split('.parent').length - 2 : Number(m[3]);
-			const up = (dir, n) =>
-				dir
-					.split('/')
-					.slice(0, Math.max(0, dir.split('/').length - n))
-					.join('/');
-			const oldBase = up(path.posix.dirname(file), climbs);
-			const oldTarget = path.posix.normalize(`${oldBase}/${m[6]}`);
+			const oldTarget = path.posix.normalize(`${foldersAbove(file).at(-1 - climbs)}/${m[6]}`);
 			if (!EXISTING.has(oldTarget)) continue;
-			const movedTarget = byRepoPath.get(oldTarget) || byRepoDir.get(oldTarget);
-			if (movedTarget === SPLIT) continue;
-			const newTarget = movedTarget || oldTarget;
-			const newFile = byRepoPath.get(file) || file;
-			if (newTarget === oldTarget && newFile === file) continue;
-			let k = 0;
-			let base = path.posix.dirname(newFile);
-			while (base && !newTarget.startsWith(`${base}/`)) {
-				base = up(base, 1);
-				k++;
+			const newTarget = moveOf(oldTarget) || oldTarget;
+			if (newTarget === PREFIX) {
+				add('dir-split', m[0], '(split)', { oldRepo: oldTarget });
+				continue;
 			}
-			if (!base) continue;
+			const newFile = moveOf(file) || file;
+			if (newTarget === oldTarget && newFile === file) continue;
+			const homes = foldersAbove(newFile).reverse();
+			const k = homes.findIndex((home) => newTarget.startsWith(`${home}/`));
+			if (k === -1) continue;
 			const climb = m[2] ? '.parent'.repeat(k + 1) : `.parents[${k}]`;
-			const respelled = `Path(__file__)${m[1]}${climb}${m[4]}${m[5]}${newTarget.slice(base.length + 1)}${m[5]}`;
+			const respelled = `Path(__file__)${m[1]}${climb}${m[4]}${m[5]}${newTarget.slice(homes[k].length + 1)}${m[5]}`;
 			if (respelled !== m[0])
 				add('lua-module-quoted', m[0], respelled, { oldRepo: oldTarget, newRepo: newTarget });
 		}
@@ -2332,89 +2171,65 @@ function scanFile(file, text, ctx) {
 	// folder, the climb is recounted so it still names the same folder (S08:
 	// native_http.py went from platform/network to core/network/adapters and
 	// its parents[2] named core, so the receiver found no driver root).
-	if (file.endsWith('.py') || /^#![^\n]*\bpython/.test(text)) {
-		const newFile = byRepoPath.get(file);
-		if (newFile && newFile !== SPLIT && newFile !== file)
-			for (const m of text.matchAll(
-				/Path\(__file__\)((?:\.resolve\(\)|\.absolute\(\))*)(?:((?:\.parent(?!s))+)|\.parents\[(\d+)\])(?!\s*\/\s*["'])/g
-			)) {
-				const climbs = m[2] ? m[2].split('.parent').length - 2 : Number(m[3]);
-				const oldDir = path.posix.dirname(file).split('/');
-				const base = oldDir.slice(0, Math.max(0, oldDir.length - climbs)).join('/');
-				if (!base || !newFile.startsWith(`${base}/`)) continue;
-				const k = path.posix.dirname(newFile).split('/').length - base.split('/').length;
-				const climb = m[2] ? '.parent'.repeat(k + 1) : `.parents[${k}]`;
-				const respelled = `Path(__file__)${m[1]}${climb}`;
-				if (respelled !== m[0])
-					add('lua-module-quoted', m[0], respelled, { oldRepo: file, newRepo: newFile });
-			}
-	}
+	if (isPython)
+		for (const m of text.matchAll(
+			/Path\(__file__\)((?:\.resolve\(\)|\.absolute\(\))*)(?:((?:\.parent(?!s))+)|\.parents\[(\d+)\])(?!\s*\/\s*["'])/g
+		)) {
+			const k = recount(m[2] ? m[2].split('.parent').length - 2 : Number(m[3]));
+			if (k === null) continue;
+			const respelled = `Path(__file__)${m[1]}${m[2] ? '.parent'.repeat(k + 1) : `.parents[${k}]`}`;
+			if (respelled !== m[0]) add('lua-module-quoted', m[0], respelled, from(file));
+		}
 	// ROOT / "static" / "ergopti_plus" / "common" / "data" / "x.sql": a Python
 	// path joined with the / operator, read from the tree it passes through;
 	// os.path.join(root, "common", "data", "locales") the same with commas.
 	// A script with a Python shebang and no extension is Python too.
-	if (file.endsWith('.py') || /^#![^\n]*\bpython/.test(text))
+	if (isPython)
 		for (const m of text.matchAll(/\s*([/,])\s*(["'])[\w.?-]+\2(?:\s*\1\s*(["'])[\w.?-]+\3)*/g)) {
 			const pieces = [...m[0].matchAll(/(["'])([\w.?-]+)\1/g)].map((x) => x[2]);
 			const at = pieces.findIndex((p) => Census.TREES.includes(p));
-			if (at < 0 || at === pieces.length - 1) continue;
-			let tail = pieces.slice(at);
-			let lua = false;
-			if (rootSwitch && tail[0] === 'common' && tail[1] === 'lua') {
-				tail = ['common', ...tail.slice(2)];
-				lua = true;
+			const named = pieces.slice(at);
+			let old = PREFIX + named.join('/');
+			let target = moveOf(old);
+			if (target === SPLIT || target === PREFIX) {
+				if (!isProse(file, text, code, m.index))
+					add('dir-split', m[0].trim(), '(split)', { oldRepo: old });
+				continue;
 			}
-			const wild = tail.some((p) => p.includes('?'));
-			const repo = PREFIX + tail.join('/');
-			let target = null;
-			if (!wild) {
-				// A whole move only: a scattered folder has no one new spelling here.
-				const moved = byRepoPath.get(repo) || byRepoDir.get(repo);
-				if (moved === SPLIT && !isProse(file, text, code, m.index)) {
-					add('dir-split', m[0].trim(), '(split)', { oldRepo: repo });
-					continue;
-				}
-				if (moved && moved !== SPLIT && moved !== repo && EXISTING.has(repo)) target = moved;
-			}
-			if (!target && !lua) continue;
+			// What the old shared root holds no more, or never held, is now in common.
+			if (!target && rootSwitch && old.startsWith(`${PREFIX}${SHARED_LUA_ROOT}`))
+				target = old = PREFIX + ['common', ...named.slice(2)].join('/');
+			if (!target) continue;
 			const quote = m[0].match(/["']/)[0];
-			const kept = pieces.slice(0, at).map((p) => `${quote}${p}${quote}`);
-			const fresh = (target ? target.slice(PREFIX.length).split('/') : tail).map(
-				(p) => `${quote}${p}${quote}`
-			);
+			const fresh = [...pieces.slice(0, at), ...target.slice(PREFIX.length).split('/')];
 			add(
 				'join',
 				m[0].trim().replace(/^[/,]\s*/, ''),
-				[...kept, ...fresh].join(m[1] === '/' ? ' / ' : ', '),
-				{
-					oldRepo: repo,
-					newRepo: target || repo
-				}
+				fresh.map((p) => `${quote}${p}${quote}`).join(m[1] === '/' ? ' / ' : ', '),
+				{ oldRepo: old, newRepo: target }
 			);
 		}
 	// "$SCRIPT_DIR/ui/dialog_host.lua" in a driver's shell script: the path
 	// joined onto an unbraced variable. ${SCRIPT_DIR}/x is a path token as
 	// written; $SCRIPT_DIR/x is not (the variable's last letter touches it),
 	// so S12 left uninstall.sh running a dialog host that had moved.
-	if (/\.(sh|bash)$/.test(file) && inTree && Census.DRIVERS.includes(inTree))
+	if (/\.(sh|bash)$/.test(file) && Census.DRIVERS.includes(inTree))
 		for (const m of text.matchAll(
 			/\$([A-Za-z_]\w*)(\/(?:[\w.-]+\/)*[\w.-]+\.[A-Za-z0-9]+)(?![\w/.-])/g
 		)) {
 			// The variable is the script's folder or the driver root: the path
 			// resolves from the script's own folder, as its bare spelling would.
-			const hit = resolvePathToken(m[2].slice(1), file, inTree, byRepoPath, false, byRepoDir, null);
+			const hit = resolvePathToken(m[2].slice(1), file, inTree, byRepoPath, undefined, byRepoDir);
 			if (!hit || !['file', 'root'].includes(hit.form)) continue;
-			if (!hit.newRepo || hit.newRepo === PREFIX || hit.newRepo === SPLIT) continue;
-			const from = hit.form === 'file' ? path.posix.dirname(file) : `${PREFIX}${inTree}`;
-			const fresh = `/${path.posix.relative(from, hit.newRepo)}`;
-			if (fresh !== m[2] && !fresh.startsWith('/..'))
-				add('lua-module-quoted', m[0], `$${m[1]}${fresh}`, hit);
+			const base = hit.form === 'file' ? path.posix.dirname(file) : `${PREFIX}${inTree}`;
+			const fresh = `/${path.posix.relative(base, hit.newRepo)}`;
+			if (!fresh.startsWith('/..')) add('lua-module-quoted', m[0], `$${m[1]}${fresh}`, hit);
 		}
 	// "$driver_root/desktop_focus" and "$1/desktop_focus/gnome" in a driver's
 	// shell script: a folder joined onto an unbraced variable that holds the
 	// driver root (or the script's own folder). S13 moved linux/desktop_focus
 	// into platform/ and the compositor focus installer found no source.
-	if (/\.(sh|bash)$/.test(file) && inTree && Census.DRIVERS.includes(inTree))
+	if (/\.(sh|bash)$/.test(file) && Census.DRIVERS.includes(inTree))
 		for (const m of text.matchAll(/\$([A-Za-z_]\w*|\d)(\/(?:[\w-]+\/)*[\w-]+)(?![\w./-])/g)) {
 			// A bare folder name says less than a file name: only a variable
 			// that names a driver or script folder holds one, never a scratch
@@ -2424,16 +2239,13 @@ function scanFile(file, text, ctx) {
 				['root', 'driver', 'script', 'src', 'source', 'self', 'here'].some((w) =>
 					m[1].toLowerCase().includes(w)
 				);
-			const scratch = new RegExp(`(?:^|[\\s;])${m[1]}=\\$\\(\\s*mktemp\\b`, 'm').test(text);
+			const scratch = new RegExp(`(?:^|[\\s;])${m[1]}=\\$\\(\\s*mktemp\\b`).test(text);
 			if (!holdsRoot || scratch) continue;
 			for (const base of [`${PREFIX}${inTree}`, path.posix.dirname(file)]) {
 				const old = path.posix.normalize(`${base}${m[2]}`);
-				const moved = byRepoDir.get(old);
-				if (!moved || moved === SPLIT || moved === old || !moved.startsWith(`${base}/`)) continue;
-				add('lua-module-quoted', m[0], `$${m[1]}/${moved.slice(base.length + 1)}`, {
-					oldRepo: old,
-					newRepo: moved
-				});
+				const rel = newBelow(base, old);
+				if (!rel) continue;
+				add('lua-module-quoted', m[0], `$${m[1]}/${rel}`, from(old));
 				break;
 			}
 		}
@@ -2450,42 +2262,34 @@ function scanFile(file, text, ctx) {
 			const abs = `${PREFIX}windows/${rest}`;
 			const own = path.posix.normalize(`${path.posix.dirname(file)}/../${rest}`);
 			if (!EXISTING.has(abs) || EXISTING.has(own)) continue;
-			const target = byRepoPath.get(abs);
-			if (!target || target === PREFIX || target === SPLIT || target === abs) continue;
-			if (!target.startsWith(`${PREFIX}windows/`)) continue;
-			const rel = target.slice(`${PREFIX}windows/`.length).split('/').join(sep);
-			add('lua-module-quoted', m[0], `${m[1]}${sep}..${sep}${rel}"`, {
-				oldRepo: abs,
-				newRepo: target
-			});
+			const rel = newBelow(`${PREFIX}windows`, abs);
+			if (rel)
+				add(
+					'lua-module-quoted',
+					m[0],
+					`${m[1]}${sep}..${sep}${rel.split('/').join(sep)}"`,
+					from(abs)
+				);
 		}
 	// "$3/platform/network/runtime_probe.lua" in a tool's shell command: a
 	// driver-relative path joined onto an unbraced variable (a positional
 	// argument included) that holds the root of the driver the tool names.
 	// S08 moved the runtime probe and left the AppImage staging running the
 	// old path.
-	if (!inTree)
-		for (const m of text.matchAll(
-			/\$([A-Za-z_]\w*|\d)\/((?:[\w.-]+\/)+[\w.-]+\.[A-Za-z0-9]+)(?![\w/.-])/g
-		)) {
-			const driver = toolDriverOf(m[2], m.index);
-			if (!driver) continue;
-			const base = `${PREFIX}${driver}`;
-			const old = `${base}/${m[2]}`;
-			const moved = byRepoPath.get(old);
-			if (!EXISTING.has(old) || !moved || moved === old) continue;
-			if (moved === PREFIX || moved === SPLIT || !moved.startsWith(`${base}/`)) continue;
-			add('lua-module-quoted', m[0], `$${m[1]}/${moved.slice(base.length + 1)}`, {
-				oldRepo: old,
-				newRepo: moved
-			});
-		}
+	for (const m of text.matchAll(
+		/\$([A-Za-z_]\w*|\d)\/((?:[\w.-]+\/)+[\w.-]+\.[A-Za-z0-9]+)(?![\w/.-])/g
+	)) {
+		const driver = toolDriverOf(m[2], m.index);
+		const old = `${PREFIX}${driver}/${m[2]}`;
+		const rel = newBelow(`${PREFIX}${driver}`, old);
+		if (rel) add('lua-module-quoted', m[0], `$${m[1]}/${rel}`, from(old));
+	}
 
 	// SplitPath(A_LineFile, , &TestDir) then TestDir . "/../../..": a climb
 	// from the file's own folder to a folder above it. When the file moves, the
 	// climb is recounted to name the same folder (S06 moved the reload
 	// quiescence test two folders deeper and its TestsRoot named unit/).
-	if (file.endsWith('.ahk') && selfTarget) {
+	if (file.endsWith('.ahk')) {
 		const vars = [...text.matchAll(/SplitPath\(\s*A_LineFile\s*,\s*,\s*&(\w+)\s*\)/g)].map(
 			(v) => v[1]
 		);
@@ -2495,19 +2299,9 @@ function scanFile(file, text, ctx) {
 			)) {
 				const sep = m[1][0];
 				const climbs = m[1].split('..').length - 1;
-				const oldDir = path.posix.dirname(file).split('/');
-				if (climbs >= oldDir.length) continue;
-				const base = oldDir.slice(0, oldDir.length - climbs).join('/');
-				const newDir = path.posix.dirname(`${PREFIX}${selfTarget}`);
-				if (!newDir.startsWith(`${base}/`) && newDir !== base) continue;
-				const k = newDir.split('/').length - base.split('/').length;
-				const climb = `${sep}..`.repeat(k);
-				const respelled = `${v} . "${climb}${m[2] || ''}"`;
-				if (k > 0 && respelled !== m[0])
-					add('lua-module-quoted', m[0], respelled, {
-						oldRepo: file,
-						newRepo: `${PREFIX}${selfTarget}`
-					});
+				const k = recount(climbs);
+				const respelled = `${v} . "${`${sep}..`.repeat(k)}${m[2] || ''}"`;
+				if (k > 0 && respelled !== m[0]) add('lua-module-quoted', m[0], respelled, from(file));
 			}
 	}
 	// _DriverFileSource("network_info.ahk") in a Windows test, directly or
@@ -2546,7 +2340,7 @@ function scanFile(file, text, ctx) {
 	// "im)^#Include\s+\.\./common/modules/x\.ahk\s*$" in an AutoHotkey meta
 	// test: a regular expression over an #Include the driver's entry spells
 	// from its own root. It follows the file, escaped the same way.
-	if (file.endsWith('.ahk') && inTree && Census.DRIVERS.includes(inTree))
+	if (file.endsWith('.ahk') && Census.DRIVERS.includes(inTree))
 		for (const m of text.matchAll(/((?:\\\.\\\.\/)+)((?:[\w-]+\/)+[\w-]+)\\\.(\w+)/g)) {
 			const climb = m[1].split('/').length - 1;
 			const base = `${PREFIX}${inTree}`;
@@ -2555,29 +2349,27 @@ function scanFile(file, text, ctx) {
 			// windows/tests into the driver: \.\./infra/app_state\.ahk names
 			// windows/infra/app_state.ahk, and keeps its climb.
 			const fromSuite = `${base}/${m[2]}.${m[3]}`;
-			const suite = !EXISTING.has(old) && EXISTING.has(fromSuite);
+			const suite = !EXISTING.has(old);
 			const named = suite ? fromSuite : old;
 			const target = byRepoPath.get(named);
-			if (!target || target === PREFIX || target === named) continue;
+			if (!target || target === PREFIX) continue;
 			if (suite && !target.startsWith(`${base}/`)) continue;
 			const rel = suite
 				? `${'../'.repeat(climb)}${target.slice(base.length + 1)}`
 				: path.posix.relative(base, target);
-			add('path-regex', m[0], escapeRegExp(rel), { oldRepo: named, newRepo: target });
+			add('path-regex', m[0], escapeRegExp(rel), from(named));
 		}
 	// /\\modules\\llm\\x\.json"/ in a tool: an AutoHotkey path, joined onto
 	// _SharedDir (or the driver's own folder), checked with a regular expression.
 	if (/^tools\/.*\.(c?js|mjs)$/.test(file))
 		for (const m of text.matchAll(
-			/(?<![\w\\])(common|windows)?(?:\\\\[\w-]+)+(?:\\\.[A-Za-z0-9]+)(?![\w\\])/g
+			/(?<![\w\\]|\\\.\\\.)(common|windows)?(?:\\\\[\w-]+)+(?:\\\.[A-Za-z0-9]+)(?![\w\\])/g
 		)) {
-			// %A_LineFile%\\\.\.\\\.\.\\adapters\\x\.ahk: after a climb the path
-			// is relative to the including file, not to a root; when both move
-			// together, as S12 moved them, it holds as written.
-			if (/\\\.\\\.$/.test(text.slice(0, m.index))) continue;
+			// After a climb (%A_LineFile%\\\.\.\\adapters\\x\.ahk) the path is relative
+			// to the including file, not to a root; when both move together, as S12
+			// moved them, it holds as written.
 			// common\\data\\x\.json or windows\\infra\\x\.ahk: the root named
 			// first, without a separator.
-			const lead = m[1] ? `${m[1]}\\\\` : '';
 			const plain = m[0]
 				.slice(m[1] ? m[1].length : 0)
 				.replace(/\\\\/g, '/')
@@ -2585,15 +2377,10 @@ function scanFile(file, text, ctx) {
 			const base = (m[1] ? [`${PREFIX}${m[1]}`] : [`${PREFIX}common`, `${PREFIX}windows`]).find(
 				(b) => EXISTING.has(b + plain)
 			);
-			if (!base) continue;
-			const target = byRepoPath.get(base + plain);
-			if (!target || target === PREFIX || !target.startsWith(`${base}/`)) continue;
-			const rel = target.slice(base.length);
+			const rel = newBelow(base, base + plain);
+			if (!rel) continue;
 			const spelled = rel.split('/').map(escapeRegExp).join('\\\\');
-			add('path-regex', m[0], lead ? lead + spelled.replace(/^\\\\/, '') : spelled, {
-				oldRepo: base + plain,
-				newRepo: target
-			});
+			add('path-regex', m[0], `${m[1] || ''}\\\\${spelled}`, from(base + plain));
 		}
 	// /common\/data\/identifiers\.(py|sh)/: a regex path with an extension
 	// alternation, respelled when every alternative moves to the same folder.
@@ -2618,13 +2405,8 @@ function scanFile(file, text, ctx) {
 			for (const m of rx[1].matchAll(/(?<![\w\\])[A-Za-z_]\w*(?:\\\.[A-Za-z_]\w*)+(?![\w])/g)) {
 				const name = m[0].replace(/\\\./g, '.');
 				if (configKeys().has(name) || localeKeys().has(name)) continue;
-				// A shared module, or one module the file's drivers all move alike.
-				const own = namedDrivers.map((d) => byLuaName.get(`${d}|${name}`)).filter(Boolean);
-				const hit =
-					byLuaName.get(`common|${name}`) ||
-					(new Set(own.map((h) => h[2])).size === 1 ? own[0] : null);
-				if (hit && hit[2] && hit[2] !== name)
-					add('path-regex', m[0], escapeRegExp(hit[2]), { oldRepo: PREFIX + hit[0] });
+				const hit = moduleOf(name, namedDrivers);
+				if (hit && hit.name !== name) add('path-regex', m[0], escapeRegExp(hit.name), hit.from);
 			}
 	// The feature requirements' content patterns: a quoted, regex-escaped Lua
 	// module name ('"adapters\.uinput_writer"') under [detection.<driver>.…]
@@ -2648,7 +2430,7 @@ function scanFile(file, text, ctx) {
 				(d) => byLuaName.get(`${d}|${name}`) || byLuaName.get(`common|${name}`)
 			);
 			const hit = hits[0];
-			if (!hit || !hit[2] || hit[2] === name) continue;
+			if (!hit?.[2] || hit[2] === name) continue;
 			if (drivers.size > 1) add('dir-split', token, '(split)', { oldRepo: PREFIX + hit[0] });
 			else add('path-regex', token, escapeRegExp(hit[2]), { oldRepo: PREFIX + hit[0] });
 		}
@@ -2659,7 +2441,7 @@ function scanFile(file, text, ctx) {
 			// \$REPO_ROOT\/apps\/ergoptia\/…: the path starts at the tree,
 			// after the variable that holds the checkout.
 			const anchor = found[0].indexOf('apps\\/ergoptia\\/');
-			const m = anchor > 0 ? [found[0].slice(anchor)] : found;
+			const m = anchor !== -1 ? [found[0].slice(anchor)] : found;
 			const plain = m[0].replace(/\\\//g, '/').replace(/\\\./g, '.');
 			const isFile = /\.[A-Za-z0-9]+$/.test(plain);
 			// A tool's regex of a bare relative path (shared\("modules\/llm\/x\.json"\))
@@ -2749,7 +2531,7 @@ function scanFile(file, text, ctx) {
 	// holds the wildcard; its folder follows a folder that moves whole.
 	for (const m of text.matchAll(/(["'])([\w.%\/-]+\/[\w.%-]+)\/([^\/"'\s*]*[*?][^\/"'\s]*)\1/g)) {
 		const hit = resolvePathToken(m[2], file, inTree, byRepoDir);
-		if (!hit || hit.newRepo === SPLIT || hit.newRepo === PREFIX) continue;
+		if (!hit || hit.newRepo === SPLIT) continue;
 		// Never widened to a whole tree (common/lua/** is the root switch's).
 		if (Census.TREES.some((t) => hit.newRepo === `${PREFIX}${t}`)) continue;
 		const respelled =
@@ -2760,8 +2542,7 @@ function scanFile(file, text, ctx) {
 					: hit.form === 'embedded'
 						? hit.keep + hit.newRepo.slice(PREFIX.length)
 						: null;
-		if (respelled && respelled !== m[2])
-			add('source-check', m[0], `${m[1]}${respelled}/${m[3]}${m[1]}`, hit);
+		if (respelled) add('source-check', m[0], `${m[1]}${respelled}/${m[3]}${m[1]}`, hit);
 	}
 	// SHARED_MODS=( "keycodes.evdev" … ) looped into pcall(require, '${mod}'): a
 	// shell array of the module names a Lua one-liner loads.
@@ -2834,7 +2615,6 @@ function scanFile(file, text, ctx) {
 				const under = [...presentNames]
 					.filter((k) => k.startsWith(`${r}|${stem}`) && !k.endsWith('.init'))
 					.map((k) => k.slice(r.length + 1));
-				if (under.length === 0) continue;
 				const fresh = under.map((u) => {
 					const hit = byLuaName.get(`${r}|${u}`);
 					return [u, hit ? hit[2] : u, hit];
@@ -2846,8 +2626,7 @@ function scanFile(file, text, ctx) {
 					if (fresh.some(([, , hit]) => hit)) verdicts.push({ to: m[0], oldRepo: null });
 					continue;
 				}
-				const first = out[0][2];
-				const oldRepo = first ? PREFIX + first[0] : null;
+				const oldRepo = PREFIX + out[0][2][0];
 				const heads = new Set(
 					fresh.map(([u, n]) => {
 						const tail = u.slice(stem.length);
@@ -2863,17 +2642,13 @@ function scanFile(file, text, ctx) {
 				let head = heads.size === 1 ? [...heads][0] : null;
 				if (!head && fresh.every(([, n]) => n)) {
 					const names = fresh.map(([, n]) => n);
-					let common = names.reduce((c, n) => {
-						let i = 0;
-						while (i < c.length && i < n.length && c[i] === n[i]) i++;
-						return c.slice(0, i);
-					});
-					const bounded = (q) =>
-						stem.endsWith('.')
-							? q.endsWith('.')
-							: names.every((n) => n === q || n[q.length] === '.');
-					while (common && !bounded(common)) common = common.slice(0, -1);
-					if (common && common.includes('.')) head = common;
+					const parts = names[0].split('.');
+					const dot = stem.endsWith('.') ? '.' : '';
+					const holds = (q) => names.every((n) => n.startsWith(`${q}.`) || (!dot && n === q));
+					const common = parts
+						.map((_, k) => parts.slice(0, parts.length - k).join('.'))
+						.find((q) => holds(q));
+					if (common && (common + dot).includes('.')) head = common + dot;
 				}
 				const alone = head && holdsOnly(head);
 				if (alone) {
@@ -3021,11 +2796,8 @@ function scanFile(file, text, ctx) {
 				new RegExp(
 					`(?:package\\.(?:loaded|preload)\\s*\\[|\\brequire\\s*\\(|\\brawget\\s*\\(\\s*package\\.loaded\\s*,)\\s*${loopVar}\\s*[\\])]`
 				).test(after);
-			if (
-				names.length < (helper || loop ? 1 : 2) ||
-				!(helper || loop || names.some((n) => n.includes('.') && known(n) && !configKeys().has(n)))
-			)
-				continue;
+			const dotted = names.some((n) => n.includes('.') && known(n) && !configKeys().has(n));
+			if (!helper && !loop && !dotted) continue;
 			const words = names.filter((n) => !n.includes('.') && lookup(n) && lookup(n)[2]);
 			if (words.length === 0) continue;
 			// Inside a list of module names, a name that is also a config key
@@ -3044,9 +2816,6 @@ function scanFile(file, text, ctx) {
 			// is a key everywhere but at a load site, like a one-word name.
 			const loadOnly = !m[1].includes('.') || configKeys().has(m[1]);
 			if (loadOnly && !isModuleLoadSite(text, m.index)) continue;
-			// require "json" in a file that writes Ruby and never names Lua is a
-			// Ruby load (a Homebrew probe written by a Python tool).
-			if (loadOnly && !file.endsWith('.lua') && rubyNotLua(text)) continue;
 			for (const r of roots) {
 				const hit = byLuaName.get(`${r}|${m[1]}`);
 				if (hit) {
@@ -3063,7 +2832,6 @@ function scanFile(file, text, ctx) {
 		// written to disk): its require sites, and only those, move. The driver
 		// is the one the file names; a name both Lua drivers answer differently
 		// is left alone rather than guessed.
-		const drivers = namedDrivers;
 		for (const m of text.matchAll(luaToken)) {
 			// A dotted name a tool checks a source for (src.includes('keystats.x'))
 			// is a module name too, unless it is a config or locale key.
@@ -3098,13 +2866,10 @@ function scanFile(file, text, ctx) {
 				continue;
 			// The same Ruby load in a tool.
 			if (!dotted && !listed && !tag && !rawKey && rubyNotLua(text)) continue;
-			const shared = byLuaName.get(`common|${m[1]}`);
-			const own = drivers.map((d) => byLuaName.get(`${d}|${m[1]}`)).filter(Boolean);
-			const targets = new Set(own.map((h) => h[2]));
-			const hit = shared || (targets.size === 1 ? own[0] : null);
-			if (hit && hit[2])
-				add('lua-module', m[1], hit[2], {
-					oldRepo: PREFIX + hit[0],
+			const hit = moduleOf(m[1], namedDrivers);
+			if (hit)
+				add('lua-module', m[1], hit.name, {
+					...hit.from,
 					loadOnly: !dotted && !listed && !tag && !rawKey,
 					listed: listed && !dotted
 				});
@@ -3113,13 +2878,8 @@ function scanFile(file, text, ctx) {
 		// full elsewhere (require("text_utils").trim(text)), checked in a message.
 		for (const m of text.matchAll(/(['`])([A-Za-z_][\w.]*)"\)\.([A-Za-z_]\w*)\1/g)) {
 			if (!text.includes(`require("${m[2]}")`)) continue;
-			const shared = byLuaName.get(`common|${m[2]}`);
-			const own = drivers.map((d) => byLuaName.get(`${d}|${m[2]}`)).filter(Boolean);
-			const hit = shared || (new Set(own.map((h) => h[2])).size === 1 ? own[0] : null);
-			if (hit && hit[2])
-				add('lua-module-quoted', m[0], `${m[1]}${hit[2]}").${m[3]}${m[1]}`, {
-					oldRepo: PREFIX + hit[0]
-				});
+			const hit = moduleOf(m[2], namedDrivers);
+			if (hit) add('lua-module-quoted', m[0], `${m[1]}${hit.name}").${m[3]}${m[1]}`, hit.from);
 		}
 		// case "$*" in *"\'keycodes.evdev\'"*): a dotted module name in escaped
 		// quotes, inside a stand-in for the runtime that requires it, where the
@@ -3140,35 +2900,27 @@ function scanFile(file, text, ctx) {
 		// require call a tool matches token by token.
 		for (const m of text.matchAll(/(['`])string:([A-Za-z_][\w.]*)\1/g)) {
 			if (!text.includes(`require("${m[2]}")`)) continue;
-			const shared = byLuaName.get(`common|${m[2]}`);
-			const own = drivers.map((d) => byLuaName.get(`${d}|${m[2]}`)).filter(Boolean);
-			const hit = shared || (new Set(own.map((h) => h[2])).size === 1 ? own[0] : null);
-			if (hit && hit[2])
-				add('lua-module-quoted', m[0], `${m[1]}string:${hit[2]}${m[1]}`, {
-					oldRepo: PREFIX + hit[0]
-				});
+			const hit = moduleOf(m[2], namedDrivers);
+			if (hit) add('lua-module-quoted', m[0], `${m[1]}string:${hit.name}${m[1]}`, hit.from);
 		}
 		// package.loaded.json in an embedded Lua chunk: the module key spelled
 		// as a field, as in a Lua file.
 		for (const m of text.matchAll(/\bpackage\.(loaded|preload)\.([A-Za-z_]\w*)(?!\w)/g)) {
-			const shared = byLuaName.get(`common|${m[2]}`);
-			const own = drivers.map((d) => byLuaName.get(`${d}|${m[2]}`)).filter(Boolean);
-			const hit = shared || (new Set(own.map((h) => h[2])).size === 1 ? own[0] : null);
-			if (hit && hit[2])
-				add('lua-module-field', m[0], `package.${m[1]}[${JSON.stringify(hit[2])}]`, {
-					oldRepo: PREFIX + hit[0]
-				});
+			const hit = moduleOf(m[2], namedDrivers);
+			if (hit)
+				add('lua-module-field', m[0], `package.${m[1]}[${JSON.stringify(hit.name)}]`, hit.from);
 		}
 	}
 	// require [[layouts.registry]]: the long-bracket spelling of a load site.
 	for (const m of text.matchAll(/\brequire\s*\[(=*)\[([A-Za-z_][\w.]*)\]\1\]/g)) {
-		const shared = byLuaName.get(`common|${m[2]}`);
-		const own = Census.DRIVERS.map((d) => byLuaName.get(`${d}|${m[2]}`)).filter(Boolean);
-		const hit = shared || (new Set(own.map((h) => h[2])).size === 1 ? own[0] : null);
-		if (hit && hit[2])
-			add('lua-module-quoted', m[0], m[0].replace(`[${m[1]}[${m[2]}]`, `[${m[1]}[${hit[2]}]`), {
-				oldRepo: PREFIX + hit[0]
-			});
+		const hit = moduleOf(m[2], Census.DRIVERS);
+		if (hit)
+			add(
+				'lua-module-quoted',
+				m[0],
+				`require${m[0].match(/^require(\s*)/)[1]}[${m[1]}[${hit.name}]${m[1]}]`,
+				hit.from
+			);
 	}
 	// A tool listed in edits.cjs MODULE_MEMBER_FILES names a shared module's
 	// method by the record name the menu delegation builds from the module
@@ -3183,65 +2935,50 @@ function scanFile(file, text, ctx) {
 	// DRIVER_SECTION_FILES): a bare folder there is never the shared one, and
 	// each key line follows its own driver's moves.
 	if (Edits.DRIVER_SECTION_FILES.some((e) => e.file === file)) {
-		const keys = new Set();
-		{
-			let inDriver = false;
-			for (const line of text.split('\n')) {
-				const section = line.match(/^\[detection\.(\w+)\./);
-				if (section) inDriver = Census.DRIVERS.includes(section[1]);
-				else if (/^\[/.test(line)) inDriver = false;
-				const key = inDriver && line.match(/^\s*"([\w./-]+)"\s*=/);
-				if (key) keys.add(key[1].replace(/\/$/, ''));
-			}
+		const entries = [];
+		let driver;
+		for (const line of text.split('\n')) {
+			const section = line.match(/^\[(?:detection\.(\w+)\.)?/);
+			if (section) driver = section[1];
+			const key = line.match(/^(\s*")([\w./-]+)("\s*=)/);
+			if (key && Census.DRIVERS.includes(driver)) entries.push({ line, key, driver });
 		}
 		// The plan's own readings of those keys resolve them against the
 		// shared tree; the key lines below resolve them against their driver.
-		const kept = rows.filter((r) => !keys.has(r.old.replace(/\/$/, '')));
-		rows.length = 0;
-		rows.push(...kept);
+		const named = new Set(entries.map(({ key }) => key[2].replace(/\/$/, '')));
+		rows.splice(0, rows.length, ...rows.filter((row) => !named.has(row.old)));
 		const respelled = new Map();
-		let driver = null;
-		for (const line of text.split('\n')) {
-			const section = line.match(/^\[detection\.(\w+)\./);
-			if (section) driver = Census.DRIVERS.includes(section[1]) ? section[1] : null;
-			else if (/^\[/.test(line)) driver = null;
-			const key = driver && line.match(/^(\s*")([\w./-]+)("\s*=)/);
-			if (!key) continue;
-			const prefix = `${PREFIX}${driver}/${key[2]}`;
-			const folder = key[2].endsWith('/');
-			const repo = folder ? prefix.slice(0, -1) : prefix;
-			const moved = folder ? byRepoDir.get(repo) : byRepoPath.get(repo);
-			let next = null;
-			if (moved === SPLIT) next = null;
-			else if (moved) next = `${moved.slice(`${PREFIX}${driver}/`.length)}${folder ? '/' : ''}`;
-			else if (!folder && !EXISTING.has(repo)) {
+		for (const { line, key, driver: owner } of entries) {
+			const root = `${PREFIX}${owner}`;
+			const slash = key[2].endsWith('/') ? '/' : '';
+			const repo = `${root}/${key[2].slice(0, key[2].length - slash.length)}`;
+			let next = newBelow(root, repo);
+			if (!moveOf(repo)) {
+				if (slash || EXISTING.has(repo)) continue;
 				// A file-name prefix ("adapters/managed_ollama_"): it follows when
 				// every file it selects moves to one folder with its name kept.
-				const dir = path.posix.dirname(repo);
-				const base = path.posix.basename(repo);
-				const targets = new Set();
-				for (const p of EXISTING)
-					if (path.posix.dirname(p) === dir && path.posix.basename(p).startsWith(base)) {
-						const t = byRepoPath.get(p);
-						targets.add(
-							t ? `${path.posix.dirname(t)}|${path.posix.basename(t).startsWith(base)}` : 'stays'
-						);
-					}
-				if (targets.size === 1 && !targets.has('stays')) {
-					const [only] = targets;
-					const [newDir, sameName] = only.split('|');
-					if (sameName === 'true') next = `${newDir.slice(`${PREFIX}${driver}/`.length)}/${base}`;
-					else next = null;
-				} else if (targets.size > 1 || (targets.size === 1 && !targets.has('stays'))) next = null;
-				else continue;
-			} else continue;
-			const line2 = `${key[1]}${next}${key[3]}${line.slice(key[0].length)}`;
-			if (next === null || (respelled.has(line) && respelled.get(line) !== line2)) {
+				const start = path.posix.basename(repo);
+				const homes = new Set(
+					[...EXISTING]
+						.filter((p) => p.startsWith(repo) && !p.slice(repo.length).includes('/'))
+						.map((p) => {
+							const target = moveOf(p) || p;
+							const kept = path.posix.basename(target).startsWith(start);
+							return kept ? `${path.posix.dirname(target)}/${start}` : null;
+						})
+				);
+				if (homes.size === 0 || (homes.size === 1 && homes.has(repo))) continue;
+				const [home] = homes;
+				next =
+					homes.size === 1 && home?.startsWith(`${root}/`) ? home.slice(root.length + 1) : null;
+			}
+			const fresh = `${key[1]}${next}${slash}${key[3]}${line.slice(key[0].length)}`;
+			if (next === null || (respelled.has(line) && respelled.get(line) !== fresh)) {
 				add('dir-split', key[2], '(split)', { oldRepo: repo });
 				continue;
 			}
-			respelled.set(line, line2);
-			if (line2 !== line) add('lua-module-quoted', line, line2, { oldRepo: repo });
+			respelled.set(line, fresh);
+			add('lua-module-quoted', line, fresh, { oldRepo: repo });
 		}
 	}
 	// A file whose path literals are synthetic coordinates (edits.cjs
@@ -3266,14 +3003,13 @@ function scanFile(file, text, ctx) {
  */
 function splitHomes(folderRepo, map) {
 	const rel = folderRepo.slice(PREFIX.length);
-	const homes = [];
-	for (const [old, target] of map) {
-		if (!old.startsWith(`${rel}/`) || !target) continue;
-		const home = target === old ? rel : path.posix.dirname(target);
-		if (!homes.includes(home)) homes.push(home);
-	}
-	homes.sort((a, b) => (a === rel ? -1 : b === rel ? 1 : a < b ? -1 : a > b ? 1 : 0));
-	return homes.filter((h) => !homes.some((o) => o !== h && h.startsWith(`${o}/`)));
+	const homes = new Set();
+	for (const [old, target] of map)
+		if (old.startsWith(`${rel}/`) && target)
+			homes.add(target === old ? rel : path.posix.dirname(target));
+	const inside = (home) => [...homes].some((other) => home.startsWith(`${other}/`));
+	const ordered = [rel, ...[...homes].filter((home) => home !== rel).sort()];
+	return ordered.filter((home) => homes.has(home) && !inside(home));
 }
 
 /**
@@ -3285,7 +3021,7 @@ function splitScopeLine(text, index, raw, folderRepo, map) {
 	const line = lineAt(text, index);
 	const rel = folderRepo.slice(PREFIX.length);
 	if (line.split(raw).length !== 2 || !raw.replace(/\\/g, '/').endsWith(rel)) return null;
-	const start = text.lastIndexOf('\n', index - 1) + 1;
+	const start = text.lastIndexOf('\n', index) + 1;
 	const before = text.slice(0, start).trimEnd();
 	const after = text.slice(start + line.length).trimStart();
 	// A bare value, never a property: "globs": [...] or name: 'x' is a key.
@@ -3297,16 +3033,12 @@ function splitScopeLine(text, index, raw, folderRepo, map) {
 	// (keyboard/data from platform/remap/data) holds nothing such a list scans,
 	// and a scanner that refuses an empty folder would stop on it.
 	const code = (f) => /\.(lua|ahk|c?js|mjs|py|sh|ps1|swift|[ch]|go)$/.test(f);
-	const homesWithCode = new Set();
-	for (const [old, target] of map)
-		if (old.startsWith(`${rel}/`) && target && code(target))
-			homesWithCode.add(target === old ? rel : path.posix.dirname(target));
+	const coded = [...map.entries()]
+		.filter(([old, target]) => old.startsWith(`${rel}/`) && target && code(target))
+		.map(([, target]) => target);
 	const all = splitHomes(folderRepo, map);
-	const sourced = all.filter((h) =>
-		[...homesWithCode].some((c) => c === h || c.startsWith(`${h}/`))
-	);
+	const sourced = all.filter((h) => coded.some((target) => target.startsWith(`${h}/`)));
 	const homes = sourced.length > 0 ? sourced : all;
-	if (homes.length === 0) return null;
 	const stem = raw.slice(0, raw.length - rel.length);
 	const lines = homes.map((h, i) => {
 		const respelled = line.replace(raw, stem + h);
@@ -3318,9 +3050,7 @@ function splitScopeLine(text, index, raw, folderRepo, map) {
 
 /** The whole line of `text` that holds offset `index`. */
 function lineAt(text, index) {
-	const start = text.lastIndexOf('\n', index - 1) + 1;
-	const end = text.indexOf('\n', index);
-	return text.slice(start, end < 0 ? text.length : end);
+	return text.slice(text.lastIndexOf('\n', index) + 1).split('\n')[0];
 }
 
 /** The new place of a repository folder: itself, its target, or a split folder's successor. */
@@ -3341,51 +3071,47 @@ function newFolder(dir, byRepoDir, successors) {
  * join names to every sibling. Such a join keeps its name while the folder
  * keeps files, as the folder rule does. An emptied folder follows its
  * successor as before: deeper joins built on it are respelled from there.
- * @returns {null|undefined} null to keep, undefined to resolve as usual.
+ * @returns {boolean} True to keep the name, false to resolve as usual.
  */
-function widenedJoin(full, byRepoPath, byRepoDir, successors) {
-	if (byRepoDir.get(full) !== SPLIT) return undefined;
-	const successor = successors.get(full);
-	if (successor && !full.startsWith(`${successor}/`)) return undefined;
-	for (const p of EXISTING)
-		if (p.startsWith(`${full}/`) && /\.[A-Za-z0-9]+$/.test(p) && (byRepoPath.get(p) || p) === p)
-			return null;
-	return undefined;
+function joinKeepsName(full, byRepoPath, successors) {
+	if (!full.startsWith(`${successors.get(full)}/`)) return false;
+	return TRACKED.some((p) => p.startsWith(`${full}/`) && !byRepoPath.has(p));
 }
 
-function resolveOnBase(j, base, joined, byRepoPath, byRepoDir, successors) {
+/**
+ * The new spelling, from the new place of `base`, of a path relative to it.
+ * @returns {{kind: string, rel: string, oldRepo: string, newRepo: string}|null}
+ */
+function resolveOnBase(base, joined, byRepoPath, byRepoDir, successors) {
 	const full = path.posix.normalize(base ? `${base}/${joined}` : joined);
-	const widened = widenedJoin(full, byRepoPath, byRepoDir, successors);
-	if (widened !== undefined) return widened;
+	if (joinKeepsName(full, byRepoPath, successors)) return null;
 	const newBase = newFolder(base, byRepoDir, successors);
 	let newFull = null;
 	if (EXISTING.has(full)) newFull = byRepoPath.get(full) || newFolder(full, byRepoDir, successors);
 	else {
-		// A fixture or a generated file in a folder that moves whole follows it.
-		// Up to the base, and never past the top: dirname('.') is '.', and a
-		// join that climbs out of the repository has no folder to follow.
-		for (
-			let d = path.posix.dirname(full);
-			d.length > base.length && d !== '.' && d !== '/';
-			d = path.posix.dirname(d)
-		) {
-			if (!EXISTING.has(d)) continue;
-			const to = byRepoDir.get(d);
-			if (to && to !== SPLIT) newFull = to + full.slice(d.length);
-			break;
-		}
-		if (!newFull) return null;
+		// A fixture or a generated file in a folder that moves whole follows it; a
+		// join that climbs out of the repository has none.
+		const d = foldersAbove(full).findLast((folder) => EXISTING.has(folder));
+		const to = byRepoDir.get(d);
+		if (!to || to === SPLIT) return null;
+		newFull = to + full.slice(d.length);
 	}
 	if (newFull === full && newBase === base) return null;
 	if (newBase === null || newFull === null || newFull === PREFIX)
-		return { kind: 'join-split', rendered: '(split)', oldRepo: full, newRepo: null };
+		return { kind: 'join-split', rel: '(split)', oldRepo: full, newRepo: null };
 	// Relative to the base's new place, climbing out of it when the original
 	// climbed too (path.join(WIN, '..', 'common', …)).
-	const rel = path.posix.relative(newBase || '.', newFull) || '.';
-	const pieces = j.parts.length === 1 ? [rel] : splitLike(j.parts, rel);
-	const rendered = pieces.map((p) => `${j.quote}${p}${j.quote}`).join(j.separator || ', ');
-	if (rendered === j.text) return null;
-	return { kind: 'join', rendered, oldRepo: full, newRepo: newFull };
+	const rel = path.posix.relative(newBase, newFull) || '.';
+	return { kind: 'join', rel, oldRepo: full, newRepo: newFull };
+}
+
+/** The join of resolveOnBase in the pieces of the call, null when they stay. */
+function joinOnBase(j, base, joined, byRepoPath, byRepoDir, successors) {
+	const hit = resolveOnBase(base, joined, byRepoPath, byRepoDir, successors);
+	if (!hit || hit.kind !== 'join') return hit && { ...hit, rendered: hit.rel };
+	const pieces = j.parts.length === 1 ? [hit.rel] : splitLike(j.parts, hit.rel);
+	const rendered = pieces.map((p) => `${j.quote}${p}${j.quote}`).join(j.separator);
+	return rendered === j.text ? null : { ...hit, rendered };
 }
 
 /**
@@ -3403,34 +3129,19 @@ function luaConstants(text, file, inTree) {
 		if (/^(?:[\w.]+\.)?shared_root\(\)$/.test(t)) return `${PREFIX}common`;
 		const lit = t.match(/^(["'])([^"'\n]*)\1$/);
 		if (lit) return { piece: lit[2] };
-		return env.has(t) ? env.get(t) : undefined;
+		return env.get(t);
 	};
 	for (const m of text.matchAll(/^[ \t]*local\s+([A-Za-z_]\w*)\s*=\s*(.+?)\s*$/gm)) {
 		// Split at the concatenations outside string literals ("/../" is a path).
 		const terms = [...m[2].matchAll(/(["'])(?:(?!\1)[^\n])*\1|[^.'"]+(?:\.(?!\.)[^.'"]*)*/g)]
 			.map((t) => t[0].trim())
 			.filter(Boolean);
-		let acc = null;
-		let ok = terms.length > 1 || /^[\w.]+$/.test(terms[0]);
-		for (const t of terms) {
-			const v = term(t);
-			if (v === undefined || v === null) {
-				ok = false;
-				break;
-			}
-			if (typeof v === 'string') {
-				if (acc !== null) {
-					ok = false;
-					break;
-				}
-				acc = v;
-			} else if (acc === null) {
-				ok = false;
-				break;
-			} else acc += v.piece;
-		}
-		if (!ok || acc === null) continue;
-		const norm = path.posix.normalize(acc).replace(/\/$/, '');
+		// A root alone is read by the paths added to it, another name for one is not.
+		if (terms.length === 1 && !/^[\w.]+$/.test(terms[0])) continue;
+		const [root, ...pieces] = terms.map(term);
+		if (typeof root !== 'string' || pieces.some((v) => v?.piece === undefined)) continue;
+		const text = root + pieces.map((v) => v.piece).join('');
+		const norm = path.posix.normalize(text).replace(/\/$/, '');
 		if (norm.startsWith(PREFIX) && EXISTING.has(norm)) env.set(m[1], norm);
 	}
 	return env;
@@ -3454,22 +3165,15 @@ function jsConstants(text, file) {
 		return n.startsWith('..') ? null : n.replace(/\/$/, '');
 	};
 	const argValue = (a) => {
-		if (a === '__dirname') return dir;
 		const lit = a.match(/^(['"])([^'"]*)\1$/);
 		if (lit) return { piece: lit[2] };
-		if (env.has(a)) return env.get(a);
-		return undefined;
+		return env.get(a);
 	};
 	// const { resolve } = require('path'): the bare name is path.resolve.
-	const imported = (text.match(
+	const imported = text.match(
 		/\bconst\s*\{([^}]*)\}\s*=\s*require\(\s*['"](?:node:)?path['"]\s*\)/
-	) || [])[1];
-	const bare = new Set(
-		(imported || '')
-			.split(',')
-			.map((x) => x.trim())
-			.filter((x) => x === 'join' || x === 'resolve')
 	);
+	const bare = new Set(imported?.[1].split(',').map((x) => x.trim()));
 	const evaluate = (expr) => {
 		const named = expr.match(/^(join|resolve)\(/);
 		const call =
@@ -3486,7 +3190,7 @@ function jsConstants(text, file) {
 				else if (acc === null) return null;
 				else acc = acc ? `${acc}/${v.piece}` : v.piece;
 			}
-			return acc === null ? null : norm(acc || '.');
+			return acc === null ? null : norm(acc);
 		}
 		// shared('tests', 'corpus', 'x'): the tools' resolver of common paths.
 		const sharedCall = expr.match(/^[\w$.]*\bshared\(([^()]*)\)$/);
@@ -3502,7 +3206,7 @@ function jsConstants(text, file) {
 		// path.dirname(X): the folder holding a known path.
 		const dirnameCall = expr.match(/^path\.dirname\(\s*([A-Za-z_$][\w$]*)\s*\)$/);
 		if (dirnameCall && env.has(dirnameCall[1]))
-			return norm(path.posix.dirname(env.get(dirnameCall[1]) || '.'));
+			return norm(path.posix.dirname(env.get(dirnameCall[1])));
 		const tpl = expr.match(/^`\$\{([A-Za-z_$][\w$]*)\}\/([^`$]*)`$/);
 		if (tpl && env.has(tpl[1])) return norm(`${env.get(tpl[1]) || '.'}/${tpl[2]}`);
 		const lit = expr.match(/^(['"])((?:apps\/ergoptia|tools|docs)(?:\/[^'"]*)?)\1$/);
@@ -3589,17 +3293,17 @@ function references(map) {
  * @returns {{driver: string, name: string, file: string}[]}
  */
 function luaCollisions(paths, target = true) {
-	const lib = (p) => !/\/tests?\//.test(`/${p}`);
+	const lib = (p) => !/\/tests?\//.test(p);
 	const shared = new Set(
 		paths
-			.filter((p) => p.startsWith(target ? 'common/' : 'common/lua/') && lib(p.slice(8)))
+			.filter((p) => p.startsWith('common/') && lib(p))
 			.map((p) => luaModuleName(p, target))
 			.filter(Boolean)
 	);
 	const out = [];
 	for (const d of ['macos', 'linux']) {
 		for (const p of paths) {
-			if (!p.startsWith(`${d}/`) || !lib(p.slice(d.length + 1))) continue;
+			if (!p.startsWith(`${d}/`) || !lib(p)) continue;
 			const name = luaModuleName(p);
 			if (name && shared.has(name)) out.push({ driver: d, name, file: p });
 		}
@@ -3615,24 +3319,13 @@ function luaCollisions(paths, target = true) {
  * @param {object[]} refs The rows of references().
  */
 function attributeSteps(plan, refs) {
-	const stepOfFile = new Map();
-	plan.forEach((s, index) => {
-		for (const [o] of s.moves) stepOfFile.set(PREFIX + o, { id: s.id, index });
-	});
 	const lastUnder = new Map();
-	for (const [file, step] of stepOfFile) {
-		const parts = file.split('/');
-		for (let i = 3; i < parts.length; i++) {
-			const dir = parts.slice(0, i).join('/');
-			const prev = lastUnder.get(dir);
-			if (!prev || prev.index < step.index) lastUnder.set(dir, step);
+	for (const { id, moves } of plan)
+		for (const [old] of moves) {
+			const file = PREFIX + old;
+			for (const named of [...foldersAbove(file, TREE_DEPTH), file]) lastUnder.set(named, id);
 		}
-	}
-	for (const r of refs) {
-		const old = r.resolution && r.resolution.oldRepo;
-		const hit = old ? stepOfFile.get(old) || lastUnder.get(old) : null;
-		r.step = hit ? hit.id : 'unknown';
-	}
+	for (const r of refs) r.step = lastUnder.get(r.resolution?.oldRepo) ?? 'unknown';
 	return refs;
 }
 
@@ -3685,7 +3378,7 @@ function sideBySide(files, maxDepth) {
 		const [tree, ...rest] = folder.split('/');
 		if (!Census.DRIVERS.includes(tree) || rest.length === 0 || rest.length > maxDepth) continue;
 		const rel = rest.join('/');
-		if (/^tests(\/|$)/.test(rel) || Census.exemptionOf(rel) || Census.exemptionOf(folder)) continue;
+		if (/^tests(\/|$)/.test(rel) || Census.exemptionOf(folder)) continue;
 		if (!rows.has(rel)) rows.set(rel, {});
 		rows.get(rel)[tree] = entries.size;
 	}
@@ -3726,14 +3419,12 @@ function mismatchList(census, sharedLua) {
 		);
 	return census.mismatches
 		.map((m) => {
-			let note = '';
-			if (declared(m)) note = ' — declared OS-specific';
-			else if (sharedLua.has(m.folder))
-				note = ' — the Lua drivers share it from `common/lua/' + m.folder + '/`';
-			else
-				note =
-					' — code exists on these drivers only; the counterpart gains the folder with its first file';
-			return `- \`${m.folder}\` on ${m.on.join(' + ')}${note}`;
+			const note = declared(m)
+				? 'declared OS-specific'
+				: sharedLua.has(m.folder)
+					? `the Lua drivers share it from \`common/lua/${m.folder}/\``
+					: 'code exists on these drivers only; the counterpart gains the folder with its first file';
+			return `- \`${m.folder}\` on ${m.on.join(' + ')} — ${note}`;
 		})
 		.join('\n');
 }
@@ -3848,12 +3539,7 @@ function main() {
 			'\n## Residual folders outside the bounds (tests)\n',
 			violationList(after, true),
 			'\n## Architecture folders on one or two drivers only, after the moves\n',
-			mismatchList(after, sharedLuaFolders([...map.values()].filter(Boolean))),
-			'\n## Lua module names both roots would answer\n',
-			'Both the driver root and `common/lua` are on `package.path`, so the first wins silently. Each of these is a driver shim that re-exports the shared module under the same name; the step that creates the collision retires the shim (callers already use that name) or renames it, and apply-step.cjs refuses until it does.\n',
-			luaCollisions([...map.values()].filter(Boolean))
-				.map((c) => `- \`${c.name}\` — \`${c.file}\``)
-				.join('\n')
+			mismatchList(after, sharedLuaFolders([...map.values()].filter(Boolean)))
 		].join('\n')
 	);
 	// Moved and retired files only: every other tracked file stays where it
@@ -3885,7 +3571,6 @@ function main() {
 	const outside = ['ci-workflow', 'packaging-manifest', 'build', 'tooling', 'repo-test', 'other'];
 	const byFile = new Map();
 	for (const r of refs) {
-		if (!outside.includes(r.category)) continue;
 		const key = `${r.category}\t${r.file}`;
 		if (!byFile.has(key)) byFile.set(key, new Set());
 		byFile.get(key).add(r.step);
@@ -3944,6 +3629,7 @@ function main() {
 if (require.main === module) main();
 
 module.exports = {
+	remember,
 	foldSingletons,
 	committedSteps,
 	SPLIT,

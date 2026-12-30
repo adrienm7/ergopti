@@ -46,6 +46,14 @@ local function unreadable_version_cases(helpers)
 		end
 	end)
 
+	helpers.it("refuses a stamp that a damaged value leaves in doubt", function()
+		-- The decoder reads the damaged value as text and gives the stamp to [b]; the
+		-- record scanner waits for its bracket and gives the stamp to [_meta].
+		local box = sandbox(new_path(), "[_meta]\nx = a[\n[b]\n]\nschema_version = 0\n")
+		Fixture.assert_refused(helpers, box, run(box), "invalid", "[_meta] schema_version is not a positive integer")
+		helpers.assert_eq(box.calls, { { "read", box.path } })
+	end)
+
 	helpers.it("refuses an old stamp the chain no longer reaches", function()
 		local squashed = registry_of(OPS, { current_version = 4, unstamped_version = 1, oldest_version = 3 })
 		local box = sandbox(new_path(), "[_meta]\nschema_version = 2\n")

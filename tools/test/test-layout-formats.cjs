@@ -697,7 +697,7 @@ for (const [name, result] of [
 const kbeFiles = [
 	path.join(REPO_ROOT, 'packages', 'layout', 'layouts', 'catalog', 'common', 'bepo', 'kbdedit'),
 	repoPaths.abs('layouts.windows_installers'),
-	repoPaths.abs('layouts', 'docs', 'history', 'windows', '0_old')
+	path.join(__dirname, 'fixtures', 'kbdedit')
 ].flatMap((dir) =>
 	fs
 		.readdirSync(dir)

@@ -1,0 +1,405 @@
+// tools/test/mutation/tools/structure/plan-other-languages.test.js
+
+/**
+ * ==============================================================================
+ * MODULE: Paths In Shell, PowerShell, Python And Go
+ * DESCRIPTION:
+ * Each language joins a path its own way, and most count climbs from the file
+ * that does it. When that file or its target moves, the climb is counted again
+ * from the new place; when the new place cannot be spelled there, the step is
+ * refused.
+ * ==============================================================================
+ */
+
+import test from 'node:test';
+
+import paths from '../../../../lib/paths.cjs';
+import moves from '../lib/structure-plan-moves.cjs';
+import worlds from '../lib/structure-plan-world.cjs';
+
+const { planWorld, table } = worlds;
+
+const open = () => planWorld(moves.LANGUAGES);
+
+// The checkout from a script two folders deep, and from the trees.
+const SRC_WIN = paths.TREES_REL.split('/').join('\\');
+const SRC_PIECES = paths.TREES_REL.split('/')
+	.map((name) => `'${name}'`)
+	.join(', ');
+const PS = '{tools}/zz/x.ps1';
+const BASE = `$shared = Join-Path $PSScriptRoot '..\\..\\${SRC_WIN}\\common'\n`;
+const LINUX = `$linux = Join-Path $PSScriptRoot '..\\..\\${SRC_WIN}\\linux'\n`;
+const COMBINED = `$Base = [IO.Path]::Combine($RepoRoot, ${SRC_PIECES}, 'linux')\n`;
+
+table(test, open, [
+	[
+		'a PowerShell path joined to a base',
+		PS,
+		`${BASE}Join-Path $shared 'mm\\x.json'`,
+		"lua-module-quoted: Join-Path $shared 'mm\\x.json' => Join-Path $shared 'aa\\data\\x.json' (~/common/mm/x.json; now ~/common/aa/data/x.json)"
+	],
+	[
+		'the name of a variable has no case',
+		PS,
+		`${BASE}Join-Path $Shared 'mm\\x.json'`,
+		"lua-module-quoted: Join-Path $Shared 'mm\\x.json' => Join-Path $Shared 'aa\\data\\x.json' (~/common/mm/x.json; now ~/common/aa/data/x.json)"
+	],
+	[
+		'a folder too',
+		PS,
+		`${BASE}Join-Path $shared 'mm'`,
+		"lua-module-quoted: Join-Path $shared 'mm' => Join-Path $shared 'aa\\data' (~/common/mm; now ~/common/aa/data)"
+	],
+	['a path that stays', PS, `${BASE}Join-Path $shared 'kept\\k.json'`],
+	['an unknown base', PS, "Join-Path $other 'mm\\x.json'"],
+	['a scattered folder is left', PS, `${LINUX}Join-Path $linux 'ss'`],
+	[
+		'a file that leaves the base is refused',
+		PS,
+		`${LINUX}Join-Path $linux 'away\\a.lua'`,
+		"dir-split: Join-Path $linux 'away\\a.lua' => (split) (~/linux/away/a.lua)"
+	],
+	['another language has no such join', '{tools}/zz/x.txt', `${LINUX}Join-Path $linux 'oo\\a.lua'`],
+	[
+		'the pieces of a combined path',
+		PS,
+		`${COMBINED}[IO.Path]::Combine($Base, 'oo', 'a.lua')`,
+		"lua-module-quoted: [IO.Path]::Combine($Base, 'oo', 'a.lua') => [IO.Path]::Combine($Base, 'nn', 'deep', 'a.lua') (~/linux/oo/a.lua; now ~/linux/nn/deep/a.lua)"
+	],
+	[
+		'whatever the case',
+		PS,
+		`${COMBINED}[io.path]::combine($base, 'oo')`,
+		"lua-module-quoted: [io.path]::combine($base, 'oo') => [IO.Path]::Combine($base, 'nn', 'deep') (~/linux/oo; now ~/linux/nn/deep)"
+	],
+	[
+		'on a base joined the other way',
+		PS,
+		`${LINUX}[IO.Path]::Combine($linux, 'oo', 'a.lua')`,
+		"lua-module-quoted: [IO.Path]::Combine($linux, 'oo', 'a.lua') => [IO.Path]::Combine($linux, 'nn', 'deep', 'a.lua') (~/linux/oo/a.lua; now ~/linux/nn/deep/a.lua)"
+	],
+	['on an unknown base', PS, "[IO.Path]::Combine($other, 'oo', 'a.lua')"],
+	['a file that stays', PS, `${COMBINED}[IO.Path]::Combine($Base, 'still', 's.lua')`],
+	['a scattered folder', PS, `${COMBINED}[IO.Path]::Combine($Base, 'ss')`],
+	[
+		'a file that leaves the base',
+		PS,
+		`${COMBINED}[IO.Path]::Combine($Base, 'away', 'a.lua')`,
+		"dir-split: [IO.Path]::Combine($Base, 'away', 'a.lua') => (split) (~/linux/away/a.lua)"
+	]
+]);
+
+const PY = '~/linux/py/deep/m.py';
+table(test, open, [
+	[
+		'a Python climb is counted from the new place',
+		PY,
+		'p = Path(__file__).parent.parent / "data.json"',
+		'lua-module-quoted: Path(__file__).parent.parent / "data.json" => Path(__file__).parent / "data.json" (~/linux/py/data.json; now ~/linux/py/data.json)'
+	],
+	[
+		'with a number too',
+		PY,
+		"p = Path(__file__).resolve().parents[1] / 'data.json'",
+		"lua-module-quoted: Path(__file__).resolve().parents[1] / 'data.json' => Path(__file__).resolve().parents[0] / 'data.json' (~/linux/py/data.json; now ~/linux/py/data.json)"
+	],
+	[
+		'the target moves as well',
+		PY,
+		'p = Path(__file__).absolute().parents[3] / "common/mm/x.json"',
+		'path: common/mm/x.json => ~/common/aa/data/x.json (tree; ~/common/mm/x.json)',
+		'lua-module-quoted: Path(__file__).absolute().parents[3] / "common/mm/x.json" => Path(__file__).absolute().parents[2] / "common/aa/data/x.json" (~/common/mm/x.json; now ~/common/aa/data/x.json)'
+	],
+	[
+		'a target that moves alone',
+		'~/linux/py/none.py',
+		'p = Path(__file__).parents[2] / "common/mm/x.json"',
+		'path: common/mm/x.json => ~/common/aa/data/x.json (tree; ~/common/mm/x.json)',
+		'lua-module-quoted: Path(__file__).parents[2] / "common/mm/x.json" => Path(__file__).parents[2] / "common/aa/data/x.json" (~/common/mm/x.json; now ~/common/aa/data/x.json)'
+	],
+	[
+		'a path that stays, however it is spelled',
+		'~/linux/py/none.py',
+		'p = Path(__file__).parents[1] / "py/data.json"'
+	],
+	[
+		'the file and its target move together',
+		'~/linux/py2/m.py',
+		'p = Path(__file__).parent / "d.json"',
+		'path: d.json => ~/linux/py3/d.json (file; ~/linux/py2/d.json)'
+	],
+	['a target nobody has', PY, 'p = Path(__file__).parent / "none.json"'],
+	['a scattered folder', PY, 'p = Path(__file__).parents[2] / "ss"'],
+	['nothing moves', '~/linux/py/none.py', 'p = Path(__file__).parent / "data.json"'],
+	[
+		'a script known by its first line',
+		'~/linux/py/none',
+		'#!/usr/bin/env python3\np = Path(__file__).parents[2] / "common/mm/x.json"',
+		'path: common/mm/x.json => ~/common/aa/data/x.json (tree; ~/common/mm/x.json)',
+		'lua-module-quoted: Path(__file__).parents[2] / "common/mm/x.json" => Path(__file__).parents[2] / "common/aa/data/x.json" (~/common/mm/x.json; now ~/common/aa/data/x.json)'
+	],
+	[
+		'no other script',
+		'~/linux/py/none',
+		'#!/bin/sh\np = Path(__file__).parents[2] / "common/mm/x.json"',
+		'path: common/mm/x.json => ~/common/aa/data/x.json (tree; ~/common/mm/x.json)'
+	],
+	[
+		'a bare anchor keeps its folder',
+		'~/linux/py/up.py',
+		'ROOT = Path(__file__).resolve().parents[1]',
+		'lua-module-quoted: Path(__file__).resolve().parents[1] => Path(__file__).resolve().parents[3] (~/linux/py/up.py; now ~/linux/py/more/deep/up.py)'
+	],
+	[
+		'with names too',
+		'~/linux/py/up.py',
+		'ROOT = Path(__file__).parent.parent\n',
+		'lua-module-quoted: Path(__file__).parent.parent => Path(__file__).parent.parent.parent.parent (~/linux/py/up.py; now ~/linux/py/more/deep/up.py)'
+	],
+	[
+		'its own folder is the one it stood in',
+		'~/linux/py/up.py',
+		'ROOT = Path(__file__).parent',
+		'lua-module-quoted: Path(__file__).parent => Path(__file__).parent.parent.parent (~/linux/py/up.py; now ~/linux/py/more/deep/up.py)'
+	],
+	['a folder it leaves is left', PY, 'ROOT = Path(__file__).parent'],
+	['an anchor in a file that stays', '~/linux/py/none.py', 'ROOT = Path(__file__).parents[1]'],
+	['an anchor that comes out the same', '~/linux/py2/m.py', 'ROOT = Path(__file__).parents[1]'],
+	[
+		'an anchor of a script known by its first line',
+		'~/linux/py/tool',
+		'#!/usr/bin/env python3\nROOT = Path(__file__).parents[1]',
+		'lua-module-quoted: Path(__file__).parents[1] => Path(__file__).parents[3] (~/linux/py/tool; now ~/linux/py/more/deep/tool)'
+	],
+	['of no other script', '~/linux/py/tool', '#!/bin/sh\nROOT = Path(__file__).parents[1]'],
+	['a climb over everything', '~/linux/py/up.py', `ROOT = Path(__file__).parents[${9}]`],
+	[
+		'pieces joined with a slash',
+		'{tools}/zz/x.py',
+		'p = ROOT / "linux" / "oo" / "a.lua"',
+		'join: "linux" / "oo" / "a.lua" => "linux" / "nn" / "deep" / "a.lua" (~/linux/oo/a.lua; now ~/linux/nn/deep/a.lua)'
+	],
+	[
+		'pieces before the tree are kept',
+		'{tools}/zz/x.py',
+		"p = ROOT / 'x' / 'linux' / 'oo'",
+		"join: 'x' / 'linux' / 'oo' => 'x' / 'linux' / 'nn' / 'deep' (~/linux/oo; now ~/linux/nn/deep)"
+	],
+	[
+		'pieces joined with commas',
+		'{tools}/zz/x.py',
+		'os.path.join(root, "linux", "oo", "a.lua")',
+		'join: "linux", "oo", "a.lua" => "linux", "nn", "deep", "a.lua" (~/linux/oo/a.lua; now ~/linux/nn/deep/a.lua)',
+		'join: os.path.join(root, "linux", "oo", "a.lua" => os.path.join(root, "linux", "nn", "deep", "a.lua" (~/linux/oo/a.lua; now ~/linux/nn/deep/a.lua)'
+	],
+	['a tree alone', '{tools}/zz/x.py', 'p = ROOT / "linux"'],
+	['no tree', '{tools}/zz/x.py', 'p = ROOT / "oo" / "a.lua"'],
+	[
+		'a scattered folder in pieces is refused',
+		'{tools}/zz/x.py',
+		'p = ROOT / "linux" / "ss"',
+		'dir-split: / "linux" / "ss" => (split) (~/linux/ss)'
+	],
+	[
+		'a retired target of a climb is refused',
+		PY,
+		'p = Path(__file__).parents[2] / "gg/a.lua"',
+		'path: gg/a.lua => (retired) (root; ~/linux/gg/a.lua; now ~/)',
+		'dir-split: Path(__file__).parents[2] / "gg/a.lua" => (split) (~/linux/gg/a.lua)'
+	],
+	['but left in a comment', '{tools}/zz/x.py', '# p = ROOT / "linux" / "ss"'],
+	['pieces that stay', '{tools}/zz/x.py', 'p = ROOT / "linux" / "py" / "data.json"'],
+	['pieces nobody has', '{tools}/zz/x.py', 'p = ROOT / "linux" / "none"'],
+	[
+		'a module of the old shared root in pieces',
+		'{tools}/zz/x.py',
+		'p = ROOT / "common" / "lua" / "uu" / "r.lua"',
+		'join: "common" / "lua" / "uu" / "r.lua" => "common" / "zz" / "engine" / "r.lua" (~/common/lua/uu/r.lua; now ~/common/zz/engine/r.lua)'
+	],
+	[
+		'a folder of it',
+		'{tools}/zz/x.py',
+		'p = ROOT / "common" / "lua" / "uu"',
+		'join: "common" / "lua" / "uu" => "common" / "zz" / "engine" (~/common/lua/uu; now ~/common/zz/engine)'
+	],
+	[
+		'a file it never held',
+		'{tools}/zz/x.py',
+		'p = ROOT / "common" / "lua" / "none.lua"',
+		'join: "common" / "lua" / "none.lua" => "common" / "none.lua" (~/common/none.lua; now ~/common/none.lua)'
+	],
+	[
+		'the root itself',
+		'{tools}/zz/x.py',
+		'p = ROOT / "common" / "lua"',
+		'join: "common" / "lua" => "common" (~/common/lua; now ~/common)'
+	],
+	['a folder of that name elsewhere', '{tools}/zz/x.py', 'p = ROOT / "linux" / "lua" / "none.lua"'],
+	[
+		'a retired file in pieces is refused',
+		'{tools}/zz/x.py',
+		'p = ROOT / "linux" / "gg" / "a.lua"',
+		'dir-split: / "linux" / "gg" / "a.lua" => (split) (~/linux/gg/a.lua)'
+	],
+	[
+		'with a wildcard',
+		'{tools}/zz/x.py',
+		'p = ROOT / "common" / "lua" / "?.lua"',
+		'join: "common" / "lua" / "?.lua" => "common" / "?.lua" (~/common/?.lua; now ~/common/?.lua)'
+	],
+	['no other language', '{tools}/zz/x.txt', 'p = ROOT / "linux" / "oo" / "a.lua"']
+]);
+
+const SH = '~/linux/still/run.sh';
+table(test, open, [
+	[
+		'a shell path on the folder of the script',
+		SH,
+		'sh "$SCRIPT_DIR/inner/i.lua"',
+		'lua-module-quoted: $SCRIPT_DIR/inner/i.lua => $SCRIPT_DIR/moved/i.lua (file; ~/linux/still/inner/i.lua; now ~/linux/still/moved/i.lua)'
+	],
+	[
+		'on the driver root',
+		SH,
+		'sh "$DRIVER/oo/b.sh"',
+		'lua-module-quoted: $DRIVER/oo/b.sh => $DRIVER/nn/deep/b.sh (root; ~/linux/oo/b.sh; now ~/linux/nn/deep/b.sh)'
+	],
+	['a file that stays', SH, 'sh "$DRIVER/still/s.lua"'],
+	['a retired one', SH, 'sh "$DRIVER/gg/a.lua"'],
+	['one that leaves the driver', SH, 'sh "$DRIVER/away/a.lua"'],
+	['a longer path', SH, 'sh "$DRIVER/oo/b.sh/x"'],
+	['a shared file has no driver', '~/common/x.sh', 'sh "$DRIVER/oo/b.sh"'],
+	['another language', '~/linux/still/run.txt', 'sh "$DRIVER/oo/b.sh"'],
+	[
+		'a shell folder on a variable that holds the root',
+		SH,
+		'cp -r "$driver_root/oo" "$1/oo"',
+		'lua-module-quoted: $driver_root/oo => $driver_root/nn/deep (~/linux/oo; now ~/linux/nn/deep)',
+		'lua-module-quoted: $1/oo => $1/nn/deep (~/linux/oo; now ~/linux/nn/deep)'
+	],
+	[
+		'on the folder of the script',
+		SH,
+		'cp -r "$HERE/inner"',
+		'lua-module-quoted: $HERE/inner => $HERE/moved (~/linux/still/inner; now ~/linux/still/moved)'
+	],
+	['on any other variable', SH, 'cp -r "$dest/oo"'],
+	['on a scratch folder', SH, 'root=$(mktemp -d)\ncp -r "$root/oo"'],
+	[
+		'a scratch folder of another name',
+		SH,
+		'my_root=$(mktemp -d)\ncp -r "$root/oo"',
+		'lua-module-quoted: $root/oo => $root/nn/deep (~/linux/oo; now ~/linux/nn/deep)'
+	],
+	['a scattered folder', SH, 'cp -r "$root/ss"'],
+	['a folder that stays', SH, 'cp -r "$root/still"'],
+	['a longer name', SH, 'cp -r "$root/oo.txt"'],
+	['another language joins no folder', '~/linux/still/run.txt', 'cp -r "$driver_root/oo"'],
+	[
+		'a tool’s command on the root of its driver',
+		'{tools}/linux/x.sh',
+		'run "$3/oo/a.lua" "$ROOT/oo/b.sh"',
+		'lua-module-quoted: $3/oo/a.lua => $3/nn/deep/a.lua (~/linux/oo/a.lua; now ~/linux/nn/deep/a.lua)',
+		'lua-module-quoted: $ROOT/oo/b.sh => $ROOT/nn/deep/b.sh (~/linux/oo/b.sh; now ~/linux/nn/deep/b.sh)'
+	],
+	['of no driver', '{tools}/zz/x.sh', 'run "$3/oo/a.lua"'],
+	[
+		'of a file that stays, retires, leaves or is not',
+		'{tools}/linux/x.sh',
+		'run "$3/still/s.lua" "$3/gg/a.lua" "$3/away/a.lua" "$3/oo/none.lua"'
+	]
+]);
+
+table(test, open, [
+	[
+		'a Go path climbs from its package, which moves',
+		'~/linux/go/pkg/x_test.go',
+		'filepath.Join("..", "..", "still", "s.lua")',
+		'join: filepath.Join("..", "..", "still", "s.lua" => filepath.Join("..", "..", "..", "still", "s.lua" (~/linux/still/s.lua; now ~/linux/still/s.lua)'
+	],
+	[
+		'the target moves too',
+		'~/linux/go/pkg/x_test.go',
+		'filepath.Join("..", "..", "oo", "a.lua")',
+		'join: filepath.Join("..", "..", "oo", "a.lua" => filepath.Join("..", "..", "..", "nn", "deep", "a.lua" (~/linux/oo/a.lua; now ~/linux/nn/deep/a.lua)'
+	],
+	[
+		'the target alone',
+		'~/linux/go/pkg2/y_test.go',
+		'filepath.Join("..", "..", "oo", "a.lua")',
+		'join: filepath.Join("..", "..", "oo", "a.lua" => filepath.Join("..", "..", "nn", "deep", "a.lua" (~/linux/oo/a.lua; now ~/linux/nn/deep/a.lua)'
+	],
+	['nothing moves', '~/linux/go/pkg2/y_test.go', 'filepath.Join("..", "..", "still", "s.lua")'],
+	[
+		'the climb comes out the same',
+		'~/linux/go/pkg/x_test.go',
+		'filepath.Join("..", "pkg", "x_test.go")',
+		'path: x_test.go => ~/linux/net/go/pkg/x_test.go (file; ~/linux/go/pkg/x_test.go)',
+		'join: filepath.Join("..", "pkg", "x_test.go" => filepath.Join("x_test.go" (~/linux/go/pkg/x_test.go; now ~/linux/net/go/pkg/x_test.go)'
+	],
+	[
+		'a package that moves aside',
+		'~/linux/go/pkg3/z_test.go',
+		'filepath.Join("..", "..", "still", "s.lua")'
+	],
+	[
+		'a path spelled the long way in a package that stays',
+		'~/linux/go/pkg2/y_test.go',
+		'filepath.Join("..", "pkg2", "y_test.go")'
+	],
+	[
+		'a scattered folder or a retired file is refused',
+		'~/linux/go/pkg2/y_test.go',
+		'filepath.Join("..", "..", "ss") + filepath.Join("..", "..", "gg", "a.lua")',
+		'join-split: filepath.Join("..", "..", "ss" => (split) (~/linux/ss)',
+		'join-split: filepath.Join("..", "..", "gg", "a.lua" => (split) (~/linux/gg/a.lua)'
+	],
+	['another call', '~/linux/go/pkg/x_test.go', 'path.Join("..", "..", "oo", "a.lua")'],
+	['a path that does not climb', '~/linux/go/pkg/x_test.go', 'filepath.Join("oo", "a.lua")'],
+	['another language', '~/linux/go/pkg/x_test.txt', 'filepath.Join("..", "..", "oo", "a.lua")']
+]);
+
+table(test, open, [
+	[
+		'a glob follows its folder',
+		'{docs}/x.md',
+		'"~/linux/oo/*.lua"',
+		'dir: ~/linux/oo => ~/linux/nn/deep (repo; ~/linux/oo)',
+		'source-check: "~/linux/oo/*.lua" => "~/linux/nn/deep/*.lua" (repo; ~/linux/oo; now ~/linux/nn/deep)'
+	],
+	[
+		'from its tree',
+		'{docs}/x.md',
+		"'linux/oo/b_?.sh'",
+		"source-check: 'linux/oo/b_?.sh' => 'linux/nn/deep/b_?.sh' (tree; ~/linux/oo; now ~/linux/nn/deep)"
+	],
+	[
+		'inside a bundle',
+		'{docs}/x.md',
+		'"App/linux/oo/*.lua"',
+		'dir: App/linux/oo => ~/linux/nn/deep (embedded; keeping App/; ~/linux/oo)',
+		'source-check: "App/linux/oo/*.lua" => "App/linux/nn/deep/*.lua" (embedded; keeping App/; ~/linux/oo; now ~/linux/nn/deep)'
+	],
+	['not a bare name', '~/linux/still/s.lua', '"oo/deep/*.lua"'],
+	[
+		'nor one that names a folder of the driver',
+		'~/linux/still/s.lua',
+		'"still/inner/*.lua"',
+		'dir: still/inner => ~/linux/still/moved (root; ~/linux/still/inner)'
+	],
+	[
+		'not a scattered folder',
+		'{docs}/x.md',
+		'"linux/ss/*.lua"',
+		'dir-split-prose: linux/ss => (split) (tree; ~/linux/ss)'
+	],
+	['not one that stays', '{docs}/x.md', '"linux/still/*.lua"'],
+	[
+		'nor the old shared root, which would widen',
+		'{docs}/x.md',
+		'"common/lua/*.lua"',
+		'shared-root: common/lua => common (~/common/lua)',
+		'dir: common/lua => ~/common (tree; ~/common/lua)'
+	],
+	['nor a glob in the folder part', '{docs}/x.md', '"linux/*/a.lua"']
+]);
