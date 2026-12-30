@@ -40,7 +40,11 @@ const args = process.argv.slice(2);
 if (args[0] === '--version') console.log('ruff ${version}');
 else {
 	fs.appendFileSync(${JSON.stringify(calls)}, args.join(' ') + '\\n');
-	process.exit(fs.existsSync('ruff-fails') ? 1 : 0);
+	if (fs.existsSync('ruff-fails')) {
+		console.error('error: Failed to parse bad.py:1:7');
+		process.exit(1);
+	}
+	console.log('1 file reformatted');
 }
 `
 	);
@@ -185,7 +189,7 @@ async function stagedFiles({ root, write, read, git }) {
 	write('only.py', '');
 	git('add', 'only.py');
 	assert.deepEqual(await staged(), { status: 0, lines: [] });
-	assert.deepEqual(ran(), ['format --force-exclude --quiet -- only.py']);
+	assert.deepEqual(ran(), ['format --force-exclude -- only.py']);
 	git('commit', '-q', '-m', 'one kind each');
 	write('a.js', MESSY);
 	write('b.py', 'x=1\n');
@@ -193,7 +197,7 @@ async function stagedFiles({ root, write, read, git }) {
 	assert.deepEqual(await staged(), { status: 0, lines: [] });
 	assert.equal(index('a.js'), CLEAN.trim());
 	assert.equal(read('a.js'), CLEAN);
-	assert.deepEqual(ran(), ['format --force-exclude --quiet -- b.py']);
+	assert.deepEqual(ran(), ['format --force-exclude -- b.py']);
 
 	write('a.js', MESSY);
 	write('b.py', 'x=2\n');
@@ -216,8 +220,12 @@ async function stagedFiles({ root, write, read, git }) {
 	write('c.py', 'x = 1\n');
 	git('add', 'c.py');
 	write('ruff-fails', '');
-	assert.equal((await staged()).status, 1);
-	assert.deepEqual(ran(), ['format --force-exclude --quiet -- c.py']);
+	// A commit is refused with the reason: « --quiet » hid it with the rest.
+	assert.deepEqual(await staged(), {
+		status: 1,
+		lines: ['error: Failed to parse bad.py:1:7']
+	});
+	assert.deepEqual(ran(), ['format --force-exclude -- c.py']);
 }
 
 /** --check and --write cover the whole tree with both formatters. */

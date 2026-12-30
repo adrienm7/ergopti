@@ -79,8 +79,6 @@ Theme 1. Nothing here waits for the rename; land it first, since every other the
         « bonjour »).
 - [ ] **Android test runner:** remove `out/coverage-*.exec` at the start of a run: a record cut by a full disk breaks
       the later reports.
-- [ ] **The AutoHotkey gate leaves files behind:** `test_terminal_route_metadata.ahk` writes
-      `.ergopti_native_retirement_child_*.ahk` in the test folder and does not remove them.
 - [ ] **Local gates catch what CI catches:** done but for the Lua suites through WSL, which read the checkout over the
       slow Windows file bridge (Linux tap-hold: 25 modules in 13 min; macOS: 16 in 11 min). Find a fast path that
       keeps no copy of the repository in WSL.
@@ -465,20 +463,18 @@ Owned by the mutation orchestrator, on another account. **No session of this lis
         removable keeps its old name in `paths.toml` until a later start.
   - [ ] **The statistics of macOS, seen and not repaired**: the assertions of `test_stop.lua` « defers notification… » sit in
         a protected callback and cannot fail; the game subcategories are not translated.
-  - [ ] **`test_klr_ledger_listing_failure.ahk`**: open the handle before the rights are taken away, so that the fixture can put
-        them back under Wine, then drop its three entries of `ahk-wine-ledger.json`.
   - [ ] **`test_clipboard_clear_receipt_owner.ahk` is sometimes red** in the full Wine suite and green alone: find why.
   - [ ] **`test_dispatcher_delivery_behaviour.ahk` failed once** in a full Wine suite (« the retry runs only the exact click
         it was armed for ») and passes alone: find why.
-  - [ ] **`tools/test/lib/wine-host.cjs`:** `removeDeadSessions` stops on a folder a cut run left closed for writing
-        (EACCES), and every later run fails until it is removed by hand.
   - [ ] **Structure tools:** read the tree names from the manifest (`restructure-final.md` 5.1b, point 2); point 1 is done
         for the 2026-11 migration.
   - [ ] **Structure plan** (`tools/audit/structure/plan.cjs`): before the next real move, make it report the cases it says
         nothing of today ([tools-structure-plan](docs/plans/mutation-lots/tools-structure-plan.md), « Seen, not fixed »).
   - [ ] **Seen by the lot of the tools:** no gate runs the `*_test.py` files of `tools/`: decide which one does.
-        `format.cjs --staged` hides the formatter error. The key-combination probe runs in no workflow, and `CONTROL` of
-        `test_windows_key_combination_source_roster.py` matches no file.
+  - [ ] **Question for the maintainer:** do we delete the extra probe of the key combinations
+        (`run-windows-key-combination-cohorts.cjs`, what prepares its inputs, and `test_windows_key_combination_source_roster.py`,
+        whose `CONTROL` matches no file any more), since no workflow prepares its inputs and the Windows suite already runs
+        27 of its 28 cases?
   - [ ] **A damaged settings line `x = a[`, where it is still misread** (the shared readers end it with its line since
         c5504740d8): `record_editor.lua` of macOS (`scan_table`) counts its bracket; so does `migrate_records.ahk` of Windows
         (`_ConfigMigrateRecordScan`), which also knows an array by its plain name only; `personal_toml_preservation.ahk`

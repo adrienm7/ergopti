@@ -80,6 +80,14 @@ function run(command, args, root) {
 	return result.status;
 }
 
+/** Runs a command whose output only matters when it fails: it is printed then. */
+function runSilently(command, args, root) {
+	const result = spawnSync(command, args, { cwd: root, encoding: 'utf8' });
+	if (result.error) throw new Error(`${command} could not run: ${result.error.message}`);
+	if (result.status !== 0) console.error((result.stdout + result.stderr).trimEnd());
+	return result.status;
+}
+
 /** The NUL-terminated paths a Git command lists. */
 function gitList(args, root) {
 	const result = spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: LISTING_BYTES });
@@ -293,10 +301,10 @@ async function prettierTree(mode, { root = ROOT } = {}) {
 	return failed ? 1 : 0;
 }
 
-function ruff(args, { root, ruff: command }) {
+function ruff(args, { root, ruff: command }, runner = run) {
 	requireRuff(command);
 	const [program, ...before] = command;
-	return run(program, [...before, ...args], root);
+	return runner(program, [...before, ...args], root);
 }
 
 /** Formats the whole tree, or only checks it. */
@@ -378,7 +386,8 @@ function staged(context) {
 	}
 	if (
 		python.length > 0 &&
-		ruff(['format', '--force-exclude', '--quiet', '--', ...python], context) !== 0
+		// Never « --quiet »: Ruff then hides why it refuses a file, and so the commit.
+		ruff(['format', '--force-exclude', '--', ...python], context, runSilently) !== 0
 	) {
 		return 1;
 	}
