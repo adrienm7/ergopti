@@ -210,8 +210,9 @@ Theme 3.
 - [ ] **GitHub social preview:** still in the neon style; it is uploaded by hand
       ([README](tools/social-preview/README.md)).
 - [ ] **Redraw the GIFs of the README and the phone pictures** in the site's look.
-- [ ] **Speed of the Lab:** its requests and weight are within their limits; the start-up of `/lab/comparer` (32 ms) and
-      `/lab/optimiser` (21 ms) still blocks longer than 0 ms: each draws once before its strings and once after.
+- [ ] **Speed of the Lab:** requests and weight are within their limits, and so is `/lab` to a few ms. `/lab/comparer`
+      (about 30 ms) and `/lab/optimiser` (about 20 ms) still block longer than 0 ms: their `mount` opens the page in one
+      task of 80 and 70 ms. Fill the closed side sheets (layouts, corpora) in tasks of their own, after the first view.
 - [ ] **`docs/ERGOPTI_PLUS.md` points to sections of this file that are gone** (« §0 », « the remaining blockers »):
       point to what replaced them.
 
