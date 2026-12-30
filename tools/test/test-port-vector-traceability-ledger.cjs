@@ -15,6 +15,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -53,6 +54,7 @@ try {
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.cpSync(path.join(ROOT, input), target, { recursive: true });
 	}
+	plantPaths(fixture);
 	const clean = gate();
 	assert.equal(clean.status, 0, `the copied inputs pass\n${clean.stdout}${clean.stderr}`);
 	const tracedCount = () => Number(gate(['--measure']).stdout.match(/TOTAL (\d+)\//)[1]);

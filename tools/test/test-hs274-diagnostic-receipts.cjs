@@ -4,6 +4,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -33,6 +34,7 @@ function run(mode, options = {}) {
 	fs.mkdirSync(diagnostics, { recursive: true });
 	fs.mkdirSync(tests, { recursive: true });
 	fs.copyFileSync(path.join(__dirname, runner), path.join(tests, runner));
+	plantPaths(directory);
 	for (const name of [
 		...suites,
 		...cpp,

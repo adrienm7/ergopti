@@ -40,6 +40,7 @@ const assert = require('node:assert/strict');
 const { execFileSync, spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const payload = require('../build/macos-bundle-payload.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -133,8 +134,7 @@ const scripts = execFileSync('git', ['ls-files', '-z', '--', 'tools', DRIVERS_RO
 	// its caller sources it), and a quoted list entry (the files build-linux-driver.sh
 	// requires) names it as data; only an executable line is a sourcing to check.
 	.filter((file) =>
-		fs
-			.readFileSync(path.join(ROOT, file), 'utf8')
+		readSpelled(path.join(ROOT, file))
 			.split('\n')
 			.some(
 				(line) =>
@@ -152,7 +152,7 @@ const macosPayload = new Set(
 		.resolvePayload(manifest, payload.trackedFiles(ROOT, manifest))
 		.files.map((file) => file.source)
 );
-const linuxBundle = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-driver.sh'), 'utf8');
+const linuxBundle = readSpelled(path.join(ROOT, 'tools/build/build-linux-driver.sh'));
 const linuxRequired = /^REQUIRED_FILES=\(\n([\s\S]*?)^\)$/m.exec(linuxBundle);
 assert.ok(linuxRequired, 'build-linux-driver.sh: REQUIRED_FILES list not found');
 // build-linux-driver.sh copies the linux/ and _shared/ trees into every Linux package.
@@ -160,7 +160,7 @@ const LINUX_BUNDLED = /^apps\/ergoptia\/src\/(?:linux|common)\//;
 
 const counts = { build: 0, runtime: 0 };
 for (const file of scripts) {
-	const text = fs.readFileSync(path.join(ROOT, file), 'utf8');
+	const text = readSpelled(path.join(ROOT, file));
 	const found = classify(file, text);
 	assert.ok(found, `${file}: sources identifiers.sh in an unrecognised way`);
 	counts[found.form]++;
@@ -246,7 +246,7 @@ for (const file of scripts) {
 // download, ollama_install.sh) were retired; fewer means the listing broke.
 assert.ok(counts.runtime >= 2, `only ${counts.runtime} runtime script(s) source identifiers.sh`);
 
-const appimage = fs.readFileSync(path.join(ROOT, 'tools/build/appimage-oldest-lts.sh'), 'utf8');
+const appimage = readSpelled(path.join(ROOT, 'tools/build/appimage-oldest-lts.sh'));
 const mounts = [...appimage.matchAll(/-v "\$PROJECT_ROOT:\/src(:ro)?"/g)];
 assert.equal(
 	mounts.length,

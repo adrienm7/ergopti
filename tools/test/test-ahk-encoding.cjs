@@ -22,6 +22,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('fs');
 const os = require('node:os');
 const path = require('path');
@@ -132,6 +133,7 @@ function testStagedFixerDoesNotMutateUnstagedAhk() {
 		const fixtureFixer = path.join(temporary, 'tools', 'deploy', 'fix-ahk-encoding.cjs');
 		fs.mkdirSync(path.dirname(fixtureFixer), { recursive: true });
 		fs.copyFileSync(FIXER, fixtureFixer);
+		plantPaths(temporary);
 		const result = spawnSync(process.execPath, [fixtureFixer, '--staged'], {
 			cwd: temporary,
 			encoding: 'utf8'
@@ -192,6 +194,7 @@ function testStagedFixerRefusesPartiallyStagedAhkAtomically() {
 		const fixtureFixer = path.join(temporary, 'tools', 'deploy', 'fix-ahk-encoding.cjs');
 		fs.mkdirSync(path.dirname(fixtureFixer), { recursive: true });
 		fs.copyFileSync(FIXER, fixtureFixer);
+		plantPaths(temporary);
 		const result = spawnSync(process.execPath, [fixtureFixer, '--staged'], {
 			cwd: temporary,
 			encoding: 'utf8'

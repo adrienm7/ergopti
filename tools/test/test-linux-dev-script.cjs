@@ -17,6 +17,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -53,6 +54,7 @@ function fixture(name) {
 		fs.mkdirSync(path.dirname(path.join(clone, relative)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, relative), path.join(clone, relative));
 	}
+	plantPaths(clone);
 	// No bin folder: it is ignored by Git, so a fresh clone has none
 	// (linux-dev-fresh-clone-bin).
 	for (const folder of ['install', 'updater/native']) {

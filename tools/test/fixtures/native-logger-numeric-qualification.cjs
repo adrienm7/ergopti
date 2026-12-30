@@ -6,6 +6,7 @@ require('../lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 /** Constructed native receipts and isolated real Git/CLI controls; no Darwin credit. */
 const assert = require('node:assert/strict');
+const { plantPaths } = require('../lib/planted-paths.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -169,9 +170,9 @@ module.exports = function run({
 			fs.mkdirSync(path.dirname(dest), { recursive: true });
 			fs.copyFileSync(path.join(ROOT, file), dest);
 		}
+		plantPaths(fixture);
 		git(['init', '--quiet']);
-		// The top-level folders of the copied inputs, wherever the manifest puts them.
-		git(['add', '--', ...new Set(inputs.map((file) => file.split('/')[0]))]);
+		git(['add', '--all']);
 		git([
 			'-c',
 			'user.name=Numeric logger control',

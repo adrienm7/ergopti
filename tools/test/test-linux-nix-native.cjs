@@ -2,11 +2,13 @@
 /** Independent receipt/config/registration controls; these are not native credit. */
 'use strict';
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const {
 	receipt,
 	runtimeReceipt,
@@ -243,7 +245,7 @@ for (const [name, replacement] of [
 		assert.throws(() => lockReceipt({ locked: { ...locked.locked, ...replacement } }))
 	);
 check('the run asks no server where a branch stands (nixpkgs-pin)', () => {
-	const source = fs.readFileSync(path.join(__dirname, 'run-linux-nix-native.cjs'), 'utf8');
+	const source = readSpelled(path.join(__dirname, 'run-linux-nix-native.cjs'));
 	assert.ok(source.includes("checkpoint = 'nixpkgs-pin';"));
 	assert.ok(
 		!source.includes('github:NixOS'),
@@ -254,7 +256,7 @@ const out = '/nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-ergopti-plus-dev';
 check('one native store output', () =>
 	assert.equal(outputReceipt([{ drvPath: out + '.drv', outputs: { out } }]), out)
 );
-const flake = fs.readFileSync(path.join(root, 'tools/build/nix/flake.nix'), 'utf8');
+const flake = readSpelled(path.join(root, 'tools/build/nix/flake.nix'));
 check('Nix metrics commands belong to the installed executable closure (nix-metrics-cli)', () => {
 	const wrapper = flake.match(
 		/--prefix PATH : \$\{nixpkgs\.lib\.makeBinPath \(with pkgs; \[([\s\S]*?)\]\)\}/
@@ -289,7 +291,7 @@ for (const value of [
 ])
 	check('malformed or non-store output refusal', () => assert.throws(() => outputReceipt(value)));
 check('physical owner is reused and no alternate process supervisor', () => {
-	const source = fs.readFileSync(path.join(root, 'tools/test/run-linux-nix-native.cjs'), 'utf8');
+	const source = readSpelled(path.join(root, 'tools/test/run-linux-nix-native.cjs'));
 	assert.ok(source.includes("require('./run-linux-managed-http-native.cjs')"));
 	assert.ok(source.includes("kind: 'command'"));
 	assert.ok(source.includes('if (!success(result) || hasRetainedPhases()) refuse();'));
@@ -298,7 +300,7 @@ check('physical owner is reused and no alternate process supervisor', () => {
 	assert.ok(source.includes('sandbox = false\\n')); // Actual single-user build, no claim of Nix sandbox execution.
 });
 check('hosted registration is mandatory and additive', () => {
-	const ci = fs.readFileSync(path.join(root, '.github/workflows/ci-linux.yml'), 'utf8');
+	const ci = readSpelled(path.join(root, '.github/workflows/ci-linux.yml'));
 	const marker = '      - name: Qualify genuine Nix installed runtime\n';
 	assert.equal(ci.split(marker).length, 2);
 	const step = ci.split(marker)[1].split('\n      - name:')[0];
@@ -349,10 +351,7 @@ check('real unchanged driver help tail', () => assert.equal(helpReceipt(normalHe
 // The installed-help checkpoint pins the daemon's exact usage text: a new option
 // (--pointer) once left it stale, and only the Nix E2E job refused it.
 check('the pinned help is the daemon print_usage text', () => {
-	const daemon = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/linux/ergopti_hotstrings.lua'),
-		'utf8'
-	);
+	const daemon = readSpelled(path.join(root, 'apps/ergoptia/src/linux/ergopti_hotstrings.lua'));
 	const body = daemon.match(/\nlocal function print_usage\(\)\n[\s\S]*?\nend\n/);
 	assert.ok(body, 'ergopti_hotstrings.lua defines print_usage');
 	// The usage names its config default from app_dirs, so the function runs
@@ -418,7 +417,7 @@ for (const [name, result] of [
 ])
 	check(name, () => assert.equal(helpReceipt(result), false));
 check('Git index observation does not refresh original locks', () => {
-	const source = fs.readFileSync(path.join(root, 'tools/test/run-linux-nix-native.cjs'), 'utf8');
+	const source = readSpelled(path.join(root, 'tools/test/run-linux-nix-native.cjs'));
 	assert.ok(
 		source.includes("phase('/usr/bin/git', ['-C', root, ...args], { GIT_OPTIONAL_LOCKS: '0' })")
 	);
@@ -439,10 +438,7 @@ check('Git index observation does not refresh original locks', () => {
 
 // Execute only the actual fixed projection in isolation: no Nix or phase owner.
 const vm = require('node:vm');
-const diagnosticSource = fs.readFileSync(
-	path.join(root, 'tools/test/run-linux-nix-native.cjs'),
-	'utf8'
-);
+const diagnosticSource = readSpelled(path.join(root, 'tools/test/run-linux-nix-native.cjs'));
 const diagnosticStart = diagnosticSource.indexOf('\tfunction emitPhaseObservation() {');
 const diagnosticEnd = diagnosticSource.indexOf('\n\ttry {\n\t\tcurrent();', diagnosticStart);
 assert.ok(
@@ -938,6 +934,7 @@ async function inventoryPhaseControls() {
 		fs.mkdirSync(path.dirname(copy), { recursive: true, mode: 0o700 });
 		fs.writeFileSync(copy, raw, { flag: 'wx', mode: 0o600 });
 	}
+	plantPaths(execution);
 	const current = () => {
 		for (const name of inputs)
 			for (const location of [root, execution])

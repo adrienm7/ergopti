@@ -2,6 +2,7 @@
 
 /** Raw full-default controls; source models never qualify skipped native work. */
 const assert = require('node:assert/strict');
+const { asRun } = require('../ci/runner/paths-env.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -146,10 +147,12 @@ check('raw loader and full view retain every exact source byte', () => {
 	for (const entry of source) {
 		// Every byte of the file, plus the steps of each local composite action
 		// it runs, inlined after the step that calls it.
-		const disk = fs.readFileSync(`${Raw.ROOT}/${entry.rel}`, 'utf8');
+		const disk = asRun(fs.readFileSync(`${Raw.ROOT}/${entry.rel}`, 'utf8'));
 		assert.equal(
 			entry.text,
-			Raw.inlineActions(disk, entry.rel, (rel) => fs.readFileSync(`${Raw.ROOT}/${rel}`, 'utf8'))
+			Raw.inlineActions(disk, entry.rel, (rel) =>
+				asRun(fs.readFileSync(`${Raw.ROOT}/${rel}`, 'utf8'))
+			)
 		);
 		assert.equal(entry.text === disk, !/uses: \.\/\.github\/actions\//.test(disk));
 		assert.equal(view.file(entry.rel), entry.text);

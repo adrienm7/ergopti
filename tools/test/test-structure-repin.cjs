@@ -27,6 +27,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { repin, deriveAll, requalificationSection } = require('../audit/structure/repin.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
 
@@ -66,7 +67,7 @@ function run() {
 	repo.git('mv', 'b.txt', 'c/b.txt');
 	repo.write('c/b.txt', 'beta moved\n');
 	const edits = repin({ root: repo.root, moves: new Map([['b.txt', 'c/b.txt']]), derived: [] });
-	const read = (f) => fs.readFileSync(path.join(repo.root, f), 'utf8');
+	const read = (f) => readSpelled(path.join(repo.root, f));
 	assert.equal(read('pins.json'), pins(sha('alpha moved\n'), sha('beta moved\n')));
 	assert.equal(
 		read('chain.txt'),
@@ -99,7 +100,7 @@ function run() {
 	const checked = scratch({ 'a.txt': 'alpha\n', 'p.txt': `${sha('alpha\n')}\n` });
 	checked.write('a.txt', 'changed\n');
 	assert.equal(repin({ root: checked.root, write: false, derived: [] }).length, 1);
-	assert.equal(fs.readFileSync(path.join(checked.root, 'p.txt'), 'utf8'), `${sha('alpha\n')}\n`);
+	assert.equal(readSpelled(path.join(checked.root, 'p.txt')), `${sha('alpha\n')}\n`);
 
 	// A derived pin follows its source, each value computed by the tree it
 	// measures; a derivation that no longer reproduces its pin stops the step.
@@ -109,10 +110,7 @@ function run() {
 	const derivedBefore = deriveAll({ root: derivedRepo.root, entries: [entry], pinned: true });
 	derivedRepo.write('src.txt', 'gamma\n');
 	repin({ root: derivedRepo.root, derived: [entry], derivedBefore });
-	assert.equal(
-		fs.readFileSync(path.join(derivedRepo.root, 'holder.txt'), 'utf8'),
-		`${upper('gamma\n')}\n`
-	);
+	assert.equal(readSpelled(path.join(derivedRepo.root, 'holder.txt')), `${upper('gamma\n')}\n`);
 	assert.throws(
 		() => deriveAll({ root: derivedRepo.root, entries: [{ ...entry, derive: sha }], pinned: true }),
 		/no longer reproduces its pin/
@@ -168,7 +166,7 @@ function run() {
 	repin({ root: rounds.root, derived: [], history });
 	rounds.write('f.txt', 'three\n');
 	repin({ root: rounds.root, derived: [], history });
-	assert.equal(fs.readFileSync(path.join(rounds.root, 'p.txt'), 'utf8'), `${sha('three\n')}\n`);
+	assert.equal(readSpelled(path.join(rounds.root, 'p.txt')), `${sha('three\n')}\n`);
 	fs.rmSync(rounds.root, { recursive: true, force: true });
 	// A requalified pin of a file the step removed names nothing: the step stops.
 	const orphan = scratch({ 'gone.txt': 'g\n', 'frame.json': `"${sha('g\n')}"\n` });

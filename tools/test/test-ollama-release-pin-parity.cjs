@@ -35,6 +35,7 @@ const zlib = require('node:zlib');
 const generators = require('../build/generators.cjs');
 const PinTool = require('../build/pin-ollama-release.cjs');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SELF = 'tools/test/test-ollama-release-pin-parity.cjs';
@@ -114,7 +115,7 @@ const RETIRED_SEAMS = [
 	'http.DefaultClient.Do(req)'
 ];
 
-const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+const read = (relative) => readSpelled(path.join(ROOT, relative));
 const release = JSON.parse(read(RELEASE));
 const runtime = JSON.parse(read(RUNTIME));
 const producer = read(PRODUCER);
@@ -220,7 +221,9 @@ check('every native Go source joins the producer inventory', () => {
 	const lane = JSON.parse(read(repoPaths.rel('tools', 'mutation/modules/go.mutation.json')));
 	const own = new Set(
 		lane.targets.some(({ mutate }) =>
-			mutate.includes('{ergoptia.shared}/core/network/native/go/**/*.go')
+			mutate
+				.map((glob) => repoPaths.expand(glob))
+				.includes(repoPaths.rel('ergoptia.shared', 'core/network/native/go/**/*.go'))
 		)
 			? sources.filter((source) => source.endsWith('_test.go'))
 			: []

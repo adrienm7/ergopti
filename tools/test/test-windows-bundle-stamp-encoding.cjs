@@ -18,6 +18,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const recipe = pipeline
 	.runOf(
@@ -41,12 +42,9 @@ const recipe = pipeline
 		(match) => match[1]
 	);
 	assert.ok(tokens.length >= 5, `the stamp steps must replace their placeholders: ${tokens}`);
-	const bundleSource = fs
-		.readFileSync(
-			path.join(__dirname, '../../apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk'),
-			'utf8'
-		)
-		.split('\n');
+	const bundleSource = readSpelled(
+		path.join(__dirname, '../../apps/ergoptia/src/windows/core/lifecycle/engine/bundle.ahk')
+	).split('\n');
 	for (const token of tokens) {
 		const codeLines = bundleSource.filter((line) => line.includes(token) && !/^\s*;/.test(line));
 		const name = token.slice(2, -2);

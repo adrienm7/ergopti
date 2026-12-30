@@ -12,6 +12,7 @@
 require('../lib/drivers/config-key-source-view.cjs').install(); // driver Lua may name a generated config-key constant
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('node:fs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const os = require('node:os');
@@ -22,14 +23,12 @@ const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const MacStage = require('./fixtures/macos-stage-source.cjs');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const root = path.resolve(__dirname, '..', '..');
 const workflow = pipeline.text();
-const buildScript = fs.readFileSync(
-	path.join(root, 'tools', 'build', 'build_macos_app.sh'),
-	'utf8'
-);
-const launcherSource = fs.readFileSync(
+const buildScript = readSpelled(path.join(root, 'tools', 'build', 'build_macos_app.sh'));
+const launcherSource = readSpelled(
 	path.join(
 		root,
 		'apps',
@@ -40,16 +39,13 @@ const launcherSource = fs.readFileSync(
 		'Sources',
 		'ErgoptiPlus',
 		'main.swift'
-	),
-	'utf8'
+	)
 );
-const menuSource = fs.readFileSync(
-	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'menu', 'ui', 'init.lua'),
-	'utf8'
+const menuSource = readSpelled(
+	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'menu', 'ui', 'init.lua')
 );
-const aboutSource = fs.readFileSync(
-	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'updater', 'ui', 'menu_about.lua'),
-	'utf8'
+const aboutSource = readSpelled(
+	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'updater', 'ui', 'menu_about.lua')
 );
 const menuManifest = JSON.parse(
 	fs.readFileSync(path.join(root, 'apps/ergoptia/src/common/menu/data/menu_manifest.json'), 'utf8')
@@ -57,9 +53,8 @@ const menuManifest = JSON.parse(
 const frequencyDeclaration = menuManifest.about_update_frequency_menu?.find(
 	(row) => row.id === 'update_check_interval'
 );
-const autoCheckSource = fs.readFileSync(
-	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'updater', 'engine', 'auto_check.lua'),
-	'utf8'
+const autoCheckSource = readSpelled(
+	path.join(root, 'apps', 'ergoptia', 'src', 'macos', 'updater', 'engine', 'auto_check.lua')
 );
 const errors = [];
 
@@ -1117,12 +1112,11 @@ try {
 	console.log(
 		`Sparkle transport controls: ${53 - skipped} passed, ${skipped} platform cases skipped.`
 	);
-	const fixture = fs.readFileSync(
+	const fixture = readSpelled(
 		path.join(
 			root,
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
-		),
-		'utf8'
+		)
 	);
 	for (const method of [
 		'testDirectNativeChildExitACKAndCaptureRetirementAreIdempotent',
@@ -1228,17 +1222,13 @@ try {
 // Native composition must parse actual publication output before the private transport routes bytes.
 try {
 	const assert = require('node:assert/strict');
-	const fixture = fs.readFileSync(
+	const fixture = readSpelled(
 		path.join(
 			root,
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
-		),
-		'utf8'
+		)
 	);
-	const child = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'),
-		'utf8'
-	);
+	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
 	assert.match(fixture, /"OUTPUT_PATH=" \+ generated.path/);
 	assert.match(fixture, /apps\/ergoptia\/src\/common\/updater\/data\/defaults\.json/);
 	assert.match(fixture, /let github = defaults\["github"\]/);
@@ -1399,17 +1389,13 @@ try {
 // An admitted Foundation parent alias must cross the helper API physically.
 try {
 	const assert = require('node:assert/strict');
-	const fixture = fs.readFileSync(
+	const fixture = readSpelled(
 		path.join(
 			root,
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
-		),
-		'utf8'
+		)
 	);
-	const helper = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'),
-		'utf8'
-	);
+	const helper = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'));
 	function assertPhysicalHelperInputs(source) {
 		assert.match(source, /\["python3", helper\.path, "serve", try ownedCensusPath\(www\), nonce\]/);
 		assert.doesNotMatch(source, /"serve", www\.path/);
@@ -1437,17 +1423,13 @@ try {
 // Fixed startup facts never substitute readiness, native exit or retirement.
 try {
 	const assert = require('node:assert/strict');
-	const fixture = fs.readFileSync(
+	const fixture = readSpelled(
 		path.join(
 			root,
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
-		),
-		'utf8'
+		)
 	);
-	const helper = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'),
-		'utf8'
-	);
+	const helper = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'));
 	function assertStartupProjection(source, python) {
 		assert.ok(python.indexOf('startup_phase("python-entry")') < python.indexOf('import ctypes'));
 		assert.match(python, /os\.environ\.get\("ERGOPTI_SPARKLE_STARTUP_DIAGNOSTICS"\) == "1"/);
@@ -1563,10 +1545,7 @@ try {
 // Numeric loopback authority must not introduce an unrelated reverse-DNS wait.
 try {
 	const assert = require('node:assert/strict');
-	const helper = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'),
-		'utf8'
-	);
+	const helper = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_fixture.py'));
 	function assertNumericLoopbackBinding(python) {
 		const start = python.indexOf('    class PrivateServer(http.server.HTTPServer):');
 		assert.ok(start >= 0);
@@ -1783,10 +1762,7 @@ try {
 		'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
 	);
 	const fixture = fs.readFileSync(file, 'utf8');
-	const child = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'),
-		'utf8'
-	);
+	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
 	function assertClosedChildVisibility(source) {
 		const start = source.indexOf('func observedChildRefusalCode() -> String? {');
 		const end = source.indexOf('\n\t\t}', start);
@@ -1888,17 +1864,13 @@ try {
 // The signed root is the captured native directory, not a Foundation alias.
 try {
 	const assert = require('node:assert/strict');
-	const fixture = fs.readFileSync(
+	const fixture = readSpelled(
 		path.join(
 			root,
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
-		),
-		'utf8'
+		)
 	);
-	const child = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'),
-		'utf8'
-	);
+	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
 	function assertNativeChildPaths(signed, receiver) {
 		assert.match(signed, /"FixtureRoot": try ownedCensusPath\(root\), "FixtureNonce": nonce/);
 		const start = receiver.indexOf('private func nativeDirectoryPath(_ path: String) -> String? {');
@@ -1946,16 +1918,12 @@ try {
 // NATIVE_SPARKLE_UPDATE_PROGRESS_BEGIN
 try {
 	const assert = require('node:assert/strict');
-	const child = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'),
-		'utf8'
-	);
-	const fixture = fs.readFileSync(
+	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const fixture = readSpelled(
 		path.join(
 			root,
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
-		),
-		'utf8'
+		)
 	);
 	const progressEnum = fixture.slice(
 		fixture.indexOf('private enum UpdateProgressEvent:'),
@@ -2005,16 +1973,12 @@ try {
 // NATIVE_SPARKLE_STARTUP_ADMISSION_REFUSAL_IDENTITY_BEGIN
 try {
 	const assert = require('node:assert/strict');
-	const child = fs.readFileSync(
-		path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'),
-		'utf8'
-	);
-	const fixture = fs.readFileSync(
+	const child = readSpelled(path.join(root, 'tools/diagnostics/macos_sparkle_archive_child.swift'));
+	const fixture = readSpelled(
 		path.join(
 			root,
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
-		),
-		'utf8'
+		)
 	);
 	function admission(source, producer) {
 		assert.match(
@@ -2090,12 +2054,11 @@ try {
 // NATIVE_SPARKLE_FIXTURE_PUBLIC_KEY_BEGIN
 try {
 	const assert = require('node:assert/strict');
-	const fixture = fs.readFileSync(
+	const fixture = readSpelled(
 		path.join(
 			root,
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
-		),
-		'utf8'
+		)
 	);
 	function assertFixturePublicKey(source) {
 		// Preserve Swift string literals while excluding comments from source evidence.
@@ -2156,12 +2119,11 @@ try {
 // NATIVE_SPARKLE_REFUSAL_CHAIN_BEGIN
 try {
 	const assert = require('node:assert/strict');
-	const fixture = fs.readFileSync(
+	const fixture = readSpelled(
 		path.join(
 			root,
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
-		),
-		'utf8'
+		)
 	);
 	function assertClosedRefusalChain(source) {
 		const executable = source.replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (token) =>
@@ -2237,12 +2199,11 @@ try {
 // The actual wrong-key receipt uses Sparkle's validation error, through native wrappers.
 try {
 	const assert = require('node:assert/strict');
-	const fixture = fs.readFileSync(
+	const fixture = readSpelled(
 		path.join(
 			root,
 			'apps/ergoptia/src/macos/launcher/Tests/ErgoptiPlusTests/SparkleArchiveUpdateAcceptanceTests.swift'
-		),
-		'utf8'
+		)
 	);
 	function requireExactValidationError(source) {
 		const executable = source.replace(/"(?:\\.|[^"\\])*"|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (token) =>
@@ -2295,6 +2256,7 @@ try {
 	// line that locates the script by it is rewritten to the copied repository.
 	// Before bash 5.3 the unset read was hidden by `cd ""` succeeding.
 	const replay = buildScript
+		.replace(/^\. "\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\)\/\.\./m, '. "$1/tools')
 		.replace(/^REPO_ROOT=.*$/m, 'REPO_ROOT="$1"')
 		.replace(/^BUILD_SCRIPT_DIR=.*$/m, 'BUILD_SCRIPT_DIR="$REPO_ROOT/tools/build"')
 		.replace(
@@ -2335,6 +2297,7 @@ try {
 			fs.mkdirSync(path.dirname(destination), { recursive: true });
 			fs.copyFileSync(path.join(root, relative), destination);
 		}
+		plantPaths(repository);
 		const defaultsPath = path.join(repository, defaultsRelative);
 		fs.mkdirSync(path.dirname(defaultsPath), { recursive: true });
 		const alternate = { owner: 'fixture-owner', repo: 'fixture-repository' };

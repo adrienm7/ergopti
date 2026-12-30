@@ -29,6 +29,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const ANALYSER = path.join(ROOT, 'tools/dev/field-report/field-log-analyse.py');
@@ -70,7 +71,7 @@ const described = JSON.parse(describe.stdout);
 check('every vector names a template its driver source still writes', () => {
 	for (const vector of vectors) {
 		assert(DRIVERS.includes(vector.driver), `unknown driver ${vector.driver}`);
-		const source = fs.readFileSync(path.join(ROOT, vector.source), 'utf8');
+		const source = readSpelled(path.join(ROOT, vector.source));
 		assert(
 			source.includes(vector.template),
 			`${vector.source} no longer writes: ${vector.template}`
@@ -166,7 +167,7 @@ check('the lifecycle categories without a driver vector still read their lines',
 });
 
 check('every budget is the value its declaration holds', () => {
-	const read = (relative) => fs.readFileSync(path.join(ROOT, relative), 'utf8');
+	const read = (relative) => readSpelled(path.join(ROOT, relative));
 	const toml = read('apps/ergoptia/src/common/core/timing/data/constants.toml');
 	const logger = toml.slice(toml.indexOf('\n[logger]'));
 	const hotpath = Number(logger.match(/^hotpath_slow_ms = (\d+)/m)[1]);
@@ -221,10 +222,7 @@ try {
 		const repo = path.join(scratch, 'repo');
 		const copy = (relative, edit = (text) => text) => {
 			fs.mkdirSync(path.dirname(path.join(repo, relative)), { recursive: true });
-			fs.writeFileSync(
-				path.join(repo, relative),
-				edit(fs.readFileSync(path.join(ROOT, relative), 'utf8'))
-			);
+			fs.writeFileSync(path.join(repo, relative), edit(readSpelled(path.join(ROOT, relative))));
 		};
 		copy('apps/ergoptia/src/common/core/timing/data/constants.toml');
 		copy('apps/ergoptia/src/macos/core/lifecycle/engine/main_thread_hold.lua');
@@ -386,15 +384,13 @@ check('the analyser is Python 3.8 syntax with the standard library only', () => 
 		{ encoding: 'utf8' }
 	);
 	assert.equal(probe.status, 0, probe.stderr);
-	assert.deepEqual(probe.stdout.trim().split(' '), [
-		'argparse',
-		'json',
-		'math',
-		'pathlib',
-		're',
-		'sys'
-	]);
-	const source = fs.readFileSync(ANALYSER, 'utf8');
+	// repo_paths is the repository's own generated table; the rest is the standard library.
+	const imported = probe.stdout.trim().split(' ');
+	assert.deepEqual(
+		imported.filter((name) => name !== 'repo_paths'),
+		['argparse', 'json', 'math', 'pathlib', 're', 'sys']
+	);
+	const source = readSpelled(ANALYSER);
 	assert.doesNotMatch(source, /removeprefix|removesuffix|tomllib|\bmatch \w+:\n/);
 });
 

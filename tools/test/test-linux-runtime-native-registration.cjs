@@ -16,6 +16,7 @@ const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { PLANNER_DEPENDENCIES, seedFeatureFolders } = require('./lib/planner-fixture.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
 function ownsCheck(inventory, file, command = 'node') {
 	const checks = inventory.checks.filter((check) => check.args.includes(file));
@@ -172,8 +173,8 @@ function validateManual(root) {
 	assert(names.indexOf(MANUAL_STEP) > names.indexOf('AI predictions against a real Ollama'));
 	assert(names.indexOf(MANUAL_STEP) < names.indexOf('Record mandatory E2E evidence'));
 	assert(names.indexOf(MANUAL_EVIDENCE_STEP) > names.indexOf(MANUAL_STEP));
-	const py = fs.readFileSync(path.join(root, MANUAL_FIXTURES[1]), 'utf8');
-	const lua = fs.readFileSync(path.join(root, MANUAL_FIXTURES[0]), 'utf8');
+	const py = readSpelled(path.join(root, MANUAL_FIXTURES[1]));
+	const lua = readSpelled(path.join(root, MANUAL_FIXTURES[0]));
 	for (const source of [py, lua]) {
 		assert(source.includes('c164ab8b1b28e2a247c29719b8e404c423c5b83ae64c3ab4e59d50c7ff7fc5e0'));
 		assert(source.includes('1438364593'));
@@ -258,7 +259,7 @@ print(f'Native physical receipt parser: 2 admitted, {len(invalid)} refused')
 
 /** Reads the actual declarations, with no implementation-generated expectations. */
 function validate(root) {
-	const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
+	const read = (name) => readSpelled(path.join(root, name));
 	const scripts = JSON.parse(read('package.json')).scripts;
 	assert.equal(scripts['test:linux:runtime-native'], `node ./${RUNNER}`);
 	assert.equal(scripts['test:linux-runtime-native-registration'], `node ./${CONTRACT}`);
@@ -608,7 +609,8 @@ function main() {
 		});
 		validate(scratch);
 		const relative = '.github/workflows/ci-linux.yml';
-		const workflow = fs.readFileSync(path.join(scratch, relative), 'utf8');
+		// Spelled out, as the bodies the pipeline answers, so a replaced body is found.
+		const workflow = readSpelled(path.join(scratch, relative));
 		const body = Pipeline.step(Pipeline.open(scratch).job('e2e-linux'), STEP);
 		for (const replace of [
 			() => '',

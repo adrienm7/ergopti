@@ -8,11 +8,13 @@
 // independent of a compiler; CI runs the same gate on the real build.
 'use strict';
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const childProcess = require('node:child_process');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const {
 	parsePe,
 	readZip,
@@ -463,7 +465,7 @@ assert.equal(listing.status, 0, listing.stderr);
 const selection = JSON.parse(listing.stdout);
 const compacted = new Set(selection.compacted);
 const shippedText = ({ source }) => {
-	const text = fs.readFileSync(path.join(root, source), 'utf8');
+	const text = readSpelled(path.join(root, source));
 	return compacted.has(source) ? compactSource(source, text) : text;
 };
 const trackedMembers = selection.files
@@ -625,7 +627,7 @@ for (const [what, pattern] of [
 // the C# sources stay out of the bundle, and every Windows job that runs the
 // AHK suites or writes the bundle builds the assembly first. The worker's
 // three compiler-cmdlet calls had raised the bundle's count from 18 to 21.
-const readRepo = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+const readRepo = (rel) => readSpelled(path.join(root, rel));
 const visionWorker = readRepo('apps/ergoptia/src/windows/vendor/ergopti_screen_vision_worker.ps1');
 assert.doesNotMatch(
 	visionWorker,
@@ -653,7 +655,9 @@ assert.match(
 );
 assert.match(visionBuilder, /"\/langversion:5"/, 'the builder holds the C# 5 language level');
 assert.ok(
-	visionBuilder.includes('apps\\ergoptia\\src\\windows\\vendor\\ergopti_screen_vision.dll'),
+	visionBuilder
+		.replaceAll('\\', '/')
+		.includes(repoPaths.rel('ergoptia.windows', 'vendor/ergopti_screen_vision.dll')),
 	'the builder writes the assembly the worker loads'
 );
 const bundleListing = JSON.parse(listing.stdout).files;

@@ -10,12 +10,14 @@
  */
 'use strict';
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const root = path.resolve(__dirname, '../..');
 const policy = path.join(root, 'apps/ergoptia/src/macos/ai/engine/network-retry.sh');
 const shellPath = (value) => {
@@ -399,9 +401,8 @@ function receivingNetworkSource(fixturePolicy) {
 		fs.lstatSync(managedReceiver).isFile(),
 		'only the copied real native receiver is admitted'
 	);
-	const networkSource = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/ai/engine/api/network_env.lua'),
-		'utf8'
+	const networkSource = readSpelled(
+		path.join(root, 'apps/ergoptia/src/macos/ai/engine/api/network_env.lua')
 	);
 	return [
 		// The shared origin inventory is read by its suffix: the copied driver root has no common sibling.
@@ -1139,9 +1140,8 @@ apply_system_network opaque; received=$?; if [ "$received" -eq 0 ]; then printf 
 	);
 	assert.equal(masquerade.stdout, '', 'no child after system-export masquerade refusal');
 	console.log('ok - original environment override provenance');
-	const bootstrap = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/ai/engine/ensure-mlx-deps.sh'),
-		'utf8'
+	const bootstrap = readSpelled(
+		path.join(root, 'apps/ergoptia/src/macos/ai/engine/ensure-mlx-deps.sh')
 	);
 	assert.equal(
 		(bootstrap.match(/apply_system_network opaque \|\| exit \$\?/g) || []).length,
@@ -1157,26 +1157,23 @@ apply_system_network opaque; received=$?; if [ "$received" -eq 0 ]; then printf 
 		bootstrap.includes('\napply_system_network\n'),
 		'native curl uv wheel and cached probes retain default activation'
 	);
-	const localServer = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/ai/engine/ollama/server_command.lua'),
-		'utf8'
+	const localServer = readSpelled(
+		path.join(root, 'apps/ergoptia/src/macos/ai/engine/ollama/server_command.lua')
 	);
 	assert.ok(
 		localServer.includes('NetworkEnv.prelude("OLLAMA-SERVER", M.NETWORK_OPTIONS)') &&
 			!localServer.includes('opaque_prelude'),
 		'local serving retains default static policy'
 	);
-	const hfPull = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_download.lua'),
-		'utf8'
+	const hfPull = readSpelled(
+		path.join(root, 'apps/ergoptia/src/macos/ai/ui/menu/models/manager_mlx_download.lua')
 	);
 	assert.ok(
 		hfPull.includes('NetworkEnv.managed_http_prelude("MLX")'),
 		'actual HF pull owns managed receiver admission'
 	);
-	const ollamaPull = fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua'),
-		'utf8'
+	const ollamaPull = readSpelled(
+		path.join(root, 'apps/ergoptia/src/macos/ai/ui/menu/models/manager_ollama.lua')
 	);
 	assert.ok(
 		/NetworkEnv\.opaque_prelude\("OLLAMA-PULL",\s*\{ pac_probe_client = "ollama" \}\)/.test(
@@ -1418,6 +1415,7 @@ async function receiveSelectedReleaseCorpus() {
 	process.on('SIGINT', cancel);
 	try {
 		if (process.platform === 'linux') {
+			plantPaths(snapshot);
 			phase = require(snapshotSource('tools/test/run-linux-managed-http-native.cjs'));
 			const ownerRelative = 'tools/build/stage-linux-network-runtime.py';
 			const owner = snapshotSource(ownerRelative);

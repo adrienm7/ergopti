@@ -53,6 +53,9 @@ const PATHS_STEP = new RegExp(
 	'gm'
 );
 
+/** A workflow or an action without the step that gives its paths. */
+const withoutPathsStep = (text) => text.replace(PATHS_STEP, '');
+
 /**
  * A workflow or an action as its commands run: its paths read, and without the
  * step that gives them. What a job does is the same whether it spells a folder
@@ -60,8 +63,8 @@ const PATHS_STEP = new RegExp(
  * @param {string} text The YAML of a workflow or an action.
  * @returns {string}
  */
-const asRun = (text) => expandEnvironment(text.replace(PATHS_STEP, ''));
+const asRun = (text) => expandEnvironment(withoutPathsStep(text));
 
 if (require.main === module) process.stdout.write(environmentLines(ids, products.manifest));
 
-module.exports = { asRun, environmentLines, expandEnvironment };
+module.exports = { asRun, environmentLines, expandEnvironment, withoutPathsStep };

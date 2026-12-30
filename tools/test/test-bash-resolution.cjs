@@ -36,6 +36,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -510,16 +511,11 @@ assert(load(source:sub(1, boundary - 1) .. "\n" .. checks, "@" .. entry, "t"))(e
 			);
 			const tools = path.join(checkout, 'tools');
 			fs.mkdirSync(path.join(tools, 'test'), { recursive: true });
-			fs.copyFileSync(
-				path.join(TOOLS, 'test/run-linux-lua.cjs'),
-				path.join(tools, 'test/run-linux-lua.cjs')
-			);
+			plantPaths(checkout);
 			// The Lua runners read the pending files of the absolute command path
 			// gate before poisoning production commands.
-			fs.copyFileSync(
-				path.join(TOOLS, 'test/absolute-command-paths-allowlist.json'),
-				path.join(tools, 'test/absolute-command-paths-allowlist.json')
-			);
+			for (const name of ['run-linux-lua.cjs', 'absolute-command-paths-allowlist.json'])
+				fs.copyFileSync(path.join(TOOLS, 'test', name), path.join(tools, 'test', name));
 			fs.symlinkSync(path.join(TOOLS, 'control'), path.join(tools, 'control'));
 			const home = path.join(checkout, 'home');
 			fs.mkdirSync(home);

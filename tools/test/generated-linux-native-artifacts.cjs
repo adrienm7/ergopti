@@ -16,6 +16,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const { spelled } = require('./lib/spelled-paths.cjs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { PACKAGE_TREES } = require('../lib/paths.cjs');
@@ -55,8 +56,8 @@ function classifyGeneratedNativeArtifacts(sources) {
 			.split('\n')
 			.filter((line) => !line.trimStart().startsWith('#'))
 			.join('\n');
-	const driver = executableLines(sources[DRIVER]);
-	const builder = executableLines(sources[BUILDER]);
+	const driver = executableLines(spelled(sources[DRIVER]));
+	const builder = executableLines(spelled(sources[BUILDER]));
 	const required = /REQUIRED_FILES=\(([\s\S]*?)\n\)/.exec(driver);
 	const copy = driver.indexOf(
 		'copy_tree "${LINUX_SRC}/" "${BUILD_DIR}/linux/" --exclude-groups "${BUNDLE_MANIFEST}" --target linux'
@@ -110,7 +111,7 @@ function classifyGeneratedNativeArtifacts(sources) {
 		return artifacts;
 	if (RELAY_INPUTS.some((name) => typeof sources[name] !== 'string' || sources[name].length === 0))
 		refused();
-	const relayBuilder = executableLines(sources[RELAY_BUILDER]);
+	const relayBuilder = executableLines(spelled(sources[RELAY_BUILDER]));
 	const relayGenerate = driver.indexOf(RELAY_GENERATE);
 	if (
 		relayGenerate <= copy ||

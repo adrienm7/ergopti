@@ -29,6 +29,7 @@ const path = require('path');
 const vm = require('vm');
 const { spawnSync } = require('node:child_process');
 const { appPath } = require('../lib/paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const SCRIPT = appPath('common', 'ui', 'action_picker', 'script.js');
@@ -131,7 +132,7 @@ const check = (cond, message) => {
 
 // Every element the page reaches by id must exist in index.html, or the editor
 // works here and throws in a real webview.
-const html = fs.readFileSync(HTML, 'utf8');
+const html = readSpelled(HTML);
 const IDS = [
 	'title',
 	'subtitle',
@@ -213,7 +214,7 @@ function loadPage(host, current, skipInit) {
 		fs.readFileSync(appPath('common', 'ui', 'program_parameter.js'), 'utf8'),
 		context
 	);
-	vm.runInContext(fs.readFileSync(SCRIPT, 'utf8'), context, {
+	vm.runInContext(readSpelled(SCRIPT), context, {
 		filename: SCRIPT
 	});
 	for (const fn of docListeners.DOMContentLoaded || []) fn();
@@ -1319,11 +1320,15 @@ for (const host of ['hs', 'linux', 'ahk']) {
 		path.join(ROOT, 'tools/diagnostics/apple_shortcuts_probe/test_probe.py'),
 		'utf8'
 	);
+	// The control bodies alone: the imports above them name where the readers live.
 	const originalControls =
-		parserSource.split('class PermissionPreflightControls(')[0].trimEnd() + '\n';
+		parserSource
+			.slice(parserSource.indexOf('class Controls('))
+			.split('class PermissionPreflightControls(')[0]
+			.trimEnd() + '\n';
 	check(
 		require('node:crypto').createHash('sha256').update(originalControls).digest('hex') ===
-			'df1903edc2398f0a5385f2bdc9c8217850ce4a0b9d346977070013c589e81074',
+			'9c81ca80ed9fd9791a1cdc817f107ffa2eb076bd4609d44914cc4e8110b5711d',
 		'all eighteen original Shortcuts control bodies remain byte-exact'
 	);
 }

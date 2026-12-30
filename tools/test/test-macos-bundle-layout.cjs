@@ -32,6 +32,7 @@ const assert = require('node:assert/strict');
 const os = require('node:os');
 const Archives = require('../build/macos-release-archives.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 // The app folder and its name below the bundle's static root, from the manifest.
 const APP_REL = path.posix.dirname(repoPaths.rel('ergoptia.shared'));
@@ -39,7 +40,7 @@ const { PACKAGE_TREES: APP_TARGET } = require('../lib/paths.cjs');
 const { shared } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const read = (rel) => readSpelled(path.join(ROOT, rel));
 
 const build = read('tools/build/build_macos_app.sh');
 const manifest = JSON.parse(read('tools/build/macos-bundle-manifest.json'));

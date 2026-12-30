@@ -16,6 +16,7 @@ const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { PLANNER_DEPENDENCIES, seedFeatureFolders } = require('./lib/planner-fixture.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
+const { readSpelled, spelled } = require('./lib/spelled-paths.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
 function ownsCheck(inventory, file, command = 'node') {
 	const checks = inventory.checks.filter((check) => check.args.includes(file));
@@ -76,7 +77,7 @@ const FAMILY_COUNT_LINE =
 
 /** Inspects the real declarations without running any native or JS suite. */
 function validate(root) {
-	const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
+	const read = (relative) => readSpelled(path.join(root, relative));
 	const scripts = JSON.parse(read('package.json')).scripts;
 	assert.equal(scripts['test:linux:window-switch'], `node ./${NATIVE}`, 'native npm declaration');
 	assert.equal(
@@ -626,12 +627,8 @@ async function main() {
 	// race Openbox's first connection; Openbox loses and exits (run 41282668228).
 	assert(
 		/"Xvfb",\s+"-noreset",/.test(
-			fs.readFileSync(
-				path.join(
-					ROOT,
-					'apps/ergoptia/src/linux/tests/hardware/core/run_window_switch_receipts.py'
-				),
-				'utf8'
+			readSpelled(
+				path.join(ROOT, 'apps/ergoptia/src/linux/tests/hardware/core/run_window_switch_receipts.py')
 			)
 		),
 		'the owned X server survives its polling clients'
@@ -795,7 +792,7 @@ async function main() {
 			],
 			[
 				'tools/test/test-npm-aliases-match-the-suite.cjs',
-				(source) => source.replace(`'${NATIVE}',`, ''),
+				(source) => spelled(source).replace(`'${NATIVE}',`, ''),
 				/separate owner/
 			]
 		]) {

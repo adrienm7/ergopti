@@ -11,6 +11,7 @@
 'use strict';
 const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
 function ownsCheck(inventory, file, command = 'node') {
 	const checks = inventory.checks.filter((check) => check.args.includes(file));
@@ -31,7 +32,7 @@ const Pipeline = require('./ci-full-default.cjs');
 const Evidence = require('./linux-managed-http-evidence.cjs');
 const Planner = require('./verify-change.cjs');
 const ROOT = path.resolve(__dirname, '../..');
-const read = (name) => fs.readFileSync(path.join(ROOT, name), 'utf8');
+const read = (name) => readSpelled(path.join(ROOT, name));
 const sha256 = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
 const SETUP = 'Prepare authenticated managed HTTP validation tools';
 // Its packages install in their own step, so a slow mirror fails the install.

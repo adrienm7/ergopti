@@ -11,6 +11,7 @@ if (process.platform === 'win32') {
 // Independently authored protocol values. No compiler, codesign, Darwin or
 // authenticated GitHub API operation is executed by these portable controls.
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { readSpelled, spelled } = require('./lib/spelled-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -325,7 +326,7 @@ function selectorShape(node) {
 }
 function assertSelectors(text) {
 	const acorn = require('acorn'),
-		ast = acorn.parse(text, { ecmaVersion: 'latest' });
+		ast = acorn.parse(spelled(text), { ecmaVersion: 'latest' });
 	const expected = acorn.parse("process.platform !== 'win32'", { ecmaVersion: 'latest' }).body[0]
 		.expression;
 	const blocks = ast.body.filter(
@@ -1157,9 +1158,8 @@ try {
 		assert.equal(evidence.main(['unregistered-role'], fixture.root), 1);
 	});
 	control('actual owning selectors refuse omission wrong count and no-op child', () => {
-		const original = fs.readFileSync(
-			path.join(repository, 'tools/test/test-managed-ollama-protocol.cjs'),
-			'utf8'
+		const original = readSpelled(
+			path.join(repository, 'tools/test/test-managed-ollama-protocol.cjs')
 		);
 		assertSelectors(original);
 		for (const [from, to] of [

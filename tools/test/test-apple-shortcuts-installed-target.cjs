@@ -13,6 +13,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -20,6 +21,8 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const ROOT = fs.realpathSync(path.resolve(__dirname, '../..'));
 const DIRECTORY = 'tools/diagnostics/apple_shortcuts_installed_target';
+/** The reader the dependencies import, relative to the root. */
+const PATHS_READER = repoPaths.rel('tools.lib', '_generated/repo_paths.py');
 const FILES = {
 	'collect_installed_target.py': '9e44dcfae877bb8987b7d96513a3daeaaeae3d1e7380014efd0c0065952447c2',
 	'installed_target_reader.py': 'd55059b1591d1d370c4dd4c11a7a6be806ebc2e123c2f03c44377d9c7d4751a5',
@@ -229,6 +232,13 @@ if (WINDOWS) {
 		write(path.join(worker, 'dependencies', relative), before[relative].bytes);
 		projection['dependencies/' + relative] = retained(worker, 'dependencies/' + relative);
 	}
+	// The dependencies name their folders through the generated reader. It follows
+	// the manifest, so no reviewed hash holds it; the projection keeps its custody.
+	write(
+		path.join(worker, 'dependencies', PATHS_READER),
+		fs.readFileSync(repoPaths.abs('tools.lib', '_generated/repo_paths.py'))
+	);
+	projection['dependencies/' + PATHS_READER] = retained(worker, 'dependencies/' + PATHS_READER);
 	write(
 		path.join(evidence, 'source-before.json'),
 		JSON.stringify(census(before), null, '\t') + '\n'

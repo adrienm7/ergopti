@@ -4,6 +4,8 @@
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('../lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
+const { plantPaths } = require('../lib/planted-paths.cjs');
+
 /** Constructed receipt and genuine isolated Git/CLI controls; no native Darwin credit. */
 module.exports = function run({
 	workflow,
@@ -293,9 +295,9 @@ module.exports = function run({
 				fs.mkdirSync(path.dirname(destination), { recursive: true, mode: 0o700 });
 				fs.writeFileSync(destination, bytes, { flag: 'wx', mode: 0o600 });
 			}
+			plantPaths(fixture);
 			git(['init', '--quiet']);
-			// The top-level folders of the copied inputs, wherever the manifest puts them.
-			git(['add', '--', ...new Set(fixtureInputs.map((file) => file.split('/')[0]))]);
+			git(['add', '--all']);
 			let candidate = commit();
 			const evidence = path.join(fixture, 'evidence');
 			fs.mkdirSync(evidence, { mode: 0o700 });

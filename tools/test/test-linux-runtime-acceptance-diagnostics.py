@@ -16,7 +16,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated path projection)
+from repo_paths import MANIFEST_REL, rel  # noqa: E402  (the generated path projection)
 
 
 SOURCE = None
@@ -230,7 +230,9 @@ class MainDiagnosticTests(unittest.TestCase):
                 shutil.copyfile(REPOSITORY / rel("ai", "data") / name, shared / name)
             # The script names its application folder from the products manifest.
             for native_source in (
+                MANIFEST_REL,
                 "manifest/products.json",
+                rel("tools.lib", "_generated/repo_paths.py"),
                 "tools/build/build-linux-native-output.sh",
                 "apps/ergoptia/src/linux/updater/native/archive_publication.c",
                 "apps/ergoptia/src/linux/updater/native/archive_publication.h",

@@ -44,10 +44,20 @@ function plantPaths(root) {
 	}
 	const file = path.join(root, 'package.json');
 	const manifest = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
-	const { imports } = require('../../../package.json');
+	const { imports } = require(path.join(repoPaths.REPO_ROOT, 'package.json'));
 	const readers = { '#paths': imports['#paths'], '#products': imports['#products'] };
 	manifest.imports = { ...manifest.imports, ...readers };
 	fs.writeFileSync(file, `${JSON.stringify(manifest, null, '\t')}\n`);
 }
 
-module.exports = { PATH_FILES, plantPaths };
+/**
+ * The names a source may read its paths by, for a function taken out of its file
+ * and run alone.
+ */
+const PATH_READERS = Object.freeze({
+	repoPaths,
+	repoPath: repoPaths.expand,
+	repoAbs: repoPaths.abs
+});
+
+module.exports = { PATH_FILES, PATH_READERS, plantPaths };

@@ -13,6 +13,7 @@ const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { trustCheckout } = require('./lib/git-safe-directory.cjs');
 const { testPath } = require('../lib/drivers/driver-tests.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 // Children list this checkout's files with git. Run by a user who does not own
 // the checkout (a cloud container cloned as root), git refused it as "dubious
@@ -95,14 +96,9 @@ function assertNativeHTTPClockWorkflow(workflow, expected) {
 function receiveNativeHTTPClockWorkflow() {
 	const YAML = require('yaml');
 	const repository = path.resolve(__dirname, '../..');
-	const actual = YAML.parse(
-		fs.readFileSync(path.join(repository, '.github/workflows/ci-macos.yml'), 'utf8')
-	);
+	const actual = YAML.parse(readSpelled(path.join(repository, '.github/workflows/ci-macos.yml')));
 	const expected = YAML.parse(
-		fs.readFileSync(
-			path.join(repository, 'tools/test/fixtures/native_http_clock_workflow.yml'),
-			'utf8'
-		)
+		readSpelled(path.join(repository, 'tools/test/fixtures/native_http_clock_workflow.yml'))
 	);
 	assertNativeHTTPClockWorkflow(actual, expected);
 	process.stdout.write('CLOCK_WORKFLOW live_steps=2 native=false official=false\n');
@@ -112,7 +108,7 @@ if (args.length === 0) receiveNativeHTTPClockWorkflow();
 function receiveWindowsComponentShellSetup() {
 	const YAML = require('yaml');
 	const workflow = YAML.parse(
-		fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/ci-windows.yml'), 'utf8')
+		readSpelled(path.resolve(__dirname, '../../.github/workflows/ci-windows.yml'))
 	);
 	const steps = workflow.jobs['integration-ahk'].steps.filter(
 		(step) => step.name === 'Receive managed Ollama file component'

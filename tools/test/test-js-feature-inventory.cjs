@@ -4,6 +4,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -343,6 +344,7 @@ try {
 								return { status: 0 };
 							}
 						};
+					if (name === '#paths' || name.endsWith('/repo-paths.cjs')) return repoPaths;
 					if (name === 'node:perf_hooks') return { performance: { now: () => ++clock } };
 					if (name === './lib/host-toolchain.cjs')
 						return { requireCiEquivalentHost: (entry) => hostGuards.push(entry) };

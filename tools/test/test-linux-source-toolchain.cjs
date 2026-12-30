@@ -3,6 +3,7 @@
 /** Source capability probes, closed package projections and genuine Linux clone receiving. */
 'use strict';
 const assert = require('node:assert/strict');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -12,6 +13,7 @@ const pipeline = require('./ci-pipeline.cjs');
 const linuxInstall = require('./fixtures/linux-install-source.cjs');
 const generator = require('../codegen/network/codegen-linux-native-runtime.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const root = path.resolve(__dirname, '../..');
 const driver = path.join(root, 'apps/ergoptia/src/linux');
 const installer = fs.readFileSync(process.argv[2] || path.join(driver, 'install.sh'), 'utf8');
@@ -56,6 +58,7 @@ try {
 	const copiedBuilder = path.join(scratch, 'model repository\n', builderRelative);
 	fs.mkdirSync(path.dirname(copiedBuilder), { recursive: true });
 	fs.copyFileSync(path.join(root, builderRelative), copiedBuilder);
+	plantPaths(path.join(scratch, 'model repository\n'));
 	if (process.platform === 'linux') {
 		const unusualSource = path.join(scratch, 'source with trailing newline\n');
 		const unusualOutput = path.join(scratch, 'output with trailing newline\n');
@@ -271,7 +274,7 @@ bash ${quote(path.join(clone, builderRelative))} --source-directory ${quote(actu
 assert.equal(data.archive_build_packages.xbps, null);
 assert.equal(data.network_runtime.providers.dnf, null);
 assert.ok(data.network_runtime.source_luv_build_packages.dnf.includes('luajit-devel'));
-const workflow = fs.readFileSync(path.join(root, '.github/workflows/ci-linux.yml'), 'utf8');
+const workflow = readSpelled(path.join(root, '.github/workflows/ci-linux.yml'));
 const { plan } = linuxInstall.read(root, workflow);
 function sourcePrerequisites(source, selectedPlan, recipe) {
 	const { job } = linuxInstall.admit(source, selectedPlan);
@@ -424,15 +427,15 @@ assert.match(verification, /git -c safe\.directory="\$GITHUB_WORKSPACE" rev-pars
 assert.match(pipeline.runOf(check).join('\n'), /native_source_compile_probe/);
 assert.ok(job.indexOf(check) < job.indexOf(pipeline.step(job, 'Create the installation user')));
 assert.ok(
-	fs
-		.readFileSync(path.join(root, 'tools/build/build-linux-driver.sh'), 'utf8')
-		.includes('"linux/install/native_source_build.sh"')
+	readSpelled(path.join(root, 'tools/build/build-linux-driver.sh')).includes(
+		'"linux/install/native_source_build.sh"'
+	)
 );
 const recipe = JSON.parse(fs.readFileSync(path.join(root, generator.SOURCE), 'utf8'));
-const outputs = generator.render(recipe, (name) => fs.readFileSync(path.join(root, name), 'utf8'));
+const outputs = generator.render(recipe, (name) => readSpelled(path.join(root, name)));
 for (const [file, output] of Object.entries(outputs))
 	assert.equal(
-		fs.readFileSync(path.join(root, file), 'utf8'),
+		readSpelled(path.join(root, file)),
 		output,
 		'canonical generated output exact: ' + file
 	);

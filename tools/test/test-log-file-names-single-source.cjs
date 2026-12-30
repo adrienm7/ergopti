@@ -29,6 +29,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('fs');
 const path = require('path');
 const toml = require('smol-toml');
@@ -277,6 +278,7 @@ function assertManagedWindowsRuntimeContract() {
 							return require('../lib/product/products.cjs');
 						// The path helper reads the paths manifest, never the planted tree.
 						if (name.endsWith('/lib/paths.cjs')) return require('../lib/paths.cjs');
+						if (name === '#paths' || name.endsWith('/repo-paths.cjs')) return repoPaths;
 						throw new Error(`Unowned generator dependency ${name}.`);
 					},
 					console: {

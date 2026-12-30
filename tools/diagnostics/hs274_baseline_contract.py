@@ -15,6 +15,9 @@ import argparse
 import re
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib" / "_generated"))
+from repo_paths import repo_root  # noqa: E402  (the generated projection)
+
 CONSUMER = "apps/ergoptia/src/macos/metrics/engine/capture/physical_baseline.lua"
 PRODUCER = "tools/diagnostics/hs274-stream-source.hpp"
 READER = "tools/diagnostics/hs274_baseline_frames.py"
@@ -45,7 +48,7 @@ def versions(root):
 def main(argv=None):
     """Exit zero only when producer, CLI and reader serve the consumer's version."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[2])
+    parser.add_argument("--root", type=Path, default=repo_root(Path(__file__).parent))
     found = versions(parser.parse_args(argv).root)
     low, high = found["reader"]
     consumer = found["consumer"]

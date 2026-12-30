@@ -97,8 +97,20 @@ $identifiersRelative = 'apps\ergoptia\src\common\core\text\data\identifiers.json
 $cloneIdentifiers = Join-Path $fixture $identifiersRelative
 [void][IO.Directory]::CreateDirectory($developer)
 [void][IO.Directory]::CreateDirectory((Split-Path $cloneIdentifiers))
-$identifiersPath = Join-Path (Split-Path (Split-Path (Split-Path $Launcher))) ('..\' + $identifiersRelative)
-$identifiersPath = [IO.Path]::GetFullPath($identifiersPath)
+$checkout = [IO.Path]::GetFullPath((Join-Path (Split-Path (Split-Path (Split-Path $Launcher))) '..'))
+$identifiersPath = Join-Path $checkout $identifiersRelative
+# The launcher reads its folders through the shared module and the manifest.
+Import-Module (Join-Path $PSScriptRoot '../../lib/RepoPaths.psm1') -Force
+$readers = @(
+	(Join-Path 'manifest' 'paths.json')
+	(Join-Path 'manifest' 'products.json')
+	(Get-RepoRel -Id 'tools.lib' -Child 'RepoPaths.psm1')
+)
+foreach ($reader in $readers) {
+	$planted = Join-Path $fixture $reader
+	[void][IO.Directory]::CreateDirectory((Split-Path $planted))
+	[IO.File]::Copy((Join-Path $checkout $reader), $planted, $false)
+}
 [IO.File]::Copy($identifiersPath, $cloneIdentifiers, $false)
 $identifiers = [IO.File]::ReadAllText($cloneIdentifiers) | ConvertFrom-Json
 $driver = Join-Path $fixture 'apps\ergoptia\src\windows'

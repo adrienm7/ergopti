@@ -33,6 +33,7 @@
 const fs = require('fs');
 const path = require('path');
 const assert = require('node:assert/strict');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const {
 	generatedNativeRecipe,
 	classifyGeneratedNativeArtifacts,
@@ -197,7 +198,7 @@ function managedCatalogueOutputLine(source) {
 	);
 	return start + expected.length - 1;
 }
-const managedBuilderSource = fs.readFileSync(path.join(BUILD_DIR, MANAGED_BUILDER), 'utf8');
+const managedBuilderSource = readSpelled(path.join(BUILD_DIR, MANAGED_BUILDER));
 const managedOutputLine = managedCatalogueOutputLine(managedBuilderSource);
 for (const owner of [MANAGED_OWNER, CATALOGUE_OWNER]) {
 	assert.ok(
@@ -351,7 +352,7 @@ const seen = new Set();
 
 for (const name of scripts) {
 	const abs = path.join(BUILD_DIR, name);
-	const lines = fs.readFileSync(abs, 'utf8').split(/\r?\n/);
+	const lines = readSpelled(abs).split(/\r?\n/);
 
 	lines.forEach((line, i) => {
 		const t = line.trimStart();
@@ -526,7 +527,7 @@ for (const glob of RUNTIME_HOLDERS) {
 		);
 	const matcher = holderMatcher(repoPaths.expand(glob));
 	for (const holder of trackedList.filter((f) => matcher.test(f))) {
-		const text = fs.readFileSync(path.join(ROOT, holder), 'utf8');
+		const text = readSpelled(path.join(ROOT, holder));
 		holderPaths += (text.match(new RegExp(escapeRegExp(sharedRel), 'g')) || []).length;
 		for (const missing of missingSharedPaths(text, tracked))
 			errors.push(

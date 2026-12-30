@@ -25,6 +25,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const YAML = require('yaml');
@@ -93,7 +94,7 @@ const texts = Object.fromEntries(
 	fs
 		.readdirSync(WORKFLOWS)
 		.filter((name) => name.endsWith('.yml'))
-		.map((name) => [name, fs.readFileSync(path.join(WORKFLOWS, name), 'utf8')])
+		.map((name) => [name, readSpelled(path.join(WORKFLOWS, name))])
 );
 assert.ok(Object.keys(texts).includes('ci-macos.yml'), 'the macOS workflow is scanned');
 assert.deepEqual(swiftCaches(texts), EXPECTED, 'only the Intel XCTest cell caches a Swift build');

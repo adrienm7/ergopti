@@ -80,9 +80,11 @@ require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const BOUND = { timeout: require('./lib/hang-bound.cjs').HANG_BOUND_MS };
 const pipeline = require('./ci-full-default.cjs');
+const { asRun } = require('../ci/runner/paths-env.cjs');
 const START = require('./fixtures/lane-start-conditions.cjs');
 const laneNeeds = require('./lib/ci-lane-needs.cjs');
 const { canRunSymlinkCase } = require('./lib/host-capabilities.cjs');
+const { SHELL_LOADER, readSpelled } = require('./lib/spelled-paths.cjs');
 const {
 	COMMON_DISPATCH,
 	INTEGRATION_DISPATCH,
@@ -2243,9 +2245,7 @@ for (const [what, from, to] of [
 const contract = attempt(() => {
 	const run = pipeline.runOf(pipeline.step(plan, 'Load the Linux release artifact contract'));
 	if (run.join('\n') !== `bash ${LINUX_BUNDLE_SCRIPT} >> "$GITHUB_OUTPUT"`) return [];
-	return require('node:fs')
-		.readFileSync(require('node:path').join(pipeline.ROOT, LINUX_BUNDLE_SCRIPT), 'utf8')
-		.split('\n');
+	return readSpelled(require('node:path').join(pipeline.ROOT, LINUX_BUNDLE_SCRIPT)).split('\n');
 });
 if (contract !== null) {
 	const at = (pattern) => contract.findIndex((line) => pattern.test(line.trim()));
@@ -4622,7 +4622,7 @@ function permissionProblems(files) {
 // Include it here even though it is not called by the release workflow.
 const benchmarkWorkflow = {
 	rel: '.github/workflows/bench.yml',
-	text: fs.readFileSync(path.resolve(__dirname, '../../.github/workflows/bench.yml'), 'utf8')
+	text: readSpelled(path.resolve(__dirname, '../../.github/workflows/bench.yml'))
 };
 errors.push(
 	...topJobProblems(pipeline.files()),
@@ -4634,7 +4634,7 @@ errors.push(
 // patch set is anchored to, and covers every C++ test the shared lane cannot compile.
 {
 	const root = path.resolve(__dirname, '../..');
-	const read = (rel) => fs.readFileSync(path.join(root, rel), 'utf8');
+	const read = (rel) => readSpelled(path.join(root, rel));
 	const rel = '.github/workflows/remap-runtime-build.yml';
 	const text = read(rel);
 	errors.push(...permissionProblems([{ rel, text }]));
@@ -5217,10 +5217,7 @@ errors.push(...windowsReceivingProblems(pipeline.files()));
 		);
 	// Every audited scenario keeps at least one case in the runner's census, and
 	// the census selects nothing else.
-	const census = fs.readFileSync(
-		path.join(__dirname, '..', '..', WINDOWS_RECEIVING_RUNNER),
-		'utf8'
-	);
+	const census = readSpelled(path.join(__dirname, '..', '..', WINDOWS_RECEIVING_RUNNER));
 	const block = census.match(/\$ExpectedNames = @\(\n([\s\S]*?)\n\)/);
 	const names = block ? [...block[1].matchAll(/^ {4}'(.+)',?$/gm)].map((match) => match[1]) : [];
 	if (names.length === 0)
@@ -6415,17 +6412,16 @@ if (cancellationFor('true', { ref: 'refs/heads/dev', event_name: 'push' }) === f
 // The screen reader walks take over an hour and used more machine time than any
 // other workflow beside every push (2026-12-24): a complete run makes them, whole.
 {
-	const readers = YAML.parse(
-		fs.readFileSync(repoPaths.abs('github.workflows', 'accessibility.yml'), 'utf8'),
-		{ uniqueKeys: true }
-	);
+	const readers = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'accessibility.yml')), {
+		uniqueKeys: true
+	});
 	if (Object.keys(readers.on).join() !== 'workflow_call,workflow_dispatch')
 		errors.push('a screen reader walk must start from a complete run or by hand only');
 	for (const id of ['dry', 'nvda', 'voiceover', 'orca'])
 		if (!readers.jobs[id] || readers.jobs[id].if !== undefined)
 			errors.push(`the ${id} screen reader walk must run in every complete run`);
 	const complete = YAML.parse(
-		fs.readFileSync(repoPaths.abs('github.workflows', 'ci-complete.yml'), 'utf8')
+		readSpelled(repoPaths.abs('github.workflows', 'ci-complete.yml'))
 	).jobs;
 	if (
 		complete.readers?.uses !== `./${repoPaths.rel('github.workflows', 'accessibility.yml')}` ||
@@ -7368,16 +7364,10 @@ const distroSuiteCommand = (row) =>
 	'bash "$GITHUB_WORKSPACE/tools/test/run-linux-distro-unit.sh" "' + row.distro + '" ' + row.suite;
 const DISTRO_UNIT_COMMAND = distroSuiteCommand(DISTRO_SUITE_ROWS[0]);
 const DISTRO_INTEGRATION_COMMAND = distroSuiteCommand(DISTRO_SUITE_ROWS[1]);
-const DISTRO_UNIT_HELPER = fs.readFileSync(
-	path.join(__dirname, 'prepare-linux-distro-unit.sh'),
-	'utf8'
-);
-const DISTRO_UNIT_RUNNER = fs.readFileSync(
-	path.join(__dirname, 'run-linux-distro-unit.sh'),
-	'utf8'
-);
+const DISTRO_UNIT_HELPER = readSpelled(path.join(__dirname, 'prepare-linux-distro-unit.sh'));
+const DISTRO_UNIT_RUNNER = readSpelled(path.join(__dirname, 'run-linux-distro-unit.sh'));
 const DISTRO_DIAGNOSTIC_PATH = path.join(__dirname, 'linux_distro_suite_diagnostic.py');
-const DISTRO_DIAGNOSTIC = fs.readFileSync(DISTRO_DIAGNOSTIC_PATH, 'utf8');
+const DISTRO_DIAGNOSTIC = readSpelled(DISTRO_DIAGNOSTIC_PATH);
 // The reviewed diagnostic bytes. Its behavior is executed below against
 // handwritten logs; any edit must be reviewed against those controls.
 const DISTRO_DIAGNOSTIC_SHA256 = '5c4e19319333c99646443578a8f413193766eaf1f2958dbf08229099727e59b3';
@@ -7515,7 +7505,9 @@ function distroUnitProblems(
 	) {
 		problems.push('the distribution suite diagnostic must keep its reviewed bytes');
 	}
-	const runnerCode = runner.split('\n').filter((line) => line.trim() !== '' && !/^\s*#/.test(line));
+	const runnerCode = runner
+		.split('\n')
+		.filter((line) => line.trim() !== '' && !/^\s*#/.test(line) && !SHELL_LOADER.test(line));
 	if (JSON.stringify(runnerCode) !== JSON.stringify(DISTRO_UNIT_RUNNER_CODE)) {
 		problems.push(
 			'the distro runner must start the authored image and preparation with a read-only checkout'
@@ -8253,11 +8245,20 @@ try {
 		assert.equal(refusal.status, 1, 'the genuine helper refuses suite ' + args[2]);
 		assert.match(refusal.stderr, /Unsupported distribution suite\.|suite is required/);
 	}
+	// Neither node nor docker is on this PATH; dirname finds the table of paths.
+	const onlyDirname = fs.mkdtempSync(
+		path.join(require('node:os').tmpdir(), 'ergopti-only-dirname-')
+	);
+	fs.symlinkSync(
+		spawnSync(distroControlBash, ['-c', 'command -v dirname'], { encoding: 'utf8' }).stdout.trim(),
+		path.join(onlyDirname, 'dirname')
+	);
 	const runnerRefusal = spawnSync(
 		distroControlBash,
 		[path.join(__dirname, 'run-linux-distro-unit.sh').replaceAll('\\', '/'), 'debian', 'e2e'],
-		{ encoding: 'utf8', ...BOUND, env: { ...process.env, PATH: '/nonexistent' } }
+		{ encoding: 'utf8', ...BOUND, env: { ...process.env, PATH: onlyDirname } }
 	);
+	fs.rmSync(onlyDirname, { recursive: true });
 	assert.equal(
 		runnerRefusal.status,
 		64,
@@ -8909,9 +8910,8 @@ function linuxSimultaneousEnrollmentProblems(source) {
 	return [];
 }
 
-const linuxSimultaneousHarness = fs.readFileSync(
-	path.resolve(__dirname, '../..', LINUX_SIMULTANEOUS_HARNESS),
-	'utf8'
+const linuxSimultaneousHarness = readSpelled(
+	path.resolve(__dirname, '../..', LINUX_SIMULTANEOUS_HARNESS)
 );
 errors.push(...linuxSimultaneousEnrollmentProblems(linuxSimultaneousHarness));
 const linuxSimultaneousBlock = LINUX_SIMULTANEOUS_ENVELOPE.slice(6, -4).join('\n');
@@ -8990,9 +8990,8 @@ assert.equal(
 	fs.readFileSync(path.join(siteRoot, 'apps/site/src/web/static/CNAME'), 'utf8'),
 	'ergopti.fr\n'
 );
-const siteWorkflow = fs.readFileSync(
-	path.join(siteRoot, '.github/workflows/deploy-site.yml'),
-	'utf8'
+const siteWorkflow = asRun(
+	fs.readFileSync(path.join(siteRoot, '.github/workflows/deploy-site.yml'), 'utf8')
 );
 assert.deepEqual(
 	siteDeploymentProblems(siteWorkflow),

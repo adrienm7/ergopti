@@ -4,6 +4,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
@@ -80,6 +81,7 @@ for (const mode of [
 						if (mode === 'generator-write') throw new Error('original generator failure');
 					}
 				};
+			if (name === '#paths' || name.endsWith('/repo-paths.cjs')) return repoPaths;
 			throw new Error(`Unexpected boundary: ${name}`);
 		}
 	};

@@ -12,6 +12,7 @@
 'use strict';
 
 const assert = require('assert');
+const { PATH_READERS } = require('./lib/planted-paths.cjs');
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
 const fs = require('fs');
 const path = require('path');
@@ -482,6 +483,7 @@ function snapshotReceiptCustody(existing, mutation) {
 	let removals = 0;
 	const isLegacy = (name) => name.endsWith('test_results.txt');
 	const context = vm.createContext({
+		...PATH_READERS,
 		assert,
 		path,
 		HANG_BOUND_MS,

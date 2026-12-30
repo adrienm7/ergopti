@@ -4,6 +4,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
+const { PATH_READERS } = require('./lib/planted-paths.cjs');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -394,6 +396,7 @@ async function observe(source, root, scenario) {
 				// The one folder declaration the startup smoke names its logs folder from.
 				if (name === './lib/app-dirs.cjs') return AppDirs;
 				if (name === './lib/hang-bound.cjs') return HangBound;
+				if (name === '#paths' || name.endsWith('/repo-paths.cjs')) return repoPaths;
 				assert.ok(['fs', 'path', 'node:crypto'].includes(name), 'unexpected dependency: ' + name);
 				return require(name);
 			}
@@ -647,6 +650,7 @@ function checkObserverStageRetention(root = ROOT) {
 				errors = [];
 			let launches = 0;
 			const context = vm.createContext({
+				...PATH_READERS,
 				root,
 				probe: retained,
 				path,

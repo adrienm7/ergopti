@@ -4,6 +4,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const repoPaths = require('../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
@@ -67,6 +68,7 @@ function run(failure, options = {}) {
 					if (name === 'path') return path;
 					if (name === 'node:os') return { ...os, tmpdir: () => temporaryRoot };
 					if (name === 'node:perf_hooks') return { performance: { now: () => (clock += 7.25) } };
+					if (name === '#paths' || name.endsWith('/repo-paths.cjs')) return repoPaths;
 					assert.equal(name, 'node:fs');
 					return {
 						...fs,

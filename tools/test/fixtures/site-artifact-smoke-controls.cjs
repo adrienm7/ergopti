@@ -4,6 +4,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { PATH_READERS } = require('../lib/planted-paths.cjs');
 const path = require('node:path');
 const smoke = require('../browser/site-artifact-smoke.playwright.cjs');
 
@@ -532,6 +533,7 @@ async function run() {
 					canonical: (value) => value
 				};
 				const entry = new Function(
+					...Object.keys(PATH_READERS),
 					'assert',
 					'path',
 					'fs',
@@ -542,6 +544,7 @@ async function run() {
 					'process',
 					body + '\nreturn main;'
 				)(
+					...Object.values(PATH_READERS),
 					assert,
 					path,
 					filePort,

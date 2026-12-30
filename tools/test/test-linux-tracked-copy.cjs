@@ -7,16 +7,18 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-tracked-copy-'));
-const subject = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-driver.sh'), 'utf8');
+const subject = readSpelled(path.join(ROOT, 'tools/build/build-linux-driver.sh'));
 const start = subject.indexOf('copy_tree() {');
 const end = subject.indexOf('\nLINUX_SRC=', start);
 assert.ok(start >= 0 && end > start, 'the real copy entry point must exist');
@@ -36,6 +38,7 @@ try {
 			const sentinel = path.join(checkout, 'keep');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
+			plantPaths(checkout);
 			fs.writeFileSync(sentinel, 'user data\n');
 			const result = spawnSync('/bin/bash', [builder, '--skip-smoke'], {
 				encoding: 'utf8',
@@ -63,7 +66,7 @@ try {
 				'build-proxy-relay.sh',
 				'write_build_stamp.sh'
 			]) {
-				const lines = fs.readFileSync(path.join(ROOT, 'tools/build', filename), 'utf8').split('\n');
+				const lines = readSpelled(path.join(ROOT, 'tools/build', filename)).split('\n');
 				const position = lines.findIndex((line) => line.startsWith('SCRIPT_DIR='));
 				assert.ok(position >= 0, `${filename} has a script root`);
 				const rootLine = lines[position + 1];
@@ -87,6 +90,7 @@ try {
 			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
+			plantPaths(checkout);
 			const target =
 				kind === 'checkout'
 					? checkout
@@ -114,6 +118,7 @@ try {
 			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
+			plantPaths(checkout);
 			fs.mkdirSync(sibling);
 			const initialized = spawnSync('git', ['init', '--quiet', sibling], { encoding: 'utf8' });
 			assert.equal(initialized.status, 0, initialized.stderr);
@@ -138,6 +143,7 @@ try {
 			const bin = path.join(parent, 'bin');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
+			plantPaths(checkout);
 			fs.mkdirSync(target, { recursive: true });
 			if (markerKind === 'directory') fs.mkdirSync(path.join(sibling, '.git'));
 			else fs.writeFileSync(path.join(sibling, '.git'), 'gitdir: elsewhere\n');
@@ -159,6 +165,7 @@ try {
 			const builder = path.join(checkout, 'tools/build/build-linux-driver.sh');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
+			plantPaths(checkout);
 			const sibling = path.join(parent, 'other-checkout');
 			if (kind === 'other-checkout' || kind === 'other-alias') {
 				fs.mkdirSync(sibling);
@@ -188,6 +195,7 @@ try {
 			const target = path.join(checkout, 'build/linux');
 			fs.mkdirSync(path.dirname(builder), { recursive: true });
 			fs.writeFileSync(builder, subject);
+			plantPaths(checkout);
 			const result = spawnSync('/bin/bash', [builder, '--skip-smoke'], {
 				encoding: 'utf8',
 				timeout: HANG_BOUND_MS,

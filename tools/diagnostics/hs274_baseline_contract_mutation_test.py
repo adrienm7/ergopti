@@ -13,7 +13,7 @@ from unittest import mock
 
 DIAGNOSTICS = Path(__file__).resolve().parent
 sys.path.insert(0, str(DIAGNOSTICS.parent / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated projection)
+from repo_paths import MANIFEST_REL, rel  # noqa: E402  (the generated projection)
 
 SPEC = importlib.util.spec_from_file_location(
     "hs274_baseline_contract", DIAGNOSTICS / "hs274_baseline_contract.py"
@@ -32,6 +32,7 @@ def tree(root, consumer, producer):
             f'integer(descriptor["version"], "baseline version", {producer}, {producer})\n'
         ),
     }
+    files[MANIFEST_REL] = "{}"
     for name, text in files.items():
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)

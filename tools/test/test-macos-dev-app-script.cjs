@@ -17,6 +17,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -62,6 +63,7 @@ function fixture(name) {
 		fs.mkdirSync(path.dirname(path.join(clone, relative)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, relative), path.join(clone, relative));
 	}
+	plantPaths(clone);
 	fs.mkdirSync(path.join(clone, 'apps/ergoptia/src/macos'), { recursive: true });
 	fs.writeFileSync(path.join(clone, 'apps/ergoptia/src/macos/init.lua'), '-- driver\n');
 	fs.mkdirSync(path.join(clone, 'tools/build'), { recursive: true });

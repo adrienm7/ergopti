@@ -59,6 +59,7 @@ vm.runInNewContext(
 			if (name === 'node:child_process') return { spawn: forbidChild, execFileSync: forbidChild };
 			if (path.resolve(helperDirectory, name) === validatorFile) return validatorModule.exports;
 			if (name === './windows-key-combination-cohort-inputs.json') return JSON.parse(inputBytes);
+			if (name === '#paths' || name.endsWith('/repo-paths.cjs')) return repoPaths;
 			assert.ok(
 				['node:fs', 'node:path', 'node:crypto'].includes(name),
 				'closed helper dependencies'

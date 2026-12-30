@@ -1,13 +1,13 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2109,
-		"total": 9233,
-		"slash": 7470,
+		"files": 2108,
+		"total": 9225,
+		"slash": 7468,
 		"rooted": 413,
-		"hop": 871,
-		"piecewise": 441,
-		"backslash": 38
+		"hop": 869,
+		"piecewise": 440,
+		"backslash": 35
 	},
 	"files": {
 		".gitattributes": {
@@ -3398,7 +3398,6 @@
 			"rooted": 1
 		},
 		"tools/diagnostics/hs274_baseline_contract.py": {
-			"hop": 1,
 			"slash": 4
 		},
 		"tools/diagnostics/hs274_journal_append_test.py": {
@@ -4375,11 +4374,6 @@
 		},
 		"tools/test/run-linux-http-stream-receipts.cjs": {
 			"slash": 1
-		},
-		"tools/test/run-linux-lua.cjs": {
-			"hop": 1,
-			"piecewise": 1,
-			"slash": 2
 		},
 		"tools/test/run-linux-managed-http-native.cjs": {
 			"slash": 6
@@ -6951,14 +6945,12 @@
 			"slash": 2
 		},
 		"tools/test/test-windows-dev-script.cjs": {
-			"backslash": 1,
 			"slash": 6
 		},
 		"tools/test/test-windows-diagnostic-progress-reader.cjs": {
 			"hop": 1
 		},
 		"tools/test/test-windows-exe-av-surface.cjs": {
-			"backslash": 1,
 			"slash": 24
 		},
 		"tools/test/test-windows-exe-version-info.cjs": {
@@ -7010,7 +7002,6 @@
 			"slash": 6
 		},
 		"tools/test/test-windows-native-desktop.cjs": {
-			"backslash": 1,
 			"slash": 7
 		},
 		"tools/test/test-windows-native-hook-front.cjs": {

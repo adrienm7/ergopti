@@ -31,6 +31,7 @@ const { spawnSync } = require('node:child_process');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { rel } = require('#paths');
 const pipeline = require('./ci-pipeline.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CHECKER = path.join(ROOT, 'tools', 'build', 'check_layout_extension_payload.py');
@@ -153,7 +154,7 @@ check('a source registry that binds no hotstring file is refused', () => {
 });
 
 check('the macOS build verifies the registry it packages, right after copying it', () => {
-	const script = fs.readFileSync(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'), 'utf8');
+	const script = readSpelled(path.join(ROOT, 'tools', 'build', 'build_macos_app.sh'));
 	const fn = /^verify_layout_extension_payload\(\) \{\n[\s\S]*?\n\}\n/m.exec(script);
 	assert.ok(fn, 'build_macos_app.sh defines no verify_layout_extension_payload()');
 	assert.match(fn[0], /check_layout_extension_payload\.py"/);
@@ -167,10 +168,7 @@ check('the macOS build verifies the registry it packages, right after copying it
 });
 
 check('the Linux build verifies its packaged registry before the missing-file verdict', () => {
-	const script = fs.readFileSync(
-		path.join(ROOT, 'tools', 'build', 'build-linux-driver.sh'),
-		'utf8'
-	);
+	const script = readSpelled(path.join(ROOT, 'tools', 'build', 'build-linux-driver.sh'));
 	const call = script.indexOf('if ! python3 "${SCRIPT_DIR}/check_layout_extension_payload.py"');
 	const verdict = script.indexOf('if [ $MISSING -gt 0 ]; then');
 	assert.ok(call > 0 && verdict > call, 'the check must run before the MISSING verdict');
@@ -299,7 +297,7 @@ check('every builder leaves the download-only layouts out', () => {
 		encoding: 'utf8'
 	});
 	assert.deepEqual(listed.stdout.trim().split(/\s+/), DOWNLOAD_ONLY);
-	const builder = (name) => fs.readFileSync(path.join(path.dirname(CHECKER), name), 'utf8');
+	const builder = (name) => readSpelled(path.join(path.dirname(CHECKER), name));
 	// The macOS app and the Linux tree every Linux package is made from read the list.
 	for (const name of ['build_macos_app.sh', 'build-linux-driver.sh']) {
 		const script = builder(name);

@@ -2112,7 +2112,7 @@ for (const [from, to] of [
 		const Module = require('node:module');
 		const originalLoad = Module._load;
 		Module._load = function(request, parent, isMain) {
-			if (!Module.isBuiltin(request) && !request.startsWith('.') && !require('node:path').isAbsolute(request))
+			if (!Module.isBuiltin(request) && !/^[.#]/.test(request) && !require('node:path').isAbsolute(request))
 				throw new Error('Third-party modules are unavailable in the native launch job');
 			return originalLoad.call(this, request, parent, isMain);
 		};

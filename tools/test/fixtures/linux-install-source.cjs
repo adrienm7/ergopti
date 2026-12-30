@@ -4,6 +4,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { asRun } = require('../../ci/runner/paths-env.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const yaml = require('yaml');
@@ -11,7 +12,8 @@ const pipeline = require('../ci-pipeline.cjs');
 const { loadPlan } = require('../../ci/scope/linux-install-matrix.cjs');
 
 /** Require one genuine producer/consumer before exposing any canonical metadata row. */
-function admit(source, plan) {
+function admit(text, plan) {
+	const source = asRun(text);
 	const document = yaml.parseDocument(source, { uniqueKeys: true });
 	assert.deepEqual(document.errors, [], 'Linux install source must have unique valid YAML keys');
 	const workflow = document.toJS();

@@ -26,6 +26,7 @@ const os = require('os');
 const { spawnSync } = require('child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { readSpelled, spelled } = require('./lib/spelled-paths.cjs');
 // The app's shared Lua tree and Linux driver, from manifest/paths.json.
 const SHARED_DIR = repoPaths.abs('ergoptia.shared');
 const { findRuntime, run: runLinux } = require('./run-linux-lua.cjs');
@@ -2128,9 +2129,8 @@ for (const [id, buildPackages] of [
 		assert.ok(words.includes(pkg), `${id} lacks source-build prerequisite ${pkg}`);
 	assert.ok(!words.includes('luajit'), `${id} preparation hides a missing runtime dependency`);
 }
-const firstInstallFixture = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/linux/tests/distro/e2e_install.sh'),
-	'utf8'
+const firstInstallFixture = readSpelled(
+	path.join(ROOT, 'apps/ergoptia/src/linux/tests/distro/e2e_install.sh')
 );
 assert.match(firstInstallFixture, /^mkdir -p "\$\{E2E_HOME\}\/ergopti\/tools\/build"$/m);
 assert.match(
@@ -2145,15 +2145,12 @@ assert.ok(
 // install/xkb_helpers.sh and fails without them; the first-install harness
 // copies only part of the checkout, so it must copy each folder that script
 // reads (a missing copy failed every distribution's first installation).
-const xkbHelpers = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/linux/install/xkb_helpers.sh'),
-	'utf8'
-);
+const xkbHelpers = readSpelled(path.join(ROOT, 'apps/ergoptia/src/linux/install/xkb_helpers.sh'));
 // xkb_helpers.sh reads those folders from the checkout's generated paths.env,
 // so the harness copies it too, and each folder: the installer's lies inside
 // the folder of the drivers it copies whole.
 assert.ok(
-	firstInstallFixture.includes('cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env"'),
+	firstInstallFixture.includes(spelled('cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env"')),
 	'the first-install harness does not copy the paths.env xkb_helpers.sh reads'
 );
 for (const variable of [
@@ -2167,7 +2164,7 @@ for (const variable of [
 	);
 for (const variable of ['P_ERGOPTI_LINUX', 'P_ERGOPTI_LINUX_XKB_GENERATION'])
 	assert.ok(
-		firstInstallFixture.includes(`cp -r "\${SRC}/\${${variable}}"`),
+		firstInstallFixture.includes(spelled(`cp -r "\${SRC}/\${${variable}}"`)),
 		`the first-install harness does not copy \${${variable}}, which install.sh requires`
 	);
 assert.ok(
@@ -3170,9 +3167,8 @@ assert.deepStrictEqual(distroIntegrationEvidenceProblems(integrationLinux), []);
 // The unit matrix: one row per group of the Lua runner, the same names in the
 // same order, then one row per archive distribution of the authored install
 // map, every row run to the end, and the verdict expecting each row.
-const MODULE_GROUPS_SOURCE = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/linux/tests/support/module_groups.lua'),
-	'utf8'
+const MODULE_GROUPS_SOURCE = readSpelled(
+	path.join(ROOT, 'apps/ergoptia/src/linux/tests/support/module_groups.lua')
 );
 const INSTALL_MAP = JSON.parse(
 	fs.readFileSync(path.join(ROOT, '.github/linux-install-matrix.json'), 'utf8')

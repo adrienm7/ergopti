@@ -55,6 +55,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const payload = require('../build/macos-bundle-payload.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
@@ -62,7 +63,7 @@ const { isContributorTable } = require('./lib/contributor-tables.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const BUILD_REL = 'tools/build/build_macos_app.sh';
-const BUILD = fs.readFileSync(path.join(ROOT, BUILD_REL), 'utf8');
+const BUILD = readSpelled(path.join(ROOT, BUILD_REL));
 
 // Static-root-relative roots the runtime resolves literals against
 const DRIVER_ROOT = 'ergoptia/src/macos';
@@ -934,9 +935,9 @@ errors.push(...buildScriptProblems(BUILD, manifest.external));
 // for, must still run that validation, or a bad pin first fails on a new
 // user's onboarding.
 const e2eJob =
-	(fs
-		.readFileSync(path.join(ROOT, '.github/workflows/ci-macos.yml'), 'utf8')
-		.match(/^ {2}e2e-hs:\n[\s\S]*?(?=^ {2}[a-z][a-z-]*:\n|(?![\s\S]))/m) || [])[0] || '';
+	(readSpelled(path.join(ROOT, '.github/workflows/ci-macos.yml')).match(
+		/^ {2}e2e-hs:\n[\s\S]*?(?=^ {2}[a-z][a-z-]*:\n|(?![\s\S]))/m
+	) || [])[0] || '';
 check(
 	/^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s tools\/build -p 'karabiner_manifest_test\.py'$/m.test(
 		e2eJob
@@ -1190,7 +1191,7 @@ try {
 
 	const read = (target) =>
 		target.startsWith('repo:')
-			? fs.readFileSync(path.join(ROOT, target.slice('repo:'.length)), 'utf8')
+			? readSpelled(path.join(ROOT, target.slice('repo:'.length)))
 			: fs.readFileSync(path.join(staticRoot, target), 'utf8');
 	// Outputs below Contents/Resources rather than the static root hold no
 	// static-root reference.
@@ -1282,10 +1283,7 @@ try {
 		read: (target) =>
 			target.startsWith('repo:')
 				? read(target)
-				: fs.readFileSync(
-						path.join(ROOT, leaked.files.find((file) => file.target === target).source),
-						'utf8'
-					)
+				: readSpelled(path.join(ROOT, leaked.files.find((file) => file.target === target).source))
 	}).problems;
 	check(
 		leakedFound.some((problem) => problem.includes('excluded group tests')),
@@ -1309,9 +1307,8 @@ try {
 // refuses a built bundle that lacks it (installed-source-module-2026-11-26).
 const MODULE_LUA = 'apps/ergoptia/src/macos/layouts/adapters/installed_physical_source.lua';
 const moduleRelative =
-	(fs
-		.readFileSync(path.join(ROOT, MODULE_LUA), 'utf8')
-		.match(/^M\.MODULE_RELATIVE = "([^"\n]+)"$/m) || [])[1] || '';
+	(readSpelled(path.join(ROOT, MODULE_LUA)).match(/^M\.MODULE_RELATIVE = "([^"\n]+)"$/m) ||
+		[])[1] || '';
 check(moduleRelative !== '', `${MODULE_LUA}: MODULE_RELATIVE not found`);
 const STATIC_PREFIX = '/Contents/Resources/apps/';
 const moduleExternal = manifest.external.find(
@@ -1410,7 +1407,7 @@ try {
 	);
 	const guardCall =
 		'tools/build/macos-bundle-payload.cjs" require-externals "$REPO_ROOT" "$APP_PATH"';
-	const builder = fs.readFileSync(path.join(ROOT, 'tools/build/build_macos_app.sh'), 'utf8');
+	const builder = readSpelled(path.join(ROOT, 'tools/build/build_macos_app.sh'));
 	const archiveCall = builder.indexOf(
 		'tools/build/macos-release-archives.cjs" "$APP_PATH" "$BUILD_DIR"'
 	);
@@ -1422,10 +1419,7 @@ try {
 	);
 	// The receipt step lives in the shared macOS build action, which
 	// ci-macos.yml's package-macos and prerelease-fast.yml both run.
-	const workflow = fs.readFileSync(
-		path.join(ROOT, '.github/actions/build-macos/action.yml'),
-		'utf8'
-	);
+	const workflow = readSpelled(path.join(ROOT, '.github/actions/build-macos/action.yml'));
 	const receiptGuard =
 		'node tools/build/macos-bundle-payload.cjs require-externals "$PWD" "$PWD/build/macos/Ergoptia.app"\n' +
 		'        node tools/build/macos-release-archives.cjs --ci-receipt';

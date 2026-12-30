@@ -38,6 +38,7 @@ const path = require('node:path');
 const { costRatio } = require('./lib/cost-ratio.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { TREES_REL } = require('../lib/paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const P = `${TREES_REL}/`;
 // Synthetic paths, so the test holds before and after phase 2.
@@ -849,7 +850,7 @@ function run() {
 		// Once applied (the proof branch), the folder is gone and so is the
 		// text, or the file itself moved with it.
 		if (!fs.existsSync(path.join(repo, e.file))) continue;
-		const text = fs.readFileSync(path.join(repo, e.file), 'utf8');
+		const text = readSpelled(path.join(repo, e.file));
 		// An edit that appends to its own text (to starts with from) still
 		// holds from once applied: its to text is the proof it landed.
 		const landed = !text.includes(e.from) || (e.to.includes(e.from) && text.includes(e.to));
@@ -863,7 +864,7 @@ function run() {
 	// the prefixed request: both edits of its folder land, or the walk fails.
 	const resolverTest = 'tools/test/test-shared-root-resolvers.cjs';
 	if (fs.existsSync(path.join(repo, resolverTest))) {
-		const before = fs.readFileSync(path.join(repo, resolverTest), 'utf8');
+		const before = readSpelled(path.join(repo, resolverTest));
 		const after = Apply.rewriteText(
 			before,
 			Plan.scanFile(resolverTest, before, fullCtx),
@@ -885,7 +886,7 @@ function run() {
 	// The gate coverage test probes a contract under each tree verify-change
 	// holds binding on every driver: both edits of common/core land together.
 	const rewritten = (file) => {
-		const before = fs.readFileSync(path.join(repo, file), 'utf8');
+		const before = readSpelled(path.join(repo, file));
 		return Apply.rewriteText(before, Plan.scanFile(file, before, fullCtx), new Map(), file);
 	};
 	if (fs.existsSync(path.join(repo, P, 'common/core/config_schema'))) {
@@ -905,7 +906,7 @@ function run() {
 	const moved = new Map([...full].filter(([o, t]) => t && o !== t).map(([o, t]) => [P + o, P + t]));
 	for (const e of Edits.SYNTHETIC_PATHS) {
 		if (!fs.existsSync(path.join(repo, e.file))) continue;
-		const text = fs.readFileSync(path.join(repo, e.file), 'utf8');
+		const text = readSpelled(path.join(repo, e.file));
 		const out = Apply.rewriteText(text, Plan.scanFile(e.file, text, fullCtx), moved, e.file);
 		const coordinates = (t) => t.split('\n').filter((l) => /@[A-Za-z]?:?[/.\\]/.test(l));
 		assert.deepEqual(coordinates(out), coordinates(text), `${e.file}: ${e.why}`);

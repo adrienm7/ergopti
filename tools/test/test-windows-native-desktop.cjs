@@ -4,6 +4,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const repoPaths = require('../lib/repo-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -11,9 +12,10 @@ const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const { stripComments } = require('../lib/drivers/script-source.cjs');
 const { keptPath } = require('../lib/drivers/driver-tests.cjs');
+const { readSpelled, spelled } = require('./lib/spelled-paths.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const runner = fs.readFileSync(path.join(__dirname, 'run-windows-native-desktop.ps1'), 'utf8');
+const runner = readSpelled(path.join(__dirname, 'run-windows-native-desktop.ps1'));
 const expected = [
 	'Console capture: real hidden Edit reads remain stale (native-console-capture)',
 	'Console capture: public refresh exposes the real runtime (native-console-capture)',
@@ -32,7 +34,11 @@ const expected = [
 function checkRunner(source) {
 	source = source.replace(/^\s*#.*$/gm, '');
 	assert.match(source, /if \(Test-Path -LiteralPath \$evidence\) \{ throw/);
-	assert.match(source, /'apps\\ergoptia\\src\\windows\\tests\\run_native_desktop\.ahk'/);
+	assert.ok(
+		spelled(source)
+			.replaceAll('\\', '/')
+			.includes(`'${repoPaths.rel('ergoptia.windows', 'tests/run_native_desktop.ahk')}'`)
+	);
 	assert.match(source, /Start-Process -FilePath \$ahk/);
 	assert.match(source, /\$null = \$proc\.Handle/);
 	assert.match(source, /while \(-not \$proc\.HasExited\)/);
@@ -125,9 +131,8 @@ function checkNativeEntry(source) {
 	assert.match(code, /global _AHK_INTERACTIVE := true/);
 	assert.match(code, /^RunTests\(\)$/m);
 }
-const nativeEntry = fs.readFileSync(
-	path.join(root, 'apps/ergoptia/src/windows/tests/run_native_desktop.ahk'),
-	'utf8'
+const nativeEntry = readSpelled(
+	path.join(root, 'apps/ergoptia/src/windows/tests/run_native_desktop.ahk')
 );
 checkNativeEntry(nativeEntry);
 for (const [before, after] of [
@@ -150,7 +155,7 @@ for (const [before, after] of [
 	assert.throws(() => checkNativeEntry(changed));
 }
 assert.throws(() =>
-	checkRunner(runner.replace('tests\\run_native_desktop.ahk', 'tests\\run_all.ahk'))
+	checkRunner(runner.replace(/tests([\\/])run_native_desktop\.ahk/, 'tests$1run_all.ahk'))
 );
 
 checkRunner(runner);
@@ -190,7 +195,7 @@ const registrations = [
 	'unit/keyboard/engine/key_combinations/test_key_combinations.ahk'
 ].map((file) =>
 	stripComments(
-		fs.readFileSync(path.join(root, keptPath(`apps/ergoptia/src/windows/tests/${file}`)), 'utf8'),
+		readSpelled(path.join(root, keptPath(`apps/ergoptia/src/windows/tests/${file}`))),
 		'.ahk'
 	)
 );

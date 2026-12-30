@@ -8,6 +8,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const pipeline = require('./ci-pipeline.cjs');
 const browsers = require('../ci/runner/install-playwright.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const root = path.resolve(__dirname, '../..');
 // Each floor is the workflow's exact count of signed acquisitions, so dropping any
@@ -267,7 +268,7 @@ for (const [file, floor] of scopes) {
 	// acquisitions of the shared build actions count where they run.
 	const text = pipeline.files().some((entry) => entry.rel === rel)
 		? pipeline.file(rel)
-		: fs.readFileSync(path.join(root, rel), 'utf8');
+		: readSpelled(path.join(root, rel));
 	assert.deepEqual(problems(text, rel, floor), [], rel);
 	if (file === 'ci-linux.yml') {
 		const owned = pipeline
@@ -346,10 +347,10 @@ for (const [file, floor] of scopes) {
 
 // The archive cache directory has one owner, ubuntu_apt.py's DEB_CACHE: every
 // workflow path naming it must be that directory or one of its two halves.
-const cacheOwner = fs.readFileSync(path.join(root, 'tools/ci/runner/ubuntu_apt.py'), 'utf8');
+const cacheOwner = readSpelled(path.join(root, 'tools/ci/runner/ubuntu_apt.py'));
 const debCache = (cacheOwner.match(/^DEB_CACHE = Path\("([^"]+)"\)$/m) || [])[1];
 assert.ok(debCache, 'ubuntu_apt.py declares DEB_CACHE');
-const linuxWorkflow = fs.readFileSync(path.join(root, '.github/workflows/ci-linux.yml'), 'utf8');
+const linuxWorkflow = readSpelled(path.join(root, '.github/workflows/ci-linux.yml'));
 const cacheMentions = linuxWorkflow.match(/\/var\/cache\/ergopti-ubuntu-apt-debs[^\s"']*/g) || [];
 assert.ok(
 	cacheMentions.length >= 5,

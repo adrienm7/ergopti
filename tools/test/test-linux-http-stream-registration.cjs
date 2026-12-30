@@ -15,6 +15,7 @@ const { loadInventory } = require('./lib/js-feature-inventory.cjs');
 const { MANIFEST_DEPENDENCIES } = require('./lib/manifest-fixture.cjs');
 const { PLANNER_DEPENDENCIES, seedFeatureFolders } = require('./lib/planner-fixture.cjs');
 const LinuxE2E = require('./fixtures/linux-e2e-shards.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 /** Admit exactly one literal Node owner, retaining the declared command token. */
 function ownsCheck(inventory, file, command = 'node') {
 	const checks = inventory.checks.filter((check) => check.args.includes(file));
@@ -74,7 +75,7 @@ const SOURCES = [
 
 /** Verifies the actual declarations of one checkout without running its suites. */
 function validate(root) {
-	const read = (relative) => fs.readFileSync(path.join(root, relative), 'utf8');
+	const read = (relative) => readSpelled(path.join(root, relative));
 	const scripts = JSON.parse(read('package.json')).scripts;
 	assert.equal(scripts['test:linux:http-stream'], `node ./${NATIVE}`, 'native npm declaration');
 	assert.equal(

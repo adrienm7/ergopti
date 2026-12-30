@@ -20,6 +20,7 @@
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
 
 const assert = require('node:assert/strict');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -32,9 +33,7 @@ const { TREES_REL } = require('../lib/paths.cjs');
 
 const PLATFORM_GATE = 'tools/test/test-convention-p-platform-only.cjs';
 const DRIVER_ROOTS_LIB = 'tools/lib/drivers/driver-roots.cjs';
-const PATH_HELPERS = ['paths.cjs', 'repo-paths.cjs']
-	.map((name) => repoPaths.rel('tools.lib', name))
-	.concat(repoPaths.MANIFEST_REL);
+const PATH_HELPER = repoPaths.rel('tools.lib', 'paths.cjs');
 const KNOWN_DEBT_LIB = 'tools/test/lib/known-debt.cjs';
 const GIT_ISOLATION_LIB = require('../lib/repo-paths.cjs').rel(
 	'tools.test',
@@ -96,10 +95,8 @@ function verifyPlatformCandidate() {
 		fs.mkdirSync(path.dirname(path.join(fixture, DRIVER_ROOTS_LIB)), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, DRIVER_ROOTS_LIB), path.join(fixture, DRIVER_ROOTS_LIB));
 		// The library and the gate name the trees through the path helper and its manifest.
-		for (const file of PATH_HELPERS) {
-			fs.mkdirSync(path.dirname(path.join(fixture, file)), { recursive: true });
-			fs.copyFileSync(path.join(ROOT, file), path.join(fixture, file));
-		}
+		plantPaths(fixture);
+		fs.copyFileSync(path.join(ROOT, PATH_HELPER), path.join(fixture, PATH_HELPER));
 		// It names its admitted offenders through the known-debt reporter.
 		fs.mkdirSync(path.join(fixture, 'tools', 'test', 'lib'), { recursive: true });
 		fs.copyFileSync(path.join(ROOT, KNOWN_DEBT_LIB), path.join(fixture, KNOWN_DEBT_LIB));

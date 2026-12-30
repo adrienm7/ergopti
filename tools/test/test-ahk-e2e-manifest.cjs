@@ -8,6 +8,7 @@
 'use strict';
 
 const { HANG_BOUND_MS } = require('./lib/hang-bound.cjs');
+const { plantPaths } = require('./lib/planted-paths.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -102,6 +103,7 @@ try {
 		fs.mkdirSync(path.dirname(destination), { recursive: true });
 		fs.copyFileSync(path.join(repository, relative), destination);
 	}
+	plantPaths(isolatedRoot);
 	assert.equal(fs.existsSync(path.join(isolatedRoot, 'tools/ci')), false);
 	const isolatedValidator = path.join(isolatedRoot, 'tools/test/validate-ahk-e2e-manifest.cjs');
 	const isolated = createRequire(isolatedValidator)(isolatedValidator);

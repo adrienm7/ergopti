@@ -30,6 +30,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const os = require('os');
 const assert = require('node:assert/strict');
 const { spawnSync } = require('node:child_process');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const DEV = path.join(ROOT, 'tools', 'dev', 'ahk');
@@ -61,13 +62,11 @@ const DEAD = [
 
 // path.join segment form of the canonical override: 'ergoptia', 'windows', '.local_ahk_path'.
 const APP_FOLDER = path.basename(repoPaths.rel(repoPaths.APP_ID));
-const OVERRIDE_JOIN_RE = new RegExp(
-	String.raw`['"]${APP_FOLDER}['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]\s*,\s*['"]\.local_ahk_path['"]`
-);
+// The folders one by one, or the driver's folder as the paths manifest gives it.
+const DRIVER_FOLDERS = String.raw`(?:['"]${APP_FOLDER}['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]|['"]${repoPaths.rel('ergoptia.windows')}['"])`;
+const OVERRIDE_JOIN_RE = new RegExp(String.raw`${DRIVER_FOLDERS}\s*,\s*['"]\.local_ahk_path['"]`);
 // The entry file name comes from the shared identifiers (app.ahk), never typed again.
-const PUBLIC_JOIN_RE = new RegExp(
-	String.raw`['"]${APP_FOLDER}['"]\s*,\s*['"]src['"]\s*,\s*['"]windows['"]\s*,\s*app\.ahk\s*\)`
-);
+const PUBLIC_JOIN_RE = new RegExp(String.raw`${DRIVER_FOLDERS}\s*,\s*app\.ahk\s*\)`);
 const IDENTIFIERS_IMPORT_RE =
 	/const \{ app \} = createRequire\(import\.meta\.url\)\('\.\.\/\.\.\/lib\/product\/identifiers\.cjs'\);/;
 const identifiers = JSON.parse(
@@ -80,7 +79,7 @@ const identifiers = JSON.parse(
 const errors = [];
 
 function read(rel) {
-	return fs.readFileSync(path.join(DEV, rel), 'utf8');
+	return readSpelled(path.join(DEV, rel));
 }
 
 // 1. No dead path signature in any of the three tools.
@@ -113,7 +112,7 @@ if (
 }
 
 // 4. .gitignore must actually protect that override location.
-const gitignore = fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8');
+const gitignore = readSpelled(path.join(ROOT, '.gitignore'));
 if (!gitignore.split(/\r?\n/).some((l) => l.trim() === OVERRIDE_SLASH)) {
 	errors.push(
 		`.gitignore: must ignore "${OVERRIDE_SLASH}" so the private override pointer is never tracked.`

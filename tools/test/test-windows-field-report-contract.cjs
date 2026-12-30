@@ -28,6 +28,8 @@
 'use strict';
 
 const { today } = require('./lib/away-from-midnight.cjs');
+const { PATH_FILES } = require('./lib/planted-paths.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 // A hook's GIT_DIR / GIT_INDEX_FILE must not reach a fixture repository's git calls.
 require('./lib/isolated-git-env.cjs').isolateProcessGitEnv();
@@ -59,13 +61,13 @@ const FIELD_RUN_STEPS = 'apps/ergoptia/src/windows/diagnostics/data/field_run_st
 const BUNDLED_SAMPLE =
 	'apps/ergoptia/src/common/hotstrings/data/catalogue/french/autocorrection.toml';
 
-const source = fs.readFileSync(path.join(ROOT, SCRIPT), 'utf8');
+const source = readSpelled(path.join(ROOT, SCRIPT));
 const code = source
 	.split('\n')
 	.filter((line) => !/^\s*#/.test(line))
 	.join('\n');
 const names = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS), 'utf8')).field_report;
-const appDirs = fs.readFileSync(path.join(ROOT, APP_DIRS), 'utf8');
+const appDirs = readSpelled(path.join(ROOT, APP_DIRS));
 /** A report file wherever field-report-tidy.py sorted it (0_main, 1_logs, 2_digests, 3_system), else at the root. */
 function reportFile(folder, name) {
 	for (const sub of ['', '0_main', '1_logs', '2_digests', '3_system']) {
@@ -480,8 +482,7 @@ function fixture(name, start = 'dev') {
 	for (const relative of [
 		IDENTIFIERS,
 		APP_DIRS,
-		// The collector reads the folder name from the products manifest.
-		'manifest/products.json',
+		...PATH_FILES,
 		LOG_SCRUB,
 		REPORT_REDACT,
 		COLLISIONS,

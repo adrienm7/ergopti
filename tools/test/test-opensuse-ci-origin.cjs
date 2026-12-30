@@ -18,16 +18,17 @@ const fs = require('fs');
 const path = require('path');
 const pipeline = require('./ci-pipeline.cjs');
 const linuxInstall = require('./fixtures/linux-install-source.cjs');
+const { SHELL_LOADER, readSpelled } = require('./lib/spelled-paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 // The install lane admits its canonical map through the actual adjacent transport.
 // The separate layout workflow still owns its inline distribution matrix.
-const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/ci-linux.yml'), 'utf8');
+const workflow = readSpelled(path.join(ROOT, '.github/workflows/ci-linux.yml'));
 const { plan } = linuxInstall.read(ROOT, workflow);
 const sources = [
 	[
 		'.github/workflows/linux-layout.yml',
-		fs.readFileSync(path.join(ROOT, '.github/workflows/linux-layout.yml'), 'utf8')
+		readSpelled(path.join(ROOT, '.github/workflows/linux-layout.yml'))
 	]
 ];
 const originRewrite =
@@ -79,9 +80,8 @@ console.log('[OK] openSUSE CI package installs use the coherent download origin.
 const os = require('os');
 const { spawnSync } = require('child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
-const toolingHarness = fs.readFileSync(
-	path.join(ROOT, 'apps/ergoptia/src/linux/tests/distro/e2e_install.sh'),
-	'utf8'
+const toolingHarness = readSpelled(
+	path.join(ROOT, 'apps/ergoptia/src/linux/tests/distro/e2e_install.sh')
 );
 const userBoundary =
 	"# An ordinary user with passwordless sudo: the installer's documented audience.";
@@ -285,7 +285,7 @@ const copyPhase = toolingHarness.slice(
 	toolingHarness.indexOf(copyStart),
 	toolingHarness.indexOf(copyEnd)
 );
-const installer = fs.readFileSync(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh'), 'utf8');
+const installer = readSpelled(path.join(ROOT, 'apps/ergoptia/src/linux/install.sh'));
 const nativeGuardStart =
 	'NATIVE_OUTPUT_SOURCE="${SRC_DRIVER}/bin/libergopti_archive_publication.so"';
 const nativeGuardEnd = '\t_ensure_native_output_toolchain || exit 1';
@@ -299,12 +299,17 @@ const nativeGuard =
 	installer.slice(installer.indexOf(nativeGuardStart), installer.indexOf(nativeGuardEnd)) +
 	'fi\nprintf "%s\\n" "$NATIVE_OUTPUT_BUILD"\n';
 const helperRelative = 'tools/build/build-linux-native-output.sh';
-const helper = fs.readFileSync(path.join(ROOT, helperRelative), 'utf8');
+const helper = readSpelled(path.join(ROOT, helperRelative));
 assert(
 	helper.includes('for source_name in archive_publication.c archive_publication.h; do'),
 	'the standalone helper declares the real retained-backend sources'
 );
-assert.doesNotMatch(helper, /^\s*(?:source|\.)\s+/m, 'the helper has no shell library dependency');
+// The generated table of paths holds assignments only, and the harness carries it.
+assert.doesNotMatch(
+	helper.replace(SHELL_LOADER, ''),
+	/^\s*(?:source|\.)\s+/m,
+	'the helper has no shell library dependency'
+);
 assert.doesNotMatch(
 	helper,
 	/^\s*(?:bash|sh|node|python(?:3)?|perl)\s+/m,
