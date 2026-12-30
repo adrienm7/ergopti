@@ -69,7 +69,10 @@ function checkLuaHost({ name, source, title, absent }) {
 		sourceFingerprint(pin, source),
 		'the committed executable was built from the committed host source: rebuild it'
 	);
-	assert.equal(identity.license_sha256, sha256(path.join(repoPaths.REPO_ROOT, pin.license_file)));
+	assert.equal(
+		identity.license_sha256,
+		sha256(path.join(repoPaths.REPO_ROOT, repoPaths.expandData(pin.license_file)))
+	);
 	assert.equal(identity.exe_sha256, sha256(exe), 'the identity names the committed executable');
 	assert.deepEqual(identity.imports, ['kernel32.dll'], 'a static-runtime, kernel32-only closure');
 	for (const file of files) assert(required.has(file), `the bundle requires ${file}`);

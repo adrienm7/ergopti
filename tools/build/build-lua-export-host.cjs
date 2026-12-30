@@ -31,6 +31,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { REPO_ROOT, shared } = require('../lib/paths.cjs');
+const { expandData } = require('../lib/repo-paths.cjs');
 
 const NATIVE = path.join(
 	REPO_ROOT,
@@ -141,7 +142,9 @@ function main() {
 	fs.mkdirSync(path.join(out, 'objects'), { recursive: true });
 	run('tar', ['-xzf', archive, '-C', out]);
 	const src = path.join(out, pin.archive_root, 'src');
-	const license = fs.readFileSync(path.join(REPO_ROOT, pin.license_file), 'utf8').trimEnd();
+	const license = fs
+		.readFileSync(path.join(REPO_ROOT, expandData(pin.license_file)), 'utf8')
+		.trimEnd();
 	if (!noticeMatches(fs.readFileSync(path.join(src, 'lua.h'), 'utf8'), license))
 		fail('the archive lua.h does not carry the committed licence notice');
 

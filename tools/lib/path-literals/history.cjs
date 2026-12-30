@@ -51,6 +51,16 @@ const DECLARED = Object.freeze([
 		field: '_source',
 		why: "a path of the server's own repository"
 	},
+	{
+		files: '{packages}/features/hotstrings/tests/common/unit/common_autocorrection_entries.json',
+		field: 'captured_from',
+		why: 'the catalogue of the day the entries were captured'
+	},
+	{
+		files: '{packages}/features/hotstrings/tests/common/unit/distance_reduction_entries.json',
+		field: 'reference_path',
+		why: 'the catalogue of the commit the reference names'
+	},
 	{ files: '{ergoptia.shared}/tests/corpus/menus/macos_native_root_order.json', why: CAPTURED },
 	{
 		files: '{ergoptia.shared}/tests/corpus/menus/shortcut_presentation_frames.json',

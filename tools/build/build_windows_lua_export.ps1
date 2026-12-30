@@ -7,6 +7,7 @@
 param([string]$SourceArchive = '', [switch]$Publish)
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot '../lib/RepoPaths.psm1') -Force
 $RepoRoot = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $BuildRoot = Join-Path $RepoRoot 'apps\ergoptia\src\windows\build\native\lua_export'
 $NativeSource = Join-Path $RepoRoot 'apps\ergoptia\src\windows\platform\script_native'
@@ -84,7 +85,7 @@ Invoke-LuaExportBuildCommand 'tar.exe' @('-xzf', $SourceArchive, '-C', $BuildRoo
 $LuaSource = Join-Path (Join-Path $BuildRoot $Pin.archive_root) 'src'
 
 # The committed licence must be the archive's own notice (the end of src/lua.h).
-$License = Join-Path $RepoRoot $Pin.license_file
+$License = Join-Path $RepoRoot (Expand-RepoPath $Pin.license_file)
 $LicenseLines = @((Get-Content -LiteralPath $License -Raw -Encoding UTF8).TrimEnd() -split "`n")
 $Notice = @($LicenseLines[([Array]::IndexOf($LicenseLines, '') + 1)..($LicenseLines.Count - 1)])
 $Header = @((Get-Content -LiteralPath (Join-Path $LuaSource 'lua.h') -Raw -Encoding UTF8) -split "`n" |
