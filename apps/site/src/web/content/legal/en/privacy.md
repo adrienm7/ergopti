@@ -47,6 +47,8 @@ It uses the network in these cases:
 
 You can encrypt the typed text that the metrics keep. To erase everything, choose Uninstall in the menu, then “Erase everything”.
 
+On a computer, the settings, the hotstrings, the personal information, the layouts, the personal code, the learned words and the metrics can be saved in an encrypted file. The place is free to choose. A copy made by hand takes the metrics only when asked; the automatic copy of the day always takes them. This file opens only with the password or the recovery code, and the application sends it nowhere. In a folder that another program synchronizes, that program sends the file, still encrypted.
+
 ## What the {app} keyboard for Android does
 
 The keyboard has no account, no ads and no telemetry. Nothing that is typed is sent to us.
