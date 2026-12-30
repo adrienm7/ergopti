@@ -72,5 +72,26 @@ final class LauncherLogEdgeTests: XCTestCase {
 		XCTAssertLessThan(worked() - before, 0.1, "of the quarter of a second it waits")
 		XCTAssertEqual(steps, ["lock-file \(EWOULDBLOCK)"])
 	}
+
+	/// A program started meanwhile holds a copy of every file for a while: the log must be free again all the same.
+	func testTheLogIsFreeAgainThoughACopyOfItsNumberLives() throws {
+		func write(_ beforeLock: (() -> Void)? = nil) -> Bool {
+			LauncherLog.writeForTesting("line", directoryPath: folder.path, beforeLock: beforeLock, onFailure: note)
+		}
+		XCTAssertTrue(write())
+		var held = stat(), copies: [Int32] = []
+		XCTAssertEqual(lstat(log, &held), 0)
+		XCTAssertTrue(write {
+			for descriptor in openDescriptors() {
+				var file = stat()
+				guard fstat(descriptor, &file) == 0, file.st_ino == held.st_ino, file.st_dev == held.st_dev else { continue }
+				copies.append(fcntl(descriptor, F_DUPFD_CLOEXEC, 10))
+			}
+		})
+		defer { for copy in copies { Darwin.close(copy) } }
+		XCTAssertEqual(copies.count, 1)
+		XCTAssertTrue(write())
+		XCTAssertEqual(steps, [])
+	}
 }
 #endif

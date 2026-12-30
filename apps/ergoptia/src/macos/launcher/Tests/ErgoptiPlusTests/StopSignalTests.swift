@@ -84,6 +84,27 @@ final class StopSignalTests: XCTestCase {
 			return bridge
 		}
 	}
+
+	/// The listener comes late here, as on a busy machine: nobody is told that it is there before it is, and what came
+	/// meanwhile is kept. The signal is one that no other test follows and that ends nothing.
+	func testASignalThatComesBeforeTheListenerIsKeptUntilItIsThere() {
+		let queue = DispatchQueue(label: "test.stop"), heard = ManagedLocked(0), returned = DispatchSemaphore(value: 0)
+		let sources = ManagedLocked<[DispatchSourceSignal]>([])
+		queue.suspend()
+		Thread.detachNewThread {
+			let listeners = listenForStopSignals([SIGWINCH], on: queue) { heard.change { $0 += 1 } }
+			sources.change { $0 = listeners }
+			returned.signal()
+		}
+		let deadline = Date(timeIntervalSinceNow: 20)
+		while ergopti_signal_disposition_is_default(SIGWINCH) == 1 && Date() < deadline { usleep(LauncherTimings.testFastPoll.microseconds) }
+		XCTAssertEqual(kill(getpid(), SIGWINCH), 0)
+		XCTAssertEqual(returned.wait(timeout: .now() + 0.2), .timedOut, "it said the listener was there")
+		queue.resume()
+		XCTAssertEqual(returned.wait(timeout: .now() + 20), .success)
+		XCTAssertGreaterThan(heard.value, 0)
+		for source in sources.value { source.cancel() }
+	}
 }
 
 #if ERGOPTI_GUARDIAN_TEST_SUPPORT
