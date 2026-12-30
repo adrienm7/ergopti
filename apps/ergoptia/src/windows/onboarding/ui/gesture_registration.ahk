@@ -165,13 +165,13 @@ _Onboarding_PollGestureAuto(Epoch) {
 		SetTimer(_Onboarding_PollGestureAuto.Bind(Epoch), -TimingsGet("gestures", "worker_result_poll_ms"))
 		return
 	}
-	Ok := _Onboarding_ReadGestureAutoResult(_OnboardingGestureJob["result"])
-	Done := _OnboardingGestureJob["done"]
-	FSDelete(_OnboardingGestureJob["script"])
-	FSDelete(_OnboardingGestureJob["result"])
-	FSDelete(_OnboardingGestureJob["result"] . ".stage")
-	_OnboardingGestureJob["pid"] := 0
-	_OnboardingGestureJob["done"] := 0
+	Job := _OnboardingGestureJob
+	if !GestureWorkerClaim(Job, Epoch, &Done)
+		return
+	Ok := _Onboarding_ReadGestureAutoResult(Job["result"])
+	FSDelete(Job["script"])
+	FSDelete(Job["result"])
+	FSDelete(Job["result"] . ".stage")
 	if IsObject(Done)
 		try Done.Call(Ok)
 }

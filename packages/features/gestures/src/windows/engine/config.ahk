@@ -1190,6 +1190,21 @@ GestureRestartTouchpadDevice(OnDone := 0) {
 		return True
 }
 
+; Releases a finished worker to the one poll that completes it. Reading its files takes
+; time, and a poll that comes in meanwhile would otherwise run the callback again.
+; @param {Map} Job The restart job, or the one of the onboarding.
+; @param {Integer} Epoch The job the poll was armed for.
+; @param {VarRef} Done Receives the callback of the job.
+; @returns {Boolean} Whether this poll completes it.
+GestureWorkerClaim(Job, Epoch, &Done) {
+		PreviousCritical := Critical("On")
+		Done := Job["done"], Claimed := Job["epoch"] == Epoch && Job["pid"] != 0
+		if Claimed
+				Job["pid"] := 0, Job["done"] := 0
+		Critical(PreviousCritical)
+		return Claimed
+}
+
 _GestureRestartPoll(Epoch) {
 		global _GestureRestartJob
 		if (_GestureRestartJob["epoch"] != Epoch)
@@ -1214,13 +1229,13 @@ _GestureRestartPoll(Epoch) {
 				SetTimer(_GestureRestartPoll.Bind(Epoch), -TimingsGet("gestures", "worker_result_poll_ms"))
 				return
 		}
-		Ok := _GestureRestartReadResult(_GestureRestartJob["result"])
-		Done := _GestureRestartJob["done"]
-		FSDelete(_GestureRestartJob["script"])
-		FSDelete(_GestureRestartJob["result"])
-		FSDelete(_GestureRestartJob["result"] . ".stage")
-		_GestureRestartJob["pid"] := 0
-		_GestureRestartJob["done"] := 0
+		Job := _GestureRestartJob
+		if !GestureWorkerClaim(Job, Epoch, &Done)
+				return
+		Ok := _GestureRestartReadResult(Job["result"])
+		FSDelete(Job["script"])
+		FSDelete(Job["result"])
+		FSDelete(Job["result"] . ".stage")
 		if Ok
 				LoggerSuccess("gestures", "Touchpad restart completed.")
 		else
