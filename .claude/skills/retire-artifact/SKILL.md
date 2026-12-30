@@ -42,7 +42,7 @@ Walk the document item by item and sort each one:
 
 ## Where extracted work goes
 
-`TODO.md` at the repo root for 2.0 code work, `TODO-v3.md` for what waits until
+`TODO.md` at the repo root for 2.0 code work, `TODO_v3.md` for what waits until
 after 2.0, `TODO-tests-<os>.md` for a check on a real machine. Curated — a list,
 not an inventory. Rank by value and
 say plainly what each item costs if it stays undone. If everything looks equally

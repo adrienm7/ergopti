@@ -13,11 +13,11 @@ Where the rest is written:
   [TODO-tests-windows.md](TODO-tests-windows.md), [TODO-tests-linux.md](TODO-tests-linux.md), and the phones and
   trials of [TODO-local.md](TODO-local.md), read by a session on the maintainer's own computer. That page also says
   who owns which files.
-- **After 2.0, up to 3.0:** [TODO-v3.md](TODO-v3.md).
+- **After 2.0, up to 3.0:** [TODO_v3.md](TODO_v3.md).
 - **Live state of the sessions:** `orchestrator-todo.md` and `conversation.md` on the branch `coordination`.
 
 Goal (maintainer, 29 December): CI green, every folder move done, every feature branch on `dev`, mutation and coverage
-at 100 %, and every item below done, so that only [TODO-v3.md](TODO-v3.md) remains.
+at 100 %, and every item below done, so that only [TODO_v3.md](TODO_v3.md) remains.
 
 ## In progress, already assigned
 
@@ -385,6 +385,11 @@ Theme 10, alone on the tree: it touches every folder.
 Theme 11, last and alone. Every child of `packages/<group>/` has its `module.json`; target and order:
 [structure plan](docs/design/structure-plan.md), sections 9.8 to 9.12.
 
+- [ ] **No hyphen in a name** (maintainer, 30 December): words are separated by an underscore. 6,663 tracked paths hold
+      a hyphen today, 3,401 of them under `tools/test`. One rename by a move file (`tools/maintainer/rename-folder.cjs`,
+      extended to file names), once the open branches are joined, in the same round as the last moves; then a gate
+      refuses a new one, and `new-module.cjs`, which demands kebab-case, follows. The names an outside format imposes stay
+      (skill `quality-bar`).
 - [ ] **Move what is left of the features into packages** (macOS and Linux halves of hotstrings, shortcuts, gestures,
       tap-hold, clipboard, dictionary, keyboard, the statistics windows) and the tests of the drivers. Each move
       brings its gates and its locales beside the code that shows them, under a gate that refuses the same text in two

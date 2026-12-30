@@ -36,7 +36,7 @@ skills and durable technical knowledge in routed memory.
 - Before non-trivial work, read [docs/memory/README.md](docs/memory/README.md),
   then only the topics it routes for the current surface.
 - Read and write open work in the right page only: `TODO.md` (code for 2.0),
-  `TODO-v3.md` (after 2.0), `TODO-tests-<os>.md` (`windows`, `macos`, `linux`:
+  `TODO_v3.md` (after 2.0), `TODO-tests-<os>.md` (`windows`, `macos`, `linux`:
   checks on a real machine, never in `TODO.md`); details in
   [workflow memory](docs/memory/workflow-and-verification.md#project-todo-checklist-conventions).
 - Reusable procedures live canonically in `.agents/skills/`. Select skills by
@@ -67,6 +67,9 @@ skills and durable technical knowledge in routed memory.
 - Write code, identifiers, developer documentation, logs, and commit messages
   in English. Route user-facing French text through the `i18n` skill.
 - Give the maintainer every time in Paris time (Europe/Paris), never in UTC.
+- Separate the words of every new name with an underscore, never a hyphen: files,
+  folders, branches, ids. A hyphen stays only where an outside format demands it
+  (skill `quality-bar`).
 - Treat the strict convention lint as authoritative for indentation, file
   headers, section banners, documentation, and punctuation. Comments explain
   why; public APIs use the language's established documentation format.

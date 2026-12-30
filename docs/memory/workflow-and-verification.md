@@ -142,7 +142,7 @@ commit.
 ### project-todo-checklist-conventions
 
 Each open item has one place, so that a session reads only the page it needs
-(maintainer, 2026-12-30). `TODO.md`: code work for 2.0. `TODO-v3.md`: whatever
+(maintainer, 2026-12-30). `TODO.md`: code work for 2.0. `TODO_v3.md`: whatever
 waits until after 2.0. `TODO-tests-windows.md`, `TODO-tests-macos.md` and
 `TODO-tests-linux.md`: every check a real machine or a person must do, never
 in `TODO.md`; a check for several systems gets one line in the page of each.

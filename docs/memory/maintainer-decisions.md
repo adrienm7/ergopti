@@ -5266,7 +5266,7 @@ on every system, or `phone_parity.toml` says why it cannot.
   become shared cases, and the core is measured once. The same holds for the phones (2026-12-30): before 2.0 only shared
   cases are added for their engines, and no Java or Swift engine is put through mutation.
 
-Action: put no engine migration in a 2.0 item; the list is TODO-v3.md.
+Action: put no engine migration in a 2.0 item; the list is TODO_v3.md.
 
 ## Shared first: one Rust core, data generated, adapters only (2026-12-27)
 
@@ -5281,3 +5281,11 @@ shared cases; each library's size is measured, then held by a ratchet that only 
 and the rejected Lua-everywhere and generated-ports options: `docs/plans/shared-core.md`. Action: follow skill
 `shared-first`; never start a new port of an engine into a system language; never type a default, list, text or rule in
 a system folder.
+
+## Names separate their words with an underscore, never a hyphen (2026-12-30)
+
+The maintainer decided it for every name the repository chooses: file, folder, branch, id. What an outside format or a
+published address imposes keeps its hyphen: the names of the skills (their format allows letters, digits and hyphens
+only), npm package names, HTTP headers, CSS properties, command options, the addresses of the site already published, and
+files of other projects. The older names change in one rename once the open branches are joined (TODO.md).
+Action: name anything new with underscores, and never rename an old file alone on a branch.

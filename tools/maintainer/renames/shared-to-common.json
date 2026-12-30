@@ -36,7 +36,7 @@
 			"reason": "The task list names both folders."
 		},
 		{
-			"file": "TODO-v3.md",
+			"file": "TODO_v3.md",
 			"line": "keep the folder name `_shared`",
 			"reason": "The published Linux updaters look for this folder name."
 		},
