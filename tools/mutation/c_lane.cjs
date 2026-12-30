@@ -54,6 +54,12 @@ done`;
 // A shell's status counts no further.
 const MOST_IN_TURN = 120;
 
+/** Removes a folder: a test may leave one deeper than the longest path, which Node cannot name. */
+function erase(folder) {
+	const result = spawnSync('rm', ['-rf', '--', folder], { encoding: 'utf8' });
+	if (result.status !== 0) throw new Error(`${folder} stays: ${result.error || result.stderr}`);
+}
+
 /** Runs a compiler; returns what it refused, or null. */
 function compile(command, args, cwd) {
 	return new Promise((resolve, reject) => {
@@ -147,6 +153,12 @@ class CLane {
 		Object.assign(this, { tree, roots, minTimeoutMs, cases: new Map(), session: null });
 		const known = new Set(files);
 		this.programs = programs.filter(({ test }) => known.has(test) && tests(test));
+		// A run that is interrupted ends without closing its lanes, and Wine's servers would stay.
+		this.end = () => {
+			this.session?.dispose();
+			erase(this.base);
+		};
+		process.once('exit', this.end);
 		this.base = fs.mkdtempSync(path.join(roots ? path.dirname(roots[0]) : os.tmpdir(), 'c-'));
 	}
 
@@ -221,7 +233,7 @@ class CLane {
 	/** A new empty folder for one run. */
 	scratch(worker) {
 		const folder = path.join(this.place(worker, 'scratch'), 'run');
-		fs.rmSync(folder, { recursive: true, force: true });
+		erase(folder);
 		fs.mkdirSync(folder);
 		return folder;
 	}
@@ -379,8 +391,8 @@ class CLane {
 	}
 
 	dispose() {
-		this.session?.dispose();
-		fs.rmSync(this.base, { recursive: true, force: true });
+		process.off('exit', this.end);
+		this.end();
 	}
 }
 
