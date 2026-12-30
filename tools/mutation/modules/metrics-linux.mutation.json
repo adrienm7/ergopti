@@ -342,6 +342,20 @@
 			"reason": "This delay only takes part in the gap the walk compares with the five-minute session limit, and neither 0 nor 1 ms can cross it."
 		},
 		{
+			"file": "{metrics}/src/linux/engine/aggregate_walker.lua",
+			"source": "local reference = FingerMap.load(\"qwerty\", read_file, Json.decode, path)",
+			"original": "\"qwerty\"",
+			"replacement": "\"\"",
+			"reason": "FingerMap.load reads every name other than \"azerty\" as \"qwerty\", so an empty name loads and keeps the same catalog."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/aggregate_walker.lua",
+			"source": "if not lookup then return nil end -- Settlement has no typing entry or finger.",
+			"original": "not lookup",
+			"replacement": "false",
+			"reason": "Without this return FingerMap.finger_of receives no lookup and answers UNKNOWN, which the next line turns into the same nil."
+		},
+		{
 			"file": "{metrics}/src/linux/engine/apps/category_file.lua",
 			"source": "if not model or not source or source.path ~= path then return nil, reason end",
 			"original": "or",
@@ -1544,6 +1558,20 @@
 			"reason": "Without a batch both readers of it answer empty lists, so nothing is added to the write."
 		},
 		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "local _capture_boundary = 0",
+			"original": "0",
+			"replacement": "1",
+			"reason": "This count is only compared for equality with copies taken from it later, so the number it starts at is never seen."
+		},
+		{
+			"file": "{metrics}/src/linux/engine/keystats.lua",
+			"source": "local _verdict = { private_window = false, secure_field = false, epoch = 0, withdrawing = false, gesture = nil }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The epoch is only compared for equality with copies taken from it later, so the number it starts at is never seen."
+		},
+		{
 			"file": "{metrics}/src/linux/engine/ledger.lua",
 			"source": "purge_rows = \"linux_ledger_purge_rows\",",
 			"original": "\"linux_ledger_purge_rows\"",
@@ -1591,13 +1619,6 @@
 			"original": "\"\"",
 			"replacement": "\"mutated\"",
 			"reason": "Any date comes after the empty text, so the second half of the test gives the same answer for a ledger without a date yet."
-		},
-		{
-			"file": "{metrics}/src/linux/engine/ledger.lua",
-			"source": "return store.exec_sql(table.concat(statements, \"\\n\")) == true",
-			"original": "\"\\n\"",
-			"replacement": "\"\"",
-			"reason": "Every statement of the script ends with its own semicolon, so the line breaks between them change nothing."
 		},
 		{
 			"file": "{metrics}/src/linux/engine/ledger_import.lua",
