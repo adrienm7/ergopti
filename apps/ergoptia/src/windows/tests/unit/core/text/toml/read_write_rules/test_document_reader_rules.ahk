@@ -120,6 +120,7 @@ _TDRC_MultilineStrings() {
 		["s:a\tb", L . "`na\tb" . L], ["s:a`tb", Q . "a\tb" . Q], ["s:ab", Q . "a\`n  `n `tb" . Q],
 		["s:ab", Q . "a\ `t`nb" . Q], ["s:a b", Q . "a\ b" . Q], ["s:\`nx", Q . "\\`nx" . Q], ["s:a", Q . "a\`n  " . Q],
 		['s:a"', Q . 'a"' . Q], ["s:A", Q . "\u0041" . Q],
+		["ValueError: A TOML multiline string ends with a backslash and blanks", Q . "a\ `t" . Q],
 		["ValueError: Unterminated TOML multiline string", Q . 'a"'], ["ValueError: Unterminated TOML multiline string", L . 'a' . Q]])
 }
 Test("toml document: a multi-line string drops its first line break and escaped ones", _TDRC_MultilineStrings)
