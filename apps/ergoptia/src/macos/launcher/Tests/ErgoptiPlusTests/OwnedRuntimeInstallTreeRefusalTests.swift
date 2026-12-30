@@ -65,18 +65,19 @@ final class OwnedRuntimeInstallTreeRefusalTests: XCTestCase {
 		XCTAssertEqual(installCause { _ = try tree() }, "protection-mode-775")
 	}
 
-	/// An installed runtime belongs to the administrator all the way up; a folder of another account is refused by its owner.
-	func testAProtectedTreeNamesTheAccountThatOwnsAFolderAbove() throws {
+	/// An installed runtime is the administrator's alone all the way up: the first folder above it that others may
+	/// write to is refused by its rights, one of another account by its owner. A runtime built in /tmp meets the first.
+	func testAProtectedTreeSaysWhyAFolderAboveIsNotTheAdministratorsAlone() throws {
 		let program = Bundle(for: Self.self).bundleURL.resolvingSymlinksInPath()
-		var place = URL(fileURLWithPath: "/"), foreign: uid_t?
-		for part in program.pathComponents.dropFirst() where foreign == nil {
+		var place = URL(fileURLWithPath: "/"), cause: String?
+		for part in program.pathComponents.dropFirst() where cause == nil {
 			place.appendPathComponent(part)
 			var value = stat()
 			XCTAssertEqual(lstat(place.path, &value), 0, place.path)
-			if value.st_uid != 0 { foreign = value.st_uid }
+			if value.st_mode & 0o022 != 0 { cause = "mode-" + String(value.st_mode & 0o7777, radix: 8) } else if value.st_uid != 0 { cause = "owner-\(value.st_uid)" }
 		}
-		let owner = try XCTUnwrap(foreign, "the tests are built in a folder of the account that runs them")
-		XCTAssertEqual(installCause { _ = try tree(place, protected: true, children: false) }, "protection-owner-\(owner)")
+		let expected = try XCTUnwrap(cause, "the tests are built in a folder of the account that runs them")
+		XCTAssertEqual(installCause { _ = try tree(place, protected: true, children: false) }, "protection-" + expected)
 	}
 
 	func testATreeHoldsAtMostFourThousandAndNinetySixEntries() throws {
