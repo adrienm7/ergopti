@@ -7,7 +7,7 @@
 --- ==============================================================================
 
 local root = assert(arg[1])
-package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. root .. "/../_shared/?.lua;" .. root .. "/../_shared/?/init.lua;" .. package.path
+package.path = root .. "/?.lua;" .. root .. "/?/init.lua;" .. root .. "/../common/?.lua;" .. root .. "/../common/?/init.lua;" .. package.path
 require("core.lifecycle.engine.compat.utf8").install()
 local Fixture = require("tests.support.metrics.native_fixture")
 local Preferences = require("tests.support.metrics.preferences_fixture")

@@ -177,7 +177,7 @@ const ANCHORS = [
 		root: (d) => `${APP}/${d}`,
 		name: 'driver_root()'
 	},
-	{ re: /Paths\.shared_root\(\)/g, root: () => `${APP}/_shared`, name: 'shared_root()' }
+	{ re: /Paths\.shared_root\(\)/g, root: () => `${APP}/common`, name: 'shared_root()' }
 ];
 
 /**
@@ -237,7 +237,7 @@ function anchoredPaths(code, driver) {
 		found.push({
 			line: lineOf(m.index),
 			text: lineText(m.index),
-			target: resolve(`${APP}/_shared`, m[2]),
+			target: resolve(`${APP}/common`, m[2]),
 			anchor: 'Paths.shared()'
 		});
 	}
@@ -282,7 +282,7 @@ const allowedSeen = new Set();
 		`${APP}/macos/data`,
 		`${APP}/macos/diagnostics/data`,
 		'img/logo',
-		`${APP}/_shared/hotstrings/data/catalogue/_index.toml`
+		`${APP}/common/hotstrings/data/catalogue/_index.toml`
 	]);
 	const bad = anchoredPaths(stripLuaComments(fixture), 'macos').filter(
 		(p) => p.target === null || !shipped.has(p.target)

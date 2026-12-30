@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Healthcheck / Day Log Attachment
 ; DESCRIPTION:
-; AHK port of _shared/diagnostics/engine/day_log.lua plus this driver's thin part:
+; AHK port of common/diagnostics/engine/day_log.lua plus this driver's thin part:
 ; reads today's complete log, redacts it line by line and keeps the result for
 ; the report actions. The attachment is opt-in: the page asks for it, shows the
 ; preview this module returns, and the Save and Report actions write the file
@@ -18,7 +18,7 @@
 ;    gets the reason and both sizes, and nothing is attached.
 ; 3. The text lives here, never in the snapshot the page receives: the snapshot
 ;    carries only the closed record (included, bytes, lines).
-; 4. Both ports replay _shared/tests/corpus/diagnostics/day_log_vectors.json.
+; 4. Both ports replay common/tests/corpus/diagnostics/day_log_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

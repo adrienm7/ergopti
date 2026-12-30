@@ -84,7 +84,7 @@ assert.throws(() => hex.scanText('#fff', '.md'), /no scanning rule/);
 const files = hex.scannedFiles(ROOT);
 assert.ok(files.length > 100, `the scan covers ${files.length} file(s); the scan path is stale`);
 assert.ok(
-	files.some((file) => file.startsWith(`${hex.DRIVERS_REL}/_shared/ui/`) && file.endsWith('.css')),
+	files.some((file) => file.startsWith(`${hex.DRIVERS_REL}/common/ui/`) && file.endsWith('.css')),
 	'the shared stylesheets are scanned'
 );
 assert.ok(
@@ -94,7 +94,7 @@ assert.ok(
 // 10. The Lab's keyviz copies keep the package's own palette and are left out;
 //     the trainer page that loads it is still scanned.
 assert.ok(
-	!files.includes(`${hex.DRIVERS_REL}/_shared/ui/keyviz.css`),
+	!files.includes(`${hex.DRIVERS_REL}/common/ui/keyviz.css`),
 	'the keyviz mount is not part of the census'
 );
 assert.ok(
@@ -104,7 +104,7 @@ assert.ok(
 	'the generated keyviz bundle is not part of the census'
 );
 assert.ok(
-	files.includes(`${hex.DRIVERS_REL}/_shared/ui/ergotype/style.css`),
+	files.includes(`${hex.DRIVERS_REL}/common/ui/ergotype/style.css`),
 	'the trainer page beside it is scanned'
 );
 const result = hex.census(ROOT);

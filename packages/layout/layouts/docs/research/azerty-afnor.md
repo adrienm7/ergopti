@@ -167,7 +167,7 @@ No SFB or distance figure for the final layout was published in the sources
 read. As letters did not move, letter-only metrics equal legacy AZERTY's:
 Ergopti's analyzer gives `azerty_afnor` SFB 7.172% and `azerty` 7.151% on
 `fr_don_quichotte`
-(`apps/ergoptia/src/_shared/tests/corpus/layout_analysis/library_golden.json`).
+(`apps/ergoptia/src/common/tests/corpus/layout_analysis/library_golden.json`).
 The Ergo-L analyzer gives AZERTY 7.97% SFU in French [11].
 
 ## Known weaknesses and criticisms

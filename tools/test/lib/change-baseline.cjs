@@ -143,7 +143,7 @@ function runBaseChecks(baseRoot, ids) {
  */
 function baseLuaPaths(place, driver) {
 	return {
-		selector: place(`${Features.APP_ROOT}/_shared/tests/lua/core/runner_files.lua`),
+		selector: place(`${Features.APP_ROOT}/common/tests/lua/core/runner_files.lua`),
 		driverRoot: place(`${Features.APP_ROOT}/${driver}`)
 	};
 }

@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Proves the JIS (Japanese 106/109-key) and ABNT (Brazilian) keyboards end to
  * end: their boards in the layout editor's key data and in the analysis
- * engine, and the two source fixtures (_shared/tests/corpus/layouts/source/
+ * engine, and the two source fixtures (common/tests/corpus/layouts/source/
  * jis.toml and abnt.toml) through every format that can hold their keys.
  *
  * FEATURES & RATIONALE:

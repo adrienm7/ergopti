@@ -4,7 +4,7 @@
 --- MODULE: AppLauncher Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the AppLauncher port contract defined in
---- apps/ergoptia/src/_shared/core/ports/AppLauncher.spec.js. Wraps hs.application and
+--- apps/ergoptia/src/common/core/ports/AppLauncher.spec.js. Wraps hs.application and
 --- hs.execute to launch applications and query process existence without
 --- coupling domain modules to hs-specific APIs.
 ---

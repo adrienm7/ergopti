@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Features Manifest Reader (Linux)
 --- DESCRIPTION:
---- Binds the shared manifest reader (_shared/menu/engine/manifest_reader_core.lua) to this
+--- Binds the shared manifest reader (common/menu/engine/manifest_reader_core.lua) to this
 --- driver: its logger and the generated manifest next to it. This is the Linux
 --- counterpart of `macos/menu/engine/manifest_reader.lua` and
 --- `windows/menu/engine/manifest_reader.ahk`.

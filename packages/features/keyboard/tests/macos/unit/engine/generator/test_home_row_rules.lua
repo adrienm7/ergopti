@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Home Row Modifiers Through Karabiner (Hammerspoon)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/home_row/vectors.json through the Karabiner rules
+--- Replays common/tests/corpus/home_row/vectors.json through the Karabiner rules
 --- the generator writes for the home row, in the Karabiner v16 model, and compares
 --- the keystrokes an application receives. The shared machine's own events are the
 --- other drivers' business: here only what is typed counts, and that no modifier

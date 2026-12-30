@@ -8,7 +8,7 @@
 ; folder, this developer driver picks it up, runs each declared step without
 ; its window, writes one result per step and a done marker, and the collector
 ; copies them. The protocol (files, verdicts, refusal reasons, identifiers,
-; required keys) is _shared/diagnostics/data/field_run_protocol.json, the one the macOS
+; required keys) is common/diagnostics/data/field_run_protocol.json, the one the macOS
 ; field run (macos/diagnostics/engine/field_run/field_run.lua) and the Linux one implement; the steps
 ; are windows/diagnostics/data/field_run_steps.json.
 ;
@@ -43,7 +43,7 @@
 ;    reload is left out (it ends the driver that shows the run) and listed back
 ;    as not run; the person can cancel the run, which closes it as interrupted.
 ;    The macOS and Linux sessions share the same rules
-;    (_shared/diagnostics/engine/field_run/in_app.lua).
+;    (common/diagnostics/engine/field_run/in_app.lua).
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -972,7 +972,7 @@ global FIELD_RUN_QUIET_CAUSES := Map("cancelled", true)
 
 /**
  * The in-app run a reload, a quit or a crash cut short that nobody was told
- * about yet, as _shared/diagnostics/engine/field_run/in_app.lua interrupted_run
+ * about yet, as common/diagnostics/engine/field_run/in_app.lua interrupted_run
  * finds it: the latest in-app results folder whose done marker is absent, or
  * interrupted and not yet reported. The step it stopped at is the one its
  * done marker names, else the first accepted step without a result file. A

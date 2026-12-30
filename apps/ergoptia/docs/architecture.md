@@ -35,9 +35,6 @@ graph TD
         P_WindowManager["WindowManager"]
     end
 
-    subgraph COMMON_Adapters["Common Adapters — common/adapters/"]
-    end
-
     subgraph LINUX_Adapters["Linux (Lua) Adapters — linux/adapters/"]
         LINUX_appindicator["Appindicator.lua"]
         LINUX_bus_query["BusQuery.lua"]
@@ -303,8 +300,6 @@ graph TD
         D_Registry["Registry"]
         D_Terminators["Terminators"]
     end
-
-    %% Port implementations: Common
 
     %% Port implementations: Linux (Lua)
     P_Clipboard -->|implements| LINUX_clipboard

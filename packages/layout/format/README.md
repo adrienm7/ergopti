@@ -77,7 +77,7 @@ The browser model the loader runs (`composer_model.js`, `source_model.js`,
 `target_export.js`) lives in the editor package, `@ergopti/editor`
 (`packages/layout/editor/src/common/layout_composer/`, with `target_export.js`
 in `src/web/layout_composer/`); the app pages and bundles still load it from
-the app's `_shared/ui/layout_composer/`, a module mount of those folders
+the app's `common/ui/layout_composer/`, a module mount of those folders
 (restructure plan section 9.12).
 
 ## Public API

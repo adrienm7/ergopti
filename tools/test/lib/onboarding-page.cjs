@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Onboarding Page Harness
  * DESCRIPTION:
- * Runs the shared first-run wizard page (_shared/ui/onboarding/) against a
+ * Runs the shared first-run wizard page (common/ui/onboarding/) against a
  * minimal DOM holding every id its index.html declares, for the tests that
  * drive it through the protocol the three hosts speak.
  *

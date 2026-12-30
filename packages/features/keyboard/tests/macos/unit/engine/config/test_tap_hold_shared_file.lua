@@ -4,10 +4,10 @@
 --- MODULE: The Shared Tap-Hold File On macOS
 --- DESCRIPTION:
 --- macOS keeps its remap keys in the shared tap_hold.toml
---- (_shared/tap_hold/data/SCHEMA.md) and the manifest's tap-hold rows (the switch,
+--- (common/tap_hold/data/SCHEMA.md) and the manifest's tap-hold rows (the switch,
 --- the one-shot and lone-tap timings, the key combinations) in the config.toml
 --- beside it. The writer's pair is pinned by the cross-driver corpus
---- (_shared/tests/corpus/tap_hold_shared_file): tap_hold.toml byte for byte,
+--- (common/tests/corpus/tap_hold_shared_file): tap_hold.toml byte for byte,
 --- config.toml as values. The macOS reader reads every driver's pair as
 --- expected.toml says, a macOS save over the Linux pair keeps every leaf macOS
 --- does not own, and an old config_karabiner.toml is carried over once, its

@@ -16,7 +16,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 const { spawnSync } = require('node:child_process');
 
-const shared = path.resolve(__dirname, '../../apps/ergoptia/src/_shared/ui');
+const shared = path.resolve(__dirname, '../../apps/ergoptia/src/common/ui');
 const messages = [];
 const context = vm.createContext({
 	console,
@@ -134,7 +134,7 @@ const lua = spawnSync('lua', ['-'], {
 	cwd: path.resolve(__dirname, '../../apps/ergoptia/src/macos'),
 	encoding: 'utf8',
 	input: `
-package.path = './?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;' .. package.path
+package.path = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;' .. package.path
 local helpers = require('tests.helpers')
 local bridge, created, calls, opened = nil, 0, 0, 0
 local payloads = {}

@@ -12,8 +12,8 @@ local driver = root .. "/apps/ergoptia/src/macos"
 -- Interpreter wrappers can inject host Lua modules before this fixture starts.
 -- Physical replay must remain runnable with only the repository's Lua sources.
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-	.. root .. "/apps/ergoptia/src/_shared/?.lua;"
-	.. root .. "/apps/ergoptia/src/_shared/?/init.lua"
+	.. root .. "/apps/ergoptia/src/common/?.lua;"
+	.. root .. "/apps/ergoptia/src/common/?/init.lua"
 package.cpath = ""
 
 local Json, Helpers = require("core.text.engine.json"), require("tests.helpers")

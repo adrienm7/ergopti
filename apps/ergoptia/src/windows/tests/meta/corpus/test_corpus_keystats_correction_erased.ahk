@@ -3,11 +3,11 @@
 ; ==============================================================================
 ; MODULE: Keystats Erased and Synthetic N-gram Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/keystats/correction_erased_vectors.json through
+; Replays common/tests/corpus/keystats/correction_erased_vectors.json through
 ; the production KLW_WalkTypingEntry: which n-grams a Backspace flags as erased,
 ; that a Backspace never flags another Backspace, and that a synthetic
 ; correction carries its source (esrc) instead of counting as the user's
-; mistake. Same exact comparison as _shared/tests/lua/metrics/correction_erased_contract.lua.
+; mistake. Same exact comparison as common/tests/lua/metrics/correction_erased_contract.lua.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -26,7 +26,7 @@
 global _KCE_VECTOR_COUNT := 11
 
 _KCE_Corpus() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\keystats\correction_erased_vectors.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\keystats\correction_erased_vectors.json", "UTF-8"))
 	return Corpus
 }
 

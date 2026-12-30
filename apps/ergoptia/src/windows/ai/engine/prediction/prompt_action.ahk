@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Prompt Action Parameter (AHK)
 ; DESCRIPTION:
-; AutoHotkey port of _shared/ai/engine/prediction/prompt_action.lua. Encodes and decodes
+; AutoHotkey port of common/ai/engine/prediction/prompt_action.lua. Encodes and decodes
 ; the per-binding parameter of the "llm_prompt_prediction" action: which prompt
 ; profile to run and how many predictions to request.
 ;
@@ -18,7 +18,7 @@
 ;    can never be part of an id.
 ;
 ; Pinned with the Lua module and the action picker page by
-; _shared/tests/corpus/action_parameters/llm_prompt_vectors.json.
+; common/tests/corpus/action_parameters/llm_prompt_vectors.json.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

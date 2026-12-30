@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/service.lua
+--- common/dictionary/engine/words/service.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, What A Computer Asks (Shared)

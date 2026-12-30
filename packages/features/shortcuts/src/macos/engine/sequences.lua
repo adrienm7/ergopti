@@ -51,7 +51,7 @@ local ROLE_OF_MODIFIER_KEYCODE = {
 	[59] = "secondary", [62] = "secondary",
 	[58] = "alt",
 }
--- The tap-hold key id of each modifier keycode (_shared/tap_hold/data/defaults.toml, hs column).
+-- The tap-hold key id of each modifier keycode (common/tap_hold/data/defaults.toml, hs column).
 local TAP_HOLD_ID_OF_KEYCODE = {
 	[56] = "left_shift", [60] = "right_shift", [55] = "left_command", [54] = "right_command",
 	[59] = "left_control", [58] = "left_option",
@@ -352,7 +352,7 @@ end
 
 --- Every double tap, sequence and release, refused ones included, for a window
 --- that draws them. Raises when nothing runs and config.toml cannot be read.
---- @return table rows See _shared/shortcuts/engine/sequences/listing.lua M.list.
+--- @return table rows See common/shortcuts/engine/sequences/listing.lua M.list.
 function M.list()
 	return require("shortcuts.engine.sequences.driver").list(DRIVER, Owner, Manifest, M.read_config)
 end

@@ -7,8 +7,8 @@
  * Generates `macos/_generated/hid_key_identity.lua`, the table the macOS
  * physical-key stream uses to turn a raw HID (usage page, usage) into the macOS
  * virtual keycode the metrics already store, from the physical-key registry
- * `_shared/layouts/data/keycodes/physical_keys.json` and its HID companion
- * `_shared/layouts/data/keycodes/hid_usages.json`.
+ * `common/layouts/data/keycodes/physical_keys.json` and its HID companion
+ * `common/layouts/data/keycodes/hid_usages.json`.
  *
  * FEATURES & RATIONALE:
  * 1. Single source per concern: the registry owns every key's macOS keycode
@@ -44,8 +44,8 @@ const path = require('path');
 const { appPath } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const REGISTRY = appPath('_shared', 'layouts', 'data', 'keycodes', 'physical_keys.json');
-const HID_USAGES = appPath('_shared', 'layouts', 'data', 'keycodes', 'hid_usages.json');
+const REGISTRY = appPath('common', 'layouts', 'data', 'keycodes', 'physical_keys.json');
+const HID_USAGES = appPath('common', 'layouts', 'data', 'keycodes', 'hid_usages.json');
 const OUT = appPath('macos', '_generated', 'hid_key_identity.lua');
 
 // The largest usage of each page a registry key may carry: the Keyboard/Keypad
@@ -121,9 +121,7 @@ const q = (s) => '"' + String(s).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '
 
 const lines = [];
 lines.push('--- _generated/hid_key_identity.lua');
-lines.push(
-	'--- AUTO-GENERATED from _shared/layouts/data/keycodes/{physical_keys,hid_usages}.json.'
-);
+lines.push('--- AUTO-GENERATED from common/layouts/data/keycodes/{physical_keys,hid_usages}.json.');
 lines.push('--- DO NOT EDIT BY HAND — run `npm run codegen:hid-key-identity:hs` to refresh.');
 lines.push('');
 lines.push('--- ==============================================================================');

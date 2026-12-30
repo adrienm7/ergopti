@@ -1,6 +1,6 @@
 {
 	"schema_version": 1,
-	"description": "Physical shortcut collision vectors for _shared/shortcuts/engine/physical_conflicts.lua and its AutoHotkey port (windows/ui/physical_shortcuts/delivery.ahk). expect is true (collision, with the binding), false (free) or null (malformed or unproven input, refused).",
+	"description": "Physical shortcut collision vectors for common/shortcuts/engine/physical_conflicts.lua and its AutoHotkey port (windows/ui/physical_shortcuts/delivery.ahk). expect is true (collision, with the binding), false (free) or null (malformed or unproven input, refused).",
 	"vectors": [
 		{
 			"name": "free key",

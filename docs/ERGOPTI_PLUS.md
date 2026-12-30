@@ -77,7 +77,7 @@ plusieurs sous-systèmes présents mais non câblés. Le §13 dit lesquels.
 
 ```
 apps/ergoptia/
-├── _shared/          la source de vérité — tout ce qui est consommé par plus d'un driver
+├── common/          la source de vérité — tout ce qui est consommé par plus d'un driver
 │   ├── core/         contrats JS : ports/*.spec.js, domain/*.spec.js, config_schema/
 │   ├── data/         donnée pure : 21 locales, keycodes, schéma SQL
 │   ├── lua/          code Lua exécuté au runtime par macOS et Linux
@@ -92,28 +92,28 @@ apps/ergoptia/
 └── docs/             architecture.md (généré), ADR, spec keystats, glossaire
 ```
 
-**La frontière la plus source de confusion** : `_shared/` contre `_shared/modules/`. Ce
+**La frontière la plus source de confusion** : `common/` contre `common/modules/`. Ce
 ne sont pas deux endroits pour la même chose.
 
-| Dossier                | Contenu                                                         | Consommé par                                      |
-| ---------------------- | --------------------------------------------------------------- | ------------------------------------------------- |
-| `_shared/`             | **du code Lua exécuté** — `require`é au runtime                 | macOS + Linux                                     |
-| `_shared/modules/<x>/` | **de la donnée, des specs, des scripts** — aucun `.lua` runtime | les trois drivers (comme donnée) + l'outillage JS |
-| `_shared/core/`        | **des contrats JS** — le contrat _est_ le test cross-driver     | la suite JS                                       |
-| `_shared/data/`        | de la donnée pure, aucun code                                   | tous, plus le site                                |
-| `_shared/ui/`          | des frontends webview agnostiques de l'hôte                     | Windows + macOS (+ Linux partiellement)           |
+| Dossier               | Contenu                                                         | Consommé par                                      |
+| --------------------- | --------------------------------------------------------------- | ------------------------------------------------- |
+| `common/`             | **du code Lua exécuté** — `require`é au runtime                 | macOS + Linux                                     |
+| `common/modules/<x>/` | **de la donnée, des specs, des scripts** — aucun `.lua` runtime | les trois drivers (comme donnée) + l'outillage JS |
+| `common/core/`        | **des contrats JS** — le contrat _est_ le test cross-driver     | la suite JS                                       |
+| `common/data/`        | de la donnée pure, aucun code                                   | tous, plus le site                                |
+| `common/ui/`          | des frontends webview agnostiques de l'hôte                     | Windows + macOS (+ Linux partiellement)           |
 
 `llm/` et `logger/` existent dans `lua/` **et** dans `modules/` : il n'y a aucun
 recouvrement, seulement une coïncidence de nom. `lua/llm/parser.lua` est du code ;
 `modules/llm/defaults.json` est de la donnée.
 
-⚠ **Et `_shared/` n'est partagé qu'à 37,7 %.** Sur ses 8 473 lignes, **3 195 seulement**
+⚠ **Et `common/` n'est partagé qu'à 37,7 %.** Sur ses 8 473 lignes, **3 195 seulement**
 sont réellement requises en production par **les deux** drivers Lua ; **36,9 % sont
 macOS-only** (dont `llm/parser.lua` 843 l, `text_utils` 634 l, `toml_codec/codec.lua`
 612 l) et **22,7 % Linux-only** (dont `llm/linux_bridge.lua` 365 l, `logger/init.lua` 282 l
 et — le cas le plus frappant — `hotstring_engine/` 282 l, que **macOS ne `require` jamais**
 malgré une docstring affirmant l'inverse). Vérifiez toujours qui consomme réellement un
-module de `_shared/` avant de supposer qu'une modification y atteint les deux drivers.
+module de `common/` avant de supposer qu'une modification y atteint les deux drivers.
 
 ### 2.1 L'arbre d'un driver, aujourd'hui
 
@@ -157,26 +157,26 @@ ne jamais l'éditer à la main.
 
 | Fichier                                                                              | Contenu                                                                      | Généré ?                   | Lu par                                              | Barrière                                          |
 | ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------- | --------------------------------------------------- | ------------------------------------------------- |
-| `_shared/settings/data/features/manifest.toml` (3 313 l)                             | tout toggle de fonctionnalité, son défaut, sa clé i18n, ses plateformes      | non — **c'est la source**  | via les manifestes générés                          | `test:manifest-parity`, `test:feature-read-sites` |
+| `common/settings/data/features/manifest.toml` (3 313 l)                              | tout toggle de fonctionnalité, son défaut, sa clé i18n, ses plateformes      | non — **c'est la source**  | via les manifestes générés                          | `test:manifest-parity`, `test:feature-read-sites` |
 | `windows/_generated/features_manifest.ahk`, `macos/_generated/features_manifest.lua` | projection pré-résolue du précédent                                          | **oui** (`build:manifest`) | `lib/manifest_reader.*`                             | `test-features-manifest-no-drift`                 |
-| `_shared/menu/data/menu_manifest.json` (862 l)                                       | l'arbre de menu : ordre, types, filtres de plateforme                        | **oui** (`build:menu`)     | Windows + macOS. **Pas Linux**                      | `test-menu-manifest`, `test:manifest-equivalence` |
-| `_shared/shortcuts/data/actions/actions.toml` (765 l)                                | le catalogue d'actions : id, plateforme, ordre, paramètres                   | non                        | les trois drivers                                   | `test-gesture-slots-single-source`                |
-| `_shared/shortcuts/data/actions/modifier_chords.json`                                | **le seul fichier exprimant une équivalence de modificateur par OS**         | non                        | les trois + le générateur Karabiner                 | —                                                 |
+| `common/menu/data/menu_manifest.json` (862 l)                                        | l'arbre de menu : ordre, types, filtres de plateforme                        | **oui** (`build:menu`)     | Windows + macOS. **Pas Linux**                      | `test-menu-manifest`, `test:manifest-equivalence` |
+| `common/shortcuts/data/actions/actions.toml` (765 l)                                 | le catalogue d'actions : id, plateforme, ordre, paramètres                   | non                        | les trois drivers                                   | `test-gesture-slots-single-source`                |
+| `common/shortcuts/data/actions/modifier_chords.json`                                 | **le seul fichier exprimant une équivalence de modificateur par OS**         | non                        | les trois + le générateur Karabiner                 | —                                                 |
 | `packages/features/hotstrings/catalog/common/catalogue/*.toml` (2 994 entrées)       | les hotstrings livrées, par catégorie                                        | non                        | les trois                                           | corpus `hotstrings/`                              |
 | `packages/features/hotstrings/catalog/common/catalogue/priority.json`                | les 3 rangs de priorité (10/30/50)                                           | non                        | Windows + macOS                                     | `test:priority-parity`                            |
 | `packages/features/tap-hold/catalog/common/defaults.toml` (430 l)                    | défauts tap-hold ⚠ **deux espaces de noms non reliés dans un seul fichier** | non                        | Windows + Linux (`[tap_hold.*]`) ; macOS (`[hs_*]`) | corpus `tap_hold/`                                |
-| `_shared/core/timing/data/constants.toml` (523 l)                                    | tous les délais nommés                                                       | non                        | les trois                                           | `test-keystats-timings-single-source` etc.        |
-| `_shared/core/ui/data/tooltip/constants.toml` (360 l)                                | style visuel de l'infobulle                                                  | non                        | Windows + macOS (échec bruyant si manquant)         | `test:tooltip-shared-style` (partiel)             |
-| `_shared/ai/data/*.json`                                                             | fournisseurs, modèles, profils, défauts, layout du menu IA                   | `models.json` **oui**      | les trois (partiellement)                           | famille `*-single-source`                         |
+| `common/core/timing/data/constants.toml` (523 l)                                     | tous les délais nommés                                                       | non                        | les trois                                           | `test-keystats-timings-single-source` etc.        |
+| `common/core/ui/data/tooltip/constants.toml` (360 l)                                 | style visuel de l'infobulle                                                  | non                        | Windows + macOS (échec bruyant si manquant)         | `test:tooltip-shared-style` (partiel)             |
+| `common/ai/data/*.json`                                                              | fournisseurs, modèles, profils, défauts, layout du menu IA                   | `models.json` **oui**      | les trois (partiellement)                           | famille `*-single-source`                         |
 | `packages/services/i18n/locales/en.json` + 20 autres                                 | **toutes** les chaînes visibles par l'utilisateur                            | non                        | les trois + les webviews                            | `test_locale_json_valid.ahk`                      |
 | `packages/layout/layouts/src/common/data/keycodes/{azerty,evdev}.json`               | espaces de codes de touches                                                  | non                        | heatmap métriques + agrégateur macOS                | `test:keycode-data-js-parity`                     |
-| `_shared/metrics/data/db/schema.sql` (661 l, 44 tables)                              | le DDL des métriques                                                         | non                        | les trois                                           | —                                                 |
-| `_shared/core/ports/*.spec.js` (20) + `contracts.json`                               | les contrats de ports                                                        | `contracts.json` **oui**   | la suite JS + macOS                                 | `test:port-compliance`                            |
-| `_shared/ui/apps.manifest.json` (14 apps)                                            | géométrie et nom d'hôte de chaque fenêtre                                    | non                        | les trois hôtes                                     | `test:webview-geometry-single-source`             |
-| `_shared/tests/corpus/**` (16 fichiers, 258 vecteurs)                                | le comportement attendu, en donnée                                           | non                        | les 3 suites                                        | ADR-006                                           |
+| `common/metrics/data/db/schema.sql` (661 l, 44 tables)                               | le DDL des métriques                                                         | non                        | les trois                                           | —                                                 |
+| `common/core/ports/*.spec.js` (20) + `contracts.json`                                | les contrats de ports                                                        | `contracts.json` **oui**   | la suite JS + macOS                                 | `test:port-compliance`                            |
+| `common/ui/apps.manifest.json` (14 apps)                                             | géométrie et nom d'hôte de chaque fenêtre                                    | non                        | les trois hôtes                                     | `test:webview-geometry-single-source`             |
+| `common/tests/corpus/**` (16 fichiers, 258 vecteurs)                                 | le comportement attendu, en donnée                                           | non                        | les 3 suites                                        | ADR-006                                           |
 
 **La règle qui gouverne tout ça** : quand vous changez une valeur ou un comportement que
-plus d'un driver implémente, vous devez **soit** le déplacer dans `_shared/` et faire lire
+plus d'un driver implémente, vous devez **soit** le déplacer dans `common/` et faire lire
 tout le monde là, **soit** ajouter un test single-source qui épingle les copies l'une à
 l'autre. Jamais deux copies maintenues à la main sans test entre elles — c'est comme ça que
 « corrigé sur Windows, encore cassé sur macOS » part en production.
@@ -192,7 +192,7 @@ séquence commune, avec les correspondances.
 | Phase                     | Windows                                                                                                                           | macOS                                                                                                          | Linux                                                                                                               |
 | ------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | **1. Garde de processus** | mutex nommé (premier statement), classe de priorité, 6 globales pré-pompe, `OnError` armé **au-dessus** de l'extraction du bundle | implicite (Hammerspoon est un singleton)                                                                       | **aucune** — seul `Restart=on-failure` de systemd                                                                   |
-| **2. Amorçage**           | `_StaticDir` / `_VendorDir` / `_SharedDir` / `_DriverDir`, extraction du zip embarqué en mode compilé                             | injection de `package.path` vers `_shared`, chercheur custom pour le vendor tactile                            | `SCRIPT_DIR` par `debug.getinfo`, `package.path`, installation du polyfill `utf8` (LuaJIT n'a pas celui de Lua 5.3) |
+| **2. Amorçage**           | `_StaticDir` / `_VendorDir` / `_SharedDir` / `_DriverDir`, extraction du zip embarqué en mode compilé                             | injection de `package.path` vers `common`, chercheur custom pour le vendor tactile                             | `SCRIPT_DIR` par `debug.getinfo`, `package.path`, installation du polyfill `utf8` (LuaJIT n'a pas celui de Lua 5.3) |
 | **3. Journalisation**     | `LoggerInit()` — ⚠ **après** ~40 appels `try Logger*` antérieurs                                                                 | `require("lib.logger")`, patch de `hs.logger.new` pour museler les modules bruyants, `Logger.init_log_path`    | `require("logger.shim")` — ⚠ **aucun sink n'est installé, rien n'est écrit** (blocage B1 du plan)                  |
 | **4. Chemins**            | `lib/boot.ahk` : lecture de `paths.toml`, `_ConfigDir`, chargement des défauts partagés                                           | `ui/menu/menu_paths.init(base_dir)` ⚠ un module de menu porte la SSOT des chemins                             | ⚠ **aucun résolveur** — 12 expressions indépendantes                                                               |
 | **5. Configuration**      | `ManifestEnsureLoaded()` → `Features := ManifestBuildFeaturesMap()`, `ApplyConfigToml`, `I18nInit`                                | `manifest_reader`, `config_overrides.apply`, `i18n.init`, cache TOML                                           | ⚠ **pas de manifeste du tout** ; défauts par fichier                                                               |
@@ -231,7 +231,7 @@ macos/init.lua
  → modules/keymap/init.lua → modules/keymap/llm_bridge.lua
  → ai/engine/prediction/engine.lua
  → modules/keystats/init.lua → watchers → log_manager → aggregator → aggregator/events → aggregator/core
- → lib/timings.lua → lib/toml/reader.lua → _shared/core/text/engine/toml_codec/reader.lua → _shared/core/logger/engine/shim.lua
+ → lib/timings.lua → lib/toml/reader.lua → common/core/text/engine/toml_codec/reader.lua → common/core/logger/engine/shim.lua
 ```
 
 Lisez-la comme un énoncé de risque de changement : **ouvrir le menu Hotstrings charge
@@ -342,7 +342,7 @@ end-char `final_result` de priorité strictement plus haute, quelle que soit sa 
 tapée ou en cascade. Vecteurs : `packages/features/hotstrings/tests/common/unit/collision_priority_vectors.json`.
 
 **Le seul composant du moteur qui n'a jamais dérivé** est le catalogue de terminateurs :
-une source (`_shared/core/text/data/domain/Terminators.spec.js`), un générateur qui émet **les deux
+une source (`common/core/text/data/domain/Terminators.spec.js`), un générateur qui émet **les deux
 cibles en une passe** (AHK + Lua). C'est le patron à copier pour le reste.
 
 ### 6.2 Hotstrings dynamiques
@@ -425,8 +425,8 @@ l'application » (copier/coller/annuler). Voir le runbook §10.2.
 ### 6.6 LLM et prédiction
 
 ```
-_shared/ai/data/*.json          données : fournisseurs, modèles, profils, défauts
-_shared/core/text/data/domain/*.js            implémentation de référence JS (jamais exécutée par un driver)
+common/ai/data/*.json          données : fournisseurs, modèles, profils, défauts
+common/core/text/data/domain/*.js            implémentation de référence JS (jamais exécutée par un driver)
 packages/services/ai/src/common/engine/                    runtime Lua : parser (842 l), prompt_builder, profile_selector
    ├── macos : deux shims fins + un wrapper i18n
    ├── linux : consomme prompt_builder + profile_selector, PAS le parser
@@ -463,7 +463,7 @@ Trois pipelines, une base de données déclarée partagée, trois formes sur dis
 | Disque                     | `metrics/by_device/<uuid>/{device.json,data.sql,today.log}`                                                          | idem + un `db.sqlite` en tmpdir                                   | `metrics.sqlite` (autorité) exporté vers `metrics/by_device/<id>/{device.json,data.sql}` ; import des autres appareils à venir |
 | Désactivable               | oui (opt-out)                                                                                                        | oui (opt-in par conception)                                       | ⚠ **non**                                                                                                                     |
 
-`_shared/metrics/data/db/schema.sql` est vraiment la source DDL unique — les trois l'exécutent.
+`common/metrics/data/db/schema.sql` est vraiment la source DDL unique — les trois l'exécutent.
 Mais **aucun runner de migration n'existe** sur aucun driver, et
 `migrations/0001_initial.sql` est un fichier de commentaires sans une seule instruction SQL.
 Le schéma utilise `CREATE TABLE IF NOT EXISTS` partout : les changements additifs
@@ -482,7 +482,7 @@ s'appliquent seuls, les destructifs échouent silencieusement.
 ### 6.8 Menu tray
 
 Le manifeste `menu_manifest.json` est généré par une projection **verbatim** des tables
-`[menu.*]` de `_shared/menu/data/menu.toml` (séparées du manifeste de fonctionnalités le
+`[menu.*]` de `common/menu/data/menu.toml` (séparées du manifeste de fonctionnalités le
 2026-10-31) : aucune validation, aucune normalisation,
 aucune expansion de plateforme au build. Toute la sémantique vit dans deux « marcheurs »
 runtime, l'un AHK, l'autre Lua — c'est pourquoi ils peuvent diverger, et divergent.
@@ -503,7 +503,7 @@ existent sur les deux drivers : le manifeste **désinforme activement** sur le p
 
 ### 6.9 Infobulle, widget WPM, spotlight
 
-L'infobulle est **trois implémentations indépendantes**. `_shared/core/ui/data/tooltip/`
+L'infobulle est **trois implémentations indépendantes**. `common/core/ui/data/tooltip/`
 contient 1 483 lignes de modules JS de référence + une spec normative de 392 lignes… que
 **rien ne `require`**. La barrière nommée « tooltip corpus parity » ne charge aucun des deux
 modules JS qu'elle prétend comparer ; le test macOS rejoue un clone interne au fichier de
@@ -525,7 +525,7 @@ canal vert a déjà dérivé de 1.
 ### 6.10 Fenêtres webview
 
 C'est la partie **la mieux mutualisée du dépôt** : 31 684 lignes de frontends dans
-`_shared/ui/`, 14 applications, consommées sans friction.
+`common/ui/`, 14 applications, consommées sans friction.
 
 Le pont JS↔hôte : `makeHostBridge(name)` sonde `window.chrome.webview.postMessage`
 (WebView2, Windows) puis `window.webkit.messageHandlers[name].postMessage`
@@ -623,7 +623,7 @@ autres, lisez le plan (§6, lot 10) avant d'investir.
 **Rien n'est transpilé dans ce dépôt.** Tous les générateurs émettent de la **donnée**. Deux
 d'entre eux portent en plus de l'AHK écrit à la main sous forme de littéraux de chaîne
 dans un générateur JS, ce qui crée l'illusion d'une transpilation — et ⚠
-`_shared/README.md` documente le contraire comme un fait.
+`common/README.md` documente le contraire comme un fait.
 
 Le prétexte historique « l'AHK ne peut pas lire les données partagées » est **faux** :
 `windows/core/text/engine/json.ahk` et `windows/core/text/engine/toml/` existent, et l'AHK lit déjà au runtime
@@ -640,13 +640,13 @@ Le prétexte historique « l'AHK ne peut pas lire les données partagées » est
 | Artefact généré                                                                                                            | Source                              | Verdict                                                                                                                                                                                                    |
 | -------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `{windows,macos}/_generated/features_manifest.*`                                                                           | `manifest.toml` (3 313 l)           | **garder** — collapse en 263/714 lignes pré-résolues, résout le filtre de plateforme et l'aplatissement                                                                                                    |
-| `_shared/menu/data/menu_manifest.json`                                                                                     | tables `[menu.*]`                   | **garder** — 64 lignes de générateur, les deux drivers lisent déjà le JSON au runtime                                                                                                                      |
+| `common/menu/data/menu_manifest.json`                                                                                      | tables `[menu.*]`                   | **garder** — 64 lignes de générateur, les deux drivers lisent déjà le JSON au runtime                                                                                                                      |
 | `packages/layout/layouts/_generated/common/engine/layers/terminators_catalogue.lua` + `windows/_generated/terminators.ahk` | `Terminators.spec.js`               | **garder le catalogue** ; sortir les 130 lignes de logique de classe du générateur vers une source AHK écrite à la main, pour que les deux côtés aient la **même forme** (donnée générée + logique écrite) |
-| `_shared/ui/metrics_typing/_generated/keycode_data.js`                                                                     | `azerty.json`                       | **garder** — les pages partagées se chargent en `<script src>` sans bundler                                                                                                                                |
-| `_shared/core/ports/contracts.json`                                                                                        | les 20 specs                        | **garder**, et l'utiliser sur les trois drivers (Windows a des tests de surface écrits à la main, Linux une liste de 9 noms en dur)                                                                        |
+| `common/ui/metrics_typing/_generated/keycode_data.js`                                                                      | `azerty.json`                       | **garder** — les pages partagées se chargent en `<script src>` sans bundler                                                                                                                                |
+| `common/core/ports/contracts.json`                                                                                         | les 20 specs                        | **garder**, et l'utiliser sur les trois drivers (Windows a des tests de surface écrits à la main, Linux une liste de 9 noms en dur)                                                                        |
 | `windows/_generated/prompt_builder.ahk`                                                                                    | _prétend_ `prompt_builder.lua`      | **supprimer le générateur** : il ne lit rien. Déplacer le fichier tel quel en source écrite à la main, le corpus devient le contrat                                                                        |
 | `windows/_generated/llm_profiles_data.ahk`                                                                                 | `legacy_ids.json` + `profiles.json` | **remplacer par une lecture runtime** : 215 lignes de générateur pour livrer une Map de 4 entrées, dans un fichier qui parse déjà le JSON voisin                                                           |
-| `_shared/_generated/config_template.toml` + `{windows,macos,linux}/_generated/…`                                           | `manifest.toml`                     | ✅ **fusionné** : un seul modèle pour les trois drivers ; chaque driver garde sa projection, livrée à l'octet près par l'empaquetage                                                                       |
+| `common/_generated/config_template.toml` + `{windows,macos,linux}/_generated/…`                                            | `manifest.toml`                     | ✅ **fusionné** : un seul modèle pour les trois drivers ; chaque driver garde sa projection, livrée à l'octet près par l'empaquetage                                                                       |
 | ~~`tools/codegen/codegen-prompt-builder-hs.cjs`~~                                                                          | —                                   | ✅ **supprimé** (2026-07-31) : 34 lignes qui n'émettaient rien ; l'explication de l'asymétrie vit maintenant dans `macos/_generated/README.md`                                                             |
 
 **La commande à lancer** après avoir édité une donnée partagée : `npm run codegen` (alias de
@@ -775,7 +775,7 @@ disponibles pour les cas réellement spécifiques.
 **Aujourd'hui** : il n'existe aucune notation neutre. Quatre dialectes coexistent (préfixes
 AHK `^+!#`, forme touche-préfixe `SC138 & SC01C`, tableau de modificateurs Hammerspoon,
 `key_code` Karabiner, `xdotool`). Le seul fichier exprimant une équivalence par OS est
-`_shared/shortcuts/data/actions/modifier_chords.json` — mais c'est une table de _modificateurs_,
+`common/shortcuts/data/actions/modifier_chords.json` — mais c'est une table de _modificateurs_,
 pas une _notation d'accord_ : les ids d'action qui en résultent sont eux-mêmes spécifiques à
 la plateforme (`win_a` / `cmd_a` / `super_a`), donc un accord ne peut jamais être nommé
 portablement.
@@ -816,7 +816,7 @@ C'est exactement le défaut de la couche B actuelle. Pour une touche nommée (`e
 ### 10.3 Ajouter une entrée de menu
 
 **Aujourd'hui** (2026-10-31), le menu tray est défini dans **un seul fichier**,
-`_shared/menu/data/menu.toml` :
+`common/menu/data/menu.toml` :
 
 - **Toute entrée** : ajouter la ligne dans la table `[[menu.<sous-menu>]]` voulue (`check`,
   `command`, `choice`, `group`, `list`, `toggle`, `---`…), avec son `i18n`, son ordre, ses
@@ -829,14 +829,14 @@ C'est exactement le défaut de la couche B actuelle. Pour une touche nommée (`e
   `RegisterMenuItemInsert`, jamais par `Menu.Add` brut. AHK 2.0 perd silencieusement 30 à
   50 % des clics de menu tray sans ce contournement. **Non négociable.**
 
-**Cible (plan, lot 5)** : une ligne dans `_shared/menu/data/menu.toml`, avec au besoin un
+**Cible (plan, lot 5)** : une ligne dans `common/menu/data/menu.toml`, avec au besoin un
 `action` / `state` / `provider` déclaré dans `registry.json` et implémenté une fois par
 driver. Le manifeste devient **tout** le menu ; le renderer par driver fait moins de 300
 lignes ; macOS et Linux partagent le même.
 
 ### 10.4 Ajouter ou modifier un toggle de fonctionnalité
 
-1. Éditer `_shared/settings/data/features/manifest.toml` : une entrée `[[features.<chemin>]]`
+1. Éditer `common/settings/data/features/manifest.toml` : une entrée `[[features.<chemin>]]`
    avec `id`, `default`, `description_key`, et `platforms` si la fonctionnalité n'est pas
    universelle.
 2. `npm run build:domain` — régénère les manifestes des drivers, le gabarit de config, et
@@ -864,7 +864,7 @@ l'autorise. Si votre fonctionnalité existe sur Linux, ajoutez-la — c'est le d
 | Le délai / la couleur / l'infobulle par défaut d'une catégorie  | le bloc `[_meta]` / `[_meta.sections]` de ce TOML                                                                    | `npm run test:js`                                                                                                                          |
 | Le repli global de délai / couleur                              | `packages/features/hotstrings/catalog/common/catalogue/defaults.toml`                                                | les deux drivers échouent bruyamment sur une clé manquante — lancer les deux suites                                                        |
 | Un rang de priorité de collision                                | `priority.json` **et** les constantes `HSE_PRIORITY_*` (AHK) **et** `PRIORITY_*` (macOS)                             | `npm run test:priority-parity` (scan de texte sur les trois)                                                                               |
-| Quels caractères terminent un mot                               | `_shared/core/text/data/domain/Terminators.spec.js`                                                                  | `npm run codegen:terminators`, puis les trois suites. **Ne jamais** éditer les deux fichiers générés                                       |
+| Quels caractères terminent un mot                               | `common/core/text/data/domain/Terminators.spec.js`                                                                   | `npm run codegen:terminators`, puis les trois suites. **Ne jamais** éditer les deux fichiers générés                                       |
 | Le plafond de tampon                                            | 4 sites : le moteur partagé, deux fichiers AHK, et `packages/features/hotstrings/src/macos/engine/expander/init.lua` | ⚠ la barrière de parité de plafond **ne vérifie pas le site macOS** (d'où la valeur 500 contre 256 ailleurs)                              |
 | **La logique de correspondance / frontière de mot / départage** | trois endroits non symétriques, voir ci-dessous                                                                      | corpus obligatoire                                                                                                                         |
 
@@ -938,9 +938,9 @@ affiche des libellés **vides** dans toutes les webviews partagées.
 
 ### 10.8 Ajouter une fenêtre de configuration (webview)
 
-1. Créer `_shared/ui/<nom>/{index.html,script.js,style.css}`. Le JS poste vers l'hôte via
+1. Créer `common/ui/<nom>/{index.html,script.js,style.css}`. Le JS poste vers l'hôte via
    `makeHostBridge('<nom>_bridge')` et attend un `init(data)`.
-2. Ajouter l'entrée dans `_shared/ui/apps.manifest.json` (largeur, hauteur, minimums, nom de
+2. Ajouter l'entrée dans `common/ui/apps.manifest.json` (largeur, hauteur, minimums, nom de
    vhost) — c'est la source unique de la géométrie.
 3. Écrire l'hôte par driver. ⚠ Aujourd'hui : `windows/updater/ui/<nom>/init.ahk` +
    `<nom>_webview.ahk` (12 hôtes écrits à la main ; la factory `WebViewHost` construite
@@ -963,7 +963,7 @@ drivers, un seul hôte lisant la géométrie du manifeste, un seul protocole de 
 
 ### 10.9 Ajouter une valeur de configuration ou un délai
 
-- **Un délai** : `_shared/core/timing/data/constants.toml`, section existante. Lire par
+- **Un délai** : `common/core/timing/data/constants.toml`, section existante. Lire par
   `Timings.ms(...)` / `Timings.sec(...)`. Ne jamais retaper le nombre.
 - **Un scalaire partagé** (port, température, plafond…) : le mettre dans le JSON/TOML
   partagé du domaine concerné **et** ajouter son test single-source dans le même commit —
@@ -979,7 +979,7 @@ recopiés dans 2 à 4 fichiers, sans barrière (lot 7.5 du plan).
 
 ### 10.10 Ajouter un adaptateur ou un port
 
-1. Écrire le contrat : `_shared/core/ports/<Port>.spec.js` — `portContract` (méthodes +
+1. Écrire le contrat : `common/core/ports/<Port>.spec.js` — `portContract` (méthodes +
    arités), `contractTestVectors()`, `validateAdapter()`.
 2. `npm run codegen:contracts` régénère `contracts.json`.
 3. Implémenter `adapters/<snake_case>.{ahk,lua}` dans les trois drivers.
@@ -1027,7 +1027,7 @@ La procédure du projet, condensée :
 
 Ce sont les seules différences qu'il est légitime de conserver. Toute autre différence est
 un bug ou une dette. **Cette liste doit vivre à un seul endroit** ; en attendant que le plan
-crée `_shared/remap/SPEC.md`, elle est ici et dans `docs/memory/`.
+crée `common/remap/SPEC.md`, elle est ici et dans `docs/memory/`.
 
 | #   | Asymétrie                                                                                                         | Niveau            | Pourquoi                                                                                                             |
 | --- | ----------------------------------------------------------------------------------------------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -1096,7 +1096,7 @@ Ce sont ceux qui ont réellement mordu, avec leur symptôme. Liste complète dan
 
 | Piège                                                                  | Symptôme                                                                                                                                                             |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pas de bibliothèque `utf8` de Lua 5.3                                  | le polyfill `_shared/core/lifecycle/engine/compat/utf8.lua` doit être installé au boot                                                                               |
+| Pas de bibliothèque `utf8` de Lua 5.3                                  | le polyfill `common/core/lifecycle/engine/compat/utf8.lua` doit être installé au boot                                                                                |
 | Le hook tourne en **mode observe**                                     | tout ce qui est tapé pendant la fenêtre de boot est tamponné puis rejoué avec un horodatage lu **au rejeu**, ce qui biaise les délais inter-frappes du premier burst |
 | `string.format("%q")` est un quoteur de **littéral Lua**, pas de shell | il laisse `$`, `` ` `` et `$( )` vivants ; utiliser `shell_runner.quote()`                                                                                           |
 | Le décodeur evdev n'est ni exécuté ni testé                            | —                                                                                                                                                                    |
@@ -1147,7 +1147,7 @@ renommage.**
 | Question                                                      | Document                                                                                                                                                                                                                                                                                                                                   |
 | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | « Que faut-il changer, dans quel ordre, et pour quel gain ? » | [TODO.md](../TODO.md) — §0 porte le programme de simplification complet                                                                                                                                                                                                                                                                    |
-| « Quelles sont les règles de style, de log, de nommage ? »    | [AGENTS.md](../AGENTS.md), les [skills des drivers](../.agents/skills/) et le [contrat du logger](../apps/ergoptia/src/_shared/core/logger/data/SPEC.md)                                                                                                                                                                                   |
+| « Quelles sont les règles de style, de log, de nommage ? »    | [AGENTS.md](../AGENTS.md), les [skills des drivers](../.agents/skills/) et le [contrat du logger](../apps/ergoptia/src/common/core/logger/data/SPEC.md)                                                                                                                                                                                    |
 | « Ce piège a-t-il déjà mordu quelqu'un ? »                    | [memory/README.md](memory/README.md)                                                                                                                                                                                                                                                                                                       |
 | « Comment lancer quoi ? »                                     | [TESTING.md](TESTING.md)                                                                                                                                                                                                                                                                                                                   |
 | « Que veut dire ce terme ? »                                  | [glossary.md](glossary.md) (français) et [../apps/ergoptia/docs/glossary.md](../apps/ergoptia/docs/glossary.md) (anglais) — ⚠ **ce ne sont pas deux versions du même document** ; l'anglais annonce « neuf ports » puis en liste treize alors qu'il y en a 20, et nomme des répertoires `hammerspoon/` / `autohotkey/` qui n'existent pas |

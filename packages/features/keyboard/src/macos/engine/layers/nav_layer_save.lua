@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Saves and applies the user's layers.toml, the compiled form of the
 --- navigation layer the layout editor holds in a source. The shared host logic
---- (_shared/layouts/engine/layers/editor.lua) checks the text against every
+--- (common/layouts/engine/layers/editor.lua) checks the text against every
 --- OS's loader and publishes it through the atomic FileSystem adapter; the
 --- Karabiner rules are then regenerated, and every regeneration reads
 --- layers.toml again, so the layer applies. The wheel bindings, which

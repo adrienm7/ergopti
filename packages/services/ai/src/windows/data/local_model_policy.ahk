@@ -1,9 +1,9 @@
-﻿; _shared/ai/data/local_model_policy.ahk
+﻿; common/ai/data/local_model_policy.ahk
 
 ; ==============================================================================
 ; MODULE: Local Model Presence Policy
 ; DESCRIPTION:
-; Pure AHK port of _shared/ai/engine/ollama/local_model_policy.lua. Native drivers own
+; Pure AHK port of common/ai/engine/ollama/local_model_policy.lua. Native drivers own
 ; requests, cancellation, consent and downloads; the independent corpus owns
 ; model normalization, strict list receipts, missing-model and load-failure
 ; classification.

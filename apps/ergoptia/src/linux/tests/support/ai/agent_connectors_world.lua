@@ -18,7 +18,7 @@ local TOOL = { type = "shortcut", name = "tool" }
 
 --- @return table config Decoded agent.json.
 local function config()
-	local fh = assert(io.open(helpers.driver_root() .. "/../_shared/ai/data/agent.json", "r"))
+	local fh = assert(io.open(helpers.driver_root() .. "/../common/ai/data/agent.json", "r"))
 	local text = fh:read("*a")
 	fh:close()
 	return assert(Json.decode(text))

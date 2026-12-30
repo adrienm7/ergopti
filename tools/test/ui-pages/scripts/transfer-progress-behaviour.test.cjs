@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Transfer Progress Behaviour
  * DESCRIPTION:
- * Exact behaviour of _shared/ui/transfer_progress.js: the unit, precision and
+ * Exact behavior of common/ui/transfer_progress.js: the unit, precision and
  * language asked of Intl, the duration words and the sliding speed window.
  *
  * FEATURES & RATIONALE:

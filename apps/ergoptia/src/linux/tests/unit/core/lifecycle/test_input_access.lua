@@ -395,7 +395,7 @@ helpers.describe("input_access: a program the permission setup needs is missing"
 	helpers.it("has a message naming the program in every locale (missing-program-locales)", function()
 		for _, locale in ipairs({ "ar", "cs", "da", "de", "en", "es", "fr", "he", "hi", "it", "ja", "ko", "nl",
 			"no", "pl", "pt", "ru", "sv", "tr", "uk", "zh" }) do
-			local json = read("../_shared/core/i18n/data/locales/" .. locale .. ".json")
+			local json = read("../common/core/i18n/data/locales/" .. locale .. ".json")
 			for _, key in ipairs({ "startup.linux_input_access_missing_program_body", "dialog.uninstall.missing_program" }) do
 				local text = json:match('"' .. key:gsub("%.", "%%.") .. '": "([^\n]-)",?\n')
 				helpers.assert_true(text ~= nil and text:find("{1}", 1, true) ~= nil, locale .. " " .. key .. " names {1}")

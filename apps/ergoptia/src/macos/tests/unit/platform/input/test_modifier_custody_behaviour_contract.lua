@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Modifier Custody Ownership Behaviour Contract (macOS)
 --- DESCRIPTION:
---- Runs the shared contract _shared/tests/lua/platform/modifier_custody_behaviour_contract.lua
+--- Runs the shared contract common/tests/lua/platform/modifier_custody_behaviour_contract.lua
 --- on this driver.
 --- ==============================================================================
 

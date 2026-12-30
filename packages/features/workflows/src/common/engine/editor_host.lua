@@ -1,10 +1,10 @@
---- _shared/shortcuts/engine/workflows/editor_host.lua
+--- common/shortcuts/engine/workflows/editor_host.lua
 
 --- ==============================================================================
 --- MODULE: User Workflows Editor Host (Shared)
 --- DESCRIPTION:
 --- The macOS and Linux answer to the « Workflows personnalisés… » window
---- (_shared/ui/user_workflows, bridge hsWorkflows): its first data, a save
+--- (common/ui/user_workflows, bridge hsWorkflows): its first data, a save
 --- checked by the shared model, a test run whose steps are pushed back for the
 --- highlight, Escape and Stop, the approval of an imported shell step, and the
 --- export and import of a workflow file.

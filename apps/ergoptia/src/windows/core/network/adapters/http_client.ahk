@@ -6,7 +6,7 @@
 ; MODULE: HttpClient Adapter (AutoHotkey)
 ; DESCRIPTION:
 ; AHK v2 implementation of the HttpClient port contract defined in
-; apps/ergoptia/src/_shared/core/ports/HttpClient.spec.js. Wraps WinHttp COM object
+; apps/ergoptia/src/common/core/ports/HttpClient.spec.js. Wraps WinHttp COM object
 ; (synchronous) behind the three canonical functions (HTTPPost, HTTPCancel,
 ; HTTPIsActive) so domain modules can make HTTP requests without coupling to
 ; the WinHttp COM API.
@@ -67,7 +67,7 @@ global _HTTP_CURL_ABORT_TIMER := 0
 ; curl.exe ignored the Windows (WinINet) proxy that browsers and WebView2 use,
 ; so a proxy-only corporate network saw every request fail while GitHub
 ; worked in the browser. Mirrors release_sources.proxy_resolve_timeout_sec in
-; _shared/updater/data/defaults.json (pinned by the JS drift gate).
+; common/updater/data/defaults.json (pinned by the JS drift gate).
 global SYSTEM_PROXY_RESOLVE_TIMEOUT_MS := 10000
 ; Copy of [limits] process_output_bytes: a request can run before the registry loads (pinned by test-keystats-timings-single-source.cjs).
 global SYSTEM_PROXY_WORKER_MAX_OUTPUT_BYTES := 65536

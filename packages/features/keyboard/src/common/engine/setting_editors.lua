@@ -1,4 +1,4 @@
---- _shared/keyboard/engine/setting_editors.lua
+--- common/keyboard/engine/setting_editors.lua
 
 --- ==============================================================================
 --- MODULE: Setting Editors

@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/host.lua
+--- common/dictionary/engine/words/host.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, The Windows Host's Requests (Shared)

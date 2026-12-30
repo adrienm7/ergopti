@@ -8,7 +8,7 @@
 --- a unified rotating file sink so every subsystem's output lands in one place.
 ---
 --- WHAT IS THIS MODULE'S, AND WHAT IS THE SHARED CORE'S.
---- _shared/core/logger/engine owns the canonical line format, the eight variants, the
+--- common/core/logger/engine owns the canonical line format, the eight variants, the
 --- 200-entry ring, the five-second dedup window and repeat collapsing — items 4,
 --- 5 and 8 below. This file owns the production in-memory handoff,
 --- deferred console/notification delivery, the synchronous
@@ -128,7 +128,7 @@ local _ok_socket, _socket = pcall(require, "socket")
 local _gettime = (_ok_socket and _socket and _socket.gettime) or os.time
 
 -- Application folder name, default logs folder and log file-name prefixes,
--- generated from _shared/core/fs/data/paths/app_dirs.toml. This module is the one
+-- generated from common/core/fs/data/paths/app_dirs.toml. This module is the one
 -- resolver built on them: every consumer asks logs_dir(), today_log_path(),
 -- today_errors_path() or crash_reports_dir() rather than spelling a name.
 local AppDirs = require("core.fs.engine.app_dirs")
@@ -197,7 +197,7 @@ end
 -- copy of: the canonical line format, the eight variants, the 200-entry ring, and
 -- the five-second dedup window. Each copy carried a comment claiming to match the
 -- other drivers byte for byte — and a claim is not a mechanism. The corpus at
--- _shared/tests/corpus/logger/behaviour_vectors.json is the mechanism, and it can
+-- common/tests/corpus/logger/behaviour_vectors.json is the mechanism, and it can
 -- only hold ONE implementation to those rules.
 --
 -- Everything the core deliberately has no opinion about stays here: the unified

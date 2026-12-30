@@ -30,7 +30,7 @@ SHA = "d" * 40
 UV_OUTPUT = "uv 0.13.17 (d5cdcc6f2 2026-12-16 aarch64-apple-darwin)"
 ARCHIVE = b"official hammerspoon zip"
 RELEASE = {"downloads": {"cpython-3.11.18-darwin-aarch64-none": dict(major=3, minor=11, patch=9)}}
-RELEASE_SOURCE = "_shared/ai/data/managed_python_release.json"
+RELEASE_SOURCE = "common/ai/data/managed_python_release.json"
 
 
 def sha256(data):
@@ -104,7 +104,7 @@ class World:
             path.write_bytes(data)
         info = macos_engine.engine_bundle(self.app) / "Contents/Info.plist"
         info.write_bytes(plistlib.dumps({"CFBundleShortVersionString": "1.1.1"}))
-        stamp = self.app / "Contents/Resources" / cold.PREFIX / "_shared/build_stamp.txt"
+        stamp = self.app / "Contents/Resources" / cold.PREFIX / "common/build_stamp.txt"
         stamp.write_text("version=1\ncommit=" + SHA + "\n", encoding="utf-8")
 
     # Fakes of the native edges.

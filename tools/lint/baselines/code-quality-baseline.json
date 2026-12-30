@@ -11,1079 +11,1079 @@
 		"import_cycle": 307
 	},
 	"files": {
-		"apps/ergoptia/src/_shared/core/crypto/engine/rsa_pkcs1.lua": {
+		"apps/ergoptia/src/common/core/crypto/engine/rsa_pkcs1.lua": {
 			"complex_function": 2,
 			"dead_export": 2
 		},
-		"apps/ergoptia/src/_shared/core/fs/engine/file_selection.lua": {
+		"apps/ergoptia/src/common/core/fs/engine/file_selection.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/fs/engine/module_source_directory.lua": {
+		"apps/ergoptia/src/common/core/fs/engine/module_source_directory.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/fs/engine/module_source_identity.lua": {
+		"apps/ergoptia/src/common/core/fs/engine/module_source_identity.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/fs/engine/storage_owned.lua": {
+		"apps/ergoptia/src/common/core/fs/engine/storage_owned.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/fs/engine/zip_writer.lua": {
+		"apps/ergoptia/src/common/core/fs/engine/zip_writer.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/lifecycle/engine/compat/utf8.lua": {
+		"apps/ergoptia/src/common/core/lifecycle/engine/compat/utf8.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua": {
+		"apps/ergoptia/src/common/core/lifecycle/engine/core/managed_ollama_cleanup_receipt.lua": {
 			"complex_function": 3,
 			"duplicate_block": 2
 		},
-		"apps/ergoptia/src/_shared/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua": {
+		"apps/ergoptia/src/common/core/lifecycle/engine/core/managed_ollama_daemon_lifecycle.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua": {
+		"apps/ergoptia/src/common/core/lifecycle/engine/core/managed_ollama_daemon_receipt.lua": {
 			"complex_function": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua": {
+		"apps/ergoptia/src/common/core/lifecycle/engine/core/managed_ollama_pull_receipt.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/lifecycle/engine/core/native_pty_receipt.lua": {
+		"apps/ergoptia/src/common/core/lifecycle/engine/core/native_pty_receipt.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/lifecycle/engine/native_worker_owner.lua": {
+		"apps/ergoptia/src/common/core/lifecycle/engine/native_worker_owner.lua": {
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/lifecycle/engine/shutdown/quit_admission.lua": {
+		"apps/ergoptia/src/common/core/lifecycle/engine/shutdown/quit_admission.lua": {
 			"dead_export": 4
 		},
-		"apps/ergoptia/src/_shared/core/logger/engine/init.lua": {
+		"apps/ergoptia/src/common/core/logger/engine/init.lua": {
 			"complex_function": 1,
 			"long_file": 4,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/network/data/pac_helpers.js": {
+		"apps/ergoptia/src/common/core/network/data/pac_helpers.js": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/_shared/core/network/engine/failure.lua": {
+		"apps/ergoptia/src/common/core/network/engine/failure.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/network/engine/http_redirect.lua": {
+		"apps/ergoptia/src/common/core/network/engine/http_redirect.lua": {
 			"complex_function": 4,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/network/engine/pac_check.lua": {
+		"apps/ergoptia/src/common/core/network/engine/pac_check.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/network/engine/proxy_auth_relay_core.lua": {
+		"apps/ergoptia/src/common/core/network/engine/proxy_auth_relay_core.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/network/engine/proxy_override.lua": {
+		"apps/ergoptia/src/common/core/network/engine/proxy_override.lua": {
 			"dead_export": 1
 		},
-		"apps/ergoptia/src/_shared/core/network/engine/proxy_policy_core.lua": {
+		"apps/ergoptia/src/common/core/network/engine/proxy_policy_core.lua": {
 			"complex_function": 4,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/network/engine/route_plan.lua": {
+		"apps/ergoptia/src/common/core/network/engine/route_plan.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/AppLauncher.spec.js": {
+		"apps/ergoptia/src/common/core/ports/AppLauncher.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/Clipboard.spec.js": {
+		"apps/ergoptia/src/common/core/ports/Clipboard.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/Crypto.spec.js": {
+		"apps/ergoptia/src/common/core/ports/Crypto.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/FileSystem.spec.js": {
+		"apps/ergoptia/src/common/core/ports/FileSystem.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/GraphicsRenderer.spec.js": {
+		"apps/ergoptia/src/common/core/ports/GraphicsRenderer.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/HotkeyRegistrar.spec.js": {
+		"apps/ergoptia/src/common/core/ports/HotkeyRegistrar.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/HttpClient.spec.js": {
+		"apps/ergoptia/src/common/core/ports/HttpClient.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/KeyState.spec.js": {
+		"apps/ergoptia/src/common/core/ports/KeyState.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/KeyboardHook.spec.js": {
+		"apps/ergoptia/src/common/core/ports/KeyboardHook.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/MouseControl.spec.js": {
+		"apps/ergoptia/src/common/core/ports/MouseControl.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/NetworkInfo.spec.js": {
+		"apps/ergoptia/src/common/core/ports/NetworkInfo.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/Notifier.spec.js": {
+		"apps/ergoptia/src/common/core/ports/Notifier.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/ProcessLifecycle.spec.js": {
+		"apps/ergoptia/src/common/core/ports/ProcessLifecycle.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/SecureFieldDetector.spec.js": {
+		"apps/ergoptia/src/common/core/ports/SecureFieldDetector.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/Storage.spec.js": {
+		"apps/ergoptia/src/common/core/ports/Storage.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/TextSender.spec.js": {
+		"apps/ergoptia/src/common/core/ports/TextSender.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/TimerScheduler.spec.js": {
+		"apps/ergoptia/src/common/core/ports/TimerScheduler.spec.js": {
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/TooltipRenderer.spec.js": {
+		"apps/ergoptia/src/common/core/ports/TooltipRenderer.spec.js": {
 			"dead_export": 1,
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/TrayMenu.spec.js": {
+		"apps/ergoptia/src/common/core/ports/TrayMenu.spec.js": {
 			"dead_export": 1,
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/WindowInfo.spec.js": {
+		"apps/ergoptia/src/common/core/ports/WindowInfo.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/ports/WindowManager.spec.js": {
+		"apps/ergoptia/src/common/core/ports/WindowManager.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/process/engine/relaunch_breaker.lua": {
+		"apps/ergoptia/src/common/core/process/engine/relaunch_breaker.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/process/shell_heredoc.lua": {
+		"apps/ergoptia/src/common/core/process/shell_heredoc.lua": {
 			"dead_export": 2
 		},
-		"apps/ergoptia/src/_shared/core/text/data/domain/Expander.spec.js": {
+		"apps/ergoptia/src/common/core/text/data/domain/Expander.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/data/domain/GestureRecognizer.spec.js": {
+		"apps/ergoptia/src/common/core/text/data/domain/GestureRecognizer.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/data/domain/HotstringMatcher.spec.js": {
+		"apps/ergoptia/src/common/core/text/data/domain/HotstringMatcher.spec.js": {
 			"duplicate_block": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/data/domain/ProfileSelector.js": {
+		"apps/ergoptia/src/common/core/text/data/domain/ProfileSelector.js": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/data/domain/Registry.spec.js": {
+		"apps/ergoptia/src/common/core/text/data/domain/Registry.spec.js": {
 			"duplicate_block": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/data/domain/Terminators.spec.js": {
+		"apps/ergoptia/src/common/core/text/data/domain/Terminators.spec.js": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/json.lua": {
+		"apps/ergoptia/src/common/core/text/engine/json.lua": {
 			"complex_function": 5,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/basic_string.lua": {
+		"apps/ergoptia/src/common/core/text/engine/toml_codec/basic_string.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/cleanup_roots.lua": {
+		"apps/ergoptia/src/common/core/text/engine/toml_codec/cleanup_roots.lua": {
 			"complex_function": 1,
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/codec.lua": {
+		"apps/ergoptia/src/common/core/text/engine/toml_codec/codec.lua": {
 			"complex_function": 7,
 			"long_file": 6,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/key_path.lua": {
+		"apps/ergoptia/src/common/core/text/engine/toml_codec/key_path.lua": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/leaf_rows.lua": {
+		"apps/ergoptia/src/common/core/text/engine/toml_codec/leaf_rows.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/reader.lua": {
+		"apps/ergoptia/src/common/core/text/engine/toml_codec/reader.lua": {
 			"complex_function": 5,
 			"duplicate_block": 2,
 			"long_file": 5,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/record_list.lua": {
+		"apps/ergoptia/src/common/core/text/engine/toml_codec/record_list.lua": {
 			"complex_function": 5,
 			"long_file": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/record_scanner.lua": {
+		"apps/ergoptia/src/common/core/text/engine/toml_codec/record_scanner.lua": {
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/toml_codec/writer.lua": {
+		"apps/ergoptia/src/common/core/text/engine/toml_codec/writer.lua": {
 			"complex_function": 8,
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 15,
 			"long_function": 4
 		},
-		"apps/ergoptia/src/_shared/core/text/engine/utils_core.lua": {
+		"apps/ergoptia/src/common/core/text/engine/utils_core.lua": {
 			"complex_function": 1,
 			"long_file": 4,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/timing/engine/owned_timer_slots.lua": {
+		"apps/ergoptia/src/common/core/timing/engine/owned_timer_slots.lua": {
 			"complex_function": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/core/ui/engine/cursor_window_policy.lua": {
+		"apps/ergoptia/src/common/core/ui/engine/cursor_window_policy.lua": {
 			"complex_function": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/core/ui/engine/native_app_switcher_owner.lua": {
+		"apps/ergoptia/src/common/core/ui/engine/native_app_switcher_owner.lua": {
 			"complex_function": 4,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/ui/engine/tooltip/llm_line.lua": {
+		"apps/ergoptia/src/common/core/ui/engine/tooltip/llm_line.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/ui/engine/webview/document_lease.lua": {
+		"apps/ergoptia/src/common/core/ui/engine/webview/document_lease.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/core/ui/engine/webview/presentation.lua": {
+		"apps/ergoptia/src/common/core/ui/engine/webview/presentation.lua": {
 			"complex_function": 6,
 			"duplicate_block": 8,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/_shared/core/ui/engine/webview/reading_preferences.lua": {
+		"apps/ergoptia/src/common/core/ui/engine/webview/reading_preferences.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/control_driver_control.lua": {
+		"apps/ergoptia/src/common/diagnostics/engine/control_driver_control.lua": {
 			"complex_function": 4
 		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/field_check/field_report.lua": {
+		"apps/ergoptia/src/common/diagnostics/engine/field_check/field_report.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/field_check/report.lua": {
+		"apps/ergoptia/src/common/diagnostics/engine/field_check/report.lua": {
 			"dead_export": 3
 		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/field_run/in_app.lua": {
+		"apps/ergoptia/src/common/diagnostics/engine/field_run/in_app.lua": {
 			"complex_function": 1,
 			"dead_export": 2
 		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/field_run/session_core.lua": {
+		"apps/ergoptia/src/common/diagnostics/engine/field_run/session_core.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/healthcheck/report.lua": {
+		"apps/ergoptia/src/common/diagnostics/engine/healthcheck/report.lua": {
 			"complex_function": 1,
 			"dead_export": 1,
 			"import_cycle": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/healthcheck/share.lua": {
+		"apps/ergoptia/src/common/diagnostics/engine/healthcheck/share.lua": {
 			"complex_function": 5,
 			"long_file": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/healthcheck/snapshot.lua": {
+		"apps/ergoptia/src/common/diagnostics/engine/healthcheck/snapshot.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/reports/issue_link.lua": {
+		"apps/ergoptia/src/common/diagnostics/engine/reports/issue_link.lua": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/_shared/diagnostics/engine/reports/redact.lua": {
+		"apps/ergoptia/src/common/diagnostics/engine/reports/redact.lua": {
 			"duplicate_block": 2,
 			"long_file": 1
 		},
-		"apps/ergoptia/src/_shared/menu/engine/frames/magic_frame.lua": {
+		"apps/ergoptia/src/common/menu/engine/frames/magic_frame.lua": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/_shared/menu/engine/frames/parent_source.lua": {
+		"apps/ergoptia/src/common/menu/engine/frames/parent_source.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/menu/engine/frames/personal_info_source.lua": {
+		"apps/ergoptia/src/common/menu/engine/frames/personal_info_source.lua": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/_shared/menu/engine/item_ref.lua": {
+		"apps/ergoptia/src/common/menu/engine/item_ref.lua": {
 			"complex_function": 3,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/_shared/menu/engine/manifest_reader_core.lua": {
+		"apps/ergoptia/src/common/menu/engine/manifest_reader_core.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/menu/engine/native_presentation_core.lua": {
+		"apps/ergoptia/src/common/menu/engine/native_presentation_core.lua": {
 			"complex_function": 3
 		},
-		"apps/ergoptia/src/_shared/menu/engine/programmable_hotstrings.lua": {
+		"apps/ergoptia/src/common/menu/engine/programmable_hotstrings.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/menu/engine/renderer.lua": {
+		"apps/ergoptia/src/common/menu/engine/renderer.lua": {
 			"complex_function": 28,
 			"duplicate_block": 2,
 			"import_cycle": 1,
 			"long_file": 24,
 			"long_function": 7
 		},
-		"apps/ergoptia/src/_shared/menu/engine/row_dialect.lua": {
+		"apps/ergoptia/src/common/menu/engine/row_dialect.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/menu/engine/wrap_mutation.lua": {
+		"apps/ergoptia/src/common/menu/engine/wrap_mutation.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/menu/engine/wrap_preferences.lua": {
+		"apps/ergoptia/src/common/menu/engine/wrap_preferences.lua": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/_shared/onboarding/engine/answers.lua": {
+		"apps/ergoptia/src/common/onboarding/engine/answers.lua": {
 			"complex_function": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/onboarding/engine/publication.lua": {
+		"apps/ergoptia/src/common/onboarding/engine/publication.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/platform/input/keycodes/evdev.lua": {
+		"apps/ergoptia/src/common/platform/input/keycodes/evdev.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/platform/input/keycodes/key_names.lua": {
+		"apps/ergoptia/src/common/platform/input/keycodes/key_names.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/platform/input/modifier_custody.lua": {
+		"apps/ergoptia/src/common/platform/input/modifier_custody.lua": {
 			"complex_function": 4,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/platform/input/send_input.lua": {
+		"apps/ergoptia/src/common/platform/input/send_input.lua": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/_shared/settings/data/value_schema/value_check.js": {
+		"apps/ergoptia/src/common/settings/data/value_schema/value_check.js": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/_shared/settings/engine/migration/cleanup_session.lua": {
+		"apps/ergoptia/src/common/settings/engine/migration/cleanup_session.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/settings/engine/migration/file_inverse.lua": {
+		"apps/ergoptia/src/common/settings/engine/migration/file_inverse.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/_shared/settings/engine/migration/legacy_folder_migration_core.lua": {
+		"apps/ergoptia/src/common/settings/engine/migration/legacy_folder_migration_core.lua": {
 			"duplicate_block": 1,
 			"long_file": 2
 		},
-		"apps/ergoptia/src/_shared/settings/engine/migration/migrate.lua": {
+		"apps/ergoptia/src/common/settings/engine/migration/migrate.lua": {
 			"complex_function": 14,
 			"duplicate_block": 1,
 			"import_cycle": 1,
 			"long_file": 15,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/_shared/settings/engine/migration/obsolete_parents.lua": {
+		"apps/ergoptia/src/common/settings/engine/migration/obsolete_parents.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/settings/engine/migration/outdated.lua": {
+		"apps/ergoptia/src/common/settings/engine/migration/outdated.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/settings/engine/migration/respell.lua": {
+		"apps/ergoptia/src/common/settings/engine/migration/respell.lua": {
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/settings/engine/migration/unused_keys.lua": {
+		"apps/ergoptia/src/common/settings/engine/migration/unused_keys.lua": {
 			"complex_function": 5,
 			"import_cycle": 1,
 			"long_file": 5,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/settings/engine/publication/defaults.lua": {
+		"apps/ergoptia/src/common/settings/engine/publication/defaults.lua": {
 			"complex_function": 3,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/settings/engine/publication/keyboard_publication.lua": {
+		"apps/ergoptia/src/common/settings/engine/publication/keyboard_publication.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/settings/engine/scope/composition.lua": {
+		"apps/ergoptia/src/common/settings/engine/scope/composition.lua": {
 			"complex_function": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/settings/engine/scope/fenced_transaction.lua": {
+		"apps/ergoptia/src/common/settings/engine/scope/fenced_transaction.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/settings/engine/scope/file.lua": {
+		"apps/ergoptia/src/common/settings/engine/scope/file.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/settings/engine/scope/owner.lua": {
+		"apps/ergoptia/src/common/settings/engine/scope/owner.lua": {
 			"complex_function": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/settings/engine/scope/script_config_authority.lua": {
+		"apps/ergoptia/src/common/settings/engine/scope/script_config_authority.lua": {
 			"complex_function": 1,
 			"import_cycle": 1
 		},
-		"apps/ergoptia/src/_shared/settings/engine/scope/script_scope_runtime.lua": {
+		"apps/ergoptia/src/common/settings/engine/scope/script_scope_runtime.lua": {
 			"complex_function": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/settings/engine/scope/transaction.lua": {
+		"apps/ergoptia/src/common/settings/engine/scope/transaction.lua": {
 			"complex_function": 4,
 			"import_cycle": 1,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/_shared/settings/engine/value_check.lua": {
+		"apps/ergoptia/src/common/settings/engine/value_check.lua": {
 			"complex_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/conformance/wrap_mutation.lua": {
+		"apps/ergoptia/src/common/tests/conformance/wrap_mutation.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/keystats/trigger_roi.lua": {
+		"apps/ergoptia/src/common/tests/corpus/keystats/trigger_roi.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/corpus/logger/parity_replay.lua": {
+		"apps/ergoptia/src/common/tests/corpus/logger/parity_replay.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/fixtures/application_notification_titles.lua": {
+		"apps/ergoptia/src/common/tests/fixtures/application_notification_titles.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/ai/agent_menu_root.lua": {
+		"apps/ergoptia/src/common/tests/lua/ai/agent_menu_root.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/ai/test_prediction_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/ai/test_prediction_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/assertions.lua": {
+		"apps/ergoptia/src/common/tests/lua/assertions.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/auto_click_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/auto_click_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/binding_publication_authority_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/binding_publication_authority_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/category_off_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/category_off_contract.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/check_session_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/check_session_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/clipboard_events_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/clipboard_events_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/common_autocorrection_migration_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/common_autocorrection_migration_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/key_combination_chords_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/key_combination_chords_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/local_server_discovery_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/local_server_discovery_contract.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/log_export_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/log_export_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/logger_volume_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/logger_volume_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/managed_network_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/managed_network_contract.lua": {
 			"dead_export": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/network_proxy_override_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/network_proxy_override_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/network_proxy_policy_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/network_proxy_policy_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/runner_discovery.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/runner_discovery.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/runner_home_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/runner_home_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/runner_poisoned_path.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/runner_poisoned_path.lua": {
 			"dead_export": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/runner_timing_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/runner_timing_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/text_cipher_raw_ingress_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/text_cipher_raw_ingress_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/text_migration_driver_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/text_migration_driver_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/text_migration_durability.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/text_migration_durability.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core/text_migration_runner_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core/text_migration_runner_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core_fs/storage_owned_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core_fs/storage_owned_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core_lifecycle/quit_admission_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core_lifecycle/quit_admission_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core_text/json_root_source_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core_text/json_root_source_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/core_text/table_util_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/core_text/table_util_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/debug_menu_layout_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/debug_menu_layout_contract.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/debug_parent_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/debug_parent_contract.lua": {
 			"duplicate_block": 7,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/diagnostics/field_report_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/diagnostics/field_report_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/document_lease_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/document_lease_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/driver_shared_logic_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/driver_shared_logic_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/error_dialog_core_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/error_dialog_core_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/format.lua": {
+		"apps/ergoptia/src/common/tests/lua/format.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/action_entry_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/action_entry_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/cascade_net_edit_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/cascade_net_edit_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/category_glyph_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/category_glyph_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/dictionary_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/dictionary_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/dynamic_hotstrings_user_scope_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/dynamic_hotstrings_user_scope_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/family_samples.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/family_samples.lua": {
 			"complex_function": 1,
 			"dead_export": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/language_conflicts_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/language_conflicts_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/language_menu_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/language_menu_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/personal_editor_preservation_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/personal_editor_preservation_contract.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/personal_model_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/personal_model_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/scope_overrides_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/scope_overrides_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/template_entry_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/template_entry_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/terminator_scope_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/terminator_scope_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/user_code_driver_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/user_code_driver_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/user_hotstring_menu_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/user_hotstring_menu_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/user_hotstrings_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/user_hotstrings_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/hotstrings/user_model_records_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/hotstrings/user_model_records_contract.lua": {
 			"duplicate_block": 2,
 			"long_file": 2,
 			"long_function": 4
 		},
-		"apps/ergoptia/src/_shared/tests/lua/keyboard/caps_word_auto_off_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/keyboard/caps_word_auto_off_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/keyboard/slot_roles_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/keyboard/slot_roles_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/keyboard/tap_binding_publication_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/keyboard/tap_binding_publication_contract.lua": {
 			"duplicate_block": 9,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/_shared/tests/lua/keyboard/tap_hold_copy_check_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/keyboard/tap_hold_copy_check_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/catalogue_source_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/catalogue_source_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/composer_check_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/composer_check_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/composer_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/composer_contract.lua": {
 			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/game_chat_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/game_chat_contract.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/game_chat_vision_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/game_chat_vision_contract.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/game_keys_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/game_keys_contract.lua": {
 			"long_function": 3
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/installed_extension_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/installed_extension_contract.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/installed_extension_manager_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/installed_extension_manager_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/installed_manager_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/installed_manager_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/installed_record_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/installed_record_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/installed_update_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/installed_update_contract.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/installed_update_manager_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/installed_update_manager_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/keyboard_binding_publication_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/keyboard_binding_publication_contract.lua": {
 			"duplicate_block": 3,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/keyboard_native_publication_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/keyboard_native_publication_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/keylayout_emulation_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/keylayout_emulation_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/keylayout_parser_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/keylayout_parser_contract.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/number_row_policy_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/number_row_policy_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/physical_slots_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/physical_slots_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/star_slot_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/star_slot_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/studio_corpus_text_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/studio_corpus_text_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/layouts/xkb_converter_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/layouts/xkb_converter_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/manual_profile_selection.lua": {
+		"apps/ergoptia/src/common/tests/lua/manual_profile_selection.lua": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/capability_gate_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/capability_gate_contract.lua": {
 			"complex_function": 1,
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/caption_layout_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/caption_layout_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/command_group_affix_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/command_group_affix_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/command_literal_prefix_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/command_literal_prefix_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/disabled_reasons_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/disabled_reasons_contract.lua": {
 			"duplicate_block": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/dynamic_caption_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/dynamic_caption_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/feature_notice_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/feature_notice_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/fixed_feature_parent_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/fixed_feature_parent_contract.lua": {
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/group_row_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/group_row_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/item_ref_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/item_ref_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/layout_caption_values_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/layout_caption_values_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/native_child_rows.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/native_child_rows.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/native_composition.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/native_composition.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/numbered_caption_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/numbered_caption_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/parent_source_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/parent_source_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/platform_lookup.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/platform_lookup.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/row_dialect_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/row_dialect_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/row_text.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/row_text.lua": {
 			"dead_export": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/separators_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/separators_contract.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/menu/top_level_separator_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/menu/top_level_separator_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/metrics/aggregation_corpus.lua": {
+		"apps/ergoptia/src/common/tests/lua/metrics/aggregation_corpus.lua": {
 			"dead_export": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/metrics/parent_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/metrics/parent_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/metrics/queries_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/metrics/queries_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/metrics/studio_ngrams_snapshot_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/metrics/studio_ngrams_snapshot_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/onboarding/answers_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/onboarding/answers_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/onboarding/publication_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/onboarding/publication_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/owned_timer_slots_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/owned_timer_slots_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/publication_recovery_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/publication_recovery_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/reading_preferences_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/reading_preferences_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/backup_binding_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/backup_binding_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/backup_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/backup_contract.lua": {
 			"duplicate_block": 2,
 			"long_file": 2,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/cleanup_roots_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/cleanup_roots_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/cleanup_session_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/cleanup_session_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/configuration_parent_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/configuration_parent_contract.lua": {
 			"complex_function": 1,
 			"duplicate_block": 7,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/guard_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/guard_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/legacy_folder_migration_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/legacy_folder_migration_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/migrate_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/migrate_contract.lua": {
 			"duplicate_block": 1,
 			"long_file": 11,
 			"long_function": 8
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/obsolete_parents_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/obsolete_parents_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/outdated_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/outdated_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/reset_failure_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/reset_failure_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/scope_composition_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/scope_composition_contract.lua": {
 			"long_file": 6,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/scope_file_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/scope_file_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/scope_owner_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/scope_owner_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/scope_plan_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/scope_plan_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/scope_script_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/scope_script_contract.lua": {
 			"long_function": 3
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/scope_script_field_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/scope_script_field_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/scope_script_runtime_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/scope_script_runtime_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/scope_sparse_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/scope_sparse_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/scope_transaction_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/scope_transaction_contract.lua": {
 			"long_file": 3,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/script_binding_publication_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/script_binding_publication_contract.lua": {
 			"duplicate_block": 11,
 			"long_file": 2,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/script_config_authority_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/script_config_authority_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/toml_batch_existing_key_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/toml_batch_existing_key_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/toml_batch_write_vectors_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/toml_batch_write_vectors_contract.lua": {
 			"complex_function": 1,
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/toml_document_shapes_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/toml_document_shapes_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/toml_dotted_keys_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/toml_dotted_keys_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/toml_inline_scalar_vectors_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/toml_inline_scalar_vectors_contract.lua": {
 			"duplicate_block": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/toml_noop_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/toml_noop_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/toml_quoted_headers_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/toml_quoted_headers_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/settings/unused_keys_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/settings/unused_keys_contract.lua": {
 			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 4
 		},
-		"apps/ergoptia/src/_shared/tests/lua/shared_helpers_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/shared_helpers_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/shortcuts/keep_awake_library_host_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/shortcuts/keep_awake_library_host_contract.lua": {
 			"duplicate_block": 1,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/source_emulation_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/source_emulation_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/updater/download_document_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/updater/download_document_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/updater/release_install_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/updater/release_install_contract.lua": {
 			"long_function": 4
 		},
-		"apps/ergoptia/src/_shared/tests/lua/updater/release_install_network_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/updater/release_install_network_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/updater/release_parser_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/updater/release_parser_contract.lua": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/tests/lua/value_check_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/value_check_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/workflows/workflow_editor_host_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/workflows/workflow_editor_host_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/workflows/workflow_owner_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/workflows/workflow_owner_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/workflows/workflow_runner_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/workflows/workflow_runner_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/tests/lua/workflows/workflow_screen_contract.lua": {
+		"apps/ergoptia/src/common/tests/lua/workflows/workflow_screen_contract.lua": {
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/ui/action_picker/script.js": {
+		"apps/ergoptia/src/common/ui/action_picker/script.js": {
 			"complex_function": 3,
 			"long_file": 8,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/ui/changelog/atom_feed.js": {
+		"apps/ergoptia/src/common/ui/changelog/atom_feed.js": {
 			"complex_function": 3,
 			"long_file": 1
 		},
-		"apps/ergoptia/src/_shared/ui/changelog/release_body.js": {
+		"apps/ergoptia/src/common/ui/changelog/release_body.js": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/changelog/script.js": {
+		"apps/ergoptia/src/common/ui/changelog/script.js": {
 			"complex_function": 4,
 			"long_file": 11
 		},
-		"apps/ergoptia/src/_shared/ui/download_window/network_failure.js": {
+		"apps/ergoptia/src/common/ui/download_window/network_failure.js": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/download_window/script.js": {
+		"apps/ergoptia/src/common/ui/download_window/script.js": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/edit_history.js": {
+		"apps/ergoptia/src/common/ui/edit_history.js": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/emulation_picker/script.js": {
+		"apps/ergoptia/src/common/ui/emulation_picker/script.js": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/error_dialog/script.js": {
+		"apps/ergoptia/src/common/ui/error_dialog/script.js": {
 			"duplicate_block": 2
 		},
-		"apps/ergoptia/src/_shared/ui/field_report/script.js": {
+		"apps/ergoptia/src/common/ui/field_report/script.js": {
 			"duplicate_block": 2
 		},
-		"apps/ergoptia/src/_shared/ui/healthcheck/checks.js": {
+		"apps/ergoptia/src/common/ui/healthcheck/checks.js": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/healthcheck/model.js": {
+		"apps/ergoptia/src/common/ui/healthcheck/model.js": {
 			"complex_function": 6,
 			"long_file": 11,
 			"long_function": 3
 		},
-		"apps/ergoptia/src/_shared/ui/healthcheck/script.js": {
+		"apps/ergoptia/src/common/ui/healthcheck/script.js": {
 			"complex_function": 3,
 			"duplicate_block": 1,
 			"long_file": 2
 		},
-		"apps/ergoptia/src/_shared/ui/hotstring_editor/script.js": {
+		"apps/ergoptia/src/common/ui/hotstring_editor/script.js": {
 			"complex_function": 3,
 			"duplicate_block": 5,
 			"long_file": 22,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/ui/hotstring_template.js": {
+		"apps/ergoptia/src/common/ui/hotstring_template.js": {
 			"complex_function": 13,
 			"long_file": 11,
 			"long_function": 7
 		},
-		"apps/ergoptia/src/_shared/ui/hotstring_template_picker.js": {
+		"apps/ergoptia/src/common/ui/hotstring_template_picker.js": {
 			"complex_function": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/hotstrings_config_window/script.js": {
+		"apps/ergoptia/src/common/ui/hotstrings_config_window/script.js": {
 			"long_file": 1
 		},
-		"apps/ergoptia/src/_shared/ui/issue_link.js": {
+		"apps/ergoptia/src/common/ui/issue_link.js": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/keep_awake_library/script.js": {
+		"apps/ergoptia/src/common/ui/keep_awake_library/script.js": {
 			"duplicate_block": 1,
 			"long_file": 1,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/layout_editor_window/script.js": {
+		"apps/ergoptia/src/common/ui/layout_editor_window/script.js": {
 			"complex_function": 1,
 			"long_file": 6
 		},
-		"apps/ergoptia/src/_shared/ui/layout_manager/script.js": {
+		"apps/ergoptia/src/common/ui/layout_manager/script.js": {
 			"complex_function": 4,
 			"long_file": 3
 		},
-		"apps/ergoptia/src/_shared/ui/markdown.js": {
+		"apps/ergoptia/src/common/ui/markdown.js": {
 			"complex_function": 3,
 			"long_file": 3,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/ui/metrics_apps/charts.js": {
+		"apps/ergoptia/src/common/ui/metrics_apps/charts.js": {
 			"long_file": 4
 		},
-		"apps/ergoptia/src/_shared/ui/metrics_apps/state.js": {
+		"apps/ergoptia/src/common/ui/metrics_apps/state.js": {
 			"complex_function": 1,
 			"long_file": 2,
 			"long_function": 2
 		},
-		"apps/ergoptia/src/_shared/ui/metrics_typing/charts.js": {
+		"apps/ergoptia/src/common/ui/metrics_typing/charts.js": {
 			"duplicate_block": 4,
 			"long_file": 6
 		},
-		"apps/ergoptia/src/_shared/ui/metrics_typing/data.js": {
+		"apps/ergoptia/src/common/ui/metrics_typing/data.js": {
 			"complex_function": 11,
 			"duplicate_block": 2,
 			"long_file": 33,
 			"long_function": 13
 		},
-		"apps/ergoptia/src/_shared/ui/metrics_typing/main.js": {
+		"apps/ergoptia/src/common/ui/metrics_typing/main.js": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/metrics_typing/state.js": {
+		"apps/ergoptia/src/common/ui/metrics_typing/state.js": {
 			"long_file": 3
 		},
-		"apps/ergoptia/src/_shared/ui/metrics_typing/table.js": {
+		"apps/ergoptia/src/common/ui/metrics_typing/table.js": {
 			"complex_function": 6,
 			"duplicate_block": 2,
 			"long_file": 15,
 			"long_function": 8
 		},
-		"apps/ergoptia/src/_shared/ui/model_browser/script.js": {
+		"apps/ergoptia/src/common/ui/model_browser/script.js": {
 			"complex_function": 3,
 			"long_file": 9,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/onboarding/script.js": {
+		"apps/ergoptia/src/common/ui/onboarding/script.js": {
 			"complex_function": 1,
 			"long_file": 9
 		},
-		"apps/ergoptia/src/_shared/ui/prompt_editor/script.js": {
+		"apps/ergoptia/src/common/ui/prompt_editor/script.js": {
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_file": 2,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/redact.js": {
+		"apps/ergoptia/src/common/ui/redact.js": {
 			"duplicate_block": 2,
 			"long_file": 1
 		},
-		"apps/ergoptia/src/_shared/ui/repository_links.js": {
+		"apps/ergoptia/src/common/ui/repository_links.js": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/transfer_progress.js": {
+		"apps/ergoptia/src/common/ui/transfer_progress.js": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/update_channels.js": {
+		"apps/ergoptia/src/common/ui/update_channels.js": {
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/update_check/script.js": {
+		"apps/ergoptia/src/common/ui/update_check/script.js": {
 			"complex_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/user_workflows/script.js": {
+		"apps/ergoptia/src/common/ui/user_workflows/script.js": {
 			"complex_function": 1,
 			"duplicate_block": 1,
 			"long_file": 4,
 			"long_function": 1
 		},
-		"apps/ergoptia/src/_shared/ui/workflow_model.js": {
+		"apps/ergoptia/src/common/ui/workflow_model.js": {
 			"complex_function": 1,
 			"long_function": 1
 		},

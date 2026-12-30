@@ -105,7 +105,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
-			"reason": "A path that begins with /./ is refused by the last line, which asks for linux/ or _shared/ first: only its later places matter here."
+			"reason": "A path that begins with /./ is refused by the last line, which asks for linux/ or common/ first: only its later places matter here."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
@@ -113,7 +113,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 2,
-			"reason": "A path that begins with /../ is refused by the last line, which asks for linux/ or _shared/ first: only its later places matter here."
+			"reason": "A path that begins with /../ is refused by the last line, which asks for linux/ or common/ first: only its later places matter here."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
@@ -121,7 +121,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
-			"reason": "A path that begins with a space is refused by the last line, which asks for linux/ or _shared/ first."
+			"reason": "A path that begins with a space is refused by the last line, which asks for linux/ or common/ first."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
@@ -129,7 +129,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 2,
-			"reason": "A path that begins with a tab is refused by the last line, which asks for linux/ or _shared/ first."
+			"reason": "A path that begins with a tab is refused by the last line, which asks for linux/ or common/ first."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
@@ -176,7 +176,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 1,
-			"reason": "A path that begins with a backslash is refused by the last line, which asks for linux/ or _shared/ first."
+			"reason": "A path that begins with a backslash is refused by the last line, which asks for linux/ or common/ first."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",
@@ -184,7 +184,7 @@
 			"original": "1",
 			"replacement": "2",
 			"occurrence": 2,
-			"reason": "A path that begins with a NUL byte is refused by the last line, which asks for linux/ or _shared/ first."
+			"reason": "A path that begins with a NUL byte is refused by the last line, which asks for linux/ or common/ first."
 		},
 		{
 			"file": "{ergoptia.linux}/core/lifecycle/engine/bytecode_package.lua",

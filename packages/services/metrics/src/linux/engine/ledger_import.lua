@@ -98,7 +98,7 @@ function M.is_foreign_device_id(name)
 end
 
 --- The columns of every raw events_* table of the shared schema.
---- @param schema string Text of _shared/metrics/data/db/schema.sql.
+--- @param schema string Text of common/metrics/data/db/schema.sql.
 --- @return table columns { [table] = { [column] = true } }
 function M.raw_columns(schema)
 	local out = {}

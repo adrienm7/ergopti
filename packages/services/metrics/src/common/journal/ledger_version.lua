@@ -1,4 +1,4 @@
---- _shared/metrics/engine/journal/ledger_version.lua
+--- common/metrics/engine/journal/ledger_version.lua
 
 --- ==============================================================================
 --- MODULE: Ledger Version (Shared)

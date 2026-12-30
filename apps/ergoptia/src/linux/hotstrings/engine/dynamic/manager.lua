@@ -13,7 +13,7 @@
 ---    and registers one rule per letter shortcut (e.g. "@p" → first_name).
 --- 2. Date rules: td → 2026_07_08, dt → 08/07/2026, date → long French.
 --- 3. Shared engine: delegates all matching logic to the canonical
----    _shared/hotstrings/engine/dynamic/core.lua module — zero duplication.
+---    common/hotstrings/engine/dynamic/core.lua module — zero duplication.
 --- 4. Trigger-agnostic: the caller supplies the trigger character (default
 ---    "★") so the engine matches regardless of which key the user configured.
 --- 5. Injection: when a match fires, delegates to hotstrings.engine.injector
@@ -1055,8 +1055,8 @@ end
 ---
 --- `id` is the manifest id under `hotstrings.dynamic`; `section` is what the
 --- shared engine registers the rule under, and the two differ because the locale
---- catalogue folds underscores away. `_shared/settings/data/features/manifest.toml`
---- and `_shared/core/i18n/data/locales/*.json` are those two spellings' sources.
+--- catalogue folds underscores away. `common/settings/data/features/manifest.toml`
+--- and `common/core/i18n/data/locales/*.json` are those two spellings' sources.
 ---
 --- Windows and macOS offer one toggle per family; Linux offered only the
 --- category gate, and the plan recorded the blocker as "the shared engine

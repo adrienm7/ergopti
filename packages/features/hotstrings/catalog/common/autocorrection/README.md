@@ -1,4 +1,4 @@
-<!-- _shared/hotstrings/data/autocorrection/README.md -->
+<!-- common/hotstrings/data/autocorrection/README.md -->
 
 # Common autocorrection classification
 
@@ -12,7 +12,7 @@ went to `french_autocorrection.acronyms`, `vendome` to
 since the capture; the assignment only pins the captured ones.
 
 The independent reference is
-`_shared/tests/corpus/hotstrings/common_autocorrection_entries.json`. It was
+`common/tests/corpus/hotstrings/common_autocorrection_entries.json`. It was
 captured once from the unchanged legacy source before any split. Its source
 commit and digest record that capture. It preserves all 140 triggers, outputs,
 flags, original ordinals, metadata, section identity and the common priority

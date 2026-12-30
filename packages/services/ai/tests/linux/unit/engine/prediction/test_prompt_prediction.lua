@@ -27,7 +27,7 @@ local Rewrite = require("ai.engine.prediction.rewrite")
 local PromptBuilder = require("ai.engine.prediction.prompt_builder_core")
 
 local ENTRY = { id = "cerebras-1", provider = "cerebras", label = "Cerebras", token = "k", model = "", base_url = "" }
-local REWRITE_CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/llm/rewrite_vectors.json"
+local REWRITE_CORPUS = helpers.driver_root() .. "/../common/tests/corpus/llm/rewrite_vectors.json"
 
 -- Modules loaded afresh for each scenario, so they bind the scripted boundaries
 local RELOADED = {
@@ -533,10 +533,10 @@ end)
 -- ============================================
 -- ============================================
 
--- The retry policy of _shared/ai/data/inference.json, which macOS and
+-- The retry policy of common/ai/data/inference.json, which macOS and
 -- Windows already apply: max_multiplier attempts per requested prediction,
 -- and a failed or empty attempt followed by one with more room and warmth.
-local INFERENCE = helpers.driver_root() .. "/../_shared/ai/data/inference.json"
+local INFERENCE = helpers.driver_root() .. "/../common/ai/data/inference.json"
 
 --- The shared retry policy, read from its single source.
 --- @return table

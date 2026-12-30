@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/backspace_restore.lua
+--- common/hotstrings/engine/backspace_restore.lua
 
 --- ==============================================================================
 --- MODULE: Backspace Restore Rule (shared)
@@ -6,7 +6,7 @@
 --- Decides what a Backspace pressed right after an expansion gives back, and
 --- until when it still does. The macOS expander and the Linux daemon call it;
 --- the AutoHotkey port replays the same vectors
---- (_shared/tests/corpus/hotstrings/backspace_restore_vectors.json).
+--- (common/tests/corpus/hotstrings/backspace_restore_vectors.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. The magic key is an action, not text: a trigger it ended (« td★ ») comes

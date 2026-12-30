@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Tone Ladder Actions (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/llm/tone_vectors.json, which the shared Lua
+; Replays common/tests/corpus/llm/tone_vectors.json, which the shared Lua
 ; module (macOS, Linux) replays too, through ai/engine/prediction/tone.ahk, then drives
 ; the four tone actions through the real code path with only the outer
 ; boundaries faked: the selection reader, the focus probe, the network (the

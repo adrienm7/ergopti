@@ -83,7 +83,7 @@ _GPO_Source(Owners) {
 	Owners["stop_observers"] := StopBindings
 	Source := "#Requires AutoHotkey v2.0`n#SingleInstance Off`n#NoTrayIcon`n#Warn VarUnset, Off`n"
 	Source .= "global _GPO_ActualOwnerHash := " . _GPO_Quote(Owners["click_owner_sha256"]) . "`n"
-	Source .= "global _GPO_SourceShared := " . _GPO_Quote(_DriverDir . "\..\_shared") . "`n"
+	Source .= "global _GPO_SourceShared := " . _GPO_Quote(_DriverDir . "\..\common") . "`n"
 	Seen := Map()
 	Imports := []
 	Dispatcher := _GKO_DispatcherOwner()

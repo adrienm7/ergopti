@@ -5,7 +5,7 @@
 ; DESCRIPTION:
 ; The tint keeps only the hue of an accent. These vectors walk the whole colour
 ; wheel, sector edges included, at two lightnesses and saturations, and are the
-; output of the shared reference (_shared/core/ui/data/tooltip/tint.js), exact to
+; output of the shared reference (common/core/ui/data/tooltip/tint.js), exact to
 ; the last bit where the contract test accepts one unit of drift.
 ; ==============================================================================
 

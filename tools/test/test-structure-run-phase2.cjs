@@ -24,10 +24,10 @@ const RUNNER = path.join(__dirname, '..', 'audit', 'structure', 'run-phase2.cjs'
 
 function run() {
 	assert.deepEqual(
-		Runner.parseArgs(['--from', '_shared', '--to', 'core/ui', '--gate', 'npm test']),
+		Runner.parseArgs(['--from', 'common', '--to', 'core/ui', '--gate', 'npm test']),
 		{
 			gates: ['npm test'],
-			from: '_shared',
+			from: 'common',
 			to: 'core/ui',
 			receipt: null,
 			commit: true
@@ -166,7 +166,7 @@ function run() {
 	const os = require('node:os');
 	const fsx = require('node:fs');
 	const drivers = fsx.mkdtempSync(path.join(os.tmpdir(), 'ergopti-drivers-'));
-	for (const dir of ['windows/_generated', '_shared/_generated', 'docs', 'old/adapters'])
+	for (const dir of ['windows/_generated', 'common/_generated', 'docs', 'old/adapters'])
 		fsx.mkdirSync(path.join(drivers, dir), { recursive: true });
 	assert.deepEqual(driverNames(drivers), ['windows']);
 	fsx.rmSync(drivers, { recursive: true, force: true });

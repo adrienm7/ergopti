@@ -18,7 +18,7 @@
 ---    menus list it wherever its format serves (ai/engine/api/provider_uses.lua).
 ---    Backboard (a message on a new thread, naming the key's assistant, which
 ---    is created once per key and session) and decisions (TypeSafe's Jev, the
----    agent's System 1 only) take the shapes of _shared/ai/engine/api/remote_formats.lua.
+---    agent's System 1 only) take the shapes of common/ai/engine/api/remote_formats.lua.
 --- 2. Async non-streaming — every call goes through ``hs.http.asyncPost`` so
 ---    the main thread never blocks. Remote streaming is intentionally OFF:
 ---    the three popular streaming flavours (OpenAI SSE / Anthropic event
@@ -106,7 +106,7 @@ if not ok_kl then keystats = nil end
 -- =======================================
 -- =======================================
 
---- Loaded from _shared/ai/data/api_providers.json at require time (AHK twin loads the
+--- Loaded from common/ai/data/api_providers.json at require time (AHK twin loads the
 --- same file). Adding a provider = one entry in the JSON plus (optionally) a
 --- new format branch in build_payload / post_and_parse_resolved below.
 --- Returns (providers_table, order_array, prices_table) on success, or three
@@ -422,7 +422,7 @@ function M.provider_serves(provider_id, use)
 end
 
 local DEDUPLICATION_ENABLED      = ApiCommon.DEFAULT_DEDUPLICATION_ENABLED
--- Retry policy from _shared/ai/data/inference.json (common.lua) so the
+-- Retry policy from common/ai/data/inference.json (common.lua) so the
 -- remote backend tracks the same retry budget as Ollama / MLX.
 local _R_MAX_MULT, _R_TEMP_STEP, _R_EXTRA_TOKENS = ApiCommon.get_retry_policy()
 local RETRY_FAILED_PREDICTION    = (_R_MAX_MULT or 0) > 1
@@ -442,7 +442,7 @@ local RETRY_FAILED_MAX_MULT      = _R_MAX_MULT
 -- ``base_url`` overrides the provider default when present (empty string =
 -- inherit). ``label`` is the name a user typed in builds before 2026-10: it is
 -- kept as stored and never read, since every tray names an entry after its
--- provider and model (_shared/ai/engine/api/entry_names.lua).
+-- provider and model (common/ai/engine/api/entry_names.lua).
 local _entries = {}
 local _active_id = ""
 local _is_ready = false
@@ -1310,7 +1310,7 @@ end
 -- =======================================
 -- =======================================
 
--- The shared base URL boundary (_shared/ai/engine/api/base_url.lua).
+-- The shared base URL boundary (common/ai/engine/api/base_url.lua).
 local normalize_base_url = require("ai.engine.api.base_url").normalize
 
 --- Resolves and validates the effective base URL for one entry/provider pair.
@@ -2362,7 +2362,7 @@ end
 -- The listing state of each entry's provider, by entry id: the model selector
 -- page shows one row per listed model, or the provider's known models and a
 -- typed-id row while it is pending, refused or unavailable
--- (_shared/ai/engine/api/model_listing.lua).
+-- (common/ai/engine/api/model_listing.lua).
 --- The ids the active entry's provider listed at its last successful listing.
 --- @param entry_id string Entry identifier.
 --- @return table|nil ids Nil before a listing succeeded for this entry.

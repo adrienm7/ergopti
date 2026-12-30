@@ -16,7 +16,7 @@ local driver = helpers.driver_root():gsub("/$", "")
 -- genuine absolute ConfigMigrate/Writer before Preferences uses relative names.
 local child = [=[
 local driver, inherited, mode, scratch = assert(arg[1]), assert(arg[2]), assert(arg[3]), assert(arg[4])
-local shared = assert(driver:match("^(.*)/macos$")) .. "/_shared"
+local shared = assert(driver:match("^(.*)/macos$")) .. "/common"
 local absolute = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;"
 package.path = absolute .. inherited
 _G.hs = require("tests.stubs.hs")
@@ -41,7 +41,7 @@ if mode ~= "absolute" and mode ~= "relative" then
 	end
 end
 if mode ~= "absolute" then
-	package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. inherited
+	package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. inherited
 end
 local ok, result = pcall(require, "settings.engine.preferences.preferences")
 assert(ok == expected, "normal-loader admission " .. mode .. ": " .. tostring(result))

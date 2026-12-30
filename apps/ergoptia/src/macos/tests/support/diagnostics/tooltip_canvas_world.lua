@@ -128,7 +128,7 @@ local function loader(world, env)
 			sizes = { main = 14 }, colors = { glyph_badge = { white = 0.1 } } },
 		["core.text.engine.toml_codec.reader"] = { parse = function(path)
 			local folder, file = path:match("^(.*)/([^/]+)$")
-			assert(folder == M.ROOT .. "/_shared/hotstrings/data/catalogue", "foreign catalogue: " .. path)
+			assert(folder == M.ROOT .. "/common/hotstrings/data/catalogue", "foreign catalogue: " .. path)
 			local answer = world.fault("catalogue", file)
 			if answer ~= nil then return answer or nil end
 			return CATALOGUE[file]
