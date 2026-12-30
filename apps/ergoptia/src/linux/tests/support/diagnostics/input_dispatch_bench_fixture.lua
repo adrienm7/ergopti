@@ -177,7 +177,9 @@ end
 function REPORT()
 	if REPORT_CODES then REPORT_CODES() end
 	print("FACT restored " .. tostring(os.getenv == replaced))
-	print("FACT removed " .. tostring(scratch and os.execute("test -e '" .. scratch .. "'") ~= 0))
+	-- LuaJIT answers 0 for a success, or true when it is built for Lua 5.2
+	local still = scratch and os.execute("test -e '" .. scratch .. "'")
+	print("FACT removed " .. tostring(scratch and not (still == true or still == 0)))
 end
 ]==]
 
