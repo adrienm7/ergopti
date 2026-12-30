@@ -291,7 +291,7 @@ const LINK = /^(?:(?:term|article|post|layout|page):|https:\/\/|#)/;
 function bodyReferenceProblems(body, known) {
 	const problems = [];
 	for (const [, scheme, target] of body.matchAll(
-		/\]\((term|article|post|layout|page):([^)\s#]*)/g
+		/\]\((term|article|post|layout|page):([^)\s]*)/g
 	)) {
 		const exists =
 			scheme === 'page' ? known.pages.has(target) : linkable(known, SCHEME_KIND[scheme], target);

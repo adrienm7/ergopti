@@ -78,6 +78,13 @@ test('a link of the body has a scheme the site knows', () => {
 		]);
 });
 
+test('a link to a heading of another page is refused: the site looks its whole target up', () => {
+	assert.deepEqual(check(english('See [a](term:roll#why) and [b](page:lab#top).')), [
+		'link term:roll#why does not exist',
+		'link page:lab#top does not exist'
+	]);
+});
+
 test('a translation holds each of the words the English page has', () => {
 	const source = english('Two keys.');
 	const front = {
