@@ -256,7 +256,7 @@ async function downloads() {
 	const page = await rendered('en', 'Downloads', { systems: SYSTEMS });
 	const { html, head, t, navigation } = page;
 	assert.deepEqual(scripts(head), ['/js/downloads.js']);
-	const list = byAttribute(html, 'ul', 'class', 'platforms pairs');
+	const list = byAttribute(html, 'ul', 'class', 'platforms');
 	assert.equal(list.attributes['data-release'], navigation.RELEASE_API);
 	assert.equal(list.attributes['data-locale'], page.locale);
 	const [windows, macos, linux, android] = elements(html, 'li').filter((li) =>
