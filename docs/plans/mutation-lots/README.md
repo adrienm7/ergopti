@@ -29,8 +29,7 @@ Finished, their page kept for its notes and its equivalents:
 [keyboard-macos-engine](keyboard-macos-engine.md),
 [tools-build-python-a](tools-build-python-a.md),
 [updater-lua](updater-lua.md),
-[tools-diagnostics-rest](tools-diagnostics-rest.md) (two AutoHotkey helpers have no
-verdict), [web-hotstring-editor](web-hotstring-editor.md),
+[tools-diagnostics-rest](tools-diagnostics-rest.md), [web-hotstring-editor](web-hotstring-editor.md),
 [web-imports-palette](web-imports-palette.md), [web-metrics](web-metrics.md) and
 [menu-windows-ui](menu-windows-ui.md), [metrics-macos](metrics-macos.md), [metrics-windows-reader](metrics-windows-reader.md), [web-layout-editor](web-layout-editor.md),
 [web-packages](web-packages.md). Finished and without a page: `platform-lua`, `gestures-linux`,
@@ -41,7 +40,8 @@ The measuring tool missed some statements until 30 December; the mutants they ad
 `core-text-a`, `core-text-b`, `linux-process`, the eight `ai-*` configurations of Lua, `hotstrings-windows` (with its part `-b`), `shortcuts-windows`,
 `process-windows`, `core-windows-fs-text`, `hotstrings-linux` (its windows and its daemon entry included),
 `hotstrings-common`, `hotstrings-macos`, `shared-dictionary`, `gestures-windows`, `keyboard-windows`, and the
-Lua layouts, keyboard, gestures and `keyviz` ([last-layouts-keyboard](last-layouts-keyboard.md)).
+Lua layouts, keyboard, gestures and `keyviz` ([last-layouts-keyboard](last-layouts-keyboard.md)), and the Lua actions,
+shortcuts, platform, updater and tools ([last-actions-shortcuts-lua](last-actions-shortcuts-lua.md)).
 
 ## Lots to finish
 
