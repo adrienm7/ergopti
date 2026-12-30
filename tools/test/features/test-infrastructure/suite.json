@@ -2363,6 +2363,15 @@
 			"platforms": ["linux"],
 			"requires": ["python"],
 			"exclusive": true
+		},
+		{
+			"id": "push-gates",
+			"ordinal": 1476,
+			"name": "what decides whether a push is green selects, judges, reuses and excuses a gate as its unit tests state",
+			"cmd": "node",
+			"args": ["--test", "tools/test/push_gates/*.test.cjs"],
+			"repro": "npm run test:push-gates",
+			"requires": ["symlink"]
 		}
 	]
 }

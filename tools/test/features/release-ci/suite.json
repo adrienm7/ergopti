@@ -631,7 +631,7 @@
 		},
 		{
 			"id": "python-builders",
-			"ordinal": 1476,
+			"ordinal": 1477,
 			"name": "every Python test of the builders passes",
 			"cmd": "node",
 			"args": ["tools/test/run-python-tests.cjs", "build"],

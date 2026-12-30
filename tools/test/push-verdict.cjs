@@ -14,8 +14,10 @@
  *
  * FEATURES & RATIONALE:
  * 1. A verdict is keyed on the stable patch-ids of the pushed commits (git
- *    patch-id --stable), which a rebase that applies cleanly keeps, and holds
- *    the gates that passed, the verified base and the patch's files.
+ *    patch-id --verbatim), which a rebase that applies cleanly keeps, and holds
+ *    the gates that passed, the verified base and the patch's files. The identity
+ *    counts the blanks, which move a Python line into another block and which the
+ *    format gate judges, and what a merge commit holds beyond its two sides.
  * 2. It is reused only when the new base descends from the verified one. The
  *    gates re-run are those the current plan selects that the verdict lacks,
  *    plus those the upstream changes touching the patch's files select; when
@@ -41,47 +43,41 @@ const { execFileSync } = require('node:child_process');
 // Verdicts kept per checkout; the oldest go first.
 const MAX_VERDICTS = 50;
 const STORE_NAME = 'ergopti-push-verdicts.json';
-const SHA_PATTERN = /^[0-9a-f]{40}$/;
 const GATE_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
 /**
- * The most output one git call may give. The patch of a branch can be larger:
- * on 2026-12-28 one commit of word data weighed 512 MB, and the planner stopped
- * every push of its branch with ENOBUFS. The patch goes through a file.
+ * The most output one git call may give: what Node can hold. The patch of a branch can
+ * pass it: on 2026-12-28 one commit of word data weighed 512 MB, and the planner stopped
+ * every push of its branch. The patch goes through a file.
  */
-const GIT_OUTPUT_MOST = 1 << 28;
+const GIT_OUTPUT_MOST = Number.POSITIVE_INFINITY;
 
 /** Runs git in a checkout and returns its output. */
-function git(cwd, args, input, most = GIT_OUTPUT_MOST) {
+function git(cwd, args, most = GIT_OUTPUT_MOST) {
 	return execFileSync('git', args, {
 		cwd,
 		encoding: 'utf8',
-		input,
 		maxBuffer: most,
-		stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe']
+		stdio: 'pipe'
 	});
 }
 
 /** Resolves a revision to its full commit SHA, failing on anything else. */
 function commitOf(cwd, revision) {
-	const sha = git(cwd, [
-		'rev-parse',
-		'--verify',
-		'--end-of-options',
-		revision + '^{commit}'
-	]).trim();
-	if (!SHA_PATTERN.test(sha)) throw new Error('Not a commit: ' + revision);
-	return sha;
+	return git(cwd, ['rev-parse', '--verify', '--end-of-options', revision + '^{commit}']).trim();
 }
 
-/** Whether one commit is an ancestor of another (or the same). */
+/**
+ * Whether one commit is an ancestor of another (or the same). A commit this checkout
+ * no longer has, such as the base of a branch rebased and collected since, is none:
+ * every caller then trusts nothing, and the record of a passing push goes on.
+ */
 function isAncestor(cwd, ancestor, descendant) {
 	try {
 		git(cwd, ['merge-base', '--is-ancestor', ancestor, descendant]);
 		return true;
-	} catch (error) {
-		if (error.status === 1) return false;
-		throw error;
+	} catch {
+		return false;
 	}
 }
 
@@ -94,8 +90,9 @@ function filesBetween(cwd, from, to) {
 }
 
 /**
- * The stable patch-ids of a range's non-merge commits, as git patch-id lists
- * them, the patch written to a file in between.
+ * The patch-ids of a range's commits, as git patch-id lists them, the patch
+ * written to a file in between. A merge counts for what it holds that merging its
+ * parents does not give (--remerge-diff), so one that applied cleanly adds nothing.
  * @param {string} cwd Checkout root.
  * @param {string} base Verified base.
  * @param {string} head Pushed head.
@@ -111,34 +108,33 @@ function rangePatchIds(cwd, base, head, most) {
 			[
 				'log',
 				'-p',
-				'--no-merges',
+				'--remerge-diff',
 				'--no-color',
 				'--no-ext-diff',
 				'--output=' + file,
 				base + '..' + head
 			],
-			undefined,
 			most
 		);
 		const patch = fs.openSync(file, 'r');
 		try {
-			return execFileSync('git', ['patch-id', '--stable'], {
+			return execFileSync('git', ['patch-id', '--verbatim'], {
 				cwd,
 				encoding: 'utf8',
 				maxBuffer: most,
-				stdio: [patch, 'pipe', 'pipe']
+				stdio: [patch]
 			});
 		} finally {
 			fs.closeSync(patch);
 		}
 	} finally {
-		fs.rmSync(folder, { recursive: true, force: true });
+		fs.rmSync(folder, { recursive: true });
 	}
 }
 
 /**
- * The patch identity of a pushed range: the sorted stable patch-ids of its
- * non-merge commits, the hash that keys the verdict, and the files they touch.
+ * The patch identity of a pushed range: the sorted patch-ids of its commits
+ * (rangePatchIds), the hash that keys the verdict, and the files they touch.
  * @param {string} cwd Checkout root.
  * @param {string} base Verified base.
  * @param {string} head Pushed head.
@@ -157,7 +153,7 @@ function patchIdentity(cwd, base, head, most = GIT_OUTPUT_MOST) {
 		...new Set(
 			git(cwd, [
 				'log',
-				'--no-merges',
+				'--remerge-diff',
 				'--name-only',
 				'--no-renames',
 				'--format=',
@@ -167,7 +163,7 @@ function patchIdentity(cwd, base, head, most = GIT_OUTPUT_MOST) {
 				.filter(Boolean)
 		)
 	].sort();
-	const key = crypto.createHash('sha256').update(patchIds.join('\n')).digest('hex');
+	const key = crypto.createHash('sha256').update(JSON.stringify(patchIds)).digest('hex');
 	return { key, patchIds, files };
 }
 
@@ -181,7 +177,7 @@ function storePath(cwd) {
 function readStore(cwd) {
 	const file = storePath(cwd);
 	if (!fs.existsSync(file)) return { schema_version: 1, verdicts: [] };
-	const store = JSON.parse(fs.readFileSync(file, 'utf8'));
+	const store = JSON.parse(fs.readFileSync(file));
 	if (!store || store.schema_version !== 1 || !Array.isArray(store.verdicts))
 		throw new Error('Malformed push verdict store: ' + file);
 	return store;
@@ -190,8 +186,8 @@ function readStore(cwd) {
 /** Writes the store atomically. */
 function writeStore(cwd, store) {
 	const file = storePath(cwd);
-	const temporary = file + '.' + process.pid + '.tmp';
-	fs.writeFileSync(temporary, JSON.stringify(store, null, '\t') + '\n', 'utf8');
+	const temporary = `${file}.${process.pid}.tmp`;
+	fs.writeFileSync(temporary, JSON.stringify(store, null, '\t') + '\n');
 	fs.renameSync(temporary, file);
 }
 
@@ -222,7 +218,7 @@ function record(cwd, base, head, gates, now = () => new Date().toISOString()) {
 		patch_ids: identity.patchIds,
 		files: identity.files,
 		base: baseSha,
-		gates: gateList([...kept, ...gates]),
+		gates: gateList([...kept, ...gateList(gates)]),
 		recorded_at: now()
 	};
 	store.verdicts = [verdict, ...store.verdicts.filter((entry) => entry.key !== identity.key)].slice(
@@ -249,13 +245,7 @@ function plan(cwd, base, head, selectGates) {
 	const verdict = readStore(cwd).verdicts.find((entry) => entry.key === identity.key);
 	if (!verdict)
 		return { decision: 'full', gates: [], reason: 'no passing verdict of these patches' };
-	let known = true;
-	try {
-		commitOf(cwd, verdict.base);
-	} catch {
-		known = false;
-	}
-	if (!known || !isAncestor(cwd, verdict.base, baseSha))
+	if (!isAncestor(cwd, verdict.base, baseSha))
 		return {
 			decision: 'full',
 			gates: [],
@@ -319,7 +309,7 @@ function main(argv, cwd, out) {
 				: result.decision + '\n'
 		);
 	} else if (command === 'record' && rest.length === 3) {
-		const { gates } = JSON.parse(fs.readFileSync(rest[2], 'utf8'));
+		const { gates } = JSON.parse(fs.readFileSync(rest[2]));
 		record(cwd, rest[0], rest[1], gates);
 	} else if (command === 'overlap' && rest.length === 4) {
 		out(overlap(cwd, ...rest).join('\n') + '\n');

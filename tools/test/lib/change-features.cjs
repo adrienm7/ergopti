@@ -26,15 +26,12 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
-const { manifest, rel: repoRel } = require('#paths');
+const { rel: repoRel } = require('#paths');
 const { runnerPath } = require('../../lib/drivers/driver-tests.cjs');
 const { loadInventory } = require('./js-feature-inventory.cjs');
 
-// The folder that holds the application's trees, found by the role of its shared
-// anchor so that its product name stays in the paths manifest.
-const APP_ROOT = path.posix.dirname(
-	repoRel(Object.keys(manifest.anchors).find((id) => id.endsWith('.shared')))
-);
+// The folder that holds the application's trees.
+const APP_ROOT = path.posix.dirname(repoRel('ergoptia.shared'));
 // The shared tree first, then each driver tree: a domain is a feature when it
 // exists in at least two of them.
 const FEATURE_ROOTS = ['common', 'windows', 'macos', 'linux'];
@@ -70,9 +67,9 @@ function tokens(value) {
  */
 function namesDomain(haystack, domain) {
 	const wanted = tokens(domain);
-	for (let start = 0; start + wanted.length <= haystack.length; start += 1)
-		if (wanted.every((token, offset) => haystack[start + offset] === token)) return true;
-	return false;
+	return haystack.some((_, start) =>
+		wanted.every((token, offset) => haystack[start + offset] === token)
+	);
 }
 
 /**
