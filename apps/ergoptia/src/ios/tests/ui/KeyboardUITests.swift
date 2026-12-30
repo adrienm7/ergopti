@@ -6,16 +6,25 @@ import XCTest
 /// The job turns the keyboard on before it starts them (run-simulator.mjs).
 @MainActor
 final class KeyboardUITests: XCTestCase {
-	private static let patience = 20.0
+	/// How many times longer than Apple silicon this Mac may take (run-simulator.mjs).
+	private static let slower = ProcessInfo.processInfo.environment["SLOWER"].flatMap(Double.init) ?? 1
+	private static let patience = 20.0 * slower
 	private static let taps = 3
-	private static let focusTime = 5.0
+	private static let focusTime = 5.0 * slower
 	/// How far a finger goes from Backspace for each word, in points, as Eraser has it.
 	private static let eraseStep = 22.0
 	/// Whether iOS has started the process of our keyboard, which then serves every test.
 	private static var isStarted = false
 	private let app = XCUIApplication()
 
-	override func setUp() async throws {
+	/// Not « async »: on an Intel Mac, the Swift of the simulator then ended every test before the app was opened (« freed
+	/// pointer was not the last allocation »). XCTest calls it on the main thread.
+	override nonisolated func setUp() {
+		nonisolated(unsafe) let test = self
+		MainActor.assumeIsolated { test.begin() }
+	}
+
+	private func begin() {
 		continueAfterFailure = false
 		KeyboardUITests.keepTheScreenKeyboard()
 		startTheKeyboard()
