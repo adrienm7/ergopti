@@ -12,11 +12,12 @@ node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation
 
 ## State
 
-- **29 December, in progress: the final run of every file**, with every test and with
+- **30 December, in progress: the final run of every file**, with every test and with
   the equivalents judged again. A line of the table that says "to do" has not had it yet.
-  The files of the journal upkeep and four of the privacy files are done, over the list of
-  the repaired mutation tool (`statement-hole.md`); the other privacy files come next.
-  `text_migration.ahk` has 14 survivors, under way.
+  All of them are over the list of the repaired mutation tool (`statement-hole.md`).
+  `text_migration*.ahk`, `trigger_roi.ahk` and `vault.ahk` were judged: each of their 44
+  survivors has a test or a reason since, which their next run confirms.
+  `ledger_purge.ahk` was at 100 % before the fix of 30 December and runs again.
   `display.ahk` runs last, because its mutants run one at a time.
 - `display.ahk` was judged for the first time against the tests of its own folder: 743
   killed, 33 survivors. Each has a test or a reason since; no run has confirmed it yet.
@@ -25,22 +26,34 @@ node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation
   were no equivalents, and tests see them now (`test_stale_answers.ahk`,
   `test_odd_bytes.ahk`).
 - Second readers read each new or split entry with the task of refuting it, 131 claims
-  and then 74. They refuted fourteen and thirteen, which tests now cover, which are
+  then 74, then 9. They refuted fourteen, thirteen and one, which tests now cover, which are
   gone, or whose reason is corrected. Each reading showed a bug.
-- Three bugs of the Windows driver were fixed, each with a test seen red before:
+- Seven bugs of the Windows driver were fixed, each with a test seen red before:
   - With the metrics off, a `today.log` or a purge list held by another program
     stopped the start of the driver before its menu.
   - The very words `metrics_purge` typed after a purge made the next cleaning remove
     the row of that purge.
   - The speed widget hidden while a display tick ran was shown again by that tick,
     and nothing took it down.
+  - The same widget painted nothing for one tick, with an error in the log, when a resize
+    lost its surface in the middle of that tick.
+  - A value sealed on another computer was counted twice in the log when a pause landed in
+    the middle of its row during the encryption of the history.
+  - A damaged purge row (a day that does not exist, unreadable details) stopped every
+    later cleaning: what was purged stayed on the disk, with an error at each retry.
+  - A history file rewritten in place and longer than before (a synchronization tool, a
+    restored copy) was read as an append: rows counted twice, others never. The reader now
+    keeps a digest of the last 4 KB it read. Its image has a new version, so the first
+    dashboard after the update rebuilds it once. A change further back that leaves these
+    4 KB as they were, at the same place, is not seen. The Linux importer compares the
+    whole part it read.
 - "AES refused" in `test_transfer_steps.ahk`: the test drew its salt, and a wrong key
   passes the padding of AES-CBC about once in 250 draws, which gives the empty answer
   that was seen. The fixed salt of `90d0db9680` ended it. With that salt it did not come
   back in any suite of this lot.
-- One verdict was thrown away: `test_klr_rebuild_publication.ahk`, of the reader lot, is red
-  now and then under Wine without any mutant (its fixture needs a replaced file to get a new
-  identity). It "killed" an equivalent of `ledger_purge.ahk`, which is judged again.
+- `test_klr_rebuild_publication.ahk`, of the reader lot, is red now and then under Wine
+  without any mutant (its fixture needs a replaced file to get a new identity). A mutant that
+  it alone "kills" is judged again.
 
 ## Decisions taken
 
@@ -69,6 +82,10 @@ node tools/mutation/run.cjs tools/mutation/modules/metrics-windows-rest.mutation
 - A purge row is found again by the text of its `INSERT`. A row whose window name
   held a whole `INSERT OR IGNORE INTO events_system ` before the word of the action
   would be passed over. No program is known to bear such a name.
+- macOS and the shared `purge_schema.sql`, read in the code and not reproduced: a purge row
+  whose `utc` is a text but no time is compared as it is, and a letter comes after every
+  date, so it would erase everything. Windows no longer takes such a row for a purge when it
+  cleans its files; its reader applies the shared triggers, as the other systems do.
 
 ## To try on a real Windows computer
 
@@ -156,7 +173,7 @@ Killed over all but the equivalent and the invalid ones.
 | `{ergoptia.windows}/metrics/ui/menu/vault.ahk`                  | -        | -      | 0          | -        | to do          |
 | `{ergoptia.windows}/metrics/ui/wpm/category_color.ahk`          | -        | -      | 4          | -        | to do          |
 | `{ergoptia.windows}/metrics/ui/wpm/config.ahk`                  | -        | -      | 48         | -        | to do          |
-| `{ergoptia.windows}/metrics/ui/wpm/display.ahk`                 | -        | -      | 25         | -        | to do          |
+| `{ergoptia.windows}/metrics/ui/wpm/display.ahk`                 | -        | -      | 24         | -        | to do          |
 | `{ergoptia.windows}/metrics/ui/wpm/edit.ahk`                    | -        | -      | 0          | -        | to do          |
 | `{ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk`       | -        | -      | 3          | -        | to do          |
 | `{ergoptia.windows}/metrics/ui/wpm/produced_text.ahk`           | -        | -      | 1          | -        | to do          |
@@ -209,11 +226,11 @@ Killed over all but the equivalent and the invalid ones.
 | `{metrics}/src/windows/engine/privacy/ledger_purge.ahk`         | 99.01 %  | 598    | 29         | 6        | new tests only |
 | `{metrics}/src/windows/engine/privacy/roi_prune.ahk`            | 100.00 % | 103    | 10         | 0        | final          |
 | `{metrics}/src/windows/engine/privacy/text_cipher.ahk`          | 100.00 % | 230    | 11         | 0        | final          |
-| `{metrics}/src/windows/engine/privacy/text_migration.ahk`       | 98.60 %  | 984    | 11         | 14       | final          |
-| `{metrics}/src/windows/engine/privacy/text_migration_check.ahk` | -        | -      | 1          | -        | to do          |
-| `{metrics}/src/windows/engine/privacy/text_migration_sql.ahk`   | -        | -      | 6          | -        | to do          |
-| `{metrics}/src/windows/engine/privacy/trigger_roi.ahk`          | -        | -      | 14         | -        | to do          |
-| `{metrics}/src/windows/engine/privacy/vault.ahk`                | -        | -      | 32         | -        | to do          |
+| `{metrics}/src/windows/engine/privacy/text_migration.ahk`       | -        | -      | 19         | -        | to do          |
+| `{metrics}/src/windows/engine/privacy/text_migration_check.ahk` | -        | -      | 2          | -        | to do          |
+| `{metrics}/src/windows/engine/privacy/text_migration_sql.ahk`   | -        | -      | 9          | -        | to do          |
+| `{metrics}/src/windows/engine/privacy/trigger_roi.ahk`          | -        | -      | 16         | -        | to do          |
+| `{metrics}/src/windows/engine/privacy/vault.ahk`                | -        | -      | 37         | -        | to do          |
 | `{metrics}/src/windows/engine/privacy/vault_keeper.ahk`         | -        | -      | 0          | -        | to do          |
 | `{metrics}/src/windows/engine/shortcuts.ahk`                    | -        | -      | 4          | -        | to do          |
 | `{metrics}/src/windows/engine/system/event_owner.ahk`           | -        | -      | 7          | -        | to do          |

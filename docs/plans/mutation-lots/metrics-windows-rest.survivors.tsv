@@ -114,8 +114,7 @@ file	line	state	operator	original	replacement
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	853	equivalent-recorded	condition	gui_ref	(true)
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	862	equivalent-recorded	string	"On"	""
 {ergoptia.windows}/metrics/ui/wpm/display.ahk	904	equivalent-recorded	condition	gui_ref	(true)
-{ergoptia.windows}/metrics/ui/wpm/display.ahk	911	equivalent-recorded	condition	!gui_ref	(true)
-{ergoptia.windows}/metrics/ui/wpm/display.ahk	1033	equivalent-recorded	condition	gui_ref	(true)
+{ergoptia.windows}/metrics/ui/wpm/display.ahk	1032	equivalent-recorded	condition	gui_ref	(true)
 {ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk	285	equivalent-recorded	number	0	1
 {ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk	310	equivalent-recorded	number	0	1
 {ergoptia.windows}/metrics/ui/wpm/gdiplus_ownership.ahk	315	equivalent-recorded	number	1	2
@@ -409,10 +408,10 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/journal/prefetch.ahk	278	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/journal/prefetch.ahk	458	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/journal/prefetch.ahk	501	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/journal/prefetch.ahk	668	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/journal/prefetch.ahk	778	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/journal/prefetch.ahk	883	equivalent-recorded	string	"On"	""
-{metrics}/src/windows/engine/journal/prefetch.ahk	960	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	670	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	780	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	885	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/journal/prefetch.ahk	962	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/journal/purge_receipts.ahk	70	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/journal/rollover.ahk	10	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/journal/rollover.ahk	12	equivalent-recorded	number	0	1
@@ -562,13 +561,13 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	357	equivalent-recorded	number	1	2
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	360	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	365	equivalent-recorded	number	1	2
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	404	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	410	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	424	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	462	equivalent-recorded	arithmetic	-	+
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	472	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	486	equivalent-recorded	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/ledger_purge.ahk	535	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	408	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	414	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	428	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	466	equivalent-recorded	arithmetic	-	+
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	476	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	490	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/ledger_purge.ahk	539	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	345	survived	string	"'"	""
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	345	survived	string	"'"	""
 {metrics}/src/windows/engine/privacy/ledger_purge.ahk	358	survived	boolean	true	false
@@ -600,31 +599,29 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/text_migration.ahk	368	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/privacy/text_migration.ahk	371	equivalent-recorded	number	1	2
 {metrics}/src/windows/engine/privacy/text_migration.ahk	373	equivalent-recorded	statement	FSDelete(tmp)	
+{metrics}/src/windows/engine/privacy/text_migration.ahk	497	equivalent-recorded	condition	IsObject(KLMigration.readFh)	(true)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	499	equivalent-recorded	condition	IsObject(KLMigration.writeFh)	(true)
 {metrics}/src/windows/engine/privacy/text_migration.ahk	521	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/text_migration.ahk	599	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/text_migration.ahk	604	equivalent-recorded	comparison	<=	<
 {metrics}/src/windows/engine/privacy/text_migration.ahk	759	equivalent-recorded	assignment	chunk := ""	
-{metrics}/src/windows/engine/privacy/text_migration.ahk	844	equivalent-recorded	number	0	1
-{metrics}/src/windows/engine/privacy/text_migration.ahk	911	equivalent-recorded	assignment	KLMigration.commitPending := 0	
-{metrics}/src/windows/engine/privacy/text_migration.ahk	965	equivalent-recorded	statement	Stage.Close()	
-{metrics}/src/windows/engine/privacy/text_migration.ahk	1021	equivalent-recorded	assignment	KLMigration.syncPending := false	
-{metrics}/src/windows/engine/privacy/text_migration.ahk	497	survived	condition	IsObject(KLMigration.readFh)	(true)
-{metrics}/src/windows/engine/privacy/text_migration.ahk	499	survived	condition	IsObject(KLMigration.writeFh)	(true)
-{metrics}/src/windows/engine/privacy/text_migration.ahk	537	survived	condition	!IsObject(KLMigration.writeFh)	(false)
-{metrics}/src/windows/engine/privacy/text_migration.ahk	599	survived	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/text_migration.ahk	721	survived	condition	_KL_Mig_PauseRequested()	(false)
-{metrics}/src/windows/engine/privacy/text_migration.ahk	744	survived	condition	_KL_Mig_PauseRequested()	(false)
-{metrics}/src/windows/engine/privacy/text_migration.ahk	753	survived	condition	_KL_Mig_PauseRequested()	(false)
-{metrics}/src/windows/engine/privacy/text_migration.ahk	757	survived	condition	_KL_Mig_PauseRequested()	(false)
-{metrics}/src/windows/engine/privacy/text_migration.ahk	759	survived	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/text_migration.ahk	903	survived	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/text_migration.ahk	905	survived	condition	!FSExists(Keystats.data_sql_path)	(false)
-{metrics}/src/windows/engine/privacy/text_migration.ahk	956	survived	string	""	"mutated"
-{metrics}/src/windows/engine/privacy/text_migration.ahk	964	survived	condition	IsObject(Stage)	(true)
-{metrics}/src/windows/engine/privacy/text_migration.ahk	964	survived	condition	IsObject(Stage)	(false)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	759	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/text_migration.ahk	846	equivalent-recorded	number	0	1
+{metrics}/src/windows/engine/privacy/text_migration.ahk	905	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/text_migration.ahk	913	equivalent-recorded	assignment	KLMigration.commitPending := 0	
+{metrics}/src/windows/engine/privacy/text_migration.ahk	958	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/text_migration.ahk	966	equivalent-recorded	condition	IsObject(Stage)	(true)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	966	equivalent-recorded	condition	IsObject(Stage)	(false)
+{metrics}/src/windows/engine/privacy/text_migration.ahk	967	equivalent-recorded	statement	Stage.Close()	
+{metrics}/src/windows/engine/privacy/text_migration.ahk	1023	equivalent-recorded	assignment	KLMigration.syncPending := false	
+{metrics}/src/windows/engine/privacy/text_migration_check.ahk	70	equivalent-recorded	comparison	||	&&
 {metrics}/src/windows/engine/privacy/text_migration_check.ahk	94	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/privacy/text_migration_sql.ahk	25	equivalent-recorded	condition	!i	(false)
 {metrics}/src/windows/engine/privacy/text_migration_sql.ahk	33	equivalent-recorded	arithmetic	+	-
 {metrics}/src/windows/engine/privacy/text_migration_sql.ahk	55	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/privacy/text_migration_sql.ahk	57	equivalent-recorded	boolean	true	false
+{metrics}/src/windows/engine/privacy/text_migration_sql.ahk	82	equivalent-recorded	condition	!i	(false)
+{metrics}/src/windows/engine/privacy/text_migration_sql.ahk	105	equivalent-recorded	condition	!i	(false)
 {metrics}/src/windows/engine/privacy/text_migration_sql.ahk	147	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/privacy/text_migration_sql.ahk	150	equivalent-recorded	boolean	true	false
 {metrics}/src/windows/engine/privacy/text_migration_sql.ahk	175	equivalent-recorded	number	64	65
@@ -632,7 +629,9 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/trigger_roi.ahk	213	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/privacy/trigger_roi.ahk	225	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/privacy/trigger_roi.ahk	253	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	273	equivalent-recorded	condition	(overflowed)	(false)
 {metrics}/src/windows/engine/privacy/trigger_roi.ahk	286	equivalent-recorded	string	"On"	""
+{metrics}/src/windows/engine/privacy/trigger_roi.ahk	310	equivalent-recorded	assignment	cnt := 0	
 {metrics}/src/windows/engine/privacy/trigger_roi.ahk	310	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/privacy/trigger_roi.ahk	311	equivalent-recorded	string	"On"	""
 {metrics}/src/windows/engine/privacy/trigger_roi.ahk	347	equivalent-recorded	assignment	Generation := 0	
@@ -646,6 +645,7 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/vault.ahk	89	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/privacy/vault.ahk	97	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/privacy/vault.ahk	139	equivalent-recorded	number	1	2
+{metrics}/src/windows/engine/privacy/vault.ahk	177	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	213	equivalent-recorded	number	0	1
 {metrics}/src/windows/engine/privacy/vault.ahk	216	equivalent-recorded	comparison	>=	>
 {metrics}/src/windows/engine/privacy/vault.ahk	216	equivalent-recorded	number	5	6
@@ -662,13 +662,17 @@ file	line	state	operator	original	replacement
 {metrics}/src/windows/engine/privacy/vault.ahk	321	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	334	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	348	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	386	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	468	equivalent-recorded	condition	Status == "ok"	(true)
 {metrics}/src/windows/engine/privacy/vault.ahk	521	equivalent-recorded	string	" `t`r`n"	""
+{metrics}/src/windows/engine/privacy/vault.ahk	700	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	740	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	759	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	771	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	793	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	805	equivalent-recorded	string	"devices"	""
 {metrics}/src/windows/engine/privacy/vault.ahk	810	equivalent-recorded	string	""	"mutated"
+{metrics}/src/windows/engine/privacy/vault.ahk	821	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	834	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	841	equivalent-recorded	string	""	"mutated"
 {metrics}/src/windows/engine/privacy/vault.ahk	842	equivalent-recorded	assignment	Reason := ""	
