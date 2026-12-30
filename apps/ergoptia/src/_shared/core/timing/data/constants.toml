@@ -2427,7 +2427,7 @@ ledger_import_step_bytes = 262144
 # append from another content written into the same file: a few rows, whose numbers and
 # times make them unlike those of any other content.
 # AHK: metrics/engine/reader/db.ahk.
-ledger_read_tail_bytes = 4096
+ledger_read_tail_bytes = 6144
 
 # The vault's copy of a stored ledger, in slices so the event loop stays free:
 # bytes read per block, bytes copied between two saved resume points, and the
