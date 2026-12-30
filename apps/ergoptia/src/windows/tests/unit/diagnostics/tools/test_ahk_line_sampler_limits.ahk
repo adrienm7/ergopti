@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Executed-Line Sampler Limits
 ; DESCRIPTION:
-; Which window ahk-line-sampler.ahk samples among several, and that a run without
-; time samples nothing. The helpers stand in test_ahk_line_sampler.ahk.
+; Which window ahk-line-sampler.ahk samples among several, that a run without
+; time samples nothing, and a line that ends twice. The helpers stand in test_ahk_line_sampler.ahk.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0
@@ -80,3 +80,15 @@ _AHKLS_NoTimeNoSample() {
 	_AHKLS_Among(Start, "0", [Title], Body)
 }
 Test("AHK line sampler: a run of zero seconds samples nothing (ahk-line-sampler-zero)", _AHKLS_NoTimeNoSample)
+
+; A source saved with doubled line ends shows them in the view.
+_AHKLS_DoubledLineEnd() {
+	View := _AHKLS_View("---- C:\work\twice.ahk", "003: Run()`r")
+	Body(Report, Requests, *) {
+		AssertEqual("samples=" . Requests.Length . "`n" . Format("{:06d}", Requests.Length) . " twice.ahk | 003: Run()`n",
+			Report, "the line is counted, without its carriage returns")
+	}
+	_AHKLS_Sample("sampler-fake-twice", [View], ["1", "<report>", "sampler-fake-twice"], Body)
+}
+Test("AHK line sampler: counts a line that ends with two carriage returns (ahk-line-sampler-doubled-end)",
+	_AHKLS_DoubledLineEnd)

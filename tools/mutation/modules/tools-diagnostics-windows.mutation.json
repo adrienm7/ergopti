@@ -28,7 +28,7 @@
 			"source": "Deadline := A_TickCount + Seconds * 1000",
 			"original": "1000",
 			"replacement": "1001",
-			"reason": "One millisecond more for each second asked is far less than the pause between two samples, and the report does not hold the duration."
+			"reason": "One millisecond more for each second of a run someone can wait for is less than the pause between two samples, and the report does not hold the duration."
 		},
 		{
 			"file": "{tools}/diagnostics/ahk-line-sampler.ahk",
@@ -43,13 +43,6 @@
 			"original": "2000",
 			"replacement": "2001",
 			"reason": "One millisecond more of patience for a window that does not answer: the report does not hold how long it waited."
-		},
-		{
-			"file": "{tools}/diagnostics/ahk-line-sampler.ahk",
-			"source": "Lines := StrSplit(ControlGetText(\"Edit1\", \"ahk_id \" . Hwnd), \"`n\", \"`r\")",
-			"original": "\"`r\"",
-			"replacement": "\"\"",
-			"reason": "The two patterns that read a line stop before a carriage return: neither the line nor the file name ever holds one."
 		},
 		{
 			"file": "{tools}/diagnostics/ahk-line-sampler.ahk",
