@@ -61,7 +61,8 @@ branch and what to merge first. What stands there wins over this page.
 
 Send ONE message to the orchestrator's session (id in your prompt) when the lot is finished, or when it is truly blocked:
 branch, full SHA, score with its command, bugs fixed (commit and one line each), bugs seen and not fixed, what to try on a
-real machine, what is left and why, lines for `TODO.md`. Then stop. Ask nothing interactively. Never write in `conversation.md`
+real machine (one list for Windows, one for macOS, one for Linux: they go to `TODO-tests-<os>.md`, never to `TODO.md`), what is left
+and why, lines for `TODO.md` (2.0 code only) and for `TODO-v3.md` (after 2.0). Then stop. Ask nothing interactively. Never write in `conversation.md`
 yourself, never touch another branch, `dev` or `main`, never touch another repository, and never add a signing key.
 
 ## 5. The last pass (sessions started on 30 December)
