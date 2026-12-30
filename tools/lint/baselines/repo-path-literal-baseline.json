@@ -1,11 +1,11 @@
 {
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
-		"files": 2030,
-		"total": 8152,
-		"slash": 6473,
+		"files": 2019,
+		"total": 8139,
+		"slash": 6461,
 		"rooted": 368,
-		"hop": 845,
+		"hop": 844,
 		"piecewise": 435,
 		"backslash": 31
 	},
@@ -724,9 +724,6 @@
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/LuaSourceSelection.swift": {
 			"slash": 3
-		},
-		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/OwnedVirtualHIDDaemonReportReference.swift": {
-			"slash": 1
 		},
 		"apps/ergoptia/src/macos/launcher/Sources/ErgoptiPlus/main.swift": {
 			"rooted": 1,
@@ -2497,9 +2494,6 @@
 		"tools/build/core_sdk/generate_installed_cli_source.py": {
 			"slash": 5
 		},
-		"tools/build/core_sdk/inputs/hs274-installed-cli.source.hpp": {
-			"slash": 1
-		},
 		"tools/build/core_sdk/installed_cli_source.json": {
 			"slash": 4
 		},
@@ -2511,30 +2505,6 @@
 		},
 		"tools/build/core_sdk/run_core_sdk.py": {
 			"hop": 1
-		},
-		"tools/build/core_sdk/source/src/share/hs274-installed-baseline-client.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/hs274-installed-cli.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/hs274-installed-readiness.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/hs274-stream-cli.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/hs274-stream-runtime.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/hs274-stream-source.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/remap_runtime_installed_capture.hpp": {
-			"slash": 1
-		},
-		"tools/build/core_sdk/source/src/share/remap_runtime_installed_configuration.hpp": {
-			"slash": 1
 		},
 		"tools/build/create_macos_signing_identity.sh": {
 			"slash": 1
@@ -2557,7 +2527,7 @@
 		},
 		"tools/build/generate_vhd_daemon_report_reference.py": {
 			"hop": 1,
-			"slash": 2
+			"slash": 1
 		},
 		"tools/build/homebrew-cask.cjs": {
 			"hop": 1,
@@ -3328,10 +3298,6 @@
 		},
 		"tools/diagnostics/macos_metrics_apps_page_test.py": {
 			"hop": 3
-		},
-		"tools/diagnostics/macos_native_helper.py": {
-			"hop": 1,
-			"slash": 1
 		},
 		"tools/diagnostics/macos_native_wire_swift_dependencies_test.py": {
 			"hop": 1,
