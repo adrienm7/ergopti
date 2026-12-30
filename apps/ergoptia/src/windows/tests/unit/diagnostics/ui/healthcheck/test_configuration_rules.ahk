@@ -119,7 +119,7 @@ _HCCR_Folder(Dir) {
 	DirCreate(Dir)
 	DirCreate(Dir . "\folder")
 	FileAppend("a = 1`n", Dir . "\config", "UTF-8-RAW")
-	FileAppend("anything [", Dir . "\layers", "UTF-8-RAW")
+	FileAppend("anything = [", Dir . "\layers", "UTF-8-RAW")
 	Bytes := Buffer(2, 0xFF)
 	FileOpen(Dir . "\bad", "w").RawWrite(Bytes, 2)
 	return (Id) => Dir . "\" . Id
