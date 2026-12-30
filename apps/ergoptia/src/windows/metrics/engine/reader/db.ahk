@@ -924,7 +924,8 @@ KLR_ExecLargeFile(db, path, &loaded_offset, &loaded_snapshot := unset) {
 						if loaded_snapshot.Get("ok", false)
 								&& (Snapshot["size"] < loaded_snapshot["size"]
 										|| (Snapshot["size"] = loaded_snapshot["size"]
-												&& !KLR_LedgerWriteTimeIsSame(Snapshot, loaded_snapshot))) {
+												? !KLR_LedgerWriteTimeIsSame(Snapshot, loaded_snapshot)
+												: !KLR_LedgerContinues(path, loaded_snapshot))) {
 								KLR_PrefetchDebug(dbgPath, "KLR ledger changed between streamed chunks")
 								return false
 						}
@@ -1127,10 +1128,39 @@ KLR_LedgerSnapshot(path) {
 		if !IsObject(fh)
 				return Map("ok", false)
 		try {
-				return KLR_LedgerSnapshotFromHandle(fh.Handle)
+				Snapshot := KLR_LedgerSnapshotFromHandle(fh.Handle)
+				if Snapshot["ok"]
+						Snapshot["tail"] := _KLR_LedgerTail(fh, Snapshot["size"])
+				return Snapshot
 		} finally {
 				try fh.Close()
 		}
+}
+
+; The digest of the last bytes a ledger holds before End: what tells an append from
+; another content written into the same file, which has other bytes there.
+; @returns {String} "" when they could not be read: such a ledger continues nothing.
+_KLR_LedgerTail(File, End) {
+		; A few rows: row numbers and times make them unlike those of any other content.
+		static TAIL_BYTES := 4096
+		Count := Min(End, TAIL_BYTES)
+		if !Count
+				return "empty"
+		Bytes := Buffer(Count)
+		File.Pos := End - Count
+		return File.RawRead(Bytes, Count) = Count ? CryptoSha256Bytes(Bytes) : ""
+}
+
+; Whether a ledger that grew still holds what was read of it, up to its former end.
+; @param Consumed {Map} The snapshot of the bytes that were read.
+; @throws {KLRLedgerSnapshotError} When the ledger cannot be read: that proves nothing.
+KLR_LedgerContinues(path, Consumed) {
+		try fh := FSOpenStrict(path, "r")
+		catch as err
+				throw KLRLedgerSnapshotError("Metrics ledger could not be compared with what was read: " . err.Message)
+		try Tail := _KLR_LedgerTail(fh, Consumed["size"])
+		finally fh.Close()
+		return Tail != "" && Tail == Consumed.Get("tail", "")
 }
 
 KLR_LedgerFileIsSame(left, right) {
@@ -1175,6 +1205,7 @@ KLR_ReadStableLedgerChunk(Reader, Path, Count := -1) {
 		; File.Read may return empty/partial text on a native byte-lock refusal.
 		; The sharing guard fixes the observed EOF for the duration of this read.
 		EndOffset := Reader.Pos
+		Snapshot["tail"] := _KLR_LedgerTail(Guard, Snapshot["size"])
 		if (Count = -1 && EndOffset != Snapshot["size"])
 				|| (StrLen(Text) = 0 && EndOffset < Snapshot["size"])
 			throw Error("Metrics ledger read stopped before its observed end.")
@@ -1339,6 +1370,16 @@ KLR_PrepareIncremental(md, logPath) {
 						try LoggerError("KLReader", "Incremental ledger grew but produced no readable SQL bytes.")
 						return Map("ok", false, "rebuild", false, "changed", changed,
 								"tails", tails)
+				}
+				; Compared once the tail is read: a rewrite before the read is seen here
+				try Continues := !published || KLR_LedgerContinues(sql_path, KLRCache.ledger_snapshots[sql_path])
+				catch KLRLedgerSnapshotError as Failure {
+						try LoggerError("KLReader", "Incremental ledger comparison failed: {1}.", RTrim(Failure.Message, "."))
+						return Map("ok", false, "rebuild", false, "changed", changed, "tails", Map())
+				}
+				if !Continues {
+						try LoggerWarn("KLReader", "Metrics ledger was rewritten in place and grew; rebuilding from source.")
+						return Map("ok", false, "rebuild", true, "changed", true, "tails", Map())
 				}
 				tails[sql_path] := tail
 		}
