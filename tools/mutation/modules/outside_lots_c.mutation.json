@@ -1,0 +1,32 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "c",
+			"mutate": [
+				"{updater.package}/src/linux/native/archive_publication.c",
+				"{ergoptia.windows}/platform/native/nav_event_owner.c",
+				"{ergoptia.windows}/platform/native/key_press_ledger.h",
+				"{ergoptia.windows}/platform/native/replay_route_core.c",
+				"{ergoptia.windows}/platform/native/editor_replace.c",
+				"{ergoptia.windows}/platform/native/terminal_output_plan.c",
+				"{ergoptia.windows}/platform/native/hook_trace.c",
+				"{ergoptia.windows}/platform/native/workers/tray_icon/tray_icon_worker.c",
+				"{ergoptia.windows}/platform/native/workers/wlan_probe/wlan_probe.c",
+				"{ergoptia.windows}/platform/script_native/ergopti_lua_export.c",
+				"{ergoptia.shared}/core/network/native/pac_runtime.c",
+				"{ergoptia.windows}/platform/script_native/ergopti_network_pac.c",
+				"{ergoptia.windows}/platform/script_native/ergopti_network_pac_platform.c",
+				"{tools}/coverage/lua/line_hook.c"
+			],
+			"tests": [
+				"{updater.package}/tests/linux/unit/native/*_test.c",
+				"{ergoptia.windows}/platform/**/*_test.c",
+				"{ergoptia.shared}/core/network/native/test_*.c",
+				"{ergoptia.windows}/tests/unit/platform/native/*_test.c",
+				"{tools}/coverage/lua/*_test.c"
+			]
+		}
+	],
+	"equivalents": []
+}
