@@ -20,7 +20,7 @@
  *    identical file alone.
  * 4. A failure is judged by the ordered run, which also prints it.
  *
- * USAGE: node tools/build/settle-generators.cjs, exit code 0 when all is current
+ * USAGE: node settle-generators.cjs, exit code 0 when all is current
  * ==============================================================================
  */
 
@@ -56,7 +56,7 @@ function signature(files, root) {
 
 /**
  * Runs every generator once; whether each ended well.
- * @param {string[]} scripts Paths relative to tools/.
+ * @param {string[]} scripts Paths relative to the tools folder.
  * @param {(script: string) => Promise<unknown>} start Runs one.
  * @param {number} jobs How many at once.
  * @returns {Promise<boolean>}
@@ -77,7 +77,7 @@ async function passes(scripts, start, jobs) {
 /**
  * Runs the generators until a pass changes nothing.
  * @param {object} [io] Boundaries, the repository's own by default.
- * @param {string[]} [io.scripts] Generators, relative to tools/.
+ * @param {string[]} [io.scripts] Generators, relative to the tools folder.
  * @param {string[]} [io.outputs] The files they write.
  * @param {(script: string) => Promise<unknown>} [io.start] Runs one.
  * @param {string} [io.root] The checkout.

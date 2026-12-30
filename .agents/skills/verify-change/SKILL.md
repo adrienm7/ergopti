@@ -56,8 +56,7 @@ Three selections are added to the file rules:
   AHK tests in about 4 min on the maintainer's PC.
 - **One queue over the cores**: the JS checks run over one queue, longest first
   (`unit-durations.json`, which only orders them; `npm run update:unit-durations`
-  refreshes it from the last CI run of `dev`: run it when a check is added, split
-  or made faster), and
+  refreshes it from dev's last CI run, for a check added, split or made faster), and
   the Lua files in short shards (`run-lua-shards.cjs`), all under the same job
   slots (`tools/test/lib/job-slots.cjs`). To run a complete Lua suite the same way:
   `node tools/test/run-lua-shards.cjs --driver=macos --all` (or `linux`).

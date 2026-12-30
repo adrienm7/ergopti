@@ -34,6 +34,7 @@ const { runGenerator } = require('./run-generator.cjs');
 const { settleGenerators } = require('./settle-generators.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
+const scriptOf = ({ script }) => path.join(ROOT, 'tools', script);
 
 if (process.argv.includes('--list')) {
 	for (const g of GENERATORS) {
@@ -46,10 +47,9 @@ if (process.argv.includes('--list')) {
 
 let failed = 0;
 // Together when that proves the result, otherwise one by one in the declared order.
-const isSettled =
-	GENERATORS.every((g) => fs.existsSync(path.join(ROOT, 'tools', g.script))) && settleGenerators();
+const isSettled = GENERATORS.every((g) => fs.existsSync(scriptOf(g))) && settleGenerators();
 for (const g of GENERATORS) {
-	const abs = path.join(ROOT, 'tools', g.script);
+	const abs = scriptOf(g);
 	if (!fs.existsSync(abs)) {
 		console.error(`\x1b[31m[ERROR] ${g.script} is in the registry but not on disk.\x1b[0m`);
 		failed++;
