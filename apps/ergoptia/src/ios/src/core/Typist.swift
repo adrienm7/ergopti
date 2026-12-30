@@ -231,6 +231,8 @@ public final class Typist {
 	private var refused = Set<String>()
 	/// What a correction wrote in this field, with what was typed.
 	private var mended: [String: String] = [:]
+	/// The word the last key corrected, as it was typed and as it is now.
+	private(set) var corrected: (typed: String, good: String)?
 	/// The words just ended by the keys, the last one first: the next ones may still tell more about them.
 	private var ended: [Part] = []
 	/// The emojis a word names, the usual ones first; nil while emojis are not offered.
@@ -370,7 +372,7 @@ public final class Typist {
 		let isPaced = time != nil && deadKey == nil && value.unicodeScalars.count == 1 && value.unicodeScalars.first!.isLetter
 		if isPaced { pace = pace.suffix(rules.mostPaced - 1) + [time!] }
 		defer { if !isPaced { pace = [] } }
-		(recased, undone) = (nil, nil)
+		(recased, undone, corrected) = (nil, nil, nil)
 		(drawn, slid) = (nil, "")
 		var value = value
 		if let touch, deadKey == nil { words?.touch(value, x: touch.x, y: touch.y) } else { words?.lift() }
@@ -583,10 +585,14 @@ public final class Typist {
 
 	/// Ends the line, or sends what the field holds: iOS makes both of a new line.
 	public func enter() {
+		corrected = nil
 		words?.lift()
 		slid = ""
 		counted { type(one: "\n") }
 	}
+
+	/// Whether the last Backspace took a replacement back.
+	var hasUndone: Bool { undone != nil }
 
 	/// Backspace: just after a replacement, it takes it back, once the space written after it is gone.
 	/// - Parameter edge: Where the finger fell, in key widths, when it was near the edge of the key.
@@ -596,7 +602,7 @@ public final class Typist {
 	}
 
 	private func erase(edge: (x: Float, y: Float)? = nil) {
-		undone = nil
+		(undone, corrected) = (nil, nil)
 		deadKey = nil
 		(drawn, faced, slid) = (nil, nil, "")
 		if hasOwnSpace, line.last == " " {
@@ -883,6 +889,7 @@ public final class Typist {
 		}
 		learn(String(text.unicodeScalars.dropLast(from.unicodeScalars.count)) + to)
 		last = Change(insert: to + gap + key, restore: from + gap + key, mend: mend.parts)
+		corrected = mend.parts.last.flatMap { $0.isChanged ? ($0.typed, $0.good) : nil }
 		words?.lift()
 		return true
 	}

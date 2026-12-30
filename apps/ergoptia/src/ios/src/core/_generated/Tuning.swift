@@ -15,6 +15,11 @@ public enum Tuning {
 		public static let most: Double = 0.4
 	}
 
+	public enum Aims {
+		public static let most: Double = 0.3
+		public static let far: Int = 1
+	}
+
 	public enum Backup {
 		public static let shown: Int = 12
 	}

@@ -27,8 +27,8 @@ final class Aims {
 	 */
 	private static final float SHARED = Shared.Tuning.TURNS_SHARED;
 	/** An area moves by at most this, in keys, and a touch further than FAR from a key says nothing about it. */
-	static final float MOST = .3f,
-		FAR = 1;
+	static final float MOST = (float) Shared.Tuning.AIMS_MOST,
+		FAR = Shared.Tuning.AIMS_FAR;
 	private static final int PENDING = Shared.Tuning.TURNS_PENDING;
 
 	/** The mean of the touches of a key, from its center, in key widths and in row heights. */

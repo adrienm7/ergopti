@@ -6349,6 +6349,9 @@
 			"version": 1,
 			"shape": {
 				"_comment": ["string"],
+				"aims": ["table"],
+				"aims.far": ["number"],
+				"aims.most": ["number"],
 				"backup": ["table"],
 				"backup.shown": ["number"],
 				"bar": ["table"],

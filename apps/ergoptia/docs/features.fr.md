@@ -30,7 +30,7 @@ Ce que fait Ergoptia sur chaque système, écrit depuis la même source que les 
 | [Écrire avec un seul bouton](#one-button) | Non | Non | Non | Oui | Oui |
 | [Un pavé numérique](#number-pad) | Non | Non | Non | Oui | Oui |
 | [Une aide pour les appuis à côté](#touch-aim) | Non | Non | Non | Oui | Oui |
-| [Des touches qui suivent les doigts](#learned-touches) | Non | Non | Non | Oui | Pas encore |
+| [Des touches qui suivent les doigts](#learned-touches) | Non | Non | Non | Oui | Oui |
 | [Glisser sur une touche](#key-slides) | Non | Non | Non | Oui | Oui |
 | [Effacer mot par mot](#erase-by-words) | Non | Non | Non | Oui | Oui |
 | [Des gestes à deux ou trois doigts](#phone-gestures) | Sous une autre forme | Sous une autre forme | Sous une autre forme | Oui | Oui |

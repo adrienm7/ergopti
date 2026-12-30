@@ -30,7 +30,7 @@ What Ergoptia does on each system, written from the same source as the pages of 
 | [Writing with one button](#one-button) | No | No | No | Yes | Yes |
 | [A number pad](#number-pad) | No | No | No | Yes | Yes |
 | [Help for touches that miss](#touch-aim) | No | No | No | Yes | Yes |
-| [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Not yet |
+| [Keys that follow your fingers](#learned-touches) | No | No | No | Yes | Yes |
 | [Slides on a key](#key-slides) | No | No | No | Yes | Yes |
 | [Backspace erases by words](#erase-by-words) | No | No | No | Yes | Yes |
 | [Gestures of two or three fingers](#phone-gestures) | In another form | In another form | In another form | Yes | Yes |

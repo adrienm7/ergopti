@@ -134,7 +134,6 @@ in the shared settings: its rows go in a last commit.
 Theme 5. The list of the settings not written yet is `[skipped.later]` in `apps/ergoptia/src/ios/data/settings.toml`;
 it only shrinks.
 
-- [ ] **Touch:** learned finger places and the second set for one thumb (`aims`).
 - [ ] **Braille:** the contracted tables and the English code, which Android reads from `braille_*.json`. The hint of
       `board-braille.json` already names the English code on both phones.
 - [ ] **German, Spanish, Italian, Portuguese and Dutch.**

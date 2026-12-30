@@ -395,6 +395,14 @@ function profiles(helps) {
 	}));
 }
 
+/** What an action may forget: the cases of the type that reads them, or the app would refuse its own pages. */
+const KEPT = new Set(
+	fs
+		.readFileSync(path.join(IOS, 'src', 'core', 'Settings.swift'), 'utf8')
+		.match(/enum Kept: String[^{]*\{\s*case ([^\n]+)/)[1]
+		.split(', ')
+);
+
 /** The pages of settings, checked once here rather than on each phone. */
 function checkedPages() {
 	const { pages, skipped } = OWN;
@@ -426,9 +434,7 @@ function checkedPages() {
 			choice: () => row.values.includes(row.default) && row.values.length === row.names.length,
 			action: () =>
 				row.default === undefined &&
-				(row.restores
-					? row.restores.every((id) => ids.has(id))
-					: ['words', 'addresses', 'copies', 'statistics'].includes(row.forgets)),
+				(row.restores ? row.restores.every((id) => ids.has(id)) : KEPT.has(row.forgets)),
 			slider: () => row.default >= row.min && row.default <= row.max && row.step > 0
 		}[row.type];
 		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);

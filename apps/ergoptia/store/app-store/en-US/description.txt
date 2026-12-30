@@ -9,6 +9,7 @@ TYPING
 • Writing with one button: The rows, then the keys, light up in turn: a single press chooses.
 • A number pad: It opens by itself where only digits are expected.
 • Help for touches that miss: Around a likely letter, a touch slightly off still counts for it.
+• Keys that follow your fingers: After 200 touches, the area of each key moves to where the fingers land.
 • Slides on a key: Sliding on Space moves the cursor, and sliding on a letter gives its other signs.
 • Backspace erases by words: Held down, Backspace goes from letters to whole words; a slide to the left takes one word at each step.
 • Gestures of two or three fingers: Two or three fingers together can copy, paste, undo or do what you choose. Without selecting everything, which iOS lets no keyboard do.

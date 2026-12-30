@@ -210,6 +210,8 @@ rows = [
 	{ id = "slot:held", type = "slot", label = "Appui long, touche par touche", help = "Jusqu’à 8 signes ou petits textes pour chaque touche" },
 	{ id = "reach" },
 	{ id = "walk" },
+	{ id = "aims", help = "Après 200 appuis, la zone de chaque touche va où les doigts tombent ; le dessin ne bouge pas" },
+	{ id = "slot:aims", type = "action", forgets = "touches", label = "Oublier ces appuis", help = "Le clavier les efface à sa prochaine ouverture" },
 	{ id = "sound" },
 	{ id = "vibrate", needs = ["full_access"], help = "iOS ne laisse vibrer un clavier qu’avec l’accès complet" },
 	{ id = "wrap", help = "« ( » ou « ) » sur un mot sélectionné écrit (mot). iOS ne laisse aucun clavier garder le texte sélectionné" },
@@ -407,8 +409,6 @@ floatSolid = "see slot:stand: iPadOS draws its floating keyboard"
 
 [skipped.later]
 # Possible, and not written yet.
-aims = "learning where the fingers fall"
-"slot:aims" = "see aims"
 wordsGerman = "the country of German, which has no dictionary here yet"
 
 [skipped.after_2_0]

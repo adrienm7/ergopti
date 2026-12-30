@@ -120,7 +120,7 @@ struct PreviewView: UIViewRepresentable {
 			let typist = Typist(
 				layout: try Store.layout(settings.layout, settings), hotstrings: Hotstrings(), spaces: try Store.spaces(),
 				rules: try Store.rules(), words: nil, target: target)
-			let model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
+			let model = try KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target)
 			model.setWide(mode.isWide)
 			let screen = UIScreen.main.bounds
 			let sizes = Sizes(settings, mode, screen: (screen.width, screen.height))

@@ -61,6 +61,7 @@ enum Store {
 	/// What the keyboard knows of the user, for the app to list: it writes it only with full access.
 	private static var knownFile: URL { shared.appendingPathComponent("known.json") }
 	private static var wishesFile: URL { shared.appendingPathComponent("wishes.json") }
+	private static var touchesFile: URL { ownFolder.appendingPathComponent("touches.json") }
 	private static let statisticsName = "statistics.json"
 	private static var statisticsFile: URL { ownFolder.appendingPathComponent(statisticsName) }
 	/// The same numbers for the app to show: the keyboard writes them there only with full access.
@@ -262,6 +263,22 @@ enum Store {
 	}
 
 	static func save(_ addresses: Addresses) throws { try JSONEncoder().encode(addresses.all).write(to: addressesFile, options: .atomic) }
+
+	/// Where the fingers fall, unless the user asked to forget it since it was written.
+	static func touches(_ settings: Settings) throws -> Data? {
+		if let forgotten = settings.forgottenTouches, let written = date(touchesFile), written <= forgotten {
+			try FileManager.default.removeItem(at: touchesFile)
+		}
+		return try optional(touchesFile)
+	}
+
+	/// Keeps where the fingers fall on this device alone: no backup takes it.
+	static func save(touches: Data) throws {
+		try touches.write(to: touchesFile, options: .atomic)
+		var (file, values) = (touchesFile, URLResourceValues())
+		values.isExcludedFromBackup = true
+		try file.setResourceValues(values)
+	}
 
 	/// Where each thumb goes on the big keys, forgotten with the words learned.
 	static func thumbs(_ settings: Settings) throws -> Thumbs {

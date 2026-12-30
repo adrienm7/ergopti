@@ -110,7 +110,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 			if settings.flag("stats") {
 				typist.counter = TypingCounter(try Store.statistics(settings), rules: try Store.statisticsRules())
 			}
-			model = KeyboardModel(settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence())
+			model = try KeyboardModel(
+				settings: settings, typist: typist, boards: try Store.boards(), target: target, pause: Silence(), touches: try Store.touches(settings))
 			model.thumbs = try Store.thumbs(settings)
 			model.screen = teller
 		} catch {
@@ -289,6 +290,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		do {
 			// The user may have asked to forget them while this keyboard was open: they are read again without what goes.
 			let (now, before) = (try Store.settings(Store.catalog()), model.settings)
+			if let aims = model.aims, aims.hasLearned, now.forgottenTouches == before.forgottenTouches { try Store.save(touches: aims.encoded()) }
 			guard (now.forgotten, now.forgottenAddresses) == (before.forgotten, before.forgottenAddresses), Store.wishesDate == wishesDate
 			else { return }
 			try Store.save(learned: words.learned)
@@ -357,6 +359,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardViewDelegate,
 		}
 		// The bar begins and ends where the keys do. A page, or the pad of numbers, takes the whole width.
 		let sizes = keys.look.sizes
+		let isLying = UIScreen.main.bounds.width > UIScreen.main.bounds.height
+		model.standing = "\(stand.side.rawValue)\(isLying ? "-flat" : "")"
 		model.setHand(isLeft: stand.side == .left || sizes.isLeft)
 		let ground = sizes.keys(in: panel.width, isPad: false)
 		model.setWidth(ground.width, centerMargin: sizes.apart)
