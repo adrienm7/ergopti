@@ -37,7 +37,6 @@ const path = require('path');
 const { fillCatalogue } = require('../../lib/product/products.cjs');
 const { appPath } = require('../../lib/paths.cjs');
 
-const ROOT = path.resolve(__dirname, '..', '..', '..');
 const LOCALES_DIR = appPath('_shared', 'core', 'i18n', 'data', 'locales');
 const OUTPUT_DIR = appPath('linux', '_generated', 'shell_messages');
 const PREFIX = 'linux_shell.';
