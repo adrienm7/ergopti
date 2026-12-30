@@ -34,6 +34,7 @@ return {
 	"tests.unit.core.lifecycle.engine.test_engine_reload_gate",
 	"tests.unit.core.lifecycle.engine.test_engine_utf8",
 	"tests.unit.core.lifecycle.engine.test_engine_worker_acquisition",
+	"tests.unit.core.lifecycle.engine.test_module_roots",
 	"tests.unit.core.lifecycle.engine.test_engine_worker_completion",
 	"tests.unit.core.lifecycle.engine.test_engine_worker_retirement",
 	"tests.unit.core.lifecycle.engine.test_engine_worker_succession",

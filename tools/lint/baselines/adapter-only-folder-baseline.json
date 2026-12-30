@@ -2585,7 +2585,7 @@
 		},
 		"apps/ergoptia/src/macos/gestures/engine/init.lua": {
 			"number_constant": 1,
-			"text": 37,
+			"text": 36,
 			"word_list": 3
 		},
 		"apps/ergoptia/src/macos/gestures/engine/session_actions.lua": {
@@ -6478,7 +6478,7 @@
 		},
 		"packages/features/gestures/src/macos/engine/init.lua": {
 			"number_constant": 1,
-			"text": 37,
+			"text": 36,
 			"word_list": 3
 		},
 		"packages/features/gestures/src/macos/engine/sticky_modifiers.lua": {

@@ -507,9 +507,7 @@ function M.new(ctx)
 			return false
 		end
 		local old_preference = spec.get_preference()
-		local restore_preference = type(spec.make_preference_restore) == "function"
-			and spec.make_preference_restore(old_preference)
-			or function() spec.set_preference(old_preference) end
+		local restore_preference = spec.make_preference_restore(old_preference)
 		local desired_preference = normalized and {
 			mods = clone_value(normalized.mods),
 			key = normalized.key,

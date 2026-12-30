@@ -51,6 +51,22 @@ local function transaction(body)
 	end)
 end
 
+helpers.describe("gestures: the master switch beside a composed scope", function()
+	helpers.it("answers a composed scope whose request is refused after a switch", function()
+		transaction(function(manager)
+			helpers.assert_eq(manager.set_enabled(false), true)
+			local participant, answer = manager.scope_participant(), nil
+			participant.apply("no such mode", function(committed, detail) answer = { committed, detail } end)
+			helpers.assert_eq(answer, { false, "invalid gesture scope mode" })
+			participant.revert(function(reverted) answer = reverted end)
+			helpers.assert_eq(answer, false, "the switch is no scope to undo")
+			helpers.assert_nil(participant.release())
+			helpers.assert_eq(participant.pending(), false)
+			helpers.assert_eq(manager.is_enabled(), false, "the switch stays as the user left it")
+		end)
+	end)
+end)
+
 helpers.describe("gestures: the master switch commits as a whole", function()
 	helpers.it("commits a disable and frees the configuration", function()
 		transaction(function(manager, file, logs)

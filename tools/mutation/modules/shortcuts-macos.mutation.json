@@ -814,57 +814,6 @@
 		},
 		{
 			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if ok_kl and kl and type(kl.log_shortcut) == \"function\" then",
-			"original": "ok_kl and kl and type(kl.log_shortcut) == \"function\"",
-			"replacement": "true",
-			"reason": "log_shortcut is a local helper no line of the module calls, so no input reaches its body."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if ok_kl and kl and type(kl.log_shortcut) == \"function\" then",
-			"original": "ok_kl and kl and type(kl.log_shortcut) == \"function\"",
-			"replacement": "false",
-			"reason": "log_shortcut is a local helper no line of the module calls, so no input reaches its body."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if ok_kl and kl and type(kl.log_shortcut) == \"function\" then",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 1,
-			"reason": "log_shortcut is a local helper no line of the module calls, so no input reaches its body."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if ok_kl and kl and type(kl.log_shortcut) == \"function\" then",
-			"original": "and",
-			"replacement": "or",
-			"occurrence": 2,
-			"reason": "log_shortcut is a local helper no line of the module calls, so no input reaches its body."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if ok_kl and kl and type(kl.log_shortcut) == \"function\" then",
-			"original": "==",
-			"replacement": "~=",
-			"reason": "log_shortcut is a local helper no line of the module calls, so no input reaches its body."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "if ok_kl and kl and type(kl.log_shortcut) == \"function\" then",
-			"original": "\"function\"",
-			"replacement": "\"\"",
-			"reason": "log_shortcut is a local helper no line of the module calls, so no input reaches its body."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
-			"source": "pcall(kl.log_shortcut, label, app_name)",
-			"original": "pcall(kl.log_shortcut, label, app_name)",
-			"replacement": "do end",
-			"reason": "log_shortcut is a local helper no line of the module calls, so no input reaches its body."
-		},
-		{
-			"file": "{shortcuts}/src/macos/engine/bindings.lua",
 			"source": "or (not exact_result_required and result ~= false))",
 			"original": "~=",
 			"replacement": "==",
