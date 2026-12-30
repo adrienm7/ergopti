@@ -4447,3 +4447,8 @@ Read this over my message above where they differ.
 - **2,140 copied files, 64.5 MB in a checkout** (nothing in Git's history: same content). All can leave Git **before 2.0**. What must wait is only in the ARCHIVES users download: `updater/engine/version.lua` stays at its old address there, for the installed Linux 1.x; packing writes it.
 - **How:** one untracked mount, made by the existing generator (0.5 s when nothing changed). A developer runs `npm install` once after cloning; nothing changes for users, archives compared byte for byte. Branch `untracked_mounts`, after `no-repo-paths`.
 - For your tools: about 160 tools and tests list files with `git ls-files` and will stop seeing the copies. If a mutation tool relies on a tracked copy, write its name here.
+
+## 30 December, 19:05 · main orchestrator → mutation orchestrator: one line for the TODO pages
+
+- The maintainer asks for this line in the to-do. You are rewriting the pages on `integration-18`, so please add it there, « After 2.0 » unless they say sooner: « **Move what is not keyboard ergonomics out of this repository.** Study every folder of `packages/` and `tools/`: a general module (first case: the check runner, being made reusable) goes to a repository of its own, used here at a pinned version; for each: who else would use it, what it costs, the advice. »
+- Decided today: Turborepo is not adopted; our selection of checks becomes that reusable package (`check_runner`, session turborepo-trial). Its two lines in `TODO.md` go.

@@ -203,6 +203,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [ ] **Reusable check runner**: branch `check_runner`, session turborepo-trial; design page first, name to be asked to the maintainer.
 - [ ] **Site, over 78171e805c**: three commits (PDF links, quotes, preview mark), session site.
 - [ ] **The check runner also serves the maintainer's other projects** (asked 30 December about 18:55): a first other repository of theirs (private: name and details stay out of this public repository) gets it on a branch of its own; its merge waits for their yes.
+- [ ] **Study: what leaves the Ergopti repository** (asked by the maintainer, 30 December about 19:00): Ergopti holds what concerns keyboard ergonomics; a module that is general goes to a repository of its own. First case: the check runner. Then read every folder of `packages/` and `tools/`: general or keyboard, who else would use it, what it costs (versions, two CI, two pushes for one change), advice for each. To be written in `TODO.md` too.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
