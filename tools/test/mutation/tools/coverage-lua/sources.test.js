@@ -86,6 +86,38 @@ test('fails when an interpreter is absent or refuses a file', () => {
 	assert.throws(() => refusing.codeOf('linux', ['a.lua']), /luajit failed: a\.lua:1: bad/);
 });
 
+test('counts only the lines control reaches in a listing', () => {
+	const rows = [
+		['1', 'VARARGPREP', ''],
+		['2', 'LFALSESKIP', ''],
+		['3', 'LOADTRUE', ''],
+		['4', 'JMP', '; to 6'],
+		['5', 'LOADI', ''],
+		['6', 'FORLOOP', '; to 8'],
+		['7', 'RETURN0', ''],
+		['8', 'TAILCALL', ''],
+		['9', 'RETURN', '']
+	].map(
+		([line, name, note], index) => `\t${index + 1}\t[${line}]\t${name}\t0${note && `\t${note}`}`
+	);
+	const stdout = `\nmain <a.lua:0,0> (9 instructions)\n0+ params\n${rows.join('\n')}\n`;
+	const { codeOf } = sources({ spawnSync: () => ({ status: 0, stdout }) });
+	// Line 3 is skipped, 5 is jumped over, and 9 follows a call that never comes back.
+	assert.deepEqual(codeOf('macos', ['a.lua']).get('a.lua'), [
+		{ first: 0, last: 0, lines: new Set([2, 4, 6, 7, 8]) }
+	]);
+});
+
+test('the kept ledger and reasons speak of Lua sources that exist', () => {
+	const ledger = require('../../../../coverage/lua/ledger.cjs').readLedger();
+	const reasons = require('../../../../coverage/lua/reasons.cjs').readReasons();
+	assert.ok(Object.keys(ledger).length > 0 && Object.keys(reasons).length > 0);
+	const gone = [...Object.keys(ledger), ...Object.keys(reasons)].filter(
+		(file) => !file.endsWith('.lua') || !fs.existsSync(path.join(REPO, file))
+	);
+	assert.deepEqual(gone, []);
+});
+
 test('joins what each driver ran from its own copy', () => {
 	const asked = {};
 	const file = 'edited.lua';

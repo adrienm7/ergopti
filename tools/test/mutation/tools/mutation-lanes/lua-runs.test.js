@@ -47,6 +47,8 @@ async function withRunner(runner, tests, body) {
 		for (const [index, name] of names.entries())
 			lane.coverage.set(name, { ms: index + 1, sets: {} });
 		await body({ lane, base, root, names, entries });
+		// As the command does with every lane once it has judged.
+		lane.dispose();
 	} finally {
 		fs.rmSync(base, { recursive: true, force: true });
 	}

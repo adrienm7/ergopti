@@ -177,3 +177,11 @@ test('a measure that cannot be made is a failure', async () => {
 	assert.equal(status, 1);
 	assert.match(err.join('\n'), /no compiler/);
 });
+
+test('measures nothing when another script requires it', () => {
+	const record = () => assert.fail('no test was asked for');
+	const { console: console_ } = load(tool('coverage', 'lua', 'run.cjs'), {
+		fakes: { fs: fakeFs(), './record.cjs': { record } }
+	});
+	assert.deepEqual(console_.lines, []);
+});
