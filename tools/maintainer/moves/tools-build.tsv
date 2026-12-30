@@ -198,3 +198,5 @@ tools/build/build_small_tools_mutation_test.py	tools/build/tests/build_small_too
 tools/build/build_tool_imports_mutation_test.py	tools/build/tests/build_tool_imports_mutation_test.py
 tools/build/tool_import_mutation_support.py	tools/build/tests/tool_import_mutation_support.py
 tools/build/validate_*.py	tools/build/tests/
+tools/build/bundle_key_template*.py	tools/build/release/
+tools/build/*-generators.cjs	tools/build/generators/

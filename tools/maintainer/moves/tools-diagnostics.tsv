@@ -279,3 +279,5 @@ tools/diagnostics/linux_update_proof_*_test.py	tools/diagnostics/updates/
 tools/diagnostics/local_github_*_test.py	tools/diagnostics/updates/
 tools/diagnostics/published_releases_*_test.py	tools/diagnostics/updates/
 tools/diagnostics/windows_update_proof_*_test.py	tools/diagnostics/updates/
+tools/diagnostics/repin_reviewed_sources.py	tools/diagnostics/macos/number-row/repin_reviewed_sources.py
+tools/diagnostics/repin_reviewed_sources*_test.py	tools/diagnostics/macos/number-row/tests/
