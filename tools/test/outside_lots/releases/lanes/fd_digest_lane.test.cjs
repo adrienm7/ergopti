@@ -52,6 +52,7 @@ function command(words = [], script = 'pass', more = {}) {
 	const folder = fs.mkdtempSync(path.join(fs.realpathSync(os.tmpdir()), 'ergopti-digest-'));
 	const at = (name) => path.join(folder, name);
 	fs.mkdirSync(at('work'));
+	if (more.preload) fs.writeFileSync(at('preload.cjs'), more.preload(at));
 	fs.writeFileSync(at('passed'), PASSED);
 	fs.writeFileSync(
 		at('python'),
@@ -66,22 +67,26 @@ const pass = () => process.stdout.write(fs.readFileSync(${JSON.stringify(at('pas
 		{ mode: 0o755 }
 	);
 	try {
-		const answer = spawnSync(process.execPath, [...(more.preload ?? []), RUNNER, ...words], {
-			encoding: 'utf8',
-			env: {
-				PATH: process.env.PATH,
-				TMPDIR: at('work'),
-				PYTHON: at('python'),
-				LUA_INIT: 'foreign',
-				LUA_INIT_5_4: 'foreign',
-				LUA_INITIAL: 'kept',
-				LUA_PATH: '/foreign',
-				LUA_PATH_5_4: '/foreign',
-				LUA_PATHS: 'kept',
-				LUA_CPATH: '/other',
-				...more.environment
+		const answer = spawnSync(
+			process.execPath,
+			[...(more.preload ? ['--require', at('preload.cjs')] : []), RUNNER, ...words],
+			{
+				encoding: 'utf8',
+				env: {
+					PATH: process.env.PATH,
+					TMPDIR: at('work'),
+					PYTHON: at('python'),
+					LUA_INIT: 'foreign',
+					LUA_INIT_5_4: 'foreign',
+					LUA_INITIAL: 'kept',
+					LUA_PATH: '/foreign',
+					LUA_PATH_5_4: '/foreign',
+					LUA_PATHS: 'kept',
+					LUA_CPATH: '/other',
+					...more.environment
+				}
 			}
-		});
+		);
 		const started = fs.existsSync(at('notes'))
 			? fs
 					.readFileSync(at('notes'), 'utf8')
@@ -250,4 +255,139 @@ linux('the evidence is the one line of a passed lane', () => {
 	} finally {
 		fs.rmSync(folder, { recursive: true, force: true });
 	}
+});
+
+/** What the lane wrote of its three folders. */
+function controlsOf({ at, made }) {
+	const paths = made.find((name) => name.startsWith('ergopti-fd-digest-paths-'));
+	return JSON.parse(fs.readFileSync(at(`work/${paths}/controls.private.json`), 'utf8'));
+}
+const STOPPED = '[FAIL] Native retained FD SHA-256 standalone path controls refused.\n';
+
+linux('an output too long, or a program that is killed, is written down as such', () => {
+	const bound = 65536;
+	const said = (size) => `(time, pass) => process.stdout.write('x'.repeat(${size}))`;
+	const first = ({ status, signal, error, sinks_closed: closed }) => [
+		status,
+		signal,
+		error,
+		closed
+	];
+	for (const [script, wanted] of [
+		[said(bound), [0, null, null, true]],
+		[said(bound + 1), [null, null, 'true', true]],
+		["() => process.kill(process.pid, 'SIGKILL')", [null, 'SIGKILL', null, true]]
+	]) {
+		const act = (world) => assert.deepEqual(first(controlsOf(world)[0]), wanted);
+		assert.deepEqual(command([], script, { act }), [1, '', STOPPED]);
+	}
+});
+
+linux('a sink that cannot be closed, or a program that cannot start, earns nothing', () => {
+	const closed = `const fs = require('node:fs');
+const { closeSync, openSync } = fs;
+let sink;
+fs.openSync = (name, ...rest) => {
+	const descriptor = openSync(name, ...rest);
+	if (sink === undefined && String(name).endsWith('stdout.private')) sink = descriptor;
+	return descriptor;
+};
+fs.closeSync = (descriptor) => {
+	closeSync(descriptor);
+	if (descriptor === sink) {
+		sink = null;
+		throw new Error('EIO');
+	}
+};`;
+	const spawns = `const child = require('node:child_process');
+child.spawnSync = () => { throw new Error('no'); };`;
+	for (const [preload, sinks] of [
+		[closed, false],
+		[spawns, true]
+	]) {
+		const act = (world) => {
+			const [{ admitted, status, error, sinks_closed: told }] = controlsOf(world);
+			assert.deepEqual([admitted, status, error, told], [false, null, 'true', sinks]);
+		};
+		assert.deepEqual(command([], 'pass', { preload: () => preload, act }), [1, '', STOPPED]);
+	}
+});
+
+linux('the lane leaves no sink open', () => {
+	const preload = (at) => `const fs = require('node:fs');
+process.on('exit', () => {
+	const open = fs.readdirSync('/proc/self/fd').map((one) => {
+		try { return fs.readlinkSync('/proc/self/fd/' + one); } catch { return ''; }
+	});
+	fs.writeFileSync(${JSON.stringify(at('open'))}, open.filter((name) => name.endsWith('.private')).join());
+});`;
+	const act = ({ at }) => assert.equal(fs.readFileSync(at('open'), 'utf8'), '');
+	assert.equal(command([], 'pass', { preload, act })[0], 0);
+});
+
+linux('a source is copied as it is, whatever the caller masks, or not at all', () => {
+	const mask = process.umask(0o077);
+	try {
+		assert.equal(
+			command([], 'pass', { act: (world) => controlsOf(world).forEach(keepsItsCopies) })[0],
+			0
+		);
+	} finally {
+		process.umask(mask);
+	}
+	const nested = repo('{ergoptia.shared}/core/');
+	const act = (world) =>
+		assert.ok(controlsOf(world)[0].inventory.some((one) => one.path.startsWith(nested)));
+	assert.equal(command([], 'pass', { act })[0], 0);
+	const root = path.join(ROOT, repo('{ergoptia.shared}'));
+	const file = path.join(ROOT, repo('{ergoptia.linux}/tests/runner_root.lua'));
+	/** One fact of one place is told otherwise. */
+	const facts = (place, fact) => () => `const fs = require('node:fs');
+const { lstatSync } = fs;
+fs.lstatSync = (name, ...rest) => {
+	const fact = lstatSync(name, ...rest);
+	if (name === ${JSON.stringify(place)}) fact.${fact} = () => true;
+	if (name === ${JSON.stringify(place)} && '${fact}' === 'isSymbolicLink') fact.isFile = fact.isDirectory = () => false;
+	return fact;
+};`;
+	const entry = () => `const fs = require('node:fs');
+const { readdirSync } = fs;
+fs.readdirSync = (name, ...rest) => {
+	const entries = readdirSync(name, ...rest);
+	if (name === ${JSON.stringify(root)}) entries[0].isSymbolicLink = () => true;
+	return entries;
+};`;
+	const other = () => `const fs = require('node:fs');
+const { readFileSync } = fs;
+fs.readFileSync = (name, ...rest) =>
+	name === ${JSON.stringify(file)} ? Buffer.from('other') : readFileSync(name, ...rest);`;
+	for (const [preload, refusal] of [
+		[facts(root, 'isSymbolicLink'), 'Error: Native source directory refused.'],
+		[facts(file, 'isSymbolicLink'), 'Error: Native source file refused.'],
+		[entry, 'Error: Native source alias refused.'],
+		[other, 'Error: Native source copy did not preserve bytes and mode.']
+	]) {
+		const told = (world) => {
+			assert.deepEqual(controlsOf(world), [{ refused: refusal }]);
+			assert.equal(world.started.length, 0);
+		};
+		assert.deepEqual(command([], 'pass', { preload, act: told }), [1, '', STOPPED], refusal);
+	}
+});
+
+linux('the interpreter is the Python of the path, unless one is named', () => {
+	const act = ({ started }) => assert.equal(started.length, 4);
+	const preload = (at) => `const fs = require('node:fs');
+fs.mkdirSync(${JSON.stringify(at('own'))});
+fs.copyFileSync(${JSON.stringify(at('python'))}, ${JSON.stringify(at('own/python3'))});
+process.env.PATH = ${JSON.stringify(at('own'))} + ':' + process.env.PATH;
+delete process.env.PYTHON;`;
+	assert.equal(command([], 'pass', { preload, act })[0], 0);
+	const { receipt } = require(RUNNER);
+	const told = (stdout) =>
+		receipt({ status: 0, signal: null, sinks_closed: true, stdout, stderr: '' });
+	assert.deepEqual(
+		[told(PASSED), told(`${PASSED}\n`), told(PASSED.trimEnd())],
+		[true, false, false]
+	);
 });

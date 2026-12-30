@@ -18,7 +18,7 @@ const DRIVER = path.join(ROOT, repo('{ergoptia.linux}'));
 
 const LUA_PATH = './?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;;';
 
-const tool = (name) => require.resolve(`../../${name}.cjs`);
+const tool = (name) => require.resolve(`../../${name}`);
 
 /** Calls a lane with doubles for its programs and its two outputs. */
 function lane(name, answer, options = {}) {

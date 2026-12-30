@@ -63,19 +63,19 @@ test('another system starts nothing and says which lane proves it', () => {
 	const none = () => assert.fail('nothing is started');
 	for (const [name, line] of [
 		[
-			'run-linux-runtime-native',
+			'run-linux-runtime-native.cjs',
 			'[DEFERRED] Native Linux runtime prerequisites require Linux; mandatory Linux CI owns this proof.'
 		],
 		[
-			'run-linux-portable-network-native',
+			'run-linux-portable-network-native.cjs',
 			'[DEFERRED] Portable Linux network runtime requires the mandatory native Linux lane.'
 		],
 		[
-			'run-linux-http-stream-receipts',
+			'run-linux-http-stream-receipts.cjs',
 			'[DEFERRED] Native libuv/curl streaming receipts require Linux; mandatory CI runs the loopback fixture.'
 		],
 		[
-			'run-linux-network-runtime',
+			'run-linux-network-runtime.cjs',
 			'[DEFERRED] Actual Linux network runtime admission requires its Linux lane.'
 		]
 	]) {
@@ -85,7 +85,7 @@ test('another system starts nothing and says which lane proves it', () => {
 });
 
 test('the Linux runtime is proved in both Lua, each part once', () => {
-	const name = 'run-linux-runtime-native';
+	const name = 'run-linux-runtime-native.cjs';
 	const environment = { LUA_PATH: '/more/?.lua', KEPT: 'yes' };
 	const { status, started, said, failed } = lane(name, runtime, { environment });
 	assert.deepEqual([status, failed], [0, []]);
@@ -141,7 +141,7 @@ test('the Linux runtime is proved in both Lua, each part once', () => {
 });
 
 test('a part of the runtime that does not say it passed is a failure', () => {
-	const name = 'run-linux-runtime-native';
+	const name = 'run-linux-runtime-native.cjs';
 	/** The lane with the answer of the matching programs changed. */
 	const changed = (match, change) =>
 		lane(
@@ -221,7 +221,7 @@ test('a part of the runtime that does not say it passed is a failure', () => {
 });
 
 test('without both Lua and their event loop nothing else is started', () => {
-	const name = 'run-linux-runtime-native';
+	const name = 'run-linux-runtime-native.cjs';
 	const without = (answer) => {
 		const told = lane(name, (phase) => answer(phase) ?? runtime(phase), { environment: {} });
 		assert.ok(told.started.every(({ command }) => command !== 'python3'));

@@ -169,7 +169,9 @@ async function prepare(given = {}, act = () => {}) {
 	world.said = [];
 	console.error = (line) => world.said.push(line);
 	const back = movedPlaces((name) =>
-		name === '/usr/bin/python3' ? path.join(tools, 'python3') : name
+		name === '/usr/bin/python3' || (given.system && name.startsWith('/usr/bin/'))
+			? path.join(tools, path.basename(name))
+			: name
 	);
 	try {
 		await before(world);

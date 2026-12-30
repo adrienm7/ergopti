@@ -15,7 +15,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { ELF, ROOT, repo, sha256 } = require('../../support/native_run_world.cjs');
+const { ELF, ROOT, linked, repo, sha256 } = require('../../support/native_run_world.cjs');
 const {
 	BOUND,
 	COMMIT,
@@ -150,6 +150,9 @@ function holdsWhatItLent({ directory, tools, meson, lent }) {
 	fs.chmodSync(tool('ninja'), 0o755);
 	fs.appendFileSync(path.join(meson, 'data.txt'), 'more');
 	current();
+	linked(at('source/code/ffi.cc'));
+	assert.throws(() => current(), { message: REFUSED }, 'a link to the same bytes');
+	fs.renameSync(at('source/code/ffi.cc-real'), at('source/code/ffi.cc'));
 	const alias = at('build/ffi.so');
 	const bytes = fs.readFileSync(alias);
 	fs.rmSync(alias);

@@ -418,3 +418,39 @@ linux('the command answers one question at a time', () =>
 			assert.deepEqual(command(...words), refused, words.join(' '));
 	})
 );
+
+linux('a tool and a library are read whole up to their bound', () => {
+	const bound = 32 * 1024 * 1024;
+	for (const [name, agree] of [
+		['modern', ({ modern, receipt }) => (receipt.tools.modern.sha256 = digestOf(modern))],
+		['library', ({ library, pins }) => (pins.legacy.libraries[0].file_sha256 = digestOf(library))]
+	])
+		for (const size of [bound, bound + 1])
+			withTools((world) => {
+				fs.truncateSync(world[name], size);
+				agree(world);
+				world.write();
+				if (size === bound) assert.ok(world.admit());
+				else assert.throws(world.admit, REFUSED, name);
+			});
+	// A pin that is no digest is none, even when the receipt says the same.
+	withTools(({ receipt, root }) => {
+		const text = JSON.stringify({ ...receipt, pins_sha256: 'x' });
+		const legacy = receipt.tools.legacy.sha256;
+		assert.throws(() => Evidence.readToolEnvironment(text, root, 'x', legacy), REFUSED);
+	});
+	// A folder of somebody else is refused, whenever it is looked at.
+	withTools((world) => {
+		const { lstatSync } = fs;
+		fs.lstatSync = (name, ...rest) => {
+			const fact = lstatSync(name, ...rest);
+			if (name === world.root) fact.uid += 1n;
+			return fact;
+		};
+		try {
+			assert.throws(world.admit, REFUSED);
+		} finally {
+			fs.lstatSync = lstatSync;
+		}
+	});
+});

@@ -101,7 +101,7 @@ function keepsTheRefusal(folders, told) {
 }
 
 test('the HTTP streams are proved by two programs, both started', () => {
-	const name = 'run-linux-http-stream-receipts';
+	const name = 'run-linux-http-stream-receipts.cjs';
 	const good = withEnvironment({ ERGOPTI_NATIVE_LUA_CPATH: '/own/?.so', KEPT: 'yes' }, () =>
 		lane(name, () => ({ status: 0 }))
 	);
@@ -143,7 +143,7 @@ test('the HTTP streams are proved by two programs, both started', () => {
 });
 
 test('the portable network runtime is proved by both its lines, once', () => {
-	const name = 'run-linux-portable-network-native';
+	const name = 'run-linux-portable-network-native.cjs';
 	const written = [];
 	const outputs = {
 		write: (text) => written.push(['out', text]),
@@ -159,7 +159,7 @@ test('the portable network runtime is proved by both its lines, once', () => {
 	const [{ command, args, options }] = told.started;
 	assert.deepEqual(
 		[command, args],
-		[process.execPath, [tool('test-linux-portable-network-runtime'), '--native']]
+		[process.execPath, [tool('test-linux-portable-network-runtime.cjs'), '--native']]
 	);
 	assert.deepEqual(options, {
 		cwd: ROOT,
@@ -196,7 +196,7 @@ test('the portable network runtime is proved by both its lines, once', () => {
 });
 
 test('the network runtime is proved in its model and for real', () => {
-	const name = 'run-linux-network-runtime';
+	const name = 'run-linux-network-runtime.cjs';
 	const bytes = [FACTORY, NETWORK].map(Buffer.from);
 	const answer = (_phase, index) => ({ status: 0, signal: null, stdout: bytes[index] });
 	const good = withEnvironment({ ERGOPTI_NATIVE_LUA_CPATH: '/own/?.so' }, () => lane(name, answer));
@@ -211,7 +211,7 @@ test('the network runtime is proved in its model and for real', () => {
 		path.join(ROOT, repo('{tools.test}/fixtures/linux-network-runtime-factory.lua')),
 		DRIVER
 	]);
-	assert.deepEqual(real.args, [tool('test-linux-network-runtime'), '--native']);
+	assert.deepEqual(real.args, [tool('test-linux-network-runtime.cjs'), '--native']);
 	const { env, ...bounds } = model.options;
 	assert.equal(env.LUA_CPATH, '/own/?.so');
 	assert.deepEqual(bounds, { cwd: ROOT, maxBuffer: 65536, timeout: HANG_BOUND_MS });
@@ -223,7 +223,7 @@ test('the network runtime is proved in its model and for real', () => {
 });
 
 linux('a network runtime that refuses keeps its output, privately', () => {
-	const name = 'run-linux-network-runtime';
+	const name = 'run-linux-network-runtime.cjs';
 	const failure = Object.assign(new Error('no such program'), { code: 'ENOENT' });
 	inFolder((evidenceRoot) => {
 		const mask = process.umask(0o277);
@@ -262,7 +262,7 @@ linux('a network runtime that refuses keeps its output, privately', () => {
 });
 
 linux('one part that refuses does not hide the other', () => {
-	const name = 'run-linux-network-runtime';
+	const name = 'run-linux-network-runtime.cjs';
 	const failure = Object.assign(new Error('no such program'), { code: 'ENOENT' });
 	inFolder((evidenceRoot) => {
 		const good = [FACTORY, NETWORK].map(Buffer.from);
@@ -293,7 +293,7 @@ linux('one part that refuses does not hide the other', () => {
 
 linux('the count of the network runtime is read from its one line', () =>
 	inFolder((folder) => {
-		const TOOL = tool('linux-network-runtime-evidence');
+		const TOOL = tool('linux-network-runtime-evidence.cjs');
 		const { readActualNativeCount } = require(TOOL);
 		const line =
 			'[OK] Linux network runtime actual-native: 4 actual native groups passed; 0 skipped.';

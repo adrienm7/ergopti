@@ -95,6 +95,9 @@ test('a log that is cut, doubled or contradicted is refused', () => {
 	refused(Buffer.from(good.trimEnd()), 'unit log is unfinished');
 	const footer = 'expected one complete failed unit footer';
 	refused(Buffer.from('nothing\n'), footer);
+	refused(Buffer.from('\n'), footer);
+	const counts = good.slice(good.indexOf('OVERALL'), good.indexOf(RULE) + RULE.length + 1);
+	refused(Buffer.from(counts), 'completed reporter failure receipt is missing or inconsistent');
 	refused(Buffer.from(good + good), footer);
 	refused(
 		Buffer.from('OVERALL RESULTS:\nTotal modules: 3\nPassed tests:  1\nFailed tests:  1\n'),
@@ -209,5 +212,24 @@ test('the command reads one plain log', { skip: process.platform === 'win32' }, 
 		assert.deepEqual(command(at('big')), refusal('unit log is unfinished'));
 	} finally {
 		fs.rmSync(folder, { recursive: true, force: true });
+	}
+});
+
+test('the record right after the counts is read, and a cut one starts at its start', () => {
+	const text = log([record('one', 'no')])
+		.toString()
+		.replace('\n\nFailures:\n', '\n');
+	assert.deepEqual(failures(Buffer.from(text)), [{ name: 'one', detail: 'no' }]);
+	const limit = 8 * 1024;
+	const detail = `(${'x'.repeat(9000)}`;
+	const said = (name) => annotations(log([record(name, detail)])).slice(TITLE.length, -1);
+	assert.match(said('one'), /^one%0A\(x/);
+	// A name that leaves room for none of it, then for its first character.
+	const note = (count) =>
+		`%0A[assertion truncated: ${count} of 9001 bytes shown; the failed unit log artifact keeps it whole]`;
+	for (const count of [0, 1]) {
+		const end = `%0A${detail.slice(0, count)}${note(count)}`;
+		const name = 'n'.repeat(limit - end.length);
+		assert.equal(said(name), name + end);
 	}
 });

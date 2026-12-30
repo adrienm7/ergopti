@@ -16,6 +16,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
+const { linked, program } = require('../../support/native_run_world.cjs');
 const {
 	BOUND,
 	COMMIT,
@@ -249,4 +250,50 @@ test('only the pinned recipe is bound, at its one place', async () => {
 	} finally {
 		crypto.createHash = createHash;
 	}
+});
+
+linux('a tool is searched where the system has it, past what is no program', async () => {
+	const { started, tools } = await prepare({ system: true, env: { PATH: '' } });
+	assert.equal(started[0].command, path.join(tools, 'git'));
+	const place = {};
+	const found = await prepare({
+		env: {
+			get PATH() {
+				return place.path;
+			}
+		},
+		before({ work, tools: real }) {
+			const first = path.join(work, 'first');
+			fs.mkdirSync(first);
+			fs.writeFileSync(path.join(first, 'ninja'), 'text', { mode: 0o755 });
+			place.path = `${first}:${real}`;
+		}
+	});
+	const { env } = found.started.find((one) => stepOf(one) === 'setup');
+	assert.equal(env.NINJA, path.join(found.tools, 'ninja'));
+	// The compiler and the Lua of the caller are the programs, not links to them.
+	for (const name of ['cc', 'lua5.4'])
+		await refuses({ before: ({ tools: real }) => linked(path.join(real, name)) });
+	await refuses({ env: { CXX: 'c++\n' }, before: ({ tools: real }) => program(real, 'c++\n') });
+});
+
+linux('a clone that ended badly leaves nothing to the next one', async () => {
+	let left = 2;
+	const seen = [];
+	const { said } = await prepare({
+		changes: {
+			clone({ args }) {
+				const rest = path.join(args.at(-1), 'rest');
+				seen.push(fs.existsSync(rest));
+				fs.writeFileSync(rest, '');
+				left -= 1;
+				// The last bad one had not even made its folder.
+				if (left === 0) fs.rmSync(args.at(-1), { recursive: true });
+				if (left >= 0) return { status: 1 };
+				fs.rmSync(rest);
+				return undefined;
+			}
+		}
+	});
+	assert.deepEqual([seen, said.length], [[false, false, false], 2]);
 });

@@ -345,3 +345,7 @@ linux('the command ends as its run does', () => {
 	});
 	assert.deepEqual([status, stdout, stderr], [1, '', `${REFUSED}\n`]);
 });
+
+linux('a shell named from here is no absolute one', () =>
+	refuses({ prepare: (world) => void (world.bash = path.relative(process.cwd(), world.bash)) }, 0)
+);
