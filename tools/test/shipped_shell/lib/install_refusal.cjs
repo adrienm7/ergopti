@@ -12,12 +12,9 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { spawnSync } = require('node:child_process');
 const { plantInstaller } = require('./install_world.cjs');
+const { spelled } = require('./moved_script.cjs');
 
-/** The way a record spells a path. */
-const spelled = (file) =>
-	spawnSync('bash', ['-c', 'printf %q "$1"', 'x', file], { encoding: 'utf8' }).stdout;
 /** One record of the installer. */
 const record = (code, file) => `[install] code=${code} path=${spelled(file)}\n`;
 

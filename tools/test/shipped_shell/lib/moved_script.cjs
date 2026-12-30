@@ -19,6 +19,8 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+const { bashExecutable } = require('../../../lib/host/git-bash.cjs');
 
 // Not the end of a longer path, as in « $root/bin/uv ».
 const SYSTEM_FOLDERS = /(?<![\w})])\/(?:usr\/libexec|usr\/sbin|usr\/bin|bin)\//g;
@@ -72,4 +74,8 @@ function openStandIns(base) {
 	};
 }
 
-module.exports = { movedText, openStandIns, quote };
+/** A path as a record of the scripts spells it. */
+const spelled = (file) =>
+	spawnSync(bashExecutable(), ['-c', 'printf %q "$1"', 'x', file], { encoding: 'utf8' }).stdout;
+
+module.exports = { spelled, movedText, openStandIns, quote };

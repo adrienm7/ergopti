@@ -16,10 +16,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 const { openCases } = require('../lib/planted-cases.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
-const { quote } = require('./lib/moved_script.cjs');
+const { quote, spelled } = require('./lib/moved_script.cjs');
 const {
 	APP,
 	desktopExec,
@@ -33,8 +32,6 @@ linuxOnly('Linux Uninstall At The Wrong Moment');
 
 const cases = openCases('linux uninstall at the wrong moment');
 const { check, plant, finish } = cases;
-const spelled = (file) =>
-	spawnSync('bash', ['-c', 'printf %q "$1"', 'x', file], { encoding: 'utf8' }).stdout;
 const invalidSource = (file) => `[uninstall] code=invalid-source path=${spelled(file)}\n`;
 
 /** Settings folders that hold more than their path says. */

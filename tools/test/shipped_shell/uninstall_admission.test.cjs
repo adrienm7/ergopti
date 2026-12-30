@@ -15,7 +15,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 const { openCases } = require('../lib/planted-cases.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
 const {
@@ -25,15 +24,13 @@ const {
 	systemdExec
 } = require('./lib/uninstall_world.cjs');
 const { SLUG } = require('./lib/product_names.cjs');
+const { spelled } = require('./lib/moved_script.cjs');
 
 linuxOnly('Linux Uninstall Admission');
 
 const cases = openCases('linux uninstall admission');
 const { check, plant, finish } = cases;
 
-/** The way a record spells a path. */
-const spelled = (file) =>
-	spawnSync('bash', ['-c', 'printf %q "$1"', 'x', file], { encoding: 'utf8' }).stdout;
 const invalidSource = (file) => `[uninstall] code=invalid-source path=${spelled(file)}\n`;
 
 /**

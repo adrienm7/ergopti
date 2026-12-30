@@ -17,6 +17,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { abs, rel } = require('../../../lib/repo-paths.cjs');
+const { isolatedGitEnv } = require('../../lib/isolated-git-env.cjs');
 const { HANG_BOUND_MS } = require('../../lib/hang-bound.cjs');
 const { openStandIns, quote } = require('./moved_script.cjs');
 
@@ -73,6 +74,9 @@ function plantInstallerFolder(plant, folder, base) {
 		plant(path.join(folder, name));
 }
 
+/** What Git is asked before anything is downloaded, in the isolated environment of the world. */
+const PREPARING = ['init', 'remote', 'config'];
+
 /** The repository the installer downloads from, with its paths manifest. */
 function plantRepository(plant, base) {
 	const repository = path.join(base, 'repository');
@@ -91,7 +95,7 @@ function plantRepository(plant, base) {
 			{
 				cwd: repository,
 				encoding: 'utf8',
-				env: { PATH: '/usr/bin:/bin', HOME: base, GIT_CONFIG_NOSYSTEM: '1' }
+				env: isolatedGitEnv({ PATH: '/usr/bin:/bin', HOME: base, GIT_CONFIG_NOSYSTEM: '1' })
 			}
 		);
 		if (run.status !== 0) throw new Error(run.stderr);
@@ -225,6 +229,7 @@ const files = (at, version, name) => [
 ];
 
 module.exports = {
+	PREPARING,
 	PATHS_ENV,
 	CHOSEN,
 	CLEAN,

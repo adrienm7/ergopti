@@ -18,7 +18,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { openCases } = require('../lib/planted-cases.cjs');
 const { linuxOnly } = require('./lib/linux_only.cjs');
-const { PATHS_ENV, plain, plantXkb } = require('./lib/xkb_world.cjs');
+const { PATHS_ENV, PREPARING, plain, plantXkb } = require('./lib/xkb_world.cjs');
 
 linuxOnly('XKB Download');
 
@@ -148,7 +148,7 @@ function downloadFailures() {
 				),
 			`   ${line}...\n      ❌ Échec de l'opération\n      Détails de l'erreur :\n         lost\n`
 		);
-	for (const step of ['init', 'remote', 'config'])
+	for (const step of PREPARING)
 		check(`a repository that cannot be prepared (${step}) stops, and says where`, () => {
 			const at = plantXkb(cases, REMOTE);
 			at.hook('git', `[ "$1" != ${step} ] || { echo noise; echo noise >&2; exit 9; }`);
