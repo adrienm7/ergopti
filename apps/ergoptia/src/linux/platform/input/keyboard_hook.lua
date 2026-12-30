@@ -3996,6 +3996,11 @@ end
 --- @return boolean settled
 local function _retire_source_transaction(tx, reason)
 	local settled = true
+	-- First, while the daemon's device can still carry the unlock: a CapsLock left
+	-- locked types every later letter in capitals.
+	if tx.authority and _capture_session == tx.session then
+		pcall(_locks.end_word, true, "keyboard capture retired")
+	end
 	if tx.authority then
 		for _, lease in ipairs(tx.cleanup) do
 			local called, acknowledged = pcall(_input_reader_ports.retire_source, lease)
@@ -4028,7 +4033,7 @@ local function _retire_source_transaction(tx, reason)
 			_source_recovery.forget_capture()
 			_pending_events = {}
 			_absolute_motion.reset()
-			-- The output is retired too: the session hears that its CapsLock is lost.
+			-- One whose unlock was refused above is given up with the output it needed.
 			_locks.end_word(false, "keyboard capture retired")
 		end
 	elseif _source_transaction_current(tx) and type(tx.emergency) == "function" then

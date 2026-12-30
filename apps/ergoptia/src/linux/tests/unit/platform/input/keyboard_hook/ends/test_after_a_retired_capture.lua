@@ -64,7 +64,23 @@ helpers.describe("keyboard hook: after a retired capture", function()
 			assert_eq(s.hook.lock_caps_for_word(emit, function(reason) lost[#lost + 1] = reason end), true)
 			retire(s)
 			assert_eq({ s.hook.caps_word_lock_held(), lost }, { false, { "keyboard capture retired" } })
-			assert_eq(written, 1, "nothing is written on the output that was retired too")
+			assert_eq({ written, locked }, { 2, false }, "unlocked while the output could still carry it")
+		end)
+	end)
+
+	helpers.it("gives up a Caps Lock its output no longer unlocks", function()
+		Dispatch.session({}, function(s)
+			local locked, lost, refused = false, {}, false
+			s.on.layout.caps_locked = function() return locked end
+			s.on.layout.process = function(base, code, value)
+				if code == CAPS_LOCK and value == 1 then locked = not locked end
+				return base(code, value)
+			end
+			assert_eq(s.hook.lock_caps_for_word(function() return not refused end,
+				function(reason) lost[#lost + 1] = reason end), true)
+			refused = true
+			retire(s)
+			assert_eq({ s.hook.caps_word_lock_held(), lost }, { false, { "keyboard capture retired" } })
 		end)
 	end)
 
