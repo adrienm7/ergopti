@@ -8,16 +8,18 @@ below is green.**
 
 ## To try on a real Mac
 
-Nothing of this branch was ever compiled with Apple's SDK: everything ran on Linux
-with stand-ins. More than fifty launcher sources differ from dev, many run with
+On 30 December a GitHub Mac (macOS 15) compiled the launcher and its administrator
+helpers with Apple's SDK, without error. Its tests did not compile there (repaired
+since, see that day below): no test of this branch has run on a Mac yet, only on
+Linux with stand-ins. More than fifty launcher sources differ from dev, many run with
 administrator rights. Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `d46fa9ee4c85d6396bd4cdf11aa237335c6bc8bd`; the commit after
+The version to try is `70e63cae0b54725381befba60389ac3c1c3e22b5`; the commit after
 it changes this page only.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift d46fa9ee4c85d6396bd4cdf11aa237335c6bc8bd && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 70e63cae0b54725381befba60389ac3c1c3e22b5 && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -94,6 +96,10 @@ survived; mutants no test reaches are not in that count.
   Foundation for Linux cuts a timeout under one second to zero. They are left to a
   Mac.
 - The test package could miss `st_mtimespec`, by the number of test files.
+- Apple's compiler refused three test lines Linux took. On a Mac a test class is an
+  `NSObject`, whose `bind` hides the one of the sockets: write `Darwin.bind`, and the
+  lane now refuses a bare one too. A long list built from `+` in one expression went
+  past its time limit: build it in typed steps.
 
 To look at, not proven: in `OwnedRuntimeUserConsoleOwner.run()` a stop asked
 before the first guard seems to be reported as a refusal; a request of about
