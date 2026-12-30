@@ -108,6 +108,24 @@ Test("Download files: files Windows refuses are tidied up (updater-capture-files
 ; ===============================
 ; ===============================
 
+; Windows gives a closed handle's number to the next thing opened, here by the test and on
+; a loaded machine by another thread: the file it held still tells that it was closed.
+_UpdCap_NumberUsedAgain(Folder) {
+	static TRIES := 64
+	Capture := CaptureFiles_Ledger(), Others := []
+	Handle := Capture.Open(Folder . "\closed.bin", 0, 1, false), File := NativeRules_File(Handle)
+	AssertTrue(Capture.CloseProbe(Handle))
+	loop TRIES
+		Others.Push(Capture.Open(Folder . "\next" . A_Index . ".bin", 0, 1, false))
+	until Others[Others.Length] == Handle
+	AssertTrue(NativeRules_Open(Handle), "setup: the number is open again")
+	NativeRules_AssertClosed(Handle, File)
+	for Other in Others
+		AssertTrue(Capture.CloseProbe(Other))
+}
+Test("Download files: a closed handle is known by its file, whoever has its number (updater-capture-files)",
+	() => CaptureFiles_With(_UpdCap_NumberUsedAgain))
+
 ; How each file is opened: new ones only, never through a link.
 _UpdCap_Opening(Folder) {
 	Seen := []
@@ -132,9 +150,11 @@ _UpdCap_Opening(Folder) {
 		AssertEqual(Expected[3], Seen[Index][11], "new or existing, case " . Index)
 		AssertEqual(Expected[4], Seen[Index][13], "a link itself, never its target, case " . Index)
 	}
-	for Handle in [New, Again, Held]
+	for Handle in [New, Again, Held] {
+		File := NativeRules_File(Handle)
 		AssertTrue(Capture.CloseProbe(Handle))
-	AssertFalse(NativeRules_Open(New))
+		NativeRules_AssertClosed(Handle, File)
+	}
 	AssertEqual(0, Capture.ProbeCloseDebt.Length)
 	AssertEqual(false, NativeRules_With(NativeRules_Refuse("CloseHandle"), () => Capture.CloseProbe(77)))
 	AssertEqual(77, Capture.ProbeCloseDebt[1], "a handle Windows did not close is not forgotten")

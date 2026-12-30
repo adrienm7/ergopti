@@ -46,6 +46,12 @@ _TDS_AssertAnswer(Expected, Name, Argument, Message) {
 	AssertEqual(1, Box.Calls, Message . ", answered once")
 }
 
+; The window in front, which a refused activation is explained by.
+_TDS_InFront() {
+	Hwnd := WinExist("A")
+	return Hwnd ? WinGetProcessName(Hwnd) . " " . WinGetClass(Hwnd) . " « " . WinGetTitle(Hwnd) . " »" : "no window"
+}
+
 ; Runs Body(Window) while a window of this test is in front.
 _TDS_WithWindow(Title, Body) {
 	Window := Gui("+AlwaysOnTop", Title)
@@ -53,7 +59,7 @@ _TDS_WithWindow(Title, Body) {
 	Window.Show("w220 h60")
 	try {
 		WinActivate("ahk_id " . Window.Hwnd)
-		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0, "the test window comes in front")
+		AssertTrue(WinWaitActive("ahk_id " . Window.Hwnd, , TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000) != 0, "the test window comes in front of " . _TDS_InFront())
 		Edit.Focus()
 		Body.Call(Window)
 	} finally Window.Destroy()

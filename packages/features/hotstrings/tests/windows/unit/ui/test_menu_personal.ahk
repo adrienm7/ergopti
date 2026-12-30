@@ -190,6 +190,17 @@ _HMP_Live() {
 	return _MenuDispatchCallbacks.Count
 }
 
+_HMP_OtherRowsDoNotCount() {
+	global _MenuDispatchCallbacks
+	static DEAD_ROW := 0xFFFFFF
+	_MenuDispatchCallbacks[DEAD_ROW] := (*) => 0
+	try {
+		_HMP_With((*) => AssertEqual(0, _HMP_Live(), "a menu starts without the rows of another test"))
+		AssertTrue(_MenuDispatchCallbacks.Has(DEAD_ROW), "which are put back")
+	} finally _MenuDispatchCallbacks.Delete(DEAD_ROW)
+}
+Test("personal hotstring menu: the rows another test left do not count (personal-hotstring-menu)", _HMP_OtherRowsDoNotCount)
+
 ; A builder that answered no rows gave back every menu it had opened.
 _HMP_Refusal(Before) => (Answer, Index) => (_HMR_Empty(Answer, Index), AssertEqual(Before, _HMP_Live(), "no menu is left behind, refusal " . Index))
 
