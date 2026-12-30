@@ -187,6 +187,9 @@ Case_Step() {
 	WPMWidget.show_graph := true, WPMWidget.scale := 1.0
 	Same(true, WPMWidget_EditStep(-1))
 	Same("graph.GetPos VarRef VarRef, set pair 622,604, set scale 0.9, discard graph 1, rebuild", Calls(), "the graph stores its pill's place")
+	WPMWidget.scale := 2.0
+	Same(true, WPMWidget_EditStep(1))
+	Same("graph.GetPos VarRef VarRef, set pair 786,608, set scale 2.1, discard graph 1, rebuild", Calls(), "the larger both are, the further apart")
 	WPMWidget.scale := 3.0
 	Same(false, WPMWidget_EditStep(1))
 	Same("graph.GetPos VarRef VarRef", Calls(), "it is as large as it can be")

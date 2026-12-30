@@ -1827,6 +1827,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/ui/test_menu_steps.ahk"] := true
 		Names["unit/metrics/ui/test_metrics_commands.ahk"] := true
 		Names["unit/metrics/ui/test_metrics_menu.ahk"] := true
+		Names["unit/metrics/ui/test_metrics_row_turns.ahk"] := true
 		Names["unit/metrics/ui/test_vault_rows.ahk"] := true
 		Names["unit/metrics/ui/test_vault_rows_transfer.ahk"] := true
 		Names["unit/metrics/ui/test_widget_burst_rules.ahk"] := true
@@ -1837,6 +1838,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/ui/test_widget_drawing.ahk"] := true
 		Names["unit/metrics/ui/test_widget_gdip.ahk"] := true
 		Names["unit/metrics/ui/test_widget_hidden_tick.ahk"] := true
+		Names["unit/metrics/ui/test_widget_kept_choices.ahk"] := true
 		Names["unit/metrics/ui/test_widget_moments.ahk"] := true
 		Names["unit/metrics/ui/test_widget_samples.ahk"] := true
 		Names["unit/metrics/ui/test_widget_steps.ahk"] := true
@@ -3938,6 +3940,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_menu_steps.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_commands.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_menu.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_metrics_row_turns.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_vault_rows.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_vault_rows_transfer.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_burst_rules.ahk
@@ -3948,6 +3951,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_drawing.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_gdip.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_hidden_tick.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_kept_choices.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_moments.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_samples.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/ui/test_widget_steps.ahk

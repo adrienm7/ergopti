@@ -537,7 +537,12 @@ closes a point when it covers the whole of it; a run that covers a part only sho
       back; quit: it leaves, and so does the icon of Ergopti; at 100, 125, 150 and 200 %, on a light and on a dark
       taskbar, the number stays sharp and centered.
 - [ ] <!-- field-point: wpm_widget_position --> WPM widget: drag it, restart, and check it comes back where it was (the old split position keys are no longer
-      read, so it starts once at its default).
+      read, so it starts once at its default); the pill and the graph each keep their own place. On a 200 % screen then a
+      100 % one, the graph stays the same, sharp, its label whole and centered. Edit it in graph mode, enlarge it to the end,
+      turn the graph off: the pill stands where the bottom-right corner of the graph was.
+- [ ] <!-- field-point: metrics_vault_files --> **Files of the statistics vault:** transfer the statistics to a file that exists: Windows asks before
+      it replaces it, and opens in Documents. Import a name that does not exist: it is refused. Keep a copy: a new folder
+      can be made in the dialog.
 - [ ] <!-- field-point: metrics_passwords_kept_out --> **Passwords stay out of the statistics** ([steps](docs/plans/mutation-lots/metrics-windows-ingest.md)):
       type a rare word in the password field of Edge, Chrome and Firefox, of a credential window and of a WPF or UWP
       application, once by going from the user name with Tab and typing at once: it is nowhere in `today.log` or `data.sql`,
