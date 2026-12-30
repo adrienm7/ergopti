@@ -4,7 +4,7 @@
 --- MODULE: Personal Information Editor UI
 --- DESCRIPTION:
 --- Standalone WKWebView form for editing the user's personal information. Loads
---- the shared frontend from _shared/ui/personal_info_editor/ so the AHK and
+--- the shared frontend from common/ui/personal_info_editor/ so the AHK and
 --- Hammerspoon drivers render an identical window, and talks to it over the same
 --- usercontent message bridge every other editor uses (no more local HTTP server
 --- / browser tab — the field inputs work fine inside the WKWebView, as proven by

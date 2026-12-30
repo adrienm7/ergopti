@@ -5,7 +5,7 @@
 The field report collector reads the logs and the personal hotstrings where
 the driver writes them; spelling those paths in the collector would drift the
 day a folder moves. Every name comes from its one declaration instead:
-_shared/core/fs/data/paths/app_dirs.toml for the folders and the log file
+common/core/fs/data/paths/app_dirs.toml for the folders and the log file
 names. The paths.toml the launcher keeps wins over both defaults, as it does in
 the driver (settings/engine/paths.lua): its configuration and logs folder keys
 move the personal hotstrings and the logs. The daily log is the only log: the
@@ -79,7 +79,7 @@ def override(paths, key):
 def main():
     """Prints the assignments and returns the process exit status."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("shared", type=pathlib.Path, help="the _shared folder of the clone")
+    parser.add_argument("shared", type=pathlib.Path, help="the common folder of the clone")
     arguments = parser.parse_args()
     dirs = load(arguments.shared / "core/fs/data/paths/app_dirs.toml")
     # The folder is the application's file stem in the

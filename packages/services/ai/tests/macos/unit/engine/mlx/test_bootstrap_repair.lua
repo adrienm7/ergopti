@@ -197,7 +197,7 @@ local function load_world(world)
 	package.loaded["core.fs.adapters.file_system"] = {
 		exists = function(path) return fake_fs(world).attributes(path, "mode") ~= nil end,
 		read = function(path)
-			helpers.assert_true(path:find("/_shared/", 1, true) ~= nil, "native fixture reads actual shared source data")
+			helpers.assert_true(path:find("/common/", 1, true) ~= nil, "native fixture reads actual shared source data")
 			local file = assert(io.open(path, "rb"))
 			local text = file:read("*a")
 			file:close()

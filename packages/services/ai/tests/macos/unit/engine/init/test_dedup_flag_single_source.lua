@@ -4,7 +4,7 @@
 --- MODULE: Regression — the dedup default must come from one place, not three
 --- DESCRIPTION:
 --- api_ollama and api_remote both read the deduplication default from ApiCommon,
---- which loads it from the shared _shared/ai/data/inference.json. api_mlx_
+--- which loads it from the shared common/ai/data/inference.json. api_mlx_
 --- inference hardcoded `M.DEDUPLICATION_ENABLED = false` instead.
 ---
 --- ROOT CAUSE ENCODED:

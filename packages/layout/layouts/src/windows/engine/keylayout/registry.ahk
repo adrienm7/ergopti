@@ -4,8 +4,8 @@
 ; MODULE: Layout Registry (Windows client)
 ; DESCRIPTION:
 ; Where the Windows driver finds registry layouts: the shared registry
-; settings (_shared/layouts/data/defaults.json), the shared keycode table
-; (_shared/layouts/data/mac_keycodes.json), the verification of a layout
+; settings (common/layouts/data/defaults.json), the shared keycode table
+; (common/layouts/data/mac_keycodes.json), the verification of a layout
 ; against its index entry, the local folder that keeps each installed
 ; <id>.keylayout (verified against the entry its installation recorded,
 ; catalogue.ahk), the copy of the registry folder shipped with the
@@ -50,7 +50,7 @@ global LAYOUT_REGISTRY_ID_PATTERN := "^[a-z][a-z0-9_]*$"
 global LAYOUT_REGISTRY_PARTIAL_SUFFIX := ".download"
 
 ; User agent of every registry request: the one of the shared Lua client
-; (_shared/layouts/engine/registry/registry_core.lua), pinned by test-layouts-defaults-single-source.cjs.
+; (common/layouts/engine/registry/registry_core.lua), pinned by test-layouts-defaults-single-source.cjs.
 global LAYOUT_REGISTRY_USER_AGENT := "ErgoptiPlus-Layouts/1.0"
 
 ; How often a running download is polled. Short enough that a layout is ready a
@@ -96,7 +96,7 @@ _LayoutRegistryReadJson(RelativePath) {
 }
 
 /**
- * The [registry] table of _shared/layouts/data/defaults.json.
+ * The [registry] table of common/layouts/data/defaults.json.
  * @returns {Map}
  */
 LayoutRegistry_Settings() {
@@ -107,7 +107,7 @@ LayoutRegistry_Settings() {
 }
 
 /**
- * The [composer] table of _shared/layouts/data/defaults.json: the reserved
+ * The [composer] table of common/layouts/data/defaults.json: the reserved
  * id the per-layer composer's layout is installed under, the folder that keeps
  * the user's composition and its bounds (packages/layout/editor/docs/layout-composer.md).
  * @returns {Map}

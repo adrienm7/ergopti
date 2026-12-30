@@ -95,7 +95,7 @@ helpers.describe("detached recommendation source admission", function()
 	end
 
 	local neutral = "# exact admitted neutral source\n[custom]\nkeep = 19\n[karabiner]\nintegration_enabled = false\n"
-	-- The shared tap_hold.toml layout (_shared/tap_hold/data/SCHEMA.md).
+	-- The shared tap_hold.toml layout (common/tap_hold/data/SCHEMA.md).
 	local personalized = neutral .. '[tap_hold.keys.left_shift]\ntap_action = "paste"\n'
 
 	--- Intercepts the actual loader's completed single read, forwarding its exact

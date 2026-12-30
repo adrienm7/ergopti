@@ -28,8 +28,8 @@
 --- ==============================================================================
 
 local here = debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/tests/hardware/[^/]+$") or "."
-package.path = here .. "/?.lua;" .. here .. "/?/init.lua;" .. here .. "/../_shared/?.lua;" .. here
-	.. "/../_shared/?/init.lua;" .. package.path
+package.path = here .. "/?.lua;" .. here .. "/?/init.lua;" .. here .. "/../common/?.lua;" .. here
+	.. "/../common/?/init.lua;" .. package.path
 
 local ffi = require("ffi")
 -- This process owns the trusted command resolver (no test helpers here).

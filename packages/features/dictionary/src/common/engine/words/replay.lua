@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/replay.lua
+--- common/dictionary/engine/words/replay.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Replay Of The Shared Questions (Shared)

@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/catalogue/caret_word.lua
+--- common/hotstrings/engine/catalogue/caret_word.lua
 
 --- ==============================================================================
 --- MODULE: Word at the Caret (shared by macOS and Linux)
@@ -7,7 +7,7 @@
 --- text on both sides of it. A new hotstring starts with it when nothing is
 --- selected. The Windows driver mirrors the rule in
 --- hotstrings/engine/expander/caret_word.ahk; one corpus holds the three
---- (_shared/tests/corpus/hotstrings/caret_word_vectors.json).
+--- (common/tests/corpus/hotstrings/caret_word_vectors.json).
 ---
 --- FEATURES & RATIONALE:
 --- 1. A character is part of a word by the hotstrings' own rule, minus the

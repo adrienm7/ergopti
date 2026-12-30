@@ -4,7 +4,7 @@
 --- MODULE: Update Of Released Metrics Files (Linux)
 --- DESCRIPTION:
 --- Starts the keystats over copies of the store and the ledger that the released
---- 1.2.0 wrote (_shared/tests/corpus/keystats/released_files): never encrypted,
+--- 1.2.0 wrote (common/tests/corpus/keystats/released_files): never encrypted,
 --- encrypted from the start, and stopped inside its own conversion. The daemon is
 --- killed after each step of the update; every text is read back each time, and
 --- in the end no clear or former value is left in either file.
@@ -15,7 +15,7 @@ local with_folder = require("tests.support.metrics.vault_folder")
 local Released = require("tests.lua.metrics.released_files")
 local Json = require("core.text.engine.json")
 
-local SHARED = helpers.driver_root() .. "/../_shared"
+local SHARED = helpers.driver_root() .. "/../common"
 local FORMER_MARKER = "ergopti-enc-v1:"
 -- Rows of one migration batch here, so that a stop also falls inside a table.
 local ROWS_PER_BATCH = 4

@@ -1,4 +1,4 @@
---- _shared/updater/engine/transfer_budget.lua
+--- common/updater/engine/transfer_budget.lua
 
 --- Pure updater transfer admission. Captured phase caps cannot be extended by
 --- changing defaults, redirecting, selecting another relay or retiring a child.

@@ -164,7 +164,7 @@ end
 ---   personal_hotstrings_dir: string, personal_info_path: string,
 ---   self_written_files: string[], shared_source_dir: string|nil } — absolute
 ---   paths resolved by the boot script; shared_source_dir is the clone's
----   _shared tree of a developer app, nil otherwise.
+---   common tree of a developer app, nil otherwise.
 --- @return boolean committed True only when both required watchers, plus the
 ---   personal watcher when available, are started and their owner is published.
 function M.start(ctx)

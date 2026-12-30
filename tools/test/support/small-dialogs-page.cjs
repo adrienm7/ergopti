@@ -151,7 +151,7 @@ function all(root) {
 /**
  * The document of a page, from the tags of its index.html that carry an id or a
  * translation key; `missing` ids are left out, as a trimmed host page would.
- * @param {string} page Folder below _shared/ui.
+ * @param {string} page Folder below common/ui.
  * @param {string[]} missing
  * @returns {object}
  */
@@ -224,7 +224,7 @@ function makeDocument(page, missing) {
 
 /**
  * Loads a page's script.js in a fresh context with the real host bridge.
- * @param {string} page Folder below _shared/ui.
+ * @param {string} page Folder below common/ui.
  * @param {object} options
  * @param {string} options.bridge The only message handler the host registers.
  * @param {object} [options.globals] More globals, set before the script runs.

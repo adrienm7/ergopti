@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Builds the generic, unsigned Windows layout installer
  * (packages/layout/generator/src/windows/kbd-dll/installer.cjs emitStubNsis) with makensis and writes it
- * as its own binary file, at the _shared path the layout defaults name
+ * as its own binary file, at the common path the layout defaults name
  * (layouts/data/defaults.json studio.setup_stub_file), with
  * `@ergopti/editor _generated/layout_editor/kbd_setup_stub.js` beside it: a classic
  * script defining `LayoutKbdSetupStub` ({file, path, sha256, size}), so the
@@ -43,8 +43,8 @@ const Installer = windowsBuild('installer.cjs');
 const META_PATH = repoPaths.abs('editor', '_generated', 'layout_editor', 'kbd_setup_stub.js');
 
 /**
- * The installer's path under _shared, from the layout defaults.
- * @returns {string} Forward-slash path relative to _shared.
+ * The installer's path under common, from the layout defaults.
+ * @returns {string} Forward-slash path relative to common.
  * @throws {Error} When the defaults name another file than makensis writes.
  */
 function stubRelativePath() {
@@ -81,7 +81,7 @@ function metadataSource(bytes) {
 		'// ==========================================',
 		'',
 		'// The generic Windows layout installer the layout editor puts in the Windows',
-		'// package: its own file (path, under _shared), checked against size and sha256.',
+		'// package: its own file (path, under common), checked against size and sha256.',
 		'var LayoutKbdSetupStub = {',
 		`\tfile: '${Installer.STUB_FILE}',`,
 		`\tpath: '${stubRelativePath()}',`,

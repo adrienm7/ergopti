@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/dynamic/user_code_driver.lua
+--- common/hotstrings/engine/dynamic/user_code_driver.lua
 
 --- ==============================================================================
 --- MODULE: Programmable Hotstrings Driver Lifecycle (Shared)

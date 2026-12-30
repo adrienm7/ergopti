@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/data/word_file.lua
+--- common/dictionary/engine/words/data/word_file.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, The Word Files (Shared)

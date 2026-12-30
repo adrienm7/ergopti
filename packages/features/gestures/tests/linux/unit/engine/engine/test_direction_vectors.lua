@@ -3,14 +3,14 @@
 --- ==============================================================================
 --- MODULE: Gesture Direction Vectors (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/gestures/direction_vectors.json through the
+--- Replays common/tests/corpus/gestures/direction_vectors.json through the
 --- actual evdev decoder: N fingers land one at a time, travel along the vector's
 --- angle and lift. Linux had no test for several shipped slots, among them
 --- swipe_3_down, so a direction that resolved to an undeclared slot would bind
 --- silently to nothing.
 ---
 --- The boundary vectors pin the shared classifier both drivers use
---- (_shared/gestures/engine/direction.lua) at its sector edges and its two
+--- (common/gestures/engine/direction.lua) at its sector edges and its two
 --- Manhattan minimums. Linux once put the diagonal boundary at a 2:1 ratio
 --- (26.6 degrees) behind a per-axis travel gate and macOS at 25 degrees behind a
 --- Manhattan one, so the same swipe could name another slot on each.

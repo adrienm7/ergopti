@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Tooltip Style Single Source
  * DESCRIPTION:
- * Pins the LLM prediction tooltip's look to _shared/core/ui/data/tooltip/constants.toml
+ * Pins the LLM prediction tooltip's look to common/core/ui/data/tooltip/constants.toml
  * on both the Windows and the macOS driver, so the two cannot drift apart again.
  *
  * WHY:
@@ -30,7 +30,7 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const TOML = fs.readFileSync(
-	appPath('_shared', 'core', 'ui', 'data', 'tooltip', 'constants.toml'),
+	appPath('common', 'core', 'ui', 'data', 'tooltip', 'constants.toml'),
 	'utf8'
 );
 const AHK = fs.readFileSync(appPath('windows', 'core', 'ui', 'engine', 'style.ahk'), 'utf8');

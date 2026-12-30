@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Numbered Caption Corpus Consumer (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/menu/numbered_caption_vectors.json through the real
+; Replays common/tests/corpus/menu/numbered_caption_vectors.json through the real
 ; menu renderer (MenuRenderer_CommandRow, MenuRenderer_TemplateRows and the native
 ; menu), with the frame and the mutations of test_manifest_menu_captions.ahk.
 ;
@@ -17,7 +17,7 @@
 
 
 _CTNC_Corpus() {
-	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\menu\numbered_caption_vectors.json", "UTF-8"))
+	static Corpus := JsonParse(FileRead(A_ScriptDir . "\..\..\common\tests\corpus\menu\numbered_caption_vectors.json", "UTF-8"))
 	return Corpus
 }
 

@@ -4,7 +4,7 @@
 --- MODULE: WindowInfo Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the WindowInfo port contract defined in
---- apps/ergoptia/src/_shared/core/ports/WindowInfo.spec.js. Answers "which
+--- apps/ergoptia/src/common/core/ports/WindowInfo.spec.js. Answers "which
 --- window has focus" through whatever the running session actually offers.
 ---
 --- WHY THE WAYLAND SIDE IS A LIST AND NOT A PATH:

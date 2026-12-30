@@ -1,4 +1,4 @@
---- _shared/apps/engine/program_providers.lua
+--- common/apps/engine/program_providers.lua
 
 --- Private discovery choices lower to the existing literal executable/argv contract.
 local Json = require("core.text.engine.json")

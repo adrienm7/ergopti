@@ -1,16 +1,16 @@
---- _shared/layouts/engine/layers/layers.lua
+--- common/layouts/engine/layers/layers.lua
 
 --- ==============================================================================
 --- MODULE: Keymap Layers — Lua Loader (Shared)
 --- DESCRIPTION:
---- Reads a layer file — Ergopti's _shared/layouts/data/layers.recommended.toml or the
+--- Reads a layer file — Ergopti's common/layouts/data/layers.recommended.toml or the
 --- user's layers.toml in the configuration folder — validates it against the
---- physical-key registry (_shared/layouts/data/keycodes/physical_keys.json) and the
---- layer vocabulary (_shared/layouts/data/layer_actions.toml), and resolves every
+--- physical-key registry (common/layouts/data/keycodes/physical_keys.json) and the
+--- layer vocabulary (common/layouts/data/layer_actions.toml), and resolves every
 --- binding for one OS. The macOS and Linux drivers share this module; the
 --- Windows driver implements the same contract in
 --- windows/keyboard/engine/layers/loader.ahk and the JS gates in
---- tools/lib/layouts/keymap-layers.cjs. _shared/tests/corpus/keymap_layers/vectors.json
+--- tools/lib/layouts/keymap-layers.cjs. common/tests/corpus/keymap_layers/vectors.json
 --- holds the three implementations to one answer.
 ---
 --- FEATURES & RATIONALE:
@@ -338,7 +338,7 @@ function M.new_context(registry, vocabulary)
 	return { registry = registry, vocabulary = vocabulary, platforms = meta.platforms }
 end
 
---- Reads and decodes the shipped registry and vocabulary under the _shared root.
+--- Reads and decodes the shipped registry and vocabulary under the common root.
 --- @param opts table { shared_root, json_decode, toml_decode, read_file } where
 ---   read_file(path) returns the file content or raises.
 --- @return table ctx The loader context.

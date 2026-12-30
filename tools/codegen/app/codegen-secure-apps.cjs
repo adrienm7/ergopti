@@ -6,9 +6,9 @@
  * DESCRIPTION:
  * Projects the shared application-identity data into shared Lua data, so the
  * Lua drivers read it without filesystem work or path-port initialization:
- * _shared/data/secure_apps.json, the one list of password managers every
+ * common/data/secure_apps.json, the one list of password managers every
  * driver treats as a secure field (ADD-1), read on the focus path, and
- * _shared/data/linux_app_identities.json, the comm-to-WM-class aliases the
+ * common/data/linux_app_identities.json, the comm-to-WM-class aliases the
  * Linux exclusion-list conversion reads once (ADD-3).
  * ==============================================================================
  */
@@ -22,8 +22,8 @@ const { quoteLua } = require('../../lib/text/text-escape.cjs');
 const CATALOG = repoPaths.abs('apps.package', 'catalog', 'common');
 const OUTPUT = repoPaths.abs('apps.package', '_generated', 'engine');
 /** Where the drivers read both: the module mounts of the application's shared tree. */
-const SOURCE_MOUNT = '_shared/data';
-const OUTPUT_MOUNT = '_shared/apps/engine';
+const SOURCE_MOUNT = 'common/data';
+const OUTPUT_MOUNT = 'common/apps/engine';
 
 /** Serializes JSON values without introducing Lua-incompatible Unicode escapes. */
 function literal(value, depth = 0) {

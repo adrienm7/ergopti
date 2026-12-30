@@ -5,14 +5,14 @@
  * MODULE: Shared Send-Input Corpus Gate
  * DESCRIPTION:
  * Checks the corpus of the send_text, send_key and send_shortcut parameters,
- * _shared/tests/corpus/action_parameters/send_input_vectors.json, against the
- * vocabulary _shared/shortcuts/data/actions/send_keys.json with a reference
+ * common/tests/corpus/action_parameters/send_input_vectors.json, against the
+ * vocabulary common/shortcuts/data/actions/send_keys.json with a reference
  * implementation of its documented rules, checks the vocabulary itself (unique
  * ids and aliases, a name for every driver), and checks that each driver suite
  * replays the corpus.
  *
  * WHY:
- * The grammar is implemented twice (_shared/platform/input for macOS and Linux,
+ * The grammar is implemented twice (common/platform/input for macOS and Linux,
  * windows/settings/engine/send_input_parameter.ahk) and read a third time by the shared
  * action picker. The corpus is what keeps them equal; a corpus whose
  * expectations disagree with its own rule, or that no suite replays, pins
@@ -28,15 +28,9 @@ const { appPath } = require('../lib/paths.cjs');
 const { testPath, windowsSuite } = require('../lib/drivers/driver-tests.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const CORPUS = appPath(
-	'_shared',
-	'tests',
-	'corpus',
-	'action_parameters',
-	'send_input_vectors.json'
-);
-const VOCABULARY = appPath('_shared', 'shortcuts', 'data', 'actions', 'send_keys.json');
-const CATALOGUE = appPath('_shared', 'shortcuts', 'data', 'actions', 'actions.toml');
+const CORPUS = appPath('common', 'tests', 'corpus', 'action_parameters', 'send_input_vectors.json');
+const VOCABULARY = appPath('common', 'shortcuts', 'data', 'actions', 'send_keys.json');
+const CATALOGUE = appPath('common', 'shortcuts', 'data', 'actions', 'actions.toml');
 
 const errors = [];
 let checks = 0;
@@ -217,7 +211,7 @@ const CONSUMERS = [
 	},
 	{
 		file: 'linux/tests/unit/shortcuts/text_actions/test_send_input_parameter_vectors.lua',
-		path: '_shared/tests/corpus/action_parameters/send_input_vectors.json'
+		path: 'common/tests/corpus/action_parameters/send_input_vectors.json'
 	},
 	{
 		file: 'windows/tests/unit/shortcuts/engine/test_send_input_actions.ahk',

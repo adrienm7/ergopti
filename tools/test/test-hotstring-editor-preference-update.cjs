@@ -8,7 +8,7 @@ const path = require('path');
 const vm = require('vm');
 const script = path.resolve(
 	__dirname,
-	'../../apps/ergoptia/src/_shared/ui/hotstring_editor/script.js'
+	'../../apps/ergoptia/src/common/ui/hotstring_editor/script.js'
 );
 const source = fs.readFileSync(script, 'utf8');
 const marker = source.indexOf('// ======= 15/ Event Wiring');

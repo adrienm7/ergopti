@@ -3,10 +3,10 @@
 --- ==============================================================================
 --- MODULE: Logger Behaviour Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/logger/behaviour_vectors.json against the shared
+--- Replays common/tests/corpus/logger/behaviour_vectors.json against the shared
 --- Lua logger core, which is the logger this driver actually runs: every Linux
 --- module reaches it through logger.shim. The sibling corpus
---- (_shared/core/logger/data/test_vectors.json) pins the LINE FORMAT; this one pins
+--- (common/core/logger/data/test_vectors.json) pins the LINE FORMAT; this one pins
 --- the parts that decide whether a line exists at all — severity filtering and
 --- the ring buffer.
 ---
@@ -34,12 +34,12 @@ local assert_true = helpers.assert_true
 local assert_eq   = helpers.assert_eq
 
 local driver_root = helpers.driver_root()
-local corpus_path = driver_root .. "/../_shared/tests/corpus/logger/behaviour_vectors.json"
+local corpus_path = driver_root .. "/../common/tests/corpus/logger/behaviour_vectors.json"
 
 describe("Logger capacity ownership", function()
 	it("publishes before a reentrant sink (logger-repeat-atomic)", function()
-		local fresh = dofile(driver_root .. "/../_shared/core/logger/engine/init.lua")
-		dofile(driver_root .. "/../_shared/tests/corpus/logger/capacity_reentry.lua")(fresh)
+		local fresh = dofile(driver_root .. "/../common/core/logger/engine/init.lua")
+		dofile(driver_root .. "/../common/tests/corpus/logger/capacity_reentry.lua")(fresh)
 	end)
 end)
 

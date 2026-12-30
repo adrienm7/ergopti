@@ -59,7 +59,7 @@ local STAR_CANONICAL    = "★"
 local IMPORT_FILE_MAX_BYTES = 32 * 1024 * 1024
 
 -- Absolute path to the assets folder. The hotstring-editor frontend (index.html,
--- script.js, style.css) lives in the cross-driver _shared/ui/ tree so the Windows
+-- script.js, style.css) lives in the cross-driver common/ui/ tree so the Windows
 -- WebView2 host and this macOS host render the exact same UI; we resolve it
 -- through Paths.shared (mirrors onboarding / model_browser).
 local ASSETS_DIR = (Paths.shared("ui/hotstring_editor") or "") .. "/"
@@ -91,7 +91,7 @@ local _file_ready      = false
 local _source_snapshot = nil
 -- The bytes the page was opened on, kept when they refuse every save.
 local _opened_content = nil
--- Personal source-default priority, read from _shared/hotstrings/data/catalogue/priority.json by
+-- Personal source-default priority, read from common/hotstrings/data/catalogue/priority.json by
 -- the caller (init.lua) and forwarded to the UI as the priority field's
 -- placeholder — never hardcoded here.
 local _default_priority = nil
@@ -146,7 +146,7 @@ local function invoke_controller(label, callback, ...)
 end
 
 --- Publishes whether the trigger field records the keys. The page reports the
---- trigger field only (_shared/ui/hotstring_editor/script.js): while it has the
+--- trigger field only (common/ui/hotstring_editor/script.js): while it has the
 --- focus the keymap withholds the emulation and the hotstrings, so typing an
 --- existing trigger there never expands it, while every other field of the
 --- editor types like any application (maintainer decision of 2026-11-25).
@@ -349,7 +349,7 @@ local function load_js_data(open_mode)
 	
 	-- Personal source-default priority surfaced as the priority field's placeholder
 	-- (what a blank entry inherits). Prefer the value the caller read from
-	-- _shared/hotstrings/data/catalogue/priority.json; fall back to the engine value (kept in sync
+	-- common/hotstrings/data/catalogue/priority.json; fall back to the engine value (kept in sync
 	-- with that same file by the parity gate). Never hardcoded here.
 	local default_priority = _default_priority
 	if type(default_priority) ~= "number"
@@ -832,7 +832,7 @@ end
 --- @param keymap_mod table Reference to the keymap module for hotkey reloading.
 --- @param update_menu_fn function Callback to refresh the main menu UI.
 --- @param default_priority number|nil Personal source-default priority, read from
----        _shared/hotstrings/data/catalogue/priority.json by the caller (shown as the field placeholder).
+---        common/hotstrings/data/catalogue/priority.json by the caller (shown as the field placeholder).
 --- @param choice_sources table|nil { actions = fn, workflows = fn }: the action
 ---        picker's { value, label } choices, read each time the page opens.
 function M.init(toml_path, keymap_mod, update_menu_fn, default_priority, choice_sources)

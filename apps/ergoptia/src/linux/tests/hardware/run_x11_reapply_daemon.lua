@@ -13,7 +13,7 @@
 --- Exit 0 = every check held.
 --- ==============================================================================
 
-package.path = "./?.lua;./?/init.lua;../_shared/?.lua;../_shared/?/init.lua;" .. package.path
+package.path = "./?.lua;./?/init.lua;../common/?.lua;../common/?/init.lua;" .. package.path
 
 local uv = require("luv")
 if os.getenv("ERGOPTI_LIVE_DEBUG") then

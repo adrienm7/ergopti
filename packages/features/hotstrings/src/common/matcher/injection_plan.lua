@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/injection_plan.lua
+--- common/hotstrings/engine/matcher/injection_plan.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Injection Plan

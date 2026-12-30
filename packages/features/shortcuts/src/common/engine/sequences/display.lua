@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/sequences/display.lua
+--- common/shortcuts/engine/sequences/display.lua
 
 --- ==============================================================================
 --- MODULE: Shortcut Sequence Display

@@ -15,7 +15,7 @@ local manifest_file = assert(io.open(helpers.driver_root() .. "/" .. require("co
 local shipped = require("core.text.engine.toml_codec.codec").decode(assert(manifest_file:read("*a"))).extension
 assert(manifest_file:close())
 
---- Reads one menus corpus of _shared/tests/corpus/menus/.
+--- Reads one menus corpus of common/tests/corpus/menus/.
 --- @param name string The corpus file stem.
 --- @return table corpus
 local function read_corpus(name)
@@ -159,7 +159,7 @@ end
 
 helpers.describe("complete installed extension shared frames (Linux)", function()
 	helpers.it("retains the full command, category and bound-section order", function()
-		-- The Linux order of _shared/tests/corpus/menus/hotstring_extension_frames.json.
+		-- The Linux order of common/tests/corpus/menus/hotstring_extension_frames.json.
 		-- The corpus writes the native rows in English: a category row is its
 		-- translated name, so the whole frame is drawn in that locale.
 		local corpus = read_corpus("hotstring_extension_frames")

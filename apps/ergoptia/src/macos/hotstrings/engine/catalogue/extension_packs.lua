@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Extension Pack Discovery (macOS)
 --- DESCRIPTION:
---- Supplies the shared extension scanner (_shared/hotstrings/engine/extensions.lua)
+--- Supplies the shared extension scanner (common/hotstrings/engine/extensions.lua)
 --- with this driver's filesystem and roots, then registers the discovered packs
 --- through the existing keymap TOML loader. Linux (infra/paths.extension_roots)
 --- and Windows (hotstrings/engine/catalogue/extension_packs.ahk) discover the same roots in
@@ -16,7 +16,7 @@
 ---    or removal scans a candidate generation (rescan) that only the live
 ---    applier (extension_live) commits, together with the keymap groups it
 ---    registers, so no reader sees packs the loader did not register.
---- 2. Roots in overlay order: the bundled extensions shipped next to _shared,
+--- 2. Roots in overlay order: the bundled extensions shipped next to common,
 ---    the committed generations of installed layouts, the Ergopti extension the
 ---    app ships (installed by shipping), then the user's folder, whose copy of
 ---    an id wins, as the hotstring packs' own overlay rule does.

@@ -4,7 +4,7 @@
 --- MODULE: In-App Field Report (Linux)
 --- DESCRIPTION:
 --- Débogage's « Lancer le field report (tous les tests) » on Linux:
---- 1. the shared report's contract (_shared/tests/lua/diagnostics/field_report_contract.lua);
+--- 1. the shared report's contract (common/tests/lua/diagnostics/field_report_contract.lua);
 --- 2. the Debug menu routes the row to this module, and every check of the
 ---    field run has its Tests row title;
 --- 3. a click hands the daemon's field run session its steps in-process and

@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/choice_catalogue.lua
+--- common/hotstrings/engine/choice_catalogue.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Choice Catalogue Judgement

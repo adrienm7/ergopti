@@ -3,9 +3,9 @@
 ; ==============================================================================
 ; MODULE: Quit Admission Tests (Windows)
 ; DESCRIPTION:
-; The cases of _shared/tests/lua/core_lifecycle/quit_admission_contract.lua on the Windows port,
+; The cases of common/tests/lua/core_lifecycle/quit_admission_contract.lua on the Windows port,
 ; the tray's request with an OnExit veto, the notice, and the feature notices'
-; contract of _shared/tests/lua/menu/feature_notice_contract.lua.
+; contract of common/tests/lua/menu/feature_notice_contract.lua.
 ; ==============================================================================
 
 #Requires AutoHotkey v2.0

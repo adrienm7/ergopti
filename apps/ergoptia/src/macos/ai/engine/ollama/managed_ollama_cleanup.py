@@ -13,7 +13,7 @@ import sys
 import time
 
 DRIVER = Path(__file__).resolve().parents[3]
-SHARED = DRIVER.parent / "_shared"
+SHARED = DRIVER.parent / "common"
 
 
 def load(name, path):

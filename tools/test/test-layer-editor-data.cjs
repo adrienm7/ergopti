@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: Layer Editor Data Gate
  * DESCRIPTION:
- * The navigation layer editor (_shared/ui/layer_editor) reads everything it
+ * The navigation layer editor (common/ui/layer_editor) reads everything it
  * knows about keys and actions from one generated file,
- * _shared/ui/layer_editor/_generated/layer_data.js, built by
+ * common/ui/layer_editor/_generated/layer_data.js, built by
  * tools/codegen/layouts/codegen-layer-editor-data-js.cjs from the physical-key registry,
  * the layer vocabulary and Ergopti's recommended layer. This gate holds that
  * file to its sources.

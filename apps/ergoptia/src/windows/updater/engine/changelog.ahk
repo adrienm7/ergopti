@@ -332,7 +332,7 @@ _Updater_ReleaseNotesUrl() {
 	return "https://" . RELEASE_NOTES_VHOST . "/ui/release_notes/index.html?cb=" . A_TickCount
 }
 
-; Loads the shared release-notes page (_shared/ui/release_notes/) into a
+; Loads the shared release-notes page (common/ui/release_notes/) into a
 ; WebView2 controller: the same section splitter and DOM-only Markdown renderer
 ; as the Versions window, showing the release's changelog only. Returns the
 ; link bridge subscription, which the caller keeps with the controller and

@@ -28,8 +28,8 @@ const dom = require('./comparer-dom.cjs');
 const { fakeIndexedDb } = require('./editor-mutation-workspace-indexeddb.cjs');
 
 const ORIGIN = 'https://ergopti.test';
-const PAGE_URL = `${ORIGIN}/dev/drivers/_shared/ui/layout_editor/index.html`;
-// The folders the site serves outside _shared, by the address standalone.js asks.
+const PAGE_URL = `${ORIGIN}/dev/drivers/common/ui/layout_editor/index.html`;
+// The folders the site serves outside common, by the address standalone.js asks.
 const SERVED = [
 	['/dev/layouts/registry/', `${rel('layouts.registry')}/`],
 	['/dev/ergopti/linux/xkb_generation/data/', `${rel('ergopti.linux.xkb_generation', 'data')}/`]
@@ -131,8 +131,8 @@ function servedFile(address) {
 	const name = decodeURIComponent(address.pathname);
 	for (const [prefix, folder] of SERVED)
 		if (name.startsWith(prefix)) return path.join(REPO_ROOT, folder, name.slice(prefix.length));
-	const at = name.indexOf('/_shared/');
-	return at < 0 ? null : shared(...name.slice(at + '/_shared/'.length).split('/'));
+	const at = name.indexOf('/common/');
+	return at < 0 ? null : shared(...name.slice(at + '/common/'.length).split('/'));
 }
 
 function readServed(file) {

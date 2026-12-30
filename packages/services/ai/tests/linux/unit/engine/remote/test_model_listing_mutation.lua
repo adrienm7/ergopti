@@ -4,7 +4,7 @@
 --- MODULE: API Model Listing Plan Pins
 --- DESCRIPTION:
 --- Pins the bounds, the supported formats, the id filter and every branch of
---- the row plan of _shared/ai/engine/api/model_listing.lua beyond the shared
+--- the row plan of common/ai/engine/api/model_listing.lua beyond the shared
 --- corpus.
 --- ==============================================================================
 

@@ -13,7 +13,7 @@
 local helpers = require("tests.helpers")
 local World = require("tests.e2e.boot.world")
 
-local LOGO_DIR = helpers.driver_root() .. "../_shared/tray/data/"
+local LOGO_DIR = helpers.driver_root() .. "../common/tray/data/"
 
 --- Writes bytes to a fresh temporary file.
 --- @param bytes string

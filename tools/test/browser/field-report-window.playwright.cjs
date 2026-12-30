@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Field Report Window Behaviour
  * DESCRIPTION:
- * Drives the shared field report window (_shared/ui/field_report/) in Chromium
+ * Drives the shared field report window (common/ui/field_report/) in Chromium
  * as the three hosts do:
  * 1. the page asks for its run with "ready" and offers nothing to act on but
  *    Close and Stop before the run ends; a window opened during the run
@@ -35,7 +35,7 @@ const { chromium } = require('playwright');
 const { folderName } = require('../lib/app-dirs.cjs');
 const APP_FOLDER = folderName('macos');
 
-const ROOT = path.resolve(__dirname, '../../../apps/ergoptia/src/_shared');
+const ROOT = path.resolve(__dirname, '../../../apps/ergoptia/src/common');
 const en = fillCatalogue(
 	JSON.parse(fs.readFileSync(path.join(ROOT, 'core/i18n/data/locales/en.json'), 'utf8'))
 );

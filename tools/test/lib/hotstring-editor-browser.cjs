@@ -24,7 +24,7 @@ const {
 } = require('./app-window-host.cjs');
 const editors = require('../browser/app-windows-fixtures/editors.cjs');
 
-const PAGE = `/${APP_FOLDER}/_shared/ui/hotstring_editor/index.html`;
+const PAGE = `/${APP_FOLDER}/common/ui/hotstring_editor/index.html`;
 const TARGET = editors.find((window) => window.id === 'hotstring_editor');
 const VIEWPORT = { width: 1000, height: 800 };
 const ENGINES = [

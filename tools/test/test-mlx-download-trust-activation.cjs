@@ -22,7 +22,7 @@ const { pythonExecutable } = require('../lib/host/python.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const MACOS = path.join(ROOT, 'apps/ergoptia/src/macos');
-const SHARED = path.join(ROOT, 'apps/ergoptia/src/_shared');
+const SHARED = path.join(ROOT, 'apps/ergoptia/src/common');
 const CORPUS = path.join(SHARED, 'tests/corpus/network/mlx_truststore_activation_vectors.json');
 const RECEIVER = path.join(MACOS, 'tests/support/ai/mlx_truststore_receiving.py');
 

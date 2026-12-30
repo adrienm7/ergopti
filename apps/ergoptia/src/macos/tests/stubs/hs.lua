@@ -492,7 +492,7 @@ end
 --     target exists — accept any failure whose errno is not ENOENT (2).
 --     errno is the third os.rename return and, unlike the message string, is
 --     NOT localized (critical on French Windows, where os.rename(dir, dir)
---     previously left _shared/ undiscoverable).
+--     previously left common/ undiscoverable).
 local function probe_fs_without_lfs(path)
 	local fh = io.open(path, "r")
 	if fh then
@@ -660,7 +660,7 @@ M.fs = {
 	-- Returns (iterator, dirObject) like real Hammerspoon — see make_fs_dir_iterator.
 	dir = function(path) return make_fs_dir_iterator(FS_ENTRIES[path]) end,
 	-- Honest existence probe against the real filesystem: lib.paths walks the
-	-- repo with hs.fs.attributes to locate _shared/, and lib.timings/TomlReader
+	-- repo with hs.fs.attributes to locate common/, and lib.timings/TomlReader
 	-- then read real repo files. A constant-nil stub only ever worked because
 	-- some earlier test file had cached those modules under a real-fs override —
 	-- a warm-cache accident the runner's per-file cold start deliberately ended

@@ -34,7 +34,7 @@ local LOG_TODAY = LOGS .. "/Ergoptia_2026-11-25.log"
 -- ===============================
 
 --- Reads a shared JSON document.
---- @param rel string Path under _shared/.
+--- @param rel string Path under common/.
 --- @return table
 local function shared_json(rel)
 	local fh = assert(io.open(helpers.shared(rel), "rb"))

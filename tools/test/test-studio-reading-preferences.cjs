@@ -7,11 +7,11 @@
  * Every Ergopti Studio page, on the site and in the app's windows, honours the
  * visitor's reading preferences (hyperlegible font, larger text, WCAG 1.4.12
  * spacing, reduced motion, high contrast): each one loads the shared theme and
- * then the one owner of those preferences, _shared/ui/a11y_prefs.js, as a
+ * then the one owner of those preferences, common/ui/a11y_prefs.js, as a
  * plain synchronous script in its head, so they apply before the first paint
  * and the macOS builder, which inlines only the exact `<script src>` form,
  * carries it into the app. theme.css styles every preference, and every
- * reading font the script names sits in _shared/ui/fonts/, beside the pages:
+ * reading font the script names sits in common/ui/fonts/, beside the pages:
  * the site serves it from there, and the Windows bundle (asked of its builder,
  * build_static_bundle.py --list) ships each of its files, as the Linux and
  * macOS packages ship the whole folder. The fonts lived in static/fonts/,

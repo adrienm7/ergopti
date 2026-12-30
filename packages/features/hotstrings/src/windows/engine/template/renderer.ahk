@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Hotstring Template Renderer
 ; DESCRIPTION:
-; The AutoHotkey reader of _shared/hotstrings/engine/template/renderer.lua.
+; The AutoHotkey reader of common/hotstrings/engine/template/renderer.lua.
 ; Renders a parsed template into the ordered operation list a driver executes:
 ; text, key, wait, paste, notify, beep, open, workflow and a final cursor
 ; operation. Values come from an injected env (the driver's providers), never

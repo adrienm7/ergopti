@@ -13,7 +13,7 @@ LUA_REPLAY = r"""
 local root = assert(arg[1])
 assert(_VERSION == "Lua 5.4", "The private-file control requires Lua 5.4")
 package.path = table.concat({ root .. "/?.lua", root .. "/?/init.lua",
-    root .. "/../_shared/?.lua", root .. "/../_shared/?/init.lua", package.path }, ";")
+    root .. "/../common/?.lua", root .. "/../common/?/init.lua", package.path }, ";")
 require("tests.lua.core.runner_home").isolate()
 _G.hs = require("tests.stubs.hs")
 local fixture = require("tests.support.ai.engine.streaming_payload_fixture")

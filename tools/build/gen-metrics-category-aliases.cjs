@@ -4,9 +4,9 @@
  * ==============================================================================
  * MODULE: Metrics Default-Category Alias Generator
  * DESCRIPTION:
- * Emits _shared/metrics/data/metrics_general_category_aliases.json — every localised
+ * Emits common/metrics/data/metrics_general_category_aliases.json — every localized
  * spelling of the metrics "General" category, in every shipped locale — and
- * the page-data script _shared/ui/_generated/metrics_general_category_aliases.js
+ * the page-data script common/ui/_generated/metrics_general_category_aliases.js
  * built from the same document (a page cannot read the JSON file, so the apps
  * dashboard loads the script and helpers.js folds each spelling into the
  * canonical "general" id).
@@ -90,10 +90,10 @@ const SCRIPT_OUT = require('../lib/repo-paths.cjs').abs(
  */
 function renderScript(doc) {
 	return (
-		'// _shared/ui/_generated/metrics_general_category_aliases.js\n\n' +
+		'// common/ui/_generated/metrics_general_category_aliases.js\n\n' +
 		'// ==========================================\n' +
 		'// AUTO-GENERATED — do not edit manually\n' +
-		'// Source: apps/ergoptia/src/_shared/metrics/data/metrics_general_category_aliases.json\n' +
+		'// Source: apps/ergoptia/src/common/metrics/data/metrics_general_category_aliases.json\n' +
 		'// Run: node tools/build/gen-metrics-category-aliases.cjs\n' +
 		'// ==========================================\n\n' +
 		'// Every localised spelling of the metrics default category, as page data.\n' +

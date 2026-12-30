@@ -7,7 +7,7 @@
  * The light or dark theme the visitor chooses for Ergopti Lab's framed
  * pages (the editor, the Comparer, the optimizer). Those pages follow the
  * system's appearance unless told otherwise; the site tells them through
- * the message of _shared/ui/theme_choice.js, and keeps the choice for the
+ * the message of common/ui/theme_choice.js, and keeps the choice for the
  * visitor's next pages.
  * ==============================================================================
  */

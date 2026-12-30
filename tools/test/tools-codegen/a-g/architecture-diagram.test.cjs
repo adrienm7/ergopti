@@ -20,8 +20,8 @@ const { makeTree } = require('../helpers/script-tree-native.cjs');
 
 const SCRIPT = `${repoPath('{tools.codegen}')}/repository/gen-architecture-diagram.cjs`;
 const SRC = `${repoPath('{ergoptia}')}/src`;
-const PORTS = `${SRC}/_shared/core/ports`;
-const DOMAIN = `${SRC}/_shared/core/text/data/domain`;
+const PORTS = `${SRC}/common/core/ports`;
+const DOMAIN = `${SRC}/common/core/text/data/domain`;
 
 // ============================
 // ============================
@@ -50,7 +50,7 @@ const FILES = [
 	// a driver with no display name of its own.
 	`${SRC}/extensions/adapters/clock.lua`,
 	// Never drivers, never adapter folders.
-	`${SRC}/_shared/adapters/shared_thing.lua`,
+	`${SRC}/common/adapters/shared_thing.lua`,
 	`${SRC}/linux/tests/adapters/t.lua`,
 	`${SRC}/linux/vendor/adapters/v.lua`,
 	`${SRC}/linux/_generated/adapters/g.lua`,

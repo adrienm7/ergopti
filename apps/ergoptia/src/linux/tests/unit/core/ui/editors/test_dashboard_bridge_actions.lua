@@ -47,7 +47,7 @@ local PAGE_FILES = {
 }
 
 --- Every action string a shared page posts to its bridge.
---- @param app string Directory name under _shared/ui/.
+--- @param app string Directory name under common/ui/.
 --- @return table Sorted array of action names.
 local function actions_sent_by(app)
 	local root = Paths.shared_root()

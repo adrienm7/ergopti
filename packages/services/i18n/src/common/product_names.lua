@@ -1,4 +1,4 @@
---- _shared/core/i18n/engine/product_names.lua
+--- common/core/i18n/engine/product_names.lua
 
 --- ==============================================================================
 --- MODULE: Product Names In User Texts
@@ -10,7 +10,7 @@
 --- names come from manifest/products.json through the generated identifiers
 --- (the identifiers codegen, codegen-identifiers.cjs). Windows has the same rule in
 --- I18nFillProductNames (windows/core/i18n/engine/locale.ahk), the web pages in
---- _shared/ui/i18n.js, the launcher in LauncherLocalization.swift.
+--- common/ui/i18n.js, the launcher in LauncherLocalization.swift.
 --- ==============================================================================
 
 local M = {}

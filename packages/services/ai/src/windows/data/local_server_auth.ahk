@@ -1,4 +1,4 @@
-﻿; _shared/ai/data/local_server_auth.ahk
+﻿; common/ai/data/local_server_auth.ahk
 
 ; ==============================================================================
 ; MODULE: Local API Authentication

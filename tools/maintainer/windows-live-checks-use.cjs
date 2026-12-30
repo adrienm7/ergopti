@@ -41,7 +41,7 @@ const TYPED = [
 	'a quotation that ends with a sign',
 	'smileys'
 ];
-// Left out of the archive by _shared/core/logger/data/log_export.toml.
+// Left out of the archive by common/core/logger/data/log_export.toml.
 const WITHHELD = /(?:Auto-expand|Terminator-expand): '/;
 
 /** The names of the archives in a folder. */

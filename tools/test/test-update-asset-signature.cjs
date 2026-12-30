@@ -5,7 +5,7 @@
  * MODULE: Update Asset Signature Reference Test
  * DESCRIPTION:
  * Pins the detached-signature scheme of the Windows and Linux update assets
- * (_shared/updater/data/asset_signing.json): the reference tool signs and
+ * (common/updater/data/asset_signing.json): the reference tool signs and
  * verifies, the shared vectors (the ones the Linux OpenSSL and Windows CNG
  * verifiers also replay) accept the valid record and refuse each tampered one,
  * a signature cannot be moved to another asset, and the policy cannot claim
@@ -25,7 +25,7 @@ const Tool = require('./../build/update-asset-signature.cjs');
 const root = path.resolve(__dirname, '..', '..');
 const vectors = JSON.parse(
 	fs.readFileSync(
-		path.join(root, 'apps/ergoptia/src/_shared/tests/corpus/updater/asset_signature_vectors.json'),
+		path.join(root, 'apps/ergoptia/src/common/tests/corpus/updater/asset_signature_vectors.json'),
 		'utf8'
 	)
 );
@@ -72,7 +72,7 @@ check('every tampered record is refused with the valid signature', () => {
 check('the feed-only install fixtures verify against their throwaway key', () => {
 	const feed = JSON.parse(
 		fs.readFileSync(
-			path.join(root, 'apps/ergoptia/src/_shared/tests/corpus/updater/feed_install_vectors.json'),
+			path.join(root, 'apps/ergoptia/src/common/tests/corpus/updater/feed_install_vectors.json'),
 			'utf8'
 		)
 	);

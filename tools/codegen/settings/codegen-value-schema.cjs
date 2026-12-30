@@ -4,11 +4,11 @@
  * ==============================================================================
  * MODULE: User Value Schema Codegen
  * DESCRIPTION:
- * Emits the declarations of _shared/settings/data/value_schema/value_schema.json
+ * Emits the declarations of common/settings/data/value_schema/value_schema.json
  * as the data the Windows value check (windows/core/lifecycle/engine/value_check.ahk) reads and
- * as the Lua table both Lua drivers require (_shared/settings/engine/
+ * as the Lua table both Lua drivers require (common/settings/engine/
  * value_schema_data.lua), so no driver resolves a path to read the schema,
- * and as the classic script the shared WebView pages load (_shared/ui/
+ * and as the classic script the shared WebView pages load (common/ui/
  * value_check.js), the canonical check with the schema inlined: the pages are
  * plain scripts, and the macOS host inlines every local <script src>.
  *
@@ -31,11 +31,11 @@ const path = require('path');
 const { appPath } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SOURCE = appPath('_shared', 'settings', 'data', 'value_schema', 'value_schema.json');
+const SOURCE = appPath('common', 'settings', 'data', 'value_schema', 'value_schema.json');
 const OUTPUT = appPath('windows', '_generated', 'value_schema.ahk');
-const LUA_OUTPUT = appPath('_shared', 'settings', 'engine', 'value_schema_data.lua');
-const CHECK_SOURCE = appPath('_shared', 'settings', 'data', 'value_schema', 'value_check.js');
-const BROWSER_OUTPUT = appPath('_shared', 'ui', 'value_check.js');
+const LUA_OUTPUT = appPath('common', 'settings', 'engine', 'value_schema_data.lua');
+const CHECK_SOURCE = appPath('common', 'settings', 'data', 'value_schema', 'value_check.js');
+const BROWSER_OUTPUT = appPath('common', 'ui', 'value_check.js');
 const RUN_HINT = 'npm run codegen:value-schema';
 
 // ==========================================
@@ -171,8 +171,8 @@ function runtimeSchema() {
 function renderLua() {
 	const schema = runtimeSchema();
 	return (
-		'--- _shared/settings/engine/value_schema_data.lua\n' +
-		'--- AUTO-GENERATED from _shared/settings/data/value_schema/value_schema.json.\n' +
+		'--- common/settings/engine/value_schema_data.lua\n' +
+		'--- AUTO-GENERATED from common/settings/data/value_schema/value_schema.json.\n' +
 		`--- DO NOT EDIT BY HAND — run \`${RUN_HINT}\` to refresh.\n` +
 		'---\n' +
 		'--- The declaration of every user-entered setting value, as the table\n' +
@@ -199,12 +199,12 @@ function renderBrowser() {
 		.filter(Boolean);
 	const body = source
 		.slice(0, exportAt)
-		.replace(/^\/\/ _shared\/settings\/data\/value_schema\/value_check\.js\n/, '')
+		.replace(/^\/\/ common\/settings\/data\/value_schema\/value_check\.js\n/, '')
 		.replace(/^'use strict';\n/m, '')
 		.trim();
 	return (
-		'// _shared/ui/value_check.js\n' +
-		'// AUTO-GENERATED from _shared/settings/data/value_schema/value_check.js and\n' +
+		'// common/ui/value_check.js\n' +
+		'// AUTO-GENERATED from common/settings/data/value_schema/value_check.js and\n' +
 		'// value_schema.json. DO NOT EDIT BY HAND — run `' +
 		RUN_HINT +
 		'` to refresh.\n' +
@@ -232,7 +232,7 @@ function render() {
 	for (const name of Object.keys(schema.settings).sort()) settings[name] = schema.settings[name];
 	return (
 		'﻿; _generated/value_schema.ahk\n' +
-		'; AUTO-GENERATED from _shared/settings/data/value_schema/value_schema.json.\n' +
+		'; AUTO-GENERATED from common/settings/data/value_schema/value_schema.json.\n' +
 		`; DO NOT EDIT BY HAND — run \`${RUN_HINT}\` to refresh.\n` +
 		'#Requires AutoHotkey v2.0\n' +
 		'\n' +

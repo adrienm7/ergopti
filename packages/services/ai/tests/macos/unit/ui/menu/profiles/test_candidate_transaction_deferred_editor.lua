@@ -39,7 +39,7 @@ helpers.describe("LLM scope deferred editor admission", function()
 	end)
 end)
 
---- Reads one profile command corpus of _shared/tests/corpus/menus/.
+--- Reads one profile command corpus of common/tests/corpus/menus/.
 --- @param name string The corpus file stem.
 --- @return table corpus
 local function command_corpus(name)

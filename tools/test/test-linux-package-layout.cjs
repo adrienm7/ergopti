@@ -284,7 +284,7 @@ for (const rel of ['tools/build/build-linux-deb.sh', 'tools/build/build-linux-rp
 }
 
 const NIX_FLAKE = 'tools/build/nix/flake.nix';
-if (!read(NIX_FLAKE).includes('cp -r apps/ergoptia/src/_shared/. $out/lib/ergopti/_shared/')) {
+if (!read(NIX_FLAKE).includes('cp -r apps/ergoptia/src/common/. $out/lib/ergopti/_shared/')) {
 	errors.push(
 		`${NIX_FLAKE}: the direct-source Nix path must copy the complete shared tree, including ui/.`
 	);

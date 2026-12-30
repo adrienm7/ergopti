@@ -4,10 +4,10 @@
  * ==============================================================================
  * MODULE: Layout Composer Corpus Codegen
  * DESCRIPTION:
- * Compiles _shared/tests/corpus/layouts/composer/composition.json into
+ * Compiles common/tests/corpus/layouts/composer/composition.json into
  * composed.keylayout, the file every driver's composer test installs and
  * replays vectors.json through. The layout is built by the shared model
- * (_shared/ui/layout_composer/composer_model.js) from the registry layouts, so
+ * (common/ui/layout_composer/composer_model.js) from the registry layouts, so
  * the corpus never drifts from the compiler.
  *
  * FEATURES & RATIONALE:
