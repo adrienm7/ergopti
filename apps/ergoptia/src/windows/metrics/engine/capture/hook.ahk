@@ -535,7 +535,7 @@ _KL_Hook_PrepareInput(Intent) {
 			return false
 		if Intent.entry_focus != KLPasswordCache.focus_generation
 				|| Entry["focus_generation"] != MetricsFocusCache.generation
-				|| Entry["disabled_apps_ptr"] != ObjPtr(MetricsFilters.disabled_apps)
+				|| Entry["disabled_apps"] !== MetricsFilters.disabled_apps
 				|| Entry["private_browsing"] != MetricsFilters.private_browsing
 				|| Entry["secure_field"] != MetricsFilters.secure_field
 				|| Entry["system_auth"] != MetricsFilters.system_auth
