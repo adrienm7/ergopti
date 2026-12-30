@@ -9,10 +9,9 @@
 # source checkout keeps it outside both copied trees, so without this step a
 # checkout install loses those hotstrings.
 
-# The registry folder below a driver root: the "folder" of the registry settings
-# in common/layouts/data/defaults.json, which
-# {tools.test}/test-linux-install-layout-registry.cjs keeps equal to this value.
-LAYOUT_REGISTRY_FOLDER="packages/layout/layouts/catalog/common"
+# The registry folder below a driver root (LAYOUT_REGISTRY_FOLDER), the one the
+# daemon reads: both name it through the paths manifest.
+source "$(dirname -- "${BASH_SOURCE[0]}")/../_generated/repo_folders.sh"
 LAYOUT_REGISTRY_INDEX="index.json"
 
 # The sentences this script prints, in the user's language (install/messages.sh).

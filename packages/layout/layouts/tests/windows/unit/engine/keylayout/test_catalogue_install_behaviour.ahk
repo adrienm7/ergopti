@@ -184,7 +184,7 @@ _CRB_Folders() {
 	AssertFalse(InStr(LayoutRegistry_BundledDir(), "/"), "in Windows separators")
 	Url := LayoutRegistry_RawUrlIn("static", "a/b.txt")
 	AssertTrue(RegExMatch(Url, "^https://raw\.githubusercontent\.com/[^/{}]+/[^/{}]+/[^/{}]+/static/a/b\.txt$"), Url)
-	AssertEqual(StrReplace(Url, "static/", LayoutRegistry_Settings()["folder"] . "/"), LayoutRegistry_RawUrl("a/b.txt"))
+	AssertEqual(StrReplace(Url, "static/", RepoPaths.Ids[LayoutRegistry_Settings()["folder_id"]] . "/"), LayoutRegistry_RawUrl("a/b.txt"))
 	AssertContains(_CRB_Caught(() => _LayoutRegistryReadJson("none\none.json")).Message, "none\none.json")
 	AssertEqual("ValueError", Type(_CRB_Caught(() => _LayoutRegistryReadKeycodes(""))))
 	AssertContains(_CRB_Caught(() => _LayoutRegistryReadKeycodes("Z:\none")).Message, "Z:\none\layouts\data\mac_keycodes.json")

@@ -618,7 +618,11 @@ try {
 		const lacking = commit(bare, 'chore: before the shared actions', false);
 		git(bare, 'push', '--quiet', 'origin', 'dev');
 		git(bare, 'fetch', '--quiet', 'origin');
-		refused(bare, { FAST_REF: lacking }, /predates \.github\/actions\//);
+		refused(
+			bare,
+			{ FAST_REF: lacking },
+			new RegExp(String.raw`predates ${repoPaths.expand('{github}')}/actions/`)
+		);
 		const first = plan(bare, {});
 		assert.notEqual(first.status, 0, 'the dev head itself lacks the actions here');
 	});

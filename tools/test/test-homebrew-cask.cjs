@@ -481,7 +481,9 @@ check(
 		);
 		assert.match(
 			pairRecipe,
-			/\*compiler,\s*"-std=c11",\s*"-O2",\s*"-fobjc-arc",\s*"-framework",\s*"ApplicationServices",\s*"-framework",\s*"Carbon",\s*"-framework",\s*"AppKit",\s*"-framework",\s*"Security",\s*str\(repository \/ "tools\/diagnostics\/macos\/apple-events\/native_appleevent_probe_pair\.m"\)/
+			new RegExp(
+				String.raw`\*compiler,\s*"-std=c11",\s*"-O2",\s*"-fobjc-arc",\s*"-framework",\s*"ApplicationServices",\s*"-framework",\s*"Carbon",\s*"-framework",\s*"AppKit",\s*"-framework",\s*"Security",\s*str\(repository / "${repoPath('{tools}')}/diagnostics/macos/apple-events/native_appleevent_probe_pair\.m"\)`
+			)
 		);
 		assert.match(
 			boundary,
@@ -519,7 +521,9 @@ check('owned AppleEvent probe constructs the shared private SDK event before any
 	);
 	assert.match(
 		helper,
-		/"tools\/diagnostics\/macos\/apple-events\/native_appleevent_probe_protocol\.h",/
+		new RegExp(
+			String.raw`"${repoPath('{tools}')}/diagnostics/macos/apple-events/native_appleevent_probe_protocol\.h",`
+		)
 	);
 });
 
@@ -548,7 +552,9 @@ check('owned AppleEvent roles use one image without replacing non-self nonce adm
 	assert.match(helper, /sender = \[\*executables\["sender"\], str\(receiver\.pid\), nonce\]/);
 	assert.match(
 		helper,
-		/"tools\/diagnostics\/macos\/apple-events\/native_appleevent_probe_pair\.m",/
+		new RegExp(
+			String.raw`"${repoPath('{tools}')}/diagnostics/macos/apple-events/native_appleevent_probe_pair\.m",`
+		)
 	);
 });
 
@@ -744,7 +750,9 @@ check('owned AppleEvent probe constructs the shared private SDK event before any
 	);
 	assert.match(
 		helper,
-		/"tools\/diagnostics\/macos\/apple-events\/native_appleevent_probe_protocol\.h",/
+		new RegExp(
+			String.raw`"${repoPath('{tools}')}/diagnostics/macos/apple-events/native_appleevent_probe_protocol\.h",`
+		)
 	);
 });
 
@@ -776,7 +784,9 @@ check('owned AppleEvent roles use one image without replacing non-self nonce adm
 	assert.match(helper, /sender = \[\*executables\["sender"\], str\(receiver\.pid\), nonce\]/);
 	assert.match(
 		helper,
-		/"tools\/diagnostics\/macos\/apple-events\/native_appleevent_probe_pair\.m",/
+		new RegExp(
+			String.raw`"${repoPath('{tools}')}/diagnostics/macos/apple-events/native_appleevent_probe_pair\.m",`
+		)
 	);
 });
 

@@ -35,7 +35,7 @@
 
 'use strict';
 
-const { REPO_ROOT: ROOT, expand: repoPath } = require('#paths');
+const { REPO_ROOT: ROOT, expand: repoPath, expandData, toTemplate } = require('#paths');
 const fs = require('node:fs');
 const path = require('node:path');
 const { gitPaths } = require('../lib/host/git-paths.cjs');
@@ -189,11 +189,12 @@ function readBaseline() {
 	const parsed = JSON.parse(fs.readFileSync(path.join(ROOT, BASELINE), 'utf8'));
 	if (!parsed || typeof parsed.files !== 'object')
 		throw new Error(`${BASELINE}: expected a "files" object`);
-	return parsed;
+	return { ...parsed, files: expandData(parsed.files) };
 }
 
 function writeBaseline(previous, files) {
-	const out = { ...previous, files };
+	const spelled = Object.entries(files).map(([file, count]) => [toTemplate(file), count]);
+	const out = { ...previous, files: Object.fromEntries(spelled) };
 	// host-bound: the maintenance flag rewrites the tracked ledger on request, never in a run.
 	fs.writeFileSync(path.join(ROOT, BASELINE), JSON.stringify(out, null, '\t') + '\n', 'utf8');
 }

@@ -17,6 +17,7 @@ function check(name, body) {
 	console.log('PASS macos-stage-roles: ' + name);
 }
 const { admitted, complete, context, host, needsOf } = require('./fixtures/macos-stage-chain.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 const completed = complete();
 check('exact six visible jobs with only their declared predecessor edges', () => {
 	const workflow = YAML.parse(readSpelled(repoPaths.abs('github.workflows', 'ci-macos.yml')));
@@ -1177,7 +1178,7 @@ function assertLiteralIntegration(source) {
 		'working-directory': `${repoPaths.rel('ergoptia.macos')}`,
 		env: { LUA: 'lua5.4' },
 		run:
-			'node ../../../../tools/test/report.cjs --name macos-lua --json "${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=' +
+			`node ${up(4)}${repoPaths.rel('tools.test')}/report.cjs --name macos-lua --json "\${{ runner.temp }}/macos-lua.json" -- lua5.4 tests/run.lua --module=` +
 			cell.scenario
 	});
 	exact('Resolve exact E2E stage roles', {
@@ -1801,7 +1802,9 @@ function checkLaunchLotLoop(workflow) {
 	// The reset runs after every scenario, outside the scenario's own failure.
 	assert.match(
 		body,
-		/scenario_status=\$\?[\s\S]*python3 tools\/diagnostics\/macos\/launch\/macos_launch_reset\.py restore "\$RUNNER_TEMP\/launch-fresh-runner\.json"\ndone\nexit "\$lot_status"/
+		new RegExp(
+			String.raw`scenario_status=\$\?[\s\S]*python3 ${repoPaths.expand('{tools}')}/diagnostics/macos/launch/macos_launch_reset\.py restore "\$RUNNER_TEMP/launch-fresh-runner\.json"\ndone\nexit "\$lot_status"`
+		)
 	);
 	for (const command of [
 		'--ci-install "$RUNNER_TEMP/package" /Applications "$stamp"',
@@ -2027,7 +2030,9 @@ function buildTestProblems(workflow) {
 	const lot = workflow.jobs.launch.steps.filter((step) => step.name === LOT_COLD_RECEIVER);
 	if (
 		lot.length !== 1 ||
-		!/python3 tools\/diagnostics\/macos\/launch\/macos_cold_bootstrap\.py/.test(lot[0].run ?? '') ||
+		!new RegExp(
+			String.raw`python3 ${repoPaths.expand('{tools}')}/diagnostics/macos/launch/macos_cold_bootstrap\.py`
+		).test(lot[0].run ?? '') ||
 		!/record-cold-macos/.test(lot[0].run ?? '') ||
 		!(lot[0].if ?? '').includes(
 			"env.MACOS_STAGE_ROLE == 'launch' && (env.MACOS_STAGE_ARCHITECTURE == 'host' && "
@@ -2130,7 +2135,9 @@ check(
 				(moved) => {
 					const step = moved.jobs.launch.steps.find((each) => each.name === LOT_COLD_RECEIVER);
 					step.run = step.run.replace(
-						/node tools\/test\/desktop-ci-evidence\.cjs record-cold-macos[^]*$/,
+						new RegExp(
+							String.raw`node ${repoPaths.expand('{tools.test}')}/desktop-ci-evidence\.cjs record-cold-macos[^]*$`
+						),
 						''
 					);
 				}

@@ -201,7 +201,10 @@ test('the command writes tab-indented JSON and --check refuses a stale copy', ()
 	setup(SELECTED);
 	const missing = tree.run(SCRIPT, ['--check']);
 	assert.equal(missing.status, 1);
-	assert.match(missing.stderr, /layout_metrics\.json is stale; run node tools\/codegen\//);
+	assert.match(
+		missing.stderr,
+		new RegExp(String.raw`layout_metrics\.json is stale; run node ${repoPath('{tools.codegen}')}/`)
+	);
 	assert.ok(!tree.exists(OUTPUT), '--check writes nothing');
 	assert.equal(tree.run(SCRIPT).status, 0);
 	const text = tree.read(OUTPUT);

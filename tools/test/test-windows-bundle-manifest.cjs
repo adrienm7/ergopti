@@ -507,7 +507,7 @@ if (appIds[0] !== appIds[1] || !DRIVER_REL.startsWith(`${repoPaths.ids[appIds[0]
 // registry folder, _ImgDir (tray icons, flags, the onboarding assets host), _VendorDir, and _DriverDir's PowerShell workers, field
 // run steps, field report coverage and generated files. Chains that reach anywhere else are reported
 // below instead of passing silently.
-const registryFolder = JSON.parse(read(LAYOUT_DEFAULTS_REL)).registry.folder;
+const registryFolder = repoPaths.rel(JSON.parse(read(LAYOUT_DEFAULTS_REL)).registry.folder_id);
 // What the index says of a layout the app downloads is no read of the bundle.
 const isDownloadOnly = require('../lib/layouts/download-only-layouts.cjs').filesOf(registryFolder);
 NEVER_RUNTIME.push(['the file of a download-only layout', isDownloadOnly]);
@@ -674,7 +674,9 @@ function ahkReferences() {
 	}
 
 	// Runtime data a dynamic operand is known to hold.
-	const knownOperands = [[/LayoutRegistry_Settings\(\)\["folder"\]/, registryFolder]];
+	const knownOperands = [
+		[/RepoPaths\.Ids\[LayoutRegistry_Settings\(\)\["folder_id"\]\]/, registryFolder]
+	];
 
 	const literals = [];
 	const chains = [];

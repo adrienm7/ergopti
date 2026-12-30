@@ -314,8 +314,15 @@ assert.deepEqual([elsewhere.status, elsewhere.stderr], [0, '']);
 
 // The wiring: before the regeneration in the hook, over the range in verify-change.
 const hook = fs.readFileSync(path.join(repoPaths.REPO_ROOT, '.husky', 'pre-commit'), 'utf8');
-const gateAt = hook.search(/^node tools\/lint\/check-mount-edits\.cjs --staged \|\| exit 1$/m);
-const regenAt = hook.search(/^node tools\/dev\/regen-staged\.cjs/m);
+const gateAt = hook.search(
+	new RegExp(
+		String.raw`^node ${repoPaths.expand('{tools.lint}')}/check-mount-edits\.cjs --staged \|\| exit 1$`,
+		'm'
+	)
+);
+const regenAt = hook.search(
+	new RegExp(String.raw`^node ${repoPaths.expand('{tools}')}/dev/regen-staged\.cjs`, 'm')
+);
 assert.ok(gateAt !== -1 && regenAt !== -1, 'the commit hook runs the gate and the regeneration');
 assert.ok(gateAt < regenAt, 'the gate reads the staged mounts before they are regenerated');
 const verify = fs.readFileSync(repoPaths.abs('tools.test', 'verify-change.cjs'), 'utf8');

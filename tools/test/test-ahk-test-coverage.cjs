@@ -106,7 +106,7 @@ function includeClosure(rootFile) {
  * receipt lists these in Git, so a file included from elsewhere would be
  * refused there as untracked, on Windows only; main() refuses it on every OS.
  */
-const RUNNER_TREES = [WINDOWS_TREE, `${SHARED_REL}/`, 'packages/'];
+const RUNNER_TREES = [WINDOWS_TREE, `${SHARED_REL}/`, repoPath('{packages}/')];
 
 // e2e/ has its own runner (run_e2e.ahk) and is deliberately outside this
 // closure; fixtures/ and stubs/ hold no tests.

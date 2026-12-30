@@ -34,6 +34,7 @@ const repoPaths = require('../lib/repo-paths.cjs');
 const { compare, runCli } = require('../lib/quality/literal-ratchet.cjs');
 const { makeFinder, tally } = require('../lib/path-literals/hits.cjs');
 const { BASELINE_REL, EXEMPT_GLOBS, exemptFiles, find } = require('../lib/path-literals/scope.cjs');
+const { parents, parts, up } = require('./lib/path_spellings.cjs');
 
 const count = (rel, text) => tally(find(rel, text));
 
@@ -51,16 +52,17 @@ function makeCounter(values, roots, independent) {
 
 function selfTest() {
 	// Planted in a file two folders below the tools root: one literal per kind.
+	const windows = repoPaths.rel('ergoptia.windows');
 	const planted = [
-		"const a = 'apps/ergoptia/src/windows/x.ahk';", // move-folder: history
-		'const b = "apps\\\\ergoptia\\\\src\\\\windows";', // move-folder: history
-		"const c = path.join(ROOT, 'apps', 'ergoptia');", // move-folder: history
-		"const d = require('../../../static/x');", // move-folder: history
-		"const e = path.join(__dirname, '..', '..', '..');",
-		'f = Path(__file__).parents[5]', // move-folder: history
+		`const a = '${windows}/x.ahk';`,
+		`const b = "${windows.replaceAll('/', '\\\\')}";`,
+		`const c = path.join(ROOT, ${parts('{ergoptia}')});`,
+		`const d = require('${up(3)}static/x');`,
+		`const e = path.join(__dirname, ${parts(up(3))});`,
+		`f = Path(__file__)${parents(5)}`,
 		repoPaths.expand("const g = 'node ./{tools.test}/x.cjs';"),
-		"const h = path.join(REPO_ROOT, 'docs');",
-		'const i = `${root}/tools/test/x.cjs`;'
+		`const h = path.join(REPO_ROOT, ${parts('{docs}')});`,
+		`const i = \`\${root}/${repoPaths.rel('tools.test')}/x.cjs\`;`
 	].join('\n');
 	const counts = count(repoPaths.expand('{tools.test}/zz/planted.cjs'), planted);
 	assert.deepEqual(
@@ -80,7 +82,7 @@ function selfTest() {
 	// A folder of an older release counts only after the repository's own folder.
 	const older = "'static/x.css', './src/error.ts', `${file}/src/x`";
 	assert.deepEqual(count('zz.cjs', older), {});
-	const rooted = "path.join(ROOT, 'static', 'x'), `${ROOT}/src/x`"; // move-folder: history
+	const rooted = `path.join(ROOT, ${parts('static/x')}), \`\${ROOT}/${'src'}/x\``;
 	assert.deepEqual(count('zz.cjs', rooted), { piecewise: 1, rooted: 1 });
 	// The first-line header naming the file itself is required, after a shebang
 	// too; a header naming another file, or the same line further down, counts.

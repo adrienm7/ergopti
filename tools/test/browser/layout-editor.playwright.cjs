@@ -4287,7 +4287,10 @@ async function exerciseEditor(browser, origin) {
 	assert.equal(klc.suggestedFilename(), 'kbdergo.klc');
 	// The site says where the Windows DLL and installer come from, and offers no
 	// in-app install or emulation.
-	assert.match(await page.textContent('#le-dll-note'), /node tools\/kbd-dll\.cjs build/);
+	assert.match(
+		await page.textContent('#le-dll-note'),
+		new RegExp(String.raw`node ${repoPaths.expand('{tools}')}/kbd-dll\.cjs build`)
+	);
 	// The four Windows DLLs, written in the page with no compiler.
 	const [dll] = await Promise.all([page.waitForEvent('download'), exportAs(page, 'dll')]);
 	assert.equal(dll.suggestedFilename(), 'kbdergo-windows.zip');

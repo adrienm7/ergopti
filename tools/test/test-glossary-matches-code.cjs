@@ -20,7 +20,7 @@
  * 1. The port list is DERIVED from the filesystem, never restated here, so a
  *    new port is covered the day its spec lands.
  * 2. Driver directory names are derived the same way: whatever exists under
- *    apps/ergoptia/ that holds an adapters/ tree is a driver.
+ *    {ergoptia}/ that holds an adapters/ tree is a driver.
  * 3. Both glossaries are checked. They are separate documents with separate
  *    audiences, and they had drifted from the code in different ways.
  * ==============================================================================

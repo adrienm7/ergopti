@@ -210,9 +210,9 @@ assert.deepEqual(
 );
 const publish = read(PUBLISH_REL);
 if (
-	!/node tools\/build\/release\/build-sbom\.cjs --version "\$VERSION" --out "release-assets\/\$SBOM_ASSET"/.test(
-		publish
-	)
+	!new RegExp(
+		String.raw`node ${repoPaths.expand('{tools.build}')}/release/build-sbom\.cjs --version "\$VERSION" --out "release-assets/\$SBOM_ASSET"`
+	).test(publish)
 )
 	failures.push(`${PUBLISH_REL}: the release must write its SBOM into release-assets`);
 const sbomStep = publish.indexOf('- name: Write the release SBOM');

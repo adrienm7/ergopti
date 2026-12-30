@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * Turns the path literals of a Node source into reads of the paths manifest:
  *   '<its folder>/x.cjs'                  repoPath('{tools.test}/x.cjs')
- *   `${a}/tools/test`                     `${a}/${repoPath('{tools.test}')}`
+ *   `${a}/<its folder>`                   `${a}/${repoPath('{tools.test}')}`
  *   path.join(ROOT, '<root>', '<folder>') path.join(ROOT, repoPath('{ergoptia}'))
  *   path.resolve(__dirname, '..', '..')   require('#paths').REPO_ROOT
  *   require('../../apps/x.cjs')           require(repoAbs('{…}/x.cjs'))

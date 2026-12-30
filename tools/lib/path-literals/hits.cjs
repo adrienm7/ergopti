@@ -13,6 +13,7 @@
  *   rooted     a slash path after the repository's own folder, as a variable or
  *              a joined text writes it, or a folder before a Lua search pattern
  *              (?.lua); only when the caller asks for them
+ *   escaped    <root>\/<folder>, as a regular expression spells it; with the rooted ones
  * The path ratchet counts these hits and the codemod replaces them, so what one
  * refuses is exactly what the other rewrites. A caller that asks about some
  * roots only (the rename drill) goes without the rooted ones.
@@ -34,11 +35,12 @@
 'use strict';
 
 const path = require('node:path');
+const repoPaths = require('../repo-paths.cjs');
 
 /**
  * One literal spelling of a path.
  * @typedef {object} Hit
- * @property {'slash'|'backslash'|'piecewise'|'hop'|'rooted'} kind How it is spelled.
+ * @property {'slash'|'backslash'|'piecewise'|'hop'|'rooted'|'escaped'} kind How it is spelled.
  * @property {number} index Where it starts in the text.
  * @property {string} match The matched text.
  */
@@ -67,7 +69,7 @@ function blankRequiredLines(rel, text) {
 	const first = REQUIRED_FIRST.test(lines[0] ?? '') ? 1 : 0;
 	const header = HEADER.exec(lines[first] ?? '');
 	if (header && header[1] === rel) lines[first] = blank(lines[first]);
-	if (/^\.github\/.*\.ya?ml$/.test(rel))
+	if (rel.startsWith(`${repoPaths.ids.github}/`) && /\.ya?ml$/.test(rel))
 		for (let i = 0; i < lines.length; i++)
 			if (LOCAL_USES.test(lines[i])) lines[i] = blank(lines[i]);
 	return lines.join('\n');
@@ -81,13 +83,18 @@ function valuePatterns(values, wildcards) {
 	const sorted = [...new Set(values)].sort((a, b) => b.length - a.length);
 	const multi = sorted.filter((v) => v.includes('/'));
 	const single = sorted.filter((v) => !v.includes('/'));
-	const tail = String.raw`(?=[/\\][\w.*{$${wildcards}-]|['"\x60\s,;)\]}:]|$)`;
+	// A folder may also end in a slash, before a quote, or before a group of a pattern.
+	const tail = String.raw`(?=[/\\](?:[\w.*{$([${wildcards}-]|['"\x60\s,;)\]}:|^]|$)|['"\x60\s,;)\]}:]|$)`;
 	// A one-segment root (tools, docs) is a path only when a segment follows it.
-	const sep = String.raw`(?=[/\\][\w.*{$${wildcards}-])`;
+	const sep = String.raw`(?=[/\\][\w.*{$${wildcards}-]|/[([|'"\x60])`;
 	const segments = (spell, joint) => (v) => v.split('/').map(spell).join(joint);
 	const quoted = (segment) => `['"]${esc(segment)}['"]`;
 	const folder = 'REPO_ROOT|ROOT|ROOT_DIR|repoRoot|repo_root|REPO|rootDir|root';
+	// A regular expression escapes the slash, and may escape a leading dot.
+	const slash = String.raw`\\/`;
+	const inRegex = (segment) => esc(segment).replaceAll('\\.', String.raw`\\?\.`);
 	const source = {
+		escaped: `(?:${alternatives(multi, segments(inRegex, slash))})(?=\\\\/|[^\\w-]|$)|(?:${alternatives(single, inRegex)})(?=${slash}[\\w.*{$(\\[\\\\-])`,
 		slashAll: `(?:${alternatives(multi, esc)})${tail}|(?:${alternatives(single, esc)})${sep}`,
 		slashMulti: `(?:${alternatives(multi, esc)})${tail}`,
 		back: String.raw`(?:${alternatives(multi, segments(esc, String.raw`\\{1,2}`))})(?=\\)`,
@@ -105,6 +112,9 @@ function leads(text, i) {
 	const slash = text[i - 1] === '/' || text[i - 1] === '\\';
 	return slash && text[i - 2] === '.' && (i < 3 || !/[.\w]/.test(text[i - 3]));
 }
+
+/** In a regular expression a path starts after anything but a word or another folder. */
+const escapedLeads = (text, i) => i === 0 || !/[\w@$\-/]/.test(text[i - 1]);
 
 /** What names the folder of the repository before a one-segment root. */
 const ROOT_NAME = /(?:root|repo\w*|repository|workspace|checkout|src)\}?$/i;
@@ -185,6 +195,15 @@ function makeFinder(values, roots, independent, { rooted = false, former = [] } 
 			return rooted && followsRoot(text, m) ? [hit('rooted', m)] : [];
 		});
 
+	/** The paths a regular expression spells, but not a folder below another one. */
+	const escapes = (text) =>
+		text.includes(String.raw`\/`)
+			? hitsOf('escaped', text, patterns.escaped, (m) => {
+					if (m[0].includes('/') || !gone.has(m[0])) return escapedLeads(text, m.index);
+					return false;
+				})
+			: [];
+
 	return (rel, raw) => {
 		const text = blankRequiredLines(rel, raw);
 		const inIndependent = independent.some((p) => rel.startsWith(`${p}/`));
@@ -195,6 +214,7 @@ function makeFinder(values, roots, independent, { rooted = false, former = [] } 
 			...(inIndependent
 				? []
 				: hitsOf('piecewise', text.replace(patterns.piece, blank), patterns.pieceSingle)),
+			...(rooted ? escapes(text) : []),
 			...hopsOf(text, depthOf(rel))
 		];
 		return found.sort((a, b) => a.index - b.index);

@@ -21,6 +21,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Plan = require('../audit/structure/plan.cjs');
 const Apply = require('../audit/structure/apply-step.cjs');
+const { parts } = require('./lib/path_spellings.cjs');
 
 const FILE = repoPath('{tools}/diagnostics/zz_probe_tool.lua');
 const MAP = new Map([
@@ -70,7 +71,7 @@ function run() {
 	if (fs.existsSync(repoAbs('ergoptia.linux', 'infra/paths.lua'))) {
 		const GUARD = repoPath('{tools.test}/zz_probe_guard.cjs');
 		const guard =
-			"const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');\n" +
+			`const DRIVER = path.join(ROOT, ${parts('{ergoptia.linux}')});\n` +
 			"const EXEMPT = new Set(['infra/paths.lua', 'ui/webkit_host.lua']);\n";
 		const guardMap = new Map([
 			['linux/infra/paths.lua', 'linux/core/fs/engine/paths.lua'],

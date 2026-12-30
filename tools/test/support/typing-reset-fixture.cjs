@@ -196,7 +196,7 @@ function bootstrapFrontend(host) {
 
 function actualPurge(request, success) {
 	const result = spawnSync('lua', ['-'], {
-		cwd: path.resolve(root, '../../../macos'),
+		cwd: repoAbs('ergoptia.macos'),
 		encoding: 'utf8',
 		input: `
 package.path=package.path..';../common/?.lua;../common/?/init.lua;./?.lua;./?/init.lua'

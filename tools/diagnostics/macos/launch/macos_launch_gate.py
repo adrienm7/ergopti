@@ -137,7 +137,7 @@ ALIVE_WINDOW_SECONDS = 15
 QUIT_TIMEOUT_SECONDS = 10
 HS_DOMAIN = "fr.ergopti.ergoptia.hammerspoon"
 # The personal files an older release shipped, by their path under its app
-# root. The seed tag predates the move of that root (static/ergopti_plus became
+# root. The seed tag predates the move of that root (it is now
 # {ergoptia}), so the full path is read from the tag's own tree, never
 # spelled in today's layout.
 OLD_PERSONAL_SHORTCUTS = "macos/lib/personal_shortcuts.lua"

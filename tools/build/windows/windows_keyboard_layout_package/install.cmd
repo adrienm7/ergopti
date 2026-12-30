@@ -1,5 +1,5 @@
 @echo off
-rem tools/build/windows/windows_keyboard_layout_package/install.cmd
+rem windows_keyboard_layout_package/install.cmd
 rem Installs the Ergopti keyboard layout from this folder. Windows asks for
 rem administrator rights; the installer is not signed, so it may also warn
 rem that the publisher is unknown. Then log out and back in if the layout is

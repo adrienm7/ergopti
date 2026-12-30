@@ -226,9 +226,11 @@ const FACADE_CAPTURE_CURRENT_BODY = `
 		if type(fn) ~= "function" or rawget(module, field) ~= fn then return false end
 	end
 	return true`;
-const FACADE_CAPTURE_PATH = require('node:path').join(
-	__dirname,
-	'../../../apps/ergoptia/src/common/core/lifecycle/engine/facade_capture.lua'
+const FACADE_CAPTURE_PATH = require('../paths.cjs').shared(
+	'core',
+	'lifecycle',
+	'engine',
+	'facade_capture.lua'
 );
 
 /** The shared FacadeCapture module still performs every raw custody check, unshadowed. */

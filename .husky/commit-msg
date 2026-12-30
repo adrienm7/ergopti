@@ -3,7 +3,7 @@
 
 # Reject plan-item tokens in commit messages. The same convention that keeps
 # refactor/delivery plan refs out of source (see
-# tools/test/test-no-plan-refs-in-source.cjs) keeps them out of history: they are
+# {tools.test}/test-no-plan-refs-in-source.cjs) keeps them out of history: they are
 # meaningless to a future reader and rot as the plan they named disappears.
 #
 # Forbidden: P#.# / P#-X.#  (P2.5, P0-G.4), DL-#, REFACTOR_GUIDE, "Phase 2B",
@@ -22,4 +22,5 @@ fi
 
 # Every commit is made in the maintainer's name, without AI attribution
 # trailers; CI runs the same gate over each pushed range.
-node tools/lint/check-commit-identity.cjs --pending "$MSG_FILE"
+. manifest/_generated/paths.env
+node "$P_TOOLS_LINT/check-commit-identity.cjs" --pending "$MSG_FILE"

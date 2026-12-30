@@ -250,7 +250,9 @@ function loadReport(rootCandidate, reportOption, scopeOption) {
 	if (!isWithin(root, reportFile)) fail('report must be inside the repository');
 	const relativeFile = path.relative(root, reportFile).split(path.sep).join('/');
 	const match = relativeFile.match(
-		/^docs\/audits\/(ahk|hammerspoon)\/(\d{4}_\d{2}_\d{2})\/findings\.json$/
+		new RegExp(
+			String.raw`^${repoPath('{docs.audits}')}/(ahk|hammerspoon)/(\d{4}_\d{2}_\d{2})/findings\.json$`
+		)
 	);
 	if (!match)
 		fail(
@@ -436,8 +438,10 @@ function verifyCommit(rootCandidate, reportOption, scopeOption, id, commitOption
 	// The audit record must explicitly name test/CI infrastructure as its root
 	// cause, and the commit must contain a real runner/tooling implementation file;
 	// generic tools changes still cannot claim an ordinary driver finding.
-	const testInfrastructureFinding =
-		/(?:^|[\s(])(?:tests\/|tools\/test\/|\.github\/workflows\/)/i.test(finding.root_cause);
+	const testInfrastructureFinding = new RegExp(
+		String.raw`(?:^|[\s(])(?:tests/|${repoPath('{tools.test}')}/|${repoPath('{github.workflows}')}/)`,
+		'i'
+	).test(finding.root_cause);
 	if (production.length === 0 && testInfrastructureFinding) {
 		production.push(
 			...files.filter(
@@ -446,7 +450,7 @@ function verifyCommit(rootCandidate, reportOption, scopeOption, id, commitOption
 					file.startsWith(repoPath('{github.workflows}/')) ||
 					file === `${driverPrefix}tests/run_all.ahk` ||
 					file === `${driverPrefix}tests/test_framework.ahk` ||
-					/^tools\/test\/(?!test-).+\.c?js$/.test(file)
+					new RegExp(String.raw`^${repoPath('{tools.test}')}/(?!test-).+\.c?js$`).test(file)
 			)
 		);
 	}
@@ -455,7 +459,7 @@ function verifyCommit(rootCandidate, reportOption, scopeOption, id, commitOption
 			(runnerPath(file).startsWith(`${driverPrefix}tests/`) &&
 				(file.endsWith('.ahk') || file.endsWith('.lua'))) ||
 			(file.startsWith(`${driverPrefix}launcher/Tests/`) && file.endsWith('.swift')) ||
-			/^tools\/test\/test-.*\.c?js$/.test(file)
+			new RegExp(String.raw`^${repoPath('{tools.test}')}/test-.*\.c?js$`).test(file)
 	);
 	if (production.length === 0)
 		fail('audit fix commit has no production change for the selected scope');

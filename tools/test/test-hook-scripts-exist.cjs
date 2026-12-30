@@ -20,7 +20,7 @@
  * hook rather than in a test — so the error arrives while committing something
  * unrelated to it.
  *
- * A moved script is not hypothetical here. `tools/` has been reorganised more
+ * A moved script is not hypothetical here. `{tools}/` has been reorganized more
  * than once, and hooks are the one caller that no import graph, no test runner
  * and no lint pass ever walks.
  * ==============================================================================

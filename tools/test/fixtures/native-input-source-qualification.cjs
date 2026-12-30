@@ -15,7 +15,7 @@ module.exports = function createInputSourceQualification(guardedStep) {
 	const INPUT_SOURCE_FILTER = '--filter "(^|[.])$classname([/.]|$)"';
 	const INPUT_SOURCE_STEP_SOURCE = guardedStep(
 		'managed-ollama-native',
-		fs.readFileSync(path.join(__dirname, 'native-input-source-command-step.txt'), 'utf8')
+		repoPath(fs.readFileSync(path.join(__dirname, 'native-input-source-command-step.txt'), 'utf8'))
 	);
 	function admitNativeInputSourceSelector(mac) {
 		if (mac.split(INPUT_SOURCE_FILTER).length !== 2) return null;

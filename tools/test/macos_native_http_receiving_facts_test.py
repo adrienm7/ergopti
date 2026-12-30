@@ -28,7 +28,7 @@ from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 ROOT = repo_root()
 SUPPORT = ROOT / rel("ergoptia.macos", "tests/support/core")
-WORKER = SUPPORT.parents[2] / "launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift"
+WORKER = ROOT / rel("ergoptia.macos", "launcher/Sources/ErgoptiPlus/ManagedHTTPWorker.swift")
 
 
 def load(name, path):

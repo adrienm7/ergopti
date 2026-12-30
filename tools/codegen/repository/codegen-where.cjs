@@ -69,7 +69,7 @@ function render(manifest, registry) {
 	if (registry.length === 0)
 		lines.push(
 			'No module has its `module.json` yet: the restructure moves the code into',
-			'`apps/` and `packages/` one module per batch, and each one appears here.'
+			repoPaths.expand('`apps/` and `{packages}/` one module per batch, and each one appears here.')
 		);
 	for (const m of registry) {
 		lines.push(`### ${m.name}`, '', `${m.description} (${m.kind}, \`${m.packageName}\`)`, '');

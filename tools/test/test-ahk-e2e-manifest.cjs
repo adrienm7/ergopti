@@ -177,7 +177,10 @@ function checkAdmission(body) {
 	assert.equal(pipeline.stepField(step, 'if'), null);
 	assert.equal(pipeline.stepField(step, 'continue-on-error'), null);
 	const script = pipeline.runOf(step).join('\n');
-	assert.match(script, /node tools\/test\/validate-ahk-e2e-manifest\.cjs --input/);
+	assert.match(
+		script,
+		new RegExp(String.raw`node ${repoPath('{tools.test}')}/validate-ahk-e2e-manifest\.cjs --input`)
+	);
 	assert.match(script, /windows\/tests\/e2e\/test_results\.txt/);
 	assert.match(script, /if \(\$LASTEXITCODE -ne 0\) \{ exit \$LASTEXITCODE \}/);
 }

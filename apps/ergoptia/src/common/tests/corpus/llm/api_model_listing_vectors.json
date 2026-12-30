@@ -601,7 +601,7 @@
 		"groq": "No listing recorded yet: the provider joined the catalogue before the recorded-listing rule; its listing reads the format's documented shape.",
 		"together": "No listing recorded yet: the provider joined the catalogue before the recorded-listing rule; its listing reads the format's documented shape.",
 		"fireworks": "No listing recorded yet: the provider joined the catalogue before the recorded-listing rule; its listing reads the format's documented shape.",
-		"moonshot": "Documented as an OpenAI list (platform.kimi.ai docs/api/list-models), but no complete response is published and the route needs a key: none recorded.",
+		"moonshot": "Documented as an OpenAI list (https://platform.kimi.ai/docs/api/list-models), but no complete response is published and the route needs a key: none recorded.",
 		"dashscope": "compatible-mode/v1/models answers 401 without a key and its shape is undocumented; the documented listing is the native /api/v1/models (output.models[].model), which the listing reader does not take.",
 		"zai": "Not documented (docs.z.ai API reference); the route answers an authentication error without a key: none recorded.",
 		"siliconflow": "Documented as an OpenAI list (docs.siliconflow.com get-model-list) with field examples only; the route needs a key: none recorded.",

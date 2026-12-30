@@ -1225,7 +1225,9 @@ try {
 	assert.match(fixture, /details\["origin"\] as\? String, identity.archiveOrigin/);
 	assert.match(
 		fixture,
-		/"tools\/build\/macos\/release\/macos-release-publication\.cjs"\)\.path, "appcast"/
+		new RegExp(
+			String.raw`"${repoPaths.expand('{tools.build}')}/macos/release/macos-release-publication\.cjs"\)\.path, "appcast"`
+		)
 	);
 	assert.match(fixture, /let refusedFeed = try generatedFeed\(foreignArchives/);
 	assert.match(fixture, /let acceptedFeed = try generatedFeed\(archives/);

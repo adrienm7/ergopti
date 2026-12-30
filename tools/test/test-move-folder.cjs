@@ -16,6 +16,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { parts } = require('./lib/path_spellings.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
@@ -98,8 +99,8 @@ assert.equal(
 
 // Piecewise spellings move too, keeping their quotes.
 assert.equal(
-	rewritePaths("path.join(ROOT, 'old', 'app', 'x')", renames),
-	"path.join(ROOT, 'src', 'app', 'x')"
+	rewritePaths(`path.join(ROOT, ${parts('old/app/x')})`, renames),
+	`path.join(ROOT, ${parts('src/app/x')})`
 );
 
 // A contents move puts the children inside the old folder itself.

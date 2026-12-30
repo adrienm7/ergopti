@@ -521,7 +521,7 @@ function repairCoupled(before, after) {
  * The needles a payload guard quotes from its reader follow the reader's
  * rewrite. {tools.test}/test-macos-bundle-payload.cjs pairs each reader with
  * the exact source text it must still contain; S08 recounted the reader's
- * `Path(__file__).resolve().parents[3]` climb and the guard reported the
+ * `Path(__file__).resolve()` climb and the guard reported the
  * reader no longer contained the quoted one. The reader's old line is split
  * as prefix + needle + suffix; the needle becomes what its rewritten line
  * holds between the same prefix and suffix. A needle that cannot be found so

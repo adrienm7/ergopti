@@ -15,6 +15,11 @@ DESCRIPTOR_PATH = rel("tools.build", "core_sdk/installed_cli_source.json")
 OWNERS = []
 
 
+def below(path):
+    """A path of the inventory, from the folder that holds the inventory itself."""
+    return path.removeprefix(rel("tools.build", "core_sdk/"))
+
+
 class Refused(RuntimeError):
     pass
 
@@ -160,10 +165,10 @@ def outputs(data):
     descriptor = {
         "schema": 1,
         "kind": "g5_sdk_source_inventory",
-        "generator": rel("tools.build", "core_sdk/generate_installed_cli_source.py"),
-        "input": {"path": INPUT_PATH, "sha256": SOURCE_SHA, "bytes": len(data)},
+        "generator": "generate_installed_cli_source.py",
+        "input": {"path": below(INPUT_PATH), "sha256": SOURCE_SHA, "bytes": len(data)},
         "files": {
-            name: {
+            below(name): {
                 "sha256": digest(body),
                 "bytes": len(body),
                 "lines": len(body.splitlines()),

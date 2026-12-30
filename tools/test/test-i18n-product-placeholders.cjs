@@ -214,8 +214,9 @@ const PATH_ONLY = {
 const READER_SCOPE = new RegExp(
 	`^(?:${esc(APP_ROOT)}/|src/|${repoPaths.rel('tools')}/|${repoPaths.rel('packages')}/)`
 );
-const NOT_READER =
-	/(?:^|\/)(?:[Tt]ests?|_generated|old)\/|^tools\/(?:test|audit)\/|\.(?:md|json|tsv|msg|txt)$|^tools\/lint\/.*baseline/;
+const NOT_READER = new RegExp(
+	String.raw`(?:^|/)(?:[Tt]ests?|_generated|old)/|^${repoPaths.expand('{tools}')}/(?:test|audit)/|\.(?:md|json|tsv|msg|txt)$|^${repoPaths.expand('{tools.lint}')}/.*baseline`
+);
 // The folder is spelled literally, segment by segment ('i18n', 'data',
 // 'locales'), or derived from its manifest id i18n as
 // rel('i18n', 'data/locales/en.json') or join(rel('i18n'), 'data', 'locales').

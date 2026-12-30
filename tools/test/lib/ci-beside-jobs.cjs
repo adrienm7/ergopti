@@ -76,7 +76,9 @@ const WORKFLOWS = Object.freeze(
 function liveCheckProblems(jobs) {
 	const live = jobs['windows-live'] || {};
 	const drives = (live.steps || []).filter((step) =>
-		/^node tools\/maintainer\/windows-live-checks\.cjs(?= ).* --strict$/.test(step.run || '')
+		new RegExp(
+			String.raw`^node ${repoPaths.expand('{tools.maintainer}')}/windows-live-checks\.cjs(?= ).* --strict$`
+		).test(step.run || '')
 	);
 	const unconditional = [live, ...drives].every(
 		(part) => part.if === undefined && part['continue-on-error'] === undefined

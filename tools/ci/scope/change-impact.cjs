@@ -47,7 +47,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { manifest, rel, expand, ids: PATHS } = require('#paths');
+const { REPO_ROOT: REPO_ROOT, manifest, rel, expand, ids: PATHS } = require('#paths');
 const Features = require('../../test/lib/change-features.cjs');
 const UnitScope = require('./unit-scope.cjs');
 const Classes = require('./impact-classes.cjs');
@@ -78,7 +78,6 @@ const PHONES = Object.freeze({
 	ios: { scope: Ios, title: 'iOS keyboard' }
 });
 
-const REPO_ROOT = require('../../lib/repo-paths.cjs').REPO_ROOT;
 const LANES = Object.freeze(['windows', 'macos', 'linux']);
 const APP = Features.APP_ROOT;
 const SHARED_TREE = APP + '/common/';
@@ -392,7 +391,10 @@ function trackedUnder(prefix) {
 		.filter((line) => line !== '');
 }
 
-const TOOLS_MENTION = /\{tools(?:\.[a-z]+)?\}\/[A-Za-z0-9_./-]+|tools\/[A-Za-z0-9_./-]+/g;
+const TOOLS_MENTION = new RegExp(
+	String.raw`\{tools(?:\.[a-z]+)?\}/[A-Za-z0-9_./-]+|${expand('{tools}')}/[A-Za-z0-9_./-]+`,
+	'g'
+);
 
 /**
  * The tools files a text names: tools/ paths, manifest placeholders, and

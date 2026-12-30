@@ -22,7 +22,7 @@
 
 'use strict';
 
-const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
+const { REPO_ROOT: ROOT, abs: repoAbs, rel: repoRel } = require('#paths');
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
@@ -84,6 +84,7 @@ function stripComments(source, extension) {
 
 const defaults = JSON.parse(fs.readFileSync(DEFAULTS_PATH, 'utf8'));
 const registry = defaults.registry;
+const registryFolder = repoRel(registry.folder_id);
 const updater = JSON.parse(fs.readFileSync(UPDATER_DEFAULTS_PATH, 'utf8'));
 
 console.log('Layout registry location single source');
@@ -104,7 +105,7 @@ check(
 			);
 			fs.writeFileSync(
 				inventory,
-				'\uFEFF; Generated asset path data.\nInventory() => ["' + registry.folder + '"]\n'
+				'\uFEFF; Generated asset path data.\nInventory() => ["' + registryFolder + '"]\n'
 			);
 			assert.deepStrictEqual(driverSources(fixture, ['.ahk']), [authored]);
 		} finally {
@@ -114,8 +115,8 @@ check(
 );
 
 check('the declared folder exists and holds the declared index', () => {
-	const folder = path.join(ROOT, ...registry.folder.split('/'));
-	assert.ok(fs.statSync(folder).isDirectory(), `${registry.folder} is not a folder`);
+	const folder = path.join(ROOT, ...registryFolder.split('/'));
+	assert.ok(fs.statSync(folder).isDirectory(), `${registryFolder} is not a folder`);
 	assert.ok(
 		fs.existsSync(path.join(folder, registry.index_file)),
 		`${registry.index_file} is missing`
@@ -136,7 +137,7 @@ check('the URL template takes every part from a placeholder', () => {
 	for (const key of ['owner', 'repo', 'github']) {
 		assert.ok(!(key in registry), `registry.${key} repeats the updater defaults`);
 	}
-	for (const key of ['raw_url_template', 'folder', 'branch', 'index_file']) {
+	for (const key of ['raw_url_template', 'branch', 'index_file']) {
 		for (const part of [updater.github.owner, updater.github.repo]) {
 			assert.ok(
 				!registry[key].split(/[/{}.]/).includes(part),
@@ -165,7 +166,7 @@ check('no driver source spells the registry host or folder', () => {
 	const offenders = [];
 	for (const file of files) {
 		const code = stripComments(fs.readFileSync(file, 'utf8'), path.extname(file));
-		if (code.includes('raw.githubusercontent.com') || code.includes(registry.folder)) {
+		if (code.includes('raw.githubusercontent.com') || code.includes(registryFolder)) {
 			offenders.push(path.relative(ROOT, file));
 		}
 	}
@@ -469,8 +470,8 @@ check('the compiled Windows driver ships the registry folder the Ergopti emulati
 	const trees = manifest.include.map((entry) => [entry.source, entry.dest]);
 	assert.ok(trees.length >= 5, `found only ${trees.length} bundle include entries`);
 	assert.ok(
-		trees.some(([src, dst]) => src === registry.folder && dst === registry.folder),
-		`windows_bundle_manifest.json must copy ${registry.folder} to the same path`
+		trees.some(([src, dst]) => src === registryFolder && dst === registryFolder),
+		`windows_bundle_manifest.json must copy ${registryFolder} to the same path`
 	);
 	const required = manifest.required
 		.filter((entry) => entry.source === entry.dest)
@@ -489,15 +490,15 @@ check('the compiled Windows driver ships the registry folder the Ergopti emulati
 	);
 	for (const file of [registry.index_file, ...ids.map((id) => `${id}/${id}.keylayout`)]) {
 		assert.ok(
-			required.includes(`${registry.folder}/${file}`),
-			`the bundle manifest's required list must name ${registry.folder}/${file}`
+			required.includes(`${registryFolder}/${file}`),
+			`the bundle manifest's required list must name ${registryFolder}/${file}`
 		);
 	}
 });
 
 // The macOS layout manager installs the Ergopti layouts offline from the
 // registry folder it resolves below the packaged app's static tree
-// (modules/keymap/layout_registry.lua: <shared>/../../../<folder>), so the
+// (macos/layouts/engine/registry/registry.lua bundled_dir), so the
 // build must copy it there and refuse to build without its index.
 check('the packaged macOS app ships the registry folder the layout manager reads', () => {
 	const script = readSpelled(repoAbs('tools.build', 'macos/build_macos_app.sh'));
@@ -510,7 +511,7 @@ check('the packaged macOS app ships the registry folder the layout manager reads
 	);
 	const run = (withIndex) => {
 		const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-registry-pack-'));
-		const source = path.join(fixture, 'repo', ...registry.folder.split('/'));
+		const source = path.join(fixture, 'repo', ...registryFolder.split('/'));
 		// The build reads the registry's manifest path from the generated paths.env.
 		require('./lib/planted-paths.cjs').plantPaths(path.join(fixture, 'repo'));
 		fs.mkdirSync(path.join(source, 'ergol'), { recursive: true });
@@ -540,7 +541,7 @@ check('the packaged macOS app ships the registry folder the layout manager reads
 			env: { ...process.env, REPO_ROOT: bashPath(path.join(fixture, 'repo')) }
 		});
 		// Contents/Resources, the static root's parent, mirrors the repository root.
-		const packaged = path.join(staticRoot, '..', ...registry.folder.split('/'));
+		const packaged = path.join(staticRoot, '..', ...registryFolder.split('/'));
 		const outcome = {
 			status: result.status,
 			index: fs.existsSync(path.join(packaged, registry.index_file)),

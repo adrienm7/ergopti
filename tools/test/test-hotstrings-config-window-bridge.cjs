@@ -31,6 +31,7 @@
 const fs = require('fs');
 const path = require('path');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 
 const PASS_SYMBOL = '✓';
 const FAIL_SYMBOL = '✗';
@@ -124,7 +125,7 @@ check(
 check(
 	'index.html loads ../i18n.js (shared loader, correct depth)',
 	/src=["']\.\.\/i18n\.js["']/.test(index) && !/\.\.\/\.\.\/i18n\.js/.test(index),
-	'After the move to common/ui/<name>/, i18n.js sits at ../i18n.js, not ../../.'
+	`After the move to common/ui/<name>/, i18n.js sits at ../i18n.js, not ${up(2)}.`
 );
 
 // 3. Action parity — every action the page posts is handled by the Windows host.

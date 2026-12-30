@@ -5,7 +5,7 @@ param([Parameter(Mandatory = $true)][string]$Helper,
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 if ($FixtureTest -eq '') {
-	$FixtureTest = [IO.Path]::GetFullPath([IO.Path]::Combine([IO.Path]::GetDirectoryName($Helper), '..\..\..\tests\unit\ai\servers\test_ollama_install_files.ps1'))
+	$FixtureTest = [IO.Path]::GetFullPath([IO.Path]::Combine([IO.Path]::GetDirectoryName($Helper), ('..\' * 3) + 'tests\unit\ai\servers\test_ollama_install_files.ps1'))
 }
 $tokens = $null; $errors = $null
 $source = [IO.File]::ReadAllText($FixtureTest, [Text.UTF8Encoding]::new($false, $true))
@@ -29,8 +29,8 @@ $directory = [IO.Path]::Combine($tests, 'unit', 'ai', 'servers')
 $entry = [IO.Path]::Combine($directory, 'test_ollama_install_files.ps1')
 [IO.File]::WriteAllText($entry, $prefix, [Text.UTF8Encoding]::new($false))
 $powershell = [IO.Path]::Combine($PSHOME, 'powershell.exe')
-$expectedCandidate = [IO.Path]::GetFullPath([IO.Path]::Combine($directory, '..\..\..\..\ai\engine\ollama'))
-$expectedFixture = [IO.Path]::GetFullPath([IO.Path]::Combine($directory, '..\..\..\fixtures\ollama-install-files'))
+$expectedCandidate = [IO.Path]::GetFullPath([IO.Path]::Combine($directory, ('..\' * 4) + 'ai\engine\ollama'))
+$expectedFixture = [IO.Path]::GetFullPath([IO.Path]::Combine($directory, ('..\' * 3) + 'fixtures\ollama-install-files'))
 $oldLocation = (Get-Location).Path
 $oldDirectory = [Environment]::CurrentDirectory
 $oldOutputEncoding = [Console]::OutputEncoding

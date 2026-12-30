@@ -13,7 +13,7 @@
  * 2. a TYPED copy of the right one in driver code — the Linux changelog bridge
  *    hardcoded the URL and its allow-pattern, so moving the repository would
  *    have silently broken its links while every other surface followed.
- * Scans tracked files under apps/ergoptia/ and {github}/. Tests,
+ * Scans tracked files under {ergoptia}/ and {github}/. Tests,
  * corpora and the example extension (which users copy as a standalone file)
  * may spell the URL; driver code may not.
  *
@@ -64,7 +64,7 @@ const CODE_EXTENSIONS = new Set([
 
 // Paths allowed to spell the canonical URL: fixtures, tests and the example
 // extension users copy as a self-contained file
-const EXAMPLE_EXTENSION = /^apps\/ergoptia\/src\/extensions\//;
+const EXAMPLE_EXTENSION = new RegExp(String.raw`^${repoPaths.expand('{ergoptia.extensions}')}/`);
 // The Linux layout installer users pipe from GitHub: it runs before anything
 // else is fetched, so it cannot read the defaults and holds the one typed copy,
 // which the check below pins to them.
@@ -80,8 +80,9 @@ assert.equal(
 
 // Only canonical test trees hold intentional foreign and copied URLs: a nested
 // directory named tests inside production code must not escape either policy.
-const FIXTURE_PATH =
-	/^apps\/ergoptia\/src\/(?:(?:windows|macos|linux|common)\/tests|common\/lua\/test)\//;
+const FIXTURE_PATH = new RegExp(
+	String.raw`^${repoPaths.expand('{ergoptia}')}/src/(?:(?:windows|macos|linux|common)/tests|common/lua/test)/`
+);
 
 /** Classifies the canonical test trees without admitting adjacent owners. */
 function isFixturePath(file) {
@@ -99,8 +100,9 @@ for (const [file, expected] of [
 
 // A generator's committed output (windows/_generated/exe_version_info.ahk names
 // the issue tracker {tools.lib}/product/app-metadata.cjs derives from the defaults).
-const GENERATED_OUTPUT =
-	/^apps\/ergoptia\/src\/(?:windows|macos|linux|common)\/(?:[^/]+\/)*_generated\//;
+const GENERATED_OUTPUT = new RegExp(
+	String.raw`^${repoPaths.expand('{ergoptia}')}/src/(?:windows|macos|linux|common)/(?:[^/]+/)*_generated/`
+);
 
 // Any GitHub repository whose name is an Ergopti one; "%." is the Lua pattern
 // spelling of the dot, which the changelog allow-pattern used
@@ -300,8 +302,9 @@ const identifiers = JSON.parse(fs.readFileSync(path.join(ROOT, IDENTIFIERS_REL),
 const IDENTIFIER_SOURCE = /\.(lua|js|cjs|mjs|ahk|swift|sh|py|ps1|go|mm|hpp|cpp)$/;
 // Tests, vendored code, generated copies and the maintainer's diagnostics may
 // spell identifiers; so may the example extension users copy as one file.
-const IDENTIFIER_EXEMPT =
-	/(^|\/)(tests?|vendor|node_modules|_generated|diagnostics)\/|^apps\/ergoptia\/src\/(extensions|common\/core\/text\/engine\/identifiers\.lua|common\/core\/text\/data\/identifiers\.(py|sh))|^tools\/test\/|_test\.(py|go)$|\.generated\.swift$/;
+const IDENTIFIER_EXEMPT = new RegExp(
+	String.raw`(^|/)(tests?|vendor|node_modules|_generated|diagnostics)/|^${repoPaths.expand('{ergoptia}')}/src/(extensions|common/core/text/engine/identifiers\.lua|common/core/text/data/identifiers\.(py|sh))|^${repoPaths.expand('{tools.test}')}/|_test\.(py|go)$|\.generated\.swift$`
+);
 const COMMENT_LINE = /^\s*(--|;|\/\/|#|\*|\/\*)/;
 
 const KIND_PATTERNS = {

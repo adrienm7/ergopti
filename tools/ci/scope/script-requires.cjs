@@ -16,6 +16,7 @@
 
 'use strict';
 
+const { expand: repoPath } = require('../../lib/repo-paths.cjs');
 const fs = require('node:fs');
 const path = require('node:path');
 const { spelledIds } = require('../../lib/path-literals/spelled.cjs');
@@ -24,7 +25,10 @@ const CODE_FILE = /\.(?:cjs|mjs|js|sh|ps1|py)$/;
 const RELATIVE_REQUIRE = /(?:require\(|import\(|from\s)\s*['"](\.{1,2}\/[^'"]+)['"]/g;
 const DIRNAME_JOIN = /path\.(?:join|resolve)\(\s*__dirname\s*,([^)]*)\)/g;
 // A script by its whole path, alone in a string: what a runner starts.
-const LAUNCHED = /['"](tools\/[^'"\s]+\.(?:cjs|mjs|js|sh|ps1|py))['"]/g;
+const LAUNCHED = new RegExp(
+	String.raw`['"](${repoPath('{tools}')}/[^'"\s]+\.(?:cjs|mjs|js|sh|ps1|py))['"]`,
+	'g'
+);
 
 /** The files a script requires, and the scripts it starts by their path. */
 function requiredBy(file, root) {

@@ -311,7 +311,9 @@ test('a run writes the outputs from the catalogues and --check detects drift', (
 	assert.equal(missing.status, 1);
 	assert.match(
 		missing.stderr,
-		/is stale; run node tools\/codegen\/settings\/codegen-feature-inventory/
+		new RegExp(
+			String.raw`is stale; run node ${repoPath('{tools.codegen}')}/settings/codegen-feature-inventory`
+		)
 	);
 	assert.equal(box.exists(`${DOCS}/feature-inventory.md`), false, '--check must not write');
 

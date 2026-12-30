@@ -27,6 +27,7 @@ const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { up } = require('./lib/path_spellings.cjs');
 
 const SHARED = repoAbs('ergoptia.shared');
 const WINDOW = 4;
@@ -146,7 +147,9 @@ assert.deepEqual(
 	'windows/_generated/menu_row_order.ahk must project row_order.json: run the codegen'
 );
 assert(
-	fs.readFileSync(WINDOWS_READER, 'utf8').includes('#Include ../../_generated/menu_row_order.ahk'),
+	fs
+		.readFileSync(WINDOWS_READER, 'utf8')
+		.includes(`#Include ${up(2)}_generated/menu_row_order.ahk`),
 	'menu/engine/row_order.ahk must load the generated table'
 );
 

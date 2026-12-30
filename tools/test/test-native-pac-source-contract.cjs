@@ -330,7 +330,9 @@ print("PAC_CENTRAL_RECIPE_AND_FIXED_CALLER=PASS")
 	assert.match(model, /\("ManagedPACSource\.swift", pac_source\)/);
 	assert.match(
 		model,
-		/"apps\/ergoptia\/src\/macos\/launcher\/Sources\/ErgoptiPlus\/ManagedPACSource\.swift",\s+pac_source,/
+		new RegExp(
+			String.raw`"${repoPaths.expand('{ergoptia.macos}')}/launcher/Sources/ErgoptiPlus/ManagedPACSource\.swift",\s+pac_source,`
+		)
 	);
 	assert.match(model, /"swiftc",[\s\S]*?str\(pac_source\),/);
 });

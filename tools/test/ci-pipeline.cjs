@@ -65,7 +65,10 @@ const ENTRY_REL = repoPath('{github.workflows}/ci.yml');
 
 // A local reusable-workflow call; remote `owner/repo/...@ref` calls are not
 // part of this repository's pipeline.
-const LOCAL_CALL = /^\s+uses:\s*['"]?\.\/(\.github\/workflows\/[A-Za-z0-9._-]+\.ya?ml)['"]?\s*$/gm;
+const LOCAL_CALL = new RegExp(
+	String.raw`^\s+uses:\s*['"]?\./(${repoPath('{github.workflows}')}/[A-Za-z0-9._-]+\.ya?ml)['"]?\s*$`,
+	'gm'
+);
 const JOB_KEY = /^ {2}([A-Za-z0-9_][A-Za-z0-9_-]*):\s*(?:#.*)?$/;
 // The only key spelling field(), needsOf() and stepField() read: plain, one per
 // line. A quoted, complex or flow-mapped key would be invisible to them.

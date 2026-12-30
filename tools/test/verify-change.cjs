@@ -174,7 +174,10 @@ function checkTestsAreRegistered(files, repoRoot = REPO_ROOT) {
 	const problems = [];
 	for (const f of files) {
 		const m = runnerPath(f).match(
-			/^apps\/ergoptia\/src\/windows\/tests\/((?:meta|unit|startup)\/.+\.ahk)$/i
+			new RegExp(
+				String.raw`^${repoPaths.expand('{ergoptia.windows}')}/tests/((?:meta|unit|startup)/.+\.ahk)$`,
+				'i'
+			)
 		);
 		if (!m) continue;
 		const absolute = path.resolve(repoRoot, f).replace(/\\/g, '/');

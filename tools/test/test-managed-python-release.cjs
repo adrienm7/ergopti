@@ -21,6 +21,7 @@ const {
 	generate
 } = require('../codegen/network/codegen-managed-python-release.cjs');
 const { mountFiles } = require('../build/mounts/build-module-mounts.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 
 /** Where the app ships the generated selection script. */
 const SHELL_MOUNT = mountFiles().find((file) => file.source === SHELL_OUTPUT).mount;
@@ -54,7 +55,7 @@ const output = render(data, identifiers);
 assert.equal(identifiers.hosts.github, 'github.com');
 assert.ok(
 	output[SHELL_OUTPUT].includes(
-		'\n. "$(dirname "${BASH_SOURCE[0]}")/../../../common/core/text/data/identifiers.sh" || return 78\n'
+		`\n. "$(dirname "\${BASH_SOURCE[0]}")/${up(3)}common/core/text/data/identifiers.sh" || return 78\n`
 	),
 	'the projection sources the shared host before it names a download'
 );

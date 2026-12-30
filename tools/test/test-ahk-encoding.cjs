@@ -25,7 +25,7 @@ const assert = require('node:assert/strict');
 const { plantPaths } = require('./lib/planted-paths.cjs');
 const fs = require('fs');
 const os = require('node:os');
-const { REPO_ROOT: REPOSITORY_ROOT, abs: repoAbs } = require('#paths');
+const { REPO_ROOT: REPOSITORY_ROOT, abs: repoAbs, expand: repoPath } = require('#paths');
 const path = require('path');
 const { spawnSync } = require('node:child_process');
 const { trackedUnder } = require('../lib/drivers/driver-files.cjs');
@@ -158,7 +158,7 @@ function testStagedFixerDoesNotMutateUnstagedAhk() {
 	const hook = fs.readFileSync(HOOK, 'utf8');
 	assert.match(
 		hook,
-		/node tools\/deploy\/fix-ahk-encoding\.cjs --staged/,
+		new RegExp(String.raw`node ${repoPath('{tools}')}/deploy/fix-ahk-encoding\.cjs --staged`),
 		'the pre-commit hook must invoke the fixer in staged-only mode'
 	);
 }

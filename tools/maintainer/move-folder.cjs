@@ -16,8 +16,8 @@
  * USAGE:
  *   node <this file> --id <root-or-anchor> --to <path> [--contents] [--apply]
  *   node <this file> --plan moves.json [--apply]
- *     moves.json: [{ "id": "site", "to": "src/site", "contents": true }, ...], one unit
- *   --contents          move the folder's children into a target inside it (src -> src/site)
+ *     moves.json: [{ "id": "site", "to": "<new folder>", "contents": true }, ...], one unit
+ *   --contents          move the folder's children into a target inside it (a -> a/b)
  *   --rewrite-literals  also rewrite the old path in every tracked text file outside
  *                       history (for roots whose consumers are not all derived yet)
  *   --allow-remote-break  skip the mirrors of moved remote contracts (scratch copies only:
@@ -206,7 +206,7 @@ function rewritePaths(text, moves) {
 	);
 	const map = new Map(sorted.map((r) => [r.from, r.to]));
 	let out = text.replace(re, (m) => map.get(m));
-	// Piecewise spellings: path.join(ROOT, 'src', 'site', 'lib') keeps its quote style.
+	// Piecewise spellings: path.join(ROOT, 'a', 'b', 'lib') keeps its quote style.
 	for (const r of sorted) {
 		const from = r.from.split('/');
 		if (from.length < 2) continue;

@@ -60,6 +60,7 @@ const { readSpelled } = require('./lib/spelled-paths.cjs');
 const payload = require('../build/macos/macos-bundle-payload.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
 const { isContributorTable } = require('./lib/contributor-tables.cjs');
+const { parents } = require('./lib/path_spellings.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const BUILD_REL = repoPaths.expand('{tools.build}/macos/build_macos_app.sh');
@@ -366,7 +367,7 @@ const CURATED_READS = [
 		reader: 'ergoptia/src/macos/ai/adapters/ollama_bootstrap_owner.py',
 		needles: [
 			'Path(__file__).with_name("suspended_image_owner.py")',
-			'Path(__file__).absolute().parents[3] / "common/ai/adapters/python/managed_ollama_bootstrap.py"'
+			`Path(__file__).absolute()${parents(3)} / "common/ai/adapters/python/managed_ollama_bootstrap.py"`
 		],
 		targets: [
 			'ergoptia/src/macos/ai/adapters/suspended_image_owner.py',
@@ -378,7 +379,7 @@ const CURATED_READS = [
 		reader: 'ergoptia/src/macos/ai/adapters/ollama_daemon_authority.py',
 		needles: [
 			'Path(__file__).with_name("suspended_image_owner.py")',
-			'Path(__file__).absolute().parents[3]\n    / "common/ai/adapters/python/managed_ollama_daemon_authority.py"'
+			`Path(__file__).absolute()${parents(3)}\n    / "common/ai/adapters/python/managed_ollama_daemon_authority.py"`
 		],
 		targets: [
 			'ergoptia/src/macos/ai/adapters/suspended_image_owner.py',
@@ -401,7 +402,7 @@ const CURATED_READS = [
 	{
 		reader: 'ergoptia/src/macos/ai/adapters/source_alias_owner.py',
 		needles: [
-			'Path(__file__).resolve().parents[3] / "common/ai/adapters/python/managed_source_alias.py"'
+			`Path(__file__).resolve()${parents(3)} / "common/ai/adapters/python/managed_source_alias.py"`
 		],
 		targets: ['ergoptia/src/common/ai/adapters/python/managed_source_alias.py'],
 		why: 'the native alias owner retains the canonical private namespace admission'
@@ -410,7 +411,7 @@ const CURATED_READS = [
 		reader: 'ergoptia/src/macos/core/network/adapters/native_ollama_api.py',
 		needles: [
 			'Path(__file__).with_name("native_http.py")',
-			'Path(__file__).resolve().parents[4] / "common/ai/adapters/python/managed_source_alias.py"'
+			`Path(__file__).resolve()${parents(4)} / "common/ai/adapters/python/managed_source_alias.py"`
 		],
 		targets: [
 			'ergoptia/src/macos/core/network/adapters/native_http.py',
@@ -945,9 +946,10 @@ const e2eJob =
 		/^ {2}e2e-hs:\n[\s\S]*?(?=^ {2}[a-z][a-z-]*:\n|(?![\s\S]))/m
 	) || [])[0] || '';
 check(
-	/^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s tools\/build\/macos -p 'karabiner_manifest_test\.py'$/m.test(
-		e2eJob
-	),
+	new RegExp(
+		String.raw`^ {6}- name: Validate the Karabiner-Elements pin onboarding downloads\n {8}if: \$\{\{ steps\.stage-admission\.outcome == 'success' && env\.MACOS_STAGE_ROLE == 'launcher-native' \}\}\n {8}run: python3 -m unittest discover -s ${repoPaths.expand('{tools.build}')} -p 'karabiner_manifest_test\.py'$`,
+		'm'
+	).test(e2eJob),
 	repoPaths.expand(
 		'ci-macos.yml: the macOS launcher cell no longer validates the Karabiner-Elements pin ({tools.build}/macos/karabiner_manifest_test.py)'
 	)

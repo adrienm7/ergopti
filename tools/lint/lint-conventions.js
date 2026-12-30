@@ -552,7 +552,9 @@ const TOML_REQUIRED = [SHARED];
 const SIBLING_TOML_DIR = ['..', 'config', 'ergopti_plus'];
 // Neither vendored code nor generated output is edited by hand; the history archive under docs
 // archives the files a former generator released.
-const NOT_OURS = /(^|\/)(vendor|node_modules|_generated|docs\/history)\//;
+const NOT_OURS = new RegExp(
+	String.raw`(^|/)(vendor|node_modules|_generated|${repoPaths.expand('{docs}')}/history)/`
+);
 
 // paths.toml is written by the driver in a PascalCase convention that predates
 // ADR-003 and is read back by the same writer. An Ergopti layout source keys its

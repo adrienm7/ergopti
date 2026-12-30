@@ -43,6 +43,7 @@ const payload = require('../build/macos/macos-bundle-payload.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
 const repoPaths = require('../lib/repo-paths.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const IDENTIFIERS_REL = repoPaths.rel('ergoptia.shared', 'core/text/data/identifiers.sh');
@@ -90,17 +91,17 @@ function classify(file, text) {
 for (const [file, line, expected] of [
 	[
 		repoPaths.expand('{ergoptia.macos}/modules/llm/x.sh'),
-		'. "$SCRIPT_DIR/../../../common/core/text/data/identifiers.sh"',
+		`. "$SCRIPT_DIR/${up(3)}common/core/text/data/identifiers.sh"`,
 		IDENTIFIERS_REL
 	],
 	[
 		repoPaths.expand('{ergoptia.macos}/modules/llm/x.sh'),
-		'. "$SCRIPT_DIR/../../common/core/text/data/identifiers.sh"',
+		`. "$SCRIPT_DIR/${up(2)}common/core/text/data/identifiers.sh"`,
 		repoPaths.expand('{ergoptia.macos}/common/core/text/data/identifiers.sh')
 	],
 	[
 		repoPaths.expand('{ergoptia.shared}/modules/llm/install/x.sh'),
-		'. "$SCRIPT_DIR/../../../core/text/data/identifiers.sh"',
+		`. "$SCRIPT_DIR/${up(3)}core/text/data/identifiers.sh"`,
 		IDENTIFIERS_REL
 	],
 	[
@@ -156,7 +157,9 @@ const linuxBundle = readSpelled(repoPaths.abs('tools.build', 'linux/build-linux-
 const linuxRequired = /^REQUIRED_FILES=\(\n([\s\S]*?)^\)$/m.exec(linuxBundle);
 assert.ok(linuxRequired, 'build-linux-driver.sh: REQUIRED_FILES list not found');
 // build-linux-driver.sh copies the linux/ and _shared/ trees into every Linux package.
-const LINUX_BUNDLED = /^apps\/ergoptia\/src\/(?:linux|common)\//;
+const LINUX_BUNDLED = new RegExp(
+	String.raw`^${repoPaths.expand('{ergoptia}')}/src/(?:linux|common)/`
+);
 
 const counts = { build: 0, runtime: 0 };
 for (const file of scripts) {

@@ -31,10 +31,10 @@ ignore = {
 }
 
 exclude_files = {
-	"apps/ergoptia/src/macos/vendor/hs_asm/**",
+	"**/vendor/hs_asm/**",
 }
 
-files["apps/ergoptia/src/macos/tests/"] = {
+files["**/macos/tests/**/*.lua"] = {
 	-- Tests legitimately do dynamic requires and global stub injection
 	ignore = { "111", "112", "113", "121", "122", "143" },
 }

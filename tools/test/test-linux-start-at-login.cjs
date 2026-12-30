@@ -21,6 +21,7 @@ const { spawnSync } = require('child_process');
 const { createHash } = require('node:crypto');
 const { bashExecutable, spawnBashScript } = require('../lib/host/git-bash.cjs');
 const { provideShellMessages } = require('./lib/shell-messages-fixture.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 
 const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-login-startup-'));
 let stagingRoot;
@@ -73,7 +74,7 @@ try {
 		{ mode: 0o755 }
 	);
 	const fragment = path.join(sandbox, 'selected-unit.service');
-	const selectedLauncher = path.resolve(installed, '../../../../bin/ergopti-hotstrings');
+	const selectedLauncher = path.resolve(installed, `${up(4)}bin/ergopti-hotstrings`);
 	fs.writeFileSync(
 		fragment,
 		`[Service]\nExecStart=/bin/bash "${posix(selectedLauncher)}" --tray\n`
@@ -126,7 +127,7 @@ try {
 		);
 		assert.match(fs.readFileSync(unit, 'utf8'), /\/other\/installation/);
 		assert.match(fs.readFileSync(desktop, 'utf8'), /^Hidden=true$/m);
-		const ownLauncher = path.resolve(installed, '../../../../bin/ergopti-hotstrings');
+		const ownLauncher = path.resolve(installed, `${up(4)}bin/ergopti-hotstrings`);
 		const ownExec = spawnBashScript(
 			'source "$1"; ergopti_systemd_exec "$2"',
 			[posix(path.join(installed, 'startup/desktop_entry.sh')), posix(ownLauncher)],
@@ -146,7 +147,7 @@ try {
 			const otherHome = path.join(sandbox, 'different-account');
 			fs.mkdirSync(accountHome);
 			fs.mkdirSync(path.join(otherHome, '.local'), { recursive: true });
-			fs.symlinkSync(path.resolve(installed, '../../../..'), path.join(accountHome, '.local'));
+			fs.symlinkSync(path.resolve(installed, `${up(3)}..`), path.join(accountHome, '.local'));
 			fs.writeFileSync(path.join(stubs, 'id'), '#!/bin/bash\n[ "$1" = -u ] && echo 1001\n', {
 				mode: 0o755
 			});
@@ -472,7 +473,7 @@ try {
 			assert.equal(fs.readFileSync(former, 'utf8'), foreign, "a foreign entry stays the user's");
 			fs.rmSync(former);
 		}
-		const manifest = path.resolve(installed, '../../.ergopti-owned-files');
+		const manifest = path.resolve(installed, `${up(2)}.ergopti-owned-files`);
 		const manifestArgument = path.dirname(installed) + '/../.ergopti-owned-files';
 		const receiptTarget = path.join(sandbox, 'unrelated-receipt');
 		const receiptBytes = 'Unrelated receipt must remain unchanged.\n';

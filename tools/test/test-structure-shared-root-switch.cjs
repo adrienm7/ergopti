@@ -186,7 +186,8 @@ function leftoverRootSpellings() {
 	if (tracked.some((f) => f.startsWith(repoPath('{ergoptia.shared}/lua/')))) return;
 	const leftovers = [];
 	for (const file of tracked) {
-		if (/^(docs|tools\/audit\/structure)\//.test(file)) continue;
+		if (new RegExp(String.raw`^(docs|${repoPath('{tools}')}/audit/structure)/`).test(file))
+			continue;
 		if (
 			/\/(test-structure-[\w-]+\.cjs|structure-[\w-]+\.test\.js)$/.test(file) ||
 			/\.(md|json|tsv)$/.test(file)

@@ -13,7 +13,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { createRequire } = require('node:module');
-const { rel } = require('../lib/repo-paths.cjs');
+const { rel, expand: repoPath } = require('../lib/repo-paths.cjs');
 const pipeline = require('./ci-pipeline.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
 
@@ -21,7 +21,10 @@ const WORKFLOWS = rel('github.workflows');
 // Only a require at the start of a line runs when the module loads: one inside a
 // function belongs to a path the job may never take.
 const LOADED = /^(?:const |let |var |\}|require\()?[^\t\n]*?\brequire\(\s*['"]([^'"]+)['"]\s*\)/gm;
-const STARTED = /\bnode\s+(?:--[\w-]+(?:=\S+)?\s+)*(?:\.\/)?(tools\/[\w./-]+\.cjs)\b/g;
+const STARTED = new RegExp(
+	String.raw`\bnode\s+(?:--[\w-]+(?:=\S+)?\s+)*(?:\./)?(${repoPath('{tools}')}/[\w./-]+\.cjs)\b`,
+	'g'
+);
 
 const manifest = JSON.parse(fs.readFileSync(path.join(pipeline.ROOT, 'package.json'), 'utf8'));
 // The declared packages, so that Lua or fixture text quoted in a script is not

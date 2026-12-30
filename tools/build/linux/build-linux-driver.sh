@@ -334,6 +334,7 @@ REQUIRED_FILES=(
 	"linux/packages/layout/layouts/catalog/common/ergopti/hotstrings/repeatcorrections.toml"
 	"linux/packages/layout/layouts/catalog/common/ergopti/hotstrings/suffixes_a.toml"
 	"linux/install/layout_registry.sh"
+	"linux/_generated/repo_folders.sh"
 	"linux/install/xkb_helpers.sh"
 	"linux/install/native_source_build.sh"
 	# The .rpm wrapper and the standalone launcher admit native_modules/ here.

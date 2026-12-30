@@ -73,6 +73,7 @@ const {
 } = require('../lib/menu/linux-menu-parts.cjs');
 const { checkParentSource } = require('../lib/menu/menu-parent-source-gate.cjs');
 const { appPath } = require('../lib/paths.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 const {
 	delegatedMenuSources,
 	combineMenuVisibility
@@ -3493,16 +3494,16 @@ function publishesIncludedCommands(source, extension, section, declarations, pla
 			'withdraw native include',
 			mutateSource(
 				helper,
-				'#Include ../../common/menu/data/startup_tray_projection.ahk',
-				'; #Include ../../common/menu/data/startup_tray_projection.ahk'
+				`#Include ${up(2)}common/menu/data/startup_tray_projection.ahk`,
+				`; #Include ${up(2)}common/menu/data/startup_tray_projection.ahk`
 			)
 		],
 		[
 			'quoted include decoy',
 			mutateSource(
 				helper,
-				'#Include ../../common/menu/data/startup_tray_projection.ahk',
-				'QuotedInclude := "#Include ../../common/menu/data/startup_tray_projection.ahk"'
+				`#Include ${up(2)}common/menu/data/startup_tray_projection.ahk`,
+				`QuotedInclude := "#Include ${up(2)}common/menu/data/startup_tray_projection.ahk"`
 			)
 		],
 		[
@@ -7808,7 +7809,7 @@ module.exports.receivingParser = luaPublicationParser;
 				'./menu-native-personal-info-binding.cjs',
 				'node:util',
 				// Locates and reads the shared FacadeCapture module the facade proof pins.
-				'node:path',
+				'../paths.cjs',
 				'node:fs'
 			].includes(name),
 			'producer receiving refuses an unreviewed import: ' + name

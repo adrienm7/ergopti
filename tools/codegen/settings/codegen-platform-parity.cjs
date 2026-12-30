@@ -89,7 +89,7 @@ function stateCell(state) {
 	if (state.status === 'unavailable') return `— \`${state.reason_key}\``;
 	const mark = state.status === 'degraded' ? '◐' : '✓';
 	if (!state.owner) return `${mark} **no owner**`;
-	const file = state.owner.replace(/^apps\/ergoptia\//, '');
+	const file = state.owner.replace(new RegExp(String.raw`^${repoPaths.expand('{ergoptia}')}/`), '');
 	const more = state.owner_files > 1 ? ` +${state.owner_files - 1}` : '';
 	const rule = state.owner_rule && state.owner_rule !== 'spelled' ? ' (declared)' : '';
 	return `${mark} [${file}](${linkFrom(OUT_MD, state.owner)})${more}${rule}`;

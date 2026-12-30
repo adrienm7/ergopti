@@ -43,6 +43,7 @@ const fs = require('fs');
 const path = require('path');
 const { data } = require('./lib/app-dirs.cjs');
 const repoPaths = require('../lib/repo-paths.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 
 const ROOT = repoPaths.REPO_ROOT;
 const OWNERS = new Set([
@@ -73,7 +74,7 @@ const OWNERS = new Set([
 	'TODO-tests-windows.md',
 	repoPaths.expand('{tools.test}/test-legacy-folder-names.cjs')
 ]);
-const HISTORY = /^docs\/audits\//;
+const HISTORY = new RegExp(String.raw`^${repoPaths.expand('{docs.audits}')}/`);
 const PLANS = `${repoPaths.rel('docs.plans')}/`;
 // A rename leaves the plans as written, so this gate cannot ask them for the new
 // name: a list of 2026-12-26 that quoted a source kept the rename drill red.
@@ -132,7 +133,7 @@ const FORMER_XDG = [
  * `$XDG_RUNTIME_DIR/<old>`, `"$config_home/<old>/hotstrings"`,
  * `data_home .. "/<old>/apps"`, `root / "config/<old>"`. A folder after any
  * other expression is not judged: the layout tree and the repository share
- * the old names (static/ergopti, {ergoptia}, ../ergopti, the XKB
+ * the old names (static/ and ergopti, {ergoptia}, ../ergopti, the XKB
  * extension root), so only a base that names application data is an old
  * application folder.
  */
@@ -311,7 +312,7 @@ for (const allowed of [
 	'LIB_DIR="${PREFIX}/lib/ergopti"',
 	'local pack = "/ext/ergopti/hotstrings/rolls.toml"',
 	'cp -r "${SRC}/x" "${E2E_HOME}/ergopti/"',
-	'"../../ergopti/linux/xkb_generation/data"',
+	`"${up(2)}ergopti/linux/xkb_generation/data"`,
 	'FORMER_LAUNCHER=/usr/bin/ergopti',
 	'lock = dir .. "/ergopti.lock"',
 	'"$dir/ergopti-boot-ready"',

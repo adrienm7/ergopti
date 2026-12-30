@@ -95,7 +95,13 @@ test('a dry run prints the plan and writes nothing', (t) => {
 	assert.deepEqual(repo.snapshot(), before);
 	assert.deepEqual(repo.status(), []);
 	const bare = repo.run(SCRIPT, [...MOVE, '--no-gen']);
-	assert.match(bare.stdout, /^Then: node tools\/test\/test-repo-path-literals\.cjs$/m);
+	assert.match(
+		bare.stdout,
+		new RegExp(
+			String.raw`^Then: node ${repoPaths.expand('{tools.test}')}/test-repo-path-literals\.cjs$`,
+			'm'
+		)
+	);
 });
 
 test('a long list of rewritten files is cut after forty', (t) => {

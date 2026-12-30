@@ -36,7 +36,7 @@
 
 'use strict';
 
-const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
+const { REPO_ROOT: ROOT, abs: repoAbs, expand: repoPath } = require('#paths');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -52,13 +52,11 @@ const PROBE = 'scaffold-probe-driver';
 const TARGET = path.join(ROOT, TREES_REL, PROBE);
 
 // Places a mis-rooted run has been observed to write to, checked and cleaned
-// after every run. {tools}/static/drivers/ is where the tool actually put its
-// output while REPO_ROOT resolved to {tools}/.
-const STRAY_LOCATIONS = [
-	repoAbs('tools', 'static', 'drivers', PROBE),
-	path.join(ROOT, 'static', 'drivers', PROBE)
-];
-const STRAY_PARENTS = [repoAbs('tools', 'static', 'drivers'), repoAbs('tools', 'static')];
+// after every run: the old drivers folder, below {tools} (where the tool actually
+// put its output while REPO_ROOT resolved to {tools}/) and below the root.
+const STRAY = ['static', 'drivers'];
+const STRAY_LOCATIONS = [repoAbs('tools', ...STRAY, PROBE), path.join(ROOT, ...STRAY, PROBE)];
+const STRAY_PARENTS = [repoAbs('tools', ...STRAY), repoAbs('tools', STRAY[0])];
 
 const errors = [];
 
@@ -159,7 +157,7 @@ if (errors.length === 0) {
 		for (const stray of STRAY_LOCATIONS) {
 			if (fs.existsSync(stray)) {
 				errors.push(
-					`the scaffold wrote outside apps/ergoptia/ — found ${path.relative(ROOT, stray)}. ` +
+					`the scaffold wrote outside ${repoPath('{ergoptia}')}/ — found ${path.relative(ROOT, stray)}. ` +
 						'That is what a wrong REPO_ROOT looks like from the outside.'
 				);
 				fs.rmSync(stray, { recursive: true, force: true });

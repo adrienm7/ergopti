@@ -359,7 +359,7 @@ check('the Lua module looks where the package and the source tree put the instal
 });
 
 check('the build ships the registry folder where the Lua module looks for it', () => {
-	const folder = LAYOUT_DEFAULTS.registry.folder;
+	const folder = repoPaths.rel(LAYOUT_DEFAULTS.registry.folder_id);
 	assert.ok(
 		new RegExp(
 			`copy_tree\\s+"\\$\\{REPO_ROOT\\}/${folder}/"\\s+"\\$\\{BUILD_DIR\\}/linux/${folder}/"`

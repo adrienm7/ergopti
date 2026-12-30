@@ -1244,10 +1244,7 @@ try {
 	});
 	control('the frozen step keeps missing evidence, command and capture statuses', () => {
 		const workflow = require('yaml').parse(
-			fs.readFileSync(
-				repoPaths.abs('tools.test', 'fixtures/native_http_clock_workflow.yml'),
-				'utf8'
-			)
+			readSpelled(repoPaths.abs('tools.test', 'fixtures/native_http_clock_workflow.yml'))
 		);
 		const steps = workflow.jobs['managed-ollama-native'].steps;
 		const selected = steps.filter(

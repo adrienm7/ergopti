@@ -262,11 +262,14 @@ refused(
 // 3. One source per product.
 refused(
 	[OWNER, { dir: 'apps/beta', text: file([entry({ product: PRODUCT })]) }],
-	/also held by apps\/beta|also held by packages\/features\/alpha/u
+	new RegExp(
+		String.raw`also held by apps/beta|also held by ${repoPaths.expand('{packages}')}/features/alpha`,
+		'u'
+	)
 );
 refused(
 	[OWNER, { dir: 'apps/beta', text: file([entry({ product_ref: '{packages}/features/gamma' })]) }],
-	/is wrong; packages\/features\/alpha owns it/u
+	new RegExp(String.raw`is wrong; ${repoPaths.expand('{packages}')}/features/alpha owns it`, 'u')
 );
 refused(
 	[{ dir: 'apps/beta', text: file([entry({ product_ref: '{packages}/features/gamma' })]) }],

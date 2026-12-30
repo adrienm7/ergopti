@@ -13,7 +13,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 MODULE_PATH = Path(
     os.environ.get("WP5_ARTIFACT_MODULE", Path(__file__).parents[1] / "remap_runtime_artifact.py")
@@ -502,7 +502,7 @@ class ActualBuilderCustodyControls(unittest.TestCase):
             rel("tools.build", "remap-runtime/virtual-device/remap_runtime_vhd_transport.py"),
             rel("tools", "diagnostics/hs274/session/hs274_native_build.py"),
         ):
-            source = MODULE_PATH.resolve().parents[4] / relative
+            source = repo_root() / relative
             destination = self.repository / relative
             destination.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, destination)

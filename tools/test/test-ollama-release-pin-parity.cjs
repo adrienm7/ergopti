@@ -258,7 +258,9 @@ check('a CI job checks the pins against the downloaded archives (oll-14)', () =>
 	assert.match(workflow, /Object\.values\(require\('\.\/\$catalogue'\)\.assets\)/);
 	assert.match(
 		workflow,
-		/node tools\/build\/macos\/managed-ollama\/pin-ollama-release\.cjs --archives "\$ERGOPTI_OLLAMA_ARCHIVES" --check\n/
+		new RegExp(
+			String.raw`node ${repoPaths.expand('{tools.build}')}/macos/managed-ollama/pin-ollama-release\.cjs --archives "\$ERGOPTI_OLLAMA_ARCHIVES" --check\n`
+		)
 	);
 	assert.doesNotMatch(workflow, /continue-on-error|\|\| true|--write/);
 });

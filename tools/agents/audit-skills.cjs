@@ -59,13 +59,13 @@ const ALLOWED_FRONT_MATTER_KEYS = new Set([
 // Top-level folders whose quoted paths are checked from the repository root.
 const ROOT_PREFIXES = [
 	'apps/',
-	'packages/',
-	'tools/',
-	'docs/',
+	repoPaths.expand('{packages}/'),
+	repoPaths.expand('{tools}/'),
+	repoPaths.expand('{docs}/'),
 	'manifest/',
-	'.github/',
+	repoPaths.expand('{github}/'),
 	'.husky/',
-	'.agents/'
+	repoPaths.expand('{agents}/')
 ];
 // Driver-relative paths (`tests/run.lua`) resolve against one driver root.
 const OS_ROOTS = ['ergoptia.windows', 'ergoptia.macos', 'ergoptia.linux'].map((id) =>

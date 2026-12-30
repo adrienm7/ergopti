@@ -9,6 +9,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
+const { readSpelled } = require('./lib/spelled-paths.cjs');
 const Full = require('./ci-full-default.cjs');
 const Raw = require('./ci-pipeline.cjs');
 const macRole = require('./fixtures/macos-stage-source.cjs');
@@ -91,10 +92,7 @@ function receiveClockWorkflow(files) {
 	const actual = files.find((entry) => entry.rel === MAC);
 	assert.ok(actual, 'Actual macOS workflow source must be present.');
 	const expected = YAML.parse(
-		fs.readFileSync(
-			`${Raw.ROOT}/${repoPath('{tools.test}')}/fixtures/native_http_clock_workflow.yml`,
-			'utf8'
-		)
+		readSpelled(`${Raw.ROOT}/${repoPath('{tools.test}')}/fixtures/native_http_clock_workflow.yml`)
 	);
 	assertNativeHTTPClockWorkflow(YAML.parse(actual.text), expected);
 }

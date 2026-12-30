@@ -142,9 +142,11 @@ refusedFiles(
 	{ [`${PACKAGES}/a`]: text([own('one'), own('two'), own('one'), own('two'), own('one')]) },
 	`${at}competitor « one » is listed twice`,
 	`${at}competitor « two » is listed twice`,
-	/one product facts are also held by packages\/a; .*product_ref: "packages\/a"/,
-	/two product facts are also held by packages\/a/,
-	/one product facts are also held by packages\/a/
+	new RegExp(
+		String.raw`one product facts are also held by ${repoPaths.expand('{packages}')}/a; .*product_ref: "${repoPaths.expand('{packages}')}/a"`
+	),
+	new RegExp(String.raw`two product facts are also held by ${repoPaths.expand('{packages}')}/a`),
+	new RegExp(String.raw`one product facts are also held by ${repoPaths.expand('{packages}')}/a`)
 );
 refusedFiles(
 	{

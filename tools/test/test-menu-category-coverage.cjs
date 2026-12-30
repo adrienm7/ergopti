@@ -53,6 +53,7 @@ const {
 
 const { publicationReaders } = require('../lib/menu/menu-publication-readers.cjs');
 const { scriptTokens } = require('../lib/drivers/script-source.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 
 const {
 	validateChildTemplates,
@@ -1308,16 +1309,16 @@ const canonicalCaption = (key) => (Object.hasOwn(english, key) ? english[key] : 
 			'withdraw native include',
 			mutateSource(
 				helper,
-				'#Include ../../common/menu/data/startup_tray_projection.ahk',
-				'; #Include ../../common/menu/data/startup_tray_projection.ahk'
+				`#Include ${up(2)}common/menu/data/startup_tray_projection.ahk`,
+				`; #Include ${up(2)}common/menu/data/startup_tray_projection.ahk`
 			)
 		],
 		[
 			'quoted include decoy',
 			mutateSource(
 				helper,
-				'#Include ../../common/menu/data/startup_tray_projection.ahk',
-				'QuotedInclude := "#Include ../../common/menu/data/startup_tray_projection.ahk"'
+				`#Include ${up(2)}common/menu/data/startup_tray_projection.ahk`,
+				`QuotedInclude := "#Include ${up(2)}common/menu/data/startup_tray_projection.ahk"`
 			)
 		],
 		[

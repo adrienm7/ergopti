@@ -54,7 +54,7 @@
 		}
 	],
 	"never_bundled": {
-		"reason": "Libraries and data that load into, or must match, the recipient's GLib and GTK inside the daemon. GIO_MODULE_DIR pointed the recipient's GLib at the bundled modules, and on Arch (GLib 2.86) the Ubuntu 22.04 libdconfsettings.so crashed luajit (SEGV_MAPERR) before any window opened. The image uses the recipient's GIO modules (glib-networking, dconf, libproxy) and schemas (gsettings-desktop-schemas) instead. tools/build/linux/check-elf-needed-closure.cjs and stage-linux-network-runtime.py refuse a tree that carries one, and any library of a group above.",
+		"reason": "Libraries and data that load into, or must match, the recipient's GLib and GTK inside the daemon. GIO_MODULE_DIR pointed the recipient's GLib at the bundled modules, and on Arch (GLib 2.86) the Ubuntu 22.04 libdconfsettings.so crashed luajit (SEGV_MAPERR) before any window opened. The image uses the recipient's GIO modules (glib-networking, dconf, libproxy) and schemas (gsettings-desktop-schemas) instead. {tools.build}/linux/check-elf-needed-closure.cjs and stage-linux-network-runtime.py refuse a tree that carries one, and any library of a group above.",
 		"directories": ["lib/gio", "share/glib-2.0"],
 		"file_patterns": [
 			"^giomodule\\.cache$",

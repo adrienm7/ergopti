@@ -322,7 +322,9 @@ check('a job key set twice throws', () => {
 check('a missing, empty or job-less called workflow throws', () => {
 	refuses(
 		() => fixture({ [BOX]: null }).files(),
-		/ci-box\.yml \(called from \.github\/workflows\/ci\.yml\) does not exist/
+		new RegExp(
+			String.raw`ci-box\.yml \(called from ${repoPath('{github.workflows}')}/ci\.yml\) does not exist`
+		)
 	);
 	refuses(() => fixture({ [BOX]: '\n' }).files(), /ci-box\.yml \(called from .*\) is empty/);
 	refuses(

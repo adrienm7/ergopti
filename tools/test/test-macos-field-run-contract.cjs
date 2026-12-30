@@ -823,10 +823,10 @@ runChecks(
 		// removes an unfinished install's leftovers before it installs.
 		check('an --installed run resets an unfinished owned runtime install before installing', () => {
 			const reset = collector.indexOf(
-				'bash "${REPO_ROOT}/tools/dev/run-app/reset-macos-owned-runtime.sh"'
+				`bash "\${REPO_ROOT}/${repoPaths.expand('{tools}/dev/run-app/reset-macos-owned-runtime.sh')}"`
 			);
 			const install = collector.indexOf(
-				'bash "${REPO_ROOT}/tools/dev/run-app/install-macos-dev-prerelease.sh"'
+				`bash "\${REPO_ROOT}/${repoPaths.expand('{tools}/dev/run-app/install-macos-dev-prerelease.sh')}"`
 			);
 			assert(reset > 0 && reset < install, 'the reset runs before the install');
 			assert(
@@ -834,7 +834,10 @@ runChecks(
 				'only for --installed'
 			);
 			const todo = readSpelled(path.join(ROOT, 'TODO-tests-macos.md'));
-			assert.doesNotMatch(todo, /Run\s+`tools\/dev\/run-app\/reset-macos-owned-runtime\.sh` first/);
+			assert.doesNotMatch(
+				todo,
+				new RegExp(String.raw`Run\s+\x60tools/dev/run-app/reset-macos-owned-runtime\.sh\x60 first`)
+			);
 		});
 
 		check('the collector runs the shell checklist steps from their own file', () => {
@@ -850,7 +853,9 @@ runChecks(
 			const checks = readSpelled(path.join(ROOT, SHELL_CHECKS));
 			assert.match(
 				checks,
-				/PRIVACY_PANES_SPEC="apps\/ergoptia\/src\/macos\/onboarding\/privacy_panes\.json"/
+				new RegExp(
+					String.raw`PRIVACY_PANES_SPEC="${repoPaths.expand('{ergoptia.macos}')}/onboarding/privacy_panes\.json"`
+				)
 			);
 			// System Settings is quit only when the run opened it
 			assert.match(

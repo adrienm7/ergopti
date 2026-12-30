@@ -22,7 +22,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-const { REPO_ROOT: root, rel, abs: repoAbs } = require('#paths');
+const { REPO_ROOT: root, rel, abs: repoAbs, expand: repoPath } = require('#paths');
 const Signing = require('../ci/release/windows-stable-signing.cjs');
 const { app } = require('../lib/product/identifiers.cjs');
 const { readSpelled } = require('./lib/spelled-paths.cjs');
@@ -314,7 +314,12 @@ check('no test needs the exception file to exist', () => {
 				/POLICY === null \|\| !$/,
 				name + ' reads a property of POLICY without a null check'
 			);
-		for (const match of text.matchAll(/'\.github\/ci\/stable_windows_signing_exception\.json'/g)) {
+		for (const match of text.matchAll(
+			new RegExp(
+				String.raw`'${repoPath('{github}')}/ci/stable_windows_signing_exception\.json'`,
+				'g'
+			)
+		)) {
 			const before = text.slice(Math.max(0, match.index - 200), match.index);
 			const after = text.slice(match.index, match.index + 200);
 			assert.ok(

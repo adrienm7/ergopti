@@ -178,7 +178,9 @@ function run() {
 	// moves that ratchet with the step, named in the commit like the bounds.
 	assert.match(
 		source,
-		/'tools\/test\/test-driver-tree-parity\.cjs', '--update-baseline', '--allow-rise'/
+		new RegExp(
+			String.raw`'${repoPath('{tools.test}')}/test-driver-tree-parity\.cjs', '--update-baseline', '--allow-rise'`
+		)
 	);
 	const parityRefusal = spawnSync(
 		process.execPath,
@@ -191,7 +193,9 @@ function run() {
 	// baseline with the step too, and the gate allows it only under the runner.
 	assert.match(
 		source,
-		/'tools\/test\/test-shared-literal-inventory\.cjs',\s*'--update-baseline',\s*'--allow-rise'/
+		new RegExp(
+			String.raw`'${repoPath('{tools.test}')}/test-shared-literal-inventory\.cjs',\s*'--update-baseline',\s*'--allow-rise'`
+		)
 	);
 	const inventoryGate = readSpelled(path.join(__dirname, 'test-shared-literal-inventory.cjs'));
 	assert.match(inventoryGate, /process\.env\.ERGOPTI_STRUCTURE_PHASE === '2'/);

@@ -160,7 +160,7 @@ LayoutRegistry_IsValidId(Id) {
  * @returns {string}
  */
 LayoutRegistry_RawUrl(RelativePath) {
-	return LayoutRegistry_RawUrlIn(LayoutRegistry_Settings()["folder"], RelativePath)
+	return LayoutRegistry_RawUrlIn(RepoPaths.Ids[LayoutRegistry_Settings()["folder_id"]], RelativePath)
 }
 
 /**
@@ -208,7 +208,7 @@ LayoutRegistry_ComposerDir(ConfigDir) {
  */
 LayoutRegistry_BundledDir() {
 	global _StaticDir
-	return _StaticDir . "\..\" . StrReplace(LayoutRegistry_Settings()["folder"], "/", "\") . "\"
+	return _StaticDir . "\..\" . StrReplace(RepoPaths.Ids[LayoutRegistry_Settings()["folder_id"]], "/", "\") . "\"
 }
 
 

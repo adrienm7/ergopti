@@ -341,7 +341,7 @@ def main():
         # all inputs. Ambiguous cancellation leaves these paths intact.
         with nullcontext(tempfile.mkdtemp(prefix="release-route-receiving-", dir=case_root)) as tmp:
             root = Path(tmp)
-            tools = root / "tools"
+            tools = Path(tmp) / "tools"
             tools.mkdir()
             running = root / "Running.app"
             launcher = running / "Contents" / "MacOS" / "Ergoptia"

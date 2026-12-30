@@ -79,9 +79,9 @@ function publicationHook(script) {
 	);
 	return Boolean(
 		block &&
-			/python3 tools\/build\/macos\/managed-ollama\/verify-macos-managed-ollama-publication\.py \\\n\s+--assets release-assets --tag "\$TAG" \\\n\s+--version "\$\{TAG#v\}" --channel "\$CHANNEL"/.test(
-				block[1]
-			)
+			new RegExp(
+				String.raw`python3 ${repoPath('{tools.build}')}/macos/managed-ollama/verify-macos-managed-ollama-publication\.py \\\n\s+--assets release-assets --tag "\$TAG" \\\n\s+--version "\$\{TAG#v\}" --channel "\$CHANNEL"`
+			).test(block[1])
 	);
 }
 assert.equal(

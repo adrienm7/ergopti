@@ -44,6 +44,8 @@ const OUTPUTS = {
 	lua_root: path.posix.join(path.posix.dirname(paths.MANIFEST_REL), '_generated', 'paths.lua'),
 	shell_root: path.posix.join(path.posix.dirname(paths.MANIFEST_REL), '_generated', 'paths.env'),
 	ahk: paths.rel('ergoptia.windows', '_generated', 'repo_paths.ahk'),
+	// What the installed Linux driver's own shell scripts name: it ships no paths.env.
+	shell_linux: paths.rel('ergoptia.linux', '_generated', 'repo_folders.sh'),
 	docs: paths.rel('docs.tooling', 'repo-paths.md')
 };
 
@@ -159,6 +161,18 @@ function renderShell(ids, names, rel = OUTPUTS.shell) {
 	return `${lines.join('\n')}\n`;
 }
 
+function renderLinuxFolders(ids) {
+	return `# linux/_generated/repo_folders.sh
+# AUTO-GENERATED from ${paths.MANIFEST_REL}.
+# DO NOT EDIT BY HAND — ${REFRESH}
+# shellcheck shell=bash
+
+# The layout registry's folder, below a checkout's root and below the root of
+# an installed driver alike (install/layout_registry.sh).
+LAYOUT_REGISTRY_FOLDER=${quote(ids['layouts.registry'])}
+`;
+}
+
 function renderLua(header, ids, names) {
 	const rows = (table) =>
 		Object.entries(table)
@@ -268,6 +282,7 @@ function main() {
 	const names = productFields();
 	writeIfChanged(OUTPUTS.python, renderPython(ids, names));
 	writeIfChanged(OUTPUTS.shell, renderShell(ids, names));
+	writeIfChanged(OUTPUTS.shell_linux, renderLinuxFolders(ids));
 	writeIfChanged(OUTPUTS.shell_root, renderShell(ids, names, OUTPUTS.shell_root));
 	const inShared = path.posix.join(path.posix.basename(LUA_SHARED), ...LUA_IN_SHARED);
 	writeIfChanged(OUTPUTS.lua, renderLua(inShared, ids, names));

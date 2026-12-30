@@ -418,12 +418,12 @@ check(
 check(
 	testStep.includes('swift_pipeline_status=("${PIPESTATUS[@]}")') &&
 		/set \+e\s*\n\s*script -q/.test(testStep) &&
-		/swift_pipeline_status=\([^\n]+\)\s*\n\s*node tools\/diagnostics\/macos\/xctest\/swift_xctest_evidence\.cjs/.test(
-			testStep
-		) &&
-		/xctest_evidence_status=\$\?\s*\n\s*node tools\/diagnostics\/macos\/xctest\/owned_program_xctest_notice\.cjs "\$RUNNER_TEMP\/swift-launcher-evidence\/verdict\.json" "\$xctest_log" "\$\(git rev-parse HEAD\)"\s*\n\s*owned_program_evidence_status=\$\?\s*\n\s*node tools\/diagnostics\/macos\/xctest\/tis_evidence_transport\.cjs[^\n]+\n\s*tis_evidence_status=\$\?\s*\n\s*set -e/.test(
-			testStep
-		) &&
+		new RegExp(
+			String.raw`swift_pipeline_status=\([^\n]+\)\s*\n\s*node ${repoPaths.expand('{tools}')}/diagnostics/macos/xctest/swift_xctest_evidence\.cjs`
+		).test(testStep) &&
+		new RegExp(
+			String.raw`xctest_evidence_status=\$\?\s*\n\s*node ${repoPaths.expand('{tools}')}/diagnostics/macos/xctest/owned_program_xctest_notice\.cjs "\$RUNNER_TEMP/swift-launcher-evidence/verdict\.json" "\$xctest_log" "\$\(git rev-parse HEAD\)"\s*\n\s*owned_program_evidence_status=\$\?\s*\n\s*node ${repoPaths.expand('{tools}')}/diagnostics/macos/xctest/tis_evidence_transport\.cjs[^\n]+\n\s*tis_evidence_status=\$\?\s*\n\s*set -e`
+		).test(testStep) &&
 		testStep.includes(
 			'if [ "$xctest_evidence_status" -ne 0 ]; then exit "$xctest_evidence_status"; fi'
 		) &&
@@ -1026,8 +1026,10 @@ check(
 	),
 	'the installed-app judge scenario must come from the complete adjacent Build metadata'
 );
-const JUDGE_RUN =
-	/^ {12}python3 tools\/diagnostics\/macos\/launch\/macos_launch_gate\.py \/Applications\/Ergoptia\.app \\\n {16}"\$output" "\$scenario" --seed-tag "\$SEED_TAG"\n/m;
+const JUDGE_RUN = new RegExp(
+	String.raw`^ {12}python3 ${repoPaths.expand('{tools}')}/diagnostics/macos/launch/macos_launch_gate\.py /Applications/Ergoptia\.app \\\n {16}"\$output" "\$scenario" --seed-tag "\$SEED_TAG"\n`,
+	'm'
+);
 const LOT_SCENARIOS = /^ {10}read -r -a scenarios <<< "\$\{MACOS_STAGE_SCENARIO\/\/__\/ \}"$/m;
 check(
 	JUDGE_RUN.test(judge) && LOT_SCENARIOS.test(judge),

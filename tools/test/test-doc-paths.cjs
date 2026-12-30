@@ -12,12 +12,12 @@
  * contributor following that README lands in a dead path and the suite is silent.
  *
  * ROOT CAUSE ENCODED:
- * Markdown docs under apps/ergoptia/ must never instruct a path into the
+ * Markdown docs under {ergoptia}/ must never instruct a path into the
  * pre-reorg driver layout (drivers/hammerspoon, drivers/autohotkey, drivers/linux).
  * This guard scans only *.md (so the deliberate dead-path *guards* in .ahk/.lua
  * test sources — which assert the old path never returns — are not flagged) and
  * fails with file:line if any dead driver path reappears in a doc. It is scoped
- * to apps/ergoptia/ so the historical record in {docs.memory} and
+ * to {ergoptia}/ so the historical record in {docs.memory} and
  * the archived audits are untouched.
  * ==============================================================================
  */

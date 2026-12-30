@@ -540,7 +540,9 @@ assert.ok(
 	'every package is made from the bundle after its native backend is rebuilt'
 );
 assert.ok(
-	!/\n\s+bash tools\/build\/linux\/appimage\/build-linux-appimage\.sh\n/.test(packageJob),
+	!new RegExp(
+		String.raw`\n\s+bash ${repoPaths.expand('{tools.build}')}/linux/appimage/build-linux-appimage\.sh\n`
+	).test(packageJob),
 	'the AppImage is never built on the runner itself'
 );
 const installJob = workflow.slice(workflow.indexOf('\n  install-linux:\n'));

@@ -15,6 +15,7 @@
  * 2. The walk to the repository is for tests and tools only. Swift compiles it
  *    in debug builds, and the Java and Go files belong to no shipped program.
  * 3. Two ids that would take one name stop the generator.
+ * 4. A static include or import goes through a generated file beside its source.
  *
  * USAGE:  node <this file>
  * ==============================================================================
@@ -49,7 +50,27 @@ const TARGETS = [
 		file: paths.rel('ergoptia.android', 'tests/unit/RepoPaths.java'),
 		owner: 'keyboard'
 	},
-	{ language: 'go', file: paths.rel('tools', 'mutation/go/repo_paths.go'), owner: 'main' }
+	{ language: 'go', file: paths.rel('tools', 'mutation/go/repo_paths.go'), owner: 'main' },
+	// An include or an import is resolved before any program runs, so its path cannot
+	// be read from a table: the source names a file beside it, which leads to the other.
+	{
+		language: 'cpp_link',
+		file: paths.rel(
+			'ergoptia.macos',
+			'launcher/Sources/CPOSIXCompatibility/_generated/InstalledUserConfiguration.hpp'
+		),
+		target: paths.rel('tools.build', 'remap-runtime/publisher/InstalledUserConfiguration.hpp')
+	},
+	{
+		language: 'ahk_link',
+		file: paths.rel('tools.test', 'screen-reader/_generated/accessibility.ahk'),
+		target: paths.rel('ergoptia.windows', 'platform/system/accessibility.ahk')
+	},
+	{
+		language: 'js_link',
+		file: paths.rel('video', 'src/common/_generated/driverWindowHost.js'),
+		target: paths.rel('site.lib', 'js/driverWindowHost.js')
+	}
 ];
 
 /** The lines every generated file opens with. */
@@ -191,7 +212,28 @@ func repositoryRoot(start string) (string, error) {
 `;
 }
 
-const RENDERERS = { swift: renderSwift, java: renderJava, go: renderGo };
+/** The path from a generated file to the file it leads to. */
+const between = ({ file, target }) => path.posix.relative(path.posix.dirname(file), target);
+
+/** Each way to lead from one source to another, in the language of the pair. */
+const LINKS = {
+	cpp_link: (link) => `${banner(link.file).join('\n')}\n#include "${between(link)}"\n`,
+	js_link: (link) => `${banner(link.file).join('\n')}\n\nexport * from '${between(link)}';\n`,
+	ahk_link: (link) =>
+		`\uFEFF${banner(link.file).join('\n').replaceAll('// ', '; ')}\n\n#Include ${between(link)}\n`
+};
+
+/** The text of a link; the ids are the ones its two ends were read with. */
+const renderLink = (ids, link) => LINKS[link.language](link);
+
+const RENDERERS = {
+	swift: renderSwift,
+	java: renderJava,
+	go: renderGo,
+	cpp_link: renderLink,
+	ahk_link: renderLink,
+	js_link: renderLink
+};
 
 /**
  * The text of one target.
@@ -206,6 +248,7 @@ function main() {
 		const file = path.join(paths.REPO_ROOT, target.file);
 		const text = render(target);
 		if (fs.existsSync(file) && fs.readFileSync(file, 'utf8') === text) continue;
+		fs.mkdirSync(path.dirname(file), { recursive: true });
 		fs.writeFileSync(file, text, 'utf8');
 		console.log(`wrote ${target.file}`);
 	}

@@ -47,14 +47,14 @@ as_user() {
 install_from() { # tree log
 	rm -rf "${PHYS_HOME}/ergopti"
 	# shellcheck source=/dev/null
-	. "$1/tools/lib/_generated/paths.env" # move-folder: history
+	. "$1/manifest/_generated/paths.env"
 	# The folder that holds the driver, the shared tree and the extensions side by side.
 	TREES="${P_ERGOPTIA_LINUX%/*}"
-	mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build/linux"
+	mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/${P_TOOLS_BUILD}/linux"
 	cp -r "$1/${TREES}" "${PHYS_HOME}/ergopti/${TREES%/*}/"
 	cp -r "$1/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 	cp "$1/package.json" "${PHYS_HOME}/ergopti/"
-	cp "$1/${P_TOOLS_BUILD}/linux/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/linux/"
+	cp "$1/${P_TOOLS_BUILD}/linux/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/${P_TOOLS_BUILD}/linux/"
 	# The builder reads the generated folder names beside its own folder.
 	mkdir -p "${PHYS_HOME}/ergopti/${P_TOOLS_LIB}/_generated"
 	cp "$1/${P_TOOLS_LIB}/_generated/paths.env" "${PHYS_HOME}/ergopti/${P_TOOLS_LIB}/_generated/"

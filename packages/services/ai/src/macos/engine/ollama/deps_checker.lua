@@ -41,6 +41,7 @@ local PythonInterpreter = require("ai.adapters.python_interpreter")
 local ExitSignal = require("ai.engine.bootstrap.exit_signal")
 local DevSource = require("core.lifecycle.engine.dev_source")
 local InstallErrorMessages = require("ai.engine.ollama.install_error_messages")
+local RepoPaths = require("core.text.engine.repo_paths")
 
 local LOG = "ollama_deps"
 
@@ -594,7 +595,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 		return settle_preflight_failure("Project root introuvable.")
 	end
 
-	local script_path = project_root .. "/apps/ergoptia/src/macos/ai/engine/"
+	local script_path = project_root .. "/" .. RepoPaths.ids["ergoptia.macos"] .. "/ai/engine/"
 		.. (native_choice and "ensure-ollama-native-deps.sh" or "ensure-ollama-deps.sh")
 	if not hs.fs.attributes(script_path, "mode") then
 		Logger.error(LOG, "The ensure-ollama-deps.sh script is absent at %s — bootstrap aborted.", script_path)
@@ -671,7 +672,7 @@ function M.check_and_install_deps(on_complete, replay_token, native_choice)
 	elseif not python_bin then
 		local NativePty = require("ai.adapters.native_bootstrap_pty")
 		local environment = {
-			{ "PROJECT_ROOT", project_root .. "/apps/ergoptia/src/macos" },
+			{ "PROJECT_ROOT", project_root .. "/" .. RepoPaths.ids["ergoptia.macos"] },
 			{ "ERGOPTI_NATIVE_ARCH", PythonInterpreter.native_arch() or "" },
 			{ "ERGOPTI_NATIVE_PYTHONS", table.concat(PythonInterpreter.native_candidates(), ":") },
 			{ "ERGOPTI_BOOTSTRAP_OLLAMA_RESOLVED_BIN", resolved_bin },

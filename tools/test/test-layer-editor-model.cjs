@@ -338,15 +338,7 @@ if (!fs.existsSync(FIXTURE_TOML) || !fs.existsSync(FIXTURE_EXPECTED)) {
 // =================================================================
 // =================================================================
 
-const LOCALES_DIR = path.join(
-	path.dirname(FIXTURE_DIR),
-	'..',
-	'..',
-	'core',
-	'i18n',
-	'data',
-	'locales'
-);
+const LOCALES_DIR = shared('core', 'i18n', 'data', 'locales');
 const locales = fs
 	.readdirSync(LOCALES_DIR)
 	.filter((f) => f.endsWith('.json'))

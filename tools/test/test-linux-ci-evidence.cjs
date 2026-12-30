@@ -1611,7 +1611,10 @@ assert.strictEqual(
 	LINUX_BOX,
 	`linux-ok must live in ${LINUX_BOX}, found in ${GATE.file}`
 );
-assert.match(GATE.body, /node tools\/test\/linux-ci-evidence\.cjs verify/);
+assert.match(
+	GATE.body,
+	new RegExp(String.raw`node ${repoPaths.expand('{tools.test}')}/linux-ci-evidence\.cjs verify`)
+);
 assert.match(GATE.body, /pattern:\s*linux-ci-evidence-\*/);
 assert.match(GATE.body, /NEEDS:\s*\$\{\{\s*toJSON\(needs\)\s*\}\}/);
 assert.strictEqual(
@@ -1626,7 +1629,9 @@ assert.match(
 	pipeline
 		.runOf(pipeline.step(GATE.body, 'Assert all mandatory subjects ran and passed'))
 		.join('\n'),
-	/NEEDS="\$\(node tools\/ci\/verdicts\/ci-stage-status\.cjs complete linux\)"/
+	new RegExp(
+		String.raw`NEEDS="\$\(node ${repoPaths.expand('{tools.ci}')}/verdicts/ci-stage-status\.cjs complete linux\)"`
+	)
 );
 assert.deepStrictEqual(
 	Object.keys(MANIFEST.jobs).sort(),
@@ -2147,8 +2152,9 @@ assert.match(
 	/^cp "\$\{SRC\}\/tools\/build\/linux\/build-linux-native-output\.sh" "\$\{E2E_HOME\}\/ergopti\/tools\/build\/linux\/"$/m
 );
 assert.ok(
-	firstInstallFixture.indexOf('cp "${SRC}/tools/build/linux/build-linux-native-output.sh"') <
-		firstInstallFixture.indexOf('section "Installer"')
+	firstInstallFixture.indexOf(
+		`cp "\${SRC}/${repoPaths.expand('{tools.build}/linux/build-linux-native-output.sh')}"`
+	) < firstInstallFixture.indexOf('section "Installer"')
 );
 // A checkout install stages the XKB helpers from the checkout folder named by
 // install/xkb_helpers.sh and fails without them; the first-install harness
@@ -2286,7 +2292,10 @@ function assertUpdaterAuthentication(step) {
 	assert.strictEqual(pipeline.stepField(step, 'if'), UPDATER_IF);
 	assert.match(
 		step,
-		/^ {8}run: bash apps\/ergoptia\/src\/linux\/tests\/hardware\/updater\/run_updater_live\.sh$/m
+		new RegExp(
+			String.raw`^ {8}run: bash ${repoPaths.expand('{ergoptia.linux}')}/tests/hardware/updater/run_updater_live\.sh$`,
+			'm'
+		)
 	);
 }
 assertUpdaterAuthentication(updaterStep);

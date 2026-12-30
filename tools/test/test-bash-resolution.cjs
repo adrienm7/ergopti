@@ -233,7 +233,9 @@ function code(file) {
 
 const BASH_EXE = /bash\.exe/;
 const PY_WHICH_BASH = /\bwhich\s*\(\s*(['"])bash\1/;
-const JS_CONSUMER = /require\(\s*['"][./]*(?:lib|tools\/lib)\/host\/git-bash\.cjs['"]\s*\)/;
+const JS_CONSUMER = new RegExp(
+	String.raw`require\(\s*['"][./]*(?:lib|${repoPath('{tools.lib}')})/host/git-bash\.cjs['"]\s*\)`
+);
 const PY_CONSUMER = /\bbash_executable\s*\(\s*\)/;
 
 let jsConsumers = 0;

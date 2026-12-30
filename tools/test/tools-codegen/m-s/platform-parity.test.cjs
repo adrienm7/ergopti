@@ -119,7 +119,9 @@ test('the table is introduced as generated, with how to regenerate and read it',
 	const intro = head.slice(4).join('\n');
 	assert.match(
 		intro,
-		/Regenerate with `node tools\/codegen\/settings\/codegen-platform-parity\.cjs`/
+		new RegExp(
+			String.raw`Regenerate with \x60node ${repoPath('{tools.codegen}')}/settings/codegen-platform-parity\.cjs\x60`
+		)
 	);
 	assert.match(intro, /^- ✓ \*\*supported\*\*/m);
 	assert.match(intro, /^- ◐ \*\*degraded\*\*/m);

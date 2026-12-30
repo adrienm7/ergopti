@@ -263,7 +263,7 @@ cat > "$APPDIR/usr/bin/ergoptia" << 'WRAPPER_EOF'
 set -euo pipefail
 SELF="$(readlink -f "$0")"
 BIN_DIR="${SELF%/*}"
-exec "$BIN_DIR/../../AppRun" "$@"
+exec "${BIN_DIR%/usr/bin}/AppRun" "$@"
 WRAPPER_EOF
 chmod 755 "$APPDIR/usr/bin/ergoptia"
 echo "  Launcher: usr/bin/ergoptia"

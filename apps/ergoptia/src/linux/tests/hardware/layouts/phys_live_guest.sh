@@ -63,7 +63,10 @@ need systemctl
 need loginctl
 need apt-get
 [ -c /dev/uinput ] || environment "/dev/uinput is absent (modprobe uinput)"
-[ -f "${SRC}/apps/ergoptia/src/linux/install.sh" ] || environment "no checkout subset at ${SRC}"
+[ -f "${SRC}/manifest/_generated/paths.env" ] || environment "no checkout subset at ${SRC}"
+# shellcheck source=/dev/null
+. "${SRC}/manifest/_generated/paths.env"
+[ -f "${SRC}/${P_ERGOPTIA_LINUX}/install.sh" ] || environment "no checkout subset at ${SRC}"
 
 section "Host"
 say "  ..   kernel $(uname -r); systemd $(systemctl --version | head -1 | cut -d' ' -f2)"
@@ -106,15 +109,13 @@ user_systemctl "stop ergopti-hotstrings.service" 2>/dev/null || true
 rm -rf "${PHYS_HOME}/.local/lib/ergopti" "${PHYS_HOME}/.local/lib/ergopti.old" "${PHYS_HOME}/.local/bin/ergopti-hotstrings" \
 	"${PHYS_HOME}/.config/systemd/user/ergopti-hotstrings.service.d"
 rm -rf "${PHYS_HOME}/ergopti"
-# shellcheck source=/dev/null
-. "${SRC}/manifest/_generated/paths.env"
 # The folder that holds the driver, the shared tree and the extensions side by side.
 TREES="${P_ERGOPTIA_LINUX%/*}"
-mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/tools/build/linux"
+mkdir -p "${PHYS_HOME}/ergopti/${TREES%/*}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}" "${PHYS_HOME}/ergopti/${P_TOOLS_BUILD}/linux"
 cp -r "${SRC}/${TREES}" "${PHYS_HOME}/ergopti/${TREES%/*}/"
 cp -r "${SRC}/${P_LAYOUTS_REGISTRY}" "${PHYS_HOME}/ergopti/${P_LAYOUTS_REGISTRY%/*}/"
 cp "${SRC}/package.json" "${PHYS_HOME}/ergopti/"
-cp "${SRC}/${P_TOOLS_BUILD}/linux/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/tools/build/linux/"
+cp "${SRC}/${P_TOOLS_BUILD}/linux/build-linux-native-output.sh" "${PHYS_HOME}/ergopti/${P_TOOLS_BUILD}/linux/"
 # The builder reads the generated folder names beside its own folder.
 mkdir -p "${PHYS_HOME}/ergopti/${P_TOOLS_LIB}/_generated"
 cp "${SRC}/${P_TOOLS_LIB}/_generated/paths.env" "${PHYS_HOME}/ergopti/${P_TOOLS_LIB}/_generated/"

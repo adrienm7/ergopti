@@ -10,6 +10,7 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const generator = require('../codegen/network/codegen-linux-native-runtime.cjs');
+const { up } = require('./lib/path_spellings.cjs');
 const catalogue = JSON.parse(fs.readFileSync(path.join(root, generator.SOURCE), 'utf8'));
 const environmentTemplate = repoPath('{tools.build}/linux/templates/linux-portable-runtime-env.sh');
 const source = (name) => fs.readFileSync(path.join(root, name), 'utf8');
@@ -835,7 +836,7 @@ def controlled_run(arguments,**options):
 m.run=controlled_run
 owners=[prefix/p for p in ['bin/curl','bin/sqlite3','lib/libssl.so.3','lib/sqlite3/libreadline.so.8','lib/lua/5.1/luv.so','lib/lua/5.1/posix/sys/stat.so','lib/tray/libdbusmenu-gtk3.so.4','lib/ergopti/network-runtime-env.sh','share/lua/5.1/posix/init.lua']]
 m.set_private_runpaths(prefix,dict.fromkeys(owners))
-assert calls=={'/prefix/bin/curl':'$ORIGIN/../lib','/prefix/bin/sqlite3':'$ORIGIN/../lib/sqlite3:$ORIGIN/../lib','/prefix/lib/libssl.so.3':'$ORIGIN','/prefix/lib/sqlite3/libreadline.so.8':'$ORIGIN/..','/prefix/lib/lua/5.1/luv.so':'$ORIGIN/../..','/prefix/lib/lua/5.1/posix/sys/stat.so':'$ORIGIN/../../../..','/prefix/lib/tray/libdbusmenu-gtk3.so.4':'$ORIGIN'},calls
+assert calls=={'/prefix/bin/curl':'$ORIGIN/../lib','/prefix/bin/sqlite3':'$ORIGIN/../lib/sqlite3:$ORIGIN/../lib','/prefix/lib/libssl.so.3':'$ORIGIN','/prefix/lib/sqlite3/libreadline.so.8':'$ORIGIN/..','/prefix/lib/lua/5.1/luv.so':'$ORIGIN/../..','/prefix/lib/lua/5.1/posix/sys/stat.so':'$ORIGIN/${up(3)}..','/prefix/lib/tray/libdbusmenu-gtk3.so.4':'$ORIGIN'},calls
 print('PASS private runpaths: every staged ELF, at its depth.')
 `,
 			repoAbs('tools.build', 'linux/network-runtime/stage-linux-network-runtime.py')

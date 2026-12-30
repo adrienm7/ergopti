@@ -404,7 +404,9 @@ try {
 	assert.equal(result.status, 1);
 	assert.match(
 		result.stdout,
-		/file=apps\/ergoptia\/src\/macos\/launcher\/Tests\/ErgoptiPlusTests\/WindowTitlePolicyTests\.swift,line=99/
+		new RegExp(
+			String.raw`file=${repoPath('{ergoptia.macos}')}/launcher/Tests/ErgoptiPlusTests/WindowTitlePolicyTests\.swift,line=99`
+		)
 	);
 	assert.match(result.stdout, /Échec %25 native/);
 	assert.equal(JSON.parse(fs.readFileSync(json, 'utf8')).complete, false);

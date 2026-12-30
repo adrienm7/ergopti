@@ -248,7 +248,9 @@ const suitePaths = new Set(
 	inventory.checks
 		.filter((check) => ['node', '$NODE_EXECUTABLE'].includes(check.cmd))
 		.map((check) => check.args[0])
-		.filter((file) => /^tools\/test\/[^']+\.cjs$/.test(file))
+		.filter((file) =>
+			new RegExp(String.raw`^${repoPaths.expand('{tools.test}')}/[^']+\.cjs$`).test(file)
+		)
 );
 if (suitePaths.size < 50) {
 	errors.push(
@@ -260,7 +262,9 @@ if (suitePaths.size < 50) {
 // Every npm script whose command is a single node invocation of a {tools.test} file.
 const aliasPaths = new Map();
 for (const [name, cmd] of Object.entries(scripts)) {
-	const m = String(cmd).match(/^node \.\/(tools\/test\/[^\s]+\.cjs)$/);
+	const m = String(cmd).match(
+		new RegExp(String.raw`^node \./(${repoPaths.expand('{tools.test}')}/[^\s]+\.cjs)$`)
+	);
 	if (m) aliasPaths.set(m[1], name);
 }
 if (aliasPaths.size < 20) {

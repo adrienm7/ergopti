@@ -439,7 +439,9 @@ try {
 	// The pre-commit hook formats the same files --all checks: its old pattern
 	// matched the catalogue root only and never formatted a language pack.
 	const hook = fs.readFileSync(path.join(ROOT, '.husky', 'pre-commit'), 'utf8');
-	const include = hook.match(/grep -E '(\^\(packages\/features\/hotstrings[^']+)'/);
+	const include = hook.match(
+		new RegExp(String.raw`grep -E '(\^\(${repoPaths.expand('{hotstrings}')}[^']+)'`)
+	);
 	const exclude = hook.match(/grep -v -E '([^']+)'/);
 	const relative = expected.map((file) => path.relative(ROOT, file).split(path.sep).join('/'));
 	const unhooked = include

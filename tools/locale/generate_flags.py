@@ -45,7 +45,7 @@ HEIGHT = 24
 
 # The repository path resolver, in the lib folder beside this tool's folder.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "lib"))
-from paths import repo  # noqa: E402
+from paths import REPO_ROOT, repo  # noqa: E402
 
 # Output directory: flags/ of the site images (manifest/paths.json site_img).
 OUT_DIR = repo("site_img", "flags")
@@ -431,7 +431,7 @@ def main():
         # per menu row. Preserve original dimensions for native DPI/aspect scaling.
         bmp_path = OUT_DIR / f"{locale}.bmp"
         write_native_bitmap(img, bmp_path)
-        print(f"  wrote {bmp_path.relative_to(OUT_DIR.parents[2])} ({img.size[0]}x{img.size[1]})")
+        print(f"  wrote {bmp_path.relative_to(REPO_ROOT)} ({img.size[0]}x{img.size[1]})")
     print(f"\n{len(REGISTRY)} flag(s) regenerated under {OUT_DIR}.")
 
 

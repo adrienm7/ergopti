@@ -25,14 +25,13 @@ const { spawnSync } = require('node:child_process');
 const { openCases, posixOnly } = require('./lib/planted-cases.cjs');
 const { bashExecutable, bashPath } = require('../lib/host/git-bash.cjs');
 const { appPath } = require('../lib/paths.cjs');
-const { REPO_ROOT, abs } = require('../lib/repo-paths.cjs');
 
 posixOnly('Linux XKB helpers staging', 'its stubs need POSIX modes and paths');
 
 const HELPERS = appPath('linux', 'install', 'xkb_helpers.sh');
 const HANG_BOUND_MS = 30000;
 // Where a checkout keeps the generated paths file the script reads.
-const PATHS_ENV = path.join(path.relative(REPO_ROOT, abs('tools.lib')), '_generated', 'paths.env');
+const PATHS_ENV = path.join('manifest', '_generated', 'paths.env');
 // What a driver root holds once a layout can be installed from it.
 const DATA = ['key_sym.json', 'xkb_symbols.txt', 'xkb_types.txt'];
 const INSTALLER = ['user_layout_installer.py', 'layout_package.py', 'desktop_activation.py'];

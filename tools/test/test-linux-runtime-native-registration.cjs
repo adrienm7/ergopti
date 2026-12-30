@@ -153,7 +153,9 @@ function validateManual(root) {
 	assert.match(run, /set -euo pipefail/);
 	assert.match(
 		run,
-		/python3 apps\/ergoptia\/src\/linux\/tests\/hardware\/ai\/run_ollama_runtime_acceptance\.py/
+		new RegExp(
+			String.raw`python3 ${repoPaths.expand('{ergoptia.linux}')}/tests/hardware/ai/run_ollama_runtime_acceptance\.py`
+		)
 	);
 	assert.match(run, /--repository "\$GITHUB_WORKSPACE"/);
 	assert.match(run, /--evidence "\$RUNNER_TEMP\/ollama-runtime-acceptance"/);

@@ -21,10 +21,12 @@ const LUA_LOCATOR_OUTPUT = sharedRel(
 	'managed_python_locator.lua'
 );
 // The GitHub host is declared once; the shell projection expands its generated
-// shell copy, which the macOS bundle ships three folders above modules/llm.
+// shell copy, which the macOS bundle ships in the shared tree beside the driver.
 const IDENTIFIERS = sharedRel('core', 'text', 'data', 'identifiers.json');
-const SHELL_IDENTIFIERS =
-	'"$(dirname "${BASH_SOURCE[0]}")/../../../common/core/text/data/identifiers.sh"';
+const SHELL_IDENTIFIERS = `"$(dirname "\${BASH_SOURCE[0]}")/${path.posix.relative(
+	repoPaths.rel('ergoptia.macos', 'ai', 'engine'),
+	sharedRel('core', 'text', 'data', 'identifiers.sh')
+)}"`;
 
 function exactKeys(value, expected) {
 	if (!value || typeof value !== 'object' || Array.isArray(value))

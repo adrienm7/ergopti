@@ -1166,7 +1166,10 @@ function checkManagedOllamaNative(body, buildBody) {
 	);
 	assert.match(
 		seal,
-		/^          node tools\/ci\/release\/managed-ollama-handoff\.cjs seal "\$RUNNER_TEMP\/managed-ollama-handoff"$/m
+		new RegExp(
+			String.raw`^          node ${repoPaths.expand('{tools.ci}')}/release/managed-ollama-handoff\.cjs seal "\$RUNNER_TEMP/managed-ollama-handoff"$`,
+			'm'
+		)
 	);
 	const hand = pipeline.step(producer, 'Hand the clean native source build to its receiving cell');
 	assert.match(
@@ -1186,7 +1189,10 @@ function checkManagedOllamaNative(body, buildBody) {
 	);
 	assert.match(
 		admission,
-		/^          node tools\/ci\/release\/managed-ollama-handoff\.cjs receive "\$RUNNER_TEMP\/managed-ollama-handoff"$/m
+		new RegExp(
+			String.raw`^          node ${repoPaths.expand('{tools.ci}')}/release/managed-ollama-handoff\.cjs receive "\$RUNNER_TEMP/managed-ollama-handoff"$`,
+			'm'
+		)
 	);
 	assert.match(admission, /^          GITHUB_TOKEN: \$\{\{ github\.token \}\}$/m);
 	assert.doesNotMatch(role, /tools\/build\/macos\/managed-ollama\/build-macos-managed-ollama\.py/);
@@ -1250,7 +1256,9 @@ checkManagedOllamaNative(managedOllamaNative, managedOllamaBuild);
 assert.deepEqual(pipeline.needsOf(pipeline.job('macos-ok')), ['launch']);
 assert.match(
 	pipeline.step(pipeline.job('macos-ok'), 'Require the complete source-bound stage chain'),
-	/node tools\/ci\/verdicts\/macos-stage-roles\.cjs verdict/
+	new RegExp(
+		String.raw`node ${repoPaths.expand('{tools.ci}')}/verdicts/macos-stage-roles\.cjs verdict`
+	)
 );
 assert.ok(pipeline.job('macos').includes('tag: ${{ needs.validate.outputs.tag }}'));
 for (const [from, to] of [
@@ -1413,7 +1421,12 @@ function checkFreshSourceBoot(body) {
 	assert.equal(pipeline.stepField(step, 'continue-on-error'), null);
 	const run = pipeline.runOf(step).join('\n');
 	assert.match(run, /\$env:ERGOPTI_AHK_EXE = \$ahk/);
-	assert.match(run, /node tools\/test\/test-ahk-fresh-clone-startup\.cjs/);
+	assert.match(
+		run,
+		new RegExp(
+			String.raw`node ${repoPaths.expand('{tools.test}')}/test-ahk-fresh-clone-startup\.cjs`
+		)
+	);
 	assert.match(run, /if \(\$LASTEXITCODE -ne 0\) \{ exit \$LASTEXITCODE \}/);
 }
 const sourceBoot = pipeline.job('test-ahk');
@@ -2704,13 +2717,21 @@ function checkColdJob(body) {
 	assert.match(build, /ERGOPTI_BUILD_COMMIT: \$\{\{ github.sha \}\}/);
 	assert.match(build, /ERGOPTI_RELEASE: 'false'/);
 	assert.match(build, /HAMMERSPOON_VERSION: '1\.1\.1'/);
-	assert.match(build, /bash tools\/build\/macos\/build_macos_app.sh/);
+	assert.match(
+		build,
+		new RegExp(String.raw`bash ${repoPaths.expand('{tools.build}')}/macos/build_macos_app.sh`)
+	);
 	assert.match(build, /codesign --verify --deep --strict build\/macos\/Ergoptia.app/);
 	assert.doesNotMatch(
 		role,
 		/--native-helper-only|brew install|gh release|TCC\.db|tccutil|continue-on-error|sudo rm|rm -rf.*(?:uv|python)/
 	);
-	assert.match(receive, /python3 tools\/diagnostics\/macos\/launch\/macos_cold_bootstrap.py/);
+	assert.match(
+		receive,
+		new RegExp(
+			String.raw`python3 ${repoPaths.expand('{tools}')}/diagnostics/macos/launch/macos_cold_bootstrap.py`
+		)
+	);
 	assert.match(receive, /--app "\$PWD\/build\/macos\/Ergoptia.app"/);
 	assert.match(receive, /record-cold-macos/);
 	const upload = pipeline.step(role, 'Retain native cold bootstrap evidence');
@@ -2807,15 +2828,30 @@ function checkLotColdSteps(job) {
 	assert.match(build, /ERGOPTI_BUILD_COMMIT: \$\{\{ github.sha \}\}/);
 	assert.match(build, /ERGOPTI_RELEASE: 'false'/);
 	assert.match(build, /HAMMERSPOON_VERSION: '1\.1\.1'/);
-	assert.match(build, /bash tools\/build\/macos\/build_macos_app.sh 2>&1 \| tee /);
+	assert.match(
+		build,
+		new RegExp(
+			String.raw`bash ${repoPaths.expand('{tools.build}')}/macos/build_macos_app.sh 2>&1 \| tee `
+		)
+	);
 	assert.match(build, /codesign --verify --deep --strict build\/macos\/Ergoptia.app/);
 	assert.equal(
 		pipeline.stepField(receive, 'if'),
 		Mac.condition('launch', LOT_COLD + "!cancelled() && steps.lot-cold-app.outcome == 'success'")
 	);
-	assert.match(receive, /python3 tools\/diagnostics\/macos\/launch\/macos_cold_bootstrap.py/);
+	assert.match(
+		receive,
+		new RegExp(
+			String.raw`python3 ${repoPaths.expand('{tools}')}/diagnostics/macos/launch/macos_cold_bootstrap.py`
+		)
+	);
 	assert.match(receive, /--app "\$PWD\/build\/macos\/Ergoptia.app"/);
-	assert.match(receive, /node tools\/test\/desktop-ci-evidence.cjs record-cold-macos/);
+	assert.match(
+		receive,
+		new RegExp(
+			String.raw`node ${repoPaths.expand('{tools.test}')}/desktop-ci-evidence.cjs record-cold-macos`
+		)
+	);
 	for (const step of [prerequisites, build, receive]) {
 		assert.equal(pipeline.stepField(step, 'continue-on-error'), null);
 		assert.equal(pipeline.stepField(step, 'shell'), 'bash');

@@ -11,7 +11,7 @@
  * Twelve independent `common` expressions existed across the Linux driver, at
  * four different depths, and two of them were wrong:
  *
- *   * core/i18n/engine/i18n.lua walked "../../" from the driver root for
+ *   * core/i18n/engine/i18n.lua climbed two folders from the driver root for
  *     common/data/locales. One level too high. `ls` on the missing directory
  *     printed nothing, the scan collected zero codes, and the {"en","fr"}
  *     fallback took over — so the language menu offered 2 locales out of the 21
@@ -19,7 +19,7 @@
  *     file carried the same wrong depth for the display-order file, so the two
  *     survivors also sorted alphabetically instead of canonically.
  *
- *   * metrics/engine/journal/sqlite_writer.lua walked "../../../" for
+ *   * metrics/engine/journal/sqlite_writer.lua climbed three folders for
  *     common/metrics/data/db/schema.sql — two levels too high — and fell back to a BARE
  *     RELATIVE path, making schema loading depend on the process's current
  *     directory rather than on where the driver is installed.
@@ -123,7 +123,7 @@ for (const abs of files) {
 // The two bootstraps cannot use the resolver — they run BEFORE package.path
 // includes the shared tree, which is exactly what they are computing — so their
 // hand-counted depth is checked against the real layout instead of taken on
-// faith. engine.lua was wrong here once: it walked "../../" from a root its own
+// faith. engine.lua was wrong here once: it climbed two folders from a root its own
 // pattern had already reached.
 const BOOTSTRAPS = [
 	{ file: 'ergopti_hotstrings.lua', note: 'SCRIPT_DIR is the driver root' },

@@ -13,7 +13,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "lib" / "_generated"))
-from repo_paths import rel  # noqa: E402  (the generated projection)
+from repo_paths import rel, repo_root  # noqa: E402  (the generated projection)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "launch"))
 import macos_engine
@@ -910,7 +910,7 @@ class NativeScriptOverlayControls(unittest.TestCase):
             "macos/hammerspoon/hs_delayed_timer_contract.json",
             "macos/hammerspoon/hs_karabiner_config_contract.json",
         )
-        repo = Path(probe.owner.__file__).parents[4]
+        repo = repo_root()
         for name in names:
             # Real diagnostics are hashed; this boundary does not replace sources.
             self.assertTrue((repo / rel("tools", "diagnostics") / name).is_file())

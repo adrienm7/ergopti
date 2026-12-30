@@ -94,6 +94,11 @@ test('the command refuses other arguments', (t) => {
 	for (const args of [['--root'], ['--here', fixture.root], ['x']]) {
 		const run = cli(args);
 		assert.equal(run.status, 1, args.join(' '));
-		assert.match(run.stderr, /usage: node tools\/agents\/audit-skills\.cjs \[--root <repo>\]/);
+		assert.match(
+			run.stderr,
+			new RegExp(
+				String.raw`usage: node ${repoPath('{tools}')}/agents/audit-skills\.cjs \[--root <repo>\]`
+			)
+		);
 	}
 });

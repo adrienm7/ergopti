@@ -45,7 +45,7 @@ const repoPaths = require('../../lib/repo-paths.cjs');
 const LAYOUT_DEFAULTS = JSON.parse(
 	fs.readFileSync(shared('layouts', 'data', 'defaults.json'), 'utf8')
 );
-const REGISTRY_DIR = path.join(REPO_ROOT, ...LAYOUT_DEFAULTS.registry.folder.split('/'));
+const REGISTRY_DIR = repoPaths.abs(LAYOUT_DEFAULTS.registry.folder_id);
 const INDEX_PATH = path.join(REGISTRY_DIR, LAYOUT_DEFAULTS.registry.index_file);
 
 // Ids a registry layout may not take: the composer's own id and the reference
