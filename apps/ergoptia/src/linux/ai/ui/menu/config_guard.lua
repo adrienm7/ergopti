@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: AI Menu Configuration Guard (Linux binding)
 --- DESCRIPTION:
---- Binds the shared AI configuration guard (_shared/ai/engine/policy/config_guard.lua)
+--- Binds the shared AI configuration guard (common/ai/engine/policy/config_guard.lua)
 --- to this driver's provider rows (`action`, `items`), its logger and its
 --- config.toml path, and grays the rows that write the file with the cause.
 ---

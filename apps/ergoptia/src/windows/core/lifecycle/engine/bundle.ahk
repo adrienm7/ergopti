@@ -15,7 +15,7 @@
 ; In compiled mode (A_IsCompiled), the .exe ships an embedded zip that holds
 ; every runtime asset the driver reads from disk: hotstring TOMLs, locales,
 ; the menu manifest, tray icons, language flags, gestures shared TOML, the
-; ``_shared`` driver tree (WebView HTML/CSS/JS, LLM defaults, DB schema) and
+; ``common`` driver tree (WebView HTML/CSS/JS, LLM defaults, DB schema) and
 ; the native DLLs that DllCall expects. The bootstrapper extracts this zip
 ; into %LOCALAPPDATA%\<app folder>\bundle-<version>\ on first launch, then exposes
 ; the resolved path via the global ``_BundleDir`` so the rest of the driver
@@ -83,7 +83,7 @@ global BUNDLE_RELEASE_ASSET := Identifiers.App.EXE
 
 ; Update channel this exe was BUILT from: the release workflow rewrites the
 ; placeholder to the registry id of the channel it publishes
-; (_shared/updater/data/channels.json). The updater follows it while
+; (common/updater/data/channels.json). The updater follows it while
 ; config.toml [updater] channel names none, so a user who downloaded a
 ; pre-release build keeps receiving that channel; the About menu's channel
 ; rows switch it afterwards. A source run keeps the placeholder, which is no

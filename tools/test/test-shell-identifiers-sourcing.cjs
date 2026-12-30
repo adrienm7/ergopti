@@ -5,7 +5,7 @@
  * MODULE: Shell Identifiers Are Sourced Fail-Fast
  * DESCRIPTION:
  * The build scripts, installers and bootstrap scripts read the application
- * names, bundle ids and hosts from _shared/core/text/data/identifiers.sh. This gate keeps
+ * names, bundle ids and hosts from common/core/text/data/identifiers.sh. This gate keeps
  * that dependency honest:
  * 1. every script sources the file in one of two recognised forms:
  *    - BUILD: from the checkout root ($REPO_ROOT or $PROJECT_ROOT), for the
@@ -13,7 +13,7 @@
  *    - RUNTIME: relative to the script's own location ($SCRIPT_DIR, the Linux
  *      installer's ${DRIVERS_ROOT} or the sourced file's BASH_SOURCE folder),
  *      directly or through IDENTIFIERS_FILE, for the scripts that run from the
- *      macOS bundle or a Linux package, which keep the _shared tree at its
+ *      macOS bundle or a Linux package, which keep the common tree at its
  *      repository layout. The relative path must reach the real file;
  * 2. the sourcing stops on a missing file: after `set -e`, or, in a sourced
  *    fragment, through `|| return N`. No `|| true` or default turns a missing
@@ -25,7 +25,7 @@
  *    file is there in the container (a container that mounted only part of the
  *    tree would stop at (2), never fall back to a literal).
  *
- * No Ergopti script runs standalone without the _shared tree (for instance
+ * No Ergopti script runs standalone without the common tree (for instance
  * piped from curl): one that did would need its generator to inline the
  * values, with a drift check, instead of sourcing the file.
  * ==============================================================================
@@ -47,13 +47,13 @@ const ROOT = repoPaths.REPO_ROOT;
 const IDENTIFIERS_REL = repoPaths.rel('ergoptia.shared', 'core/text/data/identifiers.sh');
 const DRIVERS_ROOT_REL = repoPaths.rel('ergoptia', 'src');
 const BUILD_LINE =
-	/^\. "\$(?:REPO_ROOT|PROJECT_ROOT)\/apps\/ergoptia\/src\/_shared\/core\/text\/data\/identifiers\.sh"$/m;
+	/^\. "\$(?:REPO_ROOT|PROJECT_ROOT)\/apps\/ergoptia\/src\/common\/core\/text\/data\/identifiers\.sh"$/m;
 const ANCHOR = String.raw`(\$\{?(?:SCRIPT_DIR|DRIVERS_ROOT)\}?|\$\(dirname "\$\{BASH_SOURCE\[0\]\}"\))`;
 // install.sh names the shared tree by the variable common_folder.sh sets: the
 // folder's checkout name in a checkout, its package name in a release tarball.
 const COMMON_VARIABLE = '${SRC_COMMON_NAME}';
 const CHECKOUT_NAME = path.posix.basename(repoPaths.rel('ergoptia.shared'));
-const RELATIVE = String.raw`((?:\/\.\.)*(?:\/_shared|\/\$\{SRC_COMMON_NAME\})?\/core\/text\/data\/identifiers\.sh)`;
+const RELATIVE = String.raw`((?:\/\.\.)*(?:\/common|\/\$\{SRC_COMMON_NAME\})?\/core\/text\/data\/identifiers\.sh)`;
 const PROPAGATE = String.raw`( \|\| return [1-9][0-9]*)?`;
 const RUNTIME_LINE = new RegExp(String.raw`^\. "${ANCHOR}${RELATIVE}"${PROPAGATE}$`, 'm');
 const RUNTIME_ASSIGNMENT = new RegExp(String.raw`^IDENTIFIERS_FILE="${ANCHOR}${RELATIVE}"$`, 'm');
@@ -89,22 +89,22 @@ function classify(file, text) {
 for (const [file, line, expected] of [
 	[
 		'apps/ergoptia/src/macos/modules/llm/x.sh',
-		'. "$SCRIPT_DIR/../../../_shared/core/text/data/identifiers.sh"',
+		'. "$SCRIPT_DIR/../../../common/core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
 	[
 		'apps/ergoptia/src/macos/modules/llm/x.sh',
-		'. "$SCRIPT_DIR/../../_shared/core/text/data/identifiers.sh"',
-		'apps/ergoptia/src/macos/_shared/core/text/data/identifiers.sh'
+		'. "$SCRIPT_DIR/../../common/core/text/data/identifiers.sh"',
+		'apps/ergoptia/src/macos/common/core/text/data/identifiers.sh'
 	],
 	[
-		'apps/ergoptia/src/_shared/modules/llm/install/x.sh',
+		'apps/ergoptia/src/common/modules/llm/install/x.sh',
 		'. "$SCRIPT_DIR/../../../core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
 	[
 		'apps/ergoptia/src/linux/x.sh',
-		'. "${DRIVERS_ROOT}/_shared/core/text/data/identifiers.sh"',
+		'. "${DRIVERS_ROOT}/common/core/text/data/identifiers.sh"',
 		IDENTIFIERS_REL
 	],
 	[
@@ -115,9 +115,9 @@ for (const [file, line, expected] of [
 ]) {
 	assert.equal(classify(file, `set -e\n${line}\n`).resolved, expected, `${file}: ${line}`);
 }
-assert.equal(classify('x.sh', '. "$HOME/_shared/core/text/data/identifiers.sh"\n'), null);
+assert.equal(classify('x.sh', '. "$HOME/common/core/text/data/identifiers.sh"\n'), null);
 assert.equal(
-	classify('x.sh', '. "$SCRIPT_DIR/../_shared/core/text/data/identifiers.sh" || true\n'),
+	classify('x.sh', '. "$SCRIPT_DIR/../common/core/text/data/identifiers.sh" || true\n'),
 	null,
 	'a tolerated failure is not a recognised form'
 );
@@ -156,7 +156,7 @@ const linuxBundle = fs.readFileSync(path.join(ROOT, 'tools/build/build-linux-dri
 const linuxRequired = /^REQUIRED_FILES=\(\n([\s\S]*?)^\)$/m.exec(linuxBundle);
 assert.ok(linuxRequired, 'build-linux-driver.sh: REQUIRED_FILES list not found');
 // build-linux-driver.sh copies the linux/ and _shared/ trees into every Linux package.
-const LINUX_BUNDLED = /^apps\/ergoptia\/src\/(?:linux|_shared)\//;
+const LINUX_BUNDLED = /^apps\/ergoptia\/src\/(?:linux|common)\//;
 
 const counts = { build: 0, runtime: 0 };
 for (const file of scripts) {

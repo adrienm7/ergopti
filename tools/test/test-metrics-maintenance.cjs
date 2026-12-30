@@ -31,10 +31,10 @@ const vm = require('node:vm');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const DB_DIR = appPath('_shared', 'metrics', 'data', 'db');
+const DB_DIR = appPath('common', 'metrics', 'data', 'db');
 const VECTORS = JSON.parse(
 	fs.readFileSync(
-		appPath('_shared', 'tests', 'corpus', 'keystats', 'metrics_maintenance_vectors.json'),
+		appPath('common', 'tests', 'corpus', 'keystats', 'metrics_maintenance_vectors.json'),
 		'utf8'
 	)
 );
@@ -242,7 +242,7 @@ function page() {
 		context.resets += 1;
 	};
 	vm.createContext(context);
-	vm.runInContext(read('_shared/ui/metrics_typing/maintenance.js'), context);
+	vm.runInContext(read('common/ui/metrics_typing/maintenance.js'), context);
 	return { context, element, posted, timers };
 }
 
@@ -282,7 +282,7 @@ const LEFT_BEHIND = {
 };
 
 check('page-question: a Purge says in every language which files it leaves', () => {
-	const folder = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+	const folder = appPath('common', 'core', 'i18n', 'data', 'locales');
 	const locales = fs.readdirSync(folder).filter((name) => name.endsWith('.json'));
 	assert.deepEqual(
 		locales.map((name) => path.basename(name, '.json')).sort(),

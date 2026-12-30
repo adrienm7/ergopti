@@ -18,7 +18,7 @@ local DRIVEN = {}
 for _, id in ipairs(SERVERS) do DRIVEN[id] = true end
 
 --- Reads a shared JSON file.
---- @param relative string Path under _shared/.
+--- @param relative string Path under common/.
 --- @return table decoded
 local function read_json(relative)
 	local fh = assert(io.open(helpers.shared(relative), "r"), "cannot open " .. relative)

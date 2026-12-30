@@ -5,8 +5,8 @@
 ; DESCRIPTION:
 ; Builds the one-line environment summary the driver logs once boot completes.
 ; The field list and rendering rules are the cross-driver contract in
-; _shared/core/logger/data/diagnostic_snapshot.json; macOS and Linux render the
-; same fields through _shared/diagnostics/engine/snapshot.lua.
+; common/core/logger/data/diagnostic_snapshot.json; macOS and Linux render the
+; same fields through common/diagnostics/engine/snapshot.lua.
 ;
 ; FEATURES & RATIONALE:
 ; 1. One line, identical field names on every driver: a user log answers "which

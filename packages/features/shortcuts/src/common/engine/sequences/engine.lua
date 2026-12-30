@@ -1,4 +1,4 @@
---- _shared/shortcuts/engine/sequences/engine.lua
+--- common/shortcuts/engine/sequences/engine.lua
 
 --- ==============================================================================
 --- MODULE: Shortcut Sequence Engine
@@ -11,7 +11,7 @@
 --- FEATURES & RATIONALE:
 --- 1. Pure and tick-driven, like the tap-hold engine: times come in, nothing
 ---    is read from a clock or the OS, so the shared corpus
----    (_shared/tests/corpus/shortcuts/sequence_vectors.json) decides the same on
+---    (common/tests/corpus/shortcuts/sequence_vectors.json) decides the same on
 ---    every driver; the AutoHotkey port and the page script replay it too.
 --- 2. No cost for ordinary keys: a driver hooks only the steps first_steps()
 ---    names (an OS hotkey on Windows and macOS); a driver that sees every key

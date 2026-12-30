@@ -1,11 +1,11 @@
---- _shared/shortcuts/engine/actions/catalogue.lua
+--- common/shortcuts/engine/actions/catalogue.lua
 
 --- ==============================================================================
 --- MODULE: Action Catalogue Projection
 --- DESCRIPTION:
 --- Builds the action catalogue one Lua driver loads from the data the macOS
 --- and Linux drivers share (actions.catalogue_data, generated from
---- _shared/shortcuts/data/actions/actions.toml). The generator already decided, per
+--- common/shortcuts/data/actions/actions.toml). The generator already decided, per
 --- driver, which picker items, axes and actions it keeps; this module only
 --- keeps the entries that name the driver and adds what the driver alone
 --- declares (Karabiner aliases on macOS, the gesture slot-space on Linux).

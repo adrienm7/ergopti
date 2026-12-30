@@ -29,7 +29,7 @@ const path = require('node:path');
 const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
 
 // The widest reason head a greyed gesture row may carry, in characters.
 const MAX_HEAD = 32;

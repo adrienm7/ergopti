@@ -4,7 +4,7 @@
 ; MODULE: Changelog Window
 ; DESCRIPTION:
 ; Shared-UI webview changelog for the Windows driver.
-; Renders the same HTML/CSS/JS from _shared/ui/changelog/ that macOS uses,
+; Renders the same HTML/CSS/JS from common/ui/changelog/ that macOS uses,
 ; via WebView2 — so both platforms have an identical two-column interface:
 ; release list sidebar on the left, markdown content pane on the right.
 ;
@@ -84,7 +84,7 @@ global CHANGELOG_HOST_ACCESS_ALLOW := 1
 ; Release sources, tried in order: the REST API, then the public Atom feed on
 ; github.com, which corporate proxies usually leave reachable when they block
 ; or throttle api.github.com. Mirrors release_sources in
-; _shared/updater/data/defaults.json (pinned by
+; common/updater/data/defaults.json (pinned by
 ; tools/test/test-changelog-network-resilience.cjs).
 global CHANGELOG_API_URL_TEMPLATE  := "https://" . Identifiers.Hosts.GITHUB_API . "/repos/{owner}/{repo}/releases?per_page=20"
 global CHANGELOG_FEED_URL_TEMPLATE := "https://" . Identifiers.Hosts.GITHUB . "/{owner}/{repo}/releases.atom"
@@ -176,7 +176,7 @@ _CLW_BuildWindow(Channel, Request) {
 	WebView_DressWindow(g)
 
 	; Full-window placeholder that WebView2.Fill() will cover.
-	; Geometry mirrors _shared/ui/apps.manifest.json (changelog 860x620, SSoT);
+	; Geometry mirrors common/ui/apps.manifest.json (changelog 860x620, SSoT);
 	; pinned by tools/test/test-webview-geometry-single-source.cjs.
 	Placeholder := g.Add("Text", "x0 y0 w860 h620", "")
 
@@ -1313,7 +1313,7 @@ _CLW_AbortRequest(Request) {
 }
 
 /**
- * Returns the https:// virtual-host URL for _shared/ui/changelog/index.html.
+ * Returns the https:// virtual-host URL for common/ui/changelog/index.html.
  * A per-open cache-buster forces a fresh document each launch instead of a
  * WebView2-cached stale copy from the virtual host.
  * @returns {string}
@@ -1324,7 +1324,7 @@ _CLW_HtmlUrl() {
 }
 
 /**
- * Returns the https:// virtual-host URL for _shared/core/i18n/data/locales/ (trailing slash).
+ * Returns the https:// virtual-host URL for common/core/i18n/data/locales/ (trailing slash).
  * @returns {string}
  */
 _CLW_LocalesUrl() {

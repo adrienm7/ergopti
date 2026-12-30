@@ -7,7 +7,7 @@
 --- (sg_actions.activity_simulation) calls toggle_mode(): the active preset's
 --- keep-awake part is the existing activity simulation
 --- (shortcuts/engine/actions/system.lua), its auto-click part the shared
---- session (_shared/shortcuts/engine/keep_awake/auto_click_session.lua) with macOS ports.
+--- session (common/shortcuts/engine/keep_awake/auto_click_session.lua) with macOS ports.
 --- The presets document is the shared library store's.
 ---
 --- FEATURES & RATIONALE:

@@ -295,7 +295,7 @@ end)
 -- Actual canonical files and native profile transactions remain the callback owners.
 helpers.describe("shared custom profile child: canonical Linux native owner", function()
 	local function shared(relative)
-		return helpers.driver_root():gsub("/linux$", "/_shared/") .. relative
+		return helpers.driver_root():gsub("/linux$", "/common/") .. relative
 	end
 	local function read_json(relative)
 		local f = assert(io.open(shared(relative), "rb")); local raw = f:read("*a"); f:close()
@@ -528,7 +528,7 @@ end)
 
 -- Canonical configuration and native choices remain the production owners.
 helpers.describe("shared profile section headings: actual canonical Linux provider", function()
-	local function shared(relative) return helpers.driver_root():gsub("/linux$", "/_shared/") .. relative end
+	local function shared(relative) return helpers.driver_root():gsub("/linux$", "/common/") .. relative end
 	local function read_json(relative)
 		local file=assert(io.open(shared(relative),"rb"));local raw=file:read("*a");file:close();return Json.decode(raw)
 	end

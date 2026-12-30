@@ -1,4 +1,4 @@
---- _shared/core/i18n/engine/label_value.lua
+--- common/core/i18n/engine/label_value.lua
 
 --- ==============================================================================
 --- MODULE: Label And Value

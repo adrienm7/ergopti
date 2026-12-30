@@ -1,4 +1,4 @@
---- _shared/metrics/engine/transfer/transfer_service.lua
+--- common/metrics/engine/transfer/transfer_service.lua
 
 --- ==============================================================================
 --- MODULE: Statistics Transfer Service (Shared)

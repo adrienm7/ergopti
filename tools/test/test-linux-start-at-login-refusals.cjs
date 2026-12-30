@@ -50,7 +50,7 @@ function admission() {
 		fs.rmSync(path.join(at.driver, 'install', 'ergopti-hotstrings'))
 	);
 	rejects('a checkout without its shared tree is refused', 'source', (at) =>
-		fs.rmSync(path.join(at.driver, '..', '_shared'), { recursive: true })
+		fs.rmSync(path.join(at.driver, '..', 'common'), { recursive: true })
 	);
 	rejects('a relative AppImage path is refused', 'appimage', (at) => {
 		at.env.ERGOPTI_APPIMAGE_FILE = 'My.AppImage';

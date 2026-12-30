@@ -243,7 +243,7 @@ _Child_Open(Name) {
 
 ; Runs every case and writes one line for each to the file named on the command line.
 Child_Main(Bodies) {
-	TimingsLoadShared(A_ScriptDir . "\..\..\..\..\..\_shared")
+	TimingsLoadShared(A_ScriptDir . "\..\..\..\..\..\common")
 	_Child_Remember()
 	for Body in Bodies {
 		_Child_Open(Body.Name)

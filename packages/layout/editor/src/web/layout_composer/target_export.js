@@ -10,7 +10,7 @@
  * (tools/lib/layouts/layout-source-xkb.cjs, layout-source-klc.cjs) and the layout
  * editor page load this same script; only the Lua step differs in how it
  * runs (the `lua` process for the tool, fengari in the page) and both run the
- * shared Lua adapter _shared/layouts/engine/composer/source_export.lua.
+ * shared Lua adapter common/layouts/engine/composer/source_export.lua.
  * A structured source reaches both writers as the canonical form
  * target_compiler.js compiles it to; a preserved import as its own XML.
  *

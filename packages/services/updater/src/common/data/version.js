@@ -1,4 +1,4 @@
-// _shared/updater/data/version.js
+// common/updater/data/version.js
 
 /**
  * Cross-driver version comparison: the canonical semver ordering the AHK,

@@ -119,7 +119,7 @@ helpers.describe("api_remote moments: the access token", function()
 	end)
 
 	helpers.it("signs the next slice of an assertion at the next turn of the loop", function()
-		local corpus = assert(io.open(helpers.driver_root() .. "/../_shared/tests/corpus/crypto/rs256_vectors.json", "r"))
+		local corpus = assert(io.open(helpers.driver_root() .. "/../common/tests/corpus/crypto/rs256_vectors.json", "r"))
 		local spec = Json.decode(corpus:read("*a")).keys.rsa2048_pkcs8
 		corpus:close()
 		local key = Json.encode({ type = "service_account", client_email = "sa@example.com",

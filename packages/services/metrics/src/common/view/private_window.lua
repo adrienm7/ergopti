@@ -1,4 +1,4 @@
---- _shared/metrics/engine/view/private_window.lua
+--- common/metrics/engine/view/private_window.lua
 
 --- ==============================================================================
 --- MODULE: Private-Browsing Window Detection (shared)
@@ -9,7 +9,7 @@
 --- WHY THIS MODULE EXISTS:
 --- "Keystrokes typed while a private browser window is focused must be dropped"
 --- is a cross-driver privacy guarantee — it is one of the four categories in
---- _shared/tests/corpus/security/keystats_no_persist_vectors.json. It was
+--- common/tests/corpus/security/keystats_no_persist_vectors.json. It was
 --- implemented once, inline, in the macOS context tracker, and nowhere else, so
 --- the Linux driver had no private-browsing filter at all. A guarantee stated in
 --- a shared corpus cannot live in one driver's private variable.

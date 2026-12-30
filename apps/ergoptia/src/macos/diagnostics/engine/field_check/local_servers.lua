@@ -4,7 +4,7 @@
 --- MODULE: Field Check, Local AI Servers
 --- DESCRIPTION:
 --- The field run's read-only look at every local server of
---- _shared/ai/data/local_servers.json: the catalogue the driver loaded, then
+--- common/ai/data/local_servers.json: the catalogue the driver loaded, then
 --- one detection sweep (the AI menu's own: process, settings file, listening
 --- port, then the models endpoint) and, per server, where it was looked for and
 --- what answered. Nothing is installed, started, chosen or saved.

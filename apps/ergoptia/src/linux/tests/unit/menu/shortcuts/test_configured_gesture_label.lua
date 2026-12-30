@@ -15,7 +15,7 @@ helpers.describe("configured gesture menu label", function()
 		local original = package.loaded["core.i18n.engine.i18n"]
 		local manager_before = package.loaded["gestures.engine.manager"]
 		local ok, failure = xpcall(function()
-			local file = assert(io.open(helpers.driver_root() .. "/../_shared/core/i18n/data/locales/fr.json", "rb"))
+			local file = assert(io.open(helpers.driver_root() .. "/../common/core/i18n/data/locales/fr.json", "rb"))
 			local strings = json.decode(file:read("*a"))
 			file:close()
 			package.loaded["core.i18n.engine.i18n"] = { get = function(key) return strings[key] or key end }

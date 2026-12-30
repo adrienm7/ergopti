@@ -26,8 +26,8 @@ const read = (relative) => fs.readFileSync(path.join(APP, relative), 'utf8');
 const catalog = JSON.parse(
 	fs.readFileSync(repoPaths.abs('metrics', 'catalog', 'common', 'ledger_rows.json'), 'utf8')
 );
-const tokens = JSON.parse(read('_shared/metrics/data/keystats_tokens.json'));
-const vectors = JSON.parse(read('_shared/tests/corpus/keystats/ledger_row_vectors.json'));
+const tokens = JSON.parse(read('common/metrics/data/keystats_tokens.json'));
+const vectors = JSON.parse(read('common/tests/corpus/keystats/ledger_row_vectors.json'));
 const metaKeys = new Set(Object.keys(catalog.meta_keys));
 
 const codegen = spawnSync(

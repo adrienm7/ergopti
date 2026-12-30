@@ -577,10 +577,10 @@ end)
 -- =================================================================
 
 --- Decodes one shared hotstrings corpus file.
---- @param name string File name under _shared/tests/corpus/hotstrings.
+--- @param name string File name under common/tests/corpus/hotstrings.
 --- @return table vectors
 local function corpus_vectors(name)
-	local path = helpers.driver_root() .. "/../_shared/tests/corpus/hotstrings/" .. name
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/" .. name
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()

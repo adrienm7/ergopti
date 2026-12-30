@@ -5,7 +5,7 @@
  * MODULE: Shortcut Layouts Gate
  * DESCRIPTION:
  * Pins the shortcuts of QWERTY and AZERTY an emulated layout can send
- * (_shared/layouts/data/shortcut_layouts.json) to the reference keyboards the
+ * (common/layouts/data/shortcut_layouts.json) to the reference keyboards the
  * layout editor starts from, so a key never sends another letter in the menu's
  * choice than on the keyboard it names.
  *

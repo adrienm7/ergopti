@@ -90,7 +90,7 @@ global DriverPid := DllCall("GetCurrentProcessId", "UInt")
 ; Features directly.
 ;
 ; The fixture below mirrors the manifest defaults — extend it alongside
-; any new feature added to apps/ergoptia/src/_shared/settings/data/features/manifest.toml
+; any new feature added to apps/ergoptia/src/common/settings/data/features/manifest.toml
 ; so existing tests don't break when a new HotIf reads Features["…"].
 global Features := Map(
     "layout", Map(
@@ -318,7 +318,7 @@ global SpaceAroundSymbols := ""
 ; ``HotstringGroupConfig`` from ``_HCfgTestReset`` — see test_hotstrings_config.ahk.
 global _AppDir := A_ScriptDir . "\..\.."
 global _StaticDir := _AppDir . "\..\.."
-global _SharedDir := _AppDir . "\_shared"
+global _SharedDir := _AppDir . "\common"
 global _DriverDir := _AppDir . "\windows"
 ; Mirrors the entry point's sub-root for extension packs. Any new pre-pump global
 ; in Ergoptia.ahk must be mirrored here or the first read from a unit test

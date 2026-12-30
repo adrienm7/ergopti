@@ -24,7 +24,7 @@
 ---    scope applies at the next press with no live state to keep in step.
 --- 6. Under the layout emulation: a key whose chords the emulation decides is
 ---    left to it (an Ergopti layout reads these same choices,
----    _shared/layouts/engine/composer/keylayout_emulation.lua); a key it leaves
+---    common/layouts/engine/composer/keylayout_emulation.lua); a key it leaves
 ---    to the OS layout (AltGr alone, a row switched off) is decided here.
 --- 5. Decided in the keyboard hook's consumption callback, the one place the
 ---    daemon can keep a key from the application; the chord is pressed on the

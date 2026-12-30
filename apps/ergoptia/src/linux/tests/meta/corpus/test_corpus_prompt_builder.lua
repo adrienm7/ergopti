@@ -3,8 +3,8 @@
 --- ==============================================================================
 --- MODULE: PromptBuilder Corpus Consumer (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/prompt_builder/vectors.json through the shared
---- PromptBuilder (_shared/ai/engine/prediction/prompt_builder_core.lua), which the Linux
+--- Replays common/tests/corpus/prompt_builder/vectors.json through the shared
+--- PromptBuilder (common/ai/engine/prediction/prompt_builder_core.lua), which the Linux
 --- prediction engine and api_remote load to size every request: token budget,
 --- temperature, context tail and truncation, and the passthrough fields.
 ---
@@ -17,7 +17,7 @@
 local helpers = require("tests.helpers")
 local Json = require("core.text.engine.json")
 
-local CORPUS = helpers.driver_root() .. "/../_shared/tests/corpus/prompt_builder/vectors.json"
+local CORPUS = helpers.driver_root() .. "/../common/tests/corpus/prompt_builder/vectors.json"
 
 --- Reads and decodes the shared corpus.
 --- @return table corpus

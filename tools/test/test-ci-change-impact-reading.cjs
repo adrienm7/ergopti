@@ -108,7 +108,7 @@ function closures(Impact) {
 function plantSearches() {
 	write(`${APP}/elsewhere/reads.lua`, `'notes/elsewhere'\n`);
 	write(`${APP}/linux/feature/page.js`, `'notes/by-driver-js'\n`);
-	write(`${APP}/_shared/top.js`, `'notes/by-shared-top'\n`);
+	write(`${APP}/common/top.js`, `'notes/by-shared-top'\n`);
 	write(`${WEB}/top.ts`, `'notes/by-top' 'z' 'n+(1)/a.json' '${APP}x/a.json' 'notes/by-ts'\n`);
 	commit('searches');
 }
@@ -137,12 +137,12 @@ function searched(Impact, base) {
 	const files = [
 		`${rel('docs')}/a.lua`,
 		`${APP}/linux/feature/q.lua`,
-		`${APP}/_shared/hotstrings/data/q.toml`,
-		`${APP}/_shared/tests/q.json`,
-		`${APP}/_shared/feature/q.ahk`,
-		`${APP}/_shared/feature/q.lua`
+		`${APP}/common/hotstrings/data/q.toml`,
+		`${APP}/common/tests/q.json`,
+		`${APP}/common/feature/q.ahk`,
+		`${APP}/common/feature/q.lua`
 	];
-	const others = [`${APP}/_shared/feature/q.json`, 'notes/q.lua'];
+	const others = [`${APP}/common/feature/q.json`, 'notes/q.lua'];
 	const quoted = [...files, ...others].map((file) => `'${file}'`).join(' ');
 	write(`${WEB}/web/quotes.js`, quoted + '\n');
 	write(`${APP}/windows/feature/quotes.lua`, `'${tool('')}x/a.cjs' '${rel('tools')}x/a.cjs'\n`);

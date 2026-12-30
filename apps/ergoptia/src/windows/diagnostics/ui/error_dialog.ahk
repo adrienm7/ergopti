@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Error Window
 ; DESCRIPTION:
-; Opens the shared error window (_shared/ui/error_dialog/) when a logged ERROR
-; passes the shared policy (_shared/diagnostics/data/error_policy.json):
+; Opens the shared error window (common/ui/error_dialog/) when a logged ERROR
+; passes the shared policy (common/diagnostics/data/error_policy.json):
 ; what went wrong, where it is logged, and the buttons to report it on GitHub,
 ; copy the report, open the errors file or close the window. Uncaught errors
 ; reach it too, through the ERROR the global error handler logs.
@@ -34,7 +34,7 @@
 #Include %A_LineFile%\..\..\..\core\ui\engine\webview\reading_preferences.ahk
 
 ; The window's size: the manifest's error_dialog entry
-; (_shared/ui/apps.manifest.json), pinned by test-webview-geometry-single-source.
+; (common/ui/apps.manifest.json), pinned by test-webview-geometry-single-source.
 global ED_WIDTH  := 560
 global ED_HEIGHT := 460
 
@@ -263,7 +263,7 @@ _ErrorDialog_BuildReport(Record, SnapshotFn := HealthCheck_Run, CompleteFn := He
 		"warn_count",    Issues.Get("warn_count", 0),
 		"err_count",     Issues.Get("err_count", 0))
 	; The recent warnings and errors of today's errors file, as many as the
-	; diagnostics window shows (_shared/diagnostics/data/recent_issues.json)
+	; diagnostics window shows (common/diagnostics/data/recent_issues.json)
 	Recent := []
 	for Entry in Issues.Get("recent", [])
 		Recent.Push(String(Entry))

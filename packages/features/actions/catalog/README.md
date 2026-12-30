@@ -15,7 +15,7 @@ picker order, heading levels and locale keys resolved. The code that runs an
 action stays in the app.
 
 The drivers and the generators still read these files from the app's shared
-tree: `_shared/shortcuts/data/actions/` is a generated mount of `common/` and
+tree: `common/shortcuts/data/actions/` is a generated mount of `common/` and
 `platforms/windows/` (manifest/paths.json `mounts`). Edit the files here,
 never the mount; `npm run gen` and the pre-commit hook rewrite it.
 
@@ -58,7 +58,7 @@ runs every action it offers.
 
 - An action: `npm run new:action`, then its handler in each driver that has it
   and, for a system that cannot, its reason in the 21 locales and in
-  `_shared/settings/data/features/platform_parity.toml`.
+  `common/settings/data/features/platform_parity.toml`.
 - A key an editing action sends in a terminal: a row of
   `common/terminal_chords.toml`.
 - A named key of « send a key »: an entry of `common/send_keys.json`.
@@ -105,10 +105,10 @@ is added to all three and to `PARAMETER_KINDS` in the generator in one change;
 the `wrap_pair` rule is pinned by
 `packages/features/actions/tests/common/unit/parameters/wrap_pair_vectors.json`, and the
 `text`, `key` and `shortcut` rules (over `send_keys.json`, parsed by
-`_shared/platform/input` and `windows/settings/engine/send_input_parameter.ahk`) by
+`common/platform/input` and `windows/settings/engine/send_input_parameter.ahk`) by
 `packages/features/actions/tests/common/unit/parameters/send_input_vectors.json`.
 
-The shared action picker (`_shared/ui/action_picker/`) edits the `text`, `key`
+The shared action picker (`common/ui/action_picker/`) edits the `text`, `key`
 and `shortcut` kinds itself: a text field, a key capture and a shortcut
 capture that validate with the same corpus rules, then post the value with the
 pick, which the driver still validates before it stores it. Each host sends
@@ -119,14 +119,14 @@ replays the corpus against the page.
 ## Menu commands
 
 `menu_command` runs one row of the tray menu, named by its `menu_item`
-reference in `_shared/menu/data/menu_manifest.json`, the single source of the
+reference in `common/menu/data/menu_manifest.json`, the single source of the
 rows: `<menu_key>/<row>` (the row id, or the config path of a feature row),
 plus `:on`, `:off` or `:toggle` for a check, toggle or feature row and
 `=<value>` for a choice. A submenu, a list or a picker row is refused; one
 entry of a list is not (below).
-`_shared/menu/engine/item_ref.lua` owns the grammar and its checks
+`common/menu/engine/item_ref.lua` owns the grammar and its checks
 against the manifest, pinned by
-`_shared/tests/corpus/menu/menu_item_ref_vectors.json` (both Lua suites and
+`common/tests/corpus/menu/menu_item_ref_vectors.json` (both Lua suites and
 `windows/menu/engine/item_ref.ahk` replay it).
 
 - The reference is checked against the shipped manifest where the binding is
@@ -143,7 +143,7 @@ against the manifest, pinned by
 - A row drawn once per entry takes `@<entry>` after the row, then its mode:
   `hotstring_category_menu/hotstring_category_sections@rolls/hc:off`. The entry
   is the stable key the row's provider marked it with, the keys of the rows
-  above it first (`_shared/menu/engine/rows/row_entries.lua` and `row_entries.ahk`);
+  above it first (`common/menu/engine/rows/row_entries.lua` and `row_entries.ahk`);
   a list names its own entries, which have no row in the manifest. Marked
   today: hotstring languages, categories, sections and files, word delimiters,
   wrap symbols and their groups, and prompt profiles. Mark another list where
@@ -226,7 +226,7 @@ run in `packages/features/actions/src/windows/engine/user_actions.ahk`, which ow
   an AppleScript source (Terminal receives it as an `osascript` argument of a
   fixed run handler). Log lines name the action and its exit code only; the
   first stderr line is shown in the user's own notification, never logged.
-  The diagnostics redaction (`_shared/diagnostics/data/redaction.json`)
+  The diagnostics redaction (`common/diagnostics/data/redaction.json`)
   therefore never needs to see it. Like any process argument, the command is
   visible to the user's other processes (`ps`) while it runs.
 - Paths and shortcut names are not logged either: the notices that name

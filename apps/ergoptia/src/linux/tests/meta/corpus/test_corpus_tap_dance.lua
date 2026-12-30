@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Tap-Dance Corpus Replay (Linux)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/tap_dance/vectors.json through the shared
+--- Replays common/tests/corpus/tap_dance/vectors.json through the shared
 --- tap-dance machine the Linux engine runs (tap_hold/engine/tap_dance.lua).
 --- The Windows suite replays the same file through its AutoHotkey port.
 --- ==============================================================================
@@ -13,7 +13,7 @@ local Json = require("core.text.engine.json")
 local TapDance = require("tap_hold.engine.tap_dance")
 local Contract = require("tests.lua.keyboard.tap_dance_contract")
 
-local SHARED = helpers.driver_root() .. "/../_shared"
+local SHARED = helpers.driver_root() .. "/../common"
 
 local handle = assert(io.open(SHARED .. "/tests/corpus/tap_dance/vectors.json", "r"))
 local corpus = assert(Json.decode(handle:read("*a")), "tap_dance/vectors.json does not decode")

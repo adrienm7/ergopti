@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Network Document Page
 ; DESCRIPTION:
-; Replays _shared/updater/data/network_document_vectors.json against the AHK
+; Replays common/updater/data/network_document_vectors.json against the AHK
 ; port: the page Configuration > Network opens, on the installed version's tag.
 ; The Lua drivers replay the same file.
 ; ==============================================================================

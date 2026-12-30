@@ -1,4 +1,4 @@
-# _shared/hotstrings/data/personal_info/fields.toml
+# common/hotstrings/data/personal_info/fields.toml
 #
 # Which personal_info.toml fields are secrets, and how much of one may appear on
 # screen before it is typed. Read at runtime by every driver; see README.md for

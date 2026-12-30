@@ -13,7 +13,7 @@ Paris, from `origin/dev` 7d751e4b.
 
 ## 1. What is written more than once
 
-Paths are the package side; `apps/ergoptia/src/_shared/layouts/` is a mount of
+Paths are the package side; `apps/ergoptia/src/common/layouts/` is a mount of
 `packages/layout/layouts/src/common/`.
 
 ### Reading a macOS .keylayout
@@ -82,7 +82,7 @@ The resolve helpers of the canonical form (`key_map_index`, `key_entry`,
 
 ### The case of a word
 
-- Selection actions on the computers: `_shared/core/text/engine/unicode_case`
+- Selection actions on the computers: `common/core/text/engine/unicode_case`
   (Lua, the complete Unicode mappings) and `hotstrings/src/windows/engine/text_case.ahk`
   (the system's simple mappings).
 - Shift on a word on the phones: `Casing.swift` (`upper`, `lower`, `next`),

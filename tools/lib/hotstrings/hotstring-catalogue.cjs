@@ -5,7 +5,7 @@
  * MODULE: Hotstring Catalogue Paths
  * DESCRIPTION:
  * Where the tools read and write the hotstring catalogue. The drivers see one
- * folder, _shared/hotstrings/data/catalogue/, with a subfolder per language
+ * folder, common/hotstrings/data/catalogue/, with a subfolder per language
  * pack; it is a module mount of @ergopti/hotstrings-catalog, which keeps the
  * rules valid everywhere in common/catalogue/ and each pack in
  * languages/<pack>/ (restructure plan sections 9.2 and 9.12). A generator or
@@ -46,7 +46,7 @@ function packDir(pack) {
 
 /**
  * The package file behind a catalogue-relative path.
- * @param {string} relative A path below _shared/hotstrings/data/catalogue/,
+ * @param {string} relative A path below common/hotstrings/data/catalogue/,
  *   such as "_index.toml" or "french/autocorrection.toml".
  * @returns {string} The absolute package file.
  * @throws {Error} On an empty, absolute or climbing path.

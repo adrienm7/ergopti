@@ -149,7 +149,7 @@ local function with_fixture(options, body)
 		local renderer = assert(require("menu.engine.renderer").new({
 			platform = "hs",
 			manifest_path = function()
-				return helpers.driver_root() .. "../_shared/menu/data/menu_manifest.json"
+				return helpers.driver_root() .. "../common/menu/data/menu_manifest.json"
 			end,
 			json_decode = function(text)
 				local manifest = require("core.text.engine.json").decode(text)

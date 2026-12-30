@@ -16,7 +16,7 @@
 --- DEPENDENCIES:
 --- - lib.logger (project-wide logger).
 --- - hs.json, hs.sqlite3, hs.fs.
---- - Canonical SQLite schema: apps/ergoptia/src/_shared/metrics/data/db/schema.sql.
+--- - Canonical SQLite schema: apps/ergoptia/src/common/metrics/data/db/schema.sql.
 --- ==============================================================================
 
 local M = {}
@@ -361,7 +361,7 @@ local function _initialize_db(db, existed)
 	end
 
 	-- Ensure meta keys exist (INSERT OR IGNORE is idempotent on replay). This set MUST
-	-- stay in lockstep with the meta seeds in _shared/metrics/data/db/schema.sql: the schema
+	-- stay in lockstep with the meta seeds in common/metrics/data/db/schema.sql: the schema
 	-- block runs only on a fresh DB, so any key missing here is never back-filled into
 	-- an existing/older DB, and writes to it become silent no-op UPDATEs. 'rev' was the
 	-- omitted key — its UPDATE froze the UI cache-invalidation counter at 0 (F-L2).

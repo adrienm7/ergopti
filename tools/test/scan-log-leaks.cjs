@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Real Log Leak Scanner
  * DESCRIPTION:
- * Runs the page-side redactor (_shared/ui/redact.js) over the real daily logs of
+ * Runs the page-side redactor (common/ui/redact.js) over the real daily logs of
  * this machine and counts, per leak class, what the raw logs hold and what is
  * still there after redaction. It prints counts only, never log content, so its
  * output can be pasted into an issue. A class that survives redaction is a rule
@@ -31,7 +31,7 @@ const vm = require('vm');
 const AppDirs = require('./lib/app-dirs.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', '_shared');
+const SHARED = path.join(ROOT, 'apps', 'ergoptia', 'src', 'common');
 
 /**
  * Loads the page-side redactor exactly as the diagnostics page does.

@@ -324,7 +324,7 @@ try {
 		'apps/ergoptia/src/linux/install.sh',
 		'apps/ergoptia/src/linux/updater/native/archive_publication.c',
 		'apps/ergoptia/src/linux/updater/native/archive_publication.h',
-		'apps/ergoptia/src/_shared/core/network/data/linux_native_runtime.json',
+		'apps/ergoptia/src/common/core/network/data/linux_native_runtime.json',
 		'packages/layout/layouts/catalog/common/index.json',
 		'package.json',
 		helperRelative

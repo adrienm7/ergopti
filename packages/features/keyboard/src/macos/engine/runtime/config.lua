@@ -401,7 +401,7 @@ local _chord_catalogue = nil
 --- Replaces the hardcoded French label of any action that also exists in the one
 --- action registry with its translated one.
 ---
---- This catalogue's entries and the rows of _shared/shortcuts/data/actions/actions.toml
+--- This catalogue's entries and the rows of common/shortcuts/data/actions/actions.toml
 --- are now ONE namespace: the 18 that always overlapped, plus the 32 merged on
 --- 2026-08-03, plus 4 that turned out to be Karabiner spellings of an action the
 --- registry already carried (`return`≡`enter`, `delete_fwd`≡`delete`, `cmd_tab`
@@ -466,7 +466,7 @@ local function name_modifier_holds(actions)
 end
 
 --- Names the layer holds (those declaring `hold_layer`) by the label the shared
---- hold picker gives that layer on every driver (_shared/tap_hold/engine/
+--- hold picker gives that layer on every driver (common/tap_hold/engine/
 --- hold_options.lua: tap_hold.hold.<layer>_layer). The navigation layer hold
 --- read « Layer nav. — Actif tant que maintenu » in French in every locale.
 --- @param actions table The decoded action list, mutated in place.

@@ -4,7 +4,7 @@
 --- MODULE: Diagnostic Engine Edges Behavior Contract
 --- DESCRIPTION:
 --- Runs the shared contract
---- _shared/tests/lua/diagnostics/healthcheck_share/edges_behaviour_contract.lua on
+--- common/tests/lua/diagnostics/healthcheck_share/edges_behaviour_contract.lua on
 --- this driver.
 --- ==============================================================================
 

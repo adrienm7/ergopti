@@ -1,4 +1,4 @@
---- _shared/updater/engine/repository_url.lua
+--- common/updater/engine/repository_url.lua
 
 --- ==============================================================================
 --- MODULE: Repository URL Policy (Shared Lua)
@@ -9,7 +9,7 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Second line of defence: the shared pages only offer a link that passes
----    `isRepositoryUrl` (_shared/ui/repository_links.js); the host checks the
+---    `isRepositoryUrl` (common/ui/repository_links.js); the host checks the
 ---    same rule again before it opens anything, because a page message is data.
 --- 2. One predicate for the Versions window and the update-check window's notes
 ---    pane on macOS and Linux, so the two cannot drift.

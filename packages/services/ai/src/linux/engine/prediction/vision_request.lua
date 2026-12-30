@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Sends a screenshot to the vision model an llm_screen_region, llm_screen_full
 --- or llm_screen_error binding names and returns the model's answer text. The
---- request bodies come from the shared _shared/ai/engine/prediction/vision.lua; this module
+--- request bodies come from the shared common/ai/engine/prediction/vision.lua; this module
 --- adds the address and the credentials.
 ---
 --- FEATURES & RATIONALE:

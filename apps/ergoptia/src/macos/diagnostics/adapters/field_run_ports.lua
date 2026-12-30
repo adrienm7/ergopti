@@ -519,7 +519,7 @@ function M.new_installed()
 	function ports.pid()
 		return assert(tonumber(hs.processInfo.processID), "hs.processInfo.processID is unavailable")
 	end
-	--- The installed folder: folder.macos of _shared/diagnostics/data/field_run_protocol.json.
+	--- The installed folder: folder.macos of common/diagnostics/data/field_run_protocol.json.
 	--- @return string|nil folder nil when HOME is unset.
 	function ports.installed_folder()
 		local protocol = assert(require("core.fs.adapters.json_codec").decode_file(

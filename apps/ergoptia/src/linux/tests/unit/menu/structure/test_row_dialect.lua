@@ -24,7 +24,7 @@
 --- before wherever the data is right.
 ---
 --- WHY IT LIVES IN THE LINUX SUITE:
---- the renderer is `_shared/menu/engine/renderer.lua`, shared by macOS and Linux and
+--- the renderer is `common/menu/engine/renderer.lua`, shared by macOS and Linux and
 --- mirrored in windows/menu/engine/manifest_menu.ahk. This suite is the one that loads
 --- the shared module directly and runs on plain LuaJIT in CI.
 --- ==============================================================================

@@ -1,4 +1,4 @@
---- _shared/metrics/engine/capture/physical_configuration_observation.lua
+--- common/metrics/engine/capture/physical_configuration_observation.lua
 
 --- Bounded configuration receipts only; native context and capture are separate owners.
 local ConfigKeys = require("settings.engine.keys")

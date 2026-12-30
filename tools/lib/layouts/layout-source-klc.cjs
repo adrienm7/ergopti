@@ -5,7 +5,7 @@
  * MODULE: Ergopti Layout Source KLC Export
  * DESCRIPTION:
  * Compiles a structured source straight to the KLC writer's canonical form
- * (_shared/ui/layout_composer/target_compiler.js; a preserved import's XML is
+ * (common/ui/layout_composer/target_compiler.js; a preserved import's XML is
  * read by the shared Lua export adapter instead), then admits it and builds
  * the MSKLC file and report through the shared target export
  * (target_export.js) with the existing Windows generator, the same steps the

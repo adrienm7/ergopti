@@ -1595,7 +1595,7 @@ TOML_BuildConfigDocumentCandidate(Source, Updates, Prefixes, ExpectedSnapshot :=
 		Line := _TOML_ConfigPathName(Relative) . " = " . TOML_RenderValue(Desired["value"]) . Eol
 		; A table dotted keys already define takes the new key as one more dotted
 		; line after its last sibling, as the shared writer does
-		; (_shared/core/text/engine/toml_codec/writer.lua), not at its header.
+		; (common/core/text/engine/toml_codec/writer.lua), not at its header.
 		Sibling := _TOML_ConfigLastDottedSibling(Records, Parts, Owner.Length, Dropped, Expected)
 		if Sibling {
 			if !AfterRecord.Has(Sibling)

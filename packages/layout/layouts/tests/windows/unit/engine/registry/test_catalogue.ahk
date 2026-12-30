@@ -426,7 +426,7 @@ _LCT_ExtensionBindingCase() {
 Test("layout extensions: the shared binding vectors decide the same sources on Windows (layout-extension-binding)",
 	_LCT_ExtensionBindingVectorsCase)
 
-; Replays _shared/tests/corpus/layouts/extension_binding_vectors.json through the
+; Replays common/tests/corpus/layouts/extension_binding_vectors.json through the
 ; real scanner on real files, the vectors the macOS and Linux suites replay.
 _LCT_ExtensionBindingVectorsCase() {
 	Doc := JsonParse(_LCT_Read(_SharedDir . "\tests\corpus\layouts\extension_binding_vectors.json"))

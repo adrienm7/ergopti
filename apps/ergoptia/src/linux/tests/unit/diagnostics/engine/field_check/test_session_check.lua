@@ -153,7 +153,7 @@ helpers.describe("field run session check (linux)", function()
 		local FieldRun = require("diagnostics.engine.field_run.field_run")
 		helpers.assert_eq(FieldRun.CHECK_RUNNERS.session, "diagnostics.ui.field_check.session_check")
 		helpers.assert_eq(require(FieldRun.CHECK_RUNNERS.session).title_key, "field_check.session.title")
-		local spec = FieldRun.load(helpers.driver_root() .. "/../_shared", helpers.driver_root())
+		local spec = FieldRun.load(helpers.driver_root() .. "/../common", helpers.driver_root())
 		helpers.assert_eq(spec.step_by_id.field_session.check, "session")
 		-- The steps run before the timed reload, which ends the daemon that shows an in-app run.
 		helpers.assert_eq(spec.steps[#spec.steps].id, "driver_reload")

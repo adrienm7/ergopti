@@ -4,8 +4,8 @@
 --- MODULE: Script Chord Catalogue (macOS)
 --- DESCRIPTION:
 --- Reads the four script-management chords every driver shares
---- (_shared/shortcuts/data/actions/script_chords.json) through the shared rule module
---- (_shared/keyboard/engine/layers/script_chords.lua), and answers what an empty configuration
+--- (common/shortcuts/data/actions/script_chords.json) through the shared rule module
+--- (common/keyboard/engine/layers/script_chords.lua), and answers what an empty configuration
 --- holds for them: each slot on its manifest default, which is its preset, and
 --- the submenu's switch on its default.
 ---

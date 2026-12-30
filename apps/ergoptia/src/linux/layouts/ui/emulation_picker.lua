@@ -4,7 +4,7 @@
 --- BRIDGE HANDLER: Emulation Picker
 --- DESCRIPTION:
 --- « Layout to emulate › Others… » on Linux: binds the shared picker session
---- (_shared/layouts/engine/emulation/picker_session.lua) to the WebKit manager's
+--- (common/layouts/engine/emulation/picker_session.lua) to the WebKit manager's
 --- exact page epoch. The menu hands it the catalogue and the same write its
 --- radio rows run, so a layout chosen here applies live as a tray click does.
 --- Bridge name: "emulation_picker_bridge"

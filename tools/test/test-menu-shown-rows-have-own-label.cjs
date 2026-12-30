@@ -27,7 +27,7 @@
  *
  * KEYS READ AS THEIR NAMES (lot CB):
  * The Tap-Hold rows read LCtrl, RShift and a hold printed `lalt`. No row
- * text, nor any name of _shared/layouts/data/keycodes/key_names.json, may hold a key
+ * text, nor any name of common/layouts/data/keycodes/key_names.json, may hold a key
  * id or abbreviation in any locale; the rendered walks apply the same judge.
  *
  * THE STRICT RULE, MENU OR NOT:
@@ -49,8 +49,8 @@ const { appPath } = require('../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const ERGOPTI = path.join(ROOT, 'apps', 'ergoptia', 'src');
-const LOCALES = appPath('_shared', 'core', 'i18n', 'data', 'locales');
-const MENU_MANIFEST = appPath('_shared', 'menu', 'data', 'menu_manifest.json');
+const LOCALES = appPath('common', 'core', 'i18n', 'data', 'locales');
+const MENU_MANIFEST = appPath('common', 'menu', 'data', 'menu_manifest.json');
 const FEATURES = appPath('windows', '_generated', 'features_manifest.ahk');
 
 const LOCALE_COUNT = 21;

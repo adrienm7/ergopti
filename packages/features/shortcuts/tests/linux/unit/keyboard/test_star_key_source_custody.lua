@@ -46,7 +46,7 @@ end
 
 --- The shipped registry, read independently of the module.
 local function registry_keys()
-	local path = helpers.driver_root() .. "/../_shared/layouts/data/keycodes/physical_keys.json"
+	local path = helpers.driver_root() .. "/../common/layouts/data/keycodes/physical_keys.json"
 	return Json.decode(Sandbox.read_bytes(path)).keys
 end
 

@@ -12,7 +12,7 @@
 --- 1. An open editor keeps its document: the request reaches the page, which
 ---    opens its form or keeps the text as a draft.
 --- 2. The shortcut's rule is the one of the macOS driver
----    (_shared/hotstrings/engine/catalogue/selected_text.lua).
+---    (common/hotstrings/engine/catalogue/selected_text.lua).
 --- ==============================================================================
 
 local M = {}
