@@ -89,9 +89,11 @@ FSDelete(Path) {
 		Disk.files.Delete(Path)
 	return true
 }
-FSMove(From, To, Over) {
-	if !Called("move", From, To, Over)
+FSAtomicMoveReplace(From, To, &Code := 0) {
+	if !Called("move", From, To) {
+		Code := 5
 		return false
+	}
 	Disk.files[To] := Disk.files.Delete(From)
 	return true
 }
@@ -258,7 +260,7 @@ Case_Order() {
 	Keystats.ledger_purge := ASKED
 	Same(true, KL_LedgerPurge_Run())
 	Same("copies C:\store\, " . BEFORE . "close C:\store\data.sql, " . REMOVED
-		. "close C:\store\data.sql.purging, close C:\store\data.sql, move C:\store\data.sql.purging C:\store\data.sql 1, "
+		. "close C:\store\data.sql.purging, close C:\store\data.sql, move C:\store\data.sql.purging C:\store\data.sql, "
 		. "backup own, save , leave Object, encrypt-again, refresh C:\store", Calls())
 	Same("start Keystats Removing from the history file what the purge deleted..., success Keystats The history file no longer holds what the purge deleted.", Logs())
 	Same(true, KL_LedgerPurge_Run())
@@ -303,7 +305,7 @@ Case_Refusals() {
 		["delete", 0, "an unfinished copy of the history file could not be removed"],
 		["settled", 0, "the last write to the history file is not settled"],
 		["create", 0, "the new history file could not be created"], ["write", 0, "the new history file could not be written"],
-		["flush", 0, "the new history file did not reach the disk"], ["move", 0, "the history file is held by another program"],
+		["flush", 0, "the new history file did not reach the disk"], ["move", 0, "the history file is held by another program (Win32 5)"],
 		["backup", 0, "the refresh of the statistics copy could not be recorded"], ["save", 0, "the journal state could not be saved"]] {
 		Clean()
 		Keystats.ledger_purge := ASKED, Child.answers := Map("ingest", Map("ok", true, "eof", true)), Child.answers[Step[1]] := Step[2]
@@ -321,7 +323,7 @@ Case_Refusals() {
 ; What was opened is closed before the unfinished copy is removed: Windows removes no open file.
 Case_ClosedBeforeRemoved() {
 	for Step, Closed in Map("write", "close C:\store\data.sql.purging, close C:\store\data.sql, ", "create", "close C:\store\data.sql, ",
-		"move", "move C:\store\data.sql.purging C:\store\data.sql 1, close C:\store\data.sql, ") {
+		"move", "move C:\store\data.sql.purging C:\store\data.sql, close C:\store\data.sql, ") {
 		Clean()
 		Keystats.ledger_purge := ASKED, Child.answers := Map("ingest", Map("ok", true, "eof", true), Step, 0), Child.calls := []
 		Same(false, KL_LedgerPurge_Run())
