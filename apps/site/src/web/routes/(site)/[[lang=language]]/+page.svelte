@@ -217,7 +217,8 @@
 	@layer page {
 		/* The page's one sentence, larger than any other title of the site. */
 		h1 {
-			font-size: clamp(3.25rem, 1.2rem + 8.2vw, 8rem);
+			/* The largest text of a narrow screen stops where its longest word fits. */
+			font-size: min(clamp(3.25rem, 1.2rem + 8.2vw, 8rem), 20vw);
 			font-weight: 800;
 			margin-block-end: 0.3em;
 		}
