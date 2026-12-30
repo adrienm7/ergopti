@@ -662,13 +662,6 @@
 		{
 			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
 			"source": "ClassName := Buffer(64, 0)",
-			"original": "64",
-			"replacement": "65",
-			"reason": "The buffer only grows by a byte: the class read is still bounded to 32 characters, and #32768 fits either way."
-		},
-		{
-			"file": "{ergoptia.windows}/tray/adapters/menu_style.ahk",
-			"source": "ClassName := Buffer(64, 0)",
 			"original": "0",
 			"replacement": "1",
 			"reason": "GetClassNameW writes the class name and its terminating zero, and StrGet stops there: the initial fill is never read."
