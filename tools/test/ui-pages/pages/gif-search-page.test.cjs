@@ -124,7 +124,12 @@ test('off, the page asks nothing and only offers its switch', () => {
 	const page = loadPage();
 	assert.deepEqual(page.take(), ['ready']);
 	page.receive({ on: false });
-	assert.deepEqual(page.hidden('search-area', 'credit', 'pictures'), [true, true, true]);
+	assert.deepEqual(page.hidden('choices', 'searching', 'credit', 'pictures'), [
+		true,
+		true,
+		true,
+		true
+	]);
 	assert.deepEqual(page.take(), []);
 	page.set('on', 'checked', true);
 	assert.deepEqual(page.take(), [{ session: 's1', action: 'turn', on: true }]);
@@ -296,7 +301,7 @@ test('Escape and the button close, and a state of another session changes nothin
 	const page = openPage();
 	page.take();
 	page.tell({ session: 's2', on: false });
-	assert.equal(page.byId('search-area').hidden, false);
+	assert.deepEqual(page.hidden('choices', 'searching'), [false, false]);
 	dispatch(page.document, 'keydown', { key: 'Escape', isComposing: true });
 	dispatch(page.document, 'keydown', { key: 'Escape' });
 	dispatch(page.byId('close'), 'click');

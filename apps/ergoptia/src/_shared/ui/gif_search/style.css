@@ -58,8 +58,7 @@ select {
 
 header,
 main,
-.area,
-.area > section {
+.card {
 	display: grid;
 	gap: var(--gs-space);
 	grid-template-columns: minmax(0, 1fr);
@@ -67,8 +66,7 @@ main,
 main {
 	margin-block: var(--gs-space) 1rem;
 }
-.area > section,
-.area > form {
+.card {
 	background: var(--scale-card);
 	border: var(--gs-line);
 	border-radius: 0.75rem;
@@ -85,6 +83,14 @@ main {
 	flex: 1 1 14rem;
 	gap: 0.25rem;
 	max-width: none;
+}
+
+/* The words and their button on one line, under what the field is for. */
+#searching {
+	grid-template-columns: minmax(0, 1fr) auto;
+}
+#words-label {
+	grid-column: 1 / -1;
 }
 
 /* Components */

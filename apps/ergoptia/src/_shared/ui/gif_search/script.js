@@ -183,7 +183,7 @@
 	function draw() {
 		const { name, credit, hint, needs_key: needsKey, ready, rated } = site();
 		$('on').checked = state.on;
-		$('search-area').hidden = !state.on;
+		$('choices').hidden = !state.on;
 		drawSites();
 		$('safe').checked = state.safe;
 		$('safe-choice').hidden = !rated;
@@ -192,7 +192,7 @@
 		$('key-label').textContent = t(TEXT + 'key_label', { site: name });
 		$('key-help').textContent = t(TEXT + 'key_help', { site: name });
 		$('key-forget').textContent = t(TEXT + 'key_forget');
-		$('searching').hidden = !ready;
+		$('searching').hidden = !state.on || !ready;
 		$('words-label').textContent = t(TEXT + 'search', { site: name });
 		$('words').placeholder = hint || '';
 		$('credit').hidden = !state.on;
