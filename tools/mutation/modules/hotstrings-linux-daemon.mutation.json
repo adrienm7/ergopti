@@ -784,6 +784,146 @@
 			"replacement": "false",
 			"occurrence": 34,
 			"reason": "only finish_startup runs since the checkpoint of the line before the last one, with nothing requested: it releases the preparation token and requests nothing"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if claimed ~= nil then ffi.C.free(claimed) end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "this start-up check runs once and free() takes a null pointer: only one short text is kept or let go before the process goes on (the real path the environment claims)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if claimed ~= nil then ffi.C.free(claimed) end",
+			"original": "ffi.C.free(claimed)",
+			"replacement": "do end",
+			"reason": "this start-up check runs once and free() takes a null pointer: only one short text is kept or let go before the process goes on (the real path the environment claims)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "assert(ffi.C.setenv(\"ERGOPTI_LITERAL_DRIVER_ROOT\", SCRIPT_DIR, 1) == 0, \"cannot export driver root\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "any overwrite flag but zero replaces the variable: the driver root"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "assert(ffi.C.setenv(\"ERGOPTI_LITERAL_DIRECT\", \"1\", 1) == 0, \"cannot export source mode\")",
+			"original": "\"cannot export source mode\"",
+			"replacement": "\"\"",
+			"reason": "setting a fixed valid name only fails out of memory: this message is not reachable (source mode)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialized\") end",
+			"original": "error(\"input capture gate already initialized\")",
+			"replacement": "do end",
+			"reason": "main() runs once in the loaded chunk, which creates the variable empty: the gate is never there before this line"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if actual ~= nil then ffi.C.free(actual) end",
+			"original": "actual ~= nil",
+			"replacement": "true",
+			"reason": "this start-up check runs once and free() takes a null pointer: only one short text is kept or let go before the process goes on (the real path of this entry)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "assert(ffi.C.setenv(\"ERGOPTI_LITERAL_SHARED_ROOT\", SHARED_LUA_DIR, 1) == 0, \"cannot export shared root\")",
+			"original": "\"cannot export shared root\"",
+			"replacement": "\"\"",
+			"reason": "setting a fixed valid name only fails out of memory: this message is not reachable (shared root)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialized\") end",
+			"original": "\"input capture gate already initialized\"",
+			"replacement": "\"\"",
+			"reason": "main() runs once in the loaded chunk, which creates the variable empty: the gate is never there before this line"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if actual ~= nil then ffi.C.free(actual) end",
+			"original": "actual ~= nil",
+			"replacement": "false",
+			"reason": "this start-up check runs once and free() takes a null pointer: only one short text is kept or let go before the process goes on (the real path of this entry)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if notice_i18n then",
+			"original": "notice_i18n",
+			"replacement": "true",
+			"reason": "without the translations the call below raises inside its own pcall: no notice either way"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if actual ~= nil then ffi.C.free(actual) end",
+			"original": "~=",
+			"replacement": "==",
+			"reason": "this start-up check runs once and free() takes a null pointer: only one short text is kept or let go before the process goes on (the real path of this entry)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "assert(ffi.C.setenv(\"ERGOPTI_LITERAL_DRIVER_ROOT\", SCRIPT_DIR, 1) == 0, \"cannot export driver root\")",
+			"original": "\"cannot export driver root\"",
+			"replacement": "\"\"",
+			"reason": "setting a fixed valid name only fails out of memory: this message is not reachable (driver root)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if actual ~= nil then ffi.C.free(actual) end",
+			"original": "ffi.C.free(actual)",
+			"replacement": "do end",
+			"reason": "this start-up check runs once and free() takes a null pointer: only one short text is kept or let go before the process goes on (the real path of this entry)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "assert(ffi.C.unsetenv(name) == 0, \"cannot clear stale literal root\")",
+			"original": "\"cannot clear stale literal root\"",
+			"replacement": "\"\"",
+			"reason": "clearing a fixed valid name never fails: this message is not reachable"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if claimed ~= nil then ffi.C.free(claimed) end",
+			"original": "claimed ~= nil",
+			"replacement": "true",
+			"reason": "this start-up check runs once and free() takes a null pointer: only one short text is kept or let go before the process goes on (the real path the environment claims)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "assert(ffi.C.setenv(\"ERGOPTI_LITERAL_DIRECT\", \"1\", 1) == 0, \"cannot export source mode\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "any overwrite flag but zero replaces the variable: the source mode"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if claimed ~= nil then ffi.C.free(claimed) end",
+			"original": "claimed ~= nil",
+			"replacement": "false",
+			"reason": "this start-up check runs once and free() takes a null pointer: only one short text is kept or let go before the process goes on (the real path the environment claims)"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "assert(ffi.C.setenv(\"ERGOPTI_LITERAL_SHARED_ROOT\", SHARED_LUA_DIR, 1) == 0, \"cannot export shared root\")",
+			"original": "1",
+			"replacement": "2",
+			"reason": "any overwrite flag but zero replaces the variable: the shared root"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if input_capture_gate ~= nil then error(\"input capture gate already initialized\") end",
+			"original": "input_capture_gate ~= nil",
+			"replacement": "false",
+			"reason": "main() runs once in the loaded chunk, which creates the variable empty: the gate is never there before this line"
+		},
+		{
+			"file": "{ergoptia.linux}/ergopti_hotstrings.lua",
+			"source": "if hook_down then",
+			"original": "hook_down",
+			"replacement": "true",
+			"reason": "a running or recovering hook makes poll() answer « running », neither of the two answers read here, and the outage it clears is already clear: only the supervisor restarts a stopped hook"
 		}
 	]
 }
