@@ -1,0 +1,542 @@
+{
+	"schema": 1,
+	"targets": [
+		{
+			"lane": "node",
+			"mutate": [
+				"{ergoptia.android}/tools/*.{cjs,mjs}",
+				"!{ergoptia.android}/tools/build-apk.cjs",
+				"!{ergoptia.android}/tools/make-assets.mjs",
+				"!{ergoptia.android}/tools/tap-hold-cases.mjs",
+				"{ergoptia.ios}/tools/*.mjs",
+				"{tools.build}/android.cjs",
+				"{tools.build}/ios.cjs",
+				"{tools.build}/build-module-roots.cjs",
+				"{tools.build}/build-site-seo.cjs",
+				"{tools.build}/feature-generators.cjs"
+			],
+			"tests": [
+				"{tools.test}/mutation/tools/build/*.test.js",
+				"{tools.test}/test-android-{store,systems}.cjs",
+				"{tools.test}/test-mutation-android-tools-{hotstrings,resources}.cjs",
+				"{tools.test}/test-{module-roots,phone-setting-defaults,site-phone-page,site-seo-gate}.cjs"
+			]
+		},
+		{
+			"lane": "node",
+			"mutate": ["{ergoptia.shared}/core/ports/*.spec.js"],
+			"tests": [
+				"{tools.test}/mutation/tools/modules/{core-contracts,port_*}.test.js",
+				"{tools.test}/test-port-*.cjs"
+			]
+		},
+		{
+			"lane": "python",
+			"mutate": ["{ergoptia.android}/tools/emoji_font.py", "{tools.build}/train-next-word.py"],
+			"tests": ["{ergoptia.android}/tools/*_test.py", "{tools.build}/train_next_word_*_test.py"]
+		}
+	],
+	"equivalents": [
+		{
+			"file": "{ergoptia.android}/tools/libraries.cjs",
+			"source": "if (wrong) refused.push(wrong);",
+			"original": "wrong",
+			"replacement": "true",
+			"reason": "The list of refusals is only read when no server gave the file, and each entry is then a refusal: the null that a success adds is never read."
+		},
+		{
+			"file": "{ergoptia.android}/tools/lint-app.cjs",
+			"source": "const left = JSON.parse(fs.readFileSync(LEFT, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the list of the warnings is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-data.cjs",
+			"source": "const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the shared file is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-data.cjs",
+			"source": "return all.length > 0 && all.every((v) => COLOR.test(v)) ? 'int' : 'String';",
+			"original": ">",
+			"replacement": ">=",
+			"reason": "An empty list is a boolean list for the test of the line above, so no list of length 0 comes to this comparison."
+		},
+		{
+			"file": "{tools.build}/build-module-roots.cjs",
+			"source": "(a.kind === b.kind ? 0 : a.kind === 'file' ? -1 : 1) ||",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Array.sort reads the sign of what a comparison returns, never its size: 2 orders the two entries as 1 does."
+		},
+		{
+			"file": "{tools.build}/build-module-roots.cjs",
+			"source": "(a.kind === b.kind ? 0 : a.kind === 'file' ? -1 : 1) ||",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Array.sort reads the sign of what a comparison returns, never its size: 2 orders the two entries as 1 does."
+		},
+		{
+			"file": "{tools.build}/build-module-roots.cjs",
+			"source": "(a.path < b.path ? -1 : 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "Array.sort reads the sign of what a comparison returns, never its size: 2 orders the two entries as 1 does."
+		},
+		{
+			"file": "{tools.build}/build-module-roots.cjs",
+			"source": "(a.path < b.path ? -1 : 1)",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "Array.sort reads the sign of what a comparison returns, never its size: 2 orders the two entries as 1 does."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/make-project.mjs",
+			"source": "const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the release is read alike."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/make-resources.mjs",
+			"source": "const kept = JSON.parse(fs.readFileSync(index, 'utf8')).filter(([id]) => {",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the file is read alike."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/make-resources.mjs",
+			"source": "if (!JSON.parse(fs.readFileSync(file(id), 'utf8')).board) return true;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the file is read alike."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/make-resources.mjs",
+			"source": "fs.mkdirSync(to(''), { recursive: true });",
+			"original": "true",
+			"replacement": "false",
+			"reason": "everything() has removed and made the folder of the resources just before: its parent is there and the folder of the words is not."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/make-resources.mjs",
+			"source": "const common = (name) => JSON.parse(fs.readFileSync(path.join(TOUCH, `${name}.json`), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the file is read alike."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/make-resources.mjs",
+			"source": "fs.readFileSync(repoPaths.abs('clipboard.package', 'catalog', 'common', 'clipboard.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the file is read alike."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/make-resources.mjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the file is read alike."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/make-resources.mjs",
+			"source": "fingers === 2 ? two : 'none',",
+			"original": "'none'",
+			"replacement": "''",
+			"reason": "action() gives « none » for any usual action that is not in its list, and the empty text is in none."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/run-simulator.mjs",
+			"source": "return Number(/^\\s*(\\d+)\\s.*\\sWordService\\s/m.exec(heap)?.[1] ?? 0);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count is only compared with « more than one »: a count of 1 is no red, as 0 is none."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/run-simulator.mjs",
+			"source": "return 0;",
+			"original": "0",
+			"replacement": "undefined",
+			"reason": "The count is only compared with « more than one », which undefined is not either."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/run-simulator.mjs",
+			"source": "return 0;",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The count is only compared with « more than one »: a count of 1 is no red, as 0 is none."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/run-simulator.mjs",
+			"source": "const manifest = JSON.parse(fs.readFileSync(path.join(folder, 'manifest.json'), 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the list of the pictures is read alike."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/run-simulator.mjs",
+			"source": "fs.mkdirSync(folder, { recursive: true });",
+			"original": "true",
+			"replacement": "false",
+			"reason": "out/ is there, since app-id.txt was read in it at the start, and the folder itself was removed on the line above: only its last part is to be made."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/run-simulator.mjs",
+			"source": "failed += 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 1,
+			"reason": "The count of failures only ever grows and is only read as « none or some »: two for one failure is still some."
+		},
+		{
+			"file": "{ergoptia.ios}/tools/run-simulator.mjs",
+			"source": "failed += 1;",
+			"original": "1",
+			"replacement": "2",
+			"occurrence": 2,
+			"reason": "The count of failures only ever grows and is only read as « none or some »: two for one failure is still some."
+		},
+		{
+			"file": "{ergoptia.android}/tools/bench.cjs",
+			"source": "const budgets = JSON.parse(fs.readFileSync(BUDGETS, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the figures is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/bench.cjs",
+			"source": "JSON.parse(fs.readFileSync(BUDGETS, 'utf8')),",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the figures is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/bench.cjs",
+			"source": "const earlier = options.against && JSON.parse(fs.readFileSync(options.against, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the figures is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/key-places.cjs",
+			"source": "const free = [window[0] + bars.left, window[1], window[2] - bars.right, window[3] - bars.bottom];",
+			"original": "1",
+			"replacement": "2",
+			"reason": "This list holds the free part of the window, and its second number, the top, is never read: a bar of Android is never above the keys."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "const text = fs.readFileSync(LIBRARY, 'utf8');",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "The bytes are put in a template literal, which makes a text of them by the same rule (UTF-8): the script that runs is the same."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "return value.dead ? markOf(layout.dead?.[value.dead]) : null;",
+			"original": "value.dead",
+			"replacement": "true",
+			"reason": "A value that is an object without a dead key asks for the table called undefined, which no layout has: markOf gives null for it, as the other branch does."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "const text = (value ?? '').replace(/[\\u00a0\\u202f]/g, '') || (value ?? '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"occurrence": 1,
+			"reason": "This text replaces a missing value only, and a word of seven letters is no more a single character than nothing is: both give null."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "const text = (value ?? '').replace(/[\\u00a0\\u202f]/g, '') || (value ?? '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"occurrence": 3,
+			"reason": "This place is reached with a missing value only, and a word of seven letters is no more a single character than nothing is: both give null."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "const own = (value) => (/^[a-z0-9]$/.test(value ?? '') ? value.toUpperCase() : OF_SIGN[value]);",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text replaces a missing value only, and neither the empty text nor a word of seven letters is one letter or one digit: the same branch is taken."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "for (const place of places) if (/^\\d$/.test(rows[place][1] ?? '')) give(place, rows[place][1]);",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "The text replaces a missing value only, and neither the empty text nor a word of seven letters is one digit: the place is passed over alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "'AT',",
+			"original": "'AT'",
+			"replacement": "''",
+			"reason": "A keyboard has 49 such places at most, and the 13 codes of signs with the 36 letters and digits come first in this list: one of them is always free before this one."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "'POUND',",
+			"original": "'POUND'",
+			"replacement": "''",
+			"reason": "A keyboard has 49 such places at most, and the 13 codes of signs with the 36 letters and digits come first in this list: one of them is always free before this one."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "'STAR'",
+			"original": "'STAR'",
+			"replacement": "''",
+			"reason": "A keyboard has 49 such places at most, and the 13 codes of signs with the 36 letters and digits come first in this list: one of them is always free before this one."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "give(place, codes.has(place) ? null : all.find((code) => !taken.has(code)));",
+			"original": "codes.has(place)",
+			"replacement": "false",
+			"reason": "give() begins by leaving a place that has its code, so the code found for it here is dropped as null is."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "const { layouts } = JSON.parse(fs.readFileSync(LIST, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the data is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-system-layouts.cjs",
+			"source": "const registry = JSON.parse(fs.readFileSync(PHYSICAL_KEYS, 'utf8')).keys;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the data is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/measure-frames.cjs",
+			"source": "const HIDDEN_MOST_MS = 200;",
+			"original": "200",
+			"replacement": "201",
+			"reason": "The time is a number of ticks of 10 ms: none is 201, so a time is above 200 exactly when it is above 201."
+		},
+		{
+			"file": "{ergoptia.android}/tools/measure-frames.cjs",
+			"source": "const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');",
+			"original": "2",
+			"replacement": "3",
+			"reason": "One more character is the letter of the state, the first field, which stays an empty field: those at 11 and 12, the only ones read, keep their places."
+		},
+		{
+			"file": "{ergoptia.android}/tools/measure-opening.cjs",
+			"source": "const steps = stepsOf(ask('KEYBOARD', 'opening') ?? '');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "Neither text names a step the opening waits for, so both are asked again: the steps of an answer that is not complete are never read."
+		},
+		{
+			"file": "{ergoptia.android}/tools/run-tests.cjs",
+			"source": "lists.flatMap((name) => JSON.parse(fs.readFileSync(path.join(folder, name), 'utf8')))",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the file is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/run-tests.cjs",
+			"source": "fs.rmSync(folder, { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "mkdtempSync made this folder at the beginning of the function, and nothing else removes it: force only matters for a folder that is not there."
+		},
+		{
+			"file": "{ergoptia.android}/tools/run-tests.cjs",
+			"source": "const floor = JSON.parse(fs.readFileSync(FLOOR, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the file is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/run-tests.cjs",
+			"source": "return text.length + (parent && parent !== name ? size(parent) : 0);",
+			"original": "0",
+			"replacement": "1",
+			"reason": "Each suite ends its line of parents with one that has none, so this adds 1 to the size of every suite: their order is the same."
+		},
+		{
+			"file": "{ergoptia.android}/tools/type-with-keyboard.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the registry of keys is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/type-with-keyboard.cjs",
+			"source": "if (sign === ' ') return { code: 'Space', held: [] };",
+			"original": "sign === ' '",
+			"replacement": "false",
+			"reason": "The place Space is the only one whose first level is a space, so the search below gives the same key with nothing held."
+		},
+		{
+			"file": "{ergoptia.android}/tools/type-with-keyboard.cjs",
+			"source": "if (sign === ' ') return { code: 'Space', held: [] };",
+			"original": "' '",
+			"replacement": "''",
+			"reason": "The place Space is the only one whose first level is a space, so the search below gives the same key with nothing held."
+		},
+		{
+			"file": "{ergoptia.android}/tools/type-with-keyboard.cjs",
+			"source": "{ key: code, down: true, wait: held.length ? before : BETWEEN_MS },",
+			"original": "held.length",
+			"replacement": "true",
+			"reason": "A key struck alone is never given a time of its own, so its « before » is BETWEEN_MS, the value of the other branch."
+		},
+		{
+			"file": "{ergoptia.android}/tools/type-with-keyboard.cjs",
+			"source": "for (let same = 0; same < STILL; ) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The first answer is a text and is compared with null: it is never the same, so the count is set to 0 before it is read."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-emoji-fonts.mjs",
+			"source": "const points = file.replace(/\\.?(?:svg|webp|png)$/i, '').split('-');",
+			"original": "/\\.?(?:svg|webp|png)$/i",
+			"replacement": "/(?!)/",
+			"reason": "parseInt stops at the first sign that is no hexadecimal digit, and the ending of a drawing begins with a point, s, w or p: the last code point is the same."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-emoji-fonts.mjs",
+			"source": "const points = file.replace(/\\.?(?:svg|webp|png)$/i, '').split('-');",
+			"original": "''",
+			"replacement": "'mutated'",
+			"reason": "parseInt stops at the first sign that is no hexadecimal digit, and « m » is none: the last code point is the same."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-emoji-fonts.mjs",
+			"source": "let image = sharp(source, density ? { density } : {});",
+			"original": "density",
+			"replacement": "true",
+			"reason": "sharp reads a density that is undefined as one that is not given: both objects ask for its usual one."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-emoji-fonts.mjs",
+			"source": "const known = JSON.parse(fs.readFileSync(styles, 'utf8'));",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the list of the styles is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-emoji-fonts.mjs",
+			"source": "fs.rmSync(folder, { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "mkdtempSync made this folder before the block, and nothing else removes it: force only matters for a folder that is not there."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-emoji.mjs",
+			"source": "const name = [kind, ...kept].join(': ');",
+			"original": "': '",
+			"replacement": "''",
+			"reason": "This name is only compared with others made here from the same parts. Without the sign two names would be alike only if one kind of emoji were the beginning of another and of its details, which the list of Unicode has not."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-emoji.mjs",
+			"source": "return JSON.parse(fs.readFileSync(file, 'utf8'))[kind].annotations;",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the annotations is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-emoji.mjs",
+			"source": "fs.rmSync(folder, { recursive: true, force: true });",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "mkdtempSync made this folder before the block, and nothing else removes it: force only matters for a folder that is not there."
+		},
+		{
+			"file": "{ergoptia.android}/tools/make-pictures.cjs",
+			"source": "fs.mkdirSync(SHOTS, { recursive: true });",
+			"original": "true",
+			"replacement": "false",
+			"reason": "build-apk.cjs, started two lines above, leaves out/, and the folder itself was just removed: only its last part is to be made."
+		},
+		{
+			"file": "{ergoptia.android}/tools/store-pictures.cjs",
+			"source": "'utf8'",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the data is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/store-pictures.cjs",
+			"source": "...{ card: color(HUE, 0, 100), mark: color(ACCENT, 75, 40) }",
+			"original": "0",
+			"replacement": "1",
+			"reason": "At a lightness of 100 the reach of a color is 0 whatever its saturation: both are white."
+		},
+		{
+			"file": "{ergoptia.android}/tools/store-pictures.cjs",
+			"source": "...{ back: color(HUE, 60, 13), ink: color(HUE, 0, 100) },",
+			"original": "0",
+			"replacement": "1",
+			"reason": "At a lightness of 100 the reach of a color is 0 whatever its saturation: both are white."
+		},
+		{
+			"file": "{ergoptia.android}/tools/store-pictures.cjs",
+			"source": "fs.readFileSync(repoPaths.abs('ergoptia.android', 'data', 'store-pictures.json'), 'utf8')",
+			"original": "'utf8'",
+			"replacement": "''",
+			"reason": "JSON.parse makes a text of the bytes that readFileSync gives without an encoding, by the same rule (UTF-8): the data is read alike."
+		},
+		{
+			"file": "{ergoptia.android}/tools/emoji_font.py",
+			"source": "side = int.from_bytes(next(iter(images.values()))[16:20], \"big\")",
+			"original": "16",
+			"replacement": "17",
+			"reason": "A PNG says its width in four bytes, the first of which is 0 below 16,777,216 points: the three others give the same side."
+		},
+		{
+			"file": "{tools.build}/train-next-word.py",
+			"source": "sys.path.insert(0, str(Path(__file__).resolve().parent.parent / \"lib\" / \"_generated\"))",
+			"original": "0",
+			"replacement": "1",
+			"reason": "The only folder that would come before is that of the script, which holds no repo_paths: the module found is the same."
+		},
+		{
+			"file": "{tools.build}/train-next-word.py",
+			"source": "weight, _, text = line.partition(\"\\t\") if weighted else (\"1\", \"\", line)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "This is the sign between a weight and its sentence, kept in « _ » and never read."
+		},
+		{
+			"file": "{tools.build}/train-next-word.py",
+			"source": "alone[word] += 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "Every count is doubled and so is their total: each share, and the order of the most frequent words, are the same."
+		},
+		{
+			"file": "{tools.build}/train-next-word.py",
+			"source": "whole = sum(seen.values()) or 1",
+			"original": "1",
+			"replacement": "2",
+			"reason": "The sum is 0 only when nothing was seen twice, and the loop that divides by it then has nothing to read."
+		},
+		{
+			"file": "{tools.build}/train-next-word.py",
+			"source": "share = share.clone()",
+			"original": "share = share.clone()",
+			"replacement": "pass",
+			"reason": "The three likelihoods were computed before this loop and each is read once, then dropped: what is set to 0 in one is in no other."
+		}
+	]
+}
