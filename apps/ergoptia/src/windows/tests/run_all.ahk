@@ -2260,6 +2260,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/diagnostics/ui/healthcheck/core/test_probe_dispatch.ahk
 #Include unit/diagnostics/ui/healthcheck/test_collection_worker_signals.ahk
 #Include unit/diagnostics/ui/healthcheck/core/test_window_new_host.ahk
+#Include unit/diagnostics/ui/healthcheck/core/test_failure_window_retry.ahk
 #Include unit/diagnostics/ui/healthcheck/test_report_boundaries.ahk
 #Include meta/corpus/test_corpus_diagnostics.ahk
 
