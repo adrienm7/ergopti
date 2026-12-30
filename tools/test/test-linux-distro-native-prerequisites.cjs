@@ -9,8 +9,8 @@ const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { bashExecutable } = require('../lib/host/git-bash.cjs');
-const ROOT = path.resolve(__dirname, '../..');
-const helper = path.join(ROOT, 'tools/test/prepare-linux-distro-unit.sh');
+const { REPO_ROOT: ROOT, abs: repoAbs } = require('#paths');
+const helper = repoAbs('tools.test', 'prepare-linux-distro-unit.sh');
 const bashPath = (value) =>
 	process.platform === 'win32'
 		? value.replaceAll('\\', '/').replace(/^([A-Za-z]):/, (_, drive) => `/${drive.toLowerCase()}`)
@@ -146,8 +146,8 @@ function runControls(scratch) {
 		}
 		// Exercise the real closed pin reader and both consumers, including malformed
 		// contracts. The independent retained-product hash fence stays immutable.
-		const pinFile = path.join(ROOT, 'tools/build/native-source-pins.json');
-		const reader = path.join(ROOT, 'tools/build/read-native-source-pin.py');
+		const pinFile = repoAbs('tools.build', 'native-source-pins.json');
+		const reader = repoAbs('tools.build', 'read-native-source-pin.py');
 		const pins = JSON.parse(fs.readFileSync(pinFile, 'utf8'));
 		const readPin = (script, section, field) =>
 			spawnSync('python3', [script, section, field], { encoding: 'utf8', timeout: HANG_BOUND_MS });
@@ -161,21 +161,18 @@ function runControls(scratch) {
 			}
 		}
 		const productFence = fs.readFileSync(
-			path.join(ROOT, 'tools/build/owned_runtime_product_build.py'),
+			repoAbs('tools.build', 'owned_runtime_product_build.py'),
 			'utf8'
 		);
 		assert.ok(productFence.includes(`LUA_ARCHIVE_SHA256 = "${pins.lua54.sha256}"`));
 		assert.ok(productFence.includes(`lua-${pins.lua54.version}/src`));
-		const mac = fs.readFileSync(path.join(ROOT, 'tools/build/bundle-macos-luasocket.sh'), 'utf8');
+		const mac = fs.readFileSync(repoAbs('tools.build', 'bundle-macos-luasocket.sh'), 'utf8');
 		const preparation = fs.readFileSync(helper, 'utf8');
 		assert.ok(mac.includes('read-native-source-pin.py'));
 		assert.ok(preparation.includes('read-native-source-pin.py'));
 		// lua.org refused the hosted runners for hours (2026-11-05): both Lua
 		// downloads follow with Debian's byte-identical copy, still digest-checked.
-		const linuxLua = fs.readFileSync(
-			path.join(ROOT, 'tools/test/build-linux-distro-lua54.sh'),
-			'utf8'
-		);
+		const linuxLua = fs.readFileSync(repoAbs('tools.test', 'build-linux-distro-lua54.sh'), 'utf8');
 		for (const [name, source] of [
 			['macOS luasocket', mac],
 			['Linux Lua 5.4', linuxLua]
@@ -259,7 +256,7 @@ function runControls(scratch) {
 		// Execute the actual authored destination guards. AND lists under errexit
 		// must not let incumbent files or links reach a later installation.
 		const buildSource = fs.readFileSync(
-			path.join(ROOT, 'tools/test/build-linux-distro-lua54.sh'),
+			repoAbs('tools.test', 'build-linux-distro-lua54.sh'),
 			'utf8'
 		);
 		const interpreterStart = 'stock_interpreter=/usr/bin/lua5.4\n';

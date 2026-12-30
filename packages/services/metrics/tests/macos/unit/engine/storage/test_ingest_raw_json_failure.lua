@@ -3,8 +3,9 @@
 --- Recovery decrypts typing JSON and refuses unreadable encrypted rows.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/common'
- package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
+ local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+ local shared = root .. '/' .. path_ids["ergoptia.shared"]
+ dofile(root .. "/" .. path_ids["ergoptia.macos"] .. "/tests/support/driver_package_path.lua")(root)
  local json = require('core.text.engine.json')
  local function request(message)
   message.kind = 'request'
