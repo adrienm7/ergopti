@@ -49,6 +49,8 @@ skills and durable technical knowledge in routed memory.
 
 ## Delivery
 
+- Shared first: write nothing twice; system folders hold adapters only
+  (skill `shared-first`).
 - Choose the best solution for users, performance, accessibility and
   maintainability, even when it takes longer to build; quality includes the
   speed of the result. Apply skill `quality-bar` (engineering principles,

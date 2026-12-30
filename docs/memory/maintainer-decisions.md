@@ -5268,3 +5268,17 @@ on every system, or `phone_parity.toml` says why it cannot.
   become shared cases, and the core is measured once.
 
 Action: put no engine migration in a 2.0 item; the list is « After 2.0 » in TODO.md.
+
+## Shared first: one Rust core, data generated, adapters only (2026-12-27)
+
+The maintainer decided (18:55 to 19:44 Paris): nothing is written twice. A system folder (`src/windows`, `src/macos`,
+`src/linux`, `src/android`, `src/ios`, the same in `packages/*/src`) holds only that system's adapters; data is one
+catalogue generated into each system; every engine is ONE Rust crate, `ergopti_core`, to live in
+packages/core/ergopti-core, called by JNI (Android), a static library (iOS), the one Windows DLL (`DllCall`), a Lua C
+module (macOS) and LuaJIT FFI (Linux), and WebAssembly (site). Settled with him by the coordination: the word engine is
+the core's next migration after the sums (the Lua and AutoHotkey ports in progress keep their shared cases and are then
+replaced); one Windows DLL, not two; where the phones' sums differ, the more useful Swift rule wins, written into the
+shared cases; each library's size is measured, then held by a ratchet that only goes down. Why Rust, with the figures,
+and the rejected Lua-everywhere and generated-ports options: `docs/plans/shared-core.md`. Action: follow skill
+`shared-first`; never start a new port of an engine into a system language; never type a default, list, text or rule in
+a system folder.

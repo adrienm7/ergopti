@@ -74,6 +74,16 @@
 				]
 			}
 		},
+		"to_replay": {
+			"why": "The OS named implements the rule and does not replay the table yet.",
+			"tables": {
+				"packages/core/ergopti-core/tests/common/unit/sum_vectors.json": [
+					"windows",
+					"macos",
+					"linux"
+				]
+			}
+		},
 		"one_reader": {
 			"why": "The OS named reads its settings through the shared TOML codec alone, which the codec suites hold: it has no scalar reader of its own to compare.",
 			"tables": {

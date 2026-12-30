@@ -63,6 +63,7 @@ const nativeRuntimeGenerator = require('../codegen/network/codegen-linux-native-
 const ROOT = path.resolve(__dirname, '..', '..');
 const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'linux');
 // The installer's functions print through its message reader.
+const { launcherVariables } = require('./lib/launcher-variables.cjs');
 const MESSAGES_READER = require('./lib/shell-messages-fixture.cjs').readerSource();
 // The installer sources the shared hosts before its functions; so do the fixtures.
 const IDENTIFIERS_READER = `. ${JSON.stringify(
@@ -419,25 +420,9 @@ if (
 // =========================================================
 // =========================================================
 
-// The launcher composes its paths from shell variables, so they are resolved the
-// way the shell resolves them: in order, following the same assignments. The
-// launcher has one root, the tree it lives in (section 2b), so the clone resolves
-// every path it exports.
-const vars = new Map([['SCRIPT_DIR', path.dirname(LAUNCHER)]]);
-
-for (const line of launcherCode.split(/\r?\n/)) {
-	// NAME="$(cd "${OTHER}/rel" && pwd -P)" — a walk relative to a known directory.
-	let m = line.match(/^\s*([A-Z_]+)="\$\(cd "\$\{([A-Z_]+)\}\/([^"]*)"\s*&&\s*pwd -P\)"/);
-	if (m && vars.has(m[2])) {
-		vars.set(m[1], path.resolve(vars.get(m[2]), m[3]));
-		continue;
-	}
-	// NAME="${OTHER}" or NAME="${OTHER}/suffix" — a plain composition.
-	m = line.match(/^\s*([A-Z_]+)="\$\{([A-Z_]+)\}([^"$]*)"/);
-	if (m && vars.has(m[2])) {
-		vars.set(m[1], path.join(vars.get(m[2]), m[3]));
-	}
-}
+// The launcher has one root, the tree it lives in (section 2b), so the clone
+// resolves every path it exports.
+const vars = launcherVariables(launcherCode, LAUNCHER);
 
 // The launcher exports a literal ';;' when a root holds a Lua pattern
 // character (ERGOPTI_LITERAL_* then carry the roots); the composed export is
@@ -507,6 +492,10 @@ if (/\/usr\/lib\/ergopti/.test(launcherCode))
 			path.join(DRIVER, 'install', 'messages.sh'),
 			path.join(driver, 'install', 'messages.sh')
 		);
+		// The names of the shared tree come from the file the launcher reads.
+		const names = path.join('core', 'fs', 'engine', 'common_folder.sh');
+		fs.mkdirSync(path.dirname(path.join(driver, names)), { recursive: true });
+		fs.copyFileSync(path.join(DRIVER, names), path.join(driver, names));
 		// The sentences it prints come from the generated catalogue beside install/.
 		fs.cpSync(
 			path.join(DRIVER, '_generated', 'shell_messages'),

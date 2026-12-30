@@ -2268,7 +2268,7 @@
 		},
 		{
 			"id": "ci-apt-steps",
-			"ordinal": 1351,
+			"ordinal": 1356,
 			"name": "no CI step installs Ubuntu packages under the time limit of a test",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-apt-steps.cjs"],
@@ -2276,7 +2276,7 @@
 		},
 		{
 			"id": "gate-failures",
-			"ordinal": 1352,
+			"ordinal": 1357,
 			"name": "a red gate is compared with the base failure by failure, and one that names none stops the push",
 			"cmd": "node",
 			"args": ["tools/test/test-gate-failures.cjs"],
@@ -2284,7 +2284,7 @@
 		},
 		{
 			"id": "check-outputs",
-			"ordinal": 1353,
+			"ordinal": 1358,
 			"name": "a red JS check is excused only when it says nothing the base does not say",
 			"cmd": "node",
 			"args": ["tools/test/test-check-outputs.cjs"],
@@ -2292,7 +2292,7 @@
 		},
 		{
 			"id": "wine-batches",
-			"ordinal": 1354,
+			"ordinal": 1359,
 			"name": "a Windows test file that silences the keyboard under Wine shares its process with none",
 			"cmd": "node",
 			"args": ["tools/test/test-wine-batches.cjs"],
@@ -2300,7 +2300,7 @@
 		},
 		{
 			"id": "merge-check-scans",
-			"ordinal": 1355,
+			"ordinal": 1360,
 			"name": "the record of what the checks read is merged check by check, and what a side never saw is judged again",
 			"cmd": "node",
 			"args": ["tools/test/test-merge-check-scans.cjs"],
@@ -2308,7 +2308,7 @@
 		},
 		{
 			"id": "ci-network-retry",
-			"ordinal": 1356,
+			"ordinal": 1361,
 			"name": "a Git read of a workflow is tried again when the network fails",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-network-retry.cjs"],
@@ -2316,7 +2316,7 @@
 		},
 		{
 			"id": "ci-voiceover-setup",
-			"ordinal": 1358,
+			"ordinal": 1363,
 			"name": "a hosted Mac is prepared for VoiceOver again after a stuck Control Center",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-voiceover-setup.cjs"],
@@ -2324,7 +2324,7 @@
 		},
 		{
 			"id": "ci-branch-run",
-			"ordinal": 1464,
+			"ordinal": 1465,
 			"name": "a branch run executes only what its changes reach, names the reds of dev and proves nothing else",
 			"cmd": "node",
 			"args": ["tools/test/test-ci-branch-run.cjs"],
@@ -2332,7 +2332,7 @@
 		},
 		{
 			"id": "js-push-base",
-			"ordinal": 1465,
+			"ordinal": 1467,
 			"name": "A pushed branch is measured from the nearest commit a push already proved, never from one no hook checked",
 			"cmd": "$NODE_EXECUTABLE",
 			"args": ["tools/test/test-push-base.cjs"],

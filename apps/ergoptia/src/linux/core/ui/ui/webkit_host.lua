@@ -117,15 +117,28 @@ local function regular_file_exists(path)
 	return closed and acknowledged == true
 end
 
+--- The folders below the shared tree beside the driver root, then beside its
+--- parent, under each name the tree has (core/fs/engine/common_folder.lua).
+--- @param driver_root string Absolute path to the linux driver root.
+--- @param relative string Path below the shared tree.
+--- @return string[] candidates
+local function shared_candidates(driver_root, relative)
+	local CommonFolder = require("core.fs.engine.common_folder")
+	local names = { CommonFolder.CHECKOUT }
+	if CommonFolder.PACKAGE ~= CommonFolder.CHECKOUT then names[2] = CommonFolder.PACKAGE end
+	local list = {}
+	for _, up in ipairs({ "/../", "/../../" }) do
+		for _, name in ipairs(names) do list[#list + 1] = driver_root .. up .. name .. "/" .. relative end
+	end
+	return list
+end
+
 --- Resolves the shared UI assets root directory relative to the driver root.
 --- @param driver_root string Absolute path to the linux driver root.
 --- @return string Absolute path to _shared/ui/, or empty string if not found.
 function M.resolve_ui_root(driver_root)
 	driver_root = driver_root or "."
-	local candidates = {
-		driver_root .. "/../_shared/ui",
-		driver_root .. "/../../_shared/ui",
-	}
+	local candidates = shared_candidates(driver_root, "ui")
 	for _, p in ipairs(candidates) do
 		if regular_file_exists(p .. "/host_bridge.js") then
 			-- Native Linux filenames retain backslashes as ordinary bytes.
@@ -140,10 +153,7 @@ end
 --- @return string Absolute path to _shared/core/i18n/data/locales/, or empty string.
 function M.resolve_locales_dir(driver_root)
 	driver_root = driver_root or "."
-	local candidates = {
-		driver_root .. "/../_shared/core/i18n/data/locales",
-		driver_root .. "/../../_shared/core/i18n/data/locales",
-	}
+	local candidates = shared_candidates(driver_root, "core/i18n/data/locales")
 	for _, p in ipairs(candidates) do
 		if regular_file_exists(p .. "/fr.json") then
 			return p

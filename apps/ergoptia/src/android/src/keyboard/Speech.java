@@ -41,9 +41,12 @@ final class Speech {
 		this.line = line;
 		// Android waits for the space after a period before it asks for a capital, and that space comes with the words.
 		boolean ended =
-			plain && !line.isEmpty() && ENDS.indexOf(line.charAt(line.length() - 1)) >= 0 && prefs().getBoolean("caps", true);
+			plain &&
+			!line.isEmpty() &&
+			ENDS.indexOf(line.charAt(line.length() - 1)) >= 0 &&
+			prefs().getBoolean("caps", Shared.Defaults.CAPS);
 		this.shift = ended ? Math.max(1, shift) : shift;
-		String now = prefs().getString("dictationLanguage", "fr-FR");
+		String now = prefs().getString("dictationLanguage", Shared.Defaults.DICTATION_LANGUAGE);
 		if (now.equals(tag)) return;
 		tag = now;
 		heard = new Dictated(now);
@@ -57,7 +60,9 @@ final class Speech {
 	String text(String said) {
 		if (said.isEmpty()) return "";
 		SharedPreferences p = prefs();
-		String s = p.getBoolean(SIGNS, true) ? heard.signed(said, plain && p.getBoolean("caps", true)) : said;
+		String s = p.getBoolean(SIGNS, true)
+			? heard.signed(said, plain && p.getBoolean("caps", Shared.Defaults.CAPS))
+			: said;
 		// A field of one line would send, or lose, a new line.
 		if (!lines) s = s.replaceAll("\\s*\n+", " ");
 		if (s.trim().isEmpty() && !s.contains("\n")) return "";
