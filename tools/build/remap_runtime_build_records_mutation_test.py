@@ -1,7 +1,7 @@
 # tools/build/remap_runtime_build_records_mutation_test.py
 """Closed receipts and baseline evidence: one value out of place refuses.
 
-Covers: Json, Baseline, Plist, Profiles, Bounds.
+Covers: Owned, Baseline, Plist, Profiles, Bounds.
 """
 
 import plistlib
@@ -23,20 +23,7 @@ LAST = "CANDIDATE none; actual diagnostic inputs compiled"
 CLOSED = "Owned compilation metadata is not the closed actual contract"
 
 
-class Json(OwnedCase):
-    def test_strict_json_is_parsed(self):
-        self.assertEqual(BUILD.parse_json('{"a": [1, {"b": null}]}'), {"a": [1, {"b": None}]})
-
-    def test_what_is_refused_names_why(self):
-        for data, code, message in (
-            ('{"a":1,"\\u0061":2}', "duplicate_key", "Receipt repeats a JSON key"),
-            ("[NaN]", "source_identity", "Receipt contains a nonfinite constant"),
-            ("{", "source_identity", "Receipt is not strict JSON"),
-            (b"\xff", "source_identity", "Receipt is not strict JSON"),
-        ):
-            with self.subTest(data=data):
-                self.refused(code, lambda: BUILD.parse_json(data), message)
-
+class Owned(OwnedCase):
     def test_an_unfinished_invocation_has_no_receipt(self):
         self.refused(
             "owned_receipt_refused",

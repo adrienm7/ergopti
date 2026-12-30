@@ -15,12 +15,9 @@ entries, now killed too. The mutants left after that:
   source root or `xcrun` raises a raw `FileNotFoundError`, so `main` writes no refusal receipt; the
   mutant turns it into a `source_identity` refusal. A test would pin the gap: the fix belongs with the
   `validate_plist` one below (same digest chain);
-- 156 mutants in code that cannot run, listed with that reason: `_DistributionSink` after its refused
-  `snapshot_inputs` (`remap_runtime_distribution.py` was never committed, see `--export-owned` below) and
-  the `staged_image` branches after the early return of `_compile_product_images`.
-- four mutants of the same unreachable `_DistributionSink`, on the providers it would capture (lines
-  2248-2252: the statement and the three names): not listed, as their text holds repository paths the path
-  ratchet refuses.
+- the mutants of the `staged_image` branches after the early return of `_compile_product_images`, code
+  that cannot run, listed with that reason. The `--export-owned` and `--source-controls` modes, which
+  could only refuse, and their mutants left with them (decision 114).
 
 The confirming run (`--check-equivalents`, same tool) gave **99.90 %**: 4,040 killed, 4 timeouts, 248
 equivalents, 4 survivors, the three above and one `check_deadline` after the publication rename, killed since
@@ -43,11 +40,8 @@ deadline: keep `TMPDIR` off a tmpfs and cap the file size (`ulimit -f`).
 - **Found, not fixed**: `_inventory` in `remap_runtime_patch.py` raises `FileNotFoundError` instead of
   `PatchRefusal` for a folder Git was told to overlook. Its bytes are pinned by digest in the source and
   build providers, themselves pinned: the fix (commit `2b42d46123`, reverted) has to reseal that chain.
-- **Found, maintainer's call**: `--export-owned` of `remap_runtime_build.py` always refuses, as
-  `tools/build/remap_runtime_distribution.py` was never committed.
-- **Found, not fixed** in `remap_runtime_build.py` (pinned by digest like the patch): `--source-controls`
-  always refuses, five of its `SOURCE_CONTROL_INPUTS` being untracked; `validate_plist` lets an
-  `ExpatError` through on a truncated plist, so `main` writes no refusal receipt; the `staged_image`
+- **Found, not fixed** in `remap_runtime_build.py` (pinned by digest like the patch):
+  `validate_plist` lets an `ExpatError` through on a truncated plist, so `main` writes no refusal receipt; the `staged_image`
   branches after the early return of `_compile_product_images` never run.
 - **To resume**, as a normal user after `npm ci`:
   `node tools/mutation/run.cjs tools/mutation/modules/tools-build-python-a.mutation.json --file=<source> --report=<file outside the checkout>`

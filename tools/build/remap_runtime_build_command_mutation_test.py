@@ -15,12 +15,10 @@ from unittest.mock import patch
 from remap_runtime_build_owned_mutation_support import BUILD, OwnedCase
 
 ENTRIES = (
-    "source_controls",
     "dependency_ready",
     "compile_owned",
     "compile_owned_and_prepare",
     "compile_owned_prepare_and_sign",
-    "compile_owned_prepare_sign_and_export",
     "compile_owned_prepare_sign_and_package",
     "observe_products",
     "preflight",
@@ -91,9 +89,7 @@ class Refused(Case):
             ["--compile-owned"],
             ["--prepare-owned"],
             ["--sign-owned"],
-            ["--export-owned"],
             ["--package-owned", "--lua-build", "lua"],
-            ["--source-controls"],
             ["--observe-products", "tree"],
         )
         for index, first in enumerate(modes):
@@ -101,7 +97,7 @@ class Refused(Case):
                 self.conflicting(*first, *second)
 
     def test_an_upstream_needs_a_compiling_mode(self):
-        for mode in ([], ["--ready"], ["--preflight"], ["--source-controls"]):
+        for mode in ([], ["--ready"], ["--preflight"]):
             self.conflicting(*mode, "--upstream", "tree")
         self.conflicting("--observe-products", "tree", "--upstream", "tree")
 
@@ -109,6 +105,15 @@ class Refused(Case):
         for index in (0, 2, 4):
             for mode in ([], ["--compile-owned"], ["--prepare-owned"]):
                 self.conflicting(*mode, *CREDENTIALS[index : index + 2])
+
+    def test_a_mode_that_could_only_refuse_is_no_longer_offered(self):
+        # Both read files that were never tracked, so neither could ever run.
+        for flag in ("--export-owned", "--source-controls"):
+            with self.subTest(flag=flag), self.assertRaises(SystemExit) as caught:
+                self.main(flag)
+            self.assertEqual(caught.exception.code, 2)
+            self.assertIn("unrecognized arguments: " + flag, self.err.getvalue())
+            self.assertEqual(self.calls, [])
 
     def test_the_lua_build_goes_with_packaging_only(self):
         self.conflicting("--package-owned")
@@ -157,7 +162,7 @@ class Refused(Case):
         expected = (
             "Owned runtime compilation incomplete; unsigned preparation not completed: deadline"
         )
-        for flag in ("--prepare-owned", "--sign-owned", "--export-owned"):
+        for flag in ("--prepare-owned", "--sign-owned"):
             with self.subTest(flag=flag):
                 self.assertEqual(self.main(flag), 1)
                 self.assertEqual(self.lines(self.err)[0], expected)
@@ -182,11 +187,6 @@ class Dispatch(Case):
         self.calls = []
         arguments, _ = self.one("preflight", "--budget", "7")
         self.assertEqual(arguments[2], 7)
-
-    def test_the_source_controls_print_their_pass_line_exactly(self):
-        arguments, _ = self.one("source_controls", "--source-controls")
-        self.assertEqual(arguments, (Path("repo"), self.owner, 300))
-        self.assertEqual(self.out.getvalue(), BUILD.SOURCE_CONTROL_PASS)
 
     def test_readiness_claims_no_compilation(self):
         arguments, _ = self.one("dependency_ready", "--ready")
@@ -213,7 +213,7 @@ class Dispatch(Case):
 
 class Outcomes(Case):
     def result(self, **outcomes):
-        values = dict.fromkeys(("preparation", "signing", "packaging", "distribution"))
+        values = dict.fromkeys(("preparation", "signing", "packaging"))
         self.outcome = SimpleNamespace(**{**values, **outcomes})
 
     def signing_credentials(self, options):
@@ -230,7 +230,7 @@ class Outcomes(Case):
 
     def test_a_refused_preparation_fails_every_preparing_mode(self):
         self.result(preparation=BUILD.PreparationFailure("inventory"))
-        for flag in ("--prepare-owned", "--sign-owned", "--export-owned"):
+        for flag in ("--prepare-owned", "--sign-owned"):
             with self.subTest(flag=flag):
                 self.assertEqual(self.main(flag), 2)
                 self.assertEqual(self.lines(self.out), [COMPILED])
@@ -238,36 +238,19 @@ class Outcomes(Case):
                     self.lines(self.err), ["Unsigned runtime preparation refused: inventory"]
                 )
 
-    def test_signing_and_export_receive_the_credentials(self):
+    def test_signing_receives_the_credentials(self):
         self.result()
-        for flag, name, last in (
-            ("--sign-owned", "compile_owned_prepare_and_sign", SIGNED),
-            (
-                "--export-owned",
-                "compile_owned_prepare_sign_and_export",
-                "PASS TEST-ONLY runtime distribution; shipping, installation and authentication"
-                " unqualified",
-            ),
-        ):
-            with self.subTest(flag=flag):
-                self.calls = []
-                self.assertEqual(self.main(flag, *CREDENTIALS, "--upstream", "tree"), 0)
-                self.assertEqual(self.calls[0][0], name)
-                self.assertEqual(self.calls[0][1], (Path("repo"), self.owner, 300, Path("tree")))
-                self.signing_credentials(self.calls[0][2])
-                self.assertEqual(self.lines(self.out)[-1], last)
-                self.assertIn(SIGNED, self.lines(self.out))
-
-    def test_a_refused_signature_or_export_fails(self):
-        self.result(signing=BUILD.SigningFailure("identity_changed"))
-        for flag in ("--sign-owned", "--export-owned"):
-            self.assertEqual(self.main(flag), 2)
-            self.assertEqual(self.lines(self.out), [COMPILED, PREPARED])
-            self.assertEqual(self.lines(self.err), ["Runtime signing refused: identity_changed"])
-        self.result(distribution=BUILD.DistributionFailure("unsafe_path"))
-        self.assertEqual(self.main("--export-owned"), 2)
+        self.assertEqual(self.main("--sign-owned", *CREDENTIALS, "--upstream", "tree"), 0)
+        self.assertEqual(self.calls[0][0], "compile_owned_prepare_and_sign")
+        self.assertEqual(self.calls[0][1], (Path("repo"), self.owner, 300, Path("tree")))
+        self.signing_credentials(self.calls[0][2])
         self.assertEqual(self.lines(self.out), [COMPILED, PREPARED, SIGNED])
-        self.assertEqual(self.lines(self.err), ["Runtime distribution refused: unsafe_path"])
+
+    def test_a_refused_signature_fails(self):
+        self.result(signing=BUILD.SigningFailure("identity_changed"))
+        self.assertEqual(self.main("--sign-owned"), 2)
+        self.assertEqual(self.lines(self.out), [COMPILED, PREPARED])
+        self.assertEqual(self.lines(self.err), ["Runtime signing refused: identity_changed"])
 
     def package(self):
         return self.main("--package-owned", "--lua-build", "lua", *CREDENTIALS, "--upstream", "t")

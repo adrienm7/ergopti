@@ -432,8 +432,8 @@ class SDKRouteControls(unittest.TestCase):
             with self.subTest(sdk=sdk):
                 self.report_package_route(sdk=sdk, refuse_source=True)
 
-    QUEUE_BUILD_SHA = "131046811049e2c9decce4d0be972efc1d58136df0d9c5c655814e14a115b368"
-    PREVIOUS_BUILD_SHA = "0fb3596b5bda953c56ad5ff1d4918e64b18bd729de25ddfd04d7ab034146afa2"
+    QUEUE_BUILD_SHA = "e6969ddbaa7b05b9bcf71635d6596d871a21dfc7e342ae1d796f7636789b1fde"
+    PREVIOUS_BUILD_SHA = "d847b0fa3a72da960643df3d689dfe90c404c395316fc05a25453e5435668f9a"
 
     def protected_source_fixture(self, root):
         repository = Path(__file__).resolve().parents[2]

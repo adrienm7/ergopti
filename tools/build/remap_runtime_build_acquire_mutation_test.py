@@ -1,23 +1,20 @@
 # tools/build/remap_runtime_build_acquire_mutation_test.py
-"""A fresh pinned checkout, and the source controls run on it.
+"""A fresh pinned checkout, and the preparation that stops before one.
 
-Covers: Acquisition, Controls, ControlRefusals, Preflight.
+Covers: Acquisition, Preflight.
 """
 
-import json
 import shutil
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from remap_runtime_build_owned_mutation_support import BUILD, OwnedCase, Refusal, put, sha
+from remap_runtime_build_owned_mutation_support import BUILD, OwnedCase, put
 from remap_runtime_build_signing_mutation_support import HERE, REPOSITORY
 
 GIT = "/opt/bin/git"
 URL = "https://github.com/pqrs-org/Karabiner-Elements.git"
 PINS = {"upstream": BUILD.BASE.UPSTREAM, "cpm": BUILD.BASE.CPM, "vhd": BUILD.BASE.VIRTUAL_HID}
-POLICY = (HERE / "remap_runtime_auth_policy.hpp").relative_to(REPOSITORY).as_posix()
-SUMMARY = "." * 21 + "\n" + "-" * 70 + "\nRan 21 tests in 1.0s\n\nOK\n"
 
 
 class Phases(OwnedCase):
@@ -31,7 +28,6 @@ class Phases(OwnedCase):
         self.calls.append((name, command, cwd, owner, deadline))
         if name.startswith("identity_"):
             put(owner / (name + ".stdout"), (self.pins[name[9:]] + "\n").encode(), 0o600)
-        self.control(name, command, owner)
         if name in self.hooks:
             self.hooks[name]()
         return {
@@ -41,9 +37,6 @@ class Phases(OwnedCase):
             "exit_status": 0,
             "elapsed_seconds": 1.0,
         }
-
-    def control(self, name, command, owner):
-        pass
 
 
 class Acquisition(Phases):
@@ -125,174 +118,6 @@ class Acquisition(Phases):
                 with patch.object(BUILD.time, "monotonic", lambda: real() + (100 if late else 0)):
                     self.refused("phase_deadline", self.acquire)
                 self.assertEqual(len(self.calls), count)
-
-
-class ControlCase(Phases):
-    def setUp(self):
-        super().setUp()
-        self.repository = self.base / "repository"
-        # The reviewed companions are not tracked, so stand-ins are pinned here.
-        self.inputs = []
-        for relative, _ in BUILD.SOURCE_CONTROL_INPUTS:
-            data = ("companion " + relative).encode()
-            put(self.repository / relative, data, 0o644)
-            self.inputs.append((relative, sha(data)))
-        patcher = patch.object(BUILD, "SOURCE_CONTROL_INPUTS", tuple(self.inputs))
-        patcher.start()
-        self.addCleanup(patcher.stop)
-        self.factory.DEPENDENCIES = [(POLICY, "p" * 64)]
-        self.projection = SimpleNamespace(
-            pins=dict(PINS), inventory=[0] * 4505, upstream=self.owner / "pristine"
-        )
-        self.factory.answers["prepare_owned_source"] = self.projection
-        self.tool = self.base / "git"
-        put(self.tool, b"", 0o755)
-        self.found = str(self.tool)
-        self.platform = "darwin"
-        self.outputs = {}
-
-    def control(self, name, command, owner):
-        if name == "auth_transport21":
-            out, err = "", SUMMARY
-        elif name.startswith("auth_"):
-            index = 1 if name == "auth_policy26" else 2
-            record = self.policy_record(index, 26 if index == 1 else 22)
-            text = json.dumps(record)
-            folder = owner / command[-1].rsplit("/", 1)[1]
-            folder.mkdir(mode=0o700, exist_ok=True)
-            put(folder / "RESULT.json", text.encode(), 0o600)
-            out, err = text, ""
-        else:
-            return
-        out, err = self.outputs.get(name, (out, err))
-        put(owner / (name + ".stdout"), out.encode(), 0o600)
-        put(owner / (name + ".stderr"), err.encode(), 0o600)
-
-    def policy_record(self, index, count):
-        return {
-            "qualification": "PORTABLE_LITERAL_POLICY_ONLY",
-            "native_executed": 0,
-            "oracle_sha256": BUILD.SOURCE_CONTROL_INPUTS[index + 2][1],
-            "policy_sha256": "p" * 64,
-            "adapter": {"ordinary_supported_request": "frontmost_application_changed"},
-            "receipts": [
-                {
-                    "mode": mode,
-                    "compile_exit": 0,
-                    "run_exit": 0,
-                    "literal_policy_cases": count,
-                    "native_executed": 0,
-                }
-                for mode in ("unoptimized", "optimized")
-            ],
-        }
-
-    def run_controls(self, seconds=300):
-        with (
-            patch.object(BUILD.sys, "platform", self.platform),
-            patch.object(BUILD.shutil, "which", lambda name: self.found),
-            patch.object(BUILD, "_source_factory", lambda: self.factory),
-            patch.object(BUILD, "_observed_run_phase", self.phase),
-        ):
-            return BUILD.source_controls(str(self.repository), self.owner, seconds)
-
-    @property
-    def result(self):
-        return self.owner / "owned-source-controls-result.json"
-
-
-class Controls(ControlCase):
-    def test_the_passing_run_is_retained_as_one_record(self):
-        record = self.run_controls()
-        self.assertEqual(json.loads(self.result.read_text()), record)
-        pending = self.owner / ".owned-source-controls.pending.json"
-        self.assertEqual(pending.read_bytes(), self.result.read_bytes())
-        self.assertEqual(record["pins"], PINS)
-        self.assertEqual(
-            [row["phase"] for row in record["phases"]], [call[0] for call in self.calls]
-        )
-        self.assertEqual(len(record["phases"]), 10)
-
-    def test_each_control_runs_its_companion_on_the_pristine_tree(self):
-        self.run_controls()
-        root = self.repository
-        paths = [str(root / relative) for relative, _ in BUILD.SOURCE_CONTROL_INPUTS]
-        policy = str(root / POLICY)
-        python = BUILD.sys.executable
-        self.assertEqual(
-            [call[1] for call in self.calls[7:]],
-            [
-                [python, paths[0], "--source-root", str(self.owner / "pristine")],
-                [python, paths[1], policy, paths[3], str(self.owner / "policy26")],
-                [python, paths[2], policy, paths[4], str(self.owner / "hs27422")],
-            ],
-        )
-        self.assertEqual(self.calls[0][1][0], str(self.tool.resolve()))
-        self.near(self.calls[0][4], 300)
-
-    def test_the_source_projection_is_revalidated_around_every_step(self):
-        self.run_controls()
-        names = self.factory.names()
-        self.assertEqual(names[:2], ["capture_dependencies", "prepare_owned_source"])
-        self.assertEqual(self.factory.calls[0][1], self.repository)
-        self.assertEqual(self.factory.calls[1][2], self.owner / "pristine")
-        self.assertEqual(names[2:], ["revalidate_owned_source"] * 13)
-
-
-class ControlRefusals(ControlCase):
-    def unretained(self, code, message=None):
-        self.refused(code, self.run_controls, message)
-        self.assertFalse(self.result.exists())
-
-    def test_the_budget_owner_platform_and_tool_are_fixed(self):
-        for seconds in (299, 3600, 300.0):
-            self.refused("invalid_budget", lambda: self.run_controls(seconds))
-        self.platform = "linux"
-        self.unretained("tool_unavailable")
-        self.platform, self.found = "darwin", None
-        self.unretained("tool_unavailable", "The genuine Git source tool is unavailable")
-        put(self.owner / "stale", b"x", 0o600)
-        self.unretained("unsafe_path", "Source controls require a fresh empty owner")
-        self.assertEqual(self.calls, [])
-
-    def test_an_edited_companion_stops_before_any_acquisition(self):
-        put(self.repository / BUILD.SOURCE_CONTROL_INPUTS[4][0], b"{}", 0o644)
-        self.unretained("source_identity", "Fixed source preimage changed")
-        self.assertEqual(self.calls, [])
-
-    def test_a_companion_edited_during_a_control_stops_the_next_one(self):
-        edited = self.repository / BUILD.SOURCE_CONTROL_INPUTS[1][0]
-        self.hooks["auth_transport21"] = lambda: edited.write_bytes(b"edited")
-        with patch("sys.stderr"):
-            self.unretained("source_identity", "Retained source changed")
-        self.assertEqual(self.calls[-1][0], "auth_transport21")
-
-    def test_a_changed_owner_stops_the_controls(self):
-        self.hooks["source_clean"] = lambda: self.owner.chmod(0o755)
-        self.unretained("owner_mode")
-        self.assertEqual(self.calls[-1][0], "source_clean")
-
-    def test_a_refused_pristine_tree_keeps_the_factory_code(self):
-        def refuse():
-            raise Refusal("source_changed")
-
-        self.factory.hooks["revalidate_owned_source"] = refuse
-        self.unretained("source_changed")
-        self.assertEqual(len(self.calls), 7)
-
-    def test_a_control_without_its_exact_evidence_is_refused(self):
-        record = self.policy_record(1, 26)
-        record["native_executed"] = 1
-        for name, output in (
-            ("auth_transport21", ("", SUMMARY.replace("OK", "FAILED"))),
-            ("auth_policy26", (json.dumps(record), "")),
-            ("auth_hs27422", ("{}", "")),
-        ):
-            with self.subTest(name=name):
-                self.setUp()
-                self.outputs[name] = output
-                self.unretained("source_controls_refused")
-                self.assertEqual(self.calls[-1][0], name)
 
 
 class Preflight(OwnedCase):

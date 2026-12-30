@@ -205,14 +205,14 @@ class Origin(unittest.TestCase):
 
     def test_a_refusal_raised_by_the_builder_has_no_other_origin(self):
         try:
-            BUILD.parse_json("{")
+            BUILD.validate_plist(b"not plist", "core")
         except BUILD.BASE.NativeBuildError as error:
             frames = traceback.extract_tb(error.__traceback__)
             line = self.report(error)
         self.assertEqual(
             line,
-            "[owned-build] signing refused by NativeBuildError source_identity at line %d"
-            " (parse_json): Receipt is not strict JSON\n" % frames[-1].lineno,
+            "[owned-build] signing refused by NativeBuildError product_identity at line %d"
+            " (validate_plist): Actual emitted app plist is malformed\n" % frames[-1].lineno,
         )
 
 
@@ -223,8 +223,6 @@ class Values(OwnedCase):
             BUILD.InputSnapshot(Path("/r"), (), ()),
             BUILD.PreparationFailure("c"),
             BUILD.CompilationPreparation({}, None),
-            BUILD.DistributionFailure("c"),
-            BUILD.CompilationDistribution({}, None, None, None),
         )
         for record in records:
             with self.subTest(record=type(record).__name__):
@@ -233,7 +231,6 @@ class Values(OwnedCase):
                     setattr(record, name, None)
                 self.assertFalse(hasattr(record, "__dict__"))
         self.assertEqual(BUILD.PreparationFailure("c").status, "refused")
-        self.assertEqual(BUILD.DistributionFailure("c").status, "refused")
 
     def test_the_product_bound_is_128_mebibytes(self):
         row = {
