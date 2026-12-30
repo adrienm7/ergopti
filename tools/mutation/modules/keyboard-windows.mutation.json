@@ -2863,13 +2863,6 @@
 		},
 		{
 			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
-			"source": "if Milliseconds is Number {",
-			"original": "Milliseconds is Number",
-			"replacement": "(true)",
-			"reason": "the shared validation has already refused what is no number from 0 to 3600 s, so the native range is never exceeded here; the guard stands for a wider schema"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
 			"source": "Mods := Found[1] != \"\" ? [\"altgr\"] : []",
 			"original": "Mods := Found[1] != \"\" ? [\"altgr\"] : []",
 			"replacement": "",
@@ -2888,27 +2881,6 @@
 			"original": "Policy[\"idle_ms\"] := Delay",
 			"replacement": "",
 			"reason": "the shared compiler has just stored the same product rounded the same way, and its validation refuses any positive delay that would round to 0"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
-			"source": "Reason := \"invalid_idle_timeout\"",
-			"original": "Reason := \"invalid_idle_timeout\"",
-			"replacement": "",
-			"reason": "the shared validation has already refused what is no number from 0 to 3600 s, so the native range is never exceeded here; the guard stands for a wider schema"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
-			"source": "TimerRequireDelayMs(Milliseconds, \"CapsWord auto-off\")",
-			"original": "TimerRequireDelayMs(Milliseconds, \"CapsWord auto-off\")",
-			"replacement": "",
-			"reason": "the shared validation has already refused what is no number from 0 to 3600 s, so the native range is never exceeded here; the guard stands for a wider schema"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
-			"source": "TimerRequireDelayMs(Milliseconds, \"CapsWord auto-off\")",
-			"original": "\"CapsWord auto-off\"",
-			"replacement": "\"\"",
-			"reason": "the shared validation has already refused what is no number from 0 to 3600 s, so the native range is never exceeded here; the guard stands for a wider schema"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
@@ -2951,13 +2923,6 @@
 			"original": "\"idle_ms\"",
 			"replacement": "\"\"",
 			"reason": "the shared compiler has just stored the same product rounded the same way, and its validation refuses any positive delay that would round to 0"
-		},
-		{
-			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",
-			"source": "Reason := \"invalid_idle_timeout\"",
-			"original": "\"invalid_idle_timeout\"",
-			"replacement": "\"\"",
-			"reason": "the shared validation has already refused what is no number from 0 to 3600 s, so the native range is never exceeded here; the guard stands for a wider schema"
 		},
 		{
 			"file": "{keyboard.package}/src/windows/shortcuts/capsword_auto_off.ahk",

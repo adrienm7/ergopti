@@ -2021,7 +2021,6 @@ _KeyCombinationChordOwnerPairFor(PairId, Symmetric) {
 		if (Id == Pair["second"])
 			return KeyCombinationPairId(Pair["second"], Pair["first"])
 	}
-	return PairId
 }
 
 ; The action a pair's chord runs, or "none".

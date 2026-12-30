@@ -369,10 +369,6 @@ BuiltinNumberRowIsActive() {
 }
 
 RegisterCapsLockLayer() {
-	; Tables are reused from RegisterShiftLayer if it ran first; otherwise build now.
-	if !IsObject(SHIFTED_LETTERS) {
-		_BuildShiftCapsTables()
-	}
 	try LoggerStart("LayoutCaps", "Registering CapsLock layer hotkeys…")
 
 	; --- Magic key overlay (registered first, lowest precedence) ---

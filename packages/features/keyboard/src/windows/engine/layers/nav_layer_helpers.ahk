@@ -299,12 +299,6 @@ AppState_GetNumberOfRepetitions() {
 	return NumberOfRepetitions
 }
 
-; Wrapper used by layout.ahk / nav_layer_helpers to update the repetition
-; counter through a single named write path.
-AppState_SetNumberOfRepetitions(N) {
-	global NumberOfRepetitions := N
-}
-
 ; Every nav-layer key routes through here, and almost every payload moves the
 ; caret or deletes text. The send is a SendInput at SendLevel 0, which the
 ; prefix watcher's InputHook filters out by design (``I1``), so none of the

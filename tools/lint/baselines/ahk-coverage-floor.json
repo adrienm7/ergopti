@@ -1,6 +1,6 @@
 {
 	"measured": {
-		"lines": 157156,
+		"lines": 157154,
 		"run": 154472
 	},
 	"files": {
@@ -95,7 +95,6 @@
 		"windows/hotstrings/ui/menu/hotstrings.ahk": 2,
 		"windows/hotstrings/ui/personal_toml_editor_webview.ahk": 1,
 		"windows/keyboard/engine/keys/combinations.ahk": 3,
-		"windows/keyboard/engine/layers/nav_layer_helpers.ahk": 2,
 		"windows/keyboard/engine/tap_keys.ahk": 1,
 		"windows/keyboard/ui/keyboard_map_window.ahk": 1,
 		"windows/layouts/adapters/keyboard_layout_install.ahk": 3,
