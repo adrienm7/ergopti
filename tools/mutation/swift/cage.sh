@@ -22,7 +22,12 @@ mount --rbind / "$root"
 # A device or a system folder has no file of the user to protect.
 findmnt -rno TARGET,OPTIONS --types noproc,sysfs,devtmpfs,devpts,cgroup2 | while read -r at options; do
 	case "$at:$options" in "$root"*) ;; *) continue ;; esac
-	kept=$(tr , '\n' <<<"$options" | grep -xE 'nosuid|nodev|noexec|noatime|relatime|nodiratime' | paste -sd,)
+	# Without a program of its own per mount: this loop was two fifths of a run.
+	kept=
+	for option in ${options//,/ }; do
+		case $option in nosuid | nodev | noexec | noatime | relatime | nodiratime) kept+=,$option ;; esac
+	done
+	kept=${kept#,}
 	mount -o "remount,bind,ro${kept:+,$kept}" "$at"
 done
 mount -t proc proc "$root/proc"
@@ -47,5 +52,11 @@ umask 022
 export HOME=/tmp/home CFFIXED_USER_HOME=/tmp/home TMPDIR=/tmp SWIFT_BACKTRACE=enable=no
 # This shell stays, as the parent every orphan falls back to: it collects them.
 status=0
-unshare --root "$root" --wd "$folder" --user --map-user="$user" --map-group="$group" setsid --wait "$@" || status=$?
+# The cage becomes the whole disk rather than a folder the program is confined to: only then does
+# the kernel let a test open a room of its own inside, where it is root (AdministratorRoom.swift).
+cd "$root"
+pivot_root . .
+umount -l .
+cd "$folder"
+unshare --user --map-user="$user" --map-group="$group" setsid --wait "$@" || status=$?
 exit "$status"

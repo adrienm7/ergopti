@@ -16,7 +16,10 @@
  *    condition; an error number read after the switch.
  * 3. The runs of a selection are started for real where Linux sets the limit: a
  *    run with too many names never started, and stopped a measure hours in.
- * 4. Without a Swift toolchain (Windows, most Linux hosts) only what needs none
+ * 4. The cage is entered for real where Linux allows it: a test that makes itself
+ *    root inside must still find the host's disk closed, and a cage that could not
+ *    be closed must start nothing at all.
+ * 5. Without a Swift toolchain (Windows, most Linux hosts) only what needs none
  *    is checked, and the check says so.
  * ==============================================================================
  */
@@ -31,6 +34,10 @@ const path = require('node:path');
 const { REACHED, readReached, watchReached } = require('../mutation/swift/cage.cjs');
 const { MAX_NAMES_BYTES, runsOf } = require('../mutation/swift-lane.cjs');
 const Woven = require('../mutation/swift/woven-build.cjs');
+
+const CAGE = path.join(__dirname, '../mutation/swift/cage.sh');
+/** A cage opens in well under a second: past this, it hangs. */
+const CAGE_MS = 60_000;
 
 const SOURCE = `import Glibc
 
@@ -272,9 +279,86 @@ function checkRuns() {
 	);
 }
 
+/** What a program tries from inside the cage, first as itself, then as root of a room of its own. */
+const ESCAPES = `
+tried() { if "\${@:2}" 2>/dev/null; then echo "$1: yes"; else echo "$1: no"; fi; }
+written() { echo x > "$1"; }
+export -f tried written
+attempts='
+	tried "is root" test "$(id -u)" = 0
+	tried "writes its own disk" written /tmp/mark
+	tried "writes the checkout" written "$1/mark"
+	tried "reaches a network" written /dev/tcp/192.0.2.1/9
+'
+bash -c "$attempts" user "$1"
+unshare --user --map-root-user --mount bash -c "$attempts"'
+	tried "opens the checkout" mount -o remount,bind,rw "$1"
+	tried "opens the disk" mount -o remount,bind,rw /
+	mkdir /tmp/again && mount --rbind / /tmp/again
+	tried "opens another view" mount -o remount,bind,rw /tmp/again
+	tried "writes through it" written "/tmp/again$1/mark"
+' root "$1"
+`;
+const KEPT_IN = [
+	'is root: no',
+	'writes its own disk: yes',
+	'writes the checkout: no',
+	'reaches a network: no',
+	'is root: yes',
+	'writes its own disk: yes',
+	'writes the checkout: no',
+	'reaches a network: no',
+	'opens the checkout: no',
+	'opens the disk: no',
+	'opens another view: no',
+	'writes through it: no'
+];
+
+/** The cage holds even a root of its own, and starts nothing when it cannot be closed. */
+function checkCage() {
+	const rooms = ['--user', '--map-root-user', '--mount', '--pid', '--net', '--fork', 'true'];
+	if (process.platform !== 'linux' || spawnSync('unshare', rooms).status !== 0) {
+		console.log(
+			'[OK] swift mutation: this host opens no room of its own, so the cage is not tried.'
+		);
+		return;
+	}
+	const base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-swift-cage-'));
+	try {
+		const folder = path.join(base, 'stage');
+		const outside = path.join(base, 'mark');
+		fs.mkdirSync(folder);
+		const enter = (cage, ...command) =>
+			spawnSync(cage, [folder, ...command], { encoding: 'utf8', timeout: CAGE_MS });
+		const { status, stdout, stderr } = enter(CAGE, 'bash', '-c', ESCAPES, 'cage', base);
+		assert.equal(status, 0, stderr);
+		assert.deepEqual(stdout.trim().split('\n'), KEPT_IN);
+		assert.ok(!fs.existsSync(outside), 'nothing was written outside');
+		// The same script, with each step that closes the cage refused by the kernel.
+		const text = fs.readFileSync(CAGE, 'utf8');
+		const steps = {
+			'pivot_root . .': 'pivot_root . nowhere',
+			'umount -l .': 'umount -l ./nowhere'
+		};
+		fs.symlinkSync(path.join(path.dirname(CAGE), 'commands'), path.join(base, 'commands'));
+		for (const [step, refused] of Object.entries(steps)) {
+			assert.equal(text.split(`\n${step}\n`).length, 2, `the cage closes with ${step}`);
+			const broken = path.join(base, 'broken.sh');
+			fs.writeFileSync(broken, text.replace(`\n${step}\n`, `\n${refused}\n`), { mode: 0o755 });
+			const open = enter(broken, 'echo', 'started');
+			assert.notEqual(open.status, 0, `${refused} stops the run`);
+			assert.equal(open.stdout, '', `${refused}: nothing was started`);
+			assert.match(open.stderr, /nowhere/, `${refused} is what stopped it`);
+		}
+	} finally {
+		fs.rmSync(base, { recursive: true, force: true });
+	}
+}
+
 function main() {
 	checkRefusals();
 	checkRuns();
+	checkCage();
 	if (!Woven.toolchain()) {
 		console.log(
 			'[OK] swift mutation: errors are read right; no Swift toolchain here to weave with.'
