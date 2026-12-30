@@ -16,6 +16,8 @@
  * 2. The emulator ran on Android 14 alone.
  * 3. The phones install no package. A script of theirs came to load one through the
  *    build of the app, and stopped on every system before it did anything.
+ * 4. The link to a phone broke for less than a second as its log was read, and the run
+ *    said nothing of it: it looked like a fault of the keyboard (2026-12-30).
  * ==============================================================================
  */
 
@@ -43,6 +45,7 @@ const { emptied, groups, roles, typed, uinput } = require(
 );
 const { keyCharacterMap, library } = require(path.join(TOOLS, 'make-system-layouts.cjs'));
 
+const { checkLink, checkStart } = require('./lib/android-fake-link.cjs');
 const FAKE_PHONE = path.join(__dirname, 'lib', 'android-fake-phone.cjs');
 const none = { left: 0, top: 0, right: 0, bottom: 0 };
 
@@ -460,6 +463,8 @@ function checkLocalTransport() {
 }
 
 checkStrokes();
+checkLink();
+checkStart(yaml('github.workflows', 'android-emulator.yml').jobs.type.steps);
 checkLocalTransport();
 checkSystemLayouts();
 checkCovered();
