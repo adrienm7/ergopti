@@ -124,7 +124,7 @@ helpers.describe("owned_programs: the private runtime's programs only", function
 			{ '| openssl dgst', "openssl started by name" },
 		}
 		-- The root goes through a local: a literal right after driver_root() reads
-		-- as a path pin to tools/test/test-git-mv-resilience.cjs.
+		-- as a path pin to {tools.test}/test-git-mv-resilience.cjs.
 		local root = helpers.driver_root()
 		local listing = assert(io.popen("cd '" .. root .. "' && find . -name '*.lua' -not -path './tests/*' -print"))
 		local found, scanned = {}, 0

@@ -2,13 +2,14 @@
 
 --- Actual permission writers and persistence; native endpoints are explicit software models.
 local function child()
--- tools/diagnostics/hs274-persistence.lua
+-- {tools}/diagnostics/hs274-persistence.lua
 -- Production Mac persistence/rebuild with actual SQLite and adapted native ports.
 local root, temporary, source_root = assert(arg[1]), assert(arg[2]), assert(arg[3])
-local driver = source_root .. "/apps/ergoptia/src/macos"
-local shared = root .. "/apps/ergoptia/src/common"
+local path_ids = dofile(source_root .. "/manifest/_generated/paths.lua").ids
+local driver = source_root .. "/" .. path_ids["ergoptia.macos"]
+local shared = root .. "/" .. path_ids["ergoptia.shared"]
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-	.. root .. "/apps/ergoptia/src/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
+	.. root .. "/" .. path_ids["ergoptia.macos"] .. "/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 local json = require("core.text.engine.json")
 local function request(message)
 	message.kind = "request"
@@ -377,13 +378,14 @@ end)
 
 end
 local function media_child()
--- tools/diagnostics/hs274-persistence.lua
+-- {tools}/diagnostics/hs274-persistence.lua
 -- Production Mac persistence/rebuild with actual SQLite and adapted native ports.
 local root, temporary, source_root = assert(arg[1]), assert(arg[2]), assert(arg[3])
-local driver = source_root .. "/apps/ergoptia/src/macos"
-local shared = root .. "/apps/ergoptia/src/common"
+local path_ids = dofile(source_root .. "/manifest/_generated/paths.lua").ids
+local driver = source_root .. "/" .. path_ids["ergoptia.macos"]
+local shared = root .. "/" .. path_ids["ergoptia.shared"]
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
-	.. root .. "/apps/ergoptia/src/macos/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
+	.. root .. "/" .. path_ids["ergoptia.macos"] .. "/?.lua;" .. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 local json = require("core.text.engine.json")
 local function request(message)
 	message.kind = "request"
@@ -704,7 +706,7 @@ h.describe("physical history persistence through actual source writers", functio
 import importlib.util,json,os,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-spec=importlib.util.spec_from_file_location("owned_persistence",root/"tools/diagnostics/hs274_persistence_test.py")
+spec=importlib.util.spec_from_file_location("owned_persistence",root/"]] .. require("core.text.engine.repo_paths").ids["tools"] .. [[/diagnostics/hs274_persistence_test.py")
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.ROOT=root
 os.environ["ERGOPTI_PHYSICAL_SOURCE_ROOT"]=str(root)
 for case in ("recovery","stop"):
@@ -750,7 +752,7 @@ h.describe("semantic media persistence through the explicit managed factory", fu
 import importlib.util,os,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-spec=importlib.util.spec_from_file_location("owned_media_persistence",root/"tools/diagnostics/hs274_persistence_test.py")
+spec=importlib.util.spec_from_file_location("owned_media_persistence",root/"]] .. require("core.text.engine.repo_paths").ids["tools"] .. [[/diagnostics/hs274_persistence_test.py")
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.ROOT=root
 os.environ["ERGOPTI_PHYSICAL_SOURCE_ROOT"]=str(root)
 os.environ["ERGOPTI_PERSISTENCE_CASE"]="media"

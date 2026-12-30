@@ -9,7 +9,7 @@
 --- WHY A GLYPH:
 --- The preview tints sit at one lightness, so a colour-blind reader cannot tell
 --- the categories apart by tint. A shape can. The maintainer chose a glyph per
---- category over a text label on 2026-11-19 (docs/memory/maintainer-decisions.md).
+--- category over a text label on 2026-11-19 ({docs.memory}/maintainer-decisions.md).
 ---
 --- THE PRECEDENCE, from strongest to weakest, as the tint's colour:
 ---   1. `glyph` / `glyph_name_key` in the category's own [_meta]

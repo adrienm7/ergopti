@@ -66,7 +66,7 @@ end
 
 --- Serializes one diagnostic row, separate from pass/fail and assertion counts.
 --- @param row table Completed timing record.
---- @return string Structured log line accepted by tools/test/report.cjs.
+--- @return string Structured log line accepted by {tools.test}/report.cjs.
 function M.line(row)
 	return "# lua_timing " .. format(
 		'{"schema":1,"driver":%s,"id":%d,"kind":%s,"module":%s,"name":%s,"status":%s,"elapsed_ms":%s,"timing_error":%s}',

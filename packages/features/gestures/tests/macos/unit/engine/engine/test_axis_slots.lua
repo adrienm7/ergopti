@@ -6,7 +6,7 @@
 --- swipe_3_horiz, swipe_4_horiz and swipe_5_horiz were offered and persisted
 --- but the engine resolved only direction slots, so a binding on them never
 --- fired. The engine now follows the rule Linux adopted on 2026-11-06
---- (docs/memory/maintainer-decisions.md): an explicit direction slot wins; the
+--- ({docs.memory}/maintainer-decisions.md): an explicit direction slot wins; the
 --- axis slot runs only for an unbound straight left or right swipe; the sign
 --- comes from the travel. Vertical swipes have no axis slot on any OS.
 --- ==============================================================================

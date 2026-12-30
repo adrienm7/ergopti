@@ -138,7 +138,7 @@ end
 
 -- The manifest section whose entries are this driver's shipped slot bindings
 -- (Super+Space generates an AI prediction).
--- tools/test/test-keyboard-slot-recommended-bindings.cjs pins what it holds.
+-- {tools.test}/test-keyboard-slot-recommended-bindings.cjs pins what it holds.
 local KEYBOARD_SECTION = ConfigKeys.KEY.SHORTCUTS_KEYBOARD
 
 -- The shared key catalogue.

@@ -4,7 +4,7 @@
 --- MODULE: Field Check, Layout Rows Live Replace
 --- DESCRIPTION:
 --- The field run's proof of the number-row options on macOS
---- (packages/layout/editor/docs/layout-option-emulation.md, section 3.1), with no person: it
+--- ({editor}/docs/layout-option-emulation.md, section 3.1), with no person: it
 --- builds a layout that types the symbols first from the Ergo-L file shipped with
 --- the app, installs, selects and reads it back (tap_hold/engine/
 --- layout_rows_build.lua), replaces it live by a second build that also moves the

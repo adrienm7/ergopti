@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: AI Runtime Benchmark Core
 --- DESCRIPTION:
---- The in-app port of tools/bench/ai-keystroke's sweep: for one running
+--- The in-app port of {tools}/bench/ai-keystroke's sweep: for one running
 --- (runtime, model) session it sends the app's own prediction request for
 --- typed prefixes of the benchmark sentences, at each continuation length,
 --- with one candidate and with the app's sequential variants, and reports

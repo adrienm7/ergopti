@@ -334,7 +334,7 @@ local function parse_entry(line, hotstring)
 		-- 1 302 shared entries declare it.
 		is_case_sensitive_strict = result.is_case_sensitive_strict or false,
 		final_result      = result.final_result      or false,
-		-- Opt-in output template (packages/features/hotstrings/docs/hotstring-templates.md): absent means false.
+		-- Opt-in output template ({hotstrings}/docs/hotstring-templates.md): absent means false.
 		template          = result.template == true,
 		-- A personal entry the user turned off (`enabled = false`): the file keeps
 		-- it, the editor shows it, the loaders register nothing. Absent means on.
@@ -346,7 +346,7 @@ local function parse_entry(line, hotstring)
 		-- the entry has no `priority` key, so the loader falls back to the
 		-- section/file/source default via resolve_priority.
 		priority          = type(result.priority) == "number" and result.priority or nil,
-		-- Languages in which a word fires this entry (tools/build/tag-hotstring-conflicts.cjs),
+		-- Languages in which a word fires this entry ({tools.build}/tag-hotstring-conflicts.cjs),
 		-- carried as written; the loaders check the codes (hotstrings/engine/catalogue/language_conflicts.lua).
 		conflicts         = type(result.conflicts) == "table" and result.conflicts or nil,
 	}

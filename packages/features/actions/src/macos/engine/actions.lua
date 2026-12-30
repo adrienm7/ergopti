@@ -2411,13 +2411,13 @@ sg("open_console",                        function() return require("diagnostics
 -- a locale key, so it was unreachable — a second copy of the translations, free
 -- to drift from the real ones with no symptom, because unreachable code shows
 -- none. Deleted; the premise it rested on is now a gate:
--- tools/test/test-action-labels-have-locale-keys.cjs fails if any registered
+-- {tools.test}/test-action-labels-have-locale-keys.cjs fails if any registered
 -- action lacks a label key in any of the 21 locales.
 
 local _modifier_chords_json = Paths.shared("shortcuts/data/actions/modifier_chords.json")
 
 -- The macOS action catalogue, generated from common/shortcuts/data/actions/actions.toml
--- by tools/codegen/actions/codegen-action-catalogue.cjs and already filtered to this
+-- by {tools.codegen}/actions/codegen-action-catalogue.cjs and already filtered to this
 -- platform: picker order, heading levels and locale keys, per-action metadata
 -- and the Karabiner aliases. It replaces a hand-written line reader that only
 -- understood `key = "string"` and stored anything else as a raw string without

@@ -38,7 +38,7 @@ M.OLLAMA_DEFAULT_HOST = "127.0.0.1"
 --- Port of the Ollama the app installs and runs itself. Mirrors the
 --- cross-driver canonical common/ai/data/defaults.json
 --- (llm_ollama_owned_port) — pinned equal by
---- tools/test/test-linux-llm-defaults-single-source.cjs so it cannot drift.
+--- {tools.test}/test-linux-llm-defaults-single-source.cjs so it cannot drift.
 M.OLLAMA_OWNED_PORT = 11435
 
 --- The stock Ollama port, which a user's own Ollama keeps: the app never
@@ -72,7 +72,7 @@ M.DEFAULT_CONTEXT_LENGTH = 500
 --- (llm_disable_password_fields = true, llm_disable_url_bars = false). The posture
 --- distinguishes by real risk: the text around the caret in a password field is a
 --- credential, a URL is not. Pinned to the JSON by
---- tools/test/test-linux-llm-defaults-single-source.cjs, like every other scalar
+--- {tools.test}/test-linux-llm-defaults-single-source.cjs, like every other scalar
 --- here — never re-type these.
 M.DEFAULT_DISABLE_PASSWORD_FIELDS = true
 M.DEFAULT_DISABLE_URL_BARS = false

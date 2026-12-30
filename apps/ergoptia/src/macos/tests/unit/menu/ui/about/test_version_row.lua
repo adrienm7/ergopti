@@ -23,8 +23,8 @@ local Snapshot = require("diagnostics.engine.snapshot")
 local SHA = "c3005e0b9aaaabbbbccccddddeeeeffff0000111"
 local SHORT = "c3005e0b9"
 local REPO = "/Users/dev/ergopti"
-local SOURCE_DIR = REPO .. "/apps/ergoptia/src/macos/updater/engine"
-local SHARED = REPO .. "/apps/ergoptia/src/common"
+local SOURCE_DIR = REPO .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/updater/engine"
+local SHARED = REPO .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"]
 local APP_SHARED = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/common"
 local APP_SOURCE = "/Applications/Ergoptia.app/Contents/Resources/apps/ergoptia/src/macos/updater/engine"
 

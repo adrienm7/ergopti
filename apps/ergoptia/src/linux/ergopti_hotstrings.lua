@@ -1132,7 +1132,7 @@ local function main()
 	-- creates carries this build's version. A file this build cannot version (a
 	-- newer schema, a failed migration) stays untouched and every write to it is
 	-- refused for the session (common/settings/engine/migration/migrate.lua,
-	-- docs/adr/009-config-versioning.md). Required here, not at the top: main()
+	-- {docs}/adr/009-config-versioning.md). Required here, not at the top: main()
 	-- sits near LuaJIT's upvalue limit.
 	do
 		local migration = require("settings.engine.migration.migrate").boot({
@@ -3869,7 +3869,7 @@ local function main()
 	-- When luv is available, uses native inotify; otherwise falls back
 	-- to mtime polling driven by the event loop's onPeriodic callback.
 	if file_watchers then
-		-- A developer run (tools/dev/run-app/run-linux-dev.sh) also restarts on a saved
+		-- A developer run ({tools}/dev/run-app/run-linux-dev.sh) also restarts on a saved
 		-- .lua of the clone, as the macOS developer app reloads on one.
 		local DevSource = require("core.lifecycle.engine.dev_source")
 		file_watchers.start({

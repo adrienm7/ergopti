@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Layout Composer Store (Shared)
 --- DESCRIPTION:
---- The part of the per-layer layout composer (packages/layout/editor/docs/layout-composer.md) that
+--- The part of the per-layer layout composer ({editor}/docs/layout-composer.md) that
 --- macOS and Linux do the same way: what the composer page may save, the
 --- installed-layout record entry built from the compiled file, which layouts
 --- the page may compose from, and the open, save and remove operations over
@@ -22,7 +22,7 @@
 --- 3. The declaration is stored first, then the layout installed: a failed
 ---    install leaves the composition editable.
 --- 4. PURE Lua: every file, digest, record and install operation is injected.
---- 5. The page may save an Ergopti layout source (packages/layout/format/schema/layout-source-format.md)
+--- 5. The page may save an Ergopti layout source ({format}/schema/layout-source-format.md)
 ---    in place of a composition: the TOML is stored, and the .keylayout the shared
 ---    source compiler built from it is installed and emulated the same way. One
 ---    composed layout exists at a time, so saving one form removes the other.

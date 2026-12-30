@@ -274,7 +274,7 @@ helpers.describe("toolchain check", function()
 	end)
 
 	-- codesign and spctl output of the Mac of 2026-10-27 22:55
-	-- (docs/field-reports/mac-2026-10-27_225536, karabiner_signature.txt).
+	-- ({docs}/field-reports/mac-2026-10-27_225536, karabiner_signature.txt).
 	local DETRITUS = APP .. ": resource fork, Finder information, or similar detritus not allowed\n"
 		.. "file with invalid attached data: Disallowed xattr com.apple.FinderInfo found on " .. APP .. "\n"
 	local NOTARIZED = APP .. ": accepted\nsource=Notarized Developer ID\n"

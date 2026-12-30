@@ -110,7 +110,7 @@ local _writer_ok, TomlWriter = pcall(require, "core.text.engine.toml_codec.write
 if not _writer_ok then TomlWriter = nil end
 
 -- The Linux action catalogue, generated from common/shortcuts/data/actions/actions.toml
--- by tools/codegen/actions/codegen-action-catalogue.cjs and already filtered to this
+-- by {tools.codegen}/actions/codegen-action-catalogue.cjs and already filtered to this
 -- platform: the slot key-space, the picker order with heading levels and locale
 -- keys, and per-action metadata (label key, parameter kind, requirements).
 --
@@ -236,7 +236,7 @@ M.AXIS_SLOTS = copy_list(Catalogue.slots.axis)
 -- The horizontal axis slot each finger count falls back to. An axis slot is
 -- the binding of BOTH horizontal directions of one count: a straight left or
 -- right swipe whose own direction slot is unbound runs it (decided 2026-11-06,
--- docs/memory/maintainer-decisions.md). Derived from the shared slot list so a
+-- {docs.memory}/maintainer-decisions.md). Derived from the shared slot list so a
 -- renamed or added axis slot cannot leave a stale literal here; a name this
 -- rule does not understand is refused at load rather than never firing.
 local AXIS_SLOT_FOR_FINGERS = {}
@@ -2535,7 +2535,7 @@ end
 ---
 --- Reads the device's evdev node directly, WITHOUT a grab, and decodes the
 --- multitouch protocol in process. The docstring here used to describe scraping
---- `libinput debug-events`; that route is rejected (docs/memory/rejected_proposals.md) for
+--- `libinput debug-events`; that route is rejected ({docs.memory}/rejected_proposals.md) for
 --- two independent reasons — this driver removed exactly that pattern from the
 --- keyboard path for four documented defects, and libinput gates its whole
 --- gesture state machine on `finger_count <= 4`, so five-finger swipes and

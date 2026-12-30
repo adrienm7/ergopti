@@ -105,7 +105,7 @@ end
 
 --- Stages Ergoptia.app under `root` from the repository, once for every
 --- scenario (a boot must leave it as it found it), with the layout
---- tools/build/macos-bundle-manifest.json declares: the driver and the shared
+--- {tools.build}/macos-bundle-manifest.json declares: the driver and the shared
 --- tree without tests, launcher sources or documentation (the menu logos are
 --- in its tray/data folder), the newest keyboard-layout bundle, the layout
 --- registry and a build stamp.
@@ -123,7 +123,7 @@ local function stage_app(repo, root)
 	run("mkdir -p " .. q(app) .. " "
 		.. q(registry_parent) .. " " .. q(static .. "/ergopti/macos/bundles") .. " "
 		.. q(root .. "/Ergoptia.app/Contents/MacOS"))
-	run("cp -R " .. q(repo .. "/apps/ergoptia/src/macos") .. " " .. q(repo .. "/apps/ergoptia/src/common")
+	run("cp -R " .. q(repo .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"]) .. " " .. q(repo .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"])
 		.. " " .. q(app .. "/"))
 	run("rm -rf " .. q(app .. "/macos/tests") .. " " .. q(app .. "/macos/launcher")
 		.. " " .. q(app .. "/common/tests") .. " " .. q(app .. "/common/tests/lua"))
@@ -185,7 +185,7 @@ end
 --- @param ctx table Scenario context.
 local function neutral_defaults(ctx)
 	-- Stamped at the oldest version, so the boot climbs the chain as a release file does.
-	local registry = assert(read(ctx.repo .. "/apps/ergoptia/src/common/settings/data/config_schema/migrations.toml"),
+	local registry = assert(read(ctx.repo .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"] .. "/settings/data/config_schema/migrations.toml"),
 		"migration registry missing")
 	local version = assert(registry:match("\noldest_version = (%d+)"), "registry has no oldest version")
 	write_home(ctx.home, CONFIG_REL .. "/hammerspoon/config.toml",
@@ -272,7 +272,7 @@ end
 --- @return function setup
 local function older_release(case, extra)
 	return function(ctx)
-		local input = ctx.repo .. "/apps/ergoptia/src/common/tests/corpus/config_migrations/" .. case .. "/input.toml"
+		local input = ctx.repo .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"] .. "/tests/corpus/config_migrations/" .. case .. "/input.toml"
 		write_home(ctx.home, CONFIG_REL .. "/hammerspoon/config.toml", assert(read(input), "missing " .. input))
 		write_home(ctx.home, CONFIG_REL .. "/wrap_symbols.toml", "")
 		ctx.world.install_karabiner(ctx.root .. "/machine", ctx.home)
@@ -302,7 +302,7 @@ local function migrated_from_intel_without_native_python(ctx)
 end
 
 --- The preference keys and the tilde paths.toml of releases before the
---- namespaced settings (tools/diagnostics/macos_launch_gate.py: upgraded,
+--- namespaced settings ({tools}/diagnostics/macos_launch_gate.py: upgraded,
 --- tilde_paths).
 --- @param ctx table
 local function legacy_settings_and_tilde_paths(ctx)
@@ -322,7 +322,7 @@ end
 -- shared migration corpus, found by name so a new case boots without an edit
 -- here. An unstamped one predates the namespaced settings, and its release
 -- also left their preference keys and a tilde paths.toml.
-local CORPUS_REL = "/apps/ergoptia/src/common/tests/corpus/config_migrations"
+local CORPUS_REL = "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"] .. "/tests/corpus/config_migrations"
 
 --- Reads one key of one table of a flat config.toml (headers, then
 --- `key = value` lines), the shape every corpus input has.
@@ -714,7 +714,7 @@ function M.run(check, options)
 	local json = dofile(options.driver .. "/../common/core/text/engine/json.lua")
 	-- A source checkout may differ from the harness for a safe red/green replay.
 	-- Normal E2E stages the same checkout that supplies its test support.
-	local repo = options.source_repo or options.driver:gsub("/apps/ergoptia/src/macos/?$", "")
+	local repo = options.source_repo or options.driver:gsub("/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/?$", "")
 	local selected = {}
 	for _, scenario in ipairs(scenarios(repo)) do
 		if options.scenario == nil or scenario.name:find(options.scenario, 1, true) then
@@ -815,7 +815,7 @@ function M.run(check, options)
 				-- Every key the preset binds on macOS has at least one manipulator gated
 				-- on the layer; the layer was empty before db71c39bf.
 				local layer_rows, entering = navigation_layer(ctx.home, json)
-				local preset_keys = recommended_layer_keys(repo .. "/apps/ergoptia/src/common", "macos")
+				local preset_keys = recommended_layer_keys(repo .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"], "macos")
 				if layer_rows >= preset_keys and preset_keys > 0 and entering > 0 then
 					check.pass(string.format("hardening-e-presets (%s): the recommended navigation layer is deployed "
 						.. "(%d rows for %d preset keys) and a key enters it (%d)", ctx.arch, layer_rows, preset_keys,

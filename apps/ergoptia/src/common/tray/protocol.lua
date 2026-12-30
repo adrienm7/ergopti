@@ -36,7 +36,7 @@ local M = {}
 --- macOS draws in its menu bar and Windows in its tray — held in common because
 --- every Linux package format and the macOS app ship that tree and none ships
 --- the site's images. The copies are pinned to their originals by
---- tools/test/test-linux-tray-icon-assets.cjs.
+--- {tools.test}/test-linux-tray-icon-assets.cjs.
 local ICONS = {
 	active = "/tray/data/ergopti_tray.png",
 	paused = "/tray/data/ergopti_tray_paused.png",

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Re-exports the canonical TOML reader from the shared Lua library.
 --- Callers: require("core.text.engine.toml.reader"). The real implementation lives at:
----   apps/ergoptia/src/common/core/text/engine/toml_codec/reader.lua
+---   {ergoptia.shared}/core/text/engine/toml_codec/reader.lua
 ---
 --- RATIONALE:
 --- The reader was extracted to common/ so all Lua-based drivers (Hammerspoon,

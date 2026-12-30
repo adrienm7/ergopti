@@ -8,7 +8,7 @@
 --- migrated file once, after a verified byte-exact backup. The Lua counterpart
 --- of windows/settings/engine/migration/migrate.ahk, shared by the macOS and Linux drivers;
 --- the registry is common/settings/data/config_schema/migrations.toml and the decision
---- record docs/adr/009-config-versioning.md.
+--- record {docs}/adr/009-config-versioning.md.
 ---
 --- FEATURES & RATIONALE:
 --- 1. Data-only steps. A step is a list of ops from a closed set (rename,
@@ -146,7 +146,7 @@ end
 local BOM = string.char(0xEF, 0xBB, 0xBF)
 
 --- The registry, relative to the common/ tree. Pinned to the Windows
---- interpreter's copy by tools/test/test-config-migrations.cjs.
+--- interpreter's copy by {tools.test}/test-config-migrations.cjs.
 M.REGISTRY_PATH = "settings/data/config_schema/migrations.toml"
 
 --- The section and key holding a file's version.

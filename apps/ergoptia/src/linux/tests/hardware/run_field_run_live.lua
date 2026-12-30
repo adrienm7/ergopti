@@ -7,7 +7,7 @@
 --- (an inotify watcher on the folder, libuv timers, real files) and the real
 --- headless Debug field checks (the composer check over a private user XKB tree,
 --- the network check over this machine's network); the collector's own
---- tools/dev/field-report/machine/linux-field-run.sh writes the request, waits for the done marker,
+--- {tools}/dev/field-report/machine/linux-field-run.sh writes the request, waits for the done marker,
 --- copies the results and prints the marks. No window opens and nobody clicks.
 --- The timed reload step restarts the host as the daemon restarts: its reload
 --- owner stamps the request (core/timing/engine/reload_timing.lua), stops the session, starts
@@ -126,7 +126,7 @@ io.write(output)
 -- The run's steps are the Linux steps file's, then its configuration guard; the
 -- collector numbers each result file by its position in that run.
 local spec = require("core.text.engine.json").decode(
-	assert(read(ROOT .. "/apps/ergoptia/src/linux/diagnostics/data/field_run_steps.json")))
+	assert(read(ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"] .. "/diagnostics/data/field_run_steps.json")))
 local steps = {}
 for _, step in ipairs(spec.steps) do steps[#steps + 1] = step.id end
 steps[#steps + 1] = spec.guard_step

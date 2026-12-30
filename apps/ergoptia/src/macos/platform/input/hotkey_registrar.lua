@@ -4,7 +4,7 @@
 --- MODULE: Hotkey Registrar Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the HotkeyRegistrar port contract defined in
---- apps/ergoptia/src/common/core/ports/HotkeyRegistrar.spec.js. Wraps
+--- {ergoptia.shared}/core/ports/HotkeyRegistrar.spec.js. Wraps
 --- hs.hotkey.bind so that "register a system-wide chord" is one call the caller
 --- can make without knowing that Hammerspoon wants a modifier ARRAY and a
 --- separate key, or that its handle is an object carrying :enable/:disable/:delete.

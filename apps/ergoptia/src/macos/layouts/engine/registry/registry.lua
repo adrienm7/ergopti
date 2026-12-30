@@ -146,7 +146,7 @@ end
 
 --- The registry folder shipped with the app: the repository folder in a
 --- checkout, its mirror under Contents/Resources in the packaged app (which
---- keeps the repository layout, tools/build/build_macos_app.sh).
+--- keeps the repository layout, {tools.build}/build_macos_app.sh).
 --- @param settings table
 --- @return string|nil Folder with a trailing slash, nil when the shared tree is unreachable.
 local function bundled_dir(settings)
@@ -1034,7 +1034,7 @@ end
 -- ====================================
 -- ====================================
 
---- Installs the layout the user composed (packages/layout/editor/docs/layout-composer.md): no catalogue
+--- Installs the layout the user composed ({editor}/docs/layout-composer.md): no catalogue
 --- and no download, the caller built the entry from the compiled file. The copy
 --- is published and enabled exactly like a registry layout's.
 --- on_done(true, { entry, path, source, enabled, pending_activation, consent }) or

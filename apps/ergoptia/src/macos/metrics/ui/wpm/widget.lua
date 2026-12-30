@@ -65,7 +65,7 @@ end
 --- Resolves the absolute path to a shared resource file (fail-fast).
 --- Priority: module-relative > upward search > ERROR
 --- Passes the first path that exists; logs ERROR and returns nil if none found.
---- @param rel string Relative path under apps/ergoptia/src/common/.
+--- @param rel string Relative path under {ergoptia.shared}/.
 --- @return string|nil Absolute path if found, nil if missing (ERROR logged).
 local function resolve_shared_constants_path(rel)
 	-- Resolved through the single shared-tree resolver (Paths.shared), which

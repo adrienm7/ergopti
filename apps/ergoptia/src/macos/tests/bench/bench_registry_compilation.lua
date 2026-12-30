@@ -82,7 +82,7 @@ for _, phase in ipairs({ "baseline", "validated_cache" }) do
 	end
 	local started = os.clock()
 	local ok, reason = pcall(dofile, helpers.driver_root() .. require("core.text.engine.repo_root").UP
-		.. "/packages/features/hotstrings/tests/macos/unit/engine/expander/registry/test_properties.lua")
+		.. "/" .. require("core.text.engine.repo_paths").ids["hotstrings"] .. "/tests/macos/unit/engine/expander/registry/test_properties.lua")
 	local elapsed = os.clock() - started
 	scope.with_scope, pbt.check = original_scope, check
 	assert(ok, reason)

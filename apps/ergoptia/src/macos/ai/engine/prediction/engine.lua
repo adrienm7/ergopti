@@ -2107,7 +2107,7 @@ end
 -- notice that tells the user. manual_refusal checks them in this order: a
 -- pause outranks everything, then the AI switch, then the backend, then the
 -- typed context. Windows and Linux declare the same four
--- (tools/test/test-manual-prediction-refusals-single-source.cjs).
+-- ({tools.test}/test-manual-prediction-refusals-single-source.cjs).
 local MANUAL_REFUSAL_KEYS = {
 	paused            = "llm.manual_prediction.paused",
 	disabled          = "llm.manual_prediction.disabled",

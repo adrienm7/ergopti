@@ -208,8 +208,8 @@ end
 
 -- File a package build writes at the root of the shared tree it ships. A
 -- packaged macOS app or Linux package carries no .git, so without it every
--- report from an installed build read "unknown". tools/build/write_build_stamp.sh
--- is the only writer; the JS guard tools/test/test-package-builds-stamp-commit.cjs
+-- report from an installed build read "unknown". {tools.build}/write_build_stamp.sh
+-- is the only writer; the JS guard {tools.test}/test-package-builds-stamp-commit.cjs
 -- pins its file name and key to these constants.
 M.BUILD_STAMP_FILE = "build_stamp.txt"
 M.BUILD_STAMP_COMMIT_KEY = "commit"

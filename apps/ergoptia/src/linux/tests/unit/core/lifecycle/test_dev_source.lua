@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Developer Source Mode Tests (Linux)
 --- DESCRIPTION:
---- A developer run starts from tools/dev/run-app/run-linux-dev.sh, which names the
+--- A developer run starts from {tools}/dev/run-app/run-linux-dev.sh, which names the
 --- clone root. These tests pin that only an exact root is accepted, and that a
 --- Reload of such a run relays the developer launcher: a checkout has no
 --- install-layout wrapper, so the restart was refused there before.
@@ -14,7 +14,7 @@ local DevSource = helpers.load_module("core.lifecycle.engine.dev_source")
 local Restarter = helpers.load_module("updater.engine.restarter")
 
 local ROOT = "/home/dev/ergopti"
-local DRIVER = ROOT .. "/apps/ergoptia/src/linux"
+local DRIVER = ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"]
 local SESSION_CGROUP = "0::/user.slice/user-1000.slice/session-2.scope\n"
 
 --- An environment reader answering one value for the developer variable.
@@ -47,7 +47,7 @@ helpers.describe("Linux developer source mode", function()
 	end)
 
 	helpers.it("watches the driver and the shared Lua of the clone", function()
-		helpers.assert_eq(DevSource.source_dirs(ROOT), { DRIVER, ROOT .. "/apps/ergoptia/src/common" })
+		helpers.assert_eq(DevSource.source_dirs(ROOT), { DRIVER, ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"] })
 	end)
 
 	helpers.it("(linux-dev-mode-reload) relays the developer launcher on a Reload", function()
@@ -76,7 +76,7 @@ helpers.describe("Linux developer source mode", function()
 	end)
 
 	helpers.it("names a launcher that exists in this repository", function()
-		local clone = helpers.driver_root():gsub("/apps/ergoptia/src/linux$", "")
+		local clone = helpers.driver_root():gsub("/" .. require("core.text.engine.repo_paths").ids["ergoptia.linux"] .. "$", "")
 		local launcher = DevSource.restart_context(clone).wrapper
 		local handle = io.open(launcher, "r")
 		helpers.assert_true(handle ~= nil, "missing developer launcher " .. launcher)

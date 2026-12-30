@@ -36,7 +36,7 @@ end
 local function repository_root()
 	local driver_root = helpers.driver_root():gsub("\\", "/"):gsub("/$", "")
 	local root = driver_root:match("^(.*)/apps/ergoptia/src/macos$")
-	helpers.assert_not_nil(root, "driver root must resolve beneath apps/ergoptia/src/macos")
+	helpers.assert_not_nil(root, "driver root must resolve beneath " .. require("core.text.engine.repo_paths").ids["ergoptia.macos"])
 	return root
 end
 
@@ -44,7 +44,7 @@ end
 helpers.describe("event tap: bundled native contract", function()
 
 	helpers.it("pins the reviewed contract to the build's default runtime", function()
-		local build = read_text(repository_root() .. "/tools/build/build_macos_app.sh")
+		local build = read_text(repository_root() .. "/" .. require("core.text.engine.repo_paths").ids["tools.build"] .. "/build_macos_app.sh")
 		local version = build:match(
 			'HAMMERSPOON_VERSION="%$%{HAMMERSPOON_VERSION:%-([^}]+)%}"')
 

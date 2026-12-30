@@ -3,7 +3,8 @@
 
 local root = assert(debug.getinfo(1, "S").source:match("^@(.+)/[^/]+$"))
 local config = assert(hs.json.read(root .. "/helper-environment-config.json"))
-local driver = config.repo .. "/apps/ergoptia/src/macos"
+local path_ids = dofile(config.repo .. "/manifest/_generated/paths.lua").ids
+local driver = config.repo .. "/" .. path_ids["ergoptia.macos"]
 package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;" .. package.path
 local result = { kind = "native-helper-task-environment", bootstrap_verified = false }
 local owner = {}

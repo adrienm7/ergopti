@@ -4,7 +4,7 @@
 --- MODULE: TextSender Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the TextSender port contract defined in
---- apps/ergoptia/src/common/core/ports/TextSender.spec.js. Bridges domain-level text
+--- {ergoptia.shared}/core/ports/TextSender.spec.js. Bridges domain-level text
 --- insertion requests to the synthetic-input and Clipboard port adapters
 --- without coupling domain modules to any hs event-construction API.
 ---

@@ -4,7 +4,7 @@
 --- MODULE: Hotstring TOML Loader (Linux)
 --- DESCRIPTION:
 --- Loads hotstring definitions from TOML files that follow the schema defined
---- in apps/ergoptia/src/common/hotstrings/data/catalogue/schema.md. Delegates all
+--- in {ergoptia.hotstrings_catalogue}/schema.md. Delegates all
 --- TOML parsing to the shared toml_codec.reader module so the two
 --- implementations cannot diverge.
 ---
@@ -79,7 +79,7 @@ local _source_snapshots = {}
 local _source_receipts = setmetatable({}, { __mode = "k" })
 
 --- Whether this driver executes the operation list of a template entry
---- (hotstrings/engine/template/runner.lua, packages/features/hotstrings/docs/hotstring-templates.md).
+--- (hotstrings/engine/template/runner.lua, {hotstrings}/docs/hotstring-templates.md).
 --- Off, a `template = true` entry is refused at load rather than typed with its
 --- braces.
 local LINUX_TEMPLATE_EXECUTOR = true

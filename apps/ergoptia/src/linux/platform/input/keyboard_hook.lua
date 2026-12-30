@@ -4,7 +4,7 @@
 --- MODULE: KeyboardHook Adapter (Linux)
 --- DESCRIPTION:
 --- Linux implementation of the KeyboardHook port contract defined in
---- apps/ergoptia/src/common/core/ports/KeyboardHook.spec.js. Turns the kernel
+--- {ergoptia.shared}/core/ports/KeyboardHook.spec.js. Turns the kernel
 --- event streams from the owned /dev/input/eventN devices into the domain-level
 --- on_char / on_key / on_physical callbacks.
 ---

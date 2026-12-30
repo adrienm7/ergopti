@@ -8,7 +8,7 @@
 --- Windows and Linux readers run too. The reader must issue exactly those
 --- renderings, each once, so a statement retyped here cannot drift again
 --- (keystats SQL census, PAR-67). Their results are proven against a SQLite
---- fixture by tools/test/test-keystats-query-catalogue.cjs.
+--- fixture by {tools.test}/test-keystats-query-catalogue.cjs.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

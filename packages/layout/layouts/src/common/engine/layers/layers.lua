@@ -10,7 +10,7 @@
 --- binding for one OS. The macOS and Linux drivers share this module; the
 --- Windows driver implements the same contract in
 --- windows/keyboard/engine/layers/loader.ahk and the JS gates in
---- tools/lib/layouts/keymap-layers.cjs. common/tests/corpus/keymap_layers/vectors.json
+--- {tools.lib}/layouts/keymap-layers.cjs. common/tests/corpus/keymap_layers/vectors.json
 --- holds the three implementations to one answer.
 ---
 --- FEATURES & RATIONALE:

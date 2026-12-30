@@ -24,7 +24,7 @@ local tests_dir = assert(self_path:match("^(.*)[/\\]run%.lua$"), "the unit runne
 local driver_root = assert(loadfile(tests_dir .. "/runner_root.lua"))()
 
 -- The common/ Lua libraries live one level above the linux driver root
--- (i.e. in apps/ergoptia/src/common/).
+-- (i.e. in {ergoptia.shared}/).
 local drivers_root = driver_root:match("^(.*)/[^/]+$") or driver_root
 local shared_lua   = drivers_root .. "/common"
 

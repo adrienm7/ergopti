@@ -394,7 +394,7 @@ local TOKEN_CANONICAL = {
 local function esc(s, template)
 	s = tostring(s or "")
 
-	-- A template's braces are its own grammar (packages/features/hotstrings/docs/hotstring-templates.md):
+	-- A template's braces are its own grammar ({hotstrings}/docs/hotstring-templates.md):
 	-- its tokens are lowercase ({enter}, {tab}, {key:left}), so the command
 	-- aliases below would rename {enter} to {Enter}, an unknown variable that
 	-- refuses the entry. A raw line break or tab gets the template's own token.

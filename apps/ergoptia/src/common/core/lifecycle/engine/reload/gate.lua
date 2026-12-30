@@ -81,7 +81,7 @@ local GIT_REBASE_PROBES = {
 -- hold itself never expires: reloading through a live marker loads a half-updated
 -- tree, and a long rebase keeps its markers for minutes. Pinned to the registry's
 -- [ui] dev_source_git_hold_report_ms, the Windows copy, by
--- tools/test/test-reload-gate-single-source.cjs.
+-- {tools.test}/test-reload-gate-single-source.cjs.
 M.GIT_HOLD_REPORT_SEC = 60
 
 -- Upper bound on the number of parent directories walked while locating the repo

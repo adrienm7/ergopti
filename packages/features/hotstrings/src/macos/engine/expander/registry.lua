@@ -74,7 +74,7 @@ end
 -- SINGLE SOURCE OF TRUTH: common/hotstrings/data/catalogue/priority.json, LOADED at
 -- module-init time (fail-fast: a missing or malformed file logs ERROR and falls
 -- back to the hardcoded tier values). The AHK driver still mirrors the same
--- values (HSE_PRIORITY_*), locked by tools/test/test-priority-parity.cjs.
+-- values (HSE_PRIORITY_*), locked by {tools.test}/test-priority-parity.cjs.
 local PRIORITY_COMMON   = 10
 local PRIORITY_PACKAGE  = 30
 local PRIORITY_PERSONAL = 50
@@ -738,7 +738,7 @@ function M.add(trigger, replacement, opts)
 	-- are text, resolved once here so the matcher, the case forms and the preview
 	-- see the characters. A key token is always "final": the caret is no longer
 	-- behind this text, so nothing can chain off it.
-	-- A template entry (packages/features/hotstrings/docs/hotstring-templates.md) keeps its output as
+	-- A template entry ({hotstrings}/docs/hotstring-templates.md) keeps its output as
 	-- written: its braces belong to the template grammar, which the loader already
 	-- compiled onto `opts.template`. It presses keys and reads the desktop, so it
 	-- is final like any output that does.

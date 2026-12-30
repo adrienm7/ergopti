@@ -37,7 +37,7 @@ local PersonalFiles = require("hotstrings.engine.catalogue.personal_files")
 
 --- Fallback tiers, used only when the caller injects none. They mirror
 --- common/hotstrings/data/catalogue/priority.json, which is the canonical copy and is
---- locked to the AutoHotkey constants by tools/test/test-priority-parity.cjs.
+--- locked to the AutoHotkey constants by {tools.test}/test-priority-parity.cjs.
 M.DEFAULT_TIERS = {
 	common   = 10,
 	package  = 30,

@@ -13,7 +13,7 @@
 --- key's historical key, used by unrelated hotstring code), or quotes a pointer
 --- kind outside the one evdev map in shortcuts/engine/caps_word_auto_off.lua.
 --- The delay presets have no Linux spelling at all; the JS gate
---- tools/test/test-caps-word-auto-off-single-source.cjs holds every driver to
+--- {tools.test}/test-caps-word-auto-off-single-source.cjs holds every driver to
 --- that.
 --- ==============================================================================
 

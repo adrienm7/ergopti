@@ -37,7 +37,7 @@ local text_utils = require("core.text.engine.utils_core")
 -- ========================================
 
 -- Resolve the corpus path relative to the driver root
--- The corpus lives two levels above the HS driver: apps/ergoptia/src/common/
+-- The corpus lives two levels above the HS driver: {ergoptia.shared}/
 local corpus_path = helpers.shared("tests/corpus/hotstrings/vectors.json")
 
 local function read_corpus()

@@ -139,7 +139,7 @@ M.ACTIONS = {
 -- page counts it and never derives it from the platform.
 M.SHORTCUT_MENU_PATH = "shortcuts/menu.lua"
 
--- A registry id: the rule of tools/build/build-layouts-index.cjs.
+-- A registry id: the rule of {tools.build}/build-layouts-index.cjs.
 local ID_PATTERN = "^[a-z][a-z0-9_]*$"
 
 
@@ -579,7 +579,7 @@ end
 ---   { scope = "all" | "none" | "listed", ids?, reason? }; the registry offers
 ---   install_system(id, on_done) and add_source(id, on_done) for the layouts it
 ---   declares (M.capability_covers), and the page grays the others with reason.
---- deps.registry also offers the composer (packages/layout/editor/docs/layout-composer.md) as
+--- deps.registry also offers the composer ({editor}/docs/layout-composer.md) as
 ---   composer_open(on_done) and composer_save(payload, on_done)
 ---   (common/layouts/engine/composer/composer.lua); a registry without them
 ---   refuses those composer messages.

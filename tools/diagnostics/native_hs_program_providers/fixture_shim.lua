@@ -3,14 +3,15 @@
 local input = hs.json.decode(__INPUT_JSON__)
 local native_fs, native_open = hs.fs, io.open
 local source = input.source_root
-package.path = source .. "/apps/ergoptia/src/macos/?.lua;" .. source .. "/apps/ergoptia/src/macos/?/init.lua;"
-    .. source .. "/apps/ergoptia/src/common/?.lua;" .. source .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
+local path_ids = dofile(source .. "/manifest/_generated/paths.lua").ids
+package.path = source .. "/" .. path_ids["ergoptia.macos"] .. "/?.lua;" .. source .. "/" .. path_ids["ergoptia.macos"] .. "/?/init.lua;"
+    .. source .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;" .. source .. "/" .. path_ids["ergoptia.shared"] .. "/?/init.lua;" .. package.path
 local configured = input.config
 local logs = 0
 local logger = setmetatable({}, { __index = function() return function() logs = logs + 1 end end })
 package.loaded["settings.engine.paths"] = { get_config_dir = function() return configured end }
 package.loaded["core.fs.engine.paths"] = { shared = function(relative)
-    return source .. "/apps/ergoptia/src/common/" .. relative
+    return source .. "/" .. path_ids["ergoptia.shared"] .. "/" .. relative
 end }
 -- The shared module reads its catalogue cap from [limits] when it loads, and the
 -- registry logs its own load: bind it under a silent logger before counting starts.

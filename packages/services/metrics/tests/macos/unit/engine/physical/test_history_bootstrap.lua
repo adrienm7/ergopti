@@ -413,7 +413,7 @@ helpers.describe("fresh-lease baseline through real managed source writers", fun
 import importlib.util, os, sys, tempfile
 from pathlib import Path
 root = Path(sys.argv[1]).resolve()
-spec = importlib.util.spec_from_file_location("owned_persistence", root / "tools/diagnostics/hs274_persistence_test.py")
+spec = importlib.util.spec_from_file_location("owned_persistence", root / "]] .. require("core.text.engine.repo_paths").ids["tools"] .. [[/diagnostics/hs274_persistence_test.py")
 m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m); m.ROOT = root
 os.environ["ERGOPTI_PHYSICAL_SOURCE_ROOT"] = str(root)
 for case in ("recovery", "stop"):
@@ -468,7 +468,7 @@ end)
 helpers.describe("historical bootstrap fixture source scope", function()
 	helpers.it("preserves the separate media child and rejects ambiguous scope boundaries", function()
 		local root = helpers.driver_root() .. require("core.text.engine.repo_root").UP
-		local original = root .. "/packages/services/metrics/tests/macos/unit/engine/physical/test_history_persistence.lua"
+		local original = root .. "/" .. require("core.text.engine.repo_paths").ids["metrics"] .. "/tests/macos/unit/engine/physical/test_history_persistence.lua"
 		local file = assert(io.open(original, "rb")); local source = assert(file:read("*a")); assert(file:close())
 		local prefix, suffix = historical_child_scope(source)
 		helpers.assert_eq(prefix .. suffix, source)
@@ -501,7 +501,7 @@ helpers.describe("historical bootstrap fixture source scope", function()
 import importlib.util, os, sys, tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-spec=importlib.util.spec_from_file_location("bootstrap_media",root/"tools/diagnostics/hs274_persistence_test.py")
+spec=importlib.util.spec_from_file_location("bootstrap_media",root/"]] .. require("core.text.engine.repo_paths").ids["tools"] .. [[/diagnostics/hs274_persistence_test.py")
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);m.ROOT=root
 os.environ["ERGOPTI_PHYSICAL_SOURCE_ROOT"]=str(root)
 os.environ["ERGOPTI_PERSISTENCE_CASE"]="media"

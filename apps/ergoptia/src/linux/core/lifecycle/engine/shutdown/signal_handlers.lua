@@ -16,7 +16,7 @@
 local M = {}
 local active = nil
 
---- The signal the driver control protocol rings (tools/control/request_driver_reload.sh).
+--- The signal the driver control protocol rings ({tools}/control/request_driver_reload.sh).
 M.RELOAD_SIGNAL = 10
 --- SIGUSR2 on Linux: the signal JavaScriptCore's collector uses in this process.
 M.WEBKIT_GC_SIGNAL = 12

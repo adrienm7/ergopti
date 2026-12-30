@@ -156,7 +156,7 @@ end
 local KEY_CATALOGUE_PATH = Paths.shared("shortcuts/data/actions/modifier_chords.json")
 
 -- The manifest section whose entries are this driver's shipped slot bindings.
--- tools/test/test-keyboard-slot-recommended-bindings.cjs pins what it holds.
+-- {tools.test}/test-keyboard-slot-recommended-bindings.cjs pins what it holds.
 local KEYBOARD_SECTION = ConfigKeys.KEY.SHORTCUTS_KEYBOARD
 
 --- The shipped bindings: every manifest shortcuts.keyboard entry for macOS (the

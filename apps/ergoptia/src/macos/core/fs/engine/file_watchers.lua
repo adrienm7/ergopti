@@ -70,7 +70,7 @@ local BOOT_SUPPRESS_SEC = 5
 -- goes away, the policy every driver shares.
 -- The poll interval itself stays the bare literal 0.5 in hs.timer.doAfter below —
 -- a cross-driver single-source gate pins it to Linux's _debounce_sec
--- (tools/test/test-file-watchers-constants-single-source.cjs).
+-- ({tools.test}/test-file-watchers-constants-single-source.cjs).
 
 --- Whether a changed path is a hotstring source: a TOML category, an index,
 --- or the AutoHotkey path marker.

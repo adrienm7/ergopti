@@ -95,7 +95,7 @@ end
 
 --- Registers the vector replay.
 --- @param helpers table Driver assertions and case registration.
---- @param shared_root string Path of apps/ergoptia/src/common.
+--- @param shared_root string Path of {ergoptia.shared}.
 function M.run(helpers, shared_root)
 	local corpus = Json.decode(read(shared_root .. "/tests/corpus/paths/legacy_folder_migration_vectors.json"))
 

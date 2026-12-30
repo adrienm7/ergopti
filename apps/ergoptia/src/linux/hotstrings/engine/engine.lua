@@ -28,7 +28,7 @@ local _this_file = debug.getinfo(1, "S").source:gsub("^@", "")
 -- to package.path from here; whatever else had already put it there was
 -- carrying this module. It runs before package.path is set, which is why it
 -- resolves by hand rather than through lib.paths: requiring the resolver here
--- would need the very path it is computing. tools/test/
+-- would need the very path it is computing. {tools.test}/
 -- test-linux-shared-path-resolver.cjs asserts this depth instead.
 -- A backslash is a Linux filename byte, and the shared path owner is not yet
 -- reachable: split at slashes alone.

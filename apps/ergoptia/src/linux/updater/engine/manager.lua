@@ -1120,7 +1120,7 @@ local function _select_release_assets(body)
 end
 
 --- Whether a release read from the public feed can be authenticated: the
---- signing policy names a verification key (docs/tooling/update-signing.md).
+--- signing policy names a verification key ({docs.tooling}/update-signing.md).
 --- @return boolean
 function M.feed_install_available()
 	return get_signature_gate().has_key() == true

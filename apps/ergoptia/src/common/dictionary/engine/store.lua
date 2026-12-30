@@ -4,7 +4,7 @@
 --- MODULE: Dictionary Store (Shared)
 --- DESCRIPTION:
 --- Loads one language's dictionary file (common/dictionary/data/dictionaries/
---- <language>.txt, written by tools/build/build-dictionaries.cjs) and the
+--- <language>.txt, written by {tools.build}/build-dictionaries.cjs) and the
 --- Ergopti key neighbour table.
 ---
 --- WHY THE FILE IS PRE-INDEXED:

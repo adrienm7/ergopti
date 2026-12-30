@@ -7,7 +7,7 @@
 --- Lua. A zero count would therefore claim a measurement that never ran. The
 --- diagnostics snapshot must disclose that blind spot, tied to the runtime it
 --- was reviewed for; the shared page renders it in the developer details
---- (tools/test/test-diagnostic-ui-integrity.cjs).
+--- ({tools.test}/test-diagnostic-ui-integrity.cjs).
 ---
 --- ROOT CAUSE ENCODED:
 --- The former counter was only exercised through constants invented by the test

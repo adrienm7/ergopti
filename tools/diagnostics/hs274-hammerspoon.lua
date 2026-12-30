@@ -20,8 +20,9 @@ local function close_window()
 end
 
 local function prepare_modules()
-	local driver = config.repo .. "/apps/ergoptia/src/macos"
-	local shared = config.repo .. "/apps/ergoptia/src/common"
+	local path_ids = dofile(config.repo .. "/manifest/_generated/paths.lua").ids
+	local driver = config.repo .. "/" .. path_ids["ergoptia.macos"]
+	local shared = config.repo .. "/" .. path_ids["ergoptia.shared"]
 	package.path = driver .. "/?.lua;" .. driver .. "/?/init.lua;"
 		.. shared .. "/?.lua;" .. shared .. "/?/init.lua;" .. package.path
 end

@@ -5,7 +5,7 @@
 --- DESCRIPTION:
 --- Re-exports the canonical TOML writer from the shared Lua library.
 --- Callers: require("core.text.engine.toml.writer"). The real implementation lives at:
----   apps/ergoptia/src/common/core/text/engine/toml_codec/writer.lua
+---   {ergoptia.shared}/core/text/engine/toml_codec/writer.lua
 ---
 --- RATIONALE:
 --- The writer was extracted to common/ so all Lua-based drivers (Hammerspoon,

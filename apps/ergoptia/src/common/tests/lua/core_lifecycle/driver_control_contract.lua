@@ -21,7 +21,7 @@ end
 
 --- Registers the declaration, request, result and completion vectors.
 --- @param helpers table Driver assertions and case registration.
---- @param shared_root string Path of apps/ergoptia/src/common.
+--- @param shared_root string Path of {ergoptia.shared}.
 function M.run(helpers, shared_root)
 	local spec = Policy.validate(Json.decode(read(shared_root .. "/diagnostics/data/control/driver_control.json")))
 	local corpus = Json.decode(read(shared_root .. "/tests/corpus/control/driver_control.json"))

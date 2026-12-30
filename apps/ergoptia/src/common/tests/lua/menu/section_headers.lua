@@ -101,7 +101,7 @@ end
 --- The menus that are only fragments of another: the targets of an `include`
 --- row, and the templates a driver splices into its own rows, which declare an
 --- inert `label` (drawn by template_rows only) or end with their header.
---- tools/test/test-section-decoration-parity.cjs checks their declarations.
+--- {tools.test}/test-section-decoration-parity.cjs checks their declarations.
 --- @param root table Decoded manifest.
 --- @param platform string
 --- @return table set Menu key -> true.

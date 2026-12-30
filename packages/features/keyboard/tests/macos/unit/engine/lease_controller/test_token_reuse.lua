@@ -6,7 +6,7 @@
 --- Pins why a recovery generation never keeps its predecessor's token (the
 --- token-scoped variable names, and with them the 743 KB karabiner.json, change
 --- every recovery) and that each allocation records the decision through
---- Logger.evidence. See docs/adr/012-karabiner-lease-token-reuse.md: reuse needs a native
+--- Logger.evidence. See {docs}/adr/012-karabiner-lease-token-reuse.md: reuse needs a native
 --- acknowledged rearm of the monotone tombstone, which only a Mac can verify.
 --- ==============================================================================
 

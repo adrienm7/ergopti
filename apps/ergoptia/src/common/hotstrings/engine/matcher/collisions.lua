@@ -37,7 +37,7 @@ local M = {}
 -- Items one log line names before folding the rest into « +K more ». The
 -- registry's [hotstrings] collision_report_items, pinned here because the
 -- driver registries load this module in tests that stub the timings reader
--- (tools/test/test-keystats-timings-single-source.cjs SOURCE_PINS).
+-- ({tools.test}/test-keystats-timings-single-source.cjs SOURCE_PINS).
 M.DEFAULT_LIMIT = 3
 
 

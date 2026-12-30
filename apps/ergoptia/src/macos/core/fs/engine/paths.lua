@@ -125,7 +125,7 @@ local _shared_root = nil
 --- Returns the absolute path of the common/ tree (memoized). Resolution walks up
 --- from hs.configdir and from this module's own directory looking for the bare
 --- ``common`` directory name — deliberately NOT the full
---- ``apps/ergoptia/src/common`` path — so it resolves identically across a dev
+--- ``{ergoptia.shared}`` path — so it resolves identically across a dev
 --- checkout, the packaged .app (which now mirrors the repo layout under
 --- ``Contents/Resources/apps/ergoptia/src/common``), and ~/.hammerspoon symlink
 --- setups where hs.configdir is the macos/ subtree. Returns nil only when the

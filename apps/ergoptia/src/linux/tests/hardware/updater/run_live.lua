@@ -298,7 +298,7 @@ end
 -- this updater's receipt schema names, and the running updater owns that
 -- schema (installer.lua record_ownership_with): it refuses the release by
 -- design. The pre-move releases are recorded, with the helpers they shipped,
--- under tools/test/fixtures/linux-pre-move-ownership, which leaves with the
+-- under {tools.test}/fixtures/linux-pre-move-ownership, which leaves with the
 -- legacy update probes. Until a post-move release is published, the run proves
 -- that refusal and the kept installation instead of an install (exit 3).
 local tag = tostring(first.tag)

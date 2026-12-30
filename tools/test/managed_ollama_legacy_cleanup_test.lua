@@ -1,8 +1,9 @@
 --- tools/test/managed_ollama_legacy_cleanup_test.lua
 --- Actual legacy adapter over closed native FS receipt ports; no SDK authority.
 local root = assert(arg[1])
-package.path = root .. "/apps/ergoptia/src/macos/?.lua;" .. root .. "/apps/ergoptia/src/macos/?/init.lua;"
-	.. root .. "/apps/ergoptia/src/common/?.lua;" .. root .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
+local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+package.path = root .. "/" .. path_ids["ergoptia.macos"] .. "/?.lua;" .. root .. "/" .. path_ids["ergoptia.macos"] .. "/?/init.lua;"
+	.. root .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;" .. root .. "/" .. path_ids["ergoptia.shared"] .. "/?/init.lua;" .. package.path
 local Json = require("core.text.engine.json")
 local NONCE = "12345678-abcd-4321-abcd-123456789abc"
 local assertions, cases = 0, 0

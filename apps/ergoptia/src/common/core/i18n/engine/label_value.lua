@@ -15,7 +15,7 @@ M.KEY = "common.label_value"
 
 -- A lookup that answers with the key itself has no catalogue behind it: the
 -- row keeps its value, and the lookup already reported the raw key. All 21
--- locales hold the key (tools/test/test-french-punctuation.cjs).
+-- locales hold the key ({tools.test}/test-french-punctuation.cjs).
 local NO_CATALOGUE_TEMPLATE = "{1}: {2}"
 
 --- Fills the locale's template; both texts are literal data.

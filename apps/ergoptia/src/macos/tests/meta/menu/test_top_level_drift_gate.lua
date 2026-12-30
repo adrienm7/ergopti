@@ -21,7 +21,7 @@
 --- it even when the shipped manifest happens to match its fixed order.
 ---
 --- The AHK half lives in windows/tests/meta/test_menu_top_level_drift_gate.ahk,
---- and tools/test/test-menu-top-level-parity.cjs holds the three builder tables
+--- and {tools.test}/test-menu-top-level-parity.cjs holds the three builder tables
 --- to the same projection.
 --- ==============================================================================
 

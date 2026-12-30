@@ -3,7 +3,8 @@
 --- Preserve n-gram application identities containing the compound-key separator.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver, shared = root .. '/apps/ergoptia/src/macos', root .. '/apps/ergoptia/src/common'
+ local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+ local driver, shared = root .. '/' .. path_ids["ergoptia.macos"], root .. '/' .. path_ids["ergoptia.shared"]
  package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. shared .. '/?.lua;' .. shared .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
@@ -53,7 +54,7 @@ helpers.describe('n-gram application identity', function()
 import importlib.util,os,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-spec=importlib.util.spec_from_file_location('bridge',root/'tools/diagnostics/hs274_persistence_test.py')
+spec=importlib.util.spec_from_file_location('bridge',root/']] .. require("core.text.engine.repo_paths").ids["tools"] .. [[/diagnostics/hs274_persistence_test.py')
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge);bridge.ROOT=root
 os.environ['ERGOPTI_PHYSICAL_SOURCE_ROOT']=str(root)
 with tempfile.TemporaryDirectory(prefix='ergopti-ngram-identity-') as tmp:

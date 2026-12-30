@@ -559,7 +559,7 @@ end
 
 --- Opens the layout manager, or focuses it when it is already open. The factory's
 --- own function, not a wrapper: the native pool probe reads the window's owners
---- as its upvalues (tools/diagnostics/macos_layout_manager_pool_observer.lua).
+--- as its upvalues ({tools}/diagnostics/macos_layout_manager_pool_observer.lua).
 --- @return boolean opened
 M.open = Manager.open
 

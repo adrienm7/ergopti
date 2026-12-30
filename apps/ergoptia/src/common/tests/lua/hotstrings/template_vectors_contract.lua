@@ -8,7 +8,7 @@
 --- vector must give its load-time verdict (valid, or the closed refusal reason
 --- with its position and offending name) and every render vector its operation
 --- list and counter commits, or its render refusal. The JavaScript port of the
---- personal hotstrings editor (tools/test/test-hotstring-template-vectors.cjs)
+--- personal hotstrings editor ({tools.test}/test-hotstring-template-vectors.cjs)
 --- and the AutoHotkey port replay the same file, so the engines cannot drift.
 --- The same cases run on macOS and Linux.
 --- ==============================================================================

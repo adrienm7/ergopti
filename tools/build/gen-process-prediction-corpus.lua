@@ -15,7 +15,7 @@
 --- differently per driver, so it is deliberately NOT part of the parity contract.
 ---
 --- USAGE:
----     lua tools/build/gen-process-prediction-corpus.lua
+---     lua <this file>
 --- ==============================================================================
 
 --- Repo root, derived from THIS script's own path.
@@ -37,9 +37,10 @@ local function repo_root()
 end
 
 local ROOT = repo_root()
+local path_ids = dofile(ROOT .. "/manifest/_generated/paths.lua").ids
 
 -- Resolve the repo's common so the shared modules resolve regardless of cwd.
-local SHARED_LUA = ROOT .. "/apps/ergoptia/src/common"
+local SHARED_LUA = ROOT .. "/" .. path_ids["ergoptia.shared"]
 package.path = SHARED_LUA .. "/?.lua;" .. SHARED_LUA .. "/?/init.lua;" .. package.path
 
 local parser = require("ai.engine.api.parser_core")
@@ -470,7 +471,7 @@ table.insert(lines, "}")
 
 -- The package owns the corpus: the copy in the shared corpus folder is a mount
 -- that `npm run gen` rewrites from here.
-local OUT = ROOT .. "/packages/services/ai/tests/common/unit/process_prediction_vectors.json"
+local OUT = ROOT .. "/" .. path_ids["ai.package"] .. "/tests/common/unit/process_prediction_vectors.json"
 local fh = assert(io.open(OUT, "wb"))
 -- A full disk must fail the run, not leave a cut corpus behind a success report.
 assert(fh:write(table.concat(lines, "\n") .. "\n"))

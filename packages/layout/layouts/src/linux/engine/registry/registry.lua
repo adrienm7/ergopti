@@ -18,7 +18,7 @@
 --- 2. The conversion is Lua: the .keylayout is read by the parser shared with
 ---    macOS (common/layouts/engine/composer/keylayout.lua) and written as XKB and XCompose
 ---    by common/layouts/engine/composer/xkb_converter.lua, byte for byte what the Python
----    converter writes (tools/test/test-keylayout-canonical-parity.cjs). Python
+---    converter writes ({tools.test}/test-keylayout-canonical-parity.cjs). Python
 ---    3.8 or newer is still required by the user XKB installer that follows,
 ---    which edits the user tree and the desktop configuration; a missing or
 ---    older python3 fails there with a translated explanation.
@@ -309,7 +309,7 @@ function M.installer_path(driver_root, exists)
 end
 
 --- The registry folder shipped with the driver: under the driver root in the
---- package (tools/build/build-linux-driver.sh), at its repository path in a
+--- package ({tools.build}/build-linux-driver.sh), at its repository path in a
 --- checkout.
 --- @param driver_root string
 --- @param settings table
@@ -649,7 +649,7 @@ function M._managed_python_for_probe(confirm)
 end
 
 --- Installs the app's Python ahead of a layout install, for the field report
---- collector (tools/dev/field-report/machine/linux-field-run.sh): the maintainer who runs it gave the
+--- collector ({tools}/dev/field-report/machine/linux-field-run.sh): the maintainer who runs it gave the
 --- consent, which the collector states in one line from confirm(bytes) before
 --- the download. An installed interpreter answers without calling confirm.
 --- @param confirm function confirm(bytes) -> boolean
@@ -1565,7 +1565,7 @@ end
 -- ====================================
 -- ====================================
 
---- Installs the layout the user composed (packages/layout/editor/docs/layout-composer.md) in the user
+--- Installs the layout the user composed ({editor}/docs/layout-composer.md) in the user
 --- XKB tree: no catalogue and no download, the caller built the entry from the
 --- compiled file. The converter reads the entry's hints from a one-layout
 --- index written next to the copy.

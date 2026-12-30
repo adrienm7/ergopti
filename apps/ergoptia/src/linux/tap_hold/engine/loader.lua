@@ -70,7 +70,7 @@ local TIME_FIELD = ConfigKeys.LEAF.TIME_ACTIVATION_SECONDS
 
 -- The global default: the timing registry's. The bounds of
 -- time_activation_seconds are the shared value schema's, pinned to the
--- registry's max_activation_ms by tools/test/test-value-schema.cjs.
+-- registry's max_activation_ms by {tools.test}/test-value-schema.cjs.
 M.GLOBAL_DEFAULT_SECONDS = require("core.timing.engine.timings").ms("tap_hold", "default_activation_ms") / 1000
 
 -- How long a modifier key pressed alone still taps (config.toml [tap_holds]

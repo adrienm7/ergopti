@@ -1,7 +1,8 @@
 --- tools/test/managed_ollama_hint_task_test.lua
 --- Exact asynchronous owner over explicit native lifecycle and filesystem ports.
 local root, production = assert(arg[1]), assert(arg[2])
-package.path = production .. "/apps/ergoptia/src/common/?.lua;" .. production .. "/apps/ergoptia/src/common/?/init.lua;" .. package.path
+local path_ids = dofile(production .. "/manifest/_generated/paths.lua").ids
+package.path = production .. "/" .. path_ids["ergoptia.shared"] .. "/?.lua;" .. production .. "/" .. path_ids["ergoptia.shared"] .. "/?/init.lua;" .. package.path
 -- The application folder, from the generated app_dirs table.
 local APP = require("core.fs.engine.app_dirs").macos.folder_name
 local Json = require("core.text.engine.json")
@@ -85,7 +86,7 @@ local function fresh(options)
 		current = handle; calls[#calls + 1] = handle
 		return handle
 	end }
-	adapter = assert(loadfile(root .. "/apps/ergoptia/src/macos/ai/adapters/managed_ollama_hint.lua"))()
+	adapter = assert(loadfile(root .. "/" .. path_ids["ergoptia.macos"] .. "/ai/adapters/managed_ollama_hint.lua"))()
 end
 case(function()
 	fresh(); local value, state = adapter.get(directory, driver)

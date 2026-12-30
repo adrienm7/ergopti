@@ -13,7 +13,7 @@
 ---    (HCD-3, decided by the agent on 2026-11-13, to review by the maintainer).
 --- 2. One table for the three drivers. macOS and Linux read this module; the
 ---    Windows map (`PERSONAL_INFO_TAGS`, hotstrings/engine/catalogue/personal_info_preview.ahk) is
----    pinned to it by tools/test/test-personal-info-tags-single-source.cjs.
+---    pinned to it by {tools.test}/test-personal-info-tags-single-source.cjs.
 --- 3. A named tag is case-insensitive; a letter tag follows the typed case
 ---    (cased_value, HCD-5).
 --- ==============================================================================

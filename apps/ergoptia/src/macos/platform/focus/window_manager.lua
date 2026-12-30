@@ -4,7 +4,7 @@
 --- MODULE: WindowManager Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the WindowManager port contract defined in
---- apps/ergoptia/src/common/core/ports/WindowManager.spec.js. Wraps hs.window and
+--- {ergoptia.shared}/core/ports/WindowManager.spec.js. Wraps hs.window and
 --- hs.application to activate, query, and manage windows without coupling
 --- domain modules to hs-specific APIs.
 ---

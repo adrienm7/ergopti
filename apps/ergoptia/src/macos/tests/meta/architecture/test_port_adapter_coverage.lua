@@ -24,11 +24,11 @@ local SourceFile = require("tests.support.source_file")
 local CommandLines = require("tests.support.command_lines")
 
 local DRIVER_ROOT = helpers.driver_root()
--- Climb from macos/ root up to repo root (apps/ergoptia/src/macos/ -> repo root)
+-- Climb from macos/ root up to repo root ({ergoptia.macos}/ -> repo root)
 local REPO_ROOT = require("core.text.engine.repo_root").above(DRIVER_ROOT, "ergoptia.macos")
 -- Single source of truth for the shared tree in this meta test; the ports/
 -- domain dirs below derive from it so a future rename of the common/ tree is one edit.
-local SHARED_DIR = REPO_ROOT .. "/apps/ergoptia/src/common"
+local SHARED_DIR = REPO_ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.shared"]
 
 
 
@@ -88,7 +88,7 @@ helpers.describe("meta: port-adapter coverage", function()
 	local shared_ports  = SHARED_DIR .. "/core/ports"
 	-- Where each adapter lives, by repository path: the structure plan moves
 	-- adapters into the features they serve, often renamed, so the table
-	-- (shared with tools/test/test-port-adapter-matrix.cjs) follows each move.
+	-- (shared with {tools.test}/test-port-adapter-matrix.cjs) follows each move.
 	local table_fh = assert(io.open(shared_ports .. "/adapters.json", "r"), "adapters.json is unreadable")
 	local adapters = require("core.text.engine.json").decode(table_fh:read("a")).adapters
 	table_fh:close()
@@ -166,7 +166,7 @@ helpers.describe("meta: port-adapter coverage", function()
 	-- The count is still computed and printed above, because "which ports does
 	-- Linux not implement?" is a useful thing to be able to read. It is reported,
 	-- not enforced. What IS enforced is the other direction, by
-	-- tools/test/test-adapter-reachability.cjs: an adapter that exists must be
+	-- {tools.test}/test-adapter-reachability.cjs: an adapter that exists must be
 	-- required by something, held at zero on all three drivers.
 	helpers.it(string.format("Linux port coverage is reported, not mandated (%d specs)", spec_count), function()
 		helpers.assert_true(spec_count > 0,
@@ -189,8 +189,8 @@ end)
 
 helpers.describe("meta: domain spec test coverage", function()
 	local domain_dir = SHARED_DIR .. "/core/text/data/domain"
-	local ahk_tests  = REPO_ROOT .. "/apps/ergoptia/src/windows/tests"
-	local hs_tests   = REPO_ROOT .. "/apps/ergoptia/src/macos/tests"
+	local ahk_tests  = REPO_ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.windows"] .. "/tests"
+	local hs_tests   = REPO_ROOT .. "/" .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. "/tests"
 
 	local domain_specs  = list_files(domain_dir, "js")
 	local all_ahk_tests = list_files(ahk_tests,  "ahk")

@@ -1,6 +1,6 @@
 --- common/tests/lua/layouts/composer_contract.lua
 
---- Exercises a driver's composer operations (packages/layout/editor/docs/layout-composer.md) with the
+--- Exercises a driver's composer operations ({editor}/docs/layout-composer.md) with the
 --- shared composer corpus: what the page may save, the record entry, the
 --- stored declaration, the sources sent to the page, the removal, and the
 --- messages of the layout manager bridge. An Ergopti layout source saved in

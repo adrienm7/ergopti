@@ -4,7 +4,7 @@
 --- MODULE: HttpClient Adapter (Hammerspoon)
 --- DESCRIPTION:
 --- Hammerspoon implementation of the HttpClient port contract defined in
---- apps/ergoptia/src/common/core/ports/HttpClient.spec.js. Wraps hs.http's
+--- {ergoptia.shared}/core/ports/HttpClient.spec.js. Wraps hs.http's
 --- asynchronous request primitives and URL component encoding behind a stable adapter surface
 --- so domain modules can make HTTP requests without a direct dependency on hs.http.
 ---
@@ -101,7 +101,7 @@ end
 -- Timeout in milliseconds; matches HttpClient.spec.js DEFAULT_TIMEOUT_MS. A copy of
 -- [adapters] default_timeout_ms: this module is built by tests that give it no driver
 -- paths, so it cannot read the registry at load; the pin in
--- tools/test/test-keystats-timings-single-source.cjs keeps the two equal.
+-- {tools.test}/test-keystats-timings-single-source.cjs keeps the two equal.
 local HTTP_CLIENT_DEFAULT_TIMEOUT_MS = 30000
 
 -- Conversion factor from milliseconds to scheduler seconds
@@ -113,7 +113,7 @@ local TIMEOUT_UNAVAILABLE_ERROR     = "timeout unavailable"
 local TIMEOUT_CLEANUP_PENDING_ERROR = "timeout cleanup pending"
 
 -- The shared redirect law's buffered_get.max_hops (core/network/data/http/redirect_policy.json),
--- pinned by tools/test/test-port-compliance.cjs. Kept literal so loading the
+-- pinned by {tools.test}/test-port-compliance.cjs. Kept literal so loading the
 -- adapter never depends on finding the shared tree.
 local MAX_REDIRECTS = 50
 

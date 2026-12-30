@@ -3,8 +3,9 @@
 --- Exercises source witnesses, native-owner cleanup and day-by-day publication on real SQLite.
 local function child()
  local root, temporary = assert(arg[3]), assert(arg[2])
- local driver = root .. '/apps/ergoptia/src/macos'
- package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. root .. '/apps/ergoptia/src/common/?.lua;' .. root .. '/apps/ergoptia/src/common/?/init.lua;' .. package.path
+ local path_ids = dofile(root .. "/manifest/_generated/paths.lua").ids
+ local driver = root .. '/' .. path_ids["ergoptia.macos"]
+ package.path = driver .. '/?.lua;' .. driver .. '/?/init.lua;' .. root .. '/' .. path_ids["ergoptia.shared"] .. '/?.lua;' .. root .. '/' .. path_ids["ergoptia.shared"] .. '/?/init.lua;' .. package.path
  local json = require('core.text.engine.json')
  local function request(message)
   message.kind = 'request'; assert(io.stdout:write(json.encode(message) .. '\n')); assert(io.stdout:flush())
@@ -97,7 +98,7 @@ helpers.describe('SQLite rebuild snapshot', function()
 import importlib.util,os,sys,tempfile
 from pathlib import Path
 root=Path(sys.argv[1]).resolve()
-path=root/'apps/ergoptia/src/macos/tests/support/keystats/rebuild_sqlite_bridge.py'
+path=root/']] .. require("core.text.engine.repo_paths").ids["ergoptia.macos"] .. [[/tests/support/keystats/rebuild_sqlite_bridge.py'
 spec=importlib.util.spec_from_file_location('rebuild_bridge',path)
 bridge=importlib.util.module_from_spec(spec);spec.loader.exec_module(bridge)
 os.environ['ERGOPTI_SNAPSHOT_CASE']=sys.argv[4]

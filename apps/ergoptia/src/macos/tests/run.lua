@@ -28,7 +28,7 @@ if package.config:sub(1, 1) == "\\" then native_path = native_path:gsub("\\", "/
 local driver_root = assert(native_path:match("^(.*)/tests/run%.lua$"), "the unit runner is outside its driver root")
 
 -- The common/ Lua libraries live one level above the HS driver root
--- (i.e. in apps/ergoptia/src/common/). The shims in infra/ need this
+-- (i.e. in {ergoptia.shared}/). The shims in infra/ need this
 -- entry to resolve lib.toml.codec, lib.toml.reader, and lib.toml.writer modules.
 local drivers_root  = driver_root:match("^(.*)/[^/]+$") or driver_root
 local shared_lua    = drivers_root .. "/common"

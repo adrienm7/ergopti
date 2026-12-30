@@ -1437,7 +1437,7 @@ Boot.stage("Config schema migration")
 -- migrated file, and a file the wizard creates carries this build's version. A
 -- file this build cannot version (a newer schema, a failed migration) stays
 -- untouched and every write to it is refused for the session
--- (common/settings/engine/migration/migrate.lua, docs/adr/009-config-versioning.md).
+-- (common/settings/engine/migration/migrate.lua, {docs}/adr/009-config-versioning.md).
 do
 	local ConfigMigrate = require("settings.engine.migration.migrate")
 	require("core.text.engine.toml_codec.writer").set_sparse_defaults(
@@ -2827,7 +2827,7 @@ require("core.lifecycle.engine.driver_control").start({
 		return TerminationCoordinator.request_reload_owned(reason, on_aborted)
 	end,
 })
--- The field run (tools/dev/field-report/collect-macos-field-report.sh): a developer app
+-- The field run ({tools}/dev/field-report/collect-macos-field-report.sh): a developer app
 -- runs it for its clone, and an installed signed app only when the collector
 -- opened it with that clone (the launcher admits ERGOPTI_FIELD_RUN_ROOT only
 -- for a folder of this user holding the declaration); otherwise a packaged
