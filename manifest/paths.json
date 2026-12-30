@@ -94,36 +94,36 @@
 	"public_tree": ".site-static",
 	"public": [
 		{
-			"url": "ergopti_plus/_shared/ui",
+			"url": "ergopti_plus/common/ui",
 			"from": "ergoptia",
-			"path": "src/_shared/ui",
+			"path": "src/common/ui",
 			"exclude": ["**/tests/**", "**/*.md"]
 		},
 		{
-			"url": "ergopti_plus/_shared/core/i18n/data/locales",
+			"url": "ergopti_plus/common/core/i18n/data/locales",
 			"from": "ergoptia",
-			"path": "src/_shared/core/i18n/data/locales"
+			"path": "src/common/core/i18n/data/locales"
 		},
 		{
-			"url": "ergopti_plus/_shared/ai/data",
+			"url": "ergopti_plus/common/ai/data",
 			"from": "ergoptia",
-			"path": "src/_shared/ai/data",
+			"path": "src/common/ai/data",
 			"exclude": ["**/*.ahk", "**/*.lua", "**/*.py"]
 		},
 		{
-			"url": "ergopti_plus/_shared/core/lifecycle/engine/compat",
+			"url": "ergopti_plus/common/core/lifecycle/engine/compat",
 			"from": "ergoptia",
-			"path": "src/_shared/core/lifecycle/engine/compat"
+			"path": "src/common/core/lifecycle/engine/compat"
 		},
 		{
-			"url": "ergopti_plus/_shared/core/text/engine",
+			"url": "ergopti_plus/common/core/text/engine",
 			"from": "ergoptia",
-			"path": "src/_shared/core/text/engine"
+			"path": "src/common/core/text/engine"
 		},
 		{
-			"url": "ergopti_plus/_shared/layouts/engine/composer",
+			"url": "ergopti_plus/common/layouts/engine/composer",
 			"from": "ergoptia",
-			"path": "src/_shared/layouts/engine/composer"
+			"path": "src/common/layouts/engine/composer"
 		},
 		{
 			"url": "",
