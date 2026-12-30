@@ -96,13 +96,14 @@ OwnProcessHandles() {
 
 ; What each of them allows, and whether a program started here would inherit it.
 HandleRights() {
-	static INHERITED := 2
-	Text := ""
+	static HANDLE_FLAG_INHERIT := 1
+	Text := "", Flags := 0
 	for Handle in OwnProcessHandles() {
 		Basic := Buffer(56, 0)
 		if DllCall("ntdll\NtQueryObject", "Ptr", Handle, "Int", 0, "Ptr", Basic, "UInt", Basic.Size, "Ptr", 0, "UInt")
+			|| !DllCall("GetHandleInformation", "Ptr", Handle, "UInt*", &Flags)
 			throw Error("The rights of a handle cannot be read.")
-		Text .= Format("{:x}", NumGet(Basic, 4, "UInt")) . (NumGet(Basic, 0, "UInt") & INHERITED ? " inherited" : "") . "|"
+		Text .= Format("{:x}", NumGet(Basic, 4, "UInt")) . (Flags & HANDLE_FLAG_INHERIT ? " inherited" : "") . "|"
 	}
 	return Text
 }
