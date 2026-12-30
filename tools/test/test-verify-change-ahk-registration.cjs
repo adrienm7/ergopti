@@ -52,7 +52,7 @@ try {
 	const looked = [];
 	fs.existsSync = (file) => looked.push(file) && existsSync(file);
 	try {
-		assert.deepEqual(checkTestsAreRegistered(['packages/a/index.js'], root), []);
+		assert.deepEqual(checkTestsAreRegistered(['index.js'], root), []);
 		assert.deepEqual(looked, [], 'no AHK file changed, so the runner is not followed');
 	} finally {
 		fs.existsSync = existsSync;
