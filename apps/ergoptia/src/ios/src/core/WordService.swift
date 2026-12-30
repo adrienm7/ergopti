@@ -105,16 +105,7 @@ public final class WordService {
 		let rules = try Rules(rules)
 		user = try UserWords(letters, rules)
 		user.setMinTimes(learnedAfter)
-		let lines = learned.split(separator: "\n")
-		parted = Set(lines.filter { $0.hasPrefix(WordService.partedMark) }.map { String($0.dropFirst(WordService.partedMark.count)) })
-		banned = Set(lines.filter { $0.hasPrefix(WordService.bannedMark) }.map { String($0.dropFirst(WordService.bannedMark.count)) })
-		for line in lines where line.hasPrefix(WordService.dayMark) {
-			let fields = line.split(separator: "\t")
-			guard fields.count == 3, let day = Int(fields[1]) else { throw KeyboardDataError("learned words: malformed day") }
-			days[String(fields[2])] = day
-		}
-		let marks = [WordService.partedMark, WordService.bannedMark, WordService.dayMark]
-		try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined())
+		try WordService.load(learned, into: user, &parted, &banned, &days)
 		let every = try images.map(Vocabulary.init)
 		signs = try rules.signs(offered)
 		let languages = every.filter { offered.contains($0.language) }
@@ -134,6 +125,30 @@ public final class WordService {
 		writesFrench = offered.contains("fr")
 		spacing = !writesFrench ? .none : manners.countries["fr"] == Region.canada ? .canadian : .french
 		capitals = Capitals(shortened: signs.shortened.map { String(decoding: $0, as: UTF16.self) }, titles: manners.titles)
+	}
+
+	/// Takes what `learned` gave the last time. A damaged text is refused whole: half of it would then be all that is kept.
+	public func remember(_ learned: String) throws {
+		do { try WordService.load(learned, into: user, &parted, &banned, &days) } catch {
+			try WordService.load("", into: user, &parted, &banned, &days)
+			throw error
+		}
+	}
+
+	private static func load(
+		_ learned: String, into user: UserWords, _ parted: inout Set<String>, _ banned: inout Set<String>, _ days: inout [String: Int]
+	) throws {
+		let lines = learned.split(separator: "\n")
+		parted = Set(lines.filter { $0.hasPrefix(partedMark) }.map { String($0.dropFirst(partedMark.count)) })
+		banned = Set(lines.filter { $0.hasPrefix(bannedMark) }.map { String($0.dropFirst(bannedMark.count)) })
+		days = [:]
+		for line in lines where line.hasPrefix(dayMark) {
+			let fields = line.split(separator: "\t")
+			guard fields.count == 3, let day = Int(fields[1]) else { throw KeyboardDataError("learned words: malformed day") }
+			days[String(fields[2])] = day
+		}
+		let marks = [partedMark, bannedMark, dayMark]
+		try user.load(lines.filter { line in !marks.contains(where: line.hasPrefix) }.map { $0 + "\n" }.joined())
 	}
 
 	/// What the user's typing taught, to keep for the next time.
@@ -368,8 +383,17 @@ public final class WordService {
 				text = text.replacing(apart, with: joined)
 			}
 		}
-		for region in regions where isWritten(region.language, word, before) { text = region.write(text, letters) }
+		for region in regions {
+			text = WordService.pieces(text).map { isWritten(region.language, $0, before) ? region.write($0, letters) : $0 }.joined()
+		}
 		return before.contains("'") && !before.contains("’") ? text.replacing("’", with: "'") : text
+	}
+
+	/// The words of a text, and the spaces and commas beside them: « the center » lost its space, « color, » its comma.
+	private static func pieces(_ text: String) -> [String] {
+		text.reduce(into: [""]) { pieces, sign in
+			if sign == " " || sign == "," { pieces += [String(sign), ""] } else { pieces[pieces.count - 1].append(sign) }
+		}
 	}
 
 	// ======= Learning =======

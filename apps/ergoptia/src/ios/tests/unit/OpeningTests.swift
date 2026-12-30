@@ -25,7 +25,7 @@ final class OpeningTests: XCTestCase {
 	/// What KeyboardViewController reads before its first drawing, for a user who changed nothing.
 	private func open() throws -> (model: KeyboardModel, hotstrings: Hotstrings, field: Field) {
 		let settings = try Settings(carried.catalog())
-		let words = try carried.words(settings, learned: "", phone: ["fr-FR"])
+		let words = try carried.words(settings, phone: ["fr-FR"])
 		let hotstrings = Hotstrings { [carried] in try! carried.fill($0, settings) }
 		let field = Field()
 		let typist = Typist(
@@ -140,7 +140,7 @@ final class OpeningTests: XCTestCase {
 		for draws in [false, true] {
 			var settings = try Settings(carried.catalog())
 			settings["glideWords"] = .flag(draws)
-			XCTAssertNotNil(try carried.words(settings, learned: "", phone: []))
+			XCTAssertNotNil(try carried.words(settings, phone: []))
 		}
 	}
 

@@ -159,6 +159,7 @@ helpers.describe("dictionary layer start (Linux): the word engine shared with th
 			helpers.assert_eq(given.shared_dir, ports.data_dir)
 			helpers.assert_true(rawequal(given.defer, daemon.defer), "the words load on the daemon's loop turns")
 			helpers.assert_eq(given.learned_path:match("dictionary/learned_words%.txt$"), "dictionary/learned_words.txt")
+			helpers.assert_eq(given.put_aside, require("core.fs.engine.corrupt_aside").preserve)
 			helpers.assert_eq(type(given.files), "function")
 			helpers.assert_eq(type(given.keyboard), "function")
 		end)

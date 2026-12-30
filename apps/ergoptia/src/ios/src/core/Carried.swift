@@ -58,10 +58,9 @@ public struct Carried: Sendable {
 		}
 	}
 
-	/// - Parameters:
-	///   - learned: What `WordService.learned` gave the last time.
-	///   - phone: The languages of the phone, as iOS lists them.
-	public func words(_ settings: Settings, learned: String, phone: [String]) throws -> WordService {
+	/// The words as nobody taught them anything yet.
+	/// - Parameter phone: The languages of the phone, as iOS lists them.
+	public func words(_ settings: Settings, phone: [String]) throws -> WordService {
 		func file(_ name: String) throws -> WordFile { try WordFile(path: folder.appendingPathComponent("words/\(name)").path) }
 		let offered = Carried.languages.filter { settings.flag("word_\($0)") }
 		let drawn = settings.flag("glideWords") ? offered : []
@@ -69,7 +68,7 @@ public struct Carried: Sendable {
 			charset: text("words/charset.txt"), rules: text("words/context.toml"),
 			images: Carried.languages.map { try file("\($0).words") }, trees: drawn.map { try file("\($0).tree") },
 			offered: Set(offered), strength: settings.choice("wordsBold"), grammar: settings.flag("grammar"),
-			learnedAfter: settings.number("learnTimes"), learned: learned,
+			learnedAfter: settings.number("learnTimes"), learned: "",
 			manners: WordService.Manners(settings, languages: Carried.languages, phone: phone, text: text))
 	}
 }
