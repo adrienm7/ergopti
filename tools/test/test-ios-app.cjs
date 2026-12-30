@@ -365,6 +365,12 @@ function checkFigures() {
 		);
 		assert.throws(() => figuresOf(...without, mac), missing, word);
 	}
+	// A test that could not type takes its own figures away, not those of the openings before it.
+	const untyped = figuresOf(alone.join('\n'), null, mac);
+	assert.equal(untyped.grounds.color.key, null);
+	assert.deepEqual(untyped.grounds.color.again, grounds.color.again);
+	assert.match(tableOf(untyped), /^\| Drawing \| not measured \| not measured \|$/m);
+	assert.throws(() => figuresOf('', null, mac), /no figure over a color for: first, /);
 	assert.throws(() => figuresOf('', '', mac), /no figure over a color/);
 	assert.throws(() => figuresOf('opening first over sand: 3 ms', '', mac), /unknown ground: sand/);
 	assert.throws(() => figuresOf('', ''), /name no Mac/, 'two kinds of Mac do not compare');
@@ -390,6 +396,13 @@ function checkMeasured() {
 		assert.doesNotMatch(free, /Store\.log/, 'only a build made for it writes in the log');
 	}
 	assert.match(read('tools', 'run-simulator.mjs'), /CONDITIONS=\$\(inherited\) MEASURED/);
+	// What the typing leaves is kept before its fault is thrown: it is all that says why no keyboard came.
+	const typing = read('tools', 'run-simulator.mjs').split("'figures-typing',")[1];
+	const thrown = typing.indexOf('throw fault');
+	for (const kept of ["keyboardLog('figures-typed'", 'pictures(', 'crashes(', 'figures.json']) {
+		const at = typing.indexOf(kept);
+		assert.ok(at >= 0 && at < thrown, `${kept} is kept when the typing fails`);
+	}
 	for (const given of [['project.yml'], ['tools', 'make-ipa.mjs'], ['tools', 'make-project.mjs']])
 		assert.doesNotMatch(read(...given), /MEASURED/, given.join('/'));
 }

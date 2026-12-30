@@ -230,6 +230,11 @@ function diagnose(name, device) {
 				.join('\n')
 		].join('\n\n')
 	);
+	crashes(name);
+}
+
+/** Keeps the crash reports of the app and of its keyboard. */
+function crashes(name) {
 	const reports = path.join(os.homedir(), 'Library', 'Logs', 'DiagnosticReports');
 	if (!fs.existsSync(reports)) return;
 	for (const file of fs.readdirSync(reports).filter((report) => /^(Keyboard|App)-/.test(report)))
@@ -327,6 +332,8 @@ async function measureRelease(device) {
 		'SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) MEASURED' // system-api: a build setting of Xcode
 	]);
 	simctl('install', device, built('Release'));
+	// The build of a moment ago leaves the Mac busy, and a figure would tell that.
+	await calm();
 	const opening = Date.now();
 	for (const ground of ['', 'image'])
 		for (let i = 0; i < MEASURED.openings + MEASURED.again; i += 1) {
@@ -338,20 +345,29 @@ async function measureRelease(device) {
 		}
 	const opened = keyboardLog('figures-opened', device, opening);
 	const typing = Date.now();
-	await runTests(
+	const result = path.join(RESULTS, 'figures-typing.xcresult');
+	const fault = await runTests(
 		'figures-typing',
 		[
 			'test-without-building',
 			...project,
 			...['-configuration', 'Release', '-destination', `id=${device}`, `-only-testing:${TYPING}`]
 		],
-		path.join(RESULTS, 'figures-typing.xcresult')
+		result
+	).then(
+		() => null,
+		(error) => error
 	);
-	const figures = figuresOf(opened, keyboardLog('figures-typed', device, typing), MAC.name);
+	// Kept before the fault is told: a keyboard that did not come leaves nothing else.
+	const typed = keyboardLog('figures-typed', device, typing);
+	crashes('figures');
+	if (fs.existsSync(result)) pictures(result);
+	const figures = figuresOf(opened, fault ? null : typed, MAC.name);
 	fs.writeFileSync(path.join(RESULTS, 'figures.json'), `${JSON.stringify(figures, null, '\t')}\n`);
 	const table = tableOf(figures);
 	console.log(table);
 	if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, table);
+	if (fault) throw fault;
 }
 
 /** Keeps and gives what the keyboard wrote in its log since a moment, in milliseconds. */
@@ -412,7 +428,7 @@ for (const type of types) {
 			if (type === MEASURED.type)
 				await measureRelease(device).catch((error) => {
 					failed += 1;
-					console.error(`no figures: ${error.message}`);
+					console.error(`figures: ${error.message}`);
 				});
 		}
 		if (fs.existsSync(result)) pictures(result);
