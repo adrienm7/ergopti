@@ -135,6 +135,8 @@
 	/** The first frame of a picture, once it is there. */
 	function freeze(picture) {
 		const frame = document.createElement('canvas');
+		// The button names the picture.
+		frame.setAttribute('aria-hidden', 'true');
 		frame.width = picture.naturalWidth;
 		frame.height = picture.naturalHeight;
 		frame.getContext('2d').drawImage(picture, 0, 0);
@@ -287,7 +289,10 @@
 		if (event.key === 'Escape' && !event.isComposing) close();
 	});
 	document.addEventListener('i18n:applied', () => {
-		if (state) draw();
+		if (state) {
+			draw();
+			drawPictures();
+		}
 		if (told) say(...told);
 	});
 	post('ready');

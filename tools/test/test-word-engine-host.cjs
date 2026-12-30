@@ -15,9 +15,11 @@
  * test-word-context.cjs asks the same host every drawn question too when
  * WORDS_HOST names it and Java is there to answer them.
  *
- * USAGE: npm run test:word-engine-host [-- --host <executable>]
+ * USAGE: npm run test:word-engine-host [-- --host <executable> [--host-alone]]
  * Without --host, on Windows the one its build just made, else the committed one; elsewhere
  * the interpreters answer alone, and a host built here is named with --host.
+ * --host-alone asks that host and nothing else, without an npm package: the job that builds
+ * the Windows application installs none, and the suite asks the interpreters.
  * ==============================================================================
  */
 
@@ -26,7 +28,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { parse } = require('smol-toml');
 
 const repoPaths = require('../lib/repo-paths.cjs');
 const { replayLines } = require('./lib/word-cases.cjs');
@@ -53,6 +54,8 @@ const read = (...parts) => fs.readFileSync(path.join(...parts), 'utf8');
 
 /** The words the computers learn are held to the numbers of the Android keyboard. */
 function checkLearnedLimits() {
+	// Read here: a build that asks its host alone has no npm package.
+	const { parse } = require('smol-toml');
 	const { learned } = parse(read(CATALOG, 'common', 'constants.toml'));
 	const java = read(repoPaths.abs('ergoptia.android'), 'src', 'keyboard', 'Learned.java');
 	const names = {
@@ -73,26 +76,30 @@ function checkLearnedLimits() {
 async function main() {
 	const at = process.argv.indexOf('--host');
 	if (at > 0) assert.ok(process.argv[at + 1], 'usage: --host <executable>');
+	const alone = process.argv.includes('--host-alone');
+	assert.ok(at > 0 || !alone, 'usage: --host-alone needs --host <executable>');
 	const host =
 		at > 0 ? path.resolve(process.argv[at + 1]) : BUILT.find((file) => fs.existsSync(file));
 	const built = Boolean(host) && fs.existsSync(host);
 	assert.ok(built || at < 0, `word engine host: ${host} does not exist`);
-	checkLearnedLimits();
-	const asked = await checkHostVectors(built ? host : null);
+	if (!alone) checkLearnedLimits();
+	const asked = await checkHostVectors(built ? host : null, alone);
 	console.log(
 		`word engine host: the requests of a driver answered as recorded by ${asked.join(', ')}.`
 	);
-	await checkPackedVectors(built ? host : null);
+	await checkPackedVectors(built ? host : null, alone);
 	console.log(
 		'word engine host: the same requests answered alike with French as a release publishes it.'
 	);
-	const unpacked = await checkInflate();
-	console.log(
-		`word engine host: every published word file unpacked as zlib does by ${unpacked.join(', ')}.`
-	);
-	console.log(
-		`word engine host: the words two mistakes away are found by their definition, and memory is freed between two questions, for ${checkModules().join(', ')}.`
-	);
+	if (!alone) {
+		const unpacked = await checkInflate();
+		console.log(
+			`word engine host: every published word file unpacked as zlib does by ${unpacked.join(', ')}.`
+		);
+		console.log(
+			`word engine host: the words two mistakes away are found by their definition, and memory is freed between two questions, for ${checkModules().join(', ')}.`
+		);
+	}
 	if (!built) {
 		console.log('word engine host: no host to ask here; the Windows build and CI ask theirs.');
 		return;
