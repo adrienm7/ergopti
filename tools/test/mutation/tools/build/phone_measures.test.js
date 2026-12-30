@@ -17,13 +17,14 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { fakeProcess, load } from '../lib/load-source.js';
 import { sandbox, toolOf } from './lib/phone-tools.js';
 
 const { default: Frames } = await import(
-	repoPaths.abs('ergoptia.android', 'tools', 'measure-frames.cjs')
+	pathToFileURL(repoPaths.abs('ergoptia.android', 'tools', 'measure-frames.cjs')).href
 );
 const ROW = (flag, synced) => `${flag},1000000,${synced}000000,`;
 const HEAD = 'Flags,HandleInputStart,SyncQueued,';

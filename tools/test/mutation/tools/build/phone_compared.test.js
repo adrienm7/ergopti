@@ -17,12 +17,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { OTHER, scriptedPhone } from './lib/scripted-phone.js';
 
 const TOOL = 'compare-keyboards.cjs';
-const { default: Compared } = await import(repoPaths.abs('ergoptia.android', 'tools', TOOL));
+const { default: Compared } = await import(
+	pathToFileURL(repoPaths.abs('ergoptia.android', 'tools', TOOL)).href
+);
 const [WIDTH, HEIGHT] = [40, 100];
 
 /** A picture of the screen as Android gives it: its size, its format, then its points. */

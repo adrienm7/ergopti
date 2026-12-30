@@ -17,6 +17,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 import { said } from './lib/phone_in_time.js';
@@ -32,7 +33,7 @@ const REGISTRY = JSON.parse(
 ).keys;
 const PLACES = new Map(Object.entries(REGISTRY).map(([place, { evdev }]) => [evdev, place]));
 const { default: Layouts } = await import(
-	repoPaths.abs('ergoptia.android', 'tools', 'make-system-layouts.cjs')
+	pathToFileURL(repoPaths.abs('ergoptia.android', 'tools', 'make-system-layouts.cjs')).href
 );
 const LAYOUT = Layouts.library().layouts.find(({ id }) => id === 'ergopti');
 

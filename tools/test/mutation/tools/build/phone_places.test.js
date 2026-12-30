@@ -16,11 +16,12 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
 
 const { default: Places } = await import(
-	repoPaths.abs('ergoptia.android', 'tools', 'key-places.cjs')
+	pathToFileURL(repoPaths.abs('ergoptia.android', 'tools', 'key-places.cjs')).href
 );
 const NONE = { left: 0, top: 0, right: 0, bottom: 0 };
 
