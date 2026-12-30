@@ -85,7 +85,7 @@ explicite jusqu’à ce qu’ils aient leur propre place, lors des lots consacr�
 
 ## Données
 
-<!-- translates: 88d4b56133a5 -->
+<!-- translates: 26a73031048b -->
 
 - `catalog/common/db/` : `schema.sql`, `media_schema.sql`, `purge_schema.sql`, `migrations/` et `queries.sql`, les
   requêtes keystats nommées que tous les pilotes exécutent.
