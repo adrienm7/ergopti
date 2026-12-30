@@ -233,7 +233,7 @@ public class BoardVectorsTest {
 		}
 		p.commit();
 		Map<Character, Float> likely = new HashMap<Character, Float>();
-		Way w = Way.of(f[0], app, likely, host);
+		Way w = Way.of(f[0], app, likely, null, host);
 		List<String> all = new ArrayList<String>();
 		for (String step : f[2].split(" / ")) {
 			said.setLength(0);
