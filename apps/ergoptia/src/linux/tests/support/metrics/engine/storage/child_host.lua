@@ -8,6 +8,7 @@
 --- ==============================================================================
 
 local helpers = require("tests.helpers")
+local OwnChild = require("tests.support.core.own_child")
 local Store = require("tests.support.metrics.engine.storage.real_store")
 
 local CHILD = "metrics.engine.journal.sqlite_child"
@@ -43,18 +44,6 @@ local function alive(pid)
 	return state ~= "Z" and state ~= "X"
 end
 
---- Whether a child of this process was waited for. One that was not, alive or a zombie,
---- is still this process's child; the system gives the number of one that was to the next
---- program anybody starts, so that the number exists tells nothing.
-local function reaped(pid)
-	local file = io.open("/proc/" .. pid .. "/stat", "r")
-	if not file then return true end
-	-- The process may end between the opening and the reading.
-	local parent = (file:read("*a") or ""):match("^.*%)%s+%a%s+(%d+)")
-	file:close()
-	return tonumber(parent) ~= require("luv").os_getpid()
-end
-
 local function seconds(body)
 	local uv = require("luv")
 	local started = uv.hrtime()
@@ -62,4 +51,4 @@ local function seconds(body)
 	return (uv.hrtime() - started) / 1e9
 end
 
-return { CHILD = CHILD, RUN = RUN, ANSWER_TOKENS = ANSWER_TOKENS, with_child = with_child, stand_in = stand_in, alive = alive, reaped = reaped, seconds = seconds }
+return { CHILD = CHILD, RUN = RUN, ANSWER_TOKENS = ANSWER_TOKENS, with_child = with_child, stand_in = stand_in, alive = alive, reaped = OwnChild.reaped, seconds = seconds }
