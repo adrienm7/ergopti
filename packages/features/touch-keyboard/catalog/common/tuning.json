@@ -1,7 +1,8 @@
 {
 	"_comment": "The numbers both phone keyboards are tuned by: distances (dp or points), delays (ms, or s where the code says so), limits, shares, short lists, and the patterns that read a layout of macOS. What each one means is said where the code names it. Android compiles this file into Shared.Tuning (make-data.cjs) and iOS into Tuning (codegen-phone-constants-swift.cjs): a number is changed here, for the two at once.",
 	"waits": {
-		"sent": 600
+		"sent": 600,
+		"opening": 1000
 	},
 	"turns": {
 		"doubt": 20,

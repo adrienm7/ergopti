@@ -104,7 +104,8 @@ in the shared settings: its rows go in a last commit.
 - [ ] **Physical keyboard:** double taps and keys struck one after the other, as on the computers.
 - [ ] **Workflows of the phone:** the conditions, the repeats and the variables of the computers.
 - [ ] **Drawn words:** « c’est » in one move; a letter or a word drawn for Backspace.
-- [ ] **First opening after an install:** the window, 51 of 123 ms.
+- [ ] **First opening after an install:** the window that Android itself makes (51 of 123 ms on a phone); the rest now
+      waits for the first drawing.
 - [ ] **Stickers with any background:** `Sticker.java` removes a plain background only, which the maintainer keeps for
       now (2026-12-29). Add a stronger way, by preference our own and without ML Kit: study a small model downloaded on
       demand, like the words of the languages (never in the APK), or a method without a model, and measure its quality,

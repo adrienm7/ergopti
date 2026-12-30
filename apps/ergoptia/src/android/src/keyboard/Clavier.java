@@ -132,18 +132,47 @@ public class Clavier
 				restyled();
 			}
 		};
-		EmojiStyle.sync(this);
-		reread();
+		read();
 		battery = new Sparing(this);
 		drawing = new Drawn(this);
 		drawing.refresh(false);
 		named = new Names.Reader(this);
 		named.refresh(false);
 		Store.prefs(this).registerOnSharedPreferenceChangeListener(this);
-		Web.clear(this);
 		Speller.lives(this);
 		plugged(getResources().getConfiguration());
+		Web.clear(this);
+		hand.postDelayed(tidying, TIDY_MS);
 		Opening.ends(Opening.CREATED);
+	}
+
+	/** How long the work that no drawing needs waits for a first one, when the keyboard shows no key at all. */
+	static final int TIDY_MS = Shared.Tuning.WAITS_OPENING;
+	/** Whether that work is done. */
+	private boolean tidied;
+	/** The files that come or leave, and the network they wait for: the first keys do not wait for them. */
+	private final Runnable tidying = new Runnable() {
+		public void run() {
+			hand.removeCallbacks(this);
+			if (tidied) return;
+			tidied = true;
+			Opening.begins(Opening.LANGUAGES);
+			Languages.sync(Clavier.this);
+			Opening.ends(Opening.LANGUAGES);
+			EmojiStyle.sync(Clavier.this);
+		}
+	};
+
+	/** Does that work once the frame that shows the keys is drawn. */
+	private void tidySoon() {
+		if (tidied) return;
+		view.postOnAnimation(
+			new Runnable() {
+				public void run() {
+					hand.post(tidying);
+				}
+			}
+		);
 	}
 
 	/**
@@ -185,6 +214,8 @@ public class Clavier
 		hand.removeCallbacks(unseen);
 		hand.removeCallbacks(turned);
 		hand.removeCallbacks(slowed);
+		hand.removeCallbacks(tidying);
+		hand.removeCallbacks(settling);
 		stats.save();
 		captures.close();
 		clips.stop();
@@ -916,6 +947,7 @@ public class Clavier
 			micro = 0;
 			if (soon && !secret) voice();
 		}
+		tidySoon();
 		Opening.ends(Opening.SHOWN);
 	}
 
@@ -3378,11 +3410,13 @@ public class Clavier
 		if (list instanceof Emojis) ((Emojis) list).restyled();
 	}
 
-	/** Reads the dictionaries again, for the languages the user chose. */
+	/** Reads the dictionaries again, for the languages the user chose, whose files may have to come first. */
 	private void reread() {
-		Opening.begins(Opening.LANGUAGES);
 		Languages.sync(this);
-		Opening.ends(Opening.LANGUAGES);
+		read();
+	}
+
+	private void read() {
 		words.load(
 			learnedWords,
 			new Runnable() {

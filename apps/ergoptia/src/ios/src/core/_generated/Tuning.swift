@@ -7,6 +7,7 @@
 public enum Tuning {
 	public enum Waits {
 		public static let sent: Int = 600
+		public static let opening: Int = 1000
 	}
 
 	public enum Turns {
