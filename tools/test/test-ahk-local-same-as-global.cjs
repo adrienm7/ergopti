@@ -16,7 +16,7 @@
  *    loop variable, a function nested in a script-level block, a hotkey body)
  *    and must not flag a parameter, a declaration, a member write or a
  *    fat-arrow parameter.
- * 2. Library: every production file of the Windows driver and _shared, read as
+ * 2. Library: every production file of the Windows driver and common, read as
  *    one load, holds no local that shadows a global. Each child loads a subset
  *    of these files, so this covers every combination a test can build. The
  *    entry script that turns the warning off itself is not part of any child.
@@ -190,7 +190,7 @@ check(!BUILTINS.has('Promise'), 'the vendored Promise class is a script class, n
 const production = [
 	...listAhk(WINDOWS, (full) => full === TESTS || full === ENTRY),
 	// The corpora hold scripts of other people, which the driver never includes.
-	...listAhk(path.join(BASE, '_shared'), (full) => full === path.join(BASE, '_shared', 'tests'))
+	...listAhk(path.join(BASE, 'common'), (full) => full === path.join(BASE, 'common', 'tests'))
 ];
 check(
 	production.length > 400,

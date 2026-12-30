@@ -2672,8 +2672,8 @@ var LAYOUT_ANALYSIS = (function () {
 
 	/**
 	 * The n-gram tables of the keystats store's « My typing » payload
-	 * (_shared/metrics/data/studio_ngrams.json), in the shape ngramsFromText
-	 * returns. A stored key is a run of tokens (_shared/metrics/data/keystats_tokens.json):
+	 * (common/metrics/data/studio_ngrams.json), in the shape ngramsFromText
+	 * returns. A stored key is a run of tokens (common/metrics/data/keystats_tokens.json):
 	 * a marker such as [BS] or [LEFT] for a key that types no text, the escape
 	 * [[ for a typed bracket, or one character. An n-gram with a marker or a
 	 * control character is no text a layout types, and a key whose tokens do not
@@ -4880,7 +4880,7 @@ var LAYOUT_ANALYSIS = (function () {
 	 * @returns {Array<{char: string, count: number, ways: Array<{kind: string,
 	 *   keys: string, share: number}>}>} share in % of the character's count.
 	 * @throws {Error} When the page did not load the shared key legend
-	 *   (_shared/ui/_generated/key_legend.js) before the engine.
+	 *   (common/ui/_generated/key_legend.js) before the engine.
 	 */
 	function typingRows(result, layoutInput, limit) {
 		// A top-level var of key_legend.js: a page global the pages load first.

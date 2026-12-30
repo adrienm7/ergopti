@@ -586,7 +586,7 @@ helpers.describe("tap-hold engine: LAlt's Backspace under held keys", function()
 	-- The shared thumb Backspace vectors, which Windows' BackSpaceLogic and
 	-- the macOS Karabiner rules replay too (THD-4 of 2026-11-21).
 	helpers.it("replays the shared thumb Backspace vectors (thumb-backspace-vectors)", function()
-		local path = helpers.driver_root() .. "/../_shared/tests/corpus/tap_hold/thumb_backspace_vectors.json"
+		local path = helpers.driver_root() .. "/../common/tests/corpus/tap_hold/thumb_backspace_vectors.json"
 		local handle = assert(io.open(path, "r"), "cannot open " .. path)
 		local corpus = assert(require("core.text.engine.json").decode(handle:read("*a")))
 		handle:close()

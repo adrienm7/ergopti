@@ -10,7 +10,7 @@
 ---
 --- WHAT IS HERE AND WHAT IS SHARED:
 --- The state machine — cursor discipline, the fail-closed rule, idempotence —
---- lives in _shared/metrics/engine/privacy/text_migration_runner.lua and the public
+--- lives in common/metrics/engine/privacy/text_migration_runner.lua and the public
 --- surface in text_migration_driver.lua, because macOS runs the identical
 --- algorithm and a second copy would be a second place for the rule that
 --- protects the user's data to rot. What is here is the Linux half: reading and

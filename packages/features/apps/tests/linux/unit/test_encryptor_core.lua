@@ -4,7 +4,7 @@
 --- MODULE: Linux Encryptor Tests
 --- DESCRIPTION:
 --- Runs the Linux Encryptor's conversion with the real openssl over the shared
---- vectors (_shared/tests/corpus/encryptor/vectors.json): every container the
+--- vectors (common/tests/corpus/encryptor/vectors.json): every container the
 --- other drivers write decrypts here, the former untagged ones included, a file
 --- encrypted here decrypts back, the destination names are the macOS ones, a
 --- wrong password is always refused (one that passes the CBC padding included)

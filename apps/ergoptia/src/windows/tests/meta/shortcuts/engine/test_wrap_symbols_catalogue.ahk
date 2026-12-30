@@ -4,7 +4,7 @@
 ; MODULE: Wrap-Symbols Shared Catalogue Test
 ; DESCRIPTION:
 ; Validates the shared single source of truth for the wrap-selection catalogue
-; (apps/ergoptia/src/_shared/wrap_symbols.json), which both the AHK tray menu
+; (apps/ergoptia/src/common/wrap_symbols.json), which both the AHK tray menu
 ; and the macOS menubar load instead of hardcoding the symbol list.
 ;
 ; ROOT CAUSE ENCODED:
@@ -22,11 +22,11 @@
 
 _MetaWrapSymbolsCatalogue() {
 	SplitPath(A_ScriptDir, , &DriverRootRaw)
-	JsonPath := DriverRootRaw . "\..\_shared\keyboard\data\wrap_symbols\wrap_symbols.json"
-	AssertTrue(FileExist(JsonPath) != "", "_shared/keyboard/data/wrap_symbols/wrap_symbols.json must exist at '" . JsonPath . "'")
+	JsonPath := DriverRootRaw . "\..\common\keyboard\data\wrap_symbols\wrap_symbols.json"
+	AssertTrue(FileExist(JsonPath) != "", "common/keyboard/data/wrap_symbols/wrap_symbols.json must exist at '" . JsonPath . "'")
 
 	Content := FileRead(JsonPath, "UTF-8")
-	AssertTrue(Content != "", "_shared/keyboard/data/wrap_symbols/wrap_symbols.json must not be empty")
+	AssertTrue(Content != "", "common/keyboard/data/wrap_symbols/wrap_symbols.json must not be empty")
 
 	Root := JsonParse(Content)
 	AssertTrue(Root is Map, "wrap_symbols.json root must be a JSON object")

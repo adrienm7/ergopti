@@ -1,4 +1,4 @@
---- _shared/layouts/engine/composer/export_step.lua
+--- common/layouts/engine/composer/export_step.lua
 
 --- ==============================================================================
 --- MODULE: Layout Editor Export Step (Shared)
@@ -42,7 +42,7 @@ local CODE = "^[a-z_]+$"
 -- ===========================
 
 --- Validates the source table of the shared layout defaults for the export step.
---- @param layout_defaults table Decoded _shared/layouts/data/defaults.json.
+--- @param layout_defaults table Decoded common/layouts/data/defaults.json.
 --- @return table|nil settings { max_bytes, failure }
 --- @return string|nil error
 function M.settings(layout_defaults)

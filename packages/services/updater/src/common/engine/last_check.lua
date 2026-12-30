@@ -1,4 +1,4 @@
---- _shared/updater/engine/last_check.lua
+--- common/updater/engine/last_check.lua
 
 --- ==============================================================================
 --- MODULE: About Last-Check Row Label (shared)
@@ -14,7 +14,7 @@
 --- 2. The date's order comes from the locale (menu.about.date_time) and its
 ---    fields from the host's clock, passed in: a native menu has no formatter
 ---    the three drivers share.
---- 3. Every port replays _shared/updater/data/last_check_vectors.json; the AHK
+--- 3. Every port replays common/updater/data/last_check_vectors.json; the AHK
 ---    one is Updater_LastCheckRowLabel.
 --- ==============================================================================
 

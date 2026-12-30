@@ -1,4 +1,4 @@
---- _shared/ai/engine/bootstrap/budget.lua
+--- common/ai/engine/bootstrap/budget.lua
 
 --- ==============================================================================
 --- MODULE: Shared Dependency Bootstrap Budget

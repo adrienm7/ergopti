@@ -18,7 +18,7 @@ local function with_owner(options, body)
 	package.loaded["ai.engine.agent.connectors"] = nil
 	local Connector = require("ai.engine.agent.connectors")
 	local state = { operations = {}, callbacks = 0, writes = 0, removals = 0, lists = 0, directories = 0, files = {} }
-	local file = assert(io.open(helpers.driver_root() .. "/../_shared/ai/data/agent.json", "r"))
+	local file = assert(io.open(helpers.driver_root() .. "/../common/ai/data/agent.json", "r"))
 	local config = assert(Json.decode(file:read("*a"))); file:close()
 	local function done()
 		state.callbacks = state.callbacks + 1

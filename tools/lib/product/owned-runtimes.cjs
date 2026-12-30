@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Owned Runtimes Registry
  * DESCRIPTION:
- * Loads _shared/core/network/data/owned_runtimes.json, the decided policy row of every
+ * Loads common/core/network/data/owned_runtimes.json, the decided policy row of every
  * third-party program or runtime the three drivers depend on, and renders the
  * tables of {ergoptia.docs}/design/owned-runtimes.md from it.
  *
@@ -28,10 +28,7 @@ const repoPaths = require('../repo-paths.cjs');
 const { escapeTableCell } = require('../text/text-escape.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const DATA_PATH = path.join(
-	ROOT,
-	'apps/ergoptia/src/_shared/core/network/data/owned_runtimes.json'
-);
+const DATA_PATH = path.join(ROOT, 'apps/ergoptia/src/common/core/network/data/owned_runtimes.json');
 const DOC_PATH = repoPaths.abs('ergoptia.docs', 'design/owned-runtimes.md');
 const GENERATOR = 'tools/codegen/network/codegen-owned-runtimes.cjs';
 const OS_ORDER = Object.freeze(['macos', 'linux', 'windows']);

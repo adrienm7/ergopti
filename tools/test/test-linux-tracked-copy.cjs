@@ -426,7 +426,7 @@ try {
 		const helpRoot = path.join(scratch, 'help;source?');
 		fs.mkdirSync(helpRoot);
 		fs.symlinkSync(path.join(ROOT, 'apps/ergoptia/src/linux'), path.join(helpRoot, 'linux'));
-		fs.symlinkSync(path.join(ROOT, 'apps/ergoptia/src/_shared'), path.join(helpRoot, '_shared'));
+		fs.symlinkSync(path.join(ROOT, 'apps/ergoptia/src/common'), path.join(helpRoot, '_shared'));
 		const helpStart = subject.indexOf('\t# Test 1: --help must exit 0');
 		const helpEnd = subject.indexOf('\n\t# On real Linux', helpStart);
 		assert.ok(helpStart >= 0 && helpEnd > helpStart);

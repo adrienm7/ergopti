@@ -48,7 +48,7 @@ def digest(path):
 def identities(repo):
     """Fence every copied Mac/shared source and the actual ownership helper."""
     paths = []
-    for name in ("macos", "_shared"):
+    for name in ("macos", "common"):
         directory = repo / "apps/ergoptia/src" / name
         require(directory.is_dir() and not directory.is_symlink(), "Source root unavailable")
         for path in directory.rglob("*"):
@@ -367,7 +367,7 @@ def run(repo, app, output):
         version = selected_version(repo)
         report["original_runtime"] = admit_runtime(app, version, output, "original")
         source_root = scratch / "source"
-        for name in ("macos", "_shared"):
+        for name in ("macos", "common"):
             shutil.copytree(
                 repo / "apps/ergoptia/src" / name, source_root / "apps/ergoptia/src" / name
             )

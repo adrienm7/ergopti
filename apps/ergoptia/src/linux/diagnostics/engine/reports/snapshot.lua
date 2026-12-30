@@ -4,9 +4,9 @@
 --- MODULE: Diagnostic Snapshot Collector (Linux)
 --- DESCRIPTION:
 --- Gathers the environment facts of the cross-driver diagnostic snapshot
---- (_shared/core/logger/data/diagnostic_snapshot.json) and logs them as one INFO
+--- (common/core/logger/data/diagnostic_snapshot.json) and logs them as one INFO
 --- line once the daemon is ready. Formatting is shared with macOS through
---- _shared/diagnostics/engine/snapshot.lua; only the probes live here.
+--- common/diagnostics/engine/snapshot.lua; only the probes live here.
 ---
 --- FEATURES & RATIONALE:
 --- 1. No subprocess on the boot path: every fact comes from /proc, /etc and the

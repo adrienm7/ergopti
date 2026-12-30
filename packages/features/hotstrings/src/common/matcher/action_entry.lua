@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/matcher/action_entry.lua
+--- common/hotstrings/engine/matcher/action_entry.lua
 
 --- ==============================================================================
 --- MODULE: Hotstring Action Entries
@@ -12,7 +12,7 @@
 --- exactly as a text entry; without it the text stays as typed, end character
 --- included, and only the output is typed after it. The macOS and Linux engines
 --- apply the plan, the AutoHotkey port reads the same rules, and
---- _shared/tests/corpus/hotstrings/action_entry_vectors.json pins them.
+--- common/tests/corpus/hotstrings/action_entry_vectors.json pins them.
 ---
 --- FEATURES & RATIONALE:
 --- 1. One plan for both erase modes, built on the shared injection plan, so

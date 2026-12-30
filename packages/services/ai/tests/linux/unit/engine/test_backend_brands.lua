@@ -4,7 +4,7 @@
 --- MODULE: Linux AI Backend Brands
 --- DESCRIPTION:
 --- The tray's model button reads "<emoji> <model>" from the shared
---- _shared/ai/data/backends.json (maintainer, 2026-10-27): "🦙 qwen3:4b",
+--- common/ai/data/backends.json (maintainer, 2026-10-27): "🦙 qwen3:4b",
 --- "🌐 OpenAI/gpt-4o-mini". These cases read the real shared file, so a second
 --- copy of an emoji in this driver cannot pass.
 --- ==============================================================================

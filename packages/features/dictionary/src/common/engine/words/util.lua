@@ -1,4 +1,4 @@
---- _shared/dictionary/engine/words/util.lua
+--- common/dictionary/engine/words/util.lua
 
 --- ==============================================================================
 --- MODULE: Words In Context, Shared Helpers (Shared)

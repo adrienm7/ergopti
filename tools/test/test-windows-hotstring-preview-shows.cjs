@@ -169,7 +169,7 @@ check(
 // 2. The preview switches exist on all three drivers (PAR-24) and ship on, so the
 // bubble shows on a fresh configuration without any import.
 const manifest = TOML.parse(
-	read(appPath('_shared', 'settings', 'data', 'features', 'manifest.toml'))
+	read(appPath('common', 'settings', 'data', 'features', 'manifest.toml'))
 );
 const previews = manifest.features.hotstrings.filter((entry) => /^preview_/.test(entry.id));
 // The Windows key list (HSE_PreviewSwitchKeys) is the one home the loader, the

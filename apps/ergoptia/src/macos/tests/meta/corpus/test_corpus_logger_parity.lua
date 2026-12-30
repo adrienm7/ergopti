@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: Logger Parity Corpus Consumer (macOS)
 --- DESCRIPTION:
---- Replays _shared/tests/corpus/logger/parity_vectors.json against the code
+--- Replays common/tests/corpus/logger/parity_vectors.json against the code
 --- this driver ships: Logger.apply_level_setting with this driver's manifest
 --- declaration (what init.lua calls at boot), the driver's own dispatch for a
 --- failed format, the shared core's sink accounting and the boot purge rules of
@@ -18,7 +18,7 @@ local Logger = require("core.logger.engine.logger")
 
 helpers.admit_logger_privacy(Logger)
 
-local shared_root = helpers.driver_root() .. "/../_shared"
+local shared_root = helpers.driver_root() .. "/../common"
 
 local function read_corpus()
 	local file = assert(io.open(shared_root .. "/tests/corpus/logger/parity_vectors.json", "r"),

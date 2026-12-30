@@ -9,7 +9,7 @@
 
 local helpers = require("tests.helpers")
 
-local engine = helpers.driver_root() .. "/../_shared/core/i18n/engine/"
+local engine = helpers.driver_root() .. "/../common/core/i18n/engine/"
 local LabelValue = dofile(engine .. "label_value.lua")
 local Products = dofile(engine .. "product_names.lua")
 local Scope = dofile(engine .. "scope.lua")

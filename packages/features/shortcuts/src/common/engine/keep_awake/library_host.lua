@@ -1,10 +1,10 @@
---- _shared/shortcuts/engine/keep_awake/library_host.lua
+--- common/shortcuts/engine/keep_awake/library_host.lua
 
 --- ==============================================================================
 --- MODULE: Anti-Sleep Library Window Host (Shared)
 --- DESCRIPTION:
 --- The macOS and Linux answer to the « Bibliothèque anti-veille… » window
---- (_shared/ui/keep_awake_library, bridge hsKeepAwake): its first data, every
+--- (common/ui/keep_awake_library, bridge hsKeepAwake): its first data, every
 --- edit of the presets document through the shared store, « Ajouter un
 --- bouton… » (a region the user draws, kept as a library image), the import
 --- of an image file of any common format, and the export and import of one

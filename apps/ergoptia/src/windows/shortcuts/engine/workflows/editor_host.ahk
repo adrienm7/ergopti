@@ -4,8 +4,8 @@
 ; MODULE: User Workflows Editor Host (Windows)
 ; DESCRIPTION:
 ; The Windows answer to the « Workflows personnalisés… » window
-; (_shared/ui/user_workflows, bridge hsWorkflows), the port of
-; _shared/shortcuts/engine/workflows/editor_host.lua: its first data, a save
+; (common/ui/user_workflows, bridge hsWorkflows), the port of
+; common/shortcuts/engine/workflows/editor_host.lua: its first data, a save
 ; checked by the model, a test run whose steps are pushed back for the
 ; highlight, Escape and Stop, the approval of an imported shell step, and the
 ; export and import of a workflow file. WorkflowsEditorOpen shows the page in

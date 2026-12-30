@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: User Workflow Effects and Owner (Windows)
 ; DESCRIPTION:
-; The Windows half of _shared/shortcuts/engine/workflows/effects.lua and of
+; The Windows half of common/shortcuts/engine/workflows/effects.lua and of
 ; the macOS and Linux modules/shortcuts/workflows.lua: each effect of the
 ; interpreter becomes one call of a Windows port (keys and text through the
 ; send-input owner, open through the shell, the window manager, the

@@ -10,8 +10,8 @@
 ---
 --- FEATURES & RATIONALE:
 --- 1. Everything it decides is shared. What to draw, in which color, when to
----    show and where by default comes from _shared/metrics/engine/wpm_widget_model.lua
----    and _shared/metrics/data/wpm_widget/constants.toml, the same code and file
+---    show and where by default comes from common/metrics/engine/wpm_widget_model.lua
+---    and common/metrics/data/wpm_widget/constants.toml, the same code and file
 ---    macOS uses; this module holds only the user's choices and the timing.
 --- 2. It really draws. It used to call a renderer function that did not exist,
 ---    read a stats table that carried no speed and no source, and so drew

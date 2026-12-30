@@ -4,7 +4,7 @@
 --- MODULE: Logger File Sink (Linux)
 --- DESCRIPTION:
 --- Installs the output channel that the shared logger core
---- (`_shared/core/logger/engine/init.lua`) deliberately does not provide. The core
+--- (`common/core/logger/engine/init.lua`) deliberately does not provide. The core
 --- formats a line, pushes it into a 200-entry ring buffer and then forwards it to
 --- an injected sink — so without a sink every `Logger.*` call on this driver was
 --- written nowhere: not to a file, not to stdout, not to the journal. Including
@@ -63,7 +63,7 @@ local TextUtils = require("core.text.engine.utils_core")
 -- ===============================
 
 --- Application folder and log file names, generated from
---- _shared/core/fs/data/paths/app_dirs.toml. The folder itself is resolved by
+--- common/core/fs/data/paths/app_dirs.toml. The folder itself is resolved by
 --- infra/config_paths (LogsDirPath, or ${XDG_STATE_HOME:-~/.local/state}/
 --- ergopti/logs).
 local AppDirs = require("core.fs.engine.app_dirs")

@@ -1,10 +1,10 @@
-<!-- _shared/tests/corpus/hotstrings/common_autocorrection_legacy/README.md -->
+<!-- common/tests/corpus/hotstrings/common_autocorrection_legacy/README.md -->
 
 # Frozen common autocorrection input
 
 `autocorrection.toml` is the complete source image captured independently before
 the runtime section split. Its SHA-256 is
-`166201004786d8ab0b95629c86dab65a7d31776c18c0f6664f88b99d6f411684`, the exact
+`e74d27e654b80b3230127cbafb5882de8d72b54fb91abc90fdafea2586f34b27`, the exact
 `source_sha256` recorded in the adjacent `common_autocorrection_entries.json`.
 Never regenerate this input or the JSON expectations from the current source.
 

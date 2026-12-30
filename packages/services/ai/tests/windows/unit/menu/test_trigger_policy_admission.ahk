@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Prediction Privacy Admission
 ; DESCRIPTION:
-; Calls _shared/ai/data/trigger_policy.ahk directly: which snapshot admits a
+; Calls common/ai/data/trigger_policy.ahk directly: which snapshot admits a
 ; privacy checkbox, which drift between render and click refuses it, and the
 ; value an admitted click publishes.
 ;

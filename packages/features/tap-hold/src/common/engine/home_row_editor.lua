@@ -1,9 +1,9 @@
---- _shared/tap_hold/engine/home_row_editor.lua
+--- common/tap_hold/engine/home_row_editor.lua
 
 --- ==============================================================================
 --- MODULE: Home Row Window Session (shared)
 --- DESCRIPTION:
---- The session behind the window of the home row modifiers (_shared/ui/home_row):
+--- The session behind the window of the home row modifiers (common/ui/home_row):
 --- what the `[home_row]` table of tap_hold.toml says, one message per change, and
 --- the test area that shows how each letter struck is understood. The driver
 --- brings its file, its layout and its keyboard through ports;
@@ -24,7 +24,7 @@ local EditorSession = require("core.ui.engine.editor_session")
 local HomeRow = require("tap_hold.engine.home_row")
 local Settings = require("tap_hold.engine.home_row_settings")
 
---- The page's id in _shared/ui/apps.manifest.json.
+--- The page's id in common/ui/apps.manifest.json.
 M.APP_ID = "home_row"
 --- The page's native bridge name.
 M.BRIDGE_NAME = "home_row_bridge"
@@ -59,7 +59,7 @@ end
 --- @param ports table {
 ---   platform = "linux"|"macos",
 ---   read() -> the decoded tap_hold.toml; write(what, mutate) -> boolean, whether the
----   change is saved and in force; board() -> the decoded _shared home_row.toml;
+---   change is saved and in force; board() -> the decoded common home_row.toml;
 ---   layout() -> the layout's name and what its keys type; push(message);
 ---   lone_tap_ms() -> number;
 ---   fingering() -> string|nil, the user's fingering profile as the Studio stored it;
@@ -209,7 +209,7 @@ function M.open(window, ports) return EditorSession.open(window, M.new, ports) e
 
 --- The home row's own part of the Studio's folder of layout sources.
 --- @param folder string The configuration folder.
---- @param layouts table The decoded _shared layouts/data/defaults.json.
+--- @param layouts table The decoded common layouts/data/defaults.json.
 --- @return string path The user's fingering profile.
 function M.fingering_path(folder, layouts)
 	return folder .. "/" .. layouts.source.folder .. "/" .. layouts.studio.profile_file

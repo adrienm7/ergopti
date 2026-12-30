@@ -20,7 +20,7 @@ local function read_json(path)
 	return Json.decode(assert(Reader.read_source(path), path))
 end
 
-function M.shared_root() return helpers.driver_root() .. "/../_shared" end
+function M.shared_root() return helpers.driver_root() .. "/../common" end
 function M.protocol() return read_json(M.shared_root() .. "/" .. FieldRun.PROTOCOL_PATH) end
 function M.linux_steps() return read_json(helpers.driver_root() .. "/diagnostics/data/field_run_steps.json") end
 function M.shipped() return FieldRun.load(M.shared_root(), helpers.driver_root()) end

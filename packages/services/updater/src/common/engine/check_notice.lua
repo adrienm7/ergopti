@@ -1,4 +1,4 @@
---- _shared/updater/engine/check_notice.lua
+--- common/updater/engine/check_notice.lua
 
 --- ==============================================================================
 --- MODULE: Update Check Notice (Shared)

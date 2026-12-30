@@ -28,7 +28,7 @@ const { appPath } = require('../lib/paths.cjs');
 const read = (relative) => fs.readFileSync(appPath(relative), 'utf8');
 
 const SOURCES = {
-	page: read('_shared/ui/model_browser/script.js'),
+	page: read('common/ui/model_browser/script.js'),
 	macBridge: read('macos/ai/ui/model_browser/init.lua'),
 	macPage: read('macos/ai/ui/menu/models/selector_page.lua'),
 	linuxBridge: read('linux/ai/ui/model_browser/bridge.lua'),

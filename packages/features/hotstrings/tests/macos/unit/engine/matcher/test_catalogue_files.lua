@@ -4,11 +4,11 @@
 --- MODULE: Hotstring Catalogue Discovery Skips Metadata (macOS)
 --- DESCRIPTION:
 --- The packaged app showed an empty « défauts (0) » row among the common
---- hotstrings. The boot scan of _shared/hotstrings/data/catalogue/ skipped only
+--- hotstrings. The boot scan of common/hotstrings/data/catalogue/ skipped only
 --- "_"-prefixed files, so defaults.toml — the resolver's fallback delays and
 --- colors, not a category — loaded as a hotstring group with no entry. Linux
 --- already excluded it with its own copy of the rule. Both scans now go through
---- _shared/hotstrings/engine/catalogue/files.lua; these cases pin the rule and that
+--- common/hotstrings/engine/catalogue/files.lua; these cases pin the rule and that
 --- this driver's scan uses it.
 --- ==============================================================================
 

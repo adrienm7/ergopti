@@ -3,8 +3,8 @@
 ; ==============================================================================
 ; MODULE: Magic Key Character Rules Tests (Windows)
 ; DESCRIPTION:
-; Replays _shared/tests/corpus/hotstrings/magic_key_vectors.json through the
-; AutoHotkey twin (_shared/hotstrings/data/magic_key.ahk) and its Windows
+; Replays common/tests/corpus/hotstrings/magic_key_vectors.json through the
+; AutoHotkey twin (common/hotstrings/data/magic_key.ahk) and its Windows
 ; binding (hotstrings/engine/magic_key_rules.ahk): the layout default of the
 ; magic key and its « ★ (ù) » display, as the Lua drivers and the hotstring
 ; editor replay them. Before 2026-11-21 the default was ★ on every layout and

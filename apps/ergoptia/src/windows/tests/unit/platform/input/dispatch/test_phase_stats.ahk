@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Phase Stats Tests
 ; DESCRIPTION:
-; The Windows port of _shared/metrics/engine/perf/phase_stats_core.lua keeps the core's figures and
+; The Windows port of common/metrics/engine/perf/phase_stats_core.lua keeps the core's figures and
 ; evidence line, flushes on the latency summary's tick and records the phases macOS
 ; and Linux record. Before this a Windows log had no per-program child-process time
 ; and no parse or rebuild total to compare with the two other drivers.

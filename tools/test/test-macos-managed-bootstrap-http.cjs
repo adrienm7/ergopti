@@ -25,7 +25,7 @@ function receiveNativeHTTPFailureStages() {
 		OUTPUTS
 	} = require('../codegen/network/codegen-native-http-failure-stages.cjs');
 	const authority = fs.readFileSync(
-		path.join(ROOT, 'apps/ergoptia/src/_shared/core/network/data/native_http_failure_stages.json')
+		path.join(ROOT, 'apps/ergoptia/src/common/core/network/data/native_http_failure_stages.json')
 	);
 	const expected = [
 		['policyLoad', 'native_policy_load', ['unavailable']],

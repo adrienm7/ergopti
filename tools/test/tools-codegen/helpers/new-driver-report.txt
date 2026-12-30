@@ -36,9 +36,9 @@ Domain specs: 1
 Done. Next steps:
 ─────────────────────────────────────────────────────────────────
   [ ] Implement each adapter stub in <src>/mine/adapters/
-      (2 files — one per port contract in _shared/core/ports/)
+      (2 files — one per port contract in common/core/ports/)
 
-  [ ] Satisfy the domain specs listed in <src>/_shared/core/text/data/domain/
+  [ ] Satisfy the domain specs listed in <src>/common/core/text/data/domain/
       (1 specs: Alpha)
 
   [ ] Add driver entry-point under <src>/mine/

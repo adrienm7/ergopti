@@ -1,4 +1,4 @@
---- _shared/metrics/engine/utils.lua
+--- common/metrics/engine/utils.lua
 ---
 --- Pure, driver-agnostic keystats utility functions extracted from the macOS
 --- aggregator (metrics/engine/aggregator/core.lua) so they can be shared

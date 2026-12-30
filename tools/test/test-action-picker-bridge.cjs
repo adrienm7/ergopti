@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Action Picker Shared-Frontend Bridge Contract Guard
  * DESCRIPTION:
- * Guards the new cross-driver action picker at _shared/ui/action_picker/. A single
+ * Guards the new cross-driver action picker at common/ui/action_picker/. A single
  * frontend drives BOTH drivers (AHK WebView2 + macOS WKWebView), so several
  * contracts have to hold or one platform silently breaks:
  *
@@ -46,7 +46,7 @@ const MAC_UTILS = 'apps/ergoptia/src/macos/shortcuts/ui/menu/utils.lua';
 const LINUX_HOST = 'apps/ergoptia/src/linux/shortcuts/ui/action_picker/bridge.lua';
 const LINUX_ACTIONS = 'apps/ergoptia/src/linux/gestures/engine/manager.lua';
 const EN_LOCALE = repoPaths.rel('i18n', 'data/locales/en.json');
-const PROVIDER_PICKER = 'apps/ergoptia/src/_shared/apps/engine/program_provider_picker.lua';
+const PROVIDER_PICKER = 'apps/ergoptia/src/common/apps/engine/program_provider_picker.lua';
 
 let total_pass = 0;
 let total_fail = 0;
@@ -274,7 +274,7 @@ check(
 );
 
 // 4d. Catalogue is now multi-level (at least one "##" sub-header in sg_order).
-const catalogue = read('apps/ergoptia/src/_shared/shortcuts/data/actions/actions.toml');
+const catalogue = read('apps/ergoptia/src/common/shortcuts/data/actions/actions.toml');
 check(
 	'actions.toml sg_order has h1 group parents (grp_*) + h2 sub-headers (##)',
 	/"#grp_/.test(catalogue) && /"##/.test(catalogue)

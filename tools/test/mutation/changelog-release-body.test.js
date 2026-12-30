@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: Release Body Sections Mutation Suite
  * DESCRIPTION:
- * Pins the splitter (_shared/ui/changelog/release_body.js) line by line: each
+ * Pins the splitter (common/ui/changelog/release_body.js) line by line: each
  * recognised marker, heading, fold, footer and github.com-only line, with the
  * nearest line that must not be recognised.
  * ==============================================================================

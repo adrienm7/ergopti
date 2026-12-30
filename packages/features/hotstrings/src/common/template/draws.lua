@@ -1,4 +1,4 @@
---- _shared/hotstrings/engine/template/draws.lua
+--- common/hotstrings/engine/template/draws.lua
 
 --- ==============================================================================
 --- MODULE: Hotstrings Taken From A Category

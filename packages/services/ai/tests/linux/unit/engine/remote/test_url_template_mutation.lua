@@ -4,7 +4,7 @@
 --- MODULE: API URL Template Pins
 --- DESCRIPTION:
 --- Pins the bounds, the refusal texts and the return shapes of
---- _shared/ai/engine/api/url_template.lua beyond the shared vectors.
+--- common/ai/engine/api/url_template.lua beyond the shared vectors.
 --- ==============================================================================
 
 local helpers = require("tests.helpers")

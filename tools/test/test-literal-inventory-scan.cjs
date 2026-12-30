@@ -163,7 +163,7 @@ function logic(repo) {
 		kind: 'lua_function',
 		name: 'twin_mac',
 		value: 'similarity 1.00',
-		domain: '_shared/core/engine/'
+		domain: 'common/core/engine/'
 	});
 	assert.equal(pairs.length, found.logic.length);
 }

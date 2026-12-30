@@ -72,7 +72,7 @@ _LCPC_Case(Client, Mode) {
 		AssertEqual(1, FSWriteCreateDurable(Script, Chr(0xFEFF) . _LCPC_Source()),
 			"the actual child source must have a durable exclusive receipt")
 		Handle := ShellRunner_SpawnTreeOwned(A_AhkPath,
-			["/ErrorStdOut=UTF-8", Script, Client, Mode, Directory, _DriverDir . "\..\_shared"],
+			["/ErrorStdOut=UTF-8", Script, Client, Mode, Directory, _DriverDir . "\..\common"],
 			_LCPC_Done.Bind(State))
 		AssertEqual(1, Handle.start(), "the private suspend composition must start")
 		Started := A_TickCount

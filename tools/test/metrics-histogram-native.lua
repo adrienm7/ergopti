@@ -7,8 +7,8 @@ local readers_root = assert(arg[3])
 -- (as Hammerspoon embeds) for macOS.
 local drivers = { (assert(arg[4], 'the driver whose reader runs')) }
 package.path = root .. '/apps/ergoptia/src/linux/?.lua;'
-	.. root .. '/apps/ergoptia/src/_shared/?.lua;'
-	.. root .. '/apps/ergoptia/src/_shared/?/init.lua;' .. package.path
+	.. root .. '/apps/ergoptia/src/common/?.lua;'
+	.. root .. '/apps/ergoptia/src/common/?/init.lua;' .. package.path
 local json = require('core.text.engine.json')
 local logger = {}
 for _, name in ipairs({ 'debug', 'info', 'trace', 'done', 'start', 'success' }) do

@@ -4,7 +4,7 @@
 --- MODULE: Shipped Registry Parse Cache (Hammerspoon)
 --- DESCRIPTION:
 --- Caches only the typed parse of the immutable config migration registry
---- (_shared/settings/data/config_schema/migrations.toml), the port of
+--- (common/settings/data/config_schema/migrations.toml), the port of
 --- windows/settings/engine/publication/registry_cache.ahk. A hit replaces the
 --- TOML decode with a bounded binary read; the registry validation still runs.
 ---

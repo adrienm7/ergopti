@@ -5,7 +5,7 @@
  * MODULE: Update Channel Registry Codegen
  * DESCRIPTION:
  * Emits the shared update-channel registry
- * (_shared/updater/data/channels.json) for the consumers that cannot read the
+ * (common/updater/data/channels.json) for the consumers that cannot read the
  * JSON file themselves: the WebView pages (a script that defines the data), the
  * Windows driver (a data function the AHK matcher interprets) and the macOS
  * launcher (the appcast of every channel, the only ids its commands accept).
@@ -17,7 +17,7 @@
  * inlined page have no JSON reader at include time, so they get a generated
  * copy instead of a hand-maintained one; the macOS and Linux drivers decode the
  * JSON at runtime. The registry is validated through the canonical matcher
- * (_shared/ui/update_channels.js) before anything is written, so a malformed
+ * (common/ui/update_channels.js) before anything is written, so a malformed
  * registry cannot reach a driver.
  *
  * USAGE:  node tools/codegen/network/codegen-update-channels.cjs
@@ -33,9 +33,9 @@ const vm = require('vm');
 const { appPath } = require('../../lib/paths.cjs');
 
 const ROOT = path.resolve(__dirname, '..', '..', '..');
-const SOURCE = appPath('_shared', 'updater', 'data', 'channels.json');
-const MATCHER = appPath('_shared', 'ui', 'update_channels.js');
-const PAGE_OUTPUT = appPath('_shared', 'ui', '_generated', 'update_channel_registry.js');
+const SOURCE = appPath('common', 'updater', 'data', 'channels.json');
+const MATCHER = appPath('common', 'ui', 'update_channels.js');
+const PAGE_OUTPUT = appPath('common', 'ui', '_generated', 'update_channel_registry.js');
 const AHK_OUTPUT = appPath('windows', '_generated', 'update_channels.ahk');
 const SWIFT_OUTPUT = appPath(
 	'macos',
@@ -79,7 +79,7 @@ function payload(registry) {
 function emitPage(registry) {
 	const literal = JSON.stringify(payload(registry), null, '\t').replace(/\n/g, '\n\t');
 	return (
-		'// _shared/ui/_generated/update_channel_registry.js\n' +
+		'// common/ui/_generated/update_channel_registry.js\n' +
 		'\n' +
 		'// ==========================================\n' +
 		'// AUTO-GENERATED — do not edit manually\n' +
@@ -127,7 +127,7 @@ function emitAhkChannel(channel) {
 function emitAhk(registry) {
 	return (
 		'﻿; _generated/update_channels.ahk\n' +
-		'; AUTO-GENERATED from _shared/updater/data/channels.json.\n' +
+		'; AUTO-GENERATED from common/updater/data/channels.json.\n' +
 		`; DO NOT EDIT BY HAND — run \`${RUN_HINT}\` to refresh.\n` +
 		'#Requires AutoHotkey v2.0\n' +
 		'\n' +
@@ -165,7 +165,7 @@ function emitSwift(registry) {
 	);
 	return (
 		'// Sources/ErgoptiPlus/UpdateChannels.generated.swift\n' +
-		'// AUTO-GENERATED from _shared/updater/data/channels.json.\n' +
+		'// AUTO-GENERATED from common/updater/data/channels.json.\n' +
 		`// DO NOT EDIT BY HAND -- run \`${RUN_HINT}\` to refresh.\n` +
 		'\n' +
 		'// ==============================================================================\n' +

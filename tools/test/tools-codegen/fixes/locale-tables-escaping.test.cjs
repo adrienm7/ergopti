@@ -25,7 +25,7 @@ const FLAG = '"\\';
 
 test('a name or flag with quotes survives all three tables (locale-tables-escaping)', (t) => {
 	const tree = makeTree(t, [SCRIPT]);
-	const data = `${SRC}/_shared/core/i18n/data`;
+	const data = `${SRC}/common/core/i18n/data`;
 	tree.write(`${data}/locale_order.json`, JSON.stringify({ order: ['xx'] }));
 	tree.write(
 		`${data}/locale_names.json`,

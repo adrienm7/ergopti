@@ -7,7 +7,7 @@
 - First version on npm: `listSections` and `readSection`, and the TOML files. Each section says its
   license and its credit.
 
-- Created from the app's `_shared/hotstrings/data/`: the shared rules in
+- Created from the app's `common/hotstrings/data/`: the shared rules in
   `common/`, the French and English packs in `languages/`. The app still reads
   them at their old paths through module mounts.
 - French and English magic-key packs gain everyday, office, student and

@@ -5,7 +5,7 @@
  * MODULE: Tooling Identifiers
  * DESCRIPTION:
  * The application names, bundle ids, service labels and external hosts of
- * _shared/core/text/data/identifiers.json, for the Node build, CI and developer tools.
+ * common/core/text/data/identifiers.json, for the Node build, CI and developer tools.
  * Reading the declaration through one module keeps those tools from spelling
  * the values again (tools/test/test-repo-url-single-source.cjs holds them to a
  * shrinking baseline of typed copies).

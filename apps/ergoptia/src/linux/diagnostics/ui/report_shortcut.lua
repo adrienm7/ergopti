@@ -4,7 +4,7 @@
 --- MODULE: Bug Report Shortcut (Linux)
 --- DESCRIPTION:
 --- Ctrl+Shift+R in one of the application's GTK windows opens « Signaler un bug »
---- (_shared/diagnostics/engine/report_shortcut.lua). The window itself receives
+--- (common/diagnostics/engine/report_shortcut.lua). The window itself receives
 --- the key, so no other application's Ctrl+Shift+R is ever involved.
 --- ==============================================================================
 

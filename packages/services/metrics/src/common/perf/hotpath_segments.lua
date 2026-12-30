@@ -1,4 +1,4 @@
---- _shared/metrics/engine/perf/hotpath_segments.lua
+--- common/metrics/engine/perf/hotpath_segments.lua
 
 --- ==============================================================================
 --- MODULE: Hot-path Segment Inventory (Lua drivers)
@@ -28,7 +28,7 @@
 ---    it. A slow segment is reported with its nearest enclosing declared
 ---    segment, so a 12 ms expansion inside a keystroke reads as the expansion's
 ---    cost, not as two slow lines that bill the same 12 ms twice. Vectors:
----    _shared/tests/corpus/diagnostics/hotpath_nesting_vectors.json. The Windows
+---    common/tests/corpus/diagnostics/hotpath_nesting_vectors.json. The Windows
 ---    profiler (metrics/engine/perf/hotpath_profiler.ahk, HotPathNesting) is the same algorithm
 ---    in AutoHotkey and replays the same vectors.
 --- ==============================================================================

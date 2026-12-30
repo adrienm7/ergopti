@@ -1059,11 +1059,11 @@ const GIT_LISTING_MAX_BYTES = 64 * 1024 * 1024;
 const SNAPSHOT16_FILTER = 'windows91 snapshots:';
 const SNAPSHOT16_RUNNER = 'apps/ergoptia/src/windows/tests/run_all.ahk';
 const SNAPSHOT16_OWNER =
-	'apps/ergoptia/src/_shared/tap_hold/engine/buffered_data_snapshot_owner.ahk';
+	'apps/ergoptia/src/common/tap_hold/engine/buffered_data_snapshot_owner.ahk';
 const SNAPSHOT16_TEST =
 	'apps/ergoptia/src/windows/tests/unit/core/lifecycle/engine/test_buffered_data_snapshot_owner.ahk';
 const SNAPSHOT16_FIXED_IMAGES = {
-	[SNAPSHOT16_OWNER]: '624b5eb2956eda1e622785c8c1e6175a6fbc6e2bf027ec6b13197314226d9b1a',
+	[SNAPSHOT16_OWNER]: '8bd9f90235807b409b358b663f2413e261df7d8343baddd95a39b02831c25f20',
 	[SNAPSHOT16_TEST]: '8fc2aa5a8fcf0c76843aa4b86dc2327099ad276f39cf83598d9d8f062db07dbe'
 };
 // Only the native run compared these, so a changed source turned the fifteen Windows
@@ -1887,7 +1887,7 @@ if (ahkIndex !== -1) {
 			assert.ok(closure.includes(file), 'snapshot16 authentic whole-runner enrollment');
 		const files = new Set(closure);
 		for (const file of tracked.keys()) {
-			if (file.startsWith('apps/ergoptia/src/_shared/') && !file.endsWith('.md')) files.add(file);
+			if (file.startsWith('apps/ergoptia/src/common/') && !file.endsWith('.md')) files.add(file);
 		}
 		for (const file of [
 			'tools/test/test-ahk-suite-manifest.cjs',

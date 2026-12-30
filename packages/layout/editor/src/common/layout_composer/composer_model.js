@@ -20,7 +20,7 @@
  *    (windows/layouts/engine/keylayout/parser.ahk) and the Linux
  *    converter: comments stripped, character references decoded, control
  *    characters type nothing, modifierMap tokens folded, baseMapSet followed;
- *    the shared vectors (_shared/tests/corpus/layouts/keylayout_vectors.json)
+ *    the shared vectors (common/tests/corpus/layouts/keylayout_vectors.json)
  *    pin it to the same answers.
  * 3. Dead keys compose by character, not by position: the composed layout
  *    gives each typed character the compositions its dead keys' source
@@ -589,7 +589,7 @@ var LayoutComposer = (function () {
 	 * @param {string} id - Its registry id.
 	 * @param {string} text - The .keylayout content.
 	 * @param {string} convention - Its keycode_convention ("iso" | "ansi").
-	 * @param {object} table - Parsed _shared/layouts/data/mac_keycodes.json.
+	 * @param {object} table - Parsed common/layouts/data/mac_keycodes.json.
 	 * @returns {object} The source.
 	 * @throws {ComposerError} On a malformed layout or an unknown convention.
 	 */
@@ -813,8 +813,8 @@ var LayoutComposer = (function () {
 	// ======================================
 	// ======= 4b/ Number-row options =======
 	// ======================================
-	// The same rule as the Windows policy (_shared/settings/data/features/number_row_policy.ahk),
-	// held to the same corpus (_shared/tests/corpus/layouts/number_row_policy.json).
+	// The same rule as the Windows policy (common/settings/data/features/number_row_policy.ahk),
+	// held to the same corpus (common/tests/corpus/layouts/number_row_policy.json).
 
 	/** What one level of a row key holds: "d" its own digit, "s" another character or a dead key, "n" nothing. */
 	function rowLevelClass(digit, cell) {

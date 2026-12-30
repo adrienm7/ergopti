@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: Workflow Step Values (Windows)
 ; DESCRIPTION:
-; The AutoHotkey port of _shared/shortcuts/engine/workflows/step_value.lua: gives
+; The AutoHotkey port of common/shortcuts/engine/workflows/step_value.lua: gives
 ; the action of a run_action step the value the step carries. A parameterised
 ; action reads its value by the binding that runs it, so the step runs under a
 ; reserved binding whose value exists only while the action is dispatched.

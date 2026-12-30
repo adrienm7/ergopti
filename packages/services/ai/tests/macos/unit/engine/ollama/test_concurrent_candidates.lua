@@ -4,7 +4,7 @@
 --- MODULE: Concurrent Ollama Candidates (macOS)
 --- DESCRIPTION:
 --- The candidates of one prediction reach Ollama at once
---- (_shared/ai/data/inference.json candidates): the real Ollama transport runs,
+--- (common/ai/data/inference.json candidates): the real Ollama transport runs,
 --- only its curl spawns and HTTP owners are scripted. Each candidate has its own
 --- curl task (or HTTP owner when not streamed) and its own ladder temperature,
 --- streams under its own concurrent identity, and every cancellation terminates

@@ -1,9 +1,9 @@
---- _shared/layouts/engine/manager_bridge.lua
+--- common/layouts/engine/manager_bridge.lua
 
 --- ==============================================================================
 --- MODULE: Layout Manager Bridge (Shared)
 --- DESCRIPTION:
---- The part of hosting the layout manager page (_shared/ui/layout_manager)
+--- The part of hosting the layout manager page (common/ui/layout_manager)
 --- that macOS and Linux do the same way: which messages the page may send,
 --- what each one is allowed to touch, and the state pushed back after every
 --- refresh and operation. The window itself (WKWebView, WebKitGTK) stays with
@@ -29,7 +29,7 @@
 ---    [, emulation]}): the registry stores the source for the layout emulation
 ---    alone, then the host's emulate port makes the composed layout the
 ---    emulated one and reloads the engine. Nothing is installed in the system.
---- 6. The editor has its own window (_shared/ui/layout_editor_window): the
+--- 6. The editor has its own window (common/ui/layout_editor_window): the
 ---    manager's « Layout editor » button posts open_editor, which the host's
 ---    deps.open_editor_window answers by opening it. A controller made with
 ---    deps.editor_window serves that window: its ready answers with the last
@@ -41,7 +41,7 @@
 ---    (composer/source_store.lua) and answers exportResult {ok, code, detail, path}.
 --- 8. Ergopti Studio reads the user's own typing (keystats_ngrams): the host's
 ---    deps.read_keystats answers with the character, bigram and trigram counts
----    of the local keystats store (_shared/metrics/engine/view/studio_ngrams.lua),
+---    of the local keystats store (common/metrics/engine/view/studio_ngrams.lua),
 ---    read only and pushed to this page alone (keystatsNgrams {ok, ngrams} or
 ---    {ok = false, code}). Only the editor window offers it: the page posts it
 ---    once when the window opens (« My typing » is the app's default corpus) and
@@ -581,10 +581,10 @@ end
 ---   declares (M.capability_covers), and the page grays the others with reason.
 --- deps.registry also offers the composer (packages/layout/editor/docs/layout-composer.md) as
 ---   composer_open(on_done) and composer_save(payload, on_done)
----   (_shared/layouts/engine/composer/composer.lua); a registry without them
+---   (common/layouts/engine/composer/composer.lua); a registry without them
 ---   refuses those composer messages.
 --- deps.registry may offer the layout editor's source_open(on_done) and
----   source_save(payload, on_done) (_shared/layouts/engine/composer/source_store.lua); a
+---   source_save(payload, on_done) (common/layouts/engine/composer/source_store.lua); a
 ---   registry without them refuses source_open and source_save; its optional
 ---   source_export(payload, on_done) writes the editor's downloads, and a
 ---   registry without it refuses source_export.

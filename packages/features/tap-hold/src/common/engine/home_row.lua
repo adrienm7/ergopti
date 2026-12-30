@@ -1,4 +1,4 @@
---- _shared/tap_hold/engine/home_row.lua
+--- common/tap_hold/engine/home_row.lua
 
 --- ==============================================================================
 --- MODULE: Home Row Modifiers (shared)
@@ -35,7 +35,7 @@
 ---    layer, a real modifier) is the state after the events before it. The host
 ---    asks deadline() for the next instant it must call tick().
 --- 9. Windows ports it in AutoHotkey; every driver replays
----    _shared/tests/corpus/home_row/vectors.json.
+---    common/tests/corpus/home_row/vectors.json.
 --- ==============================================================================
 
 local M = {}
