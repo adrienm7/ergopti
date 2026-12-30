@@ -87,6 +87,22 @@ class MacosScriptHost {
 		return this.double(name, `exec ${quote(this.python)} ${quote(code)} "$@"`);
 	}
 
+	/**
+	 * Installs a double that does the real work, save for the calls whose
+	 * arguments match the shell pattern it is told to refuse.
+	 * @param {string} name The command.
+	 * @returns {(pattern: string) => void} What refuses a pattern; '' refuses nothing.
+	 */
+	refusing(name) {
+		const told = path.join(this.root, `${name}-refuses`);
+		fs.writeFileSync(told, '');
+		this.double(
+			name,
+			`case "$*" in $(cat ${quote(told)})) exit 1 ;; esac\nexec ${quote(findProgram(name))} "$@"`
+		);
+		return (pattern) => fs.writeFileSync(told, pattern);
+	}
+
 	/** The noted calls, those of one command when named; each is its words. */
 	calls(name) {
 		const all = fs.readFileSync(this.log, 'utf8').split('\n').slice(0, -1);

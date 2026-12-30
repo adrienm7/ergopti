@@ -307,7 +307,8 @@ runScenarios('native Python', [
 				'uv.whl'
 			]);
 			assert.deepEqual(mac.left(), []);
-			assert.doesNotMatch(run.stderr, /command not found/);
+			assert.doesNotMatch(run.stderr, /command not found|ERROR/);
+			assert.equal(mac.install({ TMPDIR: undefined }).status, 0, 'the system folder serves too');
 		}
 	],
 	[
@@ -347,7 +348,8 @@ runScenarios('native Python', [
 				const kept = path.join(host.root, 'kept');
 				const folder = fs.statSync(target).isDirectory();
 				fs.renameSync(target, kept);
-				const aim = folder ? outside : host.write('outside.bin', 'mine');
+				// Even the genuine file is not taken through a link.
+				const aim = folder ? outside : host.write('outside.bin', fs.readFileSync(kept));
 				fs.symlinkSync(aim, target);
 				host.forget();
 				const run = mac.install();
@@ -355,7 +357,7 @@ runScenarios('native Python', [
 				assert.deepEqual(host.calls('uv'), []);
 				assert.equal(fs.readlinkSync(target), aim);
 				assert.deepEqual(fs.readdirSync(outside), []);
-				if (!folder) assert.equal(fs.readFileSync(aim, 'utf8'), 'mine');
+				if (!folder) assert.deepEqual(fs.readFileSync(aim), fs.readFileSync(kept));
 				assert.deepEqual(mac.left(), []);
 				fs.rmSync(target);
 				fs.renameSync(kept, target);
@@ -450,6 +452,11 @@ runScenarios('native Python', [
 				killed.stderr,
 				/stage runtime_install ended with exit 137 \(signal SIGKILL\)\.$/m
 			);
+			for (const status of ['128', '255']) {
+				host.write('runtime-fails', status);
+				const run = mac.install();
+				assert.ok(run.stderr.endsWith(`ended with exit ${status}.\n`), 'no signal has that number');
+			}
 			fs.rmSync(mac.at('runtime-fails'));
 			const unbounded = mac.install({ ERGOPTI_BOOTSTRAP_TIMEOUT_MS: undefined });
 			assert.notEqual(unbounded.status, 0);
@@ -510,6 +517,7 @@ runScenarios('native Python', [
 				'stable_link'
 			]);
 			assert.doesNotMatch(run.stderr, /ERROR/);
+			assert.equal(mac.install({ TMPDIR: undefined }).status, 0);
 			const install = host.calls('uv').at(-1);
 			assert.deepEqual(install.slice(0, -2), [
 				'pip',
@@ -642,6 +650,191 @@ runScenarios('native Python', [
 				const direct = mac.install({ ...named, ERGOPTI_BOOTSTRAP_SCRIPT_DIR: '/nowhere' });
 				assert.equal(direct.status, 0, 'the shipped file reads its own folder');
 			}
+		}
+	],
+	[
+		'without a home folder, or without anyone to tell, nothing is fetched',
+		(host) => {
+			for (const prepared of [prepareOllama, preparePyobjc]) {
+				const mac = prepared(host);
+				const homeless = mac.install({ HOME: undefined });
+				assert.notEqual(homeless.status, 0);
+				assert.match(homeless.stderr, /HOME: unbound variable/);
+			}
+			const mac = prepareOllama(host);
+			const closed = host.run(
+				bashExecutable(),
+				['-c', 'exec "$0" "$1" >&-', '/bin/bash', mac.file],
+				{
+					HTTPS_PROXY: RELAY
+				}
+			);
+			assert.equal(closed.status, 1);
+			assert.match(closed.stderr, /ERROR: stage start ended with exit 1\.$/m);
+			assert.deepEqual(mac.fetched(), []);
+		}
+	],
+	[
+		'under the application both installers download through its launcher, never a given Python',
+		(host) => {
+			const foreign = host.write(
+				'foreign/python',
+				`#!/bin/sh\necho 'foreign|' >> ${quote(host.log)}\n`,
+				0o755
+			);
+			for (const prepared of [prepareOllama, preparePyobjc]) {
+				const mac = prepared(host);
+				const launcher = host.write(
+					`${APPLICATION}.app/Contents/MacOS/${APPLICATION}`,
+					`#!/bin/sh
+printf 'launcher|%s\\n' "$1" >> ${quote(host.log)}
+exec ${quote(host.python)} -c 'import json, shutil, sys
+order = json.load(sys.stdin)
+shutil.copyfile(sys.argv[1] + "/" + order["url"].split("/")[-1], order["output"])' ${quote(mac.served)}
+`,
+					0o755
+				);
+				const { dev, ino } = fs.statSync(launcher);
+				host.write(path.join(mac.folder, 'managed_bootstrap_http.py'), '');
+				host.forget();
+				const run = mac.install({
+					HTTPS_PROXY: undefined,
+					ERGOPTI_BOOTSTRAP_PYTHON: foreign,
+					ERGOPTI_LAUNCHER_EXECUTABLE: launcher,
+					ERGOPTI_LAUNCHER_DEVICE: String(dev),
+					ERGOPTI_LAUNCHER_INODE: String(ino)
+				});
+				assert.deepEqual(host.calls('foreign'), []);
+				assert.deepEqual(mac.fetched(), []);
+				assert.deepEqual(host.calls('launcher')[0], ['--managed-bootstrap-download']);
+				if (prepared === prepareOllama) assert.equal(run.status, 0, run.stderr);
+				// The wheels go through the helper, with the Python just installed.
+				else
+					assert.equal(
+						host.calls('python').filter(([file]) => file.endsWith('managed_bootstrap_http.py'))
+							.length,
+						mac.wheels.length
+					);
+				fs.rmSync(mac.prefix, { recursive: true });
+			}
+		}
+	],
+	[
+		'PyObjC: a work folder somebody replaced is not removed, nor followed',
+		(host) => {
+			const mac = preparePyobjc(host);
+			const outside = host.folder('outside');
+			host.write('outside/theirs', 'theirs');
+			const { file_name: name } = mac.wheels[0];
+			host.double(
+				'curl',
+				`while [ "$#" -gt 2 ]; do [ "$1" != -o ] || out=$2; shift; done
+case "$2" in
+	*/${name}) mv "$(dirname "$out")" ${quote(mac.at('moved'))}; ln -s ${quote(outside)} "$(dirname "$out")"; exit 22 ;;
+esac
+cp ${quote(mac.served)}/"$(basename "$2")" "$out"`
+			);
+			assert.equal(mac.install().status, 22);
+			const [link] = mac.left();
+			assert.equal(fs.readlinkSync(path.join(host.temporary, link)), outside);
+			assert.deepEqual(fs.readdirSync(outside), ['theirs']);
+		}
+	],
+	[
+		'PyObjC: a link that cannot be replaced is an error, not a ready installation',
+		(host) => {
+			const mac = preparePyobjc(host);
+			const folder = host.folder('a-folder');
+			fs.mkdirSync(path.dirname(mac.link), { recursive: true });
+			// mv puts a file into the folder a link names, and succeeds.
+			fs.symlinkSync(folder, mac.link);
+			const run = mac.install();
+			assert.equal(run.status, 78);
+			assert.equal(run.stdout, '');
+		}
+	],
+	[
+		'each step of the bootstrap that fails gives its status to a caller that goes on',
+		(host) => {
+			const mac = prepareOllama(host);
+			const refuse = Object.fromEntries(
+				['chmod', 'mv', 'mktemp', 'shasum'].map((name) => {
+					if (name !== 'shasum') return [name, host.refusing(name)];
+					const real = fs.readFileSync(path.join(host.bin, name), 'utf8');
+					return [
+						name,
+						(pattern) =>
+							host.write(
+								path.join(host.bin, name),
+								real.replace('\n', `\ncase "$*" in ${pattern || '""'}) exit 1 ;; esac\n`),
+								0o755
+							)
+					];
+				})
+			);
+			const call = (lines, root = mac.prefix) =>
+				host.run(
+					bashExecutable(),
+					[
+						'-c',
+						`set -eu
+SCRIPT_DIR=$1
+. "$1/network-retry.sh"
+. "$1/native_python_bootstrap.sh"
+bootstrap() { native_bootstrap_python "$root" && echo ready || echo "refused $?"; }
+root=$2
+${lines}`,
+						'caller',
+						mac.folder,
+						root
+					],
+					{ HTTPS_PROXY: RELAY }
+				);
+			const elsewhere = path.join(host.root, 'elsewhere');
+			assert.equal(call('bootstrap', elsewhere).stdout, 'refused 78\n');
+			assert.equal(fs.existsSync(elsewhere), false);
+			assert.equal(call('bootstrap\nbootstrap').stdout, 'ready\nready\n', 'and once more');
+			const busy = call('NATIVE_BOOTSTRAP_WORK=/theirs\nbootstrap');
+			assert.equal(busy.stdout, 'refused 78\n', 'one work folder at a time');
+			const idle = call('native_bootstrap_release_work && echo released');
+			assert.deepEqual([idle.stdout, idle.stderr], ['released\n', '']);
+			const gone = call(
+				'NATIVE_BOOTSTRAP_WORK=/nowhere/work\nnative_bootstrap_release_work && echo on'
+			);
+			assert.equal(gone.stdout, 'on\n');
+			assert.match(
+				gone.stderr,
+				/WARNING: workspace \/nowhere\/work is no longer owned; left in place\./
+			);
+			const early = call('native_bootstrap_interrupted TERM');
+			assert.equal(early.signal, 'SIGTERM');
+			assert.match(early.stderr, /stage unknown interrupted by SIGTERM; releasing its workspace\./);
+			// (bootstrap-bash-3) The bash of macOS has no BASHPID.
+			const former = call('unset BASHPID\nnative_bootstrap_interrupted TERM');
+			assert.equal(former.signal, 'SIGTERM', former.stderr);
+			const own = call("trap 'echo mine; exit 3' TERM\nbootstrap\nkill -TERM $$");
+			assert.deepEqual([own.stdout, own.status], ['ready\nmine\n', 3], 'its own handler is back');
+			for (const [name, pattern, stage] of [
+				['mktemp', '*', undefined],
+				['chmod', '700*', undefined],
+				['chmod', '755*', 'uv_extract'],
+				['shasum', '*/uv', 'uv_extract'],
+				['mv', '*/uv.whl', 'uv_download'],
+				['mv', '*/bin/uv', 'uv_extract']
+			]) {
+				fs.rmSync(mac.prefix, { recursive: true, force: true });
+				refuse[name](pattern);
+				const run = call('bootstrap');
+				assert.equal(run.stdout, 'refused 1\n', `${name} ${pattern}: ${run.stderr}`);
+				assert.equal(stagesOf(run).at(-1), stage, 'nothing follows the step that failed');
+				assert.deepEqual(mac.left(), []);
+				refuse[name]('');
+			}
+			fs.rmSync(mac.prefix, { recursive: true, force: true });
+			host.write(mac.prefix, 'a file');
+			assert.equal(call('bootstrap').stdout, 'refused 1\n');
+			host.write(path.join(mac.folder, 'managed-python-release.sh'), 'return 78\n');
+			assert.equal(call('bootstrap').stdout, 'refused 78\n');
 		}
 	]
 ]);

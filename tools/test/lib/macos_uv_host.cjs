@@ -56,6 +56,7 @@ printf '%s\\n' "$2" >> ${quote(path.join(host.root, 'imports.log'))}
 /** What the uv double does, once it noted its call. */
 const uvBody = (host) => `
 env | grep -E '^(UV_|HTTPS_PROXY|NO_PROXY|VIRTUAL_ENV|PYTHONUNBUFFERED|HF_HUB)' | sort > ${quote(host.root)}/uv-"$1".env
+pwd > ${quote(host.root)}/uv-"$1".folder
 for refusal in ${quote(host.root)}/uv-"$1"-fails ${quote(host.root)}/uv-"$1-\${2:-}"-fails; do
 	[ -f "$refusal" ] || continue
 	left=$(cat "$refusal")
@@ -99,7 +100,7 @@ function installerOn(host, script, others = []) {
 		'/usr/bin/file': host.double(
 			'file',
 			`[ "$1" = -bL ] || exit 90
-[ -e "$2" ] || exit 1
+[ -e "$2" ] && [ ! -e ${quote(at('file-refuses'))} ] || exit 1
 built=$(sed -n 's/^# built for //p' "$2" | head -n 1)
 if [ -n "$built" ]; then echo "Mach-O 64-bit executable $built"; else echo 'POSIX shell script text'; fi`
 		),
@@ -112,7 +113,13 @@ if [ -n "$built" ]; then echo "Mach-O 64-bit executable $built"; else echo 'POSI
 		),
 		'/usr/bin/stat': host.pythonDouble(
 			'stat',
-			'import os, sys\nassert sys.argv[1:3] == ["-f", "%d:%i"]\nseen = os.lstat(sys.argv[3])\nprint(f"{seen.st_dev}:{seen.st_ino}")\n'
+			`import fnmatch, os, sys
+assert sys.argv[1:3] == ["-f", "%d:%i"]
+refused = ${JSON.stringify(at('stat-refuses'))}
+if os.path.exists(refused) and fnmatch.fnmatch(sys.argv[3], open(refused).read()): sys.exit(1)
+seen = os.lstat(sys.argv[3])
+print(f"{seen.st_dev}:{seen.st_ino}")
+`
 		)
 	};
 	// Some installers put the system folders before the caller's: here, the doubles.
@@ -138,10 +145,12 @@ if [ -n "$built" ]; then echo "Mach-O 64-bit executable $built"; else echo 'POSI
 			fs.readFileSync(repoPaths.abs('ergoptia.shared', shared))
 		);
 	host.double('sleep');
+	// Nothing an installer says waits for the disks.
+	host.double('sync', 'exit 1');
 	host.double(
 		'shasum',
 		`[ "$1 $2" = '-a 256' ] || exit 90
-if [ -e ${quote(at('shasum-fails'))} ]; then exit 1; fi
+if [ -e ${quote(at('shasum-fails'))} ]; then case "$3" in $(cat ${quote(at('shasum-fails'))})*) exit 1 ;; esac; fi
 sum=$(${quote(host.python)} -c 'import hashlib, sys; print(hashlib.sha256(open(sys.argv[1], "rb").read()).hexdigest())' "$3") && echo "$sum  $3"`
 	);
 	fs.writeFileSync(at('environment-python'), environmentPython(host), { mode: 0o755 });
@@ -194,10 +203,18 @@ sum=$(${quote(host.python)} -c 'import hashlib, sys; print(hashlib.sha256(open(s
 			}, 20);
 			return ended.finally(() => clearInterval(watch));
 		},
+		/** Makes the first removal of a former environment fail, as a busy file does. */
+		busyOnce: () =>
+			host.double(
+				'rm',
+				`case "$*" in *.rollback.*) [ -e ${quote(at('was-busy'))} ] || { : > ${quote(at('was-busy'))}; exit 1; } ;; esac\nexec /bin/rm "$@"`
+			),
 		/** The programs of the fixture that were started. */
 		started: () => lines('started.log'),
 		/** What each import check was asked. */
 		imports: () => lines('imports.log'),
+		/** The folder the last call of one uv command ran in. */
+		ranIn: (command) => lines(`uv-${command}.folder`)[0],
 		/** The environment of the last call of one uv command. */
 		handed: (command) =>
 			Object.fromEntries(

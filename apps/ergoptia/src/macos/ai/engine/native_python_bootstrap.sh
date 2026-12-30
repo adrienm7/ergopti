@@ -53,7 +53,8 @@ native_bootstrap_interrupted() {
 	printf '[NATIVE-BOOTSTRAP] stage %s interrupted by SIG%s; releasing its workspace.\n' "${BOOTSTRAP_STAGE:-unknown}" "$1" >&2
 	native_bootstrap_release_work
 	native_bootstrap_restore_interrupts
-	kill -s "$1" "$BASHPID"
+	# BASHPID is of bash 4; the installers call this from their main shell.
+	kill -s "$1" "${BASHPID:-$$}"
 }
 
 native_bootstrap_python() {
