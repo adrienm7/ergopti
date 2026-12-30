@@ -266,6 +266,28 @@ function flatpakModules(data) {
 				'test "$(pkg-config --variable=prefix mit-krb5-gssapi)" = /app',
 				'/app/bin/krb5-config --libs gssapi'
 			],
+			// The app signs in to a proxy as a client: the servers of Kerberos, their
+			// database and the sample programs never run in it.
+			cleanup: [
+				'/sbin',
+				'/bin/kadmin',
+				'/bin/ktutil',
+				'/bin/sclient',
+				'/bin/sim_client',
+				'/bin/uuclient',
+				'/bin/gss-client',
+				'/bin/compile_et',
+				'/bin/krb5-config',
+				'/share/examples',
+				'/share/et',
+				'/lib/krb5/plugins/kdb',
+				'/lib/krb5/plugins/preauth/otp.so',
+				'/lib/krb5/plugins/preauth/test.so',
+				'/lib/libgssrpc.so*',
+				'/lib/libkadm5*',
+				'/lib/libkdb5.so*',
+				'/lib/libkrad.so*'
+			],
 			source: 'krb5'
 		},
 		{
@@ -294,6 +316,8 @@ function flatpakModules(data) {
 				'make -f Makefile.sharedlibrary INSTALL_PREFIX=/app',
 				'make -f Makefile.sharedlibrary INSTALL_PREFIX=/app install'
 			],
+			// The build that checks itself; libproxy loads the other.
+			cleanup: ['/lib/libduktaped.so*'],
 			source: 'duktape'
 		},
 		{
