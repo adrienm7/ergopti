@@ -805,6 +805,10 @@ function ownTails(text, selfOld, selfTarget) {
 	return out;
 }
 
+/** The first line of a climb written one folder per line. */
+const LINE_CLIMB =
+	/^(\s*)local\s+(\w+)\s*=\s*NativePath\.dirname\((\w+)\)(?:\s+or\s+\3)?\s*(?:--.*)?$/;
+
 /**
  * The dirname() climbs a moving Lua file makes from its own source path to
  * reach a folder that stays (_shared, the driver root):
@@ -829,9 +833,7 @@ function ownClimbs(text, selfOld, selfTarget) {
 	// dir = NativePath.dirname(dir) or dir / dir = dir and NativePath.dirname(dir).
 	const lines = text.split('\n');
 	for (let i = 0; i < lines.length; i++) {
-		const head = lines[i].match(
-			/^(\s*)local\s+(\w+)\s*=\s*NativePath\.dirname\((\w+)\)(?:\s+or\s+\3)?\s*(?:--.*)?$/
-		);
+		const head = lines[i].match(LINE_CLIMB);
 		if (!head || !vars.includes(head[3])) continue;
 		const x = head[2];
 		const step = new RegExp(
@@ -856,7 +858,7 @@ function ownClimbs(text, selfOld, selfTarget) {
 			const asserts = (m[1].match(/assert\(/g) || []).length;
 			const closers = k + asserts;
 			const after = text.slice(m.index + m[0].length, m.index + m[0].length + closers);
-			if (after !== ')'.repeat(closers)) continue;
+			if (after !== ')'.repeat(closers) || LINE_CLIMB.test(lineAt(text, m.index))) continue;
 			const oldParts = selfOld.split('/');
 			if (k >= oldParts.length) continue;
 			const anchor = oldParts.slice(0, oldParts.length - k).join('/');
