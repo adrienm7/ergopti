@@ -541,7 +541,10 @@ closes a point when it covers the whole of it; a run that covers a part only sho
 - [ ] <!-- field-point: typing_widget_bursts --> Typing-speed widget bursts (TWD-2, 2026-11-16): with the widget on, type a sentence in Notepad: it shows; an
       arrow, F5, Ctrl+C, Ctrl alone, Alt alone, Win alone, a click, a one-pixel mouse move or a wheel turn hides it at
       once; Shift and AltGr (alone, held, together; AltGr's own LCtrl is no lone Ctrl), Backspace, Enter and Tab keep
-      it; an AltGr character counts as typed text.
+      it; an AltGr character counts as typed text. Then, while typing without a stop: switch the metrics off, then hide
+      the widget from its own row (it goes at once, without a flash, and stays away until it is switched on again); pause
+      (the widget and the number near the clock both go, then come back); resize it in pill and in graph mode (never empty,
+      no error in the log).
 - [ ] <!-- field-point: brightness_retired_shortcuts --> Brightness joined source; retired Metrics shortcuts across a three-OS full save and an installed upgrade (63,
       71).
 - [ ] <!-- field-point: window_toggles_no_webview2 --> Ten window-toggle actions, also without WebView2 (native fallbacks): no orphan WebView2 process.
