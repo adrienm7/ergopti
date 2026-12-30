@@ -1,0 +1,592 @@
+{
+	"_comment": "What the keys of a phone write, key after key, on Android and on iOS. A case starts in a field (text, address, search, code; the field of a site is left out: on Android it is the bar of a browser too, where a search is corrected) that holds before and after; typed is typed letter by letter, and screen is the whole text then, ‸ at the cursor; steps are single keys, each with the text after it: space, enter, backspace, left, right, else the text the key writes (the format of automatic_space). mappings are the hotstrings in use, with the names of the sequence cases and their priority, 0 when not said; settings are ids of the settings of the keyboard. defaults holds what a case does not say. The words are French ones. Only for phones: the computers write in the fields of others, and correct no word.",
+	"defaults": {
+		"field": "text",
+		"before": "",
+		"after": "",
+		"settings": {},
+		"mappings": [
+			{
+				"trigger": "bjr★",
+				"replacement": "bonjour",
+				"is_word": true,
+				"auto_expand": true
+			}
+		]
+	},
+	"cases": [
+		{
+			"name": "a hotstring writes its space, and the space typed next is that one",
+			"typed": "bjr★ x",
+			"screen": "bonjour x‸"
+		},
+		{
+			"name": "a period takes the space of a hotstring",
+			"typed": "bjr★.",
+			"screen": "bonjour.‸"
+		},
+		{
+			"name": "a smiley keeps it",
+			"typed": "bjr★:)",
+			"screen": "bonjour :)‸"
+		},
+		{
+			"name": "Enter leaves none",
+			"typed": "bjr★",
+			"screen": "bonjour ‸",
+			"steps": [["enter", "bonjour\n‸"]]
+		},
+		{
+			"name": "Backspace takes the space first, then the hotstring",
+			"typed": "bjr★",
+			"screen": "bonjour ‸",
+			"steps": [
+				["backspace", "bonjour‸"],
+				["backspace", "bjr‸"]
+			]
+		},
+		{
+			"name": "once the cursor went elsewhere the space is the user's own",
+			"typed": "bjr★",
+			"screen": "bonjour ‸",
+			"steps": [
+				["left", "bonjour‸ "],
+				["right", "bonjour ‸"],
+				[".", "bonjour .‸"]
+			]
+		},
+		{
+			"name": "a slip is corrected at the end of its word",
+			"typed": "la maisno ",
+			"screen": "la maison ‸"
+		},
+		{
+			"name": "a name that goes on after its sign comes back whole",
+			"typed": "maisno.fr",
+			"screen": "maisno.fr‸"
+		},
+		{
+			"name": "a correction given back once stays",
+			"typed": "la maisno ",
+			"screen": "la maison ‸",
+			"steps": [
+				["backspace", "la maisno ‸"],
+				["l", "la maisno l‸"],
+				["a", "la maisno la‸"],
+				["space", "la maisno la ‸"],
+				["m", "la maisno la m‸"],
+				["a", "la maisno la ma‸"],
+				["i", "la maisno la mai‸"],
+				["s", "la maisno la mais‸"],
+				["n", "la maisno la maisn‸"],
+				["o", "la maisno la maisno‸"],
+				["space", "la maisno la maisno ‸"]
+			]
+		},
+		{
+			"name": "two words joined and given back stay apart",
+			"typed": "oui, maint enant ",
+			"screen": "oui, maintenant ‸",
+			"steps": [
+				["backspace", "oui, maint enant ‸"],
+				["o", "oui, maint enant o‸"],
+				["u", "oui, maint enant ou‸"],
+				["i", "oui, maint enant oui‸"],
+				[",", "oui, maint enant oui,‸"],
+				["space", "oui, maint enant oui, ‸"],
+				["m", "oui, maint enant oui, m‸"],
+				["a", "oui, maint enant oui, ma‸"],
+				["i", "oui, maint enant oui, mai‸"],
+				["n", "oui, maint enant oui, main‸"],
+				["t", "oui, maint enant oui, maint‸"],
+				["space", "oui, maint enant oui, maint ‸"],
+				["e", "oui, maint enant oui, maint e‸"],
+				["n", "oui, maint enant oui, maint en‸"],
+				["a", "oui, maint enant oui, maint ena‸"],
+				["n", "oui, maint enant oui, maint enan‸"],
+				["t", "oui, maint enant oui, maint enant‸"],
+				["space", "oui, maint enant oui, maint enant ‸"]
+			]
+		},
+		{
+			"name": "no correction where only an offer is wanted",
+			"settings": {
+				"correct": "offer"
+			},
+			"typed": "la maisno ",
+			"screen": "la maisno ‸"
+		},
+		{
+			"name": "no correction once turned off",
+			"settings": {
+				"correct": "off"
+			},
+			"typed": "la maisno ",
+			"screen": "la maisno ‸"
+		},
+		{
+			"name": "no correction in a field: code",
+			"field": "code",
+			"typed": "la maisno ",
+			"screen": "la maisno ‸"
+		},
+		{
+			"name": "a search is corrected",
+			"field": "search",
+			"typed": "la maisno ",
+			"screen": "la maison ‸"
+		},
+		{
+			"name": "an address in its own field loses its capital",
+			"field": "address",
+			"typed": "Marie@example.org",
+			"screen": "marie@example.org‸"
+		},
+		{
+			"name": "an address in a text loses its capital",
+			"typed": "écris à Marie@example.org ",
+			"screen": "écris à marie@example.org ‸"
+		},
+		{
+			"name": "an at sign alone is no address",
+			"typed": "a @ b",
+			"screen": "a @ b‸"
+		},
+		{
+			"name": "a key may write several lines",
+			"steps": [
+				["un\ndeux", "un\ndeux‸"],
+				["space", "un\ndeux ‸"],
+				["\n", "un\ndeux \n‸"]
+			]
+		},
+		{
+			"name": "a key of several lines in a field of one address",
+			"field": "address",
+			"steps": [["a@b.fr\nc", "a@b.fr\nc‸"]]
+		},
+		{
+			"name": "two spaces are a period",
+			"typed": "oui  non",
+			"screen": "oui. non‸"
+		},
+		{
+			"name": "two spaces in a number are two spaces",
+			"typed": "06 12 34  ",
+			"screen": "06 12 34  ‸"
+		},
+		{
+			"name": "two spaces after a sign are two spaces",
+			"typed": "oui !  ",
+			"screen": "oui !  ‸"
+		},
+		{
+			"name": "spaces alone stay",
+			"typed": "   ",
+			"screen": "   ‸"
+		},
+		{
+			"name": "Backspace gives the two spaces back",
+			"typed": "oui  ",
+			"screen": "oui. ‸",
+			"steps": [["backspace", "oui  ‸"]]
+		},
+		{
+			"name": "two spaces in a search are two spaces",
+			"field": "search",
+			"typed": "oui  non",
+			"screen": "oui  non‸"
+		},
+		{
+			"name": "two spaces stay once the period is turned off",
+			"settings": {
+				"point": false
+			},
+			"typed": "oui  non",
+			"screen": "oui  non‸"
+		},
+		{
+			"name": "the star repeats the letter before it",
+			"typed": "allô, zyq★",
+			"screen": "allô, zyqq‸"
+		},
+		{
+			"name": "the star repeats a letter of two units whole",
+			"before": "𝐀",
+			"typed": "★",
+			"screen": "𝐀𝐀‸"
+		},
+		{
+			"name": "the star repeats no sign",
+			"before": "!",
+			"typed": "★",
+			"screen": "!★‸"
+		},
+		{
+			"name": "the star alone is a star",
+			"typed": "★",
+			"screen": "★‸"
+		},
+		{
+			"name": "of two hotstrings that end at once the longer one wins",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "ab ",
+					"replacement": "short",
+					"is_word": false,
+					"auto_expand": true
+				},
+				{
+					"trigger": "yxab",
+					"replacement": "LONG",
+					"is_word": false,
+					"auto_expand": false
+				}
+			],
+			"before": "yxab",
+			"steps": [["space", "LONG ‸"]]
+		},
+		{
+			"name": "the one written at once is as long with its space",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "ab ",
+					"replacement": "short",
+					"is_word": false,
+					"auto_expand": true
+				},
+				{
+					"trigger": "ab",
+					"replacement": "end",
+					"is_word": false,
+					"auto_expand": false
+				}
+			],
+			"before": "xab",
+			"steps": [["space", "xshort‸"]]
+		},
+		{
+			"name": "as long, the first one wins",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "b ",
+					"replacement": "auto",
+					"is_word": false,
+					"auto_expand": true
+				},
+				{
+					"trigger": "ab",
+					"replacement": "end",
+					"is_word": false,
+					"auto_expand": false
+				}
+			],
+			"before": "ab",
+			"steps": [["space", "aauto‸"]]
+		},
+		{
+			"name": "as long, the more important one wins",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "b ",
+					"replacement": "auto",
+					"is_word": false,
+					"auto_expand": true,
+					"priority": 5
+				},
+				{
+					"trigger": "b",
+					"replacement": "end",
+					"is_word": false,
+					"auto_expand": false
+				}
+			],
+			"before": "ab",
+			"steps": [["space", "aauto‸"]]
+		},
+		{
+			"name": "a period ends it, a longer trigger wins",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "b.",
+					"replacement": "auto",
+					"is_word": false,
+					"auto_expand": true
+				},
+				{
+					"trigger": "bb",
+					"replacement": "end",
+					"is_word": false,
+					"auto_expand": false,
+					"priority": 5
+				}
+			],
+			"before": "abb",
+			"steps": [["space", "aend ‸"]]
+		},
+		{
+			"name": "of the same length the later one may come first",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "b ",
+					"replacement": "auto",
+					"is_word": false,
+					"auto_expand": true
+				},
+				{
+					"trigger": "ab",
+					"replacement": "end",
+					"is_word": false,
+					"auto_expand": false,
+					"priority": 5
+				}
+			],
+			"before": "ab",
+			"steps": [["space", "end ‸"]]
+		},
+		{
+			"name": "a trigger that holds its space is longer",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "ab ",
+					"replacement": "auto",
+					"is_word": false,
+					"auto_expand": true,
+					"priority": 9
+				},
+				{
+					"trigger": "ab ",
+					"replacement": "end",
+					"is_word": false,
+					"auto_expand": false,
+					"priority": 5
+				}
+			],
+			"before": "ab",
+			"steps": [["space", "auto‸"]]
+		},
+		{
+			"name": "with its star it is as long, and more important",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "ab★",
+					"replacement": "now",
+					"is_word": false,
+					"auto_expand": true,
+					"priority": 5
+				},
+				{
+					"trigger": "cab",
+					"replacement": "long",
+					"is_word": false,
+					"auto_expand": false,
+					"priority": 1
+				}
+			],
+			"before": "cab",
+			"steps": [["★", "cnow‸"]]
+		},
+		{
+			"name": "the less important one gives way to the longer",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "ab★",
+					"replacement": "now",
+					"is_word": false,
+					"auto_expand": true,
+					"priority": 5
+				},
+				{
+					"trigger": "cab",
+					"replacement": "important",
+					"is_word": false,
+					"auto_expand": false,
+					"priority": 9
+				}
+			],
+			"before": "cab",
+			"steps": [["★", "important‸"]]
+		},
+		{
+			"name": "the longest wins over the most important",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "b★",
+					"replacement": "now",
+					"is_word": false,
+					"auto_expand": true,
+					"priority": 9
+				},
+				{
+					"trigger": "cab",
+					"replacement": "long",
+					"is_word": false,
+					"auto_expand": false,
+					"priority": 1
+				}
+			],
+			"before": "cab",
+			"steps": [["★", "long‸"]]
+		},
+		{
+			"name": "a trigger in lower case",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "bjx★",
+					"replacement": "bonjour",
+					"is_word": true,
+					"auto_expand": true
+				}
+			],
+			"typed": "bjx★",
+			"screen": "bonjour‸"
+		},
+		{
+			"name": "a trigger with a capital",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "bjx★",
+					"replacement": "bonjour",
+					"is_word": true,
+					"auto_expand": true
+				}
+			],
+			"typed": "Bjx★",
+			"screen": "Bonjour‸"
+		},
+		{
+			"name": "a trigger in capitals",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "bjx★",
+					"replacement": "bonjour",
+					"is_word": true,
+					"auto_expand": true
+				}
+			],
+			"typed": "BJX★",
+			"screen": "BONJOUR‸"
+		},
+		{
+			"name": "a trigger whose case is asked",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "bjx★",
+					"replacement": "bonjour",
+					"is_word": true,
+					"auto_expand": true,
+					"is_case_sensitive": true
+				}
+			],
+			"typed": "Bjx★",
+			"screen": "Bjxx‸"
+		},
+		{
+			"name": "a trigger inside a word",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "bjx★",
+					"replacement": "bonjour",
+					"is_word": true,
+					"auto_expand": true
+				}
+			],
+			"typed": "abjx★",
+			"screen": "abjxx‸"
+		},
+		{
+			"name": "a trigger inside a word where that is allowed",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "bjx★",
+					"replacement": "bonjour",
+					"is_word": false,
+					"auto_expand": true
+				}
+			],
+			"typed": "abjx★",
+			"screen": "abonjour‸"
+		},
+		{
+			"name": "a Greek word is found by either sigma",
+			"settings": {
+				"starSpace": false,
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "λογος",
+					"replacement": "λόγος",
+					"is_word": true,
+					"auto_expand": true
+				}
+			],
+			"typed": "λογος",
+			"screen": "λόγος‸"
+		}
+	]
+}

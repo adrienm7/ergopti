@@ -19,20 +19,6 @@ public class TypingLimitsTest extends Bench {
 		v.shift = 0;
 	}
 
-	/** A key may write several lines: each of them stays. */
-	@Test
-	public void aKeyOfSeveralLines() throws Exception {
-		open();
-		k.value("un\ndeux");
-		eq("un\ndeux");
-		k.value(" ");
-		k.value("\n");
-		eq("un\ndeux \n");
-		field(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS);
-		k.value("a@b.fr\nc");
-		eq("a@b.fr\nc");
-	}
-
 	/** The application in use, then a field of this kind in it. */
 	private void in(String app, int type) throws Exception {
 		k.i.packageName = app;
@@ -58,33 +44,6 @@ public class TypingLimitsTest extends Bench {
 		Assert.assertEquals("bjrr", after("bjr★"));
 		in("org.mail", WORDS);
 		Assert.assertEquals("bonjour ", after("bjr★"));
-	}
-
-	/** After the space of a hotstring: Space keeps it, a sign takes it, Enter leaves none, Backspace takes it first. */
-	@Test
-	public void whatFollowsOurSpace() throws Exception {
-		open();
-		field(WORDS);
-		Assert.assertEquals("bonjour x", after("bjr★ x"));
-		Assert.assertEquals("bonjour.", after("bjr★."));
-		Assert.assertEquals("bonjour :)", after("bjr★:)"));
-		k.f.e.clear();
-		write("bjr★");
-		k.enter();
-		eq("bonjour\n");
-		k.f.e.clear();
-		write("bjr★");
-		k.back();
-		eq("bonjour");
-		k.back();
-		eq("bjr");
-		// The cursor went elsewhere: the space there is the user's own.
-		k.f.e.clear();
-		write("bjr★");
-		select(3, 3);
-		select(8, 8);
-		write(".");
-		eq("bonjour .");
 	}
 
 	/** A name typed after a sign that had ended a word comes back whole. */
@@ -228,57 +187,6 @@ public class TypingLimitsTest extends Bench {
 		Assert.assertEquals("un  deux", after("un  deux"));
 		k.onWindowHidden();
 		Assert.assertEquals("la maison ", after("la maisno "));
-	}
-
-	/** What is refused once stays refused in this field: a word, two words joined, a sign for a letter. */
-	@Test
-	public void whatIsRefusedStays() throws Exception {
-		open();
-		field(WORDS);
-		Assert.assertEquals("la maison ", after("la maisno "));
-		k.back();
-		eq("la maisno ");
-		Assert.assertEquals("la maisno ", after("la maisno "));
-		Assert.assertEquals("oui, maintenant ", after("oui, maint enant "));
-		k.back();
-		eq("oui, maint enant ");
-		Assert.assertEquals("oui, maint enant ", after("oui, maint enant "));
-	}
-
-	/** Two spaces are a period, but after a number in groups, after a sign, and in a search. */
-	@Test
-	public void twoSpacesAreAPeriod() throws Exception {
-		open();
-		field(WORDS);
-		Assert.assertEquals("oui. non", after("oui  non"));
-		Assert.assertEquals("06 12 34  ", after("06 12 34  "));
-		Assert.assertEquals("oui !  ", after("oui !  ").replace('\u202f', ' ').replace('\u00a0', ' '));
-		Assert.assertEquals("   ", after("   "));
-		k.f.e.clear();
-		write("oui  ");
-		k.back();
-		eq("oui  ");
-		prefs("point", false);
-		Assert.assertEquals("oui  non", after("oui  non"));
-	}
-
-	/** The star repeats the letter before it, whole; it repeats nothing else. */
-	@Test
-	public void theStarRepeatsALetter() throws Exception {
-		open();
-		field(WORDS);
-		Assert.assertEquals("allô, zyqq", after("allô, zyq★"));
-		Assert.assertEquals("\ud835\udc00\ud835\udc00", after2("\ud835\udc00", "★"));
-		Assert.assertEquals("!★", after2("!", "★"));
-		Assert.assertEquals("★", after("★"));
-	}
-
-	private String after2(String there, String typed) {
-		k.f.e.clear();
-		k.f.e.append(there);
-		select(there.length(), there.length());
-		write(typed);
-		return k.f.e.toString();
 	}
 
 	/** Ctrl waits for its key; without a field, it goes on waiting for nothing. */

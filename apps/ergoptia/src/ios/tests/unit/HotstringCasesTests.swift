@@ -26,21 +26,6 @@ final class HotstringCasesTests: XCTestCase {
 		XCTAssertNil(hotstrings.match("σα", "σ"), "the last sigma is another letter for the case")
 	}
 
-	/// The longer one wins, then the more important one.
-	func testTwoThatEndTogether() {
-		hotstrings.add("ab★", "now", .immediate, priority: 5)
-		hotstrings.add("cab", "long", [], priority: 1)
-		XCTAssertEqual(hotstrings.match("cab", "★")?.insert, "now", "with its star it is as long, and more important")
-		let other = Hotstrings()
-		other.add("ab★", "now", .immediate, priority: 5)
-		other.add("cab", "important", [], priority: 9)
-		XCTAssertEqual(other.match("cab", "★")?.insert, "important")
-		let longest = Hotstrings()
-		longest.add("b★", "now", .immediate, priority: 9)
-		longest.add("cab", "long", [], priority: 1)
-		XCTAssertEqual(longest.match("cab", "★")?.insert, "long")
-	}
-
 	/// What is offered while the trigger is typed has the case it would be written in.
 	func testTheCaseOfABeginning() throws {
 		func output(_ flags: Hotstrings.Flags, _ typed: String) throws -> String? {

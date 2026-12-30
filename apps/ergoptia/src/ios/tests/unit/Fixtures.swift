@@ -32,12 +32,12 @@ enum Fixtures {
 
 	/// A keyboard with its own settings, a few of them changed.
 	static func model(
-		_ field: Field, _ words: WordService?, pause: Pause = NoPause(), _ change: (inout Settings) -> Void = { _ in }
+		_ field: Field, _ words: WordService?, hotstrings own: Hotstrings? = nil, pause: Pause = NoPause(), _ change: (inout Settings) -> Void = { _ in }
 	) throws -> KeyboardModel {
 		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
 		change(&settings)
 		let typist = Typist(
-			layout: try layout(settings.layout), hotstrings: try hotstrings(["french_magickey"]), spaces: try spaces(),
+			layout: try layout(settings.layout), hotstrings: try own ?? hotstrings(["french_magickey"]), spaces: try spaces(),
 			words: words, target: field)
 		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
 		return KeyboardModel(

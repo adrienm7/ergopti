@@ -206,21 +206,6 @@ public class TextRulesLimitsTest {
 		return e == null ? null : before.substring(0, before.length() - e.remove) + e.insert;
 	}
 
-	/** Two hotstrings end at once: the longer one, then the one that comes first. */
-	@Test
-	public void whichHotstringOfTwo() {
-		int auto = Hotstrings.AUTO | Hotstrings.FOLD,
-			end = Hotstrings.FOLD;
-		Assert.assertEquals("LONG ", typed(hot("ab ", "short", auto, 0, "yxab", "LONG", end, 0), "yxab", " "));
-		Assert.assertEquals("xshort", typed(hot("ab ", "short", auto, 0, "ab", "end", end, 0), "xab", " "));
-		Assert.assertEquals("aauto", typed(hot("b ", "auto", auto, 0, "ab", "end", end, 0), "ab", " "));
-		Assert.assertEquals("aauto", typed(hot("b ", "auto", auto, 5, "b", "end", end, 0), "ab", " "));
-		Assert.assertEquals("aend ", typed(hot("b.", "auto", auto, 0, "bb", "end", end, 5), "abb", " "));
-		// The same length, the later one asked to come first.
-		Assert.assertEquals("end ", typed(hot("b ", "auto", auto, 0, "ab", "end", end, 5), "ab", " "));
-		Assert.assertEquals("auto", typed(hot("ab ", "auto", auto, 9, "ab ", "end", end, 5), "ab", " "));
-	}
-
 	@Test
 	public void aHotstringWithoutATrigger() {
 		Hotstrings h = hot("", "never", Hotstrings.FOLD, 0, "ab", "yes", Hotstrings.FOLD, 0);
