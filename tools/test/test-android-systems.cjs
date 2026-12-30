@@ -14,6 +14,8 @@
  *    arrow and its globe in the keyboard's own window and announces them as a
  *    caption bar, so the last row lay under them and no test could see it.
  * 2. The emulator ran on Android 14 alone.
+ * 3. The phones install no package. A script of theirs came to load one through the
+ *    build of the app, and stopped on every system before it did anything.
  * ==============================================================================
  */
 
@@ -22,6 +24,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 
@@ -271,6 +274,42 @@ function checkSystems() {
 		assert.ok(commands.includes(script), script);
 }
 
+/** Loads one script as a phone does: whatever is found in a folder of packages is as absent. */
+const LOAD_WITHOUT_PACKAGES = `
+	const Module = require('node:module');
+	const { sep } = require('node:path');
+	const find = Module._resolveFilename;
+	Module._resolveFilename = (name, ...rest) => {
+		const file = find(name, ...rest);
+		if (file.includes(sep + 'node_modules' + sep)) throw new Error('a phone has no package ' + name);
+		return file;
+	};
+	require(process.argv[1]);
+`;
+const loadWithoutPackages = (file) =>
+	spawnSync(process.execPath, ['-e', LOAD_WITHOUT_PACKAGES, file], { encoding: 'utf8' });
+
+/** Every script of a job that installs no package loads without any. */
+function checkWithoutPackages() {
+	const refused = loadWithoutPackages(require.resolve('yaml'));
+	assert.match(refused.stderr, /a phone has no package/, 'a package is out of reach');
+	const { jobs } = yaml('github.workflows', 'android-emulator.yml');
+	const bare = Object.values(jobs)
+		.map(({ steps }) => steps.map(({ run }) => run ?? '').join('\n'))
+		.filter((commands) => !/^\s*npm ci\b/m.test(commands));
+	assert.ok(bare.length > 0, 'the phones install no package');
+	const scripts = bare.flatMap((commands) =>
+		[...commands.matchAll(/\bnode (\S+\.[cm]js)\b/g)].map(([, script]) => script)
+	);
+	assert.ok(scripts.length > 0, 'the phones run scripts');
+	for (const script of scripts) {
+		const [file, ...others] = fs.globSync(script, { cwd: repoPaths.REPO_ROOT });
+		assert.ok(file && others.length === 0, `${script}: one file was expected`);
+		const { status, stderr } = loadWithoutPackages(path.join(repoPaths.REPO_ROOT, file));
+		assert.equal(status, 0, `${file} does not load on a phone:\n${stderr}`);
+	}
+}
+
 /** What Android prints of its frames, its memory and its processes is read as it means. */
 function checkMeasures() {
 	const said = [
@@ -394,6 +433,9 @@ checkWorse();
 checkCounted();
 checkNumbers();
 checkSystems();
+checkWithoutPackages();
 checkMeasures();
 checkBundleUpload();
-console.log('Android systems: the bar, the crashes, the bundle and the systems tried OK');
+console.log(
+	'Android systems: the bar, the crashes, the bundle, the systems tried and what the phones load OK'
+);

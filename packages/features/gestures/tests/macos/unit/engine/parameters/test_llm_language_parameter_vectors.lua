@@ -61,44 +61,22 @@ helpers.describe("llm_language parameter: native prompt, language list and refus
 	--- @param scenario function
 	local function with_interface(ui_locale, scenario)
 		local i18n = package.loaded["core.i18n.engine.i18n"]
-		local saved_get, saved_format, saved_locale = i18n.get, i18n.format, i18n.get_locale
+		local saved_get, saved_locale = i18n.get, i18n.get_locale
 		i18n.get_locale = function() return ui_locale end
 		i18n.get = function(key)
 			if key == "dialog.gestures.param_llm_language" then return "Languages:\n{1}" end
 			return saved_get(key)
 		end
-		i18n.format = function(key, ...)
-			if key == "llm.translate.ui_language" then return "Menu language (" .. tostring((...)) .. ")" end
-			return saved_format(key, ...)
-		end
 		local ok, err = pcall(scenario)
-		i18n.get, i18n.format, i18n.get_locale = saved_get, saved_format, saved_locale
+		i18n.get, i18n.get_locale = saved_get, saved_locale
 		if not ok then error(err, 0) end
 	end
 
-	helpers.it("lists the interface language first, then every shipped locale in menu order", function()
-		local names = read_json("core/i18n/data/locale_names.json")
-		local order = read_json("core/i18n/data/locale_order.json").order
+	helpers.it("states the declared byte limit in the native prompt", function()
 		with_interface("fr", function()
-			local choices = require("ai.engine.prediction.selection_translation").choices()
-			helpers.assert_eq(#choices, 22, "the interface language and the 21 shipped locales")
-			helpers.assert_eq(#choices, 1 + #order)
-			helpers.assert_eq(choices[1].value, "ui", "the interface language comes first")
-			helpers.assert_eq(choices[1].label, "Menu language (Français)", "named natively")
-			for index, code in ipairs(order) do
-				helpers.assert_eq(choices[index + 1].value, code, "language menu order")
-				helpers.assert_eq(choices[index + 1].label, names.locales[code].flag .. " " .. names.locales[code].name)
-			end
-
 			local prompt = Actions.parameter_prompt(ACTION)
 			helpers.assert_eq(prompt, "Languages:\n" .. tostring(read_json("ai/data/translate.json").max_language_bytes),
 				"the InputBox substitutes the declared byte limit instead of a locale catalogue")
-		end)
-	end)
-
-	helpers.it("names the current interface language", function()
-		with_interface("ja", function()
-			helpers.assert_eq(require("ai.engine.prediction.selection_translation").choices()[1].label, "Menu language (日本語)")
 		end)
 	end)
 

@@ -953,6 +953,12 @@
 			"not_testable": "An intermittent AutoHotkey crash seen once in seven reloads; only a day of real reloads can show it again."
 		},
 		{
+			"id": "start_under_typing",
+			"title": "A key struck while the driver starts",
+			"checks": [],
+			"not_testable": "It takes a thousand reloads under injected keys and the Windows event log, not a field run step."
+		},
+		{
 			"id": "release_quiet_pc",
 			"title": "Release gates on a quiet PC",
 			"checks": [],

@@ -7,9 +7,8 @@
 --- suite and the AutoHotkey port replay too: the binding values through the
 --- gesture validator, the target language each resolves to, the prompt, the
 --- user turn and the answer reading. Then pins what the binding editors receive
---- for the llm_language kind: the native prompt listing the languages, its
---- refusal, and the picker page's payload (the choices, "ui" first, and the
---- label).
+--- for the llm_language kind: the native prompt and its byte limit, its refusal,
+--- and the picker page's payload.
 ---
 --- ROOT CAUSE ENCODED:
 --- validate_action_parameter raises on a kind it does not know, so a
@@ -77,44 +76,18 @@ helpers.describe("llm_language parameter replays the shared translate corpus", f
 		end)
 	end
 
-	helpers.it("refuses duplicated or missing locales in the translation choices", function()
-		local config_text = json.encode(config)
-		local names_text = json.encode(names)
-		local order = read_json("core/i18n/data/locale_order.json")
-		order.order[2] = order.order[1]
-		local duplicate, duplicate_reason = Translation.parse(config_text, names_text, json.encode(order))
-		helpers.assert_nil(duplicate, "a duplicated choice must not hide another language")
-		helpers.assert_true(type(duplicate_reason) == "string")
-		order = read_json("core/i18n/data/locale_order.json")
-		table.remove(order.order)
-		local missing, missing_reason = Translation.parse(config_text, names_text, json.encode(order))
-		helpers.assert_nil(missing, "a language absent from the display order must be refused")
-		helpers.assert_true(type(missing_reason) == "string")
-	end)
-
 	helpers.it("the driver's reader accepts the shipped files and refuses a broken one", function()
 		local data = Translation.data()
-		helpers.assert_true(data ~= nil, "translate.json and the locale files load")
+		helpers.assert_true(data ~= nil, "translate.json and the locale names load")
 		helpers.assert_eq(data.config.max_tokens, config.max_tokens)
-		helpers.assert_eq(Translation.parse('{"tag":"TRANSLATION:"}', "{}", "{}"), nil,
+		helpers.assert_eq(Translation.parse('{"tag":"TRANSLATION:"}', "{}"), nil,
 			"an incomplete file is refused, never half used")
 	end)
 end)
 
 helpers.describe("llm_language parameter: what the binding editors show", function()
-	local names = read_json("core/i18n/data/locale_names.json")
-	local order = read_json("core/i18n/data/locale_order.json")
 	local config = read_json("ai/data/translate.json")
 	local i18n = require("core.i18n.engine.i18n")
-
-	--- The label of the interface-language choice for the current locale.
-	--- @return string
-	local function ui_label()
-		local template = i18n.get("llm.translate.ui_language")
-		local name = names.locales[i18n.get_locale()].name
-		local at = assert(template:find("{1}", 1, true), "the label names the interface language")
-		return template:sub(1, at - 1) .. name .. template:sub(at + 3)
-	end
 
 	helpers.it("the native input prompt states the shared free-language byte limit", function()
 		local prompt = Gestures.get_action_parameter_prompt(ACTION)
@@ -128,17 +101,6 @@ helpers.describe("llm_language parameter: what the binding editors show", functi
 	helpers.it("the refusal is the kind's own", function()
 		helpers.assert_eq(Gestures.get_action_parameter_error(ACTION),
 			i18n.get("dialog.gestures.param_err_llm_language"))
-	end)
-
-	helpers.it("lists the languages, \"ui\" first, then every shipped locale in menu order", function()
-		local choices = require("ai.engine.prediction.translation").choices()
-		helpers.assert_eq(#choices, 22, "the interface language and the 21 shipped locales")
-		helpers.assert_eq(#choices, 1 + #order.order)
-		helpers.assert_eq(choices[1].value, "ui")
-		helpers.assert_eq(choices[1].label, ui_label())
-		for index, code in ipairs(order.order) do
-			helpers.assert_eq(choices[index + 1].value, code)
-		end
 	end)
 
 	helpers.it("the picker gets the kind and its value, and no text its page does not read", function()

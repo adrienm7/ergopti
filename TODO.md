@@ -104,12 +104,6 @@ ideas only, never code or data. What only a phone in the hand can tell is in
 Theme 2. Faults first; each starts with a test that fails. The theme also owns `phone_parity.toml`,
 in the shared settings: its rows go in a last commit, on whichever side of the rename that falls.
 
-- [ ] **A page made anew by a turn of the screen hides the keyboard** on Android 14 to 16 until its field is touched
-      (`34-remade` of `type-on-systems.cjs`; three buttons above all, 5 or 6 times of 8 with gestures against 8 of 8
-      for Google's). It was 8 of 8 on `keyboard-more-4`: look for a question to the page, or slow work, added to the
-      opening (`Clavier.onStartInputView`, `turning`, `turned`). Untested idea: wait until the turned keyboard is
-      shown before the first look in `measure()`. The repairs of `829c8b058d`, `b54be18b2b` and `f8d810f883` were not
-      enough.
 - [ ] **One default for each setting:** `Reglages` reads `captures` as on in one place and off in another, and `last`
       has two defaults; declare both in `pages.json`. Then, once `shared-core-study` is on `dev`, move every read that
       copies a default through a Java constant to `Shared.Defaults` (Clavier, HomeKeys, Physical, Reglages, Roles,
@@ -432,10 +426,6 @@ Each names the default kept meanwhile; an answer moves into the item or into
       these hotkeys from the script (sure, but it changes every tap-hold file); report it to AutoHotkey and pin the
       repaired version; or let the previous driver start a dead successor again (prepared reload only; the first boot,
       hit on 2026-12-29, stays exposed). Meanwhile: nothing, and the measure on the PC is in TODO-local.md.
-- [ ] **112. Terminal output on Windows: connect it or remove it.** Nothing in the driver calls
-      `terminal_output_custody.ahk`, `terminal_output_preview.ahk` or `terminal_output_sendinput.ahk`; only their
-      tests do. The one SendInput call kept on 2026-12-24 was kept because it types an accepted prediction in a
-      terminal, which it does not do. Kept meanwhile, with their tests.
 - [ ] **113. An apostrophe after a pause and a Backspace stays straight,** on the three systems: type `l`, pause, `a`,
       Backspace, then `'`. The text from before the pause is forgotten. Kept meanwhile.
 - [ ] **114. Owned macOS runtime build:** `remap_runtime_build.py --export-owned` and `--source-controls` always

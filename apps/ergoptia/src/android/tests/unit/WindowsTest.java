@@ -33,7 +33,7 @@ public class WindowsTest extends Options {
 		a.list();
 		settle(a);
 		android.app.AlertDialog d = dialog();
-		Chooser c = chooser(d.getWindow().getDecorView());
+		Chooser c = first(d.getWindow().getDecorView(), Chooser.class);
 		EditText search = KeptTest.edit(c);
 		search.setText("bépo");
 		settle(a);
@@ -49,11 +49,12 @@ public class WindowsTest extends Options {
 		Assert.assertEquals(wanted.id, p.getString("layout", ""));
 	}
 
-	private static Chooser chooser(View w) {
-		if (w instanceof Chooser) return (Chooser) w;
+	/** The first view of a kind in a window, null when it has none. */
+	private static <T extends View> T first(View w, Class<T> kind) {
+		if (kind.isInstance(w)) return kind.cast(w);
 		if (w instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) w).getChildCount(); i++) {
-			Chooser c = chooser(((ViewGroup) w).getChildAt(i));
-			if (c != null) return c;
+			T f = first(((ViewGroup) w).getChildAt(i), kind);
+			if (f != null) return f;
 		}
 		return null;
 	}
@@ -102,6 +103,59 @@ public class WindowsTest extends Options {
 		fill("Seule", "never");
 		answer(NO);
 		Assert.assertEquals("s", ((Layout) g("layout")).at("KeyJ", 0));
+	}
+
+	/** Lifts a finger over the picture of the keyboard, at a place of it. */
+	private static void lift(View picture, float x, float y) {
+		long t = android.os.SystemClock.uptimeMillis();
+		for (int action : new int[] { MotionEvent.ACTION_DOWN, MotionEvent.ACTION_UP }) {
+			MotionEvent e = MotionEvent.obtain(t, t, action, x, y, 0);
+			Assert.assertTrue("the picture keeps the touch", picture.dispatchTouchEvent(e));
+			e.recycle();
+		}
+	}
+
+	/** A letter of the picture opens the window of its key, by touch and by a screen reader; its bar opens the layouts. */
+	@Test
+	public void touchedPicture() throws Exception {
+		open(1170);
+		quiet();
+		a = page();
+		KeyboardView picture = first(a.getWindow().getDecorView(), KeyboardView.class);
+		picture.measure(
+			View.MeasureSpec.makeMeasureSpec(1170, View.MeasureSpec.EXACTLY),
+			View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+		);
+		picture.layout(0, 0, picture.getMeasuredWidth(), picture.getMeasuredHeight());
+		android.view.accessibility.AccessibilityNodeProvider nodes = picture.getAccessibilityNodeProvider();
+		int letter = -1,
+			keys = nodes.createAccessibilityNodeInfo(View.NO_ID).getChildCount();
+		android.graphics.Rect place = new android.graphics.Rect();
+		for (int i = 0; i < keys; i++) {
+			android.view.accessibility.AccessibilityNodeInfo n = nodes.createAccessibilityNodeInfo(i);
+			if (!"s".contentEquals("" + n.getContentDescription())) continue;
+			letter = i;
+			n.getBoundsInParent(place);
+		}
+		Assert.assertTrue("the picture tells its letter", letter >= 0);
+
+		lift(picture, place.exactCenterX(), place.exactCenterY());
+		settle(a);
+		fill("Seule", "ñ");
+		answer(YES);
+		Assert.assertEquals("ñ", ((Layout) g("layout")).at("KeyJ", 0));
+
+		Shadows.shadowOf(
+			(android.view.accessibility.AccessibilityManager) a.getSystemService(Context.ACCESSIBILITY_SERVICE)
+		).setEnabled(true);
+		nodes.performAction(letter, android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK, null);
+		settle(a);
+		answer(OTHER);
+		Assert.assertEquals("s", ((Layout) g("layout")).at("KeyJ", 0));
+
+		lift(picture, picture.getWidth() / 2f, 1);
+		settle(a);
+		Assert.assertNotNull("the bar opens the layouts", first(dialog().getWindow().getDecorView(), Chooser.class));
 	}
 
 	/** A hotstring of the user's own is added, used, changed and removed. */

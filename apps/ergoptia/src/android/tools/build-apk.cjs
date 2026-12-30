@@ -29,17 +29,15 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { spawnSync } = require('node:child_process');
 const repoPaths = require('#paths');
 const { manifest, name: productName } = require('#products');
 const { stageOf } = require(repoPaths.abs('tools.lib', 'platform-stages.cjs'));
 const libraries = require('./libraries.cjs');
 const { sharedClass } = require('./make-data.cjs');
 const systemLayouts = require('./make-system-layouts.cjs');
+const { ANDROID, OUT, run } = require('./run-tool.cjs');
 const wordFiles = require('./word-files.cjs');
 
-const ANDROID = repoPaths.abs('ergoptia.android');
-const OUT = path.join(ANDROID, 'out');
 const SOURCES = path.join('src', 'keyboard');
 /** The engines of the packages: the words and the tap-hold keys, each with its generated part. */
 const ENGINES = ['dictionary.package', 'tap_hold.package'].flatMap((id) =>
@@ -67,24 +65,6 @@ const ICON = { size: 108, star: 0.118, segments: 0.4 };
 function required(name, what) {
 	if (!process.env[name]) throw new Error(`${name} is missing: ${what}`);
 	return process.env[name];
-}
-
-/** The absolute path of a tool found on PATH, or given with its path. */
-function tool(name) {
-	if (path.isAbsolute(name)) return name;
-	const found = (process.env.PATH || '')
-		.split(path.delimiter)
-		.map((folder) => path.join(folder, name))
-		.find((file) => fs.existsSync(file));
-	if (!found) throw new Error(`${name} is not installed`);
-	return found;
-}
-
-/** Runs a tool and stops the build when it fails. */
-function run(name, args, cwd = ANDROID) {
-	const result = spawnSync(tool(name), args, { cwd, stdio: 'inherit' });
-	if (result.error) throw result.error;
-	if (result.status !== 0) throw new Error(`${name} failed (${result.status ?? result.signal})`);
 }
 
 /**
@@ -256,6 +236,6 @@ function main() {
 if (require.main === module) libraries.runTool(main);
 
 module.exports = Object.freeze({
-	...{ APK, OUT, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME },
-	...{ releaseKey, run, testKey }
+	...{ APK, UBUNTU_SDK, TEST_APK, VERSION, VERSION_NAME },
+	...{ releaseKey, testKey }
 });

@@ -934,8 +934,6 @@ global _LLM_Menu_Loaded := false
 ; Definitions-only chord translation and hotkey identities; registers no hotkey.
 #Include ../ai/ui/menu/hotkey_identity.ahk
 #Include ../ai/adapters/nav_event_owner.ahk
-#Include ../core/ui/adapters/terminal_output_preview.ahk
-#Include ../core/ui/adapters/terminal_output_custody.ahk
 #Include ../ai/adapters/automation.ahk
 #Include ../ai/ui/menu/tab_accept.ahk
 ; Definitions-only boot restore helper. LLM_Menu_Init is never invoked by the
@@ -2568,8 +2566,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/webview/page_hosting/test_runtime_availability_reasons.ahk
 #Include unit/core/ui/windows/editor_settings/test_setting_commits.ahk
 #Include unit/core/ui/windows/editor_settings/test_capture_protection.ahk
-#Include unit/core/ui/windows/terminal_output/test_attempt_and_packet_refusals.ahk
-#Include unit/core/ui/windows/terminal_output/test_route_and_record_refusals.ahk
 #Include unit/core/ui/windows/test_caret_geometry_boundaries.ahk
 #Include unit/core/ui/windows/steps/test_caret_geometry_ties.ahk
 #Include unit/core/ui/windows/test_layered_window_renderer.ahk
@@ -2702,8 +2698,6 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/pages/test_page_look_steps.ahk
 #Include unit/core/ui/pages/test_shared_bubble_life_steps.ahk
 #Include unit/core/ui/pages/test_shared_bubble_steps.ahk
-#Include unit/core/ui/pages/test_terminal_preview_steps.ahk
-#Include unit/core/ui/pages/test_terminal_preview_zeroed.ahk
 #Include unit/core/ui/tooltip/test_bubble_alone_steps.ahk
 #Include unit/core/ui/tooltip/test_bubble_edges_steps.ahk
 #Include unit/core/ui/tooltip/test_prediction_lines_steps.ahk
@@ -2724,15 +2718,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/ui/windows/steps/test_small_windows_steps.ahk
 #Include unit/core/ui/windows/steps/test_spotlight_steps.ahk
 #Include unit/core/ui/windows/steps/test_window_factory_edges.ahk
-#Include unit/core/ui/windows/terminal_output/test_terminal_custody_steps.ahk
-#Include unit/core/ui/windows/terminal_output/test_terminal_sender_steps.ahk
 #Include unit/core/ui/windows/steps/test_adapter_edges_steps.ahk
-#Include unit/core/ui/windows/terminal_output/test_preview_identity.ahk
-#Include unit/core/ui/windows/terminal_output/test_sender_doubles_steps.ahk
-#Include unit/core/ui/windows/terminal_output/test_terminal_doubles_steps.ahk
-#Include unit/core/ui/windows/terminal_output/test_terminal_native_steps.ahk
-#Include unit/core/ui/windows/terminal_output/test_terminal_text_failures.ahk
-#Include unit/core/ui/windows/terminal_output/test_terminal_measures.ahk
 #Include unit/core/ui/windows/steps/test_adapter_ports.ahk
 #Include unit/core/ui/windows/steps/test_layered_window_receipts.ahk
 #Include unit/core/ui/windows/steps/test_new_frame_pixels.ahk
