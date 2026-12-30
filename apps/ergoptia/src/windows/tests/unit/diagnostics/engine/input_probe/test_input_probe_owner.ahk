@@ -196,6 +196,28 @@ _IPO_HookCounters() {
 }
 Test("input probe owner: the test hook counts only the probe key going down", _IPO_HookCounters)
 
+; An injection whose window loses the focus at its Nth look; the hotkey fired that often.
+_IPO_InjectLost(Nth, Fired := 2) {
+	Looks := []
+	Sent(*) {
+		global _InputProbeHookSeen += 1, _InputProbeHookFired += Fired
+	}
+	Result := _LXO_With(TextSender_SendBatch, Sent, () => _LXO_With(_IP_TargetAdmission,
+		(*) => (Looks.Push(1), Looks.Length == Nth ? "foreground" : ""), () => _IP_HookInject(_IPO_Target(), "Input")))
+	return Result["seen"] . ":" . Result["fired"] . ":" . Result["reason"]
+}
+_IPO_InjectCounts() {
+	global _InputProbeHookSeen, _InputProbeHookFired
+	Saved := [_InputProbeHookSeen, _InputProbeHookFired]
+	try {
+		AssertEqual("0:0:foreground", _IPO_InjectLost(2), "before the key")
+		AssertEqual("1:0:foreground", _IPO_InjectLost(3, 0), "while the hotkey is waited for")
+		AssertEqual("1:2:foreground", _IPO_InjectLost(3), "once it fired")
+		AssertEqual("1:2:foreground", _IPO_InjectLost(4), "while a late one was waited for")
+	} finally _InputProbeHookSeen := Saved[1], _InputProbeHookFired := Saved[2]
+}
+Test("input probe owner: a lost focus still tells what each side counted", _IPO_InjectCounts)
+
 _IPO_FunnelRestores() {
 	global _AHK_SendBatch
 	Saved := _AHK_SendBatch, Critically := A_IsCritical

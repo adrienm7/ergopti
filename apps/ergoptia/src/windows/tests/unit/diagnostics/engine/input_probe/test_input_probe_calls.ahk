@@ -459,6 +459,7 @@ Test("input probe calls: a held key refuses both checks (input-probe-calls)", _I
 global _IPC_SETTLING := "
 (LTrim
 	send_compare scenario=paste mode=Input n=1 exact=0 lost=33 interleaved=0 garbled=0 timeout=1 return_med_us=10000 settle_med_us=0 settle_p95_us=0 settle_max_us=0
+	sleep -1
 	send_compare scenario=paste mode=Input n=1 exact=1 lost=0 interleaved=0 garbled=0 timeout=0 return_med_us=0 settle_med_us=0 settle_p95_us=0 settle_max_us=0
 )"
 Test("input probe calls: a burst that never lands and one that lands at once (input-probe-calls)", _IPC_Expect.Bind("settling", _IPC_SETTLING))

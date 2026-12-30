@@ -314,7 +314,14 @@ Keys() {
 Settling() {
 	global Lands := false, Tick := 10
 	Narrow()
+	Fresh()
 	Out(InputProbe_RowRecord(One()["rows"][1]))
+	Waits := Map()
+	for Act in Acts
+		if InStr(Act, "sleep ")
+			Waits[Act] := true
+	for Wait in Waits
+		Out(Wait)
 	Fresh()
 	Lands := true, Tick := 0
 	Out(InputProbe_RowRecord(One()["rows"][1]))
