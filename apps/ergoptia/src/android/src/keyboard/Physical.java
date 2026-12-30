@@ -48,6 +48,8 @@ final class Physical implements Host, HomeRow.Host {
 	}
 
 	private final Map<String, To> given = new HashMap<String, To>();
+	/** The letter each key was sent as for a shortcut that follows the layout, null for its own event. */
+	private final Map<String, int[]> sent = new HashMap<String, int[]>();
 	/** The modifiers the application believes down. */
 	private final Set<String> down = new HashSet<String>();
 	/** The modifiers Android tells of and no key gave: those of its sticky keys, or held since before the field. */
@@ -153,7 +155,7 @@ final class Physical implements Host, HomeRow.Host {
 	boolean key(Event.Type edge, KeyEvent e) {
 		String name = Places.name(e.getScanCode());
 		if (name == null) return false;
-		if (edge == Event.Type.UP && engine == null) return given.remove(name) == To.HERE;
+		if (edge == Event.Type.UP && engine == null) return released(name);
 		use(e);
 		k.lay();
 		told(name, e);
@@ -242,13 +244,18 @@ final class Physical implements Host, HomeRow.Host {
 		return state;
 	}
 
+	/** A key goes up as it went down; false when the application heard of it from Android. */
+	private boolean released(String name) {
+		To to = given.remove(name);
+		if (to == To.SENT) send(KeyEvent.ACTION_UP, name, 0);
+		return to == To.SENT || to == To.HERE;
+	}
+
 	/** The engine changed nothing: the key writes, or is left to the application. */
 	private boolean own(String name, Event.Type edge, int repeats) {
 		if (edge == Event.Type.UP) {
-			To to = given.remove(name);
 			down.remove(name);
-			if (to == To.SENT) send(KeyEvent.ACTION_UP, name, 0);
-			return to == To.SENT || to == To.HERE;
+			return released(name);
 		}
 		if (struck(name, edge)) return true;
 		boolean whole = state() == system && letter(name) == null;
@@ -297,9 +304,11 @@ final class Physical implements Host, HomeRow.Host {
 			down.add(name);
 			return false;
 		}
-		boolean done = here(name, edge == Event.Type.REPEAT);
-		if (done) given.put(name, To.HERE);
-		return done;
+		if (!here(name, edge == Event.Type.REPEAT)) return false;
+		To before = given.put(name, To.HERE);
+		// Held since a shortcut whose modifier is up, it writes from now on: for the application its key goes up.
+		if (before == To.SENT || before == To.ANDROID) send(KeyEvent.ACTION_UP, name, 0);
+		return true;
 	}
 
 	/** Whether the modifiers held make a shortcut of the application, not a level of the layout. */
@@ -355,7 +364,10 @@ final class Physical implements Host, HomeRow.Host {
 
 	/** A key event of ours: the letter a shortcut follows, else what the keyboard gave there. */
 	private void send(int action, String name, int repeat) {
-		int[] letter = letter(name);
+		// Released after its Ctrl, a key is still the one the application saw go down.
+		int[] letter = sent.containsKey(name) ? sent.get(name) : letter(name);
+		if (action == KeyEvent.ACTION_DOWN) sent.put(name, letter);
+		else sent.remove(name);
 		KeyEvent e = seen.get(name);
 		int key = letter != null ? letter[0] : e != null ? e.getKeyCode() : Places.sent(name),
 			scan = letter != null || e == null ? 0 : e.getScanCode();
