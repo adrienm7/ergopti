@@ -90,6 +90,7 @@ const train = (expose = []) =>
 	load(SCRIPT, {
 		files: { [SOURCE]: letters() },
 		argv: [SOURCE],
+		main: true,
 		modules: { 'node:crypto': accepted },
 		expose
 	});
@@ -182,7 +183,7 @@ test('each slope is how much the loss changes with its weight', () => {
 test('another file than the reviewed one is refused by its sum', () => {
 	const text = letters();
 	const sum = crypto.createHash('sha256').update(text).digest('hex');
-	assert.throws(() => load(SCRIPT, { files: { [SOURCE]: text }, argv: [SOURCE] }), {
+	assert.throws(() => load(SCRIPT, { files: { [SOURCE]: text }, argv: [SOURCE], main: true }), {
 		message: `${SOURCE}: another file, its SHA-256 is ${sum}`
 	});
 });

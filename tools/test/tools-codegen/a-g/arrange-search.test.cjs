@@ -22,7 +22,7 @@ const test = require('node:test');
 
 const repoPaths = require('#paths');
 const part = (name) => require(repoPaths.abs('tools.codegen', 'touch-keyboard', `${name}.cjs`));
-const { arrange, score } = part('arrange');
+const { arrange: search, score } = part('arrange');
 const { DIRECTIONS } = part('thumb-model');
 
 const slot = (key, x, more = {}) => ({
@@ -37,6 +37,12 @@ const slot = (key, x, more = {}) => ({
 });
 const spaceBar = (left = false) => slot(-1, 20, { y: 15, left });
 const side = (name) => DIRECTIONS.indexOf(name);
+
+/** The places the search finds, and the mean time of a character there. */
+function arrange(problem) {
+	const { places } = search(problem);
+	return { places, time: score(problem.trigrams, (c) => places.get(c), problem.spaces) };
+}
 
 /** Every way to give each character a slot of its own. */
 function* arrangements(characters, slots) {
@@ -95,7 +101,7 @@ test('two thumbs get the fastest board of all, each with its own space', () => {
 		trigrams: WRITTEN,
 		characters: ['a', 'b', 'c', 'd']
 	};
-	const { time } = arrange(problem, 7);
+	const { time } = arrange(problem);
 	assert.ok(Math.abs(time - fastest(problem)) < 1e-6, `${time} instead of ${fastest(problem)}`);
 });
 
@@ -135,16 +141,17 @@ test('a frequent letter has no slide around it, even when its neighbor would be 
 
 test('no key takes more slides than it may', () => {
 	// None is frequent enough to stand alone: one text of a hundred is made of them.
-	const rare = ['b', 'c', 'd', 'e'];
+	const rare = ['b', 'c', 'd', 'e', 'f'];
 	const problem = {
 		slots: slidesOf(['n', 'e', 's', 'w'], 120),
 		spaces: [spaceBar()],
-		trigrams: [['   ', 0.99], ...['bcd', 'cde', 'deb', 'ebc'].map((text) => [text, 0.0025])],
+		trigrams: [['   ', 0.99], ...['bcd', 'cde', 'def', 'efb', 'fbc'].map((text) => [text, 0.002])],
 		characters: rare
 	};
-	const free = arrange(problem).places;
-	assert.ok(onSlides(free).length > 1, 'the far keys are worth sliding instead');
-	const held = arrange({ ...problem, most: 1 });
-	assert.equal(onSlides(held.places).length, 1);
-	assert.deepEqual(arrange({ ...problem, most: 1 }), held, 'the same data give the same board');
+	const held = arrange(problem);
+	assert.equal(onSlides(held.places).length, 3);
+	// The rule is what sends the last letter far: the model alone would slide for it too.
+	const crowded = new Map(rare.map((c, i) => [c, problem.slots[i]]));
+	assert.ok(score(problem.trigrams, (c) => crowded.get(c), problem.spaces) < held.time);
+	assert.deepEqual(arrange(problem), held, 'the same data give the same board');
 });
