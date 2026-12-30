@@ -445,6 +445,11 @@
 		"new": "local SCRIPT = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos/windows/macos_metrics_apps_page.lua\""
 	},
 	{
+		"file": "apps/ergoptia/src/macos/tests/support/diagnostics/native_pool_world.lua",
+		"old": "ids.tools .. \"/diagnostics/\"",
+		"new": "ids.tools .. \"/diagnostics/macos/windows/\""
+	},
+	{
 		"file": "apps/ergoptia/src/macos/tests/support/diagnostics/tooltip_canvas_world.lua",
 		"old": "local SCRIPT = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos_tooltip_canvas.lua\"",
 		"new": "local SCRIPT = repo .. \"/\" .. ids.tools .. \"/diagnostics/macos/windows/macos_tooltip_canvas.lua\""
@@ -483,5 +488,15 @@
 		"file": "tools/test/verify-change.cjs",
 		"old": "\t\t\tf.startsWith(repoExpand('{tools}/diagnostics/macos_webview_raw_delete')) ||\n",
 		"new": ""
+	},
+	{
+		"file": "tools/diagnostics/macos/processes/run_installed_sdk_software_controls.py",
+		"old": "path = \"tools/diagnostics/\" + filename",
+		"new": "path = \"tools/diagnostics/macos/processes/tests/\" + filename"
+	},
+	{
+		"file": "tools/diagnostics/macos/processes/tests/run_installed_sdk_software_controls_mutation_test.py",
+		"old": "DIAGNOSTICS = rel(\"tools\", \"diagnostics\")",
+		"new": "DIAGNOSTICS = rel(\"tools\", \"diagnostics\", \"macos\", \"processes\", \"tests\")"
 	}
 ]
