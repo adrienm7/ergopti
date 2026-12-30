@@ -997,6 +997,13 @@
 		},
 		{
 			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
+			"source": "return Declaration[\"default\"]",
+			"original": "Declaration[\"default\"]",
+			"replacement": "\"\"",
+			"reason": "ProxyOverride_Declaration refuses every declaration whose default is not the empty text, and nothing changes the one it keeps."
+		},
+		{
+			"file": "{ergoptia.windows}/core/network/adapters/proxy_override.ahk",
 			"source": "return Envelope is String && Envelope != \"\" ? Envelope : false",
 			"original": "\"\"",
 			"replacement": "\"mutated\"",

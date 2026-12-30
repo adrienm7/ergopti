@@ -38,22 +38,33 @@ First pass over the list of the repaired lister, the listed equivalents not run 
 all of them comes last. A mutant that runs out of time counts as killed. `crypto.ahk` alone still has
 its score over the former list.
 
-| File                  | Mutants | Killed | Equivalent | Left                                                   |
-| --------------------- | ------- | ------ | ---------- | ------------------------------------------------------ |
-| `crypto.ahk`          | 993     | 968    | 25         | to be run over the new list                            |
-| `timer_scheduler.ahk` | 606     | 574    | 30         | two mutants do not run                                 |
-| `boot_clock.ahk`      | 329     | 316    | 13         | nothing                                                |
-| `i18n.ahk`            | 206     | 197    | 9          | nothing                                                |
-| `locale.ahk`          | 427     | 407    | 19         | line 257: its new test is red on it by hand, to be run |
-| `product_names.ahk`   | 17      | 14     | 3          | nothing                                                |
+| File                          | Mutants | Killed | Equivalent | Left                                                   |
+| ----------------------------- | ------- | ------ | ---------- | ------------------------------------------------------ |
+| `crypto.ahk`                  | 993     | 968    | 25         | to be run over the new list                            |
+| `timer_scheduler.ahk`         | 606     | 574    | 30         | two mutants do not run                                 |
+| `boot_clock.ahk`              | 329     | 316    | 13         | nothing                                                |
+| `i18n.ahk`                    | 206     | 197    | 9          | nothing                                                |
+| `locale.ahk`                  | 427     | 407    | 19         | line 257: its new test is red on it by hand, to be run |
+| `product_names.ahk`           | 17      | 14     | 3          | nothing                                                |
+| `config.ahk`                  | 40      | 39     | 1          | nothing                                                |
+| `reload_timing.ahk`           | 66      | 66     | 0          | nothing                                                |
+| `failure_host.ahk`            | 504     | 478    | 26         | nothing                                                |
+| `info.ahk`                    | 351     | 335    | 16         | nothing                                                |
+| `adapters/proxy_override.ahk` | 298     | 279    | 18         | line 179: its new test is red on it by hand, to be run |
+| `wifi_probe.ahk`              | 101     | 100    | 1          | nothing                                                |
+| `external_url_policy.ahk`     | 22      | 21     | 1          | nothing                                                |
+| `network/proxy_override.ahk`  | 184     | 179    | 4          | line 184: its new test is red on it by hand, to be run |
+| `perf_budget.ahk`             | 28      | 28     | 0          | nothing                                                |
+| `tick_count.ahk`              | 93      | 93     | 0          | nothing                                                |
+| `wall_clock.ahk`              | 162     | 141    | 21         | nothing                                                |
+| `file_read_activity.ahk`      | 79      | 73     | 5          | one mutant does not run                                |
+| `boot_profiler.ahk`           | 320     | 300    | 20         | nothing                                                |
 
 ## Under way on 30 December
 
 Not proven yet, nothing here counts as done:
 
-- One at a time: the files of `timing`, `network` and the
-  small ones of `logger`.
-- Last, cut with `--shard`: `logger.ahk` and `http_client.ahk`, the two largest, with the mutants of
+- Cut with `--shard`: `logger.ahk` and `http_client.ahk`, the two largest, with the mutants of
   the new request option; then `crypto.ahk` over the new list.
 
 ## To try on a real machine
