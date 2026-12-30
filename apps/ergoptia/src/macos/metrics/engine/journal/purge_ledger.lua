@@ -27,6 +27,7 @@ local Queries = require("metrics.engine.queries")
 local Maintenance = require("metrics.engine.maintenance")
 local CacheMeta = require("metrics.adapters.cache_meta")
 local PurgeCopy = require("metrics.engine.journal.purge_copy")
+local Entries = require("metrics.engine.journal.purge_entries")
 local Rewrite = require("metrics.engine.journal.purge_rewrite")
 local Sources = require("metrics.engine.journal.purge_sources")
 local LedgerReplay = require("metrics.engine.reader.ledger_replay")
@@ -70,7 +71,7 @@ local function known_purges(db)
 	for row in db:nrows("SELECT ts, utc_offset_min, json_extract(metadata_json, '$.utc') AS utc FROM events_system"
 		.. " WHERE action='" .. Literal.escape(Maintenance.TOMBSTONE_ACTION) .. "'") do
 		if type(row.ts) == "string" and type(row.utc) == "string" then
-			purges[#purges + 1] = { ts = row.ts, utc = row.utc, utc_offset_min = tonumber(row.utc_offset_min) }
+			purges[#purges + 1] = Entries.purge(row.ts, row.utc, tonumber(row.utc_offset_min))
 		end
 	end
 	return purges
@@ -135,6 +136,8 @@ local function start(owner, mark, purges)
 	_job = { owner = owner, mark = mark }
 	local migration = package.loaded["metrics.engine.privacy.text_migration"]
 	if migration then migration.forget_rewrite() end
+	local repair = package.loaded["metrics.engine.journal.id_repair"]
+	if repair then repair.cancel() end
 	if not clean_sources(owner, purges) then
 		return false, settle("refused", "a journal file could not be cleaned")
 	end
@@ -158,6 +161,15 @@ local function start(owner, mark, purges)
 	})
 	Logger.start(LOG, "Erasing the purged text from the history files…")
 	return true
+end
+
+--- Starts a rewrite. An error raised before the stage exists is a refusal, or
+--- the purge would be taken for one in flight until the metrics stop.
+local function begin(owner, mark, purges)
+	local ran, started, status = pcall(start, owner, mark, purges)
+	if ran then return started, status end
+	-- A stop ordered meanwhile has already dropped it
+	return false, _job and settle("refused", "the rewrite could not be prepared") or "refused"
 end
 
 local run_slice
@@ -201,7 +213,7 @@ function M.advance(writer)
 	local owner = { paths = writer.paths, is_idle = writer.is_idle, settled = writer.settled,
 		cache = function(change) return (pcall(change, writer.db)) end,
 		record = function(covered) set_meta(writer.db, REWRITTEN_KEY, covered) end }
-	local started, status = start(owner, mark, known_purges(writer.db))
+	local started, status = begin(owner, mark, known_purges(writer.db))
 	if not started then return status end
 	return slice()
 end
@@ -226,7 +238,7 @@ end
 --- @param purges table Every known tombstone.
 function M.rewrite(owner, purges)
 	M.cancel()
-	if start(owner, "off", purges) then slice() end
+	if begin(owner, "off", purges) then slice() end
 end
 
 --- Before the journal is read at a start: a pending purge cleans it first.

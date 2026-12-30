@@ -34,6 +34,7 @@ local Queries = require("metrics.engine.queries")
 -- apostrophes alone let one cut a literal (sql-literal-nul-2026-10-21).
 local LedgerVersion = require("metrics.engine.journal.ledger_version")
 local Literal = require("core.fs.engine.sqlite.literal")
+local Maintenance = require("metrics.engine.maintenance")
 local i18n   = require("core.i18n.engine.i18n")
 local FsDir  = require("core.fs.engine.dir")
 local RunningApplication = require("platform.focus.running_application")
@@ -67,7 +68,7 @@ local MAC_CATEGORIES_FR = {
 	["Video"]             = i18n.get("app_category.video"),
 	["Music"]             = i18n.get("app_category.music"),
 	["Medical"]           = i18n.get("app_category.medical"),
-	["Health fitness"]    = i18n.get("app_category.health"),
+	["Healthcare fitness"] = i18n.get("app_category.health"),
 	["Lifestyle"]         = i18n.get("app_category.lifestyle"),
 	["News"]              = i18n.get("app_category.news"),
 	["Weather"]           = i18n.get("app_category.weather"),
@@ -560,6 +561,30 @@ local function _retire_foreign_readers(eligible)
 	return complete
 end
 
+--- Passes over a purge a device already brought: under another number it would be a new
+--- row, and erase again what every device counted that day. The same rule on Linux
+--- (linux/metrics/engine/ledger_import.lua).
+local KNOWN_PURGE_GUARD = string.format([[
+CREATE TEMP TRIGGER IF NOT EXISTS metrics_known_purge BEFORE INSERT ON main.events_system
+WHEN NEW.action='%s' AND EXISTS (SELECT 1 FROM main.events_system
+	WHERE device_id=NEW.device_id AND action=NEW.action AND ts=NEW.ts)
+BEGIN SELECT RAISE(IGNORE); END;
+]], Maintenance.TOMBSTONE_ACTION)
+
+--- The batch that forgets every row a device's former ledger brought: the file that
+--- replaced it may number the same rows otherwise, or no longer hold them. Its purges
+--- stay, under numbers no file gives, so that they hide none of its rows.
+local function _forget_rows_sql(db, device_id)
+	local device = Literal.escape(device_id)
+	local lines = { "BEGIN TRANSACTION;" }
+	for row in db:nrows("SELECT name FROM sqlite_master WHERE type='table' AND name GLOB 'events_*' ORDER BY name;") do
+		lines[#lines + 1] = string.format("DELETE FROM %s WHERE device_id='%s'%s;", row.name, device,
+			row.name == "events_system" and " AND action<>'" .. Maintenance.TOMBSTONE_ACTION .. "'" or "")
+	end
+	lines[#lines + 1] = string.format("UPDATE events_system SET id=-rowid WHERE device_id='%s';", device)
+	return table.concat(lines, "\n") .. "\nCOMMIT;\n"
+end
+
 --- Close verification jobs and streams before exit, reload, or feature stop.
 --- @return boolean complete True only when every owned source capability settled.
 function M.cleanup()
@@ -659,12 +684,14 @@ function M.sync_foreign_data_sql(on_applied)
 					eligible[data_sql] = true
 					local receipt = _read_foreign_sql_tail(data_sql, watermark, digest, sz)
 					local chunk = receipt and receipt.chunk
+					local replaced = ""
 					if receipt and receipt.uncommitted then
 						Logger.debug(LOG, "Foreign sync: no complete batch yet — deferring.")
 					end
 					if chunk and #chunk > 0 then
 						if watermark > 0 and receipt.offset == 0 then
 							Logger.info(LOG, "Foreign sync: prior source prefix is unproved; replaying committed batches.")
+							replaced = _forget_rows_sql(db, entry)
 						end
 						watermark = receipt.offset
 						-- Apply ONLY through the last complete batch boundary. A
@@ -681,9 +708,10 @@ function M.sync_foreign_data_sql(on_applied)
 							Logger.warn(LOG, "Foreign sync: verified batch boundary changed; watermark preserved.")
 						else
 							local applicable = chunk:sub(1, last_commit)
+							if applicable:find(Maintenance.TOMBSTONE_ACTION, 1, true) then replaced = KNOWN_PURGE_GUARD .. replaced end
 							local applied_to = watermark + last_commit
 							local ok2, err = pcall(function()
-								local rc = db:exec(applicable)
+								local rc = db:exec(replaced .. applicable)
 								if rc ~= sqlite3.OK then
 									error("foreign exec failed: " .. (db:errmsg() or "?"))
 								end

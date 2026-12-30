@@ -25,6 +25,17 @@ local function decode(text)
 	return ok and type(value) == "table" and value or nil
 end
 
+--- A purge as the rule compares it. One whose local time or offset is damaged still counts:
+--- its UTC instant stands for it, where no local time would stop every rewrite.
+--- @param ts string Its local time.
+--- @param utc string Its UTC instant.
+--- @param offset integer|nil Its utc_offset_min.
+--- @return table purge { ts, utc, utc_offset_min }
+function M.purge(ts, utc, offset)
+	if offset ~= nil and not (LocalTime.valid_offset(offset) and LocalTime.local_ts(ts, offset)) then ts, offset = utc, nil end
+	return { ts = ts, utc = utc, utc_offset_min = offset }
+end
+
 --- @param sql string One complete statement of data.sql.
 --- @return table entry
 --- @return table|nil purge { ts, utc, utc_offset_min } when it is a tombstone.
@@ -42,7 +53,7 @@ function M.statement(sql)
 	end
 	local meta = decode(text("metadata_json"))
 	if not meta or type(meta.utc) ~= "string" then return UNPARSABLE end
-	local purge = { ts = ts, utc = meta.utc, utc_offset_min = offset }
+	local purge = M.purge(ts, meta.utc, offset)
 	return { tombstone = purge }, purge
 end
 

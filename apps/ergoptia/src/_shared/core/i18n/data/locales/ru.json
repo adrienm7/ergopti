@@ -5530,7 +5530,7 @@
 	"ui_typing.maintenance_purge": "Очистить",
 	"ui_typing.maintenance_purge_title": "Удалить все метрики на каждом устройстве, синхронизирующем эту папку метрик",
 	"ui_typing.maintenance_confirm_export": "Скопировать все метрики в папку «Загрузки»?",
-	"ui_typing.maintenance_confirm_purge": "Удалить все метрики на каждом устройстве? Это действие нельзя отменить.",
+	"ui_typing.maintenance_confirm_purge": "Удалить все метрики на каждом устройстве? Уже экспортированные файлы и копии, оставшиеся в прежней папке резервной копии, не удаляются. Это действие нельзя отменить.",
 	"ui_typing.maintenance_confirm": "Подтвердить",
 	"ui_typing.maintenance_cancel": "Отмена",
 	"ui_typing.maintenance_pending": "Сначала сохраняются последние метрики…",

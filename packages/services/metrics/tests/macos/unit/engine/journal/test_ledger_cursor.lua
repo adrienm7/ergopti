@@ -35,6 +35,10 @@ helpers.describe("the today.log position data.sql records", function()
 			{ offset = 0, date = "2026-10-18", trailing_rollover = false })
 	end)
 
+	helpers.it("belongs to a day rollover that is the first thing in the file", function()
+		helpers.assert_eq(cursor(ROLLOVER .. "\n"), { offset = 0, date = "2026-10-17", trailing_rollover = false })
+	end)
+
 	helpers.it("is read past a header cut short after its own position", function()
 		local cut = FIRST:match("^.-%-> 40,")
 		helpers.assert_eq(cursor(cut .. SECOND), { offset = 90, date = "2026-10-16", trailing_rollover = false })

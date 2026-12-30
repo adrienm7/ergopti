@@ -9,16 +9,12 @@
 
 local helpers = require("tests.helpers")
 local with_widget = require("tests.support.metrics.wpm_widget_fixture")
+local Probe = require("tests.support.metrics.ui.window_probe")
+
+local pointer_at, box = Probe.pointer_at, Probe.box
 
 local X, Y, SCALE = "wpm_widget.pos_x", "wpm_widget.pos_y", "wpm_widget.scale"
 local SAVED = { [X] = "400", [Y] = "300" }
-
-local function pointer_at(x, y)
-	local pointer = { x = x, y = y }
-	hs.mouse = hs.mouse or {}
-	hs.mouse.absolutePosition = function() return { x = pointer.x, y = pointer.y } end
-	return pointer
-end
 
 local function fire(canvas, event, x, y)
 	canvas.mouse_callback(canvas, event, "_canvas_", x or 5, y or 30)
@@ -30,11 +26,6 @@ local function drag(canvas, dx, dy)
 	pointer.x, pointer.y = 500 + dx, 500 + dy
 	fire(canvas, "mouseMove")
 	fire(canvas, "mouseUp")
-end
-
-local function box(canvas)
-	local f = canvas.current_frame
-	return { x = f.x, y = f.y, w = f.w, h = f.h }
 end
 
 local function tick(state)

@@ -5530,7 +5530,7 @@
 	"ui_typing.maintenance_purge": "삭제",
 	"ui_typing.maintenance_purge_title": "이 지표 폴더를 동기화하는 모든 기기에서 모든 지표를 지웁니다",
 	"ui_typing.maintenance_confirm_export": "모든 지표를 다운로드 폴더로 복사할까요?",
-	"ui_typing.maintenance_confirm_purge": "모든 기기에서 모든 지표를 지울까요? 되돌릴 수 없습니다.",
+	"ui_typing.maintenance_confirm_purge": "모든 기기에서 모든 지표를 지울까요? 이미 내보낸 파일과 이전 안전 복사본 폴더에 남아 있는 복사본은 지워지지 않습니다. 되돌릴 수 없습니다.",
 	"ui_typing.maintenance_confirm": "확인",
 	"ui_typing.maintenance_cancel": "취소",
 	"ui_typing.maintenance_pending": "최신 지표를 먼저 저장하는 중…",
