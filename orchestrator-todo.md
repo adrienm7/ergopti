@@ -176,6 +176,7 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - 30 Dec, 15:05: real fault found on Windows (session unstable-tests): FSMove erases the destination before it moves, the
   whole typing history can be lost when the statistics read it during a purge. Repair first in the next delivery; say in
   the 2.0 notes whether the stable version had it. Slow Ubuntu mirror (three tries on the same one): seen-faults-rest.
+- 30 Dec, 15:16: **land-14 is on dev: d7adde559a** (CI 52768146165, complete; publishes v2.0.0-dev.1 if all green). Next: batch-5.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
