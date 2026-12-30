@@ -1422,9 +1422,6 @@
 			"long_file": 40,
 			"long_function": 5
 		},
-		"apps/ergoptia/src/linux/keyboard/ui/menu_key_combinations.lua": {
-			"long_function": 1
-		},
 		"apps/ergoptia/src/linux/layouts/ui/layout_manager/bridge.lua": {
 			"complex_function": 1,
 			"import_cycle": 1,
@@ -7901,6 +7898,9 @@
 		},
 		"packages/features/keyboard/src/linux/shortcuts/wrap_symbol_settings.lua": {
 			"import_cycle": 1
+		},
+		"packages/features/keyboard/src/linux/ui/menu_key_combinations.lua": {
+			"long_function": 1
 		},
 		"packages/features/keyboard/src/macos/adapters/karabiner/coexistence.lua": {
 			"dead_export": 1,

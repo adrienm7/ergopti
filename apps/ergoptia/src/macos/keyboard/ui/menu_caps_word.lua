@@ -20,7 +20,7 @@ local CapsWordPolicy  = require("keyboard.engine.caps_word_auto_off")
 local Manifest        = require("menu.engine.manifest_reader")
 
 --- One checkbox per kind of a manifest section, in its order. A kind another
---- platform declares alone is drawn greyed with its reason.
+--- platform declares alone is drawn grayed with its reason.
 --- @param state table Driver state.
 --- @param commit function Stores one leaf, fn(key, value) -> boolean.
 --- @param section string Dotted manifest section.

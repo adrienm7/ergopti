@@ -1148,9 +1148,6 @@
 		"apps/ergoptia/src/macos/init.lua": {
 			"app": 11
 		},
-		"apps/ergoptia/src/macos/keyboard/ui/legacy_rules_cleanup.lua": {
-			"app": 2
-		},
 		"apps/ergoptia/src/macos/launcher/Package.swift": {
 			"app": 13
 		},
@@ -3032,6 +3029,9 @@
 			"app": 11
 		},
 		"packages/features/keyboard/src/macos/engine/runtime/watchers.lua": {
+			"app": 2
+		},
+		"packages/features/keyboard/src/macos/ui/legacy_rules_cleanup.lua": {
 			"app": 2
 		},
 		"packages/features/keyboard/src/windows/engine/keys/constants.ahk": {

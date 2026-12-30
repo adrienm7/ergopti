@@ -1463,6 +1463,18 @@
 		{
 			"to": "{ergoptia.windows}/tap_hold/ui",
 			"from": ["{tap_hold.package}/src/windows/ui"]
+		},
+		{
+			"to": "{ergoptia.macos}/keyboard/ui",
+			"from": ["{keyboard.package}/src/macos/ui"]
+		},
+		{
+			"to": "{ergoptia.linux}/keyboard/ui",
+			"from": ["{keyboard.package}/src/linux/ui"]
+		},
+		{
+			"to": "{ergoptia.windows}/keyboard/ui",
+			"from": ["{keyboard.package}/src/windows/ui"]
 		}
 	],
 	"independent_projects": ["apps/video", "packages/features/hotstrings/web"],
