@@ -36,7 +36,7 @@ function addressOf(file, query, site) {
 	const parameters = new URLSearchParams(query);
 	if ((inSite(file) || file.startsWith(APP)) && !file.endsWith('.json'))
 		parameters.set('site', site);
-	const text = parameters.toString().replace(/=(?=&|$)/g, '');
+	const text = parameters.toString();
 	return pathToFileURL(file).href + (text && `?${text}`);
 }
 
