@@ -124,7 +124,7 @@ Held(Label, Work, Calls*) {
 		Told(Label . " without " . Step, Work, Step)
 }
 Held("root folder", () => _FSHoldRootFolder("C:\r") > 0, "CreateFileW1"), Held("child folder", () => _FSHoldChildFolder(FakeWindows.Give(), "sub") > 0, "NtCreateFile1", "GetFileInformationByHandleEx1"), Held("held source", () => _FSOpenHeldSource("C:\a") > 0, "CreateFileW1")
-Told("child folder that is a link", () => _FSHoldChildFolder(FakeWindows.Give(), "sub"), , , "attributes#2", 0x410)
+Told("child folder that is a link", () => _FSHoldChildFolder(FakeWindows.Give(), "sub"), , , "attributes#2", 0x410), Told("child folder that is read-only", () => _FSHoldChildFolder(FakeWindows.Give(), "sub") > 0, , , "attributes#2", 0x11)
 Held("metadata", () => _FSHandleBasicInfo(FakeWindows.Give()).Size, "GetFileInformationByHandleEx1"), Held("rewind", () => _FSRewind(FakeWindows.Give()), "SetFilePointerEx1"), Held("metadata carried", () => _FSApplyCopyMetadata(FakeWindows.Give(), Buffer(40, 0)), "SetFileInformationByHandle1")
 Held("streams copied", () => _FSBackupStreamsCopy(Bytes("abc"), Bytes("")), "BackupRead1", "BackupWrite1"), Held("streams compared", () => _FSBackupStreamsCompare(Bytes("abc"), Bytes("abc")), "BackupRead1", "BackupRead2")
 for Status in [0x7FFFFFFF, 0x80000000, 0xC0000022]

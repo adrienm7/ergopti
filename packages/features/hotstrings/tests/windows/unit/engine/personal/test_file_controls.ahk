@@ -335,16 +335,22 @@ _PFC_BomFirstSectionAndRollback() {
 }
 Test("personal-file-controls: BOM first section loads and exact metadata rollback preserves BOM bytes", _PFC_BomFirstSectionAndRollback)
 
+_PFC_MalformedSourceIsReadOnly(Fixture, Invalid) {
+	Assert(FSWriteDurable(Fixture.file, Invalid))
+	PersonalFileControls.Refresh()
+	Owner := PersonalFileControls.ForPath(Fixture.file)
+	Assert(Owner, "the readable lines of the file work")
+	for Section in ["", "live"]
+		AssertFalse(Owner.MetadataAvailable(Section, "priority"), "a native parser's silent skip is never metadata ownership")
+	AssertThrows(() => Owner.PatchMetadata("", "priority", 71, Invalid), "no setting is written over the damaged line")
+	AssertEqual(Invalid, FSReadUtf8Exact(Fixture.file))
+}
+
 _PFC_MalformedSourcesNeverAcquireControls() {
 	Fixture := _PFC_Fixture()
 	try {
-		for Invalid in ['[[live]]`nnot an assignment`n', '[[live]`n"abcd" = "first"`n'] {
-			Assert(FSWriteDurable(Fixture.file, Invalid))
-			PersonalFileControls.Refresh()
-			Assert(!PersonalFileControls.ForPath(Fixture.file), "a native parser's silent skip is never metadata ownership")
-			AssertEqual("malformed-source", PersonalFileControls.inventory[1]["reason"])
-			AssertEqual(Invalid, FSReadUtf8Exact(Fixture.file))
-		}
+		for Invalid in ['[[live]]`nnot an assignment`n', '[[live]`n"abcd" = "first"`n']
+			_PFC_MalformedSourceIsReadOnly(Fixture, Invalid)
 	} finally _PFC_Cleanup(Fixture)
 }
 Test("personal-file-controls: opaque or malformed physical records remain read-only", _PFC_MalformedSourcesNeverAcquireControls)

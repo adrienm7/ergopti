@@ -3954,11 +3954,15 @@ local function prepare_pending_adoption()
 	-- inside HID callbacks and may consult only the retained RAM authority.
 	local admitted_batches = {}
 	local refused_batches = {}
+	local admitted = {}
 	for _, batch in ipairs(batches) do
-		if publication_allowed(batch.tx.publication, true) then
-			admitted_batches[#admitted_batches + 1] = batch
-		else
-			refused_batches[#refused_batches + 1] = batch
+		admitted[batch] = publication_allowed(batch.tx.publication, true)
+	end
+	for _, batch in ipairs(batches) do
+		-- The guard of one output may have canceled another, which is over.
+		if batch.status == "queued" then
+			local side = admitted[batch] and admitted_batches or refused_batches
+			side[#side + 1] = batch
 		end
 	end
 	batches = admitted_batches
@@ -4133,6 +4137,9 @@ function M.claim_physical_fence(event)
 				physical_owner = prepare_physical_replay(event)
 				if physical_owner == nil then return nil end
 				if edge == "down" then physical_owner.key_down_code = code end
+				-- The scheduler may have ended a wait for idle as it made the replay's
+				-- timer, and that waiter may have canceled output: choose again.
+				adoption = prepare_pending_adoption()
 			end
 		end
 
@@ -4147,6 +4154,9 @@ function M.claim_physical_fence(event)
 			end
 			adoption.consume_original = true
 		end
+		-- Before the loopbacks: canceling one ends its whole transaction, and output
+		-- on its way to Quartz must have left the queue by then.
+		for _, batch in ipairs(adoption.batches) do handoff_returned_batch(batch) end
 
 		-- A loopback must re-enter the keymap tap globally; returning it from that
 		-- same tap would bypass the consumer. Once real input has overtaken the
@@ -4161,7 +4171,6 @@ function M.claim_physical_fence(event)
 		assert(_pending_loopback_count == 0,
 			"platform.input.synthetic_input: physical fence left a loopback pending")
 		adoption.cancelled_loopbacks = cancelled_loopbacks
-		for _, batch in ipairs(adoption.batches) do handoff_returned_batch(batch) end
 		if #adoption.batches == 0 and cancelled_loopbacks == 0
 			and adoption.consume_original ~= true then return nil end
 		return adoption

@@ -81,7 +81,7 @@ helpers.describe("macOS trigger ROI admission", function()
 		helpers.assert_true(f.keystats.stop())
 	end)
 
-	helpers.it("never joins a fragment across synthetic, private, unknown or pointer boundaries", function()
+	helpers.it("never joins a fragment across synthetic, private, disabled, unknown or pointer boundaries", function()
 		local f, c = fixture()
 		for _, barrier in ipairs({
 			function() f.keystats.notify_synthetic("output", "llm", 0) end,
@@ -89,6 +89,11 @@ helpers.describe("macOS trigger ROI admission", function()
 				f.state.is_secure_field = true
 				c.key("hidden")
 				f.state.is_secure_field = false
+			end,
+			function()
+				f.state.is_enabled = false
+				c.key("hidden")
+				f.state.is_enabled = true
 			end,
 			function()
 				f.state.roi_window_id = nil
