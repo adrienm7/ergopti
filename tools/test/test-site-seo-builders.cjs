@@ -64,7 +64,7 @@ async function main() {
 	const template = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
 	template.gate.excluded_public = ['{zz_app}'];
 	const filled = validateConfig(template, manifests);
-	assert.match(filled.summary, / with Name, /);
+	assert.match(filled.summary, /^Name is /);
 	assert.ok(filled.llms.sections.some((section) => section.prefixes.includes('/name')));
 	assert.ok(filled.gate.excluded_paths.includes('/served/'));
 	assert.throws(
