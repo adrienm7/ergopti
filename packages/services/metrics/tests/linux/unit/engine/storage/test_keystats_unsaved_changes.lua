@@ -67,14 +67,15 @@ end)
 
 helpers.describe("keystats tells what it was asked", function()
 	World.it("with each change of the window, the filters and the cache", function(w)
-		for text, change in pairs({
-			["Foreground application: mail."] = function() w.kl.on_app_focus("mail", w.now) end,
-			["Private browsing window: true."] = function() w.kl.set_private_window(true) end,
-			["Private-browsing filter: false."] = function() w.kl.set_private_filter_enabled(false) end,
-			["Secure-field filter: false."] = function() w.kl.set_secure_filter_enabled(false) end,
-			["System-auth filter: false."] = function() w.kl.set_system_auth_filter_enabled(false) end,
+		-- In this order: an application focused behind a private window is not recorded, so it is not told.
+		for _, case in ipairs({
+			{ "Foreground application: mail.", function() w.kl.on_app_focus("mail", w.now) end },
+			{ "Private browsing window: true.", function() w.kl.set_private_window(true) end },
+			{ "Private-browsing filter: false.", function() w.kl.set_private_filter_enabled(false) end },
+			{ "Secure-field filter: false.", function() w.kl.set_secure_filter_enabled(false) end },
+			{ "System-auth filter: false.", function() w.kl.set_system_auth_filter_enabled(false) end },
 		}) do
-			helpers.assert_eq(tells("debug", text, change), true, text)
+			helpers.assert_eq(tells("debug", case[1], case[2]), true, case[1])
 		end
 		helpers.assert_eq(tells("info", "Dashboard cache cleared", function() w.kl.clear_cache() end), true)
 	end)
