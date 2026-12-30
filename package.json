@@ -445,6 +445,7 @@
 		"test:ahk-reload-while-typing": "node ./tools/test/test-ahk-reload-while-typing.cjs",
 		"test:ahk-written-hotkeys": "node ./tools/test/test-ahk-written-hotkeys.cjs",
 		"test:start-under-keys": "node ./tools/test/test-start-under-keys.cjs",
+		"test:ahk-key-struck-in-a-tap": "node ./tools/test/test-ahk-key-struck-in-a-tap.cjs",
 		"test:bench-ahk-startup-paths": "node ./tools/test/test-bench-ahk-startup-paths.cjs",
 		"test:windows-control-cli": "node ./tools/test/test-windows-control-cli.cjs",
 		"test:windows-builder-boundaries": "node ./tools/test/test-windows-builder-boundaries.cjs",

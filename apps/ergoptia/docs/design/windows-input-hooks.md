@@ -224,6 +224,10 @@ Input mode for that call only, since the driver's default mode is Event for the
 gestures' `Click`. The compiled script names SendInput nowhere
 (`tools/ci/security/windows-exe-av-surface.json` forbids it).
 
+One key alone is no burst, so the text sender sends it in Event mode
+(`TextSender_SendKeys`, 2026-12-30): the Input mode takes AutoHotkey's hook out, and
+Caps Lock struck again as its own tap typed its key locked the capitals.
+
 | Site                                           | Keeps SendInput because                                                                                                                                                                                                                                                |
 | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `platform/input/text_sender.ahk`               | Predictions and paste: measured 56 against 191 ms, and the burst is atomic, so a physical key cannot land inside an accepted text. SendEvent would trade that for nothing, since the order no longer decides anything.                                                 |

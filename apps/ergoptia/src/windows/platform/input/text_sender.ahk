@@ -148,7 +148,7 @@ global TEXT_SENDER_SEND_LEVEL := 0
 ; The test runner replaces these globals with no-op lambdas so no keystroke
 ; ever reaches the OS during a dry run (mirrors the _SendHook pattern).
 global _AHK_SendText  := (Text) => SendText(Text)
-global _AHK_SendBatch := (Keys) => TextSender_SendBatch(Keys)
+global _AHK_SendBatch := (Keys) => TextSender_SendKeys(Keys)
 global _AHK_SendEvent := (Keys) => SendEvent(Keys)
 global _AHK_InputHookFactory := (Options) => InputHook(Options)
 
@@ -172,6 +172,41 @@ TextSenderKeepingHook(SendFn) {
 }
 
 /**
+ * Whether Keys is one key: a press, or one edge of it, with no modifier of its own,
+ * no repetition and no text.
+ * @param {String} Keys Send syntax.
+ * @returns {Boolean}
+ */
+TextSenderIsLoneKey(Keys) {
+	return RegExMatch(Keys, "i)^(\{Blind\})?\{(?!(Blind|Text|Raw)\})[^{}\s]+( (Down|Up))?\}$") > 0 ; system-api: the Send syntax of AutoHotkey
+}
+
+/**
+ * Sends Keys as one batch when they are several, and one key alone in Event mode.
+ * AutoHotkey takes its keyboard hook out while it sends a batch, and a key struck in
+ * that instant has no hotkey: Caps Lock struck again as its own tap typed Backspace
+ * locked the capitals. One key has nothing to keep together, so the hook stays.
+ * @param {String} Keys Send syntax.
+ * @param {Func} SendFn The Send built-in; a stand-in for tests.
+ */
+TextSender_SendKeys(Keys, SendFn := Send) {
+	if TextSenderIsLoneKey(Keys)
+		_TextSenderInMode("Event", Keys, SendFn)
+	else
+		TextSender_SendBatch(Keys, SendFn)
+}
+
+; Sends Keys in one mode, and gives the thread its own back even when the send throws.
+_TextSenderInMode(Mode, Keys, SendFn) {
+	PreviousMode := A_SendMode
+	SendMode(Mode)
+	try
+		SendFn.Call(Keys)
+	finally
+		SendMode(PreviousMode)
+}
+
+/**
  * Sends Keys as one batch: Send in AutoHotkey's Input mode, the Win32 call that
  * queues the whole string before any of it reaches a window, so a physical key
  * cannot land inside it. The driver's default mode stays Event (entry script):
@@ -184,12 +219,7 @@ TextSenderKeepingHook(SendFn) {
  * @param {Func} SendFn The Send built-in; a stand-in for tests.
  */
 TextSender_SendBatch(Keys, SendFn := Send) {
-	PreviousMode := A_SendMode
-	SendMode("Input")
-	try
-		SendFn.Call(Keys)
-	finally
-		SendMode(PreviousMode)
+	_TextSenderInMode("Input", Keys, SendFn)
 }
 
 

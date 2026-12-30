@@ -1385,6 +1385,19 @@ other AutoHotkey hooks, through their mutex. Action: never let correctness
 depend on the order of the AutoHotkey hook and a native hook; give each
 decision to one hook outright.
 
+### project-ahk-a-key-struck-during-sendinput-has-no-hotkey
+
+While a SendInput runs AutoHotkey's keyboard hook is out, so a key struck in that
+instant reaches the system as itself, whatever hotkey it has. Caps Lock struck again as
+its own tap typed Backspace locked the capitals: 5 presses of about 100 given right
+after a tap under Wine, and every one struck from a hook that sees the Backspace pass
+(`test-ahk-key-struck-in-a-tap.cjs`). One key has nothing to keep together, so
+`TextSender_SendKeys` sends it in Event mode; the edges of a held modifier are such keys
+too. A chord or a text stays one SendInput: in Event mode a letter struck between the
+Ctrl and the key of a chord would become a shortcut. The instant therefore remains while
+a chord, an expansion or a paste goes out. Linux keeps the keyboard grabbed for as long
+as the daemon runs, and Karabiner on macOS keeps the device: neither lets a key by.
+
 ### project-ahk-llm-fixtures-leak-through-reloads-and-clones
 
 Two shapes turned LLM tests red only in a whole-group run. `_LLMRemote_LoadCatalog`

@@ -2361,6 +2361,14 @@
 			"cmd": "node",
 			"args": ["tools/test/test-start-under-keys.cjs"],
 			"repro": "npm run test:start-under-keys"
+		},
+		{
+			"id": "ahk-key-struck-in-a-tap",
+			"ordinal": 1475,
+			"name": "a tap-hold key struck again as its own tap types is still the driver's: no Caps Lock stays on",
+			"cmd": "node",
+			"args": ["tools/test/test-ahk-key-struck-in-a-tap.cjs"],
+			"repro": "npm run test:ahk-key-struck-in-a-tap"
 		}
 	]
 }

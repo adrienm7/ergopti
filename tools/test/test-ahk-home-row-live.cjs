@@ -28,23 +28,14 @@
 
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { spawn } = require('node:child_process');
 const { app } = require('../lib/product/identifiers.cjs');
-const { createDriver } = require('../dev/ahk/bench-ahk-reload.cjs');
 const { benchmarkFixturePaths } = require('../dev/ahk/bench-ahk-startup.cjs');
-const {
-	interpreterPath,
-	launchCommand,
-	removeStart
-} = require('../dev/ahk/bench-ahk-keystroke.cjs');
-const { STARTUP_SCRATCH_REMOVAL } = require('./lib/ahk-startup-fixture.cjs');
+const { besideTheDriver } = require('./lib/ahk-live-driver.cjs');
 const { reportNotExecuted } = require('./lib/host-capabilities.cjs');
 const wine = require('./lib/wine-host.cjs');
 
 const LABEL = 'the home row of the real Windows driver';
-const TRAY_ICON = '\n\t\tA_IconHidden := false';
 // A loaded machine boots the driver in minutes.
 const LIFETIME_MS = 420_000;
 const SETTLE_MS = 4000;
@@ -219,65 +210,32 @@ function driverLog(fixture) {
  * @returns {Promise<Map<string, string>>} The characters of each stream.
  */
 async function typed({ homeRow, emulation, ahk, desktop }) {
-	const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-home-row-'));
-	const { code, fixture } = createDriver(scratch, { wine: true });
-	try {
-		removeStart(code.windows, TRAY_ICON);
-		const config = path.join(fixture, 'config', 'autohotkey');
-		if (!emulation) {
-			const file = path.join(config, 'config.toml');
-			const text = fs.readFileSync(file, 'utf8');
-			fs.writeFileSync(
-				file,
-				text.replace('ergopti_variant = "ergopti"', 'ergopti_variant = "none"')
-			);
-		}
-		if (homeRow) fs.writeFileSync(path.join(config, 'tap_hold.toml'), HOME_ROW);
-		const driver = path.join(code.windows, '.ergopti_home_row_live.ahk');
-		const typist = path.join(scratch, 'typist.ahk');
-		fs.writeFileSync(driver, driverScript());
-		fs.writeFileSync(typist, typistScript());
-		const ledger = path.join(scratch, 'ledger');
-		const variables = {
-			LOCALAPPDATA: interpreterPath(fixture, true),
-			ERGOPTI_HOME_ROW_LEDGER: interpreterPath(ledger, true)
-		};
-		const run = (wrapper) => {
-			const folder = fs.mkdtempSync(path.join(scratch, 'run-'));
-			const { command, args } = launchCommand(
-				{ ahk, wrapper, scratch: folder, wine: true },
-				variables
-			);
-			const child = spawn(command, args, {
-				cwd: code.windows,
-				env: { ...process.env, ...desktop, ...variables },
-				stdio: 'inherit'
-			});
-			return new Promise((resolve, reject) => child.once('exit', resolve).once('error', reject));
-		};
-		await Promise.all([run(driver), run(typist)]);
-		assert(
-			fs.existsSync(`${ledger}.report`),
+	const report = await besideTheDriver({
+		...{ ahk, desktop, ledger: 'ERGOPTI_HOME_ROW_LEDGER' },
+		...{ driver: driverScript(), beside: typistScript() },
+		configure(folder) {
+			if (!emulation) {
+				const file = path.join(folder, 'config.toml');
+				const text = fs.readFileSync(file, 'utf8');
+				fs.writeFileSync(
+					file,
+					text.replace('ergopti_variant = "ergopti"', 'ergopti_variant = "none"')
+				);
+			}
+			if (homeRow) fs.writeFileSync(path.join(folder, 'tap_hold.toml'), HOME_ROW);
+		},
+		explain: (fixture, ledger) =>
 			`the typist wrote no report; the driver ${fs.existsSync(`${ledger}.ready`) ? 'served' : 'never served'} the keys:\n${driverLog(fixture)}`
-		);
-		return new Map(
-			fs
-				.readFileSync(`${ledger}.report`, 'utf8')
-				.trim()
-				.split('\n')
-				.map((line) => {
-					const [id, ...codes] = line.trim().split(' ');
-					const text = codes.map((code) =>
-						/^\d+$/.test(code) ? String.fromCharCode(Number(code)) : `<${code}>`
-					);
-					return [id, text.join('')];
-				})
-		);
-	} finally {
-		code.close();
-		// Delete only the exact fresh mkdtemp tree owned by this invocation.
-		await fs.promises.rm(scratch, STARTUP_SCRATCH_REMOVAL);
-	}
+	});
+	return new Map(
+		report.map((line) => {
+			const [id, ...codes] = line.trim().split(' ');
+			const text = codes.map((code) =>
+				/^\d+$/.test(code) ? String.fromCharCode(Number(code)) : `<${code}>`
+			);
+			return [id, text.join('')];
+		})
+	);
 }
 
 async function main() {
