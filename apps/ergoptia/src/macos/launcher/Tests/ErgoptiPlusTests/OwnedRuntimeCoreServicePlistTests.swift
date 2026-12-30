@@ -147,11 +147,13 @@ final class OwnedRuntimeCoreServicePlistTests: XCTestCase {
 	private func closingInput<T>(onceOpen wanted: stat, _ body: () throws -> T) throws -> T {
 		let ready = DispatchSemaphore(value: 0), done = DispatchSemaphore(value: 0), over = NSLock()
 		over.lock()
+		// Some ninety folders above it are open first, beside what earlier tests of this process still hold.
+		let numbers = Int32(80)..<Int32(130 + openFileCount())
 		Thread.detachNewThread {
 			ready.signal()
 			var closed = false
 			while !over.try() {
-				let found = (Int32(80)..<130).contains { number in
+				let found = numbers.contains { number in
 					var value = stat()
 					return fstat(number, &value) == 0 && value.st_ino == wanted.st_ino && value.st_dev == wanted.st_dev
 				}
