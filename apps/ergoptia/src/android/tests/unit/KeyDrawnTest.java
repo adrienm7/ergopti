@@ -176,7 +176,7 @@ public class KeyDrawnTest extends KeysBench {
 	public void everyKeyShowsTheFingerOnIt() throws Exception {
 		for (String look : new String[] { "bare", "outline", "flat" }) {
 			prefs().edit().putString("rowFold", "shift,left,space,right,word,back").putString("look", look).commit();
-			open(Store.LAYOUT);
+			open(Shared.Defaults.LAYOUT);
 			for (int kind : new int[] { Board.BACK, Board.WORD, Board.LEFT, Board.RIGHT, Board.SPACE, Board.SHIFT }) {
 				Board.Key k = key(kind, null);
 				int before = shown(k);
