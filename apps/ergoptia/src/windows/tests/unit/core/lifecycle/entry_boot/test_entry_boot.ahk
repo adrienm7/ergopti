@@ -296,7 +296,7 @@ _EB_KilledOwner() {
 		Assert(FileExist(Folder . "\taken"), "the owner takes the lock")
 		Assert(FileExist(Folder . "\entry_boot.held"), "the lock is held while its owner lives")
 	} finally
-		ProcessClose(Pid), ProcessWaitClose(Pid, 10)
+		ProcessClose(Pid), ProcessWaitClose(Pid, TEST_NATIVE_SETTLE_TIMEOUT_MS / 1000)
 	Started := A_TickCount
 	_EB_Lock(Folder).Call()
 	Assert(TickElapsed(Started) < TEST_NATIVE_SETTLE_TIMEOUT_MS, "a dead owner holds nothing")
