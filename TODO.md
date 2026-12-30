@@ -338,8 +338,6 @@ Everything asked for 2.0.0 except mutation testing (another fleet) and Weblate (
 - [ ] **Rename `_shared` to `common`** (`restructure-features`, about half a day, while nothing else lands on `dev`).
 - [ ] **American English in the names of the code** (`quality-bar-2`): docs and Linux are done; macOS, Windows, shared
       code, packages, tests and tools remain.
-- [ ] **Remove `MenuRenderer_AppendFrameData`**, its private helpers, its tests and the `DeclaredFrames` path: no menu
-      declares a frame since 2026-12-20. On its own branch, after the mutation branch `menu-windows` has landed.
 - [ ] **Find why the Windows reload held a key for 3 to 4 s** in the stress job « prepared off » (2026-12-26, one hosted
       machine out of 13 runs; the key came out late). On its next red, read whether the stall names `GameKeys.Send`. It
       does not block a release.

@@ -34,10 +34,6 @@ global _MenuDeferredProbe := 0
 ; Probe segments one line names, the costliest own cycles first; the rest are
 ; summed into one figure.
 global MENU_DEFERRED_PROBE_TOP := 6
-; The Fill the interpreter loaded. A personal DATA frame treats a call to it as its
-; own code, and a replaced Fill as foreign code whose effects it checks again
-; (MenuRenderer_AppendFrameData).
-global _MenuPopulationLoadedFill := Object.Prototype.GetOwnPropDesc.Call(MenuPopulation.Prototype, "Fill").Call
 
 class MenuPopulationReentryError extends Error {
 }
@@ -452,9 +448,8 @@ MenuDeferred_Retire(LiveHandles) {
  * The rows a pending leaf still has to draw, sealed: the store keeps its own deep
  * copy, which no caller holds, so neither the caller's row Maps nor a reader can
  * change them. Rows go in once, at construction, and come out as fresh copies.
- * What a copy cannot isolate, the callables and menus the rows name, is checked
- * by MenuSealedRows_Stamp. The ticket keeps no data: the store is keyed by the
- * ticket's identity and drops its rows when the ticket goes.
+ * The ticket keeps no data: the store is keyed by the ticket's identity and
+ * drops its rows when the ticket goes.
  */
 class MenuSealedRows {
 	/** @param {Array} Rows The leaf rows to seal. */
@@ -487,22 +482,10 @@ MenuSealedRows_Slice(Ticket, From, To) {
 	return _MenuSealedRows_Store("slice", Ticket, From, To)
 }
 
-/**
- * The stamp a sealed store had when it was written, while it is still that store
- * and every callable and menu its rows name is intact; 0 otherwise. A store that
- * was dropped and written again under the same ticket has a new stamp.
- * @param {MenuSealedRows} Ticket
- * @returns {Integer}
- */
-MenuSealedRows_Stamp(Ticket) {
-	return _MenuSealedRows_Store("stamp", Ticket)
-}
-
 ; The one owner of every sealed row copy. Its slots are reachable from nowhere
-; else, so "put" and "drop" are the only ways they change, and each "put" takes a
-; new serial.
+; else, so "put" and "drop" are the only ways they change.
 _MenuSealedRows_Store(Operation, Ticket, From := 0, To := 0) {
-	static Slots := Map(), Serial := 0
+	static Slots := Map()
 	if !(Ticket is MenuSealedRows)
 		throw TypeError("Sealed menu rows need their ticket")
 	Key := ObjPtr(Ticket)
@@ -516,24 +499,12 @@ _MenuSealedRows_Store(Operation, Ticket, From := 0, To := 0) {
 			throw Error("Sealed menu rows are written once")
 		if !(From is Array)
 			throw TypeError("Sealed menu rows must be an Array")
-		Objects := []
-		Copy := _MenuSealedRows_Copy(From, Objects)
-		Serial += 1
-		Slots[Key] := { Rows: Copy, Objects: Objects, Serial: Serial }
-		return Serial
-	}
-	if Operation == "stamp" {
-		if !Slots.Has(Key)
-			return 0
-		Slot := Slots[Key]
-		for Value in Slot.Objects
-			if !_MenuSealedRows_ObjectIntact(Value)
-				return 0
-		return Slot.Serial
+		Slots[Key] := _MenuSealedRows_Copy(From)
+		return true
 	}
 	if !Slots.Has(Key)
 		throw Error("Sealed menu rows were dropped")
-	Rows := Slots[Key].Rows
+	Rows := Slots[Key]
 	if Operation == "count"
 		return Rows.Length
 	if Operation == "slice" {
@@ -546,40 +517,22 @@ _MenuSealedRows_Store(Operation, Ticket, From := 0, To := 0) {
 	throw ValueError("Unknown sealed menu rows operation: " . Operation)
 }
 
-; A deep copy of the Maps and Arrays; other objects are kept by identity and,
-; when Objects is given, listed for the stamp.
-_MenuSealedRows_Copy(Value, Objects := 0) {
+; A deep copy of the Maps and Arrays; other objects are kept by identity.
+_MenuSealedRows_Copy(Value) {
 	if Value is Map {
 		Copy := Map()
 		Copy.CaseSense := Value.CaseSense
 		for Key, Field in Value
-			Copy[Key] := _MenuSealedRows_Copy(Field, Objects)
+			Copy[Key] := _MenuSealedRows_Copy(Field)
 		return Copy
 	}
 	if Value is Array {
 		Copy := []
 		loop Value.Length
-			Copy.Push(Value.Has(A_Index) ? _MenuSealedRows_Copy(Value[A_Index], Objects) : unset)
+			Copy.Push(Value.Has(A_Index) ? _MenuSealedRows_Copy(Value[A_Index]) : unset)
 		return Copy
 	}
-	if IsObject(Value) && Objects is Array
-		Objects.Push(Value)
 	return Value
-}
-
-; What a receipt of the rows checked of the objects they name: a callable keeps
-; its intrinsic Call, a menu keeps its native methods.
-_MenuSealedRows_ObjectIntact(Value) {
-	if Value is Func
-		return !Object.Prototype.HasOwnProp.Call(Value, "Call")
-	if Value is Menu {
-		if ObjGetBase(Value) != Menu.Prototype
-			return false
-		for Name in ["Handle", "Add", "Delete", "Check", "Disable", "Enable", "Uncheck", "SetIcon"]
-			if Object.Prototype.HasOwnProp.Call(Value, Name)
-				return false
-	}
-	return true
 }
 
 /** Owns the unpublished remainder of native leaf menus for one root build. */

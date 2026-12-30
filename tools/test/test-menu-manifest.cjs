@@ -12067,7 +12067,7 @@ console.log(
 	const receiverHeader =
 		'MenuRenderer_Build(ManifestKey, CategoryName, DynamicHandlers, ' +
 		'GroupBuilders := "", ListProviders := "", Commands := "", StateGetters := "", ' +
-		'TargetMenu := unset, GroupDisabled := unset, DeclaredFrames := unset) {';
+		'TargetMenu := unset, GroupDisabled := unset) {';
 	const builderHeader = 'LLM_Agent_MenuBuild() {';
 	const { scriptTokens } = require('../lib/drivers/script-source.cjs');
 	function actualDefinition(text, header) {

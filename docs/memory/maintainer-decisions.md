@@ -1515,24 +1515,16 @@ re-confirmed decisions already recorded here (change penalty free, Undo with no
 timer, `/ergopti-plus-old` retired, site texts in English, a switch for the
 screen-reader notices).
 
-## Pending leaf rows are sealed; frame receipts keep every check (2026-11-22)
+## Pending leaf rows are sealed (2026-11-22)
 
-The maintainer chose sealed rows (QCM 2026-11-22) over a faster frame that
-took its pending receipts only after the provider ran: that version no longer
-refused a provider editing a nested row of an earlier pending leaf, and was
-dropped. The contract a later change must keep:
+The maintainer chose sealed rows (QCM 2026-11-22). The contract a later change
+must keep: `MenuPopulation.Fill` keeps a leaf's remaining rows in `MenuSealedRows`
+(`windows/menu/engine/population.ahk`): one store, keyed by the ticket's
+identity, holds a deep copy no caller references and only hands out fresh
+copies; `Complete` and `CompleteReplayIdentity` read through it.
 
-- `MenuPopulation.Fill` keeps a leaf's remaining rows in `MenuSealedRows`
-  (`windows/menu/engine/population.ahk`): one store, keyed by the ticket's
-  identity, holds a deep copy no caller references and only hands out fresh
-  copies; `Complete` and `CompleteReplayIdentity` read through it;
-- `MenuRenderer_AppendFrameData` takes its pending receipts before the
-  provider and checks them after every foreign call. A receipt holds each
-  ticket's stamp, which changes when the store is dropped or written again
-  and falls to 0 when a callable or menu of its rows gains an own property;
-- speed comes from sealing, never from checking less: do not move the capture
-  after the provider or skip a check to save cycles. The startup smoke fails a
-  Shortcuts build whose probe moves `menu.frame_pending_open_rows`.
+The declared DATA frame that also took receipts of these rows, its stamps and
+its startup-smoke probe are gone: no menu declared one after 2026-12-20.
 
 ## The Optimizer's change penalty starts free, at 0 (2026-11-21 to 2026-11-22)
 
