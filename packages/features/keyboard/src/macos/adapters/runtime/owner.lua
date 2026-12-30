@@ -352,9 +352,8 @@ local function check_jobs(attempt)
 			end
 			local stopped = running == false and labels[index] == KePaths.OWNED.CORE_LABEL
 			if loaded ~= true or stopped then
-				return settle_start(attempt, STATE.UNAVAILABLE, REASON.JOB_NOT_LOADED, "The launchd job " .. labels[index]
-					.. (stopped and " is loaded but not running, as after a Mac restart; the service repair starts it."
-						or " is not loaded; the service repair loads it."))
+				return settle_start(attempt, STATE.UNAVAILABLE, REASON.JOB_NOT_LOADED, "The service repair brings back the launchd job "
+					.. labels[index] .. (stopped and " (stopped)." or " (not loaded)."))
 			end
 			check(index + 1)
 		end)

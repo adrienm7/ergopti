@@ -30,7 +30,7 @@ final class Conjugations {
 	/** Between the forms of one mood and those of the other. */
 	private static final String MOODS = " / ";
 	/** Which moods may stand somewhere. */
-	private static final int FIRST = 1, SECOND = 2, EITHER_MOOD = FIRST | SECOND;
+	private static final int FIRST = 1 << 0, SECOND = 1 << 1, EITHER_MOOD = FIRST | SECOND;
 
 	/** The forms one person may take, as a line of context.toml writes them. */
 	private static final class Slot {
@@ -276,7 +276,7 @@ final class Conjugations {
 	}
 
 	/** How many words back a subject is looked for. */
-	private static final int REACH = 3;
+	private static final int REACH = Limits.CONJUGATION_REACH;
 
 	/** How many words before the typed one its subject is, or -1. */
 	private int subjectAt(Language language, Vocabulary vocabulary, Context context) {

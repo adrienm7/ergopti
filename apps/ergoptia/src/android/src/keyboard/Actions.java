@@ -39,20 +39,20 @@ final class Actions {
 		"pagedown",
 	};
 	static final String[] NAMES = {
-		"CapsWord : majuscules jusqu’à la fin du mot",
-		"Effacer jusqu’au début de la ligne",
-		"Supprimer jusqu’à la fin de la ligne",
-		"Chercher sur le Web la sélection ou le mot",
-		"Lecture ou pause",
+		Shared.Texts.ACTIONS_CAPS_WORD,
+		Shared.Texts.ACTIONS_ERASE_TO_START,
+		Shared.Texts.ACTIONS_DELETE_TO_END,
+		Shared.Texts.ACTIONS_SEARCH_WEB,
+		Shared.Texts.ACTIONS_PLAY_PAUSE,
 		"Morceau suivant",
 		"Morceau précédent",
-		"Monter le son",
-		"Baisser le son",
-		"Couper ou remettre le son",
-		"Réglages du téléphone",
-		"Rechercher dans l’application (Ctrl F)",
-		"Sélectionner la ligne",
-		"Entourer la ligne de parenthèses",
+		Shared.Texts.ACTIONS_LOUDER,
+		Shared.Texts.ACTIONS_QUIETER,
+		Shared.Texts.ACTIONS_MUTE,
+		Shared.Texts.ACTIONS_SYSTEM_SETTINGS,
+		Shared.Texts.ACTIONS_FIND,
+		Shared.Texts.ACTIONS_SELECT_LINE,
+		Shared.Texts.ACTIONS_WRAP_LINE,
 		"Paragraphe précédent",
 		"Paragraphe suivant",
 		"Page précédente",
@@ -217,7 +217,7 @@ final class Actions {
 			if (i == null) throw new android.content.ActivityNotFoundException();
 			k.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
 		} catch (android.content.ActivityNotFoundException e) {
-			android.widget.Toast.makeText(k, "Aucune application ne peut le faire", android.widget.Toast.LENGTH_SHORT).show();
+			android.widget.Toast.makeText(k, Shared.Texts.ACTIONS_NOBODY_CAN, android.widget.Toast.LENGTH_SHORT).show();
 		}
 	}
 }

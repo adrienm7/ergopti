@@ -9,9 +9,9 @@ public struct ThemeText: Equatable, Sendable {
 	/// Not the name of the app: a theme sent today must still be read if that name changes.
 	private static let begins = "theme-clavier:1 "
 	/// Longer than any theme: what is pasted may be a whole page.
-	private static let longest = 1000
-	private static let digits = 6
-	private static let longestNumber = 3
+	private static let longest = Tuning.ThemeText.longest
+	private static let digits = Tuning.ThemeText.digits
+	private static let longestNumber = Tuning.ThemeText.longestNumber
 	/// The colors, by the name the text gives them and the setting that holds them.
 	private static let colors = [
 		("fond", "cBack"), ("haut", "cTop"), ("touches", "cKey"), ("commandes", "cFn"), ("lettres", "cText"), ("entree", "cEnter"),

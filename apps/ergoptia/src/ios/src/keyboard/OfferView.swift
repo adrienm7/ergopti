@@ -6,19 +6,19 @@ import UIKit
 /// One offer of the bar: its text, after the key that would write it right now.
 final class OfferView: UIControl {
 	private enum Size {
-		static let text: CGFloat = 16
+		static let text = CGFloat(Tuning.Bar.text)
 		/// What stands at both sides of the text, and the least of it once the offer is cut.
-		static let margin: CGFloat = 12
-		static let leastMargin: CGFloat = 6
+		static let margin = CGFloat(Tuning.Bar.margin)
+		static let leastMargin = CGFloat(Tuning.Bar.leastMargin)
 		/// The width of the part of the key, and of a sign alone.
-		static let part: CGFloat = 32
-		static let sign: CGFloat = 20
+		static let part = CGFloat(Tuning.Bar.part)
+		static let sign = CGFloat(Tuning.Bar.sign)
 		/// How far a small key stands from the edges of its offer, and how round it may be.
-		static let capInset: CGFloat = 4
-		static let capCorner: CGFloat = 0.25
-		static let capShadow: CGFloat = 1
+		static let capInset = CGFloat(Tuning.Bar.capInset)
+		static let capCorner = CGFloat(Tuning.Bar.capCorner)
+		static let capShadow = CGFloat(Tuning.Bar.capShadow)
 		/// The ring of an offer the light is on.
-		static let lit: CGFloat = 3
+		static let lit = CGFloat(Tuning.Bar.lit)
 	}
 
 	private static let space = "␣"

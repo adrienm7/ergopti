@@ -3,15 +3,15 @@ package keyboard;
 import android.widget.TextView;
 import java.text.NumberFormat;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 
 /** The page of the statistics: what each period adds up to, how it is counted, and the button that erases all of it. */
 final class StatsPage {
 
-	private static final int MINUTE_MS = 60000,
-		HOUR_MIN = 60,
-		PERCENT = 100;
+	private static final long MINUTE_MS = TimeUnit.MINUTES.toMillis(1);
+	private static final long HOUR_MIN = TimeUnit.HOURS.toMinutes(1);
 	/** The size of a figure, in sp. */
-	private static final int VALUE = 15;
+	private static final int VALUE = Shared.Tuning.STATS_VALUE;
 
 	private StatsPage() {}
 
@@ -25,13 +25,13 @@ final class StatsPage {
 				ui.text(value(d, f), VALUE, ui.ink, false)
 			);
 		}
-		ui.card("Comment c’est compté");
+		ui.card(Shared.Texts.STATISTICS_HOW);
 		for (int f = 0; f < Shared.Statistics.FIGURES_ID.length; f++) ui.note(
 			Shared.Statistics.FIGURES_NAME[f] + " : " + Shared.Statistics.FIGURES_HOW[f]
 		);
 		ui.card("Effacer");
 		ui.button(
-			"Effacer les statistiques",
+			Shared.Texts.STATISTICS_FORGET,
 			false,
 			new Act() {
 				void run() {
@@ -57,7 +57,7 @@ final class StatsPage {
 		if (id.equals("speed")) return Math.round(d.speed()) + unit;
 		if (id.equals("keys")) return n.format(d.keys) + unit;
 		if (id.equals("errors")) {
-			long share = d.keys == 0 ? 0 : Math.round(((double) PERCENT * d.errors) / d.keys);
+			long share = d.keys == 0 ? 0 : Math.round((100d * d.errors) / d.keys);
 			return n.format(d.errors) + " (" + share + " %)" + unit;
 		}
 		if (!id.equals("time")) throw new IllegalArgumentException("figure " + id);

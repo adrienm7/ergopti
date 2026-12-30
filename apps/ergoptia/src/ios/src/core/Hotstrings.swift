@@ -45,7 +45,7 @@ public final class Hotstrings {
 
 	public static let magic = "★"
 	/// Above every shipped one: what the user wrote wins.
-	public static let ownPriority = 1000
+	public static let ownPriority = Tuning.Hotstrings.ownPriority
 	private static let ends = Set(" \t\n\r★,;.!?:".unicodeScalars.map(String.init))
 	/// What the French Shift level types for a sign, with either no-break space (utils_core.lua UPPER_TRIGGERS).
 	private static let shifted: [Unicode.Scalar: [String]] = [
@@ -54,10 +54,10 @@ public final class Hotstrings {
 		".": ["\u{202F}:", "\u{00A0}:"],
 	]
 	/// Beyond this many signs, those of a trigger are taken as they are only (utils_core.lua trig_upper).
-	private static let mostShiftedSigns = 4
+	private static let mostShiftedSigns = Tuning.Hotstrings.maxShiftedSigns
 	private static let quotes = Set("“”«\u{00A0}\u{202F}‘’‚„‹「『»›".unicodeScalars)
 	/// The fewest letters that call for suggestions.
-	private static let shortest = 2
+	private static let shortest = Tuning.Hotstrings.shortest
 
 	private var immediate: [String: [Int]] = [:]
 	private var ending: [String: [Int]] = [:]

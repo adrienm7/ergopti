@@ -86,7 +86,7 @@ public final class KeySearch {
 	}
 
 	/** The scores are ten times the logarithm of a share of a billion words: this is the score of all of them. */
-	private static final int ALL = 90;
+	private static final int ALL = Limits.SCORE_WHOLE;
 	private static final String ELIDED = "aeiouyh";
 
 	private final Letters letters;

@@ -43,15 +43,15 @@ struct BackupView: View {
 			} header: {
 				Text("Profils").aroundRows()
 			} footer: {
-				Text("Un point de départ. La disposition, les couleurs et les hotstrings ne changent pas.").aroundRows()
+				Text(Texts.Backup.profiles).aroundRows()
 			}
 			if model.previous != nil {
-				Section { Button("Revenir aux réglages d’avant") { model.goBack() }.accessibilityIdentifier("go-back") } footer: {
-					Text("Ceux d’avant le dernier profil, import ou retour à l’origine.").aroundRows()
+				Section { Button(Texts.Backup.back) { model.goBack() }.accessibilityIdentifier("go-back") } footer: {
+					Text(Texts.Backup.backHint).aroundRows()
 				}
 			}
 			Section {
-				Button("Enregistrer dans un fichier") {
+				Button(Texts.Backup.save) {
 					do {
 						document = Document(try model.backup())
 						isExporting = true
@@ -60,7 +60,7 @@ struct BackupView: View {
 					}
 				}
 				.accessibilityIdentifier("backup-write")
-				Button("Reprendre un fichier") { isImporting = true }.accessibilityIdentifier("backup-read")
+				Button(Texts.Backup.read) { isImporting = true }.accessibilityIdentifier("backup-read")
 			} header: {
 				Text("Fichier").aroundRows()
 			} footer: {
@@ -69,7 +69,7 @@ struct BackupView: View {
 					importées, jamais les textes copiés ni les mots appris. Ce qu’un téléphone n’a pas reste dans le fichier suivant.
 					""").aroundRows()
 			}
-			Section { Button("Tout remettre d’origine", role: .destructive) { model.askReset() }.accessibilityIdentifier("reset") }
+			Section { Button(Texts.Backup.reset, role: .destructive) { model.askReset() }.accessibilityIdentifier("reset") }
 		}
 		.pageFrame()
 		.navigationTitle(Place.backup.title)

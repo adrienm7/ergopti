@@ -27,7 +27,7 @@ public struct Key: Sendable {
 /// Where every key goes, as the Android keyboard places them.
 public struct Board: Sendable {
 	/// Two keys this near each other, in keys, stand side by side.
-	private static let touching: Float = 0.01
+	private static let touching = Float(Tuning.Board.touching)
 
 	/// Leaves this much of a key empty before each Backspace that has a key at its left, never more than half of it.
 	mutating func free(_ gap: Float) {
@@ -125,17 +125,17 @@ public struct Board: Sendable {
 		codes("_ = < > [ ] { } \\ |"),
 		codes("~ ° ^ ` $ £ § · – —")
 	]
-	private static let signWidth: Float = 11
+	private static let signWidth = Float(Tuning.Board.signWidth)
 	private static let signsRow = "even,page,emoji,space,word,back,enter"
 	/// The columns of the left hand.
-	private static let hand = 5
+	private static let hand = Tuning.Board.hand
 	/// The columns before those that only some layouts use.
-	private static let core = 10
+	private static let core = Tuning.Board.core
 	/// Space is at least this many keys wide, and a key at most this many units, so that Space takes what is left.
-	private static let leastSpace: Float = 2
-	private static let mostSame: Float = 1.3
+	private static let leastSpace = Float(Tuning.Board.leastSpace)
+	private static let mostSame = Float(Tuning.Board.mostSame)
 	/// The widest key of the row of letters that found no other place.
-	private static let mostExtra: Float = 2
+	private static let mostExtra = Float(Tuning.Board.mostExtra)
 
 	private static func codes(_ text: String) -> [String] { text.split(separator: " ").map(String.init) }
 
@@ -497,7 +497,7 @@ public struct Board: Sendable {
 	}
 
 	/// The width of a digit, for one of a key beside it.
-	private static let padDigit: Float = 1.5
+	private static let padDigit = Float(Tuning.Board.padDigit)
 	/// The tools from top to bottom. iOS lets no keyboard select everything, which Android puts there.
 	private static let padTools: [KeyKind] = [.page, .clips, .paste, .undo]
 
@@ -557,7 +557,7 @@ public struct Board: Sendable {
 	static func centerWidth(_ text: String) -> Float { centerRows(text).map(\.width).max() ?? 0 }
 
 	/// The least width between the hands worth a key.
-	private static let leastCenter: Float = 0.5
+	private static let leastCenter = Float(Tuning.Board.leastCenter)
 
 	/// Puts the user's keys between the hands, each row in the middle of the space its neighbors leave.
 	private mutating func putCenter(_ text: String, margin: Float) {

@@ -19,7 +19,7 @@ struct Replacement: Identifiable {
 /// Shows the keyboard as it would be and what changes, then asks.
 struct ReplaceView: View {
 	/// The changes named before « … et n autres ».
-	private static let shown = 12
+	private static let shown = Tuning.Backup.shown
 
 	let replacement: Replacement
 	@EnvironmentObject private var model: AppModel
@@ -39,13 +39,13 @@ struct ReplaceView: View {
 			List {
 				Section { PreviewView(settings: drawn, mode: model.mode).listRowInsets(EdgeInsets()) }
 				Section {
-					if changes.isEmpty { Text("Rien ne change : ces réglages sont déjà ceux du clavier.") }
+					if changes.isEmpty { Text(Texts.Backup.same) }
 					ForEach(changes.prefix(ReplaceView.shown), id: \.self) { Text($0) }
-					if rest > 0 { Text(rest == 1 ? "… et 1 autre" : "… et \(rest) autres") }
+					if rest > 0 { Text(rest == 1 ? Texts.Backup.oneMore : Texts.Backup.more.with("count", rest)) }
 				} footer: {
 					if replacement.left > 0 {
 						Text("""
-							\(replacement.left == 1 ? "1 réglage n’existe pas" : "\(replacement.left) réglages n’existent pas") sur iOS : \
+							\(replacement.left == 1 ? Texts.Backup.oneUnknown : Texts.Backup.unknown.with("count", replacement.left)) sur iOS : \
 							la prochaine sauvegarde les garde.
 							""").aroundRows()
 					}
@@ -70,7 +70,7 @@ struct ReplaceView: View {
 extension AppModel {
 	/// The settings once this profile took the place of any other.
 	func ask(_ profile: Profile) {
-		let name = "Profil « \(profile.name) »"
+		let name = Texts.Backup.profile.with("name", profile.name)
 		replacement = Replacement(title: name, done: "\(name) appliqué", settings: settings.wearing(profile, of: catalog.profiles))
 	}
 
@@ -78,7 +78,7 @@ extension AppModel {
 	func askReset() {
 		var usual = settings
 		usual.reset()
-		replacement = Replacement(title: "Tout remettre d’origine", done: "Réglages d’origine remis", settings: usual)
+		replacement = Replacement(title: Texts.Backup.reset, done: Texts.Backup.resetDone, settings: usual)
 	}
 
 	/// The settings of a file, read whole before anything is changed.
@@ -86,7 +86,7 @@ extension AppModel {
 		do {
 			let backup = try Backup(file, usual: settings) { id in layouts.contains { $0.id == id } }
 			replacement = Replacement(
-				title: "Importer ces réglages", done: "Réglages importés", settings: backup.settings, layouts: backup.layouts, left: backup.left)
+				title: Texts.Backup.readTitle, done: "Réglages importés", settings: backup.settings, layouts: backup.layouts, left: backup.left)
 		} catch {
 			problem = "Sauvegarde non lue : \((error as? KeyboardDataError)?.description ?? error.localizedDescription)"
 		}
@@ -96,7 +96,7 @@ extension AppModel {
 	func goBack() {
 		guard var before = previous else { return }
 		if !layouts.contains(where: { $0.id == before.layout }) { before.layout = Settings.usualLayout }
-		replace(Replacement(title: "", done: "Réglages d’avant remis", settings: before))
+		replace(Replacement(title: "", done: Texts.Backup.backDone, settings: before))
 	}
 
 	/// Keeps the settings of now, then takes the others.

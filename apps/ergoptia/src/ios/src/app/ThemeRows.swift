@@ -8,12 +8,12 @@ struct ReadyThemes: View {
 	let title: String
 	/// A tile, and what is drawn in it.
 	private enum Tile {
-		static let width: CGFloat = 96
-		static let height: CGFloat = 56
-		static let gap: CGFloat = 8
+		static let width = CGFloat(Tuning.Themes.width)
+		static let height = CGFloat(Tuning.Themes.height)
+		static let gap = CGFloat(Tuning.Themes.gap)
 		static let key = CGSize(width: 36, height: 32)
-		static let accent: CGFloat = 14
-		static let ring: CGFloat = 3
+		static let accent = CGFloat(Tuning.Themes.accent)
+		static let ring = CGFloat(Tuning.Themes.ring)
 	}
 
 	@EnvironmentObject private var model: AppModel
@@ -74,19 +74,19 @@ struct ShareTheme: View {
 			UIPasteboard.general.string = text
 			notice = "Thème copié"
 		} label: {
-			described("Copier le thème", "Couleurs et forme des touches, en une ligne")
+			described(Texts.Themes.copy, Texts.Themes.copyHint)
 		}
 		.accessibilityIdentifier("theme-copy")
-		ShareLink("Envoyer le thème", item: text)
+		ShareLink(Texts.Themes.send, item: text)
 		Button {
 			guard let theme = ThemeText(UIPasteboard.general.string ?? "", model.settings) else {
-				notice = "Aucun thème dans le texte copié"
+				notice = Texts.Themes.none
 				return
 			}
 			theme.wear(&model.settings)
 			notice = nil
 		} label: {
-			described("Coller un thème reçu", "Le texte copié remplace les couleurs")
+			described(Texts.Themes.paste, Texts.Themes.pasteHint)
 		}
 		.accessibilityIdentifier("theme-paste")
 		if let notice { Text(notice).foregroundStyle(Color.beside) }

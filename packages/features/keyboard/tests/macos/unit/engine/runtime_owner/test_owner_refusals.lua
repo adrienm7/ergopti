@@ -139,7 +139,7 @@ helpers.describe("owned runtime owner: an incomplete install", function()
 			local label = owned()[name]
 			local settled, owner = start(function(world) world.jobs[label] = false end)
 			assert_refused(logs, settled, owner, { "unavailable", "runtime_job_not_loaded",
-				"The launchd job " .. label .. " is not loaded; the service repair loads it." })
+				"The service repair brings back the launchd job " .. label .. " (not loaded)." })
 			logs.clear()
 			helpers.assert_eq(owner.release(), true)
 			settled, owner = start(function(world) world.jobs[label] = nil end)

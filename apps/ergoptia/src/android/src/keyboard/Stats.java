@@ -20,8 +20,8 @@ final class Stats {
 		/** The file of the numbers, apart from the settings. */
 		FILE = "typing";
 	/** The characters of a word: the canon of metrics.lua and metrics_wpm.js, which wpm_vectors.json holds. */
-	static final double WORD = 5;
-	private static final double MINUTE_MS = 60000;
+	static final double WORD = Shared.Tuning.STATS_WORD_LENGTH;
+	private static final double MINUTE_MS = java.util.concurrent.TimeUnit.MINUTES.toMillis(1);
 
 	/** What one day, or several, add up to. */
 	static final class Day {
@@ -154,7 +154,7 @@ final class Stats {
 	private int[] counts = new int[ROOM];
 	private int size;
 	private long lastWritten;
-	private static final int ROOM = 64;
+	private static final int ROOM = Shared.Tuning.STATS_ROOM;
 
 	Stats(Context c) {
 		this.c = c;

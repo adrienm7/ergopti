@@ -21,13 +21,13 @@ final class Needs {
 	/** Their identities, in the order of their names; the text stays the last of all. */
 	static final String[] IDS = { WRAP, APP, LINK, WORKFLOW };
 	static final String[] NAMES = {
-		"Encadrer la sélection…",
-		"Ouvrir une application…",
-		"Ouvrir un lien…",
-		"Lancer un workflow…",
+		Shared.Texts.ACTIONS_WRAP,
+		Shared.Texts.ACTIONS_APP,
+		Shared.Texts.ACTIONS_LINK,
+		Shared.Texts.ACTIONS_WORKFLOW,
 	};
 	/** What a link may open: a page, a message to write, a number to call. No file, nor the inside of an application. */
-	private static final List<String> SCHEMES = Arrays.asList("https", "http", "mailto", "tel", "sms", "geo");
+	private static final List<String> SCHEMES = Arrays.asList(Shared.Tuning.LINKS_SCHEMES);
 	private static final String USUAL_SCHEME = "https://";
 
 	private Needs() {}

@@ -122,6 +122,39 @@ test('each language of the application names every emoji and finds it by that na
 	assert.ok(Object.keys(cat).every((locale) => locales.includes(locale)));
 });
 
+test('a name file holds nothing the search words already have', () => {
+	const folder = path.join(PACKAGE, 'catalog', 'common', 'emoji', 'names');
+	const lines = (text) => text.replace(/\n$/, '').split('\n');
+	const search = lines(read('catalog', 'common', 'emoji', 'words.txt')).map((line) =>
+		line.split('|')
+	);
+	const places = [];
+	for (const file of fs.readdirSync(folder)) {
+		const text = fs.readFileSync(path.join(folder, file), 'utf8');
+		const place = /^# (\d+)\n/.exec(text)?.[1];
+		if (place) places.push(Number(place));
+		lines(text.replace(/^# .*\n/, '')).forEach((line, at) => {
+			const [names, keywords] = search[at];
+			if (place) {
+				const plain = names.split(';');
+				assert.ok(plain.length === 7 ? line !== plain[place] : line !== '', `${file}: « ${line} »`);
+				return;
+			}
+			const known = new Set([...names.split(/[; ]/), ...keywords.split(' ')]);
+			const own = line.slice(line.indexOf('|') + 1).split(' ');
+			assert.deepEqual(
+				own.filter((word) => word && known.has(word)),
+				[],
+				file
+			);
+		});
+	}
+	assert.deepEqual(
+		places.sort((a, b) => a - b),
+		[0, 1, 2, 3, 4, 5, 6]
+	);
+});
+
 test('a file that lost a line is refused', () => {
 	assert.throws(() => build().addNames('one\ntwo\n'), /2 lines of names/);
 });

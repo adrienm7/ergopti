@@ -140,6 +140,21 @@ function workflowModel() {
 	};
 }
 
+/** The pages without the rows that this keyboard draws by code (Reglages.java); a page of such rows alone is gone. */
+function drawnPages(pages) {
+	const isDrawn = ({ byCode }) => !byCode?.includes('android');
+	return Object.fromEntries(
+		Object.entries(pages)
+			.map(([name, sections]) => [
+				name,
+				sections
+					.map((section) => ({ ...section, rows: section.rows.filter(isDrawn) }))
+					.filter(({ rows }) => rows.length > 0)
+			])
+			.filter(([, sections]) => sections.length > 0)
+	);
+}
+
 /** The pages of settings, each choice with its list in place of the name of the list. */
 function settingsPages() {
 	const lists = {
@@ -147,7 +162,7 @@ function settingsPages() {
 		look: readJson(touch('look.json')),
 		clipboard: readJson(CLIPBOARD)
 	};
-	const { pages } = readJson(touch('settings', 'pages.json'));
+	const pages = drawnPages(readJson(touch('settings', 'pages.json')).pages);
 	for (const row of rowsOf(pages)) {
 		if (!row.choices) continue;
 		const [file, name] = row.choices.split('.');
@@ -165,6 +180,17 @@ const TIMINGS = Object.freeze({
 	least: 'wpm_min_duration_ms',
 	idle: 'wpm_idle_reset_ms'
 });
+
+/** What both phones are tuned by, with what the computers own: the word a speed counts, the signs a hotstring shifts. */
+function tuning() {
+	const { hotstrings, keystats } = parse(fs.readFileSync(TIMING, 'utf8'));
+	const data = readJson(touch('tuning.json'));
+	return {
+		...data,
+		hotstrings: { ...data.hotstrings, maxShiftedSigns: hotstrings.shifted_signs_per_trigger },
+		stats: { ...data.stats, wordLength: keystats.wpm_chars_per_word }
+	};
+}
 
 /** The page of the typing statistics, with the times the computers count by. */
 function statistics() {
@@ -252,9 +278,11 @@ function sharedClass() {
 			Statistics: statistics(),
 			Workflows: workflowModel(),
 			WrapSymbols: wrapSymbols(),
-			Defaults: defaultsTable(settingsPages())
+			Defaults: defaultsTable(settingsPages()),
+			Tuning: tuning(),
+			Texts: readJson(touch('texts.json'))
 		}
 	);
 }
 
-module.exports = Object.freeze({ settingsPages, sharedClass, statistics });
+module.exports = Object.freeze({ settingsPages, sharedClass, statistics, tuning });

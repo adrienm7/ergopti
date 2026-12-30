@@ -23,7 +23,7 @@ final class Braille: Way {
 		var guide: [(text: String, how: String)] {
 			func points(_ cell: String) -> String { (cell.count == 1 ? "point " : "points ") + Braille.points(cell) }
 			return letters.map { ($0.text, points($0.dots)) }
-				+ digits.map { ($0.text, "\(points(number)), puis \(points($0.dots))") }
+				+ digits.map { ($0.text, Texts.Braille.after.with("sign", points(number)).with("dots", points($0.dots))) }
 				+ pairs.map { sign in (sign.text, sign.dots.split(separator: " ").map { points(String($0)) }.joined(separator: ", puis ")) }
 		}
 	}
@@ -125,7 +125,7 @@ final class Braille: Way {
 			let text = isNumber ? cells.digit(waiting) : cells.letter(waiting)
 			return [Braille.points(waiting) + (text.map { "   \($0)" } ?? "")]
 		}
-		if !half.isEmpty { return ["Signe : \(Braille.points(half))…"] }
+		if !half.isEmpty { return [Texts.Braille.pending.with("dots", Braille.points(half))] }
 		if isNumber { return ["Chiffres"] }
 		return isCapital ? [isAllCapital ? "Capitales" : "Majuscule"] : []
 	}

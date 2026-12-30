@@ -4,9 +4,9 @@
 /// that row do the same. The button is the whole keyboard (Scan.java).
 public final class Scan {
 	/// A row whose keys went by so many times was chosen by mistake.
-	private static let turns = 2
+	private static let turns = Tuning.Scan.turns
 	/// The light rests after the rows went by this many times: a phone put down spends nothing. A press wakes it.
-	private static let rest = 5
+	private static let rest = Tuning.Scan.rest
 
 	/// What a press chooses.
 	public enum Target: Hashable, Sendable {

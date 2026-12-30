@@ -36,7 +36,7 @@ const TOUCH = path.join(
 	'common'
 );
 /** The cases every phone keyboard answers. */
-const CASES = repoPaths.abs('packages', 'features', 'touch-keyboard', 'tests', 'android', 'unit');
+const CASES = repoPaths.abs('packages', 'features/touch-keyboard/tests/android/unit');
 /** The layouts whose file of macOS the tests read. */
 const KEYLAYOUTS = ['ergopti', 'ergol', 'optimot'];
 /** What learned words and addresses do, on every system. */
@@ -44,10 +44,7 @@ const LEARNED_CASES = path.join(DICTIONARY, 'tests', 'common', 'unit', 'learned_
 /** The speed of the moment, which the computers replay too. */
 const SPEED_CASES = repoPaths.abs(
 	'metrics',
-	'tests',
-	'common',
-	'unit',
-	'live_wpm_produced_text_vectors.json'
+	'tests/common/unit/live_wpm_produced_text_vectors.json'
 );
 /** The characters that decide of the space after a hotstring, which every system reads. */
 const SPACES = path.join(repoPaths.abs('hotstrings.catalog'), 'common', 'magic_key_space.json');
@@ -310,7 +307,7 @@ function each(row) {
 
 /** A row as the keyboard reads it: its choices and its default written out. */
 function completed(own, shared) {
-	const { default_of: source, without = [], also, first, ...rest } = own;
+	const { default_of: source, without = [], also, ...rest } = own;
 	const isShared = !own.type;
 	if (isShared) {
 		// A slot has no text in the shared pages: its name is written here, for its page and for the search.
@@ -318,6 +315,7 @@ function completed(own, shared) {
 			'id',
 			'help',
 			'needs',
+			'without',
 			'byKeys',
 			...(own.id.startsWith('slot:') ? ['label'] : [])
 		];
@@ -337,6 +335,8 @@ function completed(own, shared) {
 		max,
 		step,
 		unit,
+		first,
+		byCode: _byCode,
 		...row
 	} = {
 		...(isShared ? shared.get(own.id) : {}),

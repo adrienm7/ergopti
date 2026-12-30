@@ -28,7 +28,7 @@ public final class KeySearch {
 	}
 
 	/// The scores are ten times the logarithm of a share of a billion words: this is the score of all of them.
-	private static let all = 90
+	private static let all = Limits.Score.whole
 	private static let elided = Set("aeiouyh".utf8)
 
 	private let letters: Letters

@@ -5,11 +5,11 @@
 /// of a language in context.toml; a language without them has pronouns alone.
 struct Subjects {
 	/// Joins the words that tell something together: « elle_est ».
-	private static let joined: UInt16 = 0x5F
+	private static let joined = Units("_".utf16)[0]
 	/// After an article that tells something only before a consonant.
-	private static let consonant: UInt16 = 0x2B
+	private static let consonant = Units("+".utf16)[0]
 	/// The most words one of these names holds.
-	private static let longest = 4
+	private static let longest = Limits.Subject.longest
 	static let plurals = ["s", "x"].map { Units($0.utf16) }
 
 	/// What a language says of its nouns.

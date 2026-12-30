@@ -19,7 +19,7 @@ struct Conjugations {
 	/// Between the forms of one mood and those of the other.
 	private static let moods = "/"
 	/// How many words back a subject is looked for.
-	private static let reach = 3
+	private static let reach = Limits.Conjugation.reach
 
 	/// Which moods may stand somewhere.
 	private struct Moods: OptionSet {

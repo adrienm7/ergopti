@@ -4,14 +4,14 @@
 /// removes one word more at each step to the left and gives them back on its way to the right (Eraser.java).
 public struct Eraser: Sendable {
 	/// How far a finger goes for each word, in points.
-	public static let step = 22.0
+	public static let step = Double(Tuning.Eraser.step)
 	/// The wait between two letters, at first then once the finger clearly stays, in seconds; after so many of them, words.
 	private static let (slow, fast, word) = (0.075, 0.035, 0.17)
 	private static let (fastAfter, wordsAfter) = (12, 30)
 	/// What a slide may remove at most: nobody means more.
-	private static let most = 2000
+	private static let most = Tuning.Eraser.most
 	/// The longest text the key removes before the finger slides, in characters.
-	private static let mostGone = 24
+	private static let mostGone = Tuning.Eraser.mostGone
 
 	/// How fast the key goes, 1 being the usual pace.
 	private let speed: Double

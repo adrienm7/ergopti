@@ -26,10 +26,10 @@ public struct LearnedWord: Codable, Equatable, Identifiable, Sendable {
 			switch today - day {
 			case ...0: return ", aujourd’hui"
 			case 1: return ", hier"
-			case let ago: return ", il y a \(ago) jours"
+			case let ago: return Texts.Words.daysAgo.with("days", ago)
 			}
 		}
-		return "Écrit \(times) fois\(when ?? "")\(times < least ? ". Pas encore proposé" : "")"
+		return Texts.Words.written.with("times", times).with("when", when ?? "") + (times < least ? Texts.Words.notYet : "")
 	}
 }
 
@@ -113,9 +113,9 @@ public struct LearnedList: Sendable {
 /// Which words the user may add by hand, and how a file gives them.
 public struct LearnedRules: Sendable {
 	/// Shorter, a word is typed faster than it is chosen.
-	private static let shortest = 3
+	private static let shortest = Tuning.Learned.shortest
 	/// The most words one file adds.
-	private static let most = 3000
+	private static let most = Tuning.Learned.most
 	private static let mostTimes = 999_999
 	private static let inside: Set<Character> = ["'", "’", "-"]
 
@@ -132,13 +132,13 @@ public struct LearnedRules: Sendable {
 
 	/// Why a text can be no learned word, or nil when it can.
 	public func refusal(_ word: String) -> String? {
-		if word.count < LearnedRules.shortest { return "Il faut au moins \(LearnedRules.shortest) lettres" }
-		if word.count > longest { return "Un mot a \(longest) lettres au plus" }
-		if word.contains(where: \.isNumber) { return "Un mot appris ne contient pas de chiffre" }
+		if word.count < LearnedRules.shortest { return Texts.Words.tooShort.with("count", LearnedRules.shortest) }
+		if word.count > longest { return Texts.Words.tooLong.with("count", longest) }
+		if word.contains(where: \.isNumber) { return Texts.Words.digit }
 		if word.first?.isLetter != true || !word.allSatisfy({ $0.isLetter || LearnedRules.inside.contains($0) }) {
-			return "Un seul mot, sans espace ni ponctuation"
+			return Texts.Words.severalWords
 		}
-		return letters.toLower(Units(word.utf16)) == nil ? "Ce mot a un signe que les suggestions ne connaissent pas" : nil
+		return letters.toLower(Units(word.utf16)) == nil ? Texts.Words.unknownSign : nil
 	}
 
 	/// The words of a file, one on each line, followed or not by its count, and how many lines were left.

@@ -4,7 +4,7 @@
 /// the signs the user chose for this key of this layout.
 public enum Held {
 	/// As many as a phone shows on one line.
-	public static let most = 8
+	public static let most = Tuning.Held.most
 	/// The layers in the order they are offered: Shift, AltGr, both, none.
 	private static let levels: [Layout.Level] = [.shift, .altgr, [.shift, .altgr], []]
 
@@ -60,7 +60,7 @@ public enum Held {
 /// How often each sign of a long press is taken, so that the usual ones may come first. The counts stay in the keyboard.
 public struct HeldUses: Codable, Equatable, Sendable {
 	/// At this count all are halved: what was usual once gives way to what is now.
-	private static let full = 64
+	private static let full = Tuning.Held.full
 
 	private var counts: [String: Int] = [:]
 

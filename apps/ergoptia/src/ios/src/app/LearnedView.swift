@@ -35,12 +35,12 @@ struct AddressesRow: View {
 	}
 }
 
-private let needsAccess = "iOS ne laisse le clavier donner cette liste à l’application qu’avec l’accès complet."
+private let needsAccess = Texts.Words.needsAccess
 
 /// The learned words: found by a few letters, added, written another way, forgotten, sent away, or put in a file.
 private struct WordsView: View {
 	/// The rows made at once: thousands of them would hold the page still.
-	private static let shown = 60
+	private static let shown = Tuning.Words.shown
 	private static let file = "mots-appris.txt"
 
 	/// The file while iOS moves it.
@@ -77,52 +77,52 @@ private struct WordsView: View {
 				}
 			}
 			Section {
-				Button("Ajouter un mot") { edit("") }.accessibilityIdentifier("word-add")
+				Button(Texts.Words.add) { edit("") }.accessibilityIdentifier("word-add")
 				Picker("Ordre", selection: $order) { ForEach(LearnedList.Order.allCases, id: \.self) { Text($0.rawValue).tag($0) } }
 					.pickerStyle(.segmented)
 			} footer: {
 				Text(model.settings.flag("learn")
-					? "Ce qui est tapé souvent est proposé ensuite. Cette liste reste sur l’appareil."
-					: "L’apprentissage est désactivé dans la page Suggestions : ces mots ne servent plus.").aroundRows()
+					? Texts.Words.intro
+					: Texts.Words.off).aroundRows()
 			}
 			Section {
 				if model.known == nil { Text(needsAccess) }
 				ForEach(found.prefix(shown)) { row($0) }
-				if found.count > shown { Button("Montrer la suite") { shown += WordsView.shown } }
+				if found.count > shown { Button(Texts.Keyboard.moreRows) { shown += WordsView.shown } }
 			} header: {
 				Text(said(found.count)).aroundRows()
 			} footer: {
-				Text("Le clavier fait ces changements quand il s’ouvre.").aroundRows()
+				Text(Texts.Words.later).aroundRows()
 			}
 			if !learned.banned.isEmpty {
 				Section {
 					ForEach(learned.banned, id: \.self) { word in
-						Button("Proposer « \(word) »") { model.wish([word: .forgotten], "« \(word) » est proposé de nouveau") }
+						Button("Proposer « \(word) »") { model.wish([word: .forgotten], Texts.Words.back.with("word", word)) }
 					}
 				} header: {
 					Text("Jamais proposés").aroundRows()
 				} footer: {
-					Text("Ni proposés, ni écrits par la correction. Un appui les propose de nouveau.").aroundRows()
+					Text(Texts.Words.bannedHint).aroundRows()
 				}
 			}
 			Section {
-				if !learned.words.isEmpty { Button("Exporter les mots") { isExporting = true } }
-				Button("Ajouter les mots d’un fichier") { isImporting = true }
+				if !learned.words.isEmpty { Button(Texts.Words.export) { isExporting = true } }
+				Button(Texts.Words.read) { isImporting = true }
 			} header: {
 				Text("Fichier").aroundRows()
 			} footer: {
-				Text("Un mot par ligne, suivi du nombre de fois où il a été écrit. Les mots déjà connus restent.").aroundRows()
+				Text(Texts.Words.readHint).aroundRows()
 			}
 		}
 		.pageFrame()
-		.searchable(text: $search, prompt: "Chercher un mot appris")
+		.searchable(text: $search, prompt: Texts.Words.search)
 		.onChange(of: search) { _ in shown = WordsView.shown }
 		.navigationTitle(title)
 		.alert(
-			edited == "" ? "Ajouter un mot" : "Corriger « \(edited ?? "") »",
+			edited == "" ? Texts.Words.add : "Corriger « \(edited ?? "") »",
 			isPresented: .init(get: { edited != nil }, set: { if !$0 { edited = nil } })
 		) {
-			TextField("Un nom, un terme de métier…", text: $text).autocorrectionDisabled().textInputAutocapitalization(.never)
+			TextField(Texts.Words.hint, text: $text).autocorrectionDisabled().textInputAutocapitalization(.never)
 				.accessibilityIdentifier("word-text")
 			Button("Enregistrer") { [edited] in model.write(edited ?? "", as: text) }
 			Button("Annuler", role: .cancel) {}
@@ -138,7 +138,7 @@ private struct WordsView: View {
 
 	private func said(_ count: Int) -> String {
 		let asked = search.trimmingCharacters(in: .whitespaces)
-		if count == 0 { return asked.isEmpty ? "Aucun mot appris pour l’instant." : "Aucun mot appris ne contient « \(asked) »." }
+		if count == 0 { return asked.isEmpty ? Texts.Words.none : Texts.Words.noneWith.with("asked", asked) }
 		return count == 1 ? "1 mot" : "\(count) mots"
 	}
 
@@ -154,13 +154,13 @@ private struct WordsView: View {
 		}
 		.accessibilityIdentifier("word-\(word)")
 		.swipeActions {
-			Button("Oublier", role: .destructive) { model.wish([word: .forgotten], "« \(word) » est oublié") }
-			Button("Ne plus proposer") { model.wish([word: .banned], "« \(word) » ne sera plus proposé") }
+			Button("Oublier", role: .destructive) { model.wish([word: .forgotten], Texts.Words.forgotten.with("word", word)) }
+			Button(Texts.Words.ban) { model.wish([word: .banned], Texts.Words.banned.with("word", word)) }
 		}
 		.contextMenu {
 			Button("Corriger") { edit(word) }
-			Button("Oublier", role: .destructive) { model.wish([word: .forgotten], "« \(word) » est oublié") }
-			Button("Ne plus proposer") { model.wish([word: .banned], "« \(word) » ne sera plus proposé") }
+			Button("Oublier", role: .destructive) { model.wish([word: .forgotten], Texts.Words.forgotten.with("word", word)) }
+			Button(Texts.Words.ban) { model.wish([word: .banned], Texts.Words.banned.with("word", word)) }
 		}
 	}
 }
@@ -176,12 +176,12 @@ private struct AddressesView: View {
 		List {
 			Section {
 				if known == nil { Text(needsAccess) } else if found.isEmpty {
-					Text(search.isEmpty ? "Rien pour l’instant." : "Rien ne correspond.")
+					Text(search.isEmpty ? Texts.Words.nothingYet : Texts.Words.nothingFound)
 				}
 				ForEach(found, id: \.self) { Text($0) }
 					.onDelete { places in for place in places { model.wishes[found[place]] = Wish(.forgotten) } }
 			} footer: {
-				Text("Dans le clavier, un appui long sur une suggestion propose aussi de l’oublier.").aroundRows()
+				Text(Texts.Words.longPress).aroundRows()
 			}
 		}
 		.pageFrame()
@@ -243,9 +243,9 @@ extension AppModel {
 		let words = learned.words
 		func times(_ word: String) -> Int { words.first { $0.word == word }?.times ?? 0 }
 		if word.isEmpty {
-			wish([now: .known(times: max(times(now), added), isKept: true)], "« \(now) » est ajouté")
+			wish([now: .known(times: max(times(now), added), isKept: true)], Texts.Words.added.with("word", now))
 		} else {
-			wish([word: .forgotten, now: .known(times: max(1, times(word) + times(now)), isKept: true)], "« \(word) » s’écrit « \(now) »")
+			wish([word: .forgotten, now: .known(times: max(1, times(word) + times(now)), isKept: true)], Texts.Words.changed.with("word", word).with("now", now))
 		}
 	}
 
@@ -253,11 +253,11 @@ extension AppModel {
 	func bring(_ data: Data) {
 		let (words, left) = learnedRules.read(String(decoding: data, as: UTF8.self), added: added)
 		if words.isEmpty {
-			problem = "Aucun mot à ajouter dans ce fichier"
+			problem = Texts.Words.readNone
 			return
 		}
 		let known = Dictionary(uniqueKeysWithValues: learned.words.map { ($0.word, $0.times) })
-		let lines = left == 0 ? "" : left == 1 ? ", 1 ligne laissée" : ", \(left) lignes laissées"
+		let lines = left == 0 ? "" : left == 1 ? Texts.Words.oneLeft : Texts.Words.left.with("count", left)
 		wish(
 			Dictionary(uniqueKeysWithValues: words.map { ($0.key, .known(times: max(known[$0.key] ?? 0, $0.value), isKept: true)) }),
 			"\(words.count) \(words.count == 1 ? "mot ajouté" : "mots ajoutés")\(lines)")

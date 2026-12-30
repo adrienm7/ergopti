@@ -3,7 +3,8 @@
 # The pages of settings of the iOS keyboard. A row that is an id alone is the
 # one of the data both phones share, in the touch-keyboard module: its
 # label, its choices and its default are written there and nowhere else. Such a
-# row may only change its help, where the shared one speaks of Android; a slot
+# row may only change its help, where the shared one speaks of Android, and leave
+# out the choices iOS lacks; a slot
 # also has its label here, since the shared pages leave its texts to code. The
 # other rows are those the shared pages leave to code, or that iOS alone has;
 # their lists and defaults still name the shared data where it has them:
@@ -42,9 +43,9 @@ rows = [
 	{ id = "split_row", type = "row", default_of = "arrangements.rows.handsFree", label = "Rangée du bas, clavier coupé" },
 	{ id = "whole_row", type = "row", default_of = "arrangements.rows.wide", label = "Rangée du bas, écran large fusionné" },
 	{ id = "center", type = "choice", choices = "arrangements.center", default_of = "arrangements.center.0.keys", label = "Entre les deux mains", help = "Sur un écran large, clavier coupé" },
-	{ id = "apartOpen", type = "slider", follows = "space", default = 4, min = 0, max = 150, step = 1, label = "Marges des touches du milieu", help = "Sur un écran large, clavier coupé", when = { id = "center", notIn = [""] } },
+	{ id = "apartOpen" },
 	{ id = "apart_flatOpen", type = "slider", follows = "apartOpen", default = 4, min = 0, max = 150, step = 1, label = "Marges des touches du milieu, écran couché", when = { id = "sizesApart", in = [true] } },
-	{ id = "apart_openOpen", type = "slider", follows = "apartOpen", default = 4, min = 0, max = 150, step = 1, label = "Marges des touches du milieu, écran déplié ou tablette", when = { id = "openApart", in = [true] } },
+	{ id = "apart_openOpen" },
 	{ id = "pad", help = "Désactivé, un champ de nombres garde les lettres et la rangée des chiffres" },
 	{ id = "padOrder" },
 	{ id = "padShape" },
@@ -135,13 +136,13 @@ symbol = "paintpalette"
 rows = [
 	{ id = "theme", type = "choice", choices = "look.themes", without = ["dynamic"], also = "themes.ready", default_of = "look.themes.0.id", label = "Thème" },
 	{ id = "slot:readyThemes", label = "Thèmes tout faits" },
-	{ id = "themeNight", type = "choice", choices = ["look.themes", "themes.ready"], first = "Le même que le jour", without = ["dynamic"], default = "", label = "Thème de nuit", help = "Porté quand iOS passe en sombre" },
+	{ id = "themeNight", without = ["dynamic"], help = "Porté quand iOS passe en sombre" },
 	{ id = "slot:shareTheme", label = "Partager le thème" },
 	{ id = "slot:accents", label = "Accent" },
 	{ id = "cHot", type = "color", default = "", label = "Autre couleur d’accent" },
 	{ id = "slot:ownColors", label = "Palettes" },
 	{ id = "cBack", type = "color", default = "", label = "Fond", when = { id = "theme", in = ["custom"] } },
-	{ id = "cTop", type = "color", default = "", label = "Haut du fond", help = "Le fond va de cette couleur, au-dessus des touches, à l’autre, en dessous", when = { id = "theme", in = ["custom"] } },
+	{ id = "cTop" },
 	{ id = "cKey", type = "color", default = "", label = "Touches", when = { id = "theme", in = ["custom"] } },
 	{ id = "cFn", type = "color", default = "", label = "Touches spéciales", when = { id = "theme", in = ["custom"] } },
 	{ id = "cText", type = "color", default = "", label = "Lettres", when = { id = "theme", in = ["custom"] } },
@@ -247,10 +248,10 @@ title = "Suggestions et correction"
 symbol = "text.badge.checkmark"
 rows = [
 	{ id = "word_fr", type = "switch", default = true, label = "J’écris en français" },
-	{ id = "wordsFix_fr", type = "switch", default = true, label = "Corriger en français", help = "Sinon, les corrections sont seulement proposées", when = { id = "word_fr", in = [true] } },
+	{ id = "wordsFix_fr" },
 	{ id = "wordsFrench", help = "Le pays. Au Québec, pas d’espace avant ! ? ;" },
 	{ id = "word_en", type = "switch", default = true, label = "J’écris en anglais" },
-	{ id = "wordsFix_en", type = "switch", default = true, label = "Corriger en anglais", help = "Sinon, les corrections sont seulement proposées", when = { id = "word_en", in = [true] } },
+	{ id = "wordsFix_en" },
 	{ id = "wordsEnglish", help = "Le pays : colour ou color, realise ou realize" },
 	{ id = "languageCue" },
 	{ id = "tips" },
@@ -316,7 +317,7 @@ rows = [
 	{ id = "back", type = "choice", default = "", values = ["", "image"], names = ["Aucune", "Image"], label = "Image de fond" },
 	{ id = "pickFilter", type = "slider", byKeys = true, default = 0, min = 0, max = 3, step = 1, label = "Filtre des dispositions" },
 	{ id = "pickOrder", type = "slider", byKeys = true, default = 0, min = 0, max = 7, step = 1, label = "Ordre des dispositions" },
-	{ id = "allSettings", type = "switch", default = false, label = "Toujours tous les réglages", help = "Sinon, chaque page montre les plus utiles, puis « Plus de réglages »" },
+	{ id = "allSettings" },
 ]
 
 # What the shared pages have and these do not, each with its reason. The build

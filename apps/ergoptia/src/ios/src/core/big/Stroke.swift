@@ -10,16 +10,16 @@ public struct Stroke: Sendable {
 	}
 
 	/// The sides, clockwise from the top.
-	static let sides = 8
+	static let sides = Tuning.Stroke.sides
 	private static let side = 2 * Double.pi / Double(sides)
 	/// A finger back within this share of its farthest point has returned.
-	private static let back: Float = 0.45
+	private static let back = Float(Tuning.Stroke.back)
 	/// Three quarters of a turn are a circle: a slide out and back turns by a half.
 	private static let round = 1.5 * Double.pi
 	/// A bend sharper than this is where the finger comes back, not a part of a circle.
 	private static let sharp = 0.6 * Double.pi
 	/// The part of a slide that must be gone before its direction is read again, as a share of it.
-	private static let step: Float = 0.3
+	private static let step = Float(Tuning.Stroke.step)
 
 	private let from: SIMD2<Float>
 	private let least: Float

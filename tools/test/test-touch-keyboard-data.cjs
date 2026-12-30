@@ -181,6 +181,7 @@ assert.equal(settings.size, rows.filter(({ id }) => id).length, 'a setting is de
 const lists = {
 	choices,
 	look: JSON.parse(data('look.json')),
+	themes: JSON.parse(data('themes.json')),
 	clipboard
 };
 /** The groups of signs that wrap a selection: one switch for each group of the computers, on where theirs is. */
@@ -198,12 +199,15 @@ assert.deepEqual(
 	wraps,
 	'pages.json: the signs around a selection follow wrap_symbols.json'
 );
-const TYPES = { switch: 'boolean', slider: 'number' };
+const TYPES = { switch: 'boolean', slider: 'number', color: 'string' };
 for (const row of rows) {
 	if (row.type === 'slot') continue;
 	if (row.type === 'choice') {
-		const [file, name] = row.choices.split('.');
-		const ids = lists[file][name].map(({ id, count }) => id ?? count);
+		const ids = [row.choices].flat().flatMap((list) => {
+			const [file, name] = list.split('.');
+			return lists[file][name].map(({ id, count }) => id ?? count);
+		});
+		if (row.first) ids.push('');
 		assert.ok(ids.includes(row.default), `${row.id}: « ${row.default} » is none of its choices`);
 	} else assert.equal(typeof row.default, TYPES[row.type], row.id);
 	if (row.follows) assert.ok(settings.has(row.follows), `${row.id}: no setting ${row.follows}`);

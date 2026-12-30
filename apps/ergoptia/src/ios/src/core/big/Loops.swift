@@ -21,9 +21,9 @@ public struct Loop: Sendable {
 	}
 
 	/// A finger is back a little inside the circle, or trembling on its line would write.
-	private static let back = 0.85
+	private static let back = Tuning.Loops.back
 	/// A fast finger is followed in steps of this many radii.
-	private static let step = 0.125
+	private static let step = Tuning.Loops.step
 
 	private let ring: Ring
 	private let center: SIMD2<Float>
@@ -109,9 +109,10 @@ final class Loops: Way {
 
 		private func how(_ loop: Int) -> String {
 			let turn = ring.turn(loop)
-			let turned = turn == 0
-				? "" : ", tourner \(Loops.turns[abs(turn) - 1]) \(turn > 0 ? "dans le sens des aiguilles d’une montre" : "dans l’autre sens")"
-			return "sortir \(Loops.sides[ring.start(loop)])\(turned), revenir"
+			let side = Loops.sides[ring.start(loop)]
+			if turn == 0 { return Texts.Loops.straight.with("side", side) }
+			return Texts.Loops.turned.with("side", side).with("turn", Loops.turns[abs(turn) - 1])
+				.with("way", turn > 0 ? Texts.Loops.clockwise : Texts.Loops.counterclockwise)
 		}
 	}
 
@@ -122,10 +123,8 @@ final class Loops: Way {
 	private static let lifted: Character = "."
 	private static let lost: Character = "?"
 	private static let first = Unicode.Scalar("A").value
-	private static let sides = [
-		"en haut", "en haut à droite", "en bas à droite", "en bas", "en bas à gauche", "en haut à gauche"
-	]
-	private static let turns = ["d’un secteur", "de deux secteurs", "de trois secteurs"]
+	private static let sides = Texts.Loops.sides
+	private static let turns = Texts.Loops.turns
 
 	private let table: Table
 	private let isSpaced: Bool
@@ -145,7 +144,7 @@ final class Loops: Way {
 	static func lifted(_ value: String) -> String { value + String(lifted) }
 
 	static func spoken(_ value: String) -> String {
-		"Cercle d’où une boucle écrit " + (Signal.of(value).first == letters ? "une lettre" : "un chiffre ou un signe")
+		Texts.Loops.circle.with("what", Signal.of(value).first == letters ? Texts.Signs.letter : Texts.Signs.digitOrSign)
 	}
 
 	func takes(_ signal: String) {
@@ -173,8 +172,8 @@ public struct LoopFace: Sendable {
 	/// How far aside each turn moves its letter, in radians.
 	private static let aside = 8 * Double.pi / 180
 	/// The size of the letter chosen, and the radius of what rings it, as shares of half the area.
-	private static let chosen: Float = 0.36
-	private static let ring: Float = 0.1
+	private static let chosen = Float(Tuning.Loops.chosen)
+	private static let ring = Float(Tuning.Loops.ring)
 
 	/// A letter of the area.
 	public struct Letter: Sendable {

@@ -66,10 +66,10 @@ public enum KeyAction: Equatable, Sendable {
 /// keys. Every touch goes through here; the screen draws what this says.
 public final class KeyboardModel {
 	/// The quickest second press on Shift that keeps it.
-	private static let lockSeconds = 0.35
-	private static let wordJump = 40
+	private static let lockSeconds = Tuning.Keyboard.lockSeconds
+	private static let wordJump = Tuning.Keyboard.wordJump
 	/// From this width a screen counts as open, in points: an iPad, or a phone on its side.
-	public static let wide = 580.0
+	public static let wide = Double(Tuning.Keyboard.wide)
 
 	public private(set) var settings: Settings
 	public let typist: Typist
@@ -239,7 +239,7 @@ public final class KeyboardModel {
 	}
 
 	/// The least width of a key before the margins of those between the hands give way, in points.
-	private static let leastKey = 26.0
+	private static let leastKey = Double(Tuning.Keyboard.keyLeast)
 	/// The width of all the keys, and what stays free beside those between the hands, in points.
 	private var keysWidth = 0.0
 	private var centerMargin = 0.0
@@ -427,7 +427,7 @@ public final class KeyboardModel {
 	/// The height of a row for the width of a key, as drawn: distances are measured in widths.
 	public var ratio: Float = 1
 	/// The part of a key, from its middle, that a finger aiming at it seldom leaves.
-	private static let aimed: Float = 0.3
+	private static let aimed = Float(Tuning.Keyboard.aimed)
 
 	private func scaled(_ touch: (x: Float, y: Float)) -> (x: Float, y: Float) { (touch.x, touch.y * ratio) }
 
@@ -736,7 +736,7 @@ public final class KeyboardModel {
 	/// The keys that open a layer: what waits goes on after them.
 	private static let layers = Set([KeyKind.shift, .caps, .alt])
 	/// How far from its key a touch still counts on a board of big keys, in points.
-	private static let bigReach: Float = 26
+	private static let bigReach = Float(Tuning.Keyboard.bigReach)
 
 	/// Writes a letter that signals made, as a capital under Shift.
 	private func write(made text: String) {
@@ -869,12 +869,12 @@ public final class KeyboardModel {
 	// ======= Aim =======
 
 	/// The middle of a key that no prediction can take, in key widths from its center.
-	private static let heart: Float = 0.25
+	private static let heart = Float(Tuning.Keyboard.heart)
 	/// The chance given to a letter no word expects, and that of a sign, which no word tells anything about.
-	private static let rare: Float = 0.001
-	private static let sign: Float = 0.03
+	private static let rare = Float(Tuning.Keyboard.rare)
+	private static let sign = Float(Tuning.Keyboard.sign)
 	/// How far from its key a touch still counts, in key widths.
-	private static let farthest: Float = 0.7
+	private static let farthest = Float(Tuning.Keyboard.farthest)
 
 	/// How far a likely letter reaches, as a share of a key.
 	private func reach(at time: Double) -> Float {

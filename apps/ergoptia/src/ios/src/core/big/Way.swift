@@ -106,7 +106,7 @@ public enum Signal {
 		let signal = of(value)
 		if Pen.draws(value) { return Pen.spoken(signal) }
 		if Loops.draws(value) { return Loops.spoken(value) }
-		if signal == pressed { return "Point, ou trait si l’appui dure" }
+		if signal == pressed { return Texts.Morse.key }
 		return signal.first?.isNumber == true ? "Point \(signal)" : Morse.spoken(signal)
 	}
 }

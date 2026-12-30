@@ -4,10 +4,10 @@
 /// person. Space, of no use there, gives them their place, so that no other key moves (FieldKeys.java).
 public enum FieldKeys {
 	static let end = ".com"
-	private static let ends = [".fr", ".org", ".net", ".eu", ".be", ".ch", ".ca"]
+	private static let ends = Tuning.Fields.ends
 	/// How wide each one is, in keys and as a share of Space, which keeps the larger half; none on a Space too narrow.
 	static let (width, share): (Float, Float) = (1.1, 0.27)
-	static let least: Float = 2
+	static let least = Float(Tuning.Fields.least)
 
 	/// What stands at the left of Space in this field, or nil for a text like another.
 	static func first(_ field: FieldKind) -> String? {

@@ -701,9 +701,11 @@
 					"correctSend",
 					"trustSlow",
 					"languageCue",
-					"wordsWhole"
+					"wordsWhole",
+					"wordsFix_fr",
+					"wordsFix_en"
 				],
-				"ios": ["word_fr", "word_en", "wordsFix_fr", "wordsFix_en"]
+				"ios": ["word_fr", "word_en"]
 			},
 			"systems": {
 				"windows": {
@@ -1740,8 +1742,8 @@
 				"android": "0.16.0"
 			},
 			"covers": {
-				"phone": ["slot:between", "slot:betweenFlat"],
-				"ios": ["split", "split_gap", "split_row", "center", "apartOpen", "apart_flatOpen"]
+				"phone": ["slot:between", "slot:betweenFlat", "apartOpen"],
+				"ios": ["split", "split_gap", "split_row", "center", "apart_flatOpen"]
 			},
 			"systems": {
 				"windows": {
@@ -1957,9 +1959,9 @@
 					"space_open",
 					"lines_open",
 					"barHeight_open",
-					"slot:resetUnfolded"
-				],
-				"ios": ["apart_openOpen"]
+					"slot:resetUnfolded",
+					"apart_openOpen"
+				]
 			},
 			"systems": {
 				"windows": {
@@ -2016,21 +2018,11 @@
 					"appColor",
 					"slot:readyThemes",
 					"slot:nightTheme",
-					"slot:shareTheme"
-				],
-				"ios": [
-					"theme",
+					"slot:shareTheme",
 					"themeNight",
-					"style",
-					"cHot",
-					"cBack",
-					"cTop",
-					"cKey",
-					"cFn",
-					"cText",
-					"cEnter",
-					"back"
-				]
+					"cTop"
+				],
+				"ios": ["theme", "style", "cHot", "cBack", "cKey", "cFn", "cText", "cEnter", "back"]
 			},
 			"systems": {
 				"windows": {
@@ -2986,7 +2978,7 @@
 				}
 			},
 			"covers": {
-				"ios": ["allSettings"]
+				"phone": ["allSettings"]
 			}
 		}
 	]

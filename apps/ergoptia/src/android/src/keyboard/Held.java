@@ -19,7 +19,7 @@ final class Held {
 	/** Each letter with its accents, the most frequent first. */
 	private static final String[] ACCENTS = Shared.Typing.ACCENTS;
 	/** As many as a phone shows on one line. */
-	static final int MOST = 8;
+	static final int MOST = Shared.Tuning.HELD_MOST;
 	/** The layers in the order they are offered: Shift, AltGr, both, none. */
 	private static final int[] LAYERS = { 1, 2, 3, 0 };
 

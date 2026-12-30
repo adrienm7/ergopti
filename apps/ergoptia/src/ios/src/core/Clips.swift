@@ -54,7 +54,7 @@ public struct Clips: Sendable {
 		private static let mega = 1_000_000
 		private static let (minute, day) = (60.0, 24.0 * 3600)
 		/// No code with the spaces around it is longer.
-		fileprivate static let longestCode = 64
+		fileprivate static let longestCode = Tuning.Clips.longestCode
 
 		fileprivate let days, most, longest, heaviest, sensitive, codes: Int
 		fileprivate let keepsPictures: Bool
@@ -110,7 +110,7 @@ public struct Clips: Sendable {
 	/// What a field of numbers takes as it is.
 	private static let numberForm = #"^[\d+*#., /:()-]{1,30}$"#
 	/// A longer text is no message with a code.
-	private static let longestMessage = 1000
+	private static let longestMessage = Tuning.Clips.longestMessage
 
 	/// The digits of the code a copied text holds, or nil when it holds none or several.
 	public static func code(in text: String) -> String? {
@@ -162,11 +162,11 @@ public struct Clips: Sendable {
 	}
 
 	/// The least letters of a name typed before its text is offered.
-	private static let leastOfName = 2
-	private static let mostParts = 3
-	private static let longest = 60
+	private static let leastOfName = Tuning.Clips.leastOfName
+	private static let mostParts = Tuning.Clips.mostParts
+	private static let longest = Tuning.Clips.longest
 	/// Beside its name, a text is only recalled.
-	private static let shortest = 24
+	private static let shortest = Tuning.Clips.shortest
 	/// What hides a private copy: always as long, so that it tells nothing.
 	public static let dots = "••••••••"
 

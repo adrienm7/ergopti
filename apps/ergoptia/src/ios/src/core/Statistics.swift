@@ -36,7 +36,7 @@ public struct Statistics: Codable, Equatable, Sendable {
 	}
 
 	/// The characters of a word: the canon of metrics.lua and metrics_wpm.js, which wpm_vectors.json holds.
-	static let wordLength = 5.0
+	static let wordLength = Double(Tuning.Stats.wordLength)
 	private static let minute = 60_000.0
 
 	/// The words per minute; no time or no character gives 0.

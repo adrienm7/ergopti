@@ -33,9 +33,9 @@ final class Guess {
 	}
 
 	/// How many words are looked at for the bar.
-	private static let most = 8
+	private static let most = Tuning.Guess.most
 	/// The same key again within this time goes to its next letter, where no word is looked for, in seconds.
-	private static let again = 0.9
+	private static let again = Double(Tuning.Guess.againMs) / 1000
 
 	private weak var host: Host?
 	/// What each key meant, and whether it asked for a capital.

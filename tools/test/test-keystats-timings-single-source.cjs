@@ -200,14 +200,6 @@ const SOURCE_PINS = [
 		[
 			repoPaths.abs('hotstrings_web', 'src', 'web', 'casing.ts'),
 			/\bconst MAX_SHIFTED_SIGNS = (\d+);/g
-		],
-		[
-			repoPaths.abs('ergoptia.android', 'src', 'keyboard', 'Hotstrings.java'),
-			/\bint MAX_SHIFTED_SIGNS = (\d+);/g
-		],
-		[
-			repoPaths.abs('ergoptia.ios', 'src', 'core', 'Hotstrings.swift'),
-			/\blet mostShiftedSigns = (\d+)$/gm
 		]
 	].map(([file, pattern]) => ({
 		section: 'hotstrings',
