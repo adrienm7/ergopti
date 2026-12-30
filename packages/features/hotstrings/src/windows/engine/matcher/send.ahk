@@ -379,7 +379,10 @@ _SendFinalResultUnchecked(Text, OnlyText) {
 				; At the driver's own level, whatever the caller's: with another AutoHotkey
 				; hook running, « #. » sent from a hotkey of a higher level would press the
 				; user's own Win+. instead of opening the panel of Windows.
-				_TextSenderAtSendLevel(() => TextSender_SendBatch(OnlyText ? "{Text}" . Text : Text))
+				if OnlyText
+						_TextSenderAtSendLevel(() => TextSender_SendBatch("{Text}" Text))
+				else
+						_TextSenderAtSendLevel(() => TextSender_SendBatch(Text))
 				Sent := true
 		}
 		; SendInput lifts the script's own hook, so the auto-off InputHook never
