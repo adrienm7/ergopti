@@ -170,10 +170,8 @@ Theme 3.
 Theme 4. The rules are data by language in `packages/features/dictionary/catalog`; figures in
 [word-context.md](packages/features/dictionary/docs/word-context.md). The floors of `context_quality.json` only rise.
 
-- [ ] **Grammar in every other language** from the same rule data, and agreement in a group in German, Italian and
-      Dutch (`agreed_*`), whose articles mark gender and case.
-- [ ] **Canadian English** (« colour » with « realize ») has no list in `context.toml`; `en-CA` writes as the American
-      dictionary.
+- [ ] **Grammar, other languages:** German « der die das ein », « sie ihr »; Dutch « de het » and the adjective after
+      them (needs a list of nouns with their gender); Italian « lo la le gli »; Spanish « más que tú puede ».
 - [ ] **Train the next-word model for the seven languages** (`tools/build/train-next-word.py`, about 80 minutes a
       language on 4 free cores) and commit `next_word.bin` and `next_word.json` beside each `context.txt`. Only French
       was studied: first 23.7 % against 22.1 %, in three 37.3 % against 35.6 %. Its reader waits for the shared core.
