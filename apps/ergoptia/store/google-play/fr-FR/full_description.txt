@@ -25,16 +25,17 @@ TAPER
 • Des mots appris : Un mot tapé plusieurs fois est ensuite proposé.
 • Les mots de passe copiés, pendant une heure : Un mot de passe copié reste une heure dans l’historique, chiffré, puis disparaît.
 • Dictée : La touche du micro écrit ce qui est dit.
-• GIF et mèmes : Une recherche dans la barre trouve un GIF ou un mème sur le site choisi.
 
 CORRECTIONS
 • Accents et traits d’union du français : Les accents, ligatures, traits d’union et apostrophes oubliés sont corrigés pendant la frappe.
 • Correction pendant la frappe : Espace termine le mot et le corrige, et la barre montre la correction avant. En sept langues.
 
+STATISTIQUES
+• Statistiques de frappe : La vitesse et les erreurs sont mesurées, sur l’appareil seulement.
+
 FORME ET TAILLE
 • Une moitié pour chaque main : Sur un téléphone déplié ou une tablette, le clavier se sépare pour que les pouces atteignent toutes les lettres.
 • Un vrai clavier aussi : Un clavier Bluetooth ou USB écrit avec la même disposition.
-• Huit formes : Du clavier d’ordinateur aux lettres en colonnes.
 
 APPARENCE
 • Thèmes et couleurs : Des thèmes prêts, clairs ou sombres, changent toutes les couleurs d’un coup.

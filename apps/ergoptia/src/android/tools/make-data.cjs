@@ -159,6 +159,27 @@ function settingsPages() {
 	}
 	return pages;
 }
+/** The times of the statistics, by the name they have on the computers. */
+const TIMINGS = Object.freeze({
+	pause: 'think_pause_ms',
+	window: 'wpm_window_ms',
+	least: 'wpm_min_duration_ms',
+	idle: 'wpm_idle_reset_ms'
+});
+
+/** The page of the typing statistics, with the times the computers count by. */
+function statistics() {
+	const { periods, figures } = readJson(touch('statistics.json'));
+	const { keystats } = parse(fs.readFileSync(TIMING, 'utf8'));
+	const timings = Object.fromEntries(
+		Object.entries(TIMINGS).map(([name, id]) => {
+			if (!(keystats?.[id] > 0)) throw new Error(`constants.toml: no [keystats] ${id}`);
+			return [name, keystats[id]];
+		})
+	);
+	return { periods, figures, timings };
+}
+
 const rowsOf = (pages) =>
 	Object.values(pages).flatMap((sections) => sections.flatMap(({ rows }) => rows));
 
@@ -232,13 +253,19 @@ function sharedClass(key) {
 		'dictation',
 		'fresh_words'
 	].map((name) => touch(`${name}.json`));
-	return javaClass([...files, touch('settings', 'choices.json'), CLIPBOARD], {
-		LanguageFiles: languageFiles(key),
-		HotstringLanguages: hotstringLanguages(),
-		Settings: settingsTable(settingsPages()),
-		Workflows: workflowModel(),
-		WrapSymbols: wrapSymbols()
-	});
+	return javaClass(
+		[...files, touch('settings', 'choices.json'), touch('settings', 'profiles.json'), CLIPBOARD],
+		{
+			LanguageFiles: languageFiles(key),
+			HotstringLanguages: hotstringLanguages(),
+			Settings: settingsTable(settingsPages()),
+			Statistics: statistics(),
+			Workflows: workflowModel(),
+			WrapSymbols: wrapSymbols()
+		}
+	);
 }
 
-module.exports = Object.freeze({ hotstringLanguages, settingsPages, sharedClass });
+module.exports = Object.freeze({
+	...{ hotstringLanguages, languageFiles, settingsPages, sharedClass, statistics }
+});

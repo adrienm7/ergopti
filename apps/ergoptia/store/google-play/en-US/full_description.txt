@@ -33,7 +33,9 @@ CORRECTIONS
 • Capitals of names and acronyms: Brands, software and acronyms get their capitals as they are typed.
 • English spelling mistakes: Common English misspellings are fixed as they are typed.
 • Words and apps left alone: A word, or a whole application, can be left out of the corrections.
-• A button that leaves the text alone: One tap in the bar stops the corrections, the automatic capitals and the added spaces.
+
+STATISTICS
+• Typing statistics: The speed and the mistakes are measured, on the device only.
 
 SHAPE AND SIZE
 • One half for each hand: On an unfolded phone or a tablet, the keyboard splits so that the thumbs reach every letter.

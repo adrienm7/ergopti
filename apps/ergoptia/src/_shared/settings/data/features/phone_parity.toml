@@ -290,20 +290,20 @@ ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard t
 # ----- Typing statistics -----
 
 [rules."metrics"]
-android = { status = "could", reason = "Typing statistics (words per minute, keys, errors) could be counted on the phone, kept in its private files." }
-ios = { status = "could", reason = "Typing statistics could be counted by the keyboard, kept in its shared container." }
+android = { status = "partial", evidence = "android/Stats.java#Stats", reason = "Words per minute, keys, errors and typing time per day; neither fingers, nor n-grams, nor applications." }
+ios = { status = "partial", evidence = "ios/core/Statistics.swift#TypingCounter", reason = "Words per minute, keys, errors and typing time per day; neither fingers, nor n-grams, nor applications. The app shows them once full access is given." }
 
 [rules."metrics.secure_filter_enabled"]
 android = { status = "have", evidence = "android/Clavier.java#secret" }
-ios = { status = "could", reason = "Once the statistics are counted: iOS already gives no password field to a keyboard of another app." }
+ios = { status = "have", evidence = "ios/keyboard/KeyboardViewController.swift#isSecureTextEntry" }
 
 [rules."metrics.private_filter_enabled"]
 android = { status = "have", evidence = "android/Clavier.java#IME_FLAG_NO_PERSONALIZED_LEARNING" }
-ios = { status = "could", reason = "iOS marks no private field to a keyboard beyond the secure ones." }
+ios = { status = "cannot", reason = "iOS marks no private field to a keyboard beyond the secure ones." }
 
 [rules."metrics.wpm_menubar_visible"]
-android = { status = "could", reason = "Words per minute could show in the suggestion bar." }
-ios = { status = "could", reason = "Words per minute could show in the suggestion bar." }
+android = { status = "have", evidence = "android/Stats.java#statsBar" }
+ios = { status = "have", evidence = "ios/keyboard/TipsBar.swift#wordsPerMinute" }
 
 [rules."metrics.wpm_menubar_colors"]
 android = { status = "cannot", reason = "A menu bar color per input source: a phone has no menu bar." }
@@ -315,7 +315,7 @@ ios = { status = "cannot", reason = "iOS does not tell a keyboard which applicat
 
 [rules."metrics.system_auth_filter_enabled"]
 android = { status = "have", evidence = "android/Clavier.java#secret" }
-ios = { status = "could", reason = "Once the statistics are counted: iOS already gives no password field to a keyboard of another app." }
+ios = { status = "have", evidence = "ios/keyboard/KeyboardViewController.swift#isSecureTextEntry" }
 
 # ----- Shortcuts of a physical keyboard -----
 # What iOS lets such a keyboard reach is in {ergoptia.docs}/research/ios-keyboard.md, part 6, with its sources.
@@ -375,11 +375,11 @@ android = { status = "cannot", reason = "Android keeps the shortcuts of the Wind
 
 [rules."shortcuts.wrap_text_if_selected"]
 android = { status = "have", evidence = "android/Wrap.java#ON =" }
-ios = { status = "could", reason = "Typing a bracket or a quote over a selection could wrap it." }
+ios = { status = "partial", evidence = "ios/core/Typist.swift#wraps", reason = "A sign goes at both sides of the selection; iOS lets no keyboard select, so the text is no longer selected." }
 
 [rules."shortcuts.keys.wrap_text_if_selected"]
 android = { status = "partial", evidence = "android/Wrap.java#groups", reason = "Each group of signs has a switch, not each sign." }
-ios = { status = "could", reason = "Typing a bracket or a quote over a selection could wrap it." }
+ios = { status = "partial", evidence = "ios/core/Typist.swift#wraps", reason = "A sign goes at both sides of the selection; iOS lets no keyboard select, so the text is no longer selected." }
 
 [rules."shortcuts.search"]
 android = { status = "partial", evidence = "android/Actions.java#ACTION_WEB_SEARCH", reason = "The search goes to the search application the phone chose; the engine is not a setting of the keyboard." }
@@ -920,11 +920,11 @@ android = { status = "have", evidence = 'android/Actions.java#"systemsettings"' 
 ios = { status = "cannot", reason = "A keyboard extension cannot open another application." }
 
 [rules."sg_actions.open_metrics_typing"]
-android = { status = "could", reason = "Typing statistics are not counted on the phone yet (see metrics)." }
-ios = { status = "could", reason = "Typing statistics are not counted on the phone yet (see metrics)." }
+android = { status = "partial", evidence = "android/StatsPage.java#StatsPage", reason = "The page opens from the settings of the app; no key or gesture opens it." }
+ios = { status = "partial", evidence = "ios/app/StatisticsView.swift#StatisticsView", reason = "The page opens from the settings of the app; no key or gesture opens it." }
 
 [rules."sg_actions.open_metrics_apps"]
-android = { status = "could", reason = "Statistics per application, once the phone counts them (see metrics)." }
+android = { status = "could", reason = "The phone counts all applications together (see metrics); each could have its own numbers." }
 ios = { status = "cannot", reason = "iOS does not tell a keyboard which application it types in." }
 
 [rules."sg_actions.open_typing_trainer"]
@@ -1278,3 +1278,61 @@ ios = { status = "cannot", reason = "A keyboard extension sends no key event to 
 [rules."layers.parameters"]
 android = { status = "partial", evidence = "android/Navigation.java#TapHoldData.LAYERS", reason = "On a physical keyboard the layer repeats and sends the keys the computers advise; the user may put an action there, not keys of their own." }
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
+
+# ----- What the phones have of their own -----
+
+[phone_features."touch.big_keys"]
+title = "Boards of big keys: a touch, a slide, groups of letters found by the dictionaries"
+android = { status = "have", evidence = "android/Big.java#class Big" }
+ios = { status = "have", evidence = "ios/core/big/BigBoard.swift#struct BigBoard" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.morse"]
+title = "Morse code with one key or two"
+android = { status = "have", evidence = "android/Morse.java#class Morse" }
+ios = { status = "have", evidence = "ios/core/big/Morse.swift#class Morse" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.braille"]
+title = "Braille with six dots pressed together"
+android = { status = "have", evidence = "android/Braille.java#class Braille" }
+ios = { status = "have", evidence = "ios/core/big/Braille.swift#class Braille" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.drawn_letters"]
+title = "Letters drawn with a finger, one at a time"
+android = { status = "have", evidence = "android/Pen.java#class Pen" }
+ios = { status = "have", evidence = "ios/core/big/Pen.swift#class Pen" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.loops"]
+title = "Letters as loops around a circle"
+android = { status = "have", evidence = "android/Loops.java#class Loops" }
+ios = { status = "have", evidence = "ios/core/big/Loops.swift#class Loops" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.chords"]
+title = "Chords of eight fingers on an open screen"
+android = { status = "have", evidence = "android/Chords.java#class Chords" }
+ios = { status = "have", evidence = "ios/core/big/Chords.swift#class Chords" }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+
+[phone_features."touch.one_button"]
+title = "Writing with one button: the rows then the keys light up"
+android = { status = "have", evidence = "android/Scan.java#class Scan" }
+ios = { status = "partial", evidence = "ios/core/big/Scan.swift#class Scan", reason = "The button is the keys on the screen: iOS gives a keyboard extension no key of a switch or of a plugged keyboard." }
+windows = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+macos = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
+linux = { status = "cannot", reason = "A keyboard drawn on a touch screen: the computers write with real keys." }
