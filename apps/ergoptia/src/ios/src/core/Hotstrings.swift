@@ -245,10 +245,7 @@ public final class Hotstrings {
 
 	/// Where what the next key may complete begins.
 	private func open(_ before: String) -> String.Index {
-		guard let sealed, let place = before.range(of: sealed, options: .literal) else { return before.startIndex }
-		// A shorter one was the whole text: the same letters further on are others.
-		let isWhole = sealed.count < Tuning.Hotstrings.sealed
-		return isWhole && place.lowerBound > before.startIndex ? before.startIndex : place.upperBound
+		sealed.flatMap { before.range(of: $0, options: .literal)?.upperBound } ?? before.startIndex
 	}
 
 	/// Whether a final entry that waits for the end of the word is worth more than this one, which does not wait.

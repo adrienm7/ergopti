@@ -914,6 +914,50 @@
 				["d", "ij\ncd‸"],
 				["e", "ij\nxyz‸"]
 			]
+		},
+		{
+			"name": "a final text that waits holds back no longer abbreviation",
+			"settings": {
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "b",
+					"replacement": "x",
+					"priority": 100,
+					"final_result": true
+				},
+				{
+					"trigger": "ab",
+					"replacement": "cd",
+					"auto_expand": true,
+					"priority": 1
+				}
+			],
+			"typed": "ab",
+			"screen": "cd‸"
+		},
+		{
+			"name": "a weaker final text that waits holds back no shifted sign",
+			"settings": {
+				"correct": "off"
+			},
+			"mappings": [
+				{
+					"trigger": "a'",
+					"replacement": "x",
+					"priority": 1,
+					"final_result": true
+				},
+				{
+					"trigger": "a'",
+					"replacement": "cd",
+					"auto_expand": true,
+					"priority": 100
+				}
+			],
+			"typed": "A ?",
+			"screen": "CD‸"
 		}
 	]
 }

@@ -358,8 +358,7 @@ final class Hotstrings {
 	private int open(String before) {
 		if (sealed == null) return 0;
 		int at = before.indexOf(sealed);
-		// A shorter one was the whole text: the same letters further on are others.
-		return at < 0 || (at > 0 && sealed.length() < SEALED) ? 0 : at + sealed.length();
+		return at < 0 ? 0 : at + sealed.length();
 	}
 
 	/** Whether a final entry that waits for the end of the word is worth more than this one, which does not wait. */
