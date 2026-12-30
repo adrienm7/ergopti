@@ -23,6 +23,7 @@
 #Requires AutoHotkey v2.0
 #Include %A_LineFile%\..\learned_host.ahk
 #Include %A_LineFile%\..\learned.ahk
+#Include %A_LineFile%\..\learned_share.ahk
 #Include %A_LineFile%\..\written.ahk
 
 ; What ends a sentence, so that the next word takes a capital of its own.
@@ -203,6 +204,8 @@ LearnedWords_Keep(Word) {
 	if !IsObject(_LearnedWords)
 		return false
 	Learned_Keep(_LearnedWords.Memory, _LearnedWords.Limits, _LearnedWords.Letters, Word, _LearnedWords.Ports.Day.Call())
+	; The user's own choice of the word: it may be proposed again.
+	LearnedShare_Allow(_LearnedWords.Memory, _LearnedWords.Letters, Word)
 	if !LearnedWords_Owns(Word)
 		return false
 	_LearnedWords_SaveLater()
@@ -281,9 +284,9 @@ LearnedWords_Next(Text, Constants) {
 ; The first word a list of learned.ahk gives for a text that may be shown, "" for none.
 _LearnedWords_FirstShown(ListFn, Text) {
 	global _LearnedWords, _LearnedWordsChosen
-	Most := _LearnedWordsChosen.Hidden.Count ? _LearnedWords.Limits.MostWords : 1
+	Most := _LearnedWordsChosen.Hidden.Count || _LearnedWords.Memory.Never.Count ? _LearnedWords.Limits.MostWords : 1
 	for Word in ListFn.Call(_LearnedWords.Memory, _LearnedWords.Limits, _LearnedWords.Letters, Text, Most)
-		if !_LearnedWordsChosen.Hidden.Has(StrLower(Word))
+		if !_LearnedWordsChosen.Hidden.Has(StrLower(Word)) && LearnedWords_Proposes(Word)
 			return Word
 	return ""
 }
@@ -291,9 +294,73 @@ _LearnedWords_FirstShown(ListFn, Text) {
 /** Every word learned, the most typed first: objects { Word, Times }. */
 LearnedWords_List() {
 	global _LearnedWords
-	return IsObject(_LearnedWords) ? Learned_Known(_LearnedWords.Memory, _LearnedWords.Limits) : []
+	return IsObject(_LearnedWords) ? LearnedShare_Known(_LearnedWords.Memory, _LearnedWords.Limits, _LearnedWords.Letters) : []
 }
 
+/** Whether a text may be proposed: no word of it is one the user never wants. */
+LearnedWords_Proposes(Text) {
+	global _LearnedWords
+	return !IsObject(_LearnedWords) || LearnedShare_Proposes(_LearnedWords.Memory, _LearnedWords.Letters, Text)
+}
+
+/** The words never to propose, in small letters: objects { Word }. */
+LearnedWords_Never() {
+	global _LearnedWords
+	return IsObject(_LearnedWords) ? LearnedShare_Never(_LearnedWords.Memory) : []
+}
+
+/**
+ * Never proposes a word again, one never typed too.
+ * @param {String} Word
+ * @returns {Boolean} False for what cannot be a word.
+ */
+LearnedWords_Ban(Word) {
+	global _LearnedWords
+	if !LearnedShare_Ban(_LearnedWords.Memory, _LearnedWords.Limits, _LearnedWords.Letters, Word)
+		return false
+	_LearnedWords.Unsaved := true
+	LearnedWords_Save()
+	return true
+}
+
+/**
+ * Lets a word be proposed again.
+ * @param {String} Word
+ */
+LearnedWords_Allow(Word) {
+	global _LearnedWords
+	LearnedShare_Allow(_LearnedWords.Memory, _LearnedWords.Letters, Word)
+	_LearnedWords.Unsaved := true
+	LearnedWords_Save()
+}
+
+/** The file that carries the words to another keyboard. */
+LearnedWords_Text() {
+	global _LearnedWords
+	return IsObject(_LearnedWords) ? LearnedShare_Text(_LearnedWords.Memory, _LearnedWords.Letters) : ""
+}
+
+/**
+ * Merges the file of another keyboard into the words, and writes them.
+ * @param {String} Text The file, decoded.
+ * @returns {Object} { Refusal: why nothing of it was read, "" when it was, then learned_share.lua's Brought and the
+ *   lines refused }.
+ */
+LearnedWords_Bring(Text) {
+	global _LearnedWords
+	Owner := _LearnedWords
+	File_ := LearnedShare_Read(Owner.Limits, Owner.Letters, Text, Owner.Ports.Limits["usual_times"])
+	Brought := LearnedShare_Merge(Owner.Memory, Owner.Limits, Owner.Letters, File_, Owner.Ports.Day.Call())
+	LoggerInfo("Dictionary", "Words brought by a file: {1} added, {2} raised, {3} never proposed, {4} known, {5} refused, {6} without room{7}.",
+		Brought.Added, Brought.Raised, Brought.Never, Brought.Known, File_.Refused, Brought.Full,
+		File_.Refusal == "" ? "" : " (" . File_.Refusal . ")")
+	if Brought.Added + Brought.Raised + Brought.Never > 0 {
+		Owner.Unsaved := true
+		LearnedWords_Save()
+	}
+	return { Refusal: File_.Refusal, Added: Brought.Added, Raised: Brought.Raised, Never: Brought.Never,
+		Known: Brought.Known, Refused: File_.Refused, Full: Brought.Full }
+}
 
 
 

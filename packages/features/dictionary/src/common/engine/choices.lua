@@ -17,7 +17,9 @@
 ---    `correct_send` says so, before the key reaches the application.
 --- 3. One bubble: a correction asked for comes before the end of the word, and
 ---    the word after the last one is offered only when nothing is being typed.
---- 4. The user's own words (learned_owner.lua) come first, and are never
+--- 4. A word the user never wants (learned_share.lua) is offered by nothing, and no
+---    correction writes it.
+--- 5. The user's own words (learned_owner.lua) come first, and are never
 ---    corrected. The word engine decides what teaches: a part of an address or
 ---    of a path reaches neither store.
 --- ==============================================================================
@@ -94,6 +96,20 @@ function M.teach(settings, words, before, word, ended_by)
 	if words.learn(before, ended_by) then LearnedTyping.left(Written.judged(before), word, "") end
 end
 
+--- A correction, unless it writes a word the user never wants.
+--- @param correction table|nil What the word engine answered.
+--- @return table|nil
+function M.wanted(correction)
+	return correction and Learned.proposes(correction.text) and correction or nil
+end
+
+--- A word of the engine, unless the user never wants it.
+--- @param word string|nil
+--- @return string|nil
+local function wanted_word(word)
+	return word and Learned.proposes(word) and word or nil
+end
+
 --- Whether something can be offered in the bubble.
 --- @param settings table
 --- @return boolean
@@ -113,11 +129,11 @@ function M.offer(words, settings, word, before, constants)
 	local ledger = constants.ledger
 	if word == nil then
 		if not (settings.completion and settings.learn_next) then return nil end
-		local following = Learned.next_word(before) or words.next_word(before)
+		local following = Learned.next_word(before) or wanted_word(words.next_word(before))
 		return following and LearnedTyping.completion("", following, ledger) or nil
 	end
 	if settings.correct == "offer" and not Learned.owns(word) then
-		local correction = words.offer(before, settings.words_bold)
+		local correction = M.wanted(words.offer(before, settings.words_bold))
 		-- A correction may reach back over the word before (« la homme » → « l’homme »): what is erased is what the
 		-- text reads, so the letters typed are taken from it.
 		if correction then
@@ -128,7 +144,7 @@ function M.offer(words, settings, word, before, constants)
 	if not settings.completion then return nil end
 	local own = LearnedTyping.ending(word, constants)
 	if own then return own end
-	local best = words.best_ending(word, before, settings.words_bold)
+	local best = wanted_word(words.best_ending(word, before, settings.words_bold))
 	return best and LearnedTyping.completion(word, best, ledger) or nil
 end
 

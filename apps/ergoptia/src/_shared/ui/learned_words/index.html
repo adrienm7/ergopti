@@ -33,6 +33,7 @@
 					/>
 				</p>
 				<button type="submit" id="add" class="primary" data-i18n="learned_words.add"></button>
+				<button type="button" id="ban" data-i18n="learned_words.ban"></button>
 			</form>
 			<section role="region" aria-labelledby="count">
 				<p class="field">
@@ -51,6 +52,12 @@
 					</thead>
 					<tbody id="list"></tbody>
 				</table>
+				<section role="region" id="never" aria-labelledby="never-count" hidden>
+					<h2 id="never-count" class="count" aria-live="polite"></h2>
+					<table class="words" aria-labelledby="never-count">
+						<tbody id="never-list"></tbody>
+					</table>
+				</section>
 				<button type="button" id="more" data-i18n="learned_words.more" hidden></button>
 			</section>
 			<section role="region" id="confirm" class="confirm" aria-labelledby="confirm-text" hidden>
@@ -62,6 +69,7 @@
 			</section>
 		</main>
 		<footer class="bar">
+			<button type="button" id="import" data-i18n="learned_words.import"></button>
 			<button type="button" id="export" data-i18n="learned_words.export"></button>
 			<button type="button" id="forget-all" data-i18n="learned_words.forget_all"></button>
 			<button type="button" id="close" data-i18n="common.close"></button>

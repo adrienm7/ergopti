@@ -21,8 +21,10 @@ local window = SessionWindow.new({ app_id = Session.APP_ID, bridge = Session.BRI
 --- @return boolean opened
 M.open = Page.opener(window, {
 	write = require("core.fs.adapters.file_system").write,
+	read = require("core.fs.adapters.file_system").read_bounded,
 	settings = function() return require("dictionary.engine.dictionary_layer").settings() end,
 	choose = function(title, name, on_path) on_path(require("core.ui.adapters.file_panel").save_file(title, name)) end,
+	pick = function(title, on_path) on_path(require("core.ui.adapters.file_panel").choose_file(title, "words")) end,
 })
 
 return M

@@ -4,7 +4,8 @@
  * ==============================================================================
  * MODULE: Learned Words Page
  * DESCRIPTION:
- * The words the computer learned: seen, searched, added, forgotten and exported.
+ * The words the computer learned: seen, searched, added, forgotten, exported
+ * and brought from another keyboard, with those never proposed.
  * The host owns them: the page sends one message per change and draws the state the
  * host answers with (dictionary/engine/learned_session.lua, and
  * learned_words_window.ahk on Windows).
@@ -30,17 +31,36 @@
 		forget_failed: 'learned_words.forget_failed',
 		exported: 'learned_words.exported',
 		export_failed: 'learned_words.export_failed',
+		allowed: 'learned_words.allowed',
+		banned: 'learned_words.banned',
+		import_failed: 'learned_words.import_failed',
+		import_too_big: 'learned_words.import_too_big',
+		import_not_text: 'learned_words.import_not_text',
+		import_newer: 'learned_words.import_newer',
+		import_empty: 'learned_words.import_empty',
 		short: 'learned_words.short',
 		long: 'learned_words.long',
 		digit: 'learned_words.digit',
 		one_word: 'learned_words.one_word'
 	});
+	/** What a file brought, in the order it is told. */
+	const BROUGHT = Object.freeze({
+		added: 'learned_words.imported_added',
+		raised: 'learned_words.imported_raised',
+		never: 'learned_words.imported_never',
+		known: 'learned_words.imported_known',
+		full: 'learned_words.imported_full',
+		refused: 'learned_words.imported_refused'
+	});
+	const BETWEEN_COUNTS = ' · ';
 	/** What is wrong with the memory itself; « kept » needs no word. */
 	const STATES = Object.freeze({
 		loading: 'learned_words.loading',
 		session_only: 'learned_words.session_only',
 		unreadable: 'learned_words.unreadable'
 	});
+	/** What empties the field: its word was taken. */
+	const WORD_TAKEN = Object.freeze(['added', 'banned']);
 	const LIMITS = Object.freeze({ short: 'shortest', long: 'longest' });
 
 	const post = makeHostBridge('learned_words_bridge');
@@ -59,39 +79,48 @@
 
 	const plain = (text) => text.normalize('NFD').replace(ACCENTS, '').toLowerCase();
 
-	/** The words that hold what is searched. */
-	function found() {
+	/** The words of a list that hold what is searched. */
+	function found(words) {
 		const asked = plain($('search').value.trim());
-		return state.words.filter(({ word }) => plain(word).includes(asked));
+		return words.filter(({ word }) => plain(word).includes(asked));
 	}
 
-	function row({ word, times }) {
+	/** One word, its times when it has some, and the button that asks something of it. */
+	function row({ word, times }, action) {
 		const line = document.createElement('tr');
 		const name = document.createElement('th');
 		name.scope = 'row';
 		name.textContent = word;
-		const count = document.createElement('td');
-		count.textContent = times;
+		const cells = [name];
+		if (times !== undefined) {
+			const count = document.createElement('td');
+			count.textContent = times;
+			cells.push(count);
+		}
 		const last = document.createElement('td');
 		const button = document.createElement('button');
 		button.type = 'button';
-		button.textContent = t(TEXT + 'forget', { word });
-		button.addEventListener('click', () => send('forget', word));
+		button.textContent = t(TEXT + action, { word });
+		button.addEventListener('click', () => send(action, word));
 		last.append(button);
-		line.append(name, count, last);
+		line.append(...cells, last);
 		return line;
 	}
 
 	function drawList() {
-		const words = found();
+		const words = found(state.words);
+		const never = found(state.never.map((word) => ({ word })));
 		const asked = $('search').value.trim();
 		$('count').textContent = t(TEXT + 'count', { count: words.length });
 		$('words').hidden = words.length === 0;
 		$('empty').hidden = words.length > 0 || state.state === 'loading';
 		$('empty').textContent =
 			asked === '' ? t(TEXT + 'empty') : t(TEXT + 'no_match', { word: asked });
-		$('list').replaceChildren(...words.slice(0, shown).map(row));
-		$('more').hidden = words.length <= shown;
+		$('list').replaceChildren(...words.slice(0, shown).map((entry) => row(entry, 'forget')));
+		$('never').hidden = never.length === 0;
+		$('never-count').textContent = t(TEXT + 'never_count', { count: never.length });
+		$('never-list').replaceChildren(...never.slice(0, shown).map((entry) => row(entry, 'allow')));
+		$('more').hidden = Math.max(words.length, never.length) <= shown;
 	}
 
 	/** What the user must know before reading the list. */
@@ -100,20 +129,25 @@
 		const text = problem ? t(problem) : state.learning ? '' : t(TEXT + 'learning_off');
 		$('state').textContent = text;
 		$('state').hidden = text === '';
-		const nothing = state.words.length === 0;
+		const nothing = state.words.length + state.never.length === 0;
 		$('export').disabled = nothing;
 		// A file nobody can read is started again from here, even with no word on screen.
 		$('forget-all').disabled = nothing && state.state !== 'unreadable';
+		$('import').disabled = state.state === 'loading';
 	}
 
-	/** Redraws the page; a word forgotten hands the focus to the one that took its place. */
+	const buttonsOf = (list) => [...$(list).querySelectorAll('button')];
+
+	/** Redraws the page; a word gone from its list hands the focus to the one that took its place. */
 	function draw() {
-		const buttons = [...$('list').querySelectorAll('button')];
-		const at = buttons.indexOf(document.activeElement);
+		const list = ['list', 'never-list'].find((id) =>
+			buttonsOf(id).includes(document.activeElement)
+		);
+		const at = list ? buttonsOf(list).indexOf(document.activeElement) : -1;
 		drawState();
 		drawList();
 		if (at < 0) return;
-		const next = $('list').querySelectorAll('button');
+		const next = buttonsOf(list);
 		(next[Math.min(at, next.length - 1)] || $('search')).focus();
 	}
 
@@ -123,6 +157,13 @@
 		(asking ? $('keep') : $('forget-all')).focus();
 	}
 
+	/** What a file brought: every count that is not zero. */
+	const broughtText = (brought) =>
+		Object.keys(BROUGHT)
+			.filter((kind) => brought[kind] > 0)
+			.map((kind) => t(BROUGHT[kind], { count: brought[kind] }))
+			.join(BETWEEN_COUNTS);
+
 	/** The host's state. */
 	window.receiveLearnedWords = function (next) {
 		if (state && next.session !== state.session) return;
@@ -130,19 +171,24 @@
 		draw();
 		if (next.state === 'loading') setTimeout(() => post('ready'), LOADING_RETRY_MS);
 		if (!next.notice) return;
-		$('status').textContent = t(NOTICES[next.notice], {
-			word: next.word,
-			count: next[LIMITS[next.notice]]
-		});
-		if (next.notice === 'added') $('word').value = '';
+		$('status').textContent = next.brought
+			? broughtText(next.brought)
+			: t(NOTICES[next.notice], { word: next.word, count: next[LIMITS[next.notice]] });
+		if (WORD_TAKEN.includes(next.notice)) $('word').value = '';
 	};
+
+	/** Asks something of the word in the field. */
+	function sendWord(action) {
+		if (state) send(action, $('word').value.trim());
+		$('word').focus();
+	}
 
 	const close = () => post({ action: 'cancel', session: state ? state.session : '' });
 	$('adding').addEventListener('submit', (event) => {
 		event.preventDefault();
-		if (state) send('add', $('word').value.trim());
-		$('word').focus();
+		sendWord('add');
 	});
+	$('ban').addEventListener('click', () => sendWord('ban'));
 	$('search').addEventListener('input', () => {
 		shown = PAGE_ROWS;
 		if (state) drawList();
@@ -151,8 +197,9 @@
 		const first = shown;
 		shown += PAGE_ROWS;
 		drawList();
-		$('list').querySelectorAll('button')[first].focus();
+		(buttonsOf('list')[first] || buttonsOf('never-list')[first]).focus();
 	});
+	$('import').addEventListener('click', () => state && send('import'));
 	$('export').addEventListener('click', () => send('export'));
 	$('forget-all').addEventListener('click', () => ask(true));
 	$('keep').addEventListener('click', () => ask(false));

@@ -344,7 +344,7 @@ end
 --- What a word becomes, or nil and why it stays: the user's own words always do.
 local function correction_of(before, word, end_chars)
 	if Learned.owns(word) then return nil, "learned" end
-	local made = _words.correct(before, settings().words_bold, end_chars)
+	local made = Choices.wanted(_words.correct(before, settings().words_bold, end_chars))
 	if not made then return nil, "no_correction" end
 	return { word = made.word, output = made.text, erase = utf8.len(made.word), kind = made.kind,
 		section = _constants.ledger.correction_section }

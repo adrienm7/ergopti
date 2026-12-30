@@ -1,6 +1,6 @@
 --- _shared/tests/lua/dictionary/learned_contract.lua
 
---- Learned words, pairs and addresses answer every step of
+--- Learned words, pairs, addresses and the file of words answer every step of
 --- _shared/tests/corpus/dictionary/learned_vectors.json. The AutoHotkey and the
 --- Java generated from the same Lua read the same file.
 return function(helpers)
@@ -8,6 +8,7 @@ return function(helpers)
 	local Charset = require("dictionary.engine.charset")
 	local Learned = require("dictionary.engine.learned")
 	local Addresses = require("dictionary.engine.learned_addresses")
+	local Share = require("dictionary.engine.learned_share")
 	local NativePath = require("core.fs.engine.native_path")
 	local shared = debug.getinfo(1, "S").source:gsub("^@", "")
 	for _ = 1, 4 do shared = assert(NativePath.dirname(shared)) end
@@ -29,7 +30,24 @@ return function(helpers)
 		return out
 	end
 
+	-- How the stories write what ends a line and a field of a file.
+	local SIGNS = { { "/", "\n" }, { "→", "\t" }, { "␍", "\r" } }
+
+	local function file(text)
+		for _, sign in ipairs(SIGNS) do text = text:gsub(sign[1], sign[2]) end
+		return text
+	end
+
+	local function shown(text)
+		for _, sign in ipairs(SIGNS) do text = text:gsub(sign[2], sign[1]) end
+		return text
+	end
+
+	local function read(value) return Share.read(limits, letters, file(value), document.usual) end
+
 	local acts = {
+		never = function(memory, step) Learned.never_propose(memory, step.value) end,
+		allow = function(memory, step) Share.allow(memory, letters, step.value) end,
 		learn = function(memory, step)
 			for _ = 1, step.times do
 				Learned.learn(memory, limits, letters, step.before, step.word, step.starts_sentence, step.day)
@@ -47,6 +65,20 @@ return function(helpers)
 	}
 
 	local answers = {
+		bring = function(memory, value)
+			local brought = read(value)
+			local result = Share.merge(memory, limits, letters, brought, document.keep_day)
+			return { brought.refusal, result.added, result.raised, result.never, result.known, brought.refused, result.full }
+		end,
+		read = function(_, value)
+			local brought = read(value)
+			return { brought.refusal, brought.held.word_count, #Share.never(brought.held), brought.refused }
+		end,
+		ban = function(memory, value) return { tostring(Share.ban(memory, limits, letters, value)) } end,
+		text = function(memory) return { shown(Share.text(memory, letters)) } end,
+		proposes = function(memory, value) return { tostring(Share.proposes(memory, letters, value)) } end,
+		never = function(memory) return words(Share.never(memory)) end,
+		shown = function(memory) return words(Share.known(memory, limits, letters)) end,
 		starting = function(memory, value) return Learned.starting(memory, limits, letters, value, most) end,
 		following = function(memory, value) return Learned.following(memory, limits, letters, value, most) end,
 		known = function(memory) return words(Learned.known(memory, limits)) end,

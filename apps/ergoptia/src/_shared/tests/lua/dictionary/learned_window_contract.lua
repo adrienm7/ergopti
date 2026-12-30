@@ -19,12 +19,20 @@ local function doubles(host)
 		},
 		["dictionary.engine.learned_owner"] = {
 			is_initialized = function() return host.started ~= false end, is_ready = function() return true end,
-			limits = function() return { shortest = 3, longest = 40, export_file = "learned-words.txt" } end,
+			limits = function() return { shortest = 3, longest = 40, export_file = "learned-words.txt", import_most_bytes = 64 } end,
 			state = function() return "kept" end, list = function() return { { word = "zorblax", times = 3 } } end,
+			never = function() return {} end, text = function() return "zorblax\t3\n" end,
+			bring = function(text)
+				host.brought = text
+				return "", { added = 1, raised = 0, never = 0, known = 0, refused = 0, full = 0 }
+			end,
 		},
 		["core.fs.adapters.file_system"] = { write = function(path, text)
 			host.file = { path, text }
 			return host.written
+		end, read_bounded = function(path, most)
+			host.asked = { path, most }
+			return host.text, host.status or "ok"
 		end },
 	}
 end
@@ -79,6 +87,29 @@ return function(system)
 				host.path = nil
 				helpers.assert_nil(export(), "a dialog closed says nothing")
 				helpers.assert_nil(host.file)
+			end)
+		end)
+
+		helpers.it("reads the file the user chose, or says why it cannot", function()
+			with_window(function(host, Window)
+				Window.open()
+				local session = host.owner.session
+				local function import()
+					host.pushed, host.brought = nil, nil
+					session:handle({ action = "import", session = session.token })
+					return host.pushed and host.pushed.notice
+				end
+				host.text = "été\t3\n"
+				helpers.assert_eq(import(), "imported")
+				helpers.assert_eq({ host.brought, host.asked }, { "été\t3\n", { "/home/me/words.txt", 64 } })
+				host.text = "\255\254z\0"
+				helpers.assert_eq({ import(), host.brought }, { "import_not_text" })
+				host.text, host.status = nil, "too_large"
+				helpers.assert_eq(import(), "import_too_big")
+				host.status = "absent"
+				helpers.assert_eq(import(), "import_failed")
+				host.path = nil
+				helpers.assert_nil(import(), "a dialog closed says nothing")
 			end)
 		end)
 

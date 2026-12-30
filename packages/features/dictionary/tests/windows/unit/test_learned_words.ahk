@@ -259,3 +259,45 @@ TestLearnedWords_LayerLeavesOwnWords() {
 		AssertEqual("", _LWT_Words(), "nothing is kept from a private window")))
 }
 Test("learned words: the dictionary layer leaves the user's own words alone", TestLearnedWords_LayerLeavesOwnWords)
+
+; A correction of the last word at Space, one held by Enter, one offered in the bubble and the word completed.
+TestLearnedWords_LayerNeverProposes() {
+	_LWT_InLayer(true, (Trial) => (
+		LearnedWords_Bring("!très"),
+		_DLT_Type("tres "),
+		_DLW_Answer(Trial.Corrections[1], "très", 4),
+		AssertEqual(0, _Stub_RecordedSends.Length, "nothing is typed"),
+		AssertEqual("tres|" . " ", Trial.Learned[1], "the word is left as typed")))
+	_LWT_InLayer(true, (Trial) => (
+		LearnedWords_Bring("!très"),
+		_DLT_Type("tres"),
+		Trial.Made := { Text: "très", Erase: 4, Kind: "accent" },
+		AssertEqual("", DictionaryLayer_EndKeySpec("`n")),
+		LearnedWords_Allow("très"),
+		AssertTrue(IsObject(DictionaryLayer_EndKeySpec("`n")), "allowed again")))
+	_LWT_InLayer(true, (Trial) => (
+		LearnedWords_Bring("!bonjour"),
+		_DLT_Type("bonj"),
+		_DictionaryLayer_Suggestion(_DictionaryLayer, "bonj", _PrefixInputContextGeneration, (*) => 0),
+		Trial.Suggestions[Trial.Suggestions.Length].OnBest.Call("bonjour"),
+		AssertEqual("", _DictionaryLayer.Suggested.Best, "no completion")))
+	_LWT_InLayer(true, (Trial) => (
+		_DictionaryLayer.Choices.Correct := "offer",
+		LearnedWords_Bring("!très"),
+		_DLT_Type("tres"),
+		_DictionaryLayer_Suggestion(_DictionaryLayer, "tres", _PrefixInputContextGeneration, (*) => 0),
+		Trial.Offers[Trial.Offers.Length].OnMade.Call({ Text: "très", Erase: 4, Kind: "accent" }),
+		AssertEqual(1, Trial.Suggestions.Length, "the word is completed instead")))
+}
+Test("learned words: the dictionary layer proposes no word the user never wants", TestLearnedWords_LayerNeverProposes)
+
+_LWT_Brought(Computer) {
+	AssertEqual("", LearnedWords_Bring("# learned words, version 1`nzorblax`t9`n!machin`n").Refusal)
+	AssertEqual(1, Computer.Writes, "written at once")
+	AssertEqual("empty", LearnedWords_Bring("").Refusal)
+	AssertEqual(1, Computer.Writes, "a refused file writes nothing")
+	_LWT_With((*) => (AssertEqual("zorblax:9", _LWT_Words()), AssertFalse(LearnedWords_Proposes("le machin"))), Computer)
+	LearnedWords_Keep("machin")
+	AssertTrue(LearnedWords_Proposes("machin"), "the user added it")
+}
+Test("learned words: a file brought is kept, and read at the next start", () => _LWT_With(_LWT_Brought))

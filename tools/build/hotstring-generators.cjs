@@ -53,9 +53,11 @@ const HOTSTRING_GENERATORS = [
 		outputs: [
 			'{dictionary.package}/_generated/windows/engine/learned.ahk',
 			'{dictionary.package}/_generated/windows/engine/learned_addresses.ahk',
+			'{dictionary.package}/_generated/windows/engine/learned_share.ahk',
 			'{dictionary.package}/_generated/windows/engine/written.ahk',
 			'{dictionary.package}/_generated/android/engine/LearnedAddresses.java',
-			'{dictionary.package}/_generated/android/engine/LearnedCore.java'
+			'{dictionary.package}/_generated/android/engine/LearnedCore.java',
+			'{dictionary.package}/_generated/android/engine/LearnedShare.java'
 		]
 	},
 	// The Unicode classes the word engine of the computers reads a text by.

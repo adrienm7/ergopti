@@ -1,5 +1,5 @@
 {
-	"comment": "The page contract of the learned words, replayed by macOS and Linux (learned_session.lua) and by Windows (learned_words_window.ahk). Each step is one page message; \"reply\" is what the next state holds, false when nothing is answered; \"list\" is every word with its times. A step sends the session's own token unless it names one; \"export\" is how the file dialog ends.",
+	"comment": "The page contract of the learned words, replayed by macOS and Linux (learned_session.lua) and by Windows (learned_words_window.ahk). Each step is one page message; \"reply\" is what the next state holds, false when nothing is answered; \"list\" is every word with its times. A step sends the session's own token unless it names one; \"export\" is how the file dialog ends, and \"import\" what is read of the file chosen; \"brought\" is what that file brought and \"never\" the words never proposed.",
 	"steps": [
 		{
 			"send": "ready",
@@ -37,15 +37,20 @@
 		{
 			"send": { "action": "export" },
 			"export": "saved",
-			"text": "été\t2\n",
+			"text": "# learned words, version 1\nété\t2\n",
 			"reply": { "notice": "exported" },
 			"list": [["été", 2]]
 		},
-		{ "send": { "action": "export" }, "export": "cancelled", "text": "été\t2\n", "reply": false },
+		{
+			"send": { "action": "export" },
+			"export": "cancelled",
+			"text": "# learned words, version 1\nété\t2\n",
+			"reply": false
+		},
 		{
 			"send": { "action": "export" },
 			"export": "failed",
-			"text": "été\t2\n",
+			"text": "# learned words, version 1\nété\t2\n",
 			"reply": { "notice": "export_failed" },
 			"list": [["été", 2]]
 		},
@@ -56,6 +61,92 @@
 			"list": [["zorblax", 2]]
 		},
 		{ "send": { "action": "forget_all" }, "reply": { "notice": "forgotten_all" }, "list": [] },
+		{ "send": { "action": "import" }, "import": ["cancelled"], "reply": false },
+		{
+			"send": { "action": "import" },
+			"import": ["failed"],
+			"reply": { "notice": "import_failed" },
+			"list": []
+		},
+		{
+			"send": { "action": "import" },
+			"import": ["too_big"],
+			"reply": { "notice": "import_too_big" }
+		},
+		{
+			"send": { "action": "import" },
+			"import": ["not_text"],
+			"reply": { "notice": "import_not_text" }
+		},
+		{
+			"send": { "action": "import" },
+			"import": ["read", "# learned words, version 2\nzorblax\t9\n"],
+			"reply": { "notice": "import_newer" },
+			"list": []
+		},
+		{
+			"send": { "action": "import" },
+			"import": ["read", ""],
+			"reply": { "notice": "import_empty" },
+			"list": []
+		},
+		{
+			"send": { "action": "import" },
+			"import": ["read", "# learned words, version 1\nzorblax\t9\nété\t2\n!Machin\n"],
+			"reply": { "notice": "imported" },
+			"brought": { "added": 2, "raised": 0, "never": 1, "known": 0, "refused": 0, "full": 0 },
+			"never": ["machin"],
+			"list": [
+				["zorblax", 9],
+				["été", 2]
+			]
+		},
+		{
+			"send": { "action": "export" },
+			"export": "saved",
+			"text": "# learned words, version 1\nzorblax\t9\nété\t2\n!machin\n",
+			"reply": { "notice": "exported" }
+		},
+		{ "send": { "action": "allow", "word": "zorblax" }, "reply": false },
+		{
+			"send": { "action": "allow", "word": "machin" },
+			"reply": { "notice": "allowed", "word": "machin" },
+			"never": []
+		},
+		{
+			"send": { "action": "import" },
+			"import": ["read", "wibbly"],
+			"reply": { "notice": "imported" },
+			"brought": { "added": 1, "raised": 0, "never": 0, "known": 0, "refused": 0, "full": 0 },
+			"list": [
+				["zorblax", 9],
+				["wibbly", 5],
+				["été", 2]
+			]
+		},
+		{
+			"send": { "action": "forget_all" },
+			"reply": { "notice": "forgotten_all" },
+			"list": [],
+			"never": []
+		},
+		{ "send": { "action": "ban", "word": "ab1c" }, "reply": { "notice": "digit" }, "never": [] },
+		{
+			"send": { "action": "ban", "word": "two words" },
+			"reply": { "notice": "one_word" },
+			"never": []
+		},
+		{
+			"send": { "action": "ban", "word": "Machin" },
+			"reply": { "notice": "banned", "word": "Machin" },
+			"never": ["machin"]
+		},
+		{
+			"send": { "action": "add", "word": "machin" },
+			"reply": { "notice": "added" },
+			"never": [],
+			"list": [["machin", 2]]
+		},
 		{ "send": { "action": "unknown", "word": "zorblax" }, "reply": false },
 		{ "send": { "action": "cancel", "session": "another" }, "reply": false },
 		{ "send": { "action": "cancel" }, "reply": false, "close": true },

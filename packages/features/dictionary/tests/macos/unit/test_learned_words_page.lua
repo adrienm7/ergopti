@@ -9,6 +9,9 @@ require("tests.lua.dictionary.learned_window_contract")({
 			["core.ui.adapters.file_panel"] = { save_file = function(_, name)
 				host.offered = name
 				return host.path
+			end, choose_file = function(_, kind)
+				host.kind = kind
+				return host.path
 			end },
 			["dictionary.engine.dictionary_layer"] = { settings = function() return host.settings end },
 		}

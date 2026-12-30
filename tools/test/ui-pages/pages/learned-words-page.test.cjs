@@ -28,7 +28,12 @@ const STRINGS = {
 	'learned_words.added': '{word} added',
 	'learned_words.forgotten': '{word} forgotten',
 	'learned_words.short': 'at least {count}',
-	'learned_words.long': 'at most {count}'
+	'learned_words.long': 'at most {count}',
+	'learned_words.never_count': 'never: {count}',
+	'learned_words.banned': '{word} banned',
+	'learned_words.allow': 'propose {word}',
+	'learned_words.imported_added': 'added: {count}',
+	'learned_words.imported_known': 'known: {count}'
 };
 const WORDS = [
 	{ word: 'zorblax', times: 12 },
@@ -74,6 +79,7 @@ function loadPage() {
 				shortest: 3,
 				longest: 40,
 				words: WORDS,
+				never: [],
 				...extra
 			});
 			return page;
@@ -220,4 +226,51 @@ test('a state of another session changes nothing, and the export only asks', () 
 	assert.equal(page.lines().length, 3);
 	page.click('export');
 	assert.deepEqual(page.take(), [{ session: 's1', action: 'export' }]);
+});
+
+test('a file is asked for, and only what it brought is told', () => {
+	const page = openPage();
+	page.click('import');
+	assert.deepEqual(page.take(), [{ session: 's1', action: 'import' }]);
+	page.receive({
+		notice: 'imported',
+		brought: { added: 12, raised: 0, never: 0, known: 3, refused: 0, full: 0 }
+	});
+	assert.equal(page.byId('status').textContent, 'added: 12 · known: 3');
+	page.receive({ notice: 'import_newer' });
+	assert.equal(page.byId('status').textContent, 'learned_words.import_newer');
+	page.receive({ state: 'loading' });
+	assert.equal(page.byId('import').disabled, true);
+});
+
+test('the words never proposed have their list, searched too, and a way back', () => {
+	const page = openPage();
+	assert.equal(page.byId('never').hidden, true);
+	page.receive({ words: [], never: ['machin', 'truc'] });
+	const never = () => page.byId('never-list').querySelectorAll('button');
+	assert.deepEqual(
+		[page.byId('never').hidden, page.byId('never-count').textContent, page.byId('export').disabled],
+		[false, 'never: 2', false]
+	);
+	page.type('search', 'truc');
+	assert.equal(page.byId('never-count').textContent, 'never: 1');
+	page.type('search', '');
+	never()[1].focus();
+	dispatch(never()[1], 'click');
+	assert.deepEqual(page.take(), [{ session: 's1', action: 'allow', word: 'truc' }]);
+	page.receive({ words: [], never: ['machin'], notice: 'allowed', word: 'truc' });
+	assert.equal(page.document.activeElement.textContent, 'propose machin');
+});
+
+test('the word typed can be banned as it can be added, and the field empties once it is', () => {
+	const page = openPage();
+	page.byId('word').value = ' machin ';
+	page.click('ban');
+	assert.deepEqual(page.take(), [{ session: 's1', action: 'ban', word: 'machin' }]);
+	assert.equal(page.document.activeElement.id, 'word');
+	page.receive({ notice: 'banned', word: 'machin', never: ['machin'] });
+	assert.deepEqual(
+		[page.byId('status').textContent, page.byId('word').value],
+		['machin banned', '']
+	);
 });

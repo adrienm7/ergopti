@@ -82,7 +82,7 @@ end
 function LastWord:correction_of(settings, before, word, ended_by)
 	if Learned.owns(word) then return nil, "learned" end
 	local layer = self.layer
-	local made, ledger = layer.ports().words.correct(before, settings.words_bold, ended_by), layer.ledger()
+	local made, ledger = Choices.wanted(layer.ports().words.correct(before, settings.words_bold, ended_by)), layer.ledger()
 	if not made then return nil, "no_correction" end
 	return { word = made.word, text = made.text, erase = made.erase, kind = made.kind,
 		category = ledger.category, section = ledger.correction_section }

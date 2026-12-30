@@ -677,6 +677,11 @@
 			"generated": true
 		},
 		{
+			"to": "{ergoptia.windows}/dictionary/engine/learned_share.ahk",
+			"from": ["{dictionary.package}/_generated/windows/engine/learned_share.ahk"],
+			"generated": true
+		},
+		{
 			"to": "{ergoptia.windows}/dictionary/engine/written.ahk",
 			"from": ["{dictionary.package}/_generated/windows/engine/written.ahk"],
 			"generated": true

@@ -61,8 +61,12 @@ save_after_ms = 3000
 file = "learned_words.sealed"
 key_entry = "learned_words"
 key_reference_file = "learned_words.key"
-# The name the export offers.
+# The file of words that goes from one keyboard to another (learned_share.lua): the
+# name the export offers, the bytes an import reads at most, and how often a word
+# without a count was typed: the largest choice of learn_times.
 export_file = "learned-words.txt"
+import_most_bytes = 1048576
+usual_times = 5
 
 # The files of this folder the Windows driver names to the word engine host, by
 # what they hold (dictionary/engine/words.ahk).

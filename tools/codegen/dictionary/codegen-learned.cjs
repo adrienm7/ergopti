@@ -4,9 +4,10 @@
  * ==============================================================================
  * MODULE: Learned Words In AutoHotkey And Java
  * DESCRIPTION:
- * Writes learned.lua, learned_addresses.lua and written.lua, which macOS and Linux
- * run, as AutoHotkey for Windows, and the first two as Java for Android, so that a word
- * or an address is learned, offered and forgotten by the same decisions everywhere. What the
+ * Writes learned.lua, learned_addresses.lua, learned_share.lua and written.lua, which
+ * macOS and Linux run, as AutoHotkey for Windows, and all but the last as Java for
+ * Android, so that a word or an address is learned, offered, forgotten and shared by
+ * the same decisions everywhere. What the
  * languages do differently (texts, lists) is named by learned_host.lua, whose
  * annotations check every call, and written by hand beside it.
  *
@@ -28,7 +29,7 @@ const { parse, signatures } = require('../../lib/shared-lua/parser.cjs');
 const PACKAGE = 'dictionary.package';
 const ENGINE = ['src', 'common', 'engine'];
 const HOST = repoPaths.rel(PACKAGE, ...ENGINE, 'learned_host.lua');
-/** Each Lua module, and the file, prefix or class it becomes; one without a class is for the computers alone. */
+/** Each Lua module, after those it uses, and the file, prefix or class it becomes; one without a class is for the computers alone. */
 const MODULES = [
 	{
 		source: 'learned.lua',
@@ -43,6 +44,13 @@ const MODULES = [
 		ahk: 'learned_addresses.ahk',
 		prefix: 'LearnedAddresses',
 		java: 'LearnedAddresses'
+	},
+	{
+		source: 'learned_share.lua',
+		title: 'Learned Words, Shared',
+		ahk: 'learned_share.ahk',
+		prefix: 'LearnedShare',
+		java: 'LearnedShare'
 	},
 	{ source: 'written.lua', title: 'What Is Written', ahk: 'written.ahk', prefix: 'Written' }
 ];
@@ -89,12 +97,35 @@ function main() {
 		fs.mkdirSync(path.dirname(target), { recursive: true });
 		fs.writeFileSync(target, text);
 	};
+	const done = new Map();
 	for (const names of MODULES) {
-		const module = check(parse(read(repoPaths.rel(PACKAGE, ...ENGINE, names.source))), host);
-		const ahk = writeAutoHotkey(module, { prefix: names.prefix, host: '_LearnedHost' });
+		const parsed = parse(read(repoPaths.rel(PACKAGE, ...ENGINE, names.source)));
+		/** What each module it uses is to this one: `of` picks it. */
+		const used = (of) =>
+			Object.fromEntries(
+				Object.entries(parsed.uses).map(([name, lua]) => [
+					name,
+					of(done.get(lua.split('.').at(-1)))
+				])
+			);
+		const module = check(
+			parsed,
+			host,
+			used((other) => other.module)
+		);
+		done.set(path.basename(names.source, '.lua'), { ...names, module });
+		const ahk = writeAutoHotkey(module, {
+			prefix: names.prefix,
+			host: '_LearnedHost',
+			uses: used((other) => other.prefix)
+		});
 		write('windows', names.ahk, BOM + ahkHeader(names) + ahk);
 		if (!names.java) continue;
-		const java = writeJava(module, { name: names.java, host: 'LearnedHost' });
+		const java = writeJava(module, {
+			name: names.java,
+			host: 'LearnedHost',
+			uses: used((other) => other.java)
+		});
 		write('android', `${names.java}.java`, javaHeader(names) + java);
 	}
 }

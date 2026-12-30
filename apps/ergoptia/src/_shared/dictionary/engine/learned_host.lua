@@ -3,12 +3,11 @@
 --- ==============================================================================
 --- MODULE: Learned Words, What The Language Provides (Shared)
 --- DESCRIPTION:
---- The few operations on texts and lists that learned.lua, learned_addresses.lua
---- and written.lua need and that Lua, AutoHotkey and Java each do their own way.
+--- The few operations on texts and lists that learned.lua, learned_addresses.lua,
+--- learned_share.lua and written.lua need and that Lua, AutoHotkey and Java each do their own way.
 --- codegen-learned.cjs reads the annotations here to check them, then calls the
 --- functions of the same names in windows/dictionary/engine/learned_host.ahk and
---- LearnedHost.java (without trim_end, which only written.lua, not written in Java,
---- calls). A list counts from 1, and a text is measured in characters.
+--- LearnedHost.java. A list counts from 1, and a text is measured in characters.
 ---
 --- WHY NO string.lower:
 --- the letters come from charset.txt on every system, so the three answer the
@@ -133,6 +132,15 @@ function M.trim_end(text, chars)
 	local last = #text
 	while last > 0 and chars:find(text:sub(last, last), 1, true) do last = last - 1 end
 	return text:sub(1, last)
+end
+
+--- The text of a file a person may have written: without the mark some programs put first nor carriage returns, and
+--- with a plain space for any other one and for a character nobody types.
+--- @param text string
+--- @return string
+function M.plain_text(text)
+	local plain = text:gsub("^\239\187\191", ""):gsub("\r", ""):gsub("[%z\1-\8\11-\31\127]", " ")
+	return (plain:gsub("\194\160", " "):gsub("\226\128[\128-\143\168\169\175]", " "))
 end
 
 --- The parts of a text around a separator.

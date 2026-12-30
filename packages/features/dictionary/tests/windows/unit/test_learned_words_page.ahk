@@ -31,6 +31,13 @@ _LWP_List(Words) {
 	return Out
 }
 
+_LWP_Joined(Words) {
+	Out := ""
+	for Word in Words
+		Out .= Word . ","
+	return Out
+}
+
 _LWP_Vectors(Computer) {
 	Document := JsonParse(FileRead(A_ScriptDir . "\..\..\_shared\tests\corpus\dictionary\learned_session_vectors.json", "UTF-8"))
 	Asked := { Text: "", Ending: "", Called: false }
@@ -38,12 +45,16 @@ _LWP_Vectors(Computer) {
 		Asked.Text := Text, Asked.Called := true
 		return Asked.Ending
 	}
-	Session := LearnedWordsSession(Map("Limits", LearnedWords_Limits(), "Learning", () => true, "Export", Export))
+	Import() {
+		File_ := Asked.File
+		return { Result: File_[1] == "cancelled" ? "" : File_[1], Text: File_.Length > 1 ? File_[2] : "" }
+	}
+	Session := LearnedWordsSession(Map("Limits", LearnedWords_Limits(), "Learning", () => true, "Export", Export, "Import", Import))
 	for Index, Step in Document["steps"] {
 		Label := "step " . Index, Message := Step["send"]
 		if Message is Map && !Message.Has("session")
 			Message["session"] := Session.Token
-		Asked.Text := "", Asked.Called := false, Asked.Ending := Map("saved", true, "failed", false).Get(Step.Get("export", ""), "")
+		Asked.File := Step.Get("import", 0), Asked.Text := "", Asked.Called := false, Asked.Ending := Map("saved", true, "failed", false).Get(Step.Get("export", ""), "")
 		Answer := Session.Handle(Message)
 		AssertEqual(Step.Get("close", false) ? 1 : 0, Answer["close"] ? 1 : 0, Label)
 		AssertEqual(Step.Has("export") ? 1 : 0, Asked.Called ? 1 : 0, Label)
@@ -55,6 +66,11 @@ _LWP_Vectors(Computer) {
 		Reply := JsonParse(Answer["reply"])
 		for Key, Value in Step["reply"]
 			AssertEqual(Value, Reply[Key], Label . " " . Key)
+		if Step.Has("never")
+			AssertEqual(_LWP_Joined(Step["never"]), _LWP_Joined(Reply["never"]), Label . " never")
+		if Step.Has("brought")
+			for Kind, Count in Step["brought"]
+				AssertEqual(Count, Reply["brought"][Kind], Label . " " . Kind)
 		if Step.Has("list")
 			AssertEqual(_LWP_List(Step["list"]), _LWP_List(Reply["words"]), Label)
 	}
@@ -105,3 +121,36 @@ _LWP_Export(*) {
 	AssertEqual("", LearnedWords_ExportTo("été`t2`n", (*) => ""))
 }
 Test("learned words page: the export writes the file the user chose", () => _LWT_With(_LWP_Export))
+
+_LWP_Import(*) {
+	Path := A_Temp . "\ergopti-words-in-" . A_ScriptHwnd . "-" . A_TickCount . ".txt"
+	Chosen := { Options: 0 }
+	Choose(Options, *) {
+		Chosen.Options := Options
+		return Path
+	}
+	Write(Bytes) {
+		Out := FileOpen(Path, "w", "UTF-8-RAW")
+		for Byte in Bytes
+			Out.WriteUChar(Byte)
+		Out.Close()
+	}
+	try {
+		AssertEqual("failed", LearnedWords_ImportFrom(Choose).Result, "no such file")
+		AssertEqual(3, Chosen.Options, "only a file that exists")
+		FileAppend("été`t2`n", Path, "UTF-8-RAW")
+		Read := LearnedWords_ImportFrom(Choose)
+		AssertEqual("read", Read.Result)
+		AssertEqual("été`t2`n", Read.Text)
+		Write([0xFF, 0xFE, 0x7A, 0x00])
+		AssertEqual("not_text", LearnedWords_ImportFrom(Choose).Result)
+		FileDelete(Path)
+		FileAppend(HsTplRepeat("zorblax`n", LearnedWords_Limits()["import_most_bytes"] // 8 + 1), Path, "UTF-8-RAW")
+		AssertEqual("too_big", LearnedWords_ImportFrom(Choose).Result)
+	} finally {
+		if FileExist(Path)
+			FileDelete(Path)
+	}
+	AssertEqual("", LearnedWords_ImportFrom((*) => "").Result)
+}
+Test("learned words page: the import reads the file the user chose", () => _LWT_With(_LWP_Import))
