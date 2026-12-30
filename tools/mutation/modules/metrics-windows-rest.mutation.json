@@ -5168,6 +5168,85 @@
 			"reason": "The default is only read by \"Existing is Map\" on the next line: for an application not in the store, 0 and 1 both give the unedited score."
 		},
 		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "return KL_AppCat_InitWithIo(store_dir, 0, 0, 0, metrics_root)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the place of ReadFn: handed on to KL_AppCat_Load, which only asks HasMethod(ReadFn, \"Call\"), and neither number can be called, so FSRead is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "return KL_AppCat_InitWithIo(store_dir, 0, 0, 0, metrics_root)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the place of ExistsFn: handed on to KL_AppCat_Load, which only asks HasMethod(ExistsFn, \"Call\"), and neither number can be called, so FSStrictExists is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "return KL_AppCat_InitWithIo(store_dir, 0, 0, 0, metrics_root)",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the place of CreateFn: handed on to KL_AppCat_Load, which only asks HasMethod(CreateFn, \"Call\"), and neither number can be called, so FSWriteCreateDurable is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_InitWithIo(store_dir, ReadFn := 0, ExistsFn := 0, CreateFn := 0, metrics_root := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the place of ReadFn: handed on to KL_AppCat_Load, which only asks HasMethod(ReadFn, \"Call\"), and neither number can be called, so FSRead is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_InitWithIo(store_dir, ReadFn := 0, ExistsFn := 0, CreateFn := 0, metrics_root := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the place of ExistsFn: handed on to KL_AppCat_Load, which only asks HasMethod(ExistsFn, \"Call\"), and neither number can be called, so FSStrictExists is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_InitWithIo(store_dir, ReadFn := 0, ExistsFn := 0, CreateFn := 0, metrics_root := \"\") {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the place of CreateFn: handed on to KL_AppCat_Load, which only asks HasMethod(CreateFn, \"Call\"), and neither number can be called, so FSWriteCreateDurable is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_Load(path, &cats, ReadFn := 0, ExistsFn := 0, CreateFn := 0, &Model := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 1,
+			"reason": "the place of ReadFn: KL_AppCat_Load only asks HasMethod(ReadFn, \"Call\"), and neither number can be called, so FSRead is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_Load(path, &cats, ReadFn := 0, ExistsFn := 0, CreateFn := 0, &Model := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 2,
+			"reason": "the place of ExistsFn: KL_AppCat_Load only asks HasMethod(ExistsFn, \"Call\"), and neither number can be called, so FSStrictExists is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "KL_AppCat_Load(path, &cats, ReadFn := 0, ExistsFn := 0, CreateFn := 0, &Model := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"occurrence": 3,
+			"reason": "the place of CreateFn: KL_AppCat_Load only asks HasMethod(CreateFn, \"Call\"), and neither number can be called, so FSWriteCreateDurable is used either way"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/apps/categories.ahk",
+			"source": "loop n - 1 {",
+			"original": "-",
+			"replacement": "+",
+			"reason": "the passes more (two, or one for an empty list) compare nothing: their inner loop counts 0 or -1, and a loop of zero or less does not run"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/apps/editor.ahk",
 			"source": "&& Entry.Get(\"apps_editor_request\", 0) == Request",
 			"original": "0",
