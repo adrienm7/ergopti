@@ -115,6 +115,10 @@ Finish V2: CI fully green, the folder restructuring done (`_shared` → `common`
 - [x] **site-old-style** final e9d71bc683 (no old look on 679 pages, 42 files deleted, published site 612 to 322 MB), archived, given to the site session to join.
 - [ ] **Question for the maintainer:** four PDF files published that no page links to: A keep as they are (advised), B keep and link from « Learn », C remove.
 - [ ] **Swift on macOS 26** (run 52669016728): 1,371 passed, 46 failed, one crash in a test; sorted by the swift-fin session (Linux habits of the tests, or real faults).
+- [ ] **ORDER ON `dev` (06:01):** restructuring (done) → `mutation/integration-13` + 83cf06cd31 → features: `batch-5`, computers-joined, site → `feature-packages` (15 groups of moves replayed by command on the features' tip) → `no-repo-paths` → product names → American English.
+- [ ] **site-v2-rest** cba0d26f2b on GitHub (all the requests of 29 December evening); last commits about 06:40; then the rename.
+- [ ] **layouts-parity** fa7cbadba8 (three more faults repaired), in `batch-5` round 3. **swift-fin** 36f2c98990: the 46 Mac reds treated; start its macOS lane when `dev` needs no Mac.
+- [ ] **`batch-5` round 2** caf831e223 in its hook since 05:36 (phone texts and numbers in the shared catalog); then `ios-keyboard.yml` on it. Round 3 half joined.
 - [ ] **`batch-5` round 1** = `ef7642270c` on GitHub (01:58), Windows CI 52650504399. `phone-language-files` stage 1 = `adfc233c74`. `grammar-french-2` = `28488b0df6`. `ci-branch-scope` = `2685e5bff6`.
 - [ ] **To ask in the morning too:** internal names « Ergopti » left in the code: rename them once no branch is open (advised) or leave them.
 
