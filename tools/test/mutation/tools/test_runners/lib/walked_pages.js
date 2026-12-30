@@ -79,12 +79,16 @@ export function smallDocument() {
 	};
 }
 
-/** A page with a snapshot, some frames and the controls its Tab stops reach. */
+/**
+ * A page with a snapshot, some frames and the controls its Tab stops reach. A still
+ * one runs none of the functions it is given.
+ */
 export function smallPage({
 	snapshot = '',
 	frames = [],
 	controls = [],
-	dom = smallDocument()
+	dom = smallDocument(),
+	still = false
 } = {}) {
 	const own = { locator: () => ({ ariaSnapshot: async () => snapshot }) };
 	const page = {
@@ -99,7 +103,7 @@ export function smallPage({
 			ariaSnapshot: async () => (name === 'body' ? snapshot : ''),
 			first: () => ({ waitFor: async (state) => page.waited.push([name, state]) })
 		}),
-		evaluate: async (job, given) => job(given),
+		evaluate: async (job, given) => (still ? undefined : job(given)),
 		waited: [],
 		scripts: [],
 		addInitScript: async (...given) => page.scripts.push(given),
