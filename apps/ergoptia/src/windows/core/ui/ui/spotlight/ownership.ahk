@@ -86,7 +86,7 @@ _SpotlightClaimStart(State, TimerNative := _SpotlightSessionTimerNative) {
 	PreviousCritical := Critical("On")
 	try {
 		Phase := State.Get("Phase", "idle")
-		if (Phase == "starting" or Phase == "cancelling"
+		if (Phase == "starting" or Phase == "canceling"
 				or Phase == "cleaning") {
 			return Map("ok", false, "generation", 0, "previous", 0)
 		}
@@ -105,7 +105,7 @@ _SpotlightAbandonStart(State, Generation) {
 	try {
 		if (State.Get("Generation", 0) != Generation
 				or !(State.Get("Phase", "idle") == "starting"
-					or State.Get("Phase", "idle") == "cancelling"))
+					or State.Get("Phase", "idle") == "canceling"))
 			return false
 		_SpotlightResetStateFields(State, "idle")
 		return true
@@ -159,11 +159,11 @@ _SpotlightClaimDismiss(State, ExpectedGeneration := 0,
 		if (ExpectedGeneration and Generation != ExpectedGeneration)
 			return Map("ok", false, "generation", Generation, "receipt", 0)
 		Phase := State.Get("Phase", "idle")
-		if (Phase == "cleaning" or Phase == "cancelling")
+		if (Phase == "cleaning" or Phase == "canceling")
 			return Map("ok", false, "generation", Generation, "receipt", 0)
 		TimerNative.Stop()
 		if (Phase == "starting") {
-			_SpotlightResetStateFields(State, "cancelling")
+			_SpotlightResetStateFields(State, "canceling")
 			return Map("ok", true, "generation", Generation, "receipt", 0,
 				"pending", true)
 		}

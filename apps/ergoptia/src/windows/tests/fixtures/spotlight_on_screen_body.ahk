@@ -143,7 +143,7 @@ _SPSS_FailedStart(World) {
 	_Spotlight_State["Phase"] := "starting"
 	AssertTrue(SpotlightMouseAt(100, 100, 50) == false, "a highlight already starting is left alone")
 	AssertTrue(_SpotlightDismiss() == true, "a start being dismissed is acknowledged")
-	AssertEqual("cancelling", _Spotlight_State["Phase"])
+	AssertEqual("canceling", _Spotlight_State["Phase"])
 	_Spotlight_State["Phase"] := "idle"
 	Kept := _SpotlightSessionNewReceipt()
 	Kept["token"] := 99

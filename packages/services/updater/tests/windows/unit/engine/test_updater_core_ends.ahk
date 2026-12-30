@@ -52,7 +52,7 @@ _UCE_Stopped() {
 	Heard := []
 	Request := _Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false)
 	_Updater_RegisterAsyncRequestOwner(0, "main", (Json, Asked, Terminal) => Heard.Push(Terminal), "test://stopped", Request)
-	AssertEqual("[DEBUG] [Updater] Cancelled 1 in-flight async update request(s) (reason: stopped).`n",
+	AssertEqual("[DEBUG] [Updater] Canceled 1 in-flight async update request(s) (reason: stopped).`n",
 		UpdaterLog_Of(() => _Updater_DeliverCancelledAsyncRequests(_UpdaterAsyncRequests)))
 	AssertTrue(_Updater_AsyncTerminalIsCancelled(Heard[1]))
 	AssertEqual("", Heard[1].Reason, "no reason is invented")

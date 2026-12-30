@@ -444,7 +444,7 @@ _UFP_TimerRefusals(State, Browser) {
 	Host.TimerFn := _UFW_Refuse
 	Log := UpdaterLog_Of(() => AssertEqual(false, Run.Call()))
 	AssertContains(Log, "[WARNING] [ManagedDownload] The rendering deadline could not be registered (error_type=ValueError).")
-	AssertContains(Log, "[WARNING] [ManagedDownload] The rendering deadline could not be cancelled physically (error_type=ValueError).")
+	AssertContains(Log, "[WARNING] [ManagedDownload] The rendering deadline could not be canceled physically (error_type=ValueError).")
 	_UFP_AssertNotice(State, Host, Browser, "no deadline")
 	AssertEqual(0, Browser.Page.Scripts.Length, "a page nobody watches gets nothing")
 	AssertEqual(false, Run.Call(), "a script kept from a closed window is dropped")

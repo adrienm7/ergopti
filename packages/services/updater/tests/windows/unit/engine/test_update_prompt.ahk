@@ -365,7 +365,7 @@ _TUPR_Answers() {
 		AssertEqual(Format(t("updater.up_to_date"), "1.0.0") . "|Iconi", Answer('{"tag_name":"v1.0.0"}'))
 		AssertEqual("[INFO] [Updater] Update prompt not shown: 1.0.0 is up to date (latest v1.0.0, channel main).`n", Install.Log)
 		AssertEqual("", Answer("", _Updater_NewAsyncCancellation("test end")))
-		AssertEqual("[DEBUG] [Updater] Manual update check cancelled (test end).`n", Install.Log)
+		AssertEqual("[DEBUG] [Updater] Manual update check canceled (test end).`n", Install.Log)
 		AssertEqual("", Answer("", , () => _UpdaterChannelEpoch += 1), "another channel was chosen")
 		AssertEqual(0, Shown.Length)
 		; The answer is read, then the channel changes before anything is shown.

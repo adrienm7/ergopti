@@ -1423,7 +1423,7 @@ _Updater_ShowAvailableUpdateCallback(Json, Request, Terminal := 0, NotifyFn := U
 	if !_Updater_RequestMayPublish(Request)
 		return
 	if _Updater_AsyncTerminalIsCancelled(Terminal) {
-		try LoggerDebug("Updater", "Manual update check cancelled ({1}).", Terminal.Reason)
+		try LoggerDebug("Updater", "Manual update check canceled ({1}).", Terminal.Reason)
 		return
 	}
 	if _Updater_JsonPayloadIsFailure(Json) {
@@ -1853,7 +1853,7 @@ _Updater_BeginDownloadTransaction(Request, BoundarySuspended, Tag, AssetUrl, Exp
 	if Outcome.Reserved
 		return Outcome
 	if Outcome.RetryStale {
-		try LoggerWarn("Updater", "Download retry cancelled because its exact terminal owner changed.")
+		try LoggerWarn("Updater", "Download retry canceled because its exact terminal owner changed.")
 	} else if Outcome.ShouldDrop {
 		try LoggerWarn("Updater", "Download start cancelled before reservation because request policy changed.")
 	} else if Outcome.RecoveryBusy {
@@ -2335,7 +2335,7 @@ _Updater_FinishDownloadProgress(StagingEpoch, Verified) {
 _Updater_CancelDownloadFromWindow(StagingEpoch) {
 	if !_Updater_SelfUpdateEpochIsCurrent(StagingEpoch)
 		return false
-	return _Updater_CancelSelfUpdateTransaction("Update download cancelled from its window.", true, false,
+	return _Updater_CancelSelfUpdateTransaction("Update download canceled from its window.", true, false,
 		StagingEpoch, true)
 }
 

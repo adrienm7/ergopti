@@ -317,7 +317,7 @@ _UUC_Abandoned(State, Browser) {
 	UpdateCheck_Abandon(_UUC_Request())
 	AssertTrue(IsSet(_UC_Gui), "another check's end leaves the window open")
 	Log := UpdaterLog_Of(() => UpdateCheck_Abandon(Request))
-	AssertContains(Log, "[INFO] [UpdateCheck] The update check was cancelled; its window closes.")
+	AssertContains(Log, "[INFO] [UpdateCheck] The update check was canceled; its window closes.")
 	_UUC_AssertClosed(Browser)
 	AssertEqual("", UpdaterLog_Of(() => UpdateCheck_Abandon(Request)))
 	Request := _UUC_Request(), Visible := []

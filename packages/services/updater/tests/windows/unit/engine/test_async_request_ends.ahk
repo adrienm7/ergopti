@@ -93,7 +93,7 @@ _UpdEnd_NotRead() {
 	UpdaterDouble_During([_Updater_InterpretResponse, Interpret], () => _UpdEnd_Read(_Updater_PollAsync, Owner))
 	AssertEqual(0, Read, "an answer nobody waits for changes nothing")
 	Owner := _UpdEnd_Register(_UpdEnd_Transport({Status: 500, OnWait: Stop}), Hear)
-	AssertEqual("[DEBUG] [Updater] Cancelled 1 in-flight async update request(s) (reason: stop).`n",
+	AssertEqual("[DEBUG] [Updater] Canceled 1 in-flight async update request(s) (reason: stop).`n",
 		_UpdEnd_Read(_Updater_PollReleasesListAsync, Owner), "nor is it a failure of the server")
 	; A request canceled while it leaves is heard once, broken or not.
 	for Breaks in [false, true]

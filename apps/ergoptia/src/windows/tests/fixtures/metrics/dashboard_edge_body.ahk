@@ -179,7 +179,7 @@ Case_Closing() {
 	KLUI_LaunchEdge("apps", "u", "T"), Calls()
 	Owner := KLUI.apps_owner
 	Same("0 running", _KLUI_CancelEdgeOwner("apps", Map()) . " " . Owner["state"])
-	Owner["state"] := "cancelling"
+	Owner["state"] := "canceling"
 	Same("0 ", _KLUI_CancelEdgeOwner("apps") . " " . Calls(), "it is closing already")
 	Owner["state"] := "running", Logs()
 	for Answer in [0, 2, (*) => Throw_("denied")] {

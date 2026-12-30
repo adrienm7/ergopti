@@ -236,7 +236,7 @@ _CLW_BuildWindow(Channel, Request) {
 	}
 	if WindowEpoch != _CLW_WindowEpoch {
 		CreatedController.Close()
-		LoggerInfo("Changelog", "Changelog opening cancelled after its window was closed or replaced.")
+		LoggerInfo("Changelog", "Changelog opening canceled after its window was closed or replaced.")
 		return
 	}
 	if !_Updater_RequestMayPublish(Request) {

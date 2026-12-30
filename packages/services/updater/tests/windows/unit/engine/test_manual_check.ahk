@@ -154,12 +154,12 @@ _UpdMck_Ended(Check) {
 	_UpdaterCheckInProgress := true
 	Check.Complete("", {Kind: UPDATER_ASYNC_TERMINAL_CANCELLED, Reason: "the window was closed"})
 	AssertEqual("menu 0, abandon", Check.Seen(), "the row can be clicked again")
-	AssertEqual("[DONE] [Updater] One-click update check cancelled (the window was closed).`n", Check.Log)
+	AssertEqual("[DONE] [Updater] One-click update check canceled (the window was closed).`n", Check.Log)
 	AssertFalse(_UpdaterCheckInProgress)
 	Check.Ends := 1
 	UpdaterDoubles_With([[_Updater_RequestMayPublish, ObjBindMethod(Check, "MayPublish")]], () => Check.Complete('{"tag_name":"v2.0.0"}'))
 	AssertEqual("menu 0, abandon", Check.Seen())
-	AssertEqual("[DONE] [Updater] One-click update check cancelled at a suspend boundary.`n", Check.Log)
+	AssertEqual("[DONE] [Updater] One-click update check canceled at a suspend boundary.`n", Check.Log)
 }
 Test("Manual check: a check that ended closes its window (updater-manual-check)", () => ManualCheck_With(_UpdMck_Ended))
 

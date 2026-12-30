@@ -337,7 +337,7 @@ class ManagedDownloadFailureWindow extends WebViewHost {
 		Work.DeleteProp("ack_timer")
 		try this.TimerFn.Call(Timer, 0)
 		catch Any as Err {
-			LoggerWarn("ManagedDownload", "The rendering deadline could not be cancelled physically (error_type={1}).", Type(Err))
+			LoggerWarn("ManagedDownload", "The rendering deadline could not be canceled physically (error_type={1}).", Type(Err))
 			return false
 		}
 		return true

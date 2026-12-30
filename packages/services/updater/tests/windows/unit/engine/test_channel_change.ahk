@@ -71,7 +71,7 @@ _UpdChg_Done(Scene, Action) {
 		_Updater_NewRequestContext(UPDATER_REQUEST_ORIGIN_MANUAL, false))
 	Log := ""
 	ChosenInstall_Undivided(() => Log := Action.Ask("dev"))
-	AssertEqual("[DEBUG] [Updater] Cancelled 1 in-flight async update request(s) (reason: channel switch).`n", Log)
+	AssertEqual("[DEBUG] [Updater] Canceled 1 in-flight async update request(s) (reason: channel switch).`n", Log)
 	AssertTrue(Action.Result)
 	AssertEqual("write", Scene.Done)
 	AssertEqual(1, Scene.Updates.Length)

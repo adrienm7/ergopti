@@ -22,12 +22,12 @@
 ; ==========================
 
 ; Rows as text: one line each, two spaces a level, « [x] » ticked, « [ ] » not,
-; « (grey) » disabled, « > » before a native submenu.
+; « (gray) » disabled, « > » before a native submenu.
 _HMR_Text(Rows, Margin := "`n") {
 	Text := ""
 	for Row in Rows {
 		Text .= Margin . (Row.Has("separator") ? "--" : (Row.Has("checked") ? (Row["checked"] ? "[x] " : "[ ] ") : "") . Row["label"]
-			. (Row.Has("disabled") && Row["disabled"] ? " (grey" . (Row.Has("disabled_reason_key") ? ": " . Row["disabled_reason_key"] : "") . ")" : ""))
+			. (Row.Has("disabled") && Row["disabled"] ? " (gray" . (Row.Has("disabled_reason_key") ? ": " . Row["disabled_reason_key"] : "") . ")" : ""))
 		if Row.Has("items")
 			Text .= _HMR_Text(Row["items"], Margin . "  ")
 		if Row.Has("submenu") && Row["submenu"] is Menu
@@ -42,7 +42,7 @@ _HMR_Menu(Target, Margin := "`n") {
 	loop TrayMenuItemCount(Target) {
 		Label := _CTC_LabelAt(Target, A_Index - 1), Child := TrayMenuSubmenuHandle(Target.Handle, A_Index - 1)
 		State := DllCall("GetMenuState", "ptr", Target.Handle, "uint", A_Index - 1, "uint", 0x400, "uint")
-		Text .= Margin . (Label == "" ? "--" : (State & 0x8 ? "[x] " : "") . Label . (!Child && State & 0x3 ? " (grey)" : ""))
+		Text .= Margin . (Label == "" ? "--" : (State & 0x8 ? "[x] " : "") . Label . (!Child && State & 0x3 ? " (gray)" : ""))
 		if Child
 			Text .= _HMR_Menu(MenuFromHandle(Child), Margin . "  ")
 	}
@@ -469,6 +469,6 @@ _HMR_Code() {
 	_HUI_With(Fakes, () => (Rows[2]["action"].Call(), Rows[3]["action"].Call(), Rows[4]["action"].Call()))
 	AssertExact("open:;reload:;example:", _HUI_Join(Calls, ";"))
 	AssertExact("`n[x] own.code@dyn.code — menu.hotstrings.user_code.problem_failed@dyn.code@DynamicHotstrings" . Commands(""), _HMR_Text(Read("failed")), "the row says why the code does not run")
-	AssertExact("`n[x] own.code@dyn.code — menu.hotstrings.user_code.problem_missing@dyn.code@DynamicHotstrings" . Commands(" (grey)"), _HMR_Text(Read("missing")), "a file that is not there cannot be opened")
+	AssertExact("`n[x] own.code@dyn.code — menu.hotstrings.user_code.problem_missing@dyn.code@DynamicHotstrings" . Commands(" (gray)"), _HMR_Text(Read("missing")), "a file that is not there cannot be opened")
 }
 Test("hotstring menu rows: the user's code says why it does not run (hotstring-menu-rows)", _HMR_Code)

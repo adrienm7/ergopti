@@ -444,7 +444,7 @@ _SOW_DismissDuringStartRetainsReservationUntilBuilderSettles() {
 		_SOW_SessionTimer)
 	AssertTrue(Dismiss["ok"] and Dismiss["pending"],
 		"dismiss during startup must cancel publication without stealing locals")
-	AssertEqual("cancelling", State["Phase"])
+	AssertEqual("canceling", State["Phase"])
 	AssertFalse(_SpotlightClaimStart(State, _SOW_SessionTimer)["ok"],
 		"another builder must wait until the cancelled owner settles")
 	AssertTrue(_SpotlightAbandonStart(State, Start["generation"]))

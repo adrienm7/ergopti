@@ -248,7 +248,7 @@ UpdateCheck_Abandon(Request) {
 	global _UC_RequestId
 	if (Request.RequestId != _UC_RequestId)
 		return
-	LoggerInfo("UpdateCheck", "The update check was cancelled; its window closes.")
+	LoggerInfo("UpdateCheck", "The update check was canceled; its window closes.")
 	_UpdateCheck_CloseWindow()
 }
 

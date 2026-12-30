@@ -302,8 +302,8 @@ _HMP_FileRow() {
 		File.path := "C:\refused.toml"
 		AssertExact("`nf (n0)`n"
 			. "> @menu.hotstrings.open_file`n"
-			. "> @healthcheck.state.unavailable — @menu.hotstrings.personal_file_unavailable (grey)`n"
-			. "> Own (n9) (grey)", Draw(File), "a file that is not used says so and works on nothing")
+			. "> @healthcheck.state.unavailable — @menu.hotstrings.personal_file_unavailable (gray)`n"
+			. "> Own (n9) (gray)", Draw(File), "a file that is not used says so and works on nothing")
 		File.path := "C:\f.toml"
 		Row := _HS_TomlFileRow(File)
 		try {
@@ -369,10 +369,10 @@ _HMP_FileSettings() {
 		for Field in ["delay", "priority", "color", "show_tooltip"]
 			Shared.Lacks["a." . Field] := true
 		AssertExact("`n[x] @menu.common.enabled`n"
-			. "@hs_config.label_delay: 750 — @menu.hotstrings.personal_metadata_unavailable (grey)`n"
-			. "@hs_config.label_priority: 7 — @menu.hotstrings.personal_metadata_unavailable (grey)`n"
-			. "@hs_config.label_color: #123456 — @menu.hotstrings.personal_metadata_unavailable (grey)`n"
-			. "[x] @hs_config.label_tooltip — @menu.hotstrings.personal_metadata_unavailable (grey)", _HMR_Text(_HS_PersonalFileControlRows(Owner, "a")), "a setting the file cannot hold is grayed and says why")
+			. "@hs_config.label_delay: 750 — @menu.hotstrings.personal_metadata_unavailable (gray)`n"
+			. "@hs_config.label_priority: 7 — @menu.hotstrings.personal_metadata_unavailable (gray)`n"
+			. "@hs_config.label_color: #123456 — @menu.hotstrings.personal_metadata_unavailable (gray)`n"
+			. "[x] @hs_config.label_tooltip — @menu.hotstrings.personal_metadata_unavailable (gray)", _HMR_Text(_HS_PersonalFileControlRows(Owner, "a")), "a setting the file cannot hold is grayed and says why")
 		AssertEqual(0, _HUI_With([[_MR_GetMenuDef, (*) => false]], () => _HS_PersonalFileControlRows(Owner, "a")).Length)
 		_HUI_With([[MenuRenderer_CheckRow, (*) => 0]], () => AssertEqual(3, _HS_PersonalFileControlRows(Owner, "a").Length, "a row that is refused leaves the others"))
 	}
@@ -387,9 +387,9 @@ _HMP_ClickAll(Rows) {
 
 _HMP_Unavailable() {
 	Read(Args*) => _HUI_With([[t, _HMP_Say]], () => _HS_PersonalUnavailableRow(Args*))
-	AssertExact("`n@healthcheck.state.unavailable (grey: menu.hotstrings.personal_file_unavailable)`n"
-			. "@healthcheck.state.unavailable (grey: menu.hotstrings.personal_directory_unavailable)`n"
-			. "My folder — @healthcheck.state.unavailable (grey: menu.hotstrings.personal_directory_unavailable)", _HMR_Text([Read("file"), Read("directory"), Read("directory", "My folder")]))
+	AssertExact("`n@healthcheck.state.unavailable (gray: menu.hotstrings.personal_file_unavailable)`n"
+			. "@healthcheck.state.unavailable (gray: menu.hotstrings.personal_directory_unavailable)`n"
+			. "My folder — @healthcheck.state.unavailable (gray: menu.hotstrings.personal_directory_unavailable)", _HMR_Text([Read("file"), Read("directory"), Read("directory", "My folder")]))
 	AssertExact(0, _HUI_With([[MenuRenderer_CommandRow, (*) => 0]], () => _HS_PersonalUnavailableRow("directory", "x")))
 	Seen := []
 	_HUI_With([[MenuRenderer_CommandRow, (Menu, Id, Commands, Getters) => (Seen.Push(Commands[Id].Call()), 0)]], () => _HS_PersonalUnavailableRow("file"))

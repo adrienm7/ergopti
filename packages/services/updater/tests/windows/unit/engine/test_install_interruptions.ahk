@@ -176,7 +176,7 @@ _TIIN_Reserved() {
 			AssertContains(Log, "[WARNING] [Updater] " . Words)
 			AssertEqual(0, Install.Boxes.Length, Words)
 		}
-		Refused("Download retry cancelled because its exact terminal owner changed.", Other)
+		Refused("Download retry canceled because its exact terminal owner changed.", Other)
 		Overtake(*) {
 			global _UpdaterChannelEpoch
 			_UpdaterChannelEpoch += 1

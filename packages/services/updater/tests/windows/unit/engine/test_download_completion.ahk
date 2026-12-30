@@ -229,7 +229,7 @@ _TDCO_Cancelled() {
 		_UpdaterDownloadRetirement := 0
 		Window := _UpdaterDownloadProgressPresenter
 		Log := UpdaterLog_Of(() => AssertTrue(Window.OnCancel.Call()))
-		AssertEqual("[INFO] [Updater] Update download cancelled from its window.`n", Log, "the user's own choice is no error")
+		AssertEqual("[INFO] [Updater] Update download canceled from its window.`n", Log, "the user's own choice is no error")
 		AssertTrue(Worker.Ended > 0)
 		AssertEqual("failed|changelog_window.install_error_download", _TDCO_Told(Install))
 		AssertFalse(_Updater_SelfUpdateEpochIsCurrent(Epoch))

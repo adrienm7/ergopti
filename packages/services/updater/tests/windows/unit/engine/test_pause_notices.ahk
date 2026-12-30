@@ -59,7 +59,7 @@ _UpdPau_Told() {
 	Suspend(0)
 	AssertEqual("1:10 2:20", _UpdPau_Waiting())
 	AssertEqual(0, Notices.Seen.Length)
-	AssertEqual("[INFO] [Updater] Surfaced 2 manual update request(s) cancelled by suspend.`n", Log(Notices))
+	AssertEqual("[INFO] [Updater] Surfaced 2 manual update request(s) canceled by suspend.`n", Log(Notices))
 	AssertTrue(Result)
 	AssertEqual("", _UpdPau_Waiting())
 	AssertEqual(2, Notices.Seen.Length)
@@ -85,7 +85,7 @@ _UpdPau_TwoEnds() {
 		return Key
 	}
 	Log := UpdaterLog_Of(() => UpdaterDouble_During([t, Meanwhile], () => Seen.Outer := Updater_OnSuspendResume(Notices, false)))
-	AssertEqual("[INFO] [Updater] Surfaced 1 manual update request(s) cancelled by suspend.`n", Log)
+	AssertEqual("[INFO] [Updater] Surfaced 1 manual update request(s) canceled by suspend.`n", Log)
 	AssertEqual(true, Seen.Inner)
 	AssertEqual(false, Seen.Outer, "nothing was left to show")
 	AssertEqual(1, Notices.Seen.Length)
@@ -105,7 +105,7 @@ _UpdPau_Interrupted() {
 	AssertFalse(Updater_OnSuspendResume(PauseAt, false), "another pause stops the notices")
 	AssertEqual("3:30", _UpdPau_Waiting(), "the ones not shown wait for its end")
 	Seen := 0, Stop := 1
-	AssertEqual("[INFO] [Updater] Surfaced 1 manual update request(s) cancelled by suspend.`n",
+	AssertEqual("[INFO] [Updater] Surfaced 1 manual update request(s) canceled by suspend.`n",
 		UpdaterLog_Of(() => AssertTrue(Updater_OnSuspendResume(PauseAt, false))), "the last one was shown")
 	AssertEqual("", _UpdPau_Waiting())
 	_UpdPau_Queue(1, 2)

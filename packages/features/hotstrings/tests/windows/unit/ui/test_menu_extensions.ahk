@@ -65,7 +65,7 @@ _HMX_Rows() {
 				. "  > @menu.hotstrings.scope_enable_all`n"
 				. "  > @menu.hotstrings.scope_disable_all`n"
 				. "  > --`n"
-				. "  > @menu.extensions.empty (grey)`n"
+				. "  > @menu.extensions.empty (gray)`n"
 				. "  @menu.hotstrings.scope_enable_all`n"
 				. "  @menu.hotstrings.scope_disable_all`n"
 				. "<Two> (n5)`n"
@@ -73,9 +73,9 @@ _HMX_Rows() {
 				. "  @menu.hotstrings.scope_enable_all`n"
 				. "  @menu.hotstrings.scope_disable_all`n"
 				. "<Three> (n0)`n"
-				. "  @menu.extensions.empty (grey)`n"
+				. "  @menu.extensions.empty (gray)`n"
 				. "<Four> (n0)`n"
-				. "  @menu.extensions.empty (grey)", _HMR_Text(Rows))
+				. "  @menu.extensions.empty (gray)", _HMR_Text(Rows))
 			AssertExact("ext%3Aone%3Aa", Rows[1]["items"][1]["entry"].Key, "each file is found by its own name")
 			Calls.Length := 0
 			Built := Rows[1]["items"][1]["submenu"]
@@ -90,7 +90,7 @@ _HMX_Rows() {
 		try AssertExact("<One> (n0)|a (n0) 0", Rows[1]["label"] . "|" . Rows[1]["items"][1]["label"] . " " . Rows[1]["items"][1]["checked"], "nothing works while hotstrings are off")
 		finally _HMX_Release(Rows)
 		_HotstringExtensionPacks := [], _HS_ExtensionsCacheLoaded := false
-		AssertExact("`n@menu.extensions.empty (grey)", _HMR_Text(_HS_ExtensionRows()))
+		AssertExact("`n@menu.extensions.empty (gray)", _HMR_Text(_HS_ExtensionRows()))
 		AssertEqual(0, _HUI_With([[MenuRenderer_TemplateRows, (*) => false]], _HS_ExtensionRows).Length)
 	}
 	_HMX_With(Body)
@@ -207,7 +207,7 @@ _HMX_FolderRefusals() {
 		_HS_RenderTree(Tree, Whole)
 		try AssertExact("`nout (1)`n"
 				. "> in (1)`n"
-				. "> lost — @healthcheck.state.unavailable — @menu.hotstrings.personal_directory_unavailable (grey)`n"
+				. "> lost — @healthcheck.state.unavailable — @menu.hotstrings.personal_directory_unavailable (gray)`n"
 				. "> --`n"
 				. "> file", _HMR_Text(Whole))
 		finally _HMP_Release(Whole)

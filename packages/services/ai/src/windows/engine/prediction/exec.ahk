@@ -599,7 +599,7 @@ LLM_Engine_FirePrediction(buffer, AcceptSource := unset, Override := 0) {
 	; ``content: ""``.
 	global _LLM_Ollama_ActiveStreams
 	if (IsSet(_LLM_Ollama_ActiveStreams) and _LLM_Ollama_ActiveStreams.Length > 0) {
-		try LoggerInfo("LLM", "Cancelling {1} prior Ollama stream(s) — context changed.", _LLM_Ollama_ActiveStreams.Length)
+		try LoggerInfo("LLM", "Canceling {1} prior Ollama stream(s) — context changed.", _LLM_Ollama_ActiveStreams.Length)
 	}
 	try LLM_OllamaCancelStreams()
 

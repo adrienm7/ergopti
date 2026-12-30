@@ -199,7 +199,7 @@ _Onboarding_TryWeb() {
 	; SDK creation pumps messages: a close or reopen can supersede this window.
 	if !_OnbWeb_SessionCurrent(SessionEpoch) || _ob_gui != g {
 		CreatedController.Close()
-		LoggerInfo("Onboarding", "Wizard opening cancelled after its window was closed or replaced.")
+		LoggerInfo("Onboarding", "Wizard opening canceled after its window was closed or replaced.")
 		return false
 	}
 	_OnbWeb_Controller := CreatedController

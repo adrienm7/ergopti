@@ -152,7 +152,7 @@ _UpdReq_Publication() {
 	Suspend(0)
 	Install := _UpdReq_Manual()
 	Queued := "[WARNING] [Updater] Manual update request " . Install.RequestId
-		. " from generation 1 cancelled at a later suspend boundary; visible terminal queued.`n"
+		. " from generation 1 canceled at a later suspend boundary; visible terminal queued.`n"
 	AssertEqual(Queued, Log(Install, true, true))
 	AssertFalse(Allowed)
 	AssertEqual(0, Notices.Seen.Length, "nothing is shown during the pause")
@@ -163,7 +163,7 @@ _UpdReq_Publication() {
 	_UpdaterPauseGeneration += 1
 	Text := Log(Second, false, true)
 	AssertFalse(Allowed)
-	AssertContains(Text, "[INFO] [Updater] Surfaced 2 manual update request(s) cancelled by suspend.`n")
+	AssertContains(Text, "[INFO] [Updater] Surfaced 2 manual update request(s) canceled by suspend.`n")
 	AssertEqual(2, Notices.Seen.Length, "after the pause both are told at once")
 	AssertEqual("warning|" . t("updater.title_update") . "|" . t("script_control.paused"), Notices.Seen[1])
 	AssertEqual("", Log(Second, true, true), "nor told again once it was shown")

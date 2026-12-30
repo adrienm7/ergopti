@@ -245,7 +245,7 @@ _UpdOwn_Cancelled() {
 	_UpdaterPendingReleaseNotification := {}
 	Cancel(Reason?) => UpdaterDouble_During([SetTimer, (Fn, Period, *) => Timers.Push([Fn, Period])],
 		() => UpdaterLog_Of(() => _Updater_CancelAsyncChecks(Reason?)))
-	AssertEqual("[DEBUG] [Updater] Cancelled 1 in-flight async update request(s) (reason: stopped).`n", Cancel())
+	AssertEqual("[DEBUG] [Updater] Canceled 1 in-flight async update request(s) (reason: stopped).`n", Cancel())
 	AssertEqual(1, Heard.Answers.Length)
 	AssertEqual("", Heard.Answers[1].Json)
 	AssertEqual("", Heard.Answers[1].Terminal.Reason)
@@ -260,7 +260,7 @@ _UpdOwn_Cancelled() {
 	Manual := _UpdOwn_Register(, Heard), Automatic := _UpdOwn_Register(, Heard, UPDATER_REQUEST_ORIGIN_BACKGROUND)
 	Install := _UpdOwn_Register(, Heard)
 	_UpdaterDownloadRequest := Install.Record["request"]
-	AssertEqual("[DEBUG] [Updater] Cancelled 2 in-flight async update request(s) (reason: suspend).`n", Cancel("suspend"))
+	AssertEqual("[DEBUG] [Updater] Canceled 2 in-flight async update request(s) (reason: suspend).`n", Cancel("suspend"))
 	AssertEqual(2, _UpdaterPauseGeneration)
 	AssertEqual(1, _UpdaterAsyncRequests.Count)
 	AssertTrue(_Updater_AsyncRequestOwned(Manual), "a check the user asked for runs through the pause")

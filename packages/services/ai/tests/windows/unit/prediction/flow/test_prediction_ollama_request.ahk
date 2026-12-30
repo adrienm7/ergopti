@@ -277,7 +277,7 @@ _LXI_OlderStreamsAreCancelled() {
 		_LXF_Fire()
 		AssertTrue(Stream.Cancelled)
 		AssertEqual(0, _LLM_Ollama_ActiveStreams.Length)
-		AssertEqual(1, World.Logged("Cancelling 1 prior Ollama stream(s) — context changed."))
+		AssertEqual(1, World.Logged("Canceling 1 prior Ollama stream(s) — context changed."))
 	}
 }
 Test("LLM fire: a new text cancels the streams of the older one", _LXI_OlderStreamsAreCancelled)

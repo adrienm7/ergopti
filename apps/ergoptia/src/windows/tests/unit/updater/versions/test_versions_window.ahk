@@ -283,7 +283,7 @@ _UVW_ClosedAt(State, Browser, Step) {
 			Reached := false
 	}
 	AssertEqual(Step == "create", InStr(Log,
-		"[INFO] [Changelog] Changelog opening cancelled after its window was closed or replaced.") > 0, Step)
+		"[INFO] [Changelog] Changelog opening canceled after its window was closed or replaced.") > 0, Step)
 	AssertEqual(0, InStr(Log, "[ERROR]"), Step . "`n" . Log)
 }
 _UVW_Test("closing it while it opens ends it silently", _UVW_ClosedWhileOpening)

@@ -119,12 +119,12 @@ _Updater_OneClickUpdateCallback(Json, Current, Request, Terminal := 0, CheckOnly
 	_Updater_ScheduleMenuRebuildForRequest(Request)
 
 	if !_Updater_RequestMayPublish(Request) {
-		try LoggerDone("Updater", "One-click update check cancelled at a suspend boundary.")
+		try LoggerDone("Updater", "One-click update check canceled at a suspend boundary.")
 		UpdateCheck_Abandon(Request)
 		return
 	}
 	if _Updater_AsyncTerminalIsCancelled(Terminal) {
-		try LoggerDone("Updater", "One-click update check cancelled ({1}).", Terminal.Reason)
+		try LoggerDone("Updater", "One-click update check canceled ({1}).", Terminal.Reason)
 		UpdateCheck_Abandon(Request)
 		return
 	}

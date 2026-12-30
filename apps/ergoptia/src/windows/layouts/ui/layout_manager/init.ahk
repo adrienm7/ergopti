@@ -1157,7 +1157,7 @@ LayoutManager_Open(*) {
 	} finally Critical(PreviousCritical)
 	if !Admitted {
 		CreatedController.Close()
-		LoggerInfo("LayoutManager", "Layout manager opening cancelled after its window was closed or replaced.")
+		LoggerInfo("LayoutManager", "Layout manager opening canceled after its window was closed or replaced.")
 		return false
 	}
 	Controller := CreatedController

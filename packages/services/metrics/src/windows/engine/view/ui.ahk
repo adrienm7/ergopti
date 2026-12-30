@@ -218,9 +218,9 @@ _KLUI_CancelEdgeOwner(which, ExpectedOwner := 0) {
 						return true
 				if IsObject(ExpectedOwner) && Owner != ExpectedOwner
 						return false
-				if Owner.Get("state", "") = "cancelling"
+				if Owner.Get("state", "") = "canceling"
 						return false
-				Owner["state"] := "cancelling"
+				Owner["state"] := "canceling"
 		} finally {
 				Critical(PreviousCritical)
 		}

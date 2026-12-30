@@ -1849,7 +1849,7 @@ _Updater_QueueManualPauseNotice(Request) {
 	}
 	finally Critical(PreviousCritical)
 	if Added
-		try LoggerWarn("Updater", "Manual update request {1} from generation {2} cancelled at a later suspend boundary; visible terminal queued.", Request.RequestId, Request.Generation)
+		try LoggerWarn("Updater", "Manual update request {1} from generation {2} canceled at a later suspend boundary; visible terminal queued.", Request.RequestId, Request.Generation)
 	return Added
 }
 
@@ -2139,7 +2139,7 @@ Updater_OnSuspendResume(NotifyFn := 0, IsSuspended := unset, RebuildFn := 0) {
 			return false
 		}
 	}
-	try LoggerInfo("Updater", "Surfaced {1} manual update request(s) cancelled by suspend.", PendingCount)
+	try LoggerInfo("Updater", "Surfaced {1} manual update request(s) canceled by suspend.", PendingCount)
 	_Updater_ReplayPendingMenuRebuild(RebuildFn, IsSuspended?)
 	return true
 }
@@ -3363,7 +3363,7 @@ _Updater_DeliverCancelledAsyncRequests(PendingRequests, Reason := "") {
 		_Updater_DeliverAsyncCancellationRecord(Record, Cancellation)
 	}
 	if PendingRequests.Count > 0
-		try LoggerDebug("Updater", "Cancelled {1} in-flight async update request(s) (reason: {2}).", PendingRequests.Count, Reason == "" ? "stopped" : Reason)
+		try LoggerDebug("Updater", "Canceled {1} in-flight async update request(s) (reason: {2}).", PendingRequests.Count, Reason == "" ? "stopped" : Reason)
 }
 
 ; @returns {Boolean} true, which the pause requires of the step that runs it.
