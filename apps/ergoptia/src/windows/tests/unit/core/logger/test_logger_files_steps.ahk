@@ -22,7 +22,7 @@ class LoggerFileStepPiece {
 	static WriteBad := " open(L:\err_2026-01-02.log,a-w,UTF-8-RAW) write(^2026-01-02 10:00:00:001 [ERROR] [a] ~two¦,0) sync(L:\err_2026-01-02.log) close(L:\err_2026-01-02.log)"
 	static CutX := " cut L:\x.log to 0 SetEndOfFile(h,Int) sync(L:\x.log) close(L:\x.log)"
 	static OpenX := " open(L:\x.log,a-w,UTF-8-RAW) write("
-	static Turn := " exists(L:\x.log) move(L:\x.log,L:\x.log.1,1)"
+	static Turn := " exists(L:\x.log) move(L:\x.log,L:\x.log.1,0)"
 	static Owed := " cut owed to 3 SetEndOfFile(h,Int) sync(owed) close(owed)"
 	static Unsent := "2026-01-02 10:00:00 [INFO] [a] one"
 	static Rules := " read(V:\shared\diagnostics\data\redaction.json) parse(text of V:\shared\diagnostics\data\redaction.json) env(USERPROFILE)"

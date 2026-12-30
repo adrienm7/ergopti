@@ -76,6 +76,12 @@ for (const [platform, list] of Object.entries(PLATFORM_GATES)) {
 }
 assert(gates >= 6, `the platform gates are listed (${gates})`);
 
+// The scarce Apple silicon Macs are kept for what is about arm64, which this is not.
+assert.match(
+	fs.readFileSync(repoPaths.abs('github.workflows', 'rename-drill.yml'), 'utf8'),
+	/\n    name: 'Rename drill \(macOS\)'\n(?: {4}.*\n)*? {4}runs-on: macos-15-intel\n/
+);
+
 console.log(
 	`[OK] rename drill: targets of ${repoPaths.manifest.movable.length} roots, ${gates} platform gates`
 );

@@ -93,7 +93,7 @@ class Judges {
  * Opens the cache of one configuration.
  * @param {string} folder Where the caches are kept.
  * @param {string} name What the cache is for.
- * @returns {{get: (key: string) => any, set: (key: string, value: any) => void, judged: (key: string, state: string, tests: [string, string][], killer?: {file: string, test: string}) => void}}
+ * @returns {{get: (key: string) => any, set: (key: string, value: any) => void, judged: (key: string, state: string, tests: [string, string][], killer?: {file: string, test: string}, confirmed?: boolean) => void}}
  */
 function openCache(folder, name) {
 	fs.mkdirSync(folder, { recursive: true });
@@ -120,10 +120,15 @@ function openCache(folder, name) {
 			entries.set(key, value);
 			write([{ key, value }]);
 		},
-		judged(key, state, tests, killer) {
+		judged(key, state, tests, killer, confirmed) {
 			const met = tests.map((pair) => ({ pair, ...judges.identify(pair) }));
 			const ids = met.map(({ id }) => id);
-			const value = { state, judges: ids, ...(killer && { killer }) };
+			const value = {
+				state,
+				judges: ids,
+				...(killer && { killer }),
+				...(confirmed && { confirmed })
+			};
 			entries.set(key, judges.expand(value));
 			const fresh = met.filter(({ isNew }) => isNew).map(({ pair }) => ({ judge: pair }));
 			write([...fresh, { key, value }]);

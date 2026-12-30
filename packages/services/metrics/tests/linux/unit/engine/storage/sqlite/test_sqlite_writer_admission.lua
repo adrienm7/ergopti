@@ -134,6 +134,24 @@ helpers.describe("metrics writer: looking at the file before writing it", functi
 	end)
 end)
 
+helpers.describe("metrics writer: a store left half made", function()
+	helpers.it("refuses a store left half made when its schema cannot be completed, then completes it", function()
+		unopened(function(writer, db)
+			Store.sql(db, "CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);")
+			local answers
+			local lines = Store.logged(function()
+				with_resource("data/db/schema.sql", SHARED .. "/layouts/data/keycodes/metrics_media_keys.json", function()
+					answers = { writer.open_db(db) }
+				end)
+			end)
+			helpers.assert_eq(answers, { false, "store_refused" })
+			helpers.assert_nil(writer.get_db_path())
+			helpers.assert_eq(Store.count(lines, "warn", "holds only part of its schema"), 1)
+			assert_new_store_works(writer, db)
+		end)
+	end)
+end)
+
 helpers.describe("metrics writer: what a failed or closed open leaves behind", function()
 	helpers.it("bootstraps the next store after a reopen that found the store locked", function()
 		unopened(function(writer, db, dir)

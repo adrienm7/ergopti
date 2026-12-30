@@ -14,6 +14,8 @@
 
 'use strict';
 
+// Before the planner, which then asks Git once for what every plan reads.
+require('./lib/kept-git-reads.cjs');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');

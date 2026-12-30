@@ -237,14 +237,14 @@ test('the test answers each address, and any other is not found', { skip }, () =
 			'/json': [200, 'application/json', '{"a":1}'],
 			'/null': [201, 'text/x', 'null'],
 			'/body': [418, 'text/css', 'p {}'],
-			'/asked?a=1': [404, null, ''],
+			'/asked?a=1': [404, null, 'Not found'],
 			'/text?c': [200, null, 'a text'],
 			'/whole?b=2': [200, null, 'by its whole address'],
 			'/called/post': [200, 'application/json', '"POST"'],
 			'/word': [200, null, 'a word'],
 			'/gone': null,
 			'/abort': [200, null, 'abort'],
-			'/@bundle/none.js': [404, null, ''],
+			'/@bundle/none.js': [404, null, 'Not found'],
 			'https://other.test/x': [200, null, 'elsewhere']
 		});
 		assert.deepEqual(view.requests[0], { method: 'GET', url: 'https://site.test/text' });
@@ -307,7 +307,11 @@ test('the page is told the active mutant of the process', { skip }, async () => 
 test('a page has nothing the test did not give it', { skip }, () =>
 	withView(openSite().open(), async (view) => {
 		assert.match(await view.html(), /^<script type="module"/);
-		assert.equal(await view.page.evaluate(() => document.querySelectorAll('link').length), 0);
+		assert.deepEqual(
+			await view.page.evaluate(() => [...document.querySelectorAll('link')].map(({ rel }) => rel)),
+			['icon'],
+			'the empty icon alone, for which Chrome asks nobody'
+		);
 		await view.close();
 		assert.ok(view.page.isClosed());
 	})

@@ -24,7 +24,8 @@ _SRM_Log(Fn) => StrReplace(UpdaterLog_Of(Fn), "[adapters.shell_runner] ")
 ; ===============================
 ; ===============================
 
-; Runs one command whose child is only written down.
+; Runs one command whose child is only written down. The first folder of a process
+; also cleans what dead processes left on this computer: no test here is about it.
 ; @param Act {Func} What the child does, from its output path.
 ; @returns {Object} Text, Log, Line, Options and Folder.
 _SRM_Exec(Command, Act := (Path) => 0, Doubles := []) {
@@ -35,7 +36,7 @@ _SRM_Exec(Command, Act := (Path) => 0, Doubles := []) {
 		Seen.Folder := RegExReplace(Path[1], "\\[^\\]+$")
 		return Act(Path[1]) || 0
 	}
-	Seen.Log := _SRM_Log(() => UpdaterDoubles_With([[RunWait, Child], [_SR_RecordExit, (Args*) => Seen.Exit := Args], Doubles*],
+	Seen.Log := _SRM_Log(() => UpdaterDoubles_With([[RunWait, Child], [_SR_RecordExit, (Args*) => Seen.Exit := Args], [_SR_CaptureSweepStale, (*) => 0], Doubles*],
 		() => Seen.Text := ShellRunner_Exec(Command)))
 	return Seen
 }

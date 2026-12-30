@@ -205,6 +205,11 @@ function theCommandPrintsOrSummarizes(work) {
 	// An answer well past Node's default megabyte is read whole.
 	const long = run(['7'], [...RUN, job('pad', [0, 0, null], { note: 'x'.repeat(3 << 20) })]);
 	assert.deepEqual([long.status, long.stdout], [0, TEXT]);
+	// One past the sixteen megabytes it accepts is refused, never cut short.
+	const shell = Buffer.byteLength(JSON.stringify({ total_count: 1, jobs: [{ note: '' }] }));
+	const padded = (bytes) => [{ note: 'x'.repeat(bytes - shell) }];
+	assert.match(run(['7'], padded((16 << 20) + 1)).stderr, /ENOBUFS/);
+	assert.doesNotMatch(run(['7'], padded(16 << 20)).stderr, /ENOBUFS/);
 	const rows = (result) => result.stdout.split('Slowest jobs')[1].split('Slowest steps')[0];
 	const listed = (result) => rows(result).match(/queued  job/g).length;
 	assert.equal(listed(run(['7'], many(16))), 15);
