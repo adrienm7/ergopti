@@ -1,0 +1,12 @@
+[
+	{
+		"file": "tools/test/layouts/keyboards/test-keyboards-use-keyviz.cjs",
+		"old": "const ERGOTYPE = repoPaths.rel('ergotype');",
+		"new": "const ERGOTYPE = repoPaths.rel('ergotype');\nconst METRICS = repoPaths.rel('metrics');"
+	},
+	{
+		"file": "tools/test/layouts/keyboards/test-keyboards-use-keyviz.cjs",
+		"old": "file: `${LAB_UI}/metrics_typing/table.js`",
+		"new": "file: `${METRICS}/src/web/pages/metrics_typing/table.js`"
+	}
+]

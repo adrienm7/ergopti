@@ -34,6 +34,7 @@
 			"id": "metrics-windows",
 			"kind": "package",
 			"folder": "packages/metrics-windows",
+			"edits": "metrics-windows.edits.json",
 			"message": "refactor(metrics): move the statistics windows into their package"
 		},
 		{
