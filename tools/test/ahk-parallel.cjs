@@ -62,7 +62,8 @@ const DEFAULTS = Object.freeze({
  * Parses a run_all results file. RUNNING lines bind each index to its exact name:
  * --list runs in registry order, not in list order.
  * @param {string} text Results file content.
- * @returns {{plan: number|null, results: Array<{name: string, status: string, detail: string, ms: number|null}>}}
+ * @returns {{plan: number|null, results: Array<{name: string, status: string, detail: string, ms: number|null}>, unfinished: string[]}}
+ *   unfinished names the tests that started and gave no result.
  */
 function parseTap(text) {
 	let plan = null;
@@ -94,7 +95,8 @@ function parseTap(text) {
 		match = line.match(/^# duration_ms (\d+) ([\d.]+)/);
 		if (match && byIndex.has(match[1])) byIndex.get(match[1]).ms = Number(match[2]);
 	}
-	return { plan, results: [...byIndex.values()] };
+	const unfinished = [...names].filter(([index]) => !byIndex.has(index)).map(([, name]) => name);
+	return { plan, results: [...byIndex.values()], unfinished };
 }
 
 /**
@@ -117,6 +119,43 @@ function foldResults(entries, results) {
 		seen.add(result.name);
 	}
 	return seen;
+}
+
+/**
+ * Folds one finished process into the ledger, and says what is left to run.
+ * The tests of one name answer together: a name with fewer results than tests was
+ * not wholly run. The test the process ended in is red; the names after it run
+ * again. A process that fails once every test has a green result is red too, in
+ * the name of its last test.
+ * @param {object} entries Ledger entries by test name, changed in place.
+ * @param {string[]} list The names the process was given.
+ * @param {ReturnType<typeof parseTap>} tap What it printed.
+ * @param {number|null} status Its exit status.
+ * @param {Map<string, number>} counts How many tests of the plan have each name.
+ * @returns {{seen: number, requeue: string[]}} Names answered, and names to run again.
+ */
+function settleProcess(entries, list, { results, unfinished }, status, counts) {
+	const answers = new Map();
+	for (const { name } of results) answers.set(name, (answers.get(name) || 0) + 1);
+	const seen = foldResults(entries, results);
+	const missing = list.filter((name) => (answers.get(name) || 0) < counts.get(name));
+	for (const name of missing) {
+		seen.delete(name);
+		delete entries[name];
+	}
+	const culprit = missing.find((name) => unfinished.includes(name)) ?? missing[0];
+	if (culprit !== undefined)
+		entries[culprit] = {
+			status: NOT_OK,
+			detail: `no result: the process ended with status ${status}`,
+			ms: 0
+		};
+	else if (status !== 0 && !results.some((result) => result.status === NOT_OK))
+		Object.assign(entries[results.at(-1).name], {
+			status: NOT_OK,
+			detail: `the process ended with status ${status} after its last test`
+		});
+	return { seen: seen.size, requeue: missing.filter((name) => name !== culprit) };
 }
 
 /**
@@ -301,7 +340,7 @@ async function dumpPlan(exe, runDir) {
 			(error, _stdout, stderr) => resolve({ status: error ? error.code : 0, stderr })
 		);
 	});
-	if (!fs.existsSync(planFile))
+	if (result.status !== 0 || !fs.existsSync(planFile))
 		throw new Error(
 			`The suite produced no plan (exit ${result.status}): ${String(result.stderr).slice(0, 2000)}`
 		);
@@ -337,11 +376,10 @@ function workerTempDir(worker) {
 
 /**
  * Runs one process over a list of tests and folds its results into the ledger.
- * The first test without a result is the one the process died in; the rest are
- * returned to run again.
+ * The names it did not reach are returned to run again.
  */
 function runProcess(context, worker, list) {
-	const { exe, options, ledger, ledgerFile } = context;
+	const { exe, options, ledger, ledgerFile, counts } = context;
 	const workerDir = path.join(options.runDir, `w${worker}`);
 	fs.mkdirSync(workerDir, { recursive: true });
 	const tempDir = workerTempDir(worker);
@@ -359,22 +397,15 @@ function runProcess(context, worker, list) {
 		const cap = setTimeout(() => killTree(child.pid), options.processCapMinutes * 60000);
 		child.on('close', (status) => {
 			clearTimeout(cap);
-			const { results } = parseTap(fs.existsSync(tap) ? fs.readFileSync(tap, 'utf8') : '');
-			const seen = foldResults(ledger.entries, results);
-			const missing = list.filter((name) => !seen.has(name));
-			if (missing.length)
-				ledger.entries[missing[0]] = {
-					status: NOT_OK,
-					detail: `no result: the process ended with status ${status}`,
-					ms: 0
-				};
+			const read = parseTap(fs.existsSync(tap) ? fs.readFileSync(tap, 'utf8') : '');
+			const { seen, requeue } = settleProcess(ledger.entries, list, read, status, counts);
 			writeLedger(ledgerFile, ledger);
-			const counts = countStatuses(ledger.entries);
+			const totals = countStatuses(ledger.entries);
 			console.log(
-				`w${worker}: ${seen.size}/${list.length} in ${((Date.now() - started) / 60000).toFixed(1)} min; ok ${counts.ok}, skip ${counts.skip}, not ok ${counts.notOk}, of ${Object.keys(ledger.plan).length}`
+				`w${worker}: ${seen}/${list.length} in ${((Date.now() - started) / 60000).toFixed(1)} min; ok ${totals.ok}, skip ${totals.skip}, not ok ${totals.notOk}, of ${Object.keys(ledger.plan).length}`
 			);
 			fs.rmSync(tempDir, { recursive: true, force: true });
-			resolve({ requeue: missing.slice(1), empty: seen.size === 0 });
+			resolve({ requeue, empty: seen === 0 });
 		});
 	});
 }
@@ -440,6 +471,9 @@ async function main() {
 			`The ledger belongs to ${prior.commit}, HEAD is ${commit}: use --fresh, or --accept-stale to keep its results.`
 		);
 	}
+	// Without one there is no failure to rerun, and nothing says the suite ran.
+	if (options.rerunFailures && !prior)
+		throw new Error(`No ledger at ${ledgerFile}: run the suite first.`);
 	const exe = ahkExecutable();
 	// Durations survive --fresh: they only size chunks.
 	const durationsFile = path.join(options.runDir, 'durations.json');
@@ -450,10 +484,16 @@ async function main() {
 	ledger.commit = commit;
 	const planRows = await dumpPlan(exe, options.runDir);
 	ledger.plan = Object.fromEntries(planRows.map(({ name, file }) => [name, file]));
-	const context = { exe, options, ledger, ledgerFile };
+	const counts = new Map();
+	for (const { name } of planRows) counts.set(name, (counts.get(name) || 0) + 1);
+	const context = { exe, options, ledger, ledgerFile, counts };
 	const selected = Object.keys(ledger.plan).filter(
 		(name) => !options.only || name.toLowerCase().includes(options.only.toLowerCase())
 	);
+	// « 0/0 green » would say that tests passed.
+	if (planRows.length === 0) throw new Error('The suite registers no test.');
+	if (selected.length === 0)
+		throw new Error(`No test of the suite matches --only="${options.only}".`);
 	// A rerun answers for the failures it reran: a partial ledger's other planned
 	// tests have no result, and that says nothing about whether those failures hold.
 	let checked = selected;
@@ -518,6 +558,7 @@ if (require.main === module) {
 module.exports = {
 	parseTap,
 	foldResults,
+	settleProcess,
 	takeChunk,
 	guidedChunkSeconds,
 	splitPhases,
