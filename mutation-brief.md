@@ -87,6 +87,9 @@ The maintainer wants the 30 containers at work, so a session that still has much
 - **The new session starts from the branch of the session it helps**, not from `dev`: `git switch -C <your branch> origin/mutation/<parent lot>-fin`.
   Then merge the commit `4de056270d` of `origin/mutation/tools-maintainer-mutation-fin` (last repairs of the measuring tool) and
   nothing else: no `dev`, no `integration-*`. The folders keep their former names (`_shared`); the orchestrator follows the rename.
+- **Your branch seems to exist on `dev` already:** the start of the container writes a local tracking ref
+  `origin/mutation/<your lot>-fin`. It is not on GitHub; `git ls-remote origin mutation/<your lot>-fin` tells the truth. When that
+  answers nothing, an ordinary push creates your branch: no other name, no force.
 - **Each file has one owner.** Yours are the sources your prompt lists and their entries in the configuration. A test file
   both of you need: write a new file beside it, never edit a file the other session may change. New helpers go in new files.
 - Do not edit the lot page: write `docs/plans/mutation-lots/<your lot>.md`, a short page of your own.
