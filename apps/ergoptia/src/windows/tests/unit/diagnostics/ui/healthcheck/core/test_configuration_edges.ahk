@@ -58,6 +58,24 @@ _HCGE_Files() {
 }
 Test("configuration: a file that cannot be read is told and gives no settings (configuration-files)", _HCGE_Files)
 
+; The layers file is held by another program, then the settings raise when read.
+_HCGE_Held() {
+	Dir := _LEX_Folder("configuration-held")
+	Read(Ids*) => HealthCheck_ConfigurationFiles(Ids, (Id) => Dir . Id)
+	try {
+		for Name in ["layers", "config"]
+			FileAppend("a = 1`n", Dir . Name, "UTF-8-RAW")
+		Held := FileOpen(Dir . "layers", "r-rwd")
+		try AssertEqual("unreadable", Read("layers")["items"][1]["state"], "another program holds the file")
+		finally Held.Close()
+		Answer := _LXO_With(FSReadUtf8Exact, _CWRU_Throw.Bind("no read"), Read.Bind("layers", "config"))
+		AssertEqual("ok", Answer["items"][1]["state"])
+		AssertEqual("unreadable", Answer["items"][2]["state"])
+		AssertEqual("Integer", Type(Answer["document"]), "the layers are never taken for the settings")
+	} finally DirDelete(Dir, true)
+}
+Test("configuration: a file another program holds is told unreadable (configuration-held)", _HCGE_Held)
+
 _HCGE_FailedBody() {
 	Snapshot := Map("probes", Map(), "sections", Map())
 	Overrides := Map("path_of", _CWRU_Throw.Bind("no path"))
