@@ -262,7 +262,7 @@ _HealthCheck_System(Detailed, UptimeSec) {
 	if IsInteger(ProcessMemory)
 		System["process_memory"] := ProcessMemory
 	System["uptime"] := UptimeSec
-	System["elevated"] := A_IsAdmin ? true : false
+	System["elevated"] := A_IsAdmin
 	if Detailed {
 		Apps := _HealthCheck_Read("the open applications", _HealthCheck_RunningApps)
 		if (Apps is Array)
