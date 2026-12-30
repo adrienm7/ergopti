@@ -1521,6 +1521,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal_edges/test_fire_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_foreign_purge.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_history_receipts.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_ingest_leftovers.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_ingest_limits.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_left_copies.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_limits.ahk"] := true
@@ -1539,6 +1540,7 @@ IsModuleTest(Name) {
 		Names["unit/metrics/engine/journal_edges/test_stage_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_state_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_stop_refusals.ahk"] := true
+		Names["unit/metrics/engine/journal_edges/test_timestamp_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_today_log_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_unit_edges.ahk"] := true
 		Names["unit/metrics/engine/journal_edges/test_worker_edges.ahk"] := true
@@ -3610,6 +3612,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_fire_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_foreign_purge.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_history_receipts.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_ingest_leftovers.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_ingest_limits.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_left_copies.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_limits.ahk
@@ -3628,6 +3631,7 @@ IsModuleTest(Name) {
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_stage_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_state_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_stop_refusals.ahk
+#Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_timestamp_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_today_log_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_unit_edges.ahk
 #Include ../../../../../../packages/services/metrics/tests/windows/unit/engine/journal_edges/test_worker_edges.ahk

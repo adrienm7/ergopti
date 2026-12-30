@@ -559,6 +559,12 @@
 			"not_testable": "Needs a person at the PC: the widget dragged by hand and a restart."
 		},
 		{
+			"id": "metrics_passwords_kept_out",
+			"title": "Passwords stay out of the statistics",
+			"checks": [],
+			"not_testable": "A field run types no text: a person types in password fields of real browsers and dialogs, then reads the local files."
+		},
+		{
 			"id": "typing_widget_bursts",
 			"title": "Typing-speed widget bursts (TWD-2)",
 			"checks": [],
