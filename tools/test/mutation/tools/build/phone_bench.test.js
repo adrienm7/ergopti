@@ -23,7 +23,8 @@ import repoPaths from '../../../../lib/repo-paths.cjs';
 import { fakeProcess, load } from '../lib/load-source.js';
 import { sandbox, toolOf } from './lib/phone-tools.js';
 
-const BUDGETS = 'ergoptia.android/tests/budgets.json';
+const ANDROID = 'ergoptia.android';
+const BUDGETS = `${ANDROID}/tests/budgets.json`;
 const LISTED = ` 9  Defl:N  2048  50% 2026-01-01 00:00 0a1b2c3d  classes.dex\n`;
 const PRINTED = { Bench: 'a key\tB\t102400\t2\t3\t9\n', Pages: 'questions\t\t3\t3\t3\t1\n' };
 const HELD = { java: 21, slack: 10, most: { 'a key': 102400, questions: 3 } };
@@ -84,7 +85,7 @@ test('both benchmarks are compiled over this build, then run without the network
 			...[`${here}:classes:test.jar:api.jar`, 'org.junit.runner.JUnitCore', `keyboard.${part}`]
 		];
 		assert.deepEqual(calls, [
-			['node', repoPaths.abs('ergoptia.android', 'tools', 'build-apk.cjs'), '--test-key'],
+			['node', repoPaths.abs(ANDROID, 'tools', 'build-apk.cjs'), '--test-key'],
 			[
 				...['javac', '-nowarn', '-encoding', 'UTF-8', '-d', here],
 				...['-classpath', 'test.jar:api.jar:classes'],

@@ -21,15 +21,16 @@ import test from 'node:test';
 import { fakeProcess, load } from '../lib/load-source.js';
 import { sandbox, toolOf } from './lib/phone-tools.js';
 
-const LEFT = 'ergoptia.android/tests/lint.json';
+const ANDROID = 'ergoptia.android';
+const LEFT = `${ANDROID}/tests/lint.json`;
 const issue = (id, severity, file = 'a/Key.java') =>
 	`<issue\n id="${id}"\n severity="${severity}"\n message="Why ${id}"><location file="${file}"/></issue>`;
 
 /** The tool, whose lint writes this report. */
 function tool(t, { issues = [issue('Old', 'Warning')], left = { Old: 1 }, main = false } = {}) {
 	const box = sandbox(t);
-	box.plant('ergoptia.android/src/keyboard/Key.java');
-	box.plant('ergoptia.android/src/keyboard/Board.java');
+	box.plant(`${ANDROID}/src/keyboard/Key.java`);
+	box.plant(`${ANDROID}/src/keyboard/Board.java`);
 	box.plant('out/gen/keyboard/R.java');
 	box.plant(LEFT, { why: 'x', warnings: left });
 	box.plant('out/lint.xml', `<issues>${issue('Former', 'Error')}</issues>`);
@@ -57,7 +58,7 @@ test('the lint reads this build, against the Android the manifest aims at', (t) 
 	const { exports, box, calls } = tool(t);
 	assert.deepEqual(calls, [], 'read by the suites, it starts nothing');
 	exports.lint();
-	const app = (...parts) => box.at('ergoptia.android', ...parts);
+	const app = (...parts) => box.at(ANDROID, ...parts);
 	const out = (...parts) => box.at('out', ...parts);
 	assert.deepEqual(calls, [
 		[

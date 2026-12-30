@@ -22,10 +22,12 @@ import test from 'node:test';
 import { load } from '../lib/load-source.js';
 import { sandbox, toolOf } from './lib/phone-tools.js';
 
+const ANDROID = 'ergoptia.android';
+
 /** The tool, over an output that an earlier probe left unless `first`. */
 function probe(t, { main = true, first = false } = {}) {
 	const box = sandbox(t);
-	const device = 'ergoptia.android/tests/device';
+	const device = `${ANDROID}/tests/device`;
 	const text =
 		'<manifest package="{application_id}.probe" android:targetPackage="{application_id}"/>';
 	box.plant(`${device}/AndroidManifest.xml`, text);
@@ -36,7 +38,7 @@ function probe(t, { main = true, first = false } = {}) {
 	const seen = {};
 	const run = (program, args, cwd) => {
 		calls.push([program, ...args]);
-		const at = (name) => path.resolve(cwd ?? box.at('ergoptia.android'), name);
+		const at = (name) => path.resolve(cwd ?? box.at(ANDROID), name);
 		if (program === 'aapt' && args[0] === 'package') {
 			seen.manifest = fs.readFileSync(at('AndroidManifest.xml'), 'utf8');
 			fs.writeFileSync(at('raw.apk'), 'resources');
@@ -84,7 +86,7 @@ test('the probe is the package of its own sources, and names the keyboard it ent
 
 test('each program gets its files, and one key signs the three packages', (t) => {
 	const { box, calls, bundles } = probe(t);
-	const device = (name) => box.at('ergoptia.android', 'tests', 'device', name);
+	const device = (name) => box.at(ANDROID, 'tests', 'device', name);
 	const sign = (name) => [
 		...['apksigner', 'sign', '--ks', '/keys/test.jks', '--ks-pass'],
 		...['env:ANDROID_KEYSTORE_PASS', box.at('out', name)]

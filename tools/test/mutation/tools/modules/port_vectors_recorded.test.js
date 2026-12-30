@@ -5,7 +5,7 @@
  * MODULE: Recorded Vectors Of The Port Contracts Tests
  * DESCRIPTION:
  * Holds what each contract of {ergoptia.shared}/core/ports declares, and each of its
- * vectors, to the digests of tools/test/port_vector_digests.json.
+ * vectors, to the digests of {tools.test}/port_vector_digests.json.
  *
  * ROOT CAUSE ENCODED:
  * The tests of the macOS, Windows and Linux adapters replay these vectors by a copy

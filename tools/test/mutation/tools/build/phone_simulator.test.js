@@ -22,7 +22,8 @@ import { promisify } from 'node:util';
 
 import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 
-const OUT = 'ergoptia.ios/out';
+const IOS = 'ergoptia.ios';
+const OUT = `${IOS}/out`;
 const APP = 'org.example.clavier';
 const MINUTE = 60_000;
 const HEAP = ' 1  48  48  WordService  Swift  Keyboard\n';

@@ -16,12 +16,12 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
-import {
-	DEAD,
-	readLayout,
-	writeLayout
-} from '../../../../../apps/ergoptia/src/android/tools/layout-pack.mjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
+
+const TOOL = repoPaths.abs('ergoptia.android', 'tools', 'layout-pack.mjs');
+const { DEAD, readLayout, writeLayout } = await import(pathToFileURL(TOOL).href);
 
 const LAYOUT = {
 	name: 'One',

@@ -16,6 +16,7 @@
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import path from 'node:path';
 import test from 'node:test';
 
 import sharp from 'sharp';
@@ -25,6 +26,7 @@ import { load } from '../lib/load-source.js';
 import { sandbox, toolOf } from './lib/phone-tools.js';
 import { askedOf, watchedSharp } from './lib/watched_sharp.js';
 
+const ANDROID = 'ergoptia.android';
 const MARGIN = 60;
 const LANGUAGE = 'fr-FR';
 
@@ -46,9 +48,9 @@ async function css(hue, saturation, lightness) {
 /** The tool over a small repository, its theme of these hues. */
 async function store(t, { hues = [210, 40], shot = [540, 700], main = false } = {}) {
 	const box = sandbox(t);
-	const look = 'packages/features/touch-keyboard/catalog/common/look.json';
+	const look = path.join('packages', 'features/touch-keyboard/catalog/common/look.json');
 	box.plant(look, { hues: [hues, [1, 2]] });
-	box.plant('ergoptia.android/data/store-pictures.json', {
+	box.plant(`${ANDROID}/data/store-pictures.json`, {
 		pictures: [],
 		banner: { [LANGUAGE]: 'Une phrase' }
 	});
@@ -62,7 +64,7 @@ async function store(t, { hues = [210, 40], shot = [540, 700], main = false } = 
 		main,
 		fakes: {
 			...{ fs, sharp: watched, '#paths': { abs } },
-			'#products': { manifest: { products: { app: { current: { display: 'Ergoptia' } } } } }
+			'#products': { manifest: { products: { app: { current: { display: 'Shown' } } } } }
 		}
 	});
 	return { ...exports, images, said, box };
@@ -198,7 +200,7 @@ test('the words are in our font, each at its size, within the margins', async (t
 			['Un titre', 76, 960, 'centre'],
 			['bjr', 60, 960, 'left'],
 			// The banner: what the logo and three margins leave, less one more.
-			['Ergoptia', 84, 1024 - (3 * MARGIN + 260) - MARGIN, 'left'],
+			['Shown', 84, 1024 - (3 * MARGIN + 260) - MARGIN, 'left'],
 			['Une phrase', 38, 1024 - (3 * MARGIN + 260) - MARGIN, 'left']
 		]
 	);
@@ -235,7 +237,7 @@ test('each language has its own folder of the store', async (t) => {
 	for (let i = 0; i < 2000 && said.lines.length === 0; i++)
 		await new Promise((resolve) => setTimeout(resolve, 5));
 	assert.deepEqual(said.err, []);
-	const folder = box.at('ergoptia.android', 'out', 'store', LANGUAGE);
+	const folder = box.at(ANDROID, 'out', 'store', LANGUAGE);
 	assert.deepEqual(fs.readdirSync(folder).sort(), ['banner.png', 'icon.png']);
 });
 
@@ -243,5 +245,5 @@ test('read by another tool, it draws nothing', async (t) => {
 	const { said, box } = await store(t);
 	await new Promise(setImmediate);
 	assert.deepEqual(said.lines, []);
-	assert.ok(!fs.existsSync(box.at('ergoptia.android', 'out')));
+	assert.ok(!fs.existsSync(box.at(ANDROID, 'out')));
 });

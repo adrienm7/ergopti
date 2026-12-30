@@ -1,7 +1,7 @@
 # Mutation lot: outside_lots_phones_ports
 
 The builds and generators of the phones, and the port contracts: parts C and G of the list of
-[outside_lots_web_tools](outside_lots_web_tools.md) (branch `mutation/outside_lots_web_tools`). Branch
+`outside_lots_web_tools.md` (branch `mutation/outside_lots_web_tools`). Branch
 `mutation/outside_lots_phones_ports`, from `dev` `d7adde559a`. Tests: Node and Python. Rules: [README.md](README.md).
 
 ## Result

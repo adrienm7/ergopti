@@ -21,6 +21,7 @@ import test from 'node:test';
 import { load } from '../lib/load-source.js';
 import { sandbox, toolOf } from './lib/phone-tools.js';
 
+const [ANDROID, SHARED] = ['ergoptia.android', 'ergoptia.shared'];
 const SCRIPT = toolOf('android', 'make-system-layouts.cjs');
 const { exports: Layouts } = load(SCRIPT, { fakes: { fs } });
 
@@ -154,8 +155,8 @@ test('a layout that lacks one letter of its language is refused', () => {
 test('Android gets one map for each layout of the list, and their names', (t) => {
 	const box = sandbox(t);
 	const rows = { KeyA: ['a'] };
-	box.plant('ergoptia.android/data/system-layouts.json', { layouts: ['two', 'one'] });
-	box.plant('ergoptia.shared/layouts/data/keycodes/physical_keys.json', {
+	box.plant(`${ANDROID}/data/system-layouts.json`, { layouts: ['two', 'one'] });
+	box.plant(`${SHARED}/layouts/data/keycodes/physical_keys.json`, {
 		keys: { KeyA: { evdev: 30 } }
 	});
 	const layouts = [
@@ -164,7 +165,7 @@ test('Android gets one map for each layout of the list, and their names', (t) =>
 		{ id: 'two', name: 'T & <"o">', language: 'es', rows }
 	];
 	box.plant(
-		'ergoptia.shared/ui/layout_analysis/_generated/analysis_data.js',
+		`${SHARED}/ui/layout_analysis/_generated/analysis_data.js`,
 		`const LAYOUT_ANALYSIS_DATA = ${JSON.stringify({ layouts })};`
 	);
 	const { exports } = load(SCRIPT, { fakes: { fs, '#paths': box.paths } });

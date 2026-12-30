@@ -29,6 +29,10 @@ const MODIFIERS = [...SHIFTS, 'AltRight', 'ControlLeft', 'ControlRight', 'AltLef
 const ROLES = ['CapsLock', 'ControlLeft', 'ControlRight', 'AltLeft', 'ShiftLeft', 'Delete'];
 /** The letters of the home row that hold a modifier. */
 const HOME = { KeyF: 'shift', KeyK: 'ctrl' };
+/** What a long press makes of a key that is a letter or a lock otherwise. */
+const LONG = { ...HOME, CapsLock: 'ctrl' };
+/** The setting that gives the second press of Delete a hold. */
+const DELETE_HOLDS = 'role_delete_hold2:shift';
 
 /** A text with a cursor and a selection. */
 class Field {
@@ -85,22 +89,24 @@ class Typist {
 		return MODIFIERS.includes(key) || (this.isOn('roles') && ROLES.includes(key));
 	}
 
+	/** What one key that is down makes of the next one, if anything. */
+	roleOf(key, { at, again }) {
+		if (SHIFTS.includes(key)) return 'shift';
+		if (key === 'AltRight') return 'altgr';
+		if (key.startsWith('Control')) return 'ctrl';
+		if (this.now - at < HOLDS_MS) return undefined;
+		if (key === 'AltLeft') return this.isOn('roles') ? 'layer' : undefined;
+		if (key === 'Delete') return again && this.isOn(DELETE_HOLDS) ? 'shift' : undefined;
+		return LONG[key];
+	}
+
 	/** What the keys that are down make of the next one. */
 	held() {
 		const found = new Set();
-		for (const [key, { at, again }] of this.down) {
-			if (!this.holds(key)) continue;
-			const isLong = this.now - at >= HOLDS_MS;
-			if (HOME[key] && isLong) found.add(HOME[key]);
-			else if (SHIFTS.includes(key)) found.add('shift');
-			else if (key === 'AltRight') found.add('altgr');
-			else if (key.startsWith('Control')) found.add('ctrl');
-			else if (key === 'CapsLock' && isLong) found.add('ctrl');
-			else if (key === 'AltLeft' && this.isOn('roles') && isLong) found.add('layer');
-			else if (key === 'Delete' && again && isLong && this.isOn('role_delete_hold2:shift'))
-				found.add('shift');
+		for (const [key, state] of this.down) {
+			if (this.holds(key)) found.add(this.roleOf(key, state));
+			state.used = true;
 		}
-		for (const state of this.down.values()) state.used = true;
 		return found;
 	}
 

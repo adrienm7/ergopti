@@ -25,7 +25,7 @@ import { load } from '../lib/load-source.js';
 import { runModule, sandbox, toolOf } from './lib/phone-tools.js';
 import { askedOf, watchedSharp } from './lib/watched_sharp.js';
 
-const DATA = 'packages/features/touch-keyboard/catalog/common/emoji';
+const DATA = path.join('packages', 'features/touch-keyboard/catalog/common/emoji');
 const CURL = ['--fail', '--silent', '--show-error', '--location', '--output'];
 const LANGUAGES = ['fr', 'en', 'de', 'es', 'it', 'pt', 'nl'];
 const line = (points, sign, name) => `${points} ; fully-qualified     # ${sign} E1.0 ${name}`;

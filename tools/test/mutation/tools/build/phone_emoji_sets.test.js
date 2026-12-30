@@ -17,8 +17,12 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
+import { pathToFileURL } from 'node:url';
 
-import { SETS } from '../../../../../apps/ergoptia/src/android/tools/emoji-font-sources.mjs';
+import repoPaths from '../../../../lib/repo-paths.cjs';
+
+const TOOL = repoPaths.abs('ergoptia.android', 'tools', 'emoji-font-sources.mjs');
+const { SETS } = await import(pathToFileURL(TOOL).href);
 
 const SOURCES = ['published', 'archive', 'fonts'];
 /** Every file of a set. */

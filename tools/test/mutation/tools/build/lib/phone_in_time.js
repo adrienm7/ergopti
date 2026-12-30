@@ -124,15 +124,9 @@ class Times {
 		return undefined;
 	}
 
-	/** The answer of one command, or nothing when the plain phone answers it well. */
-	answer(line) {
+	/** What moves the whole screen: a turn, a page, a bar of the system, a finger that slides. */
+	turn(line) {
 		const { phone } = this;
-		for (const [part, whole] of Object.entries(EXACT))
-			if (line.includes(part) && line !== whole) return '';
-		if (line === STATE) return this.state(line);
-		if (line.includes(' probe.FIELD ') || line.includes(' probe.REMADE ')) return this.field(line);
-		if (line.startsWith('shell input tap ')) return this.tap(line);
-		if (line.startsWith('shell ime set ')) return this.choose(line, line.split(' ').at(-1));
 		if (/user.rotation/.test(line)) {
 			const side = line.endsWith(' 1');
 			if (side !== phone.side && this.isEarly(line, 'turn')) return '';
@@ -149,6 +143,18 @@ class Times {
 		if (line === 'shell input keyevent KEYCODE_HOME') phone.page = 'Home';
 		if (line.startsWith('shell input swipe ')) this.change('swipe');
 		return undefined;
+	}
+
+	/** The answer of one command, or nothing when the plain phone answers it well. */
+	answer(line) {
+		const { phone } = this;
+		for (const [part, whole] of Object.entries(EXACT))
+			if (line.includes(part) && line !== whole) return '';
+		if (line === STATE) return this.state(line);
+		if (line.includes(' probe.FIELD ') || line.includes(' probe.REMADE ')) return this.field(line);
+		if (line.startsWith('shell input tap ')) return this.tap(line);
+		if (line.startsWith('shell ime set ')) return this.choose(line, line.split(' ').at(-1));
+		return this.turn(line);
 	}
 }
 
