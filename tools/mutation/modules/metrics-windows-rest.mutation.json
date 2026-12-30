@@ -636,20 +636,6 @@
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/config.ahk",
-			"source": "throw TypeError(\"WPM manifest default must be a boolean\", -1, Key)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "depth of the reported stack only"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/config.ahk",
-			"source": "throw TypeError(\"WPM config value must be a TOML boolean\", -1, Key)",
-			"original": "1",
-			"replacement": "2",
-			"reason": "depth of the reported stack only"
-		},
-		{
-			"file": "{ergoptia.windows}/metrics/ui/wpm/config.ahk",
 			"source": "WPMWidget_LoadConfig(Cache, WorkAreas := unset, StoreFn := 0) {",
 			"original": "0",
 			"replacement": "1",
@@ -2818,6 +2804,34 @@
 			"replacement": "\"\"",
 			"occurrence": 5,
 			"reason": "both texts turn the protection on"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/config.ahk",
+			"source": "if (raw_x != \"_\" && raw_x != \"\" && IsInteger(raw_x)",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "IsInteger, asked next, refuses an empty text and the text « mutated » alike"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/config.ahk",
+			"source": "&& raw_y != \"_\" && raw_y != \"\" && IsInteger(raw_y)) {",
+			"original": "\"\"",
+			"replacement": "\"mutated\"",
+			"reason": "IsInteger, asked next, refuses an empty text and the text « mutated » alike"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/config.ahk",
+			"source": "HasColors, HasColors ? Colors : false,",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the value for the colors is read only when HasColors is true, and this one is taken only when it is false"
+		},
+		{
+			"file": "{ergoptia.windows}/metrics/ui/wpm/config.ahk",
+			"source": "HasGraph, HasGraph ? Graph : false)",
+			"original": "false",
+			"replacement": "true",
+			"reason": "the value for the graph is read only when HasGraph is true, and this one is taken only when it is false"
 		},
 		{
 			"file": "{ergoptia.windows}/metrics/ui/wpm/display.ahk",
