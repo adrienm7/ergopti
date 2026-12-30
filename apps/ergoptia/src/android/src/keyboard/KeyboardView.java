@@ -1682,9 +1682,9 @@ final class KeyboardView extends View {
 	/** The place of the key being drawn: a frame draws forty of them, and makes no object for any. */
 	private final RectF shape = new RectF();
 
-	/** Whether a finger is on this key and has not used it up. */
+	/** Whether a finger rests on this key, whatever it already did: Backspace, which repeats, acts as soon as it is touched. */
 	private boolean struck(Board.Key k) {
-		for (Finger f : fingers.values()) if (f.key == k && !f.done && !f.draws) return true;
+		for (Finger f : fingers.values()) if (f.key == k && !f.draws) return true;
 		return false;
 	}
 
