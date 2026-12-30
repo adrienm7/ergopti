@@ -75,6 +75,8 @@ final class OwnedRuntimeConsoleSessionTests: XCTestCase {
 	typealias Console = OwnedRuntimeUserConsoleOwner
 	private let token = OpaquePointer(bitPattern: 0x10)!
 	private var fixture: OwnedRuntimeInstalledPeerFixture!
+	/// What was open before a test that leaves a debt: the rest is closed once it ended.
+	private var filesBeforeDebt: Set<Int32>?
 	private var peer: OwnedRuntimeInstalledPeerOwner!
 	private var configuration = Console.Configuration()
 	private var session = Console.Session()
@@ -95,6 +97,7 @@ final class OwnedRuntimeConsoleSessionTests: XCTestCase {
 	override func tearDownWithError() throws {
 		peer?.requestRetirement()
 		try fixture.remove()
+		filesBeforeDebt.map(closeFilesLeft)
 	}
 	private func answerWell() {
 		released = 0
@@ -190,6 +193,7 @@ final class OwnedRuntimeConsoleSessionTests: XCTestCase {
 	}
 
 	func testAConfigurationNotGivenBackKeepsTheRuntime() throws {
+		filesBeforeDebt = openDescriptors()
 		configuration.release = { _ in self.released += 1; return false }
 		let console = try XCTUnwrap(try start())
 		console.requestRetirement()
@@ -370,6 +374,7 @@ final class OwnedRuntimeConsoleSessionTests: XCTestCase {
 	}
 
 	func testAChildNotGivenBackIsADebtThatKeepsTheRuntime() throws {
+		filesBeforeDebt = openDescriptors()
 		let console = try disturbed { console in
 			child.givenBack = false
 			console.requestRetirement()

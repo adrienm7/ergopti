@@ -22,7 +22,7 @@ final class LeaseGuardianWatchTests: XCTestCase {
 	override func setUpWithError() throws { fixture = try LeaseGuardianFixture() }
 	override func tearDownWithError() throws {
 		owners.forEach { Darwin.close($0) }
-		try fixture.remove()
+		try fixture.removeOnceIdle()
 	}
 
 	private func guardian(ownedCLI: String = "/absent/owned", sharedCLI: String = "/absent/shared", cap: Int = 64,
@@ -63,7 +63,7 @@ final class LeaseGuardianWatchTests: XCTestCase {
 	}
 
 	func testAGuardianThatEndsReleasesEverything() throws {
-		let filesBefore = openFileCount()
+		let filesBefore = steadyOpenFileCount()
 		var guardian: RemapLeaseGuardianRuntime? = guardian()
 		XCTAssertEqual(guardian?.startObservingForTesting(), true)
 		guardian = nil
@@ -89,7 +89,7 @@ final class LeaseGuardianWatchTests: XCTestCase {
 	}
 
 	func testARevocationNeverInheritsTheGuardiansFiles() throws {
-		let filesBefore = openFileCount(), owner = try own(fixture.record())
+		let filesBefore = steadyOpenFileCount(), owner = try own(fixture.record())
 		fixture.waitForNoGuardian()
 		let guardian = guardian()
 		XCTAssertTrue(guardian.startObservingForTesting())

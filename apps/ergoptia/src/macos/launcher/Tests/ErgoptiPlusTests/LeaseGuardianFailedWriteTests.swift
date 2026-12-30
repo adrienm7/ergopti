@@ -29,7 +29,7 @@ final class LeaseGuardianFailedWriteTests: XCTestCase {
 		emptyTheDisk()
 		_ = Darwin.signal(SIGXFSZ, previousHandler)
 		for folder in [fixture.home.path, fixture.paths.root] { _ = chmod(folder, 0o700) }
-		try fixture.remove()
+		try fixture.removeOnceIdle()
 	}
 
 	/// Every write to a file fails from here, until the disk is emptied.
@@ -54,7 +54,7 @@ final class LeaseGuardianFailedWriteTests: XCTestCase {
 	}
 
 	func testASessionThatCannotWriteItsRecordDoesNotArm() throws {
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		let registration = fixture.registration(timeout: 0.05)
 		fillTheDisk()
 		let armed = registration.arm()
@@ -62,7 +62,7 @@ final class LeaseGuardianFailedWriteTests: XCTestCase {
 		XCTAssertFalse(armed)
 		XCTAssertEqual(registration.childCloseDescriptors, [])
 		XCTAssertEqual(try names(fixture.paths.records), [], "no record and no temporary name")
-		XCTAssertEqual(openFileCount(), files)
+		assertOpenFiles(comeBackTo: files, "every file is closed")
 	}
 
 	func testAFailedSessionNeverRemovesTheRecordOfAnother() throws {
@@ -224,10 +224,10 @@ final class LeaseGuardianFailedWriteTests: XCTestCase {
 
 	func testReadingTheAgentKeepsNoFileOpen() throws {
 		try install("/a")
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		XCTAssertTrue(isOwn("/a"))
 		XCTAssertFalse(isOwn("/b"))
-		XCTAssertEqual(openFileCount(), files)
+		assertOpenFiles(comeBackTo: files, "every file is closed")
 	}
 
 	func testAGuardianNobodyStartedIsNotWaitedForAsWell() {

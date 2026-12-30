@@ -484,17 +484,9 @@ final class KarabinerLeaseWorkerTests: XCTestCase {
 		let deadline = ProcessInfo.processInfo.systemUptime + 3
 		var observedExclusiveLock = false
 		while process.isRunning && ProcessInfo.processInfo.systemUptime < deadline {
-			let descriptor = Darwin.open(
-				paths.singletonLock,
-				O_RDWR | O_CLOEXEC | O_NOFOLLOW
-			)
-			if descriptor >= 0 {
-				let result = ergoptiFlock(descriptor, LOCK_EX | LOCK_NB)
-				observedExclusiveLock = result == -1 && errno == EWOULDBLOCK
-				if result == 0 { _ = ergoptiFlock(descriptor, LOCK_UN) }
-				Darwin.close(descriptor)
-				if observedExclusiveLock { break }
-			}
+			// A look that took the lock itself would be a rival for a guardian that starts right then.
+			observedExclusiveLock = legacyGuardianIsHealthy(paths)
+			if observedExclusiveLock { break }
 			usleep(kSiblingProgressPollMicroseconds)
 		}
 		XCTAssertTrue(observedExclusiveLock,

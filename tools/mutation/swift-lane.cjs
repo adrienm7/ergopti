@@ -17,6 +17,9 @@
  * 4. A test that needs a Mac is named in swift/needs-mac-tests.json and judges
  *    nothing. A mutant that leads a test to a call only a Mac answers is not run:
  *    a stand-in may not answer for the code under test.
+ * 5. Tests share a process, and one may disturb the next. A run counts against a
+ *    mutant only if it passes without it: 24 of the 448 runs behind the kills of
+ *    the keyboard guardian did not.
  * ==============================================================================
  */
 
@@ -87,6 +90,30 @@ function runsOf(tests, usual) {
 	return runs;
 }
 
+/**
+ * Judges a mutant by its runs. A run that fails with the mutant off as well tells
+ * nothing of it: one of its tests disturbs another. Its tests then judge alone.
+ * @param {string[][]} selection The runs, quickest first.
+ * @param {(ids: string[]) => Promise<string>} notice What a run says over the mutant.
+ * @param {(ids: string[]) => Promise<boolean>} passes Whether a run passes without it.
+ * @returns {Promise<{state: string, tests: string[]}>}
+ */
+async function judgeRuns(selection, notice, passes) {
+	const runs = [...selection];
+	let lacking = false;
+	for (let index = 0; index < runs.length; index += 1) {
+		const ids = runs[index];
+		const verdict = await notice(ids);
+		const dead = DEAD.includes(verdict);
+		// A test alone was measured alone, without any mutant, before all others.
+		if (dead && (ids.length === 1 || (await passes(ids)))) return { state: verdict, tests: ids };
+		// The run stopped before its other tests, or answers for none of them.
+		if ((dead || verdict === LACKING) && ids.length > 1) runs.push(...ids.map((id) => [id]));
+		else if (verdict === LACKING) lacking = true;
+	}
+	return { state: lacking ? 'not run' : 'survived', tests: selection.flat() };
+}
+
 /** The weaver and what it lists for the whole module, asked for once. */
 function listing() {
 	if (!opened) {
@@ -119,7 +146,9 @@ function listSwiftMutants(file) {
 class SwiftLane {
 	constructor({ tests, each, workers, refusals }) {
 		this.base = listing().base;
-		Object.assign(this, { accepts: tests, each, workers, refusals, tests: new Map() });
+		Object.assign(this, { accepts: tests, each, workers, refusals });
+		this.tests = new Map();
+		this.unmutated = new Map();
 	}
 
 	/** Compiles the programs and lays each out once per worker, as Xcode does. */
@@ -214,27 +243,35 @@ class SwiftLane {
 			: this.build(mutant, worker);
 		if (!folder) return { state: 'invalid', tests: [] };
 		activate(folder, woven ? mutant.id : 0);
-		let lacking = false;
 		const runs = runsOf(tests, (id) => this.tests.get(id).ms);
-		for (let index = 0; index < runs.length; index += 1) {
-			const ids = runs[index];
-			const verdict = await this.notice(folder, ids);
-			if (DEAD.includes(verdict)) return { state: verdict, tests: ids };
-			// The run stopped before its other tests: each of them gets its own.
-			if (verdict === LACKING && ids.length > 1) runs.push(...ids.map((id) => [id]));
-			else if (verdict === LACKING) lacking = true;
-		}
-		return { state: lacking ? 'not run' : 'survived', tests };
+		const passes = (ids) => this.passes(ids, worker, folder, woven ? mutant.id : 0);
+		return judgeRuns(runs, (ids) => this.notice(folder, ids), passes);
 	}
 
-	/** Runs some tests over the active mutant; a failure must happen twice. */
-	async notice(folder, ids) {
+	/** Whether some tests pass together at once without any mutant; asked for once per run. */
+	passes(ids, worker, folder, active) {
+		const key = ids.join(',');
+		if (!this.unmutated.has(key)) {
+			const alone = async () => {
+				const clean = this.programs[0].folders[worker];
+				activate(clean, 0);
+				const verdict = await this.notice(clean, ids, 1);
+				activate(folder, active);
+				return verdict === 'survived';
+			};
+			this.unmutated.set(key, alone());
+		}
+		return this.unmutated.get(key);
+	}
+
+	/** Runs some tests over the active mutant; a failure must happen each time. */
+	async notice(folder, ids, attempts = 2) {
 		const usual = ids.reduce((sum, id) => sum + this.tests.get(id).ms, 0);
 		const timeoutMs = Math.max(
 			MIN_TIMEOUT_MS,
 			Math.min(usual * TIMEOUT_FACTOR, usual * 2 + TIMEOUT_MARGIN_MS)
 		);
-		for (let attempt = 0; attempt < 2; attempt += 1) {
+		for (let attempt = 0; attempt < attempts; attempt += 1) {
 			const result = await caged(folder, ids, timeoutMs);
 			if (result.needsMac) return LACKING;
 			if (result.timedOut) return 'timeout';
@@ -276,4 +313,4 @@ async function openSwiftLane(options) {
 	return lane;
 }
 
-module.exports = { MAX_NAMES_BYTES, listSwiftMutants, openSwiftLane, runsOf };
+module.exports = { MAX_NAMES_BYTES, judgeRuns, listSwiftMutants, openSwiftLane, runsOf };

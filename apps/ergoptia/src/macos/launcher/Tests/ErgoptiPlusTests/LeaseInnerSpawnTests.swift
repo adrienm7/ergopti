@@ -21,10 +21,10 @@ final class LeaseInnerSpawnTests: XCTestCase {
 	override func setUpWithError() throws {
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("an inner " + UUID().uuidString)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-		files = openFileCount()
+		files = steadyOpenFileCount()
 	}
 	override func tearDownWithError() throws {
-		XCTAssertEqual(openFileCount(), files, "every file is closed")
+		assertOpenFiles(comeBackTo: files, "every file is closed")
 		var status: Int32 = 0
 		XCTAssertEqual(waitpid(-1, &status, WNOHANG), -1, "every process is collected")
 		try FileManager.default.removeItem(at: folder)
@@ -155,7 +155,7 @@ final class LeaseInnerSpawnTests: XCTestCase {
 	func testTheTwoEndsOfASocketAreItsOwn() throws {
 		let ends = try XCTUnwrap(makeReservedLeaseSocketEndpoints())
 		defer { Darwin.close(ends.outerDescriptor); Darwin.close(ends.innerDescriptor) }
-		XCTAssertEqual(openFileCount(), files + 2)
+		assertOpenFiles(comeBackTo: files + 2, "its two files stay open")
 		XCTAssertGreaterThan(ends.outerDescriptor, 3)
 		XCTAssertGreaterThan(ends.innerDescriptor, 3)
 		for (from, to) in [(ends.outerDescriptor, ends.innerDescriptor), (ends.innerDescriptor, ends.outerDescriptor)] {

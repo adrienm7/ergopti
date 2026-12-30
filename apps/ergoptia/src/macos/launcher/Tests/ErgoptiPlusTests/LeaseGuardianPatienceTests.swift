@@ -18,7 +18,7 @@ final class LeaseGuardianPatienceTests: XCTestCase {
 	private var fixture: LeaseGuardianFixture!
 
 	override func setUpWithError() throws { fixture = try LeaseGuardianFixture() }
-	override func tearDownWithError() throws { try fixture.remove() }
+	override func tearDownWithError() throws { try fixture.removeOnceIdle() }
 
 	/// The processor time this thread has used, in seconds.
 	private func threadSeconds() -> Double {

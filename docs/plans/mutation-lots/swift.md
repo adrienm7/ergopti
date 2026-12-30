@@ -13,15 +13,16 @@ helpers with Apple's SDK, without error. The launcher tests then ran on macOS 26
 the first time: 1,371 passed, 46 failed and one crashed, which hid every test after
 it. All were read as wrong assumptions of the tests and repaired (see that day
 below); the repairs have run on Linux only, and the tests after the crash on no Mac.
+The version below also stops the tests from disturbing each other in one process.
 More than fifty launcher sources differ from dev, many run with administrator rights.
 Full Xcode is needed and the application must be quit.
 
 ### 1. Build and tests (about half an hour, no password)
 
-The version to try is `52b734fe2fbff03355d5e36e08bc4f28d7b91954`; the commit after
+The version to try is `eb9ecd6a6fa306e343cfe553906ce286eb8bbf06`; the commit after
 it changes this page only.
 
-    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift 52b734fe2fbff03355d5e36e08bc4f28d7b91954 && cd ../ergopti-swift
+    git fetch origin mutation/swift-fin && git worktree add --detach ../ergopti-swift eb9ecd6a6fa306e343cfe553906ce286eb8bbf06 && cd ../ergopti-swift
     python3 tools/build/owned_runtime_helper_compile_check.py
     npm run test:macos-swift-launcher 2>&1 | tee ~/Desktop/launcher.log
     tail -n 5 ~/Desktop/launcher.log
@@ -103,6 +104,18 @@ survived; mutants no test reaches are not in that count.
   lane now refuses a bare one too. A long list built from `+` in one expression went
   past its time limit: build it in typed steps.
 
+- **False kills.** The lane runs several tests in one process and counted a kill when
+  that run failed twice, without asking whether it passes with no mutant. Of the 448
+  runs behind the kills of `RemapLeaseGuardian.swift`, 24 did not: 75 of the
+  2,182 verdicts they gave over two measures were unfounded. A run that fails without the mutant now
+  says nothing, and its tests judge one by one. The other files were not looked at.
+- The tests behind those 24 runs are repaired. In a test, begin a count of open files
+  with `steadyOpenFileCount()` and end it with `assertOpenFiles(comeBackTo:)`: a
+  guardian that stopped closes its folder some milliseconds later. Remove its home
+  with `removeOnceIdle()`. Never look for a guardian by taking its lock. A refused
+  `open` takes a file number for an instant: ask with `access` first where a test
+  gives number zero away.
+
 ## What the first Mac run taught (30 December)
 
 A Mac runs all tests in one process, in the order of their names; the lane gives each
@@ -142,6 +155,12 @@ behind a switch in one program, so listing and weaving always cover the whole
 launcher, then only the chosen files run.
 
 ## Scores
+
+**Withdrawn on 30 December.** The lane that gave the figures below counted false
+kills (see « Lane faults repaired »), so every score here may be too high, by an
+amount nobody measured. They stay as a list of where survivors are; no figure below
+is a result. The guardian's later 79.69 % and 81.29 % are withdrawn for the same
+reason. Only a run on `eb9ecd6a6f` or later gives a score.
 
 Complete run of 2026-12-26 on `e293f815dd` with the lane of `f6817ffd69`: **72.31 %** of the 28,774 judged mutants (18,473 killed, 2,334 timeouts, 5,413 survived, 2,554 never reached), beside 629 the compiler refused and 596 not run. It was 29.51 % before the lot, with the code compiled for tests only still counted.
 

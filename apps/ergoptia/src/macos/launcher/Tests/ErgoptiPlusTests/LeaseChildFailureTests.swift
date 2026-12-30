@@ -56,7 +56,7 @@ final class LeaseChildFailureTests: XCTestCase {
 	}
 
 	func testTheSocketOfASessionNeedsRoomAndLeavesNoneBehind() {
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		for room in [0, 1, 2, 3] {
 			var made = false, left = 0
 			withRoom(for: room) {
@@ -73,7 +73,7 @@ final class LeaseChildFailureTests: XCTestCase {
 	}
 
 	func testAToolWithoutRoomForItsPipeIsNamedSo() throws {
-		let tool = try program("exit 0"), files = openFileCount()
+		let tool = try program("exit 0"), files = steadyOpenFileCount()
 		for room in [0, 1, 2] {
 			var result = LeaseCLIResult.success
 			withRoom(for: room) { result = execute(tool) }
@@ -83,7 +83,7 @@ final class LeaseChildFailureTests: XCTestCase {
 	}
 
 	func testAnAbsentToolLeavesNoDescriptor() {
-		let files = openFileCount()
+		let files = steadyOpenFileCount()
 		XCTAssertEqual(execute(path("absent")), .spawnFailed(ENOENT))
 		XCTAssertEqual(openFileCount(), files)
 	}
