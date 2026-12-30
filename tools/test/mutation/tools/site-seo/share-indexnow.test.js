@@ -12,6 +12,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import sharp from 'sharp';
 
 import { changedUrls, indexNowPayload, submitIndexNow } from '../../../../site-seo/lib/indexnow.js';
 import {
@@ -87,9 +88,17 @@ test('the card wraps at 26 and 62 characters, three lines of title at most', () 
 	assert.deepEqual(lines(t26, d62), [t26, d62]);
 	assert.deepEqual(lines(`${t26}b`, `${d62}d`), ['a'.repeat(24), 'bb', 'c'.repeat(60), 'dd']);
 	const long = (size, count) => Array.from({ length: count }, () => 'w'.repeat(size)).join(' ');
-	assert.equal(lines(long(26, 4), long(62, 4)).length, 5, 'three lines of title leave two');
+	const full = lines(long(26, 4), long(62, 4)).map(({ length }) => length);
+	assert.deepEqual(full, [26, 26, 26, 62, 62], 'three lines of title leave two');
 	assert.equal(lines(long(26, 2), long(62, 4)).length, 5);
 	assert.equal(lines(long(26, 1), long(62, 4)).length, 4, 'a description has three at most');
+});
+
+test('the picture has sixteen flat colors', async () => {
+	const card = { title: 'Title', description: 'Text', label: 'seo.test' };
+	const svg = Buffer.from(shareCardSvg(C, card));
+	const flat = await sharp(svg).png({ colours: 16, dither: 0, compressionLevel: 9 }).toBuffer();
+	assert.deepEqual(await renderShareCard(C, card), flat);
 });
 
 /** A page with a share image. */

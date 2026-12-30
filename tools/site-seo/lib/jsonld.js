@@ -423,8 +423,7 @@ function visit(node, where, problems, topLevel) {
 export function faqQuestions(document) {
 	const out = [];
 	const walk = (node) => {
-		if (Array.isArray(node)) node.forEach(walk);
-		else if (node && typeof node === 'object') {
+		if (node && typeof node === 'object') {
 			if (node['@type'] === 'Question' && typeof node.name === 'string') out.push(node.name);
 			Object.values(node).forEach(walk);
 		}
