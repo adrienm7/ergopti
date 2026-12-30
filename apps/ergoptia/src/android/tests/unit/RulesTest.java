@@ -187,6 +187,55 @@ public class RulesTest extends Bench {
 		}
 	}
 
+	/** The text a hotstring writes triggers the next one, in one edit that gives back what was typed, as on a computer. */
+	@Test
+	public void everyChainOfTheSharedCases() throws Exception {
+		org.json.JSONArray vectors = new org.json.JSONObject(
+			new String(
+				java.nio.file.Files.readAllBytes(
+					java.nio.file.Paths.get(System.getProperty("ergopti.typing"), "cascade_vectors.json")
+				),
+				"UTF-8"
+			)
+		).getJSONArray("vectors");
+		int replayed = 0;
+		for (int i = 0; i < vectors.length(); i++) {
+			org.json.JSONObject x = vectors.getJSONObject(i);
+			String id = x.getString("id"),
+				end = x.getString("end_char");
+			// On a phone only the magic key is taken out of the text.
+			if (x.getBoolean("end_char_consumed") && !end.equals(Hotstrings.MAGIC)) continue;
+			replayed++;
+			Hotstrings h = new Hotstrings();
+			h.links = x.getInt("max_arrows");
+			org.json.JSONArray rules = x.getJSONArray("rules");
+			for (int r = 0; r < rules.length(); r++) {
+				org.json.JSONObject rule = rules.getJSONObject(r);
+				int flags =
+					(rule.getBoolean("auto") ? Hotstrings.AUTO : 0) |
+					(rule.getBoolean("word_start") ? Hotstrings.WORD : 0) |
+					(rule.optBoolean("case_sensitive") ? Hotstrings.STRICT : 0);
+				h.add(rule.getString("trigger"), rule.getString("replacement"), flags, 0);
+			}
+			String text = "";
+			int edits = 0;
+			for (String key : (x.getString("typed") + end).split("")) {
+				Hotstrings.Edit e = h.match(text, key);
+				if (e == null) {
+					text += key;
+					continue;
+				}
+				edits++;
+				String kept = text.substring(0, text.length() - e.remove);
+				Assert.assertEquals(id, key.equals(Hotstrings.MAGIC) ? text : text + key, kept + e.restore);
+				text = kept + e.insert;
+			}
+			Assert.assertEquals(id, x.getString("expect_buffer"), text);
+			Assert.assertEquals(id, x.getInt("expect_expansions"), edits);
+		}
+		Assert.assertTrue(replayed > 13);
+	}
+
 	static Layout layout(String rows, String dead) throws Exception {
 		return Layout.parse("x", "{\"name\":\"X\",\"rows\":{" + rows + "},\"dead\":{" + dead + "}}");
 	}

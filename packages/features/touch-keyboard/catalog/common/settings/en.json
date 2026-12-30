@@ -575,6 +575,10 @@
 			"label": "Hotstrings in fields without help",
 			"help": "Code, user names; ★ always works there"
 		},
+		"hotLinks": {
+			"label": "Hotstrings in a chain",
+			"help": "The text a hotstring writes may trigger another one, as on a computer"
+		},
 		"lessons": {
 			"label": "Training",
 			"help": "After a word typed in full, the bar shows the hotstring that would have written it and the keys saved"

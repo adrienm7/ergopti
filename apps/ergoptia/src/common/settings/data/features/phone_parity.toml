@@ -127,8 +127,8 @@ android = { status = "partial", evidence = "android/Clavier.java#onUpdateSelecti
 ios = { status = "cannot", reason = "iOS sends the keys of a physical keyboard to the application; nothing was found that gives them to a keyboard extension." }
 
 [rules."hotstrings.cascade_max_arrows"]
-android = { status = "could", reason = "An expansion could trigger the next hotstring; the phone engine stops after one." }
-ios = { status = "could", reason = "An expansion could trigger the next hotstring; the phone engine stops after one." }
+android = { status = "have", evidence = "android/Hotstrings.java#chained" }
+ios = { status = "have", evidence = "ios/core/Hotstrings.swift#chained" }
 
 [rules."hotstrings.reminder_mode"]
 android = { status = "have", evidence = "android/Lessons.java#Training" }

@@ -110,6 +110,10 @@ public struct Tip: Equatable, Sendable {
 	public static func announced(in tips: [Tip], after shown: [Tip]) -> Tip? {
 		tips.first { $0.kind == .hotstring(left: Hotstrings.magic) }.flatMap { shown.contains($0) ? nil : $0 }
 	}
+
+	/// What a screen reader says of it.
+	/// - Parameter star: The name of the magic key.
+	public func spoken(star: String) -> String { Texts.Hotstrings.offered.with("key", star).with("text", label) }
 }
 
 /// Turns keys into text: dead keys, hotstrings, corrections, what Backspace
@@ -256,7 +260,7 @@ public final class Typist {
 	public var options = Options()
 	/// The dead key that waits for its letter.
 	public private(set) var deadKey: String?
-	private let hotstrings: Hotstrings
+	let hotstrings: Hotstrings
 	let words: WordService?
 	let rules: TypingRules
 	private weak var target: TextTarget?

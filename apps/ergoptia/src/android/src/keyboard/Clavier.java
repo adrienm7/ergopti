@@ -283,7 +283,9 @@ public class Clavier
 
 	/** The hotstrings, waited for when a word needs them while they are still being read. */
 	private Hotstrings hot() {
-		return Store.waited(hotstrings);
+		Hotstrings all = Store.waited(hotstrings);
+		all.links = Store.prefs(this).getInt(Hotstrings.LINKS, Shared.Defaults.HOT_LINKS);
+		return all;
 	}
 
 	/** The learned words, waited for in the same way. */

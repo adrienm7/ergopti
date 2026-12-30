@@ -172,6 +172,24 @@ public class ExtrasTest extends Bench {
 		eq("etat; bonjour");
 	}
 
+	/** How many hotstrings follow one another is a setting, and Backspace gives back what was typed before them all. */
+	@Test
+	public void hotstringsInAChainStopWhereTheSettingSays() throws Exception {
+		Store.prefs(org.robolectric.RuntimeEnvironment.getApplication())
+			.edit()
+			.putString("mine", "zq = zqa\nzqa = zqb\nzqb = zqc\n")
+			.putBoolean("caps", false)
+			.commit();
+		open();
+		typed("zq ", "zqc ");
+		k.back();
+		eq("zq ");
+		Store.prefs(k).edit().putInt(Hotstrings.LINKS, 1).commit();
+		typed("zq ", "zqa ");
+		Store.prefs(k).edit().putInt(Hotstrings.LINKS, 2).commit();
+		typed("zq ", "zqb ");
+	}
+
 	@Test
 	public void aWordSpelledSlowlyIsMeant() throws Exception {
 		open();

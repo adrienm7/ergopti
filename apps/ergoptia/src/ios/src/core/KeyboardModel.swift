@@ -161,6 +161,7 @@ public final class KeyboardModel {
 		typist.options.pointsOnDoubleSpace = settings.flag("point")
 		typist.options.undoes = settings.flag("undo")
 		typist.options.expandsCode = settings.flag("hotCode")
+		typist.hotstrings.links = settings.number("hotLinks")
 		typist.options.teaches = settings.flag("lessons")
 		(typist.options.tiesUnits, typist.options.tiesSigns) = (settings.flag("unitSpace"), settings.flag("frenchSpace"))
 		typist.options.trustsSlow = settings.flag("trustSlow")

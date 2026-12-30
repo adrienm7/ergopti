@@ -463,6 +463,19 @@ final class KeyboardModelTests: XCTestCase {
 	}
 
 	/// Off until asked for; then a word typed in full shows its hotstring until the next key, or until a tap.
+	/// How many hotstrings follow one another is a setting, and Backspace gives back what was typed before them all.
+	func testHotstringsInAChainStopWhereTheSettingSays() throws {
+		for (links, written) in [(1, "zqa "), (2, "zqb "), (3, "zqc ")] {
+			field.before = ""
+			let model = try model { $0["hotLinks"] = .number(links) }
+			for (own, text) in [("zq", "zqa"), ("zqa", "zqb"), ("zqb", "zqc")] { model.typist.hotstrings.add(own, text, [], priority: 0) }
+			for letter in "zq " { model.typist.type(String(letter)) }
+			XCTAssertEqual(field.before, written)
+			model.typist.back()
+			XCTAssertEqual(field.before, "zq ")
+		}
+	}
+
 	func testTheHotstringOfAWordTypedInFull() throws {
 		func write(_ text: String, _ model: KeyboardModel) { for letter in text { model.typist.type(String(letter)) } }
 		func lessons(_ model: KeyboardModel) -> [String] { model.tips().filter { $0.kind == .lesson }.map(\.label) }

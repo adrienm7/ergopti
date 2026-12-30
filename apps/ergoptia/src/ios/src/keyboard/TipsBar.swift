@@ -156,8 +156,8 @@ final class TipsBar: UIView {
 	/// Tells VoiceOver of a hotstring, once it has said the letter just typed.
 	private func announce(_ tip: Tip?) {
 		guard let tip, UIAccessibility.isVoiceOverRunning else { return }
-		let text = Texts.Hotstrings.offered.with("key", Look.name(.star)).with("text", tip.label)
-		UIAccessibility.post(notification: .announcement, argument: NSAttributedString(string: text, attributes: [.accessibilitySpeechQueueAnnouncement: true]))
+		let text = NSAttributedString(string: tip.spoken(star: Look.name(.star)), attributes: [.accessibilitySpeechQueueAnnouncement: true])
+		UIAccessibility.post(notification: .announcement, argument: text)
 	}
 
 	/// What stands beside the keys: the offers, or the buttons when there are none or when they were asked for.

@@ -1179,6 +1179,15 @@
 						"default": true
 					},
 					{
+						"type": "choice",
+						"id": "hotLinks",
+						"more": true,
+						"label": "Hotstrings en chaîne",
+						"help": "Le texte écrit par une hotstring peut en déclencher une autre, comme sur ordinateur",
+						"choices": "choices.hotLinks",
+						"default": 3
+					},
+					{
 						"type": "switch",
 						"id": "lessons",
 						"label": "Entraînement",

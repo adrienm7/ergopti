@@ -2824,6 +2824,17 @@
 					]
 				},
 				{
+					"id": "hotLinks",
+					"name": {
+						"en": "Hotstrings in a chain",
+						"fr": "Hotstrings en chaîne"
+					},
+					"systems": [
+						"android",
+						"ios"
+					]
+				},
+				{
 					"id": "lessons",
 					"name": {
 						"en": "Training",
