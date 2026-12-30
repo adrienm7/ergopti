@@ -134,7 +134,9 @@ local function reply_cases()
 			end)
 		end
 	end)
+end
 
+local function reply_bounds()
 	helpers.it("reads the whole 32 bits of a length", function()
 		for _, high in ipairs({ "\1\0", "\0\1" }) do
 			helpers.assert_eq(first_reply(function(reply) return reply:sub(1, 6) .. high .. reply:sub(9) end), false)
@@ -253,4 +255,5 @@ end
 
 helpers.describe("xkb receiving guards: server values", server_cases)
 helpers.describe("xkb receiving guards: reply values", reply_cases)
+helpers.describe("xkb receiving guards: reply values, their bounds", reply_bounds)
 helpers.describe("xkb receiving guards: nested calls", nesting_cases)

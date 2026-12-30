@@ -190,6 +190,35 @@ local function register_proofs()
 	end)
 end
 
+--- Overtakes a copy retry inside its nth proof and answers the proofs it asked.
+local function overtaken_at(nth)
+	local w = world()
+	local asked = nil
+	local function proof(name)
+		if not asked then return true end
+		asked[#asked + 1] = name
+		if #asked == nth then w.owner:activity() end
+		return true
+	end
+	w.owner:run("tap", send, function() return proof("source") end)
+	asked = {}
+	w.on_check = function() return proof("destination") end
+	w.fire()
+	return asked, w.sends
+end
+
+local function register_overtaken_proofs()
+	helpers.it("asks and sends nothing more once a proof was overtaken", function()
+		local proofs = { "source", "destination", "source" }
+		for nth = 1, #proofs do
+			local asked, sends = overtaken_at(nth)
+			helpers.assert_eq({ asked, sends }, { { (table.unpack or unpack)(proofs, 1, nth) }, 0 }, "proof " .. nth)
+		end
+		local asked, sends = overtaken_at(#proofs + 1)
+		helpers.assert_eq({ asked, sends }, { proofs, 1 }, "a retry nothing overtakes is sent")
+	end)
+end
+
 local function register_first_send()
 	helpers.it("gives up a copy overtaken before its keystroke", function()
 		for _, step in ipairs({ "on_read", "on_capture" }) do
@@ -275,6 +304,7 @@ helpers.describe("Linux tap-hold copy ownership (tap-copy-context)", function()
 	register_construction()
 	register_retry()
 	register_proofs()
+	register_overtaken_proofs()
 	register_first_send()
 	register_unchecked()
 end)
