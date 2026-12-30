@@ -377,6 +377,8 @@ function validateWorkflow(workflow) {
 		'promo-film',
 		'android-apk',
 		'macos-update',
+		'language-files',
+		'emoji-fonts',
 		'release'
 	]);
 	assert.deepEqual(Object.keys(workflow.release.on.workflow_call.inputs), [
@@ -407,7 +409,9 @@ function validateWorkflow(workflow) {
 		'publication-plan',
 		'promo-film',
 		'android-apk',
-		'macos-update'
+		'macos-update',
+		'language-files',
+		'emoji-fonts'
 	]);
 	assert.deepEqual(releaseJobs['android-apk'].needs, ['publication-plan']);
 	assert.equal(releaseJobs['android-apk'].if, releaseJobs.release.if);

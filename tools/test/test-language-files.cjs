@@ -281,9 +281,13 @@ function checkWorkflow() {
 		'utf8'
 	);
 	const { on, jobs } = YAML.parse(text);
-	assert.deepEqual(Object.keys(on), ['workflow_dispatch']);
+	assert.deepEqual(Object.keys(on), ['workflow_call', 'workflow_dispatch']);
 	const [job] = Object.values(jobs);
-	assert.match(job.if, /github\.actor == github\.repository_owner/);
+	assert.equal(job.if, undefined, 'a job skipped in silence reads as done');
+	const admission = job.steps.findIndex(({ id }) => id === 'admit');
+	assert.match(job.steps[admission].run, /admission\.cjs UPDATE_SIGNING_KEY PAT_ERGOPTI /);
+	for (const { name, if: when } of job.steps.slice(admission + 1))
+		assert.match(when, /^steps\.admit\.outputs\.publish == 'true'/, name);
 	const order = [
 		'build-language-files.cjs make',
 		'build-language-files.cjs sign',
@@ -313,6 +317,57 @@ function checkWorkflow() {
 	assert.match(Catalog.addressOf(policy), /^https:\/\/raw\.githubusercontent\.com\/[^{}]+\.txt$/);
 }
 
+/** By itself for a stable release of main alone, by hand for the owner, and never without its secrets. */
+function checkAdmission() {
+	const { admit } = require('../ci/release/phone-files-admission.cjs');
+	const refs = [
+		'aaa\trefs/tags/v1.9.0',
+		'eee\trefs/tags/v1.10.0',
+		'bbb\trefs/tags/v1.10.0^{}',
+		'ccc\trefs/tags/v3.0.0-dev.1',
+		'ddd\trefs/tags/language-files-3'
+	].join('\n');
+	const run = {
+		event: 'push',
+		ref: 'refs/heads/main',
+		actor: 'someone',
+		owner: 'owner',
+		tag: 'v2.0.0',
+		refs: `${refs}\n`,
+		missing: []
+	};
+	for (const tag of ['v2.0.0', 'v1.10.0', 'v1.11.0'])
+		assert.equal(admit({ ...run, tag }).publish, true, tag);
+	assert.equal(admit({ ...run, refs: '' }).publish, true, 'the first release');
+	for (const tag of ['v1.9.1', 'v2.0.0-dev.4', ''])
+		assert.equal(admit({ ...run, tag }).publish, false, tag);
+	assert.equal(admit({ ...run, ref: 'refs/heads/dev' }).publish, false, 'dev never publishes');
+	const missing = ['UPDATE_SIGNING_KEY'];
+	assert.throws(() => admit({ ...run, missing }), /: UPDATE_SIGNING_KEY\./);
+	assert.equal(admit({ ...run, tag: 'v2.0.0-dev.4', missing }).publish, false, 'it needs none');
+	assert.throws(() => admit({ ...run, event: 'pull_request' }), /event pull_request/);
+	const byHand = { ...run, event: 'workflow_dispatch', tag: '' };
+	assert.throws(() => admit(byHand), /Only the owner/);
+	assert.equal(admit({ ...byHand, actor: 'owner' }).publish, true);
+	assert.throws(() => admit({ ...byHand, actor: 'owner', ref: 'refs/heads/dev' }), /main only/);
+}
+
+/** An application released without its words is broken: Publish waits for both publications, and they for every verdict. */
+function checkOrder() {
+	const { jobs } = YAML.parse(
+		fs.readFileSync(repoPaths.abs('github.workflows', 'ci-release.yml'), 'utf8')
+	);
+	const ours = ['language-files', 'emoji-fonts'];
+	const verdicts = jobs.release.needs.filter((id) => !ours.includes(id));
+	assert.equal(verdicts.length + ours.length, jobs.release.needs.length);
+	for (const id of ours) {
+		assert.deepEqual(jobs[id].needs, verdicts, id);
+		assert.equal(jobs[id].if, jobs.release.if, `${id}: skipped, it would skip Publish`);
+		assert.equal(jobs[id].uses, `./${repoPaths.rel('github.workflows', `publish-${id}.yml`)}`);
+		assert.equal(jobs[id]['continue-on-error'], undefined, id);
+	}
+}
+
 checkLists();
 checkCatalogs();
 checkPlans();
@@ -323,6 +378,8 @@ checkNext();
 checkFolder();
 checkContents();
 checkWorkflow();
+checkAdmission();
+checkOrder();
 checkCarried().then(() =>
 	console.log('[PASS] language files: catalog, rules of a phone, publication, offline application')
 );

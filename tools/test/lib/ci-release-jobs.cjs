@@ -11,7 +11,9 @@
  * FEATURES & RATIONALE:
  * 1. Publish waits for the promotional film it publishes as an asset, and for
  *    the published macOS applications to have updated to this source.
- * 2. Those two run for a release only, as Publish does; a status function in
+ * 2. It waits too for what the phones download: an application released without
+ *    its words is broken. Those wait for every verdict before them.
+ * 3. All of them run for a release only, as Publish does; a status function in
  *    their condition would let a release go out after a red one.
  * ==============================================================================
  */
@@ -27,11 +29,16 @@ const RELEASE_NEEDS = Object.freeze([
 	'publication-plan',
 	'promo-film',
 	'android-apk',
-	'macos-update'
+	'macos-update',
+	'language-files',
+	'emoji-fonts'
 ]);
 
+/** What the two publications for the phones wait for: every verdict before Publish. */
+const RELEASE_VERDICTS = Object.freeze(RELEASE_NEEDS.slice(0, -2));
+
 /** The jobs only a release runs. */
-const RELEASE_ONLY_JOBS = Object.freeze(['promo-film', 'android-apk', 'macos-update', 'release']);
+const RELEASE_ONLY_JOBS = Object.freeze([...RELEASE_NEEDS.slice(1), 'release']);
 
 /** The display names, rendered as 'Release / <name>' under ci.yml's Release caller. */
 const RELEASE_JOB_NAMES = Object.freeze({
@@ -39,7 +46,33 @@ const RELEASE_JOB_NAMES = Object.freeze({
 	'promo-film': 'Render the promotional film',
 	'android-apk': 'Android APK',
 	'macos-update': 'Update the published applications',
+	'language-files': 'Language files of the phones',
+	'emoji-fonts': 'Emoji fonts of the phones',
 	release: 'Publish'
+});
+
+const LANGUAGE_FILES_BOX = repoPaths.rel('github.workflows', 'publish-language-files.yml');
+const EMOJI_FONTS_BOX = repoPaths.rel('github.workflows', 'publish-emoji-fonts.yml');
+const ADMITTED = "steps.admit.outputs.publish == 'true'";
+const CHANGED = `${ADMITTED} && steps.make.outputs.release != 'unchanged'`;
+const ABSENT = "steps.look.outputs.publish == 'true'";
+
+/** The steps a prerelease goes through without: nothing of the phones is published then. */
+const PHONE_STEP_CONDITIONS = Object.freeze([
+	[LANGUAGE_FILES_BOX, 'publish', 'Make the files that changed', ADMITTED],
+	[LANGUAGE_FILES_BOX, 'publish', 'Sign their catalog', CHANGED],
+	[LANGUAGE_FILES_BOX, 'publish', 'Create their release', CHANGED],
+	[LANGUAGE_FILES_BOX, 'publish', 'Read them back, then move the catalog', CHANGED],
+	[EMOJI_FONTS_BOX, 'publish', 'Look for the fonts already published', ADMITTED],
+	[EMOJI_FONTS_BOX, 'publish', 'Install Python', ABSENT],
+	[EMOJI_FONTS_BOX, 'publish', 'Make the fonts the app expects', ABSENT],
+	[EMOJI_FONTS_BOX, 'publish', 'Create their release', ABSENT]
+]);
+
+/** The workflows that publish what the phones download, each with the name of its one job. */
+const PHONE_BOXES = Object.freeze({
+	[LANGUAGE_FILES_BOX]: 'Make, sign, check and publish the files',
+	[EMOJI_FONTS_BOX]: 'Make, check and publish the fonts'
 });
 
 const UPDATE_PROOF_JOB_NAMES = Object.freeze({
@@ -56,6 +89,11 @@ function afterPreflight(id) {
 	return `    name: '${RELEASE_JOB_NAMES[id]}'\n    needs: [publication-plan]\n`;
 }
 
+/** The start of a publication for the phones, which follows every verdict. */
+function afterVerdicts(id) {
+	return `    name: '${RELEASE_JOB_NAMES[id]}'\n    needs: [${RELEASE_VERDICTS.join(', ')}]\n`;
+}
+
 /**
  * Each release-only job with a status function in its condition, which the
  * pipeline wiring check must refuse.
@@ -67,7 +105,9 @@ function statusFunctionFixtures(releaseIf) {
 		release: `    needs: [${RELEASE_NEEDS.join(', ')}]\n`,
 		'promo-film': afterPreflight('promo-film'),
 		'android-apk': afterPreflight('android-apk'),
-		'macos-update': afterPreflight('macos-update')
+		'macos-update': afterPreflight('macos-update'),
+		'language-files': afterVerdicts('language-files'),
+		'emoji-fonts': afterVerdicts('emoji-fonts')
 	};
 	return RELEASE_ONLY_JOBS.map((id) => [
 		`a status function in the condition of ${id}`,
@@ -77,6 +117,9 @@ function statusFunctionFixtures(releaseIf) {
 }
 
 module.exports = {
+	LANGUAGE_FILES_BOX,
+	PHONE_BOXES,
+	PHONE_STEP_CONDITIONS,
 	RELEASE_JOB_NAMES,
 	RELEASE_NEEDS,
 	RELEASE_ONLY_JOBS,

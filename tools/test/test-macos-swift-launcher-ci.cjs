@@ -812,7 +812,14 @@ const release = pipeline.job('release');
 const releaseNeeds = pipeline.needsOf(release);
 check(
 	JSON.stringify(releaseNeeds) ===
-		JSON.stringify(['publication-plan', 'promo-film', 'android-apk', 'macos-update']),
+		JSON.stringify([
+			'publication-plan',
+			'promo-film',
+			'android-apk',
+			'macos-update',
+			'language-files',
+			'emoji-fonts'
+		]),
 	'release waits only on its complete publication admission and the film it publishes'
 );
 check(

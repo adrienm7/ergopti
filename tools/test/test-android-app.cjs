@@ -333,9 +333,16 @@ function checkEmojiStyles() {
 		repoPaths.abs('github.workflows', 'publish-emoji-fonts.yml'),
 		'utf8'
 	);
-	for (const told of ['--prerelease', '--latest=false', '--check', 'github.repository_owner'])
+	for (const told of ['--prerelease', '--latest=false', '--check', 'admission.cjs PAT_ERGOPTI '])
 		assert.ok(release.includes(told), told);
-	assert.deepEqual(Object.keys(YAML.parse(release).on), ['workflow_dispatch']);
+	const { on, jobs } = YAML.parse(release);
+	assert.deepEqual(Object.keys(on), ['workflow_call', 'workflow_dispatch']);
+	// Fonts already published are compared, then nothing is made or published again.
+	const { steps } = Object.values(jobs)[0];
+	const look = steps.findIndex(({ id }) => id === 'look');
+	assert.equal(steps[look].if, "steps.admit.outputs.publish == 'true'");
+	for (const step of steps.slice(look + 1))
+		assert.equal(step.if, "steps.look.outputs.publish == 'true'", step.name ?? step.uses);
 	const named = ({ id, name, credit, license }) => ({ id, name, credit, license });
 	assert.deepEqual(styles.sets.map(named), SETS.map(named), 'make-emoji-fonts.mjs was not run');
 	for (const { published, fonts, archive } of SETS)

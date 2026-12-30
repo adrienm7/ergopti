@@ -452,7 +452,9 @@ check('release keeps real full predicates and implicit successful dependency adm
 		'publication-plan',
 		'promo-film',
 		'android-apk',
-		'macos-update'
+		'macos-update',
+		'language-files',
+		'emoji-fonts'
 	]);
 	const names = ['validate', 'core', 'macos', 'windows', 'linux', 'complete'];
 	let cases = 0;

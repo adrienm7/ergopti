@@ -56,7 +56,10 @@ release of its own, `language-files-<sequence>`, that holds only what changed; a
 catalog lies on the branch `language-files`, as the feeds of Sparkle do on theirs.
 A file is named by its content, so a name never has two contents.
 
-`publish-language-files.yml` does all of it, started by the owner alone. It compares
+`publish-language-files.yml` does all of it, by itself with each stable release of `main`
+and before it is published, so that no application is ever released without its words
+(`phone-files-admission.cjs`), or started on `main` by the owner. Without its two secrets,
+`UPDATE_SIGNING_KEY` and `PAT_ERGOPTI`, it is red, publishes nothing and holds the release back. It compares
 with the catalog last published, signs, creates the release, reads its files back, and
 moves the catalog last. A run cut before that leaves the phones as they are; the next one
 takes another number. When nothing changed it publishes nothing.
@@ -166,7 +169,7 @@ its language nor inside an application. None exists here: AI on the phones comes
 
 | To                            | Do                                                                                                                       |
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Bring new words to the phones | Change the dictionaries, then the owner runs the workflow « Publish language files »                                     |
+| Bring new words to the phones | Change the dictionaries: the next stable release publishes them                                                          |
 | Change what a file holds      | Raise the `format` of its kind and teach both keyboards; the former format stays listed for the applications before them |
 | Change a rule of the phones   | `language-file-keeper.cjs`, then its case in `tools/build/make-language-file-cases.cjs`, then both keyboards             |
 | Check it                      | `npm run test:language-files`                                                                                            |

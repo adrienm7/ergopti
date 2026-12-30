@@ -117,9 +117,8 @@ its own switch and strength. Ideas and sources: [phone keyboards](apps/ergoptia/
 ideas only, never code or data. What only a phone in the hand can tell is in
 [TODO-local.md](TODO-local.md#5-the-phone-any-system-if-the-maintainer-plugs-it-in).
 
-- [ ] **First publication of the language files**
-      ([how they work](packages/features/touch-keyboard/docs/language-files.md)), then on a real Android and a real iOS
-      device: the light app downloads its words, the offline one installs over it and back, and settings and learned
+- [ ] **The language files on real devices,** once the 2.0 has published them by itself
+      ([how they work](packages/features/touch-keyboard/docs/language-files.md)): on a real Android and a real iOS device, the light app downloads its words, the offline one installs over it and back, and settings and learned
       words stay.
 
 ### Android

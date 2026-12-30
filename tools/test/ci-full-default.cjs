@@ -77,11 +77,23 @@ const JOBS = [
 	],
 	[
 		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
+		'language-files',
+		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
+		'emoji-fonts',
+		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
+	],
+	[
+		`${repoPaths.rel('github.workflows')}/ci-release.yml`,
 		'release',
 		"github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'"
 	],
 	[`${repoPaths.rel('github.workflows')}/macos-update-proof.yml`, 'build', null],
 	[`${repoPaths.rel('github.workflows')}/macos-update-proof.yml`, 'update', null],
+	[`${repoPaths.rel('github.workflows')}/publish-language-files.yml`, 'publish', null],
+	[`${repoPaths.rel('github.workflows')}/publish-emoji-fonts.yml`, 'publish', null],
 	// The later stages of a lane run unless the persisted plan left them out; the
 	// stages after Integration follow it through needs, and a verdict of its own
 	// admits the Unit stage alone against that plan.

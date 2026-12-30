@@ -823,6 +823,7 @@ jobs:
     secrets:
       PAT_ERGOPTI: ${{ github.event_name == 'push' && secrets.PAT_ERGOPTI || '' }}
       HOMEBREW_TAP_TOKEN: ${{ github.event_name == 'push' && secrets.HOMEBREW_TAP_TOKEN || '' }}
+      UPDATE_SIGNING_KEY: ${{ github.event_name == 'push' && secrets.UPDATE_SIGNING_KEY || '' }}
       ANDROID_KEYSTORE_BASE64: ${{ github.event_name == 'push' && secrets.ANDROID_KEYSTORE_BASE64 || '' }}
       ANDROID_KEYSTORE_PASS: ${{ github.event_name == 'push' && secrets.ANDROID_KEYSTORE_PASS || '' }}
       WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ github.event_name == 'push' && secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 || '' }}

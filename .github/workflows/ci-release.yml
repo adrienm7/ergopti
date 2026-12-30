@@ -2,7 +2,8 @@
 #
 # Release checks that every lane ran and that the plan validate persisted is
 # intact, renders the promotional film, updates the published macOS
-# applications to this source, then publishes: tag, assets (the film among
+# applications to this source, publishes what the phone keyboards download when
+# the release is stable, then publishes: tag, assets (the film among
 # them), Sparkle feed, Homebrew cask and notes.
 # ci.yml calls it once every lane has finished and hands it the lane results;
 # only a push to main or dev reaches Publish, and only this workflow receives
@@ -27,6 +28,9 @@ on:
         required: false
       HOMEBREW_TAP_TOKEN:
         description: Write token of the Homebrew tap; empty outside a push
+        required: false
+      UPDATE_SIGNING_KEY:
+        description: Signing key of the updates, which signs the files of the phones; empty outside a push
         required: false
       ANDROID_KEYSTORE_BASE64:
         description: Signing key of the Android app; without it the release carries no APK
@@ -199,7 +203,40 @@ jobs:
 
   # ============================================================
   # ============================================================
-  # ======= 3/ Publish the release — tag, assets, feed =========
+  # ======= 3/ Publish what the phones download ================
+  # ============================================================
+  # ============================================================
+
+  # Before Publish, once every verdict is green: an application released without its
+  # words is broken, while words published early harm nobody. A red here therefore
+  # holds the release back. They run for a prerelease too, where they publish nothing:
+  # a skipped job would skip Publish.
+  language-files:
+    name: 'Language files of the phones'
+    needs: [publication-plan, promo-film, android-apk, macos-update]
+    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
+    uses: ./.github/workflows/publish-language-files.yml
+    permissions:
+      contents: write
+    with:
+      tag: ${{ needs.publication-plan.outputs.tag }}
+    secrets:
+      PAT_ERGOPTI: ${{ secrets.PAT_ERGOPTI }}
+      UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+
+  emoji-fonts:
+    name: 'Emoji fonts of the phones'
+    needs: [publication-plan, promo-film, android-apk, macos-update]
+    if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
+    uses: ./.github/workflows/publish-emoji-fonts.yml
+    with:
+      tag: ${{ needs.publication-plan.outputs.tag }}
+    secrets:
+      PAT_ERGOPTI: ${{ secrets.PAT_ERGOPTI }}
+
+  # ============================================================
+  # ============================================================
+  # ======= 4/ Publish the release — tag, assets, feed =========
   # ============================================================
   # ============================================================
 
@@ -209,7 +246,7 @@ jobs:
   # A missing plan fails preflight instead of silently skipping publication.
   release:
     name: 'Publish'
-    needs: [publication-plan, promo-film, android-apk, macos-update]
+    needs: [publication-plan, promo-film, android-apk, macos-update, language-files, emoji-fonts]
     if: github.event_name == 'push' && needs.publication-plan.outputs.release == 'true'
     runs-on: ubuntu-latest
     permissions:
