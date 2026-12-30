@@ -12,7 +12,7 @@ Two groups were judged: the mutants the tool used to miss
 | ----------------------- | ------------------------ | ---------------------- | ------------------------ |
 | layouts                 | 197: all killed          | 53, 160                | 87, the 73 others killed |
 | keyboard-lua            | 61: all killed           | 15, 34                 | 14, the 20 others killed |
-| keyboard-linux          | 22: all killed           | 7, 17                  | 13, the 4 others killed  |
+| keyboard-linux          | 22: all killed           | 7, 17                  | 10, the 7 others killed  |
 | keyboard-macos-adapters | 25: all killed           | none                   | none                     |
 | keyboard-macos-engine   | 7: all killed            | 2, 6                   | 3, the 3 others killed   |
 | keyboard-macos-runtime  | 15: all killed           | none                   | none                     |
@@ -23,10 +23,17 @@ Two groups were judged: the mutants the tool used to miss
 None is invalid. Only these mutants were measured, not the whole configurations. The survivors of the measure
 were then killed by new or completed tests, each run by hand against its mutant with the changed tests.
 
+Every equivalent of the nine files of entries was then run against the tests changed here. Five older ones are
+killed now and lost their entry: in `tap_copy.lua` the three proofs overtaken by a newer run and the forgetting
+of a stopped retry, in `xkb_capture.lua` a text buffer smaller than the size given to libxkbcommon, which
+overran the heap and only crashed at times.
+
 ## Faults of the configurations, mended
 
 - `layouts` mutated the mounted copies while its equivalents named the package sources, so 326 of its 361
   entries matched nothing. It now mutates the sources: the same 99 files, the same 37,835 mutants.
+- Two entries of `layouts` quoted a line `dev` has since changed, in `number_row_preferences.lua` and
+  `pause_layout_preferences.lua`; they name their mutant again, and it still survives.
 - `keyboard-lua` did not run the macOS tests of `onboarding_steps`, `regeneration` and `watchers_input`, so six
   mutants looked alive that these tests kill.
 
