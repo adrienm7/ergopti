@@ -17,6 +17,7 @@
  *    loaded host would otherwise count as a test.
  * 4. A file built for another system is listed, and its mutants are « not judged on
  *    this system »: they neither count in the score nor fail the run, which names them.
+ *    Those of Windows are judged where Wine is: see go-wine.cjs.
  * ==============================================================================
  */
 
@@ -28,7 +29,9 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { REPO_ROOT, expand, rel } = require('../lib/repo-paths.cjs');
+const { windowsPath } = require('../test/lib/wine-host.cjs');
 const { Confirmations, outcomeOf } = require('./confirm.cjs');
+const { GoWine, wineHere } = require('./go-wine.cjs');
 const { run } = require('./lua-lane.cjs');
 const { removeOrTell, withTemporary } = require('./sandbox.cjs');
 const { OTHER_SYSTEM } = require('./verdicts.cjs');
@@ -44,6 +47,7 @@ const TIMEOUT_FACTOR = 10;
 // The first run of a mutant holds the tests that end within this time together.
 const FIRST_RUN_MS = 500;
 const HOST = { linux: 'linux', darwin: 'darwin', win32: 'windows' }[process.platform];
+const WINDOWS = 'windows';
 const SYSTEMS = [HOST, ...['linux', 'darwin', 'windows'].filter((name) => name !== HOST)];
 /** A module extracted from a larger one, with the go.mod that names what it imports. */
 const MODULE_FILES = {
@@ -81,6 +85,9 @@ function moduleOf(file, root) {
 	return folder;
 }
 
+/** What makes Go build for a system; another one's C code cannot be compiled here. */
+const targetOf = (system) => (system === HOST ? {} : { GOOS: system, CGO_ENABLED: '0' });
+
 /** The lister's answer for one module as one system builds it, asked for once. */
 function listModule(folder, system, root) {
 	const key = `${system}:${path.join(root, folder)}`;
@@ -88,10 +95,10 @@ function listModule(folder, system, root) {
 		const absolute = path.join(root, folder);
 		const own = root === REPO_ROOT && MODULE_FILES[folder];
 		const modfile = own ? [path.join(REPO_ROOT, own)] : [];
-		// Another system's C code cannot be compiled here.
-		const env = system === HOST ? {} : { GOOS: system, CGO_ENABLED: '0' };
-		const output = go(['run', '.', absolute, ...modfile], { cwd: LISTER, env: listerEnv(env) });
-		answers.set(key, { ...JSON.parse(output), absolute, modfile });
+		const env = listerEnv(targetOf(system));
+		const output = go(['run', '.', absolute, ...modfile], { cwd: LISTER, env });
+		const wine = system === WINDOWS && system !== HOST ? wineHere() : null;
+		answers.set(key, { ...JSON.parse(output), absolute, modfile, system, wine });
 	}
 	return answers.get(key);
 }
@@ -111,13 +118,14 @@ function listGoMutants(file, root = REPO_ROOT) {
 	const folder = moduleOf(file, root);
 	const absolute = path.join(root, file);
 	for (const system of SYSTEMS) {
-		const { mutants, files } = listModule(folder, system, root);
+		const { mutants, files, wine } = listModule(folder, system, root);
 		if (!files.includes(absolute)) continue;
 		return mutants
 			.filter((mutant) => mutant.path === absolute)
 			.map((mutant) => {
 				if (mutant.form === 'invalid') return { ...mutant, state: 'invalid', settled: true };
 				if (system === HOST) return mutant;
+				if (wine) return { ...mutant, system };
 				// Capped: its listed equivalents are not stale for all that.
 				return { ...mutant, state: OTHER_SYSTEM, settled: true, capped: true };
 			});
@@ -136,6 +144,9 @@ function declaringFiles(folder) {
 	return found;
 }
 
+/** The ending of a program: Windows starts none without it. */
+const endingOf = ({ system }) => (system === WINDOWS ? '.exe' : '');
+
 /** The digest of what a module's tests run besides themselves. */
 function sourcesDigest(folder) {
 	const contents = [];
@@ -152,31 +163,45 @@ class GoLane {
 	constructor({ tests, root = REPO_ROOT }) {
 		this.base = fs.mkdtempSync(path.join(os.tmpdir(), 'ergopti-go-mutation-'));
 		Object.assign(this, { root, accepts: tests, tests: new Map(), packages: new Map() });
-		// A run that is interrupted ends without closing its lanes.
 		// Read by run.cjs: a kept kill of an earlier tool was not.
 		this.confirms = true;
 		this.confirmations = new Confirmations();
-		// A folder that resists must not hide why the lane closes.
-		this.end = () => removeOrTell(this.base, 'The files of the Go lane');
+		this.end = () => {
+			this.wine?.close();
+			// A folder that resists must not hide why the lane closes.
+			removeOrTell(this.base, 'The files of the Go lane');
+		};
+		// A run that is interrupted ends without closing its lanes.
 		process.once('exit', this.end);
 	}
 
 	/** Compiles the woven test binaries of one module and names their tests. */
 	open(module) {
-		const sources = sourcesDigest(module.absolute);
-		const overlay = this.overlay('woven', module.overlay);
-		for (const { package: name, folder, uses } of module.binaries) {
-			const binary = path.join(this.base, `woven-${this.packages.size}`);
-			this.compile(module, name, overlay, binary);
-			this.packages.set(name, { module, folder, uses, binary });
+		const { system, wine } = module;
+		if (wine) this.wine ??= new GoWine(this.base);
+		// One package has a binary for each system, and one test a verdict on each.
+		const place = wine ? `@${system}` : '';
+		const sources = sourcesDigest(module.absolute) + (wine ?? '');
+		const overlay = this.overlay(`woven${place}`, module.overlay);
+		for (const { package: own, folder, uses } of module.binaries) {
+			const name = `${own}${place}`;
+			const binary = path.join(this.base, `woven-${this.packages.size}${endingOf(module)}`);
+			this.compile(module, own, overlay, binary);
+			this.packages.set(name, { module, own, folder, uses, binary });
 			const files = declaringFiles(folder);
-			const listed = go(['tool', 'test2json', binary, '-test.list', '.'], { cwd: folder });
-			for (const test of listed.match(/Test\w*/g) || []) {
+			for (const test of this.listed(module, binary, folder).match(/Test\w*/g) || []) {
 				const file = path.relative(this.root, files.get(test)).split(path.sep).join('/');
 				const hash = digest(sources + fs.readFileSync(files.get(test))).slice(0, 16);
-				if (this.accepts(file)) this.tests.set(`${file}#${test}`, { test, name, hash });
+				if (this.accepts(file))
+					this.tests.set(`${file}#${test}${place}`, { test, name, hash, system });
 			}
 		}
+	}
+
+	/** What a test binary says of its tests. */
+	listed({ wine }, binary, folder) {
+		if (wine) return this.wine.must('wine', [binary, '-test.list', '.'], { cwd: folder });
+		return go(['tool', 'test2json', binary, '-test.list', '.'], { cwd: folder });
 	}
 
 	/** Writes an overlay: the files the compiler reads in place of the real ones. */
@@ -196,7 +221,7 @@ class GoLane {
 	compile(module, name, overlay, output) {
 		const modfile = module.modfile.map((file) => `-modfile=${file}`);
 		const args = ['test', '-c', '-vet=off', `-overlay=${overlay}`, ...modfile, '-o', output, name];
-		go(args, { cwd: module.absolute });
+		go(args, { cwd: module.absolute, env: targetOf(module.system) });
 	}
 
 	hashOf(id) {
@@ -206,13 +231,13 @@ class GoLane {
 	/** Runs some tests of one package's binary. */
 	launch(name, binary, tests, env, timeoutMs) {
 		const pattern = `^(?:${tests.map((id) => this.tests.get(id).test).join('|')})$`;
+		const { module, folder } = this.packages.get(name);
+		const args = [`-test.run=${pattern}`, '-test.failfast', '-test.count=1'];
+		const options = { cwd: folder, memoryKb: MEMORY_KB, timeoutMs };
+		if (module.wine)
+			return run('wine', [binary, ...args], { ...options, env: { ...this.wine.env, ...env } });
 		return withTemporary(this.base, (temporary) =>
-			run(binary, [`-test.run=${pattern}`, '-test.failfast', '-test.count=1'], {
-				cwd: this.packages.get(name).folder,
-				env: { ...process.env, ...temporary, ...env },
-				memoryKb: MEMORY_KB,
-				timeoutMs
-			})
+			run(binary, args, { ...options, env: { ...process.env, ...temporary, ...env } })
 		);
 	}
 
@@ -220,8 +245,8 @@ class GoLane {
 	async measure(id, worker) {
 		const test = this.tests.get(id);
 		const reached = path.join(this.base, `reached-${worker}`);
-		const { binary } = this.packages.get(test.name);
-		const env = { ERGOPTI_MUTATION_REACHED: reached };
+		const { binary, module } = this.packages.get(test.name);
+		const env = { ERGOPTI_MUTATION_REACHED: module.wine ? windowsPath(reached) : reached };
 		let result = null;
 		for (let attempt = 0; attempt < 2 && result?.status !== 0; attempt += 1) {
 			fs.rmSync(reached, { force: true });
@@ -236,10 +261,11 @@ class GoLane {
 
 	/** The tests reaching a mutant, quickest first. */
 	select(_paths, mutant) {
-		const reaches = ({ name, sites }) =>
-			mutant.form === 'switch'
-				? sites.has(mutant.site) && this.packages.get(name).uses.includes(mutant.package)
-				: this.packages.get(name).uses.includes(mutant.package);
+		const { system = HOST } = mutant;
+		const reaches = (test) =>
+			test.system === system &&
+			this.packages.get(test.name).uses.includes(mutant.package) &&
+			(mutant.form !== 'switch' || test.sites.has(mutant.site));
 		return [...this.tests]
 			.filter(([, test]) => reaches(test))
 			.sort((left, right) => left[1].ms - right[1].ms)
@@ -287,8 +313,9 @@ class GoLane {
 	build(worker, mutant, module, name) {
 		const source = fs.readFileSync(mutant.path, 'utf8');
 		const text = source.slice(0, mutant.start) + mutant.replacement + source.slice(mutant.end);
-		const output = path.join(this.base, `built-${worker}`);
-		this.compile(module, name, this.overlay(`own-${worker}`, { [mutant.path]: text }), output);
+		const output = path.join(this.base, `built-${worker}${endingOf(module)}`);
+		const overlay = this.overlay(`own-${worker}`, { [mutant.path]: text });
+		this.compile(module, this.packages.get(name).own, overlay, output);
 		return output;
 	}
 
@@ -307,7 +334,8 @@ class GoLane {
 async function openGoLane(options) {
 	const lane = new GoLane(options);
 	try {
-		for (const [key, module] of answers) if (key.startsWith(`${HOST}:`)) lane.open(module);
+		for (const module of answers.values())
+			if (module.system === HOST || module.wine) lane.open(module);
 		if (lane.tests.size === 0) throw new Error('the go lane selects no test');
 		await options.each([...lane.tests.keys()], (id, worker) => lane.measure(id, worker));
 	} catch (error) {
