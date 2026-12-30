@@ -2,11 +2,11 @@
 	"_comment": "Literal repository paths left outside manifest/paths.json, per file and kind (slash, backslash, piecewise, hop, rooted). Counts may only go down; after migrating a file run node tools/test/test-repo-path-literals.cjs --shrink and commit this file with it. docs/tooling/repo-paths.md explains each kind.",
 	"totals": {
 		"files": 2115,
-		"total": 9311,
-		"slash": 7475,
+		"total": 9285,
+		"slash": 7474,
 		"rooted": 441,
-		"hop": 908,
-		"piecewise": 449,
+		"hop": 890,
+		"piecewise": 442,
 		"backslash": 38
 	},
 	"files": {
@@ -2453,8 +2453,6 @@
 			"slash": 5
 		},
 		"tools/audit/structure/edits.cjs": {
-			"hop": 2,
-			"piecewise": 2,
 			"slash": 138
 		},
 		"tools/audit/structure/plan.cjs": {
@@ -6223,7 +6221,6 @@
 			"slash": 4
 		},
 		"tools/test/test-move-folder.cjs": {
-			"hop": 2,
 			"piecewise": 1,
 			"slash": 12
 		},
@@ -6478,10 +6475,10 @@
 		},
 		"tools/test/test-repo-path-literals.cjs": {
 			"backslash": 1,
-			"hop": 3,
-			"piecewise": 4,
+			"hop": 1,
+			"piecewise": 1,
 			"rooted": 3,
-			"slash": 12
+			"slash": 11
 		},
 		"tools/test/test-repo-url-single-source.cjs": {
 			"hop": 1,
@@ -6653,7 +6650,7 @@
 			"slash": 1
 		},
 		"tools/test/test-structure-ahk-fixture-paths.cjs": {
-			"hop": 7,
+			"hop": 1,
 			"slash": 3
 		},
 		"tools/test/test-structure-ahk-scriptdir.cjs": {
@@ -6682,7 +6679,6 @@
 			"slash": 2
 		},
 		"tools/test/test-structure-optional-includes.cjs": {
-			"hop": 1,
 			"slash": 2
 		},
 		"tools/test/test-structure-path-forms.cjs": {
@@ -6704,7 +6700,6 @@
 			"slash": 4
 		},
 		"tools/test/test-structure-python-anchor.cjs": {
-			"hop": 4,
 			"slash": 1
 		},
 		"tools/test/test-structure-python-sibling-imports.cjs": {
@@ -6745,12 +6740,11 @@
 			"slash": 11
 		},
 		"tools/test/test-structure-widened-join.cjs": {
-			"hop": 2,
+			"hop": 1,
 			"slash": 1
 		},
 		"tools/test/test-structure-windows-tool-paths.cjs": {
 			"hop": 1,
-			"piecewise": 2,
 			"slash": 2
 		},
 		"tools/test/test-stubs-intercept-something.cjs": {

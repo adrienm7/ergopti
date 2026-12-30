@@ -4,8 +4,7 @@
  * ==============================================================================
  * MODULE: Structure Plan Windows Paths Of A Tool
  * DESCRIPTION:
- * A tool that sets DRIVER = path.join(ROOT, 'apps', 'ergoptia',
- * 'windows') reads AutoHotkey sources by driver-relative path:
+ * A tool that joins the folder of the Windows driver by its names reads AutoHotkey sources by driver-relative path:
  * read('infra/lifecycle.ahk'). The plan resolved such bare paths only for a
  * tool naming one Lua driver, so S06 moved infra/lifecycle.ahk and the
  * timer inventory, the rewrite prompt wiring, the child handle audit and the
@@ -56,7 +55,7 @@ function run() {
 		console.log('[OK] Windows paths of a tool: the lifecycle step has landed.');
 		return;
 	}
-	const head = "const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');\n";
+	const head = "const DRIVER = path.join(ROOT, 'apps', 'ergoptia', 'src', 'windows');\n"; // move-folder: history
 	{
 		const out = rewrite(`${head}read('infra/lifecycle.ahk');\n`);
 		assert.ok(out.includes("read('core/lifecycle/engine/lifecycle.ahk')"), out);

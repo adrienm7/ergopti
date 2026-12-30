@@ -5,7 +5,7 @@
  * MODULE: Structure Plan Python Root Anchors
  * DESCRIPTION:
  * A Python file names a folder above it with a bare climb:
- * root = Path(__file__).absolute().parents[2]. The plan recounted a climb
+ * the nth of its parents, and joins nothing. The plan recounted a climb
  * only when a path literal was joined to it, so S08 moved native_http.py from
  * platform/network to core/network/adapters with parents[2] intact: it then
  * named core instead of the macOS driver root, and the developer app's
@@ -35,8 +35,8 @@ function rewrite(text, map = MAP) {
 function run() {
 	// The driver root, two folders up before and three after the move.
 	{
-		const out = rewrite('root = Path(__file__).absolute().parents[2]\n');
-		assert.ok(out.includes('Path(__file__).absolute().parents[3]'), out);
+		const out = rewrite('root = Path(__file__).absolute().parents[2]\n'); // move-folder: history
+		assert.ok(out.includes('Path(__file__).absolute().parents[3]'), out); // move-folder: history
 	}
 	// The same climb spelled with .parent: one more .parent.
 	{
@@ -45,7 +45,7 @@ function run() {
 	}
 	// A file that stays keeps its climb.
 	{
-		const text = 'root = Path(__file__).absolute().parents[2]\n';
+		const text = 'root = Path(__file__).absolute().parents[2]\n'; // move-folder: history
 		const stays = new Map([[[...MAP.keys()][0], [...MAP.keys()][0]]]);
 		assert.equal(rewrite(text, stays), text);
 	}

@@ -337,8 +337,8 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// the driver as a variable piece; S04 moves both to core/fs/adapters.
 		file: 'tools/test/test-file-system-port-wired.cjs',
 		moves: 'macos/adapters/file_system.lua',
-		from: "\tpath.join(ROOT, 'apps', 'ergoptia', driver, 'adapters', 'file_system.lua')",
-		to: "\tpath.join(ROOT, 'apps', 'ergoptia', driver, 'core', 'fs', 'adapters', 'file_system.lua')"
+		from: "\tpath.join(ROOT, 'apps', 'ergoptia', driver, 'adapters', 'file_system.lua')", // move-folder: history
+		to: "\tpath.join(ROOT, 'apps', 'ergoptia', driver, 'core', 'fs', 'adapters', 'file_system.lua')" // move-folder: history
 	},
 	{
 		// The hs.fs.dir guard exempts the one wrapper by its file stem; S04
@@ -423,8 +423,8 @@ const SHARED_FILES = ['layouts/data/keycodes/physical_keys.json'];`
 		// script three folders below _shared, which no move carries along.
 		file: 'tools/test/test-shell-identifiers-sourcing.cjs',
 		moves: '_shared/data/identifiers.sh',
-		from: `'. "$SCRIPT_DIR/../../../data/identifiers.sh"',`,
-		to: `'. "$SCRIPT_DIR/../../../core/text/data/identifiers.sh"',`
+		from: `'. "$SCRIPT_DIR/../../../data/identifiers.sh"',`, // move-folder: history
+		to: `'. "$SCRIPT_DIR/../../../core/text/data/identifiers.sh"',` // move-folder: history
 	},
 	{
 		// The shared helper ratchet scans the production Lua of _shared/lua but

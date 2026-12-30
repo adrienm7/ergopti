@@ -9,7 +9,7 @@
  * spellings of every root and anchor that remain elsewhere:
  *   slash      apps/ergoptia/src/windows, ./tools/test
  *   backslash  apps\ergoptia\src\windows
- *   piecewise  'apps', 'ergoptia'  or  ROOT, 'tools'
+ *   piecewise  the folder names as separate arguments, after a root or not
  *   hop        a ../ chain, a '..' argument run, parents[N] or nested dirname
  *              that climbs above the root folder holding the file
  *   rooted     "$ROOT/tools/test", `${root}/tools/test`: a path after the
@@ -52,12 +52,12 @@ function makeCounter(values, roots, independent) {
 function selfTest() {
 	// Planted in a file two folders below the tools root: one literal per kind.
 	const planted = [
-		"const a = 'apps/ergoptia/src/windows/x.ahk';",
-		'const b = "apps\\\\ergoptia\\\\src\\\\windows";',
-		"const c = path.join(ROOT, 'apps', 'ergoptia');",
-		"const d = require('../../../static/x');",
+		"const a = 'apps/ergoptia/src/windows/x.ahk';", // move-folder: history
+		'const b = "apps\\\\ergoptia\\\\src\\\\windows";', // move-folder: history
+		"const c = path.join(ROOT, 'apps', 'ergoptia');", // move-folder: history
+		"const d = require('../../../static/x');", // move-folder: history
 		"const e = path.join(__dirname, '..', '..', '..');",
-		'f = Path(__file__).parents[5]',
+		'f = Path(__file__).parents[5]', // move-folder: history
 		"const g = 'node ./tools/test/x.cjs';",
 		"const h = path.join(REPO_ROOT, 'docs');",
 		'const i = `${root}/tools/test/x.cjs`;'

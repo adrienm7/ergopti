@@ -25,7 +25,7 @@ const REPO = path.resolve(__dirname, '..', '..');
 const LEAVER = 'linux/ui/proxy_override.lua';
 const FILE = 'tools/test/test-zz-probe.cjs';
 const TEXT =
-	"const plus = path.resolve(__dirname, '../../apps/ergoptia');\n" +
+	"const plus = path.resolve(__dirname, '../../apps/ergoptia');\n" + // move-folder: history
 	"const linuxUi = path.join(plus, 'linux/ui');\n";
 
 function run() {

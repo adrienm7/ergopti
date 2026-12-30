@@ -9,7 +9,7 @@
  * DirCreate(Driver . "\infra") and write Driver . "\infra\bundle.ahk"; S06
  * respelled the write into core\lifecycle\engine, a folder nothing created,
  * and FileAppend failed. The reload quiescence test climbs from its own
- * folder, TestDir . "/../../..", to the suite root; S06 moved it two folders
+ * folder, three folders up, to the suite root; S06 moved it two folders
  * deeper and the climb landed in unit/. A respelled write now gains its
  * folder after the DirCreate that made the old one, and a climb in a moving
  * file is recounted to name the same folder.
@@ -52,12 +52,12 @@ function run() {
 		]
 	]);
 	const text =
-		'\tSplitPath(A_LineFile, , &TestDir)\n\tTestsRoot := TestDir . "/../../.."\n' +
-		'\tT := FileRead(TestDir . "/../../../support/x.ahk")\n';
+		'\tSplitPath(A_LineFile, , &TestDir)\n\tTestsRoot := TestDir . "/../../.."\n' + // move-folder: history
+		'\tT := FileRead(TestDir . "/../../../support/x.ahk")\n'; // move-folder: history
 	const rows = Plan.scanFile(FILE, text, Plan.referenceContext(map));
 	const climbed = Apply.rewriteText(text, rows, new Map(), FILE);
-	assert.ok(climbed.includes('TestsRoot := TestDir . "/../../../../.."'), climbed);
-	assert.ok(climbed.includes('TestDir . "/../../../../../support/x.ahk"'), climbed);
+	assert.ok(climbed.includes('TestsRoot := TestDir . "/../../../../.."'), climbed); // move-folder: history
+	assert.ok(climbed.includes('TestDir . "/../../../../../support/x.ahk"'), climbed); // move-folder: history
 	// A climb from the suite folder joined onto a variable that holds it
 	// (TestsRoot . "/../infra/x.ahk") follows the driver file it names.
 	const HANDOFF = 'windows/infra/reload_terminal_handoff.ahk';
@@ -77,7 +77,7 @@ function run() {
 	}
 	// A test helper launched on its own (#SingleInstance) climbs from its own
 	// folder, not from windows/tests: the magic editor's native helper kept
-	// ..\..\adapters\hotkey_registrar.ahk after S15 moved the registrar.
+	// ..\..\adapters\hotkey_registrar.ahk after S15 moved the registrar. // move-folder: history
 	const NATIVE = 'apps/ergoptia/src/windows/tests/support/zz_probe_native.ahk';
 	const nativeMap = new Map([
 		// A file that stays put in the real plan: the probe holds in every tree state.

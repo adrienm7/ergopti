@@ -32,7 +32,7 @@ function run() {
 	const out = Apply.rewriteOwnIncludes(text, OLD, NEW, new Map());
 	assert.equal(
 		out.split('\n')[0],
-		'#Include *i ../../../build/bundle_inventory.ahk',
+		'#Include *i ../../../build/bundle_inventory.ahk', // move-folder: history
 		'the optional build include keeps naming windows/build/'
 	);
 	assert.equal(

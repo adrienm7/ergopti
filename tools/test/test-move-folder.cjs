@@ -126,13 +126,13 @@ const tracked = new Set([
 const exists = (p) => tracked.has(p);
 assert.equal(
 	fixRelative(
-		"import d from '../../../old/data/a.json';",
+		"import d from '../../../old/data/a.json';", // move-folder: history
 		'web/routes/x/p.js',
 		'web/site/routes/x/p.js',
 		moves,
 		exists
 	),
-	"import d from '../../../../old/data/a.json';"
+	"import d from '../../../../old/data/a.json';" // move-folder: history
 );
 assert.equal(
 	fixRelative("require('../web/routes/x/p.js')", 'tools/t.cjs', 'tools/t.cjs', moves, exists),
