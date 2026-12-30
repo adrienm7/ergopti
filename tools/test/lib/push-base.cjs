@@ -30,6 +30,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
+const { mergeBases } = require('../../lib/host/merge-bases.cjs');
 
 const TRUNK = 'dev';
 const REMOTE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -103,7 +104,8 @@ function pushBase(cwd, remote, head, fallback) {
 		.filter(([commit, committer]) => tips.has(commit) && committer !== GITHUB_COMMITTER)
 		.map(([commit]) => commit);
 	if (added.includes(head)) return { base: head, files: 0, fallbackFiles };
-	const candidates = lines(cwd, ['merge-base', trunk, head]).concat(added);
+	const left = mergeBases((args) => lines(cwd, args).join('\n'), trunk, head);
+	const candidates = left.concat(added);
 	// A tip another candidate holds is further away.
 	for (const base of lines(cwd, ['merge-base', '--independent', ...candidates])) {
 		const files = filesFrom(base);

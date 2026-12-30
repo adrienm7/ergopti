@@ -44,4 +44,40 @@ final class SharedCasesTests: XCTestCase {
 			XCTAssertEqual(field.before + field.after, expected, "\(item.typed) over \(item.from)")
 		}
 	}
+
+	private struct Screens: Decodable {
+		struct Case: Decodable {
+			let name: String
+			let width, height, keys: Double
+			let lying, unfolded: Bool
+			let on: [String]
+			let chosen: [String: Int]
+		}
+
+		let cases: [Case]
+	}
+
+	/// Which sizes a screen takes, told from its own size alone.
+	func testEachScreenTakesItsOwnSizes() throws {
+		let all = try JSONDecoder().decode(Screens.self, from: cases("screen_vectors")).cases
+		XCTAssertGreaterThan(all.count, 10)
+		let catalog = try SettingsCatalog(json: Data(Fixtures.text("settings.json").utf8))
+		for item in all {
+			var settings = try Settings(catalog)
+			for id in item.on { settings[id] = .flag(true) }
+			for (id, size) in item.chosen { settings[id] = .number(size) }
+			let screen = Screen(width: item.width, height: item.height)
+			XCTAssertEqual(screen.isLying, item.lying, item.name)
+			XCTAssertEqual(screen.isUnfolded, item.unfolded, item.name)
+			XCTAssertEqual(Sizes(settings, .split, screen: screen).keyHeight, item.keys, item.name)
+		}
+	}
+
+	/// Opening a foldable makes the keyboard wide, and folding it makes it narrow again.
+	func testAFoldedPhoneShowsTheNarrowKeyboard() {
+		let (outer, inner) = (Screen(width: 466, height: 678), Screen(width: 951, height: 669))
+		XCTAssertEqual(outer.mode(isSplit: true), .narrow)
+		XCTAssertEqual(inner.mode(isSplit: true), .split)
+		XCTAssertEqual(inner.mode(isSplit: false), .whole)
+	}
 }

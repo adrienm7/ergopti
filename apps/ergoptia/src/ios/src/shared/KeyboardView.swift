@@ -194,7 +194,7 @@ final class KeyboardView: UIView, UIInputViewAudioFeedback {
 	private static let leastRoom: CGFloat = 260
 
 	private var rowHeight: CGFloat {
-		let room = max(UIScreen.main.bounds.height * KeyboardView.screenShare, KeyboardView.leastRoom) - look.barHeight - look.sizes.below
+		let room = max(screen.height * KeyboardView.screenShare, KeyboardView.leastRoom) - look.barHeight - look.sizes.below
 		let wanted = isPad ? look.sizes.padHeight : model.big.map { look.sizes.rowHeight(of: $0.board) } ?? look.sizes.keyHeight
 		return min(wanted, room / CGFloat(model.board.height))
 	}

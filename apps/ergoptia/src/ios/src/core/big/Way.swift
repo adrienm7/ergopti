@@ -8,14 +8,14 @@ public enum WayKind: String, Decodable, Sendable {
 	public var isTogether: Bool { self == .braille || self == .chords }
 
 	/// Reads what the signals of a board mean, which stands in its file: a keyboard only ever holds those it writes with.
+	/// Braille has none there, since the settings choose its code.
 	func read<Name: CodingKey>(_ box: KeyedDecodingContainer<Name>, _ name: Name) throws -> Signals? {
 		switch self {
 		case .morse: return .morse(try box.decode(Morse.Code.self, forKey: name))
-		case .braille: return .braille(try box.decode(Braille.Cells.self, forKey: name))
 		case .chords: return .chords(try box.decode(Chords.Table.self, forKey: name))
 		case .loops: return .loops(try box.decode(Loops.Table.self, forKey: name))
 		case .pen: return .pen(try box.decode(PenNet.self, forKey: name))
-		case .scan: return nil
+		case .braille, .scan: return nil
 		}
 	}
 }
@@ -23,7 +23,7 @@ public enum WayKind: String, Decodable, Sendable {
 /// What the signals of a board mean.
 enum Signals: Sendable {
 	case morse(Morse.Code)
-	case braille(Braille.Cells)
+	case braille(BrailleCode)
 	case chords(Chords.Table)
 	case loops(Loops.Table)
 	case pen(PenNet)

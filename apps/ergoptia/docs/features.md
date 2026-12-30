@@ -95,7 +95,7 @@ Settings: Silence that ends a letter · A press becomes a dash after · Sound of
 
 ### Braille with six dots
 
-Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. On iOS, the code is the French one, letter by letter. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.
+Six dots, three for each hand, are pressed together and write a letter in braille. The code is the French or the English one, letter by letter or contracted, as the settings say. In contracted braille the word is written as its cells are read, and Backspace takes back the last cell. The dots of a letter can also be pressed one after the other, with a single finger. While TalkBack explores the screen by touch, this keyboard does not work. TalkBack and VoiceOver also have a braille keyboard of their own.
 
 For example: Dot 1 alone writes “a”; dots 1 and 2 together write “b”. In contracted French, dots 1 and 2 alone write “bien”.
 
@@ -429,7 +429,7 @@ Settings: Surround with a sign · Parentheses and brackets · Quotes and apostro
 
 ### Words it learns
 
-A word typed several times is offered from then on. Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. On Android, the list can be searched, corrected, and saved as a file.
+A word typed several times is offered from then on. Everything stays on the phone, and nothing is learned in a password field. Learning can be turned off, and each word can be forgotten. A key can write the word offered first: on iOS the bar then shows in gray the end it would add. On Android, the list can be searched, corrected, and saved as a file.
 
 For example: After typing a street name twice, its first letters are enough.
 
@@ -1294,7 +1294,7 @@ Settings: Sizes of its own for the screen on its side · Height of the keys, scr
 The inner screen of a foldable phone can have its own height, width, margins and letters. It holds upright or on its side. What is not chosen follows the sizes of the other screens.
 
 - Windows, macOS, Linux: Made for a touch screen: a computer has real keys.
-- iOS: On an iPad.
+- iOS: On an iPad, and on the inner screen of a foldable phone, not tried on a real one yet.
 
 Settings: Sizes of their own, open screen or tablet · Height of the keys · Width of the keyboard · Margin at the sides · Margin under the keyboard · Size of the letters · Space between the keys · Space between the rows · Height of the bar · Margins of the middle keys, open screen or tablet
 

@@ -49,6 +49,8 @@ final class AppModel: ObservableObject {
 	@Published var notice: String?
 	/// The way to show the keyboard whose sizes the pages change and the preview draws: that of the screen at first.
 	@Published var mode: Mode
+	/// The screen the app is on, which folding or turning the phone changes under it.
+	@Published private(set) var screen: Screen
 
 	init() {
 		do {
@@ -70,8 +72,10 @@ final class AppModel: ObservableObject {
 			#endif
 			previous = try Store.previous(catalog)
 			self.settings = settings
-			let isWide = UIScreen.main.bounds.width >= KeyboardModel.wide
-			mode = isWide ? settings.flag("split") ? .split : .whole : .narrow
+			let size = UIScreen.main.bounds.size
+			let screen = Screen(width: size.width, height: size.height)
+			self.screen = screen
+			mode = screen.mode(isSplit: settings.flag("split"))
 		} catch {
 			fatalError("the app cannot read its data: \(error)")
 		}
@@ -98,6 +102,15 @@ final class AppModel: ObservableObject {
 			try Store.save(picture: GroundView.prepared(photo))
 		}
 	#endif
+
+	/// Follows the screen. A phone that was folded or opened shows another keyboard, so the pages change the sizes of that
+	/// one; a phone that was only turned leaves the way the user picked.
+	func stand(on screen: Screen) {
+		guard screen != self.screen else { return }
+		let isOther = screen.isUnfolded != self.screen.isUnfolded
+		self.screen = screen
+		if isOther { mode = screen.mode(isSplit: settings.flag("split")) }
+	}
 
 	var layoutName: String { layouts.first { $0.id == settings.layout }?.name ?? settings.layout }
 

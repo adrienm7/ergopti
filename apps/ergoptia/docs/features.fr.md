@@ -95,7 +95,7 @@ Réglages : Silence qui termine une lettre · Un appui devient un trait après �
 
 ### Le braille à six points
 
-Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Sur iOS, le code est celui du français, lettre par lettre. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.
+Six points, trois pour chaque main, se pressent ensemble et écrivent une lettre en braille. Le code est celui du français ou de l’anglais, lettre par lettre ou en abrégé, au choix dans les réglages. En braille abrégé, le mot s’écrit au fur et à mesure que ses signes sont lus, et Retour arrière reprend le dernier signe. Les points d’une lettre peuvent aussi se presser l’un après l’autre, d’un seul doigt. Pendant que TalkBack explore l’écran au toucher, ce clavier ne fonctionne pas. TalkBack et VoiceOver ont aussi leur propre clavier braille.
 
 Par exemple : Le point 1 seul écrit « a » ; les points 1 et 2 ensemble écrivent « b ». En français abrégé, les points 1 et 2 seuls écrivent « bien ».
 
@@ -429,7 +429,7 @@ Réglages : Entourer avec un signe · Parenthèses et crochets · Guillemets et 
 
 ### Des mots appris
 
-Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.
+Un mot tapé plusieurs fois est ensuite proposé. Tout reste sur le téléphone, et rien n’est appris dans un champ de mot de passe. L’apprentissage peut être coupé, et chaque mot peut être oublié. Une touche peut écrire le premier mot proposé : sur iOS, la barre montre alors en gris la fin qu’elle ajouterait. Sur Android, la liste se cherche, se corrige et s’enregistre dans un fichier.
 
 Par exemple : Après deux fois le nom d’une rue, ses premières lettres suffisent.
 
@@ -1294,7 +1294,7 @@ Réglages : Tailles à part, écran couché · Hauteur des touches · Largeur du
 L’écran intérieur d’un téléphone pliant peut avoir ses propres hauteur, largeur, marges et lettres. Cela vaut debout comme couché. Ce qui n’est pas choisi suit les tailles des autres écrans.
 
 - Windows, macOS, Linux : Fait pour un écran tactile : un ordinateur a de vraies touches.
-- iOS : Sur un iPad.
+- iOS : Sur un iPad, et sur l’écran intérieur d’un téléphone pliant, pas encore essayé sur un vrai.
 
 Réglages : Tailles à part, écran déplié ou tablette · Hauteur des touches · Largeur du clavier · Marge sur les côtés · Marge sous le clavier · Taille des lettres · Espace entre les touches · Espace entre les lignes · Hauteur de la barre · Marges des touches du milieu, écran déplié ou tablette
 

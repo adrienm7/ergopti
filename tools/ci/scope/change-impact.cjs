@@ -57,6 +57,7 @@ const { narrowing } = require('./run-level.cjs');
 const { comparedWith, redsOfDev } = require('./branch-run.cjs');
 const PartPlan = require('./part-plan.cjs');
 const { APP_REL } = require('../../lib/paths.cjs');
+const { nearestMergeBase } = require('../../lib/host/merge-bases.cjs');
 const {
 	CODE_FILE,
 	RELATIVE_REQUIRE,
@@ -963,6 +964,7 @@ function treeClosures() {
  * @returns {object} classifyFile ports.
  */
 function repositoryPorts(files, base = null) {
+	if (base !== null) fetchOldFiles(base);
 	const docs = (file) => DOCS_PREFIXES.some((p) => file.startsWith(p)) || DOCS_ROOT_FILE.test(file);
 	const guarded = files.filter((file) =>
 		!file.startsWith(SHARED_TREE) && !file.startsWith(rel('tools') + '/') && file.includes('/')
@@ -988,6 +990,18 @@ function repositoryPorts(files, base = null) {
 		...(files.includes('package.json') && base !== null ? scriptPorts(base) : {}),
 		testCounts: base === null ? [] : files.filter((file) => testCountsAlone(file, base))
 	};
+}
+
+/**
+ * Brings the files of a base into a partial clone in one request. The plan reads the
+ * changed lines file by file, and CI fetches without old file contents: each read was a
+ * download of its own, 9,956 of them on 2026-12-30, for 27 minutes.
+ * @param {string} base
+ */
+function fetchOldFiles(base) {
+	const partial = git(['config', '--default', 'false', '--get', 'remote.origin.promisor']);
+	// Git asks at once for all that one command misses, and this one reads every file.
+	if (partial.trim() === 'true') git(['diff', '--numstat', '--no-renames', '-z', base, 'HEAD']);
 }
 
 /** Whether a site data file differs from a base by the number of tests alone. */
@@ -1051,11 +1065,11 @@ const BRANCH_NAME = /^(?!.*\.\.)[A-Za-z0-9][A-Za-z0-9._/-]*$/;
 /**
  * Where HEAD left a branch of the remote.
  * @param {string} branch
- * @returns {string} The commit both hold.
+ * @returns {string} The commit both hold, the closest when they left each other twice.
  */
 function forkPoint(branch) {
 	if (!BRANCH_NAME.test(branch)) throw new Error('Invalid base branch: ' + branch);
-	return git(['merge-base', 'refs/remotes/origin/' + branch, 'HEAD']).trim();
+	return nearestMergeBase(git, 'refs/remotes/origin/' + branch, 'HEAD');
 }
 
 // ==================================================

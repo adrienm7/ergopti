@@ -290,6 +290,7 @@
 		"edgeLighter": 0.12,
 		"edgeDarker": 0.18,
 		"edgeOffer": 0.35,
+		"grayOffer": 0.4,
 		"shadowOffer": 0.45,
 		"swellLight": 0.5,
 		"swellDark": 0.22,

@@ -363,6 +363,9 @@ public final class WordService {
 		letters.toLower(WordService.units(WordService.apart(word))).map(engine.knows) ?? false
 	}
 
+	/// How likely a word is without its sentence, 0 when it does not exist.
+	func likely(_ word: String) -> Int { letters.toLower(WordService.units(WordService.apart(word))).map(engine.likely) ?? 0 }
+
 	/// Whether two words differ by their accents alone.
 	func isSameButAccents(_ a: String, _ b: String) -> Bool {
 		guard let a = letters.toLower(WordService.units(a)), let b = letters.toLower(WordService.units(b)) else { return false }

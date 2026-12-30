@@ -18,9 +18,16 @@ enum Fixtures {
 		try String(contentsOf: resources.appendingPathComponent(path), encoding: .utf8)
 	}
 
-	static func layout(_ id: String) throws -> Layout {
-		try Layout(id: id, json: Data(contentsOf: resources.appendingPathComponent("layouts/\(id).json")))
+	/// - Parameter braille: The code of the board of braille.
+	static func layout(_ id: String, braille: String = "fr") throws -> Layout {
+		try Layout(id: id, json: Data(contentsOf: resources.appendingPathComponent("layouts/\(id).json"))).braille(braille, file: brailleFile)
 	}
+
+	private static func brailleFile(_ name: String) throws -> Data {
+		try Data(contentsOf: resources.appendingPathComponent("braille/\(name).json"))
+	}
+
+	static func braille(_ id: String) throws -> BrailleCode { try BrailleCode(id, file: brailleFile) }
 
 	static func hotstrings(_ families: [String]) throws -> Hotstrings {
 		let hotstrings = Hotstrings()
@@ -37,7 +44,7 @@ enum Fixtures {
 		var settings = try Settings(SettingsCatalog(json: Data(text("settings.json").utf8)))
 		change(&settings)
 		let typist = Typist(
-			layout: try layout(settings.layout), hotstrings: try hotstrings(["french_magickey"]), spaces: try spaces(),
+			layout: try layout(settings.layout, braille: settings.text("brailleCode")), hotstrings: try hotstrings(["french_magickey"]), spaces: try spaces(),
 			words: words, target: field)
 		let boards = try JSONDecoder().decode([String: [String]].self, from: Data(text("boards.json").utf8))
 		return KeyboardModel(

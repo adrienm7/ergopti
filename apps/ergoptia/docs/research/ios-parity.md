@@ -37,17 +37,17 @@ tells the features and that file the settings.
 
 ## Size and place
 
-| Android                                                 | iOS     | How, or why not                                                                                               |
-| ------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------- |
-| Height, width, position, margins, gaps, size of letters | has     | a value for each way of showing it: narrow, two hands, whole; an iPad or a phone on its side may have its own |
-| The same apart on a screen on its side                  | has     | each follows the upright one until it is changed                                                              |
-| One hand, at the left or at the right                   | has     | the strip beside the keys has its own touches; the `stand` key opens and closes it                            |
-| Floating keyboard                                       | Apple's | pinch the keyboard of an iPad; ours then gets a narrow width. None on an iPhone                               |
-| Keyboard cut in two, its gap                            | has     |                                                                                                               |
-| Margins of the keys between the hands                   | missing |                                                                                                               |
-| Bar under the letters, height of the bar                | has     |                                                                                                               |
-| No bar at all, name of the layout in it                 | has     | a page over the keys keeps the bar, which leads back to the letters                                           |
-| Choosing the buttons of the bar                         | missing |                                                                                                               |
+| Android                                                 | iOS     | How, or why not                                                                                                                               |
+| ------------------------------------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Height, width, position, margins, gaps, size of letters | has     | a value for each way of showing it: narrow, two hands, whole; a phone on its side, an iPad or the inner screen of a foldable may have its own |
+| The same apart on a screen on its side                  | has     | each follows the upright one until it is changed                                                                                              |
+| One hand, at the left or at the right                   | has     | the strip beside the keys has its own touches; the `stand` key opens and closes it                                                            |
+| Floating keyboard                                       | Apple's | pinch the keyboard of an iPad; ours then gets a narrow width. None on an iPhone                                                               |
+| Keyboard cut in two, its gap                            | has     |                                                                                                                                               |
+| Margins of the keys between the hands                   | missing |                                                                                                                                               |
+| Bar under the letters, height of the bar                | has     |                                                                                                                                               |
+| No bar at all, name of the layout in it                 | has     | a page over the keys keeps the bar, which leads back to the letters                                                                           |
+| Choosing the buttons of the bar                         | missing |                                                                                                                                               |
 
 ## Look
 
@@ -82,6 +82,7 @@ tells the features and that file the settings.
 | Result of a sum                                          | has        |                                                                                                                                                        |
 | Words drawn with a finger                                | has        |                                                                                                                                                        |
 | Learned words, the next word, `★` or Space to take one   | has        | the application shows them with full access only, and the keyboard does what is asked there when it opens; a long press on an offer forgets it without |
+| The end of a learned word in gray in the text            | impossible | the bar shows it, with the key that writes it: a keyboard draws only in its own view, « near the insertion point » nothing ([Apple][guide])            |
 | Typing statistics: keys, speed, errors, time             | has        | numbers alone, off at first; the application shows them with full access only                                                                          |
 | Names of the contacts                                    | has        | given by iOS without access to the contacts                                                                                                            |
 | Names of the applications, settings for one application  | impossible | iOS tells a keyboard neither ([Apple][controller])                                                                                                     |
