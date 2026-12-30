@@ -105,3 +105,13 @@ enum HeldDescriptor {
 		Darwin.close(other)
 	}
 }
+
+enum HeldSocket {
+	/// The sockets this process has open.
+	static func all() -> Set<Int32> {
+		Set((0..<min(getdtablesize(), 4096)).filter { number in
+			var held = stat()
+			return fstat(number, &held) == 0 && held.st_mode & S_IFMT == S_IFSOCK
+		})
+	}
+}
