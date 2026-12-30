@@ -209,6 +209,21 @@ _FPR_CallbackInitialises() {
 }
 Test("folder picker: the dialog is claimed and titled once (folder-picker-receipts)", _FPR_CallbackInitialises)
 
+_FPR_CallbackBeforeTheDialog() {
+	Port := _FPR_Port()
+	Answers := []
+	; A foreign receipt: an open invocation would refuse it and fail the choice.
+	MakeEarly(This, Function) {
+		Answers.Push(Function.Call(77, 1, 0, 0))
+		return 303
+	}
+	Port.DefineProp("MakeCallback", { Call: MakeEarly })
+	AssertEqual("C:\picked", _Ui_FolderSelect("", 0, "Body", "Caption", 0, Port), "the choice still succeeds")
+	AssertEqual("0", ArrayJoin(Answers, ","), "the early message was sent and got no answer")
+	AssertEqual("com+|browse|path 202|free 202|callback- 303|com-", Port.Text(), "and claimed no window")
+}
+Test("folder picker: a message before the dialog opens is ignored (folder-picker-receipts)", _FPR_CallbackBeforeTheDialog)
+
 ; One refusal of the callback: the state changes Prepare makes, the message sent,
 ; the failure kept and what the boundary was asked.
 _FPR_CallbackRefusal(Prepare, Message, Expected, Events) {
