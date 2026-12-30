@@ -4632,6 +4632,140 @@
 			"reason": "the first piece is joined to nothing either way: a name without a value counts as an empty text there (tried: the same labels)"
 		},
 		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x10, true,  ; VK_SHIFT",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is only asked whether it has a key, with Has: the value beside Shift is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x11, true,  ; VK_CONTROL",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is only asked whether it has a key, with Has: the value beside Ctrl is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x12, true,  ; VK_MENU (Alt)",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is only asked whether it has a key, with Has: the value beside Alt is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA0, true, 0xA1, true,  ; VK_L/RSHIFT",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside left Shift is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA0, true, 0xA1, true,  ; VK_L/RSHIFT",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside right Shift is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA2, true, 0xA3, true,  ; VK_L/RCONTROL",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside left Ctrl is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA2, true, 0xA3, true,  ; VK_L/RCONTROL",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside right Ctrl is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA4, true, 0xA5, true,  ; VK_L/RMENU",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside left Alt is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0xA4, true, 0xA5, true,  ; VK_L/RMENU",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside right Alt is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x5B, true, 0x5C, true,  ; VK_L/RWIN",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 1,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside left Win is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x5B, true, 0x5C, true,  ; VK_L/RWIN",
+			"original": "true",
+			"replacement": "false",
+			"occurrence": 2,
+			"reason": "the table is only asked whether it has a key, with Has: the value beside right Win is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x14, true,              ; VK_CAPITAL",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is only asked whether it has a key, with Has: the value beside Caps Lock is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "0x90, true               ; VK_NUMLOCK",
+			"original": "true",
+			"replacement": "false",
+			"reason": "the table is only asked whether it has a key, with Has: the value beside Num Lock is never read"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "KLWatch.idle_close := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every reader asks IsObject or compares with the owner of a close, which is a Map: neither value is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "_KL_Watchers_EndIdle(EndTick := unset, AppendFn := 0, PublishGuard := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_KL_Watchers_EndIdle only hands it to _KL_Watchers_Log, which asks HasMethod(AppendFn, \"Call\"): neither number can be called"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "_KL_Watchers_CloseSession(SessionEndTick := unset, IdleEndTick := unset, AppendFn := 0, PublishGuard := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "_KL_Watchers_CloseSession and _KL_Watchers_Log only ask HasMethod(AppendFn, \"Call\"): neither number can be called"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "KLWatch.session_close := false",
+			"original": "false",
+			"replacement": "true",
+			"reason": "every reader asks IsObject or \"is Map\", or compares with the owner of a close, which is a Map: neither value is one"
+		},
+		{
+			"file": "{metrics}/src/windows/engine/system/watchers.ahk",
+			"source": "KL_Watchers_OnKeystroke(AppendFn := 0, Now := unset, GuardFn := unset) {",
+			"original": "0",
+			"replacement": "1",
+			"reason": "it is only asked HasMethod(AppendFn, \"Call\"), here and where it is handed on: neither number can be called"
+		},
+		{
 			"file": "{metrics}/src/windows/engine/context_owner.ahk",
 			"source": "if IsSet(KL_Roi_DiscardWord)",
 			"original": "IsSet(KL_Roi_DiscardWord)",
