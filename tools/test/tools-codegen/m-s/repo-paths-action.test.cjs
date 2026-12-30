@@ -21,7 +21,7 @@ const YAML = require('yaml');
 const repoPaths = require('#paths');
 const products = require('#products');
 const pipeline = require(repoPaths.abs('tools.test', 'ci-pipeline.cjs'));
-const { environmentLines, expandEnvironment } = require(
+const { asRun, environmentLines, expandEnvironment } = require(
 	repoPaths.abs('tools.ci', 'runner/paths-env.cjs')
 );
 
@@ -61,6 +61,64 @@ test('a workflow text is read with the paths its steps get', () => {
 		`run: node ${repoPaths.rel('tools.test')}/x.cjs \${{ env.OTHER }} "$P_TOOLS"`
 	);
 	assert.throws(() => expandEnvironment('${{ env.P_GONE }}'), /P_GONE names no path id/);
+});
+
+test('a job is shown as its commands run, without the step that gives the paths', () => {
+	const given = `- name: Read the repository paths\n        uses: ./${repoPaths.rel('github', 'actions/repo-paths')}\n`;
+	const job = (paths, folder) =>
+		`    steps:\n      - uses: actions/checkout@v4\n\n      ${paths}- run: node ${folder}/x.cjs\n`;
+	assert.equal(
+		asRun(job(`${given}\n      `, '${{ env.P_TOOLS }}')),
+		job('', repoPaths.rel('tools'))
+	);
+	const renamed = job(given.replace('Read the', 'Read other'), 'x');
+	assert.equal(asRun(renamed), renamed, 'another step is shown');
+});
+
+const PATHS_CALL = `./${repoPaths.rel('github', 'actions/repo-paths')}`;
+const READS_NAME = /\benv\.(?:P|PRODUCT)_[A-Z0-9_]+/;
+
+/** What is wrong with the names one workflow or action reads from its environment. */
+function misreadNames(text) {
+	const document = YAML.parse(text);
+	const wrong = [];
+	const lists = document.jobs
+		? Object.entries(document.jobs).map(([id, job]) => [id, job.steps ?? [], { ...job, steps: 0 }])
+		: [['runs', document.runs.steps ?? [], {}]];
+	if (READS_NAME.test(JSON.stringify({ ...document, jobs: 0, runs: 0 })))
+		wrong.push('a name is read above the jobs');
+	for (const [id, steps, rest] of lists) {
+		if (READS_NAME.test(JSON.stringify(rest))) wrong.push(`${id}: a name is read outside a step`);
+		const given = steps.findIndex((step) => step.uses === PATHS_CALL);
+		const read = steps.findIndex((step) => READS_NAME.test(JSON.stringify(step)));
+		if (read !== -1 && (given === -1 || given > read))
+			wrong.push(`${id}: step ${read + 1} reads a name no earlier step gives`);
+		if (given !== -1 && steps[given].if !== undefined)
+			wrong.push(`${id}: the paths step has a condition`);
+	}
+	return wrong;
+}
+
+test('every job that reads a path or a product name was given them first', () => {
+	const job = (...steps) => YAML.stringify({ jobs: { a: { steps } } });
+	const run = { run: 'node ${{ env.P_TOOLS }}/x.cjs' };
+	assert.deepEqual(misreadNames(job({ uses: PATHS_CALL }, run)), []);
+	assert.match(misreadNames(job(run, { uses: PATHS_CALL }))[0], /a: step 1 reads a name/);
+	assert.match(misreadNames(job(run))[0], /a: step 1 reads a name/);
+	assert.match(misreadNames(job({ uses: PATHS_CALL, if: 'x' }, run))[0], /has a condition/);
+	assert.match(
+		misreadNames(YAML.stringify({ env: { A: '${{ env.P_TOOLS }}' }, jobs: {} }))[0],
+		/above the jobs/
+	);
+	const folders = [repoPaths.abs('github.workflows'), repoPaths.abs('github', 'actions')];
+	const files = folders.flatMap((folder) =>
+		fs
+			.readdirSync(folder, { recursive: true })
+			.filter((name) => /\.ya?ml$/.test(name))
+			.map((name) => path.join(folder, name))
+	);
+	assert.ok(files.length > 10, 'the workflows are found');
+	for (const file of files) assert.deepEqual(misreadNames(fs.readFileSync(file, 'utf8')), [], file);
 });
 
 /** Opens a checkout of one entry and one box, whose job runs the given steps. */

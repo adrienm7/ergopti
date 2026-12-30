@@ -13,7 +13,7 @@
 
 'use strict';
 
-const { ids } = require('../../lib/repo-paths.cjs');
+const { ids, rel } = require('../../lib/repo-paths.cjs');
 const products = require('../../lib/product/products.cjs');
 const { upperName } = require('../../lib/path-literals/names.cjs');
 
@@ -47,6 +47,21 @@ function expandEnvironment(text, paths = ids) {
 	});
 }
 
+// The one step that gives a job its paths, as the codemod writes it.
+const PATHS_STEP = new RegExp(
+	`^( *)- name: Read the repository paths\\n\\1  uses: \\./${rel('github', 'actions/repo-paths')}\\n(?: *\\n)?`,
+	'gm'
+);
+
+/**
+ * A workflow or an action as its commands run: its paths read, and without the
+ * step that gives them. What a job does is the same whether it spells a folder
+ * or names it, so a contract on its steps compares this text.
+ * @param {string} text The YAML of a workflow or an action.
+ * @returns {string}
+ */
+const asRun = (text) => expandEnvironment(text.replace(PATHS_STEP, ''));
+
 if (require.main === module) process.stdout.write(environmentLines(ids, products.manifest));
 
-module.exports = { environmentLines, expandEnvironment };
+module.exports = { asRun, environmentLines, expandEnvironment };

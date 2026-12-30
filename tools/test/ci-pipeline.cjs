@@ -45,7 +45,8 @@
  *    The call step itself is kept, and actions() lists every inlined file. A
  *    missing action, one with neither steps nor a program, or a nested
  *    composite action throws. An action that is one program stays one step.
- * 8. A path a step reads from its environment is shown as the folder it names.
+ * 8. A path a step reads from its environment is shown as the folder it names,
+ *    and the step that gives the paths is left out: a job shows what it does.
  * ==============================================================================
  */
 
@@ -53,7 +54,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { expandEnvironment } = require('../ci/runner/paths-env.cjs');
+const { asRun } = require('../ci/runner/paths-env.cjs');
 const { deepFreeze, memoizeBySource } = require('../lib/drivers/script-source.cjs');
 const { WORKFLOWS: CALLED_BESIDE } = require('./lib/ci-beside-jobs.cjs');
 const { inlineActions } = require('./lib/ci-local-actions.cjs');
@@ -424,7 +425,7 @@ function open(root) {
 			if (!fs.existsSync(abs)) fail(`${rel} (run from ${caller}) does not exist`);
 			const text = fs.readFileSync(abs, 'utf8');
 			if (text.trim() === '') fail(`${rel} (run from ${caller}) is empty`);
-			actionFiles.set(rel, expandEnvironment(text));
+			actionFiles.set(rel, asRun(text));
 		}
 		return actionFiles.get(rel);
 	};
@@ -436,7 +437,7 @@ function open(root) {
 		const text = fs.readFileSync(abs, 'utf8');
 		if (text.trim() === '') fail(`${rel} (called from ${caller}) is empty`);
 		if (!/^jobs:\s*$/m.test(text)) fail(`${rel} has no top-level jobs: block`);
-		return expandEnvironment(text);
+		return asRun(text);
 	};
 
 	/** Loads ci.yml and every workflow it calls, depth first, in call order. */
