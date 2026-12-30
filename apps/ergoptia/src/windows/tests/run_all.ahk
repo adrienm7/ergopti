@@ -2788,6 +2788,7 @@ _LogBootProgress("keystats modules + tests included")
 #Include unit/core/text/toml/edges/test_saved_rows.ahk
 #Include unit/core/text/toml/edges/test_kept_source_edges.ahk
 #Include unit/core/text/edges/test_json_member_runs.ahk
+#Include unit/core/text/test_shared_core_sums.ahk
 #Include unit/core/fs/edges/test_write_receipt_size.ahk
 #Include unit/core/fs/edges/test_app_folder_places.ahk
 #Include unit/core/fs/edges/test_kept_stage_times.ahk

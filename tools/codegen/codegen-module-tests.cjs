@@ -33,6 +33,11 @@ const ALONE = {
 		'unit/ai/nav_event_owner/terminal/terminal_registration_fixtures.ahk'
 };
 
+/** The source of a package no driver mounts, by the file through which a test loads it. */
+const UNMOUNTED = {
+	'shared_core_adapter.ahk': rel('packages', 'core/ergopti-core/src/windows/index.ahk')
+};
+
 const isTest = ({ name }) => /\/test_[^/]+$/.test(name);
 
 /**
@@ -65,6 +70,21 @@ function moduleTests() {
  */
 function renderAlone(output, name) {
 	const { file } = moduleTests().find((test) => test.name === name);
+	return renderLoader(output, file, [
+		'; MODULE: One Test A Module Keeps (Windows)',
+		'; DESCRIPTION:',
+		'; Loads one test kept beside its module, for a script that runs it on its own.'
+	]);
+}
+
+/**
+ * The text of the file that loads a source of a package.
+ * @param {string} output The generated file.
+ * @param {string} file The source.
+ * @param {string[]} header What the file says of itself.
+ * @returns {string} AutoHotkey source with its byte order mark.
+ */
+function renderLoader(output, file, header) {
 	return [
 		`\uFEFF; tests/support/${path.posix.basename(output)}`,
 		'; AUTO-GENERATED from the tests/windows/unit folders of the modules. DO NOT EDIT BY HAND.',
@@ -72,9 +92,7 @@ function renderAlone(output, name) {
 		'#Requires AutoHotkey v2.0',
 		'',
 		'; ==============================================================================',
-		'; MODULE: One Test A Module Keeps (Windows)',
-		'; DESCRIPTION:',
-		'; Loads one test kept beside its module, for a script that runs it on its own.',
+		...header,
 		'; ==============================================================================',
 		'',
 		`#Include %A_LineFile%\\..\\${path.posix.relative(path.posix.dirname(output), file).replaceAll('/', '\\')}`,
@@ -125,6 +143,15 @@ if (require.main === module) {
 	for (const [name, test] of Object.entries(ALONE)) {
 		const output = `${TESTS}/support/${name}`;
 		writeOrCheck({ output, script: SCRIPT, render: () => renderAlone(output, test) });
+	}
+	const header = [
+		'; MODULE: A Source No Driver Mounts (Windows)',
+		'; DESCRIPTION:',
+		'; Loads the source of a package for its tests, before any driver includes it.'
+	];
+	for (const [name, file] of Object.entries(UNMOUNTED)) {
+		const output = `${TESTS}/support/${name}`;
+		writeOrCheck({ output, script: SCRIPT, render: () => renderLoader(output, file, header) });
 	}
 }
 

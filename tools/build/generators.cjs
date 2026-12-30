@@ -79,6 +79,7 @@ const GENERATORS = [
 			'{ergoptia.windows}/tests/support/module_tests.ahk',
 			'{ergoptia.windows}/tests/support/key_combinations_test.ahk',
 			'{ergoptia.windows}/tests/support/process_lease_test.ahk',
+			'{ergoptia.windows}/tests/support/shared_core_adapter.ahk',
 			'{ergoptia.windows}/tests/support/terminal_registration_fixtures.ahk'
 		]
 	},

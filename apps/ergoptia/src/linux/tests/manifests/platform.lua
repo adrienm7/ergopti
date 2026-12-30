@@ -211,6 +211,7 @@ return {
 	"tests.unit.apps.test_bundled_apps_launcher",
 	"tests.unit.apps.test_cloner_core",
 	"tests.unit.apps.test_encryptor_core",
+	"tests.unit.core.text.test_shared_core_sums",
 	"tests.unit.dictionary.test_dictionary_contract",
 	"tests.unit.dictionary.test_learned_contract",
 	"tests.unit.dictionary.test_dictionary_layer",
