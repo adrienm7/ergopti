@@ -191,7 +191,8 @@ test('the page functions do the same in the realm of the tests', async () => {
 	webkit.installFakeHost({ family: 'webkit', bridge: 'editor', locale: 'fr' });
 	webkit.window.webkit.messageHandlers.editor.postMessage({ a: 1 });
 	webkit.window.webkit.messageHandlers.editor.postMessage('{"a":2}');
-	assert.deepEqual(webkit.window.__hostMessages, [{ a: 1 }, { a: 2 }]);
+	webkit.window.webkit.messageHandlers.editor.postMessage([3]);
+	assert.deepEqual(webkit.window.__hostMessages, [{ a: 1 }, { a: 2 }, [3]]);
 	assert.deepEqual([webkit.timers, 'chrome' in webkit.window], [[], false]);
 	const windows = here();
 	windows.installFakeHost({

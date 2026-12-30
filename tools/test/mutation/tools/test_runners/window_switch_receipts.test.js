@@ -241,6 +241,16 @@ test('a receipt of 4096 bytes is read, one more byte ends its supervisor', async
 	assert.equal((await receipts((given) => wholeOf(given, 4096))).status, 0);
 	const { status, started } = await receipts((given) => wholeOf(given, 4097));
 	assert.deepEqual([status, started[0].child.kills], [1, ['SIGTERM']]);
+	const chatty = await receipts(
+		(given) => {
+			const { end } = given;
+			wholeOf({ ...given, end: () => {} }, 4096);
+			given.say(' ');
+			end(0);
+		},
+		{ fixtures: [{ args: [], timeout: 1 }] }
+	);
+	assert.equal(chatty.status, 1, 'one that talks on after its end is not believed');
 });
 
 test('a supervisor whose receipt is broken is asked to end', async () => {

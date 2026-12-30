@@ -202,6 +202,19 @@ test('past the likeliest cases, mutants are asked together, then each alone', as
 	]);
 });
 
+test('a chunk of one case is asked too, and longer changes stay at their place', async () => {
+	const ids = Array.from({ length: 7 }, (_, at) => `t::${at}`);
+	const mutants = [mutant(5, 'abc'), mutant(20, 'de')];
+	const both = `${TEXT.slice(0, 5)}abc${TEXT.slice(6, 20)}de${TEXT.slice(21)}`;
+	const world = await judged(mutants, ids, {
+		reds: (text, id) => text.includes('de') && id === 't::6',
+		first: 1
+	});
+	assert.deepEqual(world.verdicts, [{ state: 'survived' }, { state: 'killed', by: 't::6' }]);
+	assert.ok(surveys(world).every(([, , text]) => text === both));
+	assert.ok(!surveys(world).some(([, list]) => list.length === 0), 'no empty chunk is asked');
+});
+
 test('mutants that touch each other are never asked together', async () => {
 	const ids = ['t::a', 't::b'];
 	const wide = { ...mutant(5), end: 8, original: TEXT.slice(5, 8) };
@@ -250,6 +263,20 @@ test('a group that turns too many cases red is halved', async () => {
 		first: 1
 	});
 	assert.equal(few.logged[1], 'group of 3: 30 of 40 cases red');
+	const past = (text, id) => text[2] === 'a' && Number(id.slice(3)) >= 9;
+	const over = await judged(mutants, ids, { reds: past, first: 1 });
+	assert.equal(over.logged[1], 'group of 2: 0 of 40 cases red', 'thirty-one are too many');
+	const pair = await judged(mutants.slice(1), ids, { reds, first: 1 });
+	assert.deepEqual(pair.logged.slice(1), [
+		'group of 1: 35 of 40 cases red',
+		'group of 1: 0 of 40 cases red'
+	]);
+	const last = (text, id) => {
+		const at = Number(id.slice(3));
+		return text[2] === 'a' && ((at >= 5 && at < 35) || at === 39);
+	};
+	const late = await judged(mutants, ids, { reds: last, first: 1 });
+	assert.equal(late.logged[1], 'group of 2: 0 of 40 cases red', 'the rest is still asked at 30');
 	const many = Array.from({ length: 300 }, (_, at) => `t::${at}`);
 	const share = await judged(mutants, many, {
 		reds: (text, id) => text[2] === 'a' && Number(id.slice(3)) >= 264,

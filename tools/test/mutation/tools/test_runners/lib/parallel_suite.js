@@ -49,6 +49,8 @@ chosen.forEach((one, index) => {
 	const at = index + 1;
 	say('RUNNING ' + at + '/' + chosen.length + ' - ' + one.name);
 	const does = one.does ?? 'pass';
+	// Long enough for a process started beside this one to say so.
+	if (one.lasts) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, one.lasts);
 	if (does === 'die' || (does === 'die once' && !fs.existsSync(env.PARALLEL_SUITE + '.died'))) {
 		fs.writeFileSync(env.PARALLEL_SUITE + '.died', '');
 		process.exit(7);

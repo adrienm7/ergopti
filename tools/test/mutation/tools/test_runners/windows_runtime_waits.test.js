@@ -86,7 +86,10 @@ test('a loopback without a free port is an error', async () => {
 	const net = {
 		createServer() {
 			const server = new EventEmitter();
-			server.listen = () => server.emit('error', new Error('EMFILE'));
+			server.listen = () => {
+				assert.equal(server.listenerCount('error'), 1, 'an error of the host is heard');
+				server.emit('error', new Error('EMFILE'));
+			};
 			return server;
 		}
 	};

@@ -238,6 +238,13 @@ test('each of these commands ends with the status of its child', () => {
 		assert.equal(command(tool('test', name), { platform, answers: [{ status: 6 }] }).code, 6, name);
 });
 
+test('these commands run nothing when they are only read', () => {
+	for (const name of ['run-linux-xkb-source.cjs', 'run-macos-swift-launcher.cjs']) {
+		const read = load(tool('test', name), { fakes: { fs: {}, child_process: {} } });
+		assert.equal(read.process.exitCode, undefined, name);
+	}
+});
+
 test('the Swift launcher is linted, built as released, then tested', () => {
 	const launcher = repoPaths.abs('ergoptia.macos', 'launcher');
 	const PLIST = fs.readdirSync(launcher).find((name) => name.endsWith('.remap-guardian.plist'));

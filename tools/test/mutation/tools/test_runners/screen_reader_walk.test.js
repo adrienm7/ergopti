@@ -144,10 +144,10 @@ test('a text a shown region receives is owed, and one said is no problem', async
 		dom.change([status, { textContent: ' Two  results\n' }]);
 	};
 	const prepare = (dom) => ({ status: dom.region('s', { role: 'status', text: '' }) });
-	const said = await live(steps, { prepare, says: ['Two', 'results'] });
+	const said = await live(steps, { prepare, says: ['before', 'Two', 'results'] });
 	assert.deepEqual(
 		[said.texts, said.said, said.problems],
-		[['Two results'], ['Two', 'results'], []]
+		[['Two results'], ['before', 'Two', 'results'], []]
 	);
 	assert.equal(said.dom.observers.size, 0, 'the watch ends with the state');
 	const selector =

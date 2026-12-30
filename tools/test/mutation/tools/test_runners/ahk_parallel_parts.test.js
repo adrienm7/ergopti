@@ -40,7 +40,7 @@ function parts({
 		process: fakeProcess({ env: { KEPT: '1', ...env } }),
 		globals,
 		extra:
-			'\nmodule.exports = { ...module.exports, settleProcess, dumpPlan, runProcess, minutes, headCommit, ahkExecutable, workerTempDir };',
+			'\nmodule.exports = { ...module.exports, settleProcess, dumpPlan, runProcess, minutes, verdictOf, headCommit, ahkExecutable, workerTempDir };',
 		fakes: {
 			fs,
 			child_process: { spawnSync, execFile, spawn },
@@ -250,6 +250,46 @@ test('a ledger is told slowest first, by test then by file', () => {
 		/, 3\.5 CPU-minutes/,
 		'a minute is sixty seconds'
 	);
+});
+
+test('a file is as slow as all its tests, and a minute is rounded once', () => {
+	const entries = { p: { ms: 4000 }, q: { ms: 3000 }, r: { ms: 3000 } };
+	const plan = { p: 'one.ahk', q: 'many.ahk', r: 'many.ahk' };
+	assert.deepEqual(parallel.formatReport({ entries, plan }, 3).split('\n').slice(-2), [
+		'     6.0  many.ahk',
+		'     4.0  one.ahk'
+	]);
+	assert.match(parallel.formatReport({ entries: { a: { ms: 134999 } } }, 1), /, 2\.2 CPU/);
+});
+
+test('a planned test without a result is red, and is counted apart', () => {
+	const { verdictOf } = parts();
+	const ok = { status: 'ok', detail: '' };
+	const red = { status: 'not ok', detail: '— why' };
+	const missing = (count) => `${count} planned test(s) have no result.`;
+	assert.deepEqual(
+		verdictOf(['a', 'b', 'c'], { a: ok, b: { ...ok, status: 'skip' }, c: ok, z: red }),
+		{
+			reds: [],
+			green: '3/3 green.',
+			code: 0
+		}
+	);
+	assert.deepEqual(verdictOf(['a', 'b', 'c', 'd'], { a: ok, b: red }), {
+		reds: ['not ok - b — why', missing(2)],
+		green: '1/4 green.',
+		code: 1
+	});
+	assert.deepEqual(verdictOf(['a', 'b'], { a: ok }), {
+		reds: [missing(1)],
+		green: '1/2 green.',
+		code: 1
+	});
+	assert.deepEqual(verdictOf(['a'], { a: red }), {
+		reds: ['not ok - a — why'],
+		green: '0/1 green.',
+		code: 1
+	});
 });
 
 test('a phase is told in minutes', () => {

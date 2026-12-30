@@ -89,6 +89,9 @@ export function tinyPage(dom, { snapshot = '', marked = '- button "Save"', frame
 	const locator = (name) => ({
 		ariaSnapshot: async (options) => {
 			asked.push([name, options]);
+			// Playwright refuses a name two elements answer to.
+			const answers = name === 'body' ? 1 : dom.document.querySelectorAll(name).length;
+			if (answers > 1) throw new Error(`${name} names ${answers} elements`);
 			return name === 'body' ? snapshot : marked;
 		},
 		evaluate: async (job) => dom.document.querySelectorAll(name).map(job),

@@ -291,6 +291,8 @@ test('the blocks no test runs follow the lines of the file', () => {
 		reasons.blocksOf({ unrunLines, unrunFunctions }, text);
 	assert.deepEqual(blocks([1, 3], [], 'x)y\nb()\nc()'), [[1], [3]]);
 	assert.deepEqual(blocks([1, 5], [], 'a()\n\n-- why\nend\nc()'), [[1, 5]]);
+	const commented = 'a()\n--[[ x ]] b()\nc()';
+	assert.deepEqual(blocks([1, 2, 3], [], commented), [[1, 2, 3]], 'code after a comment');
 	assert.deepEqual(blocks([10, 9], [2, 0], 'a()\n'.repeat(10)), [[2], [9, 10]]);
 	const read = (file) => (assert.equal(file, 'a.lua'), 'a()\n');
 	const none = { unrunLines: [], unrunFunctions: [] };
@@ -298,8 +300,9 @@ test('the blocks no test runs follow the lines of the file', () => {
 	assert.deepEqual(reasons.explain(judged, {}, read).open, [{ file: 'a.lua', block: [1] }]);
 });
 
-test('the command and its parts do nothing when they are only read', () => {
+test('the command and its parts do nothing when they are only read', async () => {
 	const read = load(lua('run.cjs'), { fakes: { fs: {}, './record.cjs': {} } });
+	await new Promise((resolve) => setImmediate(resolve));
 	assert.equal(read.process.exitCode, undefined);
 	assert.deepEqual(read.console.lines, []);
 });

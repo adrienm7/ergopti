@@ -202,12 +202,17 @@ function canvas({
 	python = () => ({}),
 	lua = () => ({}),
 	env = {},
-	runtime = () => 'luajit'
+	runtime = () => 'luajit',
+	paths = path
 } = {}) {
 	const calls = [];
 	const said = { log: [], error: [] };
 	const { run } = load(CANVAS, {
-		fakes: { child_process: {}, './run-linux-lua.cjs': { findRuntime: runtime } }
+		fakes: {
+			child_process: {},
+			path: paths,
+			'./run-linux-lua.cjs': { findRuntime: runtime }
+		}
 	}).exports;
 	const code = run({
 		env,
@@ -253,12 +258,18 @@ test('every control of the macOS observers runs, in both orders', () => {
 	assert.equal(log.length, 6 * 2 + 4);
 	assert.equal(log.at(-1), observed().stdout);
 	assert.equal(canvas().calls[0][0], 'python3');
+	const windows = canvas({ paths: path.win32 }).calls.at(-1)[1][0];
+	assert.ok(windows.endsWith(`/${tool('diagnostics', ORDERS.at(-1)[0])}`), windows);
+	assert.ok(!windows.includes('\\'));
 	const loud = canvas({ python: () => ({ stdout: 'out' }) });
 	assert.deepEqual(loud.log.slice(0, 2), ['out', unittest(54).stderr]);
 	const split = canvas({
 		python: (pattern) => ({ stdout: unittest(CONTROLS[pattern]).stderr, stderr: '' })
 	});
 	assert.equal(split.code, 0, 'the count is read from either stream');
+	assert.ok(![...loud.log, ...split.log, ...log].includes(''), 'nothing said is not told');
+	const mum = canvas({ lua: () => ({ status: 1, stdout: '' }) });
+	assert.ok(!mum.log.includes(''));
 });
 
 for (const [pattern, minimum] of Object.entries(CONTROLS))

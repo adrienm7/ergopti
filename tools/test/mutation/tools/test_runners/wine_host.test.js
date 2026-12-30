@@ -257,6 +257,12 @@ test('a display that never answers is ended', (t) => {
 	assert.throws(() => wine.startDisplay(), /Xvfb did not start/);
 	assert.deepEqual(killed, [0]);
 	assert.equal(now, 100000, 'a minute is given, and not left before it is past');
+	const clock = [0, 60001];
+	t.mock.method(Date, 'now', () => clock.shift() ?? 1e6);
+	assert.throws(() => host(t, { commands: { Xvfb: () => {} } }).wine.startDisplay());
+	assert.deepEqual(clock, []);
+	assert.equal(Date.now(), 1e6);
+	assert.equal(Date.now.mock.callCount(), 3, 'one millisecond past the minute is past');
 });
 
 test('a session opens its desktops, each with its own copy and display', (t) => {

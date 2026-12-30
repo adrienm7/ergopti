@@ -268,7 +268,7 @@ test('a run without a report writes none', async (t) => {
 });
 
 test('the budget is in seconds, from the start, and the time taken is told', async (t) => {
-	let now = 0;
+	let now = 5e6;
 	t.mock.method(Date, 'now', () => now);
 	const tests = [one('unit/b.ahk', 'x')];
 	// The load of the runner takes the whole budget, then one millisecond more.
@@ -279,7 +279,7 @@ test('the budget is in seconds, from the start, and the time taken is told', asy
 	const whole = await command(t, ['--all', '--budget=3000'], { tests, validate: late(3e6) });
 	assert.deepEqual([whole.report.tests.length, whole.report.notRun.length], [1, 0]);
 	assert.equal(whole.printed[0][3], 3000);
-	now = 0;
+	now = 5e6;
 	const over = await command(t, ['--all', '--budget=3000'], { tests, validate: late(3e6 + 1) });
 	assert.deepEqual([over.code, over.report.tests.length, over.report.notRun.length], [0, 0, 6]);
 });

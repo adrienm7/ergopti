@@ -49,7 +49,7 @@ test('a target a report says nothing of leaves the baseline', () => {
 });
 
 test('the texts said in several phrases are one announcement', async () => {
-	const reader = hearing({ live: () => ['Autocorrection', 'ça', 'va'] });
+	const reader = hearing({ live: () => ['before', 'Autocorrection', 'ça', 'va'] });
 	const { EventEmitter } = await import('node:events');
 	const world = walk({
 		reader,
@@ -60,7 +60,9 @@ test('the texts said in several phrases are one announcement', async () => {
 		}
 	});
 	assert.deepEqual(await world.nativeLiveRegion(reader, 'ahk.exe'), []);
-	const split = hearing({ live: () => CALIBRATION.flatMap((text) => text.split(' ')) });
+	const split = hearing({
+		live: () => CALIBRATION.flatMap((text) => ['before', ...text.split(' ')])
+	});
 	const calibrated = walk({ reader: split, pageOf: page() });
 	const answer = await calibrated.liveCalibration(split, calibrated.browser, 'http://o');
 	assert.equal(answer.measurable, true);
@@ -202,7 +204,7 @@ test('the script walks what its command line asks, and fails with it', async () 
 	const turns = async () => {
 		for (let count = 0; count < 5; count++) await new Promise((resolve) => setImmediate(resolve));
 	};
-	const argv = ['node', 'run.cjs', '--reader=dry', '--other'];
+	const argv = ['node', 'run.cjs', '--other', '--reader=dry'];
 	const read = walk({ process: { argv } });
 	await turns();
 	assert.deepEqual(read.console.err, [], 'reading it runs nothing');

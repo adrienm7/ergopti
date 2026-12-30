@@ -85,7 +85,7 @@ test('a fixture inherits what the fixtures it names use, through any chain', (t)
 		'fixtures/first.ahk': '; runs second\nSendText("a")',
 		'fixtures/second.ahk': '; runs third',
 		'fixtures/third.ahk': 'SendInput("é")',
-		'fixtures/calm.ahk': 'x := 1',
+		'fixtures/calm.ahk': 'x := 1 ; SendInput("a")',
 		'fixtures/notes.txt': 'SendInput("a")'
 	});
 	const fixtures = readFixtures(folder);
@@ -104,7 +104,7 @@ test('a fixture inherits what the fixtures it names use, through any chain', (t)
 
 test('one test file that needs the session makes its name exclusive', (t) => {
 	const folder = tests(t, {
-		'unit/calm.ahk': 'x := 1',
+		'unit/calm.ahk': 'x := 1 ; SendInput("a")',
 		'unit/keys.ahk': 'SendInput("é")',
 		'unit/both.ahk': 'x := "relay"',
 		'fixtures/relay.ahk': 'WinActivate("a")'

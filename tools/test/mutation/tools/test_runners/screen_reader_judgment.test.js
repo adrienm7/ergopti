@@ -111,6 +111,7 @@ test('Orca leaves the role of a region to what it begins with, of a region only'
 	const settings = (role, name = 'Settings') => ({ role, name });
 	const region = (spoken, name) => orcaLandmarkMismatch(spoken, settings('region', name));
 	assert.equal(region('Settings, heading 2'), null);
+	assert.equal(region('Settings'), null);
 	assert.equal(region('leaving main content, Settings, heading 2'), null);
 	assert.equal(region('A, B, heading 2', 'A, B'), null);
 	assert.equal(region('Settings, heading 2, x', 'Settings heading 2 y'), 'no role word for region');

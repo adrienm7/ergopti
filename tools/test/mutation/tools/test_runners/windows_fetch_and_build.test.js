@@ -259,7 +259,7 @@ test('a double is built from a patch that changes something', (t) => {
 		message: `The ${name} test double changed nothing`
 	});
 	assert.deepEqual(calls, []);
-	buildDouble(name, (text) => `${text}// patched`, directory);
+	buildDouble(name, (text) => `${text.trimEnd()}// patched`, directory);
 	const source = path.join(directory, `${path.parse(name).name}.double.cs`);
 	assert.equal(calls[0].args.at(-1), source);
 	assert.ok(fs.readFileSync(source, 'utf8').endsWith('// patched'));

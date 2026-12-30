@@ -39,7 +39,7 @@ test('a run keeps each result, says its counts and cleans after itself', (t) => 
 	});
 	assert.match(stdout, /^Plan 3, left 3: 3 on 1 worker\(s\), then 0 exclusive; run dir .*run\.$/m);
 	assert.match(stdout, /^w1: 3\/3 in \d+\.\d min; ok 1, skip 1, not ok 1, of 3$/m);
-	assert.match(stdout, /^Shared phase \d+\.\d min, exclusive phase \d+\.\d min\.$/m);
+	assert.match(stdout, /^Shared phase 0\.\d min, exclusive phase 0\.\d min\.$/m);
 	assert.match(stdout, /^not ok - bad — it broke$/m);
 	assert.match(stdout, /^2\/3 green\. Ledger: .*ledger\.json$/m);
 	assert.match(stdout, /^3 timed tests, 0\.0 CPU-minutes of test time, median 10\.0 ms\.$/m);
@@ -78,7 +78,12 @@ test('a second run only runs what has no result', (t) => {
 });
 
 test('a failure stays red until it is rerun, alone', (t) => {
-	const tests = [named('one'), named('two', 'fail beside others'), named('three', 'fail')];
+	const lasts = 200;
+	const tests = [
+		named('one'),
+		named('two', 'fail beside others', { lasts }),
+		named('three', 'fail', { lasts })
+	];
 	const suite = parallelSuite(t, { tests });
 	assert.equal(suite.run('--workers=1').status, 1);
 	assert.equal(suite.run().status, 1, 'a kept failure is told again');
@@ -125,6 +130,24 @@ test('a test that needs the session runs once every other worker has ended', (t)
 	const listed = suite.runs().map((run) => run.listed);
 	assert.deepEqual(listed.at(-1), ['clipboard']);
 	assert.deepEqual(listed.slice(0, -1).flat().sort(), ['one', 'two']);
+	const kept = fs.readdirSync(path.join(suite.folder, 'run'));
+	assert.ok(!kept.some((name) => name.startsWith('w')), 'no worker leaves its folder');
+});
+
+test('the tests that need the session run one process at a time, sized for one worker', (t) => {
+	const tests = ['a', 'b', 'c', 'd'].map((name) => ({
+		...{ name, file: ALONE_FILE, ms: 40000 },
+		lasts: 200
+	}));
+	const suite = parallelSuite(t, { tests });
+	suite.run('--workers=2');
+	suite.run('--workers=2', '--fresh');
+	assert.deepEqual(
+		suite.runs().map(({ listed }) => listed),
+		[['a', 'b', 'c', 'd'], ['a', 'b'], ['c'], ['d']],
+		'half of what is left, for one worker'
+	);
+	assert.deepEqual(suite.ends(), Array(4).fill(['start', 'end']).flat());
 });
 
 test('the time a test took last time sizes the processes', (t) => {
@@ -148,11 +171,17 @@ test('a suite whose processes print nothing stops after eight of them', (t) => {
 });
 
 test('a process that answers starts the count of silent ones again', (t) => {
-	const tests = Array.from({ length: 13 }, (_, at) => named(`t${at}`, at === 4 ? 'pass' : 'die'));
+	const tests = Array.from({ length: 14 }, (_, at) => named(`t${at}`, at === 4 ? 'pass' : 'die'));
 	const suite = parallelSuite(t, { tests });
 	const { status, stdout } = suite.run('--workers=1');
 	assert.equal(status, 1);
-	assert.match(stdout, /^1\/13 green/m);
+	assert.match(stdout, /^1\/14 green/m);
+	const file = path.join(suite.folder, 'run', 'durations.json');
+	assert.deepEqual(
+		JSON.parse(fs.readFileSync(file, 'utf8')),
+		{ t4: 10 },
+		'a test that died has no time to size the next run'
+	);
 });
 
 test('a report reads the ledger and runs nothing', (t) => {

@@ -12,7 +12,8 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { load, tool } from '../lib/load-source.js';
+import repoPaths from '../../../../lib/repo-paths.cjs';
+import { fakeProcess, load, tool } from '../lib/load-source.js';
 
 const { settle, isWaiting } = load(tool('dev', 'coordinator', 'merge-check-scans.cjs'), {
 	fakes: {
@@ -68,4 +69,71 @@ test('a record waits as long as it names its common version or one entry does', 
 	assert.equal(isWaiting(entry({ was: '0' })), true);
 	assert.equal(isWaiting(entry({})), false);
 	assert.equal(isWaiting({ checks: {} }), false);
+});
+
+const RECORD = repoPaths.rel('tools', 'data', 'check-scans.json');
+
+/** Runs the command; `answers` says what each Git verb prints. */
+function command(answers, record) {
+	const calls = [];
+	const recorded = [];
+	const process_ = fakeProcess({ argv: ['node', 'merge'] });
+	const child_process = {
+		spawnSync(program, args, options) {
+			if (program !== 'git') {
+				recorded.push(options);
+				return { status: 0 };
+			}
+			calls.push(args);
+			return { status: 0, stdout: answers[args[0]] ?? '', stderr: '' };
+		}
+	};
+	const run = () =>
+		load(tool('dev', 'coordinator', 'merge-check-scans.cjs'), {
+			main: true,
+			process: process_,
+			fakes: {
+				child_process,
+				fs: { writeFileSync() {} },
+				'../../lib/host/cli-option.cjs': { cliOption: () => undefined },
+				'../../test/lib/change-features.cjs': { loadInventory: () => ({ checks: [] }) },
+				'../../test/lib/check-scans.cjs': {
+					RECORD: repoPaths.abs('tools', 'data', 'check-scans.json'),
+					readRecord: () => record
+				},
+				'../../test/lib/module-reads.cjs': {
+					createAddedModules: () => [],
+					addedBeside: () => new Map()
+				},
+				'../../test/record-check-scans.cjs': { recordText: () => '{\n}' }
+			}
+		});
+	return { run, calls, recorded };
+}
+
+test('Git is asked for the conflict of the record alone, then for each version', () => {
+	const version = JSON.stringify({ description: 'd', known: [], checks: {} });
+	const stage = (number) => `100644 b${number} ${number}\t${RECORD}`;
+	const three = command({ 'ls-files': [1, 2, 3].map(stage).join('\n'), 'cat-file': version });
+	three.run();
+	assert.deepEqual(three.calls, [
+		['ls-files', '-u', '--', RECORD],
+		...[1, 2, 3].map((number) => ['cat-file', 'blob', `b${number}`])
+	]);
+	const one = command({ 'ls-files': stage(2) });
+	assert.throws(one.run, { message: /was added or deleted on one side/ });
+});
+
+test('the commit both sides left is asked of the history of the record', () => {
+	const record = { description: 'd', known: [], checks: {} };
+	const { run, calls, recorded } = command({ log: 'new\nold\n' }, { ...record, left: 'blob' });
+	run();
+	assert.deepEqual(calls.at(-1), [
+		...['log', '--format=%H', '--find-object=blob', 'HEAD', '--'],
+		RECORD
+	]);
+	assert.equal(recorded[0].stdio, 'inherit', 'what the recorder says is seen');
+	const nameless = command({ log: 'any\n' }, { ...record, checks: { a: { was: '0' } } });
+	assert.throws(nameless.run, /the commit the two sides left is unknown/);
+	assert.ok(!nameless.calls.some(([verb]) => verb === 'log'), 'no version, nothing to look for');
 });

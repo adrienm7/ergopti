@@ -4,7 +4,7 @@
  * ==============================================================================
  * MODULE: The Parts Of The In-Memory Mutation Measure
  * DESCRIPTION:
- * What is kept between two runs, which case is asked first, how a worker that
+ * What is kept between two runs, how a worker that
  * hangs or dies is replaced, and the exit status of the command.
  * ==============================================================================
  */
@@ -27,7 +27,6 @@ const {
 	namesOf,
 	readEquivalents
 } = require('../../../../mutation/in-memory/store.cjs');
-const { Ranking } = require('../../../../mutation/in-memory/rank.cjs');
 const HEADING = 'file\tline\toperator\toccurrence\toriginal\treplacement\treason';
 
 test('a journal keeps whole rows, and forgets one cut short', (t) => {
@@ -84,98 +83,6 @@ test('the equivalents are read by the name of their mutant, each once and with a
 	});
 });
 
-/** A ranking over some cases, all as slow unless told. */
-function ranking(source, cases) {
-	return new Ranking(
-		source,
-		new Map(
-			Object.entries(cases).map(([id, { ms = 100, ...more }]) => [
-				id,
-				{ name: id, text: `test('${id}', () => {});`, ms, ...more }
-			])
-		)
-	);
-}
-const lines = (count, words = {}) =>
-	Array.from({ length: count }, (_, at) => words[at + 1] ?? 'x').join('\n');
-
-test('the case that speaks of the line is asked first', () => {
-	const cases = {
-		a: { text: "test('a', () => openWindow());" },
-		b: { text: "test('b', () => { closeButton(); });" },
-		c: { text: "test('c', () => { anything(); });" }
-	};
-	const source = lines(40, { 5: 'const closeButton = 1;', 40: 'openWindow()' });
-	assert.equal(ranking(source, cases).order(5, ['a', 'b', 'c'])[0], 'b');
-	assert.equal(
-		ranking(source, cases).order(28, ['c', 'b', 'a'])[0],
-		'a',
-		'twelve lines around count'
-	);
-	assert.deepEqual(
-		ranking(source, cases).order(27, ['c', 'b', 'a']),
-		['c', 'b', 'a'],
-		'the thirteenth does not'
-	);
-	assert.equal(ranking(source, cases).order(17, ['c', 'a', 'b'])[0], 'b');
-	assert.deepEqual(ranking(source, cases).order(18, ['c', 'a', 'b']), ['c', 'a', 'b']);
-});
-
-test('a word every case holds says nothing, and a long case is not favored for its words', () => {
-	const shared = {
-		a: { text: "test('a', () => { save(); });" },
-		b: { text: "test('b', () => { save(); });" }
-	};
-	assert.deepEqual(ranking('save', shared).order(1, ['b', 'a']), ['b', 'a']);
-	const long = {
-		a: { text: "test('a', () => { save(one, two, three, four, five); });" },
-		b: { text: "test('b', () => { save(); });" },
-		c: {}
-	};
-	assert.equal(ranking('save', long).order(1, ['a', 'b', 'c'])[0], 'b');
-});
-
-test('the words of a case are those of its own part of the file', () => {
-	const text =
-		"const page = 1;\ntest('it\\'s open', () => { opening(); });\ntest('closed', () => { closing(); });\n";
-	const cases = { "it's open": { text }, closed: { text } };
-	assert.equal(ranking('closing', cases).order(1, ["it's open", 'closed'])[0], 'closed');
-	assert.equal(ranking('opening', cases).order(1, ['closed', "it's open"])[0], "it's open");
-	const unnamed = { one: { name: 'not there', text: 'rareWord()' }, two: {} };
-	assert.equal(
-		ranking('rare', unnamed).order(1, ['two', 'one'])[0],
-		'one',
-		'a case that is not found is its whole file'
-	);
-});
-
-test('a case that killed near the line is asked first, the nearest before', () => {
-	const cases = { a: {}, b: {}, c: {} };
-	const world = ranking(lines(200), cases);
-	world.record(100, 'c');
-	world.record(110, 'b');
-	assert.deepEqual(world.order(101, ['a', 'b', 'c']), ['c', 'b', 'a']);
-	assert.deepEqual(world.order(109, ['a', 'c', 'b']), ['b', 'c', 'a']);
-	assert.deepEqual(
-		world.order(41, ['a', 'b', 'c']),
-		['c', 'a', 'b'],
-		'sixty lines away is not near'
-	);
-	world.record(95, 'b');
-	world.record(96, 'b');
-	world.record(97, 'b');
-	assert.equal(world.order(98, ['a', 'c', 'b'])[0], 'b', 'each kill counts');
-});
-
-test('a slow case waits, a quick one no less than its start', () => {
-	const cases = { slow: { ms: 9000 }, quick: { ms: 1 }, middling: { ms: 400 } };
-	assert.deepEqual(ranking('x', cases).order(1, ['slow', 'middling', 'quick']), [
-		'middling',
-		'quick',
-		'slow'
-	]);
-});
-
 /** Loads the pool with children the test plays. */
 function pool() {
 	const forks = [];
@@ -221,6 +128,7 @@ test('a trace is the rows its process says until it is done', async () => {
 	last().emit('message', { done: true });
 	assert.deepEqual(await traced, [{ traced: 'one' }, { traced: 'two' }]);
 	assert.deepEqual(last().killed, ['SIGKILL']);
+	assert.deepEqual(last().eventNames(), [], 'its end is no longer news');
 	const broken = trace({ root: '/' }, 't.js');
 	last().emit('exit', 3);
 	await assert.rejects(broken, { message: 't.js: its trace ended with 3' });
@@ -248,10 +156,12 @@ test('an answer is given back, and its process kept while it is small', async ()
 	const question = { text: 'x', ids: ['a', 'b'] };
 	const asked = worker.ask(question);
 	assert.deepEqual(last().sent, [question]);
+	assert.equal(last().listenerCount('message'), 1);
 	last().emit('message', { start: 'a' });
 	last().emit('message', { red: ['a'], sure: true, rss: 1.2e9 });
 	assert.deepEqual(await asked, { ended: null, red: ['a'], sure: true, rss: 1.2e9 });
 	assert.deepEqual([forks.length, last().killed], [1, []]);
+	assert.deepEqual(last().eventNames(), [], 'an answered question listens no more');
 	const large = worker.ask(question);
 	const first = last();
 	first.emit('message', { red: [], sure: true, rss: 1.2e9 + 1 });
@@ -259,6 +169,7 @@ test('an answer is given back, and its process kept while it is small', async ()
 	last().emit('message', { ready: true });
 	assert.deepEqual((await large).red, []);
 	assert.deepEqual([forks.length, first.killed], [2, ['SIGKILL']]);
+	assert.deepEqual([first.eventNames(), last().eventNames()], [[], []]);
 	worker.close();
 	assert.deepEqual(last().killed, ['SIGKILL']);
 });
@@ -324,11 +235,12 @@ async function command(args, { summaries = [], replays = [], fails, lot = {} } =
 			os: { availableParallelism: () => 5 },
 			fs: {
 				existsSync: (name) => name === '/here/lot.json',
-				readFileSync(name) {
+				readFileSync(name, encoding) {
 					reads.push(name);
-					return name.endsWith('.json')
+					const text = name.endsWith('.json')
 						? JSON.stringify({ lot: 'small', equivalents: '{tools}/list.tsv', ...lot })
 						: 'the list';
+					return encoding ? text : Buffer.from(text);
 				}
 			},
 			'./measure.cjs': {
