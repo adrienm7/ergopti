@@ -2,21 +2,23 @@
 
 Start-up files of the drivers and small shared owners no other lot holds. Branch `mutation/entry-points-fin`. Tests: per file. Rules: [README.md](README.md).
 
-## State (29 December)
+## State (30 December)
 
-Branch `mutation/entry-points-fin`, on `dev` `acfc93334a` with the last repairs of the measuring tool. The figures are
+Branch `mutation/entry-points-fin`, on `dev` `acfc93334a` with the last repairs of the measuring tool. The figures, over its new list of mutants, are
 those of `tools/mutation/run.cjs`, the reports written outside the checkout.
 
-| Files                                                                                                                                                        | Score                                                              | Left                                                          |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------- |
-| `{ergoptia.macos}/tap_hold/ui/*.lua`                                                                                                                         | 100 % (1,687, 33 equivalent)                                       | nothing                                                       |
-| `{ergoptia.macos}/init.lua`                                                                                                                                  | 100 % (2,356, 22 equivalent)                                       | nothing                                                       |
-| `{ergoptia.macos}/core/fs/adapters/{file_head,shared_file}.lua`                                                                                              | 100 % (14)                                                         | nothing                                                       |
-| the seven `{ergoptia.linux}/tap_hold/ui/*.lua`, the Encryptor and its core, demo `menu.lua`                                                                  | 100 % on 28 December (1,752)                                       | to run again over the new list of the tool                    |
-| `outdated.ahk`, `pause_switch_policy.ahk`, `obsolete_parents.ahk`, `layout_rows_policy.ahk`, `failure.ahk`, `caps_word_auto_off_policy.ahk`, demo `menu.ahk` | 100 % (1,155, 63 equivalent, 1 that does not compile)              | nothing                                                       |
-| `binding_identity.ahk`                                                                                                                                       | 289 killed, 3 equivalent of 299                                    | 7 equivalents whose last tests did not run in the time given  |
-| `number_row_policy.ahk`                                                                                                                                      | 383 killed, 18 equivalent of 415                                   | 14 equivalents whose last tests did not run in the time given |
-| the Windows entry file                                                                                                                                       | under way: 414 of 1,308 tried on 29 December, 227 killed, 187 left | the rest, and the changes left                                |
+| Files                                                                                                                              | Score                                                              | Left                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
+| `{ergoptia.macos}/tap_hold/ui/*.lua`                                                                                               | 100 % (1,698, 33 equivalent)                                       | nothing                                                                             |
+| `{ergoptia.macos}/init.lua`                                                                                                        | 100 % (2,371, 22 equivalent)                                       | nothing                                                                             |
+| `{ergoptia.macos}/core/fs/adapters/{file_head,shared_file}.lua`, `{keyboard.package}/src/macos/engine/absent.lua`                  | 100 % (24)                                                         | nothing                                                                             |
+| the seven `{ergoptia.linux}/tap_hold/ui/*.lua`                                                                                     | 100 % (889, 16 equivalent)                                         | nothing                                                                             |
+| the Encryptor and its core, demo `menu.lua`                                                                                        | 100 % (882, 20 equivalent)                                         | nothing                                                                             |
+| `outdated.ahk`, `pause_switch_policy.ahk`, `obsolete_parents.ahk`, `failure.ahk`, `caps_word_auto_off_policy.ahk`, demo `menu.ahk` | 100 % (1,035, 54 equivalent, 1 that does not compile)              | nothing                                                                             |
+| `layout_rows_policy.ahk`                                                                                                           | 115 killed, 9 equivalent of 124                                    | the equivalents: all their tests ran on the list before the repair, not on this one |
+| `binding_identity.ahk`                                                                                                             | 289 killed, 10 equivalent of 299                                   | 7 of the equivalents, whose last tests did not run in the time given                |
+| `number_row_policy.ahk`                                                                                                            | 388 killed, 32 equivalent of 420                                   | 14 of the equivalents, whose last tests did not run in the time given               |
+| the Windows entry file                                                                                                             | under way: 414 of 1,308 tried on 29 December, 227 killed, 187 left | the rest, and the changes left                                                      |
 
 - **Windows entry file.** It runs in a child process that boots the real driver (about twenty seconds under Wine), so a
   mutant no test kills costs the whole budget. The changes left are in [entry-points.survivors.tsv](entry-points.survivors.tsv),
@@ -36,8 +38,6 @@ those of `tools/mutation/run.cjs`, the reports written outside the checkout.
   refuses (`ergopti_hotstrings.lua`, « refusing input capture »), so it has no menu either: another lot's file, left as is.
 - **Seen in that session, not fixed (other lots):** `deployed_tap.lua` requires the engine again at each watched copy, and
   `arm_one_shot_shift` asserts it is loaded: both raise into the log when it is absent.
-- **Under way:** the measuring tool now lists statements it left out (`mutation/tools-maintainer-mutation-fin`); every file
-  is to be judged over that new list.
 - **Seen, not fixed:** in `layout_rows_policy.ahk`, a key of the registry whose `iso` record has no `row` raises instead of
   being passed over (the shipped registry has none). In `binding_identity.ahk`, a list with a hole is refused by the error of
   the loop that reads it, not by the sentence written for it. On `dev`, the Windows meta test `test_require_state_pattern.ahk`
@@ -65,37 +65,38 @@ their header says so.
 | File                                                                             | Mutants |
 | -------------------------------------------------------------------------------- | ------: |
 | `apps/ergoptia/src/_shared/metrics/engine/queries.lua`                           |    4071 |
-| `apps/ergoptia/src/macos/init.lua`                                               |    2355 |
+| `apps/ergoptia/src/macos/init.lua`                                               |    2371 |
 | `apps/ergoptia/src/windows/Ergoptia.ahk`                                         |    1304 |
 | `apps/ergoptia/src/_shared/menu/data/startup_tray_projection.ahk`                |    1203 |
-| `apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua`                         |    1185 |
-| `packages/features/apps/src/linux/encryptor_core.lua`                            |     715 |
-| `apps/ergoptia/src/_shared/settings/data/features/caps_word_auto_off_policy.ahk` |     536 |
-| `apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua`                         |     506 |
-| `apps/ergoptia/src/_shared/settings/data/features/number_row_policy.ahk`         |     414 |
+| `apps/ergoptia/src/macos/tap_hold/ui/menu_tap_holds.lua`                         |    1192 |
+| `packages/features/apps/src/linux/encryptor_core.lua`                            |     720 |
+| `apps/ergoptia/src/_shared/settings/data/features/caps_word_auto_off_policy.ahk` |     538 |
+| `apps/ergoptia/src/linux/tap_hold/ui/menu_tap_holds.lua`                         |     514 |
+| `apps/ergoptia/src/_shared/settings/data/features/number_row_policy.ahk`         |     420 |
 | `apps/ergoptia/src/_shared/core/network/data/failure.ahk`                        |     299 |
 | `apps/ergoptia/src/_shared/settings/engine/publication/binding_identity.ahk`     |     299 |
 | `packages/features/apps/src/linux/encryptor.lua`                                 |     144 |
 | `apps/ergoptia/src/macos/tap_hold/ui/slot_picker.lua`                            |     137 |
-| `apps/ergoptia/src/_shared/settings/data/features/layout_rows_policy.ahk`        |     122 |
-| `apps/ergoptia/src/linux/tap_hold/ui/dance_rows.lua`                             |     118 |
-| `apps/ergoptia/src/macos/tap_hold/ui/menu_tap_keys.lua`                          |     118 |
+| `apps/ergoptia/src/_shared/settings/data/features/layout_rows_policy.ahk`        |     124 |
+| `apps/ergoptia/src/linux/tap_hold/ui/dance_rows.lua`                             |     121 |
+| `apps/ergoptia/src/macos/tap_hold/ui/menu_tap_keys.lua`                          |     119 |
 | `apps/ergoptia/src/macos/tap_hold/ui/tap_holds_status.lua`                       |     104 |
 | `apps/ergoptia/src/_shared/settings/engine/migration/obsolete_parents.ahk`       |     101 |
-| `apps/ergoptia/src/linux/tap_hold/ui/delay_prompts.lua`                          |      93 |
-| `apps/ergoptia/src/linux/tap_hold/ui/keyboards_editor.lua`                       |      69 |
+| `apps/ergoptia/src/linux/tap_hold/ui/delay_prompts.lua`                          |      97 |
+| `apps/ergoptia/src/linux/tap_hold/ui/keyboards_editor.lua`                       |      70 |
 | `apps/ergoptia/src/macos/tap_hold/ui/dance_rows.lua`                             |      55 |
-| `apps/ergoptia/src/macos/tap_hold/ui/keyboards_editor.lua`                       |      48 |
+| `apps/ergoptia/src/macos/tap_hold/ui/keyboards_editor.lua`                       |      50 |
 | `apps/ergoptia/src/_shared/settings/data/features/pause_switch_policy.ahk`       |      42 |
 | `apps/ergoptia/src/linux/tap_hold/ui/remap_capability.lua`                       |      42 |
-| `apps/ergoptia/src/macos/tap_hold/ui/home_row.lua`                               |      40 |
+| `apps/ergoptia/src/macos/tap_hold/ui/home_row.lua`                               |      41 |
 | `apps/ergoptia/src/_shared/settings/data/outdated.ahk`                           |      38 |
 | `apps/ergoptia/src/_shared/hotstrings/engine/personal_info/defaults.lua`         |      31 |
-| `apps/ergoptia/src/linux/tap_hold/ui/home_row.lua`                               |      29 |
+| `apps/ergoptia/src/linux/tap_hold/ui/home_row.lua`                               |      30 |
 | `apps/ergoptia/src/extensions/ergopti-demo/shortcuts/menu.lua`                   |      18 |
 | `apps/ergoptia/src/_shared/metrics/engine/view/studio_ngrams_contract.lua`       |      17 |
 | `apps/ergoptia/src/extensions/ergopti-demo/shortcuts/menu.ahk`                   |      17 |
 | `apps/ergoptia/src/linux/tap_hold/ui/user_file.lua`                              |      15 |
+| `packages/features/keyboard/src/macos/engine/absent.lua`                         |      10 |
 | `apps/ergoptia/src/_shared/metrics/engine/privacy/roi_policy_core.lua`           |       9 |
 | `apps/ergoptia/src/macos/core/fs/adapters/file_head.lua`                         |       7 |
 | `apps/ergoptia/src/macos/core/fs/adapters/shared_file.lua`                       |       7 |
