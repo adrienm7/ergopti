@@ -53,3 +53,12 @@ func inProcessRole(_ words: String = "", hangsUp: Bool = false, react: @escaping
 	for descriptor in [output, input, ends[0], feed[1]] where descriptor >= 0 { Darwin.close(descriptor) }
 	return (String(decoding: said, as: UTF8.self).split(separator: "\n").map(String.init), status)
 }
+
+extension XCTestCase {
+	/// Refuses, until this test ends, the signal that a write to a reader who left would raise: every role of the
+	/// launcher does so first. Without it one such write kills the process, and with it every test that follows.
+	func ignoreBrokenPipesAsARole() {
+		let former = signal(SIGPIPE, SIG_IGN)
+		addTeardownBlock { _ = signal(SIGPIPE, former) }
+	}
+}

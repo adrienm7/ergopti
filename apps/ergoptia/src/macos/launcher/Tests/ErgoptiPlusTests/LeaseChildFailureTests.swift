@@ -19,6 +19,7 @@ final class LeaseChildFailureTests: XCTestCase {
 	private var folder: URL!
 
 	override func setUpWithError() throws {
+		ignoreBrokenPipesAsARole()
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("a child " + UUID().uuidString)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 	}

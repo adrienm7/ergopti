@@ -43,6 +43,7 @@ final class LeaseSessionBoundaryTests: XCTestCase {
 	private var script: [String: String] = [:]
 
 	override func setUpWithError() throws {
+		ignoreBrokenPipesAsARole()
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("a boundary " + UUID().uuidString)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		files = steadyOpenFileCount()
@@ -229,20 +230,29 @@ final class LeaseSessionBoundaryTests: XCTestCase {
 	}
 
 	/// With nothing asked the supervisor sleeps until something happens; with an order it waits its time only.
+	/// An answer that is already there leaves nothing to wait for, so each one is held until its wait began.
 	func testTheSupervisorSleepsAsLongAsItsOrderAllows() throws {
-		var waits: [Int32] = []
+		script["ACTIVATE 1"] = "while [ ! -e ready ]; do sleep 0.01; done; echo READY 1 >&3"
+		script["STOP"] = "while [ ! -e fenced ]; do sleep 0.01; done; echo FENCED >&3; exit 0"
+		var asked: [Int32] = []
+		var waits: [Int32] { lock.lock(); defer { lock.unlock() }; return asked }
+		func answer(_ name: String, onceWaiting timeout: Int32) {
+			LeaseGuardianFixture.until("waits \(timeout)") { waits.contains(timeout) }
+			XCTAssertTrue(FileManager.default.createFile(atPath: file(name), contents: nil))
+		}
 		let status = run(try outer(poller: { descriptors, timeout in
-			if timeout != 0 { self.lock.lock(); waits.append(timeout); self.lock.unlock() }
+			if timeout != 0 { self.lock.lock(); asked.append(timeout); self.lock.unlock() }
 			return LeaseSessionBoundaryTests.real(&descriptors, timeout < 0 ? -1 : min(timeout, 2_000))
 		}, uptime: { 100 })) {
+			answer("ready", onceWaiting: 2_500)
 			XCTAssertEqual(next(), "READY")
+			LeaseGuardianFixture.until("waits for ever") { waits.contains(-1) }
 			say("STOP")
+			answer("fenced", onceWaiting: 3_750)
 			XCTAssertEqual(next(), "STOPPED")
 		}
 		XCTAssertEqual(status, LeaseWorkerExit.success.rawValue)
 		XCTAssertEqual(waits.first, 2_500)
-		XCTAssertTrue(waits.contains(-1), "\(waits)")
-		XCTAssertTrue(waits.contains(3_750), "\(waits)")
 		XCTAssertEqual(waits.filter { $0 != -1 && $0 != 2_500 && $0 != 3_750 }, [])
 	}
 

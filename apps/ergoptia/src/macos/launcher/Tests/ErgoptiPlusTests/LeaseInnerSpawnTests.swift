@@ -19,6 +19,7 @@ final class LeaseInnerSpawnTests: XCTestCase {
 	private var files = 0
 
 	override func setUpWithError() throws {
+		ignoreBrokenPipesAsARole()
 		folder = FileManager.default.temporaryDirectory.appendingPathComponent("an inner " + UUID().uuidString)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		files = steadyOpenFileCount()
