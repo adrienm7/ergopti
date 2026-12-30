@@ -23,6 +23,7 @@ const os = require('node:os');
 const path = require('node:path');
 const Handoff = require('../ci/release/managed-ollama-handoff.cjs');
 const { REPO_ROOT } = require('../lib/repo-paths.cjs');
+const { API_PAGE_SIZE } = require('../ci/runner/github-api-page.cjs');
 const { assertSilentImport } = require('./lib/silent-import.cjs');
 const { CONTRACT, sha256, producerTree } = require('./fixtures/ollama-producer-tree.cjs');
 
@@ -453,7 +454,7 @@ function aCellWithoutItsToolchainIsNamed() {
 	assert.equal(done.status, 1, done.stdout);
 	assert.match(done.stderr, /ERGOPTI_OLLAMA_ASSET not set: the toolchain step of this cell/);
 	// It asks for the cells of its own run, and downloads nothing.
-	const listing = '/repos/o/r/actions/runs/42/jobs?filter=latest&per_page=50&page=1';
+	const listing = `/repos/o/r/actions/runs/42/jobs?filter=latest&per_page=${API_PAGE_SIZE}&page=1`;
 	assert.deepEqual(done.calls, [['fetch', 'https://api.invalid' + listing]]);
 	// The step that failed in the cell of its own processor is the one named.
 	const qualifier = { status: 'completed', conclusion: 'failure', run_attempt: 2 };
