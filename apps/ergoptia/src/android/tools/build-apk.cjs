@@ -84,6 +84,11 @@ function refuseLambdas(classes) {
 		);
 }
 
+/** Compiles sources for the Java that dalvik-exchange reads. */
+function compile(rest) {
+	run('javac', ['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8', ...rest]);
+}
+
 /**
  * Makes the Android classes, of the Java ones without the scalars of the shared data: 8 KiB of names that no phone reads.
  * The Java ones stay whole, for the suites compiled against them.
@@ -94,10 +99,7 @@ function dex() {
 	fs.cpSync(path.join(OUT, 'classes'), lean, { recursive: true });
 	const source = path.join(OUT, 'gen', 'Shared.java');
 	fs.writeFileSync(source, withoutScalars(sharedClass()));
-	run('javac', [
-		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
-		...['-d', lean, source]
-	]);
+	compile(['-d', lean, source]);
 	run('dalvik-exchange', [
 		...['--dex', '--min-sdk-version=26', '--output=out/classes.dex', 'out/lean']
 	]);
@@ -229,8 +231,7 @@ function main() {
 		path.join(OUT, 'gen', 'keyboard'),
 		...ENGINES
 	].flatMap((folder) => fs.readdirSync(folder).map((file) => path.join(folder, file)));
-	run('javac', [
-		...['-nowarn', '-Xlint:-options', '-encoding', 'UTF-8', '--release', '8'],
+	compile([
 		...['-classpath', [api, PLATFORM].join(path.delimiter), '-d', 'out/classes'],
 		...sources
 	]);
