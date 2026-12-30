@@ -3,6 +3,8 @@
 // Compiled into the scratch test target: macOS spellings only the tests use.
 
 import Darwin
+import Foundation
+import XCTest
 
 /// MacErrors.h
 let paramErr = -50
@@ -23,3 +25,8 @@ extension stat {
 	var st_mtimespec: timespec { get { st_mtim } set { st_mtim = newValue } }
 	var st_ctimespec: timespec { get { st_ctim } set { st_ctim = newValue } }
 }
+
+/// On a Mac every test class is an NSObject, whose own bind hides the one of the sockets inside its
+/// methods: Apple's compiler refuses a bare bind there. With these two, the compiler here does too.
+extension NSObject { func bind(_ binding: String, to observable: Any, withKeyPath keyPath: String, options: [String: Any]?) {} }
+extension XCTestCase { func bind(_ binding: String, to observable: Any, withKeyPath keyPath: String, options: [String: Any]?) {} }
