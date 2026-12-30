@@ -402,7 +402,7 @@ test('a corpus file rebuilds its tables and spells no scanned word', () => {
 	};
 	const source = api.corpusSource('fr_x', table, { licence: 'CC0', attribution: 'Someone' });
 	assert.match(source, /License of these tables: CC0\. Attribution: Someone\./);
-	assert.ok(source.endsWith('};\n'));
+	assert.ok(source.endsWith('});\n'));
 	assert.doesNotMatch(source, /\buac\b|powershell|DllCall/i);
 	assert.deepEqual(evaluate(source), { fr_x: table });
 });
