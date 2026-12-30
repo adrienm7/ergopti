@@ -6,7 +6,7 @@
  * DESCRIPTION:
  * The words-per-minute divisor is defined once, in
  * `common/metrics/engine/metrics.lua` as `DEFAULT_CHARS_PER_WORD`. No Lua driver
- * may divide by a literal instead, AutoHotkey holds the same value once
+ * may divide by a literal instead, AutoHotkey reads the value generated from it
  * (`KL_Wpm`), and the JavaScript metrics views may not add
  * a copy beyond the five they already have.
  *
@@ -100,18 +100,18 @@ function sources(rel, ext) {
 }
 
 // ── AutoHotkey: one constant, the canon's value, and no literal divisor ─────
-const AHK_CONSTANT = /^\s*static WPM_CHARS_PER_WORD\s*:=\s*(\d+)/m;
+const AHK_CONSTANT = /^WpmCharsPerWord\(\) => (\d+)$/m;
 const ahkSources = sources('windows', '.ahk');
 const ahkConstants = ahkSources
 	.map((abs) => AHK_CONSTANT.exec(fs.readFileSync(abs, 'utf8')))
 	.filter(Boolean);
 if (ahkConstants.length !== 1)
 	errors.push(
-		`windows: ${ahkConstants.length} files declare WPM_CHARS_PER_WORD; KL_Wpm needs exactly one`
+		`windows: ${ahkConstants.length} files declare WpmCharsPerWord(); KL_Wpm needs exactly one`
 	);
 else if (decl && ahkConstants[0][1] !== decl[1])
 	errors.push(
-		`windows: WPM_CHARS_PER_WORD is ${ahkConstants[0][1]}, the shared metrics module says ${decl[1]}`
+		`windows: WpmCharsPerWord() is ${ahkConstants[0][1]}, the shared metrics module says ${decl[1]}`
 	);
 for (const abs of ahkSources)
 	fs.readFileSync(abs, 'utf8')
