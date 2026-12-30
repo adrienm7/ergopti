@@ -2126,7 +2126,9 @@ function judgeRed(gate, info, res, baseline, proven = () => {}) {
 				// A re-run on files the run changed is no proof about the commit.
 				if (changedFiles().length === 0) proven(again);
 				outputs = new Map([...outputs, ...outputsOf(again.journal, REPO_ROOT)]);
-				return again.status === 0 ? [] : Verdict.redChecksFromJournals(again.journal);
+				// A re-run that stopped before a check says nothing for it.
+				const { passed } = Verdict.checksFromJournals(again.journal);
+				return ids.filter((id) => !passed.includes(id));
 			},
 			baseline: (ids) => {
 				const { known, report } = compareOutputs(ids, outputs, baseline.js(ids));
