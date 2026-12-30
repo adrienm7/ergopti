@@ -61,9 +61,7 @@ _RCtrlHoldModKey() {
 ; ===============================================
 ; ===============================================
 
-#HotIf TapHoldTapAction(TapHold, "right_ctrl") == "backspace" and TapHoldHoldModifier(TapHold, "right_ctrl") == "" and TapHoldHoldLayer(TapHold, "right_ctrl") == "" and not LayerEnabled
-*SC11D::
-{
+_RctrlOnBackspaceTapKeyRepeat(ThisHotkey) {
 	; Cleanup retires this callback even when the key remains held after resume.
 	RepeatEpoch := _TH_SyntheticEpoch
 	if KS_IsDown("LShift") { ; LShift physically held → Delete
@@ -98,7 +96,6 @@ _RCtrlHoldModKey() {
 		}
 	}
 }
-#HotIf
 
 
 
@@ -115,8 +112,7 @@ _RCtrlHoldModKey() {
 ; ~ prefix: RCtrl passthrough so the OS still sees Ctrl during KeyWait. The Tab
 ; tap carries the modifiers held before RCtrl, so Shift+Tab, Ctrl+Tab and Win+Tab
 ; need no hotkey of their own.
-#HotIf TapHoldTapAction(TapHold, "right_ctrl") == "tab" and TapHoldHoldModifier(TapHold, "right_ctrl") == "" and TapHoldHoldLayer(TapHold, "right_ctrl") == "" and not LayerEnabled
-~*SC11D:: {
+_RctrlOnTabTap(ThisHotkey) {
 	tap := KS_WaitReleased("RControl", TapHoldDuration(TapHold, "right_ctrl"))
 	if (tap and TapHoldPriorKeyIsSelf("right_ctrl")) {
 		if !TapHoldReleasePhysicalKey("RCtrl")
@@ -124,7 +120,6 @@ _RCtrlHoldModKey() {
 		_RCtrlTabTap()
 	}
 }
-#HotIf
 
 
 
@@ -138,8 +133,7 @@ _RCtrlHoldModKey() {
 ; =======================================
 ; =======================================
 
-#HotIf TapHoldTapAction(TapHold, "right_ctrl") == "one_shot_shift" and TapHoldHoldModifier(TapHold, "right_ctrl") == "" and TapHoldHoldLayer(TapHold, "right_ctrl") == "" and not LayerEnabled
-*SC11D:: {
+_RctrlOnOneShotShiftTap(ThisHotkey) {
 	Owner := TapHoldNewOwner()
 	tap := KS_WaitReleased("SC11D", TapHoldDuration(TapHold, "right_ctrl"))
 	if tap {
@@ -158,7 +152,6 @@ _RCtrlHoldModKey() {
 		TapHoldSyntheticKeyUp("LShift", Owner)
 	}
 }
-#HotIf
 
 
 
@@ -171,27 +164,6 @@ _RCtrlHoldModKey() {
 ; ======= 7.4) Generic — hold-modifier, any other tap =======
 ; ===========================================================
 ; ===========================================================
-
-; The gate deliberately does NOT require a configured tap action. The tray
-; picker offers the hold options independently of the tap, persists the choice
-; and puts a checkmark next to it — so requiring a tap here made « Natif / Rien »
-; + hold=<modifier> match no variant at all, and the hold the user just picked
-; did nothing. A hold must arm on the hold alone, as CapsLock, Space, Escape,
-; Enter, Backspace, Delete and Win already do.
-;
-; Held as Ctrl, Right Ctrl keeps its native Ctrl on the physical edge, as Left
-; Ctrl and both Shifts do. A suppressed press replaced by a synthetic RCtrl
-; leaves Ctrl to a hotkey thread: an arrow admitted before that thread sends
-; its Down, or a switch bounce that ends the owner mid-hold while the next
-; press finds the thread still busy, reaches the system without Ctrl. RCtrl
-; held + arrows then moved by character, where LCtrl moved by word.
-;
-; No closing #HotIf: a function is not bound by a #HotIf context and block 7.5
-; opens its own next, which keeps this file within its binding-line ratchet.
-#HotIf _RCtrlHoldModKey() == "RCtrl" and not LayerEnabled
-~*$SC11D:: _RCtrlHandleHold(true)
-#HotIf TapHoldHoldModifier(TapHold, "right_ctrl") != "" and _RCtrlHoldModKey() != "RCtrl" and not LayerEnabled
-*$SC11D:: _RCtrlHandleHold(false)
 
 ; Own one RCtrl press held as a modifier, then dispatch its tap.
 ; @param PhysicalModifierPassthrough {Boolean} True when the press reached the
@@ -218,29 +190,11 @@ _RCtrlHandleHold(PhysicalModifierPassthrough) {
 
 ; No tap-action conjunct, for the reason given on block 7.4: a hold must arm on
 ; the hold alone or the picker offers a choice the driver silently ignores.
-#HotIf TapHoldHoldLayer(TapHold, "right_ctrl") != "" and TapHoldHoldModifier(TapHold, "right_ctrl") == "" and not LayerEnabled
-*$SC11D:: {
+_RctrlOnGenericHoldLayerAnyOtherTap(ThisHotkey) {
 	Result := TapHoldOwnImmediateLayer("right_ctrl", "SC11D", TapHoldDuration(TapHold, "right_ctrl"))
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("right_ctrl"))
 		_RCtrlDispatchOwnedTap()
 }
-#HotIf
-
-
-
-
-
-
-
-; ===================================================
-; ===================================================
-; ======= 7.6) Generic — tap-only (hold=none) =======
-; ===================================================
-; ===================================================
-
-#HotIf not _RCtrlIsSpecialTap() and TapHoldHoldModifier(TapHold, "right_ctrl") == "" and TapHoldHoldLayer(TapHold, "right_ctrl") == "" and TapHoldTapAction(TapHold, "right_ctrl") != "" and not LayerEnabled
-*SC11D:: _RCtrlDispatch()
-#HotIf
 
 
 
@@ -298,23 +252,44 @@ _RCtrlBackspaceTap() {
 	}
 }
 
-
-
-
-
-
-
-; ====================================
-; ====================================
-; ======= 7.8) Own auto-repeat =======
-; ====================================
-; ====================================
-
-; The key's own auto-repeat while an owner holds its suppressed press. Under
-; a layer hold no variant above is eligible any more, and the navigation layer
-; would map the repeat (CapsLock repeated its layer Backspace) or let it reach
-; the system. Declared before ../layers/nav_layer.ahk, so this variant wins there
-; (see TapHoldPressIsOwned).
-#HotIf TapHoldPressIsOwned("right_ctrl")
-*SC11D:: return
-#HotIf
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+RctrlHotkeys() {
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "right_ctrl") == "backspace" and TapHoldHoldModifier(TapHold, "right_ctrl") == "" and TapHoldHoldLayer(TapHold, "right_ctrl") == "" and not LayerEnabled)
+	Keys.Create("*SC11D", _RctrlOnBackspaceTapKeyRepeat)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "right_ctrl") == "tab" and TapHoldHoldModifier(TapHold, "right_ctrl") == "" and TapHoldHoldLayer(TapHold, "right_ctrl") == "" and not LayerEnabled)
+	Keys.Create("~*SC11D", _RctrlOnTabTap)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "right_ctrl") == "one_shot_shift" and TapHoldHoldModifier(TapHold, "right_ctrl") == "" and TapHoldHoldLayer(TapHold, "right_ctrl") == "" and not LayerEnabled)
+	Keys.Create("*SC11D", _RctrlOnOneShotShiftTap)
+	; The gate deliberately does NOT require a configured tap action. The tray
+	; picker offers the hold options independently of the tap, persists the choice
+	; and puts a checkmark next to it — so requiring a tap here made « Natif / Rien »
+	; + hold=<modifier> match no variant at all, and the hold the user just picked
+	; did nothing. A hold must arm on the hold alone, as CapsLock, Space, Escape,
+	; Enter, Backspace, Delete and Win already do.
+	;
+	; Held as Ctrl, Right Ctrl keeps its native Ctrl on the physical edge, as Left
+	; Ctrl and both Shifts do. A suppressed press replaced by a synthetic RCtrl
+	; leaves Ctrl to a hotkey thread: an arrow admitted before that thread sends
+	; its Down, or a switch bounce that ends the owner mid-hold while the next
+	; press finds the thread still busy, reaches the system without Ctrl. RCtrl
+	; held + arrows then moved by character, where LCtrl moved by word.
+	;
+	; No closing #HotIf: a function is not bound by a #HotIf context and block 7.5
+	; opens its own next, which keeps this file within its binding-line ratchet.
+	Keys := CreatedHotkeys((ThisHotkey) => _RCtrlHoldModKey() == "RCtrl" and not LayerEnabled)
+	Keys.Create("~*$SC11D", (ThisHotkey) => _RCtrlHandleHold(true))
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldModifier(TapHold, "right_ctrl") != "" and _RCtrlHoldModKey() != "RCtrl" and not LayerEnabled)
+	Keys.Create("*$SC11D", (ThisHotkey) => _RCtrlHandleHold(false))
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldLayer(TapHold, "right_ctrl") != "" and TapHoldHoldModifier(TapHold, "right_ctrl") == "" and not LayerEnabled)
+	Keys.Create("*$SC11D", _RctrlOnGenericHoldLayerAnyOtherTap)
+	Keys := CreatedHotkeys((ThisHotkey) => not _RCtrlIsSpecialTap() and TapHoldHoldModifier(TapHold, "right_ctrl") == "" and TapHoldHoldLayer(TapHold, "right_ctrl") == "" and TapHoldTapAction(TapHold, "right_ctrl") != "" and not LayerEnabled)
+	Keys.Create("*SC11D", (ThisHotkey) => _RCtrlDispatch())
+	; The key's own auto-repeat while an owner holds its suppressed press. Under
+	; a layer hold no variant above is eligible any more, and the navigation layer
+	; would map the repeat (CapsLock repeated its layer Backspace) or let it reach
+	; the system. Declared before ../layers/nav_layer.ahk, so this variant wins there
+	; (see TapHoldPressIsOwned).
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("right_ctrl"))
+	Keys.Create("*SC11D", (ThisHotkey) => 0)
+}

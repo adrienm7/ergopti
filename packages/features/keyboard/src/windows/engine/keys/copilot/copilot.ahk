@@ -50,8 +50,7 @@ _CopilotHoldModKey() {
 ; ===========================================
 ; ===========================================
 
-#HotIf TapHoldHoldModifier(TapHold, "copilot") != "" and not LayerEnabled and CopilotChordIsHeld()
-*SC06E:: {
+_CopilotOnHoldModifierVariant(ThisHotkey) {
 	if !CopilotSwallowChord()
 		return
 	Result := TapHoldOwnHoldModifier("copilot", "F23",
@@ -60,7 +59,6 @@ _CopilotHoldModKey() {
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("copilot"))
 		_CopilotDispatch()
 }
-#HotIf
 
 
 
@@ -74,8 +72,7 @@ _CopilotHoldModKey() {
 ; ========================================
 ; ========================================
 
-#HotIf TapHoldHoldLayer(TapHold, "copilot") != "" and TapHoldHoldModifier(TapHold, "copilot") == "" and not LayerEnabled and CopilotChordIsHeld()
-*SC06E:: {
+_CopilotOnHoldLayerVariant(ThisHotkey) {
 	if !CopilotSwallowChord()
 		return
 	Result := TapHoldOwnHoldLayer("copilot", "F23", TapHoldDuration(TapHold, "copilot"), _CopilotDispatch)
@@ -83,7 +80,6 @@ _CopilotHoldModKey() {
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("copilot"))
 		_CopilotDispatch()
 }
-#HotIf
 
 
 
@@ -98,12 +94,10 @@ _CopilotHoldModKey() {
 ; ==========================================================
 
 ; Fire on key-down, as every tap-only key does: there is no hold to wait for.
-#HotIf TapHoldTapAction(TapHold, "copilot") != "" and TapHoldHoldModifier(TapHold, "copilot") == "" and TapHoldHoldLayer(TapHold, "copilot") == "" and not LayerEnabled and CopilotChordIsHeld()
-*SC06E:: {
+_CopilotOnTapOnlyHoldNoneTapActionSet(ThisHotkey) {
 	if CopilotSwallowChord()
 		_CopilotDispatch()
 }
-#HotIf
 
 
 
@@ -127,21 +121,18 @@ _CopilotDispatch() {
 	_TapHoldFireAction("copilot")
 }
 
-
-
-
-
-
-
-; =====================================
-; =====================================
-; ======= 15.5) Own auto-repeat =======
-; =====================================
-; =====================================
-
-; The key's own auto-repeat while an owner holds its press: F23 repeats under
-; a hold the owner resolves and must reach neither the layer nor the system
-; (see TapHoldPressIsOwned).
-#HotIf TapHoldPressIsOwned("copilot")
-*SC06E:: return
-#HotIf
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+CopilotHotkeys() {
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldModifier(TapHold, "copilot") != "" and not LayerEnabled and CopilotChordIsHeld())
+	Keys.Create("*SC06E", _CopilotOnHoldModifierVariant)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldLayer(TapHold, "copilot") != "" and TapHoldHoldModifier(TapHold, "copilot") == "" and not LayerEnabled and CopilotChordIsHeld())
+	Keys.Create("*SC06E", _CopilotOnHoldLayerVariant)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "copilot") != "" and TapHoldHoldModifier(TapHold, "copilot") == "" and TapHoldHoldLayer(TapHold, "copilot") == "" and not LayerEnabled and CopilotChordIsHeld())
+	Keys.Create("*SC06E", _CopilotOnTapOnlyHoldNoneTapActionSet)
+	; The key's own auto-repeat while an owner holds its press: F23 repeats under
+	; a hold the owner resolves and must reach neither the layer nor the system
+	; (see TapHoldPressIsOwned).
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("copilot"))
+	Keys.Create("*SC06E", (ThisHotkey) => 0)
+}

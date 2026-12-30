@@ -90,11 +90,7 @@ _TabHoldModKey() {
 ; ========================================
 ; ========================================
 
-; SC00F::LAlt remap so the OS hold phase sees Alt (enables Alt+Tab switching).
-#HotIf TapHoldTapAction(TapHold, "tab") == "alt_tab_monitor" and TapHoldHoldModifier(TapHold, "tab") == "" and TapHoldHoldLayer(TapHold, "tab") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-SC00F::LAlt
-SC00F::
-{
+_TabOnAltTabMonitorTap(ThisHotkey) {
 	; A visible prediction takes the press before any tap-hold owner exists.
 	if _TabAcceptVisiblePrediction()
 		return
@@ -130,14 +126,7 @@ SC00F::
 		}
 	}
 }
-; Keep this explicit override: the generated remap Up is not this gesture's owner.
-SC00F Up:: _TapHoldReleaseTabAltOwner()
 
-^SC00F::  TextPressKey("Tab", "Ctrl")
-^+SC00F:: TextPressKey("Tab", "Ctrl Shift")
-+SC00F::  TextPressKey("Tab", "Shift")
-#SC00F::  TextPressKey("Tab", "Win")
-#HotIf
 
 
 
@@ -157,8 +146,7 @@ SC00F Up:: _TapHoldReleaseTabAltOwner()
 ; + hold=<modifier> match no variant at all, and the hold the user just picked
 ; did nothing. _TabDispatch below emits the native Tab when no action is
 ; configured, so the tap keeps working too.
-#HotIf TapHoldHoldModifier(TapHold, "tab") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-$SC00F:: {
+_TabOnGenericHoldModifierAnyOtherTap(ThisHotkey) {
 	if _TabAcceptVisiblePrediction()
 		return
 	Result := TapHoldOwnHoldModifier("tab", "SC00F",
@@ -166,7 +154,6 @@ $SC00F:: {
 	if Result["tap"]
 		_TabDispatch()
 }
-#HotIf
 
 
 
@@ -182,15 +169,13 @@ $SC00F:: {
 
 ; No tap-action conjunct, for the reason given on block 8.2: a hold must arm on
 ; the hold alone or the picker offers a choice the driver silently ignores.
-#HotIf TapHoldHoldLayer(TapHold, "tab") != "" and TapHoldHoldModifier(TapHold, "tab") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-$SC00F:: {
+_TabOnGenericHoldLayerAnyOtherTap(ThisHotkey) {
 	if _TabAcceptVisiblePrediction()
 		return
 	Result := TapHoldOwnHoldLayer("tab", "SC00F", TapHoldDuration(TapHold, "tab"), _TabDispatch)
 	if (Result["tap"] and TapHoldPriorKeyIsSelf("tab"))
 		_TabDispatch()
 }
-#HotIf
 
 
 
@@ -204,25 +189,21 @@ $SC00F:: {
 ; ===================================================
 ; ===================================================
 
-#HotIf TapHoldTapAction(TapHold, "tab") != "alt_tab_monitor" and TapHoldHoldModifier(TapHold, "tab") == "" and TapHoldHoldLayer(TapHold, "tab") == "" and TapHoldTapAction(TapHold, "tab") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld()
-SC00F:: {
+_TabOnGenericTapOnlyHoldNone(ThisHotkey) {
 	if _TabAcceptVisiblePrediction()
 		return
 	_TabDispatch()
 }
-#HotIf
 
 ; With no tap-hold the key stays native, except for the press that completes a
 ; hotstring: the expansion must land before the key moves the focus. A visible
 ; prediction takes precedence over the expansion (HotstringEndKeyCompletes).
-#HotIf TapHoldTapAction(TapHold, "tab") == "" and TapHoldHoldModifier(TapHold, "tab") == "" and TapHoldHoldLayer(TapHold, "tab") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld() and HotstringEndKeyClaim(0x09, "`t")
-SC00F:: {
+_TabOnGenericTapOnlyHoldNone2(ThisHotkey) {
 	if _TabAcceptVisiblePrediction()
 		return
 	if !HotstringCompleteEndKey("`t")
 		TapHoldEmitKeyTap("Tab")
 }
-#HotIf
 
 
 
@@ -247,13 +228,11 @@ SC00F:: {
 ; (dictionary/engine/layer.ahk) owns the press through this same variant, so
 ; the key keeps one no-tap-hold acceptance owner: _TabAcceptVisiblePrediction
 ; picks the completion when no AI prediction is shown.
-#HotIf (LLM_Tooltip_GetText() != "" or DictionaryLayer_CompletionVisible()) and not LayerEnabled and not TapHoldKanaAltGrHeld()
-SC00F:: {
+_TabOnVisibleAIPredictionNoTapHoldOnTheKey(ThisHotkey) {
 	if _TabAcceptVisiblePrediction()
 		return
 	TapHoldEmitKeyTap("Tab")
 }
-#HotIf
 
 
 
@@ -277,28 +256,9 @@ SC00F:: {
 ; emulation's Shift+Space hotkey. The bare key and every chord of Ctrl, Alt,
 ; Shift and Win are therefore declared too; a static variant is created before
 ; every Hotkey() one, and the first eligible variant of an identity fires.
-#HotIf TapHoldPressIsOwned("tab")
-*SC00F::
-SC00F::
-^SC00F::
-!SC00F::
-^!SC00F::
-+SC00F::
-^+SC00F::
-!+SC00F::
-^!+SC00F::
-#SC00F::
-^#SC00F::
-!#SC00F::
-^!#SC00F::
-+#SC00F::
-^+#SC00F::
-!+#SC00F::
-^!+#SC00F::
-{
+_TabOnOwnAutoRepeat(ThisHotkey) {
 	return
 }
-#HotIf
 
 
 
@@ -324,4 +284,36 @@ _TabDispatch() {
 		return
 	}
 	_TapHoldFireAction("tab")
+}
+
+; Creates the hotkeys of this file. The first eligible variant of a hotkey answers,
+; so their order counts. Called once by the entry script, before any other hotkey.
+TabHotkeys() {
+	; SC00F::LAlt remap so the OS hold phase sees Alt (enables Alt+Tab switching).
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "tab") == "alt_tab_monitor" and TapHoldHoldModifier(TapHold, "tab") == "" and TapHoldHoldLayer(TapHold, "tab") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("*SC00F", (ThisHotkey) => (SetKeyDelay(-1), Send("{Blind}{LAlt DownR}"))) ; system-api: AutoHotkey's Send syntax
+	Keys.Create("*SC00F up", (ThisHotkey) => (SetKeyDelay(-1), Send("{Blind}{LAlt Up}"))) ; system-api: AutoHotkey's Send syntax
+	Keys.Create("SC00F", _TabOnAltTabMonitorTap)
+	; Keep this explicit override: the generated remap Up is not this gesture's owner.
+	Keys.Create("SC00F Up", (ThisHotkey) => _TapHoldReleaseTabAltOwner())
+	Keys.Create("^SC00F", (ThisHotkey) => TextPressKey("Tab", "Ctrl"))
+	Keys.Create("^+SC00F", (ThisHotkey) => TextPressKey("Tab", "Ctrl Shift"))
+	Keys.Create("+SC00F", (ThisHotkey) => TextPressKey("Tab", "Shift"))
+	Keys.Create("#SC00F", (ThisHotkey) => TextPressKey("Tab", "Win"))
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldModifier(TapHold, "tab") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("$SC00F", _TabOnGenericHoldModifierAnyOtherTap)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldHoldLayer(TapHold, "tab") != "" and TapHoldHoldModifier(TapHold, "tab") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("$SC00F", _TabOnGenericHoldLayerAnyOtherTap)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "tab") != "alt_tab_monitor" and TapHoldHoldModifier(TapHold, "tab") == "" and TapHoldHoldLayer(TapHold, "tab") == "" and TapHoldTapAction(TapHold, "tab") != "" and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("SC00F", _TabOnGenericTapOnlyHoldNone)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldTapAction(TapHold, "tab") == "" and TapHoldHoldModifier(TapHold, "tab") == "" and TapHoldHoldLayer(TapHold, "tab") == "" and not LayerEnabled and not TapHoldKanaAltGrHeld() and HotstringEndKeyClaim(0x09, "`t"))
+	Keys.Create("SC00F", _TabOnGenericTapOnlyHoldNone2)
+	Keys := CreatedHotkeys((ThisHotkey) => (LLM_Tooltip_GetText() != "" or DictionaryLayer_CompletionVisible()) and not LayerEnabled and not TapHoldKanaAltGrHeld())
+	Keys.Create("SC00F", _TabOnVisibleAIPredictionNoTapHoldOnTheKey)
+	Keys := CreatedHotkeys((ThisHotkey) => TapHoldPressIsOwned("tab"))
+	for Name in [ ; system-api: AutoHotkey's own names of its hotkeys
+		"*SC00F", "SC00F", "^SC00F", "!SC00F", "^!SC00F", "+SC00F", "^+SC00F", "!+SC00F", "^!+SC00F", "#SC00F",
+		"^#SC00F", "!#SC00F", "^!#SC00F", "+#SC00F", "^+#SC00F", "!+#SC00F", "^!+#SC00F"
+	]
+		Keys.Create(Name, _TabOnOwnAutoRepeat)
 }

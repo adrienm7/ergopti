@@ -17,8 +17,7 @@
 _LEE_Source(Variant := "") {
 	global _DriverDir
 	Extra := Variant == "owner_only" ? "TapHoldNewOwner() => 1`n" : _LEB_Variant(Variant)
-	; The child has no suite constants: it waits for the host as long as the suite does.
-	Source := _LEB_Source(Extra . "global TEST_NATIVE_SETTLE_TIMEOUT_MS := " . TEST_NATIVE_SETTLE_TIMEOUT_MS . "`n")
+	Source := _LEB_Source(Extra)
 	Ports := _LEB_Include(_DriverDir . "\tests\fixtures\layouts\layout_engine_ports.ahk")
 	Run := _LEB_Include(_DriverDir . "\tests\fixtures\layouts\layout_engine_run.ahk")
 	Fixtures := _DriverDir . "\tests\fixtures\layouts\"
@@ -28,7 +27,7 @@ _LEE_Source(Variant := "") {
 
 for _LEE_Row in [
 	["load", "", "loading registers exactly the variants of the tables"],
-	["digit_keys", "", "each static digit variant sends its own digit"],
+	["digit_keys", "", "each digit hotkey sends its own digit"],
 	["plain_remap", "", "a plain key asks for no accented letter"],
 	["criterion_default", "", "a roll criterion asked without a name passes none on"],
 	["replies", "", "a reply without text or pattern publishes nothing"],

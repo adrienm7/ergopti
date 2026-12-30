@@ -39,17 +39,23 @@ _LE_edge_load() {
 
 _LE_edge_digit_keys() {
 	global _Digits
-	SendLevel(3)
+	LayoutHotkeys()
 	Expected := ""
 	for Index, Digit in ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"] {
-		Name := Format("sc{:03x}", Index + 1)
-		SendInput("{" . Name . " down}{" . Name . " up}")
+		Name := Format("SC{:03X}", Index + 1)
+		for Edge in [Name, Name . " Up"]
+			_LE_Strike(Edge)
 		Expected .= "down " . Digit . "|up " . Digit . (Index < 10 ? "|" : "")
 	}
-	Started := A_TickCount
-	while _Digits.Length < 20 && A_TickCount - Started < TEST_NATIVE_SETTLE_TIMEOUT_MS
-		Sleep(10)
-	Eq(Expected, Join(_Digits), "each static digit variant sends its own digit")
+	Eq(Expected, Join(_Digits), "each digit hotkey sends its own digit")
+}
+
+; Runs what AutoHotkey would for one hotkey name: the first created variant whose criterion holds.
+_LE_Strike(Name) {
+	for Key in _Keys
+		if Key.name == Name && Key.criterion.Call(Name)
+			return Key.callback.Call(Name)
+	throw Error("no hotkey answers " . Name)
 }
 
 _LE_edge_plain_remap() {

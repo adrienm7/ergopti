@@ -237,7 +237,7 @@ _KeyCombinationReadSlots(Cache, Section, Warn) {
 }
 
 ; Publishes both slot tables and the first-key index the pair hotkeys' #HotIf
-; reads, as one memory swap: every pair hotkey is static and asks at each
+; reads, as one memory swap: every pair hotkey always exists and asks at each
 ; press, so a slot change needs nothing re-registered. A press already taken
 ; keeps its own admitted slots (_KeyCombinationPressAssignmentCurrent).
 ; @param Taps {Map} Pair id -> action; an empty slot has no entry.
@@ -253,8 +253,12 @@ _KeyCombinationPublishSlots(Taps, Holds) {
 	return true
 }
 
-; The #HotIf of the static pair hotkeys (combination_keys.ahk), as HotIf names it.
-global KEY_COMBINATION_HOTKEY_CRITERION := "IsSet(Features) && KeyCombinationOwnsHotkey()"
+KeyCombinationTakesHotkey(*) {
+	return IsSet(Features) && KeyCombinationOwnsHotkey()
+}
+
+; The #HotIf of the pair hotkeys (combination_keys.ahk), as HotIf names it.
+global KEY_COMBINATION_HOTKEY_CRITERION := KeyCombinationTakesHotkey
 ; The chords of Ctrl, Alt, Shift and Win under which combination_keys.ahk
 ; declares each typing key besides its bare and * variants.
 global KEY_COMBINATION_TYPING_CHORDS := ["^", "!", "^!", "+", "^+", "!+", "^!+",
@@ -265,7 +269,7 @@ global KEY_COMBINATION_TYPING_SCAN_NAMES := Map("SC001", true, "SC00F", true, "S
 ; Scan name -> whether its pair hotkeys are On, as last switched.
 global _KeyCombinationHotkeysOn := Map()
 
-; The names of the static pair hotkeys of one key.
+; The names of the pair hotkeys of one key.
 ; @param ScanName {String} "SC039".
 ; @returns {Array}
 KeyCombinationHotkeyNames(ScanName) {
@@ -291,7 +295,7 @@ KeyCombinationSyncHotkeys(HotkeyFn := Hotkey, HotIfFn := HotIf) {
 	global _KeyCombinationTaken, KeyCombinationChords, KEY_COMBINATION_HOTKEY_CRITERION
 	; The suites that load this logic without combination_keys.ahk have no
 	; pair hotkeys to switch; KeyCombinationHotkeysDeclared lives there.
-	if (HotkeyFn == Hotkey) && !IsSet(KeyCombinationHotkeysDeclared)
+	if (HotkeyFn == Hotkey) && !(IsSet(KeyCombinationHotkeysDeclared) && KeyCombinationHotkeysDeclared())
 		return 0
 	if !(_KeyCombinationHotkeysOn is Map)
 		_KeyCombinationHotkeysOn := Map()
@@ -918,7 +922,7 @@ KeyCombinationScopeRows() {
 
 
 ; Applies the combination-only scope using fresh disk inventory inside the
-; admitted commit, live: the pair and chord hotkeys are static and read the
+; admitted commit, live: the pair and chord hotkeys always exist and read the
 ; published tables at each press. Unrecognized slots and other shortcut owners
 ; stay intact.
 ; @param Mode {String} "recommended" or "clear".

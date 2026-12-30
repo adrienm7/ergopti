@@ -4500,9 +4500,6 @@
 		"tools/test/run-windows-replay-route-core.cjs": {
 			"slash": 1
 		},
-		"tools/test/run-windows-terminal-output-plan.cjs": {
-			"slash": 1
-		},
 		"tools/test/scan-log-leaks.cjs": {
 			"hop": 1,
 			"piecewise": 1,
