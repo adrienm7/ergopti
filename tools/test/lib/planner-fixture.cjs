@@ -62,6 +62,7 @@ const PLANNER_DEPENDENCIES = Object.freeze([
 	// The CI change impact planner owns the file-to-lane rule verify-change uses,
 	// and plans each lane's Unit scope.
 	repoPaths.rel('tools.ci', 'scope/change-impact.cjs'),
+	repoPaths.rel('tools.ci', 'scope/manifest-names.cjs'),
 	repoPaths.rel('tools.ci', 'scope/complete-only.cjs'),
 	repoPaths.rel('tools.ci', 'scope/unit-scope.cjs'),
 	repoPaths.rel('tools.ci', 'scope/impact-classes.cjs'),

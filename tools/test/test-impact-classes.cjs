@@ -164,8 +164,6 @@ function data() {
 	tested(locale, 'translations: the tests that read them');
 	const asset = rel('lab.ui') + '/menu/a.html';
 	tested(asset, 'shared window: the tests that name it');
-	gives('manifest/format-shapes.json', 'data', [], 'format shapes: checked once, in Common');
-	leaves('manifest/formats.json');
 	// The same names elsewhere are not that data.
 	for (const file of [hotstrings, asset]) leaves('copies/' + file);
 	const outside = 'the application outside its driver trees';
