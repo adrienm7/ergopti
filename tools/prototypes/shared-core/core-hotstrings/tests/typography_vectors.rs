@@ -1,6 +1,6 @@
 // tools/prototypes/shared-core/core-hotstrings/tests/typography_vectors.rs
 
-//! Replays typography_vectors.json the way a driver types: one scalar at a
+//! Replays typography.cases.json the way a driver types: one scalar at a
 //! time, a buffer of the last scalars, the edits applied to a screen; ⏸ a
 //! pause, ⎋ the caret moved, ⌫ Backspace.
 
@@ -97,7 +97,7 @@ fn type_text(data: &Data, typed: &str, changes: Option<&Value>) -> String {
 #[test]
 fn shared_vectors() {
 	let data = data();
-	let corpus = read("hotstrings", "tests/common/unit/typography_vectors.json");
+	let corpus = read("hotstrings", "tests/common/unit/typography.cases.json");
 	let mut failures = Vec::new();
 	for v in corpus["vectors"].as_array().unwrap() {
 		let typed = v["typed"].as_str().unwrap();

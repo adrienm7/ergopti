@@ -85,6 +85,7 @@ test('every catalogue key is named by its KeyboardEvent.code both ways', () => {
 		assert.equal(names.codeOfKey(entry.id), entry.code);
 	}
 	assert.equal(names.keyOfCode('KeyA'), 'KeyA', 'a key outside the catalogue keeps its code');
+	assert.equal(names.codeOfKey('KeyA'), 'KeyA', 'both ways');
 	assert.throws(() => names.keyOfCode(''), TypeError);
 });
 
@@ -167,6 +168,38 @@ test('the layer swallows LAlt tapping Backspace while another key holds it', () 
 		{ type: 'layer', layer: 'nav', active: true },
 		{ type: 'layer', layer: 'nav', active: false }
 	]);
+});
+
+test('on a layer, another key that would hold it is an ordinary key', () => {
+	const hold = { hold_layer: 'nav', threshold_ms: TAP_HOLD_DATA.timings.default_activation_ms };
+	const engine = engineOf({ caps_lock: hold, left_ctrl: hold });
+	const out = play(engine, [
+		['down', 'caps_lock', 0],
+		['down', 'left_ctrl', 30],
+		['up', 'left_ctrl', 400],
+		['up', 'caps_lock', 500]
+	]);
+	assert.deepEqual(out, [
+		{ type: 'layer', layer: 'nav', active: true },
+		{ type: 'down', key: 'left_ctrl' },
+		{ type: 'up', key: 'left_ctrl' },
+		{ type: 'layer', layer: 'nav', active: false }
+	]);
+	assert.equal(engine.snapshot(510).layer, null);
+});
+
+test('a one-shot Shift is no longer armed once its time is over', () => {
+	const engine = engineOf(
+		{ caps_lock: { tap: 'one_shot_shift', hold: 'shift', threshold_ms: 200 } },
+		{ oneShotTimeoutMs: 1000 }
+	);
+	assert.equal(engine.snapshot(0).oneShotArmed, false);
+	play(engine, [
+		['down', 'caps_lock', 0],
+		['up', 'caps_lock', 100]
+	]);
+	assert.equal(engine.snapshot(200).oneShotArmed, true);
+	assert.equal(engine.snapshot(5000).oneShotArmed, false);
 });
 
 test('a lone Alt hold is masked before its release, then its tap is typed', () => {
@@ -293,4 +326,10 @@ test('invalid configuration and events throw', () => {
 	assert.throws(() => engine.process({ type: 'up', key: 'KeyA', at: 50 }), /went back/);
 	assert.throws(() => engine.process({ type: 'press', key: 'KeyA', at: 200 }), TypeError);
 	assert.throws(() => engine.tick(Number.NaN), TypeError);
+	assert.throws(() => engine.process({ type: 'down', key: '', at: 200 }), /names its key/);
+	assert.throws(() => engine.process(/** @type {any} */ (null)), TypeError);
+	assert.throws(() => createTapHoldEngine(/** @type {any} */ (undefined)), /needs options/);
+	assert.throws(() => recommendedBindings(/** @type {any} */ ({})), /no preset/);
+	assert.throws(() => createKeyNames(/** @type {any} */ ({})), /TAP_HOLD_DATA/);
+	assert.throws(() => createKeyNames(TAP_HOLD_DATA).codeOfKey(''), /key name/);
 });

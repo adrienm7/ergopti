@@ -3,7 +3,7 @@
 ; ==============================================================================
 ; MODULE: « Je tape aussi en » and disabled entries (language-conflicts)
 ; DESCRIPTION:
-; Replays common/tests/corpus/hotstrings/language_conflicts_vectors.json
+; Replays common/tests/corpus/hotstrings/language_conflicts.cases.json
 ; against hotstrings/engine/catalogue/language_conflicts.ahk (macOS and Linux
 ; replay it against the shared Lua module), then its `match` cases through the
 ; real engine and dispatcher with a virtual screen, the per-window switch of
@@ -14,7 +14,7 @@
 #Requires AutoHotkey v2.0
 
 _LCT_Vectors() {
-	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\language_conflicts_vectors.json"
+	Path := A_ScriptDir . "\..\..\common\tests\corpus\hotstrings\language_conflicts.cases.json"
 	return JsonParse(FileRead(Path, "UTF-8"))
 }
 

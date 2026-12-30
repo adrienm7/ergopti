@@ -35,6 +35,7 @@ const sharp = require('sharp');
 const YAML = require('yaml');
 const repoPaths = require('../lib/repo-paths.cjs');
 const Ios = require('../lib/ios-app.cjs');
+const { figuresOf, tableOf } = require('../lib/ios-figures.cjs');
 const { LANES } = require('../ci/scope/change-impact.cjs');
 const { IOS_JOB } = require('../ci/scope/part-plan.cjs');
 const { pushAfter } = require('./lib/phone-push.cjs');

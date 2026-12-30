@@ -26,6 +26,7 @@ import { pathToFileURL } from 'node:url';
 import { parse } from 'smol-toml';
 import repoPaths from '#paths';
 import { carry, carryNothing, makeTrial, policyOf } from './language-files.mjs';
+import { EVEN, isSound } from './sound-row.mjs';
 
 const IOS = repoPaths.abs('ergoptia.ios');
 const ANDROID = repoPaths.abs('ergoptia.android');
@@ -65,6 +66,7 @@ const RESOURCES = path.join(OUT, 'carried');
 const PREPARED = path.join(ANDROID, 'out');
 /** What the Android build prepares that both keyboards read, and what each folder of it becomes here. */
 const SHARED = [
+	'braille',
 	'layouts',
 	'hotstrings',
 	'index.json',
@@ -78,11 +80,12 @@ const run = (command, args) =>
 	execFileSync(command, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
 /** The data of each way to write whose keys are signals, by its name; the scanning has none. */
-const WAYS = ['morse', 'braille', 'chords', 'loops', 'pen'];
+const WAYS = ['morse', 'chords', 'loops', 'pen'];
 
 /**
  * Puts what the signals of a board mean in the file of its layout: the keyboard then holds the
- * code of the board in use, and nothing of the others.
+ * code of the board in use, and nothing of the others. Braille has files of its own, since the
+ * settings choose its code.
  * @param {string} text The layout, as JSON.
  * @returns {string} The same, with « data » beside the way that reads it.
  */
@@ -120,7 +123,8 @@ function shared() {
 			recursive: true
 		});
 	layoutSignals();
-	fs.copyFileSync(path.join(PREPARED, 'cases.tsv'), path.join(OUT, 'cases.tsv'));
+	for (const name of ['cases.tsv', 'braille.tsv', 'braille-likely.tsv'])
+		fs.copyFileSync(path.join(PREPARED, name), path.join(OUT, name));
 	fs.copyFileSync(SPACES, path.join(RESOURCES, path.basename(SPACES)));
 }
 
@@ -173,9 +177,6 @@ function named(name) {
 	if (found === undefined) throw new Error(`settings.toml: the shared data has no ${name}`);
 	return found;
 }
-
-/** Put before a row of keys, it gives them one width, as both phones do until the user says otherwise. */
-const EVEN = 'even,';
 
 /** Whether a shared row or page is for this keyboard: one that names its systems is for them alone. */
 const isForIos = ({ platforms }) => !platforms || platforms.includes('ios');
@@ -406,21 +407,7 @@ function checkedPages() {
 			throw new Error(`settings.toml: ${row.id} depends on ${cause.id}, which no page shows`);
 		if (row.follows && !ids.has(row.follows))
 			throw new Error(`settings.toml: ${row.id} follows ${row.follows}, which iOS lacks`);
-		const isSound = {
-			slot: () => row.id.startsWith('slot:'),
-			color: () => row.default === '',
-			switch: () => typeof row.default === 'boolean',
-			text: () => typeof row.default === 'string',
-			row: () => row.default.startsWith(EVEN),
-			choice: () => row.values.includes(row.default) && row.values.length === row.names.length,
-			action: () =>
-				row.default === undefined &&
-				(row.restores
-					? row.restores.every((id) => ids.has(id))
-					: ['words', 'addresses', 'copies', 'statistics'].includes(row.forgets)),
-			slider: () => row.default >= row.min && row.default <= row.max && row.step > 0
-		}[row.type];
-		if (!isSound?.()) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
+		if (!isSound(row, ids)) throw new Error(`settings.toml: ${row.id} is no sound ${row.type}`);
 	}
 	return pages;
 }

@@ -69,7 +69,7 @@ helpers.describe("Refused adoption with a transaction still held", function()
 
 	helpers.it("delivers the refusal on the cancellation that follows a retirement", function()
 		for _, cancel in ipairs({ function(w) w.factory.cancel_transfer(w.brand) end,
-			function(w) w.operation:cancel() end }) do
+			function(w) w.operation:cancel() end, function(w) w.operation:request_cancel() end }) do
 			conflicted(function(world)
 				helpers.assert_eq(world.factory.retire_artifact(world.brand), true)
 				cancel(world)

@@ -108,4 +108,18 @@ helpers.describe("device ledger: what an identity is made from", function()
 			end)
 		end)
 	end
+
+	helpers.it("asks the store which id it holds this machine's rows under", function()
+		resolved({}, function(given, _, _, DeviceLedger)
+			local asked, answer = nil, { "id-a" }
+			DeviceLedger.reset({ query_rows = function(sql) asked = sql return answer end })
+			helpers.assert_eq(given.recorded_id("a'b"), "id-a")
+			helpers.assert_eq(asked, "SELECT device_id FROM devices WHERE os='linux' AND host_signature='a''b' "
+				.. "ORDER BY created_at, device_id LIMIT 1;")
+			answer = {}
+			helpers.assert_nil(given.recorded_id("a"))
+			answer = nil
+			helpers.assert_nil(given.recorded_id("a"))
+		end)
+	end)
 end)

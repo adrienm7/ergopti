@@ -21,6 +21,7 @@ import { DEAD, writeLayout } from './layout-pack.mjs';
 import makeData from './make-data.cjs';
 import systemLayouts from './make-system-layouts.cjs';
 import { machineVectors, tapHoldCases } from './tap-hold-cases.mjs';
+import workflows from './workflow-texts.cjs';
 import { createRequire } from 'node:module';
 
 const { loadPolicy } = createRequire(import.meta.url)(
@@ -118,6 +119,7 @@ function layouts() {
 		path.join(ASSETS, 'index.json'),
 		JSON.stringify(index.filter(([id]) => usual.has(id)))
 	);
+	fs.writeFileSync(path.join(ASSETS, 'workflows.json'), JSON.stringify(workflows.rules()));
 	boards(data.boards);
 	scores(usual);
 	return index.length;

@@ -178,6 +178,13 @@ KeystatsQuery(Name, Params := Map()) {
 			["slot", "updated_at", "s"],
 			["literal", ") ON CONFLICT(device_id) DO UPDATE SET name = excluded.name, os = excluded.os, os_version = excluded.os_version, host_signature = excluded.host_signature, updated_at = excluded.updated_at`;"]
 		],
+		"devices.recorded_for_host", [
+			["literal", "SELECT device_id FROM devices WHERE os="],
+			["slot", "os", "s"],
+			["literal", " AND host_signature="],
+			["slot", "host_signature", "s"],
+			["literal", " ORDER BY created_at, device_id LIMIT 1`;"]
+		],
 		"devices.import_watermark", [
 			["literal", "UPDATE devices SET imported_data_sql_size="],
 			["slot", "size", "i"],

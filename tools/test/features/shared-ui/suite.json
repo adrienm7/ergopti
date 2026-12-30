@@ -1833,6 +1833,15 @@
 			"cmd": "node",
 			"args": ["tools/test/test-site-reading-sources.cjs"],
 			"repro": "npm run test:site-reading-sources"
+		},
+		{
+			"id": "hotstrings-web-package",
+			"ordinal": 1481,
+			"name": "the hotstring editor package passes its own tests and leaves no line, branch or function out",
+			"cmd": "node",
+			"args": ["tools/test/test-hotstrings-web-package.cjs"],
+			"repro": "npm run test:hotstrings-web-package",
+			"platforms": ["linux"]
 		}
 	]
 }

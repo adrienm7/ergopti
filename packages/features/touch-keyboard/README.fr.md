@@ -33,7 +33,7 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 
 ## Données
 
-<!-- translates: a0780bb8e558 -->
+<!-- translates: f5f5a7755d9b -->
 
 - `emoji/list.txt` : tous les emojis d’Unicode, par groupe, avec leur nom français et leurs couleurs de peau. La
   première ligne donne les versions.
@@ -48,8 +48,6 @@ touches, leurs codes et les ordres de la dictée. Ce sont aussi les règles de l
 - `look.json` : les accents, les thèmes, les jeux de couleurs tout faits et les styles des touches. Les autres couleurs
   dérivent d’un accent et d’un neutre, puis bougent jusqu’au contraste donné ici.
 - `themes.json` : les thèmes tout faits, par groupe, de six couleurs chacun, lisibles à 7:1 tels qu’ils sont écrits.
-- `statistics.json` : les périodes et les chiffres de la page des statistiques de frappe ; les durées qui décident d’une
-  pause sont celles des ordinateurs.
 - `hotstrings.json` : les familles de hotstrings qu’un téléphone propose, leur nom, un exemple, et si chacune est
   activée tant que l’utilisateur n’a rien choisi.
 - `settings/pages.json` et `settings/choices.json` : les pages de réglages, leurs sections et leurs lignes avec la valeur

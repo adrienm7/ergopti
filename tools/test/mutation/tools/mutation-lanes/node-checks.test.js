@@ -151,6 +151,36 @@ test('a test file a registered check already starts with a flag is not added aga
 	);
 });
 
+test('a check registered with a pattern is one check for each file it starts', () => {
+	const files = suite([
+		{ args: ['--test', 'web/*/*.test.js', 'one.test.cjs'], exclusive: true },
+		{ args: ['--flag', '--test', 'web/unit/*.test.js'] },
+		{ args: ['--test', 'web/unit/{a,b}.test.js'] },
+		{ args: ['--test', 'gone/*.test.js'] }
+	]);
+	const tree = ['web/unit/a.test.js', 'web/unit/b.test.js', 'web/unit/help.js', 'one.test.cjs'];
+	const found = inTree(files, (root) => nodeChecks(root, tree));
+	assert.deepEqual(
+		found.map(({ args, name, script, exclusive }) => [
+			args.join(' ') === name,
+			name,
+			script,
+			exclusive
+		]),
+		[
+			[true, '--test web/unit/a.test.js', 'web/unit/a.test.js', true],
+			[true, '--test web/unit/b.test.js', 'web/unit/b.test.js', true],
+			[true, '--test one.test.cjs', 'one.test.cjs', true],
+			[true, '--flag --test web/unit/a.test.js', 'web/unit/a.test.js', false],
+			[true, '--flag --test web/unit/b.test.js', 'web/unit/b.test.js', false]
+		],
+		'each once, however many patterns name it'
+	);
+	const [first] = found;
+	assert.equal(found.at(-1).seconds, found.at(-2).seconds);
+	assert.ok(first.seconds > 0 && first.seconds < found.at(-1).seconds, 'its share of the time');
+});
+
 test('a name at the very start of a file is read whole', () => {
 	assert.deepEqual(reaching({ 'target.cjs': '', 'list.cjs': 'target.cjs' }), [
 		'list.cjs',

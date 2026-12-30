@@ -12,6 +12,10 @@
 --- crashed a daemon that had a WebView open. reserve_webkit_gc_signal() moves
 --- the collector to SIGUSR2, which the daemon never handles, and must run before
 --- anything loads WebKit.
+---
+--- Last, a write to a process that just ended: its signal (SIGPIPE) ended the
+--- daemon, and the keyboard with it. survive_closed_pipes() leaves the write its
+--- error instead, which every writer already answers.
 --- ==============================================================================
 local M = {}
 local active = nil
@@ -20,6 +24,8 @@ local active = nil
 M.RELOAD_SIGNAL = 10
 --- SIGUSR2 on Linux: the signal JavaScriptCore's collector uses in this process.
 M.WEBKIT_GC_SIGNAL = 12
+-- SIGPIPE: a write whose reader is gone.
+local CLOSED_PIPE_SIGNAL = 13 -- system-api: Linux's own number
 local WEBKIT_GC_ENV = "JSC_SIGNAL_FOR_GC"
 
 --- Moves WebKit's collector off the reload signal for this process and the
@@ -36,6 +42,15 @@ function M.reserve_webkit_gc_signal(setenv)
 	local set_ok, set = pcall(setenv, WEBKIT_GC_ENV, tostring(M.WEBKIT_GC_SIGNAL))
 	if not set_ok or set ~= true then return false, "The WebKit GC signal could not be reserved" end
 	return true
+end
+
+--- Makes a write to an ended process fail instead of ending the daemon. A systemd
+--- service starts this way; a desktop autostart, a Flatpak or a terminal does not.
+--- Call before the first process starts. libuv gives its children the default back.
+function M.survive_closed_pipes()
+	local ffi = require("ffi")
+	pcall(ffi.cdef, "void (*signal(int, void (*)(int)))(int);") -- system-api: the C library's own declaration
+	ffi.C.signal(CLOSED_PIPE_SIGNAL, ffi.cast("void (*)(int)", 1)) -- SIG_IGN
 end
 
 --- Reports physical retirement, including a refused partial installation.

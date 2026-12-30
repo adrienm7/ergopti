@@ -358,6 +358,7 @@ _HsTplOpenUrl(Url) {
 _HsTplResetMatcher() {
 	global HSE_Buffer, HSE_PrivateAncestry, HSE_StartIsWordBoundary
 	TypedWord_Leave("gone")
+	TypographyLayer_Forget()
 	HSE_Buffer := ""
 	HSE_PrivateAncestry := ""
 	HSE_StartIsWordBoundary := false

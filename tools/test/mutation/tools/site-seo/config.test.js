@@ -207,7 +207,12 @@ test('crawlers, robots and llms', () => {
 			'llms.sections[App].prefixes must be a list of non-empty strings'
 		],
 		[(c) => (c.llms.other_section = ''), 'llms.other_section must be a non-empty string'],
-		[(c) => (c.llms.full_max_bytes = 0), 'llms.full_max_bytes must be a positive integer']
+		[(c) => (c.llms.full_max_bytes = 0), 'llms.full_max_bytes must be a positive integer'],
+		[
+			(c) => (c.llms.full_leaves_out = ['']),
+			'llms.full_leaves_out must be a list of non-empty strings'
+		],
+		[(c) => (c.indexnow.key = 123456789), 'indexnow.key must be 8-128 letters, digits or dashes']
 	]);
 	accepts([(c) => (c.robots_disallow = []), (c) => (c.llms.sections = [])]);
 });

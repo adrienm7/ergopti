@@ -816,12 +816,9 @@ local function commitGesture(now)
 		return
 	end
 
-	local dir = Geometry.computeDir(dx, dy, mf)
-	Logger.debug(LOG, "commitGesture: computeDir → %s (lockedDir=%s)", tostring(dir), tostring(gs.lockedDir))
-	if not dir then
-		Logger.debug(LOG, "commitGesture: no direction computed — return")
-		return
-	end
+	-- What is no tap traveled TAP_MAX_DELTA, above every swipe minimum.
+	local dir = assert(Geometry.computeDir(dx, dy, mf), "a swipe longer than a tap has no direction")
+	Logger.debug(LOG, "commitGesture: computeDir → %s (lockedDir=%s)", dir, tostring(gs.lockedDir))
 
 	-- Enforce gesture axis lock at commit time. The post-last-live-fire centroid
 	-- drift during finger lift-off can produce a dx/dy that points to a DIFFERENT
@@ -890,14 +887,9 @@ local function commitGesture(now)
 				slot, sign)
 			return
 		end
-		if math.abs(sd) >= SWIPE_MIN then
-			if triggerAction(action, sd, slot) then
-				Logger.info(LOG, "COMMIT X1 FIRE slot=%s action=%s sign=%d sd=%.2f (prevLiveSlot=%s prevLiveSign=%s)",
-					slot, action, sign, sd, tostring(gs.liveAxisSlot), tostring(gs.liveAxisSign))
-			end
-		else
-			Logger.warn(LOG, "commitGesture x1: BELOW THRESHOLD (|sd|=%.2f < SWIPE_MIN=%.2f) — not firing slot %s",
-				math.abs(sd), SWIPE_MIN, slot)
+		if triggerAction(action, sd, slot) then
+			Logger.info(LOG, "COMMIT X1 FIRE slot=%s action=%s sign=%d sd=%.2f (prevLiveSlot=%s prevLiveSign=%s)",
+				slot, action, sign, sd, tostring(gs.liveAxisSlot), tostring(gs.liveAxisSign))
 		end
 	end
 end
@@ -1041,13 +1033,10 @@ function M.process_frame(touches, frame_stamp)
 
 	if n == 0 then
 		stopScrollBlock()
-		if gs.active and gs.startPos and gs.endPos then
+		if gs.active then
 			Logger.info(LOG, "process_frame: n=0 → fingers lifted, calling commitGesture (was active)")
 			commitGestureSafely(now)
 			noteGestureEnd(delivered)
-		elseif gs.active then
-			Logger.debug(LOG, "process_frame: n=0 but startPos/endPos missing (startPos=%s, endPos=%s)",
-				tostring(gs.startPos), tostring(gs.endPos))
 		end
 		resetGS()
 		return

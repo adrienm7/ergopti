@@ -417,6 +417,15 @@ function aScratchFolderIsMadeWhenNoneIsGiven(work) {
 	const [made] = fs.readdirSync(temp);
 	assert.match(made, /^rename-drill-/);
 	assert.equal(done.calls[1].cwd, path.join(temp, made));
+	// Outside a runner, the temporary folder of the host is used.
+	const host = fs.mkdtempSync(path.join(work, 'host-'));
+	const env = { RUNNER_TEMP: '', TMPDIR: host, TEMP: host, TMP: host };
+	const local = drill(work, ['--product'], { env, given: false });
+	assert.equal(local.status, 0, local.stderr);
+	const [own] = fs
+		.readdirSync(host)
+		.filter((name) => fs.statSync(path.join(host, name)).isDirectory());
+	assert.equal(local.calls[1].cwd, path.join(host, own));
 }
 
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'drill-command-'));

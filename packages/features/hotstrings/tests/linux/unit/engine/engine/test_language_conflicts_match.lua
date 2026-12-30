@@ -3,7 +3,7 @@
 --- ==============================================================================
 --- MODULE: « Je tape aussi en » — Unit Tests (shared engine, Linux)
 --- DESCRIPTION:
---- Replays the `match` cases of language_conflicts_vectors.json through the
+--- Replays the `match` cases of language_conflicts.cases.json through the
 --- real shared engine (a tagged entry is out when its language is typed, kept
 --- otherwise, and a lower entry takes over), then the per-application switch
 --- through the daemon's owner (language_settings.follow_focus, no reload), the
@@ -19,7 +19,7 @@ local LanguageSettings = require("hotstrings.engine.catalogue.language_settings"
 local Manifest = require("menu.engine.manifest_reader")
 
 local function load_vectors()
-	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/language_conflicts_vectors.json"
+	local path = helpers.driver_root() .. "/../common/tests/corpus/hotstrings/language_conflicts.cases.json"
 	local file = assert(io.open(path, "rb"))
 	local raw = file:read("*a")
 	file:close()

@@ -162,6 +162,41 @@ public class AimsTest {
 		}
 	}
 
+	/** Both phones move the same areas for the same touches. */
+	@Test
+	@Config(qualifiers = PHONE)
+	public void everyAreaOfTheSharedCases() throws Exception {
+		start(1170);
+		org.json.JSONArray all = ExtrasTest.shared("aims_vectors.json", "cases");
+		Assert.assertTrue(all.length() > 4);
+		for (int i = 0; i < all.length(); i++) {
+			org.json.JSONObject one = all.getJSONObject(i);
+			Aims aims = new Aims(t.k);
+			aims.at("shared " + i);
+			aims.field(true);
+			org.json.JSONArray touches = one.getJSONArray("touches");
+			for (int j = 0; j < touches.length(); j++) {
+				org.json.JSONObject touch = touches.getJSONObject(j);
+				for (int n = 0; n < touch.getInt("times"); n++) aims.touch(
+					touch.getString("code"),
+					"e",
+					0,
+					0,
+					(float) touch.getDouble("dx"),
+					(float) touch.getDouble("dy")
+				);
+			}
+			aims.field(true);
+			org.json.JSONObject areas = one.getJSONObject("areas");
+			for (java.util.Iterator<String> codes = areas.keys(); codes.hasNext(); ) {
+				String code = codes.next();
+				float[] moved = aims.shift(new Board.Key(Board.CHAR, code, 0, 0, 1));
+				Assert.assertEquals(one.getString("name") + " " + code, areas.getJSONArray(code).getDouble(0), moved[0], .01);
+				Assert.assertEquals(one.getString("name") + " " + code, areas.getJSONArray(code).getDouble(1), moved[1], .01);
+			}
+		}
+	}
+
 	/** The drawing never follows. */
 	@Test
 	@Config(qualifiers = PHONE)

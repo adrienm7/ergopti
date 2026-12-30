@@ -122,8 +122,7 @@ export function parseHtml(html) {
 	let index = 0;
 	const length = html.length;
 	const pushText = (text) => {
-		if (text)
-			current().children.push({ type: 'text', text: decodeEntities(text), parent: current() });
+		current().children.push({ type: 'text', text: decodeEntities(text), parent: current() });
 	};
 	while (index < length) {
 		const open = html.indexOf('<', index);
@@ -146,7 +145,7 @@ export function parseHtml(html) {
 		if (endTag) {
 			const tag = endTag[1].toLowerCase();
 			const at = stack.findLastIndex((node) => node.tag === tag);
-			if (at > 0) stack.length = at;
+			if (at !== -1) stack.length = at;
 			index = open + endTag[0].length;
 			continue;
 		}
@@ -181,8 +180,8 @@ export function parseHtml(html) {
 					parent: element
 				});
 			}
-			const closeEnd = close === -1 ? length : html.indexOf('>', close) + 1;
-			index = closeEnd > 0 ? closeEnd : length;
+			const closed = html.indexOf('>', end);
+			index = closed === -1 ? length : closed + 1;
 			continue;
 		}
 		stack.push(element);

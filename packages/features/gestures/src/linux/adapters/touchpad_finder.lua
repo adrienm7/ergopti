@@ -284,10 +284,8 @@ function M.describe(device, probe)
 	if wide or maximum64 == maximum32 then
 		out.max_fingers = maximum64
 	else
-		if not capabilities and type(probe) == "function" then
-			local called, result = pcall(probe, out.path)
-			if called and type(result) == "table" then capabilities = result end
-		end
+		-- A device without a 64-bit word shows its slot in the 32-bit reading only,
+		-- so the slot probe above has already read its capabilities.
 		local maximum = capabilities and capabilities.max_fingers
 		if type(maximum) == "number" and maximum >= 0 and maximum <= 5 and maximum % 1 == 0 then
 			out.max_fingers = maximum

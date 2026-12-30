@@ -656,11 +656,7 @@ function M.new(opts)
 				return
 			end
 			if not body then
-				if reason == "parse_failed" then
-					Logger.warn(LOG, "Background check returned %s.", detail)
-				else
-					Logger.warn(LOG, "Background check failed: %s.", detail)
-				end
+				Logger.warn(LOG, "Background check returned %s.", detail)
 				complete(false, nil, request_sequence)
 				return
 			end
@@ -690,10 +686,6 @@ function M.new(opts)
 			now = now, started_at = started_at, interval = interval,
 			state = current_record, timing = timing,
 		})
-		if due_at == nil then
-			Logger.debug(LOG, "Automatic update checks are off.")
-			return true
-		end
 		if due_at > now then
 			return arm(Schedule.delay_until(due_at, now, timing))
 		end

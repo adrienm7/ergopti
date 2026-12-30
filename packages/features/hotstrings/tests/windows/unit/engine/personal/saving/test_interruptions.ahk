@@ -25,15 +25,19 @@ _PIN_KeysGoThrough() {
 	Body(Path, Logged) {
 		Free := 0
 		Notes(Answer) => (Args*) => (Free := !A_IsCritical, HasMethod(Answer, "Call") ? Answer.Call(Args*) : Answer)
-		LetsKeysIn(Name, Asked, Answer, Run) {
+		LetsKeysIn(Name, Asked, Answer, Run, Method := "Call") {
 			Free := "not reached"
 			Critical("On")
-			try _HUI_With([[Asked, Notes(Answer)]], Run), Held := A_IsCritical
+			try _HUI_With([[Asked, Method, Notes(Answer)]], Run), Held := A_IsCritical
 			finally Critical("Off")
 			AssertEqual("1 1", Free . " " . (Held > 0), Name)
 		}
 		Lease := _PersonalTomlWriteLeaseTryAcquire
-		LetsKeysIn("read", TOML_ParseHotstringDocument, Map(), () => ReadPersonalToml(true))
+		; The reader keeps the last texts it parsed: whoever read this one before, here or in
+		; an earlier test, it is not parsed again, so the listener is where every read goes.
+		Nothing := { text: "", lines: [], document: Map(), records: [], physical: [], exact: true }
+		ReadPersonalToml(true)
+		LetsKeysIn("read", HotstringReadableSource, Nothing, () => ReadPersonalToml(true), "Read")
 		LetsKeysIn("save", _PersonalTomlPreserveModel, "text", () => WritePersonalToml(_PRS_Model()))
 		LetsKeysIn("replace", StaleTempAgeMs, 60000, () => _PersonalTomlWriteAtomic(Path, "text"))
 		LetsKeysIn("patch", Lease, 0, () => _PersonalTomlCommitPatch(Path, (Text) => Text))

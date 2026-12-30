@@ -121,8 +121,14 @@ local function retry_cases()
 	helpers.it("waits while the shared file cannot be read", function()
 		local files = memory({ [OWN] = OWN_AFTER, [SHARED] = AFTER })
 		files.unreadable = SHARED
+		local asked, read = 0, files.read_with_status
+		function files.read_with_status(path)
+			if path == SHARED then asked = asked + 1 end
+			return read(path)
+		end
 		helpers.assert_eq(restore(receipt(), files), false)
 		helpers.assert_eq(files.writes, {})
+		helpers.assert_eq(asked, 1, "one attempt asks a locked file once")
 	end)
 end
 
@@ -185,6 +191,15 @@ local function edited_meanwhile_cases()
 		local files = memory({ [OWN] = OWN_AFTER, [SHARED] = "[delays\nshort = 9\n" })
 		helpers.assert_eq(restore(receipt(), files), false)
 		helpers.assert_eq(files.writes, {})
+	end)
+
+	helpers.it("still removes the shared file it created once a broken edit is taken back", function()
+		local files = memory({ [OWN] = OWN_AFTER, [SHARED] = "[delays\nshort = 9\n" })
+		local file = receipt({ status = "absent" })
+		helpers.assert_eq(restore(file, files), false)
+		files.contents[SHARED] = AFTER
+		helpers.assert_eq(restore(file, files), true)
+		helpers.assert_eq(files.contents, { [OWN] = OWN_BEFORE })
 	end)
 end
 

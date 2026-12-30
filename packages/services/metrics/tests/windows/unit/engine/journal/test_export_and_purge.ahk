@@ -41,7 +41,7 @@ _KEP_Typed(Id, Timestamp) {
 
 _KEP_Count(Home) {
 	Db := KLR_BuildDatabase(Home.Root)
-	AssertTrue(Db != 0, "the statistics can be read")
+	AssertTrue(Db != 0, "the statistics can be read; the log says: " . ArrayJoin(Home.Lines, " / "))
 	return SQLite_Query(Db, "SELECT COUNT(*) AS n FROM events_shortcut;")[1]["n"]
 }
 

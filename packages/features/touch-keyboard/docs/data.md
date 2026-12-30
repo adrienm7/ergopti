@@ -20,5 +20,9 @@ emojis the computers. The [README](../README.md#data) describes the others.
 - `language_files.json`: the files of the languages, which the phones download by themselves, and how often they look
   for newer ones ([how](language-files.md)); `fresh_words.json`: what the phones say of them.
 - `typing.json`: the titles that a name follows after their dot, the units a no-break space ties to their
-  number, and the words that a hyphen joins.
+  number and the words that a hyphen joins; also what begins an item of a list.
+- `statistics.json`: the periods and the figures of the page of the typing statistics; the times they count by are those
+  of the computers.
+- `strikes.json`: what the settings of Android alone say of the shortcuts struck several times or in a row.
+- `drawn.json`: what a drawn word may be beside those of the dictionaries, such as « c’est » in one move.
 - `settings/profiles.json`: the ready-made profiles, each a set of values for some of these settings.

@@ -592,7 +592,7 @@ description_key = "menu.hotstrings.magic_key_space_enabled"
 # + − × ÷, parentheses and percents in their usual order; a date, a version or
 # « f(2) = » give nothing. The rule is one shared function,
 # common/hotstrings/engine/matcher/typed_sum.lua, which the AutoHotkey port and the phone
-# keyboards (Sum.java, Sum.swift) replay from typed_sum_vectors.json. Off on a
+# keyboards (Sum.java, Sum.swift) replay from typed_sum.cases.json. Off on a
 # computer, where text appears unasked; the phones offer the result in their bar,
 # on by default (maintainer request of 2026-12-27: every phone feature on the
 # computers, a doubtful one off).
@@ -614,7 +614,7 @@ description_key = "menu.hotstrings.typed_sums_enabled"
 # Backspace deletes the last character, as everywhere else. The rule is one
 # shared function, common/hotstrings/engine/backspace_restore.lua, which the
 # AutoHotkey port replays from common/tests/corpus/hotstrings/
-# backspace_restore_vectors.json.
+# backspace_restore.cases.json.
 [[features.hotstrings]]
 id = "backspace_restore_enabled"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
@@ -763,7 +763,7 @@ description_key = "menu.hotstrings.cascade_max_arrows"
 # stored. Off by default: it is a learning aid the user asks for. The rule is
 # common/hotstrings/engine/matcher/opportunity.lua and reminder.lua, and their
 # Windows twin hotstrings/engine/expander/opportunity.ahk, held together by
-# common/tests/corpus/hotstrings/opportunity_vectors.json.
+# common/tests/corpus/hotstrings/opportunity.cases.json.
 [[features.hotstrings]]
 id = "reminder_mode"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
@@ -785,7 +785,7 @@ description_key = "menu.hotstrings.reminder_mode"
 # rule and the per-application lookup are
 # common/hotstrings/engine/catalogue/language_conflicts.lua and its Windows twin
 # hotstrings/engine/catalogue/language_conflicts.ahk, held together by
-# common/tests/corpus/hotstrings/language_conflicts_vectors.json.
+# common/tests/corpus/hotstrings/language_conflicts.cases.json.
 [[features.hotstrings]]
 id = "typed_languages"
 requires = { macos = [], linux = ["evdev", "uinput"], windows = [] }
@@ -1910,7 +1910,7 @@ description_key = "menu.hotstrings.dictionary.disabled_apps"
 # switch starts off until the maintainer decides its default (asked on
 # 2026-12-22); the kinds under it are on, so it is enough. The rules are
 # hotstrings/engine/dynamic/typography.lua (macOS, Linux) and its Windows and browser
-# ports, held together by typography_vectors.json. The switch is not named
+# ports, held together by typography.cases.json. The switch is not named
 # `enabled`: Windows reads a section with that leaf as one feature.
 [[features.hotstrings.typography]]
 id = "active"

@@ -35,9 +35,12 @@ function observers() {
 	return { made, IntersectionObserver };
 }
 
-/** The live board. */
-async function keyviz() {
-	const box = new Element('div', { dataset: { liveBoard: '../js/board.js', layout: 'ergo' } });
+/** The live board, with the words of the page when it has some. */
+async function keyviz(words) {
+	const given = words && { words: JSON.stringify(words) };
+	const box = new Element('div', {
+		dataset: { liveBoard: '../js/board.js', layout: 'ergo', ...given }
+	});
 	const document = new Element('document', { baseURI: 'https://s.test/a/b/' }).on(
 		'[data-live-board]',
 		box
@@ -66,6 +69,7 @@ async function keyviz() {
 	assert.equal(starts.length, 1);
 	assert.equal(starts[0][0], box);
 	assert.equal(starts[0][1], 'ergo');
+	assert.deepEqual(plain([starts[0][2]]), plain([words]));
 }
 
 /** The playground button. */
@@ -201,6 +205,7 @@ async function motion() {
 
 check(async () => {
 	await keyviz();
+	await keyviz({ layer: 'Layer' });
 	await playground();
 	await motion();
 });

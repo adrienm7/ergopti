@@ -15,6 +15,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 
 import repoPaths from '../../../../lib/repo-paths.cjs';
+import { askedWindows } from './lib/asked-windows.js';
 import { assertRefused, json, manifestOf, repository } from './lib/repo.js';
 
 const SCRIPT = 'move-folder.cjs';
@@ -157,6 +158,14 @@ test('a move carries every reference, records the former path and stages it all'
 		'R  old/app/ui/page.js -> pkg/core/app/ui/page.js'
 	]);
 	assert.equal(repo.git('rev-list', '--count', 'HEAD').trim(), '1', 'nothing is committed');
+});
+
+test('a move opens no window for Git', (t) => {
+	const repo = world(t);
+	const { env, hidden } = askedWindows(repo);
+	const run = repo.run(SCRIPT, [...MOVE, '--apply'], env);
+	assert.equal(run.status, 0, run.stderr);
+	assert.deepEqual(hidden('mv'), [true]);
 });
 
 test('a file a generator adds to a moved folder is staged with it', (t) => {

@@ -148,3 +148,37 @@ test('a window of one character averages and shares over that character', () => 
 	assert.equal(historical.c['[BS]'].t, 140_000);
 	assert.equal(today[day.spec.name].c['[BS]'].c, historical.c['[BS]'].c);
 });
+
+test('a day without any application is left out', () => {
+	const made = model();
+	made.stub.chance(() => false);
+	assert.deepEqual(made.build_days(), []);
+});
+
+test('a yesterday that ends the window is not today', () => {
+	const made = model();
+	const day = appDay(made, 100);
+	made.stub.build_days(() => [{ date: '2026-01-09', is_today: false, apps: [day] }]);
+	made.fs.log.length = 0;
+	made.main();
+	const written = made.fs.log.find((entry) => entry[1].endsWith('typing_prefetch.json'));
+	const { historical, today } = JSON.parse(written[2])._prefetch_data;
+	assert.deepEqual(today, {});
+	assert.ok(historical.c.e.c > 0, 'its characters are in the history all the same');
+});
+
+test('a key only shortcuts press is cold without them, and Tab counts its characters', () => {
+	const pressed = (made) => made.build_historical(totals({ chars: 550_000 }), 100);
+	const made = model();
+	made.stub.jitter((value) => value);
+	const keys = { escape: 53, left: 123, right: 124, down: 125, up: 126 };
+	const usual = pressed(made);
+	for (const [token, code] of Object.entries(keys))
+		assert.equal(usual.kc[code].c, usual.sc[token].c, token);
+	assert.equal(usual.kc[48].c, usual.c['[TAB]'].c + (usual.sc.tab?.c ?? 0));
+	for (const token of ['tab', ...Object.keys(keys)]) delete made.SHORTCUT_WEIGHTS[token];
+	const without = pressed(made);
+	for (const [token, code] of Object.entries(keys))
+		assert.equal(Object.hasOwn(without.kc, code), false, token);
+	assert.equal(without.kc[48].c, without.c['[TAB]'].c);
+});

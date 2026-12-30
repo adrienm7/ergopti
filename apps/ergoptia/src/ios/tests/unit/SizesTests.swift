@@ -46,7 +46,7 @@ final class SizesTests: XCTestCase {
 			$0["apart_openOpen"] = .number(30)
 			$0["space_flat"] = .number(8)
 		}
-		func sizes(_ width: Double, _ height: Double) -> Sizes { Sizes(settings, .split, screen: (width, height)) }
+		func sizes(_ width: Double, _ height: Double) -> Sizes { Sizes(settings, .split, screen: Screen(width: width, height: height)) }
 		XCTAssertEqual(sizes(820, 1180).keyHeight, 60, "nothing is apart until asked")
 		settings["openApart"] = .flag(true)
 		XCTAssertEqual(sizes(820, 1180).keyHeight, 70)

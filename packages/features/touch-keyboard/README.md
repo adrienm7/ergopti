@@ -71,8 +71,6 @@ applications read stays here: the boards of big keys, their codes, the dictation
 - `look.json`: the accents, the themes, the ready-made sets of colors and the styles of the keys. The other colors are
   derived from an accent and a neutral, and moved until they reach the contrast given here.
 - `themes.json`: the ready-made themes by group, six colors each, that read at 7:1 as they are written.
-- `statistics.json`: the periods and the figures of the page of the typing statistics; the times they count by are those
-  of the computers.
 - `hotstrings.json`: the families of hotstrings a phone offers, their names, an example, and whether each is on until
   the user chooses.
 - `settings/pages.json` and `settings/choices.json`: the pages of settings, their sections and rows with the default of

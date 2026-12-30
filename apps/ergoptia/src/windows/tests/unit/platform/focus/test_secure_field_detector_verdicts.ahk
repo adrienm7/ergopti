@@ -21,6 +21,14 @@ _SFV_Desktop() {
 Test("secure field: a locked or secure input desktop is recognized and fails closed (secure-field-verdicts)",
 	_SFV_Desktop)
 
+_SFV_ChangingWindow() {
+	Text := PlatformChildRun("secure_field_verdicts.ahk", "changing")
+	AssertContains(Text, "-> <1>", "a password manager in front is secure")
+	AssertFalse(InStr(Text, "-> <0>"), "whoever asks while it comes to the front: " . Text)
+}
+Test("secure field: a password manager coming to the front is never a plain window (secure-field-verdicts)",
+	_SFV_ChangingWindow)
+
 _SFV_Applications() {
 	PlatformChildExpect("secure_field_verdicts.ahk", "applications", "-> <0>", "-> <0>",
 		"FileRead(shared\data\secure_apps.json UTF-8)", "JsonParse(the list)", "-> <1>", "-> <1>", "-> <0>",
@@ -140,7 +148,9 @@ _SFV_Native() {
 		"1 conclusive 1", "WinGetClass(ahk_id 600)", "WinGetStyle(ahk_id 600)", "1 conclusive 1",
 		"WinGetClass(ahk_id 600)", "WinGetStyle(ahk_id 600)", "1 conclusive 1", "WinGetClass(ahk_id 600)",
 		"0 conclusive 0", "WinGetClass(ahk_id 600)", "0 conclusive 0", "WinGetClass(ahk_id 600)",
-		"WinGetStyle(ahk_id 600)", "0 conclusive 1", "WinGetClass(ahk_id 600)",
+		"WinGetStyle(ahk_id 600)", "0 conclusive 1", "WinGetClass(ahk_id 600)", "WinGetStyle(ahk_id 600)",
+		"debug SecureField: Native field classification failed for hwnd 600: Expected a Number but got a String..",
+		"0 conclusive 0", "WinGetClass(ahk_id 600)",
 		"debug SecureField: Native field classification failed for hwnd 600: WinGetClass failed.", "0 conclusive 0",
 		"WinGetClass(ahk_id 600)", "WinGetStyle(ahk_id 600)",
 		"debug SecureField: Native field classification failed for hwnd 600: WinGetStyle failed.", "0 conclusive 0")

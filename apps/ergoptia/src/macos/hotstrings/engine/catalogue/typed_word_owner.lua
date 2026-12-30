@@ -22,6 +22,7 @@ local M = {}
 local Logger = require("core.logger.engine.logger")
 local TimerScheduler = require("core.events.timer_scheduler")
 local TypedWord = require("hotstrings.engine.catalogue.typed_word")
+local TypographyLayer = require("hotstrings.engine.dynamic.typography.layer")
 local WakeWatcher = require("core.events.wake_watcher")
 
 local LOG = "hotstrings.catalogue.typed_word"
@@ -56,7 +57,7 @@ end
 --- @param caret string "here", "elsewhere" or "unsure" as for typed_word.lua,
 ---   "word_deleted" for Option+Backspace, "gone" when the buffer no longer reads
 ---   what is on screen.
-function M.leave(state, caret)
+local function leave(state, caret)
 	-- No longer hotstring can take back text that the caret has left.
 	state.longer_over, state.longer_wait = nil, nil
 	local memory = state.typed_word
@@ -71,13 +72,22 @@ function M.leave(state, caret)
 	state.typed_word_withheld = false
 end
 
+--- Says what emptying the buffer means, just before it. Only "here" leaves the
+--- typography rules the text that precedes the caret.
+--- @param state table CoreState.
+--- @param caret string As above.
+function M.leave(state, caret)
+	if caret ~= "here" then TypographyLayer.forget() end
+	leave(state, caret)
+end
+
 --- Says the caret left the last word while the buffer keeps its text: what was
 --- withheld is still in it, so it stays withheld.
 --- @param state table CoreState.
 --- @param caret string As for leave().
 function M.leave_in_place(state, caret)
 	local withheld = state.typed_word_withheld
-	M.leave(state, caret)
+	leave(state, caret)
 	state.typed_word_withheld = withheld
 end
 

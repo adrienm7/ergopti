@@ -25,8 +25,7 @@ local SOURCE = '[hotstrings]\npreview_star_enabled = ' .. tostring(STAR_CHOICE) 
 --- @param body function body(Preferences, path)
 local function with_preferences(content, body)
 	local previous = package.loaded["hotstrings.engine.matcher.preferences"]
-	local path = string.format("%s/ergopti_hotstring_preferences_%d_%d.toml",
-		(os.getenv("TMPDIR") or "/tmp"):gsub("/+$", ""), os.time(), math.random(100000, 999999))
+	local path = require("tests.lua.core.scratch_path").new("hotstring_preferences", ".toml")
 	if content then
 		local handle = assert(io.open(path, "w"))
 		handle:write(content)

@@ -163,4 +163,51 @@ helpers.describe("dictionary layer start (Linux): the word engine shared with th
 			helpers.assert_eq(type(given.keyboard), "function")
 		end)
 	end)
+
+	helpers.it("dictionary start offers the words of the release that runs, none to a build from the sources", function()
+		for _, case in ipairs({ { "build", "1.2.3" }, { "default", nil } }) do
+			local asked
+			Recorder.with_modules({
+				["updater.engine.version"] = { SOURCE = case[1], SOURCE_BUILD = "build", VERSION = "1.2.3" },
+				["dictionary.engine.word_downloads"] = { files = function(...) asked = { n = select("#", ...), ... }; return "files" end },
+			}, function()
+				started({ languages = {}, apps = {} }, function(ports, daemon)
+					local function arrived() end
+					helpers.assert_eq(daemon.words.started.files(arrived), "files")
+					helpers.assert_eq({ asked.n, asked[2] }, { 4, case[2] })
+					helpers.assert_true(rawequal(asked[3], daemon.defer) and rawequal(asked[4], arrived))
+					helpers.assert_eq(type(asked[1].languages), "table")
+				end)
+			end)
+		end
+	end)
+
+	helpers.it("dictionary start names the layout the daemon emulates, and no other", function()
+		started({ languages = {}, apps = {} }, function(ports, daemon)
+			local status
+			Recorder.with_modules({ ["layouts.engine.registry.emulation"] = { status = function() return status end } }, function()
+				for _, case in ipairs({ { { active = true, id = "ergopti" }, "ergopti" }, { { active = false, id = "ergopti" } },
+					{ { active = 1, id = "ergopti" } }, { { active = true, id = 3 } }, { 3 }, { nil } }) do
+					status = case[1]
+					helpers.assert_eq(daemon.words.started.keyboard(), case[2])
+				end
+			end)
+		end)
+	end)
+
+	helpers.it("dictionary start names the list of words it does not find", function()
+		local logger, lines = Recorder.logger()
+		local daemon = daemon_double()
+		Recorder.with_modules({
+			[START] = false, [LOGGER] = logger, [WORDS] = words_double(),
+			["core.fs.adapters.file_system"] = { read = function() return nil end },
+			[LAYER] = { init = function() return true end, apply_settings = function() return "off" end },
+		}, function()
+			require(START).start(daemon)
+			daemon.deferred[1]()
+		end)
+		helpers.assert_eq(#lines, 1)
+		helpers.assert_eq(lines[1]:match("^error dictionary%.start The dictionary layer was not started: .-(word_downloads.*)$"),
+			"word_downloads.json missing.")
+	end)
 end)

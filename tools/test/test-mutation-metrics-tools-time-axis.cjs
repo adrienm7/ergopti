@@ -179,6 +179,11 @@ assert.deepEqual(
 );
 assert.equal(draw({ scale: { options: {} } }).written[0].y, 104, 'no ticks options at all');
 assert.equal(draw({ scale: { options: { ticks: { font: {} } } } }).written[0].font, '12px Sans');
+assert.equal(
+	draw({ scale: { options: { ticks: { font: '9px Serif' } } } }).written[0].font,
+	'12px Sans',
+	'a font written as text has no size to read'
+);
 assert.equal(draw({ color: '' }).written[0].fill, 'rgba(0,0,0,0.6)', 'a readable default ink');
 
 for (const id of [

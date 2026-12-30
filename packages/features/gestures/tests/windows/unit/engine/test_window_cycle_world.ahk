@@ -260,13 +260,9 @@ ExpiresOnTheDelay() {
 	)"
 }
 
+; Each scenario has its own process: what one test answers never speaks for another.
 _GWCW_Expect(Name) {
-	static Verdicts := 0
-	if !IsObject(Verdicts)
-		Verdicts := _GWCW_Run(_GWCW_ListingScenarios() . "`n" . _GWCW_ActivationScenarios(),
-			["ListsUserWindows", "LeavesOthersOut", "KeepsOneProcess", "SkipsVanishedWindow", "EmptyDesktop",
-				"RecencyFirst", "RestoresMinimized", "MarksItsOwnActivation", "ForgetsOldExpectations",
-				"ExpiresOnTheDelay"])
+	Verdicts := _GWCW_Run(_GWCW_ListingScenarios() . "`n" . _GWCW_ActivationScenarios(), [Name])
 	AssertEqual("ok", Verdicts.Get(Name, "the scenario did not run"), Name)
 }
 
