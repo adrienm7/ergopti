@@ -29,6 +29,7 @@ return {
 	"tests.unit.apps.test_encryptor_dialogs_flow",
 	"tests.unit.apps.test_encryptor_format",
 	"tests.unit.apps.test_encryptor_publication",
+	"tests.unit.apps.test_encryptor_handles",
 	"tests.unit.apps.test_encryptor_refusals",
 	"tests.unit.apps.test_encryptor_newline_names",
 	"tests.unit.apps.test_parameter_mutation",

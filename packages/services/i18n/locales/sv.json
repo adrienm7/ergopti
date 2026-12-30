@@ -5009,6 +5009,8 @@
 	"shortcuts.wincapslock": "Win + \"CapsLock\" = CapsLock",
 	"startup.accessibility_required": "{@app} behöver behörigheten Hjälpmedel för att läsa tangentbordet. Öppna {@app} igen: det öppnar Systeminställningar > Integritet och säkerhet > Hjälpmedel och visar steg för steg hur du lägger till {@app} med knappen + och slår på det.",
 	"startup.permission_missing": "Behörighet saknas: {1}",
+	"startup.remap_unavailable": "{@app}s tangentomläggningsmotor kunde inte läsas in: tap-holds och tangentkombinationer är avstängda i den här sessionen. Menyn, inställningarna och uppdateringarna fungerar fortfarande. Avsluta {@app} och öppna det igen; om meddelandet kommer tillbaka, installera om {@app}.",
+	"startup.remap_unavailable_title": "Tangentbordet är inte omlagt",
 	"startup.curl_missing": "Windows curl-program ({1}) saknas eller kan inte läsas. Förfrågningar till lokal AI nekas tills det är tillbaka: reparera eller uppdatera Windows; {@app} ersätter det aldrig.",
 	"startup.former_identity_regrant": "Appen heter nu {@app}. macOS behandlar den som en ny app och frågar därför igen om Hjälpmedel och Indataövervakning, samt Skärminspelning eller inloggningsobjektet om du använde dem. Tillåt {@app} i Systeminställningar > Integritet och säkerhet; posterna med det gamla namnet kan tas bort.",
 	"startup.engine_renamed_regrant": "Motorn i {@app} har ett nytt namn i den här versionen. Om macOS fortfarande visar den med det gamla namnet eller ber om Hjälpmedel eller Indataövervakning igen, tillåt {@app} i Systeminställningar > Integritet och säkerhet; en post som ligger kvar med det gamla namnet kan tas bort.",
