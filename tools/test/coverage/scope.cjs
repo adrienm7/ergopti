@@ -38,11 +38,13 @@ const LEFT_OUT = [
 	['**/*_test.py', 'a test'],
 	['**/*mutation_support.py', 'what several tests share'],
 	['**/*mutation_fixtures.py', 'what several tests share'],
+	['**/*fake_git_support.py', 'what several tests share'],
 	['**/*.test.*', 'a test'],
 	['**/_generated/**', 'written by a generator, which is measured, and compared by gen:check'],
 	[`${FROZEN_COPY}/**`, 'the copy older installations download, measured where it is written'],
 	['{hotstrings_web}/**', 'measured by hotstrings-web-package, which refuses anything under 100 %'],
 	['**/vendor/**', 'written elsewhere and kept word for word'],
+	['**/demo-files/**', 'the demo page an icon font was exported with, part of no build'],
 	['**/*.d.ts', 'types only: nothing runs'],
 	['**/*.min.js', 'written elsewhere and kept word for word']
 ];

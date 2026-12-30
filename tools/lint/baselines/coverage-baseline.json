@@ -1,0 +1,979 @@
+{
+	"_comment": "For each source, how many lines, functions and branches no check executes. A file that is not here is executed whole. Written by « npm run coverage -- --report --shrink » after a measure; the counts only fall.",
+	"totals": {
+		"files": 269,
+		"total": 5024,
+		"branches": 2409,
+		"functions": 492,
+		"lines": 2123
+	},
+	"files": {
+		"apps/ergoptia/src/android/tools/build-bundle.cjs": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/android/tools/build-probe.cjs": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/android/tools/lint-app.cjs": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/android/tools/measure-frames.cjs": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/android/tools/measure-opening.cjs": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/AppLauncher.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/Crypto.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/FileSystem.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/GraphicsRenderer.spec.js": {
+			"branches": 1,
+			"functions": 1
+		},
+		"apps/ergoptia/src/common/core/ports/HotkeyRegistrar.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/HttpClient.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/KeyState.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/KeyboardHook.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/MouseControl.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/NetworkInfo.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/Notifier.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/ProcessLifecycle.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/SecureFieldDetector.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/Storage.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/TextSender.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/TimerScheduler.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/TooltipRenderer.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/TrayMenu.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/WindowInfo.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/ports/WindowManager.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/text/data/domain/Expander.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/text/data/domain/GestureRecognizer.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/core/text/data/domain/ProfileSelector.js": {
+			"branches": 3,
+			"lines": 1
+		},
+		"apps/ergoptia/src/common/core/text/data/domain/Terminators.spec.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/action_picker/script.js": {
+			"branches": 1,
+			"lines": 1
+		},
+		"apps/ergoptia/src/common/ui/changelog/release_body.js": {
+			"lines": 1
+		},
+		"apps/ergoptia/src/common/ui/download_window/script.js": {
+			"branches": 2
+		},
+		"apps/ergoptia/src/common/ui/error_dialog/script.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/healthcheck/model.js": {
+			"branches": 2
+		},
+		"apps/ergoptia/src/common/ui/home_row/model.js": {
+			"branches": 5,
+			"lines": 1
+		},
+		"apps/ergoptia/src/common/ui/home_row/script.js": {
+			"branches": 9,
+			"functions": 2
+		},
+		"apps/ergoptia/src/common/ui/hotstring_editor/editor_store.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_editor/script.js": {
+			"branches": 26,
+			"lines": 2
+		},
+		"apps/ergoptia/src/common/ui/hotstring_editor/template_tools.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_editor/trigger_insight.js": {
+			"branches": 2
+		},
+		"apps/ergoptia/src/common/ui/hotstring_import/adapters/alfred.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_import/adapters/parts/textexpander_macros.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_import/adapters/textexpander.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_import/plan/advise_losses.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_import/plan/advise_texts.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_import/plan/names.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_import/plan/revert.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_import/wizard/finish.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_import/wizard/found.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_import/wizard/page.js": {
+			"branches": 3
+		},
+		"apps/ergoptia/src/common/ui/hotstring_palette/page/actions.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_palette/page/view.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_palette/search/history.js": {
+			"branches": 2
+		},
+		"apps/ergoptia/src/common/ui/hotstring_palette/search/text.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstring_template.js": {
+			"branches": 7
+		},
+		"apps/ergoptia/src/common/ui/hotstring_trigger_conflicts.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/hotstrings_config_window/script.js": {
+			"branches": 7
+		},
+		"apps/ergoptia/src/common/ui/keyboard_map/board.js": {
+			"branches": 7,
+			"functions": 4,
+			"lines": 4
+		},
+		"apps/ergoptia/src/common/ui/keyboard_map/list.js": {
+			"branches": 8,
+			"functions": 2,
+			"lines": 3
+		},
+		"apps/ergoptia/src/common/ui/keyboard_map/marks.js": {
+			"branches": 3
+		},
+		"apps/ergoptia/src/common/ui/keyboard_map/model.js": {
+			"branches": 11,
+			"lines": 1
+		},
+		"apps/ergoptia/src/common/ui/keyboard_map/routes.js": {
+			"branches": 1,
+			"functions": 1,
+			"lines": 1
+		},
+		"apps/ergoptia/src/common/ui/keyboard_map/script.js": {
+			"branches": 28,
+			"functions": 5,
+			"lines": 13
+		},
+		"apps/ergoptia/src/common/ui/keyboard_map/view.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/keyboard_map/words.js": {
+			"branches": 13
+		},
+		"apps/ergoptia/src/common/ui/keyboards_editor/script.js": {
+			"functions": 1
+		},
+		"apps/ergoptia/src/common/ui/markdown.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/metrics_apps/main.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/metrics_apps/state.js": {
+			"branches": 6
+		},
+		"apps/ergoptia/src/common/ui/metrics_typing/answers/answers.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/metrics_typing/data.js": {
+			"branches": 23,
+			"lines": 5
+		},
+		"apps/ergoptia/src/common/ui/metrics_typing/find_bar.js": {
+			"branches": 5
+		},
+		"apps/ergoptia/src/common/ui/metrics_typing/format.js": {
+			"branches": 2
+		},
+		"apps/ergoptia/src/common/ui/metrics_typing/table.js": {
+			"branches": 14
+		},
+		"apps/ergoptia/src/common/ui/metrics_typing/table_rows.js": {
+			"functions": 1
+		},
+		"apps/ergoptia/src/common/ui/personal_info_editor/script.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/remap_import/adapters/kanata.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/remap_import/adapters/karabiner.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/shortcut_sequences_engine.js": {
+			"branches": 1
+		},
+		"apps/ergoptia/src/common/ui/user_workflows/script.js": {
+			"branches": 2
+		},
+		"apps/ergotype/src/web/page.js": {
+			"branches": 7,
+			"lines": 2
+		},
+		"apps/lab/src/common/layout_try/typing.js": {
+			"branches": 10,
+			"lines": 5
+		},
+		"apps/lab/src/web/layout_editor/board_keys.js": {
+			"branches": 3
+		},
+		"apps/lab/src/web/layout_editor/editor_page.js": {
+			"branches": 321,
+			"functions": 87,
+			"lines": 206
+		},
+		"apps/lab/src/web/layout_editor/standalone.js": {
+			"branches": 8,
+			"functions": 5,
+			"lines": 6
+		},
+		"apps/lab/src/web/layout_try/try_page.js": {
+			"branches": 15,
+			"lines": 7
+		},
+		"apps/site/src/web/lib/islands/playground/Playground.svelte": {
+			"functions": 1,
+			"lines": 3
+		},
+		"apps/site/src/web/lib/js/getVersions.js": {
+			"branches": 1
+		},
+		"apps/video/src/node/scripts/driver-facts.mjs": {
+			"branches": 1
+		},
+		"apps/video/src/node/scripts/make-audio.mjs": {
+			"branches": 1
+		},
+		"apps/video/src/node/scripts/prepare.mjs": {
+			"branches": 1
+		},
+		"packages/analysis/analyzer/src/common/analyser_scores.js": {
+			"branches": 4
+		},
+		"packages/analysis/analyzer/src/common/analysis_engine.js": {
+			"branches": 32,
+			"functions": 1,
+			"lines": 4
+		},
+		"packages/analysis/analyzer/src/common/layout_formats.js": {
+			"branches": 5
+		},
+		"packages/analysis/analyzer/src/common/pdf_text.js": {
+			"branches": 3
+		},
+		"packages/analysis/analyzer/src/web/analysis_panel.js": {
+			"branches": 4
+		},
+		"packages/analysis/analyzer/src/web/board/best_swaps.js": {
+			"branches": 1
+		},
+		"packages/analysis/analyzer/src/web/board/worst_groups.js": {
+			"branches": 1
+		},
+		"packages/analysis/analyzer/src/web/comparer_page.js": {
+			"branches": 19,
+			"lines": 1
+		},
+		"packages/analysis/analyzer/src/web/info_popover.js": {
+			"branches": 1
+		},
+		"packages/analysis/optimizer/src/common/optimizer_core.js": {
+			"branches": 2
+		},
+		"packages/analysis/optimizer/src/web/optimizer_page.js": {
+			"branches": 7
+		},
+		"packages/core/ergopti-core/src/web/index.mjs": {
+			"branches": 8,
+			"functions": 2,
+			"lines": 22
+		},
+		"packages/features/dictionary/src/node/index.js": {
+			"branches": 1
+		},
+		"packages/features/emulator/src/web/demo/demo.js": {
+			"branches": 5,
+			"functions": 1,
+			"lines": 3
+		},
+		"packages/features/emulator/vite.config.js": {
+			"branches": 1
+		},
+		"packages/features/ergotype-engine/src/common/engine/stats.js": {
+			"branches": 1
+		},
+		"packages/features/tap-hold/src/web/bindings.js": {
+			"branches": 1
+		},
+		"packages/features/tap-hold/src/web/engine.js": {
+			"branches": 1
+		},
+		"packages/features/tap-hold/src/web/output.js": {
+			"branches": 4
+		},
+		"packages/layout/editor/src/common/layer_editor/layer_model.js": {
+			"branches": 1
+		},
+		"packages/layout/editor/src/common/layout_composer/composer_model.js": {
+			"branches": 2
+		},
+		"packages/layout/editor/src/common/layout_composer/source_compiler.js": {
+			"branches": 10
+		},
+		"packages/layout/editor/src/common/layout_composer/target_compiler.js": {
+			"branches": 3,
+			"lines": 1
+		},
+		"packages/layout/generator/src/common/utilities/keylayout_extraction.py": {
+			"branches": 1,
+			"lines": 1
+		},
+		"packages/layout/generator/src/linux/xkb_generation/upstream_variant.py": {
+			"branches": 1,
+			"lines": 1
+		},
+		"packages/layout/keyviz/src/web/mount.js": {
+			"branches": 1
+		},
+		"packages/layout/layouts/src/web/keylayout_emulation.js": {
+			"branches": 3,
+			"lines": 1
+		},
+		"packages/services/ai/src/common/index.js": {
+			"branches": 1
+		},
+		"packages/services/ai/src/macos/adapters/source_alias_owner.py": {
+			"branches": 1,
+			"lines": 1
+		},
+		"packages/services/ai/src/macos/adapters/suspended_image_owner.py": {
+			"branches": 1,
+			"lines": 1
+		},
+		"packages/services/ai/src/macos/engine/managed_bootstrap_http.py": {
+			"branches": 2,
+			"lines": 2
+		},
+		"packages/services/ai/src/macos/engine/ollama/managed_ollama_hint.py": {
+			"branches": 1,
+			"lines": 1
+		},
+		"packages/services/metrics/src/web/metrics_chart_values.js": {
+			"branches": 2
+		},
+		"tools/agents/sync-skills.cjs": {
+			"branches": 2,
+			"lines": 1
+		},
+		"tools/audit/parity-census.cjs": {
+			"branches": 1
+		},
+		"tools/audit/shared-core-inventory.cjs": {
+			"branches": 6
+		},
+		"tools/audit/structure/apply-step.cjs": {
+			"branches": 5
+		},
+		"tools/audit/structure/edits.cjs": {
+			"branches": 3
+		},
+		"tools/audit/structure/plan.cjs": {
+			"branches": 565,
+			"functions": 69,
+			"lines": 382
+		},
+		"tools/audit/structure/rules.cjs": {
+			"branches": 115,
+			"functions": 1,
+			"lines": 39
+		},
+		"tools/audit/structure/run-phase2.cjs": {
+			"branches": 3
+		},
+		"tools/audit/workflow.cjs": {
+			"branches": 2
+		},
+		"tools/bench/ai-keystroke/bench.cjs": {
+			"branches": 1
+		},
+		"tools/bench/ai-keystroke/lib/mock-server.cjs": {
+			"branches": 1
+		},
+		"tools/bench/ai-keystroke/suite.cjs": {
+			"branches": 1
+		},
+		"tools/build/build-dictionaries.cjs": {
+			"branches": 1
+		},
+		"tools/build/build-features-manifest.js": {
+			"branches": 2
+		},
+		"tools/build/build-site-islands.cjs": {
+			"branches": 1,
+			"functions": 1,
+			"lines": 4
+		},
+		"tools/build/build-word-context.cjs": {
+			"branches": 1
+		},
+		"tools/build/core_sdk/run_core_sdk.py": {
+			"lines": 1
+		},
+		"tools/build/import-kalamine-layouts.cjs": {
+			"branches": 1
+		},
+		"tools/build/macos-bundle-payload.cjs": {
+			"branches": 2
+		},
+		"tools/build/macos-release-publication.cjs": {
+			"branches": 1
+		},
+		"tools/build/remap_runtime_build.py": {
+			"branches": 15,
+			"functions": 4,
+			"lines": 58
+		},
+		"tools/build/stage-linux-network-runtime.py": {
+			"branches": 2,
+			"lines": 2
+		},
+		"tools/build/train-next-word.py": {
+			"branches": 17,
+			"functions": 9,
+			"lines": 119
+		},
+		"tools/ci/drills/rename-drill.cjs": {
+			"branches": 1
+		},
+		"tools/ci/release/managed-ollama-handoff.cjs": {
+			"branches": 1
+		},
+		"tools/ci/runner/finished-branches.cjs": {
+			"branches": 2
+		},
+		"tools/ci/scope/change-impact.cjs": {
+			"branches": 2
+		},
+		"tools/ci/verdicts/macos-stage-roles.cjs": {
+			"branches": 4,
+			"lines": 2
+		},
+		"tools/ci/windows/run-windows-key-combination-cohorts.cjs": {
+			"branches": 51,
+			"functions": 13,
+			"lines": 130
+		},
+		"tools/ci/windows/windows-test-replay.cjs": {
+			"functions": 1
+		},
+		"tools/codegen/actions/codegen-action-catalogue.cjs": {
+			"branches": 1,
+			"lines": 1
+		},
+		"tools/codegen/app/codegen-app-dirs.cjs": {
+			"branches": 1
+		},
+		"tools/codegen/app/codegen-identifiers.cjs": {
+			"branches": 1
+		},
+		"tools/codegen/hotstrings/codegen-unicode-case.cjs": {
+			"branches": 3,
+			"lines": 2
+		},
+		"tools/codegen/hotstrings/codegen-unicode-names.cjs": {
+			"branches": 1
+		},
+		"tools/codegen/layouts/codegen-key-names.cjs": {
+			"branches": 1
+		},
+		"tools/codegen/network/codegen-linux-native-runtime.cjs": {
+			"branches": 4
+		},
+		"tools/codegen/settings/codegen-config-keys.cjs": {
+			"branches": 1
+		},
+		"tools/codegen/settings/codegen-feature-inventory.cjs": {
+			"branches": 1
+		},
+		"tools/codegen/settings/codegen-onboarding-catalogue.cjs": {
+			"branches": 2,
+			"lines": 2
+		},
+		"tools/codegen/touch-keyboard/board-designs.cjs": {
+			"branches": 1
+		},
+		"tools/compact_data_sql.py": {
+			"branches": 1,
+			"lines": 1
+		},
+		"tools/dev/ahk/install-ahk-watcher.js": {
+			"branches": 1,
+			"lines": 1
+		},
+		"tools/dev/ahk/uninstall-ahk-watcher.js": {
+			"lines": 1
+		},
+		"tools/dev/ahk/watch-ahk.js": {
+			"lines": 1
+		},
+		"tools/dev/coordinator/merge-check-scans.cjs": {
+			"branches": 2
+		},
+		"tools/dev/site/gen-demo-metrics.cjs": {
+			"branches": 1
+		},
+		"tools/diagnostics/lease_silence_xctest_evidence.cjs": {
+			"branches": 1
+		},
+		"tools/diagnostics/macos_brew_archive_acceptance.py": {
+			"branches": 10,
+			"lines": 10
+		},
+		"tools/diagnostics/macos_sparkle_archive_fixture.py": {
+			"branches": 2,
+			"lines": 2
+		},
+		"tools/diagnostics/native_logger_numeric_xctest_evidence.cjs": {
+			"branches": 1
+		},
+		"tools/diagnostics/native_logger_regression_xctest_evidence.cjs": {
+			"branches": 1
+		},
+		"tools/diagnostics/number_row_current_network_causal.py": {
+			"branches": 1,
+			"lines": 1
+		},
+		"tools/diagnostics/number_row_current_test_causal.py": {
+			"branches": 5,
+			"functions": 2,
+			"lines": 26
+		},
+		"tools/diagnostics/number_row_native_causal.py": {
+			"branches": 1,
+			"lines": 1
+		},
+		"tools/lib/american-english.cjs": {
+			"branches": 1
+		},
+		"tools/lib/features/user-features-check.cjs": {
+			"branches": 1
+		},
+		"tools/lib/features/user-features.cjs": {
+			"branches": 7
+		},
+		"tools/lib/menu/menu-hotstring-language-binding.cjs": {
+			"branches": 11,
+			"functions": 1,
+			"lines": 3
+		},
+		"tools/lib/menu/menu-native-download-binding.cjs": {
+			"branches": 3
+		},
+		"tools/lib/menu/menu-native-layout-binding.cjs": {
+			"branches": 1
+		},
+		"tools/lib/menu/menu-native-llm-parent-binding.cjs": {
+			"branches": 35,
+			"functions": 1,
+			"lines": 8
+		},
+		"tools/lib/menu/menu-native-personal-info-binding.cjs": {
+			"branches": 6
+		},
+		"tools/lib/menu/menu-native-root-binding-predecessor.cjs": {
+			"branches": 4
+		},
+		"tools/lib/menu/menu-native-root-binding.cjs": {
+			"branches": 4
+		},
+		"tools/lib/menu/menu-native-startup-binding.cjs": {
+			"branches": 3,
+			"lines": 1
+		},
+		"tools/lib/menu/menu-template-binding.cjs": {
+			"branches": 2
+		},
+		"tools/lib/modules/package-changes.cjs": {
+			"branches": 1
+		},
+		"tools/lib/modules/path-rewrites.cjs": {
+			"branches": 1
+		},
+		"tools/lib/quality/literal-ratchet.cjs": {
+			"branches": 89,
+			"functions": 24,
+			"lines": 130
+		},
+		"tools/lib/quality/system-folder-code.cjs": {
+			"branches": 1
+		},
+		"tools/lib/word-grammar.cjs": {
+			"branches": 2
+		},
+		"tools/lint/format.cjs": {
+			"branches": 1
+		},
+		"tools/maintainer/check-competitor-links.cjs": {
+			"branches": 37,
+			"functions": 8,
+			"lines": 45
+		},
+		"tools/maintainer/new-action.cjs": {
+			"branches": 14,
+			"functions": 1,
+			"lines": 11
+		},
+		"tools/maintainer/new-geometry.cjs": {
+			"branches": 13,
+			"functions": 1,
+			"lines": 14
+		},
+		"tools/maintainer/new-hotstring.cjs": {
+			"branches": 12,
+			"functions": 1,
+			"lines": 11
+		},
+		"tools/maintainer/new-locale-key.cjs": {
+			"branches": 3,
+			"functions": 1,
+			"lines": 8
+		},
+		"tools/maintainer/new-module.cjs": {
+			"branches": 4,
+			"functions": 1,
+			"lines": 10
+		},
+		"tools/maintainer/rename-folder.cjs": {
+			"branches": 51,
+			"functions": 12,
+			"lines": 71
+		},
+		"tools/maintainer/scaffold-lib.cjs": {
+			"branches": 13,
+			"functions": 4,
+			"lines": 25
+		},
+		"tools/maintainer/update-nixpkgs-pin.cjs": {
+			"branches": 4,
+			"functions": 2,
+			"lines": 16
+		},
+		"tools/maintainer/windows-live-checks-list.cjs": {
+			"branches": 1
+		},
+		"tools/mutation/ahk-batch.cjs": {
+			"branches": 20,
+			"functions": 13,
+			"lines": 44
+		},
+		"tools/mutation/ahk-compose.cjs": {
+			"branches": 1
+		},
+		"tools/mutation/ahk-confirm.cjs": {
+			"branches": 5,
+			"lines": 2
+		},
+		"tools/mutation/ahk-coverage.cjs": {
+			"branches": 17,
+			"functions": 13,
+			"lines": 15
+		},
+		"tools/mutation/ahk-fitness.cjs": {
+			"functions": 1
+		},
+		"tools/mutation/ahk-includes.cjs": {
+			"branches": 1
+		},
+		"tools/mutation/ahk-kill-state.cjs": {
+			"branches": 7,
+			"functions": 2,
+			"lines": 1
+		},
+		"tools/mutation/ahk-lane.cjs": {
+			"branches": 17,
+			"functions": 28,
+			"lines": 57
+		},
+		"tools/mutation/ahk-once.cjs": {
+			"branches": 9,
+			"functions": 1,
+			"lines": 1
+		},
+		"tools/mutation/ahk-process.cjs": {
+			"branches": 26,
+			"functions": 16,
+			"lines": 55
+		},
+		"tools/mutation/ahk-recorder.cjs": {
+			"branches": 1
+		},
+		"tools/mutation/ahk-red.cjs": {
+			"branches": 3
+		},
+		"tools/mutation/ahk-runner.cjs": {
+			"branches": 7,
+			"functions": 1
+		},
+		"tools/mutation/ahk-steps.cjs": {
+			"branches": 4,
+			"lines": 3
+		},
+		"tools/mutation/ahk-syntax.cjs": {
+			"branches": 4,
+			"lines": 2
+		},
+		"tools/mutation/ahk-tree.cjs": {
+			"branches": 1
+		},
+		"tools/mutation/ahk-weave.cjs": {
+			"branches": 13,
+			"functions": 1,
+			"lines": 1
+		},
+		"tools/mutation/broad-equivalents.cjs": {
+			"branches": 3,
+			"functions": 3,
+			"lines": 3
+		},
+		"tools/mutation/go-lane.cjs": {
+			"branches": 5,
+			"functions": 1
+		},
+		"tools/mutation/lua-lane.cjs": {
+			"functions": 1
+		},
+		"tools/mutation/modules/analyzer-comparer.stryker.cjs": {
+			"branches": 13,
+			"functions": 11,
+			"lines": 36
+		},
+		"tools/mutation/modules/analyzer-formats.stryker.mjs": {
+			"branches": 5,
+			"lines": 8
+		},
+		"tools/mutation/modules/analyzer-formats.targets.cjs": {
+			"functions": 1,
+			"lines": 3
+		},
+		"tools/mutation/modules/analyzer-scores.harness.cjs": {
+			"branches": 3,
+			"functions": 2
+		},
+		"tools/mutation/modules/analyzer-scores.stryker.mjs": {
+			"branches": 9,
+			"lines": 5
+		},
+		"tools/mutation/modules/editor.stryker.mjs": {
+			"lines": 2
+		},
+		"tools/mutation/modules/generator.harness.cjs": {
+			"branches": 1
+		},
+		"tools/mutation/modules/generator.stryker.cjs": {
+			"branches": 6,
+			"lines": 8
+		},
+		"tools/mutation/modules/optimizer.harness.cjs": {
+			"branches": 24,
+			"functions": 7,
+			"lines": 34
+		},
+		"tools/mutation/modules/optimizer.preload.cjs": {
+			"branches": 24,
+			"functions": 12,
+			"lines": 41
+		},
+		"tools/mutation/modules/optimizer.stryker.mjs": {
+			"lines": 2
+		},
+		"tools/mutation/modules/svelte-site.stryker.mjs": {
+			"functions": 1,
+			"lines": 4
+		},
+		"tools/mutation/modules/svelte-site/app/environment.js": {
+			"lines": 4
+		},
+		"tools/mutation/modules/svelte-site/app/host.js": {
+			"branches": 1
+		},
+		"tools/mutation/modules/svelte-site/app/navigation.js": {
+			"functions": 5,
+			"lines": 14
+		},
+		"tools/mutation/modules/svelte-site/app/page.svelte.js": {
+			"branches": 10,
+			"functions": 13,
+			"lines": 23
+		},
+		"tools/mutation/modules/svelte-site/app/paths.js": {
+			"branches": 2
+		},
+		"tools/mutation/modules/svelte-site/app/state.svelte.js": {
+			"functions": 10,
+			"lines": 12
+		},
+		"tools/mutation/modules/svelte-site/browser.mjs": {
+			"branches": 22,
+			"functions": 5,
+			"lines": 10
+		},
+		"tools/mutation/modules/svelte-site/bundle.mjs": {
+			"branches": 9,
+			"lines": 3
+		},
+		"tools/mutation/modules/svelte-site/compile.mjs": {
+			"branches": 7,
+			"functions": 1,
+			"lines": 7
+		},
+		"tools/mutation/modules/svelte-site/glob.mjs": {
+			"branches": 13
+		},
+		"tools/mutation/modules/svelte-site/hooks.mjs": {
+			"branches": 6,
+			"lines": 5
+		},
+		"tools/mutation/modules/svelte-site/index.mjs": {
+			"branches": 7,
+			"functions": 3,
+			"lines": 4
+		},
+		"tools/mutation/modules/svelte-site/instrumenter.mjs": {
+			"branches": 3,
+			"functions": 4,
+			"lines": 8
+		},
+		"tools/mutation/modules/svelte-site/markup.mjs": {
+			"branches": 2
+		},
+		"tools/mutation/modules/svelte-site/paths.mjs": {
+			"branches": 2,
+			"lines": 1
+		},
+		"tools/mutation/modules/svelte-site/run-tests.mjs": {
+			"branches": 42,
+			"functions": 12,
+			"lines": 71
+		},
+		"tools/mutation/modules/svelte-site/stubs.mjs": {
+			"branches": 4,
+			"functions": 1,
+			"lines": 3
+		},
+		"tools/mutation/modules/svelte-site/trace.mjs": {
+			"branches": 9,
+			"functions": 4,
+			"lines": 19
+		},
+		"tools/mutation/modules/svelte-site/values.mjs": {
+			"branches": 6,
+			"functions": 4,
+			"lines": 9
+		},
+		"tools/mutation/modules/ui-pages.stryker.mjs": {
+			"branches": 6,
+			"functions": 3,
+			"lines": 12
+		},
+		"tools/mutation/modules/video-presentation-ignorer.mjs": {
+			"branches": 28,
+			"functions": 3,
+			"lines": 20
+		},
+		"tools/mutation/modules/video.stryker.mjs": {
+			"branches": 1,
+			"functions": 2,
+			"lines": 6
+		},
+		"tools/mutation/node-lane.cjs": {
+			"branches": 1,
+			"functions": 1
+		},
+		"tools/mutation/python_server.py": {
+			"branches": 1,
+			"lines": 2
+		},
+		"tools/mutation/run.cjs": {
+			"branches": 3,
+			"functions": 1,
+			"lines": 3
+		},
+		"tools/mutation/shell-lane.cjs": {
+			"functions": 1
+		},
+		"tools/prototypes/shared-core/core-tap-hold/tools/gen-data.cjs": {
+			"branches": 21,
+			"functions": 23,
+			"lines": 50
+		},
+		"tools/prototypes/shared-core/layouts/gen.cjs": {
+			"branches": 51,
+			"functions": 10,
+			"lines": 69
+		},
+		"tools/site-seo/lib/html.js": {
+			"branches": 1
+		},
+		"tools/site-seo/lib/site-pages.js": {
+			"branches": 1
+		}
+	}
+}

@@ -25,10 +25,11 @@ const path = require('node:path');
 const { pythonExecutable } = require('../lib/host/python.cjs');
 const { compare } = require('../lib/quality/literal-ratchet.cjs');
 const { REPO_ROOT, rel } = require('../lib/repo-paths.cjs');
-const { countsOf, judge } = require('./coverage/floor.cjs');
+const { countsOf, floorProblems, judge, readFloor } = require('./coverage/floor.cjs');
 const { openLedger } = require('./coverage/ledger.cjs');
 const { PythonRecorder, pythonUnits } = require('./coverage/python-recorder.cjs');
 const { printAreas, share } = require('./coverage/report.cjs');
+const { measuredFiles } = require('./coverage/scope.cjs');
 const { ScriptReader } = require('./coverage/script-reports.cjs');
 const { readSource } = require('./coverage/sources.cjs');
 
@@ -305,6 +306,7 @@ function testLedger() {
 function testApart() {
 	const print = console.log;
 	const place = { line: 1 };
+	const TOOLS = rel('tools');
 	const entry = (file, left) => ({
 		file,
 		all: { lines: 4, functions: 1, branches: 2 },
@@ -314,18 +316,33 @@ function testApart() {
 	console.log = (line) => said.push(line.replace(/\s+/g, ' '));
 	try {
 		const files = [
-			entry(`${rel('tools')}/build/one.cjs`, [place]),
-			entry(`${rel('tools')}/prototypes/core/two.cjs`, [place, place, place, place])
+			entry(`${TOOLS}/build/one.cjs`, [place]),
+			entry(`${TOOLS}/prototypes/core/two.cjs`, [place, place, place, place])
 		];
 		printAreas({ files, missing: [], red: [], cut: [], unseen: [] });
 	} finally {
 		console.log = print;
 	}
 	assert.deepEqual(said.slice(1), [
-		'tools/build (1) 3/4 75.00 % 1/1 100.00 % 2/2 100.00 %',
+		`${TOOLS}/build (1) 3/4 75.00 % 1/1 100.00 % 2/2 100.00 %`,
 		'all (1) 3/4 75.00 % 1/1 100.00 % 2/2 100.00 %',
 		'apart, kept for after 2.0 (TODO.md) (1) 0/4 0.00 % 1/1 100.00 % 2/2 100.00 %'
 	]);
+}
+
+/** The committed floor: its sources exist, and no count was typed without its total. */
+function testCommittedFloor() {
+	const { scripts, python } = measuredFiles(REPO_ROOT);
+	const sources = [...scripts, ...python];
+	assert.deepEqual(floorProblems(readFloor(), sources), []);
+	const [kept] = sources;
+	const written = (files, total) => ({ files, totals: { files: 1, total, ...files[kept] } });
+	assert.deepEqual(floorProblems(written({ [kept]: { lines: 2 } }, 2), sources), []);
+	assert.match(floorProblems(written({ [kept]: { lines: 2 } }, 1), sources)[0], /totals/);
+	assert.match(floorProblems(written({ [kept]: { lines: 0 } }, 0), sources)[0], /lines 0 is no/);
+	assert.match(floorProblems(written({ [kept]: { words: 2 } }, 2), sources)[0], /words 2 is no/);
+	const gone = { files: { gone: { lines: 1 } }, totals: { files: 1, total: 1, lines: 1 } };
+	assert.deepEqual(floorProblems(gone, sources), ['gone is measured no more: take it out']);
 }
 
 testRequired();
@@ -341,6 +358,7 @@ testCutReport();
 testPython();
 testLedger();
 testApart();
+testCommittedFloor();
 // A share is never rounded up to the goal.
 assert.equal(share(99999, 100000), '99999/100000 99.99 %');
 assert.equal(share(5, 5), '5/5 100.00 %');
